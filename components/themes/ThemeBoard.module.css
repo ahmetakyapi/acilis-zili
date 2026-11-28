@@ -68,9 +68,9 @@
   box-shadow:inset 0 1px var(--line-soft); transition:background-color .18s var(--ease-brand);
 }
 .item:first-child .row::before { box-shadow:none; }
-/* Uç temalar: yönün renginde çok hafif yıkama (renk duvarı değil). */
-.row[data-edge="lead"]::before { background:color-mix(in srgb, var(--up) 6%, transparent); }
-.row[data-edge="lag"]::before { background:color-mix(in srgb, var(--down) 5%, transparent); }
+/* Uç temaların yıkaması KALKTI (28 Kasım, Görsel Tur 7): 01'in yeşil, son
+   satırın kırmızı zemini "satır vurgu zemini yok" kuralına (arayuz.md →
+   Yoğunluk ve tekrar) takılıyordu; uçları sıra ve çubuğun yönü söylüyor. */
 .row:focus-visible { outline:2px solid var(--line-focus); outline-offset:-2px; border-radius:6px; }
 @media(hover:hover) {
   .row:hover::before { background:var(--primary-tint); box-shadow:inset 0 1px var(--line-soft), inset 3px 0 var(--primary); }
@@ -195,9 +195,12 @@
   .fig { grid-area:fig; display:block; font-size:22px; line-height:var(--line-a); font-weight:700; letter-spacing:-.03em; white-space:nowrap; }
   .arrow { grid-area:arrow; margin-top:0; }
   .tip { display:none; }
-  .stage { grid-area:stage; grid-template-rows:14px 18px; row-gap:8px; }
+  /* Isı şeridi logolu kapta 30 piksel (aşağıdaki kapsayıcı sorgusu): sabit
+     18'lik satır onu 6 piksel taşırıyordu (1024/768, olc.mjs, 28 Kasım). */
+  .stage { grid-area:stage; grid-template-rows:14px auto; row-gap:8px; }
   .bar { top:0; }
   .board[data-axis] .track::before { top:-4px; bottom:-30px; }
+  @container heat (min-width:480px) { .board[data-axis] .track::before { bottom:-42px; } }
   /* Logolar ve uçlar AYNI hücrede, biri solda biri sağda: uçları ayrı
      sütuna koymak `auto` sütunu 380 piksele açıp medyanı satırın ortasına
      itiyordu (1024, ilk tur görüntüsü). */
@@ -222,7 +225,10 @@
   .arrow { display:none; }
   .name, .fig { font-size:20px; }
   .endLogo.endLogo { display:none; }
-  .endMember { grid-template-columns:auto 7.4ch; column-gap:6px; }
+  /* 360'ta "↓ 14 LRCX −%1,42" kutusundan 6 piksel taşıyordu (olc.mjs, 28
+     Kasım): sayı sütunu içeriği kadar, aralıklar 6. */
+  .end { grid-template-columns:auto auto; column-gap:6px; }
+  .endMember { grid-template-columns:auto auto; column-gap:6px; }
   .legend { padding-inline:16px; }
 }
 

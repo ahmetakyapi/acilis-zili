@@ -63,8 +63,12 @@ import styles from "./Themes.module.css";
  */
 const LAYOUTS = [
   { key: "wide", aspect: 2.1, soloAspect: 2.15, box: { w: 550, h: 290 }, max: { w: 1300, h: 620 }, min: { w: 36, h: 30 } },
-  { key: "narrow", aspect: 0.8, soloAspect: 0.8, box: { w: 294, h: 368 }, max: { w: 640, h: 800 }, min: { w: 48, h: 40 } },
+  { key: "narrow", aspect: 0.8, soloAspect: 0.8, box: { w: 294, h: 368 }, max: { w: 640, h: 800 }, min: { w: 56, h: 56 } },
 ] as const;
+/* Telefon eşiği 48 × 40 → 56 × 56 (28 Kasım, Görsel Tur 7): eşik ALAN
+   olduğu için 48 × 40'ı geçen karo yassı düşebiliyordu; Yarı İletkenler'de
+   TXN 390'da 102 × 30, 360'ta 93 × 27 piksellik bir dokunma hedefiydi
+   (olc.mjs, < 44). Daha küçük üye "Diğer N" karosuna, oradan tabloya gider. */
 
 /**
  * Karonun EN GENİŞ kapta bile ulaşamayacağı kademenin parçaları hiç
@@ -294,7 +298,9 @@ function Roster({
               <LogoTile symbol={row.symbol} logoUrl={row.logoUrl} size="sm" />
               <span className={styles.rosterText}>
                 <b className="numeral">{row.symbol}</b>
-                <small>{row.name ?? row.symbol}</small>
+                {/* Adı bilinmeyen üyede sembol ikinci kez yazılmaz ("ALT / ALT",
+                    Kilo İlaçları, 28 Kasım; ölçü ızgarasıyla aynı kural). */}
+                {row.name && <small>{row.name}</small>}
               </span>
               <span
                 className={cn("numeral", styles.heat, styles.rosterPct, muted && styles.tileMuted)}

@@ -2155,6 +2155,7 @@ const en: typeof tr = {
     benchBelow: "The theme median is {diff} points below the benchmark.",
     benchEven: "The theme median is level with the benchmark.",
     benchMixed: "The theme and the benchmark describe different sessions; no comparison is drawn.",
+    noBench: "No fund tracks this theme. The median is the middle of the members' daily moves: one company's sharp day cannot drag it.",
     best: "Strongest Member",
     worst: "Weakest Member",
     otherThemes: "Other Themes",

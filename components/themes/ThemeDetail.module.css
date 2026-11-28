@@ -49,6 +49,7 @@
 .readBenchPct { font-size:16px; font-weight:700; letter-spacing:-.01em; }
 .readNote { grid-column:1 / -1; margin:0; color:var(--text-body); font-size:13px; line-height:1.5; }
 .reading > .readNote { margin-top:12px; }
+.reading > .readAside { margin-top:14px; padding-top:13px; border-top:1px solid var(--line-soft); color:var(--text-muted); }
 
 /* ---- Kapağın logo sırası (sol sütun) ----
    Tek sıra, SABİT boy: sığmayan logo alt satıra sarar ve kırpılır (yarım
@@ -103,6 +104,9 @@
   /* Telefonda üye bağlantısı 44 piksel (önce 39; 390'da ölçüldü). */
   .member { min-height:44px; margin-block:-9px; }
   .memberText { flex-direction:column; align-items:flex-start; gap:0; }
+  /* Sütunda `small` içeriği kadar genişliyordu: "Temadaki Payı %38,2"
+     360'ta kutusundan 23 piksel taşıyordu (olc.mjs, 28 Kasım). */
+  .memberText small { max-width:100%; }
   .metrics[data-cells="3"] .metric:first-child { grid-column:1 / -1; }
   .metrics[data-cells="3"] .metric:nth-child(2) { border-left:0; }
   .metrics[data-cells="3"] .metric:nth-child(n+2) { border-top:1px solid var(--line-soft); }

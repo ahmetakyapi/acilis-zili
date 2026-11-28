@@ -54,6 +54,8 @@ export type ReadingLabels = {
   benchBelow: string;
   benchEven: string;
   benchMixed: string;
+  /** Ölçütü olmayan temada kıyasın yerine medyanın tanımı. */
+  noBench: string;
 };
 
 export function ThemeReading({
@@ -163,6 +165,15 @@ export function ThemeReading({
                   : (diff > 0 ? labels.benchAbove : labels.benchBelow).replace("{diff}", formatPrice(Math.abs(diff), locale))}
           </p>
         </div>
+      )}
+      {/* ÖLÇÜTSÜZ TEMADA KIYASIN YERİ (28 Kasım, Görsel Tur 7). Dört temanın
+          (Yapay Zekâ, Kilo İlaçları, Nükleer, Katılım) fonu yok: sağ sütun
+          çubuğun altında bitiyor, kapağın sağında ~100 piksel boş kalıyordu
+          (1440, Kilo İlaçları; sol sütun logolarla 415, sağ 310). Boşluk
+          medyanın ne olduğunu söyleyen tek cümleyle, ölçüt satırıyla aynı
+          hairline altında doluyor; yeni veri yok. */}
+      {!hasBenchmark && (data === null || moves !== null) && (
+        <p className={cn(styles.readNote, styles.readAside)}>{labels.noBench}</p>
       )}
       {data !== null && moves === null && <p className={styles.readNote}>{labels.medianMissing}</p>}
     </div>

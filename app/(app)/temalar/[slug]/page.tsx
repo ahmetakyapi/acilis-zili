@@ -1,7 +1,7 @@
 import { PageShare } from "@/components/article/PageShare";
 import { cache, Suspense } from "react";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight } from "@phosphor-icons/react/dist/ssr";
+import { ArrowLeft, ArrowRight, SealCheck } from "@phosphor-icons/react/dist/ssr";
 import { DirectoryHeader } from "@/components/motion/DirectoryHeader";
 import { MotionExperience } from "@/components/motion/PremiumMotion";
 import polish from "@/components/motion/UtilityExperience.module.css";
@@ -168,6 +168,7 @@ export default async function ThemePage(props: PageProps<"/temalar/[slug]">) {
     benchBelow: t.themes.benchBelow,
     benchEven: t.themes.benchEven,
     benchMixed: t.themes.benchMixed,
+    noBench: t.themes.noBench,
   };
 
   return (
@@ -665,9 +666,15 @@ function OtherThemes({ current, locale, t }: { current: string; locale: Locale; 
         {others.map((theme) => (
           <li key={theme.slug} className="min-w-0">
             <Link href={`/temalar/${theme.slug}`} prefetch={false} className={styles.otherLink}>
-              {/* Katılım'ın üyeleri sayfa açılınca seçiliyor; burada logosu
-                  yok ama sütun yerinde, adlar aynı hatta başlasın. */}
+              {/* Katılım'ın üyeleri sayfa açılınca seçiliyor; logo yığını
+                  yerine tek simge karosu (28 Kasım, Görsel Tur 7: sütun boş
+                  kalıyor, satır kırık görünüyordu — 1440 ve 390, canlı). */}
               <span className={styles.otherLogos} aria-hidden>
+                {theme.symbols === "katilim" && (
+                  <span className={styles.otherIcon}>
+                    <SealCheck weight="bold" size={14} />
+                  </span>
+                )}
                 {theme.symbols !== "katilim" && (
                   <>
                     {/* Tek bir üye artıyorsa "+1" yerine onun logosu (28 Eylül

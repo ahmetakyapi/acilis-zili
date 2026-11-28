@@ -2683,6 +2683,7 @@ const tr = {
     benchBelow: "Tema medyanı ölçütün {diff} puan altında.",
     benchEven: "Tema medyanı ölçütle aynı yerde.",
     benchMixed: "Tema ve ölçüt farklı seansları anlatıyor; kıyas kurulmuyor.",
+    noBench: "Bu temayı izleyen bir fon yok. Medyan, üyelerin günlük yüzdelerinin ortadaki değeri: tek bir şirketin sert günü onu sürüklemez.",
     best: "En Güçlü Üye",
     worst: "En Zayıf Üye",
     otherThemes: "Diğer Temalar",
