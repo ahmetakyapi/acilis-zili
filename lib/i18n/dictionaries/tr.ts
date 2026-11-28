@@ -453,10 +453,8 @@ const tr = {
     portfolioColTotal: "Toplam",
     portfolioOtherHint: "Diğer: {symbols}",
     portfolioRiskLink: "Risk Okuması",
-    portfolioEmptyTitle: "Portföyünü Buraya Taşı",
-    portfolioEmptyBody: "Pozisyonlarını ekle; toplam değer, dolar ve lira kâr/zararı ve bugünkü değişim her sabah burada.",
+    portfolioEmptyBody: "Pozisyonlarını ekle; bugünkü değişim, kâr/zarar ve dağılım her sabah burada.",
     portfolioEmptyAction: "Pozisyon Ekle",
-    portfolioRowAria: "{symbol}: portföydeki pay yüzde {pct}",
     watchlistEmpty: "Henüz favori eklemedin.",
     // Ana sayfadaki "son yazılanlar" bloğu
     /* "Son Analizler" ne analizi olduğunu söylemiyordu: ana sayfada
@@ -539,18 +537,11 @@ const tr = {
     /* Şeridin genişlik künyesi (9 Ekim): bu seansta yükselen ve düşen fon
        sayısı, başlığın yanında bölünmüş bir çubukla. Künye, cümle değil. */
     sectorsBreadth: "{up} Yükselen · {down} Düşen",
+    sectorsMedian: "Sektör Medyanı",
     sectorsBreadthLabel: "On bir sektörün {up} tanesi yükseliyor, {down} tanesi düşüyor",
     themesHeading: "Temalar",
-    strongestTheme: "Günün En Güçlü Teması",
-    weakestTheme: "Günün En Zayıf Teması",
-    strongestLastClose: "Son Kapanışta En Güçlü Tema",
-    weakestLastClose: "Son Kapanışta En Zayıf Tema",
-    /* Açılış öncesinde yüzdeler bu sabahın ön seans işlemi: "Günün" değil
-       (gerekçe lib/theme-stats.ts → themePhase). "Açılış Öncesinde…" 360
-       pikselde üç satıra kırılıyordu (ölçüldü); bu biçim öteki künyeler
-       gibi iki satırda kalıyor. */
-    strongestPreMarket: "Açılış Öncesi En Güçlü Tema",
-    weakestPreMarket: "Açılış Öncesi En Zayıf Tema",
+    strongestTheme: "En Güçlü Tema",
+    weakestTheme: "En Zayıf Tema",
     /* Uç tema kartının yükselen / düşen şeridi (MarketTexture → ExtremeCard). */
     membersUp: "Üye Yükseliyor",
     membersDown: "Üye Düşüyor",
@@ -4457,12 +4448,10 @@ const tr = {
     bell: "Bildirimler",
     bellUnread: "{n} okunmamış bildirim",
     bellUnreadOne: "{n} okunmamış bildirim",
-    unreadMeta: "{n} Okunmamış",
     markAll: "Tümünü Okundu Say",
     emptyTitle: "Henüz Bildirim Yok",
     emptyHint: "Alarm kurduğunda, bilanço hatırlatmasını açtığında ya da yazın onaydan geçtiğinde burada görünür.",
     unavailable: "Bildirimler şu an açılamıyor; biraz sonra tekrar dene.",
-    newBadge: "Yeni",
     pushHint: "Bu bildirimlerin telefonuna da gelmesi için Ayarlar'da bildirimleri aç.",
     pushLink: "Bildirim Ayarları",
     kinds: {
@@ -4472,6 +4461,24 @@ const tr = {
       post_approved: "Yazın",
       post_rejected: "Yazın",
     },
+    /* Görsel Tur 5 (28 Kasım): süzgeç rayı, kanal kartı, okunmamış noktası. */
+    newDot: "Okunmamış",
+    unavailableTitle: "Bildirimler Açılamadı",
+    filterLabel: "Bildirimleri türe göre süz",
+    filterAll: "Tümü",
+    groups: { alerts: "Alarmlar", earnings: "Bilanço", posts: "Yazıların" },
+    channelsTitle: "Nereye Gelir",
+    channelInbox: "Bu Liste",
+    channelInboxOn: "Her Zaman",
+    channelPush: "Telefon ve Tarayıcı",
+    channelPushOn: "{n} Cihazda Açık",
+    channelPushOnOne: "{n} Cihazda Açık",
+    channelEmail: "E-posta Alarmı",
+    channelOn: "Açık",
+    channelOff: "Kapalı",
+    channelPending: "Onay Bekliyor",
+    channelUnconfirmed: "Adres Onaysız",
+    retention: "Burada son 50 bildirim görünür; 90 günden eskisi kendiliğinden silinir.",
     approvedTitle: "Yazın Yayında",
     approvedBody: "\u201C{title}\u201D onaylandı ve toplulukta yayımlandı.",
     rejectedTitle: "Yazın Geri Gönderildi",

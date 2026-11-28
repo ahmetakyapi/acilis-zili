@@ -1,9 +1,8 @@
 /* Claude · Bugün (11 Kasım) — ana sayfa portföy kartının Claude bölümü.
-   Tek öne çıkan yüzey (`premium-surface`, ince mavi kenar); içinde tonlu
-   karolar. Renk yalnız yönde (şerit, yüzde) ve görüş hapında. Hareket veri
-   çizen öğede: beş seanslık şerit görünce dolar (`bar-fill` + `data-draw`,
-   karo başına `--step` kademe, toplam ≤ 240 ms); metin ve karo kaymaz.
-   Ölçüm TSX başında. */
+   Tek öne çıkan yüzey (`premium-surface`, ince mavi kenar). 28 Kasım: karo
+   ızgarası kalktı (pozisyon listesinin tekrarıydı); bölüm metin, çip ve tek
+   birincil butondan ibaret, çizim taşımadığı için hareketi de yok (metin
+   kaymaz). Renk yalnız bilanço tepkisinin yönünde. Ölçüm TSX başında. */
 
 .brief {
   display:flex; flex-direction:column; gap:12px; padding:16px;
@@ -16,61 +15,40 @@
 .meta { display:inline-flex; align-items:center; gap:8px; color:var(--text-muted); font-size:var(--text-nano); font-weight:600; }
 .badge { display:inline-flex; align-items:center; height:20px; padding:0 8px; border-radius:999px; background:var(--primary-tint); color:var(--primary-ink); font-weight:700; }
 
+/* GENİŞ KAPTA METİN DAR, EYLEM SATIRI TEK (28 Kasım). İki sütun denendi
+   (metin solda, çipler + buton 300'lük sağ sütunda): çipler birer satıra
+   dizilip bölümü 1440'ta 256 piksele uzattı. Şimdi metin ~72 karakterle
+   sınırlı, altında tek satır: çipler solda (sarar), buton sağda; dar kapta
+   buton çiplerin altına iner. */
+.body, .text { display:flex; min-width:0; flex-direction:column; gap:12px; }
+.text { gap:6px; max-width:72ch; }
+.side { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:10px 16px; }
+.side > .chips { flex:1 1 280px; }
+/* Dar kapta (< 480, telefon) tema çipleri düşer: başlık ve özet aynı şeyi
+   söylüyor, çip başına bir satır bölümü 390'da ~170 piksel uzatıyordu.
+   Bilanço çipleri kalır (başka yerde yazmıyor, masaya gider). */
+@container (max-width:479px) { .chips > .themes { display:none; } }
 .headline { color:var(--text-strong); font-size:clamp(16px, 4.2cqi, 19px); font-weight:700; letter-spacing:-.02em; line-height:1.28; text-wrap:balance; }
 .summary {
   display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2;
-  margin-top:-4px; color:var(--text-body); font-size:var(--text-small); line-height:1.55;
+  color:var(--text-body); font-size:var(--text-small); line-height:1.55;
 }
 
-.themes { display:flex; flex-wrap:wrap; gap:6px; }
+/* TEK ÇİP SATIRI (28 Kasım): tema ve bilanço çipleri aynı sarılan satırda,
+   aynı boyda (32). Açık temada `surface-solid` çip `premium-surface` üstünde
+   kenarsız kayboluyordu (metin havada duruyordu); ince `line-soft` kenar iki
+   temada da çipi çiziyor. */
+.chips { display:flex; flex-wrap:wrap; gap:6px; }
+.themes, .desk { display:flex; min-width:0; max-width:100%; flex-wrap:wrap; gap:6px; }
 .themes li {
-  display:inline-flex; min-width:0; max-width:100%; align-items:center; gap:6px; height:26px; padding:0 10px;
-  border-radius:999px; background:var(--surface-solid); color:var(--primary-ink); font-size:var(--text-tiny); font-weight:600;
+  display:inline-flex; min-width:0; max-width:100%; align-items:center; gap:6px; height:32px; padding:0 11px;
+  border:1px solid var(--line-soft); border-radius:999px; background:var(--surface-solid); color:var(--primary-ink); font-size:var(--text-tiny); font-weight:600;
 }
 .themes li[data-kind="risk"] { color:var(--down); }
 .themeTitle { overflow:hidden; color:var(--text-body); white-space:nowrap; text-overflow:ellipsis; }
 
-/* Pozisyon karoları: kap ≥ 520'de üç, ≥ 290'da iki (telefon ve 350 ray), altında tek sütun. İlk eşik 340 idi: 358'lik telefon kartında kap 326 ve karolar tek sütunda bölümü 896 piksele uzatıyordu. */
-.tiles { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
-@container (min-width:290px) { .tiles { grid-template-columns:repeat(2, minmax(0,1fr)); } }
-@container (min-width:520px) { .tiles { grid-template-columns:repeat(3, minmax(0,1fr)); } }
-.tile {
-  position:relative; display:flex; flex-direction:column; gap:9px; overflow:hidden; height:100%;
-  padding:11px 11px 10px; border-radius:12px; background:var(--surface-solid);
-  transition:background-color 180ms var(--ease-brand);
-}
-/* Görüşün tonu karonun tepesinde 3 piksellik şerit (arayüz kuralı). */
-.tile::before { content:""; position:absolute; inset:0 0 auto; height:3px; background:transparent; }
-.tile[data-tone="up"]::before { background:var(--up); }
-.tile[data-tone="down"]::before { background:var(--down); }
-.tile[data-tone="hold"]::before { background:var(--line-strong); }
-.tile:hover { background:var(--primary-tint); }
-.tile:hover .symbol { color:var(--primary); }
-.tile:active { scale:.992; }
-.tile:focus-visible { outline:2px solid var(--line-focus); outline-offset:-2px; }
-.tileTop { display:flex; min-width:0; align-items:center; gap:8px; }
-.symbol { flex:1; min-width:0; overflow:hidden; color:var(--text-strong); font-size:var(--text-small); font-weight:700; text-overflow:ellipsis; white-space:nowrap; transition:color 180ms var(--ease-brand); }
-.action, .flag {
-  display:inline-flex; flex:none; align-items:center; gap:4px; height:22px; padding:0 8px; border-radius:999px;
-  background:var(--surface-sunken); color:var(--text-body); font-size:var(--text-nano); font-weight:700; white-space:nowrap;
-}
-.action[data-tone="up"] { color:var(--up); }
-.action[data-tone="down"] { color:var(--down); }
-.flag[data-stance="buy"] { color:var(--up); }
-.flag[data-stance="sell"] { color:var(--down); }
-.five { display:flex; align-items:center; gap:8px; }
-.lane { position:relative; display:block; flex:1; min-width:0; }
-.lane :global(.value-bar) { animation-delay:calc(var(--i, 0) * var(--step, 40ms)); }
-.zero { position:absolute; top:-3px; bottom:-3px; left:50%; width:1px; background:var(--line-strong); }
-.five b { flex:none; min-width:48px; font-size:var(--text-tiny); font-weight:700; text-align:right; }
-.levels { display:flex; flex-wrap:wrap; gap:2px 10px; color:var(--text-muted); font-size:var(--text-nano); font-weight:600; }
-.levels b { font-weight:700; }
-.levels [data-kind="tp"] b { color:var(--up); }
-.levels [data-kind="sl"] b { color:var(--down); }
-
-.desk { display:flex; flex-wrap:wrap; gap:6px; }
 .deskChip {
-  display:inline-flex; align-items:center; gap:6px; min-height:32px; padding:0 11px; border-radius:999px;
+  display:inline-flex; align-items:center; gap:6px; min-height:32px; padding:0 11px; border:1px solid var(--line-soft); border-radius:999px;
   background:var(--surface-solid); color:var(--text-body); font-size:var(--text-tiny); font-weight:600;
   transition:background-color 180ms var(--ease-brand);
 }
@@ -79,8 +57,14 @@
 .deskChip b { font-weight:700; }
 .deskChip > b:first-of-type { color:var(--text-strong); }
 
-.links { display:flex; flex-wrap:wrap; gap:0 18px; margin-block:-8px -10px; }
-.links a { display:inline-flex; min-height:44px; align-items:center; gap:4px; color:var(--primary); font-size:var(--text-small); font-weight:600; }
-.links a:hover { color:var(--primary-hover); }
-.links a svg { transition:translate 200ms var(--ease-brand); }
-.links a:hover svg { translate:3px 0; }
+/* TEK BİRİNCİL BUTON (28 Kasım): bölümün eylemi taramanın tamamı; sahipte
+   yanında sessiz "Danışman" bağlantısı. Eski üç metin bağlantısı satırı
+   (`.links`) ve onun negatif payları kalktı. */
+.actions { display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; }
+.cta { gap:6px; }
+.cta svg { transition:translate 200ms var(--ease-brand); }
+.cta:hover svg { translate:3px 0; }
+.quiet { display:inline-flex; min-height:44px; align-items:center; gap:4px; margin-block:-6px; color:var(--primary); font-size:var(--text-small); font-weight:600; }
+.quiet:hover { color:var(--primary-hover); }
+.quiet svg { transition:translate 200ms var(--ease-brand); }
+.quiet:hover svg { translate:3px 0; }

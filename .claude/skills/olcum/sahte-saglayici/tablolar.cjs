@@ -16,6 +16,15 @@
    ZETA  takvim yok, analiz yok (eksik verili küçük şirket) */
 const { hash, rng, uid, oku, HOLIDAYS, addDays, dow, isTrading, today, day, isGunu, et } = require("./ortak.cjs");
 const { px, NAMES, MEMBERS, NOCAP, capOf, metric } = require("./piyasa.cjs");
+/* PORTFÖY (28 Kasım; ana sayfanın portföy kartı): `deniz_yatirim`
+   (OTURUM=1) sekiz sembollü portföy taşır, `bos_kutu` (OTURUM=bos)
+   pozisyonsuz üye (davet kartı). [sembol, adet, maliyetin bugünkü fiyata
+   oranı, alış (gün önce)]. NVDA iki parti; MU, PLTR kârda; AMD, MRVL, RKLB
+   zararda; ZETA uzun ad. */
+const PORTFOLIO_SEED = [
+  ["NVDA", 60, 0.55, 410], ["NVDA", 25, 0.92, 120], ["MU", 18, 0.71, 260], ["PLTR", 70, 0.48, 330],
+  ["AMD", 14, 1.12, 90], ["MRVL", 45, 1.27, 200], ["AAPL", 22, 0.94, 500], ["RKLB", 90, 1.38, 60], ["ZETA", 150, 0.97, 30],
+];
 const teknik = require("./teknik.cjs");
 
 const BRIEF_BODY = [
@@ -74,6 +83,17 @@ const WEEK = [
 ];
 const TODAY_EARN = [["BN", null, 0.75, 1.85e9], ["TDG", "bmo", 12.33, 2.98e9], ["CRWV", "amc", -1.18, 3.62e9], ["TNGX", null, -0.36, 0], ["COAG", "bmo", -0.53, 0], ["ALLR", null, -0.21, 0]];
 const HOURS = ["bmo", "amc", null, "amc", "bmo", null, "amc"];
+const NOTICES = [
+  [18, "alert", "NVDA Alarmı", "NVDA 180,00 $ üstüne çıktı · Şimdi 181,42 $\nVeri merkezi siparişlerinin beklentiyi aştığına dair haberler hisseyi haftanın zirvesine taşıdı.", "/hisse/NVDA", false],
+  [64, "percent", "TSLA Alarmı", "TSLA bugün −%5,84 · −%5 eşiğin aşıldı\nTesla, Çin teslimatlarının ekimde yıllık %9 gerilediğini açıkladı (Reuters)", "/hisse/TSLA", false],
+  [190, "alert", "AAPL Alarmı", "AAPL 225,00 $ altına indi · Şimdi 224,10 $", "/hisse/AAPL", false],
+  [60 * 22, "earnings", "Bilanço Yarın", "NVDA yarın bilanço açıklıyor.", "/bilancolar/takip", true],
+  [60 * 26, "post_approved", "Yazın Yayında", "\u201CYapay Zekâ Harcamaları Veri Merkezi REIT'lerini Nasıl Etkiliyor: Equinix, Digital Realty ve Yeni Gelenler\u201D onaylandı ve toplulukta yayımlandı.", "/topluluk/yapay-zeka-reit", true],
+  [60 * 49, "earnings", "Bilanço Yarın", "Takip ettiğin 8 şirket yarın bilanço açıklıyor: AMD, AMZN, GOOGL, META, MSFT, NFLX +2", "/bilancolar/takip", true],
+  [60 * 51, "post_rejected", "Yazın Geri Gönderildi", "\u201CBRK.B Neden Hâlâ Ucuz?\u201D için moderasyon notu var; düzeltip yeniden gönderebilirsin.", "/yazilarim/00000000-0000-4000-8000-000000000001", true],
+  [60 * 75, "percent", "PLTR Alarmı", "PLTR bugün +%7,12 · +%7 eşiğin aşıldı", "/hisse/PLTR", true],
+  [60 * 24 * 6, "alert", "ZETA Alarmı", "ZETA 25,00 $ üstüne çıktı · Şimdi 25,18 $", "/hisse/ZETA", true],
+];
 const s = (v) => (v === null || v === undefined ? null : String(v));
 
 function monthly(latest, prev, n = 24) { const out = []; const r = rng("m" + latest); const [y, m] = today().split("-").map(Number); for (let i = n - 1; i >= 0; i--) { const v = i === 0 ? latest : i === 1 ? prev : prev - (i - 1) * (latest - prev) * 0.3 + (r() - 0.5) * 0.2; out.push({ date: new Date(Date.UTC(y, m - 2 - i, 1)).toISOString().slice(0, 10), value: +v.toFixed(2) }); } return out; }
@@ -154,11 +174,23 @@ function kur() {
   return {
     symbols, symbol_metrics, earnings_calendar, earnings_analyses,
     earnings_analysis_extras: [zen.extras],
+    portfolio_positions: PORTFOLIO_SEED.map(([symbol, qty, ratio, ago], i) => ({ id: uid(5, i), user_id: uid(8, 0), symbol, quantity: String(qty), cost_usd: (px(symbol)[0] * ratio).toFixed(4), bought_at: day(-ago), note: null, created_at: NOW_ISO })),
     market_holidays: HOLIDAYS,
     economic_events: economicEvents(now),
     technical_analyses: teknik.rows(),
     // Claude raporu (28 Kasım 2026): WMT'de Şirket Analizi kartı "son rapor" hâliyle; `username` users birleşiminin sütunu. JSON yolu okuması sorgu.cjs yamasını ister.
     ai_analysis_requests: [{ id: uid(7, 0), user_id: uid(8, 0), username: "deniz_yatirim", symbol: "WMT", horizon: "medium", locale: "tr", status: "completed", model: "claude", input_tokens: null, output_tokens: null, result: JSON.stringify({ generatedAt: new Date(Date.now() - 26 * 3600e3).toISOString(), output: { verdict: "buy", overallScore: 72 } }), created_at: new Date(Date.now() - 26 * 3600e3).toISOString() }],
+    /* OTURUMLU SAYFALAR (28 Kasım 2026): tek üye `deniz_yatirim` (uid 8/0, Claude raporunun sahibi).
+       Çerezi `.claude/skills/olcum/oturum.mjs` üretir (ikinci üye `bos_kutu`: boş durum) (AUTH_SECRET=mock); parola `olcum-parola` (bcrypt, maliyet 4). */
+    users: [{ id: uid(8, 0), username: "deniz_yatirim", email: "deniz@example.com", password_hash: "$2b$04$EJjyh00gEYqZy7ClEiaUSu3Q6/dyW2YVqL7pTdqEYDhva.mcN1hci", locale: "tr", theme: "dark", role: "user", created_at: "2026-03-02T09:00:00.000Z" },
+      /* Boş durum üyesi: bildirimi, listesi, alarmı yok (OTURUM=bos). */
+      { id: uid(8, 1), username: "bos_kutu", email: "bos@example.com", password_hash: "$2b$04$EJjyh00gEYqZy7ClEiaUSu3Q6/dyW2YVqL7pTdqEYDhva.mcN1hci", locale: "tr", theme: "light", role: "user", created_at: "2026-11-01T09:00:00.000Z" }],
+    /* Bildirimler (/bildirimler): fiyat alarmı (gerekçeli ve gerekçesiz), yüzde alarmı (düşüş), tek ve çok
+       sembollü bilanço hatırlatması, yazı onayı ve reddi (çok uzun başlık); bugün üçü okunmamış, sonrası okunmuş. */
+    notifications: NOTICES.map(([mins, kind, title, body, url, read], i) => {
+      const at = new Date(Date.now() - mins * 60e3).toISOString();
+      return { id: uid(9, i), user_id: uid(8, 0), kind, title, body, url, created_at: at, read_at: read ? at : null };
+    }),
     daily_briefs: ["daily", "weekly"].map((period, i) => ({ id: uid(1, i), brief_date: isGunu(-1), locale: "tr", period, headline: period === "daily" ? "Petrol %4 Düştü, Nvidia Huang Soruşturmasıyla Geriledi" : "TÜFE Haftası: Enflasyon Verisi ve CoreWeave Bilançosu Bekleniyor", body_md: BRIEF_BODY, generated_by: "claude", generated_at: NOW_ISO })),
     stories: STORY_SEED.map(([slug, title, dek, off, syms], i) => ({ id: uid(2, i), slug, locale: "tr", title, dek, body_md: STORY_BODY, event_date: day(off), symbols: JSON.stringify(syms), sources: "[]", read_minutes: String(6 - (i % 3)), generated_by: "claude", published_at: NOW_ISO, updated_at: NOW_ISO })),
     daily_charts: [{ chart_date: isGunu(-1), locale: "tr", title: "Çip Hisseleri Uçarken Nvidia Ters Yönde Geriledi", chart_md: "::: bar Teknoloji Hisseleri, Günlük Değişim %\nCoherent | +16,79\nMonolithic Power Systems | +16,60\nAdvanced Micro Devices | +13,26\nMicron Technology | +11,90\nApplied Materials | +11,37\nKLA | +9,82\nLam Research | +8,41\nNvidia | -4,27\n:::", body_md: "Yarı iletken endeksi günü %6 yükselişle kapattı; Nvidia ise yönetim soruşturması haberiyle ayrıştı.", updated_at: NOW_ISO }],

@@ -33,10 +33,17 @@ export function InboxItemLink({
   );
 }
 
-export function InboxNewBadge({ isNew, label }: { isNew: boolean; label: string }) {
+/* NOKTA, ROZET DEĞİL (28 Kasım, Görsel Tur 5). Her yeni satırın başlığında
+   dolu mavi "Yeni" hapı vardı; üç yeni bildirimde üç hap, satırın en güçlü
+   öğesi oluyordu. Yenilik artık satırın sol kenarında ince bir nokta ve
+   zemin tonu (yukarıda); ekran okuyucuya "Okunmamış" kelimesi. Konumu
+   çağıranın sınıfı verir. */
+export function InboxNewDot({ isNew, label, className }: { isNew: boolean; label: string; className?: string }) {
   const [fresh] = useState(isNew);
   if (!fresh) return null;
   return (
-    <span className="rounded-full bg-primary px-1.5 text-[12px] font-bold leading-[18px] text-on-primary">{label}</span>
+    <span className={className}>
+      <span className="sr-only">{label}</span>
+    </span>
   );
 }

@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { FoldToggle } from "@/components/ui/FoldToggle";
 import type { Locale } from "@/lib/i18n";
@@ -58,6 +58,8 @@ export type RankRow = {
   showValue?: boolean;
   /** Çubuğun yerindeki sakin künye ("Son Kapanış"). */
   note?: string;
+  /** Adın önündeki simge karosu (sektör simgesi; 28 Kasım, Tur 6). */
+  icon?: ReactNode;
 };
 
 export function RankBars({
@@ -117,6 +119,7 @@ export function RankBars({
                 data-quiet={printed && !row.bar ? "" : undefined}
               >
                 <span className={styles.rbName}>
+                  {row.icon ? <span className={styles.rbIcon} aria-hidden>{row.icon}</span> : null}
                   <span>{row.name}</span>
                   {row.sub ? <span className={styles.rbSub}>{row.sub}</span> : null}
                 </span>

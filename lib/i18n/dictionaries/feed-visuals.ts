@@ -50,9 +50,8 @@ export const feedVisualsTr = {
   inbox: {
     today: "Bugün",
     yesterday: "Dün",
-    summary: "{n} bildirim; {unread} tanesi okunmamış.",
-    summaryRead: "{n} bildirim, hepsi okunmuş.",
-    kindsLabel: "Türlere göre bildirimler",
+    summary: "{unread} okunmamış bildirimin var; listede toplam {n} bildirim duruyor.",
+    summaryRead: "Listedeki {n} bildirimin hepsi okunmuş.",
   },
 };
 
@@ -93,8 +92,7 @@ export const feedVisualsEn: typeof feedVisualsTr = {
   inbox: {
     today: "Today",
     yesterday: "Yesterday",
-    summary: "{n} notifications, {unread} unread.",
-    summaryRead: "{n} notifications, all read.",
-    kindsLabel: "Notifications by type",
+    summary: "{unread} unread, {n} notifications in the list.",
+    summaryRead: "All {n} notifications in the list are read.",
   },
 };

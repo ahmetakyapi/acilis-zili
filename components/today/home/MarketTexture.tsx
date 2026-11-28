@@ -1,4 +1,5 @@
 import { halfArcPath } from "@/lib/half-arc";
+import { SECTOR_ICONS } from "@/components/daily-chart/sector-icons";
 import { ArrowDown, ArrowUp, ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import type { CSSProperties } from "react";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
@@ -175,11 +176,25 @@ export function SectorRibbonView({ entries, locale, t }: { entries: readonly Sec
          taşıyor — tazelik iddiası yok. */
       showValue: stale,
       note: stale ? t.market.lastClose : undefined,
+      icon: sectorIcon(row.symbol),
     };
   });
   const counted = rows.filter((row) => row.bar);
   const risers = counted.filter((row) => row.value! > 0).length;
   const fallers = counted.filter((row) => row.value! < 0).length;
+  /* SEKTÖR MEDYANI ÖLÇERİN YANINDA (28 Kasım, Tur 6; sahibinin isteği: "bir
+     tık daha görselleri büyütüp iyileştirebilir miyiz, daha premium").
+     Ölçerin yanındaki "11 Yükselen · 0 Düşen" sözü ölçerin ortasındaki
+     "11/11"i yineliyordu. Yerine bandın asıl sayısı: on bir fonun ortadaki
+     değişimi (aynı `counted` kümesi, yeni veri yok); genişlik sözü altında
+     künye. */
+  const values = counted.map((row) => row.value!).sort((a, b) => a - b);
+  const median =
+    values.length === 0
+      ? null
+      : values.length % 2
+        ? values[(values.length - 1) / 2]
+        : (values[values.length / 2 - 1] + values[values.length / 2]) / 2;
 
   return (
     <SectorFrame
@@ -199,6 +214,12 @@ export function SectorRibbonView({ entries, locale, t }: { entries: readonly Sec
           total={counted.length}
           label={t.today.sectorsBreadthLabel.replace("{up}", String(risers)).replace("{down}", String(fallers))}
         >
+          {median !== null && (
+            <span className={styles.gaugeMedian}>
+              <span className={styles.gaugeMedianLabel}>{t.today.sectorsMedian}</span>
+              <b className={cn("numeral", directionText(directionOf(median)))}>{formatPercent(median, locale)}</b>
+            </span>
+          )}
           <Breadth t={t} up={risers} down={fallers} />
         </SectorGauge>
       )}
@@ -214,6 +235,12 @@ export function SectorRibbonView({ entries, locale, t }: { entries: readonly Sec
       />
     </SectorFrame>
   );
+}
+
+/** Sektör fonunun simgesi (Günün Grafiği'yle aynı eşleme); yoksa boş. */
+function sectorIcon(symbol: string) {
+  const Icon = SECTOR_ICONS[symbol];
+  return Icon ? <Icon weight="duotone" size={18} /> : undefined;
 }
 
 /** "4 Yükselen · 7 Düşen": sayılar yön renginde, kalanı künye. */
@@ -449,7 +476,19 @@ export async function ThemeSpotlight({ locale, t }: { locale: Locale; t: Diction
     <ThemeFrame
       /* Sıralama ana sayfadan kalktı (28 Kasım); künye yalnız iki uç kartı
          anlatır. Seans (gün / son kapanış) kartların kendi başlığında. */
-      meta={t.today.themeExtremesMeta}
+      /* KISA KART BAŞLIĞI, DÖNEM KÜNYEDE (28 Kasım, sahibinin isteği: "Günün
+         En Güçlü Teması yerine direkt En Güçlü Tema; mobilde alt satıra
+         kayma olmaz"). "Son Kapanışta En Güçlü Tema" telefonda yarım kartta
+         iki satıra iniyordu. Yüzdenin hangi seansı anlattığı (veri
+         dürüstlüğü 4) artık bandın künyesinde bir kez: son kapanışta ve
+         açılış öncesinde künyenin sonuna eklenir. */
+      meta={
+        !session || board.phase === "lastClose"
+          ? `${t.today.themeExtremesMeta} · ${t.market.lastClose}`
+          : board.phase === "pre-market"
+            ? `${t.today.themeExtremesMeta} · ${t.market.preMarket}`
+            : t.today.themeExtremesMeta
+      }
       breadth={
         counted.length > 0 ? (
           <Breadth
@@ -473,26 +512,14 @@ export async function ThemeSpotlight({ locale, t }: { locale: Locale; t: Diction
           <ExtremeCard
             card={top ?? null}
             members={topMembers}
-            label={
-              !session || board.phase === "lastClose"
-                ? t.today.strongestLastClose
-                : board.phase === "pre-market"
-                  ? t.today.strongestPreMarket
-                  : t.today.strongestTheme
-            }
+            label={t.today.strongestTheme}
             locale={locale}
             t={t}
           />
           <ExtremeCard
             card={bottom ?? null}
             members={bottomMembers}
-            label={
-              !session || board.phase === "lastClose"
-                ? t.today.weakestLastClose
-                : board.phase === "pre-market"
-                  ? t.today.weakestPreMarket
-                  : t.today.weakestTheme
-            }
+            label={t.today.weakestTheme}
             locale={locale}
             t={t}
           />
