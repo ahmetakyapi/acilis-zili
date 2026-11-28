@@ -2818,6 +2818,7 @@ const tr = {
     session: "{date} Kapanışıyla",
     loading: "Claude portföyünü son seansın kapanışıyla tarıyor…",
     unavailable: "Tarama metni şu an yazılamadı; ölçüler aşağıda.",
+    failed: "Tarama şu an yüklenemedi; birazdan yeniden dene.",
     partial: "{covered} pozisyonun {total} tanesi okunabildi; kalanın son seans verisi yok.",
     disclosure: "Bu tarama pozisyonlarından, son tamamlanmış seansın kapanışından, sitenin teknik analizlerinden ve son manşetlerden Claude ile yazıldı; her gün ilk açılışta yenilenir. Yatırım tavsiyesi değildir.",
     portfolioDay: "Portföy · Son Seans",
@@ -3824,6 +3825,10 @@ const tr = {
     portfolio: {
       addFromStock: "{symbol} Portföye Ekle",
       /* Tutar gizleme (10 Kasım) — sözleşme lib/privacy.ts. */
+      /* Pozisyon kartlarının katlaması (28 Kasım) — gerekçe PositionsTable → FOLD_WIDE. */
+      showMorePositions: "{n} Pozisyon Daha",
+      showFewerPositions: "Daha Az Göster",
+      todayLabel: "Bugün",
       hideAmounts: "Tutarları Gizle",
       showAmounts: "Tutarları Göster",
       eyebrow: "Hesabım",

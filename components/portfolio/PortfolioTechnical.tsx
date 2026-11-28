@@ -10,7 +10,10 @@ import { verdictLabel, verdictOf, } from "@/lib/analysis";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { planPosition, slotLabel, stanceChangeLabel, technicalHref } from "@/lib/technical";
 import { getTechnicalBoard } from "@/lib/technical-data";
-import { cn, formatEtDateCompact, formatPercent, formatPercentPlain, formatPrice } from "@/lib/utils";
+import { cn, formatEtDateCompact, formatPercent, formatPercentPlain, formatPrice, NO_VALUE } from "@/lib/utils";
+
+/** Boş değer "–" + text-muted (ortak ölçüler; em dash idi, 28 Kasım). */
+const EMPTY = <span className="text-muted">{NO_VALUE}</span>;
 import styles from "./Portfolio.module.css";
 
 export type TechnicalHolding = {
@@ -132,7 +135,7 @@ export async function PortfolioTechnical({
               <dl className={styles.techMine}>
                 <div>
                   <dt>{P.price}</dt>
-                  <dd className="numeral">{price !== null ? money(price) : "—"}</dd>
+                  <dd className="numeral">{price !== null ? money(price) : EMPTY}</dd>
                   {/* KÂR/ZARAR YÜZDESİ fiyatın hemen altında (4 Ekim, sahibinin
                       isteği): fiyat ile maliyet yan yana duruyordu ama
                       aradaki farkı okuyucu kafadan hesaplıyordu. Aynı fiyat,
@@ -151,13 +154,13 @@ export async function PortfolioTechnical({
                 <div>
                   <dt>{verdict === "sell" ? P.toSellLevel : P.toTarget}</dt>
                   <dd className="numeral" data-tone={toTarget !== null ? "up" : undefined}>
-                    {toTarget !== null ? pct(toTarget) : nextUp === undefined && sorted.length > 0 && price !== null ? P.targetsPassed : "—"}
+                    {toTarget !== null ? pct(toTarget) : nextUp === undefined && sorted.length > 0 && price !== null ? P.targetsPassed : EMPTY}
                   </dd>
                 </div>
                 <div>
                   <dt>{P.toStop}</dt>
                   <dd className="numeral" data-tone={toStop !== null || position?.kind === "belowStop" ? "down" : undefined}>
-                    {toStop !== null ? pct(toStop) : position?.kind === "belowStop" ? P.belowStop : "—"}
+                    {toStop !== null ? pct(toStop) : position?.kind === "belowStop" ? P.belowStop : EMPTY}
                   </dd>
                 </div>
               </dl>

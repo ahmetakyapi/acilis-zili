@@ -6,7 +6,11 @@
    başlığı 14/700, metin tabanı 12, çubuk 8 / kulvar 5, etiket çipi
    22/12/600. Ölçüm TSX sonunda. */
 
-.sentinel { height:0; }
+/* Gözcü yer kaplamaz AMA sayfanın flex aralığını iki kez yiyordu: masa
+   yokken Tarama ile Portföyüne Sor arası 48 piksel (komşular 24; 28 Kasım
+   ölçümü). Aralığı geri alır — /portfoy'un kabuğu her genişlikte 24
+   (DirectoryExperience.module.css → .page; 1023 altı sabit 24). */
+.sentinel { height:0; margin-top:-24px; }
 .panel { display:flex; flex-direction:column; gap:16px; padding:16px; scroll-margin-top:120px; }
 @media (min-width:640px) { .panel { padding:22px; } }
 .spark { color:var(--primary); }

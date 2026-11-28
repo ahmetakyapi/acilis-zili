@@ -19,7 +19,6 @@ import { EarningsDesk } from "@/components/portfolio/EarningsDesk";
 import { getAdmin } from "@/lib/admin";
 import { portfolioQuestionQuota, portfolioStarterQuestions } from "@/lib/portfolio-question";
 import { PORTFOLIO_QUESTION_DAILY_LIMIT } from "@/lib/portfolio-question-core";
-import { Money } from "@/components/portfolio/Money";
 import { PrivacyToggle } from "@/components/portfolio/PrivacyToggle";
 import { getPrivacy } from "@/lib/privacy-server";
 import { PortfolioTechnical, type TechnicalHolding } from "@/components/portfolio/PortfolioTechnical";
@@ -39,7 +38,6 @@ import {
 } from "@/components/portfolio/PortfolioVisuals";
 import { ButtonLink, DataStamp, EmptyState, Panel, PanelHeader, PanelLink, PanelSkeleton } from "@/components/ui/primitives";
 import { companyMajorSector } from "@/lib/company-sector";
-import { cn, directionOf, directionText, formatPercent, formatPrice } from "@/lib/utils";
 import { formatIsoDate, formatRate, TCMB_MIN_DATE } from "@/lib/fx";
 import { getI18n, type Dictionary, type Locale } from "@/lib/i18n";
 import { orderPositions, sectorWeights } from "@/lib/portfolio";
@@ -376,26 +374,17 @@ async function PortfolioBody({
           `.returnsPair`. */}
       <div className={styles.returnsPair}>
         <Panel className="flex flex-col">
-          <PanelHeader
-            title={L.returnsTitle}
-            action={
-              /* GÜNÜN DEĞİŞİMİ başlığın sağında, künyesiyle: hangi seansı
-                 anlattığı adıyla yazılı; hiçbir pozisyon kanıtlanmıyorsa
-                 (bayat paket, önceki seans) hiç basılmıyor. */
-              basisLabel && day.covered > 0 ? (
-                <span className="numeral inline-flex flex-wrap items-baseline gap-x-2 text-small">
-                  <span className="text-muted">{t.portfolioDay.title} · {basisLabel}</span>
-                  <span className={cn("font-bold", directionText(directionOf(day.changeUsd)))}>
-                    <Money>{`${day.changeUsd > 0 ? "+" : ""}${formatPrice(day.changeUsd, locale, { currency: true })}`}</Money>
-                  </span>
-                  <span className={cn("font-semibold", directionText(directionOf(day.changeUsd)))}>{formatPercent(day.changePct, locale)}</span>
-                </span>
-              ) : undefined
-            }
-          />
+          {/* GÜNÜN DEĞİŞİMİ ARTIK GETİRİNİN KAHRAMANI (28 Kasım, Görsel Tur
+              7): başlığın sağındaki 12 piksellik künyeydi; ana sayfa
+              kartıyla aynı kurguya indi (TotalsBand → `today`). Hangi
+              seansı anlattığı adıyla yazılı; hiçbir pozisyon
+              kanıtlanmıyorsa (bayat paket, önceki seans) kahraman toplam
+              değer. */}
+          <PanelHeader title={L.returnsTitle} />
           <TotalsBand
             totals={totals}
             todayRate={todayRate}
+            today={basisLabel && day.covered > 0 ? { basis: basisLabel, changeUsd: day.changeUsd, changePct: day.changePct } : null}
             locale={locale}
             labels={L}
           />

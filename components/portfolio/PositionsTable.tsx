@@ -64,6 +64,20 @@ export type PositionRow = ComposerPosition & {
 
 /** Giriş kademesi: bundan sonraki satırlar aynı anda girer. */
 const STAGGER_CAP = 12;
+/**
+ * KATLAMA (28 Kasım, Görsel Tur 7; `.claude/rules/arayuz.md` → "Yoğunluk
+ * ve tekrar": uzun liste ilk 5–10 + yerinde katlama). Kartlar sahibinin
+ * isteğiyle kart kaldı (3 Ekim, CSS → "Pozisyon kartları"); sekiz sembollü
+ * portföyde dokuz kart 1440'ta 2.330, 390'da 4.700 piksel tutuyordu ve
+ * Günlük Tarama, Bilanço Masası, Portföyüne Sor bunun altında kalıyordu.
+ * Sıra varsayılan olarak en ağırdan hafife: katlanan kartlar portföyün en
+ * küçük payları. Geniş ekranda (iki sütun) ilk altı, telefonda (tek sütun)
+ * ilk dört kart açık; sıra düzenlenirken ve az önce eklenen kart katlı
+ * yerdeyse liste açılır. Satırlar istemcide zaten var (sıralama, silme);
+ * katlama yalnız `display`, bilgi kaybı yok.
+ */
+const FOLD_WIDE = 6;
+const FOLD_PHONE = 4;
 /** Ağırlık halkası (görüş kutusu 52). */
 const WEIGHT_R = 22;
 const WEIGHT_C = 2 * Math.PI * WEIGHT_R;
@@ -200,6 +214,13 @@ export function PositionsTable({ rows, manual }: { rows: PositionRow[]; manual: 
   const visibleRows = rows
     .filter((row) => !hidden.has(row.id))
     .sort((a, b) => (rank.get(a.id) ?? Infinity) - (rank.get(b.id) ?? Infinity));
+  const [unfolded, setUnfolded] = useState(false);
+  /* Az önce eklenen/düzeltilen kart katlı yerde kalmasın: okur onu görmek ister. */
+  const freshHidden = visibleRows.some((row, index) => index >= FOLD_PHONE && fresh.has(row.id));
+  const foldable = visibleRows.length > FOLD_PHONE;
+  const folded = foldable && !unfolded && !editing && !freshHidden;
+  const moreWide = Math.max(0, visibleRows.length - FOLD_WIDE);
+  const morePhone = visibleRows.length - FOLD_PHONE;
 
   return (
     <div className={styles.posList} data-editing={editing || undefined}>
@@ -244,13 +265,14 @@ export function PositionsTable({ rows, manual }: { rows: PositionRow[]; manual: 
           </div>
         </div>
       )}
-      <ul className={styles.rows} aria-label={L.positionsTitle}>
+      <ul className={styles.rows} aria-label={L.positionsTitle} data-folded={folded || undefined}>
         <AnimatePresence initial={false}>
           {visibleRows.map((row, i) => (
             <motion.li
               key={row.id}
               layout="position"
               data-pos-row
+              data-fold={i >= FOLD_WIDE ? "all" : i >= FOLD_PHONE ? "phone" : undefined}
               className={styles.posRow}
               data-fresh={fresh.has(row.id) || undefined}
               style={{ "--i": Math.min(i, STAGGER_CAP), "--accent": row.accent } as CSSProperties}
@@ -430,6 +452,30 @@ export function PositionsTable({ rows, manual }: { rows: PositionRow[]; manual: 
           ))}
         </AnimatePresence>
       </ul>
+      {/* Anahtar listenin dibinde, bastığın yerde açılır (ExpandInPlace
+          `aria-expanded` taşıyan düğmeyi tanır). Katlıyken sayıyı anahtar
+          söyler; genişliğe göre iki sayı (geniş ekranda katlanan kart
+          sayısı telefondakinden az), görünen tek. Geniş ekranda katlanacak
+          kart yoksa anahtar orada gizli. */}
+      {foldable && !editing && !freshHidden && (
+        <button
+          type="button"
+          className={styles.foldPositions}
+          data-wide-empty={moreWide === 0 || undefined}
+          aria-expanded={!folded}
+          onClick={() => setUnfolded((value) => !value)}
+        >
+          {folded ? (
+            <>
+              <span className={styles.foldWide}>{L.showMorePositions.replace("{n}", String(moreWide))}</span>
+              <span className={styles.foldPhone}>{L.showMorePositions.replace("{n}", String(morePhone))}</span>
+            </>
+          ) : (
+            <span>{L.showFewerPositions}</span>
+          )}
+          <CaretDown size={14} weight="bold" aria-hidden className={styles.foldCaret} />
+        </button>
+      )}
     </div>
   );
 }

@@ -6,6 +6,9 @@
 
 .panel { display:flex; flex-direction:column; gap:18px; padding:16px; scroll-margin-top:120px; }
 @media (min-width:640px) { .panel { padding:22px; } }
+/* PanelHeader kendi dolgusunu taşıyor; panelin dolgusunu geri alır (gerekçe TSX). */
+.head { margin:-16px -16px -6px; }
+@media (min-width:640px) { .head { margin:-22px -22px -6px; } }
 .spark { color:var(--primary); }
 .loading { color:var(--text-muted); font-size:var(--text-small); line-height:1.55; }
 .skeleton { display:flex; flex-direction:column; gap:10px; }

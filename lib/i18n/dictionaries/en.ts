@@ -2264,6 +2264,7 @@ const en: typeof tr = {
     session: "At the {date} Close",
     loading: "Claude is scanning your portfolio at the last session's close…",
     unavailable: "The scan text couldn't be written right now; the measures are below.",
+    failed: "The scan could not load right now; try again shortly.",
     partial: "{covered} of {total} positions could be read; the rest have no last-session data.",
     disclosure: "This scan was written with Claude from your positions, the last completed session's close, the site's technical analyses and recent headlines; it refreshes on your first visit each day. Not investment advice.",
     portfolioDay: "Portfolio · Last Session",
@@ -3240,6 +3241,10 @@ const en: typeof tr = {
     },
     portfolio: {
       addFromStock: "Add to Portfolio ({symbol})",
+      /* Pozisyon kartlarının katlaması (28 Kasım) — gerekçe PositionsTable → FOLD_WIDE. */
+      showMorePositions: "{n} More Positions",
+      showFewerPositions: "Show Fewer",
+      todayLabel: "Today",
       hideAmounts: "Hide Amounts",
       showAmounts: "Show Amounts",
       eyebrow: "My Account",
