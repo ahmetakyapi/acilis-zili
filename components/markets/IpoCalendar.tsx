@@ -104,8 +104,16 @@ async function IpoList({ locale, t }: { locale: Locale; t: Dictionary }) {
     return <EmptyState title={t.common.noData} hint={t.common.noDataHint} />;
   }
 
+  /* BOŞ TAKVİM TEK SATIR (28 Kasım, Tur 7): "yok" demek için 180 piksellik
+     `EmptyState` paneli kaplıyordu; panel içi tek satırlık boş duruma blok
+     konmaz (arayuz.md → Mürekkep Sahneleri). Okunamamak (`!result.ok`)
+     ayrı dal, orada kalır. */
   if (result.data.length === 0) {
-    return <EmptyState title={t.ipo.empty} hint={t.ipo.emptyHint} />;
+    return (
+      <p className="px-4 pb-4 text-xs leading-5 text-muted sm:px-5">
+        {t.ipo.empty} <span className="text-tiny">{t.ipo.emptyHint}</span>
+      </p>
+    );
   }
 
   const rows = result.data.slice(0, MAX_ROWS);

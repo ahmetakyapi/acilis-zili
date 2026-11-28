@@ -165,6 +165,12 @@
 .tocBox > summary > svg { margin-left:auto; flex-shrink:0; color:var(--text-muted); transition:transform var(--default-transition-duration,180ms) var(--ease-brand,var(--ease-brand)); }
 .tocBox[open] > summary > svg { transform:rotate(180deg); }
 .tocBox > summary:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; border-radius:var(--radius-xl); }
+/* KENAR RAYI VARKEN KUTU YOK (28 Kasım, Görsel Tur 7). ≥1360'ta kenarda
+   `ReadingRail` "Bu Yazıda" listesini zaten gösteriyor; gövdenin başındaki
+   kapalı kutu aynı beş bölümü ikinci kez sayıyordu (canlı 1440: ray ve
+   kutu aynı ekranda). Kutu rayın basılmadığı genişlikte (< 1360) kalır;
+   eşik ReadingRail.module.css → `.lane` ile aynı. */
+@media(min-width:1360px) { .tocBox { display:none; } }
 .tocBox ol { display:flex; flex-direction:column; padding:0 var(--read-inset) 10px; border-top:1px solid var(--line-soft); }
 .tocBox a { display:grid; grid-template-columns:28px minmax(0,1fr); align-items:baseline; min-height:44px; padding:11px 0; font-size:15px; line-height:1.4; color:var(--text-body); }
 .tocBox a > span:first-child { font-size:12px; font-weight:600; color:var(--primary-ink); }

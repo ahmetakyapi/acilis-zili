@@ -1509,7 +1509,9 @@ export function PriceChart({
               aria-pressed={range === r}
               onClick={() => setRange(r)}
               className={cn(
-                "numeral relative isolate min-h-11 shrink-0 rounded-(--radius-sm) px-2.5 sm:min-h-[36px] text-xs font-semibold transition-colors duration-[280ms]",
+                /* Telefonda en az 44 × 44 (28 Kasım, Tur 7: yazı içindeki kompakt
+                   grafikte "1G" 33 piksel genişlikteydi; ray zaten kayabiliyor). */
+                "numeral relative isolate min-h-11 max-sm:min-w-11 shrink-0 rounded-(--radius-sm) px-2.5 sm:min-h-[36px] text-xs font-semibold transition-colors duration-[280ms]",
                 styles.segmentButton,
                 range === r
                   ? "text-on-primary"

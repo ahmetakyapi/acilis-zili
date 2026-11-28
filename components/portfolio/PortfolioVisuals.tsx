@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { RollingFigure } from "@/components/ui/RollingFigure";
-import { LogoTile, Skeleton } from "@/components/ui/primitives";
+import { ChangePill, LogoTile, Skeleton } from "@/components/ui/primitives";
 import { Money } from "@/components/portfolio/Money";
 import { formatLira } from "@/lib/fx";
 import type { Dictionary, Locale } from "@/lib/i18n";
@@ -31,6 +31,8 @@ type AllocationSlice = {
   symbol: string | null;
   logoUrl: string | null;
   pct: number;
+  /** "Diğer" diliminde kaç sembol toplandı (lejant karosunda "+4"). */
+  restCount?: number;
 };
 
 /** Pozisyonları halkanın dilimlerine indirir: en büyük dört + kalanın toplamı. */
@@ -62,7 +64,15 @@ export function allocationSlices(
     logoUrl: entry.logoUrl,
     pct: (entry.value / total) * 100,
   }));
-  if (rest > 0) slices.push({ key: "rest", label: otherLabel, symbol: null, logoUrl: null, pct: (rest / total) * 100 });
+  if (rest > 0)
+    slices.push({
+      key: "rest",
+      label: otherLabel,
+      symbol: null,
+      logoUrl: null,
+      pct: (rest / total) * 100,
+      restCount: sorted.length - head.length,
+    });
   return slices;
 }
 
@@ -164,7 +174,12 @@ export function AllocationRing({
                 {slice.symbol ? (
                   <LogoTile symbol={slice.symbol} logoUrl={slice.logoUrl} size="xs" />
                 ) : (
-                  <span className={styles.legendRestTile} aria-hidden />
+                  /* "Diğer"in karosu boş gri kareydi (yüklenemeyen logo
+                     gibi okunuyordu, 28 Kasım); şimdi kaç sembolün
+                     toplandığını söylüyor. */
+                  <span className={cn("numeral", styles.legendRestTile)} aria-hidden>
+                    {slice.restCount ? `+${slice.restCount}` : null}
+                  </span>
                 )}
                 <span className={styles.legendLabel}>{slice.label}</span>
                 <span className={`figure ${styles.legendPct}`}>
@@ -219,7 +234,11 @@ type TotalsLabels = Pick<
   | "fxStoryUp"
   | "fxStoryDown"
   | "fxStoryFlat"
+  | "todayLabel"
 >;
+
+/** Bugünün değişimi — yalnız seansı KANITLANAN kotasyondan (`loadPortfolio` → `day`). */
+export type TotalsToday = { basis: string; changeUsd: number; changePct: number | null };
 
 /**
  * GETİRİ BÖLÜMÜ — "ne kadar kazandım, dolarda mı lirada mı, neden farklı".
@@ -245,11 +264,13 @@ type TotalsLabels = Pick<
 export function TotalsBand({
   totals,
   todayRate,
+  today = null,
   locale,
   labels,
 }: {
   totals: PortfolioTotals;
   todayRate: number | null;
+  today?: TotalsToday | null;
   locale: Locale;
   labels: TotalsLabels;
 }) {
@@ -311,13 +332,48 @@ export function TotalsBand({
   return (
     <>
     <div className={styles.totals}>
+      {/* KAHRAMAN BUGÜNÜN DEĞİŞİMİ (28 Kasım, Görsel Tur 7) — ana sayfa
+          kartıyla aynı kurgu (components/today/home/PortfolioSlot.tsx):
+          okurun her açılıştaki ilk sorusu "bugün ne yaptı". Önceden bu
+          sayı panel başlığının sağında 12 piksellik künyeydi ve en büyük
+          punto toplam değerdeydi; şimdi kahraman yön renginde (degrade
+          değil: veri paneli), yanında değişim hapı, toplam değer altında
+          ikinci sayı. Seans kanıtlanmıyorsa (hafta sonu, bayat paket)
+          kahraman eskisi gibi toplam değer, yön rengi yok. */}
       <div className={styles.totalLead}>
-        <p className={styles.totalLabel}>{labels.totalValue}</p>
-        {/* Tutarlar `Money` ile gizlenebilir (10 Kasım; lib/privacy.ts). */}
-        <Money className={styles.totalValue}>
-          <RollingFigure value={usd(totals.valueUsd)} />
-        </Money>
-        <p className={`figure ${styles.totalTl}`}><Money>{tl(totals.valueTl)}</Money></p>
+        {today ? (
+          <>
+            <p className={styles.totalLabel}>
+              {labels.todayLabel} · {today.basis}
+            </p>
+            <p className={styles.todayLine}>
+              <Money className={cn(styles.totalValue, styles.todayValue, directionText(directionOf(today.changeUsd)))}>
+                <RollingFigure value={usd(today.changeUsd, true)} />
+              </Money>
+              <ChangePill changePct={today.changePct} locale={locale} />
+            </p>
+            <p className={styles.todayTotal}>
+              <span className={styles.totalLabel}>{labels.totalValue}</span>
+              <b className="figure">
+                <Money>{usd(totals.valueUsd)}</Money>
+              </b>
+              {totals.valueTl !== null && (
+                <span className={`figure ${styles.todayTl}`}>
+                  <Money>{tl(totals.valueTl)}</Money>
+                </span>
+              )}
+            </p>
+          </>
+        ) : (
+          <>
+            <p className={styles.totalLabel}>{labels.totalValue}</p>
+            {/* Tutarlar `Money` ile gizlenebilir (10 Kasım; lib/privacy.ts). */}
+            <Money className={styles.totalValue}>
+              <RollingFigure value={usd(totals.valueUsd)} />
+            </Money>
+            <p className={`figure ${styles.totalTl}`}><Money>{tl(totals.valueTl)}</Money></p>
+          </>
+        )}
       </div>
 
       <dl className={styles.basisGrid}>

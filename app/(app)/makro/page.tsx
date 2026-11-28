@@ -242,7 +242,12 @@ function gaugesOf(series: BoardSeries[], locale: Locale, t: Dictionary): GaugeVi
     gauges.push({
       key: "curve",
       title: v.gaugeCurve,
-      period: byId("T10Y3M").period,
+      /* Vadeler künyede (28 Kasım 2026): kapağın dibindeki "Getiri
+         Eğrisi" 10 − 2 yıllık farkı yazıyor; aynı ad iki farklı sayıyı
+         (canlıda +0,51 ve +0,25) anlatıyordu. İki parça kendi içinde
+         bölünmez (bölünmez boşluk): 390'da satır "13 / Kas 2026" diye
+         tarihin ortasından kırılıyordu. */
+      period: [v.gaugeCurveBasis, byId("T10Y3M").period].map((part) => part.replace(/ /g, "\u00a0")).join(" · "),
       value: signed,
       text: fillTemplate({ normal: v.gaugeCurveNormal, flat: v.gaugeCurveFlat, inverted: v.gaugeCurveInverted }[shape], { spread: points(Math.abs(spread)) }),
       alert: shape === "inverted",

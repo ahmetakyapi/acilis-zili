@@ -1841,6 +1841,11 @@ const tr = {
     fullStoryHint:
       "Burada gördüğün özet, haber sağlayıcısından geliyor; metnin devamı yayıncının sitesinde",
     neutral: "Nötr",
+    /* Akışın katlaması (28 Kasım, Görsel Tur 7): ilk saatler açık, eskisi
+       yerinde açılır. Sayıyı anahtar söyler. */
+    olderMore: "Daha Eski {n} Haberi Göster",
+    olderMoreOne: "Daha Eski 1 Haberi Göster",
+    olderLess: "Eski Haberleri Gizle",
   },
 
   brief: {
@@ -1937,6 +1942,9 @@ const tr = {
     moreCompaniesMany: "+{count} Şirket Daha",
     lastClose: "Son Kapanış",
     sinceEvent: "Olaydan Bugüne",
+    /* Ay başlığında BİR KEZ (28 Kasım, Görsel Tur 7): kart dibindeki
+       rakamın künyesi her kartta "NVDA · Olaydan Bugüne" diye yineleniyordu. */
+    sinceEventNote: "Yüzdeler Olaydan Bugüne",
     /* Hisse sayfasındaki blok. Kardeş panelle (analysis.symbolPanelTitle)
        aynı kural: şirketin içindesin, adını başlıkta tekrar etme. Ama tür
        adıyla söylensin — yalın "Mercek" bloğun ne listelediğini
@@ -2003,7 +2011,9 @@ const tr = {
     subtitle: "ABD ekonomisinin son açıklanan verileri: enflasyon, iş gücü, faiz ve büyüme, her biri ait olduğu dönemle.",
     previous: "Önceki",
     nextRelease: "Sonraki Açıklama",
-    noNextRelease: "Henüz Açıklanmadı",
+    /* "Henüz Açıklanmadı" verinin kendisi açıklanmamış gibi okunuyordu
+       (28 Kasım 2026); eksik olan sıradaki yayının TARİHİ. */
+    noNextRelease: "Tarih İlan Edilmedi",
     unchanged: "Değişmedi",
     eyebrow: "ABD Ekonomisi",
     pick: "Gösterge seç",
@@ -2683,6 +2693,7 @@ const tr = {
     benchBelow: "Tema medyanı ölçütün {diff} puan altında.",
     benchEven: "Tema medyanı ölçütle aynı yerde.",
     benchMixed: "Tema ve ölçüt farklı seansları anlatıyor; kıyas kurulmuyor.",
+    noBench: "Bu temayı izleyen bir fon yok. Medyan, üyelerin günlük yüzdelerinin ortadaki değeri: tek bir şirketin sert günü onu sürüklemez.",
     best: "En Güçlü Üye",
     worst: "En Zayıf Üye",
     otherThemes: "Diğer Temalar",
@@ -2807,6 +2818,7 @@ const tr = {
     session: "{date} Kapanışıyla",
     loading: "Claude portföyünü son seansın kapanışıyla tarıyor…",
     unavailable: "Tarama metni şu an yazılamadı; ölçüler aşağıda.",
+    failed: "Tarama şu an yüklenemedi; birazdan yeniden dene.",
     partial: "{covered} pozisyonun {total} tanesi okunabildi; kalanın son seans verisi yok.",
     disclosure: "Bu tarama pozisyonlarından, son tamamlanmış seansın kapanışından, sitenin teknik analizlerinden ve son manşetlerden Claude ile yazıldı; her gün ilk açılışta yenilenir. Yatırım tavsiyesi değildir.",
     portfolioDay: "Portföy · Son Seans",
@@ -3813,6 +3825,10 @@ const tr = {
     portfolio: {
       addFromStock: "{symbol} Portföye Ekle",
       /* Tutar gizleme (10 Kasım) — sözleşme lib/privacy.ts. */
+      /* Pozisyon kartlarının katlaması (28 Kasım) — gerekçe PositionsTable → FOLD_WIDE. */
+      showMorePositions: "{n} Pozisyon Daha",
+      showFewerPositions: "Daha Az Göster",
+      todayLabel: "Bugün",
       hideAmounts: "Tutarları Gizle",
       showAmounts: "Tutarları Göster",
       eyebrow: "Hesabım",

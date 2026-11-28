@@ -441,8 +441,10 @@ export function RevenueColumns({
                        sütununu 4,7, kesik kenarlı öngörü çipi 5,3 piksel
                        aşıyordu (ölçüldü, olc.mjs taşan↔ 390'da 2 → 0,
                        360'ta 5 → 0). Öngörü çipinin hücresi telefonda soldan dolgusuz
-                       (`max-sm:pl-0`). Punto 12'nin altına inmez. */
-                    "numeral whitespace-nowrap rounded-xs px-1 text-nano font-bold leading-[18px] max-sm:px-0 max-sm:tracking-[-0.03em]",
+                       (`max-sm:pl-0`). Punto 12'nin altına inmez.
+                       Canlı ölçüm (28 Kasım): Dell'de "+ %23,7" 360'ta 1,3
+                       piksel taşıyordu; ≤ 379'da harf aralığı −0,05em. */
+                    "numeral whitespace-nowrap rounded-xs px-1 text-nano font-bold leading-[18px] max-sm:px-0 max-sm:tracking-[-0.03em] max-[379px]:tracking-[-0.05em]",
                     bar.projected
                       ? "border border-dashed border-primary text-primary"
                       : change >= 0

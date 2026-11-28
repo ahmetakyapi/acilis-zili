@@ -183,6 +183,10 @@ export function PortfolioScanPanel({ locale, labels }: { locale: Locale; labels:
   return (
     <Panel ref={ref as never} id="tarama" className={styles.panel} aria-busy={state.status === "loading" || state.status === "idle"}>
       <PanelHeader
+        /* Başlık öteki panellerin hizasında (28 Kasım): panelin kendi
+           dolgusu ile PanelHeader'ın dolgusu üst üste biniyordu, başlık
+           1440'ta 22 piksel içeride (x=103, komşu paneller 81) duruyordu. */
+        className={styles.head}
         title={labels.title}
         meta={scan ? labels.session.replace("{date}", sessionDate(scan.session, locale)) : undefined}
         action={<Sparkle className={styles.spark} size={18} weight="duotone" aria-hidden />}
@@ -194,7 +198,9 @@ export function PortfolioScanPanel({ locale, labels }: { locale: Locale; labels:
           <ScanSkeleton lines={4} />
         </>
       )}
-      {state.status === "failed" && <p className={styles.loading}>{labels.unavailable}</p>}
+      {/* İstek hiç dönmediyse ölçü de yok: "ölçüler aşağıda" diyen metin
+          (yazı düşüp ölçüler gelince, aşağıda) burada boşluğu gösteriyordu. */}
+      {state.status === "failed" && <p className={styles.loading}>{labels.failed}</p>}
 
       {scan && (
         <>

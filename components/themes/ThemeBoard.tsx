@@ -65,6 +65,10 @@ import styles from "./ThemeBoard.module.css";
  * sıranın kendisinde (01 ve son satır). Gece kapaktaki iki uç kutusu da
  * kalktı (app/(app)/temalar/page.tsx → HeroSummary): uçları artık YALNIZ bu ton
  * ve sıra söylüyor.
+ * DEĞİŞTİ (28 Kasım, Görsel Tur 7): yıkama da KALKTI. 28 Kasım kuralı
+ * "satır vurgu zemini yok; yön çubukta ve hapta" (arayuz.md → Yoğunluk ve
+ * tekrar): 01'in yeşil ve son satırın pembe zemini uyarı gibi okunuyordu.
+ * Uçları sıra (01, son satır) ve çubuğun yönü söylüyor.
  *
  * SIRA VERİYE BAĞLI AMA KUTU OYNAMIYOR. Eski galeri sırayı veriye
  * bağlamıyordu ("yedek ile canlı ızgara farklı olur, akışla gelen veri
@@ -147,7 +151,6 @@ export function ThemeBoard({
         <ol className={styles.rows}>
           {sorted.map((card, index) => {
             const live = inScale(card) && axis !== null;
-            const edge = !live ? undefined : card.theme.slug === board.leader ? "lead" : card.theme.slug === board.laggard ? "lag" : undefined;
             const median = live ? card.median! : null;
             const extra = card.members.length - ROW_LOGOS;
             const title = themeTitle(card.theme, locale);
@@ -184,7 +187,7 @@ export function ThemeBoard({
             );
             return (
               <li key={card.theme.slug} className={styles.item} data-draw style={{ "--i": index } as CSSProperties}>
-                <Link href={`/temalar/${card.theme.slug}`} prefetch={false} className={styles.row} data-edge={edge}>
+                <Link href={`/temalar/${card.theme.slug}`} prefetch={false} className={styles.row}>
                   <span className={cn("numeral", styles.pos)} aria-hidden>
                     {String(index + 1).padStart(2, "0")}
                   </span>

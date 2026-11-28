@@ -39,6 +39,10 @@ export const macroVisualTr = {
   gaugeInflation: "Enflasyon (TÜFE)",
   gaugeUnemployment: "İşsizlik Oranı",
   gaugeCurve: "Getiri Eğrisi",
+  /* Eğri ölçüsünün hangi iki vadeden kurulduğu (28 Kasım 2026): aynı
+     kapakta "Faiz ve Oynaklık" şeridinin "Getiri Eğrisi"si 10 − 2 yıllık
+     farkı yazıyor; iki ayrı sayı aynı adla yan yana duruyordu. */
+  gaugeCurveBasis: "10 Yıl − 3 Ay",
   gaugeSahm: "Sahm Kuralı",
   /** Ölçeğin üstündeki işaretler. */
   gaugeTarget: "Hedef {value}",
@@ -98,6 +102,7 @@ export const macroVisualEn: typeof macroVisualTr = {
   gaugeInflation: "Inflation (CPI)",
   gaugeUnemployment: "Unemployment Rate",
   gaugeCurve: "Yield Curve",
+  gaugeCurveBasis: "10Y − 3M",
   gaugeSahm: "Sahm Rule",
   gaugeTarget: "Target {value}",
   gaugeThreshold: "Threshold {value}",

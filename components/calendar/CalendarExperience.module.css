@@ -773,3 +773,26 @@ a.cell[aria-current="true"] .cellNum strong { color:var(--primary-ink); }
      0'dan) → `bar-fill` 16, opaklık 0'dan 0.
    - Yatay taşma her genişlik ve temada 0; 12 pikselin altında metin
      yalnız yön glifi (▲▼, .78em) ve ortak rehber/logo karolarında. */
+
+/* ---- Görsel Tur 7 (28 Kasım 2026) ----
+   ÖLÇÜM (sahte sağlayıcı, `MOCK_NOW` 13 Kasım seans içi, açık ve koyu):
+   - Ay listesi künyesi (önem + saat) dar kutuda kutusundan taşıyordu:
+     768'de "Saat Belirsiz" 21,1, 360'ta "16:30 · 08:30 NY" 20,8 piksel.
+     Künye artık satıra kırılıyor; parçaları kendi içinde bölünmüyor.
+   - Saatsiz olayın "Saat Belirsiz" adı saat rakamının puntosunu alıyordu:
+     `.time > span:first-child` (premium blok 20, telefonda 17 punto) daha
+     özgül (0,2,1 > 0,2,0) olduğu için `.timeUnknown`u eziyordu. 1440'ta
+     karoda iki satırlık 20 puntoluk mavi "Saat Belirsiz" bir saat rakamı
+     gibi okunuyordu; 390'da 58 piksellik sütundan 3,6 piksel taşıyordu.
+     Ad artık her genişlikte 12/600, iki satıra kırılır.
+   - Altı hafta, telefon: yüksek etkili adlar bağlantıyken 44 piksellik
+     dokunma hedefi taşıyor, pencerenin ötesindeki (bağlantısız) adlar 18
+     piksel; aynı listede iki ritim vardı (390, 44+4 ↔ 18+4). Bağlantısız
+     ad da 44 pikselde: satır aralığı tek. */
+.keyMeta { min-width:0; flex-wrap:wrap; row-gap:2px; }
+.keyMeta > * { white-space:nowrap; }
+.time > span.timeUnknown { font-size:12px; font-weight:600; line-height:1.25; white-space:normal; }
+@media (max-width:767px) {
+  .aheadHigh { row-gap:0; }
+  .aheadHighItem { min-height:44px; align-items:center; }
+}

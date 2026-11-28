@@ -322,6 +322,9 @@ function barTone(value: number) {
   return value > 0 ? "up" : value < 0 ? "down" : "flat";
 }
 
+/** Okuma etiketinin noktanın altına indiği eşik (çizim alanının üst payı). */
+const TAG_FLIP = 0.28;
+
 /** Sıfıra çok yakın ayın çubuğu yine de görünsün (kıl payı, ölçek birimi). */
 const MIN_BAR = 1;
 
@@ -429,7 +432,12 @@ function HistoryChart({ series, labels, play }: { series: BoardSeries; labels: B
           {/* Nokta HTML: SVG'nin oranı serbest (preserveAspectRatio none) ve
               daire orada elipse dönüşürdü. Çizgi oraya varınca beliriyor. */}
           <span className={styles.cursorDot} data-enter={play || undefined} style={{ left: pct(cursor.x, CHART_W), top: pct(cursor.y, CHART_H) }} aria-hidden />
-          <span className={`${styles.cursorTag} numeral`} data-side={cursor.x > CHART_W / 2 ? "left" : "right"} style={{ left: pct(cursor.x, CHART_W), top: pct(cursor.y, CHART_H) }} aria-hidden>
+          {/* Okuma etiketi noktanın ÜSTÜNDE; nokta çizim alanının üst
+              çeyreğindeyse (seri zirvesinde) ALTINA iner (28 Kasım 2026):
+              son değer zirveyken etiket çizim alanından ~50 piksel taşıp
+              okuma satırının "Sonraki Açıklama" değerinin üstüne biniyordu
+              (1440, sahte veri, ölçüldü). */}
+          <span className={`${styles.cursorTag} numeral`} data-side={cursor.x > CHART_W / 2 ? "left" : "right"} data-below={cursor.y < CHART_H * TAG_FLIP || undefined} style={{ left: pct(cursor.x, CHART_W), top: pct(cursor.y, CHART_H) }} aria-hidden>
             <small>{current.date}</small>
             {formatMacroValue(current.value, series.format)}
           </span>

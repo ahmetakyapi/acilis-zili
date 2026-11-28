@@ -75,8 +75,20 @@ export function ThemeStats({
   );
   /* En büyük üye yalnız TEMANIN en büyüğüyse: medyan kümesinin en büyüğü
      başka bir şirketse "en büyük" demek yanlış olurdu. */
-  const largest =
+  const biggest =
     giant !== null && rows.every((row) => row.marketCap === null || row.marketCap <= giant.marketCap!) ? giant : null;
+  /* AYNI ŞİRKET İKİ HÜCREDE OLMAZ (28 Kasım, Görsel Tur 7). Canlıda Yarı
+     İletkenler'de en zayıf üye ile en büyük üye ikisi de NVDA'ydı: aynı
+     logo, aynı "+%0,33" yan yana iki kez. En büyük üye en güçlü ya da en
+     zayıfsa dördüncü hücre basılmaz; payı o üyenin hücresinde, adının
+     yerinde yazar ve ızgara üç sütuna iner. */
+  const shareNote =
+    biggest !== null && sizedTotal > 0
+      ? `${labels.share} ${formatPercentPlain((biggest.marketCap! / sizedTotal) * 100, locale)}`
+      : undefined;
+  const merged = biggest !== null && (biggest.symbol === best?.symbol || biggest.symbol === worst?.symbol);
+  const largest = merged ? null : biggest;
+  const noteFor = (row: ThemeRow | null) => (merged && row !== null && row.symbol === biggest!.symbol ? shareNote : undefined);
 
   const member = (row: ThemeRow | null, note?: string) =>
     row === null ? (
@@ -157,21 +169,16 @@ export function ThemeStats({
         </div>
         <div className={styles.metric}>
           <p className={styles.metricLabel}>{labels.best}</p>
-          {member(best)}
+          {member(best, noteFor(best))}
         </div>
         <div className={styles.metric}>
           <p className={styles.metricLabel}>{labels.worst}</p>
-          {member(worst)}
+          {member(worst, noteFor(worst))}
         </div>
         {largest && (
           <div className={styles.metric}>
             <p className={styles.metricLabel}>{labels.largest}</p>
-            {member(
-              largest,
-              sizedTotal > 0
-                ? `${labels.share} ${formatPercentPlain((largest.marketCap! / sizedTotal) * 100, locale)}`
-                : undefined,
-            )}
+            {member(largest, shareNote)}
           </div>
         )}
       </div>

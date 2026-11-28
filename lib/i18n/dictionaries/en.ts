@@ -1432,6 +1432,9 @@ const en: typeof tr = {
     fullStoryHint:
       "The summary here comes from the news provider; the rest of the article lives on the publisher's site",
     neutral: "Neutral",
+    olderMore: "Show {n} Older Stories",
+    olderMoreOne: "Show 1 Older Story",
+    olderLess: "Hide Older Stories",
   },
 
   brief: {
@@ -1503,6 +1506,7 @@ const en: typeof tr = {
     moreCompaniesMany: "+{count} More Companies",
     lastClose: "Last Close",
     sinceEvent: "Since The Event",
+    sinceEventNote: "Returns Since the Event",
     symbolPanelTitle: "Close-Up Pieces",
     symbolPanelAll: "All Pieces →",
     symbolPanelCountOne: "{count} Piece",
@@ -1554,7 +1558,7 @@ const en: typeof tr = {
     subtitle: "The latest US economic releases: inflation, jobs, rates and growth, each with the period it covers.",
     previous: "Previous",
     nextRelease: "Next Release",
-    noNextRelease: "Not Announced Yet",
+    noNextRelease: "Date Not Set",
     unchanged: "Unchanged",
     eyebrow: "US Economy",
     pick: "Choose an indicator",
@@ -2155,6 +2159,7 @@ const en: typeof tr = {
     benchBelow: "The theme median is {diff} points below the benchmark.",
     benchEven: "The theme median is level with the benchmark.",
     benchMixed: "The theme and the benchmark describe different sessions; no comparison is drawn.",
+    noBench: "No fund tracks this theme. The median is the middle of the members' daily moves: one company's sharp day cannot drag it.",
     best: "Strongest Member",
     worst: "Weakest Member",
     otherThemes: "Other Themes",
@@ -2259,6 +2264,7 @@ const en: typeof tr = {
     session: "At the {date} Close",
     loading: "Claude is scanning your portfolio at the last session's close…",
     unavailable: "The scan text couldn't be written right now; the measures are below.",
+    failed: "The scan could not load right now; try again shortly.",
     partial: "{covered} of {total} positions could be read; the rest have no last-session data.",
     disclosure: "This scan was written with Claude from your positions, the last completed session's close, the site's technical analyses and recent headlines; it refreshes on your first visit each day. Not investment advice.",
     portfolioDay: "Portfolio · Last Session",
@@ -3235,6 +3241,10 @@ const en: typeof tr = {
     },
     portfolio: {
       addFromStock: "Add to Portfolio ({symbol})",
+      /* Pozisyon kartlarının katlaması (28 Kasım) — gerekçe PositionsTable → FOLD_WIDE. */
+      showMorePositions: "{n} More Positions",
+      showFewerPositions: "Show Fewer",
+      todayLabel: "Today",
       hideAmounts: "Hide Amounts",
       showAmounts: "Show Amounts",
       eyebrow: "My Account",

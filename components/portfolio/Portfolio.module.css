@@ -5,10 +5,13 @@
    yön renkleri yalnızca kâr/zarar sayılarında (`directionText`).
    ========================================================================== */
 
+/* Küçük kart başlığı 14/700 (ortak ölçüler; 13/600 idi ve satır yüksekliği
+   kutusundan 1,6 piksel taşıyordu — 28 Kasım ölçümü). */
 .visualTitle {
   color: var(--primary-ink);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
 }
 
 /* ---- Kahraman: halka ---- */
@@ -127,10 +130,16 @@
 }
 
 .legendRestTile {
+  display: inline-grid;
   width: 22px;
   height: 22px;
+  place-items: center;
   border-radius: var(--radius-xs);
   background: var(--surface-sunken);
+  color: var(--text-body);
+  font-size: var(--text-nano);
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .legendLabel {
@@ -139,7 +148,7 @@
   white-space: nowrap;
   color: var(--text-strong);
   font-size: var(--text-small);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .legendPct {
@@ -153,6 +162,23 @@
   color: var(--text-muted);
   font-size: var(--text-small);
   line-height: 1.55;
+}
+
+/* 768–1023: kapak iki sütun, halka kolonu ~300 piksel; lejantta semboller
+   "NV…", "MR…" diye kırpılıyordu (28 Kasım, 768 ölçümü). Halka ve aralık
+   küçülür, sembol tam okunur. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .allocationBody {
+    gap: 0.9rem;
+  }
+
+  .ring {
+    width: 7.25rem;
+  }
+
+  .legend > li {
+    gap: 0.4rem;
+  }
 }
 
 @media (max-width: 420px) {
@@ -261,12 +287,52 @@
   font-weight: 600;
 }
 
+/* Display sayı 700 / −0,03em (ortak ölçüler; 600 / −0,05em idi). */
 .totalValue {
   color: var(--text-strong);
   font-size: clamp(2.2rem, 5vw, 3.4rem);
-  font-weight: 600;
-  letter-spacing: -0.05em;
+  font-weight: 700;
+  letter-spacing: -0.03em;
   line-height: 1.05;
+}
+
+/* Kahraman bugünün değişimi (gerekçe PortfolioVisuals → TotalsBand). Sayı
+   tek satır; hap sığmazsa alt satıra iner, sayı kırılmaz. Punto toplam
+   değerinkinden bir basamak küçük: işaretli tutar ("+594,54 $") dar
+   kolonda da tek satırda kalsın. */
+.todayLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.7rem;
+}
+
+.todayValue {
+  font-size: clamp(2rem, 4.2vw, 2.9rem);
+  white-space: nowrap;
+}
+
+.todayTotal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.5rem;
+  margin-top: 0.2rem;
+}
+
+.todayTotal b {
+  color: var(--text-strong);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.todayTl {
+  color: var(--text-muted);
+  font-size: var(--text-tiny);
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .totalTl {
@@ -275,12 +341,25 @@
   font-weight: 600;
 }
 
-/* İki kart aynı hatta: kart esnek sütun, maliyet satırı dibe iniyor. */
+/* İki ölçü aynı hatta: sütun esnek, maliyet satırı dibe iniyor.
+   DÜZ ÖLÇÜ (28 Kasım, Görsel Tur 7): iki tonlu kutuydu ve kahramanla
+   yarışıyordu; ana sayfa kartının K/Z'si gibi hairline'la ayrılmış iki
+   sütun oldu (components/today/home/PortfolioSlot.module.css → `.tiles`).
+   Telefonda üstte hairline (kahramandan ayrılsın); 900'den itibaren
+   kahramanın sağında, üst çizgi yok. */
 .basisGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.6rem;
   margin: 0;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line-soft);
+}
+
+@media (min-width: 900px) {
+  .basisGrid {
+    padding-top: 0;
+    border-top: 0;
+  }
 }
 
 .basisCard {
@@ -288,14 +367,16 @@
   min-width: 0;
   flex-direction: column;
   gap: 0.45rem;
-  padding: 0.8rem 0.85rem;
-  border-radius: var(--radius-lg);
-  background: var(--surface-sunken);
+}
+
+.basisCard + .basisCard {
+  padding-left: 1rem;
+  border-left: 1px solid var(--line-soft);
 }
 
 @media (min-width: 640px) {
-  .basisCard {
-    padding: 1rem 1.1rem;
+  .basisCard + .basisCard {
+    padding-left: 1.4rem;
   }
 }
 
@@ -305,7 +386,7 @@
   gap: 0.5rem;
   color: var(--text-body);
   font-size: var(--text-small);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 /* Para biriminin işareti küçük bir madalyon: iki kart göz ucuyla ayrılıyor. */
@@ -316,10 +397,10 @@
   flex: none;
   place-items: center;
   border-radius: 999px;
-  background: var(--surface);
+  background: var(--surface-sunken);
   color: var(--primary-ink);
   font-size: 0.8rem;
-  font-weight: 750;
+  font-weight: 700;
 }
 
 .basisBody {
@@ -466,7 +547,7 @@
   gap: 0.45rem;
   color: var(--text-body);
   font-size: var(--text-small);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .receiptHint {
@@ -617,7 +698,10 @@
      kendi kutularının genişliğine göre (cqi) küçülüyor, büyük portföyde de
      taşmıyor. */
   .returnsPair .totals {
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 2fr);
+    /* 0,85fr / 2fr idi; kahraman bugünün değişimi olunca (28 Kasım) sol
+       kolon 175 pikselde 26 piksellik sayıya iniyordu. Kartlar dolgusuz düz
+       ölçü olduğu için sağda yer açıldı: 1fr / 1,5fr, 1440'ta sayı ~34. */
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
     gap: 0.6rem 1.25rem;
     padding: 0 1.25rem 0.6rem;
   }
@@ -631,6 +715,10 @@
     font-size: clamp(1.25rem, 15cqi, 2.4rem);
   }
 
+  .returnsPair .todayValue {
+    font-size: clamp(1.5rem, 14cqi, 2.4rem);
+  }
+
   .returnsPair .totalTl {
     font-size: var(--text-small);
   }
@@ -638,7 +726,6 @@
   .returnsPair .basisCard {
     container-type: inline-size;
     gap: 0.3rem;
-    padding: 0.6rem 0.8rem;
   }
 
   .returnsPair .basisValue {
@@ -696,17 +783,23 @@
   min-width: 3px;
 }
 
+/* YÜZDE ADIN YANINDA (28 Kasım, Görsel Tur 7): 14 rem'lik ızgara
+   hücresinde yüzde hücrenin sağ ucuna yaslanıyordu; 1440'ta "Bilgi
+   Teknolojileri" ile "%89,1" arasında ~90 piksel boşluk kalıyor, yüzde
+   bir sonraki sektörün adına yakın duruyordu. Satır akan liste, her öğe
+   ad + yüzde. */
 .sectorList {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
-  gap: 0.6rem 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.75rem;
 }
 
 .sectorList > li {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.5rem;
 }
 
 .sectorName {
@@ -831,7 +924,7 @@
   width: fit-content;
   color: var(--text-strong);
   font-size: 1.15rem;
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: -0.015em;
   line-height: 1.2;
   transition: color 0.2s var(--ease-brand);
@@ -839,6 +932,26 @@
 
 .posTicker:hover {
   color: var(--primary);
+}
+
+/* 760–1099: iki sütunlu kartta sembol kolonu ağırlık halkası ve üç eylem
+   arasında sıkışıyor, "NVDA" 1,5 piksel taşıyordu (28 Kasım, 768). */
+@media (min-width: 760px) and (max-width: 1099px) {
+  .posTicker {
+    font-size: 1.05rem;
+  }
+}
+
+/* Sembol bağlantısının dokunma alanı 44 (görünür satır 22; 390'da
+   `elementFromPoint` ile yoklandı). */
+.posTicker {
+  position: relative;
+}
+
+.posTicker::after {
+  content: "";
+  position: absolute;
+  inset: -11px -8px;
 }
 
 .posName {
@@ -896,7 +1009,7 @@
   position: relative;
   color: var(--text-strong);
   font-size: 0.75rem;
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: -0.02em;
 }
 
@@ -911,7 +1024,7 @@
 .posLabel {
   color: var(--text-muted);
   font-size: var(--text-nano);
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: 0.01em;
 }
 
@@ -1034,18 +1147,16 @@
   background: var(--surface-sunken);
 }
 
-.posReturn[data-tone="up"] {
-  background: color-mix(in oklab, var(--up-wash) 80%, var(--surface-sunken));
-}
-
-.posReturn[data-tone="down"] {
-  background: color-mix(in oklab, var(--down-wash) 80%, var(--surface-sunken));
-}
+/* KUTU NÖTR (28 Kasım, Görsel Tur 7): getiri kutuları yönün yıkamasıyla
+   (yeşil/kırmızı zemin) doluydu; dokuz kartta on sekiz renkli blok "satır
+   vurgu zemini" gibi okunuyordu (`.claude/rules/arayuz.md` → "Yoğunluk ve
+   tekrar": yön çubukta ve rakamda). Zemin çöküntü tonu, yön rakamda ve
+   çubukta. */
 
 .posReturnValue {
   color: var(--text-strong);
   font-size: clamp(1rem, 4.4vw, 1.2rem);
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: -0.025em;
   white-space: nowrap;
 }
@@ -1125,7 +1236,7 @@
   overflow: hidden;
   color: var(--text-body);
   font-size: var(--text-tiny);
-  font-weight: 650;
+  font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1145,26 +1256,15 @@
   }
 }
 
-/* Giriş: satırlar ilk yüklemede kademeli, sonradan eklenen satır tek başına
-   kayarak gelir (CSS animasyonu eklenen her öğede yeniden oynuyor; çıkış
-   Motion'da). Az önce eklenen ya da düzeltilen satır bir an vurgulanır. */
+/* GİRİŞ KAYMASI KALKTI (28 Kasım, Görsel Tur 7): kartlar ilk yüklemede
+   opaklık 0'dan 8 piksel aşağıdan kademeli giriyordu — liste satırı çizim
+   değildir, kayarak girmez ve açılış animasyonu opaklık 0'dan başlamaz
+   (`.claude/rules/hareket.md`). Hareket kartın çizimlerinde kaldı (getiri
+   çubukları `data-draw` ile dolar). Az önce eklenen ya da düzeltilen kart
+   bir an tonla vurgulanır (ton geçişi; kayma yok); çıkış Motion'da. */
 @media (prefers-reduced-motion: no-preference) {
-  .rows > .posRow {
-    animation: row-in 0.5s var(--ease-brand) both;
-    animation-delay: calc(var(--i, 0) * 40ms);
-  }
-
   .rows > .posRow[data-fresh] {
-    animation:
-      row-in 0.5s var(--ease-brand) both,
-      row-fresh 2.2s var(--ease-brand) 0.2s both;
-  }
-}
-
-@keyframes row-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
+    animation: row-fresh 2.2s var(--ease-brand) 0.2s both;
   }
 }
 
@@ -1351,7 +1451,7 @@
   align-self: end;
   margin: 0;
   font-size: 15px;
-  font-weight: 650;
+  font-weight: 600;
   white-space: nowrap;
   color: var(--text-strong);
 }
@@ -1371,7 +1471,7 @@
    için üçüncü satır kendiliğinden altta. */
 .techMine dd.techPnl {
   font-size: 12.5px;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .techFoot {
@@ -1389,8 +1489,19 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-weight: 650;
+  font-weight: 600;
   color: var(--primary-ink);
+}
+
+/* Dokunma alanı 44 (görünür 18; 390 ölçümü, 28 Kasım). */
+.techLink {
+  position: relative;
+}
+
+.techLink::after {
+  content: "";
+  position: absolute;
+  inset: -13px -4px;
 }
 
 .techLink:hover {
@@ -1442,7 +1553,9 @@
   margin-left: auto;
 }
 
+/* Görünür 36, dokunma alanı 44 (`::after`, 28 Kasım; 390 ölçümü). */
 .sortButton {
+  position: relative;
   min-height: 2.25rem;
   padding: 0 0.85rem;
   border: 1px solid var(--line);
@@ -1450,11 +1563,17 @@
   background: var(--surface);
   color: var(--text-body);
   font-size: var(--text-small);
-  font-weight: 650;
+  font-weight: 600;
   cursor: pointer;
   transition:
     background-color 0.2s var(--ease-brand),
     border-color 0.2s var(--ease-brand);
+}
+
+.sortButton::after {
+  content: "";
+  position: absolute;
+  inset: -5px 0;
 }
 
 .sortButton:hover:not(:disabled) {
@@ -1505,3 +1624,75 @@
 .posDay { display:block; margin-top:2px; font-size:var(--text-tiny); font-weight:600; color:var(--text-muted); }
 .posDay[data-tone="up"] { color:var(--up); }
 .posDay[data-tone="down"] { color:var(--down); }
+
+/* ---- Pozisyon katlaması (28 Kasım, Görsel Tur 7) ----
+   Gerekçe PositionsTable → FOLD_WIDE. Katlıyken geniş ekranda ilk altı,
+   telefonda (tek sütun, < 760) ilk dört kart. Anahtar listenin dibinde tam
+   genişlik, hairline üstte; sayıyı anahtar söyler (başlık sayacı yok). */
+.rows[data-folded] > [data-fold="all"] {
+  display: none;
+}
+
+@media (max-width: 759px) {
+  .rows[data-folded] > [data-fold="phone"] {
+    display: none;
+  }
+}
+
+.foldPositions {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-top: 1px solid var(--line-soft);
+  color: var(--primary-ink);
+  font-size: var(--text-small);
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 180ms var(--ease-brand), background-color 180ms var(--ease-brand);
+}
+
+.foldPositions:hover {
+  background: var(--primary-tint);
+  color: var(--primary-hover);
+}
+
+.foldPositions:active {
+  scale: 0.99;
+}
+
+.foldPositions:focus-visible {
+  outline: 2px solid var(--line-focus);
+  outline-offset: -2px;
+}
+
+.foldCaret {
+  transition: transform 220ms var(--ease-brand);
+}
+
+.foldPositions[aria-expanded="true"] .foldCaret {
+  transform: rotate(-180deg);
+}
+
+.foldPhone {
+  display: none;
+}
+
+@media (max-width: 759px) {
+  .foldWide {
+    display: none;
+  }
+
+  .foldPhone {
+    display: inline;
+  }
+}
+
+/* Geniş ekranda katlanan kart yoksa (5–6 pozisyon) anahtar yalnız telefonda. */
+@media (min-width: 760px) {
+  .foldPositions[data-wide-empty] {
+    display: none;
+  }
+}
