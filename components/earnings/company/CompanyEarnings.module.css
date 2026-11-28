@@ -378,3 +378,48 @@
 @media (max-width: 639px) {
   .identityFacts > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
+
+/* ==========================================================================
+   TUR 5 (28 Kasım 2026) — açıklanmış rapor (`LastReport`, `data-last`).
+   Tarihi üçüncü kez yazan açıklama cümlesi kalktı (gerekçe page.tsx →
+   "AÇIKLAMA CÜMLESİ KALKTI"). Cümle iki durumda boşluk dolduruyordu:
+   sıradaki tarihi olmayan şirkette (HD) üst satırın sağında boşlukta
+   yüzüyor, sıradaki tarihi olan şirkette (WMT) sol sütunu sağdakinin
+   boyuna yaklaştırıyordu. Yerine düzen değişti: ≥1280'de üst satır yaprak +
+   sürpriz | EPS ve gelir YAN YANA (saç teliyle ayrılmış); çeyrek çizgisi
+   varsa altında panelin TAM genişliğinde (zaman ekseni). İki sütunun dibi
+   aynı satırda biter, panelde delik kalmaz. 1100–1279'da sol sütun
+   sürprizin künye satırını üç satıra kırıyordu: orada eski iki sütunlu
+   düzen kalır, sol sütunda çizgi dibe yaslanır (iki sütun aynı hatta
+   başlar ve biter). Ölçüm dosya sonunda.
+   ========================================================================== */
+@media (min-width: 1100px) and (max-width: 1279.98px) {
+  .next[data-last]:not([data-wide]) { align-items: stretch; }
+  .next[data-last]:not([data-wide]) .when { justify-content: space-between; }
+}
+@media (min-width: 1280px) {
+  .next[data-last] { grid-template-columns: minmax(0, 1fr) minmax(0, 36rem); align-items: center; gap: 24px 40px; }
+  .next[data-last] .when { display: contents; }
+  .next[data-last] .whenTop { grid-column: 1; grid-row: 1; }
+  .next[data-last] .when > :not(.whenTop) { grid-column: 1 / -1; grid-row: 2; }
+  .next[data-last] .expect { grid-column: 2; grid-row: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; padding-left: 40px; border-left: 1px solid var(--line-soft); }
+  .next[data-last] .expectCell,
+  .next[data-last] .expectCell:first-child { padding-top: 0; border-top: 0; }
+  /* Hücre ~250 piksel: etiket · şerit · değer tek satırda şeridi ~56
+     piksele sıkıştırıyordu. Etiket ve değer üstte, şerit altında tam
+     genişlik. */
+  .next[data-last] .expectValue { font-size: 28px; }
+  .next[data-last] .expectBars { gap: 10px; padding-top: 12px; }
+  .next[data-last] .expectRow { grid-template-columns: minmax(0, 1fr) max-content; grid-template-areas: "label value" "lane lane"; row-gap: 5px; }
+  .next[data-last] .expectRowLabel { grid-area: label; }
+  .next[data-last] .expectRowValue { grid-area: value; min-width: 0; }
+  .next[data-last] .expectLane { grid-area: lane; }
+}
+
+/* ÖLÇÜM (28 Kasım, Tur 5; gerçek sayfa + sahte sağlayıcı, TR/EN, açık/koyu,
+   son çocuğun dibi). HD 1440: panel 451 → 282 piksel; üst satırda yaprak +
+   sürpriz dibi 579, iki ölçünün dibi 575 (fark 4). 1280: 599 / 582. WMT
+   1440: panel 431 → ~395; üst satır 605 / 588, çeyrek çizgisi altında tam
+   genişlik (önce sol sütun 720, sağ 743 ve cümle boşlukta). 1100–1279
+   (eski düzen): WMT çizgi dibi 715 = sağ sütun dibi 715. 390 ve 360: taşma
+   0, < 12 metin 0, < 44 hedef 0, kutudan taşan 0 (olc.mjs). */

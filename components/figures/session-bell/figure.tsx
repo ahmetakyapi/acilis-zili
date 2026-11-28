@@ -33,7 +33,21 @@ import "./bell.css";
  * bell.css → "TEK KALIN GÜN ŞERİDİ". Kahramandaki `SessionRail` günün
  * özeti, bu panel etkileşimli ayrıntı.
  */
-export function SessionBellFigure({ status, nowMs, locale, t }: { status: MarketStatus; nowMs: number; locale: Locale; t: Dictionary }) {
+export function SessionBellFigure({
+  status,
+  nowMs,
+  locale,
+  t,
+  countdown = true,
+}: {
+  status: MarketStatus;
+  nowMs: number;
+  locale: Locale;
+  t: Dictionary;
+  /** Canlı "sıradaki zile kalan" hapı. Ana sayfa kapatır: aynı geri sayım
+      kahramanda (28 Kasım, Görsel Tur 5; live.tsx → `countdown`). */
+  countdown?: boolean;
+}) {
   const B = t.sessionBell;
   const now = new Date(nowMs);
   const nowMinutes = etParts(now).minutes;
@@ -120,6 +134,7 @@ export function SessionBellFigure({ status, nowMs, locale, t }: { status: Market
       nextOpenMs={status.nextOpen.getTime()}
       nextCloseMs={status.nextClose.getTime()}
       stamp={B.stamp}
+      countdown={countdown}
     />
   );
 }

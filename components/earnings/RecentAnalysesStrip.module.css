@@ -134,3 +134,9 @@
   .list { --n: 5; }
   .item:nth-child(-n + 5) { display: flex; }
 }
+
+/* Tur 5 (28 Kasım): EN'de 390'da "First Reaction ▼ 8.0%" çipten 1–2,3
+   piksel taşıyordu (olc.mjs taşan↔ 12). Sayı ağırlığı ölçek dışıydı (800
+   → ortak 700) ve aralık 8 → 6; ikisi birlikte satır sığar. */
+.reactionHead { gap: 6px; }
+.reactionHead b { font-weight: 700; }

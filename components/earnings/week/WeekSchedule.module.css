@@ -381,3 +381,14 @@
 @media (min-width: 520px) and (max-width: 899px) {
   .figs[data-figs="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+/* SAAT SÜTUNU (28 Kasım, Tur 5). 9,75rem'lik sütunda zaman çipi ("Açılış
+   Öncesi", ~112) + iki katlı saat (~58) 178 piksel istiyor; saat hücresinden
+   17–22 piksel taşıyordu (olc.mjs taşan↔ 21, 1440 ve 1024). ≥1180'de şirket
+   sütunu bolca geniş: saat sütunu 11,25rem, taşma 0. 900–1179'da şirket
+   sütunu ~100 piksele iniyor, orada genişletmek adı keserdi; taşma komşu
+   EPS hücresinin boş sol payına düşüyor (çakışma yok), kayıt düşüldü. */
+@media (min-width: 1180px) {
+  .schedule { --cols: minmax(0, 1.7fr) 11.25rem 6.5rem 7rem 7.5rem 6.75rem; }
+  .schedule[data-actuals] { --cols: minmax(0, 1.6fr) 11.25rem 6.5rem 8.5rem 7rem 7.5rem 6.75rem; }
+}

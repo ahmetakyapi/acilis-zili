@@ -215,3 +215,18 @@
    5 piksellik şerit neyi ölçtüğünü söylemiyordu. İlk kartlı günün ızgarasının
    altında tek satır künye; öteki günlerde tekrarlanmaz. */
 .capLegend { margin-top:10px; font-size:12px; line-height:1.5; color:var(--text-muted); }
+
+/* GÜN BAŞLIĞI LİSTE BAŞLIĞI (28 Kasım, Tur 5; tasarım raporu f). 14
+   Kasım'da bölüm başlığı ölçüsüne (`clamp(25px,2.8vw,36px)`) çıkmıştı ve
+   1440'ta beş gün başlığı 36 piksel, sayfanın `h1`i 43 piksel: tek kahraman
+   kalmıyor, liste beş ayrı sayfa gibi okunuyordu. Gün başlığı bir listenin
+   ara başlığı: 20–24 piksel / 700 (panel başlığının bir basamak üstü).
+   Degrade yerinde (sahibinin 24 Eylül kararı, rengi korundu); yanındaki
+   rozet ve sayacın 0,12em kaldırması yeni puntoyla. Ölçüm (1440 / 390):
+   h2 36 → 24 / 25 → 20 piksel; başlık bloğu ~13 / ~6 piksel kısaldı. */
+.dateHeader h2 { font-size: clamp(20px, 1.7vw, 24px); font-weight: 700; letter-spacing: -.025em; line-height: 1.2; }
+.dateHeader h2 ~ span { translate: 0 calc(clamp(20px, 1.7vw, 24px) * -.12); }
+@media (max-width: 639px) {
+  .dateHeader h2 { font-size: 20px; }
+  .dateHeader h2 ~ span { translate: 0 calc(20px * -.12); }
+}

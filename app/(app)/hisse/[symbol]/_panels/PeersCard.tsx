@@ -131,7 +131,13 @@ export async function PeersCard({
             <>
               <LogoTile symbol={row.symbol} logoUrl={meta[row.symbol]?.logoUrl} size="lg" className={peerStyles.logo} />
               <span className={peerStyles.id}>
-                <span className={peerStyles.symbol}>{row.symbol}</span>
+                <span className={peerStyles.symbol}>
+                  {row.symbol}
+                  {/* SAYFANIN ŞİRKETİ KÜNYEYLE (28 Kasım 2026, Görsel Tur 5):
+                      sol kenardaki tek taraflı mavi şerit yerine zemin tonu +
+                      "Bu Sayfa"; gerekçe peers.module.css. */}
+                  {row.self && <span className={peerStyles.here}>{t.stockDepth.peersHere}</span>}
+                </span>
                 <span className={peerStyles.name} title={row.name}>{row.name}</span>
               </span>
               <span className={peerStyles.cap}>

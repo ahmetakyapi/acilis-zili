@@ -1,6 +1,7 @@
 import { StockInsightCard } from "@/components/stock/StockInsightCard";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { insightsConfigured, latestReportedEarnings, upcomingEarnings } from "@/lib/stock-insights";
+import { automatedReader } from "./automated-reader";
 
 /**
  * Claude notlarının yeri (17 Ekim). Not istemcide istenir
@@ -13,7 +14,9 @@ import { insightsConfigured, latestReportedEarnings, upcomingEarnings } from "@/
    sayılar sunucuda, kart kompakt (components/stock/WeekMoveCard.tsx). */
 
 export async function EarningsInsight({ symbol, locale, t }: { symbol: string; locale: Locale; t: Dictionary }) {
-  if (!insightsConfigured()) return null;
+  /* Botta not kartı hiç basılmaz: uç ona 403 döner ve kart başka içerik
+     taşımıyor (28 Kasım 2026; gerekçe automated-reader.ts). */
+  if (!insightsConfigured() || (await automatedReader())) return null;
   const row = await latestReportedEarnings(symbol);
   if (row) return <StockInsightCard symbol={symbol} kind="earnings" locale={locale} labels={t.stockInsight} />;
   /* Açıklanmış bilanço yoksa ve on gün içinde açıklanacaksa önizleme

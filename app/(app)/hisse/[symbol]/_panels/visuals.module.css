@@ -40,19 +40,32 @@
   .shareRows > li { grid-template-columns:3.2rem minmax(0,1fr) 2.6rem; }
   .shareTotal { display:none; }
 }
-/* Kova listesi: ad | ilk ay | → | son ay | fark. Değişen kova koyu,
-   değişmeyen sessiz. Satırlar panelin artan boyunu paylaşır (komşusu Skor
-   Kartı uzunsa; depth.module.css → "DERİNLİK IZGARASINDA SATIRLAR ESNER"). */
+/* Kova listesi: ad | fark şeridi | fark (28 Kasım 2026, Görsel Tur 5; önce
+   ad | ilk ay | → | son ay | fark — son ay Analist kartının kopyasıydı,
+   gerekçe AnalystTrendPanel.tsx). Değişen kova koyu, değişmeyen sessiz.
+   Satırlar panelin artan boyunu paylaşır (komşusu Skor Kartı uzunsa;
+   depth.module.css → "DERİNLİK IZGARASINDA SATIRLAR ESNER"); satır sayısı
+   ve tabanı (26) aynı kaldığı için panelin boyu değişmedi. Şerit: kulvar
+   5, dolgu 8, ortada 2 piksellik sıfır çizgisi (ortak ölçüler); dolgu
+   sıfırdan dışa `bar-fill` ile dolar (kaynak sıfır tarafı). */
 .bucketList { display:grid; flex:1 1 auto; grid-auto-rows:minmax(26px,1fr); align-content:stretch; padding-top:6px; border-top:1px solid var(--line-soft); color:var(--text-muted); font-size:12px; }
-.bucketHead, .bucketRow { display:grid; grid-template-columns:minmax(0,1fr) 3.4rem 1rem 3.4rem 3.2rem; align-items:center; column-gap:8px; }
-.bucketHead > span, .bucketRow > :not(.bucketName) { text-align:right; }
+/* Ad sütunu sabit (en uzun ad "Güçlü Sat" 13/600 ≈ 80 + kare 17), şerit
+   kalanı alır: şerit dar bir köşeye sıkışıp adla arasında 300 piksel boş
+   kalmasın (ilk deneme, 1440). */
+.bucketHead, .bucketRow { display:grid; grid-template-columns:minmax(6.5rem,8rem) minmax(0,1fr) 2.8rem; align-items:center; column-gap:16px; }
+.bucketHead > span, .bucketRow > em { text-align:right; }
+.bucketHead > span:nth-child(2) { text-align:center; white-space:nowrap; }
 .bucketRow + .bucketRow { border-top:1px solid var(--line-soft); }
-.bucketName { display:inline-flex; align-items:center; gap:8px; color:var(--text-body); font-size:13px; font-weight:600; }
+.bucketName { display:inline-flex; align-items:center; gap:8px; min-width:0; color:var(--text-body); font-size:13px; font-weight:600; white-space:nowrap; }
 .bucketName > i { width:9px; height:9px; flex:none; border-radius:2px; }
-.bucketArrow { color:var(--line-strong); text-align:center!important; }
-.bucketRow b { color:var(--text-body); font-size:13px; font-weight:600; }
-.bucketRow em { font-style:normal; }
-.bucketRow[data-changed] b, .bucketRow[data-changed] em { color:var(--text-strong); font-weight:700; }
+.bucketLane { position:relative; height:8px; }
+.bucketLane::before { position:absolute; top:1.5px; right:0; left:0; height:5px; border-radius:999px; background:var(--line-soft); content:""; }
+.bucketLane::after { position:absolute; top:-3px; left:calc(50% - 1px); width:2px; height:14px; border-radius:999px; background:var(--line-strong); content:""; }
+.bucketLane > i { position:absolute; z-index:1; top:0; height:8px; border-radius:999px; }
+.bucketLane > i[data-side="up"] { left:50%; transform-origin:left center; }
+.bucketLane > i[data-side="down"] { right:50%; transform-origin:right center; }
+.bucketRow em { color:var(--text-muted); font-size:13px; font-style:normal; font-weight:600; }
+.bucketRow[data-changed] em { color:var(--text-strong); font-weight:700; }
 .shiftSentence { color:var(--text-strong); font-size:14px; font-weight:600; line-height:1.5; }
 
 /* ---------- Ünlü yatırımcılar: portföy payı şeridi ---------- */

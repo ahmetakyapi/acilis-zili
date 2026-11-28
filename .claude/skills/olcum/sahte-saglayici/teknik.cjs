@@ -12,7 +12,14 @@
    PLTR  yayını HİÇ yok ("ilk yayından sonra" künyesi)
    MRVL  yayını bayat (son yayın 8 işlem günü önce: panodan düşer)
    BE    gün barı yok: fotoğraf boş (ortalama, RSI, tepe/dip yok)
-   SNDK  60 seans: 100 ve 200 günlük ortalama yok */
+   SNDK  60 seans: 100 ve 200 günlük ortalama yok
+   TSLA  fotoğraftaki (analiz anındaki) fiyat kotasyonun %0,6 altında:
+         kartta "Analiz Anında" satırı (eşik %0,1) basılır
+   AL YOK — işlem gününde bir önceki işlem gününün kapanış (lateday) yayını
+         hiçbir sembolde AL taşımaz (AL olan TUT'a döner). `MOCK_NOW` açılış
+         öncesine kurulursa (son yayın o) pano "AL 0" boş durumunu gösterir;
+         seans içinde o yayın geçmiş şeridinde kalır, hafta sonu hiç yok.
+   (28 Kasım 2026, Görsel Tur 5; rapor satırı tablolar.cjs → WMT.) */
 const { hash, uid, et, etToUtc, isTrading, prevTrading, durum } = require("./ortak.cjs");
 const { px, NAMES, TECHNICAL_SYMBOLS, gunlukSimdi } = require("./piyasa.cjs");
 
@@ -20,6 +27,10 @@ const SLOTS = [["premarket", "08:45"], ["midsession", "12:45"], ["lateday", "14:
 const PLAN = { NVDA: "sell", AMD: "buy", MU: "buy1", TSLA: "holdZone", AAPL: "hold", INTC: "sell" };
 const HIC_YOK = new Set(["PLTR"]);
 const BAYAT = { MRVL: 8 };
+/* Fotoğraf fiyatının kotasyondan oransal sapması (analiz anı ≠ şimdi). */
+const FIYAT_FARKI = { TSLA: -0.006 };
+/* AL'sız yayın: işlem günündeysek önceki işlem gününün kapanış yayını. */
+function alYok() { const d = durum(); return isTrading(d.date) ? { date: prevTrading(d.date), slot: "lateday" } : null; }
 /* Görüş geçmişi, yeniden eskiye; her harf bir yayın (A = AL, T = TUT, S = SAT). */
 const GECMIS = { NVDA: "SSSSSSTTTTTTTTT", AMD: "AAATTTTTTSSSTTT", MU: "AAAAAAAAAAAATTT", TSLA: "TTTTTTTTTAAAAAA", AAPL: "TTTTTTTTTTTTTTT", INTC: "SSSSSSSSSSSSSSS" };
 const STANCE = { A: "buy", T: "hold", S: "sell" };
@@ -94,6 +105,7 @@ function editions(n, skipDays = 0) {
 
 function rows() {
   const out = []; let id = 0;
+  const bos = alYok();
   TECHNICAL_SYMBOLS.forEach((symbol) => {
     if (HIC_YOK.has(symbol)) return;
     const plan = PLAN[symbol] ?? ["hold", "sell", "buy", "holdZone"][Math.floor(hash(symbol + "plan") * 4)];
@@ -101,6 +113,7 @@ function rows() {
     const past = GECMIS[symbol] ?? now.repeat(6) + "TAS"[Math.floor(hash(symbol + "g") * 3)].repeat(9);
     const list = editions(15, BAYAT[symbol] ?? 0);
     const [price] = px(symbol); const snap = snapshotOf(symbol, list[0].at);
+    if (FIYAT_FARKI[symbol]) snap.price = r2(snap.price * (1 + FIYAT_FARKI[symbol]));
     const levels = {
       supports: (snap.swingLows.length ? snap.swingLows : [price * 0.96, price * 0.91]).slice(0, 3), resistances: (snap.swingHighs.length ? snap.swingHighs : [price * 1.04, price * 1.09]).slice(0, 3),
       entryLow: plan === "buy" || plan === "holdZone" ? r2(price * 0.955) : plan === "buy1" ? r2(price * 0.98) : null,
@@ -109,14 +122,15 @@ function rows() {
       targets: plan === "buy" ? [r2(price * 1.06), r2(price * 1.12), r2(price * 1.19)] : plan === "buy1" ? [r2(price * 1.08)] : [],
     };
     list.forEach((ed, i) => {
-      const stance = STANCE[past[i] ?? now];
+      const ham = STANCE[past[i] ?? now];
+      const stance = ham === "buy" && bos && ed.date === bos.date && ed.slot === bos.slot ? "hold" : ham;
       /* Plan yalnız o yayının görüşü AL (ya da bölgeli TUT) ise dolu: geçmiş şeridi boş hücreyi de göstersin. */
-      const withPlan = i === 0 || stance === "buy";
+      const ilk = i === 0 && ham === stance; const withPlan = ilk || stance === "buy";
       out.push({
         id: uid(5, id++), symbol, session_date: ed.date, slot: ed.slot, stance,
         entry_low: withPlan && levels.entryLow !== null ? String(levels.entryLow) : null, entry_high: withPlan && levels.entryHigh !== null ? String(levels.entryHigh) : null, stop: withPlan && levels.stop !== null ? String(levels.stop) : null,
-        targets: JSON.stringify(i === 0 ? levels.targets : []), supports: JSON.stringify(levels.supports), resistances: JSON.stringify(levels.resistances),
-        copy: JSON.stringify(copyOf(symbol, stance, i === 0 ? plan : stance, snap, levels)), snapshot: JSON.stringify({ ...snap, asOf: ed.at }),
+        targets: JSON.stringify(ilk ? levels.targets : []), supports: JSON.stringify(levels.supports), resistances: JSON.stringify(levels.resistances),
+        copy: JSON.stringify(copyOf(symbol, stance, ilk ? plan : stance, snap, levels)), snapshot: JSON.stringify({ ...snap, asOf: ed.at }),
         generated_by: "claude", published_at: ed.at, updated_at: ed.at,
       });
     });

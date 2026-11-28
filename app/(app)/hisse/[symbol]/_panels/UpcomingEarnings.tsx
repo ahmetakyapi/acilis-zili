@@ -6,7 +6,6 @@ import styles from "../stock.module.css";
 import { Panel } from "@/components/ui/primitives";
 import { getNextEarnings } from "@/lib/data";
 import { type Dictionary, type Locale } from "@/lib/i18n";
-import { getEarningsSurprises } from "@/lib/providers/finnhub";
 import { todayEt } from "@/lib/market-hours";
 import { cn, formatMoneyCompact, formatEtDateLong, formatPrice } from "@/lib/utils";
 import { type EarningsItem, symbolEarnings, paraSecenegi } from "./shared";
@@ -32,11 +31,9 @@ export async function UpcomingEarnings({
      turunu art arda ödüyordu. Sağlayıcının takvimi yalnız YEDEK — yerel
      satır yoksa soruluyor; Geçmiş Bilançolar aynı çağrıyı aynı
      argümanlarla yaptığı için o zaman da yeni bir tur açmıyor. */
-  const [paraOpt, dbNext, surpriz] = await Promise.all([
+  const [paraOpt, dbNext] = await Promise.all([
     paraSecenegi(symbol),
     getNextEarnings(symbol),
-    /* KAYNAK SÜRPRİZ GEÇMİŞİ, TAKVİM DEĞİL — gerekçesi karnenin yorumunda. */
-    getEarningsSurprises(symbol),
   ]);
   let next: EarningsItem | null = dbNext;
   if (!next) {
@@ -47,31 +44,18 @@ export async function UpcomingEarnings({
   }
   if (!next) return null;
 
-  /* BEKLENTİ KARNESİ — kartın boşluğunu dolduran şey tablonun KOPYASI değil,
-     tablonun söylemediği ÖZET. Aşağıdaki Geçmiş Bilançolar zaten her çeyreğin
-     tarihini, beklentisini, gerçekleşenini ve sapmasını satır satır yazıyor;
-     bu kart forward bakıyor ve "şirket bu bilançoya nasıl giriyor" sorusunu
-     yanıtlıyor. İlk hâlinde son çeyreğin ham sayılarını basıyordum ve o
-     tablonun tam bir alt kümesiydi — aynı sayfada aynı sayı iki kez.
-
-     Yalnızca İKİSİ DE bilinen çeyrekler sayılıyor: gerçekleşen var ama
-     beklenti yoksa o çeyrek "aşıldı mı" sorusuna cevap veremez, sayıma
-     girmiyor. Eşik yok: gerçekleşen beklentinin üstündeyse aşılmış sayılıyor.
-     Dört çeyrek yeterli — daha uzun geçmiş şirketin bugünkü hâlini anlatmıyor
-     ve kart bir özet, bir seri değil. */
-  /* KAYNAK SÜRPRİZ GEÇMİŞİ, TAKVİM DEĞİL. Takvim tablosu geçmiş tarafında
-     sembol başına TEK satır tutuyor (ölçüldü: NVDA ve SNOW'da birer tane) —
-     bir çeyrekten karne kurulamaz. `getEarningsSurprises` dört çeyreği
-     birden veriyor ve sayfanın Geçmiş Bilançolar tablosu da zaten onu
-     kullanıyor; `finnhubFetch` altı saatlik `revalidate` ile önbelleklediği
-     için ikinci bileşenden çağırmak yeni bir tur açmıyor. (Çağrı yukarıda,
-     öteki okumalarla aynı turda.) */
-  const karneler = (surpriz.ok ? surpriz.data : [])
-    .filter((row) => row.epsActual !== null && row.epsEstimate !== null)
-    .sort((a, b) => b.period.localeCompare(a.period))
-    .slice(0, 4)
-    .map((row) => (row.epsActual! > row.epsEstimate! ? "asti" : "kaldi"));
-  const asilan = karneler.filter((x) => x === "asti").length;
+  /* BEKLENTİ KARNESİ BU KARTTAN KALKTI (28 Kasım 2026, Görsel Tur 5).
+     Kart, son dört çeyreğin "aşıldı mı" özetini dört kapsül + cümleyle
+     basıyordu ("Son 4 çeyreğin tamamında beklenti aşıldı"). Aynı dört
+     çeyreğin aynı karnesi ~550 piksel aşağıda Geçmiş Bilançolar'ın yan
+     sütununda da var (`EpsTrack` → "Beklenti Karnesi", aynı kaynak
+     `getEarningsSurprises`); okur aynı cevabı aynı bölümde iki kez
+     okuyordu (sahibinin "tekrar eden şeylerden uzaklaşalım" çizgisi).
+     Karne geçmişin özeti, yeri geçmişin paneli; bu kart yalnız ileriye
+     bakıyor: tarih, seans zamanı, iki beklenti. Sürpriz çağrısı da bu
+     yüzden buradan kalktı. Düzen stock.module.css → "YAKLAŞAN BİLANÇO İKİ
+     SÜTUN". (Eski gerekçe: karne tablonun kopyası değil özetiydi; özet
+     artık tablonun yanında duruyor.) */
 
   const earningsHourLabel: Record<string, string> = {
     bmo: t.earnings.beforeOpen,
@@ -157,45 +141,6 @@ export async function UpcomingEarnings({
             </div>
           )}
         </dl>
-      )}
-
-      {/* TEK ÇEYREK KARNE DEĞİLDİR. "Son 1 çeyreğin tamamında beklenti
-          aşıldı" hem Türkçe olarak tuhaf hem de istatistik olarak boş;
-          en az iki çeyrek gerekiyor. */}
-      {karneler.length > 1 && (
-        <div className="mt-3 border-t border-line-soft pt-3">
-          <p className="text-nano text-muted">
-            {t.earnings.beatRecord}
-          </p>
-          {/* Dört işaret: her çeyrek bir kutu, dolu olan aşılmış. Renk TEK
-              TAŞIYICI DEĞİL — dolu/boş ayrımı gri tonlamada da okunuyor ve
-              altındaki cümle sayıyı zaten yazıyor. Sıra ESKİDEN YENİYE:
-              soldan sağa okuma yönü zamanla aynı. */}
-          {/* Kapsüller soldan sağa sırayla basılır (14 Ekim): zaman yönüyle
-              aynı kademe (`data-motion-stagger` + `line` çizimi). */}
-          <div aria-hidden data-motion-stagger className="mt-1.5 flex gap-1">
-            {[...karneler].reverse().map((durum, i) => (
-              <span
-                key={i}
-                data-motion-draw="line"
-                className={cn(
-                  "h-[5px] flex-1 rounded-full",
-                  durum === "asti" ? "bg-up" : "bg-line-strong",
-                )}
-              />
-            ))}
-          </div>
-          <p className="mt-1.5 text-tiny leading-relaxed text-body">
-            {(asilan === karneler.length
-              ? t.earnings.beatRecordAll
-              : asilan === 0
-                ? t.earnings.beatRecordNone
-                : t.earnings.beatRecordLine
-            )
-              .replace("{total}", String(karneler.length))
-              .replace("{beat}", String(asilan))}
-          </p>
-        </div>
       )}
     </Panel>
   );

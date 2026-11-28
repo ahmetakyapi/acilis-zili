@@ -444,7 +444,34 @@ function SkyRowView({
   const pctW = (w: number) => `${((Math.max(0, w) / layout.width) * 100).toFixed(4)}%`;
   /* Telefonda tabela kendi kutusunda (`span.sign`, yana kaymış olabilir);
      mahallenin çizgisi yine mahallenin eninde (`--line-*`). */
-  const boxes = row.districts.map((span) => span.sign ?? { x0: span.x0, x1: span.x1 });
+  /* KUTU SAHNENİN İÇİNDE (28 Kasım, Görsel Tur 5). Mahalle tabelası en az
+     `minDistrictW` geniş ve binalarının ortasında duruyor; uçtaki mahalle
+     ("Sanayi −%0,43") bu yüzden sahnenin sağ kenarını aşıyordu, son sokak
+     sütunu negatif → 0 oluyor ve ızgara %100'ü geçiyordu: li ul'den 1440'ta
+     4,7, 1024'te 4,8, 768'de 3,5 piksel taşıyordu (`olc.mjs` taşan↔).
+     Uçtaki kutu önce komşusuyla arasındaki sokağa doğru kaydırılır, yer
+     kalmazsa kenarda kırpılır; eni ve ortası mümkün olduğunca korunur. */
+  const boxes = row.districts.map((span) => ({ ...(span.sign ?? { x0: span.x0, x1: span.x1 }) }));
+  for (let j = boxes.length - 1; j >= 0; j--) {
+    const box = boxes[j];
+    const right = j === boxes.length - 1 ? layout.width : boxes[j + 1].x0;
+    if (box.x1 > right) {
+      const floor = j === 0 ? 0 : boxes[j - 1].x1;
+      const shift = Math.min(box.x1 - right, Math.max(0, box.x0 - floor));
+      box.x0 -= shift;
+      box.x1 = Math.min(box.x1 - shift, right);
+    }
+  }
+  for (let j = 0; j < boxes.length; j++) {
+    const box = boxes[j];
+    const left = j === 0 ? 0 : boxes[j - 1].x1;
+    if (box.x0 < left) {
+      const ceil = j === boxes.length - 1 ? layout.width : boxes[j + 1].x0;
+      const shift = Math.min(left - box.x0, Math.max(0, ceil - box.x1));
+      box.x1 += shift;
+      box.x0 = Math.max(box.x0 + shift, left);
+    }
+  }
   const columns = boxes
     .flatMap((box, j) => [pctW(box.x0 - (j === 0 ? 0 : boxes[j - 1].x1)), pctW(box.x1 - box.x0)])
     .concat(pctW(layout.width - (boxes.at(-1)?.x1 ?? 0)))
@@ -452,9 +479,11 @@ function SkyRowView({
   const lineStyle = (j: number): CSSProperties | undefined => {
     const span = row.districts[j];
     if (!span.sign) return undefined;
-    const w = span.sign.x1 - span.sign.x0;
+    // Kutu yukarıda kenara kaydırılmış olabilir: çizgi kutunun KENDİSİNE göre.
+    const box = boxes[j];
+    const w = box.x1 - box.x0;
     return {
-      "--line-l": ((span.x0 - span.sign.x0) / w).toFixed(4),
+      "--line-l": ((span.x0 - box.x0) / w).toFixed(4),
       "--line-w": ((span.x1 - span.x0) / w).toFixed(4),
     } as CSSProperties;
   };

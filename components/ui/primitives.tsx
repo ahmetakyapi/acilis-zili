@@ -726,8 +726,12 @@ export function DataStamp({
       )}
     >
       <span>{sourceLabel}</span>
+      {/* AYRAÇ ÖĞESİNE BAĞLI (28 Kasım, Tur 5): nokta ayrı bir flex öğesiydi,
+          360'ta satır "… Güncellendi ·" diye noktada bitip sıradaki öğe alt
+          satıra iniyordu. Her nokta kendinden sonraki öğeyle tek kutu; satır
+          noktanın ÖNÜNDE kırılır. */}
       {time && (
-        <>
+        <span className="inline-flex items-center gap-x-1.5">
           <span aria-hidden>·</span>
           {/* Cümle TEK PARÇA: sözcük sırası sözlükten geliyor. Parça parça
               birleştirilince İngilizcede "5:05 PM updated" çıkıyordu. */}
@@ -736,35 +740,35 @@ export function DataStamp({
               ? labels.updatedOn.replace("{date}", stampDate).replace("{time}", time)
               : labels.updatedAt.replace("{time}", time)}
           </span>
-        </>
+        </span>
       )}
       {delayed && (
-        <>
+        <span className="inline-flex items-center gap-x-1.5">
           <span aria-hidden>·</span>
           <span>{labels.delayed}</span>
-        </>
+        </span>
       )}
       {source === "alpaca-mixed" && (
-        <>
+        <span className="inline-flex items-center gap-x-1.5">
           <span aria-hidden>·</span>
           <span>{labels.partlyDelayed}</span>
-        </>
+        </span>
       )}
       {stale && (
-        <>
+        <span className="inline-flex items-center gap-x-1.5">
           <span aria-hidden>·</span>
           {/* `--impact-med` ZEMİN rengi (takvimdeki önem noktaları) ve metin
               olarak kullanılınca eşiğin altında kalıyor: 11 pikselde ölçüldü,
               3,99–4,21 — gereken 4,5. Pirinç tonunun METİN karşılığı zaten
               var ve tam bu yüzden eklenmişti; künye onu kullanıyor (5,2). */}
           <span className="text-brass-ink">{labels.mayBeStale}</span>
-        </>
+        </span>
       )}
       {note && (
-        <>
+        <span className="inline-flex items-center gap-x-1.5">
           <span aria-hidden>·</span>
           <span>{note}</span>
-        </>
+        </span>
       )}
     </p>
   );

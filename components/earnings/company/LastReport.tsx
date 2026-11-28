@@ -102,8 +102,12 @@ export function LastReport({
       data-plain={!cells.some((cell) => cell.figure.estimate) || undefined}
       /* Sıradaki tarih yoksa çeyrek çizgisi de yok ve sol sütun sağdakinden
          ~110 piksel kısa kalıyordu (ölçüldü, 1440). O durumda yatay düzen:
-         üstte yaprak + açıklama, altında iki ölçü yan yana. */
+         üstte yaprak + açıklama, altında iki ölçü yan yana.
+         Değişti (28 Kasım, Tur 5): açıklama cümlesi kalktı (tarihi üçüncü
+         kez yazıyordu); ≥1280'de iki ölçü üst satıra, sürprizin sağına
+         çıkar (`CompanyEarnings.module.css` → Tur 5). */
       data-wide={!next || undefined}
+      data-last
     >
       <div className={css.when}>
         <div className={css.whenTop}>

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import {
   LABEL_HEAD,
+  LABEL_SIDE_CLEAR,
   LABEL_MAX_SHIFT,
   PHONE_MIN_PX,
   layoutPicks,
@@ -237,6 +238,31 @@ test("yerleşim farklı tohumlarda da çakışmasız", () => {
       for (const row of layout.rows) {
         for (const [j, label] of row.labels.entries()) {
           for (const other of row.labels.slice(j + 1)) assert.ok(!intersects(label, other), `tohum ${seed}, ${mode}`);
+        }
+      }
+    }
+  }
+});
+
+/* Komşu gövde (28 Kasım, Görsel Tur 5): canlıda 1024'te "MSFT +%0,60"
+   etiketi AAPL'ın gövdesini kesiyordu. Etiket kutusu, dikeyde kesiştiği
+   hiçbir binaya (kendi binası dahil) yatayda `LABEL_SIDE_CLEAR`tan yakın
+   durmaz; pay 1 birimken bu test kalabalık tohumlarda düşüyordu. */
+test("komşu gövde: etiket yanındaki binanın gövdesine LABEL_SIDE_CLEAR'dan yakın değil", () => {
+  for (const seed of [1, 2, 3, 7, 11, 42, 99]) {
+    for (const dominant of [false, true]) {
+      const { sky, districts } = city(seed, dominant);
+      for (const mode of MODES.filter((m) => SKY_MODES[m].label === "full")) {
+        const layout = skylineLayout({ stocks: sky, districts, mode });
+        for (const row of layout.rows) {
+          for (const label of row.labels) {
+            for (const b of row.buildings) {
+              const top = b.dir === -1 ? 0 : b.dir === 1 ? -b.h : -b.h / 2;
+              if (!(label.y < top + b.h && top < label.y + label.h)) continue;
+              const gap = Math.max(b.x - (label.x + label.w), label.x - (b.x + b.w));
+              assert.ok(gap >= LABEL_SIDE_CLEAR - 1e-6, `tohum ${seed}, ${mode}, ${sky[label.i].symbol}: ${gap.toFixed(2)}`);
+            }
+          }
         }
       }
     }

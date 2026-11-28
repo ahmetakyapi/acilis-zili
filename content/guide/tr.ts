@@ -17,7 +17,7 @@ export const GUIDE_TR: Record<GuideSlug, GuideText> = {
   /* ---------------------------------------------------------------------- */
   "hisse-senedi": {
     title: "Hisse Senedi Nedir?",
-    dek: "Bir şirketin küçük bir parçasına sahip olmak — ve o parçanın fiyatını kimin belirlediği.",
+    dek: "Bir şirketin küçük bir parçasına sahip olmak ve o parçanın fiyatını kimin belirlediği.",
     bodyMd: `Apple'ın bir hissesini aldığında bir kâğıt parçası satın almış olmuyorsun. Şirketin milyarlarca parçaya bölünmüş mülkiyetinin bir parçasını satın alıyorsun. O parça sana iki şey verir: şirket kâr dağıtırsa payını alma hakkı ve genel kurulda oy hakkı.
 
 ::: tanim Hisse Senedi
@@ -252,7 +252,7 @@ Endeks kartları (Nasdaq 100, S&P 500, Dow Jones, Russell 2000) ve Dünya Piyasa
   /* ---------------------------------------------------------------------- */
   "volatilite": {
     title: "Volatilite Nedir?",
-    dek: "Fiyatın ne kadar oynadığını ölçer — hangi yöne gittiğini değil.",
+    dek: "Fiyatın ne kadar oynadığını ölçer, hangi yöne gittiğini değil.",
     bodyMd: `Bir hisse ayı %2 artıda kapatabilir. Aynı hisse ay boyunca önce %18 düşüp sonra %24 yükselerek de %2 artıda kapatabilir. Sonuç aynı, yaşadıkların değil. Aradaki farkın adı **volatilite**.
 
 ::: tanim Volatilite
@@ -414,7 +414,7 @@ Hisse sayfasındaki **hacim** satırı likiditenin en kaba göstergesidir ve bü
   /* ---------------------------------------------------------------------- */
   "halka-arz": {
     title: "Halka Arz (IPO): Şirket Borsaya Nasıl Gelir?",
-    dek: "Kapalı bir şirketin herkese açık bir fiyat etiketi kazandığı gün — ve o günün neden bu kadar oynak olduğu.",
+    dek: "Kapalı bir şirketin herkese açık bir fiyat etiketi kazandığı gün ve o günün neden bu kadar oynak olduğu.",
     bodyMd: `Borsada gördüğün her şirket bir gün borsada değildi. Kurucuların, çalışanların ve birkaç fonun elindeki kapalı bir şirketti; hissesinin fiyatı yoktu çünkü alınıp satıldığı bir piyasa yoktu. Halka arz, o kapalı yapının herkese açık bir piyasaya taşındığı süreçtir.
 
 ::: tanim Halka Arz (IPO)
@@ -1022,7 +1022,7 @@ Yoğunlaşmak her zaman hata değildir; bilinçli bir seçim olabilir. Ama üç 
   /* ---------------------------------------------------------------------- */
   "long-short": {
     title: "Long ve Short Ne Demek?",
-    dek: "Yükselişten kazanmak ile düşüşten kazanmak — ve ikisinin hiç de simetrik olmaması.",
+    dek: "Yükselişten kazanmak ile düşüşten kazanmak ve ikisinin hiç de simetrik olmaması.",
     bodyMd: `Piyasada iki temel yön vardır ve ikisi de para kazanabilir. Ama riskleri birbirinin aynası değildir; bu asimetri, short pozisyonun neden bu kadar tehlikeli olduğunu açıklar.
 
 ::: tanim Long ve Short
@@ -1076,7 +1076,7 @@ Bireysel bir yatırımcı için pratik sonuç şudur: short satış, kaybı teor
   /* ---------------------------------------------------------------------- */
   "kisa-sikisma": {
     title: "Kısa Sıkışma (Short Squeeze) Nedir?",
-    dek: "Bir hissenin, kimse almak istemediği için değil — satanlar geri almak zorunda kaldığı için fırlaması.",
+    dek: "Bir hissenin, kimse almak istemediği için değil, satanlar geri almak zorunda kaldığı için fırlaması.",
     bodyMd: `Bir hisse bazen hiçbir haber olmadan iki günde ikiye katlanır. Şirkette yeni bir şey yoktur, kazancı değişmemiştir, sektörü aynıdır. Fiyatı yukarı iten şey alıcıların iştahı değildir; **satanların mecburiyetidir.**
 
 ::: tanim Kısa Sıkışma
@@ -1142,7 +1142,7 @@ Kısa sıkışma bir şirket hikâyesi değil, bir pozisyon hikâyesidir. Fiyat�
   /* ---------------------------------------------------------------------- */
   "kaldirac": {
     title: "Kaldıraç Nedir ve Neden Uzak Durmalısın?",
-    dek: "Ödünç parayla pozisyon taşımak. Getiriyi de kaybı da çarpar — ama asıl aldığı şey, ne zaman satacağına karar verme hakkındır.",
+    dek: "Ödünç parayla pozisyon taşımak. Getiriyi de kaybı da çarpar, ama asıl aldığı şey, ne zaman satacağına karar verme hakkındır.",
     bodyMd: `Bu yazının bir tavsiyesi var ve baştan söylemek daha dürüst: **kaldıraç kullanma.**
 
 Sitedeki diğer yazılar bir kavramı tarafsız anlatır. Bu yazı da mekaniği tarafsız anlatacak, ama sonunda bir şey söyleyecek. Sebebi, kaldıracın yalnızca riski artıran bir araç olmaması: kararı senin elinden alan bir araç olması.
@@ -1244,7 +1244,7 @@ Kaldıraç, bir yatırımın sahibi ile takvimin sahibini birbirinden ayırır. 
   /* ---------------------------------------------------------------------- */
   "opsiyonlar": {
     title: "Opsiyonlar: Call, Put ve Primin Anatomisi",
-    dek: "Hisse almadan yön oynamanın aracı — ve primin içinde işleyen saatin neden hep alıcının aleyhine olduğu.",
+    dek: "Hisse almadan yön oynamanın aracı ve primin içinde işleyen saatin neden hep alıcının aleyhine olduğu.",
     bodyMd: `Opsiyon, hisse senedinden farklı bir şey satın alır: hissenin kendisini değil, onu belirli bir fiyattan alma ya da satma **hakkını**. Bu tek cümlelik fark, bambaşka bir risk matematiği doğurur — ve bu yazının amacı o matematiği göstermek, kullanmayı önermek değil.
 
 ::: tanim Opsiyon
@@ -1311,7 +1311,7 @@ Bu sitede opsiyon zinciri yok ve buradan opsiyon alınmaz. Ama opsiyon piyasası
   /* ---------------------------------------------------------------------- */
   "hedge": {
     title: "Hedge: Riski Kapatmanın Maliyeti",
-    dek: "Pozisyonu satmadan riski azaltmak — ve her korumanın bir fatura kestiği.",
+    dek: "Pozisyonu satmadan riski azaltmak ve her korumanın bir fatura kestiği.",
     bodyMd: `Hedge tahmin etmek değildir. Tahmin edemediğini kabul etmektir.
 
 Bir pozisyonun düşeceğini biliyorsan yapılacak şey bellidir: satarsın. Hedge, "düşerse ne olacağını bilmiyorum ama o ihtimalin bana açacağı zararı şimdiden sınırlamak istiyorum" diyen kişinin işidir. Sigortaya benzemesi tesadüf değil — mantığı birebir aynıdır, faturası da.
@@ -2292,7 +2292,7 @@ Bu sitede opsiyon zinciri yok. Piyasa geneli için aynı ölçünün hazır hâl
   /* ---------------------------------------------------------------------- */
   "bilanco": {
     title: "Bilanço Nedir, Nasıl Okunur?",
-    dek: "Üç ayda bir açılan kapak — ve piyasanın gerçekten baktığı üç satır.",
+    dek: "Üç ayda bir açılan kapak ve piyasanın gerçekten baktığı üç satır.",
     bodyMd: `Halka açık şirketler üç ayda bir hesap verir. Türkçede hepsine "bilanço" denir; teknik olarak açıklanan şey bir bilanço tablosundan ibaret değildir, çeyrek sonuçlarının tamamıdır.
 
 ::: tanim Çeyrek Sonuçları
@@ -2357,7 +2357,7 @@ Tam raporda üç tablo bulunur ve üçü farklı soruya cevap verir:
   /* ---------------------------------------------------------------------- */
   "bilanco-gunu-nasil-okunur": {
     title: "Bilanço Günü Nasıl Okunur?",
-    dek: "Rekor kâr açıklayan hissenin neden düştüğü — beklenti, sapma ve rehberlik üçlüsü.",
+    dek: "Rekor kâr açıklayan hissenin neden düştüğü: beklenti, sapma ve rehberlik üçlüsü.",
     bodyMd: `Bir şirket tarihinin en yüksek kârını açıklar ve hisse %9 düşer. Bu, bilanço günlerinin en sık sorulan sorusudur ve cevabı tek cümlededir: **fiyat sayıya değil, sayının beklentiden sapmasına tepki verir.**
 
 [Bilanço yazısı](/rehber/bilanco) tabloların kendisini okumayı anlatıyor. Bu yazı açıklama gününü okumayı anlatıyor — ikisi farklı iş.
@@ -2428,7 +2428,7 @@ Bu sitenin bilanço tarafı tam olarak bu üçlü üzerine kurulu:
   /* ---------------------------------------------------------------------- */
   "nakit-akisi": {
     title: "Nakit Akışı: Kârın Arkasını Okumak",
-    dek: "Kâr bir görüştür, nakit bir olgudur — ve ikisinin arasındaki fark, tablolardaki en erken uyarı işaretidir.",
+    dek: "Kâr bir görüştür, nakit bir olgudur ve ikisinin arasındaki fark, tablolardaki en erken uyarı işaretidir.",
     bodyMd: `"Şirket bu çeyrekte 2 milyar dolar kâr etti" cümlesi, kasaya 2 milyar dolar girdiği anlamına gelmez. Kâr, muhasebe kurallarına göre **hesaplanan** bir sayıdır; nakit, banka hesabında **duran** paradır. İkisi çoğu zaman farklıdır ve fark açıldığında önce bakılacak yer nakit akış tablosudur.
 
 ::: tanim Nakit Akış Tablosu
@@ -2625,7 +2625,7 @@ Piyasa değeri hem hisse sayfasındaki metrik kartında hem de [Bilançolar](/bi
   /* ---------------------------------------------------------------------- */
   "temettu": {
     title: "Temettü Nedir?",
-    dek: "Şirketin kârını hissedarla paylaşması — ve bunun bedava para olmadığı gerçeği.",
+    dek: "Şirketin kârını hissedarla paylaşması ve bunun bedava para olmadığı gerçeği.",
     bodyMd: `Bir şirket kâr ettiğinde iki seçeneği vardır: parayı işine geri koymak ya da hissedarına dağıtmak. İkincisinin adı **temettü**dür.
 
 ::: tanim Temettü (Dividend)
@@ -2683,7 +2683,7 @@ Hisse sayfasındaki **Anahtar Metrikler** kartında temettü verimi yer alır. V
 
   "hisse-geri-alimi": {
     title: "Hisse Geri Alımı (Buyback) Nedir?",
-    dek: "Şirketin kendi hissesini satın alması — pastayı büyütmeden dilimi büyütmek.",
+    dek: "Şirketin kendi hissesini satın alması: pastayı büyütmeden dilimi büyütmek.",
     bodyMd: `Bir şirketin kazandığı parayı hissedara döndürmesinin iki yolu vardır. Birincisi [temettü](/rehber/temettu): parayı doğrudan hesabına yatırır. İkincisi geri alım: parayı sana vermez, **kendi hissesini piyasadan satın alıp iptal eder.**
 
 İkincisi ilk bakışta tuhaf görünür — sana bir şey verilmiyor. Ama pay sayısı azaldığı için elindeki hissenin şirketteki oranı büyür. Pasta aynıdır, dilim büyür.
@@ -3101,7 +3101,7 @@ Nominal faiz %5, enflasyon %4 ise reel faiz %1'dir — para hâlâ ucuzdur. Nomi
   /* ---------------------------------------------------------------------- */
   "getiri-egrisi": {
     title: "Getiri Eğrisi ve Tersine Dönmesi",
-    dek: "Kısa vadeli faizin uzun vadeliyi geçmesi — piyasanın bilinen en eski resesyon sinyali ve neden hemen çalışmadığı.",
+    dek: "Kısa vadeli faizin uzun vadeliyi geçmesi: piyasanın bilinen en eski resesyon sinyali ve neden hemen çalışmadığı.",
     bodyMd: `Normal bir dünyada parayı uzun süre bağlamak daha çok kazandırır: 10 yıllık tahvil, 2 yıllıktan yüksek faiz öder. Bunun sebebi basittir — on yıl boyunca ne olacağını kimse bilmez ve o belirsizliğin bir bedeli vardır.
 
 Bazen bu ters döner. Kısa vadeli faiz uzun vadeliyi geçer. Bu, tahvil piyasasının söylediği en dikkat çekici cümledir ve son elli yılda hemen her ABD resesyonundan önce görülmüştür.
@@ -3239,7 +3239,7 @@ Piyasa açıklamadan önce bir beklentiyi zaten fiyatlamıştır. Fiyat, gerçek
   /* ---------------------------------------------------------------------- */
   "istihdam": {
     title: "İstihdam Verileri: Tarım Dışı, İşsizlik ve JOLTS",
-    dek: "Ayın ilk cuması açıklanan tek sayı, Fed'in iki görevinden birinin karnesidir — ve bazen iyi haber, kötü haberdir.",
+    dek: "Ayın ilk cuması açıklanan tek sayı, Fed'in iki görevinden birinin karnesidir ve bazen iyi haber, kötü haberdir.",
     bodyMd: `Fed'in yasayla tanımlı iki görevi vardır: fiyat istikrarı ve **tam istihdam**. Birincisinin karnesi [enflasyon verileridir](/rehber/enflasyon); ikincisininki, her ayın ilk cuması sabah 08:30'da (New York) açıklanan istihdam raporudur. Ayın en çok beklenen iki verisinden biri budur ve piyasayı enflasyon kadar hareket ettirebilir.
 
 ::: tanim Tarım Dışı İstihdam (Nonfarm Payrolls, NFP)
@@ -3433,7 +3433,7 @@ Bütün fiyatlar ve yüzdeler dolar bazındadır; ayrıca bir kur dönüşümü 
   /* ---------------------------------------------------------------------- */
   "sektor-rotasyonu": {
     title: "Sektör Rotasyonu Nedir?",
-    dek: "Paranın borsadan çıkmadan sektör değiştirmesi — ve bunun ekonomik döngüyle ilişkisi.",
+    dek: "Paranın borsadan çıkmadan sektör değiştirmesi ve bunun ekonomik döngüyle ilişkisi.",
     bodyMd: `Bir gün endeks yatay kapanır ama içeride büyük bir hareket olmuştur: bankalar %3 yükselirken teknoloji %3 düşmüştür. Piyasadan para çıkmamıştır, **yer değiştirmiştir.** Buna sektör rotasyonu denir ve makro yazılarının portföye bağlandığı yer burasıdır.
 
 ::: tanim Sektör Rotasyonu

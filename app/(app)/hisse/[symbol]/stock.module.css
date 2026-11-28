@@ -258,6 +258,23 @@
 .chapterNav a { color:var(--text-muted); font-size:13px; font-weight:600; letter-spacing:-.005em; }
 .chapterNav a[aria-current="location"] { color:var(--text-strong); }
 .chapterNav a > span[aria-hidden="true"] { border-color:var(--line); background:var(--premium-surface,var(--surface-solid)); box-shadow:var(--shadow-raised); }
+/* TELEFONDA DÖRT SEKME SIĞAR (28 Kasım 2026, Görsel Tur 5). 390'da şerit
+   dört sekmeyi kaydırıyordu ve son sekme "Günde" diye kesik duruyordu:
+   kenar solması (PremiumMotion `data-edge`) 28 piksel, kesik kelimeyi
+   "devamı var" diye değil yarım yazı diye okutuyordu. Sekme dolgusu 12,8 →
+   10 piksel ve sekmeler artan yeri paylaşıyor (`flex:1 0 auto`; küçülmez,
+   sığmazsa kayma ve solma eskisi gibi); 380'in altında dolgu 7, punto
+   12,5. Ölçüm (sahte NVDA, açık ve koyu, şerit `scrollWidth −
+   clientWidth`): 390'da önce sekmeler 99/94/89/78 ve taşma ~20 (hesap,
+   "Gündem" kesik) → 93/88/83/72, taşma 1 (`data-edge="none"`); 360'ta 31 →
+   0 (85/80/75/65). ≥768 değişmedi (110/104/100/89). Yapışınca kimlik
+   (`lead`) solda açıldığında şerit yine kayar, solma orada çalışır. */
+@media(max-width:767px) {
+ .chapterNav a { flex:1 0 auto; padding-inline:10px; }
+}
+@media(max-width:379px) {
+ .chapterNav a { padding-inline:7px; font-size:12.5px; }
+}
 @media(min-width:768px) {
  .chapterNav:not([data-stuck]) { width:fit-content; max-width:100%; }
  .chapterNav a { flex:0 0 auto; min-height:38px; padding:.5rem 1.15rem; }
@@ -311,7 +328,11 @@
 /* The upcoming report is a horizontal briefing in its earnings chapter,
    rather than a full-width copy of the former narrow sidebar card. */
 @media(min-width:768px) {
- .chapter .upcomingPanel { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr); gap:4px 28px; padding:20px 24px; }
+ /* YAKLAŞAN BİLANÇO İKİ SÜTUN (28 Kasım 2026, Görsel Tur 5): üçüncü
+    sütun Beklenti Karnesi'ydi; karne Geçmiş Bilançolar'daki eşinin
+    tekrarı olduğu için kalktı (gerekçe UpcomingEarnings.tsx). Sol sütun
+    tarih + eylemler, sağ sütun iki beklenti. */
+ .chapter .upcomingPanel { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:4px 28px; padding:20px 24px; }
  .chapter .eventKicker { grid-column:1; grid-row:1; justify-content:flex-start; }
  .chapter .eventKicker svg { width:16px; height:16px; }
  .chapter .earningsDate { grid-column:1; grid-row:2; margin-top:6px; font-size:22px; }
@@ -320,7 +341,6 @@
     dört satırın tamamını kaplar ve içeriği ortalanır (kartın dibindeki 69
     piksellik boşluk 0; gerekçe UpcomingEarnings.tsx). */
  .chapter .upcomingPanel > dl { grid-column:2; grid-row:1/5; margin:0; padding:8px 0 8px 24px; border-top:0; border-left:1px solid var(--primary-faint); align-content:center; }
- .chapter .upcomingPanel > div:last-child:not(.eventKicker) { grid-column:3; grid-row:1/5; margin:0; padding:8px 0 8px 24px; border-top:0; border-left:1px solid var(--primary-faint); align-self:stretch; display:flex; flex-direction:column; justify-content:center; }
  .chapter .upcomingActions { grid-column:1; grid-row:4; }
 }
 .upcomingActions { display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; margin-top:12px; }
@@ -591,10 +611,13 @@
 .technicalSkeleton { width:100%; height:278px; border-radius:22px; }
 @media(min-width:768px) and (max-width:1099px) { .technicalSkeleton { height:255px; } }
 /* Şirket Analizi kartının yedeği (teknik analizi olmayan hisse). Ölçüldü
-   (WMT, JPM): 390 ve 1100'de 199, 768–1099 ile 1280 ve üstünde 182 piksel. */
-.claudeCardSkeleton { width:100%; height:199px; border-radius:22px; }
-@media(min-width:768px) and (max-width:1099px) { .claudeCardSkeleton { height:182px; } }
-@media(min-width:1280px) { .claudeCardSkeleton { height:182px; } }
+   (WMT, JPM): 390 ve 1100'de 199, 768–1099 ile 1280 ve üstünde 182 piksel.
+   28 Kasım 2026 (Görsel Tur 5): kart iki odak satırını taşıyor (gerekçe
+   ClaudeCta.tsx). Raporsuz kart ölçüldü (sahte ZETA): 390 ve 360'ta 288,
+   768–1099'da 267; ≥1100'de kart kolonun kalanını doldurduğu için yedek
+   doğal boyu (267) tutar, satırı grafik kuruyor. */
+.claudeCardSkeleton { width:100%; height:288px; border-radius:22px; }
+@media(min-width:768px) { .claudeCardSkeleton { height:267px; } }
 
 /* 320 GENİŞLİKTE ÇİZİM SEKME ÇUBUĞUNUN ÜSTÜNDE BİTSİN (24 Eylül). 320×640'ta
    çizimin dibi 564-613'te, alt sekme çubuğu 560'ta başlıyordu. Çip tek
@@ -1619,10 +1642,17 @@
    kart üç sütunlu kaldı ve orta sütun boş bir 400 piksellik bant oldu
    (sahte NVDA, 1440, görüldü: tarih solda, karne sağda, arası boş). Eksik
    veri yer bırakmaz: o durumda iki sütun, karne ortaya değil sola yakın,
-   ikinci sütunu doldurur. `:has()` kökte değil kartın kendisinde. */
+   ikinci sütunu doldurur. `:has()` kökte değil kartın kendisinde.
+   28 Kasım 2026 (Görsel Tur 5): karne kalkınca beklentisiz kartta ikinci
+   sütunu dolduracak bir şey kalmadı. Kart tek SATIR oluyor: başlık üstte,
+   altında tarih · seans zamanı solda, eylemler aynı hatta sağda. Geniş
+   ekranda 1272 piksellik kartın solunda 300 piksel dolu, sağı boş bir
+   sütun yerine iki uç dolu tek şerit (sağ-sol denge). */
 @media(min-width:768px) {
-  .chapter .upcomingPanel:not(:has(> dl)) { grid-template-columns:minmax(0,1fr) minmax(0,2fr); }
-  .chapter .upcomingPanel:not(:has(> dl)) > div:last-child:not(.eventKicker) { grid-column:2; }
+  .chapter .upcomingPanel:not(:has(> dl)) { grid-template-columns:auto auto minmax(0,1fr); align-items:baseline; column-gap:16px; }
+  .chapter .upcomingPanel:not(:has(> dl)) > .eventKicker { grid-column:1/-1; }
+  .chapter .upcomingPanel:not(:has(> dl)) > p:nth-of-type(2) { grid-column:2; grid-row:2; margin:0; }
+  .chapter .upcomingPanel:not(:has(> dl)) > .upcomingActions { grid-column:3; grid-row:2; justify-self:end; margin-top:0; }
 }
 /* Rayın yedeği gerçeğin ölçüsünde: 4 × 34 + 3 × 2 + 2 × 3 = 148 × 40 (ölçüldü, 1440). */
 @media(min-width:640px) { .companyOverview .identityMetaSkeleton { width:148px; height:40px; } }

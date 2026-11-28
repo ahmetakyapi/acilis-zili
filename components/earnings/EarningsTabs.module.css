@@ -1,0 +1,9 @@
+/* Bilançolar sekme çubuğu, yalnız telefonda (28 Kasım, Tur 5).
+   390'da dört sekme 388 piksel istiyordu, kap 344: "Takip Ettiklerim"
+   "Takip Ettikle"de kesiliyordu (ölçüldü, dört sekmede aynı). Sekme dolgusu
+   14 → 8 piksel (dört sekmede 48 piksel): 390'da hepsi sığar, kesim yok.
+   360'ta yine kayar; kenar solması ortak `ScrollEdges`ten. Dokunma hedefi
+   yüksekliği (44) değişmez. */
+@media (max-width: 639.98px) {
+  nav.tabs a { padding-inline: 8px; }
+}

@@ -13,10 +13,15 @@ export const homeEarningsTr = {
   inFlow: "Saati ve Beklentisiyle Bugünün Akışı'nda",
   /* Künyenin ekran okuyucu cümlesi. {list} semboller. */
   inFlowAria: "{list}: saati ve beklentisiyle Bugünün Akışı'nda",
+  /* Liste kırpıldığında başlığın anahtarı sayıyı söyler (28 Kasım, Görsel
+     Tur 5): katlıyken başlık sayacı yazılmaz (`.claude/rules/arayuz.md` →
+     "Yoğunluk ve tekrar"). {total} günün toplam şirket sayısı. */
+  showAllCount: "Tümünü Gör ({total})",
 };
 
 export const homeEarningsEn: typeof homeEarningsTr = {
   marketCap: "Market Cap",
   inFlow: "With Times and Estimates in Today's Flow",
   inFlowAria: "{list}: with times and estimates in Today's Flow",
+  showAllCount: "See All ({total})",
 };

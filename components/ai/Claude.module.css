@@ -248,7 +248,27 @@
 .companyCard[data-verdict="buy"] .companyVerdict { color:var(--up); }
 .companyCard[data-verdict="sell"] .companyVerdict { color:var(--down); }
 .companyCard[data-verdict="hold"] .companyVerdict { color:var(--brass-ink); }
-.companyHint { min-height:48px; font-size:14px; line-height:1.55; color:var(--text-body); }
+.companyHint { font-size:14px; line-height:1.55; color:var(--text-body); }
+/* KART GERİLİNCE DÜĞME DİPTE (28 Kasım 2026, Görsel Tur 5; gerekçe
+   ClaudeCta.tsx → ClaudeCompanyCard). `display:grid` iken gerilen kartta
+   örtük satırlar artan yeri paylaşıyordu: düğme 44 → 89 piksel, cümlenin
+   iki yanında ~100 piksel boşluk (sahte ZETA, 1440). Şimdi akış dikey,
+   aralık sabit 14 ve düğme `margin-top:auto` ile dipte. Odak satırları
+   ortak satır dilinde: 48 piksel, aralarında kıl çizgi, ikon karosu 28
+   (çukur ton), ad 14/600, vade 13 sessiz. Son raporun odağı varsa o satır
+   koyu (`data-current`), öteki sessiz. */
+.companyCard { display:flex; flex-direction:column; }
+.companyCard > :last-child { margin-top:auto; }
+.companyLenses { display:grid; flex:1 0 auto; grid-auto-rows:48px; align-content:start; border-top:1px solid var(--line-soft); }
+/* Kart yalnız ≥1100'de geriliyor (kapak kolonu); satırlar artan yerden en
+   çok 64'e kadar pay alır, kalan düğmenin üstünde. Dar ekranda kart doğal
+   boyunda ve satır 48. */
+@media (min-width:1100px) { .companyLenses { grid-auto-rows:minmax(48px,64px); } }
+.companyLenses > li { display:grid; grid-template-columns:28px minmax(0,1fr) auto; align-items:center; gap:10px; min-height:44px; border-bottom:1px solid var(--line-soft); }
+.lensIcon { display:grid; place-items:center; width:28px; height:28px; border-radius:9px; background:var(--surface-sunken); color:var(--primary-ink); }
+.lensName { min-width:0; color:var(--text-strong); font-size:14px; font-weight:600; }
+.lensSpan { color:var(--text-muted); font-size:13px; font-weight:600; white-space:nowrap; }
+.companyCard[data-verdict] .companyLenses > li:not([data-current]) :is(.lensName, .lensIcon) { color:var(--text-muted); }
 
 /* Kart içi Claude düğmesi (ClaudeAction). Birincil düğmenin dili: düz mavi
    zemin, tam ad, sonda ok — tonlu hap düğme gibi okunmuyordu (11 Ekim).

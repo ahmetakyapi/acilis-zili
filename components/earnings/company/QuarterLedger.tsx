@@ -3,6 +3,7 @@ import type { KarneStripMark } from "@/components/earnings/KarneStrip";
 import { MetricStrip } from "@/components/earnings/MetricStrip";
 import { epsSurprise, formatEpsSurprise, type PastQuarter } from "@/components/stock/past-quarters";
 import type { Locale } from "@/lib/i18n";
+import { EmptyValue } from "@/components/ui/primitives";
 import { cn, formatEtDateCompact, formatPercent, formatPercentPlain, formatPrice } from "@/lib/utils";
 import css from "./QuarterLedger.module.css";
 
@@ -60,7 +61,13 @@ type Labels = {
   estimate: string;
   actual: string;
   reactionShort: string;
+  /** Tepkisi ölçülmemiş satırın gizli metni ("–" işaretinin yanında). */
+  reactionNone: string;
   note: string;
+  /** Tepki cümlesi: yalnız tepki sütunu açıkken künyeye eklenir. */
+  noteReaction: string;
+  /** Künyenin son cümlesi (beklentinin kaynağı); yoksa null. */
+  noteExtra?: string | null;
   aria: string;
   moveTitle: string;
   moveImplied: string;
@@ -232,14 +239,20 @@ export function QuarterLedger({
                 </span>
                 {hasReaction && (
                   <div className={css.reaction}>
-                    {reaction !== null && (
+                    {/* BOŞ HÜCRE "–" (28 Kasım, Tur 5): sütun açıkken tepkisi
+                        ölçülemeyen satır boş kalıyordu ve okur "veri mi
+                        yüklenmedi" diye soruyordu. Ortak kural: boş değer
+                        "–" + `text-muted`; şerit basılmaz (uydurma sıfır yok). */}
+                    <span className={css.reactionLabel}>{labels.reactionShort}</span>
+                    {reaction !== null ? (
                       <>
-                        <span className={css.reactionLabel}>{labels.reactionShort}</span>
                         <MetricStrip value={reaction} scale={reactionScale} className={css.reactionStrip} />
                         <span className={cn("figure", css.reactionValue)} data-tone={reaction > 0 ? "up" : reaction < 0 ? "down" : "flat"}>
                           {formatPercent(reaction, locale, 1)}
                         </span>
                       </>
+                    ) : (
+                      <EmptyValue label={labels.reactionNone} className={cn(css.reactionValue, css.reactionEmpty, "text-muted")} />
                     )}
                   </div>
                 )}
@@ -252,7 +265,11 @@ export function QuarterLedger({
           sütunun dibindeydi ve sol özet ondan ~100 piksel önce bitiyordu
           (1440'ta özet dibi 1120, künye dibi 1225). Şimdi iki sütunun dibi
           satırların ve özetin kendisi; künye ikisinin altında tek hat. */}
-      <p className={css.note}>{labels.note}</p>
+      {/* Tepki cümlesi yalnız tepki sütunu varken (Tur 5): sütunsuz
+          defterde "Tepki, raporun ardından…" olmayan bir şeyi tarif ediyordu. */}
+      <p className={css.note}>
+        {[labels.note, hasReaction ? labels.noteReaction : null, labels.noteExtra].filter(Boolean).join(" ")}
+      </p>
     </div>
   );
 }

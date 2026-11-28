@@ -11,6 +11,7 @@ import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { initialsOf } from "@/lib/avatars";
 import { getHolidays } from "@/lib/data";
 import { editionClock, isTechnicalSymbol, nextEdition } from "@/lib/technical";
+import { Buildings, ChartLineUp } from "@phosphor-icons/react/dist/ssr";
 import styles from "./Claude.module.css";
 
 const odakOf = (focus: AnalysisFocus) => (focus === "technical" ? "teknik" : "secim");
@@ -225,9 +226,32 @@ export async function ClaudeCompanyCard({ symbol, locale }: { symbol: string; lo
         : <span className={styles.ctaRing} aria-hidden />}
       <span className={styles.ctaBody}>
         <span className={styles.companyVerdict}>{t.verdicts[latest.verdict]}</span>
-        <span className={styles.ctaMeta}>{FOCUS_OF[latest.horizon] === "technical" ? t.focus.technical : t.focus.selection} · {date(latest.generatedAt)} · TR</span>
+        {/* Odak adı burada yazılmıyor: aşağıdaki odak satırlarından raporun
+            odağı koyu (`data-current`); iki kez okunmasın (28 Kasım 2026). */}
+        <span className={styles.ctaMeta}>{date(latest.generatedAt)} · TR</span>
       </span>
-    </div> : <p className={styles.companyHint}>{t.cta.companyHint}</p>}
+    </div> : <p className={styles.companyHint}>{t.cta.companyLenses}</p>}
+    {/* İKİ ODAK SATIR OLARAK (28 Kasım 2026, Görsel Tur 5). Kart ≥1100'de
+        kapak kolonunun kalanını dolduruyor (stock.module.css → "KUYRUK
+        KAPANDI", sahibinin kuralı: yan yana kartlar aynı hizada biter).
+        İçerik tek cümle + düğmeydi; grid satırları gerilince cümlenin
+        üstünde ve altında ~100'er piksel boşluk açılıyor, düğme 89 piksele
+        şişiyordu (sahte ZETA, 1440). Boşluk esnetilmez, doldurulur: cümlenin
+        zaten söylediği iki odak (teknik 1–2 hafta, hisse seçimi 3–6 ay)
+        artık iki satır; düğme kartın dibine oturuyor, artan yer satırlar
+        ile düğme arasında. Yeni veri yok, aynı sözlük anahtarları. */}
+    <ul className={styles.companyLenses}>
+      <li data-current={latest && FOCUS_OF[latest.horizon] === "technical" ? "" : undefined}>
+        <span className={styles.lensIcon} aria-hidden><ChartLineUp size={17} weight="duotone" /></span>
+        <span className={styles.lensName}>{t.focus.technical}</span>
+        <span className={styles.lensSpan}>{t.short}</span>
+      </li>
+      <li data-current={latest && FOCUS_OF[latest.horizon] === "selection" ? "" : undefined}>
+        <span className={styles.lensIcon} aria-hidden><Buildings size={17} weight="duotone" /></span>
+        <span className={styles.lensName}>{t.focus.selection}</span>
+        <span className={styles.lensSpan}>{t.medium}</span>
+      </li>
+    </ul>
     <ClaudeAction symbol={symbol} locale={locale} focus={latest ? FOCUS_OF[latest.horizon] : "technical"} block label={t.cta.analyzeCompany} />
   </section>;
 }

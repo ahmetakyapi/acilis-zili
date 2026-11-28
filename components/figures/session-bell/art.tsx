@@ -25,6 +25,7 @@ export function SessionBellArt({
   nextOpenMs,
   nextCloseMs,
   stamp,
+  countdown,
 }: {
   day: BellDay;
   text: BellText;
@@ -37,6 +38,8 @@ export function SessionBellArt({
   nextCloseMs: number;
   /** Kadrana kazınmış tek etiket. */
   stamp: string;
+  /** Canlı geri sayım hapı (live.tsx → `countdown`). */
+  countdown?: boolean;
 }) {
   const art = bellArt(day);
   const { plinth, dial, yoke, bell, striker, wire } = art;
@@ -177,6 +180,7 @@ export function SessionBellArt({
       bell={BELL}
       striker={STRIKER}
       front={FRONT}
+      countdown={countdown}
     />
   );
 }

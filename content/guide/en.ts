@@ -16,7 +16,7 @@ export const GUIDE_EN: Record<GuideSlug, GuideText> = {
   /* ---------------------------------------------------------------------- */
   "hisse-senedi": {
     title: "What Is a Stock?",
-    dek: "Owning a small piece of a company — and who actually sets the price of that piece.",
+    dek: "Owning a small piece of a company, and who actually sets the price of that piece.",
     bodyMd: `When you buy a share of Apple, you are not buying a piece of paper. You are buying one of the billions of pieces the company's ownership has been divided into. That piece gives you two things: a claim on your share of any profits the company pays out, and a vote at the shareholder meeting.
 
 ::: tanim Stock
@@ -144,7 +144,7 @@ The countdown on the home page shows the time to the next open or close. The **T
   /* ---------------------------------------------------------------------- */
   "endeks": {
     title: "What Is an Index?",
-    dek: "Where the number called the S&P 500 comes from — and why it behaves differently from the Dow.",
+    dek: "Where the number called the S&P 500 comes from, and why it behaves differently from the Dow.",
     bodyMd: `In the sentence "the market rose 1% today," *the market* is an index. An index compresses how a group of stocks moved into a single number. It cannot itself be bought or sold — it is a calculation, not a product.
 
 ::: tanim Index
@@ -251,7 +251,7 @@ The index cards (Nasdaq 100, S&P 500, Dow Jones, Russell 2000) and the World Mar
   /* ---------------------------------------------------------------------- */
   "volatilite": {
     title: "What Is Volatility?",
-    dek: "It measures how much the price swings — not which way it is going.",
+    dek: "It measures how much the price swings, not which way it is going.",
     bodyMd: `A stock can finish the month up 2%. The same stock can also finish the month up 2% after first falling 18% and then rising 24%. Same result, very different experience. The name of the difference is **volatility**.
 
 ::: tanim Volatility
@@ -413,7 +413,7 @@ The **volume** row on the stock page is the crudest liquidity gauge, and it is t
   /* ---------------------------------------------------------------------- */
   "halka-arz": {
     title: "IPOs: How a Company Comes to Market",
-    dek: "The day a private company gets a public price tag — and why that day is so volatile.",
+    dek: "The day a private company gets a public price tag, and why that day is so volatile.",
     bodyMd: `Every company you see on the exchange was once not there. It was a private company held by founders, employees and a few funds; its shares had no price because there was no market where they traded. An IPO is the process that moves that closed structure onto a market open to everyone.
 
 ::: tanim IPO
@@ -999,7 +999,7 @@ Diversification is measured by counting independent ideas, not symbols. Don't as
   /* ---------------------------------------------------------------------- */
   "long-short": {
     title: "What Do Long and Short Mean?",
-    dek: "Profiting from a rise versus profiting from a fall — and why the two are nothing like mirror images.",
+    dek: "Profiting from a rise versus profiting from a fall, and why the two are nothing like mirror images.",
     bodyMd: `The market has two basic directions, and both can make money. But their risks are not reflections of each other, and that asymmetry explains why short positions are so dangerous.
 
 ::: tanim Long and Short
@@ -1053,7 +1053,7 @@ For an individual investor the practical takeaway: a short sale is the only ordi
   /* ---------------------------------------------------------------------- */
   "kisa-sikisma": {
     title: "What Is a Short Squeeze?",
-    dek: "A stock doubling not because anyone wants it — but because the sellers are forced to buy it back.",
+    dek: "A stock doubling not because anyone wants it, but because the sellers are forced to buy it back.",
     bodyMd: `Sometimes a stock doubles in two days with no news at all. Nothing changed at the company, earnings are the same, the sector is the same. What drove the price up was not buyers' appetite; it was **sellers' obligation.**
 
 ::: tanim Short Squeeze
@@ -1119,7 +1119,7 @@ If you spot a name up 15-20% on its own in the top gainers on [Markets](/piyasal
   /* ---------------------------------------------------------------------- */
   "kaldirac": {
     title: "What Is Leverage — and Why You Should Stay Away",
-    dek: "Carrying a position on borrowed money. It multiplies gains and losses alike — but what it really takes is your right to decide when to sell.",
+    dek: "Carrying a position on borrowed money. It multiplies gains and losses alike, but what it really takes is your right to decide when to sell.",
     bodyMd: `This piece has a recommendation, and it's more honest to state it upfront: **don't use leverage.**
 
 The other pieces on this site explain a concept neutrally. This one will explain the mechanics neutrally too — and then say something at the end. The reason is that leverage doesn't merely increase risk: it takes the decision out of your hands.
@@ -1221,7 +1221,7 @@ Leverage separates the owner of an investment from the owner of its calendar. It
   /* ---------------------------------------------------------------------- */
   "opsiyonlar": {
     title: "Options: Calls, Puts and the Anatomy of a Premium",
-    dek: "A way to trade direction without owning the stock — and why the clock inside the premium always runs against the buyer.",
+    dek: "A way to trade direction without owning the stock, and why the clock inside the premium always runs against the buyer.",
     bodyMd: `An option buys something different from a stock: not the stock itself, but the **right** to buy or sell it at a set price. That one-sentence difference produces an entirely different mathematics of risk — and this piece exists to show that math, not to recommend using it.
 
 ::: tanim Option
@@ -1288,7 +1288,7 @@ There is no options chain on this site, and nothing can be traded here. But one 
   /* ---------------------------------------------------------------------- */
   "hedge": {
     title: "Hedging: What Protection Costs",
-    dek: "Reducing risk without selling the position — and why every hedge sends an invoice.",
+    dek: "Reducing risk without selling the position, and why every hedge sends an invoice.",
     bodyMd: `Hedging is not a prediction. It is an admission that you cannot make one.
 
 If you know a position is going to fall, the answer is simple: sell it. Hedging is for the person who says "I don't know what happens next, but I want to cap what that uncertainty can cost me." The resemblance to insurance is not a metaphor — the logic is identical, and so is the bill.
@@ -2189,7 +2189,7 @@ There's no options chain on this site. The VIX, the ready-made version of the sa
   /* ---------------------------------------------------------------------- */
   "bilanco": {
     title: "Earnings Reports: What to Read, How",
-    dek: "The book opens once a quarter — and the market really only reads three lines.",
+    dek: "The book opens once a quarter, and the market really only reads three lines.",
     bodyMd: `Public companies answer for themselves every three months. The release is commonly called "the earnings report"; technically it is the full set of quarterly results, not just one financial statement.
 
 ::: tanim Quarterly Results
@@ -2254,7 +2254,7 @@ The third is the least read and the hardest to dress up. Profit is computed unde
   /* ---------------------------------------------------------------------- */
   "bilanco-gunu-nasil-okunur": {
     title: "How to Read an Earnings Day",
-    dek: "Why a company posting record profit drops 9% — expectations, the gap, and guidance.",
+    dek: "Why a company posting record profit drops 9%: expectations, the gap, and guidance.",
     bodyMd: `A company reports the highest profit in its history and the stock falls 9%. This is the most frequently asked question about earnings days, and the answer fits in one sentence: **price reacts not to the number, but to the number's distance from what was expected.**
 
 The [earnings article](/rehber/bilanco) covers reading the tables themselves. This one covers reading the day — a different job.
@@ -2325,7 +2325,7 @@ The earnings side of this site is built on exactly that trio:
   /* ---------------------------------------------------------------------- */
   "nakit-akisi": {
     title: "Cash Flow: Reading Behind the Profit",
-    dek: "Profit is an opinion, cash is a fact — and the gap between them is the earliest warning sign in the statements.",
+    dek: "Profit is an opinion, cash is a fact, and the gap between them is the earliest warning sign in the statements.",
     bodyMd: `"The company earned $2 billion this quarter" does not mean $2 billion entered its bank account. Profit is a number **computed** under accounting rules; cash is money **sitting** in the account. The two usually differ, and when the gap widens, the first place to look is the cash flow statement.
 
 ::: tanim Cash Flow Statement
@@ -2458,7 +2458,7 @@ The **Key Metrics** card on the stock page shows P/E, P/B and dividend yield tog
   /* ---------------------------------------------------------------------- */
   "piyasa-degeri": {
     title: "Market Cap, Float and Splits",
-    dek: "A company's real size is not the share price — it's the price times the share count.",
+    dek: "A company's real size is not the share price: it's the price times the share count.",
     bodyMd: `"This stock is $8, it's so cheap" is an economically empty sentence. What a company costs to buy is not its share price but its **market cap**.
 
 ::: tanim Market Cap
@@ -2522,7 +2522,7 @@ Market cap appears in the metrics card on the stock page and on the cards of the
   /* ---------------------------------------------------------------------- */
   "temettu": {
     title: "What Is a Dividend?",
-    dek: "The company sharing its profit with you — and the truth that it isn't free money.",
+    dek: "The company sharing its profit with you, and the truth that it isn't free money.",
     bodyMd: `When a company makes a profit, it has two options: put the money back into the business, or hand it to shareholders. The second is called a **dividend**.
 
 ::: tanim Dividend
@@ -2580,7 +2580,7 @@ The **Key Metrics** card on the stock page shows the dividend yield. Interpretin
 
   "hisse-geri-alimi": {
     title: "What Is a Share Buyback?",
-    dek: "A company buying its own stock — growing your slice without growing the pie.",
+    dek: "A company buying its own stock: growing your slice without growing the pie.",
     bodyMd: `There are two ways a company returns money to shareholders. The first is a [dividend](/rehber/temettu): cash lands in your account. The second is a buyback: you get nothing directly, and instead the company **buys its own shares in the market and cancels them.**
 
 The second looks odd at first — nothing is handed to you. But because the share count falls, your stake in the company grows. The pie is the same size; your slice is bigger.
@@ -2909,7 +2909,7 @@ This site doesn't list insider transactions. You can find a company's Form 4 fil
   /* ---------------------------------------------------------------------- */
   "faiz-tahvil": {
     title: "Rates, Bonds and the Yield Curve",
-    dek: "The number that moves the stock market most isn't set in the stock market — it's set in bonds.",
+    dek: "The number that moves the stock market most isn't set in the stock market: it's set in bonds.",
     bodyMd: `Most equity investors don't follow the bond market. Yet the single biggest driver of stock prices is formed there: the **risk-free rate**.
 
 ::: tanim Bonds and Yield
@@ -2978,7 +2978,7 @@ Nominal 5% with 4% inflation is a real 1% — money is still cheap. Nominal 3% w
   /* ---------------------------------------------------------------------- */
   "getiri-egrisi": {
     title: "The Yield Curve and Its Inversion",
-    dek: "Short rates above long rates — the market's oldest recession signal, and why it doesn't fire immediately.",
+    dek: "Short rates above long rates: the market's oldest recession signal, and why it doesn't fire immediately.",
     bodyMd: `In a normal world, tying money up for longer pays more: a 10-year bond yields more than a 2-year. The reason is simple — nobody knows what the next decade holds, and that uncertainty has a price.
 
 Sometimes this reverses. Short-term rates rise above long-term ones. It is the most striking sentence the bond market ever utters, and it has preceded almost every US recession of the last fifty years.
@@ -3116,7 +3116,7 @@ The market has priced in an expectation before the release. Price reacts not to 
   /* ---------------------------------------------------------------------- */
   "istihdam": {
     title: "The Jobs Data: Payrolls, Unemployment and JOLTS",
-    dek: "The single number released on the first Friday of the month is the report card for one of the Fed's two mandates — and sometimes good news is bad news.",
+    dek: "The single number released on the first Friday of the month is the report card for one of the Fed's two mandates, and sometimes good news is bad news.",
     bodyMd: `The Fed has two mandates written into law: price stability and **maximum employment**. The report card for the first is the [inflation data](/rehber/enflasyon); for the second, it is the jobs report released at 8:30 in the morning New York time on the first Friday of each month. It is one of the month's two most awaited numbers, and it can move markets as hard as inflation does.
 
 ::: tanim Nonfarm Payrolls (NFP)
@@ -3310,7 +3310,7 @@ All prices and percentages here are in dollars; no currency conversion is applie
   /* ---------------------------------------------------------------------- */
   "sektor-rotasyonu": {
     title: "What Is Sector Rotation?",
-    dek: "Money changing sectors without leaving the market — and how that tracks the economic cycle.",
+    dek: "Money changing sectors without leaving the market, and how that tracks the economic cycle.",
     bodyMd: `Some days the index closes flat while something large happens underneath: banks up 3%, technology down 3%. No money left the market; it **moved**. That is sector rotation, and it is where the macro articles connect to a portfolio.
 
 ::: tanim Sector Rotation
