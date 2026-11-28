@@ -160,7 +160,11 @@ export async function EarningsToday({ locale, t }: { locale: Locale; t: Dictiona
         hour: row.hour,
         epsEstimate: row.epsEstimate,
         epsActual: row.epsActual,
-        revenueEstimate: row.revenueEstimate,
+        /* Sıfır beklenti "beklenti yok" demek (28 Kasım, Tur 5): sağlayıcı
+           beklentisiz şirkette 0 dönüyor ve satır "0,00 $" diye uydurma bir
+           kesinlik basıyordu (veri-ve-onbellek.md → Uydurma kesinlik yok).
+           Boş değer "–" + text-muted. */
+        revenueEstimate: row.revenueEstimate !== null && row.revenueEstimate > 0 ? row.revenueEstimate : null,
         revenueActual: row.revenueActual,
         name: names[row.symbol]?.name ?? "",
         logoUrl: names[row.symbol]?.logoUrl ?? null,
@@ -247,20 +251,21 @@ export function EarningsTodayView({
            (mercek, bilanço analizi, bülten) büyük başlık alıyor, piyasa
            verisi panelleri plaka. Bugün açıklayanlar bir takvim listesi. */
         tone="title"
-        /* SAYAÇ YALNIZCA LİSTE KIRPILDIĞINDA. İki sayıyı da söylüyor
-           ("47 şirketin 8 tanesi") çünkü önce yalnızca toplam yazıyordu ve
-           altında sekiz satır duruyordu: okuyucu ya kırpıldığını fark
-           etmiyor ya da sayıyı hatalı sanıyordu. Ama kırpma yoksa sayaç
-           "6 şirketin 6 tanesi" diyor — hiçbir şey söylemeyen bir cümle.
+        /* SAYAÇ BAŞLIKTAN ANAHTARA (28 Kasım, Görsel Tur 5). Liste
+           kırpıldığında başlık satırı "18 şirketin 5 tanesi" diyordu;
+           kural artık "katlıyken başlık sayacı yazılmaz, sayıyı anahtar
+           söyler" (`.claude/rules/arayuz.md` → Yoğunluk ve tekrar). Toplam
+           "Tümünü Gör (18)" olarak bağlantının kendisinde: okur kırpıldığını
+           da, kaç şirket olduğunu da tıklayacağı yerde okuyor. Kırpma yoksa
+           sayı yazılmaz ("6 şirketin 6 tanesi" hiçbir şey söylemiyordu).
            Aynı kalıp /mercek arşivinde de var. */
-        meta={
-          total > shown.length
-            ? t.today.earningsCount
-                .replace("{total}", String(total))
-                .replace("{n}", String(shown.length))
-            : undefined
+        action={
+          <PanelLink href="/bilancolar">
+            {total > shown.length
+              ? t.homeEarnings.showAllCount.replace("{total}", String(total))
+              : t.common.showAll}
+          </PanelLink>
         }
-        action={<PanelLink href="/bilancolar">{t.common.showAll}</PanelLink>}
       />
       {/* ORTAK SÜTUNLAR, İÇERİKTEN ÖLÇÜLÜ (30 Ekim). Her satır kendi
           ızgarasıydı ve rozet sütunu sabit 7,5rem'di: "TUT · 63 · Analiz →"
@@ -435,11 +440,17 @@ const FLOW_NOTE_SYMBOLS = 3;
     büyüklükler doğrudan YAZILIR" (`.claude/rules/arayuz.md` → Görsel Dil).
     `max` yalnız boş değer kararı için. */
 function CapCell({ value, max, label, locale }: { value: number | null; max: number; label: string; locale: Locale }) {
-  if (value === null || !(max > 0)) return <span aria-hidden className={styles.capEmpty} />;
+  if (!(max > 0)) return <span aria-hidden className={styles.capEmpty} />;
+  /* Sütunda başka değer varken bu satırınki yoksa "–" (boş değer kuralı,
+     Görsel Tur 5); sütunun tamamı boşsa hiç basılmaz. */
   return (
     <span className={styles.cap}>
       <span className={styles.capHead}>
-        <span className={cn("numeral", styles.capValue)}>{formatMoneyCompact(value, locale, "USD")}</span>
+        {value === null ? (
+          <span className={cn("numeral", styles.capValue, styles.capNone)} aria-hidden>–</span>
+        ) : (
+          <span className={cn("numeral", styles.capValue)}>{formatMoneyCompact(value, locale, "USD")}</span>
+        )}
         <span className={styles.figureNote}>{label}</span>
       </span>
     </span>
@@ -481,7 +492,17 @@ function Figure({
   t: Dictionary;
 }) {
   const value = actual ?? estimate;
-  if (value === null) return <span aria-hidden className="hidden sm:block" />;
+  /* BOŞ DEĞER "–" (28 Kasım, Görsel Tur 5). Beklentisi olmayan satırda
+     ("Saat Belirsiz" küçük şirketler: USA, GORO) hücre boş kalıyordu ve
+     sütun o satırda kopmuş gibi okunuyordu. Ortak kural: boş değer "–" +
+     `text-muted`; künye yerinde kalır ki sütun hattı sürsün. */
+  if (value === null)
+    return (
+      <span className={cn("hidden sm:grid", styles.figure)} data-empty>
+        <span className={cn("numeral", styles.figureValue)} aria-hidden>–</span>
+        <span className={styles.figureNote}>{label}</span>
+      </span>
+    );
   const reported = actual !== null;
   return (
     <span className={cn("hidden sm:grid", styles.figure)} data-reported={reported || undefined}>

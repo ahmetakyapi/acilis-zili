@@ -435,8 +435,13 @@ export async function TopNews({ locale, t }: { locale: Locale; t: Dictionary }) 
                 {clockOf(lead)}
                 {zoneMark && ` ${zoneMark}`}
               </span>
-              <span aria-hidden>·</span>
-              <span className="numeral">{whenOf(lead)}</span>
+              {/* Ayraç göreli zamana bağlı (28 Kasım, Görsel Tur 5): 360'ta
+                  satır noktadan sonra kırılıyor, "20:25 ·" satır sonunda
+                  yetim kalıyordu. */}
+              <span className={styles.leadWhen}>
+                <span aria-hidden>·</span>
+                <span className="numeral">{whenOf(lead)}</span>
+              </span>
               {/* Metin manşetinde künye kartın alt satırı; ucundaki ok
                   kartın bir bağlantı olduğunu söyler (CSS, `.leadGo`). */}
               <ArrowRight size={16} weight="bold" aria-hidden className={styles.leadGo} />

@@ -218,9 +218,13 @@ export function IndexLive({
       {heading && (
         <div className={styles.indexHeading}>
           {heading}
-          {/* Tek metin düğümü: dar ekranda künye ile seans sözü birlikte
-              sarar, ortadaki nokta satır başına düşmez (390, bakıldı). */}
-          <span>{[headingNote, shared].filter(Boolean).join(" · ")}</span>
+          {/* Tek metin düğümü; AYRAÇ SONRAKİ SÖZE BAĞLI (28 Kasım, Görsel
+              Tur 5). " · " düz boşlukla birleşiyordu: dar ekranda satır
+              noktadan SONRA kırılıyor, nokta satır sonunda yetim kalıyordu
+              ("… Fonlar · Bugün ·", canlı 390/360). Noktadan sonra bölünmez
+              boşluk: kırılım yalnız noktanın önünde, nokta yeni satırı
+              sonraki sözle başlatır. */}
+          <span>{[headingNote, shared].filter(Boolean).join(" \u00b7\u00a0")}</span>
         </div>
       )}
       {/* Önceki yan kolon ölçümünde 1024'te dört sütunlu düzenin

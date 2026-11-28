@@ -436,14 +436,6 @@ const tr = {
     schedule: "Bugünün Takvimi",
     earningsToday: "Bugün Bilanço Açıklayanlar",
     earningsOn: "{day} Bilanço Açıklayanlar",
-    /* Başlığın yanındaki sayaç: bugün kaç şirket açıklıyor ve kaçı
-       listede. Listede piyasa değerine göre en büyük sekizi var.
-       "TANESİ" — İYELİK EKİ YAZILAMAZ. Kalıp bir dönem "{n}'i" idi ve
-       Türkçede o ek sayının son hecesine göre değişiyor: 3'ü, 6'sı, 7'si,
-       9'u. Sekiz olası değerin beşi yanlış çıkıyordu. "tanesi" her sayıyla
-       çalışıyor ve aynı çözüm arşiv sayacında (`stories.showing`) zaten
-       kullanılıyor. */
-    earningsCount: "{total} şirketin {n} tanesi",
     watchlistSummary: "Favorilerin",
     /* Ana sayfanın portföy özeti (28 Eylül) — Mercek seçkisinin altında. */
     portfolioSummary: "Portföyün",

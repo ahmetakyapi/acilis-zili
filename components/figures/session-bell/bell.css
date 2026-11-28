@@ -71,6 +71,10 @@
   background: var(--primary-tint); color: var(--primary-ink); font-size: 14px; font-weight: 700; white-space: nowrap;
 }
 .sb-count svg { width: 17px; height: 17px; flex: none; fill: none; stroke: var(--primary); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+/* GERİ SAYIMSIZ PANEL (28 Kasım, Görsel Tur 5): ana sayfada kalan süre
+   kahramanda; hap yalnız gezinirken/oynatırken ("Önizleme") ve zil
+   çalınca (bildirim) görünür (live.tsx → `countdown`). */
+.sb[data-no-count]:not([data-previewing]):not([data-toasting]) .sb-count { display: none; }
 .sb[data-previewing] .sb-count { background: var(--brass-wash); color: var(--brass-ink); }
 .sb[data-previewing] .sb-count svg { stroke: var(--brass); }
 .sb-back {

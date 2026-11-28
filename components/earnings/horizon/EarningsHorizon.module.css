@@ -218,13 +218,16 @@
   top: -5px;
   right: -5px;
   display: grid;
-  width: 16px;
-  height: 16px;
+  /* 16 → 18, glif 8 → 12 (28 Kasım, Tur 5 ölçümü): metin tabanı 12
+     piksel (arayuz.md → Ortak ölçüler); 8 piksellik ok 1440'ta da <12
+     sayımında çıkıyordu. Rozet logonun köşesinde 2 piksel büyüdü. */
+  width: 18px;
+  height: 18px;
   place-items: center;
   border-radius: 999px;
   background: var(--surface-solid);
   box-shadow: 0 0 0 2px var(--surface-solid);
-  font-size: 8px;
+  font-size: 12px;
   line-height: 1;
   color: var(--flat);
 }

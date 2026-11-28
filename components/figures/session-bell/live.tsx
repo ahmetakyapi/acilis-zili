@@ -135,6 +135,7 @@ export function SessionBellLive({
   bell,
   striker,
   front,
+  countdown = true,
 }: {
   day: BellDay;
   text: BellText;
@@ -154,6 +155,10 @@ export function SessionBellLive({
   bell: React.ReactNode;
   striker: React.ReactNode;
   front: React.ReactNode;
+  /** Canlı hâlde "sıradaki zile kalan" yazılsın mı. Ana sayfada kapalı:
+      aynı geri sayım kahramanda büyük puntoyla duruyor (28 Kasım, Görsel
+      Tur 5). Hap gezinirken, oynatırken ve zil çalınca yine görünür. */
+  countdown?: boolean;
 }) {
   const root = React.useRef<HTMLDivElement>(null);
   const stage = React.useRef<HTMLDivElement>(null);
@@ -222,7 +227,9 @@ export function SessionBellLive({
           ? m.kind === "play" && m.what === "day"
             ? labels.playingDay
             : labels.previewing
-          : countdownOf(Date.now(), minutes, day, nextOpenMs, nextCloseMs, text);
+          : countdown
+            ? countdownOf(Date.now(), minutes, day, nextOpenMs, nextCloseMs, text)
+            : "";
       }
       el.toggleAttribute("data-previewing", exploring);
       el.querySelectorAll<HTMLElement>("[data-chip]").forEach((chip) => {
@@ -278,7 +285,7 @@ export function SessionBellLive({
         if (text) text.textContent = playing ? labels.playing : labels.play;
       }
     },
-    [day, text, labels, nextOpenMs, nextCloseMs],
+    [day, text, labels, nextOpenMs, nextCloseMs, countdown],
   );
 
   const draw = React.useCallback(() => {
@@ -503,7 +510,7 @@ export function SessionBellLive({
   const current = () => Math.round(shown.current / STEP) * STEP;
 
   return (
-    <div ref={root} className="sb" data-closed={day.tradingToday ? undefined : ""}>
+    <div ref={root} className="sb" data-closed={day.tradingToday ? undefined : ""} data-no-count={countdown ? undefined : ""}>
       <div className="sb-head">
         <span className="sb-badge" data-badge="" data-kind={liveSessionAt(nowMinutes, day)}>
           {text.sessions[liveSessionAt(nowMinutes, day)]}
@@ -534,7 +541,7 @@ export function SessionBellLive({
         <span className="sb-count">
           <BellIcon />
           <span data-count="" aria-live="polite">
-            {countdownOf(nowMs, nowMinutes, day, nextOpenMs, nextCloseMs, text)}
+            {countdown ? countdownOf(nowMs, nowMinutes, day, nextOpenMs, nextCloseMs, text) : null}
           </span>
           <span data-toast="" aria-live="polite" />
         </span>

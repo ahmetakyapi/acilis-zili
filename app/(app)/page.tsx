@@ -901,7 +901,11 @@ export default async function TodayPage() {
           günün nasıl işlediği ve sıradaki zil — "yarın 17:30". */}
       <Panel data-home-section="session-bell" className={styles.wideRow}>
         <PanelHeader title={t.sessionBell.title} />
-        <SessionBellFigure status={status} nowMs={nowMs} locale={locale} t={t} />
+        {/* Geri sayım hapı burada kapalı (28 Kasım, Görsel Tur 5): aynı
+            sayaç sayfanın kahramanında 92 puntoyla duruyor; panelin altında
+            ikinci kez "Açılışa 3 sa 12 dk" okunuyordu. Hap gezinirken,
+            oynatırken ve zil çalınca yine görünür (live.tsx). */}
+        <SessionBellFigure status={status} nowMs={nowMs} locale={locale} t={t} countdown={false} />
       </Panel>
 
       {/* Kolon dengeleyici — hiçbir şey çizmez. Kolonların dibini ve
@@ -912,8 +916,11 @@ export default async function TodayPage() {
 
       {/* ---- Kaynak künyesi ---- */}
       <footer data-home-section="sources" className={cn(styles.wideRow, "flex flex-wrap justify-between gap-x-6 gap-y-1 pt-2 text-tiny text-muted")}>
-        <span>{t.today.sourceLine}</span>
-        <span>{t.today.sourceNote}</span>
+        {/* Ayraç sonraki söze bağlı (28 Kasım, Görsel Tur 5): 390'da satır
+            "Finnhub ·" diye noktadan sonra kırılıyordu. Noktadan sonra
+            bölünmez boşluk; kırılım noktanın önünde. */}
+        <span>{t.today.sourceLine.replaceAll(" · ", " \u00b7\u00a0")}</span>
+        <span>{t.today.sourceNote.replaceAll(" · ", " \u00b7\u00a0")}</span>
       </footer>
     </div>
     </MotionExperience>

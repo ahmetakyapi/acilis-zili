@@ -644,6 +644,20 @@ const ATTACH_SHIFT = 0.5;
 const ATTACH_LIFT = 2;
 /** Etiketler arası en küçük boşluk. */
 const LABEL_PAD = 2;
+/**
+ * Etiket kutusu ile YANINDAKİ binanın gövdesi arasındaki en küçük boşluk
+ * (birim). Bu kadar yakındaki bina "kutunun altında" sayılır, etiket onun
+ * çatısının ötesine çıkar ya da yana kayar.
+ *
+ * 1'DEN 6'YA (28 Kasım, Görsel Tur 5). Pay 1 birimdi ve yazının gerçek eni
+ * tahmini 1,2 birime kadar aşıyor ("− %0,85": tahmin 55,8, gerçek 57,0 —
+ * 1024, font 15; her yana ~0,6); canlıda 1024'te "MSFT +%0,60" etiketi
+ * AAPL'ın gövde çizgisini kesiyordu. Ana sayfa şeridinde ölçek 0,81
+ * (768) – 1,12 (1024) piksel/birim (ölçüldü); (6 − 0,6) × 0,81 ≈ 4,4: yazı
+ * ile komşu gövde arasında her genişlikte ≥ 4 piksel. Değişmez
+ * `tests/day-skyline.test.ts` → "komşu gövde" (pay 1'de düşüyordu: 1,88).
+ */
+export const LABEL_SIDE_CLEAR = 6;
 
 /** Düzenin etiket için ayırdığı ek kenar payı (birim). */
 function labelSide(mode: Pick<SkyMode, "label" | "font" | "logo" | "maxShift">): number {
@@ -714,7 +728,7 @@ function placeLabels(
       /* Kutunun altında kalan aynı yöndeki binalar: kutu onların çatısının ötesinde. */
       let edge = roof;
       for (const other of buildings) {
-        if (other.x + other.w <= x - 1 || other.x >= x + w + 1) continue;
+        if (other.x + other.w <= x - LABEL_SIDE_CLEAR || other.x >= x + w + LABEL_SIDE_CLEAR) continue;
         if (other.dir === 0 || (other.dir === -1 ? -1 : 1) !== dir) continue;
         edge = dir === 1 ? Math.min(edge, roofOf(other)) : Math.max(edge, roofOf(other));
       }

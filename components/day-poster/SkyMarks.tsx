@@ -163,6 +163,16 @@ const FULL_BASELINES = [0.95, 2.1] as const;
  * etiketi (karo + sembol + yüzde, 84 birim) 330 birimlik sahnede binaların
  * üstüne biniyordu; gerekçe `SKY_MODES`, "TELEFON".
  */
+/**
+ * Rozet numarasının puntosu (birim). 28 Kasım, Görsel Tur 5: numara
+ * düzenin metin puntosundaydı (11 birim) ve sahne 330 birimden daralınca
+ * ekranda 390'da 10,7, 360'ta 9,7 piksele iniyordu (`olc.mjs` svg<12).
+ * Numara süs değil, sahnenin altındaki ızgaradaki şirketin anahtarı; tek
+ * hane (rozet en çok 8) 18 birimlik dairede 13,8 birimle sığıyor (rakam
+ * ~8,6 birim) ve 360'ta 12,2, 390'da 13,4 piksel (önce 9,7 / 10,7).
+ */
+const PIN_FONT = 13.8;
+
 export function SkyLabels({
   layout,
   row,
@@ -232,7 +242,7 @@ export function SkyLabels({
             {pin ? (
               <g className={cn(styles.mark, styles.pin)} data-sky-mark="" data-sky-pin={stock.symbol}>
                 <circle className={styles.pinDisc} cx={cx} cy={label.y + label.h / 2} r={size / 2} vectorEffect="non-scaling-stroke" />
-                <text className={styles.pinNumber} x={cx} y={label.y + label.h / 2} fontSize={mode.font} dy="0.36em" textAnchor="middle">
+                <text className={styles.pinNumber} x={cx} y={label.y + label.h / 2} fontSize={PIN_FONT} dy="0.36em" textAnchor="middle">
                   {layout.picks.indexOf(label.i) + 1}
                 </text>
               </g>

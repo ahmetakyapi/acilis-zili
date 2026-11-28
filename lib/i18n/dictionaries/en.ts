@@ -335,7 +335,6 @@ const en: typeof tr = {
     schedule: "Today's Calendar",
     earningsToday: "Reporting Today",
     earningsOn: "Reporting {day}",
-    earningsCount: "{n} of {total} reporting",
     watchlistSummary: "Your Watchlist",
     portfolioSummary: "Your Portfolio",
     portfolioValue: "Total Value",

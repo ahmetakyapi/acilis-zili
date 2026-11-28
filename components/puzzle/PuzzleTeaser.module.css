@@ -148,7 +148,11 @@
   .headline, .grid { display:none; }
   .title { font-size:var(--text-read); }
   .state { gap:.75rem; }
-  .meter { flex-direction:row; align-items:center; gap:.625rem; }
+  /* Sığmazsa künye noktaların altına iner (28 Kasım, Görsel Tur 5): EN
+     360'ta "6 Guesses Left" noktalarla aynı satırda eylem butonuna
+     dayanıp `.state`ten 5,2 piksel taşıyordu (`olc.mjs` taşan↔). TR ve
+     ≥ 390'da tek satır kalır. */
+  .meter { flex-direction:row; flex-wrap:wrap; align-items:center; gap:.375rem .625rem; min-width:0; }
   .chip + .chip { display:none; }
 }
 /* Geniş ama 70rem altı: geri sayım yer açar (seri ve dağılım kalır); yoksa

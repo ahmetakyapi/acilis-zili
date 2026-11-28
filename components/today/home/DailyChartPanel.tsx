@@ -83,7 +83,10 @@ export function DailyChartCard({
       <PanelHeader
         title={sessionTitle(chart.chartDate, locale, t.dailyChart.homeTitles, nowMs)}
         meta={formatEtDateLong(chart.chartDate, locale)}
-        action={<PanelLink href="/gunun-grafigi">{t.dailyChart.homeAll}</PanelLink>}
+        /* Dokunma alanı başlığın üstünde (28 Kasım, Görsel Tur 5): telefonda
+           `.tap-44`ün 44 piksellik alanının dibi hemen alttaki grafik
+           başlığı bağlantısına biniyordu; `olc.mjs` EN 390'da 42×32 ölçtü. */
+        action={<PanelLink href="/gunun-grafigi" className="z-[1]">{t.dailyChart.homeAll}</PanelLink>}
       />
       <div className={cn(styles.homeBody, columns.body)} lang={chart.locale}>
         <div className={styles.homeHead}>
