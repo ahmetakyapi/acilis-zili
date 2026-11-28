@@ -36,12 +36,15 @@ const THEMES = (process.env.TEMALAR ?? "light,dark").split(",");
 const SLICE = Number(process.env.DILIM ?? 1800);
 
 mkdirSync(out, { recursive: true });
+/* OTURUM=1: sahte üyeyle oturum, OTURUM=bos boş kutulu üye (olcum/oturum.mjs; yalnız sahte sağlayıcılı yerel sunucu). */
+const SESSION = process.env.OTURUM ? await (await import("../olcum/oturum.mjs")).oturumCerezi(base, process.env.OTURUM === "bos" ? "bos_kutu" : undefined) : null;
 const browser = await chromium.launch();
 let failed = 0;
 for (const [width, height] of SIZES) {
   for (const theme of THEMES) {
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: "reduce" });
     await context.addCookies([{ name: "az-theme", value: theme, url: base }]);
+    if (SESSION) await context.addCookies([{ name: "authjs.session-token", value: SESSION, url: base }]);
     const page = await context.newPage();
     for (const [name, route] of routes) {
       try {

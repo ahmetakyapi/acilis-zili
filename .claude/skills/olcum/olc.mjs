@@ -41,6 +41,7 @@
  *                tarayıcı saati de o ana sabitlenir (yoksa hydration uyarısı çıkar)
  *   ESZAMAN      aynı anda açık sekme (varsayılan 3)
  *   HAREKET=0    hareket açık sayımını atla (rota başına bir yeniden yükleme kazanır)
+ *   OTURUM=1     sahte üyeyle oturum aç (oturum.mjs; yalnız sahte sağlayıcılı yerel sunucu); OTURUM=bos boş kutulu üye
  *
  * Çıkış kodu: HTTP hatası, gezinme hatası ya da yatay taşma varsa 1.
  */
@@ -188,6 +189,8 @@ async function settle(page, theme) {
   await page.waitForTimeout(250);
 }
 
+/* Oturumlu sayfa (28 Kasım): giriş akışından bir kez geçilir, çerez her bağlama eklenir. */
+const SESSION = process.env.OTURUM ? await (await import("./oturum.mjs")).oturumCerezi(base, process.env.OTURUM === "bos" ? "bos_kutu" : undefined) : null;
 const browser = await chromium.launch();
 const jobs = [];
 SIZES.forEach(([width, height], si) => THEMES.forEach((theme, ti) => jobs.push({ width, height, theme, order: si * 100 + ti, motion: MOTION && ti === 0 })));
@@ -196,6 +199,7 @@ const rows = [];
 async function run({ width, height, theme, order, motion }) {
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: "reduce", hasTouch: width <= 480 });
   await context.addCookies([{ name: "az-theme", value: theme, url: base }]);
+  if (SESSION) await context.addCookies([{ name: "authjs.session-token", value: SESSION, url: base }]);
   /* Yerel sunucuda dış görsel (sahte haberin görsel adresi) gerçek ağa
      gitmez: gri bir karoyla yanıtlanır, kutusu yine ölçülür. */
   if (LOCAL) await context.route((url) => url.origin !== ORIGIN, (route) => (route.request().resourceType() === "image" ? route.fulfill({ contentType: "image/svg+xml", body: TILE }) : route.abort()));

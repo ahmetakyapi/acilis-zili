@@ -1,0 +1,172 @@
+/* BİLDİRİMLER (28 Kasım 2026, Görsel Tur 5) — gerekçe app/(app)/bildirimler/page.tsx.
+   Ölçüler ortak: panel yarıçapı ve aralık token'dan, etiket çipi 22/12/600,
+   ağırlıklar 400/600/700, metin tabanı 12, geçiş ton 180 ms + `--ease-brand`. */
+
+/* ------------------------------------------------------------ Düzen */
+/* ≥ 1024 iki kolon: liste + kanal kartı. Kart 300 piksel; liste 1440'ta
+   ~996 piksel (ölçüldü), satırın sağ ucunu künye (tür + saat) dolduruyor. */
+.layout { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--page-section-gap); align-items:start; }
+@media (min-width:1024px) {
+  .layout { grid-template-columns:minmax(0,1fr) 300px; }
+}
+.scope { min-width:0; }
+.aside { min-width:0; }
+@media (min-width:1024px) {
+  .aside { position:sticky; top:calc(var(--app-bar-h) + 20px); }
+}
+
+/* ------------------------------------------------------------ Süzgeç rayı */
+/* Ray `--shadow-well`, içindeki hap `--shadow-raised` (gölge merdiveni).
+   Telefonda yatay kayabilir (çip şeridi; tablo değil). */
+.rail {
+  display:flex; gap:2px; width:max-content; max-width:100%;
+  padding:3px; border-radius:999px;
+  background:var(--surface-sunken); box-shadow:var(--shadow-well);
+  overflow-x:auto; scrollbar-width:none;
+}
+.rail::-webkit-scrollbar { display:none; }
+.railButton {
+  position:relative; display:inline-flex; align-items:center; gap:7px; flex-shrink:0;
+  min-height:34px; padding:0 14px; border-radius:999px;
+  font-size:13px; font-weight:600; line-height:1; color:var(--text-body);
+  transition:color 180ms var(--ease-brand);
+}
+.railButton:hover { color:var(--text-strong); }
+.railButton:active { scale:.97; }
+.railActive, .railActive:hover { color:var(--on-primary); }
+.railPill { position:absolute; inset:0; border-radius:inherit; background:var(--primary); box-shadow:var(--shadow-raised); }
+.railLabel, .railCount { position:relative; }
+.railCount { font-size:12px; font-weight:700; color:var(--text-muted); }
+.railActive .railCount { color:inherit; opacity:.8; }
+/* Telefonda ray kart genişliğinde, seçenekler artanı paylaşır. Dört seçenek
+   390'a sığar (ölçüldü: 14 piksel dolguyla 23 piksel taşıyordu, 8 ile
+   sığıyor); 360'ta sığmaz, ray kayar ve sağ ucu solarak bunu söyler. */
+@media (max-width:480px) {
+  .rail { width:100%; }
+  .railButton { flex:1 0 auto; justify-content:center; min-height:44px; padding:0 8px; gap:5px; }
+}
+@media (max-width:379px) {
+  .rail { mask-image:linear-gradient(to right, #000 calc(100% - 28px), transparent); }
+}
+
+/* Süzme: kap `data-filter`, satır ve gün bölümü `data-group` (InboxFilter.tsx). */
+.scope[data-filter="alerts"] [data-group]:not([data-group~="alerts"]),
+.scope[data-filter="earnings"] [data-group]:not([data-group~="earnings"]),
+.scope[data-filter="posts"] [data-group]:not([data-group~="posts"]) { display:none; }
+
+/* ------------------------------------------------------------ Gün grupları */
+/* BANT DEĞİL KÜNYE: tam genişlik gri bant ve sağında yalnız "1" vardı.
+   Başlık gün adı + sönük tarih; gruplar arası saç teli. */
+.list { padding-bottom:6px; }
+.day + .day { border-top:1px solid var(--line-soft); }
+/* Süzgeç önceki bölümü gizleyince görünen ilk bölüm çizgisiz başlamıyor;
+   bunun bedeli bir saç teli, `:has()` yazmaktan ucuz (kökte :has yok). */
+.dayHead {
+  display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 8px;
+  padding:18px 20px 4px; margin:0;
+  font-size:13px; font-weight:700; line-height:1.3; color:var(--text-strong);
+}
+.dayDate { font-size:12px; font-weight:400; color:var(--text-muted); }
+.rows { margin:0; padding:0; list-style:none; }
+.rows > li + li > .row::before {
+  content:""; position:absolute; top:0; left:78px; right:20px; border-top:1px solid var(--line-soft);
+}
+
+/* ------------------------------------------------------------ Satır */
+/* Logo | cümle + gerekçe | künye (tür + saat) | ok. Satırın tamamı hedefe
+   gider; geri bildirim ton (hover) ve okun 3 piksellik kayması (hareket.md). */
+.row {
+  position:relative;
+  display:grid; grid-template-columns:44px minmax(0,1fr) auto 14px; align-items:start; gap:0 14px;
+  padding:14px 20px;
+  transition:background-color 180ms var(--ease-brand);
+}
+.row:hover { background-color:var(--primary-tint); }
+.row:active { scale:.992; }
+.row:focus-visible { outline-offset:-2px; }
+
+/* Okunmamış: sol kenarda 6 piksellik nokta, logonun dikey ortasında. */
+.dot {
+  position:absolute; left:7px; top:33px; width:6px; height:6px; border-radius:999px;
+  background:var(--primary);
+}
+
+.kindTile {
+  display:grid; place-items:center; width:44px; height:44px; border-radius:var(--radius-lg);
+  border:1px solid var(--primary-faint); background:var(--primary-tint); color:var(--primary-ink);
+}
+.kindTile[data-tone="down"] { border-color:color-mix(in oklab, var(--down) 30%, transparent); background:color-mix(in oklab, var(--down) 10%, transparent); color:var(--down); }
+
+.body { display:flex; flex-direction:column; min-width:0; padding-top:1px; }
+.head {
+  font-size:15px; font-weight:600; line-height:1.45; color:var(--text-strong);
+  overflow-wrap:anywhere; text-wrap:pretty;
+}
+.ticker { margin-right:7px; font-family:var(--font-mono); font-weight:700; letter-spacing:0; }
+.detail {
+  margin-top:3px; max-width:72ch;
+  font-size:13px; line-height:1.55; color:var(--text-body); overflow-wrap:anywhere;
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden;
+}
+
+/* Çok sembollü bilanço hatırlatması: logolu sembol çipleri. */
+.chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.chip {
+  display:inline-flex; align-items:center; gap:6px; height:26px; padding:0 9px 0 2px; border-radius:999px;
+  background:var(--surface-sunken);
+  font-family:var(--font-mono); font-size:12px; font-weight:600; color:var(--text-strong);
+}
+.chip > :first-child { border-radius:999px; }
+.chipMore { padding:0 9px; font-family:inherit; color:var(--text-muted); }
+
+.meta { display:flex; flex-direction:column; align-items:flex-end; gap:6px; padding-top:2px; }
+.tag {
+  display:inline-flex; align-items:center; gap:5px; height:22px; padding:0 8px; border-radius:999px;
+  background:var(--surface-sunken); white-space:nowrap;
+  font-size:12px; font-weight:600; color:var(--text-body);
+}
+.time { font-size:12px; color:var(--text-muted); white-space:nowrap; }
+.caret { margin-top:5px; color:var(--text-muted); transition:translate 200ms var(--ease-brand), color 180ms var(--ease-brand); }
+.row:hover .caret { translate:3px 0; color:var(--primary-ink); }
+
+/* Telefon: künye cümlenin altına iner (tür + saat tek satır), ok kalkar,
+   logo 36. Ölçüldü 390: metin kolonu 254 piksel. */
+@media (max-width:639px) {
+  .row { grid-template-columns:36px minmax(0,1fr); gap:0 12px; padding:14px 16px 14px 18px; }
+  .dot { left:6px; top:29px; }
+  .kindTile { width:36px; height:36px; }
+  .meta { grid-column:2; flex-direction:row; align-items:center; gap:8px; margin-top:8px; padding-top:0; }
+  .caret { display:none; }
+  .dayHead { padding:16px 16px 4px 18px; }
+  .rows > li + li > .row::before { left:66px; right:16px; }
+}
+
+/* ------------------------------------------------------------ Kanal kartı */
+.channels { margin:0; padding:0 20px; list-style:none; }
+.channel {
+  display:grid; grid-template-columns:18px minmax(0,1fr) auto; align-items:center; gap:10px;
+  min-height:44px; border-top:1px solid var(--line-soft);
+}
+.channel:first-child { border-top:0; }
+.channelIcon { color:var(--text-muted); }
+.channelName { font-size:14px; font-weight:600; color:var(--text-strong); }
+.state {
+  display:inline-flex; align-items:center; height:22px; padding:0 8px; border-radius:999px; white-space:nowrap;
+  background:var(--surface-sunken); font-size:12px; font-weight:600; color:var(--text-muted);
+}
+.state[data-on] { background:var(--primary-tint); color:var(--primary-ink); }
+.channelFoot {
+  display:flex; flex-direction:column; align-items:flex-start; gap:10px;
+  margin-top:6px; padding:14px 20px 18px; border-top:1px solid var(--line-soft);
+}
+.channelFoot p { margin:0; font-size:13px; line-height:1.55; color:var(--text-body); }
+.channelFoot .retention { font-size:12px; color:var(--text-muted); }
+.settingsLink {
+  display:inline-flex; align-items:center; gap:5px; min-height:32px;
+  font-size:14px; font-weight:600; color:var(--primary);
+  transition:color 180ms var(--ease-brand);
+}
+.settingsLink:hover { color:var(--primary-hover); }
+.settingsLink svg { transition:translate 200ms var(--ease-brand); }
+.settingsLink:hover svg { translate:3px 0; }
+@media (max-width:480px) { .settingsLink { min-height:44px; } }
