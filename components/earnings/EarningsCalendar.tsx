@@ -492,7 +492,10 @@ function DaySection({
           {/* BÖLÜM BAŞLIĞI BASAMAĞI (14 Kasım, görsel tur): ortak ölçü
               `clamp(25px,2.8vw,36px)`/600. Düz mürekkep denendi ve aynı gün
               geri alındı: başlık degradesi sahibinin 24 Eylül kararı
-              (globals.css → "KART VE PANEL BAŞLIKLARI DA"). */}
+              (globals.css → "KART VE PANEL BAŞLIKLARI DA").
+              Değişti (28 Kasım, Tur 5): gün başlığı liste başlığı ölçüsüne
+              indi (20–24 / 700), degrade korundu; gerekçe ve ölçüm
+              `EarningsCalendar.module.css` sonunda. */}
           <h2>
             {formatEtDateLong(date, locale)}
           </h2>

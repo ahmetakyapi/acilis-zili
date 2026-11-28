@@ -103,12 +103,19 @@ export const calendarVisualsTr = {
     ledgerColQuarter: "Çeyrek",
     ledgerColEps: "EPS: Gerçekleşen ve Beklenti",
     ledgerColSurprise: "Sapma",
-    ledgerColReaction: "Rapor Sonrası Tepki",
+    /* Tur 5 (28 Kasım): "Rapor Sonrası Tepki" ile analiz satırının "İlk
+       Tepki"si yan yana farklı sayı gösteriyordu (HD +%1,4 / +%2,4). Bu
+       ölçü fiyat barlarından ertesi seansın KAPANIŞI; analizdeki ise
+       analizin yazıldığı andaki fiyat. Ad ne ölçtüğünü söyler. */
+    ledgerColReaction: "İlk Seans Kapanışı",
     ledgerEstimate: "Beklenti",
     ledgerActual: "Gerçekleşen",
-    ledgerReactionShort: "Tepki",
-    ledgerNote:
-      "Çubuk gerçekleşen hisse başına kâr, çentik rapor günündeki beklenti. Tepki, raporun ardından gelen ilk seansın kapanış değişimi.",
+    ledgerReactionShort: "İlk Seans",
+    ledgerReactionNone: "Ölçülmedi",
+    /* Künye iki parça: tepki cümlesi yalnız tepki sütunu açıkken eklenir. */
+    ledgerNote: "Çubuk gerçekleşen hisse başına kâr, çentik rapor günündeki beklenti.",
+    ledgerNoteReaction:
+      "İlk seans kapanışı, raporun ardından gelen ilk seansın kapanıştan kapanışa değişimi; analizlerdeki İlk Tepki, analizin yazıldığı andaki fiyattan.",
     ledgerAria: "Son {n} çeyreğin {beats} tanesinde EPS beklentisi aşıldı.",
     moveTitle: "Beklenen Hareket",
     moveImplied: "Opsiyonların Fiyatladığı",
@@ -129,8 +136,7 @@ export const calendarVisualsTr = {
     lastEps: "Hisse Başına Kâr",
     lastRevenue: "Gelir",
     lastVsEstimate: "Beklentiye Göre",
-    lastReaction: "Rapor Sonrası Tepki",
-    lastLeadPlain: "{name} ({symbol}) son bilançosunu {date} günü açıkladı.",
+    lastReaction: "İlk Seans Kapanışı",
     lastNext: "Sıradaki Bilanço",
     lastNextEstimated: "Tahmini",
     /* Tur 4 (28 Kasım): beklentinin kaynağı ve takvimde olmayan tahmini
@@ -241,12 +247,14 @@ export const calendarVisualsEn: typeof calendarVisualsTr = {
     ledgerColQuarter: "Quarter",
     ledgerColEps: "EPS: Actual and Estimate",
     ledgerColSurprise: "Surprise",
-    ledgerColReaction: "Post-Report Reaction",
+    ledgerColReaction: "First-Session Close",
     ledgerEstimate: "Estimate",
     ledgerActual: "Actual",
-    ledgerReactionShort: "Reaction",
-    ledgerNote:
-      "The bar is reported earnings per share, the notch is the estimate on report day. Reaction is the closing change of the first session after the report.",
+    ledgerReactionShort: "First Session",
+    ledgerReactionNone: "Not Measured",
+    ledgerNote: "The bar is reported earnings per share, the notch is the estimate on report day.",
+    ledgerNoteReaction:
+      "First-session close is the close-to-close change of the first session after the report; First Reaction in analyses uses the price when the analysis was written.",
     ledgerAria: "EPS beat estimates in {beats} of the last {n} quarters.",
     moveTitle: "Expected Move",
     moveImplied: "Priced by Options",
@@ -266,8 +274,7 @@ export const calendarVisualsEn: typeof calendarVisualsTr = {
     lastEps: "Earnings per Share",
     lastRevenue: "Revenue",
     lastVsEstimate: "vs Estimate",
-    lastReaction: "Post-Report Reaction",
-    lastLeadPlain: "{name} ({symbol}) reported its latest earnings on {date}.",
+    lastReaction: "First-Session Close",
     lastNext: "Next Earnings",
     lastNextEstimated: "Estimated",
     estimateSourceAnalysis: "Estimate: Consensus at Analysis",

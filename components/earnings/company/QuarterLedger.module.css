@@ -168,3 +168,37 @@
   .ledger:not([data-compact]) .ringValue { font-size: 36px; }
   .ledger:not([data-compact]) .ringValue > span { font-size: 18px; }
 }
+
+/* ==========================================================================
+   TUR 5 (28 Kasım 2026)
+   ========================================================================== */
+
+/* Ölçülmemiş tepki: "–" + `text-muted` (ortak boş değer kuralı), şeridin
+   yerinde değil değerin hizasında, sağa yaslı. */
+.reaction .reactionEmpty { margin-left: auto; color: var(--text-muted); font-weight: 600; }
+
+/* BEKLENEN HAREKET YOKSA ÖZET ÜSTTE BANT (`data-compact`). Tur 3 halkayı
+   160 piksele büyüterek sol sütunu doldurmayı denedi; WMT'de özet ↔ satırlar
+   son çocuk farkı yine 71 piksel kaldı (1131 / 1202, 1440). Özetin içeriği
+   (halka + bir ölçü) bir sütunu taşımaya yetmiyor: geniş ekranda da tablet
+   düzeni gibi satırların üstünde tek bant olur, satırlar tam genişlik alır.
+   İki sütun olmadığı için dip farkı yapısal olarak sıfır; ortalama sapma
+   bandın sağ ucunda (sağ-sol denge). Halka ortak 96 piksele döner. */
+@media (min-width: 1100px) {
+  .ledger[data-compact] { grid-template-columns: minmax(0, 1fr); row-gap: 18px; }
+  .ledger[data-compact] .summary { flex-direction: row; align-items: center; gap: 16px 32px; padding: 0 0 16px; border-right: 0; border-bottom: 1px solid var(--line-soft); }
+  .ledger[data-compact] .score { flex-direction: row; align-items: center; gap: 16px; }
+  .ledger[data-compact] .ring { width: 96px; height: 96px; }
+  .ledger[data-compact] .ringTrack, .ledger[data-compact] .ringArc { stroke-width: 6.25; }
+  .ledger[data-compact] .ringValue { font-size: 30px; }
+  .ledger[data-compact] .ringValue > span { font-size: 16px; }
+  .ledger[data-compact] .scoreLabel { max-width: 9rem; }
+  .ledger[data-compact] .fact { margin-left: auto; flex-direction: column; align-items: flex-end; gap: 4px; padding-top: 0; border-top: 0; }
+}
+@media (min-width: 640px) and (max-width: 1099px) {
+  .ledger[data-compact] .fact { margin-left: auto; align-items: flex-end; }
+}
+/* ÖLÇÜM (Tur 5): WMT 1440 özet ↔ satırlar son çocuk farkı 71 → 0 (sütun
+   yok; bant 945, satırlar 1296), panel 517 piksel; NVDA/HD/RKLB iki
+   sütunlu düzen değişmedi (15 / 15 / 10). Tepkisiz satırda "–" (HD 1Ç,
+   4Ç), künyede tepki cümlesi yalnız tepki sütunu varken. */

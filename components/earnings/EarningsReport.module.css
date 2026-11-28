@@ -642,9 +642,10 @@
   background: var(--premium-surface, var(--surface-solid));
 }
 
-.summaryPanel {
-  border-top: 3px solid var(--primary);
-}
+/* Üst şerit kalktı (28 Kasım, Tur 5). 3 piksellik şerit sitede durum ya
+   da görüş taşır (bilanço, teknik ve risk kartları, arayuz.md "Görsel
+   Dil"); Özet bir durum değil, mavi şerit burada anlamsız bir süstü.
+   Özeti girişin sol mavi hattı (`.summaryLead`) zaten işaretliyor. */
 
 /* Değerlendirme paneli yüzeysiz: bölümler zaten saç teliyle ayrılıyor ve
    Özet'in kutusunun altında ikinci bir kutu metni kutu içinde kutu
@@ -1353,4 +1354,63 @@
 }
 @media (max-width: 767px) {
   .metricGrid .metricItem:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+/* ==========================================================================
+   TUR 5 (28 Kasım 2026) — dönem sayfası ince ayarları. Ölçümler her kuralın
+   yanında (gerçek sayfa + sahte sağlayıcı, `/bilancolar/HD/3c-2026`).
+   ========================================================================== */
+
+/* OKUMA ÖLÇÜSÜ: `68ch` "0" rakamının genişliği; Türkçe metnin ortalama
+   harfi ondan dar olduğu için 1440'ta satır ~88 harf tutuyordu (ölçüldü).
+   `em` ile tavan (sol hat ve dolgu dahil). Ölçüldü (HD, 1440): 33em'de
+   satır başına 74–75 harf, 30em'de ~68. */
+.summaryLead, .summaryLead[class] { max-width: 30em; }
+
+/* TEK ÖLÇÜ KARTI (`data-count="1"`): Rakamlar'da kalan tek kart 1320
+   piksellik tam genişlik bir kutuya geriliyor, sayı solda, sağı boş
+   duruyordu (HD: "Brüt Marj %33,4", kart 160 piksel). Tek kart bant olur:
+   etiket ve sayı solda tek hatta, bağlam satırı sağ uçta. */
+.metricGrid[data-count="1"] .metricItem,
+.metricGrid[data-count="1"] .metricCard { display: flex; grid-row: auto; }
+.metricGrid[data-count="1"] .metricCard { flex: 1 1 auto; flex-wrap: wrap; align-items: baseline; column-gap: 16px; row-gap: 4px; padding-block: 1rem; }
+.metricGrid[data-count="1"] .metricValue { font-size: clamp(1.6rem, 2.4vw, 2.1rem); }
+.metricGrid[data-count="1"] .metricNote { margin-left: auto; }
+/* Üç parça aynı taban çizgisinde (değerin ve künyenin kendi `align-self`i
+   ızgara düzeni içindi). */
+.metricGrid[data-count="1"] :is(.metricTop, .metricValue, .metricNote) { align-self: baseline; }
+
+/* OKUMA SATIRI TELEFONDA TEK SATIR YERİ: 2,4rem iki satırlık yer
+   ayırıyordu, satır 390'da tek satıra sığıyor ve üstünde ~20 piksel ölü
+   bant kalıyordu. Satır sarılırsa yukarı, başlıkla arasındaki 24 piksellik
+   boşluğa doğru büyür (alt kenarı sabit). */
+@media (max-width: 639px) {
+  .readout { height: 1.25rem; }
+  /* Satırın görünen üst kenarı ayrılan yerin 2 piksel altında; başlıkla
+     arası 42 piksel ölçüldü (390, HD). −14 ile 28; 360'ta satır iki
+     satıra sarılırsa yukarı büyür ve arada 10 piksel kalır. */
+  .chartHead + .readout { margin-top: -0.875rem; }
+}
+
+/* "GRAFİK NASIL OKUNUR" İLE KÜNYE ARASI: katlanan özetin dokunma hedefi
+   44 piksel (telefonda) ve altındaki panel aralığı (24) üst üste biniyor,
+   iki hairline arasında ~45 piksel boşluk kalıyordu. Görünen metin yerinde
+   kalır, hedef küçülmez; yalnız alt pay künyenin üst aralığına binmez. */
+.axisNote { margin-bottom: -0.75rem; }
+@media (max-width: 639px) {
+  .axisNote { margin-top: -0.5rem; }
+}
+
+/* BÖLÜM ÇUBUĞU TELEFONDA "DEVAMI VAR" DER. 390'da şerit 342 piksel, beş
+   sekme 520; kesim tam iki sekmenin ARASINA düşüyordu ("Özet ve
+   Değerlendirme" 358'de bitiyor, "İleriye Bakış" 361'de başlıyor, kenar
+   366): 28 piksellik solmada solacak bir şey kalmıyor, çubuk bitmiş gibi
+   görünüyordu (ölçüldü). Sekme dolgusu 0,8 → 0,6rem: dördüncü sekmenin başı
+   kenara girer; solma 28 → 48 piksel, kesilen kelime görünür biçimde solar.
+   Ortak `PremiumMotion.module.css` değişmedi; seçici şeridin `data-edge`i
+   (yalnız kayan şerit taşır, kimlik bloğu taşımaz). */
+@media (max-width: 767px) {
+  .reportNav a { padding-inline: 0.6rem; }
+  .reportNav > div[data-edge="end"] { mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent 100%); }
+  .reportNav > div[data-edge="both"] { mask-image: linear-gradient(90deg, transparent 0, #000 28px, #000 calc(100% - 48px), transparent 100%); }
 }

@@ -5,9 +5,12 @@
    `.hero.hero.hero.hero[data-compact]` kuralını aşmak için. */
 @media (max-width: 639.98px) {
   .head.head.head.head.head[data-compact] { padding-top: 12px; row-gap: 2px; }
-  /* Açıklama tek satır; tamamı `title`da değil, arama motoru ve ekran
-     okuyucu için metin yerinde (yalnız görsel kesim). */
-  .head :global(.page-heading-copy) p { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  /* Açıklama İKİ satıra kadar (28 Kasım, Tur 5). 25 Ekim'de tek satıra
+     kesilmişti; 390'da "…piyasa..." ile bitiyor, cümlenin yarısı ("piyasa
+     değerine göre sıralı", listenin sırası) okunmuyordu. İki satır 390'da
+     cümlenin tamamını taşır (+~20 piksel); 360'ta da sığar, sığmazsa
+     ikinci satırın sonunda kesilir. */
+  .head :global(.page-heading-copy) p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   /* Hafta/Ay anahtarı başlık satırında küçük: hap dolgusu dar, dokunma
      hedefi 44 piksel kalır. */
   .head [data-header-control] a { padding-inline: 12px; }

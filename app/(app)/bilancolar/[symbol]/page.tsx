@@ -562,18 +562,13 @@ export default async function CompanyEarningsPage(props: PageProps<"/bilancolar/
                 reportDay: c.reportDay,
                 cycleAria: c.cycleAria,
               }}
-            >
-              <p className={css.lead}>
-                {/* Sayısız kalıp (28 Kasım, Tur 3): "Hisse başına kâr 4,02 $,
-                    beklenti 3,95 $ idi" cümlesi hemen yanındaki EPS hücresinin
-                    iki sayısını ve kahramanın sürprizini üçüncü kez yazıyordu. */}
-                {p.lastLeadPlain
-                  .replace("{name}", data.name)
-                  .replace("{symbol}", symbol)
-                  .replace("{date}", formatEtDateLong(data.previous.reportDate, locale))
-}
-              </p>
-            </LastReport>
+              /* AÇIKLAMA CÜMLESİ KALKTI (28 Kasım, Tur 5). "{ad} son
+                 bilançosunu {tarih} günü açıkladı" yaprağın (gün, ay, hafta
+                 günü) ve "Dün Açıklandı" künyesinin tarihini üçüncü kez
+                 yazıyordu; 1440'ta sıradaki tarihi olmayan şirkette (HD)
+                 üst satırın sağında boşlukta yüzüyordu. Yerine iki ölçü o
+                 satıra çıktı (`CompanyEarnings.module.css` → Tur 5). */
+            />
           )}
 
           {/* Takvimde tarih yokken çizim de yok; kesik kenarlı yaprak ve
@@ -654,7 +649,10 @@ export default async function CompanyEarningsPage(props: PageProps<"/bilancolar/
               estimate: p.ledgerEstimate,
               actual: p.ledgerActual,
               reactionShort: p.ledgerReactionShort,
-              note: anyFromAnalysis ? `${p.ledgerNote} ${p.ledgerNoteAnalysis}` : p.ledgerNote,
+              reactionNone: p.ledgerReactionNone,
+              note: p.ledgerNote,
+              noteReaction: p.ledgerNoteReaction,
+              noteExtra: anyFromAnalysis ? p.ledgerNoteAnalysis : null,
               aria: p.ledgerAria,
               moveTitle: p.moveTitle,
               moveImplied: p.moveImplied,

@@ -828,7 +828,9 @@ const tr = {
     epsSurprise: "Hisse Başına Kâr Sapması",
     stockReaction: "Bilanço Sonrası Tepki",
     nextPeriod: "Sonraki Dönem",
-    ceoMessage: "CEO Mesajı",
+    /* Tur 5 (28 Kasım): konuşmacı her zaman CEO değil (Dell: Başkan
+       Yardımcısı & COO); etiket unvandan bağımsız. */
+    ceoMessage: "Yönetimden",
     analystTarget: "Ort. Analist Hedefi",
     analystTargetCount: "Ort. Analist Hedefi ({count})",
     upsidePotential: "Yükseliş Potansiyeli",

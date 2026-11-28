@@ -602,7 +602,7 @@ const en: typeof tr = {
     epsSurprise: "EPS Surprise",
     stockReaction: "Post-Earnings Reaction",
     nextPeriod: "Next Period",
-    ceoMessage: "From the CEO",
+    ceoMessage: "From Management",
     analystTarget: "Avg. Analyst Target",
     analystTargetCount: "Avg. Analyst Target ({count})",
     upsidePotential: "Upside",
