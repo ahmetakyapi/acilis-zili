@@ -1,4 +1,5 @@
 import { halfArcPath } from "@/lib/half-arc";
+import { SECTOR_ICONS } from "@/components/daily-chart/sector-icons";
 import { ArrowDown, ArrowUp, ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import type { CSSProperties } from "react";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
@@ -175,11 +176,25 @@ export function SectorRibbonView({ entries, locale, t }: { entries: readonly Sec
          taşıyor — tazelik iddiası yok. */
       showValue: stale,
       note: stale ? t.market.lastClose : undefined,
+      icon: sectorIcon(row.symbol),
     };
   });
   const counted = rows.filter((row) => row.bar);
   const risers = counted.filter((row) => row.value! > 0).length;
   const fallers = counted.filter((row) => row.value! < 0).length;
+  /* SEKTÖR MEDYANI ÖLÇERİN YANINDA (28 Kasım, Tur 6; sahibinin isteği: "bir
+     tık daha görselleri büyütüp iyileştirebilir miyiz, daha premium").
+     Ölçerin yanındaki "11 Yükselen · 0 Düşen" sözü ölçerin ortasındaki
+     "11/11"i yineliyordu. Yerine bandın asıl sayısı: on bir fonun ortadaki
+     değişimi (aynı `counted` kümesi, yeni veri yok); genişlik sözü altında
+     künye. */
+  const values = counted.map((row) => row.value!).sort((a, b) => a - b);
+  const median =
+    values.length === 0
+      ? null
+      : values.length % 2
+        ? values[(values.length - 1) / 2]
+        : (values[values.length / 2 - 1] + values[values.length / 2]) / 2;
 
   return (
     <SectorFrame
@@ -199,6 +214,12 @@ export function SectorRibbonView({ entries, locale, t }: { entries: readonly Sec
           total={counted.length}
           label={t.today.sectorsBreadthLabel.replace("{up}", String(risers)).replace("{down}", String(fallers))}
         >
+          {median !== null && (
+            <span className={styles.gaugeMedian}>
+              <span className={styles.gaugeMedianLabel}>{t.today.sectorsMedian}</span>
+              <b className={cn("numeral", directionText(directionOf(median)))}>{formatPercent(median, locale)}</b>
+            </span>
+          )}
           <Breadth t={t} up={risers} down={fallers} />
         </SectorGauge>
       )}
@@ -214,6 +235,12 @@ export function SectorRibbonView({ entries, locale, t }: { entries: readonly Sec
       />
     </SectorFrame>
   );
+}
+
+/** Sektör fonunun simgesi (Günün Grafiği'yle aynı eşleme); yoksa boş. */
+function sectorIcon(symbol: string) {
+  const Icon = SECTOR_ICONS[symbol];
+  return Icon ? <Icon weight="duotone" size={18} /> : undefined;
 }
 
 /** "4 Yükselen · 7 Düşen": sayılar yön renginde, kalanı künye. */

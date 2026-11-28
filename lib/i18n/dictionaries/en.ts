@@ -392,6 +392,7 @@ const en: typeof tr = {
     themesLink: "All Themes",
     sectorsWeight: "Market-Cap Weighted",
     sectorsBreadth: "{up} Advancing · {down} Declining",
+    sectorsMedian: "Sector Median",
     sectorsBreadthLabel: "{up} of eleven sectors are rising, {down} are falling",
     themesHeading: "Themes",
     strongestTheme: "Strongest Theme Today",
