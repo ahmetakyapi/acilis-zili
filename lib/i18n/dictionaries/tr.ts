@@ -2011,7 +2011,9 @@ const tr = {
     subtitle: "ABD ekonomisinin son açıklanan verileri: enflasyon, iş gücü, faiz ve büyüme, her biri ait olduğu dönemle.",
     previous: "Önceki",
     nextRelease: "Sonraki Açıklama",
-    noNextRelease: "Henüz Açıklanmadı",
+    /* "Henüz Açıklanmadı" verinin kendisi açıklanmamış gibi okunuyordu
+       (28 Kasım 2026); eksik olan sıradaki yayının TARİHİ. */
+    noNextRelease: "Tarih İlan Edilmedi",
     unchanged: "Değişmedi",
     eyebrow: "ABD Ekonomisi",
     pick: "Gösterge seç",

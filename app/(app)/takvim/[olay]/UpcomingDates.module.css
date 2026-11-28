@@ -1,0 +1,53 @@
+/* Yaklaşan tarihler (gerekçe UpcomingDates.tsx). Derinlik ton, gölge yok;
+   satırlar saç teliyle. Mavi yalnız sıradaki tarihin mürekkebinde ve
+   hattında (etkileşim değil, "sıradaki" vurgusu — takvimdeki sıradaki
+   satırın dili, CalendarExperience.module.css → `.keyRow[data-next]`). */
+.meta { font-size:12px; font-weight:600; color:var(--text-muted); white-space:nowrap; }
+
+.foldScope { --fold-inset:20px; }
+.foldScope label { margin-bottom:6px; }
+.years { padding:0 20px 8px; }
+/* İki sütun yalnız geniş ekranda; yıl başlığı grubunun ilk satırından
+   kopmaz, satır sütun arasında bölünmez. */
+@media (min-width:1024px) {
+  .years { columns:2; column-gap:48px; }
+}
+.year { break-inside:auto; }
+/* Yıl künyesi `p` (bölümün adı `aria-label`da): `h3` küresel başlık
+   mürekkebinin üst imi payını alıp kutusundan 1,4 piksel taşıyordu. */
+.yearHead { margin:0; padding:14px 0 6px; border-top:1px solid var(--line-soft); font-size:12px; font-weight:700; line-height:16px; letter-spacing:.02em; color:var(--text-muted); break-after:avoid; }
+.list { margin:0; padding:0; list-style:none; }
+.item { break-inside:avoid; }
+.item + .item .row { border-top:1px solid var(--line-soft); }
+
+.row { position:relative; display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; column-gap:14px; min-height:52px; padding:9px 0; }
+.when { display:flex; min-width:0; flex-direction:column; gap:1px; }
+.when strong { font-size:16px; font-weight:700; line-height:21px; letter-spacing:-.01em; color:var(--text-strong); }
+.sub { font-size:12px; font-weight:400; line-height:16px; color:var(--text-muted); }
+.tags { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:6px; }
+.tag { display:inline-flex; align-items:center; height:22px; padding:0 8px; border-radius:999px; background:var(--surface-sunken); font-size:12px; font-weight:600; line-height:1; color:var(--text-body); white-space:nowrap; }
+.time { display:flex; min-width:56px; flex-direction:column; align-items:flex-end; gap:1px; text-align:right; }
+.time strong { font-size:16px; font-weight:700; line-height:21px; color:var(--text-strong); }
+.unknown { font-size:12px; font-weight:600; line-height:16px; color:var(--text-muted); }
+
+/* Sıradaki tarih: 3 piksellik mavi hat panelin iç payına taşıyor (satırın
+   metni hizasını korur), tarih mavi mürekkep. */
+.row[data-next] .when strong { color:var(--primary-ink); }
+.row[data-next]::before { content:""; position:absolute; left:-20px; top:12px; bottom:12px; width:3px; border-radius:0 3px 3px 0; background:var(--primary); }
+
+@media (max-width:639px) {
+  .foldScope { --fold-inset:16px; }
+  .years { padding:0 16px 4px; }
+  .row[data-next]::before { left:-16px; }
+  .row { column-gap:10px; }
+}
+
+/* ÖLÇÜM (28 Kasım 2026; sahte sağlayıcı, tohum takvimi, `MOCK_NOW` 13
+   Kasım seans içi ve 14 Kasım hafta sonu; açık ve koyu; önce → sonra):
+   - /takvim/fomc 1440: panel 609 → 338 piksel, sayfa 2281 → 2021; her
+     satırda yinelenen üç künye (Çarşamba, 14:00, Fed Faiz Kararı) 27 →
+     başlıkta 1. /takvim/tufe 1440: panel 274 → 242.
+   - 390: panel 778 → 502 (ilk 6 satır + 44 piksellik "+3 Tarih Daha"),
+     sayfa 3651 → 3392; tablo kabı 1 → 0.
+   - 1440, 768, 390, 360: yatay taşma 0, kutusundan taşan 0, < 12 piksel
+     metin 0, < 44 piksel hedef 0. */

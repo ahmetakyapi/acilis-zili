@@ -55,9 +55,12 @@
   .gauge { padding:0 16px; }
   .value { font-size:28px; }
 }
-/* Telefon: iki kolon, iki satır. İkinci satır saç teliyle ayrılıyor; sol
-   kolon iç payını yeniden alıyor (ilk çocuk kuralı yalnız ilk satırda). */
-@media(max-width:767px) {
+/* Telefon ve dar tablet: iki kolon, iki satır. İkinci satır saç teliyle
+   ayrılıyor; sol kolon iç payını yeniden alıyor (ilk çocuk kuralı yalnız
+   ilk satırda). Kırılım 767 → 899 (28 Kasım 2026, ölçüldü): 768'de dört
+   kolon 133 piksel kalıyordu ve eğri ölçüsünün "+5,90 Puan"ı (28 punto)
+   kolonundan 4,7 piksel taşıyordu. */
+@media(max-width:899px) {
   .band { padding:14px 14px 16px; }
   .grid, .grid[data-count="3"] { grid-template-columns:repeat(2,minmax(0,1fr)); row-gap:8px; }
   .gauge { padding:0 0 0 12px; }
@@ -70,4 +73,4 @@
 /* Telefonda aralığın adı ("Son 12 Ay") iki uç değerin arasına sığmıyor
    (144 piksellik kolonda üçü bitişiyordu, 390 ölçüldü); uçlar kalıyor,
    ad yalnız geniş ekranda. */
-@media(max-width:767px) { .range { display:none; } }
+@media(max-width:899px) { .range { display:none; } }

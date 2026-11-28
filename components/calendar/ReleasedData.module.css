@@ -103,6 +103,10 @@
 
 /* Not: kartın değerlerinden hairline ile ayrılır (ekran düzeni 5 → metin). */
 .note { display: flex; flex-direction: column; gap: 8px; margin-top: 2px; padding-top: 12px; border-top: 1px solid var(--line-soft); }
+/* Yazılamayan not yer tutmuyor (gerekçe ReleaseNote.tsx, 28 Kasım 2026):
+   kartın `gap`ı da düşsün diye kutu konumdan çıkıyor; içindeki tek satır
+   `sr-only`. */
+.note[data-failed] { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; border: 0; clip-path: inset(50%); }
 .noteSummary { margin: 0; font-size: var(--text-read); line-height: 1.55; color: var(--text-strong); text-wrap: pretty; }
 .noteContext { margin: 0; font-size: var(--text-read); line-height: 1.55; color: var(--text-body); text-wrap: pretty; }
 .noteLabel { display: block; margin-bottom: 2px; font-size: 12px; font-weight: 700; line-height: 16px; color: var(--brass-ink); }

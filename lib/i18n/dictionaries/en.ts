@@ -1558,7 +1558,7 @@ const en: typeof tr = {
     subtitle: "The latest US economic releases: inflation, jobs, rates and growth, each with the period it covers.",
     previous: "Previous",
     nextRelease: "Next Release",
-    noNextRelease: "Not Announced Yet",
+    noNextRelease: "Date Not Set",
     unchanged: "Unchanged",
     eyebrow: "US Economy",
     pick: "Choose an indicator",

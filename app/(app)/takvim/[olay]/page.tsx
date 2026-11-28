@@ -27,6 +27,7 @@ import { addEtDays, etDateTimeToUtc, todayEt } from "@/lib/market-hours";
 import { missingMetadata } from "@/lib/page-meta";
 import { TR_ZONE, displayZone, formatInZone, readerDayOffset, zoneDateKey } from "@/lib/session-clock";
 import { pageAlternates } from "@/lib/site";
+import { UpcomingDates } from "./UpcomingDates";
 import { NO_VALUE, formatEventValue } from "@/lib/utils";
 
 /** Geriye bakış: "son üç açıklama" için. Aylık veride üç yayın ~90 gün,
@@ -132,7 +133,8 @@ function answerSentence(
  * sitenin kuralıyla New York'u öne alır, Türkiye saatini parantezde verir.
  *
  * Ekran sırası: yol satırı → başlık (ilk cümle) → ölçü ızgarası (tarih,
- * saat, kalan gün) → Yaklaşan Tarihler → Son Açıklamalar (varsa) → Bu
+ * saat, kalan gün) → Yaklaşan Tarihler (28 Kasım 2026'dan beri tablo değil
+ * yıl yıl liste, `UpcomingDates.tsx`) → Son Açıklamalar (varsa) → Bu
  * Açıklama Nedir (sözlük ve takvim bağlantısı) → Sık Sorulanlar →
  * DataStamp → GuideHint.
  *
@@ -207,52 +209,13 @@ export default async function EventPage(props: PageProps<"/takvim/[olay]">) {
 
       <AnswerFacts label={L.factsLabel} facts={facts} />
 
-      {upcoming.length > 0 && (
-        <Panel>
-          <PanelHeader title={L.datesTitle} meta={fill(L.datesCount, { n: upcoming.length })} />
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th scope="col">{L.colDate}</th>
-                <th scope="col" className="hidden sm:table-cell">{L.colDay}</th>
-                <th scope="col">{L.colTime}</th>
-                <th scope="col" className="hidden sm:table-cell">{L.colNy}</th>
-                <th scope="col">{L.colWhat}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {upcoming.map((event) => {
-                const date = readerDate(event, locale);
-                const time = trTime(event);
-                return (
-                  <tr key={event.slug + event.eventDate}>
-                    <td data-strong data-num>
-                      {longDate(date, locale)}
-                      <span className={styles.subPhone}>{weekdayName(date, locale)}</span>
-                    </td>
-                    <td className="hidden sm:table-cell">{weekdayName(date, locale)}</td>
-                    <td data-strong data-num className="numeral">
-                      {time ?? <span className="text-muted">{L.timeUnknown}</span>}
-                      {event.eventTimeEt && (
-                        <span className={styles.subPhone}>{fill(L.nyTag, { time: event.eventTimeEt })}</span>
-                      )}
-                    </td>
-                    <td data-num className="numeral hidden sm:table-cell">{event.eventTimeEt ?? NO_VALUE}</td>
-                    <td>
-                      {locale === "tr" ? event.titleTr : event.titleEn}
-                      {event.projections && (
-                        <span className={styles.sub}>
-                          <span className={styles.tag} data-tone="early">{L.projections}</span>
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </Panel>
-      )}
+      {/* Yaklaşan tarihler: yıl yıl liste, tekrar eden künye başlıkta
+          (28 Kasım 2026; gerekçe ve ölçüm UpcomingDates.tsx). */}
+      <UpcomingDates
+        rows={upcoming.map((event) => ({ event, date: readerDate(event, locale), time: trTime(event) }))}
+        locale={locale}
+        L={L}
+      />
 
       {recent.length > 0 && (
         <Panel>

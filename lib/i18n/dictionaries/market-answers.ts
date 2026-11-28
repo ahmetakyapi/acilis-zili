@@ -352,15 +352,17 @@ export const eventPagesTr = {
   nyTag: "New York {time}",
 
   datesTitle: "Yaklaşan Tarihler",
-  /* Panel künyesi: "8 Tarih". */
-  datesCount: "{n} Tarih",
   colDate: "Tarih",
-  colDay: "Gün",
   colTime: "Türkiye Saati",
-  colNy: "New York",
   colWhat: "Açıklama",
   timeUnknown: "Saati İlan Edilmedi",
   projections: "Nokta Grafiği",
+  /* Yaklaşan tarihlerde her satırda aynı olan künye başlığa bir kez çıkar
+     (28 Kasım 2026): "Hepsi Çarşamba · New York 14:00". */
+  datesAllOn: "Hepsi {day}",
+  /* Telefonda katlama anahtarı: "+3 Tarih Daha". */
+  datesMore: "+{n} Tarih Daha",
+  datesLess: "Daha Az Göster",
 
   recentTitle: "Son Açıklamalar",
   colActual: "Gerçekleşen",
@@ -456,14 +458,14 @@ export const eventPagesEn: typeof eventPagesTr = {
   nyTag: "New York {time}",
 
   datesTitle: "Upcoming Dates",
-  datesCount: "{n} Dates",
   colDate: "Date",
-  colDay: "Day",
   colTime: "Türkiye Time",
-  colNy: "New York",
   colWhat: "Release",
   timeUnknown: "Time Not Announced",
   projections: "Dot Plot",
+  datesAllOn: "All on {day}",
+  datesMore: "+{n} More Dates",
+  datesLess: "Show Less",
 
   recentTitle: "Recent Releases",
   colActual: "Actual",

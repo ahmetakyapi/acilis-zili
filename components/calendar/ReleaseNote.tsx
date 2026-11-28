@@ -15,8 +15,16 @@ import styles from "./ReleasedData.module.css";
  *
  * Hisse ve haber notlarıyla aynı kalıp (components/news/NewsInsight.tsx):
  * not, kart görünüme yaklaşınca İSTENİR (botlar ve aşağı inmeyen okur Claude
- * çağrısı tetiklemesin); iskelet notun ölçülmüş boyunda; yazılamazsa tek
- * cümle. Kart kalkmaz: değerler ve çubuklar notsuz da doğru.
+ * çağrısı tetiklemesin); iskelet notun ölçülmüş boyunda. Kart kalkmaz:
+ * değerler ve çubuklar notsuz da doğru.
+ *
+ * YAZILAMAYAN NOT SESSİZ (28 Kasım 2026, Görsel Tur 7). Önce yerine tek
+ * cümle basılıyordu ("Not şu an hazırlanamadı; birazdan yeniden dene.");
+ * canlıda (1440, 28 Kasım) üç kartın üçü de aynı cümleyle bitiyordu: aynı
+ * hata üç kez, kartın dibinde ~60 piksellik kırık görünen bir kuyruk. Not
+ * kartın tamamlayıcısı, ana içeriği değil; düşünce yuva HİÇ yer tutmuyor
+ * (çizgi ve dolgu dahil) ve kart sapma künyesiyle bitiyor. `unavailable`
+ * etiketi ekran okuyucuya kalıyor: `aria-live` bölgesi boş kalmasın.
  */
 
 type Labels = { context: string; loading: string; unavailable: string };
@@ -53,7 +61,7 @@ export function ReleaseNote({ id, locale, labels }: { id: string; locale: Locale
 
   const text = state.note?.text[locale];
   return (
-    <div ref={ref} className={styles.note} aria-busy={state.status === "loading" || state.status === "idle"} aria-live="polite">
+    <div ref={ref} className={styles.note} data-failed={state.status === "failed" || undefined} aria-busy={state.status === "loading" || state.status === "idle"} aria-live="polite">
       {text ? (
         <>
           <p className={styles.noteSummary}>{text.summary}</p>
@@ -65,7 +73,7 @@ export function ReleaseNote({ id, locale, labels }: { id: string; locale: Locale
           )}
         </>
       ) : state.status === "failed" ? (
-        <p className={base.failed}>{labels.unavailable}</p>
+        <p className="sr-only">{labels.unavailable}</p>
       ) : (
         <div className={styles.noteLoading}>
           <p className={base.loadingText}>
