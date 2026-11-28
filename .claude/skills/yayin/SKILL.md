@@ -67,6 +67,14 @@ denmez.
 
 ## 4. Sonra
 
+- **Canlıda gerçek veriyle doğrula** (sahibinin isteği, 28 Kasım 2026:
+  "canlı sitede canlı verilerle kontrol et, her şeyi sahte veriyle bakmaya
+  alışma"). Deploy yeşilse değişen rotaları canlıya ölç:
+  `NODE_PATH=$(npm root -g) node .claude/skills/olcum/olc.mjs https://aciliszili.com ana=/ ...`
+  ve görsel işte `gorsel-tur/cek.mjs` ile dilimlere bak. Sahte veri yayından
+  ÖNCE içindir; canlı veri ayrı kusur çıkarır (28 Kasım: iki basamaklı
+  yüzde, uzun etiket ve gerçek tarih sahte veride sığan dört hücreyi 1–4
+  piksel taşırdı). Bulunanı aynı oturumda düzelt ve yeniden yayınla.
 - Yalnız ekleyen migration varsa "Migrate DB" iş akışı: önce `check`; koşu
   yeşil biter ama özetinde "DUR" ya da uyarı varsa `apply` TETİKLENMEZ
   (kayıtta depoda olmayan migration var: sahibine sor). Temizse `apply`,

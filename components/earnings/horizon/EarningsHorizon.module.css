@@ -605,7 +605,9 @@
   .readoutName { flex-basis: 100%; font-size: var(--text-small); }
   .readoutWhen { margin-top: 6px; }
   .readoutFacts { gap: 6px; }
-  .readoutFacts > div { justify-content: space-between; gap: 4px; padding: 8px 10px; border-radius: var(--radius-lg); background: var(--surface-solid); }
+  /* Sarabilir (28 Kasım, canlı ölçüm): "Piyasa Değeri · 96,3 Mn $" 390'da
+     karodan 3,4 piksel taşıyordu; sığmayınca değer etiketin altına iner. */
+  .readoutFacts > div { flex-wrap: wrap; justify-content: space-between; gap: 2px 4px; padding: 8px 10px; border-radius: var(--radius-lg); background: var(--surface-solid); }
   .readoutFacts dt { font-size: var(--text-nano); }
   .readoutFacts dd { font-size: 16px; letter-spacing: -0.02em; }
   /* Karne tam satır, buton altında tam genişlik: yan yana iken 360–390'da

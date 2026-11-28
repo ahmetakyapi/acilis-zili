@@ -121,6 +121,13 @@ kolon dibi = SON çocuğun dibi, kartlar arası boşluk) için geçici
 "reduce"` ile aç, temayı `az-theme` çerezi + `dataset.theme` ile kur,
 kaydırmayı `behavior: "instant"` yap, HTTP kodunu ve `h1`i önce doğrula.
 
+## 2b. Yayından Sonra Canlıda
+
+Sahte sağlayıcı yayından önceki ölçümdür; her yayından sonra aynı rotalar
+canlıda gerçek veriyle ölçülür (`yayin` § 4, sahibinin 28 Kasım isteği).
+`olc.mjs` canlı adresi de alır; oturumlu sayfalar canlıda ölçülemez,
+onları sahibine söyle.
+
 ## 3. Kendi Görüntüne Bak, Sayıyı Kaydet
 
 Sayılar temizken ekran yine kötü durabilir (ölü boşluk, zayıf hiyerarşi

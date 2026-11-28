@@ -342,17 +342,20 @@ a.extreme:active { transform:scale(.992); }
    Dokunma hedefi kartın tamamı (154 × ~215). */
 @media (max-width:639px) {
   .extremes { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; grid-template-rows:repeat(5,auto); }
-  .extreme { display:grid; grid-template-rows:subgrid; grid-row:span 5; gap:0; padding:15px 12px 13px; border-radius:14px; }
-  .extreme::after { left:12px; right:12px; }
+  /* CANLI ÖLÇÜM (28 Kasım): iki basamaklı yüzde ("+%16,0") 390'da üye
+     hücresinden 2 piksel taşıyordu (sahte veride tek basamaklıydı). Yan
+     dolgu 12 → 10, üye aralığı 4 → 2: hücre ~40 → ~43 piksel. */
+  .extreme { display:grid; grid-template-rows:subgrid; grid-row:span 5; gap:0; padding:15px 10px 13px; border-radius:14px; }
+  .extreme::after { left:10px; right:10px; }
   .extremeHead, .extremeId { display:contents; }
   .extremeTop { grid-row:1; align-items:flex-start; justify-content:space-between; }
   .extremeFigure { grid-row:2; justify-self:start; margin-top:8px; }
   .extremeTitle { grid-row:3; margin-top:3px; font-size:15px; line-height:1.25; letter-spacing:-.015em; }
-  .members { grid-row:4; grid-template-columns:repeat(3,minmax(0,1fr)); column-gap:4px; margin-top:11px; }
+  .members { grid-row:4; grid-template-columns:repeat(3,minmax(0,1fr)); column-gap:2px; margin-top:11px; }
   .memberLogo { margin-bottom:3px; }
   .memberLogo > span { width:32px; height:32px; }
   .memberSym { display:none; }
-  .memberPct { font-size:12px; letter-spacing:-.02em; }
+  .memberPct { font-size:12px; letter-spacing:-.03em; }
   .split { grid-row:5; gap:5px; margin-top:11px; }
   .splitBar { height:8px; }
   .splitLegend { gap:4px; }
