@@ -6,6 +6,7 @@ import type { Dictionary, Locale } from "@/lib/i18n";
 import { completedDailyBars, insightsConfigured } from "@/lib/stock-insights";
 import { cn } from "@/lib/utils";
 import { AskStockPanel } from "./AskStockPanel";
+import { automatedReader } from "./automated-reader";
 import styles from "./askmove.module.css";
 
 /**
@@ -55,7 +56,7 @@ async function getWeekMove(symbol: string): Promise<WeekMove | null> {
 
 async function AskMovePanel({ symbol, locale, t }: { symbol: string; locale: Locale; t: Dictionary }) {
   const configured = insightsConfigured();
-  const week = await getWeekMove(symbol);
+  const [week, automated] = await Promise.all([getWeekMove(symbol), automatedReader()]);
   if (!configured && !week) return null;
   return (
     <Panel data-askmove="" className={cn(styles.panel, (!configured || !week) && styles.single)}>
@@ -66,7 +67,7 @@ async function AskMovePanel({ symbol, locale, t }: { symbol: string; locale: Loc
       )}
       {week && (
         <div className={styles.col}>
-          <WeekMoveCard week={week} noteEnabled={configured} locale={locale} labels={t.stockInsight} copy={t.stockWeek} />
+          <WeekMoveCard week={week} noteEnabled={configured && !automated} locale={locale} labels={t.stockInsight} copy={t.stockWeek} />
         </div>
       )}
     </Panel>

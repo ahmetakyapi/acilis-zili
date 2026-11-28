@@ -24,10 +24,17 @@ a.row:active { scale:.992; }
   a.row:hover { background:var(--primary-tint); }
   a.row:hover .symbol { color:var(--primary-ink); }
 }
-/* Sayfanın şirketi: etkileşim tonu + sol kenarda 3 piksellik mavi (tablonun
-   satır cevabıyla aynı im; burada kalıcı — "buradasın"). */
-.item .row[data-self] { background:var(--primary-tint); box-shadow:inset 3px 0 var(--primary); }
+/* Sayfanın şirketi: etkileşim tonu + "Bu Sayfa" künyesi (28 Kasım 2026,
+   Görsel Tur 5). Önce tonun üstüne sol kenarda 3 piksellik mavi şerit
+   vardı: yarıçaplı (12) yüzeyde tek taraflı kenar, köşede kıvrılıp kesik
+   duruyordu ve şerit dili sitede "durum/görüş" için ayrılmış (kartın
+   TEPESİNDE 3 piksel; arayuz.md → Görsel Dil). Konum artık yazıyla
+   söyleniyor: sembolün yanında 20 piksellik etiket çipi (12/600, dolgu 8;
+   ortak ölçü 22'nin satır yüksekliğine (20) oturan hâli), zemin tonu
+   aynı. */
+.item .row[data-self] { background:var(--primary-tint); }
 .item:has(.row[data-self]) + .item .row { box-shadow:none; }
+.here { display:inline-flex; align-items:center; height:20px; margin-left:8px; padding:0 8px; border-radius:999px; background:var(--primary-wash); color:var(--primary-ink); font-size:12px; font-weight:600; line-height:1; letter-spacing:0; vertical-align:1px; white-space:nowrap; }
 
 .logo.logo { width:36px; height:36px; }
 .id { display:flex; flex-direction:column; gap:1px; min-width:0; }

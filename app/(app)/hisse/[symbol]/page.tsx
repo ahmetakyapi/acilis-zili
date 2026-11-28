@@ -764,7 +764,9 @@ export default async function StockPage(
         {/* Yaklaşan bilanço, geçmiş sonuçlarla aynı bölümde; ilk fiyat ekranının boyunu uzatmaz. */}
         <Suspense
           fallback={
-            <Skeleton className="h-[160px] w-full rounded-(--radius-xl) sm:h-[168px]" />
+            /* Yedek beklentili kartın ölçüsünde (28 Kasım 2026, karne kalkınca;
+               sahte WMT): 390'da 255, ≥768'de 170. Beklentisiz kart 185 / 103. */
+            <Skeleton className="h-[255px] w-full rounded-(--radius-xl) md:h-[170px]" />
           }
         >
           <UpcomingEarnings symbol={symbol} locale={locale} t={t} />
@@ -908,7 +910,11 @@ export default async function StockPage(
       <GuideHint
         label={t.guide.contextLabel}
         locale={locale}
-        slugs={["bilanco", "degerleme", "piyasa-degeri"]}
+        /* DÖRT KART, İKİ SATIR (28 Kasım 2026, Görsel Tur 5): üç kart iki
+           sütunlu ızgarada üçüncüyü sol yarıda yalnız bırakıyor, sağ yarı
+           ~650 piksel boş kalıyordu (1440, sağ-sol denge). Dördüncü kart
+           sayfanın Bilançolar bölümündeki temettü paneliyle eşleşen rehber. */
+        slugs={["bilanco", "degerleme", "piyasa-degeri", "temettu"]}
         className="pt-1"
       />
       </section>

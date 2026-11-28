@@ -3193,6 +3193,8 @@ const tr = {
     insiderShowMore: "{n} İşlem Daha Göster",
     investorsShowMore: "{n} Yatırımcı Daha Göster",
     peersShowMore: "{n} Şirket Daha Göster",
+    /* Aynı Sektörden Şirketler'de sayfanın kendi satırının künyesi (28 Kasım 2026). */
+    peersHere: "Bu Sayfa",
     insiderCodes: {
       P: "Açık Piyasa Alım",
       S: "Açık Piyasa Satış",

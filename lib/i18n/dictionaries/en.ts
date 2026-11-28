@@ -2624,6 +2624,7 @@ const en: typeof tr = {
     insiderShowMore: "Show {n} More Transactions",
     investorsShowMore: "Show {n} More Investors",
     peersShowMore: "Show {n} More Companies",
+    peersHere: "This Page",
     insiderCodes: {
       P: "Open-Market Buy",
       S: "Open-Market Sale",

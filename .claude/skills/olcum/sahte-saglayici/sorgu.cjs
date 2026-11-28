@@ -140,6 +140,9 @@ function select(sql, params, note) {
     if (plain.length === 1 && plain[0].k === "id") return { col: plain[0].v };
     if (plain.length === 3 && plain[0].k === "id" && is(plain[1], "p", ".") && plain[2].k === "id") return { col: plain[2].v };
     if (is(plain[0], "w", "count")) return { count: true };
+    /* JSON yolu: "tablo"."sütun"->'a'->>'b' (28 Kasım 2026; Claude rapor listesi, lib/ai-analysis-reports.ts). */
+    const arrow = plain.findIndex((t) => is(t, "p", "->") || is(t, "p", "->>"));
+    if (arrow > 0 && plain[arrow - 1].k === "id") return { col: plain[arrow - 1].v, path: plain.slice(arrow).filter((t) => t.k === "str").map((t) => t.v) };
     /* Alt sorgulu sütun (ör. makro serinin son 24 gözlemi): satır aynı adı taşıyorsa o okunur. */
     const named = plain.find((t) => t.k === "w" && all && all[0] && t.v in all[0]);
     return named ? { col: named.v, json: true } : { nil: true };
@@ -153,7 +156,8 @@ function select(sql, params, note) {
     rows = [...rows].sort((a, b) => { for (const k of keys) { let x = k.value(a), y = k.value(b); if (x === UNKNOWN) x = null; if (y === UNKNOWN) y = null; if (x === null && y === null) continue; if (x === null) return k.nullsLast ? 1 : -1; if (y === null) return k.nullsLast ? -1 : 1; const d = compare(x, y); if (d) return k.desc ? -d : d; } return 0; });
   }
   let out;
-  const cell = (row, it) => (it.col ? (row[it.col] === undefined ? null : row[it.col]) : null);
+  const walk = (raw, path) => { let v = typeof raw === "string" ? (() => { try { return JSON.parse(raw); } catch { return null; } })() : raw; for (const k of path) v = v && typeof v === "object" ? v[k] : null; return v === undefined || v === null ? null : typeof v === "object" ? JSON.stringify(v) : String(v); };
+  const cell = (row, it) => (it.col ? (row[it.col] === undefined ? null : it.path ? walk(row[it.col], it.path) : row[it.col]) : null);
   if (items.some((it) => it.count)) {
     const groups = new Map();
     for (const row of c.group ? rows : [null]) { const key = row ? JSON.stringify(items.map((it) => cell(row, it))) : ""; if (!groups.has(key)) groups.set(key, { row, n: 0 }); groups.get(key).n += row ? 1 : rows.length; }

@@ -54,6 +54,8 @@ export async function AnalystTrendPanel({ symbol, locale, t }: { symbol: string;
   const n = trend.periods.length;
   const monthOf = (period: string) => monthName.format(new Date(`${period}T12:00:00Z`));
   const yearOf = (period: string) => monthYear.format(new Date(`${period}T12:00:00Z`));
+  /* Fark şeridinin ölçeği: dönemin en büyük mutlak farkı (en az 1). */
+  const peakDelta = Math.max(1, ...trend.rows.map((row) => Math.abs(row.delta)));
 
   return (
     <Panel className={styles.panel}>
@@ -109,13 +111,23 @@ export async function AnalystTrendPanel({ symbol, locale, t }: { symbol: string;
               sayısını basıyordu; değişimin kendisi ("Tut 4 → 2") katlı
               tablodaydı. Beş kova, dönemin ilk ve son ayı, renksiz fark:
               panelin başlığındaki soruya ("nasıl değişti") açık cevap.
-              Şeritlerin lejantı da bu liste (renk karosu aynı). */}
+              Şeritlerin lejantı da bu liste (renk karosu aynı).
+              YALNIZ FARK (28 Kasım 2026, Görsel Tur 5). Son ayın sayıları
+              (NVDA 25 / 41 / 2 / 1 / 0) ~270 piksel yukarıdaki Analist
+              Görüşleri kartının dağılımıyla AYNI, "12 Aylık Tavsiye
+              Dağılımı" künyesiyle üçüncü kez okunuyordu. Mutlak sayılar o
+              kartta ve katlı tabloda kalıyor; bu liste yalnız farkı basıyor.
+              Fark bir de ÇİZGİ: ortadaki sıfırdan iki yöne kalın şerit,
+              ölçek dönemin en büyük farkı. Şerit kovanın rengini taşır
+              (lejant) ama yönü renklendirmez: Sat'taki artı "kötü" diye
+              boyanmaz (dosyanın başındaki karar). Satır sayısı ve boyu aynı;
+              Skor Kartı'yla denge değişmedi (ölçüm visuals.module.css). */}
           <figcaption className={visuals.bucketList}>
             <span className={visuals.bucketHead} aria-hidden>
               <span />
-              <span className="numeral">{monthOf(trend.periods[0]!)} {yearOf(trend.periods[0]!)}</span>
-              <span />
-              <span className="numeral">{monthOf(trend.periods[n - 1]!)} {yearOf(trend.periods[n - 1]!)}</span>
+              <span className="numeral">
+                {monthOf(trend.periods[0]!)} {yearOf(trend.periods[0]!)} → {monthOf(trend.periods[n - 1]!)} {yearOf(trend.periods[n - 1]!)}
+              </span>
               <span>{d.atChangeShort}</span>
             </span>
             {trend.rows.map((row) => (
@@ -124,9 +136,16 @@ export async function AnalystTrendPanel({ symbol, locale, t }: { symbol: string;
                   <i aria-hidden style={{ background: BUCKET_INK[row.bucket] }} />
                   {labels[row.bucket]}
                 </span>
-                <span className="numeral">{row.values[0]}</span>
-                <span aria-hidden className={visuals.bucketArrow}>→</span>
-                <b className="numeral">{row.values.at(-1)}</b>
+                <span className={visuals.bucketLane} aria-hidden>
+                  {row.delta !== 0 && (
+                    <i
+                      className="bar-fill"
+                      data-draw=""
+                      data-side={row.delta > 0 ? "up" : "down"}
+                      style={{ width: `${(Math.abs(row.delta) / peakDelta) * 50}%`, background: BUCKET_INK[row.bucket] }}
+                    />
+                  )}
+                </span>
                 <em className="numeral">{signed(row.delta)}</em>
               </span>
             ))}

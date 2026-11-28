@@ -159,6 +159,8 @@ export const aiAnalysisTr = {
     title: "Şirket Analizi", tool: "Araç: Claude", open: "Raporu Aç", create: "Claude ile Analiz Et", none: "Bu odakta henüz rapor yok.",
     analyzeCompany: "Bu Şirketi Analiz Et",
     companyHint: "Claude bu şirketi iki odakta okur: teknik (1⁠–⁠2 hafta) ve hisse seçimi (3⁠–⁠6 ay). Piyasa açıkken fiyatı anlık alır.",
+    /* Şirket Analizi kartında iki odak satır olarak basılınca kalan cümle (28 Kasım 2026). */
+    companyLenses: "Claude bu şirketi iki odakta okur; piyasa açıkken fiyatı anlık alır.",
     editions: "Bu hissenin teknik analizi günde üç kez kendiliğinden yenilenir. Sıradaki yayın {time}; yeni bir Claude analizi istemeden önce onu da bekleyebilirsin.",
     newAnalysis: "Yeni Analiz Oluştur", actionOpen: "Claude Raporunu Aç",
     hint: "Claude, sitenin kendi analizinden bağımsız ikinci bir görüş yazar; piyasa açıkken fiyatı anlık okur.",
@@ -340,6 +342,7 @@ export const aiAnalysisEn: typeof aiAnalysisTr = {
     title: "Company Analysis", tool: "Tool: Claude", open: "Open Report", create: "Analyse with Claude", none: "No report for this focus yet.",
     analyzeCompany: "Analyse This Company",
     companyHint: "Claude reads this company in two focuses: technical (1⁠–⁠2 weeks) and stock picking (3⁠–⁠6 months). While the market is open it takes the live price.",
+    companyLenses: "Claude reads this company in two focuses; while the market is open it takes the live price.",
     editions: "This stock's technical analysis refreshes itself three times a day. The next edition is at {time}; you may want to wait for it before asking Claude for a new analysis.",
     newAnalysis: "Create New Analysis", actionOpen: "Open Claude Report",
     hint: "Claude writes a second opinion independent of the site's own analysis; while the market is open it reads the live price.",
