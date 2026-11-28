@@ -125,3 +125,12 @@
 .noteLoading { display: flex; flex-direction: column; gap: 9px; min-height: 178px; }
 @media (min-width: 640px) { .noteLoading { min-height: 91px; } }
 @media (min-width: 900px) { .noteLoading { min-height: 134px; } }
+
+/* İSTENMEMİŞ NOT DÖNMEZ (28 Kasım, canlı ölçüm): ekranın altındaki kartların
+   iskeleti, istek daha atılmadan sonsuz parıltıyla dönüyordu (390'da 15
+   sonsuz animasyon). İskelet yalnız istek uçuştayken (`loading`) oynar;
+   bekleyen kart son karede durur. */
+.note[data-idle] *,
+.note[data-idle] *::before,
+.note[data-idle] *::after { animation: none; }
+
