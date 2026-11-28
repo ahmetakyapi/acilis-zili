@@ -476,7 +476,19 @@ export async function ThemeSpotlight({ locale, t }: { locale: Locale; t: Diction
     <ThemeFrame
       /* Sıralama ana sayfadan kalktı (28 Kasım); künye yalnız iki uç kartı
          anlatır. Seans (gün / son kapanış) kartların kendi başlığında. */
-      meta={t.today.themeExtremesMeta}
+      /* KISA KART BAŞLIĞI, DÖNEM KÜNYEDE (28 Kasım, sahibinin isteği: "Günün
+         En Güçlü Teması yerine direkt En Güçlü Tema; mobilde alt satıra
+         kayma olmaz"). "Son Kapanışta En Güçlü Tema" telefonda yarım kartta
+         iki satıra iniyordu. Yüzdenin hangi seansı anlattığı (veri
+         dürüstlüğü 4) artık bandın künyesinde bir kez: son kapanışta ve
+         açılış öncesinde künyenin sonuna eklenir. */
+      meta={
+        !session || board.phase === "lastClose"
+          ? `${t.today.themeExtremesMeta} · ${t.market.lastClose}`
+          : board.phase === "pre-market"
+            ? `${t.today.themeExtremesMeta} · ${t.market.preMarket}`
+            : t.today.themeExtremesMeta
+      }
       breadth={
         counted.length > 0 ? (
           <Breadth
@@ -500,26 +512,14 @@ export async function ThemeSpotlight({ locale, t }: { locale: Locale; t: Diction
           <ExtremeCard
             card={top ?? null}
             members={topMembers}
-            label={
-              !session || board.phase === "lastClose"
-                ? t.today.strongestLastClose
-                : board.phase === "pre-market"
-                  ? t.today.strongestPreMarket
-                  : t.today.strongestTheme
-            }
+            label={t.today.strongestTheme}
             locale={locale}
             t={t}
           />
           <ExtremeCard
             card={bottom ?? null}
             members={bottomMembers}
-            label={
-              !session || board.phase === "lastClose"
-                ? t.today.weakestLastClose
-                : board.phase === "pre-market"
-                  ? t.today.weakestPreMarket
-                  : t.today.weakestTheme
-            }
+            label={t.today.weakestTheme}
             locale={locale}
             t={t}
           />

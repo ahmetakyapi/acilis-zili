@@ -542,16 +542,8 @@ const tr = {
     sectorsMedian: "Sektör Medyanı",
     sectorsBreadthLabel: "On bir sektörün {up} tanesi yükseliyor, {down} tanesi düşüyor",
     themesHeading: "Temalar",
-    strongestTheme: "Günün En Güçlü Teması",
-    weakestTheme: "Günün En Zayıf Teması",
-    strongestLastClose: "Son Kapanışta En Güçlü Tema",
-    weakestLastClose: "Son Kapanışta En Zayıf Tema",
-    /* Açılış öncesinde yüzdeler bu sabahın ön seans işlemi: "Günün" değil
-       (gerekçe lib/theme-stats.ts → themePhase). "Açılış Öncesinde…" 360
-       pikselde üç satıra kırılıyordu (ölçüldü); bu biçim öteki künyeler
-       gibi iki satırda kalıyor. */
-    strongestPreMarket: "Açılış Öncesi En Güçlü Tema",
-    weakestPreMarket: "Açılış Öncesi En Zayıf Tema",
+    strongestTheme: "En Güçlü Tema",
+    weakestTheme: "En Zayıf Tema",
     /* Uç tema kartının yükselen / düşen şeridi (MarketTexture → ExtremeCard). */
     membersUp: "Üye Yükseliyor",
     membersDown: "Üye Düşüyor",

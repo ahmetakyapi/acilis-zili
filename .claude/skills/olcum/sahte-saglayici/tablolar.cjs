@@ -16,6 +16,15 @@
    ZETA  takvim yok, analiz yok (eksik verili küçük şirket) */
 const { hash, rng, uid, oku, HOLIDAYS, addDays, dow, isTrading, today, day, isGunu, et } = require("./ortak.cjs");
 const { px, NAMES, MEMBERS, NOCAP, capOf, metric } = require("./piyasa.cjs");
+/* PORTFÖY (28 Kasım; ana sayfanın portföy kartı): `deniz_yatirim`
+   (OTURUM=1) sekiz sembollü portföy taşır, `bos_kutu` (OTURUM=bos)
+   pozisyonsuz üye (davet kartı). [sembol, adet, maliyetin bugünkü fiyata
+   oranı, alış (gün önce)]. NVDA iki parti; MU, PLTR kârda; AMD, MRVL, RKLB
+   zararda; ZETA uzun ad. */
+const PORTFOLIO_SEED = [
+  ["NVDA", 60, 0.55, 410], ["NVDA", 25, 0.92, 120], ["MU", 18, 0.71, 260], ["PLTR", 70, 0.48, 330],
+  ["AMD", 14, 1.12, 90], ["MRVL", 45, 1.27, 200], ["AAPL", 22, 0.94, 500], ["RKLB", 90, 1.38, 60], ["ZETA", 150, 0.97, 30],
+];
 const teknik = require("./teknik.cjs");
 
 const BRIEF_BODY = [
@@ -165,6 +174,7 @@ function kur() {
   return {
     symbols, symbol_metrics, earnings_calendar, earnings_analyses,
     earnings_analysis_extras: [zen.extras],
+    portfolio_positions: PORTFOLIO_SEED.map(([symbol, qty, ratio, ago], i) => ({ id: uid(5, i), user_id: uid(8, 0), symbol, quantity: String(qty), cost_usd: (px(symbol)[0] * ratio).toFixed(4), bought_at: day(-ago), note: null, created_at: NOW_ISO })),
     market_holidays: HOLIDAYS,
     economic_events: economicEvents(now),
     technical_analyses: teknik.rows(),
