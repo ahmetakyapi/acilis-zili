@@ -609,12 +609,6 @@
    3,29:1 → 5,0+ ölçüldü). */
 .pulseEmptyStance { color:var(--text-muted); }
 
-/* "Görüş Dağılımı" başlığı ortak modülden 650 alıyordu
-   (`DirectoryVisuals.module.css` → `.visualHeader h2`; ortak dosya, ana
-   oturuma yama önerildi). Ortak ölçü panel h2 16/700: bu sayfada yerinde
-   düzeltiliyor (28 Kasım 2026). Özgüllük `.visualHeader h2`yi (0,1,1) geçer. */
-.pulse[data-variant] h2 { font-weight:700; }
-
 .cells { display:grid; grid-template-columns:repeat(var(--cols, 7), min(84px, calc((100% - (var(--cols-max, 7) - 1) * 2px) / var(--cols-max, 7)))); gap:2px; margin:0; padding:0; list-style:none; }
 
 .cell { display:flex; flex-direction:column; align-items:center; gap:2px; min-height:64px; padding:5px 2px 4px; border-radius:10px; text-align:center; transition:background-color 180ms var(--ease-brand); }
