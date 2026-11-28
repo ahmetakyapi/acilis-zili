@@ -350,10 +350,8 @@ const en: typeof tr = {
     portfolioColTotal: "Total",
     portfolioOtherHint: "Other: {symbols}",
     portfolioRiskLink: "Risk Reading",
-    portfolioEmptyTitle: "Bring Your Portfolio Here",
-    portfolioEmptyBody: "Add your positions; total value, dollar and lira profit and loss and today's move, here every morning.",
+    portfolioEmptyBody: "Add your positions; today's move, profit and loss and allocation, here every morning.",
     portfolioEmptyAction: "Add a Position",
-    portfolioRowAria: "{symbol}: {pct} percent of your portfolio",
     watchlistEmpty: "You haven't added any symbols yet.",
     latestAnalyses: "Latest Earnings Analyses",
     /* Son Bilanço Analizleri satır listesinin sütun başlığı (14 Kasım). */

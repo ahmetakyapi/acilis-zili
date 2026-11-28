@@ -453,10 +453,8 @@ const tr = {
     portfolioColTotal: "Toplam",
     portfolioOtherHint: "Diğer: {symbols}",
     portfolioRiskLink: "Risk Okuması",
-    portfolioEmptyTitle: "Portföyünü Buraya Taşı",
-    portfolioEmptyBody: "Pozisyonlarını ekle; toplam değer, dolar ve lira kâr/zararı ve bugünkü değişim her sabah burada.",
+    portfolioEmptyBody: "Pozisyonlarını ekle; bugünkü değişim, kâr/zarar ve dağılım her sabah burada.",
     portfolioEmptyAction: "Pozisyon Ekle",
-    portfolioRowAria: "{symbol}: portföydeki pay yüzde {pct}",
     watchlistEmpty: "Henüz favori eklemedin.",
     // Ana sayfadaki "son yazılanlar" bloğu
     /* "Son Analizler" ne analizi olduğunu söylemiyordu: ana sayfada

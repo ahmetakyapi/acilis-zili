@@ -211,7 +211,20 @@ function vixCsv() { const r = rng("vix"); const days = weekdays(260); return "DA
 function fredSeries(q) { const id = q.get("series_id") || "X"; const base = { VIXCLS: 19.9, DGS2: 4.56, DGS5: 4.67, DGS10: 4.88, DGS30: 5.02, BAMLH0A0HYM2: 3.4, SP500: 6800 }[id] ?? 2 + hash(id) * 4; const r = rng(id); const days = weekdays(Math.min(Number(q.get("limit")) || 260, 400)); const obs = days.map((date) => ({ date, value: (base * (0.97 + r() * 0.06)).toFixed(2) })); return { observations: q.get("sort_order") === "desc" ? obs.reverse() : obs }; }
 
 /** Bilinen sağlayıcı adresi ise yanıt, değilse null. */
+/* TCMB kur bülteni (28 Kasım; portföyün lira maliyeti ve değeri): bugün
+   42,40; geçmiş gün başına ~%0,08 daha ucuz dolar (yılda ~%30). Arşiv yolu
+   `/kurlar/YYYYAA/GGAAYYYY.xml`, bugünkü `/kurlar/today.xml`. */
+function tcmbXml(pathname) {
+  const m = /(\d{2})(\d{2})(\d{4})\.xml$/.exec(pathname);
+  const date = m ? `${m[3]}-${m[2]}-${m[1]}` : day(0);
+  const ago = Math.max(0, (Date.parse(`${day(0)}T00:00:00Z`) - Date.parse(`${date}T00:00:00Z`)) / 864e5);
+  const buy = 42.4 * Math.pow(1 - 0.0008, ago);
+  const [y, mo, d] = date.split("-");
+  return `<?xml version="1.0" encoding="UTF-8"?><Tarih_Date Tarih="${d}.${mo}.${y}" Date="${mo}/${d}/${y}"><Currency CrossOrder="0" Kod="USD" CurrencyCode="USD"><Unit>1</Unit><ForexBuying>${buy.toFixed(4)}</ForexBuying><ForexSelling>${(buy * 1.0018).toFixed(4)}</ForexSelling></Currency></Tarih_Date>`;
+}
+
 function yanit(u) {
+  if (u.hostname === "www.tcmb.gov.tr" && u.pathname.startsWith("/kurlar/")) return text(tcmbXml(u.pathname), "application/xml");
   if (u.hostname === "finnhub.io") return json(finnhub(u.pathname.replace("/api/v1", ""), u.searchParams));
   if (u.hostname.endsWith("alpaca.markets")) return json(alpaca(u));
   if (u.hostname === "home.treasury.gov") return text(treasuryXml(), "application/xml");

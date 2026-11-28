@@ -64,6 +64,10 @@ export async function PortfolioSlot({ locale, t }: { locale: Locale; t: Dictiona
  * yok (`.claude/rules/arayuz.md` → Mürekkep Sahneleri), ama boş bir kutu da
  * değil — portföy dolunca burada ne göreceği tek cümlede, eylem tek dolu
  * buton (`/portfoy?ekle=` ekleme penceresini açık getirir).
+ * TEK CÜMLE (28 Kasım, Görsel Tur 5): başlık + gövde iki metindi ("Portföyünü
+ * Buraya Taşı" + cümle) ve panel `h2`si zaten "Portföyün" diyordu. Şimdi
+ * kulvar, tek cümle ve buton; geniş kapta (≥ 560) cümle ile buton aynı
+ * hatta, kart 202 → 150 piksel (1440).
  */
 function PortfolioInvite({ t }: { t: Dictionary }) {
   const L = t.today;
@@ -75,9 +79,8 @@ function PortfolioInvite({ t }: { t: Dictionary }) {
       <div className={styles.invite}>
         {/* Boş hâlin çizimi: dağılım şeridinin kulvarı, dolacak yer. */}
         <span className={styles.inviteLane} aria-hidden />
-        <p className={styles.inviteTitle}>{L.portfolioEmptyTitle}</p>
         <p className={styles.inviteBody}>{L.portfolioEmptyBody}</p>
-        <ButtonLink href="/portfoy?ekle=" variant="primary" className={styles.inviteAction}>
+        <ButtonLink href="/portfoy?ekle=" variant="primary">
           <Plus size={16} weight="bold" aria-hidden />
           {L.portfolioEmptyAction}
         </ButtonLink>
@@ -123,33 +126,37 @@ function PortfolioSummary({
   const rows = model.holdings.slice(0, MAX_ROWS);
   const count = views.length;
 
-  /* K/Z karoları: dolar ve lira, yan yana. */
+  /* K/Z ölçüleri: dolar ve lira, yan yana. */
   const tiles = [
     { key: "usd", label: L.portfolioPnlUsd, amount: usd(totals.pnlUsd, true, 0), pct: pnlUsdPct, tone: totals.pnlUsd as number | null },
     { key: "tl", label: L.portfolioPnlTl, amount: formatLira(totals.pnlTl, locale, 0, true), pct: pnlTlPct, tone: totals.pnlTl },
   ];
   const dayTone = showDay ? directionOf(day.changeUsd) : null;
+  const totalValue = usd(totals.valueUsd);
 
   /* YENİDEN TASARIM (10 Kasım, ikinci tur — sahibinin itirazı: "bu çok
      kötü… gerçek bir designer gibi olsun"). Önceki kart bir TABLO gibi
      okunuyordu: üç satırlık ölçü defteri, renk lejantı, sütun başlıklı
-     pozisyon ızgarası; her satırın altında aynı hairline, gözün duracağı
-     tek bir an yoktu. Yeni kurgu üç katman:
-       1. Kahraman: toplam değer ve HEMEN ALTINDA bugünün değişimi (yön
-          renginde hap + tutar + seans). Ayrı "Bugün" satırı kalktı; kartın
-          ilk okuması "ne kadar, bugün ne yaptı".
-       2. İki tonlu karo: Dolar K/Z | Lira K/Z (`surface-sunken`, tonla
-          derinlik). Tutarlar karonun içinde alt alta olduğu için 350'lik
-          rayda da yan yana sığıyor — eski yapışma hatası (iki tutar aynı
-          satırda) bu kurguda doğmuyor; tutar kuruşsuz.
-       3. Dağılım şeridi + pozisyon karoları. Renk lejantı kalktı: şeridin
-          rengi satırın kendi pay çubuğunda tekrar ediyor, eşleme orada.
-          Sütun başlıkları kalktı: satırın sağında değer ve bugünün hapı,
-          altında pay şeridi ve toplam K/Z ("Toplam" etiketiyle).
-     Ölçüm (geçici önizleme, 9 pozisyon, iki tema): kart 358 pikselde
-     (390'lık telefon) 845, 350'lik rayda 852 piksel boy; yatay taşma 0,
-     kutudan taşan öğe 0, kırpılan metin 0 (adın bilinçli `ellipsis`i
-     hariç; 358'de dört adın dördü tam, rayda kırpılıyor). */
+     pozisyon ızgarası; gözün duracağı tek bir an yoktu. Kurgu üç katman:
+     kahraman, iki K/Z ölçüsü, dağılım şeridi + pozisyonlar.
+     ÜÇÜNCÜ TUR (28 Kasım, Görsel Tur 5; sahibinin sözü: "ana sayfadaki
+     portföy sayfasını da iyileştir, çok daha iyi durabilir"):
+       1. KAHRAMAN BUGÜNÜN DEĞİŞİMİ. Ana sayfaya her sabah gelen okurun
+          sorusu "bugün ne yaptı"; toplam değer onun altında ikinci sayı.
+          Kahraman yön renginde (degrade değil: veri paneli), yanında yüzde
+          hapı. Seans kanıtlanmıyorsa (hafta sonu, bayat paket) kahraman
+          eskisi gibi toplam değer, yön rengi yok.
+       2. K/Z KAROLARI DÜZ ÖLÇÜYE İNDİ: iki tonlu kutu ve tepe şeritleri
+          kahramanla yarışıyordu; şimdi hairline'la ayrılmış iki sütun.
+       3. SATIRLARIN PAY ÇUBUĞU KALKTI: aynı pay hem dağılım şeridinde hem
+          her satırda çubuk + yüzde olarak çiziliyordu ("aynı satır + çubuk +
+          yüzde kalıbı bir bölümde yinelenmez", arayüz kuralı). Satırda
+          şeridin rengindeki kare ve payın yüzdesi kaldı; eşleme o kareyle.
+          Satırlar tonlu karo değil, hairline'lı düz liste.
+       4. Claude bölümünün karo ızgarası (aynı hisselerin ikinci listesi)
+          kalktı; tek birincil buton (ClaudeBrief.tsx).
+     Ölçüm (sahte sağlayıcı, oturumlu, sekiz sembol, seans içi):
+     PortfolioSlot.module.css başında. */
   return (
     <Panel className={styles.panel}>
       {/* BAŞLIK: ad solda; sağda gizleme anahtarı ve "Tümünü Gör". Anahtar
@@ -168,47 +175,61 @@ function PortfolioSummary({
       </div>
 
       {/* GENİŞ KAP (10 Kasım, kart sol kolona geçti — page.tsx): ≥ 680
-          piksellik kapta iki sütun, özet (değer, K/Z, dağılım) solda,
-          pozisyonlar sağda; günün taraması altta tam genişlik. Dar kapta
-          (ray, telefon) iki sarmal da alt alta akar. */}
+          piksellik kapta iki sütun, özet (kahraman, K/Z, dağılım) solda,
+          pozisyonlar sağda; Claude bölümü altta tam genişlik. Dar kapta
+          (telefon) iki sarmal da alt alta akar. */}
       <div className={styles.body}>
       <div className={styles.summaryCol}>
-      {/* KAHRAMAN: toplam değer panelin en büyük puntosu; bugünün değişimi
-          altında, yalnız seansı KANITLANAN kotasyondan (kanıt yoksa satır
-          hiç basılmaz). Lira karşılığı ve pozisyon sayısı en altta künye. */}
+      {/* KAHRAMAN: bugünün değişimi (yalnız seansı KANITLANAN kotasyondan),
+          kanıt yoksa toplam değer. Künye üstte, sayı panelin en büyük
+          puntosu, altında toplam değer ve lira karşılığı. */}
       <div className={styles.hero}>
-        <span className={styles.label}>{L.portfolioValue}</span>
-        <strong className={cn("numeral", styles.heroValue)}>
-          <Money>{usd(totals.valueUsd)}</Money>
-        </strong>
-        {showDay && dayTone && (
-          <p className={styles.heroDay}>
-            <span className="sr-only">{L.portfolioToday}: </span>
-            <ChangePill changePct={day.changePct} locale={locale} />
-            <b className={cn("numeral", directionText(dayTone))}>
-              <Money>{usd(day.changeUsd, true)}</Money>
-            </b>
-            <span className={styles.heroBasis}>
+        {showDay && dayTone ? (
+          <>
+            <span className={styles.label}>
               {L.portfolioToday} · {basisLabel}
             </span>
-          </p>
+            <p className={styles.heroLine}>
+              <strong className={cn("numeral", styles.heroValue, directionText(dayTone))}>
+                <Money>{usd(day.changeUsd, true)}</Money>
+              </strong>
+              <ChangePill changePct={day.changePct} locale={locale} />
+            </p>
+            <p className={cn("numeral", styles.heroSub)}>
+              <span className={styles.heroSubLabel}>{L.portfolioValue}</span>
+              <b className={styles.heroTotal}>
+                <Money>{totalValue}</Money>
+              </b>
+              {totals.valueTl !== null && (
+                <span className={styles.heroMuted}>
+                  <span aria-hidden>· </span>
+                  <Money>{formatLira(totals.valueTl, locale, 0)}</Money>
+                </span>
+              )}
+            </p>
+          </>
+        ) : (
+          <>
+            <span className={styles.label}>{L.portfolioValue}</span>
+            <strong className={cn("numeral", styles.heroValue, styles.heroNeutral)}>
+              <Money>{totalValue}</Money>
+            </strong>
+            {totals.valueTl !== null && (
+              <p className={cn("numeral", styles.heroSub)}>
+                <span className={styles.heroMuted}>
+                  <Money>{formatLira(totals.valueTl, locale, 0)}</Money>
+                </span>
+              </p>
+            )}
+          </>
         )}
-        <span className={cn("numeral", styles.heroSub)}>
-          {totals.valueTl !== null && (
-            <>
-              <Money>{formatLira(totals.valueTl, locale, 0)}</Money>
-              <span aria-hidden> · </span>
-            </>
-          )}
-          {plural(count, L.portfolioPositionsOne, L.portfolioPositions).replace("{n}", String(count))}
-        </span>
       </div>
 
       <dl className={styles.tiles}>
         {tiles.map((tile) => {
           const tone = tile.tone === null ? null : directionOf(tile.tone);
           return (
-            <div key={tile.key} className={styles.tile} data-tone={tone ?? undefined}>
+            <div key={tile.key} className={styles.tile}>
               <dt className={styles.tileLabel}>{tile.label}</dt>
               <dd className={cn("numeral", styles.tileAmount, tone ? directionText(tone) : "text-muted")}>
                 <Money>{tile.amount}</Money>
@@ -225,12 +246,19 @@ function PortfolioSummary({
           çizimi, `.claude/rules/arayuz.md` → "Büyüklük kalın yatay
           şeritle"). Renk pay ailesinden, yön değil; dilimler soldan dolar
           (`bar-fill`, kademe `--step`). Lejant yok: her dilimin rengi
-          aşağıdaki satırın pay çubuğunda. "Diğer"in kimleri kapsadığı
-          şeridin altında düz künye (dokunmatikte `title` açılmıyor). Tek
-          sembollü portföyde şerit basılmaz. */}
+          satırın karesinde. Pozisyon sayısı etiket satırının sağında
+          (28 Kasım: kahramanın altından buraya; sayı dağılımın künyesi).
+          "Diğer"in kimleri kapsadığı şeridin altında düz künye
+          (dokunmatikte `title` açılmıyor). Tek sembollü portföyde şerit
+          basılmaz. */}
       {model.slices.length > 1 && (
         <div className={styles.weights}>
-          <span className={styles.label}>{L.portfolioWeights}</span>
+          <span className={styles.weightsHead}>
+            <span className={styles.label}>{L.portfolioWeights}</span>
+            <span className={cn("numeral", styles.label)}>
+              {plural(count, L.portfolioPositionsOne, L.portfolioPositions).replace("{n}", String(count))}
+            </span>
+          </span>
           <span className={styles.stack} data-draw role="img" aria-label={model.slices.map((slice) => L.portfolioAria.replace("{symbol}", slice.symbol ?? L.portfolioOther).replace("{pct}", String(Math.round(slice.pct)))).join("; ")}>
             {model.slices.map((slice, index) => (
               <i
@@ -253,18 +281,14 @@ function PortfolioSummary({
       </div>
 
       <div className={styles.positionsCol}>
-      {/* POZİSYONLAR — karo satırlar, sütun başlığı yok. Satırın sağında
-          değer ve bugünün hapı (`ChangePill`, yalnız kanıtlı seans; yoksa
-          hap basılmaz), altında pay çubuğu (8 piksel, şeritteki rengiyle —
-          `value-lane`/`value-bar`), payın yüzdesi ve toplam K/Z. Taban dört
-          satır (`BASE_ROWS`), sekize kadar yedek `hidden` + `data-fill`
-          (`FillColumn` kolon dibine göre açar).
+      {/* POZİSYONLAR — düz liste, sütun başlığı yok. Satır: logo · sembol
+          (altında pay karesi, pay yüzdesi ve ad) · bugünün hapı (yalnız
+          kanıtlı seans; yoksa basılmaz) · değer (altında toplam K/Z) · ok.
+          Taban dört satır (`BASE_ROWS`), sekize kadar yedek `hidden` +
+          `data-fill` (`FillColumn` kolon dibine göre açar).
           SATIR BİR BAĞLANTI VE BUNU SÖYLÜYOR (10 Kasım, sahibinin sözü: "bir
-          tıkla detaya gitme işi güzel"). Satır hisse sayfasına gidiyordu ama
-          tek ipucu sembolün hover rengiydi; telefonda hiç yoktu. Şimdi her
-          satır tonlu bir karo (`surface-sunken` hover'da `primary-tint`),
-          sağ kenarında iç bağlantı oku (hover'da 3 piksel), basışta 0,992
-          çöküyor. */}
+          tıkla detaya gitme işi güzel"): hover'da `primary-tint` zemin, sağ
+          kenarında iç bağlantı oku (hover'da 3 piksel), basışta 0,992. */}
       <ul className={styles.rows}>
         {rows.map((holding, index) => {
           const sliceIndex = model.slices.findIndex((slice) => slice.symbol === holding.symbol);
@@ -278,47 +302,37 @@ function PortfolioSummary({
               hidden={index >= BASE_ROWS || undefined}
               data-fill={index >= BASE_ROWS || undefined}
             >
-              <Link
-                href={`/hisse/${holding.symbol}`}
-                prefetch={false}
-                className={styles.row}
-                style={{ "--row-tone": color } as CSSProperties}
-              >
+              <Link href={`/hisse/${holding.symbol}`} prefetch={false} className={styles.row}>
                 <LogoTile symbol={holding.symbol} logoUrl={names[holding.symbol]?.logoUrl} size="md" className={styles.logo} />
                 <span className={styles.identity}>
                   <span className={cn("numeral", styles.symbol)}>{holding.symbol}</span>
-                  {name && <span className={styles.name}>{name}</span>}
+                  <span className={styles.meta}>
+                    <span className={styles.swatch} style={{ background: color }} aria-hidden />
+                    <span className={cn("numeral", styles.share)}>
+                      <span className="sr-only">{L.portfolioWeights}: </span>
+                      {formatPercentPlain(holding.weight, locale, holding.weight >= 10 ? 0 : 1)}
+                    </span>
+                    {name && <span className={styles.name}>{name}</span>}
+                  </span>
                 </span>
+                {model.hasDay && holding.dayPct !== null ? (
+                  <span className={styles.day}>
+                    <span className="sr-only">{L.portfolioToday}: </span>
+                    <ChangePill changePct={holding.dayPct} locale={locale} size="sm" />
+                  </span>
+                ) : null}
                 <span className={styles.figures}>
                   <span className={cn("numeral", styles.value)}>
                     <Money>{usd(holding.valueUsd, false, 0)}</Money>
                   </span>
-                  {model.hasDay && holding.dayPct !== null && (
-                    <>
-                      <span className="sr-only">{L.portfolioToday}: </span>
-                      <ChangePill changePct={holding.dayPct} locale={locale} size="sm" />
-                    </>
-                  )}
+                  <span className={styles.total}>
+                    <span className={styles.totalLabel}>{L.portfolioColTotal}</span>
+                    <b className={cn("numeral", totalTone ? directionText(totalTone) : "text-muted")}>
+                      {formatPercent(holding.pnlPct, locale, 1)}
+                    </b>
+                  </span>
                 </span>
                 <CaretRight size={14} weight="bold" aria-hidden className={styles.caret} />
-                <span className={styles.shareLine}>
-                  <span className={cn("value-lane", styles.share)} data-draw role="img" aria-label={L.portfolioRowAria.replace("{symbol}", holding.symbol).replace("{pct}", formatPercentPlain(holding.weight, locale, 1))}>
-                    <i
-                      className="value-bar bar-fill"
-                      data-end="end"
-                      style={{ left: 0, width: `${Math.max(holding.weight, 1.5)}%`, "--bar-tone": color, animationDelay: `calc(${Math.min(index, 9)} * var(--step, 40ms))` } as CSSProperties}
-                    />
-                  </span>
-                  <span className={cn("numeral", styles.shareText)} aria-hidden>
-                    {formatPercentPlain(holding.weight, locale, holding.weight >= 10 ? 0 : 1)}
-                  </span>
-                </span>
-                <span className={styles.total}>
-                  <span className={styles.totalLabel}>{L.portfolioColTotal}</span>
-                  <b className={cn("numeral", totalTone ? directionText(totalTone) : "text-muted")}>
-                    {formatPercent(holding.pnlPct, locale, 1)}
-                  </b>
-                </span>
               </Link>
             </li>
           );
@@ -327,31 +341,25 @@ function PortfolioSummary({
       </div>
       </div>
 
-      {/* CLAUDE · BUGÜN (11 Kasım). Burada üç ayrı kutu vardı — Günün
-          Taraması (10 Kasım), Bilanço Masası'nın satırı ve sahibe
-          Danışmanın Bugün (11 Kasım) — ve 1440'ta ~1.000 piksel tutuyordu;
-          sahibi: "çok daha görsel, çok daha kompakt, animasyonlu, daha
-          okunabilir". Tek bölüm: başlık + özet + tema hapları, pozisyon
-          başına logolu karo (beş seanslık şerit, görüş hapı, kâr al / zarar
-          kes), bilanço çipleri, bağlantılar. Gerekçe ve ölçüm
-          components/portfolio/ClaudeBrief.tsx. Logolar sunucudan
-          (`names`), istek yok. */}
+      {/* CLAUDE · BUGÜN (11 Kasım; 28 Kasım kompakt): başlık + özet + tema
+          hapları, bilanço çipleri ve tek birincil buton. Gerekçe ve ölçüm
+          components/portfolio/ClaudeBrief.tsx. */}
       <ClaudeBrief
         locale={locale}
         owner={owner}
-        logos={Object.fromEntries(Object.entries(names).map(([symbol, meta]) => [symbol, meta?.logoUrl ?? null]))}
         labels={{ brief: t.claudeBrief, scan: t.portfolioScan, desk: t.earningsDesk, advisor: t.portfolioAdvisor }}
       />
 
       {/* KÜNYE SADELEŞTİ (10 Kasım, sahibinin sorusu: "kartın altındaki
           bilgilere gerek var mı"). Burada iki ikonlu cümle vardı: "bugün
           portföyü en çok X oynattı" ve yoğunlaşma ("MU tek başına %47…").
-          İkisi de kartta zaten okunuyordu — ilki pozisyonların "Bugün"
-          sütununda, ikincisi dağılım şeridinde ve satırların pay
-          çubuğunda; yoğunlaşmanın ayrıntısı alttaki risk okumasında.
-          Yalnız eksik fiyat uyarısı kaldı: o başka yerde yazmıyor. Hesap
+          İkisi de kartta zaten okunuyordu — ilki pozisyonların bugünkü
+          haplarında, ikincisi dağılım şeridinde ve satırların payında;
+          yoğunlaşmanın ayrıntısı alttaki risk okumasında. Yalnız eksik
+          fiyat uyarısı kaldı: o başka yerde yazmıyor. Hesap
           `lib/portfolio-panel.ts`te duruyor (testli; /portfoy/analiz da
-          aynısını okuyor). */}
+          aynısını okuyor). 28 Kasım: tur brifi "en çok katkı yapan tek
+          satır" istedi; bu kayıtlı karar yüzünden geri gelmedi. */}
       {totals.partial && (
         <div className={styles.notes}>
           <p className={styles.note}>{L.portfolioPartial}</p>

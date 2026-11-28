@@ -58,6 +58,7 @@ sembolünü aç.
 | `/takvim`, `/takvim/fomc` | tohumdaki TÜFE/FOMC/istihdam + PCE + haftalık başvurular; geçmişte gerçekleşen değer, son başvuru satırı "bekleniyor", saatsiz Fed konuşması (+5 gün), çok uzun adlı olay (+12 gün) |
 | `/bilancolar` | hafta sonuysa gelecek hafta, değilse bu hafta; günde 4–126 dolgu şirketi (canlıdaki yoğunluk) |
 | `/bildirimler` (oturumlu; `OTURUM=1`) | `deniz_yatirim`: dokuz bildirim, beş gün; bugün üç okunmamış (fiyat alarmı gerekçeli ve gerekçesiz, yüzde alarmı düşüş), tek ve sekiz sembollü bilanço hatırlatması, yazı onayı (çok uzun başlık) ve reddi, logosuz `ZETA`. `OTURUM=bos` → `bos_kutu`: boş durum |
+| `/` oturumlu (portföy kartı; `OTURUM=1`) | `deniz_yatirim`: sekiz sembollü portföy (NVDA iki parti; MU, PLTR kârda; AMD, MRVL, RKLB zararda; `ZETA` uzun ad; sahte TCMB kuru, lira K/Z dolu). `OTURUM=bos` → `bos_kutu`: pozisyonsuz (davet kartı); çerezsiz → misafir Nabız. Claude bölümünün uçları (`/api/ai/portfoy-taramasi`, `bilanco-masasi`) sahte anahtarla düşer: betikte `page.route` ile yanıtla. Favori listesi yok (birleşik sorgu sahte veritabanında çözülmüyor), sağ ray canlıdan kısa |
 
 **Oturumlu sayfa** (`/bildirimler`, `/ayarlar`, `/favoriler`…): `olc.mjs` ve
 `cek.mjs`e `OTURUM=1` (ya da boş kutu için `OTURUM=bos`) ver; betik

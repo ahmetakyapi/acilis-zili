@@ -1,8 +1,16 @@
-/* Ana sayfanın portföy paneli (yeniden tasarım 10 Kasım gecesi). Derinlik
-   tonla, gölge yok; tek renk ailesi (pay tonları), yön rengi yalnız K/Z'de.
-   Ölçüler kural setinden (`.claude/rules/arayuz.md` → "Ortak ölçüler"):
-   başlık 16/700, display sayı 700 / −0,03em, metin tabanı 12, kalın şerit
-   12, değer çubuğu 8 (kulvar 5). Ölçüm sonuçları TSX'teki yorumlarda. */
+/* Ana sayfanın portföy paneli (yeniden tasarım 10 Kasım gecesi; üçüncü tur
+   28 Kasım). Derinlik tonla, gölge yok; tek renk ailesi (pay tonları), yön
+   rengi kahramanda ve K/Z'de. Ölçüler kural setinden (`.claude/rules/
+   arayuz.md` → "Ortak ölçüler"): başlık 16/700, display sayı 700 / −0,03em,
+   metin tabanı 12, kalın şerit 12. Kurgunun gerekçesi TSX'te.
+
+   ÖLÇÜM (28 Kasım; sahte sağlayıcı, oturum çerezi, sekiz sembol, seans
+   içi, Claude bölümü yüklü; önce → sonra, kartın boyu): 1440 956 → 634,
+   1024 956 → 634, 390 1734 → 961, 360 1771 → 996 (768'de ara kapla 818);
+   davet kartı 1440 202 → 137, 390 217 → 182. 1440'ta sol kolonun sağdan
+   uzunluğu +534 → +213 (sahte okurun favorisi yok; canlıda favoriler sağ
+   rayı uzatır). Yatay taşma, kutudan taşan ve kırpılan öğe 0; iki tema;
+   hareket açıkken kartta 6 animasyon (dağılım dilimleri), azaltılmışta 0. */
 
 .panel { display:flex; flex-direction:column; gap:18px; padding:16px; container-type:inline-size; }
 /* GENİŞ KAP: iki sarmal dar kapta akışa karışır (`display:contents`);
@@ -12,83 +20,114 @@
   .body { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); column-gap:28px; align-items:start; }
   .summaryCol, .positionsCol { display:flex; min-width:0; flex-direction:column; gap:18px; }
 }
+/* ARA KAP (520–679; tablet ve 768'lik görünüm): tek sütunda kahramanın
+   sağı ve K/Z'nin yarısı boş kalıyordu (768'de ölçüldü). Kahraman ve K/Z
+   yan yana, tabanları aynı hatta; dağılım altlarında tam genişlik. */
+@container (min-width:520px) and (max-width:679.98px) {
+  .body { display:flex; flex-direction:column; gap:18px; }
+  .positionsCol { display:flex; flex-direction:column; }
+  .summaryCol { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:18px 28px; align-items:end; }
+  .summaryCol > .weights { grid-column:1 / -1; }
+  .summaryCol > .tiles { border-top:0; padding-top:0; }
+}
 @media (min-width: 640px) { .panel { padding:20px; } }
 
 .head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-block:-6px; }
-.headActions { display:flex; align-items:center; gap:4px; }
+.headActions { display:flex; align-items:center; gap:8px; }
+/* Tutarları Gizle butonu 36 piksel görünür; dokunma alanı 44 (28 Kasım,
+   birleşik ölçüm, 390/360 — `elementFromPoint` ile yoklandı). */
+.headActions > button { position:relative; }
+.headActions > button::after { content:""; position:absolute; inset:-4px; }
 
 .label { display:block; color:var(--text-muted); font-size:var(--text-nano); font-weight:600; }
 
-/* ---- Kahraman ---- */
-/* PARA BİRİMİ AYRI SATIRA KIRILMAZ (10 Kasım gece): rayda (1440) "39.907,54 $"
-   değerinin "$" işareti `overflow-wrap:anywhere` yüzünden alt satıra
-   düşüyordu. Değer tek satır kalır; punto görüntü alanına değil panelin
-   kendi enine göre küçülür (kap birimi `cqi`), 24'ün altına inmez. */
-.hero { display:flex; min-width:0; flex-direction:column; gap:4px; container-type:inline-size; }
+/* ---- Kahraman ----
+   PARA BİRİMİ AYRI SATIRA KIRILMAZ (10 Kasım gece): "$" işareti
+   `overflow-wrap:anywhere` yüzünden alt satıra düşüyordu. Değer tek satır
+   kalır; punto görüntü alanına değil panelin kendi enine göre küçülür (kap
+   birimi `cqi`), 26'nın altına inmez. Yanındaki yüzde hapı sığmazsa alt
+   satıra iner (sarar), sayı kırılmaz. */
+.hero { display:flex; min-width:0; flex-direction:column; gap:6px; container-type:inline-size; }
+.heroLine { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; }
 .heroValue {
-  color:var(--text-strong);
-  font-size:clamp(24px, 12.5cqi, 38px);
+  font-size:clamp(26px, 12.5cqi, 40px);
   font-weight:700; line-height:1.05; letter-spacing:-.03em;
   white-space:nowrap;
 }
-.heroSub { color:var(--text-muted); font-size:var(--text-tiny); font-weight:600; }
-/* Bugünün değişimi değerin hemen altında: hap + tutar + seans künyesi.
-   Sarar (dar rayda künye alt satıra iner), kaymaz. */
-.heroDay { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin-top:4px; }
-.heroDay b { font-size:var(--text-small); font-weight:700; white-space:nowrap; }
-.heroBasis { color:var(--text-muted); font-size:var(--text-tiny); font-weight:600; }
+.heroNeutral { color:var(--text-strong); }
+.heroSub { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 8px; }
+.heroSubLabel { color:var(--text-muted); font-size:var(--text-tiny); font-weight:600; }
+.heroTotal { color:var(--text-strong); font-size:17px; font-weight:700; letter-spacing:-.02em; white-space:nowrap; }
+.heroMuted { color:var(--text-muted); font-size:var(--text-tiny); font-weight:600; white-space:nowrap; }
 
-/* ---- K/Z karoları ----
-   İki eşit karo, tonla derinlik (`surface-sunken`), gölge yok. Karonun
-   tepesinde 3 piksellik yön şeridi (arayüz kuralı: durum kartın tepesinde
-   şerit). Tutar 17/700, yüzde altında. */
-.tiles { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; container-type:inline-size; }
-.tile {
-  position:relative; display:flex; min-width:0; flex-direction:column; gap:2px;
-  overflow:hidden; padding:13px 12px 11px; border-radius:12px; background:var(--surface-sunken);
+/* ---- K/Z ölçüleri ----
+   Düz iki sütun (28 Kasım; tonlu karo ve tepe şeridi kalktı): üstte
+   hairline, aralarında dikey hairline. Tutar 17/700, yüzde altında; iki
+   sütunun tutarları aynı hatta biter (aynı punto, aynı satır yapısı). */
+.tiles {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+  border-top:1px solid var(--line-soft); padding-top:12px; container-type:inline-size;
 }
-.tile::before { content:""; position:absolute; inset:0 0 auto; height:3px; background:var(--line-strong); }
-.tile[data-tone="up"]::before { background:var(--up); }
-.tile[data-tone="down"]::before { background:var(--down); }
+.tile { display:flex; min-width:0; flex-direction:column; gap:2px; }
+.tile + .tile { border-left:1px solid var(--line-soft); padding-left:14px; }
 .tileLabel { color:var(--text-muted); font-size:var(--text-nano); font-weight:600; }
-/* Punto karoların toplam enine bağlı: 350'lik rayda 17, 292'de ~15,8
-   ("−1.260.870 ₺" karoya sığıyor; sabit 17'de 292'de kırpılıyordu). */
+/* Punto ölçülerin toplam enine bağlı: 350'lik rayda 17, 292'de ~15,8
+   ("−1.260.870 ₺" sığıyor; sabit 17'de 292'de kırpılıyordu). */
 .tileAmount { margin-top:2px; font-size:clamp(14px, 5.4cqi, 17px); font-weight:700; letter-spacing:-.03em; line-height:1.2; white-space:nowrap; }
 .tilePct { font-size:var(--text-tiny); font-weight:600; white-space:nowrap; }
 
 /* ---- Dağılım ---- */
 .weights { display:flex; flex-direction:column; gap:8px; }
+.weightsHead { display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
 .stack { display:flex; gap:2px; height:12px; overflow:hidden; border-radius:999px; background:var(--line-soft); }
 .slice { display:block; min-width:3px; flex-basis:0; animation-delay:calc(var(--i) * var(--step, 40ms)); }
 .swatch { display:inline-block; width:8px; height:8px; flex:none; border-radius:2px; }
 .legendNote { display:flex; align-items:center; gap:6px; color:var(--text-muted); font-size:var(--text-tiny); line-height:1.45; }
 .legendNote b { margin-left:auto; color:var(--text-body); font-weight:600; }
 
-/* ---- Pozisyonlar: karo satırlar ----
-   Her satır kendi tonlu yüzeyi (`surface-sunken`), aralarında 6 piksel;
-   hairline yok. Izgara: logo 36 · kimlik (esner) · sayılar · ok 14; ikinci
-   hatta kimlik sütunundan itibaren pay çubuğu, payın yüzdesi ve toplam K/Z.
-   Sayılar içerik boyunda; dar rayda kimlik kısalır (ad tek satırda
-   kırpılır), sayılar kırpılmaz. */
-.rows { display:flex; flex-direction:column; gap:6px; }
+/* ---- Pozisyonlar: düz liste ----
+   Satırlar arasında hairline (`line-soft`), zemin yok; hover'da
+   `primary-tint`. Izgara: logo 36 · kimlik (esner) · bugünün hapı · sayılar
+   · ok 14. Kimliğin ikinci satırı: pay karesi + pay yüzdesi + ad (ad tek
+   satırda kırpılır); sayılar ve hap içerik boyunda, kırpılmaz. Satırın iç
+   payı yatayda 8: hover zemini kenara yapışmasın, logo panel hizasından
+   8 piksel içeride (eksi payla geri çekilir). */
+.rows { display:flex; flex-direction:column; margin-inline:-8px; }
+.rowItem + .rowItem { border-top:1px solid var(--line-soft); }
 .rowItem[hidden] { display:none; }
 .row {
-  display:grid; grid-template-columns:36px minmax(0,1fr) max-content 14px;
-  grid-template-areas:"logo id fig caret" "logo share total caret";
-  column-gap:10px; row-gap:9px; align-items:center;
-  padding:11px 10px 11px 11px; border-radius:12px; background:var(--surface-sunken);
+  display:grid; grid-template-columns:36px minmax(0,1fr) max-content max-content 14px;
+  grid-template-areas:"logo id day fig caret";
+  column-gap:10px; align-items:center;
+  padding:10px 8px; border-radius:10px;
   transition:background-color 180ms var(--ease-brand);
 }
 .row:hover { background:var(--primary-tint); }
 .row:hover .symbol { color:var(--primary); }
 .row:active { scale:.992; }
 .row:focus-visible { outline:2px solid var(--line-focus); outline-offset:-2px; }
-.logo { grid-area:logo; align-self:start; }
-.identity { grid-area:id; display:flex; min-width:0; flex-direction:column; gap:1px; }
+.logo { grid-area:logo; }
+.identity { grid-area:id; display:flex; min-width:0; flex-direction:column; gap:2px; }
 .symbol { color:var(--text-strong); font-size:15px; font-weight:700; line-height:1.2; transition:color 180ms var(--ease-brand); }
-.name { overflow:hidden; color:var(--text-muted); font-size:var(--text-tiny); line-height:1.3; white-space:nowrap; text-overflow:ellipsis; }
-.figures { grid-area:fig; display:flex; flex-direction:column; align-items:flex-end; gap:3px; }
+.meta { display:flex; min-width:0; align-items:center; gap:6px; color:var(--text-muted); font-size:var(--text-tiny); line-height:1.3; }
+.share { flex:none; color:var(--text-body); font-weight:700; }
+.name { min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+/* Telefon kabında (< 440) ad düşer: kimlik sütunu ~70 piksel kalıyor ve ad
+   "NV…" diye iki harfe kırpılıyordu (390, ölçüldü). Sembol ve pay yeter. */
+@container (max-width:439px) { .name { display:none; } }
+/* 360'TA PAY TAŞMIYOR (28 Kasım, birleşik ölçüm): kimlik sütunu bugünkü hap,
+   değer ve ok arasında sıkışıp "%19" 3–9 piksel taşıyordu. Dar kapta ok
+   düşer (satırın tamamı zaten bağlantı) ve aralık 8'e iner. */
+@container (max-width:379px) {
+  .row { grid-template-columns:36px minmax(0,1fr) max-content max-content; grid-template-areas:"logo id day fig"; column-gap:8px; }
+  .caret { display:none; }
+}
+.day { grid-area:day; display:flex; }
+.figures { grid-area:fig; display:flex; flex-direction:column; align-items:flex-end; gap:2px; }
 .value { color:var(--text-strong); font-size:15px; font-weight:700; letter-spacing:-.02em; line-height:1.2; white-space:nowrap; }
+.total { display:inline-flex; align-items:baseline; gap:4px; font-size:var(--text-tiny); white-space:nowrap; }
+.totalLabel { color:var(--text-muted); font-size:var(--text-nano); font-weight:600; }
+.total b { font-weight:700; }
 /* Ok satırın tamamı bir bağlantı olduğunu söylüyor (telefonda hover yok);
    hover'da 3 piksel ileri (iç bağlantı oku, `.claude/rules/hareket.md`). */
 .caret {
@@ -96,12 +135,6 @@
   transition:translate 200ms var(--ease-brand), color 180ms var(--ease-brand);
 }
 .row:hover .caret { color:var(--primary); translate:3px 0; }
-.shareLine { grid-area:share; display:flex; min-width:0; align-items:center; gap:8px; }
-.share { flex:1 1 auto; min-width:24px; }
-.shareText { flex:none; min-width:30px; color:var(--text-body); font-size:var(--text-nano); font-weight:700; }
-.total { grid-area:total; justify-self:end; display:inline-flex; align-items:baseline; gap:4px; font-size:var(--text-tiny); white-space:nowrap; }
-.totalLabel { color:var(--text-muted); font-size:var(--text-nano); font-weight:600; }
-.total b { font-weight:700; }
 
 /* ---- Künye ---- */
 .notes { display:flex; flex-direction:column; gap:8px; border-top:1px solid var(--line); padding-top:12px; }
@@ -116,9 +149,13 @@
 .footLink svg { transition:translate 200ms var(--ease-brand); }
 .footLink:hover svg { translate:3px 0; }
 
-/* ---- Davet kartı (giriş yapmış, pozisyonu yok) ---- */
-.invite { display:flex; flex-direction:column; align-items:flex-start; gap:8px; }
-.inviteLane { display:block; width:100%; height:12px; margin-bottom:6px; border-radius:999px; border:1px dashed var(--line-strong); }
-.inviteTitle { color:var(--text-strong); font-size:15px; font-weight:700; }
-.inviteBody { color:var(--text-body); font-size:var(--text-small); line-height:1.55; }
-.inviteAction { margin-top:6px; }
+/* ---- Davet kartı (giriş yapmış, pozisyonu yok) ----
+   Kulvar (dolacak dağılım şeridi), tek cümle, tek buton. Geniş kapta
+   (≥ 560) cümle ile buton aynı hatta; dar kapta alt alta. */
+.invite { display:grid; grid-template-columns:minmax(0,1fr); justify-items:start; gap:12px; }
+.inviteLane { display:block; width:100%; height:12px; border-radius:999px; border:1px dashed var(--line-strong); }
+.inviteBody { color:var(--text-body); font-size:var(--text-small); line-height:1.55; text-wrap:pretty; }
+@container (min-width:560px) {
+  .invite { grid-template-columns:minmax(0,1fr) max-content; align-items:center; column-gap:20px; }
+  .inviteLane { grid-column:1 / -1; }
+}
