@@ -139,15 +139,35 @@ export function ThemeTreemap({
     <div className={styles.stage} data-draw>
       {LAYOUTS.map((layout) => {
         const weights = sized.map(({ row }) => row.marketCap!);
-        const minShare = (layout.min.w * layout.min.h) / (layout.box.w * layout.box.h);
-        const { kept, grouped } = splitSmall(weights, minShare);
-        const groupWeight = grouped.reduce((sum, i) => sum + weights[i], 0);
-        /* Grup karosu ağırlık dizisinin SONUNDA; `squarify` alanına göre
-           sıralayıp yerini kendisi seçiyor. */
-        const rects = squarify(
-          [...kept.map((i) => weights[i]), ...(grouped.length > 0 ? [groupWeight] : [])],
-          solo ? layout.soloAspect : layout.aspect,
-        );
+        /* İKİ KENAR DA EŞİĞİ GEÇER (28 Kasım, canlı ölçüm): eşik alan
+           olduğu için `squarify` ince uzun karo çıkarabiliyordu; Yarı
+           İletkenler'de 360'ta TXN ve AMAT 41 × 78 piksellik dokunma
+           hedefiydi. Karo herhangi bir kenarda eşiğin altına düşerse eşik
+           büyütülüp düzen yeniden kurulur (en çok altı tur; küçük üye
+           "Diğer N"e geçer). */
+        const aspect = solo ? layout.soloAspect : layout.aspect;
+        const build = (share: number) => {
+          const split = splitSmall(weights, share);
+          const groupWeight = split.grouped.reduce((sum, i) => sum + weights[i], 0);
+          /* Grup karosu ağırlık dizisinin SONUNDA; `squarify` alanına göre
+             sıralayıp yerini kendisi seçiyor. */
+          const placed = squarify(
+            [...split.kept.map((i) => weights[i]), ...(split.grouped.length > 0 ? [groupWeight] : [])],
+            aspect,
+          );
+          return { ...split, rects: placed };
+        };
+        let share = (layout.min.w * layout.min.h) / (layout.box.w * layout.box.h);
+        let laid = build(share);
+        for (let round = 0; round < 6; round++) {
+          const thin = laid.rects.some(
+            (rect) => (rect.w / 100) * layout.box.w < layout.min.w || (rect.h / 100) * layout.box.h < layout.min.h,
+          );
+          if (!thin) break;
+          share *= 1.4;
+          laid = build(share);
+        }
+        const { kept, grouped, rects } = laid;
         const rosterId = `theme-small-${layout.key}`;
         /* "Diğer N" karosu telefonda tabloya, geniş ekranda haritanın
            altındaki ad listesine götürür: telefonda liste basılmıyor

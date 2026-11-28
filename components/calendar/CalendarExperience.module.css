@@ -796,3 +796,8 @@ a.cell[aria-current="true"] .cellNum strong { color:var(--primary-ink); }
   .aheadHigh { row-gap:0; }
   .aheadHighItem { min-height:44px; align-items:center; }
 }
+
+/* TAKVİME EKLE TELEFONDA 44 (28 Kasım, canlı ölçüm): bağlantı 16 piksel
+   yüksekliğindeydi; `tap-44` alanı komşu satırlara biniyordu (390). Telefonda
+   bağlantının kendisi 44 piksel boy alır. */
+@media (max-width:639px) { .addCal { min-height:44px; } }

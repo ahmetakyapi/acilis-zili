@@ -443,8 +443,10 @@ export function RevenueColumns({
                        360'ta 5 → 0). Öngörü çipinin hücresi telefonda soldan dolgusuz
                        (`max-sm:pl-0`). Punto 12'nin altına inmez.
                        Canlı ölçüm (28 Kasım): Dell'de "+ %23,7" 360'ta 1,3
-                       piksel taşıyordu; ≤ 379'da harf aralığı −0,05em. */
-                    "numeral whitespace-nowrap rounded-xs px-1 text-nano font-bold leading-[18px] max-sm:px-0 max-sm:tracking-[-0.03em] max-[379px]:tracking-[-0.05em]",
+                       piksel taşıyordu (çip 44, sütun 41,5); harf aralığı
+                       yetmedi. ≤ 379'da ONDALIKSIZ yazılır ("+%24"); tam
+                       değer ekran okuyucuda ve geniş ekranda. */
+                    "numeral whitespace-nowrap rounded-xs px-1 text-nano font-bold leading-[18px] max-sm:px-0 max-sm:tracking-[-0.03em]",
                     bar.projected
                       ? "border border-dashed border-primary text-primary"
                       : change >= 0
@@ -452,7 +454,8 @@ export function RevenueColumns({
                         : "bg-down-wash text-down",
                   )}
                 >
-                  {formatPercent(change, locale, GROWTH_DIGITS)}
+                  <span className="max-[379px]:hidden">{formatPercent(change, locale, GROWTH_DIGITS)}</span>
+                  <span className="hidden max-[379px]:inline" aria-hidden>{formatPercent(change, locale, 0)}</span>
                 </span>
               )}
             </li>

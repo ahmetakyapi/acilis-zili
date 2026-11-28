@@ -61,7 +61,7 @@ export function ReleaseNote({ id, locale, labels }: { id: string; locale: Locale
 
   const text = state.note?.text[locale];
   return (
-    <div ref={ref} className={styles.note} data-failed={state.status === "failed" || undefined} aria-busy={state.status === "loading" || state.status === "idle"} aria-live="polite">
+    <div ref={ref} className={styles.note} data-failed={state.status === "failed" || undefined} data-idle={state.status === "idle" || undefined} aria-busy={state.status === "loading" || state.status === "idle"} aria-live="polite">
       {text ? (
         <>
           <p className={styles.noteSummary}>{text.summary}</p>
