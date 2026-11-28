@@ -1432,6 +1432,9 @@ const en: typeof tr = {
     fullStoryHint:
       "The summary here comes from the news provider; the rest of the article lives on the publisher's site",
     neutral: "Neutral",
+    olderMore: "Show {n} Older Stories",
+    olderMoreOne: "Show 1 Older Story",
+    olderLess: "Hide Older Stories",
   },
 
   brief: {
@@ -1503,6 +1506,7 @@ const en: typeof tr = {
     moreCompaniesMany: "+{count} More Companies",
     lastClose: "Last Close",
     sinceEvent: "Since The Event",
+    sinceEventNote: "Returns Since the Event",
     symbolPanelTitle: "Close-Up Pieces",
     symbolPanelAll: "All Pieces →",
     symbolPanelCountOne: "{count} Piece",

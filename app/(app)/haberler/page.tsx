@@ -9,6 +9,7 @@ import { isBot } from "@/lib/analytics";
 import { withTranslations } from "@/lib/translate";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { EmptyState, PageHeader } from "@/components/ui/primitives";
+import { FoldToggle } from "@/components/ui/FoldToggle";
 import { InkCanvas } from "@/components/ink/InkCanvas";
 import { NewsImage } from "@/components/news/NewsImage";
 import { NewsBriefingCard } from "@/components/news/NewsInsight";
@@ -152,6 +153,9 @@ function NewsSkeleton({ pulse }: { pulse: boolean }) {
   );
 }
 
+/** Katlamadan önce açık duran en az haber sayısı (manşet hariç). */
+const OPEN_STORIES = 20;
+
 type NewsRow = Awaited<ReturnType<typeof getLatestNews>>[number];
 type Names = Awaited<ReturnType<typeof getSymbolNames>>;
 
@@ -229,14 +233,53 @@ async function NewsList({ symbolFilter, briefing }: { symbolFilter: string | nul
   const [lead, ...rest] = items;
   const groups = groupByHour(rest, zone);
   const dayLabel = new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-US", { timeZone: "UTC", day: "numeric", month: "short" });
-  const card = { locale, logos, genericImages, mentions, dayChange, zone };
+
+  /* YÜZDE SAYFADA BİR KEZ (28 Kasım, Görsel Tur 7 — `.claude/rules/arayuz.md`
+     → "Yoğunluk ve tekrar"). Sembol rozeti son seansın yüzdesini taşıyordu
+     ve aynı sayı her kartta yineleniyordu: canlıda 60 haberin 17'sinde
+     "NVDA ▲%0,3" (1440'ta ilk ekranda dört kez). Yüzde artık sembolün
+     sayfadaki İLK geçişinde: şeritte yüzdesi basılan sembol kartlarda
+     yalnız adıyla, öteki sembol ilk kartında yüzdesiyle, sonra adıyla.
+     Sayı aynı seans kanıtından (`dayChange`); yalnız tekrarı kalktı. */
+  const shownPct = new Set<string>(
+    symbolFilter ? [] : pulse.top.map((entry) => entry.symbol).filter((symbol) => dayChange[symbol] !== undefined),
+  );
+  const pctFor = new Map<string, Set<string>>();
+  for (const item of [lead, ...groups.flatMap((group) => group.items)]) {
+    const own = new Set<string>();
+    for (const symbol of (mentions.get(item.id) ?? []).slice(0, 4)) {
+      if (dayChange[symbol] === undefined || shownPct.has(symbol)) continue;
+      shownPct.add(symbol);
+      own.add(symbol);
+    }
+    pctFor.set(item.id, own);
+  }
+  const card = { locale, logos, genericImages, mentions, dayChange, pctFor, zone };
+
+  /* AKIŞ KATLANIR (28 Kasım, Görsel Tur 7). 60 haber telefonda 14.003,
+     1440'ta 7.376 piksel ölçüldü (canlı). İlk saatler açık — en az
+     `OPEN_STORIES` haber dolana dek bütün saat grupları, grup bölünmez —,
+     eskisi aynı yerde açılan katlamada (`FoldToggle`, JS'siz). Sayıyı
+     anahtar söylüyor ("Daha Eski 39 Haberi Göster"). */
+  let foldFrom = groups.length;
+  for (let index = 0, opened = 0; index < groups.length; index += 1) {
+    if (opened >= OPEN_STORIES) {
+      foldFrom = index;
+      break;
+    }
+    opened += groups[index].items.length;
+  }
+  const foldedCount = groups.slice(foldFrom).reduce((sum, group) => sum + group.items.length, 0);
 
   return (
     <div className={feed.feed}>
       {!symbolFilter && (
         <NewsPulseStrip
           pulse={pulse}
-          sentence={pulseSentence(pulse, F)}
+          /* Cümle yalnız kapsamı söylüyor (28 Kasım, Görsel Tur 7): "En çok
+             NVDA (17), ANT (4) ve LLY (3)" kısmı hemen altındaki kartların
+             sayısını harfiyen yineliyordu. */
+          sentence={pulseSentence({ ...pulse, top: [] }, F)}
           names={logos}
           dayChange={dayChange}
           labels={F}
@@ -248,17 +291,27 @@ async function NewsList({ symbolFilter, briefing }: { symbolFilter: string | nul
         <NewsCard item={lead} lead {...card} />
       </ul>
       {groups.length > 0 && (
+        <FoldToggle
+          id="haber-eski"
+          hiddenCount={foldedCount}
+          narrow={false}
+          more={(foldedCount === 1 ? t.news.olderMoreOne : t.news.olderMore).replace("{n}", String(foldedCount))}
+          less={t.news.olderLess}
+        >
         <div className={feed.timeline} aria-label={F.timelineLabel} role="group" data-motion-stagger>
-          {groups.map((group) => {
+          {groups.map((group, index) => {
             const id = `saat-${group.key.replace(/[^0-9T]/g, "")}`;
             return (
-              <section key={group.key} aria-labelledby={id} className={feed.hour}>
+              <section key={group.key} aria-labelledby={id} className={feed.hour} data-fold={index >= foldFrom ? "" : undefined}>
                 <HourHead
                   id={id}
                   from={group.from}
                   to={group.to}
                   dayOffset={group.dayOffset}
                   dayLabel={dayLabel.format(new Date(`${group.day}T12:00:00Z`))}
+                  /* GÜN YALNIZ GÜNÜN İLK DURAĞINDA (28 Kasım, Görsel Tur 7):
+                     canlıda on bir saat başlığının on birinde "Dün" yazıyordu. */
+                  showDay={index === 0 || groups[index - 1].day !== group.day}
                   count={group.items.length}
                   labels={F}
                 />
@@ -269,6 +322,7 @@ async function NewsList({ symbolFilter, briefing }: { symbolFilter: string | nul
             );
           })}
         </div>
+        </FoldToggle>
       )}
     </div>
   );
@@ -282,6 +336,7 @@ function NewsCard({
   genericImages,
   mentions,
   dayChange,
+  pctFor,
   zone,
 }: {
   item: NewsRow;
@@ -291,6 +346,8 @@ function NewsCard({
   genericImages: Set<string>;
   mentions: Map<string, string[]>;
   dayChange: Record<string, number>;
+  /** Yüzdesi BU kartta basılacak semboller (sayfada ilk geçiş). */
+  pctFor: Map<string, Set<string>>;
   zone: string;
 }) {
   const shownSymbols = mentions.get(item.id) ?? [];
@@ -302,10 +359,37 @@ function NewsCard({
   const imageUrl = item.imageUrl && !genericImages.has(item.imageUrl) ? item.imageUrl : null;
   const hasVisual = Boolean(imageUrl || logoUrl);
   const Title = lead ? "h2" : "h3";
+  const summaryText = locale === "tr" && item.summaryTr ? item.summaryTr : item.summary;
+  const summaryLang = locale === "tr" && !item.summaryTr ? "en" : undefined;
+  const meta = (
+    <p className={styles.meta}>
+      {item.source && <span className={feed.source}>{item.source}</span>}
+      {item.source && <span aria-hidden>·</span>}
+      <time dateTime={item.publishedAt.toISOString()} className={feed.clock}>
+        {formatInZone(item.publishedAt, zone)}
+      </time>
+      {lead && (
+        <>
+          <span aria-hidden>·</span>
+          <span>{titleCaseLabel(timeAgo(item.publishedAt, locale), locale)}</span>
+        </>
+      )}
+      {shownSymbols.length > 0 && (
+        <span className={feed.symbols}>
+          {shownSymbols.slice(0, 4).map((sym) => (
+            <span key={sym} className={feed.sym}>
+              <span className={feed.symName}>{sym}</span>
+              {pctFor.get(item.id)?.has(sym) && <DirectionFigure pct={dayChange[sym]} locale={locale} />}
+            </span>
+          ))}
+        </span>
+      )}
+    </p>
+  );
   return (
     <li className={lead ? `${styles.cell} ${styles.lead}` : styles.cell}>
       <Link href={`/haberler/${item.id}`} prefetch={false} className={styles.row}>
-        <div className={styles.copy}>
+        <div className={styles.copy} data-spot={lead && summaryText ? "" : undefined}>
           {/* ÇEVRİLMEMİŞ SATIR KENDİ DİLİNİ TAŞIR. Türkçe sayfada çevirisi
               henüz gelmemiş haber orijinal İngilizce başlığıyla görünüyor
               (çeviri cron'da ve sağlayıcı anahtarı yoksa atlanıyor —
@@ -322,32 +406,27 @@ function NewsCard({
               paylaşılıyor (CSS `.list`/`.cell` alt ızgarası); bir haberde
               özet hiç basılmazsa onun künye satırı bir satır yukarı çıkar ve
               yan yana duran iki haber aynı hattı paylaşmaz. */}
-          <p lang={locale === "tr" && !item.summaryTr ? "en" : undefined} className={styles.summary}>
-            {locale === "tr" && item.summaryTr ? item.summaryTr : item.summary}
-          </p>
-          <p className={styles.meta}>
-            {item.source && <span className={feed.source}>{item.source}</span>}
-            {item.source && <span aria-hidden>·</span>}
-            <time dateTime={item.publishedAt.toISOString()} className={feed.clock}>
-              {formatInZone(item.publishedAt, zone)}
-            </time>
-            {lead && (
-              <>
-                <span aria-hidden>·</span>
-                <span>{titleCaseLabel(timeAgo(item.publishedAt, locale), locale)}</span>
-              </>
-            )}
-            {shownSymbols.length > 0 && (
-              <span className={feed.symbols}>
-                {shownSymbols.slice(0, 4).map((sym) => (
-                  <span key={sym} className={feed.sym}>
-                    <span className={feed.symName}>{sym}</span>
-                    <DirectionFigure pct={dayChange[sym]} locale={locale} />
-                  </span>
-                ))}
-              </span>
-            )}
-          </p>
+          {lead && summaryText ? (
+            /* MANŞETİN SPOTU TEK KUTU (28 Kasım, Görsel Tur 7). ≥1024'te
+               başlık solda, özet ve künye sağda iki ayrı ızgara satırıydı;
+               Chrome özetin (`line-clamp`) payını kısa sayıp künyeyi özetin
+               ikinci satırının ÜSTÜNE bastı (canlı 1440, iki satırlık
+               başlıkta: özet 565–614, künye 594'te; 20 piksel çakışma).
+               Özet ve künye artık tek sarmalayıcıda alt alta, ızgarada tek
+               hücre. Özeti olmayan manşette sarmalayıcı yok: künye başlığın
+               altında, tek kolon (`data-spot` yok). */
+            <div className={styles.spot}>
+              <p lang={summaryLang} className={styles.summary}>{summaryText}</p>
+              {meta}
+            </div>
+          ) : lead ? (
+            meta
+          ) : (
+            <>
+              <p lang={summaryLang} className={styles.summary}>{summaryText}</p>
+              {meta}
+            </>
+          )}
         </div>
         {/* Mobilde de görünür: küçük resim listeyi taranabilir yapan asıl
             şey. Görseli ya da doğrulanmış konu logosu olmayan haber düz

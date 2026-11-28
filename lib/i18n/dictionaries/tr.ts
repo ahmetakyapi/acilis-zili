@@ -1841,6 +1841,11 @@ const tr = {
     fullStoryHint:
       "Burada gördüğün özet, haber sağlayıcısından geliyor; metnin devamı yayıncının sitesinde",
     neutral: "Nötr",
+    /* Akışın katlaması (28 Kasım, Görsel Tur 7): ilk saatler açık, eskisi
+       yerinde açılır. Sayıyı anahtar söyler. */
+    olderMore: "Daha Eski {n} Haberi Göster",
+    olderMoreOne: "Daha Eski 1 Haberi Göster",
+    olderLess: "Eski Haberleri Gizle",
   },
 
   brief: {
@@ -1937,6 +1942,9 @@ const tr = {
     moreCompaniesMany: "+{count} Şirket Daha",
     lastClose: "Son Kapanış",
     sinceEvent: "Olaydan Bugüne",
+    /* Ay başlığında BİR KEZ (28 Kasım, Görsel Tur 7): kart dibindeki
+       rakamın künyesi her kartta "NVDA · Olaydan Bugüne" diye yineleniyordu. */
+    sinceEventNote: "Yüzdeler Olaydan Bugüne",
     /* Hisse sayfasındaki blok. Kardeş panelle (analysis.symbolPanelTitle)
        aynı kural: şirketin içindesin, adını başlıkta tekrar etme. Ama tür
        adıyla söylensin — yalın "Mercek" bloğun ne listelediğini

@@ -47,15 +47,27 @@
    ~520 piksel (%40) boş. Şimdi (≥1024) metin kolonu ikiye ayrılıyor:
    solda başlık, sağda özet ve künye (gazete manşeti: başlık | spot). Özeti
    olmayan haberde tek kolon ve başlık tam genişlik. Küçük resim varsa
-   yerinde, en sağda. Ölçüm dosyanın sonunda. */
+   yerinde, en sağda. Ölçüm dosyanın sonunda.
+   28 Kasım 2026 (Görsel Tur 7): özet ve künye TEK hücrede (`.spot`,
+   gerekçe sayfadaki NewsCard). Önce sağ kolonda iki ayrı ızgara satırıydı
+   ve iki satırlık başlıkta künye özetin üstüne biniyordu; `:has()` ile
+   yazılan özetsiz dal da kalktı (sayfa `data-spot` basıyor). */
+.spot { min-width:0; }
 @media (min-width:1024px) {
-  .list > li.lead.cell > .row > .copy { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); column-gap:40px; align-items:start; }
-  .list > li.lead .title { grid-row:1 / span 2; max-width:none; }
-  .list > li.lead .summary { grid-column:2; margin-top:4px; max-width:none; -webkit-line-clamp:4; }
-  .list > li.lead .meta { grid-column:2; }
-  .list > li.lead.cell > .row > .copy:has(> .summary:empty) { grid-template-columns:minmax(0,1fr); }
-  .list > li.lead.cell > .row > .copy:has(> .summary:empty) > * { grid-column:1; grid-row:auto; }
+  .list > li.lead.cell > .row > .copy[data-spot] { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); column-gap:40px; align-items:start; }
+  .list > li.lead .spot .summary { margin-top:4px; max-width:none; -webkit-line-clamp:4; }
+  .list > li.lead .copy[data-spot] .title { max-width:none; }
   .list > li.lead .row { align-items:flex-start; min-height:0; }
+}
+/* SATIRDA YALNIZ KALAN HABER (28 Kasım 2026, Görsel Tur 7). Saat
+   grubunda tek sayıda haber varsa son haber sol kolonda tek kalıyor ve
+   sağ hücrede kıl çizgi kesiliyordu (canlı 1440: on bir grubun yedisinde
+   sağ yarı çizgisiz, ~580 piksel). Son tek haber artık satırı kaplıyor —
+   çizgi boydan boya — ama içeriği sol kolon eninde kalıyor; okuma ritmi
+   ve küçük resmin yeri komşularıyla aynı. */
+@media (min-width:768px) {
+  .list > li.cell:not(.lead):last-child:nth-child(odd) { grid-column:1 / -1; }
+  .list > li.cell:not(.lead):last-child:nth-child(odd) > .row { width:calc(50% - 12px); }
 }
 .row:focus-visible { outline:2px solid var(--line-focus); outline-offset:4px; }
 .detail { display:flex; flex-direction:column; gap:24px; max-width:760px; width:100%; margin-inline:auto; }

@@ -101,6 +101,7 @@ export function HourHead({
   to,
   dayOffset,
   dayLabel,
+  showDay = true,
   count,
   labels,
 }: {
@@ -109,6 +110,9 @@ export function HourHead({
   to: string | null;
   dayOffset: number;
   dayLabel: string;
+  /** Gün adı yalnız günün ilk durağında (28 Kasım, Görsel Tur 7); ötekilerde
+   *  ekran okuyucuya kalır, gözden kalkar. */
+  showDay?: boolean;
   count: number;
   labels: L;
 }) {
@@ -119,7 +123,7 @@ export function HourHead({
         {from}
         {to && <span className={feed.hourTo}>-{to}</span>}
       </span>
-      <span className={feed.hourDay}>{day}</span>
+      <span className={showDay ? feed.hourDay : "sr-only"}>{day}</span>
       <span className={feed.hourCount}>
         {count === 1 ? labels.storyCountOne : labels.storyCount.replace("{n}", String(count))}
       </span>

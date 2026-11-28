@@ -4,6 +4,9 @@
    markanın YUMUŞAK mavisi (`--primary-faint`; doygun mavi yalnız etkileşimde). Giriş bir kez, `--ease-brand`; hareketi azaltana son kare. */
 
 .feed { display: flex; flex-direction: column; gap: var(--page-section-gap, 20px); min-width: 0; }
+/* Akışın katlama anahtarı (28 Kasım, Görsel Tur 7; `FoldToggle`): ≥1024'te
+   saat sütunu (104) + aralık (28) kadar içeride, kartların sol hattında. */
+@media (min-width: 64rem) { .feed { --fold-inset: 132px 0; } }
 
 /* ---- Tepe cümlesi + konuşulan şirketler ---- */
 /* SIKI (25 Ekim, ikinci tur — sahibinin isteği: "kaydırılmadan da

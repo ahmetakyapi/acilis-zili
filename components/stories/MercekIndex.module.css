@@ -165,6 +165,20 @@
 /* Başlık degrade için 0,12em yukarı açılıp geri kalkıyor; yanındaki sayı
    aynı payı kalkmazsa 2-3 piksel aşağıda durur (CLAUDE.md, görsel dil). */
 .monthCount { margin-left:auto; translate:0 calc(22px * -.12); font-size:13px; font-weight:400; color:var(--text-muted); white-space:nowrap; }
+/* Kart dibindeki yüzdenin künyesi, ayda bir kez (28 Kasım, Görsel Tur 7;
+   gerekçe MercekIndex.tsx → ArchiveCard). Geniş ekranda sayının yanında,
+   aynı hatta. Telefonda satıra sığmıyor (başlık + şerit + sayı 354'lük
+   satırı dolduruyor; ilk denemede "Kasım 2026" iki satıra kırıldı):
+   orada başlık satırının ALTINA iner, kendi satırında. */
+.monthNote { display:inline-flex; gap:6px; translate:0 calc(22px * -.12); font-size:13px; color:var(--text-muted); white-space:nowrap; }
+.monthCount:has(+ .monthNote) { margin-right:-10px; }
+@media(max-width:639px) {
+  .monthHead { flex-wrap:wrap; row-gap:4px; }
+  .monthTitle { white-space:nowrap; }
+  .monthNote { flex-basis:100%; translate:none; font-size:12px; }
+  .monthNote > [aria-hidden] { display:none; }
+  .monthCount:has(+ .monthNote) { margin-right:0; }
+}
 
 /* AYIN RİTMİ (10 Kasım 2026; gerekçe MercekIndex.tsx → MonthStrip). Tik 3,
    aralık 3: 31 gün 183 piksel. Boş gün 3 piksellik nokta (`--line-strong`),
@@ -369,13 +383,19 @@
    (`--sig-*`): 96 piksellik minyatür ~210 piksellik kutuda ortada küçük
    kalıyordu (üstünde ve altında ~55 piksel boş). Çubuk satırları 13 punto
    ve 10 piksel aralıklı, rakam 24 punto, çizgi 72 piksel. Şeridi olmayan
-   kart yine dikey ama satırı kaplar (yanında boş yuva kalmaz). */
+   kart yine dikey ama satırı kaplar (yanında boş yuva kalmaz).
+
+   28 Kasım 2026 (Görsel Tur 7): yatay kartın gömük kutusu kolonu boydan
+   boya kaplıyor (`align-self:stretch`, içerik dikeyde ortada). Önce
+   kutu içeriği kadardı ve ortalanıyordu: iki karolu "Sayılarla" kutusu
+   canlı 1440'ta 270'lik kartta 120 piksel, üstünde ve altında ~75'er
+   piksel boş kart yüzeyi; kutu kartın içinde yüzüyordu. */
 @media (min-width:640px) and (max-width:1179px) {
   .grid > .card:is([data-feature], :nth-child(2n):last-child) { grid-column:1/-1; }
   .grid > .card:is([data-feature], :nth-child(2n):last-child):has(> .cardBand) { display:grid; grid-row:auto; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; }
   .grid > .card:is([data-feature], :nth-child(2n):last-child):has(> .cardBand) > .cardBody { grid-column:1; grid-row:1; padding:24px 28px 0; }
   .grid > .card:is([data-feature], :nth-child(2n):last-child):has(> .cardBand) > .cardFoot { grid-column:1; grid-row:2; margin:18px 28px 0; }
-  .grid > .card:is([data-feature], :nth-child(2n):last-child):has(> .cardBand) > .cardBand { grid-column:2; grid-row:1/-1; align-self:center; flex-direction:column; align-items:flex-start; justify-content:space-between; gap:18px; margin:16px 16px 16px 0; padding:20px 22px; }
+  .grid > .card:is([data-feature], :nth-child(2n):last-child):has(> .cardBand) > .cardBand { grid-column:2; grid-row:1/-1; align-self:stretch; flex-direction:column; align-items:flex-start; justify-content:center; gap:18px; margin:16px 16px 16px 0; padding:20px 22px; }
   .grid > .card:is([data-feature], :nth-child(2n):last-child):has(> .cardBand) > .cardBand[data-signature] { display:flex; justify-content:center; align-items:stretch; --sig-h:auto; --sig-gap:14px; --sig-gap-bars:12px; --sig-row-gap:10px; --sig-lane-gap:4px; --sig-name:13px; --sig-caption:13px; --sig-value:24px; --sig-line-h:72px; }
   .grid > .card:is([data-feature], :nth-child(2n):last-child):has(> .cardBand) > .cardBand .reading { align-items:flex-start; text-align:left; }
   .grid > .card:is([data-feature], :nth-child(2n):last-child):has(> .cardBand) > .cardBand .readingValue { font-size:28px; }
@@ -386,7 +406,7 @@
   .grid > .card:is([data-feature], :nth-child(3n+2):last-child):has(> .cardBand) { display:grid; grid-row:auto; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; }
   .grid > .card:is([data-feature], :nth-child(3n+2):last-child):has(> .cardBand) > .cardBody { grid-column:1; grid-row:1; padding:26px 28px 0; }
   .grid > .card:is([data-feature], :nth-child(3n+2):last-child):has(> .cardBand) > .cardFoot { grid-column:1; grid-row:2; margin:18px 28px 0; }
-  .grid > .card:is([data-feature], :nth-child(3n+2):last-child):has(> .cardBand) > .cardBand { grid-column:2; grid-row:1/-1; align-self:center; flex-direction:column; align-items:flex-start; justify-content:space-between; gap:18px; margin:16px 16px 16px 0; padding:22px 24px; }
+  .grid > .card:is([data-feature], :nth-child(3n+2):last-child):has(> .cardBand) > .cardBand { grid-column:2; grid-row:1/-1; align-self:stretch; flex-direction:column; align-items:flex-start; justify-content:center; gap:18px; margin:16px 16px 16px 0; padding:22px 24px; }
   .grid > .card:is([data-feature], :nth-child(3n+2):last-child):has(> .cardBand) > .cardBand[data-signature] { display:flex; justify-content:center; align-items:stretch; --sig-h:auto; --sig-gap:14px; --sig-gap-bars:12px; --sig-row-gap:10px; --sig-lane-gap:4px; --sig-name:13px; --sig-caption:13px; --sig-value:24px; --sig-line-h:72px; }
   .grid > .card:is([data-feature], :nth-child(3n+2):last-child):has(> .cardBand) > .cardBand .reading { align-items:flex-start; text-align:left; }
   .grid > .card:is([data-feature], :nth-child(3n+2):last-child):has(> .cardBand) > .cardBand .readingValue { font-size:28px; }

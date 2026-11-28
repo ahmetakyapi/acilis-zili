@@ -334,6 +334,9 @@ export function ArchiveMonths({
     <div className={styles.archive}>
       {months.map((month) => {
         const label = monthLabel(month.key, locale);
+        /* Ayın kartlarından biri "olaydan bugüne" getirisi basıyorsa ölçünün
+           adı başlıkta bir kez (kart künyesinden taşındı, ArchiveCard). */
+        const hasSince = month.stories.some((story) => castOf(story)[0]?.sinceEvent != null);
         return (
           <section key={month.key} className={styles.month} aria-labelledby={`ay-${month.key}`}>
             <div className={styles.monthHead}>
@@ -352,6 +355,12 @@ export function ArchiveMonths({
                   t.stories.symbolPanelCountMany,
                 ).replace("{count}", String(month.stories.length))}
               </span>
+              {hasSince && (
+                <span className={styles.monthNote}>
+                  <span aria-hidden className={styles.metaDot}>·</span>
+                  {t.stories.sinceEventNote}
+                </span>
+              )}
             </div>
             <div className={styles.grid} data-motion-stagger>
               {month.stories.map((story, index) => (
@@ -437,11 +446,16 @@ function ArchiveCard({
   const reading =
     lead && (lead.sinceEvent !== null || lead.lastClose) ? (
       <span className={styles.reading}>
+        {/* KÜNYE AY BAŞLIĞINDA BİR KEZ (28 Kasım, Görsel Tur 7 —
+            `.claude/rules/arayuz.md` → "Yoğunluk ve tekrar"). "NVDA · Olaydan
+            Bugüne" canlıda 24 kartın 21'inde aynı kelimelerle yineleniyordu;
+            ölçünün adı artık ay başlığının sağında ("Yüzdeler Olaydan
+            Bugüne"), kartta yalnız sembol. Kapanış fiyatına düşen kart
+            tarihini yine kendisi söylüyor (o ayrı bir ölçü). */}
         <span className={styles.readingCaption}>
-          {lead.symbol} ·{" "}
           {lead.sinceEvent !== null
-            ? t.stories.sinceEvent
-            : t.stories.closeOn.replace("{date}", formatEtDateCompact(lead.lastClose!.date, locale))}
+            ? lead.symbol
+            : `${lead.symbol} · ${t.stories.closeOn.replace("{date}", formatEtDateCompact(lead.lastClose!.date, locale))}`}
         </span>
         <span
           className={cn(
