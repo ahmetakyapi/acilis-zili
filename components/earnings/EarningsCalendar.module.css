@@ -112,8 +112,11 @@
    iniyor; öndeki 22 piksellik "25,4 Mr $" 94 istiyor ve komşu sütuna 9
    piksel taşıyordu (`olc.mjs`, `/bilancolar` 360, hafta sonu görünümü, 8
    öğe). Sütun değerin eni kadar, aradaki boşluk eşit dağılır; etiket
-   gerekirse sarar. Ölçüm: taşan 8 → 0. */
-@media(max-width:379px) {
+   gerekirse sarar. Ölçüm: taşan 8 → 0.
+   379 → 439 (28 Kasım, canlı ölçüm): gerçek veride 390'da da "Piyasa
+   Değeri · 96,3 Mn $" 3,4, "Gelir Beklentisi · 94,7 Mn $" 1,4 piksel
+   taşıyordu (sahte veride sığıyordu). */
+@media(max-width:439px) {
   .heroFigures { grid-template-columns:repeat(3,auto); justify-content:space-between; column-gap:10px; }
 }
 .heroCard > .voteRow { grid-column:1 / -1; }

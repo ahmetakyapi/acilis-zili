@@ -616,14 +616,6 @@
   .readoutLinks > .readoutButton { flex: 1 1 0; justify-content: center; min-height: 44px; }
   .squares[data-size="md"] { width: 88px; }
 }
-/* TELEFONDA ÜÇ KARO ALT ALTA (28 Kasım, canlı ölçüm): 390'da üç karo yan
-   yanayken içerik 75 piksel kalıyor, "Piyasa Değeri" sözcüğü sığmıyordu
-   (3,4 px; satıra kırmak yetmedi, sözcük bölünmez). < 480'de her bilgi tam
-   genişlik satır: etiket solda, değer sağda aynı hatta. */
-@media (max-width: 479px) {
-  .readoutFacts { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); gap: 4px; }
-  .readoutFacts > div { flex-direction: row; align-items: baseline; justify-content: space-between; }
-}
 @media (max-width: 379px) {
   .readoutFacts > div { padding-inline: 8px; }
   .readoutFacts dd { font-size: 14.5px; }
