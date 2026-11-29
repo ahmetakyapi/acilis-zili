@@ -242,7 +242,7 @@ export default async function SettingsPage() {
           </p>
           <Link
             href="/kvkk"
-            className="inline-flex w-fit items-center gap-2 text-base font-semibold text-primary transition-colors hover:text-primary-hover"
+            className="tap-44 inline-flex w-fit items-center gap-2 text-base font-semibold text-primary transition-colors hover:text-primary-hover"
           >
             <ShieldCheck weight="duotone" size={16} />
             {t.settings.privacyLink}

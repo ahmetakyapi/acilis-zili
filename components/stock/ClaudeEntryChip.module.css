@@ -71,4 +71,7 @@
   .chip { gap: 4px; padding: 0 8px 0 7px; }
   .createLong { display: none; }
   .createShort { display: inline; }
+  /* Rapor kolu NVDA 360'ta 2,1 piksel taşıyordu (29 Kasım birleşik ölçüm):
+     yıldız düşer, "Claude · TUT" kalır; erişilebilir ad aynı. */
+  .chip[data-verdict] .spark { display: none; }
 }
