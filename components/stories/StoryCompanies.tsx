@@ -2,31 +2,35 @@ import { cache } from "react";
 /* `LocaleLink`: çıplak `next/link` /en/mercek'te şirket adreslerini öneksiz
    basıyordu — halka arz takvimindeki hatanın aynısı. */
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
+import { ArrowUpRight, ChartLineUp } from "@phosphor-icons/react/dist/ssr";
 import styles from "./StoryDetail.module.css";
-import { ScaleBar } from "@/components/markets/CompareScale";
-import { LogoTile, ChangePill } from "@/components/ui/primitives";
+import { LogoTile } from "@/components/ui/primitives";
 import { getStatus, getSymbolNames } from "@/lib/data";
 import type { Dictionary, Locale } from "@/lib/i18n";
+import { logoSrc } from "@/lib/logos";
 import { getChartBarsMulti } from "@/lib/providers";
-import { storySinceEvent, type StoryClose } from "@/lib/story-market";
-import {
-  cn,
-  directionOf,
-  directionText,
-  formatEtDateCompact,
-  formatPercent,
-  formatPrice,
-} from "@/lib/utils";
+import { storySinceEvent } from "@/lib/story-market";
+import { cn, directionOf, directionText, formatEtDateCompact, formatPercent } from "@/lib/utils";
 
 /* --------------------------------------------------------------------------
    Yazıda geçen şirketler — gövdenin sonunda, olaydan bugüne getirileriyle.
 
-   İKİ AŞAMA. Adlar ve logolar kapağın zaten sorduğu `getSymbolNames`
-   anahtarından geliyor (istek içi önbellek, ek tur yok) ve HEMEN basılıyor;
-   getiriler bir yıllık günlük barlardan hesaplanıyor ve `Suspense` ile akıyor.
-   Yedek aynı satırları değersiz basıyor: satır yüksekliği sabit (44), değer
-   geldiğinde hiçbir şey kaymıyor ve sağlayıcı yavaşsa bile şirket
-   bağlantıları ekranda.
+   DEĞİŞTİ (29 Kasım 2026, Görsel Tur 9b; sahibinin onayı: "kalksın ve
+   sadeleşsin"): şirketler artık TEK YERDE, kapağın dibindeki kadro
+   şeridinde. Kapakta logolu çipler (gezinme), gövdenin sonunda aynı
+   şirketlerin logolu listesi ("olaydan bugüne" getiri + çizgi) duruyordu:
+   aynı logo, sembol ve ad iki kez. Çip artık getiriyi de taşıyor
+   (logo + sembol + olaydan bugüne yüzde, altında ad), gövde sonundaki
+   kart kalktı. Okur şirketleri ve "peki sonra ne oldu" cevabını ilk
+   ekranda görüyor; Mercek dizinindeki kartın dibi de aynı çifti basıyor
+   (logo + yüzde, `MercekIndex.tsx` → `footPair`). Çizgi (`ScaleBar`)
+   düştü: kayan bir çip şeridinde ölçek okunmuyordu; rakam yön renginde.
+
+   İKİ AŞAMA (aynen geçerli). Adlar ve logolar kapağın zaten sorduğu
+   `getSymbolNames` anahtarından geliyor (istek içi önbellek, ek tur yok)
+   ve HEMEN basılıyor; getiriler bir yıllık günlük barlardan hesaplanıyor
+   ve `Suspense` ile akıyor. Yedek aynı çipleri değersiz basıyor; yüzde
+   sembolün satırına giriyor, çip boyu değişmiyor, şerit kaymıyor.
 
    NEDEN GÜNCEL YÜZDE DEĞİL. Yazı olay gününün rakamlarını basıyor (Intel
    +%12,53). Yanına bugünün yüzdesini koymak aynı şirketin iki farklı
@@ -41,29 +45,21 @@ import {
    rakamdan farklı olabilir — o fark künyede yazılı.
    -------------------------------------------------------------------------- */
 
-/** Bloğun en çok gösterdiği şirket; artanı sayıyla söylenir. */
-const COMPANIES_MAX = 6;
+/** Getirisi hesaplanan en çok şirket; fazlası çipte yalnız adıyla durur. */
+const COMPANIES_MAX = 8;
 
-type CompanyValue =
-  | { kind: "since"; pct: number; close: StoryClose }
-  | { kind: "close"; close: StoryClose };
-
-type CompanyRow = {
+type CastRow = {
   symbol: string;
   name: string | null;
   logoUrl: string | null;
-  value: CompanyValue | null;
+  /** Olaydan bugüne getiri ve hangi kapanışa kadar sayıldığı. */
+  since: { pct: number; date: string } | null;
 };
 
-type Labels = Pick<
-  Dictionary["stories"],
-  "relatedSymbols" | "sinceEvent" | "lastClose" | "closeOn" | "moreCompaniesMany"
->;
+type Labels = Pick<Dictionary["stories"], "relatedSymbols" | "sinceEvent" | "closeOn">;
 
-/* İSTEK İÇİNDE TEK ÇEKİM. `getChartBarsMulti` `cache()`li değil; blok
-   akış yedeğiyle birlikte ya da ileride ikinci bir yerde çizilirse
-   sağlayıcıya ikinci kez gitmesin. Anahtar sıralı sembol dizesi; `status`
-   `cache()`li `getStatus`in aynı nesnesi. */
+/* İSTEK İÇİNDE TEK ÇEKİM. `getChartBarsMulti` `cache()`li değil; anahtar
+   sıralı sembol dizesi; `status` `cache()`li `getStatus`in aynı nesnesi. */
 const companyBars = cache((key: string, status: Awaited<ReturnType<typeof getStatus>>) =>
   getChartBarsMulti(key.split(","), "1Y", status).catch(
     () => ({}) as Awaited<ReturnType<typeof getChartBarsMulti>>,
@@ -71,16 +67,16 @@ const companyBars = cache((key: string, status: Awaited<ReturnType<typeof getSta
 );
 
 /** Adlar ve logolar — akış beklenirken de, akıştan sonra da aynı kaynak. */
-async function namedRows(symbols: string[]): Promise<Omit<CompanyRow, "value">[]> {
+async function namedRows(symbols: string[]): Promise<Omit<CastRow, "since">[]> {
   const meta = await getSymbolNames(symbols);
-  return symbols.slice(0, COMPANIES_MAX).map((symbol) => ({
+  return symbols.map((symbol) => ({
     symbol,
     name: meta[symbol]?.name ?? null,
     logoUrl: meta[symbol]?.logoUrl ?? null,
   }));
 }
 
-export async function StoryCompanies({
+export async function CoverCast({
   symbols,
   eventDate,
   locale,
@@ -98,24 +94,17 @@ export async function StoryCompanies({
   /* Kural `storySinceEvent`te (lib/story-market): tamamlanmış son
      kapanışa kadar, ilk olay sonrası kapanıştan önce sayı yok — liste ve
      şirket sayfası da aynı fonksiyonu okuyor. Ölçülen çelişkiler orada. */
-  const withValues: CompanyRow[] = rows.map((row) => {
+  const withValues: CastRow[] = rows.map((row) => {
+    if (!shown.includes(row.symbol)) return { ...row, since: null };
     const { pct, close } = storySinceEvent(bars[row.symbol], eventDate, status);
-    if (!close || pct === null) return { ...row, value: null };
-    return { ...row, value: { kind: "since", pct, close } };
+    return { ...row, since: close && pct !== null ? { pct, date: close.date } : null };
   });
 
-  return (
-    <CompaniesView
-      rows={withValues}
-      total={symbols.length}
-      locale={locale}
-      labels={labels}
-    />
-  );
+  return <CastView rows={withValues} locale={locale} labels={labels} />;
 }
 
-/** Akış beklenirken: aynı satırlar, değer yok. */
-export async function StoryCompaniesFallback({
+/** Akış beklenirken: aynı çipler, değer yok. */
+export async function CoverCastFallback({
   symbols,
   locale,
   labels,
@@ -125,135 +114,91 @@ export async function StoryCompaniesFallback({
   labels: Labels;
 }) {
   const rows = await namedRows(symbols);
-  return (
-    <CompaniesView
-      rows={rows.map((row) => ({ ...row, value: null }))}
-      total={symbols.length}
-      locale={locale}
-      labels={labels}
-      pending
-    />
-  );
+  return <CastView rows={rows.map((row) => ({ ...row, since: null }))} locale={locale} labels={labels} pending />;
 }
 
-function CompaniesView({
+function CastView({
   rows,
-  total,
   locale,
   labels,
   pending = false,
 }: {
-  rows: CompanyRow[];
-  total: number;
+  rows: CastRow[];
   locale: Locale;
   labels: Labels;
   pending?: boolean;
 }) {
-  const valued = rows.filter((row) => row.value !== null);
-  const allClose = valued.length > 0 && valued.every((row) => row.value?.kind === "close");
-  /* Künyenin günü: satırların en yeni kapanışı. Bir sembolün kapanışı
-     ötekilerden eskiyse (işlem görmediği bir gün) o satır kendi gününü
-     değerin altına yazıyor. */
-  const stampDate = valued.reduce<string | null>(
-    (latest, row) =>
-      row.value && (!latest || row.value.close.date > latest) ? row.value.close.date : latest,
+  /* Künyenin günü: çiplerin en yeni kapanışı. Bir sembolün kapanışı
+     ötekilerden eskiyse (işlem görmediği bir gün) o çip kendi gününü
+     `title` ile söylüyor; künye bir kez, şeridin başında. */
+  const stampDate = rows.reduce<string | null>(
+    (latest, row) => (row.since && (!latest || row.since.date > latest) ? row.since.date : latest),
     null,
   );
-  /* YÜZDE BİR DE ÇİZGİ (25 Ekim). Beş şirketin "olaydan bugüne"si yan
-     yana ama yalnız rakamdı; "hangisi en çok düştü" sorusu basamak
-     okuyarak cevaplanıyordu (CLAUDE.md: karşılaştırılan büyüklük bir de
-     çizgi olarak okunur). Ölçek bloğun en büyük mutlak yüzdesi, renk
-     yalnız işaretten (`ScaleBar` `signal`). Son kapanış satırlarında çubuk
-     YOK: farklı hisselerin fiyatı karşılaştırılabilir bir ölçü değil. */
-  const sinceValues = valued.flatMap((row) => (row.value?.kind === "since" ? [row.value.pct] : []));
-  const maxAbs = Math.max(0, ...sinceValues.map(Math.abs));
-  const signed = sinceValues.some((pct) => pct < 0) && sinceValues.some((pct) => pct > 0);
-  const rest = total - rows.length;
-  /* Hiç değer yoksa künye bir ölçü ADI da yazmıyor ("Olaydan Bugüne"
-     boş bir sütunun başlığı olurdu); yer tutucu iki satır yüksekliği
-     koruyor, akış gelince başlık uzamıyor. */
-  const blankStamp = !pending && valued.length === 0;
-
-  /* HİÇ DEĞER YOKSA KART HİÇ BASILMAZ (10 Kasım 2026). Olay günü yazılan
-     yazıda henüz olay sonrası kapanış yok; kart o gün yalnız logo + ad
-     basıyordu: kapağın şirket çiplerinin birebir tekrarı ve sağında ~800
-     piksel boş alan (canlı 1440, softbank yazısı: 290 piksellik kart, beş
-     satır, sıfır rakam). Şirket bağlantıları kapağın kadro şeridinde zaten
-     duruyor; ilk kapanıştan sonra kart getirileriyle geri geliyor. Boş
-     kalan kabı sayfa gizliyor (`.companiesInline`, StoryDetail.module.css).
-     Akış yedeği (`pending`) satırları basmaya devam ediyor. */
-  if (blankStamp) return null;
 
   return (
-    <section className={styles.companies} aria-busy={pending || undefined}>
-      <div className={styles.companiesHead}>
-        <p className={styles.companiesTitle}>{labels.relatedSymbols}</p>
-        <p className={styles.companiesStamp}>
-          <span>{blankStamp ? "\u00a0" : allClose ? labels.lastClose : labels.sinceEvent}</span>
-          {/* Yedekte boş ama yer tutan satır: değer gelince başlık uzamıyor. */}
-          <span>
-            {!stampDate
-              ? "\u00a0"
-              : allClose
-                ? formatEtDateCompact(stampDate, locale)
-                : labels.closeOn.replace("{date}", formatEtDateCompact(stampDate, locale))}
+    <div className={styles.coverCast} aria-busy={pending || undefined}>
+      {/* KÜNYE: ad + ölçü. Ölçü ("Olaydan Bugüne · 27 Kas Kapanışı") yalnız
+          en az bir çip yüzde taşıyorsa; telefonda ad düşüyor (şerit kendini
+          anlatıyor), ölçü kalıyor çünkü renkli yüzdenin neyi saydığını
+          söyleyen tek şey o. Yedekte ölçü satırı yer tutuyor: akış gelince
+          şerit aşağı kaymıyor. */}
+      <p className={styles.coverCastHead} data-stamp={stampDate || pending ? "" : undefined}>
+        <span className={styles.coverCastLabel}>{labels.relatedSymbols}</span>
+        {stampDate ? (
+          <span className="numeral">
+            {labels.sinceEvent}
+            <span aria-hidden> · </span>
+            <span className="text-body">{labels.closeOn.replace("{date}", formatEtDateCompact(stampDate, locale))}</span>
           </span>
-        </p>
-      </div>
-      <ul>
+        ) : (
+          pending && <span aria-hidden>{" "}</span>
+        )}
+      </p>
+      <div className={styles.symbols}>
         {rows.map((row) => {
-          const value = row.value;
+          const since = row.since;
           const ownDate =
-            value && stampDate && value.close.date !== stampDate
-              ? formatEtDateCompact(value.close.date, locale)
-              : null;
+            since && stampDate && since.date !== stampDate
+              ? labels.closeOn.replace("{date}", formatEtDateCompact(since.date, locale))
+              : undefined;
           return (
-            <li key={row.symbol}>
-              <Link href={`/hisse/${row.symbol}`} className={styles.companyRow} data-cc={row.symbol}>
-                <LogoTile symbol={row.symbol} logoUrl={row.logoUrl} size="sm" />
-                <span className={styles.companyName}>
-                  <span className="numeral">{row.symbol}</span>
-                  {row.name && <span>{row.name}</span>}
+            <Link
+              key={row.symbol}
+              href={`/hisse/${row.symbol}`}
+              className={styles.symbolChip}
+              data-cc={row.symbol}
+              title={ownDate}
+            >
+              {/* LOGOSU OLMAYAN SEMBOL (fon, endeks) harf kutusu yerine bir
+                  piyasa ikonu alıyor (26 Eylül): "SP", "US" gibi iki soluk
+                  harf kapağın en görünür yerinde anlamsız duruyordu. Karo 32
+                  → 40 piksel, ad okunur puntoda. */}
+              {logoSrc(row.symbol, row.logoUrl) ? (
+                <LogoTile symbol={row.symbol} logoUrl={row.logoUrl} size="md" className="size-10" />
+              ) : (
+                <span aria-hidden className={styles.symbolFund}>
+                  <ChartLineUp size={20} weight="duotone" />
                 </span>
-                <span
-                  className={cn(
-                    "numeral",
-                    styles.companyValue,
-                    value?.kind === "since"
-                      ? directionText(directionOf(value.pct))
-                      : "text-strong",
-                  )}
-                >
-                  {value?.kind === "since" && formatPercent(value.pct, locale)}
-                  {value?.kind === "close" && (
-                    <>
-                      {formatPrice(value.close.price, locale, { currency: true })}
-                      {value.close.dayPct != null && (
-                        <ChangePill changePct={value.close.dayPct} locale={locale} size="sm" />
-                      )}
-                      {!allClose && <small>{labels.lastClose}</small>}
-                    </>
-                  )}
-                  {ownDate && <small>{ownDate}</small>}
-                  {value?.kind === "since" && maxAbs > 0 && (
-                    <ScaleBar
-                      ratio={value.pct / maxAbs}
-                      signed={signed}
-                      tone="signal"
-                      className={styles.companyBar}
-                    />
+              )}
+              <span className="min-w-0">
+                <span className={styles.symbolLine}>
+                  <span className="numeral text-base font-bold leading-tight text-strong">{row.symbol}</span>
+                  {since && (
+                    <span className={cn("numeral", styles.symbolSince, directionText(directionOf(since.pct)))}>
+                      {formatPercent(since.pct, locale)}
+                    </span>
                   )}
                 </span>
-              </Link>
-            </li>
+                {row.name && (
+                  <span className="block max-w-40 truncate text-tiny leading-tight text-body">{row.name}</span>
+                )}
+              </span>
+              <ArrowUpRight size={14} aria-hidden className={styles.symbolArrow} />
+            </Link>
           );
         })}
-      </ul>
-      {rest > 0 && (
-        <p className={styles.companiesMore}>
-          {labels.moreCompaniesMany.replace("{count}", String(rest))}
-        </p>
-      )}
-    </section>
+      </div>
+    </div>
   );
 }

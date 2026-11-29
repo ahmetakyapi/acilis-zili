@@ -32,31 +32,36 @@ export function DirectionFigure({ pct, locale, className }: { pct: number | null
 }
 
 /**
- * Tepe cümlesi + "En Çok Konuşulan Şirketler" şeridi. Kart bir süzgeç
+ * Kapsam künyesi + "En Çok Konuşulan Şirketler" şeridi. Kart bir süzgeç
  * bağlantısı (`?sembol=`), `scroll={false}`: sayfa içi süzgeç kalıbı.
  * Çubuğun boyu o şirketin haber sayısının şeritteki en yükseğe oranı.
  */
 export function NewsPulseStrip({
   pulse,
-  sentence,
+  scope,
   names,
   dayChange,
   labels,
   locale,
 }: {
   pulse: NewsPulse;
-  sentence: string | null;
+  /** "Son 18 Saat · 60 Haber" — `pulseScope`. */
+  scope: string | null;
   names: Names;
   dayChange: Record<string, number>;
   labels: L;
   locale: Locale;
 }) {
-  if (!sentence) return null;
+  if (!scope) return null;
   const max = Math.max(1, ...pulse.top.map((entry) => entry.count));
   return (
     <Panel aria-label={labels.stripTitle} className={feed.pulse}>
-      <PanelHeader title={labels.stripTitle} />
-      <p className={feed.sentence}>{sentence}</p>
+      {/* KAPSAM BAŞLIĞIN KÜNYESİ (29 Kasım 2026, Görsel Tur 9b; sahibinin
+          onayı: "kalksın ve sadeleşsin"). Başlığın altında iki satırlık bir
+          cümleydi (390'da 44 piksel); aynı iki sayı başlığın sağında tek
+          künye. Alt satırdaki ipucu da tek cümleye indi (390'da üç → iki
+          satır). Gerekçe `lib/feed-visuals.ts` → `pulseScope`. */}
+      <PanelHeader title={labels.stripTitle} meta={scope} />
       {pulse.top.length > 0 && (
         <ol className={feed.companies}>
           {pulse.top.map((entry, index) => (

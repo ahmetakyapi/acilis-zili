@@ -143,7 +143,7 @@ async function ArchiveBody({ locale, t }: { locale: Locale; t: Dictionary }) {
         </Panel>
       )}
 
-      <DataStamp source="alpaca" at={read.fetchedAt} locale={locale} labels={t.data} />
+      <DataStamp className="max-sm:px-(--panel-inset)" source="alpaca" at={read.fetchedAt} locale={locale} labels={t.data} />
     </>
   );
 }

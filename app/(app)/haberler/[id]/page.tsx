@@ -1,7 +1,7 @@
 import { MotionExperience, ScrollProgress } from "@/components/motion/PremiumMotion";
 import styles from "@/components/news/NewsExperience.module.css";
 import type { Metadata } from "next";
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { notFound } from "next/navigation";
 import { NewsImage } from "@/components/news/NewsImage";
@@ -11,7 +11,6 @@ import { insightsConfigured } from "@/lib/stock-insights";
 import { PageShare } from "@/components/article/PageShare";
 import { ArrowSquareOut, CaretLeft } from "@phosphor-icons/react/dist/ssr";
 import { ChangePill, DataStamp, LogoTile, Panel, PanelHeader, buttonClass } from "@/components/ui/primitives";
-import { Sparkline } from "@/components/ui/Sparkline";
 import {
   getLatestNews,
   getNewsById,
@@ -22,9 +21,10 @@ import {
 import { getI18n, type Dictionary, type Locale } from "@/lib/i18n";
 import { withTranslations } from "@/lib/translate";
 import { metaDescription, missingMetadata } from "@/lib/page-meta";
-import { getChartBarsMulti, getQuotes } from "@/lib/providers";
+import { getQuotes } from "@/lib/providers";
+import { isSessionTrade } from "@/lib/market-hours";
 import { displayZone, zoneTag } from "@/lib/session-clock";
-import { directionOf, formatPrice, headlineMentions, safeExternalUrl, timeAgo, titleCaseLabel, NO_VALUE } from "@/lib/utils";
+import { headlineMentions, safeExternalUrl, timeAgo, titleCaseLabel } from "@/lib/utils";
 
 /** Haberde gösterilen en çok şirket — sağlayıcı etiketi uzun bir liste olabiliyor. */
 const MENTIONED_MAX = 6;
@@ -119,7 +119,10 @@ export default async function NewsDetailPage(
      yalnızca metinde adı ya da sembolü geçenler (`headlineMentions`).
      `getSymbolNames` istek içinde önbellekli, panel aynı anahtarı soruyor.
      Görsel denetimiyle birbirinden bağımsız: iki Neon turu sırayla değil
-     birlikte (20 Ekim). */
+     birlikte (20 Ekim).
+     DEĞİŞTİ (29 Kasım, sahibinin onayı: "kalksın ve sadeleşsin"): liste
+     artık tek yerde, başlığın altındaki şeritte; dipteki fiyat paneli
+     kalktı (`MentionChips`). */
   const tagged = (item.symbols ?? []).slice(0, MENTIONED_MAX);
   const [genericImage, names] = await Promise.all([
     // Kaynak logosu olan görseller gösterilmez — bilgi taşımaz, sayfayı bozar.
@@ -143,15 +146,22 @@ export default async function NewsDetailPage(
      künye "ChartMill · 14 Kasım 2026 17:25 TR · 39 Dakika Önce" ile satırı
      dolduruyor, Paylaş ikinci satıra yalnız iniyordu (ortak iç payla satır
      34 piksel daraldı). Bu yılın haberinde yıl bilgi taşımıyor; göreli saat
-     zaten yanında. Saat dilimi ve "TR" izi yerinde (gerekçe yukarıda). */
+     zaten yanında. Saat dilimi ve "TR" izi yerinde (gerekçe yukarıda).
+     DEĞİŞTİ (29 Kasım, sahibinin onayı: "kalksın ve sadeleşsin"): "TR" izi
+     Türkçe arayüzde kalktı. Dilim hâlâ İstanbul (`displayZone`, yukarıdaki
+     UTC hatası kapalı kalıyor); TR okuyucunun duvar saati künyesiz
+     yazılıyor, sitenin geri kalanı gibi (`DataStamp`, ana sayfa haber
+     bandı `TopNews` → `zoneMark`, haber listesi). İngilizcede "NY" duruyor:
+     orada okur saatin hangi şehrin olduğunu bilmeden okuyamaz. */
   const sameYear =
     new Intl.DateTimeFormat("en-US", { year: "numeric", timeZone: displayZone(locale) }).format(item.publishedAt) ===
     new Intl.DateTimeFormat("en-US", { year: "numeric", timeZone: displayZone(locale) }).format(new Date());
+  /* İki dilde 24 saat (DataStamp kuralı; EN "11:11 AM NY" basıyordu, 29 Kasım). */
   const publishedFull = new Intl.DateTimeFormat(
     locale === "tr" ? "tr-TR" : "en-US",
     sameYear
-      ? { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: displayZone(locale) }
-      : { dateStyle: "long", timeStyle: "short", timeZone: displayZone(locale) },
+      ? { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: displayZone(locale) }
+      : { dateStyle: "long", timeStyle: "short", hourCycle: "h23", timeZone: displayZone(locale) },
   ).format(item.publishedAt);
 
   return (
@@ -176,7 +186,7 @@ export default async function NewsDetailPage(
           )}
           <span aria-hidden>·</span>
           <span>
-            {publishedFull} {zoneTag(locale).primary}
+            {locale === "tr" ? publishedFull : `${publishedFull} ${zoneTag(locale).primary}`}
           </span>
           <span aria-hidden>·</span>
           <span>{titleCaseLabel(timeAgo(item.publishedAt, locale), locale)}</span>
@@ -212,18 +222,22 @@ export default async function NewsDetailPage(
             cevabını aşağıda arıyordu. Künye şeridi kuralı (CLAUDE.md →
             ekran düzeni 2): başlığın hemen altında logolu çipler. Sayı yok
             — fiyat ve yüzde aşağıdaki panelde, tek yerde. */}
+        {/* DEĞİŞTİ (29 Kasım, sahibinin onayı: "kalksın ve sadeleşsin"):
+            "Sayı yok" kalktı. Dipteki fiyat paneli kaldırıldı, çip son
+            seansın hapını taşıyor; gerekçe aşağıda `MentionChips`. */}
         {mentioned.length > 0 && (
-          <ul className={styles.detailChips}>
-            {mentioned.map((symbol) => (
-              <li key={symbol}>
-                <Link href={`/hisse/${symbol}`} className={styles.detailChip}>
-                  <LogoTile symbol={symbol} logoUrl={names[symbol]?.logoUrl} size="xs" />
-                  <span className="numeral font-semibold text-strong">{symbol}</span>
-                  {names[symbol]?.name && <span className={styles.detailChipName}>{names[symbol]!.name}</span>}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <Suspense
+            fallback={
+              <MentionChips
+                symbols={mentioned}
+                names={names}
+                locale={locale}
+                stamp={<p aria-hidden className={styles.detailStamp}>{"\u00a0"}</p>}
+              />
+            }
+          >
+            <MentionChipsLive symbols={mentioned} names={names} locale={locale} t={t} />
+          </Suspense>
         )}
       </header>
 
@@ -292,12 +306,6 @@ export default async function NewsDetailPage(
           sağlayıcıya (kotasyon, barlar) ya da son haberlere gidiyor;
           sınırsızken başlık ve özet en yavaş çağrı dönene kadar
           akmıyordu. `notFound()` yukarıda, 404 durumu etkilenmiyor. */}
-      {mentioned.length > 0 && (
-        <Suspense fallback={null}>
-          <MentionedSymbols symbols={mentioned} names={names} locale={locale} t={t} />
-        </Suspense>
-      )}
-
       <Suspense fallback={null}>
         <RelatedNews
           currentId={item.id}
@@ -311,100 +319,103 @@ export default async function NewsDetailPage(
   );
 }
 
+type MentionNames = Awaited<ReturnType<typeof getSymbolNames>>;
+
 /**
- * Haberde geçen şirketler — canlı fiyatla.
- * Kısa özetin veremediği bağlamı sayı veriyor: haber çıkarken hisse ne yapıyor?
+ * ŞİRKET ŞERİDİ, TEK YER (29 Kasım 2026, Görsel Tur 9b; sahibinin onayı:
+ * "kalksın ve sadeleşsin"). Şirket iki yerde duruyordu: başlığın altında
+ * logolu çip (kim hakkında) ve sayfanın dibinde "Haberde Geçen Şirketler"
+ * paneli (aynı logo, aynı sembol, aynı ad + fiyat, yüzde, günün çizgisi,
+ * damga). Canlı 390'da tek şirketli haberde panel 188 piksel tutuyor ve
+ * çipteki bilgiyi ikinci kez basıyordu. İkisi birleşti: çip başlığın
+ * altında kalıyor (okur "hangi şirket" sorusunun cevabını ilk ekranda
+ * alıyor, 9 Ekim kararı) ve son seansın değişim hapını taşıyor; hap
+ * yalnız kotasyon BU seansa aitse (`isSessionTrade`, paket taze), haber
+ * listesinin rozetiyle aynı kanıt (`app/(app)/haberler/page.tsx` →
+ * `dayChange`). Hap basıldıysa çiplerin altında tek satır damga: haber
+ * detayı uzun ömürlü bir sayfa, yüzde haberin günündeki hareket değil o
+ * anki seansın hareketi ve bunu söyleyen tek şey damga (panelin eski
+ * gerekçesi aynen geçerli). Fiyat ve 1G çizgisi düştü: hisse sayfası bir
+ * dokunuş ötede, çip oraya gidiyor.
+ *
+ * AKIŞ. Adlar ve logolar sayfanın zaten sorduğu `getSymbolNames`ten, çip
+ * HEMEN basılıyor; kotasyon `Suspense` ile akıyor ve yedek aynı çipleri
+ * hapsız basıyor. Hap çipin satırında (çip 44 piksel, hap 20), çip
+ * boyu değişmiyor; damganın satırı yedekte de ayrılıyor ki akış gelince
+ * görsel ve özet aşağı kaymasın.
  */
-async function MentionedSymbols({
-  symbols: mentioned,
+function MentionChips({
+  symbols,
+  names,
+  locale,
+  pcts,
+  stamp,
+}: {
+  symbols: string[];
+  names: MentionNames;
+  locale: Locale;
+  pcts?: Record<string, number>;
+  stamp: ReactNode;
+}) {
+  return (
+    <div className={styles.detailCast}>
+      <ul className={styles.detailChips}>
+        {symbols.map((symbol) => (
+          <li key={symbol}>
+            <Link href={`/hisse/${symbol}`} className={styles.detailChip}>
+              <LogoTile symbol={symbol} logoUrl={names[symbol]?.logoUrl} size="xs" />
+              <span className="numeral font-semibold text-strong">{symbol}</span>
+              {names[symbol]?.name && <span className={styles.detailChipName}>{names[symbol]!.name}</span>}
+              {pcts?.[symbol] !== undefined && <ChangePill changePct={pcts[symbol]} locale={locale} size="sm" />}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {stamp}
+    </div>
+  );
+}
+
+async function MentionChipsLive({
+  symbols,
   names,
   locale,
   t,
 }: {
   symbols: string[];
-  names: Awaited<ReturnType<typeof getSymbolNames>>;
+  names: MentionNames;
   locale: Locale;
   t: Dictionary;
 }) {
   const status = await getStatus();
-  /* GÜNÜN ÇİZGİSİ (9 Ekim): satırda fiyat ve yüzde vardı, şekli yoktu.
-     Ana sayfanın favori özetiyle aynı kalıp — bir günlük barlar, çizgi
-     yalnızca kotasyon taze iken (şekil sayıyla aynı seansı anlatmalı;
-     gerekçe IndexStrip). Barlar düşerse satır çizgisiz kalıyor. */
-  const [result, bars] = await Promise.all([
-    getQuotes(mentioned, status),
-    getChartBarsMulti(mentioned, "1D", status).catch(() => ({}) as Awaited<ReturnType<typeof getChartBarsMulti>>),
-  ]);
-  const quotes = result.ok ? result.data : {};
-  const sparkOk = result.ok && !result.stale;
-
+  const result = await getQuotes(symbols, status).catch(() => null);
+  const pcts: Record<string, number> = {};
+  if (result?.ok && !result.stale) {
+    for (const symbol of symbols) {
+      const quote = result.data[symbol];
+      if (quote && quote.changePct !== null && isSessionTrade(quote.tradedAt, status)) pcts[symbol] = quote.changePct;
+    }
+  }
+  const stamped = result?.ok && Object.keys(pcts).length > 0;
   return (
-    <Panel>
-      <PanelHeader title={t.news.relatedSymbols} />
-      <ul className="divide-y divide-line-soft">
-        {mentioned.map((symbol) => {
-          const quote = quotes[symbol];
-          return (
-            <li key={symbol}>
-              <Link
-                href={`/hisse/${symbol}`}
-                className="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-primary-tint sm:px-5"
-              >
-                <span className="flex min-w-0 flex-1 items-center gap-3">
-                  <LogoTile symbol={symbol} logoUrl={names[symbol]?.logoUrl} size="sm" />
-                  <span className="min-w-0">
-                    <span className="numeral block text-sm font-semibold text-strong">{symbol}</span>
-                    <span className="block truncate text-xs text-soft">{names[symbol]?.name ?? ""}</span>
-                  </span>
-                </span>
-                {sparkOk && quote && (bars[symbol]?.length ?? 0) > 1 && (
-                  <Sparkline
-                    points={bars[symbol]!.map((bar) => ({ value: bar.close }))}
-                    title={`${symbol} · 1D`}
-                    tone={directionOf(quote.changePct)}
-                    width={72}
-                    height={28}
-                    showArea={false}
-                    className="hidden h-7 w-[72px] shrink-0 min-[420px]:block"
-                  />
-                )}
-                {quote ? (
-                  /* Fiyat üstte, yüzde altında, sabit sütun: satırlar aynı
-                     hatta bitiyor (CLAUDE.md → ölçü ızgarası). */
-                  <span className="flex w-[92px] shrink-0 flex-col items-end gap-1">
-                    <span className="numeral text-sm font-semibold text-strong">
-                      {formatPrice(quote.price, locale)}
-                    </span>
-                    <ChangePill
-                      changePct={quote.changePct}
-                      locale={locale}
-                      size="sm"
-                    />
-                  </span>
-                ) : (
-                  <span className="text-xs text-muted">{NO_VALUE}</span>
-                )}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-      {/* DAMGA — panel yüzde basıyor ve yaşını söylemiyordu. Haber detayı
-          sitenin en uzun ömürlü sayfası: bir hafta önceki habere gelen
-          okuyucu da bu paneli görüyor ve oradaki yüzde "haberin günündeki
-          hareket" değil, o anki seansın hareketi. Damga hangisi olduğunu
-          söyleyen tek şey. */}
-      {result.ok && (
-        <DataStamp
-          labels={t.data}
-          source={result.source}
-          at={result.fetchedAt}
-          stale={result.stale}
-          locale={locale}
-          className="border-t border-line px-4 py-2.5 sm:px-5"
-        />
-      )}
-    </Panel>
+    <MentionChips
+      symbols={symbols}
+      names={names}
+      locale={locale}
+      pcts={pcts}
+      stamp={
+        stamped ? (
+          <DataStamp
+            labels={t.data}
+            source={result.source}
+            at={result.fetchedAt}
+            stale={result.stale}
+            locale={locale}
+            className={styles.detailStamp}
+          />
+        ) : null
+      }
+    />
   );
 }
 

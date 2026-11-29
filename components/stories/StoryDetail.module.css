@@ -82,7 +82,7 @@
    maske "devamı var" diyor. */
 .symbols { display:flex; flex-wrap:wrap; gap:8px; min-width:0; }
 @media(max-width:767px) {
- .symbols { flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden; overscroll-behavior-x:none; scrollbar-width:none; margin-inline:-20px; padding-inline:20px; scroll-padding-inline:20px; mask-image:linear-gradient(90deg,transparent,var(--text-strong) 20px,var(--text-strong) calc(100% - 28px),transparent); }
+ .symbols { flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden; overscroll-behavior-x:none; scrollbar-width:none; margin-inline:calc(var(--read-inset) * -1); padding-inline:var(--read-inset); scroll-padding-inline:var(--read-inset); mask-image:linear-gradient(90deg,transparent,var(--text-strong) var(--read-inset),var(--text-strong) calc(100% - 28px),transparent); }
  .symbols::-webkit-scrollbar { display:none; }
  .symbols > a { flex-shrink:0; }
 }
@@ -102,10 +102,30 @@
    (aşağıdaki `.symbols` kuralı) ve etiket satır çalmaz.
    `margin-top:-8px`: ızgaranın 32'lik satır aralığı şeridin üstünde 24'e
    iner (kapağın iç ritmi 22-24). */
-.coverCast { grid-column:1/-1; display:flex; min-width:0; align-items:center; gap:18px; margin-top:-8px; padding-top:20px; border-top:1px solid var(--line-soft); }
-.coverCastLabel { flex-shrink:0; max-width:92px; font-size:12px; line-height:1.35; font-weight:600; color:var(--text-muted); }
-.coverCast > .symbols { flex:1; }
-@media(max-width:767px) { .coverCast { margin-top:0; padding-top:18px; } .coverCastLabel { display:none; } }
+/* DEĞİŞTİ (29 Kasım 2026, Görsel Tur 9b; sahibinin onayı: "kalksın ve
+   sadeleşsin"): şerit sayfadaki TEK şirket yeri. Gövde sonundaki şirket
+   kartı kalktı; çip olaydan bugüne getiriyi sembolün yanında taşıyor
+   (`StoryCompanies.tsx` → `CoverCast`). Etiket sütunu kalktı, künye
+   şeridin ÜSTÜNDE tek satır: solda ad, sağda ölçü ("Olaydan Bugüne · 27
+   Kas Kapanışı") — Mercek dizinindeki manşet kadrosunun başlık satırıyla
+   aynı kalıp (`StoryVisual.tsx` → `castHeader`). Sol etiket sütunu
+   yüzdeli çiplerle 1440'ta şeridi iki satıra kırıyordu (ölçüldü: 92 →
+   150 piksellik sütunda beş çip 832 piksel istiyor, 800 var); şerit artık
+   kartın tam eninde. Telefonda ad düşüyor, ölçü kalıyor (yalnız en az bir
+   çip yüzde taşıyorsa: renkli yüzdenin neyi saydığını söyleyen tek şey). Kayan şeridin taşma payı sabit 20
+   yerine `--read-inset` (telefonda 17): şerit kapak kartının kenarında
+   bitiyor, 3 piksel dışarı taşmıyor. */
+.coverCast { grid-column:1/-1; display:flex; flex-direction:column; min-width:0; gap:12px; margin-top:-8px; padding-top:18px; border-top:1px solid var(--line-soft); }
+.coverCastHead { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 16px; font-size:12px; line-height:1.35; color:var(--text-muted); }
+.coverCastLabel { font-weight:600; }
+@media(max-width:767px) {
+ .coverCast { gap:10px; margin-top:0; }
+ .coverCastHead:not([data-stamp]) { display:none; }
+ .coverCastLabel { display:none; }
+}
+/* Çipin ilk satırı: sembol + olaydan bugüne yüzde, aynı taban çizgisinde. */
+.symbolLine { display:flex; align-items:baseline; gap:8px; white-space:nowrap; }
+.symbolSince { font-size:14px; line-height:1.25; font-weight:700; }
 
 /* --------------------------------------------------------------------------
    Gövde — kapağın altında, KAPAKLA AYNI GENİŞLİKTE
@@ -127,33 +147,9 @@
 .mainCol { display:flex; flex-direction:column; gap:56px; min-width:0; }
 @media(max-width:767px) { .mainCol { gap:44px; } }
 
-/* Şirket kartı: tonla ayrışan yüzey, gölge yok. */
-.companiesInline { padding:18px var(--read-inset) 12px; border:1px solid var(--line); border-radius:var(--radius-xl); background:var(--premium-surface); }
-@media(max-width:639px) { .companiesInline { padding:16px var(--read-inset) 10px; } }
-/* Değeri olmayan şirket kartı basılmıyor (StoryCompanies, 10 Kasım 2026);
-   çerçeveli kap boş bir kutu olarak kalmasın. `:has()` kabın kendi
-   çocuğunda, kökte değil. */
-.companiesInline:not(:has(> *)) { display:none; }
-
-/* Şirketler — adlar sunucuda hemen, getiriler akışla. */
-.companies { display:flex; flex-direction:column; padding-top:18px; border-top:1px solid var(--line); }
-.companies:first-child { padding-top:0; border-top:0; }
-.companiesTitle { font-size:15px; line-height:1.35; font-weight:700; letter-spacing:-.01em; color:var(--text-strong); }
-.companiesHead { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:6px; }
-.companiesStamp { flex-shrink:0; display:flex; flex-direction:column; align-items:flex-end; font-size:12px; line-height:1.35; font-weight:600; color:var(--text-muted); text-align:right; }
-.companiesStamp > span + span { font-weight:400; }
-.companyRow { display:grid; grid-template-columns:26px minmax(0,1fr) auto; align-items:center; column-gap:10px; min-height:44px; margin-inline:-8px; padding:5px 8px; border-radius:var(--radius-lg); }
-@media(hover:hover) { .companyRow:hover { background:var(--primary-tint); } }
-.companyRow:focus-visible { outline:2px solid var(--line-focus); outline-offset:0; }
-.companyName { min-width:0; }
-.companyName > span:first-child { display:block; font-size:13px; line-height:1.25; font-weight:700; color:var(--text-strong); }
-.companyName > span + span { display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:12px; line-height:1.35; color:var(--text-muted); }
-.companyValue { display:flex; flex-direction:column; align-items:flex-end; font-size:14px; line-height:1.25; font-weight:600; }
-.companyValue > small { font-size:12px; font-weight:400; color:var(--text-muted); }
-/* Yüzdenin çizgisi: kulvar kalınlığı tek ölçü (`--lane-h`), genişlik
-   sabit ki beş satırın çubukları aynı ölçekte ve aynı hatta bitsin. */
-.companyBar { width:clamp(88px, 24vw, 160px); max-width:none; height:var(--lane-h, 5px); }
-.companiesMore { padding-top:8px; font-size:12px; color:var(--text-muted); }
+/* Gövde sonundaki şirket kartı (`.companiesInline`, `.companies`,
+   `.companyRow`, `.companyBar`…) 29 Kasım 2026'da kalktı: şirketler ve
+   olaydan bugüne getiri kapağın kadro şeridinde (`.coverCast`). */
 
 /* İçindekiler — özetin altında, kapalı bir kutu, her genişlikte.
    JavaScript olmadan da açılıyor (yerel <details>). */

@@ -419,7 +419,7 @@ export default async function TechnicalPage() {
           işareti yoktu. Sıra ekranın kuralıyla aynı: künye, sonra damga,
           sonra `GuideHint`. */}
       {quotes.ok && (
-        <DataStamp
+        <DataStamp className="max-sm:px-(--panel-inset)"
           labels={t.data}
           source={quotes.source}
           at={quotes.fetchedAt}

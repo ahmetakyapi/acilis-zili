@@ -68,7 +68,10 @@ export async function MovingAverages({
      yüzlerce piksel boş zemin bırakırdı (sahte ANT 1440, ölçüldü). */
   if (satirlar.every((s) => s.deger === null)) {
     return (
-      <p className="px-4 pb-4 text-xs leading-relaxed text-muted sm:px-5 md:my-auto md:py-6 md:text-center">
+      /* `data-ma-empty`: Değerleme ızgarası seyrek veride bu boş durumu
+         görüp ortalamaları iki satıra GERMİYOR (stock.module.css → "SEYREK
+         VE BOŞ", 29 Kasım 2026). */
+      <p data-ma-empty="" className="px-4 pb-4 text-xs leading-relaxed text-muted sm:px-5 md:my-auto md:py-6 md:text-center">
         {t.stock.movingAveragesShort.replace("{n}", String(closes.length))}
       </p>
     );

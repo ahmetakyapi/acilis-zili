@@ -8,7 +8,7 @@
    saat sütunu (104) + aralık (28) kadar içeride, kartların sol hattında. */
 @media (min-width: 64rem) { .feed { --fold-inset: 132px 0; } }
 
-/* ---- Tepe cümlesi + konuşulan şirketler ---- */
+/* ---- Kapsam künyesi + konuşulan şirketler ---- */
 /* SIKI (25 Ekim, ikinci tur — sahibinin isteği: "kaydırılmadan da
    görünebilsin"). Şerit 1280×800'de ilk ekranın yarısını tutuyordu ve
    haber akışının ilk kartı y=596'da başlıyordu. Kartın 104 piksellik
@@ -16,10 +16,8 @@
    dolgu ve aralıklar sıkı. Ölçüldü: ilk haber kartı 1280×800'de
    596 → 530, 1440×900'de 599 → 533. */
 .pulse { min-width: 0; }
-.sentence {
-  margin-top: -6px; padding: 0 20px 10px; max-width: 110ch;
-  font-size: var(--text-read); line-height: 22px; color: var(--text-body); text-wrap: pretty;
-}
+/* Tepe cümlesi (`.sentence`) 29 Kasım 2026'da kalktı: kapsam başlığın
+   künyesi (NewsFeedParts.tsx → NewsPulseStrip). */
 /* Telefonda kayan şerit (kart 152 px), 768'de üç, 1280'de altı sütun.
    Kaydırma saklanmaz: şerit ucundan kesik, okur devamı olduğunu görüyor. */
 .companies {
@@ -65,7 +63,6 @@
   font-size: var(--text-tiny); line-height: 18px; color: var(--text-muted);
 }
 @media (max-width: 47.99rem) {
-  .sentence { padding-inline: 16px; }
   .companies { padding-inline: 16px; scroll-padding-inline: 16px; }
   .hint { padding-inline: 16px; }
 }

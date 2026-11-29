@@ -13,7 +13,7 @@
 .caption { position:absolute; left:32px; right:32px; bottom:62px; display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:24px; row-gap:4px; align-items:end; animation:caption-in 700ms var(--ease-brand) both; }
 .caption > :not(.readout) { grid-column:1; }
 .readout { grid-column:2; grid-row:1 / span 3; align-self:end; justify-self:end; font-family:var(--font-mono); font-size:12.5px; font-weight:600; color:var(--text-body); white-space:nowrap; }
-.caption strong { font-size:clamp(1.25rem,2.2vw,1.65rem); font-weight:750; letter-spacing:-.035em; color:var(--text-strong); }
+.caption strong { font-size:clamp(1.25rem,2.2vw,1.65rem); font-weight:700; letter-spacing:-.035em; color:var(--text-strong); }
 .line { font-size:14px; color:var(--text-body); }
 /* Son perdede "Rapor Hazır" tuvalde dev yazı; altyazı yalnız ekran okuyucuya. */
 .stage[data-final] .caption { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
@@ -26,8 +26,8 @@
 .progress li { display:grid; gap:7px; min-width:0; opacity:.5; transition:opacity 400ms var(--ease-brand); }
 .progress li[data-state="done"], .progress li[data-state="active"], .progress li[data-state="open"] { opacity:1; }
 /* Çip metni `--text-body`: `--text-muted` koyu temanın mavi zemininde 4,06 kalıyordu. */
-.chip { display:flex; align-items:baseline; gap:6px; min-width:0; font-size:12px; font-weight:650; color:var(--text-body); white-space:nowrap; }
-.chip b { font-size:12px; font-weight:750; letter-spacing:.06em; color:var(--primary-ink); }
+.chip { display:flex; align-items:baseline; gap:6px; min-width:0; font-size:12px; font-weight:600; color:var(--text-body); white-space:nowrap; }
+.chip b { font-size:12px; font-weight:700; letter-spacing:.06em; color:var(--primary-ink); }
 .chip em { font-style:normal; overflow:hidden; text-overflow:ellipsis; }
 [data-state="active"] .chip, [data-state="open"] .chip { color:var(--text-strong); }
 .bar { position:relative; display:block; height:3px; border-radius:999px; background:var(--line-strong); overflow:hidden; transition:background-color 300ms var(--ease-brand); }

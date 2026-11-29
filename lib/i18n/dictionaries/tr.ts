@@ -2525,9 +2525,11 @@ const tr = {
     /* 10 Kasım: yöntem metinleri katlamada; emtia panosunda YBB çizgisi. */
     pulseHowTo: "Nasıl Okunur",
     trendColumn: "YBB Seyri",
-    /* 14 Kasım, görsel tur: emtia çubuklarının yazılı ölçeği (EtfBoards.tsx). */
-    barScale: "Tam Çubuk",
-    barOver: "Ucu Kesik Çubuk Ölçeği Aşar",
+    /* 14 Kasım, görsel tur: emtia çubuklarının yazılı ölçeği (EtfBoards.tsx).
+       29 Kasım (Tur 9b): "Tam Çubuk" jargon bulundu; çubuğun sonu = o dönemin
+       yazılan hareketi, ucu kesik çubuk = hareket ölçekten büyük. */
+    barScale: "Çubuğun Sonu",
+    barOver: "Ucu Kesik Çubuk: Hareket Daha Büyük",
 
     /* ---- Makro ikinci halka ---- */
     weekEnding: "{date} ile Biten Hafta",

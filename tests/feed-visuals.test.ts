@@ -8,7 +8,7 @@ import {
   joinList,
   median,
   newsPulse,
-  pulseSentence,
+  pulseScope,
   sinceBins,
   sinceSplit,
   tryTarget,
@@ -50,19 +50,14 @@ test("newsPulse: eşitlikte daha yeni haberi olan önde, boş girdi sıfır", ()
   assert.deepEqual(newsPulse([]), { total: 0, spanHours: 0, top: [] });
 });
 
-test("pulseSentence: sayılar girdiden, iki dilde", () => {
-  const pulse = { total: 60, spanHours: 14, top: [{ symbol: "NVDA", count: 4 }, { symbol: "NFLX", count: 4 }, { symbol: "TSLA", count: 3 }, { symbol: "VST", count: 3 }] };
-  assert.equal(
-    pulseSentence(pulse, feedVisualsTr.news),
-    "Akış, son 14 saat içinde yayımlanan 60 haberi kapsıyor. En çok NVDA (4), NFLX (4) ve TSLA (3) konuşuluyor.",
-  );
-  assert.equal(
-    pulseSentence(pulse, feedVisualsEn.news),
-    "The feed covers 60 stories published over the last 14 hours. Most talked about: NVDA (4), NFLX (4) and TSLA (3).",
-  );
-  assert.equal(pulseSentence({ total: 1, spanHours: 1, top: [] }, feedVisualsTr.news), "Akışta son 1 saat içinde yayımlanan 1 haber var.");
-  assert.equal(pulseSentence({ total: 9, spanHours: 50, top: [] }, feedVisualsTr.news), "Akış, son 2 gün içinde yayımlanan 9 haberi kapsıyor.");
-  assert.equal(pulseSentence({ total: 0, spanHours: 0, top: [] }, feedVisualsTr.news), null);
+test("pulseScope: sayılar girdiden, iki dilde", () => {
+  const pulse = { total: 60, spanHours: 14, top: [{ symbol: "NVDA", count: 4 }] };
+  assert.equal(pulseScope(pulse, feedVisualsTr.news), "Son 14 Saat · 60 Haber");
+  assert.equal(pulseScope(pulse, feedVisualsEn.news), "Last 14 Hours · 60 Stories");
+  assert.equal(pulseScope({ total: 1, spanHours: 1, top: [] }, feedVisualsTr.news), "Son 1 Saat · 1 Haber");
+  assert.equal(pulseScope({ total: 1, spanHours: 1, top: [] }, feedVisualsEn.news), "Last Hour · 1 Story");
+  assert.equal(pulseScope({ total: 9, spanHours: 50, top: [] }, feedVisualsTr.news), "Son 2 Gün · 9 Haber");
+  assert.equal(pulseScope({ total: 0, spanHours: 0, top: [] }, feedVisualsTr.news), null);
 });
 
 test("joinList: bağlaç yalnız son ikinin arasında", () => {

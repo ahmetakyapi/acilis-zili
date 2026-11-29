@@ -200,6 +200,7 @@ export default async function EarningsWeekPage(props: PageProps<"/bilancolar/haf
             url={absoluteUrl(pagePath(monday, true), locale)}
             title={`${w.title} · ${range}`}
             labels={{ ...t.share, title: w.shareTitle }}
+            className={board.heroShare}
           />
         </div>
       </DirectoryHeader>
@@ -437,7 +438,7 @@ async function WeekBody({
         </Panel>
       )}
 
-      <DataStamp source="finnhub" at={week.updatedAt} locale={locale} labels={t.data} />
+      <DataStamp className="max-sm:px-(--panel-inset)" source="finnhub" at={week.updatedAt} locale={locale} labels={t.data} />
     </>
   );
 }

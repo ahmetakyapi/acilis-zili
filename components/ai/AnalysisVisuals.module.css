@@ -7,7 +7,7 @@
 .scoreCards li { display:grid; grid-template-rows:subgrid; grid-row:span 4; gap:10px; padding:18px 18px 16px; border-radius:16px; background:var(--premium-surface); border:1px solid var(--line); }
 .cardLabel { font-size:13px; font-weight:600; color:var(--text-muted); }
 .cardValue { display:flex; align-items:baseline; gap:6px; font-size:clamp(2rem,3.4vw,2.75rem); line-height:1; font-weight:600; letter-spacing:-.05em; color:var(--text-strong); }
-.cardValue small { font-size:13px; font-weight:450; letter-spacing:0; color:var(--text-muted); }
+.cardValue small { font-size:13px; font-weight:400; letter-spacing:0; color:var(--text-muted); }
 .track { position:relative; display:block; height:5px; border-radius:999px; background:var(--line-soft); overflow:hidden; }
 .trackFill { position:absolute; inset:0 auto 0 0; border-radius:inherit; background:var(--text-strong); transform-origin:left; scale:0 1; }
 [data-inview] .trackFill { animation:grow-x 900ms var(--ease-brand) calc(120ms + var(--i,0) * 90ms) forwards; }
@@ -37,7 +37,7 @@
 .axisEnds { display:flex; justify-content:space-between; gap:16px; font-size:12.5px; color:var(--text-muted); }
 .axisEnds > span { display:grid; gap:2px; }
 .axisEnds > span:last-child { text-align:right; }
-.axisEnds b { font-size:15px; font-weight:650; }
+.axisEnds b { font-size:15px; font-weight:600; }
 .axisEnds [data-tone="down"] b { color:var(--down); }
 .axisEnds [data-tone="up"] b { color:var(--up); }
 
@@ -53,9 +53,9 @@
 .needle circle { fill:var(--text-strong); }
 [data-inview] .needle { animation:needle 1100ms var(--ease-brand) 200ms forwards; }
 @keyframes needle { to { rotate:var(--deg); } }
-.dialValue { display:block; margin-top:4px; text-align:center; font-size:22px; font-weight:650; letter-spacing:-.03em; color:var(--text-strong); }
+.dialValue { display:block; margin-top:4px; text-align:center; font-size:22px; font-weight:600; letter-spacing:-.03em; color:var(--text-strong); }
 .dial figcaption { font-size:12.5px; color:var(--text-muted); }
-.dial figcaption b { color:var(--text-strong); font-weight:650; }
+.dial figcaption b { color:var(--text-strong); font-weight:600; }
 
 /* ---- Trend kontrolü ---- */
 .trend { display:grid; align-content:start; gap:8px; }
@@ -65,7 +65,7 @@
 .trendMark { display:grid; place-items:center; width:22px; height:22px; border-radius:7px; font-size:12px; }
 li[data-tone="up"] .trendMark { background:var(--up-wash); color:var(--up); }
 li[data-tone="down"] .trendMark { background:var(--down-wash); color:var(--down); }
-.trendState { font-weight:650; }
+.trendState { font-weight:600; }
 li[data-tone="up"] .trendState { color:var(--up); }
 li[data-tone="down"] .trendState { color:var(--down); }
 .trendGap { color:var(--text-muted); font-size:12.5px; min-width:52px; text-align:right; }
@@ -73,7 +73,7 @@ li[data-tone="down"] .trendState { color:var(--down); }
 /* ---- Getiri çubukları: sıfır çizgisi ortada ---- */
 .returns { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; padding:16px; border-radius:16px; background:var(--premium-surface); border:1px solid var(--line); }
 .returns li { display:grid; grid-template-rows:auto 112px auto; justify-items:center; gap:8px; }
-.returnValue { font-size:14px; font-weight:650; color:var(--text-strong); }
+.returnValue { font-size:14px; font-weight:600; color:var(--text-strong); }
 li[data-tone="up"] .returnValue { color:var(--up); }
 li[data-tone="down"] .returnValue { color:var(--down); }
 .returnPlot { position:relative; width:100%; max-width:44px; }
@@ -112,14 +112,14 @@ li[data-tone="down"] .returnPlot > span { top:50%; background:var(--down); trans
 .categories { display:grid; gap:14px; padding:20px 22px; border-radius:20px; background:var(--premium-surface); border:1px solid var(--line); }
 .categories li { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1.6fr) 36px; gap:14px; align-items:center; }
 .catName { font-size:14px; font-weight:600; color:var(--text-strong); }
-.catName small { margin-left:6px; font-size:12px; font-weight:500; color:var(--text-muted); }
+.catName small { margin-left:6px; font-size:12px; font-weight:400; color:var(--text-muted); }
 .catScore { text-align:right; font-size:16px; font-weight:700; color:var(--text-strong); }
 .metrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
 .metrics > div { display:grid; gap:6px; padding:14px 16px; border-radius:14px; background:var(--surface-sunken); opacity:0; translate:0 8px; }
 [data-inview].metrics > div { animation:metric-in 520ms var(--ease-brand) calc(var(--i,0) * 60ms) forwards; }
 @keyframes metric-in { to { opacity:1; translate:0 0; } }
 .metrics dt { font-size:12px; color:var(--text-muted); }
-.metrics dd { margin:0; font-size:20px; font-weight:650; letter-spacing:-.03em; color:var(--text-strong); }
+.metrics dd { margin:0; font-size:20px; font-weight:600; letter-spacing:-.03em; color:var(--text-strong); }
 .metrics [data-tone="up"] dd { color:var(--up); }
 .metrics [data-tone="down"] dd { color:var(--down); }
 @media(max-width:899px) { .scorecard { grid-template-columns:minmax(0,1fr); } }
@@ -158,6 +158,6 @@ li[data-tone="down"] .returnPlot > span { top:50%; background:var(--down); trans
 .axisMath > div:nth-child(2) { text-align:center; }
 .axisMath > div:last-child { text-align:right; }
 .axisMath dt { font-size:12px; color:var(--text-muted); }
-.axisMath dd { margin:0; font-size:14px; font-weight:650; color:var(--text-strong); }
+.axisMath dd { margin:0; font-size:14px; font-weight:600; color:var(--text-strong); }
 .axisMath [data-tone="up"] { color:var(--up); }
 .axisMath [data-tone="down"] { color:var(--down); }

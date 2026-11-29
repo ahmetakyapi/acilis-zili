@@ -242,7 +242,7 @@ export default async function DailyChartPage(props: PageProps<"/gunun-grafigi/[t
         ) : <span />}
       </nav>
 
-      <DataStamp source={DAILY_CHART_STAMP_SOURCE} at={row.updatedAt} locale={locale} labels={t.data} />
+      <DataStamp className="max-sm:px-(--panel-inset)" source={DAILY_CHART_STAMP_SOURCE} at={row.updatedAt} locale={locale} labels={t.data} />
 
       <GuideHint label={t.guide.contextLabel} locale={locale} slugs={["endeks", "sektor-rotasyonu"]} />
     </MotionExperience>

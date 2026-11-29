@@ -1786,3 +1786,40 @@
   .chapter > :global(.chapter-heading) { padding-inline:var(--panel-inset, 17px); }
   .guideHint > p:first-child { padding-inline:var(--panel-inset, 17px); }
 }
+
+/* SEYREK VE BOŞ (29 Kasım 2026, Görsel Tur 9b; sahibinin onayı: "kalksın ve
+   sadeleşsin"). Yukarıdaki "SEYREK ÖLÇÜDE KATILIM SOLA GEÇER" düzeni
+   ortalamaları sağda iki satıra geriyordu; yeni halka arzda (sahte ANT)
+   ortalamaların kendisi de boş (tek "yeterli geçmiş yok" cümlesi) ve 1440'ta
+   504 piksellik kartın ortasında tek cümle, solda 240'lık kartta tek hacim,
+   altında 240'lık kartta tek cümle duruyordu: üç kutuda üç satır, ölçülen ölü
+   zemin kart başına 150–420 piksel. (Ana oturumun "kolon dipleri 264" ölçümü
+   DOM kolonlarını sayıyordu; `display:contents` Katılım'ı görsel olarak sola
+   taşıdığı için kutuların dipleri aslında aynı hattaydı. Kusur ölü zemindi.)
+   - Seyrek ızgarada ikinci kartların ortak tabanı (`min-height:240`, analist
+     ile katılımı hizalamak için) kalkar: o hizalama iki kolonlu düzenin işi.
+     ZETA'da ortalamaların çizimi artan yeri alır, soldaki kartlar doğal boy.
+   - Ortalamalar boşsa (`[data-ma-empty]`, MovingAverages.tsx) GERİLMEZ:
+     768–1023'te ölçüler ve ortalamalar yan yana, katılım altta tam genişlik;
+     ≥1024'te üç ince kart tek satırda. Boş cümle sola yaslı, komşularının
+     metin hattında.
+   Ölçüm (sahte ANT/ZETA, 1440 ve 768, iki tema): rapor ve commit gövdesi. */
+@media(min-width:768px) {
+  .fundamentalsGrid:has(.metricsList:is([data-count="1"],[data-count="2"],[data-count="3"],[data-count="4"])) > .fundamentalsCol > :last-child { min-height:0; }
+  .fundamentalsGrid:has(.metricsList:is([data-count="1"],[data-count="2"],[data-count="3"],[data-count="4"])):has([data-ma-empty]) > .fundamentalsCol > .metricsPanel { grid-column:1; grid-row:1; }
+  .fundamentalsGrid:has(.metricsList:is([data-count="1"],[data-count="2"],[data-count="3"],[data-count="4"])):has([data-ma-empty]) > .fundamentalsCol > .averagesPanel { grid-column:2; grid-row:1; }
+  .fundamentalsGrid:has(.metricsList:is([data-count="1"],[data-count="2"],[data-count="3"],[data-count="4"])):has([data-ma-empty]) > .fundamentalsCol > .compliancePanel { grid-column:1 / -1; grid-row:2; }
+  .fundamentalsGrid:has(.metricsList:is([data-count="1"],[data-count="2"],[data-count="3"],[data-count="4"])):has([data-ma-empty]):has(.analystPanel) > .fundamentalsCol > .analystPanel { grid-column:1; grid-row:2; }
+  .fundamentalsGrid:has(.metricsList:is([data-count="1"],[data-count="2"],[data-count="3"],[data-count="4"])):has([data-ma-empty]):has(.analystPanel) > .fundamentalsCol > .compliancePanel { grid-column:2; grid-row:2; }
+  .fundamentalsGrid:has(.metricsList:is([data-count="1"],[data-count="2"],[data-count="3"],[data-count="4"])) [data-ma-empty] { margin-block:0; padding-block:10px 16px; text-align:left; }
+}
+@media(min-width:1024px) {
+  .fundamentalsGrid:has(.metricsList:is([data-count="1"],[data-count="2"],[data-count="3"],[data-count="4"])):has([data-ma-empty]):not(:has(.analystPanel)) { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .fundamentalsGrid:has(.metricsList:is([data-count="1"],[data-count="2"],[data-count="3"],[data-count="4"])):has([data-ma-empty]):not(:has(.analystPanel)) > .fundamentalsCol > .compliancePanel { grid-column:3; grid-row:1; }
+}
+
+/* KAPAK LOGOSU KOYU TEMADA (29 Kasım 2026, Görsel Tur 9b). Kapağın karosu
+   `LogoTile` değil, kendi `.companyLogo` kutusu (88 px); plaka kenarı
+   kuralının (globals.css → "KOYU TEMADA PLAKANIN KENARI") aynısı burada:
+   siyah kare logo (NVDA) koyu panelde kenarsız eriyordu. */
+:global(:root[data-theme="dark"]) .companyOverview .companyLogo:not(.companyFallback):not(:global(.skeleton)) { box-shadow:0 0 0 1px var(--line-strong); }

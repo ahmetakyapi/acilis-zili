@@ -12,11 +12,10 @@ import {
   storyFigureIndex,
   type StoryFigureBlock,
 } from "@/components/stories/StoryFigure";
-import { StoryCompanies, StoryCompaniesFallback } from "@/components/stories/StoryCompanies";
+import { CoverCast, CoverCastFallback } from "@/components/stories/StoryCompanies";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, ArrowUpRight, CaretDown, ChartLineUp } from "@phosphor-icons/react/dist/ssr";
-import { logoSrc } from "@/lib/logos";
+import { ArrowLeft, ArrowRight, ArrowUpRight, CaretDown } from "@phosphor-icons/react/dist/ssr";
 import {
   ArticleBody,
   parseBlocks,
@@ -27,13 +26,11 @@ import {
 import { articleAutoLinker } from "@/lib/autolink-data";
 import { ShareButton } from "@/components/article/ShareButton";
 import { CompanyCards } from "@/components/ui/CompanyCards";
-import { LogoTile } from "@/components/ui/primitives";
 import { ArticleJsonLd, BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 import {
   getStoryBySlug,
   getStoryEditedAt,
   getStoryLocales,
-  getSymbolNames,
 } from "@/lib/data";
 import { getI18n, type Dictionary, type Locale } from "@/lib/i18n";
 import { getStoryNeighbors } from "@/lib/story-neighbors";
@@ -96,56 +93,11 @@ export async function generateMetadata(props: PageProps<"/mercek/[slug]">) {
   };
 }
 
-/**
- * Yazıda geçen şirketler — logolu kartlar.
- *
- * Düz sembol rozetleri yerine logo + ad: bir okuyucu "SNDK" ile "NBIS"in
- * hangi şirket olduğunu bilmek zorunda değil. Logolar sağlayıcının şirket
- * profilinden geliyor; gelmezse sembolün ilk iki harfi kutuda durur.
- */
-async function StorySymbols({ symbols }: { symbols: string[] }) {
-  const meta = await getSymbolNames(symbols);
-
-  return (
-    <div className={detail.symbols}>
-      {symbols.map((symbol) => {
-        const logo = meta[symbol]?.logoUrl;
-        const name = meta[symbol]?.name;
-        return (
-          <Link
-            key={symbol}
-            href={`/hisse/${symbol}`}
-            className={detail.symbolChip}
-            data-cc={symbol}
-          >
-            {/* LOGOSU OLMAYAN SEMBOL (fon, endeks) harf kutusu yerine bir
-                piyasa ikonu alıyor (26 Eylül): "SP", "US" gibi iki soluk
-                harf kapağın en görünür yerinde anlamsız duruyordu. Karo 32
-                → 40 piksel, ad okunur puntoda. */}
-            {logoSrc(symbol, logo) ? (
-              <LogoTile symbol={symbol} logoUrl={logo} size="md" className="size-10" />
-            ) : (
-              <span aria-hidden className={detail.symbolFund}>
-                <ChartLineUp size={20} weight="duotone" />
-              </span>
-            )}
-            <span className="min-w-0">
-              <span className="numeral block text-base font-bold leading-tight text-strong">
-                {symbol}
-              </span>
-              {name && (
-                <span className="block max-w-40 truncate text-tiny leading-tight text-body">
-                  {name}
-                </span>
-              )}
-            </span>
-            <ArrowUpRight size={14} aria-hidden className={detail.symbolArrow} />
-          </Link>
-        );
-      })}
-    </div>
-  );
-}
+/* Yazıda geçen şirketlerin logolu çipleri (`StorySymbols`) 29 Kasım
+   2026'da `components/stories/StoryCompanies.tsx` → `CoverCast`e taşındı:
+   çip artık olaydan bugüne getiriyi de taşıyor ve gövde sonundaki şirket
+   kartının yerini alıyor. Logo + ad gerekçesi ("SNDK ile NBIS'in hangi
+   şirket olduğunu bilmek zorunda değil") orada aynen geçerli. */
 
 /**
  * Yazının altındaki arşiv köprüsü.
@@ -313,9 +265,7 @@ export default async function StoryPage(props: PageProps<"/mercek/[slug]">) {
   const companyLabels = {
     relatedSymbols: t.stories.relatedSymbols,
     sinceEvent: t.stories.sinceEvent,
-    lastClose: t.stories.lastClose,
     closeOn: t.stories.closeOn,
-    moreCompaniesMany: t.stories.moreCompaniesMany,
   };
 
   return (
@@ -408,19 +358,27 @@ export default async function StoryPage(props: PageProps<"/mercek/[slug]">) {
           ve olmayacak: yazı olay gününün rakamlarını basıyor, yanına
           bugünün yüzdesi aynı şirketin iki farklı yüzdesini dizerdi
           (StoryCompanies → "Neden güncel yüzde değil"); "olaydan bugüne"
-          gövdenin sonundaki şirket kartında. */}
+          gövdenin sonundaki şirket kartında.
+          DEĞİŞTİ (29 Kasım, sahibinin onayı: "kalksın ve sadeleşsin"):
+          gövde sonundaki şirket kartı kalktı; "olaydan bugüne" artık
+          çipin kendisinde (logo + sembol + yüzde, altında ad) ve şerit
+          sayfadaki TEK şirket yeri. GÜNÜN yüzdesi yine yok. Gerekçe ve
+          akış `StoryCompanies.tsx` başında. */}
       {hasCompanies && (
-        <div className={detail.coverCast}>
-          <p className={detail.coverCastLabel}>{t.stories.relatedSymbols}</p>
-          <StorySymbols symbols={symbols} />
-          {/* Şirket kartı — kapaktaki çipler ve gövdenin sonundaki şirket
-              listesi. Kartın künyesi fiyatın hangi seansı anlattığını adıyla
-              söylüyor; listenin "Olaydan Bugüne" ölçüsüyle karışmıyor.
-              Kotasyonu kart kendisi soruyor, akışla iniyor. */}
+        <>
+          <Suspense
+            fallback={<CoverCastFallback symbols={symbols} locale={locale} labels={companyLabels} />}
+          >
+            <CoverCast symbols={symbols} eventDate={story.eventDate} locale={locale} labels={companyLabels} />
+          </Suspense>
+          {/* Şirket kartı — kapaktaki çipler. Kartın künyesi fiyatın hangi
+              seansı anlattığını adıyla söylüyor; çipin "Olaydan Bugüne"
+              ölçüsüyle karışmıyor. Kotasyonu kart kendisi soruyor, akışla
+              iniyor. HTML'e düğüm basmıyor (CompanyCards.tsx). */}
           <Suspense fallback={null}>
             <CompanyCards symbols={symbols} />
           </Suspense>
-        </div>
+        </>
       )}
       </header>
       </SpotlightCard>
@@ -513,23 +471,11 @@ export default async function StoryPage(props: PageProps<"/mercek/[slug]">) {
           {/* ŞİRKETLER GÖVDENİN SONUNDA, KAYNAKLARDAN ÖNCE — her genişlikte
               aynı yerde, kendi kartında: olaydan bugüne getiriler yazıyı
               bitiren okuyucunun "peki sonra ne oldu" sorusu. Kapaktaki
-              şirket çipleri gezinme için yerinde duruyor. */}
-          {hasCompanies && (
-            <div className={detail.companiesInline}>
-              <Suspense
-                fallback={
-                  <StoryCompaniesFallback symbols={symbols} locale={locale} labels={companyLabels} />
-                }
-              >
-                <StoryCompanies
-                  symbols={symbols}
-                  eventDate={story.eventDate}
-                  locale={locale}
-                  labels={companyLabels}
-                />
-              </Suspense>
-            </div>
-          )}
+              şirket çipleri gezinme için yerinde duruyor.
+              DEĞİŞTİ (29 Kasım, sahibinin onayı: "kalksın ve sadeleşsin"):
+              kart kalktı, getiriler kapağın kadro şeridindeki çiplerde
+              (`CoverCast`). Aynı logo, sembol ve ad sayfada iki kez
+              basılıyordu. */}
 
           {/* ---- Künye ---- */}
           <footer id="story-sources" className={detail.sources}>

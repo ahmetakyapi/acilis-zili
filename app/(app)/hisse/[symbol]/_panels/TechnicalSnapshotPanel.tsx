@@ -1,5 +1,4 @@
 import { DataError, DataStamp, Panel, PanelHeader } from "@/components/ui/primitives";
-import { ClaudeAction } from "@/components/ai/ClaudeCta";
 import { getStatus } from "@/lib/data";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { getChartBars, getQuote } from "@/lib/providers";
@@ -107,12 +106,21 @@ export async function TechnicalSnapshotPanel({ symbol, locale, t }: { symbol: st
           sola yaslı, en altta tam genişlik buton. Künye ile buton aynı sağa
           yaslı grupta alt satıra iniyordu; künye butonun solunda boşlukta
           asılı, buton yarım genişlikte duruyordu (canlı ANT, 390). Kural
-          depth.module.css → "TEKNİK BAŞLIK TELEFONDA". */}
+          depth.module.css → "TEKNİK BAŞLIK TELEFONDA".
+          DEĞİŞTİ (29 Kasım 2026, sahibinin onayı: "kalksın ve sadeleşsin").
+          Bu panel YALNIZ teknik kapsam dışındaki hissede basılıyor, yani
+          kapakta her zaman Şirket Analizi kartı (ClaudeCompanyCard) da var:
+          hakkı olan okura burada ikinci bir düz mavi "Claude ile Analiz Et"
+          butonu çıkıyordu (kartınkiyle aynı odak, aynı adres). Sayfada tek
+          birincil Claude girişi kalsın diye eylem kalktı; başlık yalnız künye
+          taşıyor (telefon kuralı "buton yoksa yalnız künye satırı" zaten
+          yazılı). Sayım: kapsam dışında kapak çipi (yalnız telefonda,
+          ikincil) + kart (birincil) = 1 birincil; teknik kartlı hissede
+          çip (yalnız rapor) + teknik kartın butonu (birincil) + bant (ghost). */}
       <PanelHeader
         className={styles.techHead}
         title={d.tsTitle}
         meta={snap.lastSession ? d.tsAsOf.replace("{date}", formatEtDateMedium(snap.lastSession, locale)) : undefined}
-        action={<ClaudeAction symbol={symbol} locale={locale} focus="technical" />}
       />
       <div className={styles.body}>
         {hasRows && (

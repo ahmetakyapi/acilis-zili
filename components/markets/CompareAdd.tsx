@@ -206,7 +206,10 @@ export function CompareAdd({
                sarmalayıcıya düşüyor ve o bir `label` olmadığı için dokunuş
                kutuyu odaklamıyordu. `self-stretch` ile giriş hapın iç
                yüksekliğine uzuyor: dokunulabilir alan hapın kendisi. */
-            "self-stretch bg-transparent text-sm text-strong outline-none placeholder:text-muted",
+            /* Hapın 1 piksellik kenarı girişi 42'de bırakıyordu (canlı ölçüm,
+               29 Kasım, 390): telefonda giriş kenarın üstüne 1'er piksel
+               taşar, dokunma alanı 44. */
+            "self-stretch bg-transparent text-sm text-strong outline-none placeholder:text-muted max-sm:-my-px max-sm:min-h-11",
             wide ? "w-full min-w-0 flex-1" : "w-40 sm:w-48",
           )}
           autoComplete="off"

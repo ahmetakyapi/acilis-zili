@@ -25,7 +25,7 @@ import { headlineMentions, timeAgo, titleCaseLabel } from "@/lib/utils";
 import feed from "@/components/news/NewsFeed.module.css";
 import { DirectionFigure, HourHead, NewsPulseStrip } from "@/components/news/NewsFeedParts";
 import { getStatus } from "@/lib/data";
-import { groupByHour, newsPulse, pulseSentence } from "@/lib/feed-visuals";
+import { groupByHour, newsPulse, pulseScope } from "@/lib/feed-visuals";
 import type { Locale } from "@/lib/i18n/config";
 import { isSessionTrade } from "@/lib/market-hours";
 import { getQuotes } from "@/lib/providers";
@@ -278,8 +278,11 @@ async function NewsList({ symbolFilter, briefing }: { symbolFilter: string | nul
           pulse={pulse}
           /* Cümle yalnız kapsamı söylüyor (28 Kasım, Görsel Tur 7): "En çok
              NVDA (17), ANT (4) ve LLY (3)" kısmı hemen altındaki kartların
-             sayısını harfiyen yineliyordu. */
-          sentence={pulseSentence({ ...pulse, top: [] }, F)}
+             sayısını harfiyen yineliyordu.
+             DEĞİŞTİ (29 Kasım, sahibinin onayı: "kalksın ve sadeleşsin"):
+             kapsam cümlesi de kalktı, başlığın künyesi oldu ("Son 18 Saat ·
+             60 Haber"; `pulseScope`). */
+          scope={pulseScope(pulse, F)}
           names={logos}
           dayChange={dayChange}
           labels={F}

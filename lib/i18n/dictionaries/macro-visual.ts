@@ -67,9 +67,9 @@ export const macroVisualTr = {
   sectorLead:
     "Son bir ayda öne çıkan {best} {bestValue}, en çok geride kalan {worst} {worstValue}; {total} sektörün {up} tanesi artıda.",
   heatNote:
-    "Hücrenin rengi yönü, koyuluğu büyüklüğü söyler. Her dönem kendi ölçeğinde: tam ton, lejantta o dönem için yazılan hareket ve üstü.",
-  /** Lejantın altındaki yazılı ölçek: "Tam Ton 1G ±%3 · 1A ±%20". */
-  heatScale: "Tam Ton",
+    "Hücrenin rengi yönü, koyuluğu büyüklüğü söyler. Her dönem kendi ölçeğinde: en koyu renk, lejantın altında o dönem için yazılan hareket ve üstü.",
+  /** Lejantın altındaki yazılı ölçek: "En Koyu Renk 1G ±%3 · 1A ±%20". 29 Kasım (Tur 9b): "Tam Ton" jargon bulundu, sahibinin onayıyla düz dile çevrildi. */
+  heatScale: "En Koyu Renk",
   heatLegendDown: "Düşüş",
   heatLegendUp: "Yükseliş",
   /* ---- FOMC takvim şeridinin anahtarı ---- */
@@ -124,8 +124,8 @@ export const macroVisualEn: typeof macroVisualTr = {
   sectorLead:
     "Over the past month {best} led at {bestValue} and {worst} lagged most at {worstValue}; {up} of {total} sectors are up.",
   heatNote:
-    "A cell's color gives the direction and its depth the size. Each period has its own scale: full depth is the move written for that period in the legend, or more.",
-  heatScale: "Full Depth",
+    "A cell's color gives the direction and its depth the size. Each period has its own scale: the darkest color is the move written for that period under the legend, or more.",
+  heatScale: "Darkest Color",
   heatLegendDown: "Fall",
   heatLegendUp: "Rise",
   fomcToday: "Today",

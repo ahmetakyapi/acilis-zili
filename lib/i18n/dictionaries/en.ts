@@ -2005,8 +2005,8 @@ const en: typeof tr = {
       "Sources: VIX from Cboe (FRED as fallback), the ICE BofA high-yield spread via FRED, SPY and TLT daily closes and S&P 500 quotes from Alpaca.",
     pulseHowTo: "How to Read It",
     trendColumn: "YTD Trend",
-    barScale: "Full Bar",
-    barOver: "A Cut Tip Exceeds the Scale",
+    barScale: "Bar End",
+    barOver: "Cut Tip: The Move Is Larger",
 
     weekEnding: "Week Ending {date}",
     sahmBelow: "Below Threshold",

@@ -85,7 +85,7 @@ export default async function BrokersPage() {
         </div>
       </Panel>
 
-      <DataStamp
+      <DataStamp className="max-sm:px-(--panel-inset)"
         source={L.stampSource}
         note={L.stampChecked.replace("{date}", formatIsoDate(BROKERS_CHECKED, locale, "long"))}
         locale={locale}

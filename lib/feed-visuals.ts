@@ -58,15 +58,12 @@ export function newsPulse(items: readonly PulseInput[], top = PULSE_TOP): NewsPu
 }
 
 type PulseLabels = {
-  /** "{n}" haber, "{span}" süre parçası. */
-  lead: string;
-  leadOne: string;
-  hours: string;
-  hourOne: string;
-  days: string;
-  /** "{list}" — "NVDA (7), TSLA (5) ve MU (4)". */
-  most: string;
-  and: string;
+  /** "{span}" süre parçası, "{n}" haber sayısı — "Son 18 Saat · 60 Haber". */
+  scope: string;
+  scopeOne: string;
+  spanHours: string;
+  spanHourOne: string;
+  spanDays: string;
 };
 
 /** Saat 48'i geçince gün: "son 52 saat" okunmuyor. */
@@ -78,18 +75,25 @@ export function joinList(parts: readonly string[], and: string): string {
   return `${parts.slice(0, -1).join(", ")} ${and} ${parts.at(-1)}`;
 }
 
-/** Tepe cümlesi — ilk üç şirket, sayılarıyla. */
-export function pulseSentence(pulse: NewsPulse, L: PulseLabels): string | null {
+/**
+ * Şeridin kapsam künyesi — "Son 18 Saat · 60 Haber".
+ *
+ * KÜNYE, CÜMLE DEĞİL (29 Kasım 2026, Görsel Tur 9b; sahibinin onayı:
+ * "kalksın ve sadeleşsin"). Kapsam bir paragraftı ("Akış, son 18 saat
+ * içinde yayımlanan 60 haberi kapsıyor."; eskiden `pulseSentence`) ve
+ * telefonda başlığın altında iki satır tutuyordu; aynı iki sayı artık
+ * panel başlığının sağında tek künye. İlk üç şirketi sayan ikinci cümle
+ * 28 Kasım'da zaten kalkmıştı (kartlar sayıyı söylüyor).
+ */
+export function pulseScope(pulse: NewsPulse, L: PulseLabels): string | null {
   if (pulse.total === 0) return null;
   const span =
     pulse.spanHours >= DAY_SWITCH_HOURS
-      ? L.days.replace("{n}", String(Math.round(pulse.spanHours / 24)))
+      ? L.spanDays.replace("{n}", String(Math.round(pulse.spanHours / 24)))
       : pulse.spanHours === 1
-        ? L.hourOne
-        : L.hours.replace("{n}", String(pulse.spanHours));
-  const lead = (pulse.total === 1 ? L.leadOne : L.lead).replace("{n}", String(pulse.total)).replace("{span}", span);
-  const named = pulse.top.slice(0, 3).map((entry) => `${entry.symbol} (${entry.count})`);
-  return named.length ? `${lead} ${L.most.replace("{list}", joinList(named, L.and))}` : lead;
+        ? L.spanHourOne
+        : L.spanHours.replace("{n}", String(pulse.spanHours));
+  return (pulse.total === 1 ? L.scopeOne : L.scope).replace("{n}", String(pulse.total)).replace("{span}", span);
 }
 
 type HourGroup<T> = {
