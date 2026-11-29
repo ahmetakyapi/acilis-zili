@@ -1334,8 +1334,6 @@ const tr = {
     /* "S&P 500'deki", "Nasdaq 100'deki": iki endeksin sayısı da aynı eki
        alıyor (beş yüz-de, yüz-de); yeni bir endeks eklenirse eki denetle. */
     capRankOfIndex: "{index}'deki {n} Şirket İçinde",
-    capLeaderSelfIndex: "{index}'ün En Büyüğü",
-    capLeaderSelf: "Takip Edilenlerin En Büyüğü",
     /* Profilin ikinci turu (1 Ekim) — gerekçe ProfileCard. Sayıya ek
        getiren kalıp yok ("%0,4'ü" gibi): ek rakamın okunuşuna bağlı ve
        her değerde değişirdi; sayı etiketin sonunda, eksiz. */
@@ -1346,6 +1344,8 @@ const tr = {
     capLens: "{n} Kat Büyütülmüş",
     bandFromLow: "Dibin {value} Üstünde",
     bandFromHigh: "Zirvenin {value} Altında",
+    bandAtLow: "Yılın Dibinde",
+    bandAtHigh: "Yılın Zirvesinde",
     /* BÖLÜM ADI = SEKME ADI (23 Eylül). Sekmeler "Anahtar Metrikler" ve
        "Geçmiş Bilançolar" diyordu, tıklanınca açılan bölümler ise
        "Değerleme ve Beklentiler" ve "Çeyrek Çeyrek Performans": okuyucu

@@ -13,7 +13,7 @@ import {
   formatPercent,
   formatPercentPlain,
   formatPrice,
-  formatVolume,
+  formatCompact,
   NO_VALUE,
 } from "@/lib/utils";
 import styles from "./depth.module.css";
@@ -137,10 +137,11 @@ export async function TechnicalSnapshotPanel({ symbol, locale, t }: { symbol: st
           )}
           {row(
             `${tt.volume} · ${tt.volumeLast}`,
-            snap.lastVolume !== null ? formatVolume(snap.lastVolume, locale) : NO_VALUE,
+            /* Kompakt hacim (29 Kasım 2026): Temel Göstergeler ile aynı yazım ("228 Mn"). */
+            snap.lastVolume !== null ? formatCompact(snap.lastVolume, locale) : NO_VALUE,
             volumeRatio !== null ? `${tt.volumeRatio} ${ratioFormat.format(volumeRatio)}x` : undefined,
           )}
-          {row(`${tt.volume} · ${tt.volumeAverage}`, snap.avgVolume20 !== null ? formatVolume(snap.avgVolume20, locale) : NO_VALUE)}
+          {row(`${tt.volume} · ${tt.volumeAverage}`, snap.avgVolume20 !== null ? formatCompact(snap.avgVolume20, locale) : NO_VALUE)}
         </dl>
 
         {snap.cross && (

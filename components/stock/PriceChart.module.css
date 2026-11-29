@@ -136,7 +136,14 @@
 .root[data-compact="true"] .segmentButton { border-radius:9px; }
 .root[data-compact="true"] .segmentThumb,
 .root[data-compact="true"] .segmentThumbSoft { border-radius:9px; }
-.root[data-compact="true"] .segmentThumbSoft { background:var(--premium-surface,var(--surface-solid)); box-shadow:0 0 0 1px var(--line); }
+/* İKİNCİL RAYIN SEÇİMİ KABARIK (29 Kasım 2026, Görsel Tur 7). Çizgi/Mum
+   göstergesi kart zemininde 1 piksellik çizgiydi ve rayın içinde "seçili"
+   değil "çerçeveli" okunuyordu; aralık rayının dolu mavisinin yanında
+   seçimi ilk bakışta seçilmiyordu. Gölge merdiveninin "rayın içindeki hap"
+   basamağı (`--shadow-raised`) tam bu rol; yazı `--text-strong`. Aralık
+   rayı birincil seçim olarak dolu mavide kalıyor (iki kademe bilinçli). */
+.root[data-compact="true"] .segmentThumbSoft { background:var(--premium-surface,var(--surface-solid)); box-shadow:var(--shadow-raised); }
+.root[data-compact="true"] .segment:not(:first-child) .segmentButton[aria-pressed="true"] { color:var(--text-strong); font-weight:600; }
 .root[data-compact="true"] .segmentButton[aria-pressed="false"]:hover { background:transparent; color:var(--primary-ink); }
 @media(min-width:640px) {
   .root[data-compact="true"] .segmentButton { min-height:32px; }

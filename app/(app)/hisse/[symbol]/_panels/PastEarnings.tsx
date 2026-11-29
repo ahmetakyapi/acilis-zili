@@ -1,5 +1,6 @@
 import { EmptyValue, Panel, PanelHeader } from "@/components/ui/primitives";
 import page from "../stock.module.css";
+import depth from "./depth.module.css";
 import { getEarningsForSymbol, type AnalysisIndexRow } from "@/lib/data";
 import { fiscalLabel, fiscalOf } from "@/lib/fiscal";
 import { EpsTrack } from "@/components/stock/EpsTrack";
@@ -150,6 +151,16 @@ export async function PastEarnings({
     <Panel className={page.earningsPanel}>
       <PanelHeader title={t.stock.pastEarnings} />
       <EpsTrack rows={shown} locale={locale} currency={paraOpt} t={t} />
+      {/* TABLO KATLAMADA (29 Kasım 2026, Görsel Tur 7; sahibinin sözü:
+          "tekrarları da azaltalım"). Üstteki sütun grafiği her çeyreğin
+          gerçekleşen EPS'ini, beklentisini ve sapmasını zaten yazıyor; tablo
+          aynı üç sayıyı aynı çeyrekler için bir kez daha basıyordu (canlı
+          AAPL 1440: dört satır × üç sayı, grafiğin hemen altında ~300
+          piksel). Tablo kalkmadı: rapor günü ve gelir yalnız orada, ekran
+          okuyucunun asıl kaynağı da o. Analist eğilimi panelinin "Sayılarla
+          Tablo" katlamasıyla aynı kalıp ve aynı ad. */}
+      <details className={cn(depth.how, page.earningsFold)}>
+        <summary className="px-4 sm:px-5">{t.stockVisuals.tableShow}</summary>
       {/* 10 Kasım 2026: tablo artık hiçbir kırılımda kaymıyor (aşağıdaki
           yorum); kap yalnız uç savunması olarak duruyor. Eski not:
           Tablo dar ekranda kendi kabında kayar — sayfa yana kaymaz.
@@ -344,6 +355,7 @@ export async function PastEarnings({
         </tbody>
         </table>
       </ScrollEdges>
+      </details>
 
       {/* AÇIKLAMA PARAGRAFI KÜNYEYE İNDİ. EPS'in ne olduğunu anlatan beş-
           sekiz satırlık paragraf (390'da ~190 piksel) her hisse sayfasında

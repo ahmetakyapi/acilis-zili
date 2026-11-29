@@ -94,6 +94,8 @@ import { indexMemberOf } from "@/db/seed/indices";
    Uydurma semboller hiçbir zaman geçmiyor.
    -------------------------------------------------------------------------- */
 const UNKNOWN_LIMIT = 10;
+/** Kabuğun okuduğu mercek satırı tavanı (Gündem satırı bu tavana bakar; ChapterDeks.tsx). */
+const STORY_LIMIT = 3;
 const WINDOW_MS = 60_000;
 
 async function allowStockRender(symbol: string): Promise<boolean> {
@@ -332,7 +334,7 @@ export default async function StockPage(
      kazanılan CLS, gecikmeye geri verilir. Kapı da bu turda (yukarıda). */
   const [companyAllowed, storyRows, analysisRows, status, nextReport, names, famousInvestors] = await Promise.all([
     allowed,
-    getStoriesForSymbol(symbol, locale, 3),
+    getStoriesForSymbol(symbol, locale, STORY_LIMIT),
     getAnalyses(locale, { symbols: [symbol], limit: 6 }),
     /* Yalnızca başlık iskeleti için: seans dışındaysa gerçek başlıkta bir
        hap satırı var ve yedek aynı yeri ayırmalı. İstek içinde önbellekli. */
@@ -411,11 +413,27 @@ export default async function StockPage(
             yaslı (`margin-left:auto`), Claude çipi akışla geç geldiğinde
             araştırma bağlantısı yerinden oynamıyor — yedek `null` bu yüzden
             güvenli. Gerekçe components/stock/ClaudeEntryChip.tsx. */}
+        {/* TEK HAP DİLİ (29 Kasım 2026, Görsel Tur 7). Şeritte üç ağırlık
+            vardı: zeminsiz "Bu Hisseye Sor ↓" çapası, gri Claude hapı ve mavi
+            dolgulu, mavi daireli araştırma bağlantısı. Çapa geniş ekrandan
+            kalktı: soru paneli özetin hemen altında, 1440'ta ilk ekranın
+            ~150 piksel altında duruyor ve kendi başlığıyla zaten görünüyor
+            (telefonda şeritte kalıyor; orada panel binlerce piksel aşağıda).
+            Claude çipi yalnız RAPOR varsa (`reportOnly`, gerekçe
+            ClaudeEntryChip.tsx) ve yalnız teknik kartlı hissede (aşağıda);
+            araştırma bağlantısı Claude çipiyle aynı
+            haba indi (stock.module.css → "GÖRSEL TUR 7"). */}
         <div className={styles.researchLinks}>
-          <AskStockChip locale={locale} className={styles.entryAsk} />
-          <Suspense fallback={null}>
-            <ClaudeEntryChip symbol={symbol} locale={locale} className={styles.entryChip} />
-          </Suspense>
+          {/* Teknik kapsam dışındaki hissede sağ kolonun kartı Şirket Analizi
+              (ClaudeCompanyCard): raporu da, "Raporu Aç" birincil butonunu da
+              o taşıyor; şeritteki çip aynı raporu ikinci kez açardı (sahte
+              WMT, 1440: iki "Aç" 500 piksel arayla). Çip yalnız teknik kartlı
+              hissede, orada kartın butonu yeni analize gidiyor. */}
+          {isTechnicalSymbol(symbol) && (
+            <Suspense fallback={null}>
+              <ClaudeEntryChip symbol={symbol} locale={locale} className={styles.entryChip} reportOnly />
+            </Suspense>
+          )}
           {researchLink}
         </div>
       </StockBreadcrumb>
@@ -755,7 +773,7 @@ export default async function StockPage(
       </section>
 
       <section id="stock-earnings" className={styles.chapter}>
-        <ChapterHeading title={t.stock.chapterEarnings} dek={earningsDek(nextReport, locale, t)} />
+        <ChapterHeading title={t.stock.chapterEarnings} dek={earningsDek(nextReport, status.etDate, t)} />
         {/* Son bilançonun Claude notu — yalnız son 10 günde açıklanan
             bilançoda; yoksa hiçbir şey basılmıyor (yedek de yok). */}
         <Suspense fallback={null}>
@@ -818,7 +836,7 @@ export default async function StockPage(
       <section id="stock-context" className={styles.chapter}>
         <ChapterHeading
           title={t.stock.chapterContext}
-          dek={contextDek(famousInvestors?.holders.filter((h) => !h.exited).length ?? 0, storyRows.length, t)}
+          dek={contextDek(famousInvestors?.holders.filter((h) => !h.exited).length ?? 0, storyRows.length, STORY_LIMIT, t)}
         />
       {/* İÇERİDEN İŞLEMLER GÜNDEM'İN BAŞINDA, ÜNLÜ YATIRIMCILAR HEMEN
           ALTINDA, İKİSİ DE MERCEK'İN ÜSTÜNDE (28 Eylül, sahibinin isteği).

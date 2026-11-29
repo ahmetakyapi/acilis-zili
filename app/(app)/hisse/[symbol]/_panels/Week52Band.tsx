@@ -66,7 +66,13 @@ export function Week52Band({
     <PlayOnView className={cn(styles.band52, className)}>
       <div className={styles.bandHead}>
         <span className={styles.profileBandLabel}>{t.stock.week52Range}</span>
-        {band.position !== null && (
+        {/* KONUM ROZETİ YALNIZ UZAKLIK YOKSA (29 Kasım 2026, Görsel Tur 7).
+            "Bant İçinde %99" ile altındaki "Zirvenin %0 Altında" aynı yeri iki
+            dille söylüyordu (canlı AAPL, 1440). Uzaklıklar daha somut (yatırımcı
+            "zirveden %12 aşağıda" diye konuşur) ve eksenin uçlarında duruyor;
+            rozet yalnız uzaklığın yazılamadığı durumda (ADR'de para birimi
+            farklı, uzaklık yok) konumu taşır. */}
+        {band.position !== null && !distance && (
           <span className={cn("numeral", styles.bandPosition)}>
             {t.stock.week52Position.replace("{value}", formatPercentPlain(band.position, locale, 0))}
           </span>
@@ -91,7 +97,11 @@ export function Week52Band({
             <dd className="numeral">{formatPrice(band.low, locale, { currency: band.para })}</dd>
             {distance && (
               <dd className={cn("numeral", styles.bandDistance)}>
-                {t.stock.bandFromLow.replace("{value}", formatPercentPlain(distance.fromLow, locale, 0))}
+                {/* Yuvarlanınca %0 olan uzaklık "Dibin %0 Üstünde" diye değil
+                    adıyla yazılır (29 Kasım 2026; canlı AAPL "Zirvenin %0 Altında"). */}
+                {Math.round(distance.fromLow) === 0
+                  ? t.stock.bandAtLow
+                  : t.stock.bandFromLow.replace("{value}", formatPercentPlain(distance.fromLow, locale, 0))}
               </dd>
             )}
           </div>
@@ -100,7 +110,9 @@ export function Week52Band({
             <dd className="numeral">{formatPrice(band.high, locale, { currency: band.para })}</dd>
             {distance && (
               <dd className={cn("numeral", styles.bandDistance)}>
-                {t.stock.bandFromHigh.replace("{value}", formatPercentPlain(distance.fromHigh, locale, 0))}
+                {Math.round(distance.fromHigh) === 0
+                  ? t.stock.bandAtHigh
+                  : t.stock.bandFromHigh.replace("{value}", formatPercentPlain(distance.fromHigh, locale, 0))}
               </dd>
             )}
           </div>

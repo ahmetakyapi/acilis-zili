@@ -2,7 +2,7 @@ import { rollingAverage, seriesDomain, seriesPath, seriesY } from "@/components/
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { barDate } from "@/lib/period-returns";
 import type { Bar } from "@/lib/providers/types";
-import { formatEtDateMedium } from "@/lib/utils";
+import { formatEtDateMedium, formatPrice } from "@/lib/utils";
 import craft from "./craft.module.css";
 
 /**
@@ -27,8 +27,35 @@ import craft from "./craft.module.css";
  *
  * `preserveAspectRatio="none"` + `non-scaling-stroke`: kutu hangi boya
  * gerilirse gerilsin çizgi kalınlığı sabit kalır.
+ *
+ * DEĞER ÇİZGİNİN UCUNDA (29 Kasım 2026, Görsel Tur 7; sahibinin sözü:
+ * "her şey daha görsel ve daha görünebilir olsun, tekrarları da azaltalım").
+ * Kartta aynı dört sayı üç kez duruyordu: üstteki çentik cetveli (200G /
+ * 100G / 50G / fiyat), çizimin lejantı ve alttaki tablo. Cetvel ve tablo
+ * kalktı; ortalamaların değeri artık çizginin bittiği yerde, sağdaki
+ * etiket sütununda ("50G 343,48 $"), etiketin önündeki kısa çizgi lejantın
+ * işini görüyor (düz, kesik, noktalı). Yakın ortalamaların etiketleri
+ * üst üste binmesin diye aralarında en az `LABEL_GAP` yüzde (plot ~100
+ * piksel tabanında ~14 piksel) bırakılıyor; etiket kendi çizgisinden
+ * birkaç piksel kayabilir ama sırası (yukarıdaki yukarıda) korunuyor.
  */
 const WINDOWS = [50, 100, 200] as const;
+/** İki etiket arası en az bu kadar (çizim yüksekliğinin yüzdesi). */
+const LABEL_GAP = 16;
+
+/** Etiketleri sıralı tutarak araya en az `gap` koy; 0–100'ün dışına taşırma. */
+function spreadLabels(ys: number[], gap: number): number[] {
+  const order = ys.map((y, i) => ({ y, i })).sort((a, b) => a.y - b.y);
+  const placed = order.map((o) => o.y);
+  for (let k = 1; k < placed.length; k++) placed[k] = Math.max(placed[k]!, placed[k - 1]! + gap);
+  const overflow = placed.length > 0 ? placed[placed.length - 1]! - 100 : 0;
+  if (overflow > 0) for (let k = placed.length - 1; k >= 0; k--) {
+    placed[k] = k === placed.length - 1 ? 100 : Math.min(placed[k]!, placed[k + 1]! - gap);
+  }
+  const out = new Array<number>(ys.length);
+  order.forEach((o, k) => { out[o.i] = Math.max(0, placed[k]!); });
+  return out;
+}
 
 export function AveragesChart({ bars, price, locale, t }: { bars: Bar[]; price: number | null; locale: Locale; t: Dictionary }) {
   const closes = bars.map((bar) => bar.close);
@@ -40,8 +67,13 @@ export function AveragesChart({ bars, price, locale, t }: { bars: Bar[]; price: 
   const domain = seriesDomain([priceSeries, ...drawn.map((a) => a.values)]);
   if (!domain || priceSeries.length < 20) return null;
   const last = priceSeries[priceSeries.length - 1]!;
+  const ends = drawn
+    .map((a) => ({ window: a.window, value: a.values[a.values.length - 1] ?? null }))
+    .filter((e): e is { window: (typeof WINDOWS)[number]; value: number } => e.value !== null);
+  const labelYs = spreadLabels(ends.map((e) => seriesY(e.value, domain)), LABEL_GAP);
   return (
     <figure className={craft.maChart} aria-hidden>
+      <div className={craft.maStage}>
       <div className={craft.maPlot}>
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" className={craft.maSvg}>
           {drawn.map((a) => (
@@ -51,16 +83,19 @@ export function AveragesChart({ bars, price, locale, t }: { bars: Bar[]; price: 
         </svg>
         <i className={`spark-dot ${craft.maDot}`} style={{ top: `${seriesY(last, domain)}%` }} />
       </div>
+      <ul className={craft.maEnds}>
+        {ends.map((e, i) => (
+          <li key={e.window} data-window={e.window} style={{ top: `${labelYs[i]}%` }}>
+            <b>{t.stock.movingAverageShort.replace("{n}", String(e.window))}</b>
+            <span className="numeral">{formatPrice(e.value, locale, { currency: true })}</span>
+          </li>
+        ))}
+      </ul>
+      </div>
+      {/* Lejant kalktı: fiyat en koyu çizgi (ucunda nokta), ortalamaların adı
+          ve biçimi sağdaki etikette. Altta yalnız dönemin iki ucu. */}
       <figcaption className={craft.maCaption}>
         <span className="numeral">{formatEtDateMedium(barDate(bars[0]!), locale)}</span>
-        <span className={craft.maLegend}>
-          <span data-price="">{t.stockVisuals.maPrice}</span>
-          {drawn.map((a) => (
-            <span key={a.window} data-window={a.window}>
-              {t.stock.movingAverageShort.replace("{n}", String(a.window))}
-            </span>
-          ))}
-        </span>
         <span className="numeral">{formatEtDateMedium(barDate(bars[bars.length - 1]!), locale)}</span>
       </figcaption>
     </figure>

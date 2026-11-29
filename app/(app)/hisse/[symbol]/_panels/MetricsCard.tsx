@@ -8,16 +8,17 @@ import { etParts } from "@/lib/market-hours";
 import { US_WITHHOLDING } from "@/lib/tax";
 import { peerSpread, type PeerMetric } from "@/lib/peer-spread";
 import { trAblative } from "@/lib/scorecard";
-import { formatPercentPlain, formatPrice, formatVolume, NO_VALUE, bandFiyatiKapsiyorMu, peRatioOf } from "@/lib/utils";
+import { cn, formatCompact, formatPercentPlain, formatPrice, formatVolume, NO_VALUE, bandFiyatiKapsiyorMu, peRatioOf } from "@/lib/utils";
 import { sectorPeerValues } from "./peer-spreads";
 import { PeerStrip } from "./PeerStrip";
-import { MetricGauge } from "./MetricGauge";
+import mx from "./metrics.module.css";
 import depth from "./depth.module.css";
 
 /** Kulvar alan ölçü: kartta yazan SAYI (biçimlenmeden önce) ve biçimleyicisi. */
 type PeerCell = { metric: PeerMetric; value: number | null; format: (v: number) => string };
-/** Sektör verisi olmayan hücrenin kıyası (MetricGauge): çizim ya da yalnız künye. */
-type Gauge = { bar?: { value: number; reference: number; max: number }; caption: string; aria: string };
+/** Sektör verisi olmayan ölçünün kıyası: tek satır künye (29 Kasım 2026'dan beri
+    çizimsiz; gerekçe aşağıda, "İKİ KADEME"). */
+type Gauge = { caption: string; aria: string };
 /** Kıyasla değer arasında bu yüzdeden az fark "aynı" okunur — "%0 Düşük" yazmasın. */
 const SAME_PCT = 3;
 
@@ -83,8 +84,15 @@ export async function MetricsCard({
   const fmtRatio = (v: number) => formatPrice(v, locale);
   const signedMargin = (v: number) => `${v < 0 ? "−" : ""}${formatPercentPlain(v, locale, 1)}`;
   const peValue = hisseBasi(homeCurrency ? null : peRatioOf(quote?.price, m.eps));
-  /* KIYASLAR (26 Kasım 2026, görsel tur) — gerekçe MetricGauge.tsx. Hepsi
-     bu kartın zaten okuduğu alanlardan türüyor; yeni sayı yok. */
+  /* KIYASLAR (26 Kasım 2026, görsel tur). Hepsi bu kartın zaten okuduğu
+     alanlardan türüyor; yeni sayı yok. O gün altı hücreye kendi kıyas
+     şeridi verilmişti (MetricGauge: ileri F/K'da F/K, betada 1, hacimde 20
+     seans ortalaması çentikli) ki kulvarsız hücrenin altı boş kalmasın.
+     29 Kasım 2026 (Görsel Tur 7) şeritler kalktı, künyeler kaldı: dokuz
+     hücrede dokuz ayrı ölçekli mini çubuk "neyi gösteriyor" sorusunu
+     doğuruyordu (sahibinin ve ana oturumun gözlemi: "çubuklar küçük ve
+     tutarsız, PD/DD, HBK ve temettüde yok, sektör medyanı nerede?").
+     Kalın şerit yalnız sektörle kıyaslanabilen üç ölçüde, kartın başında. */
   const v = t.stockVisuals;
   const fmtPct = (n: number) => String(Math.round(Math.abs(n)));
   const relCaption = (diffPct: number, above: string, below: string, same: string) =>
@@ -98,7 +106,6 @@ export async function MetricsCard({
   if (m.forwardPe && m.forwardPe > 0 && peShown && peShown > 0) {
     const caption = relCaption(((m.forwardPe - peShown) / peShown) * 100, v.gaugeFwdAbove, v.gaugeFwdBelow, v.gaugeFwdEqual);
     fwdGauge = {
-      bar: { value: m.forwardPe, reference: peShown, max: Math.max(m.forwardPe, peShown) * 1.25 },
       caption,
       aria: v.gaugeFwdAria.replace("{v}", fmtRatio(m.forwardPe)).replace("{r}", fmtRatio(peShown)).replace("{pos}", caption),
     };
@@ -135,7 +142,6 @@ export async function MetricsCard({
   if (m.beta && m.beta > 0) {
     const caption = relCaption((m.beta - 1) * 100, v.gaugeBetaAbove, v.gaugeBetaBelow, v.gaugeBetaEqual);
     betaGauge = {
-      bar: { value: m.beta, reference: 1, max: Math.max(2, m.beta * 1.25) },
       caption,
       aria: v.gaugeBetaAria.replace("{v}", fmtRatio(m.beta)).replace("{pos}", caption),
     };
@@ -157,7 +163,6 @@ export async function MetricsCard({
         .replace("{r}", formatVolume(Math.round(avg), locale))
         .replace("{pos}", caption);
       volumeGauge = {
-        bar: { value: quote.volume, reference: avg, max: Math.max(quote.volume, avg) * 1.25 },
         caption,
         aria: status.session === "regular" ? `${aria} ${v.gaugeVolLive}` : aria,
       };
@@ -303,7 +308,18 @@ export async function MetricsCard({
        ayrılmıyor; seans açılınca hücre geri geliyor (ızgara sütun sayısını
        `data-count`tan kuruyor, sekiz ölçü dört sütunda iki tam satır). */
     ...(quote?.volume
-      ? ([[t.market.volume, formatVolume(quote.volume, locale), undefined, volumeGauge]] as [string, string, undefined, Gauge?][])
+      ? ([
+          [
+            t.market.volume,
+            /* KOMPAKT HACİM (29 Kasım 2026): "22.825.593" sekiz basamakla
+               satırın en uzun sayısıydı ve okunması en yavaş olanıydı;
+               "22,8 Mn" aynı büyüklüğü üç haneyle söylüyor. Tam sayı ekran
+               okuyucu adında ve üzerine gelince (`volumeGauge.aria`). */
+            formatCompact(quote.volume, locale),
+            undefined,
+            volumeGauge ?? { caption: "", aria: formatVolume(quote.volume, locale) },
+          ],
+        ] as [string, string, undefined, Gauge?][])
       : []),
   ];
 
@@ -351,6 +367,26 @@ export async function MetricsCard({
     spread: cell && cell.value !== null && sectorPeers ? peerSpread(cell.value, sectorPeers.values[cell.metric]) : null,
   }));
 
+  /* İKİ KADEME (29 Kasım 2026, Görsel Tur 7; sahibinin sözü: "çok daha
+     görsel, gerekli önemli verileri öne çıkaralım, tekrarları azaltalım").
+     Dokuz ölçü eşit puntoda düz bir ızgaraydı; okur hangisinin önemli
+     olduğunu kendisi seçmek zorundaydı. Artık:
+     1) ÖNE ÇIKAN ÜÇ: sektörle kıyaslanabilen ölçüler — F/K (değerleme), net
+        kâr marjı (kârlılık), borç/özsermaye (bilanço riski). 30 puntoluk
+        değer, altında KALIN şerit (çubuk 12, kulvar 5; arayuz.md "satırın
+        kahramanıysa 12–14") ve sektör medyanı çentiğin üstünde ADIYLA
+        ("Medyan 31,2"); okur ölçeği çözmek zorunda değil.
+     2) SAKİN SATIRLAR: kalan altı ölçü etiket · değer satırı, kıyası tek
+        satır künye. Çizim yok; aynı "sayı + çubuk" kalıbı kartta tekrarlanmıyor.
+     Sektör verisi olmayan şirkette (endeks dışı, ZETA) öne çıkanlar şeritsiz
+     büyük sayı olarak kalır; hiçbiri yoksa yalnız satırlar. */
+  const peerHeroes = cells.filter((c) => c.cell && c.value !== NO_VALUE);
+  /* SEYREK ŞİRKETTE KALANLAR ÖNE ÇIKAR. Sektörle kıyaslanabilen ölçüsü hiç
+     olmayan şirkette (sahte ZETA: yalnız Beta ve Hacim) iki sakin satır
+     240 piksellik kartın tepesinde kalıyor, altı boş zemindi. Dört ve daha
+     az ölçü varsa hepsi öne çıkan dilde basılır (büyük sayı + künye). */
+  const heroes = peerHeroes.length === 0 && cells.length <= 4 ? cells.filter((c) => c.value !== NO_VALUE) : peerHeroes;
+  const rest = cells.filter((c) => !heroes.includes(c));
   return (
     /* LİSTE KUTUYU DOLDURUYOR. Izgara satırının boyunu orta sütun kuruyor
        ve bu kartın içeriği 156 piksel erken bitiyordu: son satırın altında
@@ -360,25 +396,42 @@ export async function MetricsCard({
        Dar ekranda ızgara tek sütuna düşüyor, gerilme olmuyor ve satırlar
        kendi doğal boylarında kalıyor. */
     <div className={styles.metricsBody}>
-      {/* `data-count`: sütun sayısı ölçü sayısına göre (stock.module.css) —
-          dokuz ölçü dört sütunda son satırda tek başına kalıyordu. */}
-      <dl data-motion-stagger data-count={cells.length} className={styles.metricsList}>
-        {cells.map(({ label, value, cell, spread, gauge }) => {
-          return (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd className="numeral">{value}</dd>
-              {/* Sektör kulvarı varsa o; yoksa hücrenin kendi kıyası
-                  (MetricGauge, 26 Kasım 2026) — ikisi aynı dilde. */}
+      {/* YERLEŞİM İMİ: seyrek ölçüde (≤ 4) değerleme ızgarası kolonlarını
+          çözüyor (stock.module.css → "SEYREK ÖLÇÜDE KATILIM SOLA GEÇER",
+          `:has(.metricsList[data-count])`). Liste artık iki kademeli ve o
+          sınıfın hücre kurallarını taşımıyor; ızgaranın sorduğu tek şey ölçü
+          sayısı, o da bu boş imde. */}
+      <span hidden className={styles.metricsList} data-count={cells.length} />
+      {heroes.length > 0 && (
+        <div className={mx.heroWrap}>
+        <ul className={mx.heroes} data-n={heroes.length} data-motion-stagger>
+          {heroes.map(({ label, value, cell, spread, gauge }) => (
+            <li key={label} className={mx.hero} title={!spread && gauge?.aria ? gauge.aria : undefined}>
+              <span className={mx.heroLabel}>{label}</span>
+              <span className={cn("numeral", mx.heroValue)}>{value}</span>
               {spread && cell ? (
                 <PeerStripFor label={label} value={value} spread={spread} format={cell.format} locale={locale} t={t} />
-              ) : (
-                gauge && <MetricGauge bar={gauge.bar} caption={gauge.caption} aria={gauge.aria} />
-              )}
+              ) : gauge?.caption ? (
+                <span className={mx.heroNote}>{gauge.caption}</span>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+        </div>
+      )}
+      {rest.length > 0 && (
+        <div className={mx.rowWrap}>
+        <dl className={mx.rows} data-motion-stagger>
+          {rest.map(({ label, value, gauge }) => (
+            <div key={label} className={mx.row} title={gauge?.aria || undefined}>
+              <dt>{label}</dt>
+              <dd className={cn("numeral", mx.rowValue, value === NO_VALUE && mx.rowEmpty)}>{value}</dd>
+              {gauge?.caption ? <dd className={mx.rowNote}>{gauge.caption}</dd> : null}
             </div>
-          );
-        })}
-      </dl>
+          ))}
+        </dl>
+        </div>
+      )}
       {/* Kulvarın okunuşu KATLAMADA (Analist eğilimi panelinin "Nasıl
           Okunur"u ile aynı kalıp). Açık paragraf 1440'ta kartı 70 piksel
           uzatıyor ve aynı ızgara satırındaki Hareketli Ortalamalar'ın
@@ -437,6 +490,7 @@ function PeerStripFor({
     <PeerStrip
       spread={spread}
       position={position}
+      medianTag={v.medianTag.replace("{v}", median)}
       aria={v.peerAria
         .replace("{metric}", label)
         .replace("{v}", value)

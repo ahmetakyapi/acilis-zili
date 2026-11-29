@@ -1656,3 +1656,45 @@
 }
 /* Rayın yedeği gerçeğin ölçüsünde: 4 × 34 + 3 × 2 + 2 × 3 = 148 × 40 (ölçüldü, 1440). */
 @media(min-width:640px) { .companyOverview .identityMetaSkeleton { width:148px; height:40px; } }
+
+/* ==========================================================================
+   GÖRSEL TUR 7 (29 Kasım 2026). Sahibinin sözü (canlı AAPL 1440 ekran
+   görüntüsüyle): "burayı da bir tık daha iyileştirebiliriz, kararları sen
+   verirsin." Yukarıdaki kurallar karar kaydı; bu blok onları eziyor.
+   ========================================================================== */
+
+/* KÜNYE ŞERİDİ TEK HAP DİLİ. Araştırma bağlantısı mavi dolgulu, 40'lık,
+   içinde mavi daireli bir hap; yanındaki Claude çipi gri 36'lık; çapa
+   zeminsiz. Üç ağırlık yan yana (sahibinin ekran görüntüsü). Artık ikisi de
+   Claude çipinin dilinde: `surface-sunken` zemin, kıl çizgi, 36 piksel,
+   12/600; ok dairesi yok, ok yalın (hover'da (2,−2) kayar — hareket kuralı:
+   dış bağlantı oku). Dönem etiketi güçlü, öncesi künye tonunda. Dokunma
+   alanı `tap-44` ile 44. Ekranın birincil eylemi sağ kolonun mavi
+   butonu olarak kalıyor (11 Ekim kararı; rengine dokunulmadı). */
+.researchLinks a[data-research], .identityChip a[data-research] { min-height:36px; gap:6px; padding:0 11px 0 12px; border:1px solid var(--line); border-radius:999px; background:var(--surface-sunken); color:var(--text-muted); font-size:12px; font-weight:600; transition:background-color .18s var(--ease-brand), border-color .18s var(--ease-brand), color .18s var(--ease-brand); }
+.researchLinks a[data-research]:hover, .identityChip a[data-research]:hover { border-color:var(--primary-faint); background:var(--primary-tint); color:var(--primary-ink); }
+.researchLinks a[data-research] > svg, .identityChip a[data-research] > svg { box-sizing:border-box; padding:0; border-radius:0; background:none; color:var(--text-muted); transition:translate .2s var(--ease-brand); }
+.researchLinks a[data-research]:hover > svg, .identityChip a[data-research]:hover > svg { translate:2px -2px; color:var(--primary-ink); }
+.researchLinks a[data-research] strong, .identityChip a[data-research] strong { color:var(--text-strong); font-weight:700; }
+.identityChip a[data-research] { min-height:28px; }
+@media(prefers-reduced-motion:reduce) { .researchLinks a[data-research] > svg, .identityChip a[data-research] > svg { transition:none; } }
+
+/* FİYATIN YANINDAKİ YIĞIN NEFES ALIR. Değişim hapı ile "Önceki Kapanış"
+   satırı arası 4 pikseldi ve 46 puntoluk fiyatın yanında iki satır üst
+   üste yapışık okunuyordu (sahibinin listesi). Aralık 8; seans satırının
+   22'lik taban boyu hap satırına göre ortalanmış kalıyor. */
+.companyOverview .priceAside { gap:8px; }
+
+/* MERDİVEN YEDİ SÜTUN (gerekçe ProfileCard.tsx → LADDER_SIZE). Kopuk
+   pencerede koşular 2 + 5; sütun arası 3 → 6 piksel (yedi sütunda sütun
+   ~40 piksel, ince aralık çubukları birbirine yapıştırıyordu). */
+.capLadderRun:first-child:not(:last-child) { --run:2; }
+.capLadderRun:last-child:not(:first-child) { --run:5; }
+.capLadderRun, .capLadderNames > .capLadderRun { gap:6px; }
+
+/* GEÇMİŞ BİLANÇOLAR TABLOSU KATLAMADA (gerekçe PastEarnings.tsx). Katlama
+   panelin tam genişliğinde: kıl çizgi kenardan kenara, özet satırı içeride
+   (`px-4 sm:px-5`, tablonun hücre payıyla aynı hat); açılınca tablo hemen
+   altında, alt payı künye paragrafı veriyor. */
+.earningsFold { margin-top:6px; }
+.earningsFold > summary { padding-bottom:6px; }
