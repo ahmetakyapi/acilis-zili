@@ -30,7 +30,7 @@ export const aiAnalysisTr = {
     r2: "Pivot Direnci R2", r1: "Pivot Direnci R1", p: "Pivot", s1: "Pivot Desteği S1", s2: "Pivot Desteği S2",
     sma50: "50 Günlük Ortalama", sma200: "200 Günlük Ortalama", high3m: "3 Ay Zirvesi", low3m: "3 Ay Dibi",
   },
-  now: "Şu An", levelsTitle: "Seviyeler",
+  now: "Şu An", levelsTitle: "Seviyeler", moreLevels: "{n} Seviye Daha", fewerLevels: "Daha Az Göster",
   returnsTitle: "Dönem Getirisi", periods: { w1: "1 Hafta", m1: "1 Ay", m3: "3 Ay", m6: "6 Ay" },
   sinceReport: "Rapordan Bugüne", reportPrice: "Rapor Fiyatı", currentPrice: "Şimdi",
   scenarios: "Senaryolar", trigger: "Tetik", triggerAbove: "Üstünde Kapanış", triggerBelow: "Altında Kapanış",
@@ -96,7 +96,7 @@ export const aiAnalysisTr = {
     /** Filmin ses düğmesi (varsayılan kapalı). */
     /** Rapor zaman çizelgesi ve önerilen sonraki rapor (components/ai/ReportTimeline.tsx). */
     timeline: {
-      title: "Son Raporlar", hours: "Saatler TR", author: "Oluşturan", mine: "Sen",
+      title: "Son Raporlar", hours: "", author: "Oluşturan", mine: "Sen",
       next: "Sıradaki Rapor", ready: "Şimdi Uygun",
       after: "{t} Sonra", more: "Tüm Raporlar",
       today: "Bugün", noAuthor: "Oluşturan Bilinmiyor",
@@ -225,7 +225,7 @@ export const aiAnalysisEn: typeof aiAnalysisTr = {
     r2: "Pivot Resistance R2", r1: "Pivot Resistance R1", p: "Pivot", s1: "Pivot Support S1", s2: "Pivot Support S2",
     sma50: "50-Day Average", sma200: "200-Day Average", high3m: "3-Month High", low3m: "3-Month Low",
   },
-  now: "Now", levelsTitle: "Levels",
+  now: "Now", levelsTitle: "Levels", moreLevels: "{n} More Levels", fewerLevels: "Show Less",
   returnsTitle: "Period Returns", periods: { w1: "1 Week", m1: "1 Month", m3: "3 Months", m6: "6 Months" },
   sinceReport: "Since the Report", reportPrice: "Report Price", currentPrice: "Now",
   scenarios: "Scenarios", trigger: "Trigger", triggerAbove: "Close Above", triggerBelow: "Close Below",

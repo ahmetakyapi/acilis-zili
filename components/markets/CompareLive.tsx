@@ -710,7 +710,11 @@ export function CompareStrip({
      sütun. */
   return (
     <section className="flex flex-col gap-3" aria-labelledby="compare-selected">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+      {/* Telefonda başlık panel iç payında (29 Kasım, Görsel Tur 9; sahibinin
+          sözü: "hepsi aynı padding'le olmalı"): kartsız bölüm başlığı 18'de,
+          komşu panellerin metni 35'te başlıyordu (390, ölçüldü). Ortak pay
+          `--panel-inset` (17, yedekli). 640+ eski. */}
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 max-sm:px-(--panel-inset,17px)">
         <h2 id="compare-selected" className="plate text-read">
           {labels.selected}
         </h2>
@@ -745,8 +749,10 @@ export function CompareStrip({
                 className="absolute inset-x-0 top-0 h-[3px]"
                 style={{ background: seriesColorOf(symbols, row.symbol) }}
               />
-              <div className="flex items-start gap-3">
-                <LogoTile symbol={row.symbol} logoUrl={row.logoUrl} size="md" className="size-10" />
+              {/* Telefonda logo 32, aralık 8 (29 Kasım): 360'ta sembol bağlantısı
+                  kartın kimlik sütunundan 3 piksel taşıyordu (olc.mjs). */}
+              <div className="flex items-start gap-2 sm:gap-3">
+                <LogoTile symbol={row.symbol} logoUrl={row.logoUrl} size="md" className="size-8 sm:size-10" />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <Link
                     href={`/hisse/${row.symbol}`}
@@ -754,8 +760,11 @@ export function CompareStrip({
                   >
                     {row.symbol}
                   </Link>
+                  {/* Telefonda ad basılmaz (29 Kasım): iki sütunlu kartta
+                      ~40 piksele düşüp "NVIDI…" diye kesiliyordu; tam ad
+                      ekranın başındaki kimlikte ve tablonun künyesinde. */}
                   {row.name && (
-                    <span className="truncate text-tiny leading-tight text-muted">
+                    <span className="hidden truncate text-tiny leading-tight text-muted sm:block">
                       {row.name}
                     </span>
                   )}

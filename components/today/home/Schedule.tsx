@@ -4,7 +4,7 @@ import { addEtDays, etDateTimeToUtc, todayEt } from "@/lib/market-hours";
 import { displayZone, readerDayOffset, timePair, zoneDateKey, zoneTag } from "@/lib/session-clock";
 import { type Dictionary, type Locale } from "@/lib/i18n";
 import type { EconomicEventRow } from "@/lib/schema";
-import { cn, NO_VALUE } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import styles from "./WeekAhead.module.css";
 
 /* Sağ kolonun yedek kapasitesi — gerekçe `WeekAheadList` içinde. */
@@ -145,7 +145,13 @@ export function WeekAheadList({
                   <span className={styles.zone}>{tags.primary}</span>
                 </>
               ) : (
-                <span className={styles.noTime}>{NO_VALUE}</span>
+                /* "–" DEĞİL, SÖZ (29 Kasım, Tur 9). Saat sütununda tek tire
+                   okuyucuya "veri eksik" diyordu; olayın saati eksik değil,
+                   henüz açıklanmamış (Fed konuşması, ilan saati belli
+                   olmayan veri). İki satırlık küçük künye: sütun en geniş
+                   saatin ("15:30 TR") eninde kalıyor, öteki satırların adı
+                   daralmıyor (ölçüm WeekAhead.module.css → `.noTime`). */
+                <span className={styles.noTime}>{t.today.weekNoTime}</span>
               )}
             </span>
             <span className={styles.title}>{locale === "tr" ? event.titleTr : event.titleEn}</span>

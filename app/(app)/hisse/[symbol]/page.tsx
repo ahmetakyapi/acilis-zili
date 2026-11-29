@@ -481,6 +481,14 @@ export default async function StockPage(
                  yüksekliği tek çipinki, aralık düğmeleri ilk ekranda kalıyor
                  (ölçüm stock.module.css → "KISA YOL ŞERİDİ"). Claude başta:
                  Şirket Analizi paneli telefonda y=6.277'deydi. */
+              /* TELEFONDA TEK KISA YOL (29 Kasım 2026, Görsel Tur 9; sahibinin
+                 telefon görüntüsü, canlı ANT): dört ikon + Claude hapı + araştırma
+                 + soru çapası şeridi taşırıyordu, son hap "Bil…" diye kesik
+                 görünüyordu. 640'ın altında şeridin YALNIZ İLK çocuğu kalıyor
+                 (Claude çipi; yoksa araştırma bağlantısı) — tek birincil Claude
+                 girişi (Tur 8). Bilançolar'a giden yol bölüm gezgininde, soru
+                 paneli de sayfada kendi başlığıyla. Kural stock.module.css →
+                 "KISA YOL TELEFONDA TEK". */
               chip={
                 <div className={styles.identityChip}>
                   <ChipStrip activeKey={null} className={cn("scroll-x", styles.entryStrip)}>
@@ -772,7 +780,10 @@ export default async function StockPage(
         </ScrollStage>
       </section>
 
-      <section id="stock-earnings" className={styles.chapter}>
+      {/* `earningsChapter`: bilanço, analiz ve beklenti yoksa (yeni halka arz)
+          bölüm tek temettü satırına iner — stock.module.css → "BOŞ BİLANÇO
+          BÖLÜMÜ" (29 Kasım 2026, Görsel Tur 9). */}
+      <section id="stock-earnings" className={cn(styles.chapter, styles.earningsChapter)}>
         <ChapterHeading title={t.stock.chapterEarnings} dek={earningsDek(nextReport, status.etDate, t)} />
         {/* Son bilançonun Claude notu — yalnız son 10 günde açıklanan
             bilançoda; yoksa hiçbir şey basılmıyor (yedek de yok). */}
@@ -933,7 +944,7 @@ export default async function StockPage(
            ~650 piksel boş kalıyordu (1440, sağ-sol denge). Dördüncü kart
            sayfanın Bilançolar bölümündeki temettü paneliyle eşleşen rehber. */
         slugs={["bilanco", "degerleme", "piyasa-degeri", "temettu"]}
-        className="pt-1"
+        className={cn("pt-1", styles.guideHint)}
       />
       </section>
     </MotionExperience>

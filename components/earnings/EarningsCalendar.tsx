@@ -1,12 +1,9 @@
 import { Suspense, type CSSProperties } from "react";
+import { Clock, MoonStars, Sun, SunHorizon } from "@phosphor-icons/react/dist/ssr";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { CompanyCards } from "@/components/ui/CompanyCards";
 import styles from "./EarningsCalendar.module.css";
-import {
-  TimingChip,
-  type TimingTone,
-  LogoTile,
-} from "@/components/ui/primitives";
+import { type TimingTone, LogoTile } from "@/components/ui/primitives";
 import { AnalysisBadge } from "@/components/earnings/AnalysisBadge";
 import { AddToCalendar } from "@/components/earnings/AddToCalendar";
 import { AlsoReporting } from "@/components/earnings/AlsoReporting";
@@ -17,7 +14,7 @@ import { verdictOf } from "@/lib/analysis";
 import { boardFor, buildVoteView, type VoteView } from "@/lib/earnings-vote";
 import type { VoteBoard } from "@/lib/earnings-vote-data";
 import type { Dictionary, Locale } from "@/lib/i18n";
-import { AFTER_HOURS_MINUTES, closeMinutesFor, daysBetweenEt, SESSION_BOUNDS, type MarketHoliday } from "@/lib/market-hours";
+import { closeMinutesFor, daysBetweenEt, SESSION_BOUNDS, type MarketHoliday } from "@/lib/market-hours";
 import { clockOf, timePair, zoneTag } from "@/lib/session-clock";
 import { epsSurprise } from "@/lib/earnings-week";
 import { isSpotlight } from "@/lib/spotlight";
@@ -56,8 +53,6 @@ const MID_MIN_CAP = 2e9;
 const SPARSE_INLINE_MAX = 24;
 /** Görünür şirketi bu kadar ya da daha az olan gün satır düzeninde (gerekçe `DaySection`). */
 const ROW_MODE_MAX = 3;
-/** Katlamanın karosunda adı yazılan en büyük şirket sayısı. */
-const REST_PREVIEW = 5;
 
 export function timingOf(
   hour: string | null,
@@ -106,7 +101,10 @@ export function timingOf(
  * piyasa değeri öne çıkar — kartın en büyük yerinde bir "—" ya da hiçbir şey
  * görmek bilgi taşımıyordu. Sıranın gerekçesi aşağıda.
  */
-type Figure = { label: string; value: string; empty?: boolean };
+/* `long`: mini kartın uzun etiketi. Telefonda mini kart baş satırın
+   düzenine geçer (Tur 9, `.miniCard` telefonda) ve orada yer var: "PD"
+   yerine "Piyasa Değeri". Geniş ekranda kısa etiket görünür. */
+type Figure = { label: string; long?: string; value: string; empty?: boolean };
 
 function cardFigures(
   row: EarningsRow,
@@ -205,9 +203,11 @@ function cardFigures(
      orada eski hâliyle. */
   if (short) {
     return {
-      headline: shownRevenue ?? { label: t.earnings.revenueShort, value: "–", empty: true },
-      rest: eps ? [eps] : [],
-      capNote: cap,
+      headline: shownRevenue
+        ? { ...shownRevenue, long: t.earnings.revenueEstimate }
+        : { label: t.earnings.revenueShort, long: t.earnings.revenueEstimate, value: "–", empty: true },
+      rest: eps ? [{ ...eps, long: t.earnings.epsEstimate }] : [],
+      capNote: cap ? { ...cap, long: t.market.marketCap } : null,
     };
   }
   return { headline, rest: tumu, capNote: null };
@@ -380,6 +380,58 @@ function laneWindow(hour: string | null): SessionLaneWindow {
   return key === "bmo" || key === "amc" || key === "dmh" ? key : null;
 }
 
+/* SAAT KAROSU (29 Kasım 2026, Tur 9; sahibinin sözü, telefondan: "Burası
+   bana çok karmaşık geliyor"). Pencere üç parçaydı: çerçeveli zaman çipi
+   ("Kapanış Sonrası"), üç dilimli 44 piksellik gün imi ve "~00:00 TR".
+   Telefonda okur imi ve tildeyi çözmek zorundaydı (nokta izi; sahibinin 10
+   Kasım sözü "nokta nokta ne anlatıyor anlamıyorum"). Artık tek karo: ikon
+   (güneş / ay / saat) + pencerenin adı + pencerenin zili sözle ("Kapanış
+   00:00 TR"). Uydurma kesinlik yok: yazılan saat bilançonun değil zilin
+   saati ve adı başında; saati belirsizde ikinci satır hiç yok. Baş satırda
+   ve mini kartta aynı karo. Dar mini kartta pencerenin kısa adı (kap
+   sorgusu, `.miniWhen`). */
+const WHEN_ICON = { bmo: SunHorizon, amc: MoonStars, dmh: Sun, unknown: Clock } as const;
+
+function WhenTile({
+  hour,
+  bells,
+  locale,
+  t,
+}: {
+  hour: string | null;
+  bells: { open: string; close: string };
+  locale: Locale;
+  t: Dictionary;
+}) {
+  const window = laneWindow(hour);
+  const timing = timingOf(window, t);
+  const Icon = WHEN_ICON[window ?? "unknown"];
+  const zone = zoneTag(locale).primary;
+  const list = t.calendarVisuals.dayList;
+  const clock =
+    window === "amc"
+      ? `${list.bellClose.replace("{time}", bells.close)} ${zone}`
+      : window === "bmo"
+        ? `${list.bellOpen.replace("{time}", bells.open)} ${zone}`
+        : null;
+  return (
+    <span className={styles.when} data-window={window ?? "unknown"}>
+      <span aria-hidden className={styles.whenIcon}>
+        <Icon weight="bold" />
+      </span>
+      <span className={styles.whenText}>
+        <span className={styles.whenName}>
+          <span className={styles.chipFull}>{timing.label}</span>
+          <span className={styles.chipShort} aria-hidden>
+            {timing.short}
+          </span>
+        </span>
+        {clock && <span className={cn("figure", styles.whenClock)}>{clock}</span>}
+      </span>
+    </span>
+  );
+}
+
 function DaySection({
   date,
   today,
@@ -413,7 +465,6 @@ function DaySection({
     open: timePair(date, clockOf(SESSION_BOUNDS.regularOpen), locale).primary,
     close: timePair(date, clockOf(closeMinutes), locale).primary,
   };
-  const bellNames = { open: t.calendarVisuals.sessionLane.open };
   /* SEYREK GÜN (10 Kasım): görünür katmana giren şirket yok. Gerekçe
      aşağıda, `AlsoReporting` çağrısında. */
   const sparse = heroes.length + midAll.length === 0;
@@ -467,23 +518,22 @@ function DaySection({
   /* Katlamanın karosunda adı yazılan şirketler: kalanların piyasa değeri en
      büyük birkaçı (değeri bilinmeyen sona). Yeni veri değil; `meta` zaten
      sayfaya geliyor. 29 Kasım: çip yerine satır (sembol · ad · değer;
-     `AlsoReporting` → `previewItems`), kartını kaybeden şirketler burada. */
-  const preview = [...rest]
-    .sort((x, y) => (meta[y.symbol]?.marketCap ?? 0) - (meta[x.symbol]?.marketCap ?? 0))
-    .slice(0, REST_PREVIEW)
-    .map((row) => row.symbol);
+     `AlsoReporting` → `previewItems`), kartını kaybeden şirketler burada.
+     DEĞİŞTİ (29 Kasım, Tur 9; sahibinin isteği, telefondan "Burası bana
+     çok karmaşık geliyor"): karo aynı bilgiyi üç kez söylüyordu (dağılım
+     çubuğu + lejant + sayılar) ve en büyükler uzun fon adlarıyla ayrı bir
+     liste idi. Şimdi pencere başına TEK satır: ikon + pencere + sayı + o
+     pencerenin en büyük birkaç şirketi logolu/sembollü çip olarak. Ad ve
+     piyasa değeri karodan kalktı (şirket çipten bilanço sayfasına gider).
+     Her pencerenin listesi piyasa değerine göre burada sıralanır; logo
+     yalnız depoda varsa (`listLogoSrc`). */
+  const byCapDesc = (x: EarningsRow, y: EarningsRow) => (meta[y.symbol]?.marketCap ?? 0) - (meta[x.symbol]?.marketCap ?? 0);
   const also = (
     <AlsoReporting
     label={t.earnings.alsoReporting}
     inline={sparse && rest.length <= SPARSE_INLINE_MAX}
     total={rest.length}
-    unit={plural(rest.length, t.earnings.companyOne, t.earnings.companyMany)}
-    previewItems={preview.map((symbol) => ({
-      symbol,
-      name: meta[symbol]?.name ?? null,
-      cap: meta[symbol]?.marketCap ? formatMoneyCompact(meta[symbol].marketCap, locale) : null,
-    }))}
-    labels={{ largest: t.calendarVisuals.dayList.largest, open: t.calendarVisuals.dayList.open, close: t.calendarVisuals.dayList.close }}
+    labels={{ open: t.calendarVisuals.dayList.open, close: t.calendarVisuals.dayList.close }}
     groups={[
       { label: t.earnings.beforeOpen, tone: "pre", list: bmo },
       { label: t.earnings.afterClose, tone: "post", list: amc },
@@ -491,9 +541,12 @@ function DaySection({
     ].map((group) => ({
       label: group.label,
       tone: group.tone as "pre" | "post" | "neutral",
-      symbols: group.list.map((row) => ({
+      symbols: [...group.list].sort(byCapDesc).map((row) => ({
         symbol: row.symbol,
         watched: watchSet.has(row.symbol),
+        /* Yalnız logosu olanda alan var: yüzlerce sembollü günde
+           `logo: null` yükü taşınmasın (gerekçe `AlsoReporting` başında). */
+        ...(listLogoSrc(row.symbol) ? { logo: listLogoSrc(row.symbol) } : {}),
       })),
     }))}
   />
@@ -592,16 +645,13 @@ function DaySection({
       <div data-motion-stagger className={styles.heroList}>
         {lead.map((row) => {
           const m = meta[row.symbol];
-          const timing = timingOf(row.hour, t);
           const { headline, rest } = cardFigures(row, m, locale, t, false);
           const badge = badgeOf(row);
           const heroVote = voteOf(row);
-          const window = laneWindow(row.hour);
           /* Pencerenin saati okurun birincil saatiyle: kapanış sonrası
-             kapanış zili `~` ile (rapor zilin ardından gelir, dakika
-             bilinmez), açılış öncesi açılış zili. Seans içi ve belirsizde
-             saat yazılmaz (uydurma kesinlik yok). */
-          const clock = window === "amc" ? `~${bells.close}` : window === "bmo" ? `${bellNames.open} ${bells.open}` : null;
+             kapanış zili (rapor zilin ardından gelir, dakika bilinmez),
+             açılış öncesi açılış zili. Seans içi ve belirsizde saat
+             yazılmaz (uydurma kesinlik yok). Tur 9'dan beri `WhenTile`. */
           return (
             /* Kart bir <a> DEĞİL, içinde yüzeyi kaplayan bir <a> taşıyan
                kutu: analiz rozeti kendi bağlantısını taşıyor ve iç içe
@@ -631,7 +681,12 @@ function DaySection({
                  düğme pencere satırına indi, `ml-auto` orada), ölçü
                  sütununun `sm:ml-auto` ile sağa itilmesi. Analizi
                  yayımlanmış bilançoda görüş, kartın tepesindeki 3 piksellik
-                 şeritte (sitenin kart dili). */
+                 şeritte (sitenin kart dili).
+                 DEĞİŞTİ (29 Kasım, Tur 9; sahibinin isteği, telefondan
+                 "Burası bana çok karmaşık geliyor"): çip + gün imi + saat →
+                 tek saat karosu (`WhenTile`); telefonda karo ve takvim
+                 düğmesi kimliğin sağında, ayrı pencere satırı yok, ölçüler
+                 ve oy saç telsiz (`EarningsCalendar.module.css` → "TUR 9"). */
               className={cn("panel-hover relative border border-line bg-surface-solid transition-colors", styles.heroCard)}
               data-verdict={badge ? verdictOf(badge.verdict) : undefined}
               data-vote={heroVote ? "" : undefined}
@@ -671,28 +726,9 @@ function DaySection({
                   itibaren adıyla yazılı hâli (eski gerekçe: metinli düğme
                   telefonda satırı kırıyordu). */}
               <div className={styles.heroWhen}>
-                <TimingChip tone={timing.tone}>{timing.label}</TimingChip>
-                <span
-                  aria-hidden
-                  className={styles.windowMark}
-                  data-window={window ?? "unknown"}
-                  style={
-                    {
-                      "--pre": SESSION_BOUNDS.regularOpen - SESSION_BOUNDS.preMarketOpen,
-                      "--regular": closeMinutes - SESSION_BOUNDS.regularOpen,
-                      "--after": AFTER_HOURS_MINUTES,
-                    } as CSSProperties
-                  }
-                >
-                  <i data-key="bmo" />
-                  <i data-key="dmh" />
-                  <i data-key="amc" />
-                </span>
-                {clock && (
-                  <span className={cn("figure", styles.heroClock)}>
-                    {clock} {zoneTag(locale).primary}
-                  </span>
-                )}
+                {/* Tur 9: çip + gün imi + "~saat" tek saat karosunda
+                    (`WhenTile`, gerekçe orada). */}
+                <WhenTile hour={row.hour} bells={bells} locale={locale} t={t} />
                 {badge && <AnalysisBadge badge={badge} t={t} />}
                 <AddToCalendar
                   symbol={row.symbol}
@@ -774,7 +810,6 @@ function DaySection({
             const result = epsSurprise(row.epsActual, row.epsEstimate)?.direction;
             const capRatio = m?.marketCap && midPeak > 0 ? m.marketCap / midPeak : null;
             const midVote = midVotes[index];
-            const timing = timingOf(row.hour, t);
             const { headline, rest, capNote } = cardFigures(
               row,
               m,
@@ -863,10 +898,7 @@ function DaySection({
                       DOM'da, hangisinin görüneceğini satırın kendi genişliği
                       seçiyor (kap sorgusu, `.miniWhen`). Ekran okuyucu her
                       genişlikte tam adı duyar. */}
-                  <TimingChip tone={timing.tone} size="sm">
-                    <span className={styles.chipFull}>{timing.label}</span>
-                    <span className={styles.chipShort} aria-hidden>{timing.short}</span>
-                  </TimingChip>
+                  <WhenTile hour={row.hour} bells={bells} locale={locale} t={t} />
                   <AddToCalendar
                     symbol={row.symbol}
                     date={row.reportDate}
@@ -897,55 +929,46 @@ function DaySection({
                     satırdaki bütün kartlarda AYNI hizaya düşüyor — artan yer
                     de deliğe değil, kartın altına, dolgunun devamı gibi
                     kalıyor. */}
-                <div className="border-t border-line pt-[9px]">
+                {/* ÖLÇÜLER TEK LİSTE (29 Kasım, Tur 9). Manşet, ikincil ölçü
+                    ve piyasa değeri künyesi üç ayrı biçimdeydi (paragraf,
+                    `dl`, paragraf). Şimdi tek `dl`: geniş ekranda görünüm
+                    aynı (manşet büyük, altında etiket–değer satırları),
+                    telefonda kart baş satırın düzenine geçer ve üç ölçü baş
+                    satırdaki gibi yan yana sütun olur (`.miniDl`). */}
+                <div className={styles.miniFigures}>
                   {/* Profili gelmemiş bir spotlight sembolünde üç ölçünün
                       üçü de boş olabiliyor; şerit o zaman çıplak bir ayraç
                       çizgisi olarak kalıyordu. */}
                   {!headline && rest.length === 0 && (
                     <p className="text-small text-muted">{t.common.noData}</p>
                   )}
-                  {headline && (
-                    <>
-                      <p className="plate text-nano">
-                        {headline.label}
-                      </p>
-                      <p className={cn("figure mt-[3px] truncate text-lead font-bold leading-none tracking-[-0.03em]", headline.empty ? "text-muted" : "text-strong")}>
-                        {headline.value}
-                      </p>
-                    </>
-                  )}
-                  {rest.length > 0 && (
-                    <dl
-                      className={cn(
-                        "flex flex-col gap-[2px] text-small",
-                        headline && "mt-2",
-                      )}
-                    >
-                      {rest.map((figure) => (
-                        <div
-                          key={figure.label}
-                          className="flex items-baseline justify-between gap-2"
-                        >
-                          <dt className="text-muted">{figure.label}</dt>
-                          <dd className="figure font-semibold text-body">
-                            {figure.value}
-                          </dd>
-                        </div>
-                      ))}
-                    </dl>
-                  )}
                   {/* PİYASA DEĞERİ KÜNYESİ — her mini kartta aynı yerde,
                       aynı satır sayısında. Üstündeki ölçüler karttan karta
                       oynayabiliyor ama bu satır oynamıyor, o yüzden kart
                       yükseklikleri de oynamıyor. */}
-                  {capNote && (
-                    <p className={cn("flex items-baseline justify-between gap-2 text-tiny", styles.capNote)}>
-                      <span className="text-muted">{capNote.label}</span>
-                      <span className="figure font-semibold text-body">
-                        {capNote.value}
-                      </span>
-                    </p>
-                  )}
+                  <dl className={styles.miniDl}>
+                    {[headline, ...rest, capNote]
+                      .filter((figure): figure is Figure => figure !== null)
+                      .map((figure, index) => {
+                        const lead = index === 0 && figure === headline;
+                        return (
+                          <div
+                            key={figure.label}
+                            data-lead={lead || undefined}
+                            data-cap={figure === capNote || undefined}
+                            data-empty={figure.empty || undefined}
+                          >
+                            <dt className={lead ? "plate" : undefined}>
+                              <span className={figure.long ? styles.lblShort : undefined}>{figure.label}</span>
+                              {figure.long && <span className={styles.lblLong}>{figure.long}</span>}
+                            </dt>
+                            <dd className="figure">
+                              {figure.value}
+                            </dd>
+                          </div>
+                        );
+                      })}
+                  </dl>
                   {/* BEKLENTİSİ OLMAYAN KARTTA KÜNYE YERİNE NEDENİ YAZILI.
                       Üstteki künyenin varlık sebebi "her kartta tam olarak
                       bir alt satır olsun ki yükseklikler oynamasın" — ama o
@@ -1005,7 +1028,9 @@ function DaySection({
                 ) : null}
                 {midHasVote &&
                   (midVote ? (
-                    <div className={styles.voteRow}>{voteNode(midVote)}</div>
+                    /* Soru da basılır; geniş ekranda gizli, telefonda kart
+                       baş satır düzenindeyken görünür (Tur 9, `.miniCard`). */
+                    <div className={styles.voteRow}>{voteNode(midVote, true)}</div>
                   ) : (
                     <span aria-hidden />
                   ))}

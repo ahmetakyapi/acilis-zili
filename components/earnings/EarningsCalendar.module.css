@@ -89,20 +89,9 @@
 .heroSymbol { font-size:19px; font-weight:700; letter-spacing:-.02em; line-height:1.2; color:var(--text-strong); }
 .heroName { overflow:hidden; margin-top:2px; font-size:14px; line-height:1.4; color:var(--text-body); text-overflow:ellipsis; white-space:nowrap; }
 .heroWhen { display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; min-width:0; min-height:32px; }
-.heroClock { font-size:13px; font-weight:600; color:var(--text-body); white-space:nowrap; }
-/* GÜN İMİ: günün üç penceresi süreleriyle orantılı (dakika; silinen
-   `SessionLane`in oranları), 44 × 5 piksel; bilançonun penceresi dolu (`--bar-soft`:
-   konum dolgusu, yön değil), ötekiler kulvar. Saati belirsizde hiçbiri
-   dolmaz. Süs değil: çipin sözle söylediğini günün içindeki YERİYLE söyler. */
-.windowMark { display:inline-flex; flex-shrink:0; gap:2px; width:44px; height:6px; }
-.windowMark > i { min-width:0; border-radius:999px; background:var(--line-strong); }
-.windowMark[data-window="unknown"] { display:none; }
-.windowMark > i[data-key="bmo"] { flex:var(--pre) 1 0; }
-.windowMark > i[data-key="dmh"] { flex:var(--regular) 1 0; }
-.windowMark > i[data-key="amc"] { flex:var(--after) 1 0; }
-.windowMark[data-window="bmo"] > i[data-key="bmo"],
-.windowMark[data-window="dmh"] > i[data-key="dmh"],
-.windowMark[data-window="amc"] > i[data-key="amc"] { background:var(--bar-soft); opacity:1; }
+/* GÜN İMİ (`.windowMark`, 44 × 5 piksellik üç dilim) ve `.heroClock` 29
+   Kasım Tur 9'da kalktı: çip + im + "~saat" tek saat karosunda (`.when`,
+   dosyanın sonunda; gerekçe EarningsCalendar.tsx → "SAAT KAROSU"). */
 .heroFigures { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:auto auto; gap:4px 16px; margin:0; min-width:0; padding-top:14px; border-top:1px solid var(--line-soft); }
 .heroFigures > div { display:grid; grid-template-rows:subgrid; grid-row:span 2; min-width:0; }
 .heroFigures dt { font-size:12px; font-weight:600; line-height:1.3; color:var(--text-muted); }
@@ -152,7 +141,9 @@
    takvim düğmesi). Çipin iki yazımı — gerekçe `EarningsCalendar.tsx` →
    "KISALTMA YALNIZ DAR KARTTA". Eşik 166 piksel: tam çip 128 (TR "Kapanış
    Sonrası", en uzunu) + düğme 32 + 6 pay. Tam yazım dar kartta görünmez
-   ama ekran okuyucuda kalır (kırpma, `display:none` değil). */
+   ama ekran okuyucuda kalır (kırpma, `display:none` değil).
+   Tur 9 (29 Kasım): çip yerine saat karosu (`.when`); iki yazım ve eşik
+   aynen karonun pencere adında; 180'in altında karonun ikonu da düşer. */
 .miniIdentity { flex-wrap:nowrap; gap:10px; min-width:0; }
 .miniWhen { container-type:inline-size; display:flex; align-items:center; gap:6px; min-width:0; min-height:24px; }
 .chipFull { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
@@ -262,3 +253,136 @@
    → 113. Oy düğmesi 44 → 28 yükseklik (390'da dokunma alanı 44, `tap-44`).
    Yatay taşma 0, kutudan yatay taşan 0, < 12 piksel metin 0, 390/360'ta
    < 44 hedef 0. */
+
+/* ==========================================================================
+   TUR 9 — TELEFONDA TEK BAKIŞ (29 Kasım 2026, sahibinin sözü, 390 ekran
+   görüntüsüyle: "Burası bana çok karmaşık geliyor"; ortak brif: "her ekran
+   mobilde çok iyi durmalı… kolay okunabilir, kolay anlaşılabilir").
+   Gerekçeler EarningsCalendar.tsx → "SAAT KAROSU", "ÖLÇÜLER TEK LİSTE",
+   AlsoReporting.tsx → "PENCERE BAŞINA TEK SATIR". Ölçüm bu bölümün sonunda.
+   ========================================================================== */
+
+/* SAAT KAROSU: ikon karosu (32, çukur ton) + pencerenin adı + zili. */
+.when { display:inline-flex; align-items:center; gap:10px; min-width:0; }
+.whenIcon { display:grid; flex-shrink:0; place-items:center; width:32px; height:32px; border-radius:10px; background:var(--surface-sunken); color:var(--text-body); }
+.whenIcon > svg { width:16px; height:16px; }
+.when[data-window="unknown"] .whenIcon { color:var(--text-muted); }
+.whenText { display:flex; flex-direction:column; gap:1px; min-width:0; }
+.whenName { font-size:13px; font-weight:700; line-height:1.3; color:var(--text-strong); white-space:nowrap; }
+.when[data-window="unknown"] .whenName { font-weight:600; color:var(--text-muted); }
+.whenClock { font-size:12px; line-height:1.35; color:var(--text-muted); white-space:nowrap; }
+/* Baş satırda pencerenin adı hep tam (kısaltma yalnız dar mini kartta, kap
+   sorgusu `.miniWhen`; baş satır kap değil). */
+.heroWhen .chipFull { position:static; width:auto; height:auto; overflow:visible; clip-path:none; }
+.heroWhen .chipShort { display:none; }
+/* Dar mini kartta (1280'de altı sütun: iç 156) ikon karosu düşer. */
+@container (max-width:179px) { .miniWhen .whenIcon { display:none; } }
+.miniWhen .whenName { font-size:12px; }
+
+/* ÖLÇÜLER TEK LİSTE — geniş ekranda eski görünüm: manşet (etiket + 22
+   piksellik sayı), altında etiket solda / değer sağda satırlar. */
+.miniFigures { min-width:0; padding-top:9px; border-top:1px solid var(--line); }
+.miniDl { display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:8px; margin:0; font-size:12px; line-height:1.6; }
+.miniDl > div { display:grid; grid-column:1 / -1; grid-template-columns:subgrid; align-items:baseline; min-width:0; }
+.miniDl dt { min-width:0; color:var(--text-muted); }
+.miniDl dd { justify-self:end; margin:0; font-weight:600; color:var(--text-body); white-space:nowrap; }
+.miniDl > [data-lead] { display:block; margin-bottom:8px; }
+.miniDl > [data-lead] dt { font-size:12px; letter-spacing:0; }
+.miniDl > [data-lead] dd { justify-self:start; margin-top:3px; font-size:22px; font-weight:700; line-height:1.2; letter-spacing:-.03em; color:var(--text-strong); white-space:normal; overflow-wrap:anywhere; }
+.miniDl > [data-empty] dd { color:var(--text-muted); }
+.miniDl > [data-lead]:last-child { margin-bottom:0; }
+.miniDl > [data-cap] { margin-top:2px; }
+.lblLong { display:none; }
+
+/* Gün listesinin kartsız bölümünün ("Diğer Açıklayanlar") yatay iç payı
+   kartlarınkiyle aynı: 640'tan itibaren baş kartın 24'ü (+ 1 kenar);
+   ızgara hücresiyken mini kartın 18'i ve ince kenar.
+   TELEFONDA `--panel-inset` (17; 29 Kasım, ortak kural, sahibinin sözü:
+   "Hepsi aynı padding'le olmalı, tutarlı olmalılar"): panelin kenarı 1 +
+   `PanelHeader`ın `px-4`ü 16. Kartlar kenar 1 + iç pay 18 idi (metin x=37,
+   panellerin metni x=35); şimdi kart iç payı `--panel-inset − 1`, kutusuz
+   bölümler (gün başlığı, "Diğer", liste sonu satırı) `--panel-inset`.
+   Ölçüm bölüm sonunda. */
+.day { --tile-pad-x:var(--panel-inset, 17px); --tile-bw:0px; }
+@media(min-width:640px) { .day { --tile-pad-x:24px; --tile-bw:1px; } }
+.miniGrid { --tile-pad-x:18px; --tile-pad-y:16px; --tile-border:var(--line); }
+@media(max-width:639px) {
+  .heroCard { padding:calc(var(--panel-inset, 17px) - 1px); }
+  .dateHeader > div { padding-inline:var(--panel-inset, 17px); }
+  /* İç pay 17 olunca 390'da "18 Kasım Çarşamba" + rozet + "91 Şirket" tek
+     satıra sığmadı (333 > 320) ve sayaç tek başına sağ alta düştü; öteki
+     günler tek satırdı. Telefonda her gün aynı iki satır: tarih, altında
+     rozet solda, sayaç sağda (taban kaydırması gerekmez). */
+  .dateHeader h2 { flex-basis:100%; }
+  .dateHeader h2 ~ span { translate:none; }
+}
+
+@media(max-width:639px) {
+  /* BAŞ SATIR: kimlik solda, saat karosu ve takvim düğmesi sağda (önce
+     ayrı satırda çip + nokta izi + "~00:00 TR"); üç ölçü saç telsiz, oy
+     satırı saç telsiz. Kartta üç bölüm, iki çizgi → iki blok, çizgi yok. */
+  .heroCard { grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:16px 10px; }
+  .heroWho { gap:12px; }
+  .heroWho > :first-child { width:44px; height:44px; }
+  .heroWhen { justify-content:flex-end; gap:6px; min-height:0; }
+  .heroFigures, .heroCard > .voteRow { grid-column:1 / -1; }
+  .heroFigures { padding-top:0; border-top:0; }
+  .voteRow { padding-top:0; border-top:0; }
+  /* Saat karosu telefonda kutusuz: ikon adın yanında küçük (kimliğe yer). */
+  .when { align-items:flex-start; gap:6px; }
+  .whenIcon { width:auto; height:auto; margin-top:1px; background:none; }
+  .whenIcon > svg { width:14px; height:14px; }
+  .whenName { font-size:13px; }
+
+  /* MİNİ KART BAŞ SATIRIN DÜZENİNDE: iki sütunluk 172 piksellik kartlar
+     (dört bölüm, ayraç, şerit, oy) yerine tam genişlik satır; baş satırla
+     aynı dil, logo 44. Izgara tek sütun, karo tam genişlik. */
+  .miniGrid { --tile-span:1; --tile-gap:8px; --tile-pad-x:var(--panel-inset, 17px); --tile-bw:0px; --tile-pad-y:0px; grid-template-columns:minmax(0,1fr); }
+  /* Nötr (henüz açıklanmamış, analizsiz) kartın gri tepe şeridi satır
+     düzeninde kopuk bir çentik gibi duruyordu; telefonda yalnız durum
+     taşıyan şerit (sonuç ya da görüş) kalır. */
+  .miniCard:not([data-result]):not([data-verdict])::before { display:none; }
+  .miniGrid > .miniCard { grid-row:auto !important; grid-template-rows:none; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:16px 10px; padding:calc(var(--panel-inset, 17px) - 1px); }
+  .miniGrid > .miniCard > :nth-child(n+4) { grid-column:1 / -1; }
+  .miniGrid > .miniCard > span:empty { display:none; }
+  .miniIdentity { gap:12px; }
+  .miniIdentity p:first-child { font-size:19px; line-height:1.2; letter-spacing:-.02em; }
+  .miniIdentity > :last-child { font-size:14px; }
+  .miniCard .companyName { font-size:14px; line-height:1.4; color:var(--text-body); }
+  .miniWhen { container-type:normal; justify-self:end; }
+  .miniWhen .chipFull { position:static; width:auto; height:auto; overflow:visible; clip-path:none; }
+  .miniWhen .chipShort { display:none; }
+  .miniWhen .whenIcon { display:grid; }
+  .miniWhen .whenName { font-size:13px; }
+  .miniFigures { padding-top:0; border-top:0; }
+  .miniDl { grid-template-columns:repeat(3,auto); justify-content:space-between; column-gap:10px; }
+  .miniDl > div { display:flex; grid-column:auto; flex-direction:column; gap:4px; }
+  .miniDl > [data-lead] { margin-bottom:0; }
+  .miniDl dt, .miniDl > [data-lead] dt { font-size:12px; font-weight:600; line-height:1.3; }
+  .miniDl dd { justify-self:auto; margin-top:auto; font-size:17px; font-weight:700; line-height:1.1; letter-spacing:-.02em; color:var(--text-strong); }
+  .miniDl > [data-lead] dd { margin-top:auto; font-size:22px; line-height:1.1; white-space:nowrap; }
+  .miniDl > [data-cap] { margin-top:0; }
+  .lblShort { display:none; }
+  .lblLong { display:inline; }
+  /* Piyasa değeri sözle yazılı; şerit ve anlamını söyleyen künye telefonda
+     tekrar olur. */
+  .capLane, .capLegend { display:none; }
+}
+/* Mini kartta oy sorusu yalnız telefonda (geniş kartta yer yok). */
+@media(min-width:640px) { .miniCard .voteRow :global([data-prompt]) { display:none; } }
+/* ÖLÇÜM (29 Kasım, Tur 9; gerçek sayfa + sahte sağlayıcı, oturumlu, 16–20
+   Kasım, TR/EN, açık/koyu; `olc.mjs` + geçici ölçüm betikleri).
+   390: baş kart 268 → 184 piksel (oy dahil; üç bölüm + iki saç teli → iki
+   blok), mini kart iki sütunda 172 × 302 → tam genişlik 354 × 180, "Diğer
+   Açıklayanlar" (104 şirket) gri karo 313 → 273 kutusuz bölüm; gün
+   başlığı iki satır (+27); sayfa boyu 390'da 8445 → 8389, 360'ta 8904 →
+   8484.
+   Geniş ekran: 1440'ta 4054 → 4187 (tam genişlik "Diğer" bölümü üç sütun
+   pencere + sağ üstte anahtar; seyrek cuma etiketli), 1024'te 5368 → 5304,
+   768'de 6162 → 6214; baş satır ve mini kart ızgarası aynı hatlarda.
+   Hiza (390 ve 360): kartların ve "Diğer" bölümünün metni x = 37 → 35,
+   gün başlığı 18 → 35, ufuk panelinin metniyle aynı (35); sağ kenar
+   355 / 325 (simetrik).
+   Yatay taşma 0, kutudan yatay taşan 0, kırpılan 0, < 12 piksel metin 0;
+   390/360'ta < 44 hedef 0 (çip sıra aralığı 8 iken 8 çip düşmüştü);
+   `reducedMotion` altında çalışan animasyon 0. */

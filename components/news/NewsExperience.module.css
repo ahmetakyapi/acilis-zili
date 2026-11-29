@@ -101,3 +101,16 @@
    (6'sı opaklık 0'dan, son bitiş 1110 ms) → şirket başına bir `bar-fill`, opaklık 0'dan 0, son bitiş 860 ms.
    12 pikselin altında metin 155 → 36 (kalan: yön glifi ▲▼ ve logo karosu
    baş harfi). Yatay taşma 0. */
+
+/* TELEFONDA TEK SOL HAT (29 Kasım 2026, Görsel Tur 9; sahibinin isteği:
+   "hepsi aynı padding'le olmalı, tutarlı olmalılar"; `--panel-inset`).
+   Akışın kutusuz satırları 390'da x=20'de, hemen üstteki "En Çok Konuşulan
+   Şirketler" paneli 35'te başlıyordu; haber detayında başlık, künye ve
+   gövde sayfa oluğunda (18), altındaki paneller 35'te. Satırların kıl
+   çizgisi ve üzerine gelince ton kutusu tam genişlikte kalıyor, metin
+   içeride. Manşet kutusu kenarlı: 1 + 16. ≥640'ta değişiklik yok. */
+@media(max-width:639px) {
+  .row { padding-inline:var(--panel-inset); }
+  .list > li.lead .row { padding-inline:calc(var(--panel-inset) - 1px); }
+  .detail > a:first-child, .detail > header, .detailBody { padding-inline:var(--panel-inset); }
+}

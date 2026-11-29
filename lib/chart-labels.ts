@@ -33,6 +33,9 @@ export type ChartLabels = {
   /** Aralık ve mod düğmelerinin grup adları — ekran okuyucu için. */
   rangeGroup: string;
   modeGroup: string;
+  /** Telefonda gizlenen aralıklar ve seçeneklerin düğmesi (29 Kasım 2026). */
+  moreOptions: string;
+  moreRanges: string;
   periodReturn: string;
   periodHigh: string;
   periodLow: string;
@@ -71,6 +74,8 @@ export function chartLabels(t: Dictionary): ChartLabels {
     area: t.chart.area,
     rangeGroup: t.chart.rangeGroup,
     modeGroup: t.chart.modeGroup,
+    moreOptions: t.chart.moreOptions,
+    moreRanges: t.chart.moreRanges,
     candles: t.chart.candles,
     periodReturn: t.chart.periodReturn,
     periodHigh: t.chart.periodHigh,

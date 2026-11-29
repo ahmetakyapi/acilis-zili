@@ -43,7 +43,7 @@ export function GuideHint({
 
   return (
     <section className={cn("flex flex-col gap-2.5", className)}>
-      <p className="plate text-nano">{label}</p>
+      <p className="plate text-nano max-sm:px-(--panel-inset)">{label}</p>
       <div
         className={cn(
           "grid gap-3",
@@ -70,7 +70,7 @@ export function GuideHint({
                da onunla birlikte iner. Simge ve ok iki satırı birden
                kaplayıp kendi içinde ortalanıyor; dolgu iki kartta da aynı
                olduğu için hizayı bozmuyor. */
-            className="panel panel-hover row-span-2 grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-subgrid gap-x-3 gap-y-0.5 p-3.5 transition-colors"
+            className="panel panel-hover row-span-2 grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-subgrid gap-x-3 gap-y-0.5 p-3.5 max-sm:px-4 transition-colors"
           >
             <span className="row-span-2 grid place-items-center">
               {/* 36 → 44 (10 Kasım, telefon turu): üç harfli işaret 10,08 →

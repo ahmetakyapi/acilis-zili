@@ -801,3 +801,20 @@ a.cell[aria-current="true"] .cellNum strong { color:var(--primary-ink); }
    yüksekliğindeydi; `tap-44` alanı komşu satırlara biniyordu (390). Telefonda
    bağlantının kendisi 44 piksel boy alır. */
 @media (max-width:639px) { .addCal { min-height:44px; } }
+
+/* ALTI HAFTA TELEFONDA DÜZ LİSTE (29 Kasım, Görsel Tur 9; sahibinin isteği:
+   "her ekran mobilde çok iyi durmalı… kolay anlaşılabilir"). 390'da her gün
+   34 piksellik sütunda dört yuvalı kulvardı: 30 gün × 4 yuva = 120 kısa
+   çizgi, okurun çözmesi gereken bir nokta bulutu (`arayuz.md` → "nokta/çentik
+   bulutuyla değil"). Telefonda hafta satırı yalnız aralık + olay sayısı ve
+   altında haftanın yüksek etkili açıklamaları adıyla; günlük kulvar 640+
+   ızgarada kalır. Sessiz haftada adlar listesi zaten basılmıyor (yukarıda),
+   satır "N Olay" künyesiyle tek satır. */
+@media (max-width:639px) {
+  .aheadHead { display:none; }
+  .aheadDay { display:none; }
+  .aheadHead, .aheadRow { grid-template-columns:minmax(0,1fr); }
+  .aheadRow { min-height:0; padding:12px 0; }
+  .aheadWeek { flex-direction:row; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 12px; }
+  .aheadHigh { padding-top:4px; }
+}

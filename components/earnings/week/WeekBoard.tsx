@@ -21,7 +21,8 @@ import {
   type WeekDay,
 } from "@/lib/earnings-week";
 import type { Dictionary, Locale } from "@/lib/i18n";
-import { zoneTag, type TimePair } from "@/lib/session-clock";
+import { SESSION_BOUNDS } from "@/lib/market-hours";
+import { clockOf as hhmmOf, timePair, zoneTag } from "@/lib/session-clock";
 import { etDateParts, formatMoneyCompact, formatPercent } from "@/lib/utils";
 import styles from "./WeekBoard.module.css";
 import { earningsHref } from "@/lib/earnings-company";
@@ -63,9 +64,21 @@ function laneSpecs(t: Dictionary): LaneSpec[] {
   ];
 }
 
-function clockOf(day: WeekDay, key: LaneKey): TimePair | null {
-  if (key === "bmo") return day.bmoClock;
-  if (key === "amc") return day.amcClock;
+/* ŞERİDİ SINIRLAYAN ZİL, TİLDESİZ (29 Kasım, Tur 9; sahibinin sözü: "Burası
+   bana çok karmaşık geliyor"). "~16:00 ~08:00 NY" yerine "Açılış 17:30 TR"
+   (öteki dilim künye): gün listesinin saat karosu ve ufkun şerit başıyla
+   aynı dil (`EarningsHorizon.tsx` → "PENCERE SAATİ ZİLLE"). Açılış öncesinin
+   TİPİK saati (`bmoClock`, 08:00 ET) artık yazılmıyor; zil saati kesin. */
+type BellClock = { text: string; alt: string };
+function clockOf(day: WeekDay, key: LaneKey, locale: Locale, t: Dictionary): BellClock | null {
+  const words = t.calendarVisuals.dayList;
+  const tags = zoneTag(locale);
+  const make = (word: string, pair: { primary: string; secondary: string }) => ({
+    text: `${word.replace("{time}", pair.primary)} ${tags.primary}`,
+    alt: `${pair.secondary} ${tags.secondary}`,
+  });
+  if (key === "bmo") return make(words.bellOpen, timePair(day.date, hhmmOf(SESSION_BOUNDS.regularOpen), locale));
+  if (key === "amc") return make(words.bellClose, day.amcClock);
   return null;
 }
 
@@ -127,7 +140,7 @@ export function WeekBoard({
       <div className={styles.axis} aria-hidden>
         <span className={styles.axisHead} />
         {lanes.map((lane) => {
-          const clock = open ? clockOf(open, lane.key) : null;
+          const clock = open ? clockOf(open, lane.key, locale, t) : null;
           return (
             <span key={lane.key} className={styles.axisLane}>
               <TimingChip tone={lane.tone} size="sm">
@@ -135,10 +148,8 @@ export function WeekBoard({
               </TimingChip>
               {clock && (
                 <span className={styles.axisClock}>
-                  <span className="figure">~{clock.primary}</span>
-                  <span className={`figure ${styles.axisClockAlt}`}>
-                    ~{clock.secondary} {zoneTag(locale).secondary}
-                  </span>
+                  <span className="figure">{clock.text}</span>
+                  <span className={`figure ${styles.axisClockAlt}`}>{clock.alt}</span>
                 </span>
               )}
             </span>
@@ -242,7 +253,7 @@ function DayColumn({
             key={lane.key}
             lane={lane}
             rows={day[lane.key]}
-            clock={clockOf(day, lane.key)}
+            clock={clockOf(day, lane.key, locale, t)}
             weekPeak={weekPeak}
             badges={badges}
             watchSet={watchSet}
@@ -288,7 +299,7 @@ function Lane({
 }: {
   lane: LaneSpec;
   rows: ScheduleRow[];
-  clock: TimePair | null;
+  clock: BellClock | null;
   weekPeak: number;
   badges: Record<string, AnalysisBadgeData>;
   watchSet: ReadonlySet<string>;
@@ -319,10 +330,8 @@ function Lane({
         </TimingChip>
         {clock && (
           <>
-            <span className={`figure ${styles.laneClock}`}>~{clock.primary}</span>
-            <span className={`figure ${styles.laneClockAlt}`}>
-              ~{clock.secondary} {zoneTag(locale).secondary}
-            </span>
+            <span className={`figure ${styles.laneClock}`}>{clock.text}</span>
+            <span className={`figure ${styles.laneClockAlt}`}>{clock.alt}</span>
           </>
         )}
       </p>

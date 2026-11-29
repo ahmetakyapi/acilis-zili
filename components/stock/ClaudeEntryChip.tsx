@@ -128,6 +128,7 @@ export async function ClaudeEntryChip({
       href={`${base}?odak=${odak}&sekme=yeni`}
       rel="nofollow"
       prefetch={false}
+      aria-label={t.claudeCreate}
       className={cn("tap-44", styles.chip, className)}
     >
       <Sparkle className={styles.spark} size={14} weight="fill" aria-hidden />
@@ -135,7 +136,12 @@ export async function ClaudeEntryChip({
           çipinin "· Aç"ı için) ve bu kolun TEK etiketi de onunla gidiyordu;
           390'da çip yıldız + oktan ibaret, adsız bir hap kalıyordu (sahte
           NVDA). Soru çapasının 11 Kasım düzeltmesiyle aynı. */}
-      <span className={styles.askLabel}>{t.claudeCreate}</span>
+      {/* Şirket kapağında telefonda kısa ad (29 Kasım 2026, Görsel Tur 9):
+          4 ikonla aynı satırda 360'ta 116 piksel kalıyor; "Claude ile
+          Analiz" + ok 161 istiyordu. 380'in altında "Claude", erişilebilir ad
+          `aria-label`da tam. Kural ClaudeEntryChip.module.css → `.createShort`. */}
+      <span className={cn(styles.askLabel, styles.createLong)}>{t.claudeCreate}</span>
+      <span aria-hidden className={cn(styles.askLabel, styles.createShort)}>{t.claudeShort}</span>
       <ArrowRight className={styles.arrow} size={13} weight="bold" aria-hidden />
     </Link>
   );

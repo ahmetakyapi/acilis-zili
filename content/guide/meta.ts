@@ -23,9 +23,9 @@ export const GUIDE_TOPICS = [
     labelTr: "Temel Kavramlar",
     labelEn: "Basics",
     descTr:
-      "Hisse, borsa, endeks, fon — piyasayı ilk kez okuyan birinin sırayla öğreneceği yapı taşları.",
+      "Hisse, borsa, endeks, fon: piyasayı ilk kez okuyan birinin sırayla öğreneceği yapı taşları.",
     descEn:
-      "Stocks, exchanges, indexes, funds — the building blocks, in the order a newcomer should learn them.",
+      "Stocks, exchanges, indexes, funds: the building blocks, in the order a newcomer should learn them.",
   },
   {
     key: "strateji",
@@ -41,18 +41,18 @@ export const GUIDE_TOPICS = [
     labelTr: "Şirketi Okumak",
     labelEn: "Reading a Company",
     descTr:
-      "Bilanço, nakit, değerleme, temettü — bir şirketin sayılarını okuyup fiyatın yanına koymak.",
+      "Bilanço, nakit, değerleme, temettü: bir şirketin sayılarını okuyup fiyatın yanına koymak.",
     descEn:
-      "Earnings, cash, valuation, dividends — reading a company's numbers and holding them up against the price.",
+      "Earnings, cash, valuation, dividends: reading a company's numbers and holding them up against the price.",
   },
   {
     key: "makro",
     labelTr: "Makro ve Merkez Bankası",
     labelEn: "Macro",
     descTr:
-      "Faiz, enflasyon, istihdam ve Fed — borsayı borsanın dışından yöneten güçler.",
+      "Faiz, enflasyon, istihdam ve Fed: borsayı borsanın dışından yöneten güçler.",
     descEn:
-      "Rates, inflation, jobs and the Fed — the forces that steer the market from outside it.",
+      "Rates, inflation, jobs and the Fed: the forces that steer the market from outside it.",
   },
 ] as const;
 

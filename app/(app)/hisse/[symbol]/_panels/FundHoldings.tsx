@@ -82,9 +82,12 @@ export async function FundHoldings({ symbol, locale, t }: { symbol: string; loca
             <span aria-hidden className="size-[26px] shrink-0" />
           )}
           <div className="min-w-0">
+            {/* Telefonda bağlantı 20 piksel boyundaydı (canlı ölçüm, 29 Kasım):
+                `tap-44` dokunma alanını 44 piksele açıyor, satır boyu aynı; kırpma
+                içteki span'da (bağlantıdaki `overflow` alanı da keserdi). */}
             {holding.ticker && meta ? (
-              <Link href={`/hisse/${holding.ticker}`} prefetch={false} className="block truncate text-sm font-semibold text-strong hover:text-primary-ink">
-                {holding.ticker}
+              <Link href={`/hisse/${holding.ticker}`} prefetch={false} className="tap-44 block text-sm font-semibold text-strong hover:text-primary-ink">
+                <span className="block truncate">{holding.ticker}</span>
               </Link>
             ) : null}
             <p className={holding.ticker && meta ? "truncate text-small text-muted" : "line-clamp-2 text-sm font-medium leading-snug text-body"}>

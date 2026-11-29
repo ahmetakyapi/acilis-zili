@@ -170,3 +170,17 @@
 .settingsLink svg { transition:translate 200ms var(--ease-brand); }
 .settingsLink:hover svg { translate:3px 0; }
 @media (max-width:480px) { .settingsLink { min-height:44px; } }
+
+/* TELEFON İÇ PAYI (29 Kasım 2026, Görsel Tur 9; ortak kural `arayuz.md` →
+   `--panel-inset`, sahibinin sözü: "hepsi aynı padding'le olmalı"). Satır ve
+   gün başlığı 18, kanal kartı 20 içeriden başlıyordu: logo/metin x=37 ve
+   x=39, panel başlığı ("Nereye Gelir") x=35 (390, ölçüldü). İç pay
+   `--panel-inset` − kenar 1 = 16; hepsi x=35'te. Okunmamış noktası 16'lık
+   oluğun içinde kalıyor (left 6), satır ayracı logonun sağından (16+36+12). */
+@media (max-width:639px) {
+  .row { padding-left:calc(var(--panel-inset, 17px) - 1px); }
+  .dayHead { padding-left:calc(var(--panel-inset, 17px) - 1px); }
+  .rows > li + li > .row::before { left:64px; }
+  .channels { padding-inline:calc(var(--panel-inset, 17px) - 1px); }
+  .channelFoot { padding-inline:calc(var(--panel-inset, 17px) - 1px); }
+}

@@ -153,8 +153,25 @@
 .quickLane :global(.value-bar) { animation-delay: calc(var(--i, 0) * var(--step)); }
 .quickBand { grid-area: band; display: flex; align-items: center; gap: 6px; color: var(--band-ink); font-size: 12.5px; font-weight: 600; line-height: 16px; white-space: nowrap; }
 .quickBand svg { flex: none; }
+/* TELEFONDA KUTUSUZ SATIR (29 Kasım, Görsel Tur 9; sahibinin isteği: "her
+   ekran mobilde çok iyi durmalı… kolay okunabilir"). 390'da on altı aday
+   panelin içinde on altı ayrı kutuydu (iç içe kutu; kart ~113 piksel, liste
+   ~1.950 piksel) ve bant adı kendi satırını tutuyordu. Telefonda aday bir
+   liste satırı: kutu ve tepe şeridi yok, satırlar saç teliyle ayrılır;
+   bant adı çubuğun sağına, aynı satıra çıkar (renk zaten çubukta).
+   Metin panel iç payında (kap 16 + kenar 1 = 17), komşu başlıklarla aynı
+   hatta. Ölçüm (390): aday ~123 (kart + aralık, canlı) → 86 piksel; on
+   altı adaylık liste ~1.960 → 1.391 (sahte veri). */
 @media (max-width: 639.98px) {
-  .quickCard { gap: 10px 12px; padding: 14px 14px 12px; }
+  .quick { gap: 0; }
+  .quick > li + li .quickCard { border-top: 1px solid var(--line-soft); }
+  .quickCard {
+    grid-template-areas: "logo id score" "lane lane band";
+    gap: 8px 12px; padding: 12px 0; border: 0; border-radius: 0; background: none;
+  }
+  .quickCard::before { content: none; }
+  .quickCard > .quickLane { margin-block: 0; }
+  .quickBand { justify-self: end; font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .quickCard, .quickSymbol { transition: none; } .quickCard:active { scale: none; } }
 

@@ -7,6 +7,7 @@ import { TabCountdown } from "@/components/today/TabCountdown";
 import { HeroBell } from "@/components/today/HeroBell";
 import { SkylineStrip, SkylineStripSkeleton } from "@/components/today/home/SkylineStrip";
 import { SessionBellFigure } from "@/components/figures/session-bell/figure";
+import { SessionBellFold } from "@/components/today/home/SessionBellFold";
 import { BellLedger } from "@/components/today/BellLedger";
 import { SessionRefresh } from "@/components/today/SessionRefresh";
 import { LiveClock } from "@/components/today/LiveClock";
@@ -905,7 +906,11 @@ export default async function TodayPage() {
             sayaç sayfanın kahramanında 92 puntoyla duruyor; panelin altında
             ikinci kez "Açılışa 3 sa 12 dk" okunuyordu. Hap gezinirken,
             oynatırken ve zil çalınca yine görünür (live.tsx). */}
-        <SessionBellFigure status={status} nowMs={nowMs} locale={locale} t={t} countdown={false} />
+        {/* Telefonda katlı (29 Kasım, Tur 9): kahraman aynı geri sayımı ve
+            seans şeridini zaten taşıyor — gerekçe SessionBellFold.tsx. */}
+        <SessionBellFold hint={t.sessionBell.foldHint} open={t.sessionBell.foldOpen} close={t.sessionBell.foldClose}>
+          <SessionBellFigure status={status} nowMs={nowMs} locale={locale} t={t} countdown={false} />
+        </SessionBellFold>
       </Panel>
 
       {/* Kolon dengeleyici — hiçbir şey çizmez. Kolonların dibini ve

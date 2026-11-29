@@ -111,7 +111,9 @@ async function IpoList({ locale, t }: { locale: Locale; t: Dictionary }) {
   if (result.data.length === 0) {
     return (
       <p className="px-4 pb-4 text-xs leading-5 text-muted sm:px-5">
-        {t.ipo.empty} <span className="text-tiny">{t.ipo.emptyHint}</span>
+        {/* İki cümle (29 Kasım): başlık nokta taşımıyor, metinde "yok Sağlayıcı…"
+            diye birleşiyordu. */}
+        {t.ipo.empty}. <span className="text-tiny">{t.ipo.emptyHint}</span>
       </p>
     );
   }

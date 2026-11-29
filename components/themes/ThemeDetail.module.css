@@ -107,6 +107,10 @@
   /* Sütunda `small` içeriği kadar genişliyordu: "Temadaki Payı %38,2"
      360'ta kutusundan 23 piksel taşıyordu (olc.mjs, 28 Kasım). */
   .memberText small { max-width:100%; }
+  /* Ad ve pay iki satıra iner, kesilmez (29 Kasım, Görsel Tur 9): 390'da
+     yarım genişlikli hücrede "NVIDIA Corporati…" ve "Temadaki Payı %1…"
+     diye kesiliyordu; pay okunmuyordu. */
+  .memberText small { display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2; white-space:normal; line-height:1.35; }
   .metrics[data-cells="3"] .metric:first-child { grid-column:1 / -1; }
   .metrics[data-cells="3"] .metric:nth-child(2) { border-left:0; }
   .metrics[data-cells="3"] .metric:nth-child(n+2) { border-top:1px solid var(--line-soft); }

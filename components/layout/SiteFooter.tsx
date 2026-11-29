@@ -120,7 +120,15 @@ export async function SiteFooter() {
           ) : null}
         </div>
 
-        <div className="grid gap-8 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)] sm:gap-6">
+        {/* DİZİN TELEFONDA YOK (29 Kasım, Tur 9; sahibinin isteği: "her ekran
+            mobilde çok iyi durmalı"). Telefonda alt çubuğun Menü sekmesi bu
+            üç sütunun AYNISINI ikonlu ve açıklamalı veriyor ve her ekranda
+            bir dokunuş uzakta; dizin her sayfanın dibine ~730 piksellik ikinci
+            bir düz liste ekliyordu (390, canlı ana sayfa: 12.440 pikselin
+            son 730'u). Bağlantılar DOM'da kalıyor (`hidden`, arama motoru
+            izler); ≥ 640'ta değişen bir şey yok. Menü ekranında her
+            genişlikte gizli (AppShell.tsx, `data-footer-dir`). */}
+        <div data-footer-dir className="grid gap-8 max-sm:hidden sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)] sm:gap-6">
           {columns.map((column, index) => {
             /* HER YER İMİNİN ADI VAR. Üç sütun da adsız `<nav>` idi ve ekran
                okuyucunun yer imi listesinde yalnızca "navigation, navigation,

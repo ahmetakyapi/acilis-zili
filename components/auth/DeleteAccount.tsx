@@ -63,7 +63,11 @@ export function DeleteAccount({
           ref={triggerRef}
           type="button"
           variant="danger"
-          className="mt-1 w-fit"
+          /* Zeminsiz buton metni panelin hattında (29 Kasım, Görsel Tur 9):
+             dolgu 16 olduğu için ikon x=52'de, metin x=75'te başlıyordu,
+             paneldeki öteki metinler x=35'te (390, ölçüldü). Eksi pay
+             dolguyu geri alıyor; basış zemini sola taşar, metin hizalanır. */
+          className="-ml-4 mt-1 w-fit"
           onClick={() => setOpen(true)}
         >
           <Trash weight="duotone" size={15} />

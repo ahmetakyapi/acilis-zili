@@ -26,6 +26,17 @@ const TECHNICAL_STALE_DAYS = 3;
 function analysisDate(value: string, locale: Locale) {
   return new Date(value).toLocaleString(locale === "tr" ? "tr-TR" : "en-GB", { timeZone: "Europe/Istanbul", dateStyle: "medium", timeStyle: "short" });
 }
+/* KÜNYE SADE (29 Kasım, Görsel Tur 9): haber satırlarının künyesi "Yahoo · 15 Eki
+   2026 06:16 · TR" idi; beş haberde beş kez aynı yıl ve aynı "· TR". Saatler
+   sitenin her yerinde İstanbul (lib/session-clock.ts), iz gereksiz; yıl yalnız
+   raporun yılından farklıysa. */
+function shortDate(value: string, locale: Locale, ref: string) {
+  const at = new Date(value);
+  const sameYear = at.getUTCFullYear() === new Date(ref).getUTCFullYear();
+  return at.toLocaleString(locale === "tr" ? "tr-TR" : "en-GB", { timeZone: "Europe/Istanbul", day: "numeric", month: "short", ...(sameYear ? {} : { year: "numeric" }), hour: "2-digit", minute: "2-digit" });
+}
+/** Kotasyon kaynağı veritabanında küçük harfle ("alpaca"); künyede özel ad. */
+const SOURCE_NAMES: Record<string, string> = { alpaca: "Alpaca", finnhub: "Finnhub", iex: "IEX" };
 
 /**
  * Rapor iki odakta iki ayrı sırayla okunur (bkz. `FOCUS_OF`):
@@ -57,12 +68,15 @@ export function AnalysisReport({ result, t, locale, current, symbol, horizon, ca
     [t.price, price(s.price)], [t.sma20, price(s.sma20)], [t.sma50, price(s.sma50)], [t.sma200, price(s.sma200)],
     ["RSI (14)", formatPrice(s.rsi14, locale)], ["MACD", formatPrice(s.macd?.macd, locale)],
     ["ATR (14)", price(s.atr14)], [t.support, `${price(s.pivots?.s1)} / ${price(s.pivots?.s2)}`],
-    [t.resistance, `${price(s.pivots?.r1)} / ${price(s.pivots?.r2)}`], [t.lastSession, s.lastSession ?? "—"],
+    [t.resistance, `${price(s.pivots?.r1)} / ${price(s.pivots?.r2)}`], [t.lastSession, s.lastSession ?? "–"],
   ];
   const id = (part: string) => `ai-${part}`;
 
   const map = result.pricePath && <section key="map" aria-labelledby={id("map")} className={styles.chapter}>
-    <ChapterHeading id={id("map")} title={t.priceMap} dek={`${t.now} ${price(reportPrice)}${typeof o.bullLevel === "number" ? ` · ${t.bull} ${price(o.bullLevel)}` : ""}${typeof o.bearLevel === "number" ? ` · ${t.bear} ${price(o.bearLevel)}` : ""}`} />
+    {/* Alt başlık açıklama (29 Kasım): önceden "Şu An · Olumlu · Olumsuz" fiyatlarını
+        sayıyordu; üçü de hemen altında grafiğin ekseninde ve merdivende. Grafiğin
+        altındaki açıklama (figcaption) buraya çıktı: önce nasıl okunur, sonra çizim. */}
+    <ChapterHeading id={id("map")} title={t.priceMap} dek={t.priceMapHint} />
     <PriceMap result={result} t={t} locale={locale} />
   </section>;
   const measures = <section key="measures" aria-labelledby={id("measures")} className={styles.chapter}>
@@ -121,7 +135,8 @@ export function AnalysisReport({ result, t, locale, current, symbol, horizon, ca
       <div className={styles.coverVerdict}>
         <ScoreRing score={o.overallScore} verdict={ring} size={112} className={styles.coverRing} />
         <div className={styles.coverWord}>
-          <p className="plate">{t.coverLabel} · {focus === "technical" ? t.focus.technical : t.focus.selection} · {horizon === "short" ? t.short : t.medium}</p>
+          {/* Odak ve vade kapakta tekrarlanmaz (29 Kasım): hemen üstteki odak kartı seçili hâliyle ikisini de söylüyor; telefonda künye iki satıra kırılıp kararı aşağı itiyordu. */}
+          <p className="plate">{t.coverLabel}</p>
           {/* Karar harf harf yükselir, altına mürekkep fırçasıyla çizgi çekilir (filmin dili). */}
           <strong className={styles.verdict}>
             <KineticText text={t.verdicts[o.verdict]} delay={fresh ? 820 : 200} stagger={70} />
@@ -176,7 +191,7 @@ export function AnalysisReport({ result, t, locale, current, symbol, horizon, ca
 
     {/* ===== Haberler: kompakt; başlık raporun dilinde (model çevirir), özgünü ipucunda ===== */}
     <section aria-labelledby={id("news")} className={styles.chapter}>
-      <ChapterHeading id={id("news")} title={t.citedNews} dek={result.newsFetchedAt ? `${t.newsFetched}: ${analysisDate(result.newsFetchedAt, locale)} · TR` : undefined} />
+      <ChapterHeading id={id("news")} title={t.citedNews} dek={result.newsFetchedAt ? `${t.newsFetched}: ${analysisDate(result.newsFetchedAt, locale)}` : undefined} />
       {!result.newsAvailable && <p className={styles.hint}>{t.missingNews}</p>}
       {result.newsAvailable && !cited.size && <p className={styles.hint}>{t.noNews}</p>}
       <ul className={styles.sources} data-motion-stagger>{o.news.filter(n => result.sources[n.sourceIndex]).map(n => {
@@ -184,7 +199,7 @@ export function AnalysisReport({ result, t, locale, current, symbol, horizon, ca
         return <li key={n.sourceIndex}>
           <a href={source.url} target="_blank" rel="noopener noreferrer" title={n.title && n.title !== source.headline ? source.headline : undefined}>{n.title ?? source.headline}</a>
           <p className={styles.impact}>{n.impact}</p>
-          <p className={styles.sourceMeta}>{source.source} · {analysisDate(source.publishedAt, locale)} · TR</p>
+          <p className={styles.sourceMeta}>{[source.source, shortDate(source.publishedAt, locale, result.generatedAt)].filter(Boolean).join(" · ")}</p>
         </li>;
       })}</ul>
       <div className={styles.folds}>
@@ -192,7 +207,7 @@ export function AnalysisReport({ result, t, locale, current, symbol, horizon, ca
           <summary>{t.otherNews} ({result.sources.length - cited.size})</summary>
           <ul className={styles.otherSources}>{result.sources.map((source, i) => !cited.has(i) && <li key={`${source.url}:${i}`}>
             <a href={source.url} target="_blank" rel="noopener noreferrer">{source.headline}</a>
-            <span className={styles.sourceMeta}>{source.source} · {analysisDate(source.publishedAt, locale)}</span>
+            <span className={styles.sourceMeta}>{[source.source, shortDate(source.publishedAt, locale, result.generatedAt)].filter(Boolean).join(" · ")}</span>
           </li>)}</ul>
         </details>}
         <details className={styles.fold}>
@@ -203,7 +218,7 @@ export function AnalysisReport({ result, t, locale, current, symbol, horizon, ca
     </section>
 
     <footer className={styles.foot}>
-      <p>{t.quote}: {analysisDate(result.quoteAt, locale)} · TR · {result.quoteSource} · {result.realtime ? t.realtime : t.delayed}</p>
+      <p>{t.quote}: {analysisDate(result.quoteAt, locale)} · {SOURCE_NAMES[result.quoteSource] ?? result.quoteSource} · {result.realtime ? t.realtime : t.delayed}</p>
       <p>{t.dataHint}</p><p>{t.disclaimer}</p>
     </footer>
   </article>;

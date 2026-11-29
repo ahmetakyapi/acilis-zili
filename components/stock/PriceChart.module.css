@@ -176,3 +176,39 @@
      aralık rayı 390×844'te hâlâ ilk ekranda. */
   .root[data-compact="true"] .controls > .segment:first-child { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); overflow:visible; }
 }
+
+/* ---- TEK SATIR, "DAHA" DÜĞMESİYLE (29 Kasım 2026, Görsel Tur 9) ----
+   Sahibinin telefon görüntüsü (canlı ANT): aralıklar 4 × 2 ızgara, altında
+   ayrı satırda Çizgi/Mum; denetim iki buçuk satır tutuyordu. Gerekçe
+   PriceChart.tsx'te, `rangeMore` düğmesinin üstünde; 14 Kasım "SEKİZ
+   ARALIK İKİ SATIR" kararı yukarıda kayıt olarak duruyor ve bu blok onu
+   eziyor. Telefonda ray altı eşit düğme (1G 1H 1A 1Y 5Y + Daha), mod ve
+   para birimi grubu menüde. Geniş ekranda ve yazı içi grafikte değişiklik
+   yok (`rangeMore` yalnız kompakt düzende basılıyor, burada gizli).
+   Ölçüm (sahte ANT, 390 / 360): düğme 78×44 / 71×44 → 49×44 / 44×44;
+   denetim bloğu 163 → 59 piksel; iskelet aynı ölçüye indi
+   (stock.module.css → `--price-chart-controls`). */
+.rangeMore { display:none; }
+.root[data-compact="true"] .controls { position:relative; }
+@media (max-width: 639px) {
+  .root[data-compact="true"] .controls > .segment:first-child { display:flex; }
+  .root[data-compact="true"] .controls > .segment:first-child > .segmentButton { flex:1 1 0; min-width:44px; padding-inline:0; }
+  .root[data-compact="true"] .rangeExtra { display:none; }
+  .root[data-compact="true"] .rangeMore { position:relative; display:inline-flex; align-items:center; justify-content:center; }
+  .root[data-compact="true"] .phoneOptions { display:none; }
+}
+.rangeMoreDot { position:absolute; top:8px; right:calc(50% - 14px); width:6px; height:6px; border-radius:999px; background:var(--primary); }
+.rangeMore[aria-expanded="true"] { color:var(--primary-ink); }
+/* Menü rayın ÜSTÜNDE, çizimin üzerine açılır, sağa yaslı: panel
+   `overflow:hidden` ve ray panelin dibinde; aşağı açılan menü kesiliyordu
+   (ölçüldü 360, ilk denemede). Açılır menü basamağının gölgesi
+   (`--shadow-floating`, gölge merdiveni). Yalnız açıkken basılıyor. */
+.moreMenu { position:absolute; bottom:calc(100% - 3px); right:0; z-index:5; display:flex; min-width:220px; flex-direction:column; gap:12px; padding:12px; border:1px solid var(--line); border-radius:14px; background:var(--panel-fixed); box-shadow:var(--shadow-floating); }
+.moreGroup { display:flex; flex-direction:column; gap:6px; }
+.moreLabel { color:var(--text-muted); font-size:12px; font-weight:600; }
+.moreRow { display:flex; gap:2px; padding:3px; border-radius:12px; background:var(--surface-sunken); }
+.moreOption { flex:1 1 0; min-width:44px; min-height:44px; padding:0 10px; border-radius:9px; color:var(--text-muted); font-size:12px; font-weight:600; transition:background-color .18s var(--ease-brand), color .18s var(--ease-brand); }
+.moreOption:hover { color:var(--primary-ink); }
+.moreOption[aria-pressed="true"] { background:var(--premium-surface,var(--surface-solid)); color:var(--text-strong); box-shadow:var(--shadow-raised); }
+.moreOption:focus-visible, .rangeMore:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }
+@media (prefers-reduced-motion: reduce) { .moreOption { transition:none; } }

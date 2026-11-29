@@ -164,14 +164,20 @@
 .heatCoverage { color:var(--text-muted); font-size:12px; line-height:1.5; }
 .heatEmpty { padding:0 20px 16px; color:var(--text-body); }
 .breadthStamp { padding:8px 20px; }
+/* 29 Kasım (Görsel Tur 9; sahibinin sözü: "hepsi aynı padding'le olmalı"):
+   telefonda harita ve künye bandı 14'tü, metin panel kenarından 15'te
+   başlıyordu; komşu panellerin `PanelHeader`ı 16 (+1 kenar = 17). İç pay
+   16. Kademe eşikleri künyesi ("Kademeler: %0,5 · %1,5 · %3") telefonda
+   düşer: renk şeridi uçlarıyla (≤ −%3 · 0 · ≥ +%3) aynı şeyi gösteriyor. */
 @media(max-width:767px) {
-  .breadthOverview { padding:14px; }
+  .breadthOverview { padding:16px; }
   .heatHead { grid-template-columns:minmax(0,1fr) auto; gap:6px 10px; }
   .heatHead .heatHint { grid-column:1; grid-row:2; font-size:12px; }
   .heatLegend { grid-column:2; grid-row:1/3; min-width:128px; max-width:150px; }
   .heatLegendHint { max-width:135px; font-size:12px; }
-  .breadthStamp { padding:8px 14px; }
+  .breadthStamp { padding:8px 16px; }
 }
+@media(max-width:639px) { .heatLegendHint { display:none; } }
 
 /* Kapak ve hareket listesi: 1440×900'de önce listenin ilk satırı y=909'du.
    İçerik boyutlarını koruyup kapağın dikey dolgusunu ve bölüm aralığını
@@ -279,6 +285,11 @@
 .sessionBadge { display:inline-flex; align-items:center; gap:6px; color:var(--text-body); font-size:12px; font-weight:600; }
 .sessionBadge > i { width:6px; height:6px; border-radius:50%; background:var(--text-muted); }
 .sessionBadge[data-open="true"] > i { background:var(--up); }
+/* Telefonda kapak künyesi iki satır (29 Kasım, Görsel Tur 9): 390'da
+   "Piyasa Kapalı · ABD Endekslerini İzleyen Fonlar · USD" + damga üç satıra
+   kırılıyordu. Fon notu telefonda düşer: fiyatın hemen üstündeki "QQQ Fon
+   Sayfası" bağlantısı sayının bir fona ait olduğunu zaten söylüyor. */
+@media(max-width:639px) { .indexContext > span:not(.sessionBadge) { display:none; } }
 
 /* TELEFONDA 20 ŞİRKET, 5 × 4 (1 Ekim, sahibinin isteği). Otuz karo altı
    sütunda beş satır tutuyordu ve harita panelin en uzun bloğuydu; karolar

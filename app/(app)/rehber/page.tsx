@@ -4,10 +4,12 @@ import { GuideHeroAction, GuideRoadmap, ReadMark, type RoadmapChapter } from "@/
 import { ChapterIcon, chapterToneStyle } from "@/components/guide/chapter-tone";
 import { levelRange } from "@/lib/guide-progress";
 import guideStyles from "@/components/guide/GuideExperience.module.css";
+import fold from "@/components/ui/FoldToggle.module.css";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { MotionExperience, ScrollProgress } from "@/components/motion/PremiumMotion";
 import styles from "@/components/motion/EditorialExperience.module.css";
-import { ArrowLeft, ArrowRight } from "@phosphor-icons/react/dist/ssr";
+import { ArrowLeft, ArrowRight, CaretDown } from "@phosphor-icons/react/dist/ssr";
+import type { ReactNode } from "react";
 import { GlyphTile } from "@/components/article/GlyphTile";
 import { readingMinutes } from "@/components/article/ArticleBody";
 import { EmptyState, Panel } from "@/components/ui/primitives";
@@ -30,6 +32,10 @@ import { pageMetadata } from "@/lib/page-meta";
 /* Paylaşım künyesi. Sayfa kendi başlığını vermediğinde Next kökteki
    varsayılanı miras alıyor ve her bölüm linki aynı metinle
    paylaşılıyordu. Metin, bölümün OG kartındaki cümleyle aynı. */
+
+/** Telefonda bölüm başına açık duran yazı (gerekçe `LeveledGrid`). */
+const PHONE_ROWS = 5;
+
 export const generateMetadata = pageMetadata({
   path: "/rehber",
   tr: {
@@ -201,7 +207,7 @@ export default async function GuidePage(props: PageProps<"/rehber">) {
                   locale={locale}
                   t={t}
                 />
-                <LeveledGrid articles={group} locale={locale} t={t} />
+                <LeveledGrid articles={group} locale={locale} t={t} phoneFold={`katla-${topic.key}`} />
               </section>
             );
           })}
@@ -332,18 +338,22 @@ function TopicHeading({
           künye ile açıklama arası 4, açıklama ile kartlar arası 14 piksel
           (önceki 12 + 20): ilk bölümün yazıları ilk ekrana bu payla
           giriyor. */}
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pb-1">
+      <div className={`${guideStyles.inset} flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pb-1`}>
         <span className="numeral text-tiny text-muted">
           {articles.length}{" "}
           {plural(articles.length, t.guide.articleOne, t.guide.articleMany)} · ~
           {minutes} {t.guide.readMinutes}
+          {/* Müfredattaki konum telefonda düşüyor (29 Kasım 2026, Görsel Tur
+              9): ortak iç payla satır 34 piksel daraldı ve "Konuyu Aç" ikinci
+              satıra iniyordu; "Müfredatın 32-42. Yazısı" da çözülmesi gereken
+              bir künye. Sıra numarası satırlarda zaten yazıyor. */}
           {position && (
-            <>
+            <span className={guideStyles.position}>
               <span aria-hidden className="mx-1">
                 ·
               </span>
               {position}
-            </>
+            </span>
           )}
         </span>
         <span className="flex items-center gap-3">
@@ -363,7 +373,7 @@ function TopicHeading({
           tavanında EN açıklama iki satıra kırılıp ilk sıra kartları 1280×800'de
           ilk ekranın dışına itiyordu (ölçüm GuideRoadmap.module.css →
           "1024–1439"). */}
-      <p className="mb-3.5 max-w-[72ch] text-base leading-[20px] text-soft lg:max-w-[96ch]">
+      <p className={`${guideStyles.inset} mb-3.5 max-w-[72ch] text-base leading-[20px] text-soft lg:max-w-[96ch]`}>
         {guideTopicDesc(topic, locale)}
       </p>
     </>
@@ -394,7 +404,7 @@ function TopicView({
         <Link
           href="/rehber"
           scroll={false}
-          className="tap-44 -my-2 inline-flex w-fit min-h-8 items-center gap-1.5 py-2 text-small font-semibold text-muted transition-colors hover:text-primary"
+          className={`${guideStyles.inset} tap-44 -my-2 inline-flex w-fit min-h-8 items-center gap-1.5 py-2 text-small font-semibold text-muted transition-colors hover:text-primary`}
         >
           <ArrowLeft weight="bold" size={12} />
           {t.guide.allTopics}
@@ -415,7 +425,7 @@ function TopicView({
           </span>
           {levels.length === 1 && <LevelTag level={levels[0]} locale={locale} />}
         </div>
-        <p className="max-w-[72ch] text-base leading-[20px] text-soft">
+        <p className={`${guideStyles.inset} max-w-[72ch] text-base leading-[20px] text-soft`}>
           {guideTopicDesc(topic, locale)}
         </p>
       </div>
@@ -443,15 +453,47 @@ function LeveledGrid({
   articles,
   locale,
   t,
+  phoneFold,
 }: {
   articles: GuideArticle[];
   locale: Locale;
   t: Dictionary;
+  /**
+   * Onay kutusu kimliği: verilirse telefonda ilk `PHONE_ROWS` yazıdan
+   * sonrası katlı. Yalnız bütün bölümlerin alt alta durduğu dizinde.
+   */
+  phoneFold?: string;
 }) {
   const levels = levelsIn(articles);
+  const foldAt = phoneFold && articles.length > PHONE_ROWS + 1 ? PHONE_ROWS : undefined;
+  const hidden = foldAt === undefined ? 0 : articles.length - foldAt;
+
+  /* TELEFONDA BÖLÜM BAŞINA BEŞ YAZI (29 Kasım 2026, Görsel Tur 9; sahibinin
+     sözü: "her ekran mobilde çok iyi durmalı… kolay okunabilir"). Dört
+     bölümün 49 yazısı 390'da alt alta 9.269 piksellik sayfa kuruyordu
+     (canlı); ikinci bölüm tek başına 20 satır. Müfredat sırası korunuyor:
+     her bölümün ilk beş yazısı açık, kalanı yerinde açılan anahtarın
+     arkasında (JS'siz onay kutusu, `FoldToggle` deseni; `.claude/rules/
+     arayuz.md` → "Yoğunluk ve tekrar"). Satırlar sunucuda basılıyor,
+     tamamı katlanan seviye bandı başlığıyla birlikte gizli. Tek satır
+     artacaksa (6 yazılık bölüm) katlanmaz. ≥640'ta kart ızgarası aynı. */
+  const wrap = (content: ReactNode) =>
+    foldAt === undefined ? (
+      content
+    ) : (
+      <div className={guideStyles.fold}>
+        <input type="checkbox" id={phoneFold} className={`sr-only ${fold.foldInput} ${guideStyles.foldInput}`} />
+        {content}
+        <label htmlFor={phoneFold} className={`${fold.foldButton} ${guideStyles.foldButton}`}>
+          <span className={fold.foldMore}>{t.guide.phoneFoldMore.replace("{n}", String(hidden))}</span>
+          <span className={fold.foldLess}>{t.guide.phoneFoldLess}</span>
+          <CaretDown className={fold.foldIcon} size={14} weight="bold" aria-hidden />
+        </label>
+      </div>
+    );
 
   if (levels.length <= 1) {
-    return <ArticleGrid articles={articles} t={t} />;
+    return wrap(<ArticleGrid articles={articles} t={t} foldAt={foldAt} />);
   }
 
   /* Numara BANDIN içinde değil konunun tamamında sayılıyor: okuyucunun
@@ -473,11 +515,15 @@ function LeveledGrid({
     ];
   }, []);
 
-  return (
+  return wrap(
     <div className="flex flex-col gap-4">
       {bands.map((band) => (
-        <div key={band.level} className="flex flex-col gap-2.5">
-          <div className="flex items-center gap-2.5">
+        <div
+          key={band.level}
+          className="flex flex-col gap-2.5"
+          data-phone-fold={foldAt !== undefined && band.offset >= foldAt ? "" : undefined}
+        >
+          <div className={`${guideStyles.inset} flex items-center gap-2.5`}>
             <LevelTag level={band.level} locale={locale} />
             <span className="numeral text-tiny text-muted">
               {band.articles.length}{" "}
@@ -489,6 +535,7 @@ function LeveledGrid({
             articles={band.articles}
             startIndex={band.offset}
             t={t}
+            foldAt={foldAt}
           />
         </div>
       ))}
@@ -506,7 +553,10 @@ function ArticleGrid({
   articles,
   startIndex = 0,
   t,
+  foldAt,
 }: {
+  /** Telefonda bu sıradan (konunun başından) sonraki satırlar katlı. */
+  foldAt?: number;
   articles: GuideArticle[];
   /** Bantlı listede numaralandırma konunun başından devam etsin diye. */
   startIndex?: number;
@@ -538,6 +588,7 @@ function ArticleGrid({
             key={article.slug}
             href={`/rehber/${article.slug}`}
             prefetch={false}
+            data-phone-fold={foldAt !== undefined && startIndex + index >= foldAt ? "" : undefined}
             className="flex gap-3 px-4 py-3.5 transition-colors hover:bg-primary-tint"
           >
             {/* Numara bölüm tonunda bir pulun içinde, pulları bağlayan

@@ -16,3 +16,40 @@
 .arrow.arrow::after { top:-7px; bottom:-7px; }
 .arrow.arrow[data-side="end"]::after { left:-17px; right:3px; }
 .arrow.arrow[data-side="start"]::after { left:3px; right:-17px; }
+
+/* TELEFONDA DÜĞMENİN KENDİSİ 44 (29 Kasım, Tur 9). Yukarıdaki genişletme
+   alanı 44×44 veriyordu ama şeridin İÇİNE doğru, merkezden kaçık: oku
+   ortasından tutan başparmak dış yarıda 12 piksel buluyordu ve ölçüm
+   (`olc.mjs`, merkezden ±21,5 yoklama) /sirketler'de iki oku da 32×32
+   sayıyordu. Şimdi < 640'ta düğme 44×44, görünen 32'lik daire onun içinde
+   `::after` (kenara yaslı, yeri değişmedi: dış kenar şeridin 4 piksel
+   dışında); simge dairenin ortasında (dolgu iç yanda 12). Kırpan kap için
+   eski gerekçe geçerli: düğme dış kenarda yalnız 4 piksel taşıyor, gerisi
+   şeridin içinde. Ölçüm 390/360: oklar 44×44, <44 sütunu 2 → 0. */
+@media (max-width: 639px) {
+  .arrow.arrow {
+    isolation: isolate;
+    width: 44px;
+    height: 44px;
+    margin-top: -22px;
+    border: 0;
+    background: transparent;
+  }
+  .arrow.arrow:hover { background: transparent; }
+  .arrow.arrow[data-side="start"] { padding-right: 12px; }
+  .arrow.arrow[data-side="end"] { padding-left: 12px; }
+  .arrow.arrow::after {
+    z-index: -1;
+    top: 6px;
+    bottom: 6px;
+    width: 32px;
+    box-sizing: border-box;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--overlay-surface);
+    transition: background-color .2s var(--ease-brand), border-color .2s var(--ease-brand);
+  }
+  .arrow.arrow[data-side="start"]::after { left: 0; right: auto; }
+  .arrow.arrow[data-side="end"]::after { left: auto; right: 0; }
+  .arrow.arrow:active::after { background: var(--primary-tint); border-color: var(--primary-faint); }
+}

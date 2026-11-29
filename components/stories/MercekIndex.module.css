@@ -475,3 +475,47 @@
    taşma, kartından taşan, kırpılan, < 12 piksel metin: 1440/1024/768/
    390/360 × iki tema × beş senaryo 0 (önce 390/360'ta akış adı ve rakam
    künyesi kırpılıyordu). `reducedMotion` altında çalışan animasyon 0. */
+
+/* TELEFON: TEK SOL HAT, İÇ İÇE GRİ KUTU YOK, KATLANAN ARŞİV (29 Kasım 2026,
+   Görsel Tur 9; sahibinin sözü: "her ekran mobilde çok iyi durmalı…
+   görselliğe önem ver, kolay okunabilir, kolay anlaşılabilir de olmalı";
+   ortak ölçü `--panel-inset`, `.claude/rules/arayuz.md` → Ortak ölçüler).
+
+   1. Kartın iç payı 20 → 16 (+ kenar 1 = 17): metin kutulu panellerle aynı hatta (390'da
+      x=39 → 35). Kartsız ay başlığı, sayfalama künyesi ve dipteki künye
+      sayfa oluğundaydı (x=18): onlar da 35'ten başlıyor; ay başlığının
+      hairline'ı tam genişlikte kalıyor (pay kutunun İÇİNDE).
+   2. İmza şeridi telefonda GÖMÜK KUTU DEĞİL. Kart (premium yüzey) içinde
+      bir de gri, kenarlıklı kutu vardı: 23 kartta 23 iç kutu, her biri
+      14+16 piksel iç payla çizimi daraltıyordu. Çizim artık kartın kendi
+      yüzeyinde, özetin altında; kartı dipteki hairline kapatıyor. Çizim
+      14+16 = 30 piksel genişledi (390'da 288 → 320). ≥640'ta kutu yerinde
+      (yatay kartta kolonu kuran o).
+   3. Arşiv altı kartta katlı (gerekçe `app/(app)/mercek/page.tsx` →
+      `PHONE_FOLD_AFTER`). */
+.fold { position:relative; display:flex; min-width:0; flex-direction:column; gap:24px; }
+.fold > .foldButton { align-self:flex-start; padding-inline:var(--panel-inset); }
+@media(min-width:640px) {
+  .fold > .foldButton { display:none; }
+}
+@media(max-width:639px) {
+  .foldInput:not(:checked) ~ * [data-phone-fold],
+  .foldInput:not(:checked) ~ .more { display:none; }
+  .cardBody { padding:20px calc(var(--panel-inset) - 1px) 0; }
+  .cardBand { margin:16px calc(var(--panel-inset) - 1px) 0; padding:0; min-height:0; border:0; border-radius:0; background:none; }
+  .cardBand[data-signature] { padding:0; }
+  .cardFoot { margin:16px calc(var(--panel-inset) - 1px) 0; }
+  .monthHead, .more, .intro { padding-inline:var(--panel-inset); }
+  /* Manşet de aynı hatta (Tur 8 kapağı; yalnız yatay pay 20 → 17, kart
+     kenarı 1 + 16 = 35, kadro kutusu zaten 1 + 16). */
+  .leadCopy, .leadBand { padding-inline:calc(var(--panel-inset) - 1px); }
+}
+/* 360: başlık + şerit + sayı 17'lik payla 290'a iniyor; tik aralığı 1
+   (31 gün 92 piksel) satırı tek tutar. */
+@media(max-width:379px) {
+  .strip { gap:1px; }
+}
+
+/* Dipte logo + rakam bir çift (gerekçe MercekIndex.tsx → ArchiveCard). */
+.footLead { display:inline-flex; min-width:0; align-items:center; gap:8px; }
+.footLogos[data-others] { padding-left:10px; border-left:1px solid var(--line-soft); }

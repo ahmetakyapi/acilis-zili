@@ -36,6 +36,11 @@ import {
 } from "@/lib/fx";
 import type { Bar, ChartRange } from "@/lib/providers/types";
 import { CHART_RANGES } from "@/lib/providers/types";
+import { DotsThree } from "@phosphor-icons/react";
+
+/** Telefonda (kompakt düzen) rayda kalan aralıklar; gerisi "Daha" menüsünde
+    (29 Kasım 2026, Görsel Tur 9 — gerekçe denetim satırında). */
+const PHONE_RANGES: readonly ChartRange[] = ["1D", "1W", "1M", "1Y", "5Y"];
 import { cn, formatPercent, formatPrice } from "@/lib/utils";
 import type { Locale } from "@/lib/i18n/config";
 import type { ChartLabels } from "@/lib/chart-labels";
@@ -222,6 +227,37 @@ export function PriceChart({
   const silentRef = useRef(false);
   const [range, setRange] = useState<ChartRange>(initialRange);
   const [mode, setMode] = useState<"area" | "candles">("area");
+  /* Telefonda "Daha" menüsü (29 Kasım 2026, Görsel Tur 9; gerekçe denetim
+     satırındaki "TEK SATIR" notunda). Yalnız kompakt düzende kullanılıyor. */
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreRef = useRef<HTMLDivElement>(null);
+  /* Seçim imi (`layoutId`) tek öğede yaşamalı: telefonda gizli aralık
+     seçiliyse im "Daha" düğmesine geçiyor; gizli düğmede kalsa sıfır
+     kutudan uçarak gelirdi. Sunucu ve ilk çizim geniş varsayar. */
+  const [phone, setPhone] = useState(false);
+  useEffect(() => {
+    if (!compact) return;
+    const query = window.matchMedia("(max-width: 639px)");
+    const sync = () => setPhone(query.matches);
+    sync();
+    query.addEventListener("change", sync);
+    return () => query.removeEventListener("change", sync);
+  }, [compact]);
+  const extraSelected = compact && phone && !PHONE_RANGES.includes(range);
+  useEffect(() => {
+    if (!moreOpen) return;
+    const close = (event: Event) => {
+      if (event instanceof KeyboardEvent ? event.key === "Escape" : !moreRef.current?.contains(event.target as Node)) {
+        setMoreOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [moreOpen]);
   /* ARALIK ÖNBELLEĞİ (14 Ekim). Sonuç TEK nesneydi: 1G→1A→1G gezintisinde
      1G barları ELDEYKEN bile yeniden isteniyor ve her geçişte yükleme
      sahnesi (mürekkep zili + shimmer) çakıyordu. Sonuçlar artık
@@ -1467,7 +1503,7 @@ export function PriceChart({
       )}
 
       {/* Aralık ve mod seçici — grafiğin altında, Midas düzeni */}
-      <div className={cn(styles.controls, "mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line-soft pt-3")}>
+      <div ref={moreRef} className={cn(styles.controls, "mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line-soft pt-3")}>
         {/* SEKME DEĞİL, AÇMA-KAPAMA GRUBU. `role="tablist"` + `role="tab"`
             yazılıydı ama ne `aria-controls` ne de bir `tabpanel` vardı; grafik
             kabı sade bir `div`. Ekran okuyucu "sekme, seçili" diyor, kullanıcı
@@ -1513,6 +1549,7 @@ export function PriceChart({
                    grafikte "1G" 33 piksel genişlikteydi; ray zaten kayabiliyor). */
                 "numeral relative isolate min-h-11 max-sm:min-w-11 shrink-0 rounded-(--radius-sm) px-2.5 sm:min-h-[36px] text-xs font-semibold transition-colors duration-[280ms]",
                 styles.segmentButton,
+                compact && !PHONE_RANGES.includes(r) && styles.rangeExtra,
                 range === r
                   ? "text-on-primary"
                   : "text-muted hover:bg-primary-wash hover:text-primary-ink",
@@ -1539,7 +1576,7 @@ export function PriceChart({
                   değiştiriyor, kayma aynı kalıyor — giden gösterge sökülürken
                   kendi fotoğrafını alıyor, yenisi oradan devralıyor. Üç
                   segmentte de aynı. */}
-              {range === r && (
+              {range === r && !extraSelected && (
                 <motion.span
                   aria-hidden
                   layoutId={`${thumbId}-range`}
@@ -1551,14 +1588,95 @@ export function PriceChart({
               {labels.ranges[r]}
             </button>
           ))}
+          {/* TELEFONDA TEK SATIR, "DAHA" DÜĞMESİYLE (29 Kasım 2026, Görsel
+              Tur 9; sahibinin telefon görüntüsü: sekiz aralık 4 × 2 ızgara,
+              altında ayrı satırda Çizgi/Mum — denetim bloğu ~150 piksel).
+              Aşağıdaki 14 Kasım notu "44'e ancak bir aralığı atarak çıkılır"
+              diyor ve doğru: 360'ta rayda en çok altı 44'lük düğme sığıyor.
+              Hiçbir aralık atılmadı: en çok bakılan beşi (1G 1H 1A 1Y 5Y)
+              rayda, altıncı düğme "Daha" — 3A, 6A, YBB ile çizim türü ve para
+              birimi onun açtığı küçük menüde. Gizli bir aralık seçiliyse
+              düğme onun adını ve seçim imini taşıyor (seçim hiçbir zaman
+              görünmez olmuyor); çizim türü ya da TL açıksa düğmede bir nokta.
+              Geniş ekranda düğme yok, düzen aynı. Ölçüm PriceChart.module.css
+              → "TEK SATIR". */}
+          {compact && (
+            <button
+              type="button"
+              aria-expanded={moreOpen}
+              aria-haspopup="true"
+              aria-label={extraSelected ? `${labels.rangeLabels[range]} · ${labels.moreOptions}` : labels.moreOptions}
+              onClick={() => setMoreOpen((open) => !open)}
+              className={cn(
+                "numeral relative isolate min-h-11 rounded-(--radius-sm) text-xs font-semibold transition-colors duration-[280ms]",
+                styles.segmentButton,
+                styles.rangeMore,
+                extraSelected ? "text-on-primary" : "text-muted",
+              )}
+            >
+              {extraSelected && (
+                <motion.span
+                  aria-hidden
+                  layoutId={`${thumbId}-range`}
+                  layoutDependency={range}
+                  className={cn("absolute inset-0 -z-10 rounded-(--radius-sm) bg-primary", styles.segmentThumb)}
+                  transition={SELECTION_TRANSITION}
+                />
+              )}
+              {extraSelected ? labels.ranges[range] : <DotsThree aria-hidden size={18} weight="bold" />}
+              {(mode === "candles" || (currency === "tl" && range !== "1D")) && <i aria-hidden className={styles.rangeMoreDot} />}
+            </button>
+          )}
         </ScrollEdges>
+        {compact && moreOpen && (
+          <div className={styles.moreMenu}>
+            <div className={styles.moreGroup} role="group" aria-label={labels.moreRanges}>
+              <span className={styles.moreLabel}>{labels.moreRanges}</span>
+              <div className={styles.moreRow}>
+                {CHART_RANGES.filter((r) => !PHONE_RANGES.includes(r)).map((r) => (
+                  <button
+                    key={r}
+                    type="button"
+                    aria-pressed={range === r}
+                    onClick={() => { setRange(r); setMoreOpen(false); }}
+                    className={cn("numeral", styles.moreOption)}
+                  >
+                    {labels.ranges[r]}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className={styles.moreGroup} role="group" aria-label={labels.modeGroup}>
+              <span className={styles.moreLabel}>{labels.modeGroup}</span>
+              <div className={styles.moreRow}>
+                {(["area", "candles"] as const).map((m) => (
+                  <button key={m} type="button" aria-pressed={mode === m} onClick={() => { setMode(m); setMoreOpen(false); }} className={styles.moreOption}>
+                    {m === "area" ? labels.area : labels.candles}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {range !== "1D" && (
+              <div className={styles.moreGroup} role="group" aria-label={labels.currencyGroup}>
+                <span className={styles.moreLabel}>{labels.currencyGroup}</span>
+                <div className={styles.moreRow}>
+                  {(["usd", "tl"] as const).map((c) => (
+                    <button key={c} type="button" aria-pressed={currency === c} title={c === "usd" ? labels.usdLong : labels.tlLong} onClick={() => { setCurrency(c); setMoreOpen(false); }} className={cn("numeral", styles.moreOption)}>
+                      {c === "usd" ? labels.usd : labels.tl}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
         {/* PARA BİRİMİ MOD GRUBUNUN YANINDA. Telefonda ikisi aralıkların
             altındaki ikinci satırda duruyor (bkz. PriceChart.module.css,
             "TELEFONDA ARALIKLAR KENDİ SATIRINDA"); o satırda mod grubundan
             sonra ~200 piksel boş yer vardı, yükseklik değişmiyor ve
             iskeletin ayırdığı alan (`--price-chart-controls`) aynı kalıyor.
             1G'de basılmıyor — gerekçe `tlActive` üzerinde. */}
-        <div className="flex items-center gap-2">
+        <div className={cn("flex items-center gap-2", compact && styles.phoneOptions)}>
           {range !== "1D" && (
             <div
               className={cn("flex gap-1 border-r border-line-soft pr-2", styles.segment, styles.segmentCurrency)}

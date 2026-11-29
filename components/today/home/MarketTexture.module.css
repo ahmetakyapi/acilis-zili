@@ -129,11 +129,15 @@
 .gaugeCopy .breadth { font-size:13px; white-space:normal; }
 .gaugeCopy .breadth b { font-size:14px; }
 @media (max-width:639px) {
-  .gaugeRow { gap:18px; }
-  .gauge { width:132px; height:71px; }
-  .gauge path { stroke-width:5.1; }
-  .gauge b { font-size:30px; }
-  .gaugeMedian b { font-size:26px; }
+  /* 29 KASIM (Tur 9, telefonda kompakt sektör): ölçer 132 × 71 → 108 × 58,
+     medyan 26 → 24, blok 97 → 74 piksel. Halka kalınlığı viewBox ölçeğiyle
+     aynı (6 piksel görünür kalsın diye 4,2 × 112 / 108 ≈ 6,2). */
+  .gaugeRow { gap:16px; padding:2px 0 6px; }
+  .gauge { width:108px; height:58px; }
+  .gauge path { stroke-width:6.2; }
+  .gauge b { font-size:26px; }
+  .gauge b small { font-size:14px; }
+  .gaugeMedian b { font-size:24px; }
 }
 .partMeta { grid-column:1 / -1; display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 12px; margin:0; color:var(--text-muted); font-size:12px; line-height:1.5; }
 .partLink { justify-self:end; }
@@ -173,7 +177,7 @@
    öğe göz yoruyordu. Uç satırın yalnız adı kalın (aşağıda). */
 @media (hover:hover) and (pointer:fine) {
   .rbRow:hover { background:var(--primary-tint); }
-  .rbRow:hover .rbName > span:first-child { color:var(--primary-ink); }
+  .rbRow:hover .rbLabel { color:var(--primary-ink); }
 }
 .rbName { grid-area:name; display:flex; align-items:baseline; gap:8px; min-width:0; color:var(--text-strong); font-size:15px; font-weight:600; line-height:1.3; }
 /* SEKTÖR SİMGESİ (28 Kasım, Tur 6): adın önünde 30 piksellik karo, simge
@@ -187,7 +191,7 @@
 /* Ad KESİLMEZ, gerekirse iki satıra iner (1024, EN: "Communication
    Services" 177 > 172, "Weight-Loss Drugs (GLP-1)" 190 > 172 — üç nokta ile
    kesiliyordu, ölçüldü). Satır 40 pikselde kalır: iki satır 36. */
-.rbName > span:first-child { min-width:0; line-height:1.2; text-wrap:balance; transition:color 180ms var(--ease-brand); }
+.rbLabel { min-width:0; line-height:1.2; text-wrap:balance; transition:color 180ms var(--ease-brand); }
 .rbRow[data-end] .rbName { font-weight:700; }
 .rbSub { flex:none; color:var(--text-muted); font-family:var(--font-mono); font-size:12px; font-weight:600; letter-spacing:.02em; }
 .rbValue { grid-area:value; color:var(--text-muted); font-size:18px; font-weight:700; letter-spacing:-.03em; line-height:1.15; text-align:right; white-space:nowrap; }
@@ -223,6 +227,28 @@
 }
 /* Telefonda sembol yok (bağlantının hedefinde; 14 Ekim). */
 @media (max-width:639px) { .rbSub { display:none; } }
+/* TELEFONDA TEK BLOK SATIR (29 Kasım, Görsel Tur 9; sahibinin sözü:
+   "Sektörler mobilde bir tık daha kompakt olsun"). Satır iki kattı: simge
+   karosu + ad + 18'lik yüzde, altında TAM genişlikte 12'lik çubuk; satır
+   ~62 piksel, ölçer ve altı satır bir ekranı dolduruyordu. Şimdi simge iki
+   katı birden tutan sol sütunda, ad ve yüzde üstte, çubuk hemen altında ve
+   simgenin hizasından başlıyor: satır simgenin boyu kadar (28 + 2 × 8 =
+   44, dokunma hedefi). Çubuk 12 → 8 (ortak ölçü; satırın kahramanı artık
+   yüzde değil sıra, kalın şerit kuralı yerinde), yüzde 18 → 15, ad 15 →
+   14. Ölçüm dosyanın sonunda ("ÖLÇÜM 29 KASIM"). `.rbName` kutusu
+   çözülür (`display: contents`), simge ve ad ızgaranın kendi hücrelerine
+   oturur; geniş düzen değişmedi. */
+@media (max-width:639px) {
+  .rbRow { grid-template-columns:auto minmax(0,1fr) auto; grid-template-areas:"icon name value" "icon track track"; align-items:center; gap:4px 12px; min-height:44px; padding:8px 10px; }
+  .rbName { display:contents; font-size:14px; }
+  .rbIcon { grid-area:icon; width:28px; height:28px; border-radius:8px; }
+  .rbIcon svg { width:16px; height:16px; }
+  .rbLabel { grid-area:name; line-height:1.25; }
+  .rbValue { font-size:15px; line-height:1.2; }
+  .rbTrack { min-height:8px; }
+  .rbTrack::after { height:4px; }
+  .rbBar { height:8px; margin-top:-4px; }
+}
 
 .ribbonError { padding:26px 0; color:var(--text-muted); font-size:var(--text-small); text-align:center; }
 .stampRow { display:flex; justify-content:flex-end; min-width:0; }
@@ -321,6 +347,39 @@ a.extreme:active { transform:scale(.992); }
 .splitLong { color:var(--text-body); }
 .splitIcon { display:none; }
 
+/* DİĞER TEMALAR (29 Kasım, Tur 9; gerekçe MarketTexture.tsx →
+   `OtherThemes`). Karo 44 piksel (dokunma hedefi), ad 13/600 ve medyan
+   14/700 tek hatta; zemin uç kartlarla aynı çukur ton, şerit yok (yön
+   yalnız sayıda). Ad sığmazsa iki satıra iner, kesilmez.
+   SÜTUN SAYISI BANDIN DENGESİNDEN (ölçüldü, sahte veri, iki kolonlu bant
+   ≥ 640; sektörlerin on bir satırı `SectorFill` ile zaten açık, sektör
+   kolonu daha uzayamıyor): ızgara her genişlikte iki sütunken tema kolonu
+   sektörlerin son satırından 1440'ta 86, 1280'de 45, 1024'te 44, 768'de
+   80 piksel uzun bitiyordu. 1280+ dört sütun (iki satır), 1024–1279 üç
+   sütun (üç satır), 640–1023 iki sütun ve ilk altı tema (yedinci ve
+   sekizinci "Tüm Temalar"da); telefonda iki sütun, dört açık + katlama. */
+.others { display:grid; gap:8px; min-width:0; margin-top:6px; }
+.othersHead { color:var(--text-muted); font-size:12px; font-weight:600; line-height:1.4; }
+.otherGrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:0; padding:0; list-style:none; }
+@media (min-width:640px) and (max-width:1023px) { .others .otherGrid > li[data-fold]:nth-child(n+7) { display:none; } }
+/* Üç-dört sütunda karo ~140 piksel: ad ile yüzde yan yana sığmıyor,
+   "Elektrik ve Nükleer" üç satıra kırılıyordu (1440, bakıldı). Orada
+   yüzde adın ALTINDA. */
+@media (min-width:1024px) {
+  .otherGrid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .otherTile { flex-direction:column; align-items:flex-start; justify-content:center; gap:2px; padding:8px 12px; text-align:left; }
+}
+@media (min-width:1280px) { .otherGrid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+.otherTile { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:44px; height:100%; padding:7px 12px; border-radius:12px; background:var(--surface-sunken); color:inherit; transition:background-color 180ms var(--ease-brand); }
+.otherTile:focus-visible { outline:2px solid var(--line-focus); outline-offset:1px; }
+.otherTile:active { transform:scale(.992); }
+@media (hover:hover) and (pointer:fine) {
+  .otherTile:hover { background:color-mix(in oklab, var(--primary) 5%, var(--surface-sunken)); }
+  .otherTile:hover .otherName { color:var(--primary-ink); }
+}
+.otherName { min-width:0; color:var(--text-strong); font-size:13px; font-weight:600; line-height:1.25; text-wrap:balance; transition:color 180ms var(--ease-brand); }
+.otherPct { flex:none; font-size:14px; font-weight:700; letter-spacing:-.02em; line-height:1.2; white-space:nowrap; }
+
 /* Yedek, gerçek kartın boyunda (ölçüm dosyanın sonunda). */
 .extremeSkeleton { height:176px; border-radius:16px; }
 @media (max-width:767px) {
@@ -375,8 +434,8 @@ a.extreme:active { transform:scale(.992); }
 }
 
 @media (prefers-reduced-motion:reduce) {
-  .rbRow, .rbName > span:first-child, .extreme, .extremeArrow { transition:none; }
-  .extreme:hover .extremeArrow, a.extreme:active { transform:none; }
+  .rbRow, .rbLabel, .extreme, .extremeArrow, .otherTile, .otherName { transition:none; }
+  .extreme:hover .extremeArrow, a.extreme:active, .otherTile:active { transform:none; }
 }
 
 /* ÖLÇÜM 10 KASIM 2026 (gerçek sayfa + sahte sağlayıcı, reduced-motion;
@@ -432,3 +491,17 @@ a.extreme:active { transform:scale(.992); }
    113 piksel). 380 altında iki üye: üçüncü, sıfır boylu ikinci satıra düşer
    (kırpılır), kalan iki yüzde arasında 20 piksel boşluk. */
 @media (max-width:379px) { .members { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+/* ÖLÇÜM 29 KASIM 2026 (Görsel Tur 9; gerçek sayfa + sahte sağlayıcı,
+   hafta sonu, reduced-motion, iki tema):
+     sektör satırı (390)   ~62 → 46 piksel (simge sol sütunda, çubuk 12 → 8,
+                           yüzde 18 → 15); altı satır ~372 → 276
+     ölçer (390)           132 × 71 → 108 × 58
+     bant boyu (390)       1.060 → 1.119 (sektörler ~110 kısaldı, temalara
+                           "Diğer Temalar" eklendi: dört karo + katlama);
+                           360: 1.117 → 1.175
+     bant içi kolon dibi   (sektör son çocuğu ile tema son çocuğu farkı)
+                           1440: 8 · 1280: 26 · 1024: 27 · 768: 43 piksel;
+                           sektör satırları `SectorFill` ile 9–10 açık
+   Yatay taşma 0, kırpılan metin 0, 12 pikselin altında yazı 0, 390/360'ta
+   44'ten küçük dokunma hedefi 0 (olc.mjs; misafir, OTURUM=1, OTURUM=bos). */

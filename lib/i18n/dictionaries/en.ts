@@ -285,6 +285,8 @@ const en: typeof tr = {
   },
 
   today: {
+    /* Week Ahead: time column of an event without a published time (29 November, round 9). */
+    weekNoTime: "Time TBA",
     countdownOpen: "Until the Opening Bell",
     countdownClose: "Until the Closing Bell",
     tabRangOpen: "The Opening Bell Rang",
@@ -303,6 +305,8 @@ const en: typeof tr = {
     indexWeek: "5 Sessions",
     technicalMore: "All",
     themeExtremesMeta: "Strongest and Weakest Theme · Member Median",
+    /* Remaining themes below the two extreme cards (MarketTexture → OtherThemes). */
+    otherThemes: "Other Themes",
     experienceFlowNote: "Economic releases, earnings and the moments that shape the session.",
     pastFlow: "Earlier Day",
     pastFlowNote: "Releases, earnings and results from the selected day.",
@@ -315,10 +319,8 @@ const en: typeof tr = {
     briefWeeklyEmpty: "No weekly brief has been written yet.",
     briefFailed: "The brief can't be read right now; try again shortly.",
     briefPeriod: "Brief Period",
-    briefStaleNote:
-      "This is the brief from {date}. The daily brief is published around {time} New York time.",
-    briefWeeklyStaleNote:
-      "This is the brief for the week of {range}. The weekly brief is published Monday at {time} Istanbul time.",
+    briefStaleNote: "Next Brief Around {time} ET",
+    briefWeeklyStaleNote: "Next Brief Monday {time} TR",
     indices: "Indices",
     preMarketMovers: "Pre-Market Movers",
     afterHoursMovers: "After-Hours Movers",
@@ -826,6 +828,8 @@ const en: typeof tr = {
       "{symbols} has had no new edition in the last five days; its card returns when it is published again.",
     lapsedNoteMany:
       "{symbols} have had no new edition in the last five days; their cards return when they are published again.",
+    foldMore: "{n} More Stocks",
+    foldLess: "Show Less",
     changesLabel: "Stance Changes",
     filterLabel: "Filter by Stance",
     filterAll: "All",
@@ -1120,6 +1124,7 @@ const en: typeof tr = {
     complianceCash: "Cash and Interest-Bearing Assets / Market Cap",
     complianceLimit: "Limit",
     complianceUnknown: "Balance-sheet ratios aren't available for this company.",
+    complianceNoData: "We don't have this company's line of business or balance-sheet ratios yet, so it wasn't screened.",
     complianceNoSector:
       "We don't have this company's sub-industry, so the line-of-business criterion wasn't screened.",
     complianceForeignCurrency:
@@ -1167,6 +1172,8 @@ const en: typeof tr = {
        grubun bir adı olması gerekiyor. */
     rangeGroup: "Chart Range",
     modeGroup: "Chart Type",
+    moreOptions: "More ranges and chart options",
+    moreRanges: "More Ranges",
     candles: "Candles",
     periodReturn: "Return",
     periodHigh: "High",
@@ -1482,6 +1489,8 @@ const en: typeof tr = {
     cardCta: "Read",
     curriculumRange: "Curriculum Articles {from}-{to}",
     onlyThis: "Open Topic",
+    phoneFoldMore: "Show {n} More",
+    phoneFoldLess: "Show Less",
     curriculum: "Where to Start",
     startFirst: "Start from the Top",
     articleOne: "Article",
@@ -1543,9 +1552,12 @@ const en: typeof tr = {
     tocLabel: "Contents",
     sourceCountOne: "{count} Source",
     sourceCountMany: "{count} Sources",
+    sourcesFoldMore: "Show {n} More Sources",
     opensInNewTab: "opens in a new tab",
     /* Rayın şirket künyesi: "olaydan bugüne" hangi kapanışa kadar. */
     closeOn: "{date} Close",
+    phoneFoldMore: "Show {n} More Stories",
+    phoneFoldLess: "Show Less",
     readStory: "Read the Piece",
     companyCountOne: "{count} Company",
     companyCountMany: "{count} Companies",
@@ -2184,6 +2196,8 @@ const en: typeof tr = {
     eyebrow: "Head to Head",
     title: "{names}",
     metaTitle: "{names}: Stock Comparison",
+    othersMore: "{n} More Comparisons",
+    othersLess: "Show Less",
     subtitle:
       "On one chart, at one scale: return, valuation and risk measures side by side.",
     introTitle: "Why Compare These Two",
@@ -2344,6 +2358,10 @@ const en: typeof tr = {
     disclosure: "Written with Claude from this page's price data and the company's news. It does not invent causes the news doesn't show; not investment advice.",
   },
   sessionBell: {
+    /* Folded panel on phones (29 November, round 9; SessionBellFold.tsx). */
+    foldHint: "Plays the day on a dial: when the bell rings and the three sessions, step by step.",
+    foldOpen: "Open the Dial",
+    foldClose: "Close the Dial",
     title: "Session Bell",
     stamp: "NY",
     clock: "{ny} NY · {tr} TR",
@@ -2664,6 +2682,7 @@ const en: typeof tr = {
     insiderChipSell: "Sell",
     insiderBalance: "Buy and Sell Balance",
     insiderBalanceShare: "Buy {buy}% · Sell {sell}%",
+    insiderNetOpen: "Net Open Market",
     insiderLegend:
       "Colored chips are open-market decisions; dimmed rows are grants, tax withholding, gifts or option exercises, which are not trading decisions.",
     insiderHowTitle: "How to Read",
@@ -2759,6 +2778,8 @@ const en: typeof tr = {
     tsTitle: "Technical Snapshot",
     tsAsOf: "{date} Close",
     tsMa20: "20-Day Average",
+    tsSparse: "{n} sessions of history are not enough for {list}; values will appear here as they build up.",
+    tsSparseList: { ma20: "the 20-day average", rsi: "RSI", macd: "MACD", atr: "ATR", avgVolume: "average volume" },
     tsCrossGolden: "50-Day Average Crossed Above the 200-Day",
     tsCrossDeath: "50-Day Average Crossed Below the 200-Day",
     tsNote:

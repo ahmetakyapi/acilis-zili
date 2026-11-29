@@ -54,3 +54,13 @@ tr[data-market] .value:not([data-tone]) { color: var(--text-body); }
 .loading { display: flex; flex-direction: column; gap: 9px; min-height: 460px; }
 @media (max-width: 899px) { .loading { min-height: 590px; } }
 @media (max-width: 639px) { .loading { min-height: 855px; } }
+
+/* İskeletin içi (29 Kasım): ölçü ızgarası yerine çökük blok, maddeler yerine
+   numara + beş çizgi, dipte künye. İçerik `.loading` min-height'ını
+   aşmıyor: panel 390'da yine 946 (91 başlık + 855; ölçüldü, sahte veri),
+   sayfa not gelince yine en çok ~55 piksel oynar. */
+.skelFoot { margin-top: 18px; }
+.skelGrid { height: 196px; margin-bottom: 8px; border-radius: var(--radius-lg); }
+.skelPoint { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; margin-top: 14px; }
+.skelIndex { width: 24px; height: 24px; border-radius: 999px; }
+.skelPointText { display: grid; gap: 8px; }

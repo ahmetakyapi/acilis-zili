@@ -194,11 +194,6 @@
   white-space: nowrap;
 }
 
-.clockAlt {
-  color: var(--text-muted);
-  font-size: var(--text-nano);
-  font-weight: 500;
-}
 
 /* Telefonda ölçüler ikinci katta, eşit sütunlarda: EPS, (gerçekleşen),
    gelir, değer. Sütunlar satırdan satıra aynı hizada. */
@@ -391,4 +386,27 @@
 @media (min-width: 1180px) {
   .schedule { --cols: minmax(0, 1.7fr) 11.25rem 6.5rem 7rem 7.5rem 6.75rem; }
   .schedule[data-actuals] { --cols: minmax(0, 1.6fr) 11.25rem 6.5rem 8.5rem 7rem 7.5rem 6.75rem; }
+}
+/* 900–1179 SAAT ALT ALTA (29 Kasım, Tur 9). Yukarıdaki kayıt taşmayı kabul
+   etmişti; `olc.mjs` 1024'te hâlâ 19 öğe sayıyordu (17–22 piksel). Bu
+   aralıkta çip üstte, iki saat altında tek satırda: en geniş öğe çip
+   (~112), 9,75rem'lik (156) sütuna sığar. ≥1180 düzeni değişmedi. */
+@media (min-width: 900px) and (max-width: 1179px) {
+  .time { flex-direction: column; align-items: flex-start; gap: 3px; }
+  .clock { flex-direction: row; gap: 0.35rem; line-height: 1.3; }
+}
+/* "Diğer Açıklayanlar" bölümü panelin içinde: yatay iç payı ve kenarı yok,
+   metni satırların metniyle aynı x'te (Tur 9; AlsoReporting.module.css). */
+.day { --tile-pad-x: 0px; --tile-bw: 0px; --tile-gap: 14px; }
+
+/* ZİL SAATİ (29 Kasım, Tur 9 — gerekçe WeekSchedule.tsx → `bell`). Tek
+   satır "Kapanış 00:00 TR", 600 gövde rengi; öteki dilim künyesi kalktı.
+   ≥ 900'de çip üstte, zil altında (yukarıdaki 900–1179 kuralı artık her
+   geniş ekranda): yan yana çip (~100) + zil (~110) 11,25rem'lik (180)
+   sütundan 37 piksel taşıyordu (olc.mjs, 1440, taşan↔ 21 → 0). */
+.clock { font-weight: 600; color: var(--text-body); }
+@media (max-width: 899px) { .clock { font-size: var(--text-tiny); } }
+@media (min-width: 1180px) {
+  .time { flex-direction: column; align-items: flex-start; gap: 3px; }
+  .clock { flex-direction: row; line-height: 1.3; }
 }

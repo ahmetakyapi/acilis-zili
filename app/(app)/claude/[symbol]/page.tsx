@@ -206,7 +206,7 @@ function HistoryList({ reports, A, locale, focus, date, time, href }: {
       const rows = reports.filter(r => FOCUS_OF[r.horizon] === f);
       if (!rows.length) return null;
       return <Panel key={f}>
-        <PanelHeader title={f === "technical" ? A.focus.technical : A.focus.selection} meta={`${A.claude.desk.reports.replace("{n}", String(rows.length))} · ${A.claude.timeline.hours}`} />
+        <PanelHeader title={f === "technical" ? A.focus.technical : A.focus.selection} meta={[A.claude.desk.reports.replace("{n}", String(rows.length)), A.claude.timeline.hours].filter(Boolean).join(" · ")} />
         <ol className={styles.history}>
           {rows.map(r => <li key={r.id}>
             <Link href={href(r)} scroll={false} className={styles.historyRow} data-verdict={r.verdict} title={date(r.generatedAt)}>

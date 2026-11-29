@@ -123,3 +123,10 @@
   .countLane > .countBar { animation: none; }
   .company { transition: none; }
 }
+
+/* Telefonda saat başlığı ve katlama anahtarı haber satırlarıyla aynı hatta
+   (`--panel-inset`; gerekçe NewsExperience.module.css → "TEK SOL HAT"). */
+@media (max-width: 39.99rem) {
+  .hourHead { padding-inline: var(--panel-inset); }
+  .feed { --fold-inset: var(--panel-inset) 0; }
+}

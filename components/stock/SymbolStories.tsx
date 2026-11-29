@@ -1,5 +1,5 @@
 import { storySinceEvent } from "@/lib/story-market";
-import { StoryCard } from "@/components/stories/StoryCard";
+import { SymbolStoryCard, symbolStoryCardSkeletonClass } from "@/components/stock/SymbolStoryCard";
 import type { CastMember } from "@/components/stories/StoryVisual";
 import { PanelLink, Skeleton } from "@/components/ui/primitives";
 import {
@@ -12,6 +12,7 @@ import { getChartBarsMulti } from "@/lib/providers";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { cn, plural } from "@/lib/utils";
 import { ScrollEdges } from "@/components/ui/ScrollEdges";
+import styles from "./SymbolStoryCard.module.css";
 
 /**
  * Bu şirket hakkında yazılmış mercek yazıları.
@@ -28,6 +29,12 @@ import { ScrollEdges } from "@/components/ui/ScrollEdges";
  * arşivde kurulmuş bir görsel dil zaten vardı (kadro şeridi + künye +
  * degrade başlık) ve o kart artık ortak bir bileşen (`StoryCard`), yani
  * ikinci bir kopya yazılmadı.
+ *
+ * DEĞİŞTİ (29 Kasım 2026, sahibinin isteği: "burası da mobilde daha iyi
+ * olmalı", canlı ANT telefon görüntüsü): kart artık bu sayfaya özgü kompakt
+ * `SymbolStoryCard` — semboller iki kez (logo şeridi + metin satırı) ve gri
+ * kutu içinde kutu duruyordu; gerekçe ve ölçüm o dosyanın başında. Arşivin
+ * kartı Mercek ekranında aynen duruyor.
  *
  * PANEL KUTUSU YOK — çünkü kartın kendisi bir panel. Kutunun içine kutu
  * koymak aynı hairline'ı ve aynı 16 piksellik yarıçapı iki kez çizmek
@@ -90,7 +97,7 @@ export async function SymbolStories({
 
   return (
     <section className="min-w-0">
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-line pb-3">
+      <div className={cn("flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-line pb-3", styles.head)}>
         <h2 className="display-ink display-ink-tight w-fit text-read font-bold">
           {t.stories.symbolPanelTitle}
         </h2>
@@ -125,7 +132,7 @@ export async function SymbolStories({
              kap da bir ızgara ise o boya uzuyor — kartların alt kenarı böyle
              hizalı kalıyor. */
           <li key={story.slug} className="grid min-w-0 snap-start">
-            <StoryCard
+            <SymbolStoryCard
               story={story}
               cast={kadroOf(story)}
               locale={locale}
@@ -181,13 +188,13 @@ function izgaraSinifi(count: number) {
 export function SymbolStoriesSkeleton({ count }: { count: number }) {
   return (
     <section className="min-w-0">
-      <div className="flex items-center justify-between border-b border-line pb-3">
+      <div className={cn("flex items-center justify-between border-b border-line pb-3", styles.head)}>
         <Skeleton className="h-3.5 w-32" />
         <Skeleton className="h-2.5 w-20" />
       </div>
       <div className={cn("mt-4 grid gap-4", izgaraSinifi(count))}>
         {Array.from({ length: count }).map((_, i) => (
-          <Skeleton key={i} className="h-[264px] w-full rounded-(--radius-xl)" />
+          <Skeleton key={i} className={cn("w-full rounded-(--radius-xl)", symbolStoryCardSkeletonClass)} />
         ))}
       </div>
     </section>

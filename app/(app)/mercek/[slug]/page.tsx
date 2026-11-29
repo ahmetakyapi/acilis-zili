@@ -5,6 +5,7 @@ import { MotionExperience, ScrollProgress, ScrollStage, SpotlightCard } from "@/
 import experience from "@/components/motion/EditorialExperience.module.css";
 import editorial from "@/components/article/ArticleEditorial.module.css";
 import detail from "@/components/stories/StoryDetail.module.css";
+import fold from "@/components/ui/FoldToggle.module.css";
 import {
   StoryFigure,
   figureRepeatsBlock,
@@ -44,7 +45,7 @@ import {
   missingMetadata,
 } from "@/lib/page-meta";
 import { absoluteUrl, pageAlternates } from "@/lib/site";
-import { formatEtDateLong, safeExternalUrl } from "@/lib/utils";
+import { cn, formatEtDateLong, safeExternalUrl } from "@/lib/utils";
 import { etParts } from "@/lib/market-hours";
 
 /**
@@ -55,6 +56,10 @@ import { etParts } from "@/lib/market-hours";
  * bulunmalı. Bu metinler isimsiz kaynaklara dayanan haberlerden derleniyor;
  * neye dayandığını saklamak seçenek değil.
  */
+
+
+/** Telefonda açık duran kaynak sayısı; kalanı katlı (gerekçe künyede). */
+const SOURCES_PHONE = 3;
 
 export async function generateMetadata(props: PageProps<"/mercek/[slug]">) {
   const { slug } = await props.params;
@@ -530,9 +535,21 @@ export default async function StoryPage(props: PageProps<"/mercek/[slug]">) {
           <footer id="story-sources" className={detail.sources}>
             {sources.length > 0 && (
               <>
+                {/* TELEFONDA ÜÇ KAYNAK, KALANI KATLI (29 Kasım 2026, Görsel
+                    Tur 9; sahibinin sözü: "her ekran mobilde çok iyi
+                    durmalı"). Canlıda sekiz kaynak 390'da ~480 piksellik
+                    tek kolon listeydi ve yazının sonuyla şirketler arasına
+                    giriyordu. Satırlar sunucuda yine basılıyor; dördüncüden
+                    sonrası telefonda katlı (JS'siz onay kutusu, `FoldToggle`
+                    deseni; `.claude/rules/arayuz.md` → "Yoğunluk ve
+                    tekrar"). Katlıyken başlıktaki sayaç gizli, sayıyı anahtar
+                    söylüyor. ≥640'ta değişiklik yok. */}
+                {sources.length > SOURCES_PHONE && (
+                  <input type="checkbox" id="kaynak-katla" className={cn("sr-only", fold.foldInput, detail.foldInput)} />
+                )}
                 <div className={detail.sectionHead}>
                   <p className={detail.sectionTitle}>{t.stories.sources}</p>
-                  <span className={detail.sectionMeta}>
+                  <span className={cn(detail.sectionMeta, sources.length > SOURCES_PHONE && detail.foldCount)}>
                     {(sources.length === 1
                       ? t.stories.sourceCountOne
                       : t.stories.sourceCountMany
@@ -560,7 +577,7 @@ export default async function StoryPage(props: PageProps<"/mercek/[slug]">) {
                       </span>
                     );
                     return (
-                      <li key={`${index}-${source.label}`}>
+                      <li key={`${index}-${source.label}`} data-phone-fold={index >= SOURCES_PHONE ? "" : undefined}>
                         {href ? (
                           <a
                             href={href}
@@ -583,6 +600,15 @@ export default async function StoryPage(props: PageProps<"/mercek/[slug]">) {
                     );
                   })}
                 </ol>
+                {sources.length > SOURCES_PHONE && (
+                  <label htmlFor="kaynak-katla" className={cn(fold.foldButton, detail.foldButton)}>
+                    <span className={fold.foldMore}>
+                      {t.stories.sourcesFoldMore.replace("{n}", String(sources.length - SOURCES_PHONE))}
+                    </span>
+                    <span className={fold.foldLess}>{t.stories.phoneFoldLess}</span>
+                    <CaretDown className={fold.foldIcon} size={14} weight="bold" aria-hidden />
+                  </label>
+                )}
               </>
             )}
             <p className={detail.disclaimer}>{t.stories.disclaimer}</p>

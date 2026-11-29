@@ -129,10 +129,13 @@ export function EarningsVote({
           Şimdi tek rayda iki yarım (28 piksel; telefonda dokunma alanı
           `tap-44` ile 44), seçili yarım raydan öne çıkan hap (sitenin
           segment dili). Baş satırda solunda soru (`prompt`). İşlev aynı:
-          aynı eylem, aynı `aria-pressed`, aynı bekleme ve hata. */}
+          aynı eylem, aynı `aria-pressed`, aynı bekleme ve hata.
+          Tur 9 (29 Kasım): telefonda ray da kalktı, iki ince kenarlı hap;
+          soru mini kartta da basılır (`data-prompt`; geniş kartta takvim
+          modülü gizler). Gerekçe `EarningsVote.module.css` sonunda. */}
       {phase === "open" && signedIn && card && (
         <div className={styles.cardLine}>
-          {prompt && <span className={styles.prompt}>{labels.title}</span>}
+          {prompt && <span className={styles.prompt} data-prompt>{labels.title}</span>}
           <div className={styles.segment} role="group" aria-label={labels.question.replace("{symbol}", view.symbol)}>
             {(["beat", "miss"] as const).map((choice) => (
               <button

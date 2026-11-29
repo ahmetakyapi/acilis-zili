@@ -352,6 +352,8 @@ const tr = {
   },
 
   today: {
+    /* Haftaya Bakış: saati açıklanmamış olayın zaman sütunu (29 Kasım, Tur 9). */
+    weekNoTime: "Saat Belirsiz",
     countdownOpen: "Açılış Ziline Kalan",
     countdownClose: "Kapanış Ziline Kalan",
     /* Gizli sekmenin başlığı, hedef geçtiğinde (components/today/TabCountdown). */
@@ -377,6 +379,8 @@ const tr = {
     /* Teknik panelin rayda kümeyi tek satırda tutan "+N" karosunun künyesi (TechnicalPanel). */
     technicalMore: "Tümü",
     themeExtremesMeta: "En Güçlü ve En Zayıf Tema · Üye Medyanı",
+    /* Uç kartların altındaki kalan temaların başlığı (MarketTexture → OtherThemes, 29 Kasım). */
+    otherThemes: "Diğer Temalar",
     experienceFlowNote: "Veriler, bilançolar ve seansın dönüm noktaları.",
     /* Gün akışında okla başka güne geçilince başlık (21 Ekim): "Bugünün
        Akışı" dünü gösterirken yanlış söylüyordu; tarih kapsülde yazılı. */
@@ -398,11 +402,12 @@ const tr = {
 
        Cümle "bugünün özeti şu saatte gelecek" değil, "bu özet her gün şu
        saatte yazılır" diyor: rutin gecikirse ya da o gün hiç yazılmazsa
-       ikincisi hâlâ doğru kalıyor, birincisi yalan oluyordu. */
-    briefStaleNote:
-      "Bu, {date} tarihli özet. Günlük özet her gün saat {time} (TR) civarında yayımlanır.",
-    briefWeeklyStaleNote:
-      "Bu, {range} haftasının özeti. Haftalık özet pazartesi {time}'da (TR) yayımlanır.",
+       ikincisi hâlâ doğru kalıyor, birincisi yalan oluyordu.
+       DEĞİŞTİ (29 Kasım, Görsel Tur 9): cümle gri kutudan künyeye indi
+       (BriefSwitch); tarih künyede zaten yazılı, burada yalnız sıradaki
+       özetin saati. "Civarı" ve haftanın günü aynı dürüstlüğü taşıyor. */
+    briefStaleNote: "Sıradaki Özet {time} Civarı",
+    briefWeeklyStaleNote: "Sıradaki Özet Pazartesi {time}",
     indices: "Endeksler",
     /* Ön seans / akşam seansı hareketleri — yalnızca o pencerede basılan
        panel. "Günün en çok artanları" burada kullanılamaz: gösterilen şey
@@ -1102,6 +1107,9 @@ const tr = {
       "{symbols} için son beş günde yeni yayın yok; kartı yeniden yayımlandığında görünecek.",
     lapsedNoteMany:
       "{symbols} için son beş günde yeni yayın yok; kartları yeniden yayımlandıklarında görünecek.",
+    /* Telefonda kart katlaması (29 Kasım 2026, Görsel Tur 9 — gerekçe teknik-analiz/page.tsx). */
+    foldMore: "{n} Hisse Daha",
+    foldLess: "Daha Az Göster",
     changesLabel: "Görüşü Değişenler",
     filterLabel: "Görüşe Göre Süz",
     filterAll: "Tümü",
@@ -1472,6 +1480,8 @@ const tr = {
     complianceCash: "Nakit ve Faizli Varlık / Piyasa Değeri",
     complianceLimit: "Sınır",
     complianceUnknown: "Bu şirket için bilanço oranları alınamadı.",
+    /* İki ölçüt de yoksa tek cümle (29 Kasım 2026, Görsel Tur 9; ComplianceCard). */
+    complianceNoData: "Faaliyet alanı ve bilanço oranları henüz elimizde yok; bu şirket taranamadı.",
     /* Alt sektör yalnızca endeks tohumundan geliyor; tohumda olmayan
        sembolde faaliyet alanı kriteri hiç çalışmıyor. Eskiden bu sessizdi
        ve kart yine "Ön Elemeyi Geçiyor" diyordu — bkz. lib/compliance.ts
@@ -1528,6 +1538,9 @@ const tr = {
        grubun bir adı olması gerekiyor. */
     rangeGroup: "Grafik Aralığı",
     modeGroup: "Grafik Türü",
+    /* Telefonda "Daha" düğmesinin adı (29 Kasım 2026, Görsel Tur 9; PriceChart). */
+    moreOptions: "Diğer aralıklar ve grafik seçenekleri",
+    moreRanges: "Diğer Aralıklar",
     candles: "Mum",
     periodReturn: "Getiri",
     periodHigh: "En Yüksek",
@@ -1907,6 +1920,8 @@ const tr = {
        tutarsızlıktı. Cümle olmayan her metin Title Case. */
     curriculumRange: "Müfredatın {from}-{to}. Yazısı",
     onlyThis: "Konuyu Aç",
+    phoneFoldMore: "Kalan {n} Yazıyı Göster",
+    phoneFoldLess: "Daha Az Göster",
     /* Müfredat şeridi — liste sayfasının girişindeki dört konu karosu. */
     curriculum: "Nereden Başlamalı",
     /* Şeridin başlığı "Nereden Başlamalı" diyordu ama sayfada başlamayı
@@ -1992,9 +2007,12 @@ const tr = {
     tocLabel: "İçindekiler",
     sourceCountOne: "{count} Kaynak",
     sourceCountMany: "{count} Kaynak",
+    sourcesFoldMore: "Kalan {n} Kaynağı Göster",
     opensInNewTab: "yeni sekmede açılır",
     /* Rayın şirket künyesi: "olaydan bugüne" hangi kapanışa kadar. */
     closeOn: "{date} Kapanışı",
+    phoneFoldMore: "Kalan {n} Yazıyı Göster",
+    phoneFoldLess: "Daha Az Göster",
     /* Mercek dizini (18 Ekim): manşetin eylem satırı ve künyesi. */
     readStory: "Yazıyı Oku",
     companyCountOne: "{count} Şirket",
@@ -2724,6 +2742,8 @@ const tr = {
     eyebrow: "Karşı Karşıya",
     title: "{names}",
     metaTitle: "{names} Karşılaştırması",
+    othersMore: "{n} Karşılaştırma Daha",
+    othersLess: "Daha Az Göster",
     subtitle:
       "Aynı grafikte, aynı ölçekte: getiri, değerleme ve risk ölçüleri yan yana.",
     introTitle: "Bu İkili Neden Karşılaştırılır",
@@ -2900,6 +2920,10 @@ const tr = {
     disclosure: "Bu not, sayfadaki fiyat verisinden ve şirketin haberlerinden Claude ile yazıldı. Haberlerde olmayan bir sebep uydurmaz; yatırım tavsiyesi değildir.",
   },
   sessionBell: {
+    /* Telefonda katlı panel (29 Kasım, Tur 9; SessionBellFold.tsx). */
+    foldHint: "Zilin ne zaman çaldığını ve günün üç seansını kadranda adım adım oynatır.",
+    foldOpen: "Kadranı Aç",
+    foldClose: "Kadranı Kapat",
     title: "Seans Zili",
     stamp: "NY",
     clock: "{tr} TR · {ny} NY",
@@ -3233,6 +3257,8 @@ const tr = {
     insiderChipSell: "Satış",
     insiderBalance: "Alım ve Satış Dengesi",
     insiderBalanceShare: "Alım %{buy} · Satış %{sell}",
+    /* Denge şeridinin büyük sayısı (29 Kasım 2026, Görsel Tur 9). */
+    insiderNetOpen: "Net Açık Piyasa",
     insiderLegend:
       "Renkli çipler açık piyasa kararlarıdır; sönük satırlar ödül, vergi kesintisi, hediye ya da opsiyon kullanımı gibi karar olmayan hareketlerdir.",
     insiderHowTitle: "Nasıl Okunur",
@@ -3330,6 +3356,9 @@ const tr = {
     tsTitle: "Teknik Görünüm",
     tsAsOf: "{date} Kapanışı",
     tsMa20: "20 Günlük Ortalama",
+    /* Seyrek geçmiş (29 Kasım 2026, Görsel Tur 9): değeri olmayan gösterge satırı basılmıyor; eksikler tek cümlede. */
+    tsSparse: "{n} seanslık geçmiş {list} için yetmiyor; değerler birikince burada görünecek.",
+    tsSparseList: { ma20: "20 günlük ortalama", rsi: "RSI", macd: "MACD", atr: "ATR", avgVolume: "ortalama hacim" },
     tsCrossGolden: "50 Günlük Ortalama 200 Günlüğün Üstüne Geçti",
     tsCrossDeath: "50 Günlük Ortalama 200 Günlüğün Altına İndi",
     tsNote:

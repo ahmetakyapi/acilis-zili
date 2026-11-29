@@ -3,9 +3,8 @@
    ("229 , 33 $"); `.figure` yalnız harf aralığı verir (globals.css). */
 
 /* ---- Puan kartları ---- */
-.scoreCards { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+.scoreCards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
 .scoreCards li { display:grid; grid-template-rows:subgrid; grid-row:span 4; gap:10px; padding:18px 18px 16px; border-radius:16px; background:var(--premium-surface); border:1px solid var(--line); }
-.scoreCards li[data-lead] { background:var(--surface-sunken); border-color:transparent; }
 .cardLabel { font-size:13px; font-weight:600; color:var(--text-muted); }
 .cardValue { display:flex; align-items:baseline; gap:6px; font-size:clamp(2rem,3.4vw,2.75rem); line-height:1; font-weight:600; letter-spacing:-.05em; color:var(--text-strong); }
 .cardValue small { font-size:13px; font-weight:450; letter-spacing:0; color:var(--text-muted); }
@@ -86,13 +85,21 @@ li[data-tone="down"] .returnPlot > span { top:50%; background:var(--down); trans
 @keyframes grow-y { to { scale:1 1; } }
 .returnLabel { font-size:12px; color:var(--text-muted); }
 
-@media(max-width:899px) {
-  .scoreCards { grid-template-columns:repeat(2,minmax(0,1fr)); }
-}
 @media(max-width:639px) {
   .axis { padding:18px 16px 14px; }
   .returns li { grid-template-rows:auto 88px auto; }
-  .scoreCards li { padding:14px; }
+  /* TELEFONDA PUAN ŞERİT SATIRI (29 Kasım, Görsel Tur 9): 2×2 kart ızgarası
+     (dört kart, 390'da 300 px) üç satırlık tek kutuya indi. Satır: ad + bant adı
+     solda, puan sağda (24 px), altında tam genişlikte şerit. Kart kenarı ve
+     zemini kutu; satırlar hairline ile ayrılır. 640 ve üstünde üç kart yan yana. */
+  .scoreCards { grid-template-columns:minmax(0,1fr); gap:0; padding:4px calc(var(--panel-inset) - 1px); border-radius:var(--radius-panel); background:var(--premium-surface); border:1px solid var(--line); }
+  .scoreCards li { grid-template-rows:none; grid-row:auto; grid-template-columns:minmax(0,1fr) auto; gap:6px 12px; align-items:baseline; padding:13px 0 14px; border:0; border-radius:0; background:none; }
+  .scoreCards li + li { border-top:1px solid var(--line-soft); }
+  .scoreCards .cardLabel { grid-column:1; grid-row:1; color:var(--text-strong); font-size:14px; }
+  .scoreCards .cardValue { grid-column:2; grid-row:1 / span 2; align-self:center; font-size:26px; font-weight:700; letter-spacing:-.03em; }
+  .scoreCards .cardValue small { font-size:12px; }
+  .scoreCards .cardNote { grid-column:1; grid-row:2; font-size:12px; color:var(--text-muted); }
+  .scoreCards .track { grid-column:1 / -1; grid-row:3; margin-top:4px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .trackFill,.axisBear,.axisBull,.returnPlot > span { scale:1 1 !important; animation:none !important; }
@@ -116,6 +123,18 @@ li[data-tone="down"] .returnPlot > span { top:50%; background:var(--down); trans
 .metrics [data-tone="up"] dd { color:var(--up); }
 .metrics [data-tone="down"] dd { color:var(--down); }
 @media(max-width:899px) { .scorecard { grid-template-columns:minmax(0,1fr); } }
+/* TELEFONDA ÖLÇÜLER TEK KUTU (29 Kasım, Görsel Tur 9; sahibinin sözü: "çok
+   karmaşık"). Sekiz gri karo (2×4, 390'da ~370 px, dar karoda etiket iki satıra
+   kırılıyordu) tek kutuda hairline'lı satıra indi: ad solda, değer sağda.
+   Kategori kutusu da aynı metin hattında (`--panel-inset`). */
+@media(max-width:639px) {
+  .categories { padding:16px calc(var(--panel-inset) - 1px); border-radius:var(--radius-panel); }
+  .metrics { grid-template-columns:minmax(0,1fr); gap:0; padding:2px calc(var(--panel-inset) - 1px); border-radius:var(--radius-panel); background:var(--premium-surface); border:1px solid var(--line); }
+  .metrics > div { display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:12px 0; border-radius:0; background:none; }
+  .metrics > div + div { border-top:1px solid var(--line-soft); }
+  .metrics dt { font-size:13px; color:var(--text-body); }
+  .metrics dd { font-size:16px; font-weight:700; }
+}
 @media (prefers-reduced-motion: reduce) { .metrics > div { opacity:1 !important; translate:0 0 !important; animation:none !important; } }
 /* SENARYO HESABI HÜCRELERİ (14 Kasım 2026, ikinci tur). Üç eşit hücre; uçtaki
    değer "−%12,4 · 2,3 ATR" tek parça (`.figure` satır kırmaz) ve 14/650

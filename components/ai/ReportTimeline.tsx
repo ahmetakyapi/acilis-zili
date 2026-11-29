@@ -47,13 +47,14 @@ export function ReportTimeline({ items, next, nextLabel, now: serverNow, locale,
   const rows = [...items].reverse();
 
   return <Panel className={styles.timeline}>
-    <PanelHeader title={T.title} meta={T.hours} action={more ? <Link href={more} scroll={false} className={styles.tlMore}>{T.more}</Link> : undefined} />
+    {/* "Saatler TR" künyesi Türkçede kalktı (29 Kasım, Görsel Tur 9): sitenin saatleri zaten İstanbul, iz okura çözülecek bir şey bırakıyordu. EN'de ("Times in TR") kalır; orada varsayılan saat New York. */}
+    <PanelHeader title={T.title} meta={T.hours || undefined} action={more ? <Link href={more} scroll={false} className={styles.tlMore}>{T.more}</Link> : undefined} />
     <ol className={styles.tlList}>
       {rows.map(r => <li key={r.id}>
         <Link href={r.href} scroll={false} className={styles.tlRow} data-verdict={r.verdict} aria-current={r.current ? "true" : undefined}>
           <span className={styles.tlWhen}><b className="numeral">{r.time}</b><small>{r.day ?? T.today}</small></span>
           <span className={styles.tlVerdict}>
-            {r.score !== null ? <ScoreRing score={r.score} verdict={r.verdict === "insufficient" ? "hold" : r.verdict} size={30} /> : <span className={styles.tlRingEmpty} aria-hidden />}
+            {r.score !== null ? <ScoreRing score={r.score} verdict={r.verdict === "insufficient" ? "hold" : r.verdict} size={36} /> : <span className={styles.tlRingEmpty} aria-hidden />}
             <b>{t.verdicts[r.verdict]}</b>
           </span>
           <span className={styles.tlBy}>

@@ -358,6 +358,15 @@ function NewsCard({
   const logoUrl = symbol && company?.logoUrl && headlineMentions(item.headline, symbol, company.name) ? company.logoUrl : null;
   const imageUrl = item.imageUrl && !genericImages.has(item.imageUrl) ? item.imageUrl : null;
   const hasVisual = Boolean(imageUrl || logoUrl);
+  /* LOGO VARSA SEMBOL İKİNCİ KEZ YAZILMAZ (29 Kasım 2026, Görsel Tur 9;
+     sahibinin sözü: "kolay okunabilir, kolay anlaşılabilir"). Haberin sağında
+     NVDA logosu dururken künyede bir de yüzdesiz "NVDA" çipi vardı: aynı
+     şirket iki biçimde. Çip yalnız logonun söylemediğini söylüyorsa kalır:
+     başka bir sembol ya da (sayfada ilk geçişte) seansın yüzdesi. Logo
+     yalnız başlık o şirketi andığında basıldığı için kural aynı koşulda. */
+  const chipSymbols = shownSymbols
+    .slice(0, 4)
+    .filter((sym) => !(logoUrl && sym === symbol && !pctFor.get(item.id)?.has(sym)));
   const Title = lead ? "h2" : "h3";
   const summaryText = locale === "tr" && item.summaryTr ? item.summaryTr : item.summary;
   const summaryLang = locale === "tr" && !item.summaryTr ? "en" : undefined;
@@ -374,9 +383,9 @@ function NewsCard({
           <span>{titleCaseLabel(timeAgo(item.publishedAt, locale), locale)}</span>
         </>
       )}
-      {shownSymbols.length > 0 && (
+      {chipSymbols.length > 0 && (
         <span className={feed.symbols}>
-          {shownSymbols.slice(0, 4).map((sym) => (
+          {chipSymbols.map((sym) => (
             <span key={sym} className={feed.sym}>
               <span className={feed.symName}>{sym}</span>
               {pctFor.get(item.id)?.has(sym) && <DirectionFigure pct={dayChange[sym]} locale={locale} />}

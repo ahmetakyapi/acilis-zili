@@ -239,6 +239,15 @@ export default async function EarningsPage(props: PageProps<"/bilancolar">) {
           5055 → 4059, 1024'te 6549 → 5373, 768'de 7353 → 6162, 390'da
           9870 → 8445, 360'ta 10153 → 8904; ufuk ızgarası 1440'ta 535 → 388.
 
+          TELEFONDA TEK BAKIŞ (29 Kasım, Tur 9; sahibinin sözü, 390 ekran
+          görüntüsüyle: "Burası bana çok karmaşık geliyor"). Gün listesinde
+          saat karosu (çip + nokta izi + "~00:00 TR" yerine), telefonda mini
+          kart da baş satır düzeninde, "Diğer Açıklayanlar" pencere başına
+          tek satır, oy hafif segment, kart iç payı panellerle aynı (16).
+          Gerekçeler `EarningsCalendar.tsx` ("SAAT KAROSU", "ÖLÇÜLER TEK
+          LİSTE"), `AlsoReporting.tsx`, `EarningsVote.module.css`; ölçüm
+          `EarningsCalendar.module.css` sonunda (390'da 8445 → 8389).
+
           Önceki tur: SEKME ÇUBUĞU BAŞLIĞIN HEMEN ALTINDA. Kapak yoğunluk
           grafiğini ve öne çıkanları da taşıyordu: telefonda 735 piksel ve
           sekme çubuğu y=836'da, yani dört görünüm arasındaki geçiş ilk
@@ -318,7 +327,7 @@ export default async function EarningsPage(props: PageProps<"/bilancolar">) {
           Yalnızca liste DOLUYKEN çiziliyor — boş bir sayfada iki anahtar
           arasında sekiz piksel kalırdı. */}
       {rows.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line pt-4">
+        <div className={cn("flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line pt-4", takvim.listEnd)}>
           <p className="text-small text-muted">
             {range === "hafta"
               ? t.earnings.endOfWeekList

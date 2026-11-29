@@ -21,11 +21,9 @@ export const guideVisualsTr = {
 
   /* Yazı sayfası */
   progressTitle: "Rehberdeki Yerin",
-  chapterPosition: "{chapter} · {index}. Yazı / {total}",
   curriculumPosition: "Rehberin {index}/{total} Yazısı",
   legendRead: "Okunan",
-  legendCurrent: "Bu Yazı",
-  legendNext: "Sırada",
+  legendCurrent: "Bu Yazı {index}/{total}",
   segmentsLabel: "{chapter} bölümünün yazıları; bu yazı {index}. sırada",
   stepMeta: "{level} · {minutes} Dk",
   chapterStart: "Yeni Bölüm",
@@ -51,11 +49,9 @@ export const guideVisualsEn: typeof guideVisualsTr = {
   dotsLabel: "{label}: {read} of {total} articles read",
 
   progressTitle: "Your Place in the Guide",
-  chapterPosition: "{chapter} · Article {index} of {total}",
   curriculumPosition: "Article {index} of {total} in the Guide",
   legendRead: "Read",
-  legendCurrent: "This Article",
-  legendNext: "Up Next",
+  legendCurrent: "This Article {index}/{total}",
   segmentsLabel: "Articles in {chapter}; this is number {index}",
   stepMeta: "{level} · {minutes} Min",
   chapterStart: "New Chapter",

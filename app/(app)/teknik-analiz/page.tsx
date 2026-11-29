@@ -13,6 +13,7 @@ import { TechnicalCard } from "@/components/technical/TechnicalCard";
 import { STANCE_GUIDE_SLUG, StanceGuide } from "@/components/technical/StanceGuide";
 import { TechnicalPulse, stanceFilterId } from "@/components/technical/TechnicalPulse";
 import { DataStamp, EmptyState, Panel } from "@/components/ui/primitives";
+import { FoldToggle } from "@/components/ui/FoldToggle";
 import { verdictLabel, verdictOf, type VerdictKey } from "@/lib/analysis";
 import { getHolidays, getStatus, getSymbolNames } from "@/lib/data";
 import { getI18n } from "@/lib/i18n";
@@ -76,6 +77,23 @@ export default async function TechnicalPage() {
      fotoğraftaki fiyata ve "Analiz Anında" etiketine düşüyor (kartın içinde). */
   const labelFor = (symbol: string) =>
     livePriceLabel(quoteMap[symbol], quotes, status, t) ?? t.market.lastPrice;
+  /* FİYAT KÜNYESİ BİR KEZ (29 Kasım 2026, Görsel Tur 9; sahibinin sözü:
+     "her ekran mobilde çok iyi durmalı… kolay okunabilir"). "15 Dakika
+     Gecikmeli" 14 kartın 14'ünde fiyatın üstünde aynıydı (390, sahte veri);
+     kural `arayuz.md` → "Yoğunluk ve tekrar": hepsi aynıysa başlık satırına
+     bir kez. Kotasyonu olan BÜTÜN kartların etiketi aynıysa kart etiketsiz
+     basılır, etiket pano künyesine çıkar; kotasyonu düşen kart kendi
+     "Analiz Anında" etiketini yine taşır (kartın içinde). */
+  const quotedLabels = new Set(board.filter(({ row }) => quoteMap[row.symbol]).map(({ row }) => labelFor(row.symbol)));
+  const sharedLabel = quotedLabels.size === 1 ? [...quotedLabels][0] : null;
+  /* TELEFONDA KATLAMA (29 Kasım 2026, Görsel Tur 9): kart başına ~330
+     piksel, 14 kart 390'da ~4.600 piksellik bir sütundu ve plan haritası,
+     görüş rehberi onun altında kayboluyordu. "Tümü" süzgecinde ilk altı kart
+     açık, kalanı yerinde açılan anahtarın arkasında (`FoldToggle phone`);
+     AL/TUT/SAT süzgecinde katlama susar, seçilen görüşün bütün kartları
+     görünür (CSS, `TechnicalDirectory.module.css` → "Kart katlaması").
+     ≥ 640'ta liste yerinde. */
+  const PHONE_CARDS = 6;
   const holidays = await getHolidays();
   const latest = newestEdition(board);
   /* TAKİP EDİLİP PANODA OLMAYANLAR — AMA İKİ AYRI SEBEPLE. Gerekçesi
@@ -262,7 +280,12 @@ export default async function TechnicalPage() {
                   (< 640) satır yok: yayın şeridi hemen üstte (gerekçe ve
                   ölçüm `TechnicalDirectory.module.css` → `.boardStamp`). */}
               <p className={styles.boardStamp}>
-                <span>
+                {sharedLabel && (
+                  <span className={styles.stampPrice}>
+                    {t.technicalVisuals.priceBasis}: <b>{sharedLabel}</b>
+                  </span>
+                )}
+                <span className={styles.stampEdition}>
                   {t.technical.latestEdition}:{" "}
                   <b className="numeral">{slotLabel(latest.slot, t)}{"\u00A0· "}{editionTime(latest.sessionDate, latest.slot, locale)}</b>
                 </span>
@@ -302,16 +325,24 @@ export default async function TechnicalPage() {
             </div>
           </div>
 
+          <div className={styles.foldHost}>
+          <FoldToggle
+            id="teknik-kartlar"
+            phone
+            hiddenCount={Math.max(0, board.length - PHONE_CARDS)}
+            more={t.technical.foldMore.replace("{n}", String(Math.max(0, board.length - PHONE_CARDS)))}
+            less={t.technical.foldLess}
+          >
           <div className={styles.grid} data-motion-stagger>
-            {board.map(({ row, previousStance }) => (
-              <div key={row.symbol} className={styles.cell} data-verdict={verdictOf(row.stance)} data-morph-scope>
+            {board.map(({ row, previousStance }, index) => (
+              <div key={row.symbol} className={styles.cell} data-verdict={verdictOf(row.stance)} data-fold={index >= PHONE_CARDS || undefined} data-morph-scope>
                 <TechnicalCard
                   row={row}
                   previousStance={previousStance}
                   quote={quoteMap[row.symbol] ?? null}
                   company={meta[row.symbol]?.name ?? null}
                   logoUrl={meta[row.symbol]?.logoUrl ?? null}
-                  priceLabel={labelFor(row.symbol)}
+                  priceLabel={sharedLabel ? null : labelFor(row.symbol)}
                   /* Pano beş güne kadar eski yayınları da taşıyor; en yeni
                      yayından olmayan kart ayağında bunu söylüyor. */
                   stale={row.sessionDate !== latest.sessionDate || row.slot !== latest.slot}
@@ -321,7 +352,8 @@ export default async function TechnicalPage() {
               </div>
             ))}
           </div>
-
+          </FoldToggle>
+          </div>
           {/* BEKLEYENLER IZGARANIN ALTINDA, İÇİNDE DEĞİL. Kartlar altı
               satırlık bir alt ızgarayı paylaşıyor (bkz. `.grid`/`.cell`);
               yayını olmayan bir sembolün kartı o satırların dördünü boş
@@ -365,9 +397,10 @@ export default async function TechnicalPage() {
 
       {/* Kartlar görüşü tek kelimeyle söylüyor; o kelimenin anlamı
           panonun hemen altında, künyeden önce. */}
-      <StanceGuide variant="board" t={t} id="technical-stances" />
-
-      <div className={sections.footNote}>
+      <div className={styles.stanceHost}>
+        <StanceGuide variant="board" t={t} id="technical-stances" />
+      </div>
+      <div className={`${sections.footNote} ${styles.footHost}`}>
         {latest && (
           <p className={styles.footSchedule}>
             {t.technical.scheduleLabel}: {scheduleText}

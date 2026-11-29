@@ -312,6 +312,8 @@
   /* Telefonda seçenekler alt alta: her birinin tek satırı tam genişlikte okunur. */
   .focusOptions { grid-template-columns:minmax(0,1fr); }
   .focusOption { min-height:58px; padding:9px 12px; }
+  /* Raporun künyesi (tarih + oluşturan) kutusuz: kartların metin hattında (29 Kasım, `--panel-inset`). */
+  .reportBar { padding-inline:var(--panel-inset); }
   /* Son rapor kısayolu telefonda başlığın altına ikinci satır açıyordu (44 px); aynı rapor kartın altındaki Son Raporlar'da. */
   .deskHead .latest { display:none; }
   /* Telefonda şerit başlığın yanında tek parça: çizgi, altında ad ve değişim; uçların
@@ -377,7 +379,7 @@ a.tlRow:focus-visible { outline:2px solid var(--line-focus); outline-offset:-2px
 [data-verdict="sell"] .tlVerdict b { color:var(--down); }
 [data-verdict="hold"] .tlVerdict b { color:var(--brass-ink); }
 [data-verdict="insufficient"] .tlVerdict b { color:var(--text-muted); }
-.tlRingEmpty { flex:none; width:30px; height:30px; border-radius:50%; border:2px solid var(--line); box-sizing:border-box; }
+.tlRingEmpty { flex:none; width:36px; height:36px; border-radius:50%; border:2px solid var(--line); box-sizing:border-box; }
 .tlBy { display:flex; align-items:center; gap:8px; min-width:0; font-size:12.5px; font-weight:600; color:var(--text-body); }
 .tlName { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .tlBy i { flex:none; font-style:normal; padding:1px 8px; border-radius:999px; background:var(--primary-wash); color:var(--primary-ink); font-size:12px; font-weight:650; }
@@ -398,3 +400,8 @@ a.tlRow:focus-visible { outline:2px solid var(--line-focus); outline-offset:-2px
 @media (prefers-reduced-motion: reduce) {
   .tlRow { transition:none; }
 }
+/* ŞİRKET ANALİZİ KARTI SAYFANIN İÇ PAYIYLA (29 Kasım 2026, Görsel Tur 9;
+   sahibinin sözü: "hepsi aynı padding'le olmalı"). Kart yalnız şirket
+   sayfasında; telefonda 20 piksel iç payla komşu panellerin metninden 4
+   piksel içeride başlıyordu (390, ölçüldü: 39 / öteki paneller 35). */
+@media (max-width: 639px) { .companyCard { padding-inline: var(--inset, 16px); } }

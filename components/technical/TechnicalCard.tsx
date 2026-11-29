@@ -61,8 +61,10 @@ export function TechnicalCard({
   quote: Quote | null;
   company: string | null;
   logoUrl: string | null;
-  /** Kotasyon varken kullanılacak etiket (seans içi "15 Dakika Gecikmeli" ya da "Son Fiyat"). */
-  priceLabel: string;
+  /** Kotasyon varken kullanılacak etiket (seans içi "15 Dakika Gecikmeli" ya da "Son Fiyat").
+      `null`: etiket bütün kartlarda aynı ve pano künyesinde bir kez yazılı
+      (29 Kasım, Görsel Tur 9 — gerekçe teknik-analiz/page.tsx → `sharedLabel`). */
+  priceLabel: string | null;
   /** Kart panonun en yeni yayınından değil (daha eski bir yayından kalan satır). */
   stale?: boolean;
   locale: Locale;
@@ -178,7 +180,9 @@ export function TechnicalCard({
           (CSS, `.cardQuote` kap sorgusu) — yeni bir satır açmıyor. */}
       <div className={styles.cardQuote}>
         <div className={styles.quoteGrid}>
-        <span className={styles.cardQuoteLabel}>{quote ? priceLabel : t.technical.atAnalysis}</span>
+        {(quote ? priceLabel : t.technical.atAnalysis) && (
+          <span className={styles.cardQuoteLabel}>{quote ? priceLabel : t.technical.atAnalysis}</span>
+        )}
         <div className={styles.cardPrice}>
           <strong className="numeral">{formatPrice(price, locale, { currency: true })}</strong>
           {changePct !== null && (

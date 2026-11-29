@@ -1,3 +1,15 @@
 /* Başlık künyesi — gerekçe ChartReadingContext.tsx başında. Okuma artık
    başlığa yazılmadığı için okuma künyesi ve geçiş animasyonu kalktı. */
 .stampSlot { margin-top: 8px; }
+/* KÜNYE TELEFONDA TEK SATIR (29 Kasım 2026, Görsel Tur 9; sahibinin telefon
+   görüntüsü: "Alpaca · SIP · 28 Kasım 00:59 Güncellendi · 15 Dakika
+   Gecikmeli" iki satır, fiyat bloğunun en kalabalık yeri). 640'ın altında
+   sağlayıcı adı ve ardındaki ayraç düşüyor; saat (tarihiyle), gecikme ve
+   "bayat olabilir" uyarısı kalıyor — okura gereken "ne zaman, ne kadar
+   gecikmeli". Kaynak geniş ekranda ve sayfanın öteki damgalarında yazılı.
+   Ölçüm: canlı ANT damgası (tarihli) 390'da iki satırdı; sahte ANT 390 ve
+   360'ta künye tek satır (18 piksel), yedeği 38 → 18. */
+@media (max-width: 639px) {
+  .stampSlot > p > span:first-child { display: none; }
+  .stampSlot > p > span:nth-child(2) > span[aria-hidden]:first-child { display: none; }
+}

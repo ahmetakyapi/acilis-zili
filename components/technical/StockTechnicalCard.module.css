@@ -90,3 +90,8 @@
 @media (hover:none) {
   .stockCardLink:active::after { background:color-mix(in srgb, var(--text-strong) 7%, transparent); }
 }
+/* İÇ PAY SAYFANINKİ (29 Kasım 2026, Görsel Tur 9; sahibinin sözü: "hepsi
+   aynı padding'le olmalı"). Kart yalnız şirket sayfasında; telefonda 20
+   piksellik iç payla komşu panellerin metninden 4 piksel içeride
+   başlıyordu (390, ölçüldü: 39 / öteki paneller 35). */
+@media (max-width: 639px) { .stockCard { padding-inline: var(--inset, 16px); } }

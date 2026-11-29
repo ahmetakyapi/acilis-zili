@@ -91,13 +91,9 @@ export function GuideArticleProgress({
         </span>
       </div>
       <p className={styles.chapter}>
-        <span className="numeral">
-          {fill(labels.chapterPosition, {
-            chapter: `${fill(labels.chapter, { n: chapterNumber })} · ${chapter}`,
-            index: position + 1,
-            total: articles.length,
-          })}
-        </span>
+        {/* "1. Yazı / 20" künyeden çıktı, lejanttaki "Bu Yazı" satırına
+            indi (gerekçe aşağıda, lejant). */}
+        <span className="numeral">{`${fill(labels.chapter, { n: chapterNumber })} · ${chapter}`}</span>
         {isRead && (
           <span className={styles.readNote}>
             <CheckCircle size={14} weight="fill" aria-hidden />
@@ -128,20 +124,28 @@ export function GuideArticleProgress({
           );
         })}
       </ol>
+      {/* LEJANT İKİ SATIR, SAYI BİR KEZ (29 Kasım 2026, Görsel Tur 9;
+          sahibinin sözü: "kolay okunabilir, kolay anlaşılabilir de
+          olmalı"). Telefonda panel aynı konumu üç kez söylüyordu: künyede
+          "1. Yazı / 20", lejantta "Okunan 1/20" ve şeridin kendisi; lejantın
+          üçüncü maddesi ("Sırada") boş kulvarı anlatıyordu. Konum artık
+          yalnız "Bu Yazı 1/20" maddesinde, okunan maddesi yalnız sayıyı
+          ("Okunan 3") ve ancak okunan varsa basıyor; boş kulvar açıklama
+          istemiyor. */}
       <div className={styles.legend} aria-hidden>
         <span>
-          <i data-state="read" />
-          {labels.legendRead}
-          {read && readCount > 0 && <b className="numeral">{` ${readCount}/${articles.length}`}</b>}
-        </span>
-        <span>
           <i data-state="current" />
-          {labels.legendCurrent}
+          <span className="numeral">
+            {fill(labels.legendCurrent, { index: position + 1, total: articles.length })}
+          </span>
         </span>
-        <span>
-          <i data-state="next" />
-          {labels.legendNext}
-        </span>
+        {read && readCount > 0 && (
+          <span>
+            <i data-state="read" />
+            {labels.legendRead}
+            <b className="numeral">{` ${readCount}`}</b>
+          </span>
+        )}
       </div>
     </section>
   );

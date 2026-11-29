@@ -466,7 +466,11 @@ async function PortfolioBody({
         <Panel>
           <PanelHeader
             title={L.sectorTitle}
-            meta={L.sectorHint}
+            /* Telefonda künye yok (29 Kasım, Görsel Tur 9): bağlantıyla
+               birlikte ikinci satıra inip sağa itiliyordu ve başlıktan kopuk,
+               x=70'te ortada yüzüyordu (390, ölçüldü). Şeridin kendisi
+               dolar ağırlığı; künye ≥ 640'ta başlığın yanında kalıyor. */
+            meta={<span className="max-sm:hidden">{L.sectorHint}</span>}
             action={<PanelLink href="/portfoy/analiz#sektorler">{t.portfolioAnalysis.compareLink}</PanelLink>}
           />
           <SectorStrip weights={weights} locale={locale} />

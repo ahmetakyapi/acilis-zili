@@ -298,6 +298,13 @@
   .heatTable .labelCell { min-width:0; width:1%; }
   .tableCompact .labelCell { min-width:108px; }
   .tableCompact thead th { white-space:normal; }
+  /* Son sütun da panel iç payında (29 Kasım, Görsel Tur 9; "hepsi aynı
+     padding'le"): emtia tablosunda 1A sütununun sayısı 9 piksellik dolguyla
+     panel kenarından 10'da bitiyordu, komşu panellerin metni 17'de (390). */
+  .table tr > :last-child { padding-right:16px; }
+  /* Telefonda gizli sütunlar (YBB, Eğilim) DOM'un sonunda: görünen son
+     sütun, ardında görünen kardeşi olmayan hücre. */
+  .table tr > :not([data-phone-hide]):not(:has(~ :not([data-phone-hide]))) { padding-right:16px; }
   .labelName { max-width:108px; }
   /* EN'de "Communication", "Discretionary" 92 pikseli aşıyordu (360, ölçüldü):
      uzun sözcük heceyle, olmazsa kenarda kırılır. */

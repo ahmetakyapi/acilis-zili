@@ -254,14 +254,22 @@ export function BriefSwitch({
               )}
               <span aria-hidden className={styles.bylineDot} />
               <span className="numeral">{brief.stamp}</span>
+              {/* Uyarı metnin ÜSTÜNDE: aşağıdaki cümleleri hangi günün
+                  gözüyle okuyacağını önce söylemek gerekiyor.
+                  KÜNYEYE KATILDI (29 Kasım, Görsel Tur 9; sahibinin sözü:
+                  "burası da daha iyi durmalı"). Gri kutu ("Bu, 28 Kasım
+                  Cumartesi tarihli özet. Günlük özet her gün saat 17:00
+                  civarında yayımlanır.") hemen üstündeki künyenin tarihini
+                  ikinci kez söylüyordu ve 390'da 62 piksel tutuyordu. Tarih
+                  künyede zaten var ve "Bugün" rozeti yok; kutunun tek yeni
+                  bilgisi sıradaki özetin saati, o da künyenin altında tek kısa satır
+                  ("Sıradaki 17:00 Civarı"). Cümle, rutin gecikse de doğru
+                  kalan "her gün şu saatte" kipini koruyor (tr.ts yorumu). */}
             </p>
-            {/* Uyarı metnin ÜSTÜNDE: aşağıdaki cümleleri hangi günün
-                gözüyle okuyacağını önce söylemek gerekiyor. */}
-            {brief.staleNote && (
-              <p className="mt-3 rounded-md border border-line bg-surface-elevated px-3 py-2 text-small leading-[18px] text-body">
-                {brief.staleNote}
-              </p>
-            )}
+            {/* Künyenin altında kendi kısa satırı: künyeye noktayla eklenince
+                390'da alt satıra kırılıp satır sonunda yetim bir nokta
+                bırakıyordu (bakıldı). */}
+            {brief.staleNote && <p className={cn("numeral", styles.bylineNext)}>{brief.staleNote}</p>}
             {/* Dil notu da aynı gerekçeyle metnin önünde. */}
             {brief.langNote && (
               <p className="mt-3 w-fit rounded-full border border-line bg-surface-elevated px-3 py-1.5 text-tiny text-muted">

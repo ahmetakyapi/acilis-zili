@@ -90,10 +90,13 @@ export default async function SettingsPage() {
             <ChangePassword labels={t.passwordChange} />
           </div>
 
+          {/* Zeminsiz çıkış butonu metni panelin hattında, telefonda 44
+              piksel (29 Kasım, Görsel Tur 9): dolgu 12 olduğu için ikon x=49'da
+              başlıyordu, öteki metinler x=35'te; boy 40'tı (390, `olc.mjs`). */}
           <SignOutForm className="border-t border-line-soft pt-3">
             <button
               type="submit"
-              className="inline-flex h-10 items-center gap-2 rounded-(--radius-md) px-3 text-sm font-medium text-body transition-colors hover:bg-surface-elevated hover:text-strong"
+              className="-ml-3 inline-flex h-11 items-center gap-2 rounded-(--radius-md) px-3 text-sm font-medium text-body transition-colors hover:bg-surface-elevated hover:text-strong sm:h-10"
             >
               <SignOut weight="duotone" size={16} />
               {t.nav.signOut}
@@ -239,7 +242,7 @@ export default async function SettingsPage() {
           </p>
           <Link
             href="/kvkk"
-            className="inline-flex w-fit items-center gap-2 text-base font-semibold text-primary transition-colors hover:text-primary-hover"
+            className="tap-44 inline-flex w-fit items-center gap-2 text-base font-semibold text-primary transition-colors hover:text-primary-hover"
           >
             <ShieldCheck weight="duotone" size={16} />
             {t.settings.privacyLink}

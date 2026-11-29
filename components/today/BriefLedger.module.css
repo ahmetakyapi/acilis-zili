@@ -831,6 +831,64 @@
   text-wrap: pretty;
 }
 
+.miniNote .noteSummary { min-height: 32px; align-items: center; }
+.miniNote .noteToggle { margin-left: 0; }
+.miniNote .noteBody { padding-top: 2px; }
+
+/* TELEFONDA KUYUSUZ, TEK BAKIŞTA (29 Kasım, Görsel Tur 9; sahibinin sözü:
+   "burası da daha iyi durmalı"). 390'da kart: künye, gri tarih kutusu,
+   gri kuyu (seans + "Ölçek ±%2,7" künyesi, 2×2 endeks karosu, "Öne Çıkan
+   Veriler"de değer / "Önceki" / değişim üç satır, üç satırlık dipnot).
+   Gri kutu içinde gri kutu, aynı tarih iki kez. Şimdi telefonda:
+   · kuyu zemini ve dolgusu yok: bölüm kartın kendi zemininde, üstünde
+     hairline (tek yüzey; masaüstünde kuyu yerinde, orada dört karo tek
+     sırada ve yoğunluk sorunu yok);
+   · "Ölçek ±%2,7" yok: okurun çözmesi gereken bir iz, şeritler zaten
+     ortak sıfırdan;
+   · dört endeks tek satırlık liste: ad, şerit, yüzde (yüzde sağda tek
+     hatta, 17/700); sembol künyesi çıkar (ad yeter, sembol bülten
+     sayfasında);
+   · veride değer ve değişim AYNI HATTA ("%4,94  +9 Baz Puan"); "Önceki"
+     satırı ve küçük sapma çizgisi telefonda yok (değişim künyesi önceye
+     göre farkı zaten söylüyor; çizgi bülten sayfasında ve takvimde).
+   Ölçüm dosyanın sonunda ("ÖLÇÜM 29 KASIM"). */
+@media (max-width: 639px) {
+  .mini { gap: 10px; margin-top: 16px; padding: 14px 0 0; border-radius: 0; border-top: 1px solid var(--line-soft); background: none; }
+  .miniScale { display: none; }
+  /* Satırlar ortak sütunlarda (`subgrid`): ad sütunu en uzun adın boyu,
+     dört şerit aynı x'te başlar ve aynı sıfırı paylaşır. Sabit yüzdeli
+     sütunda 360'ta "Russell 2000" üç noktayla kesiliyordu (bakıldı). */
+  .miniGrid { grid-template-columns: max-content minmax(0, 1fr) auto; gap: 0; }
+  .miniItem {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    grid-template-rows: none;
+    grid-template-columns: subgrid;
+    align-items: center;
+    column-gap: 14px;
+    min-height: 36px;
+    padding: 4px 8px;
+  }
+  .miniSymbol { display: none; }
+  .miniNameText { color: var(--text-strong); font-size: var(--text-base); }
+  .miniItem > .miniLane, .miniItem > .weekCompact { grid-column: 2; grid-row: 1; }
+  .miniValue { grid-column: 3; grid-row: 1; font-size: 17px; text-align: right; }
+  .weekCompact .cell { height: 20px; }
+  .fig {
+    grid-row: auto;
+    grid-template-rows: none;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "label label" "value foot";
+    align-items: baseline;
+    column-gap: 8px;
+    row-gap: 2px;
+  }
+  .figLabel { grid-area: label; }
+  .figValue { grid-area: value; font-size: 18px; }
+  .figFoot { grid-area: foot; align-self: baseline; }
+  .figShift, .fig > .dev { display: none; }
+}
+
 /* ------------------------------------------------------------- Hareket -- */
 
 
@@ -856,3 +914,10 @@
   .miniItem,
   .fig { transition: none; }
 }
+
+/* ÖLÇÜM 29 KASIM 2026 (Görsel Tur 9; ana sayfa kartı, gerçek sayfa + sahte
+   sağlayıcı, hafta sonu, iki tema): kartın boyu 390'da 863 → 741, 360'ta
+   863 → 741 piksel (gri tarih kutusu künyede tek satıra indi, kuyu
+   zemini kalktı, endeksler dört tek satır, verilerde "Önceki" satırı
+   yok). Ad sütunu `subgrid`: 360'ta "Russell 2000" kesilmiyor. 640+ kuyu
+   ve dört sütun değişmedi. Yatay taşma 0. */

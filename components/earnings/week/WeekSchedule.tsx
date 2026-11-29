@@ -12,10 +12,12 @@ import {
   type ScheduleRow,
 } from "@/lib/earnings-week";
 import type { Dictionary, Locale } from "@/lib/i18n";
-import { zoneTag } from "@/lib/session-clock";
+import { SESSION_BOUNDS } from "@/lib/market-hours";
+import { clockOf, timePair, zoneTag } from "@/lib/session-clock";
 import { cn, formatEtDateLong, formatMoneyCompact, formatPercent, formatPrice, NO_VALUE } from "@/lib/utils";
 import styles from "./WeekSchedule.module.css";
 import { earningsHref } from "@/lib/earnings-company";
+import { listLogoSrc } from "@/lib/logos";
 
 /**
  * Haftanın Takvimi — `/bilancolar/hafta` sekmesinin ikinci paneli.
@@ -155,6 +157,9 @@ function DayBlock({
       <AlsoReporting
         label={t.earnings.alsoReporting}
         total={restTotal}
+        /* Tur 9 (29 Kasım): anahtarın adı da (önce yalnız ok basılıyordu)
+           ve depoda logosu olan çipte logo; gerekçe `AlsoReporting` başında. */
+        labels={{ open: t.calendarVisuals.dayList.open, close: t.calendarVisuals.dayList.close }}
         groups={[
           { label: t.earnings.beforeOpen, tone: "pre" as const, list: day.rest.bmo },
           { label: t.earnings.afterClose, tone: "post" as const, list: day.rest.amc },
@@ -162,7 +167,11 @@ function DayBlock({
         ].map((group) => ({
           label: group.label,
           tone: group.tone,
-          symbols: group.list.map((row) => ({ symbol: row.symbol, watched: watchSet.has(row.symbol) })),
+          symbols: group.list.map((row) => ({
+            symbol: row.symbol,
+            watched: watchSet.has(row.symbol),
+            ...(listLogoSrc(row.symbol) ? { logo: listLogoSrc(row.symbol) } : {}),
+          })),
         }))}
       />
     </section>
@@ -193,7 +202,18 @@ function Row({
   const e = t.earningsWeek;
   const timing = timingOf(row.hour, t);
   const lane = laneOf(row.hour);
-  const clock = lane === "bmo" ? day.bmoClock : lane === "amc" ? day.amcClock : null;
+  /* ZİL SAATİ, TİLDESİZ (29 Kasım, Tur 9; sahibinin sözü: "Burası bana
+     çok karmaşık geliyor"). Satırda "~00:00 ~16:00 NY" duruyordu: iki
+     tildeli saat, biri açılış öncesinin TİPİK saati. Gün listesinin saat
+     karosu (`WhenTile`) ve ufkun şerit başıyla aynı dil: pencereyi
+     sınırlayan zil sözle ("Kapanış 00:00 TR"); öteki saat dilimi künyesi
+     kalktı (tek saat, okurun saati). Bilançonun dakikası yazılmıyor (veri dürüstlüğü 1). */
+  const bell =
+    lane === "bmo"
+      ? { word: t.calendarVisuals.dayList.bellOpen, pair: timePair(day.date, clockOf(SESSION_BOUNDS.regularOpen), locale) }
+      : lane === "amc"
+        ? { word: t.calendarVisuals.dayList.bellClose, pair: day.amcClock }
+        : null;
   const surprise = epsSurprise(row.epsActual, row.epsEstimate);
   /* `|| true`: `currency` boş dize olabiliyor (gerekçe EarningsCalendar
      `cardFigures`). Tahminler ana borsanın parasında. */
@@ -237,11 +257,10 @@ function Row({
         </TimingChip>
         {/* SAAT "~" İLE: sağlayıcı yalnızca pencereyi veriyor (CLAUDE.md
             "Veri dürüstlüğü" 1). Birincil saat okuyucunun dilinde. */}
-        {clock && (
+        {bell && (
           <span className={styles.clock}>
-            <span className="figure">~{clock.primary}</span>
-            <span className={`figure ${styles.clockAlt}`}>
-              ~{clock.secondary} {zoneTag(locale).secondary}
+            <span className="figure">
+              {bell.word.replace("{time}", bell.pair.primary)} {zoneTag(locale).primary}
             </span>
           </span>
         )}
