@@ -9,20 +9,9 @@
 .choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
 /* Hero kartında satır 1158 piksele kadar uzuyor (1280, ölçüldü); iki düğme
    o genişlikte "evet/hayır" değil bir şerit gibi okunuyordu. */
-.card .choices, .card .distribution { max-width:320px; }
-.choice {
-  display:inline-flex; align-items:center; justify-content:center; gap:6px;
-  min-height:44px; padding:0 14px; border-radius:var(--radius-md);
-  border:1px solid var(--line); background:var(--surface-sunken);
-  font-size:var(--text-small); font-weight:700; color:var(--text-strong);
-  transition:background-color .2s var(--ease-brand), border-color .2s var(--ease-brand), color .2s var(--ease-brand);
-}
-/* 44 piksel dokunma hedefi kartta da (ekosistem kuralı). */
-.card .choice { padding:0 8px; font-size:12.5px; }
-.choice[aria-pressed="true"] { border-color:var(--primary); background:var(--primary-wash); color:var(--primary-ink); }
-.choice[aria-disabled="true"] { cursor:progress; }
-.choice:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }
-@media(hover:hover) and (pointer:fine) { .choice:hover { border-color:var(--primary-faint); } }
+/* 29 Kasım: kartın iki büyük düğmesi (`.choice`, 44 piksel) dosya sonundaki
+   tek satır segmente döndü ("KART SEGMENTİ"); dağılımın tavanı kaldı. */
+.card .distribution { max-width:320px; }
 
 /* OY KARTI (panel, 31 Ekim) — gerekçe EarningsVote.tsx "OY KARTLARI".
    Nötr zemin, ince kenar; yön yalnız dairede. Seçili: `--primary` kenar,
@@ -111,7 +100,7 @@
 .meta { font-size:12px; line-height:1.5; color:var(--text-muted); }
 .error { font-size:12px; line-height:1.5; color:var(--down); }
 
-@media(prefers-reduced-motion:reduce) { .choice, .option { transition:none; } }
+@media(prefers-reduced-motion:reduce) { .option { transition:none; } }
 
 /* KAPANMIŞ / SONUÇLANMIŞ OYLAMADA SONUÇ BÜYÜK (14 Kasım, görsel tur; yalnız
    panel boyu). Dört durum sahte veriyle yan yana önizlendi: kapanmış ve
@@ -128,3 +117,29 @@
 .panel .status > .statusLabel { font-size:12px; font-weight:600; }
 .panel .status > :last-child { font-size:20px; font-weight:700; letter-spacing:-.02em; line-height:1.2; }
 .panel .status > :last-child:not(.up):not(.down) { color:var(--text-strong); }
+
+/* KART SEGMENTİ (29 Kasım 2026; gerekçe EarningsVote.tsx → "KART BOYU TEK
+   SATIR SEGMENT"). Ray alanın dili (`--surface-sunken` + `--shadow-well`),
+   seçili yarım rayın içindeki hap (`--surface-solid` + `--shadow-raised`,
+   gölge merdiveni). Yön yalnız okun renginde; seçim etkileşim mavisinde.
+   Ölçüm EarningsCalendar.module.css sonunda ("KOMPAKT GÜN"). */
+.cardLine { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; min-width:0; }
+.prompt { font-size:12px; font-weight:600; color:var(--text-muted); white-space:nowrap; }
+.segment {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); flex:1 1 auto; gap:2px;
+  width:100%; max-width:220px; padding:2px; border-radius:999px;
+  background:var(--surface-sunken); box-shadow:var(--shadow-well);
+}
+.prompt + .segment { width:auto; min-width:160px; max-width:220px; flex:1 1 160px; }
+.seg {
+  display:inline-flex; align-items:center; justify-content:center; gap:4px; min-width:0;
+  height:28px; padding:0 8px; border-radius:999px;
+  font-size:12px; font-weight:600; line-height:1; color:var(--text-body); white-space:nowrap;
+  transition:background-color .18s var(--ease-brand), color .18s var(--ease-brand), box-shadow .18s var(--ease-brand);
+}
+.seg[aria-pressed="true"] { background:var(--surface-solid); box-shadow:var(--shadow-raised); color:var(--primary-ink); font-weight:700; }
+.seg[aria-disabled="true"] { cursor:progress; }
+.seg:focus-visible { outline:2px solid var(--line-focus); outline-offset:1px; }
+.seg:active { scale:.97; }
+@media(hover:hover) and (pointer:fine) { .seg:not([aria-pressed="true"]):hover { color:var(--text-strong); background:var(--surface-solid); } }
+@media(prefers-reduced-motion:reduce) { .seg { transition:none; } }

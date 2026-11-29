@@ -231,7 +231,8 @@ export function AppShell({
            ikisi de mobil başlıktaki AYNI iki bileşen: arama ve hesap paneli.
            Tema, dil, Favoriler ve giriş o panelde.
 
-           Dikey dolgu yok: 68 içerik + 1 hairline = 69, `--app-bar-h`.
+           Dikey dolgu yok: 63 içerik + 1 hairline = 64, `--app-bar-h`
+           (29 Kasım: 69 → 64, gerekçe globals.css token bloğunda).
            Sekmeler başlığın tam boyunu kaplıyor ki konum işareti
            hairline'ın üstüne otursun. Üst güvenli alan masaüstünde 0 döner,
            tablette tam ekran (standalone) açıldığında değil. */}
@@ -254,8 +255,8 @@ export function AppShell({
             className="masthead-brand flex items-center gap-2.5 self-center"
           >
             {/* LOGO BİR KADEME BÜYÜK (26 Eylül, sahibinin isteği): 38 → 44,
-                ad 19 → 22 piksel. Başlık 69 piksel; 44'lük karo üst ve altta
-                12,5'er piksel nefes bırakıyor. */}
+                ad 19 → 22 piksel. Başlık 64 piksel (29 Kasım'a dek 69);
+                44'lük karo üst ve altta 9,5'er piksel nefes bırakıyor. */}
             <BellMark size={44} />
             {/* SEANS SATIRI YOK (29 Eylül) — gerekçe app/(app)/layout.tsx. */}
             <BrandWord name={labels.brandName} className="text-[1.375rem] leading-none" />

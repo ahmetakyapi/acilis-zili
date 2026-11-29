@@ -39,7 +39,19 @@ import type { EarningsRow } from "@/lib/schema";
 
 const HERO_MIN_CAP = 100e9;
 const HERO_COUNT = 2;
-const MID_COUNT = 6;
+/* KART YALNIZ LOGOLU VE BÜYÜK ŞİRKETE (29 Kasım 2026, sahibinin sözü,
+   canlı 1440: "çok karışık duruyor; logosuz şirketlere çok yer
+   vermeyelim; daha görselliğe önem vermemiz lazım; böyle kompakt durması
+   da önemli"). Canlıda 30 Kasım'ın altı mini kartının beşi logosuz küçük
+   şirketti (USA 1,8 Mr $, NNE, GORO, SLP, CTRN ~0,4 Mr $) ve ikisinin
+   kahramanı "Gelir –" idi. Kart artık yalnız depoda logosu olan
+   (`listLogoSrc`) ve piyasa değeri `MID_MIN_CAP`i geçen şirkete; adla
+   seçilmiş (spotlight) şirket değer şartı olmadan ama yine logoyla. Gün
+   başına en çok dört mini kart (`MID_COUNT`, 6 → 4). Kalanlar "Diğer
+   Açıklayanlar" karosunda (en büyükleri adıyla). Eşik orta ölçek tabanı:
+   2 Mr $ (canlıda RBRK 23 Mr $ kart; USA, BOX, CRDO logosuz/küçük → karo). */
+const MID_COUNT = 4;
+const MID_MIN_CAP = 2e9;
 /** Seyrek günde katlanmadan basılan en çok sembol (gerekçe `DaySection`). */
 const SPARSE_INLINE_MAX = 24;
 /** Görünür şirketi bu kadar ya da daha az olan gün satır düzeninde (gerekçe `DaySection`). */
@@ -264,7 +276,7 @@ export function EarningsCalendar({
      Açıklayanlar" satırı yalnızca sembol yazıyor. Tek kayıt, tek kotasyon
      turu (gün başına ayrı tur açılmasın); akışla iniyor. */
   const carded = [...byDay.values()].flatMap((dayRows) => {
-    const { heroes, mid } = dayTiers(dayRows, meta);
+    const { heroes, mid } = dayTiers(dayRows, meta, watchSet);
     return [...heroes, ...mid].map((row) => row.symbol);
   });
 
@@ -272,9 +284,9 @@ export function EarningsCalendar({
      künye kartlarda ya da her günde tekrarlanmaz — arayuz.md "Yoğunluk ve
      tekrar"). */
   const legendDate = [...byDay.entries()].find(([, dayRows]) => {
-      const { heroes, mid } = dayTiers(dayRows, meta);
+      const { heroes, mid } = dayTiers(dayRows, meta, watchSet);
       /* DaySection'ın satır düzeni eşiğiyle aynı: az şirketli günde ızgara yok. */
-      return mid.length > 0 && heroes.length + mid.length > ROW_MODE_MAX;
+      return mid.length > 2 && heroes.length + mid.length > ROW_MODE_MAX;
     })?.[0] ?? null;
 
   return (
@@ -307,7 +319,7 @@ export function EarningsCalendar({
  * kendisi ve şirket kartı kaydı (yalnızca logosu çizilen hero ve orta
  * kartlar) aynı hesabı okuyor.
  */
-function dayTiers(rows: EarningsRow[], meta: Record<string, SymbolMeta>) {
+function dayTiers(rows: EarningsRow[], meta: Record<string, SymbolMeta>, watchSet: ReadonlySet<string>) {
   /* Adla seçilmiş şirketler görünür katmanı piyasa değerine bakmadan hak
      eder. Üç katmanın tamamı `marketCap`e göre diziliyordu ve bu ölçü bu
      ekranda yanlış cevap veriyordu: CRWV'nin çeyreği aynı gün açıklayan pek
@@ -316,8 +328,13 @@ function dayTiers(rows: EarningsRow[], meta: Record<string, SymbolMeta>) {
      `known` filtresine hiç giremiyor ve varsayılan KAPALI bölümde
      kayboluyordu — takvimde adı geçmiyor gibi görünmesinin sebebi buydu.
      Bu yüzden filtre profile değil SEMBOLE bakıyor. Liste: lib/spotlight.ts */
+  /* Kart için logo şartı (yukarıda, `MID_MIN_CAP`). Okurun TAKİP ettiği
+     şirket şartsız kart alır (adla seçilenlerin yanında, dört kart tavanı
+     içinde): Takip sekmesi (`/bilancolar/takip`) aynı bileşeni yalnız
+     takip edilenlerle basıyor; logosuz küçük bir takip katlamada kaybolmasın. */
+  const logoed = (row: EarningsRow) => listLogoSrc(row.symbol) !== null;
   const spotlight = rows
-    .filter((row) => isSpotlight(row.symbol))
+    .filter((row) => isSpotlight(row.symbol) && logoed(row))
     .sort(
       (a, b) =>
         (meta[b.symbol]?.marketCap ?? 0) - (meta[a.symbol]?.marketCap ?? 0),
@@ -334,13 +351,19 @@ function dayTiers(rows: EarningsRow[], meta: Record<string, SymbolMeta>) {
   /* Hero satırı günün devlerine ayrılmış durumda kalıyor: adla seçilenler
      ikinci katmana giriyor, orada da tamamı görünür. */
   const heroes = known
-    .filter((row) => (meta[row.symbol]?.marketCap ?? 0) >= HERO_MIN_CAP)
+    .filter((row) => (meta[row.symbol]?.marketCap ?? 0) >= HERO_MIN_CAP && logoed(row))
     .slice(0, HERO_COUNT);
   const heroSet = new Set(heroes.map((row) => row.symbol));
 
+  const byCap = (a: EarningsRow, b: EarningsRow) => (meta[b.symbol]?.marketCap ?? 0) - (meta[a.symbol]?.marketCap ?? 0);
+  const watched = rows
+    .filter((row) => watchSet.has(row.symbol) && !spotlightSet.has(row.symbol) && !heroSet.has(row.symbol))
+    .sort(byCap);
+  const watchedSet = new Set(watched.map((row) => row.symbol));
   const mid = [
     ...spotlight,
-    ...known.filter((row) => !heroSet.has(row.symbol)),
+    ...watched,
+    ...known.filter((row) => !heroSet.has(row.symbol) && !watchedSet.has(row.symbol) && logoed(row) && (meta[row.symbol]?.marketCap ?? 0) >= MID_MIN_CAP),
   ].slice(0, MID_COUNT);
   const midSet = new Set(mid.map((row) => row.symbol));
 
@@ -383,7 +406,7 @@ function DaySection({
   vote: CalendarProps["vote"];
   holidays: readonly MarketHoliday[];
 }) {
-  const { heroes, mid: midAll, heroSet, midSet } = dayTiers(rows, meta);
+  const { heroes, mid: midAll, heroSet, midSet } = dayTiers(rows, meta, watchSet);
   /* Günün iki zili okurun birincil saatiyle — baş kartın penceresi. Gün başına bir kez; kapanış o günün kapanışı. */
   const closeMinutes = closeMinutesFor(date, [...holidays]);
   const bells = {
@@ -401,7 +424,12 @@ function DaySection({
      bütün görünür şirketleri baş satır düzeninde, tam genişlikte basılır
      (kimlik · pencere · beklentiler); kart ızgarası hiç kurulmaz. Dört ve
      üstünde eski iki katman: devler satırda, sonrakiler ızgarada. */
-  const rowMode = !sparse && heroes.length + midAll.length <= ROW_MODE_MAX;
+  /* İKİ VE DAHA AZ MİNİ KART DA SATIR (29 Kasım). Mini kart en çok dört
+     oldu (`MID_COUNT`); iki baş satırlı günde (sahte veride 17 Kasım: NVDA,
+     DIS + WSM, CAAP) iki mini kartın yanında "Diğer Açıklayanlar" karosu
+     dört sütun kaplıyor ve 310 piksellik gri bir blok oluyordu. İki ve
+     daha az mini kart baş satır düzenine katılır; karo altta şerit. */
+  const rowMode = !sparse && (heroes.length + midAll.length <= ROW_MODE_MAX || midAll.length <= 2);
   const lead = rowMode ? [...heroes, ...midAll] : heroes;
   const mid = rowMode ? [] : midAll;
   /* Rozet satırı yalnız GÜNDE rozetli kart varken (10 Kasım): gerekçe
@@ -424,9 +452,10 @@ function DaySection({
   /* Mini kartların büyüklük çizgisinin ölçeği: günün mini kartlarının en
      büyüğü (baş kartlar ayrı katman, ölçeğe girmez). */
   const midPeak = Math.max(0, ...mid.map((row) => meta[row.symbol]?.marketCap ?? 0));
-  const voteNode = (view: VoteView) => (
+  const voteNode = (view: VoteView, prompt = false) => (
     <EarningsVote
       view={view}
+      prompt={prompt}
       signedIn
       labels={t.earningsSeason.vote}
       lock=""
@@ -437,7 +466,8 @@ function DaySection({
   );
   /* Katlamanın karosunda adı yazılan şirketler: kalanların piyasa değeri en
      büyük birkaçı (değeri bilinmeyen sona). Yeni veri değil; `meta` zaten
-     sayfaya geliyor. */
+     sayfaya geliyor. 29 Kasım: çip yerine satır (sembol · ad · değer;
+     `AlsoReporting` → `previewItems`), kartını kaybeden şirketler burada. */
   const preview = [...rest]
     .sort((x, y) => (meta[y.symbol]?.marketCap ?? 0) - (meta[x.symbol]?.marketCap ?? 0))
     .slice(0, REST_PREVIEW)
@@ -448,7 +478,11 @@ function DaySection({
     inline={sparse && rest.length <= SPARSE_INLINE_MAX}
     total={rest.length}
     unit={plural(rest.length, t.earnings.companyOne, t.earnings.companyMany)}
-    preview={preview}
+    previewItems={preview.map((symbol) => ({
+      symbol,
+      name: meta[symbol]?.name ?? null,
+      cap: meta[symbol]?.marketCap ? formatMoneyCompact(meta[symbol].marketCap, locale) : null,
+    }))}
     labels={{ largest: t.calendarVisuals.dayList.largest, open: t.calendarVisuals.dayList.open, close: t.calendarVisuals.dayList.close }}
     groups={[
       { label: t.earnings.beforeOpen, tone: "pre", list: bmo },
@@ -600,6 +634,7 @@ function DaySection({
                  şeritte (sitenin kart dili). */
               className={cn("panel-hover relative border border-line bg-surface-solid transition-colors", styles.heroCard)}
               data-verdict={badge ? verdictOf(badge.verdict) : undefined}
+              data-vote={heroVote ? "" : undefined}
             >
               {/* KART ŞİRKETİN BİLANÇO SAYFASINA (24 Ekim). Takvim bir
                   bilanço sorusu soruyor ("ne zaman") ve kartın gittiği yer
@@ -690,7 +725,7 @@ function DaySection({
                 <p className={cn("text-xs text-muted", styles.heroFigures)}>{t.common.noData}</p>
               )}
               {heroVote && (
-                <div className={styles.voteRow}>{voteNode(heroVote)}</div>
+                <div className={styles.voteRow}>{voteNode(heroVote, true)}</div>
               )}
             </div>
           );

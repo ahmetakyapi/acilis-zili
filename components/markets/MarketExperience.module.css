@@ -16,7 +16,6 @@
 .masthead h1 { font-size:clamp(30px,3.2vw,44px); }
 .masthead > header > p { font-size:13px; line-height:1.65; max-width:34ch; }
 .indexOverview { min-width:0; }
-.indexLink { min-width:0; border-radius:14px; }
 /* Seçili endeks TONLA işaretli (24 Eylül): köşe ışıması ve 16 piksellik
    mavi gölge 23 Eylül taramasından kaçmıştı (gerekçe UtilityExperience.module.css başındaki not). Seçim bir
    etkileşim durumu, o yüzden mavi burada yerinde — ama zemin tonu ve
@@ -35,8 +34,6 @@
 .dayRange { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:8px; margin-top:10px; color:var(--text-muted); font-size:12px; font-weight:600; }
 .rangeLane { position:relative; height:5px; border-radius:3px; background:var(--rail-track); }
 .indexStamp { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:5px 12px; margin-top:9px; color:var(--text-muted); font-size:12px; }
-.indexSkeleton,.indexUnavailable { min-height:176px; border-radius:14px; }
-.indexUnavailable { display:grid; place-items:center; }
 .breadth { border-radius:var(--radius-panel); background:var(--premium-surface); overflow:hidden; }
 .movers { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
 .mover { border-radius:var(--radius-panel); overflow:hidden; background:var(--premium-surface); }
@@ -58,7 +55,6 @@
  .masthead > header { gap:8px; }
  .price { font-size:24px; }
  .dayRange { display:none; }
- .indexSkeleton,.indexUnavailable { min-height:296px; }
  .indexStamp { font-size:12px; }
  .movers { grid-template-columns:minmax(0,1fr); }
  .mover h2 { font-size:15px; }
@@ -337,7 +333,6 @@
 .rangeDot { position:absolute; top:50%; width:11px; height:11px; margin:-5.5px 0 0 -5.5px; border-radius:50%; background:var(--text-muted); box-shadow:0 0 0 2px var(--premium-surface); }
 .rangeDot[data-tone="up"] { background:var(--up); }
 .rangeDot[data-tone="down"] { background:var(--down); }
-.indexLink[aria-current="true"] .rangeDot { box-shadow:0 0 0 2px color-mix(in oklab, var(--primary-tint), var(--premium-surface)); }
 /* GİRİŞ: kartlar sırayla (70 ms arayla) belirir, yalnız opaklıkla — panel
    kaymaz (12 Ekim kararı, PremiumMotion). Hareketi veriyi çizen öğeler
    taşıyor: eğri soldan çizilir (globals.css → .spark-line, kartın sırası
@@ -345,14 +340,12 @@
    doğru açılır, fiyat noktası en son oturur. Sunucu HTML'i boyar boyamaz
    başlıyor; hidrasyon ilk ekrana dokunmuyor. */
 @media(prefers-reduced-motion:no-preference) {
- .indexLink { animation:index-in .5s var(--ease-brand) both; animation-delay:calc(var(--i, 0) * 70ms); }
  .chart :global(.spark-line) { animation-duration:1.1s; animation-delay:calc(var(--i, 0) * 70ms + 120ms); }
  .chart :global(.spark-area) { animation-delay:calc(var(--i, 0) * 70ms + 600ms); }
  .chart :global(.spark-dot) { animation-delay:calc(var(--i, 0) * 70ms + 1000ms); }
  .rangeFill { animation:range-fill .8s var(--ease-brand) both; animation-delay:calc(var(--i, 0) * 70ms + 400ms); }
  .rangeDot { animation:range-in .5s var(--ease-brand) both; animation-delay:calc(var(--i, 0) * 70ms + 900ms); }
 }
-@keyframes index-in { from { opacity:0; } }
 @keyframes range-fill { from { transform:scaleX(0); } }
 @keyframes range-in { from { opacity:0; scale:.4; } }
 @media(min-width:1200px) {
@@ -385,7 +378,7 @@
 }
 
 @media(prefers-reduced-motion:reduce) {
- .indexLink, .rangeFill, .rangeDot { animation:none; }
+ .rangeFill, .rangeDot { animation:none; }
  .heatSwatches > i { transition:none; }
 }
 
@@ -525,7 +518,6 @@
 
 /* Ön seans kuşağı (IndexCard): açılış çizgisine kadar çukur ton. */
 .preZone { position:absolute; left:0; top:0; bottom:0; border-radius:4px 0 0 4px; background:var(--surface-sunken); }
-.indexLink[aria-current="true"] .preZone { background:color-mix(in srgb, var(--primary) 6%, transparent); }
 /* Şerit ızgarası: pay bölmesi 420 → 360 tavan; açılan yer medyan + dağılım
    bölmesine (1440: 446 → 508 piksel; hap/cümle ile dağılım yan yana sığıyor). */
 @media(max-width:767px) { .preZone { display:none; } }
@@ -579,19 +571,12 @@
 .price { font-weight:700; letter-spacing:-.03em; }
 /* Yer tutucu boyları ÖLÇÜLDÜ (kartlar + damga satırı): 1200+ 210 + 30,
    768–1199 2 × 210 + 12 + 30, telefon 4 × 76 + 3 × 8 + ~50. */
-.indexSkeleton,.indexUnavailable { min-height:240px; border-radius:var(--radius-panel); }
 @media(min-width:768px) {
  .marketHeader .chart { flex:1 1 64px; min-height:64px; margin-top:14px; }
  .marketHeader .dayRange { margin-top:12px; }
  .price { font-size:36px; line-height:1.05; }
 }
-@media(min-width:768px) and (max-width:1199px) {
- .indexSkeleton,.indexUnavailable { min-height:462px; }
-}
 @media(min-width:1200px) and (max-width:1359px) { .price { font-size:30px; } }
-@media(max-width:767px) {
- .indexSkeleton,.indexUnavailable { min-height:378px; }
-}
 
 /* ---- Seçim şeridi: üç bölme, üç ortak satır ----
    Önce (1440, canlı): çipler · medyan hapı + cümle + 236 × 34 dağılım · pay;

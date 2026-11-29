@@ -5,7 +5,7 @@ import { analysisHref } from "@/lib/analysis";
 import type { AnalysisBadge } from "@/lib/data";
 import { earningsHref } from "@/lib/earnings-company";
 import type { KarneMark } from "@/lib/earnings-horizon";
-import { capCell, horizonLead, horizonShape, horizonWhen, peakCell, peakDay, shapeSlots, tileScale, tileTierOf } from "@/lib/earnings-horizon";
+import { horizonLead, horizonShape, horizonWhen, peakCell, peakDay, shapeSlots, tileScale, tileTierOf } from "@/lib/earnings-horizon";
 import { loadHorizonKarne } from "@/lib/earnings-horizon-data";
 import { currentWeekStart, dayLabel, epsSurprise, laneOf, WEEK_MAX_NAMES, weekRangeLabel, type ScheduleRow, type WeekLane } from "@/lib/earnings-week";
 import type { EarningsWeek } from "@/lib/earnings-week-data";
@@ -169,6 +169,17 @@ export function EarningsHorizon({
      olmayan açık güne piyasa değeri en büyük `FALLBACK_TILES` şirket karo
      olarak girer. */
   const FALLBACK_TILES = 2;
+  /* KARO YALNIZ LOGOLU ŞİRKETE (29 Kasım, sahibinin sözü, canlı 1440:
+     "çok karışık duruyor; logosuz şirketlere çok yer vermeyelim; daha
+     görselliğe önem vermemiz lazım; böyle kompakt durması da önemli").
+     Canlıda (30 Kasım haftası) CRDO, ZS ve BBW harf karosuyla logolu
+     şirketler kadar yer kaplıyor, "+2", "+11", "+36" ise karo boyunda
+     BOŞ kutulardı. Şimdi hücrede yalnız depoda logosu olan şirket karo
+     (`listLogoSrc`, liste yuvasının tek kaynağı); logosuzlar pencerenin
+     "+N" çipine sayılır (çip zaten penceredeki TÜM şirketleri sayıyor,
+     aşağıda). Kayda değer seçimi değişmedi (`getEarningsWeek`, Haftalık
+     sekmeyle ortak); yalnız ÇİZİM süzülüyor. */
+  const hasLogo = (row: ScheduleRow) => listLogoSrc(row.symbol) !== null;
   const scheduleByDate = new Map(week.schedule.map((day) => [day.date, day]));
   const fullLanes = (date: string): Record<WeekLane, ScheduleRow[]> => {
     const entry = scheduleByDate.get(date);
@@ -179,16 +190,30 @@ export function EarningsHorizon({
     return lanesOf;
   };
   const sourceDays = week.days.map((day) => {
-    if (day.closed || day.bmo.length + day.amc.length + day.other.length > 0) return day;
+    if (day.closed) return day;
+    const logoed = { ...day, bmo: day.bmo.filter(hasLogo), amc: day.amc.filter(hasLogo), other: day.other.filter(hasLogo) };
+    if (logoed.bmo.length + logoed.amc.length + logoed.other.length > 0) return logoed;
     const full = fullLanes(day.date);
     const top = [...full.bmo, ...full.amc, ...full.other]
-      .filter((row) => row.marketCap !== null)
+      .filter((row) => row.marketCap !== null && hasLogo(row))
       .sort((a, b) => (b.marketCap ?? 0) - (a.marketCap ?? 0))
       .slice(0, FALLBACK_TILES);
     return { ...day, bmo: top.filter((row) => laneOf(row.hour) === "bmo"), amc: top.filter((row) => laneOf(row.hour) === "amc"), other: top.filter((row) => laneOf(row.hour) === "other") };
   });
+  /* "+N" ÇİPİ KENDİ YUVASINDA, KÜÇÜK (29 Kasım). Çip hücrenin yuva
+     tavanına sayılmıyordu: üç karolu hücrede dördüncü yuvaya düşüp alt
+     satıra kırılıyor ve satırı iki karo boyuna çıkarıyordu (canlı, salı
+     kapanış sonrası "+9", perşembe saati belirsiz "+36"). Şimdi günün
+     sütun ihtiyacı çipi de sayar (karosu olan günde, sığmayanı olan her
+     pencerede +1 yuva), çip o yuvada küçük bir hap; karosu hiç olmayan
+     gün yine ince şerit (sayısı başlıkta bağlantı). */
+  const laneTotal = (date: string, lane: WeekLane) => (scheduleByDate.has(date) ? fullLanes(date)[lane].length : 0);
   const shape = horizonShape(
-    sourceDays.map((day) => (day.closed ? { bmo: 0, amc: 0, other: 0 } : { bmo: day.bmo.length, amc: day.amc.length, other: day.other.length })),
+    sourceDays.map((day) => {
+      if (day.closed || day.bmo.length + day.amc.length + day.other.length === 0) return { bmo: 0, amc: 0, other: 0 };
+      const need = (rows: ScheduleRow[], lane: WeekLane) => rows.length + (laneTotal(day.date, lane) > rows.length ? 1 : 0);
+      return { bmo: need(day.bmo, "bmo"), amc: need(day.amc, "amc"), other: need(day.other, "other") };
+    }),
   );
   const peakDate = peakDay(week.schedule);
   /* Şerit adları ve saatleri ilk açık günden: ABD saat değişimi pazar günü,
@@ -199,12 +224,18 @@ export function EarningsHorizon({
   const open = week.days.find((day) => !day.closed) ?? week.days[0];
   const days: HorizonDay[] = sourceDays.map((day, dayIndex) => {
     const columns = shape.columns[dayIndex];
-    const cut = (rows: ScheduleRow[], lane: WeekLane) => capCell(rows, shapeSlots(columns, shape.rows, lane));
-    const cap = (rows: ScheduleRow[], lane: WeekLane) => cut(rows, lane).shown.map(tile);
     const full = day.closed ? null : fullLanes(day.date);
+    /* Yuvalar: karolar, sığmayan varsa son yuva çipin (yukarıda). */
+    const cut = (rows: ScheduleRow[], lane: WeekLane) => {
+      const slots = shapeSlots(columns, shape.rows, lane);
+      const total = full ? Math.max(full[lane].length, rows.length) : rows.length;
+      let shown = rows.slice(0, slots);
+      if (total > shown.length && shown.length === slots) shown = rows.slice(0, Math.max(0, slots - 1));
+      return { shown, more: total - shown.length };
+    };
+    const cap = (rows: ScheduleRow[], lane: WeekLane) => cut(rows, lane).shown.map(tile);
     /* Pencerenin "+N"i: penceredeki bütün şirketler eksi basılan karolar. */
-    const moreOf = (rows: ScheduleRow[], lane: WeekLane) =>
-      full ? Math.max(cut(rows, lane).more, full[lane].length - cut(rows, lane).shown.length) : cut(rows, lane).more;
+    const moreOf = (rows: ScheduleRow[], lane: WeekLane) => cut(rows, lane).more;
     const label = dayLabel(day.date, locale);
     const parts = etDateParts(day.date, locale);
     const total = totals.get(day.date) ?? 0;

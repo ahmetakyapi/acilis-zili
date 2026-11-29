@@ -197,6 +197,7 @@ export function StoryCast({
   closeLabel,
   closeOnLabel,
   moreLabel,
+  restSymbols = [],
   locale,
 }: {
   cast: CastMember[];
@@ -208,6 +209,8 @@ export function StoryCast({
   closeOnLabel: string;
   /** "+{count} şirket daha" — şablon. */
   moreLabel: string;
+  /** Tabloya girmeyen sembollerin hepsi; "+N" satırı onları adıyla sayar. */
+  restSymbols?: readonly string[];
   locale: Locale;
 }) {
   const shown = cast.slice(0, 3);
@@ -255,23 +258,26 @@ export function StoryCast({
           (globals.css). Görünen punto modülden geliyor (11px, katmansız
           `.castHeader` kuralı yardımcı sınıfı eziyor); sınıf yalnızca
           yanlış bir şey söylemesin diye düzeltildi. */}
+      {/* KÜNYE TEK SATIR (29 Kasım 2026, sahibinin sözü: "daha kompakt").
+          Sağ künye iki satırdı ("Son Kapanış" / "27 Kas") ve başlık satırını
+          50 piksele çıkarıyordu; ölçü ve günü artık aynı satırda, nokta
+          ayraçlı. Sol başlık kırılabilir, sağdaki tek satır kalır. */}
       <div className={styles.castHeader}>
         <span className="plate min-w-0 text-nano">
           {title}
         </span>
-        {/* Künyenin altında ölçünün BAŞLADIĞI GÜN: "olaydan bugüne" tek
-            başına hangi günden beri olduğunu söylemiyordu. */}
-        <span className="shrink-0 whitespace-nowrap text-right">
-          <span className="block text-nano text-muted">
-            {shown.every(member => member.sinceEvent === null) ? closeLabel : sinceLabel}
-          </span>
-          <span className="numeral block text-nano leading-tight text-body">
-            {sharedCloseDate
-              ? formatEtDateCompact(sharedCloseDate, locale)
-              : sinceClose
-                ? closeOnLabel.replace("{date}", formatEtDateCompact(sinceClose, locale))
-                : null}
-          </span>
+        <span className="numeral shrink-0 whitespace-nowrap text-right text-nano text-muted">
+          {shown.every(member => member.sinceEvent === null) ? closeLabel : sinceLabel}
+          {(sharedCloseDate || sinceClose) && (
+            <>
+              <span aria-hidden className={styles.castDot}>·</span>
+              <span className="text-body">
+                {sharedCloseDate
+                  ? formatEtDateCompact(sharedCloseDate, locale)
+                  : closeOnLabel.replace("{date}", formatEtDateCompact(sinceClose!, locale))}
+              </span>
+            </>
+          )}
         </span>
       </div>
       <ul data-motion-stagger>
@@ -285,7 +291,7 @@ export function StoryCast({
               <LogoTile
                 symbol={member.symbol}
                 logoUrl={member.logoUrl}
-                size={44}
+                size={40}
                 radius={9}
               />
               <span className="min-w-0 flex-1">
@@ -333,9 +339,15 @@ export function StoryCast({
           );
         })}
       </ul>
+      {/* "+N ŞİRKET DAHA" ADLARIYLA (29 Kasım 2026). Satır yalnız bir sayı
+          söylüyordu; kalan semboller yazının künyesinde zaten var
+          (`story.symbols`), yeni sorgu yok. Liste kırpılmaz, sarar. */}
       {rest > 0 && (
-        <p className="border-t border-line-soft px-4 py-2 text-nano text-muted">
-          {moreLabel.replace("{count}", String(rest))}
+        <p className={styles.castMore}>
+          <span className="shrink-0">{moreLabel.replace("{count}", String(rest))}</span>
+          {restSymbols.length > 0 && (
+            <span className={cn("numeral", styles.castMoreList)}>{restSymbols.join(" · ")}</span>
+          )}
         </p>
       )}
     </div>

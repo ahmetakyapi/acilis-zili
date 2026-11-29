@@ -15,6 +15,21 @@ import { cn, formatEtDateCompact, formatPercent, formatPercentPlain, formatPrice
 /** Boş değer "–" + text-muted (ortak ölçüler; em dash idi, 28 Kasım). */
 const EMPTY = <span className="text-muted">{NO_VALUE}</span>;
 import styles from "./Portfolio.module.css";
+import { PortfolioTechnicalFold } from "./PortfolioTechnicalFold";
+
+/**
+ * KATLAMA EŞİKLERİ (29 Kasım, sahibinin sözü: "Teknik Plan'ı da katla").
+ * Pozisyon kartlarındaki 6/4 mantığının aynısı, kart boyuna göre: ilk
+ * bakışta yaklaşık BİR EKRAN plan açık kalır. Teknik Plan kartı pozisyon
+ * kartından uzun (ölçüldü, sahte veri, beş plan: iki sütunda 348 piksel,
+ * 390'da 394–428); iki sütunda (≥ 900) dört kart iki tam satır (~710
+ * piksel, 900'lük ekran), tek sütunda iki kart (~820 piksel, 844'lük
+ * telefon). Önce beş plan: panel 1440'ta 1.224, 390'da 2.333 piksel.
+ * Dört eşiği çift: iki sütunda yarım satır açık kalmıyor. Sıra panonun
+ * sırası (teknik analiz sayfasıyla aynı); pozisyon değeri burada yok.
+ */
+const FOLD_WIDE = 4;
+const FOLD_NARROW = 2;
 
 export type TechnicalHolding = {
   symbol: string;
@@ -70,13 +85,27 @@ export async function PortfolioTechnical({
 
   return (
     <Panel>
+      {/* Katlıyken başlık sayacı yok, sayıyı anahtar söylüyor (arayuz.md →
+          Yoğunluk ve tekrar). İki sütunda katlanacak kart yoksa (3–4 plan)
+          sayaç yalnız orada görünür; tek sütunda o zaman da katlı. */}
       <PanelHeader
         title={P.title}
-        meta={entries.length === 1 ? P.metaOne : P.meta.replace("{n}", String(entries.length))}
+        meta={
+          entries.length > FOLD_WIDE ? undefined : (
+            <span className={entries.length > FOLD_NARROW ? styles.techMetaWide : undefined}>
+              {entries.length === 1 ? P.metaOne : P.meta.replace("{n}", String(entries.length))}
+            </span>
+          )
+        }
       />
       <p className="px-4 pb-1 text-small leading-relaxed text-muted sm:px-5">{P.intro}</p>
-      <ul className={styles.techGrid}>
-        {entries.map(({ row, previousStance }) => {
+      <PortfolioTechnicalFold
+        moreWide={Math.max(0, entries.length - FOLD_WIDE)}
+        moreNarrow={Math.max(0, entries.length - FOLD_NARROW)}
+        more={P.showMore}
+        less={P.showFewer}
+      >
+        {entries.map(({ row, previousStance }, index) => {
           const holding = held.get(row.symbol)!;
           const verdict = verdictOf(row.stance);
           const change = stanceChangeLabel(verdict, previousStance, t);
@@ -94,7 +123,12 @@ export async function PortfolioTechnical({
           const toStop = price !== null && row.stop !== null && price >= row.stop ? ((row.stop - price) / price) * 100 : null;
 
           return (
-            <li key={row.symbol} className={styles.techCard} data-verdict={verdict}>
+            <li
+              key={row.symbol}
+              className={styles.techCard}
+              data-verdict={verdict}
+              data-fold={index >= FOLD_WIDE ? "all" : index >= FOLD_NARROW ? "narrow" : undefined}
+            >
               <div className={styles.techHead}>
                 <LogoTile symbol={row.symbol} logoUrl={holding.logoUrl} size="sm" />
                 <div className="min-w-0 flex-1">
@@ -182,7 +216,7 @@ export async function PortfolioTechnical({
             </li>
           );
         })}
-      </ul>
+      </PortfolioTechnicalFold>
       <p className="border-t border-line px-4 py-3 text-small leading-relaxed text-muted sm:px-5">{P.note}</p>
     </Panel>
   );

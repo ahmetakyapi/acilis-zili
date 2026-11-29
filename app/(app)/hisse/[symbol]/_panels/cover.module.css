@@ -15,7 +15,10 @@
 .ladderLogos b { display:flex; justify-content:center; }
 /* 10 Kasım'ın "bir atlayarak" kuralı adı `visibility:hidden` ile saklıyordu;
    görünürlük kalıtılır, logo kendi görünürlüğünü geri alır. */
-.ladderLogo { visibility:visible; width:min(22px, 100%); height:auto; aspect-ratio:1; opacity:.78; transition:opacity .18s var(--ease-brand); }
+/* 29 Kasım 2026 (Görsel Tur 7): merdiven yediye inince logo 22 → 30 piksel
+   (sütun ~40). Sönük logolar .78 opaklıktaydı; okunur boy istendi, opaklık
+   .9 — şirketin kendisi yine çerçeveyle ayrılıyor. */
+.ladderLogo.ladderLogo { visibility:visible; width:min(30px, 100%); height:auto; aspect-ratio:1; opacity:.9; transition:opacity .18s var(--ease-brand); }
 .ladderLogos b[data-self] .ladderLogo { opacity:1; outline:2px solid var(--primary); outline-offset:1px; }
 
 /* DÜZ KÜNYE — ülke, borsa, halka arz, web sitesi (gerekçe ProfileCard.tsx).

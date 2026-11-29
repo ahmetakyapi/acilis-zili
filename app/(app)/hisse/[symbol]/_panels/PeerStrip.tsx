@@ -1,6 +1,11 @@
 import type { PeerSpread } from "@/lib/peer-spread";
 import { cn } from "@/lib/utils";
 import styles from "./visuals.module.css";
+import mx from "./metrics.module.css";
+
+/** Medyan etiketi kenara taşmasın: merkezi kulvarın bu aralığında tutulur (yüzde). */
+const TAG_MIN = 16;
+const TAG_MAX = 84;
 
 /**
  * Sektör kulvarı — Temel Göstergeler'de değerin altında (25 Ekim).
@@ -20,6 +25,13 @@ import styles from "./visuals.module.css";
  * ucu değerin yeri (yuvarlak), medyana dayanan ucu düz. Ölçeğin dışındaki
  * değerde çubuk kulvarın ucuna kadar gider; gerçek sayı hücrede yazılı.
  *
+ * KAHRAMAN ŞERİT (29 Kasım 2026, Görsel Tur 7). Temel Göstergeler'in başına
+ * çıkan üç ölçünün şeridi: çubuk 12 piksel (`--bar-h`, arayuz.md "satırın
+ * kahramanıysa 12–14"), kulvar 5, çentik kulvarı 6 piksel aşar ve medyan
+ * çentiğin ÜSTÜNDE adıyla yazılı ("Medyan 31,2"). Önce medyanın sayısı yalnız
+ * `title`daydı ve okur koyu çizginin ne olduğunu "Nasıl Okunur"u açmadan
+ * bilemiyordu (ana oturumun gözlemi: "sektör medyanı nerede?").
+ *
  * Hareket sitenin ortak sözleşmesi (components/motion/PremiumMotion.tsx):
  * çubuk medyandan büyüyor (`line`). Hareketi azaltana ve JS'siz hâlde son
  * kare.
@@ -28,17 +40,24 @@ export function PeerStrip({
   spread,
   position,
   aria,
+  medianTag,
 }: {
   spread: PeerSpread;
   /** Yüzdelik künyesi ("Sektörün %72'sinden Yüksek"). */
   position: string;
   aria: string;
+  /** Çentiğin üstündeki ad ("Medyan 31,2"). */
+  medianTag: string;
 }) {
+  const tagAt = Math.min(TAG_MAX, Math.max(TAG_MIN, spread.medianAt));
   const width = Math.abs(spread.at - spread.medianAt);
   const growsLeft = spread.at < spread.medianAt;
   return (
-    <span className={styles.peer} role="img" aria-label={aria} title={aria}>
-      <span className={cn("value-lane", styles.peerRail)} aria-hidden>
+    <span className={cn(styles.peer, mx.heroPeer)} role="img" aria-label={aria} title={aria}>
+      <span className={mx.medianTag} style={{ left: `${tagAt}%` }} aria-hidden>
+        {medianTag}
+      </span>
+      <span className={cn("value-lane", styles.peerRail, mx.heroRail)} aria-hidden>
         <i
           className="value-bar"
           data-end={growsLeft ? "start" : "end"}

@@ -1,6 +1,11 @@
 import type { Dictionary, Locale } from "@/lib/i18n";
-import { getRecommendations } from "@/lib/providers/finnhub";
-import { formatEtDateLong, formatPercentPlain } from "@/lib/utils";
+import { getStatus, getSymbolNames } from "@/lib/data";
+import { getQuote } from "@/lib/providers";
+import { getKeyMetrics } from "@/lib/providers/finnhub";
+import { peerSpread } from "@/lib/peer-spread";
+import { daysBetweenEt } from "@/lib/market-hours";
+import { bandFiyatiKapsiyorMu, formatPercentPlain, peRatioOf } from "@/lib/utils";
+import { sectorPeerValues } from "./peer-spreads";
 
 /**
  * Bölüm başlıklarının VERİ satırı (10 Kasım 2026, görsel kalite turu).
@@ -13,7 +18,7 @@ import { formatEtDateLong, formatPercentPlain } from "@/lib/utils";
  *
  * YENİ İSTEK YOK. Bilançolar ve Gündem satırları sayfa kabuğunun zaten
  * okuduğu değerlerden (takvim, yatırımcılar, mercek) kuruluyor ve senkron.
- * Değerleme satırı Analist kartının çağrısını (`getRecommendations`, altı
+ * Değerleme satırı Temel Göstergeler'in çağrılarını (istek içi ve altı
  * saat önbellekli) paylaşıyor ve akışla geliyor; yedeği aynı yükseklikte
  * görünmez bir satır, yani geldiğinde hiçbir şey kaymıyor. Veri yoksa satır
  * boş kalıyor (yüksekliği korunarak) — uydurma cümle basılmıyor.
@@ -25,44 +30,82 @@ export function DekPlaceholder() {
   return <span aria-hidden>{NBSP}</span>;
 }
 
-/** "Al Yönünde %96 · 69 Analist" — Analist Görüşleri kartının halkasıyla AYNI hesap. */
+/**
+ * "F/K Sektör Medyanının %28 Üstünde" — değerleme bölümünün tek satırı.
+ *
+ * DEĞİŞTİ (29 Kasım 2026, Görsel Tur 7; sahibinin sözü: "tekrarları da
+ * azaltalım"). Satır "Al Yönünde %61 · 49 Analist" idi ve aynı pay bölümün
+ * içinde üç kez daha basılıyordu: Analist Görüşleri halkasının ortasında,
+ * Analist Görüşleri Nasıl Değişti'nin cümlesinde ("%69 → %61") ve son ay
+ * satırında. 10 Kasım kararı (başlığın altında o bölümün TEK satırlık
+ * verisi) korunuyor; veri artık bölümün başka hiçbir yerde yazmayan
+ * sonucu: F/K'nın sektör medyanına UZAKLIĞI. Kart medyanı ve yüzdelik
+ * konumu çiziyor, farkın kendisini yazmıyor. Kaynak Temel Göstergeler'in
+ * aynı çağrıları (kotasyon, metrik, sektör komşuları; istek içi önbellekli,
+ * yeni tur yok) ve aynı koşullar: F/K canlı fiyattan, yalnız dolar
+ * cinsinde ve ölçüler hisseye aitse (`bandFiyatiKapsiyorMu`). Sektör verisi
+ * yoksa (endeks dışı) satır boş kalır, yüksekliği korunur.
+ */
 export async function ValuationDek({ symbol, locale, t }: { symbol: string; locale: Locale; t: Dictionary }) {
-  const result = await getRecommendations(symbol);
-  const latest = result.ok ? result.data[0] : null;
-  const total = latest ? latest.strongBuy + latest.buy + latest.hold + latest.sell + latest.strongSell : 0;
-  if (!latest || total === 0) return <DekPlaceholder />;
-  const share = formatPercentPlain(((latest.strongBuy + latest.buy) / total) * 100, locale, 0);
-  return (
-    <span className="numeral">
-      {t.stockVisuals.dekValuation.replace("{share}", share).replace("{n}", String(total))}
-    </span>
-  );
+  const status = await getStatus();
+  const [metrics, quote, names, peers] = await Promise.all([
+    getKeyMetrics(symbol),
+    getQuote(symbol, status),
+    getSymbolNames([symbol]),
+    sectorPeerValues(symbol, status),
+  ]);
+  const currency = names[symbol]?.currency ?? null;
+  const price = quote.ok ? quote.data.price : null;
+  const m = metrics.ok ? metrics.data : null;
+  if (!m || !peers || (currency && currency !== "USD") || !bandFiyatiKapsiyorMu(price, m.low52, m.high52)) {
+    return <DekPlaceholder />;
+  }
+  const pe = peRatioOf(price, m.eps);
+  const spread = pe !== null ? peerSpread(pe, peers.values.pe) : null;
+  if (pe === null || !spread || !(spread.median > 0)) return <DekPlaceholder />;
+  const diff = ((pe - spread.median) / spread.median) * 100;
+  const v = t.stockVisuals;
+  const line =
+    Math.round(Math.abs(diff)) === 0
+      ? v.dekValuationEqual
+      : (diff > 0 ? v.dekValuationAbove : v.dekValuationBelow).replace("{p}", formatPercentPlain(Math.abs(diff), locale, 0));
+  return <span className="numeral">{line}</span>;
 }
 
-/** "Sonraki Rapor 17 Kasım Salı · Kapanış Sonrası" — kabuğun takvim okumasından. */
+/**
+ * "Sonraki Rapora 50 Gün" — kabuğun takvim okumasından.
+ *
+ * DEĞİŞTİ (29 Kasım 2026, Görsel Tur 7). Satır "Sonraki Rapor 17 Şubat
+ * Çarşamba · Kapanış Sonrası" idi; hemen altındaki Yaklaşan Bilanço kartı
+ * aynı tarihi ve saati büyük puntoyla, Şirket Özeti de üçüncü kez
+ * yazıyordu. Satır artık tarihin kendisini değil UZAKLIĞINI söylüyor (kart
+ * söylemiyor): bölümün tek satırlık verisi (10 Kasım kararı) korunuyor,
+ * tarih bir kez kartta. Gün farkı ET takvim günüyle (`daysBetweenEt`).
+ */
 export function earningsDek(
   next: { date: string; hour: string | null } | null,
-  locale: Locale,
+  etDate: string,
   t: Dictionary,
 ): string | undefined {
   if (!next) return undefined;
-  const window =
-    next.hour === "amc"
-      ? t.earnings.afterClose
-      : next.hour === "bmo"
-        ? t.earnings.beforeOpen
-        : next.hour === "dmh"
-          ? t.earnings.duringMarket
-          : null;
-  const line = t.stockVisuals.dekEarnings.replace("{date}", formatEtDateLong(next.date, locale));
-  return window ? `${line} · ${window}` : line;
+  const days = daysBetweenEt(etDate, next.date);
+  const v = t.stockVisuals;
+  if (days < 0) return undefined;
+  if (days === 0) return v.dekEarningsToday;
+  if (days === 1) return v.dekEarningsTomorrow;
+  return v.dekEarningsIn.replace("{n}", String(days));
 }
 
 /** "6 Ünlü Yatırımcının Portföyünde · 3 Mercek Yazısı" — kabuğun okumalarından. */
-export function contextDek(holders: number, stories: number, t: Dictionary): string | undefined {
+/* YAZI SAYISI YALNIZ KESİNSE (29 Kasım 2026, Görsel Tur 7). Kabuk mercek
+   satırlarını `limit` ile (3) okuyor; sayı tavana değdiğinde gerçek toplam
+   bilinmiyor ve satır "3 Mercek Yazısı" derken aynı bölümün Mercek başlığı
+   "9 Yazı" yazıyordu (canlı AAPL). Tavandaysa parça basılmaz; toplam
+   bölümün kendi başlığında. */
+export function contextDek(holders: number, stories: number, storyLimit: number, t: Dictionary): string | undefined {
   const parts = [
     holders > 0 ? t.stockVisuals.dekHolders.replace("{n}", String(holders)) : null,
-    stories > 0 ? t.stockVisuals.dekStories.replace("{n}", String(stories)) : null,
+    stories > 0 && stories < storyLimit ? t.stockVisuals.dekStories.replace("{n}", String(stories)) : null,
   ].filter((part): part is string => part !== null);
   return parts.length > 0 ? parts.join(" · ") : undefined;
 }

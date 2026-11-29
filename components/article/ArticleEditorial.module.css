@@ -849,3 +849,20 @@
   from { transform: scaleX(0); }
   to { transform: none; }
 }
+
+/* METİN KUTULARI METNİN HATTINDA (29 Kasım, sahibinin isteği: "alttaki
+   kart, mavi olan da aynı hizadan başlasın, taşıyormuş gibi durmasın").
+   DEĞİŞTİ: 23 Eylül'den beri yüzeyler kartın kenarında, metin `--read-inset`
+   içerideydi (yukarıda "METİN KAPAĞIN METNİYLE AYNI HATTA"); 1440'ta metin
+   x=136'dan, kutu x=80'den başlıyor ve kutu metinden taşmış okunuyordu.
+   Metin kutuları (not, özet, ders) artık metnin hattından başlar, iç payı
+   sabittir; çizim blokları ve tablolar (figür) kenarda kalır. */
+.prose > :is([data-block="callout"], [data-role="summary"], [data-role="takeaway"]) {
+  margin-inline: var(--read-inset, 0px);
+  padding-inline: 24px;
+}
+.prose > [data-block="callout"][data-tone="dikkat"] { padding-left: 28px; }
+@media (max-width: 639px) {
+  .prose > :is([data-block="callout"], [data-role="summary"], [data-role="takeaway"]) { padding-inline: 16px; }
+  .prose > [data-block="callout"][data-tone="dikkat"] { padding-left: 20px; }
+}

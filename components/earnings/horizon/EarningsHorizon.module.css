@@ -1086,3 +1086,47 @@ a.dayCount:focus-visible { outline: 2px solid var(--primary); outline-offset: 2p
   .lane[data-empty] + .lane { border-top-color: transparent; }
   .laneEmpty > [aria-hidden] { display: none; }
 }
+
+/* ==========================================================================
+   KOMPAKT UFUK (29 Kasım 2026, sahibinin sözü, canlı 1440 ekranıyla: "çok
+   karışık duruyor; logosuz şirketlere çok yer vermeyelim; daha görselliğe
+   önem vermemiz lazım; böyle kompakt durması da önemli"). Gerekçe
+   `EarningsHorizon.tsx` → "KARO YALNIZ LOGOLU ŞİRKETE" ve "+N ÇİPİ KENDİ
+   YUVASINDA". Burada çipin biçimi: karo boyunda saç telli kutu değil,
+   yuvasında ortalanmış 30 piksellik hap (dokunma hedefi `tap-44` ile
+   telefonda 44). Karosuz pencerede telefonda/tablette çip pencere
+   başlığının sağ ucunda; ayrı satır açılmaz. Ölçüm bu bölümün sonunda.
+   ========================================================================== */
+.more {
+  display: inline-flex;
+  width: auto;
+  min-width: 40px;
+  height: 30px;
+  min-height: 0;
+  padding: 0 10px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--surface-solid);
+  font-size: 12.5px;
+  line-height: 1;
+}
+.tileItem[data-more] { align-items: center; }
+.tileItem > .more { height: 30px; min-height: 0; }
+.moreHead { margin-left: auto; }
+@media (max-width: 1179px) {
+  .lane[data-only-more] { padding-block: 6px; }
+  .lane[data-only-more] > .tiles { display: none; }
+}
+@media (min-width: 1180px) {
+  .moreHead { display: none; }
+  .tileItem > .more { width: 100%; min-width: 0; max-width: 52px; padding-inline: 4px; }
+}
+/* ÖLÇÜM (29 Kasım; gerçek sayfa + sahte sağlayıcı, 16–20 Kasım haftası,
+   hafta sonu ve seans içi, TR/EN, açık/koyu, hareket azaltılmış): ızgara
+   1440'ta 535 → 388, 1280'de 534 → 387, 1024'te 318 → 256, 390'da 527 →
+   443 piksel; satır 156 → 107 (1440); harf karosu 3 → 0; "+N" 95×44 →
+   52×30 (1440), 97×52 → 40×30 (390; dokunma alanı 44). Yatay taşma 0,
+   kutudan yatay taşan 0, < 12 piksel metin 0, 390/360'ta < 44 hedef 0;
+   hareketi azaltanda süren animasyon 0 (1440, 1280, 1180, 1024, 768, 390,
+   360). */

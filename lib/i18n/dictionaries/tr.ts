@@ -1334,8 +1334,6 @@ const tr = {
     /* "S&P 500'deki", "Nasdaq 100'deki": iki endeksin sayısı da aynı eki
        alıyor (beş yüz-de, yüz-de); yeni bir endeks eklenirse eki denetle. */
     capRankOfIndex: "{index}'deki {n} Şirket İçinde",
-    capLeaderSelfIndex: "{index}'ün En Büyüğü",
-    capLeaderSelf: "Takip Edilenlerin En Büyüğü",
     /* Profilin ikinci turu (1 Ekim) — gerekçe ProfileCard. Sayıya ek
        getiren kalıp yok ("%0,4'ü" gibi): ek rakamın okunuşuna bağlı ve
        her değerde değişirdi; sayı etiketin sonunda, eksiz. */
@@ -1346,6 +1344,8 @@ const tr = {
     capLens: "{n} Kat Büyütülmüş",
     bandFromLow: "Dibin {value} Üstünde",
     bandFromHigh: "Zirvenin {value} Altında",
+    bandAtLow: "Yılın Dibinde",
+    bandAtHigh: "Yılın Zirvesinde",
     /* BÖLÜM ADI = SEKME ADI (23 Eylül). Sekmeler "Anahtar Metrikler" ve
        "Geçmiş Bilançolar" diyordu, tıklanınca açılan bölümler ise
        "Değerleme ve Beklentiler" ve "Çeyrek Çeyrek Performans": okuyucu
@@ -1800,6 +1800,10 @@ const tr = {
        panelinin medyan künyesi. */
     constituentsAll: "Tümünü Gör",
     indexSelect: "Endeks Seç",
+    /* 29 Kasım 2026: kapak tek seçicili sekmeli panel (IndexCard.tsx). */
+    fundPage: "Fon Sayfası",
+    fundOf: "{name} endeksini izleyen fonun ({proxy}) sayfası",
+    breadthScope: "{name} · {n} Şirket",
     medianOf: "{n} şirketin ortadaki değeri.",
     /* Telefonda sıralama şeridi (10 Kasım gece; BoardSortMenu.tsx): başlık
        satırı listede yok, sıralama tek butonda. */
@@ -2711,6 +2715,10 @@ const tr = {
     tableLastCloseNote: "Kesikli kulvar: yüzde son kapanışa ait, günün ölçeğine girmiyor.",
     tableScaleNote: "Şeridin tam boyu bu temaya göre: {day}.",
     sortBy: "{column} sütununa göre sırala",
+    /* KAHRAMAN KARTLAR (29 Kasım): panonun iki ucu. Pencere panel başlığında
+       ("Son Kapanış Sıralaması"), etiket yalnız konumu söylüyor. */
+    heroLead: "En Güçlü Tema",
+    heroLag: "En Zayıf Tema",
   },
   pairs: {
     eyebrow: "Karşı Karşıya",
@@ -2783,6 +2791,9 @@ const tr = {
     stopVsCost: "Stop Maliyetinin {dir}",
     stopAboveCost: "Üstünde",
     stopBelowCost: "Altında",
+    /** Katlama anahtarı (29 Kasım): katlıyken sayıyı anahtar söyler. */
+    showMore: "{n} Plan Daha",
+    showFewer: "Daha Az Göster",
     note: "Seviyeler günlük teknik analizden gelir ve her yayında yenilenir; uzaklıklar pozisyon tablosundaki fiyatla hesaplanır. Yatırım tavsiyesi değildir.",
   },
   /* Hisse seçimi (3 Ekim) — kural tabanlı eleme ve uyum puanı. */

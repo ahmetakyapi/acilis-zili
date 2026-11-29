@@ -1,0 +1,180 @@
+/* --------------------------------------------------------------------------
+   Piyasalar kapağı — tek seçici, sekmeli panel (29 Kasım 2026)
+
+   Karar kaydı `IndexCard.tsx` → "TEK SEÇİCİ, SEKMELİ PANEL"; seçici
+   `IndexSwitch.tsx`. Eğrinin çizim parçaları (taban künyesi, seans
+   çizgileri, gün aralığı kulvarı) `MarketExperience.module.css`ten
+   okunuyor; burada yalnız kap, ray, okuma ve ölçüler. Ölçüm dosya sonunda.
+
+   Alanlar: telefonda ray → okuma → fon bağlantısı (Russell en sonda; seçim
+   ve sonucu bitişik kalsın), 768'den itibaren ray ile fon bağlantısı aynı
+   satırda, okuma altta.
+   -------------------------------------------------------------------------- */
+
+.coverWrap { display:flex; flex-direction:column; min-width:0; }
+.cover { display:grid; grid-template-columns:minmax(0,1fr); grid-template-areas:"rail" "body" "fund"; gap:12px; min-width:0; padding:12px; overflow:visible; border-color:var(--line-soft); border-radius:var(--radius-panel); background:var(--premium-surface); }
+.coverRail { grid-area:rail; min-width:0; }
+.coverBody { grid-area:body; min-width:0; }
+@media(min-width:768px) {
+ .cover { grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"rail fund" "body body"; column-gap:10px; }
+}
+
+/* ---- Seçici ray ----
+   Çukur ray (`surface-sunken` + `--shadow-well`), içinde kabarık hap
+   (`surface` + `--shadow-raised`): evin segment dili (genişlik panelinin
+   eski segmenti, BriefSwitch). Hap eşit kolonda kendi genişliği kadar
+   `translate` ile kayar; altındaki 2 piksellik mavi çizgi "seçili" der
+   (mavi = etkileşim). Seçili olmayan sekme nötr, üstüne gelince tonlanır:
+   basılabilir olduğu hap olmadan da okunur. */
+.switch { position:relative; display:grid; grid-template-columns:repeat(var(--count, 3), minmax(0,1fr)); padding:4px; border-radius:14px; background:var(--surface-sunken); box-shadow:var(--shadow-well); isolation:isolate; }
+.switchPill { position:absolute; z-index:-1; top:4px; bottom:4px; left:4px; width:calc((100% - 8px) / var(--count, 3)); border-radius:10px; background:var(--surface); box-shadow:var(--shadow-raised); translate:calc(var(--at, 0) * 100%) 0; transition:translate var(--move, 280ms) var(--ease-brand); }
+.switchPill::after { content:""; position:absolute; left:14px; right:14px; bottom:0; height:2px; border-radius:2px 2px 0 0; background:var(--primary); }
+.switchItem { display:flex; flex-direction:column; justify-content:center; gap:3px; min-width:0; min-height:52px; padding:6px 12px; border-radius:10px; color:var(--text-body); transition:background-color 180ms var(--ease-brand), color 180ms var(--ease-brand), scale 120ms var(--ease-brand); }
+.switchName { overflow:hidden; color:var(--text-body); font-size:14px; font-weight:600; letter-spacing:-.02em; line-height:1.2; white-space:nowrap; text-overflow:ellipsis; transition:color 180ms var(--ease-brand); }
+.switchItem[data-shown] .switchName { color:var(--text-strong); font-weight:700; }
+@media(hover:hover) and (pointer:fine) {
+ .switchItem:not([data-shown]):hover { background:color-mix(in oklab, var(--surface) 60%, transparent); }
+ .switchItem:not([data-shown]):hover .switchName { color:var(--text-strong); }
+}
+.switchItem:active { scale:.97; }
+.switchItem:focus-visible { outline:2px solid var(--line-focus); outline-offset:-2px; }
+.switchFigure { display:flex; align-items:center; gap:8px; min-width:0; }
+/* SEÇİLİ SEKME YALNIZ ADINI TAŞIR: fiyatı ve yüzdesi hemen altında display
+   boyda (aynı sayı iki satır arayla iki kez yazılmaz). Hapla birlikte
+   değişir — basınca hedefin künyesi çekilir, eskininki geri gelir. */
+.switchItem[data-shown] .switchFigure { display:none; }
+.switchFigureEmpty { display:block; height:20px; }
+.switchPrice { color:var(--text-body); font-size:13px; font-weight:600; letter-spacing:-.01em; white-space:nowrap; }
+
+/* ---- Fon bağlantısı (Russell 2000) ----
+   Rayın DIŞINDA, kenarlıklı düz yüzey; ok "başka sayfaya gider" der
+   (hareket.md: dış bağlantı oku (2,−2), 200 ms). */
+.fund { grid-area:fund; display:flex; align-items:center; justify-content:space-between; gap:4px 12px; min-width:0; min-height:48px; padding:6px 14px; border:1px solid var(--line-soft); border-radius:14px; color:var(--text-body); transition:border-color 180ms var(--ease-brand), background-color 180ms var(--ease-brand), scale 120ms var(--ease-brand); }
+.fundHead { display:inline-flex; align-items:center; gap:6px; min-width:0; }
+.fundName { color:var(--text-strong); font-size:14px; font-weight:700; letter-spacing:-.02em; white-space:nowrap; }
+.fundProxy { color:var(--text-muted); font-size:12px; font-weight:600; }
+.fundFigure { display:inline-flex; align-items:center; gap:8px; }
+.arrow { flex:none; color:var(--primary-ink); transition:transform 200ms var(--ease-brand); }
+@media(hover:hover) and (pointer:fine) {
+ .fund:hover { border-color:var(--primary); }
+ .fund:hover .arrow, .fundPage:hover .arrow { transform:translate(2px,-2px); }
+ .fundPage:hover { color:var(--text-strong); }
+}
+.fund:active { scale:.992; background:var(--primary-wash); }
+.fund:focus-visible, .fundPage:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }
+@media(min-width:768px) {
+ .fund { flex-direction:column; align-items:flex-start; justify-content:center; gap:3px; min-height:60px; }
+}
+
+/* ---- Seçili endeksin okuması ---- */
+.hero { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; min-width:0; padding:2px 4px 0; }
+.reading { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 14px; min-width:0; }
+.fundPage { display:inline-flex; flex-basis:100%; align-items:center; gap:6px; width:max-content; max-width:100%; min-height:44px; margin:-12px 0 -10px; color:var(--text-muted); font-size:12px; font-weight:600; transition:color 180ms var(--ease-brand); }
+.fundPage > span:first-child { color:var(--text-body); }
+/* Kahramanın fiyatı sayfanın en büyük sayısı: "en büyük punto en anlamlı
+   değere". */
+.price { color:var(--text-strong); font-size:44px; font-weight:700; line-height:1; letter-spacing:-.03em; }
+.change { display:inline-flex; align-items:center; gap:10px; font-size:15px; font-weight:700; letter-spacing:-.01em; white-space:nowrap; }
+.pill { padding:3px 9px; font-size:13px; }
+.cover .range { display:grid; flex-basis:100%; grid-template-columns:auto auto minmax(0,1fr) auto; gap:10px; margin:2px 0 0; }
+.rangeLabel { color:var(--text-body); font-weight:600; }
+.chartCol { display:flex; flex-direction:column; min-width:0; }
+/* Üçlü sınıf: eski kartın `.marketHeader .chart` (≥768) ve telefondaki
+   `.chart { height:32px }` kurallarını geçer (modüller arası sıra garanti
+   değil). */
+.cover .hero .chart { flex:none; height:120px; min-height:0; margin:0; }
+.cover .hero .base { font-size:12px; }
+.cover .hero .tick { display:block; }
+@media(max-width:767px) {
+ /* Telefonda gün aralığının künye adı düşer (yer); okuma tek satır. */
+ .rangeLabel { display:none; }
+ .cover .range { grid-template-columns:auto minmax(0,1fr) auto; }
+ /* Okuma sırası telefonda: fon bağlantısı → fiyat + yüzde → eğri → gün
+    aralığı. Okuma kabı açılır (`contents`), eğri sırayla araya girer. */
+ .hero { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 14px; }
+ .reading { display:contents; }
+ .chartCol { flex-basis:100%; order:2; margin-top:4px; }
+ .cover .range { order:3; }
+}
+@media(min-width:768px) {
+ /* Okuma solda, eğri sağda: kahraman yatay bir şerit (önce dikey kart;
+    fiyat, eğri ve aralık alt alta 368 piksel). Gün aralığı okuma
+    kolonunun DİBİNDE, eğrinin tabanıyla aynı hatta. */
+ .hero { grid-template-columns:minmax(260px,28%) minmax(0,1fr); gap:28px; align-items:stretch; padding:4px 4px 2px 6px; }
+ .reading { flex-direction:column; flex-wrap:nowrap; align-items:flex-start; gap:6px; }
+ .fundPage { flex-basis:auto; min-height:20px; margin:0; }
+ .price { font-size:clamp(44px,3.6vw,52px); }
+ .cover .range { align-self:stretch; margin-top:auto; padding-top:4px; }
+ .chartCol { justify-content:flex-end; }
+ .cover .hero .chart { flex:1 1 auto; height:auto; min-height:124px; }
+}
+/* Eğri yoksa (kotasyon bu seansa ait değil — veri dürüstlüğü 3-4) okuma
+   kolonu boş bir sağ yarıyla kalmaz: tek satıra yayılır. */
+@media(min-width:768px) {
+ .hero:not([data-chart]) { grid-template-columns:minmax(0,1fr); }
+ .hero:not([data-chart]) .reading { flex-direction:row; flex-wrap:wrap; align-items:baseline; gap:6px 18px; }
+ .hero:not([data-chart]) .fundPage { flex-basis:100%; }
+}
+@media(max-width:359px) { .price { font-size:38px; } }
+
+/* ---- Telefon: ray iki satırlı sekme (ad + yüzde), fiyat düşer ----
+   360'ta sekme ~104 piksel; "Nasdaq 100" 13/700 ~76, "+%2,69" hapı ~58.
+   Seçili endeksin fiyatı hemen altta display boyda, ötekilerinki (Russell
+   dahil) sayfanın altındaki sabit endeks şeridinde. */
+@media(max-width:639px) {
+ .switchItem { align-items:center; min-height:52px; padding:6px 4px; text-align:center; }
+ .switchName { max-width:100%; font-size:13px; }
+ .switchPrice { display:none; }
+}
+@media(min-width:640px) and (max-width:1199px) {
+ .switch .switchPrice { display:none; }
+}
+/* Geniş ekran: sekme tek satır — ad solda, fiyat ve yüzde sağda. */
+@media(min-width:1200px) {
+ .switchItem { flex-direction:row; align-items:center; justify-content:space-between; gap:12px; min-height:44px; padding:4px 14px; }
+ .fund { flex-direction:row; align-items:center; gap:14px; min-height:52px; padding:4px 16px; }
+}
+
+/* ---- Yer tutucu: gerçek kapağın ölçülmüş boyları ---- */
+.fundSkeleton { grid-area:fund; height:48px; min-width:180px; border-radius:14px; overflow:hidden; }
+/* Ölçüldü (29 Kasım, seans içi): gövde 390'da 232, 360'ta 259, ≥768'de
+   133–141; damga satırı telefonda 41, ≥768'de 18 (+9 üst boşluk). */
+.bodySkeleton { display:block; width:100%; height:236px; border-radius:12px; }
+.stampSkeleton { display:flex; align-items:center; height:41px; margin-top:9px; }
+@media(min-width:768px) {
+ .fundSkeleton { height:60px; width:200px; }
+ .bodySkeleton { height:136px; }
+ .stampSkeleton { height:18px; }
+}
+@media(min-width:1200px) { .fundSkeleton { width:300px; height:52px; } }
+
+@media(prefers-reduced-motion:reduce) {
+ .switchPill, .switchItem, .switchName, .fund, .arrow, .fundPage { transition:none; }
+ .switchItem:active, .fund:active { scale:none; }
+}
+
+/* --------------------------------------------------------------------------
+   ÖLÇÜM — 29 Kasım 2026 (gerçek sayfa + sahte sağlayıcı, `next start`; seans
+   içi 13 Kas 18:00Z, ayrıca açılış öncesi 13:00Z ve hafta sonu 14 Kas
+   15:00Z; /piyasalar, /sp-500, /dow-jones; 1440 / 1280 / 1200 / 1024 / 768
+   / 390 / 360; iki tema — sayılar temadan bağımsız). Önce = aynı sahte
+   veriyle 21ad375.
+   - Kapak (başlık + seçici + okuma + damga, `.page-frame`): 1440 519 → 381
+     (−138); 1024 641 → 382 (endeks sayfası 662 → 403); 768 655 → 400
+     (677 → 422); 390 816 → 590 (854 → 628); 360 895 → 661 (955 → 721).
+     Sayfa boyu 1440 4.386 → 4.248, 390 7.710 → 7.444.
+   - Ray: sekme ≥1200 44, 768–1199 54, telefon 53 piksel (≤480'de < 44 hedef
+     0); hap ile `aria-current` sekmesinin solu ve genişliği aynı (fark 0 / 0,
+     her genişlik). Basınca hap 60 ms'de yolda, 280 ms'de hedefte; adres
+     sonra değişir, kaydırma 0 → 0; geri tuşunda hap eski yerinden geri kayar.
+     Klavye: sekmede 2 piksel odak çizgisi (`--line-focus`).
+   - Okuma (≥768): gövde 133–141 piksel, eğri kalan yüksekliği doldurur; gün
+     aralığı okuma kolonunun dibinde. Telefonda sıra fiyat → eğri → aralık.
+   - Kolon dipleri (genişlik paneli, segmentsiz): 1440 945 / 961 → fark 16
+     (Dow 24); 1280 16 / 25; 1200 15 / 24 (önce 23 / 32; kural ≤ 40).
+   - `olc.mjs` (30 ölçüm): HTTP 200, yatay taşma 0, kırpık 0, < 12 piksel
+     metin 0, < 44 hedef 0, tablo kayması 0, h1 1, konsol 0; "taşan↕ 3"
+     kapalı "Nasıl Okunur" katlamaları (önce de 3). Hareket: 1440 animasyon
+     238 → 204 (eski kartların opaklık girişi ve üç sessiz eğri kalktı);
+     reducedMotion altında çalışan 0.
+   -------------------------------------------------------------------------- */

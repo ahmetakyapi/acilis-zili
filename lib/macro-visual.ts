@@ -199,35 +199,6 @@ export function fillTemplate(template: string, values: Record<string, string>): 
   return template.replace(/\{(\w+)\}/g, (match, key: string) => values[key] ?? match);
 }
 
-/**
- * Izgaranın kolon birimi: 1–6 kartlık her satırı tam bölen en küçük sayı.
- * Kart `span` ile bu birimden pay alıyor (`balancedSpans`).
- */
-export const TILE_GRID_UNITS = 60;
-
-/**
- * DENGELİ SATIRLAR (31 Ekim). On bir kart altı kolonda 6 + 5 diziliyor ve
- * son kart boşluğu doldursun diye iki hücre alıyordu: ikinci satırın sonunda
- * tek geniş kart, "yetim" gibi okunuyordu (sahibinin itirazı). Artık satır
- * sayısı kolon tavanından, kartlar satırlara olabildiğince eşit bölünüyor
- * (11 → 6 + 5) ve her satır kendi kartlarını tam genişliğe yayıyor: ikinci
- * satırın beş kartı ilkinin altı kartından biraz geniş ama hepsi aynı
- * boyda; boş hücre ve tek geniş kart yok. Fazla kart ÜST satırlara gider.
- * Dönen dizi kart başına `TILE_GRID_UNITS` içinden pay.
- */
-export function balancedSpans(count: number, maxPerRow: number): number[] {
-  if (count <= 0 || maxPerRow <= 0) return [];
-  const rows = Math.ceil(count / maxPerRow);
-  const base = Math.floor(count / rows);
-  const extra = count % rows;
-  const spans: number[] = [];
-  for (let row = 0; row < rows; row++) {
-    const inRow = base + (row < extra ? 1 : 0);
-    for (let i = 0; i < inRow; i++) spans.push(TILE_GRID_UNITS / inRow);
-  }
-  return spans;
-}
-
 /* ------------------------------------------------ Sektör ısı matrisi */
 
 /**

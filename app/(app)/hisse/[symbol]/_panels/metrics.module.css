@@ -1,0 +1,54 @@
+/* TEMEL GÖSTERGELER, İKİ KADEME (29 Kasım 2026, Görsel Tur 7) — gerekçe
+   MetricsCard.tsx → "İKİ KADEME". Ayrı dosya: stock.module.css'in
+   `.metricsList` katmanları (eski ızgaranın hücre kuralları) bu yapıya
+   dokunmasın; liste o sınıfı artık taşımıyor. Ortak ölçüler: display sayı
+   700 / −0,03em, etiket 12, değer çubuğu ortak sınıflarla (`value-*`). */
+
+/* ---------- Öne çıkan üç ---------- */
+/* Kart kolonun boyuna gerildiğinde artan yer öne çıkanların İÇİNE gider
+   (kutu esnetilmez, doldurulur): sahte ZETA 1440'ta iki ölçülük kartın
+   dibinde 89 piksel boş zemin kalıyordu; değerler artık ortada. */
+.heroWrap { container-type:inline-size; display:flex; flex:1 1 auto; flex-direction:column; }
+.heroWrap > .heroes { flex:1 1 auto; }
+.hero { align-content:center; }
+.heroes { display:grid; grid-template-columns:minmax(0,1fr); margin:0; padding:0; list-style:none; border-top:1px solid var(--line-soft); }
+/* Dar kapta (telefon, 768–1099'un ~370 piksellik kolonu) her ölçü bir
+   SATIR: solda ad + değer, sağda şerit. Üçü üst üste ~80'er piksel. */
+.hero { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); grid-template-rows:auto auto; column-gap:16px; align-items:end; min-width:0; padding:12px 0; }
+.hero + .hero { border-top:1px solid var(--line-soft); }
+.heroLabel { grid-column:1; color:var(--text-body); font-size:12px; font-weight:600; line-height:1.4; }
+.heroValue { grid-column:1; color:var(--text-strong); font-size:28px; font-weight:700; line-height:1.1; letter-spacing:-.03em; white-space:nowrap; }
+.heroNote { color:var(--text-muted); font-size:12px; line-height:1.35; }
+.hero > :last-child:not(.heroValue) { grid-column:2; grid-row:1 / span 2; align-self:end; }
+/* Geniş kapta (≥ 520) üçü yan yana sütun: ad, değer, şerit, künye alt
+   alta; sütunlar arasında kıl çizgi (eski ızgaranın dili). */
+@container (min-width:520px) {
+  .heroes:not([data-n="1"]) { grid-template-columns:repeat(var(--hero-n, 3), minmax(0,1fr)); }
+  .heroes[data-n="2"] { --hero-n:2; }
+  .heroes[data-n="4"] { --hero-n:4; }
+  .heroes:not([data-n="1"]) > .hero { grid-template-columns:minmax(0,1fr); grid-template-rows:none; align-content:center; align-items:start; padding:14px 14px 12px; }
+  .heroes:not([data-n="1"]) > .hero:first-child { padding-left:0; }
+  .heroes:not([data-n="1"]) > .hero:last-child { padding-right:0; }
+  .heroes:not([data-n="1"]) > .hero + .hero { border-top:0; border-left:1px solid var(--line-soft); }
+  .heroes:not([data-n="1"]) > .hero > :last-child:not(.heroValue) { grid-column:1; grid-row:auto; }
+  .heroValue { font-size:30px; }
+}
+
+/* Kahraman şerit: çubuk 12, kulvar 5, çentik 6 piksel aşar. Medyan adı
+   çentiğin üstünde, ortalanmış; uçlarda içeri kenetli (PeerStrip → TAG_*). */
+.heroPeer { position:relative; gap:4px; margin-top:4px; padding-top:18px; }
+.heroRail { --bar-h:12px; --notch-out:6px; margin-block:6px; }
+.medianTag { position:absolute; top:0; translate:-50% 0; color:var(--text-muted); font-size:12px; font-weight:600; line-height:1.3; white-space:nowrap; }
+
+/* ---------- Sakin satırlar ---------- */
+.rowWrap { container-type:inline-size; }
+.rows { display:grid; grid-template-columns:minmax(0,1fr); column-gap:24px; margin:0; border-top:1px solid var(--line-soft); }
+.row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:baseline; column-gap:12px; min-width:0; padding:9px 0; border-bottom:1px solid var(--line-soft); }
+.row > dt { min-width:0; color:var(--text-body); font-size:13px; font-weight:600; line-height:1.35; }
+.rowValue { margin:0; color:var(--text-strong); font-size:16px; font-weight:600; letter-spacing:-.02em; text-align:right; white-space:nowrap; }
+.rowEmpty { color:var(--text-muted); }
+.rowNote { grid-column:1 / -1; margin:1px 0 0; color:var(--text-muted); font-size:12px; line-height:1.35; }
+/* Geniş kapta iki sütun; satırlar soldan sağa, alt alta okunur. */
+@container (min-width:480px) {
+  .rows { grid-template-columns:repeat(2, minmax(0,1fr)); }
+}

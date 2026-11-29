@@ -67,17 +67,28 @@ export async function ClaudeEntryChip({
   locale,
   focus,
   className,
+  reportOnly = false,
 }: {
   symbol: string;
   locale: Locale;
   /** Verilirse yalnız o odağın raporu; verilmezse hangi odakta olursa en yenisi. */
   focus?: AnalysisFocus;
   className?: string;
+  /** Yalnız rapor varsa bas; "Analiz Et" kolu çizilmez (gerekçe aşağıda). */
+  reportOnly?: boolean;
 }) {
   const { reports, canGenerate, signedIn } = await entryState(symbol);
   const latest = reports.find((report) => !focus || FOCUS_OF[report.horizon] === focus) ?? null;
   const canAsk = canGenerate || !signedIn;
-  if (!latest && !canAsk) return null;
+  /* GENİŞ EKRANDA YALNIZ RAPOR (29 Kasım 2026, Görsel Tur 7; sahibinin sözü:
+     "burayı da bir tık daha iyileştirebiliriz, kararları sen verirsin").
+     ≥768'de künye şeridinde üç ayrı ağırlıkta hap duruyordu ve "Claude ile
+     Analiz" kolu, aynı ilk ekranda sağ kolonun dibindeki birincil mavi
+     butonun (teknik kart ya da Şirket Analizi kartı) kopyasıydı: aynı eylem
+     iki kez, 700 piksel arayla. Şeritte artık yalnız ÇİPİN KENDİ işi kalıyor:
+     bu hisse için yazılmış raporu açmak. Telefonda kart grafiğin altına
+     düştüğü için şerit yine iki kolu da taşıyor. */
+  if (!latest && (!canAsk || reportOnly)) return null;
 
   const dict = getDictionary(locale);
   const t = dict.stockEntry;
@@ -120,7 +131,11 @@ export async function ClaudeEntryChip({
       className={cn("tap-44", styles.chip, className)}
     >
       <Sparkle className={styles.spark} size={14} weight="fill" aria-hidden />
-      <span className={styles.go}>{t.claudeCreate}</span>
+      {/* `.go` DEĞİL (29 Kasım 2026): `.go` 480 altında gizleniyor (rapor
+          çipinin "· Aç"ı için) ve bu kolun TEK etiketi de onunla gidiyordu;
+          390'da çip yıldız + oktan ibaret, adsız bir hap kalıyordu (sahte
+          NVDA). Soru çapasının 11 Kasım düzeltmesiyle aynı. */}
+      <span className={styles.askLabel}>{t.claudeCreate}</span>
       <ArrowRight className={styles.arrow} size={13} weight="bold" aria-hidden />
     </Link>
   );

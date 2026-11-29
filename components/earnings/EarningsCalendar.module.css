@@ -233,3 +233,32 @@
   .dateHeader h2 { font-size: 20px; }
   .dateHeader h2 ~ span { translate: 0 calc(20px * -.12); }
 }
+
+/* ==========================================================================
+   KOMPAKT GÜN (29 Kasım 2026, sahibinin sözü, canlı 1440: "burayı da çok
+   daha iyi yapalım, çok karışık duruyor; logosuz şirketlere çok yer
+   vermeyelim; daha görselliğe önem vermemiz lazım; böyle kompakt durması
+   da önemli"). Gerekçeler `EarningsCalendar.tsx` → "KART YALNIZ LOGOLU VE
+   BÜYÜK ŞİRKETE", "İKİ VE DAHA AZ MİNİ KART DA SATIR" ve
+   `vote/EarningsVote.tsx` → "KART BOYU TEK SATIR SEGMENT".
+
+   BAŞ SATIRDA OY PENCERE SÜTUNUNDA (≥1180). Oy satırı kartın altında saç
+   telli ayrı bir şeritti (10 + 44 piksel + 16 aralık): oy segmenti artık
+   pencere sütununun ikinci satırı (çip + saat üstte, soru + segment altta);
+   kimlik ve ölçüler iki satırı ortalanmış kaplar. Dar ekranda eski yeri.
+   ========================================================================== */
+@media(min-width:1180px) {
+  .heroCard[data-vote] { row-gap:8px; }
+  .heroCard[data-vote] > .heroWho,
+  .heroCard[data-vote] > .heroFigures { grid-row:1 / span 2; align-self:center; }
+  .heroCard[data-vote] > .heroWhen { grid-row:1; align-self:end; min-height:0; }
+  .heroCard[data-vote] > .voteRow { grid-column:2; grid-row:2; align-self:start; padding:0 28px; border-top:0; }
+}
+/* ÖLÇÜM (29 Kasım; gerçek sayfa + sahte sağlayıcı, oturumlu, 16–20
+   Kasım, TR/EN, açık/koyu). Gün bölümü boyu 1440'ta: Pzt 519 → 407 (altı
+   mini kart → dört logolu + karo iki sütun, en büyükler satır), Sal 763 →
+   688 (iki baş + iki mini → dört satır + şerit), Çar 863 → 625, Per 391 →
+   379, Cum 519 → 106 (logolu kart yok: tek satır çip). Baş satır oylu 157
+   → 113. Oy düğmesi 44 → 28 yükseklik (390'da dokunma alanı 44, `tap-44`).
+   Yatay taşma 0, kutudan yatay taşan 0, < 12 piksel metin 0, 390/360'ta
+   < 44 hedef 0. */

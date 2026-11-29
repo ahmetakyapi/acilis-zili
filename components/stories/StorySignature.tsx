@@ -57,7 +57,7 @@ export function StorySignature({
   const body = (() => {
     switch (block.kind) {
       case "flow":
-        return <Flow block={block} max={max.flow} />;
+        return <Flow block={block} max={max.flow} notes={scale === "cover"} />;
       case "shift":
         return <Shift block={block} locale={locale} />;
       case "bars":
@@ -83,8 +83,14 @@ export function StorySignature({
 
 /* Akış — halkalar soldan sağa, aralarında ince kulvar. Numara mavi: sıra
    bilgisi etkileşim değil ama okuma yönü; yazıdaki akış bloğu da halkayı
-   aynı mavi numarayla açıyor. */
-function Flow({ block, max }: { block: Extract<Block, { kind: "flow" }>; max: number }) {
+   aynı mavi numarayla açıyor.
+
+   KAPAKTA ADIMIN NOTU DA (29 Kasım 2026). Akış imzası ancak adımları notlu
+   olunca seçiliyor (`flowCarriesData`); kapak notu adın altına basıyor —
+   "Raf · 18 sunucu · 1,1 PB" — çünkü zincirin bilgisi adlarda değil
+   değerlerde. Arşiv kartının 96 piksellik kutusunda not yok (yer yok,
+   kırpılırdı); kart yalnız sırayı gösterir, değerler yazının içinde. */
+function Flow({ block, max, notes = false }: { block: Extract<Block, { kind: "flow" }>; max: number; notes?: boolean }) {
   const items = block.items.slice(0, max);
   return (
     <ol className={styles.flow}>
@@ -99,6 +105,7 @@ function Flow({ block, max }: { block: Extract<Block, { kind: "flow" }>; max: nu
             )}
           </span>
           <span className={styles.flowName}>{item.name}</span>
+          {notes && item.note && <span className={cn("numeral", styles.flowNote)}>{item.note}</span>}
         </li>
       ))}
     </ol>

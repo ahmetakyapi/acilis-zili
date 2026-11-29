@@ -39,6 +39,12 @@ import styles from "./MacroGauges.module.css";
 
    "use client" DEĞİL: yalnız `MacroSummary` (istemci) içinden çağrılıyor ve
    tipleri sunucu sayfası da okuyor.
+
+   29 KASIM ("Makro tekrarını azalt", sahibinin isteği): dört ölçü KALDI,
+   kapağın tek özeti bu bant. Altındaki on bir kartlık ızgara kalktı ve
+   bölümlere birleşti (karar kaydı MacroBoard.tsx başında); bu dört
+   göstergenin değeri sayfada iki kez (burada ve kendi bölümünün seçici
+   kartında), öteki yedisininki bir kez.
    -------------------------------------------------------------------------- */
 
 /** Oranlar 0 (sol) – 1 (sağ); etiketler sunucuda biçimlenmiş. */

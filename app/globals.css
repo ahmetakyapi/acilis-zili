@@ -842,6 +842,15 @@
 @media (min-width: 1280px) {
   :root { --masthead-tab-px: 0.75rem; }
 }
+/* MASAÜSTÜ BAŞLIK 69 → 64 (29 Kasım, görsel tur 7; sahibinin sözü: "daha
+   güzel bir navbar, daha güzel bir header"). 44'lük logo (26 Eylül kararı)
+   69 piksellik çubukta 12,5'er piksel nefesle "boş" bir bant gibi duruyordu;
+   63 + 1 hairline'da 9,5'er piksel. Mobil başlık (arama ve hesap 44'lük
+   dokunma hedefi) 69'da kalıyor. Yapışkan her şey bu tokenı okuyor
+   (sabit sayı yok, `grep -rn "app-bar-h" components app` ile bakıldı). */
+@media (min-width: 1024px) {
+  :root { --app-bar-h: calc(env(safe-area-inset-top) + 64px); }
+}
 
 /* --------------------------------------------------------------------------
    Temel
@@ -2699,7 +2708,6 @@ header.page-masthead[data-has-aside="true"] > [data-masthead-aside] { grid-area:
    yazıda satırla birlikte büyüyor. Sütunlar arasında tek hairline; ok
    yalnızca üzerine gelince ya da odakta, dinlenirken panel bir liste. */
 .masthead-dropdown { --more-row:3.625rem; }
-.masthead-more-col + .masthead-more-col { margin-left:.625rem; padding-left:.625rem; border-left:1px solid var(--line-soft); }
 .masthead-dropdown li[data-divider] { position:relative; }
 .masthead-dropdown li[data-divider]::after { content:""; position:absolute; left:.75rem; right:.75rem; bottom:0; height:1px; background:var(--line-soft); }
 .masthead-row-icon { display:grid; place-items:center; flex:none; width:36px; height:36px; border:1px solid var(--primary-faint); border-radius:11px; color:var(--primary-ink); background:var(--primary-tint); transition:background-color 180ms var(--ease-brand),border-color 180ms var(--ease-brand),color 180ms var(--ease-brand); }
@@ -2711,16 +2719,8 @@ header.page-masthead[data-has-aside="true"] > [data-masthead-aside] { grid-area:
    kart: Hisse Seçimi ve Karşılaştır. Satırlardan büyük (ikon 44, ad
    `text-read`) ve tonlu zemin: panelin "araç" katı, altındaki iki sütun
    başvuru katı. Gölge yok; derinlik ton farkıyla (primary-tint → wash). */
-.masthead-feature { padding-bottom:.625rem; margin-bottom:.375rem; border-bottom:1px solid var(--line-soft); }
 /* 15 Ekim: üç eşit DİKEY kart (ikon üstte, ad, iki satıra kadar ipucu);
    ok sağ üst köşede. Yükseklik ızgara satırından — üçü aynı boyda biter. */
-.masthead-feature-card { position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:.75rem; height:100%; min-height:8.5rem; padding:.875rem .875rem 1rem; border:1px solid var(--primary-faint); border-radius:14px; background:var(--primary-tint); transition:background-color 180ms var(--ease-brand),border-color 180ms var(--ease-brand); }
-.masthead-feature-card .masthead-row-arrow { position:absolute; top:.875rem; right:.875rem; }
-.masthead-more-head-next { margin-top:.375rem; border-top:1px solid var(--line-soft); }
-.masthead-feature-card:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }
-.masthead-feature-card[aria-current="page"] { border-color:var(--primary); background:var(--primary-wash); }
-.masthead-feature-icon { display:grid; place-items:center; flex:none; width:40px; height:40px; border-radius:12px; background:var(--primary); color:var(--on-primary); }
-.masthead-feature-card .masthead-row-arrow { opacity:.55; }
 /* ARAMA VE HESAP: EŞLEŞEN BİR ÇİFT (23 Eylül). İkisi aynı yüzeyde
    (`--premium-surface`, saç teli kenarlık, üst kenarda iç parıltı yerine
    `--premium-highlight` ince çizgisi), aynı yükseklikte ve tam yuvarlak.
@@ -2771,8 +2771,6 @@ header.page-masthead[data-has-aside="true"] > [data-masthead-aside] { grid-area:
  .masthead-brand:hover > span:first-child::after { animation:masthead-ring 1.4s var(--ease-brand) 420ms; }
  .masthead-row:hover .masthead-row-arrow { transform:translate(2px,-2px); opacity:1; }
  .masthead-row:hover .masthead-row-icon { border-color:var(--primary-soft, var(--primary-faint)); background:var(--primary-wash); }
- .masthead-feature-card:hover { border-color:var(--primary-soft, var(--primary-faint)); background:var(--primary-wash); }
- .masthead-feature-card:hover .masthead-row-arrow { transform:translate(2px,-2px); opacity:1; }
  .premium-masthead .masthead-search:hover,.premium-masthead .masthead-account:not([data-signed-in]):hover { border-color:var(--primary-faint); background:var(--primary-tint); color:var(--text-strong); }
  .premium-masthead .masthead-search:hover .masthead-search-icon { background:var(--primary-wash); }
  .premium-masthead .masthead-account[data-signed-in]:hover { background:var(--primary-hover); }
@@ -2798,7 +2796,6 @@ html[data-navigating] .masthead-brand > span:first-child svg { animation:masthea
     kuralında (`forced-color-adjust:none; background:CanvasText`) — hap
     biçimi kalktığı için burada ikinci bir tanım gerekmiyor. */
  .masthead-row-icon { border-color:ButtonText; }
- .masthead-feature-card { border-color:ButtonText; }
 }
 
 /* İçerik genişliğindeki şerit 1440'ta aramadan önce 300 piksellik ölü bir

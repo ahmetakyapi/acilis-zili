@@ -8,14 +8,12 @@ import {
   useId,
   useMemo,
   useState,
-  type CSSProperties,
   type ReactNode,
 } from "react";
 import { useMotionPreference } from "@/components/motion/useMotionPreference";
 import { anchorOf, MACRO_GROUPS, type MacroGroupKey } from "./macro-groups";
 import { formatMacroValue, type MacroValueFormat } from "./macro-format";
 import { MacroGauges, type GaugeView } from "./MacroGauges";
-import { balancedSpans } from "@/lib/macro-visual";
 import styles from "./MacroExperience.module.css";
 
 /* --------------------------------------------------------------------------
@@ -50,6 +48,27 @@ import styles from "./MacroExperience.module.css";
    Suspense sınırlarında akıyor (ölçüm sayfa dosyasında). Özetteki sayı ile
    bölümdeki büyük rakam aynı nesneden okunuyor; iki ayrı istek iki farklı
    değer basamaz.
+
+   DEĞİŞTİ (29 Kasım, sahibinin isteği: "Makro tekrarını azalt"). Aynı
+   göstergenin sayısı sayfada ÜÇ kez basılıyordu: kapağın dört ölçüsünde
+   (Bir Bakışta), on bir kartlık "Tüm Göstergeler" ızgarasında ve
+   bölümün büyük rakamında. Izgara canlıda 390'da ~1500 piksel tutuyordu.
+   29 Eylül kararının ÖZÜ korunuyor (önce özet, sonra grafik): kapakta
+   dört ölçü kalıyor, kart ızgarası BÖLÜMLERİN İÇİNE birleşti. Her bölüm
+   kendi göstergelerini seçici kart olarak taşıyor (ad, dönem, değer,
+   değişim, durum; `SeriesPicker`), seçilenin grafiği hemen altında; büyük
+   rakam ve çipler kalktı, çünkü değer artık seçili kartın kendisinde.
+   Kapakta ızgaranın yerinde sayısız bir DİZİN var (`MacroIndex`): dört
+   bölüm, her birinde hangi göstergenin durduğu, tıklayınca bölüme iner;
+   hangi göstergenin nerede olduğu kaybolmuyor. Sonuç: her göstergenin
+   sayısı bir kez (kapaktaki dört ölçüdekiler iki kez); grafiğin okuma
+   etiketi de durgunken basılmıyor (`HistoryChart`). Ölçüm `next start`,
+   sahte sağlayıcı, aynı veriyle önce → sonra: sayfa 390'da 7235 → 6432,
+   360'ta 7329 → 6512, 768'de 5757 → 5349, 1024'te 5223 → 4721, 1440'ta
+   3513 → 3308 piksel. Kapaktaki ızgara canlıda 390'da 1228 piksel
+   tutuyordu, dizin 171. Bölümler telefonda ~90 piksel uzadı (seçici
+   satırları, ama artık hiçbir gösterge yatay kayan çipin arkasında değil);
+   1440'ta yan yana bölümlerin dipleri yine aynı hatta (fark 0).
    -------------------------------------------------------------------------- */
 
 export type BoardPoint = {
@@ -117,8 +136,8 @@ type Selection = {
   /** Okuyucu o grupta bir seçim yaptı mı: giriş hareketleri yalnızca o zaman oynar. */
   switched: Partial<Record<MacroGroupKey, boolean>>;
   select: (group: MacroGroupKey, id: string) => void;
-  /** Özet kartından: seriyi bölümünde seç, bölüme kaydır. */
-  jump: (series: BoardSeries) => void;
+  /** Kapaktaki dizinden: bölüme kaydır (29 Kasım'a dek özet kartı seriyi de seçiyordu). */
+  jump: (group: MacroGroupKey) => void;
 };
 
 const SelectionContext = createContext<Selection | null>(null);
@@ -141,10 +160,9 @@ export function MacroSelection({ board, labels, children }: {
     setSelected((current) => ({ ...current, [group]: id }));
     setSwitched((current) => (current[group] ? current : { ...current, [group]: true }));
   }, []);
-  const jump = useCallback((series: BoardSeries) => {
-    select(series.group, series.id);
-    document.getElementById(anchorOf(series.group))?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
-  }, [select, reduced]);
+  const jump = useCallback((group: MacroGroupKey) => {
+    document.getElementById(anchorOf(group))?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  }, [reduced]);
   const value = useMemo(
     () => ({ board, labels, selected, switched, select, jump }),
     [board, labels, selected, switched, select, jump],
@@ -158,49 +176,41 @@ function directionOf(series: BoardSeries): "up" | "down" | null {
 
 /* ---------------------------------------------------------------- Sahne */
 
+/* ESKİ KARARLAR (sahne başındaki yorumlardan, aynen):
+   - Tek serili grupta çip basılmaz: seçilecek bir şey yok. Çipte değer
+     YOK (29 Eylül): bütün değerler hemen yukarıdaki özette ve seçili
+     olanınki bir satır aşağıda büyük puntoyla; üçüncü kez yazmak
+     yarım genişlikteki bölümde çip satırını taşırıyordu.
+   - Durum rozeti dönemin satırında (25 Ekim): rakamın satırındayken
+     enflasyonun "Hedefin 1,72 Puan Üstünde" rozeti yarım genişlikte
+     Önceki/Sonraki'yi alt satıra itiyordu ve yandaki bölümle aynı
+     hat bozuluyordu (1440, ölçüldü). Özet kartındaki yeriyle aynı.
+   DEĞİŞTİ (29 Kasım, sahibinin isteği: "Makro tekrarını azalt"): özet
+   ızgarası kalktı, çip ile büyük rakam seçici karta birleşti; değer artık
+   bölümde bir kez, seçici kartta (`SeriesPicker`). Durum rozeti kartın
+   kendi satırında, değerin altında (eski özet kartındaki yeri); Önceki /
+   Sonraki satırı rozetten bağımsız, grafiğin hemen üstünde. */
 function MacroStage({ group, series, extra }: { group: MacroGroupKey; series: BoardSeries[]; extra?: ReactNode }) {
-  const { labels, selected, switched, select } = useSelection();
-  const chips = useId();
+  const { labels, selected, switched } = useSelection();
   const active = series.find((item) => item.id === selected[group]) ?? series[0];
   const play = switched[group] ?? false;
   const headingId = `${anchorOf(group)}-seri`;
 
   return (
     <div className={styles.stage}>
-      {/* Tek serili grupta çip basılmaz: seçilecek bir şey yok. Çipte değer
-          YOK (29 Eylül): bütün değerler hemen yukarıdaki özette ve seçili
-          olanınki bir satır aşağıda büyük puntoyla; üçüncü kez yazmak
-          yarım genişlikteki bölümde çip satırını taşırıyordu. */}
-      {series.length > 1 && (
-        <div id={chips} className={styles.chips} role="group" aria-label={labels.seriesLabel}>
-          {series.map((item) => (
-            <button key={item.id} type="button" aria-pressed={item.id === active.id} aria-controls={headingId} onClick={() => item.id !== active.id && select(group, item.id)}>
-              {item.title}
-            </button>
-          ))}
-        </div>
-      )}
+      <SeriesPicker group={group} series={series} active={active} headingId={headingId} />
 
+      {/* Grafiğin başlığı: seçili göstergenin adı yalnız ekran okuyucuya
+          (29 Kasım). Ad, dönem ve değer hemen üstteki seçili kartta; aynı
+          adı bir de görünür başlık olarak basmak tekrarın ta kendisiydi.
+          Görünen satırda yalnız kartta OLMAYAN iki bilgi: önceki değer ve
+          sıradaki açıklama günü. */}
       <div key={`okuma:${active.id}`} className={styles.reading} data-enter={play || undefined}>
-        <div className={styles.readingMain}>
-          <h3 id={headingId} className={styles.inkTight}>{active.title}</h3>
-          {/* Durum rozeti dönemin satırında (25 Ekim): rakamın satırındayken
-              enflasyonun "Hedefin 1,72 Puan Üstünde" rozeti yarım genişlikte
-              Önceki/Sonraki'yi alt satıra itiyordu ve yandaki bölümle aynı
-              hat bozuluyordu (1440, ölçüldü). Özet kartındaki yeriyle aynı. */}
-          <p className={`${styles.readingMeta} numeral`}>
-            <span>{active.period}</span>
-            {active.status && <span className={styles.status} data-alert={isAlert(active) ? "" : undefined}>{active.status}</span>}
-          </p>
-          <div className={styles.figure}>
-            <strong className="numeral"><MacroValue value={active.latest} format={active.format} /></strong>
-            {active.delta !== null && <Delta series={active} labels={labels} />}
-          </div>
-        </div>
+        <h3 id={headingId} className="sr-only">{active.title}</h3>
         <dl className={styles.readingSide}>
           <div>
             <dt>{labels.previous}</dt>
-            <dd className="numeral">{formatMacroValue(active.prev, active.format)}</dd>
+            <dd className="numeral" data-muted={active.prev === null ? "" : undefined}>{formatMacroValue(active.prev, active.format)}</dd>
           </div>
           <div>
             <dt>{labels.nextRelease}</dt>
@@ -219,6 +229,64 @@ function MacroStage({ group, series, extra }: { group: MacroGroupKey; series: Bo
           {active.stamp}
         </div>
       )}
+    </div>
+  );
+}
+
+/**
+ * Bölümün seçici kartları (29 Kasım; kapaktaki "Tüm Göstergeler" ızgarası
+ * ile bölümün çipleri burada birleşti — karar kaydı dosyanın başında).
+ *
+ * Her kart bir göstergenin TEK yeri: ad, dönem, değer, değişim ve
+ * hedefle/eşikle ilişki. Seçili kart sahnenin büyük rakamının yerini
+ * aldı; grafiği hemen altında. Geniş kapta kartlar yan yana ve üç satırı
+ * alt ızgarayla paylaşıyor (değerler aynı hatta biter); dar kapta
+ * (telefon, 1100–1259 arası yarım genişlik) alt alta satır: solda ad,
+ * sağda değer. Kırılım kabın genişliğinden (`container`), pencereden
+ * değil: aynı bölüm 1440'ta yarım, 1024'te tam genişlikte.
+ *
+ * Eski çipler telefonda yatay kayıyordu ve üçüncü gösterge ekranın
+ * dışında kalıyordu (canlı, 390: "Çekirdek PCE" kesik); satır düzeninde
+ * hepsi görünür. Tek göstergeli grupta seçilecek bir şey yok: kart düz
+ * bir kutu, buton değil.
+ */
+function SeriesPicker({ group, series, active, headingId }: { group: MacroGroupKey; series: BoardSeries[]; active: BoardSeries; headingId: string }) {
+  const { labels, select } = useSelection();
+  const single = series.length === 1;
+  return (
+    <div className={styles.picker} role={single ? undefined : "group"} aria-label={single ? undefined : labels.seriesLabel} data-count={series.length}>
+      {series.map((item) => {
+        const body = (
+          <>
+            <span className={styles.pickHead}>
+              <span className={styles.pickTitle}>{item.title}</span>
+              <span className={`${styles.pickMeta} numeral`}>{item.period}</span>
+            </span>
+            <span className={styles.pickFigure}>
+              <b className="numeral"><MacroValue value={item.latest} format={item.format} /></b>
+              {item.delta !== null && <Delta series={item} labels={labels} />}
+            </span>
+            <span className={styles.pickStatus}>
+              {item.status && <span className={styles.status} data-alert={isAlert(item) ? "" : undefined}>{item.status}</span>}
+            </span>
+          </>
+        );
+        return single ? (
+          <div key={item.id} className={styles.pick} data-pick={item.id}>{body}</div>
+        ) : (
+          <button
+            key={item.id}
+            type="button"
+            className={styles.pick}
+            data-pick={item.id}
+            aria-pressed={item.id === active.id}
+            aria-controls={headingId}
+            onClick={() => item.id !== active.id && select(group, item.id)}
+          >
+            {body}
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -332,6 +400,8 @@ function HistoryChart({ series, labels, play }: { series: BoardSeries; labels: B
   const points = series.points;
   const last = points.length - 1;
   const [index, setIndex] = useState(last);
+  /* Okuyucu grafiği okuyor mu (imleç içeride ya da kaydırıcı oynadı). */
+  const [engaged, setEngaged] = useState(false);
   const gradient = useId();
   const bars = series.chart === "bars";
   const geometry = useMemo(() => {
@@ -378,9 +448,10 @@ function HistoryChart({ series, labels, play }: { series: BoardSeries; labels: B
           onPointerMove={(event) => {
             /* Dokunmatikte grafik sayfayı kaydırır; okuma alttaki kaydırıcıdan. */
             if (event.pointerType === "touch") return;
+            setEngaged(true);
             pick(event.clientX, event.currentTarget.getBoundingClientRect());
           }}
-          onPointerLeave={() => setIndex(last)}
+          onPointerLeave={() => { setIndex(last); setEngaged(false); }}
         >
           {series.threshold && (
             <span className={`${styles.thresholdTag} numeral`} style={{ top: pct(y(series.threshold.value), CHART_H) }}>
@@ -436,11 +507,16 @@ function HistoryChart({ series, labels, play }: { series: BoardSeries; labels: B
               çeyreğindeyse (seri zirvesinde) ALTINA iner (28 Kasım 2026):
               son değer zirveyken etiket çizim alanından ~50 piksel taşıp
               okuma satırının "Sonraki Açıklama" değerinin üstüne biniyordu
-              (1440, sahte veri, ölçüldü). */}
-          <span className={`${styles.cursorTag} numeral`} data-side={cursor.x > CHART_W / 2 ? "left" : "right"} data-below={cursor.y < CHART_H * TAG_FLIP || undefined} style={{ left: pct(cursor.x, CHART_W), top: pct(cursor.y, CHART_H) }} aria-hidden>
+              (1440, sahte veri, ölçüldü).
+              DEĞİŞTİ (29 Kasım, "Makro tekrarını azalt"): durgunken etiket
+              BASILMAZ. Son gözlemde etiket seçili kartın değerini aynı
+              bölümde ikinci kez yazıyordu; nokta son gözlemi zaten
+              işaretliyor. Etiket okuyucu grafiği okurken (imleç içeride,
+              kaydırıcı oynadı) ya da son gözlemden başka bir ay seçiliyken. */}
+          {(engaged || index !== last) && <span className={`${styles.cursorTag} numeral`} data-side={cursor.x > CHART_W / 2 ? "left" : "right"} data-below={cursor.y < CHART_H * TAG_FLIP || undefined} style={{ left: pct(cursor.x, CHART_W), top: pct(cursor.y, CHART_H) }} aria-hidden>
             <small>{current.date}</small>
             {formatMacroValue(current.value, series.format)}
-          </span>
+          </span>}
         </div>
       </div>
       <div className={`${styles.axis} numeral`} aria-hidden>
@@ -456,7 +532,7 @@ function HistoryChart({ series, labels, play }: { series: BoardSeries; labels: B
           max={last}
           step="1"
           value={index}
-          onChange={(event) => setIndex(Number(event.target.value))}
+          onChange={(event) => { setEngaged(true); setIndex(Number(event.target.value)); }}
           aria-valuetext={`${current.date}: ${formatMacroValue(current.value, series.format)}`}
         />
       </label>
@@ -471,146 +547,72 @@ function tickDigits(ticks: number[], digits: number) {
 
 /* ------------------------------------------------------------- Özet */
 
-const MINI_W = 200;
-const MINI_H = 56;
+/* ESKİ ÖZET IZGARASININ KARARLARI (aynen; ızgara 29 Kasım'da kalktı):
+   - AYNI HAT. Kart ızgaranın dört SATIRINI alt ızgara (`subgrid`) olarak
+     kullanıyor: başlık/künye, değer/değişim, hedefle ilişki, mini çizgi ve
+     çizginin etiketi (31 Ekim'e dek üç satırdı; ilişki hapı künyedeydi).
+     Bir satırdaki kartlardan birinin adı iki satıra kırıldığında o satırın
+     bütün kartları aynı başlık yüksekliğini alıyor ve değerler aynı hatta
+     biter (CLAUDE.md "yan yana duran ölçüler aynı hatta biter").
+   - DÖNEM KÜNYESİ HER KARTTA. Seriler aynı günün verisi değil: TÜFE bir ay,
+     çekirdek PCE iki ay geriden yayımlanıyor, işsizlik başvuruları
+     haftalık, faiz farkı günlük. Değerin hangi döneme ait olduğu adın
+     hemen altında; "bugün" izlenimi veren bir sayı yok (veri dürüstlüğü 2).
+   DEĞİŞTİ (29 Kasım, sahibinin isteği: "Makro tekrarını azalt"): iki kural
+   da bölümün seçici kartlarına taşındı (`SeriesPicker`: alt ızgarayla üç
+   satır, dönem her kartta). Mini çizgi kalktı: seçili kartın büyük
+   grafiği hemen altında, öteki kartlarınki bir dokunuş uzakta; on bir
+   mini çizgi aynı veriyi küçük ölçekte ikinci kez çiziyordu. */
 
 /**
- * Mini çizgi: büyük grafikle aynı ölçek dili (eşik ve sıfır çizgisi,
- * dolgu). Yalnızca serinin kendi gözlemlerinden; iki noktadan azsa hiç
- * basılmaz, düz bir çizgi uydurulmaz.
- */
-function Spark({ series }: { series: BoardSeries }) {
-  const gradient = useId();
-  const points = series.points;
-  if (points.length < 2) return <span className={styles.tileSpark} aria-hidden />;
-  const bars = series.chart === "bars";
-  const domain = domainOf(points, series.threshold?.value ?? null, bars);
-  const scale = timeScale(points, MINI_W, bars);
-  const y = (value: number) => (1 - (value - domain.lo) / (domain.hi - domain.lo)) * MINI_H;
-  const line = points.map((point, i) => `${i ? "L" : "M"}${scale.x(point.t).toFixed(1)},${y(point.value).toFixed(1)}`).join("");
-  return (
-    <svg viewBox={`0 0 ${MINI_W} ${MINI_H}`} preserveAspectRatio="none" aria-hidden className={styles.tileSpark}>
-      <defs>
-        <linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="var(--primary)" stopOpacity=".16" />
-          <stop offset="100%" stopColor="var(--primary)" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      {domain.lo < 0 && domain.hi > 0 && (
-        <line x1="0" x2={MINI_W} y1={y(0)} y2={y(0)} className={styles.gridLine} data-zero="" vectorEffect="non-scaling-stroke" />
-      )}
-      {series.threshold && (
-        <line x1="0" x2={MINI_W} y1={y(series.threshold.value)} y2={y(series.threshold.value)} className={styles.thresholdLine} vectorEffect="non-scaling-stroke" />
-      )}
-      {/* `spark-*` sınıfları: görünüme girince MotionExperience çiziyor
-          (çizgi, sonra dolgu), sitenin bütün mini grafikleri gibi. Çubuk
-          grubu aynı kırpmayla soldan sağa açılıyor. */}
-      {bars ? (
-        <g className="spark-line">
-          {points.map((point) => {
-            const top = y(point.value);
-            const zero = y(0);
-            return (
-              <rect key={point.t} x={scale.x(point.t) - scale.barWidth / 2} width={scale.barWidth} y={Math.min(top, zero)} height={Math.max(Math.abs(zero - top), MIN_BAR / 2)} className={styles.bar} data-tone={barTone(point.value)} />
-            );
-          })}
-        </g>
-      ) : (
-        <>
-          <path className="spark-area" d={`${line}L${MINI_W},${MINI_H}L0,${MINI_H}Z`} fill={`url(#${gradient})`} />
-          <path className={`spark-line ${styles.chartLine}`} d={line} vectorEffect="non-scaling-stroke" />
-        </>
-      )}
-    </svg>
-  );
-}
-
-/** Izgaranın kolon tavanı: geniş ekran, tablet, telefon (CSS kırılımlarıyla aynı). */
-const TILE_COLUMNS = { wide: 6, mid: 3, narrow: 2 } as const;
-
-/**
- * Özet ızgarası: kapakta, başlığın hemen altında, her gösterge bir kart.
+ * Kapak: dört ölçü, altında sayısız DİZİN (29 Kasım).
  *
- * AYNI HAT. Kart ızgaranın dört SATIRINI alt ızgara (`subgrid`) olarak
- * kullanıyor: başlık/künye, değer/değişim, hedefle ilişki, mini çizgi ve
- * çizginin etiketi (31 Ekim'e dek üç satırdı; ilişki hapı künyedeydi). Bir satırdaki
- * kartlardan birinin adı iki satıra kırıldığında o satırın bütün kartları
- * aynı başlık yüksekliğini alıyor ve değerler aynı hatta biter (CLAUDE.md
- * "yan yana duran ölçüler aynı hatta biter").
- *
- * DÖNEM KÜNYESİ HER KARTTA. Seriler aynı günün verisi değil: TÜFE bir ay,
- * çekirdek PCE iki ay geriden yayımlanıyor, işsizlik başvuruları haftalık,
- * faiz farkı günlük. Değerin hangi döneme ait olduğu adın hemen altında;
- * "bugün" izlenimi veren bir sayı yok (veri dürüstlüğü 2. madde).
+ * Dizin dört bölümün haritası: bölümün adı ve içindeki göstergelerin
+ * adları, her kart kendi bölümüne bir çapa (`#makro-enflasyon`;
+ * JavaScript kapalıyken de iner). Değer YAZMAZ: değerin yeri bölümün
+ * seçici kartı, kapaktaki dört ölçü de zaten en önemli dördünü söylüyor.
+ * Kart başına tek bağlantı, ad başına değil: telefonda üç adın her biri
+ * 44 piksellik dokunma hedefi isteseydi dizin üç kat uzardı.
  */
 export function MacroSummary({ empty }: { empty: ReactNode }) {
   const { board, labels, jump } = useSelection();
   const { series, gauges } = use(board);
   if (series.length === 0) return <>{empty}</>;
-  /* Kart başına üç kırılımın payı (`balancedSpans`, karar kaydı
-     lib/macro-visual.ts): yetim kart ve boş hücre yok. */
-  const spans = {
-    wide: balancedSpans(series.length, TILE_COLUMNS.wide),
-    mid: balancedSpans(series.length, TILE_COLUMNS.mid),
-    narrow: balancedSpans(series.length, TILE_COLUMNS.narrow),
-  };
+  const groups = MACRO_GROUPS.filter((group) => series.some((item) => item.group === group.key));
   return (
     <>
-    {/* DÖRT ÖLÇÜ (31 Ekim): ızgaranın üstünde, veriden kurulmuş çizimler
+    {/* DÖRT ÖLÇÜ (31 Ekim): dizinin üstünde, veriden kurulmuş çizimler
         ve kısa cümleler (page.tsx → gaugesOf). 25 Ekim'de burada tek bir
         kalın cümle ve altında dönem künyesi vardı. */}
     <MacroGauges title={labels.glance} gauges={gauges} />
-    <section className={styles.summary} aria-labelledby="makro-ozet">
-      <h2 id="makro-ozet" className={styles.summaryTitle}>{labels.all}</h2>
-      <div className={styles.summaryGrid} data-motion-stagger>
-        {series.map((item, index) => (
-          <a
-            key={item.id}
-            href={`#${anchorOf(item.group)}`}
-            className={styles.tile}
-            data-summary-tile={item.id}
-            style={{
-              "--span-wide": spans.wide[index],
-              "--span-mid": spans.mid[index],
-              "--span-narrow": spans.narrow[index],
-            } as CSSProperties}
-            onClick={(event) => {
-              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-              event.preventDefault();
-              jump(item);
-            }}
-          >
-            <span className={styles.tileHead}>
-              <span className={styles.tileTitle}>{item.title}</span>
-              <span className={`${styles.tileMeta} numeral`}>{item.period}</span>
-            </span>
-            {/* HİYERARŞİ (31 Ekim): değer, yanında değişim; altında AYRI
-                satırda hedefle/eşikle ilişki. Önce durum hapı dönemin
-                satırındaydı ve kartın en üstünde değerden önce okunuyordu. */}
-            <span className={styles.tileFigure} data-summary-figure>
-              <b className="numeral">{formatMacroValue(item.latest, item.format)}</b>
-              {item.delta !== null && <Delta series={item} labels={labels} />}
-            </span>
-            <span className={styles.tileStatus}>
-              {item.status && <span className={styles.status} data-alert={isAlert(item) ? "" : undefined}>{item.status}</span>}
-            </span>
-            <span className={styles.tileChart}>
-              <Spark series={item} />
-              {/* Kesikli çizginin ETİKETİ (31 Ekim): mini çizgide hedef ve
-                  eşik çizgisi adsızdı; büyük grafikteki künyenin aynısı,
-                  çizginin örneğiyle, çizimin altında (çizginin üstüne
-                  yazılsa dar kartta seriyle çakışıyordu). */}
-              {item.threshold && (
-                <span className={`${styles.tileKey} numeral`}>
-                  <i aria-hidden />
-                  {item.threshold.label}
-                </span>
-              )}
-            </span>
-          </a>
+    <nav className={styles.index} aria-labelledby="makro-dizin">
+      <h2 id="makro-dizin" className={styles.indexTitle}>{labels.all}</h2>
+      <ol className={styles.indexGrid} data-count={groups.length}>
+        {groups.map((group) => (
+          <li key={group.key}>
+            <a
+              href={`#${group.anchor}`}
+              className={styles.indexCard}
+              onClick={(event) => {
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                event.preventDefault();
+                jump(group.key);
+              }}
+            >
+              <span className={styles.indexName}>
+                {labels.groups[group.key]}
+                <svg viewBox="0 0 16 16" aria-hidden className={styles.indexArrow}><path d="M8 3v10m0 0 4-4m-4 4-4-4" /></svg>
+              </span>
+              <span className={styles.indexList}>
+                {series.filter((item) => item.group === group.key).map((item) => (
+                  <span key={item.id}>{item.title}</span>
+                ))}
+              </span>
+            </a>
+          </li>
         ))}
-      </div>
-    </section>
+      </ol>
+    </nav>
     </>
   );
 }

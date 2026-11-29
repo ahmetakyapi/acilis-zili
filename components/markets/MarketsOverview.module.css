@@ -2,69 +2,18 @@
    Piyasalar — görsel tur 3 (28 Kasım 2026)
 
    Karar kayıtları bileşenlerde: kapak `IndexCard.tsx` → "KAHRAMAN VE
-   SESSİZLER", genişlik paneli `IndexSelection.tsx`, karolar
+   SESSİZLER" (29 Kasım'dan beri "TEK SEÇİCİ, SEKMELİ PANEL"), genişlik paneli `IndexSelection.tsx`, karolar
    `MoverPanel.tsx`, iki kolon `MarketsScreen.tsx` → "SEÇİM + HAREKETLER İKİ
    KOLON". Eski düzenin kuralları `MarketExperience.module.css`te (kartın
    çizim parçaları — eğri, taban künyesi, gün aralığı — oradan okunuyor;
    burada yalnız yeni kaplar ve ölçüler). Ölçüm dosya sonunda, "ÖLÇÜM".
    -------------------------------------------------------------------------- */
 
-/* ---- KAPAK: kahraman + üç sessiz kart ---- */
-.overview { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; min-width:0; }
-.rail { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; min-width:0; }
-.heroLink, .quietLink { display:block; min-width:0; border-radius:var(--radius-panel); }
-.hero, .quiet { position:relative; height:100%; overflow:hidden; border-radius:var(--radius-panel); border-color:var(--line-soft); background:var(--premium-surface); transition:border-color .25s var(--ease-brand), background-color .25s var(--ease-brand); }
-.hero { display:flex; flex-direction:column; padding:18px 18px 16px; }
-.quiet { display:flex; flex-direction:column; justify-content:center; gap:6px; padding:12px 16px; }
-@media(hover:hover) and (pointer:fine) { .heroLink:hover :is(.hero, .quiet), .quietLink:hover .quiet { border-color:var(--primary); } }
-.heroLink:focus-visible .hero, .quietLink:focus-visible .quiet { border-color:var(--primary); }
-.heroLink:active .hero, .quietLink:active .quiet { background:var(--primary-wash); }
-
-.cardHead { display:flex; align-items:baseline; gap:8px; min-width:0; }
-.cardName { color:var(--text-strong); font-size:14px; font-weight:700; letter-spacing:-.02em; white-space:nowrap; }
-.cardProxy { display:inline-flex; align-items:center; gap:4px; color:var(--text-muted); font-size:12px; font-weight:600; }
-.cardProxy svg { color:var(--primary-ink); transition:transform 200ms var(--ease-brand); }
-@media(hover:hover) and (pointer:fine) { .heroLink:hover .cardProxy svg { transform:translate(2px,-2px); } }
-.hero .cardName { font-size:15px; }
-
-.heroReading { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 14px; margin-top:8px; }
-/* Kahramanın fiyatı sayfanın en büyük sayısı (sayfa başlığı 56'nın
-   altında kalır, öteki fiyatlar 22): "en büyük punto en anlamlı değere". */
-.heroPrice { color:var(--text-strong); font-size:clamp(40px,4.4vw,64px); font-weight:700; line-height:1; letter-spacing:-.03em; }
-.heroChange { display:inline-flex; align-items:center; gap:10px; font-size:15px; font-weight:700; letter-spacing:-.01em; white-space:nowrap; }
-.heroPill { font-size:13px; padding:3px 9px; }
-.hero .heroChart { flex:1 1 180px; min-height:170px; margin-top:16px; }
-.heroBase { font-size:12px; }
-.heroRange { grid-template-columns:auto auto minmax(0,1fr) auto; gap:10px; margin-top:14px; padding-top:12px; border-top:1px solid var(--line-soft); }
-.heroRangeLabel { color:var(--text-body); font-weight:600; }
-
-.quietBody { display:grid; grid-template-columns:minmax(0,1fr) minmax(72px,40%); align-items:center; gap:12px; min-width:0; }
-.quietReading { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; min-width:0; }
-.quietPrice { color:var(--text-strong); font-size:22px; font-weight:700; line-height:1.1; letter-spacing:-.03em; }
-/* Eski kuralın telefondaki "eğri 32, kenar boşluğu 0" kalıbını ezmek için
-   çift sınıf (modüller arası sıra garanti değil). */
-.quietBody .quietChart { flex:none; height:44px; min-height:0; margin:0; }
-
-@media(min-width:768px) and (max-width:1199px) {
- .rail { grid-template-columns:repeat(3,minmax(0,1fr)); }
- .quietBody { grid-template-columns:minmax(0,1fr); gap:8px; }
-}
-@media(min-width:1200px) {
- .overview { grid-template-columns:minmax(0,1fr) minmax(300px,30%); }
- .rail { grid-template-rows:repeat(3,minmax(0,1fr)); }
-}
-@media(max-width:767px) {
- /* Gün aralığı telefonda da: eski kartın kuralı onu ≤ 767'de gizliyordu;
-    kahramanın tek ölçüsü. Künye adı düşer (yer). */
- .hero .heroRange { display:grid; grid-template-columns:auto minmax(0,1fr) auto; }
- .hero .heroRangeLabel { display:none; }
- .hero { padding:16px 16px 14px; }
- .heroPrice { font-size:44px; }
- .hero .heroChart { flex:none; height:132px; min-height:0; margin-top:12px; }
- .quietPrice { font-size:20px; }
-}
-@media(max-width:359px) { .heroPrice { font-size:38px; } .quietPrice { font-size:18px; } }
-@media(prefers-reduced-motion:reduce) { .hero, .quiet, .cardProxy svg { transition:none; } }
+/* ---- KAPAK ----
+   29 Kasım 2026: kahraman + üç sessiz kartın kuralları (`.overview`, `.rail`,
+   `.hero`, `.quiet`…) kalktı; kapak artık tek seçicili sekmeli panel —
+   `IndexCover.module.css` (karar kaydı `IndexCard.tsx` → "TEK SEÇİCİ,
+   SEKMELİ PANEL"). */
 
 /* ---- SEÇİM + HAREKETLER ---- */
 .detail { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--page-section-gap); min-width:0; }
@@ -73,15 +22,17 @@
  .detail[data-solo] { grid-template-columns:minmax(320px,420px); }
 }
 
-/* Genişlik paneli: başlık + segment · ölçer · sayaçlar · medyan. */
+/* Genişlik paneli: başlık + endeks künyesi · ölçer · sayaçlar · medyan
+   (segment 29 Kasım'da kalktı; seçici kapakta). */
 .breadthPanel { display:grid; grid-template-columns:minmax(0,1fr); grid-template-areas:"head" "gauge" "counts" "median"; overflow:visible; border-radius:var(--radius-panel); background:var(--premium-surface); }
 .breadthHead { grid-area:head; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 12px; padding:16px 18px 0; }
-.segment { display:inline-flex; gap:2px; padding:3px; border-radius:999px; background:var(--surface-sunken); box-shadow:var(--shadow-well); }
-.segmentItem { display:inline-flex; align-items:center; min-height:32px; padding:0 12px; border-radius:999px; color:var(--text-body); font-size:12px; font-weight:600; white-space:nowrap; transition:color 180ms var(--ease-brand), background-color 180ms var(--ease-brand), scale 120ms var(--ease-brand); }
-.segmentItem[aria-current="page"] { background:var(--surface); color:var(--text-strong); box-shadow:var(--shadow-raised); }
-@media(hover:hover) and (pointer:fine) { .segmentItem:not([aria-current]):hover { color:var(--text-strong); } }
-.segmentItem:active { scale:.97; }
-.segmentItem:focus-visible { outline:2px solid var(--line-focus); outline-offset:1px; }
+/* Seçili endeksin adı künye olarak (29 Kasım; segment kapağa taşındı). */
+.breadthScope { color:var(--text-muted); font-size:12px; font-weight:600; white-space:nowrap; }
+/* Künye başlığın ALTINDA (ekran düzeni: başlığa ait bilgi başlığın altına
+   iner). ≥1200'de segmentin bıraktığı ~44 piksel ölçere gider: iki kolonun
+   dibi segmentsiz 72 piksel ayrışıyordu (1440, genişlik 889 / karolar 961;
+   kural ≤ 40) — ölçüm "ÖLÇÜM" bloğunda. */
+.breadthHead { flex-direction:column; align-items:flex-start; gap:2px; }
 
 .gaugeWrap { grid-area:gauge; display:grid; place-items:center; padding:18px 18px 4px; }
 .gauge { position:relative; width:100%; max-width:296px; margin:0; }
@@ -116,12 +67,18 @@
 }
 @media(max-width:639px) {
  .breadthHead { padding:14px 16px 0; }
- .segment { width:100%; }
- .segmentItem { flex:1 1 0; justify-content:center; min-height:44px; padding:0 6px; }
  .gaugeCounts { padding-inline:16px; }
  .medianRow { margin:14px 16px 16px; }
 }
-@media(prefers-reduced-motion:reduce) { .segmentItem { transition:none; } .segmentItem:active { scale:none; } }
+
+/* ≥1200: segmentin bıraktığı yer ölçere ve aralara (29 Kasım; gerekçe
+   yukarıda `.breadthHead`). Kaynak sırası önemli: ana kuralların ARDINDA. */
+@media(min-width:1200px) {
+ .gaugeWrap { padding-top:28px; }
+ .gauge { max-width:324px; }
+ .gaugeCounts { padding-top:18px; }
+ .medianRow { margin-top:22px; }
+}
 
 /* Hareket karoları: iki liste + ortak ölçek notu. */
 .movers { display:flex; flex-direction:column; gap:16px; min-width:0; }
@@ -169,6 +126,9 @@ a.tile:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; 
 @media(prefers-reduced-motion:reduce) { .tile { transition:none; } }
 
 /* --------------------------------------------------------------------------
+   Değişti (29 Kasım 2026): kapak tek seçicili panel, genişlik panelinin
+   segmenti kalktı; yeni sayılar `IndexCover.module.css` → "ÖLÇÜM".
+
    ÖLÇÜM — 28 Kasım 2026 (gerçek sayfa + sahte sağlayıcı, `olc.mjs`; seans
    içi 13 Kas 18:00Z, açılış öncesi 13:00Z ve hafta sonu 14 Kas 15:00Z;
    /piyasalar, /sp-500, /dow-jones; 1440 / 1280 / 1200 / 1024 / 768 / 390 /

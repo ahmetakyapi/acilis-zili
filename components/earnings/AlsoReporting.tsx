@@ -54,6 +54,7 @@ export function AlsoReporting({
   inline = false,
   unit,
   preview = [],
+  previewItems,
   labels,
 }: {
   label: string;
@@ -71,6 +72,15 @@ export function AlsoReporting({
   unit?: string;
   /** Karoda adı yazılan birkaç sembol (en büyükler). */
   preview?: readonly string[];
+  /**
+   * EN BÜYÜKLER SATIR OLARAK (29 Kasım 2026, takvim). Takvimde mini kart
+   * yalnız logolu ve büyük şirkete kaldı (`EarningsCalendar` → `MID_COUNT`);
+   * kartını kaybeden şirketler (logosuz ya da küçük) karoya düştü ve karo
+   * kartlarla aynı satırda 300 piksel boyunca yalnız sayı + dağılım
+   * taşıyordu. Verilirse en büyükler çip yerine SATIR: sembol, ad, piyasa
+   * değeri (sayfaya zaten gelen `meta`). Verilmezse eski çipler.
+   */
+  previewItems?: readonly { symbol: string; name: string | null; cap: string | null }[];
   labels?: { largest: string; open: string; close: string };
 }) {
   const [open, setOpen] = useState(false);
@@ -80,14 +90,18 @@ export function AlsoReporting({
   const filled = groups.filter((group) => group.symbols.length > 0);
 
   const body = (
-    <div className={cn("flex", inline ? "flex-wrap items-center gap-x-5 gap-y-2.5" : "flex-col gap-3.5")}>
+    <div className={cn("flex", inline ? "flex-wrap items-center gap-x-5 gap-y-3.5" : "flex-col gap-3.5")}>
       {filled.map((group) => (
         <div key={group.label} className={cn("flex gap-2", inline ? "flex-wrap items-center" : "flex-col")}>
           <p className="flex items-center gap-1.5 text-tiny font-semibold text-muted">
             {group.label}
             <span className="numeral">({group.symbols.length})</span>
           </p>
-          <div className="flex flex-wrap gap-1.5">
+          {/* Açık satırda (`inline`) çip en az 44 geniş ve sıralar arası 14:
+              `tap-44` alanı (32 + 2×6) alt sıranın alanına binmesin, "BJ"
+              gibi kısa çip yatayda 44'ün altında kalmasın; gruplar arası da 14 (29 Kasım, 390'da
+              `olc.mjs`: üç çip < 44). */}
+          <div className={cn("flex flex-wrap", inline ? "gap-x-1.5 gap-y-3.5" : "gap-1.5")}>
             {group.symbols.map((item) => (
               <Link
                 key={item.symbol}
@@ -99,6 +113,7 @@ export function AlsoReporting({
                   // min-h-8: sembol çipleri 26px'lik dokunma hedefi
                   // bırakıyordu; sık dizilmiş bir ızgarada parmakla
                   // komşusuna basmak kolaydı.
+                  inline && "min-w-11 justify-center",
                   "tap-44 inline-flex min-h-8 items-center rounded-lg border border-line bg-surface px-2 py-1 text-xs font-semibold transition-colors hover:border-line-strong hover:bg-primary-tint hover:text-primary",
                   item.watched
                     ? "border-primary-faint bg-primary-wash text-primary-ink"
@@ -116,7 +131,7 @@ export function AlsoReporting({
 
   if (inline) return <div className="py-1">{body}</div>;
 
-  const shownPreview = preview.slice(0, total);
+  const shownPreview = previewItems ? previewItems.slice(0, total).map((item) => item.symbol) : preview.slice(0, total);
   const hidden = total - shownPreview.length;
 
   return (
@@ -163,16 +178,28 @@ export function AlsoReporting({
         </span>
 
         {shownPreview.length > 0 && labels && (
-          <span className={styles.preview}>
+          <span className={styles.preview} data-rows={previewItems ? "" : undefined}>
             <span className={styles.previewLabel}>{labels.largest}</span>
-            <span className={styles.previewList}>
-              {shownPreview.map((symbol) => (
-                <span key={symbol} className={styles.previewChip}>
-                  {symbol}
-                </span>
-              ))}
-              {hidden > 0 && <span className={cn("figure", styles.previewMore)}>+{hidden}</span>}
-            </span>
+            {previewItems ? (
+              <span className={styles.previewRows}>
+                {previewItems.slice(0, total).map((item) => (
+                  <span key={item.symbol} className={styles.previewRow}>
+                    <b>{item.symbol}</b>
+                    <span className={styles.previewName}>{item.name ?? ""}</span>
+                    {item.cap && <span className={cn("figure", styles.previewCap)}>{item.cap}</span>}
+                  </span>
+                ))}
+              </span>
+            ) : (
+              <span className={styles.previewList}>
+                {shownPreview.map((symbol) => (
+                  <span key={symbol} className={styles.previewChip}>
+                    {symbol}
+                  </span>
+                ))}
+                {hidden > 0 && <span className={cn("figure", styles.previewMore)}>+{hidden}</span>}
+              </span>
+            )}
           </span>
         )}
 

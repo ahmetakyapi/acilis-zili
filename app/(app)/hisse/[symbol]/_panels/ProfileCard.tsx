@@ -13,12 +13,19 @@ import { cn, formatMoneyCompact, formatEtDateMedium, formatPercentPlain, NO_VALU
 import { week52Band } from "./shared";
 import { Week52Band } from "./Week52Band";
 
-/** Merdivenin sütun sayısı; kopuk pencerede de aynı (3 + 9). */
-const LADDER_SIZE = 12;
+/* MERDİVEN YEDİ SÜTUN (29 Kasım 2026, Görsel Tur 7; sahibinin sözü: "burayı
+   da bir tık daha iyileştirebiliriz"). On iki sütun + altında on iki logo
+   vardı: 1440'ta logo 22 piksele, 390'da ~18'e iniyor ve sıra "kalabalık bir
+   logo bandı" gibi okunuyordu. Merdiven (30 Eylül kararı) duruyor; pencere
+   yediye indi: kopuk pencerede en büyük iki sıra + şirketin iki yanındaki
+   ikişer komşu (2 + 5), tek parçada ilk yedi. Kazanılan genişlik logoya
+   gitti (cover.module.css → "LOGOLU SIRA"). */
+/** Merdivenin sütun sayısı; kopuk pencerede de aynı (2 + 5). */
+const LADDER_SIZE = 7;
 /** Kopuk pencerede baştan gösterilen sıra sayısı. */
-const LADDER_HEAD = 3;
+const LADDER_HEAD = 2;
 /** Kopuk pencerede şirketin iki yanındaki komşu sayısı. */
-const LADDER_SIDE = 4;
+const LADDER_SIDE = 2;
 /** Tek parça pencerede şirketten sonra en az bu kadar komşu görünsün. */
 const LADDER_TAIL = 2;
 /** Sıfıra yakın bir sütun yine de çizgi olarak görünsün (yüzde). */
@@ -416,24 +423,27 @@ export async function ProfileCard({
                   <span key={si} className={styles.capLadderRun} data-gap={si > 0 || undefined} data-lens-names={si > 0 && rankInfo.lens ? true : undefined}>
                     {segment.map((bar) => (
                       <b key={bar.symbol} data-self={bar.self || undefined} title={bar.symbol}>
-                        <LogoTile symbol={bar.symbol} logoUrl={bar.logoUrl} size="xs" className={cover.ladderLogo} />
+                        <LogoTile symbol={bar.symbol} logoUrl={bar.logoUrl} size="md" className={cover.ladderLogo} />
                       </b>
                     ))}
                   </span>
                 ))}
               </span>
-              <span className={styles.capEnds}>
-                <span className={cn("numeral", styles.capSelf)}>{symbol}</span>
-                <span className="numeral">
-                  {rankInfo.leader
-                    ? t.stock.capLeader
-                        .replace("{symbol}", rankInfo.leader.symbol)
-                        .replace("{value}", formatMoneyCompact(rankInfo.leader.marketCap, locale))
-                    : rankPool
-                      ? t.stock.capLeaderSelfIndex.replace("{index}", rankPool.name)
-                      : t.stock.capLeaderSelf}
+              {/* ZİRVEDEKİ ŞİRKETTE UÇ KÜNYESİ YOK (29 Kasım 2026, Görsel Tur 7).
+                  Sıra "1." büyük puntoyla, altında "S&P 500'deki 499 Şirket
+                  İçinde" yazılıyken merdivenin altında bir kez daha "S&P
+                  500'ün En Büyüğü" basılıyordu: aynı bilgi iki satırda. Lider
+                  başkaysa künye yeni bir şey söylüyor (kim, ne kadar) ve kalıyor. */}
+              {rankInfo.leader && (
+                <span className={styles.capEnds}>
+                  <span className={cn("numeral", styles.capSelf)}>{symbol}</span>
+                  <span className="numeral">
+                    {t.stock.capLeader
+                      .replace("{symbol}", rankInfo.leader.symbol)
+                      .replace("{value}", formatMoneyCompact(rankInfo.leader.marketCap, locale))}
+                  </span>
                 </span>
-              </span>
+              )}
               {(rankInfo.above || rankInfo.below) && (
                 <span className={styles.capNeighbours}>
                   {rankInfo.above && (

@@ -11,8 +11,8 @@
  * 10Y-3A "Büyüme ve Risk" başlığında. Listede olmayan yeni bir seri son
  * gruba düşer ki ne özette ne bölümlerde görünmez kalsın.
  *
- * `anchor`: grubun ayrıntı bölümünün kimliği (29 Eylül). Özet kartı bir
- * `#çapa` bağlantısı; JavaScript kapalıyken de doğru bölüme iner. Dilden
+ * `anchor`: grubun ayrıntı bölümünün kimliği (29 Eylül). Özet kartı (29
+ * Kasım'dan beri kapaktaki dizin kartı, MacroBoard.tsx) bir `#çapa` bağlantısı; JavaScript kapalıyken de doğru bölüme iner. Dilden
  * bağımsız ve sabit ki paylaşılan bir `/makro#makro-enflasyon` iki dilde
  * aynı yere açılsın.
  */

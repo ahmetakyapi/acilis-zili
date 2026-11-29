@@ -1019,8 +1019,6 @@ const en: typeof tr = {
     capRankOf: "Of {n} Tracked Companies",
     capLeader: "Largest: {symbol} · {value}",
     capRankOfIndex: "Of {n} {index} Companies",
-    capLeaderSelfIndex: "Largest in the {index}",
-    capLeaderSelf: "Largest Tracked Company",
     capIndexShare: "{value} of the {index} Total",
     capTrackedShare: "{value} of the Tracked Total",
     capAbove: "{rank}. {symbol} · {value} Ahead",
@@ -1028,6 +1026,8 @@ const en: typeof tr = {
     capLens: "Zoom ×{n}",
     bandFromLow: "{value} Above the Low",
     bandFromHigh: "{value} Below the High",
+    bandAtLow: "At the 52-Week Low",
+    bandAtHigh: "At the 52-Week High",
     chapterValuation: "Valuation",
     chapterEarnings: "Earnings",
     chapterContext: "In Context",
@@ -1396,6 +1396,10 @@ const en: typeof tr = {
     constituentsLess: "Show Less",
     constituentsAll: "See All",
     indexSelect: "Choose Index",
+    /* 29 Nov 2026: single-selector tabbed cover (IndexCard.tsx). */
+    fundPage: "Fund Page",
+    fundOf: "Page of the fund tracking the {name} ({proxy})",
+    breadthScope: "{name} · {n} Companies",
     medianOf: "The middle value of {n} companies.",
     phoneSort: "Sort",
     phoneSortDesc: "High to low",
@@ -2173,6 +2177,8 @@ const en: typeof tr = {
     tableLastCloseNote: "Dashed lane: the percentage is from the last close and is left off today's scale.",
     tableScaleNote: "Full bar length for this theme: {day}.",
     sortBy: "Sort by {column}",
+    heroLead: "Strongest Theme",
+    heroLag: "Weakest Theme",
   },
   pairs: {
     eyebrow: "Head to Head",
@@ -2233,6 +2239,9 @@ const en: typeof tr = {
     stopVsCost: "Stop {dir} Your Cost",
     stopAboveCost: "Above",
     stopBelowCost: "Below",
+    /** Fold toggle (29 November): the toggle carries the count while folded. */
+    showMore: "{n} More Plans",
+    showFewer: "Show Fewer",
     note: "Levels come from the daily technical analysis and refresh with every edition; distances use the price in the positions table. Not investment advice.",
   },
   /* Stock screening (3 October) — rule-based elimination and fit score. */

@@ -147,8 +147,20 @@
    gömük sütunu) kap `--sig-flow:row` ve kolon sayısını yazar; telefonda
    rakam iki kolon, çubuk tek kutu. Çubuklar ayrı karoda da aynı ölçekte:
    dolgu genişliği yine grubun en büyüğüne göre. */
-.sig[data-scale="cover"] { height: auto; justify-content: flex-start; gap: 12px; }
-.sig[data-scale="cover"] .caption { font-size: 13px; color: var(--text-strong); }
+/* 29 Kasım 2026: kapak ızgara. Kap `--sig-cover-cols` yazarsa künye
+   çizimin SOLUNDA durur (manşetin geniş bandı, ≥1024); yazmazsa tek
+   kolon, künye üstte (eski düzen). Künye kapakta kırpılmaz, sarar.
+   `container`: akış dar kapta dikey zaman çizelgesine döner (aşağıda) —
+   kap genişliği kırılımla değil kabın kendisiyle ölçülüyor, çünkü aynı
+   çizim 1024'te hem ~940'lık bantta hem ~330'luk gömük sütunda duruyor. */
+.sig[data-scale="cover"] {
+  display: grid; height: auto;
+  grid-template-columns: var(--sig-cover-cols, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--sig-cover-gap, 12px);
+  container: sig / inline-size;
+}
+.sig[data-scale="cover"] .caption { overflow: visible; font-size: 13px; line-height: 1.4; color: var(--text-strong); white-space: normal; text-wrap: balance; }
 .sig[data-scale="cover"] :is(.stats, .bars) { display: grid; grid-auto-flow: var(--sig-flow, column); grid-auto-columns: minmax(0, 1fr); gap: 10px; }
 .sig[data-scale="cover"] .stats { grid-template-columns: var(--sig-stat-cols, none); }
 .sig[data-scale="cover"] .bars { grid-template-columns: var(--sig-bar-cols, none); }
@@ -160,7 +172,9 @@
   background: var(--sig-tile, var(--surface-sunken));
 }
 .sig[data-scale="cover"] .statValue { font-size: clamp(20px, 1.8vw, 24px); overflow: visible; white-space: normal; overflow-wrap: anywhere; }
-.sig[data-scale="cover"] .statNote { line-height: 1.45; color: var(--text-body); }
+/* Kapakta künye kırpılmaz (29 Kasım 2026: 360'ta iki satır kırpması
+   "Türbin Siparişlerinde Silinen Tutar"ı 17 piksel kesiyordu). */
+.sig[data-scale="cover"] .statNote { display: block; overflow: visible; line-height: 1.45; color: var(--text-body); }
 .sig[data-scale="cover"] .barRow {
   row-gap: 8px;
   padding: 14px 14px 16px;
@@ -179,15 +193,51 @@
 .sig[data-scale="cover"] .shiftValue { font-size: clamp(22px, 2.2vw, 28px); }
 .sig[data-scale="cover"] .shiftDelta { margin-left: 4px; }
 .sig[data-scale="cover"] .shiftLabels { white-space: normal; font-size: 13px; line-height: 1.45; }
-.sig[data-scale="cover"] .flowName { font-size: 14px; }
-.sig[data-scale="cover"] .line { box-sizing: border-box; height: 104px; }
-/* TELEFON: çubuklar ayrı karo değil, tek gömük kutuda satır (üç karo
+.sig[data-scale="cover"] .flowName { display: block; overflow: visible; font-size: 14px; line-height: 1.3; font-weight: 700; }
+/* Akışın kutusu kaptan: manşet bandında kutu yok (`--sig-flow-bg`
+   saydam), adımlar kartın yüzeyinde; gömük sütunda karo kalır. */
+.sig[data-scale="cover"] .flow { padding: var(--sig-flow-pad, 16px 18px); background: var(--sig-flow-bg, var(--sig-tile, var(--surface-sunken))); }
+.sig[data-scale="cover"] .flowStep { gap: 8px; }
+/* Adımın değeri: adın altında, gövde tonunda, sarar (kırpılmaz). */
+.flowNote { padding-right: 14px; font-size: 13px; line-height: 1.45; color: var(--text-body); overflow-wrap: anywhere; }
+.sig[data-scale="cover"] .flowStep > .flowName + .flowNote { margin-top: -6px; }
+/* DAR KAP: dikey zaman çizelgesi. Dört adım 300 piksellik satırda yan yana
+   ~75'er piksele iniyor, notlar dört-beş satıra kırılıyordu; dikeyde
+   halka solda, kulvar halkadan bir sonrakine iner, ad ve not sağda. Dikey
+   kulvarda `bar-fill` (yatay `scaleX`) anlamsız: dolgu tam, oynamaz. */
+@container sig (max-width: 519px) {
+  /* Ad ve not AYNI SATIRDA, iki hizalı sütun (`subgrid`): ilk denemede not
+     adın altındaydı ve dört adım 390'da 275 piksel tutuyordu; yan yana
+     sütunlarla bir tanım listesi gibi okunuyor. Ad sütunu en çok %42,
+     uzun ad kendi sütununda sarar. */
+  .sig[data-scale="cover"] .flow { display: grid; grid-template-columns: 20px fit-content(42%) minmax(0, 1fr); column-gap: 12px; }
+  .sig[data-scale="cover"] .flowStep { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: start; column-gap: 12px; row-gap: 0; }
+  .sig[data-scale="cover"] .flowRail { flex-direction: column; align-self: stretch; }
+  .sig[data-scale="cover"] .flowLane { flex: 1; width: 2px; height: auto; min-height: 8px; margin: 3px 0; }
+  .sig[data-scale="cover"] .flowFill { animation: none; }
+  .sig[data-scale="cover"] .flowName { padding-right: 0; line-height: 20px; }
+  .sig[data-scale="cover"] .flowStep > .flowName + .flowNote { margin-top: 0; }
+  .sig[data-scale="cover"] .flowNote { padding-right: 0; line-height: 20px; }
+  .sig[data-scale="cover"] .flowStep:not(:last-child) > :is(.flowName, .flowNote) { padding-bottom: 10px; }
+}
+.sig[data-scale="cover"] .line { box-sizing: border-box; height: var(--sig-cover-line-h, 104px); }
+/* Öncesi-sonrası tek karo: geniş bantta satırı boydan boya kaplayınca
+   değerler solda, karonun üçte ikisi boş kalıyordu (sahte veri 1440);
+   kap `--sig-solo-justify:start` yazarsa karo içeriği kadar. */
+.sig[data-scale="cover"] .shift { justify-self: var(--sig-solo-justify, stretch); }
+/* TELEFON (ve dar kap): çubuklar ayrı karo değil, tek gömük kutuda satır (üç karo
    üst üste 206 piksel tutuyordu, tek kutu 132; kapak 390'da 1112 → ölçüm
    MercekIndex.module.css sonunda). Rakamlar iki kolon; tek kalan satırı
    kaplar. */
-@media (max-width: 639px) {
+/* 29 Kasım 2026: kırılım değil KAP genişliği (`container: sig`). Aynı
+   sıkışık düzen kısa kadronun altına inen çizime de gerekiyor (≥1024'te
+   ~330-400 piksellik gömük sütun): üç çubuk karosu üst üste 455 piksele
+   çıkıp sütunu metinden 88 piksel uzatıyordu (sahte veri 1440). */
+@container sig (max-width: 519px) {
   .sig[data-scale="cover"] .stats { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sig[data-scale="cover"] .stats > :nth-child(odd):last-child { grid-column: 1 / -1; }
+  .sig[data-scale="cover"] .stat { padding: 12px 12px 10px; }
+  .sig[data-scale="cover"] .statValue { font-size: 20px; }
   .sig[data-scale="cover"] .bars {
     display: flex; gap: 10px;
     padding: 14px 14px 16px;

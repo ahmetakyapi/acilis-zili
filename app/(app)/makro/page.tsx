@@ -51,6 +51,9 @@ export const generateMetadata = pageMetadata({
 /**
  * Makro göstergeler: kapakta bütün serilerin özet ızgarası, altında grup
  * grup büyük grafikler (karar kaydı components/macro/MacroBoard.tsx).
+ * DEĞİŞTİ (29 Kasım, "Makro tekrarını azalt"): kapakta dört ölçü ve
+ * sayısız bölüm dizini; her göstergenin değeri bir kez, kendi bölümünün
+ * seçici kartında.
  * Değer büyük ve mono; ok yalnızca yönü söyler (düşüş kırmızı, yükseliş
  * accent mavi) — yeşil bilinçli olarak yok, çünkü enflasyonun düşmesi iyi,
  * istihdamın düşmesi kötüdür ve yeşil "iyi haber" demek olurdu.
@@ -365,8 +368,8 @@ export default async function MacroPage() {
     <MotionExperience className={styles.page}>
       <ScrollProgress />
       <MacroSelection board={board} labels={labels}>
-        {/* KAPAK: başlık, bütün göstergelerin özeti, dipte faiz ve
-            oynaklık. Grafikler aşağıda, grup grup (karar kaydı
+        {/* KAPAK: başlık, dört ölçü ve bölüm dizini (29 Kasım'a dek bütün
+            göstergelerin özet ızgarası), dipte faiz ve oynaklık. Grafikler aşağıda, grup grup (karar kaydı
             components/macro/MacroBoard.tsx başında). */}
         <div className={`${styles.hero} page-frame`}>
           <HeroAccent />
@@ -407,19 +410,14 @@ export default async function MacroPage() {
   );
 }
 
-/** Özetin yer tutucusu: başlık ve on bir kartın kutusu (CLS). */
-const SUMMARY_SKELETON_TILES = 11;
-
+/** Kapağın yer tutucusu: dört ölçü ve dizinin kutusu (CLS). 29 Kasım'a dek
+    on bir kartlık özet ızgarasınındı (`SUMMARY_SKELETON_TILES`); ızgara
+    bölümlere birleşti (karar kaydı components/macro/MacroBoard.tsx). */
 function SummarySkeleton() {
   return (
     <>
     <Skeleton className={styles.skLead} />
-    <div className={styles.summary} aria-hidden>
-      <Skeleton className={styles.skSummaryTitle} />
-      <div className={styles.summaryGrid}>
-        {Array.from({ length: SUMMARY_SKELETON_TILES }, (_, i) => <Skeleton key={i} className={styles.tileSkeleton} />)}
-      </div>
-    </div>
+    <Skeleton className={styles.skIndex} />
     </>
   );
 }
@@ -440,13 +438,8 @@ function SectionSkeleton() {
     <div className={styles.section}>
       <Skeleton className={styles.skHeading} />
       <div className={styles.stage}>
-        <Skeleton className={styles.skChips} />
-        <div className={`${styles.reading} ${styles.skReading}`}>
-          <div className={styles.readingMain}>
-            <Skeleton className={styles.skTitle} />
-            <Skeleton className={styles.skFigure} />
-          </div>
-        </div>
+        <Skeleton className={styles.skPicker} />
+        <Skeleton className={styles.skReading} />
         <Skeleton className={styles.skChart} />
         <Skeleton className={styles.skFoot} />
       </div>

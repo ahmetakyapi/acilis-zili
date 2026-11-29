@@ -47,7 +47,10 @@ export function EarningsVote({
   signInLabel,
   outcomeLine,
   locale,
+  prompt = false,
 }: {
+  /** Kart boyunda segmentin solunda soru ("Beklentiyi Geçer mi?"); geniş baş satırda. */
+  prompt?: boolean;
   view: VoteView;
   locale: Locale;
   signedIn: boolean;
@@ -119,27 +122,42 @@ export function EarningsVote({
           alt satır ve sağda seçim halkası. Seçili kart etkileşimin
           renginde (`--primary`), halka onay işaretiyle dolar. Hedef 64 px.
           Kart boyu (`card`) eski kompakt düğmede kalıyor. */}
-      {phase === "open" && signedIn && (
-        <div className={styles.choices} role="group" aria-label={labels.question.replace("{symbol}", view.symbol)}>
-          {(["beat", "miss"] as const).map((choice) =>
-            card ? (
+      {/* KART BOYU TEK SATIR SEGMENT (29 Kasım 2026, sahibinin sözü: "çok
+          karışık duruyor… böyle kompakt durması da önemli"). Takvim kartının
+          dibinde iki büyük düğme vardı (44 piksel, satır ~60 piksel; altı
+          kartlı günde altı çift): kartın en ağır bloğu oy düğmeleriydi.
+          Şimdi tek rayda iki yarım (28 piksel; telefonda dokunma alanı
+          `tap-44` ile 44), seçili yarım raydan öne çıkan hap (sitenin
+          segment dili). Baş satırda solunda soru (`prompt`). İşlev aynı:
+          aynı eylem, aynı `aria-pressed`, aynı bekleme ve hata. */}
+      {phase === "open" && signedIn && card && (
+        <div className={styles.cardLine}>
+          {prompt && <span className={styles.prompt}>{labels.title}</span>}
+          <div className={styles.segment} role="group" aria-label={labels.question.replace("{symbol}", view.symbol)}>
+            {(["beat", "miss"] as const).map((choice) => (
               <button
                 key={choice}
                 type="button"
-                className={styles.choice}
+                className={cn("tap-44", styles.seg)}
                 data-choice={choice}
                 aria-pressed={mine === choice}
                 aria-disabled={pending}
                 onClick={() => vote(choice)}
               >
                 {choice === "beat" ? (
-                  <CaretUp aria-hidden size={14} weight="bold" className={styles.up} />
+                  <CaretUp aria-hidden size={12} weight="bold" className={styles.up} />
                 ) : (
-                  <CaretDown aria-hidden size={14} weight="bold" className={styles.down} />
+                  <CaretDown aria-hidden size={12} weight="bold" className={styles.down} />
                 )}
                 {choice === "beat" ? labels.beat : labels.miss}
               </button>
-            ) : (
+            ))}
+          </div>
+        </div>
+      )}
+      {phase === "open" && signedIn && !card && (
+        <div className={styles.choices} role="group" aria-label={labels.question.replace("{symbol}", view.symbol)}>
+          {(["beat", "miss"] as const).map((choice) => (
               <button
                 key={choice}
                 type="button"
@@ -151,8 +169,7 @@ export function EarningsVote({
               >
                 <OptionBody choice={choice} labels={labels} />
               </button>
-            ),
-          )}
+          ))}
         </div>
       )}
 

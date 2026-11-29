@@ -229,6 +229,16 @@ export default async function EarningsPage(props: PageProps<"/bilancolar">) {
           tam çip; 1024'te üç, 390'da kaydırma. 390/1024/1440'ta yatay
           taşma ve kutudan taşan öğe 0.
 
+          KOMPAKT TUR (29 Kasım, sahibinin sözü, canlı 1440: "çok karışık
+          duruyor; logosuz şirketlere çok yer vermeyelim; daha görselliğe
+          önem vermemiz lazım; böyle kompakt durması da önemli"). Ufukta ve
+          gün listesinde kart/karo yalnız logolu (listede de büyük)
+          şirkete; "+N" küçük hap; oy tek satır segment. Gerekçeler
+          `EarningsHorizon.tsx`, `EarningsCalendar.tsx`, `EarningsVote.tsx`.
+          Ölçüldü (sahte veri, hafta sonu, oturumlu, TR): sayfa boyu 1440'ta
+          5055 → 4059, 1024'te 6549 → 5373, 768'de 7353 → 6162, 390'da
+          9870 → 8445, 360'ta 10153 → 8904; ufuk ızgarası 1440'ta 535 → 388.
+
           Önceki tur: SEKME ÇUBUĞU BAŞLIĞIN HEMEN ALTINDA. Kapak yoğunluk
           grafiğini ve öne çıkanları da taşıyordu: telefonda 735 piksel ve
           sekme çubuğu y=836'da, yani dört görünüm arasındaki geçiş ilk

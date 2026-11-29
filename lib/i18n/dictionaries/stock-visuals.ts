@@ -12,10 +12,12 @@ export const stockVisualsTr = {
   /** `{ek}` lib/scorecard.ts → trAblative ("'inden", "'sinden"). */
   peerAbove: "Sektörün %{p}{ek} Yüksek",
   peerBelow: "Sektörün %{p}{ek} Düşük",
+  /** Kahraman şeridin çentiğinin üstü (29 Kasım 2026). */
+  medianTag: "Medyan {v}",
   /** Ekran okuyucu: kulvarın tamamı tek cümlede. */
   peerAria: "{metric} {v}; sektör medyanı {m}, {n} şirketle karşılaştırıldı, {pos}.",
   peerNote:
-    "Kulvar aynı GICS sektöründeki {n} şirketin %5 ile %95 dilimi arası: koyu çentik sektör medyanı, çubuk medyandan şirketin değerine uzanır. Hisse Skor Kartı'yla aynı kaynak; sektör verisi olmayan ölçüde kulvar yok. Konum not değildir: yüksek ya da düşük olmak tek başına iyi ya da kötü demek değil.",
+    "Kulvar aynı GICS sektöründeki {n} şirketin %5 ile %95 dilimi arası: koyu çentik sektör medyanı (üstünde değeriyle yazılı), çubuk medyandan şirketin değerine uzanır. Hisse Skor Kartı'yla aynı kaynak; sektör verisi olmayan ölçüde kulvar yok. Konum not değildir: yüksek ya da düşük olmak tek başına iyi ya da kötü demek değil.",
 
   /* ---- Analist Görüşleri Nasıl Değişti ---- */
   shiftDown: "Al tarafının payı {m} ayda {d} puan azaldı: %{a}\u00a0→\u00a0%{b}.",
@@ -31,12 +33,25 @@ export const stockVisualsTr = {
   weightNote:
     "Şerit hissenin yatırımcının portföyündeki payı; ölçek listedeki en büyük pay ({max}). Pay, son 13F bildirimindeki uzun pozisyonların toplam değerine oranla.",
 
-  /* ---- Hareketli Ortalamalar: bir yıllık yol (10 Kasım 2026) ---- */
-  maPrice: "Fiyat",
+
+  /* ---- Hareketli Ortalamalar: tek cümlelik okuma (29 Kasım 2026) ---- */
+  maAboveAll: "Fiyat üç ortalamanın da üstünde.",
+  maBelowAll: "Fiyat üç ortalamanın da altında.",
+  /** `{list}`: "50 ve 100" — pencereler `maJoin` ile. */
+  maAbove: "Fiyat {list} günlük ortalamanın üstünde",
+  maBelow: "{list} günlüğün altında",
+  maBelowLead: "Fiyat {list} günlük ortalamanın altında",
+  maJoin: " ve ",
+  maSep: ", ",
 
   /* ---- Bölüm başlıklarının veri satırı (10 Kasım 2026) ---- */
-  dekValuation: "Al Yönünde {share} · {n} Analist",
-  dekEarnings: "Sonraki Rapor {date}",
+  /** Değerleme bölümünün satırı (29 Kasım 2026; gerekçe ChapterDeks.tsx). */
+  dekValuationAbove: "F/K Sektör Medyanının {p} Üstünde",
+  dekValuationBelow: "F/K Sektör Medyanının {p} Altında",
+  dekValuationEqual: "F/K Sektör Medyanıyla Aynı",
+  dekEarningsIn: "Sonraki Rapora {n} Gün",
+  dekEarningsTomorrow: "Sonraki Rapor Yarın",
+  dekEarningsToday: "Rapor Günü Bugün",
   dekHolders: "{n} Ünlü Yatırımcının Portföyünde",
   dekStories: "{n} Mercek Yazısı",
 
@@ -51,7 +66,7 @@ export const stockVisualsTr = {
   sliceTitle: "{name}: {score} Puan, Ağırlık %{w}",
   dialCaption: "Halkanın dilimleri kategoriler: boyu ağırlık, dolu kısmı puan.",
 
-  /* ---- Temel Göstergeler: kıyas şeridi ve künyeler (26 Kasım 2026, MetricGauge) ---- */
+  /* ---- Temel Göstergeler: sakin satırların künyeleri (26 Kasım 2026; şeritleri 29 Kasım'da kalktı) ---- */
   gaugeFwdBelow: "F/K'dan %{p} Düşük",
   gaugeFwdAbove: "F/K'dan %{p} Yüksek",
   gaugeFwdEqual: "F/K ile Aynı",
@@ -77,9 +92,10 @@ export const stockVisualsTr = {
 export const stockVisualsEn: typeof stockVisualsTr = {
   peerAbove: "Above {p}% of Sector",
   peerBelow: "Below {p}% of Sector",
+  medianTag: "Median {v}",
   peerAria: "{metric} {v}; sector median {m}, compared with {n} companies, {pos}.",
   peerNote:
-    "The lane spans the 5th to 95th percentile of {n} companies in the same GICS sector: the dark notch is the sector median and the bar runs from it to the company's value. Same source as the Stock Scorecard; measures without sector data get no lane. Position is not a grade: being high or low is not good or bad on its own.",
+    "The lane spans the 5th to 95th percentile of {n} companies in the same GICS sector: the dark notch is the sector median (its value written above) and the bar runs from it to the company's value. Same source as the Stock Scorecard; measures without sector data get no lane. Position is not a grade: being high or low is not good or bad on its own.",
 
   shiftDown: "The buy-side share fell {d} points in {m} months: {a}%\u00a0→\u00a0{b}%.",
   shiftUp: "The buy-side share rose {d} points in {m} months: {a}%\u00a0→\u00a0{b}%.",
@@ -92,10 +108,21 @@ export const stockVisualsEn: typeof stockVisualsTr = {
   weightNote:
     "The bar is the stock's share of the investor's portfolio; the scale is the largest share in the list ({max}). Share is relative to the total value of long positions in the latest 13F filing.",
 
-  maPrice: "Price",
 
-  dekValuation: "Buy Side {share} · {n} Analysts",
-  dekEarnings: "Next Report {date}",
+  maAboveAll: "Price is above all three averages.",
+  maBelowAll: "Price is below all three averages.",
+  maAbove: "Price is above the {list}-day average",
+  maBelow: "below the {list}-day",
+  maBelowLead: "Price is below the {list}-day average",
+  maJoin: " and ",
+  maSep: ", ",
+
+  dekValuationAbove: "P/E {p} Above the Sector Median",
+  dekValuationBelow: "P/E {p} Below the Sector Median",
+  dekValuationEqual: "P/E in Line With the Sector Median",
+  dekEarningsIn: "Next Report in {n} Days",
+  dekEarningsTomorrow: "Next Report Tomorrow",
+  dekEarningsToday: "Report Day Is Today",
   dekHolders: "Held by {n} Famous Investors",
   dekStories: "{n} Lens Stories",
 

@@ -35,130 +35,184 @@
      bekliyor, kaydırınca oynuyor.
    ========================================================================== */
 
+/* ==========================================================================
+   KAHRAMANLAR + KART IZGARASI (29 Kasım 2026, sahibinin isteği: "çok tek
+   düze… kartlar… bazıları öne çıkabilir"). Karar kaydı ThemeBoard.tsx →
+   "DEĞİŞTİ (29 Kasım…)". Eski eş boylu satırın kuralları (subgrid sütunları,
+   satır ::before tonu ve 3 piksellik sol im, uçta sayı `tip`, iki uç üye
+   sütunu, < 1200 / < 768 / < 640 katlama düzenleri) bu tarihte kalktı;
+   ölçümleri yukarıda "ÖLÇÜM 1–2", gerekçeleri ThemeBoard.tsx'te duruyor.
+   Ölçüm aşağıda "ÖLÇÜM 4".
+
+   Kart zemini nötr (satır vurgu zemini yok); yön yalnız kahramanın 3
+   piksellik tepe şeridinde, çubukta ve rakamda. Cevap ton + kenar (hover),
+   basışta 0,992; hareket yalnız okta. Derinlik tonla, gölge yalnız ipucunda.
+
+   ÖLÇÜM 4 (29 Kasım; gerçek sayfa + sahte sağlayıcı, on tema, seans içi
+   `2026-11-13T18:00Z` ve hafta sonu `2026-11-14T15:00Z`, iki tema rengi;
+   önce = 21ad375 aynı sahte veri, sonra = bu sürüm):
+   - Sayfa boyu 1440: 2.135 → 2.068 · 1024: 2.690 → 2.125 · 768: 2.990 →
+     2.777 · 390: 3.861 → 3.952 · 360: 3.905 → 4.073 (telefonda kahraman
+     mozaiği ve iki satıra inen uzun ad; sayfa kısa kalmak için değil
+     okunmak için).
+   - Kahramanlar 1440'ta 627 × 425 (iki kart AYNI boy, dip farkı 0), 1024'te
+     455 × 470 (0); 768 ve telefonda alt alta. Az üyeli mozaik (5 karo)
+     komşunun iki sırasına uzanıyor: 1024'te ilk turda ~110 piksel boşluk.
+   - Izgara: kart 1440/1024'te 137, 768/390'da 129 (360'ta iki satıra inen
+     adla 148); iki kolonun son kartının dibi arasındaki fark 0 (1440, 1024,
+     768). Satırda logo 2 küme → 1 küme.
+   - Kart dibinde logolarla yükselen/düşen arası en az: 1440 292 · 1024 120 ·
+     768 62 · 390 53 · 360 23 piksel (ilk tur 390'da 0, 360'ta çakışık).
+   - olc.mjs: yatay taşma 0, kırpılan metin 0, 12 pikselin altında yazı 0,
+     telefonda 44'ün altında hedef 0, kart dışına taşan öğe 0; tek ↕
+     taşma kapaktaki h1'in degrade imi (önceden de vardı, ortak
+     `DirectoryHeader`).
+   - Hareket (1440, hareket açık): 12 `bar-fill` (10 kart + kapakta 2),
+     137 `cellIn` (mozaik karoları + ısı hücreleri); en geç biten çubuk
+     5 × 40 + 700 = 900 ms, karo 10 × 40 + 200 = 600 ms; panoda opaklığı
+     0'dan başlayan 0; hareketi azaltanda çalışan 0.
+   ========================================================================== */
+
 .panel.panel { overflow:clip; }
 
-.board {
-  --pad:24px; --row-pad:20px; --line-a:28px; --line-b:32px; --line-gap:10px;
-  --tip-w:96px; --tip-gap:10px; --rl:0px; --rr:0px;
-  display:grid; column-gap:28px; padding-inline:var(--pad); border-top:1px solid var(--line);
-  grid-template-columns:[pos] 26px [id] max-content [stage] minmax(0,1fr) [ends] max-content [arrow] 16px;
+.board { display:grid; gap:16px; padding:20px 24px 24px; border-top:1px solid var(--line); }
+.heroes { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; }
+.grid { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; margin:0; padding:0; list-style:none; }
+.cell { display:grid; min-width:0; }
+@media(min-width:768px) {
+  .grid { grid-template-columns:repeat(2, minmax(0,1fr)); }
+  /* Tek kalan kart iki kolonu kaplar: iki kolonun dibi aynı hatta biter. */
+  .cell[data-wide] { grid-column:1 / -1; }
 }
-/* Sayı çubuğun ucunda: yalnız çubuk olan yanda yer ayrılır. */
-.board[data-neg] { --rl:calc(var(--tip-w) + var(--tip-gap)); }
-.board[data-pos] { --rr:calc(var(--tip-w) + var(--tip-gap)); }
-.head, .rows, .item, .row { display:grid; grid-column:1 / -1; grid-template-columns:subgrid; }
-.rows { margin:0; padding:0; list-style:none; }
+@media(min-width:1024px) { .heroes { grid-template-columns:repeat(2, minmax(0,1fr)); } }
 
-/* ---- Başlık ---- */
-.head { position:relative; align-items:center; height:36px; color:var(--text-body); font-size:12px; font-weight:600; }
-.head::before { content:""; position:absolute; inset:0 calc(var(--pad) * -1); background:var(--surface-sunken); box-shadow:inset 0 -1px var(--line); }
-.head > * { position:relative; }
-.headTheme { grid-column:id; }
-.headStage { grid-column:stage; }
-.headTrack { position:relative; display:block; height:16px; margin-inline:var(--rl) var(--rr); }
-.headZero { position:absolute; left:var(--zero); top:0; translate:-50% 0; color:var(--text-muted); font-weight:400; line-height:16px; }
-.headEnds { grid-column:ends; }
-
-/* ---- Satır ---- */
-.row { position:relative; align-items:start; padding-block:var(--row-pad); color:inherit; isolation:isolate; }
-/* Ton, üst hairline ve sol kenardaki 3 piksellik im tek katmanda: satır
-   panelin dolgusunun DIŞINA, kenardan kenara uzar. */
-.row::before {
-  content:""; position:absolute; inset:0 calc(var(--pad) * -1); z-index:-2;
-  box-shadow:inset 0 1px var(--line-soft); transition:background-color .18s var(--ease-brand);
+/* ---- Ortak: sıra rozeti, sayaçlar, eksen çubuğu ---- */
+.rank {
+  display:inline-flex; align-items:center; justify-content:center; flex:none; min-width:30px; height:24px; padding:0 6px;
+  border-radius:7px; background:var(--surface-sunken); color:var(--text-body); font-family:var(--font-mono); font-size:12px; font-weight:600;
 }
-.item:first-child .row::before { box-shadow:none; }
-/* Uç temaların yıkaması KALKTI (28 Kasım, Görsel Tur 7): 01'in yeşil, son
-   satırın kırmızı zemini "satır vurgu zemini yok" kuralına (arayuz.md →
-   Yoğunluk ve tekrar) takılıyordu; uçları sıra ve çubuğun yönü söylüyor. */
-.row:focus-visible { outline:2px solid var(--line-focus); outline-offset:-2px; border-radius:6px; }
-@media(hover:hover) {
-  .row:hover::before { background:var(--primary-tint); box-shadow:inset 0 1px var(--line-soft), inset 3px 0 var(--primary); }
-  .item:first-child .row:hover::before { box-shadow:inset 3px 0 var(--primary); }
-  .row:hover .name { color:var(--primary-ink); }
-  .row:hover .arrow { transform:translate(2px,-2px); }
-}
-.row:active::before { background:var(--primary-tint); }
+.counts { display:inline-flex; align-items:center; gap:14px; font-size:14px; line-height:1; white-space:nowrap; }
+.counts > span { display:inline-flex; align-items:center; gap:4px; }
+.counts > span[data-tone="up"] { color:var(--up); }
+.counts > span[data-tone="down"] { color:var(--down); }
+.counts b { font-size:15px; font-weight:700; }
+/* Kulvar tam genişlik (5), çubuk sıfırdan medyana (kart 8, kahraman 12),
+   sıfır çentiği ikincil ton. Bütün kartlarda sıfır aynı oranda: --zero
+   panonun kökünde (`boardAxis`). Kademe en çok 5 × --step. */
+.lane { flex:none; width:100%; }
+.lane[data-hero] { --bar-h:12px; }
+.bar { min-width:4px; animation-delay:calc(min(var(--i, 0), 5) * var(--step)); }
 
-.pos { grid-column:pos; color:var(--text-muted); font-family:var(--font-mono); font-size:12px; line-height:var(--line-a); }
-.id { grid-column:id; display:flex; flex-direction:column; gap:var(--line-gap); min-width:0; }
-/* Ad 22/700: sabah 16 puntoydu ("şirketlerin adı ve logolar az daha
-   büyüyebilir" — sahibi, 10 Kasım). */
-.name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text-strong); font-size:22px; line-height:var(--line-a); font-weight:700; letter-spacing:-.02em; transition:color .18s var(--ease-brand); }
-.logos { display:flex; align-items:center; gap:6px; height:var(--line-b); }
-.logoGhost { width:32px; height:32px; border-radius:8px; }
-.more { display:inline-flex; align-items:center; justify-content:center; min-width:32px; height:32px; padding:0 7px; border-radius:8px; background:var(--surface-sunken); color:var(--text-body); font-size:13px; font-weight:600; }
-.fig { display:none; }
-
-/* ---- Sahne: medyan çubuğu + üye ısı şeridi ---- */
-.stage { grid-column:stage; display:grid; grid-template-rows:var(--line-a) var(--line-b); row-gap:var(--line-gap); min-width:0; }
-.track { position:relative; display:block; margin-inline:var(--rl) var(--rr); }
-/* Sıfır çizgisi satırın boyunca: on satırda tek, kesintisiz eksen. Isı
-   karoları opak, çizgi arkalarından geçer. */
-.board[data-axis] .track::before {
-  content:""; position:absolute; z-index:-1; left:var(--zero); width:1px; margin-left:-.5px; background:var(--line-strong);
-  top:calc(var(--row-pad) * -1); bottom:calc((var(--line-gap) + var(--line-b) + var(--row-pad)) * -1);
+/* ---- Kahraman ---- */
+.hero {
+  --strip:var(--flat);
+  position:relative; display:flex; flex-direction:column; min-width:0; padding:24px 26px 20px; box-shadow:inset 0 3px var(--strip);
+  border:1px solid var(--line); border-radius:var(--radius-panel); background:var(--surface); color:inherit; isolation:isolate;
+  transition:background-color .18s var(--ease-brand), border-color .18s var(--ease-brand), transform .2s var(--ease-brand);
 }
-/* Kalın yatay çubuk: 14 piksel (ortak ölçü 8; sahibi burada bilerek daha
-   uzun ve kalın istedi). Sıfıra dayanan uç düz, dış uç yuvarlak. Kulvar
-   yok: sayı çubuğun ucunda duruyor, altından kulvar geçerdi. */
-.bar { position:absolute; top:calc(50% - 7px); height:14px; min-width:4px; border-radius:0 999px 999px 0; background:var(--flat); animation-delay:calc(min(var(--i, 0), 5) * var(--step)); }
-.bar[data-tone="up"] { background:var(--up); }
-.bar[data-tone="down"] { background:var(--down); border-radius:999px 0 0 999px; transform-origin:right center; }
-.tip { position:absolute; top:0; font-size:22px; line-height:var(--line-a); font-weight:700; letter-spacing:-.03em; white-space:nowrap; }
-/* Yedek ve ölçek dışı tema: yalnız kulvar. */
-.lane { position:absolute; left:0; right:0; top:calc(50% - 2.5px); height:var(--lane-h,5px); border-radius:999px; background:var(--line-soft); }
-
-.heat { display:flex; align-self:center; gap:2px; height:18px; min-width:0; }
-/* Logolu karo (11 Kasım): şerit 18 → 30 piksel, karo logoyu ortalıyor;
-   logo 22'lik karo, kendi zemini ve kıl halkasıyla tonlu karonun üstünde
-   okunur. Kap 480'in altında ya da üye 26'dan çoksa (karo < ~20 piksel)
-   logo gizli, şerit eski 18 pikseline döner. */
-.stage { container:heat / inline-size; }
-.cellLogo { display:none; }
-@container heat (min-width:480px) {
-  .heat:not([data-dense]) { height:30px; gap:3px; }
-  .heat:not([data-dense]) .cell { display:grid; place-items:center; min-width:24px; border-radius:6px; }
-  .heat:not([data-dense]) .cellLogo { display:block; width:20px; height:20px; box-shadow:0 0 0 1.5px var(--premium-surface); }
+/* Yönün 3 piksellik tepe şeridi (bilanço, teknik ve risk kartlarının dili).
+   İç gölgeyle çizilir: yarıçapı izler ve kartta `overflow:hidden` gerekmez
+   (mozaiğin üst sıradaki karo ipucu kartın tepesinden taşabilsin). */
+.hero[data-tone="up"] { --strip:var(--up); }
+.hero[data-tone="down"] { --strip:var(--down); }
+.heroTop { display:flex; align-items:center; gap:10px; min-height:24px; }
+.kicker { color:var(--text-body); font-size:13px; font-weight:600; line-height:1.2; }
+.kickerGhost { width:110px; height:14px; border-radius:6px; }
+.arrow { flex:none; margin-left:auto; color:var(--primary); transition:transform .2s var(--ease-brand); }
+.heroName {
+  margin-top:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  color:var(--text-strong); font-size:28px; font-weight:700; line-height:1.15; letter-spacing:-.02em; transition:color .18s var(--ease-brand);
 }
+/* Tek cümle iki satırda kesilir; boy sabit (iki satır) ki iki kahraman aynı
+   hatta ilerlesin. */
+.heroDek {
+  display:-webkit-box; height:calc(2 * 1.45em); margin-top:6px; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2;
+  color:var(--text-body); font-size:14px; line-height:1.45;
+}
+.heroFigureRow { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:8px 16px; margin:18px 0 14px; }
+.heroFigure { font-size:48px; font-weight:700; line-height:1; letter-spacing:-.03em; white-space:nowrap; }
+.hero .counts { gap:16px; padding-bottom:5px; }
+.hero .counts b { font-size:18px; }
+
+/* Logolu üye mozaiği: her üye kendi ısı tonunda bir karo, ortasında logosu
+   (11 Kasım "yeşil kırmızı yerlere logo" isteği burada yaşıyor). Karo 40,
+   logo 24; az üyeli (≤ 8) temada karo 52, logo 32. */
+.mosaic { display:flex; flex-wrap:wrap; gap:5px; margin:20px 0 18px; }
+.tile {
+  position:relative; display:grid; place-items:center; width:40px; height:40px; border-radius:10px; background:var(--line); font-style:normal;
+  animation:cellIn var(--mark) var(--ease-brand) both; animation-delay:calc(var(--k, 0) * var(--step));
+}
+.tileLogo.tileLogo { width:24px; height:24px; box-shadow:0 0 0 1.5px var(--premium-surface); }
+.mosaic[data-size="l"] .tile { border-radius:12px; }
+.mosaic[data-size="l"] .tileLogo.tileLogo { width:32px; height:32px; }
+/* Az üyeli mozaik: karolar sırayı doldurur ve kartın kalan boyuna uzar
+   (komşu kahramanın dibiyle aynı hat); yüzde kendi zemininde bir hapta,
+   ısı tonunun üstünde iki temada okunur. */
+.mosaic[data-size="l"] { flex:1 1 auto; flex-wrap:nowrap; align-items:stretch; }
+.mosaic[data-size="l"] .tile { flex:1 1 0; width:auto; height:auto; min-height:76px; align-content:center; gap:7px; }
+.tilePct { padding:2px 6px; border-radius:6px; background:var(--premium-surface); color:var(--text-strong); font-size:12px; font-weight:700; line-height:1.3; white-space:nowrap; }
+.tile[data-tone="none"] { background:var(--surface-sunken); box-shadow:inset 0 0 0 1px var(--line); }
+.tileGhost { width:40px; height:40px; border-radius:10px; }
+.heroFoot { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; margin-top:auto; padding-top:16px; border-top:1px solid var(--line-soft); }
+.label { color:var(--text-muted); font-size:12px; font-weight:600; line-height:1.3; }
+.featured { display:inline-flex; align-items:center; gap:10px; min-width:0; }
+.featuredSymbol { color:var(--text-strong); font-size:15px; font-weight:700; }
+.featuredPct { font-size:18px; font-weight:700; letter-spacing:-.02em; }
+
+/* ---- Izgara kartı ---- */
+.card {
+  display:flex; flex-direction:column; gap:12px; min-width:0; padding:16px 18px; border:1px solid var(--line); border-radius:14px; color:inherit;
+  transition:background-color .18s var(--ease-brand), border-color .18s var(--ease-brand), transform .2s var(--ease-brand);
+}
+.cardHead { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; column-gap:12px; }
+/* Küçük kart başlığı: ortak ölçü 14/700'ün üstünde, 18 — kartın kimliği ad. */
+.cardName { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text-strong); font-size:18px; font-weight:700; line-height:1.25; letter-spacing:-.01em; transition:color .18s var(--ease-brand); }
+.cardFigure { font-size:22px; font-weight:700; line-height:1.1; letter-spacing:-.03em; white-space:nowrap; }
+/* Renk yalnız ısı şeridi (logosuz, 10 piksel): üye üye, zayıftan güçlüye;
+   kırmızı ile yeşil bloğun sınırı oranın kendisi. */
+.heat { display:flex; gap:2px; height:10px; min-width:0; }
 .heatLane { flex:1; border-radius:4px; background:var(--line-soft); }
-/* Renk: ısı haritasının kademeleri (eşikler `heatOf`: 0 · 0,5 · 1,5 · 3
-   puan; en koyu kademe globals `--heat-deep-*`). ARA KADEMELER HARİTADAN
-   KOYU (%28 / 46 / 66; haritada `--heat-mix-*` = %14 / 30 / 50, koyu temada
-   %12 / 26 / 40): 18 piksellik karoda haritanın tonu zeminden ayrışmıyordu
-   (koyu temada şerit tek renk bant gibi, ilk tur görüntüsü). Haritada alan
-   büyük ve üstünde yazı var; burada karo yalnız renk. */
-.cell { position:relative; flex:1 1 0; min-width:2px; border-radius:3px; background:var(--line); font-style:normal; animation:cellIn var(--mark) var(--ease-brand) both; animation-delay:calc(var(--k, 0) * var(--step)); }
-.cell[data-tone="up"] { --tone:var(--up); --deep:var(--heat-deep-up); }
-.cell[data-tone="down"] { --tone:var(--down); --deep:var(--heat-deep-down); }
-.cell[data-level="1"] { background:color-mix(in oklab, var(--tone) 28%, var(--premium-surface)); }
-.cell[data-level="2"] { background:color-mix(in oklab, var(--tone) 46%, var(--premium-surface)); }
-.cell[data-level="3"] { background:color-mix(in oklab, var(--tone) 66%, var(--premium-surface)); }
-.cell[data-level="4"] { background:var(--deep); }
-.cell[data-tone="none"] { background:transparent; box-shadow:inset 0 0 0 1px var(--line); }
+.heatCell {
+  position:relative; flex:1 1 0; min-width:2px; border-radius:3px; background:var(--line); font-style:normal;
+  animation:cellIn var(--mark) var(--ease-brand) both; animation-delay:calc(var(--k, 0) * var(--step));
+}
+.cardFoot { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:auto; }
+.logos { display:flex; align-items:center; gap:6px; min-width:0; }
+.logo.logo, .logoGhost { width:28px; height:28px; border-radius:7px; }
+.more { display:inline-flex; align-items:center; justify-content:center; min-width:28px; height:28px; padding:0 6px; border-radius:7px; background:var(--surface-sunken); color:var(--text-body); font-size:12px; font-weight:600; }
+.more.morePhone { display:none; }
+
+/* ---- Isı tonları (karo ve şerit ortak) ----
+   Eşikler `heatOf`: 0 · 0,5 · 1,5 · 3 puan; en koyu kademe globals
+   `--heat-deep-*`. ARA KADEMELER HARİTADAN KOYU (%28 / 46 / 66; haritada
+   `--heat-mix-*` = %14 / 30 / 50, koyu temada %12 / 26 / 40): küçük karoda
+   haritanın tonu zeminden ayrışmıyordu (10 Kasım, koyu temada şerit tek
+   renk bant gibi). Haritada alan büyük ve üstünde yazı var; burada karo
+   yalnız renk ya da logo. */
+:is(.tile, .heatCell)[data-tone="up"] { --tone:var(--up); --deep:var(--heat-deep-up); }
+:is(.tile, .heatCell)[data-tone="down"] { --tone:var(--down); --deep:var(--heat-deep-down); }
+:is(.tile, .heatCell)[data-level="1"] { background:color-mix(in oklab, var(--tone) 28%, var(--premium-surface)); }
+:is(.tile, .heatCell)[data-level="2"] { background:color-mix(in oklab, var(--tone) 46%, var(--premium-surface)); }
+:is(.tile, .heatCell)[data-level="3"] { background:color-mix(in oklab, var(--tone) 66%, var(--premium-surface)); }
+:is(.tile, .heatCell)[data-level="4"] { background:var(--deep); }
+.heatCell[data-tone="none"] { background:transparent; box-shadow:inset 0 0 0 1px var(--line); }
 /* Karolar soldan sağa tonlanır; opaklık 0'dan başlamaz. */
 @keyframes cellIn { from { opacity:.25; } }
+
+/* ---- Etkileşim ---- */
 @media(hover:hover) {
-  .cell[data-tip]:hover { z-index:3; outline:2px solid var(--text-strong); outline-offset:1px; }
-  .cell[data-tip]:hover::after {
+  .hero:hover, .card:hover { background:var(--primary-tint); border-color:var(--primary-faint); }
+  .hero:hover .heroName, .card:hover .cardName { color:var(--primary-ink); }
+  .hero:hover .arrow { transform:translate(2px,-2px); }
+  :is(.tile, .heatCell)[data-tip]:hover { z-index:3; outline:2px solid var(--text-strong); outline-offset:1px; }
+  :is(.tile, .heatCell)[data-tip]:hover::after {
     content:attr(data-tip); position:absolute; left:50%; bottom:calc(100% + 9px); translate:-50% 0; padding:5px 9px; border-radius:8px;
     background:var(--text-strong); color:var(--premium-surface); box-shadow:var(--shadow-floating);
     font-size:12px; font-weight:600; line-height:1.3; white-space:nowrap; pointer-events:none;
   }
 }
-
-/* ---- Uçlar: yön sayısı + o yönün en uç üyesi ---- */
-.headEnds, .ends { min-width:0; }
-.ends { grid-column:ends; display:grid; grid-template-rows:var(--line-a) var(--line-b); row-gap:var(--line-gap); }
-.end { display:grid; grid-template-columns:38px auto; align-items:center; column-gap:12px; font-size:14px; line-height:1.2; }
-.endCount { display:inline-flex; align-items:center; gap:4px; }
-.endCount b { font-size:15px; font-weight:700; }
-.end[data-tone="up"] .endCount { color:var(--up); }
-.end[data-tone="down"] .endCount { color:var(--down); }
-.endMember { display:grid; grid-template-columns:22px 5.6ch 7.4ch; align-items:center; column-gap:8px; }
-.endSymbol { color:var(--text-strong); font-weight:700; }
-.endPct { font-weight:700; text-align:right; }
-.arrow { grid-column:arrow; margin-top:6px; color:var(--primary); transition:transform .2s var(--ease-brand); }
+.hero:active, .card:active { transform:scale(.992); }
+.hero:focus-visible, .card:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }
 
 /* ---- Künye ---- */
 .legend { display:flex; flex-wrap:wrap; align-items:center; gap:6px 18px; margin:0; padding:11px 24px 12px; border-top:1px solid var(--line-soft); color:var(--text-muted); font-size:12px; line-height:1.5; }
@@ -174,61 +228,54 @@
 .keyHeat > i[data-l="-2"] { background:color-mix(in oklab, var(--down) 46%, var(--premium-surface)); }
 .keyHeat > i[data-l="-4"] { background:var(--heat-deep-down); }
 
-@media(prefers-reduced-motion:reduce) { .row::before, .name, .arrow { transition:none; } .row:hover .arrow { transform:none; } .cell { animation:none; } }
+@media(prefers-reduced-motion:reduce) {
+  .hero, .card, .heroName, .cardName, .arrow { transition:none; }
+  .hero:hover .arrow { transform:none; }
+  .tile, .heatCell { animation:none; }
+}
 
-/* ---- < 1200: satır katlanır ----
-   Dört sütunda sahneye 1024'te ~310 piksel kalıyordu (uç sayıları için
-   ayrılan yerle çubuğa 100). Burada ad ve medyan üstte, çubuk ve ısı
-   şeridi tam genişlikte, logolar ve uç üyeler altta. Sayı çubuğun ucunda
-   değil adın hizasında (çubuk bütün genişliği kullanır). */
-@media(max-width:1199px) {
-  .board, .board[data-neg], .board[data-pos] { --pad:20px; --row-pad:18px; --line-b:28px; --rl:0px; --rr:0px; display:block; }
-  .head { display:none; }
-  .rows, .item { display:block; }
-  .row {
-    grid-template-columns:24px minmax(0,1fr) auto 16px; column-gap:10px; row-gap:12px; align-items:center;
-    grid-template-areas:"pos name fig arrow" "stage stage stage stage" "foot foot foot foot";
-  }
-  .id { display:contents; }
-  .pos { grid-area:pos; }
-  .name { grid-area:name; }
-  .fig { grid-area:fig; display:block; font-size:22px; line-height:var(--line-a); font-weight:700; letter-spacing:-.03em; white-space:nowrap; }
-  .arrow { grid-area:arrow; margin-top:0; }
-  .tip { display:none; }
-  /* Isı şeridi logolu kapta 30 piksel (aşağıdaki kapsayıcı sorgusu): sabit
-     18'lik satır onu 6 piksel taşırıyordu (1024/768, olc.mjs, 28 Kasım). */
-  .stage { grid-area:stage; grid-template-rows:14px auto; row-gap:8px; }
-  .bar { top:0; }
-  .board[data-axis] .track::before { top:-4px; bottom:-30px; }
-  @container heat (min-width:480px) { .board[data-axis] .track::before { bottom:-42px; } }
-  /* Logolar ve uçlar AYNI hücrede, biri solda biri sağda: uçları ayrı
-     sütuna koymak `auto` sütunu 380 piksele açıp medyanı satırın ortasına
-     itiyordu (1024, ilk tur görüntüsü). */
-  .logos { grid-area:foot; justify-self:start; }
-  .logo.logo, .logoGhost { width:28px; height:28px; }
-  .more { min-width:28px; height:28px; }
-  .ends { grid-area:foot; justify-self:end; grid-template-rows:none; grid-auto-flow:column; column-gap:22px; row-gap:0; }
-  .end { grid-template-columns:auto auto; column-gap:8px; }
-  .legend { padding-inline:20px; }
+/* ---- 768–1023: iki kolonlu ızgarada kart dar (~330) ---- */
+@media(min-width:768px) and (max-width:1023px) {
+  .cardName { font-size:16px; }
+  .cardFigure { font-size:20px; }
+  .card { padding:14px 16px; }
 }
-/* ---- < 768: logolar ve uçlar ayrı katlarda; telefonda ok çıkar ----
-   390'da ok ve aralığıyla "Kilo İlaçları (GLP-1)" 20 puntoda kesiliyordu
-   (ilk tur görüntüsü); satırın tamamı bağlantı, ok orada yer tutmuyor. */
-@media(max-width:767px) {
-  .row { grid-template-areas:"pos name fig arrow" "stage stage stage stage" "logos logos logos logos" "ends ends ends ends"; }
-  .logos { grid-area:logos; }
-  .ends { grid-area:ends; justify-self:stretch; justify-content:space-between; column-gap:10px; }
+/* ---- < 1024: dar kart (768–1023 iki kolon ~330, telefon tek kolon) ----
+   Beş logo, 24 piksel ve kendi "+N"i: altı 28'lik logo + "+14" ile
+   yükselen/düşen sayısı 768'de ve 390'da birbirine değiyordu (ilk tur
+   görüntüsü; 360'ta "+16↑ 7" bitişik). */
+@media(max-width:1023px) {
+  .cardFoot { gap:10px; }
+  .logos { gap:4px; }
+  .logos > :nth-child(n+6):not(.more) { display:none; }
+  .logos > .more:not(.morePhone) { display:none; }
+  .logos > .more.morePhone { display:inline-flex; }
+  .logo.logo, .logoGhost { width:24px; height:24px; border-radius:6px; }
+  .more { min-width:26px; height:24px; padding:0 5px; }
 }
+/* ---- < 640: telefon ---- */
 @media(max-width:639px) {
-  .board, .board[data-neg], .board[data-pos] { --pad:16px; }
-  .row { grid-template-columns:22px minmax(0,1fr) auto; grid-template-areas:"pos name fig" "stage stage stage" "logos logos logos" "ends ends ends"; }
-  .arrow { display:none; }
-  .name, .fig { font-size:20px; }
-  .endLogo.endLogo { display:none; }
-  /* 360'ta "↓ 14 LRCX −%1,42" kutusundan 6 piksel taşıyordu (olc.mjs, 28
-     Kasım): sayı sütunu içeriği kadar, aralıklar 6. */
-  .end { grid-template-columns:auto auto; column-gap:6px; }
-  .endMember { grid-template-columns:auto auto; column-gap:6px; }
+  .board { gap:12px; padding:16px 16px 18px; }
+  .heroes { gap:12px; }
+  .hero { padding:20px 18px 16px; }
+  .heroName { margin-top:12px; font-size:24px; }
+  .heroFigure { font-size:40px; }
+  .mosaic { gap:4px; margin:16px 0 14px; }
+  .tile, .tileGhost { width:36px; height:36px; border-radius:9px; }
+  .tileLogo.tileLogo { width:22px; height:22px; }
+  /* Telefonda kahramanlar alt alta (denge sorusu yok): az üyeli mozaik
+     yeniden kare karolu sıra, yüzde hapı düşer (52 piksellik karoya
+     "+%1,08" sığmıyor; yüzde karonun ipucunda ve öne çıkan üyede). */
+  .mosaic[data-size="l"] { flex:none; flex-wrap:wrap; }
+  .mosaic[data-size="l"] .tile { flex:none; width:46px; height:46px; min-height:0; }
+  .mosaic[data-size="l"] .tileLogo.tileLogo { width:28px; height:28px; }
+  .tilePct { display:none; }
+  .counts { gap:10px; }
+  .card { padding:14px 16px; }
+  /* Tek kolonda kart boyu komşuya bağlı değil: uzun ad ("Elektrik ve
+     Nükleer", 360'ta 124 piksele düşüyordu) iki satıra iner, kesilmez. */
+  .cardName { display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2; white-space:normal; font-size:17px; }
+  .cardFigure { font-size:20px; }
   .legend { padding-inline:16px; }
 }
 

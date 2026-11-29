@@ -1508,6 +1508,45 @@
   text-decoration: underline;
 }
 
+/* Katlama (29 Kasım; gerekçe ve eşikler PortfolioTechnical.tsx). Anahtar
+   pozisyon listesinin `.foldPositions`ı; kırılım burada ızgaranınki (900),
+   pozisyonlarınki (760) değil: 760–899 arasında Teknik Plan tek sütun. */
+.techGrid[data-folded] > [data-fold="all"] {
+  display: none;
+}
+
+@media (max-width: 899px) {
+  .techGrid[data-folded] > [data-fold="narrow"] {
+    display: none;
+  }
+}
+
+.techFoldNarrow {
+  display: none;
+}
+
+@media (max-width: 899px) {
+  .techFoldWide {
+    display: none;
+  }
+
+  .techFoldNarrow {
+    display: inline;
+  }
+
+  /* 3–4 plan: tek sütunda katlı, başlık sayacı yalnız iki sütunda. */
+  .techMetaWide {
+    display: none;
+  }
+}
+
+/* İki sütunda katlanan kart yoksa (3–4 plan) anahtar yalnız tek sütunda. */
+@media (min-width: 900px) {
+  .foldPositions[data-tech-wide-empty] {
+    display: none;
+  }
+}
+
 /* ---- Sıra şeridi (2 Ekim) ----
    Hangi sıranın geçerli olduğu solda, tek denetim sağda. Düzenleme sırasında
    şerit başlığın altına YAPIŞIYOR: telefonda beş kartlık liste ekranı

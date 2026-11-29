@@ -82,6 +82,13 @@ export const generateMetadata = pageMetadata({
  * compact`): başlık, tek cümle ve Paylaş solda; sağda tek özet — temaların
  * yönü (oran çubuğu) ve iki uç arasındaki fark. İki uç kutusu KALKTI.
  * Ölçüm ThemeBoard.module.css → "ÖLÇÜM 3".
+ *
+ * DEĞİŞTİ (29 Kasım, sahibinin isteği: "çok tek düze… kartlar… bazıları
+ * öne çıkabilir"). Gövdedeki on eş satır, iki kahraman kart (en güçlü ve
+ * en zayıf tema) ile iki kolonlu kart ızgarasına döndü; kapak aynı kaldı
+ * (küçük oran çubuğu kahramanlarla yarışmıyor, panonun söylemediği tek
+ * şeyi, kaç temanın artıda olduğunu söylüyor). Karar kaydı ThemeBoard.tsx,
+ * ölçüm ThemeBoard.module.css → "ÖLÇÜM 4".
  */
 export default async function ThemesIndexPage() {
   const { locale, t } = await getI18n();
@@ -264,9 +271,22 @@ async function LiveBoard({ locale, t }: { locale: Locale; t: Dictionary }) {
       <ThemeBoard board={board} basis={scaleBasis} locale={locale} t={t} />
       {/* Kart kaydı yalnızca GÖRÜNEN logolar için (satır başına en çok yedi:
           altı logo, tam bir fazla üye varsa "+1" yerine onun logosu —
-          ThemeBoard → ROW_LOGOS); fiyat panonun kendi paketinden. */}
+          ThemeBoard → ROW_LOGOS); fiyat panonun kendi paketinden.
+          29 Kasım: kahramanın öne çıkan üyesi (temanın en güçlü ya da en
+          zayıf üyesi) ilk yedinin dışında olabilir; her temanın iki uç
+          üyesi de kayda girer. Mozaik karoları kart açmaz (ipucu taşır). */}
       <CompanyCards
-        symbols={[...new Set(board.cards.flatMap((card) => card.members.slice(0, 7).map((member) => member.symbol)))]}
+        symbols={[
+          ...new Set(
+            board.cards.flatMap((card) => {
+              const byChange = [...card.points].sort((a, b) => a.change - b.change);
+              return [
+                ...card.members.slice(0, 7).map((member) => member.symbol),
+                ...[byChange[0], byChange[byChange.length - 1]].flatMap((point) => (point ? [point.symbol] : [])),
+              ];
+            }),
+          ),
+        ]}
         quotes={quotesResult.ok ? quotesResult.data : null}
         stale={quotesResult.ok && Boolean(quotesResult.stale)}
         names={names}
