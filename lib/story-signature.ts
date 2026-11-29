@@ -10,7 +10,7 @@ import type { Block } from "@/components/article/parse-blocks";
    bloklardan birini minyatür olarak çiziyor — yazının kendi verisi, süs değil.
 
    ÖNCELİK SIRAYLA, GÖVDEDEKİ SIRAYLA DEĞİL: akis > oncesi > bar > sayilar >
-   grafik. Gerekçe ayırt ediciliği: canlı arşivde (322 satır, 24 Ekim)
+   grafik (akış yalnız adımları notluysa — `flowCarriesData`, 29 Kasım 2026). Gerekçe ayırt ediciliği: canlı arşivde (322 satır, 24 Ekim)
    `sayilar` ve `grafik` HER yazıda var, `bar` 196'sında, `oncesi` 94'ünde,
    `akis` 68'inde. Nadir blok yazıyı en iyi ayıran blok; her yazıda olan
    rakam şeridi ancak başka bir şey yoksa imza. Ana sayfanın Mercek kartı
@@ -42,10 +42,26 @@ export const SIGNATURE_MAX_ITEMS: Record<Exclude<SignatureKind, "shift" | "chart
   stats: 2,
 };
 
+/**
+ * Akış ancak adımları DEĞER taşıyorsa imza (29 Kasım 2026, sahibinin sözü:
+ * "daha kompakt daha görsel ve gerçekten işlevsel durmalı"). Canlı manşette
+ * "Flaştan GPU Belleğine" dört numaralı nokta ve dört addan ibaretti (SSD →
+ * Sunucu → Raf → Kullanım); yazıdaki notlar ("Kioxia XD8 · 7,68 TB", "18
+ * sunucu · 1,1 PB") minyatüre hiç inmiyordu ve kapakta ~170 piksellik bant
+ * hiçbir şey söylemiyordu. Kural: minyatürün çizdiği her adımın notu olmalı;
+ * yoksa akış atlanır ve sıradaki tür (öncesi, çubuk, rakam) seçilir, yani
+ * notsuz akış artık rakam taşıyan bir bloğa yer açıyor (kalıp çeşitliliği).
+ */
+function flowCarriesData(block: Extract<SignatureBlock, { kind: "flow" }>): boolean {
+  const shown = block.items.slice(0, SIGNATURE_MAX_ITEMS.flow);
+  return shown.length > 1 && shown.every((item) => item.note.trim().length > 0);
+}
+
 /** Çizilecek bir şeyi var mı — boş blok imza olamaz. */
 function drawable(block: SignatureBlock): boolean {
   switch (block.kind) {
     case "flow":
+      return flowCarriesData(block);
     case "stats":
       return block.items.length > 0;
     case "bars":

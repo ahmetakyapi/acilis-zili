@@ -121,6 +121,19 @@ export type ArchiveSignature = { block: SignatureBlock; series?: readonly number
  *
  * Kadrosu olmayan yazıda (şirketsiz makro yazı) gömük sütun boş kalmıyor:
  * imza bloğu oraya geçiyor, kart yine iki tonlu.
+ *
+ * KOMPAKT KAPAK (29 Kasım 2026, sahibinin sözü, canlı 1440 görüntüsüyle:
+ * "burayı da iyileştirelim, daha kompakt daha görsel ve gerçekten işlevsel
+ * durmalı"). Üç kusur ölçüldü: (1) metin sütunu kadro tablosunun boyuna
+ * geriliyor, buton kartın dibine yaslı olduğu için girişle "Yazıyı Oku"
+ * arasında ~120 piksel ölü boşluk kalıyordu; (2) kadro satırları 85
+ * piksel; (3) alttaki imza bandı yalnız dört numaralı nokta ve dört ad
+ * basıyordu (SSD → Sunucu → Raf → Kullanım), yazıdaki değerler ("18
+ * sunucu · 1,1 PB") bantta yoktu. Şimdi buton girişin hemen altında
+ * (sütun içeriği kadar), satırlar 68, akış her adımın notunu taşıyor ve
+ * notsuz akış imza seçilmiyor (`lib/story-signature.ts` →
+ * `flowCarriesData`); bandın künyesi geniş ekranda çizimin solunda, bant
+ * ~155 → ~120 piksel. Ölçüm MercekIndex.module.css sonunda.
  */
 export function LeadStory({
   story,
@@ -141,6 +154,13 @@ export function LeadStory({
     <StorySignature block={signature.block} series={signature.series} locale={story.locale} scale="cover" />
   ) : null;
   const hasCast = cast.length > 0;
+  /* KISA KADRODA ÇİZİM GÖMÜK SÜTUNDA (29 Kasım 2026). Bir-iki şirketli
+     kadro (68'er piksellik satır) metin sütununun yanında 110-180 piksel
+     kalıyor, gömük sütunun üstünde ve altında ~80'er piksel boş zemin
+     bırakıyordu (sahte veri 1440: iki sütunun dibi arası 61-88 piksel).
+     Üç satırlık kadroda çizim yine alttaki bantta; bir-iki satırlıkta
+     kadronun altına girer, bant hiç açılmaz ve kart kısalır. */
+  const figureInAside = Boolean(figure) && hasCast && cast.length <= 2;
 
   return (
     <Link
@@ -211,8 +231,10 @@ export function LeadStory({
                 t.stories.moreCompaniesOne,
                 t.stories.moreCompaniesMany,
               )}
+              restSymbols={(story.symbols ?? []).slice(cast.length)}
               locale={locale}
             />
+            {figureInAside && <div className={styles.asideFigure}>{figure}</div>}
           </div>
         ) : (
           figure && (
@@ -224,7 +246,7 @@ export function LeadStory({
         {/* Kadro varken imza çizimi kartın dibinde, iki sütunun altında
             boydan boya bir şerit; dar ekranda girişle kadronun arasına
             giriyor (`order`, MercekIndex.module.css → `.leadBand`). */}
-        {figure && hasCast && <div className={styles.leadBand}>{figure}</div>}
+        {figure && hasCast && !figureInAside && <div className={styles.leadBand}>{figure}</div>}
       </section>
     </Link>
   );
@@ -556,8 +578,16 @@ function ArchiveCard({
             {reading}
           </span>
         ) : (
+          /* İMZASIZ KARTTA SEMBOL BİR KEZ (29 Kasım 2026). Şerit zaten logo
+             yığınını ve ilk şirketin sembolünü rakamıyla basıyor; dipteki
+             "NVDA · DELL · SMCI" satırı ilk sembolü ikinci kez yazıyordu.
+             Dipte yalnız şeritte adı geçmeyen semboller kalıyor; şerit yoksa
+             (kadro var ama rakam yok) hepsi. */
           <span className={cn("numeral", styles.cardSymbols)}>
-            {shown.map((member) => member.symbol).join(" · ")}
+            {shown
+              .filter((member) => !(reading && member === lead))
+              .map((member) => member.symbol)
+              .join(" · ")}
           </span>
         )}
         <span className={styles.cardCta}>

@@ -99,7 +99,7 @@
 
 /* 10 Kasım 2026 — kapak yeniden kuruldu (gerekçe MercekIndex.tsx →
    LeadStory): "metin | kadro" / "imza şeridi". Ölçümler dosyanın sonunda. */
-.leadCopy { display:flex; min-width:0; flex-direction:column; padding:36px 40px 30px; }
+.leadCopy { display:flex; min-width:0; flex-direction:column; padding:32px 40px 30px; }
 .leadTitle {
   max-width:24ch;
   font-size:clamp(28px,3vw,42px);
@@ -113,12 +113,17 @@
 .leadDek { margin-top:18px; max-width:62ch; font-size:16px; line-height:1.72; color:var(--text-body); text-wrap:pretty; }
 /* İMZA ŞERİDİ: kapak ölçeğinde çizim (StorySignature `scale="cover"`),
    kartın dibinde boydan boya; karolar yan yana (dört `sayilar` karosu
-   1440 ve 1024'te tek satır). Dar ekranda girişle kadronun arasında. */
-.leadBand { min-width:0; padding:22px 40px 28px; border-top:1px solid var(--line-soft); }
-/* Eylem satırı kartın DİBİNE yaslı (`margin-top:auto`): kadro sütunu metinden
-   uzun olduğunda boşluk başlıkla giriş arasına değil, girişle eylem arasına
-   düşüyor. */
-.leadFoot { display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px; margin-top:auto; padding-top:24px; }
+   1440 ve 1024'te tek satır). Dar ekranda girişle kadronun arasında.
+   29 Kasım 2026: ≥1024'te künye çizimin solunda (200'lük kolon), akış
+   kutusuz (adımlar kartın yüzeyinde, notlarıyla); dolgu 22/28 → 20/24. */
+.leadBand { min-width:0; padding:20px 40px 24px; border-top:1px solid var(--line-soft); --sig-flow-bg:transparent; --sig-flow-pad:0; --sig-cover-line-h:72px; --sig-solo-justify:start; }
+@media(min-width:1024px) { .leadBand { --sig-cover-cols:minmax(140px,200px) minmax(0,1fr); --sig-cover-gap:10px 32px; } }
+/* EYLEM GİRİŞİN HEMEN ALTINDA (29 Kasım 2026). Önce kartın dibine yaslıydı
+   (`margin-top:auto`): kadro sütunu metinden uzun olunca boşluk girişle
+   eylem arasına düşüyor, canlı 1440'ta ~120 piksel ölü alan kalıyordu.
+   Artık sütun içeriği kadar; kadro satırları da kısaldığı için iki sütunun
+   dibi ≤ 40 piksel farkla aynı hatta (ölçüm dosyanın sonunda). */
+.leadFoot { display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px; padding-top:22px; }
 .leadCta {
   display:inline-flex; align-items:center; gap:8px;
   min-height:40px; padding:0 18px;
@@ -131,7 +136,7 @@
 
 .leadAside {
   display:flex; min-width:0; flex-direction:column; justify-content:center;
-  padding:28px;
+  padding:24px;
   border-top:1px solid var(--line-soft);
   background:var(--surface-sunken);
 }
@@ -139,6 +144,22 @@
    bir ton AÇIK durur (kartın yüzeyi), aynı tonda kaybolmasın. */
 .leadAside[data-figure] { --sig-tile:var(--premium-surface); }
 .leadAside[data-figure] { --sig-flow:row; --sig-stat-cols:repeat(2,minmax(0,1fr)); --sig-bar-cols:minmax(0,1fr); --sig-odd-span:1/-1; }
+/* Kısa kadronun altındaki çizim (29 Kasım 2026; gerekçe MercekIndex.tsx →
+   `figureInAside`): kadrosuz sütunla aynı dar düzen, karolar kart
+   yüzeyinde. Telefonda tek kolon zaten (aşağıda). */
+.asideFigure { margin-top:16px; --sig-tile:var(--premium-surface); --sig-flow:row; --sig-stat-cols:repeat(2,minmax(0,1fr)); --sig-bar-cols:minmax(0,1fr); --sig-odd-span:1/-1; --sig-cover-line-h:88px; }
+/* Dar ekranda gömük sütun tam genişlik: karolar yeniden yan yana dizilir
+   (29 Kasım 2026; önce 768'de kadrosuz kapağın rakamları ikişer ikişer,
+   yanı boş satırlarda duruyordu). */
+@media(max-width:1023px) {
+  .leadAside[data-figure],.asideFigure { --sig-flow:column; --sig-stat-cols:none; --sig-bar-cols:none; --sig-odd-span:auto; }
+}
+/* 1024-1279: metin sütunu dar, kısa kadronun altındaki çizim sütunu
+   uzatmasın diye dolgu 24 → 20, aralık 16 → 12, çizgi 88 → 72. */
+@media(min-width:1024px) and (max-width:1279px) {
+  .leadAside { padding:20px; }
+  .asideFigure { margin-top:12px; --sig-cover-line-h:72px; }
+}
 @media(min-width:1024px) {
   .leadAside { border-top:0; border-left:1px solid var(--line-soft); }
   .leadBand { grid-column:1/-1; }
@@ -436,3 +457,21 @@
    opaklığı 0'dan başlatan yeni animasyon yok. Ekranın altındaki 24 çizim
    kapıda (`data-armed`) bekliyor, sayfa sonuna inince 0 kalıyor ve toplam
    56 `bar-fill` oynuyor. `reducedMotion: "reduce"` altında animasyon 0. */
+
+/* ÖLÇÜM — 29 Kasım 2026 kompakt kapak (sahte sağlayıcı, `MOCK_NOW` hafta
+   sonu, başsız Chrome, hareket azaltılmış; önce = aynı veri, eski kod;
+   canlı 1440 görüntüsü ayrıca okundu: girişle buton arası ~120 piksel).
+   Kadro satırı 1440: 84/85/85 → 68/69/69; 390: 90 → 77 (fiyat ve hap üst
+   üste). Bant 1440: 155 → 112 (künye solda, akış kutusuz, notlu); 390:
+   160 → 191 (dört notlu adım, ad ve not yan yana; ilk denemede alt alta
+   275'ti). Kart 1440: 587 → 538, iki sütunun dibi farkı 4 → 38 (metin
+   üç satır başlık + dört satır giriş; canlının iki + üç satırında fark
+   ters yönde küçülür). Kısa kadrolu kapakta çizim gömük sütunda, bant
+   yok: iki şirket + çubuk 559 → 412 (fark 51 → 19; önce = eski kod);
+   bantlı ilk denemeye göre tek şirket + grafik 446 → 297 (61 → 6), iki
+   şirket + öncesi-sonrası 530 → 399 (78 → 11), tek şirket + dört rakam
+   473 → 354 (88 → 8). 1024'te dört rakamlı tek
+   şirket 50 piksel (dar metin sütunu; öteki senaryolar ≤ 39). Yatay
+   taşma, kartından taşan, kırpılan, < 12 piksel metin: 1440/1024/768/
+   390/360 × iki tema × beş senaryo 0 (önce 390/360'ta akış adı ve rakam
+   künyesi kırpılıyordu). `reducedMotion` altında çalışan animasyon 0. */

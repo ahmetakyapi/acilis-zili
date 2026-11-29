@@ -46,6 +46,19 @@ test("imza: öncelik akis > oncesi > bar > sayilar, gövde sırası değil", () 
   assert.equal(pickSignature(parseBlocks("Yalnız metin.", "tr")), null);
 });
 
+test("imza: notsuz akış süs sayılır, sıradaki tür seçilir", () => {
+  /* Adımlardan biri bile notsuzsa akış imza olmaz (29 Kasım 2026). */
+  const bare = parseBlocks("::: akis Yol\nSSD\nSunucu\nRaf\n:::\n\n::: sayilar S\n%5 | Pay\n:::", "tr");
+  assert.equal(pickSignature(bare)?.kind, "stats");
+  const partial = parseBlocks("::: akis Yol\nSSD | 7,68 TB\nSunucu\n:::", "tr");
+  assert.equal(pickSignature(partial), null);
+  /* Tek adımlı akışta sıra yok. */
+  assert.equal(pickSignature(parseBlocks("::: akis Yol\nSSD | 7,68 TB\n:::", "tr")), null);
+  /* Beşinci adım minyatüre girmiyor; notsuz olması akışı düşürmez. */
+  const fifth = parseBlocks("::: akis Yol\nA | 1\nB | 2\nC | 3\nD | 4\nE\n:::", "tr");
+  assert.equal(pickSignature(fifth)?.kind, "flow");
+});
+
 test("imza: grafik en sonda ve seri bir yıllık günlük barlardan kesilir", () => {
   const blocks = parseBlocks("::: grafik MU | 1M | Micron\n:::", "tr");
   assert.equal(pickSignature(blocks)?.kind, "chart");
