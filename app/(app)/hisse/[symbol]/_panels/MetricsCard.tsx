@@ -385,7 +385,14 @@ export async function MetricsCard({
      olmayan şirkette (sahte ZETA: yalnız Beta ve Hacim) iki sakin satır
      240 piksellik kartın tepesinde kalıyor, altı boş zemindi. Dört ve daha
      az ölçü varsa hepsi öne çıkan dilde basılır (büyük sayı + künye). */
-  const heroes = peerHeroes.length === 0 && cells.length <= 4 ? cells.filter((c) => c.value !== NO_VALUE) : peerHeroes;
+  /* TEK ÖLÇÜ ÖNE ÇIKMAZ (29 Kasım 2026, sahibinin onayı: "kalksın ve
+     sadeleşsin"). Yeni halka arzda (sahte ANT) kartın tek ölçüsü hacimdi ve
+     yukarıdaki kural onu 30 puntoluk kahraman yapıyordu: 1440'ta 240
+     piksellik kartın ortasında tek "152 Mn", telefonda 148 piksel. Tek ölçü
+     sonuç değil, eksik verinin belirtisi; artık sakin tek satır (etiket ·
+     değer · künye), kart başlık + bir satıra iniyor. Izgara bu durumda
+     ince kartları yan yana dizer (stock.module.css → "SEYREK VE BOŞ"). */
+  const heroes = peerHeroes.length === 0 && cells.length <= 4 && cells.length >= 2 ? cells.filter((c) => c.value !== NO_VALUE) : peerHeroes;
   const rest = cells.filter((c) => !heroes.includes(c));
   return (
     /* LİSTE KUTUYU DOLDURUYOR. Izgara satırının boyunu orta sütun kuruyor

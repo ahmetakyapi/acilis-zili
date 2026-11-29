@@ -771,11 +771,22 @@ export default async function StockPage(
           sahibinin isteği: "analizi isterse şirket detaydan da yapabilmeli").
           Bölüm şirketin ölçülerini okutuyor; ikinci görüş onların ardından.
           Yedek yok: hak ve rapor yoksa panel hiç basılmıyor, iskelet zıplatır. */}
-      <Suspense fallback={null}>
-        {/* Bandın butonu ikincil: ekranın tek birincil butonu teknik kartın
-            Claude butonu (28 Kasım 2026, Görsel Tur 4; gerekçe AskStock.tsx). */}
-        <ClaudeCta symbol={symbol} locale={locale} focus="both" actionVariant="ghost" />
-      </Suspense>
+      {/* DEĞİŞTİ (29 Kasım 2026, sahibinin onayı: "kalksın ve sadeleşsin").
+          Teknik kapsam dışındaki hissede (sahte ANT, ZETA, WMT) "Şirket
+          Analizi" sayfada İKİ kez duruyordu: kapaktaki kart
+          (ClaudeCompanyCard, 11 Ekim kararı) ve burada bant; aynı başlık,
+          aynı eylem, telefonda ~2.400 piksel arayla. Bant artık yalnız teknik
+          kartlı hissede: orada kapağın kartı teknik görüş ve bandın işi
+          (iki odağın raporları, yeni analiz) başka. Kapsam dışında tek giriş
+          kapağın kartı (raporun özeti + tek birincil buton). Sayım raporda
+          ve aşağıdaki teknik fotoğraf panelinin notunda. */}
+      {isTechnicalSymbol(symbol) && (
+        <Suspense fallback={null}>
+          {/* Bandın butonu ikincil: ekranın tek birincil butonu teknik kartın
+              Claude butonu (28 Kasım 2026, Görsel Tur 4; gerekçe AskStock.tsx). */}
+          <ClaudeCta symbol={symbol} locale={locale} focus="both" actionVariant="ghost" />
+        </Suspense>
+      )}
 
         </ScrollStage>
       </section>

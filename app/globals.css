@@ -541,6 +541,16 @@
    temadan bağımsız; dört yerde `bg-white` / `#fff` olarak tekrar
    ediliyordu ve denetim onu token'sız renk diye işaretledi. */
 :root { --logo-plate: #ffffff; }
+/* KOYU TEMADA PLAKANIN KENARI (29 Kasım 2026, Görsel Tur 9b). Bazı logolar
+   karonun tamamını kaplayan SİYAH bir kare (NVDA, AMD, NFLX, PLTR, MRVL,
+   BKNG): beyaz plaka hiç görünmüyor, karo koyu zeminde kenarsız bir delik
+   gibi eriyordu (sahte NVDA kapak + /piyasalar ısı haritası ve endeks
+   bileşenleri, 390 koyu). Koyu temada plakanın DIŞINA 1 piksellik
+   `--line-strong` halka: siyah karonun sınırı okunur, beyaz plakalı
+   logolarda fark yok denecek kadar ince. Kutunun dışında (gölge, `inset`
+   değil) çünkü karo `overflow-hidden` ve görsel iç halkayı örterdi.
+   Yalnız logo plakası; açık tema aynen. */
+:root[data-theme="dark"] .bg-logo-plate { box-shadow: 0 0 0 1px var(--line-strong); }
 /* KULVAR KALINLIĞI ve YUMUŞAK BÜYÜKLÜK TONU (25 Ekim, site geneli karar).
    Büyüklük ve konum şeritleri (ScaleBar, RangeTrack, rapor ve profil
    kulvarları) 3, 4 ve 5 piksel arasında dağılmıştı; aynı ekranda iki
