@@ -173,3 +173,9 @@ doğrulama değildir.
   sıfırlanabilir, sayfa boyu oynar (ölçüldü: 7669 → 7674). Kolon dibini ve
   dolguyu çekimden ÖNCE ölç; görüntüdeki dolguya güvenme.
 - Tam sayfa görüntüde boş logo karosu tembel yüklemedir: önce kaydır (betikler yapar).
+- 29 Kasım: `olc.mjs`in iki yanlış alarmı. (1) Görünmez kılınmış (`clip-path`,
+  `sr-only`) tablo başlığındaki dolgu "taşan↔" sayılıyor; önce öğenin
+  görünür olup olmadığına bak. (2) Canlı `/bilancolar` çipleri "< 44"
+  düştü, ama çip ortaya kaydırılınca `elementFromPoint` ±20 pikselde çipin
+  kendisini döndürdü: öğe sabit alt çubuğun altındaydı. "< 44" kaydında
+  öğeyi `scrollIntoView({block:"center"})` ile ortalayıp yeniden dene.
