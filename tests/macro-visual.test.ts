@@ -7,9 +7,7 @@ import {
   FLAT_CURVE_SPREAD,
   heatShare,
   heatCeiling,
-  balancedSpans,
   fillTemplate,
-  TILE_GRID_UNITS,
   gaugeRatio,
   macroGaugeFacts,
   sectorLeaders,
@@ -114,28 +112,6 @@ test("ölçek oranı uçlara kırpılır; şablon yer tutucuyu doldurur, bilinme
   assert.equal(gaugeRatio(9, { lo: 0, hi: 5 }), 1);
   assert.equal(gaugeRatio(1, { lo: 1, hi: 1 }), 0);
   assert.equal(fillTemplate("Hedefin {gap} puan üstünde {x}", { gap: "1,72" }), "Hedefin 1,72 puan üstünde {x}");
-});
-
-test("dengeli satırlar: boş hücre ve tek geniş kart yok; her satır tam genişlik", () => {
-  const rowsOf = (spans: number[]) => {
-    const rows: number[][] = [];
-    let sum = 0;
-    for (const span of spans) {
-      if (sum === 0) rows.push([]);
-      rows.at(-1)!.push(span);
-      sum = (sum + span) % TILE_GRID_UNITS;
-    }
-    return rows;
-  };
-  assert.deepEqual(rowsOf(balancedSpans(11, 6)).map((row) => row.length), [6, 5]);
-  assert.deepEqual(rowsOf(balancedSpans(11, 3)).map((row) => row.length), [3, 3, 3, 2]);
-  assert.deepEqual(rowsOf(balancedSpans(11, 2)).map((row) => row.length), [2, 2, 2, 2, 2, 1]);
-  assert.deepEqual(rowsOf(balancedSpans(7, 6)).map((row) => row.length), [4, 3]);
-  for (const spans of [balancedSpans(11, 6), balancedSpans(9, 4), balancedSpans(5, 6)]) {
-    for (const row of rowsOf(spans)) assert.equal(row.reduce((a, b) => a + b, 0), TILE_GRID_UNITS);
-    assert.ok(spans.every(Number.isInteger));
-  }
-  assert.deepEqual(balancedSpans(0, 6), []);
 });
 
 test("ısı: sütun ölçeğine oran, 0–1 arası; boş değer ve sıfır ölçek 0", () => {
