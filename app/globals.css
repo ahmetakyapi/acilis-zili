@@ -2641,6 +2641,10 @@ header.page-masthead[data-has-aside="true"] > [data-masthead-aside] { grid-area:
  :root { --page-section-gap:18px; --page-frame-inset:18px; }
  .page-frame.page-frame.page-frame { grid-template-columns:minmax(0,1fr); gap:18px; }
 }
+/* Telefonda kapak ve çerçeveli bölümler de panellerin metin hattında
+   (29 Kasım, `--panel-inset`): 16 + kenar 1 = 17. 18'de metin 37'de kalıyordu. */
+@media(max-width:639px) { :root { --page-frame-inset:calc(var(--panel-inset) - 1px); } }
+
 
 /* Görseli olmayan dizin kapağında da aynı gerekçe: taban yükseklik başlık
    hizasına katkı vermiyor, yalnızca altta ölü alan bırakıyordu. */

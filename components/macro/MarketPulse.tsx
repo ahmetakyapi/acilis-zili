@@ -136,8 +136,10 @@ export async function MarketPulse({ locale, t }: { locale: Locale; t: Dictionary
             />
           </div>
         )}
+        {/* `data-spread`: telefonda düşer (29 Kasım; gerekçe
+            MacroExperience.module.css → "TELEFONDA TEK EĞRİ FARKI"). */}
         {spread !== null && (
-          <dl data-wide>
+          <dl data-wide data-spread>
             <dt>{t.markets.curveShort}</dt>
             <dd className="numeral">
               {/* Fark bir seviye, yön değil: nötr mürekkep (25 Ekim son
@@ -158,7 +160,7 @@ export async function MarketPulse({ locale, t }: { locale: Locale; t: Dictionary
           </dl>
         )}
         {vixLevel !== null && band && (
-          <dl data-wide>
+          <dl data-wide data-vix>
             <dt>VIX</dt>
             <dd className="numeral">
               <b>{formatPrice(vixLevel, locale, { digits: 2 })}</b>

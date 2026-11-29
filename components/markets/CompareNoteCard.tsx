@@ -250,10 +250,31 @@ export function CompareNoteCard({ labels, rangeLongs }: { labels: Labels; rangeL
             <Sparkle className={insight.loadingIcon} size={15} weight="fill" aria-hidden />
             {labels.loading}
           </p>
+          {/* İSKELET NOTUN ŞEKLİNDE (29 Kasım, Görsel Tur 9). Dört çizgi
+              ölçülmüş yüksekliğin (390'da 855) tepesinde duruyor, altı ~700
+              piksel boş kalıyordu: canlıda not gelene dek panel kırık gibi
+              okunuyordu. Yükseklik aynı; içi ölçü ızgarası, özet ve üç madde
+              olarak dolu (`styles.skelGrid`, `styles.skelPoint`). */}
+          <Skeleton className={styles.skelGrid} />
           <Skeleton className={cn(insight.line, "w-[92%]")} />
           <Skeleton className={cn(insight.line, "w-[78%]")} />
           <Skeleton className={cn(insight.line, "w-[85%]")} />
-          <Skeleton className={cn(insight.line, "w-[60%]")} />
+          <Skeleton className={cn(insight.line, "w-[88%]")} />
+          <Skeleton className={cn(insight.line, "w-[64%]")} />
+          {[0, 1, 2].map((index) => (
+            <div key={index} className={styles.skelPoint}>
+              <Skeleton className={styles.skelIndex} />
+              <div className={styles.skelPointText}>
+                <Skeleton className={cn(insight.line, "w-[55%]")} />
+                <Skeleton className={cn(insight.line, "w-[95%]")} />
+                <Skeleton className={cn(insight.line, "w-[90%]")} />
+                <Skeleton className={cn(insight.line, "w-[96%]")} />
+                <Skeleton className={cn(insight.line, "w-[70%]")} />
+              </div>
+            </div>
+          ))}
+          <Skeleton className={cn(insight.line, styles.skelFoot, "w-[90%]")} />
+          <Skeleton className={cn(insight.line, "w-[50%]")} />
         </div>
       )}
     </Panel>

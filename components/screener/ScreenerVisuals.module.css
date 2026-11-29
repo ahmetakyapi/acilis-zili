@@ -68,6 +68,16 @@
 /* Ad yalnız sığdığında: dar parçada sayı kalır, ad künyede. */
 @container (max-width: 150px) { .segmentName { display: none; } }
 @container (max-width: 22px) { .segmentLabel { display: none; } }
+/* Telefonda parça dolgusuz, sayı ortada (29 Kasım, Görsel Tur 9): 390'da on
+   bir parça ~27 piksel, 8'er piksellik dolgu sayıya 11 piksel bırakıyor ve
+   "85" "34" komşu parçanın üstüne 2–9 piksel taşıyordu (olc.mjs; 1024'te
+   de üç parça). 1200'ün altında dolgu 3, sayı ortada. */
+@media (max-width: 1199px) {
+  .segment { justify-content: center; padding: 0 3px; }
+}
+@media (max-width: 639px) {
+  .segmentLabel { font-size: 12px; }
+}
 .segmentLabel { display: flex; align-items: baseline; gap: 6px; min-width: 0; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
 .segmentName { overflow: hidden; text-overflow: ellipsis; }
 .segmentLabel b { font-weight: 700; }
@@ -108,16 +118,14 @@
 .viewButton { position: relative; }
 .viewButton::after { content: ""; position: absolute; inset: -3px 0; }
 @media (min-width: 640px) { .viewButton { min-height: 30px; } }
-/* "auto"da seçili görünen düğme ekrana göre (aria-current yok). */
-.viewSwitch[data-view="auto"] .viewButton[data-key="kart"] { background: var(--surface-solid); color: var(--primary-ink); }
-@media (min-width: 640px) {
-  .viewSwitch[data-view="auto"] .viewButton[data-key="kart"] { background: none; color: var(--text-body); }
-  .viewSwitch[data-view="auto"] .viewButton[data-key="tablo"] { background: var(--surface-solid); color: var(--primary-ink); }
-}
+/* "auto"da seçili görünen düğme tablo (aria-current yok). 29 Kasım'a dek
+   telefonda kart seçili görünüyordu; "auto" artık her genişlikte liste
+   (gerekçe page.tsx → "Görünüm"). */
+.viewSwitch[data-view="auto"] .viewButton[data-key="tablo"] { background: var(--surface-solid); color: var(--primary-ink); }
 @media (max-width: 639.98px) { .viewButton { min-width: 44px; justify-content: center; padding: 0 10px; } .viewButton span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
 
-/* "auto": telefonda kart, genişte tablo. */
-@media (max-width: 639.98px) { .autoTable { display: none !important; } }
+/* "auto": 29 Kasım'a dek telefonda kart, genişte tablo; artık her genişlikte
+   tablo (telefonda kompakt liste). Sınıflar `ScreenerCards auto` için kaldı. */
 @media (min-width: 640px) { .autoCards { display: none !important; } }
 
 /* KARTLAR — ton farkıyla derinlik (çökük zemin), gölge yok. */

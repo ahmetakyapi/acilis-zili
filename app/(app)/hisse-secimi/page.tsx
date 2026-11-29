@@ -1,3 +1,4 @@
+import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { PageShare } from "@/components/article/PageShare";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -94,7 +95,13 @@ export default async function ScreeningPage(props: PageProps<"/hisse-secimi">) {
           <div className={styles.pickerRow}>
             {/* Yazdıkça öneren combobox (istemci); JS yoksa düz sembol alanı gibi çalışır. */}
             <SymbolPicker id="screen-symbol" labels={{ placeholder: S.pickPlaceholder, ...S.picker }} />
-            <button type="submit">{S.pickAction}</button>
+            {/* Telefonda ok (29 Kasım, Görsel Tur 9): "Kuralları Uygula" 390'da
+                140 piksel tutuyor, alanın yer tutucusu "Sembol ya da şirke"
+                diye kesiliyordu. Metin ekran okuyucuda ve 640+ görünür. */}
+            <button type="submit">
+              <span className={styles.pickActionText}>{S.pickAction}</span>
+              <ArrowRight size={18} weight="bold" aria-hidden className={styles.pickActionIcon} />
+            </button>
           </div>
           <p className={styles.pickerHint}>{S.pickHint}</p>
         </form>

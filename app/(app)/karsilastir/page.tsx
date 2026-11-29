@@ -896,6 +896,9 @@ export async function CompareBoard({
               içeriğine göre geriyordu ve dört sütun 390 pikselde
               72/75/79/87 çıkıyordu (ölçüldü) — aynı satırdaki dört sayı
               farklı hatlarda bitiyordu. */}
+          {/* Etiket sütunu telefonda da panel iç payında (29 Kasım, Görsel Tur 9;
+              "hepsi aynı padding'le"): sol dolgu 10 → 16, metin 29 → 35
+              (390); sütun 104'te kaldı, sığma hesabı değişmedi. */}
           <div className="w-full pr-4 sm:pr-5">
           <table
             className="w-full table-fixed text-sm"
@@ -924,7 +927,7 @@ export async function CompareBoard({
                      zemini (`--panel-fixed`) geniş ekranda panelin
                      zemininden bir ton ayrı duruyor ve tablonun solunda
                      sebepsiz bir şerit bırakıyordu. */
-                  className="sticky left-0 z-10 w-[104px] bg-(--panel-fixed) px-2.5 py-2.5 font-normal sm:static sm:z-auto sm:w-[168px] sm:bg-transparent sm:px-4 md:px-5"
+                  className="sticky left-0 z-10 w-[104px] bg-(--panel-fixed) pl-4 pr-2 py-2.5 font-normal sm:static sm:z-auto sm:w-[168px] sm:bg-transparent sm:px-4 md:px-5"
                 >
                   {t.compare.metric}
                 </th>
@@ -971,7 +974,7 @@ export async function CompareBoard({
                     <th
                       scope="colgroup"
                       colSpan={symbols.length + 1}
-                      className="bg-surface px-2.5 py-1.5 text-left sm:px-4 md:px-5"
+                      className="bg-surface px-4 py-1.5 text-left md:px-5"
                     >
                       <span className="plate sticky left-0 text-nano">
                         {group.label}
@@ -987,7 +990,7 @@ export async function CompareBoard({
                     >
                       <th
                         scope="row"
-                        className="sticky left-0 z-10 bg-(--panel-fixed) px-2.5 py-2.5 text-left text-small font-normal text-muted sm:static sm:z-auto sm:bg-transparent sm:px-4 md:px-5"
+                        className="sticky left-0 z-10 bg-(--panel-fixed) pl-4 pr-2 py-2.5 text-left text-small font-normal text-muted sm:static sm:z-auto sm:bg-transparent sm:px-4 md:px-5"
                       >
                         {row.label}
                         {row.caption && (

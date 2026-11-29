@@ -111,7 +111,16 @@ a.tile:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; 
 @media(max-width:1023px) and (min-width:640px) { .tilePct { font-size:16px; } }
 /* Telefon: beş karo tek satırda (karo 62–66 piksel); ad düşer, logo 32,
    yüzde 13 (en uzun "+%16,02" 13/700'de ~52 piksel, karo içi 56). */
+/* Kartsız başlık ve ölçek notu telefonda panel iç payında (29 Kasım,
+   Görsel Tur 9; "hepsi aynı padding'le"): 390'da başlık 20'de, komşu
+   panellerin metni 35'te başlıyordu. Karo rayı kenardan kenara kalır
+   (kutunun kenarı panellerin kenarıyla aynı hatta). */
 @media(max-width:639px) {
+ .moverHead, .moverScale { padding-inline:var(--panel-inset, 17px); }
+ /* İkon telefonda düşer: başlık + "İlk Dördünü Karşılaştır" iç payla 322
+    piksele sığmayıp üç satıra kırılıyordu; yönü başlığın adı ve karonun
+    rengi söylüyor. */
+ .moverIcon { display:none; }
  .moverHead { gap:2px 10px; }
  .moverMeta { order:3; flex-basis:100%; }
  .tiles { gap:4px; padding:4px; border-radius:14px; }

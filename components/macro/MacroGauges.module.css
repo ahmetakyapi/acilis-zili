@@ -74,3 +74,16 @@
    (144 piksellik kolonda üçü bitişiyordu, 390 ölçüldü); uçlar kalıyor,
    ad yalnız geniş ekranda. */
 @media(max-width:899px) { .range { display:none; } }
+
+/* TELEFONDA KUTUSUZ, UÇSUZ (29 Kasım, Görsel Tur 9; sahibinin isteği: "her
+   ekran mobilde çok iyi durmalı… kolay okunabilir"). 390'da bant kapağın
+   içinde ikinci bir çukur kutuydu: metni kapak metninden 14 piksel içeride
+   (51 ↔ 37) ve kolon başına ~140 piksel kalıyordu. Telefonda bant kapağın
+   kendi yüzeyinde, saç teliyle ayrılan bölüm; metin kapakla aynı hatta.
+   Kulvarın uç değerleri ("%0 · %5", "Ters Eğri · Normal Eğri") düştü:
+   hedef/eşik çentiği etiketiyle ve altındaki cümle aynı şeyi okunur
+   biçimde söylüyor; uçlar okurun çözmesi gereken üçüncü bir katmandı. */
+@media(max-width:639px) {
+  .band { margin-block:6px 0; padding:14px 0 0; border-top:1px solid var(--line); border-radius:0; background:none; }
+  .ends { display:none; }
+}

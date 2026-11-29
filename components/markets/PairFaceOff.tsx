@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
+import { FoldToggle } from "@/components/ui/FoldToggle";
 import { LogoTile, Panel, PanelHeader } from "@/components/ui/primitives";
 import { comparePairsOf, type ComparePair } from "@/content/compare-pairs";
 import { peersOf } from "@/db/seed/indices";
@@ -174,13 +175,27 @@ export function OtherPairs({
   label?: (names: string) => string;
   wide?: boolean;
 }) {
+  /* TELEFONDA İLK ALTI ÇİFT (29 Kasım, Görsel Tur 9; `arayuz.md` → "Uzun
+     liste ilk 5–10 satır + yerinde açılan katlama"). Yirmi çift 390'da
+     ~1.280 piksellik tek sütundu; kalan on dört kart JS'siz katlamada
+     (`FoldToggle phone`), sunucuda yine basılı (iç bağlantı ağı korunur).
+     640+ ızgara olduğu gibi. */
+  const hidden = Math.max(0, pairs.length - PHONE_PAIRS);
+  const foldId = `pairs-fold-${title.toLocaleLowerCase("tr-TR").replace(/[^a-z0-9]+/g, "-")}`;
   return (
     <Panel>
       <PanelHeader title={title} />
       <nav aria-label={title} className={styles.others}>
+        <FoldToggle
+          id={foldId}
+          phone
+          hiddenCount={hidden}
+          more={t.pairs.othersMore.replace("{n}", String(hidden))}
+          less={t.pairs.othersLess}
+        >
         <ul className={styles.otherGrid} data-wide={wide ? "" : undefined}>
-          {pairs.map((entry) => (
-            <li key={entry.slug}>
+          {pairs.map((entry, index) => (
+            <li key={entry.slug} data-fold={index >= PHONE_PAIRS ? "" : undefined}>
               <Link href={entry.href ?? `/karsilastir/${entry.slug}`} prefetch={false} className={styles.other}>
                 <span className={styles.otherLogos} aria-hidden>
                   {entry.symbols.slice(0, 2).map((symbol) => (
@@ -193,10 +208,14 @@ export function OtherPairs({
             </li>
           ))}
         </ul>
+        </FoldToggle>
       </nav>
     </Panel>
   );
 }
+
+/** Telefonda katlanmadan görünen çift sayısı (gerekçe `OtherPairs`). */
+const PHONE_PAIRS = 6;
 
 /** Hisse sayfasında panelin kart tavanı: geniş kartta 1440'ta bir satır üç kart. */
 const PAIR_CARDS = 3;

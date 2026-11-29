@@ -2727,6 +2727,8 @@ const tr = {
     eyebrow: "Karşı Karşıya",
     title: "{names}",
     metaTitle: "{names} Karşılaştırması",
+    othersMore: "{n} Karşılaştırma Daha",
+    othersLess: "Daha Az Göster",
     subtitle:
       "Aynı grafikte, aynı ölçekte: getiri, değerleme ve risk ölçüleri yan yana.",
     introTitle: "Bu İkili Neden Karşılaştırılır",

@@ -313,3 +313,22 @@
 .other:active {
   scale: 0.992;
 }
+
+/* TELEFONDA KİMLİK YETER (29 Kasım, Görsel Tur 9; sahibinin isteği: "her
+   ekran mobilde çok iyi durmalı… kolay anlaşılabilir"). 390'da iki kartın
+   her biri alt sektör, piyasa değeri ve günlük değişim üçlüsü taşıyordu;
+   üçü de aynı ekranda iki kez daha basılıyor (Seçilenler kartının "Bugün"
+   hapı, Ölçü Tablosu'nun Piyasa Değeri/Günlük Değişim satırları ve
+   "Şirket" künyesindeki sektör). Telefonda taraf yalnız kimlik; büyüklük
+   farkı altındaki paylaştırma şeridinde. Panelin içindeki ikinci kutu da
+   kalktı (iç içe kutu): taraf, seri renginde 3 piksellik üst çizgiyle
+   ayrılan düz bir satır ve metni panel iç payında (16) başlıkla aynı hatta.
+   Ölçüm (390): kimlik metni panel kenarından 37 → 17 (sahte veri); panel
+   boyu canlıda olgu üçlüsüyle ~716, sonra 501 (sahte veri, aynı paragraf).
+   Öteki çiftler telefonda ilk altı + katlama (`OtherPairs`): 20 → 6 kart,
+   panel 497 piksel. */
+@media (max-width: 767px) {
+  .facts { display: none; }
+  .stage { gap: 0.25rem; }
+  .side { gap: 0; padding: 0.875rem 0 0.75rem; border-radius: 0; background: none; }
+}

@@ -72,6 +72,13 @@
   /* Tek kalan kart (eksik bölümde üç kart) satırı doldurur, yetim kalmaz. */
   .indexGrid > li:last-child:nth-child(odd) { grid-column:1 / -1; }
   .indexCard { justify-content:center; min-height:52px; padding:10px 12px; }
+  /* Ok telefonda düşer, ad ortalanır (29 Kasım, Görsel Tur 9): 390'da
+     "Büyüme ve Risk" okla birlikte 108 piksele sığmayıp iki satıra
+     kırılıyor, dört kart iki ayrı boyda okunuyordu. Okun yerini alan
+     genişlikle ad 360'ta da tek satır; kartın çapa olduğunu basış tonu
+     ve bölümün hemen altta başlaması söylüyor. */
+  .indexName { justify-content:center; text-align:center; white-space:nowrap; }
+  .indexArrow { display:none; }
   .indexList { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   .skIndex { --sk-index:171px; }
 }
@@ -400,6 +407,17 @@ button.pick:active { scale:.992; }
   .pulseGrid { flex:1; grid-template-columns:minmax(0,4fr) minmax(0,1fr) minmax(0,1fr); align-items:center; }
   .pulseGrid > [data-curve] { grid-column:auto; }
   .pulseGrid > dl, .pulseGrid > [data-curve] + dl { align-self:stretch; display:flex; flex-direction:column; justify-content:center; padding:0 0 0 16px; border-top:0; border-left:1px solid var(--line-soft); }
+}
+/* TELEFONDA TEK EĞRİ FARKI (29 Kasım, Görsel Tur 9; sahibinin isteği: "aynı
+   bilgi iki kez durmasın, kolay anlaşılsın"). 390'da kapakta iki ayrı
+   "Getiri Eğrisi" sayısı alt alta duruyordu: Bir Bakışta'da 10 Yıl − 3 Ay
+   (+5,90) ve hemen altında Faiz ve Oynaklık'ta 10 − 2 Yıllık (+0,32);
+   okur aynı adla iki farklı sayıyı uzlaştırmak zorundaydı. Telefonda
+   10 − 2 farkı düşer (eğrinin biçimi minyatürün künyesinde, "Normal Eğri");
+   VIX satırı tam genişlik. 640+ iki ölçü yan yana kalır. */
+@media(max-width:639px) {
+  .pulseGrid > [data-spread] { display:none; }
+  .pulseGrid > [data-vix] { grid-column:1 / -1; padding-left:0; border-left:0; }
 }
 /* 320'lik telefon: dört vade ~55 piksellik hücreye iniyor. */
 @container (max-width:300px) {

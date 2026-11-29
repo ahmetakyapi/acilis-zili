@@ -75,8 +75,13 @@
    `overflow-hidden` yardımcısını geçmek için. */
 .panel.panel { overflow:clip; border-radius:var(--radius-panel); background:var(--premium-surface); scroll-margin-top:100px; }
 
+/* `--edge-pad` telefonda 14 → 16 (29 Kasım, Görsel Tur 9; sahibinin sözü:
+   "hepsi aynı padding'le olmalı, tutarlı olmalılar"): tablonun kimlik
+   hücresi panel kenarından 15'te başlıyor, aynı panelin `PanelHeader`
+   başlığı ve komşu panellerin metni 17'de (16 dolgu + 1 kenar; 390
+   ölçüldü: Endeks Bileşenleri, Temanın Şirketleri, Tarayıcı). 640+ 20. */
 .table {
-  --row-h:56px; --logo:32px; --cell-pad:8px; --edge-pad:14px; --name-max:74px;
+  --row-h:56px; --logo:32px; --cell-pad:8px; --edge-pad:16px; --name-max:74px;
   --day-lane:100%; --week-lane:40px; --range-lane:64px;
   width:100%; border-collapse:separate; border-spacing:0; font-size:var(--text-base);
 }
@@ -301,8 +306,10 @@
 }
 
 /* ---- Telefonda sıralama şeridi (`BoardSortMenu`): başlık satırının
-   yerinde, aynı batık ton ve çizgiler. 640+ hiç basılmaz. ---- */
-.sortBar { position:relative; z-index:3; display:flex; align-items:center; gap:12px; min-height:44px; padding:0 var(--edge-pad,14px) 0 6px; background:var(--surface-sunken); box-shadow:inset 0 -1px var(--line), inset 0 1px var(--line); }
+   yerinde, aynı batık ton ve çizgiler. 640+ hiç basılmaz. Sol pay 6 → 8
+   (29 Kasım): menünün metni de 8 iç payıyla panel kenarından 17'de, satırın
+   kimliğiyle aynı hatta (önce 15). ---- */
+.sortBar { position:relative; z-index:3; display:flex; align-items:center; gap:12px; min-height:44px; padding:0 var(--edge-pad,16px) 0 8px; background:var(--surface-sunken); box-shadow:inset 0 -1px var(--line), inset 0 1px var(--line); }
 .sortMenu { position:relative; min-width:0; }
 .sortSummary { display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 8px; border-radius:10px; color:var(--text-body); font-size:13px; cursor:pointer; list-style:none; transition:color .18s var(--ease-brand); }
 .sortSummary::-webkit-details-marker { display:none; }

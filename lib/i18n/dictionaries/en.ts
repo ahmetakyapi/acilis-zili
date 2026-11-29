@@ -2184,6 +2184,8 @@ const en: typeof tr = {
     eyebrow: "Head to Head",
     title: "{names}",
     metaTitle: "{names}: Stock Comparison",
+    othersMore: "{n} More Comparisons",
+    othersLess: "Show Less",
     subtitle:
       "On one chart, at one scale: return, valuation and risk measures side by side.",
     introTitle: "Why Compare These Two",

@@ -102,7 +102,9 @@
   .mapLayout[data-layout="wide"] { display:none; }
   .mapLayout[data-layout="narrow"] { display:block; }
   .mapLayout[data-layout="narrow"] .map, .mapSkeleton { aspect-ratio:.8 / 1; }
-  .mapMain { padding:14px 14px 16px; }
+  /* 14 → 16 (29 Kasım, Görsel Tur 9; "hepsi aynı padding'le"): açıklama
+     panel kenarından 15'te başlıyordu, komşu panellerin metni 17'de. */
+  .mapMain { padding:14px 16px 16px; }
 }
 
 /* Karo — içerik GERÇEK boyuna göre kademeli (kapsayıcı sorgusu). Taban:

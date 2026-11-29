@@ -155,6 +155,13 @@ function conditionValue(c: ScreenCondition, locale: Locale): string {
  * kart, 640 pikselden genişte tablo; ikisi de basılır, CSS seçer (sunucu
  * ekranı bilmiyor, istemcide seçmek ilk karede yanlış görünümü gösterip
  * zıplatırdı). Anahtar seçilince yalnız o görünüm basılır.
+ *
+ * DEĞİŞTİ (29 Kasım, Görsel Tur 9; sahibinin isteği: "her ekran mobilde çok
+ * iyi durmalı… kolay okunabilir"): "auto" artık telefonda da KOMPAKT LİSTE
+ * (`.claude/rules/arayuz.md` → "< 640 kompakt liste satırı"). Kart her
+ * hisseye ~200 piksel ayırıyordu: 60 sonuç 390'da sayfayı 15.207 piksele
+ * uzatıyordu (canlı, 29 Kasım); liste satırı 56 piksel. Kart görünümü
+ * anahtarla seçilince yine basılır.
  */
 const VIEWS = ["kart", "tablo"] as const;
 type ViewKey = (typeof VIEWS)[number] | "auto";
@@ -623,15 +630,15 @@ async function ScreenerTable({
             items={(["fk", "buyume", "marj", "roe", "borc", "cap"] as SortKey[]).map((key) => ({ key, label: sortLabels[key], href: sortHref(key), active: sort === key }))}
             dir={dir}
             label={t.markets.phoneSort}
-            caption={view === "tablo" ? `${sortLabels[sort]} · ${sortLabels[sort === "cap" ? "fk" : "cap"]}` : undefined}
+            caption={view !== "kart" ? `${sortLabels[sort]} · ${sortLabels[sort === "cap" ? "fk" : "cap"]}` : undefined}
             ascLabel={t.markets.phoneSortAsc}
             descLabel={t.markets.phoneSortDesc}
           />
-          {view !== "tablo" && (
+          {view === "kart" && (
             <ScreenerCards
               rows={shown}
               sort={sort}
-              auto={view === "auto"}
+              auto={false}
               peakCap={peakCap}
               laneOf={laneOf}
               sortLabels={sortLabels}
@@ -643,7 +650,6 @@ async function ScreenerTable({
           <ScrollEdges
             className={cn(
               board.scroller,
-              view === "auto" && visual.autoTable,
               "scroll-x focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--line-focus)",
             )}
             tabIndex={0}
