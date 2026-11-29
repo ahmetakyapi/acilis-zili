@@ -2787,6 +2787,9 @@ const tr = {
     stopVsCost: "Stop Maliyetinin {dir}",
     stopAboveCost: "Üstünde",
     stopBelowCost: "Altında",
+    /** Katlama anahtarı (29 Kasım): katlıyken sayıyı anahtar söyler. */
+    showMore: "{n} Plan Daha",
+    showFewer: "Daha Az Göster",
     note: "Seviyeler günlük teknik analizden gelir ve her yayında yenilenir; uzaklıklar pozisyon tablosundaki fiyatla hesaplanır. Yatırım tavsiyesi değildir.",
   },
   /* Hisse seçimi (3 Ekim) — kural tabanlı eleme ve uyum puanı. */

@@ -2235,6 +2235,9 @@ const en: typeof tr = {
     stopVsCost: "Stop {dir} Your Cost",
     stopAboveCost: "Above",
     stopBelowCost: "Below",
+    /** Fold toggle (29 November): the toggle carries the count while folded. */
+    showMore: "{n} More Plans",
+    showFewer: "Show Fewer",
     note: "Levels come from the daily technical analysis and refresh with every edition; distances use the price in the positions table. Not investment advice.",
   },
   /* Stock screening (3 October) — rule-based elimination and fit score. */
