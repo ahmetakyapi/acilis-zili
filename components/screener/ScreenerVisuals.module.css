@@ -75,8 +75,15 @@
 @media (max-width: 1199px) {
   .segment { justify-content: center; padding: 0 3px; }
 }
+/* TELEFONDA ŞERİT YALNIZ ORAN (29 Kasım, Tur 9 birleşik ölçüm): 390'da on
+   bir parça 28–38 piksele iniyordu; sayı 360'ta komşuya 1,8 piksel taştı ve
+   parçalar 44 piksellik dokunma ölçüsünün altında kaldı. Aynı süzgeç
+   üstteki sektör çiplerinde, sayılar hemen alttaki künye listesinde var:
+   telefonda şerit 12 piksellik oran çubuğu, sayısız ve dokunulmaz. */
 @media (max-width: 639px) {
-  .segmentLabel { font-size: 12px; }
+  .strip { height: 12px; border-radius: 999px; }
+  .segment { pointer-events: none; }
+  .strip .segmentLabel { display: none; }
 }
 .segmentLabel { display: flex; align-items: baseline; gap: 6px; min-width: 0; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
 .segmentName { overflow: hidden; text-overflow: ellipsis; }
