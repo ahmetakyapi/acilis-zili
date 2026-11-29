@@ -1,8 +1,8 @@
 "use client";
 
-import { EASE_BRAND_POINTS, exitOf } from "@/lib/motion";
+import { EASE_BRAND, EASE_BRAND_POINTS, SELECTION_TRANSITION, exitOf } from "@/lib/motion";
 
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
@@ -42,8 +42,9 @@ export type ChangelogNavLabels = {
   latest: string;
 };
 
-/** Panelin genişliği rem cinsinden — MastheadMore.module.css `.panel` ile aynı sayı. */
-const PANEL_REM = 64;
+/** Panelin genişliği rem cinsinden — MastheadMore.module.css `.panel` ile aynı sayı
+    (29 Kasım: 64 → 70; araç rayı sütunların soluna geçti, gerekçe dosya başında). */
+const PANEL_REM = 70;
 /** Panelin pencere kenarına en az uzaklığı, rem. */
 const EDGE_REM = 1;
 /** Araçlar bandının altındaki sütunlar, sırayla (MORE_GROUPS'tan "tools" dışı). */
@@ -61,10 +62,15 @@ const PUZZLE_HREF = "/bulmaca";
  * işaret. Sayfa içi sekmelerle (TabItem, TabUnderline) aynı dil. Zemin
  * yalnızca geçici etkileşimde, o da panelin satırlarında.
  *
- * İŞARET KAYMIYOR, YENİ SEKMEDE ÇİZİLİYOR. Paylaşılan `layoutId` ile kayan
- * çizgi değerlendirildi ve reddedildi: ana sayfadan (işaretsiz) dönüşte çizgi
- * önceki render'ın konumundan kayarak geliyordu. İşaret her sekmenin kendi
- * öğesi; CSS girişi (`masthead-mark-in`) yalnızca belirdiği yerde oynuyor.
+ * İŞARET İKİ SEKME ARASINDA KAYAR, BOŞLUKTAN GELMEZ (29 Kasım; eskiden
+ * yalnızca yeni sekmede çiziliyordu). Paylaşılan `layoutId` reddedilmişti:
+ * ana sayfadan (işaretsiz) dönüşte çizgi önceki render'ın konumundan kayarak
+ * geliyordu. Şimdi işaret yine her sekmenin kendi öğesi ve sunucu onu son
+ * karesinde basıyor; yalnızca bir işaretli sekmeden ötekine geçişte yeni
+ * işaret eskisinin yerinden FLIP ile kayıyor (`translateX` + `scaleX`,
+ * yalnız kompozitör, `SELECTION_TRANSITION`). Önceki konum yoksa (ana
+ * sayfa, ilk açılış) CSS girişi (`masthead-mark-in`) yerinde oynuyor; hareketi
+ * azaltan hiç kaydırma görmüyor.
  *
  * PANEL BİR MENÜ DEĞİL, AÇILIR GEZİNME. `role="menu"` yok: içindekiler
  * bağlantı ve ekran okuyucu onları bağlantı olarak duymalı (gerekçe
@@ -95,6 +101,17 @@ const PUZZLE_HREF = "/bulmaca";
  * araç karoları tek satır ipucuyla alçak, bulmaca numarası gövde fontunda
  * küçük künye hapı. Klavye sırası yine belge sırası: bant, sonra sütunlar
  * soldan sağa.
+ *
+ * ÜÇÜNCÜ TUR (29 Kasım, sahibinin sözü: "daha güzel bir navbar, daha güzel
+ * bir header yapabiliriz"; panel açık ekran görüntüsüyle). Panelde 19 ikon
+ * karosu, üç eşit mavi araç kartı ve 16 aynı ağırlıkta satır vardı: göz
+ * nereden başlayacağını bilmiyordu. Şimdi solda ARAÇ RAYI: Hisse Seçimi
+ * marka degradeli ikonuyla tek öne çıkan kart (11 Ekim kararı: araçlar
+ * panelin başında, Hisse Seçimi ilk), öteki araçlar onun altında kompakt
+ * satır. Sağda dört niyet sütunu İKONSUZ: ad + tek satır ipucu, grubun
+ * tonu yalnız başlıktaki imde. Gruplar ve sıraları değişmedi (nav-items.ts,
+ * 25 Ekim kararları). Dar panelde (< 66rem, 1024 ekran) ray üste yatar.
+ * Ölçüm MastheadMore.module.css başında.
  */
 export function MastheadNav({
   locale,
@@ -167,6 +184,34 @@ export function MastheadNav({
     ...more,
   ];
   const activeRow = rows.find((row) => isActive(pathname, row.href)) ?? null;
+  const activeStrip = strip.find((item) => !hidden.has(item.href) && isActive(pathname, item.href))?.href ?? null;
+  const activeKey = activeStrip ?? (activeRow ? "more" : null);
+
+  /* KAYAN İŞARET (29 Kasım; gerekçe dosya başında). Her çizimde işaretin
+     yeri saklanır; anahtar değiştiyse ve önceki yer varsa yeni işaret
+     oradan kayarak gelir. Boyamadan önce (layout effect): CSS girişi
+     kapatılıp ilk kare eski yerde basılır, titreme yok. */
+  const markPlace = useRef<{ key: string; center: number; width: number } | null>(null);
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    const mark = nav?.querySelector<HTMLElement>(".masthead-mark");
+    const prev = markPlace.current;
+    if (!nav || !mark || !activeKey) {
+      markPlace.current = null;
+      return;
+    }
+    const navLeft = nav.getBoundingClientRect().left;
+    const box = mark.getBoundingClientRect();
+    const now = { key: activeKey, center: box.left - navLeft + box.width / 2, width: box.width };
+    markPlace.current = now;
+    if (!prev || prev.key === now.key || now.width === 0) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    mark.style.animation = "none";
+    mark.animate(
+      [{ transform: `translateX(${prev.center - now.center}px) scaleX(${prev.width / now.width})` }, { transform: "none" }],
+      { duration: SELECTION_TRANSITION.duration * 1000, easing: EASE_BRAND },
+    );
+  }, [activeKey, hidden]);
 
   /* Dinleyiciler yalnızca panel açıkken bağlı. */
   useEffect(() => {
@@ -331,116 +376,134 @@ export function MastheadNav({
               style={{ left: place?.left ?? 0, transformOrigin: `${place?.origin ?? 0}px 0` }}
               onKeyDown={onPanelKeyDown}
               className={cn(
-                "masthead-dropdown absolute outline-none top-[calc(100%+0.75rem)] z-40 rounded-2xl border border-line bg-overlay-surface shadow-(--shadow-floating)",
+                "masthead-dropdown absolute outline-none top-[calc(100%+0.5rem)] z-40 rounded-2xl border border-line bg-overlay-surface shadow-(--shadow-floating)",
                 styles.panel,
               )}
             >
               {(() => {
-                /* ARAÇLAR BANDI ÜSTTE (11 Ekim; 25 Ekim'den beri üç YATAY
-                   karo, ~64 piksel: dikey kartlar 136 piksel boy alıyordu).
-                   Klavye sırası belge sırası: önce bant, sonra sütunlar
-                   soldan sağa. */
-                const featured = rows.filter((row) => row.group === "tools");
-                if (featured.length === 0) return null;
+                /* 29 KASIM: ÖNE ÇIKAN KART + SAKİN SÜTUNLAR (gerekçe dosya
+                   başında). Klavye sırası belge sırası: önce araç rayı
+                   (öne çıkan kart, sonra kompakt araç satırları), sonra
+                   sütunlar soldan sağa. */
+                const tools = rows.filter((row) => row.group === "tools");
+                const [lead, ...rest] = tools;
+                const toolIcon = (href: string) => NAV_ITEMS.find((item) => item.href === href)?.icon;
+                const LeadIcon = lead ? toolIcon(lead.href) : undefined;
                 return (
-                  <section aria-label={groups.tools} className={styles.tools}>
-                    <h3 className={styles.head}>{groups.tools}</h3>
-                    <ul className={styles.toolList}>
-                      {featured.map((row) => {
-                        const current = activeRow?.href === row.href;
-                        const Icon = NAV_ITEMS.find((item) => item.href === row.href)?.icon;
-                        return (
-                          <li key={row.href} className="min-w-0">
+                  <div className={styles.layout}>
+                    {lead && (
+                      <section aria-label={groups.tools} className={styles.rail}>
+                        <h3 className="sr-only">{groups.tools}</h3>
+                        <ul className={styles.railList} data-count={tools.length}>
+                          <li className={styles.leadItem}>
                             <Link
-                              href={withLocale(row.href, locale)}
+                              href={withLocale(lead.href, locale)}
                               prefetch={false}
-                              aria-current={current ? "page" : undefined}
+                              aria-current={activeRow?.href === lead.href ? "page" : undefined}
                               onClick={() => setOpenedAt(null)}
-                              className={cn("masthead-feature-card", styles.tool)}
+                              className={styles.lead}
                             >
-                              {Icon && <span className="masthead-feature-icon" aria-hidden><Icon size={20} weight="duotone" /></span>}
-                              <span className="min-w-0 flex-1">
-                                <span className="block text-read font-bold leading-snug text-strong">{row.label}</span>
-                                <span className={cn("mt-0.5 block text-small leading-snug text-muted", styles.toolHint)}>{row.hint}</span>
+                              {LeadIcon && (
+                                <span className={styles.leadIcon} aria-hidden>
+                                  <LeadIcon size={22} weight="fill" />
+                                </span>
+                              )}
+                              <span className={styles.leadText}>
+                                <span className={styles.leadName}>{lead.label}</span>
+                                <span className={styles.leadHint}>{lead.hint}</span>
                               </span>
-                              <ArrowUpRight className="masthead-row-arrow" size={14} aria-hidden />
+                              <ArrowUpRight className={cn("masthead-row-arrow", styles.leadArrow)} size={15} aria-hidden />
                             </Link>
                           </li>
+                          {rest.map((row) => {
+                            const Icon = toolIcon(row.href);
+                            const current = activeRow?.href === row.href;
+                            return (
+                              <li key={row.href} className="min-w-0">
+                                <Link
+                                  href={withLocale(row.href, locale)}
+                                  prefetch={false}
+                                  aria-current={current ? "page" : undefined}
+                                  onClick={() => setOpenedAt(null)}
+                                  className={cn("masthead-row relative flex items-center", styles.tool)}
+                                >
+                                  {Icon && (
+                                    <span className={styles.toolIcon} aria-hidden>
+                                      <Icon size={17} weight="duotone" />
+                                    </span>
+                                  )}
+                                  <span className="min-w-0 flex-1">
+                                    <span className={cn(styles.name, current && styles.nameCurrent)}>{row.label}</span>
+                                    <span className={styles.hint}>{row.hint}</span>
+                                  </span>
+                                </Link>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </section>
+                    )}
+                    <div className={styles.columns}>
+                      {COLUMNS.map((group) => {
+                        const groupRows = rows.filter((row) => row.group === group);
+                        if (groupRows.length === 0) return null;
+                        return (
+                          <section key={group} aria-label={groups[group]} className={styles.column} data-group={group}>
+                            <h3 className={styles.head}>
+                              <span className={styles.swatch} aria-hidden />
+                              {groups[group]}
+                            </h3>
+                            <ul className="flex flex-col">
+                              {groupRows.map((row) => {
+                                const current = activeRow?.href === row.href;
+                                const lastOverflow = overflow.length > 0 && row.href === overflow[overflow.length - 1].href;
+                                /* CANLI KÜNYE: bugünün bulmaca numarası. Saf
+                                   hesap (TR takvimi, lib/stock-puzzle.ts), veri
+                                   isteği yok; panel yalnız istemcide açıldığı
+                                   için sunucu çizimiyle çelişmiyor ve sekme gece
+                                   yarısını geçse de açılış anının numarası. */
+                                const puzzleNo = row.href === PUZZLE_HREF ? puzzleNumber(puzzleDayKey()) : null;
+                                const live = puzzleNo !== null ? puzzleLabel.replace("{n}", String(puzzleNo)) : null;
+                                return (
+                                  <li key={row.href} data-divider={lastOverflow || undefined}>
+                                    <Link
+                                      href={withLocale(row.href, locale)}
+                                      prefetch={false}
+                                      aria-current={current ? "page" : undefined}
+                                      onClick={() => setOpenedAt(null)}
+                                      className={cn("masthead-row relative block", styles.row)}
+                                    >
+                                      <span className="flex min-w-0 items-center gap-1.5">
+                                        <span className={cn(styles.name, current && styles.nameCurrent)}>{row.label}</span>
+                                        {/* HAPTA YALNIZ "#2" (25 Ekim, ikinci tur): "Puzzle #2"
+                                            sütunda adı ("Guess the Stock") iki satıra
+                                            kırıyordu (1280–1920 EN, ölçüldü). Tam künye
+                                            `title`da ve ekran okuyucuda. */}
+                                        {live && (
+                                          <span className={styles.live} title={live}>
+                                            <span aria-hidden>#{puzzleNo}</span>
+                                            <span className="sr-only">{live}</span>
+                                          </span>
+                                        )}
+                                        {/* Yenilikler "Öğren ve Oku"nun satırı; görmediğin
+                                            giriş varsa "Yeni" hapı adın yanında. */}
+                                        {row.href === changelog.href && (
+                                          <ChangelogBadge latest={changelog.latest} label={changelog.badge} variant="pill" />
+                                        )}
+                                      </span>
+                                      <span className={styles.hint}>{row.hint}</span>
+                                    </Link>
+                                  </li>
+                                );
+                              })}
+                            </ul>
+                          </section>
                         );
                       })}
-                    </ul>
-                  </section>
+                    </div>
+                  </div>
                 );
               })()}
-              <div className={styles.columns}>
-                {COLUMNS.map((group) => {
-                  const groupRows = rows.filter((row) => row.group === group);
-                  if (groupRows.length === 0) return null;
-                  return (
-                    <section key={group} aria-label={groups[group]} className={styles.column} data-group={group}>
-                      <h3 className={styles.head}>
-                        <span className={styles.swatch} aria-hidden />
-                        {groups[group]}
-                      </h3>
-                      <ul className="flex flex-col">
-                        {groupRows.map((row) => {
-                          const current = activeRow?.href === row.href;
-                          const Icon = NAV_ITEMS.find((item) => item.href === row.href)?.icon;
-                          const lastOverflow = overflow.length > 0 && row.href === overflow[overflow.length - 1].href;
-                          /* CANLI KÜNYE: bugünün bulmaca numarası. Saf
-                             hesap (TR takvimi, lib/stock-puzzle.ts), veri
-                             isteği yok; panel yalnız istemcide açıldığı
-                             için sunucu çizimiyle çelişmiyor ve sekme gece
-                             yarısını geçse de açılış anının numarası. */
-                          const puzzleNo = row.href === PUZZLE_HREF ? puzzleNumber(puzzleDayKey()) : null;
-                          const live = puzzleNo !== null ? puzzleLabel.replace("{n}", String(puzzleNo)) : null;
-                          return (
-                            <li key={row.href} data-divider={lastOverflow || undefined}>
-                              <Link
-                                href={withLocale(row.href, locale)}
-                                prefetch={false}
-                                aria-current={current ? "page" : undefined}
-                                onClick={() => setOpenedAt(null)}
-                                className={cn(
-                                  "masthead-row relative flex items-center gap-2.5 rounded-xl hover:bg-surface focus-visible:bg-surface",
-                                  styles.row,
-                                )}
-                              >
-                                {Icon && <span className="masthead-row-icon" aria-hidden><Icon size={18} weight="duotone" /></span>}
-                                <span className="min-w-0 flex-1">
-                                  <span className="flex min-w-0 items-baseline gap-1.5">
-                                    <span className={cn("text-base font-semibold leading-snug", current ? "text-primary-ink" : "text-strong")}>
-                                      {row.label}
-                                    </span>
-                                    {/* HAPTA YALNIZ "#2" (25 Ekim, ikinci tur): "Puzzle #2"
-                                        sütunda adı ("Guess the Stock") iki satıra
-                                        kırıyordu (1280–1920 EN, ölçüldü). Tam künye
-                                        `title`da ve ekran okuyucuda. */}
-                                    {live && (
-                                      <span className={styles.live} title={live}>
-                                        <span aria-hidden>#{puzzleNo}</span>
-                                        <span className="sr-only">{live}</span>
-                                      </span>
-                                    )}
-                                    {/* Yenilikler artık "Öğren ve Oku"nun satırı; görmediğin
-                                        giriş varsa "Yeni" hapı adın yanında (eskiden panelin
-                                        dibindeki tek satırdaydı). */}
-                                    {row.href === changelog.href && (
-                                      <ChangelogBadge latest={changelog.latest} label={changelog.badge} variant="pill" className="self-center" />
-                                    )}
-                                  </span>
-                                  <span className={cn("mt-0.5 block text-tiny leading-snug text-muted", styles.hint)}>{row.hint}</span>
-                                </span>
-                                <ArrowUpRight className={cn("masthead-row-arrow", styles.rowArrow)} size={14} aria-hidden />
-                              </Link>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    </section>
-                  );
-                })}
-              </div>
             </motion.div>
           )}
         </AnimatePresence>

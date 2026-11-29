@@ -544,8 +544,19 @@ const ACTIVE_ALIASES: Record<string, readonly string[]> = {
   "/sirketler": ["/hisse"],
 };
 
+/**
+ * KESİM SINIRINDA EŞLEŞME (29 Kasım). Düz `startsWith` "/hisse" takma adını
+ * "/hisse-secimi"ye de uyduruyordu: Hisse Seçimi açıkken şeritte Şirketler
+ * VE "Daha Fazla" aynı anda işaretliydi (iki konum çizgisi, sahte veride
+ * 1440 ekran görüntüsünde görüldü). Önek ancak yolun tamamıysa ya da
+ * ardından "/" geliyorsa sayılır.
+ */
+function underPrefix(path: string, prefix: string): boolean {
+  return path === prefix || path.startsWith(`${prefix}/`);
+}
+
 export function isActive(pathname: string, href: string): boolean {
   const path = stripLocale(pathname);
   if (href === "/") return path === "/";
-  return path.startsWith(href) || (ACTIVE_ALIASES[href] ?? []).some((alias) => path.startsWith(alias));
+  return underPrefix(path, href) || (ACTIVE_ALIASES[href] ?? []).some((alias) => underPrefix(path, alias));
 }

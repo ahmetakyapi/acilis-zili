@@ -82,4 +82,8 @@ test("isActive compares the locale-free path and never marks home elsewhere", ()
   assert.equal(isActive("/en/rehber/pe-orani", "/rehber"), true);
   assert.equal(isActive("/hisse/NVDA", "/sirketler"), true);
   assert.equal(isActive("/en/hisse/NVDA", "/sirketler"), true);
+  /* 29 Kasım: takma ad kesim sınırında — Hisse Seçimi Şirketler'i yakmaz. */
+  assert.equal(isActive("/hisse-secimi", "/sirketler"), false);
+  assert.equal(isActive("/en/hisse-secimi", "/sirketler"), false);
+  assert.equal(isActive("/hisse-secimi", "/hisse-secimi"), true);
 });

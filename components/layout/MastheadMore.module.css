@@ -1,9 +1,9 @@
-/* "Daha Fazla" mega paneli (25 Ekim). Gerekçe MastheadNav.tsx başında,
-   gruplar nav-items.ts → MORE_GROUPS.
+/* "Daha Fazla" mega paneli (25 Ekim; üçüncü tur 29 Kasım). Gerekçe
+   MastheadNav.tsx başında, gruplar nav-items.ts → MORE_GROUPS.
 
-   Satır ve karo kalıbı globals.css'teki `.masthead-row`,
-   `.masthead-feature-card` (üzerine gelme, odak, "buradasın" işareti,
-   zorunlu renk modu) — burada yalnız yerleşim ve grup tonu.
+   Satır kalıbı globals.css'teki `.masthead-row` (üzerine gelme zemini,
+   "buradasın" işareti, zorunlu renk modu) — burada yerleşim, ton ve
+   tipografi.
 
    ÖLÇÜM (yerel geliştirme, oturumlu, 1280x800 / 1440x900 / 1920x1080, iki
    tema): önce 704x~866 piksel, içerik 864 — 800 ve 900 piksellik ekranda
@@ -19,132 +19,254 @@
    tema, misafir): panel 1024 genişlik aynı, boy TR 491 → 347, EN 474 →
    347; iki satıra kırılan satır TR 7 → 0, EN 6 → 0; sütunlar 4/5/3/3 →
    4/4/4/4; 19 bağlantı, hepsi ≥ 44 piksel; ArrowDown ilk karoya, End son
-   satıra (Yenilikler), Escape odağı butona döndürüyor; yatay taşma 0. */
+   satıra (Yenilikler), Escape odağı butona döndürüyor; yatay taşma 0.
 
-/* Genişlik MastheadNav → PANEL_REM ile aynı sayı (64rem). Büyütülmüş
-   yazıda pencereye iner; sütunlar o zaman alt satıra sarar ve boy
-   `.masthead-dropdown`ın tavanında kayar (globals.css). */
+   ÜÇÜNCÜ TUR (29 Kasım): araç rayı solda (öne çıkan tek kart + kompakt
+   araç satırları), sütunlar ikonsuz; ikon karosu 19 → 3. Ölçüm aşağıdaki
+   `.panel` yorumunda. */
+
+/* Genişlik MastheadNav → PANEL_REM ile aynı sayı (70rem). Büyütülmüş
+   yazıda ya da 1024 ekranda pencereye iner; o zaman ray üste yatar
+   (konteyner sorgusu, aşağıda).
+
+   ÖLÇÜM (29 Kasım, önce canlı, sonra sahte sağlayıcı; misafir,
+   /piyasalar, iki tema): 1440 ve 1280'de 1024x347 → 1120x273; 1024'te
+   992x347 → 992x321 (ray üstte). Ray ile sütunların dip farkı 1440'ta
+   ~25 piksel. 19 bağlantının hepsi ≥ 44 piksel, iç kaydırma 0, yatay
+   taşma 0, üç noktayla kısalan ad/ipucu 0 (TR ve EN); ArrowDown öne
+   çıkan karta, End Yenilikler'e, Escape odağı butona döndürüyor. */
 .panel {
-  width: min(64rem, calc(100vw - 2rem));
-  padding: 0.625rem;
+  width: min(70rem, calc(100vw - 2rem));
+  padding: 0.5rem;
+  container-type: inline-size;
 }
 
-/* Grup başlığı: sütunun h3'ü, kutu değil; renkli küçük im grubun tonu. */
-.head {
-  display: flex;
-  height: 1.75rem;
-  align-items: center;
-  gap: 0.45rem;
-  padding-inline: 0.625rem;
-  color: var(--text-muted);
-  font-size: var(--text-tiny);
-  font-weight: 600;
-}
-
-.swatch {
-  width: 0.5rem;
-  height: 0.5rem;
-  flex: none;
-  border-radius: 3px;
-  background: var(--group);
-}
-
-/* ---- Araçlar bandı: üç yatay karo; Risk Masası erişimi olana dört ---- */
-.tools {
-  padding-bottom: 0.625rem;
-  margin-bottom: 0.375rem;
-  border-bottom: 1px solid var(--line-soft);
-}
-
-.toolList {
+/* İki bölge: solda ray, sağda sütunlar; aralarında tek hairline. */
+.layout {
   display: grid;
-  /* 13rem taban: 1024'lük panelde dört karo tek sırada (4 × 208 + 3 × 8 <
-     iç genişlik); üç karoda `1fr` yine eşit genişler (25 Ekim). */
-  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+  grid-template-columns: 17rem minmax(0, 1fr);
   gap: 0.5rem;
-  padding-inline: 0.25rem;
 }
 
-/* Global kart dikey (ikon üstte, 136 piksel); burada yatay ve kısa.
-   Özgüllük iki sınıf: global `.masthead-feature-card` kuralını yerleşimde
-   aşıyor, üzerine gelme/odak/güncel kuralları (aynı özgüllükte, ton)
-   yerinde kalıyor. */
-.tools .tool {
-  flex-direction: row;
-  align-items: center;
+/* ---- Araç rayı ---- */
+.rail {
+  min-width: 0;
+  padding: 0.25rem;
+}
+
+.railList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.leadItem {
+  margin-bottom: 0.375rem;
+}
+
+/* Öne çıkan kart: panelin tek tonlu yüzeyi. Gölge yok, derinlik tonla
+   (`--primary-tint` → üzerine gelince `--primary-wash`). İkon karosu marka
+   degradesinde — panelin birincil eylemi (arayuz.md → Degrade). */
+.lead {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 0.75rem;
-  min-height: 3.5rem;
-  padding: 0.5rem 2rem 0.5rem 0.75rem;
+  padding: 0.875rem 2.25rem 0.875rem 0.875rem;
+  border: 1px solid var(--primary-faint);
+  /* Panelin 16'lık köşesinin 8 piksel içinde: eski araç kartıyla aynı 14. */
+  border-radius: 14px;
+  background: var(--primary-tint);
+  transition: background-color 180ms var(--ease-brand), border-color 180ms var(--ease-brand);
 }
 
-/* Karonun ipucu tek satır: sığmazsa üç noktayla kısalır, karo uzamaz. */
-.tools .tool .toolHint {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.leadIcon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 12px;
+  background: var(--mark-gradient);
+  box-shadow: var(--mark-shadow), inset 0 0 0 1px var(--mark-edge);
+  color: var(--mark-ink);
 }
 
-.tools .tool :global(.masthead-row-arrow) {
-  top: 0.75rem;
-  right: 0.75rem;
+.leadText {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.leadName {
+  color: var(--text-strong);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.leadHint {
+  color: var(--text-body);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.leadArrow {
+  position: absolute;
+  top: 0.875rem;
+  right: 0.875rem;
+  opacity: 0.6;
+}
+
+.lead[aria-current="page"] {
+  border-color: var(--primary);
+  background: var(--primary-wash);
+}
+
+.lead:focus-visible {
+  outline: 2px solid var(--line-focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .lead:hover {
+    border-color: var(--primary-soft, var(--primary-faint));
+    background: var(--primary-wash);
+  }
+
+  .lead:hover .leadArrow {
+    opacity: 1;
+    transform: translate(2px, -2px);
+  }
+}
+
+/* Kompakt araç satırı: küçük tonlu ikon + ad + ipucu. */
+.tool {
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  padding: 0.375rem 0.5rem;
+  border-radius: 10px;
+}
+
+.toolIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.875rem;
+  height: 1.875rem;
+  border-radius: 9px;
+  background: var(--primary-tint);
+  color: var(--primary-ink);
+  transition: background-color 180ms var(--ease-brand), color 180ms var(--ease-brand);
+}
+
+.tool[aria-current="page"] .toolIcon {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+/* Satırların ortak geri bildirimi: zemin tonu, hareket yok (hareket.md →
+   hover'da kayma yok). Güncel satırın `--primary-wash` zemini ve soldaki
+   işareti globals.css → `.masthead-row[aria-current]`. */
+@media (hover: hover) {
+  .tool:not([aria-current]):hover,
+  .row:not([aria-current]):hover {
+    background: var(--surface);
+  }
+
+  .tool:hover .toolIcon {
+    background: var(--primary-wash);
+  }
+}
+
+.tool:focus-visible,
+.row:focus-visible {
+  outline: 2px solid var(--line-focus);
+  outline-offset: -2px;
+  background: var(--surface);
+}
+
+/* Risk Masası erişimi olanda ray dört araç taşır: kompakt satırların
+   ipucu düşer (ad yeter, satır 44), ray sütunlardan ~40 piksel uzamasın. */
+.railList[data-count="4"] .tool .hint {
+  display: none;
 }
 
 /* ---- Dört niyet sütunu ---- */
 .columns {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(13.5rem, 100%), 1fr));
-  gap: 0.25rem 0.375rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 0.25rem;
+  padding: 0.25rem 0.25rem 0.25rem 0.75rem;
+  border-left: 1px solid var(--line-soft);
 }
 
 .column {
   min-width: 0;
 }
 
-/* Grubun tonu: ikon karosu, başlık imi. Renkler /yenilikler'in alan
-   renkleriyle aynı anlamda (Changelog.module.css): piyasa `--chart-a`,
-   kişisel `--chart-b`; günlük parçalar `--chart-d`, öğrenme ve okuma
-   `--chart-c`. Doygun etkileşim mavisi yalnız araçlarda ve güncel satırda. */
+/* Grup başlığı: sütunun h3'ü, kutu değil; renkli küçük im grubun tonu.
+   Renkler /yenilikler'in alan renkleriyle aynı anlamda (Changelog.module.css):
+   piyasa `--chart-a`, kişisel `--chart-b`; günlük parçalar `--chart-d`,
+   öğrenme ve okuma `--chart-c`. Ton YALNIZ bu imde: satırlar ikonsuz. */
+.head {
+  display: flex;
+  height: 2rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding-inline: 0.625rem;
+  color: var(--text-muted);
+  font-size: var(--text-tiny);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.swatch {
+  width: 0.375rem;
+  height: 0.375rem;
+  flex: none;
+  border-radius: 999px;
+  background: var(--group);
+}
+
 .column[data-group="daily"] { --group: var(--chart-d); }
 .column[data-group="market"] { --group: var(--chart-a); }
 .column[data-group="mine"] { --group: var(--chart-b); }
 .column[data-group="learn"] { --group: var(--chart-c); }
 
-/* İkon karosu grubun tonunda. Güncel satırın dolu mavi karosu (global,
-   üç sınıf) bu iki sınıfı aştığı için korunuyor. */
-.column :global(.masthead-row-icon) {
-  width: 2rem;
-  height: 2rem;
-  border-color: color-mix(in srgb, var(--group) 22%, transparent);
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--group) 11%, transparent);
-  color: var(--group);
-}
-
-@media (hover: hover) {
-  .column :global(.masthead-row:hover) :global(.masthead-row-icon) {
-    border-color: color-mix(in srgb, var(--group) 40%, transparent);
-    background: color-mix(in srgb, var(--group) 18%, transparent);
-  }
-}
-
-.column :global(.masthead-row[aria-current="page"]) :global(.masthead-row-icon) {
-  border-color: transparent;
-  background: var(--primary);
-  color: var(--on-primary);
-}
-
-/* Satır: en az 44 piksel dokunma hedefi; ipucu sararsa uzar. Ok yer
-   kaplamıyor (mutlak), ipucuna 26 piksel daha kalıyor: dört sütunda
-   ipuçlarının çoğu tek satır. */
+/* Satır: en az 44 piksel dokunma hedefi, ad + tek satır ipucu. */
 .row {
   min-height: 2.75rem;
-  padding: 0.375rem 1.5rem 0.375rem 0.625rem;
+  padding: 0.375rem 0.625rem;
+  border-radius: 10px;
 }
 
-.rowArrow {
-  position: absolute;
-  top: 0.625rem;
-  right: 0.5rem;
+.name {
+  overflow: hidden;
+  color: var(--text-strong);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nameCurrent {
+  color: var(--primary-ink);
+}
+
+/* İpucu tek satır: büyütülmüş yazıda sığmazsa üç noktayla kısalır. */
+.hint {
+  display: block;
+  overflow: hidden;
+  margin-top: 0.125rem;
+  color: var(--text-muted);
+  font-size: var(--text-tiny);
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Canlı künye: bugünün bulmaca numarası, adın yanında küçük hap. Mono
@@ -152,10 +274,9 @@
    grubun tonunda soluk zemin. Künye bir sayı + ad kalıbı ("Bulmaca #2"). */
 .live {
   flex: none;
-  align-self: center;
   padding: 0 0.375rem;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--group, var(--primary)) 11%, transparent);
+  background: color-mix(in srgb, var(--group, var(--primary)) 13%, transparent);
   color: var(--text-body);
   font-size: var(--text-nano);
   font-weight: 600;
@@ -163,10 +284,91 @@
   white-space: nowrap;
 }
 
-/* Satırın ipucu tek satır (ipuçları ~26 karaktere kısaldı; büyütülmüş
-   yazıda sığmazsa üç noktayla kısalır, satır uzamaz). */
-.hint {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+/* ---- Dar panel: ray üste yatar ----
+   1024 ekranda panel 992 piksel: 17rem'lik ray dört sütunu ~150 piksele
+   sıkıştırıyordu. Ray tam genişlikte bir sıra olur (öne çıkan kart geniş,
+   araçlar yanında), sütunlar altında dört eşit kolon. */
+@container (max-width: 66rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+
+  .railList {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) repeat(auto-fit, minmax(10rem, 1fr));
+    align-items: stretch;
+    gap: 0.375rem;
+  }
+
+  .leadItem {
+    margin-bottom: 0;
+  }
+
+  .lead {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 3.5rem;
+    height: 100%;
+    padding: 0.5rem 2.25rem 0.5rem 0.625rem;
+  }
+
+  .leadIcon {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 10px;
+  }
+
+  .leadText {
+    gap: 0.0625rem;
+  }
+
+  .leadName {
+    font-size: 0.9375rem;
+  }
+
+  .leadHint {
+    overflow: hidden;
+    font-size: var(--text-tiny);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .leadArrow {
+    top: 50%;
+    margin-top: -0.47rem;
+  }
+
+  .columns {
+    padding: 0.5rem 0 0;
+    border-top: 1px solid var(--line-soft);
+    border-left: 0;
+  }
+}
+
+/* Konteyner sorgusu olmayan tarayıcı: geniş düzen yerine pencere sorgusu. */
+@supports not (container-type: inline-size) {
+  @media (max-width: 1150px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .columns { border-left: 0; border-top: 1px solid var(--line-soft); padding-left: 0; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lead,
+  .toolIcon,
+  .leadArrow {
+    transition: none;
+  }
+
+  .lead:hover .leadArrow {
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .lead {
+    border-color: ButtonText;
+  }
 }
