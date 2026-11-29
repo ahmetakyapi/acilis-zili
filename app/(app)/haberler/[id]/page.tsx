@@ -156,11 +156,12 @@ export default async function NewsDetailPage(
   const sameYear =
     new Intl.DateTimeFormat("en-US", { year: "numeric", timeZone: displayZone(locale) }).format(item.publishedAt) ===
     new Intl.DateTimeFormat("en-US", { year: "numeric", timeZone: displayZone(locale) }).format(new Date());
+  /* İki dilde 24 saat (DataStamp kuralı; EN "11:11 AM NY" basıyordu, 29 Kasım). */
   const publishedFull = new Intl.DateTimeFormat(
     locale === "tr" ? "tr-TR" : "en-US",
     sameYear
-      ? { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: displayZone(locale) }
-      : { dateStyle: "long", timeStyle: "short", timeZone: displayZone(locale) },
+      ? { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: displayZone(locale) }
+      : { dateStyle: "long", timeStyle: "short", hourCycle: "h23", timeZone: displayZone(locale) },
   ).format(item.publishedAt);
 
   return (
