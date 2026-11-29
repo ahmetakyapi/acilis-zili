@@ -385,8 +385,29 @@ export function HorizonGrid({
                 const more = day.more[lane.key];
                 const moreText = labels.more.replace("{count}", String(more));
                 const moreLabel = day.moreLabel.replace("{count}", String(more));
+                /* "+N" çipi tek düğüm, iki yerde: karolu hücrede son yuvada;
+                   karosuz pencerede telefonda/tablette pencere başlığının
+                   sağ ucunda (29 Kasım: tek "+2" için 52 piksellik ayrı bir
+                   satır açılıyordu). Geniş ekranda başlık yok, çip yuvada. */
+                const moreChip = (className: string) =>
+                  day.moreHref.startsWith("#") ? (
+                    <a href={day.moreHref} className={`tap-44 ${className}`} aria-label={moreLabel}>
+                      {moreText}
+                    </a>
+                  ) : (
+                    <Link href={day.moreHref} prefetch={false} className={`tap-44 ${className}`} aria-label={moreLabel}>
+                      {moreText}
+                    </Link>
+                  );
+                const onlyMore = tiles.length === 0 && more > 0;
                 return (
-                  <div key={lane.key} className={styles.lane} data-lane={lane.key} data-empty={(tiles.length === 0 && more === 0) || undefined}>
+                  <div
+                    key={lane.key}
+                    className={styles.lane}
+                    data-lane={lane.key}
+                    data-empty={(tiles.length === 0 && more === 0) || undefined}
+                    data-only-more={onlyMore || undefined}
+                  >
                     <p className={styles.laneHead}>
                       <TimingChip tone={lane.tone} size="sm">
                         {lane.title}
@@ -394,6 +415,7 @@ export function HorizonGrid({
                       {lane.clock && (
                         <span className={`figure ${styles.laneClock}`}>{lane.key === "amc" && day.amcNote ? day.amcNote : lane.clock}</span>
                       )}
+                      {onlyMore && moreChip(`${styles.more} ${styles.moreHead}`)}
                     </p>
                     {lane.key === "amc" && day.amcNote && tiles.length > 0 && (
                       <span className={`figure ${styles.laneNote}`}>{day.amcNote}</span>
@@ -415,15 +437,7 @@ export function HorizonGrid({
                         ))}
                         {more > 0 && (
                           <li className={styles.tileItem} data-more style={{ "--i": order.size } as CSSProperties}>
-                            {day.moreHref.startsWith("#") ? (
-                              <a href={day.moreHref} className={`tap-44 ${styles.more}`} aria-label={moreLabel}>
-                                {moreText}
-                              </a>
-                            ) : (
-                              <Link href={day.moreHref} prefetch={false} className={`tap-44 ${styles.more}`} aria-label={moreLabel}>
-                                {moreText}
-                              </Link>
-                            )}
+                            {moreChip(styles.more)}
                           </li>
                         )}
                       </ul>
