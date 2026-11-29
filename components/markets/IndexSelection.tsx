@@ -1,11 +1,9 @@
 import { halfArcPath } from "@/lib/half-arc";
-import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { Panel, Skeleton } from "@/components/ui/primitives";
 import { RollingFigure } from "@/components/ui/RollingFigure";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import type { ThemePhase } from "@/lib/theme-stats";
 import { cn, directionOf, directionText, formatPercent, formatPercentPlain } from "@/lib/utils";
-import { indexPagePath } from "@/lib/index-pages";
 import { INDEX_TABS, type TabKey } from "./index-shared";
 import styles from "./MarketsOverview.module.css";
 
@@ -22,7 +20,8 @@ import styles from "./MarketsOverview.module.css";
    yatay / ekside olanların payı (aynı sayılar, aynı küme), ortasında tek
    display sayı (yükselenlerin payı), altında üç sayaç ve medyan satırı.
    Dağılım çizimi kalktı: ayrıntısı hemen alttaki ısı haritasında ve
-   bileşen tablosunda. Seçici panelin başlığında segment.
+   bileşen tablosunda. Seçici panelin başlığında segment (29 Kasım'da
+   kalktı; tek seçici kapakta — aşağıda, başlık yorumu).
 
    Eski kararlar yerinde: medyan yalnız aynı seansı anlatan yüzdelerden
    (`sameSessionMoves`, MarketsScreen → "MEDYAN HİSSE"), künyesi pencereye
@@ -65,6 +64,7 @@ export function BreadthPanel({
   locale: Locale;
   t: Dictionary;
 }) {
+  const active = INDEX_TABS.find((entry) => entry.key === tab) ?? INDEX_TABS[0];
   const total = breadth ? breadth.advancing + breadth.flat + breadth.declining : 0;
   const share = breadth && total > 0 ? (breadth.advancing / total) * 100 : null;
   /* Dilimler soldan sağa: artıda (yeşil) · yatay (nötr) · ekside (kırmızı).
@@ -103,23 +103,15 @@ export function BreadthPanel({
     <Panel className={styles.breadthPanel} aria-label={t.markets.breadth}>
       <div className={styles.breadthHead}>
         <h2 className="text-lead font-bold">{t.markets.breadth}</h2>
-        {/* SEÇİCİ BAŞLIKTA, SEGMENT (28 Kasım). Üç çip şeridin solunda ayrı
-            bir bölmeydi; artık panelin başlığında tek ray. Basış evin tek
-            lehçesinde (0,97), dokunma hedefi telefonda 44. Üye sayısı
-            seçili endeksin kartında ve tablonun künyesinde yazılı. */}
-        <nav className={styles.segment} aria-label={t.markets.indexSelect}>
-          {INDEX_TABS.map((entry) => (
-            <Link
-              key={entry.key}
-              href={indexPagePath(entry.key)}
-              aria-current={entry.key === tab ? "page" : undefined}
-              scroll={false}
-              className={styles.segmentItem}
-            >
-              {entry.label}
-            </Link>
-          ))}
-        </nav>
+        {/* SEÇİCİ BAŞLIKTA, SEGMENT (28 Kasım) → KALKTI (29 Kasım 2026).
+            Sahibinin sözü: "neresi seçili şu an… tam belli olmuyor". Seçici
+            iki yerdeydi (kapak kartları + bu segment) ve ikisi aynı işi iki
+            ayrı dille yapıyordu. Kapağın tepesinde TEK seçici kaldı
+            (`IndexSwitch`); burada seçimin ADI künye olarak durur — panel
+            hangi endeksi okuduğunu söyler, seçim sorusu sormaz. */}
+        <p className={styles.breadthScope}>
+          {t.markets.breadthScope.replace("{name}", active.label).replace("{n}", String(active.members.length))}
+        </p>
       </div>
 
       <div className={styles.gaugeWrap}>

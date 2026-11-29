@@ -1396,6 +1396,10 @@ const en: typeof tr = {
     constituentsLess: "Show Less",
     constituentsAll: "See All",
     indexSelect: "Choose Index",
+    /* 29 Nov 2026: single-selector tabbed cover (IndexCard.tsx). */
+    fundPage: "Fund Page",
+    fundOf: "Page of the fund tracking the {name} ({proxy})",
+    breadthScope: "{name} · {n} Companies",
     medianOf: "The middle value of {n} companies.",
     phoneSort: "Sort",
     phoneSortDesc: "High to low",

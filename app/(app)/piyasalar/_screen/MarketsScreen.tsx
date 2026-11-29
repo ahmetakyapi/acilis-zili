@@ -26,7 +26,7 @@ import {
   type SortKey,
   type TabKey,
 } from "@/components/markets/index-shared";
-import { IndexCard } from "@/components/markets/IndexCard";
+import { IndexCover, IndexCoverSkeleton, type CoverIndex } from "@/components/markets/IndexCard";
 import { median, sameSessionMoves, themePhase } from "@/lib/theme-stats";
 import { themeRow } from "@/lib/themes-data";
 import { GuideHint } from "@/components/article/GuideHint";
@@ -34,7 +34,6 @@ import { CompanyCards } from "@/components/ui/CompanyCards";
 import type { CompanyCardExtra } from "@/lib/company-card";
 import {
   DataStamp,
-  EmptyState,
   Panel,
   Skeleton,
 } from "@/components/ui/primitives";
@@ -229,8 +228,15 @@ export async function MarketsScreen({
               sıçrama ekranın TA TEPESİNDE oluyordu.
               14 Kasım 2026: dört kart; yeni boylar `.indexSkeleton`de
               (MarketExperience.module.css, ölçümüyle). */
+          /* 29 Kasım: yer tutucu YAPISAL — seçici ray gerçek bağlantılarla
+             ve hap yerinde (yüklenirken de seçilebilir), gövde ölçülmüş
+             boyda (IndexCover.module.css → "Yer tutucu"). */
           fallback={
-            <Skeleton className={styles.indexSkeleton} />
+            <IndexCoverSkeleton
+              tabs={INDEX_TABS.map((entry) => ({ key: entry.key, label: entry.label, href: indexTabHref(entry.key, sort, dir) }))}
+              activeKey={tab}
+              t={t}
+            />
           }
         >
           <IndexCards activeTab={tab} sort={sort} dir={dir} locale={locale} t={t} />
@@ -333,7 +339,14 @@ export async function MarketsScreen({
    Endeks kartları — üç büyük endeks, gün içi eğrisiyle
    ========================================================================== */
 
-/** Kapakta seçici OLMAYAN endeks kartları — üyeliği sitede tutulmayanlar. */
+/** Seçicinin sekme adresi: endeksin KENDİ adresi (14 Kasım); sıralama yalnız
+    varsayılandan farklıysa taşınır ki adres sayfanın canonical'ıyla aynı
+    kalsın. Yer tutucu ve gerçek ray aynı adresleri basar. */
+function indexTabHref(key: TabKey, sort: SortKey, dir: SortDir) {
+  return `${indexPagePath(key)}${sort === "degisim" && dir === "desc" ? "" : `?sirala=${sort}&yon=${dir}`}`;
+}
+
+/** Kapakta seçici OLMAYAN endeks — üyeliği sitede tutulmayan (fon bağlantısı). */
 const HERO_EXTRA = [{ key: "russell", label: "Russell 2000", proxy: "IWM" }] as const;
 
 async function IndexCards({
@@ -363,27 +376,23 @@ async function IndexCards({
     getChartBarsMulti([...INDEX_STRIP], "1D", status),
   ]);
 
-  if (!quotesResult.ok) return <Panel className={styles.indexUnavailable}><EmptyState title={t.common.noData} hint={t.common.noDataHint} scene="chart" /></Panel>;
+  /* Kotasyon yoksa da RAY çalışır: seçim veriye bağlı değil (29 Kasım). */
+  if (!quotesResult.ok) {
+    const tabs = INDEX_TABS.map((entry) => ({ key: entry.key, label: entry.label, proxy: entry.proxy, href: indexTabHref(entry.key, sort, dir), quote: null, points: [], sparkOk: false }));
+    return <IndexCover tabs={tabs} activeKey={activeTab} extra={null} rail={sessionDomain(status)} unavailable locale={locale} t={t} />;
+  }
 
   /* Kıvılcım çizgilerinin ekseni — ana sayfanın endeks kartlarıyla aynı
      (`sessionDomain`): dört kart aynı günü aynı ölçekte anlatır. */
   const rail = sessionDomain(status);
 
-  /* KAHRAMAN + ÜÇ SESSİZ KART (28 Kasım 2026, görsel tur 3; gerekçe
-     components/markets/IndexCard.tsx → "KAHRAMAN VE SESSİZLER"). Seçili
-     endeks solda büyür ve fonun sayfasına gider (seçiciyi zaten taşıyor:
-     sayfa O endeksin sayfası); öteki ikisi ve Russell 2000 sağda alt alta,
-     tıklayınca kendi endeks sayfalarına geçer ve orada kahraman olur. Sessiz
-     kartların sırası sabit (`INDEX_TABS` + Russell); seçim değişince yalnız
-     hangisinin solda olduğu değişir. */
-  const entries: readonly { key: string; label: string; proxy: string; tab: boolean }[] = [
-    ...INDEX_TABS.map((entry) => ({ key: entry.key, label: entry.label, proxy: entry.proxy, tab: true })),
-    ...HERO_EXTRA.map((entry) => ({ ...entry, tab: false })),
-  ];
-  const heroEntry = entries.find((entry) => entry.tab && entry.key === activeTab) ?? entries[0];
-  const quietEntries = entries.filter((entry) => entry !== heroEntry);
-
-  const card = (entry: (typeof entries)[number], order: number, hero: boolean) => {
+  /* KAHRAMAN + ÜÇ SESSİZ KART (28 Kasım 2026, görsel tur 3) → TEK SEÇİCİ,
+     SEKMELİ PANEL (29 Kasım 2026; gerekçe components/markets/IndexCard.tsx
+     → "TEK SEÇİCİ, SEKMELİ PANEL"). Üç endeks panelin tepesindeki rayda
+     sekme (kendi endeks sayfasına gider, seçili olan `aria-current`),
+     altında seçili endeksin okuması; Russell 2000 rayın dışında fonun
+     sayfasına giden bağlantı. Sekmelerin sırası sabit (`INDEX_TABS`). */
+  const coverEntry = (entry: { key: string; label: string; proxy: string }, href: string): CoverIndex => {
     const quote = quotesResult.data[entry.proxy] ?? null;
     /* ÇİZGİ SEANS EKSENİNDE, TABAN ÖNCEKİ KAPANIŞ (14 Ekim). Barlar
        yalnızca değerle eşlenip eksensiz çiziliyordu: %0,05'lik kıpırtı
@@ -392,46 +401,24 @@ async function IndexCards({
        ölçüp düzelttiği hata buradaydı. Ana sayfanın kuralının aynısı:
        zaman + `sessionDomain` + `prevClose` tabanı + açılışta yarım
        ton; sayı o seansa ait değilse (`quoteBasis === "lastClose"`)
-       şekil HİÇ çizilmiyor (veri dürüstlüğü 3-4). Kartın kendisi
-       18 Ekim'den beri components/markets/IndexCard.tsx. */
-    const points = (bars[entry.proxy] ?? []).map((bar) => ({
-      time: bar.time,
-      value: bar.close,
-    }));
-    return (
-      <IndexCard
-        key={entry.key}
-        /* Sessiz seçici kart endeksin KENDİ adresine gider (14 Kasım);
-           sıralama yalnız varsayılandan farklıysa taşınır ki kartın adresi
-           sayfanın canonical'ıyla aynı kalsın. Kahraman ve Russell fonun
-           sayfasına (grafik orada). */
-        href={entry.tab && !hero
-          ? `${indexPagePath(entry.key as TabKey)}${sort === "degisim" && dir === "desc" ? "" : `?sirala=${sort}&yon=${dir}`}`
-          : `/hisse/${entry.proxy}`}
-        external={hero || !entry.tab}
-        label={entry.label}
-        proxy={entry.proxy}
-        quote={quote}
-        points={points}
-        sparkOk={quote ? quoteBasis(quote, status) !== "lastClose" : false}
-        rail={rail}
-        selected={hero}
-        variant={hero ? "hero" : "quiet"}
-        order={order}
-        locale={locale}
-        t={t}
-      />
-    );
+       şekil HİÇ çizilmiyor (veri dürüstlüğü 3-4). */
+    const points = (bars[entry.proxy] ?? []).map((bar) => ({ time: bar.time, value: bar.close }));
+    return {
+      key: entry.key,
+      label: entry.label,
+      proxy: entry.proxy,
+      href,
+      quote,
+      points,
+      sparkOk: quote ? quoteBasis(quote, status) !== "lastClose" : false,
+    };
   };
+  const tabs = INDEX_TABS.map((entry) => coverEntry(entry, indexTabHref(entry.key, sort, dir)));
+  const extra = HERO_EXTRA.map((entry) => coverEntry(entry, `/hisse/${entry.proxy}`))[0] ?? null;
 
   return (
     <div className={styles.indexOverview}>
-    <div className={overview.overview}>
-      {card(heroEntry, 0, true)}
-      <div className={overview.rail}>
-        {quietEntries.map((entry, index) => card(entry, index + 1, false))}
-      </div>
-    </div>
+    <IndexCover tabs={tabs} activeKey={activeTab} extra={extra} rail={rail} locale={locale} t={t} />
     <div className={styles.indexStamp}>
       <div className={styles.indexContext}>
         <span className={styles.sessionBadge} data-open={status.isRegularOpen}>
@@ -687,7 +674,7 @@ async function IndexDetail({
       {/* SEÇİM + HAREKETLER İKİ KOLON (28 Kasım 2026, görsel tur 3). Önce:
           tam genişlikte üç bölmeli seçim şeridi (202 piksel), altında ısı
           haritası, onun altında iki yarılı hareket paneli. Sonra: solda dar
-          genişlik paneli (seçici + tek ölçer + medyan), sağda iki karo
+          genişlik paneli (seçici — 29 Kasım'dan beri kapakta — + tek ölçer + medyan), sağda iki karo
           rayı; ikisi aynı hatta biter (ölçüm MarketsOverview.module.css →
           "ÖLÇÜM"). Isı haritası tam genişlikte altlarında. */}
       <div className={overview.detail} data-solo={withQuote.length === 0 || undefined}>

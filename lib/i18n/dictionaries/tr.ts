@@ -1800,6 +1800,10 @@ const tr = {
        panelinin medyan künyesi. */
     constituentsAll: "Tümünü Gör",
     indexSelect: "Endeks Seç",
+    /* 29 Kasım 2026: kapak tek seçicili sekmeli panel (IndexCard.tsx). */
+    fundPage: "Fon Sayfası",
+    fundOf: "{name} endeksini izleyen fonun ({proxy}) sayfası",
+    breadthScope: "{name} · {n} Şirket",
     medianOf: "{n} şirketin ortadaki değeri.",
     /* Telefonda sıralama şeridi (10 Kasım gece; BoardSortMenu.tsx): başlık
        satırı listede yok, sıralama tek butonda. */

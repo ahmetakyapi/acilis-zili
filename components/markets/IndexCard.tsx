@@ -1,19 +1,20 @@
-import type { CSSProperties } from "react";
+import type { ReactNode } from "react";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
-import { ChangePill, Panel } from "@/components/ui/primitives";
+import { ChangePill, EmptyState, Panel, Skeleton } from "@/components/ui/primitives";
 import { Sparkline, sparkFrame } from "@/components/ui/Sparkline";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import type { Quote } from "@/lib/providers/types";
 import { displayZone, formatInZone } from "@/lib/session-clock";
 import { cn, directionOf, formatChange, formatPrice, NO_VALUE } from "@/lib/utils";
+import { IndexSwitch, type SwitchItem } from "./IndexSwitch";
 import styles from "./MarketExperience.module.css";
-import o from "./MarketsOverview.module.css";
+import c from "./IndexCover.module.css";
 
 /**
- * Piyasalar kapağının endeks kartı (18 Ekim; önce `piyasalar/page.tsx`
- * içinde satır içiydi). Sayfanın kendi dosyasında 1700 satır vardı ve kart
- * sayfanın en sık değişen parçası; "büyük sayfalar panellere bölünür".
+ * Piyasalar kapağı (18 Ekim; önce `piyasalar/page.tsx` içinde satır içiydi).
+ * Sayfanın kendi dosyasında 1700 satır vardı ve kart sayfanın en sık
+ * değişen parçası; "büyük sayfalar panellere bölünür".
  *
  * OKUMA SIRASI: ad ve fon → fiyat → yüzde + puan → gün içi eğri → gün
  * aralığı. Yüzde ile mutlak değişim YAN YANA: kart önce yalnız yüzdeyi
@@ -31,76 +32,143 @@ import o from "./MarketsOverview.module.css";
  *
  * KAHRAMAN VE SESSİZLER (28 Kasım 2026, görsel tur 3; sahibinin sözü:
  * "sayfada tek kahraman büyür, tekrar eden şeylerden uzaklaşalım"). Dört eşit
- * kart aynı beş satırı (ad, fiyat, yüzde, eğri + "Önceki Kapanış" künyesi,
- * gün aralığı) dört kez yazıyordu; seçili endeks yalnız kenar tonuyla
- * ayrılıyordu. Artık seçili endeks KAHRAMAN: display fiyat, kartın yarısını
- * tutan eğri, taban künyesi, açılış imi ve gün aralığı yalnız onda. Öteki
- * üçü SESSİZ: ad, fiyat, yüzde hapı ve imza boyunda bir eğri — künye ve
- * aralık tekrarlanmaz. Yerleşim `MarketsOverview.module.css` → "KAPAK".
+ * kart aynı beş satırı dört kez yazıyordu; seçili endeks yalnız kenar
+ * tonuyla ayrılıyordu. Seçili endeks KAHRAMAN oldu (display fiyat, büyük
+ * eğri, taban künyesi, gün aralığı yalnız onda); öteki üçü sağda SESSİZ
+ * kartlardı.
+ *
+ * Değişti (29 Kasım 2026) — TEK SEÇİCİ, SEKMELİ PANEL. Sahibinin sözü (canlı
+ * 1440 görüntüsüyle): "neresi seçili şu an, ne gözüküyor, diğerlerine
+ * tıklanabiliyor mu tam belli olmuyor… üst taraf biraz daha kompakt
+ * olabilir". Üç sorun vardı: (1) seçim yalnız BOYLA okunuyordu (büyük kart
+ * = seçili), işaret yoktu; (2) sağdaki üç sessiz kart aynı görünüp farklı
+ * yerlere gidiyordu — S&P 500 ve Dow kendi endeks sayfasına (orada kahraman
+ * olur), Russell 2000 fonun hisse sayfasına, kahramanın kendisi de fonun
+ * sayfasına; (3) seçici iki yerdeydi: kartlar ve aşağıdaki genişlik
+ * panelinin segmenti. Şimdi kapak TEK PANEL: tepesinde üç endeksin seçici
+ * rayı (`IndexSwitch`; kayan hap, `aria-current="page"`, her sekmede fiyat
+ * + yüzde), altında seçili endeksin okuması — ray panelin başlığı olduğu
+ * için "ne gözüküyor" sorusunun yanıtı hapın hemen altında. Genişlik
+ * panelinin segmenti kalktı (`IndexSelection.tsx`).
+ * RUSSELL 2000 SEÇİCİDE DEĞİL: üye listesi sitede tutulmuyor (endeks
+ * sayfası, genişlik, hareket edenler ve bileşen tablosu kurulamaz), yani
+ * "seç" vaadini tutamaz. Rayın DIŞINDA, oklu bir fon bağlantısı: ok "başka
+ * sayfaya gider" der, sekmelerde ok yok. Kahramanın kartı da artık bütünüyle
+ * bağlantı değil; fonun sayfası başlıktaki oklu "Fon Sayfası" bağlantısında —
+ * tıklayınca ne olacağı her öğede tek ve yazılı.
+ * Ölçüm `IndexCover.module.css` → "ÖLÇÜM".
  */
 
 type Rail = { domain: [number, number]; openAt: number; closeAt: number };
 
-/** Kartın SVG ölçüsü — Sparkline'a ve `sparkFrame`e aynı sayılar gider. */
-/* 14 Kasım 2026: 44 → 64. Kapak tek kolona geçti (dört kart yan yana) ve
-   eğri kartın ana görseli; 44 piksellik kutuda gün içi hareket bir çizik
-   gibi okunuyordu. Çizgi 1,8 → 2 ("mini grafik çizgisi 2 piksel").
-   28 Kasım 2026: ortak 64 ikiye ayrıldı — kahramanın eğrisi kartın ana
-   görseli (kap 1440'ta ~200 piksel), sessiz kartınki imza (44). Viewbox
-   yüksekliği kabın boyuna yakın: `sparkFrame`in künye konumu oranla
-   hesaplanıyor, çizgi kalınlığı `non-scaling-stroke`. */
-const HERO_SPARK = { height: 180, strokeWidth: 2 } as const;
-const QUIET_SPARK = { height: 44, strokeWidth: 2 } as const;
-
-export function IndexCard({
-  href,
-  label,
-  proxy,
-  quote,
-  points,
-  sparkOk,
-  rail,
-  selected,
-  order,
-  variant = "quiet",
-  external = false,
-  locale,
-  t,
-}: {
-  href: string;
-  /** Kart bir seçici değil, başka sayfaya giden bağlantı (Russell 2000,
-      14 Kasım 2026; 28 Kasım'dan beri kahraman kart da — fonun kendi
-      sayfası): gezinmede sayfa başa döner, `aria-current` taşımaz. */
-  external?: boolean;
+/** Kapaktaki bir endeks — sekme ya da fon bağlantısı. */
+export type CoverIndex = {
+  key: string;
   label: string;
   proxy: string;
+  /** Sekmede endeks sayfası; fon bağlantısında `/hisse/<fon>`. */
+  href: string;
   quote: Quote | null;
   points: { time: number; value: number }[];
   /** Kotasyon bu seansa ait mi — değilse eğri ve gün aralığı HİÇ çizilmez. */
   sparkOk: boolean;
+};
+
+/** Kahramanın SVG ölçüsü — Sparkline'a ve `sparkFrame`e aynı sayılar gider. */
+/* 14 Kasım 2026: 44 → 64; 28 Kasım: kahraman 180 (kap ~200 piksel).
+   29 Kasım: 150 — kap 1440'ta 150 piksel (kapak kompakt; ölçüm CSS'te).
+   Viewbox yüksekliği kabın boyuna yakın: `sparkFrame`in künye konumu oranla
+   hesaplanıyor, çizgi kalınlığı `non-scaling-stroke`. */
+const HERO_SPARK = { height: 150, strokeWidth: 2 } as const;
+
+/** Sekmenin künyesi: fiyat + değişim hapı (sunucuda çizilir, rayda taşınır). */
+function switchFigure(quote: Quote | null, locale: Locale): ReactNode {
+  if (!quote) return <span className="text-muted">{NO_VALUE}</span>;
+  return (
+    <>
+      <span className={cn("numeral", c.switchPrice)}>{formatPrice(quote.price, locale)}</span>
+      <ChangePill changePct={quote.changePct} locale={locale} size="sm" />
+    </>
+  );
+}
+
+export function IndexCover({
+  tabs,
+  activeKey,
+  extra,
+  rail,
+  unavailable = false,
+  locale,
+  t,
+}: {
+  tabs: CoverIndex[];
+  activeKey: string;
+  /** Seçici olmayan fon bağlantısı (Russell 2000) — gerekçe dosya başında. */
+  extra: CoverIndex | null;
   rail: Rail;
-  selected: boolean;
-  /** Giriş kademesi — kartın sırası. */
-  order: number;
-  /** Kahraman (seçili endeks) ya da sessiz kart — gerekçe dosya başında. */
-  variant?: "hero" | "quiet";
+  /** Kotasyon paketi hiç gelmedi: ray yine çalışır, gövde boş durum. */
+  unavailable?: boolean;
   locale: Locale;
   t: Dictionary;
 }) {
-  const hero = variant === "hero";
-  const spark = hero ? HERO_SPARK : QUIET_SPARK;
+  const hero = tabs.find((tab) => tab.key === activeKey) ?? tabs[0];
+  const items: SwitchItem[] = tabs.map((tab) => ({
+    key: tab.key,
+    label: tab.label,
+    href: tab.href,
+    figure: unavailable ? undefined : switchFigure(tab.quote, locale),
+  }));
+  return (
+    <Panel className={c.cover}>
+      <div className={c.coverRail}>
+        <IndexSwitch items={items} active={activeKey} label={t.markets.indexSelect} />
+      </div>
+      {extra && !unavailable && <FundLink entry={extra} locale={locale} t={t} />}
+      <div className={c.coverBody}>
+        {unavailable ? (
+          <EmptyState title={t.common.noData} hint={t.common.noDataHint} scene="chart" />
+        ) : (
+          <HeroReading entry={hero} rail={rail} locale={locale} t={t} />
+        )}
+      </div>
+    </Panel>
+  );
+}
+
+/** Seçici olmayan endeks: fonun sayfasına giden oklu bağlantı. */
+function FundLink({ entry, locale, t }: { entry: CoverIndex; locale: Locale; t: Dictionary }) {
+  return (
+    <Link
+      href={entry.href}
+      prefetch={false}
+      className={c.fund}
+      aria-label={t.markets.fundOf.replace("{name}", entry.label).replace("{proxy}", entry.proxy)}
+    >
+      <span className={c.fundHead}>
+        <span className={c.fundName}>{entry.label}</span>
+        <span className={cn("numeral", c.fundProxy)}>{entry.proxy}</span>
+        <ArrowUpRight size={14} weight="bold" className={c.arrow} aria-hidden />
+      </span>
+      <span className={c.fundFigure}>{switchFigure(entry.quote, locale)}</span>
+    </Link>
+  );
+}
+
+function HeroReading({ entry, rail, locale, t }: { entry: CoverIndex; rail: Rail; locale: Locale; t: Dictionary }) {
+  const { quote, points, sparkOk, label, proxy } = entry;
+  const spark = HERO_SPARK;
   const tone = directionOf(quote?.changePct);
   const toneText = tone === "up" ? "text-up" : tone === "down" ? "text-down" : "text-muted";
   const drawSpark = Boolean(quote) && sparkOk && points.length > 1;
-  const frame = drawSpark && hero
+  const frame = drawSpark
     ? sparkFrame({ points, height: spark.height, strokeWidth: spark.strokeWidth, baseline: quote!.prevClose, domain: rail.domain })
     : null;
   const baseShare = frame?.anchored && quote?.prevClose != null ? frame.yShare(quote.prevClose) : null;
   /* Künye çizginin hangi yanında: fiyat kapanışın altındaysa üstte. Çizgi
      kutunun üst ya da alt ucuna yakınsa künye içeride kalsın diye ters
-     yana geçer (künyenin kendi boyu ~16 piksel; kahraman kap ~200). */
+     yana geçer (künyenin kendi boyu ~16 piksel; kap 132–150). */
   const below = quote !== null && quote.prevClose !== null && quote.price >= quote.prevClose;
-  const baseSide = baseShare === null ? null : baseShare < 0.16 ? "below" : baseShare > 0.84 ? "above" : below ? "below" : "above";
+  const baseSide = baseShare === null ? null : baseShare < 0.18 ? "below" : baseShare > 0.82 ? "above" : below ? "below" : "above";
   const ticks = frame ? [frame.xShare(rail.openAt), frame.xShare(rail.closeAt)].filter((x): x is number => x !== null) : [];
   /* GÜN HENÜZ BİTMEDİYSE KART BOŞ DURMAZ (10 Kasım 2026). Eksen bütün
      seans (04:00 → uzatılmış seansın sonu) ve açılış öncesinde eldeki veri
@@ -117,8 +185,7 @@ export function IndexCard({
      - AÇILIŞ İMİ ADIYLA: zilin dikey çizgisi "Açılış 17:30" künyesini
        taşıyor (saat okurun diliminde, `lib/session-clock.ts`); çizgi
        açılışın gerisindeyse boşluğun NEDEN boş olduğu yazıyor.
-     Eğri eksenin %88'ini geçtiyse (seansın sonu) çizgi basılmaz.
-     28 Kasım: üçü yalnız kahraman kartta; sessiz kartın eğrisi imza. */
+     Eğri eksenin %88'ini geçtiyse (seansın sonu) çizgi basılmaz. */
   const last = frame?.shown.at(-1);
   const lastX = frame && last?.time !== undefined ? frame.xShare(last.time) : null;
   const nowLine = frame && last && lastX !== null && lastX < 0.88 ? { x: lastX, y: frame.yShare(last.value) } : null;
@@ -128,7 +195,7 @@ export function IndexCard({
     : null;
 
   const range =
-    hero && drawSpark && quote!.low !== null && quote!.high !== null && quote!.high > quote!.low
+    drawSpark && quote!.low !== null && quote!.high !== null && quote!.high > quote!.low
       ? { low: quote!.low, high: quote!.high }
       : null;
   const at = (value: number) =>
@@ -139,127 +206,135 @@ export function IndexCard({
      ucundan başlıyor. Renk yalnız işaretten. */
   const closePos = range && quote!.prevClose !== null ? at(quote!.prevClose) : null;
 
-  const sparkline = drawSpark ? (
-    <Sparkline
-      points={points}
-      title={`${label} · ${locale === "tr" ? "1G" : "1D"}`}
-      tone={tone}
-      height={spark.height}
-      showLastDot
-      strokeWidth={spark.strokeWidth}
-      baseline={quote!.prevClose}
-      domain={rail.domain}
-      split={rail.openAt}
-      className={styles.spark}
-    />
-  ) : null;
-
   return (
-    <Link
-      href={href}
-      scroll={external ? undefined : false}
-      prefetch={external ? false : undefined}
-      /* SEÇİLİ OLAN YALNIZCA RENKLE SÖYLENİYORDU. Kart seçildiğinde
-         accent kenarlık ve tint alıyor ama ekran okuyucuya hiçbir şey
-         ulaşmıyordu. Sektör çipleri (/sirketler) bunu zaten yapıyor.
-         28 Kasım: seçili endeks artık kahraman kart ve fonun sayfasına
-         gidiyor; seçim ekran okuyucuya şeritteki çipten (`aria-current`). */
-      aria-current={selected && !external ? "true" : undefined}
-      className={cn(styles.indexLink, hero ? o.heroLink : o.quietLink)}
-      style={{ "--i": order } as CSSProperties}
-    >
-      <Panel className={cn("panel-hover", hero ? o.hero : o.quiet)} data-tone={tone}>
-        <div className={o.cardHead}>
-          <p className={o.cardName}>{label}</p>
-          <p className={o.cardProxy}>
-            <span className="numeral">{proxy}</span>
-            {hero && <ArrowUpRight size={14} aria-hidden />}
-          </p>
-        </div>
+    <div className={c.hero} data-chart={drawSpark || undefined}>
+      <div className={c.reading}>
+        {/* FON SAYFASI ADIYLA (29 Kasım): kahraman bütünüyle bağlantıydı ve
+            yalnız küçük bir okla fonun sayfasına gittiğini söylüyordu; seçici
+            rayın hemen altında "kart da bir seçici mi?" sorusunu doğuruyordu. */}
+        <Link href={`/hisse/${proxy}`} prefetch={false} className={c.fundPage}>
+          <span className="numeral">{proxy}</span>
+          <span>{t.markets.fundPage}</span>
+          <ArrowUpRight size={14} weight="bold" className={c.arrow} aria-hidden />
+        </Link>
         {!quote ? (
-          <p className="mt-2 text-xs text-muted">{NO_VALUE}</p>
-        ) : hero ? (
-          <>
-            <div className={o.heroReading}>
-              <p className={cn("numeral", o.heroPrice)}>{formatPrice(quote.price, locale)}</p>
-              <p className={cn("numeral", o.heroChange, toneText)}>
-                <ChangePill changePct={quote.changePct} locale={locale} className={o.heroPill} />
-                {quote.change !== null && <span>{formatChange(quote.change, locale)}</span>}
-              </p>
-            </div>
-            {drawSpark && (
-              <div className={cn(styles.chart, o.heroChart)}>
-                {ticks.map((x) => (
-                  <i key={x} className={styles.sessionTick} style={{ left: `${(x * 100).toFixed(2)}%` }} aria-hidden />
-                ))}
-                {openLabel && openX !== null && (
-                  <i className={styles.preZone} style={{ width: `${(openX * 100).toFixed(2)}%` }} aria-hidden />
-                )}
-                {nowLine && (
-                  <i
-                    className={styles.nowLine}
-                    data-tone={tone}
-                    style={{ left: `${(nowLine.x * 100).toFixed(2)}%`, top: `${(nowLine.y * 100).toFixed(2)}%` }}
-                    aria-hidden
-                  />
-                )}
-                {sparkline}
-                {baseShare !== null && quote.prevClose !== null && (
-                  <span
-                    className={cn(styles.baseLabel, o.heroBase)}
-                    data-side={baseSide}
-                    style={{ top: `${(baseShare * 100).toFixed(2)}%` }}
-                  >
-                    {t.markets.prevClose} <b className="numeral">{formatPrice(quote.prevClose, locale)}</b>
-                  </span>
-                )}
-              </div>
-            )}
-            {drawSpark && openLabel && openX !== null && (
-              <div className={styles.chartAxis}>
-                <span className="numeral" style={{ left: `${(openX * 100).toFixed(2)}%` }}>{openLabel}</span>
-              </div>
-            )}
-            {/* GÜN ARALIĞI (17 Ekim): kıvılcım şekli söylüyor, aralık
-                ölçüyü — günün dibi ve tepesi arasında fiyat nerede.
-                Kıvılcımla aynı kural: sayı bu seansa ait değilse yok.
-                18 Ekim: kulvarda önceki kapanışın çentiği ve ondan fiyata
-                uzanan dolgu — eğrinin tabanıyla aynı referans.
-                28 Kasım: yalnız kahraman kartta ve adıyla. */}
-            {range && (
-              <div
-                className={cn(styles.dayRange, o.heroRange)}
-                aria-label={`${t.markets.dayRange}: ${formatPrice(range.low, locale)} – ${formatPrice(range.high, locale)}`}
-              >
-                <span className={o.heroRangeLabel}>{t.markets.dayRange}</span>
-                <span className="numeral">{formatPrice(range.low, locale)}</span>
-                <i className={styles.rangeLane} aria-hidden>
-                  {closePos !== null && (
-                    <>
-                      <span
-                        className={styles.rangeFill}
-                        data-tone={tone}
-                        style={{ left: `${Math.min(closePos, pricePos)}%`, width: `${Math.abs(pricePos - closePos)}%` }}
-                      />
-                      <span className={styles.rangeClose} style={{ left: `${closePos}%` }} />
-                    </>
-                  )}
-                  <span className={styles.rangeDot} data-tone={tone} style={{ left: `${pricePos}%` }} />
-                </i>
-                <span className="numeral">{formatPrice(range.high, locale)}</span>
-              </div>
-            )}
-          </>
+          <p className="text-xs text-muted">{NO_VALUE}</p>
         ) : (
-          <div className={o.quietBody}>
-            <div className={o.quietReading}>
-              <p className={cn("numeral", o.quietPrice)}>{formatPrice(quote.price, locale)}</p>
-              <ChangePill changePct={quote.changePct} locale={locale} size="sm" />
-            </div>
-            {sparkline && <div className={cn(styles.chart, o.quietChart)} aria-hidden>{sparkline}</div>}
+          <>
+            <p className={cn("numeral", c.price)}>{formatPrice(quote.price, locale)}</p>
+            <p className={cn("numeral", c.change, toneText)}>
+              <ChangePill changePct={quote.changePct} locale={locale} className={c.pill} />
+              {quote.change !== null && <span>{formatChange(quote.change, locale)}</span>}
+            </p>
+          </>
+        )}
+        {/* GÜN ARALIĞI (17 Ekim): kıvılcım şekli söylüyor, aralık
+            ölçüyü — günün dibi ve tepesi arasında fiyat nerede.
+            Kıvılcımla aynı kural: sayı bu seansa ait değilse yok.
+            18 Ekim: kulvarda önceki kapanışın çentiği ve ondan fiyata
+            uzanan dolgu — eğrinin tabanıyla aynı referans.
+            29 Kasım: geniş ekranda okuma kolonunun dibinde, eğrinin
+            tabanıyla aynı hatta. */}
+        {range && (
+          <div
+            className={cn(styles.dayRange, c.range)}
+            aria-label={`${t.markets.dayRange}: ${formatPrice(range.low, locale)} – ${formatPrice(range.high, locale)}`}
+          >
+            <span className={c.rangeLabel}>{t.markets.dayRange}</span>
+            <span className="numeral">{formatPrice(range.low, locale)}</span>
+            <i className={styles.rangeLane} aria-hidden>
+              {closePos !== null && (
+                <>
+                  <span
+                    className={styles.rangeFill}
+                    data-tone={tone}
+                    style={{ left: `${Math.min(closePos, pricePos)}%`, width: `${Math.abs(pricePos - closePos)}%` }}
+                  />
+                  <span className={styles.rangeClose} style={{ left: `${closePos}%` }} />
+                </>
+              )}
+              <span className={styles.rangeDot} data-tone={tone} style={{ left: `${pricePos}%` }} />
+            </i>
+            <span className="numeral">{formatPrice(range.high, locale)}</span>
           </div>
         )}
+      </div>
+
+      {drawSpark && (
+        <div className={c.chartCol}>
+          <div className={cn(styles.chart, c.chart)}>
+            {ticks.map((x) => (
+              <i key={x} className={cn(styles.sessionTick, c.tick)} style={{ left: `${(x * 100).toFixed(2)}%` }} aria-hidden />
+            ))}
+            {openLabel && openX !== null && (
+              <i className={cn(styles.preZone, c.preZone)} style={{ width: `${(openX * 100).toFixed(2)}%` }} aria-hidden />
+            )}
+            {nowLine && (
+              <i
+                className={styles.nowLine}
+                data-tone={tone}
+                style={{ left: `${(nowLine.x * 100).toFixed(2)}%`, top: `${(nowLine.y * 100).toFixed(2)}%` }}
+                aria-hidden
+              />
+            )}
+            <Sparkline
+              points={points}
+              title={`${label} · ${locale === "tr" ? "1G" : "1D"}`}
+              tone={tone}
+              height={spark.height}
+              showLastDot
+              strokeWidth={spark.strokeWidth}
+              baseline={quote!.prevClose}
+              domain={rail.domain}
+              split={rail.openAt}
+              className={styles.spark}
+            />
+            {baseShare !== null && quote!.prevClose !== null && (
+              <span
+                className={cn(styles.baseLabel, c.base)}
+                data-side={baseSide}
+                style={{ top: `${(baseShare * 100).toFixed(2)}%` }}
+              >
+                {t.markets.prevClose} <b className="numeral">{formatPrice(quote!.prevClose, locale)}</b>
+              </span>
+            )}
+          </div>
+          {openLabel && openX !== null && (
+            <div className={styles.chartAxis}>
+              <span className="numeral" style={{ left: `${(openX * 100).toFixed(2)}%` }}>{openLabel}</span>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Kapağın yer tutucusu — YAPIYLA eşleşir: ray gerçek bağlantılarla (seçim
+ * yüklenirken de çalışır, hap yerinde), gövde ölçülmüş boyda plaka.
+ */
+export function IndexCoverSkeleton({
+  tabs,
+  activeKey,
+  t,
+}: {
+  tabs: { key: string; label: string; href: string }[];
+  activeKey: string;
+  t: Dictionary;
+}) {
+  return (
+    <div className={c.coverWrap}>
+      <Panel className={c.cover}>
+        <div className={c.coverRail}>
+          <IndexSwitch items={tabs} active={activeKey} label={t.markets.indexSelect} />
+        </div>
+        <div className={c.fundSkeleton}><Skeleton className="h-full w-full" /></div>
+        <div className={c.coverBody}>
+          <Skeleton className={c.bodySkeleton} />
+        </div>
       </Panel>
-    </Link>
+      <div className={c.stampSkeleton}><Skeleton className="h-3 w-64 max-w-full" /></div>
+    </div>
   );
 }
