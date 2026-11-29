@@ -2173,6 +2173,8 @@ const en: typeof tr = {
     tableLastCloseNote: "Dashed lane: the percentage is from the last close and is left off today's scale.",
     tableScaleNote: "Full bar length for this theme: {day}.",
     sortBy: "Sort by {column}",
+    heroLead: "Strongest Theme",
+    heroLag: "Weakest Theme",
   },
   pairs: {
     eyebrow: "Head to Head",

@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { ArrowDown, ArrowUp, ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { LogoTile, Panel, PanelHeader, Skeleton } from "@/components/ui/primitives";
-import { themeTitle } from "@/content/themes";
+import { themeDek, themeTitle } from "@/content/themes";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import type { ThemeBoard as ThemeBoardData, ThemeCard } from "@/lib/theme-board";
 import { boardAxis, heatOf } from "@/lib/theme-view";
@@ -89,15 +89,53 @@ import styles from "./ThemeBoard.module.css";
  * uçtaki sayı yuvarlanır (`RollingFigure`). Satır `data-draw`: ekranın
  * altındaki satır son karede bekler, girince oynar.
  *
+ * DEĞİŞTİ (29 Kasım, sahibinin isteği: "çok tek düze… genel kartlar falan
+ * yapabiliriz, sağ-sol dengesi gibi, bazıları öne de çıkabilir… çok görsel
+ * olsun"). On eş boylu satır (1440'ta 110 piksel, hepsi aynı kalıp: ad +
+ * altı logo, çubuk + logolu ısı şeridi, iki uç üye) KALKTI; LOGOLAR SATIRDA
+ * İKİ KEZ basılıyordu (logo dizisi ve ısı karoları) ve pano bir tablo gibi
+ * okunuyordu. Şimdi iki katman:
+ *   1. KAHRAMANLAR: ortak kümenin en güçlü ve en zayıf teması yan yana iki
+ *      büyük kart (≥ 768; telefonda alt alta). Kartın tepesinde yönün 3
+ *      piksellik şeridi (bilanço/teknik kartlarının dili), sıra rozeti,
+ *      ad 28/700, temanın tek cümlesi, display medyan (48/700), ortak
+ *      eksende 12 piksellik çubuk, LOGOLU ÜYE MOZAİĞİ (her üye kendi ısı
+ *      tonunda bir karo, ortasında logosu; zayıftan güçlüye) ve öne çıkan
+ *      üye (en güçlüde en güçlü üye, en zayıfta en zayıf üye).
+ *   2. KALANLAR: iki kolonlu kart ızgarası (≥ 768; telefonda tek kolon).
+ *      Kartta sıra rozeti, ad, medyan, AYNI eksende 8 piksellik çubuk, renk
+ *      yalnız ısı şeridi (10 piksel, logosuz) ve TEK logo kümesi (ilk altı
+ *      üye, fazlası "+N") ile yükselen/düşen sayısı. Uç üye adları kartlardan
+ *      çıktı (yalnız kahramanda): yoğunluk ve tekrar kuralı.
+ * Eski kararlardan kalanlar: sıra veriye bağlı ve görünür (rozet, 01…10),
+ * bütün çubuklar tek eksende (`boardAxis`, `--zero` panonun kökünde; kart
+ * kart karşılaştırılabilir), ısı tonları ve eşikleri, "satır vurgu zemini
+ * yok" (kart zemini nötr, yön yalnız şeritte, çubukta ve rakamda), kalın
+ * yatay çubuk. 10 Kasım "logolar büyüsün" ve 11 Kasım "yeşil kırmızı yerlere
+ * logo" istekleri kahramanın mozaiğinde yaşıyor; küçük kartta ısı karosuna
+ * logo konmadı: 1024'te kart içi ~420 piksel, 21 üyede karo 17 piksele
+ * iniyor ve logo düşüyordu; logo dizisi her genişlikte okunur.
+ * Kahraman yalnız ortak kümede en az iki tema varken; yoksa bütün temalar
+ * ızgarada. Yedek (sayısız) ilk iki editoryal temayı kahraman kalıbında
+ * basar: veri inince kutular aynı yerde kalır, içleri değişir. Izgaradaki
+ * kart sayısı tekse son kart iki kolonu kaplar (kolon dipleri eşit biter).
+ * Ölçüm ThemeBoard.module.css → "ÖLÇÜM 4".
+ *
  * ÖLÇÜM: ThemeBoard.module.css başında.
  */
 
-/** Satırda gösterilen logo sayısı; fazlası "+N". */
+/** Küçük kartta gösterilen logo sayısı; fazlası "+N". */
 const ROW_LOGOS = 6;
+/** Dar kartta (< 1024) logo sayısı; fazlası kendi "+N"i. */
+const PHONE_LOGOS = 5;
 /** Isı karolarının kademe tavanı: 10 × `--step` (40 ms) = 400 ms. */
 const HEAT_STAGGER = 10;
 /* Panonun ekseni (`boardAxis`, taban aralık `BOARD_MIN_SPAN`) 10 Kasım
    gecesi lib/theme-view.ts'e taşındı; testi tests/theme-view.test.ts. */
+
+type Axis = ReturnType<typeof boardAxis>;
+type Point = { symbol: string; change: number };
+type Entry = { card: ThemeCard; rank: number };
 
 export function ThemeBoard({
   board,
@@ -122,7 +160,14 @@ export function ThemeBoard({
   const axis = basis === null ? null : boardAxis(board.cards.filter(inScale).map((card) => card.median!));
   const pre = board.phase === "pre-market";
   const closed = board.phase === "lastClose";
-  const pct = (value: number) => formatPercent(value, locale);
+  const comparable = sorted.filter(inScale).length;
+
+  /* Sıra numarası sıralı listedeki yer; kahramanlar ızgaradan çıkınca da
+     01 ve son sıra numarasını taşır. */
+  const ranked: Entry[] = sorted.map((card, index) => ({ card, rank: index + 1 }));
+  const heroIdx = basis === null ? [0, 1] : comparable >= 2 ? [0, comparable - 1] : [];
+  const rest = ranked.filter((_, i) => !heroIdx.includes(i));
+  const ctx: CardCtx = { axis, inScale, locale, t };
 
   return (
     <Panel className={styles.panel}>
@@ -132,160 +177,24 @@ export function ThemeBoard({
       />
       <div
         className={styles.board}
-        data-axis={axis ? "" : undefined}
-        data-neg={axis?.neg || undefined}
-        data-pos={axis?.pos || undefined}
         style={{ "--zero": axis ? `${axis.zero.toFixed(2)}%` : "50%" } as CSSProperties}
       >
-        <div className={styles.head} aria-hidden>
-          <span className={styles.headTheme}>{t.themes.boardTheme}</span>
-          <span className={styles.headStage}>
-            <span className={styles.headTrack}>
-              {axis && <span className={cn("numeral", styles.headZero)}>0</span>}
-            </span>
-          </span>
-          <span className={styles.headEnds}>
-            {t.themes.breadth}
-          </span>
-        </div>
-        <ol className={styles.rows}>
-          {sorted.map((card, index) => {
-            const live = inScale(card) && axis !== null;
-            const median = live ? card.median! : null;
-            const extra = card.members.length - ROW_LOGOS;
-            const title = themeTitle(card.theme, locale);
-            /* Üyeler en zayıftan en güçlüye (eksenle aynı yön: sol düşüş, sağ
-               yükseliş); seansı tutmayan üye sonda, nötr. */
-            const ranked = live ? [...card.points].sort((a, b) => a.change - b.change) : [];
-            const missing = live ? card.members.length - ranked.length : 0;
-            const worst = ranked[0] ?? null;
-            const best = ranked.length > 1 ? ranked[ranked.length - 1] : null;
-            const logoOf = (symbol: string) => card.members.find((member) => member.symbol === symbol)?.logoUrl ?? null;
-            const length = median === null ? 0 : Math.max(Math.abs(median) * axis!.unit, 0.4);
-            const figure = (
-              <span className={cn("numeral", median === null ? "text-muted" : directionText(directionOf(median)))}>
-                {median === null ? NO_VALUE : <RollingFigure value={pct(median)} />}
-              </span>
-            );
-            const end = (tone: "up" | "down", count: number | null, member: { symbol: string; change: number } | null) => (
-              <span className={styles.end} data-tone={tone}>
-                <span className={styles.endCount}>
-                  {tone === "up" ? <ArrowUp weight="bold" size={12} aria-hidden /> : <ArrowDown weight="bold" size={12} aria-hidden />}
-                  <b className="numeral">{count ?? NO_VALUE}</b>
-                  <span className="sr-only"> {tone === "up" ? t.themes.up : t.themes.down}</span>
-                </span>
-                {member ? (
-                  <span className={styles.endMember}>
-                    <LogoTile symbol={member.symbol} logoUrl={logoOf(member.symbol)} size="xs" className={styles.endLogo} />
-                    <span className={cn("numeral", styles.endSymbol)}>{member.symbol}</span>
-                    <b className={cn("numeral", styles.endPct, directionText(directionOf(member.change)))}>{pct(member.change)}</b>
-                  </span>
-                ) : (
-                  <span className={cn(styles.endMember, "text-muted")}>{NO_VALUE}</span>
-                )}
-              </span>
-            );
-            return (
-              <li key={card.theme.slug} className={styles.item} data-draw style={{ "--i": index } as CSSProperties}>
-                <Link href={`/temalar/${card.theme.slug}`} prefetch={false} className={styles.row}>
-                  <span className={cn("numeral", styles.pos)} aria-hidden>
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <span className={styles.id}>
-                    <b className={styles.name}>{title}</b>
-                    <span className={styles.logos} aria-hidden>
-                      {card.members.length === 0
-                        ? Array.from({ length: ROW_LOGOS }, (_, i) => <Skeleton key={i} className={styles.logoGhost} />)
-                        : card.members.slice(0, extra === 1 ? ROW_LOGOS + 1 : ROW_LOGOS).map((member) => (
-                            <LogoTile key={member.symbol} symbol={member.symbol} logoUrl={member.logoUrl} size="md" className={styles.logo} card />
-                          ))}
-                      {extra > 1 && <span className={cn("numeral", styles.more)}>+{extra}</span>}
-                    </span>
-                  </span>
-                  {/* Telefonda sayı adın yanında (çubuğun ucunda yer yok); geniş
-                      ekranda çubuğun ucundaki `tip`. İkisinden biri `display:none`. */}
-                  <span className={styles.fig}>{figure}</span>
-                  <span
-                    className={styles.stage}
-                    role="img"
-                    aria-label={
-                      card.up === null || !live
-                        ? t.themes.spreadMissing
-                        : t.themes.spreadLabel
-                            .replace("{count}", String(card.points.length))
-                            .replace("{up}", String(card.up))
-                            .replace("{down}", String(card.down))
-                    }
-                  >
-                    <span className={styles.track}>
-                      {median === null ? (
-                        <i className={styles.lane} />
-                      ) : (
-                        <>
-                          <i
-                            className={cn("bar-fill", styles.bar)}
-                            data-tone={directionOf(median)}
-                            style={
-                              median >= 0
-                                ? { left: "var(--zero)", width: `${length.toFixed(2)}%` }
-                                : { right: "calc(100% - var(--zero))", width: `${length.toFixed(2)}%` }
-                            }
-                          />
-                          <span
-                            className={styles.tip}
-                            style={
-                              median >= 0
-                                ? { left: `calc(var(--zero) + ${length.toFixed(2)}% + var(--tip-gap))` }
-                                : { right: `calc(100% - var(--zero) + ${length.toFixed(2)}% + var(--tip-gap))` }
-                            }
-                          >
-                            {figure}
-                          </span>
-                        </>
-                      )}
-                    </span>
-                    {/* LOGOLU ISI KAROLARI (11 Kasım, sahibinin isteği: "o yeşil
-                        kırmızı olan yerlere şirketlerin logosunu koysak").
-                        Her karo bir üye; zemin yönün kademesi, ortada logosu
-                        — hangi şirketin taşıdığı renkten sonra ikinci bakışta
-                        okunuyor. Karo daralınca (kap < 480 ya da 26'dan çok
-                        üye) logo düşer, renk kalır (`data-dense`, CSS). */}
-                    <span className={styles.heat} data-dense={ranked.length > 26 || undefined}>
-                      {ranked.length === 0 ? (
-                        <i className={styles.heatLane} />
-                      ) : (
-                        <>
-                          {ranked.map((point, k) => {
-                            const heat = heatOf(point.change);
-                            return (
-                              <i
-                                key={point.symbol}
-                                className={styles.cell}
-                                data-tone={heat.tone}
-                                data-level={heat.level}
-                                data-tip={`${point.symbol} ${pct(point.change)}`}
-                                style={{ "--k": Math.round((k / Math.max(ranked.length - 1, 1)) * HEAT_STAGGER) } as CSSProperties}
-                              >
-                                <LogoTile symbol={point.symbol} logoUrl={logoOf(point.symbol)} size="xs" className={styles.cellLogo} />
-                              </i>
-                            );
-                          })}
-                          {Array.from({ length: missing }, (_, k) => (
-                            <i key={`m${k}`} className={styles.cell} data-tone="none" style={{ "--k": HEAT_STAGGER } as CSSProperties} />
-                          ))}
-                        </>
-                      )}
-                    </span>
-                  </span>
-                  <span className={styles.ends}>
-                    {end("up", live ? card.up : null, best && best.change > 0 ? best : null)}
-                    {end("down", live ? card.down : null, worst && worst.change < 0 ? worst : null)}
-                  </span>
-                  <ArrowUpRight weight="bold" size={16} className={styles.arrow} aria-hidden />
-                </Link>
-              </li>
-            );
-          })}
+        {heroIdx.length === 2 && (
+          <div className={styles.heroes}>
+            <HeroCard ctx={ctx} entry={ranked[heroIdx[0]]} role="lead" placeholder={basis === null} />
+            <HeroCard ctx={ctx} entry={ranked[heroIdx[1]]} role="lag" placeholder={basis === null} />
+          </div>
+        )}
+        <ol className={styles.grid}>
+          {rest.map((entry, k) => (
+            <GridCard
+              key={entry.card.theme.slug}
+              ctx={ctx}
+              entry={entry}
+              index={k}
+              wide={rest.length % 2 === 1 && k === rest.length - 1}
+            />
+          ))}
         </ol>
       </div>
       {/* Künye panelin İÇİNDE, hairline ile (ekran düzeni 6): iki çizimin okuması. */}
@@ -298,5 +207,231 @@ export function ThemeBoard({
         <span className={styles.legendNote}>{t.themes.boardNote}</span>
       </p>
     </Panel>
+  );
+}
+
+type CardCtx = {
+  axis: Axis | null;
+  inScale: (card: ThemeCard) => boolean;
+  locale: Locale;
+  t: Dictionary;
+};
+
+/** Kartın ortak okuması: canlı mı, medyan, sıralı üyeler, çubuk boyu. */
+function readCard(card: ThemeCard, { axis, inScale, locale }: CardCtx) {
+  const live = inScale(card) && axis !== null;
+  const median = live ? card.median! : null;
+  /* Üyeler en zayıftan en güçlüye (eksenle aynı yön: sol düşüş, sağ
+     yükseliş); seansı tutmayan üye sonda, nötr. */
+  const points: Point[] = live ? [...card.points].sort((a, b) => a.change - b.change) : [];
+  const missing = live ? card.members.length - points.length : 0;
+  const length = median === null ? 0 : Math.max(Math.abs(median) * axis!.unit, 0.4);
+  const logoOf = (symbol: string) => card.members.find((member) => member.symbol === symbol)?.logoUrl ?? null;
+  const pct = (value: number) => formatPercent(value, locale);
+  return { live, median, points, missing, length, logoOf, pct };
+}
+
+function spreadLabel(card: ThemeCard, live: boolean, t: Dictionary) {
+  return card.up === null || !live
+    ? t.themes.spreadMissing
+    : t.themes.spreadLabel
+        .replace("{count}", String(card.points.length))
+        .replace("{up}", String(card.up))
+        .replace("{down}", String(card.down));
+}
+
+/* Ortak eksende sıfırdan medyana uzanan çubuk; kulvar tam genişlik, sıfır
+   çentiği her kartta aynı x'te (`--zero` panonun kökünde). Çizim globals'ın
+   DEĞER ÇUBUĞU sınıflarıyla, boy `--bar-h` (kart 8, kahraman 12). */
+function AxisBar({ median, length, hero }: { median: number | null; length: number; hero?: boolean }) {
+  return (
+    <span className={cn("value-lane", styles.lane)} data-hero={hero || undefined} aria-hidden>
+      {median !== null && (
+        <>
+          <i
+            className={cn("value-bar bar-fill", styles.bar)}
+            data-tone={directionOf(median)}
+            data-end={median >= 0 ? "end" : "start"}
+            style={
+              median >= 0
+                ? { left: "var(--zero)", width: `${length.toFixed(2)}%` }
+                : { right: "calc(100% - var(--zero))", width: `${length.toFixed(2)}%` }
+            }
+          />
+          <i className="value-notch" data-quiet style={{ left: "var(--zero)" }} />
+        </>
+      )}
+    </span>
+  );
+}
+
+function Figure({ median, pct, className }: { median: number | null; pct: (v: number) => string; className?: string }) {
+  return (
+    <span className={cn("numeral", className, median === null ? "text-muted" : directionText(directionOf(median)))}>
+      {median === null ? NO_VALUE : <RollingFigure value={pct(median)} />}
+    </span>
+  );
+}
+
+function Counts({ card, live, t }: { card: ThemeCard; live: boolean; t: Dictionary }) {
+  return (
+    <span className={styles.counts}>
+      <span data-tone="up">
+        <ArrowUp weight="bold" size={12} aria-hidden />
+        <b className={cn("numeral", !live && "text-muted")}>{live && card.up !== null ? card.up : NO_VALUE}</b>
+        <span className="sr-only"> {t.themes.up}</span>
+      </span>
+      <span data-tone="down">
+        <ArrowDown weight="bold" size={12} aria-hidden />
+        <b className={cn("numeral", !live && "text-muted")}>{live && card.down !== null ? card.down : NO_VALUE}</b>
+        <span className="sr-only"> {t.themes.down}</span>
+      </span>
+    </span>
+  );
+}
+
+function HeroCard({ ctx, entry, role, placeholder }: { ctx: CardCtx; entry: Entry; role: "lead" | "lag"; placeholder: boolean }) {
+  const { card, rank } = entry;
+  const { locale, t } = ctx;
+  const { live, median, points, length, logoOf, pct } = readCard(card, ctx);
+  const featured = role === "lead" ? points[points.length - 1] ?? null : points[0] ?? null;
+  /* Mozaik: canlıda ısı tonlu karolar (zayıftan güçlüye), seansı tutmayan
+     üye sonda nötr; yedekte ve ölçek dışında üyelerin logoları nötr karoda. */
+  const tiles: { symbol: string; logoUrl: string | null; change: number | null }[] = [
+    ...points.map((point) => ({ symbol: point.symbol, logoUrl: logoOf(point.symbol), change: point.change })),
+    ...card.members
+      .filter((member) => !points.some((point) => point.symbol === member.symbol))
+      .map((member) => ({ symbol: member.symbol, logoUrl: member.logoUrl, change: null })),
+  ];
+  /* Az üyeli (≤ 8) temada karolar sırayı doldurur, kartın kalan boyuna
+     uzar ve üyenin yüzdesini de taşır: 5 üyeli kahramanın tek sıralık
+     mozaiği komşusunun iki-üç sırası yanında boş kalıyordu (1024'te ~110
+     piksel, ilk tur görüntüsü). */
+  const size = tiles.length > 0 && tiles.length <= 8 ? "l" : "m";
+
+  return (
+    <Link
+      href={`/temalar/${card.theme.slug}`}
+      prefetch={false}
+      className={styles.hero}
+      data-draw
+      data-tone={median === null ? "flat" : directionOf(median)}
+      data-role={role}
+    >
+      <span className={styles.heroTop}>
+        <span className={cn("numeral", styles.rank)}>{String(rank).padStart(2, "0")}</span>
+        {placeholder ? (
+          <Skeleton className={styles.kickerGhost} />
+        ) : (
+          <span className={styles.kicker}>{role === "lead" ? t.themes.heroLead : t.themes.heroLag}</span>
+        )}
+        <ArrowUpRight weight="bold" size={18} className={styles.arrow} aria-hidden />
+      </span>
+      <b className={styles.heroName}>{themeTitle(card.theme, locale)}</b>
+      <span className={styles.heroDek}>{themeDek(card.theme, locale)}</span>
+      <span className={styles.heroFigureRow}>
+        <Figure median={median} pct={pct} className={styles.heroFigure} />
+        <Counts card={card} live={live} t={t} />
+      </span>
+      <AxisBar median={median} length={length} hero />
+      <span className={styles.mosaic} data-size={size} role="img" aria-label={spreadLabel(card, live, t)}>
+        {tiles.length === 0
+          ? Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className={styles.tileGhost} />)
+          : tiles.map((tile, k) => {
+              const heat = tile.change === null ? null : heatOf(tile.change);
+              return (
+                <i
+                  key={tile.symbol}
+                  className={styles.tile}
+                  data-tone={heat?.tone ?? "none"}
+                  data-level={heat?.level}
+                  data-tip={tile.change === null ? tile.symbol : `${tile.symbol} ${pct(tile.change)}`}
+                  style={{ "--k": Math.round((k / Math.max(tiles.length - 1, 1)) * HEAT_STAGGER) } as CSSProperties}
+                >
+                  <LogoTile symbol={tile.symbol} logoUrl={tile.logoUrl} size="sm" className={styles.tileLogo} />
+                  {size === "l" && tile.change !== null && <span className={cn("numeral", styles.tilePct)}>{pct(tile.change)}</span>}
+                </i>
+              );
+            })}
+      </span>
+      <span className={styles.heroFoot}>
+        <span className={styles.label}>{role === "lead" ? t.themes.best : t.themes.worst}</span>
+        {featured ? (
+          <span className={styles.featured}>
+            <LogoTile symbol={featured.symbol} logoUrl={logoOf(featured.symbol)} size="md" card />
+            <span className={cn("numeral", styles.featuredSymbol)}>{featured.symbol}</span>
+            <b className={cn("numeral", styles.featuredPct, directionText(directionOf(featured.change)))}>{pct(featured.change)}</b>
+          </span>
+        ) : (
+          <span className={cn("numeral", styles.featuredPct, "text-muted")}>{NO_VALUE}</span>
+        )}
+      </span>
+    </Link>
+  );
+}
+
+function GridCard({ ctx, entry, index, wide }: { ctx: CardCtx; entry: Entry; index: number; wide: boolean }) {
+  const { card, rank } = entry;
+  const { locale, t } = ctx;
+  const { live, median, points, missing, length, pct } = readCard(card, ctx);
+  const extra = card.members.length - ROW_LOGOS;
+  const phoneExtra = card.members.length - PHONE_LOGOS;
+
+  return (
+    <li className={styles.cell} data-wide={wide || undefined}>
+      <Link
+        href={`/temalar/${card.theme.slug}`}
+        prefetch={false}
+        className={styles.card}
+        data-draw
+        style={{ "--i": index } as CSSProperties}
+      >
+        <span className={styles.cardHead}>
+          <span className={cn("numeral", styles.rank)}>{String(rank).padStart(2, "0")}</span>
+          <b className={styles.cardName}>{themeTitle(card.theme, locale)}</b>
+          <Figure median={median} pct={pct} className={styles.cardFigure} />
+        </span>
+        <AxisBar median={median} length={length} />
+        <span className={styles.heat} role="img" aria-label={spreadLabel(card, live, t)}>
+          {points.length === 0 ? (
+            <i className={styles.heatLane} />
+          ) : (
+            <>
+              {points.map((point, k) => {
+                const heat = heatOf(point.change);
+                return (
+                  <i
+                    key={point.symbol}
+                    className={styles.heatCell}
+                    data-tone={heat.tone}
+                    data-level={heat.level}
+                    data-tip={`${point.symbol} ${pct(point.change)}`}
+                    style={{ "--k": Math.round((k / Math.max(points.length - 1, 1)) * HEAT_STAGGER) } as CSSProperties}
+                  />
+                );
+              })}
+              {Array.from({ length: missing }, (_, k) => (
+                <i key={`m${k}`} className={styles.heatCell} data-tone="none" style={{ "--k": HEAT_STAGGER } as CSSProperties} />
+              ))}
+            </>
+          )}
+        </span>
+        <span className={styles.cardFoot}>
+          <span className={styles.logos} aria-hidden>
+            {card.members.length === 0
+              ? Array.from({ length: ROW_LOGOS }, (_, i) => <Skeleton key={i} className={styles.logoGhost} />)
+              : card.members.slice(0, extra === 1 ? ROW_LOGOS + 1 : ROW_LOGOS).map((member) => (
+                  <LogoTile key={member.symbol} symbol={member.symbol} logoUrl={member.logoUrl} size="sm" className={styles.logo} card />
+                ))}
+            {extra > 1 && <span className={cn("numeral", styles.more)}>+{extra}</span>}
+            {/* Dar kartta (< 1024) beş logo (altıncı ve yedinci CSS'te gizli)
+                ve kendi "+N"i: altı logo + "+14" ile yükselen/düşen sayısı
+                768 ve 390'da çakışıyordu (ilk tur görüntüsü). */}
+            {phoneExtra > 0 && <span className={cn("numeral", styles.more, styles.morePhone)}>+{phoneExtra}</span>}
+          </span>
+          <Counts card={card} live={live} t={t} />
+        </span>
+      </Link>
+    </li>
   );
 }

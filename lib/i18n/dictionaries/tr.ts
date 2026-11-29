@@ -2711,6 +2711,10 @@ const tr = {
     tableLastCloseNote: "Kesikli kulvar: yüzde son kapanışa ait, günün ölçeğine girmiyor.",
     tableScaleNote: "Şeridin tam boyu bu temaya göre: {day}.",
     sortBy: "{column} sütununa göre sırala",
+    /* KAHRAMAN KARTLAR (29 Kasım): panonun iki ucu. Pencere panel başlığında
+       ("Son Kapanış Sıralaması"), etiket yalnız konumu söylüyor. */
+    heroLead: "En Güçlü Tema",
+    heroLag: "En Zayıf Tema",
   },
   pairs: {
     eyebrow: "Karşı Karşıya",
