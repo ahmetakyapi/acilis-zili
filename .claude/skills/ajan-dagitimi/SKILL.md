@@ -75,3 +75,9 @@ Ardından `yayin` skill'i.
 - 14 Kasım: worktree `origin/main`den açılır; güncel iş daldaysa brife
   "ilk komut `git fetch origin <dal> && git merge --ff-only origin/<dal>`"
   yaz (dal itilmiş olmalı).
+- 29 Kasım: paralel ajanlar ortak scratchpad'de aynı adlı geçici dosyaları
+  (`sunucu.sh`, `ed1.py`) birbirinin üstüne yazdı. Brife "geçici dosyaların
+  scratchpad'de `<ekran>-ajan/` alt klasöründe" satırını koy. Birleşik
+  ölçümde sunucuyu `olcum` § 1'deki ortam değişkenlerinin TAMAMIYLA başlat:
+  `DATABASE_URL` eksikse sayfalar 200 ve h1'li ama içeriksiz döner (Bilançolar
+  1061 px), ihlal tablosu temiz görünür.

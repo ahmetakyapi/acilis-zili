@@ -36,6 +36,17 @@ const BRIEF_BODY = [
   "Asya'da Nikkei %0,4, KOSPI %1,1 geriledi; Avrupa'da DAX %0,3 yükselişle açıldı. Dolar endeksi 104,2'de, altın ons başına 4.120 dolar civarında.",
 ].join("\n\n");
 const STORY_BODY = "SoftBank nisan-eylülde 4,8 milyar dolar zarar etti.\n\n::: sayilar Sayılarla\n4,8 Mr $ | Altı Aylık Net Zarar\n3,73 Mr $ | Türbin Siparişlerinde Silinen Tutar\n%15,9 | 30 Eylül'de Borç-varlık Oranı\n%13,9 | Hissenin 10 Kasım Yükselişi\n:::\n\nOhio'daki veri merkezleri için ayırdığı türbin ve jeneratör siparişleri en büyük kalem oldu.";
+/* Yazı başına gövde (29 Kasım 2026, Mercek manşeti): imza seçicisinin her
+   kolu bir yazıda. Manşet `?sembol=` süzgeciyle değişir (SKILL.md tablosu):
+   softbank → notlu akış (canlıdaki "Flaştan GPU Belleğine" gibi), sp500 →
+   notsuz akış + çubuk (çubuğa düşmeli), nvidia → öncesi-sonrası, berkshire
+   → rakamlar, amd → grafik. Tanınmayan slug ortak gövdeyi alır. */
+const STORY_BODIES = {
+  "softbank-turbin": STORY_BODY + "\n\n::: akis Siparişten Bilançoya\nSipariş | Ohio Veri Merkezleri · 4 Saha\nTürbin | GE Vernova · 3,73 Mr $ Silindi\nBilanço | Altı Ayda 4,8 Mr $ Zarar\nBorç Oranı | 30 Eylül'de %15,9\n:::",
+  "sp500-petrol": "Brent düştü, endeks yükseldi.\n\n::: akis Petrolden Endekse\nBrent\nEnflasyon Beklentisi\nFaiz\nHisseler\n:::\n\n::: bar Günün Değişimi %\nS&P 500 | +2,35\nNasdaq 100 | +2,90\nBrent | -4,70\n:::",
+  "nvidia-huang": "Hisse açılış öncesi geriledi.\n\n::: oncesi Nvidia Hisse Fiyatı\n186,20 $ | Cuma Kapanışı\n178,75 $ | Pazartesi Açılış Öncesi\n:::",
+  "amd-rekor": "Şirket beklentiyi yükseltti.\n\n::: grafik AMD | 1M | AMD Son Bir Ay\n:::",
+};
 const STORY_SEED = [
   ["softbank-turbin", "SoftBank Türbin Siparişinde 3,7 Milyar Dolar Zarar Yazdı, Musk'ı Yalanladı", "SoftBank nisan-eylülde 4,8 milyar dolar zarar etti; Ohio'daki veri merkezleri için ayırdığı türbin ve jeneratör siparişleri en büyük kalem oldu. Şirket Elon Musk'ın temerrüt iddiasını reddetti, ama borç-varlık oranı OpenAI ve çip hisselerindeki düşüşle yükseldi.", 0, ["SFTBY", "GEV", "NVDA", "ARM", "INTC"]],
   ["sp500-petrol", "S&P 500 Petrol Düşünce %2,35 Yükseldi, Tahvil Faizi Yerinde Kaldı", "Brent, Trump'ın İran'a yeni saldırıyı pek olası görmediğini söylemesiyle %4,7 düştü; AMD %12,9 yükselirken Nvidia CEO soruşturması yüzünden %4,27 geriledi. 10 yıllık faiz ise %4,88'e çıktı, Fed'in aralık artırımı fiyatlaması yerinde kaldı.", -1, ["SPY", "QQQ"]],
@@ -192,7 +203,7 @@ function kur() {
       return { id: uid(9, i), user_id: uid(8, 0), kind, title, body, url, created_at: at, read_at: read ? at : null };
     }),
     daily_briefs: ["daily", "weekly"].map((period, i) => ({ id: uid(1, i), brief_date: isGunu(-1), locale: "tr", period, headline: period === "daily" ? "Petrol %4 Düştü, Nvidia Huang Soruşturmasıyla Geriledi" : "TÜFE Haftası: Enflasyon Verisi ve CoreWeave Bilançosu Bekleniyor", body_md: BRIEF_BODY, generated_by: "claude", generated_at: NOW_ISO })),
-    stories: STORY_SEED.map(([slug, title, dek, off, syms], i) => ({ id: uid(2, i), slug, locale: "tr", title, dek, body_md: STORY_BODY, event_date: day(off), symbols: JSON.stringify(syms), sources: "[]", read_minutes: String(6 - (i % 3)), generated_by: "claude", published_at: NOW_ISO, updated_at: NOW_ISO })),
+    stories: STORY_SEED.map(([slug, title, dek, off, syms], i) => ({ id: uid(2, i), slug, locale: "tr", title, dek, body_md: STORY_BODIES[slug] ?? STORY_BODY, event_date: day(off), symbols: JSON.stringify(syms), sources: "[]", read_minutes: String(6 - (i % 3)), generated_by: "claude", published_at: NOW_ISO, updated_at: NOW_ISO })),
     daily_charts: [{ chart_date: isGunu(-1), locale: "tr", title: "Çip Hisseleri Uçarken Nvidia Ters Yönde Geriledi", chart_md: "::: bar Teknoloji Hisseleri, Günlük Değişim %\nCoherent | +16,79\nMonolithic Power Systems | +16,60\nAdvanced Micro Devices | +13,26\nMicron Technology | +11,90\nApplied Materials | +11,37\nKLA | +9,82\nLam Research | +8,41\nNvidia | -4,27\n:::", body_md: "Yarı iletken endeksi günü %6 yükselişle kapattı; Nvidia ise yönetim soruşturması haberiyle ayrıştı.", updated_at: NOW_ISO }],
     news: Array.from({ length: 40 }, (_, i) => { const [h, sum, src, syms] = NEWS_HEADS[i % NEWS_HEADS.length]; const head = i < NEWS_HEADS.length ? h : `${h} (${i})`; return { id: uid(6, i), provider_id: `m${i}`, headline: head, summary: sum, headline_tr: head, summary_tr: sum, url: `https://example.com/haber/${i}`, image_url: null, source: src, category: "general", symbols: `{${syms.join(",")}}`, published_at: new Date(Date.now() - (i * 37 + 35) * 60e3).toISOString(), fetched_at: NOW_ISO }; }),
     macro_series: [["CPIAUCSL", "cpi", "TÜFE (Yıllık)", "CPI (YoY)", 3.72, 3.35, "Eylül 2026"], ["PCEPILFE", "core-pce", "Çekirdek PCE (Yıllık)", "Core PCE (YoY)", 3.12, 3.03, "Eylül 2026"], ["UNRATE", "unemployment", "İşsizlik Oranı", "Unemployment Rate", 4.1, 4.2, "Ekim 2026"], ["FEDFUNDS", "fed-funds", "Fed Politika Faizi", "Fed Funds Rate", 3.88, 3.75, "Ekim 2026"]]

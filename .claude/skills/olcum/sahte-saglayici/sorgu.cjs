@@ -140,6 +140,16 @@ function select(sql, params, note) {
     if (plain.length === 1 && plain[0].k === "id") return { col: plain[0].v };
     if (plain.length === 3 && plain[0].k === "id" && is(plain[1], "p", ".") && plain[2].k === "id") return { col: plain[2].v };
     if (is(plain[0], "w", "count")) return { count: true };
+    /* `substring(sütun from $n)` — Postgres düzenli ifadeyle ilk yakalama grubunu
+       döndürür (29 Kasım 2026; Mercek imza blokları, lib/story-signature-data.ts).
+       `(?i)` ön eki JS bayrağına çevrilir. */
+    if (is(plain[0], "w", "substring")) {
+      const colTok = plain.find((t) => t.k === "id" && t.v !== table);
+      const parTok = plain.find((t) => t.k === "par");
+      const source = parTok ? String(params[parTok.v - 1] ?? "") : "";
+      const insensitive = source.startsWith("(?i)");
+      try { return { col: colTok && colTok.v, regex: new RegExp(insensitive ? source.slice(4) : source, insensitive ? "i" : "") }; } catch { return { nil: true }; }
+    }
     /* JSON yolu: "tablo"."sütun"->'a'->>'b' (28 Kasım 2026; Claude rapor listesi, lib/ai-analysis-reports.ts). */
     const arrow = plain.findIndex((t) => is(t, "p", "->") || is(t, "p", "->>"));
     if (arrow > 0 && plain[arrow - 1].k === "id") return { col: plain[arrow - 1].v, path: plain.slice(arrow).filter((t) => t.k === "str").map((t) => t.v) };
@@ -157,7 +167,10 @@ function select(sql, params, note) {
   }
   let out;
   const walk = (raw, path) => { let v = typeof raw === "string" ? (() => { try { return JSON.parse(raw); } catch { return null; } })() : raw; for (const k of path) v = v && typeof v === "object" ? v[k] : null; return v === undefined || v === null ? null : typeof v === "object" ? JSON.stringify(v) : String(v); };
-  const cell = (row, it) => (it.col ? (row[it.col] === undefined ? null : it.path ? walk(row[it.col], it.path) : row[it.col]) : null);
+  const cell = (row, it) => {
+    if (it.regex) { const m = it.regex.exec(String(row[it.col] ?? "")); return m ? (m[1] ?? m[0]) : null; }
+    return it.col ? (row[it.col] === undefined ? null : it.path ? walk(row[it.col], it.path) : row[it.col]) : null;
+  };
   if (items.some((it) => it.count)) {
     const groups = new Map();
     for (const row of c.group ? rows : [null]) { const key = row ? JSON.stringify(items.map((it) => cell(row, it))) : ""; if (!groups.has(key)) groups.set(key, { row, n: 0 }); groups.get(key).n += row ? 1 : rows.length; }
