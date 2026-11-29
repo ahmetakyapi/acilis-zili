@@ -775,7 +775,7 @@ export default async function CompanyEarningsPage(props: PageProps<"/bilancolar/
       />
 
       {data.next && (
-        <DataStamp source="finnhub" at={data.next.updatedAt} locale={locale} labels={t.data} />
+        <DataStamp className="max-sm:px-(--panel-inset)" source="finnhub" at={data.next.updatedAt} locale={locale} labels={t.data} />
       )}
       {/* Kutusuz açık bölüm, tam genişlikte tek satır (gerekçe `GuideRow.tsx`). */}
       <GuideRow slug="bilanco" label={t.guide.contextLabel} cta={p.guideRead} locale={locale} />

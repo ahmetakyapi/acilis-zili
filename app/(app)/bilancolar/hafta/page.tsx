@@ -438,7 +438,7 @@ async function WeekBody({
         </Panel>
       )}
 
-      <DataStamp source="finnhub" at={week.updatedAt} locale={locale} labels={t.data} />
+      <DataStamp className="max-sm:px-(--panel-inset)" source="finnhub" at={week.updatedAt} locale={locale} labels={t.data} />
     </>
   );
 }
