@@ -226,6 +226,12 @@
 }
 /* Telefonda geniş eylem grubu (Haftalık'ın indirme düğmeleri) başlığın
    yanına sığmıyor: kendi satırına iner, başlığı daraltmaz. */
+/* TELEFON İÇ PAYI (29 Kasım, sahibinin isteği: "hepsi aynı padding'le olmalı"):
+   kapak metni 20 + kenar 1 = 39'da başlıyordu, paneller 35'te. İç pay
+   `--panel-inset` − kenar 1 = 16; iki kapak türü de aynı hatta. */
+@media(max-width:639px) {
+ .hero.hero.hero.hero, .hero.hero.hero.hero[data-compact] { padding-inline:calc(var(--panel-inset) - 1px); }
+}
 @media(max-width:639px) {
  .compactTitle[data-wide-actions] { grid-template-columns:minmax(0,1fr); grid-template-areas:"title" "desc" "actions"; }
  .compactTitle[data-wide-actions] > .compactActions { justify-content:flex-start; margin-top:6px; }
