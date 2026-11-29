@@ -256,7 +256,7 @@ export default async function EventPage(props: PageProps<"/takvim/[olay]">) {
 
       <AnswerLinks t={t} current={path} />
 
-      <DataStamp source={copy.source} locale={locale} labels={t.data} />
+      <DataStamp className="max-sm:px-(--panel-inset)" source={copy.source} locale={locale} labels={t.data} />
 
       <GuideHint label={t.guide.contextLabel} locale={locale} slugs={[...page.guides]} className="pt-1" />
     </MotionExperience>

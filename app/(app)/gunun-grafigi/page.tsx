@@ -114,7 +114,7 @@ export default async function DailyChartIndexPage() {
       {context && <DayContext context={context} locale={locale} labels={d} omitBreadth />}
 
       {/* Damga ana görselin künyesi: veri kaynağı ve kaydın son yazıldığı an. */}
-      {latest && <DataStamp source={DAILY_CHART_STAMP_SOURCE} at={latest.updatedAt} locale={locale} labels={t.data} />}
+      {latest && <DataStamp className="max-sm:px-(--panel-inset)" source={DAILY_CHART_STAMP_SOURCE} at={latest.updatedAt} locale={locale} labels={t.data} />}
 
       {archive.length > 0 && (
         <Panel>

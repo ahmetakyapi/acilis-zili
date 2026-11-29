@@ -737,6 +737,12 @@
   }
   .prose > [data-block="table"]:not([data-cols="1"], [data-cols="2"]) table { display: block; min-width: 0; }
   .prose > [data-block="table"]:not([data-cols="1"], [data-cols="2"]) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* GİZLİ BAŞLIK HÜCRESİ DOLGUSUZ (29 Kasım 2026, Görsel Tur 9b). Başlık
+     satırı ekran okuyucuya duruyor ama orta hücre masaüstünün 10'luk
+     yatay dolgusunu taşıyordu: 1 piksellik kapta "Tür" 20 piksellik
+     kutudan 10 piksel taşıyor, ölçüm 360'ta "kutudan taşan öğe" sayıyordu
+     (canlı, Leopold yazısı; görünmüyordu ama sayı kirliydi). Dolgu 0. */
+  .prose > [data-block="table"]:not([data-cols="1"], [data-cols="2"]) thead th { padding: 0; }
   .prose > [data-block="table"]:not([data-cols="1"], [data-cols="2"]) tbody {
     display: flex;
     flex-direction: column;

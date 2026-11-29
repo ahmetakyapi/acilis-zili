@@ -72,6 +72,9 @@
 .row:focus-visible { outline:2px solid var(--line-focus); outline-offset:4px; }
 .detail { display:flex; flex-direction:column; gap:24px; max-width:760px; width:100%; margin-inline:auto; }
 .detail > a:first-child { min-height:36px; font-size:12px; }
+/* Telefonda geri bağlantısı 44 (29 Kasım 2026, Görsel Tur 9b): 390'da
+   "Haberler" 103×36 ölçüldü, dokunma tabanının altında. */
+@media(max-width:639px) { .detail > a:first-child { min-height:44px; } }
 .detail > header { padding:22px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
 .detail h1 { margin-top:16px; font-size:clamp(27px,3vw,38px); line-height:1.17; letter-spacing:-.04em; text-wrap:pretty; }
 .detailMeta { font-size:12px; line-height:1.7; }
@@ -82,8 +85,17 @@
    olduğunu söyleyen logolu çipler. Kutusu kıl çizgi, zemini sayfanın
    yüzeyi: bir rozet değil bir künye. Ad dar ekranda düşüyor (sembol ve
    logo yetiyor), geniş ekranda çipin içinde kısalarak kalıyor. */
-.detailChips { display:flex; flex-wrap:wrap; gap:8px; margin-top:18px; }
-.detailChip { display:inline-flex; align-items:center; gap:8px; min-height:36px; max-width:100%; padding:5px 12px 5px 6px; border:1px solid var(--line); border-radius:999px; background:var(--premium-surface); font-size:13px; transition:border-color 180ms var(--ease-brand), background 180ms var(--ease-brand); }
+/* DEĞİŞTİ (29 Kasım 2026, Görsel Tur 9b; sahibinin onayı: "kalksın ve
+   sadeleşsin"): şerit sayfadaki TEK şirket yeri; dipteki fiyat paneli
+   kalktı, çip son seansın hapını taşıyor, altında tek satır damga
+   (gerekçe `app/(app)/haberler/[id]/page.tsx` → `MentionChips`). Çip 36
+   → 44 piksel: artık sayfanın tek şirket bağlantısı, dokunma hedefi
+   tabanı 44 (390'da ölçüldü: 36 piksel hedef raporlanıyordu). Damga
+   çiplerin hattında, 12 piksel. */
+.detailCast { display:flex; flex-direction:column; gap:8px; margin-top:18px; }
+.detailChips { display:flex; flex-wrap:wrap; gap:8px; }
+.detailChip { display:inline-flex; align-items:center; gap:8px; min-height:44px; max-width:100%; padding:5px 12px 5px 6px; border:1px solid var(--line); border-radius:999px; background:var(--premium-surface); font-size:13px; transition:border-color 180ms var(--ease-brand), background 180ms var(--ease-brand); }
+.detailStamp { min-height:18px; font-size:12px; line-height:18px; color:var(--text-muted); }
 .detailChip:hover { border-color:var(--primary-faint); background:var(--primary-tint); }
 .detailChipName { max-width:22ch; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text-soft); font-size:12px; }
 @media (max-width:479px) { .detailChipName { display:none; } }

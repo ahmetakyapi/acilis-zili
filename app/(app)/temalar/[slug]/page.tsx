@@ -320,7 +320,7 @@ async function LiveStamp({ slug, locale, t }: { slug: string; locale: Locale; t:
   const { quotesResult } = await loadTheme(slug);
   if (!quotesResult.ok) return null;
   return (
-    <DataStamp
+    <DataStamp className="max-sm:px-(--panel-inset)"
       labels={t.data}
       source={quotesResult.source}
       at={quotesResult.fetchedAt}

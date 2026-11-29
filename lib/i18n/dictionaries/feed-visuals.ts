@@ -13,16 +13,14 @@
 
 export const feedVisualsTr = {
   news: {
-    /** Tepe cümlesi: "{lead} {most}" — lib/feed-visuals.ts → pulseSentence. */
-    lead: "Akış, son {span} içinde yayımlanan {n} haberi kapsıyor.",
-    leadOne: "Akışta son {span} içinde yayımlanan 1 haber var.",
-    hours: "{n} saat",
-    hourOne: "1 saat",
-    days: "{n} gün",
-    most: "En çok {list} konuşuluyor.",
-    and: "ve",
+    /** Şeridin kapsam künyesi (Title Case) — lib/feed-visuals.ts → pulseScope. */
+    scope: "Son {span} · {n} Haber",
+    scopeOne: "Son {span} · 1 Haber",
+    spanHours: "{n} Saat",
+    spanHourOne: "1 Saat",
+    spanDays: "{n} Gün",
     stripTitle: "En Çok Konuşulan Şirketler",
-    stripHint: "Kaç haberde geçtiği ve son seanstaki değişimi; dokununca yalnız o şirketin haberleri kalır. Seansa ait işlem yoksa yüzde basılmaz.",
+    stripHint: "Yüzde son seansın; dokununca yalnız o şirketin haberleri kalır.",
     storyCount: "{n} Haber",
     storyCountOne: "1 Haber",
     /** Şerit kartının ekran okuyucu metni. */
@@ -57,15 +55,13 @@ export const feedVisualsTr = {
 
 export const feedVisualsEn: typeof feedVisualsTr = {
   news: {
-    lead: "The feed covers {n} stories published over the last {span}.",
-    leadOne: "The feed holds 1 story published over the last {span}.",
-    hours: "{n} hours",
-    hourOne: "hour",
-    days: "{n} days",
-    most: "Most talked about: {list}.",
-    and: "and",
+    scope: "Last {span} · {n} Stories",
+    scopeOne: "Last {span} · 1 Story",
+    spanHours: "{n} Hours",
+    spanHourOne: "Hour",
+    spanDays: "{n} Days",
     stripTitle: "Most Talked-About Companies",
-    stripHint: "How many stories mention each company and its last-session change; tap to keep only that company's stories. No percentage is shown without a trade from the session.",
+    stripHint: "Percentages are last-session moves; tap a company to keep only its stories.",
     storyCount: "{n} Stories",
     storyCountOne: "1 Story",
     companyAria: "{symbol}: mentioned in {n} stories, filter its news",

@@ -639,6 +639,15 @@ const PROVIDER_LABEL: Record<string, string> = {
    o yüzden tablo burada. */
 const DELAYED_PROVIDERS = new Set(["alpaca"]);
 
+/* KENAR PAYI ÇAĞIRANDA (29 Kasım 2026, Görsel Tur 9b; `--panel-inset`).
+   Damga 53 yerde basılıyor, çoğu panelin İÇİNDE ve orada panelin payını
+   alıyor; sayfanın dibinde panelin DIŞINDA duranlar telefonda sayfa
+   oluğunda (390'da x=18) kalıyor, panellerin metin hattı ise 35. Ortak
+   pay buraya konmadı (panel içindekilerde pay ikiye katlanırdı); sayfa
+   düzeyindeki çağrılar `className="max-sm:px-(--panel-inset)"` taşıyor
+   (`GuideHint` ile aynı kalıp). Ölçüldü (sahte veri, 390): on altı sayfa
+   düzeyi damga 18 → 35; liste raporda. Yeni bir sayfa düzeyi damga da
+   aynı sınıfı alır. */
 export function DataStamp({
   source,
   at,

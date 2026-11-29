@@ -877,7 +877,7 @@ async function ScreenerTable({
       )}
 
       {quotesResult.ok && (
-        <DataStamp
+        <DataStamp className="max-sm:px-(--panel-inset)"
           labels={t.data}
           source={quotesResult.source}
           at={quotesResult.fetchedAt}
