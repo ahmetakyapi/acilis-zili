@@ -20,6 +20,9 @@ export const homeDeskTr = {
      inceleme; kural lib/brief-ledger.ts → `mentionsIndexPercent`). */
   fundNote:
     "Şerit, endeksleri izleyen fonların ({symbols}) asıl seans kapanışı; metindeki endeks yüzdesi kaynak ve saat farkıyla birkaç baz puan ayrışabilir.",
+  /* Dipnotun katlama anahtarı (29 Kasım, Görsel Tur 9): dipnot kartın
+     dibinde üç satırlık paragraftı, artık yerli `<details>` içinde. */
+  fundNoteSummary: "Nasıl Okunur",
   /* "Günün Verileri" idi (6 Kasım, ilk tarama): kart bugünün tarihini
      taşırken altındaki faiz/VIX/kur seansın kapanışıydı ve "günün" sözü
      bugünü düşündürüyordu; aynı sırada bülten sabahı açıklanan veriler de
@@ -49,6 +52,7 @@ export const homeDeskEn: typeof homeDeskTr = {
   bylineClaude: "Claude · Published {time}",
   fundNote:
     "The strip shows the regular-session close of the funds tracking the indices ({symbols}); an index figure in the text can differ by a few basis points due to source and timing.",
+  fundNoteSummary: "How to Read",
   figuresLabel: "Key Figures",
   forecast: "Forecast {value}",
   previous: "Previous {value}",

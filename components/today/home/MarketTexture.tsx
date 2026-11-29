@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, ArrowUpRight } from "@phosphor-icons/react/dist/ssr
 import type { CSSProperties } from "react";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { CompanyCards } from "@/components/ui/CompanyCards";
+import { FoldToggle } from "@/components/ui/FoldToggle";
 import { ChangePill, DataStamp, LogoTile, PanelLink, Skeleton } from "@/components/ui/primitives";
 import { themeTitle } from "@/content/themes";
 import { getStatus } from "@/lib/data";
@@ -377,6 +378,9 @@ export function SectorRibbonSkeleton({ locale, t }: { locale: Locale; t: Diction
           sub: entry.symbol,
           value: null,
           bar: false,
+          /* Simge yedekte de: telefonda satırın sol sütunu (29 Kasım) veri
+             gelince kaymasın. */
+          icon: sectorIcon(entry.symbol),
         }))}
         floor={SECTOR_SCALE_FLOOR}
         locale={locale}
@@ -468,7 +472,8 @@ export async function ThemeSpotlight({ locale, t }: { locale: Locale; t: Diction
   const top = session ? bySlug(board.leader) : sorted.length >= 2 ? sorted[0] : null;
   const bottom = session ? bySlug(board.laggard) : sorted.length >= 2 ? sorted[sorted.length - 1] : null;
   const rows = themeRows(board.cards, scaleBasis, locale);
-  const counted = rows.filter((row) => row.bar);
+  const shown = new Set<string>([top?.theme.slug, bottom?.theme.slug].filter((slug): slug is NonNullable<typeof slug> => Boolean(slug)));
+  const rest = rows.filter((row) => !shown.has(row.key));
   const topMembers = extremeMembers(top ?? null, "top");
   const bottomMembers = extremeMembers(bottom ?? null, "bottom");
 
@@ -489,15 +494,13 @@ export async function ThemeSpotlight({ locale, t }: { locale: Locale; t: Diction
             ? `${t.today.themeExtremesMeta} · ${t.market.preMarket}`
             : t.today.themeExtremesMeta
       }
-      breadth={
-        counted.length > 0 ? (
-          <Breadth
-            t={t}
-            up={counted.filter((row) => row.value! > 0).length}
-            down={counted.filter((row) => row.value! < 0).length}
-          />
-        ) : undefined
-      }
+      /* GENİŞLİK KÜNYESİ KALKTI (29 Kasım, Tur 9; sahibinin sözü: "bunlar
+         dışında diğerleri az gözüküyor, oraya biraz daha detay ekleyelim").
+         Başlıktaki "10 Yükselen · 0 Düşen", hemen altındaki iki kartın
+         "↑ 21 / ↓ 0" şeridiyle üst üste iki sayımdı. Kalan temalar artık
+         kartların altında adı ve medyanıyla duruyor: kaç temanın yükseldiği
+         listenin renginden okunuyor, sayım tekrarlanmıyor. */
+      rest={rest.length > 0 ? <OtherThemes rows={rest} locale={locale} t={t} /> : null}
       extremes={
         <>
           {/* Logoların üzerine gelince açılan şirket kartı (components/ui/
@@ -566,14 +569,15 @@ function extremeMembers(card: ThemeCard | null, end: "top" | "bottom"): ExtremeM
 
 function ThemeFrame({
   meta,
-  breadth,
   extremes,
+  rest,
   stamp,
   t,
 }: {
   meta: string;
-  breadth?: React.ReactNode;
   extremes: React.ReactNode;
+  /** Uçların dışındaki temalar (`OtherThemes`); yedekte yok. */
+  rest?: React.ReactNode;
   stamp: React.ReactNode;
   t: Dictionary;
 }) {
@@ -588,14 +592,18 @@ function ThemeFrame({
      uçtan üçer satır, gerisi katlı), temalar iki uç kartla sektörlerin
      YANINDA: kartın kahramanı üye logoları, medyan küçük bir hapta. Tam
      sıralama `/temalar`da ("Tüm Temalar"); genişlik künyesi başlıkta
-     duruyor. */
+     duruyor.
+     DEĞİŞTİ (29 Kasım, sahibinin isteği: "bunlar dışında diğerleri az
+     gözüküyor, oraya biraz daha detay ekleyelim"): kalan temalar iki
+     kartın altında, çubuksuz KARO ızgarasında (`OtherThemes`) geri geldi;
+     kalın çubuk sıralaması sektörlerde kalıyor, kalıp yinelenmiyor.
+     Genişlik künyesi başlıktan kalktı (karoların rengi söylüyor). */
   return (
     <div className={styles.themesPart}>
       <div className={cn(styles.part, styles.partThemes)} data-band-part="themes">
         <PartHead
           title={t.today.themesHeading}
           meta={meta}
-          breadth={breadth}
           link={
             <PanelLink href="/temalar" className={styles.partLink}>
               {t.today.themesLink}
@@ -603,8 +611,50 @@ function ThemeFrame({
           }
         />
         <div className={styles.extremes}>{extremes}</div>
+        {rest}
       </div>
       <div className={styles.stampRow}>{stamp}</div>
+    </div>
+  );
+}
+
+/* TELEFONDA AÇIK KALAN DİĞER TEMA (29 Kasım). Dört karo (iki satır)
+   açık, kalanı yerinde açılan katlamada; tablet ve geniş ekranda hepsi
+   açık (sektör kolonu `SectorFill` ile tema kolonunun boyuna uzuyor). */
+const OTHER_THEMES_PHONE = 4;
+
+/**
+ * Uç kartların dışındaki temalar, sıralı KARO ızgarası (29 Kasım, Tur 9).
+ * Biçim bilinçli olarak satır + çubuk değil: aynı bantta sektörler o
+ * kalıbı taşıyor ve "aynı kalıp bir bölümde yinelenmez" (arayuz.md →
+ * Yoğunluk ve tekrar). Karo: ad ve medyan tek hatta, yön yalnız sayının
+ * renginde; zemin nötr çukur ton (satır vurgu zemini yok). Sıra
+ * `/temalar`ın aynı hesabından (`themeRows`); bu seansı anlatmayan tema
+ * sonda, yüzdesiz ("–"), tıpkı sıralamadaki gibi. Karonun tamamı tema
+ * sayfasına gider (≥ 44 piksel).
+ */
+function OtherThemes({ rows, locale, t }: { rows: readonly RankRow[]; locale: Locale; t: Dictionary }) {
+  const hidden = Math.max(0, rows.length - OTHER_THEMES_PHONE);
+  return (
+    <div className={styles.others}>
+      <h4 className={styles.othersHead}>{t.today.otherThemes}</h4>
+      <FoldToggle id="diger-temalar" hiddenCount={hidden} more={t.compact.showAll} less={t.compact.showLess} phone>
+        <ol className={styles.otherGrid}>
+          {rows.map((row, index) => {
+            const sign = row.value === null || !row.bar ? "flat" : directionOf(row.value);
+            return (
+              <li key={row.key} data-fold={index >= OTHER_THEMES_PHONE ? "" : undefined}>
+                <Link href={row.href} prefetch={false} className={styles.otherTile}>
+                  <span className={styles.otherName}>{row.name}</span>
+                  <b className={cn("numeral", styles.otherPct, row.bar && row.value !== null ? directionText(sign) : "text-muted")}>
+                    {row.bar && row.value !== null ? formatPercent(row.value, locale) : NO_VALUE}
+                  </b>
+                </Link>
+              </li>
+            );
+          })}
+        </ol>
+      </FoldToggle>
     </div>
   );
 }

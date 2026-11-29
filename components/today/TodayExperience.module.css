@@ -908,6 +908,24 @@
   .news > div:first-child { align-items:flex-start; }
 }
 
+/* TELEFONDA TEK SOL HAT (29 Kasım, Görsel Tur 9; sahibinin sözü: "hepsi
+   aynı padding'le olmalı, tutarlı olmalılar"). Kutulu panellerde metin
+   panel kenarı 1 + `PanelHeader` `px-4` 16 = 17 piksel içeride başlıyor
+   (390'da x=35); kutusuz okuma bölümleri (Mercek, son analizler, Haftaya
+   Bakış, haberler) sayfa oluğunda, x=18'de akıyordu ve her kutudan sonra
+   içerik 17 piksel sola sıçrıyordu. Bölümler kutusuz kalıyor ("ÜÇ KAT"
+   kararı yerinde: hairline tam genişlik, zemin sayfa), yalnız içerik aynı
+   hatta başlıyor. Değer globals.css'te token değil; ana oturuma
+   `--panel-inset` önerisi raporda. Ölçüm (390 / 360, sahte veri):
+   başlık sol kenarı 18 → 35, sağ uç 372 → 355 (360: 342 → 325); dört
+   bölüm de kutulu panellerle aynı. */
+@media (max-width:639px) {
+  .storySpotlight, .open, .news { padding-inline:var(--panel-inset); }
+  /* Haber bandının hairline'ı bölümün değil başlık satırının üstünde:
+     çizgi tam genişlikte kalsın diye satır payın dışına uzanır. */
+  .news > .sectionHead { margin-inline:calc(var(--panel-inset) * -1); padding-inline:var(--panel-inset); }
+}
+
 /* ---- Yatay mod: genişlik var, yükseklik yok ----
    Kırılma noktaları yalnızca GENİŞLİĞE bakıyor ve 1024'ün altında her şey
    tek kolona iniyor. Yan çevrilmiş telefonda (844×390, 926×428) bu iki kez

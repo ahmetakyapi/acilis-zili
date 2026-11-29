@@ -377,6 +377,8 @@ const tr = {
     /* Teknik panelin rayda kümeyi tek satırda tutan "+N" karosunun künyesi (TechnicalPanel). */
     technicalMore: "Tümü",
     themeExtremesMeta: "En Güçlü ve En Zayıf Tema · Üye Medyanı",
+    /* Uç kartların altındaki kalan temaların başlığı (MarketTexture → OtherThemes, 29 Kasım). */
+    otherThemes: "Diğer Temalar",
     experienceFlowNote: "Veriler, bilançolar ve seansın dönüm noktaları.",
     /* Gün akışında okla başka güne geçilince başlık (21 Ekim): "Bugünün
        Akışı" dünü gösterirken yanlış söylüyordu; tarih kapsülde yazılı. */
@@ -398,11 +400,12 @@ const tr = {
 
        Cümle "bugünün özeti şu saatte gelecek" değil, "bu özet her gün şu
        saatte yazılır" diyor: rutin gecikirse ya da o gün hiç yazılmazsa
-       ikincisi hâlâ doğru kalıyor, birincisi yalan oluyordu. */
-    briefStaleNote:
-      "Bu, {date} tarihli özet. Günlük özet her gün saat {time} (TR) civarında yayımlanır.",
-    briefWeeklyStaleNote:
-      "Bu, {range} haftasının özeti. Haftalık özet pazartesi {time}'da (TR) yayımlanır.",
+       ikincisi hâlâ doğru kalıyor, birincisi yalan oluyordu.
+       DEĞİŞTİ (29 Kasım, Görsel Tur 9): cümle gri kutudan künyeye indi
+       (BriefSwitch); tarih künyede zaten yazılı, burada yalnız sıradaki
+       özetin saati. "Civarı" ve haftanın günü aynı dürüstlüğü taşıyor. */
+    briefStaleNote: "Sıradaki Özet {time} Civarı",
+    briefWeeklyStaleNote: "Sıradaki Özet Pazartesi {time}",
     indices: "Endeksler",
     /* Ön seans / akşam seansı hareketleri — yalnızca o pencerede basılan
        panel. "Günün en çok artanları" burada kullanılamaz: gösterilen şey

@@ -2563,7 +2563,10 @@ html[data-privacy][lang="en"] [data-money]::after { content:"\2022\2022\2022\202
    to 248px at 1440px, mostly caused by vertical centering and nested padding.
    Data-rich openings keep their content height; their top and text geometry
    use the same frame instead of adding blank space to shorter pages. */
-:root { --page-section-gap:24px; --page-frame-inset:24px; }
+/* PANEL İÇ PAYI (29 Kasım, sahibinin isteği: "hepsi aynı padding'le olmalı,
+   tutarlı olmalılar"): telefonda kutusuz bölümler de kutulu panelin metin
+   hattından başlar. 17 = `.panel` kenarı 1 + `PanelHeader` `px-4` 16. */
+:root { --page-section-gap:24px; --page-frame-inset:24px; --panel-inset:17px; }
 .page-frame.page-frame.page-frame,
 .page-masthead.page-masthead[data-embedded="false"] {
   position:relative;

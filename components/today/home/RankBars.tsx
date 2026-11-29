@@ -120,7 +120,7 @@ export function RankBars({
               >
                 <span className={styles.rbName}>
                   {row.icon ? <span className={styles.rbIcon} aria-hidden>{row.icon}</span> : null}
-                  <span>{row.name}</span>
+                  <span className={styles.rbLabel}>{row.name}</span>
                   {row.sub ? <span className={styles.rbSub}>{row.sub}</span> : null}
                 </span>
                 <span className={styles.rbTrack} data-note={row.note && !drawn ? "" : undefined} aria-hidden={row.note && !drawn ? undefined : true}>

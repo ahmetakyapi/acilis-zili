@@ -317,7 +317,23 @@ export function BriefLedger({
         {figures.length > 0 && (
           <FigureList figures={figures} summary={summary} D={D} V={V} />
         )}
-        {fundNote && <p className={styles.miniNote}>{fundNote}</p>}
+        {/* DİPNOT KATLAMADA (29 Kasım, Görsel Tur 9; sahibinin sözü: "burası
+            da daha iyi durmalı"). Üç satırlık paragraf (390'da ~66 piksel)
+            her gün aynı yöntemi anlatıyordu; artık yerli `<details>`
+            ("Nasıl Okunur"), bülten sayfasının künyesiyle aynı kalıp
+            (`.note`), JS'siz açılır. Kural (yalnız günlükte, metin endeks
+            yüzdesi andığında) aynı. */}
+        {fundNote && (
+          <details className={cn(styles.note, styles.miniNote)}>
+            <summary className={styles.noteSummary}>
+              <span className={styles.noteToggle}>
+                {D.fundNoteSummary}
+                <CaretDown size={12} weight="bold" aria-hidden className={styles.noteIcon} />
+              </span>
+            </summary>
+            <p className={styles.noteBody}>{fundNote}</p>
+          </details>
+        )}
       </div>
     );
   }

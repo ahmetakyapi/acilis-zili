@@ -303,6 +303,8 @@ const en: typeof tr = {
     indexWeek: "5 Sessions",
     technicalMore: "All",
     themeExtremesMeta: "Strongest and Weakest Theme · Member Median",
+    /* Remaining themes below the two extreme cards (MarketTexture → OtherThemes). */
+    otherThemes: "Other Themes",
     experienceFlowNote: "Economic releases, earnings and the moments that shape the session.",
     pastFlow: "Earlier Day",
     pastFlowNote: "Releases, earnings and results from the selected day.",
@@ -315,10 +317,8 @@ const en: typeof tr = {
     briefWeeklyEmpty: "No weekly brief has been written yet.",
     briefFailed: "The brief can't be read right now; try again shortly.",
     briefPeriod: "Brief Period",
-    briefStaleNote:
-      "This is the brief from {date}. The daily brief is published around {time} New York time.",
-    briefWeeklyStaleNote:
-      "This is the brief for the week of {range}. The weekly brief is published Monday at {time} Istanbul time.",
+    briefStaleNote: "Next Brief Around {time} ET",
+    briefWeeklyStaleNote: "Next Brief Monday {time} TR",
     indices: "Indices",
     preMarketMovers: "Pre-Market Movers",
     afterHoursMovers: "After-Hours Movers",
