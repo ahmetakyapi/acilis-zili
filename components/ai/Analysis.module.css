@@ -134,6 +134,11 @@ li[data-tone="down"] .ladderName { color:var(--down); font-weight:600; }
 li[data-tone="now"] .ladderName { color:var(--text-strong); }
 .ladderValue { color:var(--text-strong); font-weight:600; }
 .ladderDistance { color:var(--text-muted); text-align:right; font-size:12px; }
+/* Telefonda katlı merdiven (gerekçe PriceMap.tsx → "TELEFONDA MERDİVEN KATLI"):
+   anahtar FoldToggle'ın görünümünde, gizleme burada; 640 ve üstünde liste tam, anahtar yok. */
+.ladderWrap { position:relative; display:grid; gap:2px; min-width:0; align-content:start; }  /* konumlu: gizli kutu etiketin hizasında kalsın, odakta sayfa kaymasın (.foldInput) */
+.ladderMore { --fold-inset:var(--panel-inset); justify-self:start; }
+@media(min-width:640px) { .ladderWrap > .ladderToggle,.ladderWrap > .ladderMore { display:none; } }  /* çocuk seçici: FoldToggle.module.css → .foldButton aynı özgüllükte inline-flex veriyor */
 
 /* ---- Teknik görünüm ---- */
 .technicalGrid { display:grid; grid-template-columns:minmax(200px,.8fr) minmax(0,1.1fr) minmax(0,1.1fr); gap:clamp(1rem,2vw,1.5rem); align-items:start; }
@@ -177,7 +182,7 @@ li[data-tone="now"] .ladderName { color:var(--text-strong); }
 .sources { display:grid; gap:0; }
 .sources li { display:grid; gap:4px; padding:12px 0; border-top:1px solid var(--line-soft); }
 .sources li:first-child { border-top:0; padding-top:0; }
-.sources a { justify-self:start; font-size:15px; font-weight:650; line-height:1.4; letter-spacing:-.01em; color:var(--text-strong); transition:color 180ms var(--ease-brand); }
+.sources a { justify-self:start; padding-block:1px; font-size:15px; font-weight:650; line-height:1.4; letter-spacing:-.01em; color:var(--text-strong); transition:color 180ms var(--ease-brand); }
 .sources a:hover { color:var(--primary-hover); }
 .sourceMeta { font-size:12px; color:var(--text-muted); }
 .impact { max-width:52em; font-size:14px; line-height:1.65; color:var(--text-body); }
@@ -214,7 +219,19 @@ li[data-tone="now"] .ladderName { color:var(--text-strong); }
   .nowDot { right:72px; }
   .chartLabels { width:68px; }
   .scenarios,.points,.indicators,.technicalGrid { grid-template-columns:minmax(0,1fr); }
-  .pointsCard { padding:1.2rem; }
+  .pointsCard { padding:1.2rem calc(var(--panel-inset) - 1px); }
+  /* TEK HAT (29 Kasım, Görsel Tur 9; sahibinin isteği, 29 Kasım: "hepsi aynı
+     padding'le olmalı"). Kutusuz parçalar (bölüm başlıkları, dizin, Kısaca,
+     plakalar, Görüşü Geçersiz Kılan, haberler, katlamalar, dipnot) telefonda
+     sayfa kenarında, x=18'de başlıyordu; kutulu kartların metni 35'te. Hepsi
+     kutunun metin hattına iner: `--panel-inset`. */
+  .chapter > :global(.chapter-heading),.index,.takeawaysSection,.technicalSide > :global(.plate),.invalidation,.watchBlock > :global(.plate),.hint,.sources,.folds,.foot { padding-inline:var(--panel-inset); }
+  /* Katlı merdivende son GÖRÜNEN satırın alt çizgisi kalmasın: çizgi satırın üstünde,
+     ilk satırınki kutunun kırpmasında (padding-top 0 + margin -1). */
+  .ladder { padding-top:0; overflow:hidden; }
+  .ladder li { margin-top:-1px; border-bottom:0; border-top:1px solid var(--line-soft); }
+  .ladder li[data-tone="now"] { margin:4px -8px 3px; border-top:0; }
+  .ladderToggle:not(:checked) ~ .ladder li[data-extra] { display:none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .cover::before,.verdictMeaning,.lead,.coverFacts,.meter > span,.levelLine,.chartArea,.nowDot,.nowDot::after,.chartLabel,.ladder li,.chips li { animation:none !important; }

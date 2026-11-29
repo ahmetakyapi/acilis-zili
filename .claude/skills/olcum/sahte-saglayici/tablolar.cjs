@@ -192,7 +192,9 @@ function kur() {
     economic_events: economicEvents(now),
     technical_analyses: teknik.rows(),
     // Claude raporu (28 Kasım 2026): WMT'de Şirket Analizi kartı "son rapor" hâliyle; `username` users birleşiminin sütunu. JSON yolu okuması sorgu.cjs yamasını ister.
-    ai_analysis_requests: [{ id: uid(7, 0), user_id: uid(8, 0), username: "deniz_yatirim", symbol: "WMT", horizon: "medium", locale: "tr", status: "completed", model: "claude", input_tokens: null, output_tokens: null, result: JSON.stringify({ generatedAt: new Date(Date.now() - 26 * 3600e3).toISOString(), output: { verdict: "buy", overallScore: 72 } }), created_at: new Date(Date.now() - 26 * 3600e3).toISOString() }],
+    ai_analysis_requests: [{ id: uid(7, 0), user_id: uid(8, 0), username: "deniz_yatirim", symbol: "WMT", horizon: "medium", locale: "tr", status: "completed", model: "claude", input_tokens: null, output_tokens: null, result: JSON.stringify({ generatedAt: new Date(Date.now() - 26 * 3600e3).toISOString(), output: { verdict: "buy", overallScore: 72 } }), created_at: new Date(Date.now() - 26 * 3600e3).toISOString() },
+      /* Tam rapor gövdeli üç NVDA raporu (29 Kasım 2026, Görsel Tur 9): /claude/NVDA — claude-rapor.cjs. */
+      ...require("./claude-rapor.cjs")()],
     /* OTURUMLU SAYFALAR (28 Kasım 2026): tek üye `deniz_yatirim` (uid 8/0, Claude raporunun sahibi).
        Çerezi `.claude/skills/olcum/oturum.mjs` üretir (ikinci üye `bos_kutu`: boş durum) (AUTH_SECRET=mock); parola `olcum-parola` (bcrypt, maliyet 4). */
     users: [{ id: uid(8, 0), username: "deniz_yatirim", email: "deniz@example.com", password_hash: "$2b$04$EJjyh00gEYqZy7ClEiaUSu3Q6/dyW2YVqL7pTdqEYDhva.mcN1hci", locale: "tr", theme: "dark", role: "user", created_at: "2026-03-02T09:00:00.000Z" },

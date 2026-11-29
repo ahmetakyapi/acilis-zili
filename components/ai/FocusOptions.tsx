@@ -5,6 +5,9 @@ import { ScoreRing } from "@/components/earnings/ScoreRing";
 import type { AnalysisFocus } from "@/lib/ai-analysis-core";
 import styles from "./Claude.module.css";
 
+/** Mini halka 36 (29 Kasım): 30'da halkadaki puan 10,2 px'e düşüyordu (metin tabanı 12; ScoreRing puanı çapın %34'ü → 12,2). */
+const RING = 36;
+
 type Verdict = "buy" | "hold" | "sell" | "insufficient";
 
 export type FocusOption = {
@@ -35,7 +38,7 @@ export function FocusOptions({ items, label, className }: { items: FocusOption[]
           <span>{o.line}</span>
         </span>
         {o.latest && <span className={styles.focusVerdict}>
-          {o.latest.score !== null && <ScoreRing score={o.latest.score} verdict={o.latest.verdict === "insufficient" ? "hold" : o.latest.verdict} size={30} />}
+          {o.latest.score !== null && <ScoreRing score={o.latest.score} verdict={o.latest.verdict === "insufficient" ? "hold" : o.latest.verdict} size={RING} />}
           <b>{o.latest.label}</b>
         </span>}
       </Link>

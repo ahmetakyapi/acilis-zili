@@ -1,7 +1,9 @@
+import { CaretDown } from "@phosphor-icons/react/dist/ssr";
 import type { SavedAnalysis } from "@/lib/ai-analysis";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { formatPercent, formatPrice } from "@/lib/utils";
 import { InView } from "./InView";
+import fold from "@/components/ui/FoldToggle.module.css";
 import styles from "./Analysis.module.css";
 
 type Level = { key: string; label: string; value: number; tone: "up" | "down" | "plain" };
@@ -17,6 +19,8 @@ const LABEL_GAP = 7;
 const FAR_LEVEL = 0.12;
 /** Alan dolgusu Sparkline ile aynı: düz, %8,5 (veri panelinde degrade yok). */
 const AREA_OPACITY = 0.085;
+/** Telefonda merdivende açık kalan satır: Şu An, iki tetik ve fiyata en yakın komşular. */
+const KEY_ROWS = 5;
 
 /**
  * Raporun ANA GÖRSELİ: son 3 ayın kapanışı ve raporun dayandığı seviyeler.
@@ -67,6 +71,25 @@ export function PriceMap({ result, t, locale }: { result: SavedAnalysis; t: Dict
   const overflow = labelled.at(-1)!.y - 100;
   if (overflow > 0) for (let i = labelled.length - 1; i >= 0; i--) labelled[i].y = Math.max(0, labelled[i].y - overflow);
 
+  /* TELEFONDA MERDİVEN KATLI (29 Kasım, Görsel Tur 9; sahibinin sözü: "burası
+     bana çok karmaşık geliyor… mobilde çok iyi durmalı"). Canlı NVDA raporunda
+     merdiven on bir satırdı (390'da 440 px) ve aynı fiyatlar hemen üstte
+     grafiğin sağ ekseninde de yazılıydı. Telefonda açık kalan: Şu An, iki
+     tetik ve fiyatın hemen üstündeki/altındaki en yakın seviyeler (en çok
+     beş); gerisi yerinde açılan anahtarda. 640 ve üstünde liste tam (masaüstünde
+     merdiven grafiğin yanında, boyu grafiği dengeliyor). Sıra hep fiyata göre:
+     katlı satırlar kendi yerinde açılır, ayrı liste olmaz.
+     FoldToggle'ın görünümü (etiket, ok) aynen kullanılır ama gizleme kuralı
+     modülde: onun `display:revert`ü satırın `display:grid`ini liste öğesine
+     çeviriyordu (geniş ekranda). */
+  const key = new Set(labelled.filter(l => l.key === "now" || l.tone !== "plain").map(l => l.key));
+  const nowAt = labelled.findIndex(l => l.key === "now");
+  for (let step = 1; key.size < KEY_ROWS && step < labelled.length; step++) {
+    for (const at of [nowAt - step, nowAt + step]) if (key.size < KEY_ROWS && labelled[at]) key.add(labelled[at].key);
+  }
+  const extra = labelled.length - key.size;
+  const foldId = `ai-levels-${result.generatedAt.replace(/\D/g, "")}`;
+
   return <div className={styles.mapGrid}>
     <InView as="figure" className={styles.mapFigure}>
       <div className={styles.chart} role="img" aria-label={`${t.priceMap}: ${t.now} ${formatPrice(price, locale, { currency: true })}`}>
@@ -83,14 +106,21 @@ export function PriceMap({ result, t, locale }: { result: SavedAnalysis; t: Dict
           </span>)}
         </div>
       </div>
-      <figcaption className={styles.stamp}>{t.priceMapHint}</figcaption>
     </InView>
-    <InView as="ol" className={styles.ladder} aria-label={t.levelsTitle}>
-      {labelled.map((level, i) => <li key={level.key} data-tone={level.key === "now" ? "now" : level.tone} style={{ animationDelay: `${150 + i * 55}ms` }}>
+    <div className={styles.ladderWrap}>
+      {extra > 0 && <input type="checkbox" id={foldId} className={`sr-only ${fold.foldInput} ${styles.ladderToggle}`} />}
+      <InView as="ol" className={styles.ladder} aria-label={t.levelsTitle}>
+      {labelled.map((level, i) => <li key={level.key} data-tone={level.key === "now" ? "now" : level.tone} data-extra={key.has(level.key) ? undefined : ""} style={{ animationDelay: `${150 + i * 55}ms` }}>
         <span className={styles.ladderName}>{level.label}</span>
         <span className={`figure ${styles.ladderValue}`}>{formatPrice(level.value, locale, { currency: true })}</span>
         <span className={`figure ${styles.ladderDistance}`}>{level.key === "now" ? "" : formatPercent((level.value / price - 1) * 100, locale, 1)}</span>
       </li>)}
-    </InView>
+      </InView>
+      {extra > 0 && <label htmlFor={foldId} className={`${fold.foldButton} ${styles.ladderMore}`}>
+        <span className={fold.foldMore}>{t.moreLevels.replace("{n}", String(extra))}</span>
+        <span className={fold.foldLess}>{t.fewerLevels}</span>
+        <CaretDown className={fold.foldIcon} size={14} weight="bold" aria-hidden />
+      </label>}
+    </div>
   </div>;
 }

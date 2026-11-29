@@ -17,14 +17,19 @@ const RSI_HIGH = 70;
 /** Kadran yarım daire: 0 → 180°. */
 const DIAL_R = 44;
 
-/** Dört puan kartı: büyük sayı sayarak gelir, altında 5 piksellik şerit ve bant adı. */
+/**
+ * Üç puan kartı: büyük sayı sayarak gelir, altında 5 piksellik şerit ve bant adı.
+ * GENEL PUAN KARTI KALKTI (29 Kasım, Görsel Tur 9): aynı sayı kapağın halkasında
+ * ve odak kartında zaten iki kez yazılı; telefonda 2×2 ızgara 300 px tutuyordu.
+ * Telefonda kartlar tek satırlık şerit satırına iner (modül → `.scoreCards`).
+ */
 export function ScoreCards({ result, t }: { result: SavedAnalysis; t: T }) {
   const o = result.output;
-  const scores: [string, number | null][] = [[t.overall, o.overallScore], [t.technical, o.technicalScore], [t.news, o.newsScore], [t.business, result.screeningScore]];
+  const scores: [string, number | null][] = [[t.technical, o.technicalScore], [t.news, o.newsScore], [t.business, result.screeningScore]];
   return <InView as="ul" className={styles.scoreCards}>
-    {scores.map(([label, value], i) => <li key={label} style={{ "--i": i } as React.CSSProperties} data-lead={i === 0 ? "" : undefined}>
+    {scores.map(([label, value], i) => <li key={label} style={{ "--i": i } as React.CSSProperties} >
       <span className={styles.cardLabel}>{label}</span>
-      <span className={`figure ${styles.cardValue}`}>{value === null ? "—" : <CountUp value={value} />}<small>/ 100</small></span>
+      <span className={`figure ${styles.cardValue}`}>{value === null ? <span className="text-muted">–</span> : <CountUp value={value} />}<small>/ 100</small></span>
       <span className={styles.track} aria-hidden>{value !== null && <span className={styles.trackFill} style={{ width: `${value}%` }} />}</span>
       <span className={styles.cardNote}>{value === null ? t.noNewsShort : t.scoreBands[bandOf(value)]}</span>
     </li>)}
@@ -52,7 +57,7 @@ export function ScenarioAxis({ result, t, locale }: { result: SavedAnalysis; t: 
       const atr = (v: number | null) => v === null ? null : <span className={styles.axisAtr}><i aria-hidden> · </i>{`${formatPrice(v, locale, { digits: 1 })} ATR`}</span>;
       return <dl className={styles.axisMath}>
         <div><dt>{t.toBear}</dt><dd className="figure" data-tone="down"><span className={styles.axisPct}>{formatPercent(m.downPct, locale, 1)}</span>{atr(m.downAtr)}</dd></div>
-        <div><dt>{t.ratioTitle}</dt><dd className="figure">{m.ratio === null ? "—" : formatPrice(m.ratio, locale, { digits: 2 })}</dd></div>
+        <div><dt>{t.ratioTitle}</dt><dd className="figure">{m.ratio === null ? <span className="text-muted">–</span> : formatPrice(m.ratio, locale, { digits: 2 })}</dd></div>
         <div><dt>{t.toBull}</dt><dd className="figure" data-tone="up"><span className={styles.axisPct}>{formatPercent(m.upPct, locale, 1)}</span>{atr(m.upAtr)}</dd></div>
       </dl>;
     })()}
@@ -121,7 +126,7 @@ export function ReturnBars({ result, t, locale }: { result: SavedAnalysis; t: T;
       const value = path.returnsPct[key];
       const tone = value === null ? "flat" : value >= 0 ? "up" : "down";
       return <li key={key} data-tone={tone} style={{ "--i": i, "--h": value === null ? 0 : Math.abs(value) / max } as React.CSSProperties}>
-        <span className={`figure ${styles.returnValue}`}>{value === null ? "—" : formatPercent(value, locale, 1)}</span>
+        <span className={`figure ${styles.returnValue}`}>{value === null ? <span className="text-muted">–</span> : formatPercent(value, locale, 1)}</span>
         <span className={styles.returnPlot} aria-hidden><span /></span>
         <span className={styles.returnLabel}>{t.periods[key]}</span>
       </li>;
@@ -145,7 +150,7 @@ export function CompanyScorecard({ result, t, locale, categoryNames }: { result:
       {categories.map((c, i) => <li key={c.category} style={{ "--i": i } as React.CSSProperties}>
         <span className={styles.catName}>{categoryNames[c.category] ?? c.category}<small>%{c.weight}</small></span>
         <span className={styles.track} aria-hidden>{c.score !== null && <span className={styles.trackFill} style={{ width: `${c.score}%` }} />}</span>
-        <span className={`figure ${styles.catScore}`}>{c.score === null ? "—" : <CountUp value={c.score} />}</span>
+        <span className={`figure ${styles.catScore}`}>{c.score === null ? <span className="text-muted">–</span> : <CountUp value={c.score} />}</span>
       </li>)}
     </InView>}
     {metrics.length > 0 && <InView as="dl" className={styles.metrics}>
