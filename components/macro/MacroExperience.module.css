@@ -37,45 +37,44 @@
    Kolon aralığı 0, kartlar arası boşluk kartın yarım payı (60 birimde
    59 aralık telefonda kolonları eksiye düşürürdü). Satır da dört: başlık,
    değer + değişim, hedefle ilişki, mini çizgi + etiketi. */
-.summary { display:flex; flex-direction:column; gap:12px; min-width:0; padding-top:18px; border-top:1px solid var(--line); }
-.summaryTitle.summaryTitle { width:fit-content; max-width:100%; font-size:14px; line-height:1.35; font-weight:700; letter-spacing:-.01em; }
-.summaryGrid { --tile-gap:10px; display:grid; grid-template-columns:repeat(60,minmax(0,1fr)); column-gap:0; row-gap:var(--tile-gap); margin-inline:calc(var(--tile-gap) / -2); }
-.tile { position:relative; display:grid; grid-column:span var(--span-wide, 10); grid-row:span 4; grid-template-rows:subgrid; row-gap:8px; min-width:0; margin-inline:calc(var(--tile-gap) / 2); padding:12px 12px 10px; border:1px solid var(--line-soft); border-radius:var(--radius-lg); background:var(--surface); color:inherit; text-decoration:none; transition:border-color .25s var(--ease-brand), background-color .18s var(--ease-brand), scale .12s var(--ease-brand); }
-/* 10 Kasım (ortak ölçüler): hover'da 2 piksel KALKMIYOR, basışta 1 piksel
-   inmiyor ("hover'da kaldırma yok", hareket.md); cevap ton + kenar, basış
-   kart ölçüsünde çökme (0,992). */
-@media(hover:hover) and (pointer:fine) { .tile:hover { border-color:var(--primary-faint); background:var(--primary-tint); } }
-.tile:active { scale:.992; }
-.tileHead { display:flex; flex-direction:column; gap:3px; min-width:0; }
-.tileTitle { font-size:13px; line-height:1.3; font-weight:600; color:var(--text-strong); }
-.tileMeta { font-size:12px; line-height:1.3; font-weight:400; color:var(--text-muted); }
-/* Değer büyük, değişim hemen yanında (sığmazsa altına kırılır); hedefle
-   ilişki kendi satırında, değerin altında. */
-.tileFigure { display:flex; flex-wrap:wrap; align-items:center; gap:5px 8px; align-self:end; }
-.tileFigure > b { font-size:25px; line-height:1.05; font-weight:700; letter-spacing:-.03em; color:var(--text-strong); white-space:nowrap; }
-.tileFigure .delta { padding:1px 7px; font-size:12px; }
-.tileStatus { display:flex; min-width:0; }
-.tileStatus .status { padding:0 7px; font-size:12px; line-height:18px; }
-.tileChart { display:flex; flex-direction:column; justify-content:flex-end; gap:6px; min-width:0; }
-.tileSpark { display:block; width:100%; height:36px; overflow:visible; }
-/* Kesikli çizginin anahtarı: büyük grafikteki künyeyle aynı ton. */
-.tileKey { display:flex; align-items:center; gap:6px; font-size:12px; line-height:1.3; font-weight:600; color:var(--brass-ink); white-space:nowrap; }
-.tileKey > i { flex:none; width:14px; border-top:1.5px dashed var(--brass); }
-.tileSkeleton { min-height:150px; margin-inline:calc(var(--tile-gap) / 2); border-radius:var(--radius-lg); }
-/* Yer tutucu on bir kartlık (page.tsx → SUMMARY_SKELETON_TILES) ve
-   payları `balancedSpans(11, …)` ile aynı: 6 + 5, tablette 3+3+3+2,
-   telefonda 2×5 + 1. */
-.tileSkeleton { grid-column:span 10; }
-.tileSkeleton:nth-child(n+7) { grid-column:span 12; }
-@media(max-width:1100px) {
-  .tileSkeleton, .tileSkeleton:nth-child(n+7) { grid-column:span 20; }
-  .tileSkeleton:nth-child(n+10) { grid-column:span 30; }
-}
+/* DEĞİŞTİ (29 Kasım, sahibinin isteği: "Makro tekrarını azalt"): özet
+   ızgarası kalktı, kartları bölümlerin seçicisine birleşti (karar kaydı
+   MacroBoard.tsx başında). Yerinde sayısız bir DİZİN: dört bölüm kartı,
+   her birinde bölümün adı ve göstergelerinin adları; kart bölüme çapa.
+   Geniş ekranda dört sütun, telefonda iki. Kart ızgaranın alt ızgarası
+   değil, düz kutu: adlar değer taşımıyor, hizalanacak bir rakam yok. */
+.index { display:flex; flex-direction:column; gap:12px; min-width:0; padding-top:18px; border-top:1px solid var(--line); }
+.indexTitle.indexTitle { width:fit-content; max-width:100%; font-size:14px; line-height:1.35; font-weight:700; letter-spacing:-.01em; }
+.indexGrid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:0; padding:0; list-style:none; }
+.indexGrid[data-count="3"] { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.indexGrid[data-count="2"] { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.indexGrid[data-count="1"] { grid-template-columns:minmax(0,1fr); }
+.indexGrid > li { display:flex; min-width:0; }
+.indexCard { display:flex; flex:1; flex-direction:column; gap:8px; min-width:0; padding:12px 14px 13px; border:1px solid var(--line-soft); border-radius:var(--radius-lg); background:var(--surface); color:inherit; text-decoration:none; transition:border-color .25s var(--ease-brand), background-color .18s var(--ease-brand), scale .12s var(--ease-brand); }
+/* Hover ton + kenar, kalkma yok; hareket yalnız bağlantı okunda (iç
+   bağlantı: 3 piksel, aşağı, çünkü bölüm aşağıda — hareket.md). */
+@media(hover:hover) and (pointer:fine) { .indexCard:hover { border-color:var(--primary-faint); background:var(--primary-tint); } .indexCard:hover .indexArrow { translate:0 3px; } }
+.indexCard:active { scale:.992; }
+.indexName { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:14px; line-height:1.3; font-weight:700; color:var(--text-strong); }
+.indexArrow { flex:none; width:14px; height:14px; fill:none; stroke:var(--primary); stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; transition:translate var(--mark) var(--ease-brand); }
+.indexList { display:flex; flex-direction:column; gap:3px; font-size:12px; line-height:1.35; color:var(--text-muted); }
+/* Yer tutucu dizinin son boyunda (29 Kasım, `next start`, sahte veri). */
+/* Ölçüldü (29 Kasım, `next start`, sahte veri): 1440 ve 1024'te 160,
+   768'de 193 (uzun adlar iki satır), telefonda 171 piksel. */
+.skIndex { width:100%; height:var(--sk-index, 160px); border-radius:var(--radius-lg); }
+@media(min-width:768px) and (max-width:1023px) { .skIndex { --sk-index:193px; } }
+/* TELEFONDA YALNIZ BÖLÜM ADLARI (29 Kasım, 390 ölçüldü): adların listesiyle
+   dizin 339 piksel tutuyordu (İş Gücü kartı beş satır); adlar her bölümün
+   seçici satırlarında zaten alt alta, kapakta ikinci kez listelemek
+   telefonda yalnız boy ekliyordu. Liste ekran okuyucuda kalır. */
 @media(max-width:767px) {
-  .tileSkeleton, .tileSkeleton:nth-child(n+7), .tileSkeleton:nth-child(n+10) { grid-column:span 30; }
-  .tileSkeleton:nth-child(11) { grid-column:span 60; }
+  .indexGrid, .indexGrid[data-count] { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  /* Tek kalan kart (eksik bölümde üç kart) satırı doldurur, yetim kalmaz. */
+  .indexGrid > li:last-child:nth-child(odd) { grid-column:1 / -1; }
+  .indexCard { justify-content:center; min-height:52px; padding:10px 12px; }
+  .indexList { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  .skIndex { --sk-index:171px; }
 }
-.skSummaryTitle { width:130px; height:18px; border-radius:6px; }
 
 /* ---- Grup bölümleri ----
    Kapakla aynı çerçeve dili (saç teli + ton, gölge yok). Başlık grubun
@@ -100,38 +99,83 @@
 
 .stage { display:flex; flex:1 1 auto; flex-direction:column; gap:18px; min-width:0; }
 
-/* Seri çipleri: yalnızca ad (değer özette ve okumada). Seçili çip ton değil ÇİZGİ farkıyla
+/* ESKİ: Seri çipleri: yalnızca ad (değer özette ve okumada). Seçili çip ton değil ÇİZGİ farkıyla
    (alt kenar marka mavisi) ayrılıyor; sekme hapıyla yarışmasın. */
-.chips { display:flex; gap:8px; min-width:0; overflow-x:auto; scrollbar-width:none; margin-inline:calc(var(--page-frame-inset) * -1); padding-inline:var(--page-frame-inset); scroll-padding-inline:var(--page-frame-inset); }
-.chips::-webkit-scrollbar { display:none; }
-.chips button { position:relative; display:inline-flex; flex-shrink:0; align-items:center; min-height:36px; padding:6px 12px; border:1px solid var(--line); border-radius:12px; font-size:13px; font-weight:600; color:var(--text-body); white-space:nowrap; cursor:pointer; transition:border-color .25s var(--ease-brand), background-color .18s var(--ease-brand), color .18s var(--ease-brand), scale .12s var(--ease-brand); }
-.chips button:active { scale:.97; }
-/* Telefonda dokunma hedefi 44: görünür çip 36'da kalır, görünmez alan 4'er
-   piksel taşar (çipler tek satırda, dikeyde komşu yok; önce 36, ölçüldü). */
-@media(max-width:767px) { .chips { padding-block:6px; margin-block:-6px; } .chips button::after { content:""; position:absolute; inset:-5px 0; } }
-.chips button[aria-pressed="true"] { border-color:var(--primary); background:var(--primary-tint); color:var(--primary-ink); }
-@media(hover:hover) { .chips button[aria-pressed="false"]:hover { border-color:var(--line-strong); color:var(--text-strong); } }
+/* DEĞİŞTİ (29 Kasım, "Makro tekrarını azalt"): çipler ve büyük rakam
+   seçici kartlara birleşti (`SeriesPicker`, karar kaydı MacroBoard.tsx).
+   Seçili kart yine ÇİZGİ + ton farkıyla (marka mavisi kenar, mavi yıkama).
+   Kırılım kabın genişliğinden: 520 pikselin altında kartlar alt alta satır
+   (solda ad + dönem + durum, sağda değer + değişim). Geniş kapta üç satır
+   alt ızgarayla paylaşılıyor: adı iki satıra kırılan kart komşusunun
+   değerini aşağı itmiyor, değerler aynı hatta biter. */
+/* ESKİ KARARLAR (özet kartı, çip ve okuma satırının yorumları, aynen;
+   kuralları 29 Kasım'da kalktı, dersleri seçici karta taşındı):
+   - 10 Kasım (ortak ölçüler): hover'da 2 piksel KALKMIYOR, basışta 1 piksel
+     inmiyor ("hover'da kaldırma yok", hareket.md); cevap ton + kenar, basış
+     kart ölçüsünde çökme (0,992). → `.pick`, `.indexCard` aynı kural.
+   - Değer büyük, değişim hemen yanında (sığmazsa altına kırılır); hedefle
+     ilişki kendi satırında, değerin altında. → `.pickFigure`, `.pickStatus`.
+   - Kesikli çizginin anahtarı: büyük grafikteki künyeyle aynı ton. (Mini
+     çizgi kalktı; künye büyük grafikte, `.thresholdTag`.)
+   - Yer tutucu on bir kartlık (page.tsx → SUMMARY_SKELETON_TILES) ve
+     payları `balancedSpans(11, …)` ile aynı. (Yer tutucu artık dizinin.)
+   - Telefonda dokunma hedefi 44: görünür çip 36'da kalır, görünmez alan 4'er
+     piksel taşar (çipler tek satırda, dikeyde komşu yok; önce 36, ölçüldü).
+     → Seçici satır en az 56 piksel; taşan alan gerekmiyor.
+   - Okuma: solda ad, dönem, büyük rakam; sağda önceki ve sonraki açıklama.
+     → Ad, dönem, rakam seçili kartta; okuma satırında yalnız önceki/sonraki.
+   - Başlıklar globalde degrade mürekkep (sahibin kararı, globals.css).
+     Blok başlıkta degrade kutu boyunca yayılıyor ve uzun adın sonu ("(Aylık
+     Değişim)") ayrı bir tonda kalıyordu: başlık metin kadar geniş ve 18
+     pikselin altında AA'yı geçen SIKI degradeyle. Özgüllük globali geçsin
+     diye iki sınıf. → Sahnenin `h3`ü artık `sr-only` (ad seçili kartta);
+     degrade bölüm başlığında (`.sectionTitle`) kaldı.
+   - 1100+ medya bloğunun başındaki "ÇİPLER KIRILIR, KAYMAZ" ve "1260'ın
+     altında okuma satırı İKİ SATIR" kararları: çip ve büyük rakam kalktı;
+     yarım genişlikte (1100–1259, iç 454) seçici kabın kırılımıyla satır
+     düzenine geçiyor, iki bölüm yine aynı kurulur. */
+.stage { container-type:inline-size; }
+.picker { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; min-width:0; }
+.picker[data-count="2"] { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.picker[data-count="1"] { grid-template-columns:minmax(0,1fr); }
+.pick { display:grid; grid-row:span 3; grid-template-rows:subgrid; row-gap:6px; min-width:0; padding:12px 14px; border:1px solid var(--line); border-radius:var(--radius-lg); background:var(--surface); color:inherit; font:inherit; text-align:left; transition:border-color .25s var(--ease-brand), background-color .18s var(--ease-brand), scale .12s var(--ease-brand); }
+button.pick { cursor:pointer; }
+button.pick:active { scale:.992; }
+@media(hover:hover) and (pointer:fine) { button.pick[aria-pressed="false"]:hover { border-color:var(--line-strong); } }
+.pick[aria-pressed="true"] { border-color:var(--primary); background:var(--primary-tint); }
+.pickHead { display:flex; flex-direction:column; gap:2px; min-width:0; }
+.pickTitle { font-size:13px; line-height:1.3; font-weight:600; color:var(--text-strong); }
+.pickMeta { font-size:12px; line-height:1.3; font-weight:400; color:var(--text-muted); }
+/* Değer ve değişim ALT ALTA, satırın tepesinden (29 Kasım, 1440 ölçüldü):
+   yan yanayken 170 piksellik kartta değişim kimi kartta alta kırılıyor,
+   kimi kartta sığıyordu ve satırın üç değeri üç ayrı yükseklikte duruyordu.
+   Başlık satırı alt ızgarayla eşit; değer onun hemen altından başlıyor. */
+.pickFigure { display:flex; flex-direction:column; align-items:flex-start; gap:4px; align-self:start; min-width:0; }
+.pickFigure > b { font-size:28px; line-height:1.05; font-weight:700; letter-spacing:-.03em; color:var(--text-strong); white-space:nowrap; }
+.pickFigure .delta { padding:1px 7px; }
+.pickStatus { display:flex; min-width:0; }
+/* "Hedefin 1,72 Puan Üstünde" yarım genişlikteki kartın iç genişliğine
+   (1440'ta ~170 piksel) sığmıyor: rozet iki satıra kırılır, köşesi
+   yumuşar (eski telefon özet kartının kuralı). */
+.pickStatus .status { padding:1px 7px; line-height:16px; white-space:normal; border-radius:8px; }
+@container (max-width:519px) {
+  .picker, .picker[data-count] { grid-template-columns:minmax(0,1fr); gap:6px; }
+  .pick { grid-row:auto; grid-template-rows:none; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"head figure" "status figure"; align-items:center; gap:4px 12px; min-height:56px; padding:9px 12px; }
+  .pickHead { grid-area:head; }
+  .pickStatus { grid-area:status; }
+  .pickStatus:empty { display:none; }
+  .pickFigure { grid-area:figure; flex-direction:column; align-items:flex-end; align-self:center; gap:3px; }
+  .pickFigure > b { font-size:21px; }
+}
 
-/* Okuma: solda ad, dönem, büyük rakam; sağda önceki ve sonraki açıklama. */
-.reading { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:14px 32px; min-width:0; }
-.readingMain { display:flex; flex-direction:column; gap:4px; min-width:0; }
-/* Başlıklar globalde degrade mürekkep (sahibin kararı, globals.css).
-   Blok başlıkta degrade kutu boyunca yayılıyor ve uzun adın sonu ("(Aylık
-   Değişim)") ayrı bir tonda kalıyordu: başlık metin kadar geniş ve 18
-   pikselin altında AA'yı geçen SIKI degradeyle. Özgüllük globali geçsin
-   diye iki sınıf. */
-.readingMain h3.inkTight { width:fit-content; max-width:100%; }
-.readingMain h3.inkTight { background-image:var(--display-gradient-tight); }
-.readingMain h3 { font-size:18px; line-height:1.3; font-weight:700; letter-spacing:-.015em; color:var(--text-strong); }
-.readingMain > p { font-size:12px; line-height:1.35; font-weight:400; color:var(--text-muted); }
-.readingMeta { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; }
-.readingMeta .status { padding:0 8px; line-height:18px; }
-.figure { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-top:6px; }
-.figure strong { font-size:clamp(44px, 6vw, 64px); line-height:1; font-weight:700; letter-spacing:-.03em; color:var(--text-strong); }
-.readingSide { display:grid; grid-template-columns:auto auto; gap:0 28px; padding-bottom:6px; }
-.readingSide > div { display:flex; flex-direction:column; gap:3px; padding-left:14px; border-left:1px solid var(--line-soft); }
+/* Okuma satırı: kartta OLMAYAN iki bilgi, önceki değer ve sıradaki
+   açıklama (29 Kasım; ad, dönem, rakam ve rozet seçili kartta). */
+.reading { display:flex; min-width:0; }
+.readingSide { display:grid; grid-template-columns:auto auto; gap:0 20px; }
+.readingSide > div { display:flex; flex-direction:column; gap:2px; padding-left:14px; border-left:1px solid var(--line-soft); }
+.readingSide > div:first-child { padding-left:0; border-left:0; }
 .readingSide dt { font-size:12px; font-weight:600; color:var(--text-muted); }
-.readingSide dd { font-size:15px; font-weight:700; color:var(--text-strong); }
+.readingSide dd { font-size:14px; font-weight:700; color:var(--text-strong); }
 .readingSide dd[data-muted] { font-weight:400; color:var(--text-muted); }
 
 .delta { display:inline-flex; align-items:center; gap:4px; padding:2px 9px; border-radius:999px; background:var(--surface-sunken); font-size:12px; font-weight:600; color:var(--text-body); white-space:nowrap; }
@@ -179,7 +223,8 @@
 .history .bar { fill-opacity:.72; transition:fill-opacity .16s var(--ease-brand); }
 .history .bar[data-active] { fill-opacity:1; }
 .cursorLine { stroke:var(--primary); stroke-opacity:.28; stroke-width:1; }
-.tick { position:absolute; left:0; width:calc(var(--gutter) - 10px); transform:translateY(-50%); font-size:12px; line-height:1; text-align:right; color:var(--text-muted); pointer-events:none; }
+.tick { position:absolute; left:0; width:calc(var(--gutter) - 10px); transform:translateY(-50%); font-size:12px; line-height:1; text-align:right; color:var(--text-muted); white-space:nowrap; pointer-events:none; }
+/* Tek satır (29 Kasım): "-%0,20" 34 piksellik olukta eksi işaretini ayrı satıra atıyordu (390, önizleme). */
 /* Künye SOLDA (25 Ekim): sağda son gözlemin okuma künyesiyle ve
    enflasyonda hedefe inen son ayların çizgisiyle üst üste biniyordu. */
 .thresholdTag { position:absolute; left:6px; transform:translateY(-100%); padding-bottom:4px; font-size:12px; font-weight:600; line-height:1; color:var(--brass-ink); pointer-events:none; }
@@ -257,10 +302,11 @@
 /* Yer tutucular son hâlin kutusunu tutuyor (CLS 0). Sahne ölçüleri 28
    Eylül, `next start`: okuma 119 (telefon 151), dip 36; grafik bloğu
    çizim alanı + 63 (240 → 303, telefonda 200 → 263). */
-.skChips { width:min(420px,100%); height:36px; border-radius:12px; }
-.skReading { min-height:119px; }
-.skTitle { width:220px; height:45px; border-radius:8px; }
-.skFigure { width:200px; height:64px; margin-top:6px; border-radius:10px; }
+/* DEĞİŞTİ (29 Kasım): çip, başlık ve büyük rakam yer tutucuları seçici
+   kartların ve okuma satırının kutusuna döndü (ölçüm `.skPicker`). */
+/* Seçici: 1440'ta 160, telefonda üç satır 241 piksel (29 Kasım, ölçüldü). */
+.skPicker { height:var(--sk-picker, 160px); border-radius:var(--radius-lg); }
+.skReading { width:min(320px,100%); height:37px; border-radius:8px; }
 .skChart { height:303px; border-radius:14px; }
 .skFoot { height:36px; border-radius:8px; }
 .skHeading { width:180px; height:25px; border-radius:8px; }
@@ -279,45 +325,21 @@
 @media(min-width:1100px) {
   .sections { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .stage { gap:14px; }
-  .chips { flex-wrap:wrap; gap:6px; margin-inline:0; padding-inline:0; overflow:visible; }
   .history { display:flex; flex:1 1 auto; flex-direction:column; }
   .plot { flex:1 1 auto; height:auto; min-height:230px; }
-  .reading { gap:10px 20px; }
-  .readingSide { gap:0 16px; }
-  .figure strong { font-size:48px; }
   .skChart { height:283px; }
-}
-@media(min-width:1100px) and (max-width:1259px) {
-  .reading { flex-direction:column; align-items:stretch; gap:10px; }
-  .readingSide { grid-template-columns:1fr 1fr; gap:0 12px; padding-bottom:0; }
-  .readingSide > div:first-child { padding-left:0; border-left:0; }
-}
-@media(max-width:1100px) {
-  .tile { grid-column:span var(--span-mid, 20); }
 }
 @media(max-width:767px) {
   .stage { gap:14px; }
-  .summary { padding-top:14px; }
-  .summaryGrid { --tile-gap:8px; }
-  .tile { grid-column:span var(--span-narrow, 30); padding:11px 11px 9px; row-gap:7px; }
-  .tileTitle { font-size:12px; }
-  .tileFigure > b { font-size:21px; }
   /* "Hedefin 1,72 Puan Üstünde" 132 piksellik kart içine tek satırda
      sığmıyor, kartın kenarından 20-26 piksel taşıyordu (390, 31 Ekim
      ölçüldü): telefonda hap iki satıra kırılır, köşesi yumuşar. */
-  .tileStatus .status { white-space:normal; padding:1px 7px; line-height:16px; border-radius:8px; }
-  .tileSpark { height:30px; }
-  .tileSkeleton { min-height:140px; }
   .section { gap:14px; }
   .sectionTitle.sectionTitle { font-size:18px; }
-  .reading { flex-direction:column; align-items:stretch; gap:12px; }
-  .readingMain h3 { font-size:16px; }
-  .readingSide { grid-template-columns:1fr 1fr; gap:0 12px; padding-bottom:0; }
-  .readingSide > div:first-child { padding-left:0; border-left:0; }
   .plot { --gutter:36px; height:200px; }
   .axis { margin-left:36px; }
   .skChart { height:263px; }
-  .skReading { min-height:151px; }
+  .skPicker { --sk-picker:241px; }
   .fomc { padding:11px 12px; gap:8px; }
   .fomcTarget { margin-left:0; }
   .fomcTarget > div:first-child { padding-left:0; border-left:0; }
@@ -325,8 +347,8 @@
 @media(prefers-reduced-motion:reduce) {
   .reading[data-enter], .draw[data-enter], .cursorDot[data-enter], .fomcStrip span { animation:none; }
   .history .bar { transition:none; }
-  .tile, .chips button { transition:none; }
-  .tile:active { scale:none; }
+  .pick, .indexCard, .indexArrow { transition:none; }
+  .pick:active, .indexCard:active { scale:none; }
 }
 
 /* 27 Eylül: Faiz ve oynaklık, kullanıcı isteğiyle Makro kapağına taşındı. */
