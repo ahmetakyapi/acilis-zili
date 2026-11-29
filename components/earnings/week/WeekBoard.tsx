@@ -445,7 +445,11 @@ function Tile({
               : surprise.direction === "beat" ? "▲" : surprise.direction === "miss" ? "▼" : "="}
           </span>
         )}
-        {badge && <span className={styles.tileBadge} aria-hidden>{e.analysis}</span>}
+        {/* Yarım karoda rozet yalnız nokta: içine "Analiz" yazılıp
+            `color: transparent` + `overflow: hidden` ile 7 piksele
+            kırpılıyordu (olc.mjs, her genişlikte "kırpık 31 px"). Nokta artık
+            boş öğe; sözlü hâli yine bağlantının etiketinde (`label`). */}
+        {badge && <span className={styles.tileBadge} aria-hidden>{tier === "xl" ? e.analysis : null}</span>}
         <span className={styles.tileBar} aria-hidden>
           <span style={{ "--ratio": ratio } as CSSProperties} />
         </span>

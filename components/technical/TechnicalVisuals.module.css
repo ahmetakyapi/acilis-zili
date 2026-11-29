@@ -89,6 +89,8 @@
    anındaki fiyat içi boş. */
 .fill { animation-delay:calc(min(var(--i, 0), 10) * var(--step)); }
 .track > .fill[data-snapshot] { background:var(--premium-surface); box-shadow:inset 0 0 0 2px var(--bar-soft); }
+/* Plansız grupta iz sütununda şirketin adı (gerekçe PlanAtlasView → `planless`). */
+.planlessName { min-width:0; overflow:hidden; font-size:12.5px; color:var(--text-muted); white-space:nowrap; text-overflow:ellipsis; }
 .noLevels { position:absolute; inset:0; display:flex; align-items:center; font-size:12px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 
 .distance { text-align:right; font-size:12.5px; font-weight:600; color:var(--text-body); white-space:nowrap; }

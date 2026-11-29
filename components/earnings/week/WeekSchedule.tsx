@@ -269,13 +269,21 @@ function Row({
       {/* Ölçü sayısı CSS'e (10 Kasım, ikinci tur): telefonda dört ölçü
           `auto-fit` ile 3 + 1 diziliyor, "Değer" tek başına ikinci sıraya
           düşüyordu (390, canlı ekran). Dört ölçü 2 × 2, üç ölçü tek sıra. */}
-      <span className={styles.figs} data-figs={hasActuals ? 4 : 3}>
+      {/* BOŞ GERÇEKLEŞEN TELEFONDA BASILMIYOR (29 Kasım, Tur 9b; sahibinin
+          onayı: "kalksın ve sadeleşsin"). Haftada tek bir açıklanmış şirket
+          varsa her satıra "Gerçekleşen" ölçüsü giriyordu; açıklamamış
+          satırların hepsinde "Gerçekleşen –" ya da "Gerçekleşen Bekleniyor"
+          tekrar ediyordu (390, sahte veri: 9 Kasım'ın 132 satırının
+          tamamında). Telefonda (< 900, etiketli kat) boş hücre gizli ve satır
+          üç ölçüye iner; geniş ekranda sütun tablonun parçası, "–" orada
+          başlığın altında hizalı bir boşluk olarak kalıyor. */}
+      <span className={styles.figs} data-figs={hasActuals && actual ? 4 : 3}>
         <span className={styles.fig}>
           <span className={styles.label}>{e.epsShort}</span>
           <span className={cn("figure", styles.value, !eps && styles.none)}>{eps ?? NO_VALUE}</span>
         </span>
         {hasActuals && (
-          <span className={styles.fig}>
+          <span className={styles.fig} data-empty={actual ? undefined : ""}>
             <span className={styles.label}>{e.actualShort}</span>
             {actual ? (
               <span className={styles.actual}>

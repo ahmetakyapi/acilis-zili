@@ -200,6 +200,7 @@ export default async function EarningsWeekPage(props: PageProps<"/bilancolar/haf
             url={absoluteUrl(pagePath(monday, true), locale)}
             title={`${w.title} · ${range}`}
             labels={{ ...t.share, title: w.shareTitle }}
+            className={board.heroShare}
           />
         </div>
       </DirectoryHeader>

@@ -119,21 +119,38 @@ export function PlanAtlasView({
 
       <div className={styles.body}>
         <div className={styles.groups} aria-label={copy.label} data-draw>
-          {groups.map((group, groupIndex) => (
+          {groups.map((group, groupIndex) => {
+            /* PLANSIZ GRUP TEK CÜMLEDE (29 Kasım, Tur 9b; sahibinin onayı:
+               "kalksın ve sadeleşsin"). Yayında hiçbir TUT hissesinin alım
+               planı yoksa beş satırın beşi de "Bu yayında alım planı yok"
+               diyordu (390, sahte veri). Artık cümle grubun başında BİR kez;
+               eksen adları ve kılavuz hatları basılmıyor (çizilecek eksen
+               yok), iz sütununda şirketin adı duruyor. Satırın bağlantısı ve
+               açılır ayrıntısı (fiyat, gerekçe, "Planı Aç") aynen kaldı.
+               Grupta TEK bir planlı satır bile varsa eski düzen: satır başına
+               cümle (karışık grupta hangi satırın plansız olduğu önemli). */
+            const planless = group.rows.length > 0 && group.rows.every((row) => !row.geometry);
+            const planlessNote = planless ? (group.verdict === "sell" ? copy.noLevels : copy.noPlan) : null;
+            const note = planlessNote ?? group.note;
+            return (
             <div key={group.verdict} className={styles.group} role="group" aria-labelledby={`atlas-${group.verdict}`}>
               <div className={styles.groupHead}>
                 <h3 id={`atlas-${group.verdict}`} className={styles.groupTitle} data-verdict={group.verdict}>
                   {group.label}
                   <b className="numeral">{group.count}</b>
                 </h3>
-                {/* Eksen adları satırların izine hizalı: 0 ve 1'in tam üstünde. */}
-                <span className={styles.axisNames} aria-hidden style={{ "--zero": axis.zero, "--one": axis.one } as Vars}>
-                  <span data-end="start">{group.axisStart}</span>
-                  <span data-end="end">{group.axisEnd}</span>
-                </span>
-                <span className={styles.columnName}>{group.column}</span>
+                {!planless && (
+                  <>
+                    {/* Eksen adları satırların izine hizalı: 0 ve 1'in tam üstünde. */}
+                    <span className={styles.axisNames} aria-hidden style={{ "--zero": axis.zero, "--one": axis.one } as Vars}>
+                      <span data-end="start">{group.axisStart}</span>
+                      <span data-end="end">{group.axisEnd}</span>
+                    </span>
+                    <span className={styles.columnName}>{group.column}</span>
+                  </>
+                )}
               </div>
-              {group.note && <p className={styles.groupNote}>{group.note}</p>}
+              {note && <p className={styles.groupNote}>{note}</p>}
               <ol className={styles.rows}>
                 {group.rows.map((row, rowIndex) => {
                   const i = offsets[groupIndex] + rowIndex;
@@ -155,6 +172,9 @@ export function PlanAtlasView({
                         onFocus={() => setActive(row.symbol)}
                       >
                         <span className={styles.symbol}>{row.symbol}</span>
+                        {planless ? (
+                          <span className={styles.planlessName} aria-hidden>{row.company}</span>
+                        ) : (
                         <span className={styles.track} style={{ "--zero": axis.zero, "--one": axis.one } as Vars} aria-hidden>
                           <i className={styles.guide} data-at="zero" />
                           <i className={styles.guide} data-at="one" />
@@ -208,6 +228,7 @@ export function PlanAtlasView({
                             <span className={styles.noLevels}>{row.verdict === "sell" ? copy.noLevels : copy.noPlan}</span>
                           )}
                         </span>
+                        )}
                         <span className={cn(styles.distance, "numeral")} data-tone={row.distanceTone}>
                           {row.distance}
                         </span>
@@ -239,7 +260,8 @@ export function PlanAtlasView({
                 })}
               </ol>
             </div>
-          ))}
+            );
+          })}
         </div>
 
         {/* Okuma paneli — yalnız ince imleçli geniş ekranda (CSS). */}

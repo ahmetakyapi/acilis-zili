@@ -633,7 +633,7 @@
   .axisClockAlt {
     color: var(--text-muted);
     font-size: var(--text-nano);
-    font-weight: 500;
+    font-weight: 400;
   }
 
   .lane,
@@ -722,6 +722,21 @@
   align-items: center;
   gap: 0.5rem;
   margin-top: 1.1rem;
+}
+
+/* PAYLAŞ TELEFONDA 44 PİKSEL SATIR (29 Kasım, Tur 9b). İki indirme
+   butonundan sonra "Paylaş" 390'da kendi satırına iniyor; düğme yazının
+   çevresindeki sessiz denetim olarak `-my-2` ile 34 piksel (gerçek kutu)
+   ama satırda 18 piksel yer tutuyordu ve `.tap-44` alanının alt yarısını
+   hemen altındaki sekme şeridi örtüyordu (olc.mjs, 390/360: "Paylaş"
+   74×34, `elementFromPoint` sekmeyi buluyor). Yalnız bu sayfada, yalnız
+   telefonda: eksi pay sıfır, kutu 44 — dokunma alanı kutunun kendisi.
+   Öteki sayfalardaki ShareButton (mercek, rehber, teknik) değişmedi. */
+@media (max-width: 639px) {
+  .heroShare > button {
+    min-height: 44px;
+    margin-block: 0;
+  }
 }
 
 /* ---- Nabız paneli (25 Ekim) ----

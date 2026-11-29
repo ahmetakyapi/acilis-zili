@@ -229,7 +229,7 @@
 
 .none {
   color: var(--text-muted);
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .actual {
@@ -368,6 +368,8 @@
    gerçekleşen yan yana), üç ölçü tek sıra; 520'den itibaren dördü tek
    sıra. Sütunlar satırdan satıra aynı hatta. */
 @media (max-width: 899px) {
+  /* Boş gerçekleşen hücresi telefonda yok (gerekçe WeekSchedule.tsx → `figs`). */
+  .fig[data-empty] { display: none; }
   .figs[data-figs="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .figs[data-figs="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   /* Büyüklük şeridi yarım genişlikteki hücrenin tamamına yayılmasın. */

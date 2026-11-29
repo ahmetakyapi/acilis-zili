@@ -2,7 +2,27 @@
    taşındı (3 Ekim); oradaki `.clampInput` aynı hizalama gerekçesini taşıyor. */
 .fold { position:relative; min-width:0; }
 .foldInput { bottom:0; left:0; }
-.foldInput:not(:checked) ~ * [data-fold] { display:none; }
+/* KAPI GİZLEMEDE, AÇMADA DEĞİL (29 Kasım, Tur 9b). Eskiden katlı satır her
+   genişlikte gizleniyor, `narrow`/`phone` kipinde geniş ekranda
+   `display:revert` ile geri açılıyordu. `revert` öğenin KENDİ düzenine değil
+   tarayıcının varsayılanına döner: `li.grid` → list-item, `div.flex` →
+   block; satırın ızgarası geniş ekranda dağılıyordu (Claude raporu ajanı
+   bulgusu; o yüzden üç modül `display:flex` / `!important` yamasıyla geri
+   kurmuştu: Screening `.flagFold`, depth `ul.holderGrid > li`). Artık
+   gizleme yalnız katlamanın geçerli olduğu genişlikte yazılıyor, öteki
+   genişlikte öğe kendi `display`ini korur. Özgüllük eskisiyle AYNI (0-3-0;
+   `:where()` sıfır sayar): katlı satırı açan modül kuralları
+   (`MarketTexture` `.rb > li[data-fold][data-band-open]` 0-3-1,
+   `TechnicalDirectory` süzgeç seçicisi) eskisi gibi kazanır. Kutuyu
+   FoldToggle'sız kullanan sayfalar (rehber, mercek, PriceMap) birinci
+   kurala düşer: ebeveynleri `.foldNarrow`/`.foldPhone` değil. */
+:where(:not(.foldNarrow, .foldPhone)) > .foldInput:not(:checked) ~ * [data-fold] { display:none; }
+@media (max-width:1099.98px) {
+  :where(.foldNarrow) > .foldInput:not(:checked) ~ * [data-fold] { display:none; }
+}
+@media (max-width:639.98px) {
+  :where(.foldPhone) > .foldInput:not(:checked) ~ * [data-fold] { display:none; }
+}
 .foldButton { display:inline-flex; min-height:44px; align-items:center; gap:8px; padding-inline:var(--fold-inset,0); color:var(--primary-ink); font-size:12.5px; font-weight:600; cursor:pointer; scale:1; transition:scale 120ms var(--ease-brand); }
 .foldIcon { flex:none; transition:transform 220ms var(--ease-brand); }
 .foldInput:checked ~ .foldButton .foldIcon { transform:rotate(-180deg); }
@@ -15,10 +35,8 @@
 .foldInput:focus-visible ~ .foldButton { outline:2px solid var(--line-focus); outline-offset:-2px; border-radius:8px; }
 .foldInput:checked ~ .foldButton .foldMore, .foldInput:not(:checked) ~ .foldButton .foldLess { display:none; }
 @media (min-width:1100px) {
-  .foldNarrow > .foldInput:not(:checked) ~ * [data-fold] { display:revert; }
   .foldNarrow > .foldInput, .foldNarrow > .foldButton { display:none; }
 }
 @media (min-width:640px) {
-  .foldPhone > .foldInput:not(:checked) ~ * [data-fold] { display:revert; }
   .foldPhone > .foldInput, .foldPhone > .foldButton { display:none; }
 }

@@ -140,7 +140,7 @@
 .pickNumber { font-size: 1.25rem; font-weight: 600; line-height: 1.1; letter-spacing: -0.04em; color: var(--text-strong); }
 .pickCount { font-size: var(--text-nano); font-weight: 600; color: var(--text-body); }
 /* Zirve günü seçicide kalın sayıyla: rozet bu darlıkta sığmıyor. */
-.pick[data-peak] .pickCount { font-weight: 800; color: var(--text-strong); }
+.pick[data-peak] .pickCount { font-weight: 700; color: var(--text-strong); }
 @media (min-width: 640px) { .picker { padding-inline: 20px; } }
 /* MOBİL TURU (25 Ekim): karo 88 → ~62 piksel; gün adı, gün ve sayı yine
    alt alta, aralar sıkı (yan yana dizmek 360'ta 42 piksellik iç genişliğe
@@ -336,7 +336,7 @@
 }
 .readoutWho { grid-area: who; display: flex; align-items: center; gap: 10px; min-width: 0; }
 .readoutSymbol { display: flex; min-width: 0; align-items: baseline; gap: 2px 8px; margin: 0; font-size: var(--text-lead); font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; color: var(--text-strong); }
-.readoutName { overflow: hidden; min-width: 0; font-size: var(--text-small); font-weight: 500; letter-spacing: 0; text-overflow: ellipsis; white-space: nowrap; color: var(--text-body); }
+.readoutName { overflow: hidden; min-width: 0; font-size: var(--text-small); font-weight: 400; letter-spacing: 0; text-overflow: ellipsis; white-space: nowrap; color: var(--text-body); }
 .readoutWhen { margin: 2px 0 0; overflow: hidden; font-size: var(--text-tiny); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted); }
 
 .readoutFacts { grid-area: facts; display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 10px; margin: 0; }
@@ -543,14 +543,14 @@
   .tileItem[data-feature] .tileText { display: contents; }
   .tileItem[data-feature] .karo { grid-area: karo; }
   .lane[data-lane] .tileItem[data-feature] .logo { width: 40px; height: 40px; }
-  .tileItem[data-feature] .tileSymbol { grid-area: symbol; align-self: end; font-size: 16.5px; font-weight: 800; }
+  .tileItem[data-feature] .tileSymbol { grid-area: symbol; align-self: end; font-size: 16.5px; font-weight: 700; }
   .tileItem[data-feature] .tileName {
     display: block;
     grid-area: name;
     align-self: start;
     overflow: hidden;
     font-size: 12px;
-    font-weight: 500;
+    font-weight: 400;
     line-height: 1.3;
     color: var(--text-muted);
     text-overflow: ellipsis;
@@ -576,6 +576,15 @@
   }
   .tileItem[data-feature="wide"] .tileFoot { flex-direction: column-reverse; align-items: flex-end; gap: 6px; margin: 0; padding: 0; border: 0; }
   .tileItem[data-feature="wide"] .tileCap { font-size: 15px; }
+  /* GENİŞ KARONUN İÇ BOŞLUĞU (29 Kasım, Tur 9b). Yukarıdaki `flex: 0 1
+     64px` satır yönlü ayak için yazıldı; geniş karoda ayak SÜTUN yönlü
+     (`column-reverse`) ve 64 piksellik esas boy karnenin YÜKSEKLİĞİNE
+     gidiyordu: 6 piksellik kareler 64 piksellik kutunun dibinde, değer
+     tepede, karo 111 piksel; logo ile ad karonun ortasında, üstte ve altta
+     ~35'er piksel boşluk (390, sahte veri; `/bilancolar` Cuma). Geniş
+     karoda karne kendi boyunda, genişliği 64: karo boyu ölçümü yorumda
+     değil sonuç satırında (Tur 9b raporu). */
+  .tileItem[data-feature="wide"] .squares { flex: none; width: 64px; }
 
   /* Pencere başlığı biraz daha belirgin: kartlar büyüdü, başlık kaybolmasın. */
   .lane { gap: 8px; padding: 10px 6px; }
@@ -601,7 +610,7 @@
 @media (max-width: 767px) {
   .readout { gap: 12px; padding: 12px; border-radius: var(--radius-xl, 1rem); }
   .readoutWho { gap: 12px; }
-  .readoutSymbol { flex-wrap: wrap; font-size: 1.25rem; font-weight: 800; }
+  .readoutSymbol { flex-wrap: wrap; font-size: 1.25rem; font-weight: 700; }
   .readoutName { flex-basis: 100%; font-size: var(--text-small); }
   .readoutWhen { margin-top: 6px; }
   .readoutFacts { gap: 6px; }
@@ -736,7 +745,7 @@ a.weekStep:focus-visible { outline: 2px solid var(--primary); outline-offset: 2p
   padding: 18px 10px 20px;
   border-top: 1px solid var(--line-soft);
   font-size: var(--text-small);
-  font-weight: 500;
+  font-weight: 400;
   color: var(--text-muted);
   text-align: center;
 }
@@ -857,7 +866,7 @@ a.weekStep:focus-visible { outline: 2px solid var(--primary); outline-offset: 2p
   justify-self: start;
   margin: 0;
   font-size: var(--text-tiny);
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.15;
   white-space: nowrap;
   color: var(--text-muted);
@@ -960,7 +969,7 @@ a.dayCount:focus-visible { outline: 2px solid var(--primary); outline-offset: 2p
   /* Yarım günün kapanış saati: hücrenin başında küçük künye. */
   .laneNote { grid-column: 1 / -1; padding: 0 6px 4px; font-size: var(--text-nano); font-weight: 700; line-height: 1.2; color: var(--text-muted); }
   /* Boş hücre bir tablo değeri gibi sol üstte, ortada asılı durmaz. */
-  .laneEmpty { grid-column: 1 / -1; display: block; padding: 2px 9px; font-size: var(--text-base); font-weight: 500; opacity: 1; color: var(--text-muted); }
+  .laneEmpty { grid-column: 1 / -1; display: block; padding: 2px 9px; font-size: var(--text-base); font-weight: 400; opacity: 1; color: var(--text-muted); }
   .tiles { grid-column: 1 / -1; grid-template-columns: subgrid; gap: 5px 0; }
   /* Karo aralığı kenar boşluğuyla: `subgrid`e ayrı `gap` verilse kenar
      karoları yarım aralık geniş kalırdı. */
@@ -999,7 +1008,7 @@ a.dayCount:focus-visible { outline: 2px solid var(--primary); outline-offset: 2p
     }
     .tiles .karo { grid-area: karo; min-width: 0; }
     .tiles .logo { width: 40px; height: 40px; aspect-ratio: auto; border-radius: 10px; }
-    .tileSymbol { grid-area: symbol; align-self: end; font-size: 15px; font-weight: 800; }
+    .tileSymbol { grid-area: symbol; align-self: end; font-size: 15px; font-weight: 700; }
     .tileCap { display: block; grid-area: cap; align-self: start; font-size: 12px; font-weight: 600; line-height: 1.3; color: var(--text-body); white-space: nowrap; }
     .squares[data-size="sm"] { grid-area: foot; width: 100%; margin-top: 9px; }
   }
@@ -1012,7 +1021,7 @@ a.dayCount:focus-visible { outline: 2px solid var(--primary); outline-offset: 2p
         "foot foot foot";
     }
     .tileCap { align-self: end; justify-self: end; font-size: 13px; font-weight: 700; color: var(--text-strong); }
-    .tileName { display: block; grid-area: name; align-self: start; max-width: 100%; overflow: hidden; font-size: 12px; font-weight: 500; line-height: 1.3; color: var(--text-muted); text-overflow: ellipsis; white-space: nowrap; }
+    .tileName { display: block; grid-area: name; align-self: start; max-width: 100%; overflow: hidden; font-size: 12px; font-weight: 400; line-height: 1.3; color: var(--text-muted); text-overflow: ellipsis; white-space: nowrap; }
   }
 
   /* SESSİZ HAFTA: yalnız beş gün başlığı, eşit beş hücre. */
