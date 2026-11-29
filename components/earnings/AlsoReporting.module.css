@@ -87,3 +87,6 @@
    en büyük üçü; karo kartların yanında tek sütunken boyu kartları aşmasın. */
 .preview[data-rows] { display:flex; flex-direction:column; gap:8px; }
 @container (max-width:379px) { .previewRow:nth-child(n+4) { display:none; } }
+/* 360 telefonda "39,0 Mr $" satırdan 1,3–1,7 piksel taştı (canlı ölçüm, 29 Kasım):
+   dar kapta sembol sütunu sabit 4,4em yerine içeriği kadar, aralık 6. */
+@container (max-width:379px) { .previewRow { grid-template-columns:max-content minmax(0,1fr) auto; gap:6px; } }
