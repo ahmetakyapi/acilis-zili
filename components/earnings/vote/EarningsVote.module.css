@@ -143,3 +143,17 @@
 .seg:active { scale:.97; }
 @media(hover:hover) and (pointer:fine) { .seg:not([aria-pressed="true"]):hover { color:var(--text-strong); background:var(--surface-solid); } }
 @media(prefers-reduced-motion:reduce) { .seg { transition:none; } }
+
+/* TELEFONDA HAFİF SEGMENT (29 Kasım 2026, Tur 9; sahibinin sözü, telefon
+   ekran görüntüsüyle: "Burası bana çok karmaşık geliyor"). Ray (çukur zemin
+   + kuyu gölgesi + içinde hap) 390'da kartın en ağır bloğuydu ve oy satırı
+   saç teliyle ayrı bir bölüm gibi duruyordu. Telefonda ray yok: soru solda,
+   iki ince kenarlı küçük hap sağda; seçili hap etkileşimin tonunda
+   (`--primary-wash`), gölge yok. İşlev, `aria-pressed`, `tap-44` (dokunma
+   alanı 44) aynı. Geniş ekranda ray yerinde. */
+@media(max-width:639px) {
+  .cardLine { flex-wrap:nowrap; justify-content:space-between; }
+  .segment, .prompt + .segment { display:flex; flex:0 0 auto; gap:6px; width:auto; min-width:0; max-width:none; padding:0; background:none; box-shadow:none; }
+  .seg { height:30px; padding:0 11px; border:1px solid var(--line); }
+  .seg[aria-pressed="true"] { border-color:var(--primary-faint); background:var(--primary-wash); box-shadow:none; }
+}

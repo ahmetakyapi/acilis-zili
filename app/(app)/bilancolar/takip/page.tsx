@@ -232,7 +232,8 @@ export default async function WatchedEarningsPage(
             action={
               <Link
                 href="/favoriler"
-                className="text-small font-semibold text-primary"
+                /* `tap-44`: telefonda 64 × 15 piksellik hedefti (Tur 9, olc.mjs). */
+                className="tap-44 text-small font-semibold text-primary"
               >
                 {t.nav.watchlist} →
               </Link>

@@ -15,3 +15,8 @@
      hedefi 44 piksel kalır. */
   .head [data-header-control] a { padding-inline: 12px; }
 }
+
+/* LİSTE SONU SATIRI telefonda kutulu panellerin metin hattında (29 Kasım,
+   Tur 9; sahibinin sözü: "Hepsi aynı padding'le olmalı"): kutusuz bölümün
+   yatay iç payı `--panel-inset` (17). Saç teli tam genişlikte kalır. */
+@media (max-width: 639.98px) { .listEnd { padding-inline: var(--panel-inset, 17px); } }

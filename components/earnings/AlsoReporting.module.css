@@ -4,89 +4,85 @@
    Yarıçap kartlarınkiyle aynı (18). Dar karoda (kart genişliği) bilgiler
    alt alta; 420 pikselden geniş karoda tek satır şerit (kap sorgusu).
    Ölçüm `EarningsCalendar.module.css` → "SABİT SÜTUN". */
+/* DEĞİŞTİ (29 Kasım 2026, Tur 9; sahibinin isteği, telefondan: "Burası bana
+   çok karmaşık geliyor"; gerekçe AlsoReporting.tsx → "PENCERE BAŞINA TEK
+   SATIR"). Yukarıdaki çukur karo (`--surface-sunken`, büyük sayı, dağılım
+   kulvarı + lejant, en büyükler satırı) kalktı. Şimdi kutusuz bölüm:
+   başlık (küçük kart başlığı 14/700), pencere başına satır (ikon + ad +
+   sayı, altında ya da yanında çipler), anahtar. Kart ızgarasının hücresiyken
+   ince kenar (`--tile-border`, ızgara verir); dışında kenar saydam ve yatay
+   iç pay kartlarınkiyle aynı (`--tile-pad-x`, `EarningsCalendar.module.css`
+   → `.day`): bölümün metni kartların metniyle aynı x'te başlar.
+   KALKAN ESKİ KARARLAR (kayıt için): şerit eşiği 420 → 380 (29 Kasım; 1440'ta
+   iki sütunluk karonun içi 396, en büyükler görünmüyordu); "En Büyükler"
+   satırları (sembol · ad · değer, ≥1000'de iki sütun, dar kapta ilk üçü);
+   360'ta "39,0 Mr $" 1,3–1,7 piksel taşınca sembol sütunu `max-content`.
+   Üçü de en büyükler listesiyle birlikte kalktı (yerine pencere satırındaki
+   logolu çipler). */
 .wrap { display:contents; }
 .tile {
   container-type:inline-size;
   grid-column:span var(--tile-span,1);
   grid-row:span var(--card-rows,1);
-  display:block; min-width:0; min-height:44px; padding:18px;
-  border:1px solid transparent; border-radius:18px;
-  background:var(--surface-sunken); color:var(--text-body); text-align:left;
-  transition:border-color .2s var(--ease-brand), background-color .2s var(--ease-brand);
+  display:block; min-width:0; margin-top:var(--tile-gap,18px);
+  padding:var(--tile-pad-y,0px) var(--tile-pad-x,18px);
+  border:var(--tile-bw,1px) solid var(--tile-border,transparent); border-radius:18px;
 }
-.tile:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }
-.tile:active { scale:.992; }
-@media(hover:hover) and (pointer:fine) { .tile:hover { border-color:var(--primary-faint); } }
-.tile[aria-expanded="true"] { border-color:var(--line-strong); }
-.inner { display:flex; flex-direction:column; gap:14px; height:100%; min-width:0; }
-.panel { grid-column:1 / -1; }
-.tile { width:100%; margin-top:var(--tile-gap,10px); }
-.panel { margin-top:var(--tile-gap,10px); }
-
-.head { display:flex; flex-direction:column; gap:4px; min-width:0; }
-.label { font-size:12px; font-weight:600; line-height:1.3; color:var(--text-muted); }
-.count { display:flex; align-items:baseline; gap:6px; font-size:13px; font-weight:600; color:var(--text-muted); white-space:nowrap; }
-.count b { font-size:28px; font-weight:700; letter-spacing:-.03em; line-height:1.15; color:var(--text-strong); }
-
-.windows { display:flex; flex-direction:column; gap:9px; min-width:0; }
-.lane { display:flex; gap:2px; height:var(--lane-h,5px); overflow:hidden; border-radius:999px; }
-.lane > i { flex:var(--n) 1 0; min-width:3px; background:var(--bar-soft); }
-.lane > i[data-tone="post"] { opacity:.6; }
-.lane > i[data-tone="neutral"] { opacity:.3; }
-.legend { display:flex; flex-direction:column; gap:2px; font-size:12px; line-height:1.6; color:var(--text-muted); }
-.legend > span { display:flex; align-items:center; gap:6px; min-width:0; }
-.legend i { flex-shrink:0; width:8px; height:5px; border-radius:999px; background:var(--bar-soft); }
-.legend [data-tone="post"] i { opacity:.6; }
-.legend [data-tone="neutral"] i { opacity:.3; }
-.legendName { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.legend b { margin-left:auto; font-weight:600; color:var(--text-body); }
-
-/* En büyükler: dar karoda yer yok (kart yüksekliği sabit), yalnız şeritte. */
-.preview { display:none; min-width:0; }
-.previewLabel { font-size:12px; font-weight:600; color:var(--text-muted); white-space:nowrap; }
-.previewList { display:flex; flex-wrap:wrap; align-items:center; gap:6px; min-width:0; }
-.previewChip { display:inline-flex; align-items:center; height:24px; padding:0 8px; border-radius:8px; background:var(--surface-solid); font-size:12px; font-weight:600; color:var(--text-body); }
-.previewMore { font-size:12px; font-weight:600; color:var(--text-muted); }
-
-.action { display:inline-flex; align-items:center; gap:6px; margin-top:auto; font-size:12.5px; font-weight:600; color:var(--primary-ink); white-space:nowrap; }
+.inner { display:flex; flex-direction:column; align-items:flex-start; gap:12px; min-width:0; }
+.label { font-size:14px; font-weight:700; line-height:1.3; color:var(--text-strong); }
+.windows { display:flex; flex-direction:column; gap:12px; align-self:stretch; min-width:0; margin:0; padding:0; list-style:none; }
+.window { display:flex; flex-direction:column; gap:8px; min-width:0; }
+.windowHead { display:flex; align-items:center; gap:6px; min-width:0; font-size:12px; font-weight:600; line-height:1.4; color:var(--text-muted); }
+.windowIcon { flex-shrink:0; width:14px; height:14px; }
+.windowName { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.windowHead b { font-weight:700; color:var(--text-body); }
+/* Sıralar arası 12: `tap-44` alanı (32 + 2 × 6) alt sıranın alanına binmesin
+   (8 iken 390da `olc.mjs` sekiz çipi "dikeyde < 44" saydı). */
+.chips { display:flex; flex-wrap:wrap; align-items:center; gap:12px 6px; min-width:0; }
+/* Çip 32 yüksek, en az 44 geniş (`tap-44` alanı 44; 29 Kasım ölçümü: "BJ"
+   gibi kısa çip yatayda 44'ün altında kalıyordu). Logolu çipte sol pay
+   karo kadar dar: logo çipin içinde, çerçevesiz (arayuz.md "Görselin
+   etrafında çerçeve yok"). */
+.chip {
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  min-width:44px; height:32px; padding:0 10px; border-radius:10px;
+  border:1px solid var(--line); background:var(--surface-solid);
+  font-size:12px; font-weight:600; letter-spacing:-.01em; color:var(--text-body); white-space:nowrap;
+  transition:border-color .18s var(--ease-brand), color .18s var(--ease-brand);
+}
+.chip[data-logo] { padding-left:4px; }
+.chip[data-watched] { border-color:var(--primary-faint); background:var(--primary-wash); color:var(--primary-ink); }
+.chip:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }
+.chip:active { scale:.97; }
+@media(hover:hover) and (pointer:fine) { .chip:hover { border-color:var(--line-strong); color:var(--primary-ink); } }
+.more { padding-inline:2px; font-size:12px; font-weight:600; color:var(--text-muted); }
+/* Üst pay 4 (aralık 16): son çip sırasının `tap-44` alanı anahtarınkine binmesin (390, olc.mjs). */
+.action { margin-top:4px; display:inline-flex; align-items:center; gap:6px; min-height:32px; font-size:13px; font-weight:600; color:var(--primary-ink); white-space:nowrap; }
+.action:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; border-radius:6px; }
+.actionCount { font-weight:600; color:var(--text-muted); }
 .caret { transition:rotate .2s var(--ease-brand); }
 .caretOpen { rotate:180deg; }
-
-/* ŞERİT: karo geniş (satırın yarısı ya da tamamı). 420'den itibaren en
-   büyükler de görünür ve dağılımın sayıları yan yana; 760'tan itibaren sayı ·
-   dağılım · en büyükler · eylem tek satırda.
-   420 → 380 (29 Kasım): takvimde gün başına en çok dört mini kart kaldı
-   (`EarningsCalendar` → `MID_COUNT`) ve 1440'ta karo iki sütun kaplıyor
-   (434 piksel, iç 396): eşik 420'de en büyükler hiç görünmüyor, karonun
-   alt yarısı boş kalıyordu. */
-@container (min-width:380px) {
-  .head { flex-direction:row; align-items:baseline; gap:12px; }
-  .legend { flex-direction:row; flex-wrap:wrap; gap:2px 16px; }
-  .legend b { margin-left:0; }
-  .preview { display:flex; flex-direction:column; gap:8px; }
+/* Geniş bölümde pencere adı solda sabit sütunda, çipler yanında: üç satırın
+   çipleri aynı x'te başlar. Eşik 520: 1440'ta ızgaradaki iki sütunluk
+   karonun içi 396 ve yan yana düzende üç çip + "+N" ikinci satıra
+   kırılıyordu (ölçüldü); orada alt alta. */
+@container (520px <= width < 760px) {
+  .window { flex-direction:row; align-items:center; gap:12px; }
+  .windowHead { flex:0 0 10rem; }
+  .chips { flex:1 1 0; }
 }
+/* Tam genişlik bölümde (≥760: 768'de iç 672, 1440'ta 1270) üç pencere yan
+   yana sütun: satır satır dizilince bölüm 3 × 44 piksel uzuyor ve sağda
+   ~900 piksel boş kalıyordu (1440, ölçüldü). */
 @container (min-width:760px) {
-  .inner { flex-direction:row; align-items:center; gap:32px; }
-  .head { flex-direction:column; align-items:flex-start; gap:4px; }
-  .windows { flex:1 1 0; max-width:26rem; }
-  .preview { flex:1 1 0; }
-  .action { margin-top:0; margin-left:auto; }
+  .windows { flex-direction:row; gap:28px; }
+  .window { flex:1 1 0; }
 }
-@media(prefers-reduced-motion:reduce) { .tile,.caret { transition:none; } }
-
-/* EN BÜYÜKLER SATIR (29 Kasım; gerekçe AlsoReporting.tsx → `previewItems`).
-   Sembol · ad · piyasa değeri; satır vurgu zemini yok, ad tek satır kırpılır.
-   Geniş şeritte (≥1000) iki sütun, şerit üç satırdan uzamaz. */
-.previewRows { display:grid; gap:1px 20px; min-width:0; }
-.previewRow { display:grid; grid-template-columns:minmax(4.4em,max-content) minmax(0,1fr) auto; align-items:baseline; gap:8px; min-width:0; font-size:12px; line-height:1.65; }
-.previewRow > b { font-weight:700; letter-spacing:-.01em; color:var(--text-strong); }
-.previewName { overflow:hidden; color:var(--text-muted); text-overflow:ellipsis; white-space:nowrap; }
-.previewCap { font-weight:600; color:var(--text-body); white-space:nowrap; }
-@container (min-width:1000px) { .previewRows { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-/* Satırlar dar karoda da (telefonda tam genişlik şerit, 318 piksel iç):
-   en büyük üçü; karo kartların yanında tek sütunken boyu kartları aşmasın. */
-.preview[data-rows] { display:flex; flex-direction:column; gap:8px; }
-@container (max-width:379px) { .previewRow:nth-child(n+4) { display:none; } }
-/* 360 telefonda "39,0 Mr $" satırdan 1,3–1,7 piksel taştı (canlı ölçüm, 29 Kasım):
-   dar kapta sembol sütunu sabit 4,4em yerine içeriği kadar, aralık 6. */
-@container (max-width:379px) { .previewRow { grid-template-columns:max-content minmax(0,1fr) auto; gap:6px; } }
+/* Geniş bölümde anahtar başlığın sağında (aynı satır): bölüm bir satır
+   kısalır (1440'ta 185 → ~137) ve açılan çipler anahtarın ALTINDA uzar. */
+@container (min-width:760px) {
+  .inner { flex-direction:row; flex-wrap:wrap; align-items:baseline; justify-content:space-between; }
+  .inner > .action { order:1; margin-top:0; }
+  .inner > .windows { order:2; flex-basis:100%; }
+}
+@media(prefers-reduced-motion:reduce) { .chip,.caret { transition:none; } }

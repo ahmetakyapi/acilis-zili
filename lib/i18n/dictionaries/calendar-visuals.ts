@@ -157,6 +157,10 @@ export const calendarVisualsTr = {
     close: "Kapat",
     /* Tur 4 (28 Kasım): kart dibindeki şeridin anlamı, sayfada bir kez. */
     capLegend: "Kartın dibindeki çubuk piyasa değeri; günün en büyük şirketine göre.",
+    /* Tur 9 (29 Kasım): saat karosunun ikinci satırı; pencerenin zili ve
+       saati ("~00:00 TR" ve nokta izi yerine sözle). */
+    bellOpen: "Açılış {time}",
+    bellClose: "Kapanış {time}",
   },
   dividends: {
     highlights: "Öne Çıkanlar",
@@ -292,6 +296,8 @@ export const calendarVisualsEn: typeof calendarVisualsTr = {
     open: "Show All",
     close: "Close",
     capLegend: "The bar at the foot of each card is market cap, relative to the day's largest company.",
+    bellOpen: "Open {time}",
+    bellClose: "Close {time}",
   },
   dividends: {
     highlights: "Highlights",

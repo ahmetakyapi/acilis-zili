@@ -16,6 +16,7 @@ import { zoneTag } from "@/lib/session-clock";
 import { cn, formatEtDateLong, formatMoneyCompact, formatPercent, formatPrice, NO_VALUE } from "@/lib/utils";
 import styles from "./WeekSchedule.module.css";
 import { earningsHref } from "@/lib/earnings-company";
+import { listLogoSrc } from "@/lib/logos";
 
 /**
  * Haftanın Takvimi — `/bilancolar/hafta` sekmesinin ikinci paneli.
@@ -155,6 +156,9 @@ function DayBlock({
       <AlsoReporting
         label={t.earnings.alsoReporting}
         total={restTotal}
+        /* Tur 9 (29 Kasım): anahtarın adı da (önce yalnız ok basılıyordu)
+           ve depoda logosu olan çipte logo; gerekçe `AlsoReporting` başında. */
+        labels={{ open: t.calendarVisuals.dayList.open, close: t.calendarVisuals.dayList.close }}
         groups={[
           { label: t.earnings.beforeOpen, tone: "pre" as const, list: day.rest.bmo },
           { label: t.earnings.afterClose, tone: "post" as const, list: day.rest.amc },
@@ -162,7 +166,11 @@ function DayBlock({
         ].map((group) => ({
           label: group.label,
           tone: group.tone,
-          symbols: group.list.map((row) => ({ symbol: row.symbol, watched: watchSet.has(row.symbol) })),
+          symbols: group.list.map((row) => ({
+            symbol: row.symbol,
+            watched: watchSet.has(row.symbol),
+            ...(listLogoSrc(row.symbol) ? { logo: listLogoSrc(row.symbol) } : {}),
+          })),
         }))}
       />
     </section>
