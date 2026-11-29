@@ -285,6 +285,8 @@ const en: typeof tr = {
   },
 
   today: {
+    /* Week Ahead: time column of an event without a published time (29 November, round 9). */
+    weekNoTime: "Time TBA",
     countdownOpen: "Until the Opening Bell",
     countdownClose: "Until the Closing Bell",
     tabRangOpen: "The Opening Bell Rang",
@@ -2356,6 +2358,10 @@ const en: typeof tr = {
     disclosure: "Written with Claude from this page's price data and the company's news. It does not invent causes the news doesn't show; not investment advice.",
   },
   sessionBell: {
+    /* Folded panel on phones (29 November, round 9; SessionBellFold.tsx). */
+    foldHint: "Plays the day on a dial: when the bell rings and the three sessions, step by step.",
+    foldOpen: "Open the Dial",
+    foldClose: "Close the Dial",
     title: "Session Bell",
     stamp: "NY",
     clock: "{ny} NY · {tr} TR",

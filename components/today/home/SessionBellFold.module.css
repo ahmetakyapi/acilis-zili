@@ -1,0 +1,20 @@
+/* Seans Zili'nin telefon katlaması — gerekçe SessionBellFold.tsx.
+   Cümle ve anahtar panelin metin hattında (`--panel-inset`: kenar 1 +
+   dolgu 16); anahtar `FoldToggle`ın kendi dili (44 piksel, mavi mürekkep). */
+.fold { --fold-inset: calc(var(--panel-inset) - 1px); }
+.hint {
+  display: none;
+  margin: -6px 0 0;
+  padding-inline: calc(var(--panel-inset) - 1px);
+  font-size: var(--text-base);
+  line-height: 1.45;
+  color: var(--text-body);
+  text-wrap: pretty;
+}
+@media (max-width: 639px) {
+  .hint { display: block; }
+  /* Açıkken cümle gider: figürün kendi notu aynı şeyi söylüyor. */
+  .fold input:checked ~ * .hint { display: none; }
+  /* Anahtar panelin dibinde, altında 6 piksel; açıkken figürün altında. */
+  .fold label { margin-bottom: 6px; }
+}

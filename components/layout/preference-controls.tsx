@@ -223,7 +223,10 @@ export function LocaleSegment({
           onClick={() => onPick(locale)}
           aria-pressed={locale === current}
           className={cn(
-            "min-h-11 px-3 text-tiny uppercase transition-colors sm:min-h-8",
+            /* Genişlik de 44 (29 Kasım, Tur 9): "TR" 12 piksellik yazıyla
+               ve 12'lik dolguyla 40 piksel kalıyordu (ölçüldü 390, /ayarlar:
+               40×44). Masaüstünde eski ölçü. */
+            "min-h-11 min-w-11 px-3 text-tiny uppercase transition-colors sm:min-h-8 sm:min-w-0",
             locale === current
               ? "bg-primary font-bold text-on-primary"
               : "text-muted hover:text-strong",

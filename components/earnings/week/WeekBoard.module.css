@@ -187,6 +187,11 @@
   color: var(--text-muted);
   font-size: var(--text-nano);
 }
+/* Zil sözle (29 Kasım, Tur 9 — gerekçe WeekBoard.tsx → `clockOf`): telefonda
+   yalnız okurun saati, öteki dilim geniş ekranın künyesi. Ağırlık 600: söz
+   artık çipin yanında ikinci bir başlık değil, onun açıklaması. */
+.laneClock { font-weight: 600; color: var(--text-body); }
+@media (max-width: 639px) { .laneClockAlt { display: none; } }
 
 /* ---- Mozaik ----
    29 Eylül: şerit altı sütunluk bir ızgaraydı, karolar logonun altına

@@ -39,3 +39,44 @@
 .tile.tile > span[aria-hidden] { transition-duration:180ms; }
 .tile.tile > svg { transition-duration:180ms, 200ms; }
 @media (prefers-reduced-motion:reduce) { .tile.tile:active { scale:none; } }
+
+/* TELEFONDA GRUP TEK YÜZEY (29 Kasım, Tur 9; sahibinin sözü: "her ekran
+   mobilde çok iyi durmalı… kolay okunabilir, kolay anlaşılabilir").
+   Karo ızgarası korunuyor (29 Eylül kararı, page.tsx), ama 390'da 27 ayrı
+   çerçeveli kutu ve aralarında 10'ar piksellik oluk vardı: sayfa bir kutu
+   duvarı gibi okunuyordu, grup başlıkları (x=20) panellerin metin hattından
+   (x=35) 15 piksel solda duruyordu. Şimdi her grup TEK panel; karolar onun
+   hücreleri, aralarında saç teli (`--line-soft` zemin + 1 piksel aralık:
+   iki sütunda dikey ve yatay çizgi aynı kalınlıkta, tek kalan tam satır
+   kendiliğinden kapanıyor). Hücre içi pay `--panel-inset` (17, kenar 1 +
+   dolgu 16); grup başlığı da aynı hatta. Köşe oku telefonda yok: hücrenin
+   tamamı bağlantı ve ok her karoda aynı şeyi tekrar ediyordu; ipucunun
+   sağındaki 18 piksellik ayrılmış yer geri geldi.
+   Ölçüm (390, açık/koyu, sahte veri): sayfa 2.835 → 2.623 (360: 2.918 →
+   2.776; alt bilgi dizininin telefonda kalkması dahil), çerçeveli kutu
+   27 → 6, grup başlığı x 20 → 35, ikon x 31 → 35. */
+@media (max-width:639px) {
+  .tiles.tiles {
+    gap:1px;
+    overflow:hidden;
+    border:1px solid var(--line);
+    border-radius:var(--radius-panel);
+    background:var(--line-soft);
+  }
+  .tile.tile {
+    gap:6px 10px;
+    padding:14px 14px 15px calc(var(--panel-inset) - 1px);
+    border:0;
+    border-radius:0;
+    background:var(--premium-surface);
+  }
+  /* Öne çıkan iki karo tonlu; ton yarı saydam, saç teli zemini sızmasın
+     diye yüzeyin üstüne katman olarak. */
+  .tile.tile[data-featured] { background:linear-gradient(var(--primary-tint), var(--primary-tint)), var(--premium-surface); }
+  /* Kap kırpıyor (`overflow:hidden`): odak halkası hücrenin İÇİNDE. */
+  .tile.tile:focus-visible { outline-offset:-3px; }
+  .tile.tile > svg:last-child { display:none; }
+  .tile.tile small { padding-right:0; }
+  .tile.tile > span[aria-hidden] { width:32px; height:32px; }
+  .groupTitle.groupTitle { margin-inline:var(--panel-inset) 0; }
+}

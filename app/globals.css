@@ -2164,10 +2164,12 @@ html[data-privacy][lang="en"] [data-money]::after { content:"\2022\2022\2022\202
     padding-bottom: max(env(safe-area-inset-bottom), 6px);
   }
   .tab-bar a {
-    gap: 2px;
+    gap: 5px;
     padding-top: 7px;
     padding-bottom: 5px;
   }
+  /* Hap da 3 piksel yukarı (bağlantının üst dolgusu 10 → 7). */
+  .tab-bar a[aria-current="page"]::before { top: 3.5px; }
 }
 
 /* --------------------------------------------------------------------------
@@ -2190,14 +2192,27 @@ html[data-privacy][lang="en"] [data-money]::after { content:"\2022\2022\2022\202
    sekme 820'ye ve mavi rengine akar — aile değişken olduğu için ağırlık
    geçişi kayarak oynuyor, sıçramıyor. Dokununca sekme bir an içeri basılır. */
 .tab-bar a > span {
-  font-size:12.5px; line-height:1.15; font-weight:640; letter-spacing:-.012em;
+  font-size:12.5px; line-height:1.15; font-weight:600; letter-spacing:-.012em;
 }
-.tab-bar a[aria-current="page"] > span { font-weight:820; letter-spacing:-.02em; }
+.tab-bar a[aria-current="page"] > span { font-weight:700; letter-spacing:-.02em; }
 .tab-bar a:active > .tab-icon, .tab-bar a:active > span { scale:.94; }
 .tab-bar a > .tab-icon, .tab-bar a > span { transition:scale 160ms var(--ease-brand), font-weight 240ms var(--ease-brand), color 200ms var(--ease-brand); }
+/* SEÇİLİ SEKME HAPLA (29 Kasım, Tur 9; sahibinin telefon görüntüleri:
+   başlık ve alt menü her ekranda görünüyor). Seçim çubuğun tepesindeki
+   18×3 piksellik çizgiydi: 390'da 80 piksellik çubuğun kenarında, ikondan
+   12 piksel uzakta, başparmağın altında kalıyordu; "neredeyim" sorusunun
+   cevabı tek bakışta yalnız renkten okunuyordu. Şimdi ikonun arkasında
+   56×28 tonlu hap (mavi aile, `--primary-wash`; renk etkileşim anlamında),
+   ortadan açılıyor (aynı `tab-mark`, `scaleX`). Ağırlıklar ortak ölçüye
+   indi: 640/820 → 600/700 (ara basamak yok, arayuz.md → Ortak ölçüler).
+   Çubuk 80 → 69 piksel (bağlantı 10/7/4 dolgu + taban 12, AppShell.tsx);
+   390×844'te sabit katmanlar 149 → 138, içerik alanı 695 → 706.
+   Ölçüm (390/360, iki tema, hareket azaltılmış): çubuk 79,4 → 69,4,
+   sekme dokunma alanı 91,5×62,4 → 91,5×56,4 (360'ta 84×56,4). */
+.tab-bar a > .tab-icon { position:relative; }
 .tab-bar a[aria-current="page"]::before {
-  content:""; position:absolute; top:0; left:50%; width:18px; height:3px;
-  margin-left:-9px; border-radius:0 0 3px 3px; background:var(--primary);
+  content:""; position:absolute; top:6.5px; left:50%; width:56px; height:28px;
+  margin-left:-28px; border-radius:999px; background:var(--primary-wash);
   animation:tab-mark 320ms var(--ease-brand) both;
 }
 .tab-bar a[aria-current="page"] .tab-icon { animation:tab-hop 520ms var(--ease-brand) both; }

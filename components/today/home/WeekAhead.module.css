@@ -89,7 +89,20 @@
   white-space: nowrap;
 }
 .zone { font-size: var(--text-tiny); font-weight: 600; color: var(--text-muted); }
-.noTime { color: var(--text-muted); }
+/* Saati açıklanmamış olay: "Saat / Belirsiz" iki satırda (`min-content`),
+   12/600 soluk künye. Tek satırda 76 piksel tutup saat sütununu (max-content,
+   subgrid) bütün satırlar için genişletirdi; iki satırda ~46 piksel, en geniş
+   saatin altında. Satır yüksekliği değişmez: ad zaten 20 piksel satırla
+   başlıyor, künye 2 × 14 = 28 ile ilk satırın altına sarkar. */
+.noTime {
+  width: min-content;
+  padding-top: 2px;
+  font-size: var(--text-tiny);
+  font-weight: 600;
+  line-height: 14px;
+  color: var(--text-muted);
+  white-space: normal;
+}
 
 /* ---- Olay ---- */
 .title { min-width: 0; font-size: var(--text-base); line-height: 20px; color: var(--text-body); text-wrap: pretty; }

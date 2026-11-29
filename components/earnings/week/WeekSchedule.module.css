@@ -194,11 +194,6 @@
   white-space: nowrap;
 }
 
-.clockAlt {
-  color: var(--text-muted);
-  font-size: var(--text-nano);
-  font-weight: 500;
-}
 
 /* Telefonda ölçüler ikinci katta, eşit sütunlarda: EPS, (gerçekleşen),
    gelir, değer. Sütunlar satırdan satıra aynı hizada. */
@@ -403,3 +398,15 @@
 /* "Diğer Açıklayanlar" bölümü panelin içinde: yatay iç payı ve kenarı yok,
    metni satırların metniyle aynı x'te (Tur 9; AlsoReporting.module.css). */
 .day { --tile-pad-x: 0px; --tile-bw: 0px; --tile-gap: 14px; }
+
+/* ZİL SAATİ (29 Kasım, Tur 9 — gerekçe WeekSchedule.tsx → `bell`). Tek
+   satır "Kapanış 00:00 TR", 600 gövde rengi; öteki dilim künyesi kalktı.
+   ≥ 900'de çip üstte, zil altında (yukarıdaki 900–1179 kuralı artık her
+   geniş ekranda): yan yana çip (~100) + zil (~110) 11,25rem'lik (180)
+   sütundan 37 piksel taşıyordu (olc.mjs, 1440, taşan↔ 21 → 0). */
+.clock { font-weight: 600; color: var(--text-body); }
+@media (max-width: 899px) { .clock { font-size: var(--text-tiny); } }
+@media (min-width: 1180px) {
+  .time { flex-direction: column; align-items: flex-start; gap: 3px; }
+  .clock { flex-direction: row; line-height: 1.3; }
+}

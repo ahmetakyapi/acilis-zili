@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense, use, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { ArrowUpRight } from "@phosphor-icons/react";
+import { ArrowUpRight, Clock, MoonStars, SunHorizon } from "@phosphor-icons/react";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { buttonClass, LogoTile, TimingChip, type TimingTone } from "@/components/ui/primitives";
 import { KarneStrip } from "@/components/earnings/KarneStrip";
@@ -102,7 +102,8 @@ export type HorizonDay = {
   /** Geniş ekranda günün karo sütunu (`horizonShape`); 0 = karosuz gün,
       ince şerit. */
   columns: number;
-  /** Yarım günde kapanış sonrası penceresinin o güne özgü saati ("~21:00");
+  /** Yarım günde kapanış sonrası penceresinin o güne özgü zili ("Kapanış
+      21:00 TR"; 29 Kasım'a dek "~21:00");
       öteki günlerde null (eksendeki saat geçerli). */
   amcNote: string | null;
   lanes: Record<WeekLane, HorizonTile[]>;
@@ -162,7 +163,9 @@ const READOUT_ID = "bilanco-ufku-ayrinti";
    modül değişkeni istekler arası ortak olurdu ve işaretleme sunucu
    çıktısına sızıp hidrasyonu bozardı. */
 let lastMonday: string | null = null;
-const LANE_TONE: Record<WeekLane, TimingTone> = { bmo: "pre", amc: "post", other: "neutral" };
+/* Pencere ikonu gün listesinin saat karosuyla aynı (`EarningsCalendar` →
+   `WHEN_ICON`): telefonda şerit başı çerçeveli çip değil, ikon + ad + zil. */
+const LANE_ICON: Record<WeekLane, typeof Clock> = { bmo: SunHorizon, amc: MoonStars, other: Clock };
 
 export function HorizonGrid({
   days,
@@ -408,10 +411,13 @@ export function HorizonGrid({
                     data-empty={(tiles.length === 0 && more === 0) || undefined}
                     data-only-more={onlyMore || undefined}
                   >
+                    {/* ŞERİT BAŞI SAAT KAROSU DİLİNDE (29 Kasım, Tur 9):
+                        çerçeveli çip + "~16:00" yerine ikon, pencerenin adı
+                        ve onu sınırlayan zil ("Açılış 17:30 TR"); gerekçe
+                        EarningsHorizon.tsx → "PENCERE SAATİ ZİLLE". */}
                     <p className={styles.laneHead}>
-                      <TimingChip tone={lane.tone} size="sm">
-                        {lane.title}
-                      </TimingChip>
+                      <LaneIcon lane={lane.key} />
+                      <span className={styles.laneTitle}>{lane.title}</span>
                       {lane.clock && (
                         <span className={`figure ${styles.laneClock}`}>{lane.key === "amc" && day.amcNote ? day.amcNote : lane.clock}</span>
                       )}
@@ -460,6 +466,15 @@ export function HorizonGrid({
 
       {!quiet && <Readout tile={current} karne={karne} labels={labels} />}
     </>
+  );
+}
+
+function LaneIcon({ lane }: { lane: WeekLane }) {
+  const Icon = LANE_ICON[lane];
+  return (
+    <span aria-hidden className={styles.laneIcon} data-lane={lane}>
+      <Icon weight="bold" />
+    </span>
   );
 }
 
@@ -601,11 +616,13 @@ function Readout({ tile, karne, labels }: { tile: HorizonTile | null; karne: Kar
                 {tile.symbol}
                 <span className={styles.readoutName}>{tile.name}</span>
               </p>
+              {/* Gün ve pencere tek künye (29 Kasım, Tur 9): pencere çipi
+                  okuma kartında ikinci bir hap katıyordu; karoyu seçen okur
+                  pencereyi zaten şerit başından okudu. */}
               <p className={styles.readoutWhen}>
                 <span className={styles.readoutDay}>{tile.whenText}</span>
-                <TimingChip tone={LANE_TONE[tile.lane]} size="sm">
-                  {tile.laneText}
-                </TimingChip>
+                <span aria-hidden>{"\u00b7"}</span>
+                <span>{tile.laneText}</span>
               </p>
             </div>
           </div>

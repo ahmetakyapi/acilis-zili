@@ -986,3 +986,12 @@
    `RollingFigure`ın 1,15 saniyesiyle sahnenin gerisinde kalıyordu (1.425 ms'de
    oturuyordu); süre bu sahnede değişkenle kısalır. */
 .indexValue { --figure-roll:620ms; }
+
+/* TELEFONDA ORTAK İÇ PAY (29 Kasım, Tur 9; sahibinin isteği: "hepsi aynı
+   padding'le olmalı"). Kahraman 18, Bugünün Akışı 14 piksel dolgu taşıyordu:
+   390'da başlıklar x=37 ve x=33, öteki panellerin metin hattı 35. İkisi de
+   `--panel-inset` (kenar 1 + dolgu 16): üç başlık x=35. */
+@media (max-width:639px) {
+  .hero { padding-inline:calc(var(--panel-inset) - 1px); }
+  .flowPanel { padding-inline:calc(var(--panel-inset) - 1px); }
+}

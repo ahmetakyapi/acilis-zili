@@ -201,7 +201,7 @@ export default async function MenuPage() {
       <div className={polish.menuGroups}>
         {groups.map((group, groupIndex) => (
           <section key={group.title} aria-labelledby={`menu-group-${groupIndex}`}>
-            <h2 id={`menu-group-${groupIndex}`} className={polish.menuGroupTitle}>
+            <h2 id={`menu-group-${groupIndex}`} className={`${polish.menuGroupTitle} ${own.groupTitle}`}>
               {group.title}
             </h2>
             <ul className={`${polish.menuTiles} ${own.tiles}`} data-motion-stagger>

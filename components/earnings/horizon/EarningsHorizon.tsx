@@ -10,7 +10,8 @@ import { loadHorizonKarne } from "@/lib/earnings-horizon-data";
 import { currentWeekStart, dayLabel, epsSurprise, laneOf, WEEK_MAX_NAMES, weekRangeLabel, type ScheduleRow, type WeekLane } from "@/lib/earnings-week";
 import type { EarningsWeek } from "@/lib/earnings-week-data";
 import type { Dictionary, Locale } from "@/lib/i18n";
-import { zoneTag } from "@/lib/session-clock";
+import { SESSION_BOUNDS } from "@/lib/market-hours";
+import { clockOf, timePair, zoneTag } from "@/lib/session-clock";
 import { etDateParts, formatMoneyCompact, formatPrice } from "@/lib/utils";
 import { listLogoSrc } from "@/lib/logos";
 import { HorizonGrid, type HorizonDay, type HorizonLane, type HorizonTile } from "./HorizonGrid";
@@ -222,6 +223,19 @@ export function EarningsHorizon({
      hücresi kendi saatini yazar (`amcNote`) — eksendeki saat o gün iki
      saat yanlış olurdu (veri dürüstlüğü 1). */
   const open = week.days.find((day) => !day.closed) ?? week.days[0];
+  /* PENCERE SAATİ ZİLLE, TİLDESİZ (29 Kasım, Tur 9; sahibinin sözü,
+     telefondan: "Burası bana çok karmaşık geliyor"). Şerit başında "~16:00"
+     ve "~00:00" duruyordu: biri açılış öncesinin TİPİK saati (08:00 ET,
+     `BMO_TYPICAL_MINUTES`), öteki kapanış zili; okur tildeyi ve hangisinin
+     ne olduğunu çözmek zorundaydı. Gün listesinin saat karosuyla
+     (`EarningsCalendar` → `WhenTile`) aynı dil: pencerenin adı + o pencereyi
+     sınırlayan ZİLİN saati sözle ("Açılış 17:30 TR", "Kapanış 00:00 TR").
+     Zil saati kesin (seans sınırı); bilançonun dakikası yine yazılmıyor,
+     uydurma kesinlik yok (veri dürüstlüğü 1). */
+  const tags = zoneTag(locale);
+  const bells = t.calendarVisuals.dayList;
+  const bellText = (pattern: string, time: string) => `${pattern.replace("{time}", time)} ${tags.primary}`;
+  const openBell = timePair(open.date, clockOf(SESSION_BOUNDS.regularOpen), locale);
   const days: HorizonDay[] = sourceDays.map((day, dayIndex) => {
     const columns = shape.columns[dayIndex];
     const full = day.closed ? null : fullLanes(day.date);
@@ -252,7 +266,7 @@ export function EarningsHorizon({
       density: total / peakTotal,
       peak: day.date === peakDate && day.closed === null,
       columns,
-      amcNote: !day.closed && day.amcClock.primary !== open.amcClock.primary ? `~${day.amcClock.primary}` : null,
+      amcNote: !day.closed && day.amcClock.primary !== open.amcClock.primary ? bellText(bells.close, day.amcClock.primary) : null,
       lanes: { bmo: cap(day.bmo, "bmo"), amc: cap(day.amc, "amc"), other: cap(day.other, "other") },
       more: { bmo: moreOf(day.bmo, "bmo"), amc: moreOf(day.amc, "amc"), other: moreOf(day.other, "other") },
       /* Liste yalnız bugünden ileriyi kapsıyor; gezilen başka haftanın
@@ -265,7 +279,6 @@ export function EarningsHorizon({
     };
   });
 
-  const tags = zoneTag(locale);
   const lanes: HorizonLane[] = (["bmo", "amc", "other"] as const)
     /* Haftada hiç dolmayan pencerenin SATIRI basılmaz (eskiden yalnız
        "saati belirsiz" düşüyordu): yalnız kapanış sonrası açıklanan haftada
@@ -273,13 +286,13 @@ export function EarningsHorizon({
     /* 24 Kasım: karosu olmasa da "+N"i olan pencere de satırını alır. */
     .filter((key) => days.some((day) => !day.closed && (day.lanes[key].length > 0 || day.more[key] > 0)))
     .map((key) => {
-      const clock = key === "bmo" ? open.bmoClock : key === "amc" ? open.amcClock : null;
+      const clock = key === "bmo" ? openBell : key === "amc" ? open.amcClock : null;
       return {
         key,
         title: laneTitle[key],
         tone: key === "bmo" ? "pre" : key === "amc" ? "post" : "neutral",
-        clock: clock ? `~${clock.primary}` : null,
-        clockAlt: clock ? `~${clock.secondary} ${tags.secondary}` : null,
+        clock: clock ? bellText(key === "bmo" ? bells.bellOpen : bells.bellClose, clock.primary) : null,
+        clockAlt: clock ? `${clock.secondary} ${tags.secondary}` : null,
       };
     });
 

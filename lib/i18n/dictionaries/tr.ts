@@ -352,6 +352,8 @@ const tr = {
   },
 
   today: {
+    /* Haftaya Bakış: saati açıklanmamış olayın zaman sütunu (29 Kasım, Tur 9). */
+    weekNoTime: "Saat Belirsiz",
     countdownOpen: "Açılış Ziline Kalan",
     countdownClose: "Kapanış Ziline Kalan",
     /* Gizli sekmenin başlığı, hedef geçtiğinde (components/today/TabCountdown). */
@@ -2918,6 +2920,10 @@ const tr = {
     disclosure: "Bu not, sayfadaki fiyat verisinden ve şirketin haberlerinden Claude ile yazıldı. Haberlerde olmayan bir sebep uydurmaz; yatırım tavsiyesi değildir.",
   },
   sessionBell: {
+    /* Telefonda katlı panel (29 Kasım, Tur 9; SessionBellFold.tsx). */
+    foldHint: "Zilin ne zaman çaldığını ve günün üç seansını kadranda adım adım oynatır.",
+    foldOpen: "Kadranı Aç",
+    foldClose: "Kadranı Kapat",
     title: "Seans Zili",
     stamp: "NY",
     clock: "{tr} TR · {ny} NY",

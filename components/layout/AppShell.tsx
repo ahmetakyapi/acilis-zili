@@ -366,7 +366,11 @@ export function AppShell({
           CONTENT_FRAME,
           "pb-24 pt-10 lg:pb-20",
           CONTENT_GUTTER,
-          barePath === "/menu" && "[&_footer_nav]:hidden",
+          /* Telefonda dizin her ekranda gizli (SiteFooter.tsx, 29 Kasım);
+             burada yalnız Menü ekranının geniş hâli. Seçici artık sütunların
+             KABI: yalnız `nav` gizlenince boş ızgara 40 piksellik aralık
+             bırakıyordu. */
+          barePath === "/menu" && "[&_[data-footer-dir]]:hidden",
         )}
       >
         {footer}
@@ -384,7 +388,10 @@ export function AppShell({
              iOS'un alttaki yüzen araç çubuğu ve ev göstergesi tam o bandın
              üstünde duruyor. `max()` ile taban 16px: env geri gelirse
              (cover'a dönülürse) büyük olan kazanır. */
-          "tab-bar chrome fixed inset-x-0 bottom-0 z-30 flex justify-between border-t pb-[max(env(safe-area-inset-bottom),16px)] lg:hidden",
+          /* 29 Kasım (Tur 9): taban 16 → 12. Etiketin altında yine 16
+             piksel nefes var (bağlantının 4'lük alt dolgusu + 12); çubuk 80
+             → 69 piksel (ölçüm `.tab-bar` notunda, globals.css). */
+          "tab-bar chrome fixed inset-x-0 bottom-0 z-30 flex justify-between border-t pb-[max(env(safe-area-inset-bottom),12px)] lg:hidden",
           SAFE_X_12,
         )}
         aria-label={labels.bottomNav}
@@ -408,13 +415,18 @@ export function AppShell({
               /* Etiket vurgusu `.tab-bar a > span` (globals.css → "Alt sekme çubuğu"):
                  ağırlık ve renk orada; burada yalnız yerleşim. */
               className={cn(
-                "flex flex-1 flex-col items-center gap-[5px] px-1 pb-2.5 pt-3 transition-colors",
+                /* 10 üst, 7 aralık, 4 alt (29 Kasım, Tur 9; eskiden 12 / 5 /
+                   10): seçili sekmenin 28'lik hapı ikonun 3,5 piksel üstüne
+                   ve altına taşıyor, aralık hapın altında 4 piksel bırakıyor.
+                   Dokunma alanı 56 piksel (≥ 44). */
+                "flex flex-1 flex-col items-center gap-[7px] px-1 pb-1 pt-2.5 transition-colors",
                 active ? "text-primary" : "text-body",
               )}
             >
               {/* Seçili sekmenin ikonu küçük bir zıplamayla geliyor ve
-                  üstünde kısa bir işaret çizgisi açılıyor — gerekçe
-                  globals.css → "Alt sekme çubuğu". */}
+                  arkasında tonlu bir hap açılıyor (29 Kasım'a dek tepede
+                  18 piksellik çizgi) — gerekçe globals.css → "Alt sekme
+                  çubuğu". */}
               <Icon weight={active ? "fill" : "duotone"} size={21} className="tab-icon" />
               <span className="truncate">{item.text}</span>
               {/* Menü sekmesinde okunmamış yenilik noktası (25 Ekim): mobilde
@@ -426,7 +438,7 @@ export function AppShell({
                   latest={labels.changelog.latest}
                   label={labels.changelog.badgeLabel}
                   variant="dot"
-                  className="left-[calc(50%+7px)] top-[11px]"
+                  className="left-[calc(50%+9px)] top-[8px]"
                 />
               )}
             </Link>
