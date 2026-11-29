@@ -1120,6 +1120,7 @@ const en: typeof tr = {
     complianceCash: "Cash and Interest-Bearing Assets / Market Cap",
     complianceLimit: "Limit",
     complianceUnknown: "Balance-sheet ratios aren't available for this company.",
+    complianceNoData: "We don't have this company's line of business or balance-sheet ratios yet, so it wasn't screened.",
     complianceNoSector:
       "We don't have this company's sub-industry, so the line-of-business criterion wasn't screened.",
     complianceForeignCurrency:
@@ -1167,6 +1168,8 @@ const en: typeof tr = {
        grubun bir adı olması gerekiyor. */
     rangeGroup: "Chart Range",
     modeGroup: "Chart Type",
+    moreOptions: "More ranges and chart options",
+    moreRanges: "More Ranges",
     candles: "Candles",
     periodReturn: "Return",
     periodHigh: "High",
@@ -2666,6 +2669,7 @@ const en: typeof tr = {
     insiderChipSell: "Sell",
     insiderBalance: "Buy and Sell Balance",
     insiderBalanceShare: "Buy {buy}% · Sell {sell}%",
+    insiderNetOpen: "Net Open Market",
     insiderLegend:
       "Colored chips are open-market decisions; dimmed rows are grants, tax withholding, gifts or option exercises, which are not trading decisions.",
     insiderHowTitle: "How to Read",
@@ -2761,6 +2765,8 @@ const en: typeof tr = {
     tsTitle: "Technical Snapshot",
     tsAsOf: "{date} Close",
     tsMa20: "20-Day Average",
+    tsSparse: "{n} sessions of history are not enough for {list}; values will appear here as they build up.",
+    tsSparseList: { ma20: "the 20-day average", rsi: "RSI", macd: "MACD", atr: "ATR", avgVolume: "average volume" },
     tsCrossGolden: "50-Day Average Crossed Above the 200-Day",
     tsCrossDeath: "50-Day Average Crossed Below the 200-Day",
     tsNote:

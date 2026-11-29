@@ -56,3 +56,19 @@
   .chip:hover .spark { rotate: none; }
   .chip:hover .arrow { translate: none; }
 }
+/* Yeni analiz kolu telefonda kısa (29 Kasım 2026, Görsel Tur 9; gerekçe
+   ClaudeEntryChip.tsx). Çip yalnız şirket kapağında; telefonda dört ikonla
+   aynı satırda duruyor. 640'ın altında ok düşer (eylem çipin kendisi), 380'in
+   altında ad "Claude"a iner. Ölçüm (sahte ANT): çip 161 → 139 (390) / 89
+   (360); satır taşması 15 / 45 → 0. */
+.createShort { display: none; }
+@media (max-width: 639px) {
+  /* Rapor kolunda da (sahte WMT, 360: çip 22 piksel taşıyordu). */
+  .chip .arrow { display: none; }
+}
+@media (max-width: 379px) {
+  /* Rapor kolu "Claude · AL" oksuz da 3 piksel taşıyordu (sahte WMT 360). */
+  .chip { gap: 4px; padding: 0 8px 0 7px; }
+  .createLong { display: none; }
+  .createShort { display: inline; }
+}

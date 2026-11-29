@@ -64,6 +64,16 @@ export async function ComplianceCard({
         ? "bg-down-wash text-down"
         : "bg-surface-elevated text-body";
 
+  /* HİÇBİR ÖLÇÜT YOKSA TEK SAKİN SATIR (29 Kasım 2026, Görsel Tur 9;
+     sahibinin telefon görüntüsü, canlı ANT). Yeni halka arzda kart iki ayrı
+     "taranamadı / alınamadı" cümlesi ve gri "İnceleme Gerekir" rozeti
+     basıyordu: ortada incelenecek bir sonuç yokken bir hüküm rozeti ve aynı
+     eksikliği iki kez söyleyen iki paragraf. Faaliyet alanı da oranlar da
+     bilinmiyorsa (yabancı para birimi dalı hariç; o başka bir neden) rozet
+     basılmıyor, iki cümle tek cümleye iniyor; fetva katlaması yerinde.
+     Ölçüm (sahte ANT, 390): kart ~200 → 171 piksel. */
+  const nothingKnown = !result.businessKnown && !result.ratiosKnown && !(currency && currency !== "USD");
+
   const ratios: [string, number | null][] = [
     [t.stock.complianceDebt, result.debtRatio],
     [t.stock.complianceCash, result.cashRatio],
@@ -88,7 +98,7 @@ export async function ComplianceCard({
         title={t.stock.compliance}
         className="pb-1.5"
         action={
-          <span
+          nothingKnown ? undefined : <span
             className={cn(
               "shrink-0 rounded-full px-2.5 py-0.5 text-tiny font-semibold",
               verdictClass,
@@ -99,6 +109,10 @@ export async function ComplianceCard({
         }
       />
       <div className={styles.complianceBody}>
+        {nothingKnown ? (
+          <p className="mt-2.5 text-xs leading-relaxed text-muted">{t.stock.complianceNoData}</p>
+        ) : (
+        <>
         {result.businessReasonKey && (
           <p className="mt-2.5 text-xs leading-relaxed text-body">
             {t.stock.complianceReasons[result.businessReasonKey]}
@@ -183,6 +197,8 @@ export async function ComplianceCard({
           </p>
         ) : (
           <p className="mt-3 text-xs text-muted">{t.stock.complianceUnknown}</p>
+        )}
+        </>
         )}
 
         {/* İKİ UYARI KATLANDI — kart artık ÜÇ KOLONUN BOYUNU BELİRLİYOR.

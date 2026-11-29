@@ -1,5 +1,5 @@
 import styles from "../stock.module.css";
-import { ChangePill, DataError, EmptyState } from "@/components/ui/primitives";
+import { ChangePill, DataError } from "@/components/ui/primitives";
 import { getStatus } from "@/lib/data";
 import { type Dictionary, type Locale } from "@/lib/i18n";
 import { getChartBars, getQuote } from "@/lib/providers";
@@ -57,16 +57,20 @@ export async function MovingAverages({
   }));
 
   /* Hiçbiri hesaplanamadıysa panel boş bir liste basmıyor: sebebi tek
-     satırda söyleniyor. */
+     satırda söyleniyor.
+     SOLA YASLI SAKİN SATIR (29 Kasım 2026, Görsel Tur 9). Ortalanmış boş
+     durum kartı (`EmptyState`) panelin ortasında iki satırlık, üstü altı
+     geniş boşluklu bir ada basıyordu (sahte ANT, 390: panel 145 piksel);
+     komşu Teknik Görünüm ve Katılım Taraması aynı "henüz yok" bilgisini
+     panel metninin hattında tek satırla veriyor. Aynı dil: 145 → 114.
+     ≥768'de panel kolonun boyuna gerilebiliyor (Değerleme ızgarası), orada
+     cümle eskisi gibi ortada (`md:my-auto`): üstte asılı tek satır altında
+     yüzlerce piksel boş zemin bırakırdı (sahte ANT 1440, ölçüldü). */
   if (satirlar.every((s) => s.deger === null)) {
     return (
-      <EmptyState
-        compact
-        title={t.stock.movingAveragesShort.replace(
-          "{n}",
-          String(closes.length),
-        )}
-      />
+      <p className="px-4 pb-4 text-xs leading-relaxed text-muted sm:px-5 md:my-auto md:py-6 md:text-center">
+        {t.stock.movingAveragesShort.replace("{n}", String(closes.length))}
+      </p>
     );
   }
 

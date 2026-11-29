@@ -54,6 +54,8 @@ const STORY_SEED = [
   ["berkshire-geri-alim", "Berkshire Rekor Hisse Geri Alımı Yaptı, Sigorta Kârı %43 Düştü", "Greg Abel yönetimindeki Berkshire Hathaway üçüncü çeyrekte kendi hissesine 9,6 milyar dolar harcadı ve ekimde de almayı sürdürdü. GEICO'daki hasar artışıyla faaliyet kârı %5,8 geriledi; piyasa sonuçları pazartesi fiyatlayacak.", -3, ["BRK.B"]],
   ["fed-aralik", "Fed Tutanakları Aralık İçin Kapıyı Açık Bıraktı", "Üyelerin çoğu enflasyonun hedefe dönüş hızından rahatsız.", -5, []],
   ["amd-rekor", "AMD Veri Merkezi Gelirinde Rekor Kırdı", "Şirket dördüncü çeyrek beklentisini yükseltti.", -6, ["AMD"]],
+  /* ANT senaryosu (piyasa.cjs): canlıdaki altı sembollü yazı, uzun başlık. */
+  ["leopold-anthropic", "Leopold'un Fonu Çeyrekte %65 Kaybetti, Anthropic Bahsini Bırakmadı", "Situational Awareness'ın 24 Kasım tarihli mektubu, 2027'de üç yıllık yapay zekâ ilerlemesinin tek yıla sığacağını savunuyor. Leopold Aschenbrenner portföyün yarısını hâlâ yapay zekâ altyapısında tutuyor.", -5, ["ANT", "NVDA", "AMD", "NBIS", "MSFT", "GOOGL"]],
 ];
 const ANALYSIS_SEED = [
   ["ASTS", "AST SpaceMobile", 44, "sell", 187, -10.0, -0.7, "AST SpaceMobile üçüncü çeyrekte 42,3 milyon dolar gelirle yıllık %187 büyüdü ama beklentinin %7,4 altında kaldı; hisse başına zarar da beklentiden %10 büyük çıktı. Hisse gün içinde Rakuten ortaklığı haberiyle %14 yükseldiği için kapanış sonrası yalnızca %0,7 geriledi."],

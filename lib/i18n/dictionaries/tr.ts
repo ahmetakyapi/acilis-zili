@@ -1475,6 +1475,8 @@ const tr = {
     complianceCash: "Nakit ve Faizli Varlık / Piyasa Değeri",
     complianceLimit: "Sınır",
     complianceUnknown: "Bu şirket için bilanço oranları alınamadı.",
+    /* İki ölçüt de yoksa tek cümle (29 Kasım 2026, Görsel Tur 9; ComplianceCard). */
+    complianceNoData: "Faaliyet alanı ve bilanço oranları henüz elimizde yok; bu şirket taranamadı.",
     /* Alt sektör yalnızca endeks tohumundan geliyor; tohumda olmayan
        sembolde faaliyet alanı kriteri hiç çalışmıyor. Eskiden bu sessizdi
        ve kart yine "Ön Elemeyi Geçiyor" diyordu — bkz. lib/compliance.ts
@@ -1531,6 +1533,9 @@ const tr = {
        grubun bir adı olması gerekiyor. */
     rangeGroup: "Grafik Aralığı",
     modeGroup: "Grafik Türü",
+    /* Telefonda "Daha" düğmesinin adı (29 Kasım 2026, Görsel Tur 9; PriceChart). */
+    moreOptions: "Diğer aralıklar ve grafik seçenekleri",
+    moreRanges: "Diğer Aralıklar",
     candles: "Mum",
     periodReturn: "Getiri",
     periodHigh: "En Yüksek",
@@ -3238,6 +3243,8 @@ const tr = {
     insiderChipSell: "Satış",
     insiderBalance: "Alım ve Satış Dengesi",
     insiderBalanceShare: "Alım %{buy} · Satış %{sell}",
+    /* Denge şeridinin büyük sayısı (29 Kasım 2026, Görsel Tur 9). */
+    insiderNetOpen: "Net Açık Piyasa",
     insiderLegend:
       "Renkli çipler açık piyasa kararlarıdır; sönük satırlar ödül, vergi kesintisi, hediye ya da opsiyon kullanımı gibi karar olmayan hareketlerdir.",
     insiderHowTitle: "Nasıl Okunur",
@@ -3335,6 +3342,9 @@ const tr = {
     tsTitle: "Teknik Görünüm",
     tsAsOf: "{date} Kapanışı",
     tsMa20: "20 Günlük Ortalama",
+    /* Seyrek geçmiş (29 Kasım 2026, Görsel Tur 9): değeri olmayan gösterge satırı basılmıyor; eksikler tek cümlede. */
+    tsSparse: "{n} seanslık geçmiş {list} için yetmiyor; değerler birikince burada görünecek.",
+    tsSparseList: { ma20: "20 günlük ortalama", rsi: "RSI", macd: "MACD", atr: "ATR", avgVolume: "ortalama hacim" },
     tsCrossGolden: "50 Günlük Ortalama 200 Günlüğün Üstüne Geçti",
     tsCrossDeath: "50 Günlük Ortalama 200 Günlüğün Altına İndi",
     tsNote:

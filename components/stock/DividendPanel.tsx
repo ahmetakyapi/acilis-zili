@@ -74,7 +74,10 @@ export async function DividendPanel({
      bilgi, tek cümlede kalır; stopaj notu ve damga ödeme olan şirkette. */
   if (past.length === 0 && !next) {
     return (
-      <Panel className={cn(styles.panel, wide && styles.panelWide)}>
+      /* `data-dividend-none`: bilanço bölümünde başka hiçbir şey yoksa bölüm
+         bu tek satıra iner (29 Kasım 2026; stock.module.css → "BOŞ BİLANÇO
+         BÖLÜMÜ"). */
+      <Panel className={cn(styles.panel, wide && styles.panelWide)} data-dividend-none="">
         <PanelHeader title={x.panelTitle} meta={x.panelNone} />
       </Panel>
     );

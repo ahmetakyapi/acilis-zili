@@ -44,6 +44,8 @@ const INSIDER_ROWS = 10;
 const INSIDER_FOLD = 5;
 /** MSPR'nin mutlak tavanı — çubuk bu değerde dolu. */
 const MSPR_MAX = 100;
+/** Aylık seri ancak bu kadar dolu ayla çizilir (gerekçe `hasSentiment`). */
+const SENTIMENT_MIN_MONTHS = 3;
 /** Yüzde tabanı — denge çubuğunun künyesi. */
 const PERCENT = 100;
 
@@ -114,7 +116,13 @@ export async function InsiderPanel({ symbol, locale, t }: { symbol: string; loca
   const summary = openMarketSummary(trades);
   const hasOpenMarket = summary.buyers + summary.sellers > 0;
   const series = sentimentResult.ok ? sentimentSeries(sentimentResult.data, today.slice(0, 7), SENTIMENT_MONTHS) : [];
-  const hasSentiment = series.some((month) => month !== null);
+  /* SERİ EN AZ ÜÇ AY (29 Kasım 2026, Görsel Tur 9). Tek ayı olan hissede
+     (canlı ANT, yeni halka arz) grafik on bir boş noktalı eksen + tek kırmızı
+     çubuktu: "nokta bulutu kullanılmaz" kuralına aykırı ve söylediği şey
+     (satış ağır bastı) hemen üstteki denge şeridinde zaten yazıyordu. Üç
+     aydan az veride grafik basılmıyor; boş aylar nokta değil boş yer. */
+  const sentimentMonths = series.filter((month) => month !== null).length;
+  const hasSentiment = sentimentMonths >= SENTIMENT_MIN_MONTHS;
 
   if (trades.length === 0 && !hasSentiment) {
     return (
@@ -151,6 +159,7 @@ export async function InsiderPanel({ symbol, locale, t }: { symbol: string; loca
           return { buy, sell: PERCENT - buy };
         })()
       : null;
+  const netKnown = summary.buyUnpriced + summary.sellUnpriced === 0;
   const latest = [...series].reverse().find((month) => month !== null) ?? null;
   /* Tutar çubuğunun tavanı: tablodaki en büyük AÇIK PİYASA tutarı. */
   const maxOpenValue = Math.max(
@@ -163,73 +172,74 @@ export async function InsiderPanel({ symbol, locale, t }: { symbol: string; loca
       {header}
       <div className={cn(styles.body, styles.insiderBody)} data-split={split ? "" : undefined}>
         <div className={styles.insiderAside}>
+        {/* TEK DENGE ŞERİDİ (29 Kasım 2026, Görsel Tur 9; sahibinin telefon
+            görüntüsü, canlı ANT). Aynı bilgi üç kez duruyordu: üç sütunlu
+            okuma (Alım 5,00 Mn $ · Satış 561 Mn $ · Net −556 Mn $), altında
+            denge çubuğu ve onun yüzde künyesi ("Alım %1 · Satış %99"). Artık
+            tek blok: en büyük punto sonuçta (Net), altında kalın tek şerit
+            (12 piksel, kulvar `--line-soft`; şeridin kahramanı olduğu için
+            `.claude/rules/arayuz.md` → "satırın kahramanıysa 12–14"), şeridin
+            iki ucunda o tarafın tutarı ve kişi sayısı (uç etiketi kısa: "Alım",
+            "Satış"; "Açık Piyasa" büyük sayının etiketinde bir kez). Yüzde künyesi şeridin
+            kendisi; tutarlar uçlarda metin olarak duruyor, çizim ARIA'dan gizli.
+            Eski "SIFIR OKUMA SOLUK" ve "DENGE ÇUBUĞU" kararları aşağıda karar
+            kaydı olarak duruyor; ikisinin koşulu bu blokta aynen korunuyor:
+            fiyatı düşen işlem varken Net ve şerit basılmaz (eksik toplam),
+            işlemi olmayan tarafın ucu soluk "–".
+            Ölçüm (sahte ANT, 390): okuma bloğu ~235 → 125 piksel, panel 590 → 477.
+
+            (Karar kaydı, 30 Eylül / 14 Kasım 2026 — SIFIR OKUMA SOLUK: "0,00 $
+            · 0 Kişi" dolu okumayla aynı mürekkepte duruyordu; tek taraflı
+            dönemde yalnız işlem olan taraf basılıyordu. DENGE ÇUBUĞU: alım ve
+            satış tutarı tek şeritte, ancak iki taraf da tam fiyatlıysa.) */}
         {hasOpenMarket ? (
-          <dl className={styles.readings}>
-            {/* SIFIR OKUMA SOLUK (30 Eylül): "0,00 $ · 0 Kişi" dolu okumayla
-                aynı mürekkepte duruyordu; göz önce boş olana gidiyordu.
-                14 Kasım 2026: soluk da olsa panelin EN BÜYÜK puntosunda
-                anlamsız bir değerdi (canlı NVDA: "0,00 $ · 0 Kişi", yanında
-                968 Mn $ ve onun eksilisi Net). Tek taraflı dönemde yalnız
-                işlem olan taraf basılır; öteki tarafın sıfırı ve Net (aynı
-                sayının işaretlisi) hemen alttaki denge satırında yazıyor
-                ("Alım %0 · Satış %100"). İki taraf da varsa üç okuma eskisi
-                gibi. */}
-            {(summary.buyers > 0 || summary.sellers === 0) && (
-            <div className={styles.reading} data-zero={summary.buyers === 0 || undefined}>
-              <dt>{d.insiderBuy}</dt>
-              <dd className={cn("numeral", styles.readingValue)}>
-                {summary.buyPriced > 0 || summary.buyUnpriced === 0 ? formatMoneyCompact(summary.buyValue, locale) : NO_VALUE}
-              </dd>
-              <dd className={styles.readingMeta}>{people(summary.buyers)}</dd>
-            </div>
+          <div className={styles.ledger}>
+            {netKnown && (
+              <>
+                <p className={styles.ledgerLabel}>{d.insiderNetOpen}</p>
+                {/* Renk yalnızca işaretten: net alım artı, net satım eksi. */}
+                <p className={cn("numeral", styles.ledgerNet, directionText(directionOf(summary.netValue)))}>
+                  {summary.netValue > 0 ? "+" : summary.netValue < 0 ? "−" : ""}
+                  {formatMoneyCompact(Math.abs(summary.netValue), locale)}
+                </p>
+              </>
             )}
-            {(summary.sellers > 0 || summary.buyers === 0) && (
-            <div className={styles.reading} data-zero={summary.sellers === 0 || undefined}>
-              <dt>{d.insiderSell}</dt>
-              <dd className={cn("numeral", styles.readingValue)}>
-                {summary.sellPriced > 0 || summary.sellUnpriced === 0 ? formatMoneyCompact(summary.sellValue, locale) : NO_VALUE}
-              </dd>
-              <dd className={styles.readingMeta}>{people(summary.sellers)}</dd>
-            </div>
+            {balance && (
+              /* Ray tek hamlede soldan açılır (14 Ekim): dilimlere ayrı ayrı
+                 çizim vermek iki kopuk parça üretirdi (breadth rayı kararı). */
+              <div aria-hidden data-motion-draw="line" className={styles.ledgerBar}>
+                {summary.buyValue > 0 && <i data-sign="up" style={{ flexGrow: summary.buyValue }} />}
+                {summary.sellValue > 0 && <i data-sign="down" style={{ flexGrow: summary.sellValue }} />}
+              </div>
             )}
-            {/* Net ancak iki taraf da tam fiyatlıysa: fiyatı düşen bir işlem
-                varken fark, eksik bir toplamdan kurulmuş olurdu. */}
-            {summary.buyUnpriced + summary.sellUnpriced === 0 && summary.buyers > 0 && summary.sellers > 0 && (
-            <div className={styles.reading}>
-              <dt>{d.insiderNet}</dt>
-              {/* Renk yalnızca işaretten: net alım artı, net satım eksi. */}
-              <dd className={cn("numeral", styles.readingValue, directionText(directionOf(summary.netValue)))}>
-                {summary.netValue > 0 ? "+" : summary.netValue < 0 ? "−" : ""}
-                {formatMoneyCompact(Math.abs(summary.netValue), locale)}
-              </dd>
-            </div>
-            )}
-          </dl>
+            <dl className={styles.ledgerEnds}>
+              <div data-zero={summary.buyers === 0 || undefined}>
+                <dt>{d.insiderChipBuy}</dt>
+                <dd className="numeral">
+                  {summary.buyers === 0
+                    ? NO_VALUE
+                    : summary.buyPriced > 0 || summary.buyUnpriced === 0
+                      ? formatMoneyCompact(summary.buyValue, locale)
+                      : NO_VALUE}
+                  {summary.buyers > 0 && <span>{people(summary.buyers)}</span>}
+                </dd>
+              </div>
+              <div data-zero={summary.sellers === 0 || undefined}>
+                <dt>{d.insiderChipSell}</dt>
+                <dd className="numeral">
+                  {summary.sellers === 0
+                    ? NO_VALUE
+                    : summary.sellPriced > 0 || summary.sellUnpriced === 0
+                      ? formatMoneyCompact(summary.sellValue, locale)
+                      : NO_VALUE}
+                  {summary.sellers > 0 && <span>{people(summary.sellers)}</span>}
+                </dd>
+              </div>
+            </dl>
+          </div>
         ) : (
           trades.length > 0 && <p className="pb-3 text-small leading-relaxed text-body">{d.insiderNoOpenMarket}</p>
         )}
-
-        {/* DENGE ÇUBUĞU: alım tutarı ile satış tutarı tek şeritte. Ancak iki
-            taraf da tam fiyatlıysa (Net ile aynı koşul): fiyatı düşen bir
-            işlem varken oran eksik bir toplamdan kurulurdu. Oran künyede
-            metin olarak da var; çizim ARIA'dan gizli. */}
-        {balance && (
-          <div className={styles.balance}>
-            <div className={styles.balanceHead}>
-              <span>{d.insiderBalance}</span>
-              <span className="numeral">
-                {d.insiderBalanceShare.replace("{buy}", String(balance.buy)).replace("{sell}", String(balance.sell))}
-              </span>
-            </div>
-            {/* Ray tek hamlede soldan açılır (14 Ekim): dilimlere ayrı ayrı
-                çizim vermek iki kopuk parça üretirdi (breadth rayı kararı). */}
-            <div aria-hidden data-motion-draw="line" className={styles.balanceBar}>
-              {summary.buyValue > 0 && <i data-sign="up" style={{ flexGrow: summary.buyValue }} />}
-              {summary.sellValue > 0 && <i data-sign="down" style={{ flexGrow: summary.sellValue }} />}
-            </div>
-          </div>
-        )}
-
         {hasSentiment && (
           <div className={styles.sentiment}>
             <div className={styles.sentimentHead}>
@@ -264,9 +274,7 @@ export async function InsiderPanel({ symbol, locale, t }: { symbol: string; loca
                         transformOrigin: month.mspr >= 0 ? undefined : "center top",
                       }}
                     />
-                  ) : (
-                    <b />
-                  )}
+                  ) : null}
                 </span>
               ))}
             </div>

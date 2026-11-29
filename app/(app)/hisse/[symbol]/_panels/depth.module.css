@@ -659,3 +659,56 @@
    değer sütunu ~300: sekizinci logo tek başına ikinci satıra düşüyordu
    (390, görüldü). Telefonda ilk altı (6 × 46 = 276), tek satır. */
 @media(max-width:639px) { .summaryPeers > a:nth-child(n + 7) { display:none; } }
+
+/* ==========================================================================
+   GÖRSEL TUR 9 (29 Kasım 2026, sahibinin isteği: "burası da mobilde daha
+   iyi olmalı"; canlı ANT telefon görüntüleri). Gerekçeler bileşenlerde.
+   ========================================================================== */
+
+/* TEKNİK BAŞLIK TELEFONDA: başlık, altında künye (sola yaslı), en altta tam
+   genişlik buton. `PanelHeader`ın sağ grubu (`ml-auto`) alt satıra inince
+   künye butonun solunda boşlukta asılı kalıyordu (gerekçe
+   TechnicalSnapshotPanel.tsx). Buton yoksa yalnız künye satırı kalır. */
+@media (max-width:639px) {
+  .techHead > div:last-child { flex-basis:100%; flex-direction:column; align-items:stretch; gap:10px; margin-left:0; }
+  .techHead > div:last-child > span { white-space:normal; }
+  .techHead > div:last-child > a { justify-content:center; width:100%; }
+}
+/* Eksik göstergeler TEK cümle; boş değer duvarının yerine. */
+.techMissing { padding-top:10px; border-top:1px solid var(--line-soft); color:var(--text-muted); font-size:12px; line-height:1.6; }
+.techGrid + .techMissing { margin-top:2px; }
+
+/* İÇERİDEN İŞLEMLER: TEK DENGE ŞERİDİ (gerekçe InsiderPanel.tsx). Büyük
+   sayı Net (panelin en büyük puntosu, sonuç); şerit 12 piksel, kulvar
+   `--line-soft`, iki taraf yön renginde; uçlarda tutar + kişi. */
+.ledger { padding-bottom:14px; }
+.ledgerLabel { color:var(--text-muted); font-size:12px; font-weight:600; }
+.ledgerNet { margin-top:2px; color:var(--text-strong); font-size:clamp(26px,2.4vw,32px); font-weight:700; line-height:1.1; letter-spacing:-.03em; }
+.ledgerBar { display:flex; gap:2px; height:12px; margin-top:12px; overflow:hidden; border-radius:999px; background:var(--line-soft); }
+.ledgerBar > i { flex-basis:0; min-width:4px; }
+.ledgerBar > i[data-sign="up"] { background:var(--up); }
+.ledgerBar > i[data-sign="down"] { background:var(--down); }
+.ledgerEnds { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; margin-top:10px; }
+.ledgerEnds > div { display:flex; min-width:0; flex-direction:column; gap:2px; }
+.ledgerEnds > div:last-child { align-items:flex-end; text-align:right; }
+.ledgerEnds dt { color:var(--text-muted); font-size:12px; font-weight:500; }
+.ledgerEnds dd { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 6px; color:var(--text-strong); font-size:15px; font-weight:700; letter-spacing:-.01em; }
+.ledgerEnds > div:last-child dd { justify-content:flex-end; }
+.ledgerEnds dd > span { color:var(--text-muted); font-size:12px; font-weight:500; letter-spacing:0; }
+.ledgerEnds > div[data-zero] dd { color:var(--text-muted); font-weight:500; }
+.ledger + .sentiment { margin-top:0; }
+/* Tek gösterge satırı kaldıysa (seyrek geçmiş) iki sütunlu ızgarada yarım
+   genişlikte asılı durmasın: satır tam genişlik. */
+.techGrid > :only-child { grid-column:1 / -1; }
+/* Kutusuz Şirket Özeti telefonda panel metninin hattında (gerekçe
+   stock.module.css → "İÇ PAY TEK — kalan iki yüzey"). */
+@media (max-width:639px) {
+  /* Kutusuz: kenar çizgisi yok, iç pay kenar dahil ortak değer (17 = panel
+     kenarı 1 + başlık iç payı 16; token ana oturumda `--panel-inset`). */
+  .summaryPanel > .body, .summaryPanel > :first-child { padding-inline:var(--panel-inset, 17px); }
+}
+/* 380'in altında beş logo (29 Kasım 2026): özet metni panel hattına inince
+   (yukarıda) 360'ta değer sütunu 276 pikselin altına düştü, altıncı logo
+   ikinci satıra sarıyor ve iki satırın 44'lük alanları kesişiyordu
+   (`olc.mjs`, sahte NVDA 360: altı logo "26×26, dikeyde < 44"). 5 × 46 = 230. */
+@media(max-width:379px) { .summaryPeers > a:nth-child(n + 6) { display:none; } }

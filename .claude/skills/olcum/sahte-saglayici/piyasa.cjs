@@ -5,17 +5,21 @@
    ZETA  küçük şirket, eksik veri (F/K yok, içeriden işlem yok, bilanço yok)
    BE    hiç bar yok (grafik boş durumu)        SNDK  yalnız 60 seans (yeni halka arz)
    TSN/PDD  bilanço sürprizi yok                RKLB  zarar eden şirket
-   NOCAP kümesi  piyasa değeri yok ("–" satırı) */
+   NOCAP kümesi  piyasa değeri yok ("–" satırı)
+   ANT   yeni halka arz, seyrek veri (canlıdaki Anthropic sayfası, 29 Kasım):
+         8 seans (teknik göstergeler boş, pivot ve son hacim var), analist,
+         bilanço, temettü ve katılım verisi yok; içeriden tek alım + iki satış,
+         içeriden alım dengesi tek ay; çok sembollü mercek yazısı (tablolar.cjs) */
 const { hash, rng, oku, et, etToUtc, addDays, isTrading, prevTrading, tradingDaysBack, day, durum } = require("./ortak.cjs");
 
-const PRICES = { NVDA: [181.77, 178.67], AVGO: [319.92, 319.47], MU: [739.09, 733.15], AMD: [507.78, 508.6], INTC: [58.86, 59.37], TXN: [293.5, 295.72], ARM: [186.4, 186.31], ADI: [390.2, 394.66], QCOM: [170.2, 171.47], AAPL: [271.4, 270.1], MSFT: [512.3, 509.9], ZETA: [17.42, 17.9], HD: [352.1, 344.8], WMT: [101.3, 104.9], RKLB: [58.2, 57.1], TSN: [58.4, 58.1] };
+const PRICES = { NVDA: [181.77, 178.67], AVGO: [319.92, 319.47], MU: [739.09, 733.15], AMD: [507.78, 508.6], INTC: [58.86, 59.37], TXN: [293.5, 295.72], ARM: [186.4, 186.31], ADI: [390.2, 394.66], QCOM: [170.2, 171.47], AAPL: [271.4, 270.1], MSFT: [512.3, 509.9], ZETA: [17.42, 17.9], HD: [352.1, 344.8], WMT: [101.3, 104.9], RKLB: [58.2, 57.1], TSN: [58.4, 58.1], ANT: [91.41, 82.79] };
 function px(sym) { return PRICES[sym] ?? [20 + hash(sym) * 400, (20 + hash(sym) * 400) * (0.985 + hash(sym + "p") * 0.03)]; }
 
-const NAMES = { NVDA: "NVIDIA Corporation", AVGO: "Broadcom", MU: "Micron Technology", AMD: "Advanced Micro Devices", INTC: "Intel", TXN: "Texas Instruments", ARM: "Arm Holdings", ADI: "Analog Devices", QCOM: "Qualcomm", ZETA: "Zeta Global Holdings Corp.",
+const NAMES = { ANT: "Anthropic, PBC", NVDA: "NVIDIA Corporation", AVGO: "Broadcom", MU: "Micron Technology", AMD: "Advanced Micro Devices", INTC: "Intel", TXN: "Texas Instruments", ARM: "Arm Holdings", ADI: "Analog Devices", QCOM: "Qualcomm", ZETA: "Zeta Global Holdings Corp.",
   HD: "The Home Depot, Inc.", DIS: "The Walt Disney Company", VIK: "Viking Holdings Ltd", WSM: "Williams-Sonoma Inc", DLB: "Dolby Laboratories, Inc.", CAAP: "Corporacion America Airports S.A.", BDVC: "Franklin BSP Capital Corporation", PANW: "Palo Alto Networks, Inc.", TJX: "The TJX Companies, Inc.", LOW: "Lowe's Companies Inc", ROST: "Ross Stores Inc", TGT: "Target Corp", CPRT: "Copart Inc", SNEX: "StoneX Group Inc", NJR: "New Jersey Resources Corporation", WMT: "Walmart Inc.", INTU: "Intuit Inc.", KEYS: "Keysight Technologies, Inc.", ROAD: "Construction Partners, Inc.", BULL: "Webull Corp", QNME: "Quanome Technologies, Inc", BJ: "BJ's Wholesale Club Holdings", BMNR: "BitMine Immersion Technologies", TSN: "Tyson Foods Inc", ARMK: "Aramark", PSKY: "Paramount Skydance Corporation", SHAZ: "SharonAI Holdings Inc", ACM: "AECOM", CNGO: "Cengage Learning Holdings II", ALLR: "Allarity Therapeutics Inc", RKLB: "Rocket Lab Corporation", PDD: "PDD Holdings Inc.", SJM: "The J. M. Smucker Company",
   SNDK: "Sandisk Corporation", SPCX: "SpaceX Holdings", NBIS: "Nebius Group N.V.", BE: "Bloom Energy Corporation", ONDS: "Ondas Holdings Inc.", MRVL: "Marvell Technology, Inc.", PLTR: "Palantir Technologies Inc." };
 /* Piyasa değeri, milyon dolar (Finnhub birimi). */
-const CAPS = { NVDA: 4380000, AVGO: 1530000, MU: 836000, AMD: 829000, INTC: 313000, TXN: 268000, ARM: 199000, ADI: 189000, QCOM: 179000, ZETA: 4100,
+const CAPS = { ANT: 380000, NVDA: 4380000, AVGO: 1530000, MU: 836000, AMD: 829000, INTC: 313000, TXN: 268000, ARM: 199000, ADI: 189000, QCOM: 179000, ZETA: 4100,
   HD: 347000, DIS: 204000, VIK: 39900, WSM: 29900, DLB: 5960, CAAP: 4130, BDVC: 1010, PANW: 269000, TJX: 148000, LOW: 128000, ROST: 74100, TGT: 73300, CPRT: 29600, SNEX: 6900, NJR: 5640, WMT: 1010000, INTU: 90900, KEYS: 50700, ROAD: 4570, BULL: 2800, QNME: 10.5, BJ: 12400, BMNR: 3100, TSN: 20700, ARMK: 14200, PSKY: 11000, SHAZ: 798, ACM: 9010, CNGO: 1660, ALLR: 14.9, RKLB: 31000, PDD: 152000, SJM: 11800 };
 
 /* Endeks üyeleri tohumdan; teknik takip listesi ve bilanço haftasının
@@ -24,14 +28,14 @@ const MEMBERS = new Map();
 for (const m of oku("db/seed/indices.ts").matchAll(/\{ symbol: "([^"]+)", name: "([^"]+)", sector: "([^"]+)"/g)) if (!MEMBERS.has(m[1])) MEMBERS.set(m[1], { symbol: m[1], name: m[2], sector: m[3] });
 const TECHNICAL_SYMBOLS = ((/TECHNICAL_SYMBOLS = \[([\s\S]*?)\] as const/.exec(oku("lib/technical.ts")) || [0, ""])[1].replace(/\/\*[\s\S]*?\*\//g, "").match(/"[A-Z.]+"/g) || []).map((s) => s.slice(1, -1));
 for (const s of [...TECHNICAL_SYMBOLS, ...Object.keys(NAMES)]) {
-  if (s !== "ZETA" && !MEMBERS.has(s)) MEMBERS.set(s, { symbol: s, name: NAMES[s] ?? s, sector: TECHNICAL_SYMBOLS.includes(s) ? "Information Technology" : s === "RKLB" ? "Industrials" : "Consumer Discretionary" });
+  if (s !== "ZETA" && s !== "ANT" && !MEMBERS.has(s)) MEMBERS.set(s, { symbol: s, name: NAMES[s] ?? s, sector: TECHNICAL_SYMBOLS.includes(s) ? "Information Technology" : s === "RKLB" ? "Industrials" : "Consumer Discretionary" });
 }
 /* Piyasa değeri OLMAYAN endeks üyeleri: sıralı tabloda "–" satırı. İkinci
    sınıf hisse (GOOG, FOX, NWS) seçilmez: şirket listesi onları zaten eler. */
 const NOCAP = new Set(["SOLV", "VLTO", "KVUE"].filter((s) => MEMBERS.has(s)));
 for (const s of [...MEMBERS.keys()].sort().reverse()) { if (NOCAP.size >= 3) break; if (!CAPS[s] && !TECHNICAL_SYMBOLS.includes(s)) NOCAP.add(s); }
 const NOBARS = new Set(["BE"]);
-const SHORTBARS = { SNDK: 60 };
+const SHORTBARS = { SNDK: 60, ANT: 8 };
 function capOf(s) { return NOCAP.has(s) ? null : (CAPS[s] ?? 8000 + hash(s + "cap") ** 3 * 900000) * 1e6; }
 
 function json(body, status = 200) { return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", date: new Date().toUTCString() } }); }
@@ -126,6 +130,7 @@ const NVDA_METRIC = { peTTM: 22.5, epsTTM: 7.91, forwardPE: 14.47, dividendYield
 function metric(sym) {
   if (sym === "NVDA") return NVDA_METRIC;
   if (sym === "ZETA") return { peTTM: null, beta: 1.9, "52WeekHigh": 26.1, "52WeekLow": 11.2 };
+  if (sym === "ANT") return { "52WeekHigh": 93.39, "52WeekLow": 71.2 };
   const h = (k) => hash(sym + k); const [p] = px(sym);
   const eps = p / (8 + h("pe") * 60);
   return { peTTM: p / eps, epsTTM: eps, forwardPE: 10 + h("f") * 30, dividendYieldIndicatedAnnual: h("d") * 3, beta: 0.6 + h("b") * 1.6, "52WeekHigh": p * 1.3, "52WeekLow": p * 0.6, bookValuePerShareQuarterly: p / (1 + h("pb") * 12), pbQuarterly: 1 + h("pb") * 12, "totalDebt/totalEquityQuarterly": h("de") * 1.6, cashPerSharePerShareQuarterly: 3, netProfitMarginTTM: -5 + h("nm") * 45, roeTTM: h("roe") * 50, revenueGrowthTTMYoy: -10 + h("rg") * 50, epsGrowthTTMYoy: -20 + h("eg") * 70, operatingMarginTTM: h("om") * 40, currentRatioQuarterly: 0.8 + h("cr") * 3, psTTM: 1 + h("ps") * 14, grossMarginTTM: 20 + h("gm") * 50 };
@@ -144,7 +149,7 @@ const HEADLINES = [
 ];
 const q4 = (rows, sym) => rows.map(([actual, estimate, period, quarter, year]) => ({ actual, estimate, period, quarter, year, symbol: sym }));
 const SURPRISES = {
-  TSN: [], PDD: [], ZETA: [],
+  TSN: [], PDD: [], ZETA: [], ANT: [],
   RKLB: [[-0.13, -0.09, "2026-06-30", 2, 2026], [-0.02, -0.07, "2026-03-31", 1, 2026], [0.04, -0.01, "2025-12-31", 4, 2025], [-0.1, -0.1, "2025-09-30", 3, 2025]],
   HD: [[4.02, 3.95, "2026-10-31", 3, 2026], [4.68, 4.71, "2026-07-31", 2, 2026], [3.56, 3.6, "2026-04-30", 1, 2026], [3.13, 3.04, "2026-01-31", 4, 2025]],
 };
@@ -152,8 +157,15 @@ const SURPRISE_DEFAULT = [[2.22, 2.14, "2026-07-31", 2, 2027], [1.87, 1.79, "202
 function finnhub(path, q) {
   const sym = q.get("symbol") || "";
   if (sym === "ZETA" && path.includes("insider")) return { data: [], symbol: sym };
+  if (sym === "ANT" && path === "/stock/insider-transactions") return { data: [
+    { name: "Amodei Daniela", share: 41_000_000, change: -3_060_000, filingDate: day(-2), transactionDate: day(-3), transactionCode: "S", transactionPrice: 91.5, id: "n1" },
+    { name: "Amodei Dario", share: 44_000_000, change: -3_070_000, filingDate: day(-2), transactionDate: day(-3), transactionCode: "S", transactionPrice: 91.4, id: "n2" },
+    { name: "Krishna Rao", share: 254_700, change: 54_700, filingDate: day(-4), transactionDate: day(-5), transactionCode: "P", transactionPrice: 91.41, id: "n3" },
+  ] };
+  if (sym === "ANT" && path === "/stock/insider-sentiment") return { data: [{ symbol: sym, year: 2026, month: 11, change: -6_075_300, mspr: -94 }], symbol: sym };
+  if (sym === "ANT" && path === "/stock/recommendation") return [];
   switch (path) {
-    case "/stock/profile2": { const cap = capOf(sym); return { name: NAMES[sym] ?? MEMBERS.get(sym)?.name ?? `${sym} Holdings Incorporated`, ticker: sym, exchange: "NASDAQ NMS - GLOBAL MARKET", finnhubIndustry: sym === "ZETA" ? "Software" : "Semiconductors", logo: "", country: "US", currency: "USD", marketCapitalization: cap === null ? 0 : cap / 1e6, shareOutstanding: cap === null ? 0 : cap / 1e6 / px(sym)[0], ipo: sym === "ZETA" ? "2021-06-10" : "1999-01-22", weburl: sym === "ZETA" ? "https://zetaglobal.com/" : "https://www.nvidia.com/" }; }
+    case "/stock/profile2": { const cap = capOf(sym); return { name: NAMES[sym] ?? MEMBERS.get(sym)?.name ?? `${sym} Holdings Incorporated`, ticker: sym, exchange: "NASDAQ NMS - GLOBAL MARKET", finnhubIndustry: sym === "ZETA" ? "Software" : sym === "ANT" ? "Technology" : "Semiconductors", logo: "", country: "US", currency: "USD", marketCapitalization: cap === null ? 0 : cap / 1e6, shareOutstanding: cap === null ? 0 : cap / 1e6 / px(sym)[0], ipo: sym === "ZETA" ? "2021-06-10" : sym === "ANT" ? "2026-11-18" : "1999-01-22", weburl: sym === "ZETA" ? "https://zetaglobal.com/" : "https://www.nvidia.com/" }; }
     case "/quote": { const [p, pc] = px(sym); return { c: p, d: p - pc, dp: ((p - pc) / pc) * 100, h: p * 1.01, l: p * 0.99, o: pc, pc, t: Math.floor(durum().tradeAt.getTime() / 1000) }; }
     case "/stock/metric": return { metric: metric(sym), series: { annual: {}, quarterly: {} } };
     case "/stock/recommendation": return sym === "ZETA" ? [] : [0, 1, 2, 3].map((i) => ({ symbol: sym, period: new Date(Date.UTC(Number(day(0).slice(0, 4)), Number(day(0).slice(5, 7)) - 1 - i, 1)).toISOString().slice(0, 10), strongBuy: 25 - (i > 1 ? 1 : 0), buy: 41 - (i > 1 ? 1 : 0), hold: i > 1 ? 4 : 2, sell: 1, strongSell: 0 }));

@@ -1693,3 +1693,96 @@
    altında, alt payı künye paragrafı veriyor. */
 .earningsFold { margin-top:6px; }
 .earningsFold > summary { padding-bottom:6px; }
+
+/* ==========================================================================
+   GÖRSEL TUR 9 — TELEFON (29 Kasım 2026, sahibinin isteği: "burası da
+   mobilde daha iyi olmalı"; canlı ANT, dört telefon görüntüsü). Bu blok
+   yukarıdaki kararları ezer; eski yorumlar karar kaydı olarak yerinde.
+   Ölçümler sahte ANT/NVDA, 390 ve 360, iki tema (rapor ve commit gövdesi).
+   ========================================================================== */
+
+/* KISA YOL TELEFONDA TEK. Kapakta dört ikon + Claude hapı + araştırma
+   bağlantısı + soru çapası tek satırda kayıyordu; 390'da son hap "Bil…"
+   diye kesik duruyordu (canlı ANT). 640'ın altında şeridin YALNIZ ilk
+   çocuğu kalıyor (Claude çipi; o yoksa araştırma bağlantısı) ve şerit
+   kaymıyor: 390'da 4 ikon (30 + 14 aralık) + Claude çipi sığıyor.
+   Gerekçe ve önceki "KISA YOL ŞERİDİ" kararı yukarıda (25 Ekim). */
+@media (max-width:639px) {
+  .identityChip .entryStrip > :not(:first-child) { display:none; }
+  .identityChip .entryStrip { overflow:visible; }
+  .identityTools > .identityChip { justify-content:flex-end; }
+  .identityChip :global(.chip-strip) { width:auto; }
+}
+
+/* İÇ PAY TEK (29 Kasım 2026, sahibinin sözü: "hepsi aynı padding'le olmalı,
+   tutarlı olmalılar"). Telefonda grafik paneli 14 piksel iç payla
+   başlıyordu, öteki paneller `--inset` (16) ile: kapaktaki ad ve fiyat
+   Şirket Profili'nin metninden 2 piksel solda duruyordu. Ölçüm 390: metin
+   sol kenarı 30 → 32 (öteki paneller 32). */
+@media (max-width:639px) {
+  .companyOverview .chartPanel { padding-inline:var(--inset); }
+}
+
+/* VERİ DAMGASI TELEFONDA KISA. Fiyatın altındaki künye iki satırdı
+   ("Alpaca · SIP · 21:00 Güncellendi · 15 Dakika Gecikmeli"); telefonda
+   kaynak adı düşüyor, saat ve gecikme kalıyor (ChartReading.module.css →
+   `.stampSlot`). Yedek iki satırlık yer ayırıyordu: 38 → 18. */
+@media (max-width:639px) { .companyOverview .stampSkeleton { height:18px; } }
+
+/* BOŞ BİLANÇO BÖLÜMÜ TEK SATIR. Yeni halka arzda (canlı ANT) Bilançolar
+   bölümü koca başlık + kıl çizgi + tek "Temettü · Son üç yılda nakit
+   temettü ödemesi yok" satırıydı. Bölümde başlıktan sonra YALNIZ boş
+   temettü satırı varsa (yaklaşan bilanço, analiz, geçmiş tablo ve Claude
+   notu hiç basılmamışsa; Suspense yedekleri hâlâ yerindeyken eşleşmez)
+   başlık görünmez olur (ekran okuyucuya ve bölüm gezginine durur), satır
+   Değerleme'nin ardında sakin tek satır olarak kalır. `:has()` kökte değil,
+   bölümün kendisinde (arayüz kuralı yalnız kökü yasaklıyor). Bölüm ekranın
+   çok altında; akış gelince başlık kalkar, ilk ekranda kayma yok. */
+.earningsChapter:has(> [data-dividend-none]:nth-child(2):last-child) > :global(.chapter-heading) {
+  position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; padding:0; border:0;
+}
+.earningsChapter:has(> [data-dividend-none]:nth-child(2):last-child) { padding-top:0; }
+
+/* BÖLÜM GEZGİNİ TELEFONDA (29 Kasım 2026, Görsel Tur 9; sahibinin telefon
+   görüntüsü: yapışınca solda logo + fiyat açılıyor, dört sekmeden ilki
+   "el Bakış" diye kesik, seçili sekme çerçeveli bir kutu). Telefonda
+   yapışık kimlik açılmıyor: dört sekme 336 piksel istiyor, kimlikle
+   şeride 301 kalıyordu (ölçüldü 390; yalnız logoya indirmek de 44
+   piksel taşırıyordu). Kimliksiz şerit 350: dört sekme kaymadan sığıyor,
+   seçili sekme hiçbir zaman kenarda kesik kalmıyor. 24 Eylül'ün "YAPIŞINCA
+   KİMLİK" kararı (page.tsx) 640 ve üstünde aynen duruyor.
+   Seçili sekme çerçevesiz kayan hap (Tur 8 piyasa seçicisi ve grafik
+   segmentleriyle aynı dil: rayın içindeki hap, `--shadow-raised`). Aktif
+   sekmeyi şeritte ortalayan kaydırma SectionNav'ın kendisinde. */
+.chapterNav a > span[aria-hidden="true"] { border-color:transparent; }
+@media(max-width:639px) {
+ .chapterNav[data-stuck] > div:has(> .navLead) { display:none; }
+}
+
+/* 154 → 50, +233 → +129 (29 Kasım 2026, Görsel Tur 9): telefonda aralık rayı
+   tek satır, çizim türü ve para birimi "Daha" menüsünde (gerekçe
+   PriceChart.module.css → "TEK SATIR"); denetim bloğu 163 → 59 piksel,
+   yedekler aynı 104 pikseli bırakıyor. */
+@media(max-width:639px) {
+  .companyOverview .chartPanel { --price-chart-controls:50px; }
+  .chartSkeleton { height:calc(var(--price-chart-height) + 129px); }
+}
+
+/* İÇ PAY TEK — kalan iki yüzey (29 Kasım 2026, aynı istek; ölçüm sahte NVDA
+   390, metin sol kenarı): Yaklaşan Bilanço kartı 22 piksel iç payla 41'de
+   başlıyordu → 35; kutusuz Şirket Özeti (14 Kasım kararı, depth.module.css
+   → "ŞİRKET ÖZETİ KUTUSUZ") sayfa oluğunda 18'de → 35. Özet kutusuz kalıyor;
+   yalnız metni komşu panellerin hattına iniyor, kıl çizgi kenardan kenara. */
+@media(max-width:639px) {
+  .chapter .upcomingPanel, .upcomingPanel { padding-inline:var(--inset); }
+}
+
+/* KUTUSUZ BAŞLIKLAR DA METİN HATTINDA (29 Kasım 2026, sahibinin isteği:
+   "hepsi aynı padding'le olmalı"; `.claude/rules/arayuz.md` → Ortak ölçüler,
+   `--panel-inset` 17). Telefonda bölüm başlıkları (Değerleme, Bilançolar,
+   Gündem) ve rehber künyesi sayfa oluğunda (x=18) başlıyordu, panellerin
+   metni 35'te. Kıl çizgi kenardan kenara kalıyor, yalnız yazı içeri iniyor. */
+@media(max-width:639px) {
+  .chapter > :global(.chapter-heading) { padding-inline:var(--panel-inset, 17px); }
+  .guideHint > p:first-child { padding-inline:var(--panel-inset, 17px); }
+}

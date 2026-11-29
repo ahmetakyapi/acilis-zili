@@ -398,3 +398,8 @@ a.tlRow:focus-visible { outline:2px solid var(--line-focus); outline-offset:-2px
 @media (prefers-reduced-motion: reduce) {
   .tlRow { transition:none; }
 }
+/* ŞİRKET ANALİZİ KARTI SAYFANIN İÇ PAYIYLA (29 Kasım 2026, Görsel Tur 9;
+   sahibinin sözü: "hepsi aynı padding'le olmalı"). Kart yalnız şirket
+   sayfasında; telefonda 20 piksel iç payla komşu panellerin metninden 4
+   piksel içeride başlıyordu (390, ölçüldü: 39 / öteki paneller 35). */
+@media (max-width: 639px) { .companyCard { padding-inline: var(--inset, 16px); } }

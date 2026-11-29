@@ -14,7 +14,6 @@ import {
   formatPercentPlain,
   formatPrice,
   formatCompact,
-  NO_VALUE,
 } from "@/lib/utils";
 import styles from "./depth.module.css";
 
@@ -67,59 +66,86 @@ export async function TechnicalSnapshotPanel({ symbol, locale, t }: { symbol: st
     maximumFractionDigits: 2,
   });
 
-  const row = (label: string, value: React.ReactNode, sub?: React.ReactNode) => (
-    <div className={styles.techRow}>
-      <dt>{label}</dt>
-      <dd className="numeral">
-        {value}
-        {sub && <span className={styles.techSub}>{sub}</span>}
-      </dd>
-    </div>
-  );
+  /* DEĞERİ OLMAYAN SATIR BASILMAZ (29 Kasım 2026, Görsel Tur 9; sahibinin
+     telefon görüntüsü, canlı ANT: yeni halka arz). Dokuz satırın sekizi "–"
+     idi: panelin en uzun bloğu boş değer duvarıydı ve okura tek bir şey
+     söylüyordu — geçmiş yetmiyor. Artık yalnız değeri olan satır basılıyor;
+     eksikler satır satır değil, seans sayısıyla TEK cümlede (`tsSparse`).
+     Dolu hissede (NVDA, MU) hiçbir şey değişmiyor: bütün satırlar dolu ve
+     cümle basılmıyor. Ölçüm (sahte ANT, 390, butonsuz misafir): panel 534 → 371 piksel. */
+  const row = (label: string, value: React.ReactNode | null, sub?: React.ReactNode) =>
+    value === null ? null : (
+      <div className={styles.techRow}>
+        <dt>{label}</dt>
+        <dd className="numeral">
+          {value}
+          {sub && <span className={styles.techSub}>{sub}</span>}
+        </dd>
+      </div>
+    );
   const ma20Gap = gap(ma20);
+  const missing = [
+    ma20 === null && d.tsSparseList.ma20,
+    snap.rsi14 === null && d.tsSparseList.rsi,
+    !snap.macd && d.tsSparseList.macd,
+    snap.atr14 === null && d.tsSparseList.atr,
+    snap.avgVolume20 === null && d.tsSparseList.avgVolume,
+  ].filter((item): item is string => typeof item === "string");
+  const missingNote =
+    missing.length > 0
+      ? d.tsSparse
+          .replace("{n}", String(bars.data.length))
+          .replace("{list}", new Intl.ListFormat(locale === "tr" ? "tr-TR" : "en-US", { type: "conjunction" }).format(missing))
+      : null;
+  const hasRows = missing.length < 5 || snap.lastVolume !== null;
 
   return (
     <Panel className={styles.panel}>
       {/* Yazılı teknik analizi olmayan hissede Claude'un teknik analizi tek yorum
-          kaynağı: yeni analiz eylemi başlığın sağında (11 Ekim). */}
+          kaynağı: yeni analiz eylemi başlığın sağında (11 Ekim).
+          TELEFONDA ÜÇ HAT (29 Kasım 2026, Görsel Tur 9): başlık, altında künye
+          sola yaslı, en altta tam genişlik buton. Künye ile buton aynı sağa
+          yaslı grupta alt satıra iniyordu; künye butonun solunda boşlukta
+          asılı, buton yarım genişlikte duruyordu (canlı ANT, 390). Kural
+          depth.module.css → "TEKNİK BAŞLIK TELEFONDA". */}
       <PanelHeader
+        className={styles.techHead}
         title={d.tsTitle}
         meta={snap.lastSession ? d.tsAsOf.replace("{date}", formatEtDateMedium(snap.lastSession, locale)) : undefined}
         action={<ClaudeAction symbol={symbol} locale={locale} focus="technical" />}
       />
       <div className={styles.body}>
+        {hasRows && (
         <dl className={styles.techGrid}>
           {row(
             d.tsMa20,
-            ma20 !== null ? formatPrice(ma20, locale, { currency: true }) : NO_VALUE,
+            ma20 !== null ? formatPrice(ma20, locale, { currency: true }) : null,
             ma20Gap !== null ? (
               <span className={directionText(directionOf(ma20Gap))}>{formatPercent(ma20Gap, locale)}</span>
             ) : undefined,
           )}
+          {snap.rsi14 !== null && (
           <div className={styles.techRow}>
             <dt>{tt.rsi}</dt>
-            <dd className="numeral">{snap.rsi14 !== null ? snap.rsi14.toLocaleString(locale === "tr" ? "tr-TR" : "en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : NO_VALUE}</dd>
-            {snap.rsi14 !== null && (
-              /* 0–100 cetveli; 30 ve 70 yalnızca ölçeğin işaretleri. */
-              <dd aria-hidden className={styles.rsiRail}>
-                {RSI_MARKS.map((mark) => (
-                  <span key={mark} style={{ left: `${mark}%` }} />
-                ))}
-                {/* `spark-dot`: işaret noktası yerine oturarak girer —
-                    sparkline'ın son noktasıyla aynı dil (14 Ekim). */}
-                <i className="spark-dot" style={{ left: `${Math.max(0, Math.min(100, snap.rsi14))}%` }} />
-              </dd>
-            )}
+            <dd className="numeral">{snap.rsi14.toLocaleString(locale === "tr" ? "tr-TR" : "en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</dd>
+            {/* 0–100 cetveli; 30 ve 70 yalnızca ölçeğin işaretleri. */}
+            <dd aria-hidden className={styles.rsiRail}>
+              {RSI_MARKS.map((mark) => (
+                <span key={mark} style={{ left: `${mark}%` }} />
+              ))}
+              {/* `spark-dot`: işaret noktası yerine oturarak girer —
+                  sparkline'ın son noktasıyla aynı dil (14 Ekim). */}
+              <i className="spark-dot" style={{ left: `${Math.max(0, Math.min(100, snap.rsi14))}%` }} />
+            </dd>
           </div>
-          {row(tt.macdLine, snap.macd ? formatSigned(snap.macd.macd, locale) : NO_VALUE)}
-          {row(tt.macdSignal, snap.macd ? formatSigned(snap.macd.signal, locale) : NO_VALUE)}
+          )}
+          {row(tt.macdLine, snap.macd ? formatSigned(snap.macd.macd, locale) : null)}
+          {row(tt.macdSignal, snap.macd ? formatSigned(snap.macd.signal, locale) : null)}
           {row(
             tt.macdHistogram,
             snap.macd ? (
               <span className={directionText(directionOf(snap.macd.histogram))}>{formatSigned(snap.macd.histogram, locale)}</span>
-            ) : (
-              NO_VALUE
-            ),
+            ) : null,
             snap.macd && snap.macd.crossSessions !== null
               ? snap.macd.crossSessions === 0
                 ? tt.crossedLastSession
@@ -130,7 +156,7 @@ export async function TechnicalSnapshotPanel({ symbol, locale, t }: { symbol: st
           )}
           {row(
             tt.atr,
-            snap.atr14 !== null ? formatPrice(snap.atr14, locale, { currency: true }) : NO_VALUE,
+            snap.atr14 !== null ? formatPrice(snap.atr14, locale, { currency: true }) : null,
             snap.atr14 !== null && price !== null && price > 0
               ? `${tt.atrShare} ${formatPercentPlain((snap.atr14 / price) * 100, locale, 1)}`
               : undefined,
@@ -138,11 +164,13 @@ export async function TechnicalSnapshotPanel({ symbol, locale, t }: { symbol: st
           {row(
             `${tt.volume} · ${tt.volumeLast}`,
             /* Kompakt hacim (29 Kasım 2026): Temel Göstergeler ile aynı yazım ("228 Mn"). */
-            snap.lastVolume !== null ? formatCompact(snap.lastVolume, locale) : NO_VALUE,
+            snap.lastVolume !== null ? formatCompact(snap.lastVolume, locale) : null,
             volumeRatio !== null ? `${tt.volumeRatio} ${ratioFormat.format(volumeRatio)}x` : undefined,
           )}
-          {row(`${tt.volume} · ${tt.volumeAverage}`, snap.avgVolume20 !== null ? formatCompact(snap.avgVolume20, locale) : NO_VALUE)}
+          {row(`${tt.volume} · ${tt.volumeAverage}`, snap.avgVolume20 !== null ? formatCompact(snap.avgVolume20, locale) : null)}
         </dl>
+        )}
+        {missingNote && <p className={styles.techMissing}>{missingNote}</p>}
 
         {snap.cross && (
           <p className="mt-1 border-t border-line-soft pt-2.5 text-small text-body">
