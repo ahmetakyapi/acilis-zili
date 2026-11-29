@@ -1105,6 +1105,9 @@ const tr = {
       "{symbols} için son beş günde yeni yayın yok; kartı yeniden yayımlandığında görünecek.",
     lapsedNoteMany:
       "{symbols} için son beş günde yeni yayın yok; kartları yeniden yayımlandıklarında görünecek.",
+    /* Telefonda kart katlaması (29 Kasım 2026, Görsel Tur 9 — gerekçe teknik-analiz/page.tsx). */
+    foldMore: "{n} Hisse Daha",
+    foldLess: "Daha Az Göster",
     changesLabel: "Görüşü Değişenler",
     filterLabel: "Görüşe Göre Süz",
     filterAll: "Tümü",

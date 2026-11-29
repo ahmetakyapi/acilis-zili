@@ -650,3 +650,37 @@
    (≥ 640): telefonda kart esnek sütun ve `align-self` yatay ekseni
    daraltıp rayı kısaltıyordu (390, ölçüldü: SAT kartı 319 → 338). */
 @media (min-width:640px) { .cardPlan[data-verdict="sell"] { align-self:end; } }
+
+/* ---- Görsel Tur 9 (29 Kasım 2026): telefon ----
+   Sahibinin sözü: "her ekran mobilde çok iyi durmalı… kolay okunabilir,
+   kolay anlaşılabilir"; ortak kural `arayuz.md` → `--panel-inset` (17).
+
+   1) KARTSIZ BÖLÜMLER PANEL METNİNİN HATTINDA. Telefonda "Hisse Planları"
+      başlığı, bekleyen künyeleri, "AL, TUT, SAT Ne Demek?" başlığı/girişi/
+      dipnotu ve sayfa dipnotu x=18'de (sayfa kenarı) başlıyordu; kartların
+      ve kapağın metni x=35'te (390, ölçüldü). Kutusuz metin artık 17 içeride;
+      kutular (süzgeç rayı, görüş sütunları, kartlar) kenarda kalıyor.
+   2) FİYAT KÜNYESİ BİR KEZ: telefonda pano künyesi yalnız fiyat etiketini
+      gösteriyor ("Fiyat: 15 Dakika Gecikmeli"); yayın adı hemen üstteki
+      yayın şeridinde zaten yazılı (28 Kasım kaydı yukarıda). Etiket 14
+      kartın fiyat satırından kalktı (gerekçe page.tsx → `sharedLabel`).
+   3) KART KATLAMASI (gerekçe page.tsx → `PHONE_CARDS`). `FoldToggle`
+      katlı satırı `[data-fold]` ile gizliyor; AL/TUT/SAT süzgecinde seçilen
+      görüşün katlı kartı da görünür, anahtar susar. Süzgecin kendi gizleme
+      kuralı (`.cell:not([data-verdict])`) değişmedi; buradaki seçici yalnız
+      eşleşen görüşü açıyor. */
+.stampPrice b { font-weight:600; color:var(--text-body); }
+.stampPrice + .stampEdition { padding-left:12px; border-left:1px solid var(--line); }
+.foldHost { min-width:0; }
+@media (max-width:639px) {
+  .boardHeading, .pendingNote, .footHost,
+  .stanceHost > section > div:first-child,
+  .stanceHost > section > p { padding-inline:var(--panel-inset, 17px); }
+  .boardStamp:has(.stampPrice) { display:flex; }
+  .boardStamp .stampEdition, .boardStamp .boardNote { display:none; }
+  .foldHost { --fold-inset:var(--panel-inset, 17px); }
+  .board:has(input[value="buy"]:checked) .cell[data-fold][data-verdict="buy"],
+  .board:has(input[value="hold"]:checked) .cell[data-fold][data-verdict="hold"],
+  .board:has(input[value="sell"]:checked) .cell[data-fold][data-verdict="sell"] { display:block; }
+  .board:has(input[name="technical-stance"]:not([value="all"]):checked) .foldHost label[for="teknik-kartlar"] { display:none; }
+}

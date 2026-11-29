@@ -38,3 +38,18 @@
   .option:hover, .swatch:hover { translate:none; }
   .option:active, .swatch:active { scale:none; }
 }
+
+/* TELEFON (29 Kasım 2026, Görsel Tur 9; sahibinin sözü: "her ekran mobilde
+   çok iyi durmalı"). 390'da ikon ızgarası dört sütun × beş sıra, karo 71
+   piksel: seçici tek başına ~600 piksel tutuyordu. Taban 56 → 50, aralık
+   12 → 8 ile 360'ta da beş sütun sığıyor (iç genişlik 290: 5×50 + 4×8 =
+   282; karo ~57, dokunma hedefi 44'ün üstünde), sıra 5 → 4.
+   Renk düğmeleri 36 pikseldi (< 44 dokunma hedefi, `olc.mjs` yedi ihlal):
+   44'e çıktı; yedi düğme 360'ta tek satıra sığmadığı için (iç genişlik 290)
+   dörtlü iki sıra, sütunlar ikon ızgarasıyla aynı sol hatta. */
+@media (max-width:639px) {
+  .picker { gap:18px; }
+  .grid { grid-template-columns:repeat(auto-fill, minmax(50px, 1fr)); gap:8px; }
+  .swatches { display:grid; grid-template-columns:repeat(4, 44px); gap:12px 16px; }
+  .swatch { width:44px; height:44px; }
+}

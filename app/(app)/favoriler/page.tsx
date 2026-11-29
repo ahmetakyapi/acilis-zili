@@ -297,8 +297,15 @@ export default async function WatchlistPage() {
                 bildirim tablosu yoksa o sürüm henüz inmemiş demek ve alarm
                 yalnızca sayfa açılınca kontrol ediliyor. Bildirimi açık
                 cihazı olmayan okuyucuya ayarlara giden tek satırlık yol. */}
+            {/* BOŞ PANELDE YALNIZ YOL (29 Kasım, Görsel Tur 9; sahibinin sözü:
+                "kolay okunabilir, kolay anlaşılabilir"). Alarm yokken panel
+                iki paragraf taşıyordu: boş durum cümlesi ve tarama sıklığını
+                anlatan dört satırlık künye (390, ölçüldü: panel 240 piksel).
+                Künye kurulmuş bir alarmın nasıl izlendiğini anlatıyor; alarm
+                yokken söyleyeceği bir şey yok. Bildirim ipucu kalıyor. */}
+            {(alerts.length > 0 || sortedPercentAlerts.length > 0 || (push.available && push.subscriptions.length === 0 && pushPublicKey())) && (
             <p className={alertStyles.note}>
-              {push.available ? t.notifications.alarmNote : t.priceAlerts.note}
+              {(alerts.length > 0 || sortedPercentAlerts.length > 0) && (push.available ? t.notifications.alarmNote : t.priceAlerts.note)}
               {push.available && push.subscriptions.length === 0 && pushPublicKey() && (
                 <>
                   {" "}
@@ -310,6 +317,7 @@ export default async function WatchlistPage() {
                 </>
               )}
             </p>
+            )}
           </div>
         </Panel>
       )}

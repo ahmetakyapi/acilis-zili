@@ -1735,3 +1735,41 @@
     display: none;
   }
 }
+
+/* ---- Görsel Tur 9 (29 Kasım 2026): telefonda iç içe kutu yok ----
+   Sahibinin sözü: "her ekran mobilde çok iyi durmalı… kolay okunabilir,
+   kolay anlaşılabilir"; brif: "iç içe gri kutu". 390'da pozisyon kartı ÜÇ
+   kat kutuydu: panel (x=18) → kenarlıklı kart (x=33, metin x=51) → getiri
+   kutuları (çöküntü zemini). Teknik Plan kartı da panel → kart → merdiven.
+   Telefonda (< 640) kart panelin bir SATIRI oluyor: kenarlık ve yarıçap
+   yok, aralarında kıl çizgi, metin panelin hattında (`--panel-inset` − panel kenarı 1 = 16 →
+   x=35, başlıkla aynı). Dilimin rengi tepedeki tam boy şeritten satırın
+   başındaki 28 piksellik kısa şeride iniyor (görüş rehberi başlıklarının
+   imiyle aynı ölçü); ağırlık halkası rengi zaten taşıyor. Getiri kutuları
+   zeminsiz iki sütun, arada kıl çizgi: yön rakamda ve çubukta (28 Kasım
+   kaydı yukarıda). ≥ 640 değişmedi. Ölçüm raporda (önce → sonra). */
+@media (max-width: 639px) {
+  .rows { gap: 0; padding: 0; }
+  .posRow {
+    gap: 0.9rem;
+    padding: 1.2rem calc(var(--panel-inset, 17px) - 1px) 1.1rem;
+    border: 0;
+    border-top: 1px solid var(--line-soft);
+    border-radius: 0;
+    background: none;
+  }
+  .posRow::before { inset: 0 auto auto calc(var(--panel-inset, 17px) - 1px); width: 28px; border-radius: 0 0 999px 999px; }
+  .posReturns { gap: 0; }
+  .posReturn { padding: 0; border-radius: 0; background: none; }
+  .posReturn + .posReturn { padding-left: 14px; border-left: 1px solid var(--line-soft); }
+
+  .techGrid { gap: 0; padding: 0; }
+  .techCard {
+    gap: 12px;
+    padding: 18px calc(var(--panel-inset, 17px) - 1px);
+    border: 0;
+    border-top: 1px solid var(--line-soft);
+    border-radius: 0;
+    background: none;
+  }
+}

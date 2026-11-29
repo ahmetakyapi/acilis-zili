@@ -826,6 +826,8 @@ const en: typeof tr = {
       "{symbols} has had no new edition in the last five days; its card returns when it is published again.",
     lapsedNoteMany:
       "{symbols} have had no new edition in the last five days; their cards return when they are published again.",
+    foldMore: "{n} More Stocks",
+    foldLess: "Show Less",
     changesLabel: "Stance Changes",
     filterLabel: "Filter by Stance",
     filterAll: "All",
