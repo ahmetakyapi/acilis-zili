@@ -224,6 +224,15 @@ a.sourceLink:focus-visible { outline:2px solid var(--line-focus); outline-offset
 
 @media(max-width:1023px) { .cover { grid-template-columns:minmax(0,1fr); } .title { max-width:32ch; } .figure { padding:20px 0 0; border-left:0; border-top:1px solid var(--primary-faint); } .figure > div { grid-template-columns:repeat(2,minmax(0,1fr)); } .coverFigure { max-width:none; } .coverToc { padding:18px 0 0; border-left:0; border-top:1px solid var(--primary-faint); } }
 @media(max-width:767px) { .coverToc { display:none; } .article { --read-inset:20px; gap:22px; } .cover { padding:22px var(--read-inset); border-radius:20px; gap:22px; } .coverCopy { gap:18px; } .title { font-size:32px; line-height:1.12; } .dek { font-size:14px; line-height:1.75; } .figure { gap:16px; } .figure :global(.tote) { font-size:23px; } .moreStories li a { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 10px; padding-block:16px; } .moreStories li a > span:first-child, .moreStories:lang(en) li a > span:first-child { grid-column:1/-1; width:auto; } .moreCopy strong { font-size:17px; } .moreCopy > span { font-size:13px; } }
+/* TELEFONDA OKUMA PAYI ORTAK İÇ PAYDA (29 Kasım 2026, Görsel Tur 9;
+   sahibinin isteği: "hepsi aynı padding'le olmalı, tutarlı olmalılar";
+   `--panel-inset`, globals.css). `--read-inset` telefonda 20'ydi: yazı
+   metni x=38'de, sayfadaki kutulu paneller ve "Bunları da Oku" kartları
+   x=35'te başlıyordu; okur kapaktan panele geçerken 3 piksellik kayma
+   görüyordu. 640'ın altında okuma payı ortak paya iniyor; okuma satırı 3+3
+   piksel genişliyor (390'da 314 → 320). Mercek ve rehber yazısı ikisi de
+   bu kabı kullanıyor. 640–767 arası 20 kalır. */
+@media(max-width:639px) { .article { --read-inset:var(--panel-inset); } }
 @media(prefers-reduced-motion:reduce) { .moreStories li a > svg, .sourceLink > svg, .tocBox > summary > svg { transition:none; transform:none!important; } }
 
 /* Kapaktaki şirket çipleri (26 Eylül): 40'lık logo, okunur ad, üzerine
@@ -270,3 +279,13 @@ a.sourceLink:focus-visible { outline:2px solid var(--line-focus); outline-offset
 @media(hover:hover) { .moreHead a:hover { color:var(--primary-hover); } .moreHead a:hover > svg { transform:translateX(3px); } }
 @media(max-width:767px) { .moreHead a { min-height:44px; } }
 @media(prefers-reduced-motion:reduce) { .endLinks a, .endLinks a > svg, .moreHead a, .moreHead a > svg { transition:none; transform:none!important; } }
+
+/* Kaynak listesi telefonda katlı (gerekçe `app/(app)/mercek/[slug]/page.tsx`
+   → künye). Onay kutusu `.sources` içinde, listenin kardeşi. */
+.sources { position:relative; }
+.sources > .foldButton { align-self:flex-start; margin-top:-6px; }
+@media(min-width:640px) { .sources > .foldButton { display:none; } }
+@media(max-width:639px) {
+  .foldInput:not(:checked) ~ * [data-phone-fold] { display:none; }
+  .foldInput:not(:checked) ~ * .foldCount { display:none; }
+}

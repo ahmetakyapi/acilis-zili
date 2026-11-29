@@ -189,3 +189,24 @@
   from { transform: scaleX(0); }
   to { transform: none; }
 }
+
+/* TELEFONDA TEK SOL HAT (29 Kasım 2026, Görsel Tur 9; sahibinin isteği:
+   "hepsi aynı padding'le olmalı, tutarlı olmalılar"; `--panel-inset`).
+   Bölüm başlığı, künyesi, açıklaması ve seviye bandı sayfa oluğunda
+   (390'da x=18) başlıyor, hemen altındaki yazı paneli 35'te; her bölümde
+   göz 17 piksel sıçrıyordu. Kutusuz satırlar artık panelin metin hattında;
+   bölüm başlığının 2 piksellik kuralı ve bandın hairline'ı tam genişlikte
+   (pay kutunun İÇİNDE). ≥640'ta değişiklik yok. */
+@media(max-width:639px) {
+  .inset, .topicSticky > .topicRow, .topicRow { padding-inline:var(--panel-inset); }
+  .position { display:none; }
+}
+
+/* Bölüm başına katlama (gerekçe `app/(app)/rehber/page.tsx` → `LeveledGrid`). */
+.fold { position:relative; display:flex; min-width:0; flex-direction:column; }
+.fold > .foldButton { align-self:flex-start; margin-top:6px; padding-inline:var(--panel-inset); }
+@media(min-width:640px) { .fold > .foldButton { display:none; } }
+@media(max-width:639px) {
+  .foldInput:not(:checked) ~ * [data-phone-fold],
+  .foldInput:not(:checked) ~ [data-phone-fold] { display:none; }
+}

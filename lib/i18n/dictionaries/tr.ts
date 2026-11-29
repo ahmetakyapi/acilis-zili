@@ -1915,6 +1915,8 @@ const tr = {
        tutarsızlıktı. Cümle olmayan her metin Title Case. */
     curriculumRange: "Müfredatın {from}-{to}. Yazısı",
     onlyThis: "Konuyu Aç",
+    phoneFoldMore: "Kalan {n} Yazıyı Göster",
+    phoneFoldLess: "Daha Az Göster",
     /* Müfredat şeridi — liste sayfasının girişindeki dört konu karosu. */
     curriculum: "Nereden Başlamalı",
     /* Şeridin başlığı "Nereden Başlamalı" diyordu ama sayfada başlamayı
@@ -2000,9 +2002,12 @@ const tr = {
     tocLabel: "İçindekiler",
     sourceCountOne: "{count} Kaynak",
     sourceCountMany: "{count} Kaynak",
+    sourcesFoldMore: "Kalan {n} Kaynağı Göster",
     opensInNewTab: "yeni sekmede açılır",
     /* Rayın şirket künyesi: "olaydan bugüne" hangi kapanışa kadar. */
     closeOn: "{date} Kapanışı",
+    phoneFoldMore: "Kalan {n} Yazıyı Göster",
+    phoneFoldLess: "Daha Az Göster",
     /* Mercek dizini (18 Ekim): manşetin eylem satırı ve künyesi. */
     readStory: "Yazıyı Oku",
     companyCountOne: "{count} Şirket",

@@ -193,7 +193,7 @@ kontrastlar sahibinin makinesindeki `~/dev-starter/knowledge/themes/acilis-zili.
 - Mercek ve rehber `variant="editorial"` ile çizilir; KVKK ve panel önizlemesi
   varsayılanla, piksel piksel aynı kalır. Blok rolleri CSS `:has()` ile değil
   TS'te `blockRoles` ile (`parse-blocks.ts`). Okuma ızgarası iki hat:
-  yüzeyler 1040'lık kartın kenarında, metin `--read-inset` (36 / telefonda 20)
+  yüzeyler 1040'lık kartın kenarında, metin `--read-inset` (36 / 640–767'de 20 / telefonda `--panel-inset` 17)
   içeride. Metni ayrı dar sütuna almak denendi ve geri alındı
   (`components/stories/StoryDetail.module.css`).
 

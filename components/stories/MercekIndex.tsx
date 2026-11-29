@@ -334,10 +334,13 @@ export function ArchiveMonths({
   rows,
   castOf,
   signatureOf,
+  foldAfter,
   locale,
   t,
 }: {
   rows: StoryIndexRow[];
+  /** Telefonda bu sıradan sonraki kartlar katlı (`data-phone-fold`); gerekçe sayfada. */
+  foldAfter?: number;
   castOf: (story: StoryIndexRow) => CastMember[];
   /** Yoksa ya da yazının imzası yoksa kart bugünkü logo şeridini basar. */
   signatureOf?: (story: StoryIndexRow) => ArchiveSignature | null;
@@ -352,15 +355,30 @@ export function ArchiveMonths({
     else months.push({ key, stories: [story] });
   }
 
+  /* Kartın arşivdeki sırası (ay ay bölününce kayboluyor). */
+  const startOf = new Map<string, number>();
+  let running = 0;
+  for (const month of months) {
+    startOf.set(month.key, running);
+    running += month.stories.length;
+  }
+  const folded = (index: number) => foldAfter !== undefined && index >= foldAfter;
+
   return (
     <div className={styles.archive}>
       {months.map((month) => {
+        const start = startOf.get(month.key) ?? 0;
         const label = monthLabel(month.key, locale);
         /* Ayın kartlarından biri "olaydan bugüne" getirisi basıyorsa ölçünün
            adı başlıkta bir kez (kart künyesinden taşındı, ArchiveCard). */
         const hasSince = month.stories.some((story) => castOf(story)[0]?.sinceEvent != null);
         return (
-          <section key={month.key} className={styles.month} aria-labelledby={`ay-${month.key}`}>
+          <section
+            key={month.key}
+            className={styles.month}
+            aria-labelledby={`ay-${month.key}`}
+            data-phone-fold={folded(start) ? "" : undefined}
+          >
             <div className={styles.monthHead}>
               <h3 id={`ay-${month.key}`} className={styles.monthTitle}>
                 {label}
@@ -388,6 +406,7 @@ export function ArchiveMonths({
               {month.stories.map((story, index) => (
                 <ArchiveCard
                   key={story.slug}
+                  folded={folded(start + index)}
                   story={story}
                   cast={castOf(story)}
                   signature={signatureOf?.(story) ?? null}
@@ -436,9 +455,11 @@ function ArchiveCard({
   cast,
   signature,
   feature,
+  folded,
   locale,
   t,
 }: {
+  folded?: boolean;
   story: StoryIndexRow;
   cast: CastMember[];
   signature: ArchiveSignature | null;
@@ -516,6 +537,50 @@ function ArchiveCard({
       {footRest > 0 && <span className={cn("numeral", styles.footMore)}>+{footRest}</span>}
     </span>
   );
+  /* SEMBOL LOGODAN OKUNUR, İKİ KEZ YAZILMAZ (29 Kasım 2026, Görsel Tur 9;
+     sahibinin sözü: "kolay okunabilir, kolay anlaşılabilir"). Dipte üç logo
+     yan yana, sonra "NVDA +%0,80" duruyordu: ilk logonun sembolü bir de
+     metin olarak yineleniyor, rakamın hangi logoya ait olduğu da aradaki
+     iki logo yüzünden kopuyordu. Rakam artık ilk logonun HEMEN yanında
+     (logo + rakam tek çift), öteki logolar ince bir ayraçtan sonra. Sembol
+     ekran okuyucuya kalıyor (`sr-only`); kapanış fiyatına düşen kartta
+     tarih künyesi yine yazılıyor (ayrı bir ölçü). */
+  const footOthers = footShown.slice(1);
+  const footPair =
+    lead && reading ? (
+      <span className={styles.footCast}>
+        <span className={styles.footLead}>
+          <LogoTile symbol={lead.symbol} logoUrl={lead.logoUrl} size="xs" card />
+          <span className={styles.reading}>
+            <span className="sr-only">{lead.symbol}</span>
+            {lead.sinceEvent === null && (
+              <span className={styles.readingCaption}>
+                {t.stories.closeOn.replace("{date}", formatEtDateCompact(lead.lastClose!.date, locale))}
+              </span>
+            )}
+            <span
+              className={cn(
+                "numeral",
+                styles.readingValue,
+                lead.sinceEvent !== null ? directionText(tone) : "text-strong",
+              )}
+            >
+              {lead.sinceEvent !== null
+                ? formatPercent(lead.sinceEvent, locale)
+                : formatPrice(lead.lastClose?.price, locale, { currency: true })}
+            </span>
+          </span>
+        </span>
+        {(footOthers.length > 0 || footRest > 0) && (
+          <span className={styles.footLogos} data-others="">
+            {footOthers.map((member) => (
+              <LogoTile key={member.symbol} symbol={member.symbol} logoUrl={member.logoUrl} size="xs" card />
+            ))}
+            {footRest > 0 && <span className={cn("numeral", styles.footMore)}>+{footRest}</span>}
+          </span>
+        )}
+      </span>
+    ) : null;
 
   return (
     <Link
@@ -523,6 +588,7 @@ function ArchiveCard({
       prefetch={false}
       className={styles.card}
       data-feature={feature ? "" : undefined}
+      data-phone-fold={folded ? "" : undefined}
     >
       <div className={styles.cardBody}>
         {/* h4: sayfa h1 → arşiv h2 → ay h3 → kart. `lang` şart — çevirisi
@@ -573,10 +639,7 @@ function ArchiveCard({
 
       <div className={styles.cardFoot}>
         {figure && shown.length > 0 ? (
-          <span className={styles.footCast}>
-            {row}
-            {reading}
-          </span>
+          footPair ?? <span className={styles.footCast}>{row}</span>
         ) : (
           /* İMZASIZ KARTTA SEMBOL BİR KEZ (29 Kasım 2026). Şerit zaten logo
              yığınını ve ilk şirketin sembolünü rakamıyla basıyor; dipteki

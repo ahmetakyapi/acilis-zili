@@ -190,7 +190,12 @@ async function ArchiveBoard({
        yapıyor, fark yine arşive gidiyor; gövde 18 puntoda satır başına ~75
        harf (ölçüm commit'te). Panel içinde boş yarı yok, kenarlar dolu. */}
     <div className={`${polish.bulletinGrid} grid gap-6 lg:grid-cols-[minmax(0,42rem)_minmax(300px,1fr)]`}>
-      {/* ---- Seçili kayıt ---- */}
+      {/* ---- Seçili kayıt ----
+          Telefonda yatay pay 20 → 16 (29 Kasım 2026, Görsel Tur 9; sahibinin
+          isteği: "hepsi aynı padding'le olmalı"): kenar 1 + 16 = ortak
+          `--panel-inset` hattı, üstteki Kayıt Defteri ve Arşiv panelleriyle
+          aynı x=35 (önce 39). Okuma satırı 8 piksel genişler. Telefon payı ortak
+          `UtilityExperience.module.css` → `.bulletinArticle` (`--panel-inset`). */}
       <article className={`${polish.bulletinArticle} order-2 border border-primary-faint p-5 sm:p-8 lg:order-1`} data-motion-article>
         {brief ? (
           <>

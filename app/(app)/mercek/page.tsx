@@ -13,6 +13,9 @@ import {
   MercekMasthead,
 } from "@/components/stories/MercekIndex";
 import mercek from "@/components/stories/MercekIndex.module.css";
+import { cn } from "@/lib/utils";
+import fold from "@/components/ui/FoldToggle.module.css";
+import { CaretDown } from "@phosphor-icons/react/dist/ssr";
 import { CompanyCards } from "@/components/ui/CompanyCards";
 import {
   EmptyState,
@@ -86,6 +89,17 @@ const CURVE_LIMIT = 12;
  * yazılarda geçen şirketler hiç çip almıyordu.
  */
 const PAGE_STEP = 24;
+/**
+ * TELEFONDA ARŞİV ALTI KARTTA KATLANIR (29 Kasım 2026, Görsel Tur 9;
+ * sahibinin sözü: "her ekran mobilde çok iyi durmalı… kolay okunabilir").
+ * 390'da manşetten sonra 23 kart ~10.000 piksellik tek bir duvardı (canlı
+ * sayfa boyu 13.308). Kartlar sunucuda YİNE basılıyor; altıncıdan sonrası
+ * telefonda `data-phone-fold` ile katlı, yerinde açılan anahtarla açılıyor
+ * (`.claude/rules/arayuz.md` → "Yoğunluk ve tekrar"; JS'siz onay kutusu,
+ * `FoldToggle` deseni). "Daha Fazla Göster" sayfalaması katlıyken gizli:
+ * iki ayrı "daha fazla" eylemi üst üste durmasın. ≥640'ta değişiklik yok.
+ */
+const PHONE_FOLD_AFTER = 6;
 
 export default async function StoriesPage(props: PageProps<"/mercek">) {
   const search = await props.searchParams;
@@ -318,6 +332,7 @@ async function StoryBoard({
 
   const status = await getStatus();
   const lead = rows[0] ?? null;
+  const hiddenOnPhone = Math.max(0, rows.length - 1 - PHONE_FOLD_AFTER);
 
   /* "Olaydan bugüne" getirisi için bir yıllık günlük barlar: her yazının
      BİRİNCİL sembolü, tekil küme ve sınırlı sayıda. Aynı sembol birkaç
@@ -411,6 +426,10 @@ async function StoryBoard({
             />
           </Suspense>
 
+          <div className={mercek.fold}>
+          {hiddenOnPhone > 0 && (
+            <input type="checkbox" id="mercek-katla" className={cn("sr-only", fold.foldInput, mercek.foldInput)} />
+          )}
           {rows.length > 1 && (
             <section className="flex flex-col" aria-labelledby="mercek-arsiv">
               {/* Başlık belge ana hattında, gözde değil; gerekçe
@@ -422,16 +441,27 @@ async function StoryBoard({
                 rows={rows.slice(1)}
                 castOf={(story) => castOf(story, 5)}
                 signatureOf={signatureOf}
+                foldAfter={PHONE_FOLD_AFTER}
                 locale={locale}
                 t={t}
               />
             </section>
           )}
 
+          {hiddenOnPhone > 0 && (
+            <label htmlFor="mercek-katla" className={cn(fold.foldButton, mercek.foldButton)}>
+              <span className={fold.foldMore}>
+                {t.stories.phoneFoldMore.replace("{n}", String(hiddenOnPhone))}
+              </span>
+              <span className={fold.foldLess}>{t.stories.phoneFoldLess}</span>
+              <CaretDown className={fold.foldIcon} size={14} weight="bold" aria-hidden />
+            </label>
+          )}
+
           {/* "Daha Fazla" — künyesiyle birlikte. `scroll={false}`: okuyucu
               listenin dibinde, sayfanın başına fırlatılmamalı. */}
           {total > rows.length && !symbolFilter && (
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+            <div className={cn("flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4", mercek.more)}>
               <p className="numeral text-small text-muted">
                 {t.stories.showing
                   .replace("{n}", String(rows.length))
@@ -449,6 +479,7 @@ async function StoryBoard({
               </Link>
             </div>
           )}
+          </div>
 
           {/* EDİTORYAL KÜNYE EN ALTTA. Bir dönem manşetin hemen altında,
               arşivin üstündeydi ("ne yazılır, nasıl yazılır, ne sıklıkla")

@@ -139,13 +139,19 @@ export default async function NewsDetailPage(
      Dilim projenin kuralına göre seçiliyor (TR'de İstanbul, EN'de New York)
      ve künyeye hangi saat olduğu yazılıyor — okuyucu "21:42" görüp hangi
      duvar saati olduğunu tahmin etmek zorunda kalmamalı. */
+  /* YIL YALNIZ GEÇEN YILIN HABERİNDE (29 Kasım 2026, Görsel Tur 9). Telefonda
+     künye "ChartMill · 14 Kasım 2026 17:25 TR · 39 Dakika Önce" ile satırı
+     dolduruyor, Paylaş ikinci satıra yalnız iniyordu (ortak iç payla satır
+     34 piksel daraldı). Bu yılın haberinde yıl bilgi taşımıyor; göreli saat
+     zaten yanında. Saat dilimi ve "TR" izi yerinde (gerekçe yukarıda). */
+  const sameYear =
+    new Intl.DateTimeFormat("en-US", { year: "numeric", timeZone: displayZone(locale) }).format(item.publishedAt) ===
+    new Intl.DateTimeFormat("en-US", { year: "numeric", timeZone: displayZone(locale) }).format(new Date());
   const publishedFull = new Intl.DateTimeFormat(
     locale === "tr" ? "tr-TR" : "en-US",
-    {
-      dateStyle: "long",
-      timeStyle: "short",
-      timeZone: displayZone(locale),
-    },
+    sameYear
+      ? { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: displayZone(locale) }
+      : { dateStyle: "long", timeStyle: "short", timeZone: displayZone(locale) },
   ).format(item.publishedAt);
 
   return (
@@ -236,7 +242,7 @@ export default async function NewsDetailPage(
       )}
 
       {summary ? (
-        <div className="text-lead leading-8 text-body">
+        <div className={`${styles.detailBody} text-lead leading-8 text-body`}>
           {summary.split("\n").map(
             (paragraph, index) =>
               paragraph.trim() && (
@@ -247,7 +253,7 @@ export default async function NewsDetailPage(
           )}
         </div>
       ) : (
-        <p className="text-sm text-muted">{t.common.noDataHint}</p>
+        <p className={`${styles.detailBody} text-sm text-muted`}>{t.common.noDataHint}</p>
       )}
 
       {/* BU HABER NE ANLATIYOR (17 Ekim): kısa İngilizce özetin sade dille
