@@ -54,6 +54,8 @@ const STORY_SEED = [
   ["berkshire-geri-alim", "Berkshire Rekor Hisse Geri Alımı Yaptı, Sigorta Kârı %43 Düştü", "Greg Abel yönetimindeki Berkshire Hathaway üçüncü çeyrekte kendi hissesine 9,6 milyar dolar harcadı ve ekimde de almayı sürdürdü. GEICO'daki hasar artışıyla faaliyet kârı %5,8 geriledi; piyasa sonuçları pazartesi fiyatlayacak.", -3, ["BRK.B"]],
   ["fed-aralik", "Fed Tutanakları Aralık İçin Kapıyı Açık Bıraktı", "Üyelerin çoğu enflasyonun hedefe dönüş hızından rahatsız.", -5, []],
   ["amd-rekor", "AMD Veri Merkezi Gelirinde Rekor Kırdı", "Şirket dördüncü çeyrek beklentisini yükseltti.", -6, ["AMD"]],
+  /* ANT senaryosu (piyasa.cjs): canlıdaki altı sembollü yazı, uzun başlık. */
+  ["leopold-anthropic", "Leopold'un Fonu Çeyrekte %65 Kaybetti, Anthropic Bahsini Bırakmadı", "Situational Awareness'ın 24 Kasım tarihli mektubu, 2027'de üç yıllık yapay zekâ ilerlemesinin tek yıla sığacağını savunuyor. Leopold Aschenbrenner portföyün yarısını hâlâ yapay zekâ altyapısında tutuyor.", -5, ["ANT", "NVDA", "AMD", "NBIS", "MSFT", "GOOGL"]],
 ];
 const ANALYSIS_SEED = [
   ["ASTS", "AST SpaceMobile", 44, "sell", 187, -10.0, -0.7, "AST SpaceMobile üçüncü çeyrekte 42,3 milyon dolar gelirle yıllık %187 büyüdü ama beklentinin %7,4 altında kaldı; hisse başına zarar da beklentiden %10 büyük çıktı. Hisse gün içinde Rakuten ortaklığı haberiyle %14 yükseldiği için kapanış sonrası yalnızca %0,7 geriledi."],
@@ -190,7 +192,9 @@ function kur() {
     economic_events: economicEvents(now),
     technical_analyses: teknik.rows(),
     // Claude raporu (28 Kasım 2026): WMT'de Şirket Analizi kartı "son rapor" hâliyle; `username` users birleşiminin sütunu. JSON yolu okuması sorgu.cjs yamasını ister.
-    ai_analysis_requests: [{ id: uid(7, 0), user_id: uid(8, 0), username: "deniz_yatirim", symbol: "WMT", horizon: "medium", locale: "tr", status: "completed", model: "claude", input_tokens: null, output_tokens: null, result: JSON.stringify({ generatedAt: new Date(Date.now() - 26 * 3600e3).toISOString(), output: { verdict: "buy", overallScore: 72 } }), created_at: new Date(Date.now() - 26 * 3600e3).toISOString() }],
+    ai_analysis_requests: [{ id: uid(7, 0), user_id: uid(8, 0), username: "deniz_yatirim", symbol: "WMT", horizon: "medium", locale: "tr", status: "completed", model: "claude", input_tokens: null, output_tokens: null, result: JSON.stringify({ generatedAt: new Date(Date.now() - 26 * 3600e3).toISOString(), output: { verdict: "buy", overallScore: 72 } }), created_at: new Date(Date.now() - 26 * 3600e3).toISOString() },
+      /* Tam rapor gövdeli üç NVDA raporu (29 Kasım 2026, Görsel Tur 9): /claude/NVDA — claude-rapor.cjs. */
+      ...require("./claude-rapor.cjs")()],
     /* OTURUMLU SAYFALAR (28 Kasım 2026): tek üye `deniz_yatirim` (uid 8/0, Claude raporunun sahibi).
        Çerezi `.claude/skills/olcum/oturum.mjs` üretir (ikinci üye `bos_kutu`: boş durum) (AUTH_SECRET=mock); parola `olcum-parola` (bcrypt, maliyet 4). */
     users: [{ id: uid(8, 0), username: "deniz_yatirim", email: "deniz@example.com", password_hash: "$2b$04$EJjyh00gEYqZy7ClEiaUSu3Q6/dyW2YVqL7pTdqEYDhva.mcN1hci", locale: "tr", theme: "dark", role: "user", created_at: "2026-03-02T09:00:00.000Z" },

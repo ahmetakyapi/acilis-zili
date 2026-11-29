@@ -127,7 +127,9 @@ kontrastlar sahibinin makinesindeki `~/dev-starter/knowledge/themes/acilis-zili.
 - **Ortak ölçüler** (10 Kasım tutarlılık denetimi: dört ekranda aynı role
   dört ayrı ölçü vardı). Modülde yenisini uydurma, bunları kullan:
   panel yarıçapı `--radius-panel` (öne çıkan tek yüzey `--radius-feature`);
-  paneller arası `--page-section-gap`; panel `h2` `PanelHeader` ölçüsü
+  paneller arası `--page-section-gap`; telefonda kutusuz bölüm de kutulu
+  panelin metin hattından başlar: yatay iç pay `--panel-inset` (17; sahibinin
+  isteği, 29 Kasım: "hepsi aynı padding'le olmalı, tutarlı olmalılar"); panel `h2` `PanelHeader` ölçüsü
   (16/700), küçük kart başlığı 14/700, bölüm başlığı
   `clamp(25px,2.8vw,36px)`/600; display sayı 700, harf aralığı −0,03em;
   ağırlıklar 400/600/700 (550/650/750/850 ara basamak yok); metin tabanı 12
@@ -191,7 +193,7 @@ kontrastlar sahibinin makinesindeki `~/dev-starter/knowledge/themes/acilis-zili.
 - Mercek ve rehber `variant="editorial"` ile çizilir; KVKK ve panel önizlemesi
   varsayılanla, piksel piksel aynı kalır. Blok rolleri CSS `:has()` ile değil
   TS'te `blockRoles` ile (`parse-blocks.ts`). Okuma ızgarası iki hat:
-  yüzeyler 1040'lık kartın kenarında, metin `--read-inset` (36 / telefonda 20)
+  yüzeyler 1040'lık kartın kenarında, metin `--read-inset` (36 / 640–767'de 20 / telefonda `--panel-inset` 17)
   içeride. Metni ayrı dar sütuna almak denendi ve geri alındı
   (`components/stories/StoryDetail.module.css`).
 
