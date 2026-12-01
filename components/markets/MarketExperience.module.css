@@ -463,18 +463,15 @@
    Önce (1440, açılış öncesi): 290 × 44 piksellik grafik kutusunun ~%8'i
    çizili. Sonra: kutu aynı, sağ kenara dek son fiyat çizgisi + altında
    14 piksellik eksen satırı ("Açılış 17:30"). Telefonda grafik 68 piksel;
-   eksen satırı orada yok. */
+   eksen satırı orada yok. 1 Aralık 2026: eksen satırı (`.chartAxis`) kalktı,
+   yerini kapağın seans ekseni aldı (IndexCard.tsx → "SEANS EKSENİ"). */
 .nowLine { position:absolute; right:0; height:0; margin-top:-.75px; border-top:1.5px dotted var(--text-muted); opacity:.75; pointer-events:none; }
 .nowLine[data-tone="up"] { border-top-color:var(--up); }
 .nowLine[data-tone="down"] { border-top-color:var(--down); }
-.chartAxis { position:relative; height:14px; margin-top:3px; color:var(--text-muted); font-size:12px; font-weight:400; line-height:14px; }
-.chartAxis > span { position:absolute; top:0; translate:-50% 0; white-space:nowrap; }
-.chartAxis > span::before { content:""; position:absolute; left:50%; top:-4px; width:1px; height:4px; background:var(--line-strong); }
 @media(prefers-reduced-motion:no-preference) {
  .nowLine { animation:now-line .7s var(--ease-brand) both; animation-delay:calc(var(--i, 0) * 70ms + 900ms); transform-origin:left center; }
 }
 @keyframes now-line { from { clip-path:inset(-2px 100% -2px 0); } to { clip-path:inset(-2px 0 -2px 0); } }
-@media(max-width:767px) { .chartAxis { display:none; } }
 
 /* ---- Seçim şeridi: medyanın yanında dağılım ----
    Önce (1440): orta bölme 449 piksel, içeriği 300 (hap + cümle); sağı boş.
