@@ -86,7 +86,7 @@ export function DayPosterView({
         />
       </Panel>
 
-      <DataStamp className="max-sm:px-(--panel-inset)" source="alpaca" at={fetchedAt} locale={locale} labels={t.data} />
+      <DataStamp className="px-(--panel-inset)" source="alpaca" at={fetchedAt} locale={locale} labels={t.data} />
       <GuideHint label={t.guide.contextLabel} locale={locale} slugs={["sektor-rotasyonu", "endeks", "etf"]} className="pt-1" />
     </MotionExperience>
   );

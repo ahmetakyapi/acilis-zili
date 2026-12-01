@@ -139,115 +139,125 @@
   .gauge b small { font-size:14px; }
   .gaugeMedian b { font-size:24px; }
 }
+/* ÖLÇER KARONUN İÇİNDE (1 Aralık 2026): ızgaranın ilk hücresi. Yan yana
+   (ölçer | medyan + söz) düzen 270 piksellik hücreye sığmıyor; alt alta,
+   ortalı. Ölçer 160 → 132 (≥ 640) / 84 (telefon); halka yine 6 piksel
+   (çizgi = 6 × 112 / genişlik). Medyan 32 → 22 (telefon 15); telefonda
+   genişlik sözü kalkar, yay ve "5/11" aynı şeyi söylüyor. */
+.gaugeCell .gaugeRow { flex-direction:column; justify-content:center; gap:10px; width:100%; padding:0; text-align:center; }
+.gaugeCell .gauge { width:120px; height:65px; }
+.gaugeCell .gauge path { stroke-width:5.6; }
+.gaugeCell .gauge b { font-size:28px; }
+.gaugeCell .gauge b small { font-size:15px; }
+.gaugeCell .gaugeCopy { justify-items:center; gap:4px; }
+.gaugeCell .gaugeMedian b { font-size:22px; }
+/* Genişlik sözü ("10 Yükselen · 1 Düşen") hücrede yok: yay ve "10/11"
+   aynı sayıyı söylüyor; ekran okuyucu adı (`aria-label`) yerinde. */
+.gaugeCell .breadth { display:none; }
+@media (max-width:1279px) {
+  .gaugeCell .gauge { width:96px; height:52px; }
+  .gaugeCell .gauge path { stroke-width:7; }
+  .gaugeCell .gauge b { font-size:22px; }
+  .gaugeCell .gauge b small { font-size:12px; }
+  .gaugeCell .gaugeMedian b { font-size:17px; }
+}
+@media (max-width:639px) {
+  .gaugeCell .gaugeRow { gap:6px; }
+  .gaugeCell .gauge { width:84px; height:45px; }
+  .gaugeCell .gauge path { stroke-width:8; }
+  .gaugeCell .gauge b { font-size:20px; }
+  .gaugeCell .gauge b small { font-size:12px; }
+  .gaugeCell .gaugeMedianLabel { font-size:12px; line-height:1.15; }
+  .gaugeCell .gaugeMedian b { font-size:15px; }
+}
 .partMeta { grid-column:1 / -1; display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 12px; margin:0; color:var(--text-muted); font-size:12px; line-height:1.5; }
 .partLink { justify-self:end; }
 .breadth { color:var(--text-body); font-size:12px; font-weight:600; white-space:nowrap; }
 .breadth b { font-size:13px; font-weight:700; }
 
-/* ---- Sıralı kalın çubuklar (10 Kasım) ----
-   Gerekçe RankBars.tsx. Satır üç parça: ad, kulvar, yüzde.
-   · ÇUBUK 12 piksel, dolu ve opak, yön renginde; eksen tarafı düz (2),
-     uzak ucu yuvarlak (999). Sahibinin tercihi "yatayda uzun KALIN çizgi";
-     ortak ölçü 8, satırın kahramanıysa 12–14 (arayuz.md → Görsel Dil):
-     burada satırın tek çizimi çubuk. İlk tur 10'du; tema panosu
-     (`ThemeBoard`) ve Seans Zili'nin gün şeridiyle aynı kalınlığa çıktı.
-   · KULVAR 5 piksel, `--line-soft` (ortak ölçü): çubuğun arkasında ince
-     bir ray, boş satırda da satırın yerini tutuyor.
-   · EKSEN 1 piksel `--line-strong`, `--zero`da; geniş düzende satır boyunca
-     uzayıp komşu satırınkiyle birleşir: listenin tek sıfır çizgisi.
-   · AD 15/600, YÜZDE 18/700 (−0,03em): dev yüzde + soluk sütun orantısızlığı
-     yerine satırda tek güçlü sayı.
-   Liste yanlardan 10 piksel taşar: uç satırın tonlu zemini ve üzerine
-   gelme zemini metni içeri itmeden başlıkla aynı hatta kalsın. */
-.rb { --zero:0%; display:flex; flex-direction:column; margin:0 -10px; padding:0; list-style:none; }
-/* YER OLDUKÇA AÇILAN SATIR (28 Kasım, Görsel Tur 4): `SectorFill` tema
-   kolonunun boyuna sığan katlı satırlara `data-band-open` yazar. Seçici
-   katlamanınkinden (`.foldInput:not(:checked) ~ * [data-fold]`, 0-3-0)
-   bir öğe ağır; hepsi açıldıysa anahtar gizlenir. */
-.rb > li[data-fold][data-band-open] { display:block; }
-.partSectors[data-band-all] label { display:none; }
-.rbRow {
-  display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"name value" "track track";
-  align-items:baseline; gap:5px 12px; padding:6px 10px 9px; border-radius:10px; color:inherit;
+/* ---- Sektör karoları (1 Aralık 2026) ----
+   Gerekçe MarketTexture.tsx → `SectorTiles`. 10 Kasım – 30 Kasım arasının
+   satır sıralaması (`RankBars`, `.rb*`: ad | 12 piksellik çubuk | yüzde,
+   uçlardan üçer satır + `SectorFill`) bu tarihte silindi.
+   · IZGARA on iki hücre (ölçer + on bir sektör), her genişlikte üç
+     sütun × dört satır (iki sütun × altı satır 768'de tema kolonundan
+     ~300 piksel uzun bitiyordu, ölçüldü). Satırlar `1fr` ve ızgara
+     `flex:1`: sektör kolonu tema kolonunun boyuna gerilir, fark karonun
+     içinde kalır.
+   · KARO çukur tonda, tepede 3 piksellik yön şeridi; yön yıkaması
+     seviye başına %3 / %5 / %8 / %11 (OKLab; ilk denemede %5–16 idi,
+     hepsi artıda bir günde ızgara "yeşil blok duvarı" okunuyordu —
+     1440 ekran görüntüsü). ≥ 1280: simge + ad/sembol tek satır, yüzde
+     24/700; altında kompakt: simge üstte, ad 12–13/700, sembol yok,
+     yüzde 17–19.
+   · ŞERİT `value-lane` (5) + `value-bar` (8 → burada 10, karonun
+     kahramanı yüzde; şerit ikinci okuma), yükselen soldan, düşen sağdan. */
+.partSectors { flex:1; }
+.tiles { display:grid; flex:1; grid-template-columns:repeat(3,minmax(0,1fr)); grid-auto-rows:minmax(0,1fr); gap:10px; margin:2px 0 0; padding:0; list-style:none; }
+.tiles > li { display:flex; min-width:0; }
+.gaugeCell { align-items:center; justify-content:center; padding:12px 8px; border-radius:14px; box-shadow:inset 0 0 0 1px var(--line-soft); }
+.tile {
+  --tone:var(--flat); --wash:0%;
+  position:relative; display:flex; flex:1; flex-direction:column; gap:10px; min-width:0;
+  padding:15px 14px 14px; overflow:hidden; border-radius:14px; color:inherit;
+  background:color-mix(in oklab, var(--tone) var(--wash), var(--surface-sunken));
   transition:background-color 180ms var(--ease-brand);
 }
-.rbRow:focus-visible { outline:2px solid var(--line-focus); outline-offset:-2px; }
-/* UÇLARIN TONLU ZEMİNİ KALKTI (28 Kasım, görsel tur 3): ilk ve son satır
-   yeşil/kırmızı dolu bir şeritti; aynı anda bandın her yerinde yeşil dolu
-   öğe göz yoruyordu. Uç satırın yalnız adı kalın (aşağıda). */
+.tile::before { content:""; position:absolute; top:0; left:14px; right:14px; height:3px; border-radius:0 0 3px 3px; background:var(--tone); }
+.tile[data-tone="up"] { --tone:var(--up); }
+.tile[data-tone="down"] { --tone:var(--down); }
+.tile[data-level="1"] { --wash:3%; }
+.tile[data-level="2"] { --wash:5%; }
+.tile[data-level="3"] { --wash:8%; }
+.tile[data-level="4"] { --wash:11%; }
+.tile[data-quiet]::before { opacity:.45; }
+.tile:focus-visible { outline:2px solid var(--line-focus); outline-offset:1px; }
+a.tile:active { transform:scale(.992); }
 @media (hover:hover) and (pointer:fine) {
-  .rbRow:hover { background:var(--primary-tint); }
-  .rbRow:hover .rbLabel { color:var(--primary-ink); }
+  .tile:hover { background:color-mix(in oklab, var(--primary) 7%, var(--surface-sunken)); }
+  .tile:hover .tileName { color:var(--primary-ink); }
 }
-.rbName { grid-area:name; display:flex; align-items:baseline; gap:8px; min-width:0; color:var(--text-strong); font-size:15px; font-weight:600; line-height:1.3; }
-/* SEKTÖR SİMGESİ (28 Kasım, Tur 6): adın önünde 30 piksellik karo, simge
-   biçimiyle ayırt ettirir (renk yalnız yön; Günün Grafiği'yle aynı eşleme,
-   `components/daily-chart/sector-icons.ts`). Simgeli satırda ad ortada hizalanır. */
-.rbIcon { display:inline-grid; flex:none; place-items:center; width:30px; height:30px; border-radius:9px; background:var(--surface-sunken); box-shadow:inset 0 0 0 1px var(--line-soft); color:var(--text-body); align-self:center; transition:color 180ms var(--ease-brand), background-color 180ms var(--ease-brand); }
-.rbName:has(> .rbIcon) { align-items:center; gap:10px; }
-.rbRow[data-sign="up"][data-end="top"] .rbIcon { color:var(--up); }
-.rbRow[data-sign="down"][data-end="bottom"] .rbIcon { color:var(--down); }
-@media (hover:hover) and (pointer:fine) { .rbRow:hover .rbIcon { color:var(--primary-ink); background:var(--primary-tint); } }
-/* Ad KESİLMEZ, gerekirse iki satıra iner (1024, EN: "Communication
-   Services" 177 > 172, "Weight-Loss Drugs (GLP-1)" 190 > 172 — üç nokta ile
-   kesiliyordu, ölçüldü). Satır 40 pikselde kalır: iki satır 36. */
-.rbLabel { min-width:0; line-height:1.2; text-wrap:balance; transition:color 180ms var(--ease-brand); }
-.rbRow[data-end] .rbName { font-weight:700; }
-.rbSub { flex:none; color:var(--text-muted); font-family:var(--font-mono); font-size:12px; font-weight:600; letter-spacing:.02em; }
-.rbValue { grid-area:value; color:var(--text-muted); font-size:18px; font-weight:700; letter-spacing:-.03em; line-height:1.15; text-align:right; white-space:nowrap; }
-.rbRow[data-sign="up"] .rbValue { color:var(--up); }
-.rbRow[data-sign="down"] .rbValue { color:var(--down); }
-/* Son kapanıştaki fon: yüzde soluk (31 Ekim'deki .72), çubuk yok. */
-.rbRow[data-quiet] .rbValue { opacity:.72; font-weight:600; }
-.rbTrack { grid-area:track; position:relative; display:flex; align-items:center; min-height:12px; min-width:0; }
-.rbTrack::after { content:""; position:absolute; left:0; right:0; top:50%; height:5px; translate:0 -50%; border-radius:999px; background:var(--line-soft); }
-.rbTrack::before { content:""; position:absolute; z-index:2; left:min(var(--zero), calc(100% - 1px)); top:-2px; bottom:-2px; width:1px; background:var(--line-strong); }
-.rbBar { position:absolute; z-index:1; top:50%; height:12px; margin-top:-6px; min-width:4px; border-radius:2px 999px 999px 2px; background:var(--up); animation-delay:calc(var(--i) * var(--step, 40ms)); }
-.rbRow[data-sign="down"] .rbBar { border-radius:999px 2px 2px 999px; background:var(--down); transform-origin:right center; }
-/* Künyeli (çubuksuz) kulvar: ray yok, künye rayın yerinde. */
-.rbTrack[data-note]::after { display:none; }
-/* İki katlı satırda künyeli kulvarın ekseni de yok: altında yalnız künye
-   duruyor ve eksen yetim bir çentik olarak kalıyordu (768, bakıldı). */
-@media (max-width:1023px) { .rbTrack[data-note]::before { display:none; } }
-.rbNote { position:relative; color:var(--text-muted); font-size:12px; font-weight:600; line-height:1.2; white-space:nowrap; }
-
-/* ≥1024: TEK SATIR — ad | kulvar | yüzde. Ad sütunu sabit ki iki listenin
-   kulvarları kendi içinde aynı hatta başlasın; yüzde sütunu en uzun değere
-   ("−%10,25", 18 punto: 76 piksel) göre. Satır 40 piksel; eksen satırın
-   tamamını boyar (±14) ve komşusuyla birleşir. */
-@media (min-width:1024px) {
-  .rbRow { grid-template-columns:minmax(0,12.75rem) minmax(0,1fr) 5.25rem; grid-template-areas:"name track value"; align-items:center; gap:0 14px; min-height:46px; padding:0 10px; }
-  .rbTrack::before { top:-14px; bottom:-14px; }
-  .rbSub { display:none; }
+/* Kimlik satırı: simge karosu + (ad üstte, sembol altında). */
+.tileTop { display:flex; align-items:center; gap:10px; min-width:0; }
+.tileIcon { display:inline-grid; flex:none; place-items:center; width:34px; height:34px; border-radius:10px; background:var(--surface); box-shadow:inset 0 0 0 1px var(--line-soft); color:var(--tone); }
+.tile[data-tone="flat"] .tileIcon { color:var(--text-body); }
+.tileId { display:grid; gap:2px; min-width:0; }
+.tileName { min-width:0; color:var(--text-strong); font-size:14px; font-weight:700; letter-spacing:-.01em; line-height:1.2; text-wrap:balance; transition:color 180ms var(--ease-brand); }
+.tileSym { color:var(--text-muted); font-size:12px; font-weight:700; letter-spacing:.05em; line-height:1.2; }
+.tileFoot { display:grid; gap:9px; margin-top:auto; min-width:0; }
+.tilePct { color:var(--tone); font-size:24px; font-weight:700; letter-spacing:-.03em; line-height:1.05; white-space:nowrap; }
+.tile[data-tone="flat"] .tilePct { color:var(--text-muted); }
+.tile[data-quiet] .tilePct { opacity:.72; font-size:20px; }
+.tileLane { --lane-tone:color-mix(in oklab, var(--tone) 14%, var(--line-soft)); --bar-h:10px; --bar-tone:var(--tone); }
+.tileLane .value-bar { animation-delay:calc(var(--i) * 30ms); }
+.tileNote { color:var(--text-muted); font-size:12px; font-weight:600; line-height:1.2; }
+/* 1024 ALTI KOMPAKT KARO (640–1023 iki kolonlu bantta sektör kolonu 300–
+   460, telefonda tam genişlik 358): üç sütun, simge sembolün yerine
+   tek başına üstte, ad altında 12–13/700, yüzde 17–19. */
+@media (max-width:1279px) {
+  .tile { gap:7px; padding:13px 11px 11px; }
+  .tile::before { left:11px; right:11px; }
+  .tileTop { flex-direction:column; align-items:flex-start; gap:7px; }
+  .tileIcon { width:28px; height:28px; border-radius:8px; }
+  .tileIcon svg { width:16px; height:16px; }
+  .tileSym { display:none; }
+  .tileName { font-size:13px; }
+  .tilePct { font-size:19px; }
+  .tile[data-quiet] .tilePct { font-size:16px; }
+  .tileFoot { gap:7px; }
+  .tileLane { --bar-h:8px; }
 }
-/* 1280+: ad sütunu fon sembolünü de alır ("İletişim Hizmetleri XLC"). */
-@media (min-width:1280px) {
-  .rbRow { grid-template-columns:minmax(0,15.5rem) minmax(0,1fr) 5.5rem; gap:0 18px; }
-  .rbSub { display:inline; }
-}
-/* Telefonda sembol yok (bağlantının hedefinde; 14 Ekim). */
-@media (max-width:639px) { .rbSub { display:none; } }
-/* TELEFONDA TEK BLOK SATIR (29 Kasım, Görsel Tur 9; sahibinin sözü:
-   "Sektörler mobilde bir tık daha kompakt olsun"). Satır iki kattı: simge
-   karosu + ad + 18'lik yüzde, altında TAM genişlikte 12'lik çubuk; satır
-   ~62 piksel, ölçer ve altı satır bir ekranı dolduruyordu. Şimdi simge iki
-   katı birden tutan sol sütunda, ad ve yüzde üstte, çubuk hemen altında ve
-   simgenin hizasından başlıyor: satır simgenin boyu kadar (28 + 2 × 8 =
-   44, dokunma hedefi). Çubuk 12 → 8 (ortak ölçü; satırın kahramanı artık
-   yüzde değil sıra, kalın şerit kuralı yerinde), yüzde 18 → 15, ad 15 →
-   14. Ölçüm dosyanın sonunda ("ÖLÇÜM 29 KASIM"). `.rbName` kutusu
-   çözülür (`display: contents`), simge ve ad ızgaranın kendi hücrelerine
-   oturur; geniş düzen değişmedi. */
 @media (max-width:639px) {
-  .rbRow { grid-template-columns:auto minmax(0,1fr) auto; grid-template-areas:"icon name value" "icon track track"; align-items:center; gap:4px 12px; min-height:44px; padding:8px 10px; }
-  .rbName { display:contents; font-size:14px; }
-  .rbIcon { grid-area:icon; width:28px; height:28px; border-radius:8px; }
-  .rbIcon svg { width:16px; height:16px; }
-  .rbLabel { grid-area:name; line-height:1.25; }
-  .rbValue { font-size:15px; line-height:1.2; }
-  .rbTrack { min-height:8px; }
-  .rbTrack::after { height:4px; }
-  .rbBar { height:8px; margin-top:-4px; }
+  .tiles { gap:8px; }
+  .tile { padding:12px 10px 10px; border-radius:12px; }
+  .tile::before { left:10px; right:10px; }
+  .tileIcon { width:26px; height:26px; }
+  .tileIcon svg { width:15px; height:15px; }
+  .tileName { font-size:12px; }
+  .tilePct { font-size:17px; }
+  .tile[data-quiet] .tilePct { font-size:15px; }
+  .tileLane { --lane-h:4px; }
+  .gaugeCell { padding:8px 4px; border-radius:12px; }
 }
 
 .ribbonError { padding:26px 0; color:var(--text-muted); font-size:var(--text-small); text-align:center; }
@@ -330,8 +340,12 @@ a.extreme:active { transform:scale(.992); }
 /* 28 Kasım: logo kartın kahramanı, 36 → 40. */
 /* 28 Kasım, Tur 6: 40 → 52 (sahibinin isteği, "görselleri büyütelim"). */
 .memberLogo > span { width:52px; height:52px; border-radius:12px; }
-.memberSym { color:var(--text-body); font-family:var(--font-mono); font-size:12px; font-weight:600; letter-spacing:.02em; line-height:1.3; }
-.memberPct { font-size:14px; font-weight:700; letter-spacing:-.01em; line-height:1.3; white-space:nowrap; }
+/* SEMBOL ANA FONTTA (1 Aralık 2026; sahibinin sözü: "şirketlerin isminin
+   yazdığı fontu hiç beğenmedim, daha güzel ve net okunabilsin"). Mono
+   12/600 gövde tonundaydı; şimdi Schibsted 13/700, güçlü ton, hafif açık
+   harf aralığı — logonun altında okunan ikinci kimlik. */
+.memberSym { color:var(--text-strong); font-size:13px; font-weight:700; letter-spacing:.02em; line-height:1.3; }
+.memberPct { font-size:15px; font-weight:700; letter-spacing:-.02em; line-height:1.3; white-space:nowrap; }
 
 /* YÜKSELEN / DÜŞEN ŞERİDİ: 12 piksel, parçalar üye sayısıyla orantılı,
    arada 3 piksel; dış uçlar yuvarlak. Gerekçe MarketTexture.tsx. */
@@ -434,8 +448,8 @@ a.extreme:active { transform:scale(.992); }
 }
 
 @media (prefers-reduced-motion:reduce) {
-  .rbRow, .rbLabel, .extreme, .extremeArrow, .otherTile, .otherName { transition:none; }
-  .extreme:hover .extremeArrow, a.extreme:active, .otherTile:active { transform:none; }
+  .tile, .tileName, .extreme, .extremeArrow, .otherTile, .otherName { transition:none; }
+  .extreme:hover .extremeArrow, a.extreme:active, a.tile:active, .otherTile:active { transform:none; }
 }
 
 /* ÖLÇÜM 10 KASIM 2026 (gerçek sayfa + sahte sağlayıcı, reduced-motion;

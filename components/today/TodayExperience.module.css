@@ -918,13 +918,15 @@
    hatta başlıyor. Değer globals.css'te token değil; ana oturuma
    `--panel-inset` önerisi raporda. Ölçüm (390 / 360, sahte veri):
    başlık sol kenarı 18 → 35, sağ uç 372 → 355 (360: 342 → 325); dört
-   bölüm de kutulu panellerle aynı. */
-@media (max-width:639px) {
-  .storySpotlight, .open, .news { padding-inline:var(--panel-inset); }
-  /* Haber bandının hairline'ı bölümün değil başlık satırının üstünde:
-     çizgi tam genişlikte kalsın diye satır payın dışına uzanır. */
-  .news > .sectionHead { margin-inline:calc(var(--panel-inset) * -1); padding-inline:var(--panel-inset); }
-}
+   bölüm de kutulu panellerle aynı.
+   1 ARALIK 2026: HER GENİŞLİKTE (sahibinin sözü: "bu hizalı olmama ana
+   sayfada da var"). Masaüstünde bu bölümlerin başlığı kolon kenarında
+   (1440'ta x=60), kutulu panellerin metni 81/85'te duruyordu; token artık
+   ≥ 640'ta 21 (globals.css → "PANEL İÇ PAYI"). */
+.storySpotlight, .open, .news { padding-inline:var(--panel-inset); }
+/* Haber bandının hairline'ı bölümün değil başlık satırının üstünde:
+   çizgi tam genişlikte kalsın diye satır payın dışına uzanır. */
+.news > .sectionHead { margin-inline:calc(var(--panel-inset) * -1); padding-inline:var(--panel-inset); }
 
 /* ---- Yatay mod: genişlik var, yükseklik yok ----
    Kırılma noktaları yalnızca GENİŞLİĞE bakıyor ve 1024'ün altında her şey
@@ -990,8 +992,7 @@
 /* TELEFONDA ORTAK İÇ PAY (29 Kasım, Tur 9; sahibinin isteği: "hepsi aynı
    padding'le olmalı"). Kahraman 18, Bugünün Akışı 14 piksel dolgu taşıyordu:
    390'da başlıklar x=37 ve x=33, öteki panellerin metin hattı 35. İkisi de
-   `--panel-inset` (kenar 1 + dolgu 16): üç başlık x=35. */
-@media (max-width:639px) {
-  .hero { padding-inline:calc(var(--panel-inset) - 1px); }
-  .flowPanel { padding-inline:calc(var(--panel-inset) - 1px); }
-}
+   `--panel-inset` (kenar 1 + dolgu 16): üç başlık x=35. 1 Aralık 2026:
+   her genişlikte (masaüstünde 24 → 20; "PANEL İÇ PAYI", globals.css). */
+.hero { padding-inline:calc(var(--panel-inset) - 1px); }
+.flowPanel { padding-inline:calc(var(--panel-inset) - 1px); }

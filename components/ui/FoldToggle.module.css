@@ -12,7 +12,7 @@
    gizleme yalnız katlamanın geçerli olduğu genişlikte yazılıyor, öteki
    genişlikte öğe kendi `display`ini korur. Özgüllük eskisiyle AYNI (0-3-0;
    `:where()` sıfır sayar): katlı satırı açan modül kuralları
-   (`MarketTexture` `.rb > li[data-fold][data-band-open]` 0-3-1,
+   (`MarketTexture` `.rb > li[data-fold][data-band-open]` 0-3-1 — 1 Aralık 2026’da silindi,
    `TechnicalDirectory` süzgeç seçicisi) eskisi gibi kazanır. Kutuyu
    FoldToggle'sız kullanan sayfalar (rehber, mercek, PriceMap) birinci
    kurala düşer: ebeveynleri `.foldNarrow`/`.foldPhone` değil. */

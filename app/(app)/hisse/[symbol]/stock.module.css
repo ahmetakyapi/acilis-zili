@@ -1782,10 +1782,9 @@
    `--panel-inset` 17). Telefonda bölüm başlıkları (Değerleme, Bilançolar,
    Gündem) ve rehber künyesi sayfa oluğunda (x=18) başlıyordu, panellerin
    metni 35'te. Kıl çizgi kenardan kenara kalıyor, yalnız yazı içeri iniyor. */
-@media(max-width:639px) {
-  .chapter > :global(.chapter-heading) { padding-inline:var(--panel-inset, 17px); }
-  .guideHint > p:first-child { padding-inline:var(--panel-inset, 17px); }
-}
+/* 1 Aralık 2026: her genişlikte; bölüm başlığının payı artık globals.css →
+   `.chapter-heading`ta (masaüstünde 21, "PANEL İÇ PAYI"). */
+.guideHint > p:first-child { padding-inline:var(--panel-inset, 17px); }
 
 /* SEYREK VE BOŞ (29 Kasım 2026, Görsel Tur 9b; sahibinin onayı: "kalksın ve
    sadeleşsin"). Yukarıdaki "SEYREK ÖLÇÜDE KATILIM SOLA GEÇER" düzeni

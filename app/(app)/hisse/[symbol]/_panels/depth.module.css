@@ -702,11 +702,11 @@
 .techGrid > :only-child { grid-column:1 / -1; }
 /* Kutusuz Şirket Özeti telefonda panel metninin hattında (gerekçe
    stock.module.css → "İÇ PAY TEK — kalan iki yüzey"). */
-@media (max-width:639px) {
-  /* Kutusuz: kenar çizgisi yok, iç pay kenar dahil ortak değer (17 = panel
-     kenarı 1 + başlık iç payı 16; token ana oturumda `--panel-inset`). */
-  .summaryPanel > .body, .summaryPanel > :first-child { padding-inline:var(--panel-inset, 17px); }
-}
+/* Kutusuz: kenar çizgisi yok, iç pay kenar dahil ortak değer (17 = panel
+   kenarı 1 + başlık iç payı 16; ≥ 640'ta 21). 1 Aralık 2026: her genişlikte
+   (sahibinin sözü: "Şirket Özeti" kolon kenarında, altındaki kartların
+   metni 21 piksel içeride). */
+.summaryPanel > .body, .summaryPanel > :first-child { padding-inline:var(--panel-inset, 17px); }
 /* 380'in altında beş logo (29 Kasım 2026): özet metni panel hattına inince
    (yukarıda) 360'ta değer sütunu 276 pikselin altına düştü, altıncı logo
    ikinci satıra sarıyor ve iki satırın 44'lük alanları kesişiyordu
