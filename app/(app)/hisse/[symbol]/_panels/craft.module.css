@@ -21,7 +21,7 @@
 .maSvg path[data-window="100"] { stroke-dasharray:5 3; }
 .maSvg path[data-window="200"] { stroke-dasharray:1.5 3.5; stroke-width:2; }
 .maDot { position:absolute; right:-4px; width:9px; height:9px; margin-top:-4.5px; border:2px solid var(--premium-surface,var(--surface-solid)); border-radius:999px; background:var(--text-strong); box-sizing:border-box; }
-.maCaption { display:flex; align-items:center; justify-content:space-between; gap:10px; color:var(--text-muted); font-size:12px; line-height:1.4; }
+.maCaption { display:flex; align-items:center; justify-content:space-between; gap:10px; color:var(--text-muted); font-size:13px; line-height:1.4; }
 /* DEĞER ÇİZGİNİN UCUNDA (29 Kasım 2026, Görsel Tur 7; gerekçe
    AveragesChart.tsx). Lejant (`.maLegend`) kalktı; çizimin sağında etiket
    sütunu: kısa çizgi örneği (lejantın işi) + ad + değer. Sütun içeriği
@@ -29,13 +29,13 @@
    çizgilerinin hizasında, dikeyde ortalı. */
 /* Okuma: cümle (14/600, kartın sonucu) ve altında üç fark hapı. */
 .maReading { display:flex; flex-direction:column; gap:8px; padding:2px 0 4px; }
-.maReading > p { margin:0; color:var(--text-strong); font-size:14px; font-weight:600; line-height:1.45; }
+.maReading > p { margin:0; color:var(--text-strong); font-size:15px; font-weight:600; line-height:1.45; }
 .maReading > ul { display:flex; flex-wrap:wrap; gap:6px 14px; margin:0; padding:0; list-style:none; }
-.maReading > ul > li { display:inline-flex; align-items:center; gap:6px; color:var(--text-body); font-size:12px; font-weight:600; }
+.maReading > ul > li { display:inline-flex; align-items:center; gap:6px; color:var(--text-body); font-size:13px; font-weight:600; }
 .maStage { display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:12px; min-height:0; flex:1 1 auto; }
 .maStage > .maPlot { min-width:0; }
 .maEnds { position:relative; min-width:7.6rem; margin:0; padding:0; list-style:none; }
-.maEnds > li { position:absolute; left:0; right:0; display:flex; align-items:center; gap:6px; translate:0 -50%; color:var(--text-muted); font-size:12px; line-height:1.2; white-space:nowrap; }
+.maEnds > li { position:absolute; left:0; right:0; display:flex; align-items:center; gap:6px; translate:0 -50%; color:var(--text-muted); font-size:13px; line-height:1.2; white-space:nowrap; }
 .maEnds > li::before { content:""; flex:none; width:14px; border-top:2px solid var(--text-muted); }
 .maEnds > li[data-window="100"]::before { border-top-style:dashed; }
 .maEnds > li[data-window="200"]::before { border-top-style:dotted; }
@@ -76,6 +76,6 @@ table.emWide td.emLaneCell { width:100%; padding-inline:14px; }
    yarısını ayırıyor; başlığı ekran okuyucuya `colgroup` başlığı. */
 .emLaneBandStrong { background:color-mix(in srgb, var(--text-strong) 15%, transparent); }
 .emSummary tr:first-child > * { border-top:0; }
-table.emWide tr.emDivider > th { padding:14px 0 4px; color:var(--text-muted); font-size:12px; font-weight:600; text-align:left; }
+table.emWide tr.emDivider > th { padding:14px 0 4px; color:var(--text-muted); font-size:13px; font-weight:600; text-align:left; }
 table.emWide tr.emDivider + tr > * { border-top:0; }
 

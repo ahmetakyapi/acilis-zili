@@ -41,8 +41,8 @@
 .block { display: grid; gap: 10px; align-content: start; min-width: 0; }
 .blockHead { display: grid; gap: 8px; min-width: 0; }
 @media (min-width: 640px) { .blockHead { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; } }
-.blockTitle { justify-self: start; color: var(--text-strong); font-size: 14px; font-weight: 700; }
-.empty { color: var(--text-muted); font-size: 13px; }
+.blockTitle { justify-self: start; color: var(--text-strong); font-size: 15px; font-weight: 700; }
+.empty { color: var(--text-muted); font-size: 14px; }
 
 /* SEKTÖR ŞERİDİ — her parça bir sektör, genişliği o sektörün sonuçtaki
    hisse sayısı. Ton markanın yumuşak mavisi (veri), seçili sektör doygun
@@ -115,7 +115,7 @@
   padding: 0 12px;
   border-radius: 999px;
   color: var(--text-body);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   transition: background-color 180ms var(--ease-brand), color 180ms var(--ease-brand);
 }
@@ -156,20 +156,20 @@
    ScreenerCards). */
 .cardLogo.cardLogo { width: 36px; height: 36px; }
 .cardSymbol { display: block; color: var(--text-strong); font-size: 16px; font-weight: 700; line-height: 20px; letter-spacing: -.015em; }
-.cardName { display: block; overflow: hidden; color: var(--text-body); font-size: 13px; line-height: 17px; white-space: nowrap; text-overflow: ellipsis; }
-.cardSector { max-width: 9rem; overflow: hidden; color: var(--text-soft); font-size:12px; font-weight: 600; text-align: right; white-space: nowrap; text-overflow: ellipsis; }
+.cardName { display: block; overflow: hidden; color: var(--text-body); font-size: 14px; line-height: 17px; white-space: nowrap; text-overflow: ellipsis; }
+.cardSector { max-width: 9rem; overflow: hidden; color: var(--text-soft); font-size:13px; font-weight: 600; text-align: right; white-space: nowrap; text-overflow: ellipsis; }
 .cardMain { display: grid; grid-template-columns: auto 1fr; align-items: end; gap: 2px 12px; }
 .cardMain .cardLabel { grid-column: 1 / -1; }
 .cardValue { color: var(--text-strong); font-size: 26px; line-height: 1.1; font-weight: 700; letter-spacing: -0.03em; }
 .cardMain .cardLane { --lane-max: none; margin: 0 0 10px; }
-.cardLabel { display: block; color: var(--text-muted); font-size:12px; font-weight: 600; line-height: 1.3; }
+.cardLabel { display: block; color: var(--text-muted); font-size:13px; font-weight: 600; line-height: 1.3; }
 .cardFigures { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; padding-top: 10px; border-top: 1px solid var(--line-soft); }
 .cardFigures { grid-template-rows: auto auto auto; row-gap: 2px; }
 /* Alt ızgara: iki satıra kırılan künye ("Piyasa Değeri") komşularının
    sayısını aşağı itmesin — sayılar aynı hatta. */
 .cardFigures > span { display: grid; grid-row: span 3; grid-template-rows: subgrid; align-items: end; min-width: 0; }
 .cardFigures > span > .cardLabel { align-self: start; }
-.cardFigures b { color: var(--text-strong); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.cardFigures b { color: var(--text-strong); font-size: 15px; font-weight: 600; white-space: nowrap; }
 /* Büyüme bir değişim: yön rengi (öteki ölçüler seviye, renksiz). */
 .card [data-dir="up"] { color: var(--up); }
 .card [data-dir="down"] { color: var(--down); }

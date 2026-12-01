@@ -7,7 +7,7 @@
 .breadcrumb { display:flex; align-items:center; gap:12px; min-height:28px; }
 .breadcrumb:has(.researchLinks) { flex-wrap:wrap; }
 .researchLinks { display:flex; min-width:0; align-items:center; gap:8px; margin-left:auto; }
-.researchLinks a[data-research] { display:flex; min-height:44px; align-items:center; gap:10px; padding:0 12px; border:1px solid var(--primary-faint); border-radius:10px; background:var(--primary-tint); color:var(--primary-ink); font-size:12px; transition:background .18s var(--ease-brand); }
+.researchLinks a[data-research] { display:flex; min-height:44px; align-items:center; gap:10px; padding:0 12px; border:1px solid var(--primary-faint); border-radius:10px; background:var(--primary-tint); color:var(--primary-ink); font-size:13px; transition:background .18s var(--ease-brand); }
 .researchLinks a[data-research]:hover { background:var(--primary-wash); }
 .researchLinks a[data-research]:focus-visible { outline:2px solid var(--line-focus); outline-offset:3px; }
 .researchLinks strong { color:var(--text-strong); font-weight:600; }
@@ -21,12 +21,12 @@
 @media(max-width:767px) {
  .researchLinks { display:none; }
  .identityChip { display:flex; margin-top:6px; }
- .identityChip a[data-research] { display:inline-flex; min-height:28px; align-items:center; gap:6px; padding:0 10px; border:1px solid var(--primary-faint); border-radius:999px; background:var(--primary-tint); color:var(--primary-ink); font-size:12px; }
+ .identityChip a[data-research] { display:inline-flex; min-height:28px; align-items:center; gap:6px; padding:0 10px; border:1px solid var(--primary-faint); border-radius:999px; background:var(--primary-tint); color:var(--primary-ink); font-size:13px; }
  .identityChip strong { color:var(--text-strong); font-weight:600; }
  .identityChip svg { flex-shrink:0; }
 }
 @media(prefers-reduced-motion:reduce) { .researchLinks a[data-research] { transition:none; } }
-.backLink { display:inline-flex; align-items:center; gap:8px; color:var(--text-muted); font-size:12px; font-weight:600; transition:color .18s var(--ease-brand); }
+.backLink { display:inline-flex; align-items:center; gap:8px; color:var(--text-muted); font-size:13px; font-weight:600; transition:color .18s var(--ease-brand); }
 .backLink:hover { color:var(--primary); }
 /* AYRAÇ ÇİZGİ RENGİNDE DEĞİL. `--line-strong` bir KENARLIK tonu; eğik çizgi
    onunla 1,41 kontrastta kalıyordu (ölçüldü) — ekranda neredeyse yok, bir
@@ -48,9 +48,9 @@
 .stockHeader { display:flex; flex-direction:column; gap:24px; margin-bottom:22px; }
 .identity { display:flex; min-width:0; align-items:center; gap:16px; }
 .companyLogo { display:block; width:66px; height:66px; flex-shrink:0; overflow:hidden; border-radius:16px; background:var(--on-primary); }
-.symbol { color:var(--primary); font-size:12px; font-weight:700; letter-spacing:0; }
+.symbol { color:var(--primary); font-size:13px; font-weight:700; letter-spacing:0; }
 .companyName { color:var(--text-strong); font-size:clamp(24px,2.4vw,36px); line-height:1.13; font-weight:700; letter-spacing:-.055em; text-wrap:balance; }
-.sector { margin-top:7px; color:var(--text-muted); font-size:12px; font-weight:500; }
+.sector { margin-top:7px; color:var(--text-muted); font-size:13px; font-weight:500; }
 .priceBlock { width:100%; }
 .priceLine { display:flex; flex-wrap:wrap; align-items:baseline; gap:12px 18px; }
 .livePrice { color:var(--text-strong); font-size:clamp(40px,4.9vw,72px); line-height:1; letter-spacing:-.055em; }
@@ -67,7 +67,7 @@
    şirketin dizindeki sırası, en büyük şirkete oranını gösteren ince çubuk
    ve en büyük şirketin adı — değeri ölçeğe oturtan bilgi. İki sütun aynı
    tabandan başlıyor, arada kıl çizgi. Gerekçe ProfileCard'da. */
-.about { padding-bottom:18px; border-bottom:1px solid var(--line-soft); color:var(--text-body); font-size:13px; line-height:1.8; }
+.about { padding-bottom:18px; border-bottom:1px solid var(--line-soft); color:var(--text-body); font-size:14px; line-height:1.8; }
 /* (28 Eylül) Satır listesinin kuralları kalktı: liste künye ızgarasına döndü (`.facts`, dosyanın sonu). */
 /* Yıkama degradesi kalktı; kartı bölümün geri kalanından ayıran şey soldaki
    3 piksellik kural ve kenarlığın tonu.
@@ -99,14 +99,14 @@
 /* İki sütunda tek sayıda ölçü: son hücre satırı kaplıyor, yanında boş bir
    yarım hücre kalmıyor. Geniş ekran kuralları aşağıda kendi sayısına göre. */
 .metricsList > div:last-child:nth-child(odd) { grid-column:1 / -1; }
-.metricsList dt { color:var(--text-muted); font-size:12px; }
+.metricsList dt { color:var(--text-muted); font-size:13px; }
 .metricsList dd { color:var(--text-strong); font-size:clamp(18px,1.85vw,27px); font-weight:600; letter-spacing:-.045em; line-height:1.2; }
 .analystPanel { display:flex; flex-direction:column; border-radius:22px; background:var(--premium-surface,var(--surface-solid)); }
 .consensus { position:relative; display:grid; place-items:center; margin:0 auto 5px; width:166px; aspect-ratio:1; }
 .consensusRing { position:absolute; inset:0; width:100%; height:100%; transform:rotate(0deg); }
 .consensusValue { display:flex; flex-direction:column; align-items:center; gap:5px; }
 .consensusValue strong { color:var(--text-strong); font-size:33px; font-weight:600; letter-spacing:-.065em; line-height:1; }
-.consensusValue span { color:var(--text-muted); font-size:12px; }
+.consensusValue span { color:var(--text-muted); font-size:13px; }
 .earningsPanel { border-radius:22px; background:var(--premium-surface,var(--surface-solid)); }
 .earningsPanel > div:first-child { padding-top:24px; padding-bottom:22px; }
 .earningsPanel thead { background:var(--surface-sunken); }
@@ -177,12 +177,12 @@
   .livePrice { font-size:46px; }
   .priceLine { gap:10px 14px; }
   .priceChange { gap:6px; }
-  .priceChange > span { font-size:12px; }
+  .priceChange > span { font-size:13px; }
   .chapter { padding-top:6px; gap:14px; }
   .metricsList dd { font-size:25px; }
   .peersPanel { --fold-inset:16px; }
   .newsInner { gap:14px; }
-  .newsInner > span:first-child > span:first-child { font-size:14px; }
+  .newsInner > span:first-child > span:first-child { font-size:15px; }
   .newsLink { padding:12px 16px; }
   .newsImage { height:56px; width:56px; }
   .earningsPanel tbody td { padding-top:16px; padding-bottom:16px; }
@@ -235,7 +235,7 @@
 .companyOverview .profilePanel { flex:initial; }
 .companyOverview .profilePanel > div:first-child { padding-top:17px; padding-bottom:8px; }
 .companyOverview .profileBody { flex:initial; padding:0 var(--inset) 14px; }
-.companyOverview .about { padding-bottom:12px; font-size:12px; line-height:1.7; }
+.companyOverview .about { padding-bottom:12px; font-size:13px; line-height:1.7; }
 /* (28 Eylül) Satır listesinin kuralları kalktı: liste künye ızgarasına döndü (`.facts`, dosyanın sonu). */
 .chartSkeleton { width:100%; height:calc(var(--price-chart-height) + 145px); }
 /* Menünün gölgesi kalktı; yapışınca arkasında başlıkla aynı tonda bir bant
@@ -255,7 +255,7 @@
    Telefonda ray tam genişlikte kalır: dört sekme 390'da yatay kayıyor ve
    kenar solması genişliğe bağlı. Dokunma yüksekliği 42 (değişmedi). */
 .chapterNav { padding:4px; border-color:var(--line-soft); border-radius:14px; background:var(--surface-sunken); box-shadow:var(--shadow-well); }
-.chapterNav a { color:var(--text-muted); font-size:13px; font-weight:600; letter-spacing:-.005em; }
+.chapterNav a { color:var(--text-muted); font-size:14px; font-weight:600; letter-spacing:-.005em; }
 .chapterNav a[aria-current="location"] { color:var(--text-strong); }
 .chapterNav a > span[aria-hidden="true"] { border-color:var(--line); background:var(--premium-surface,var(--surface-solid)); box-shadow:var(--shadow-raised); }
 /* TELEFONDA DÖRT SEKME SIĞAR (28 Kasım 2026, Görsel Tur 5). 390'da şerit
@@ -322,7 +322,7 @@
 @media(max-width:359px) {
  .companyOverview .livePrice { font-size:34px; }
  .companyOverview .companyName { font-size:21px; }
- .companyOverview .priceChange > span { font-size:12px; }
+ .companyOverview .priceChange > span { font-size:13px; }
 }
 
 /* The upcoming report is a horizontal briefing in its earnings chapter,
@@ -389,7 +389,7 @@
    kolonun dibi yine aynı hatta (2549 / 2549). 390'da hücre 110–127. */
 .metricsList > div { padding:9px 10px 9px 0; gap:4px; justify-content:flex-start; }
 .metricsList > div:nth-child(even) { padding-left:14px; }
-.metricsList dt { font-size:12px; line-height:1.4; }
+.metricsList dt { font-size:13px; line-height:1.4; }
 .fundamentalsGrid .metricsList dd { font-size:22px; letter-spacing:-.035em; }
 .metricsSkeleton { height:340px; margin:0 18px 16px; }
 .averagesPanel { background:var(--premium-surface,var(--surface-solid)); }
@@ -399,7 +399,7 @@
    kesin değerler altındaki listede. */
 /* Fiyat noktası veri, etkileşim değil (25 Ekim son düzeltme, renk
    kararı): nötr mürekkep; PriceRail'in `--rail-live` kancası. */
-.cardNote { margin-top:10px; padding-top:9px; border-top:1px solid var(--line-soft); font-size:12px; line-height:1.65; color:var(--text-muted); }
+.cardNote { margin-top:10px; padding-top:9px; border-top:1px solid var(--line-soft); font-size:13px; line-height:1.65; color:var(--text-muted); }
 /* Yeşil yıkama KOŞULSUZDU: "Sat" ağırlıklı bir hissede de kart yeşil
    açılıyordu. Renk yalnızca yön söyler; burada söyleyecek bir yön yok. */
 .fundamentalsGrid .analystPanel { grid-column:auto; background:var(--premium-surface,var(--surface-solid)); }
@@ -411,23 +411,23 @@
 .fundamentalsGrid .analystDistribution { grid-row:auto; margin:0; }
 .analystRow { display:flex; align-items:center; gap:8px; padding:4px 0; border-bottom:1px solid var(--line-soft); }
 .analystRow:last-child { border-bottom:0; }
-.analystRow dt { font-size:12px; line-height:1.5; }
-.analystRow dd { font-size:12px; line-height:1.5; }
+.analystRow dt { font-size:13px; line-height:1.5; }
+.analystRow dd { font-size:13px; line-height:1.5; }
 /* ORTALAMA HEDEF FİYAT ŞERİDİ (30 Eylül, gerekçe AnalystCard.tsx). Dağılımın
    altında kıl çizgiyle ayrılmış tek satır: etiket solda, fiyat ve potansiyel
    sağda aynı taban çizgisinde; künye altında. Kutu değil, satır — kart
    içinde yeni bir yüzey açılmıyor (CLAUDE.md ekran düzeni 6). */
 .analystTarget { margin-top:12px; padding-top:10px; border-top:1px solid var(--line-soft); }
 .analystTargetLine { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px; }
-.analystTargetLabel { margin-right:auto; font-size:12px; font-weight:600; color:var(--text-strong); }
+.analystTargetLabel { margin-right:auto; font-size:13px; font-weight:600; color:var(--text-strong); }
 .analystTargetLine strong { font-size:17px; font-weight:700; letter-spacing:-.02em; color:var(--text-strong); }
-.analystTargetUpside { display:inline-flex; align-items:baseline; gap:4px; font-size:13px; font-weight:600; }
-.analystTargetUpside small { font-size:12px; font-weight:600; color:var(--text-muted); }
-.analystTargetMeta { margin-top:4px; font-size:12px; line-height:1.45; color:var(--text-muted); }
+.analystTargetUpside { display:inline-flex; align-items:baseline; gap:4px; font-size:14px; font-weight:600; }
+.analystTargetUpside small { font-size:13px; font-weight:600; color:var(--text-muted); }
+.analystTargetMeta { margin-top:4px; font-size:13px; line-height:1.45; color:var(--text-muted); }
 .analystTargetMeta a { color:var(--primary-ink); }
 .analystTargetMeta a:hover { color:var(--primary-hover); }
 .analystExplanation { margin-top:10px; border-top:1px solid var(--line-soft); }
-.analystExplanation summary { display:flex; justify-content:space-between; align-items:center; gap:10px; min-height:32px; list-style:none; cursor:pointer; font-size:12px; color:var(--text-muted); }
+.analystExplanation summary { display:flex; justify-content:space-between; align-items:center; gap:10px; min-height:32px; list-style:none; cursor:pointer; font-size:13px; color:var(--text-muted); }
 .analystExplanation summary::-webkit-details-marker { display:none; }
 .analystExplanation summary > .analystSummaryLabel { margin-right:auto; }
 .analystExplanation summary > .analystToggle { color:var(--primary); font-size:17px; transition:transform .18s var(--ease-brand); }
@@ -435,7 +435,7 @@
 .fundamentalsGrid .analystPanel .cardNote { margin:0 0 12px; padding:0; border:0; }
 /* Künye açıklama satırının içinde, "+"nın solunda: ayrı bir dip satırı ve
    ikinci bir ayraç yok. */
-.analystExplanation summary > .analystStamp { font-size:12px; font-weight:500; color:var(--text-muted); white-space:nowrap; }
+.analystExplanation summary > .analystStamp { font-size:13px; font-weight:500; color:var(--text-muted); white-space:nowrap; }
 /* Profil künyesi başlığın sağında: satır sıkışırsa başlıkla alt satıra
    iner (PanelHeader öğe arasından kırıyor), kendi içinde bölünmez. */
 .headerStamp { margin:0; white-space:nowrap; }
@@ -448,13 +448,13 @@
    ComplianceCard.tsx); eski ara kutunun 7 piksellik aralığı değerin üst
    boşluğu. Ölçüldü (390 ve 1440, önce canlı, sonra yerelde): değer terimin
    37, çubuk değerin 38, ölçek değerin 51 piksel altında — iki ölçüm aynı. */
-.complianceRatio > dt { min-height:30px; font-size:12px; line-height:1.4; }
+.complianceRatio > dt { min-height:30px; font-size:13px; line-height:1.4; }
 .complianceValue { margin-top:7px; font-size:22px; line-height:1.2; letter-spacing:-.035em; }
 /* 10 Kasım: 7 → 5 piksel (sayfanın tek şerit kalınlığı), uçlar yuvarlak. */
 .complianceTrack { position:relative; height:5px; margin-top:13px; border-radius:999px; background:var(--line-soft); }
 .complianceTrack::after { content:""; position:absolute; right:0; top:-4px; height:13px; width:1px; background:var(--text-muted); }
 .complianceTrack > div { border-radius:999px; }
-.complianceScale { display:flex; justify-content:space-between; gap:5px; margin-top:6px; color:var(--text-muted); font-size:12px; }
+.complianceScale { display:flex; justify-content:space-between; gap:5px; margin-top:6px; color:var(--text-muted); font-size:13px; }
 .complianceScale b { font-weight:500; }
 .complianceBody > details { margin-top:12px; padding-top:4px; }
 @media(min-width:768px) {
@@ -491,8 +491,8 @@
  .fundamentalsGrid .consensus { width:84px; }
  .fundamentalsGrid .consensusValue strong { font-size:23px; }
  .analystRow { gap:4px; }
- .analystRow dt { font-size:12px; gap:5px; }
- .analystRow dd { font-size:12px; width:23px; }
+ .analystRow dt { font-size:13px; gap:5px; }
+ .analystRow dd { font-size:13px; width:23px; }
  .analystRow dd:last-child { width:30px; }
  .complianceRatios { gap:12px; }
  .complianceRatio + .complianceRatio { padding-left:12px; }
@@ -578,7 +578,7 @@
 .navLead { display:inline-flex; min-width:0; height:24px; align-items:center; gap:8px; white-space:nowrap; }
 .navLeadLogo { display:block; width:22px; height:22px; flex-shrink:0; overflow:hidden; border-radius:6px; background:var(--on-primary); }
 .navLeadLogo img { width:100%; height:100%; object-fit:contain; }
-.navLeadSymbol { color:var(--text-strong); font-size:13px; font-weight:700; }
+.navLeadSymbol { color:var(--text-strong); font-size:14px; font-weight:700; }
 @media(max-width:639px) {
  .navLeadSymbol, .navLeadPill { display:none; }
 }
@@ -593,7 +593,7 @@
 
 /* Profilin 52 hafta satırı — satırlarla aynı hairline ve aynı künye ölçüsü. */
 .profileBand { padding:10px 0 2px; border-top:1px solid var(--line-soft); }
-.profileBandLabel { color:var(--text-muted); font-size:12px; font-weight:500; }
+.profileBandLabel { color:var(--text-muted); font-size:13px; font-weight:500; }
 
 /* Başlık iskeletinin fiyat satırı: `livePrice` ile aynı punto, yüksekliği
    1em (satır yüksekliği 1) — gerekçe HeaderSkeleton'da. */
@@ -619,7 +619,7 @@
    satırda kalıyor (iki satıra kırılıyordu), çizim 120 piksele iniyor. */
 .identityChip a[data-research] { flex:none; white-space:nowrap; }
 @media(max-width:359px) {
- .identityChip a[data-research] { padding:0 8px; font-size:12px; }
+ .identityChip a[data-research] { padding:0 8px; font-size:13px; }
  .companyOverview .chartPanel { --price-chart-height:120px; padding-top:12px; }
  .companyOverview .stockHeader { gap:8px; }
  /* 19 punto: "Taiwan Semiconductor Manufacturing Co Ltd" 21'de üç satırdı. */
@@ -649,8 +649,8 @@
    piksel. Satırın ikonu 26'lık karo. Yukarıdaki eski kurallar karar
    kaydı olarak yerinde, bu blok onları eziyor. */
 /* (28 Eylül) Satır listesinin kuralları kalktı: liste künye ızgarasına döndü (`.facts`, dosyanın sonu). */
-.profileBandLabel { font-size:12px; font-weight:600; color:var(--text-body); }
-.companyOverview .about { font-size:13px; line-height:1.75; }
+.profileBandLabel { font-size:13px; font-weight:600; color:var(--text-body); }
+.companyOverview .about { font-size:14px; line-height:1.75; }
 /* LOGO BİR KADEME BÜYÜK (26 Eylül): 48 → 56, telefonda 44 → 50. Kimlik
    satırı logoyla açılıyor; 48'de adın iki satırlık yüksekliğinin
    altında kalıyordu. */
@@ -683,7 +683,7 @@
   border-radius:7px;
   background:var(--primary-wash);
   color:var(--primary-ink);
-  font-size:12px;
+  font-size:13px;
   letter-spacing:0;
 }
 .identityMeta > :last-child:not(.symbol) { margin-left:auto; }
@@ -707,7 +707,7 @@
     gap:7px;
     padding:0 14px 0 11px;
     border-radius:999px;
-    font-size:13px;
+    font-size:14px;
     font-weight:600;
     white-space:nowrap;
   }
@@ -732,7 +732,7 @@
   gap:6px;
   margin-top:10px;
   color:var(--text-body);
-  font-size:12px;
+  font-size:13px;
   line-height:1.4;
 }
 .sector > svg { flex:none; color:var(--primary-ink); }
@@ -802,7 +802,7 @@
   .companyOverview .identity { gap:11px; }
   .companyOverview .companyLogo { width:56px; height:56px; border-radius:15px; }
   .companyOverview .companyName { font-size:25px; }
-  .companyOverview .sector { font-size:12px; }
+  .companyOverview .sector { font-size:13px; }
   .companyFallback { font-size:18px; }
   /* Şeritte araştırma çipi de tek satır: sarması şeridi iki satıra çıkarırdı (25 Ekim). */
 }
@@ -824,7 +824,7 @@
 .backLink:hover { border-color:var(--primary-faint); color:var(--primary-ink); }
 .backLink:hover > svg { translate:-3px 0; }
 .breadcrumb > .numeral { padding:3px 8px; border-radius:7px; background:var(--surface-sunken); letter-spacing:0; }
-.researchLinks a[data-research] { min-height:40px; border-radius:999px; padding:0 6px 0 16px; font-size:12px; }
+.researchLinks a[data-research] { min-height:40px; border-radius:999px; padding:0 6px 0 16px; font-size:13px; }
 .researchLinks a[data-research] > svg { box-sizing:content-box; padding:6px; border-radius:50%; background:var(--primary); color:var(--on-primary); transition:translate .18s var(--ease-brand); }
 .researchLinks a[data-research]:hover > svg { translate:2px -2px; }
 @media(prefers-reduced-motion:reduce) { .backLink > svg, .researchLinks a[data-research] > svg { transition:none; } }
@@ -849,7 +849,7 @@
 .companyOverview .livePrice { font-size:clamp(44px,4.5vw,64px); letter-spacing:-.06em; font-weight:700; }
 .companyOverview .priceLine { align-items:flex-end; gap:10px 18px; }
 .companyOverview .priceChange { flex-direction:column; align-items:flex-start; gap:2px; padding-bottom:.1em; font-size:clamp(44px,4.5vw,64px); }
-.companyOverview .priceChange > * { font-size:13px; line-height:1.2; }
+.companyOverview .priceChange > * { font-size:14px; line-height:1.2; }
 .companyOverview .priceChange > span:first-child { padding:5px 11px; font-size:15px; font-weight:600; }
 .companyOverview .priceBlock { padding-top:20px; }
 
@@ -866,18 +866,18 @@
 .fact:last-child:nth-child(odd) { grid-column:1 / -1; }
 /* Etiket 12,5 piksel GÖVDE tonunda, soluk değil: 26 Eylül'deki "okunamıyor"
    bildiriminin kuralı (yukarıdaki OKUNUR PROFİL) ızgarada da geçerli. */
-.fact > dd { color:var(--text-strong); font-size:14px; font-weight:600; line-height:1.35; letter-spacing:-.01em; overflow-wrap:anywhere; }
+.fact > dd { color:var(--text-strong); font-size:15px; font-weight:600; line-height:1.35; letter-spacing:-.01em; overflow-wrap:anywhere; }
 .fact > dd a { min-height:0; }
 .companyOverview .about { padding-bottom:10px; border-bottom:0; }
 
 /* PROFİL — 52 HAFTA. Başlıkta konum rozeti, rayın altında iki uç. */
 .profileBand { padding:11px 0 0; border-top:1px solid var(--line-soft); }
 .bandHead { display:flex; align-items:center; justify-content:space-between; gap:12px; }
-.bandPosition { padding:3px 9px; border-radius:999px; background:var(--primary-wash); color:var(--primary-ink); font-size:12px; font-weight:600; white-space:nowrap; }
+.bandPosition { padding:3px 9px; border-radius:999px; background:var(--primary-wash); color:var(--primary-ink); font-size:13px; font-weight:600; white-space:nowrap; }
 .bandEnds { display:flex; justify-content:space-between; gap:12px; margin-top:4px; }
 .bandEnds > div { display:flex; align-items:baseline; gap:6px; }
 .bandEnds > div:last-child { flex-direction:row-reverse; }
-.bandEnds dt { color:var(--text-body); font-size:12px; font-weight:600; }
+.bandEnds dt { color:var(--text-body); font-size:13px; font-weight:600; }
 .bandEnds dd { color:var(--text-strong); font-size:13.5px; font-weight:600; }
 
 /* İLK EKRAN GİRİŞİ — yalnızca dönüşüm, saydamlık yok (LCP adayı olabilen
@@ -908,7 +908,7 @@
 @media(max-width:639px) {
   .companyOverview .livePrice { font-size:44px; }
   .companyOverview .priceChange { font-size:44px; }
-  .companyOverview .priceChange > span:first-child { font-size:14px; padding:4px 10px; }
+  .companyOverview .priceChange > span:first-child { font-size:15px; padding:4px 10px; }
 }
 @media(max-width:479px) {
   .companyOverview .companyLogo { width:56px; height:56px; border-radius:15px; }
@@ -980,14 +980,14 @@
 .capFigures { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; margin:0; }
 .capFigures[data-has-rank] { grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); }
 .capFigures > div { display:flex; min-width:0; flex-direction:column; gap:3px; }
-.capFigures dt { color:var(--text-body); font-size:12px; font-weight:600; }
+.capFigures dt { color:var(--text-body); font-size:13px; font-weight:600; }
 .capBig { color:var(--text-strong); font-size:clamp(30px,2.6vw,38px); font-weight:700; line-height:1.05; letter-spacing:-.05em; white-space:nowrap; }
-.capNote { color:var(--text-muted); font-size:12px; font-weight:500; line-height:1.35; }
+.capNote { color:var(--text-muted); font-size:13px; font-weight:500; line-height:1.35; }
 .capRankCell { padding-left:16px; border-left:1px solid var(--line-soft); }
 .capScale { display:flex; flex-direction:column; gap:6px; }
 .capTrack { position:relative; display:block; height:5px; border-radius:3px; background:var(--rail-track); overflow:hidden; }
 .capTrack > i { position:absolute; inset-block:0; left:0; border-radius:3px; background:var(--primary); transform-origin:left center; }
-.capEnds { display:flex; justify-content:space-between; gap:12px; color:var(--text-body); font-size:12px; font-weight:600; }
+.capEnds { display:flex; justify-content:space-between; gap:12px; color:var(--text-body); font-size:13px; font-weight:600; }
 .capSelf { display:inline-flex; align-items:center; gap:6px; color:var(--primary-ink); }
 .capSelf::before { content:""; width:8px; height:8px; border-radius:999px; background:var(--primary); }
 
@@ -1034,7 +1034,7 @@
      ile kabın çizgi rengi; hücre dolgusu `--panel-fixed` (opak — `--surface-solid` koyu temada saydam ve çizgi rengi hücrenin içinden okunurdu). */
 .capHero { gap:16px; padding-block:18px 16px; }
 .capBig { font-size:clamp(34px,3vw,44px); font-weight:700; letter-spacing:-.055em; }
-.capFigures dt { color:var(--text-muted); font-size:12px; font-weight:600; letter-spacing:.01em; }
+.capFigures dt { color:var(--text-muted); font-size:13px; font-weight:600; letter-spacing:.01em; }
 .capFigures > div { gap:4px; }
 
 .capScale { gap:8px; }
@@ -1080,7 +1080,7 @@
 .capScale { container-type:inline-size; }
 .capLadderNames { display:none; gap:10px; margin-top:-2px; }
 .capLadderNames > .capLadderRun { gap:3px; }
-.capLadderNames b { flex:1 1 0; min-width:0; overflow:visible; color:var(--text-muted); font-size:12px; font-weight:600; letter-spacing:-.01em; text-align:center; white-space:nowrap; }
+.capLadderNames b { flex:1 1 0; min-width:0; overflow:visible; color:var(--text-muted); font-size:13px; font-weight:600; letter-spacing:-.01em; text-align:center; white-space:nowrap; }
 .capLadderNames b[data-self] { color:var(--primary-ink); font-weight:700; }
 @container (min-width:380px) {
   .capLadderNames { display:flex; }
@@ -1100,13 +1100,13 @@
 /* YAKIN PLAN: komşu kesimi kendi ölçeğinde; zemini bir kademe koyu ton,
    üst kenarında büyütme oranı. Ölçek kırılması böylece gözle de ayrı. */
 .capLadder .capLadderRun[data-lens] { position:relative; padding:14px 4px 0; border-radius:8px 8px 0 0; background:var(--surface-sunken); }
-.capLadder .capLadderRun[data-lens]::after { content:attr(data-lens); position:absolute; top:2px; right:6px; color:var(--text-muted); font-size:12px; font-weight:700; letter-spacing:.02em; line-height:1; white-space:nowrap; }
+.capLadder .capLadderRun[data-lens]::after { content:attr(data-lens); position:absolute; top:2px; right:6px; color:var(--text-muted); font-size:13px; font-weight:700; letter-spacing:.02em; line-height:1; white-space:nowrap; }
 .capLadderNames .capLadderRun[data-lens-names] { padding-inline:4px; }
 .capLadder { height:60px; }
 
 /* KOMŞULAR: bir üst ve bir alt, farklarıyla; işaret oku CSS'te
    (metin "Önde / Geride" diyor, ok yalnızca yön). */
-.capNeighbours { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 12px; padding-top:9px; border-top:1px dashed var(--line); color:var(--text-body); font-size:12px; font-weight:600; }
+.capNeighbours { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 12px; padding-top:9px; border-top:1px dashed var(--line); color:var(--text-body); font-size:13px; font-weight:600; }
 .capNeighbours > span { display:inline-flex; align-items:center; gap:5px; white-space:nowrap; }
 .capNeighbours > span::before { content:""; width:0; height:0; border-inline:4px solid transparent; }
 .capNeighbours > [data-dir="above"]::before { border-bottom:5px solid var(--text-muted); }
@@ -1116,12 +1116,12 @@
 /* 52 HAFTA: uçların altında uzaklık, uçla aynı hizada. Seçici `.bandEnds dd`
    (değer, güçlü ton) kadar özgül olmalı, yoksa künye değer gibi basılıyor. */
 .bandEnds > div { flex-wrap:wrap; column-gap:6px; row-gap:1px; }
-.bandEnds .bandDistance { flex-basis:100%; color:var(--text-muted); font-size:12px; font-weight:600; }
+.bandEnds .bandDistance { flex-basis:100%; color:var(--text-muted); font-size:13px; font-weight:600; }
 .bandEnds > div:last-child .bandDistance { text-align:right; }
 
 @media(max-width:639px) {
   .capLadder { height:52px; }
-  .capNeighbours { font-size:12px; }
+  .capNeighbours { font-size:13px; }
 }
 
 /* ---- İLK EKRANA OTURAN KAPAK (15 Ekim) — gerekçe _panels/Week52Band.tsx ----
@@ -1224,7 +1224,7 @@
 .companyOverview .companyLogo { width:52px; height:52px; border-radius:14px; }
 .companyOverview .companyName { font-size:clamp(22px,1.95vw,28px); line-height:1.1; letter-spacing:-.04em; font-weight:700; }
 .identitySub { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; margin-top:5px; }
-.identitySub .symbol { display:inline-flex; align-items:center; min-height:22px; padding:1px 7px; border-radius:6px; background:var(--primary-wash); color:var(--primary-ink); font-size:12px; font-weight:700; letter-spacing:0; }
+.identitySub .symbol { display:inline-flex; align-items:center; min-height:22px; padding:1px 7px; border-radius:6px; background:var(--primary-wash); color:var(--primary-ink); font-size:13px; font-weight:700; letter-spacing:0; }
 .companyOverview .identitySub .sector { display:inline-flex; margin:0; }
 .companyOverview .identityMeta { margin:0; }
 .companyOverview .identityMeta > :last-child:not(.symbol) { margin-left:0; }
@@ -1244,7 +1244,7 @@
    kalıyor, aralığı 20 → 12. */
 .companyOverview .priceBlock { padding-top:12px; }
 .companyOverview .livePrice, .companyOverview .priceChange { font-size:clamp(36px,3.2vw,46px); }
-.companyOverview .priceChange > span:first-child { padding:4px 10px; font-size:14px; }
+.companyOverview .priceChange > span:first-child { padding:4px 10px; font-size:15px; }
 @media(min-width:1100px) {
   .companyOverview .priceBlockWithBand { grid-template-columns:minmax(0,1fr) minmax(240px,320px); }
   .companyOverview .headerBand { padding:8px 12px; border-radius:14px; }
@@ -1339,11 +1339,11 @@
    ========================================================================== */
 .companyOverview .priceLine { align-items:flex-end; gap:6px 16px; }
 .priceAside { display:flex; min-width:0; flex-direction:column; align-items:flex-start; gap:4px; padding-bottom:2px; }
-.companyOverview .priceChange { flex-direction:row; align-items:center; gap:8px; padding:0; font-size:14px; }
-.companyOverview .priceChange > * { font-size:14px; line-height:1.2; }
-.companyOverview .priceChange > span:first-child { padding:3px 9px; font-size:14px; font-weight:600; }
+.companyOverview .priceChange { flex-direction:row; align-items:center; gap:8px; padding:0; font-size:15px; }
+.companyOverview .priceChange > * { font-size:15px; line-height:1.2; }
+.companyOverview .priceChange > span:first-child { padding:3px 9px; font-size:15px; font-weight:600; }
 .companyOverview .priceChange > span:last-child { font-weight:600; }
-.sessionLine { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; min-height:22px; margin:0; color:var(--text-muted); font-size:12px; line-height:1.3; }
+.sessionLine { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; min-height:22px; margin:0; color:var(--text-muted); font-size:13px; line-height:1.3; }
 .prevClose { white-space:nowrap; }
 .prevClose > b { color:var(--text-body); font-weight:600; }
 .sessionSkeleton { display:none; }
@@ -1366,7 +1366,7 @@
 @media(max-width:767px), (min-width:1100px) and (max-width:1399px) {
   .priceAside { display:contents; }
   .companyOverview .priceChange { padding-bottom:5px; }
-  .companyOverview .priceChange > span:first-child { padding:3px 9px; font-size:14px; }
+  .companyOverview .priceChange > span:first-child { padding:3px 9px; font-size:15px; }
   .sessionLine { flex-basis:100%; }
   .sessionSkeleton { display:block; flex-basis:100%; height:22px; }
 }
@@ -1388,7 +1388,7 @@
    im en koyu mürekkep ve zemin renginde halka. Mavi yok: konum bir ölçü. */
 .band52 { min-width:0; }
 .bandHead { align-items:baseline; }
-.bandPosition { padding:0; border:0; border-radius:0; background:none; color:var(--text-strong); font-size:12px; font-weight:600; }
+.bandPosition { padding:0; border:0; border-radius:0; background:none; color:var(--text-strong); font-size:13px; font-weight:600; }
 .bandBody { margin-top:7px; }
 .bandBody[data-drawn] { display:grid; grid-template-columns:auto minmax(48px,1fr) auto; align-items:center; column-gap:12px; row-gap:3px; }
 .bandBody[data-drawn] .bandEnds, .bandBody[data-drawn] .bandEnds > div { display:contents; }
@@ -1666,7 +1666,7 @@
    dış bağlantı oku). Dönem etiketi güçlü, öncesi künye tonunda. Dokunma
    alanı `tap-44` ile 44. Ekranın birincil eylemi sağ kolonun mavi
    butonu olarak kalıyor (11 Ekim kararı; rengine dokunulmadı). */
-.researchLinks a[data-research], .identityChip a[data-research] { min-height:36px; gap:6px; padding:0 11px 0 12px; border:1px solid var(--line); border-radius:999px; background:var(--surface-sunken); color:var(--text-muted); font-size:12px; font-weight:600; transition:background-color .18s var(--ease-brand), border-color .18s var(--ease-brand), color .18s var(--ease-brand); }
+.researchLinks a[data-research], .identityChip a[data-research] { min-height:36px; gap:6px; padding:0 11px 0 12px; border:1px solid var(--line); border-radius:999px; background:var(--surface-sunken); color:var(--text-muted); font-size:13px; font-weight:600; transition:background-color .18s var(--ease-brand), border-color .18s var(--ease-brand), color .18s var(--ease-brand); }
 .researchLinks a[data-research]:hover, .identityChip a[data-research]:hover { border-color:var(--primary-faint); background:var(--primary-tint); color:var(--primary-ink); }
 .researchLinks a[data-research] > svg, .identityChip a[data-research] > svg { box-sizing:border-box; padding:0; border-radius:0; background:none; color:var(--text-muted); transition:translate .2s var(--ease-brand); }
 .researchLinks a[data-research]:hover > svg, .identityChip a[data-research]:hover > svg { translate:2px -2px; color:var(--primary-ink); }

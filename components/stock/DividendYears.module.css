@@ -14,8 +14,8 @@
 .row + .row { border-top:1px solid var(--line-soft); }
 .row dt { display:flex; min-width:0; flex-direction:column; gap:1px; }
 .year { color:var(--text-strong); font-size:var(--text-read); font-weight:700; letter-spacing:-.01em; }
-.year small { margin-left:6px; color:var(--text-muted); font-size:12px; font-weight:400; letter-spacing:0; }
-.count { color:var(--text-muted); font-size:12px; }
+.year small { margin-left:6px; color:var(--text-muted); font-size:13px; font-weight:400; letter-spacing:0; }
+.count { color:var(--text-muted); font-size:13px; }
 .row dd { display:contents; }
 .lane { --bar-h:12px; min-width:0; }
 .amount { color:var(--text-strong); font-size:16px; font-weight:700; letter-spacing:-.03em; text-align:right; white-space:nowrap; }

@@ -53,9 +53,9 @@
 .option[data-choice="miss"] .optionIcon { background:color-mix(in srgb, var(--down) 14%, transparent); color:var(--down); }
 .optionText { display:flex; flex-direction:column; gap:2px; min-width:0; }
 .optionLabel { font-size:16px; font-weight:700; line-height:1.2; letter-spacing:-.01em; color:var(--text-strong); }
-.optionHint { font-size:12px; line-height:1.35; color:var(--text-muted); }
+.optionHint { font-size:13px; line-height:1.35; color:var(--text-muted); }
 /* Girişsiz kartın sağ ucu: eylemin adı, etkileşim mavisi. */
-.optionCta { display:inline-flex; align-items:center; gap:5px; font-size:13px; font-weight:700; color:var(--primary-ink); white-space:nowrap; }
+.optionCta { display:inline-flex; align-items:center; gap:5px; font-size:14px; font-weight:700; color:var(--primary-ink); white-space:nowrap; }
 .optionCheck { display:grid; place-items:center; width:22px; height:22px; border-radius:999px; border:1.5px solid var(--line-strong); color:transparent; transition:border-color .2s var(--ease-brand), background-color .2s var(--ease-brand); }
 /* ONAY İŞARETİ YAYLANIR — yaylı eğrinin izinli olduğu yer: tek küçük öğenin
    geri bildirimi (`.claude/rules/arayuz.md` → Eğri). Kart ve halka
@@ -76,7 +76,7 @@
    AskStock'un giriş düğmesiyle aynı) — burada ayrı stil YOK. */
 
 .status, .mine { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; font-size:var(--text-small); color:var(--text-body); }
-.card .status, .card .mine { font-size:12px; gap:2px 8px; }
+.card .status, .card .mine { font-size:13px; gap:2px 8px; }
 .statusLabel { color:var(--text-muted); }
 .outcome { font-weight:700; }
 .hit { display:inline-flex; align-items:center; gap:4px; font-weight:600; }
@@ -93,12 +93,12 @@
 .missBar { right:50%; border-radius:999px 0 0 999px; background:var(--down); }
 .beatBar { left:50%; border-radius:0 999px 999px 0; background:var(--up); }
 .zero { position:absolute; left:50%; top:0; width:1px; height:11px; margin-left:-.5px; background:var(--line-strong); }
-.legend { display:flex; align-items:baseline; justify-content:space-between; gap:2px 12px; font-size:12px; color:var(--text-body); }
-.card .legend { font-size:12px; gap:2px 8px; }
+.legend { display:flex; align-items:baseline; justify-content:space-between; gap:2px 12px; font-size:13px; color:var(--text-body); }
+.card .legend { font-size:13px; gap:2px 8px; }
 .count { color:var(--text-muted); }
 
-.meta { font-size:12px; line-height:1.5; color:var(--text-muted); }
-.error { font-size:12px; line-height:1.5; color:var(--down); }
+.meta { font-size:13px; line-height:1.5; color:var(--text-muted); }
+.error { font-size:13px; line-height:1.5; color:var(--down); }
 
 @media(prefers-reduced-motion:reduce) { .option { transition:none; } }
 
@@ -114,7 +114,7 @@
    kartı 1440'ta 524 × 68, 390'da 320 × 68–80; girişsiz kartta sağ uç "Giriş
    Yap →" (önce boş 22 piksellik halka). */
 .panel .status { flex-direction:column; align-items:flex-start; gap:2px; }
-.panel .status > .statusLabel { font-size:12px; font-weight:600; }
+.panel .status > .statusLabel { font-size:13px; font-weight:600; }
 .panel .status > :last-child { font-size:20px; font-weight:700; letter-spacing:-.02em; line-height:1.2; }
 .panel .status > :last-child:not(.up):not(.down) { color:var(--text-strong); }
 
@@ -124,7 +124,7 @@
    gölge merdiveni). Yön yalnız okun renginde; seçim etkileşim mavisinde.
    Ölçüm EarningsCalendar.module.css sonunda ("KOMPAKT GÜN"). */
 .cardLine { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; min-width:0; }
-.prompt { font-size:12px; font-weight:600; color:var(--text-muted); white-space:nowrap; }
+.prompt { font-size:13px; font-weight:600; color:var(--text-muted); white-space:nowrap; }
 .segment {
   display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); flex:1 1 auto; gap:2px;
   width:100%; max-width:220px; padding:2px; border-radius:999px;
@@ -134,7 +134,7 @@
 .seg {
   display:inline-flex; align-items:center; justify-content:center; gap:4px; min-width:0;
   height:28px; padding:0 8px; border-radius:999px;
-  font-size:12px; font-weight:600; line-height:1; color:var(--text-body); white-space:nowrap;
+  font-size:13px; font-weight:600; line-height:1; color:var(--text-body); white-space:nowrap;
   transition:background-color .18s var(--ease-brand), color .18s var(--ease-brand), box-shadow .18s var(--ease-brand);
 }
 .seg[aria-pressed="true"] { background:var(--surface-solid); box-shadow:var(--shadow-raised); color:var(--primary-ink); font-weight:700; }

@@ -25,13 +25,13 @@
    18 piksel aşağı kayıyor, yanındaki kartla hizası bozuluyordu
    (ölçüldü: /bilancolar, 390 ve 1440). Kartın kimliği zaten sembol;
    ad bir bağlam ve kırpılması kartın düzeninden daha ucuz. */
-.companyName { overflow:hidden; font-size:12px; line-height:1.5; color:var(--text-muted); text-overflow:ellipsis; white-space:nowrap; }
-.miniCard :global(.plate) { font-size:12px; letter-spacing:0; }
+.companyName { overflow:hidden; font-size:13px; line-height:1.5; color:var(--text-muted); text-overflow:ellipsis; white-space:nowrap; }
+.miniCard :global(.plate) { font-size:13px; letter-spacing:0; }
 .miniCard :global(.text-lead) { font-size:22px; line-height:1.2; white-space:normal; overflow-wrap:anywhere; }
-.miniCard dl { font-size:12px; line-height:1.6; }
-.day details > summary { min-height:44px; font-size:13px; }
+.miniCard dl { font-size:13px; line-height:1.6; }
+.day details > summary { min-height:44px; font-size:14px; }
 @media(hover:hover) and (pointer:fine) { .miniCard:hover,.heroCard:hover { border-color:var(--primary-faint); } }
-@media(max-width:639px) { .dateHeader h2 { font-size:25px; } .dateHeader > div { gap:8px; } .miniGrid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; } .miniCard { padding:13px; gap:12px; } .miniCard :global(.text-lead) { font-size:19px; } .heroCard { padding:18px; } .miniIdentity > :last-child { font-size:12px; } }
+@media(max-width:639px) { .dateHeader h2 { font-size:25px; } .dateHeader > div { gap:8px; } .miniGrid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; } .miniCard { padding:13px; gap:12px; } .miniCard :global(.text-lead) { font-size:19px; } .heroCard { padding:18px; } .miniIdentity > :last-child { font-size:13px; } }
 @media(prefers-reduced-motion:reduce) { .miniCard,.heroCard { transition:none; } }
 /* OY SATIRI (24 Ekim) — kartın dibinde hairline ile ayrılmış tam genişlik
    satır. Hero kartında `flex-basis:100%` onu geniş ekranda kimlik ve ölçü
@@ -87,14 +87,14 @@
 .heroCard { display:grid; grid-template-columns:minmax(0,1fr); gap:14px; }
 .heroWho { display:flex; align-items:center; gap:14px; min-width:0; }
 .heroSymbol { font-size:19px; font-weight:700; letter-spacing:-.02em; line-height:1.2; color:var(--text-strong); }
-.heroName { overflow:hidden; margin-top:2px; font-size:14px; line-height:1.4; color:var(--text-body); text-overflow:ellipsis; white-space:nowrap; }
+.heroName { overflow:hidden; margin-top:2px; font-size:15px; line-height:1.4; color:var(--text-body); text-overflow:ellipsis; white-space:nowrap; }
 .heroWhen { display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; min-width:0; min-height:32px; }
 /* GÜN İMİ (`.windowMark`, 44 × 5 piksellik üç dilim) ve `.heroClock` 29
    Kasım Tur 9'da kalktı: çip + im + "~saat" tek saat karosunda (`.when`,
    dosyanın sonunda; gerekçe EarningsCalendar.tsx → "SAAT KAROSU"). */
 .heroFigures { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:auto auto; gap:4px 16px; margin:0; min-width:0; padding-top:14px; border-top:1px solid var(--line-soft); }
 .heroFigures > div { display:grid; grid-template-rows:subgrid; grid-row:span 2; min-width:0; }
-.heroFigures dt { font-size:12px; font-weight:600; line-height:1.3; color:var(--text-muted); }
+.heroFigures dt { font-size:13px; font-weight:600; line-height:1.3; color:var(--text-muted); }
 .heroFigures dd { align-self:last baseline; margin:0; font-size:17px; font-weight:700; letter-spacing:-.02em; line-height:1.1; color:var(--text-strong); white-space:nowrap; }
 .heroFigures [data-lead] dd { font-size:22px; letter-spacing:-.03em; }
 /* 360: sütunlar içerik kadar (14 Kasım 2026). Üç eşit sütun 85 piksele
@@ -157,7 +157,7 @@
 @container (max-width:139px) { .miniWhen > span:first-child > svg { display:none; } }
 /* Piyasa değeri künyesi ikincil satırın DEVAMI: aynı punto, aynı satır
    aralığı (8 piksellik ayrı boşlukla üçüncü bir blok gibi duruyordu). */
-.capNote { margin-top:2px; font-size:12px; line-height:1.6; }
+.capNote { margin-top:2px; font-size:13px; line-height:1.6; }
 
 /* SABİT SÜTUN (14 Kasım, görsel tur; gerekçe EarningsCalendar.tsx →
    "SABİT SÜTUN, KALAN YER KATLAMANIN KAROSUNA"). 10 Kasım'ın "ARA GENİŞLİK"
@@ -173,7 +173,7 @@
 @media(min-width:1024px) { .miniGrid { --tile-span:var(--tile-4); grid-template-columns:repeat(4,minmax(0,1fr)); } }
 @media(min-width:1280px) { .miniGrid { --tile-span:var(--tile-6); grid-template-columns:repeat(6,minmax(0,1fr)); } }
 /* Beklentisi olmayan kartın tek sessiz satırı (tire duvarının yerine). */
-.noEstimate { margin-top:8px; font-size:12px; line-height:1.6; color:var(--text-muted); }
+.noEstimate { margin-top:8px; font-size:13px; line-height:1.6; color:var(--text-muted); }
 
 /* BÜYÜKLÜK ÇİZGİSİ — mini kartın ölçü bloğunun dibinde, kulvar üstünde 5
    piksellik şerit: piyasa değeri / günün mini kartlarının en büyüğü.
@@ -208,7 +208,7 @@
 /* ŞERİDİN ANLAMI (28 Kasım, Tur 4; tasarım denetimi #9): kart dibindeki
    5 piksellik şerit neyi ölçtüğünü söylemiyordu. İlk kartlı günün ızgarasının
    altında tek satır künye; öteki günlerde tekrarlanmaz. */
-.capLegend { margin-top:10px; font-size:12px; line-height:1.5; color:var(--text-muted); }
+.capLegend { margin-top:10px; font-size:13px; line-height:1.5; color:var(--text-muted); }
 
 /* GÜN BAŞLIĞI LİSTE BAŞLIĞI (28 Kasım, Tur 5; tasarım raporu f). 14
    Kasım'da bölüm başlığı ölçüsüne (`clamp(25px,2.8vw,36px)`) çıkmıştı ve
@@ -268,26 +268,26 @@
 .whenIcon > svg { width:16px; height:16px; }
 .when[data-window="unknown"] .whenIcon { color:var(--text-muted); }
 .whenText { display:flex; flex-direction:column; gap:1px; min-width:0; }
-.whenName { font-size:13px; font-weight:700; line-height:1.3; color:var(--text-strong); white-space:nowrap; }
+.whenName { font-size:14px; font-weight:700; line-height:1.3; color:var(--text-strong); white-space:nowrap; }
 .when[data-window="unknown"] .whenName { font-weight:600; color:var(--text-muted); }
-.whenClock { font-size:12px; line-height:1.35; color:var(--text-muted); white-space:nowrap; }
+.whenClock { font-size:13px; line-height:1.35; color:var(--text-muted); white-space:nowrap; }
 /* Baş satırda pencerenin adı hep tam (kısaltma yalnız dar mini kartta, kap
    sorgusu `.miniWhen`; baş satır kap değil). */
 .heroWhen .chipFull { position:static; width:auto; height:auto; overflow:visible; clip-path:none; }
 .heroWhen .chipShort { display:none; }
 /* Dar mini kartta (1280'de altı sütun: iç 156) ikon karosu düşer. */
 @container (max-width:179px) { .miniWhen .whenIcon { display:none; } }
-.miniWhen .whenName { font-size:12px; }
+.miniWhen .whenName { font-size:13px; }
 
 /* ÖLÇÜLER TEK LİSTE — geniş ekranda eski görünüm: manşet (etiket + 22
    piksellik sayı), altında etiket solda / değer sağda satırlar. */
 .miniFigures { min-width:0; padding-top:9px; border-top:1px solid var(--line); }
-.miniDl { display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:8px; margin:0; font-size:12px; line-height:1.6; }
+.miniDl { display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:8px; margin:0; font-size:13px; line-height:1.6; }
 .miniDl > div { display:grid; grid-column:1 / -1; grid-template-columns:subgrid; align-items:baseline; min-width:0; }
 .miniDl dt { min-width:0; color:var(--text-muted); }
 .miniDl dd { justify-self:end; margin:0; font-weight:600; color:var(--text-body); white-space:nowrap; }
 .miniDl > [data-lead] { display:block; margin-bottom:8px; }
-.miniDl > [data-lead] dt { font-size:12px; letter-spacing:0; }
+.miniDl > [data-lead] dt { font-size:13px; letter-spacing:0; }
 .miniDl > [data-lead] dd { justify-self:start; margin-top:3px; font-size:22px; font-weight:700; line-height:1.2; letter-spacing:-.03em; color:var(--text-strong); white-space:normal; overflow-wrap:anywhere; }
 .miniDl > [data-empty] dd { color:var(--text-muted); }
 .miniDl > [data-lead]:last-child { margin-bottom:0; }
@@ -332,7 +332,7 @@
   .when { align-items:flex-start; gap:6px; }
   .whenIcon { width:auto; height:auto; margin-top:1px; background:none; }
   .whenIcon > svg { width:14px; height:14px; }
-  .whenName { font-size:13px; }
+  .whenName { font-size:14px; }
 
   /* MİNİ KART BAŞ SATIRIN DÜZENİNDE: iki sütunluk 172 piksellik kartlar
      (dört bölüm, ayraç, şerit, oy) yerine tam genişlik satır; baş satırla
@@ -347,18 +347,18 @@
   .miniGrid > .miniCard > span:empty { display:none; }
   .miniIdentity { gap:12px; }
   .miniIdentity p:first-child { font-size:19px; line-height:1.2; letter-spacing:-.02em; }
-  .miniIdentity > :last-child { font-size:14px; }
-  .miniCard .companyName { font-size:14px; line-height:1.4; color:var(--text-body); }
+  .miniIdentity > :last-child { font-size:15px; }
+  .miniCard .companyName { font-size:15px; line-height:1.4; color:var(--text-body); }
   .miniWhen { container-type:normal; justify-self:end; }
   .miniWhen .chipFull { position:static; width:auto; height:auto; overflow:visible; clip-path:none; }
   .miniWhen .chipShort { display:none; }
   .miniWhen .whenIcon { display:grid; }
-  .miniWhen .whenName { font-size:13px; }
+  .miniWhen .whenName { font-size:14px; }
   .miniFigures { padding-top:0; border-top:0; }
   .miniDl { grid-template-columns:repeat(3,auto); justify-content:space-between; column-gap:10px; }
   .miniDl > div { display:flex; grid-column:auto; flex-direction:column; gap:4px; }
   .miniDl > [data-lead] { margin-bottom:0; }
-  .miniDl dt, .miniDl > [data-lead] dt { font-size:12px; font-weight:600; line-height:1.3; }
+  .miniDl dt, .miniDl > [data-lead] dt { font-size:13px; font-weight:600; line-height:1.3; }
   .miniDl dd { justify-self:auto; margin-top:auto; font-size:17px; font-weight:700; line-height:1.1; letter-spacing:-.02em; color:var(--text-strong); }
   .miniDl > [data-lead] dd { margin-top:auto; font-size:22px; line-height:1.1; white-space:nowrap; }
   .miniDl > [data-cap] { margin-top:0; }

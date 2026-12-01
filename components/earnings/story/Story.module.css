@@ -20,7 +20,7 @@
   padding:20px; border-radius:var(--radius-xl); border:1px solid var(--line);
   background:var(--premium-surface);
 }
-.cardHead { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; color:var(--text-muted); }
+.cardHead { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:13px; color:var(--text-muted); }
 .ident { display:inline-flex; align-items:center; gap:8px; min-width:0; font-weight:700; color:var(--text-strong); }
 .identPeriod { font-weight:500; color:var(--text-muted); white-space:nowrap; }
 .position { color:var(--text-muted); }
@@ -39,15 +39,15 @@
 .cardBody { display:flex; flex:1 0 auto; flex-direction:column; gap:12px; }
 .cardFoot { display:flex; flex-wrap:wrap; gap:4px 14px; border-top:1px solid var(--line-soft); padding-top:4px; }
 /* 44 piksel dokunma hedefi (ekosistem kuralı; 40'tı). */
-.download { display:inline-flex; align-items:center; gap:6px; min-height:44px; font-size:12px; font-weight:600; color:var(--primary-ink); }
+.download { display:inline-flex; align-items:center; gap:6px; min-height:44px; font-size:13px; font-weight:600; color:var(--primary-ink); }
 .download:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }
 @media(hover:hover) and (pointer:fine) { .download:hover { color:var(--primary-hover); } }
 
 .metric { display:flex; flex-direction:column; gap:8px; padding:12px 14px; border-radius:var(--radius-md); background:var(--surface-sunken); }
-.metricLabel { font-size:12px; font-weight:600; color:var(--text-muted); }
+.metricLabel { font-size:13px; font-weight:600; color:var(--text-muted); }
 .pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
 .pair > div { display:grid; grid-template-rows:subgrid; grid-row:span 2; row-gap:2px; min-width:0; }
-.pair dt { font-size:12px; color:var(--text-muted); }
+.pair dt { font-size:13px; color:var(--text-muted); }
 .pair dd { align-self:end; font-size:var(--text-lead); font-weight:700; letter-spacing:-.02em; color:var(--text-strong); overflow-wrap:anywhere; }
 
 /* TEK ÇİZGİ: kulvar (`--line-soft`), iki değer arası 5 piksel bant,
@@ -68,7 +68,7 @@
 .surprise { font-size:var(--text-small); font-weight:700; color:var(--text-body); }
 .up { color:var(--up); }
 .down { color:var(--down); }
-.note { font-size:12px; line-height:1.55; color:var(--text-muted); }
+.note { font-size:13px; line-height:1.55; color:var(--text-muted); }
 
 .big { font-size:34px; font-weight:700; letter-spacing:-.04em; line-height:1.05; color:var(--text-strong); }
 .mid { font-size:24px; font-weight:700; letter-spacing:-.03em; line-height:1.1; color:var(--text-strong); }
@@ -81,7 +81,7 @@
    kesik dikey çentik, nötr ton. Bu rapor kalın yazıyla ayrışıyor, renkle
    değil (renk yalnız işaretten). */
 .moves { display:flex; flex-direction:column; gap:6px; }
-.move { display:grid; grid-template-columns:4.75rem minmax(0,1fr) 4.25rem; align-items:center; gap:10px; font-size:12px; }
+.move { display:grid; grid-template-columns:4.75rem minmax(0,1fr) 4.25rem; align-items:center; gap:10px; font-size:13px; }
 .moveDate { color:var(--text-muted); white-space:nowrap; }
 .move[data-own] .moveDate { font-weight:700; color:var(--text-strong); }
 .moveLane { position:relative; display:block; height:13px; }
@@ -126,7 +126,7 @@
 .dot[data-active] { background:var(--primary); }
 
 .notes { border-top:1px solid var(--line-soft); padding-top:12px; }
-.notes p { max-width:72ch; font-size:12px; line-height:1.6; color:var(--text-muted); }
+.notes p { max-width:72ch; font-size:13px; line-height:1.6; color:var(--text-muted); }
 .back { display:inline-flex; align-items:center; gap:6px; min-height:44px; width:fit-content; font-size:var(--text-small); font-weight:700; color:var(--primary-ink); }
 
 @media(max-width:639px) {

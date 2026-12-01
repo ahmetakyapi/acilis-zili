@@ -23,7 +23,7 @@
 .meta { display:flex; flex-wrap:wrap; gap:2px 14px; max-width:90ch; font-size:12.5px; line-height:1.45; color:var(--text-muted); }
 .basis { font-weight:600; color:var(--text-body); white-space:nowrap; }
 
-.legend { display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:2px; font-size:12px; color:var(--text-muted); }
+.legend { display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:2px; font-size:13px; color:var(--text-muted); }
 .legend li { display:inline-flex; align-items:center; gap:6px; }
 /* 10 Kasım (tek çizim ailesi, `TechnicalPlan.module.css`): bölge burada
    yeşildi (`--up` %30 + %55 kenar); kart rayı, kapak ölçeği ve merdiven 31
@@ -47,17 +47,17 @@
 .groups { --cols:46px minmax(0,1fr) 58px 44px; --gap:10px; display:grid; gap:16px; margin-inline:-8px; }
 .group { display:grid; }
 .groupHead { display:grid; grid-template-columns:var(--cols); column-gap:var(--gap); align-items:end; row-gap:2px; padding:0 8px 6px; border-bottom:1px solid var(--line-soft); }
-.groupTitle { grid-column:1 / -1; display:flex; align-items:baseline; gap:6px; font-size:13px; font-weight:700; letter-spacing:.06em; color:var(--text-strong); }
+.groupTitle { grid-column:1 / -1; display:flex; align-items:baseline; gap:6px; font-size:14px; font-weight:700; letter-spacing:.06em; color:var(--text-strong); }
 .groupTitle[data-verdict="buy"] { color:var(--up); }
 .groupTitle[data-verdict="hold"] { color:var(--brass-ink); }
 .groupTitle[data-verdict="sell"] { color:var(--down); }
 .groupTitle b { font-weight:600; letter-spacing:0; color:var(--text-muted); }
-.axisNames { grid-column:2; position:relative; height:15px; font-size:12px; line-height:15px; color:var(--text-muted); }
+.axisNames { grid-column:2; position:relative; height:15px; font-size:13px; line-height:15px; color:var(--text-muted); }
 .axisNames > span { position:absolute; bottom:0; translate:-50% 0; white-space:nowrap; }
 .axisNames > [data-end="start"] { left:calc(var(--zero) * 100%); }
 .axisNames > [data-end="end"] { left:calc(var(--one) * 100%); }
-.columnName { grid-column:3; text-align:right; font-size:12px; line-height:1.2; color:var(--text-muted); }
-.groupNote { padding:6px 8px 0; font-size:12px; line-height:1.4; color:var(--text-muted); }
+.columnName { grid-column:3; text-align:right; font-size:13px; line-height:1.2; color:var(--text-muted); }
+.groupNote { padding:6px 8px 0; font-size:13px; line-height:1.4; color:var(--text-muted); }
 
 .rows { display:grid; }
 .row { display:grid; grid-template-columns:var(--cols); column-gap:var(--gap); align-items:center; padding-inline:8px; border-radius:8px; transition:background-color var(--default-transition-duration) var(--ease-brand); }
@@ -91,7 +91,7 @@
 .track > .fill[data-snapshot] { background:var(--premium-surface); box-shadow:inset 0 0 0 2px var(--bar-soft); }
 /* Plansız grupta iz sütununda şirketin adı (gerekçe PlanAtlasView → `planless`). */
 .planlessName { min-width:0; overflow:hidden; font-size:12.5px; color:var(--text-muted); white-space:nowrap; text-overflow:ellipsis; }
-.noLevels { position:absolute; inset:0; display:flex; align-items:center; font-size:12px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.noLevels { position:absolute; inset:0; display:flex; align-items:center; font-size:13px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 
 .distance { text-align:right; font-size:12.5px; font-weight:600; color:var(--text-body); white-space:nowrap; }
 .distance[data-tone="up"] { color:var(--up); }
@@ -116,24 +116,24 @@
 .detailHead { display:flex; align-items:center; gap:8px; font-size:17px; line-height:1.2; }
 .detailHead b { font-weight:700; letter-spacing:-.02em; color:var(--text-strong); }
 .thesis { display:grid; gap:4px; padding-top:10px; border-top:1px solid var(--line-soft); }
-.thesis span { font-size:12px; font-weight:600; color:var(--text-muted); }
-.thesis p { font-size:13px; line-height:1.55; color:var(--text-body); text-wrap:pretty; }
+.thesis span { font-size:13px; font-weight:600; color:var(--text-muted); }
+.thesis p { font-size:14px; line-height:1.55; color:var(--text-body); text-wrap:pretty; }
 .detailCompany { margin-top:-4px; font-size:12.5px; color:var(--text-muted); }
 .detailPrice { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 10px; }
-.detailPrice span { font-size:12px; color:var(--text-muted); }
+.detailPrice span { font-size:13px; color:var(--text-muted); }
 .detailPrice strong { font-size:22px; line-height:1.15; font-weight:600; letter-spacing:-.035em; color:var(--text-strong); }
 .detailPosition { font-size:12.5px; font-weight:700; color:var(--text-body); }
 .detailPosition[data-tone="up"] { color:var(--up); }
 .detailPosition[data-tone="down"] { color:var(--down); }
 .facts { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px 16px; padding-top:10px; border-top:1px solid var(--line-soft); }
 .facts > div { display:grid; gap:1px; min-width:0; }
-.facts dt { font-size:12px; color:var(--text-muted); }
-.facts dd { margin:0; font-size:14px; font-weight:600; color:var(--text-strong); white-space:nowrap; }
+.facts dt { font-size:13px; color:var(--text-muted); }
+.facts dd { margin:0; font-size:15px; font-weight:600; color:var(--text-strong); white-space:nowrap; }
 .facts dd[data-tone="up"] { color:var(--up); }
 .facts dd[data-tone="down"] { color:var(--down); }
-.openPlan { display:inline-flex; align-self:start; justify-self:start; align-items:center; gap:4px; min-height:44px; font-size:13px; font-weight:600; color:var(--primary-ink); }
+.openPlan { display:inline-flex; align-self:start; justify-self:start; align-items:center; gap:4px; min-height:44px; font-size:14px; font-weight:600; color:var(--primary-ink); }
 .openPlan:hover { color:var(--primary-hover); }
-.hint { font-size:12px; line-height:1.4; color:var(--text-muted); }
+.hint { font-size:13px; line-height:1.4; color:var(--text-muted); }
 
 /* ---- Geniş ekran, ince imleç: okuma paneli sağda, düğme yok ---- */
 @media (hover:hover) and (pointer:fine) and (min-width:1024px) {
@@ -150,7 +150,7 @@
 @media (max-width:639px) {
   .atlas { gap:14px; padding:18px 16px 14px; }
   .groups { --gap:8px; }
-  .legend { gap:4px 12px; font-size:12px; }
+  .legend { gap:4px 12px; font-size:13px; }
 }
 
 /* ---- Giriş: bir kez; çubuk stoptan (0) fiyata dolar (`bar-fill`, TSX'te) ----
@@ -176,7 +176,7 @@
    (`components/ai/AnalysisVisuals.module.css` → `.axis*`); burada yalnız
    iki uçlu kulvar parçaları, sonraki durak çentikleri ve zincir. */
 .rail { display:grid; gap:8px; margin:0; }
-.railCaption { font-size:13px; font-weight:600; color:var(--text-body); }
+.railCaption { font-size:14px; font-weight:600; color:var(--text-body); }
 .railSeg { position:absolute; top:50%; left:calc(var(--from) * 100%); width:calc((var(--to) - var(--from)) * 100%); height:var(--lane-h, 5px); translate:0 -50%; border-radius:999px; }
 .railSeg[data-tone="down"] { background:var(--down-wash); box-shadow:inset 3px 0 0 var(--down); transform-origin:right; }
 .railSeg[data-tone="up"] { background:var(--up-wash); box-shadow:inset -3px 0 0 var(--up); transform-origin:left; }
@@ -203,9 +203,9 @@
 .railPaths { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; }
 .railPaths > div { display:grid; gap:2px; }
 .railPaths > div[data-tone="up"] { text-align:right; }
-.railPaths dt { font-size:12px; color:var(--text-muted); }
-.railPaths dd { margin:0; font-size:13px; font-weight:600; color:var(--text-strong); }
-.railNote { font-size:12px; line-height:1.45; color:var(--text-muted); }
+.railPaths dt { font-size:13px; color:var(--text-muted); }
+.railPaths dd { margin:0; font-size:14px; font-weight:600; color:var(--text-strong); }
+.railNote { font-size:13px; line-height:1.45; color:var(--text-muted); }
 /* GİZLEME YALNIZ BETİKLE (25 Ekim): şerit ve çentikler `scale:0` /
    `opacity:0` ile başlayıp `[data-inview]`i bekliyordu; JS kapalıyken
    `InView` hiç çalışmadığı için ray boş kalıyordu. Taban hâl son kare,

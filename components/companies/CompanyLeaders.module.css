@@ -9,7 +9,7 @@
    gölge ve hover'da 3 piksel kalkan logo 23 Eylül'ün tonla-derinlik
    taramasından kaçmıştı (gerekçe UtilityExperience.module.css başındaki not). Hover yalnızca kenarlık tonu. */
 .logo { display:block; }
-.symbol { color:var(--text-body); font-size:12px; line-height:1.2; font-weight:600; }
+.symbol { color:var(--text-body); font-size:13px; line-height:1.2; font-weight:600; }
 .open { position:absolute; right:6px; top:6px; color:var(--primary-ink); opacity:0; transform:translate(-2px,2px); transition:opacity .2s var(--ease-brand),transform .25s var(--ease-brand); }
 .company:focus-visible { outline:2px solid var(--line-focus); outline-offset:3px; }
 .company:focus-visible .open { opacity:1; transform:none; }
@@ -22,7 +22,7 @@
 @media(max-width:359px) { .choices { gap:4px; } .company { min-height:78px; } .logo > span { width:29px; height:29px; } .symbol { font-size:var(--text-nano); } }
 @media(prefers-reduced-motion:reduce) { .company,.open { transition:none; } }
 
-.cap { color:var(--text-muted); font-size:12px; line-height:1.2; white-space:nowrap; letter-spacing:-.015em; margin-top:-4px; }
+.cap { color:var(--text-muted); font-size:13px; line-height:1.2; white-space:nowrap; letter-spacing:-.015em; margin-top:-4px; }
 
 /* ---- Premium raf (26 Eylül) ----
    Sembol ve değer okunur puntoya çıktı (10 → 12 / 11), birinci şirket
@@ -34,15 +34,15 @@
    büyüklük tonu `--bar-soft`. */
 .company { gap:7px; padding-bottom:16px; transition:border-color .25s var(--ease-brand), background-color .18s var(--ease-brand); }
 .company[data-first] { border-color:var(--primary-faint); background:var(--primary-tint); }
-.symbol { font-size:12px; font-weight:700; color:var(--text-strong); }
-.cap { font-size:12px; font-weight:600; color:var(--text-body); margin-top:-3px; }
+.symbol { font-size:13px; font-weight:700; color:var(--text-strong); }
+.cap { font-size:13px; font-weight:600; color:var(--text-body); margin-top:-3px; }
 .share { position:absolute; left:10px; right:10px; bottom:7px; height:var(--lane-h,5px); border-radius:999px; background:var(--line-soft); overflow:hidden; }
 .share > i { display:block; height:100%; border-radius:999px; background:var(--bar-soft); transform-origin:left center; }
 .company[data-first] .share > i { background:var(--primary); }
 @media(hover:hover) and (pointer:fine) {
  .company:hover { background:var(--primary-tint); }
 }
-@media(max-width:767px) { .symbol { font-size:12px; } .cap { font-size:12px; } .share { left:7px; right:7px; bottom:5px; } }
+@media(max-width:767px) { .symbol { font-size:13px; } .cap { font-size:13px; } .share { left:7px; right:7px; bottom:5px; } }
 @media(prefers-reduced-motion:reduce) { .company { transition:none; } }
 .company:active { scale:.992; }
 @media(prefers-reduced-motion:reduce) { .company:active { scale:none; } }

@@ -51,12 +51,12 @@
 .days > li + li { border-top: 1px solid var(--line-soft); }
 .lane { --bar-h: 12px; --notch-out: 5px; min-width: 0; }
 .marketNotch { --notch-tone: var(--text-muted); }
-.dayName { font-size: 12px; font-weight: 600; color: var(--text-body); }
-.dayValue { font-size: 13px; font-weight: 700; white-space: nowrap; text-align: right; color: var(--text-muted); }
+.dayName { font-size: 13px; font-weight: 600; color: var(--text-body); }
+.dayValue { font-size: 14px; font-weight: 700; white-space: nowrap; text-align: right; color: var(--text-muted); }
 .dayValue[data-tone="up"] { color: var(--up); }
 .dayValue[data-tone="down"] { color: var(--down); }
-.volume { display: inline-flex; align-items: center; justify-content: flex-end; gap: 3px; font-size: 12px; font-weight: 700; color: var(--brass-ink); white-space: nowrap; }
-.legend { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin: 0; font-size: 12px; font-weight: 600; color: var(--text-muted); }
+.volume { display: inline-flex; align-items: center; justify-content: flex-end; gap: 3px; font-size: 13px; font-weight: 700; color: var(--brass-ink); white-space: nowrap; }
+.legend { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin: 0; font-size: 13px; font-weight: 600; color: var(--text-muted); }
 .legend i { width: 2px; height: 12px; border-radius: 1px; background: var(--text-muted); }
 @container (max-width: 359px) { .days > li { grid-template-columns: 2.2rem minmax(48px, 1fr) 3.4rem 2.9rem; column-gap: 8px; } }
 

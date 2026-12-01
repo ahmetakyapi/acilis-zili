@@ -21,7 +21,7 @@
   .row { flex-wrap:wrap; column-gap:10px; row-gap:6px; padding-block:12px; }
   .cSymbol { order:1; flex:1 1 0; min-width:0; width:auto; }
   .cScore { order:2; width:auto; }
-  .cVerdict { order:3; width:auto; min-width:28px; text-align:right; font-size:14px; }
+  .cVerdict { order:3; width:auto; min-width:28px; text-align:right; font-size:15px; }
   .row::after { content:""; order:4; flex-basis:100%; height:0; }
   .cCompany, .cReported, .cCard { display:none; }
   /* Tepki üst hatta, puanın solunda (fiyatın cevabı, satırın kahramanı);
@@ -33,9 +33,9 @@
      taşıyor. */
   .row { padding-left:52px; }
   .cSymbol { margin-left:-36px; }
-  .cReaction { order:2; width:auto; font-size:14px; }
-  .cRevenue, .cEps { order:5; width:auto; margin-right:14px; text-align:left; font-size:13px; line-height:1.35; }
-  .cRevenue::before, .cEps::before { content:attr(data-label) " "; color:var(--text-muted); font-weight:600; font-size:12px; }
+  .cReaction { order:2; width:auto; font-size:15px; }
+  .cRevenue, .cEps { order:5; width:auto; margin-right:14px; text-align:left; font-size:14px; line-height:1.35; }
+  .cRevenue::before, .cEps::before { content:attr(data-label) " "; color:var(--text-muted); font-weight:600; font-size:13px; }
 }
 
 @media (min-width: 768px) and (max-width: 1023px) {

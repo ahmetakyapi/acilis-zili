@@ -6,7 +6,7 @@
    düşüyor; 640–767'de tek sütun ve panel 554–681 (ölçüldü). */
 .cover { min-width: 0; container: cover / inline-size; }
 .head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; }
-.meta { color: var(--text-muted); font-size: 12px; }
+.meta { color: var(--text-muted); font-size: 13px; }
 .solo { font-size: var(--text-lead); font-weight: 700; letter-spacing: -.015em; color: var(--text-strong); }
 
 .tabs { display: flex; align-items: baseline; gap: 20px; }

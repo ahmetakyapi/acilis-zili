@@ -27,7 +27,7 @@
 .breadthPanel { display:grid; grid-template-columns:minmax(0,1fr); grid-template-areas:"head" "gauge" "counts" "median"; overflow:visible; border-radius:var(--radius-panel); background:var(--premium-surface); }
 .breadthHead { grid-area:head; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 12px; padding:16px 18px 0; }
 /* Seçili endeksin adı künye olarak (29 Kasım; segment kapağa taşındı). */
-.breadthScope { color:var(--text-muted); font-size:12px; font-weight:600; white-space:nowrap; }
+.breadthScope { color:var(--text-muted); font-size:13px; font-weight:600; white-space:nowrap; }
 /* Künye başlığın ALTINDA (ekran düzeni: başlığa ait bilgi başlığın altına
    iner). ≥1200'de segmentin bıraktığı ~44 piksel ölçere gider: iki kolonun
    dibi segmentsiz 72 piksel ayrışıyordu (1440, genişlik 889 / karolar 961;
@@ -40,9 +40,9 @@
 .gaugeTrack { stroke:var(--line-soft); }
 .gaugeRead { position:absolute; left:0; right:0; bottom:0; display:flex; flex-direction:column; align-items:center; gap:2px; }
 .gaugeRead strong { color:var(--text-strong); font-size:44px; font-weight:700; line-height:1; letter-spacing:-.03em; }
-.gaugeRead > span { color:var(--text-muted); font-size:12px; font-weight:600; }
+.gaugeRead > span { color:var(--text-muted); font-size:13px; font-weight:600; }
 .gaugeSkeleton { width:220px; max-width:100%; aspect-ratio:220 / 120; border-radius:110px 110px 12px 12px; }
-.gaugeEmpty { padding:24px 0; color:var(--text-body); font-size:12px; }
+.gaugeEmpty { padding:24px 0; color:var(--text-body); font-size:13px; }
 
 .gaugeCounts { grid-area:counts; display:flex; flex-wrap:wrap; justify-content:center; gap:4px 20px; padding:12px 18px 0; }
 .gaugeCounts > div { display:inline-flex; align-items:baseline; gap:6px; }
@@ -50,12 +50,12 @@
 .gaugeCounts > div[data-tone="up"]::before { background:var(--up); }
 .gaugeCounts > div[data-tone="down"]::before { background:var(--down); }
 .gaugeCounts dd { color:var(--text-strong); font-size:15px; font-weight:700; }
-.gaugeCounts dt { order:2; color:var(--text-body); font-size:12px; }
+.gaugeCounts dt { order:2; color:var(--text-body); font-size:13px; }
 
 .medianRow { grid-area:median; display:flex; flex-direction:column; gap:6px; margin:16px 18px 18px; padding:12px 14px; border-radius:12px; background:var(--surface-sunken); }
-.medianLine { display:flex; align-items:baseline; justify-content:space-between; gap:12px; color:var(--text-body); font-size:13px; font-weight:600; }
+.medianLine { display:flex; align-items:baseline; justify-content:space-between; gap:12px; color:var(--text-body); font-size:14px; font-weight:600; }
 .medianLine strong { font-size:20px; font-weight:700; letter-spacing:-.02em; }
-.medianNote { color:var(--text-muted); font-size:12px; line-height:1.5; }
+.medianNote { color:var(--text-muted); font-size:13px; line-height:1.5; }
 
 /* 640–1199: panel tam genişlikte; ölçer solda, sayaçlar ve medyan sağda
    (tek kolonda 1000 piksellik bir panelin ortasında 260'lık yay kalıyordu). */
@@ -88,7 +88,7 @@
 .moverIcon { display:grid; place-items:center; flex:none; width:24px; height:24px; border-radius:7px; }
 .moverIcon[data-direction="up"] { color:var(--up); background:var(--up-wash); }
 .moverIcon[data-direction="down"] { color:var(--down); background:var(--down-wash); }
-.moverMeta { color:var(--text-muted); font-size:12px; }
+.moverMeta { color:var(--text-muted); font-size:13px; }
 /* Ray çukur, karolar kabarık (`surface-sunken` → `premium-surface`):
    derinlik tonla, gölgeyle değil. */
 .tiles { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; padding:6px; border-radius:var(--radius-panel); background:var(--surface-sunken); }
@@ -103,13 +103,13 @@ a.tile:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; 
    isminin yazdığı fontu hiç beğenmedim, daha net okunabilsin" — ana font,
    büyük harf dizisinde biraz açık aralık okunurluğu artırır). Telefonda 12. */
 .tileSymbol { color:var(--text-strong); font-size:15px; font-weight:700; letter-spacing:.02em; }
-.tileName { display:block; max-width:100%; overflow:hidden; color:var(--text-muted); font-size:12px; line-height:1.3; white-space:nowrap; text-overflow:ellipsis; }
+.tileName { display:block; max-width:100%; overflow:hidden; color:var(--text-muted); font-size:13px; line-height:1.3; white-space:nowrap; text-overflow:ellipsis; }
 .tilePct { margin-top:4px; font-size:18px; font-weight:700; line-height:1.15; letter-spacing:-.03em; white-space:nowrap; }
-.tileNote { color:var(--text-muted); font-size:12px; white-space:nowrap; }
+.tileNote { color:var(--text-muted); font-size:13px; white-space:nowrap; }
 .tileLane { align-self:stretch; margin-top:auto; }
 .tilePct, .tileNote { margin-bottom:6px; }
 .tileNote { margin-top:-4px; }
-.moverScale { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; padding-inline:2px; color:var(--text-muted); font-size:12px; line-height:1.5; }
+.moverScale { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; padding-inline:2px; color:var(--text-muted); font-size:13px; line-height:1.5; }
 .moverScale > i { flex:none; width:26px; height:8px; border-radius:999px; background:var(--bar-soft, var(--line-strong)); }
 .moverScale > span:last-child { color:var(--text-body); font-weight:600; }
 @media(max-width:1023px) and (min-width:640px) { .tilePct { font-size:16px; } }
@@ -130,9 +130,9 @@ a.tile:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; 
  .tiles { gap:4px; padding:4px; border-radius:14px; }
  .tile { gap:3px; padding:10px 3px 9px; border-radius:10px; }
  .tileLogo { width:30px !important; height:30px !important; margin-bottom:2px; border-radius:8px !important; }
- .tileSymbol { font-size:12px; }
+ .tileSymbol { font-size:13px; }
  .tileName { display:none; }
- .tilePct { margin-top:2px; font-size:13px; letter-spacing:-.04em; }
+ .tilePct { margin-top:2px; font-size:14px; letter-spacing:-.04em; }
  .tileNote { display:none; }
  .tilePct { margin-bottom:4px; }
 }

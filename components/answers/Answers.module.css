@@ -72,7 +72,7 @@
 /* Geçmiş satır soluk: bilgi duruyor ama göz yaklaşan günlere gidiyor. */
 .table tr[data-past] td { color:var(--text-muted); }
 .table tr[data-past] td[data-strong] { color:var(--text-muted); font-weight:400; }
-.tag { display:inline-flex; align-items:center; height:22px; padding:0 8px; border-radius:999px; background:var(--surface-elevated); font-size:12px; font-weight:600; line-height:1; color:var(--text-strong); white-space:nowrap; }
+.tag { display:inline-flex; align-items:center; height:22px; padding:0 8px; border-radius:999px; background:var(--surface-elevated); font-size:13px; font-weight:600; line-height:1; color:var(--text-strong); white-space:nowrap; }
 .tag[data-tone="early"] { background:var(--primary-wash); color:var(--primary-ink); }
 .table tr[data-past] .tag { color:var(--text-muted); background:var(--surface-sunken); }
 @media (max-width: 639px) {

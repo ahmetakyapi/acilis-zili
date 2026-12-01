@@ -27,6 +27,6 @@
    piksel, 390'da ~156 → 57 piksel; yatay taşma 0, kırpık 0. */
 .metaList { display:flex; flex-wrap:wrap; gap:8px 20px; margin:0; padding-top:12px; border-top:1px solid var(--line-soft); }
 .metaItem { display:inline-flex; min-width:0; align-items:baseline; gap:6px; }
-.metaItem > dt { color:var(--text-muted); font-size:12px; font-weight:600; white-space:nowrap; }
-.metaItem > dd { min-width:0; margin:0; color:var(--text-strong); font-size:13px; font-weight:600; line-height:1.35; overflow-wrap:anywhere; }
+.metaItem > dt { color:var(--text-muted); font-size:13px; font-weight:600; white-space:nowrap; }
+.metaItem > dd { min-width:0; margin:0; color:var(--text-strong); font-size:14px; font-weight:600; line-height:1.35; overflow-wrap:anywhere; }
 .metaItem > dd a { min-height:0; }

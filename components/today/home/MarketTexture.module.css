@@ -124,10 +124,10 @@
 /* Medyan ölçerin yanında bandın asıl okuması: künye üstte, sayı 32/700
    yön renginde; genişlik sözü altında sakin künye. */
 .gaugeMedian { display:grid; gap:2px; }
-.gaugeMedianLabel { color:var(--text-muted); font-size:12px; font-weight:600; line-height:1.3; }
+.gaugeMedianLabel { color:var(--text-muted); font-size:13px; font-weight:600; line-height:1.3; }
 .gaugeMedian b { font-size:32px; font-weight:700; letter-spacing:-.03em; line-height:1.05; }
-.gaugeCopy .breadth { font-size:13px; white-space:normal; }
-.gaugeCopy .breadth b { font-size:14px; }
+.gaugeCopy .breadth { font-size:14px; white-space:normal; }
+.gaugeCopy .breadth b { font-size:15px; }
 @media (max-width:639px) {
   /* 29 KASIM (Tur 9, telefonda kompakt sektör): ölçer 132 × 71 → 108 × 58,
      medyan 26 → 24, blok 97 → 74 piksel. Halka kalınlığı viewBox ölçeğiyle
@@ -136,7 +136,7 @@
   .gauge { width:108px; height:58px; }
   .gauge path { stroke-width:6.2; }
   .gauge b { font-size:26px; }
-  .gauge b small { font-size:14px; }
+  .gauge b small { font-size:15px; }
   .gaugeMedian b { font-size:24px; }
 }
 /* ÖLÇER KARONUN İÇİNDE (1 Aralık 2026): ızgaranın ilk hücresi. Yan yana
@@ -155,25 +155,27 @@
    aynı sayıyı söylüyor; ekran okuyucu adı (`aria-label`) yerinde. */
 .gaugeCell .breadth { display:none; }
 @media (max-width:1279px) {
-  .gaugeCell .gauge { width:96px; height:52px; }
+  /* 768'de hücre içi 84 piksel: ölçer hücreye göre küçülür (olc.mjs,
+     1 Aralık: 96'lık ölçer 6 piksel taşıyordu). */
+  .gaugeCell .gauge { width:min(96px, 100%); height:auto; aspect-ratio:112 / 60; }
   .gaugeCell .gauge path { stroke-width:7; }
   .gaugeCell .gauge b { font-size:22px; }
-  .gaugeCell .gauge b small { font-size:12px; }
+  .gaugeCell .gauge b small { font-size:13px; }
   .gaugeCell .gaugeMedian b { font-size:17px; }
 }
 @media (max-width:639px) {
   .gaugeCell .gaugeRow { gap:6px; }
-  .gaugeCell .gauge { width:84px; height:45px; }
+  .gaugeCell .gauge { width:min(84px, 100%); height:auto; aspect-ratio:112 / 60; }
   .gaugeCell .gauge path { stroke-width:8; }
   .gaugeCell .gauge b { font-size:20px; }
-  .gaugeCell .gauge b small { font-size:12px; }
-  .gaugeCell .gaugeMedianLabel { font-size:12px; line-height:1.15; }
+  .gaugeCell .gauge b small { font-size:13px; }
+  .gaugeCell .gaugeMedianLabel { font-size:13px; line-height:1.15; }
   .gaugeCell .gaugeMedian b { font-size:15px; }
 }
-.partMeta { grid-column:1 / -1; display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 12px; margin:0; color:var(--text-muted); font-size:12px; line-height:1.5; }
+.partMeta { grid-column:1 / -1; display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 12px; margin:0; color:var(--text-muted); font-size:13px; line-height:1.5; }
 .partLink { justify-self:end; }
-.breadth { color:var(--text-body); font-size:12px; font-weight:600; white-space:nowrap; }
-.breadth b { font-size:13px; font-weight:700; }
+.breadth { color:var(--text-body); font-size:13px; font-weight:600; white-space:nowrap; }
+.breadth b { font-size:14px; font-weight:700; }
 
 /* ---- Sektör karoları (1 Aralık 2026) ----
    Gerekçe MarketTexture.tsx → `SectorTiles`. 10 Kasım – 30 Kasım arasının
@@ -222,15 +224,15 @@ a.tile:active { transform:scale(.992); }
 .tileIcon { display:inline-grid; flex:none; place-items:center; width:34px; height:34px; border-radius:10px; background:var(--surface); box-shadow:inset 0 0 0 1px var(--line-soft); color:var(--tone); }
 .tile[data-tone="flat"] .tileIcon { color:var(--text-body); }
 .tileId { display:grid; gap:2px; min-width:0; }
-.tileName { min-width:0; color:var(--text-strong); font-size:14px; font-weight:700; letter-spacing:-.01em; line-height:1.2; text-wrap:balance; transition:color 180ms var(--ease-brand); }
-.tileSym { color:var(--text-muted); font-size:12px; font-weight:700; letter-spacing:.05em; line-height:1.2; }
+.tileName { min-width:0; color:var(--text-strong); font-size:15px; font-weight:700; letter-spacing:-.01em; line-height:1.2; text-wrap:balance; transition:color 180ms var(--ease-brand); }
+.tileSym { color:var(--text-muted); font-size:13px; font-weight:700; letter-spacing:.05em; line-height:1.2; }
 .tileFoot { display:grid; gap:9px; margin-top:auto; min-width:0; }
 .tilePct { color:var(--tone); font-size:24px; font-weight:700; letter-spacing:-.03em; line-height:1.05; white-space:nowrap; }
 .tile[data-tone="flat"] .tilePct { color:var(--text-muted); }
 .tile[data-quiet] .tilePct { opacity:.72; font-size:20px; }
 .tileLane { --lane-tone:color-mix(in oklab, var(--tone) 14%, var(--line-soft)); --bar-h:10px; --bar-tone:var(--tone); }
 .tileLane .value-bar { animation-delay:calc(var(--i) * 30ms); }
-.tileNote { color:var(--text-muted); font-size:12px; font-weight:600; line-height:1.2; }
+.tileNote { color:var(--text-muted); font-size:13px; font-weight:600; line-height:1.2; }
 /* 1024 ALTI KOMPAKT KARO (640–1023 iki kolonlu bantta sektör kolonu 300–
    460, telefonda tam genişlik 358): üç sütun, simge sembolün yerine
    tek başına üstte, ad altında 12–13/700, yüzde 17–19. */
@@ -241,7 +243,7 @@ a.tile:active { transform:scale(.992); }
   .tileIcon { width:28px; height:28px; border-radius:8px; }
   .tileIcon svg { width:16px; height:16px; }
   .tileSym { display:none; }
-  .tileName { font-size:13px; }
+  .tileName { font-size:14px; }
   .tilePct { font-size:19px; }
   .tile[data-quiet] .tilePct { font-size:16px; }
   .tileFoot { gap:7px; }
@@ -253,7 +255,7 @@ a.tile:active { transform:scale(.992); }
   .tile::before { left:10px; right:10px; }
   .tileIcon { width:26px; height:26px; }
   .tileIcon svg { width:15px; height:15px; }
-  .tileName { font-size:12px; }
+  .tileName { font-size:13px; }
   .tilePct { font-size:17px; }
   .tile[data-quiet] .tilePct { font-size:15px; }
   .tileLane { --lane-h:4px; }
@@ -317,7 +319,7 @@ a.extreme:active { transform:scale(.992); }
   .splitLegend { justify-content:flex-end; gap:14px; }
 }
 .extremeTop { display:flex; align-items:center; gap:6px; min-width:0; }
-.extremeLabel { color:var(--text-muted); font-size:12px; font-weight:600; line-height:1.4; }
+.extremeLabel { color:var(--text-muted); font-size:13px; font-weight:600; line-height:1.4; }
 .extreme[data-tone="up"] .extremeLabel { color:var(--up); }
 .extreme[data-tone="down"] .extremeLabel { color:var(--down); }
 /* Dış bağlantı oku ortak ölçüde: (2,−2), 200 ms. */
@@ -344,7 +346,7 @@ a.extreme:active { transform:scale(.992); }
    yazdığı fontu hiç beğenmedim, daha güzel ve net okunabilsin"). Mono
    12/600 gövde tonundaydı; şimdi Schibsted 13/700, güçlü ton, hafif açık
    harf aralığı — logonun altında okunan ikinci kimlik. */
-.memberSym { color:var(--text-strong); font-size:13px; font-weight:700; letter-spacing:.02em; line-height:1.3; }
+.memberSym { color:var(--text-strong); font-size:14px; font-weight:700; letter-spacing:.02em; line-height:1.3; }
 .memberPct { font-size:15px; font-weight:700; letter-spacing:-.02em; line-height:1.3; white-space:nowrap; }
 
 /* YÜKSELEN / DÜŞEN ŞERİDİ: 12 piksel, parçalar üye sayısıyla orantılı,
@@ -356,8 +358,8 @@ a.extreme:active { transform:scale(.992); }
 .splitBar i:last-child { border-top-right-radius:999px; border-bottom-right-radius:999px; }
 .splitBar i[data-part="up"] { background:var(--up); }
 .splitBar i[data-part="down"] { background:var(--down); transform-origin:right center; }
-.splitLegend { display:flex; justify-content:space-between; gap:12px; color:var(--text-body); font-size:12px; font-weight:600; line-height:1.3; }
-.splitLegend b { font-size:14px; font-weight:700; }
+.splitLegend { display:flex; justify-content:space-between; gap:12px; color:var(--text-body); font-size:13px; font-weight:600; line-height:1.3; }
+.splitLegend b { font-size:15px; font-weight:700; }
 .splitLong { color:var(--text-body); }
 .splitIcon { display:none; }
 
@@ -373,7 +375,7 @@ a.extreme:active { transform:scale(.992); }
    sütun (üç satır), 640–1023 iki sütun ve ilk altı tema (yedinci ve
    sekizinci "Tüm Temalar"da); telefonda iki sütun, dört açık + katlama. */
 .others { display:grid; gap:8px; min-width:0; margin-top:6px; }
-.othersHead { color:var(--text-muted); font-size:12px; font-weight:600; line-height:1.4; }
+.othersHead { color:var(--text-muted); font-size:13px; font-weight:600; line-height:1.4; }
 .otherGrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:0; padding:0; list-style:none; }
 @media (min-width:640px) and (max-width:1023px) { .others .otherGrid > li[data-fold]:nth-child(n+7) { display:none; } }
 /* Üç-dört sütunda karo ~140 piksel: ad ile yüzde yan yana sığmıyor,
@@ -391,8 +393,8 @@ a.extreme:active { transform:scale(.992); }
   .otherTile:hover { background:color-mix(in oklab, var(--primary) 5%, var(--surface-sunken)); }
   .otherTile:hover .otherName { color:var(--primary-ink); }
 }
-.otherName { min-width:0; color:var(--text-strong); font-size:13px; font-weight:600; line-height:1.25; text-wrap:balance; transition:color 180ms var(--ease-brand); }
-.otherPct { flex:none; font-size:14px; font-weight:700; letter-spacing:-.02em; line-height:1.2; white-space:nowrap; }
+.otherName { min-width:0; color:var(--text-strong); font-size:14px; font-weight:600; line-height:1.25; text-wrap:balance; transition:color 180ms var(--ease-brand); }
+.otherPct { flex:none; font-size:15px; font-weight:700; letter-spacing:-.02em; line-height:1.2; white-space:nowrap; }
 
 /* Yedek, gerçek kartın boyunda (ölçüm dosyanın sonunda). */
 .extremeSkeleton { height:176px; border-radius:16px; }
@@ -428,11 +430,11 @@ a.extreme:active { transform:scale(.992); }
   .memberLogo { margin-bottom:3px; }
   .memberLogo > span { width:32px; height:32px; }
   .memberSym { display:none; }
-  .memberPct { font-size:12px; letter-spacing:-.03em; }
+  .memberPct { font-size:13px; letter-spacing:-.03em; }
   .split { grid-row:5; gap:5px; margin-top:11px; }
   .splitBar { height:8px; }
   .splitLegend { gap:4px; }
-  .splitLegend b { font-size:13px; }
+  .splitLegend b { font-size:14px; }
   .splitLong { display:none; }
   .splitLegend > span { display:inline-flex; align-items:center; gap:3px; }
   .splitIcon { display:block; }

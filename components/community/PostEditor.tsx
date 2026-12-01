@@ -418,7 +418,7 @@ export function PostEditor({
                 spellCheck={false}
                 aria-invalid={fieldError("body")}
                 placeholder={labels.bodyPlaceholder}
-                className={cn(FIELD, "min-h-[420px] font-mono text-[13px] leading-relaxed")}
+                className={cn(FIELD, "min-h-[420px] font-mono text-[14px] leading-relaxed")}
               />
               <span id="topluluk-govde-ipucu" className="flex flex-col gap-0.5 text-tiny leading-relaxed text-muted">
                 <span className="font-mono">{labels.markdownHint}</span>

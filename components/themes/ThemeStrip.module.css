@@ -9,7 +9,7 @@
 .strip { display:block; }
 .plot { display:grid; grid-template-columns:minmax(0,1fr); align-items:center; gap:8px 12px; padding-top:6px; }
 .plot[data-named] { grid-template-columns:max-content minmax(0,1fr); }
-.rowName { color:var(--text-body); font-size:12px; font-weight:600; line-height:14px; white-space:nowrap; }
+.rowName { color:var(--text-body); font-size:13px; font-weight:600; line-height:14px; white-space:nowrap; }
 .lane { position:relative; display:block; height:14px; }
 /* Sıfır çizgisi iki çubuğu birden keser (kulvarı 6'şar piksel aşar; aradaki
    8 piksellik boşlukta iki parça üst üste biner: tek çizgi). */
@@ -20,6 +20,6 @@
 .fill[data-kind="bench"] { animation-delay:calc(3 * var(--step)); }
 .fill[data-tone="up"] { background:var(--up); }
 .fill[data-tone="down"] { background:var(--down); border-radius:999px 0 0 999px; transform-origin:right center; }
-.axis { position:relative; display:flex; justify-content:space-between; min-height:16px; margin-top:-2px; color:var(--text-muted); font-size:12px; line-height:16px; }
+.axis { position:relative; display:flex; justify-content:space-between; min-height:16px; margin-top:-2px; color:var(--text-muted); font-size:13px; line-height:16px; }
 .axis > span { white-space:nowrap; }
 .axis > span[data-zero] { position:absolute; top:0; translate:-50% 0; }

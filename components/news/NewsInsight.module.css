@@ -39,7 +39,7 @@
 .themeHead { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .themeIndex {
   display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 8px;
-  background: var(--surface); color: var(--brass-ink); font-family: var(--font-mono); font-size: 13px; font-weight: 700;
+  background: var(--surface); color: var(--brass-ink); font-family: var(--font-mono); font-size: 14px; font-weight: 700;
 }
 .logos { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
 .logo {
@@ -47,7 +47,7 @@
   transition: background-color 180ms var(--ease-brand);
 }
 .logo:hover { background: var(--primary-tint); }
-.logoSymbol { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--text-strong); }
+.logoSymbol { font-family: var(--font-mono); font-size: 13px; font-weight: 700; color: var(--text-strong); }
 .count { margin-left: auto; flex: none; font-size: var(--text-small); font-weight: 600; color: var(--text-muted); white-space: nowrap; }
 .themeBody { min-width: 0; }
 /* Başlık p: h3'ün sitedeki display degradesi veri panelinde yasak (CLAUDE.md "degrade yalnız üç yerde"). */

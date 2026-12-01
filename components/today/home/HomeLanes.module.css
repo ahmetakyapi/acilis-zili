@@ -124,14 +124,14 @@
   line-height: 22px;
 }
 .ticker { flex-shrink: 0; color: var(--text-strong); font-size: 15px; font-weight: 700; letter-spacing: -0.015em; }
-.company { min-width: 0; overflow: hidden; color: var(--text-body); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.company { min-width: 0; overflow: hidden; color: var(--text-body); font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Fonun sembolü — mono künye (CLAUDE.md "Tek font"). */
 .symbol {
   flex-shrink: 0;
   color: var(--text-muted);
   font-family: var(--font-mono);
-  font-size: 12px; /* 10,5 → 12: metin tabanı (9 Ekim kararı, globals.css) */
+  font-size: 13px; /* 10,5 → 12: metin tabanı (9 Ekim kararı, globals.css) */
   font-weight: 600;
   letter-spacing: 0.02em;
 }

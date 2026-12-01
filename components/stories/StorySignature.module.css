@@ -47,7 +47,7 @@
   border: 1px solid var(--primary-faint);
   border-radius: 999px;
   background: var(--premium-surface);
-  font-size: 12px; line-height: 1; font-weight: 700; color: var(--primary-ink);
+  font-size: 13px; line-height: 1; font-weight: 700; color: var(--primary-ink);
 }
 /* Kulvar: halkadan halkaya ince çizgi, sitenin grafik kulvarı. Dolgu
    sırayla uzar (`bar-fill` + kademe): zincir soldan sağa okunuyor. */
@@ -123,7 +123,7 @@
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  font-size: 12px; line-height: 15px; color: var(--text-muted);
+  font-size: 13px; line-height: 15px; color: var(--text-muted);
 }
 
 /* ---- Grafik ---- */
@@ -153,14 +153,14 @@
   gap: 14px;
   container: sig / inline-size;
 }
-.sig[data-scale="cover"] .caption { font-size: 13px; line-height: 18px; color: var(--text-strong); }
+.sig[data-scale="cover"] .caption { font-size: 14px; line-height: 18px; color: var(--text-strong); }
 .sig[data-scale="cover"] .captionText { overflow: visible; white-space: normal; text-wrap: balance; }
 
 /* Öncesi-sonrası: değer 15 / 26 (sonra, kahraman), şerit 12 (satırın
    kahramanı — `.claude/rules/arayuz.md`), kulvar 6. Satır arası 14. */
 .sig[data-scale="cover"] .shift { --sig-shift-gap: 14px; }
 .sig[data-scale="cover"] .shiftRow { --lane-h: 6px; --bar-h: 12px; row-gap: 8px; }
-.sig[data-scale="cover"] .shiftLabel { font-size: 13px; line-height: 18px; color: var(--text-body); }
+.sig[data-scale="cover"] .shiftLabel { font-size: 14px; line-height: 18px; color: var(--text-body); }
 .sig[data-scale="cover"] .shiftValue { font-size: 16px; line-height: 20px; }
 .sig[data-scale="cover"] .shiftRow[data-role="to"] .shiftValue { font-size: clamp(22px, 2vw, 28px); line-height: 1.1; letter-spacing: -0.03em; }
 
@@ -168,7 +168,7 @@
 .sig[data-scale="cover"] .bars { gap: 0; }
 .sig[data-scale="cover"] .barRow { --bar-h: 10px; row-gap: 8px; padding-block: 10px 12px; border-top: 1px solid var(--line); }
 .sig[data-scale="cover"] .barRow:first-child { padding-top: 2px; border-top: 0; }
-.sig[data-scale="cover"] :is(.barName, .barValue) { font-size: 14px; line-height: 18px; }
+.sig[data-scale="cover"] :is(.barName, .barValue) { font-size: 15px; line-height: 18px; }
 .sig[data-scale="cover"] .barName { color: var(--text-body); }
 .sig[data-scale="cover"] .barValue { font-weight: 700; }
 
@@ -182,16 +182,16 @@
 .sig[data-scale="cover"] .statValue { font-size: clamp(22px, 2vw, 28px); overflow: visible; white-space: normal; overflow-wrap: anywhere; }
 /* Kapakta künye kırpılmaz (29 Kasım 2026: 360'ta iki satır kırpması
    "Türbin Siparişlerinde Silinen Tutar"ı 17 piksel kesiyordu). */
-.sig[data-scale="cover"] .statNote { display: block; overflow: visible; font-size: 13px; line-height: 1.4; color: var(--text-body); }
+.sig[data-scale="cover"] .statNote { display: block; overflow: visible; font-size: 14px; line-height: 1.4; color: var(--text-body); }
 
 /* Grafik: kutusuz, 120 piksel; taban çizgisi dönemin ilk kapanışı. */
 .sig[data-scale="cover"] .line { height: var(--sig-cover-line-h, 120px); }
 
 /* Akış: geniş kapta yatay ray, adımın adı ve notu altında. */
-.sig[data-scale="cover"] .flowName { display: block; overflow: visible; font-size: 14px; line-height: 1.3; font-weight: 700; }
+.sig[data-scale="cover"] .flowName { display: block; overflow: visible; font-size: 15px; line-height: 1.3; font-weight: 700; }
 .sig[data-scale="cover"] .flowStep { gap: 8px; }
 /* Adımın değeri: adın altında, gövde tonunda, sarar (kırpılmaz). */
-.flowNote { padding-right: 14px; font-size: 13px; line-height: 1.45; color: var(--text-body); overflow-wrap: anywhere; }
+.flowNote { padding-right: 14px; font-size: 14px; line-height: 1.45; color: var(--text-body); overflow-wrap: anywhere; }
 .sig[data-scale="cover"] .flowStep > .flowName + .flowNote { margin-top: -6px; }
 .sig[data-scale="cover"] .flowNum { background: var(--premium-surface); }
 /* DAR KAP: dikey zaman çizelgesi (29 Kasım 2026). Dört adım 300 piksellik

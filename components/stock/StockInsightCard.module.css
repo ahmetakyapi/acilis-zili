@@ -24,7 +24,7 @@
 .point { display: flex; gap: 10px; align-items: flex-start; }
 .pointIndex {
   display: grid; place-items: center; flex: none; width: 22px; height: 22px; margin-top: 1px; border-radius: 7px;
-  background: var(--surface-sunken); color: var(--brass-ink); font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+  background: var(--surface-sunken); color: var(--brass-ink); font-family: var(--font-mono); font-size: 13px; font-weight: 700;
 }
 .pointTitle { margin: 0; font-size: var(--text-read); font-weight: 700; color: var(--text-strong); }
 .pointDetail { margin: 2px 0 0; font-size: var(--text-read); line-height: 1.55; color: var(--text-body); }
@@ -138,7 +138,7 @@
 /* Gün şeridi: her seans kendi noktasının altında, aynı x. */
 .days { position: relative; height: 78px; margin-top: 2px; border-top: 1px solid var(--line-soft); }
 .day { position: absolute; top: 0; display: grid; justify-items: center; gap: 2px; width: 64px; margin-left: -32px; padding-top: 6px; }
-.dayValue { font-size: 12px; font-weight: 700; white-space: nowrap; color: var(--text-muted); }
+.dayValue { font-size: 13px; font-weight: 700; white-space: nowrap; color: var(--text-muted); }
 .dayValue[data-tone="up"] { color: var(--up); }
 .dayValue[data-tone="down"] { color: var(--down); }
 .dayValue[data-biggest] { padding: 1px 6px; border-radius: 999px; font-weight: 700; background: var(--surface); }
@@ -149,9 +149,9 @@
 .dayBar[data-side="down"] { top: 50%; transform-origin: top; }
 .dayBar[data-tone="up"] { background: var(--up); }
 .dayBar[data-tone="down"] { background: var(--down); }
-.dayLabel { font-size: 12px; font-weight: 600; color: var(--text-body); }
-.volume { font-size: 12px; font-weight: 700; color: var(--brass-ink); white-space: nowrap; }
-@media (max-width: 420px) { .day { width: 52px; margin-left: -26px; } .dayValue { font-size: 12px; } }
+.dayLabel { font-size: 13px; font-weight: 600; color: var(--text-body); }
+.volume { font-size: 13px; font-weight: 700; color: var(--brass-ink); white-space: nowrap; }
+@media (max-width: 420px) { .day { width: 52px; margin-left: -26px; } .dayValue { font-size: 13px; } }
 
 .figure[data-kind="earnings"] { grid-template-columns: none; }
 /* Önizleme (18 Ekim): beklenti kutuları + son dört çeyreğin sürpriz şeridi.

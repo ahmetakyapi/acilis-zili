@@ -39,7 +39,7 @@
 
 /* ---- Sektör: 1024+ (10 Kasım gece, son tur; önce 768+ — orada kap kayıyordu) ---- */
 .sectorHead, .sector { display:none; }
-.volume { color:var(--text-muted); font-size:13px; }
+.volume { color:var(--text-muted); font-size:14px; }
 
 /* Telefonda karşılaştırma bağlantısı burada: panel başlığında 32 piksellik
    hedefti ve 390'da "İlk Dördünü Karşıla…" diye kırpılıyordu (ölçüldü). */
@@ -54,7 +54,7 @@
    ızgaradan, kopya ve kaydırma kalktı. Hacim üstteyse iri yazılır. ---- */
 @media(max-width:639px) {
   .table [data-slot="a"].volume { color:var(--text-strong); font-size:16px; font-weight:700; }
-  .table [data-slot="b"].volume { color:var(--text-body); font-size:14px; font-weight:600; }
+  .table [data-slot="b"].volume { color:var(--text-body); font-size:15px; font-weight:600; }
 }
 @media(min-width:640px) {
   .compareBar { display:none; }

@@ -19,7 +19,7 @@
 .headline { color:var(--text-strong); font-size:clamp(17px, 1.8vw, 20px); font-weight:700; letter-spacing:-.02em; line-height:1.28; text-wrap:balance; }
 
 .group { display:flex; flex-direction:column; gap:10px; container-type:inline-size; }
-.groupTitle { display:inline-flex; align-items:center; gap:8px; color:var(--text-strong); font-size:14px; font-weight:700; }
+.groupTitle { display:inline-flex; align-items:center; gap:8px; color:var(--text-strong); font-size:15px; font-weight:700; }
 .groupTitle span { display:inline-flex; align-items:center; justify-content:center; min-width:20px; height:20px; padding:0 6px; border-radius:999px; background:var(--surface-sunken); color:var(--text-muted); font-size:var(--text-nano); font-weight:700; }
 
 /* Kartlar: dar kapta tek sütun, ≥ 720 iki sütun. Kap `.group` (kap

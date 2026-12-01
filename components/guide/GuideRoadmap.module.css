@@ -58,16 +58,16 @@
 .check { position:absolute; right:-3px; bottom:-3px; display:grid; place-items:center; border-radius:50%; background:var(--premium-surface); color:var(--ch); }
 
 .names { display:flex; flex-direction:column; gap:2px; min-width:0; }
-.chapterNo { display:flex; align-items:center; gap:6px; min-height:16px; font-size:12px; font-weight:600; line-height:16px; color:var(--text-muted); }
-.now { padding:0 6px; border-radius:999px; background:var(--ch-wash); font-size:12px; font-weight:700; color:var(--text-strong); }
+.chapterNo { display:flex; align-items:center; gap:6px; min-height:16px; font-size:13px; font-weight:600; line-height:16px; color:var(--text-muted); }
+.now { padding:0 6px; border-radius:999px; background:var(--ch-wash); font-size:13px; font-weight:700; color:var(--text-strong); }
 .chapterName { font-size:17px; font-weight:700; line-height:1.2; letter-spacing:-.02em; color:var(--text-strong); text-wrap:balance; }
 
 /* Künye ve şerit kartın DİBİNE yaslı: iki satıra kırılan bölüm adı ("Makro
    ve Merkez Bankası", 1280'de) yalnız kendi kartının künyesini aşağı
    itiyordu; ızgara satırı kartları eşit gerdiği için dipte hizalanıyorlar. */
 .metaRow { margin-top:auto; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 10px; min-width:0; }
-.meta { font-size:12px; font-weight:600; color:var(--text-body); white-space:nowrap; }
-.level { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; color:var(--text-body); white-space:nowrap; }
+.meta { font-size:13px; font-weight:600; color:var(--text-body); white-space:nowrap; }
+.level { display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:600; color:var(--text-body); white-space:nowrap; }
 /* Üç basamak: Temel · Orta · İleri. Bölümün aralığı dolu, dışı kulvar. */
 .levelBar { display:inline-grid; grid-template-columns:repeat(3, 10px); gap:2px; }
 .levelBar > i { height:var(--lane); border-radius:999px; background:var(--ch-line); }
@@ -78,9 +78,9 @@
 .strip { display:grid; flex:1; grid-template-columns:repeat(var(--n, 1), minmax(0, 1fr)); gap:2px; min-width:0; }
 .strip > i { height:var(--lane); border-radius:999px; background:var(--ch-line); transition:background-color 180ms var(--ease-brand); }
 .strip > i[data-read] { background:var(--ch); }
-.count { min-width:34px; text-align:right; font-size:12px; font-weight:700; color:var(--text-strong); }
+.count { min-width:34px; text-align:right; font-size:13px; font-weight:700; color:var(--text-strong); }
 
-.note { font-size:12px; line-height:1.5; color:var(--text-muted); }
+.note { font-size:13px; line-height:1.5; color:var(--text-muted); }
 
 /* ---- Okundu işareti (kart köşesi) ---- */
 .readMark { display:inline-grid; place-items:center; color:var(--ch, var(--primary-soft)); }
@@ -141,8 +141,8 @@
   .chapterName { grid-column:1 / -1; }
   .icon { width:38px; height:38px; }
   .icon > svg:not(.ring) { width:18px; height:18px; }
-  .chapterNo { font-size:12px; }
-  .chapterName { font-size:14px; line-height:1.25; }
+  .chapterNo { font-size:13px; }
+  .chapterName { font-size:15px; line-height:1.25; }
   /* Seviye aralığı telefonda bölüm başlığının bandından okunuyor; burada
      kartı bir satır uzatıyordu. */
   .level { display:none; }
@@ -150,8 +150,8 @@
      kırıyordu (yalnız istemcide geldiği için kayma da yapıyordu). Sıradaki
      bölüm kartın tonlu kenarından okunuyor. */
   .now { display:none; }
-  .meta { font-size:12px; }
-  .count { min-width:30px; font-size:12px; }
+  .meta { font-size:13px; }
+  .count { min-width:30px; font-size:13px; }
 }
 
 /* ---- kapağın birincil eylemi ----
@@ -175,7 +175,7 @@
 /* Basış ortak ölçüde: buton 0,97 (1 piksellik kayma yerine). */
 .cta:active { scale:.97; }
 @media (hover:hover) and (pointer:fine) { .cta:hover { filter:brightness(1.08); } .cta:hover > svg { transform:translateX(3px); } }
-.actionMeta { display:flex; align-items:baseline; justify-content:space-between; gap:12px; min-width:0; padding-inline:4px; font-size:12px; font-weight:600; line-height:16px; color:var(--text-muted); }
+.actionMeta { display:flex; align-items:baseline; justify-content:space-between; gap:12px; min-width:0; padding-inline:4px; font-size:13px; font-weight:600; line-height:16px; color:var(--text-muted); }
 /* Sayaç tek satır: istemcide "18/49 Yazı Okundu"ya dönünce iki satıra
    kırılıp kapağı uzatıyordu (390'da CLS 0,036). Daralan başlık. */
 .actionMeta > :global(.numeral) { flex-shrink:0; white-space:nowrap; }

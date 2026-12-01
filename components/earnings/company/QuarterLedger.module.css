@@ -11,19 +11,19 @@
 .summary { display:flex; flex-direction:column; gap:16px; min-width:0; }
 .score { display:flex; flex-direction:column; gap:6px; min-width:0; }
 /* Panelin en büyük sayısı: display sayı 700, −0,03em (ortak ölçü). */
-.scoreLabel { font-size:13px; font-weight:600; line-height:1.35; color:var(--text-body); }
+.scoreLabel { font-size:14px; font-weight:600; line-height:1.35; color:var(--text-body); }
 .fact { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin:0; padding-top:12px; border-top:1px solid var(--line-soft); }
-.fact dt { font-size:12px; font-weight:600; color:var(--text-muted); }
+.fact dt { font-size:13px; font-weight:600; color:var(--text-muted); }
 .fact dd { margin:0; font-size:17px; font-weight:700; letter-spacing:-.02em; color:var(--text-strong); }
 .fact dd[data-tone="up"] { color:var(--up); }
 .fact dd[data-tone="down"] { color:var(--down); }
 .move { display:flex; flex-direction:column; gap:14px; padding-top:14px; border-top:1px solid var(--line-soft); }
-.moveTitle { font-size:14px; font-weight:700; color:var(--text-strong); }
+.moveTitle { font-size:15px; font-weight:700; color:var(--text-strong); }
 .moveRow { display:flex; flex-direction:column; gap:7px; min-width:0; }
-.moveLabel { display:flex; align-items:baseline; justify-content:space-between; gap:10px; font-size:12px; font-weight:600; color:var(--text-muted); }
+.moveLabel { display:flex; align-items:baseline; justify-content:space-between; gap:10px; font-size:13px; font-weight:600; color:var(--text-muted); }
 .moveLabel b { font-size:15px; font-weight:700; letter-spacing:-.01em; color:var(--text-body); white-space:nowrap; }
 .moveRow[data-strong] .moveLabel b { font-size:20px; letter-spacing:-.03em; color:var(--text-strong); }
-.moveMeta { font-size:12px; line-height:1.3; color:var(--text-muted); }
+.moveMeta { font-size:13px; line-height:1.3; color:var(--text-muted); }
 
 /* ---- Satırlar ---- */
 .main { display:flex; flex-direction:column; min-width:0; }
@@ -37,24 +37,24 @@
 }
 .row:first-child { border-top:0; padding-top:0; }
 .period { grid-area:period; display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 8px; min-width:0; }
-.periodName { font-size:14px; font-weight:700; color:var(--text-strong); white-space:nowrap; }
-.periodDate { font-size:12px; color:var(--text-muted); white-space:nowrap; }
+.periodName { font-size:15px; font-weight:700; color:var(--text-strong); white-space:nowrap; }
+.periodDate { font-size:13px; color:var(--text-muted); white-space:nowrap; }
 .lane { grid-area:lane; --notch-out:5px; min-width:0; }
 /* Şeritler satır sırasıyla dolar; kademe adımı merdivenden, toplamı ≤ 320 ms. */
 .lane :global(.bar-fill) { animation-delay:calc(var(--i, 0) * var(--step, 40ms)); }
 .values { grid-area:values; display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 8px; min-width:0; }
 .actual { font-size:15px; font-weight:700; letter-spacing:-.01em; color:var(--text-strong); white-space:nowrap; }
-.estimate { font-size:12px; color:var(--text-muted); white-space:nowrap; }
-.surprise { grid-area:surprise; display:inline-flex; align-items:baseline; justify-content:flex-end; gap:4px; font-size:13px; font-weight:700; color:var(--text-body); white-space:nowrap; }
+.estimate { font-size:13px; color:var(--text-muted); white-space:nowrap; }
+.surprise { grid-area:surprise; display:inline-flex; align-items:baseline; justify-content:flex-end; gap:4px; font-size:14px; font-weight:700; color:var(--text-body); white-space:nowrap; }
 .surprise[data-tone="up"] { color:var(--up); }
 .surprise[data-tone="down"] { color:var(--down); }
 .reaction { grid-area:reaction; display:flex; align-items:center; justify-content:flex-end; gap:8px; min-width:0; }
-.reactionLabel { font-size:12px; color:var(--text-muted); white-space:nowrap; }
+.reactionLabel { font-size:13px; color:var(--text-muted); white-space:nowrap; }
 .reactionStrip { display:none; }
-.reactionValue { font-size:13px; font-weight:700; color:var(--text-body); white-space:nowrap; }
+.reactionValue { font-size:14px; font-weight:700; color:var(--text-body); white-space:nowrap; }
 .reactionValue[data-tone="up"] { color:var(--up); }
 .reactionValue[data-tone="down"] { color:var(--down); }
-.note { margin-top:14px; padding-top:12px; border-top:1px solid var(--line-soft); max-width:72ch; font-size:12px; line-height:1.6; color:var(--text-muted); }
+.note { margin-top:14px; padding-top:12px; border-top:1px solid var(--line-soft); max-width:72ch; font-size:13px; line-height:1.6; color:var(--text-muted); }
 
 /* 760'tan itibaren satır TEK HAT: çeyrek · şerit · sayılar · sapma · tepki.
    Sütunlar bütün satırlarda aynı (alt ızgara); tepki sütunu yalnız en az bir
@@ -63,7 +63,7 @@
   .main { display:grid; grid-template-columns:max-content minmax(8rem,1fr) max-content max-content; column-gap:20px; align-content:start; }
   .ledger[data-reaction] .main { grid-template-columns:max-content minmax(8rem,1fr) max-content max-content minmax(11rem,15rem); }
   .head,.rows,.row { display:grid; grid-template-columns:subgrid; grid-column:1 / -1; }
-  .head { padding-bottom:8px; border-bottom:1px solid var(--line-soft); font-size:12px; font-weight:600; color:var(--text-muted); }
+  .head { padding-bottom:8px; border-bottom:1px solid var(--line-soft); font-size:13px; font-weight:600; color:var(--text-muted); }
   .head > span:nth-child(4) { text-align:right; }
   .row { grid-template-areas:none; row-gap:0; padding-block:15px; }
   .row:first-child { padding-top:15px; }
@@ -109,7 +109,7 @@
    QuarterLedger.tsx → "KARNE HALKASI".
    ========================================================================== */
 .score { flex-direction: row; align-items: center; gap: 16px; }
-.scoreLabel { max-width: 9rem; font-size: 14px; font-weight: 700; color: var(--text-strong); }
+.scoreLabel { max-width: 9rem; font-size: 15px; font-weight: 700; color: var(--text-strong); }
 .ring { position: relative; flex: none; width: 96px; height: 96px; }
 .ringSvg { display: block; width: 100%; height: 100%; rotate: -90deg; overflow: visible; }
 /* Halka 6 piksel (ortak ölçü): 100 birimlik görünümde 96 piksel → 6,25. */
@@ -134,7 +134,7 @@
   .ring { width: 76px; height: 76px; }
   .ringTrack, .ringArc { stroke-width: 7.9; }
   .ringValue { font-size: 24px; }
-  .ringValue > span { font-size: 13px; }
+  .ringValue > span { font-size: 14px; }
 }
 
 /* BEKLENEN HAREKET YOKSA (`data-compact`, ör. WMT: rapor ufukta değil,

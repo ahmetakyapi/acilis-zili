@@ -5,7 +5,7 @@
 .stanceGuide { composes: stanceGuide from "./TechnicalSections.module.css"; }
 .stanceOthers { composes: stanceOthers from "./TechnicalParts.module.css"; }
 
-.readingLabel { font-size:12px; font-weight:700; letter-spacing:0; color:var(--text-muted); }
+.readingLabel { font-size:13px; font-weight:700; letter-spacing:0; color:var(--text-muted); }
 
 /* ---- Görüşler ne demek (`StanceGuide`) ----
    Ton şeritle geliyor, kutuyla değil: detayda bölümün sol kenarında
@@ -20,7 +20,7 @@
 
 .stanceGrid > div { display:grid; align-content:start; gap:6px; padding:16px 0; border-bottom:1px solid var(--line-soft); }
 
-.stanceGrid dt, .stanceCases dt { font-size:12px; font-weight:700; letter-spacing:.03em; color:var(--text-muted); }
+.stanceGrid dt, .stanceCases dt { font-size:13px; font-weight:700; letter-spacing:.03em; color:var(--text-muted); }
 
 .stanceGrid dd { color:var(--text-body); font-size:14.5px; line-height:1.7; text-wrap:pretty; }
 
@@ -42,7 +42,7 @@
 
 .stanceOthers ul { display:grid; gap:8px; list-style:none; padding:0; }
 
-.stanceOthers li { display:grid; grid-template-columns:52px minmax(0,1fr); align-items:baseline; gap:10px; color:var(--text-body); font-size:14px; line-height:1.55; }
+.stanceOthers li { display:grid; grid-template-columns:52px minmax(0,1fr); align-items:baseline; gap:10px; color:var(--text-body); font-size:15px; line-height:1.55; }
 
 .stanceSticky { color:var(--text-body); font-size:13.5px; line-height:1.65; text-wrap:pretty; }
 
@@ -68,9 +68,9 @@
 
 .stanceCases > div { display:grid; gap:4px; }
 
-.stanceCases dd { color:var(--text-body); font-size:14px; line-height:1.65; text-wrap:pretty; }
+.stanceCases dd { color:var(--text-body); font-size:15px; line-height:1.65; text-wrap:pretty; }
 
-.stanceMore > summary { display:flex; align-items:center; gap:6px; min-height:44px; color:var(--primary-ink); font-size:13px; font-weight:600; cursor:pointer; list-style:none; }
+.stanceMore > summary { display:flex; align-items:center; gap:6px; min-height:44px; color:var(--primary-ink); font-size:14px; font-weight:600; cursor:pointer; list-style:none; }
 
 .stanceMore > summary::-webkit-details-marker { display:none; }
 

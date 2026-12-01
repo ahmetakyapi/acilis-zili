@@ -104,8 +104,10 @@ kontrastlar sahibinin makinesindeki `~/dev-starter/knowledge/themes/acilis-zili.
 - **Grafik dili ince:** kulvar (`--line-soft`) üstünde 5 piksellik şerit,
   sıfır çizgisi `--line-strong`; dolu ağır bloklar "tablo programı" gibi
   duruyor (10 Ekim, sahibinin itirazı — `MarketTexture.module.css`).
-- **Tek font** (Schibsted Grotesk, değişken 400–900); mono yalnız sembol ve
-  dizin numarası gibi künyelerde (`--font-mono`).
+- **Tek font** (Schibsted Grotesk, değişken 400–900). Şirket/fon sembolü ve
+  dizin numarası da ana fontta, 700 (sahibinin sözü, 1 Aralık 2026:
+  "şirketlerin isminin yazdığı fontu hiç beğenmedim, daha net okunabilsin");
+  `--font-mono` yeni kullanım açmaz.
 - **Eğri:** her geçiş `--ease-brand` (JS'te `lib/motion.ts` → `EASE_BRAND`;
   `element.animate` CSS değişkenini çözmüyor). Hedefini aşıp geri oturan
   `--ease-spring` / `--ease-spring-soft` YALNIZ tek küçük öğenin geri
@@ -127,13 +129,18 @@ kontrastlar sahibinin makinesindeki `~/dev-starter/knowledge/themes/acilis-zili.
 - **Ortak ölçüler** (10 Kasım tutarlılık denetimi: dört ekranda aynı role
   dört ayrı ölçü vardı). Modülde yenisini uydurma, bunları kullan:
   panel yarıçapı `--radius-panel` (öne çıkan tek yüzey `--radius-feature`);
-  paneller arası `--page-section-gap`; telefonda kutusuz bölüm de kutulu
-  panelin metin hattından başlar: yatay iç pay `--panel-inset` (17; sahibinin
-  isteği, 29 Kasım: "hepsi aynı padding'le olmalı, tutarlı olmalılar"); panel `h2` `PanelHeader` ölçüsü
+  paneller arası `--page-section-gap`; kutusuz bölüm başlığı ve metni her
+  genişlikte kutulu panelin metin hattından başlar: yatay iç pay
+  `--panel-inset` (17, ≥ 640'ta 21; kapak/çerçeve payı ondan türer; sahibinin
+  isteği, 29 Kasım: "hepsi aynı padding'le olmalı, tutarlı olmalılar", 1
+  Aralık'ta masaüstüne genişledi: "bazı şeyler solda, bazıları ondan biraz
+  daha dışarda başlıyor"); panel `h2` `PanelHeader` ölçüsü
   (16/700), küçük kart başlığı 14/700, bölüm başlığı
   `clamp(25px,2.8vw,36px)`/600; display sayı 700, harf aralığı −0,03em;
-  ağırlıklar 400/600/700 (550/650/750/850 ara basamak yok); metin tabanı 12
-  piksel; şerit 5 piksel, uçlar 999, kulvar `--line-soft`, dolgu opak;
+  ağırlıklar 400/600/700 (550/650/750/850 ara basamak yok); metin tabanı 13
+  piksel (1 Aralık 2026'da 12'den bir kademe büyüdü: "bir tık fontları
+  arttırarak daha okunabilir"; basamaklar globals.css → `--text-*`, modülde
+  px yazılırsa aynı merdivenden); şerit 5 piksel, uçlar 999, kulvar `--line-soft`, dolgu opak;
   değerin çubuğu ortak sınıflarla — `value-lane` (5) / `value-bar` (8) /
   `value-notch` (2), globals.css → "DEĞER ÇUBUĞU"; modülde kopyası yazılmaz; mini
   grafik çizgisi 2 piksel; halka 6 piksel; etiket çipi 22/12/600 dolgu 8;

@@ -71,10 +71,10 @@
    genişlikte sarmaz, kayar: `ScrollEdges` taşan kenarı soldurur, ince
    çubuk da kalır (kaydırma saklanmaz). */
 .filters { display:flex; min-width:0; flex-direction:column; gap:6px; }
-.filtersLabel { flex-shrink:0; font-size:12px; font-weight:600; letter-spacing:.02em; color:var(--text-muted); }
+.filtersLabel { flex-shrink:0; font-size:13px; font-weight:600; letter-spacing:.02em; color:var(--text-muted); }
 .chips { display:flex; min-width:0; flex-wrap:nowrap; align-items:center; gap:6px; overflow-x:auto; overflow-y:hidden; overscroll-behavior-x:none; scrollbar-width:thin; scrollbar-color:var(--line-strong) transparent; padding-block:2px 6px; }
 .chips > * { flex-shrink:0; }
-.chips a { min-height:44px; font-size:12px; transition:color 180ms var(--ease-brand),background-color 180ms var(--ease-brand); }
+.chips a { min-height:44px; font-size:13px; transition:color 180ms var(--ease-brand),background-color 180ms var(--ease-brand); }
 .chips a:not([aria-current]):hover { background:var(--primary-tint); }
 @media(min-width:1024px) {
   .filters { flex-direction:row; align-items:center; justify-content:flex-end; gap:12px; }
@@ -121,7 +121,7 @@
   color:var(--text-strong);
   text-wrap:balance;
 }
-.leadMeta { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 8px; margin-top:14px; font-size:13px; color:var(--text-muted); }
+.leadMeta { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 8px; margin-top:14px; font-size:14px; color:var(--text-muted); }
 .leadDek { margin-top:18px; max-width:62ch; font-size:16px; line-height:1.72; color:var(--text-body); text-wrap:pretty; }
 /* İMZA ŞERİDİ (10 Kasım – 29 Kasım 2026) KALKTI, 1 Aralık 2026: çizim
    veri sütununun tepesinde (`.leadFigure`, aşağıda; gerekçe MercekIndex.tsx
@@ -137,7 +137,7 @@
   min-height:40px; padding:0 18px;
   border-radius:999px;
   background:var(--primary); color:var(--on-primary);
-  font-size:14px; font-weight:600;
+  font-size:15px; font-weight:600;
   transition:background-color 180ms var(--ease-brand);
 }
 .leadCta svg { transition:transform 200ms var(--ease-brand); }
@@ -185,18 +185,18 @@
 .monthTitle { font-size:22px; line-height:1.2; font-weight:600; letter-spacing:-.03em; color:var(--text-strong); }
 /* Başlık degrade için 0,12em yukarı açılıp geri kalkıyor; yanındaki sayı
    aynı payı kalkmazsa 2-3 piksel aşağıda durur (CLAUDE.md, görsel dil). */
-.monthCount { margin-left:auto; translate:0 calc(22px * -.12); font-size:13px; font-weight:400; color:var(--text-muted); white-space:nowrap; }
+.monthCount { margin-left:auto; translate:0 calc(22px * -.12); font-size:14px; font-weight:400; color:var(--text-muted); white-space:nowrap; }
 /* Kart dibindeki yüzdenin künyesi, ayda bir kez (28 Kasım, Görsel Tur 7;
    gerekçe MercekIndex.tsx → ArchiveCard). Geniş ekranda sayının yanında,
    aynı hatta. Telefonda satıra sığmıyor (başlık + şerit + sayı 354'lük
    satırı dolduruyor; ilk denemede "Kasım 2026" iki satıra kırıldı):
    orada başlık satırının ALTINA iner, kendi satırında. */
-.monthNote { display:inline-flex; gap:6px; translate:0 calc(22px * -.12); font-size:13px; color:var(--text-muted); white-space:nowrap; }
+.monthNote { display:inline-flex; gap:6px; translate:0 calc(22px * -.12); font-size:14px; color:var(--text-muted); white-space:nowrap; }
 .monthCount:has(+ .monthNote) { margin-right:-10px; }
 @media(max-width:639px) {
   .monthHead { flex-wrap:wrap; row-gap:4px; }
   .monthTitle { white-space:nowrap; }
-  .monthNote { flex-basis:100%; translate:none; font-size:12px; }
+  .monthNote { flex-basis:100%; translate:none; font-size:13px; }
   .monthNote > [aria-hidden] { display:none; }
   .monthCount:has(+ .monthNote) { margin-right:0; }
 }
@@ -293,10 +293,10 @@
   display:flex; align-items:center; justify-content:center;
   width:32px; height:32px;
   background:var(--surface-elevated);
-  font-size:12px; font-weight:700; color:var(--text-muted);
+  font-size:13px; font-weight:700; color:var(--text-muted);
 }
 .reading { display:flex; min-width:0; flex-direction:column; align-items:flex-end; gap:3px; text-align:right; }
-.readingCaption { font-size:12px; line-height:1.35; font-weight:400; color:var(--text-muted); }
+.readingCaption { font-size:13px; line-height:1.35; font-weight:400; color:var(--text-muted); }
 .readingValue { font-size:19px; line-height:1.1; font-weight:700; letter-spacing:-.03em; }
 
 /* İMZA ŞERİDİ (24 Ekim). Şerit yazının imza bloğunu taşıyınca tek çocuk,
@@ -314,13 +314,13 @@
   min-width:32px; height:32px; padding:0 6px;
   border-radius:var(--radius-md);
   background:var(--surface-sunken);
-  font-size:12px; font-weight:700; color:var(--text-body);
+  font-size:13px; font-weight:700; color:var(--text-body);
 }
 .footCast { display:flex; min-width:0; align-items:center; gap:12px; }
 /* Birincil şirket: logo 32 + sembol 13/700 + rakam 15/700, iki satır
    logonun boyunda (16 + 18 = 34). */
 .footReading { display:flex; min-width:0; flex-direction:column; gap:0; }
-.footSymbol { overflow:hidden; font-size:13px; line-height:16px; font-weight:700; color:var(--text-strong); text-overflow:ellipsis; white-space:nowrap; }
+.footSymbol { overflow:hidden; font-size:14px; line-height:16px; font-weight:700; color:var(--text-strong); text-overflow:ellipsis; white-space:nowrap; }
 .footClose { font-weight:400; color:var(--text-muted); }
 .footValue { font-size:15px; line-height:18px; font-weight:700; letter-spacing:-.02em; white-space:nowrap; }
 
@@ -329,17 +329,17 @@
 .card > .cardBand { grid-row:2; align-self:start; }
 .card > .cardFoot { grid-row:3; align-self:end; }
 .cardBody { display:flex; flex:1; flex-direction:column; padding:22px 20px 0; }
-.cardMeta { display:flex; margin-top:10px; flex-wrap:wrap; align-items:baseline; gap:4px 8px; font-size:12px; color:var(--text-muted); }
+.cardMeta { display:flex; margin-top:10px; flex-wrap:wrap; align-items:baseline; gap:4px 8px; font-size:13px; color:var(--text-muted); }
 .cardTitle { font-size:21px; line-height:1.22; font-weight:700; letter-spacing:-.025em; color:var(--text-strong); text-wrap:balance; }
-.cardDek { margin-top:10px; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; font-size:14px; line-height:1.62; color:var(--text-body); }
+.cardDek { margin-top:10px; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; font-size:15px; line-height:1.62; color:var(--text-body); }
 .cardFoot {
   display:flex; align-items:center; justify-content:space-between; gap:12px;
   min-height:63px;
   margin:18px 20px 0; padding:14px 0 16px;
   border-top:1px solid var(--line-soft);
 }
-.cardSymbols { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; font-weight:600; letter-spacing:.02em; color:var(--text-muted); }
-.cardCta { display:inline-flex; flex-shrink:0; align-items:center; gap:6px; margin-left:auto; font-size:13px; font-weight:600; color:var(--primary); }
+.cardSymbols { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; font-weight:600; letter-spacing:.02em; color:var(--text-muted); }
+.cardCta { display:inline-flex; flex-shrink:0; align-items:center; gap:6px; margin-left:auto; font-size:14px; font-weight:600; color:var(--primary); }
 .cardCta svg { transition:transform 200ms var(--ease-brand); }
 
 .metaStrong { font-weight:600; color:var(--text-body); }
@@ -347,7 +347,7 @@
 
 /* --------------------------------------------------------------- KÜNYE */
 
-.intro { display:flex; flex-direction:column; gap:8px; padding-top:16px; border-top:1px solid var(--line); font-size:12px; }
+.intro { display:flex; flex-direction:column; gap:8px; padding-top:16px; border-top:1px solid var(--line); font-size:13px; }
 
 /* ------------------------------------------------------- ETKİLEŞİM */
 

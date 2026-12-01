@@ -97,7 +97,7 @@
      piksel. Dört satır × 31 piksel yerine iki satır. */
   .recent { padding-block:10px; }
   .recent ul { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:20px; margin-top:4px; }
-  .recent li { padding-block:7px; font-size:13px; }
+  .recent li { padding-block:7px; font-size:14px; }
   .recent li + li { border-top:0; }
   .recent li:nth-child(n+3) { border-top:1px solid var(--line-soft); }
   .notes { gap:4px; padding-block:10px; }

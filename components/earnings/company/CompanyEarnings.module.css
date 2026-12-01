@@ -22,7 +22,7 @@
    altında iki sütun; düğme kimlik satırının sağında kalır. */
 .identityFacts { display:flex; flex-wrap:wrap; align-items:stretch; gap:10px 0; margin:0; min-width:0; }
 .identityFacts > div { display:flex; flex-direction:column; justify-content:center; gap:3px; min-width:0; padding-inline:24px; border-left:1px solid var(--line-soft); }
-.identityFacts dt { font-size:12px; font-weight:400; line-height:1.2; color:var(--text-muted); white-space:nowrap; }
+.identityFacts dt { font-size:13px; font-weight:400; line-height:1.2; color:var(--text-muted); white-space:nowrap; }
 .identityFacts dd { display:flex; align-items:center; gap:8px; margin:0; font-size:13.5px; font-weight:700; line-height:1.25; letter-spacing:-.01em; color:var(--text-strong); white-space:nowrap; }
 .identityRead { display:inline-flex; align-items:center; gap:8px; border-radius:6px; transition:color .2s var(--ease-brand); }
 .identityRead:focus-visible { outline:2px solid var(--line-focus); outline-offset:3px; }
@@ -46,16 +46,16 @@
    (AnalysisExperience.module.css): ay şeridi, gün, hafta günü. Kesin tarih
    dolu mavi şerit; tahmini tarih kesik kenar ve soluk şerit. */
 .leaf { display:flex; flex-direction:column; width:132px; overflow:hidden; border:1px solid var(--line); border-radius:var(--radius-lg); background:var(--surface-solid); text-align:center; line-height:1; }
-.leafBand { padding:7px 6px 6px; background:var(--primary); font-size:12px; font-weight:700; letter-spacing:.03em; color:var(--on-primary); }
+.leafBand { padding:7px 6px 6px; background:var(--primary); font-size:13px; font-weight:700; letter-spacing:.03em; color:var(--on-primary); }
 .leafDay { display:block; padding:12px 0 4px; font-size:60px; font-weight:700; letter-spacing:-.04em; color:var(--text-strong); }
 .leafWeekday { padding:0 6px 12px; font-size:12.5px; font-weight:600; color:var(--text-muted); }
 .leaf[data-estimated] { border-style:dashed; border-color:var(--line-strong); }
 .leaf[data-estimated] .leafBand { background:var(--primary-wash); color:var(--primary-ink); }
-.leafNote { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; color:var(--text-muted); }
+.leafNote { display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:600; color:var(--text-muted); }
 .leafNote::before { content:""; width:10px; height:0; border-top:1.5px dashed var(--line-strong); }
 
 .countHead { display:flex; flex-direction:column; gap:4px; min-width:0; }
-.countLabel { font-size:12px; font-weight:600; color:var(--text-muted); }
+.countLabel { font-size:13px; font-weight:600; color:var(--text-muted); }
 /* KALAN GÜN KAHRAMAN: 44 → 64 piksel (telefonda 32 → 40). Panelin sorusu
    "ne zaman"; cevabın en kısa hâli bu sayı. */
 .countValue { font-size:64px; font-weight:700; letter-spacing:-.045em; line-height:1; color:var(--text-strong); }
@@ -102,14 +102,14 @@
 .cycleEnds { display:flex; justify-content:space-between; gap:12px; font-size:12.5px; font-weight:600; color:var(--text-strong); }
 .cycleEnds > span { display:flex; flex-direction:column; gap:2px; }
 .cycleEnds > span:last-child { text-align:right; }
-.cycleEndLabel { font-size:12px; font-weight:400; color:var(--text-muted); }
+.cycleEndLabel { font-size:13px; font-weight:400; color:var(--text-muted); }
 
 /* BEKLENTİ IZGARASI — iki ölçü aynı hatta biter (CLAUDE.md "Ölçü
    ızgarası"); ton farkıyla ayrılmış hücre, kenarlık yok. Altında
    beklenti ve son çeyrek iki çubuk: ScaleBar (CompareScale dili). */
 .expect { display:grid; grid-template-columns:repeat(auto-fit,minmax(15rem,1fr)); gap:10px; margin:0; }
 .expectCell { display:grid; grid-template-rows:subgrid; grid-row:span 3; row-gap:6px; padding:14px 0 0; border-top:1px solid var(--line-soft); }
-.expectCell dt { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 12px; font-size:12px; font-weight:600; color:var(--text-muted); }
+.expectCell dt { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 12px; font-size:13px; font-weight:600; color:var(--text-muted); }
 /* Beklentinin son çeyreğe göre farkı: yön renkte VE glifte (▲ ▼). */
 .expectChange { display:inline-flex; align-items:baseline; gap:6px; font-weight:400; white-space:nowrap; }
 .expectChange b { font-weight:700; color:var(--text-body); }
@@ -130,7 +130,7 @@
    değil panelin display başlığı, sitenin display başlık ağırlığında. */
 .expectValue { font-size:26px; font-weight:700; letter-spacing:-.03em; line-height:1.1; color:var(--text-strong); }
 .expectBars { display:flex; flex-direction:column; gap:6px; padding-top:6px; }
-.expectRow { display:grid; grid-template-columns:6.5rem minmax(0,1fr) max-content; align-items:center; gap:10px; font-size:12px; color:var(--text-muted); }
+.expectRow { display:grid; grid-template-columns:6.5rem minmax(0,1fr) max-content; align-items:center; gap:10px; font-size:13px; color:var(--text-muted); }
 .expectRow[data-strong] { color:var(--text-body); }
 .expectRowLabel { white-space:nowrap; }
 .expectRowValue { min-width:4.5rem; text-align:right; font-weight:600; color:var(--text-body); }
@@ -140,11 +140,11 @@
 
 /* Künyeler panelin içinde, hairline ile ayrılmış düz paragraf. */
 .notes { border-top:1px solid var(--line-soft); padding-top:12px; }
-.notes p { max-width:72ch; font-size:12px; line-height:1.6; color:var(--text-muted); }
+.notes p { max-width:72ch; font-size:13px; line-height:1.6; color:var(--text-muted); }
 .notes strong { font-weight:600; color:var(--text-body); }
 
 .previous { border-top:1px solid var(--line-soft); padding-top:14px; display:flex; flex-direction:column; gap:10px; }
-.previousTitle { font-size:12px; font-weight:600; color:var(--text-muted); }
+.previousTitle { font-size:13px; font-weight:600; color:var(--text-muted); }
 .record { font-size:var(--text-small); }
 
 /* Oy + karne. Karne çeyrek çeyrek hücreye açıldı (31 Ekim), dar sütun
@@ -166,13 +166,13 @@
    kaçırdı `--down`, denk `--line-strong` (yön yok). Gerekçe BeatRecordCard. */
 .karne { display:flex; flex-direction:column; gap:12px; padding:14px 16px 16px; border-radius:var(--radius-md); background:var(--surface-sunken); }
 .karneHead { display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
-.karneLabel { font-size:12px; font-weight:600; color:var(--text-muted); }
+.karneLabel { font-size:13px; font-weight:600; color:var(--text-muted); }
 .karneValue { font-size:26px; font-weight:700; letter-spacing:-.03em; line-height:1; color:var(--text-strong); }
 .karneValue > span { font-size:16px; font-weight:700; color:var(--text-muted); }
 /* Çeyrek hücreleri (`.karneQuarter…`, 31 Ekim) 14 Kasım'da kalktı: karne
    `QuarterLedger`da çeyrek defteri oldu. Bu blok artık yalnız eşik
    hücresini (`VoteThreshold`) taşıyor. */
-.karneNote { font-size:12px; line-height:1.5; color:var(--text-muted); }
+.karneNote { font-size:13px; line-height:1.5; color:var(--text-muted); }
 /* EŞİK HÜCRESİ (10 Kasım, ikinci tur; gerekçe `VoteThreshold.tsx`). Tek
    ray, ortasında eşik çentiği (`--line-strong`, sitenin sıfır çizgisi):
    solu kaçırır (`--down`), sağı geçer (`--up`); renk yalnız yönden. Ray
@@ -228,9 +228,9 @@
   .identityFacts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 16px; }
   .identityFacts > div { padding-inline:0; border-left:0; }
   .leaf { width:92px; }
-  .leafBand { font-size:12px; padding:5px 4px; }
+  .leafBand { font-size:13px; padding:5px 4px; }
   .leafDay { font-size:40px; padding:8px 0 3px; }
-  .leafWeekday { font-size:12px; padding-bottom:9px; }
+  .leafWeekday { font-size:13px; padding-bottom:9px; }
   .countValue { font-size:40px; }
   .expectRow { grid-template-columns:5.5rem minmax(0,1fr) max-content; }
   .storyEntry { padding:14px 16px; }
@@ -295,20 +295,20 @@
 /* DİP SATIR: künye solda, takvim düğmesi sağda, tek hatta. Önce paragraf,
    düğme ve künye sol sütunun altında üç ayrı bloktu (üç ayrı dip). */
 .heroFoot { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 24px; border-top:1px solid var(--line-soft); padding-top:14px; }
-.heroFoot > p { flex:1 1 20rem; max-width:78ch; font-size:12px; line-height:1.6; color:var(--text-muted); }
+.heroFoot > p { flex:1 1 20rem; max-width:78ch; font-size:13px; line-height:1.6; color:var(--text-muted); }
 .heroNext { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; }
-.heroNext b { font-size:14px; font-weight:700; color:var(--text-strong); }
-.heroNextTag { display:inline-flex; align-items:center; height:22px; padding:0 8px; border-radius:999px; background:var(--surface-sunken); font-size:12px; font-weight:600; color:var(--text-body); }
+.heroNext b { font-size:15px; font-weight:700; color:var(--text-strong); }
+.heroNextTag { display:inline-flex; align-items:center; height:22px; padding:0 8px; border-radius:999px; background:var(--surface-sunken); font-size:13px; font-weight:600; color:var(--text-body); }
 
 /* AÇIKLANMIŞ RAPOR (`LastReport`): yaprak geçmişte, şeridi nötr (mavi dolu
    şerit "yaklaşan" demek); sonuç hapı yön renginde, ikonlu. */
 .leaf[data-past] .leafBand { background:var(--surface-sunken); color:var(--text-body); }
-.outcomePill { display:inline-flex; align-items:center; gap:5px; height:26px; padding:0 10px; border-radius:999px; background:var(--surface-sunken); font-size:13px; font-weight:700; color:var(--text-body); white-space:nowrap; }
+.outcomePill { display:inline-flex; align-items:center; gap:5px; height:26px; padding:0 10px; border-radius:999px; background:var(--surface-sunken); font-size:14px; font-weight:700; color:var(--text-body); white-space:nowrap; }
 .outcomePill[data-outcome="beat"] { background:color-mix(in srgb, var(--up) 12%, transparent); color:var(--up); }
 .outcomePill[data-outcome="miss"] { background:color-mix(in srgb, var(--down) 12%, transparent); color:var(--down); }
-.reactionNote { font-size:13px; color:var(--text-muted); white-space:nowrap; }
+.reactionNote { font-size:14px; color:var(--text-muted); white-space:nowrap; }
 /* Beklentinin kaynak künyesi (28 Kasım, Tur 4; gerekçe `LastReport.tsx`). */
-.estimateSource { margin-top:6px; font-size:12px; line-height:1.4; color:var(--text-muted); }
+.estimateSource { margin-top:6px; font-size:13px; line-height:1.4; color:var(--text-muted); }
 .reactionNote b { font-weight:700; color:var(--text-body); }
 .reactionNote b[data-tone="up"] { color:var(--up); }
 .reactionNote b[data-tone="down"] { color:var(--down); }
@@ -320,19 +320,19 @@
 .leaf[data-empty] .leafBand { background:var(--surface-sunken); color:var(--text-muted); }
 .leafEmpty { display:grid; place-items:center; height:104px; color:var(--text-muted); }
 .noneText { display:flex; flex-direction:column; gap:12px; min-width:0; }
-.noneLast { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; font-size:12px; color:var(--text-muted); }
-.noneLast b { font-size:14px; font-weight:700; color:var(--text-strong); }
+.noneLast { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; font-size:13px; color:var(--text-muted); }
+.noneLast b { font-size:15px; font-weight:700; color:var(--text-strong); }
 
 /* REHBER SATIRI (`GuideRow`): kutusuz açık bölüm. Üstte saç teli, bölüm
    adı; satırın tamamı bağlantı. */
 .guide { display:flex; flex-direction:column; gap:6px; border-top:1px solid var(--line); padding-top:16px; }
-.guideLabel { font-size:14px; font-weight:700; line-height:1.3; color:var(--text-strong); }
+.guideLabel { font-size:15px; font-weight:700; line-height:1.3; color:var(--text-strong); }
 .guideRow { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:14px; min-height:64px; padding:8px 0; border-radius:12px; transition:color .2s var(--ease-brand); }
 .guideRow:focus-visible { outline:2px solid var(--line-focus); outline-offset:4px; }
 .guideText { display:flex; flex-direction:column; gap:2px; min-width:0; }
 .guideTitle { font-size:16px; font-weight:700; line-height:1.3; color:var(--text-strong); transition:color .2s var(--ease-brand); }
-.guideDek { font-size:13px; line-height:1.5; color:var(--text-body); text-wrap:pretty; }
-.guideCta { display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:700; color:var(--primary-ink); white-space:nowrap; }
+.guideDek { font-size:14px; line-height:1.5; color:var(--text-body); text-wrap:pretty; }
+.guideCta { display:inline-flex; align-items:center; gap:6px; font-size:14px; font-weight:700; color:var(--primary-ink); white-space:nowrap; }
 .guideCta > svg { transition:translate .2s var(--ease-brand); }
 @media(hover:hover) and (pointer:fine) {
   .guideRow:hover .guideTitle { color:var(--primary-ink); }

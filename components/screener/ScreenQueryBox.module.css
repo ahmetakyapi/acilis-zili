@@ -13,7 +13,7 @@
 .field:focus-within { border-color:var(--line-focus); }
 .field:has(input:focus) { outline:2px solid var(--line-focus); outline-offset:2px; }
 .mark { flex-shrink:0; color:var(--primary-ink); }
-.field input { min-width:0; width:100%; height:38px; color:var(--text-strong); background:transparent; font-size:14px; outline:none; }
+.field input { min-width:0; width:100%; height:38px; color:var(--text-strong); background:transparent; font-size:15px; outline:none; }
 .field input::placeholder { color:var(--text-muted); }
 /* Dokunma hedefi görsel kutudan büyük — ::after ile 44 piksele. */
 .field button { position:relative; display:grid; place-items:center; flex-shrink:0; width:36px; height:36px; border-radius:999px; background:var(--primary-tint); color:var(--primary-ink); cursor:pointer; transition:background 180ms var(--ease-brand),color 180ms var(--ease-brand); }
@@ -26,7 +26,7 @@
    düzeltmesi): `display:none` aria-live bölgesini erişilebilirlik ağacından
    çıkarıyordu; bölge görünür olduğu anda doğan içerik ekran okuyucuya
    duyurulmuyordu. Boşken yalnız kutunun 8 piksellik aralığını geri alır. */
-.status { display:flex; flex-direction:column; gap:2px; max-width:680px; padding-inline:14px; font-size:12px; line-height:1.5; color:var(--text-muted); }
+.status { display:flex; flex-direction:column; gap:2px; max-width:680px; padding-inline:14px; font-size:13px; line-height:1.5; color:var(--text-muted); }
 .status:empty { margin-top:-8px; }
 .unsupported { color:var(--text-body); }
 .pending { color:var(--text-body); }
@@ -36,10 +36,10 @@
 .examplesShell { display:grid; grid-template-rows:0fr; margin-top:-8px; opacity:0; transition:grid-template-rows .4s var(--ease-brand), margin-top .4s var(--ease-brand), opacity .25s var(--ease-brand); }
 .examplesShell[data-open] { grid-template-rows:1fr; margin-top:0; opacity:1; }
 .examples { display:flex; min-width:0; min-height:0; overflow:hidden; align-items:center; gap:10px; }
-.examplesLabel { flex-shrink:0; font-size:12px; font-weight:600; color:var(--text-muted); }
+.examplesLabel { flex-shrink:0; font-size:13px; font-weight:600; color:var(--text-muted); }
 .examples > :global(.chip-strip) { flex:1; }
 .exampleRow { display:flex; min-width:0; gap:6px; padding-block:4px; }
-.example { flex-shrink:0; min-height:34px; padding:0 12px; border:1px solid var(--line); border-radius:999px; background:var(--surface); color:var(--text-body); font-size:12px; white-space:nowrap; cursor:pointer; transition:border-color 250ms var(--ease-brand),color 180ms var(--ease-brand); }
+.example { flex-shrink:0; min-height:34px; padding:0 12px; border:1px solid var(--line); border-radius:999px; background:var(--surface); color:var(--text-body); font-size:13px; white-space:nowrap; cursor:pointer; transition:border-color 250ms var(--ease-brand),color 180ms var(--ease-brand); }
 .example:hover:not(:disabled) { border-color:var(--line-strong); color:var(--text-strong); }
 .example:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }
 .example:disabled { cursor:progress; opacity:.6; }

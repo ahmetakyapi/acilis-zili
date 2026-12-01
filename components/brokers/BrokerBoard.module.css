@@ -62,7 +62,7 @@
   border-radius: 999px;
   background: var(--surface-elevated);
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -74,7 +74,7 @@
   align-items: baseline;
   gap: 2px 12px;
 }
-.amountLabel { font-size: 13px; font-weight: 600; color: var(--text-muted); }
+.amountLabel { font-size: 14px; font-weight: 600; color: var(--text-muted); }
 .amountValue {
   justify-self: end;
   font-size: 24px;
@@ -119,7 +119,7 @@
   display: flex;
   justify-content: space-between;
   margin-top: -4px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-muted);
 }
 
@@ -174,7 +174,7 @@
   border-radius: 6px;
   background: var(--surface-elevated);
   color: var(--text-body);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   line-height: 1;
 }
@@ -198,7 +198,7 @@
   .step { padding-top: 32px; }
   .stepMark { margin-top: 0; }
 }
-.stepPct { font-size: 12px; color: var(--text-muted); }
+.stepPct { font-size: 13px; color: var(--text-muted); }
 
 .rest {
   display: flex;
@@ -214,12 +214,12 @@
   align-items: center;
   gap: 8px;
   min-height: 32px;
-  font-size: 13px;
+  font-size: 14px;
 }
-.restRank { font-size: 12px; color: var(--text-muted); text-align: right; }
+.restRank { font-size: 13px; color: var(--text-muted); text-align: right; }
 .restName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: var(--text-strong); }
 .restFee { display: inline-flex; align-items: baseline; gap: 6px; font-weight: 700; color: var(--text-strong); }
-.restFee small { font-size: 12px; font-weight: 400; color: var(--text-muted); }
+.restFee small { font-size: 13px; font-weight: 400; color: var(--text-muted); }
 
 /* ------------------------------------------------------------ b. eğriler */
 
@@ -233,7 +233,7 @@
 .chart { display: block; overflow: visible; }
 .gridLine { stroke: var(--line-soft); stroke-width: 1; }
 .axis { stroke: var(--line-strong); stroke-width: 1; }
-.tick { fill: var(--text-muted); font-size: 12px; }
+.tick { fill: var(--text-muted); font-size: 13px; }
 .curve {
   fill: none;
   stroke: var(--brand);
@@ -262,7 +262,7 @@
   border-radius: 10px;
   background: var(--premium-surface);
   border: 1px solid var(--line-soft);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-body);
   pointer-events: none;
 }
@@ -281,7 +281,7 @@
 .strip { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid var(--line-soft); }
 .stripHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
 .stripTitle { font-size: 12.5px; font-weight: 700; color: var(--text-strong); }
-.stripKey { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); }
+.stripKey { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-muted); }
 .stripKeySwatch {
   width: 18px;
   height: 6px;
@@ -342,7 +342,7 @@
   background: var(--text-strong);
   transition: left 0.42s var(--ease-brand);
 }
-.stripTicks { position: relative; height: 16px; margin-top: 3px; font-size: 12px; color: var(--text-muted); }
+.stripTicks { position: relative; height: 16px; margin-top: 3px; font-size: 13px; color: var(--text-muted); }
 .stripTicks > span { position: absolute; top: 0; translate: -50% 0; white-space: nowrap; }
 .stripTicks > span::before {
   content: "";
@@ -355,7 +355,7 @@
 }
 
 .sentence { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--text-body); }
-.hint { margin: -4px 0 0; font-size: 12px; color: var(--text-muted); }
+.hint { margin: -4px 0 0; font-size: 13px; color: var(--text-muted); }
 
 /* ------------------------------------------------------------ c. yıllık */
 
@@ -400,7 +400,7 @@
   gap: 3px 8px;
 }
 .barRow > :nth-child(2) { grid-area: mark; }
-.barName { grid-area: name; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 600; color: var(--text-strong); }
+.barName { grid-area: name; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 600; color: var(--text-strong); }
 .barValue { grid-area: value; font-size: 13.5px; font-weight: 700; color: var(--text-strong); }
 .barTrack {
   grid-area: track;
@@ -423,9 +423,9 @@
   background: color-mix(in srgb, var(--brand) 42%, transparent);
   transform: translateX(calc(var(--a) * 100%)) scaleX(var(--b));
 }
-.barNote { grid-area: note; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--text-muted); }
+.barNote { grid-area: note; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--text-muted); }
 
-.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--text-muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--text-muted); }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .swatchA, .swatchB { width: 14px; height: var(--lane-h, 5px); border-radius: 999px; }
 .swatchA { background: var(--text-muted); }
@@ -434,7 +434,7 @@
   margin: auto 0 0;
   padding-top: 10px;
   border-top: 1px solid var(--line-soft);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.45;
   color: var(--text-muted);
 }

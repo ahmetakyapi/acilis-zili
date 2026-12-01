@@ -45,8 +45,8 @@
 .company:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px; }
 .companyHead { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .companyId { display: grid; min-width: 0; }
-.companySymbol { font-family: var(--font-mono); font-size: 13px; font-weight: 700; color: var(--text-strong); }
-.companyName { font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.companySymbol { font-family: var(--font-mono); font-size: 14px; font-weight: 700; color: var(--text-strong); }
+.companyName { font-size: 13px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .companyFoot { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin-top: auto; }
 .companyCount { font-size: 15px; font-weight: 700; color: var(--text-strong); white-space: nowrap; }
 /* Sayım kulvarı — 5 px şerit (site geneli kulvar ölçüsü). */
@@ -68,7 +68,7 @@
 }
 
 /* Yön rozeti — ok + işaretsiz yüzde. */
-.figure { display: inline-flex; align-items: baseline; gap: 3px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.figure { display: inline-flex; align-items: baseline; gap: 3px; font-size: 13px; font-weight: 700; white-space: nowrap; }
 .arrow { font-size: max(.78em, 12px); line-height: 1; }
 
 /* ---- Zaman çizgisi: saat durakları ---- */
@@ -111,10 +111,10 @@
 .symbols { display: inline-flex; flex-wrap: wrap; gap: 4px; }
 .sym {
   display: inline-flex; align-items: baseline; gap: 5px; padding: 2px 6px; border-radius: var(--radius-xs, 6px);
-  background: var(--surface-sunken); font-size: 12px;
+  background: var(--surface-sunken); font-size: 13px;
 }
 .symName { font-family: var(--font-mono); font-weight: 700; color: var(--text-soft); }
-.sym .figure { font-size: 12px; }
+.sym .figure { font-size: 13px; }
 
 @media (prefers-reduced-motion: reduce) {
   .countLane > .countBar { animation: none; }

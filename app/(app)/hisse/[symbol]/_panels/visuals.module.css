@@ -16,7 +16,7 @@
    çentik satır boyunca. Renk kararı (25 Ekim): büyüklük `--bar-soft`
    (ortak varsayılan), medyan en koyu mürekkep. */
 .peerRail { margin-block:5px; --notch-out:5px; }
-.peerCaption { display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 10px; color:var(--text-muted); font-size:12px; line-height:1.35; letter-spacing:0; }
+.peerCaption { display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 10px; color:var(--text-muted); font-size:13px; line-height:1.35; letter-spacing:0; }
 .peerCaption > span:first-child { color:var(--text-body); }
 
 /* ---------- Analist dağılımı: ay başına yatay %100 şerit ----------
@@ -28,12 +28,12 @@
 .shareWrap { display:flex; flex:1 1 auto; flex-direction:column; gap:10px; margin:0; }
 .shareRows { display:grid; margin:0; padding:0; list-style:none; }
 .shareRows > li { display:grid; grid-template-columns:3.4rem minmax(0,1fr) 2.6rem 5.2rem; align-items:center; column-gap:12px; min-height:28px; }
-.shareMonth { color:var(--text-muted); font-size:12px; white-space:nowrap; }
+.shareMonth { color:var(--text-muted); font-size:13px; white-space:nowrap; }
 .shareMonth b { font-weight:600; color:var(--text-body); }
 .shareStrip { display:flex; gap:2px; height:12px; min-width:0; overflow:hidden; border-radius:999px; }
 .shareStrip > i { display:block; min-width:2px; flex-basis:0; }
-.shareValue { color:var(--text-body); font-size:14px; font-weight:600; letter-spacing:-.02em; text-align:right; }
-.shareTotal { color:var(--text-muted); font-size:12px; text-align:right; white-space:nowrap; }
+.shareValue { color:var(--text-body); font-size:15px; font-weight:600; letter-spacing:-.02em; text-align:right; }
+.shareTotal { color:var(--text-muted); font-size:13px; text-align:right; white-space:nowrap; }
 .shareRows > li[data-last] .shareValue { color:var(--text-strong); font-weight:700; }
 .shareRows > li[data-last] .shareMonth b { color:var(--text-strong); }
 @media (max-width:639px) {
@@ -48,7 +48,7 @@
    ve tabanı (26) aynı kaldığı için panelin boyu değişmedi. Şerit: kulvar
    5, dolgu 8, ortada 2 piksellik sıfır çizgisi (ortak ölçüler); dolgu
    sıfırdan dışa `bar-fill` ile dolar (kaynak sıfır tarafı). */
-.bucketList { display:grid; flex:1 1 auto; grid-auto-rows:minmax(26px,1fr); align-content:stretch; padding-top:6px; border-top:1px solid var(--line-soft); color:var(--text-muted); font-size:12px; }
+.bucketList { display:grid; flex:1 1 auto; grid-auto-rows:minmax(26px,1fr); align-content:stretch; padding-top:6px; border-top:1px solid var(--line-soft); color:var(--text-muted); font-size:13px; }
 /* Ad sütunu sabit (en uzun ad "Güçlü Sat" 13/600 ≈ 80 + kare 17), şerit
    kalanı alır: şerit dar bir köşeye sıkışıp adla arasında 300 piksel boş
    kalmasın (ilk deneme, 1440). */
@@ -56,7 +56,7 @@
 .bucketHead > span, .bucketRow > em { text-align:right; }
 .bucketHead > span:nth-child(2) { text-align:center; white-space:nowrap; }
 .bucketRow + .bucketRow { border-top:1px solid var(--line-soft); }
-.bucketName { display:inline-flex; align-items:center; gap:8px; min-width:0; color:var(--text-body); font-size:13px; font-weight:600; white-space:nowrap; }
+.bucketName { display:inline-flex; align-items:center; gap:8px; min-width:0; color:var(--text-body); font-size:14px; font-weight:600; white-space:nowrap; }
 .bucketName > i { width:9px; height:9px; flex:none; border-radius:2px; }
 .bucketLane { position:relative; height:8px; }
 .bucketLane::before { position:absolute; top:1.5px; right:0; left:0; height:5px; border-radius:999px; background:var(--line-soft); content:""; }
@@ -64,13 +64,13 @@
 .bucketLane > i { position:absolute; z-index:1; top:0; height:8px; border-radius:999px; }
 .bucketLane > i[data-side="up"] { left:50%; transform-origin:left center; }
 .bucketLane > i[data-side="down"] { right:50%; transform-origin:right center; }
-.bucketRow em { color:var(--text-muted); font-size:13px; font-style:normal; font-weight:600; }
+.bucketRow em { color:var(--text-muted); font-size:14px; font-style:normal; font-weight:600; }
 .bucketRow[data-changed] em { color:var(--text-strong); font-weight:700; }
-.shiftSentence { color:var(--text-strong); font-size:14px; font-weight:600; line-height:1.5; }
+.shiftSentence { color:var(--text-strong); font-size:15px; font-weight:600; line-height:1.5; }
 
 /* ---------- Ünlü yatırımcılar: portföy payı şeridi ---------- */
 .weightBar { width:72px; margin-top:2px; }
-.weightNote { padding:4px var(--inset) 14px; color:var(--text-muted); font-size:12px; line-height:1.55; }
+.weightNote { padding:4px var(--inset) 14px; color:var(--text-muted); font-size:13px; line-height:1.55; }
 @media (min-width:640px) { .weightNote { padding-inline:20px; } }
 
 /* ---------- Temel Göstergeler: kıyas şeridi (MetricGauge, 26 Kasım 2026) ----------

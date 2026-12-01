@@ -51,7 +51,7 @@
 .switchItem[data-shown] .switchMark { box-shadow:inset 0 0 0 4px var(--primary); }
 .switchName { overflow:hidden; color:var(--text-body); font-size:15px; font-weight:700; letter-spacing:-.02em; line-height:1.2; white-space:nowrap; text-overflow:ellipsis; transition:color 180ms var(--ease-brand); }
 .switchItem[data-shown] .switchName { color:var(--text-strong); }
-.switchProxy { flex:none; color:var(--text-muted); font-size:12px; font-weight:600; letter-spacing:.02em; line-height:1.2; }
+.switchProxy { flex:none; color:var(--text-muted); font-size:13px; font-weight:600; letter-spacing:.02em; line-height:1.2; }
 @media(hover:hover) and (pointer:fine) {
  .switchItem:not([data-shown]):hover { background:var(--surface); }
  .switchItem:not([data-shown]):hover .switchName { color:var(--text-strong); }
@@ -67,7 +67,7 @@
    üç kart aynı iskelette; kahramanın display fiyatı ile kartın 13
    piksellik fiyatı farklı roller (seçenek künyesi / okuma). */
 .switchFigureEmpty { grid-area:figure; display:block; height:20px; }
-.switchPrice { color:var(--text-body); font-size:13px; font-weight:600; letter-spacing:-.01em; white-space:nowrap; }
+.switchPrice { color:var(--text-body); font-size:14px; font-weight:600; letter-spacing:-.01em; white-space:nowrap; }
 .switchSpark { grid-area:spark; display:block; width:112px; height:40px; }
 .miniSpark { display:block; width:100%; height:100%; overflow:visible; }
 
@@ -94,7 +94,7 @@
    sembol fonun sayfasında ve `aria-label`da. */
 .fundHead { grid-area:head; display:inline-flex; align-items:center; gap:6px; min-width:0; }
 .fundName { color:var(--text-strong); font-size:15px; font-weight:700; letter-spacing:-.02em; white-space:nowrap; }
-.fundProxy { color:var(--text-muted); font-size:12px; font-weight:600; letter-spacing:.02em; }
+.fundProxy { color:var(--text-muted); font-size:13px; font-weight:600; letter-spacing:.02em; }
 .fundFigure { grid-area:figure; display:inline-flex; align-items:center; gap:8px; }
 .fundSpark { grid-area:spark; display:block; justify-self:center; width:100%; max-width:120px; height:28px; }
 .arrow { flex:none; color:var(--primary-ink); transition:transform 200ms var(--ease-brand); }
@@ -118,13 +118,13 @@
 /* ---- Seçili endeksin okuması ---- */
 .hero { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; min-width:0; padding:2px 4px 0; }
 .reading { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 14px; min-width:0; }
-.fundPage { display:inline-flex; flex-basis:100%; align-items:center; gap:6px; width:max-content; max-width:100%; min-height:44px; margin:-12px 0 -10px; color:var(--text-muted); font-size:12px; font-weight:600; transition:color 180ms var(--ease-brand); }
+.fundPage { display:inline-flex; flex-basis:100%; align-items:center; gap:6px; width:max-content; max-width:100%; min-height:44px; margin:-12px 0 -10px; color:var(--text-muted); font-size:13px; font-weight:600; transition:color 180ms var(--ease-brand); }
 .fundPage > span:first-child { color:var(--text-body); }
 /* Kahramanın fiyatı sayfanın en büyük sayısı: "en büyük punto en anlamlı
    değere". */
 .price { color:var(--text-strong); font-size:44px; font-weight:700; line-height:1; letter-spacing:-.03em; }
 .change { display:inline-flex; align-items:center; gap:10px; font-size:15px; font-weight:700; letter-spacing:-.01em; white-space:nowrap; }
-.pill { padding:3px 9px; font-size:13px; }
+.pill { padding:3px 9px; font-size:14px; }
 .cover .range { display:grid; flex-basis:100%; grid-template-columns:auto auto minmax(0,1fr) auto; gap:10px; margin:2px 0 0; }
 .rangeLabel { color:var(--text-body); font-weight:600; }
 .chartCol { display:flex; flex-direction:column; min-width:0; }
@@ -132,7 +132,7 @@
    `.chart { height:32px }` kurallarını geçer (modüller arası sıra garanti
    değil). */
 .cover .hero .chart { flex:none; height:120px; min-height:0; margin:0; }
-.cover .hero .base { font-size:12px; }
+.cover .hero .base { font-size:13px; }
 .cover .hero .tick { display:block; }
 @media(max-width:767px) {
  /* Telefonda gün aralığının künye adı düşer (yer); okuma tek satır. */
@@ -198,7 +198,7 @@
     karta sığmayıp "Nasdaq 1…" diye kırpılıyordu (ölçüldü). Seçimi kabarık
     hap ve mavi alt çizgi söyler. */
  .switchMark { display:none; }
- .switchName { max-width:100%; font-size:13px; }
+ .switchName { max-width:100%; font-size:14px; }
  .switchProxy { display:none; }
  .switchSpark { width:calc(100% - 8px); height:18px; }
  .switchPill::after { left:12px; right:12px; }
@@ -217,11 +217,11 @@
 .sessionLane { position:relative; display:block; height:5px; overflow:hidden; border-radius:999px; background:var(--line-soft); }
 .sessionDone { position:absolute; top:0; bottom:0; left:0; border-radius:999px; background:var(--line-strong); }
 .sessionSeg[data-now] .sessionDone { background:var(--text-muted); }
-.sessionLabel { display:flex; align-items:baseline; gap:6px; min-width:0; overflow:hidden; color:var(--text-muted); font-size:12px; line-height:16px; white-space:nowrap; }
+.sessionLabel { display:flex; align-items:baseline; gap:6px; min-width:0; overflow:hidden; color:var(--text-muted); font-size:13px; line-height:16px; white-space:nowrap; }
 .sessionLabel b, .sessionEnd { color:var(--text-body); font-weight:600; }
 .sessionName { overflow:hidden; text-overflow:ellipsis; }
 .sessionSeg[data-now] .sessionName { color:var(--text-strong); font-weight:600; }
-.sessionEnd { position:absolute; right:4px; bottom:0; font-size:12px; line-height:16px; }
+.sessionEnd { position:absolute; right:4px; bottom:0; font-size:13px; line-height:16px; }
 /* Son dilimin adı bitiş saatine binmesin: yer bitiş saati kadar daralır. */
 .sessionSeg[data-key="after"] .sessionLabel { padding-right:44px; }
 @media(max-width:1199px) { .sessionName { display:none; } }

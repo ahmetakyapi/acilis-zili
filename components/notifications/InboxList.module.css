@@ -28,7 +28,7 @@
 .railButton {
   position:relative; display:inline-flex; align-items:center; gap:7px; flex-shrink:0;
   min-height:34px; padding:0 14px; border-radius:999px;
-  font-size:13px; font-weight:600; line-height:1; color:var(--text-body);
+  font-size:14px; font-weight:600; line-height:1; color:var(--text-body);
   transition:color 180ms var(--ease-brand);
 }
 .railButton:hover { color:var(--text-strong); }
@@ -36,7 +36,7 @@
 .railActive, .railActive:hover { color:var(--on-primary); }
 .railPill { position:absolute; inset:0; border-radius:inherit; background:var(--primary); box-shadow:var(--shadow-raised); }
 .railLabel, .railCount { position:relative; }
-.railCount { font-size:12px; font-weight:700; color:var(--text-muted); }
+.railCount { font-size:13px; font-weight:700; color:var(--text-muted); }
 .railActive .railCount { color:inherit; opacity:.8; }
 /* Telefonda ray kart genişliğinde, seçenekler artanı paylaşır. Dört seçenek
    390'a sığar (ölçüldü: 14 piksel dolguyla 23 piksel taşıyordu, 8 ile
@@ -64,9 +64,9 @@
 .dayHead {
   display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 8px;
   padding:18px 20px 4px; margin:0;
-  font-size:13px; font-weight:700; line-height:1.3; color:var(--text-strong);
+  font-size:14px; font-weight:700; line-height:1.3; color:var(--text-strong);
 }
-.dayDate { font-size:12px; font-weight:400; color:var(--text-muted); }
+.dayDate { font-size:13px; font-weight:400; color:var(--text-muted); }
 .rows { margin:0; padding:0; list-style:none; }
 .rows > li + li > .row::before {
   content:""; position:absolute; top:0; left:78px; right:20px; border-top:1px solid var(--line-soft);
@@ -105,7 +105,7 @@
 .ticker { margin-right:7px; font-family:var(--font-mono); font-weight:700; letter-spacing:0; }
 .detail {
   margin-top:3px; max-width:72ch;
-  font-size:13px; line-height:1.55; color:var(--text-body); overflow-wrap:anywhere;
+  font-size:14px; line-height:1.55; color:var(--text-body); overflow-wrap:anywhere;
   display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden;
 }
 
@@ -114,7 +114,7 @@
 .chip {
   display:inline-flex; align-items:center; gap:6px; height:26px; padding:0 9px 0 2px; border-radius:999px;
   background:var(--surface-sunken);
-  font-family:var(--font-mono); font-size:12px; font-weight:600; color:var(--text-strong);
+  font-family:var(--font-mono); font-size:13px; font-weight:600; color:var(--text-strong);
 }
 .chip > :first-child { border-radius:999px; }
 .chipMore { padding:0 9px; font-family:inherit; color:var(--text-muted); }
@@ -123,9 +123,9 @@
 .tag {
   display:inline-flex; align-items:center; gap:5px; height:22px; padding:0 8px; border-radius:999px;
   background:var(--surface-sunken); white-space:nowrap;
-  font-size:12px; font-weight:600; color:var(--text-body);
+  font-size:13px; font-weight:600; color:var(--text-body);
 }
-.time { font-size:12px; color:var(--text-muted); white-space:nowrap; }
+.time { font-size:13px; color:var(--text-muted); white-space:nowrap; }
 .caret { margin-top:5px; color:var(--text-muted); transition:translate 200ms var(--ease-brand), color 180ms var(--ease-brand); }
 .row:hover .caret { translate:3px 0; color:var(--primary-ink); }
 
@@ -149,21 +149,21 @@
 }
 .channel:first-child { border-top:0; }
 .channelIcon { color:var(--text-muted); }
-.channelName { font-size:14px; font-weight:600; color:var(--text-strong); }
+.channelName { font-size:15px; font-weight:600; color:var(--text-strong); }
 .state {
   display:inline-flex; align-items:center; height:22px; padding:0 8px; border-radius:999px; white-space:nowrap;
-  background:var(--surface-sunken); font-size:12px; font-weight:600; color:var(--text-muted);
+  background:var(--surface-sunken); font-size:13px; font-weight:600; color:var(--text-muted);
 }
 .state[data-on] { background:var(--primary-tint); color:var(--primary-ink); }
 .channelFoot {
   display:flex; flex-direction:column; align-items:flex-start; gap:10px;
   margin-top:6px; padding:14px 20px 18px; border-top:1px solid var(--line-soft);
 }
-.channelFoot p { margin:0; font-size:13px; line-height:1.55; color:var(--text-body); }
-.channelFoot .retention { font-size:12px; color:var(--text-muted); }
+.channelFoot p { margin:0; font-size:14px; line-height:1.55; color:var(--text-body); }
+.channelFoot .retention { font-size:13px; color:var(--text-muted); }
 .settingsLink {
   display:inline-flex; align-items:center; gap:5px; min-height:32px;
-  font-size:14px; font-weight:600; color:var(--primary);
+  font-size:15px; font-weight:600; color:var(--primary);
   transition:color 180ms var(--ease-brand);
 }
 .settingsLink:hover { color:var(--primary-hover); }
