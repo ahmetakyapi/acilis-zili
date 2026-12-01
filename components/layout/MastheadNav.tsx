@@ -43,8 +43,9 @@ export type ChangelogNavLabels = {
 };
 
 /** Panelin genişliği rem cinsinden — MastheadMore.module.css `.panel` ile aynı sayı
-    (29 Kasım: 64 → 70; araç rayı sütunların soluna geçti, gerekçe dosya başında). */
-const PANEL_REM = 70;
+    (29 Kasım: 64 → 70; araç rayı sütunların soluna geçti, gerekçe dosya başında.
+    1 Aralık 2026: 70 → 76; kırpılan ipuçları sığsın diye, beşinci tur). */
+const PANEL_REM = 76;
 /** Panelin pencere kenarına en az uzaklığı, rem. */
 const EDGE_REM = 1;
 /** Araçlar bandının altındaki sütunlar, sırayla (MORE_GROUPS'tan "tools" dışı). */
@@ -125,6 +126,16 @@ const GROUP_ICON = { daily: CalendarCheck, market: ChartLineUp, mine: Wallet, le
  * grubun tonunda 22'lik ikon karosu (renk anlamı aynı: piyasa `--chart-a`,
  * kişisel `--chart-b`…). Öne çıkan kart ve araç rayı yerinde; ölçüm
  * modül başında.
+ *
+ * BEŞİNCİ TUR (1 Aralık 2026, sahibinin sözü: "alan daha iyi kullanılsın,
+ * daha güzel olsun"). Ölçülen kusurlar: iki ipucu üç noktayla kırpılıyordu
+ * ("Kazanç ve Temettü Verg…", "Çevrilmiş Piyasa Haberl…"; 1280 ve 1440),
+ * ray sütunlardan 11 piksel uzun bitiyordu ve öne çıkan kart ile altındaki
+ * satırlar iki ayrı nesneydi. Şimdi: panel 70 → 76rem, ray 17 → 18rem, sütunlar eşit değil
+ * İÇERİĞE göre (`minmax(0, auto)`, artan yer eşit dağılır) — uzun ipucu
+ * sığıyor; ray tek tonlu KART: Hisse Seçimi üstte (ikon üstte, ad ve ipucu
+ * dipte, sağ altta ikonun soluk izi), öteki araçlar hairline'ın altında
+ * aynı yüzeyde, kart sütunların boyuna gerilir. Ölçüm modül başında.
  */
 export function MastheadNav({
   locale,
@@ -397,7 +408,10 @@ export function MastheadNav({
                 /* 29 KASIM: ÖNE ÇIKAN KART + SAKİN SÜTUNLAR (gerekçe dosya
                    başında). Klavye sırası belge sırası: önce araç rayı
                    (öne çıkan kart, sonra kompakt araç satırları), sonra
-                   sütunlar soldan sağa. */
+                   sütunlar soldan sağa. 1 Aralık 2026 (beşinci tur): ray
+                   listesi TEK KART — öne çıkan araç üstte, öteki araçlar
+                   hairline'ın altında aynı yüzeyde; kart sütunların boyuna
+                   gerilir (ölü bant yok). DOM ve klavye sırası aynı. */
                 const tools = rows.filter((row) => row.group === "tools");
                 const [lead, ...rest] = tools;
                 const toolIcon = (href: string) => NAV_ITEMS.find((item) => item.href === href)?.icon;
@@ -419,6 +433,15 @@ export function MastheadNav({
                               {LeadIcon && (
                                 <span className={styles.leadIcon} aria-hidden>
                                   <LeadIcon size={22} weight="fill" />
+                                </span>
+                              )}
+                              {/* İz: aynı ikonun büyük, soluk çizgisi kartın sağ altında
+                                  (1 Aralık 2026, beşinci tur). Kart sütunların boyuna
+                                  gerildiğinde açılan alanı karonun kendi biçimi dolduruyor;
+                                  yeni veri ya da metin yok. */}
+                              {LeadIcon && (
+                                <span className={styles.leadTrace} aria-hidden>
+                                  <LeadIcon size={112} weight="thin" />
                                 </span>
                               )}
                               <span className={styles.leadText}>
