@@ -1,8 +1,8 @@
 import type { CSSProperties } from "react";
-import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
+import { ChangePill } from "@/components/ui/primitives";
 import type { Block } from "@/components/article/parse-blocks";
 import { SIGNATURE_MAX_ITEMS, type SignatureBlock } from "@/lib/story-signature";
-import { cn, directionOf, directionText, formatPercent, titleCaseLabel } from "@/lib/utils";
+import { cn, directionOf, directionText, titleCaseLabel } from "@/lib/utils";
 import styles from "./StorySignature.module.css";
 
 /* ==========================================================================
@@ -30,6 +30,14 @@ import styles from "./StorySignature.module.css";
    çizen değil KAP veriyor. Kapak ayrı: karo düzeni işaretlemeyi de
    değiştirdiği için `scale="cover"` ile söyleniyor.
 
+   1 Aralık 2026: kapak KAROSUZ. Çizim manşetin gömük veri sütununun
+   tepesinde (MercekIndex.tsx → LeadStory); her tür künye satırı (+ değişim
+   hapı) ve hairline'la ayrılmış satırlar/defter olarak çiziliyor.
+   Öncesi-sonrası iki orantılı şerit oldu (Shift); çubuklar ortak değer
+   çubuğuna (`value-lane`/`value-bar`) geçti. Kart ölçeği aynı dilde
+   küçültülmüş hâli: arşiv kartının "Sayılarla" kutusunda rakamlar aynı
+   dikey hairline ile ayrılıyor.
+
    HAREKET: çubuk `bar-fill`, çizgi `spark-line` (globals.css sınıfları,
    TSX'te veriliyor; modül CSS'i globals keyframes adına ulaşamıyor —
    `.claude/rules/hareket.md` → Tuzaklar). Kap `data-draw` taşıyor: ekranın
@@ -37,8 +45,27 @@ import styles from "./StorySignature.module.css";
    Sunucu son kareyi basıyor; JS yoksa ve hareket azaltılmışsa çizim bitmiş.
    ========================================================================== */
 
-/** Kapakta çizilen en fazla öğe: manşet kartından geniş, dört karo sığıyor. */
+/** Kapakta çizilen en fazla öğe: manşetin veri sütunu dört satır taşıyor. */
 const COVER_MAX = { flow: 4, bars: 4, stats: 4 } as const;
+
+/**
+ * Künyenin sağındaki değişim hapı — öncesi-sonrası ve grafik imzasında.
+ *
+ * KÜNYE + HAP TEK SATIR (1 Aralık 2026, sahibinin sözü: "sayı kısmı çok
+ * saçma ve tuhaf durmuş, mesela ihracat kısmı"). Hap değerlerin arasında,
+ * satırın sonunda yüzüyordu; artık çizimin başlığında, ne ölçüldüğünü
+ * söyleyen künyenin hemen sağında: önce "ne", yanında "ne kadar değişti",
+ * altında iki değerin çizimi. Yüzde ancak hesaplanabiliyorsa (öncesi-
+ * sonrasında aynı birim; grafikte serinin ilk ve son kapanışı) basılır —
+ * eldeki veriden, uydurma yok. Ortak hap (`ChangePill`).
+ */
+function headPill(block: SignatureBlock, series: readonly number[] | null | undefined): number | null {
+  if (block.kind === "shift") return block.deltaPct;
+  if (block.kind === "chart" && series && series.length > 1 && series[0] !== 0) {
+    return ((series[series.length - 1] - series[0]) / Math.abs(series[0])) * 100;
+  }
+  return null;
+}
 
 export function StorySignature({
   block,
@@ -50,7 +77,7 @@ export function StorySignature({
   locale: string;
   /** `grafik` imzası için kapanış serisi; yoksa minyatür çizilmez. */
   series?: readonly number[] | null;
-  /** `cover`: manşetin karoları. Kart ve yatay kart ölçüyü CSS'ten alır. */
+  /** `cover`: manşetin kahraman çizimi. Kart ve yatay kart ölçüyü CSS'ten alır. */
   scale?: "card" | "cover";
 }) {
   const max = scale === "cover" ? COVER_MAX : SIGNATURE_MAX_ITEMS;
@@ -59,7 +86,7 @@ export function StorySignature({
       case "flow":
         return <Flow block={block} max={max.flow} notes={scale === "cover"} />;
       case "shift":
-        return <Shift block={block} locale={locale} />;
+        return <Shift block={block} />;
       case "bars":
         return <Bars block={block} max={max.bars} />;
       case "stats":
@@ -70,12 +97,25 @@ export function StorySignature({
   })();
   if (!body) return null;
   const caption = block.kind === "chart" ? block.caption ?? block.symbol : block.label;
+  const pill = headPill(block, series);
 
   return (
     /* `figure` + `figcaption`: kart bir bağlantı ve ekran okuyucu onu tek
        parça okuyor; minyatür künyesiyle birlikte o okumaya katılıyor. */
     <figure className={styles.sig} data-kind={block.kind} data-scale={scale} data-draw="">
-      {caption && <figcaption className={styles.caption}>{caption}</figcaption>}
+      {(caption || pill !== null) && (
+        <figcaption className={styles.caption}>
+          {caption && <span className={styles.captionText}>{caption}</span>}
+          {pill !== null && (
+            <ChangePill
+              changePct={pill}
+              locale={locale === "en" ? "en" : "tr"}
+              size="sm"
+              className={styles.capPill}
+            />
+          )}
+        </figcaption>
+      )}
       {body}
     </figure>
   );
@@ -112,30 +152,47 @@ function Flow({ block, max, notes = false }: { block: Extract<Block, { kind: "fl
   );
 }
 
-/* Öncesi–sonrası — iki değer ve aradaki değişim. Rozet ancak ayrıştırıcı
-   değişimi hesaplayabildiyse (aynı birim); yazıdaki blokla aynı kural. */
-function Shift({ block, locale }: { block: Extract<Block, { kind: "shift" }>; locale: string }) {
+/* Öncesi–sonrası — iki değer, İKİ ORANTILI ŞERİT (1 Aralık 2026).
+
+   Önce tek satırdı: "17,26 Mr $ → 62,98 Mr $ +%264,9" ve altında dönem
+   künyeleri; büyüklüğün kendisi okunmuyordu, okur iki rakamı kafasında
+   kıyaslıyordu. Artık her dönem bir satır — künye solda, değer sağda,
+   altında sıfırdan değere uzanan kalın şerit (`value-lane`/`value-bar`,
+   `.claude/rules/arayuz.md` → "Büyüklük kalın yatay şeritle okunur"). Önce
+   nötr (`--line-strong`), sonra yönünün renginde; ölçek ikisinin büyüğü.
+   Şerit ancak iki değer AYNI BİRİMDE sayıya çevrilebiliyorsa (ayrıştırıcı
+   o zaman `deltaPct` hesaplıyor): "52,5 Mr $" ile "19 Mn $" aynı ölçeğe
+   konmaz, satırlar şeritsiz kalır. Değişim hapı künyede (`headPill`). */
+function Shift({ block }: { block: Extract<Block, { kind: "shift" }> }) {
   const tone = directionOf(block.deltaPct);
+  const from = block.from.value;
+  const to = block.to.value;
+  const comparable = block.deltaPct !== null && from !== null && to !== null;
+  const peak = comparable ? Math.max(Math.abs(from), Math.abs(to)) || 1 : 1;
+  const rows = [
+    { key: "from", magnitude: block.from, value: from },
+    { key: "to", magnitude: block.to, value: to },
+  ] as const;
   return (
-    <div className={styles.shift}>
-      <div className={styles.shiftRow}>
-        <span className={cn("numeral", styles.shiftValue)}>{block.from.display}</span>
-        <ArrowRight aria-hidden weight="bold" size={14} className={styles.shiftArrow} />
-        <span className={cn("numeral", styles.shiftValue, directionText(tone))}>{block.to.display}</span>
-        {block.deltaPct !== null && (
-          <span className={cn("numeral", styles.shiftDelta)} data-tone={tone}>
-            {formatPercent(block.deltaPct, locale, 1)}
+    <ul className={styles.shift} data-bars={comparable ? "" : undefined}>
+      {rows.map((row, index) => (
+        <li key={row.key} className={styles.shiftRow} data-role={row.key}>
+          <span className={styles.shiftLabel}>{row.magnitude.label}</span>
+          <span className={cn("numeral", styles.shiftValue, row.key === "to" && directionText(tone))}>
+            {row.magnitude.display}
           </span>
-        )}
-      </div>
-      {(block.from.label || block.to.label) && (
-        <p className={styles.shiftLabels}>
-          {block.from.label}
-          {block.from.label && block.to.label && <span aria-hidden> · </span>}
-          {block.to.label}
-        </p>
-      )}
-    </div>
+          {comparable && row.value !== null && (
+            <span aria-hidden className={cn("value-lane", styles.shiftLane)}>
+              <i
+                className={cn("value-bar bar-fill", styles.shiftBar)}
+                data-tone={row.key === "to" ? tone : undefined}
+                style={{ left: 0, width: `${(Math.abs(row.value) / peak) * 100}%`, "--i": index } as CSSProperties}
+              />
+            </span>
+          )}
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -153,12 +210,14 @@ function Bars({ block, max }: { block: Extract<Block, { kind: "bars" }>; max: nu
           <span className={cn("numeral", styles.barValue, block.neutral ? "text-strong" : directionText(directionOf(item.value)))}>
             {item.display}
           </span>
-          <span aria-hidden className={styles.barLane}>
-            {/* Dolgu `scaleX` ile dolar (`bar-fill`); sıra kademesi `--i`. */}
-            <span
-              className={cn("bar-fill", styles.barFill)}
+          {/* Ortak değer çubuğu (1 Aralık 2026; önce modülde 5 piksellik
+              kopya dolgu): kulvar 5, çubuk 8. Dolgu `scaleX` ile dolar
+              (`bar-fill`); sıra kademesi `--i`. */}
+          <span aria-hidden className={cn("value-lane", styles.barLane)}>
+            <i
+              className={cn("value-bar bar-fill", styles.barFill)}
               data-tone={block.neutral ? "flat" : directionOf(item.value)}
-              style={{ width: `${(Math.abs(item.value) / peak) * 100}%`, "--i": index } as CSSProperties}
+              style={{ left: 0, width: `${(Math.abs(item.value) / peak) * 100}%`, "--i": index } as CSSProperties}
             />
           </span>
         </li>
@@ -168,7 +227,8 @@ function Bars({ block, max }: { block: Extract<Block, { kind: "bars" }>; max: nu
 }
 
 /* Rakam şeridi — iki rakam ve künyeleri; rakam kartın en iri metni değil
-   (başlık o), bir kademe altında. Kapakta dört karoya kadar. */
+   (başlık o), bir kademe altında. Kapakta dört rakama kadar, 2 × 2 defter
+   (1 Aralık 2026; önce dört ayrı karo). */
 function Stats({ block, locale, max }: { block: Extract<Block, { kind: "stats" }>; locale: string; max: number }) {
   const items = block.items.slice(0, max);
   return (

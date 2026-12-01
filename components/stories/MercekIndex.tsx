@@ -134,6 +134,25 @@ export type ArchiveSignature = { block: SignatureBlock; series?: readonly number
  * notsuz akış imza seçilmiyor (`lib/story-signature.ts` →
  * `flowCarriesData`); bandın künyesi geniş ekranda çizimin solunda, bant
  * ~155 → ~120 piksel. Ölçüm MercekIndex.module.css sonunda.
+ *
+ * TEK KOMPOZİSYON: METİN | VERİ SÜTUNU (1 Aralık 2026, sahibinin sözü,
+ * canlı 1440 görüntüsüyle: "daha görsel ve daha iyi ele alalım, böyle
+ * bütünlük sağlamıyor, biraz kopuk gibi duruyor"; "sayı kısmı çok saçma ve
+ * tuhaf durmuş, mesela ihracat kısmı"). Üç kusur: (1) imza çizimi kartın
+ * dibinde boydan boya ayrı bir şeritti, öncesi-sonrası gibi tek karolu
+ * türde şeridin sağ yarısı boş kalıyordu ("17,26 Mr $ → 62,98 Mr $" küçük
+ * bir kutuda, yanında ~600 piksel hiçlik); (2) gömük sağ sütunun içinde
+ * kadro beyaz, kenarlıklı ikinci bir kutuydu — kutu içinde kutu; (3) kart
+ * üç bölgeye (metin, kadro, şerit) bölünüyor, şerit iki sütunun hiçbirine
+ * ait görünmüyordu. Şimdi kart İKİ bölge: solda okunacak metin, sağda
+ * gömük tek yüzeyde yazının verisi — tepede kahraman çizim (künye + hap,
+ * altında orantılı şeritler / defter / çizgi / akış; StorySignature
+ * `scale="cover"`), hairline'dan sonra kadro satırları, kutusuz. Bant ve
+ * `figureInAside` ayrımı kalktı: çizim her kadro boyunda sütunun tepesinde.
+ * İlk denemedeki (10 Kasım) "çizim metin sütununda → sütun 628'e uzadı,
+ * 'Yazıyı Oku' ekranın altına düştü" kusuru bu yüzden tekrar etmiyor:
+ * çizim kısa sütuna (kadro) giriyor, iki sütun dengeye geliyor. Ölçüm
+ * MercekIndex.module.css → "ÖLÇÜM — 1 Aralık 2026".
  */
 export function LeadStory({
   story,
@@ -154,13 +173,11 @@ export function LeadStory({
     <StorySignature block={signature.block} series={signature.series} locale={story.locale} scale="cover" />
   ) : null;
   const hasCast = cast.length > 0;
-  /* KISA KADRODA ÇİZİM GÖMÜK SÜTUNDA (29 Kasım 2026). Bir-iki şirketli
-     kadro (68'er piksellik satır) metin sütununun yanında 110-180 piksel
-     kalıyor, gömük sütunun üstünde ve altında ~80'er piksel boş zemin
-     bırakıyordu (sahte veri 1440: iki sütunun dibi arası 61-88 piksel).
-     Üç satırlık kadroda çizim yine alttaki bantta; bir-iki satırlıkta
-     kadronun altına girer, bant hiç açılmaz ve kart kısalır. */
-  const figureInAside = Boolean(figure) && hasCast && cast.length <= 2;
+  /* KISA KADRODA ÇİZİM GÖMÜK SÜTUNDA (29 Kasım 2026) → 1 Aralık 2026'dan
+     beri HER kadroda: çizim veri sütununun tepesinde, kadro altında
+     (gerekçe yukarıda, "TEK KOMPOZİSYON"). Kadrosuz yazıda sütun yalnız
+     çizimi, çizimsiz yazıda yalnız kadroyu taşır. */
+  const hasAside = hasCast || Boolean(figure);
 
   return (
     <Link
@@ -169,7 +186,7 @@ export function LeadStory({
       className={styles.lead}
       data-motion-reveal
     >
-      <section className={styles.leadCard} data-has-aside={hasCast || Boolean(figure)}>
+      <section className={styles.leadCard} data-has-aside={hasAside}>
         <div className={styles.leadCopy}>
           {/* Yazı bu dile henüz çevrilmediyse orijinal gösterilir ve dili
               rozetle söylenir; rozet yalnızca o durumda basılıyor. */}
@@ -217,36 +234,29 @@ export function LeadStory({
           </div>
         </div>
 
-        {hasCast ? (
-          <div className={styles.leadAside}>
-            <StoryCast
-              cast={cast}
-              total={total}
-              title={t.stories.relatedSymbols}
-              sinceLabel={t.stories.sinceEvent}
-              closeLabel={t.stories.lastClose}
-              closeOnLabel={t.stories.closeOn}
-              moreLabel={plural(
-                Math.max(0, total - cast.length),
-                t.stories.moreCompaniesOne,
-                t.stories.moreCompaniesMany,
-              )}
-              restSymbols={(story.symbols ?? []).slice(cast.length)}
-              locale={locale}
-            />
-            {figureInAside && <div className={styles.asideFigure}>{figure}</div>}
+        {hasAside && (
+          <div className={styles.leadAside} data-figure={figure ? "" : undefined} data-cast={hasCast ? "" : undefined}>
+            {figure && <div className={styles.leadFigure}>{figure}</div>}
+            {hasCast && (
+              <StoryCast
+                cast={cast}
+                total={total}
+                title={t.stories.relatedSymbols}
+                sinceLabel={t.stories.sinceEvent}
+                closeLabel={t.stories.lastClose}
+                closeOnLabel={t.stories.closeOn}
+                moreLabel={plural(
+                  Math.max(0, total - cast.length),
+                  t.stories.moreCompaniesOne,
+                  t.stories.moreCompaniesMany,
+                )}
+                restSymbols={(story.symbols ?? []).slice(cast.length)}
+                dense={Boolean(figure)}
+                locale={locale}
+              />
+            )}
           </div>
-        ) : (
-          figure && (
-            <div className={styles.leadAside} data-figure="">
-              {figure}
-            </div>
-          )
         )}
-        {/* Kadro varken imza çizimi kartın dibinde, iki sütunun altında
-            boydan boya bir şerit; dar ekranda girişle kadronun arasına
-            giriyor (`order`, MercekIndex.module.css → `.leadBand`). */}
-        {figure && hasCast && !figureInAside && <div className={styles.leadBand}>{figure}</div>}
       </section>
     </Link>
   );
@@ -532,7 +542,7 @@ function ArchiveCard({
   const row = (
     <span className={styles.footLogos}>
       {footShown.map((member) => (
-        <LogoTile key={member.symbol} symbol={member.symbol} logoUrl={member.logoUrl} size="xs" card />
+        <LogoTile key={member.symbol} symbol={member.symbol} logoUrl={member.logoUrl} size="md" card />
       ))}
       {footRest > 0 && <span className={cn("numeral", styles.footMore)}>+{footRest}</span>}
     </span>
@@ -542,26 +552,39 @@ function ArchiveCard({
      yan yana, sonra "NVDA +%0,80" duruyordu: ilk logonun sembolü bir de
      metin olarak yineleniyor, rakamın hangi logoya ait olduğu da aradaki
      iki logo yüzünden kopuyordu. Rakam artık ilk logonun HEMEN yanında
-     (logo + rakam tek çift), öteki logolar ince bir ayraçtan sonra. Sembol
-     ekran okuyucuya kalıyor (`sr-only`); kapanış fiyatına düşen kartta
-     tarih künyesi yine yazılıyor (ayrı bir ölçü). */
+     (logo + rakam tek çift), öteki logolar ince bir ayraçtan sonra.
+
+     1 ARALIK 2026: LOGO 22 → 32, SEMBOL GÖRÜNÜR (sahibinin sözü: "şirket
+     logoları çok daha büyük ve daha iyi durması gerekiyor"). 22 piksellik
+     karolar kartın dibinde birer nokta gibiydi; harf karosuna düşen şirket
+     ("SP", "QQ") hiç seçilmiyordu. Dipteki bütün karolar ortak `md` (32,
+     `rounded-md`) — köşe ve boy tek. Birincil şirketin sembolü logonun
+     yanında 13/700, rakamı altında 15/700 (yön renginde): logo + sembol +
+     rakam tek blok, sembol yalnız ekran okuyucuya kalmıyor (önceki karar
+     "iki kez yazılmaz" logolar sembolü okutacak kadar büyükken geçerliydi;
+     22 pikselde okutmuyordu). "+N" de 32'lik karo, aynı köşe. Kapanış
+     fiyatına düşen kartta tarih künyesi sembolün yanında
+     ("SPY · 30 Kas Kapanışı"). */
   const footOthers = footShown.slice(1);
   const footPair =
     lead && reading ? (
       <span className={styles.footCast}>
         <span className={styles.footLead}>
-          <LogoTile symbol={lead.symbol} logoUrl={lead.logoUrl} size="xs" card />
-          <span className={styles.reading}>
-            <span className="sr-only">{lead.symbol}</span>
-            {lead.sinceEvent === null && (
-              <span className={styles.readingCaption}>
-                {t.stories.closeOn.replace("{date}", formatEtDateCompact(lead.lastClose!.date, locale))}
-              </span>
-            )}
+          <LogoTile symbol={lead.symbol} logoUrl={lead.logoUrl} size="md" card />
+          <span className={styles.footReading}>
+            <span className={cn("numeral", styles.footSymbol)}>
+              {lead.symbol}
+              {lead.sinceEvent === null && (
+                <span className={styles.footClose}>
+                  {" · "}
+                  {t.stories.closeOn.replace("{date}", formatEtDateCompact(lead.lastClose!.date, locale))}
+                </span>
+              )}
+            </span>
             <span
               className={cn(
                 "numeral",
-                styles.readingValue,
+                styles.footValue,
                 lead.sinceEvent !== null ? directionText(tone) : "text-strong",
               )}
             >
@@ -574,9 +597,15 @@ function ArchiveCard({
         {(footOthers.length > 0 || footRest > 0) && (
           <span className={styles.footLogos} data-others="">
             {footOthers.map((member) => (
-              <LogoTile key={member.symbol} symbol={member.symbol} logoUrl={member.logoUrl} size="xs" card />
+              <LogoTile key={member.symbol} symbol={member.symbol} logoUrl={member.logoUrl} size="md" card />
             ))}
-            {footRest > 0 && <span className={cn("numeral", styles.footMore)}>+{footRest}</span>}
+            {/* "+N" ADLARIYLA (1 Aralık 2026): karonun ipucu kalan sembolleri
+                sayar (`story.symbols`, yeni sorgu yok). */}
+            {footRest > 0 && (
+              <span className={cn("numeral", styles.footMore)} title={(story.symbols ?? []).slice(footShown.length).join(" · ")}>
+                +{footRest}
+              </span>
+            )}
           </span>
         )}
       </span>

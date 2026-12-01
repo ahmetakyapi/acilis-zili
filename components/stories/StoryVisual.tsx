@@ -198,6 +198,7 @@ export function StoryCast({
   closeOnLabel,
   moreLabel,
   restSymbols = [],
+  dense = false,
   locale,
 }: {
   cast: CastMember[];
@@ -211,6 +212,14 @@ export function StoryCast({
   moreLabel: string;
   /** Tabloya girmeyen sembollerin hepsi; "+N" satırı onları adıyla sayar. */
   restSymbols?: readonly string[];
+  /**
+   * İki sütunlu kadro (≥1024; 1 Aralık 2026). Manşetin veri sütununda
+   * kahraman çizimin altında: üç satırlık liste sütunu metinden 120-170
+   * piksel uzatıyordu (sahte veri 1440: akış + beş şirket 121, dört rakam
+   * + altı şirket 168); hücreler yan yana, ad ve değer hücrenin içinde.
+   * Telefonda ve tablette liste kalır.
+   */
+  dense?: boolean;
   locale: Locale;
 }) {
   const shown = cast.slice(0, 3);
@@ -250,7 +259,13 @@ export function StoryCast({
   const scale = scaleRatios(shown.map((member) => member.sinceEvent));
 
   return (
-    <div className={`${styles.cast} overflow-hidden rounded-(--radius-lg) border border-primary-faint bg-surface-solid/70`}>
+    /* KUTUSUZ (1 Aralık 2026, sahibinin sözü: "bütünlük sağlamıyor, biraz
+       kopuk gibi duruyor"). Kadro manşetin gömük veri sütununda beyaz,
+       kenarlıklı ikinci bir kutuydu — kutu içinde kutu. Artık sütunun
+       yüzeyinde düz satırlar, hairline ile ayrılıyor; derinliği sütunun
+       tonu veriyor (MercekIndex.tsx → LeadStory). Logo 40 → 44, sembol 14
+       → 16 (ana font, 700): şirket satırı logodan ve sembolden okunuyor. */
+    <div className={styles.cast} data-dense={dense ? "" : undefined}>
       {/* Sağdaki künye, ALTINDAKİ SAYI SÜTUNUYLA aynı hizada durur: iki
           satıra kırılıp sola yaslandığında rakamlarla ilgisiz bir metin gibi
           okunuyordu. Sol başlık kırılır, sağdaki tek satır kalır. */}
@@ -291,8 +306,8 @@ export function StoryCast({
               <LogoTile
                 symbol={member.symbol}
                 logoUrl={member.logoUrl}
-                size={40}
-                radius={9}
+                size={44}
+                radius={10}
               />
               <span className="min-w-0 flex-1">
                 <span className="numeral block text-small font-bold leading-tight text-strong">
@@ -331,7 +346,7 @@ export function StoryCast({
                     ratio={scale.ratios[index] ?? 0}
                     signed={scale.signed}
                     tone="signal"
-                    className="w-[88px]"
+                    className={dense ? styles.castScale : "w-[88px]"}
                   />
                 )}
               </span>

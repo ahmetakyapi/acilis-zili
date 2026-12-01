@@ -22,15 +22,20 @@
   gap: var(--sig-gap, 10px);
   margin: 0;
 }
+/* Künye satırı: ne ölçüldüğü solda, değişim hapı sağda (1 Aralık 2026;
+   gerekçe StorySignature.tsx → `headPill`). Künye kırpılır, hap kırpılmaz. */
 .caption {
-  overflow: hidden;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
   font-size: var(--sig-caption, 12px);
   line-height: 16px;
   font-weight: 600;
   color: var(--text-body);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
+.captionText { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.capPill { flex-shrink: 0; margin-left: auto; }
 
 /* ---- Akış ---- */
 .flow { display: flex; min-width: 0; gap: 0; }
@@ -58,29 +63,20 @@
   overflow-wrap: anywhere;
 }
 
-/* ---- Öncesi–sonrası ---- */
-.shift { display: flex; min-width: 0; flex-direction: column; gap: 5px; }
-.shiftRow { display: flex; min-width: 0; align-items: center; gap: 8px; }
-.shiftValue {
-  overflow: hidden;
-  font-size: var(--sig-value, 19px); line-height: 1.1; font-weight: 700; letter-spacing: -0.03em;
-  color: var(--text-strong);
-  text-overflow: ellipsis; white-space: nowrap;
-}
-.shiftArrow { flex-shrink: 0; color: var(--primary-soft); }
-.shiftDelta {
-  flex-shrink: 0; margin-left: auto;
-  padding: 3px 8px; border-radius: 999px;
-  background: var(--surface-elevated);
-  font-size: 12px; font-weight: 700; color: var(--text-body);
-}
-.shiftDelta[data-tone="up"] { background: var(--up-wash); color: var(--up); }
-.shiftDelta[data-tone="down"] { background: var(--down-wash); color: var(--down); }
-.shiftLabels {
-  overflow: hidden;
-  font-size: 12px; line-height: 16px; color: var(--text-muted);
-  text-overflow: ellipsis; white-space: nowrap;
-}
+/* ---- Öncesi–sonrası ----
+   1 Aralık 2026: iki satır, her biri künye + değer + orantılı şerit
+   (gerekçe StorySignature.tsx → Shift). Kart kutusunda (96): künye 16 +
+   10 + 2 × (16 + 4 + 5) + 6 = 82. Önce nötr şerit (`--line-strong`),
+   sonra yönünün renginde; değer satırın sağında, sonranın değeri yön
+   renginde ve bir basamak iri. */
+.shift { display: flex; min-width: 0; flex-direction: column; gap: var(--sig-shift-gap, 6px); margin: 0; padding: 0; list-style: none; }
+.shiftRow { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 12px; row-gap: var(--sig-lane-gap, 4px); }
+.shiftLabel { overflow: hidden; font-size: var(--sig-name, 12px); line-height: 16px; color: var(--text-muted); text-overflow: ellipsis; white-space: nowrap; }
+.shiftValue { font-size: var(--sig-shift-from, 13px); line-height: 16px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-strong); white-space: nowrap; }
+.shiftRow[data-role="to"] .shiftValue { font-size: var(--sig-shift-to, 14px); }
+.shiftLane { grid-column: 1 / -1; }
+.shiftRow[data-role="from"] .shiftBar { --bar-tone: var(--line-strong); }
+.shiftRow[data-role="to"] .shiftBar { animation-delay: var(--step); }
 
 /* ---- Çubuk ---- */
 .bars { display: flex; min-width: 0; flex-direction: column; gap: var(--sig-row-gap, 4px); }
@@ -93,16 +89,13 @@
 }
 .barName { overflow: hidden; font-size: var(--sig-name, 12px); line-height: 14px; color: var(--text-body); text-overflow: ellipsis; white-space: nowrap; }
 .barValue { font-size: var(--sig-name, 12px); line-height: 14px; font-weight: 600; }
-/* 5 piksellik şerit, kulvar `--line-soft` — sitenin ince grafik dili
-   (MarketTexture.module.css). */
-.barLane { grid-column: 1 / -1; height: 5px; overflow: hidden; border-radius: 999px; background: var(--line-soft); }
-/* Kademe: satır başına iki adım (80 ms); üç satırda 160 ms, tavanın
+/* Ortak değer çubuğu (`value-lane` 5 / `value-bar` 8, globals.css →
+   "DEĞER ÇUBUĞU"; 1 Aralık 2026'ya dek modülde 5 piksellik kopyası vardı).
+   Ton `data-tone`dan; nötr kip (`::: bar notr`) `flat` — büyüklük, yön değil.
+   Kademe: satır başına iki adım (80 ms); üç satırda 160 ms, tavanın
    (~400 ms) altında. Süre ve eğri `bar-fill`den (globals.css). */
-.barFill { display: block; height: 100%; border-radius: 999px; background: var(--line-strong); animation-delay: calc(var(--i, 0) * var(--step) * 2); }
-.barFill[data-tone="up"] { background: var(--up); }
-.barFill[data-tone="down"] { background: var(--down); }
-/* Nötr kip (`::: bar notr`): büyüklük, yön değil — metin tonu, mavi değil. */
-.barFill[data-tone="flat"] { background: var(--flat); }
+.barLane { grid-column: 1 / -1; }
+.barFill { animation-delay: calc(var(--i, 0) * var(--step) * 2); }
 /* Üç satırlı çubukta künye bir satır yer kaplıyor; satırlar sıkışmasın diye
    künye düşmüyor, satır aralığı daralıyor. */
 .sig[data-kind="bars"] { gap: var(--sig-gap-bars, 7px); }
@@ -110,7 +103,11 @@
 /* ---- Rakam ---- */
 .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 0; }
 .stats[data-count="1"] { grid-template-columns: minmax(0, 1fr); }
-.stat { display: flex; min-width: 0; flex-direction: column-reverse; gap: 4px; }
+.stat { display: flex; min-width: 0; flex-direction: column-reverse; justify-content: flex-end; gap: 4px; }
+/* RAKAMLAR HAIRLINE İLE AYRILIR (1 Aralık 2026): kartta iki rakam aradaki
+   dikey çizgiyle, manşette 2 × 2 defter (dikey + yatay çizgi). Aynı dil iki
+   ölçekte; karo/kutu yok. */
+.stat:nth-child(even) { padding-left: 14px; border-left: 1px solid var(--line); }
 .statValue {
   overflow: hidden;
   margin: 0;
@@ -136,80 +133,74 @@
 .line[data-tone="down"] polyline { stroke: var(--down); }
 .lineBase { stroke: var(--line-strong); stroke-width: 1px; stroke-dasharray: 2 4; }
 
-/* ---- Kapak ölçeği: manşetin karoları ----
-   Yükseklik serbest (kapakta hizalanacak komşu kart yok). Rakamlar ve
-   çubuklar AYRI KARO: gömük zemin, panel yarıçapının bir basamak altı;
-   yazı sayfasının kapağındaki "Sayılarla" karolarıyla (StoryFigure) aynı
-   aile. Karolar TEK SATIRDA yan yana (`grid-auto-flow:column`): kapağın
-   boydan boya şeridinde iki, üç ya da dört karo satırı her sayıda doldurur.
-   İlk denemede `auto-fit` + taban genişlikti; 768'de üç çubuk 2 + 1 dizilip
-   yanında boş yuva bırakıyordu (ölçüldü). Dar kapta (kadrosuz kapağın
-   gömük sütunu) kap `--sig-flow:row` ve kolon sayısını yazar; telefonda
-   rakam iki kolon, çubuk tek kutu. Çubuklar ayrı karoda da aynı ölçekte:
-   dolgu genişliği yine grubun en büyüğüne göre. */
-/* 29 Kasım 2026: kapak ızgara. Kap `--sig-cover-cols` yazarsa künye
-   çizimin SOLUNDA durur (manşetin geniş bandı, ≥1024); yazmazsa tek
-   kolon, künye üstte (eski düzen). Künye kapakta kırpılmaz, sarar.
-   `container`: akış dar kapta dikey zaman çizelgesine döner (aşağıda) —
-   kap genişliği kırılımla değil kabın kendisiyle ölçülüyor, çünkü aynı
-   çizim 1024'te hem ~940'lık bantta hem ~330'luk gömük sütunda duruyor. */
+/* ---- Kapak ölçeği: manşetin kahraman çizimi ----
+
+   1 Aralık 2026 YENİDEN (sahibinin sözü: "daha görsel ve daha iyi ele
+   alalım, böyle bütünlük sağlamıyor, biraz kopuk gibi duruyor", "sayı
+   kısmı çok saçma ve tuhaf durmuş, mesela ihracat kısmı"). Çizim artık
+   kartın altındaki ayrı şerit değil, manşetin VERİ SÜTUNUNUN tepesi
+   (MercekIndex.tsx → LeadStory): gömük zeminde, KARO YOK. Önce rakam,
+   çubuk ve öncesi-sonrası gömük sütunda kart yüzeyinde ayrı karolardı —
+   gri zeminde beyaz kutu, kutu içinde kutu. Şimdi her tür aynı dilde:
+   künye satırı (+ hap), altında hairline'larla ayrılmış satırlar ya da
+   defter; değerler 700, en iri punto en anlamlı değerde.
+
+   `container: sig`: aynı çizim 1024+'te ~310-470 piksellik sütunda,
+   640-1023'te ~600-950 piksellik tam genişlikte duruyor; akış kabın
+   genişliğine göre yatay ya da dikey. */
 .sig[data-scale="cover"] {
-  display: grid; height: auto;
-  grid-template-columns: var(--sig-cover-cols, minmax(0, 1fr));
-  align-items: start;
-  gap: var(--sig-cover-gap, 12px);
+  display: flex; height: auto;
+  gap: 14px;
   container: sig / inline-size;
 }
-.sig[data-scale="cover"] .caption { overflow: visible; font-size: 13px; line-height: 1.4; color: var(--text-strong); white-space: normal; text-wrap: balance; }
-.sig[data-scale="cover"] :is(.stats, .bars) { display: grid; grid-auto-flow: var(--sig-flow, column); grid-auto-columns: minmax(0, 1fr); gap: 10px; }
-.sig[data-scale="cover"] .stats { grid-template-columns: var(--sig-stat-cols, none); }
-.sig[data-scale="cover"] .bars { grid-template-columns: var(--sig-bar-cols, none); }
-.sig[data-scale="cover"] .stats > :nth-child(odd):last-child { grid-column: var(--sig-odd-span, auto); }
-.sig[data-scale="cover"] .stat {
-  justify-content: flex-end; gap: 6px;
-  padding: 14px 14px 12px;
-  border-radius: var(--radius-lg);
-  background: var(--sig-tile, var(--surface-sunken));
-}
-.sig[data-scale="cover"] .statValue { font-size: clamp(20px, 1.8vw, 24px); overflow: visible; white-space: normal; overflow-wrap: anywhere; }
+.sig[data-scale="cover"] .caption { font-size: 13px; line-height: 18px; color: var(--text-strong); }
+.sig[data-scale="cover"] .captionText { overflow: visible; white-space: normal; text-wrap: balance; }
+
+/* Öncesi-sonrası: değer 15 / 26 (sonra, kahraman), şerit 12 (satırın
+   kahramanı — `.claude/rules/arayuz.md`), kulvar 6. Satır arası 14. */
+.sig[data-scale="cover"] .shift { --sig-shift-gap: 14px; }
+.sig[data-scale="cover"] .shiftRow { --lane-h: 6px; --bar-h: 12px; row-gap: 8px; }
+.sig[data-scale="cover"] .shiftLabel { font-size: 13px; line-height: 18px; color: var(--text-body); }
+.sig[data-scale="cover"] .shiftValue { font-size: 16px; line-height: 20px; }
+.sig[data-scale="cover"] .shiftRow[data-role="to"] .shiftValue { font-size: clamp(22px, 2vw, 28px); line-height: 1.1; letter-spacing: -0.03em; }
+
+/* Çubuk: satırlar hairline ile ayrılır, ad ve değer 14, çubuk 10. */
+.sig[data-scale="cover"] .bars { gap: 0; }
+.sig[data-scale="cover"] .barRow { --bar-h: 10px; row-gap: 8px; padding-block: 10px 12px; border-top: 1px solid var(--line); }
+.sig[data-scale="cover"] .barRow:first-child { padding-top: 2px; border-top: 0; }
+.sig[data-scale="cover"] :is(.barName, .barValue) { font-size: 14px; line-height: 18px; }
+.sig[data-scale="cover"] .barName { color: var(--text-body); }
+.sig[data-scale="cover"] .barValue { font-weight: 700; }
+
+/* Rakam: 2 × 2 defter, değer 26 (dar kapta 22). Tek kalan satırı kaplar. */
+.sig[data-scale="cover"] .stats { gap: 0; }
+.sig[data-scale="cover"] .stats > :nth-child(odd):last-child { grid-column: 1 / -1; }
+.sig[data-scale="cover"] .stat { justify-content: flex-end; gap: 6px; padding: 12px 16px 12px 0; }
+.sig[data-scale="cover"] .stat:nth-child(even) { padding-left: 16px; padding-right: 0; }
+.sig[data-scale="cover"] .stat:nth-child(-n + 2) { padding-top: 2px; }
+.sig[data-scale="cover"] .stat:nth-child(n + 3) { border-top: 1px solid var(--line); }
+.sig[data-scale="cover"] .statValue { font-size: clamp(22px, 2vw, 28px); overflow: visible; white-space: normal; overflow-wrap: anywhere; }
 /* Kapakta künye kırpılmaz (29 Kasım 2026: 360'ta iki satır kırpması
    "Türbin Siparişlerinde Silinen Tutar"ı 17 piksel kesiyordu). */
-.sig[data-scale="cover"] .statNote { display: block; overflow: visible; line-height: 1.45; color: var(--text-body); }
-.sig[data-scale="cover"] .barRow {
-  row-gap: 8px;
-  padding: 14px 14px 16px;
-  border-radius: var(--radius-lg);
-  background: var(--sig-tile, var(--surface-sunken));
-}
-.sig[data-scale="cover"] :is(.barName, .barValue) { font-size: 14px; line-height: 18px; }
-.sig[data-scale="cover"] .barValue { font-weight: 700; }
-.sig[data-scale="cover"] .barLane { background: var(--line); }
-.sig[data-scale="cover"] :is(.shift, .flow, .line) {
-  padding: 16px 18px;
-  border-radius: var(--radius-lg);
-  background: var(--sig-tile, var(--surface-sunken));
-}
-.sig[data-scale="cover"] .shiftRow { flex-wrap: wrap; }
-.sig[data-scale="cover"] .shiftValue { font-size: clamp(22px, 2.2vw, 28px); }
-.sig[data-scale="cover"] .shiftDelta { margin-left: 4px; }
-.sig[data-scale="cover"] .shiftLabels { white-space: normal; font-size: 13px; line-height: 1.45; }
+.sig[data-scale="cover"] .statNote { display: block; overflow: visible; font-size: 13px; line-height: 1.4; color: var(--text-body); }
+
+/* Grafik: kutusuz, 120 piksel; taban çizgisi dönemin ilk kapanışı. */
+.sig[data-scale="cover"] .line { height: var(--sig-cover-line-h, 120px); }
+
+/* Akış: geniş kapta yatay ray, adımın adı ve notu altında. */
 .sig[data-scale="cover"] .flowName { display: block; overflow: visible; font-size: 14px; line-height: 1.3; font-weight: 700; }
-/* Akışın kutusu kaptan: manşet bandında kutu yok (`--sig-flow-bg`
-   saydam), adımlar kartın yüzeyinde; gömük sütunda karo kalır. */
-.sig[data-scale="cover"] .flow { padding: var(--sig-flow-pad, 16px 18px); background: var(--sig-flow-bg, var(--sig-tile, var(--surface-sunken))); }
 .sig[data-scale="cover"] .flowStep { gap: 8px; }
 /* Adımın değeri: adın altında, gövde tonunda, sarar (kırpılmaz). */
 .flowNote { padding-right: 14px; font-size: 13px; line-height: 1.45; color: var(--text-body); overflow-wrap: anywhere; }
 .sig[data-scale="cover"] .flowStep > .flowName + .flowNote { margin-top: -6px; }
-/* DAR KAP: dikey zaman çizelgesi. Dört adım 300 piksellik satırda yan yana
-   ~75'er piksele iniyor, notlar dört-beş satıra kırılıyordu; dikeyde
-   halka solda, kulvar halkadan bir sonrakine iner, ad ve not sağda. Dikey
-   kulvarda `bar-fill` (yatay `scaleX`) anlamsız: dolgu tam, oynamaz. */
+.sig[data-scale="cover"] .flowNum { background: var(--premium-surface); }
+/* DAR KAP: dikey zaman çizelgesi (29 Kasım 2026). Dört adım 300 piksellik
+   satırda yan yana ~75'er piksele iniyor, notlar dört-beş satıra
+   kırılıyordu; dikeyde halka solda, kulvar halkadan bir sonrakine iner,
+   ad ve not sağda, iki hizalı sütunda (`subgrid`; ad sütunu en çok %42,
+   uzun ad kendi sütununda sarar). Dikey kulvarda `bar-fill` (yatay
+   `scaleX`) anlamsız: dolgu tam, oynamaz. */
 @container sig (max-width: 519px) {
-  /* Ad ve not AYNI SATIRDA, iki hizalı sütun (`subgrid`): ilk denemede not
-     adın altındaydı ve dört adım 390'da 275 piksel tutuyordu; yan yana
-     sütunlarla bir tanım listesi gibi okunuyor. Ad sütunu en çok %42,
-     uzun ad kendi sütununda sarar. */
   .sig[data-scale="cover"] .flow { display: grid; grid-template-columns: 20px fit-content(42%) minmax(0, 1fr); column-gap: 12px; }
   .sig[data-scale="cover"] .flowStep { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: start; column-gap: 12px; row-gap: 0; }
   .sig[data-scale="cover"] .flowRail { flex-direction: column; align-self: stretch; }
@@ -218,31 +209,6 @@
   .sig[data-scale="cover"] .flowName { padding-right: 0; line-height: 20px; }
   .sig[data-scale="cover"] .flowStep > .flowName + .flowNote { margin-top: 0; }
   .sig[data-scale="cover"] .flowNote { padding-right: 0; line-height: 20px; }
-  .sig[data-scale="cover"] .flowStep:not(:last-child) > :is(.flowName, .flowNote) { padding-bottom: 10px; }
-}
-.sig[data-scale="cover"] .line { box-sizing: border-box; height: var(--sig-cover-line-h, 104px); }
-/* Öncesi-sonrası tek karo: geniş bantta satırı boydan boya kaplayınca
-   değerler solda, karonun üçte ikisi boş kalıyordu (sahte veri 1440);
-   kap `--sig-solo-justify:start` yazarsa karo içeriği kadar. */
-.sig[data-scale="cover"] .shift { justify-self: var(--sig-solo-justify, stretch); }
-/* TELEFON (ve dar kap): çubuklar ayrı karo değil, tek gömük kutuda satır (üç karo
-   üst üste 206 piksel tutuyordu, tek kutu 132; kapak 390'da 1112 → ölçüm
-   MercekIndex.module.css sonunda). Rakamlar iki kolon; tek kalan satırı
-   kaplar. */
-/* 29 Kasım 2026: kırılım değil KAP genişliği (`container: sig`). Aynı
-   sıkışık düzen kısa kadronun altına inen çizime de gerekiyor (≥1024'te
-   ~330-400 piksellik gömük sütun): üç çubuk karosu üst üste 455 piksele
-   çıkıp sütunu metinden 88 piksel uzatıyordu (sahte veri 1440). */
-@container sig (max-width: 519px) {
-  .sig[data-scale="cover"] .stats { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .sig[data-scale="cover"] .stats > :nth-child(odd):last-child { grid-column: 1 / -1; }
-  .sig[data-scale="cover"] .stat { padding: 12px 12px 10px; }
-  .sig[data-scale="cover"] .statValue { font-size: 20px; }
-  .sig[data-scale="cover"] .bars {
-    display: flex; gap: 10px;
-    padding: 14px 14px 16px;
-    border-radius: var(--radius-lg);
-    background: var(--sig-tile, var(--surface-sunken));
-  }
-  .sig[data-scale="cover"] .barRow { row-gap: 5px; padding: 0; border-radius: 0; background: none; }
+  .sig[data-scale="cover"] .flowStep:not(:last-child) > :is(.flowName, .flowNote) { padding-bottom: 12px; }
+  .sig[data-scale="cover"] .statValue { font-size: 22px; }
 }
