@@ -94,11 +94,15 @@
 .tiles { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; padding:6px; border-radius:var(--radius-panel); background:var(--surface-sunken); }
 .tiles > li { min-width:0; }
 .tile { display:flex; flex-direction:column; align-items:center; gap:4px; height:100%; padding:14px 10px 12px; border:1px solid var(--line-soft); border-radius:12px; background:var(--premium-surface); text-align:center; transition:border-color 180ms var(--ease-brand), background-color 180ms var(--ease-brand); }
-@media(hover:hover) and (pointer:fine) { a.tile:hover { border-color:var(--primary); } }
+/* 1 Aralık 2026: üstüne gelince kenar mavi + zemin tam yüzey (ton; kalkma yok). */
+@media(hover:hover) and (pointer:fine) { a.tile:hover { border-color:var(--primary); background:var(--surface); } }
 a.tile:active { background:var(--primary-wash); }
 a.tile:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }
 .tileLogo { width:36px !important; height:36px !important; margin-bottom:4px; border-radius:10px !important; }
-.tileSymbol { color:var(--text-strong); font-size:14px; font-weight:700; letter-spacing:.01em; }
+/* Sembol 15/700, harf aralığı .02em (1 Aralık 2026; sahibinin sözü: "şirketlerin
+   isminin yazdığı fontu hiç beğenmedim, daha net okunabilsin" — ana font,
+   büyük harf dizisinde biraz açık aralık okunurluğu artırır). Telefonda 12. */
+.tileSymbol { color:var(--text-strong); font-size:15px; font-weight:700; letter-spacing:.02em; }
 .tileName { display:block; max-width:100%; overflow:hidden; color:var(--text-muted); font-size:12px; line-height:1.3; white-space:nowrap; text-overflow:ellipsis; }
 .tilePct { margin-top:4px; font-size:18px; font-weight:700; line-height:1.15; letter-spacing:-.03em; white-space:nowrap; }
 .tileNote { color:var(--text-muted); font-size:12px; white-space:nowrap; }

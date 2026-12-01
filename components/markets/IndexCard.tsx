@@ -57,9 +57,18 @@ import c from "./IndexCover.module.css";
  * bağlantı değil; fonun sayfası başlıktaki oklu "Fon Sayfası" bağlantısında —
  * tıklayınca ne olacağı her öğede tek ve yazılı.
  * Ölçüm `IndexCover.module.css` → "ÖLÇÜM".
+ *
+ * 1 Aralık 2026 (sahibinin sözü: "burayı da çok daha görsel hale
+ * getirelim, özellikle Nasdaq, S&P ve Dow Jones butonları tıklanabilir ve
+ * geçiş yapılabilir olduğu belli olsun"): sekmeler aynı iskelette seçenek
+ * kartları — im, ad + sembol, fiyat + hap, mini eğri (`IndexSwitch.tsx` →
+ * "SEKME BİR SEÇENEK KARTI"); Russell 2000 aynı iskeletle rayın dışında;
+ * kahraman eğrisinin altında günün üç seansı bir şerit ("SEANS EKSENİ",
+ * `HeroReading`).
  */
 
-type Rail = { domain: [number, number]; openAt: number; closeAt: number };
+/** `live`: gün sürüyor mu — seans ekseninin "şimdi" vurgusu yalnız o zaman. */
+type Rail = { domain: [number, number]; openAt: number; closeAt: number; live?: boolean };
 
 /** Kapaktaki bir endeks — sekme ya da fon bağlantısı. */
 export type CoverIndex = {
@@ -79,7 +88,43 @@ export type CoverIndex = {
    29 Kasım: 150 — kap 1440'ta 150 piksel (kapak kompakt; ölçüm CSS'te).
    Viewbox yüksekliği kabın boyuna yakın: `sparkFrame`in künye konumu oranla
    hesaplanıyor, çizgi kalınlığı `non-scaling-stroke`. */
-const HERO_SPARK = { height: 150, strokeWidth: 2 } as const;
+/* 1 Aralık: genişlik de yazılı (Sparkline varsayılanı 200) — seans ekseni
+   eğrinin iç payını bu genişliğe oranlayarak hizalanır. */
+const HERO_SPARK = { width: 200, height: 150, strokeWidth: 2 } as const;
+
+/** Sekme kartının mini eğrisi — viewBox; CSS kabın boyuna gerer
+    (`preserveAspectRatio="none"`, çizgi `non-scaling-stroke`). */
+const MINI_SPARK = { width: 120, height: 36, strokeWidth: 2 } as const;
+
+/**
+ * SEKME KARTININ MİNİ EĞRİSİ (1 Aralık 2026; gerekçe `IndexSwitch.tsx` →
+ * "SEKME BİR SEÇENEK KARTI"). Kahramanın kuralının aynısı: zaman ekseni
+ * (`rail.domain`, dört kart aynı günü aynı ölçekte), önceki kapanış tabanı,
+ * açılıştan önceki kısım yarı tonda; kotasyon bu seansa ait değilse
+ * (`sparkOk` yanlış) ya da tek nokta varsa HİÇ çizilmez ve yer ayrılmaz —
+ * uydurma eğri yok. Dolgu yok: 30 piksellik kapta alan rengi çizgiyi
+ * boğuyordu; yalnız çizgi ve son nokta.
+ */
+function miniSpark(entry: CoverIndex, rail: Rail, locale: Locale): ReactNode {
+  const { quote, points, sparkOk, label, proxy } = entry;
+  if (!quote || !sparkOk || points.length < 2) return undefined;
+  return (
+    <Sparkline
+      points={points}
+      title={`${label} (${proxy}) · ${locale === "tr" ? "1G" : "1D"}`}
+      tone={directionOf(quote.changePct)}
+      width={MINI_SPARK.width}
+      height={MINI_SPARK.height}
+      strokeWidth={MINI_SPARK.strokeWidth}
+      showArea={false}
+      showLastDot
+      baseline={quote.prevClose}
+      domain={rail.domain}
+      split={rail.openAt}
+      className={c.miniSpark}
+    />
+  );
+}
 
 /** Sekmenin künyesi: fiyat + değişim hapı (sunucuda çizilir, rayda taşınır). */
 function switchFigure(quote: Quote | null, locale: Locale): ReactNode {
@@ -116,14 +161,16 @@ export function IndexCover({
     key: tab.key,
     label: tab.label,
     href: tab.href,
+    proxy: tab.proxy,
     figure: unavailable ? undefined : switchFigure(tab.quote, locale),
+    spark: unavailable ? undefined : miniSpark(tab, rail, locale),
   }));
   return (
     <Panel className={c.cover}>
       <div className={c.coverRail}>
         <IndexSwitch items={items} active={activeKey} label={t.markets.indexSelect} />
       </div>
-      {extra && !unavailable && <FundLink entry={extra} locale={locale} t={t} />}
+      {extra && !unavailable && <FundLink entry={extra} rail={rail} locale={locale} t={t} />}
       <div className={c.coverBody}>
         {unavailable ? (
           <EmptyState title={t.common.noData} hint={t.common.noDataHint} scene="chart" />
@@ -136,20 +183,27 @@ export function IndexCover({
 }
 
 /** Seçici olmayan endeks: fonun sayfasına giden oklu bağlantı. */
-function FundLink({ entry, locale, t }: { entry: CoverIndex; locale: Locale; t: Dictionary }) {
+/* 1 Aralık 2026: sekme kartlarıyla AYNI iskelet (ad + sembol, fiyat + hap,
+   mini eğri) — dördüncü endeks aynı dille okunur; ayrımı seçim imi yerine
+   oklu başlık ve rayın dışındaki kenarlıklı yüzey yapar ("başka sayfaya
+   gider"). */
+function FundLink({ entry, rail, locale, t }: { entry: CoverIndex; rail: Rail; locale: Locale; t: Dictionary }) {
+  const spark = miniSpark(entry, rail, locale);
   return (
     <Link
       href={entry.href}
       prefetch={false}
       className={c.fund}
+      data-spark={spark ? true : undefined}
       aria-label={t.markets.fundOf.replace("{name}", entry.label).replace("{proxy}", entry.proxy)}
     >
       <span className={c.fundHead}>
         <span className={c.fundName}>{entry.label}</span>
-        <span className={cn("numeral", c.fundProxy)}>{entry.proxy}</span>
+        <span className={c.fundProxy}>{entry.proxy}</span>
         <ArrowUpRight size={14} weight="bold" className={c.arrow} aria-hidden />
       </span>
       <span className={c.fundFigure}>{switchFigure(entry.quote, locale)}</span>
+      {spark && <span className={c.fundSpark} aria-hidden>{spark}</span>}
     </Link>
   );
 }
@@ -161,7 +215,7 @@ function HeroReading({ entry, rail, locale, t }: { entry: CoverIndex; rail: Rail
   const toneText = tone === "up" ? "text-up" : tone === "down" ? "text-down" : "text-muted";
   const drawSpark = Boolean(quote) && sparkOk && points.length > 1;
   const frame = drawSpark
-    ? sparkFrame({ points, height: spark.height, strokeWidth: spark.strokeWidth, baseline: quote!.prevClose, domain: rail.domain })
+    ? sparkFrame({ points, width: spark.width, height: spark.height, strokeWidth: spark.strokeWidth, baseline: quote!.prevClose, domain: rail.domain })
     : null;
   const baseShare = frame?.anchored && quote?.prevClose != null ? frame.yShare(quote.prevClose) : null;
   /* Künye çizginin hangi yanında: fiyat kapanışın altındaysa üstte. Çizgi
@@ -185,14 +239,50 @@ function HeroReading({ entry, rail, locale, t }: { entry: CoverIndex; rail: Rail
      - AÇILIŞ İMİ ADIYLA: zilin dikey çizgisi "Açılış 17:30" künyesini
        taşıyor (saat okurun diliminde, `lib/session-clock.ts`); çizgi
        açılışın gerisindeyse boşluğun NEDEN boş olduğu yazıyor.
-     Eğri eksenin %88'ini geçtiyse (seansın sonu) çizgi basılmaz. */
+     Eğri eksenin %88'ini geçtiyse (seansın sonu) çizgi basılmaz.
+     1 Aralık 2026: ön seans kuşağı artık her zaman (akşam seansının kuşağı
+     da eklendi) ve "Açılış" künyesi tam seans eksenine katıldı — aşağıda
+     "SEANS EKSENİ". */
   const last = frame?.shown.at(-1);
   const lastX = frame && last?.time !== undefined ? frame.xShare(last.time) : null;
   const nowLine = frame && last && lastX !== null && lastX < 0.88 ? { x: lastX, y: frame.yShare(last.value) } : null;
   const openX = frame ? frame.xShare(rail.openAt) : null;
-  const openLabel = openX !== null && lastX !== null && lastX < openX
-    ? `${t.markets.openTick} ${formatInZone(new Date(rail.openAt * 1000), displayZone(locale))}`
-    : null;
+  const closeX = frame ? frame.xShare(rail.closeAt) : null;
+  /* SEANS EKSENİ (1 Aralık 2026). Sahibinin sözü: "çok daha görsel ele
+     alalım". Canlı 1440'ta seans sürerken eğrinin sağ yarısı boş bir
+     kesik çizgiydi (doğru veri: gelecek saatler henüz yok) ve ölü
+     duruyordu; eksende yalnız açılış öncesinde bir "Açılış 17:30" künyesi
+     vardı. Şimdi grafiğin altında günün üç seansı bir ŞERİT olarak okunur:
+     Ön Seans · Asıl Seans · Akşam Seansı, sınırlarında okurun dilimindeki
+     saat (TR önce, `lib/session-clock.ts`; yaz saati kaymasını eksen
+     kendisi taşır, sabit saat yazılmaz). Şeridin dolu kısmı eldeki son
+     barın anına kadar — "veri buraya kadar" der, tahmin değil; içinde
+     bulunulan seansın adı koyu (yalnız gün sürerken, `rail.live`). Grafikte de iki seans dışı kuşak çukur
+     tonda (`.preZone`, `.afterZone`): boş sağ yarı artık "akşam seansı
+     henüz gelmedi" diye okunur. Konumlar eğrinin kendi ölçeğinden
+     (`sparkFrame` iç payı dahil): şerit eğriyle piksel piksel aynı hatta.
+     Eski "Açılış" künyesi (`chartAxis`) bu şeridin içine katıldı. */
+  const zone = displayZone(locale);
+  const clock = (unix: number) => formatInZone(new Date(unix * 1000), zone);
+  const span = rail.domain[1] - rail.domain[0];
+  const plotX = (unix: number) =>
+    frame ? (frame.inset + ((unix - rail.domain[0]) / span) * frame.innerW) / spark.width : 0;
+  const lastTime = last?.time ?? null;
+  const segments = frame
+    ? ([
+        { key: "pre", from: rail.domain[0], to: rail.openAt, name: t.sessionBell.sessions.pre },
+        { key: "regular", from: rail.openAt, to: rail.closeAt, name: t.sessionBell.sessions.regular },
+        { key: "after", from: rail.closeAt, to: rail.domain[1], name: t.sessionBell.sessions.after },
+      ] as const)
+        .filter((segment) => segment.to > segment.from)
+        .map((segment) => ({
+          ...segment,
+          left: plotX(segment.from),
+          width: plotX(segment.to) - plotX(segment.from),
+          done: lastTime === null ? 0 : Math.min(1, Math.max(0, (lastTime - segment.from) / (segment.to - segment.from))),
+          now: Boolean(rail.live) && lastTime !== null && lastTime >= segment.from && lastTime < segment.to,
+        }))
+    : [];
 
   const range =
     drawSpark && quote!.low !== null && quote!.high !== null && quote!.high > quote!.low
@@ -266,8 +356,11 @@ function HeroReading({ entry, rail, locale, t }: { entry: CoverIndex; rail: Rail
             {ticks.map((x) => (
               <i key={x} className={cn(styles.sessionTick, c.tick)} style={{ left: `${(x * 100).toFixed(2)}%` }} aria-hidden />
             ))}
-            {openLabel && openX !== null && (
+            {openX !== null && (
               <i className={cn(styles.preZone, c.preZone)} style={{ width: `${(openX * 100).toFixed(2)}%` }} aria-hidden />
+            )}
+            {closeX !== null && (
+              <i className={c.afterZone} style={{ left: `${(closeX * 100).toFixed(2)}%` }} aria-hidden />
             )}
             {nowLine && (
               <i
@@ -281,6 +374,7 @@ function HeroReading({ entry, rail, locale, t }: { entry: CoverIndex; rail: Rail
               points={points}
               title={`${label} · ${locale === "tr" ? "1G" : "1D"}`}
               tone={tone}
+              width={spark.width}
               height={spark.height}
               showLastDot
               strokeWidth={spark.strokeWidth}
@@ -299,10 +393,31 @@ function HeroReading({ entry, rail, locale, t }: { entry: CoverIndex; rail: Rail
               </span>
             )}
           </div>
-          {openLabel && openX !== null && (
-            <div className={styles.chartAxis}>
-              <span className="numeral" style={{ left: `${(openX * 100).toFixed(2)}%` }}>{openLabel}</span>
-            </div>
+          {segments.length > 0 && (
+            <ol className={c.sessionAxis} aria-label={t.dayRail.title}>
+              {segments.map((segment, index) => (
+                <li
+                  key={segment.key}
+                  className={c.sessionSeg}
+                  data-now={segment.now || undefined}
+                  data-key={segment.key}
+                  style={{ left: `${(segment.left * 100).toFixed(2)}%`, width: `${(segment.width * 100).toFixed(2)}%` }}
+                >
+                  <i className={c.sessionLane} aria-hidden>
+                    {segment.done > 0 && (
+                      <i className={cn(c.sessionDone, "bar-fill")} data-draw style={{ width: `${(segment.done * 100).toFixed(2)}%` }} />
+                    )}
+                  </i>
+                  <span className={c.sessionLabel}>
+                    <b className="numeral">{clock(segment.from)}</b>
+                    <span className={c.sessionName}>{segment.name}</span>
+                  </span>
+                  {index === segments.length - 1 && (
+                    <b className={cn("numeral", c.sessionEnd)}>{clock(segment.to)}</b>
+                  )}
+                </li>
+              ))}
+            </ol>
           )}
         </div>
       )}
@@ -319,7 +434,7 @@ export function IndexCoverSkeleton({
   activeKey,
   t,
 }: {
-  tabs: { key: string; label: string; href: string }[];
+  tabs: { key: string; label: string; proxy?: string; href: string }[];
   activeKey: string;
   t: Dictionary;
 }) {
@@ -327,7 +442,8 @@ export function IndexCoverSkeleton({
     <div className={c.coverWrap}>
       <Panel className={c.cover}>
         <div className={c.coverRail}>
-          <IndexSwitch items={tabs} active={activeKey} label={t.markets.indexSelect} />
+          {/* Mini eğrinin yeri de ayrılır (1 Aralık): kart gerçek boyunda. */}
+          <IndexSwitch items={tabs.map((tab) => ({ ...tab, spark: <Skeleton className="h-full w-full rounded-md" /> }))} active={activeKey} label={t.markets.indexSelect} />
         </div>
         <div className={c.fundSkeleton}><Skeleton className="h-full w-full" /></div>
         <div className={c.coverBody}>
