@@ -2,8 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   findStockMentions,
+  dayRange,
   ledgerMove,
+  ledgerRangeScale,
   ledgerScale,
+  METRIC_TRAIL,
   ledgerStory,
   ledgerStoryText,
   ledgerWindow,
@@ -63,6 +66,29 @@ test("günlük hareket posterin hesabı: iki belirli kapanış", () => {
   assert.equal(ledgerMove("DIA", [bar("2026-10-23", 521.37)], window, NO_HOLIDAYS), null, "önceki kapanış yoksa yüzde yok");
 });
 
+test("gün aralığı: aynı barın en düşüğü ve en yükseği, önceki kapanışa göre", () => {
+  const window = ledgerWindow("2026-10-24", "daily", NO_HOLIDAYS)!;
+  const ohlc = (day: string, low: number, high: number, close: number): Bar =>
+    ({ time: Date.parse(`${day}T04:00:00Z`) / 1000, open: close, high, low, close, volume: 1 }) as Bar;
+  const bars = [bar("2026-10-22", 100), ohlc("2026-10-23", 99, 101.5, 100.02)];
+  const move = ledgerMove("DIA", bars, window, NO_HOLIDAYS)!;
+  assert.ok(Math.abs(move.change - 0.02) < 1e-9);
+  assert.ok(move.range, "günlükte aralık var");
+  assert.ok(Math.abs(move.range.low - -1) < 1e-9);
+  assert.ok(Math.abs(move.range.high - 1.5) < 1e-9);
+  assert.equal(dayRange([bar("2026-10-22", 100), ohlc("2026-10-23", 102, 101, 101.5)], "2026-10-23", "2026-10-22"), null, "ters aralık çizilmez");
+  assert.equal(dayRange([bar("2026-10-22", 100), ohlc("2026-10-23", 99, 101, 103)], "2026-10-23", "2026-10-22"), null, "kapanış aralığın dışındaysa çizilmez");
+  assert.equal(dayRange([ohlc("2026-10-23", 99, 101, 100)], "2026-10-23", "2026-10-22"), null, "önceki kapanış yoksa aralık yok");
+  const noRange = ledgerMove("DIA", [bar("2026-10-22", 100), ohlc("2026-10-23", 102, 101, 101.5)], window, NO_HOLIDAYS)!;
+  assert.equal(noRange.range, undefined, "aralık düşer, yüzde kalır");
+});
+
+test("aralıklı ölçek: en uzak uç kenara değer, taban 1", () => {
+  assert.equal(ledgerRangeScale([{ symbol: "DIA", change: 0.02, steps: [], range: { low: -0.4, high: 0.5 } }]), 1);
+  assert.equal(ledgerRangeScale([{ symbol: "QQQ", change: 1.1, steps: [], range: { low: -0.2, high: 1.6 } }]), 1.6);
+  assert.equal(ledgerRangeScale([{ symbol: "IWM", change: -1.3, steps: [] }]), 1.3);
+});
+
 test("haftalık hareket: kapanıştan kapanışa, beş hücre, tatil null", () => {
   const window = ledgerWindow("2026-11-23", "weekly", COLUMBUS_FREE_THANKSGIVING)!;
   const bars = [
@@ -100,6 +126,22 @@ test("ölçü: günlükte gözlem o seansın gününde olmalı", () => {
   assert.equal(metric.prevDate, "2026-10-22");
   assert.equal(metricFromObservations("us10y", obs.slice(0, 2), window), null, "dünkü değer bugünün diye basılmaz");
 });
+
+test("ölçü izi: değerin gününde biter, en çok METRIC_TRAIL gözlem", () => {
+  const window = ledgerWindow("2026-10-24", "daily", NO_HOLIDAYS)!;
+  const obs = Array.from({ length: 30 }, (_, i) => ({ date: addDay("2026-09-20", i), value: i }));
+  obs.push({ date: "2026-10-23", value: 99 }, { date: "2026-10-26", value: 7 });
+  const metric = metricFromObservations("vix", obs, window)!;
+  assert.equal(metric.trail.length, METRIC_TRAIL);
+  assert.equal(metric.trail.at(-1), 99, "iz bugünün değerinde biter");
+  assert.ok(!metric.trail.includes(7), "sonraki gözlem çizilmez");
+});
+
+function addDay(start: string, days: number): string {
+  const date = new Date(`${start}T12:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
 
 test("ölçü: haftalıkta dönemin son gözlemi ve dönem öncesi", () => {
   const window = ledgerWindow("2026-10-12", "weekly", NO_HOLIDAYS)!;

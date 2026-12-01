@@ -624,12 +624,32 @@
   gap: 2px 12px;
 }
 .miniSession,
-.miniScale {
+.miniKey {
   margin: 0;
   color: var(--text-muted);
   font-size: var(--text-tiny);
   font-weight: 600;
   line-height: 16px;
+}
+/* Künyenin sağı: gün aralığının lejantı ve ortak ölçek (1 Aralık 2026).
+   Lejant bir kez burada; karolarda tekrarlanmaz (arayuz.md "Yoğunluk"). */
+.miniKey {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 14px;
+}
+.miniLegend {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+/* Lejantın örneği şeridin kendisi: kulvar üstünde aralık rengi, 5 piksel. */
+.miniSwatch {
+  width: 18px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--range-tone);
 }
 
 .miniStory {
@@ -661,6 +681,8 @@
 @media (min-width: 640px) {
   .miniGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 24px; }
 }
+/* Aralık satırı varken karo dört satır: ad / rakam / şerit / iki uç. */
+.miniGrid[data-range] .miniItem { grid-row: span 4; }
 .miniItem {
   display: grid;
   grid-row: span 3;
@@ -673,36 +695,77 @@
   border-radius: var(--radius-sm);
   transition: background-color 180ms var(--ease-brand);
 }
+/* Sembol sığmazsa alt satıra iner (640–767'de "Russell 2000" kesiliyordu,
+   ölçüldü 640). */
 .miniName {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 6px;
+  gap: 0 6px;
   min-width: 0;
 }
 .miniNameText {
   overflow: hidden;
-  color: var(--text-body);
-  font-size: var(--text-small);
+  color: var(--text-strong);
+  font-size: var(--text-base);
   font-weight:600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* Fonun sembolü — mono künye (CLAUDE.md "Tek font": mono yalnız sembolde). */
+/* Fonun sembolü. Mono künyeydi (CLAUDE.md "Tek font": mono yalnız
+   sembolde); 1 ARALIK 2026'DA ANA FONTA DÖNDÜ (sahibinin sözü:
+   "şirketlerin isminin yazdığı fontu hiç beğenmedim, daha net
+   okunabilsin"; ana oturum aynı kararı MarketTexture'da verdi): Schibsted
+   Grotesk 700, hafif harf aralığı, `text-muted` değil gövde tonu. */
 .miniSymbol {
   flex-shrink: 0;
-  color: var(--text-muted);
-  font-family: var(--font-mono);
+  color: var(--text-body);
   font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
 }
+/* En büyük punto sonuca (1 Aralık 2026: 20–24 → 22–28). */
 .miniValue {
-  font-size: clamp(1.25rem, 1.6vw, 1.5rem);
+  font-size: clamp(1.375rem, 1.95vw, 1.75rem);
   font-weight:700;
   line-height: 1;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
   white-space: nowrap;
 }
+/* GÜN ARALIKLI ŞERİT (`DayRange`, BriefLedger.tsx). Kulvar ortak sınıf
+   (`value-lane`); burada yalnız yer ve aralığın tonu. Aralık nötr: yön
+   değil, günün gezdiği yer — renk yalnız kapanış çubuğunda. */
+.mini { --range-tone: color-mix(in srgb, var(--flat) 48%, transparent); }
+.miniPlot { align-self: center; margin-block: 4px; }
+.rangeBand {
+  position: absolute;
+  inset-block: 0;
+  border-radius: 999px;
+  background: var(--range-tone);
+}
+.rangeBar { min-width: 3px; }
+/* Aralığın iki ucu, uçların altında: en düşük sağa yaslı (ucunda biter),
+   en yüksek sola yaslı (ucunda başlar). Genişlik satır içi (uç payı);
+   `min-width: max-content` dar payda yazıyı içeri taşır, kulvarı aşmaz.
+   Eşit genişlikli rakam (`tabular-nums`) denendi: bu fontta virgülün
+   çevresine boşluk açıyordu ("+%1 , 18", bakıldı 1440), kalktı. */
+.miniRange {
+  position: relative;
+  min-height: 16px;
+  color: var(--text-muted);
+  font-size: var(--text-tiny);
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.rangeLow,
+.rangeHigh {
+  position: absolute;
+  top: 0;
+  min-width: max-content;
+}
+.rangeLow { left: 0; text-align: right; }
+.rangeHigh { right: 0; text-align: left; }
 .miniLane,
 .weekCompact { align-self: center; }
 .weekCompact .cell { height: 26px; }
@@ -720,7 +783,12 @@
   padding-top: 0;
   border-top: 0;
 }
-.figsLabel {
+.figsHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
   margin: 0;
   color: var(--text-muted);
   font-size: var(--text-tiny);
@@ -735,8 +803,10 @@
   padding: 0;
   list-style: none;
 }
+/* Sütun sayısı karo sayısı (`--figs`, 1 Aralık 2026): üç ölçüde dördüncü
+   sütun boş kalıyordu. En az üç sütun (`FIGS_MIN_COLUMNS`, BriefLedger.tsx). */
 @media (min-width: 640px) {
-  .figGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 24px; }
+  .figGrid { grid-template-columns: repeat(var(--figs, 4), minmax(0, 1fr)); gap: 0 28px; }
 }
 /* TELEFONDA İKİ KARO. Dört karo 2×2 ızgarada kuyuyu 390'da ~150 piksel
    uzatıyordu ve bülten metninin başı ikinci ekrana iniyordu; ilk ikisi
@@ -767,13 +837,30 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Dar sütunda (640–767, dört karo ~130 piksel) hap sığmazsa ÜSTE çıkar
+   (`wrap-reverse`): değer satırın dibinde kalır, dört değer aynı hatta
+   biter (arayuz.md "Ölçü ızgarası"). `wrap` ile hap alta düşüyor, değer
+   26 piksel yukarıda kalıyordu (ölçüldü 640). */
+.figValueRow {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+}
 .figValue {
   color: var(--text-strong);
-  font-size: var(--text-lead);
+  font-size: 1.25rem;
   font-weight:700;
   line-height: 1.1;
+  letter-spacing: -0.02em;
   white-space: nowrap;
 }
+.figPill { white-space: nowrap; }
+/* Ölçünün mini eğrisi — çizgi 2 piksel (ortak ölçü), nötr ton. */
+.figSpark { display: block; align-self: center; height: 30px; }
+.figSparkSvg { display: block; width: 100%; height: 30px; overflow: visible; }
+.figShiftNow { color: var(--text-body); font-weight: 600; }
 /* Ölçünün önce → sonra satırı: şeridin yerinde, aynı yükseklikte. */
 .figShift {
   display: inline-flex;
@@ -854,7 +941,8 @@
    Ölçüm dosyanın sonunda ("ÖLÇÜM 29 KASIM"). */
 @media (max-width: 639px) {
   .mini { gap: 10px; margin-top: 16px; padding: 14px 0 0; border-radius: 0; border-top: 1px solid var(--line-soft); background: none; }
-  .miniScale { display: none; }
+  .miniScale, .miniRange { display: none; }
+  .miniGrid[data-range] .miniItem { grid-row: auto; }
   /* Satırlar ortak sütunlarda (`subgrid`): ad sütunu en uzun adın boyu,
      dört şerit aynı x'te başlar ve aynı sıfırı paylaşır. Sabit yüzdeli
      sütunda 360'ta "Russell 2000" üç noktayla kesiliyordu (bakıldı). */
@@ -871,10 +959,14 @@
   }
   .miniSymbol { display: none; }
   .miniNameText { color: var(--text-strong); font-size: var(--text-base); }
-  .miniItem > .miniLane, .miniItem > .weekCompact { grid-column: 2; grid-row: 1; }
+  .miniItem > .miniLane, .miniItem > .miniPlot, .miniItem > .weekCompact { grid-column: 2; grid-row: 1; }
   .miniValue { grid-column: 3; grid-row: 1; font-size: 17px; text-align: right; }
   .weekCompact .cell { height: 20px; }
+  /* Telefonda tek sütun liste (1 Aralık 2026): ölçü satırı tam genişlik,
+     açıklama karosu da; karışık ızgarada boş hücre kalmasın. */
+  .figGrid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .fig {
+    grid-column: 1 / -1;
     grid-row: auto;
     grid-template-rows: none;
     grid-template-columns: auto minmax(0, 1fr);
@@ -884,9 +976,28 @@
     row-gap: 2px;
   }
   .figLabel { grid-area: label; }
-  .figValue { grid-area: value; font-size: 18px; }
+  .figValueRow { grid-area: value; }
+  .figValue { font-size: 18px; }
   .figFoot { grid-area: foot; align-self: baseline; }
   .figShift, .fig > .dev { display: none; }
+  /* Ölçü karosu telefonda (1 Aralık 2026): ad / değer + hap / eğri; "Önceki"
+     künyesi yok (hap farkı söylüyor). Açıklama karosu eski düzende. */
+  /* Telefonda ölçü TAM SATIR: solda ad ve değer + hap, sağda eğri.
+     İki sütunlu karoda (169 piksel) "%4,88 ▲ +2 Baz Puan" sığmayıp hap alt
+     satıra düşüyordu, yanındaki VIX'te düşmüyordu (bakıldı 390); satır
+     düzeninde iki ölçü aynı hatta. Önce → sonra satırı telefonda yok (hap
+     farkı söylüyor), "Önceki" künyesi de. */
+  .fig[data-kind="metric"] {
+    grid-template-columns: minmax(0, 1fr) minmax(88px, 38%);
+    grid-template-areas: "label viz" "value viz";
+    align-items: center;
+    column-gap: 16px;
+    row-gap: 2px;
+  }
+  .fig[data-kind="metric"] .figFoot,
+  .fig[data-kind="metric"] > .figShift { display: none; }
+  .fig[data-kind="metric"] > .figSpark { display: block; grid-area: viz; height: 32px; }
+  .fig[data-kind="metric"] .figSparkSvg { height: 32px; }
 }
 
 /* ------------------------------------------------------------- Hareket -- */
@@ -921,3 +1032,17 @@
    zemini kalktı, endeksler dört tek satır, verilerde "Önceki" satırı
    yok). Ad sütunu `subgrid`: 360'ta "Russell 2000" kesilmiyor. 640+ kuyu
    ve dört sütun değişmedi. Yatay taşma 0. */
+
+/* ÖLÇÜM 1 ARALIK 2026 (gün aralıklı şerit, ölçü karosu, ana font sembol;
+   gerçek sayfa + sahte sağlayıcı ve geçici önizleme rotası — sakin gün
+   Dow +%0,02 / Russell −%0,01, boşluklu açılış, aralıksız endeks, tek
+   ölçü, açıklama + üç ölçü, haftalık, EN; iki tema):
+   kuyu boyu 1440'ta 290 → 350, 1024/768'de 287 → 344, 390'da 278 → 340,
+   360'ta 278 → 356 piksel (aralık satırı ve mini eğri). Dört rakamın
+   dibi, dört şeridin dibi ve ölçü değerlerinin dibi her genişlikte TEK y
+   (640'ta hap `wrap-reverse` ile üstte; önce değerler 270/296 ayrıktı).
+   Yatay taşma 0, kırpılan metin 0 (640'ta "Russell 2000" kesiliyordu,
+   sembol alt satıra iniyor), aralık uçları hiçbir durumda çakışmıyor,
+   < 12 piksel metin 0, konsol hatası 0. Hareket açıkken kuyuda 8
+   animasyon (dört `bar-fill`, iki eğrinin çizgi + alanı), `reducedMotion`
+   altında 0. */
