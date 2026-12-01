@@ -612,6 +612,61 @@
 
 .headGauge + .headStats { margin-top:12px; padding-top:0; border-top:0; }
 
+/* PLANA GÖRE FİYAT, OKUNUR (1 Aralık 2026; gerekçe page.tsx). Başlık 13 →
+   14/700, payda 12 → 13/600; şerit 8 → 12 (dilim kulvarın tam boyunda,
+   satırın kahramanı); sayı 28 → 32, etiket 12 → 13. Her sayının üstünde
+   kendi diliminin rengi (10 × 10, uçları şeridinki gibi yuvarlak): renk
+   burada sayıyı boyamıyor, şeridin anahtarı oluyor; sayıyı boyama kuralı
+   (yalnız sıfırdan büyükken) aynen sürüyor. */
+.headGaugeLabel { font-size:13px; font-weight:600; }
+
+.headGaugeLabel b { font-size:14px; }
+
+.headLane { --lane-h:12px; --bar-h:12px; }
+
+.headLane > i { border:0 solid var(--premium-surface); border-inline-width:1px; }
+
+.headStats > div { gap:5px; }
+
+.headStats dt { display:flex; align-items:center; gap:7px; font-size:13px; }
+
+.headGauge + .headStats dt::before { content:""; width:10px; height:10px; flex:none; border-radius:999px; background:var(--line-soft); box-shadow:inset 0 0 0 1px var(--line); }
+
+.headGauge + .headStats [data-key="up"] dt::before { background:var(--up); box-shadow:none; }
+
+.headGauge + .headStats [data-key="near"] dt::before { background:var(--bar-soft); box-shadow:none; }
+
+.headGauge + .headStats [data-key="down"] dt::before { background:var(--down); box-shadow:none; }
+
+.headStats dd { font-size:32px; }
+
+/* Geniş ekranda bölümler arası bir kademe ferah: dağılım kolonu 48'lik
+   logolarla uzadı, fark sol kolonun dibinde boş bant olmasın (ölçüm
+   TechnicalPulse.module.css → "ÖLÇÜM (1 Aralık 2026)"). */
+@media (min-width: 768px) {
+  .headGauge { gap:12px; margin-top:22px; padding-top:20px; }
+  .headGauge + .headStats { margin-top:16px; }
+}
+
+/* 768–1199: sol kolon 346–560 piksel ve dört ölçü yan yana etiketlerini iki
+   satıra kırıyordu ("%1'den / Yakın"). İkiye iki ızgara: etiket tek satır,
+   sayılar sütun sütun hizalı. */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .headGauge + .headStats { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); row-gap:14px; }
+  .headGauge + .headStats > div:nth-child(odd) { padding-left:0; border-left:0; }
+  .headGauge + .headStats dt { white-space:nowrap; }
+}
+
+@media (max-width: 767px) {
+  .headStats dt { font-size:12px; gap:5px; }
+  .headGauge + .headStats dt::before { width:8px; height:8px; }
+  /* Dört ölçü 320 piksele sığmıyor ve sarılan ikinci satır kıl çizgiyle
+     başlıyordu ("| Stop Altında"): telefonda da ikiye iki, çizgisiz. */
+  .headGauge + .headStats { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); row-gap:6px; }
+  .headGauge + .headStats > div { justify-content:flex-start; padding-left:0; border-left:0; }
+  .headStats dd { font-size:16px; }
+}
+
 .boardTitle { color:var(--text-strong); }
 
 /* ---- Pano künyesi bir kez (28 Kasım 2026, Görsel Tur 4) ----

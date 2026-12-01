@@ -563,7 +563,7 @@ export default async function TechnicalDetailPage(props: PageProps<"/teknik-anal
           kapanış tarihi ayrı bir künye (`snapshotNote`) ve o bölümün
           içinde kalıyor; kotasyonun yaşını anlatmıyor. */}
       {quotes.ok && (
-        <DataStamp className="max-sm:px-(--panel-inset)"
+        <DataStamp className="px-(--panel-inset)"
           labels={t.data}
           source={quotes.source}
           at={quotes.fetchedAt}

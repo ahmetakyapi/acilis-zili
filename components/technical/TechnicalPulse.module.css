@@ -268,6 +268,9 @@
     toplanıp hairline'ın üstünde 36 piksel bırakıyordu; şerit kendi payını
     almıyor. */
  .directoryHeader > :global(.page-heading-copy) > .editionTrack { margin-top:0; }
+ /* 1 Aralık 2026: hairline'ın altı 16 → 20 (dağılım kolonu iri hücrelerle
+    uzadı; ölçüm aşağıda, "ÖLÇÜM (1 Aralık 2026)"). */
+ .directoryHeader > :global(.page-heading-copy) > .editionTrack { padding-top:20px; }
  .directoryHeader > :last-child { display:flex; }
  .directoryHeader .pulse[data-variant="directory"] { flex:1; }
  .directoryHeader .pulse[data-variant="directory"] > .pulseChanges { align-self:end; }
@@ -587,87 +590,158 @@
 
 .tallyStrip > [data-verdict="sell"] { background:var(--verdict-sell); }
 
-.clusters { display:grid; grid-template-columns:max-content minmax(0,1fr); column-gap:16px; min-width:0; }
+/* ---- KAPAĞIN SAĞ KOLONU, İRİ HÜCRE (1 Aralık 2026) ----
+   Sahibinin sözü: "burası da çok daha iyi olmalı ve okunabilir olmalı,
+   görsel olarak premium ve net anlaşılabilir olmalı; özellikle sağ
+   taraftaki sayılar ve logolar küçük kalmış, biraz alanı doğru
+   kullanalım" ve sembol fontu için "şirketlerin isminin yazdığı fontu hiç
+   beğenmedim, daha net okunabilsin". 26 Kasım düzeni (yukarıda) yerinde:
+   sayaç + şerit + kümeler (solda hap ve sayı, sağda hücreler). Değişen
+   ölçüler:
+     · HÜCRE BİR KARO: logo 32 → 48 (dar kapta 40/34), sembol mono 12/600 →
+       ana font 14/700, yüzde 12 → 14/700 yön renginde. Karo zeminde tonla
+       duruyor (`--surface` + kıl çizgi), üstüne gelince birincil ton: logo
+       bir bağlantı olduğunu görünür biçimde söylüyor (eskiden yalnız
+       üstüne gelince belli oluyordu).
+     · KÜME BAŞI: hap `md`, sayı 26 → 34 (kolonun en büyük puntosu, display
+       700 −0,03em), pay 12 → 14/600.
+     · SÜTUN TAVANI 7 → 5 (TSX): yedi sütunda 48'lik logo sığmıyor; on
+       üyeli küme yine 5 + 5.
+     · "Görüşü Değişenler" çip satırı kalktı, imi hücrede (TSX yorumu).
+     · DAR KAPTA (1024: kolon ~396) LOGO KALIYOR: eskiden dar kapta hücre
+       yalnız sembol + yüzdeydi. Şimdi küme başı hücrelerin ÜSTÜNE iniyor
+       (hap + sayı + pay tek satır) ve hücreler kolonun tam enini alıyor;
+       logo 40 piksel.
+   Ölçüm: aşağıda, "ÖLÇÜM (1 Aralık 2026)". */
+.clusters { display:grid; grid-template-columns:max-content minmax(0,1fr); column-gap:20px; min-width:0; }
 
-/* Kümeler alt ızgarayı paylaşıyor: üç kümenin hücreleri aynı x'te başlar,
+/* Kümeler alt ızgarayı paylaşıyor: kümelerin hücreleri aynı x'te başlar,
    hap sütunu `max-content` (hap sabit sütuna konmaz). */
-.cluster { display:grid; grid-column:1 / -1; grid-template-columns:subgrid; align-items:start; padding:8px 0; border-top:1px solid var(--line-soft); }
+.cluster { display:grid; grid-column:1 / -1; grid-template-columns:subgrid; align-items:start; padding:10px 0; border-top:1px solid var(--line-soft); }
 
-/* Küme başı: hap, altında kümenin sayısı ve payı. Hap ilk hücre
-   satırının logosuyla aynı hatta (hücre dolgusu 5 + logo 32 → orta 21;
-   hap 28 → üstü 7). Sayı kolonun en büyük puntosu (display 700, −0,03em). */
-.clusterHead { display:flex; flex-direction:column; align-items:flex-start; gap:6px; padding-top:7px; cursor:pointer; }
+/* Küme başı: hap, altında kümenin sayısı ve payı. Hap ilk karonun logosuyla
+   aynı hatta (kenar 1 + dolgu 8 + logo 48 → orta 33; hap 32 → üstü 17, kümenin 1 piksellik çizgisi düşülünce 16). */
+.clusterHead { display:flex; flex-direction:column; align-items:flex-start; gap:8px; padding-top:16px; cursor:pointer; }
 
-.clusterCount { display:flex; align-items:baseline; gap:5px; padding-left:2px; }
+.clusterCount { display:flex; align-items:baseline; gap:6px; padding-left:2px; }
 
-.clusterCount b { color:var(--text-strong); font-size:26px; font-weight:700; letter-spacing:-.03em; line-height:1; }
+.clusterCount b { color:var(--text-strong); font-size:34px; font-weight:700; letter-spacing:-.03em; line-height:1; }
 
-.clusterCount small { color:var(--text-muted); font-size:var(--text-small); font-weight:600; }
+.clusterCount small { color:var(--text-muted); font-size:14px; font-weight:600; }
 
 /* Boş görüş künyede; telefonda sayaç söylüyor. 28 Kasım 2026: opaklık
    (.75) kalktı, künyenin kendi `text-muted` rengi yeterince sakin (açıkta
    3,29:1 → 5,0+ ölçüldü). */
 .pulseEmptyStance { color:var(--text-muted); }
 
-.cells { display:grid; grid-template-columns:repeat(var(--cols, 7), min(84px, calc((100% - (var(--cols-max, 7) - 1) * 2px) / var(--cols-max, 7)))); gap:2px; margin:0; padding:0; list-style:none; }
+/* Başlık künyesi ("16 Hisse · AL 0") 12 → 13/600; dar kapta öğeleri bölünmeden
+   alt satıra sarar (768: "16 / Hisse" diye kırılıyordu); başlık bölünmez. */
+.pulse[data-variant="directory"] h2 { white-space:nowrap; }
 
-.cell { display:flex; flex-direction:column; align-items:center; gap:2px; min-height:64px; padding:5px 2px 4px; border-radius:10px; text-align:center; transition:background-color 180ms var(--ease-brand); }
+.pulseMeta { display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:0 8px; min-width:0; color:var(--text-muted); font-size:13px; font-weight:600; white-space:nowrap; }
 
-.cell b { margin-top:1px; color:var(--text-strong); font-family:var(--font-mono); font-size:var(--text-small); font-weight:600; line-height:1.1; transition:color 180ms var(--ease-brand); }
+/* SÜTUN ENİ KÜMELER ARASINDA ORTAK: her küme kendi sayısıyla dengeli sarar
+   (`--cols`), hücre eni en kalabalık kümenin sütun sayısından (`--cols-max`),
+   yani kümelerin karoları alt alta aynı sütunlarda duruyor. Tavan 104. */
+.cells { --gap:8px; --logo:48px; display:grid; grid-template-columns:repeat(var(--cols, 5), min(104px, calc((100% - (var(--cols-max, 5) - 1) * var(--gap)) / var(--cols-max, 5)))); gap:var(--gap); margin:0; padding:0; list-style:none; }
 
-.cellChange { color:var(--text-muted); font-size:var(--text-small); font-weight:700; line-height:1.1; letter-spacing:-.01em; white-space:nowrap; }
+.cell { display:flex; flex-direction:column; align-items:center; gap:3px; padding:8px 4px; border:1px solid var(--line-soft); border-radius:14px; background:var(--surface); text-align:center; transition-property:background-color, border-color; transition-duration:180ms; transition-timing-function:var(--ease-brand); }
+
+.cellLogo { position:relative; display:flex; margin-bottom:3px; }
+
+.cellLogo > * { width:var(--logo); height:var(--logo); border-radius:calc(var(--logo) / 4); }
+
+/* GÖRÜŞÜ BU YAYINDA DEĞİŞTİ: logonun köşesinde yayın şeridinin "Son Yayın"
+   tonu (birincil), anahtarı dipnotta. Zeminden 2 piksellik kenarla ayrı. */
+.cell[data-changed] .cellLogo::after { content:""; position:absolute; top:-3px; right:-3px; width:12px; height:12px; box-sizing:border-box; border:2px solid var(--premium-surface); border-radius:999px; background:var(--primary); }
+
+.cell b { color:var(--text-strong); font-size:14px; font-weight:700; line-height:1.15; letter-spacing:.01em; transition:color 180ms var(--ease-brand); }
+
+.cellChange { color:var(--text-muted); font-size:14px; font-weight:700; line-height:1.15; letter-spacing:-.01em; white-space:nowrap; }
 
 .cellChange[data-tone="up"] { color:var(--up); }
 
 .cellChange[data-tone="down"] { color:var(--down); }
 
-.cell:focus-visible { outline:2px solid var(--line-focus); outline-offset:-2px; }
+.cell:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }
 
 .cell:active { scale:.97; }
 
-.cell[data-card-open] { background:var(--primary-wash); }
+.cell[data-card-open] { border-color:var(--primary-faint); background:var(--primary-wash); }
 
 @media (hover:hover) and (pointer:fine) {
-  .cell:hover { background:var(--primary-tint); }
+  .cell:hover { border-color:var(--primary-faint); background:var(--primary-tint); }
   .cell:hover b { color:var(--primary-ink); }
 }
 
-.clusterPending { display:flex; grid-column:1 / -1; align-items:center; gap:10px; min-width:0; margin:0; padding-top:8px; border-top:1px solid var(--line-soft); }
+/* Kümelerin dibi: bekleyenler solda, değişenlerin anahtarı sağda (TSX). */
+.clusterFoot { display:flex; grid-column:1 / -1; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; min-width:0; padding-top:12px; border-top:1px solid var(--line-soft); }
 
-.pendingSymbols { min-width:0; color:var(--text-muted); font-family:var(--font-mono); font-size:var(--text-small); font-weight:600; line-height:1.4; overflow-wrap:anywhere; }
+.clusterPending { display:flex; align-items:center; gap:12px; min-width:0; margin:0; }
+
+/* Bekleyen semboller de ana fontta (mono kalktı, sahibinin sözü yukarıda). */
+.pendingSymbols { min-width:0; color:var(--text-muted); font-size:14px; font-weight:700; line-height:1.4; letter-spacing:.01em; overflow-wrap:anywhere; }
 
 .pendingSymbols a:hover { color:var(--primary-ink); }
 
 .cellNote { margin:-4px 0 0; color:var(--text-muted); font-size:var(--text-small); line-height:1.45; }
 
-/* DAR KAP (768–1099: kolon 1024'te ~390, 768'de ~270 piksel). Logolu
+.changedKey { display:inline-flex; align-items:center; gap:7px; min-height:28px; margin-left:auto; color:var(--text-strong); font-size:13px; font-weight:600; white-space:nowrap; }
+
+.changedKey > i { width:9px; height:9px; border-radius:999px; background:var(--primary); }
+
+.changedKey b { font-weight:700; }
+
+/* (Kayıt, 1 Aralık 2026'da yerini aşağıdaki "DAR KAP"a bıraktı.)
+   DAR KAP (768–1099: kolon 1024'te ~390, 768'de ~270 piksel). Logolu
    hücre dört sütunda bile kümeyi iki satıra bölüyor ve kolon soldakinin
    bir buçuk katına uzuyordu (ölçüldü, 1024: sol dip 496, sağ 912). Dar
    kapta hücre yalnız SEMBOL + YÜZDE (logo ve şirket kartı yine bağlantıda,
    adı erişilebilir etikette), sütun tavanı 5; 340'ın altında hap
-   hücrelerin üstüne iner, bekleyen satırı ve dipnot susar (bekleyen sayısı
-   sayaçta). */
-@container tech-cover (max-width:420px) {
-  .clusterCount b { font-size:22px; }
-  .cells { grid-template-columns:repeat(var(--cols-narrow, 5), calc((100% - (var(--cols-max-narrow, 5) - 1) * 2px) / var(--cols-max-narrow, 5))); }
-  .cell { min-height:40px; padding:4px 2px; gap:2px; }
-  .cell > :first-child { display:none; }
-  .cell b { margin-top:0; }
-  .clusterHead { padding-top:6px; }
+   hücrelerin üstüne iner. 28 Kasım 2026 (Görsel Tur 4): bekleyenler
+   satırı ve dipnot dar kapta da basılıyor; ikisi gizliyken dağılım kolonu
+   başlık kolonundan 89 piksel kısa kalıyordu (768, sahte veri) — dipnot
+   kolonun dibinde (`.cellNote` → `margin-top:auto`), bu karar sürüyor.
+   1 Aralık 2026: o 912 piksel, hap SOLDA kalıp hücrelere dört sütun
+   bıraktığı içindi. Şimdi hap hücrelerin ÜSTÜNDE ve hücreler kolonun tam
+   enini alıyor: beş sütun, logo 40, on üyeli küme 5 + 5 — logo dar kapta
+   da kalıyor (ölçüm aşağıda).
+   DAR KAP (< 460; 1024'te kolon ~396, 768'de ~276): küme başı hücrelerin
+   üstünde tek satır, hücreler tam en, logo 40 (< 340'ta 34). */
+@container tech-cover (max-width:459px) {
+  .clusters { grid-template-columns:minmax(0,1fr); }
+  .cluster { grid-template-columns:minmax(0,1fr); row-gap:10px; }
+  .clusterHead { flex-direction:row; align-items:center; gap:12px; padding-top:0; justify-self:start; }
+  .clusterCount b { font-size:28px; }
+  .cells { --gap:6px; --logo:38px; }
+  .cell { gap:2px; padding:7px 2px; }
+  .cellLogo { margin-bottom:2px; }
+  .cell b, .cellChange { font-size:13px; }
+  .clusterPending { flex-wrap:wrap; row-gap:4px; }
+}
+
+/* Görüşü Değişenler çip satırı dizinde YALNIZ TELEFONDA: orada kümeler
+   gizli ve haber başka yerde yazmıyor ("TELEFONDA LOGO SATIRLARI YOK"
+   kaydı: "haber olduğu için kalıyor"). ≥ 768'de imi hücrede (TSX). */
+@media (min-width:768px) {
+  .pulse[data-variant="directory"] > .pulseChanges { display:none; }
+}
+
+/* Dar kap yalnız iki kolonlu tablet/dar masaüstünde (768–1099): orada
+   bekleyenlerin adı susar, sayısı başlık künyesinde ("· 2 Bekliyor").
+   Telefonda (< 768) sayaç söylüyor, künye yine gizli. */
+@media (min-width:768px) {
+  @container tech-cover (max-width:459px) {
+    .clusterPending { display:none; }
+    .pulsePendingCount { display:inline; }
+    .changedKey { margin-left:0; }
+  }
 }
 
 @container tech-cover (max-width:339px) {
-  .clusters { grid-template-columns:minmax(0,1fr); }
-  .cluster { grid-template-columns:minmax(0,1fr); row-gap:4px; }
-  .clusterHead { flex-direction:row; align-items:center; gap:10px; padding-top:0; justify-self:start; }
-  /* 28 Kasım 2026 (Görsel Tur 4): bekleyenler satırı ve dipnot dar kapta
-     da basılıyor. Bu kap yalnız iki kolonlu tablet düzeninde (768–~900)
-     oluşuyor (telefonda kümeler ve dipnot zaten gizli, aşağıda); ikisi
-     gizliyken dağılım kolonu başlık kolonundan 89 piksel kısa kalıyor,
-     altı boş zemin oluyordu (768, sahte veri). Boşluk esnetilmez,
-     doldurulur: dipnot kolonun dibinde (yukarıda, `.cellNote` →
-     `margin-top:auto`). */
-  .clusterPending { flex-wrap:wrap; row-gap:4px; }
+  .cells { --gap:4px; --logo:34px; }
+  .cell { border-radius:12px; }
+  .cell b, .cellChange { font-size:13px; }
 }
 
 /* Telefonda yalnız sayaç ve şerit (gerekçe "TELEFONDA LOGO SATIRLARI YOK",
@@ -676,3 +750,23 @@
   .clusters, .cellNote, .pulseEmptyStance { display:none; }
   .tallyCounts { display:grid; }
 }
+
+/* ÖLÇÜM (1 Aralık 2026) — kapağın iki kolonu, "KAPAĞIN SAĞ KOLONU, İRİ
+   HÜCRE" ve sol kolonun okunurluk turu (EditionTrack, Plana Göre Fiyat).
+   Gerçek sayfa + sahte sağlayıcı, reducedMotion, iki tema aynı; kolon dibi =
+   SON görünür çocuğun dibi (sol / sağ, Δ = sağ − sol).
+   Açılış öncesi (canlı biçim: AL 0, TUT 10, SAT 4, 2 bekleyen, 5 değişen):
+     1440: 509 / 596 (Δ 87) → 564 / 624 (Δ 60); kapak 533 → 561
+     1024: 492 / 540 (Δ 48, logo yok) → 615 / 671 (Δ 56, logo 38)
+     1280 Δ 63 · 1100 Δ 52 · 900 Δ 7 · 768 Δ 13 (yalnız sonra)
+     390: kapak 683 → ~720 (dört ölçü ikiye iki; "Bölgeden Uzak" eklendi)
+   Seans içi (AL 5, TUT 5, SAT 4): 1440 564 / 637 (Δ 73), 1024 615 / 700.
+   Sağ kolonun kendi içinde ölü bant yok: dipnot kolonun dibinde.
+   Hücre: logo 32 → 48 (1440/1280), 38 (1100/1024), 34 (900/768); karo
+   84×72 → 85×107, dar kapta 59×40 (logosuz) → 73×90; sembol 12/600 mono
+   → 14/700 Schibsted (dar kapta 13/700), yüzde 12 → 14/700. Şerit saati
+   15/600 → 20/700 (768'de 17, telefonda 15). Satır dengesi: 10 üyeli küme
+   5 + 5, 4 üyeli tek satır, her genişlikte.
+   olc.mjs (1440/1024/768/390/360, iki tema): yatay taşma 0, taşan↔ 0,
+   kırpık 0, < 12 metin 0, telefonda < 44 hedef 0, konsol 0, hareketi
+   azaltanda çalışan animasyon 0. */

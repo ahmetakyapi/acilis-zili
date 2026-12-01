@@ -104,6 +104,8 @@ export function TechnicalPulse({
       : [];
   });
 
+  const changedFull = new Map(changes.map((change) => [change.symbol, change.full]));
+
   /* KARTIN ORTAK KURGUSU — yayımlanmış ve bekleyen logolar aynı şirket
      kartını açıyor (components/ui/CompanyCard.tsx), yalnızca hap, yedek
      fiyat ve alt künye ayrı. Canlı fiyat varsa o (etiketi
@@ -170,7 +172,7 @@ export function TechnicalPulse({
               basılıyordu ve açık ucu beyazda 3,34:1'di. `text-base` aynı 13
               piksel: sıkı degradeyi alıyor. */}
           <h2 id="technical-distribution" className="text-base">{t.technical.distribution}</h2>
-          <span className="flex items-center gap-2 text-tiny font-semibold text-muted">
+          <span className={styles.pulseMeta}>
             {plural(total, t.technical.stockCountOne, t.technical.stockCount).replace("{n}", String(total))}
             {/* BOŞ GÖRÜŞ KÜNYEDE (26 Kasım): kümesi basılmayan görüş burada
                 bir kez, soluk ("· AL 0"); telefonda sayaç zaten söylüyor (CSS). */}
@@ -356,8 +358,7 @@ export function TechnicalPulse({
           <div
             className={styles.clusters}
             style={{
-              "--cols-max": Math.max(1, ...groups.map((group) => balancedColumns(group.rows.length, 7))),
-              "--cols-max-narrow": Math.max(1, ...groups.map((group) => balancedColumns(group.rows.length, 5))),
+              "--cols-max": Math.max(1, ...groups.map((group) => balancedColumns(group.rows.length, 5))),
             } as React.CSSProperties}
           >
             {groups
@@ -368,30 +369,37 @@ export function TechnicalPulse({
                 return (
                   <section key={group.verdict} className={styles.cluster} data-verdict={group.verdict} aria-label={`${label} · ${plural(count, t.technical.stockCountOne, t.technical.stockCount).replace("{n}", String(count))}`}>
                     <label htmlFor={stanceFilterId(group.verdict)} className={styles.clusterHead}>
-                      <VerdictPill verdict={group.verdict} label={label} size="sm" />
+                      <VerdictPill verdict={group.verdict} label={label} size="md" />
                       <span className={styles.clusterCount}>
                         <b className="numeral">{count}</b>
                         <small className="numeral">{sharePercent.format(count / total)}</small>
                       </span>
                     </label>
-                    {/* Sütun sayısı sunucuda, satırlar dengeli: geniş kolonda
-                        en çok 7 (10 → 5 + 5), dar kapta en çok 5. */}
+                    {/* Sütun sayısı sunucuda, satırlar dengeli: en çok 5
+                        (10 → 5 + 5). 1 Aralık 2026: geniş kolonun tavanı 7 → 5;
+                        hücre 48 piksellik logo taşıyor, yedi sütun ona yetmiyor
+                        (gerekçe ve ölçüm TechnicalPulse.module.css →
+                        "KAPAĞIN SAĞ KOLONU, İRİ HÜCRE"). */}
                     <ul
                       className={styles.cells}
-                      style={{ "--cols": balancedColumns(count, 7), "--cols-narrow": balancedColumns(count, 5) } as React.CSSProperties}
+                      style={{ "--cols": balancedColumns(count, 5) } as React.CSSProperties}
                     >
                       {group.rows.map(({ row }) => {
                         const change = cardExtras[row.symbol]?.price?.changePct ?? null;
+                        const changed = changedFull.get(row.symbol);
                         return (
                           <li key={row.symbol}>
                             <Link
                               href={technicalHref(row.symbol)}
                               prefetch={false}
                               className={styles.cell}
-                              aria-label={`${row.symbol} · ${meta[row.symbol]?.name ?? row.symbol} · ${label}${change === null ? "" : ` · ${formatPercent(change, locale)}`}`}
+                              aria-label={`${row.symbol} · ${meta[row.symbol]?.name ?? row.symbol} · ${label}${changed ? ` (${changed})` : ""}${change === null ? "" : ` · ${formatPercent(change, locale)}`}`}
                               data-cc={cardKey(row.symbol, CARD_SET)}
+                              data-changed={changed ? "" : undefined}
                             >
-                              <LogoTile symbol={row.symbol} logoUrl={meta[row.symbol]?.logoUrl ?? null} size="md" />
+                              <span className={styles.cellLogo}>
+                                <LogoTile symbol={row.symbol} logoUrl={meta[row.symbol]?.logoUrl ?? null} size="lg" />
+                              </span>
                               <b>{row.symbol}</b>
                               <span className={cn("numeral", styles.cellChange)} data-tone={change === null || change === 0 ? undefined : change > 0 ? "up" : "down"}>
                                 {change === null ? "–" : formatPercent(change, locale, 1)}
@@ -404,25 +412,46 @@ export function TechnicalPulse({
                   </section>
                 );
               })}
-            {pending.length > 0 && (
-              <p className={styles.clusterPending}>
-                <span className={styles.distPending}>{t.technical.pendingLabel}</span>
-                <span className={styles.pendingSymbols}>
-                  {pending.map((symbol, index) => (
-                    <span key={symbol}>
-                      {index > 0 && " · "}
-                      <Link
-                        href={technicalHref(symbol)}
-                        prefetch={false}
-                        aria-label={`${symbol} · ${meta[symbol]?.name ?? symbol} · ${t.technical.pendingLabel}`}
-                        data-cc={cardKey(symbol, CARD_SET)}
-                      >
-                        {symbol}
-                      </Link>
+            {/* KÜMELERİN DİBİ TEK SATIR (1 Aralık 2026): solda bekleyenler,
+                sağda görüşü değişenlerin anahtarı. Görüşü Değişenler dizinde
+                ayrı bir çip satırıydı: aynı logolar 22 piksellik ikinci
+                kopyalarıyla bir kez daha diziliyor ve kolonu 1440'ta 1–2 satır
+                (55–110 piksel) uzatıyordu; yeni görüş zaten hücrenin kümesi.
+                Şimdi değişen hücrenin logosunda yayının imi (şeritteki "Son
+                Yayın" tonu), anahtarı burada; tam cümle ("Tuta Döndü")
+                hücrenin erişilebilir etiketinde. Ana sayfa paneli çip
+                satırını korur. Dar kapta bekleyenlerin adı susar, sayısı
+                başlık künyesine çıkar (CSS); adları panonun altındaki
+                künyede de yazıyor (page.tsx → `pendingNote`). */}
+            {(pending.length > 0 || changes.length > 0) && (
+              <div className={styles.clusterFoot}>
+                {pending.length > 0 && (
+                  <p className={styles.clusterPending}>
+                    <span className={styles.distPending}>{t.technical.pendingLabel}</span>
+                    <span className={styles.pendingSymbols}>
+                      {pending.map((symbol, index) => (
+                        <span key={symbol}>
+                          {index > 0 && " · "}
+                          <Link
+                            href={technicalHref(symbol)}
+                            prefetch={false}
+                            aria-label={`${symbol} · ${meta[symbol]?.name ?? symbol} · ${t.technical.pendingLabel}`}
+                            data-cc={cardKey(symbol, CARD_SET)}
+                          >
+                            {symbol}
+                          </Link>
+                        </span>
+                      ))}
                     </span>
-                  ))}
-                </span>
-              </p>
+                  </p>
+                )}
+                {changes.length > 0 && (
+                  <span className={styles.changedKey}>
+                    <i aria-hidden />
+                    {t.technical.changesLabel} <b className="numeral">{changes.length}</b>
+                  </span>
+                )}
+              </div>
             )}
           </div>
           <p className={styles.cellNote}>{t.technical.pulseChangeNote}</p>

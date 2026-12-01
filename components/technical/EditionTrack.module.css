@@ -72,3 +72,31 @@
 @media (max-width: 379px) {
   .tag { padding-inline:5px; letter-spacing:0; }
 }
+
+/* DİZİN KAPAĞINDA İRİ ŞERİT (1 Aralık 2026; sahibinin sözü: "burası da çok
+   daha iyi olmalı ve okunabilir olmalı … net anlaşılabilir olmalı").
+   /teknik-analiz kapağında şeridin saati 15/600, etiketleri 12,5 idi.
+   Saat artık kolonun ikinci büyük puntosu (20/700, −0,03em), nöbet adı
+   14/600, başlık 14/700. Detay kapağı (`current`) eski ölçüsünde: orada
+   kolon dar ve yanında fiyat var. Telefonda (< 480) yalnız saat 14/600 →
+   15/700: dört düğüm ~80 piksel ve nöbet adı 12,5'te "Açılış / Öncesi"
+   diye kırılıp kapağı ilk ekranda 30 piksel uzatıyordu (390, ölçüldü). Ölçüm TechnicalPulse.module.css → "ÖLÇÜM (1 Aralık 2026)". */
+.track[data-variant="latest"] { gap:14px; }
+.track[data-variant="latest"] .head { font-size:14px; }
+.track[data-variant="latest"] .day { font-size:13px; }
+.track[data-variant="latest"] .node { gap:2px; padding-top:28px; }
+.track[data-variant="latest"] .time { font-size:20px; font-weight:700; letter-spacing:-.03em; }
+.track[data-variant="latest"] .slot { font-size:14px; }
+.track[data-variant="latest"] .alt { font-size:12.5px; }
+/* 480–899: kapağın sol kolonu 346–416 piksel, düğüm 86–104: 20 puntoluk
+   saatler yan yana değiyordu (768, ölçüldü). */
+@media (min-width: 480px) and (max-width: 899px) {
+  .track[data-variant="latest"] .time { font-size:17px; }
+  .track[data-variant="latest"] .slot { font-size:13px; }
+}
+@media (max-width: 479px) {
+  .track[data-variant="latest"] .head { font-size:12.5px; }
+  .track[data-variant="latest"] .node { padding-top:24px; }
+  .track[data-variant="latest"] .time { font-size:15px; }
+  .track[data-variant="latest"] .slot { font-size:12px; }
+}

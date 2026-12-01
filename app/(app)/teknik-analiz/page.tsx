@@ -211,39 +211,54 @@ export default async function TechnicalPage() {
             Planı"), altına aynı üç sayının kalın şeridi geldi: yedi planın
             kaçı bölgede (yükseliş), kaçı yakın (nötr), kaçı stopun altında
             (düşüş). Sayılar ve kural aynı (`summary`); yeni veri yok. */}
+        {/* 1 Aralık 2026 (sahibinin sözü: "net anlaşılabilir olmalı"): şerit
+            ne anlattığını söylemiyordu — dört planın dördü bölgeden uzakken
+            boş gri bir kulvardı ve üç "0" neyin sıfırı olduğunu yalnız
+            etiketiyle söylüyordu. Şimdi şerit DÖRT DİLİMLİ ve dilimler
+            sayıların anahtarı: her sayının önünde kendi diliminin rengi
+            (bölgede yükseliş, yakın nötr, stop altı düşüş, uzak kulvar
+            tonu). Dördüncü sayı "Bölgeden Uzak" = plan − üçü (`summary`ten
+            türer, yeni veri yok); toplam başlıktaki "n Alım Planı". Şerit
+            8 → 12 piksel (satırın kahramanı, arayuz.md → kalın şerit). */}
         {board.length > 0 && latest && summary.plans > 0 && (
           <div className={styles.headGauge}>
             <p className={styles.headGaugeLabel}>
               <b>{t.technical.proximityLabel}</b>
               <span className="numeral">{t.technicalVisuals.plansCount.replace("{n}", String(summary.plans))}</span>
             </p>
-            <span className="value-lane" data-draw aria-hidden style={{ "--lane-h": "8px" } as React.CSSProperties}>
+            <span className={`value-lane ${styles.headLane}`} data-draw aria-hidden>
               {proximity.inZone > 0 && (
-                <i className="value-bar bar-fill" data-tone="up" data-end={proximity.near + proximity.belowStop === 0 ? "end" : undefined} style={{ left: 0, width: `${(proximity.inZone / summary.plans) * 100}%`, borderRadius: "999px 0 0 999px" }} />
+                <i className="value-bar bar-fill" data-tone="up" style={{ left: 0, width: `${(proximity.inZone / summary.plans) * 100}%` }} />
               )}
               {proximity.near > 0 && (
-                <i className="value-bar bar-fill" style={{ left: `${(proximity.inZone / summary.plans) * 100}%`, width: `${(proximity.near / summary.plans) * 100}%`, borderRadius: 0 }} />
+                <i className="value-bar bar-fill" style={{ left: `${(proximity.inZone / summary.plans) * 100}%`, width: `${(proximity.near / summary.plans) * 100}%` }} />
               )}
               {proximity.belowStop > 0 && (
-                <i className="value-bar bar-fill" data-tone="down" style={{ right: 0, width: `${(proximity.belowStop / summary.plans) * 100}%`, borderRadius: "0 999px 999px 0" }} />
+                <i className="value-bar bar-fill" data-tone="down" style={{ right: 0, width: `${(proximity.belowStop / summary.plans) * 100}%` }} />
               )}
             </span>
           </div>
         )}
         {board.length > 0 && latest && (
           <dl className={styles.headStats} aria-label={t.technical.proximityLabel}>
-            <div data-tone={proximity.inZone > 0 ? "up" : undefined}>
+            <div data-tone={proximity.inZone > 0 ? "up" : undefined} data-key="up">
               <dt>{t.technical.proximityInZone}</dt>
               <dd className="numeral">{proximity.inZone}</dd>
             </div>
-            <div>
+            <div data-key="near">
               <dt>{t.technical.proximityNear}</dt>
               <dd className="numeral">{proximity.near}</dd>
             </div>
-            <div data-tone={proximity.belowStop > 0 ? "down" : undefined}>
+            <div data-tone={proximity.belowStop > 0 ? "down" : undefined} data-key="down">
               <dt>{t.technical.proximityBelowStop}</dt>
               <dd className="numeral">{proximity.belowStop}</dd>
             </div>
+            {summary.plans > 0 && (
+              <div data-key="away">
+                <dt>{t.feedVisuals.technicalCover.proximityAway}</dt>
+                <dd className="numeral">{Math.max(0, summary.plans - proximity.inZone - proximity.near - proximity.belowStop)}</dd>
+              </div>
+            )}
           </dl>
         )}
       </DirectoryHeader>
@@ -419,7 +434,7 @@ export default async function TechnicalPage() {
           işareti yoktu. Sıra ekranın kuralıyla aynı: künye, sonra damga,
           sonra `GuideHint`. */}
       {quotes.ok && (
-        <DataStamp className="max-sm:px-(--panel-inset)"
+        <DataStamp className="px-(--panel-inset)"
           labels={t.data}
           source={quotes.source}
           at={quotes.fetchedAt}
