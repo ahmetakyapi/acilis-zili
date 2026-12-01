@@ -417,3 +417,54 @@ export function horizonShape(needs: readonly HorizonNeed[], budget: number = HOR
 export function shapeSlots(columns: number, rows: number, lane: WeekLane): number {
   return Math.max(1, columns) * (lane === "other" ? 1 : rows);
 }
+
+/* --------------------------------------------------------------------------
+   Dengeli ızgara ve günün sonucu (1 Aralık 2026, sahibinin sözü: "burayı da
+   çok daha görsel ve iyi seviyeye getirelim… kolay anlaşılabilsin ve
+   haftanın ufkunu versin"). Ufuk artık `horizonShape` yerine
+   `balancedShape` kullanıyor; eski kural testiyle birlikte geri dönüş için
+   duruyor.
+   -------------------------------------------------------------------------- */
+
+/**
+ * Geniş ekranda her güne düşen karo sütunu. `horizonShape` (10 Kasım)
+ * günleri ihtiyacına göre 2–14 birim genişletiyordu; 30 Kasım haftasında
+ * (1440, sahte sağlayıcı) gün sütunları 290 / 145 / 92 piksel oldu ve
+ * haftanın ritmi sütun GENİŞLİĞİNDEN okunmaya çalışılıyordu: genişlik karo
+ * sayısını, başlıktaki sayı TÜM bilançoları anlatıyordu, ikisi çelişti.
+ * Şimdi beş gün eşit (üç karo sütunu); yoğunluğu gün başlığındaki kalın
+ * yatay şerit ve büyük sayı taşır. Üç sütun: 1440'ta karo ~70 piksel, logo
+ * 52, sembol 13/700 rahat sığıyor.
+ */
+export const HORIZON_DAY_COLUMNS = 3;
+
+/**
+ * Dengeli şekil: haftada en az bir karo varsa her gün `perDay` sütun, yoksa
+ * hepsi 0 (sessiz hafta, yalnız başlıklar). Bir pencerenin ihtiyacı (karo +
+ * "+N" kartı) bir sırayı aşarsa hücreler iki sıra; saati belirsiz her zaman
+ * tek sıra (`shapeSlots`).
+ */
+export function balancedShape(needs: readonly HorizonNeed[], perDay: number = HORIZON_DAY_COLUMNS): HorizonShape {
+  const any = needs.some((need) => need.bmo + need.amc + need.other > 0);
+  if (!any) return { columns: needs.map(() => 0), rows: 1 };
+  const rows = needs.some((need) => need.bmo > perDay || need.amc > perDay) ? HORIZON_LANE_ROWS : 1;
+  return { columns: needs.map(() => perDay), rows };
+}
+
+export type DayResult = { beat: number; miss: number; inline: number; reported: number };
+
+/**
+ * Günün açıklanan sonuçları: gerçekleşen EPS'i ve beklentisi bilinen
+ * şirketlerin kaçı beklentiyi aştı, kaçı aşamadı. Yön tek kaynaktan
+ * (`epsSurprise`, çağıranda); burada yalnız sayım. Gün başlığındaki şerit
+ * bu oranla bölünür: aşan `--up`, aşamayan `--down`, kalanı nötr.
+ */
+export function dayResult(directions: readonly ("beat" | "miss" | "inline" | null | undefined)[]): DayResult {
+  const result: DayResult = { beat: 0, miss: 0, inline: 0, reported: 0 };
+  for (const direction of directions) {
+    if (!direction) continue;
+    result[direction] += 1;
+    result.reported += 1;
+  }
+  return result;
+}

@@ -5,7 +5,7 @@ import { analysisHref } from "@/lib/analysis";
 import type { AnalysisBadge } from "@/lib/data";
 import { earningsHref } from "@/lib/earnings-company";
 import type { KarneMark } from "@/lib/earnings-horizon";
-import { horizonLead, horizonShape, horizonWhen, peakCell, peakDay, shapeSlots, tileScale, tileTierOf } from "@/lib/earnings-horizon";
+import { balancedShape, dayResult, horizonLead, horizonWhen, peakCell, peakDay, shapeSlots, tileScale, tileTierOf } from "@/lib/earnings-horizon";
 import { loadHorizonKarne } from "@/lib/earnings-horizon-data";
 import { currentWeekStart, dayLabel, epsSurprise, laneOf, WEEK_MAX_NAMES, weekRangeLabel, type ScheduleRow, type WeekLane } from "@/lib/earnings-week";
 import type { EarningsWeek } from "@/lib/earnings-week-data";
@@ -208,12 +208,26 @@ export function EarningsHorizon({
      sütun ihtiyacı çipi de sayar (karosu olan günde, sığmayanı olan her
      pencerede +1 yuva), çip o yuvada küçük bir hap; karosu hiç olmayan
      gün yine ince şerit (sayısı başlıkta bağlantı). */
-  const laneTotal = (date: string, lane: WeekLane) => (scheduleByDate.has(date) ? fullLanes(date)[lane].length : 0);
-  const shape = horizonShape(
+  /* (1 Aralık: `laneTotal` — çipin yuva ihtiyacı — dengeli şekilde kalktı; aşağıda.) */
+  /* DENGELİ GÜNLER (1 Aralık 2026, sahibinin sözü: "burayı da çok daha
+     görsel ve iyi seviyeye getirelim… kolay anlaşılabilsin ve haftanın
+     ufkunu versin"). `horizonShape` günü karo ihtiyacı kadar genişletiyordu
+     (yukarıdaki 10 Kasım kuralı); 1440'ta sütunlar 290 / 145 / 92 piksel,
+     134 bilançolu pazartesi ile 6 bilançolu cuma genişlikleriyle başka bir
+     şey, sayılarıyla başka bir şey söylüyordu. Şimdi beş gün eşit
+     (`balancedShape`, her gün üç karo sütunu); haftanın yoğunluğu gün
+     başlığındaki kalın yatay şeritte ve büyük sayıda. Karosuz gün ince
+     şerit değil, öteki günlerle aynı sütun: pencerelerinde o günün
+     açıklayanlarının sembolleri yazılı (`names`), "+N" kartı listeye iner. */
+  const shape = balancedShape(
     sourceDays.map((day) => {
       if (day.closed || day.bmo.length + day.amc.length + day.other.length === 0) return { bmo: 0, amc: 0, other: 0 };
-      const need = (rows: ScheduleRow[], lane: WeekLane) => rows.length + (laneTotal(day.date, lane) > rows.length ? 1 : 0);
-      return { bmo: need(day.bmo, "bmo"), amc: need(day.amc, "amc"), other: need(day.other, "other") };
+      /* 1 Aralık: dengeli şekilde ihtiyaç YALNIZ karo sayısı. Çip de
+         sayıldığında üç karolu tek bir hücre (+N ile dört yuva) bütün
+         haftayı iki sıraya çıkarıyor, ikinci sıralarda yalnız "+N" kartı
+         duruyordu (1440: panel 595 → 755). Şimdi sığmayan hücrede son
+         karonun yerini "+N" kartı alır (`cut`). */
+      return { bmo: day.bmo.length, amc: day.amc.length, other: day.other.length };
     }),
   );
   const peakDate = peakDay(week.schedule);
@@ -253,7 +267,36 @@ export function EarningsHorizon({
     const label = dayLabel(day.date, locale);
     const parts = etDateParts(day.date, locale);
     const total = totals.get(day.date) ?? 0;
+    const lanesShown = { bmo: cap(day.bmo, "bmo"), amc: cap(day.amc, "amc"), other: cap(day.other, "other") };
+    const lanesMore = { bmo: moreOf(day.bmo, "bmo"), amc: moreOf(day.amc, "amc"), other: moreOf(day.other, "other") };
+    /* KAROSUZ PENCERE KONUŞUR (1 Aralık): yalnız "+3" hapı duran hücre
+       boş görünüyordu. Karoya giremeyenlerin en büyük üçünün sembolü
+       hücrede yazılı (piyasa değeri bilinmeyen sona); eldeki veri, yeni
+       çağrı yok. */
+    const namesOf = (lane: WeekLane) => {
+      if (!full) return [];
+      const shownSet = new Set(lanesShown[lane].map((item) => item.symbol));
+      return full[lane]
+        .filter((row) => !shownSet.has(row.symbol))
+        .sort((a, b) => (b.marketCap ?? -1) - (a.marketCap ?? -1))
+        .slice(0, 3)
+        .map((row) => row.symbol);
+    };
+    /* GÜNÜN SONUCU (1 Aralık): geçmiş ve bugünkü günde açıklananların kaçı
+       beklentiyi aştı — gün şeridi bu oranla bölünür. Tüm açıklayanlardan
+       (`fullLanes`), yalnız karolardan değil. */
+    const result = dayResult(full ? [...full.bmo, ...full.amc, ...full.other].map((row) => epsSurprise(row.epsActual, row.epsEstimate)?.direction ?? null) : []);
     return {
+      result,
+      names: { bmo: namesOf("bmo"), amc: namesOf("amc"), other: namesOf("other") },
+      resultText:
+        result.reported > 0
+          ? {
+              beat: h.resultBeat.replace("{count}", String(result.beat)),
+              miss: h.resultMiss.replace("{count}", String(result.miss)),
+              label: h.resultLabel.replace("{beat}", String(result.beat)).replace("{miss}", String(result.miss)),
+            }
+          : null,
       date: day.date,
       weekday: label.weekday,
       short: label.short,
@@ -267,8 +310,8 @@ export function EarningsHorizon({
       peak: day.date === peakDate && day.closed === null,
       columns,
       amcNote: !day.closed && day.amcClock.primary !== open.amcClock.primary ? bellText(bells.close, day.amcClock.primary) : null,
-      lanes: { bmo: cap(day.bmo, "bmo"), amc: cap(day.amc, "amc"), other: cap(day.other, "other") },
-      more: { bmo: moreOf(day.bmo, "bmo"), amc: moreOf(day.amc, "amc"), other: moreOf(day.other, "other") },
+      lanes: lanesShown,
+      more: lanesMore,
       /* Liste yalnız bugünden ileriyi kapsıyor; gezilen başka haftanın
          "+N"i Haftalık sekmede AYNI haftaya gider. */
       moreHref:
@@ -372,6 +415,7 @@ export function EarningsHorizon({
           hint: h.readoutHint,
           pickDay: h.pickDay,
           more: h.more,
+          moreUnit: h.moreUnit,
           dayList: h.dayList,
         }}
       />
@@ -381,9 +425,30 @@ export function EarningsHorizon({
           ortasında kalıyordu. Şimdi kare lejantı görsel olarak tek satırda;
           iki paragraf "Nasıl Okunur" katlamasında (`<details>`, JS'siz;
           açılınca `ExpandInPlace` bastığın yerde uzatıyor). */}
+      {/* LEJANT İKİ ÇİZİM, İKİ ÖBEK (1 Aralık 2026). Ufukta artık iki
+          çizim var: gün başlığının kalın şeridi (günün bilanço sayısı,
+          açıklanan günde aşan/aşamayan payı) ve karonun dört parçalı
+          karnesi. Öbekler dikey saç teliyle ayrılır; örnekler panelin
+          çiziminin kendisi (aynı sınıflar), lejant ayrı bir dil uydurmaz. */}
       {!quiet && (
       <div className={styles.foot}>
         <p className={styles.legend}>
+          <span className={styles.legendItem}>
+            <span aria-hidden className={`value-lane ${styles.legendBar}`}>
+              <i className="value-bar" style={{ left: 0, width: "100%" }} />
+            </span>
+            {h.legendDay}
+          </span>
+          {days.some((day) => day.result.reported > 0) && (
+            <span className={styles.legendItem}>
+              <span aria-hidden className={`value-lane ${styles.legendBar}`}>
+                <i className="value-bar" data-tone="up" style={{ left: 0, width: "calc(55% - 1px)" }} />
+                <i className="value-bar" data-tone="down" style={{ left: "calc(55% + 1px)", width: "calc(45% - 1px)" }} />
+              </span>
+              {h.legendResult}
+            </span>
+          )}
+          <span aria-hidden className={styles.legendRule} />
           <span className={styles.legendItem}>
             <KarneStrip marks={["beat"]} size="key" />
             {h.legendBeat}

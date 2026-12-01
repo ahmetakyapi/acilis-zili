@@ -1,11 +1,11 @@
 "use client";
 
 import { Suspense, use, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { ArrowUpRight, Clock, MoonStars, SunHorizon } from "@phosphor-icons/react";
+import { ArrowDown, ArrowUpRight, Clock, MoonStars, SunHorizon } from "@phosphor-icons/react";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { buttonClass, LogoTile, TimingChip, type TimingTone } from "@/components/ui/primitives";
 import { KarneStrip } from "@/components/earnings/KarneStrip";
-import { karneSlots, type KarneMark, type KarneSlot, type TileTier } from "@/lib/earnings-horizon";
+import { karneSlots, type DayResult, type KarneMark, type KarneSlot, type TileTier } from "@/lib/earnings-horizon";
 import type { WeekLane } from "@/lib/earnings-week";
 import { NO_VALUE } from "@/lib/utils";
 import styles from "./EarningsHorizon.module.css";
@@ -113,6 +113,12 @@ export type HorizonDay = {
   moreHref: string;
   /** Çipin ekran okuyucu etiketi; `{count}` çizimde dolar. */
   moreLabel: string;
+  /** Günün açıklanan sonuçları (`dayResult`): şerit aşan/aşamayan payıyla bölünür. */
+  result: DayResult;
+  /** Başlıktaki sonuç künyesi ("12 Aştı", "4 Aşamadı"); açıklanan yoksa null. */
+  resultText: { beat: string; miss: string; label: string } | null;
+  /** Karoya giremeyenlerin en büyük üçünün sembolü, pencere başına. */
+  names: Record<WeekLane, string[]>;
 };
 
 export type HorizonLane = {
@@ -146,6 +152,7 @@ type Labels = {
   hint: string;
   pickDay: string;
   more: string;
+  moreUnit: string;
   dayList: string;
 };
 
@@ -231,7 +238,10 @@ export function HorizonGrid({
          yatay şerit yanlış okunurdu (oran × farklı genişlik); dikey ölçer
          beş günde aynı boyda, yan yana haftanın ritmi.
      Telefon ve tablet (gün seçici + tek gün) aynı veriyi okur; ölçer
-     seçicide de aynı çizim. Ölçüm `EarningsHorizon.module.css` sonunda. */
+     seçicide de aynı çizim. Ölçüm `EarningsHorizon.module.css` sonunda.
+     1 Aralık 2026: sütun hatları aynı mekanizma, ama sunucu her güne EŞİT
+     birim veriyor (`balancedShape`; gerekçe `EarningsHorizon.tsx` →
+     "DENGELİ GÜNLER"); dikey ölçer yerine kalın yatay şerit (`DayBar`). */
   const quiet = all.length === 0;
   const tracks: string[] = quiet ? [] : ["max-content"];
   const placed = days.map((day) => {
@@ -261,13 +271,19 @@ export function HorizonGrid({
     ));
     if (day.count === 0) return <p className={`figure ${styles.dayCount}`}>{parts}</p>;
     const label = labels.dayList.replace("{day}", day.weekday).replace("{count}", String(day.count));
+    /* 1 Aralık: birimin yanında yön oku — sayfa içi liste aşağı, Haftalık
+       sekme dışarı; bağlantının nereye gittiği çizimde de okunur. */
+    const Arrow = day.moreHref.startsWith("#") ? ArrowDown : ArrowUpRight;
+    const arrow = <Arrow size={12} weight="bold" aria-hidden className={styles.dayCountArrow} />;
     return day.moreHref.startsWith("#") ? (
       <a href={day.moreHref} className={`figure ${styles.dayCount}`} aria-label={label}>
         {parts}
+        {arrow}
       </a>
     ) : (
       <Link href={day.moreHref} prefetch={false} className={`figure ${styles.dayCount}`} aria-label={label}>
         {parts}
+        {arrow}
       </Link>
     );
   };
@@ -285,11 +301,19 @@ export function HorizonGrid({
             data-peak={day.peak || undefined}
             onClick={() => pickDay(day)}
           >
-            <span className={styles.pickName}>{day.short}</span>
-            <span className={`figure ${styles.pickNumber}`}>{day.dayNumber}</span>
+            {/* SEÇİCİ HAFTANIN RİTMİ (1 Aralık 2026): gün + numara üstte,
+                günün bilanço sayısı en büyük punto, dipte kalın yatay şerit
+                (sağ kenardaki dikey ölçerin yerine — arayuz.md "Büyüklük
+                KALIN YATAY ŞERİTLE okunur"). Beş kutu yan yana bir çubuk
+                grafiği gibi okunur. */}
+            <span className={styles.pickTop}>
+              <span className={styles.pickName}>{day.short}</span>
+              <span className={`figure ${styles.pickNumber}`}>{day.dayNumber}</span>
+            </span>
             <span className={`figure ${styles.pickCount}`}>{day.closed ? NO_VALUE : day.count}</span>
-            <Meter ratio={day.closed ? 0 : day.density} />
+            <DayBar day={day} />
             {day.peak && <span className="sr-only">{labels.peakLabel}</span>}
+            {day.resultText && <span className="sr-only">{day.resultText.label}</span>}
           </button>
         ))}
       </div>
@@ -338,9 +362,28 @@ export function HorizonGrid({
                 açıklayanlarının sayısı. Başlık kendi genişliğine göre
                 dizilir (kap sorgusu): gün iki birimlik de olabilir, on dört
                 birimlik de. */}
+            {/* GÜN BAŞLIĞI HAFTANIN RİTMİ (1 Aralık 2026): dikey ölçer
+                yerine başlığın dibinde kalın yatay şerit (12 piksel, satırın
+                kahramanı) ve sayı display puntoda. Sütunlar artık eşit, beş
+                şerit aynı genişlikte kulvarda yan yana: zirve tek bakışta.
+                Açıklanan günde şerit aşan / aşamayan payıyla bölünür ve
+                altında künyesi yazar (renk tek taşıyıcı değil: ▲/▼). */}
             <header className={styles.dayHead}>
               <div className={styles.dayHeadIn}>
-                <Meter ratio={day.closed ? 0 : day.density} />
+                <DayBar day={day} />
+                {day.resultText && (
+                  <p className={styles.dayResult}>
+                    <span data-dir="beat" aria-hidden>
+                      {"▲ "}
+                      {day.resultText.beat}
+                    </span>
+                    <span data-dir="miss" aria-hidden>
+                      {"▼ "}
+                      {day.resultText.miss}
+                    </span>
+                    <span className="sr-only">{day.resultText.label}</span>
+                  </p>
+                )}
                 <h3 id={`ufuk-${day.date}`} className={styles.dayName}>
                   <span className={`figure ${styles.dayNumber}`}>{day.dayNumber}</span>
                   <span className={styles.dayWeekday}>{day.weekday}</span>
@@ -362,7 +405,7 @@ export function HorizonGrid({
             </header>
             {day.closed ? (
               <p className={styles.closed}>{labels.marketClosed}</p>
-            ) : day.columns === 0 ? (
+            ) : day.columns === 0 || isVoid(day) ? (
               /* KAROSUZ GÜN. Geniş ekranda şeridin kendisi cevap (başlıktaki
                  sayı bağlantı); bu satır yalnız telefonda ve tablette, gün
                  seçiciden o gün açıldığında: tek satır + günün tam listesi.
@@ -392,17 +435,31 @@ export function HorizonGrid({
                    karosuz pencerede telefonda/tablette pencere başlığının
                    sağ ucunda (29 Kasım: tek "+2" için 52 piksellik ayrı bir
                    satır açılıyordu). Geniş ekranda başlık yok, çip yuvada. */
+                /* "+N" ANLAMLI (1 Aralık 2026). Gri "+9" hapı ne saydığını ve
+                   nereye gittiğini söylemiyordu. Şimdi sayı + birim ("+9
+                   Şirket") + yön oku (sayfa içi liste ↓, Haftalık sekme ↗),
+                   etkileşim mavisinde: karolu hücrede karo yuvasını dolduran
+                   kart, karosuz pencerede sembol satırının sonunda hap. */
+                const Arrow = day.moreHref.startsWith("#") ? ArrowDown : ArrowUpRight;
+                const moreBody = (
+                  <>
+                    <b className="figure">{moreText}</b>
+                    <span className={styles.moreUnit}>{labels.moreUnit}</span>
+                    <Arrow size={12} weight="bold" aria-hidden className={styles.moreArrow} />
+                  </>
+                );
                 const moreChip = (className: string) =>
                   day.moreHref.startsWith("#") ? (
                     <a href={day.moreHref} className={`tap-44 ${className}`} aria-label={moreLabel}>
-                      {moreText}
+                      {moreBody}
                     </a>
                   ) : (
                     <Link href={day.moreHref} prefetch={false} className={`tap-44 ${className}`} aria-label={moreLabel}>
-                      {moreText}
+                      {moreBody}
                     </Link>
                   );
                 const onlyMore = tiles.length === 0 && more > 0;
+                const names = day.names[lane.key];
                 return (
                   <div
                     key={lane.key}
@@ -421,14 +478,21 @@ export function HorizonGrid({
                       {lane.clock && (
                         <span className={`figure ${styles.laneClock}`}>{lane.key === "amc" && day.amcNote ? day.amcNote : lane.clock}</span>
                       )}
-                      {onlyMore && moreChip(`${styles.more} ${styles.moreHead}`)}
                     </p>
                     {lane.key === "amc" && day.amcNote && tiles.length > 0 && (
                       <span className={`figure ${styles.laneNote}`}>{day.amcNote}</span>
                     )}
                     {/* Karosu olmayan pencere de "+N"ini basar (24 Kasım):
                         "133 Şirket" yazan günde boş satır kalmasın. */}
-                    {tiles.length > 0 || more > 0 ? (
+                    {onlyMore ? (
+                      /* KAROSUZ PENCERE (1 Aralık): yalnız "+3" hapı duran
+                         hücre ölü görünüyordu. Penceredeki en büyük üç
+                         şirketin sembolü + listeye giden "+N" hapı. */
+                      <p className={styles.laneRest}>
+                        {names.length > 0 && <span className={styles.laneNames}>{names.join(" \u00b7 ")}</span>}
+                        {moreChip(`${styles.more} ${styles.moreChip}`)}
+                      </p>
+                    ) : tiles.length > 0 ? (
                       <ul className={styles.tiles}>
                         {tiles.map((tile, index) => (
                           <Tile
@@ -443,7 +507,7 @@ export function HorizonGrid({
                         ))}
                         {more > 0 && (
                           <li className={styles.tileItem} data-more style={{ "--i": order.size } as CSSProperties}>
-                            {moreChip(styles.more)}
+                            {moreChip(`${styles.more} ${styles.moreCard}`)}
                           </li>
                         )}
                       </ul>
@@ -469,6 +533,52 @@ export function HorizonGrid({
   );
 }
 
+/** Hiçbir penceresinde karo da "+N" de olmayan açık gün (takvimde o gün
+    açıklayan yok): pencere satırları yerine tek satır. */
+function isVoid(day: HorizonDay): boolean {
+  return (["bmo", "amc", "other"] as const).every((lane) => day.lanes[lane].length === 0 && day.more[lane] === 0);
+}
+
+/** Gün şeridi (1 Aralık 2026): kulvar üstünde günün bilanço sayısı / haftanın
+    en kalabalık günü. Açıklanan günde şerit aşan (`up`), aşamayan (`down`)
+    ve kalan (nötr) paylarına bölünür; paylar arasında 2 piksel. Çizim ortak
+    sınıflarla (`value-lane` / `value-bar bar-fill`, `data-draw`). */
+function DayBar({ day }: { day: HorizonDay }) {
+  const length = day.closed ? 0 : Math.max(0, Math.min(1, day.density)) * 100;
+  const { beat, miss } = day.result;
+  const total = Math.max(1, day.count, day.result.reported);
+  const parts: { tone?: "up" | "down"; size: number }[] = [];
+  if (day.result.reported > 0) {
+    if (beat > 0) parts.push({ tone: "up", size: (length * beat) / total });
+    if (miss > 0) parts.push({ tone: "down", size: (length * miss) / total });
+    const rest = length - parts.reduce((sum, part) => sum + part.size, 0);
+    if (rest > 0.01) parts.push({ size: rest });
+  } else if (length > 0) parts.push({ size: length });
+  let left = 0;
+  return (
+    <span aria-hidden className={`value-lane ${styles.dayBar}`} data-draw>
+      {parts.map((part, index) => {
+        const from = left;
+        left += part.size;
+        const solo = parts.length === 1;
+        return (
+          <i
+            key={index}
+            className="value-bar bar-fill"
+            data-tone={part.tone}
+            style={{
+              left: index === 0 ? 0 : `calc(${from}% + 1px)`,
+              /* Tek parçalı şerit en az 10 piksel: 6 bilançolu gün de bir
+                 çizgi olarak görünür (sayısı yanında yazılı). */
+              width: solo ? `max(10px, ${part.size}%)` : `calc(${part.size}% - ${index === 0 || index === parts.length - 1 ? 1 : 2}px)`,
+            }}
+          />
+        );
+      })}
+    </span>
+  );
+}
+
 function LaneIcon({ lane }: { lane: WeekLane }) {
   const Icon = LANE_ICON[lane];
   return (
@@ -478,15 +588,10 @@ function LaneIcon({ lane }: { lane: WeekLane }) {
   );
 }
 
-/** Günün yoğunluğu (o günün tüm açıklayanları / haftanın en kalabalık günü)
-    dikey bir ölçer: kulvar üstünde alttan dolan şerit. */
-function Meter({ ratio }: { ratio: number }) {
-  return (
-    <span className={styles.meter} aria-hidden>
-      <span style={{ "--ratio": ratio } as CSSProperties} />
-    </span>
-  );
-}
+/* Günün yoğunluğu 10 Kasım–1 Aralık arası dikey bir ölçerdi (`Meter`:
+   kulvar üstünde alttan dolan şerit). Eşit olmayan sütunlarda yatay şerit
+   yanlış okunurdu; sütunlar eşitlenince (1 Aralık) ölçer kalın yatay
+   şeride döndü: `DayBar`, yukarıda. */
 
 /** Telefonda kartın kademesi: pencerenin en büyük ikisi ve ilk dördün
     içindeki haftalık büyükler (`tileTierOf`) öne çıkan kart; tek sayıdaysa
