@@ -1,0 +1,407 @@
+/* Sayfa altı (1 Aralık 2026). Gerekçe SiteFooter.tsx başında.
+   Derinlik tonla: künye kartı `--premium-surface` + kenar, sayfa zemininde
+   dizin; gölge yok, degrade yok (marka adının `display-ink`i hariç — kısa
+   display başlık, arayuz.md → Degrade). Ölçüm `.top` yorumunda. */
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--line);
+}
+
+/* ÖLÇÜM (1 Aralık 2026; sahte sağlayıcı, / ve /piyasalar; 390, 768,
+   1024, 1280, 1440; iki tema, misafir ve oturumlu): künye kartı ile
+   dizinin dip farkı 1440'ta ~210 → 0 piksel (kart satırda gerilir, yasal
+   uyarı `margin-top: auto`); alt bilgi boyu /piyasalar 1440'ta 435, 768'de
+   625 (kart yatay), 390'da 528; yatay taşma 0; 390'da < 44 hedef 0 (önce
+   yasal satır sarıp üst üste biniyordu). 768'de fareyle dizin satırı 30,
+   dokunmatikte (`pointer: coarse`) 44. */
+.top {
+  display: grid;
+  gap: 2rem;
+}
+
+@media (min-width: 1024px) {
+  .top {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: 3rem;
+  }
+}
+
+/* ---- Künye kartı ---- */
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.375rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--premium-surface);
+}
+
+.brandLink {
+  display: inline-flex;
+  width: fit-content;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.625rem;
+  border-radius: var(--radius-sm);
+}
+
+.brandLink:focus-visible {
+  outline: 2px solid var(--line-focus);
+  outline-offset: 3px;
+}
+
+.blurb {
+  max-width: 44ch;
+  color: var(--text-body);
+  font-size: var(--text-read);
+  line-height: 1.6;
+}
+
+.digest {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line-soft);
+}
+
+.digestCta {
+  display: inline-flex;
+  width: fit-content;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--primary-ink);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+/* Takip yolları: etiket çipi ölçüsünde (arayuz.md → Ortak ölçüler: 22/12/600
+   dolgu 8) ama dokunma için 36 yüksek; telefonda 44. */
+.follow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.chip {
+  display: inline-flex;
+  min-height: 2.25rem;
+  align-items: center;
+  gap: 0.4375rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-sunken);
+  color: var(--text-strong);
+  font-size: var(--text-base);
+  font-weight: 600;
+  transition: border-color 180ms var(--ease-brand), background-color 180ms var(--ease-brand), color 180ms var(--ease-brand);
+}
+
+.chip > svg:first-child {
+  color: var(--primary-ink);
+}
+
+.chipArrow {
+  color: var(--text-muted);
+  transition: transform 200ms var(--ease-brand);
+}
+
+.chip:focus-visible {
+  outline: 2px solid var(--line-focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .chip:hover {
+    border-color: var(--primary-faint);
+    background: var(--primary-tint);
+  }
+
+  /* Dış bağlantı oku (2, −2) — hareket.md'nin tek izinli kayması. */
+  .chip:hover .chipArrow {
+    transform: translate(2px, -2px);
+  }
+}
+
+/* Yasal uyarı: kartın dibine iner (kart dizinle aynı boyda gerilir). */
+.disclaimer {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--line-soft);
+  color: var(--text-strong);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.disclaimer > svg {
+  flex: none;
+  color: var(--primary-ink);
+}
+
+/* Tablet (640–1023): kart tam genişlikte tek sütundayken sağ yarısı boştu
+   (768 ekran görüntüsü: blurb 44ch, kartın 1440'lık enin ~%55'i ölü).
+   İki sütuna yatar: solda marka ve tanıtım, sağda takip yolları ve
+   yasal uyarı; pazar özeti varsa altta tam satır. */
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  .brand {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "link follow"
+      "blurb disclaimer"
+      "digest digest";
+    column-gap: 2rem;
+    row-gap: 0.75rem;
+    align-items: center;
+  }
+
+  .brandLink { grid-area: link; }
+  .blurb { grid-area: blurb; }
+  .digest { grid-area: digest; }
+
+  .follow {
+    grid-area: follow;
+    justify-content: flex-end;
+  }
+
+  .disclaimer {
+    grid-area: disclaimer;
+    justify-self: end;
+    align-self: start;
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+
+/* ---- Dizin ---- */
+.directory {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-content: start;
+}
+
+/* Telefonda yok — gerekçe SiteFooter.tsx (29 Kasım, sahibinin isteği). */
+@media (max-width: 639.98px) {
+  .directory {
+    display: none;
+  }
+}
+
+.column {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* Sütun başlığı: okunur künye (13/600 gövde mürekkebi), ikon soluk. */
+.head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 0.625rem;
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--text-strong);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.head > svg {
+  flex: none;
+  color: var(--text-muted);
+}
+
+.links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.column[data-wide] .links {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(6, auto);
+  column-gap: 1.5rem;
+  row-gap: 0.125rem;
+}
+
+/* Satır 30 piksel (fare); dokunmatikte 44 — aşağıda. Geri bildirim renk,
+   kayma yok (hareket.md). */
+.link {
+  display: inline-flex;
+  min-height: 1.875rem;
+  align-items: center;
+  color: var(--text-body);
+  font-size: var(--text-read);
+  transition: color 180ms var(--ease-brand);
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--line-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+
+@media (hover: hover) {
+  .link:hover {
+    color: var(--primary-ink);
+  }
+}
+
+@media (pointer: coarse) {
+  .link {
+    min-height: 2.75rem;
+  }
+}
+
+/* ---- Veri kaynakları ---- */
+.sources {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-muted);
+  font-size: var(--text-small);
+  line-height: 1.5;
+  transition: color 180ms var(--ease-brand);
+}
+
+.sources > svg {
+  flex: none;
+  color: var(--text-muted);
+}
+
+.sources:focus-visible {
+  outline: 2px solid var(--line-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+
+@media (hover: hover) {
+  .sources:hover {
+    color: var(--text-body);
+  }
+}
+
+/* ---- Yasal satır ---- */
+.base {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line-soft);
+  color: var(--text-muted);
+  font-size: var(--text-tiny);
+}
+
+.legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+
+.legalLink,
+.sign {
+  display: inline-flex;
+  min-height: 2rem;
+  align-items: center;
+  gap: 0.375rem;
+  transition: color 180ms var(--ease-brand);
+}
+
+.legalLink:focus-visible,
+.sign:focus-visible {
+  outline: 2px solid var(--line-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+
+@media (hover: hover) {
+  .legalLink:hover,
+  .sign:hover {
+    color: var(--primary-ink);
+  }
+}
+
+.copyright {
+  order: -1;
+}
+
+.sign {
+  margin-left: auto;
+}
+
+/* Telefon: yasal bağlantılar iki sütunlu ızgara, her hücre 44; telif ve
+   imza altta aynı satırda. */
+@media (max-width: 639.98px) {
+  .footer {
+    gap: 1rem;
+  }
+
+  .brand {
+    padding: var(--panel-inset, 17px);
+  }
+
+  .chip {
+    min-height: 2.75rem;
+  }
+
+  .base {
+    gap: 0;
+  }
+
+  .legal {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+  }
+
+  .legalLink {
+    min-height: 2.75rem;
+    width: 100%;
+    font-size: var(--text-base);
+  }
+
+  .copyright {
+    order: 2;
+    min-height: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .sign {
+    order: 3;
+    min-height: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip,
+  .chipArrow,
+  .link,
+  .sources,
+  .legalLink,
+  .sign {
+    transition: none;
+  }
+
+  .chip:hover .chipArrow {
+    transform: none;
+  }
+}

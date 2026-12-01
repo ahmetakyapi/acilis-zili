@@ -2,6 +2,7 @@ import {
   MarketTicker,
   type TickerGroup,
   type TickerItem,
+  type TickerSession,
 } from "./MarketTicker";
 import { getStatus } from "@/lib/data";
 import { getQuotes } from "@/lib/providers";
@@ -170,8 +171,52 @@ export async function TickerFeed() {
     });
   }
 
+  /* SEANS İMİ (1 Aralık 2026, sahibinin sözü: "header'ı ve footer'ı çok
+     daha görsel yapalım, deneyimi arttıralım"). Seansın durumu kabukta hiçbir
+     yerde yazmıyordu: logonun altındaki seans satırı 29 Eylül'de sahibinin
+     isteğiyle BAŞLIKTAN kalktı (app/(app)/layout.tsx) ve o yorum durumu
+     "ana sayfanın geri sayımında ve piyasa şeridinde" yaşatıyordu, ama şerit
+     onu basmıyordu. İm şeridin başında, döngüye girmeden sabit duruyor;
+     başlığa geri DÖNMÜYOR (sahibinin kararı). Kaynak sitenin her yerindeki
+     aynı `getStatus` (`cache()`, istek içinde tek okuma), yeni sağlayıcı
+     çağrısı yok. Hedef an ve geçerlilik sınırı istemciye ISO olarak gidiyor;
+     `nextTransition` geçince im kendini siler (bayat anlatı yazılmaz,
+     veri-ve-onbellek.md). Saat yazılmıyor, yalnız süre: TR/NY sırası
+     sorusu doğmuyor. */
+  const session: TickerSession = {
+    kind: status.overnightOpen
+      ? "overnight"
+      : status.session === "regular"
+        ? "open"
+        : status.session === "pre-market"
+          ? "pre"
+          : status.session === "after-hours"
+            ? "after"
+            : status.holiday && !status.tradingToday
+              ? "holiday"
+              : status.isWeekend
+                ? "weekend"
+                : "closed",
+    target: (status.isRegularOpen ? status.nextClose : status.nextOpen).toISOString(),
+    toClose: status.isRegularOpen,
+    validUntil: status.nextTransition.toISOString(),
+  };
+
   return (
     <MarketTicker
+      session={session}
+      sessionLabels={{
+        open: t.market.open,
+        pre: t.market.preMarket,
+        after: t.market.afterHours,
+        overnight: t.market.overnight,
+        holiday: t.market.holiday,
+        weekend: t.market.weekend,
+        closed: t.market.closed,
+        toOpen: t.today.tabToOpen,
+        toClose: t.today.tabToClose,
+        units: { day: t.today.unitD, hour: t.today.unitH, minute: t.today.unitM },
+      }}
       groups={groups}
       skipGroups={["indices"]}
       labels={{ pause: t.nav.tickerPause, resume: t.nav.tickerResume, region: t.nav.tickerRegion }}

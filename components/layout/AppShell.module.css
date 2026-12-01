@@ -1,0 +1,66 @@
+/* Kabuk başlığı — kaydırınca yoğunlaşma (1 Aralık 2026; sahibinin sözü:
+   "üstteki header'ı da en güzel hale getirelim").
+
+   NEDEN (tek cümle, hareket.md): sayfa okunmaya başlayınca başlık geri
+   çekilir — marka karosu bir kademe küçülür, alt kenar çizgisi koyulaşıp
+   içerikle sınırı netleştirir.
+
+   NASIL: yalnız kompozitör (`scale`, `opacity`), JS yok, kaydırma
+   dinleyicisi yok; CSS kaydırma zaman çizelgesi (`scroll(root)`), ilk 72
+   pikselde tamamlanır (uzunlukla, yüzdeyle değil — hareket.md tuzakları).
+   Başlığın BOYU değişmez: `--app-bar-h`ı okuyan yapışkan başlıklar
+   (globals.css) yerinde kalsın; boy canlandırmak kompozitör dışı da olurdu.
+   Desteklemeyen tarayıcı ve hareketi azaltan: başlık bugünkü hâliyle durur
+   (hairline `border-b` zaten var). Kaydırma güdümlü animasyon süreyi
+   umursamadığı için ayrı kapı: `prefers-reduced-motion: no-preference`.
+
+   Ölçüm: AppShell raporu; `getAnimations()` hareket açıkken başlık başına
+   2 (karo + çizgi), `reduce` altında 0. */
+
+.masthead::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 1px;
+  background: var(--line-strong);
+  opacity: 0;
+  pointer-events: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .masthead::after {
+      animation: shell-edge linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 72px;
+    }
+
+    /* Marka karosu: işaretin sarmalayıcısı (BellMark → ilk `span`). Merkez
+       SAĞ kenar: karo ada doğru küçülür, işaret + ad kilidi (10 piksel
+       aralık) bozulmaz; sol kenar 5 piksel içeri çekilir. Sol merkezle
+       denendi (1440 ekran görüntüsü): karo ile ad arasında 15 piksellik
+       kopukluk açılıyordu. Ad ölçeklenmiyor: kalıcı `scale` metni kendi
+       katmanına alıp alt piksel yumuşatmasını düşürüyor (globals.css →
+       sayfa geçişi notu). */
+    .masthead :global(.masthead-brand) > span:first-child {
+      transform-origin: 100% 50%;
+      animation: shell-mark linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 72px;
+    }
+  }
+}
+
+@keyframes shell-edge {
+  to {
+    opacity: 1;
+  }
+}
+
+/* 44 → ~39 piksel masaüstünde, 36 → ~32 telefonda. */
+@keyframes shell-mark {
+  to {
+    scale: 0.88;
+  }
+}
