@@ -1338,3 +1338,25 @@ a.dayCount:focus-visible { outline: 2px solid var(--primary); outline-offset: 2p
    paylı), karo 24, karne 16; 390'da şerit 8. */
 /* Telefonda saç teli satır sonu olur: karne öbeği kendi satırında başlar. */
 @media (max-width: 639px) { .legendRule { flex-basis: 100%; height: 0; } }
+
+/* ==========================================================================
+   KOMPAKT (1 Aralık 2026 akşamı; sahibinin sözü: "bu sefer de bunlar tek
+   seferde gözükmez oldu, daha kompakt hale getirelim"). Ufuk turunun üç
+   sütun + iki sıralı karosu ve 28 piksellik gün sayısı 1440'ta paneli
+   ~900 piksele çıkarıyordu; hafta tek ekranda okunmuyordu. Şimdi gün başına
+   dört karo, HER ZAMAN tek sıra (`balancedShape`; fazlası son yuvadaki
+   "+N"), logo 40, gün başlığı sıkı (sayı 22, şerit 10). Ölçüm aşağıda.
+   ========================================================================== */
+@media (min-width: 1180px) {
+  .dayHeadIn { gap: 3px 8px; padding: 9px 10px 10px; }
+  .dayCount b { font-size: 1.375rem; }
+  .dayBar { margin-block: 4px 0; --bar-h: 10px; }
+  .tiles .logo,
+  .grid:not([data-rows="2"]) .tiles .logo { width: min(100%, 40px); height: auto; aspect-ratio: 1; }
+  .tile { gap: 4px; padding: 6px 2px 5px; }
+  .lane, .lane[data-lane="other"] { padding: 4px 0 5px; }
+  .laneRest { padding: 4px 9px; }
+  .tileItem > .moreCard { padding: 4px 2px; }
+  .tileItem > .moreCard > b { font-size: var(--text-read); }
+  .tileItem > .moreCard .moreArrow { margin-top: 1px; }
+}
