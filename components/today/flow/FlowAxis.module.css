@@ -26,20 +26,29 @@
    12 piksellik nokta şeridi, 8 piksellik oluk, saat çentikleri, uç saatler.
    Olaylar olukta değil ÜSTÜNDE birer nokta (boyu önemden): oluğun mavisi
    noktayı yutmasın. */
-.decor { position:relative; height:52px; margin:12px 0 6px; }
-.track { position:absolute; inset:16px 0 auto; height:8px; overflow:hidden; border-radius:4px; background:var(--surface-sunken); animation:axis-draw var(--draw,700ms) var(--ease-brand) backwards; }
-.band { position:absolute; inset-block:0; overflow:hidden; }
-.band[data-band="regular"] { background:color-mix(in srgb, var(--primary) 30%, transparent); }
+/* OLUK KALINLAŞTI (1 Aralık 2026, sahibinin isteği: "çok daha görsel").
+   8 piksellik oluk soluktu ve ön seans ile akşam seansı oluğun zemin
+   tonundan ayrılmıyordu: üç bant tek gri şerit gibi okunuyordu. Şimdi dar
+   düzende 10, geniş düzende 14 piksel; ön ve akşam seansı kendi tonunda
+   (gömük zeminden bir kademe koyu), asıl seans mavinin %26'sı, geçen kısım
+   asıl seansta düz mavi, uzatılmış seansta yarı ton. "Şerit 5 piksel"
+   kuralı bir DEĞERİN çubuğu için; bu günün ekseni, kahramanın zil şeridiyle
+   (SessionRail) aynı aileden kalın bant. */
+.decor { position:relative; height:56px; margin:14px 0 6px; }
+.track { position:absolute; inset:15px 0 auto; height:10px; overflow:hidden; border-radius:999px; background:var(--surface-sunken); animation:axis-draw var(--draw,700ms) var(--ease-brand) backwards; }
+.band { position:absolute; inset-block:0; overflow:hidden; background:color-mix(in srgb, var(--text-muted) 22%, var(--surface-sunken)); }
+.band[data-band="regular"] { background:color-mix(in srgb, var(--primary) 26%, var(--premium-surface)); }
+.zone { display:none; }
 /* İlerleme `scaleX` ile (globals `.bar-fill`: kaynak solda, bir kez dolar);
    dakikalık adım 600 ms'lik geçişle, yerleşim oynamadan. */
 .elapsed { position:absolute; inset:0; background:var(--primary); transition:transform 600ms var(--ease-brand); }
-.band:not([data-band="regular"]) > .elapsed { opacity:.5; }
-.bell { position:absolute; top:12px; width:2px; height:16px; margin-left:-1px; border-radius:1px; background:var(--text-strong); }
-.hour { position:absolute; top:27px; width:1px; height:3px; margin-left:-.5px; background:var(--line-strong); }
+.band:not([data-band="regular"]) > .elapsed { opacity:.55; }
+.bell { position:absolute; top:10px; width:2px; height:20px; margin-left:-1px; border-radius:1px; background:var(--text-strong); }
+.hour { position:absolute; top:29px; width:1px; height:3px; margin-left:-.5px; background:var(--line-strong); }
 .hour[data-major] { height:6px; background:var(--text-muted); }
 /* Ayak noktası: olayın eksendeki yeri. Boy önemden (10 / 8 / 6); sonucu
    gelen dolu, gelecek olan çerçeveli. */
-.foot { position:absolute; top:6px; width:8px; height:8px; border:2px solid var(--text-strong); border-radius:50%; background:var(--premium-surface); translate:-50% -50%; animation:axis-pop var(--mark,200ms) var(--ease-brand) 420ms backwards; }
+.foot { position:absolute; top:5px; width:8px; height:8px; border:2px solid var(--text-strong); border-radius:50%; background:var(--premium-surface); translate:-50% -50%; animation:axis-pop var(--mark,200ms) var(--ease-brand) 420ms backwards; }
 .foot[data-imp="high"] { width:10px; height:10px; }
 .foot[data-imp="low"] { width:6px; height:6px; border-width:1.5px; border-color:var(--text-muted); }
 .foot[data-done] { background:var(--text-strong); }
@@ -49,14 +58,14 @@
 /* "Şimdi": dar düzende olukta bir nokta (künyesi listedeki "Şimdi" satırında). */
 .now { position:absolute; inset:0; pointer-events:none; }
 .now > b { display:none; }
-.now > i { position:absolute; left:var(--now); top:20px; width:10px; height:10px; border-radius:50%; background:var(--primary); box-shadow:0 0 0 2px var(--premium-surface); translate:-50% -50%; transition:left 600ms var(--ease-brand); }
+.now > i { position:absolute; left:var(--now); top:20px; width:14px; height:14px; border-radius:50%; background:var(--primary); box-shadow:0 0 0 2px var(--premium-surface); translate:-50% -50%; transition:left 600ms var(--ease-brand); }
 /* NABIZ VERİYLE ATAR (SessionRail'in kuralı): halka dakikada bir, "şimdi"
    ilerlediğinde BİR kez nefes alır; sürekli döngü yok. İki eş keyframes,
    `data-beat` 0/1 arasında dönerken animasyonu yeniden tetikler. */
 .now > i::after { content:""; position:absolute; inset:-4px; border:1px solid var(--primary); border-radius:50%; opacity:0; }
 .now[data-beat="0"] > i::after { animation:axis-beat-a 2.4s var(--ease-brand) .6s 1; }
 .now[data-beat="1"] > i::after { animation:axis-beat-b 2.4s var(--ease-brand) .6s 1; }
-.scale { position:absolute; inset:36px 0 auto; height:16px; color:var(--text-muted); font-size:12px; font-weight:500; line-height:16px; white-space:nowrap; }
+.scale { position:absolute; inset:38px 0 auto; height:16px; color:var(--text-muted); font-size:13px; font-weight:500; line-height:16px; white-space:nowrap; }
 .edge { position:absolute; top:0; }
 .edge[data-at="start"] { left:0; }
 .edge[data-at="end"] { right:0; }
@@ -89,20 +98,22 @@
    ve yalnız çerçeve. Bilanço şirketin logosu (köşeli karo, çerçevesiz:
    görsel kutunun kendisi); çok şirketli pencerede en büyük şirketin logosu
    ve "+N". Zemin opak: omurga imin içinden görünmesin. */
-.marker { --m:28px; grid-column:1; grid-row:1 / span 3; position:relative; z-index:1; display:grid; place-items:center; justify-self:center; width:var(--m); height:var(--m); margin-top:calc(14px - var(--m) / 2); border:1px solid var(--line-strong); border-radius:50%; background:linear-gradient(var(--surface-sunken), var(--surface-sunken)) var(--premium-surface); color:var(--text-body); }
-.marker[data-imp="high"] { --m:32px; border-color:var(--text-strong); background:var(--text-strong); color:var(--premium-surface); }
-.marker[data-imp="low"] { --m:24px; border-color:var(--line-strong); background:var(--premium-surface); color:var(--text-body); }
-.marker[data-logo] { --m:28px; border:0; border-radius:8px; background:var(--premium-surface); }
+.marker { --m:32px; grid-column:1; grid-row:1 / span 4; position:relative; z-index:1; display:grid; place-items:center; justify-self:center; width:var(--m); height:var(--m); margin-top:calc(14px - var(--m) / 2); border:1px solid var(--line-strong); border-radius:50%; background:linear-gradient(var(--surface-sunken), var(--surface-sunken)) var(--premium-surface); color:var(--text-body); }
+.marker[data-imp="high"] { --m:36px; border-color:var(--text-strong); background:var(--text-strong); color:var(--premium-surface); }
+.marker[data-imp="low"] { --m:26px; border-color:var(--line-strong); background:var(--premium-surface); color:var(--text-body); }
+.marker[data-logo] { --m:32px; border:0; border-radius:9px; background:var(--premium-surface); }
 /* LOGONUN BOYU PİYASA DEĞERİNİN KADEMESİNDEN (14 Kasım 2026, ikinci tur;
    eşikler `capTier`, lib/flow-axis.ts): 50 milyar doların altı / 50-500 /
    500 ve üstü. Dar düzende 24 / 28 / 32, geniş düzende 26 / 30 / 34, sıkı
    yoğunlukta 18 / 20 / 22 piksel; im sütunu en büyük kademenin eninde
    (omurga 44, bayrak sütunu 34), kademe değişince metin kaymaz. Önce her
-   logo tek boydu (28 / 32 / 22). */
-.marker[data-logo][data-cap="sm"] { --m:24px; }
-.marker[data-logo][data-cap="lg"] { --m:32px; }
-.markerLogo { width:var(--m); height:var(--m); border-radius:8px; }
-.marker > small { position:absolute; top:-7px; right:-10px; min-width:18px; padding:0 4px; border-radius:999px; background:var(--text-strong); color:var(--premium-surface); font-size:12px; font-weight:700; line-height:16px; text-align:center; }
+   logo tek boydu (28 / 32 / 22).
+   1 Aralık 2026 ("olay imleri küçük"): dar 28 / 32 / 36, geniş 30 / 36 /
+   40 (bayrak sütunu 40), sıkı yoğunluk aynı; veri imi dar 26 / 32 / 36. */
+.marker[data-logo][data-cap="sm"] { --m:28px; }
+.marker[data-logo][data-cap="lg"] { --m:36px; }
+.markerLogo { width:var(--m); height:var(--m); border-radius:9px; }
+.marker > small { position:absolute; top:-7px; right:-10px; min-width:18px; padding:0 4px; border-radius:999px; background:var(--text-strong); color:var(--premium-surface); font-size:13px; font-weight:700; line-height:16px; text-align:center; }
 .badge { position:absolute; right:-5px; bottom:-5px; display:grid; place-items:center; width:15px; height:15px; border:2px solid var(--premium-surface); border-radius:50%; background:var(--flat); color:var(--on-primary); }
 .badge[data-dir="above"] { background:var(--up); }
 .badge[data-dir="below"] { background:var(--down); }
@@ -111,12 +122,16 @@
 .item[data-past]:not([data-lead]) .marker:not([data-logo]):not([data-imp="high"]) { color:var(--text-muted); }
 
 .when { grid-column:2; grid-row:1; display:flex; align-items:baseline; gap:4px; padding-left:4px; color:var(--text-strong); white-space:nowrap; }
-.when > b { font-size:14px; font-weight:700; line-height:18px; letter-spacing:-.02em; }
-.when > small { color:var(--text-muted); font-size:12px; font-weight:500; }
-.when > .noTime { font-size:12px; font-weight:600; letter-spacing:0; color:var(--text-body); }
+.when > b { font-size:15px; font-weight:700; line-height:18px; letter-spacing:-.02em; }
+.when > small { color:var(--text-muted); font-size:13px; font-weight:500; }
+.when > .noTime { font-size:13px; font-weight:600; letter-spacing:0; color:var(--text-body); }
 .figure { display:none; }
-.kind { grid-column:3; grid-row:1; display:flex; align-items:center; justify-content:flex-end; gap:8px; min-width:0; padding-left:10px; color:var(--text-muted); font-size:12px; line-height:18px; white-space:nowrap; }
-.kind > em { min-width:0; overflow:hidden; font-style:normal; text-overflow:ellipsis; }
+/* KÜNYE BAŞLIĞIN ALTINDA (1 Aralık 2026). Tür, önem ve durum saatin
+   satırında sağa yaslıydı; 390'da durum sözü ("Sonuç Bekleniyor") türü
+   "Bilan…" / "Ekono…" diye kırpıyordu (ölçüldü). Künye artık başlığın
+   altında kendi satırı: tür tam yazılır, sığmazsa sarar. */
+.kind { grid-column:2 / span 2; grid-row:3; display:flex; flex-wrap:wrap; align-items:center; gap:2px 10px; min-width:0; margin-top:3px; padding-left:4px; color:var(--text-muted); font-size:13px; line-height:18px; }
+.kind > em { min-width:0; font-style:normal; }
 /* Önem çubukları (üç yükselen çubuk, takvimin `ImpactDots` anlamı). */
 .imp { display:inline-flex; flex:none; align-items:flex-end; gap:2px; height:12px; }
 .imp > i { width:3px; border-radius:1px; background:var(--line); }
@@ -129,14 +144,19 @@
 .state { flex:none; color:var(--primary-ink); font-weight:600; }
 .title { grid-column:2 / span 2; grid-row:2; margin-top:2px; padding-left:4px; color:var(--text-strong); font-size:15px; font-weight:600; line-height:20px; letter-spacing:-.01em; overflow-wrap:anywhere; text-wrap:pretty; }
 .item[data-past]:not([data-open]) .title { color:var(--text-body); }
-.result { grid-column:2 / span 2; grid-row:3; display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin-top:6px; padding-left:4px; }
-.value { display:flex; align-items:baseline; gap:6px; white-space:nowrap; }
-.value > small { color:var(--text-muted); font-size:12px; }
+.result { grid-column:2 / span 2; grid-row:4; display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin-top:6px; padding-left:4px; }
+/* 360'ta "Hisse Başına Kâr Beklentisi 1,11 $" ve "Beklentinin 0,1 Puan
+   Üstünde" hapı satırdan 6–19 piksel taşıyordu (1 Aralık 2026, kalabalık
+   gün): ad ile değer sarar (değer bölünmez), hap gerekirse iki satır olur. */
+.value { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 6px; min-width:0; }
+.value > b { white-space:nowrap; }
+.value > small { color:var(--text-muted); font-size:13px; }
 .value > b { color:var(--text-strong); font-size:16px; font-weight:700; line-height:22px; letter-spacing:-.03em; }
 .value[data-pending] > b { color:var(--text-soft); font-size:15px; font-weight:600; }
 /* SAPMA HAPI: renk yalnız yön, hep okla ve sözle birlikte (yüksek çıkmanın
    iyi mi kötü mü olduğu veriye göre değişir; renk yargı değil yön söyler). */
-.pill { display:inline-flex; align-items:center; gap:5px; min-height:24px; padding:0 10px 0 8px; border-radius:999px; background:var(--surface-sunken); color:var(--text-body); font-size:12px; font-weight:600; white-space:nowrap; }
+.pill { display:inline-flex; align-items:center; gap:5px; min-height:24px; max-width:100%; padding:3px 10px 3px 8px; border-radius:999px; background:var(--surface-sunken); color:var(--text-body); font-size:13px; font-weight:600; line-height:16px; }
+.pill > svg { flex:none; }
 .pill[data-dir="above"] { background:var(--up-wash); color:var(--up); }
 .pill[data-dir="below"] { background:var(--down-wash); color:var(--down); }
 /* Açık satırda özet sonuç basılmaz: aynı sayılar hemen altındaki kartta
@@ -144,20 +164,24 @@
 .item[data-open] .result { display:none; }
 .caret { grid-column:4; grid-row:1 / span 2; justify-self:end; margin-top:10px; color:var(--text-muted); transition:transform 280ms var(--ease-brand), color 180ms var(--ease-brand); }
 .item[data-open] .caret { transform:rotate(180deg); color:var(--primary-ink); }
-.detail { min-width:0; padding:2px 12px 12px calc(var(--rail) + 4px); }
+.detail { min-width:0; padding:2px 14px 12px calc(var(--rail) + 4px); }
 /* Kartın başlığı: dar düzende yalnız künye (ad satırda yazılı). */
 .detailHead > strong { display:none; }
-.detailHead > p { display:flex; flex-wrap:wrap; align-items:center; gap:2px 12px; margin:0 0 6px; color:var(--text-muted); font-size:12px; line-height:18px; }
-.detailHead > p > span:first-child { display:none; }
+.detailHead > p { display:flex; flex-wrap:wrap; align-items:center; gap:2px 12px; margin:0 0 6px; color:var(--text-muted); font-size:13px; line-height:18px; }
+/* Açık satırda künye bir kez (1 Aralık 2026): satırın künyesi ("Bilanço ·
+   Kapanış Sonrası ▮▮") ile kartın künyesi (iki saat, önem, durum) alt alta
+   aynı şeyi söylüyordu. Açıkken satırınki düşer, tür kartın künyesinin
+   başına geçer. */
+.item[data-open] .kind { display:none; }
 .impTag { display:inline-flex; align-items:center; gap:6px; }
 .state[data-status="released"], .state[data-status="analyzed"], .state[data-status="held"], .state[data-status="scheduled"] { color:var(--text-body); }
 
 /* Zil satırı: seansın dönüm noktası olayların arasında. Omurgada yatay bir
    çentik (eksendeki zil çentiğinin dikey şeritteki karşılığı). */
 .bellRow, .nowRow { display:flex; align-items:center; min-height:32px; --c:16px; }
-.bellText, .nowText { display:flex; align-items:baseline; gap:8px; margin-left:calc(var(--rail) + 4px); font-size:12px; line-height:16px; white-space:nowrap; }
+.bellText, .nowText { display:flex; align-items:baseline; gap:8px; margin-left:calc(var(--rail) + 4px); font-size:13px; line-height:16px; white-space:nowrap; }
 .bellText { color:var(--text-muted); }
-.bellText > small { font-size:12px; }
+.bellText > small { font-size:13px; }
 .bellText > b { color:var(--text-body); font-weight:600; }
 .bellText > span { color:var(--text-body); font-weight:600; }
 .bellRow > .bellText::before { content:""; position:absolute; left:calc(var(--rail) / 2 - 8px); top:15px; width:16px; height:2px; border-radius:1px; background:var(--text-strong); }
@@ -179,31 +203,43 @@
    Bayrak direğin sağına açılır (sağ uçta soluna), eni eksenin %14'ü; kat
    numarası ve yer satır içi değişkenlerden (--at, --r; lib/flow-axis.ts). */
 @container flow (min-width:880px) {
-  .axis { --row-h:56px; --lane:30px; --track-y:calc(var(--lane) + var(--rows) * var(--row-h) + 8px); --axis-h:calc(var(--track-y) + 50px); }
-  .axis[data-density="compact"] { --row-h:36px; }
+  /* 1 Aralık 2026: kat 56 → 64 (im 30 → 36–40), "şimdi" şeridi 30 → 34,
+     oluk 8 → 14; bayrak alanının altında 12 piksellik pay oluğa nefes. */
+  .axis { --row-h:64px; --lane:34px; --tk:14px; --track-y:calc(var(--lane) + var(--rows) * var(--row-h) + 12px); --axis-h:calc(var(--track-y) + var(--tk) + 46px); }
+  .axis[data-density="compact"] { --row-h:40px; }
   .decor { position:absolute; inset:0 0 auto; height:var(--axis-h); margin:0; }
-  .track { inset:var(--track-y) 0 auto; }
-  .bell { top:calc(var(--track-y) - 5px); height:18px; }
-  .hour { top:calc(var(--track-y) + 11px); }
-  .foot { top:calc(var(--track-y) + 4px); }
+  .track { inset:var(--track-y) 0 auto; height:var(--tk); }
+  /* Bölgeler: bayrak alanının tepesinden oluğun dibine (gerekçe FlowAxis.tsx
+     → "SEANS BÖLGELERİ"). Tepeleri yuvarlak, dipleri oluğa oturur; bölgeler
+     arası 2 piksel aralık bantların dönüm noktasını (zil çentiği) açık bırakır. */
+  .zone { display:block; position:absolute; top:calc(var(--lane) - 4px); height:calc(var(--track-y) - var(--lane) + 4px + var(--tk) / 2); border-radius:14px 14px 0 0; background:color-mix(in srgb, var(--text-muted) 7%, transparent); box-shadow:inset 1px 0 0 var(--premium-surface), inset -1px 0 0 var(--premium-surface); }
+  .zone[data-band="regular"] { background:color-mix(in srgb, var(--primary) 7%, transparent); }
+  .bell { top:calc(var(--track-y) - 6px); height:calc(var(--tk) + 12px); }
+  .hour { top:calc(var(--track-y) + var(--tk) + 3px); }
+  .foot { top:calc(var(--track-y) + var(--tk) / 2); width:10px; height:10px; }
+  .foot[data-imp="high"] { width:12px; height:12px; }
+  .foot[data-imp="low"] { width:8px; height:8px; }
   .foot[data-done] { border-color:var(--premium-surface); box-shadow:0 0 0 1px var(--text-strong); }
   .foot[data-imp="low"][data-done] { box-shadow:0 0 0 1px var(--text-muted); }
   .foot[data-open] { border-color:var(--premium-surface); box-shadow:0 0 0 1px var(--primary); }
   /* Direk: kümenin en üst katından oluğa. Geçmiş dolu, gelecek bir ton
      açık; saati yaklaşık olan kesikli. Aşağıdan yukarı bir kez yükselir. */
-  .stem { display:block; position:absolute; top:calc(var(--lane) + (var(--rows) - 1 - var(--top)) * var(--row-h)); width:2px; height:calc((var(--top) + 1) * var(--row-h) + 8px); margin-left:-1px; border-radius:1px; background:var(--line-strong); transform-origin:center bottom; animation:axis-rise var(--draw,700ms) var(--ease-brand) 200ms backwards; }
+  .stem { display:block; position:absolute; top:calc(var(--lane) + (var(--rows) - 1 - var(--top)) * var(--row-h)); width:2px; height:calc((var(--top) + 1) * var(--row-h) + 12px); margin-left:-1px; border-radius:1px; background:var(--line-strong); transform-origin:center bottom; animation:axis-rise var(--draw,700ms) var(--ease-brand) 200ms backwards; }
   .stem[data-past] { background:var(--text-muted); }
   .stem[data-approx] { background:repeating-linear-gradient(to bottom, var(--text-muted) 0 4px, transparent 4px 8px); }
   .stem[data-open] { background:var(--primary); }
   /* Yaklaşık saatli bilançonun penceresi: bandı boyunca kesikli iz. */
-  .window { display:block; position:absolute; top:calc(var(--track-y) - 4px); height:1px; background:repeating-linear-gradient(to right, var(--text-muted) 0 4px, transparent 4px 9px); opacity:.6; }
+  .window { display:block; position:absolute; top:calc(var(--track-y) - 5px); height:1px; background:repeating-linear-gradient(to right, var(--text-muted) 0 4px, transparent 4px 9px); opacity:.6; }
   /* "Şimdi": künye en üstte, ince çizgi bayrakların ARKASINDAN oluğa iner
      (bayrak zemini opak), ucu oluktaki nabızlı nokta. Künye kenara
      yaklaşınca içeride kalır; çizgi gerçek yerinde. */
-  .now::before { content:""; position:absolute; left:var(--now); top:22px; width:1px; height:calc(var(--track-y) - 18px); margin-left:-.5px; background:var(--primary); opacity:.55; }
-  .now > b { display:block; position:absolute; left:clamp(42px, var(--now), calc(100% - 42px)); top:0; padding:0 8px; border-radius:999px; background:var(--primary); color:var(--on-primary); font-size:12px; font-weight:700; line-height:22px; white-space:nowrap; translate:-50% 0; }
-  .now > i { top:calc(var(--track-y) + 4px); }
-  .scale { inset:calc(var(--track-y) + 24px) 0 auto; }
+  /* 1 Aralık 2026: "şimdi" çizgisi 1 → 2 piksel, opaklık .55 → .8 ve oluğun
+     içine kadar iner; nokta 10 → 14 (dış halka panel zemini). */
+  .now::before { content:""; position:absolute; left:var(--now); top:22px; width:2px; height:calc(var(--track-y) - 22px + var(--tk) / 2); margin-left:-1px; border-radius:1px; background:var(--primary); opacity:.8; }
+  .now > b { display:block; position:absolute; left:clamp(42px, var(--now), calc(100% - 42px)); top:0; padding:0 8px; border-radius:999px; background:var(--primary); color:var(--on-primary); font-size:13px; font-weight:700; line-height:22px; white-space:nowrap; translate:-50% 0; }
+  .now > i { top:calc(var(--track-y) + var(--tk) / 2); width:16px; height:16px; box-shadow:0 0 0 3px var(--premium-surface); }
+  .scale { inset:calc(var(--track-y) + var(--tk) + 16px) 0 auto; height:18px; font-size:14px; line-height:18px; }
+  .bandName { color:var(--text-body); font-weight:600; }
   .edge > em { display:inline; }
   .bandName { display:block; position:absolute; top:0; translate:-50% 0; }
 
@@ -215,26 +251,32 @@
   .bellRow > .bellText::before { display:none; }
   .nowRow { display:none !important; }
 
-  .flag { position:absolute; left:calc(var(--at) + 1px); top:calc(var(--lane) + (var(--rows) - 1 - var(--r)) * var(--row-h)); z-index:1; grid-template-columns:auto minmax(0,1fr); grid-template-rows:20px 20px; align-content:center; column-gap:9px; width:max-content; min-width:calc(var(--flag-w) - 2px); max-width:calc(var(--room) - 10px); height:calc(var(--row-h) - 4px); min-height:0; padding:0 6px 0 8px; border-radius:0 10px 10px 0; background:var(--premium-surface); }
-  .item[data-flip] > .flag { left:auto; right:calc(100% - var(--at) + 1px); border-radius:10px 0 0 10px; }
-  .flag:hover { background:linear-gradient(var(--primary-tint), var(--primary-tint)) var(--premium-surface); }
-  .item[data-open] > .flag, .item[data-open] > .flag:hover { background:linear-gradient(var(--primary-wash), var(--primary-wash)) var(--premium-surface); }
+  /* BAYRAK BİR KART (1 Aralık 2026). Bölgelerin tonlu zemininde bayrak
+     kenarsız kalınca zeminle karışıyordu; şimdi panel zemininde, direk
+     tarafı açık, öbür üç kenarı kıl çizgili bir kart. İm 30 → 36 (logo
+     kademeleri 30 / 36 / 40), saat 15 → 16, başlık 13 → 14. */
+  .flag { position:absolute; left:calc(var(--at) + 1px); top:calc(var(--lane) + (var(--rows) - 1 - var(--r)) * var(--row-h)); z-index:1; grid-template-columns:auto minmax(0,1fr); grid-template-rows:20px 20px; align-content:center; column-gap:10px; width:max-content; min-width:calc(var(--flag-w) - 2px); max-width:calc(var(--room) - 10px); height:calc(var(--row-h) - 8px); min-height:0; padding:0 10px 0 8px; border:1px solid var(--line); border-left:0; border-radius:0 12px 12px 0; background:var(--premium-surface); transition:background-color 180ms var(--ease-brand), border-color 180ms var(--ease-brand); }
+  .item[data-flip] > .flag { left:auto; right:calc(100% - var(--at) + 1px); padding:0 8px 0 10px; border-left:1px solid var(--line); border-right:0; border-radius:12px 0 0 12px; }
+  .flag:hover { background:linear-gradient(var(--primary-tint), var(--primary-tint)) var(--premium-surface); border-color:var(--line-strong); }
+  .item[data-open] > .flag, .item[data-open] > .flag:hover { background:linear-gradient(var(--primary-wash), var(--primary-wash)) var(--premium-surface); border-color:var(--primary-faint); }
   .flag:focus-visible { z-index:2; }
-  .marker { --m:30px; grid-column:1; grid-row:1 / span 2; align-self:center; justify-self:center; margin-top:0; }
-  .marker[data-imp="high"] { --m:34px; }
-  .marker[data-imp="low"] { --m:24px; }
-  .marker[data-logo] { --m:30px; }
-  .marker[data-logo][data-cap="sm"] { --m:26px; }
-  .marker[data-logo][data-cap="lg"] { --m:34px; }
+  .marker { --m:36px; grid-column:1; grid-row:1 / span 2; align-self:center; justify-self:center; margin-top:0; }
+  .marker[data-imp="high"] { --m:40px; }
+  .marker[data-imp="low"] { --m:30px; }
+  .marker[data-logo] { --m:36px; border-radius:10px; }
+  .marker[data-logo][data-cap="sm"] { --m:30px; }
+  .marker[data-logo][data-cap="lg"] { --m:40px; }
+  .markerLogo { border-radius:10px; }
+  .marker > svg { width:18px; height:18px; }
   /* İmler boyları farklı da olsa aynı düşey hatta: sütun en büyük imin eni. */
-  .axis:not([data-density="compact"]) .flag { grid-template-columns:34px minmax(0,1fr); }
+  .axis:not([data-density="compact"]) .flag { grid-template-columns:40px minmax(0,1fr); }
   .when { grid-column:2; grid-row:1; padding-left:0; min-width:0; }
-  .when > b { font-size:15px; line-height:20px; }
+  .when > b { font-size:16px; line-height:20px; }
   /* Sonuç bayrağın saat satırında: değer, yönü renginde. */
-  .figure { display:block; min-width:0; margin-left:6px; overflow:hidden; color:var(--text-body); font-size:12px; font-weight:700; text-overflow:ellipsis; }
+  .figure { display:block; min-width:0; margin-left:6px; overflow:hidden; color:var(--text-body); font-size:13px; font-weight:700; text-overflow:ellipsis; }
   .figure[data-dir="above"] { color:var(--up); }
   .figure[data-dir="below"] { color:var(--down); }
-  .title { grid-column:2; grid-row:2; margin-top:0; padding-left:0; overflow:hidden; font-size:13px; line-height:20px; text-overflow:ellipsis; white-space:nowrap; }
+  .title { grid-column:2; grid-row:2; margin-top:0; padding-left:0; overflow:hidden; font-size:15px; line-height:20px; text-overflow:ellipsis; white-space:nowrap; }
   .item[data-open] .title { color:var(--primary-ink); }
   .kind, .result { position:absolute; width:1px; height:1px; margin:0; padding:0; overflow:hidden; clip-path:inset(50%); }
   .caret { display:none; }
@@ -264,15 +306,26 @@
 
   /* SAATİ BİLİNMEYENLER TEPSİDE: eksende yeri yok, altında yan yana. */
   .trayLabel { display:contents; }
-  .trayLabel > span { order:1; color:var(--text-muted); font-size:12px; font-weight:600; }
-  .item[data-loose] > .flag { position:relative; left:auto; top:auto; order:2; width:auto; max-width:280px; border:1px solid var(--line); border-radius:10px; padding:0 10px 0 8px; }
+  /* 1 Aralık 2026: tepsi dürüstçe ayrı bir şerit. Çerçeveli küçük kutu
+     ("Saat Belirtilmedi: CRWD") eksenin altında asılı bir etiket gibiydi;
+     şimdi künye 13/600 ve olaylar gömük tonda 48 piksellik çipler (logo 30),
+     eksenin saatli bayraklarıyla aynı im dili ama direksiz: saati yok. */
+  .trayLabel > span { order:1; display:inline-flex; align-items:center; min-height:48px; padding-right:4px; color:var(--text-body); font-size:14px; font-weight:600; }
+  .item[data-loose] > .flag { position:relative; left:auto; top:auto; order:2; width:auto; max-width:320px; height:48px; border:0; border-radius:12px; padding:0 14px 0 9px; background:var(--surface-sunken); }
+  .item[data-loose] > .flag:hover { background:linear-gradient(var(--primary-tint), var(--primary-tint)) var(--surface-sunken); }
+  .item[data-loose][data-open] > .flag { background:var(--primary-wash); }
+  .item[data-loose] .marker { --m:30px; }
+  .axis:not([data-density="compact"]) .item[data-loose] .flag { grid-template-columns:30px minmax(0,1fr); }
   .item[data-loose] .when { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
   .item[data-loose] .title { grid-row:1 / span 2; align-self:center; }
 
   /* AYRINTI KARTI eksenin altında, tam en. Tepesindeki 3 piksellik şerit
      durumu söyler (yerleşik dil): sonucun yönü, sonucu beklenen mavi,
      planlı nötr. */
-  .detail { order:3; flex:1 1 100%; margin-top:4px; padding:14px 18px 14px; border-top:3px solid var(--line-strong); border-radius:4px 4px 16px 16px; background:var(--surface-sunken); }
+  /* 1 Aralık 2026: iç pay 14/18 → 20/24, başlık 17 → 20/700; kartın içinde
+     ikinci kutu yok (şirket satırı kartın kendi yüzeyinde — DayFlow.module.css
+     → `.tlMemberRow`). */
+  .detail { order:3; flex:1 1 100%; margin-top:6px; padding:18px 24px 16px; border-top:3px solid var(--line-strong); border-radius:4px 4px 16px 16px; background:var(--surface-sunken); }
   /* KARTIN TABANI: otomatik turda boy, o ana dek görülen en uzun kartınki
      (`--detail-floor`, FlowAxis.tsx → "KARTIN TABANI"). Kısa kartta künye
      satırı (kaynak · bağlantı) dibe iner: kart aynı çerçevede kalır, boşluk
@@ -285,7 +338,7 @@
   .detail[data-dir="due"] { border-top-color:var(--primary); }
   .item[data-open] { background:none; }
   .detailHead { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 20px; margin-bottom:8px; }
-  .detailHead > strong { display:block; color:var(--text-strong); font-size:17px; font-weight:700; line-height:24px; letter-spacing:-.015em; }
+  .detailHead > strong { display:block; color:var(--text-strong); font-size:20px; font-weight:700; line-height:26px; letter-spacing:-.02em; }
   .detailHead > p { margin:0; }
   .detailHead > p > span:first-child { display:inline; }
 }
@@ -331,4 +384,20 @@
    - otomatik turda panelin dibi (iki olay: sonucu beklenen veri ile altı
      şirketli bilanço, 1440): tur adımında 145 piksel oynuyordu (kart 120 ↔
      265, panel 496 ↔ 641) → 0 (kart 265, panel 641 sabit; dört adım, 27 sn);
-   - logo kademeleri: geniş 26 / 30 / 34, dar 24 / 28 / 32, sıkı 18 / 20 / 22. */
+   - logo kademeleri: geniş 26 / 30 / 34, dar 24 / 28 / 32, sıkı 18 / 20 / 22.
+
+   ÜÇÜNCÜ TUR (1 Aralık 2026; sahte sağlayıcıyla gerçek `/` üç anda — seans
+   içi, açılış öncesi, hafta sonu önizlemesi — ve sahte verili önizlemede
+   on beş olaylı kalabalık gün ile tek bilanço + saatsiz bilanço; 1440 /
+   1024 / 768 / 390, ayrıca 360, iki tema; 80 görüntü):
+   - oluk 8 → 14 (dar 10), im 30 → 36–40 (dar 28 → 32), kat 56 → 64;
+   - yatay taşma 0, panelden taşan öğe 0, 12'nin altında metin 0, kırpılan
+     metin 0; bayrak, eksen etiketi, bant adı, "şimdi" künyesi ve tepsi
+     künyesi arasında kutu kesişimi 0 (on beş olayda sıkı yoğunluk, 8 kat);
+   - 390'da 44'ün altında dokunma hedefi 0; mono yazılı öğe 1 → 0;
+   - panel boyu, seans içi (üç olay): 1440'ta 589 → 677, 390'da 882 →
+     1060 (sıradaki bloğu ve büyüyen sayılar); kalabalık gün 1440'ta 969;
+   - hareket: panel başına animasyon 1440'ta 8, 390'da 9 (on beş olayda
+     25 / 15), hepsi `transform` / `clip-path` / `scale` / nabzın
+     `opacity`si, sonsuz döngü 0; `reducedMotion: "reduce"` altında 0.
+     Bölgeler durağan: yeni animasyon ve keyframes yok. */

@@ -9,7 +9,8 @@
    pirinç, SAT kırmızı — `verdictTextClass`, lib/analysis.ts).
    Derinlik tonla: okuma paneli `--surface-sunken`, gölge yok. */
 
-.atlas { display:grid; gap:18px; padding:24px 24px 20px; }
+/* Yatay pay token (1 Aralık 2026, globals.css → "PANEL İÇ PAYI"). */
+.atlas { display:grid; gap:18px; padding:24px calc(var(--panel-inset) - 1px) 20px; }
 
 .head { display:grid; gap:8px; }
 /* 10 Kasım: bölüm başlığı ortak ölçüsü (pano başlığıyla aynı; 22–28 / 650 idi). */
@@ -148,7 +149,7 @@
   .readout { position:sticky; top:96px; display:grid; gap:12px; padding:18px; border-radius:14px; background:var(--surface-sunken); }
 }
 @media (max-width:639px) {
-  .atlas { gap:14px; padding:18px 16px 14px; }
+  .atlas { gap:14px; padding:18px calc(var(--panel-inset) - 1px) 14px; }
   .groups { --gap:8px; }
   .legend { gap:4px 12px; font-size:13px; }
 }

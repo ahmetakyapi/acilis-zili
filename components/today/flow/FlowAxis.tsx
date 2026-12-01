@@ -84,6 +84,12 @@ const DirIcon = ({ dir, size }: { dir: "above" | "below" | "inline"; size: numbe
  * direğe asılı bayrak. Bayraklar soldan sağa inen bir basamak kurar; aynı
  * dakikadaki olaylar aynı direkte kümelenir (yerleşim `layoutFlags`).
  *
+ * 1 ARALIK 2026 (sahibinin isteği: "burayı da çok daha görsel ve çok daha
+ * iyi hale getirelim"): oluk 8 → 14 piksel (dar düzende 10), ön ve akşam
+ * seansı kendi tonunda, bayrak alanında üç SEANS BÖLGESİ (aşağıda), bayrak
+ * kıl çizgili bir kart, im 30 → 36–40, "şimdi" çizgisi 2 piksel. Ölçüm
+ * FlowAxis.module.css sonunda.
+ *
  * - ÖNEM imin boyu ve dolgusunda (yüksek: dolu ve büyük; düşük: küçük,
  *   çerçeveli), eksendeki ayak noktasında da aynı üç boy.
  * - SONUÇ imin rozetinde: beklentinin üstü/altı yön renginde ok, yönsüz
@@ -207,6 +213,17 @@ export function FlowAxis({ events, domain, offsets, tags, labels, railLabels, no
         {/* Çizim katmanı: oluk, bantlar, saat cetveli, direkler, "şimdi".
             Bilgi listede; bu katman ekran okuyucuya kapalı. */}
         <div className={styles.decor} aria-hidden="true">
+          {/* SEANS BÖLGELERİ (1 Aralık 2026, sahibinin isteği: "çok daha görsel
+              ve çok daha iyi"). Bantlar yalnız 8 piksellik olukta ayrışıyordu;
+              oluğun üstündeki bayrak alanı (1440'ta ~120 piksel) boş bir zemindi
+              ve ön seans ile asıl seans aynı tonda okunuyordu. Şimdi her bant
+              bayrak alanının tepesinden oluğa uzanan bir bölge: ön ve akşam
+              seansı gömük ton, asıl seans mavinin hafif yıkaması (oluktaki
+              mavinin bölgedeki karşılığı). Geniş düzende; dar düzende harita
+              küçük, bölge basılmaz (FlowAxis.module.css → "Bölgeler"). */}
+          {bands.map((band) => (
+            <i key={`zone-${band.key}`} className={styles.zone} data-band={band.key} style={{ left: pct(band.from), width: pct(band.to - band.from) }} />
+          ))}
           {nowAt !== null && (
             <span className={styles.now} style={{ "--now": pct(nowAt) } as CSSProperties} data-beat={Math.floor(nowMs / 60_000) % 2}>
               <b className="numeral">{railLabels.now} {primary(nowMinutes!)}</b>

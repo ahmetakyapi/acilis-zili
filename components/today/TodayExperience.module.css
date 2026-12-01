@@ -378,7 +378,9 @@
 .dashboard [data-home-section] { min-width:0; }
 .dashboard [data-home-section]:empty { display:none; }
 .brief { min-width:0; scroll-margin-top:150px; }
-.brief > section { padding:26px; border-color:var(--primary-faint); border-radius:var(--radius-panel); background:var(--premium-surface); }
+/* Yatay pay token (1 Aralık 2026, globals.css → "PANEL İÇ PAYI"): 26 → 20,
+   bülten metni öteki panellerin hattında (1440'ta x=87 → 81). */
+.brief > section { padding:26px calc(var(--panel-inset) - 1px); border-color:var(--primary-faint); border-radius:var(--radius-panel); background:var(--premium-surface); }
 .brief h2 { font-size:clamp(25px, 2.2vw, 33px); line-height:1.16; letter-spacing:-.035em; max-width:30ch; }
 
 /* ---- Mercek ---- */
@@ -847,7 +849,7 @@
   .dashboard { gap:24px; }
   .dashboard > [data-col] { gap:20px; }
   /* 16 (11 Kasım): kart telefonda ~8 piksel kısalır, satırlar 8 piksel genişler (özet kartının telefon boyu turu, BriefBody). */
-  .brief > section { padding:16px; }
+  .brief > section { padding:16px calc(var(--panel-inset) - 1px); }
   .storySpotlight > .storyLead { padding:6px 12px 18px; }
   .sectionHead { padding:18px 0 0; }
   .storyLead > div { gap:18px; }

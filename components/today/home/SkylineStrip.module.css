@@ -11,7 +11,8 @@
   padding: 14px 16px 12px;
 }
 @media (min-width: 640px) {
-  .panel { padding: 16px 24px 14px; }
+  /* Yatay pay token (1 Aralık 2026, "PANEL İÇ PAYI"). */
+  .panel { padding: 16px calc(var(--panel-inset) - 1px) 14px; }
 }
 
 /* BAŞLIK: solda ad + tarih, sağda endeks yüzdesi, kulvar ve bağlantı.

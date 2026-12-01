@@ -727,10 +727,12 @@
 .stampPrice b { font-weight:600; color:var(--text-body); }
 .stampPrice + .stampEdition { padding-left:12px; border-left:1px solid var(--line); }
 .foldHost { min-width:0; }
+/* Kutusuz başlık ve künyeler kartların metin hattında — 1 Aralık 2026'dan
+   beri her genişlikte (globals.css → "PANEL İÇ PAYI"; 1440'ta x=60 → 81). */
+.boardHeading, .pendingNote, .footHost,
+.stanceHost > section > div:first-child,
+.stanceHost > section > p { padding-inline:var(--panel-inset, 17px); }
 @media (max-width:639px) {
-  .boardHeading, .pendingNote, .footHost,
-  .stanceHost > section > div:first-child,
-  .stanceHost > section > p { padding-inline:var(--panel-inset, 17px); }
   .boardStamp:has(.stampPrice) { display:flex; }
   .boardStamp .stampEdition, .boardStamp .boardNote { display:none; }
   .foldHost { --fold-inset:var(--panel-inset, 17px); }

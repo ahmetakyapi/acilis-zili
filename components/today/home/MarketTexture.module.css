@@ -46,7 +46,9 @@
 /* BANT IZGARA (10 Kasım): başlık, yan yana iki sıralama, altlarında iki uç
    kartı, damga. 640'ın altında tek kolon. Kolon aralığı 40: iki sıralama
    aynı satır hatlarında ama ayrı iki liste olarak okunsun. */
-.band { display:grid; grid-template-columns:minmax(0,1fr); gap:22px; padding:24px 24px 18px; }
+/* Yatay pay token (1 Aralık 2026, "PANEL İÇ PAYI"): 24 → 20, metin
+   panellerin hattında (1440'ta x=85 → 81). */
+.band { display:grid; grid-template-columns:minmax(0,1fr); gap:22px; padding:24px calc(var(--panel-inset) - 1px) 18px; }
 @media (min-width:640px) {
   .band { grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:32px; row-gap:24px; }
   .bandHead, .extremes, .stampRow { grid-column:1 / -1; }
@@ -399,7 +401,7 @@ a.extreme:active { transform:scale(.992); }
 /* Yedek, gerçek kartın boyunda (ölçüm dosyanın sonunda). */
 .extremeSkeleton { height:176px; border-radius:16px; }
 @media (max-width:767px) {
-  .band { gap:18px; padding:18px 16px 16px; }
+  .band { gap:18px; padding:18px calc(var(--panel-inset) - 1px) 16px; }
   .extreme { gap:12px; padding:17px 16px 16px; }
   .extreme::after { left:16px; right:16px; }
   .extremeTitle { font-size:17px; }

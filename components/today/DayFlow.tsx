@@ -137,7 +137,9 @@ function MemberList({ members, scheduledAt, nowMs, labels, openEventId, onEngage
         <span className={styles.memberIdentity}>
           <LogoTile symbol={member.symbol} logoUrl={member.logoUrl} size="sm" />
           <strong>{member.symbol}</strong>
-          <Status event={{ status: member.status, scheduledAt }} nowMs={nowMs} labels={labels} />
+          {/* Tek şirketli olayda durum kartın başlığında zaten yazılı (390'da
+              "Planlandı" üç kez okunuyordu; 1 Aralık 2026): söz ekran okuyucuda. */}
+          <Status event={{ status: member.status, scheduledAt }} nowMs={nowMs} labels={labels} quiet={members.length === 1} />
           {member.filing && <FilingLink filing={member.filing} />}
         </span>
         {/* `detail` varyantı: sütunlar satırın payını PAYLAŞIR (max-content
@@ -557,10 +559,21 @@ function DayFlow({ initial, locale, labels, railLabels, heading, otherHeadings, 
     {events.length > 0 ? <>
       {/* Listenin başlığı ekran okuyucuda; görünen sayı başlığın yanındaki hapta. */}
       <h3 className="sr-only">{labels.events}</h3>
+      {/* SIRADAKİ TEK BLOK (1 Aralık 2026, sahibinin isteği: "burayı da çok
+          daha görsel ve çok daha iyi hale getirelim"). Geri sayım ile
+          "Sıradaki" kimliği iki ayrı adacıktı: sayı solda tek başına, kıl
+          çizginin öbür yanında künye, logo ve ad; aralarındaki ilişki
+          okunmuyordu ve blok panelin zemininde asılı duruyordu. Şimdi tek
+          gömülü yüzey: künye ("Sıradaki") sayının ÜSTÜNDE, cümle "Sıradaki ·
+          3 sa 5 dk kaldı · ~00:00 TR" diye okunur, kimlik sağda (logo 44, ad
+          20/700, sembol ana fontta 700 — mono kalktı, sahibinin sözü:
+          "şirketlerin isminin yazdığı fontu hiç beğenmedim"). Telefonda künye
+          üstte tam satır, altında kimlik solda, sayı sağda. Yerleşim
+          DayFlow.module.css → "SIRADAKİ BLOĞU". */}
       {leadEvent && (
-        <button type="button" className={styles.lead} data-kind={lead.kind} onClick={() => setSelection({ kind: "picked", id: leadEvent.id, tour: false })}>
+        <button type="button" className={styles.lead} data-kind={lead.kind} data-figure={lead.kind === "next" || !!leadEvent.timeEt || undefined} onClick={() => setSelection({ kind: "picked", id: leadEvent.id, tour: false })}>
+          <span className={styles.leadLabel}>{labels.axis.lead[lead.kind === "next" || lead.kind === "live" || lead.kind === "awaiting" || lead.kind === "first" ? lead.kind : "last"]}</span>
           <span className={styles.leadText}>
-            <span className={styles.leadLabel}>{labels.axis.lead[lead.kind === "next" || lead.kind === "live" || lead.kind === "awaiting" || lead.kind === "first" ? lead.kind : "last"]}</span>
             {/* ŞİRKETLER LOGOSU VE ADIYLA (24 Kasım, sahibinin isteği:
                 "Sıradaki kısmını daha görsel yapalım, logosunu adını
                 kullanabiliriz, orası boş hissettiriyor"). "DELL · ADSK"

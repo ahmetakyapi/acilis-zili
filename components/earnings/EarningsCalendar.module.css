@@ -5,7 +5,9 @@
    başlığa değil bir sonraki güne ait gibi duruyordu. Üst 12, alt 8, pay 8:
    1280 ve 390'da 19 piksel, başlık bloğu 81 → 67 (390'da 74 → 60). */
 .dateHeader { margin-bottom:8px; }
-.dateHeader > div { border-top:1px solid var(--line-strong); padding-block:12px 8px; }
+/* Yatay pay 1 Aralık 2026'dan beri her genişlikte token (globals.css →
+   "PANEL İÇ PAYI"); kenar çizgisi kutunun kendisinde, tam genişlik kalır. */
+.dateHeader > div { border-top:1px solid var(--line-strong); padding-block:12px 8px; padding-inline:var(--panel-inset, 17px); }
 /* BÖLÜM BAŞLIĞI BASAMAĞI (14 Kasım, görsel tur; gerekçe EarningsCalendar.tsx
    → "BÖLÜM BAŞLIĞI BASAMAĞI"). 25 sabit → `clamp(25px,2.8vw,36px)`;
    mürekkep degrade kaldı. Ölçüm dosyanın sonunda ("ÖLÇÜM, 14 KASIM"). */
@@ -16,7 +18,7 @@
    hover dili `.panel-hover` (yalnızca kenarlık tonu). Kart düz yüzeyde,
    üzerine gelince yalnızca kenarlığı koyulaşıyor. */
 .heroCard,.miniCard { border-radius:18px; background:var(--premium-surface); transition:border-color .2s var(--ease-brand); }
-.heroCard { padding:24px; }
+.heroCard { padding:24px calc(var(--panel-inset, 17px) - 1px); }
 .miniCard { padding:18px; gap:14px; }
 .miniCard > a:first-child,.heroCard > a:first-child { border-radius:inherit; }
 .miniIdentity { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
@@ -304,11 +306,10 @@
    bölümler (gün başlığı, "Diğer", liste sonu satırı) `--panel-inset`.
    Ölçüm bölüm sonunda. */
 .day { --tile-pad-x:var(--panel-inset, 17px); --tile-bw:0px; }
-@media(min-width:640px) { .day { --tile-pad-x:24px; --tile-bw:1px; } }
+@media(min-width:640px) { .day { --tile-pad-x:calc(var(--panel-inset, 21px) - 1px); --tile-bw:1px; } }
 .miniGrid { --tile-pad-x:18px; --tile-pad-y:16px; --tile-border:var(--line); }
 @media(max-width:639px) {
   .heroCard { padding:calc(var(--panel-inset, 17px) - 1px); }
-  .dateHeader > div { padding-inline:var(--panel-inset, 17px); }
   /* İç pay 17 olunca 390'da "18 Kasım Çarşamba" + rozet + "91 Şirket" tek
      satıra sığmadı (333 > 320) ve sayaç tek başına sağ alta düştü; öteki
      günler tek satırdı. Telefonda her gün aynı iki satır: tarih, altında

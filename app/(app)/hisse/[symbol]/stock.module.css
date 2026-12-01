@@ -332,7 +332,7 @@
     sütun Beklenti Karnesi'ydi; karne Geçmiş Bilançolar'daki eşinin
     tekrarı olduğu için kalktı (gerekçe UpcomingEarnings.tsx). Sol sütun
     tarih + eylemler, sağ sütun iki beklenti. */
- .chapter .upcomingPanel { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:4px 28px; padding:20px 24px; }
+ .chapter .upcomingPanel { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:4px 28px; padding:20px calc(var(--panel-inset) - 1px); } /* yatay pay token, 1 Aralık 2026 */
  .chapter .eventKicker { grid-column:1; grid-row:1; justify-content:flex-start; }
  .chapter .eventKicker svg { width:16px; height:16px; }
  .chapter .earningsDate { grid-column:1; grid-row:2; margin-top:6px; font-size:22px; }

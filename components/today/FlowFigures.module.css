@@ -11,7 +11,7 @@
 .figures { display:grid; grid-auto-flow:column; grid-auto-columns:max-content; grid-template-rows:auto auto auto; column-gap:18px; min-width:0; margin:0; }
 .figure { display:grid; grid-row:1 / span 3; grid-template-rows:subgrid; row-gap:2px; min-width:0; padding-left:12px; border-left:1px solid var(--line); }
 .figure[data-released] { border-left:2px solid var(--primary); }
-.figure dt { align-self:end; color:var(--text-muted); font-size:12px; line-height:1.35; }
+.figure dt { align-self:end; color:var(--text-muted); font-size:13px; line-height:1.35; }
 .figure dd { margin:0; }
 
 /* Birim sayıdan KOPMAZ: "54,2 Mr $" tek parça (CLAUDE.md "ölçü ızgarası").
@@ -23,16 +23,27 @@
 .figure:not([data-released]) .value b { color:var(--text-body); font-weight:600; }
 
 /* Sürpriz rengi yalnızca yönden; eşitse nötr. */
-.surprise { color:var(--text-muted); font-size:13px; font-weight:700; letter-spacing:-.01em; white-space:nowrap; }
+.surprise { color:var(--text-muted); font-size:14px; font-weight:700; letter-spacing:-.01em; white-space:nowrap; }
 .surprise[data-dir="beat"] { color:var(--up); }
 .surprise[data-dir="miss"] { color:var(--down); }
 
-.foot { color:var(--text-muted); font-size:12px; line-height:1.35; }
+.foot { color:var(--text-muted); font-size:13px; line-height:1.35; }
 .foot span { color:var(--text-body); font-weight:600; white-space:nowrap; }
 
-/* Sonuç panelindeki şirket satırı: sayılar bir kademe küçük (16), satırın
-   geri kalanıyla aynı ölçek. */
-.figures[data-variant="detail"] .value b { font-size:16px; }
+/* Sonuç panelindeki şirket satırı — DİSPLAY SAYI (1 Aralık 2026, sahibinin
+   isteği: "çok daha görsel ve çok daha iyi"). 28 Ekim'de ad ile değer aynı
+   satıra alınmış, değer 16 puntoya inmişti (kart kutusu 66 piksel): kutu
+   içinde kutu ve küçük sayılar okunmuyordu. Kutu kalktı (DayFlow.module.css
+   → `.tlMemberRow`); ad üstte 13 puntoda okunur, değer altında 24/700,
+   −0,03em (ortak ölçü "display sayı"); beklenti künyesi altta. Satır 1440'ta
+   ~76 piksel: kutunun iç payı (8+8) ve ara (4) düştüğü için toplam boy
+   yaklaşık aynı kaldı (ölçüm DayFlow.module.css sonunda). */
+.figures[data-variant="detail"] { column-gap:24px; }
+.figures[data-variant="detail"] .figure { padding-left:14px; }
+.figures[data-variant="detail"] dt { font-size:14px; }
+.figures[data-variant="detail"] .value b { font-size:24px; font-weight:700; line-height:1.15; }
+.figures[data-variant="detail"] .figure:not([data-released]) .value b { color:var(--text-strong); }
+.figures[data-variant="detail"] .surprise { font-size:15px; }
 /* Detay sütunları KOLONU PAYLAŞIR, max-content DEĞİL (14 Ekim, ölçüldü):
    ana sayfanın akış panelinde dört şirketli bilanço kartında
    "1,08 $ −%7,0 / Beklenti 1,16 $" ikilisi max-content ile kolonun
@@ -42,17 +53,10 @@
    sürpriz gerekirse sayının altına iniyor (`.value` zaten `flex-wrap`);
    alt ızgara iki sütunun satırlarını aynı hatta tutmaya devam ediyor. */
 .figures[data-variant="detail"] { grid-auto-columns:minmax(0,1fr); }
-/* DETAYDA AD DEĞERİN SATIRINDA (28 Ekim, kompakt tur; sahibinin isteği:
-   "çok alan kaplıyor"). Üç kat (ad / değer / beklenti) şirket kartını 94
-   piksele çıkarıyordu; ad ile değer yan yana iki kat. Telefonda sütun
-   (~130 piksel) ikisini taşımıyor: orada üç kat kalıyor (aşağıda). */
-@media (min-width:768px) {
-  .figures[data-variant="detail"] { grid-template-rows:auto auto; }
-  .figures[data-variant="detail"] .figure { grid-row:1 / span 2; grid-template-columns:auto minmax(0,1fr); align-items:baseline; column-gap:8px; }
-  .figures[data-variant="detail"] .figure dt { grid-row:1; align-self:baseline; }
-  .figures[data-variant="detail"] .value { grid-row:1; grid-column:2; }
-  .figures[data-variant="detail"] .foot { grid-row:2; grid-column:1 / -1; }
-}
+/* DETAYDA AD DEĞERİN SATIRINDAYDI (28 Ekim, kompakt tur; sahibinin isteği:
+   "çok alan kaplıyor"). 1 Aralık 2026'da geri üç kata döndü: kart kutusu
+   kalkınca kazanılan pay, adı değerin üstüne almaya yetti (yukarıda);
+   16 puntoluk sayı ile ad aynı satırda sayıyı künye gibi okutuyordu. */
 
 @media (max-width:767px) {
   /* Telefonda ölçüler adın altında, satırın kalan genişliğini ikiye bölüyor
@@ -64,7 +68,16 @@
   .value b { font-size:16px; }
   /* Sürpriz sayının yanında kalsın: 130 piksellik sütunda "92,3 Mr $" ile
      "−%0,2" 16 puntoda sığmıyor, yüzde alt satıra iniyordu (390, ölçüldü). */
-  .figures[data-variant="detail"] .value b { font-size:15px; }
-  .figures[data-variant="detail"] .surprise { font-size:12px; }
+  .figures[data-variant="detail"] .value b { font-size:20px; }
+  .figures[data-variant="detail"] .surprise { font-size:13px; }
+  .figures[data-variant="detail"] dt { font-size:13px; }
   .figures[data-variant="detail"] .value { gap:0 5px; }
+  .figures[data-variant="detail"] { column-gap:12px; }
+  .figures[data-variant="detail"] .figure { padding-left:10px; }
+}
+
+/* 380'in altında detay sayısı 20 → 17 (1 Aralık 2026): 360'ta dar kapta
+   "3,22 Mr $" sütunundan 15 piksel taşıyordu (ölçüldü). */
+@media (max-width:379px) {
+  .figures[data-variant="detail"] .value b { font-size:17px; }
 }
