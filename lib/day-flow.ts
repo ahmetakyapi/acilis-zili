@@ -17,6 +17,11 @@ export type FlowMember = {
       imindeki logonun boyu ve çok şirketli pencerede imde duran şirket
       bundan (`capTier`, `leadMember`; lib/flow-axis.ts). */
   marketCap: number | null;
+  /** Şirketin alt sektörü, ekranın dilinde ("Yarı İletkenler"); yoksa GICS
+      sektörü. Az olaylı günün öne çıkan kartı okur (DayFlow → "AZ OLAYLI
+      GÜN", 1 Aralık 2026). Zaten yüklü künyeden (`getSymbolNames`); yeni
+      sorgu yok. */
+  industry?: string;
   status: FlowStatus;
   href: string;
   eps?: string;
@@ -88,6 +93,11 @@ export type DayFlowSnapshot = {
   /** Akışın 50 milyar dolar eşiğiyle göstermediği bugünkü bilanço sayısı.
       Boş akış bunu bilmeden "açıklama yok" diyemez (bkz. day-flow-data). */
   hiddenEarnings: number;
+  /** "Piyasa Değeri" sözcüğü — öne çıkan kartın ölçüsünün adı (1 Aralık
+      2026). Akışın kendi sözlük ad alanında (`dayFlow`) karşılığı yok ve o
+      dosya bu turda ortak; sunucu `market.marketCap`ı buraya koyuyor. Yoksa
+      (eski görüntü) ölçü basılmaz. */
+  capLabel?: string;
   /** Bugünün ET tarihi — `dateEt` bundan farklıysa akış başka bir günü gösteriyor. */
   today: string;
   /** Okların gideceği önceki/sonraki işlem günü; pencere dışındaysa `null`. */

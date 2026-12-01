@@ -401,3 +401,9 @@
      25 / 15), hepsi `transform` / `clip-path` / `scale` / nabzın
      `opacity`si, sonsuz döngü 0; `reducedMotion: "reduce"` altında 0.
      Bölgeler durağan: yeni animasyon ve keyframes yok. */
+
+/* AZ OLAYLI GÜN (1 Aralık 2026; gerekçe FlowAxis.tsx → `spotlit`). Saatsiz
+   olay üstteki yan kartta "Saat Belirtilmedi" künyesiyle tam yazılı; tepside
+   ikinci kez çip olarak durmaz. Yan karta basınca açılır ve ayrıntısıyla
+   tepsiye iner. Önce: 1440'ta eksenin altında 48 piksellik tek çip satırı. */
+.events[data-spotlit] .item[data-loose]:not([data-open]) { display:none; }

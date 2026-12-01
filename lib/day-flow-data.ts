@@ -14,6 +14,7 @@ import { shortCompanyName } from "./seo-titles";
 import { formatEventValue, formatMoneyCompact, formatPercent, formatPrice } from "./utils";
 import { epsSurprise, revenueSurprise, type Surprise } from "./earnings-week";
 import { flowDeviation } from "./release-deviation";
+import { industryLabel, sectorLabel } from "./sectors";
 import { inDayFlow } from "./earnings-today-split";
 import { getEarningsCalendar } from "./providers/finnhub";
 import { getReleasedObservation } from "./providers/fred";
@@ -216,6 +217,8 @@ export async function loadDayFlow(locale: Locale, userId?: string, requestedDate
       name: shortCompanyName(info?.name) || undefined,
       /* Zaten yüklü künyeden (`meta`); yeni sorgu yok. */
       marketCap: info?.marketCap ?? null,
+      /* "N/A" sağlayıcının boş değeri: "Belirtilmemiş" yazmaktansa GICS sektörü. */
+      industry: (info?.industry && info.industry !== "N/A" ? industryLabel(info.industry, locale) : null) || sectorLabel(info?.sector, locale) || undefined,
       /* Bildirim yatırıldıysa sonuç açıklanmıştır — rakam henüz gelmemiş olsa da. */
       status: earningsStatus(eps, revenue, !!analysis) === "scheduled" && filings.get(row.symbol) ? "released" : earningsStatus(eps, revenue, !!analysis),
       href: withLocale(analysis ? analysisHref(row.symbol, analysis.period) : `/hisse/${row.symbol}`, locale),
@@ -283,6 +286,7 @@ export async function loadDayFlow(locale: Locale, userId?: string, requestedDate
     offsets: displayOffsets(date, locale), tags: zoneTag(locale), pollAfterMs: 30_000,
     sourceDelayed: !!provider && !provider.ok,
     hiddenEarnings,
+    capLabel: t.market.marketCap,
   };
 }
 

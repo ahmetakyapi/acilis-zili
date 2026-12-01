@@ -28,12 +28,21 @@ type Labels = Dictionary["dayFlow"];
  * nötr. Beklenti bir sentin altındaysa yüzde yok, yön kelimeyle yazılıyor
  * (gerekçe `epsSurprise`).
  */
-export function FlowFigures({ member, labels, variant = "row" }: { member: FlowMember; labels: Labels; variant?: "row" | "detail" }) {
+export function FlowFigures({ member, labels, variant = "row", extra = [] }: {
+  member: FlowMember;
+  labels: Labels;
+  /** `feature`: az olaylı günün öne çıkan kartı (1 Aralık 2026) — display
+      sayı, sütunlar sığdığı kadar yan yana, sarınca satırlar yine aynı hatta. */
+  variant?: "row" | "detail" | "feature";
+  /** Gelir ve EPS'nin yanına aynı ızgarada eklenen düz ölçüler (öne çıkan
+      kartta piyasa değeri). Değeri olmayan geçilmez. */
+  extra?: { key: string; name: string; value: string }[];
+}) {
   const figures = [
     { key: "revenue", name: labels.revenue, estimateName: labels.revenueEstimate, actual: member.revenue, estimate: member.revenueEstimate, surprise: member.revenueSurprise },
     { key: "eps", name: labels.eps, estimateName: labels.epsEstimate, actual: member.eps, estimate: member.epsEstimate, surprise: member.epsSurprise },
   ].filter((figure) => figure.actual || figure.estimate);
-  if (!figures.length) return null;
+  if (!figures.length && !extra.length) return null;
   return (
     <dl className={styles.figures} data-variant={variant}>
       {figures.map((figure) => (
@@ -48,6 +57,12 @@ export function FlowFigures({ member, labels, variant = "row" }: { member: FlowM
               {labels.forecast} <span className="numeral">{figure.estimate}</span>
             </dd>
           )}
+        </div>
+      ))}
+      {extra.map((figure) => (
+        <div key={figure.key} className={styles.figure} data-fig data-plain>
+          <dt>{figure.name}</dt>
+          <dd className={styles.value} data-fig-value><b className="numeral">{figure.value}</b></dd>
         </div>
       ))}
     </dl>
