@@ -4,7 +4,7 @@
    seviyeler altta: en yakın seviye birkaç yüzde içinde olduğunda iki
    etiket aynı hatta çakışmıyor. */
 .scale { display:grid; gap:6px; min-width:0; }
-.caption { font-size:12px; font-weight:700; line-height:1.3; color:var(--text-muted); }
+.caption { font-size:13px; font-weight:700; line-height:1.3; color:var(--text-muted); }
 .axis { position:relative; height:96px; container-type:inline-size; }
 /* 10 Kasım (gece), ATLAS DİLİ (gerekçe LevelScale.tsx): kulvar, çubuk ve
    çentik ortak sınıflarda (`value-lane`, `value-bar`, `value-notch`;
@@ -20,7 +20,7 @@
 .now { position:absolute; top:-8.5px; width:4px; height:22px; margin-left:-2px; border-radius:2px; background:var(--text-strong); box-shadow:0 0 0 2px var(--premium-surface); }
 .mark { position:absolute; top:0; bottom:0; width:0; }
 .label { position:absolute; top:57px; left:0; display:grid; justify-items:center; gap:2px; text-align:center; white-space:nowrap; translate:calc(-50% + var(--shift, 0cqw)) 0; }
-.label small { font-size:12px; font-weight:600; line-height:1.2; color:var(--text-muted); }
+.label small { font-size:13px; font-weight:600; line-height:1.2; color:var(--text-muted); }
 .label b { font-size:13.5px; font-weight:700; line-height:1.2; letter-spacing:-.01em; color:var(--text-strong); }
 .mark[data-kind="target"] .label small { color:var(--up); }
 .mark[data-kind="sellLevel"] .label small, .mark[data-kind="stop"] .label small { color:var(--down); }

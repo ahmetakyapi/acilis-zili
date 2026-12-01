@@ -65,7 +65,7 @@ export async function NavLead({ symbol, locale }: { symbol: string; locale: Loca
       <span className={cn("numeral", styles.navLeadSymbol)}>{symbol}</span>
       {quote.ok && (
         <>
-          <span className="numeral text-[13px] font-semibold text-strong">
+          <span className="numeral text-[14px] font-semibold text-strong">
             {formatPrice(quote.data.price, locale, { currency: true })}
           </span>
           <ChangePill changePct={quote.data.changePct} locale={locale} size="sm" className={styles.navLeadPill} />

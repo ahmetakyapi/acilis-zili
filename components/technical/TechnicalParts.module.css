@@ -17,13 +17,13 @@
    türlü kural eşleşmez. Bölünmenin ölçümü: `StockTechnicalCard.module.css`
    başında. */
 
-.change { display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border:1px solid currentColor; border-radius:var(--radius-sm); font-size:12px; font-weight:700; white-space:nowrap; }
+.change { display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border:1px solid currentColor; border-radius:var(--radius-sm); font-size:13px; font-weight:700; white-space:nowrap; }
 
 .quoteGrid > .plan { grid-area:plan; align-self:center; }
 
 /* Plan konumu: fiyatın alım planına göre yeri, tek kısa etiket. Ton
    anlamdan: bölgede yükseliş, stop altında düşüş, dışında nötr. */
-.plan { display:inline-flex; align-self:flex-start; align-items:center; gap:6px; padding:3px 10px; border-radius:var(--radius-sm); font-size:12px; font-weight:700; letter-spacing:.01em; }
+.plan { display:inline-flex; align-self:flex-start; align-items:center; gap:6px; padding:3px 10px; border-radius:var(--radius-sm); font-size:13px; font-weight:700; letter-spacing:.01em; }
 
 /* Konum rozeti (25 Ekim): "Bölgenin %2,3 Üstünde" bir uzaklık; zemini
    markanın yumuşak mavisi, yazısı mürekkep — doygun etkileşim mavisi sayı
@@ -35,7 +35,7 @@
 
 .plan[data-kind="belowStop"] { background:var(--down-wash); color:var(--down); }
 
-.quoteGrid > .plan { padding:3px 8px; font-size:12px; }
+.quoteGrid > .plan { padding:3px 8px; font-size:13px; }
 
 .stancePill { display:inline-flex; align-items:center; padding:9px 22px; border-radius:999px; font-size:clamp(19px,1.7vw,22px); font-weight:700; letter-spacing:.07em; line-height:1.1; }
 
@@ -48,10 +48,10 @@
    kartı, bilanço ve risk kartları). Yan kenar tek tutarsız yerdi; bölüm de
    artık kutusuz (aşağıda "AÇIK BÖLÜM"), tonu başlığın önündeki kısa şerit
    taşıyor (`.stanceGuide[data-tone] .sectionTitle::before`). */
-.stanceGuideLink { display:inline-flex; align-items:center; gap:4px; font-size:13px; font-weight:600; color:var(--primary); }
+.stanceGuideLink { display:inline-flex; align-items:center; gap:4px; font-size:14px; font-weight:600; color:var(--primary); }
 
 .stanceGuideLink:hover { color:var(--primary-hover); }
 
-.stancePill { display:inline-flex; width:max-content; align-items:center; padding:2px 10px; border-radius:999px; font-size:12px; font-weight:700; letter-spacing:.04em; }
+.stancePill { display:inline-flex; width:max-content; align-items:center; padding:2px 10px; border-radius:999px; font-size:13px; font-weight:700; letter-spacing:.04em; }
 
 .stanceOthers li .stancePill { justify-content:center; width:100%; }

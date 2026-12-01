@@ -15,6 +15,7 @@ import { MastheadNav, type ChangelogNavLabels, type MastheadMoreItem, type Masth
 import type { MoreGroup } from "./nav-items";
 import { RouteProgress } from "./RouteProgress";
 import { NAV_ITEMS, isActive } from "./nav-items";
+import shell from "./AppShell.module.css";
 
 /** Alt çubukta "Piyasa" sekmesini yakan ekranlar. */
 const MARKET_FAMILY = ["/hisse", "/sirketler", "/teknik-analiz", "/temalar", "/karsilastir", "/makro", "/yatirimcilar"] as const;
@@ -236,7 +237,9 @@ export function AppShell({
            Sekmeler başlığın tam boyunu kaplıyor ki konum işareti
            hairline'ın üstüne otursun. Üst güvenli alan masaüstünde 0 döner,
            tablette tam ekran (standalone) açıldığında değil. */}
-      <header className="premium-masthead chrome sticky top-0 z-30 hidden min-h-[var(--app-bar-h)] border-b pt-[env(safe-area-inset-top)] lg:flex">
+      {/* Kaydırınca yoğunlaşma (1 Aralık 2026): `shell.masthead`, gerekçe
+          AppShell.module.css başında. Boy değişmez. */}
+      <header className={cn("premium-masthead chrome sticky top-0 z-30 hidden min-h-[var(--app-bar-h)] border-b pt-[env(safe-area-inset-top)] lg:flex", shell.masthead)}>
         <div
           className={cn(
             CONTENT_FRAME,
@@ -291,11 +294,15 @@ export function AppShell({
              dört piksel daha ferahlık. */
           "premium-masthead app-bar chrome sticky top-0 z-30 flex items-center gap-2.5 border-b pb-2.5 pt-[calc(env(safe-area-inset-top)+14px)] lg:hidden",
           SAFE_X_18,
+          shell.masthead,
         )}
       >
+        {/* DOKUNMA HEDEFİ 44 (1 Aralık 2026). `-my-1 py-1` bağlantıyı 34
+            piksel bırakıyordu (ölçüldü 390: 124×34); `min-h-11` + eksi
+            dikey pay görünen başlığı aynı boyda tutuyor (çubuk 69). */}
         <Link
           href={L("/")}
-          className="masthead-brand -my-1 flex items-center gap-2.5 py-1"
+          className="masthead-brand -my-[5px] flex min-h-11 items-center gap-2.5"
           aria-label={labels.brandName}
         >
           <BellMark size={36} />
@@ -371,6 +378,10 @@ export function AppShell({
              KABI: yalnız `nav` gizlenince boş ızgara 40 piksellik aralık
              bırakıyordu. */
           barePath === "/menu" && "[&_[data-footer-dir]]:hidden",
+          /* Ana sayfa kaynak satırını kendi dibinde basıyor (aynı anahtar,
+             `today.sourceLine`); alt bilgideki kopyası orada gizli
+             (1 Aralık 2026, SiteFooter.tsx → "VERİ KAYNAKLARI"). */
+          barePath === "/" && "[&_[data-footer-sources]]:hidden",
         )}
       >
         {footer}

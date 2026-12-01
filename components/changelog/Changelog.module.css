@@ -84,7 +84,7 @@
 }
 .latestBadge {
   display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: var(--radius-xs);
-  background: var(--primary-wash); color: var(--primary-ink); font-size: 12px; font-weight: 700;
+  background: var(--primary-wash); color: var(--primary-ink); font-size: 13px; font-weight: 700;
 }
 .digestSummary {
   max-width: 68ch; margin-top: 4px;
@@ -158,7 +158,7 @@ a.card:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px
 .cardTop { display: flex; align-items: center; gap: 8px; min-width: 0; padding-right: 22px; margin-bottom: 2px; }
 .cardKind {
   flex: none; display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 999px;
-  background: var(--kw); color: var(--ki); font-size: 12px; font-weight: 700;
+  background: var(--kw); color: var(--ki); font-size: 13px; font-weight: 700;
 }
 .cardScreen {
   display: inline-flex; align-items: center; gap: 6px; min-width: 0;
@@ -273,7 +273,7 @@ a.weekLink:hover .weekValue { color: var(--text-strong); }
 @media (max-width: 39.99rem) {
   .flowStage { padding: 2px 16px 12px; }
   .flowPlot { --plot-h: 120px; --top: 20px; --scale-w: 26px; }
-  .weekValue { font-size: 12px; letter-spacing: -.02em; }
+  .weekValue { font-size: 13px; letter-spacing: -.02em; }
   .flowLegend { padding-inline: 16px; }
   .gridUnit, .weekOf { display: none; }
   .weekNow { display: none; }
@@ -313,7 +313,7 @@ a.tile:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px
 .tileName { font-size: var(--text-base); line-height: 17px; font-weight: 700; color: var(--text-strong); }
 .tileTrack { display: block; height: 5px; margin-top: auto; border-radius: 999px; background: var(--line-soft); overflow: hidden; }
 .tileFill { display: flex; gap: 1px; width: calc(var(--w, 0) * 100%); height: 100%; border-radius: inherit; overflow: hidden; }
-.tileLast { min-width: 0; font-size: 12px; line-height: 14px; font-weight: 600; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tileLast { min-width: 0; font-size: 13px; line-height: 14px; font-weight: 600; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 39.99rem) {
   .screenGrid { padding-inline: 16px; gap: 6px; }
   .tile { padding: 10px 10px 9px; gap: 6px; }
@@ -361,7 +361,7 @@ a.tile:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px
 .dayWhen { display: grid; justify-items: end; align-content: start; gap: 2px; padding-right: 2px; }
 .dayNum { font-size: 26px; line-height: 26px; font-weight: 700; letter-spacing: -.03em; color: var(--text-strong); white-space: nowrap; }
 .dayNum[data-range] { font-size: 22px; }
-.dayWeek { display: grid; justify-items: end; font-size: 12px; line-height: 14px; color: var(--text-muted); text-align: right; }
+.dayWeek { display: grid; justify-items: end; font-size: 13px; line-height: 14px; color: var(--text-muted); text-align: right; }
 .dayMonth { font-weight: 700; color: var(--text-body); text-transform: none; }
 /* Çizgi: tarih sütunu ile gün arasındaki oluğun ortasında; ilk günde
    düğümden başlar, son günde düğümde biter. */
@@ -403,7 +403,7 @@ a.tile:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px
 .tTitle { font-weight: 700; color: var(--text-strong); }
 .tBody { margin-top: 2px; font-size: var(--text-base); line-height: 19px; color: var(--text-body); }
 .tMeta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; margin-top: 4px; }
-.tScreen { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; font-size: 12px; line-height: 14px; font-weight: 600; color: var(--text-muted); }
+.tScreen { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; font-size: 13px; line-height: 14px; font-weight: 600; color: var(--text-muted); }
 .tTry {
   display: inline-flex; align-items: center; gap: 4px; min-height: 24px;
   font-size: var(--text-small); font-weight: 600; color: var(--primary-ink);
@@ -435,7 +435,7 @@ a.tile:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px
   flex: none; display: inline-flex; align-items: center;
   height: 18px; padding: 0 6px; border-radius: var(--radius-xs);
   background: var(--primary-wash); color: var(--primary-ink);
-  font-size: 12px; line-height: 1; font-weight: 700; white-space: nowrap;
+  font-size: 13px; line-height: 1; font-weight: 700; white-space: nowrap;
 }
 .badgeDot {
   position: absolute; width: 6px; height: 6px; border-radius: 999px;

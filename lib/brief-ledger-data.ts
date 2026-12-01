@@ -67,7 +67,9 @@ const SERIES = {
  * tek eksik sembol yalnız düşer (6 Kasım, inceleme — endeks ve hisse
  * barları ayrı istekte, gerekçe `getBriefLedger`). v2: argüman eklendi;
  * dönen şekil aynı ama anahtar sürümü yine artırıldı (CLAUDE.md
- * "Önbellek dağıtımlar arası ORTAK").
+ * "Önbellek dağıtımlar arası ORTAK"). v3 (1 Aralık 2026): günlük harekete
+ * seansın aralığı (`range`) eklendi — dönen ŞEKİL değişti, eski kayıt
+ * aralıksız kalmasın.
  */
 const loadMoves = unstable_cache(
   async function loadMoves(symbolsKey: string, windowJson: string, retryable: boolean, anchored: boolean) {
@@ -94,7 +96,7 @@ const loadMoves = unstable_cache(
     }
     return { moves, fetchedAt: result.fetchedAt.toISOString() };
   },
-  ["brief-ledger-moves-v2"],
+  ["brief-ledger-moves-v3"],
   { revalidate: LEDGER_REVALIDATE_SECONDS },
 );
 

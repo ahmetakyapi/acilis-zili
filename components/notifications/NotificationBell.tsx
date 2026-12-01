@@ -108,16 +108,28 @@ export function NotificationBell({
       prefetch={false}
       aria-label={aria}
       title={aria}
+      /* ARAMA VE HESABIN ÜÇÜNCÜSÜ (1 Aralık 2026; sahibinin sözü: "bildirim
+         ve avatar dengeli", başlık turu). Zil 36 piksellik kenarsız bir
+         daireydi; yanındaki arama ve hesap 44/40 piksel, saç teli kenarlı
+         eşleşen bir çiftti (globals.css → "ARAMA VE HESAP") ve zil aralarında
+         küçük, yüzen bir ikon gibi duruyordu; rozet de çemberin dışına
+         taşıp avatara biniyordu (390 ekran görüntüsü). Şimdi aynı ölçü
+         (telefonda 44, masaüstünde 40), aynı kenar ve yüzey; rozet çemberin
+         sağ üst omzunda, halkası başlığın yüzeyinde. Genişlik bütçesi:
+         masaüstünde +4 piksel (36 → 40); oturumlu 1280 TR'de şerit payı
+         16 → 12, hiçbir sekme inmiyor (ölçüldü, nav-items.ts tablosu). */
       className={cn(
-        "tap-44 relative inline-flex size-9 items-center justify-center rounded-full transition-colors",
-        count > 0 ? "text-primary-ink hover:bg-primary-wash" : "text-muted hover:bg-surface-elevated hover:text-strong",
+        "relative inline-flex size-11 items-center justify-center rounded-full border border-line bg-(--premium-surface) shadow-[inset_0_1px_var(--premium-highlight)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--line-focus) lg:size-10",
+        count > 0
+          ? "text-primary-ink hover:border-primary-faint hover:bg-primary-tint"
+          : "text-muted hover:border-primary-faint hover:bg-primary-tint hover:text-strong",
       )}
     >
-      <Bell size={19} weight={count > 0 ? "fill" : "duotone"} aria-hidden />
+      <Bell size={18} weight={count > 0 ? "fill" : "duotone"} aria-hidden />
       {count > 0 && (
         <span
           aria-hidden
-          className="absolute -right-0.5 -top-0.5 inline-flex min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[12px] font-bold leading-[18px] text-on-primary ring-2 ring-(--page-bg)"
+          className="absolute -right-1 -top-1 inline-flex min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[12px] font-bold leading-[18px] text-on-primary ring-2 ring-(--premium-surface)"
         >
           {count > 9 ? "9+" : count}
         </span>

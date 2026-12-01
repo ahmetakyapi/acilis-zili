@@ -12,14 +12,14 @@
 .fill[data-tone="down"] { background:var(--down); }
 .fill[data-tone="primary"] { background:var(--primary); }
 .tick { position:absolute; bottom:2px; width:2px; height:13px; margin-left:-1px; border-radius:1px; background:var(--line-strong); }
-.tick small { position:absolute; bottom:calc(100% + 3px); left:50%; font-size:12px; font-weight:600; line-height:1; color:var(--text-muted); white-space:nowrap; translate:-50% 0; }
+.tick small { position:absolute; bottom:calc(100% + 3px); left:50%; font-size:13px; font-weight:600; line-height:1; color:var(--text-muted); white-space:nowrap; translate:-50% 0; }
 .tick[data-align="end"] small { translate:-100% 0; left:100%; }
 .tick[data-align="start"] small { translate:0 0; left:0; }
 .dot { position:absolute; bottom:3px; width:11px; height:11px; margin-left:-5.5px; border:2px solid var(--surface-solid); border-radius:50%; background:var(--text-strong); }
 
 .volume { display:flex; align-items:flex-end; gap:8px; min-width:0; }
 .volume .linear { flex:1; }
-.volume b { padding-bottom:3px; font-size:13px; font-weight:700; line-height:1; color:var(--text-strong); white-space:nowrap; }
+.volume b { padding-bottom:3px; font-size:14px; font-weight:700; line-height:1; color:var(--text-strong); white-space:nowrap; }
 
 .rsi { display:block; width:84px; height:auto; overflow:visible; }
 .rsiLane, .rsiZone, .rsiValue { fill:none; stroke-width:6; }

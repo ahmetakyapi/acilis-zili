@@ -52,7 +52,7 @@
 .capShared > span { display:grid; grid-template-columns:auto 5.6ch; justify-content:end; gap:10px; }
 .capShared > span > a { justify-self:end; }
 .shareHead { color:var(--text-muted); font-weight:400; text-align:right; }
-.contribution { color:var(--text-body); font-size:14px; }
+.contribution { color:var(--text-body); font-size:15px; }
 
 /* ---- Telefon (<640): ilk ekran kuralı ----
    Şirket sabit (ortak parça, 136 piksel); Değişim ve Fiyat kaydırmadan, sağ
@@ -68,7 +68,7 @@
   .cap, .cap[data-share] { display:block; }
   .cap > :nth-child(2) { display:none; }
   .table [data-slot="a"] .cap > :first-child { font-size:16px; font-weight:700; line-height:21px; }
-  .table [data-slot="b"] .cap > :first-child { color:var(--text-body); font-size:14px; line-height:18px; }
+  .table [data-slot="b"] .cap > :first-child { color:var(--text-body); font-size:15px; line-height:18px; }
   .table [data-slot="a"].contribution { color:var(--text-strong); font-size:16px; font-weight:700; }
 }
 
@@ -270,8 +270,8 @@
    -------------------------------------------------------------------------- */
 /* Pay: basıldığı tek sıralamada (piyasa değeri) gövde mürekkebi, 13 piksel
    (önce 11–12, soluk). */
-.cap[data-share] > :nth-child(2) { color:var(--text-body); font-size:13px; font-weight:600; }
-.shareHead { font-size:12px; }
+.cap[data-share] > :nth-child(2) { color:var(--text-body); font-size:14px; font-weight:600; }
+.shareHead { font-size:13px; }
 /* Damga panelin dibinde, künyelerle aynı bant dolgusunda. */
 .stamp { padding:10px 16px 12px; border-top:1px solid var(--line-soft); }
 @media(min-width:640px) { .stamp { padding-inline:20px; } }

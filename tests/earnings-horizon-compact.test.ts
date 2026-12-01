@@ -4,6 +4,8 @@ import {
   BIG_TILE_SCALE,
   capCell,
   CELL_MAX_SLOTS,
+  balancedShape,
+  dayResult,
   horizonShape,
   shapeSlots,
   karneSlots,
@@ -94,4 +96,19 @@ test("haftanın şekli: sütunlar günün ihtiyacı kadar, karosuz gün sütun a
   assert.equal(shapeSlots(4, 2, "amc"), 8);
   assert.equal(shapeSlots(4, 2, "other"), 4);
   assert.equal(shapeSlots(0, 1, "bmo"), 1);
+});
+
+test("dengeli şekil: her gün eşit sütun, kalabalık pencerede iki sıra, karosuz haftada 0", () => {
+  const need = (bmo: number, amc: number, other = 0) => ({ bmo, amc, other });
+  assert.deepEqual(balancedShape([need(3, 2), need(1, 0), need(0, 0), need(0, 1), need(0, 0)]), { columns: [3, 3, 3, 3, 3], rows: 1 });
+  assert.deepEqual(balancedShape([need(4, 2), need(1, 0), need(0, 0)]), { columns: [3, 3, 3], rows: 2 });
+  /* Saati belirsiz tek sıra kalır: ihtiyacı sırayı aşsa da iki sıra açmaz. */
+  assert.deepEqual(balancedShape([need(0, 0, 5), need(1, 0)]), { columns: [3, 3], rows: 1 });
+  assert.deepEqual(balancedShape([need(0, 0), need(0, 0)]), { columns: [0, 0], rows: 1 });
+  assert.deepEqual(balancedShape([need(5, 1)], 4), { columns: [4], rows: 2 });
+});
+
+test("günün sonucu: yalnız açıklananlar sayılır", () => {
+  assert.deepEqual(dayResult(["beat", "miss", null, "beat", "inline"]), { beat: 2, miss: 1, inline: 1, reported: 4 });
+  assert.deepEqual(dayResult([null, undefined]), { beat: 0, miss: 0, inline: 0, reported: 0 });
 });

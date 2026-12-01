@@ -1,5 +1,6 @@
-/* Son Bilanço Analizleri — satırın ölçü hücreleri.
-   Gerekçe LatestAnalyses.tsx → "ÜÇ ÖLÇÜ, KARTLA AYNI SIRA".
+/* Son Bilanço Analizleri — öne çıkan kart ve satırlar.
+   Gerekçe LatestAnalyses.tsx → "ÜÇ ÖLÇÜ, KARTLA AYNI SIRA", "ÖNE ÇIKAN
+   KART", "SÜTUN BAŞINA TEK EKSEN".
 
    KAÇ ÖLÇÜ SIĞIYORSA O KADAR — PANELİN ENİNE GÖRE. Panel ana kolonda;
    kolonun eni ekrana değil ızgaraya bağlı (1440'ta ~946, 1024'te ~560,
@@ -8,55 +9,222 @@
    komşu hücrenin "İlk Tepki" künyesine biniyordu (1440, ölçüldü).
    Ölçüm (sahte veri, eksik ölçülü satırlar dahil, iki tema): 1440'ta üç
    hücrenin solu her satırda 443 / 595 / 747, hap 895–985, satır 63 piksel
-   (değişmedi); 390'da hücre yok, hap 265–355; yatay taşma 0. */
-.list { container-type: inline-size; }
+   (değişmedi); 390'da hücre yok, hap 265–355; yatay taşma 0.
 
-.metrics { display: none; flex: none; gap: 24px; }
-.metric { display: grid; align-content: center; gap: 5px; width: 128px; min-height: 26px; }
-.metricHead {
-  display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
-  color: var(--text-muted); font-size: var(--text-nano); font-weight: 600; white-space: nowrap;
+   1 ARALIK 2026 — KAP KENDİ TAŞMASINI TAŞIMAZ. Satırın hover tonu bölüm
+   hattının 12 piksel dışına uzansın diye satır `margin-inline:-12px`
+   taşıyordu; liste kabında `scrollWidth − clientWidth` 12 ölçülüyordu
+   (1440; 390'da 8 — tablo kuralı ≤ 1). Payı artık liste kabı veriyor
+   (iç pay + eşit eksi kenar): satır kabın iç payına oturur, taşma 0,
+   içerik yine bölümün hattında. */
+.list {
+  --row-out: 12px;
+  container-type: inline-size;
+  margin-inline: calc(var(--row-out) * -1);
+  padding-inline: var(--row-out);
 }
-.metricHead b { font-size: var(--text-tiny); font-weight: 700; }
+
+/* ---- Öne çıkan kart ----
+   Sıra: kimlik → görüş → üç ölçü → özet → eylem (gerekçe TSX). Tek
+   yüzey, öne çıkan yüzeyin yarıçapı (`--radius-feature`), zemin
+   `--premium-surface`, ölçü bandı bir ton aşağıda (`--surface-sunken`):
+   derinlik tonla, gölge ve degrade yok. Tepede görüşün 3 piksellik
+   şeridi (bilanço ve risk kartlarının dili). Bu kurallar 1 Aralık'a dek
+   TodayExperience.module.css'teydi (`.analysisLead…`); yalnız bu bölüm
+   kullandığı için buraya taşındı. */
+.leadLink { display: block; margin: 4px 0 6px; }
+.lead {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "identity score" "figures figures" "excerpt excerpt" "cta cta";
+  align-items: center;
+  gap: 22px 24px;
+  padding: 26px 24px 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-feature);
+  background: var(--premium-surface);
+}
+.lead::before {
+  position: absolute; top: -1px; inset-inline: 24px; height: 3px;
+  border-radius: 0 0 3px 3px; background: var(--verdict-hold); content: "";
+}
+.leadLink[data-verdict="buy"] .lead::before { background: var(--verdict-buy); }
+.leadLink[data-verdict="sell"] .lead::before { background: var(--verdict-sell); }
+
+.identity { grid-area: identity; display: flex; min-width: 0; align-items: center; gap: 16px; }
+.identity > div { min-width: 0; }
+/* Ad kartın başlığı: 22/700, ana font (künyede mono yok — sahibinin sözü
+   "şirketlerin isminin yazdığı fontu hiç beğenmedim, daha net
+   okunabilsin"). Mavi degrade globals.css'in (`main h3` — sahibinin
+   isteği, 24 Eylül: "başlıkların hepsi mavi degrade tonumuzda olsun");
+   karar: dokunulmadı. */
+.identity h3 {
+  font-size: 22px; font-weight: 700;
+  letter-spacing: -0.02em; line-height: 1.2; overflow-wrap: anywhere;
+}
+.identity small {
+  display: flex; flex-wrap: wrap; align-items: baseline; margin-top: 6px;
+  color: var(--text-muted); font-size: var(--text-base); font-weight: 600; line-height: 1.4;
+}
+.symbol { color: var(--text-body); font-weight: 700; letter-spacing: 0.01em; }
+.dot { margin-inline: 6px; opacity: 0.7; }
+
+.score { grid-area: score; justify-self: end; display: flex; align-items: center; gap: 12px; }
+.verdict { display: flex; flex-direction: column; gap: 3px; line-height: 1.1; }
+.verdict > span { color: var(--text-muted); font-size: var(--text-small); font-weight: 600; }
+.verdict > b { color: var(--verdict-hold); font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+.verdict > b[data-verdict="buy"] { color: var(--up); }
+.verdict > b[data-verdict="sell"] { color: var(--down); }
+
+/* Üç ölçü: tek çukur bant, hairline'la bölünmüş sütunlar. Sayı kap
+   genişliğine göre (cqi): 1440'ta tavan 34, telefonda ~20; sütun eni
+   değişse de sayı hücresine sığar. Etiket telefonda gerekirse iki satıra
+   iner; sütunlar ortak satır ızgarasında (`subgrid`), en uzun etiket
+   satırın boyunu verir ve üç sayı yine aynı hatta durur. */
+.figures {
+  grid-area: figures;
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+  grid-template-rows: auto auto;
+  row-gap: 10px;
+  margin: 0;
+  padding: 18px 0 20px;
+  border-radius: 14px;
+  background: var(--surface-sunken);
+}
+.figures > div { display: grid; grid-row: span 2; grid-template-rows: subgrid; min-width: 0; padding-inline: 20px; }
+.figures > div + div { border-left: 1px solid var(--line); }
+.figures dt {
+  overflow: hidden; color: var(--text-muted); font-size: var(--text-small); font-weight: 600;
+  line-height: 1.3; text-overflow: ellipsis; white-space: nowrap;
+}
+.figures dd { display: grid; gap: 14px; margin: 0; }
+.hero { font-size: clamp(19px, 6.6cqi, 34px); font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
+.heroLane { --bar-h: 12px; --notch-out: 5px; }
+
+.excerpt {
+  grid-area: excerpt; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
+  overflow: hidden; overflow-wrap: anywhere; min-width: 0; max-width: 68ch;
+  color: var(--text-body); font-size: 15px; font-weight: 400; letter-spacing: -0.01em; line-height: 1.6;
+}
+.cta {
+  grid-area: cta; justify-self: start;
+  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 16px;
+  border-radius: 999px; background: var(--primary-wash); color: var(--primary-ink);
+  font-size: var(--text-base); font-weight: 600;
+  transition: background-color 180ms var(--ease-brand), color 180ms var(--ease-brand);
+}
+.cta svg { transition: translate 200ms var(--ease-brand); }
+@media (hover: hover) and (pointer: fine) {
+  .leadLink:hover .cta { background: var(--primary); color: var(--on-primary); }
+  .leadLink:hover .cta svg { translate: 2px -2px; }
+}
+
+/* Yön üçgeni sayının yarısından biraz büyük, taban hattında. */
+.signed { display: inline-flex; align-items: baseline; gap: 0.2em; white-space: nowrap; }
+.tri { font-size: max(12px, 0.6em); }
+
+/* ---- Satırlar ----
+   Dar kap (telefon): kimlik + hap bir hatta, altında İKİ ölçü kendi
+   etiketiyle (HBK sürprizi, ilk tepki — çeyreğin olay anı; yıllık gelir
+   kartta ve ayrıntıda). Geniş kap: tek hat, ölçüler sütunda, adlar
+   başlık satırında. */
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "logo who pill" ". metrics metrics";
+  align-items: center;
+  column-gap: 14px;
+  margin-inline: calc(var(--row-out) * -1);
+  padding: 14px var(--row-out);
+  border-radius: 14px;
+  transition: background-color 180ms var(--ease-brand);
+}
+.rowLogo { grid-area: logo; }
+.who { grid-area: who; display: grid; gap: 3px; min-width: 0; }
+.name {
+  overflow: hidden; color: var(--text-strong); font-size: 15px; font-weight: 700;
+  letter-spacing: -0.01em; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap;
+  transition: color 180ms var(--ease-brand);
+}
+/* Künye tek hat: 360'ta kaydırmalı künye "· 24 Kas"ı ikinci satıra atıp
+   ilk satırın sonunda yetim nokta bırakıyordu (önizleme); taşan uç
+   üç noktayla kırpılır, sembol ve çeyrek her genişlikte okunur. */
+.meta {
+  display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--text-muted); font-size: var(--text-small); font-weight: 600; line-height: 1.4;
+}
+.pill { grid-area: pill; }
+
+.metrics { grid-area: metrics; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 12px; }
+/* Dar kapta hücre iki hat: etiket üstte, altında sayı + kalın şerit yan
+   yana. "Etiket … sayı" tek hatta denendi: 360'ta "%155,5" komşu
+   hücrenin "İlk Tepki" etiketine biniyordu (önizleme, ölçüldü). Başlık
+   kabı (`metricHead`) burada çözülür, etiket ve sayı hücrenin ızgarasına
+   doğrudan oturur. */
+.metric {
+  display: grid; grid-template-columns: max-content minmax(0, 1fr);
+  grid-template-areas: "label label" "value bar";
+  align-items: center; gap: 4px 10px; min-width: 0;
+}
+.metric[data-key="revenue"] { display: none; }
+.metricHead { display: contents; color: var(--text-muted); font-size: var(--text-small); font-weight: 600; white-space: nowrap; }
+.metricLabel { grid-area: label; overflow: hidden; text-overflow: ellipsis; }
+.metricHead b { grid-area: value; font-size: var(--text-read); font-weight: 700; }
+.metric > :global(.value-lane) { grid-area: bar; }
+
+/* Başlık satırı: satırla aynı ızgara hattı (ad esner, ölçüler sabit, hap
+   sütunu `--pill`). Ölçü hücresi yokken (dar kap) başlık hiç basılmaz. */
+.colHead { display: none; align-items: center; gap: 20px; padding: 16px 0 8px; color: var(--text-muted); font-size: var(--text-small); font-weight: 600; line-height: 1.3; }
+.colHead > span:first-child { flex: 1 1 auto; min-width: 0; }
+.colHead .metric { display: block; min-height: 0; text-align: right; white-space: nowrap; }
+.colPill { flex: none; width: var(--pill, 90px); text-align: center; }
+
 /* ETİKET YALNIZ İLK SATIRDA idi (10 Kasım): ad, ilk veri satırının
    hücresinde değerle aynı hatta duruyordu. 14 KASIM: adlar listenin
    tepesinde kendi satırında (`.colHead`; gerekçe LatestAnalyses.tsx →
-   "SÜTUN BAŞLIĞI LİSTENİN TEPESİNDE"). Her satırda ad görsel olarak gizli
-   (ekran okuyucu duyar), değer hücrenin sağında.
-   Ölçüm (gerçek sayfa + sahte sağlayıcı, iki tema): 1440'ta başlık
-   hücrelerinin sağ kenarı 592 / 744 / 896 = her satırın değer hücreleri
-   (fark 0), "Görüş" 916–1006 = hap 916–1006; 1280'de tek sütun (İlk
-   Tepki) 756 = 756; başlık satırı 38 piksel; 390'da başlık yok. */
-.list > li .metricLabel {
-  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
-}
-.list > li .metricHead { justify-content: flex-end; }
-/* Başlık satırı: satırla aynı flex düzeni (ad esner, ölçüler sabit, hap
-   sütunu `--pill`). Ölçü hücresi yokken (dar kap) başlık hiç basılmaz:
-   tek başına "Şirket / Görüş" bir şey söylemiyor. */
-.colHead { display: none; align-items: center; gap: 20px; padding: 14px 0 8px; color: var(--text-muted); font-size: var(--text-small); font-weight: 600; line-height: 1.3; }
-.colHead > span:first-child { flex: 1 1 auto; min-width: 0; }
-.colHead .metric { min-height: 0; text-align: right; white-space: nowrap; }
-.colPill { flex: none; width: var(--pill, 90px); text-align: center; }
-@container (min-width: 520px) { .colHead { display: flex; } }
-/* Satırlar zeminde: hover tonu yuvarlak köşeli, içerik bölümün hattında. */
-.row { margin-inline: -12px; padding-inline: 12px; border-radius: 12px; }
-
-/* Tek ölçü (İlk Tepki): eski davranış, `sm` yerine panelin eni. */
+   "SÜTUN BAŞLIĞI LİSTENİN TEPESİNDE"). Geniş kapta her satırda ad görsel
+   olarak gizli (ekran okuyucu duyar), değer hücrenin sağında.
+   Ölçüm (gerçek sayfa + sahte sağlayıcı, iki tema, 14 Kasım): 1440'ta
+   başlık hücrelerinin sağ kenarı 592 / 744 / 896 = her satırın değer
+   hücreleri (fark 0), "Görüş" 916–1006 = hap 916–1006; 1280'de tek
+   sütun (İlk Tepki) 756 = 756; başlık satırı 38 piksel; 390'da başlık yok.
+   1 ARALIK: telefonda etiket görünür (başlık satırı yok, satır iki ölçüyü
+   kendi adıyla taşır). */
 @container (min-width: 520px) {
-  .metrics { display: flex; }
+  .colHead { display: flex; }
+  .row {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: "logo who metrics pill";
+    column-gap: 20px;
+  }
+  .rowLogo { margin-right: -6px; }
+  .metrics { display: flex; gap: 24px; margin-top: 0; }
+  .metric { grid-template-columns: none; grid-template-areas: none; gap: 7px; width: 128px; min-height: 30px; }
+  .metricHead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .metricHead b { grid-area: auto; }
+  .metric > :global(.value-lane) { grid-area: auto; }
   .metric:not([data-key="reaction"]) { display: none; }
+  .list > li .metricLabel {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .list > li .metricHead { justify-content: flex-end; }
+  .metricHead b { font-size: 15px; }
 }
 @container (min-width: 880px) {
   .metric:not([data-key="reaction"]) { display: grid; }
+  .colHead .metric:not([data-key="reaction"]) { display: block; }
 }
 
 /* Satırın oku: üzerine gelince hap yerinde kalır, ad mavileşir (sitenin
    satır dili: ton, kaldırma yok). */
-.row :global(.text-strong) { transition: color 180ms var(--ease-brand); }
 @media (hover: hover) and (pointer: fine) {
-  .row:hover :global(.text-strong) { color: var(--primary-ink); }
+  .row:hover { background: var(--primary-tint); }
+  .row:hover .name { color: var(--primary-ink); }
 }
+.row:focus-visible { outline: 2px solid var(--line-focus); outline-offset: -2px; }
 
 /* TELEFONDA ÖNE ÇIKAN KART + İKİ SATIR (10 Kasım gecesi). Panel telefonda
    dünün parçasında, bülten ve silüetin ardında (page.tsx); kart + dört
@@ -65,6 +233,25 @@
    Doldurucu (`data-fill`) yalnız ≥1280'de (10 Kasım gecesine dek ≥1024)
    çalıştığı için çakışmıyor. */
 @media (max-width: 767px) {
+  .list { --row-out: 8px; }
   .list > li:nth-child(n+4) { display: none; }
-  .row { padding-inline: 8px; margin-inline: -8px; }
+}
+@media (max-width: 639px) {
+  .lead {
+    grid-template-areas: "identity identity" "score score" "figures figures" "excerpt excerpt" "cta cta";
+    gap: 18px; padding: 22px 16px 18px;
+  }
+  .lead::before { inset-inline: 16px; }
+  .identity { gap: 14px; }
+  .identity h3 { font-size: 19px; }
+  .score { justify-self: start; }
+  .figures { padding: 14px 0 16px; }
+  .figures { row-gap: 8px; }
+  .figures > div { padding-inline: 11px; }
+  .figures dt { white-space: normal; }
+  .excerpt { max-width: none; -webkit-line-clamp: 4; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row, .name, .cta, .cta svg { transition: none; }
 }

@@ -233,7 +233,7 @@ export async function MarketsScreen({
              boyda (IndexCover.module.css → "Yer tutucu"). */
           fallback={
             <IndexCoverSkeleton
-              tabs={INDEX_TABS.map((entry) => ({ key: entry.key, label: entry.label, href: indexTabHref(entry.key, sort, dir) }))}
+              tabs={INDEX_TABS.map((entry) => ({ key: entry.key, label: entry.label, proxy: entry.proxy, href: indexTabHref(entry.key, sort, dir) }))}
               activeKey={tab}
               t={t}
             />
@@ -384,7 +384,9 @@ async function IndexCards({
 
   /* Kıvılcım çizgilerinin ekseni — ana sayfanın endeks kartlarıyla aynı
      (`sessionDomain`): dört kart aynı günü aynı ölçekte anlatır. */
-  const rail = sessionDomain(status);
+  /* `live`: seans ekseninde "şu an bu seanstayız" vurgusu yalnız gün sürerken
+     (1 Aralık 2026; hafta sonu Cuma'nın akşam seansı koyu basılıyordu). */
+  const rail = { ...sessionDomain(status), live: status.session !== "closed" && status.sessionDate === status.etDate };
 
   /* KAHRAMAN + ÜÇ SESSİZ KART (28 Kasım 2026, görsel tur 3) → TEK SEÇİCİ,
      SEKMELİ PANEL (29 Kasım 2026; gerekçe components/markets/IndexCard.tsx

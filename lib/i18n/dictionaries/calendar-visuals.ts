@@ -52,7 +52,7 @@ export const calendarVisualsTr = {
     windowOther: "(saati belirsiz)",
     /** Katlı "Nasıl Okunur" ayrıntısı (kart turu, 25 Ekim). */
     caption:
-      "Her hücre o gün o pencerede açıklayan kayda değer şirketler, piyasa değeri büyükten küçüğe. Çerçeveli karo, değeri haftanın en büyüğünün dörtte birini geçen şirket. Karonun altındaki dört parçalı şerit son dört çeyrek, eskiden yeniye: dolu yeşil parça EPS beklentisinin aşıldığı, içi boş kırmızı parça aşılmadığı, soluk parça bilinmeyen çeyrek. Logonun köşesindeki işaret bu çeyreğin açıklanan sonucu. Hücreye sığmayanlar +N ile o günün listesinde.",
+      "Gün başlığındaki kalın şerit o günün bilanço sayısı, haftanın en kalabalık gününe göre; açıklanan günde şeridin yeşil payı beklentiyi aşanlar, kırmızı payı aşamayanlar. Her hücre o gün o pencerede açıklayan kayda değer şirketler, piyasa değeri büyükten küçüğe. Çerçeveli karo, değeri haftanın en büyüğünün dörtte birini geçen şirket. Karonun altındaki dört parçalı şerit son dört çeyrek, eskiden yeniye: dolu yeşil parça EPS beklentisinin aşıldığı, içi boş kırmızı parça aşılmadığı, soluk parça bilinmeyen çeyrek. Logonun köşesindeki işaret bu çeyreğin açıklanan sonucu. Karoya giremeyenlerin en büyüklerinin sembolü hücrede yazılı; +N kartı o günün tam listesini açar.",
     howTitle: "Nasıl Okunur",
     /** Tek satırlık künye: kare lejantı. */
     legendBeat: "Aşıldı",
@@ -79,6 +79,14 @@ export const calendarVisualsTr = {
     /** Hücreye sığmayanların çipi ve ekran okuyucu etiketi. */
     more: "+{count}",
     moreLabel: "{day} listesinde {count} şirket daha",
+    /* Ufuk turu (1 Aralık 2026): "+N" kartının birimi, gün şeridinin
+       açıklanan sonucu ve iki çizimli lejant. */
+    moreUnit: "Şirket",
+    resultBeat: "{count} Aştı",
+    resultMiss: "{count} Aşamadı",
+    resultLabel: "Açıklayanlardan {beat} şirket beklentiyi aştı, {miss} şirket aşamadı.",
+    legendDay: "Günün Bilanço Sayısı",
+    legendResult: "Açıklananlar: Aşan ve Aşamayan",
   },
   /* Seans şeridi (10 Kasım, görsel kalite turu): bilanço kartında günün üç
      penceresi ve iki zil — `components/earnings/SessionLane.tsx`. */
@@ -211,7 +219,7 @@ export const calendarVisualsEn: typeof calendarVisualsTr = {
     windowAmc: "after the close",
     windowOther: "(time not set)",
     caption:
-      "Each cell lists the notable companies reporting in that window that day, largest market cap first. A framed tile is a company worth more than a quarter of the week's largest. The four-part strip under a tile is the last four quarters, oldest first: a solid green segment means EPS beat the estimate, a hollow red one that it missed, a faded one that the quarter is unknown. The badge on the logo's corner is this quarter's reported result. Companies that don't fit are under +N in that day's list.",
+      "The thick bar in each day's header is that day's report count, relative to the week's busiest day; on a day with results, its green share beat estimates and its red share missed. Each cell lists the notable companies reporting in that window that day, largest market cap first. A framed tile is a company worth more than a quarter of the week's largest. The four-part strip under a tile is the last four quarters, oldest first: a solid green segment means EPS beat the estimate, a hollow red one that it missed, a faded one that the quarter is unknown. The badge on the logo's corner is this quarter's reported result. The largest companies without a tile are named in the cell; the +N card opens that day's full list.",
     howTitle: "How to Read",
     legendBeat: "Beat",
     legendMiss: "Missed",
@@ -233,6 +241,12 @@ export const calendarVisualsEn: typeof calendarVisualsTr = {
     noKarne: "Not enough quarters for a track record",
     more: "+{count}",
     moreLabel: "{count} more companies in the {day} list",
+    moreUnit: "More",
+    resultBeat: "{count} Beat",
+    resultMiss: "{count} Missed",
+    resultLabel: "Of the companies that reported, {beat} beat estimates and {miss} missed.",
+    legendDay: "Reports per Day",
+    legendResult: "Reported: Beat and Missed",
   },
   sessionLane: {
     open: "Open",

@@ -11,7 +11,8 @@
   padding: 14px 16px 12px;
 }
 @media (min-width: 640px) {
-  .panel { padding: 16px 24px 14px; }
+  /* Yatay pay token (1 Aralık 2026, "PANEL İÇ PAYI"). */
+  .panel { padding: 16px calc(var(--panel-inset) - 1px) 14px; }
 }
 
 /* BAŞLIK: solda ad + tarih, sağda endeks yüzdesi, kulvar ve bağlantı.
@@ -135,10 +136,14 @@
 .laneUp { background: var(--up); }
 .laneFlat { background: var(--flat); }
 .laneDown { background: var(--down); }
+/* 1 Aralık 2026: künye 12 → 13 punto (globals.css → metin basamakları);
+   390'da "55 Yükseldi 47 Düştü" kulvardan 13 piksel taşıyordu (olc.mjs).
+   Sığmayınca ikinci sayı alt satıra iner. */
 .counts {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 12px;
+  gap: 2px 12px;
   font-size: var(--text-nano);
   font-weight: 700;
   white-space: nowrap;

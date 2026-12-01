@@ -33,7 +33,7 @@
 .headline { color:var(--text-strong); font-size:clamp(20px, 2.3vw, 27px); font-weight:700; letter-spacing:-.03em; line-height:1.2; text-wrap:balance; }
 .summary { color:var(--text-body); font-size:var(--text-read); line-height:1.65; }
 
-.sectionTitle { display:inline-flex; align-items:center; gap:6px; margin-bottom:10px; color:var(--text-strong); font-size:14px; font-weight:700; }
+.sectionTitle { display:inline-flex; align-items:center; gap:6px; margin-bottom:10px; color:var(--text-strong); font-size:15px; font-weight:700; }
 
 /* Eylem karoları: dar kapta alt alta, ≥ 720'de iki sütun. */
 .actions { display:grid; gap:10px; container-type:inline-size; }

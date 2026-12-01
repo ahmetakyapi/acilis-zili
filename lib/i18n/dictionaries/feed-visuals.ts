@@ -2,7 +2,8 @@
  * `feedVisuals` ad alanı — akış ve liste ekranlarının görsel turu (25 Ekim):
  * Haberler'in tepe cümlesi, konuşulan şirketler şeridi ve saat başlıkları;
  * Analizlerim'in görüş dağılımı ve "Rapordan Bugüne" kovaları; Topluluk
- * sembol rozetleri; Bildirimler gün grupları (Yenilikler'in metni kendi
+ * sembol rozetleri; Bildirimler gün grupları; /teknik-analiz kapağının tek
+ * etiketi (`technicalCover`, 1 Aralık 2026) (Yenilikler'in metni kendi
  * `changelog` ad alanında). Ayrı
  * dosyada: birleştirmede iki büyük sözlükte çakışma alanı küçük kalsın
  * (personal-visuals.ts ile aynı gerekçe). Hesaplar lib/feed-visuals.ts.
@@ -45,6 +46,13 @@ export const feedVisualsTr = {
   community: {
     symbolsLabel: "Yazıda geçen hisseler",
   },
+  /** /teknik-analiz kapağı (1 Aralık 2026): "Plana Göre Fiyat" şeridinin
+      dördüncü dilimi — alım planı olup fiyatı bölgeye %1'den uzak olanlar
+      (`atlasSummary`: plan − bölgede − yakın − stop altı). Şeridin boş
+      kalan kulvarı artık adıyla okunuyor. */
+  technicalCover: {
+    proximityAway: "Bölgeden Uzak",
+  },
   inbox: {
     today: "Bugün",
     yesterday: "Dün",
@@ -84,6 +92,9 @@ export const feedVisualsEn: typeof feedVisualsTr = {
   },
   community: {
     symbolsLabel: "Stocks mentioned in the post",
+  },
+  technicalCover: {
+    proximityAway: "Away From Zone",
   },
   inbox: {
     today: "Today",

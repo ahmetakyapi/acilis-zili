@@ -232,7 +232,7 @@ export default async function MarketHolidaysPage() {
 
       <AnswerLinks t={t} current={PATH} />
 
-      <DataStamp className="max-sm:px-(--panel-inset)" source={L.stampSource} note={L.stampNote} locale={locale} labels={t.data} />
+      <DataStamp className="px-(--panel-inset)" source={L.stampSource} note={L.stampNote} locale={locale} labels={t.data} />
 
       <GuideHint
         label={t.guide.contextLabel}

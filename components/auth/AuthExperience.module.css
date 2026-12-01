@@ -22,12 +22,12 @@
    üstüne biniyor, ince yeri dışında kalıyor. */
 .frame { position:absolute; inset:-3px; width:calc(100% + 6px); height:calc(100% + 6px); pointer-events:none; }
 .formCard h1 { font-size:28px; line-height:1.15; font-weight:600; letter-spacing:-.04em; }
-.formCard > p { font-size:13px; line-height:1.7; }
+.formCard > p { font-size:14px; line-height:1.7; }
 .formCard form { gap:18px; }
 .field { display:flex; flex-direction:column; gap:8px; min-width:0; }
-.field > label { font-size:12px; font-weight:600; color:var(--text-body); }
+.field > label { font-size:13px; font-weight:600; color:var(--text-body); }
 .inputWrap { position:relative; min-width:0; }
-.inputWrap input { width:100%; border-radius:10px; background:var(--premium-surface); height:46px; font-size:14px; }
+.inputWrap input { width:100%; border-radius:10px; background:var(--premium-surface); height:46px; font-size:15px; }
 .inputWrap[data-password="true"] input { padding-right:48px; }
 .visibility { position:absolute; right:3px; top:3px; width:40px; height:40px; display:grid; place-items:center; color:var(--text-muted); border-radius:8px; cursor:pointer; transition:color .2s var(--ease-brand),background .2s var(--ease-brand); }
 .visibility:hover { background:var(--primary-tint); color:var(--primary-ink); }
@@ -36,13 +36,13 @@
 /* Formun altında: ürün ne veriyor. Gövde ve künye ortada; özellikler
    geniş ekranda dört sütun, tablette iki, telefonda liste. */
 .details { width:100%; margin-top:44px; display:flex; flex-direction:column; align-items:center; }
-.body { max-width:60ch; text-align:center; font-size:14px; line-height:1.9; }
+.body { max-width:60ch; text-align:center; font-size:15px; line-height:1.9; }
 .features { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:0; width:100%; margin-top:24px; border-top:1px solid var(--line); }
 .feature { display:flex; flex-direction:column; align-items:center; gap:10px; padding:18px 14px; text-align:center; }
 .feature + .feature { border-left:1px solid var(--line); }
-.feature > span:first-child { display:grid; place-items:center; width:28px; height:28px; flex-shrink:0; border-radius:9px; background:var(--primary-wash); color:var(--primary-ink); font-size:12px; font-weight:600; }
-.feature > span:last-child { font-size:13px; line-height:1.65; }
-.privacy { max-width:60ch; text-align:center; font-size:12px; line-height:1.8; margin-top:14px; }
+.feature > span:first-child { display:grid; place-items:center; width:28px; height:28px; flex-shrink:0; border-radius:9px; background:var(--primary-wash); color:var(--primary-ink); font-size:13px; font-weight:600; }
+.feature > span:last-child { font-size:14px; line-height:1.65; }
+.privacy { max-width:60ch; text-align:center; font-size:13px; line-height:1.8; margin-top:14px; }
 @media(max-width:1023px) { .features { grid-template-columns:repeat(2, minmax(0, 1fr)); } .feature:nth-child(odd) { border-left:0; } .feature:nth-child(n + 3) { border-top:1px solid var(--line); } }
 @media(max-width:540px) {
   .formCard { padding:22px 18px; border-radius:18px; } .formCard h1 { font-size:26px; } .inputWrap input { font-size:16px; }

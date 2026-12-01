@@ -28,7 +28,7 @@
 }
 
 .label {
-  font-size:12px; line-height:1.2; font-weight:600;
+  font-size:13px; line-height:1.2; font-weight:600;
   color:var(--text-muted);
 }
 .list { display:flex; flex-direction:column; gap:2px; }
@@ -42,7 +42,7 @@
   transition:color 180ms var(--ease-brand);
 }
 .number {
-  font-family:var(--font-mono); font-size:12px; line-height:1; font-weight:600;
+  font-family:var(--font-mono); font-size:13px; line-height:1; font-weight:600;
 }
 /* Kulvar ince, dolgu 3 piksel (sitenin grafik dili: kulvar `--line-soft`
    üstünde şerit). Dolgu `scaleX` ile: genişlik animasyonu yeniden düzen
@@ -70,7 +70,7 @@
 /* Okunan bölümün adı: 13 piksel, en çok dört satır, 104 pikselde
    (8 piksellik künye puntosu ölçüldü, kenarda okunmuyordu). */
 .current {
-  min-height:1lh; font-size:13px; line-height:1.35; font-weight:600; letter-spacing:-.01em;
+  min-height:1lh; font-size:14px; line-height:1.35; font-weight:600; letter-spacing:-.01em;
   color:var(--text-strong); text-wrap:balance;
   display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:4; overflow:hidden;
   overflow-wrap:anywhere;
@@ -79,7 +79,7 @@
 /* Kalan süre: okunan bölümün adının altında, künye puntosunda. */
 .remaining {
   margin-top:-6px; min-height:1lh;
-  font-size:12px; line-height:1.35; font-weight:400;
+  font-size:13px; line-height:1.35; font-weight:400;
   color:var(--text-muted);
 }
 

@@ -65,11 +65,11 @@
    üstte. Liste kartında ara hedefler bir kademe küçük ve ince, son hedef
    (para birimini taşıyan) tam ölçüde; ok dar. Sıralama yine okunuyor —
    son hedef listenin ucu ve en koyusu. */
-.planStrip:not(.planStripLg) .planCell[data-kind="target"] dd { font-size:14px; }
+.planStrip:not(.planStripLg) .planCell[data-kind="target"] dd { font-size:15px; }
 
 .planStrip:not(.planStripLg) .planCell[data-kind="target"] .planItem:not(:last-child) { font-weight:600; opacity:.85; }
 
-.planStrip:not(.planStripLg) .planCell[data-kind="target"] .planSep { margin-right:3px; font-size:12px; }
+.planStrip:not(.planStripLg) .planCell[data-kind="target"] .planSep { margin-right:3px; font-size:13px; }
 
 /* SIĞMAYAN SAYI BÜTÜN OLARAK ALT SATIRA (23 Eylül). "Satırda fiyat hiç
    kırılmıyor" kaydı 320'de tutmuyordu: on beş kartın on ikisinde bir plan
@@ -91,14 +91,14 @@
    rengini, ham tutar `--text-strong`u taşıyor: renk bacağı raydaki parçaya
    bağlar, ağırlık okumayı sayıya çeker. Ray kendi kabı: çapa künyesinin
    sağa yapışma kararı rayın genişliğine bakıyor. */
-.rail { container-type:inline-size; display:grid; gap:4px; padding:0 2px; font-size:12px; line-height:1.35; color:var(--text-muted); }
+.rail { container-type:inline-size; display:grid; gap:4px; padding:0 2px; font-size:13px; line-height:1.35; color:var(--text-muted); }
 
 .riskHead { display:flex; flex-wrap:wrap; align-items:center; gap:2px 8px; }
 
 /* Oran küçük bir etiket kutusunda (24 Eylül): künye satırının dört
    parçası (ad, oran, çapa adı, çapa sayısı) aynı ağırlıkta yan yana
    diziliyordu ve oran — satırın tek cevabı — aralarında kayboluyordu. */
-.riskHead b { padding:1px 7px; border-radius:var(--radius-xs); background:var(--surface-sunken); font-size:13px; line-height:1.35; font-weight:700; letter-spacing:-.01em; color:var(--text-strong); }
+.riskHead b { padding:1px 7px; border-radius:var(--radius-xs); background:var(--surface-sunken); font-size:14px; line-height:1.35; font-weight:700; letter-spacing:-.01em; color:var(--text-strong); }
 
 /* Çapa künyesi sağa yapışır; sığmadığında alt satıra düşer (360'ta düşüyor).
    TABULAR-NUMS DENENDİ VE GERİ ALINDI: bu ailede virgül de tabular genişliğe
@@ -155,7 +155,7 @@
 
 .riskLegs [data-tone="up"] .riskName { color:var(--up); }
 
-.riskLegs b { font-size:13px; line-height:1.25; font-weight:700; color:var(--text-strong); }
+.riskLegs b { font-size:14px; line-height:1.25; font-weight:700; color:var(--text-strong); }
 
 /* ÜÇ SÜTUN KARARI KAPSAYICIYA BAKIYOR, PENCEREYE DEĞİL.
    Kural `@media (min-width: 640px)` idi ve bu, "kapak geniştir" demenin
@@ -282,27 +282,27 @@
 
 /* Fiyata uzaklık künyesi hücrenin DİBİNDE, hairline ile: üç hücrede aynı
    hatta biter (ızgara satırı hücreleri eşit gerer, künye `margin-top:auto`). */
-.overviewCell .overviewAway { margin-top:auto; line-height:1.4; letter-spacing:0; padding-top:10px; border-top:1px solid var(--line-soft); font-size:12px; font-weight:600; color:var(--text-muted); }
+.overviewCell .overviewAway { margin-top:auto; line-height:1.4; letter-spacing:0; padding-top:10px; border-top:1px solid var(--line-soft); font-size:13px; font-weight:600; color:var(--text-muted); }
 
 .overviewCell .overviewAway b { margin-left:2px; font-weight:700; }
 
-.overviewCell dt { display:flex; align-items:center; gap:7px; font-size:12px; color:var(--text-muted); font-weight:600; }
+.overviewCell dt { display:flex; align-items:center; gap:7px; font-size:13px; color:var(--text-muted); font-weight:600; }
 
 .overviewCell dd { font-size:clamp(17px,1.4vw,21px); font-weight:600; line-height:1.55; color:var(--text-strong); letter-spacing:-.025em; }
 
 .riskComparison { min-width:0; padding-left:20px; border-left:1px solid var(--line-soft); }
 
-.riskComparison > p { display:flex; justify-content:space-between; align-items:baseline; gap:10px; font-size:12px; color:var(--text-muted); }
+.riskComparison > p { display:flex; justify-content:space-between; align-items:baseline; gap:10px; font-size:13px; color:var(--text-muted); }
 
 .riskComparison > p strong { font-size:21px; color:var(--text-strong); font-weight:600; }
 
 .riskComparison dl { display:grid; gap:9px; margin-top:9px; }
 
-.riskComparison dl > div { display:grid; grid-template-columns:1fr auto; gap:4px 10px; font-size:12px; color:var(--text-muted); }
+.riskComparison dl > div { display:grid; grid-template-columns:1fr auto; gap:4px 10px; font-size:13px; color:var(--text-muted); }
 
 .riskComparison dd { display:flex; gap:7px; align-items:baseline; }
 
-.riskComparison dd b { font-size:12px; font-weight:600; color:var(--text-strong); }
+.riskComparison dd b { font-size:13px; font-weight:600; color:var(--text-strong); }
 
 .riskComparisonTrack { grid-column:1/-1; height:var(--lane-h, 5px); border-radius:999px; background:var(--rail-track); overflow:hidden; }
 
@@ -310,7 +310,7 @@
 
 .riskComparison [data-leg="risk"] .riskComparisonTrack i { background:var(--down); }
 
-.riskComparison small { display:block; margin-top:9px; font-size:12px; line-height:1.4; color:var(--text-muted); }
+.riskComparison small { display:block; margin-top:9px; font-size:13px; line-height:1.4; color:var(--text-muted); }
 
 @media(max-width:1199px) { .planOverview { grid-template-columns:minmax(0,1fr) 210px; gap:16px; } .overviewCell { padding:12px; } }
 
@@ -319,7 +319,7 @@
 @media(max-width:639px) {
  .overviewCells { grid-template-columns:minmax(0,1fr); gap:6px; }
  .overviewCell { flex-direction:row; align-items:baseline; justify-content:space-between; gap:10px; padding:10px 12px; }
- .overviewCell dt { flex:0 0 90px; font-size:12px; }
+ .overviewCell dt { flex:0 0 90px; font-size:13px; }
  .overviewCell dd { text-align:right; font-size:15px; }
  /* Telefonda künye yok: hücre tek satır ve hemen altında fiyat haritası
     aynı uzaklığı sütun olarak veriyor; üç satır daha kapağı 60 piksel uzatırdı. */
@@ -353,7 +353,7 @@
    bir eksiklik değil bir bilgi; tonu gövde metninin bir kademe altı.
    Geçilmiş seviye yön renginde (direnç geçildi yukarı, destek kırıldı
    aşağı), seviyede durmak pirinç — TUT'un kendi rengi, "karar anı". */
-.planQual { font-size:12px; font-weight:600; letter-spacing:0; color:var(--text-muted); white-space:nowrap; }
+.planQual { font-size:13px; font-weight:600; letter-spacing:0; color:var(--text-muted); white-space:nowrap; }
 
 .planQual[data-tone="up"] { color:var(--up); }
 
@@ -470,7 +470,7 @@
    hale (ortak tablonun gün aralığı imiyle aynı: BoardTable `.rangeNow`). */
 .trackNow { position:absolute; top:1px; width:4px; height:22px; margin-left:-2px; border-radius:2px; background:var(--text-strong); box-shadow:0 0 0 2px var(--premium-surface); }
 
-.trackName { position:absolute; top:28px; font-size:12px; font-weight:600; line-height:14px; color:var(--text-body); white-space:nowrap; translate:calc(-50% + var(--shift, 0cqw)) 0; }
+.trackName { position:absolute; top:28px; font-size:13px; font-weight:600; line-height:14px; color:var(--text-body); white-space:nowrap; translate:calc(-50% + var(--shift, 0cqw)) 0; }
 
 .trackName[data-kind="stop"], .trackName[data-kind="sellLevel"] { color:var(--down); }
 

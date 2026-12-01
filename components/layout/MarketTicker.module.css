@@ -1,0 +1,82 @@
+/* Alt piyasa şeridi (1 Aralık 2026). Gerekçe MarketTicker.tsx ve
+   TickerFeed.tsx → "SEANS İMİ". Şeridin dönen değerleri hâlâ Tailwind
+   sınıflarıyla (ölçü kayıtları orada); burada yalnız seans imi.
+
+   Seans imi 1280 altında YOK: 1024'te dört endeksli grup zaten 976'lık
+   alanın 908'ini kaplıyor (MarketTicker.tsx ölçü kaydı), ime yer kalmıyor.
+   ÖLÇÜM (sahte sağlayıcı, seans içi `MOCK_NOW`, /piyasalar, iki tema):
+   1280 ve 1440'ta im + dört endeks aynı sayfada, izin
+   `scrollWidth − clientWidth` 0 (kırpılan endeks yok); 1024'te im yok, iz
+   yine 0. Ana sayfada kahraman (geri sayım) görünürken im de susuyor:
+   aynı bilgi iki yerde durmasın. */
+
+/* Yuva: im + sağında grupları ayıran çizgiyle aynı koyulukta dikey çizgi. */
+.sessionSlot {
+  display: none;
+  flex: none;
+  align-items: center;
+  height: 100%;
+  margin-right: 1.25rem;
+  padding-right: 1.25rem;
+  border-right: 1px solid var(--line-strong);
+}
+
+@media (min-width: 1280px) {
+  .sessionSlot {
+    display: flex;
+  }
+}
+
+/* Hap değil düz künye: şeridin öteki künyeleri de zeminsiz. Ad gövde
+   mürekkebinde, süre soluk; nokta durumun rengi. */
+.session {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+  font-size: var(--text-tiny);
+  line-height: 1;
+}
+
+.sessionDot {
+  width: 0.4375rem;
+  height: 0.4375rem;
+  flex: none;
+  border-radius: 999px;
+  background: var(--text-muted);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dot, var(--text-muted)) 16%, transparent);
+}
+
+.session[data-kind="open"],
+.session[data-kind="overnight"] {
+  --dot: var(--up);
+}
+
+.session[data-kind="pre"],
+.session[data-kind="after"] {
+  --dot: var(--brass);
+}
+
+.session[data-kind="open"] .sessionDot,
+.session[data-kind="overnight"] .sessionDot,
+.session[data-kind="pre"] .sessionDot,
+.session[data-kind="after"] .sessionDot {
+  background: var(--dot);
+}
+
+.sessionName {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+.sessionLeft {
+  color: var(--text-muted);
+}
+
+@media (forced-colors: active) {
+  .sessionDot {
+    forced-color-adjust: none;
+    background: CanvasText;
+    box-shadow: none;
+  }
+}

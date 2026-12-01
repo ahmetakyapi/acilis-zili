@@ -42,7 +42,8 @@
   border-color: var(--edge-top, var(--line)) var(--edge-side, var(--line)) var(--edge-bottom, var(--line));
   background: var(--premium-surface);
 }
-@media (min-width: 640px) { .strip { padding: 14px 24px 16px; } }
+/* Yatay pay token (1 Aralık 2026, globals.css → "PANEL İÇ PAYI"). */
+@media (min-width: 640px) { .strip { padding: 14px calc(var(--panel-inset) - 1px) 16px; } }
 
 .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
 /* PanelHeader ölçüsü (10 Kasım tutarlılık denetimi): 14/700 idi, sayfanın

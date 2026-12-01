@@ -45,6 +45,15 @@ export const homeDeskTr = {
      o yöne gidenlerin TAMAMI (listede yalnız ilk üç–beşi var). */
   moversCount: "{n} Hisse",
   moversCountOne: "{n} Hisse",
+  /* BÜLTEN KARTININ GÜN ARALIĞI (1 Aralık 2026; gerekçe
+     lib/brief-ledger.ts → `dayRange`). Lejant kuyunun başında bir kez;
+     karonun altındaki iki uç "−%0,42 / +%0,51" sözsüz, adları ekran
+     okuyucuda. */
+  rangeLegend: "Gün Aralığı",
+  rangeAria: "{name} gün içinde {low} ile {high} arasında işlem gördü",
+  /* Ölçünün mini eğrisi (`METRIC_TRAIL`): künye başlık satırında bir kez. */
+  trailNote: "Eğriler Son {n} İşlem Günü",
+  trailAria: "{label}, son {n} işlem günü",
 };
 
 export const homeDeskEn: typeof homeDeskTr = {
@@ -60,4 +69,8 @@ export const homeDeskEn: typeof homeDeskTr = {
   rowAria: "{name}, {symbol}, {value}",
   moversCount: "{n} Stocks",
   moversCountOne: "{n} Stock",
+  rangeLegend: "Day Range",
+  rangeAria: "{name} traded between {low} and {high} during the session",
+  trailNote: "Lines Show Last {n} Trading Days",
+  trailAria: "{label}, last {n} trading days",
 };

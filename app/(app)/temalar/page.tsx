@@ -293,7 +293,7 @@ async function LiveBoard({ locale, t }: { locale: Locale; t: Dictionary }) {
         status={status}
       />
       {quotesResult.ok ? (
-        <DataStamp className="max-sm:px-(--panel-inset)"
+        <DataStamp className="px-(--panel-inset)"
           labels={t.data}
           source={quotesResult.source}
           at={quotesResult.fetchedAt}
@@ -301,7 +301,7 @@ async function LiveBoard({ locale, t }: { locale: Locale; t: Dictionary }) {
           locale={locale}
         />
       ) : (
-        <p className="text-small text-muted max-sm:px-(--panel-inset)">{t.themes.quotesUnavailable}</p>
+        <p className="text-small text-muted px-(--panel-inset)">{t.themes.quotesUnavailable}</p>
       )}
     </>
   );

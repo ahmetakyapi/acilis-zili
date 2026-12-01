@@ -1,31 +1,34 @@
-.cast { border-radius:18px; background:var(--premium-surface); }
+/* 1 Aralık 2026: kadro kutusuz (gerekçe StoryVisual.tsx → StoryCast).
+   Başlık satırı, sonra hairline ile ayrılmış satırlar; yatay dolgu yok —
+   hat manşetin veri sütununun iç payında (MercekIndex.module.css →
+   `.leadAside`). Logo 44, sembol 16/700, değer 18/700: satır 68 → 70. */
+.cast { min-width:0; }
 /* KOMPAKT KADRO (29 Kasım 2026, sahibinin sözü: "daha kompakt daha görsel
    ve gerçekten işlevsel durmalı"). Satır 20 piksellik dolgu ve 44'lük
    logoyla 85 piksel tutuyordu (canlı 1440: 84/85/85) ve kartın sol
-   kolonunu kendi boyuna geriyordu; dolgu 14, logo 40, fiyat 18 punto:
-   satır 68. Künye tek satır (StoryVisual.tsx → StoryCast). */
-.castHeader { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 12px; padding:12px 18px; border-bottom:1px solid var(--line); }
-.castHeader > span { font-size:12px; line-height:1.5; }
+   kolonunu kendi boyuna geriyordu; dolgu 14, fiyat 18 punto. Künye tek
+   satır (StoryVisual.tsx → StoryCast). */
+.castHeader { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 12px; padding:0 0 10px; }
+.castHeader > span { font-size:13px; line-height:1.5; }
 .castHeader > span:first-child { color:var(--text-body); letter-spacing:.035em; }
 .castDot { margin-inline:6px; color:var(--line-strong); }
-.castRow { display:grid; grid-template-columns:40px minmax(0,1fr) auto; align-items:center; gap:12px; padding:14px 18px; border-top:1px solid var(--line); }
-.castRow:first-child { border-top:0; }
-.castRow > span:nth-child(2) > span:first-child { font-size:14px; line-height:1.35; }
-.castRow > span:nth-child(2) > span:last-child:not(:first-child) { margin-top:2px; font-size:12px; line-height:1.4; white-space:normal; }
+.castRow { display:grid; grid-template-columns:44px minmax(0,1fr) auto; align-items:center; gap:14px; padding:11px 0; border-top:1px solid var(--line); }
+.castRow > span:nth-child(2) > span:first-child { font-size:16px; line-height:1.3; }
+.castRow > span:nth-child(2) > span:last-child:not(:first-child) { margin-top:2px; font-size:13px; line-height:1.4; white-space:normal; }
 .castRow > span:last-child { font-size:18px; letter-spacing:-.02em; text-align:right; }
-.castMore { display:flex; min-width:0; align-items:baseline; gap:8px; padding:9px 18px 10px; border-top:1px solid var(--line-soft); font-size:12px; line-height:1.4; color:var(--text-muted); }
+.castMore { display:flex; min-width:0; flex-wrap:wrap; align-items:baseline; gap:4px 8px; padding:10px 0 0; border-top:1px solid var(--line); font-size:13px; line-height:1.4; color:var(--text-muted); }
 .castMoreList { min-width:0; font-weight:600; letter-spacing:.02em; color:var(--text-body); }
 .brands { flex-wrap:wrap; }
 .brands > span:first-child { min-width:160px; }
 .brands > span:first-child > span:first-child { flex-wrap:wrap; }
-@media(max-width:767px) { .castHeader { padding:12px 16px; } .castRow { padding:12px 16px; gap:11px; } .castMore { padding-inline:16px; } }
+@media(max-width:767px) { .castRow { padding-block:12px; gap:12px; } }
 @media(max-width:359px) { .castRow { grid-template-columns:36px minmax(0,1fr); } .castRow > span:first-child { width:36px!important; height:36px!important; } .castRow > span:last-child { grid-column:2; } }
 
 /* Attribution is adjacent to the measurement, not inferred from a group of
    logos. A weekend article gets a dated close, never a fabricated return. */
 .brandReading { display:flex; flex-shrink:0; flex-direction:column; align-items:flex-end; gap:7px; text-align:right; }
-.readingCaption { display:block; font-size:12px; line-height:1.45; font-weight:400; letter-spacing:0; color:var(--text-muted); }
-.readingDate { display:block; margin-top:3px; font-size:12px; line-height:1.4; font-weight:400; letter-spacing:0; color:var(--text-muted); }
+.readingCaption { display:block; font-size:13px; line-height:1.45; font-weight:400; letter-spacing:0; color:var(--text-muted); }
+.readingDate { display:block; margin-top:3px; font-size:13px; line-height:1.4; font-weight:400; letter-spacing:0; color:var(--text-muted); }
 .castRow .readingCaption { margin-bottom:4px; }
 @media(max-width:639px) {
  .brands { gap:12px; padding:14px 16px; }
@@ -44,4 +47,27 @@
    kalmasın: 1024-1279'da satır dolgusu 20 → 14. 29 Kasım 2026: 14 artık her
    genişlikte taban (yukarıda), bu kırılım 12'ye iniyor — 1024-1279'da fiyat
    ve hap üst üste durduğu için satır zaten iki satırlık. */
-@media(min-width:1024px) and (max-width:1279px) { .castRow { padding-block:12px; } }
+@media(min-width:1024px) and (max-width:1279px) { .castRow { padding-block:11px; } }
+
+/* İKİ SÜTUNLU KADRO (1 Aralık 2026; gerekçe StoryVisual.tsx → `dense`).
+   Hücreler hairline ile ayrılır (dikey çizgi ikinci sütunun solunda), tek
+   kalan son hücre satırı kaplar; fiyat ve günün hapı üst üste (hücre ~210
+   piksel). Logo 40, sembol 15, değer 16; ölçek çizgisi 56. İlk denemede
+   1024'te veri sütunu 1,5fr ile ~384 pikseldi, hücre ~150'ye inip "SFTBY"
+   fiyatın altına giriyordu; 1024-1279'da sütun 1,2fr'ye genişledi
+   (MercekIndex.module.css), en uzun fiyat "1.202,56 $" + hap hücreye sığıyor
+   (önizleme 1024). */
+@media(min-width:1024px) {
+  .cast[data-dense] > ul { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .cast[data-dense] .castRow { grid-template-columns:40px minmax(0,1fr) auto; gap:10px; padding:11px 14px 11px 0; }
+  .cast[data-dense] .castRow:nth-child(even) { padding:11px 0 11px 14px; border-left:1px solid var(--line); }
+  .cast[data-dense] .castRow:last-child:nth-child(odd) { grid-column:1/-1; padding-right:0; }
+  .cast[data-dense] .castRow > span:first-child { width:40px!important; height:40px!important; }
+  .cast[data-dense] .castRow > span:nth-child(2) > span:first-child { font-size:15px; }
+  /* Ad hücrede yok: 210 piksellik hücrede "NVIDIA Corpora…" diye kırpılıyordu; şirketi logo ve sembol tanıtıyor, ad şirket kartında (`data-cc`). */
+  .cast[data-dense] .castRow > span:nth-child(2) > span:last-child:not(:first-child) { display:none; }
+  .cast[data-dense] .castRow > span:last-child { font-size:16px; }
+  .cast[data-dense] .castClose { flex-direction:column; align-items:flex-end; gap:3px; }
+  .cast[data-dense] .castRow:last-child:nth-child(odd) .castClose { flex-direction:row; align-items:baseline; gap:4px 8px; }
+}
+.castScale { width:56px; }

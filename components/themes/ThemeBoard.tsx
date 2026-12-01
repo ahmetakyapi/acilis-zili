@@ -121,13 +121,27 @@ import styles from "./ThemeBoard.module.css";
  * kart sayısı tekse son kart iki kolonu kaplar (kolon dipleri eşit biter).
  * Ölçüm ThemeBoard.module.css → "ÖLÇÜM 4".
  *
+ * DEĞİŞTİ (1 Aralık 2026, sahibinin sözü: "alan varsa logolar böyle
+ * kesilmesin ve bir tık daha büyük olsun logolar; sağda alan varsa alanı
+ * güzel kullanalım"). Kartın logo kümesi sabit altıda kesiliyordu ("+11",
+ * "+15") ve 1440'ta logolarla sayım arasında ~300 piksel boş duruyordu.
+ * Şimdi sunucu bütün üyeleri basar, kapsayıcı sorgusu sığan kadarını açar
+ * (karo 28 → 38; < 1024'te 24 → 34); "+N" her kademe için sunucuda basılı,
+ * CSS yalnız geçerli kademeninkini gösterir, yani N gerçekten gizlenen
+ * sayıdır (istemci ölçümü yok, ilk boyamada doğru). Kahraman mozaiği sabit
+ * 40'lık karolu sıradan `auto-fill` ızgarasına geçti: ilk sıra kartın iki
+ * kenarına dayanıyor, karo 40 → ~46, logo 24 → ~28. Sıra rozeti mono
+ * künyeden ana fonta (700) döndü. Ölçüm
+ * ThemeBoard.module.css → "ÖLÇÜM 5".
+ *
  * ÖLÇÜM: ThemeBoard.module.css başında.
  */
 
-/** Küçük kartta gösterilen logo sayısı; fazlası "+N". */
-const ROW_LOGOS = 6;
-/** Dar kartta (< 1024) logo sayısı; fazlası kendi "+N"i. */
-const PHONE_LOGOS = 5;
+/** Küçük kartta "+N" kademelerinin tavanı: kapsayıcı sorgusunun en geniş
+    kademesi (ThemeBoard.module.css → "LOGO KADEMELERİ", aynı sayı). */
+const LOGO_TIERS = 30;
+/** Üyesi henüz inmemiş kartta iskelet karo sayısı. */
+const GHOST_LOGOS = 6;
 /** Isı karolarının kademe tavanı: 10 × `--step` (40 ms) = 400 ms. */
 const HEAT_STAGGER = 10;
 /* Panonun ekseni (`boardAxis`, taban aralık `BOARD_MIN_SPAN`) 10 Kasım
@@ -275,7 +289,7 @@ function Figure({ median, pct, className }: { median: number | null; pct: (v: nu
 
 function Counts({ card, live, t }: { card: ThemeCard; live: boolean; t: Dictionary }) {
   return (
-    <span className={styles.counts}>
+    <span className={styles.tally}>
       <span data-tone="up">
         <ArrowUp weight="bold" size={12} aria-hidden />
         <b className={cn("numeral", !live && "text-muted")}>{live && card.up !== null ? card.up : NO_VALUE}</b>
@@ -348,7 +362,7 @@ function HeroCard({ ctx, entry, role, placeholder }: { ctx: CardCtx; entry: Entr
                   data-tip={tile.change === null ? tile.symbol : `${tile.symbol} ${pct(tile.change)}`}
                   style={{ "--k": Math.round((k / Math.max(tiles.length - 1, 1)) * HEAT_STAGGER) } as CSSProperties}
                 >
-                  <LogoTile symbol={tile.symbol} logoUrl={tile.logoUrl} size="sm" className={styles.tileLogo} />
+                  <LogoTile symbol={tile.symbol} logoUrl={tile.logoUrl} size="md" className={styles.tileLogo} />
                   {size === "l" && tile.change !== null && <span className={cn("numeral", styles.tilePct)}>{pct(tile.change)}</span>}
                 </i>
               );
@@ -374,8 +388,6 @@ function GridCard({ ctx, entry, index, wide }: { ctx: CardCtx; entry: Entry; ind
   const { card, rank } = entry;
   const { locale, t } = ctx;
   const { live, median, points, missing, length, pct } = readCard(card, ctx);
-  const extra = card.members.length - ROW_LOGOS;
-  const phoneExtra = card.members.length - PHONE_LOGOS;
 
   return (
     <li className={styles.cell} data-wide={wide || undefined}>
@@ -417,17 +429,37 @@ function GridCard({ ctx, entry, index, wide }: { ctx: CardCtx; entry: Entry; ind
           )}
         </span>
         <span className={styles.cardFoot}>
+          {/* SIĞAN KADAR LOGO (1 Aralık 2026, sahibinin sözü: "alan varsa
+              logolar böyle kesilmesin ve bir tık daha büyük olsun"). Sunucu
+              BÜTÜN üyeleri basar; kaçının sığdığına kapsayıcı sorgusu karar
+              verir (kademe k = sığan karo sayısı). Her kademenin "+N"i de
+              sunucuda basılı (`data-t`), CSS yalnız o kademeninkini açar:
+              N her genişlikte gerçekten gizlenen üye sayısı, JS yok, ilk
+              boyamada doğru. Son logo (`logoLast`) hiçbir kademede hapa yer
+              açmak için gizlenmez: k üyeli temaya k karo sığıyorsa hepsi
+              görünür, hap basılmaz. Ölçüm ThemeBoard.module.css → "ÖLÇÜM 5". */}
           <span className={styles.logos} aria-hidden>
-            {card.members.length === 0
-              ? Array.from({ length: ROW_LOGOS }, (_, i) => <Skeleton key={i} className={styles.logoGhost} />)
-              : card.members.slice(0, extra === 1 ? ROW_LOGOS + 1 : ROW_LOGOS).map((member) => (
-                  <LogoTile key={member.symbol} symbol={member.symbol} logoUrl={member.logoUrl} size="sm" className={styles.logo} card />
-                ))}
-            {extra > 1 && <span className={cn("numeral", styles.more)}>+{extra}</span>}
-            {/* Dar kartta (< 1024) beş logo (altıncı ve yedinci CSS'te gizli)
-                ve kendi "+N"i: altı logo + "+14" ile yükselen/düşen sayısı
-                768 ve 390'da çakışıyordu (ilk tur görüntüsü). */}
-            {phoneExtra > 0 && <span className={cn("numeral", styles.more, styles.morePhone)}>+{phoneExtra}</span>}
+            <span className={styles.logoRow}>
+              {card.members.length === 0
+                ? Array.from({ length: GHOST_LOGOS }, (_, i) => (
+                    <Skeleton key={i} className={cn(styles.logo, i === GHOST_LOGOS - 1 && styles.logoLast)} />
+                  ))
+                : card.members.map((member, i) => (
+                    <LogoTile
+                      key={member.symbol}
+                      symbol={member.symbol}
+                      logoUrl={member.logoUrl}
+                      size="lg"
+                      className={cn(styles.logo, i === card.members.length - 1 && styles.logoLast)}
+                      card
+                    />
+                  ))}
+              {Array.from({ length: Math.min(card.members.length - 1, LOGO_TIERS) }, (_, i) => i + 1).map((tier) => (
+                <span key={`t${tier}`} className={cn("numeral", styles.more)} data-t={tier}>
+                  +{card.members.length - (tier - 1)}
+                </span>
+              ))}
+            </span>
           </span>
           <Counts card={card} live={live} t={t} />
         </span>

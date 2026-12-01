@@ -779,13 +779,23 @@
      adlar 470'ten fazla çağrı yerinde rol bilgisi taşıdığı için duruyor.
      Bu basamağın altına METİN inmez — `micro` yalnızca ok, harf karosu
      gibi metin olmayan işaretler için. */
-  --text-nano: 0.75rem;        /* 12    — mikro etiket, rozet */
-  --text-tiny: 0.75rem;        /* 12    — künye satırı, veri damgası */
-  --text-small: 0.75rem;       /* 12    — ikincil metin, çip */
-  --text-base: 0.8125rem;      /* 13    — kontrol ve tablo metni */
-  --text-read: 0.875rem;       /* 14    — okuma gövdesi, panel başlığı */
-  --text-lead: 1rem;           /* 16    — giriş cümlesi, öne çıkan satır */
-  --text-title: 1.1875rem;     /* 19    — kart ve bölüm başlığı */
+  /* BİR KADEME BÜYÜDÜ (1 Aralık 2026; sahibinin sözü: "genel olarak bir tık
+     fontları arttırarak daha okunabilir, gerekli kısımları daha vurgulu
+     yapacak seviyeye getirelim"). Ölçüldü (sahte veri, altı sayfa): 1440'ta
+     metinli öğelerin %83'ü 12–14 pikseldi, %61'i tam 12. Metin basamakları
+     birer piksel yukarı: 12 → 13, 13 → 14, 14 → 15, 16 → 17, 19 → 20;
+     display basamakları (24+) yerinde, sayı vurgusu modüllerde. Modüllerde
+     px ile sabitlenmiş metin aynı turda aynı adımla taşındı (12 → 13,
+     13 → 14, 14 → 15); 12 piksellik taban kuralı korunuyor (en küçük metin
+     artık 13). Kök ölçek (16 → 17) denenmedi: rem aralıklarını da şişirip
+     sayfaları %1–3 uzatıyor, px metni yine kaçırıyordu. */
+  --text-nano: 0.8125rem;      /* 13    — mikro etiket, rozet */
+  --text-tiny: 0.8125rem;      /* 13    — künye satırı, veri damgası */
+  --text-small: 0.8125rem;     /* 13    — ikincil metin, çip */
+  --text-base: 0.875rem;       /* 14    — kontrol ve tablo metni */
+  --text-read: 0.9375rem;      /* 15    — okuma gövdesi, panel başlığı */
+  --text-lead: 1.0625rem;      /* 17    — giriş cümlesi, öne çıkan satır */
+  --text-title: 1.25rem;       /* 20    — kart ve bölüm başlığı */
   --text-heading: 1.5rem;      /* 24    — panel manşeti */
   --text-subdisplay: 1.75rem;  /* 28    — ikinci düzey sayfa başlığı */
   --text-display: 2rem;        /* 32    — sayfa başlığı */
@@ -1168,6 +1178,9 @@
     min-width: 0;
     flex-direction: column;
     gap: 8px;
+    /* Kutusuz başlık kartların metin hattında (1 Aralık 2026, "PANEL İÇ
+       PAYI"). */
+    padding-inline: var(--panel-inset);
   }
   /* Ortak bölüm başlığı ölçüsü (arayuz.md → Ortak Ölçüler; 14 Kasım görsel
      turu): 2.3vw / 650 / −0,04em idi, yani ara ağırlık ve kuralın dışında. */
@@ -2553,7 +2566,7 @@ html[data-privacy][lang="en"] [data-money]::after { content:"\2022\2022\2022\202
    belirişi, `--step` kademe adımı (toplamı ~400 ms'yi aşmaz). */
 :root { --draw:700ms; --mark:200ms; --step:40ms; }
 .page-heading h1 { font-size:var(--heading-page); line-height:1.12; font-weight:600; letter-spacing:-.045em; }
-.page-heading > div > p:last-child { max-width:64ch; font-size:14px; line-height:1.7; }
+.page-heading > div > p:last-child { max-width:64ch; font-size:15px; line-height:1.7; }
 @media(max-width:767px) { :root { --heading-page:34px; } }
 
 /* Route-level empty states use the same composed recovery surface. Inline
@@ -2562,7 +2575,7 @@ html[data-privacy][lang="en"] [data-money]::after { content:"\2022\2022\2022\202
    `--premium-shadow` notu. Kurtarma yüzeyi düz panel tonunda. */
 .empty-page { max-width:620px; margin:32px auto; padding:34px 24px; border:1px solid var(--primary-faint); border-radius:var(--radius-feature); background:var(--premium-surface); gap:14px; }
 .empty-page > h1 { font-size:28px; font-weight:600; line-height:1.15; }
-.empty-page > p { font-size:14px; line-height:1.8; }
+.empty-page > p { font-size:15px; line-height:1.8; }
 .empty-page a { display:inline-flex; min-height:44px; align-items:center; gap:8px; }
 @media(max-width:767px) { .empty-page { margin-block:12px; padding:28px 20px; } }
 
@@ -2577,7 +2590,7 @@ html[data-privacy][lang="en"] [data-money]::after { content:"\2022\2022\2022\202
 .loading-surface-status { position:sticky; top:calc(var(--app-bar-h) + 100px); display:flex; justify-content:center; width:100%; padding:24px 0; }
 .loading-mark-compact { width:fit-content; padding:14px 20px; gap:9px; border-radius:14px; box-shadow:var(--premium-shadow); animation:none; }
 .loading-mark-compact .route-loader-mark { width:50px; height:50px; }
-.loading-mark-compact .route-loader-label { font-size:12px; }
+.loading-mark-compact .route-loader-label { font-size:13px; }
 .loading-fallback { position:relative; min-width:0; }
 .loading-fallback-status { position:absolute; inset:0; display:flex; justify-content:center; align-items:flex-start; padding-top:24px; pointer-events:none; }
 .loading-fallback-status > div { position:sticky; top:calc(var(--app-bar-h) + 100px); }
@@ -2591,7 +2604,19 @@ html[data-privacy][lang="en"] [data-money]::after { content:"\2022\2022\2022\202
 /* PANEL İÇ PAYI (29 Kasım, sahibinin isteği: "hepsi aynı padding'le olmalı,
    tutarlı olmalılar"): telefonda kutusuz bölümler de kutulu panelin metin
    hattından başlar. 17 = `.panel` kenarı 1 + `PanelHeader` `px-4` 16. */
-:root { --page-section-gap:24px; --page-frame-inset:24px; --panel-inset:17px; }
+:root { --page-section-gap:24px; --page-frame-inset:calc(var(--panel-inset) - 1px); --panel-inset:17px; }
+/* MASAÜSTÜNDE DE TEK METİN HATTI (1 Aralık 2026; sahibinin sözü: "ekranlarda
+   bazı şeyler solda, bazıları ondan biraz daha dışarda başlıyor gibi
+   duruyor, hizalı olmalı … arka planlı kartların altındaki başlıklarda").
+   Kural 29 Kasım'da yalnız telefona yazılmıştı; 640'tan genişte üç hat
+   vardı (ölçüldü, sahte veri, 1440: kutusuz başlıklar kolon kenarında
+   +0, `PanelHeader` +21, kapak ve çerçeveli paneller +25; ayrıca elle
+   +17/+19/+27/+42). Pay artık her genişlikte bu token: ≥ 640'ta 21 = kenar
+   1 + `PanelHeader`ın eski `sm:px-5` 20'si (en kalabalık hat yerinde
+   kalır). Kapak/çerçeve payı da token'dan (24 → 20); kutusuz bölüm başlığı
+   ve metni `padding-inline:var(--panel-inset)` alır, tam genişlik çizgi ve
+   kart ızgarası kenarda kalır. */
+@media(min-width:640px) { :root { --panel-inset:21px; } }
 .page-frame.page-frame.page-frame,
 .page-masthead.page-masthead[data-embedded="false"] {
   position:relative;
@@ -2657,18 +2682,18 @@ header.page-masthead[data-has-aside="true"] > [data-masthead-aside] { grid-area:
 
    Tek kalan üst satır panel editörünün DÖNÜŞ BAĞLANTISI (`.page-backlink`,
    admin/editor-parts.tsx): künye değil, gezinme. */
-.page-heading-copy.page-heading-copy > .page-backlink { display:flex; align-items:center; gap:8px; margin:0 0 8px; min-height:20px; font-size:14px; line-height:20px; font-weight:600; letter-spacing:0; color:var(--primary-ink); }
+.page-heading-copy.page-heading-copy > .page-backlink { display:flex; align-items:center; gap:8px; margin:0 0 8px; min-height:20px; font-size:15px; line-height:20px; font-weight:600; letter-spacing:0; color:var(--primary-ink); }
 .page-heading-copy.page-heading-copy h1 { margin:0; font-size:var(--heading-page); line-height:1.12; letter-spacing:-.045em; font-weight:600; max-width:none; }
 .page-heading-copy.page-heading-copy > p:not(.page-backlink),
-.page-masthead.page-masthead > p { margin:10px 0 0; max-width:64ch; font-size:14px; line-height:1.65; color:var(--text-body); }
+.page-masthead.page-masthead > p { margin:10px 0 0; max-width:64ch; font-size:15px; line-height:1.65; color:var(--text-body); }
 .page-masthead.page-masthead > p { margin-top:0; }
 @media(max-width:767px) {
- :root { --page-section-gap:18px; --page-frame-inset:18px; }
+ :root { --page-section-gap:18px; }
  .page-frame.page-frame.page-frame { grid-template-columns:minmax(0,1fr); gap:18px; }
 }
 /* Telefonda kapak ve çerçeveli bölümler de panellerin metin hattında
-   (29 Kasım, `--panel-inset`): 16 + kenar 1 = 17. 18'de metin 37'de kalıyordu. */
-@media(max-width:639px) { :root { --page-frame-inset:calc(var(--panel-inset) - 1px); } }
+   (29 Kasım, `--panel-inset`): 16 + kenar 1 = 17. 18'de metin 37'de kalıyordu.
+   1 Aralık'tan beri her genişlikte (`:root` yukarıda, 640–767'deki 18 de kalktı). */
 
 
 /* Görseli olmayan dizin kapağında da aynı gerekçe: taban yükseklik başlık
@@ -3064,7 +3089,7 @@ html.ink-splash-out .ink-splash-layer {
    seçili satırın solunda mavi bir hat ve sağında açılan bir ok. Arama
    sürerken giriş kutusunun altında gezinme göstergesinin ışığı akıyor.
    Eşleşen kısım soluk mavi bir vurgu. */
-.palette-group { display:flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color:var(--text-body); }
+.palette-group { display:flex; align-items:center; gap:6px; font-size:13px; font-weight:700; color:var(--text-body); }
 .palette-row { animation:palette-row-in 260ms var(--ease-brand) backwards; }
 @keyframes palette-row-in { from { opacity:0; transform:translate3d(0, 6px, 0); } }
 .palette-option { position:relative; transition:background-color .15s var(--ease-brand); }
@@ -3075,7 +3100,7 @@ html.ink-splash-out .ink-splash-layer {
 .palette-go { color:var(--primary-ink); opacity:0; transform:translate(-4px, 4px); transition:opacity .15s var(--ease-brand), transform .2s var(--ease-brand); }
 .palette-option.is-active .palette-go { opacity:1; transform:none; }
 .palette-mark { background:var(--primary-wash); color:var(--primary-ink); border-radius:3px; padding:0 1px; }
-.palette-chip { display:inline-flex; align-items:center; gap:7px; min-height:36px; padding:4px 12px 4px 5px; border:1px solid var(--line); border-radius:999px; background:var(--premium-surface); font-size:13px; transition:border-color .2s var(--ease-brand), background-color .2s var(--ease-brand), translate .2s var(--ease-brand); }
+.palette-chip { display:inline-flex; align-items:center; gap:7px; min-height:36px; padding:4px 12px 4px 5px; border:1px solid var(--line); border-radius:999px; background:var(--premium-surface); font-size:14px; transition:border-color .2s var(--ease-brand), background-color .2s var(--ease-brand), translate .2s var(--ease-brand); }
 .palette-popular { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:8px; }
 .palette-tile { display:flex; align-items:center; gap:10px; min-width:0; padding:9px 10px; border:1px solid var(--line); border-radius:14px; background:var(--premium-surface); transition:border-color .2s var(--ease-brand), background-color .2s var(--ease-brand), translate .2s var(--ease-brand); }
 @media(hover:hover) and (pointer:fine) {

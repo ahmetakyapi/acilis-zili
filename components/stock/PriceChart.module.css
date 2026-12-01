@@ -1,7 +1,7 @@
 .reading { min-height:var(--price-chart-reading,56px); }
 .plot { height:var(--price-chart-height,300px); }
 .sessionSummary { display:none; }
-.root[data-compact="true"] .sessionSummary { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:36px; color:var(--text-muted); font-size:12px; font-weight:600; cursor:pointer; list-style:none; }
+.root[data-compact="true"] .sessionSummary { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:36px; color:var(--text-muted); font-size:13px; font-weight:600; cursor:pointer; list-style:none; }
 .sessionSummary::-webkit-details-marker { display:none; }
 /* Dokunmatikte 44 (24 Kasım, telefon denetimi: "Seans Saatleri" 36'ydı). */
 @media (pointer:coarse) { .root[data-compact="true"] .sessionSummary { min-height:44px; } }
@@ -85,7 +85,7 @@
 /* 320'de dönem satırı tek satır: künye 11 piksele iniyor (gerekçe
    stock.module.css'teki 320 notu). */
 @media (max-width: 359px) {
-  .root[data-compact="true"] .reading span:not(.periodPct) { font-size:12px; }
+  .root[data-compact="true"] .reading span:not(.periodPct) { font-size:13px; }
 }
 /* Satırın kendisi 24: `pb-2` ve taban çizgisi hizası 28-36 piksel
    yapıyordu (1G 28, 1H 36 ölçüldü) ve aralık değişince çizim kayıyordu. */
@@ -103,8 +103,8 @@
 .tip { position:absolute; z-index:3; display:grid; grid-template-columns:auto 1fr; align-items:baseline; gap:2px 8px; padding:8px 10px; border:1px solid var(--line); border-radius:10px; background:var(--panel-fixed); pointer-events:none; animation:tip-in 140ms var(--ease-brand) both; }
 @keyframes tip-in { from { opacity:0; translate:0 3px; } }
 .tipPrice { font-size:15px; font-weight:600; letter-spacing:-.02em; color:var(--text-strong); white-space:nowrap; }
-.tipChange { justify-self:end; font-size:12px; font-weight:600; white-space:nowrap; }
-.tipDate { grid-column:1 / -1; font-size:12px; color:var(--text-muted); white-space:nowrap; }
+.tipChange { justify-self:end; font-size:13px; font-weight:600; white-space:nowrap; }
+.tipDate { grid-column:1 / -1; font-size:13px; color:var(--text-muted); white-space:nowrap; }
 
 /* KUR KÜNYESİ DENETİMİN ALTINDA. Telefonda kompakt düzen sırayı `order`
    ile kuruyor (denetim 2, seans saatleri 3); künyenin sırası verilmeyince
@@ -205,9 +205,9 @@
    (`--shadow-floating`, gölge merdiveni). Yalnız açıkken basılıyor. */
 .moreMenu { position:absolute; bottom:calc(100% - 3px); right:0; z-index:5; display:flex; min-width:220px; flex-direction:column; gap:12px; padding:12px; border:1px solid var(--line); border-radius:14px; background:var(--panel-fixed); box-shadow:var(--shadow-floating); }
 .moreGroup { display:flex; flex-direction:column; gap:6px; }
-.moreLabel { color:var(--text-muted); font-size:12px; font-weight:600; }
+.moreLabel { color:var(--text-muted); font-size:13px; font-weight:600; }
 .moreRow { display:flex; gap:2px; padding:3px; border-radius:12px; background:var(--surface-sunken); }
-.moreOption { flex:1 1 0; min-width:44px; min-height:44px; padding:0 10px; border-radius:9px; color:var(--text-muted); font-size:12px; font-weight:600; transition:background-color .18s var(--ease-brand), color .18s var(--ease-brand); }
+.moreOption { flex:1 1 0; min-width:44px; min-height:44px; padding:0 10px; border-radius:9px; color:var(--text-muted); font-size:13px; font-weight:600; transition:background-color .18s var(--ease-brand), color .18s var(--ease-brand); }
 .moreOption:hover { color:var(--primary-ink); }
 .moreOption[aria-pressed="true"] { background:var(--premium-surface,var(--surface-solid)); color:var(--text-strong); box-shadow:var(--shadow-raised); }
 .moreOption:focus-visible, .rangeMore:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }

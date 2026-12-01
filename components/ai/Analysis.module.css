@@ -8,12 +8,12 @@
    450/500 → 400, 650 → 600, 750/800 → 700. Ayrımı punto ve renk taşıyor;
    eski yorumlardaki "14/650", "20/800" gibi ölçüler o günün kaydı. */
 
-.hint,.foot { color:var(--text-body); font-size:14px; line-height:1.65; }
+.hint,.foot { color:var(--text-body); font-size:15px; line-height:1.65; }
 /* Yönetim ekranının (/admin/ai) alanları. */
-.field { display:grid; gap:7px; font-size:13px; color:var(--text-muted); min-width:0; }
+.field { display:grid; gap:7px; font-size:14px; color:var(--text-muted); min-width:0; }
 .select,.input { min-height:44px; max-width:100%; padding:9px 12px; border:1px solid var(--line-strong); border-radius:10px; color:var(--text-strong); background:var(--premium-surface); box-shadow:var(--shadow-well); font:inherit; }
 .select:focus-visible,.input:focus-visible { outline:2px solid var(--line-focus); outline-offset:3px; box-shadow:var(--shadow-well), var(--shadow-focus); }
-.stamp { color:var(--text-muted); font-size:13px; line-height:1.6; }
+.stamp { color:var(--text-muted); font-size:14px; line-height:1.6; }
 
 /* ================= Rapor ================= */
 /* Dört kademe: rapor bölümleri clamp(2.5rem,5vw,4rem), bölüm içi clamp(1.25rem,2.5vw,2rem), kart 12–16 px. */
@@ -53,12 +53,12 @@
 .verdictInk { position:absolute; left:0; bottom:0; width:100%; height:.2em; overflow:visible; }
 .verdictInk path { fill:none; stroke:var(--tone); stroke-width:4.5; stroke-linecap:round; stroke-dasharray:1; stroke-dashoffset:1; animation:ink-line 720ms var(--ease-brand) calc(var(--lag) + 760ms) forwards; }
 @keyframes ink-line { to { stroke-dashoffset:0; } }
-.verdictMeaning { max-width:24em; font-size:14px; line-height:1.55; color:var(--text-body); animation:fade-up 600ms var(--ease-brand) calc(var(--lag) + 520ms) both; }
+.verdictMeaning { max-width:24em; font-size:15px; line-height:1.55; color:var(--text-body); animation:fade-up 600ms var(--ease-brand) calc(var(--lag) + 520ms) both; }
 .lead { grid-column:1 / -1; max-width:40em; padding-left:18px; border-left:3px solid var(--primary); font-size:clamp(1.08rem,1.45vw,1.28rem); line-height:1.6; font-weight:400; color:var(--text-strong); text-wrap:pretty; animation:write-on 1200ms var(--ease-brand) calc(var(--lag) + 420ms) both; }
 /* Giriş paragrafı yazılır gibi açılır: soldan sağa kırpma, kenar çizgisiyle birlikte. */
 @keyframes write-on { from { clip-path:inset(0 100% 0 0); opacity:.2; } to { clip-path:inset(0 0 0 0); opacity:1; } }
 .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:4px; }
-.chips li { padding:4px 10px; border-radius:999px; background:var(--premium-surface); font-size:12px; font-weight:600; color:var(--text-body); animation:fade-up 500ms var(--ease-brand) calc(var(--lag) + 640ms) both; }
+.chips li { padding:4px 10px; border-radius:999px; background:var(--premium-surface); font-size:13px; font-weight:600; color:var(--text-body); animation:fade-up 500ms var(--ease-brand) calc(var(--lag) + 640ms) both; }
 .chips li[data-tone="warn"] { background:var(--brass-wash); color:var(--brass-ink); }
 .status { font-weight:700; }
 .status[data-status="aboveBull"] { color:var(--up); }
@@ -67,7 +67,7 @@
 .coverFacts { grid-column:2; grid-row:1; display:grid; align-self:stretch; align-content:center; gap:0; padding-left:clamp(1rem,2vw,1.5rem); border-left:1px solid var(--line); animation:fade-up 700ms var(--ease-brand) calc(var(--lag) + 460ms) both; }
 .coverFacts > div { display:grid; gap:3px; padding:9px 0; border-bottom:1px solid var(--line-soft); }
 .coverFacts > div:last-child { border-bottom:0; }
-.coverFacts dt { font-size:12px; font-weight:600; color:var(--text-soft); }
+.coverFacts dt { font-size:13px; font-weight:600; color:var(--text-soft); }
 .coverFacts dd { margin:0; font-size:15px; font-weight:600; color:var(--text-strong); }
 .sinceValue { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
 .confidence { display:flex; align-items:center; gap:10px; }
@@ -84,7 +84,7 @@
 .indexList a { display:inline-flex; align-items:center; gap:7px; min-height:44px; padding:0 14px; border-radius:999px; border:1px solid var(--line); font-size:13.5px; font-weight:600; color:var(--text-body); white-space:nowrap; transition:border-color 200ms var(--ease-brand), color 200ms var(--ease-brand); }
 .indexList a:hover { border-color:var(--line-strong); color:var(--text-strong); }
 .indexList a:focus-visible { outline:2px solid var(--line-focus); outline-offset:-2px; }
-.indexList a span { font-family:var(--font-mono); font-size:12px; font-weight:700; color:var(--primary-ink); }
+.indexList a span { font-family:var(--font-mono); font-size:13px; font-weight:700; color:var(--primary-ink); }
 @media(max-width:767px) { .index { flex-direction:column; align-items:stretch; gap:6px; } }
 
 /* ---- Kısaca ---- */
@@ -122,14 +122,14 @@
 @keyframes ping { from { opacity:.6; scale:.6; } to { opacity:0; scale:1.8; } }
 .chartLabels { position:absolute; inset:0 0 0 auto; width:80px; }
 /* line-height 1: kutu ~12 px; LABEL_GAP (%7) 200 px'lik telefon grafiğinde 14 px. 18 px'lik kutuyla komşuya 4 px biniyordu (390 px ölçümü). */
-.chartLabel { position:absolute; left:0; translate:0 -50%; line-height:1; font-size:12px; color:var(--text-muted); white-space:nowrap; opacity:0; }
+.chartLabel { position:absolute; left:0; translate:0 -50%; line-height:1; font-size:13px; color:var(--text-muted); white-space:nowrap; opacity:0; }
 [data-inview] .chartLabel { animation:fade-in 400ms var(--ease-brand) both; }
 .chartLabel[data-tone="up"] { color:var(--up); font-weight:600; }
 .chartLabel[data-tone="down"] { color:var(--down); font-weight:600; }
 .chartLabel[data-tone="now"] { color:var(--text-strong); font-weight:700; }
 
 .ladder { display:grid; padding:6px 14px; border-radius:20px; background:var(--premium-surface); border:1px solid var(--line); }
-.ladder li { display:grid; grid-template-columns:1fr auto 56px; gap:10px; align-items:baseline; padding:10px 2px; border-bottom:1px solid var(--line-soft); font-size:13px; opacity:0; }
+.ladder li { display:grid; grid-template-columns:1fr auto 56px; gap:10px; align-items:baseline; padding:10px 2px; border-bottom:1px solid var(--line-soft); font-size:14px; opacity:0; }
 .ladder li:last-child { border-bottom:0; }
 [data-inview].ladder li { animation:fade-up 460ms var(--ease-brand) both; }
 .ladder li[data-tone="now"] { padding:11px 10px; margin:3px -8px; border:0; border-radius:12px; background:var(--surface-sunken); font-weight:700; }
@@ -138,7 +138,7 @@ li[data-tone="up"] .ladderName { color:var(--up); font-weight:600; }
 li[data-tone="down"] .ladderName { color:var(--down); font-weight:600; }
 li[data-tone="now"] .ladderName { color:var(--text-strong); }
 .ladderValue { color:var(--text-strong); font-weight:600; }
-.ladderDistance { color:var(--text-muted); text-align:right; font-size:12px; }
+.ladderDistance { color:var(--text-muted); text-align:right; font-size:13px; }
 /* Telefonda katlı merdiven (gerekçe PriceMap.tsx → "TELEFONDA MERDİVEN KATLI"):
    anahtar FoldToggle'ın görünümünde, gizleme burada; 640 ve üstünde liste tam, anahtar yok. */
 .ladderWrap { position:relative; display:grid; gap:2px; min-width:0; align-content:start; }  /* konumlu: gizli kutu etiketin hizasında kalsın, odakta sayfa kaymasın (.foldInput) */
@@ -160,7 +160,7 @@ li[data-tone="now"] .ladderName { color:var(--text-strong); }
 .scenario h3,.invalidation h3 { font-size:var(--text-title); font-weight:700; line-height:1.3; letter-spacing:-.025em; }
 .scenario[data-tone="up"] h3 { color:var(--up); }
 .scenario[data-tone="down"] h3 { color:var(--down); }
-.trigger { justify-self:start; padding:5px 12px; border-radius:999px; font-size:13px; font-weight:600; line-height:1.4; }
+.trigger { justify-self:start; padding:5px 12px; border-radius:999px; font-size:14px; font-weight:600; line-height:1.4; }
 [data-tone="up"] > .trigger { background:var(--up-wash); color:var(--up); }
 [data-tone="down"] > .trigger { background:var(--down-wash); color:var(--down); }
 .invalidation { display:grid; gap:10px; padding-top:20px; border-top:1px solid var(--line); color:var(--text-prose); font-size:15px; line-height:1.85; }
@@ -169,17 +169,17 @@ li[data-tone="now"] .ladderName { color:var(--text-strong); }
 .watchBlock { display:grid; gap:12px; }
 .watch { display:grid; gap:10px; counter-reset:watch; }
 .watch li { display:grid; grid-template-columns:30px 1fr; gap:12px; align-items:center; min-height:48px; padding:10px 14px; border-radius:14px; background:var(--surface-sunken); color:var(--text-strong); font-size:15px; line-height:1.55; counter-increment:watch; }
-.watch li::before { content:counter(watch); display:grid; place-items:center; width:28px; height:28px; border-radius:9px; background:var(--primary-wash); color:var(--primary-ink); font-size:13px; font-weight:700; }
+.watch li::before { content:counter(watch); display:grid; place-items:center; width:28px; height:28px; border-radius:9px; background:var(--primary-wash); color:var(--primary-ink); font-size:14px; font-weight:700; }
 
 /* ---- Değerlendirme: bilanço PointsCard dilinde iki kart ---- */
 .points { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(.75rem,2vw,1.25rem); }
 .pointsCard { display:grid; align-content:start; gap:18px; padding:1.6rem; border-radius:20px; background:var(--premium-surface); border:1px solid var(--line); }
 .pointsCard h3 { display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding-bottom:16px; border-bottom:1px solid var(--line); font-size:var(--text-title); font-weight:700; letter-spacing:-.025em; color:var(--text-strong); }
-.pointsCard h3 span { font-size:12px; font-weight:700; color:var(--text-muted); }
+.pointsCard h3 span { font-size:13px; font-weight:700; color:var(--text-muted); }
 .pointsCard ol { display:grid; gap:16px; }
 .pointsCard li { display:grid; grid-template-columns:24px minmax(0,1fr); gap:12px; align-items:start; }
 .pointsCard li p { font-size:15px; line-height:1.7; color:var(--text-prose); text-wrap:pretty; }
-.pointNo { display:grid; place-items:center; width:24px; height:24px; margin-top:2px; border-radius:7px; font-size:12px; font-weight:700; background:var(--primary-wash); color:var(--primary-ink); }
+.pointNo { display:grid; place-items:center; width:24px; height:24px; margin-top:2px; border-radius:7px; font-size:13px; font-weight:700; background:var(--primary-wash); color:var(--primary-ink); }
 .pointsCard[data-kind="risks"] .pointNo { background:var(--down-wash); color:var(--down); }
 .pointsCard[data-kind="risks"] h3 { color:var(--down); }
 
@@ -189,21 +189,21 @@ li[data-tone="now"] .ladderName { color:var(--text-strong); }
 .sources li:first-child { border-top:0; padding-top:0; }
 .sources a { justify-self:start; padding-block:1px; font-size:15px; font-weight:600; line-height:1.4; letter-spacing:-.01em; color:var(--text-strong); transition:color 180ms var(--ease-brand); }
 .sources a:hover { color:var(--primary-hover); }
-.sourceMeta { font-size:12px; color:var(--text-muted); }
-.impact { max-width:52em; font-size:14px; line-height:1.65; color:var(--text-body); }
+.sourceMeta { font-size:13px; color:var(--text-muted); }
+.impact { max-width:52em; font-size:15px; line-height:1.65; color:var(--text-body); }
 .folds { display:grid; }
 .otherSources { display:grid; gap:12px; padding:4px 0 8px; }
 .otherSources li { display:grid; gap:2px; }
-.otherSources a { font-size:14px; color:var(--text-strong); transition:color 180ms var(--ease-brand); }
+.otherSources a { font-size:15px; color:var(--text-strong); transition:color 180ms var(--ease-brand); }
 .otherSources a:hover { color:var(--primary-hover); }
 .fold { border-bottom:1px solid var(--line-soft); }
-.fold summary { display:flex; align-items:center; min-height:48px; cursor:pointer; color:var(--text-strong); font-size:14px; font-weight:600; }
+.fold summary { display:flex; align-items:center; min-height:48px; cursor:pointer; color:var(--text-strong); font-size:15px; font-weight:600; }
 .fold summary:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; border-radius:6px; }
 .indicators { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 24px; padding-bottom:12px; }
-.indicators > div { display:flex; justify-content:space-between; gap:16px; padding:10px 0; border-bottom:1px solid var(--line-soft); font-size:13px; }
+.indicators > div { display:flex; justify-content:space-between; gap:16px; padding:10px 0; border-bottom:1px solid var(--line-soft); font-size:14px; }
 .indicators dt { color:var(--text-muted); }
 .indicators dd { margin:0; text-align:right; color:var(--text-strong); }
-.foot { display:grid; gap:8px; padding-top:16px; border-top:1px solid var(--line); font-size:12px; }
+.foot { display:grid; gap:8px; padding-top:16px; border-top:1px solid var(--line); font-size:13px; }
 
 @media(max-width:1099px) {
   .cover { grid-template-columns:minmax(0,1fr); }

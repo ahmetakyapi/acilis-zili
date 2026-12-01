@@ -17,7 +17,7 @@
 .bells { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 22px; margin:0; padding:0; }
 .cell { position:relative; min-width:0; display:flex; align-items:baseline; gap:8px; }
 .cell + .cell { padding-left:22px; border-left:1px solid var(--line-soft); margin-left:-1px; }
-.kicker { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; font-size:12px; font-weight:600; line-height:1.4; color:var(--text-muted); white-space:nowrap; }
+.kicker { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; font-size:13px; font-weight:600; line-height:1.4; color:var(--text-muted); white-space:nowrap; }
 .cell[data-target] .kicker { color:var(--primary-ink); }
 /* SAYILAN ZİL GENİŞ EKRANDA DA İŞARETLİ (14 Ekim). Telefonda hedef hücre
    marka tonunda bir karo (aşağıda); ≥1024'te tek fark etiket mürekkebinin
@@ -35,9 +35,9 @@
    birincilin altına sarıyor (320'de hücre 116 piksel, ölçüldü). */
 .times { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px; }
 .primary { font-size:15px; font-weight:600; line-height:1.2; letter-spacing:-.02em; color:var(--text-strong); white-space:nowrap; }
-.primary small { margin-left:4px; font-size:12px; font-weight:600; letter-spacing:0; color:var(--text-muted); }
-.alt { font-size:12px; font-weight:500; color:var(--text-muted); white-space:nowrap; }
-.day { font-size:12px; line-height:1.4; color:var(--text-body); white-space:nowrap; }
+.primary small { margin-left:4px; font-size:13px; font-weight:600; letter-spacing:0; color:var(--text-muted); }
+.alt { font-size:13px; font-weight:500; color:var(--text-muted); white-space:nowrap; }
+.day { font-size:13px; line-height:1.4; color:var(--text-body); white-space:nowrap; }
 /* "Bugün" üç ekranda aynı rozet (takvim, sıradaki açıklama, yaklaşan
    bilançolar): açık mavi zemin, mavi mürekkep. Öteki günler düz metin. */
 .day[data-today] { padding:1px 6px; border-radius:var(--radius-sm); background:var(--primary-tint); color:var(--primary-ink); font-weight:600; }
@@ -87,7 +87,7 @@
   .kicker { order:1; }
   .day { order:2; }
   .times { order:3; flex:1 0 100%; }
-  .day, .day[data-today] { padding:0; background:none; font-size:12px; font-weight:600; line-height:1.4; color:var(--text-muted); }
+  .day, .day[data-today] { padding:0; background:none; font-size:13px; font-weight:600; line-height:1.4; color:var(--text-muted); }
   .cell[data-target] .day { color:var(--primary-ink); }
   .primary { font-size:18px; }
   .primary small { margin-left:3px; }

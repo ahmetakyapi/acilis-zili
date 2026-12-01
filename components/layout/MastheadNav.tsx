@@ -6,7 +6,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Keyboar
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowUpRight, CaretDown } from "@phosphor-icons/react/dist/ssr";
+import { ArrowUpRight, CalendarCheck, CaretDown, ChartLineUp, GraduationCap, Wallet } from "@phosphor-icons/react/dist/ssr";
 import type { Locale } from "@/lib/i18n/config";
 import { withLocale } from "@/lib/i18n/routing";
 import { cn } from "@/lib/utils";
@@ -51,6 +51,8 @@ const EDGE_REM = 1;
 const COLUMNS = MORE_GROUPS.filter((group) => group !== "tools");
 /** Satırın yanında canlı künye taşıyan hedef: bugünün bulmaca numarası. */
 const PUZZLE_HREF = "/bulmaca";
+/** Sütun başlığının ikonu — grubun tonunda küçük karo (1 Aralık 2026). */
+const GROUP_ICON = { daily: CalendarCheck, market: ChartLineUp, mine: Wallet, learn: GraduationCap } as const;
 
 /**
  * Masaüstü şeridi — yedi sekme ve "Daha Fazla".
@@ -112,6 +114,17 @@ const PUZZLE_HREF = "/bulmaca";
  * tonu yalnız başlıktaki imde. Gruplar ve sıraları değişmedi (nav-items.ts,
  * 25 Ekim kararları). Dar panelde (< 66rem, 1024 ekran) ray üste yatar.
  * Ölçüm MastheadMore.module.css başında.
+ *
+ * DÖRDÜNCÜ TUR (1 Aralık 2026, sahibinin sözü: "header'ı en güzel hale
+ * getirelim, deneyimi arttıralım"; ana oturumun brifi sütun öğelerine simge
+ * istedi). 29 Kasım'da sütunlar ikonsuz kalmıştı çünkü 19 ikon KAROSU
+ * gürültüydü; bu tur ikonlar KAROSUZ geliyor: 18 piksellik duotone, soluk
+ * mürekkepte, adın hizasında — göz satırı simgeden tanıyor, kutu kalabalığı
+ * yok. Simge üzerine gelince ve güncel satırda grubun tonuna döner. Sütun
+ * başlığı 12'lik soluk künyeden 13/600 gövde mürekkebine çıktı, yanında
+ * grubun tonunda 22'lik ikon karosu (renk anlamı aynı: piyasa `--chart-a`,
+ * kişisel `--chart-b`…). Öne çıkan kart ve araç rayı yerinde; ölçüm
+ * modül başında.
  */
 export function MastheadNav({
   locale,
@@ -447,10 +460,13 @@ export function MastheadNav({
                       {COLUMNS.map((group) => {
                         const groupRows = rows.filter((row) => row.group === group);
                         if (groupRows.length === 0) return null;
+                        const GroupIcon = GROUP_ICON[group as keyof typeof GROUP_ICON];
                         return (
                           <section key={group} aria-label={groups[group]} className={styles.column} data-group={group}>
                             <h3 className={styles.head}>
-                              <span className={styles.swatch} aria-hidden />
+                              <span className={styles.swatch} aria-hidden>
+                                {GroupIcon && <GroupIcon size={13} weight="bold" />}
+                              </span>
                               {groups[group]}
                             </h3>
                             <ul className="flex flex-col">
@@ -464,6 +480,7 @@ export function MastheadNav({
                                    yarısını geçse de açılış anının numarası. */
                                 const puzzleNo = row.href === PUZZLE_HREF ? puzzleNumber(puzzleDayKey()) : null;
                                 const live = puzzleNo !== null ? puzzleLabel.replace("{n}", String(puzzleNo)) : null;
+                                const RowIcon = toolIcon(row.href);
                                 return (
                                   <li key={row.href} data-divider={lastOverflow || undefined}>
                                     <Link
@@ -471,8 +488,13 @@ export function MastheadNav({
                                       prefetch={false}
                                       aria-current={current ? "page" : undefined}
                                       onClick={() => setOpenedAt(null)}
-                                      className={cn("masthead-row relative block", styles.row)}
+                                      className={cn("masthead-row relative", styles.row)}
                                     >
+                                      {/* Karosuz simge (1 Aralık; gerekçe dosya başında). */}
+                                      <span className={styles.rowIcon} aria-hidden>
+                                        {RowIcon && <RowIcon size={18} weight={current ? "fill" : "duotone"} />}
+                                      </span>
+                                      <span className="min-w-0">
                                       <span className="flex min-w-0 items-center gap-1.5">
                                         <span className={cn(styles.name, current && styles.nameCurrent)}>{row.label}</span>
                                         {/* HAPTA YALNIZ "#2" (25 Ekim, ikinci tur): "Puzzle #2"
@@ -492,6 +514,7 @@ export function MastheadNav({
                                         )}
                                       </span>
                                       <span className={styles.hint}>{row.hint}</span>
+                                      </span>
                                     </Link>
                                   </li>
                                 );

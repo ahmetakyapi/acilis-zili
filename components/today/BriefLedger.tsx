@@ -7,16 +7,19 @@ import { LogoTile } from "@/components/ui/primitives";
 import { RollingFigure } from "@/components/ui/RollingFigure";
 import { FoldToggle } from "@/components/ui/FoldToggle";
 import { ScrollEdges } from "@/components/ui/ScrollEdges";
+import { Sparkline } from "@/components/ui/Sparkline";
 import {
   INDEX_ALIASES,
   mentionsIndexPercent,
   LEDGER_ANCHOR,
   METRIC_ALIASES,
+  ledgerRangeScale,
   ledgerScale,
   ledgerStory,
   ledgerStoryText,
   type LedgerMetric,
   type LedgerMove,
+  type LedgerRange,
   type LedgerRef,
 } from "@/lib/brief-ledger";
 import type { BriefLedgerData } from "@/lib/brief-ledger-data";
@@ -123,6 +126,12 @@ function metricText(metric: LedgerMetric, locale: Locale, L: Labels) {
 
 /** Kartın ölçü sırasında en çok kaç karo — endeks sırasıyla aynı sütun sayısı. */
 const CARD_FIGURES_MAX = 4;
+/** Mini eğri bu kadar gözlemden azsa basılmaz (dolar/TL'nin iki noktası
+    eğri değil, önce → sonra satırıdır). */
+const TRAIL_MIN = 5;
+/** Izgara en az üç sütun: tek ölçünün eğrisi kuyunun tamamına yayılıp
+    yassı bir çizgiye dönüyordu (bakıldı 1440, bant düşünce tek ölçü). */
+const FIGS_MIN_COLUMNS = 3;
 
 type CardFigure = {
   key: string;
@@ -140,6 +149,10 @@ type CardFigure = {
   line?: boolean;
   /** Metindeki geçişe bağ (yalnız ölçüler; açıklamaların takma adı yok). */
   ledgerKey?: string;
+  /** Ölçünün son gözlemleri (mini eğri) — yalnız ölçülerde, ≥ `TRAIL_MIN`. */
+  trail?: number[];
+  /** Ölçünün önceki değeri — eğrisi yoksa önce → sonra satırında. */
+  prev?: string;
 };
 
 /**
@@ -202,6 +215,8 @@ function cardFigures(
       verdict: text.delta,
       verdictDir: text.dir,
       ledgerKey: metric.key,
+      trail: metric.trail.length >= TRAIL_MIN ? metric.trail : undefined,
+      prev: text.prev,
     });
   }
   return out.slice(0, CARD_FIGURES_MAX);
@@ -267,6 +282,10 @@ export function BriefLedger({
     const D = t.homeDesk;
     const V = t.calendarVisuals.released;
     const figures = cardFigures(data.metrics, releases, locale, L, D, V);
+    /* Günlükte ölçek gün aralığını da kapsar (`ledgerRangeScale`); aralık
+       çizilen dört şerit ve künyedeki "±" aynı sayı. */
+    const cardScale = weekly ? scale : ledgerRangeScale(data.indices);
+    const hasRange = !weekly && data.indices.some((move) => move.range);
     /* Dipnot yalnız günlükte ve metin endeks yüzdesi andığında (gerekçe
        `mentionsIndexPercent`; 6 Kasım, inceleme). */
     const fundNote =
@@ -285,14 +304,31 @@ export function BriefLedger({
          ad, rakam, şerit ve künye satırları dört karoda AYNI HATTA.
          Dipnot kuyunun içinde düz paragraf (CLAUDE.md "Ekran düzeni" 6);
          yalnız günlükte ve metin endeks yüzdesi andığında (6 Kasım, inceleme).
+         1 ARALIK 2026 (sahibinin sözü: "burası da çok daha iyi çok daha
+         görsel olmalı"): endeks şeridi gün aralıklı (`DayRange`; ölçek
+         aralığı da kapsar, künyede lejantla), karonun dibinde aralığın iki
+         ucu; fon sembolü mono değil ana font; ölçüler değer + yön hapı +
+         mini eğri (`FigureList`), sütun sayısı karo sayısı.
          Ölçümler BriefLedger.module.css → "Ana sayfa kartı". */
       <div className={styles.mini} data-weekly={weekly ? "" : undefined}>
         <div className={styles.miniHead}>
           <p className={styles.miniSession}>{sessionLine}</p>
-          {!weekly && <p className={styles.miniScale}>{L.scale.replace("{value}", scaleText)}</p>}
+          {!weekly && (
+            <p className={styles.miniKey}>
+              {hasRange && (
+                <span className={styles.miniLegend}>
+                  <span aria-hidden className={styles.miniSwatch} />
+                  {D.rangeLegend}
+                </span>
+              )}
+              <span className={styles.miniScale}>
+                {L.scale.replace("{value}", formatPercentPlain(cardScale, locale, SCALE_DIGITS))}
+              </span>
+            </p>
+          )}
         </div>
         {storyText && <p className={styles.miniStory}>{storyText}</p>}
-        <ol className={styles.miniGrid} aria-label={L.indicesLabel}>
+        <ol className={styles.miniGrid} aria-label={L.indicesLabel} data-range={hasRange ? "" : undefined}>
           {data.indices.map((move, index) => (
             <li
               key={move.symbol}
@@ -308,8 +344,40 @@ export function BriefLedger({
               <span className={cn(styles.miniValue, directionText(directionOf(move.change)))}>{pct(move.change)}</span>
               {weekly ? (
                 <WeekCells move={move} scale={scale} L={L} pct={pct} compact />
+              ) : move.range ? (
+                <DayRange change={move.change} range={move.range} scale={cardScale} />
               ) : (
-                <MiniLane change={move.change} scale={scale} className={styles.miniLane} />
+                <MiniLane change={move.change} scale={cardScale} className={styles.miniLane} />
+              )}
+              {/* Aralığın iki ucu, sözsüz (lejant başlıkta); adları ekran
+                  okuyucuda. Aralık yoksa satır boş kalır, "–" basılmaz. */}
+              {hasRange && (
+                <span className={styles.miniRange}>
+                  {move.range && (
+                    <>
+                      <span className="sr-only">
+                        {D.rangeAria
+                          .replace("{name}", name(move.symbol))
+                          .replace("{low}", pct(move.range.low))
+                          .replace("{high}", pct(move.range.high))}
+                      </span>
+                      {/* Uçlar aralığın KENDİ uçlarının altında (kulvarın
+                          kenarında dursalar "−ölçek / +ölçek" ekseni gibi
+                          okunuyordu — bakıldı, 1440). Dar aralıkta yazı
+                          kendi genişliği kadar içeri taşar, kulvarı aşmaz. */}
+                      <span aria-hidden className={styles.rangeLow} style={{ width: `${rangeAt(move.range.low, cardScale)}%` }}>
+                        {pct(move.range.low)}
+                      </span>
+                      <span
+                        aria-hidden
+                        className={styles.rangeHigh}
+                        style={{ width: `${100 - rangeAt(move.range.high, cardScale)}%` }}
+                      >
+                        {pct(move.range.high)}
+                      </span>
+                    </>
+                  )}
+                </span>
               )}
             </li>
           ))}
@@ -532,20 +600,83 @@ function FigureList({
   V: Dictionary["calendarVisuals"]["released"];
   alone?: boolean;
 }) {
+  /* ÖLÇÜ KAROSU GÖRSEL OKUMA (1 Aralık 2026; sahibinin sözü: "burası da
+     çok daha iyi çok daha görsel olmalı"). Önceki hâl düz metin üç satırdı
+     (değer / "Önceki …" / renkli değişim) ve dört sütunluk ızgarada üç
+     ölçüyle dördüncü sütun boş duruyordu. Şimdi:
+     · değişim değerin YANINDA yön hapında (▲/▼ + renk, `ChangePill`in
+       kalıbı; birim ölçünün kendisi: baz puan, puan, yüzde);
+     · 10 yıllık faiz ve VIX'te son 20 işlem gününün mini eğrisi (veri
+       zaten elde, `METRIC_TRAIL`), bugünün değeri ayın neresinde; renk
+       nötr (`flat`): makro ölçüde yükselmek iyi/kötü demek değil, yön
+       hapta. Son nokta imi YOK: `preserveAspectRatio="none"` daireyi
+       karonun oranında elipse çekiyordu (bakıldı 1440);
+     · eğrisi olmayan ölçüde (dolar/TL, TCMB'nin iki bülteni) aynı satırda
+       önce → sonra; "Önceki" künyesi yalnız eğrili karoda (orada önceki
+       değer çizgide yazılı değil);
+     · sütun sayısı karo sayısı (`--figs`): üç ölçü üç eşit sütun. */
+  const trailLength = Math.max(0, ...figures.map((figure) => figure.trail?.length ?? 0));
+  const trailShown = trailLength > 0;
   return (
     <div className={styles.figs} data-alone={alone || undefined}>
-      <p className={styles.figsLabel}>{D.figuresLabel}</p>
-      <ul className={styles.figGrid} aria-label={D.figuresLabel}>
+      <p className={styles.figsHead}>
+        <span>{D.figuresLabel}</span>
+        {trailShown && <span>{D.trailNote.replace("{n}", String(trailLength))}</span>}
+      </p>
+      <ul
+        className={styles.figGrid}
+        aria-label={D.figuresLabel}
+        style={{ "--figs": Math.max(figures.length, FIGS_MIN_COLUMNS) } as CSSProperties}
+      >
         {figures.map((figure) => (
           <li
             key={figure.key}
             className={styles.fig}
+            data-kind={figure.ledgerKey ? "metric" : "release"}
             data-ledger-key={figure.ledgerKey}
             data-ledger-summary={figure.ledgerKey && summary ? summary(figure.label, figure.value) : undefined}
           >
             <span className={styles.figLabel}>{figure.label}</span>
-            <span className={styles.figValue}>{figure.value}</span>
-            {figure.deviation && figure.line ? (
+            <span className={styles.figValueRow}>
+              <span className={styles.figValue}>{figure.value}</span>
+              {figure.ledgerKey && figure.verdict && (
+                /* Değişim hapı — `ChangePill`in ölçüsü ve dili (yön
+                   glifi + `directionWash`); o bileşen yalnız yüzde
+                   bastığı için ölçünün birimiyle burada. */
+                <span
+                  className={cn(
+                    "numeral inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-tiny font-bold",
+                    directionWash(figure.verdictDir),
+                    styles.figPill,
+                  )}
+                >
+                  {figure.verdictDir !== "flat" && (
+                    <span aria-hidden className="text-[max(0.85em,12px)] leading-none">
+                      {figure.verdictDir === "up" ? "▲" : "▼"}
+                    </span>
+                  )}
+                  {figure.verdict}
+                </span>
+              )}
+            </span>
+            {figure.trail ? (
+              <span className={styles.figSpark} data-draw>
+                <Sparkline
+                  points={figure.trail.map((value) => ({ value }))}
+                  width={160}
+                  height={30}
+                  tone="flat"
+                  title={D.trailAria.replace("{label}", figure.label).replace("{n}", String(figure.trail.length))}
+                  className={styles.figSparkSvg}
+                />
+              </span>
+            ) : figure.ledgerKey && figure.prev ? (
+              <span className={styles.figShift}>
+                <span>{figure.prev}</span>
+                <ArrowRight size={11} weight="bold" aria-hidden className={styles.metricArrow} />
+                <span className={styles.figShiftNow}>{figure.value}</span>
+              </span>
+            ) : figure.deviation && figure.line ? (
               /* Takvimin çizgisi, küçük hâli: orta taban, nokta
                  gerçekleşen, gri çentik önceki (6 Kasım, inceleme). */
               <DeviationLine
@@ -566,7 +697,10 @@ function FigureList({
             )}
             <span className={styles.figFoot}>
               {figure.base && <span>{figure.base}</span>}
-              {figure.verdict && (
+              {/* Ölçüde değişim hapta; künye satırı eğrili karoda önceki
+                  değer, eğrisizde (önce → sonra satırı) boş. */}
+              {figure.ledgerKey && figure.trail && <span>{figure.shift}</span>}
+              {!figure.ledgerKey && figure.verdict && (
                 <span className={cn(styles.figVerdict, directionText(figure.verdictDir))}>
                   {/* Yön oku (takvim künyesinin glifi): renk tek taşıyıcı
                       değil; çizgisiz açıklamada yönün tek çizimi. */}
@@ -650,6 +784,50 @@ function IndexRow({
       )}
       <span className={cn(styles.rowValue, directionText(dir))}>{pct(move.change)}</span>
     </li>
+  );
+}
+
+/**
+ * GÜN ARALIKLI ŞERİT — kartın endeks karosu (1 Aralık 2026; sahibinin
+ * sözü: "burası da çok daha iyi çok daha görsel olmalı"; veri kuralı
+ * lib/brief-ledger.ts → `dayRange`).
+ *
+ * Önceki hâl yalnız kapanış çubuğuydu (`MiniLane`): Dow +%0,02 ve Russell
+ * −%0,01 gibi sakin günlerde çubuk görünmez bir nokta, karo boş okunuyordu.
+ * Şimdi yatay mum dili, tek eksende (−ölçek … 0 … +ölçek, dört karoda aynı):
+ *   · kulvar (`value-lane`, 5) ekseni taşır, orta çentik sıfır
+ *     (`value-notch data-quiet`);
+ *   · gün aralığı kulvarın üstünde nötr koyu bir şerit (5, `--flat`
+ *     karışımı) — günün en düşüğünden en yükseğine gezdiği yer; yön değil,
+ *     o yüzden renksiz;
+ *   · kapanış sıfırdan uzanan dolu çubuk (`value-bar bar-fill`, 8; yönü
+ *     renginde, sıfıra dayanan ucu düz). Sakin günde çubuk kısa ama aralık
+ *     günün gerçekten nasıl geçtiğini gösteriyor.
+ * Nokta/çentik bulutu yok (`.claude/rules/arayuz.md` → "kalın yatay şerit").
+ * Çubuk en az 3 piksel: ölçek ±%1'de yarım kulvarın %2'si (~0,02 puan),
+ * yuvarlama payı; yön rengi yine görünür.
+ */
+/** Ortak eksende bir yüzdenin yatay payı (0–100; −ölçek sol kenar). */
+function rangeAt(value: number, scale: number) {
+  return 50 + (Math.max(-scale, Math.min(scale, value)) / scale) * 50;
+}
+
+function DayRange({ change, range, scale }: { change: number; range: LedgerRange; scale: number }) {
+  const at = (value: number) => rangeAt(value, scale);
+  const dir = directionOf(change);
+  const length = (Math.min(Math.abs(change), scale) / scale) * 50;
+  const up = change >= 0;
+  return (
+    <span className={cn("value-lane", styles.miniPlot)} aria-hidden data-draw>
+      <i className={styles.rangeBand} style={{ left: `${at(range.low)}%`, width: `${at(range.high) - at(range.low)}%` }} />
+      <i className="value-notch" data-quiet style={{ left: "50%" }} />
+      <i
+        className={cn("value-bar bar-fill", styles.rangeBar)}
+        data-tone={dir}
+        data-end={up ? "end" : "start"}
+        style={up ? { left: "50%", width: `${length}%` } : { right: "50%", width: `${length}%` }}
+      />
+    </span>
   );
 }
 

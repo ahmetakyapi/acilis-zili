@@ -208,7 +208,7 @@
 .tile:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
 .karo { position: relative; display: grid; place-items: center; }
-.star { position: absolute; top: -5px; left: -5px; font-size: 12px; line-height: 1; color: var(--primary); }
+.star { position: absolute; top: -5px; left: -5px; font-size: 13px; line-height: 1; color: var(--primary); }
 /* SONUÇ ROZETİ (6 Kasım). Logonun köşesinde 9 piksellik çıplak üçgen
    vardı; logonun kendi renkleriyle karışıp (McDonald's kırmızısı, Uber
    siyahı) kayboluyordu. Şimdi kart zemini halkalı yuvarlak rozet: yön
@@ -227,7 +227,7 @@
   border-radius: 999px;
   background: var(--surface-solid);
   box-shadow: 0 0 0 2px var(--surface-solid);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1;
   color: var(--flat);
 }
@@ -283,7 +283,7 @@
   place-items: center;
   border-radius: var(--radius-lg);
   box-shadow: inset 0 0 0 1px var(--line);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--text-body);
   transition: background-color .2s var(--ease-brand), color .2s var(--ease-brand);
@@ -364,7 +364,7 @@
   gap: 0 16px;
   margin-top: 8px;
   padding: 2px 20px 4px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
   color: var(--text-muted);
 }
@@ -472,7 +472,7 @@
      sığmıyor. Yan dolgu 2'ye inince 1280'de "TTWO", "CRWV" kırpılması
      2 → 0 (ölçüldü). */
   .tiles .logo { width: 34px; height: 34px; border-radius: 9px; }
-  .tileSymbol { font-size: 12px; letter-spacing: -0.035em; }
+  .tileSymbol { font-size: 13px; letter-spacing: -0.035em; }
 }
 
 /* ==========================================================================
@@ -520,7 +520,7 @@
   }
   .lane[data-lane] .tile .logo { width: 28px; height: 28px; }
   .tileText { display: flex; min-width: 0; flex-direction: column; gap: 5px; }
-  .tileSymbol { font-size: 14px; line-height: 1.1; letter-spacing: -0.02em; }
+  .tileSymbol { font-size: 15px; line-height: 1.1; letter-spacing: -0.02em; }
   .tileFoot { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 6px; }
   .squares { gap: 3px; }
   .star { top: -5px; left: -5px; }
@@ -549,7 +549,7 @@
     grid-area: name;
     align-self: start;
     overflow: hidden;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 400;
     line-height: 1.3;
     color: var(--text-muted);
@@ -557,7 +557,7 @@
     white-space: nowrap;
   }
   .tileItem[data-feature] .tileFoot { grid-area: foot; margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--line-soft); }
-  .tileItem[data-feature] .tileCap { display: inline; font-size: 13px; font-weight: 700; letter-spacing: -0.01em; color: var(--text-strong); white-space: nowrap; }
+  .tileItem[data-feature] .tileCap { display: inline; font-size: 14px; font-weight: 700; letter-spacing: -0.01em; color: var(--text-strong); white-space: nowrap; }
   /* Karne esner, değer kırpılmaz (14 Kasım 2026). Karne 64 piksele sabitti;
      360'ta öne çıkan kartın dibi 113 piksel: 64 + 6 + "52,0 Mr $" (58) =
      128, değer karttan 9-15 piksel taşıp "52,0 Mr S" diye kesiliyordu
@@ -591,7 +591,7 @@
 }
 /* 360'ta sıradan kartın metin kolonu ~47 piksel: "GOOGL" 13 puntoda sığıyor. */
 @media (max-width: 379px) {
-  .tileSymbol { font-size: 13px; }
+  .tileSymbol { font-size: 14px; }
   .lane[data-lane] .tile { gap: 6px; padding-inline: 6px; }
   .tileItem[data-feature] .tileSymbol { font-size: 15px; }
 }
@@ -678,7 +678,7 @@ a.weekStep:focus-visible { outline: 2px solid var(--primary); outline-offset: 2p
 .weekRange {
   min-width: 9.5em;
   padding-inline: 8px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--text-strong);
   text-align: center;
@@ -692,7 +692,7 @@ a.weekStep:focus-visible { outline: 2px solid var(--primary); outline-offset: 2p
   white-space: nowrap;
 }
 @media (hover: hover) { .weekHome:hover { color: var(--primary-hover); } }
-@media (max-width: 379px) { .weekRange { min-width: 0; padding-inline: 4px; font-size: 12px; } }
+@media (max-width: 379px) { .weekRange { min-width: 0; padding-inline: 4px; font-size: 13px; } }
 
 /* Gezinmede yeni hafta kısa bir girişle oturur (`key` hafta). Yalnız
    saydamlık + 4 piksel: ızgara yüksekliği değişmez, CLS yok. */
@@ -821,29 +821,11 @@ a.weekStep:focus-visible { outline: 2px solid var(--primary); outline-offset: 2p
    SONRA ölçümü bu bölümün sonunda ("ÖLÇÜM").
    ========================================================================== */
 
-/* ---- Yoğunluk ölçeri: kulvar üstünde alttan dolan dikey şerit ---- */
-.meter {
-  display: block;
-  width: var(--lane-h, 5px);
-  min-height: 30px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: var(--line-soft);
-}
-.meter > span {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--bar-soft);
-  transform: scaleY(var(--ratio));
-  transform-origin: center bottom;
-}
-/* Ölçer bir kez dolar (veri çizimi; sayı yanında yazılı, bilgi gecikmez). */
-@media (prefers-reduced-motion: no-preference) {
-  .meter > span { animation: hz-meter 700ms var(--ease-brand) both; }
-}
-@keyframes hz-meter { from { transform: scaleY(0); } }
+/* ---- Yoğunluk ölçeri: kulvar üstünde alttan dolan dikey şerit ----
+   (1 Aralık 2026: kalktı. Sütunlar eşitlenince günün yoğunluğu başlığın
+   dibindeki kalın YATAY şeride döndü — `DayBar`, ortak `value-lane` /
+   `value-bar bar-fill`; kuralları dosya sonunda "UFUK TURU". Ölçerin
+   kendi `hz-meter` keyframes'i de onunla gitti.) */
 
 /* ---- Gün başlığı: ölçer | numara + ad [bugün] / sayı [zirve] ---- */
 .dayHead { grid-column: 1 / -1; min-width: 0; container-type: inline-size; }
@@ -857,7 +839,6 @@ a.weekStep:focus-visible { outline: 2px solid var(--primary); outline-offset: 2p
   gap: 4px 8px;
   padding: 8px 9px 8px 8px;
 }
-.dayHeadIn > .meter { grid-area: meter; align-self: stretch; }
 .dayShort { display: none; }
 .todayTag { grid-area: today; }
 .peakTag { grid-area: peak; }
@@ -871,7 +852,7 @@ a.weekStep:focus-visible { outline: 2px solid var(--primary); outline-offset: 2p
   white-space: nowrap;
   color: var(--text-muted);
 }
-.dayCount b { font-size: 13px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-strong); }
+.dayCount b { font-size: 14px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-strong); }
 /* Sayı bağlantıysa birim etkileşim mavisi: sayı veri, "Şirket" çıkış yolu. */
 a.dayCount { border-radius: 4px; color: var(--primary-ink); font-weight: 600; transition: color .2s var(--ease-brand); }
 @media (hover: hover) { a.dayCount:hover { color: var(--primary-hover); } }
@@ -899,7 +880,6 @@ a.dayCount:focus-visible { outline: 2px solid var(--primary); outline-offset: 2p
 @media (min-width: 1180px) { .laneNote { display: block; } }
 
 /* ---- Telefon ve tablet: seçicide ölçer sağ kenarda, boş pencere yok ---- */
-.pick > .meter { position: absolute; top: 8px; right: 8px; bottom: 8px; min-height: 0; }
 .pick[data-state="today"] .pickNumber { color: var(--primary-ink); }
 @media (max-width: 1179px) {
   /* Boş pencere satırı basılmaz (eskiden çip + "Yok"): günün yalnız dolu
@@ -983,7 +963,7 @@ a.dayCount:focus-visible { outline: 2px solid var(--primary); outline-offset: 2p
      12 puntoda kırpılıyordu (ölçüldü: "CMCSA", "ASML"). */
   @container hz-tile (max-width: 47px) {
     .tile { padding-inline: 0; }
-    .tileSymbol { font-size: 12px; letter-spacing: -0.06em; }
+    .tileSymbol { font-size: 13px; letter-spacing: -0.06em; }
   }
 
   /* SEYREK HAFTADA KARO ZENGİN KARTA DÖNER. Toplam sütun bütçenin altında
@@ -1009,7 +989,7 @@ a.dayCount:focus-visible { outline: 2px solid var(--primary); outline-offset: 2p
     .tiles .karo { grid-area: karo; min-width: 0; }
     .tiles .logo { width: 40px; height: 40px; aspect-ratio: auto; border-radius: 10px; }
     .tileSymbol { grid-area: symbol; align-self: end; font-size: 15px; font-weight: 700; }
-    .tileCap { display: block; grid-area: cap; align-self: start; font-size: 12px; font-weight: 600; line-height: 1.3; color: var(--text-body); white-space: nowrap; }
+    .tileCap { display: block; grid-area: cap; align-self: start; font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--text-body); white-space: nowrap; }
     .squares[data-size="sm"] { grid-area: foot; width: 100%; margin-top: 9px; }
   }
   @container hz-tile (min-width: 190px) {
@@ -1020,8 +1000,8 @@ a.dayCount:focus-visible { outline: 2px solid var(--primary); outline-offset: 2p
         "karo name name"
         "foot foot foot";
     }
-    .tileCap { align-self: end; justify-self: end; font-size: 13px; font-weight: 700; color: var(--text-strong); }
-    .tileName { display: block; grid-area: name; align-self: start; max-width: 100%; overflow: hidden; font-size: 12px; font-weight: 400; line-height: 1.3; color: var(--text-muted); text-overflow: ellipsis; white-space: nowrap; }
+    .tileCap { align-self: end; justify-self: end; font-size: 14px; font-weight: 700; color: var(--text-strong); }
+    .tileName { display: block; grid-area: name; align-self: start; max-width: 100%; overflow: hidden; font-size: 13px; font-weight: 400; line-height: 1.3; color: var(--text-muted); text-overflow: ellipsis; white-space: nowrap; }
   }
 
   /* SESSİZ HAFTA: yalnız beş gün başlığı, eşit beş hücre. */
@@ -1173,7 +1153,7 @@ a.dayCount:focus-visible { outline: 2px solid var(--primary); outline-offset: 2p
     color: var(--text-body);
   }
   .laneIcon > svg { width: 15px; height: 15px; }
-  .laneTitle { font-size: 13px; font-weight: 700; line-height: 1.3; color: var(--text-strong); white-space: nowrap; }
+  .laneTitle { font-size: 14px; font-weight: 700; line-height: 1.3; color: var(--text-strong); white-space: nowrap; }
   .laneClock { font-size: var(--text-tiny); font-weight: 600; line-height: 1.3; color: var(--text-muted); white-space: nowrap; }
   /* Karosuz pencerenin "+N"i şerit başında sağa yaslı. */
   .laneHead > .moreHead { margin-left: auto; }
@@ -1205,3 +1185,156 @@ a.dayCount:focus-visible { outline: 2px solid var(--primary); outline-offset: 2p
   .readoutFacts > div { padding-left: 10px; }
   .readoutFacts dd { font-size: 15px; }
 }
+
+/* ==========================================================================
+   UFUK TURU (1 Aralık 2026, sahibinin sözü: "burayı da çok daha görsel ve
+   iyi seviyeye getirelim, gerçek bir designer gözünden olsun, kolay
+   anlaşılabilsin ve haftanın ufkunu versin"). Gerekçeler
+   `EarningsHorizon.tsx` → "DENGELİ GÜNLER", `HorizonGrid.tsx` → gün başlığı,
+   "+N ANLAMLI", "KAROSUZ PENCERE"; kural `lib/earnings-horizon.ts` →
+   `balancedShape`, `dayResult`.
+
+   ÖNCE (gerçek sayfa + sahte sağlayıcı, 30 Kasım–4 Aralık, salı 10:00 ET,
+   1440, açık): gün sütunları 290 / 145 / 92 piksel (karo ihtiyacına göre);
+   günün yoğunluğu 30 piksellik dikey ölçer + 12 piksellik "134 Şirket";
+   karosuz pencerede (perşembe açılış öncesi, pazartesi saati belirsiz)
+   yalnız gri "+10", "+33" hapı; sembol 12,5 piksel; telefonda seçicinin
+   ölçeri sağ kenarda 5 piksellik dikey çizgi.
+   SONRA ölçümü bu bölümün sonunda ("ÖLÇÜM").
+   ========================================================================== */
+
+/* ---- Gün şeridi: kalın yatay çizgi (DayBar) ---- */
+.dayBar { grid-area: bar; width: 100%; }
+.legendBar { display: inline-block; width: 28px; flex-shrink: 0; }
+/* Zirve günün şeridi koyu: büyüklük tonu, renk değil (yön yok). Geçmiş
+   günün açıklanmamış payı soluk. */
+.day[data-peak] .dayBar,
+.pick[data-peak] .dayBar { --bar-tone: var(--text-strong); }
+.day[data-state="past"] .dayBar,
+.pick[data-state="past"]:not([aria-pressed="true"]) .dayBar { --bar-tone: var(--line-strong); }
+
+/* ---- Telefon ve tablet: seçici bir çubuk grafiği ---- */
+.pick { gap: 2px; padding: 8px 9px 10px; }
+.pickTop { display: flex; align-items: baseline; gap: 5px; min-width: 0; }
+.pickNumber { font-size: var(--text-read); font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; }
+.pickName { line-height: 1.2; }
+.pickCount { margin-top: 2px; font-size: 1.25rem; font-weight: 700; line-height: 1.1; letter-spacing: -0.03em; color: var(--text-strong); }
+.pick .dayBar { --bar-h: 8px; margin-top: 8px; }
+.pick[data-state="past"]:not([aria-pressed="true"]) .pickCount { color: var(--text-muted); }
+@media (max-width: 639px) {
+  .pick { gap: 1px; padding: 7px 8px 9px; }
+  .pickNumber { font-size: var(--text-small); line-height: 1.2; }
+  .pickCount { font-size: 1.125rem; }
+  .pick .dayBar { margin-top: 7px; }
+}
+@media (max-width: 379px) {
+  .pick { padding-inline: 6px; }
+  .pickTop { gap: 3px; }
+}
+
+/* ---- "+N": sayı + birim + ok, etkileşim mavisi ---- */
+.more { gap: 4px; color: var(--primary-ink); }
+.more > b { font-weight: 700; color: inherit; }
+.moreUnit { font-size: var(--text-tiny); font-weight: 600; }
+.moreArrow { flex-shrink: 0; }
+@media (hover: hover) { .more:hover { background: var(--primary-tint); color: var(--primary-hover); } }
+/* Karo yuvasındaki kart: karonun boyunda, saç teli halkalı, içi dolu. */
+.tileItem > .moreCard {
+  width: 100%;
+  height: auto;
+  min-height: 52px;
+  padding: 6px 4px;
+  border-radius: var(--radius-lg);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: var(--text-read);
+}
+.tileItem[data-more] { align-items: stretch; }
+/* Karosuz pencerenin satırı: en büyük üç sembol + hap. */
+.laneRest { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin: 0; }
+.laneNames { min-width: 0; font-size: var(--text-base); font-weight: 600; letter-spacing: -0.01em; color: var(--text-body); }
+.moreChip { flex-shrink: 0; height: 30px; padding-inline: 10px; box-shadow: inset 0 0 0 1px var(--line); font-size: var(--text-small); }
+
+/* Telefon ve tablette kart çerçevesiz bir bağlantı satırı: karolar satırda
+   iki-üç tane, kart çoğu zaman alt satıra tek başına düşüyor ve 1024'te
+   290×52'lik boş bir kutu gibi duruyordu (ölçüldü). */
+@media (max-width: 1179px) {
+  .lane[data-only-more] > .laneRest { padding: 0 2px; }
+  .tileItem > .moreCard { flex-direction: row; justify-content: flex-start; min-height: 44px; padding: 0 6px; box-shadow: none; }
+}
+
+/* ---- Geniş ekran (≥1180) ---- */
+@media (min-width: 1180px) {
+  /* Gün başlığı: numara + ad [Bugün] / büyük sayı [Zirve] / şerit / sonuç. */
+  .dayHeadIn {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "title today"
+      "count peak"
+      "bar bar"
+      "result result";
+    align-items: center;
+    gap: 6px 8px;
+    padding: 12px;
+  }
+  .dayBar { margin-block: 5px 1px; --bar-h: 12px; }
+  .dayName { font-size: var(--text-read); }
+  .dayNumber { font-size: var(--text-read); font-weight: 700; letter-spacing: -0.01em; }
+  .dayCount { display: inline-flex; align-items: baseline; gap: 5px; font-size: var(--text-tiny); line-height: 1; }
+  .dayCount b { font-size: 1.75rem; font-weight: 700; line-height: 1; letter-spacing: -0.03em; }
+  .dayCountArrow { align-self: center; }
+  .dayResult { grid-area: result; display: flex; flex-wrap: wrap; gap: 2px 10px; margin: 0; font-size: var(--text-tiny); font-weight: 600; line-height: 1.3; white-space: nowrap; }
+  .dayResult [data-dir="beat"] { color: var(--up); }
+  .dayResult [data-dir="miss"] { color: var(--down); }
+
+  /* Karo: sembol 13/700 ana fontta; logo üç sütunlu günde 52'ye kadar. */
+  .tileSymbol { font-size: 14px; letter-spacing: -0.02em; }
+  .tile { gap: 6px; padding: 9px 3px; }
+  .lane, .lane[data-lane="other"] { padding: 6px 0 7px; }
+  .laneRest { grid-column: 1 / -1; justify-content: flex-start; padding: 6px 9px; }
+  .tileItem > .moreCard { flex-direction: column; gap: 0; height: 100%; max-width: none; min-height: 0; padding: 6px 2px; }
+  .tileItem > .moreCard > b { font-size: 1.0625rem; line-height: 1.2; }
+  .tileItem > .moreCard .moreArrow { margin-top: 3px; }
+
+  /* Okuma bandı: logo 40, sembol 17, ölçüler saç teliyle ayrılmış sütunlar. */
+  .readoutLogo { width: 40px; height: 40px; }
+  .readoutSymbol { font-size: 1.0625rem; }
+  .readoutFacts { gap: 0; }
+  .readoutFacts > div { padding-left: 16px; border-left: 1px solid var(--line-soft); }
+  .readoutFacts > div:first-child { padding-left: 0; border-left: 0; }
+  .readoutFacts dd { font-size: 1.0625rem; letter-spacing: -0.02em; }
+  .readout { padding-block: 12px; }
+}
+/* 1180–1399: üç sütunlu günde karo ~58 piksel; 34'lük sabit logo (dört
+   sütunlu ızgaranın ilk ekran bütçesi, 8 Kasım) 40'a çıkar. */
+@media (min-width: 1180px) and (max-width: 1399px) {
+  .tiles .logo { width: 40px; height: 40px; }
+  .tileSymbol { font-size: 14px; letter-spacing: -0.03em; }
+}
+
+/* 768–1179: "Salı 1 Ara · Kapanış Sonrası" künyesi iki satıra kırılıp
+   noktayı satır sonunda yalnız bırakıyordu (768, ölçüldü); tek satır. */
+@media (min-width: 768px) {
+  .readoutWhen { flex-wrap: nowrap; }
+  .readoutWhen > span:last-child { overflow: hidden; min-width: 0; text-overflow: ellipsis; }
+}
+/* Kimlik sütunu biraz geniş: 768'de 1fr ile "Kapanış Sonr…" kırpılıyordu. */
+@media (min-width: 768px) and (max-width: 1179px) {
+  .readout { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.5fr) auto; }
+}
+
+/* ---- Lejant: iki öbek, dikey saç teli ---- */
+.legendRule { width: 1px; height: 16px; background: var(--line-soft); }
+/* ÖLÇÜM (1 Aralık 2026; gerçek sayfa + sahte sağlayıcı, MOCK_NOW salı
+   10:00 ET, TR/EN, açık/koyu, hareket azaltılmış; `olc.mjs` 1440 / 1280 /
+   1024 / 768 / 390 / 360): yatay taşma 0, kutudan yatay taşan 0, kırpık 0,
+   < 12 piksel metin 0, 390/360'ta < 44 hedef 0, hareketi azaltanda süren
+   animasyon 0. Gün sütunları 1440'ta 290 / 145 / 92 → 221 × 5, 1280'de
+   197 × 5; logo 1280'de 34 → 52 (tek sıralı hafta), sembol 12,5 → 13.
+   Panel boyu 1440'ta 595 → 690 (gün başlığı 28 piksellik sayı + 12
+   piksellik şerit + sonuç satırı), 1024'te 604 → 632, 768'de 621 → 684,
+   390'da 1006 → 1103 (pencere başına en büyük üç sembol satırı). Hareket
+   (`getAnimations()`, 1440): gün şeridi `bar-fill` 7 parça (pazartesi üç
+   paylı), karo 24, karne 16; 390'da şerit 8. */
+/* Telefonda saç teli satır sonu olur: karne öbeği kendi satırında başlar. */
+@media (max-width: 639px) { .legendRule { flex-basis: 100%; height: 0; } }

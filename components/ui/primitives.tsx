@@ -81,7 +81,10 @@ export function PanelHeader({
        değişmiyor. */
     <div
       className={cn(
-        "flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 sm:px-5",
+        /* Yatay pay TOKEN'DAN (1 Aralık 2026): `px-4 sm:px-5` ile aynı değer
+           (16 / 20; kenar 1 ile metin 17 / 21'de), ama kutusuz bölümler ve
+           kapaklar artık aynı hattı `--panel-inset`ten okuyor. */
+        "flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-[calc(var(--panel-inset)-1px)]",
         /* Plaka başlık daha kısa: küçük bir etiketin çevresinde 16 piksel
            dolgu, kutuyu başlığın kendisinden büyük gösteriyor. Etiket 9
            Ekim'den beri 14 piksel (`text-read`) — 11'de okunmuyordu. */
@@ -644,10 +647,11 @@ const DELAYED_PROVIDERS = new Set(["alpaca"]);
    alıyor; sayfanın dibinde panelin DIŞINDA duranlar telefonda sayfa
    oluğunda (390'da x=18) kalıyor, panellerin metin hattı ise 35. Ortak
    pay buraya konmadı (panel içindekilerde pay ikiye katlanırdı); sayfa
-   düzeyindeki çağrılar `className="max-sm:px-(--panel-inset)"` taşıyor
+   düzeyindeki çağrılar `className="px-(--panel-inset)"` taşıyor
    (`GuideHint` ile aynı kalıp). Ölçüldü (sahte veri, 390): on altı sayfa
    düzeyi damga 18 → 35; liste raporda. Yeni bir sayfa düzeyi damga da
-   aynı sınıfı alır. */
+   aynı sınıfı alır. 1 Aralık 2026: `max-sm:` öneki kalktı — pay her
+   genişlikte (masaüstünde 21; gerekçe globals.css → "PANEL İÇ PAYI"). */
 export function DataStamp({
   source,
   at,

@@ -20,6 +20,7 @@ import { CompanyCards } from "@/components/ui/CompanyCards";
 import {
   EmptyState,
   FilterChip,
+  LogoTile,
   Panel,
   Skeleton,
 } from "@/components/ui/primitives";
@@ -265,7 +266,15 @@ function StoryFilters({
             href={symbol === active ? "/mercek" : `/mercek?sembol=${symbol}`}
             active={symbol === active}
           >
-            <span className="numeral">{symbol}</span>
+            {/* LOGOLU ÇİP (1 Aralık 2026, sahibinin sözü: "daha görsel…
+                bütünlük sağlamıyor"; "logolar gözüksün" — Görsel Tur 3).
+                Süzgeç düz metin çiplerdi; manşet ve kartlar şirketi
+                logosuyla tanıtırken süzgeç yalnız harfle tanıtıyordu. Logo
+                depodan (`LogoTile` → `logoSrc`; yeni sorgu yok), yoksa harf
+                karosu. Çip yüksekliği aynı (32/44): 22'lik yuvarlak karo
+                + 5'er dolgu. Gerekçe ve ölçü MercekIndex.module.css → `.chipLogo`. */}
+            <LogoTile symbol={symbol} size="xs" className={mercek.chipLogo} />
+            <span className="numeral font-semibold">{symbol}</span>
             {/* SAYI SAYDAM DEĞİL (14 Ekim). `opacity-70` koyu temada sayıyı
                 3,58:1'e düşürüyordu (axe, 390; AA 4,5 ister) — Şirketler
                 sayfasının sektör çipinde aynı gerekçeyle kalkan saydamlık.

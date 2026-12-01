@@ -2,7 +2,7 @@
    satırlar saç teliyle. Mavi yalnız sıradaki tarihin mürekkebinde ve
    hattında (etkileşim değil, "sıradaki" vurgusu — takvimdeki sıradaki
    satırın dili, CalendarExperience.module.css → `.keyRow[data-next]`). */
-.meta { font-size:12px; font-weight:600; color:var(--text-muted); white-space:nowrap; }
+.meta { font-size:13px; font-weight:600; color:var(--text-muted); white-space:nowrap; }
 
 .foldScope { --fold-inset:20px; }
 .foldScope label { margin-bottom:6px; }
@@ -15,7 +15,7 @@
 .year { break-inside:auto; }
 /* Yıl künyesi `p` (bölümün adı `aria-label`da): `h3` küresel başlık
    mürekkebinin üst imi payını alıp kutusundan 1,4 piksel taşıyordu. */
-.yearHead { margin:0; padding:14px 0 6px; border-top:1px solid var(--line-soft); font-size:12px; font-weight:700; line-height:16px; letter-spacing:.02em; color:var(--text-muted); break-after:avoid; }
+.yearHead { margin:0; padding:14px 0 6px; border-top:1px solid var(--line-soft); font-size:13px; font-weight:700; line-height:16px; letter-spacing:.02em; color:var(--text-muted); break-after:avoid; }
 .list { margin:0; padding:0; list-style:none; }
 .item { break-inside:avoid; }
 .item + .item .row { border-top:1px solid var(--line-soft); }
@@ -23,12 +23,12 @@
 .row { position:relative; display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; column-gap:14px; min-height:52px; padding:9px 0; }
 .when { display:flex; min-width:0; flex-direction:column; gap:1px; }
 .when strong { font-size:16px; font-weight:700; line-height:21px; letter-spacing:-.01em; color:var(--text-strong); }
-.sub { font-size:12px; font-weight:400; line-height:16px; color:var(--text-muted); }
+.sub { font-size:13px; font-weight:400; line-height:16px; color:var(--text-muted); }
 .tags { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:6px; }
-.tag { display:inline-flex; align-items:center; height:22px; padding:0 8px; border-radius:999px; background:var(--surface-sunken); font-size:12px; font-weight:600; line-height:1; color:var(--text-body); white-space:nowrap; }
+.tag { display:inline-flex; align-items:center; height:22px; padding:0 8px; border-radius:999px; background:var(--surface-sunken); font-size:13px; font-weight:600; line-height:1; color:var(--text-body); white-space:nowrap; }
 .time { display:flex; min-width:56px; flex-direction:column; align-items:flex-end; gap:1px; text-align:right; }
 .time strong { font-size:16px; font-weight:700; line-height:21px; color:var(--text-strong); }
-.unknown { font-size:12px; font-weight:600; line-height:16px; color:var(--text-muted); }
+.unknown { font-size:13px; font-weight:600; line-height:16px; color:var(--text-muted); }
 
 /* Sıradaki tarih: 3 piksellik mavi hat panelin iç payına taşıyor (satırın
    metni hizasını korur), tarih mavi mürekkep. */

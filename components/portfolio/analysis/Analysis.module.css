@@ -1040,7 +1040,7 @@ a.chip:hover {
 .posId b {
   flex: none;
   color: var(--text-strong);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -1150,7 +1150,7 @@ a.chip:hover {
   overflow: hidden;
   color: var(--text-body);
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   white-space: nowrap;
 }

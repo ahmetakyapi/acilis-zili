@@ -14,9 +14,9 @@
 
 .mapNotes > div { display:grid; grid-template-columns:minmax(0,1fr); gap:2px; }
 
-.mapNotes dt { font-size:12px; font-weight:700; letter-spacing:.02em; color:var(--text-strong); }
+.mapNotes dt { font-size:13px; font-weight:700; letter-spacing:.02em; color:var(--text-strong); }
 
-.mapNotes dd { margin:0; font-size:13px; line-height:1.55; color:var(--text-muted); text-wrap:pretty; }
+.mapNotes dd { margin:0; font-size:14px; line-height:1.55; color:var(--text-muted); text-wrap:pretty; }
 
 @media (min-width: 640px) {
   .mapNotes > div { grid-template-columns:132px minmax(0,1fr); gap:4px 14px; align-items:baseline; }

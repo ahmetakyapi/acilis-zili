@@ -184,7 +184,7 @@ export default async function ScreenReportPage(props: PageProps<"/hisse-secimi/[
       <NextPanel data={data} locale={locale} t={S} />
 
       {data.quote && (
-        <DataStamp className="max-sm:px-(--panel-inset)" labels={t.data} source={data.quote.source} at={data.quote.fetchedAt} stale={data.quote.stale} locale={locale} />
+        <DataStamp className="px-(--panel-inset)" labels={t.data} source={data.quote.source} at={data.quote.fetchedAt} stale={data.quote.stale} locale={locale} />
       )}
       <GuideHint label={t.guide.contextLabel} locale={locale} slugs={["degerleme", "risk-yonetimi"]} />
     </MotionExperience>

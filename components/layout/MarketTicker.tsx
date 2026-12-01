@@ -6,6 +6,7 @@ import { INDEX_EVENT, type IndexTickerPatch } from "@/components/today/index-eve
 import { Pause, Play } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
 import { FRAME_MAX } from "./frame";
+import styles from "./MarketTicker.module.css";
 
 /**
  * Alt bilgi şeridi — her ekranın en altında duran ince bant.
@@ -102,12 +103,81 @@ const CLOSED_SESSION_PAGE = /^(?:\/en)?\/seans-silueti(?:\/\d{4}-\d{2}-\d{2})?\/
 /** Ana sayfanın kahramanı — endeksleri zaten büyük puntoyla gösteren blok. */
 const HERO_ID = "piyasa-ozeti";
 
+/** Şeridin başındaki seans imi — gerekçe TickerFeed.tsx → "SEANS İMİ". */
+export type TickerSession = {
+  kind: "open" | "pre" | "after" | "overnight" | "holiday" | "weekend" | "closed";
+  /** Geri sayımın hedefi (ISO): açıkken kapanış, değilse açılış zili. */
+  target: string;
+  toClose: boolean;
+  /** Anlatının değiştiği ilk an (ISO, `nextTransition`); geçince im susar. */
+  validUntil: string;
+};
+
+export type TickerSessionLabels = Record<TickerSession["kind"], string> & {
+  /** "Açılışa {d} Kaldı" / "Kapanışa {d} Kaldı" — sekme başlığının cümlesi. */
+  toOpen: string;
+  toClose: string;
+  units: { day: string; hour: string; minute: string };
+};
+
+/** "3 sa 05 dk" / "1 g 14 sa" — dakikaya yuvarlanır (yukarı: "0 dk" yazılmaz). */
+function remaining(ms: number, units: TickerSessionLabels["units"]): string {
+  const total = Math.max(1, Math.ceil(ms / 60_000));
+  const days = Math.floor(total / 1440);
+  const hours = Math.floor((total % 1440) / 60);
+  const minutes = total % 60;
+  if (days > 0) return `${days} ${units.day} ${hours} ${units.hour}`;
+  if (hours > 0) return `${hours} ${units.hour} ${String(minutes).padStart(2, "0")} ${units.minute}`;
+  return `${minutes} ${units.minute}`;
+}
+
+/**
+ * Seans imi: durum noktası + ad + geri sayım. Nokta bir DURUM taşıyor (renk
+ * anlam: açık `--up`, uzatılmış seans `--brass`, kapalı nötr), süs değil;
+ * döngülü nabız yok (hareket.md: sonsuz döngü yalnız yerleşik canlı imlerde).
+ *
+ * Geri sayım yalnız istemcide: sunucu ilk çizimde yalnız adı basıyor, süre
+ * bağlandıktan sonra ekleniyor (dakikası sunucuyla tarayıcı arasında
+ * kayabilir, hidrasyon farkı doğmasın). Dakikada bir tazelenir; sekme
+ * gizliyken zamanlayıcı yine kurulu ama yalnız bir metin düğümü değişiyor.
+ */
+function SessionMark({ session, labels }: { session: TickerSession; labels: TickerSessionLabels }) {
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    const tick = () => setNow(Date.now());
+    const first = window.setTimeout(tick, 0);
+    const id = window.setInterval(tick, 30_000);
+    return () => {
+      window.clearTimeout(first);
+      window.clearInterval(id);
+    };
+  }, []);
+  const until = Date.parse(session.validUntil);
+  /* Sınır geçti: durum değişti ama sayfa yenilenmedi. Bayat ad yazmaktansa susar. */
+  if (now !== null && now >= until) return null;
+  const left = now !== null ? Date.parse(session.target) - now : null;
+  const phrase = session.toClose ? labels.toClose : labels.toOpen;
+  return (
+    <span className={styles.session} data-kind={session.kind}>
+      <span aria-hidden className={styles.sessionDot} />
+      <span className={styles.sessionName}>{labels[session.kind]}</span>
+      {left !== null && left > 0 && (
+        <span className={styles.sessionLeft}>{phrase.replace("{d}", remaining(left, labels.units))}</span>
+      )}
+    </span>
+  );
+}
+
 export function MarketTicker({
   groups: initialGroups,
   labels,
   skipGroups = [],
+  session,
+  sessionLabels,
 }: {
   groups: TickerGroup[];
+  session?: TickerSession;
+  sessionLabels?: TickerSessionLabels;
   /**
    * Kahraman görünürdeyken döngüden çıkan gruplar. Ana sayfanın ilk
    * ekranında dört endeks iki kez duruyordu: kahramanın kartlarında 26
@@ -291,9 +361,22 @@ export function MarketTicker({
       onMouseLeave={() => setDurduruldu(false)}
       onFocusCapture={() => setDurduruldu(true)}
       onBlurCapture={() => setDurduruldu(false)}
+      data-ticker
       className="chrome fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+63px)] z-20 hidden border-t pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] lg:bottom-0 lg:block"
     >
+      {/* 1 ARALIK 2026: ÇERÇEVE İKİYE AYRILDI. Seans imi döngünün DIŞINDA,
+          solda sabit; dönen değerler sağındaki izde. Dolgu ve en çerçevede,
+          izin kendi dolgusu yok — 1024'teki ölçü kaydı (aşağıda) aynen
+          geçerli, çünkü im 1280 altında hiç basılmıyor (ölçüm
+          MarketTicker.module.css başında). */}
+      <div className={cn("mx-auto flex h-9 items-center px-[18px] sm:px-6 xl:px-10", FRAME_MAX)}>
+      {session && sessionLabels && !heroInView && (
+        <span className={styles.sessionSlot}>
+          <SessionMark session={session} labels={sessionLabels} />
+        </span>
+      )}
       <div
+        data-ticker-track
         className={cn(
           /* ÖĞE ARASI, ÖĞE İÇİNDEKİNİN BEŞ KATI. Aralık 20 pikseldi ve bir
              öğenin İÇİ 6: iki ölçü birbirine yeterince uzak olmadığı için
@@ -317,9 +400,9 @@ export function MarketTicker({
              1280'den sonra aralık 40'a çıkıyor; kap 1400'den başlayıp geniş
              ekranda büyüdüğü için (`frame.ts`) pay 260 pikselin altına hiç
              inmiyor. */
-          "mx-auto flex h-9 items-center gap-3 overflow-hidden px-[18px] text-small motion-reduce:transition-none sm:gap-5 sm:px-6 sm:text-base lg:gap-8 xl:gap-10 xl:px-10",
-          /* Eni içerik çerçevesiyle aynı sabitten (`./frame.ts`, geniş ekran). */
-          FRAME_MAX,
+          "flex h-9 min-w-0 flex-1 items-center gap-3 overflow-hidden text-small motion-reduce:transition-none sm:gap-5 sm:text-base lg:gap-8 xl:gap-10",
+          /* Eni içerik çerçevesiyle aynı sabitten (`./frame.ts`, geniş
+             ekran) — 1 Aralık'tan beri dıştaki çerçevede. */
           /* TABELA GİBİ DÖNÜYOR (26 Eylül). Gruplar yerinde soluklaşıp
              yeniden yanıyordu; şimdi eski grup yukarı kayıp sönüyor, yenisi
              aşağıdan geliyor — kalkış tabelasının satır değiştirmesi. İki
@@ -366,8 +449,11 @@ export function MarketTicker({
                     "before:absolute before:inset-y-0.5 before:-left-4 before:w-px before:bg-(--line-soft) xl:before:-left-5",
                 )}
               >
+                {/* 1 Aralık 2026: değer `text-strong` (eskiden `text-body`):
+                    künye ile sayı aynı griye yakındı, bant tek tonda bir
+                    metin satırı gibi okunuyordu. Hiyerarşi künye < sayı. */}
                 <span className="text-muted">{item.label}</span>
-                <span className="numeral font-semibold text-body">{item.value}</span>
+                <span className="numeral font-semibold text-strong">{item.value}</span>
                 {segment.showChange && item.change && (
                   <span
                     className={cn(
@@ -386,6 +472,7 @@ export function MarketTicker({
             ))}
           </span>
         ))}
+      </div>
       </div>
 
       {/* Duraklatma düğmesi mutlak konumda: şeridin akışına girip değerleri

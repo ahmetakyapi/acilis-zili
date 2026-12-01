@@ -255,11 +255,14 @@ export function AccountMenu({
           >
             {/* ===== 1 · Kimlik ===== */}
             <div className="relative flex items-center gap-3 px-4 py-4">
-              {/* Degrade YALNIZCA burada ve çok soluk: bölgeyi zeminden
-                  ayırıyor, bir düğme gibi görünmeden. */}
+              {/* Bölgeyi zeminden ayıran soluk TON, bir düğme gibi görünmeden.
+                  1 Aralık 2026: eskiden `primary-wash`ten saydama degradeydi;
+                  degrade yalnız marka karosunda ve display başlıkta
+                  (arayuz.md → Degrade), derinlik tonla. Kimliğin altındaki
+                  saç teli bölgeyi gezinmeden ayırıyor. */}
               <span
                 aria-hidden
-                className="pointer-events-none absolute inset-0 bg-gradient-to-br from-primary-wash to-transparent"
+                className="pointer-events-none absolute inset-0 border-b border-line-soft bg-primary-tint"
               />
               {signedIn && avatar ? (
                 <AvatarTile icon={avatar.icon} color={avatar.color} initials={initials} className="relative size-11 rounded-lg text-base" />

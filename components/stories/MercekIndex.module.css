@@ -71,15 +71,22 @@
    genişlikte sarmaz, kayar: `ScrollEdges` taşan kenarı soldurur, ince
    çubuk da kalır (kaydırma saklanmaz). */
 .filters { display:flex; min-width:0; flex-direction:column; gap:6px; }
-.filtersLabel { flex-shrink:0; font-size:12px; font-weight:600; letter-spacing:.02em; color:var(--text-muted); }
+.filtersLabel { flex-shrink:0; font-size:13px; font-weight:600; letter-spacing:.02em; color:var(--text-muted); }
 .chips { display:flex; min-width:0; flex-wrap:nowrap; align-items:center; gap:6px; overflow-x:auto; overflow-y:hidden; overscroll-behavior-x:none; scrollbar-width:thin; scrollbar-color:var(--line-strong) transparent; padding-block:2px 6px; }
 .chips > * { flex-shrink:0; }
-.chips a { min-height:44px; font-size:12px; transition:color 180ms var(--ease-brand),background-color 180ms var(--ease-brand); }
+.chips a { min-height:44px; font-size:13px; transition:color 180ms var(--ease-brand),background-color 180ms var(--ease-brand); }
 .chips a:not([aria-current]):hover { background:var(--primary-tint); }
 @media(min-width:1024px) {
   .filters { flex-direction:row; align-items:center; justify-content:flex-end; gap:12px; }
   .chips a { min-height:32px; }
 }
+/* Logolu çip (1 Aralık 2026; gerekçe page.tsx → StoryFilters): karo
+   yuvarlak (çipin hapı içinde kare köşe çizgiyi kırıyordu), çipin sol
+   dolgusunu yiyip kenardan 6 piksel içeride durur; sembol 6 piksel sağda.
+   Seçili çipte karo zeminden ayrılsın diye yüzey renginde 2 piksellik
+   halka (gölge değil, ayraç — arşiv kartının yığınındaki gibi). */
+.chipLogo { margin:0 6px 0 -5px; border-radius:999px; }
+.chips a[aria-current] .chipLogo { outline:2px solid var(--premium-surface); }
 
 /* --------------------------------------------------------------- MANŞET */
 
@@ -96,6 +103,11 @@
 /* Kadro sütunu 360 piksel tabanlı: üç satırlık tablo (44'lük logo, ad,
    21 puntoluk getiri + ölçek çizgisi) 320'nin altında adı kırpıyordu. */
 @media(min-width:1024px) { .leadCard[data-has-aside="true"] { grid-template-columns:minmax(0,1.5fr) minmax(360px,1fr); } }
+/* 1024-1279: veri sütunu 1,5 → 1,2 oranında (1 Aralık 2026). Çizim ve iki
+   sütunlu kadro artık bu sütunda; 1,5fr ile sütun ~384 piksele iniyor,
+   rakam künyeleri iki satıra kırılıp sütunu metinden 111-161 piksel
+   uzatıyordu (sahte veri 1024: akış + beş şirket, dört rakam + altı şirket). */
+@media(min-width:1024px) and (max-width:1279px) { .leadCard[data-has-aside="true"] { grid-template-columns:minmax(0,1.2fr) minmax(360px,1fr); } }
 
 /* 10 Kasım 2026 — kapak yeniden kuruldu (gerekçe MercekIndex.tsx →
    LeadStory): "metin | kadro" / "imza şeridi". Ölçümler dosyanın sonunda. */
@@ -109,15 +121,11 @@
   color:var(--text-strong);
   text-wrap:balance;
 }
-.leadMeta { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 8px; margin-top:14px; font-size:13px; color:var(--text-muted); }
+.leadMeta { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 8px; margin-top:14px; font-size:14px; color:var(--text-muted); }
 .leadDek { margin-top:18px; max-width:62ch; font-size:16px; line-height:1.72; color:var(--text-body); text-wrap:pretty; }
-/* İMZA ŞERİDİ: kapak ölçeğinde çizim (StorySignature `scale="cover"`),
-   kartın dibinde boydan boya; karolar yan yana (dört `sayilar` karosu
-   1440 ve 1024'te tek satır). Dar ekranda girişle kadronun arasında.
-   29 Kasım 2026: ≥1024'te künye çizimin solunda (200'lük kolon), akış
-   kutusuz (adımlar kartın yüzeyinde, notlarıyla); dolgu 22/28 → 20/24. */
-.leadBand { min-width:0; padding:20px 40px 24px; border-top:1px solid var(--line-soft); --sig-flow-bg:transparent; --sig-flow-pad:0; --sig-cover-line-h:72px; --sig-solo-justify:start; }
-@media(min-width:1024px) { .leadBand { --sig-cover-cols:minmax(140px,200px) minmax(0,1fr); --sig-cover-gap:10px 32px; } }
+/* İMZA ŞERİDİ (10 Kasım – 29 Kasım 2026) KALKTI, 1 Aralık 2026: çizim
+   veri sütununun tepesinde (`.leadFigure`, aşağıda; gerekçe MercekIndex.tsx
+   → LeadStory, "TEK KOMPOZİSYON"). */
 /* EYLEM GİRİŞİN HEMEN ALTINDA (29 Kasım 2026). Önce kartın dibine yaslıydı
    (`margin-top:auto`): kadro sütunu metinden uzun olunca boşluk girişle
    eylem arasına düşüyor, canlı 1440'ta ~120 piksel ölü alan kalıyordu.
@@ -129,52 +137,44 @@
   min-height:40px; padding:0 18px;
   border-radius:999px;
   background:var(--primary); color:var(--on-primary);
-  font-size:14px; font-weight:600;
+  font-size:15px; font-weight:600;
   transition:background-color 180ms var(--ease-brand);
 }
 .leadCta svg { transition:transform 200ms var(--ease-brand); }
 
+/* VERİ SÜTUNU (1 Aralık 2026): gömük TEK yüzey — tepede kahraman çizim,
+   hairline, kadro satırları. İçinde ikinci kutu yok (kadro önce beyaz,
+   kenarlıklı bir kutuydu; çizim karoları da kart yüzeyinde ayrı kutular).
+   İçerik üstten akar (`justify-content:start`): sütun metinden kısaysa
+   altta kalan gömük zemin yüzeyin devamı, ortada yüzen bir ada değil. */
 .leadAside {
-  display:flex; min-width:0; flex-direction:column; justify-content:center;
-  padding:24px;
+  display:flex; min-width:0; flex-direction:column;
+  padding:24px 28px 20px;
   border-top:1px solid var(--line-soft);
   background:var(--surface-sunken);
 }
-/* Kadrosuz yazıda gömük sütun imza çizimini taşır; karolar gömük zeminde
-   bir ton AÇIK durur (kartın yüzeyi), aynı tonda kaybolmasın. */
-.leadAside[data-figure] { --sig-tile:var(--premium-surface); }
-.leadAside[data-figure] { --sig-flow:row; --sig-stat-cols:repeat(2,minmax(0,1fr)); --sig-bar-cols:minmax(0,1fr); --sig-odd-span:1/-1; }
-/* Kısa kadronun altındaki çizim (29 Kasım 2026; gerekçe MercekIndex.tsx →
-   `figureInAside`): kadrosuz sütunla aynı dar düzen, karolar kart
-   yüzeyinde. Telefonda tek kolon zaten (aşağıda). */
-.asideFigure { margin-top:16px; --sig-tile:var(--premium-surface); --sig-flow:row; --sig-stat-cols:repeat(2,minmax(0,1fr)); --sig-bar-cols:minmax(0,1fr); --sig-odd-span:1/-1; --sig-cover-line-h:88px; }
-/* Dar ekranda gömük sütun tam genişlik: karolar yeniden yan yana dizilir
-   (29 Kasım 2026; önce 768'de kadrosuz kapağın rakamları ikişer ikişer,
-   yanı boş satırlarda duruyordu). */
-@media(max-width:1023px) {
-  .leadAside[data-figure],.asideFigure { --sig-flow:column; --sig-stat-cols:none; --sig-bar-cols:none; --sig-odd-span:auto; }
-}
-/* 1024-1279: metin sütunu dar, kısa kadronun altındaki çizim sütunu
-   uzatmasın diye dolgu 24 → 20, aralık 16 → 12, çizgi 88 → 72. */
-@media(min-width:1024px) and (max-width:1279px) {
-  .leadAside { padding:20px; }
-  .asideFigure { margin-top:12px; --sig-cover-line-h:72px; }
-}
+.leadFigure { min-width:0; }
+.leadAside[data-cast] > .leadFigure { margin-bottom:16px; padding-bottom:18px; border-bottom:1px solid var(--line); }
+/* Kadrosuz yazıda çizim sütunun tek içeriği: dikeyde ortada. */
+.leadAside:not([data-cast]) { justify-content:center; }
 @media(min-width:1024px) {
   .leadAside { border-top:0; border-left:1px solid var(--line-soft); }
-  .leadBand { grid-column:1/-1; }
 }
-@media(max-width:1023px) { .leadCopy { order:1; } .leadBand { order:2; } .leadAside { order:3; } }
+/* 1024-1279: metin sütunu dar; dolgu 28 → 22, çizgi 120 → 96. */
+@media(min-width:1024px) and (max-width:1279px) {
+  .leadAside { padding:22px 22px 18px; }
+  .leadFigure { --sig-cover-line-h:96px; }
+}
 
 @media(max-width:767px) {
   .leadCopy { padding:24px 20px 22px; }
   .leadTitle { font-size:28px; line-height:1.14; }
   .leadMeta { margin-top:12px; }
   .leadDek { margin-top:14px; font-size:15px; line-height:1.68; }
-  .leadBand { padding:18px 20px 20px; }
   .leadFoot { padding-top:20px; gap:12px; }
   .leadCta { min-height:44px; }
-  .leadAside { padding:16px; }
+  .leadAside { padding:20px 20px 16px; }
+  .leadAside[data-cast] > .leadFigure { margin-bottom:16px; padding-bottom:16px; }
 }
 
 /* ---------------------------------------------------------------- ARŞİV */
@@ -185,18 +185,18 @@
 .monthTitle { font-size:22px; line-height:1.2; font-weight:600; letter-spacing:-.03em; color:var(--text-strong); }
 /* Başlık degrade için 0,12em yukarı açılıp geri kalkıyor; yanındaki sayı
    aynı payı kalkmazsa 2-3 piksel aşağıda durur (CLAUDE.md, görsel dil). */
-.monthCount { margin-left:auto; translate:0 calc(22px * -.12); font-size:13px; font-weight:400; color:var(--text-muted); white-space:nowrap; }
+.monthCount { margin-left:auto; translate:0 calc(22px * -.12); font-size:14px; font-weight:400; color:var(--text-muted); white-space:nowrap; }
 /* Kart dibindeki yüzdenin künyesi, ayda bir kez (28 Kasım, Görsel Tur 7;
    gerekçe MercekIndex.tsx → ArchiveCard). Geniş ekranda sayının yanında,
    aynı hatta. Telefonda satıra sığmıyor (başlık + şerit + sayı 354'lük
    satırı dolduruyor; ilk denemede "Kasım 2026" iki satıra kırıldı):
    orada başlık satırının ALTINA iner, kendi satırında. */
-.monthNote { display:inline-flex; gap:6px; translate:0 calc(22px * -.12); font-size:13px; color:var(--text-muted); white-space:nowrap; }
+.monthNote { display:inline-flex; gap:6px; translate:0 calc(22px * -.12); font-size:14px; color:var(--text-muted); white-space:nowrap; }
 .monthCount:has(+ .monthNote) { margin-right:-10px; }
 @media(max-width:639px) {
   .monthHead { flex-wrap:wrap; row-gap:4px; }
   .monthTitle { white-space:nowrap; }
-  .monthNote { flex-basis:100%; translate:none; font-size:12px; }
+  .monthNote { flex-basis:100%; translate:none; font-size:13px; }
   .monthNote > [aria-hidden] { display:none; }
   .monthCount:has(+ .monthNote) { margin-right:0; }
 }
@@ -293,10 +293,10 @@
   display:flex; align-items:center; justify-content:center;
   width:32px; height:32px;
   background:var(--surface-elevated);
-  font-size:12px; font-weight:700; color:var(--text-muted);
+  font-size:13px; font-weight:700; color:var(--text-muted);
 }
 .reading { display:flex; min-width:0; flex-direction:column; align-items:flex-end; gap:3px; text-align:right; }
-.readingCaption { font-size:12px; line-height:1.35; font-weight:400; color:var(--text-muted); }
+.readingCaption { font-size:13px; line-height:1.35; font-weight:400; color:var(--text-muted); }
 .readingValue { font-size:19px; line-height:1.1; font-weight:700; letter-spacing:-.03em; }
 
 /* İMZA ŞERİDİ (24 Ekim). Şerit yazının imza bloğunu taşıyınca tek çocuk,
@@ -306,35 +306,40 @@
    10 Kasım 2026: dipteki karolar bindirilmiyor, 4 piksel aralıkla yan yana
    (gerekçe MercekIndex.tsx → ArchiveCard); üç karo + "+N" 104 piksel. */
 .cardBand[data-signature] { display:block; padding:14px 16px; }
-.footLogos { display:flex; flex-shrink:0; align-items:center; gap:4px; }
+/* 1 Aralık 2026: dipteki karolar 22 → 32 (`md`, `rounded-md`), aralık 6;
+   "+N" aynı boy ve köşede (gerekçe MercekIndex.tsx → ArchiveCard). */
+.footLogos { display:flex; flex-shrink:0; align-items:center; gap:6px; }
 .footMore {
   display:flex; align-items:center; justify-content:center;
-  min-width:22px; height:22px; padding:0 5px;
-  border-radius:var(--radius-sm);
+  min-width:32px; height:32px; padding:0 6px;
+  border-radius:var(--radius-md);
   background:var(--surface-sunken);
-  font-size:12px; font-weight:600; color:var(--text-muted);
+  font-size:13px; font-weight:700; color:var(--text-body);
 }
-.footCast { display:flex; min-width:0; align-items:center; gap:10px; }
-.footCast .reading { align-items:flex-start; gap:1px; text-align:left; }
-.footCast .readingCaption { overflow:hidden; max-width:100%; font-size:12px; text-overflow:ellipsis; white-space:nowrap; }
-.footCast .readingValue { font-size:14px; letter-spacing:-.01em; }
+.footCast { display:flex; min-width:0; align-items:center; gap:12px; }
+/* Birincil şirket: logo 32 + sembol 13/700 + rakam 15/700, iki satır
+   logonun boyunda (16 + 18 = 34). */
+.footReading { display:flex; min-width:0; flex-direction:column; gap:0; }
+.footSymbol { overflow:hidden; font-size:14px; line-height:16px; font-weight:700; color:var(--text-strong); text-overflow:ellipsis; white-space:nowrap; }
+.footClose { font-weight:400; color:var(--text-muted); }
+.footValue { font-size:15px; line-height:18px; font-weight:700; letter-spacing:-.02em; white-space:nowrap; }
 
 /* Şeridi olmayan kartta (şirketsiz yazı) eylem yine üçüncü izde. */
 .card > .cardBody { grid-row:1; }
 .card > .cardBand { grid-row:2; align-self:start; }
 .card > .cardFoot { grid-row:3; align-self:end; }
 .cardBody { display:flex; flex:1; flex-direction:column; padding:22px 20px 0; }
-.cardMeta { display:flex; margin-top:10px; flex-wrap:wrap; align-items:baseline; gap:4px 8px; font-size:12px; color:var(--text-muted); }
+.cardMeta { display:flex; margin-top:10px; flex-wrap:wrap; align-items:baseline; gap:4px 8px; font-size:13px; color:var(--text-muted); }
 .cardTitle { font-size:21px; line-height:1.22; font-weight:700; letter-spacing:-.025em; color:var(--text-strong); text-wrap:balance; }
-.cardDek { margin-top:10px; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; font-size:14px; line-height:1.62; color:var(--text-body); }
+.cardDek { margin-top:10px; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; font-size:15px; line-height:1.62; color:var(--text-body); }
 .cardFoot {
   display:flex; align-items:center; justify-content:space-between; gap:12px;
   min-height:63px;
-  margin:18px 20px 0; padding:12px 0 14px;
+  margin:18px 20px 0; padding:14px 0 16px;
   border-top:1px solid var(--line-soft);
 }
-.cardSymbols { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; font-weight:600; letter-spacing:.02em; color:var(--text-muted); }
-.cardCta { display:inline-flex; flex-shrink:0; align-items:center; gap:6px; margin-left:auto; font-size:13px; font-weight:600; color:var(--primary); }
+.cardSymbols { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; font-weight:600; letter-spacing:.02em; color:var(--text-muted); }
+.cardCta { display:inline-flex; flex-shrink:0; align-items:center; gap:6px; margin-left:auto; font-size:14px; font-weight:600; color:var(--primary); }
 .cardCta svg { transition:transform 200ms var(--ease-brand); }
 
 .metaStrong { font-weight:600; color:var(--text-body); }
@@ -342,7 +347,7 @@
 
 /* --------------------------------------------------------------- KÜNYE */
 
-.intro { display:flex; flex-direction:column; gap:8px; padding-top:16px; border-top:1px solid var(--line); font-size:12px; }
+.intro { display:flex; flex-direction:column; gap:8px; padding-top:16px; border-top:1px solid var(--line); font-size:13px; }
 
 /* ------------------------------------------------------- ETKİLEŞİM */
 
@@ -417,7 +422,7 @@
   .grid > .card:is([data-feature], :nth-child(2n):last-child):has(> .cardBand) > .cardBody { grid-column:1; grid-row:1; padding:24px 28px 0; }
   .grid > .card:is([data-feature], :nth-child(2n):last-child):has(> .cardBand) > .cardFoot { grid-column:1; grid-row:2; margin:18px 28px 0; }
   .grid > .card:is([data-feature], :nth-child(2n):last-child):has(> .cardBand) > .cardBand { grid-column:2; grid-row:1/-1; align-self:stretch; flex-direction:column; align-items:flex-start; justify-content:center; gap:18px; margin:16px 16px 16px 0; padding:20px 22px; }
-  .grid > .card:is([data-feature], :nth-child(2n):last-child):has(> .cardBand) > .cardBand[data-signature] { display:flex; justify-content:center; align-items:stretch; --sig-h:auto; --sig-gap:14px; --sig-gap-bars:12px; --sig-row-gap:10px; --sig-lane-gap:4px; --sig-name:13px; --sig-caption:13px; --sig-value:24px; --sig-line-h:72px; }
+  .grid > .card:is([data-feature], :nth-child(2n):last-child):has(> .cardBand) > .cardBand[data-signature] { display:flex; justify-content:center; align-items:stretch; --sig-h:auto; --sig-gap:14px; --sig-gap-bars:12px; --sig-row-gap:10px; --sig-lane-gap:4px; --sig-name:13px; --sig-caption:13px; --sig-value:24px; --sig-line-h:72px; --sig-shift-from:15px; --sig-shift-to:22px; --sig-shift-gap:12px; }
   .grid > .card:is([data-feature], :nth-child(2n):last-child):has(> .cardBand) > .cardBand .reading { align-items:flex-start; text-align:left; }
   .grid > .card:is([data-feature], :nth-child(2n):last-child):has(> .cardBand) > .cardBand .readingValue { font-size:28px; }
   .grid > .card:is([data-feature], :nth-child(2n):last-child) .cardTitle { font-size:24px; }
@@ -428,7 +433,7 @@
   .grid > .card:is([data-feature], :nth-child(3n+2):last-child):has(> .cardBand) > .cardBody { grid-column:1; grid-row:1; padding:26px 28px 0; }
   .grid > .card:is([data-feature], :nth-child(3n+2):last-child):has(> .cardBand) > .cardFoot { grid-column:1; grid-row:2; margin:18px 28px 0; }
   .grid > .card:is([data-feature], :nth-child(3n+2):last-child):has(> .cardBand) > .cardBand { grid-column:2; grid-row:1/-1; align-self:stretch; flex-direction:column; align-items:flex-start; justify-content:center; gap:18px; margin:16px 16px 16px 0; padding:22px 24px; }
-  .grid > .card:is([data-feature], :nth-child(3n+2):last-child):has(> .cardBand) > .cardBand[data-signature] { display:flex; justify-content:center; align-items:stretch; --sig-h:auto; --sig-gap:14px; --sig-gap-bars:12px; --sig-row-gap:10px; --sig-lane-gap:4px; --sig-name:13px; --sig-caption:13px; --sig-value:24px; --sig-line-h:72px; }
+  .grid > .card:is([data-feature], :nth-child(3n+2):last-child):has(> .cardBand) > .cardBand[data-signature] { display:flex; justify-content:center; align-items:stretch; --sig-h:auto; --sig-gap:14px; --sig-gap-bars:12px; --sig-row-gap:10px; --sig-lane-gap:4px; --sig-name:13px; --sig-caption:13px; --sig-value:24px; --sig-line-h:72px; --sig-shift-from:15px; --sig-shift-to:22px; --sig-shift-gap:12px; }
   .grid > .card:is([data-feature], :nth-child(3n+2):last-child):has(> .cardBand) > .cardBand .reading { align-items:flex-start; text-align:left; }
   .grid > .card:is([data-feature], :nth-child(3n+2):last-child):has(> .cardBand) > .cardBand .readingValue { font-size:28px; }
   .grid > .card:is([data-feature], :nth-child(3n+2):last-child) .cardTitle { font-size:24px; max-width:30ch; }
@@ -476,6 +481,26 @@
    390/360 × iki tema × beş senaryo 0 (önce 390/360'ta akış adı ve rakam
    künyesi kırpılıyordu). `reducedMotion` altında çalışan animasyon 0. */
 
+/* ÖLÇÜM — 1 Aralık 2026 tek kompozisyon (gerekçe MercekIndex.tsx →
+   LeadStory, "TEK KOMPOZİSYON"; sahte sağlayıcı + geçici önizleme rotası,
+   başsız Chrome, hareket azaltılmış; önce = aynı veri, eski kod). Kart
+   yüksekliği önce → sonra, 1440: akış + beş şirket 538 → 426, iki şirket +
+   çubuk 448 (ilk deneme) → 399, öncesi-sonrası + iki şirket 389 → 399,
+   dört rakam + altı şirket 523 (1024) / 531 (ilk deneme 1440) → 431, dört
+   rakam + tek şirket 360 → 352. Alttaki bant (öncesi-sonrasında sağ yarısı
+   boş) ve kutu içinde kutu: 0. Metin sütununun son öğesi ile veri sütununun
+   son öğesi arası (artı: veri sütunu uzun) 1440: 1 / −32 / −88 / 42 / −3;
+   1280: 13 / −20 / −79 / 72 / 23; 1024 (1,2fr): 8 / −24 / −87 / 68 / 11
+   (1,5fr ile ilk denemede 111 / 47 / −16 / 161 / 33); 1180: 20 / −39 /
+   −100 / 62 / −18. Liste kadrosuyla ilk deneme 1440'ta akışta 121, dört
+   rakamda 168 piksel uzundu — iki sütunlu kadro (StoryVisual.tsx → `dense`)
+   bunu kapattı. 390 kart: 975 → 950, 818 → 843, 791 → 816, 1005 → 970.
+   `olc.mjs` (1440/1024/390 × iki tema × beş senaryo + önizleme, 36 ölçüm):
+   yatay taşma 0, taşan↔ 0, kırpık 0, < 12 piksel 0, konsol 0, hareket
+   azaltılmışken çalışan animasyon 0; tek taşan↕ sayfa başlığının bilinen
+   0,12em payı (h1 "Mercek" 6,7 piksel, önceden de var). Hareket açıkken
+   1440 manşet sayfasında 15 animasyon (çubuk/şerit `bar-fill`, ay şeridi). */
+
 /* TELEFON: TEK SOL HAT, İÇ İÇE GRİ KUTU YOK, KATLANAN ARŞİV (29 Kasım 2026,
    Görsel Tur 9; sahibinin sözü: "her ekran mobilde çok iyi durmalı…
    görselliğe önem ver, kolay okunabilir, kolay anlaşılabilir de olmalı";
@@ -508,7 +533,7 @@
   .monthHead, .more, .intro { padding-inline:var(--panel-inset); }
   /* Manşet de aynı hatta (Tur 8 kapağı; yalnız yatay pay 20 → 17, kart
      kenarı 1 + 16 = 35, kadro kutusu zaten 1 + 16). */
-  .leadCopy, .leadBand { padding-inline:calc(var(--panel-inset) - 1px); }
+  .leadCopy, .leadAside { padding-inline:calc(var(--panel-inset) - 1px); }
 }
 /* 360: başlık + şerit + sayı 17'lik payla 290'a iniyor; tik aralığı 1
    (31 gün 92 piksel) satırı tek tutar. */
@@ -517,5 +542,5 @@
 }
 
 /* Dipte logo + rakam bir çift (gerekçe MercekIndex.tsx → ArchiveCard). */
-.footLead { display:inline-flex; min-width:0; align-items:center; gap:8px; }
-.footLogos[data-others] { padding-left:10px; border-left:1px solid var(--line-soft); }
+.footLead { display:inline-flex; min-width:0; align-items:center; gap:10px; }
+.footLogos[data-others] { padding-left:12px; border-left:1px solid var(--line-soft); }

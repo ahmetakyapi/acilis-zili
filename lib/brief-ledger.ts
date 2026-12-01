@@ -3,6 +3,7 @@ import { closeToClose } from "./brief-indices";
 import { dayChange, posterReadyAt } from "./day-poster";
 import { STORY_FLAT_BAND } from "./day-poster-story";
 import { addEtDays, isTradingDay, prevTradingDay, type MarketHoliday } from "./market-hours";
+import { barDate, pctChange } from "./period-returns";
 import type { Bar } from "./providers/types";
 
 /**
@@ -103,13 +104,50 @@ export function ledgerComplete(window: LedgerWindow, holidays: MarketHoliday[], 
 /** Haftalık şeridin bir hücresi; tatilde `change` null. */
 export type LedgerStep = { date: string; change: number | null };
 
+/**
+ * Seansın gün barı, önceki kapanışa göre yüzde: en düşük, en yüksek.
+ * Yalnız günlükte (1 Aralık 2026; çizim `components/today/BriefLedger.tsx`
+ * → `DayRange`).
+ */
+export type LedgerRange = { low: number; high: number };
+
 export type LedgerMove = {
   symbol: string;
   /** Dönemin kapanıştan kapanışa yüzdesi. */
   change: number;
   /** Haftalıkta beş gün; günlükte boş. */
   steps: LedgerStep[];
+  /** Günlükte seansın aralığı; bar tutarsızsa ya da haftalıkta yok. */
+  range?: LedgerRange;
 };
+
+/**
+ * GÜN ARALIĞI AYNI BARDAN (1 Aralık 2026; sahibinin sözü: "burası da çok
+ * daha iyi çok daha görsel olmalı"). Kartın şeridi yalnız kapanış yüzdesini
+ * çiziyordu: Dow +%0,02 gibi sakin bir günde çubuk görünmez bir noktaydı ve
+ * kart boş okunuyordu. Yüzdenin geldiği AYNI gün barının en düşüğü ve en
+ * yükseği zaten elde (yeni istek yok); önceki kapanışa göre yüzdeye
+ * çevrilip şeridin altına "günün gezdiği yer" olarak çiziliyor.
+ *
+ * DÜRÜSTLÜK. Bar tutarsızsa (en düşük > en yüksek, kapanış aralığın dışında,
+ * sıfır/eksik fiyat) aralık YOK sayılır — şerit eski hâline, yalnız
+ * kapanışa döner. Uydurma aralık çizilmez.
+ */
+export function dayRange(bars: readonly Bar[], date: string, prevDate: string): LedgerRange | null {
+  let today: Bar | null = null;
+  let prevClose: number | null = null;
+  for (const bar of bars) {
+    const day = barDate(bar);
+    if (day === date) today = bar;
+    else if (day === prevDate) prevClose = bar.close;
+  }
+  if (!today || prevClose === null || !(prevClose > 0)) return null;
+  const { low, high, close } = today;
+  if (!(low > 0) || !(high > 0) || low > high || close < low || close > high) return null;
+  const lowPct = pctChange(prevClose, low);
+  const highPct = pctChange(prevClose, high);
+  return lowPct === null || highPct === null ? null : { low: lowPct, high: highPct };
+}
 
 /**
  * Bir sembolün dönemi. Bir gün bile eksikse `null`: eksik hücreli şerit
@@ -125,7 +163,9 @@ export function ledgerMove(
   if (!bars || bars.length === 0) return null;
   if (window.period === "daily") {
     const change = dayChange(bars, window.session, window.prevSession);
-    return change === null ? null : { symbol, change, steps: [] };
+    if (change === null) return null;
+    const range = dayRange(bars, window.session, window.prevSession);
+    return range ? { symbol, change, steps: [], range } : { symbol, change, steps: [] };
   }
   const move = closeToClose(bars, window.from, window.to);
   if (move.change_pct === null || move.price_date !== window.session) return null;
@@ -149,6 +189,19 @@ export function ledgerMove(
  */
 const LEDGER_SCALE_FLOOR = 1;
 
+/**
+ * Kartın gün aralıklı şeridinin ölçeği (1 Aralık 2026): kapanış ve aralığın
+ * iki ucu aynı eksende — en uzak uç kulvarın kenarına değer. Taban
+ * `LEDGER_SCALE_FLOOR`; aralığı olmayan endekste yalnız kapanış sayılır.
+ */
+export function ledgerRangeScale(moves: readonly LedgerMove[]): number {
+  const values = moves.flatMap((move) => [
+    Math.abs(move.change),
+    ...(move.range ? [Math.abs(move.range.low), Math.abs(move.range.high)] : []),
+  ]);
+  return Math.max(LEDGER_SCALE_FLOOR, ...values);
+}
+
 export function ledgerScale(moves: readonly LedgerMove[], useSteps: boolean): number {
   const values = moves.flatMap((move) =>
     useSteps ? move.steps.map((step) => Math.abs(step.change ?? 0)) : [Math.abs(move.change)],
@@ -169,7 +222,19 @@ export type LedgerMetric = {
   /** Değerin kendi gözlem günü — kartta yazılır. */
   date: string;
   prevDate: string;
+  /** Değerde biten son gözlemler (eskiden yeniye, en çok `METRIC_TRAIL`) —
+      kartın mini eğrisi. Dolar/TL'de iki nokta: eğri basılmaz. */
+  trail: number[];
 };
+
+/**
+ * ÖLÇÜNÜN İZİ (1 Aralık 2026). 10 yıllık faiz ve VIX serisi zaten ~60
+ * gözlemle geliyor (`SERIES_LIMIT`, lib/brief-ledger-data.ts) ve kart
+ * yalnız son ikisini kullanıyordu. Son 20 gözlem (yaklaşık bir ay) kartta
+ * mini eğri: bugünün değeri ayın neresinde, tek bakışta. İz değerin
+ * GÜNÜNDE biter — sonrasındaki gözlem (bülten geç okunduysa) çizilmez.
+ */
+export const METRIC_TRAIL = 20;
 
 export type Observation = { date: string; value: number };
 
@@ -200,7 +265,9 @@ export function metricFromObservations(
   }
   if (!current || !prev) return null;
   if (window.period === "daily" && current.date !== window.session) return null;
-  return { key, value: current.value, prev: prev.value, date: current.date, prevDate: prev.date };
+  const end = current.date;
+  const trail = sorted.filter((point) => point.date <= end).slice(-METRIC_TRAIL).map((point) => point.value);
+  return { key, value: current.value, prev: prev.value, date: current.date, prevDate: prev.date, trail };
 }
 
 /* --------------------------------------------------------------------------

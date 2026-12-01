@@ -94,7 +94,7 @@
 .pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
 @media (min-width: 380px) { .pair { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 12px; } }
 .fieldBlock { display: flex; min-width: 0; flex-direction: column; gap: 7px; }
-.label { font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--text-body); }
+.label { font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--text-body); }
 .input {
   height: 52px; width: 100%; min-width: 0;
   border: 1px solid var(--line); border-radius: 14px;
@@ -152,7 +152,7 @@
 /* Fiyat */
 .priceHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .segment { display: inline-flex; padding: 3px; border-radius: 11px; background: var(--surface-sunken); box-shadow: var(--shadow-well); }
-.segmentItem { position: relative; min-height: 34px; padding: 0 12px; border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--text-muted); cursor: pointer; transition: color .2s var(--ease-brand); }
+.segmentItem { position: relative; min-height: 34px; padding: 0 12px; border-radius: 8px; font-size: 14px; font-weight: 600; color: var(--text-muted); cursor: pointer; transition: color .2s var(--ease-brand); }
 .segmentItem[aria-checked="true"] { color: var(--text-strong); }
 .segmentItem:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 1px; }
 /* Ray kuyu, seçili karo bir basamak yüksek (3 Kasım, işçilik turu):
@@ -183,7 +183,7 @@
 .offerIcon { flex: none; color: var(--primary-ink); }
 .offerText { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; min-width: 0; flex: 1 1 auto; font-size: var(--text-small); color: var(--text-body); }
 .offerText strong { font-weight: 700; color: var(--text-strong); }
-.offerUse { flex: none; display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 0 12px; border-radius: 8px; font-size: 13px; font-weight: 700; color: var(--on-primary); background: var(--primary); cursor: pointer; transition: background-color .2s var(--ease-brand), scale .15s var(--ease-brand); }
+.offerUse { flex: none; display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 0 12px; border-radius: 8px; font-size: 14px; font-weight: 700; color: var(--on-primary); background: var(--primary); cursor: pointer; transition: background-color .2s var(--ease-brand), scale .15s var(--ease-brand); }
 .offerUse:hover { background: var(--primary-hover); }
 .offerUse:active { scale: .97; }
 .offerUse:disabled { background: transparent; color: var(--primary-ink); cursor: default; }
@@ -258,7 +258,7 @@
 }
 .toastError { border-color: var(--down); }
 .toastText { flex: 1 1 auto; min-width: 0; font-size: var(--text-small); font-weight: 600; color: var(--text-strong); }
-.toastAction { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 10px; font-size: 13px; font-weight: 700; color: var(--primary-ink); cursor: pointer; transition: background-color .2s var(--ease-brand); }
+.toastAction { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 10px; font-size: 14px; font-weight: 700; color: var(--primary-ink); cursor: pointer; transition: background-color .2s var(--ease-brand); }
 .toastAction:hover { background: var(--primary-tint); }
 .toastClose { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; color: var(--text-muted); cursor: pointer; }
 .toastClose:hover { background: var(--surface-sunken); color: var(--text-strong); }
@@ -297,7 +297,7 @@
 .progressFill { display: block; height: 100%; background: var(--primary); transform-origin: left; transition: transform .3s var(--ease-brand); }
 
 .reviewHead { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
-.brokerBadge { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 12px; border-radius: 99px; background: var(--up-wash); font-size: 13px; font-weight: 700; color: var(--up); }
+.brokerBadge { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 12px; border-radius: 99px; background: var(--up-wash); font-size: 14px; font-weight: 700; color: var(--up); }
 .brokerBadge[data-unknown] { background: var(--surface-sunken); color: var(--brass); }
 .importHint { font-size: var(--text-small); line-height: 1.45; color: var(--text-muted); }
 .reviewSection { display: flex; flex-direction: column; gap: 10px; }
@@ -306,8 +306,8 @@
 
 .tradeScroll { max-height: 18rem; overflow: auto; border-radius: 14px; background: var(--surface-sunken); overscroll-behavior: contain; }
 .tradeScroll:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px; }
-.tradeTable { width: 100%; min-width: 30rem; border-collapse: collapse; font-size: 13px; }
-.tradeTable th { position: sticky; top: 0; z-index: 1; padding: 10px 10px; background: var(--surface-sunken); text-align: left; font-size: 12px; font-weight: 600; color: var(--text-muted); border-bottom: 1px solid var(--line-soft); }
+.tradeTable { width: 100%; min-width: 30rem; border-collapse: collapse; font-size: 14px; }
+.tradeTable th { position: sticky; top: 0; z-index: 1; padding: 10px 10px; background: var(--surface-sunken); text-align: left; font-size: 13px; font-weight: 600; color: var(--text-muted); border-bottom: 1px solid var(--line-soft); }
 .tradeTable td { padding: 8px 10px; border-bottom: 1px solid var(--line-soft); vertical-align: middle; color: var(--text-body); }
 .tradeTable tr:last-child td { border-bottom: 0; }
 .tradeTable tr[data-selected] td { background: var(--panel-fixed); }
@@ -316,8 +316,8 @@
 .check { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; }
 .check:disabled { cursor: not-allowed; }
 .flags { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-left: 8px; vertical-align: middle; }
-.flag { padding: 1px 7px; border-radius: 99px; background: var(--down-wash); font-size: 12px; font-weight: 600; color: var(--brass); white-space: nowrap; }
-.side { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+.flag { padding: 1px 7px; border-radius: 99px; background: var(--down-wash); font-size: 13px; font-weight: 600; color: var(--brass); white-space: nowrap; }
+.side { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 13px; font-weight: 600; }
 .side[data-side="buy"] { background: var(--up-wash); color: var(--up); }
 .side[data-side="sell"] { background: var(--down-wash); color: var(--down); }
 
@@ -328,7 +328,7 @@
 .planMain { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; }
 .planText { display: flex; min-width: 0; flex-direction: column; }
 .planRight { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
-.status { padding: 2px 9px; border-radius: 99px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.status { padding: 2px 9px; border-radius: 99px; font-size: 13px; font-weight: 700; white-space: nowrap; }
 .status[data-tone="ok"] { background: var(--up-wash); color: var(--up); }
 .status[data-tone="warn"] { background: var(--panel-fixed); color: var(--brass); }
 .status[data-tone="muted"] { background: var(--panel-fixed); color: var(--text-muted); }

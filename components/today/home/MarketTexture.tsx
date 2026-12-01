@@ -14,7 +14,6 @@ import { quoteBasis } from "@/lib/market-hours";
 import { loadThemeBoard, type ThemeCard } from "@/lib/theme-board";
 import { cn, directionOf, directionText, formatPercent, NO_VALUE } from "@/lib/utils";
 import styles from "./MarketTexture.module.css";
-import { RankBars, type RankRow } from "./RankBars";
 
 /**
  * Sektörler ve Temalar — ana sayfanın iki kolonunun altındaki tam
@@ -80,30 +79,16 @@ import { RankBars, type RankRow } from "./RankBars";
  */
 const SECTOR_SCALE_FLOOR = 1;
 
-/**
- * TELEFONDA ALTI SEKTÖR (14 Ekim, sahibinin isteği: "6 tane gözüksün").
- * Sıralamanın bilgisi uçlarda: en güçlü üç ve en zayıf üç fon açık, ortası
- * katlı (tema sıralamasının iki ucuyla aynı dil). Son kapanıştaki fonlar
- * sıralamanın dışında, uç sayılmıyor. 10 Kasım: karolar satıra döndü
- * (`RankBars`), sayı aynı.
- */
-/* 28 KASIM: AYNI ALTI SATIR HER GENİŞLİKTE (`everywhere`). Masaüstünde on
-   bir satırın tamamı açıktı ve bant 1440'ta 913 piksel tutuyordu; sahibinin
-   telefon için seçtiği sayı (3 + 3) artık her genişlikte, ortası aynı
-   "Tümünü Gör" katlamasında, bastığın yerde açılır.
-   28 KASIM AKŞAM (Görsel Tur 4, TASARIM-RAPOR #10): iki kolonlu bantta
-   (≥ 640) sektörler temalardan kısa bitiyordu — canlıda 1024'te ~80, sahte
-   veriyle 1440'ta 23, 1024'te 61, 768'de 55 piksel. Katlı satırlar artık
-   yer oldukça açılıyor (`SectorFill`, `FillColumn`ın bant içi küçük
-   kardeşi): sıra iki uçtan içeri, tema kolonunun dibini geçmeden. Taban
-   3 + 3 (JS'siz ve telefonda) aynı. */
-const SECTOR_PHONE_ENDS = 3;
+/* TELEFONDA ALTI SEKTÖR + KATLAMA (14 Ekim → 28 Kasım) ve `SectorFill`
+   (tema kolonunun boyuna satır açan istemci) 1 Aralık'ta KALKTI: karo
+   ızgarası on bir sektörün hepsini her genişlikte gösteriyor ve kolon
+   boyunu satır açarak değil karoyu gererek dolduruyor (`SectorTiles`). */
 
 /**
  * On bir sektör fonu, günün hareketine göre SIRALI (10 Ekim, sahibinin
  * isteği). Ekran kuralı — karşılaştırılan her büyüklük bir de ÇİZGİ olarak
  * okunur — burada kalın yatay çubukla (10 Kasım; önce dikey siluet,
- * gerekçe dosyanın başında ve `RankBars`ta).
+ * gerekçe dosyanın başında; 1 Aralık'tan beri karo ızgarası, `SectorTiles`).
  *
  * Bu seansta işlem görmeyen fonun yüzdesi son kapanışı anlatıyor: satır
  * sıralamanın dışında, sonda, çubuksuz ve künyeli (Veri dürüstlüğü 4,
@@ -162,34 +147,31 @@ export function SectorRibbonView({ entries, locale, t }: { entries: readonly Sec
      sıralamada aynı kulvarda iki ölçek yalan söylerdi. Son kapanıştaki fon
      artık çubuksuz: başka bir günün hareketi bugünün cetveline konmuyor
      (ekran kuralı), yüzdesi soluk ve yanında künyesi var. */
-  const rows: RankRow[] = sorted.map((row) => {
+  const tiles: SectorTile[] = sorted.map((row) => {
     const stale = row.lastClose && !allLastClose;
     return {
-      key: row.symbol,
-      href: `/hisse/${row.symbol}`,
+      symbol: row.symbol,
       name: row.name,
-      sub: row.symbol,
       value: row.change,
-      bar: row.change !== null && !stale,
       /* RENK SON KAPANIŞTA DA İŞARETTEN (15 Ekim, sahibinin isteği:
          "eksiyse kırmızı artıysa yeşil olmalı"). Dönemi künye söylüyor
-         ("Son Kapanış" başlıkta, karışık günde satırda); renk yalnız yönü
-         taşıyor — tazelik iddiası yok. */
-      showValue: stale,
+         ("Son Kapanış" başlıkta, karışık günde karoda); renk yalnız yönü
+         taşıyor — tazelik iddiası yok. Ama çubuk ve ısı tonu yalnız bu
+         seansın ortak cetvelinde (`bar`). */
+      bar: row.change !== null && !stale,
       note: stale ? t.market.lastClose : undefined,
-      icon: sectorIcon(row.symbol),
     };
   });
-  const counted = rows.filter((row) => row.bar);
-  const risers = counted.filter((row) => row.value! > 0).length;
-  const fallers = counted.filter((row) => row.value! < 0).length;
+  const counted = tiles.filter((tile) => tile.bar);
+  const risers = counted.filter((tile) => tile.value! > 0).length;
+  const fallers = counted.filter((tile) => tile.value! < 0).length;
   /* SEKTÖR MEDYANI ÖLÇERİN YANINDA (28 Kasım, Tur 6; sahibinin isteği: "bir
      tık daha görselleri büyütüp iyileştirebilir miyiz, daha premium").
      Ölçerin yanındaki "11 Yükselen · 0 Düşen" sözü ölçerin ortasındaki
      "11/11"i yineliyordu. Yerine bandın asıl sayısı: on bir fonun ortadaki
      değişimi (aynı `counted` kümesi, yeni veri yok); genişlik sözü altında
      künye. */
-  const values = counted.map((row) => row.value!).sort((a, b) => a - b);
+  const values = counted.map((tile) => tile.value!).sort((a, b) => a - b);
   const median =
     values.length === 0
       ? null
@@ -202,46 +184,141 @@ export function SectorRibbonView({ entries, locale, t }: { entries: readonly Sec
       t={t}
       meta={allLastClose ? `${x.sectorsMeta} · ${t.market.lastClose}` : `${x.sectorsMeta} · ${t.today.sectorsWeight}`}
     >
-      {/* GENİŞLİK YARIM AY ÖLÇERDE (28 Kasım, görsel tur 3). Genişlik
-          künyesi başlığın altındaki 12 puntoluk satırdaydı ve bandın tek
-          "kaç fon aynı yöne gitti" okuması sıralamanın gölgesinde
-          kalıyordu; artık listenin başında bir ölçer: yayın yeşil payı
-          yükselen, kırmızı payı düşen fon (eldeki `counted` kümesi, yeni
-          veri yok). Söz yanında, sayılar yön renginde. */}
-      {counted.length > 0 && (
-        <SectorGauge
-          up={risers}
-          down={fallers}
-          total={counted.length}
-          label={t.today.sectorsBreadthLabel.replace("{up}", String(risers)).replace("{down}", String(fallers))}
-        >
-          {median !== null && (
-            <span className={styles.gaugeMedian}>
-              <span className={styles.gaugeMedianLabel}>{t.today.sectorsMedian}</span>
-              <b className={cn("numeral", directionText(directionOf(median)))}>{formatPercent(median, locale)}</b>
-            </span>
-          )}
-          <Breadth t={t} up={risers} down={fallers} />
-        </SectorGauge>
-      )}
-      <RankBars
-        rows={rows}
-        floor={SECTOR_SCALE_FLOOR}
+      {/* KARO IZGARASI (1 Aralık 2026, sahibinin sözü: "burayı daha iyi
+          yapalım … sektörler kısmı da çok daha görsel olsun"). Ölçer
+          ızgaranın İLK karosu, ardından on bir sektör sıralı karo: gerekçe
+          ve ölçü `SectorTiles`ta. */}
+      <SectorTiles
+        tiles={tiles}
+        gauge={
+          counted.length > 0 ? (
+            <SectorGauge
+              up={risers}
+              down={fallers}
+              total={counted.length}
+              label={t.today.sectorsBreadthLabel.replace("{up}", String(risers)).replace("{down}", String(fallers))}
+            >
+              {median !== null && (
+                <span className={styles.gaugeMedian}>
+                  <span className={styles.gaugeMedianLabel}>{t.today.sectorsMedian}</span>
+                  <b className={cn("numeral", directionText(directionOf(median)))}>{formatPercent(median, locale)}</b>
+                </span>
+              )}
+              <Breadth t={t} up={risers} down={fallers} />
+            </SectorGauge>
+          ) : null
+        }
         locale={locale}
-        foldId="sektor-siralamasi"
-        phoneEnds={SECTOR_PHONE_ENDS}
-        everywhere
-        more={t.compact.showAll}
-        less={t.compact.showLess}
       />
     </SectorFrame>
   );
 }
 
-/** Sektör fonunun simgesi (Günün Grafiği'yle aynı eşleme); yoksa boş. */
-function sectorIcon(symbol: string) {
-  const Icon = SECTOR_ICONS[symbol];
-  return Icon ? <Icon weight="duotone" size={18} /> : undefined;
+/**
+ * ISI ADIMLARI (yüzde puan; 1 Aralık). Sektör fonları temalardan sakin
+ * oynuyor (tipik gün ±%0,2–2): `/piyasalar`ın hisse eşikleri
+ * (`heatOf`: 0,5 / 1,5 / 3) burada on bir karonun çoğunu aynı tona
+ * koyardı. Ton yalnız bir ipucu; büyüklüğü çubuk ve yüzde okutuyor.
+ */
+const SECTOR_HEAT_STEPS = [0.3, 0.8, 1.5] as const;
+
+function sectorHeat(value: number): 1 | 2 | 3 | 4 {
+  const magnitude = Math.abs(value);
+  const index = SECTOR_HEAT_STEPS.findIndex((step) => magnitude < step);
+  return (index === -1 ? 4 : index + 1) as 1 | 2 | 3 | 4;
+}
+
+export type SectorTile = { symbol: string; name: string; value: number | null; bar: boolean; note?: string };
+
+/**
+ * SEKTÖR KAROLARI (1 Aralık 2026; sahibinin sözü: "burayı daha iyi
+ * yapalım … sektörler kısmı da çok daha görsel olsun"). Önce: ölçer +
+ * on bir satırlık `RankBars` sıralaması (ad, ortak sıfırdan 12 piksellik
+ * çubuk, yüzde; iki uçtan üçer satır, ortası katlı ya da `SectorFill`le
+ * açılan). Satırlar soluk gri simge karoları ve ince kulvarla "tablo
+ * programı" gibi duruyordu; yanındaki temaların logolu kartlarıyla aynı
+ * görsel ağırlığı taşımıyordu.
+ *
+ * Şimdi on iki hücrelik ızgara: ilk hücre yarım ay ölçer (genişlik +
+ * medyan), ardından en güçlüden en zayıfa on bir sektör karosu. Karo:
+ *   · tepede 3 piksellik yön şeridi — sitenin kart dili (bilanço, teknik,
+ *     uç tema kartları);
+ *   · zemin çukur ton, üstüne hareketin büyüklüğüyle artan HAFİF bir yön
+ *     yıkaması (%5 → %16; dolu yeşil/kırmızı blok değil: 10 Ekim ve 28
+ *     Kasım itirazları "dolu ağır bloklar", "her yerde yeşil dolu öğe");
+ *   · simge karosu yön renginde, sembol ana fontta (mono kalktı: sahibinin
+ *     sözü "şirketlerin isminin yazdığı fontu hiç beğenmedim");
+ *   · en iri öğe yüzde (sonuç); altında kalın şerit — yükselen soldan,
+ *     düşen sağdan büyür, uzunluk ortak cetvelde (`floor` tabanlı en büyük
+ *     hareket). Kalın yatay şerit kuralı yerinde (arayuz.md).
+ * Izgara satırları `1fr`: kolon tema kolonunun boyuna gerilir, boşluk
+ * esnemez, karo büyür (kural "boşluk esnetilmez, doldurulur"; `SectorFill`
+ * gereksiz kaldı). Telefonda üç sütun, katlama yok: on bir sektörün hepsi
+ * dört satırda.
+ *
+ * Son kapanıştaki fon (`bar: false`, `note`): çubuksuz, yıkamasız, yüzdesi
+ * soluk ve künyeli — başka günün hareketi bugünün cetveline konmaz.
+ */
+function SectorTiles({ tiles, gauge, locale }: { tiles: readonly SectorTile[]; gauge: React.ReactNode; locale: Locale }) {
+  const values = tiles.filter((tile) => tile.bar && tile.value !== null).map((tile) => Math.abs(tile.value!));
+  const span = Math.max(SECTOR_SCALE_FLOOR, ...values);
+  return (
+    <ol className={styles.tiles} data-draw>
+      <li className={styles.gaugeCell} aria-hidden={gauge ? undefined : true}>
+        {gauge}
+      </li>
+      {tiles.map((tile, index) => {
+        const ranked = tile.bar && tile.value !== null;
+        const tone = tile.value === null ? "flat" : directionOf(tile.value);
+        const Icon = SECTOR_ICONS[tile.symbol];
+        const width = ranked && tile.value !== 0 ? Math.max(3, (Math.abs(tile.value!) / span) * 100) : 0;
+        return (
+          <li key={tile.symbol}>
+            <Link
+              href={`/hisse/${tile.symbol}`}
+              prefetch={false}
+              className={styles.tile}
+              data-tone={ranked || tile.note ? tone : "flat"}
+              data-level={ranked && tile.value !== 0 ? sectorHeat(tile.value!) : 0}
+              data-quiet={tile.note ? "" : undefined}
+            >
+              <span className={styles.tileTop}>
+                <span className={styles.tileIcon} aria-hidden>
+                  {Icon ? <Icon weight="duotone" size={18} /> : null}
+                </span>
+                <span className={styles.tileId}>
+                  <span className={styles.tileName}>{tile.name}</span>
+                  <span className={styles.tileSym}>{tile.symbol}</span>
+                </span>
+              </span>
+              <span className={styles.tileFoot}>
+                <b className={cn("numeral", styles.tilePct)}>
+                  {tile.value === null ? NO_VALUE : formatPercent(tile.value, locale)}
+                </b>
+                {tile.note ? (
+                  <span className={styles.tileNote}>{tile.note}</span>
+                ) : (
+                  <span className={cn("value-lane", styles.tileLane)} aria-hidden>
+                    {width > 0 && (
+                      <i
+                        className="value-bar bar-fill"
+                        data-end={tone === "down" ? "start" : "end"}
+                        style={{
+                          ...(tone === "down" ? { right: 0 } : { left: 0 }),
+                          width: `${width}%`,
+                          ...({ "--i": index } as CSSProperties),
+                        }}
+                      />
+                    )}
+                  </span>
+                )}
+              </span>
+            </Link>
+          </li>
+        );
+      })}
+    </ol>
+  );
 }
 
 /** "4 Yükselen · 7 Düşen": sayılar yön renginde, kalanı künye. */
@@ -370,25 +447,15 @@ function SectorFrame({
 export function SectorRibbonSkeleton({ locale, t }: { locale: Locale; t: Dictionary }) {
   return (
     <SectorFrame t={t} meta={t.marketExtras.sectorsMeta}>
-      <RankBars
-        rows={SECTOR_ETFS.map((entry) => ({
-          key: entry.symbol,
-          href: `/hisse/${entry.symbol}`,
+      <SectorTiles
+        tiles={SECTOR_ETFS.map((entry) => ({
+          symbol: entry.symbol,
           name: locale === "tr" ? entry.nameTr : entry.nameEn,
-          sub: entry.symbol,
           value: null,
           bar: false,
-          /* Simge yedekte de: telefonda satırın sol sütunu (29 Kasım) veri
-             gelince kaymasın. */
-          icon: sectorIcon(entry.symbol),
         }))}
-        floor={SECTOR_SCALE_FLOOR}
+        gauge={null}
         locale={locale}
-        foldId="sektor-siralamasi"
-        phoneEnds={SECTOR_PHONE_ENDS}
-        everywhere
-        more={t.compact.showAll}
-        less={t.compact.showLess}
       />
     </SectorFrame>
   );
@@ -397,6 +464,9 @@ export function SectorRibbonSkeleton({ locale, t }: { locale: Locale; t: Diction
 /* ==========================================================================
    Temalar
    ========================================================================== */
+
+/** Diğer temalar karosunun satırı (eski `RankBars` satırının kalan alanları). */
+type RankRow = { key: string; href: string; name: string; value: number | null; bar: boolean };
 
 /* UÇ KARTININ ÜYELERİ (10 Kasım). Kartta logolar yan yana, altlarında bir
    şey yoktu ve hangi üyenin temayı taşıdığı okunmuyordu; dağılımı çentik

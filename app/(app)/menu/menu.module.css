@@ -34,8 +34,8 @@
    geçişi 180 ms ve ok 200 ms (220 idi), ok (2,-2). */
 .tile.tile { transition-duration:180ms; }
 .tile.tile:active { scale:.992; }
-.tile.tile b { font-size:14px; font-weight:700; }
-.tile.tile b > span[class*="menuLive"] { font-size:12px; }
+.tile.tile b { font-size:15px; font-weight:700; }
+.tile.tile b > span[class*="menuLive"] { font-size:13px; }
 .tile.tile > span[aria-hidden] { transition-duration:180ms; }
 .tile.tile > svg { transition-duration:180ms, 200ms; }
 @media (prefers-reduced-motion:reduce) { .tile.tile:active { scale:none; } }

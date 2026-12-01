@@ -27,39 +27,39 @@
   .screenHero.screenHero > :last-child { align-self:stretch; display:flex; flex-direction:column; justify-content:center; }
 }
 .flags { display:grid; gap:14px; min-width:0; }
-.dialLabel { font-size:12px; font-weight:600; letter-spacing:0; color:var(--text-muted); }
+.dialLabel { font-size:13px; font-weight:600; letter-spacing:0; color:var(--text-muted); }
 .flagCounts { display:flex; flex-wrap:wrap; gap:10px 28px; }
-.flagCounts > span { display:flex; align-items:baseline; gap:8px; color:var(--text-body); font-size:13px; font-weight:600; }
+.flagCounts > span { display:flex; align-items:baseline; gap:8px; color:var(--text-body); font-size:14px; font-weight:600; }
 .flagCounts b { color:var(--st); font-size:40px; line-height:1; font-weight:700; letter-spacing:-.05em; }
 .flagList { list-style:none; margin:0; padding:0; display:grid; gap:6px; }
 .flagList li { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:34px; padding:6px 12px; border-radius:10px; background:var(--st-wash); }
 .flagName { position:relative; min-width:0; padding-left:14px; color:var(--text-strong); font-size:13.5px; font-weight:600; }
 .flagName::before { content:""; position:absolute; left:0; top:50%; width:7px; height:7px; border-radius:50%; background:var(--st); transform:translateY(-50%); }
-.flagState { flex:none; color:var(--st); font-size:12px; font-weight:600; }
+.flagState { flex:none; color:var(--st); font-size:13px; font-weight:600; }
 .flagList li.flagMore { justify-content:flex-start; background:none; padding:0 12px; min-height:0; color:var(--text-muted); font-size:12.5px; font-weight:600; }
-.flagEmpty { color:var(--text-body); font-size:14px; line-height:1.6; }
+.flagEmpty { color:var(--text-body); font-size:15px; line-height:1.6; }
 .scoreLine { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:start; gap:16px; padding-top:16px; border-top:1px solid var(--line); }
 /* Kapaktaki halka listedekinden büyük: puan kapağın hükmü, 46 px'te
    bayrak sayaçlarının (40 px rakam) yanında sönük kalıyordu. */
 .scoreLine .mini { width:60px; }
 .scoreLine .mini b { font-size:18px; }
 .scoreCopy { display:grid; gap:6px; min-width:0; }
-.scoreHead { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; color:var(--text-strong); font-size:13px; font-weight:600; }
+.scoreHead { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; color:var(--text-strong); font-size:14px; font-weight:600; }
 .dialTrack { fill:none; stroke:var(--line); }
 .dialFill { fill:none; stroke:var(--band); stroke-linecap:round; }
-.bandPill { display:inline-flex; align-items:center; width:fit-content; height:22px; padding:0 8px; border-radius:999px; background:var(--band-wash); color:var(--band); font-size:12px; font-weight:600; } /* 10 Kasım: etiket çipi ortak ölçüsü (22/12/600, dolgu 8); 12,5 punto ve 3×10 dolguydu */
-.dialHint { color:var(--text-body); font-size:13px; line-height:1.6; }
-.dialCoverage { font-size:12px; color:var(--text-muted); }
+.bandPill { display:inline-flex; align-items:center; width:fit-content; height:22px; padding:0 8px; border-radius:999px; background:var(--band-wash); color:var(--band); font-size:13px; font-weight:600; } /* 10 Kasım: etiket çipi ortak ölçüsü (22/12/600, dolgu 8); 12,5 punto ve 3×10 dolguydu */
+.dialHint { color:var(--text-body); font-size:14px; line-height:1.6; }
+.dialCoverage { font-size:13px; color:var(--text-muted); }
 
 /* ---------- Ölçüler ve bağlantılar (kimlik başlıkta: `lead` + `byline`) ---------- */
 .facts { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr)); gap:14px 24px; margin-top:24px; padding-top:20px; border-top:1px solid var(--line-soft); }
 .facts > div { display:flex; flex-direction:column; gap:4px; min-width:0; }
-.facts dt { order:2; font-size:12px; color:var(--text-muted); }
+.facts dt { order:2; font-size:13px; color:var(--text-muted); }
 /* `tabular-nums` YOK: Schibsted'in tnum'u virgülü de rakam genişliğine
    açıyor ve "351 ,60 $" okunuyordu. Tek başına duran ölçü hizalama istemez. */
 .facts dd { font-size:20px; line-height:1.2; letter-spacing:-.03em; font-weight:600; color:var(--text-strong); white-space:nowrap; }
 .links { display:flex; flex-wrap:wrap; gap:8px; margin-top:20px; }
-.link { display:inline-flex; align-items:center; gap:6px; min-height:36px; padding:0 13px; border:1px solid var(--line); border-radius:999px; color:var(--text-strong); font-size:13px; font-weight:600; transition:border-color 250ms var(--ease-brand), color 180ms var(--ease-brand); }
+.link { display:inline-flex; align-items:center; gap:6px; min-height:36px; padding:0 13px; border:1px solid var(--line); border-radius:999px; color:var(--text-strong); font-size:14px; font-weight:600; transition:border-color 250ms var(--ease-brand), color 180ms var(--ease-brand); }
 .link:hover { border-color:var(--line-focus); color:var(--primary-ink); }
 .link:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }
 /* BAĞLANTILAR TELEFONDA TEK SATIR (25 Ekim UX turu). Dört çip 390'da üç
@@ -96,32 +96,32 @@
 @media (min-width:900px) { .cats { grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px 40px; padding:4px 24px 24px; } }
 .cat { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px 14px; align-items:baseline; }
 .catName { color:var(--text-strong); font-size:15px; font-weight:600; }
-.catMeta { grid-column:1; font-size:12px; color:var(--text-muted); }
+.catMeta { grid-column:1; font-size:13px; color:var(--text-muted); }
 .catScore { grid-row:1 / span 2; grid-column:2; align-self:center; font-size:24px; font-weight:600; letter-spacing:-.04em; color:var(--text-strong); }
-.catScore[data-empty="true"] { font-size:13px; font-weight:400; letter-spacing:0; color:var(--text-muted); }
+.catScore[data-empty="true"] { font-size:14px; font-weight:400; letter-spacing:0; color:var(--text-muted); }
 /* 10 Kasım (gece), değer çubuğu standardı: dolgu kulvarla aynı 5 pikseldi;
    kulvar 5, dolgu 8 (ortak `value-lane` / `value-bar`), ton durum rengi. */
 .track { grid-column:1 / -1; margin-block:2px; --bar-tone:var(--st); }
-.gate { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:0 20px 20px; padding:12px 14px; border-radius:14px; background:var(--st-wash); color:var(--text-body); font-size:13px; line-height:1.55; }
+.gate { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:0 20px 20px; padding:12px 14px; border-radius:14px; background:var(--st-wash); color:var(--text-body); font-size:14px; line-height:1.55; }
 @media (min-width:900px) { .gate { margin:0 24px 24px; } }
 .gate b { color:var(--st); font-weight:600; }
 
 /* ---------- Kural kural ---------- */
 .group + .group { border-top:1px solid var(--line-soft); }
 .groupHead { display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding:16px 20px 6px; }
-.groupHead h3 { color:var(--text-strong); font-size:14px; font-weight:700; }
-.groupHead span { font-size:12px; color:var(--text-muted); white-space:nowrap; }
+.groupHead h3 { color:var(--text-strong); font-size:15px; font-weight:700; }
+.groupHead span { font-size:13px; color:var(--text-muted); white-space:nowrap; }
 .colHead { display:none; }
 .rows { list-style:none; margin:0; padding:0 0 8px; }
 .row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 16px; align-items:center; padding:11px 20px; }
 .row + .row { border-top:1px solid var(--line-soft); }
-.rowName { color:var(--text-strong); font-size:14px; font-weight:600; }
+.rowName { color:var(--text-strong); font-size:15px; font-weight:600; }
 .rowRule { grid-column:1; color:var(--text-muted); font-size:12.5px; line-height:1.5; }
 .rowValue { grid-column:2; grid-row:1; justify-self:end; color:var(--text-strong); font-size:15px; font-weight:600; white-space:nowrap; } /* tnum yok: virgül ("%24,5") açılıyordu, bkz. .facts dd */
 .rowValue[data-empty="true"] { color:var(--text-muted); font-weight:400; }
 .rowStatus { grid-column:2; grid-row:2; justify-self:end; }
 /* 10 Kasım: etiket çipi ortak ölçüsü (22 / 12 / 600, dolgu 8); nokta yerine ikon (ScreenReport.tsx). */
-.status { display:inline-flex; align-items:center; gap:5px; height:22px; padding:0 8px; border-radius:999px; background:var(--st-wash); color:var(--st); font-size:12px; font-weight:600; white-space:nowrap; }
+.status { display:inline-flex; align-items:center; gap:5px; height:22px; padding:0 8px; border-radius:999px; background:var(--st-wash); color:var(--st); font-size:13px; font-weight:600; white-space:nowrap; }
 /* EŞİK KULVARI (25 Ekim) — gerekçe lib/screening-gauge.ts. Dar ekranda
    satırın altında tam genişlik; geniş ekranda kural ile ölçü arasındaki
    boş sütunda (1440'ta ~600 piksellik boşluktu). Kulvar 5 px, skor
@@ -136,12 +136,12 @@
 .laneRail > .laneTrack { position:absolute; inset-inline:-6px; top:5px; }
 /* 10 Kasım: zemin, dikkat çentiği ve nokta kalktı; fark çubuğu 5 → 8 piksel
    (gerekçe ScreenReport.tsx → ThresholdLane). */
-.laneLabel { position:absolute; bottom:0; color:var(--text-muted); font-size:12px; line-height:1.2; white-space:nowrap; translate:-50% 0; }
+.laneLabel { position:absolute; bottom:0; color:var(--text-muted); font-size:13px; line-height:1.2; white-space:nowrap; translate:-50% 0; }
 .laneLabel[data-align="start"] { translate:-6px 0; }
 .laneLabel[data-align="end"] { translate:calc(-100% + 6px) 0; }
 .gaugeNote { margin:4px 20px 0; padding:12px 0 18px; border-top:1px solid var(--line-soft); color:var(--text-muted); font-size:12.5px; line-height:1.6; }
 @media (min-width:900px) {
-  .colHead { display:grid; grid-template-columns:minmax(0,1fr) minmax(12rem,1.1fr) 9rem 7.5rem; gap:16px 24px; padding:12px 24px 0; font-size:12px; font-weight:600; color:var(--text-muted); }
+  .colHead { display:grid; grid-template-columns:minmax(0,1fr) minmax(12rem,1.1fr) 9rem 7.5rem; gap:16px 24px; padding:12px 24px 0; font-size:13px; font-weight:600; color:var(--text-muted); }
   .colHead span:not(:first-child) { text-align:right; }
   .colHead span:nth-child(2) { text-align:center; }
   .groupHead { padding:18px 24px 6px; }
@@ -162,25 +162,25 @@
 @media (min-width:900px) { .side { padding:18px 24px 24px; } }
 .side h2 { margin-bottom:10px; color:var(--text-strong); font-size:15px; font-weight:700; }
 .points { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
-.points li { display:grid; grid-template-columns:20px minmax(0,1fr); gap:10px; color:var(--text-body); font-size:14px; line-height:1.6; }
+.points li { display:grid; grid-template-columns:20px minmax(0,1fr); gap:10px; color:var(--text-body); font-size:15px; line-height:1.6; }
 .points svg { margin-top:3px; color:var(--st); }
-.none { color:var(--text-muted); font-size:14px; }
+.none { color:var(--text-muted); font-size:15px; }
 .steps { counter-reset:step; list-style:none; margin:0; padding:4px 20px 20px; display:grid; gap:14px; }
 @media (min-width:900px) { .steps { padding:4px 24px 24px; } }
 .steps li { counter-increment:step; display:grid; grid-template-columns:28px minmax(0,1fr); gap:12px; color:var(--text-body); font-size:14.5px; line-height:1.65; }
-.steps li::before { content:counter(step); display:grid; place-items:center; width:26px; height:26px; border-radius:50%; background:var(--brass-wash); color:var(--brass-ink); font-size:12px; font-weight:700; }
-.notes { display:grid; gap:10px; margin:0 20px; padding:16px 0 20px; border-top:1px solid var(--line); color:var(--text-muted); font-size:13px; line-height:1.65; }
+.steps li::before { content:counter(step); display:grid; place-items:center; width:26px; height:26px; border-radius:50%; background:var(--brass-wash); color:var(--brass-ink); font-size:13px; font-weight:700; }
+.notes { display:grid; gap:10px; margin:0 20px; padding:16px 0 20px; border-top:1px solid var(--line); color:var(--text-muted); font-size:14px; line-height:1.65; }
 @media (min-width:900px) { .notes { margin:0 24px; } }
 .notes strong { color:var(--text-body); font-weight:600; }
 
 /* ---------- Seçim ekranı ---------- */
 .picker { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; margin-top:22px; max-width:30rem; }
-.picker label { font-size:12px; font-weight:600; color:var(--text-muted); }
+.picker label { font-size:13px; font-weight:600; color:var(--text-muted); }
 .pickerRow { position:relative; display:flex; gap:8px; }
 .pickerRow input { flex:1; min-width:0; height:46px; padding:0 14px; border:1px solid var(--line-strong); border-radius:12px; background:var(--surface-solid); color:var(--text-strong); font-size:16px; font-weight:600; letter-spacing:.02em; text-transform:uppercase; }
 .pickerRow input::placeholder { text-transform:none; letter-spacing:0; font-weight:400; color:var(--text-muted); }
 .pickerRow input:focus-visible { outline:2px solid var(--line-focus); outline-offset:1px; }
-.pickerRow button { flex:none; height:46px; padding:0 18px; border-radius:12px; background:var(--primary); color:var(--on-primary); box-shadow:var(--shadow-button); font-size:14px; font-weight:600; white-space:nowrap; }
+.pickerRow button { flex:none; height:46px; padding:0 18px; border-radius:12px; background:var(--primary); color:var(--on-primary); box-shadow:var(--shadow-button); font-size:15px; font-weight:600; white-space:nowrap; }
 .pickerRow button:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }
 /* Telefonda düğme kare ok (gerekçe hisse-secimi/page.tsx). */
 .pickActionIcon { display:none; }
@@ -206,10 +206,10 @@
 .comboOption { display:grid; grid-template-columns:auto 4.6rem minmax(0,1fr); gap:12px; align-items:center; min-height:48px; padding:6px 10px; border-radius:11px; cursor:pointer; color:var(--text-body); transition:background-color 180ms var(--ease-brand); animation:combo-row 260ms var(--ease-brand) calc(var(--i,0) * 28ms) both; }
 @keyframes combo-row { from { opacity:0; translate:0 -4px; } to { opacity:1; translate:0 0; } }
 .comboOption[data-active] { background:var(--primary-tint); }
-.comboSymbol { font-family:var(--font-mono); font-size:14px; font-weight:600; letter-spacing:.01em; color:var(--text-strong); }
-.comboName { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:14px; color:var(--text-muted); }
+.comboSymbol { font-family:var(--font-mono); font-size:15px; font-weight:600; letter-spacing:.01em; color:var(--text-strong); }
+.comboName { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:15px; color:var(--text-muted); }
 .comboOption mark { background:none; color:var(--text-strong); font-weight:700; }
-.comboTyped { grid-column:1 / -1; font-size:14px; font-weight:600; color:var(--primary-ink); }
+.comboTyped { grid-column:1 / -1; font-size:15px; font-weight:600; color:var(--primary-ink); }
 .comboEmpty { padding:12px 10px; font-size:13.5px; line-height:1.5; color:var(--text-muted); }
 @media (prefers-reduced-motion: reduce) { .comboList,.comboOption { animation:none; } .comboSpin { animation-duration:1.6s; } }
 
@@ -217,8 +217,8 @@
 .mini svg { display:block; width:100%; height:100%; transform:rotate(-90deg); }
 .mini .dialTrack,.mini .dialFill,.mini .dialSlice { stroke-width:5; }
 .dialSlice { fill:none; stroke:var(--band); }
-.mini b { position:absolute; inset:0; display:grid; place-items:center; color:var(--text-strong); font-size:14px; font-weight:600; }
-.quickNote { margin:0 20px; padding:14px 0 18px; border-top:1px solid var(--line); color:var(--text-muted); font-size:13px; line-height:1.6; }
+.mini b { position:absolute; inset:0; display:grid; place-items:center; color:var(--text-strong); font-size:15px; font-weight:600; }
+.quickNote { margin:0 20px; padding:14px 0 18px; border-top:1px solid var(--line); color:var(--text-muted); font-size:14px; line-height:1.6; }
 @media (min-width:900px) { .quickNote { margin:0 24px; } }
 
 .rules { display:grid; gap:0; }
@@ -230,8 +230,8 @@
 }
 .ruleHead { display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
 .ruleHead h3 { color:var(--text-strong); font-size:15px; font-weight:700; }
-.ruleHead span { font-size:12px; color:var(--text-muted); white-space:nowrap; }
-.intro { padding:0 20px 14px; color:var(--text-body); font-size:14px; line-height:1.65; }
+.ruleHead span { font-size:13px; color:var(--text-muted); white-space:nowrap; }
+.intro { padding:0 20px 14px; color:var(--text-body); font-size:15px; line-height:1.65; }
 @media (min-width:900px) { .intro { padding:0 24px 16px; max-width:72ch; } }
 
 .cards { display:grid; gap:12px; padding:4px 20px 20px; }
@@ -241,5 +241,5 @@
 .card { min-width:0; padding:16px; border:1px solid var(--line); border-radius:16px; background:var(--surface); }
 .card h3 { display:flex; align-items:center; gap:10px; color:var(--text-strong); font-size:15px; font-weight:700; }
 /* Adım numarası nötr (6 Kasım): pirinç sitede "karışık" görüşün rengi, sıra numarası bir görüş değil. */
-.card h3 > span { display:grid; place-items:center; flex:none; width:24px; height:24px; border-radius:50%; background:var(--surface-sunken); box-shadow:inset 0 0 0 1px var(--line); color:var(--text-strong); font-size:12px; font-weight:700; }
+.card h3 > span { display:grid; place-items:center; flex:none; width:24px; height:24px; border-radius:50%; background:var(--surface-sunken); box-shadow:inset 0 0 0 1px var(--line); color:var(--text-strong); font-size:13px; font-weight:700; }
 .card p { margin-top:8px; color:var(--text-body); font-size:13.5px; line-height:1.65; }

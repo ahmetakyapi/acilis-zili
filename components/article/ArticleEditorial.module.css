@@ -103,7 +103,7 @@
   content: counter(sec, decimal-leading-zero);
   display: block;
   margin-bottom: 12px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1;
   font-weight: 650;
   letter-spacing: 0;
@@ -130,7 +130,7 @@
 .prose > [data-block="list"][data-ordered] > li > [aria-hidden] {
   padding-top: 0;
   min-width: 1.5em;
-  font-size: 14px;
+  font-size: 15px;
   line-height: calc(var(--prose-size) * var(--prose-lh));
   color: var(--primary-ink);
 }
@@ -182,7 +182,7 @@
   margin: 0 0 16px;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--line-soft);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.35;
   font-weight: 650;
   letter-spacing: -0.005em;
@@ -214,7 +214,7 @@
 }
 .prose [data-block="stats"] [data-part="note"] {
   margin-top: 8px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.45;
   color: var(--text-muted);
 }
@@ -289,7 +289,7 @@
 }
 .prose [data-block="shift"] [data-part="delta"] {
   padding: 6px 12px;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
 }
 
@@ -368,7 +368,7 @@
 /* Kronoloji — dar ekranda üst üste; 640'tan sonra tarih solda sağa yaslı,
    eksen ortada, olay sağda: tarih sütunu taranabiliyor. */
 .prose [data-block="timeline"] [data-part="when"] {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 650;
   letter-spacing: 0;
   text-transform: none;
@@ -405,7 +405,7 @@
     grid-column: 1;
     grid-row: 1;
     padding-top: 3px;
-    font-size: 14px;
+    font-size: 15px;
     line-height: 1.55;
     text-align: right;
   }
@@ -450,10 +450,10 @@
   border-radius: var(--radius-xl);
   background: var(--premium-surface);
 }
-.prose > [data-block="chart"] > [data-part="caption"] { font-size: 13px; }
+.prose > [data-block="chart"] > [data-part="caption"] { font-size: 14px; }
 .prose > [data-block="table"] { margin-block: 36px; }
 .prose > [data-block="table"] th {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 650;
   letter-spacing: 0;
   text-transform: none;
@@ -475,7 +475,7 @@
   align-items: center;
   gap: 8px;
   margin: 0 0 10px;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.35;
   font-weight: 650;
   letter-spacing: -0.005em;
@@ -572,7 +572,7 @@
 .prose > [data-block="callout"] [data-part="term"] {
   width: auto;
   padding-top: 0;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 27.2px;
   font-weight: 600;
   letter-spacing: 0;
@@ -619,7 +619,7 @@
   margin-top: 40px;
   padding-top: 18px;
   border-top: 1px solid var(--line);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.65;
   color: var(--text-muted);
 }
@@ -657,7 +657,7 @@
   .prose > h2 { margin-top: 40px; padding-top: 22px; font-size: 24px; line-height: 1.22; }
   .prose > :global(.oku-blok)[data-block] { padding: 16px var(--read-inset, 16px) 18px; }
   .prose > [data-role="takeaway"] { padding: 16px var(--read-inset, 16px) 18px; }
-  .prose > h2::before { margin-bottom: 10px; font-size: 12px; }
+  .prose > h2::before { margin-bottom: 10px; font-size: 13px; }
   .prose > [data-block="quote"] { font-size: 19px; padding-left: 16px; }
   .prose [data-block="stats"] [data-part="value"] { font-size: 28px; }
   .prose [data-block="stats"] [data-part="value"][data-word] { font-size: 20px; }
@@ -777,7 +777,7 @@
     content: counter(prose-row, decimal-leading-zero);
     flex: none;
     color: var(--primary);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 700;
     letter-spacing: 0.02em;
   }
@@ -793,7 +793,7 @@
   .prose > [data-block="table"]:not([data-cols="1"], [data-cols="2"]) td + td::before {
     content: attr(data-label);
     color: var(--primary-ink);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 650;
     line-height: 1.3;
     letter-spacing: 0.01em;

@@ -72,14 +72,14 @@
 .ruleTitle span { color: var(--text-muted); font-size: 12.5px; }
 .why { color: var(--text-body); font-size: 13.5px; line-height: 1.6; }
 .list { display: grid; gap: 8px; margin-top: 2px; padding-top: 10px; border-top: 1px solid var(--line-soft); }
-.list li { display: grid; gap: 1px; color: var(--text-muted); font-size: 13px; line-height: 1.5; }
+.list li { display: grid; gap: 1px; color: var(--text-muted); font-size: 14px; line-height: 1.5; }
 .list b { color: var(--text-strong); font-weight: 600; }
 
 .ring { position: relative; display: grid; place-items: center; width: 44px; height: 44px; }
 .ring svg { position: absolute; inset: 0; width: 100%; height: 100%; rotate: -90deg; }
 .ringTrack { fill: none; stroke: var(--line-soft); stroke-width: 4.9; } /* 44 piksellik kutuda 6 piksel (halka ortak ölçüsü; 4,9 pikseldi) */
 .ringFill { fill: none; stroke: color-mix(in srgb, var(--text-strong) 78%, transparent); stroke-width: 4.9; stroke-linecap: round; } /* kapaktaki pay cetveliyle aynı nötr mürekkep: ağırlık büyüklük, etkileşim değil (6 Kasım) */
-.ring b { color: var(--text-strong); font-size: 13px; font-weight: 700; }
+.ring b { color: var(--text-strong); font-size: 14px; font-weight: 700; }
 
 /* ---- Hızlı bakış: lejant + puana göre sıralı kartlar ----
    Gerekçe ScreeningIndex.tsx → "TARİHÇE — PUAN SIRASI LİSTESİ" ve
@@ -98,9 +98,9 @@
 .quickWrap { display: grid; gap: 12px; padding: 2px 16px 18px; }
 @media (min-width: 900px) { .quickWrap { padding: 2px 24px 22px; } }
 .quickHead { display: grid; gap: 8px; }
-.laneHint { max-width: 78ch; color: var(--text-body); font-size: 13px; line-height: 1.5; }
+.laneHint { max-width: 78ch; color: var(--text-body); font-size: 14px; line-height: 1.5; }
 .zoneLegend { display: flex; flex-wrap: wrap; gap: 6px 16px; }
-.zoneLegend li { display: flex; align-items: center; gap: 6px; color: var(--band-ink); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.zoneLegend li { display: flex; align-items: center; gap: 6px; color: var(--band-ink); font-size: 13px; font-weight: 600; white-space: nowrap; }
 .zoneLegend li :global(.numeral) { color: var(--text-muted); font-weight: 600; }
 .zoneSwatch { flex: none; width: 14px; height: 8px; border-radius: 999px; background: var(--band); }
 
@@ -145,7 +145,7 @@
 .quickLogo.quickLogo { grid-area: logo; width: 36px; height: 36px; }
 .quickId { grid-area: id; display: grid; gap: 1px; min-width: 0; }
 .quickSymbol { color: var(--text-strong); font-size: 16px; font-weight: 700; line-height: 20px; letter-spacing: -.015em; transition: color 180ms var(--ease-brand); }
-.quickCo { min-width: 0; overflow: hidden; color: var(--text-body); font-size: 13px; line-height: 17px; white-space: nowrap; text-overflow: ellipsis; }
+.quickCo { min-width: 0; overflow: hidden; color: var(--text-body); font-size: 14px; line-height: 17px; white-space: nowrap; text-overflow: ellipsis; }
 .quickScore { grid-area: score; color: var(--text-strong); font-size: 28px; font-weight: 700; line-height: 1; letter-spacing: -.03em; }
 .quickScore[data-empty] { color: var(--text-muted); font-size: 16px; font-weight: 400; letter-spacing: 0; }
 /* Çubuk kulvarı 3,5 piksel aşar (12 − 5); pay satır aralığında. */
@@ -171,7 +171,7 @@
   }
   .quickCard::before { content: none; }
   .quickCard > .quickLane { margin-block: 0; }
-  .quickBand { justify-self: end; font-size: 12px; }
+  .quickBand { justify-self: end; font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) { .quickCard, .quickSymbol { transition: none; } .quickCard:active { scale: none; } }
 

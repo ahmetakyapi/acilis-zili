@@ -39,8 +39,8 @@
   font-size:clamp(11px, 34cqi, 64px);
 }
 .portrait { container-type:inline-size; }
-.portrait[data-size="chip"] .initialsText { font-size:12px; letter-spacing:-.05em; }
-.portrait[data-size="sm"] .initialsText { font-size:13px; }
+.portrait[data-size="chip"] .initialsText { font-size:13px; letter-spacing:-.05em; }
+.portrait[data-size="sm"] .initialsText { font-size:14px; }
 
 /* Amblem karosu: aynı kutu, iki tonlu zemin (üst köşe biraz daha mavi),
    ortada kişinin simgesi, sol üstte baş harfler. Simge
@@ -62,14 +62,14 @@
 /* Dizinin kapağı, kart ızgarası ve hisse kartları `InvestorsIndex.module.css`te. */
 
 /* Satır kimliği (detay sayfasının "Bu Çeyrek Ne Yaptı" listesi). */
-.moveId b { font-size:14px; font-weight:700; line-height:1.25; color:var(--text-strong); }
-.moveId small { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; color:var(--text-muted); }
+.moveId b { font-size:15px; font-weight:700; line-height:1.25; color:var(--text-strong); }
+.moveId small { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; color:var(--text-muted); }
 
 .noLogo { display:block; width:26px; height:26px; flex-shrink:0; border-radius:7px; background:var(--surface-sunken); }
 
 .badge {
   display:inline-flex; align-items:center; gap:4px; padding:2px 9px; border-radius:999px;
-  font-size:12px; font-weight:600; letter-spacing:.01em; white-space:nowrap;
+  font-size:13px; font-weight:600; letter-spacing:.01em; white-space:nowrap;
   background:var(--brass-wash); color:var(--brass-ink);
 }
 .badge[data-tone="congress"] { background:var(--primary-wash); color:var(--primary-ink); }
@@ -80,7 +80,7 @@
 
 .txChip, .moveChip {
   display:inline-flex; align-items:center; gap:5px; padding:2px 8px; border-radius:999px;
-  font-size:12px; font-weight:600; white-space:nowrap; background:var(--surface-sunken); color:var(--text-body);
+  font-size:13px; font-weight:600; white-space:nowrap; background:var(--surface-sunken); color:var(--text-body);
 }
 .txChip[data-tone="up"], .moveChip[data-tone="up"] { background:var(--up-wash); color:var(--up); }
 .txChip[data-tone="down"], .moveChip[data-tone="down"] { background:var(--down-wash); color:var(--down); }
@@ -101,15 +101,15 @@
 .detailCopy .detailName.detailName { margin:0; font-size:clamp(26px, 3vw, 34px); line-height:1.1; letter-spacing:-.03em; font-weight:700; color:var(--text-strong); }
 .detailShare { width:fit-content; margin-left:-4px; }
 /* Global `.page-heading-copy > p` (10 piksel pay, 14 punto) yerine kartın ritmi. */
-.detailCopy.detailCopy > .detailFirm.detailFirm { margin:2px 0 0; font-size:14px; font-weight:600; color:var(--text-body); }
-.detailCopy.detailCopy > .detailDek.detailDek { margin:4px 0 0; max-width:72ch; font-size:14px; line-height:1.55; color:var(--text-body); text-wrap:pretty; }
+.detailCopy.detailCopy > .detailFirm.detailFirm { margin:2px 0 0; font-size:15px; font-weight:600; color:var(--text-body); }
+.detailCopy.detailCopy > .detailDek.detailDek { margin:4px 0 0; max-width:72ch; font-size:15px; line-height:1.55; color:var(--text-body); text-wrap:pretty; }
 .detailFigure { display:flex; flex-direction:column; align-items:flex-end; gap:4px; text-align:right; }
-.detailFigureLabel { font-size:12px; color:var(--text-muted); }
+.detailFigureLabel { font-size:13px; color:var(--text-muted); }
 .detailFigure strong { font-size:clamp(30px, 3.4vw, 40px); line-height:1; letter-spacing:-.03em; font-weight:700; color:var(--text-strong); }
-.detailFigureMeta { display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:4px 10px; font-size:13px; color:var(--text-body); }
+.detailFigureMeta { display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:4px 10px; font-size:14px; color:var(--text-body); }
 .detailNote {
   padding-top:12px; border-top:1px solid var(--line);
-  font-size:14px; line-height:1.6; color:var(--brass-ink);
+  font-size:15px; line-height:1.6; color:var(--brass-ink);
 }
 @media(max-width:767px) {
   .detailHero { padding:16px 16px 14px; border-radius:20px; }
@@ -123,9 +123,9 @@
 .strip { display:flex; flex-wrap:wrap; gap:10px 0; min-width:0; padding-top:12px; border-top:1px solid var(--line); }
 .strip > div { display:flex; flex:1 1 140px; flex-direction:column; gap:2px; min-width:0; padding:0 16px; box-shadow:-1px 0 0 var(--line-soft); }
 .strip > div:first-child { padding-left:0; box-shadow:none; }
-.strip dt { font-size:12px; color:var(--text-muted); }
+.strip dt { font-size:13px; color:var(--text-muted); }
 .strip dd { font-size:15px; font-weight:700; letter-spacing:-.01em; color:var(--text-strong); white-space:nowrap; }
-.strip small { font-size:12px; color:var(--text-muted); }
+.strip small { font-size:13px; color:var(--text-muted); }
 @media(max-width:639px) {
   .strip { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px 14px; }
   .strip > div { padding:0; box-shadow:none; }
@@ -155,17 +155,17 @@ a.topCard:active { transform:scale(.992); }
 a.topCard:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }
 .topHead { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:9px; }
 .topId { display:flex; min-width:0; flex-direction:column; line-height:1.2; }
-.topId > b { font-size:14px; font-weight:700; color:var(--text-strong); transition:color .2s var(--ease-brand); }
-.topId > small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; color:var(--text-muted); }
+.topId > b { font-size:15px; font-weight:700; color:var(--text-strong); transition:color .2s var(--ease-brand); }
+.topId > small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; color:var(--text-muted); }
 .topFigure { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 8px; }
 .topFigure > strong { font-size:24px; font-weight:700; line-height:1; letter-spacing:-.03em; color:var(--text-strong); }
-.topFigure > small { font-size:13px; color:var(--text-body); }
+.topFigure > small { font-size:14px; color:var(--text-body); }
 /* 10 Kasım (gece), değer çubuğu standardı: pay şeridinin dolgusu kulvarla
    aynı 5 pikseldi; şimdi kulvar 5, dolgu 8 ve kurallar ortak sınıflarda
    (`value-lane` / `value-bar`; globals.css → "DEĞER ÇUBUĞU"). Buradaki
    `.lane` kopyası silindi; ton aynı (`--bar-soft`). */
 .topMove { display:flex; flex-wrap:wrap; gap:6px; margin-top:auto; }
-.topRest { padding:0 20px 14px; font-size:13px; color:var(--text-muted); }
+.topRest { padding:0 20px 14px; font-size:14px; color:var(--text-muted); }
 @media(max-width:639px) { .topRest { padding:0 16px 12px; } }
 
 /* ---- Bu çeyrek ne yaptı ------------------------------------------------- */
@@ -190,14 +190,14 @@ a.topCard:focus-visible { outline:2px solid var(--line-focus); outline-offset:2p
 @media(min-width:1100px) { .moveList.moveList { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:2px 8px; } .moveMore { grid-column:1 / -1; } }
 .moveGroupTitle {
   display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin:0 8px 6px;
-  font-size:13px; font-weight:700; color:var(--text-strong);
+  font-size:14px; font-weight:700; color:var(--text-strong);
 }
 /* Sayı YÖN renginde: başlık (h3) degrade maskeli olduğu için sayı mavi
    basılıyordu (veri panelinde mavi sayı; canlıda ölçüldü). Dolgu rengi
    maskeden çıkarılıyor. */
 .moveGroupTitle b { font-size:22px; font-weight:700; letter-spacing:-.03em; color:var(--up); -webkit-text-fill-color:currentColor; }
 .moveGroup[data-tone="down"] .moveGroupTitle b { color:var(--down); }
-.moveEmpty { margin:0 8px; font-size:13px; color:var(--text-muted); }
+.moveEmpty { margin:0 8px; font-size:14px; color:var(--text-muted); }
 .moveList { display:flex; flex-direction:column; gap:2px; }
 .moveRow {
   display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:10px;
@@ -205,10 +205,10 @@ a.topCard:focus-visible { outline:2px solid var(--line-focus); outline-offset:2p
 }
 .moveId { display:flex; min-width:0; flex-direction:column; }
 .moveFigures { display:flex; flex-direction:column; align-items:flex-end; gap:1px; }
-.moveFigures b { font-size:13px; font-weight:700; color:var(--up); }
+.moveFigures b { font-size:14px; font-weight:700; color:var(--up); }
 .moveGroup[data-tone="down"] .moveFigures b { color:var(--down); }
-.moveFigures small { font-size:12px; color:var(--text-muted); white-space:nowrap; }
-.moveMore { margin:4px 8px 0; font-size:12px; font-weight:600; color:var(--text-muted); }
+.moveFigures small { font-size:13px; color:var(--text-muted); white-space:nowrap; }
+.moveMore { margin:4px 8px 0; font-size:13px; font-weight:600; color:var(--text-muted); }
 @media(hover:hover) and (pointer:fine) {
   a.moveRow:hover, a.tickerRow:hover { background:var(--primary-tint); }
 }
@@ -241,27 +241,27 @@ a.topCard:focus-visible { outline:2px solid var(--line-focus); outline-offset:2p
    yorum o tarihe kadarki karar). 640'lık taban 640'ta 590 piksellik kaba
    (640/590), 768'de 718'lik kaba (719/718) sığmıyordu — ölçüldü, Buffett.
    Altında tablo kabın genişliğinde; sığmayan sütun düşüyor (aşağıda). */
-.table { width:100%; min-width:0; border-collapse:collapse; font-size:14px; }
+.table { width:100%; min-width:0; border-collapse:collapse; font-size:15px; }
 @media(min-width:1024px) { .table { min-width:640px; } }
 @media(min-width:640px) and (max-width:1023px) {
   .positions .colShares { display:none; }
   .table th, .table td { padding-inline:10px; }
 }
 .table th, .table td { padding:11px 12px; border-top:1px solid var(--line-soft); text-align:left; vertical-align:middle; }
-.table thead th { border-top:0; background:var(--surface-sunken); font-size:12px; font-weight:600; color:var(--text-muted); white-space:nowrap; }
+.table thead th { border-top:0; background:var(--surface-sunken); font-size:13px; font-weight:600; color:var(--text-muted); white-space:nowrap; }
 .table tbody tr { transition:background .2s var(--ease-brand); }
 .table tbody tr:hover { background:var(--primary-tint); }
 .table .num { text-align:right; white-space:nowrap; }
-.colRank { width:44px; color:var(--text-muted); font-size:12px; }
+.colRank { width:44px; color:var(--text-muted); font-size:13px; }
 .colWeight { width:170px; }
 .companyCell { position:sticky; left:0; z-index:1; background:var(--premium-surface); font-weight:400; }
 .table tbody tr:hover .companyCell { background:color-mix(in oklab, var(--primary-tint) 100%, var(--premium-surface)); }
 .company { display:flex; align-items:center; gap:10px; min-width:0; max-width:320px; }
 .companyText { display:flex; min-width:0; flex-direction:column; }
-.companyText b { font-size:14px; font-weight:700; color:var(--text-strong); }
-.companyText small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; color:var(--text-muted); }
+.companyText b { font-size:15px; font-weight:700; color:var(--text-strong); }
+.companyText small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; color:var(--text-muted); }
 a.company:hover b { color:var(--primary-ink); }
-.cellNote { display:block; margin-top:2px; font-size:12px; color:var(--text-muted); white-space:nowrap; }
+.cellNote { display:block; margin-top:2px; font-size:13px; color:var(--text-muted); white-space:nowrap; }
 .weightCell { display:flex; flex-direction:column; gap:5px; }
 /* 4/2 doygun mavi → 5/999 `--bar-soft` (10 Kasım): büyüklük dolgusu sitenin
    tek büyüklük tonu; doygun etkileşim mavisi veri çiziminde yok (25 Ekim). */
@@ -273,12 +273,12 @@ a.company:hover b { color:var(--primary-ink); }
 .tableMore { border-top:1px solid var(--line); }
 .tableMoreToggle {
   display:flex; align-items:center; width:100%; min-height:48px; padding:0 20px; cursor:pointer; text-align:left;
-  font-size:13px; font-weight:600; color:var(--primary-ink);
+  font-size:14px; font-weight:600; color:var(--primary-ink);
 }
 .tableMoreToggle::after { content:"+"; margin-left:8px; font-weight:700; }
 .tableMoreToggle[aria-expanded="true"]::after { content:"\2212"; }
 @media(min-width:1024px) { .tradeTable { min-width:900px; } }
-.detailCell { min-width:240px; max-width:360px; font-size:13px; line-height:1.5; color:var(--text-body); }
+.detailCell { min-width:240px; max-width:360px; font-size:14px; line-height:1.5; color:var(--text-body); }
 
 /* KONGRE İŞLEMLERİ KAYMAZ (10 Kasım 2026, sahibinin sözü: "tablolar sağa
    sola kaymasın"; gerekçe `CongressDetail` → `TradeTable`). 390'da 953
@@ -310,10 +310,10 @@ a.company:hover b { color:var(--primary-ink); }
   .tradeTable tbody tr::after { content:""; order:3; flex-basis:100%; height:0; }
   .tradeTable .tType { order:4; display:flex; align-items:center; gap:6px; margin:6px 8px 0 36px; }
   .tradeTable .tType .cellNote { margin-top:0; }
-  .tradeTable .tDate { order:5; margin-top:6px; font-size:12px; color:var(--text-muted); }
-  .tradeTable .tOwner { order:6; margin-top:6px; font-size:12px; color:var(--text-muted); }
+  .tradeTable .tDate { order:5; margin-top:6px; font-size:13px; color:var(--text-muted); }
+  .tradeTable .tOwner { order:6; margin-top:6px; font-size:13px; color:var(--text-muted); }
   .tradeTable .tOwner::before { content:"·"; margin-inline:6px; }
-  .tradeTable .detailCell { order:7; flex-basis:100%; min-width:0; max-width:none; margin:4px 0 0 36px; overflow:hidden; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; font-size:12px; color:var(--text-muted); }
+  .tradeTable .detailCell { order:7; flex-basis:100%; min-width:0; max-width:none; margin:4px 0 0 36px; overflow:hidden; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; font-size:13px; color:var(--text-muted); }
   .tradeTable .detailCell[data-empty] { display:none; }
   .tradeTable .tNotified { display:none; }
   .table.tradeTable tbody tr:hover .companyCell { background:none; }
@@ -357,7 +357,7 @@ a.company:hover b { color:var(--primary-ink); }
      sütunu şirket adının altında başlıyor, logo hizasında değil — çubuk
      adın uzantısı gibi okunuyor. */
   .positions .weightCell { flex-direction:row-reverse; align-items:center; gap:10px; }
-  .positions .weightCell > :global(.numeral) { min-width:44px; font-size:12px; font-weight:600; color:var(--text-body); text-align:right; }
+  .positions .weightCell > :global(.numeral) { min-width:44px; font-size:13px; font-weight:600; color:var(--text-body); text-align:right; }
   .positions .weightTrack { flex:1; }
   /* Başlık satırı yalnızca iki ad taşıyor: şirket ve değer. Ağırlık ve
      değişimin başlığı yok, çünkü çubuk ve çip kendini söylüyor. */
@@ -372,7 +372,7 @@ a.company:hover b { color:var(--primary-ink); }
 .history { padding:18px 20px 16px; border-top:1px solid var(--line); }
 .historyBars { display:grid; grid-template-columns:repeat(var(--count, 8), minmax(0,1fr)); gap:10px; align-items:end; }
 .historyBars li { display:flex; flex-direction:column; align-items:center; gap:6px; min-width:0; text-align:center; }
-.historyValue { font-size:12px; font-weight:600; color:var(--text-body); white-space:nowrap; }
+.historyValue { font-size:13px; font-weight:600; color:var(--text-body); white-space:nowrap; }
 .historyTrack { display:flex; align-items:flex-end; justify-content:center; width:100%; height:140px; border-bottom:1px solid var(--line); }
 .historyTrack i {
   /* 44 → 20 piksel (10 Kasım): sekiz dolu blok "tablo programı" gibi
@@ -384,9 +384,9 @@ a.company:hover b { color:var(--primary-ink); }
    çiziminde yok, 25 Ekim renk kararı). */
 .historyBars li[data-current] .historyTrack i { background:var(--bar-soft); }
 .historyBars li[data-current] .historyValue { color:var(--text-strong); }
-.historyLabel { font-size:12px; font-weight:600; color:var(--text-strong); white-space:nowrap; }
-.historyBars small { font-size:12px; color:var(--text-muted); white-space:nowrap; }
-.historyNote { margin-top:12px; font-size:12px; color:var(--text-muted); }
+.historyLabel { font-size:13px; font-weight:600; color:var(--text-strong); white-space:nowrap; }
+.historyBars small { font-size:13px; color:var(--text-muted); white-space:nowrap; }
+.historyNote { margin-top:12px; font-size:13px; color:var(--text-muted); }
 .historyTrack i[data-axis="x"] { display:none; }
 /* TELEFONDA YATAY LİSTE (30 Eylül). Sekiz sütun 390'da sütun başına ~34
    piksel demekti; "3. Çeyrek 2024" ve "266 Mr $" oraya sığmıyor, ızgara
@@ -428,8 +428,8 @@ a.company:hover b { color:var(--primary-ink); }
 /* 10 Kasım (gece): 5 → 8 piksel (kalın çubuk kuralı; kulvarsız, sıfırdan sayıya). */
 .tickerBars i { display:block; height:var(--bar-h,8px); min-width:0; border-radius:999px; background:var(--up); transform-origin:left center; }
 .tickerBars [data-tone="down"] i { background:var(--down); }
-.tickerBars b { flex-shrink:0; font-size:12px; font-weight:600; color:var(--text-body); white-space:nowrap; }
-.tickerLast { font-size:12px; color:var(--text-muted); white-space:nowrap; }
+.tickerBars b { flex-shrink:0; font-size:13px; font-weight:600; color:var(--text-body); white-space:nowrap; }
+.tickerLast { font-size:13px; color:var(--text-muted); white-space:nowrap; }
 @media(max-width:479px) {
   .tickerRow { grid-template-columns:auto minmax(0,1fr) minmax(96px, 40%); }
   .tickerLast { display:none; }
@@ -437,7 +437,7 @@ a.company:hover b { color:var(--primary-ink); }
 
 /* ---- Künyeler ------------------------------------------------------------ */
 
-.note { padding:12px 20px; border-top:1px solid var(--line); font-size:13px; line-height:1.6; color:var(--text-muted); }
+.note { padding:12px 20px; border-top:1px solid var(--line); font-size:14px; line-height:1.6; color:var(--text-muted); }
 @media(max-width:639px) { .note { padding:12px 16px; } }
 .noteLink { color:var(--text-body); text-decoration:underline; text-decoration-color:var(--line-strong); text-underline-offset:3px; }
 .noteLink:hover { color:var(--primary-ink); }
@@ -455,28 +455,28 @@ a.company:hover b { color:var(--primary-ink); }
   padding:9px 8px; border-radius:12px; transition:background .2s var(--ease-brand);
 }
 .holderId { display:flex; min-width:0; flex-direction:column; }
-.holderId b { font-size:14px; font-weight:700; color:var(--text-strong); }
-.holderId small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; color:var(--text-muted); }
+.holderId b { font-size:15px; font-weight:700; color:var(--text-strong); }
+.holderId small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; color:var(--text-muted); }
 .holderMove { display:flex; flex-direction:column; align-items:flex-end; gap:3px; }
-.holderMove small { font-size:12px; color:var(--text-muted); white-space:nowrap; }
+.holderMove small { font-size:13px; color:var(--text-muted); white-space:nowrap; }
 .holderValue { display:flex; min-width:72px; flex-direction:column; align-items:flex-end; }
-.holderValue b { font-size:14px; font-weight:700; color:var(--text-strong); white-space:nowrap; }
-.holderValue small { font-size:12px; color:var(--text-muted); white-space:nowrap; }
+.holderValue b { font-size:15px; font-weight:700; color:var(--text-strong); white-space:nowrap; }
+.holderValue small { font-size:13px; color:var(--text-muted); white-space:nowrap; }
 @media(hover:hover) and (pointer:fine) { .holderRow:hover { background:var(--primary-tint); } }
 @media(max-width:559px) {
   .holderRow { grid-template-columns:auto minmax(0,1fr) auto; }
   .holderValue { display:none; }
 }
 .holderTrades { padding:12px 18px 12px; border-top:1px solid var(--line); }
-.holderTradesTitle { margin-bottom:6px; font-size:13px; font-weight:700; color:var(--text-strong); }
+.holderTradesTitle { margin-bottom:6px; font-size:14px; font-weight:700; color:var(--text-strong); }
 .holderTrade {
   display:grid; grid-template-columns:auto auto auto minmax(0,1fr); align-items:center; gap:10px;
-  padding:6px 0; font-size:13px; color:var(--text-body);
+  padding:6px 0; font-size:14px; color:var(--text-body);
 }
 .holderTrade > :last-child { text-align:right; font-weight:600; white-space:nowrap; }
 .holderTradeWho { display:flex; min-width:0; flex-direction:column; gap:1px; line-height:1.25; }
 .holderTradeWho > b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text-strong); font-weight:600; }
-.holderTradeWho > span { color:var(--text-muted); font-size:12px; }
+.holderTradeWho > span { color:var(--text-muted); font-size:13px; }
 /* Telefonda dört sütun sığmıyor (ad eklendikten sonra 390'da tutar
    taşıyordu): çip ve tutar sağda alt alta, ad ve tarih solda. */
 @media (max-width:519px) {
@@ -497,16 +497,16 @@ a.company:hover b { color:var(--primary-ink); }
 .arkFunds { display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; }
 .arkFunds i {
   padding:1px 6px; border-radius:999px; background:var(--surface-sunken);
-  font-size:12px; font-style:normal; font-weight:600; letter-spacing:.02em; color:var(--text-muted);
+  font-size:13px; font-style:normal; font-weight:600; letter-spacing:.02em; color:var(--text-muted);
 }
 .arkFunds i[data-tone="up"] { background:var(--up-wash); color:var(--up); }
 .arkFunds i[data-tone="down"] { background:var(--down-wash); color:var(--down); }
 .arkSides .moveFigures b { color:var(--text-strong); }
 .arkEarlier { padding:14px 18px 6px; border-top:1px solid var(--line); }
-.arkEarlierTitle { margin-bottom:6px; font-size:13px; font-weight:700; color:var(--text-strong); }
+.arkEarlierTitle { margin-bottom:6px; font-size:14px; font-weight:700; color:var(--text-strong); }
 .arkEarlierRow {
   display:grid; grid-template-columns:minmax(88px,auto) minmax(110px,auto) minmax(0,1fr); align-items:baseline; gap:4px 16px;
-  padding:8px 0; border-top:1px solid var(--line-soft); font-size:13px; color:var(--text-body);
+  padding:8px 0; border-top:1px solid var(--line-soft); font-size:14px; color:var(--text-body);
 }
 .arkEarlierRow:first-child { border-top:0; }
 .arkEarlierTickers { display:flex; flex-wrap:wrap; gap:4px 12px; min-width:0; }

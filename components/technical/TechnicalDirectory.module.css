@@ -57,7 +57,7 @@
 
 .headStats > div:first-child { padding-left:0; border-left:0; }
 
-.headStats dt { font-size:12px; line-height:1.3; font-weight:600; color:var(--text-muted); }
+.headStats dt { font-size:13px; line-height:1.3; font-weight:600; color:var(--text-muted); }
 
 /* 10 Kasım: künye başlık kartına çıktı ve ölçü oldu. Sayı display ölçüsünde
    (700, −0,03em — ortak ölçüler); etiket altında 12/600. Kural aynı: renk
@@ -99,7 +99,7 @@
 .filter input { position:absolute; opacity:0; pointer-events:none; }
 
 /* Dokunmatikte 44 (24 Kasım, telefon denetimi: çip 40'tı). */
-.filter label { position:relative; z-index:1; display:flex; align-items:center; justify-content:center; gap:6px; min-height:36px; padding:7px 12px; border-radius:calc(var(--radius-lg) - 4px); font-size:13px; font-weight:600; white-space:nowrap; color:var(--text-body); cursor:pointer; transition:color 180ms var(--ease-brand); }
+.filter label { position:relative; z-index:1; display:flex; align-items:center; justify-content:center; gap:6px; min-height:36px; padding:7px 12px; border-radius:calc(var(--radius-lg) - 4px); font-size:14px; font-weight:600; white-space:nowrap; color:var(--text-body); cursor:pointer; transition:color 180ms var(--ease-brand); }
 @media (pointer:coarse) { .filter label { min-height:44px; } }
 
 .filter label b { font-weight:600; letter-spacing:-.02em; color:var(--text-muted); }
@@ -389,7 +389,7 @@
    zaten üç nokta ile kısalıyor. */
 .cardSymbol { white-space:nowrap; font-size:19px; line-height:1.2; font-weight:700; letter-spacing:-.025em; color:var(--text-strong); }
 
-.cardCompany { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; color:var(--text-muted); }
+.cardCompany { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; color:var(--text-muted); }
 
 /* ROZETLER YAN YANA — başlıklar eşit yükseklikte kalsın diye.
    Sütundu ve değişim rozeti olan kartın başlığı 54, olmayanınki 32 piksel
@@ -414,7 +414,7 @@
    eziliyordu; 23 Eylül'de buraya katlandı. Yarıçap tokenlı: `--radius-sm`
    (hap, değişim rozeti, plan rozeti aynı ölçekte). Görüşü kartta taşıyan
    tek işaret yine bu hap — renkli üst kenar reddedildi (bkz. `.card`). */
-.stance { display:inline-flex; align-items:center; padding:6px 12px; border-radius:999px; font-size:14px; font-weight:700; letter-spacing:.06em; line-height:1.15; }
+.stance { display:inline-flex; align-items:center; padding:6px 12px; border-radius:999px; font-size:15px; font-weight:700; letter-spacing:.06em; line-height:1.15; }
 
 /* Fiyat satırı: etiket ve plana göre yer aynı satırda, sayı altında büyük. */
 .cardQuote { container:tquote / inline-size; min-width:0; }
@@ -436,7 +436,7 @@
   .quoteGrid { grid-template-areas:"label plan" "price price"; }
 }
 
-.cardQuoteLabel { color:var(--text-muted); font-size:12px; font-weight:400; }
+.cardQuoteLabel { color:var(--text-muted); font-size:13px; font-weight:400; }
 
 .cardPrice { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; }
 
@@ -466,11 +466,11 @@
 /* CÜMLE VE ANI. Künye cümlenin başında (gerekçe TechnicalCard'da). */
 .cardThesis { display:flex; min-width:0; flex-direction:column; gap:5px; }
 
-.thesisStamp { display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 12px; font-size:12px; line-height:1.35; font-weight:400; color:var(--text-muted); }
+.thesisStamp { display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 12px; font-size:13px; line-height:1.35; font-weight:400; color:var(--text-muted); }
 
 .thesisStamp b { font-weight:600; color:var(--text-body); }
 
-.cardHeadline { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; color:var(--text-body); font-size:14px; line-height:1.6; text-wrap:pretty; }
+.cardHeadline { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; color:var(--text-body); font-size:15px; line-height:1.6; text-wrap:pretty; }
 
 /* KIRPMA GENİŞLİĞE GÖRE (23 Eylül). Üç satır her genişlikte geçerliydi ve
    kartın tek "neden" cümlesi dar düzende sonundan kesiliyordu — MU 390'da
@@ -566,13 +566,13 @@
 /* Okunurluk: 10–11,5 piksellik künyeler 12'ye, soluk tonlar gövde tonuna. */
 .card .cardSymbol { font-size:20px; }
 
-.card .cardCompany { font-size:13px; color:var(--text-body); }
+.card .cardCompany { font-size:14px; color:var(--text-body); }
 
 .card .cardQuoteLabel { font-size:12.5px; font-weight:600; color:var(--text-body); }
 
 .card .cardPrice strong { font-size:28px; }
 
-.card .thesisStamp { font-size:12px; font-weight:600; color:var(--text-body); }
+.card .thesisStamp { font-size:13px; font-weight:600; color:var(--text-body); }
 
 @media(prefers-reduced-motion:reduce) {
  .card::before { animation:none; }
@@ -606,11 +606,66 @@
    Şerit üç sayının üstünde, sayıların kendi üst çizgisi kalkıyor. */
 .headGauge { display:grid; gap:10px; margin-top:16px; padding-top:14px; border-top:1px solid var(--line-soft); }
 
-.headGaugeLabel { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 12px; font-size:12px; line-height:1.3; color:var(--text-muted); }
+.headGaugeLabel { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 12px; font-size:13px; line-height:1.3; color:var(--text-muted); }
 
-.headGaugeLabel b { font-size:13px; font-weight:700; color:var(--text-strong); }
+.headGaugeLabel b { font-size:14px; font-weight:700; color:var(--text-strong); }
 
 .headGauge + .headStats { margin-top:12px; padding-top:0; border-top:0; }
+
+/* PLANA GÖRE FİYAT, OKUNUR (1 Aralık 2026; gerekçe page.tsx). Başlık 13 →
+   14/700, payda 12 → 13/600; şerit 8 → 12 (dilim kulvarın tam boyunda,
+   satırın kahramanı); sayı 28 → 32, etiket 12 → 13. Her sayının üstünde
+   kendi diliminin rengi (10 × 10, uçları şeridinki gibi yuvarlak): renk
+   burada sayıyı boyamıyor, şeridin anahtarı oluyor; sayıyı boyama kuralı
+   (yalnız sıfırdan büyükken) aynen sürüyor. */
+.headGaugeLabel { font-size:14px; font-weight:600; }
+
+.headGaugeLabel b { font-size:15px; }
+
+.headLane { --lane-h:12px; --bar-h:12px; }
+
+.headLane > i { border:0 solid var(--premium-surface); border-inline-width:1px; }
+
+.headStats > div { gap:5px; }
+
+.headStats dt { display:flex; align-items:center; gap:7px; font-size:14px; }
+
+.headGauge + .headStats dt::before { content:""; width:10px; height:10px; flex:none; border-radius:999px; background:var(--line-soft); box-shadow:inset 0 0 0 1px var(--line); }
+
+.headGauge + .headStats [data-key="up"] dt::before { background:var(--up); box-shadow:none; }
+
+.headGauge + .headStats [data-key="near"] dt::before { background:var(--bar-soft); box-shadow:none; }
+
+.headGauge + .headStats [data-key="down"] dt::before { background:var(--down); box-shadow:none; }
+
+.headStats dd { font-size:32px; }
+
+/* Geniş ekranda bölümler arası bir kademe ferah: dağılım kolonu 48'lik
+   logolarla uzadı, fark sol kolonun dibinde boş bant olmasın (ölçüm
+   TechnicalPulse.module.css → "ÖLÇÜM (1 Aralık 2026)"). */
+@media (min-width: 768px) {
+  .headGauge { gap:12px; margin-top:22px; padding-top:20px; }
+  .headGauge + .headStats { margin-top:16px; }
+}
+
+/* 768–1199: sol kolon 346–560 piksel ve dört ölçü yan yana etiketlerini iki
+   satıra kırıyordu ("%1'den / Yakın"). İkiye iki ızgara: etiket tek satır,
+   sayılar sütun sütun hizalı. */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .headGauge + .headStats { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); row-gap:14px; }
+  .headGauge + .headStats > div:nth-child(odd) { padding-left:0; border-left:0; }
+  .headGauge + .headStats dt { white-space:nowrap; }
+}
+
+@media (max-width: 767px) {
+  .headStats dt { font-size:13px; gap:5px; }
+  .headGauge + .headStats dt::before { width:8px; height:8px; }
+  /* Dört ölçü 320 piksele sığmıyor ve sarılan ikinci satır kıl çizgiyle
+     başlıyordu ("| Stop Altında"): telefonda da ikiye iki, çizgisiz. */
+  .headGauge + .headStats { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); row-gap:6px; }
+  .headGauge + .headStats > div { justify-content:flex-start; padding-left:0; border-left:0; }
+  .headStats dd { font-size:16px; }
+}
 
 .boardTitle { color:var(--text-strong); }
 
@@ -622,7 +677,7 @@
    başlığın altında 12/600 (`text-body`), SAT cümlesi aynı satırda kıl
    ayraçlı düz metin; ikisi de Title Case/cümle kuralına göre. SAT cümlesi
    yalnız Tümü ve SAT süzgecinde anlamlı: AL ya da TUT seçiliyken susuyor. */
-.boardStamp { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 12px; margin:0; font-size:12px; line-height:1.45; color:var(--text-muted); }
+.boardStamp { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 12px; margin:0; font-size:13px; line-height:1.45; color:var(--text-muted); }
 
 .boardStamp b { font-weight:600; color:var(--text-body); }
 
@@ -672,10 +727,12 @@
 .stampPrice b { font-weight:600; color:var(--text-body); }
 .stampPrice + .stampEdition { padding-left:12px; border-left:1px solid var(--line); }
 .foldHost { min-width:0; }
+/* Kutusuz başlık ve künyeler kartların metin hattında — 1 Aralık 2026'dan
+   beri her genişlikte (globals.css → "PANEL İÇ PAYI"; 1440'ta x=60 → 81). */
+.boardHeading, .pendingNote, .footHost,
+.stanceHost > section > div:first-child,
+.stanceHost > section > p { padding-inline:var(--panel-inset, 17px); }
 @media (max-width:639px) {
-  .boardHeading, .pendingNote, .footHost,
-  .stanceHost > section > div:first-child,
-  .stanceHost > section > p { padding-inline:var(--panel-inset, 17px); }
   .boardStamp:has(.stampPrice) { display:flex; }
   .boardStamp .stampEdition, .boardStamp .boardNote { display:none; }
   .foldHost { --fold-inset:var(--panel-inset, 17px); }

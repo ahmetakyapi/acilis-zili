@@ -378,7 +378,9 @@
 .dashboard [data-home-section] { min-width:0; }
 .dashboard [data-home-section]:empty { display:none; }
 .brief { min-width:0; scroll-margin-top:150px; }
-.brief > section { padding:26px; border-color:var(--primary-faint); border-radius:var(--radius-panel); background:var(--premium-surface); }
+/* Yatay pay token (1 Aralık 2026, globals.css → "PANEL İÇ PAYI"): 26 → 20,
+   bülten metni öteki panellerin hattında (1440'ta x=87 → 81). */
+.brief > section { padding:26px calc(var(--panel-inset) - 1px); border-color:var(--primary-faint); border-radius:var(--radius-panel); background:var(--premium-surface); }
 .brief h2 { font-size:clamp(25px, 2.2vw, 33px); line-height:1.16; letter-spacing:-.035em; max-width:30ch; }
 
 /* ---- Mercek ---- */
@@ -506,39 +508,8 @@
    ve mavi kenarı kalktı; öne çıkan kart bölümün tek yüzeyi, sayfa
    zemininde düz `--premium-surface` (panelin içindeyken mavi tonluydu:
    beyazın üstünde ayrışmak için). */
-.analysisLeadLink { display:block; margin:4px 0 6px; }
-/* Öne çıkan analiz kartı (31 Ekim): kimlik · görüş (halka + adı) ·
-   manşet · üç ölçü şeridi · tek eylem. Tepede görüşün 3 piksellik şeridi
-   (bilanço ve risk kartlarının dili). */
-.analysisLead { position:relative; display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"identity score" "excerpt excerpt" "figures figures" "footer footer"; align-items:center; gap:14px 20px; padding:22px; border:1px solid var(--line); border-radius:var(--radius-panel); background:var(--premium-surface); }
-.analysisLead::before { position:absolute; top:-1px; inset-inline:22px; height:3px; border-radius:0 0 3px 3px; background:var(--verdict-hold); content:""; }
-.analysisLeadLink[data-verdict="buy"] .analysisLead::before { background:var(--verdict-buy); }
-.analysisLeadLink[data-verdict="sell"] .analysisLead::before { background:var(--verdict-sell); }
-.analysisVerdict { display:flex; flex-direction:column; line-height:1.15; }
-.analysisVerdict > span { font-size:var(--text-nano); font-weight:600; color:var(--text-muted); }
-.analysisVerdict > b { font-size:var(--text-read); font-weight:700; letter-spacing:-.02em; color:var(--verdict-hold); }
-.analysisVerdict > b[data-verdict="buy"] { color:var(--up); }
-.analysisVerdict > b[data-verdict="sell"] { color:var(--down); }
-.analysisFigures { grid-area:figures; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:0; }
-.analysisFigures > div { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:baseline; gap:6px 8px; padding:10px 12px; border-radius:10px; background:var(--surface-sunken); }
-.analysisFigures dt { font-size:var(--text-nano); font-weight:600; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.analysisFigures dd { margin:0; font-size:var(--text-small); font-weight:700; white-space:nowrap; }
-.analysisFigures > div > span { grid-column:1 / -1; }
-@media (max-width:519px) { .analysisFigures { grid-template-columns:minmax(0,1fr); } }
-.analysisIdentity { grid-area:identity; display:flex; min-width:0; align-items:center; gap:10px; }
-.analysisIdentity > div { min-width:0; }
-.analysisIdentity h3 { color:var(--text-strong); font-size:var(--text-read); line-height:1.3; font-weight:600; overflow-wrap:anywhere; }
-.analysisIdentity small { display:block; margin-top:4px; font-size:var(--text-tiny); line-height:1.5; color:var(--text-muted); }
-/* Gerçek SNOW özeti 1440px'te 9, 360px'te 23 satırdı (kart 649px).
-   Kart bir okuma önizlemesi: 3/4 satır, tam metin analiz bağlantısında.
-   Mobilde halka metnin yanında yer kaplamaz; önizleme tüm satırı kullanır. */
-.analysisExcerpt { grid-area:excerpt; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; overflow-wrap:anywhere; min-width:0; max-width:64ch; font-size:15px; letter-spacing:-.015em; line-height:1.55; color:var(--text-body); font-weight:500; }
-.analysisFooter { grid-area:footer; display:flex; align-items:center; justify-content:space-between; gap:12px; padding-top:12px; border-top:1px solid var(--line); }
-.analysisCta { display:inline-flex; align-items:center; gap:6px; min-height:34px; padding:0 14px; border-radius:999px; background:var(--primary-wash); color:var(--primary-ink); font-size:var(--text-small); font-weight:600; transition:background-color var(--default-transition-duration) var(--ease-brand), color var(--default-transition-duration) var(--ease-brand); }
-.analysisLeadLink:hover .analysisCta { background:var(--primary); color:var(--on-primary); }
-.analysisCta svg { transition:translate var(--default-transition-duration) var(--ease-brand); }
-.analysisLeadLink:hover .analysisCta svg { translate:2px -2px; }
-.analysisScore { grid-area:score; justify-self:end; display:flex; align-items:center; gap:10px; }
+/* 1 Aralık 2026: öne çıkan analiz kartının kuralları (`.analysisLead…`) bu
+   bölümün kendi modülüne taşındı: `components/today/home/LatestAnalyses.module.css`. */
 
 /* ---- Haber bandı ---- */
 .texture { scroll-margin-top:150px; }
@@ -663,7 +634,7 @@
      puntoluk okuma (gün ve ay · İstanbul saati). Ay adı kısaltılmıyor:
      "30 Ağustos" 320'de de saatin yanına sığıyor (ölçüldü). */
   .dateShort { display:flex; flex-direction:column; gap:3px; }
-  .dateShort > span:first-child { font-size:12px; font-weight:600; line-height:14px; color:var(--text-muted); }
+  .dateShort > span:first-child { font-size:13px; font-weight:600; line-height:14px; color:var(--text-muted); }
   .dateShort > span:last-child { font-size:20px; font-weight:600; line-height:1.08; letter-spacing:-.03em; color:var(--text-strong); }
   /* Tablette saat 28 punto (kadranın boyu, LiveClock.module.css); tarih de. */
   @media (min-width:768px) { .dateShort > span:last-child { font-size:28px; } }
@@ -878,7 +849,7 @@
   .dashboard { gap:24px; }
   .dashboard > [data-col] { gap:20px; }
   /* 16 (11 Kasım): kart telefonda ~8 piksel kısalır, satırlar 8 piksel genişler (özet kartının telefon boyu turu, BriefBody). */
-  .brief > section { padding:16px; }
+  .brief > section { padding:16px calc(var(--panel-inset) - 1px); }
   .storySpotlight > .storyLead { padding:6px 12px 18px; }
   .sectionHead { padding:18px 0 0; }
   .storyLead > div { gap:18px; }
@@ -901,10 +872,6 @@
   .storyAllLink { display:flex; align-items:center; justify-content:center; gap:6px; min-height:44px; border-top:1px solid var(--line-soft); color:var(--primary-ink); font-size:var(--text-small); font-weight:600; }
   .storyAllLink:focus-visible { outline:2px solid var(--line-focus); outline-offset:-3px; }
   .storyRowMeta svg { margin-left:auto; }
-  .analysisLead { grid-template-areas:"identity identity" "score score" "excerpt excerpt" "figures figures" "footer footer"; padding:16px; gap:12px 14px; }
-  .analysisScore { justify-self:start; }
-  .analysisLeadLink { margin:2px 0 6px; }
-  .analysisExcerpt { max-width:none; -webkit-line-clamp:4; font-size:var(--text-read); line-height:1.6; }
   .news > div:first-child { align-items:flex-start; }
 }
 
@@ -918,13 +885,15 @@
    hatta başlıyor. Değer globals.css'te token değil; ana oturuma
    `--panel-inset` önerisi raporda. Ölçüm (390 / 360, sahte veri):
    başlık sol kenarı 18 → 35, sağ uç 372 → 355 (360: 342 → 325); dört
-   bölüm de kutulu panellerle aynı. */
-@media (max-width:639px) {
-  .storySpotlight, .open, .news { padding-inline:var(--panel-inset); }
-  /* Haber bandının hairline'ı bölümün değil başlık satırının üstünde:
-     çizgi tam genişlikte kalsın diye satır payın dışına uzanır. */
-  .news > .sectionHead { margin-inline:calc(var(--panel-inset) * -1); padding-inline:var(--panel-inset); }
-}
+   bölüm de kutulu panellerle aynı.
+   1 ARALIK 2026: HER GENİŞLİKTE (sahibinin sözü: "bu hizalı olmama ana
+   sayfada da var"). Masaüstünde bu bölümlerin başlığı kolon kenarında
+   (1440'ta x=60), kutulu panellerin metni 81/85'te duruyordu; token artık
+   ≥ 640'ta 21 (globals.css → "PANEL İÇ PAYI"). */
+.storySpotlight, .open, .news { padding-inline:var(--panel-inset); }
+/* Haber bandının hairline'ı bölümün değil başlık satırının üstünde:
+   çizgi tam genişlikte kalsın diye satır payın dışına uzanır. */
+.news > .sectionHead { margin-inline:calc(var(--panel-inset) * -1); padding-inline:var(--panel-inset); }
 
 /* ---- Yatay mod: genişlik var, yükseklik yok ----
    Kırılma noktaları yalnızca GENİŞLİĞE bakıyor ve 1024'ün altında her şey
@@ -990,8 +959,7 @@
 /* TELEFONDA ORTAK İÇ PAY (29 Kasım, Tur 9; sahibinin isteği: "hepsi aynı
    padding'le olmalı"). Kahraman 18, Bugünün Akışı 14 piksel dolgu taşıyordu:
    390'da başlıklar x=37 ve x=33, öteki panellerin metin hattı 35. İkisi de
-   `--panel-inset` (kenar 1 + dolgu 16): üç başlık x=35. */
-@media (max-width:639px) {
-  .hero { padding-inline:calc(var(--panel-inset) - 1px); }
-  .flowPanel { padding-inline:calc(var(--panel-inset) - 1px); }
-}
+   `--panel-inset` (kenar 1 + dolgu 16): üç başlık x=35. 1 Aralık 2026:
+   her genişlikte (masaüstünde 24 → 20; "PANEL İÇ PAYI", globals.css). */
+.hero { padding-inline:calc(var(--panel-inset) - 1px); }
+.flowPanel { padding-inline:calc(var(--panel-inset) - 1px); }

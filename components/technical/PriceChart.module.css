@@ -77,9 +77,9 @@
 .row { position:absolute; left:0; right:0; top:var(--wide); display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:baseline; gap:12px; height:22px; margin-top:-11px; padding:0 14px 0 16px; line-height:22px; white-space:nowrap; }
 /* Kamadaki bağın merceğin içindeki ucu: satırın soluna 8 piksel. */
 .row::before { content:""; position:absolute; top:50%; left:0; width:8px; border-top:1px solid var(--line-strong); }
-.rowName { min-width:0; overflow:hidden; text-overflow:ellipsis; font-size:13px; font-weight:600; color:var(--text-muted); }
-.rowDistance { font-size:12px; font-weight:400; color:var(--text-muted); }
-.rowValue { min-width:0; font-size:14px; font-weight:700; text-align:right; color:var(--text-strong); }
+.rowName { min-width:0; overflow:hidden; text-overflow:ellipsis; font-size:14px; font-weight:600; color:var(--text-muted); }
+.rowDistance { font-size:13px; font-weight:400; color:var(--text-muted); }
+.rowValue { min-width:0; font-size:15px; font-weight:700; text-align:right; color:var(--text-strong); }
 .row[data-tone="target"] > .rowName { color:var(--up); }
 .row[data-tone="target"]::before { border-color:var(--up); }
 .row:is([data-tone="stop"],[data-tone="sellLevel"]) > .rowName { color:var(--down); }
@@ -93,14 +93,14 @@
 .row[data-tone="price"]::before { left:-8px; border-top:1.5px solid var(--text-strong); }
 .row[data-tone="price"] > .rowName { color:color-mix(in srgb, var(--page-bg) 78%, transparent); }
 .row[data-tone="price"] > .rowValue { color:var(--page-bg); }
-.lensHead { grid-column:2 / 4; grid-row:2; display:flex; justify-content:flex-end; align-items:baseline; gap:8px; margin:0; padding-right:14px; font-size:12px; line-height:16px; color:var(--text-muted); }
+.lensHead { grid-column:2 / 4; grid-row:2; display:flex; justify-content:flex-end; align-items:baseline; gap:8px; margin:0; padding-right:14px; font-size:13px; line-height:16px; color:var(--text-muted); }
 .lensHead > span { font-weight:600; }
 .lensHead > b { font-weight:600; color:var(--text-body); }
 
 /* ---- Ay ekseni ve künye ---- */
-.months { position:relative; grid-column:1; grid-row:2; height:16px; font-size:12px; line-height:16px; color:var(--text-muted); }
+.months { position:relative; grid-column:1; grid-row:2; height:16px; font-size:13px; line-height:16px; color:var(--text-muted); }
 .months > span { position:absolute; top:0; padding-left:6px; border-left:1px solid var(--line-strong); white-space:nowrap; }
-.caption { grid-column:1 / -1; grid-row:3; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 16px; padding-top:10px; border-top:1px solid var(--line-soft); font-size:12px; line-height:1.4; color:var(--text-muted); }
+.caption { grid-column:1 / -1; grid-row:3; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 16px; padding-top:10px; border-top:1px solid var(--line-soft); font-size:13px; line-height:1.4; color:var(--text-muted); }
 .legend { display:flex; flex-wrap:wrap; gap:2px 14px; color:var(--text-body); }
 .legend > span { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
 .legend > span::before { content:""; width:18px; border-top:1.25px solid var(--text-muted); }
@@ -113,7 +113,7 @@
 .scrub { position:absolute; inset:0; touch-action:pan-y; cursor:crosshair; }
 .scrubLine { position:absolute; top:0; bottom:0; width:0; border-left:1px solid var(--text-muted); pointer-events:none; }
 .scrubDot { position:absolute; width:8px; height:8px; margin:-4px 0 0 -4px; border-radius:999px; background:var(--text-strong); box-shadow:0 0 0 2px var(--premium-surface, var(--surface-solid)); pointer-events:none; }
-.scrubRead { position:absolute; top:6px; display:inline-flex; align-items:baseline; gap:8px; padding:3px 8px; border:1px solid var(--line); border-radius:8px; background:var(--surface-solid); font-size:12px; line-height:18px; color:var(--text-body); white-space:nowrap; pointer-events:none; }
+.scrubRead { position:absolute; top:6px; display:inline-flex; align-items:baseline; gap:8px; padding:3px 8px; border:1px solid var(--line); border-radius:8px; background:var(--surface-solid); font-size:13px; line-height:18px; color:var(--text-body); white-space:nowrap; pointer-events:none; }
 .scrubRead[data-side="end"] { right:6px; }
 .scrubRead[data-side="start"] { left:6px; }
 .scrubRead > b { font-weight:700; color:var(--text-strong); }

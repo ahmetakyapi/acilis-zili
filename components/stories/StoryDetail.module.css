@@ -37,10 +37,10 @@
    13 punto, Title Case, izleme yok. Büyük harfli, aralıklı "RAKAMLARLA"
    hemen yanındaki "Bu Yazıda" ve altındaki "Genel Özet" ile iki ayrı
    etiket sistemi kuruyordu. */
-.figure > figcaption { font-size:13px; font-weight:600; letter-spacing:0; text-transform:none; color:var(--text-strong); }
+.figure > figcaption { font-size:14px; font-weight:600; letter-spacing:0; text-transform:none; color:var(--text-strong); }
 .figure > div { gap:18px 16px; }
 .figure :global(.tote) { overflow-wrap:anywhere; font-size:26px; line-height:1.15; font-weight:600; letter-spacing:-.04em; }
-.figure :global(.line-clamp-2) { overflow-wrap:anywhere; display:block; -webkit-line-clamp:unset; overflow:visible; font-size:12px; line-height:1.65; margin-top:7px; }
+.figure :global(.line-clamp-2) { overflow-wrap:anywhere; display:block; -webkit-line-clamp:unset; overflow:visible; font-size:13px; line-height:1.65; margin-top:7px; }
 /* KAPAK RAKAMLARI KARO (8 Kasım, sahibinin isteği: "sağ taraftaki
    sayıları ve bilgileri daha iyi ve görsel sunalım"). Yukarıdaki sol
    çizgi ve düz yığın artık yalnız `oncesi`/`pay` bloklarında; `sayilar`
@@ -62,7 +62,7 @@
 .figure [data-part="cell"] { padding:14px 14px 12px; }
 .figure[data-kind="stats"] [data-part="head"] { font-size:min(24px,7.4cqi); line-height:1.12; }
 .figure[data-kind="stats"] [data-part="value"] { font-size:inherit; line-height:inherit; font-weight:600; letter-spacing:-.035em; }
-.figure[data-kind="stats"] [data-part="note"] { display:block; -webkit-line-clamp:unset; overflow:visible; overflow-wrap:anywhere; margin-top:6px; font-size:12px; line-height:1.55; }
+.figure[data-kind="stats"] [data-part="note"] { display:block; -webkit-line-clamp:unset; overflow:visible; overflow-wrap:anywhere; margin-top:6px; font-size:13px; line-height:1.55; }
 @media(max-width:767px) { .figure[data-kind="stats"] [data-part="head"] { font-size:min(22px,7.4cqi); } }
 
 /* Rehber kapağının sağ sütunu: yazının bölümleri. Mercekteki rakam
@@ -70,10 +70,10 @@
    kalıbında (numara sütunu + ad). Dar ekranda basılmıyor — kapak kısa
    kalsın, okuyucu metne insin. */
 .coverToc { min-width:0; padding:4px 0 4px 24px; border-left:1px solid var(--primary-faint); }
-.coverToc > p { margin-bottom:8px; font-size:13px; line-height:1.35; font-weight:600; color:var(--text-strong); }
+.coverToc > p { margin-bottom:8px; font-size:14px; line-height:1.35; font-weight:600; color:var(--text-strong); }
 .coverToc a { display:grid; grid-template-columns:28px minmax(0,1fr); align-items:baseline; min-height:40px; padding:9px 0; border-top:1px solid var(--line-soft); font-size:15px; line-height:1.4; color:var(--text-body); }
 .coverToc li:first-child a { border-top:0; }
-.coverToc a > span:first-child { font-size:12px; font-weight:600; color:var(--primary-ink); }
+.coverToc a > span:first-child { font-size:13px; font-weight:600; color:var(--primary-ink); }
 @media(hover:hover) { .coverToc a:hover > span:last-child { color:var(--primary-hover); } }
 .coverToc a:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; border-radius:var(--radius-sm); }
 
@@ -116,7 +116,7 @@
    yerine `--read-inset` (telefonda 17): şerit kapak kartının kenarında
    bitiyor, 3 piksel dışarı taşmıyor. */
 .coverCast { grid-column:1/-1; display:flex; flex-direction:column; min-width:0; gap:12px; margin-top:-8px; padding-top:18px; border-top:1px solid var(--line-soft); }
-.coverCastHead { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 16px; font-size:12px; line-height:1.35; color:var(--text-muted); }
+.coverCastHead { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 16px; font-size:13px; line-height:1.35; color:var(--text-muted); }
 .coverCastLabel { font-weight:600; }
 @media(max-width:767px) {
  .coverCast { gap:10px; margin-top:0; }
@@ -125,7 +125,7 @@
 }
 /* Çipin ilk satırı: sembol + olaydan bugüne yüzde, aynı taban çizgisinde. */
 .symbolLine { display:flex; align-items:baseline; gap:8px; white-space:nowrap; }
-.symbolSince { font-size:14px; line-height:1.25; font-weight:700; }
+.symbolSince { font-size:15px; line-height:1.25; font-weight:700; }
 
 /* --------------------------------------------------------------------------
    Gövde — kapağın altında, KAPAKLA AYNI GENİŞLİKTE
@@ -157,7 +157,7 @@
 .tocBox > summary { display:flex; align-items:center; gap:10px; min-height:52px; padding:0 var(--read-inset); cursor:pointer; list-style:none; }
 .tocBox > summary::-webkit-details-marker { display:none; }
 .tocBox > summary > span:first-child { font-size:15px; line-height:1.3; font-weight:700; color:var(--text-strong); }
-.tocBox > summary > span:nth-child(2) { font-size:12px; line-height:1.3; color:var(--text-muted); }
+.tocBox > summary > span:nth-child(2) { font-size:13px; line-height:1.3; color:var(--text-muted); }
 .tocBox > summary > svg { margin-left:auto; flex-shrink:0; color:var(--text-muted); transition:transform var(--default-transition-duration,180ms) var(--ease-brand,var(--ease-brand)); }
 .tocBox[open] > summary > svg { transform:rotate(180deg); }
 .tocBox > summary:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; border-radius:var(--radius-xl); }
@@ -169,7 +169,7 @@
 @media(min-width:1360px) { .tocBox { display:none; } }
 .tocBox ol { display:flex; flex-direction:column; padding:0 var(--read-inset) 10px; border-top:1px solid var(--line-soft); }
 .tocBox a { display:grid; grid-template-columns:28px minmax(0,1fr); align-items:baseline; min-height:44px; padding:11px 0; font-size:15px; line-height:1.4; color:var(--text-body); }
-.tocBox a > span:first-child { font-size:12px; font-weight:600; color:var(--primary-ink); }
+.tocBox a > span:first-child { font-size:13px; font-weight:600; color:var(--primary-ink); }
 .tocBox li + li a { border-top:1px solid var(--line-soft); }
 
 /* --------------------------------------------------------------------------
@@ -177,7 +177,7 @@
    -------------------------------------------------------------------------- */
 .sectionHead { display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
 .sectionTitle { font-size:16px; line-height:1.3; font-weight:700; letter-spacing:-.01em; color:var(--text-strong); }
-.sectionMeta { flex-shrink:0; font-size:12px; line-height:1.35; font-weight:600; color:var(--text-muted); }
+.sectionMeta { flex-shrink:0; font-size:13px; line-height:1.35; font-weight:600; color:var(--text-muted); }
 
 /* KAYNAKLAR NUMARALI LİSTE. Yedi bağlantı "Yayıncı — Başlık" ham
    etiketiyle yan yana sarıyordu (1440'ta 178, 390'da 408 piksel) ve
@@ -192,14 +192,14 @@
  .sourceList > li:nth-child(2) { border-top:0; }
 }
 .sourceLink { display:grid; grid-template-columns:24px minmax(0,1fr) 14px; align-items:start; column-gap:8px; min-height:56px; padding:10px 0; }
-.sourceLink > span:first-child { padding-top:1px; font-size:12px; line-height:1.35; font-weight:600; color:var(--text-muted); }
-.sourcePublisher { display:block; font-size:12px; line-height:1.35; font-weight:600; color:var(--text-strong); }
-.sourceTitle { display:block; margin-top:2px; font-size:14px; line-height:1.45; color:var(--primary-ink); text-wrap:pretty; }
+.sourceLink > span:first-child { padding-top:1px; font-size:13px; line-height:1.35; font-weight:600; color:var(--text-muted); }
+.sourcePublisher { display:block; font-size:13px; line-height:1.35; font-weight:600; color:var(--text-strong); }
+.sourceTitle { display:block; margin-top:2px; font-size:15px; line-height:1.45; color:var(--primary-ink); text-wrap:pretty; }
 .sourceLink > svg { margin-top:3px; color:var(--primary); }
 span.sourceLink .sourceTitle { color:var(--text-body); }
 @media(hover:hover) { a.sourceLink:hover .sourceTitle { color:var(--primary-hover); } a.sourceLink:hover > svg { transform:translate(2px,-2px); } }
 a.sourceLink:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; border-radius:var(--radius-sm); }
-.disclaimer { font-size:12px; line-height:1.6; color:var(--text-muted); }
+.disclaimer { font-size:13px; line-height:1.6; color:var(--text-muted); }
 
 .moreStories { display:flex; flex-direction:column; gap:10px; padding:22px var(--read-inset) 0; border-top:1px solid var(--line); }
 .moreStories ul { margin-top:4px; }
@@ -215,11 +215,11 @@ a.sourceLink:focus-visible { outline:2px solid var(--line-focus); outline-offset
 .moreStories li a > svg { flex-shrink:0; color:var(--primary); }
 .moreCopy { display:flex; flex-direction:column; gap:6px; min-width:0; }
 .moreCopy strong { font-size:18px; font-weight:600; line-height:1.3; letter-spacing:-.025em; color:var(--text-strong); text-wrap:pretty; }
-.moreCopy > span { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:14px; line-height:1.6; color:var(--text-body); }
+.moreCopy > span { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:15px; line-height:1.6; color:var(--text-body); }
 @media(hover:hover) { .moreStories li a:hover > svg { transform:translate(3px,-3px); } }
 
 @media(max-width:1023px) { .cover { grid-template-columns:minmax(0,1fr); } .title { max-width:32ch; } .figure { padding:20px 0 0; border-left:0; border-top:1px solid var(--primary-faint); } .figure > div { grid-template-columns:repeat(2,minmax(0,1fr)); } .coverFigure { max-width:none; } .coverToc { padding:18px 0 0; border-left:0; border-top:1px solid var(--primary-faint); } }
-@media(max-width:767px) { .coverToc { display:none; } .article { --read-inset:20px; gap:22px; } .cover { padding:22px var(--read-inset); border-radius:20px; gap:22px; } .coverCopy { gap:18px; } .title { font-size:32px; line-height:1.12; } .dek { font-size:14px; line-height:1.75; } .figure { gap:16px; } .figure :global(.tote) { font-size:23px; } .moreStories li a { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 10px; padding-block:16px; } .moreStories li a > span:first-child, .moreStories:lang(en) li a > span:first-child { grid-column:1/-1; width:auto; } .moreCopy strong { font-size:17px; } .moreCopy > span { font-size:13px; } }
+@media(max-width:767px) { .coverToc { display:none; } .article { --read-inset:20px; gap:22px; } .cover { padding:22px var(--read-inset); border-radius:20px; gap:22px; } .coverCopy { gap:18px; } .title { font-size:32px; line-height:1.12; } .dek { font-size:15px; line-height:1.75; } .figure { gap:16px; } .figure :global(.tote) { font-size:23px; } .moreStories li a { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 10px; padding-block:16px; } .moreStories li a > span:first-child, .moreStories:lang(en) li a > span:first-child { grid-column:1/-1; width:auto; } .moreCopy strong { font-size:17px; } .moreCopy > span { font-size:14px; } }
 /* TELEFONDA OKUMA PAYI ORTAK İÇ PAYDA (29 Kasım 2026, Görsel Tur 9;
    sahibinin isteği: "hepsi aynı padding'le olmalı, tutarlı olmalılar";
    `--panel-inset`, globals.css). `--read-inset` telefonda 20'ydi: yazı
@@ -258,7 +258,7 @@ a.sourceLink:focus-visible { outline:2px solid var(--line-focus); outline-offset
    ile ayrılmış tek satır (uyarı ve künye için yeni kutu açılmaz).
    -------------------------------------------------------------------------- */
 .endBar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 20px; margin-top:20px; padding:14px var(--read-inset) 0; border-top:1px solid var(--line-soft); }
-.endLinks { display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; font-size:13px; line-height:1.4; color:var(--text-muted); }
+.endLinks { display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; font-size:14px; line-height:1.4; color:var(--text-muted); }
 .endLinks a { display:inline-flex; min-height:40px; align-items:center; gap:5px; font-weight:600; color:var(--primary); transition:color 180ms var(--ease-brand); }
 .endLinks a > svg { transition:transform 200ms var(--ease-brand); }
 @media(hover:hover) { .endLinks a:hover { color:var(--primary-hover); } .endLinks a:hover > svg { transform:translateX(3px); } }
@@ -270,7 +270,7 @@ a.sourceLink:focus-visible { outline:2px solid var(--line-focus); outline-offset
    yalnız, eylem altta yalnız: iki yarım satır). Kaynaklar başlığıyla aynı
    kalıp (`.sectionHead`: solda ad, sağda künye/eylem). */
 .moreHead { display:flex; align-items:center; justify-content:space-between; gap:12px; }
-.moreHead a { display:inline-flex; min-height:40px; flex-shrink:0; align-items:center; gap:6px; font-size:13px; font-weight:600; color:var(--primary); transition:color 180ms var(--ease-brand); }
+.moreHead a { display:inline-flex; min-height:40px; flex-shrink:0; align-items:center; gap:6px; font-size:14px; font-weight:600; color:var(--primary); transition:color 180ms var(--ease-brand); }
 .moreHead a > svg { transition:transform 200ms var(--ease-brand); }
 @media(hover:hover) { .moreHead a:hover { color:var(--primary-hover); } .moreHead a:hover > svg { transform:translateX(3px); } }
 @media(max-width:767px) { .moreHead a { min-height:44px; } }

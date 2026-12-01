@@ -16,9 +16,9 @@
    SATIR: solda ad + değer, sağda şerit. Üçü üst üste ~80'er piksel. */
 .hero { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); grid-template-rows:auto auto; column-gap:16px; align-items:end; min-width:0; padding:12px 0; }
 .hero + .hero { border-top:1px solid var(--line-soft); }
-.heroLabel { grid-column:1; color:var(--text-body); font-size:12px; font-weight:600; line-height:1.4; }
+.heroLabel { grid-column:1; color:var(--text-body); font-size:13px; font-weight:600; line-height:1.4; }
 .heroValue { grid-column:1; color:var(--text-strong); font-size:28px; font-weight:700; line-height:1.1; letter-spacing:-.03em; white-space:nowrap; }
-.heroNote { color:var(--text-muted); font-size:12px; line-height:1.35; }
+.heroNote { color:var(--text-muted); font-size:13px; line-height:1.35; }
 .hero > :last-child:not(.heroValue) { grid-column:2; grid-row:1 / span 2; align-self:end; }
 /* Geniş kapta (≥ 520) üçü yan yana sütun: ad, değer, şerit, künye alt
    alta; sütunlar arasında kıl çizgi (eski ızgaranın dili). */
@@ -38,16 +38,16 @@
    çentiğin üstünde, ortalanmış; uçlarda içeri kenetli (PeerStrip → TAG_*). */
 .heroPeer { position:relative; gap:4px; margin-top:4px; padding-top:18px; }
 .heroRail { --bar-h:12px; --notch-out:6px; margin-block:6px; }
-.medianTag { position:absolute; top:0; translate:-50% 0; color:var(--text-muted); font-size:12px; font-weight:600; line-height:1.3; white-space:nowrap; }
+.medianTag { position:absolute; top:0; translate:-50% 0; color:var(--text-muted); font-size:13px; font-weight:600; line-height:1.3; white-space:nowrap; }
 
 /* ---------- Sakin satırlar ---------- */
 .rowWrap { container-type:inline-size; }
 .rows { display:grid; grid-template-columns:minmax(0,1fr); column-gap:24px; margin:0; border-top:1px solid var(--line-soft); }
 .row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:baseline; column-gap:12px; min-width:0; padding:9px 0; border-bottom:1px solid var(--line-soft); }
-.row > dt { min-width:0; color:var(--text-body); font-size:13px; font-weight:600; line-height:1.35; }
+.row > dt { min-width:0; color:var(--text-body); font-size:14px; font-weight:600; line-height:1.35; }
 .rowValue { margin:0; color:var(--text-strong); font-size:16px; font-weight:600; letter-spacing:-.02em; text-align:right; white-space:nowrap; }
 .rowEmpty { color:var(--text-muted); }
-.rowNote { grid-column:1 / -1; margin:1px 0 0; color:var(--text-muted); font-size:12px; line-height:1.35; }
+.rowNote { grid-column:1 / -1; margin:1px 0 0; color:var(--text-muted); font-size:13px; line-height:1.35; }
 /* Geniş kapta iki sütun; satırlar soldan sağa, alt alta okunur. */
 @container (min-width:480px) {
   .rows { grid-template-columns:repeat(2, minmax(0,1fr)); }

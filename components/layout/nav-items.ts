@@ -180,6 +180,10 @@ export function menuGroupOf(item: NavItem): MoreGroup | undefined {
  *     oturumlu   TR       31    103    271     16    100     74     70
  *     oturumlu   EN       38    109    278     26    110     84     80
  *
+ * 1 Aralık 2026: bildirim zili 36 → 40 (masaüstü; başlıktaki arama ve
+ * avatarla aynı boy) — oturumlu satırlar 4 piksel daralır (1280 TR 16 →
+ * 12). Ölçümde (sahte veri, oturumlu 1280 TR) hiçbir sekme inmedi.
+ *
  * Hiçbir hücrede sekme inmiyor. Pay `usePriorityStrip`in kullandığı ölçü:
  * kanca 25 Ekim'e kadar sekme aralığını (`gap`) saymıyordu; payı 32
  * pikselden az eksi olan şerit son sekmeyi kırpılan ikinci satıra atıp

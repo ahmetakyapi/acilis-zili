@@ -44,7 +44,6 @@ import {
   ThemeSpotlightSkeleton,
 } from "@/components/today/home/MarketTexture";
 import textureStyles from "@/components/today/home/MarketTexture.module.css";
-import { SectorFill } from "@/components/today/home/SectorFill";
 
 import { pageMetadata } from "@/lib/page-meta";
 import { PuzzleTeaser } from "@/components/puzzle/PuzzleTeaser";
@@ -397,15 +396,18 @@ export default async function TodayPage() {
             Dört olaylı gün 1440'ta 614, hafta sonu önizlemesi 489, boş gün 276;
             390'da 860–1050 piksel (sahte veriyle ölçüldü). İskelet yeni
             şekli taşıyor: başlık cümlesi, eksen, ayrıntı kartı (1440'ta
-            ~490, 390'da ~650 piksel). */}
+            ~490, 390'da ~650 piksel). 1 Aralık 2026: panel büyüdü (kalın
+            oluk, seans bölgeleri, sıradaki bloğu; üç olaylı gün 1440'ta 677,
+            390'da 1.060); iskeletin iki bloğu aynı yöne büyüdü (1440 ~600,
+            390 ~780) — sıçrama küçülür, boş günde iskelet gerçekten uzun. */}
         <Suspense
           fallback={
             <>
               <div className={styles.flowHeader}>{flowHeading}</div>
               <div aria-hidden className={cn("grid gap-3 pt-3.5", styles.flowSkeleton)}>
                 <Skeleton className="h-12 w-64 max-w-full" />
-                <Skeleton className="h-64 w-full sm:h-48" />
-                <Skeleton className="h-56 w-full sm:h-28" />
+                <Skeleton className="h-80 w-full sm:h-64" />
+                <Skeleton className="h-72 w-full sm:h-40" />
               </div>
             </>
           }
@@ -495,9 +497,6 @@ export default async function TodayPage() {
         <Suspense fallback={<ThemeSpotlightSkeleton locale={locale} t={t} />}>
           <ThemeSpotlight locale={locale} t={t} />
         </Suspense>
-        {/* Sektör sıralamasını tema kolonunun boyuna açar; hiçbir şey çizmez
-            (28 Kasım, Görsel Tur 4 — gerekçe SectorFill.tsx). */}
-        <SectorFill />
       </Panel>
 
       {/* ================= Sol kolon, üst parça: GÜNÜN VE HAFTANIN ÖZETİ =================

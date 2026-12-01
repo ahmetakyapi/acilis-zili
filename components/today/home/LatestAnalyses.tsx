@@ -1,3 +1,4 @@
+import type React from "react";
 import { SpotlightCard } from "@/components/motion/PremiumMotion";
 import { VerdictPill } from "@/components/ui/VerdictPill";
 import styles from "@/components/today/TodayExperience.module.css";
@@ -9,7 +10,6 @@ import { getAnalyses, getSymbolNames } from "@/lib/data";
 import { type Dictionary, type Locale } from "@/lib/i18n";
 import { analysisHref, verdictLabel, verdictOf, } from "@/lib/analysis";
 import { cn, formatEtDateCompact, formatPercentPlain } from "@/lib/utils";
-import { MetricStrip } from "@/components/earnings/MetricStrip";
 import { robustScale } from "@/lib/analysis-visuals";
 import rowStyles from "./LatestAnalyses.module.css";
 
@@ -82,6 +82,68 @@ type AnalysisListRow = Pick<
   | "reactionPct"
 >;
 
+/* SÜTUN BAŞINA TEK EKSEN, SIFIR VERİNİN YERİNDE (1 Aralık 2026, sahibinin
+   sözü: "burası da çok daha iyi ve görsel olmalı… daha net okunabilmeli bu
+   alanlar"). Eski `MetricStrip` sıfırı her ölçüde kulvarın ORTASINA
+   koyuyordu: gelir ve HBK sürprizi neredeyse hep artı olduğu için kulvarın
+   sol yarısı boş kalıyor, değer 64 piksellik yarıya sıkışıyor ve %0,2 /
+   %6 gibi değerler 1–4 piksellik NOKTAYA düşüyordu (sahte veri, 1440: 48
+   şeridin en kısası 1,3 piksel, üçü 4 pikselin altında). Şimdi her sütunun
+   ekseni listenin kendi verisinden: eksi taraf eksi değerlerin, artı taraf
+   artı değerlerin uca dayanıklı ölçeği (`robustScale`, %85'lik dilim),
+   ikisi de sütunun TÜMÜNÜN ölçeğiyle tavanlı — yoksa tek bir aykırı
+   (HBK'da −%71,4) eksi tarafı 75'e çekiyor, artı değerlerin çoğu
+   kulvarın beşte birine sıkışıyordu (ölçüldü: sıfır %80'deydi, tavanla
+   %62). Eksi değer yoksa sıfır kulvarın SOL ucunda, hepsi eksiyse SAĞ ucunda;
+   ikisi de varsa sıfır oranında bir yerde ve orada sönük sıfır çentiği
+   durur. Ölçek doğrusal ve sütunda ortak: aynı sütundaki iki çubuk
+   birbirine dürüstçe kıyaslanır. Çubuk en az 3 piksel (sıfıra dayalı düz
+   uç + yuvarlak dış uç: nokta değil kısa bir saplama okunur); sıfır değer
+   çubuk basmaz. Ölçeği aşan değer uçta durur, gerçeği sayı söyler. */
+type Axis = { neg: number; pos: number };
+
+function axisOf(values: readonly (number | null | undefined)[]): Axis {
+  const nums = values.filter((v): v is number => typeof v === "number" && Number.isFinite(v));
+  const neg = nums.filter((v) => v < 0);
+  const pos = nums.filter((v) => v > 0);
+  const cap = robustScale(nums);
+  return {
+    neg: neg.length > 0 ? Math.min(cap, robustScale(neg)) : 0,
+    pos: pos.length > 0 || neg.length === 0 ? Math.min(cap, robustScale(pos)) : 0,
+  };
+}
+
+function AxisBar({ value, axis, className }: { value: number; axis: Axis; className?: string }) {
+  const span = axis.neg + axis.pos;
+  const zero = (axis.neg / span) * 100;
+  const side = value < 0 ? axis.neg : axis.pos;
+  const share = (Math.min(Math.abs(value), side) / span) * 100;
+  const width = `max(3px, ${share.toFixed(2)}%)`;
+  return (
+    <span aria-hidden data-draw className={cn("value-lane", className)}>
+      {value !== 0 && (
+        <i
+          className="value-bar bar-fill"
+          data-tone={value > 0 ? "up" : "down"}
+          data-end={value > 0 ? "end" : "start"}
+          style={value > 0 ? { left: `${zero}%`, width } : { right: `${100 - zero}%`, width }}
+        />
+      )}
+      {axis.neg > 0 && axis.pos > 0 && <i className="value-notch" data-quiet style={{ left: `${zero}%` }} />}
+    </span>
+  );
+}
+
+/** "▲ %44,1" — yön üçgeni sayıdan küçük, rengi yönden; sıfır nötr. */
+function Signed({ value, digits, locale, className }: { value: number; digits: number; locale: Locale; className?: string }) {
+  return (
+    <b className={cn("numeral", rowStyles.signed, value > 0 ? "text-up" : value < 0 ? "text-down" : "text-muted", className)}>
+      {value !== 0 && <span aria-hidden className={rowStyles.tri}>{value > 0 ? "▲" : "▼"}</span>}
+      {formatPercentPlain(value, locale, digits)}
+    </b>
+  );
+}
+
 /** Son analizlerin saf görünümü — veri `LatestAnalyses`te (`olcum` skill'i). */
 export function LatestAnalysesView({
   analyses,
@@ -94,19 +156,19 @@ export function LatestAnalysesView({
   locale: Locale;
   t: Dictionary;
 }) {
-  /* Öne çıkan kartın üç ölçüsü listenin ortak ölçeğinde — kartın şeridi
-     aşağıdaki satırların büyüklüğüyle aynı dilde okunsun. */
-  const scales = {
-    revenue: robustScale(analyses.map((row) => row.revenueYoyPct)),
-    eps: robustScale(analyses.map((row) => row.epsSurprisePct)),
-    reaction: robustScale(analyses.map((row) => row.reactionPct)),
+  /* Öne çıkan kartın üç ölçüsü listenin ortak ekseninde — kartın şeridi
+     aşağıdaki satırların büyüklüğüyle aynı dilde okunsun (eksen yukarıda,
+     "SÜTUN BAŞINA TEK EKSEN"). */
+  const axes = {
+    revenue: axisOf(analyses.map((row) => row.revenueYoyPct)),
+    eps: axisOf(analyses.map((row) => row.epsSurprisePct)),
+    reaction: axisOf(analyses.map((row) => row.reactionPct)),
   };
   const L = t.analysisVisuals.list;
-
-  const columns = [
-    { key: "revenue", label: L.revenue },
-    { key: "eps", label: L.eps },
-    { key: "reaction", label: L.reaction },
+  const figuresOf = (row: AnalysisListRow) => [
+    { key: "revenue", label: L.revenue, value: row.revenueYoyPct, digits: 0, axis: axes.revenue },
+    { key: "eps", label: L.eps, value: row.epsSurprisePct, digits: 1, axis: axes.eps },
+    { key: "reaction", label: L.reaction, value: row.reactionPct, digits: 1, axis: axes.reaction },
   ] as const;
 
   return (
@@ -126,10 +188,12 @@ export function LatestAnalysesView({
           hücrenin içinde değerle aynı hatta duruyor, alttaki on dört
           satırın sütunları başlıksız okunuyordu (canlı, 1440). Şimdi adlar
           satırların ÜSTÜNDE kendi hattında, hücrelerle aynı ızgarada
-          (128 piksel × 3, aralık 24; hap sütunu `--pill`); her satır yalnız
-          değer + şerit taşır, ad ekran okuyucuda kalır. Başlık satırı
-          süs: `aria-hidden` (adlar hücrede `sr-only`). Kaç sütunun
-          göründüğüne yine panelin eni karar verir (kap sorgusu). */}
+          (hücre eni ve aralık LatestAnalyses.module.css; hap sütunu
+          `--pill`); her satır yalnız değer + şerit taşır, ad ekran
+          okuyucuda kalır. Başlık satırı süs: `aria-hidden` (adlar hücrede
+          `sr-only`). Kaç sütunun göründüğüne yine panelin eni karar verir
+          (kap sorgusu). 1 ARALIK: dar kapta (telefon) başlık yok, satır
+          iki ölçüyü kendi etiketiyle taşır (module.css → "TELEFONDA"). */}
       <ul className={cn("divide-y divide-line-soft", rowStyles.list)}>
         {analyses.map((row, index) => {
           const verdict = verdictOf(row.verdict);
@@ -139,51 +203,70 @@ export function LatestAnalysesView({
                bir "Oku" ve ikinci kez yazılmış bir AL hapı taşıyordu;
                sahibinin itirazı "anlamsız duruyor". Artık görüş halkanın
                yanında adıyla, çeyreğin üç ölçüsü şeritle (bilanço karnesinin
-               dili) ve tek, belirgin bir eylem. */
-            const figures = [
-              { key: "revenue", label: L.revenue, value: row.revenueYoyPct, digits: 0, scale: scales.revenue },
-              { key: "eps", label: L.eps, value: row.epsSurprisePct, digits: 1, scale: scales.eps },
-              { key: "reaction", label: L.reaction, value: row.reactionPct, digits: 1, scale: scales.reaction },
-            ].filter((figure): figure is typeof figure & { value: number } => figure.value !== null);
+               dili) ve tek, belirgin bir eylem.
+               1 ARALIK 2026 — ÜÇ ÖLÇÜ KARTIN KAHRAMANI (sahibinin sözü:
+               "özellikle mercek kısımlarını çok daha premium görsel ve göze
+               hitap eden bir tasarımla ele alalım"). Üç çukur kutuda 12
+               piksellik yüzde ve noktaya dönen şerit vardı; kartın en büyük
+               puntosu halkadaki puandı, ölçüler özetin ALTINDA kalıyordu.
+               Sıra artık tek bakışta: kimlik (56'lık logo, ad 22/700) →
+               görüş (halka + adı) → üç ölçü tek çukur bantta, hairline'la
+               bölünmüş üç sütun: etiket, display sayı (700, −0,03em) ve 12
+               piksellik kalın şerit (satırın kahramanı kuralı) → özet →
+               eylem. "Beklentinin %44 Üstünde" gibi bağlam satırı tartıldı:
+               sözlükte yalnız HBK için karşılığı var (`dayFlow.beat`),
+               üç sütundan birinde bağlam, ikisinde boşluk dengesiz
+               duruyordu; bağlamı ortak eksen veriyor (şerit aşağıdaki
+               satırlarla aynı ölçekte). */
+            const figures = figuresOf(row).filter(
+              (figure): figure is (typeof figure) & { value: number } => figure.value !== null,
+            );
             return (
               <li key={`${row.symbol}-${row.period}`}>
-                <Link href={analysisHref(row.symbol, row.period)} prefetch={false} className={styles.analysisLeadLink} data-verdict={verdict}>
-                  <SpotlightCard className={styles.analysisLead}>
-                    <div className={styles.analysisIdentity}>
-                      <LogoTile symbol={row.symbol} logoUrl={logo} size="md" />
-                      <div><h3>{row.company}</h3><small>{row.symbol} · {row.periodLabel} · {formatEtDateCompact(row.reportDate, locale)}</small></div>
+                <Link href={analysisHref(row.symbol, row.period)} prefetch={false} className={rowStyles.leadLink} data-verdict={verdict}>
+                  <SpotlightCard className={rowStyles.lead}>
+                    <div className={rowStyles.identity}>
+                      <LogoTile symbol={row.symbol} logoUrl={logo} size="xl" className={rowStyles.leadLogo} />
+                      <div>
+                        <h3>{row.company}</h3>
+                        <small>
+                          <span className={rowStyles.symbol}>{row.symbol}</span>
+                          <span aria-hidden className={rowStyles.dot}>·</span>
+                          {row.periodLabel}
+                          <span aria-hidden className={rowStyles.dot}>·</span>
+                          {formatEtDateCompact(row.reportDate, locale)}
+                        </small>
+                      </div>
                     </div>
-                    <div className={styles.analysisScore}>
-                      <ScoreRing score={row.score} verdict={verdict} size={64} />
-                      <span className={styles.analysisVerdict}>
+                    <div className={rowStyles.score}>
+                      <ScoreRing score={row.score} verdict={verdict} size={60} />
+                      <span className={rowStyles.verdict}>
                         <span>{t.analysis.verdictLabel}</span>
                         <b data-verdict={verdict}>{verdictLabel(verdict, t)}</b>
                       </span>
                     </div>
-                    <p lang={row.locale} className={styles.analysisExcerpt}>{row.headline}</p>
                     {figures.length > 0 && (
-                      <dl className={styles.analysisFigures}>
+                      <dl className={rowStyles.figures} style={{ "--cols": figures.length } as React.CSSProperties}>
                         {figures.map((figure) => (
                           <div key={figure.key}>
                             <dt>{figure.label}</dt>
-                            <dd className={cn("numeral", figure.value >= 0 ? "text-up" : "text-down")}>
-                              {figure.value >= 0 ? "▲" : "▼"} {formatPercentPlain(figure.value, locale, figure.digits)}
+                            <dd>
+                              <Signed value={figure.value} digits={figure.digits} locale={locale} className={rowStyles.hero} />
+                              <AxisBar value={figure.value} axis={figure.axis} className={rowStyles.heroLane} />
                             </dd>
-                            <MetricStrip value={figure.value} scale={figure.scale} />
                           </div>
                         ))}
                       </dl>
                     )}
-                    <div className={styles.analysisFooter}>
-                      <span className={styles.analysisCta}>{t.dayFlow.readAnalysis}<ArrowUpRight size={15} weight="bold" /></span>
-                    </div>
+                    <p lang={row.locale} className={rowStyles.excerpt}>{row.headline}</p>
+                    <span className={rowStyles.cta}>{t.dayFlow.readAnalysis}<ArrowUpRight size={15} weight="bold" /></span>
                   </SpotlightCard>
                 </Link>
                 {analyses.length > 1 && (
                   <div className={rowStyles.colHead} aria-hidden="true">
                     <span>{t.today.analysesCompany}</span>
                     <span className={rowStyles.metrics}>
-                      {columns.map((column) => (
+                      {figuresOf(row).map((column) => (
                         <span key={column.key} className={rowStyles.metric} data-key={column.key}>{column.label}</span>
                       ))}
                     </span>
@@ -205,21 +288,15 @@ export function LatestAnalysesView({
               hidden={index >= ANALYSES_BASE}
               suppressHydrationWarning
             >
-              <Link
-                href={analysisHref(row.symbol, row.period)}
-                prefetch={false}
-                className={cn("flex items-center gap-2.5 py-3 transition-colors hover:bg-primary-tint sm:gap-5", rowStyles.row)}
-              >
-                <LogoTile symbol={row.symbol} logoUrl={logo} size="md" />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-base font-semibold text-strong">
-                    {row.company}
-                  </span>
-                  <span className="numeral block text-tiny text-muted">
-                    {row.symbol} · {row.periodLabel}
-                    <span aria-hidden className="mx-1.5">
-                      ·
-                    </span>
+              <Link href={analysisHref(row.symbol, row.period)} prefetch={false} className={rowStyles.row}>
+                <LogoTile symbol={row.symbol} logoUrl={logo} size="lg" className={rowStyles.rowLogo} />
+                <span className={rowStyles.who}>
+                  <span className={rowStyles.name}>{row.company}</span>
+                  <span className={rowStyles.meta}>
+                    <span className={rowStyles.symbol}>{row.symbol}</span>
+                    <span aria-hidden className={rowStyles.dot}>·</span>
+                    {row.periodLabel}
+                    <span aria-hidden className={rowStyles.dot}>·</span>
                     {formatEtDateCompact(row.reportDate, locale)}
                   </span>
                 </span>
@@ -233,34 +310,30 @@ export function LatestAnalysesView({
                     gösterirken satırlar yalnız tepkiyi taşıyordu: kart çok
                     yoğun, satırlar çok seyrek okunuyor, aynı listenin iki
                     hâli iki ayrı panel gibi duruyordu. Satır artık aynı üç
-                    ölçüyü aynı sırada, aynı ortak ölçekte ve aynı şeritle
-                    (`MetricStrip`) taşıyor; değeri olmayan ölçünün hücresi
-                    boş kalır ama sütun yerini tutar, haplar ve şeritler
-                    her satırda aynı hatta. Kaç ölçünün sığdığına PANELİN
-                    eni karar veriyor (kap sorgusu; gerekçe ve ölçüm
-                    LatestAnalyses.module.css). */}
+                    ölçüyü aynı sırada, aynı ortak eksende ve aynı şeritle
+                    taşıyor; değeri olmayan ölçünün hücresi boş kalır ama
+                    sütun yerini tutar, haplar ve şeritler her satırda aynı
+                    hatta. Kaç ölçünün sığdığına PANELİN eni karar veriyor
+                    (kap sorgusu; gerekçe ve ölçüm LatestAnalyses.module.css).
+                    1 ARALIK: `MetricStrip` (5 piksellik kulvarda 1 piksele
+                    düşen dolgu) yerine kalın değer çubuğu (`value-bar`, 8)
+                    ve 15 piksellik sayı (700). */}
                 <span className={rowStyles.metrics}>
-                  {[
-                    { key: "revenue", label: L.revenue, value: row.revenueYoyPct, digits: 0, scale: scales.revenue },
-                    { key: "eps", label: L.eps, value: row.epsSurprisePct, digits: 1, scale: scales.eps },
-                    { key: "reaction", label: L.reaction, value: row.reactionPct, digits: 1, scale: scales.reaction },
-                  ].map((figure) => (
+                  {figuresOf(row).map((figure) => (
                     <span key={figure.key} className={rowStyles.metric} data-key={figure.key}>
                       {figure.value !== null && (
                         <>
                           <span className={rowStyles.metricHead}>
                             <span className={rowStyles.metricLabel}>{figure.label}</span>
-                            <b className={cn("numeral", figure.value >= 0 ? "text-up" : "text-down")}>
-                              {figure.value >= 0 ? "▲" : "▼"} {formatPercentPlain(figure.value, locale, figure.digits)}
-                            </b>
+                            <Signed value={figure.value} digits={figure.digits} locale={locale} />
                           </span>
-                          <MetricStrip value={figure.value} scale={figure.scale} />
+                          <AxisBar value={figure.value} axis={figure.axis} className={rowStyles.lane} />
                         </>
                       )}
                     </span>
                   ))}
                 </span>
-                <VerdictPill verdict={verdict} label={verdictLabel(verdict, t)} score={row.score} />
+                <VerdictPill verdict={verdict} label={verdictLabel(verdict, t)} score={row.score} className={rowStyles.pill} />
               </Link>
             </li>
           );

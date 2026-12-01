@@ -45,7 +45,7 @@
 .stockCardStance { display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; }
 
 /* Görüşün kaynağı (28 Kasım 2026; gerekçe TSX): künye tonunda 12/600. */
-.stockCardSource { font-size:12px; font-weight:600; color:var(--text-muted); }
+.stockCardSource { font-size:13px; font-weight:600; color:var(--text-muted); }
 
 .stockCardLink { display:inline-flex; color:inherit; }
 
@@ -59,12 +59,12 @@
   -webkit-line-clamp: 3;
   overflow: hidden;
   color: var(--text-body);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.6;
   text-wrap: pretty;
 }
 
-.stockCardFoot { display:inline-flex; align-items:center; gap:4px; color:var(--primary-ink); font-size:12px; font-weight:600; }
+.stockCardFoot { display:inline-flex; align-items:center; gap:4px; color:var(--primary-ink); font-size:13px; font-weight:600; }
 
 .stockCardFoot svg { transition:transform .2s var(--ease-brand); }
 
