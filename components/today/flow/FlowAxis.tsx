@@ -44,6 +44,11 @@ export type FlowAxisProps = {
   /** Açık olay kendiliğinden değişiyor (otomatik tur): ayrıntı kartının boyu
       o ana dek görülen en uzun karta sabitlenir (aşağıda "KARTIN TABANI"). */
   steady?: boolean;
+  /** Az olaylı gün (`FlowSpotlight`): olaylar üstteki kartlarda tam yazılı.
+      Saatsiz olay tepside YALNIZ açıkken görünür (yan kart onu açar) ve
+      satırların beklenti satırı basılmaz; aynı sayı üç kez okunuyordu
+      (1 Aralık 2026). */
+  spotlit?: boolean;
 };
 
 /** Olayın bayrakta ve satırda yazılan sonucu — tek yerde, iki düzen okur. */
@@ -112,7 +117,7 @@ const DirIcon = ({ dir, size }: { dir: "above" | "below" | "inline"; size: numbe
  * Kırılım KABIN eninden (`@container`), ekranınkinden değil: panel dar bir
  * kolona girerse kendiliğinden şeride döner (FlowAxis.module.css).
  */
-export function FlowAxis({ events, domain, offsets, tags, labels, railLabels, nowMs, nowMinutes, elapsedMinutes, openId = null, leadId = null, onPick, renderDetail, detailId, pickHint, steady = false }: FlowAxisProps) {
+export function FlowAxis({ events, domain, offsets, tags, labels, railLabels, nowMs, nowMinutes, elapsedMinutes, openId = null, leadId = null, onPick, renderDetail, detailId, pickHint, steady = false, spotlit = false }: FlowAxisProps) {
   /* KARTIN TABANI (14 Kasım 2026, ikinci tur). Otomatik tur açık olayı sekiz
      saniyede bir değiştirir; kartın boyu içeriğe göre oynadığı için (sonucu
      beklenen veri: iki satır; bilanço: şirket satırları) panelin dibi ve
@@ -267,7 +272,7 @@ export function FlowAxis({ events, domain, offsets, tags, labels, railLabels, no
           </span>
         </div>
 
-        <ol className={styles.events} data-loose={layout.loose.length > 0 || undefined}>
+        <ol className={styles.events} data-loose={layout.loose.length > 0 || undefined} data-spotlit={spotlit || undefined}>
           {sequence.map((event) => {
             if (event === "now") {
               return (
@@ -303,7 +308,7 @@ export function FlowAxis({ events, domain, offsets, tags, labels, railLabels, no
             const face = leadMember(logos);
             return (
               <Fragment key={event.id}>
-                {flag === undefined && layout.loose[0] === event.id && (
+                {flag === undefined && (spotlit ? layout.loose.find((id) => id === openId) : layout.loose[0]) === event.id && (
                   <li className={styles.trayLabel} aria-hidden="true"><span>{labels.timeUnknown}</span></li>
                 )}
                 <li
@@ -357,10 +362,10 @@ export function FlowAxis({ events, domain, offsets, tags, labels, railLabels, no
                         ? <span className={styles.state} data-status={status}>{labels[status]}</span>
                         : <span className="sr-only">{labels[status]}</span>}
                     </span>
-                    {(result.value || result.pending || result.verdict || result.beats) && (
+                    {(result.value || (result.pending && !spotlit) || result.verdict || result.beats) && (
                       <span className={styles.result}>
                         {result.value && result.valueLabel && <span className={styles.value}><small>{result.valueLabel}</small><b className="numeral">{result.value}</b></span>}
-                        {!result.value && result.pending && <span className={styles.value} data-pending><small>{result.pendingLabel}</small><b className="numeral">{result.pending}</b></span>}
+                        {!result.value && result.pending && !spotlit && <span className={styles.value} data-pending><small>{result.pendingLabel}</small><b className="numeral">{result.pending}</b></span>}
                         {result.verdict && result.dir && (
                           <span className={styles.pill} data-dir={result.dir}><DirIcon dir={result.dir} size={12} />{result.verdict}</span>
                         )}

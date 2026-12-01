@@ -818,12 +818,15 @@ function DetailSkeleton({ selector, rows, contribution, label }: {
                 <ul className={overview.tiles}>
                   {Array.from({ length: 5 }, (_, i) => (
                     <li key={i}>
+                      {/* Karo iskeleti gerçek karonun alanlarına oturur (1 Aralık
+                          2026: ≥ 640 yatay karo — logo solda, sembol + ad/katkı
+                          yanında, yüzde ve şerit altta; MarketsOverview.module.css
+                          → "YATAY KARO"). Dow'da adın yerini katkı alır. */}
                       <div className={overview.tile}>
-                        <Skeleton className="size-9 rounded-lg" />
-                        <Skeleton className="h-3.5 w-12" />
-                        <Skeleton className={cn(overview.tileName, "h-3 w-20")} />
-                        <Skeleton className="h-5 w-16" />
-                        {contribution && <Skeleton className="h-3 w-14" />}
+                        <Skeleton className={cn(overview.tileLogo, "size-9 rounded-lg")} />
+                        <Skeleton className={cn(overview.tileSymbol, "h-3.5 w-12")} />
+                        <Skeleton className={cn(contribution ? overview.tileNote : overview.tileName, "h-3 w-20")} />
+                        <Skeleton className={cn(overview.tilePct, "h-5 w-16")} />
                         <Skeleton className={cn(overview.tileLane, "h-[5px] w-full")} />
                       </div>
                     </li>

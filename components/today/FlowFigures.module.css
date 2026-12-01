@@ -81,3 +81,28 @@
 @media (max-width:379px) {
   .figures[data-variant="detail"] .value b { font-size:17px; }
 }
+
+/* ÖNE ÇIKAN KART (1 Aralık 2026; gerekçe DayFlow.tsx → "AZ OLAYLI GÜN").
+   Tek olaylı günde kartın sağ yarısı bu ızgara: gelir ve EPS beklentisi,
+   piyasa değeri. Sütunlar ölçü başına en az 150 piksel (390'da "Hisse
+   Başına Kâr Beklentisi" iki satıra kırılır, sayı kırılmaz); sığmayan ölçü
+   ALT SATIRA iner ve alt ızgara her satırın ad/değer/künye katlarını yine
+   aynı hatta tutar (`grid-row: span 3` + `subgrid`). Display sayı 28/700
+   (telefonda 22), ortak ölçü −0,03em. Piyasa değeri bir büyüklüktür, yargı
+   değil: ayracı kıl çizgi, değeri bir ton sönük. */
+.figures[data-variant="feature"] { grid-auto-flow:row; grid-template-rows:none; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:16px 24px; }
+.figures[data-variant="feature"] .figure { grid-row:span 3; padding-left:14px; }
+.figures[data-variant="feature"] dt { font-size:14px; }
+.figures[data-variant="feature"] .value b { font-size:28px; font-weight:700; line-height:1.1; }
+.figures[data-variant="feature"] .figure:not([data-released]) .value b { color:var(--text-strong); }
+.figures[data-variant="feature"] .figure[data-plain] .value b { color:var(--text-body); }
+.figures[data-variant="feature"] .surprise { font-size:15px; }
+@media (max-width:767px) {
+  /* 390'da iki sütun (ilk denemede 132 piksellik taban üç ölçüyü alt alta
+     dizdi, kart 486 piksel boyundu; ölçüldü). Uzun ad iki satıra kırılır,
+     alt ızgara sayıları aynı hatta tutar. */
+  .figures[data-variant="feature"] { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px 12px; }
+  .figures[data-variant="feature"] .figure { padding-left:10px; }
+  .figures[data-variant="feature"] .value b { font-size:22px; }
+  .figures[data-variant="feature"] dt { font-size:13px; }
+}

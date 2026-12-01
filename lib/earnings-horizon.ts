@@ -435,20 +435,25 @@ export function shapeSlots(columns: number, rows: number, lane: WeekLane): numbe
  * Şimdi beş gün eşit (üç karo sütunu); yoğunluğu gün başlığındaki kalın
  * yatay şerit ve büyük sayı taşır. Üç sütun: 1440'ta karo ~70 piksel, logo
  * 52, sembol 13/700 rahat sığıyor.
+ * 1 ARALIK AKŞAMI: 3 → 4 ve TEK SIRA (sahibinin sözü: "bu sefer de bunlar
+ * tek seferde gözükmez oldu, daha kompakt hale getirelim"). Üç sütun + iki
+ * sıra panelin 1440×900'de ekrana sığmamasına yol açıyordu (ölçüm
+ * EarningsHorizon.module.css → "KOMPAKT"). Dört sütunda karo ~49 piksel,
+ * logo 40; sığmayan pencerede son yuva "+N".
  */
-export const HORIZON_DAY_COLUMNS = 3;
+export const HORIZON_DAY_COLUMNS = 4;
 
 /**
  * Dengeli şekil: haftada en az bir karo varsa her gün `perDay` sütun, yoksa
- * hepsi 0 (sessiz hafta, yalnız başlıklar). Bir pencerenin ihtiyacı (karo +
- * "+N" kartı) bir sırayı aşarsa hücreler iki sıra; saati belirsiz her zaman
- * tek sıra (`shapeSlots`).
+ * hepsi 0 (sessiz hafta, yalnız başlıklar). Hücreler her zaman tek sıra;
+ * sırayı aşan pencerede son yuva "+N" kartı (`shapeSlots`).
  */
 export function balancedShape(needs: readonly HorizonNeed[], perDay: number = HORIZON_DAY_COLUMNS): HorizonShape {
   const any = needs.some((need) => need.bmo + need.amc + need.other > 0);
   if (!any) return { columns: needs.map(() => 0), rows: 1 };
-  const rows = needs.some((need) => need.bmo > perDay || need.amc > perDay) ? HORIZON_LANE_ROWS : 1;
-  return { columns: needs.map(() => perDay), rows };
+  /* Hep tek sıra (1 Aralık akşamı, "daha kompakt"): fazlası "+N" yuvasında.
+     `rows` alanı eski şekille uyum için duruyor. */
+  return { columns: needs.map(() => perDay), rows: 1 };
 }
 
 export type DayResult = { beat: number; miss: number; inline: number; reported: number };

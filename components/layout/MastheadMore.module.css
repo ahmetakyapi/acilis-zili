@@ -32,6 +32,18 @@
    992x321 → 992x327 (başlık 32 → 36 + 2 alt pay). 19 bağlantının hepsi
    ≥ 44, iç kaydırma 0, yatay taşma 0, üç noktayla kısalan görünür metin 0
    (tek kayıt rozetin `sr-only` metni); ArrowDown öne çıkan karta, End
+   Yenilikler'e, Escape paneli kapatıp odağı butona döndürüyor.
+
+   BEŞİNCİ TUR (1 Aralık 2026): ray tek kart, sütunlar içeriğe göre,
+   panel 76rem (gerekçe MastheadNav.tsx). Ölçüldü (sahte sağlayıcı,
+   /piyasalar ve /en/piyasalar, 1024/1280/1440, iki tema, misafir ve dört
+   araçlı oturum): panel 1280 ve 1440'ta 1120x275 → 1216x265 (oturumlu
+   264); 1024'te 992x333 → 992x346 (araç şeridi ipuçlu). Kırpılan ipucu
+   TR 2 → 0, EN 0 (ara denemede 16,5rem'lik rayda 1 idi). Ray kartının
+   dibi ile son sütun satırının dibi farkı 11 → 0,4 piksel (misafir), 0
+   (oturumlu; dikey öne çıkan kartla 43'tü). 19/20 bağlantının hepsi
+   ≥ 44, iç kaydırma 0, panelden taşan öğe 0, yatay taşma 0; sütun
+   simgeleri her sütunda tek sol hatta. ArrowDown öne çıkan karta, End
    Yenilikler'e, Escape paneli kapatıp odağı butona döndürüyor. */
 
 /* Genişlik MastheadNav → PANEL_REM ile aynı sayı (70rem). Büyütülmüş
@@ -45,56 +57,99 @@
    taşma 0, üç noktayla kısalan ad/ipucu 0 (TR ve EN); ArrowDown öne
    çıkan karta, End Yenilikler'e, Escape odağı butona döndürüyor. */
 .panel {
-  width: min(70rem, calc(100vw - 2rem));
+  /* 1 Aralık 2026: 70 → 76rem (beşinci tur; ölçüm dosya başında). */
+  width: min(76rem, calc(100vw - 2rem));
   padding: 0.5rem;
   container-type: inline-size;
 }
 
-/* İki bölge: solda ray, sağda sütunlar; aralarında tek hairline. */
+/* İki bölge: solda ray, sağda sütunlar; aralarında tek hairline.
+   1 Aralık 2026: ray 17 → 18rem (EN ipucu "Filter and Sort by
+   Fundamentals" 16,5rem'de kırpıldı); iki bölge aynı satırda GERİLİR
+   (`stretch`), ray kartı sütunların boyunda biter. */
 .layout {
   display: grid;
-  grid-template-columns: 17rem minmax(0, 1fr);
+  grid-template-columns: 18rem minmax(0, 1fr);
+  align-items: stretch;
   gap: 0.5rem;
 }
 
-/* ---- Araç rayı ---- */
+/* ---- Araç rayı ----
+   Dikey payı sütunlarınkiyle aynı (0.25rem): kartın dibi = son sütun
+   satırının dibi. */
 .rail {
+  display: flex;
   min-width: 0;
   padding: 0.25rem;
 }
 
+/* RAY TEK KART (1 Aralık 2026, beşinci tur). Eskiden öne çıkan kart ve
+   altındaki iki-üç kompakt satır ayrı nesnelerdi; kart rayın üst yarısında
+   bitiyor, satırlar panelin dibine 11 piksel taşıyordu. Şimdi liste
+   kartın kendisi: tek tonlu yüzey (`--primary-tint`, kenar
+   `--primary-faint`), öne çıkan araç boşluğu yutar (`flex: 1`), öteki
+   araçlar dipte hairline'ın altında. Gölge yok, derinlik tonla. */
 .railList {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: 0.125rem;
-}
-
-.leadItem {
-  margin-bottom: 0.375rem;
-}
-
-/* Öne çıkan kart: panelin tek tonlu yüzeyi. Gölge yok, derinlik tonla
-   (`--primary-tint` → üzerine gelince `--primary-wash`). İkon karosu marka
-   degradesinde — panelin birincil eylemi (arayuz.md → Degrade). */
-.lead {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.75rem;
-  padding: 0.875rem 2.25rem 0.875rem 0.875rem;
+  min-width: 0;
+  padding: 0.375rem;
   border: 1px solid var(--primary-faint);
   /* Panelin 16'lık köşesinin 8 piksel içinde: eski araç kartıyla aynı 14. */
   border-radius: 14px;
   background: var(--primary-tint);
-  transition: background-color 180ms var(--ease-brand), border-color 180ms var(--ease-brand);
 }
 
+.leadItem {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Öne çıkan araçtan sonraki ilk satır hairline'la ayrılır. */
+.leadItem + li {
+  margin-top: 0.375rem;
+  padding-top: 0.375rem;
+  border-top: 1px solid var(--primary-faint);
+}
+
+/* Öne çıkan araç: ikon üstte, ad ve ipucu dipte (`space-between`) — kart
+   uzadıkça aradaki alan karonun izine kalır, metin dibe oturur. Zemin
+   kartın; üzerine gelince `--primary-wash`. İkon karosu marka
+   degradesinde — panelin birincil eylemi (arayuz.md → Degrade). */
+.lead {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.625rem;
+  overflow: hidden;
+  padding: 0.625rem 2.25rem 0.625rem 0.625rem;
+  border-radius: 10px;
+  transition: background-color 180ms var(--ease-brand);
+}
+
+/* İkonun soluk izi: sağ altta, kartın köşesinden taşar ve kırpılır.
+   Yalnız biçim, ton `--primary` %10 — metnin altına girmez (sağ pay). */
+.leadTrace {
+  position: absolute;
+  right: -1rem;
+  bottom: -1.25rem;
+  color: color-mix(in srgb, var(--primary) 10%, transparent);
+  pointer-events: none;
+}
+
+/* 44 → 40 (1 Aralık 2026): kart sütunların boyuna sığsın diye. */
 .leadIcon {
+  position: relative;
   display: grid;
   place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
   border-radius: 12px;
   background: var(--mark-gradient);
   box-shadow: var(--mark-shadow), inset 0 0 0 1px var(--mark-edge);
@@ -102,6 +157,7 @@
 }
 
 .leadText {
+  position: relative;
   display: flex;
   min-width: 0;
   flex-direction: column;
@@ -124,13 +180,12 @@
 
 .leadArrow {
   position: absolute;
-  top: 0.875rem;
-  right: 0.875rem;
+  top: 0.75rem;
+  right: 0.75rem;
   opacity: 0.6;
 }
 
 .lead[aria-current="page"] {
-  border-color: var(--primary);
   background: var(--primary-wash);
 }
 
@@ -141,7 +196,6 @@
 
 @media (hover: hover) {
   .lead:hover {
-    border-color: var(--primary-soft, var(--primary-faint));
     background: var(--primary-wash);
   }
 
@@ -151,11 +205,14 @@
   }
 }
 
-/* Kompakt araç satırı: küçük tonlu ikon + ad + ipucu. */
+/* Kompakt araç satırı: küçük ikon karosu + ad + ipucu. Yatay payı öne
+   çıkan aracınkiyle aynı (0.625rem): üç ikonun sol kenarı tek hatta.
+   Karo kartın tonlu zemininde açık yüzeyle ayrılır (1 Aralık 2026; eski
+   `--primary-tint` zemin aynı tonun üstünde kayboluyordu). */
 .tool {
   gap: 0.625rem;
   min-height: 2.75rem;
-  padding: 0.375rem 0.5rem;
+  padding: 0.375rem 0.625rem;
   border-radius: 10px;
 }
 
@@ -165,13 +222,21 @@
   flex: none;
   width: 1.875rem;
   height: 1.875rem;
+  border: 1px solid var(--primary-faint);
   border-radius: 9px;
-  background: var(--primary-tint);
+  background: var(--overlay-surface);
   color: var(--primary-ink);
   transition: background-color 180ms var(--ease-brand), color 180ms var(--ease-brand);
 }
 
+/* Ad satırı blok (1 Aralık 2026): satır içi kalınca kabın gövde satır
+   aralığını alıyor, satır 50 yerine 55,5 piksel çıkıyordu (ölçüldü). */
+.tool .name {
+  display: block;
+}
+
 .tool[aria-current="page"] .toolIcon {
+  border-color: transparent;
   background: var(--primary);
   color: var(--on-primary);
 }
@@ -180,9 +245,14 @@
    hover'da kayma yok). Güncel satırın `--primary-wash` zemini ve soldaki
    işareti globals.css → `.masthead-row[aria-current]`. */
 @media (hover: hover) {
-  .tool:not([aria-current]):hover,
   .row:not([aria-current]):hover {
     background: var(--surface);
+  }
+
+  /* Kartın tonlu zemininde nötr `--surface` görünmüyordu: araç satırı
+     öne çıkan araçla aynı tonla geri bildirir. */
+  .tool:not([aria-current]):hover {
+    background: var(--primary-wash);
   }
 
   .tool:hover .toolIcon {
@@ -190,7 +260,11 @@
   }
 }
 
-.tool:focus-visible,
+.tool:focus-visible {
+  outline: 2px solid var(--line-focus);
+  outline-offset: -2px;
+}
+
 .row:focus-visible {
   outline: 2px solid var(--line-focus);
   outline-offset: -2px;
@@ -198,15 +272,35 @@
 }
 
 /* Risk Masası erişimi olanda ray dört araç taşır: kompakt satırların
-   ipucu düşer (ad yeter, satır 44), ray sütunlardan ~40 piksel uzamasın. */
+   ipucu düşer (ad yeter, satır 44), ray sütunlardan ~40 piksel uzamasın.
+   1 Aralık 2026: öne çıkan araç da YATAY (ikon solda, ad ve ipucu yanında,
+   dikeyde ortalı); dikey düzende kart sütunlardan 43 piksel uzun bitiyordu
+   (ölçüldü, 1280/1440). */
 .railList[data-count="4"] .tool .hint {
   display: none;
 }
 
-/* ---- Dört niyet sütunu ---- */
+.railList[data-count="4"] .lead {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+/* Yatay düzende iz ipucunun ve okun altına giriyordu (ekran görüntüsü,
+   1280 koyu): dört araçlı kartta iz yok. */
+.railList[data-count="4"] .leadTrace {
+  display: none;
+}
+
+/* ---- Dört niyet sütunu ----
+   1 Aralık 2026: sütunlar EŞİT değil, içeriğe göre (`minmax(0, auto)`):
+   her sütun en uzun satırı kadar, artan yer dördüne eşit dağılır. Eşit
+   sütunda "Haberler" ve "Vergi Hesaplayıcı" ipuçları kırpılırken "Her
+   Gün" sütununda 20+ piksel boş kalıyordu. Yer yetmezse alt sınır 0:
+   ipucu yine üç noktayla kısalır, panel taşmaz. */
 .columns {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, auto));
   gap: 0 0.25rem;
   padding: 0.25rem 0.25rem 0.25rem 0.75rem;
   border-left: 1px solid var(--line-soft);
@@ -329,13 +423,17 @@
 /* ---- Dar panel: ray üste yatar ----
    1024 ekranda panel 992 piksel: 17rem'lik ray dört sütunu ~150 piksele
    sıkıştırıyordu. Ray tam genişlikte bir sıra olur (öne çıkan kart geniş,
-   araçlar yanında), sütunlar altında dört eşit kolon. */
-@container (max-width: 66rem) {
+   araçlar yanında), sütunlar altında dört eşit kolon.
+   1 Aralık 2026: eşik 66 → 72rem — 76rem'lik panelde 18rem'lik ray, 1152
+   pikselin altında sütunları yeniden kırpılacak genişliğe sıkıştırıyor. */
+@container (max-width: 72rem) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
     gap: 0.25rem;
   }
 
+  /* Kart yatay bir şerit: öne çıkan araç solda geniş, öteki araçlar
+     yanında eşit hücreler, aralarında dikey hairline. */
   .railList {
     display: grid;
     grid-template-columns: minmax(0, 1.4fr) repeat(auto-fit, minmax(10rem, 1fr));
@@ -343,17 +441,37 @@
     gap: 0.375rem;
   }
 
-  .leadItem {
-    margin-bottom: 0;
+  .railList > li {
+    display: flex;
+    min-width: 0;
+  }
+
+  .railList > li > a {
+    flex: 1;
+  }
+
+  .leadItem + li {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .railList > li + li {
+    padding-left: 0.375rem;
+    border-left: 1px solid var(--primary-faint);
   }
 
   .lead {
     flex-direction: row;
     align-items: center;
+    justify-content: flex-start;
     gap: 0.75rem;
     min-height: 3.5rem;
-    height: 100%;
     padding: 0.5rem 2.25rem 0.5rem 0.625rem;
+  }
+
+  .leadTrace {
+    display: none;
   }
 
   .leadIcon {
@@ -382,16 +500,17 @@
     margin-top: -0.47rem;
   }
 
+  /* Ray kartının kendi kenarı ayırıyor; altına ikinci bir hairline
+     çifte çizgi oluyordu (1 Aralık 2026). */
   .columns {
     padding: 0.5rem 0 0;
-    border-top: 1px solid var(--line-soft);
     border-left: 0;
   }
 }
 
 /* Konteyner sorgusu olmayan tarayıcı: geniş düzen yerine pencere sorgusu. */
 @supports not (container-type: inline-size) {
-  @media (max-width: 1150px) {
+  @media (max-width: 1184px) {
     .layout { grid-template-columns: minmax(0, 1fr); }
     .columns { border-left: 0; border-top: 1px solid var(--line-soft); padding-left: 0; }
   }
@@ -411,7 +530,11 @@
 }
 
 @media (forced-colors: active) {
-  .lead {
+  .railList {
     border-color: ButtonText;
+  }
+
+  .leadTrace {
+    display: none;
   }
 }

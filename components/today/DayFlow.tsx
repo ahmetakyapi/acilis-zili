@@ -15,6 +15,7 @@ import { withLocale } from "@/lib/i18n/routing";
 import { onFlowSelect, publishFlow } from "./day-flow-store";
 import { FlowFigures } from "./FlowFigures";
 import { FlowAxis } from "./flow/FlowAxis";
+import { FlowSpotlight, spotlightFits } from "./flow/FlowSpotlight";
 import styles from "./DayFlow.module.css";
 
 type Props = {
@@ -360,12 +361,31 @@ function DayFlow({ initial, locale, labels, railLabels, heading, otherHeadings, 
   const firstUpcoming = events.findIndex((event) => event.timeEt !== null && minutesOf(event.timeEt) > now);
   const hasPast = events.some((event) => event.timeEt !== null && minutesOf(event.timeEt) <= now);
   const dividerAt = !viewingToday || !hasPast ? null : firstUpcoming === -1 ? events.length : firstUpcoming;
+  /* Başlık cümlesi: sıradaki olay ve kalan süre (`flowLead`). Gün bittiyse
+     ya da geçmiş gündeysek günün son olayı ve saati. */
+  const lead = flowLead(
+    events.map((event) => ({ id: event.id, scheduledAt: event.scheduledAt, state: displayFlowStatus(event, nowMs) })),
+    nowMs,
+    viewingToday ? "today" : shown.dateEt < shown.today ? "past" : "future",
+  );
+  const leadEvent = "id" in lead
+    ? events.find((event) => event.id === lead.id) ?? null
+    : [...events].reverse().find((event) => event.timeEt) ?? events[events.length - 1] ?? null;
+  /* AZ OLAYLI GÜN (1 Aralık 2026, sahibinin sözü: "tek bir şey olunca böyle
+     kesilmiş gibi… 2-3 tane olursa başka tasarım gibi zenginleştirir misin").
+     Üç ya da daha az olayda "Sıradaki" bloğu öne çıkan karta, öbür olaylar
+     yanında yan kartlara döner (`FlowSpotlight`, gerekçe ve ölçüm orada).
+     Kart ve yan kartlar ayrıntı kartının içeriğini zaten taşıdığı için o
+     günde ayrıntı KENDİLİĞİNDEN AÇILMAZ ve otomatik tur dönmez (aynı
+     beklentiler iki kez yazılıyordu); bir bayrağa ya da yan karta basınca
+     açılır. Dört ve üstü olayda eski düzen. */
+  const spotlight = spotlightFits(events, leadEvent);
   /* OTOMATİK AÇIK SATIR SIRADAKİ OLAY: okuyucunun sorusu "şimdi ne olacak".
      Gün başlamadıysa ilk olay, gün bittiyse son olay (günün son cevabı). */
   const autoId = events.length === 0 ? null
     : (dividerAt === null ? events[0] : events[Math.min(dividerAt, events.length - 1)])!.id;
   const openId = allClosed ? null
-    : selectedId && events.some((event) => event.id === selectedId) ? selectedId : autoId;
+    : selectedId && events.some((event) => event.id === selectedId) ? selectedId : spotlight ? null : autoId;
   const primary = (minutes: number) => clockOf(minutes + shown.offsets.primary);
   const timeOf = (event: FlowEvent) => event.timeEt ? `${event.approx ? "~" : ""}${primary(minutesOf(event.timeEt))}` : labels.timeUnknown;
   const checked = new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-GB", { timeZone: displayZone(locale), hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(snapshot.asOf));
@@ -382,16 +402,6 @@ function DayFlow({ initial, locale, labels, railLabels, heading, otherHeadings, 
   const dayLabelShort = parts.map((part) => part.type === "weekday" || part.type === "month" ? part.value.slice(0, 3) : part.value).join("").replace(/,/g, "");
   const loadingDay = dayState.phase === "loading";
 
-  /* Başlık cümlesi: sıradaki olay ve kalan süre (`flowLead`). Gün bittiyse
-     ya da geçmiş gündeysek günün son olayı ve saati. */
-  const lead = flowLead(
-    events.map((event) => ({ id: event.id, scheduledAt: event.scheduledAt, state: displayFlowStatus(event, nowMs) })),
-    nowMs,
-    viewingToday ? "today" : shown.dateEt < shown.today ? "past" : "future",
-  );
-  const leadEvent = "id" in lead
-    ? events.find((event) => event.id === lead.id) ?? null
-    : [...events].reverse().find((event) => event.timeEt) ?? events[events.length - 1] ?? null;
   const remainingBits = (minutes: number): [number, string][] => {
     const parts = remainingParts(minutes);
     return ([[parts.days, labels.axis.units.day], [parts.hours, labels.axis.units.hour], [parts.minutes, labels.axis.units.minute]] as [number, string][])
@@ -486,6 +496,18 @@ function DayFlow({ initial, locale, labels, railLabels, heading, otherHeadings, 
   function toggle(id: string) {
     setSelection(openId === id ? { kind: "closed" } : { kind: "picked", id, tour: false });
   }
+  /* Yan karttan seçim: ayrıntı eksenin altında açılır; kart ekran dışında
+     kalmasın diye görünüme gelir (kahraman şeridinden gelen seçimle aynı). */
+  function pickFromSpotlight(id: string) {
+    const opening = openId !== id;
+    toggle(id);
+    if (!opening) return;
+    window.requestAnimationFrame(() =>
+      ref.current?.querySelector("[data-flow-detail]")?.scrollIntoView({
+        block: "nearest",
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      }));
+  }
 
   /* SESSİZ GÜN TEK SATIR (28 Kasım, görsel tur 3). Bugün boş, işlem günü
      değil (hafta sonu, tatil) ve sıradaki günün önizlemesi de yoksa panel
@@ -570,7 +592,23 @@ function DayFlow({ initial, locale, labels, railLabels, heading, otherHeadings, 
           "şirketlerin isminin yazdığı fontu hiç beğenmedim"). Telefonda künye
           üstte tam satır, altında kimlik solda, sayı sağda. Yerleşim
           DayFlow.module.css → "SIRADAKİ BLOĞU". */}
-      {leadEvent && (
+      {leadEvent && spotlight ? (
+        <FlowSpotlight
+          events={events}
+          lead={lead}
+          leadEvent={leadEvent}
+          labels={labels}
+          locale={locale}
+          nowMs={nowMs}
+          timeOf={timeOf}
+          zoneTag={shown.tags.primary}
+          remainingBits={remainingBits}
+          remainingText={remainingText}
+          capLabel={shown.capLabel}
+          openId={openId}
+          onPick={pickFromSpotlight}
+        />
+      ) : leadEvent && (
         <button type="button" className={styles.lead} data-kind={lead.kind} data-figure={lead.kind === "next" || !!leadEvent.timeEt || undefined} onClick={() => setSelection({ kind: "picked", id: leadEvent.id, tour: false })}>
           <span className={styles.leadLabel}>{labels.axis.lead[lead.kind === "next" || lead.kind === "live" || lead.kind === "awaiting" || lead.kind === "first" ? lead.kind : "last"]}</span>
           <span className={styles.leadText}>
@@ -637,6 +675,7 @@ function DayFlow({ initial, locale, labels, railLabels, heading, otherHeadings, 
         leadId={viewingToday && "id" in lead ? lead.id : null}
         onPick={toggle}
         steady={autoTour && viewingToday}
+        spotlit={spotlight}
         detailId={(id) => `${detailId}-${id.replace(/[^a-zA-Z0-9_-]/g, "_")}`}
         renderDetail={(event) => {
           const status = displayFlowStatus(event, nowMs);

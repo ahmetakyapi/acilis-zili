@@ -100,12 +100,13 @@ test("haftanın şekli: sütunlar günün ihtiyacı kadar, karosuz gün sütun a
 
 test("dengeli şekil: her gün eşit sütun, kalabalık pencerede iki sıra, karosuz haftada 0", () => {
   const need = (bmo: number, amc: number, other = 0) => ({ bmo, amc, other });
-  assert.deepEqual(balancedShape([need(3, 2), need(1, 0), need(0, 0), need(0, 1), need(0, 0)]), { columns: [3, 3, 3, 3, 3], rows: 1 });
-  assert.deepEqual(balancedShape([need(4, 2), need(1, 0), need(0, 0)]), { columns: [3, 3, 3], rows: 2 });
+  assert.deepEqual(balancedShape([need(3, 2), need(1, 0), need(0, 0), need(0, 1), need(0, 0)]), { columns: [4, 4, 4, 4, 4], rows: 1 });
+  /* Sırayı aşan pencere de tek sıra (1 Aralık akşamı, kompakt). */
+  assert.deepEqual(balancedShape([need(6, 2), need(1, 0), need(0, 0)]), { columns: [4, 4, 4], rows: 1 });
   /* Saati belirsiz tek sıra kalır: ihtiyacı sırayı aşsa da iki sıra açmaz. */
-  assert.deepEqual(balancedShape([need(0, 0, 5), need(1, 0)]), { columns: [3, 3], rows: 1 });
+  assert.deepEqual(balancedShape([need(0, 0, 5), need(1, 0)]), { columns: [4, 4], rows: 1 });
   assert.deepEqual(balancedShape([need(0, 0), need(0, 0)]), { columns: [0, 0], rows: 1 });
-  assert.deepEqual(balancedShape([need(5, 1)], 4), { columns: [4], rows: 2 });
+  assert.deepEqual(balancedShape([need(5, 1)], 3), { columns: [3], rows: 1 });
 });
 
 test("günün sonucu: yalnız açıklananlar sayılır", () => {
