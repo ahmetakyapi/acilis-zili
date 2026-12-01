@@ -79,10 +79,20 @@
  .gaugeCounts { padding-top:18px; }
  .medianRow { margin-top:22px; }
 }
+/* KOMPAKT (1 Aralık 2026; gerekçe yukarıda "YATAY KARO"): karolar 159 → ~95
+   piksele inince sağ kolon ~340 piksel; panel aynı dipte bitsin diye ölçer
+   324 → 212, aralar sıkılaştı. Pay (44/700) ve medyan (20/700) iri kalır. */
+@media(min-width:1200px) {
+ .breadthHead { padding-top:14px; }
+ .gaugeWrap { padding-top:8px; }
+ .gauge { max-width:212px; }
+ .gaugeCounts { padding-top:8px; }
+ .medianRow { margin:10px 18px 16px; padding:9px 14px 10px; gap:2px; }
+}
 
 /* Hareket karoları: iki liste + ortak ölçek notu. */
-.movers { display:flex; flex-direction:column; gap:16px; min-width:0; }
-.mover { display:flex; flex-direction:column; gap:10px; min-width:0; }
+.movers { display:flex; flex-direction:column; gap:14px; min-width:0; }
+.mover { display:flex; flex-direction:column; gap:8px; min-width:0; }
 .moverHead { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; min-height:28px; padding-inline:2px; }
 .moverHead h2 { display:flex; align-items:center; gap:8px; margin-right:auto; letter-spacing:-.02em; }
 .moverIcon { display:grid; place-items:center; flex:none; width:24px; height:24px; border-radius:7px; }
@@ -112,7 +122,24 @@ a.tile:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; 
 .moverScale { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; padding-inline:2px; color:var(--text-muted); font-size:13px; line-height:1.5; }
 .moverScale > i { flex:none; width:26px; height:8px; border-radius:999px; background:var(--bar-soft, var(--line-strong)); }
 .moverScale > span:last-child { color:var(--text-body); font-weight:600; }
-@media(max-width:1023px) and (min-width:640px) { .tilePct { font-size:16px; } }
+/* YATAY KARO (1 Aralık 2026, ≥ 640). Sahibinin sözü: "bir tık daha kompakt
+   olsun, alt kısım kesilmeden gözüksün, sonra scroll yaparak ilerlensin".
+   Dikey karo (logo / sembol / ad / yüzde / şerit alt alta, 159 piksel)
+   1440×900'de ikinci şeridi ekranın dibinde kesiyordu. Şimdi kimlik bir
+   satırda: logo solda, yanında sembol + ad (Dow'da adın yerinde puan
+   katkısı); altında yüzde (20/700 — karonun en büyük puntosu, sonuç) ve
+   ortak ölçekli şerit. Okuma sırası aynı, karo ~95 piksel. Telefon
+   düzeni (beş karo tek satırda, ortalı) aşağıda ayrı ve değişmedi. */
+@media(min-width:640px) {
+ .tile { display:grid; grid-template-columns:auto minmax(0,1fr); grid-template-areas:"logo symbol" "logo name" "pct pct" "lane lane"; align-items:center; gap:0 10px; padding:9px 12px 11px; text-align:left; }
+ .tileLogo { grid-area:logo; width:34px !important; height:34px !important; margin:0; }
+ .tileSymbol { grid-area:symbol; align-self:end; line-height:1.2; }
+ .tileName, .tileNote { grid-area:name; align-self:start; margin:0; line-height:1.3; }
+ .tileNote { overflow:hidden; text-overflow:ellipsis; }
+ .tilePct { grid-area:pct; margin:6px 0 6px; font-size:20px; line-height:1.15; }
+ .tileLane { grid-area:lane; margin:0; }
+}
+@media(max-width:1023px) and (min-width:640px) { .tilePct { font-size:18px; } }
 /* Telefon: beş karo tek satırda (karo 62–66 piksel); ad düşer, logo 32,
    yüzde 13 (en uzun "+%16,02" 13/700'de ~52 piksel, karo içi 56). */
 /* Kartsız başlık ve ölçek notu telefonda panel iç payında (29 Kasım,
@@ -161,4 +188,13 @@ a.tile:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; 
      Ölçer yayı `data-motion-draw="arc"`, pay `RollingFigure`.
    - Katlama: 60 satırın 10'u açık; anahtar 44 piksel, açınca 60'ı ve devamı
      bandı görünür, kaydırma kayması 0; `?adet=120` adresinde katlama yok.
+   -------------------------------------------------------------------------- */
+
+/* --------------------------------------------------------------------------
+   ÖLÇÜM — 1 Aralık 2026 (yatay karo + kompakt genişlik paneli; yöntem ve
+   ortak sayılar `IndexCover.module.css` → "ÖLÇÜM — 1 Aralık 2026, ikinci
+   tur"). Karo 159 → 97 piksel (768'de 95; telefon 109, değişmedi); yüzde
+   20/700 (önce 18). Kolon dipleri 1440: genişlik 1.012 → 851, karolar +
+   ölçek notu 1.029 → 850 (fark 17 → 1); 1280: 842 / 841; Dow 1440 aynı
+   (katkı adın yerinde). Ölçer 324 → 212 piksel geniş, pay 44/700 korunur.
    -------------------------------------------------------------------------- */

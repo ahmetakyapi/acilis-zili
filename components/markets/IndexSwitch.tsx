@@ -32,6 +32,16 @@ import styles from "./IndexCover.module.css";
  * barlarından, sunucuda). Aynı iskelet "bunlar birbirinin seçeneği" der;
  * seçili kart rayın içindeki kabarık hapla (`--shadow-raised`) yükselir.
  *
+ * Değişti (1 Aralık 2026, ikinci tur) — SEÇİLMEYEN KART DA BASILABİLİR.
+ * Sahibinin sözü: "3'lü arasında geçiş yapılan tıklama kısmını daha
+ * belirgin, daha anlaşılır yapalım; diğerlerine de tıklanabilir olduğu
+ * anlaşılsın". Seçili olmayan kartlar raya gömülü yarı saydam zeminde ve
+ * soluk adla devre dışı gibi duruyordu (kart/ray kontrastı 1,03, ad 5,2).
+ * Şimdi üçü de opak, kenarlı birer kart (ad tam kontrast, boş radyo
+ * halkası belirgin); seçili kartı mavi halkalı, mavi tonlu hap ve dolu im
+ * ayırır. Yapı, rol ve klavye aynı; yalnız stil (`IndexCover.module.css`
+ * → "SEÇİLMEYEN KART DA BASILABİLİR").
+ *
  * ROL: bağlantı + `aria-current`, `tablist` DEĞİL. Her sekme ayrı bir
  * sayfaya gider (`/piyasalar/sp-500`…); `tab` rolü sayfa içinde panel
  * değiştirme vaat eder, ekran okuyucuya yanlış söz verirdi. Klavye yine

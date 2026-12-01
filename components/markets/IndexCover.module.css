@@ -12,7 +12,7 @@
    -------------------------------------------------------------------------- */
 
 .coverWrap { display:flex; flex-direction:column; min-width:0; }
-.cover { display:grid; grid-template-columns:minmax(0,1fr); grid-template-areas:"rail" "body" "fund"; gap:12px; min-width:0; padding:12px; overflow:visible; border-color:var(--line-soft); border-radius:var(--radius-panel); background:var(--premium-surface); }
+.cover { display:grid; grid-template-columns:minmax(0,1fr); grid-template-areas:"rail" "body" "fund"; gap:10px; min-width:0; padding:10px; overflow:visible; border-color:var(--line-soft); border-radius:var(--radius-panel); background:var(--premium-surface); }
 .coverRail { grid-area:rail; min-width:0; }
 .coverBody { grid-area:body; min-width:0; }
 @media(min-width:768px) {
@@ -37,24 +37,41 @@
    net okunabilsin" (ölçüldü: bu ekranda mono öğe 0; sembol künyeleri
    ağırlık ve tonla güçlendi). Ray tek satır: kartlar arasında 4 piksel
    boşluk, hap boşlukla birlikte kayar (`--gap`). */
-.switch { --gap:4px; position:relative; display:grid; grid-template-columns:repeat(var(--count, 3), minmax(0,1fr)); gap:var(--gap); padding:4px; border-radius:16px; background:var(--surface-sunken); box-shadow:var(--shadow-well); isolation:isolate; }
-.switchPill { position:absolute; z-index:-1; top:4px; bottom:4px; left:4px; width:calc((100% - 8px - (var(--count, 3) - 1) * var(--gap)) / var(--count, 3)); border-radius:12px; background:var(--surface); box-shadow:var(--shadow-raised); translate:calc(var(--at, 0) * (100% + var(--gap))) 0; transition:translate var(--move, 280ms) var(--ease-brand); }
-.switchPill::after { content:""; position:absolute; left:16px; right:16px; bottom:0; height:2px; border-radius:2px 2px 0 0; background:var(--primary); }
-.switchItem { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"head spark" "figure spark"; align-items:center; gap:6px 12px; min-width:0; min-height:76px; padding:10px 14px 12px; border-radius:12px; background:color-mix(in oklab, var(--surface) 45%, transparent); color:var(--text-body); cursor:pointer; transition:background-color 180ms var(--ease-brand), color 180ms var(--ease-brand), scale 120ms var(--ease-brand); }
+/* Değişti (1 Aralık 2026, ikinci tur) — SEÇİLMEYEN KART DA BASILABİLİR.
+   Sahibinin sözü: "3'lü arasında geçiş yapılan tıklama kısmını daha
+   belirgin, daha anlaşılır yapalım; diğerlerine de tıklanabilir olduğu
+   anlaşılsın". Önceki turda seçili olmayan kart rayın çukurunda `surface`
+   %45 zemindeydi; `--surface` açık temada YARI SAYDAM koyu bir örtü
+   (rgb 16 32 52 / .028) olduğu için kart çukurdan ayrışmıyordu (ölçüldü:
+   kart/ray kontrastı 1,03, koyu temada 1,05) ve adı `text-body`de soluktu
+   (5,21) — devre dışı bir seçenek gibi okunuyordu. Şimdi hareket
+   karolarının diliyle aynı: ÇUKUR RAY, İÇİNDE OPAK KARTLAR
+   (`premium-surface` + 1 piksel `--line` kenar). Ad üç kartta
+   `text-strong` (15,8), seçim imi `text-muted` halka (1,5 piksel; boş
+   radyo "seçilebilir" der). Üstüne gelince kenar, halka ve ad mavi; zemin
+   değişmez (mavi ton seçiliye ayrılır, üzerine gelinen kart seçiliyle
+   karışmasın) — kenar ve renk, kalkma yok (hareket.md).
+   Seçili kart: kayan hap mavi halkalı (1,5 piksel `--primary` +
+   `--shadow-raised`), zemini mavi tonda, im dolu mavi — fark yüzeyde
+   değil HALKADA ve İMDE, tek bakışta. Eski alt çizgi (2 piksel) kalktı:
+   halka aynı işi kartın tamamında yapıyor. */
+.switch { --gap:6px; position:relative; display:grid; grid-template-columns:repeat(var(--count, 3), minmax(0,1fr)); gap:var(--gap); padding:5px; border-radius:16px; background:var(--surface-sunken); box-shadow:var(--shadow-well); isolation:isolate; }
+.switchPill { position:absolute; z-index:-1; top:5px; bottom:5px; left:5px; width:calc((100% - 10px - (var(--count, 3) - 1) * var(--gap)) / var(--count, 3)); border-radius:12px; background:color-mix(in oklab, var(--primary) 7%, var(--premium-surface)); box-shadow:inset 0 0 0 1.5px var(--primary), var(--shadow-raised); translate:calc(var(--at, 0) * (100% + var(--gap))) 0; transition:translate var(--move, 280ms) var(--ease-brand); }
+.switchItem { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"head spark" "figure spark"; align-items:center; gap:4px 12px; min-width:0; min-height:62px; padding:8px 14px; border:1px solid var(--line); border-radius:12px; background:var(--premium-surface); color:var(--text-body); cursor:pointer; transition:background-color 180ms var(--ease-brand), border-color 180ms var(--ease-brand), color 180ms var(--ease-brand), scale 120ms var(--ease-brand); }
 .switchItem:not([data-spark]) { grid-template-areas:"head head" "figure figure"; }
-/* Seçili kartın zemini hapın kendisi (kayan yüzey); kartın yarı tonu
-   altında kalıp hapı soldurmasın. */
-.switchItem[data-shown] { background:transparent; }
+/* Seçili kartın zemini ve kenarı hapın kendisi (kayan yüzey); kartın
+   opak zemini altında kalıp hapı örtmesin. */
+.switchItem[data-shown] { border-color:transparent; background:transparent; }
 .switchHead { grid-area:head; display:flex; align-items:center; gap:8px; min-width:0; }
 /* Seçim imi — radyo dili: boş halka "seçilebilir", dolu mavi "seçili". */
-.switchMark { flex:none; width:12px; height:12px; border-radius:50%; background:var(--surface); box-shadow:inset 0 0 0 1.5px var(--line-strong); transition:box-shadow 180ms var(--ease-brand); }
-.switchItem[data-shown] .switchMark { box-shadow:inset 0 0 0 4px var(--primary); }
-.switchName { overflow:hidden; color:var(--text-body); font-size:15px; font-weight:700; letter-spacing:-.02em; line-height:1.2; white-space:nowrap; text-overflow:ellipsis; transition:color 180ms var(--ease-brand); }
-.switchItem[data-shown] .switchName { color:var(--text-strong); }
+.switchMark { flex:none; width:14px; height:14px; border-radius:50%; background:var(--premium-surface); box-shadow:inset 0 0 0 1.5px var(--text-muted); transition:box-shadow 180ms var(--ease-brand); }
+.switchItem[data-shown] .switchMark { box-shadow:inset 0 0 0 4.5px var(--primary); }
+.switchName { overflow:hidden; color:var(--text-strong); font-size:15px; font-weight:700; letter-spacing:-.02em; line-height:1.2; white-space:nowrap; text-overflow:ellipsis; transition:color 180ms var(--ease-brand); }
+.switchItem[data-shown] .switchName { color:var(--primary-ink); }
 .switchProxy { flex:none; color:var(--text-muted); font-size:13px; font-weight:600; letter-spacing:.02em; line-height:1.2; }
 @media(hover:hover) and (pointer:fine) {
- .switchItem:not([data-shown]):hover { background:var(--surface); }
- .switchItem:not([data-shown]):hover .switchName { color:var(--text-strong); }
+ .switchItem:not([data-shown]):hover { border-color:var(--primary); }
+ .switchItem:not([data-shown]):hover .switchName { color:var(--primary-ink); }
  .switchItem:not([data-shown]):hover .switchMark { box-shadow:inset 0 0 0 1.5px var(--primary); }
 }
 .switchItem:active { scale:.97; }
@@ -68,7 +85,7 @@
    piksellik fiyatı farklı roller (seçenek künyesi / okuma). */
 .switchFigureEmpty { grid-area:figure; display:block; height:20px; }
 .switchPrice { color:var(--text-body); font-size:14px; font-weight:600; letter-spacing:-.01em; white-space:nowrap; }
-.switchSpark { grid-area:spark; display:block; width:112px; height:40px; }
+.switchSpark { grid-area:spark; display:block; width:112px; height:34px; }
 .miniSpark { display:block; width:100%; height:100%; overflow:visible; }
 
 /* ---- Fon bağlantısı (Russell 2000) ----
@@ -76,7 +93,7 @@
    (hareket.md: dış bağlantı oku (2,−2), 200 ms).
    1 Aralık 2026: sekme kartının iskeleti (ad + sembol / fiyat + hap / mini
    eğri); seçim imi yok, yerinde ok. */
-.fund { grid-area:fund; display:grid; grid-template-columns:auto minmax(0,1fr) auto; grid-template-areas:"head spark figure"; align-items:center; gap:4px 12px; min-width:0; min-height:52px; padding:8px 14px; border:1px solid var(--line-soft); border-radius:16px; color:var(--text-body); transition:border-color 180ms var(--ease-brand), background-color 180ms var(--ease-brand), scale 120ms var(--ease-brand); }
+.fund { grid-area:fund; display:grid; grid-template-columns:auto minmax(0,1fr) auto; grid-template-areas:"head spark figure"; align-items:center; gap:4px 12px; min-width:0; min-height:52px; padding:8px 14px; border:1px solid var(--line); border-radius:16px; color:var(--text-body); transition:border-color 180ms var(--ease-brand), background-color 180ms var(--ease-brand), scale 120ms var(--ease-brand); }
 .fund:not([data-spark]) { grid-template-areas:"head . figure"; }
 /* Telefonda fon kartının eğrisi düşer: ad + sembol + ok ve fiyat + hap
    340 piksellik satırı dolduruyor (ölçüldü 390: eğri kolonu 0'a çöküp ok
@@ -107,7 +124,7 @@
 .fund:focus-visible, .fundPage:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }
 @media(min-width:768px) {
  /* Fon kartı rayla aynı boyda; 768–1199'da eğri düşer (rayın yeri). */
- .fund { grid-template-columns:minmax(0,1fr); grid-template-areas:"head" "figure"; align-content:center; gap:6px; min-height:84px; padding:10px 16px 12px; }
+ .fund { grid-template-columns:minmax(0,1fr); grid-template-areas:"head" "figure"; align-content:center; gap:6px; min-height:72px; padding:8px 16px; }
  .fund .fundSpark { display:none; }
 }
 @media(min-width:1200px) {
@@ -155,7 +172,12 @@
  .price { font-size:clamp(44px,3.6vw,52px); }
  .cover .range { align-self:stretch; margin-top:auto; padding-top:4px; }
  .chartCol { justify-content:flex-end; }
- .cover .hero .chart { flex:1 1 auto; height:auto; min-height:124px; }
+ /* 1 Aralık 2026 (kompakt kapak): 124 → 92. Sahibinin sözü: "bir tık
+    daha kompakt olsun, alt kısım kesilmeden gözüksün" — 1440×900'de
+    hareket karolarının ikinci şeridi ekranın dibinde kesiliyordu. Gövde
+    artık okuma kolonunun boyunda (fon bağlantısı + fiyat + hap + aralık
+    ~140); eğri onu aşıp kapağı uzatmıyor. Ölçüm dosya sonunda. */
+ .cover .hero .chart { flex:1 1 auto; height:auto; min-height:92px; }
 }
 /* Eğri yoksa (kotasyon bu seansa ait değil — veri dürüstlüğü 3-4) okuma
    kolonu boş bir sağ yarıyla kalmaz: tek satıra yayılır. */
@@ -201,7 +223,6 @@
  .switchName { max-width:100%; font-size:14px; }
  .switchProxy { display:none; }
  .switchSpark { width:calc(100% - 8px); height:18px; }
- .switchPill::after { left:12px; right:12px; }
 }
 
 /* ---- Seans ekseni (1 Aralık 2026; karar kaydı `IndexCard.tsx` → "SEANS
@@ -212,8 +233,8 @@
    `--text-muted` (koyu = şimdi). Renk yalnız zaman tonu; yön rengi yok.
    Dilimin altında başlangıç saati + seans adı; son dilimin sağında günün
    bitişi. < 1024 ad düşer, saat kalır (akşam dilimi 390'da ~85 piksel). */
-.sessionAxis { position:relative; height:34px; margin:10px 0 0; padding:0; list-style:none; }
-.sessionSeg { position:absolute; top:0; display:flex; flex-direction:column; gap:7px; min-width:0; padding-right:4px; }
+.sessionAxis { position:relative; height:30px; margin:8px 0 0; padding:0; list-style:none; }
+.sessionSeg { position:absolute; top:0; display:flex; flex-direction:column; gap:6px; min-width:0; padding-right:4px; }
 .sessionLane { position:relative; display:block; height:5px; overflow:hidden; border-radius:999px; background:var(--line-soft); }
 .sessionDone { position:absolute; top:0; bottom:0; left:0; border-radius:999px; background:var(--line-strong); }
 .sessionSeg[data-now] .sessionDone { background:var(--text-muted); }
@@ -240,15 +261,18 @@
    1 Aralık 2026 (seans ekseniyle): gövde 390'da 276, 360'ta 303, ≥768'de
    174; fon kartı telefonda 52, 768–1199'da 106 (156–180 geniş), ≥1200'de
    84 (290 geniş). Sekme kartları yer tutucuda da mini eğrinin yerini
-   taşır (`IndexCoverSkeleton`). */
-.bodySkeleton { display:block; width:100%; height:278px; border-radius:12px; }
+   taşır (`IndexCoverSkeleton`).
+   1 Aralık 2026 (kompakt kapak, ikinci tur): gövde 390'da 272, 360'ta 300,
+   ≥1200'de 144, 768–1199'da 136–137; fon kartı ≥1200'de 73, 768–1199'da
+   101 (rayın boyu). */
+.bodySkeleton { display:block; width:100%; height:272px; border-radius:12px; }
 .stampSkeleton { display:flex; align-items:center; height:41px; margin-top:9px; }
 @media(min-width:768px) {
- .fundSkeleton { height:106px; width:170px; }
- .bodySkeleton { height:174px; }
+ .fundSkeleton { height:101px; width:170px; }
+ .bodySkeleton { height:142px; }
  .stampSkeleton { height:18px; }
 }
-@media(min-width:1200px) { .fundSkeleton { width:290px; height:84px; } }
+@media(min-width:1200px) { .fundSkeleton { width:290px; height:73px; } }
 
 @media(prefers-reduced-motion:reduce) {
  .switchPill, .switchItem, .switchName, .switchMark, .fund, .arrow, .fundPage { transition:none; }
@@ -306,4 +330,29 @@
      Okunur" katlamaları (önceden de 3). Konsol: bir koşuda /sp-500 390'da
      bir hidrasyon öznitelik uyarısı, yeniden koşuda üç rotada 0 (yeniden
      üretilemedi). Animasyon 1440'ta 206.
+   -------------------------------------------------------------------------- */
+
+/* --------------------------------------------------------------------------
+   ÖLÇÜM — 1 Aralık 2026, ikinci tur (basılabilir kartlar + kompakt ilk
+   ekran; gerçek sayfa + sahte sağlayıcı, `next dev`, seans içi 13 Kas
+   18:00Z; /piyasalar, /sp-500, /dow-jones; 1440 / 1280 / 1024 / 768 / 390 /
+   360; iki tema). Önce = aynı sahte veriyle dd82a740.
+   - Seçilmeyen kart: ad kontrastı açık 5,21 → 17,17, koyu 7,44 → 14,52;
+     kart/ray 1,03 → 1,09 (koyu 1,05 → 1,07; ayrıca 1 piksel `--line`
+     kenar); boş im halkası `text-muted` (açık 5,6, koyu 5,8). Seçili kart:
+     ad `primary-ink` 5,2 (koyu 7,0), dolu im 4,4 (koyu 7,0). İmleç pointer.
+   - Kart boyu ≥1200 76 → 64, 768–1199 98 → 92, telefon 85 → 89 (≥ 44);
+     ray ≥1200 84 → 73. Kırpılan ad 0 (360 dahil).
+   - Kapak (`.cover`) 1440'ta 296 → 249; gövde ≥1200 174 → 144.
+   - İlk ekran (1440×900, alt şerit 864'te başlar): "Düşenler" karoları
+     993 → 817, ölçek notu 1.029 → 850, genişlik paneli 1.012 → 851 (iki
+     kolon aynı dipte, fark 1). 1440×1080'de de bütün bölüm görünür.
+     1280×800 (alt şerit ~764): "Artanlar" şeridi 649'da biter, "Düşenler"
+     şeridi 808'de (kesik) — ilk bölüm kapak + Artanlar.
+   - Sayfa boyu 1440 4.248 → 4.133.
+   - `olc.mjs` (36 ölçüm): HTTP 200, yatay taşma 0, taşan↔ 0, kırpık 0,
+     < 12 metin 0, < 44 hedef 0, h1 1, reducedMotion altında çalışan 0;
+     "taşan↕ 3" kapalı "Nasıl Okunur" katlamaları (önce de 3). Konsol: dev
+     sunucusunda koşudan koşuya yer değiştiren tek hidrasyon öznitelik
+     uyarısı (önceki ölçümde de vardı; yeniden üretilemedi).
    -------------------------------------------------------------------------- */
