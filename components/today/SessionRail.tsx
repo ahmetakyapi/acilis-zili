@@ -5,6 +5,7 @@ import { useMotionPreference } from "@/components/motion/useMotionPreference";
 import { etDateTimeToUtc } from "@/lib/market-hours";
 import { formatInZone } from "@/lib/session-clock";
 import { requestFlowSelect, useFlowSnapshot } from "./day-flow-store";
+import { railPosition, type RailSegment } from "./hero-timeline";
 import styles from "./SessionRail.module.css";
 
 /** Şeridin ilerleme adımı: saniye geri sayımda, şerit dakikanın işi. */
@@ -15,11 +16,6 @@ const MARKER_WIDTH_PX = 62;
 const MARKER_MORE_PX = 20;
 /** İki rozetin kenarları arasındaki en küçük nefes. */
 const MARKER_AIR_PX = 6;
-
-const minutesOf = (time: string) => {
-  const [h, m] = time.split(":").map(Number);
-  return h * 60 + m;
-};
 
 /**
  * İşaretlerin eksendeki yeri — çakışanlar İTİLİR, saatleri kaymaz.
@@ -55,74 +51,80 @@ type SessionRailLabels = {
   /** Şeridin adı — "Piyasa Saatleri". */
   name: string;
   selectEvent: string;
-  /** Eksenin iki ucu, okuyucunun saatiyle: "11:00", "03:00 TR". */
+  /** Eksenin iki ucu, okuyucunun saatiyle: "11:00", "03:00 TR"; gece varsa sol uç gün adıyla ("Cmt 04:00"). */
   start: string;
   end: string;
+  /** Gece ile gösterilen seans arasındaki sınırın saati ("12:00"); gece yoksa yok. */
+  boundary?: string;
   /** Zil çentiklerinin adı ve saati: "Açılış 16:30", "Kapanış 23:00". */
   open: string;
   close: string;
   /** Bantların adı — "Ön Seans", "Seans", "Akşam Seansı". */
   bands?: { pre: string; regular: string; after: string };
-};
-
-/** Kapalı piyasada şeridin altındaki bekleme çizgisi — son kapanıştan sıradaki açılışa. */
-type SessionRailWait = {
-  /** Unix saniye: son kapanış zili ve sıradaki açılış zili. */
-  from: number;
-  to: number;
-  /** Uçların künyesi, okuyucunun saatiyle: "Kapanış · Cum 23:00". */
-  fromLabel: string;
-  toLabel: string;
-  /** Çizginin adı — "Kapanıştan Açılışa". */
-  name: string;
+  /** Gece kesitinin adı — "Piyasa Kapalı", "Hafta Sonu", "Resmî Tatil", "Gece Seansı". */
+  night?: string;
 };
 
 /**
- * ZİL ŞERİDİ — geri sayımın altında, seansın kendisi.
+ * ZİL ŞERİDİ — geri sayımın altında, sayacın saydığı aralığın kendisi.
  *
  * Gün şeridi eskiden "Bugünün Akışı" panelinin içindeydi: 1440'ta 623
  * piksellik panelin 190 pikseli şeritti ve açılış/kapanış saatleri ilk
  * ekranda İKİ KEZ yazıyordu (zil künyesinde ve şeridin üstünde). Kahramanın
  * zaten saydığı şey bu eksenin bir noktası; şerit oraya, sayacın altına
- * taşındı ve zil künyesinin iki kıl çizgisinin yerini aldı. Saatler yalnızca
- * künyede yazıyor, şerit onları konum olarak gösteriyor.
+ * taşındı ve zil künyesinin iki kıl çizgisinin yerini aldı.
  *
- * Geometri markanın ağız çubuğu: 8 piksel boy, yarıçap boyun yarısı. Eksen
- * 04:00–20:00 ET (erken kapanışta 17:00), yani endeks kartlarındaki kıvılcım
- * çizgileriyle AYNI eksen (`sessionDomain`) — kahramandaki iki zaman çizimi
- * aynı günü aynı ölçekte anlatıyor. Ön seans ve kapanış sonrası çukur tonda,
- * asıl seans mavinin %30'u, geçen kısım düz mavi.
+ * TEK ŞERİT (2 Aralık 2026, sahibinin sözü: "2 tane timeline niye var").
+ * Kapalı piyasada şeridin altında ikinci bir "Kapanıştan Açılışa" çizgisi
+ * duruyordu (31 Ekim, WaitLine) ve üstteki şerit DÜNKÜ seansı baştan sona
+ * dolu gösteriyordu. Artık kesitler `hero-timeline.ts`ten geliyor: şerit
+ * hep sayacın gittiği seansı tam gösterir, öncesindeki bekleme (kapanış
+ * sonrası, gece, hafta sonu, tatil) solda sabit enli, taralı bir "gece"
+ * kesiti; "şimdi" imi hangi kesitteyse orada, şimdi ile sayacın hedefi
+ * arası çerçeveli ("kalan"). Sayaç kalanı rakamla, şerit aynı aralığı
+ * yerle söylüyor — iki çizgi değil, bir çizgi. WaitLine ve CSS'i silindi.
+ *
+ * Geometri markanın ağız çubuğu: 10 piksel boy (8'di; tek şerit kaldı,
+ * bir kademe kalınlaştı), yarıçap boyun yarısı. Seansın kendi saat ekseni
+ * 04:00–20:00 ET (erken kapanışta 17:00), yani seans içinde endeks
+ * kartlarındaki kıvılcım çizgileriyle AYNI eksen (`sessionDomain`). Ön
+ * seans ve kapanış sonrası çukur tonda, asıl seans mavinin %30'u, geçen
+ * kısım düz mavi; gece taralı.
  *
  * "Şimdi" dakikada bir ilerliyor (600 ms, marka eğrisi); azaltılmış
  * harekette geçiş yok. Olay işaretleri gün akışının kendi fotoğrafından
- * (`day-flow-store`) ve yalnızca eksenin anlattığı günse: gece yarısından
- * sonra şerit dünkü seansı anlatırken akış bugünün takvimine geçmiş
- * olabilir. Telefonda işaret düğmesi yok, çentik var — 350 piksele
- * sıkışmış rozetler gün akışında bir kez denenip kaldırılmıştı.
+ * (`day-flow-store`) ve yalnızca şeridin gösterdiği günse — gece kesiti
+ * geldiğinden beri kapalı piyasada da çıkabiliyorlar: şerit artık sıradaki
+ * seansı gösteriyor, akış da çoğu zaman o günün takvimi. Telefonda işaret
+ * düğmesi yok, çentik var — 350 piksele sıkışmış rozetler gün akışında bir
+ * kez denenip kaldırılmıştı.
  */
 export function SessionRail({
-  domain,
+  segments,
+  nightShare,
   openAt,
   closeAt,
+  sessionStart,
   day,
-  minutes,
   live,
   target,
   initialNowMs,
   zone,
   labels,
-  wait,
 }: {
-  /** Piyasa kapalıyken (gece, hafta sonu, tatil) bekleme çizgisi; açıkken yok. */
-  wait?: SessionRailWait | null;
-  domain: [number, number];
+  /** Sıralı, bitişik kesitler (unix saniye) — `heroTimeline`. */
+  segments: RailSegment[];
+  /** Gece kesitinin şeritteki payı (0–1). */
+  nightShare: number;
   openAt: number;
   closeAt: number;
+  /** Gösterilen seansın ön seans başı (gece ile seansın sınırı). */
+  sessionStart: number;
+  /** Gösterilen seansın ET günü. */
   day: string;
-  minutes: [number, number];
   /** Seans (ön, asıl ya da sonrası) sürüyor mu — nabız yalnızca o zaman. */
   live: boolean;
-  /** Sayacın saydığı zil: kapalıyken açılış, seans içinde kapanış. */
+  /** Sayacın saydığı zil: seans içinde kapanış, öteki her an açılış. */
   target: "open" | "close";
   initialNowMs: number;
   /** Okuyucunun saat dilimi — olay rozetindeki saat onunla yazılır. */
@@ -161,13 +163,21 @@ export function SessionRail({
     return () => observer.disconnect();
   }, [axis]);
 
-  const span = domain[1] - domain[0];
-  const at = (seconds: number) => Math.max(0, Math.min(1, (seconds - domain[0]) / span));
-  const nowFraction = at(nowMs / 1000);
+  const first = segments[0]!.from;
+  const lastTo = segments[segments.length - 1]!.to;
+  const at = (seconds: number) => railPosition(segments, nightShare, seconds);
+  const nowSeconds = nowMs / 1000;
+  const nowFraction = at(nowSeconds);
+  const showNow = nowSeconds >= first && nowSeconds <= lastTo;
   const open = at(openAt);
   const close = at(closeAt);
+  const targetAt = target === "open" ? openAt : closeAt;
+  const hasNight = segments.some((segment) => segment.kind === "night");
+  const sessionX = at(sessionStart);
 
-  /* Aynı dakikadaki olaylar TEK işaret: numara ilkinin, "+n" kalanların. */
+  /* Aynı dakikadaki olaylar TEK işaret: numara ilkinin, "+n" kalanların.
+     Yer şeridin kesitlerinden (`railPosition`); seansın dışındaki saat
+     seansın ucuna yapışır. */
   const groups = useMemo(() => {
     if (!snapshot || snapshot.dateEt !== day) return [];
     const byTime = new Map<string, { id: string; index: number; title: string; released: boolean }[]>();
@@ -178,13 +188,13 @@ export function SessionRail({
       byTime.set(event.timeEt, list);
     });
     return [...byTime.entries()]
-      .map(([time, events]) => ({
-        time,
-        events,
-        at: Math.max(0, Math.min(1, (minutesOf(time) - minutes[0]) / (minutes[1] - minutes[0]))),
-      }))
+      .map(([time, events]) => {
+        const seconds = etDateTimeToUtc(day, time).getTime() / 1000;
+        const clamped = Math.max(sessionStart, Math.min(lastTo, seconds));
+        return { time, events, at: railPosition(segments, nightShare, clamped) };
+      })
       .sort((a, b) => a.at - b.at);
-  }, [snapshot, day, minutes]);
+  }, [snapshot, day, segments, nightShare, sessionStart, lastTo]);
   const xs = useMemo(
     () =>
       spread(
@@ -208,14 +218,24 @@ export function SessionRail({
 
   /* SAAT CETVELİ (26 Eylül). Şerit düz bir çubuktu; saat ekseni olduğu
      yalnızca iki uçtaki saatten anlaşılıyordu. Altında her tam saatte ince
-     bir çentik, eksenin başından itibaren dört saatte bir uzun çentik —
+     bir çentik, seansın başından itibaren dört saatte bir uzun çentik —
      şerit bir saat ölçeği gibi okunuyor. Tam saat ET'de hesaplanıyor; TR
      ile fark tam saat olduğu için çentikler okuyucunun saatinde de tam
-     saate düşüyor. */
+     saate düşüyor. Gece kesitinde cetvel YOK (2 Aralık 2026): orada ölçek
+     sıkıştırılmış, çentik yalan söylerdi; kesit taralı. */
   const hours: { at: number; major: boolean }[] = [];
-  for (let s = Math.ceil(domain[0] / 3600) * 3600; s <= domain[1]; s += 3600) {
-    hours.push({ at: at(s), major: Math.round((s - domain[0]) / 3600) % 4 === 0 });
+  const seen = new Set<number>();
+  for (const segment of segments) {
+    if (segment.kind === "night") continue;
+    for (let s = Math.ceil(segment.from / 3600) * 3600; s <= segment.to; s += 3600) {
+      if (seen.has(s)) continue;
+      seen.add(s);
+      hours.push({ at: at(s), major: Math.round((s - sessionStart) / 3600) % 4 === 0 });
+    }
   }
+  /* "KALAN" ÇERÇEVESİ (2 Aralık 2026): şimdi ile sayacın hedefi arası.
+     Sayacın rakamları bu aralığın uzunluğu; çerçeve onun şeritteki yeri. */
+  const remaining = showNow && nowSeconds < targetAt ? { from: nowFraction, to: at(targetAt) } : null;
 
   return (
     <div className={styles.rail} role="group" aria-label={labels.name}>
@@ -225,54 +245,86 @@ export function SessionRail({
           anlamını tahmin etmek zorundaydı. Adlar çentiğin tam üstünde,
           sayacın saydığı zil koyu. Saatler okuyucunun saatiyle. */}
       <div className={styles.bells} aria-hidden="true">
-        <span className={`${styles.bellLabel} ${styles.mark}`} data-target={target === "open" || undefined} style={markAt(open, { left: pct(open) })}>
+        <span data-label className={`${styles.bellLabel} ${styles.mark}`} data-target={target === "open" || undefined} style={markAt(open, { left: pct(open) })}>
           {labels.open}
         </span>
-        <span className={`${styles.bellLabel} ${styles.mark}`} data-target={target === "close" || undefined} style={markAt(close, { left: pct(close) })}>
+        <span data-label className={`${styles.bellLabel} ${styles.mark}`} data-target={target === "close" || undefined} style={markAt(close, { left: pct(close) })}>
           {labels.close}
         </span>
-        {/* BANT ADLARI — ön seans sola, akşam sağa yaslı (zil adlarıyla
-            çakışmasın diye), seans kendi bandının ortasında. Telefonda
-            gizli: 350 pikselde zil adlarının üstüne biniyorlar (CSS). */}
-        {labels.bands && (
-          <>
-            <span className={`${styles.bandLabel} ${styles.mark}`} style={markAt(0, { left: "0" })}>{labels.bands.pre}</span>
-            <span className={`${styles.bandLabel} ${styles.mark}`} data-center style={markAt((open + close) / 2, { left: pct((open + close) / 2) })}>{labels.bands.regular}</span>
-            <span className={`${styles.bandLabel} ${styles.mark}`} style={markAt(1, { right: "0" })}>{labels.bands.after}</span>
-          </>
-        )}
+        {/* BANT ADLARI — ön seans kendi bandının başına, akşam sağa yaslı
+            (zil adlarıyla çakışmasın diye), seans bandının ortasında; gece
+            kesitinin adı kesitin başına yaslı (dar şeritte de görünür;
+            ortalanınca 390'da kesitin 64 pikseline sığmıyordu). Dar
+            şeritte öteki bant adları gizli:
+            350 pikselde zil adlarının üstüne biniyorlar (CSS). Kapanış
+            sonrasında bugünün akşam bandı adsız — "şimdi" orada, seans
+            çipi zaten söylüyor. GECE VARKEN AKŞAM BANDI ADSIZ (2 Aralık 2026): seans
+            şeridin %80'ine sıkışınca "Akşam Seansı" 1440'ta ve 1024'te
+            "Kapanış 00:00" adının üstüne biniyordu (ölçüldü); yarının akşam
+            seansı o anın sorusu değil. */}
+        {segments.map((segment, index) => {
+          const name = segment.kind === "night" ? labels.night : labels.bands?.[segment.kind];
+          if (!name) return null;
+          if (segment.kind === "after" && (index !== segments.length - 1 || hasNight)) return null;
+          const from = at(segment.from);
+          const to = at(segment.to);
+          const align = segment.kind === "pre" || segment.kind === "night" ? "start" : segment.kind === "after" ? "end" : "center";
+          const x = align === "start" ? from : align === "end" ? to : (from + to) / 2;
+          return (
+            <span
+              key={`label-${segment.kind}-${index}`}
+              data-label
+              className={`${styles.bandLabel} ${styles.mark}`}
+              data-align={align}
+              data-kind={segment.kind}
+              style={markAt(x, align === "end" ? { right: pct(1 - x) } : { left: pct(x) })}
+            >
+              {name}
+            </span>
+          );
+        })}
       </div>
       <div ref={setAxis} className={styles.axis}>
-        {/* Üç bant, her biri kendi dolgusuyla: ön seans ve kapanış sonrası
+        {/* Kesitler, her biri kendi dolgusuyla: ön seans ve kapanış sonrası
             yarı tonda dolar, asıl seans tam mavi — endeks kartlarındaki
             kıvılcım çizgisinin açılıştan önceki yarı tonuyla aynı dil. Tek
             bir düz dolgu, akşam seansında şeridi baştan sona tek renk bir
             ilerleme çubuğuna çeviriyordu ve seansın nerede olduğu
-            okunmuyordu (1440, 17:28 NY'de ölçüldü). */}
+            okunmuyordu (1440, 17:28 NY'de ölçüldü). Gece taralı, geçen
+            kısmı sessiz mavi. */}
         <div aria-hidden="true" className={styles.track}>
-          {[
-            { key: "pre", from: 0, to: open },
-            { key: "regular", from: open, to: close },
-            { key: "after", from: close, to: 1 },
-          ].map((band) => (
-            <span
-              key={band.key}
-              className={styles.band}
-              data-band={band.key}
-              style={{ left: pct(band.from), width: pct(band.to - band.from) }}
-            >
+          {segments.map((segment, index) => {
+            const from = at(segment.from);
+            const to = at(segment.to);
+            const share =
+              segment.to > segment.from
+                ? Math.max(0, Math.min(1, (nowSeconds - segment.from) / (segment.to - segment.from)))
+                : 0;
+            return (
               <span
-                className={styles.elapsed}
-                data-still={reduced || undefined}
-                style={{
-                  transform: `scaleX(${band.to > band.from ? Math.max(0, Math.min(1, (nowFraction - band.from) / (band.to - band.from))) : 0})`,
-                }}
-              />
-            </span>
-          ))}
+                key={`${segment.kind}-${index}`}
+                className={styles.band}
+                data-band={segment.kind}
+                style={{ left: pct(from), width: pct(to - from) }}
+              >
+                <span
+                  className={styles.elapsed}
+                  data-still={reduced || undefined}
+                  style={{ transform: `scaleX(${share.toFixed(4)})` }}
+                />
+              </span>
+            );
+          })}
         </div>
-        {/* Zil çentikleri gerçek saatte; sayacın saydığı zil hangisiyse o
-            koyu (kapalıyken açılış, seans içinde kapanış). */}
+        {remaining && (
+          <span
+            aria-hidden="true"
+            className={styles.remaining}
+            data-still={reduced || undefined}
+            style={{ left: pct(remaining.from), width: pct(Math.max(0, remaining.to - remaining.from)) }}
+          />
+        )}
+        {/* Zil çentikleri gerçek saatte; sayacın saydığı zil koyu ve uzun. */}
         <span aria-hidden="true" className={`${styles.bell} ${styles.mark}`} data-target={target === "open" || undefined} style={markAt(open, { left: pct(open) })} />
         <span aria-hidden="true" className={`${styles.bell} ${styles.mark}`} data-target={target === "close" || undefined} style={markAt(close, { left: pct(close) })} />
         {hours.map((hour) => (
@@ -284,7 +336,7 @@ export function SessionRail({
             style={markAt(hour.at, { left: pct(hour.at) })}
           />
         ))}
-        {nowFraction > 0 && nowFraction < 1 && (
+        {showNow && (
           <span
             aria-hidden="true"
             className={styles.now}
@@ -307,9 +359,14 @@ export function SessionRail({
         ))}
       </div>
       <div className={styles.lane}>
-        <span className={`numeral ${styles.end} ${styles.mark}`} style={markAt(0)}>{labels.start}</span>
+        <span data-label className={`numeral ${styles.end} ${styles.mark}`} style={markAt(0)}>{labels.start}</span>
+        {labels.boundary && hasNight && (
+          <span data-label className={`numeral ${styles.end} ${styles.boundary} ${styles.mark}`} style={markAt(sessionX, { left: pct(sessionX) })}>
+            {labels.boundary}
+          </span>
+        )}
         {groups.map((group, index) => {
-          const first = group.events[0]!;
+          const firstEvent = group.events[0]!;
           const x = width > 0 ? xs[index]! : null;
           return (
             <button
@@ -318,7 +375,7 @@ export function SessionRail({
               className={`${styles.marker} ${styles.mark}`}
               data-released={group.events.some((event) => event.released) || undefined}
               style={markAt(group.at, x === null ? { left: pct(group.at) } : ({ left: `${x}px` } as unknown as Record<string, string>))}
-              onClick={() => choose(first.id)}
+              onClick={() => choose(firstEvent.id)}
               aria-label={`${labels.selectEvent}: ${group.events.map((event) => event.title).join(", ")}`}
               title={group.events.map((event) => event.title).join(", ")}
             >
@@ -327,52 +384,13 @@ export function SessionRail({
                   neyi işaret ettiği okunmuyordu. Saat eklenince rozet kendini
                   anlatıyor ("01 · 15:30" — o saatte bir olay var); numara
                   listeyle bağı koruyor, tıklamak o satıra götürüyor. */}
-              <small className="numeral">{String(first.index + 1).padStart(2, "0")}</small>
+              <small className="numeral">{String(firstEvent.index + 1).padStart(2, "0")}</small>
               <span className="numeral">{formatInZone(etDateTimeToUtc(day, group.time), zone)}</span>
               {group.events.length > 1 && <small className="numeral">+{group.events.length - 1}</small>}
             </button>
           );
         })}
-        <span className={`numeral ${styles.end} ${styles.mark}`} style={markAt(1)}>{labels.end}</span>
-      </div>
-      {wait && <WaitLine wait={wait} nowMs={nowMs} reduced={reduced} />}
-    </div>
-  );
-}
-
-/**
- * KAPANIŞTAN AÇILIŞA (31 Ekim, sahibinin isteği: "geri sayım ve seans
- * çizgisinde hareket").
- *
- * Piyasa kapalıyken şeridin "şimdi"si eksenin dışında kalıyordu: cumartesi
- * şerit cuma seansını baştan sona dolu gösteriyor, hareket eden tek şey
- * sayaçtı. Oysa sayacın saydığı aralığın kendisi bir çizgi: son kapanış
- * zilinden sıradaki açılış ziline. Şeridin altında 3 piksellik ince bir
- * oluk; geçen kısım mavi, ucunda "şimdi" noktası, iki uçta zillerin günü
- * ve saati. Sayaçla aynı hedefe (`nextOpen`) akıyor: sayaç "kalan"ı rakamla,
- * bu çizgi "ne kadarı geçti"yi oranla söylüyor.
- *
- * Hareket şeridin kuralıyla aynı: yüklemede soldan çizilir (900 ms, marka
- * eğrisi), sonra dakikada bir 600 ms'lik `scaleX` adımıyla ilerler; nabız
- * ya da döngü yok. Hareketi azaltana son kare. Oran istemcide, şeridin
- * dakikalık saatinden (`nowMs`) — sunucu HTML'i yükleme anının oranını
- * taşıyor, hidrasyonda aynı damga kullanıldığı için fark yok.
- */
-function WaitLine({ wait, nowMs, reduced }: { wait: SessionRailWait; nowMs: number; reduced: boolean }) {
-  const span = wait.to - wait.from;
-  const share = span > 0 ? Math.max(0, Math.min(1, (nowMs / 1000 - wait.from) / span)) : 0;
-  return (
-    <div className={styles.wait} role="img" aria-label={`${wait.name}: ${wait.fromLabel} → ${wait.toLabel}`}>
-      <div className={styles.waitAxis} aria-hidden="true">
-        <span className={styles.waitTrack}>
-          <span className={styles.waitFill} data-still={reduced || undefined} style={{ transform: `scaleX(${share.toFixed(4)})` }} />
-        </span>
-        <span className={styles.waitNow} data-still={reduced || undefined} style={{ left: `${(share * 100).toFixed(3)}%` }} />
-      </div>
-      <div className={styles.waitLane} aria-hidden="true">
-        <span className="numeral">{wait.fromLabel}</span>
-        <span className={styles.waitName}>{wait.name}</span>
-        <span className="numeral" data-target>{wait.toLabel}</span>
+        <span data-label className={`numeral ${styles.end} ${styles.mark}`} style={markAt(1)}>{labels.end}</span>
       </div>
     </div>
   );

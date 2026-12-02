@@ -605,10 +605,8 @@
 /* Pano künyesinin şeridi (liste başlık kartı; gerekçe teknik-analiz/page.tsx).
    Şerit üç sayının üstünde, sayıların kendi üst çizgisi kalkıyor. */
 .headGauge { display:grid; gap:10px; margin-top:16px; padding-top:14px; border-top:1px solid var(--line-soft); }
-
-.headGaugeLabel { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 12px; font-size:13px; line-height:1.3; color:var(--text-muted); }
-
-.headGaugeLabel b { font-size:14px; font-weight:700; color:var(--text-strong); }
+/* `.headGaugeLabel` kuralları 2 Aralık 2026'da silindi: başlık şeridi tek
+   satıra indi (TechnicalPulse.module.css → "KOMPAKT KAPAK"). */
 
 .headGauge + .headStats { margin-top:12px; padding-top:0; border-top:0; }
 
@@ -618,10 +616,6 @@
    kendi diliminin rengi (10 × 10, uçları şeridinki gibi yuvarlak): renk
    burada sayıyı boyamıyor, şeridin anahtarı oluyor; sayıyı boyama kuralı
    (yalnız sıfırdan büyükken) aynen sürüyor. */
-.headGaugeLabel { font-size:14px; font-weight:600; }
-
-.headGaugeLabel b { font-size:15px; }
-
 .headLane { --lane-h:12px; --bar-h:12px; }
 
 .headLane > i { border:0 solid var(--premium-surface); border-inline-width:1px; }
@@ -740,4 +734,63 @@
   .board:has(input[value="hold"]:checked) .cell[data-fold][data-verdict="hold"],
   .board:has(input[value="sell"]:checked) .cell[data-fold][data-verdict="sell"] { display:block; }
   .board:has(input[name="technical-stance"]:not([value="all"]):checked) .foldHost label[for="teknik-kartlar"] { display:none; }
+}
+
+/* ---- KOMPAKT KAPAK (2 Aralık 2026): Plana Göre Fiyat ----
+   Sahibinin sözü: "çok kötü duruyor, daha kompakt, daha iyi hale
+   getirelim lütfen; böyle bir görsellik kabul edilemez". 1 Aralık düzeni
+   (yukarıda, "PLANA GÖRE FİYAT, OKUNUR") üç kattı: ad + payda satırı, 12
+   piksellik şerit, altında 32 puntoluk dört ölçü ve etiketleri — 1440'ta
+   ~150 piksel, kapağın sol kolonunu sağdan uzun ve dağınık gösteriyordu.
+   Şimdi iki satır:
+     · AD ▬▬▬ PAYDA: şerit adla paydanın arasında, aynı satırda (sağdaki
+       "Görüş Dağılımı" başlığıyla aynı kalıp). Şerit 12 → 10.
+     · DÖRT ÖLÇÜ TEK SATIR: "● 0 Bölgede" — nokta şeridin anahtarı, sayı
+       22/700 (net, display ölçüsü), etiket 14/600 yanında. Sayıyı boyama
+       kuralı aynen (yalnız sıfırdan büyükken). Ölçüler satıra yayılır
+       (`space-between`), uçları şeridin uçlarıyla aynı hatta.
+   Kap (`.planBlock`) kendi enini sorar: < 520'de ölçüler ikiye iki, < 360'ta
+   şerit kendi satırına iner (telefon). Hairline artık kabın üstünde, bir kez.
+   Ölçüm TechnicalPulse.module.css → "ÖLÇÜM (2 Aralık 2026)". */
+.planBlock { container:plan-block / inline-size; display:grid; gap:12px; margin-top:16px; padding-top:16px; border-top:1px solid var(--line-soft); }
+
+.planBlock > .headGauge { display:grid; grid-template-columns:max-content minmax(48px,1fr) max-content; align-items:center; gap:6px 14px; margin:0; padding:0; border:0; }
+
+.headGaugeTitle { grid-row:1; grid-column:1; color:var(--text-strong); font-size:15px; font-weight:700; line-height:1.3; white-space:nowrap; }
+
+.planBlock .headLane { grid-row:1; grid-column:2; --lane-h:10px; --bar-h:10px; }
+
+.headGaugeCount { grid-row:1; grid-column:3; color:var(--text-muted); font-size:14px; font-weight:600; line-height:1.3; white-space:nowrap; }
+
+.planBlock > .headStats { display:grid; grid-template-columns:repeat(4, max-content); justify-content:space-between; gap:8px 16px; margin:0; padding:0; border:0; }
+
+.planBlock > .headStats > div { flex-direction:row; align-items:baseline; justify-content:flex-start; gap:7px; padding:0; border:0; }
+
+.planBlock > .headStats > div::before { content:""; order:0; align-self:center; width:9px; height:9px; flex:none; border-radius:999px; background:var(--line-soft); box-shadow:inset 0 0 0 1px var(--line); }
+
+.planBlock > .headStats > [data-key="up"]::before { background:var(--up); box-shadow:none; }
+
+.planBlock > .headStats > [data-key="near"]::before { background:var(--bar-soft); box-shadow:none; }
+
+.planBlock > .headStats > [data-key="down"]::before { background:var(--down); box-shadow:none; }
+
+.planBlock > .headStats dd { order:1; font-size:22px; line-height:1; }
+
+.planBlock > .headStats dt { order:2; display:block; font-size:14px; white-space:nowrap; }
+
+.planBlock > .headStats dt::before { display:none; }
+
+@container plan-block (max-width:519px) {
+  .planBlock > .headStats { grid-template-columns:repeat(2, minmax(0, max-content)); justify-content:start; column-gap:28px; }
+}
+
+@container plan-block (max-width:359px) {
+  .planBlock .headLane { grid-row:2; grid-column:1 / -1; }
+  .planBlock > .headStats { grid-template-columns:repeat(2, minmax(0, 1fr)); column-gap:12px; }
+  .planBlock > .headStats dd { font-size:18px; }
+  .planBlock > .headStats dt { font-size:13px; }
+}
+
+@media (max-width:767px) {
+  .planBlock { gap:10px; margin-top:14px; padding-top:12px; }
 }

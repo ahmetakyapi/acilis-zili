@@ -220,12 +220,20 @@ export default async function TechnicalPage() {
             tonu). Dördüncü sayı "Bölgeden Uzak" = plan − üçü (`summary`ten
             türer, yeni veri yok); toplam başlıktaki "n Alım Planı". Şerit
             8 → 12 piksel (satırın kahramanı, arayuz.md → kalın şerit). */}
-        {board.length > 0 && latest && summary.plans > 0 && (
+        {/* 2 Aralık 2026 (sahibinin sözü: "daha kompakt, daha iyi hale
+            getirelim"): ad, şerit ve payda TEK SATIR ("Plana Göre Fiyat ▬▬▬
+            4 Alım Planı"), dört ölçü altında tek satır ("● 0 Bölgede"). İkisi
+            bir kabın (`.planBlock`) içinde: dar kolonda ölçüler ikiye ikiye
+            iner, telefonda şerit kendi satırına. Sağdaki "Görüş Dağılımı"
+            başlığıyla aynı kalıp: ad, şerit, sayı. Sayılar ve kural aynı
+            (`summary`); ölçüm TechnicalDirectory.module.css → "KOMPAKT
+            KAPAK". */}
+        {board.length > 0 && latest && (
+        <div className={styles.planBlock}>
+        {summary.plans > 0 && (
           <div className={styles.headGauge}>
-            <p className={styles.headGaugeLabel}>
-              <b>{t.technical.proximityLabel}</b>
-              <span className="numeral">{t.technicalVisuals.plansCount.replace("{n}", String(summary.plans))}</span>
-            </p>
+            <b className={styles.headGaugeTitle}>{t.technical.proximityLabel}</b>
+            <span className={`numeral ${styles.headGaugeCount}`}>{t.technicalVisuals.plansCount.replace("{n}", String(summary.plans))}</span>
             <span className={`value-lane ${styles.headLane}`} data-draw aria-hidden>
               {proximity.inZone > 0 && (
                 <i className="value-bar bar-fill" data-tone="up" style={{ left: 0, width: `${(proximity.inZone / summary.plans) * 100}%` }} />
@@ -239,7 +247,6 @@ export default async function TechnicalPage() {
             </span>
           </div>
         )}
-        {board.length > 0 && latest && (
           <dl className={styles.headStats} aria-label={t.technical.proximityLabel}>
             <div data-tone={proximity.inZone > 0 ? "up" : undefined} data-key="up">
               <dt>{t.technical.proximityInZone}</dt>
@@ -260,6 +267,7 @@ export default async function TechnicalPage() {
               </div>
             )}
           </dl>
+        </div>
         )}
       </DirectoryHeader>
 

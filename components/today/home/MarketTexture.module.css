@@ -523,3 +523,33 @@ a.extreme:active { transform:scale(.992); }
                            sektör satırları `SectorFill` ile 9–10 açık
    Yatay taşma 0, kırpılan metin 0, 12 pikselin altında yazı 0, 390/360'ta
    44'ten küçük dokunma hedefi 0 (olc.mjs; misafir, OTURUM=1, OTURUM=bos). */
+
+
+/* ==========================================================================
+   KOMPAKT BANT (2 Aralık 2026; sahibinin sözü: "bir tık daha kompakt
+   yapabiliriz"). 1440'ta bant ~1.150 piksel tutuyordu: sektör karoları tema
+   kolonunun boyuna gerilip ~200 piksele çıkıyor, tema kolonu da 52'lik
+   logolar ve iki satırlık "Diğer Temalar" karolarıyla uzuyordu.
+   · Sektör ızgarası 3 × 4 kalır (4 × 3 denendi, adlar kırıldı); kolonun
+     boyu tema kolonundan gelir.
+   · Uç tema kartı sıkı: başlık 22 → 19, iç pay 16; logolar 52'de kalır
+     (sahibinin sözü: "logolar falan güzel duruyor").
+   · Diğer Temalar karosu sıkı (dolgu 6, aralık 6); ad üstte, medyan altta
+     kalır (yan yana denendi: 1440'ta dört sütunda adlar iki satıra kırıldı).
+   ========================================================================== */
+/* 4 × 3 denendi ve geri alındı (2 Aralık, ölçüldü 1440): 214 piksellik
+   karoda "Temel Tüketim", "İsteğe Bağlı Tüketim" iki-üç satıra kırılıyor,
+   "Gayrimenkul" karodan taşıyordu. Izgara 3 × 4 kalır; karo boyunu tema
+   kolonu belirler, o kolon aşağıda kısaldı. */
+@media (min-width:1280px) {
+  .tile { gap:8px; padding:13px 13px 12px; }
+  .tilePct { font-size:23px; }
+}
+@media (min-width:1024px) {
+  .extreme { gap:10px; padding:15px 16px 14px; }
+  .extreme::after { left:16px; right:16px; }
+  .extremeTitle { font-size:19px; }
+  .memberLogo { margin-bottom:4px; }
+  .others { gap:6px; margin-top:2px; }
+  .otherTile { gap:1px; min-height:44px; padding:6px 12px; }
+}

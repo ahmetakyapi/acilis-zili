@@ -100,3 +100,46 @@
   .track[data-variant="latest"] .time { font-size:15px; }
   .track[data-variant="latest"] .slot { font-size:13px; }
 }
+
+/* KOMPAKT ŞERİT (2 Aralık 2026; sahibinin sözü: "çok kötü duruyor, daha
+   kompakt, daha iyi hale getirelim lütfen"). Dizin kapağında şerit ~190
+   piksel tutuyordu (1440): saat 20/700, nöbet adı, NY saati ve en altta
+   "Son Yayın" / "Sıradaki" hapları ayrı bir satırda. Şimdi:
+     · HAP RAYIN ÜSTÜNDE, NOKTANIN YANINDA: rayın çizgisini kendi zeminiyle
+       örtüyor (kapak yüzeyi `--premium-surface`), yani "● Son Yayın - - ○
+       Sıradaki" tek satır okunuyor; alttaki hap satırı kalktı.
+     · Saat 20 → 17/700 (yine kolonun ikinci büyük puntosu), nöbet adı
+       15 → 14/600, NY saati ikincil (12,5/600, soluk).
+   Hap yalnız düğüm sığdırınca rayda: şerit bir kap ve < 440'ta (düğüm
+   < 110; 768'de kolon ~346) hap eski yerinde, düğümün dibinde kalıyor —
+   rayda dursa komşu düğümün noktasını örterdi. Detay kapağı (`current`)
+   değişmedi. Ölçüm TechnicalPulse.module.css → "ÖLÇÜM (2 Aralık 2026)". */
+.track[data-variant="latest"] { container:edition-track / inline-size; gap:10px; }
+@media (min-width: 480px) {
+  .track[data-variant="latest"] .node { gap:1px; padding-top:26px; }
+  .track[data-variant="latest"] .time { font-size:17px; }
+  .track[data-variant="latest"] .slot { font-size:14px; }
+}
+/* Dar şeritte (telefon, 768'in sol kolonu) hap rayın ÜSTÜNDE, noktanın
+   hizasında: düğüm 72–85 piksel, hap noktanın yanına sığmıyor. Eskiden
+   düğümün dibindeydi ve "13 Kas" satırlı düğümde bir satır daha aşağı
+   düşüyordu (iki hap iki ayrı hatta, 390'da şerit ~280 piksel). Hapın
+   satırı (22) rayın üstüne açılıyor; mevcut noktanın halkası (4) hapın
+   altında kalıyor. */
+@container edition-track (max-width:439px) {
+  .track[data-variant="latest"] .node { padding-top:52px; }
+  .track[data-variant="latest"] .dot { top:30px; }
+  .track[data-variant="latest"] .node[data-state="current"] .dot { top:28px; }
+  .track[data-variant="latest"] .node::after { top:34.5px; }
+  .track[data-variant="latest"] .node[data-segment="gap"]::after { top:35px; }
+  .track[data-variant="latest"] .tag { position:absolute; top:0; left:0; margin:0; line-height:20px; padding-block:0; }
+  /* Son düğümün hapı düğümün SAĞ ucunda: 360–390'da düğüm 73–80 piksel ve
+     "Son Yayın" ile "Sıradaki" yan yana düğümlerde aralıksız değiyordu
+     (ölçüldü: 253 | 253). Sağa yaslanınca arada 8 piksel. */
+  .track[data-variant="latest"] .node:last-child .tag { left:auto; right:0; }
+}
+@container edition-track (min-width:440px) {
+  .track[data-variant="latest"] .tag { position:absolute; z-index:2; top:-1px; left:24px; margin:0; padding:0 8px; line-height:20px; }
+  .track[data-variant="latest"] .node[data-state="current"] .tag { background:linear-gradient(var(--primary-wash) 0 0), var(--premium-surface); }
+  .track[data-variant="latest"] .node[data-state="next"] .tag { background:var(--premium-surface); }
+}

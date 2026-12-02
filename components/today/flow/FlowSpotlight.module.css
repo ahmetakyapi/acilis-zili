@@ -68,11 +68,6 @@
 
 /* ---- Ölçüler ve dip künye ---- */
 .facts { grid-area:facts; display:flex; min-width:0; flex-direction:column; gap:14px; padding-top:14px; border-top:1px solid var(--line); }
-.foot { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 14px; margin:auto 0 0; color:var(--text-muted); font-size:13px; }
-.foot > a { display:inline-flex; align-items:center; gap:6px; min-height:44px; margin-right:-10px; padding:0 10px; border-radius:10px; color:var(--primary-ink); font-weight:600; transition:background-color 180ms var(--ease-brand); }
-.foot > a:hover { background:var(--primary-tint); }
-.foot > a svg { transition:transform 200ms var(--ease-brand); }
-.foot > a:hover svg { transform:translate(2px,-2px); }
 
 /* Ekonomik verinin değerleri — ayrıntı kartının `.results` dili: ilk ölçü
    kalın ayraçlı, gerçekleşen display sayı. Renk yalnız yönde (künyede). */
@@ -137,7 +132,6 @@
   .spot[data-others="0"] .feature { grid-template-columns:auto minmax(0,.85fr) minmax(0,1.5fr); grid-template-areas:"when who facts"; column-gap:28px; align-items:stretch; }
   .spot[data-others="0"] .who, .spot[data-others="0"] .facts { padding-top:0; padding-left:28px; border-top:0; border-left:1px solid var(--line); justify-content:center; }
   .spot[data-others="0"] .when { justify-content:center; min-width:150px; }
-  .spot[data-others="0"] .foot { margin-top:0; }
 }
 
 /* İki-üç olay, geniş kap: kart solda, yan kartlar sağda kartın boyunca. */
@@ -169,4 +163,40 @@
   .cardHead { grid-template-columns:auto minmax(0,1fr); }
   .cardTime { grid-column:2; flex-direction:row; align-items:baseline; text-align:left; }
   .cardTime small { max-width:none; }
+}
+
+
+/* ==========================================================================
+   KOMPAKT (2 Aralık 2026; sahibinin sözü: "daha kompakt olmalı; takvimde
+   gör ve kaynak bu kadar büyük olmasın, kartın üstünde, başlığın en
+   sağında olabilir"). Önce (1440, iki şirketli tek pencere CRM + SNOW):
+   kart ~490 piksel; kaynak ve "Takvimde Gör" dipte ayrı bir satır, şirket
+   satırlarının ölçüleri 24 puntoyla kartın iki ucuna yayılıyordu.
+   Şimdi künye, kaynak ve bağlantı zaman satırında (sağa yaslı, 13 punto),
+   dip satır yok; şirket satırı "logo | ad | ölçüler" sıkı (değer 19), sayaç
+   bir kademe küçük. Ölçüm dosya sonunda değil, commit mesajında.
+   ========================================================================== */
+.feature { gap:10px; padding:14px 16px; }
+/* Zaman satırı yalnız çok şirketli kartta yatay (künye + kaynak sağda);
+   tek şirketli kartta zaman sütunu dikey, kaynak sayacın altında. */
+.feature[data-multi] .when { flex-direction:row; flex-wrap:wrap; align-items:baseline; gap:4px 14px; }
+.feature:not([data-multi]) .when { align-items:flex-start; }
+.feature:not([data-multi]) .meta { margin:6px 0 0; }
+.digits b { font-size:clamp(28px,2.6vw,38px); }
+.meta { display:flex; flex-wrap:wrap; align-items:center; gap:2px 12px; margin:0 0 0 auto; color:var(--text-muted); font-size:13px; line-height:1.3; }
+.meta > a { display:inline-flex; align-items:center; gap:4px; min-height:32px; padding:0 8px; margin-right:-8px; border-radius:8px; color:var(--primary-ink); font-weight:600; transition:background-color 180ms var(--ease-brand); }
+.meta > a:hover { background:var(--primary-tint); }
+.meta > a svg { transition:transform 200ms var(--ease-brand); }
+.meta > a:hover svg { transform:translate(2px,-2px); }
+@media (pointer:coarse) { .meta > a { min-height:44px; } }
+.who { gap:6px; padding-top:10px; }
+.facts { gap:10px; padding-top:10px; }
+.memberRows > li { padding:8px 0; gap:6px 12px; }
+.memberText b { font-size:15px; }
+.memberRows.memberRows.memberRows > li > dl dt { font-size:13px; }
+.memberRows.memberRows.memberRows > li > dl dd b { font-size:19px; }
+@container (min-width:600px) {
+  .feature { padding:16px 20px; }
+  .memberRows > li { grid-template-columns:auto minmax(0,180px) minmax(0,1fr); }
+  .memberRows.memberRows.memberRows > li > dl { grid-auto-columns:minmax(0,max-content); column-gap:32px; }
 }

@@ -346,9 +346,6 @@ const tr = {
        bandın kendisinin ne olduğunu söyleyen bir şey yoktu. */
     marketHours: "Piyasa Saatleri",
     noEvents: "Bugün planlanmış veri açıklaması yok",
-    /* Kapalı piyasada şeridin altındaki bekleme çizgisi (SessionRail →
-       "KAPANIŞTAN AÇILIŞA"). */
-    waitName: "Kapanıştan Açılışa",
   },
 
   today: {

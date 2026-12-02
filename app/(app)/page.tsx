@@ -12,7 +12,7 @@ import { BellLedger } from "@/components/today/BellLedger";
 import { SessionRefresh } from "@/components/today/SessionRefresh";
 import { LiveClock } from "@/components/today/LiveClock";
 import { SessionRail } from "@/components/today/SessionRail";
-import { sessionDomain } from "@/components/today/index-feed";
+import { heroTimeline } from "@/components/today/hero-timeline";
 import { Panel, PanelHeader, PanelLink, Skeleton, PanelSkeleton } from "@/components/ui/primitives";
 import { getStatus } from "@/lib/data";
 import { displayZone, formatInZone, nextZoneMidnight, zoneTag } from "@/lib/session-clock";
@@ -136,36 +136,35 @@ export default async function TodayPage() {
   const dayMonthFormat = new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-US", {
     timeZone: readerZone, day: "numeric", month: "long",
   });
-  /* Kahramanın şeridi ile endeks kartlarının kıvılcım çizgileri AYNI
-     ekseni okuyor — `sessionDomain`, gerekçe index-feed.ts'te. */
-  const rail = sessionDomain(status);
+  /* Kahramanın şeridi ile endeks kartlarının kıvılcım çizgileri seans
+     içinde AYNI ekseni okuyor — `sessionDomain`, gerekçe index-feed.ts'te.
+     TEK ZAMAN ÇİZELGESİ (2 Aralık 2026, sahibinin sözü: "2 tane timeline
+     niye var"): şeridin kesitleri artık `heroTimeline`dan — şerit hep
+     sayacın gittiği seansı gösterir, öncesindeki bekleme solda sıkıştırılmış
+     "gece" kesiti. 31 Ekim'den beri kapalı piyasada şeridin altında duran
+     ikinci çizgi ("Kapanıştan Açılışa", WaitLine) bu kesite katıldı;
+     gerekçe hero-timeline.ts. Gece varsa sol uç gün adıyla ("Cmt 04:00"):
+     hafta sonu ve tatilde iki zil arasında günler var. */
+  const timeline = heroTimeline(status, nowMs);
   const tags = zoneTag(locale);
   /* `text-read`: punto modülde (14px) ama genel `main h2` mürekkebi boyu
      sınıftan okuyor; sınıfsız başlık geniş degradeyi alıyordu ve açık ucu
      14 pikselde AA'nın altında (globals.css notu). */
   const indexHeading = <h2 id="hero-indices" className="text-read">{t.today.indices}</h2>;
-  /* KAPANIŞTAN AÇILIŞA (31 Ekim): piyasa kapalıyken şeridin altında son
-     kapanıştan sıradaki açılışa akan çizgi — gerekçe SessionRail.tsx →
-     WaitLine. Uçlar okuyucunun saatiyle ve gün adıyla ("Cum 23:00"):
-     hafta sonu ve tatilde iki zil arasında günler var. Son kapanış şeridin
-     anlattığı seansın kapanışı (`rail.closeAt`, yarım günde erken). */
   const weekdayShort = new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-US", {
     timeZone: readerZone, weekday: "short",
   });
-  const bellAt = (seconds: number) => {
-    const at = new Date(seconds * 1000);
-    return `${weekdayShort.format(at)} ${formatInZone(at, readerZone)}`;
-  };
-  const railWait =
-    status.session === "closed" && rail.closeAt * 1000 <= nowMs
-      ? {
-          from: rail.closeAt,
-          to: Math.round(status.nextOpen.getTime() / 1000),
-          fromLabel: `${t.dayRail.closeShort} · ${bellAt(rail.closeAt)}`,
-          toLabel: `${t.dayRail.openShort} · ${bellAt(Math.round(status.nextOpen.getTime() / 1000))}`,
-          name: t.dayRail.waitName,
-        }
-      : null;
+  const railTime = (seconds: number) => formatInZone(new Date(seconds * 1000), readerZone);
+  const railFirst = timeline.segments[0]!.from;
+  const railLast = timeline.segments[timeline.segments.length - 1]!.to;
+  const nightName = timeline.nightKind
+    ? {
+        closed: t.market.closed,
+        weekend: t.market.weekend,
+        holiday: t.market.holiday,
+        overnight: t.market.overnight,
+      }[timeline.nightKind]
+    : undefined;
   const flowHeadingOf = (title: string, note: string) => (
     <div className={styles.sectionHeading}>
       <h2>{title}</h2>
@@ -327,24 +326,28 @@ export default async function TodayPage() {
                 />
               </div>
               <SessionRail
-                domain={rail.domain}
-                openAt={rail.openAt}
-                closeAt={rail.closeAt}
-                day={rail.day}
-                minutes={rail.minutes}
+                segments={timeline.segments}
+                nightShare={timeline.nightShare}
+                openAt={timeline.openAt}
+                closeAt={timeline.closeAt}
+                sessionStart={timeline.sessionStart}
+                day={timeline.day}
                 live={status.session !== "closed"}
-                target={trading ? "close" : "open"}
+                target={timeline.target}
                 initialNowMs={nowMs}
                 zone={readerZone}
-                wait={railWait}
                 labels={{
                   name: t.dayRail.marketHours,
                   bands: { pre: t.chart.sessionPre, regular: t.chart.sessionRegular, after: t.chart.sessionAfter },
-                  open: `${t.dayRail.openShort} ${formatInZone(new Date(rail.openAt * 1000), readerZone)}`,
-                  close: `${t.dayRail.closeShort} ${formatInZone(new Date(rail.closeAt * 1000), readerZone)}`,
+                  night: nightName,
+                  open: `${t.dayRail.openShort} ${railTime(timeline.openAt)}`,
+                  close: `${t.dayRail.closeShort} ${railTime(timeline.closeAt)}`,
                   selectEvent: t.dayFlow.selectEvent,
-                  start: formatInZone(new Date(rail.domain[0] * 1000), readerZone),
-                  end: `${formatInZone(new Date(rail.domain[1] * 1000), readerZone)} ${tags.primary}`,
+                  start: timeline.nightShare > 0
+                    ? `${weekdayShort.format(new Date(railFirst * 1000))} ${railTime(railFirst)}`
+                    : railTime(railFirst),
+                  boundary: timeline.nightShare > 0 ? railTime(timeline.sessionStart) : undefined,
+                  end: `${railTime(railLast)} ${tags.primary}`,
                 }}
               />
               {/* TABLETTE KÜNYE BURADA. 768–1023'te kolon endeks destesinin
