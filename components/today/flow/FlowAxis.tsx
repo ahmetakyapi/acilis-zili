@@ -207,7 +207,14 @@ export function FlowAxis({ events, domain, offsets, tags, labels, railLabels, no
   const sequence: Entry["node"][] = [...entries.map((entry) => entry.node), ...events.filter((event) => !event.timeEt)];
 
   return (
-    <div className={styles.gauge} data-density={density}>
+    /* TEK ŞERİT (2 Aralık 2026; sahibinin sorusu: "burada 2 tane şeridin
+       olması normal mi"). Öne çıkan düzende (`spotlit`, ≤ 3 olay) seans
+       ekseni basılmaz: kahramanın şeridi (SessionRail) aynı 12:00–04:00
+       ölçeğini ve "şimdi" imini zaten taşıyor, olayların saati öne çıkan
+       kartta yazıyor. Liste yalnız açılan olayın ayrıntısı için kalır
+       (yan karta basınca); bayraklar, bantlar, cetvel gizli. Çok olaylı
+       günde eksen günün haritasıdır, aynen durur. */
+    <div className={styles.gauge} data-density={density} data-spotlit={spotlit || undefined}>
       <div
         ref={axisRef}
         className={styles.axis}
