@@ -1,28 +1,61 @@
-/* Sayfa altı (1 Aralık 2026). Gerekçe SiteFooter.tsx başında.
-   Derinlik tonla: künye kartı `--premium-surface` + kenar, sayfa zemininde
-   dizin; gölge yok, degrade yok (marka adının `display-ink`i hariç — kısa
-   display başlık, arayuz.md → Degrade). Ölçüm `.top` yorumunda. */
+/* Sayfa altı (1 Aralık 2026; 2 Aralık'ta tek banda döndü). Gerekçe
+   SiteFooter.tsx başında.
+   Derinlik tonla: bandın tamamı `--premium-surface` + üstten ışıklı kenar
+   (`--edge-*`), takip öbeği bandın içinde `--surface-sunken`; gölge yok,
+   degrade yok (marka adının `display-ink`i ve birincil buton hariç — kısa
+   display başlık ve birincil eylem, arayuz.md → Degrade). */
 
-.footer {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  padding-top: 2rem;
-  border-top: 1px solid var(--line);
-}
-
-/* ÖLÇÜM (1 Aralık 2026; sahte sağlayıcı, / ve /piyasalar; 390, 768,
+/* ESKİ ÖLÇÜM (1 Aralık 2026; sahte sağlayıcı, / ve /piyasalar; 390, 768,
    1024, 1280, 1440; iki tema, misafir ve oturumlu): künye kartı ile
    dizinin dip farkı 1440'ta ~210 → 0 piksel (kart satırda gerilir, yasal
    uyarı `margin-top: auto`); alt bilgi boyu /piyasalar 1440'ta 435, 768'de
    625 (kart yatay), 390'da 528; yatay taşma 0; 390'da < 44 hedef 0 (önce
    yasal satır sarıp üst üste biniyordu). 768'de fareyle dizin satırı 30,
-   dokunmatikte (`pointer: coarse`) 44. */
-.top {
-  display: grid;
-  gap: 2rem;
+   dokunmatikte (`pointer: coarse`) 44.
+
+   2 ARALIK ÖLÇÜMÜ (sahte sağlayıcı, posta açık; / ve /piyasalar; 1440,
+   1280, 1024, 768, 390; iki tema, deviceScaleFactor 2): marka bloğunun
+   son çocuğu ile dizinin son satırının dip farkı 1440'ta ~115 → 0,
+   1280'de 0, 1024'te −40 → −4 (ilk tur → `.link` 36); üst hat farkı her
+   geniş kırılımda 0 (marka cetveli = sütun başlığı cetveli). Alt bilgi boyu
+   1440'ta 576 → 462, 1024'te 618 → 495, 768'de 744 → 633 (ilk turda 702;
+   tanıtımın altındaki ~150 piksellik boşluk kalktı), 390'da 682 → 617.
+   Yatay taşma 0, kutudan taşan 0, kırpılan 0, 390'da < 44 hedef 0,
+   konsol hatası 0. Posta kapalıyken (`data-bare`) 1440'ta marka bloğu
+   dizinden 113 piksel kısa biter — bilinçli: tek çipi dibe itmek bloğun
+   ortasında boşluk açıyordu. */
+
+/* ---- Bant ----
+   Alt bilginin bütünü tek yüzey. Yarıçap `--radius-feature`: sayfanın
+   dibindeki tek "öne çıkan yüzey", panellerden bir basamak yumuşak. İç pay
+   `--panel-inset` (17 / 21) üzerine kurulu, geniş ekranda 28. */
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  padding: 1.5rem var(--panel-inset, 17px) 0.5rem;
+  border: 1px solid;
+  border-color: var(--edge-top) var(--edge-side) var(--edge-bottom);
+  border-radius: var(--radius-feature);
+  background: var(--premium-surface);
 }
 
+@media (min-width: 1024px) {
+  .footer {
+    gap: 2rem;
+    padding: 1.75rem 1.75rem 0.5rem;
+  }
+}
+
+.top {
+  display: grid;
+  gap: 1.75rem;
+}
+
+/* 1024–1279: dizinin Piyasa sütunu iki alt sütun taşıyor; 4/8 bölünmesi
+   en uzun etiketi ("Ünlü Yatırımcılar") tek satırda tutuyor. ≥ 1280'de
+   marka bloğu 5/7 alır: tanıtım cümlesi iki satıra iner, takip öbeği
+   sığar ve iki bloğun dibi aynı hatta buluşur. */
 @media (min-width: 1024px) {
   .top {
     grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
@@ -30,15 +63,31 @@
   }
 }
 
-/* ---- Künye kartı ---- */
+@media (min-width: 1280px) {
+  .top {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 3.5rem;
+  }
+}
+
+/* ---- Başlık cetveli ----
+   Marka satırı ve üç sütun başlığı aynı kutu: 44 yükseklik, altında aynı
+   saç teli. İki blok aynı üst hattan başladığı için cetvel bandın boyunca
+   tek çizgi gibi okunur (2 Aralık). */
+.rule {
+  display: flex;
+  min-height: 3.25rem;
+  align-items: center;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+/* ---- Marka bloğu ---- */
 .brand {
   display: flex;
+  min-width: 0;
   flex-direction: column;
   gap: 1rem;
-  padding: 1.375rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-panel);
-  background: var(--premium-surface);
 }
 
 .brandLink {
@@ -56,48 +105,78 @@
 }
 
 .blurb {
-  max-width: 44ch;
+  max-width: 46ch;
   color: var(--text-body);
   font-size: var(--text-read);
   line-height: 1.6;
 }
 
-.digest {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--line-soft);
-}
-
-.digestCta {
-  display: inline-flex;
-  width: fit-content;
-  min-height: 2.75rem;
-  align-items: center;
-  gap: 0.375rem;
-  color: var(--primary-ink);
-  font-size: var(--text-base);
-  font-weight: 600;
-}
-
-/* Takip yolları: etiket çipi ölçüsünde (arayuz.md → Ortak ölçüler: 22/12/600
-   dolgu 8) ama dokunma için 36 yüksek; telefonda 44. */
+/* ---- Takip et öbeği ----
+   Bandın içinde bir basamak gömük karo; geniş ekranda dibi dizinin son
+   satırıyla aynı hatta (`margin-top: auto`, ızgara satırı iki bloğu eşit
+   gerer). Kenar yok: ton yeter. */
 .follow {
   display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  margin-top: auto;
+  padding: 1rem;
+  border-radius: calc(var(--radius-feature) - 8px);
+  background: var(--surface-sunken);
+}
+
+/* Posta kapalı: yalnız çipler kalır; karo ve dibe itme yok, çipler
+   tanıtımın hemen altında (gerekçe SiteFooter.tsx). */
+.follow[data-bare] {
+  margin-top: 0;
+  padding: 0;
+  background: none;
+}
+
+.follow[data-bare] .chip {
+  background: var(--surface-sunken);
+}
+
+.followText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.followActions {
+  display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.5rem;
 }
 
+.cta {
+  gap: 0.4375rem;
+}
+
+/* İç bağlantı oku 3 piksel — hareket.md'nin izinli kayması. */
+.ctaArrow {
+  transition: transform 200ms var(--ease-brand);
+}
+
+@media (hover: hover) {
+  .cta:hover .ctaArrow {
+    transform: translateX(3px);
+  }
+}
+
+/* Takip çipi: butonla aynı boy (40), dokunmatikte 44. Zemin karonun
+   üstünde bir basamak AÇIK (`--premium-surface`) — gömük karoda ikinci bir
+   gömük ton okunmuyordu. */
 .chip {
   display: inline-flex;
-  min-height: 2.25rem;
+  min-height: 2.5rem;
   align-items: center;
   gap: 0.4375rem;
-  padding: 0 0.75rem;
+  padding: 0 0.875rem;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: var(--surface-sunken);
+  background: var(--premium-surface);
   color: var(--text-strong);
   font-size: var(--text-base);
   font-weight: 600;
@@ -130,57 +209,37 @@
   }
 }
 
-/* Yasal uyarı: kartın dibine iner (kart dizinle aynı boyda gerilir). */
-.disclaimer {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: auto;
-  padding-top: 0.875rem;
-  border-top: 1px solid var(--line-soft);
-  color: var(--text-strong);
-  font-size: var(--text-base);
-  font-weight: 600;
-}
-
-.disclaimer > svg {
-  flex: none;
-  color: var(--primary-ink);
-}
-
-/* Tablet (640–1023): kart tam genişlikte tek sütundayken sağ yarısı boştu
-   (768 ekran görüntüsü: blurb 44ch, kartın 1440'lık enin ~%55'i ölü).
-   İki sütuna yatar: solda marka ve tanıtım, sağda takip yolları ve
-   yasal uyarı; pazar özeti varsa altta tam satır. */
+/* Tablet (640–1023): marka bloğu tam genişlikte iki sütun — solda cetvel
+   ve tanıtım, sağda iki satırı boydan kaplayan takip öbeği. Cetvel tam
+   satırken tanıtımın altında 768'de ~150 piksel boşluk kalıyordu (2 Aralık
+   ilk tur ölçümü); öbek sağda gerilince iki sütunun dibi buluşuyor. */
 @media (min-width: 640px) and (max-width: 1023.98px) {
   .brand {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-rows: auto 1fr;
     grid-template-areas:
-      "link follow"
-      "blurb disclaimer"
-      "digest digest";
-    column-gap: 2rem;
-    row-gap: 0.75rem;
-    align-items: center;
+      "rule follow"
+      "blurb follow";
+    column-gap: 1.75rem;
+    row-gap: 1rem;
   }
 
-  .brandLink { grid-area: link; }
+  .brand > .rule { grid-area: rule; }
   .blurb { grid-area: blurb; }
-  .digest { grid-area: digest; }
 
   .follow {
     grid-area: follow;
-    justify-content: flex-end;
-  }
-
-  .disclaimer {
-    grid-area: disclaimer;
-    justify-self: end;
-    align-self: start;
     margin-top: 0;
-    padding-top: 0;
-    border-top: 0;
+  }
+}
+
+/* 1024–1279: marka sütunu dar (4/8) ve takip öbeğinin açıklaması üç
+   satıra sarıyor; blok dizinden 40 piksel uzun kalıyordu (2 Aralık ilk
+   tur). Satır aralığı 32 → 36, blok aralığı 16 → 12: iki dip aynı hatta. */
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .brand {
+    gap: 0.75rem;
   }
 }
 
@@ -190,6 +249,12 @@
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
   gap: 1.5rem;
   align-content: start;
+}
+
+@media (min-width: 1280px) {
+  .directory {
+    gap: 2rem;
+  }
 }
 
 /* Telefonda yok — gerekçe SiteFooter.tsx (29 Kasım, sahibinin isteği). */
@@ -203,19 +268,17 @@
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.625rem;
 }
 
-/* Sütun başlığı: okunur künye (13/600 gövde mürekkebi), ikon soluk. */
+/* Sütun başlığı: küçük kart başlığı ölçüsü (14/700, arayuz.md → Ortak
+   ölçüler), güçlü mürekkep; ikon soluk. Bağlantılar gövde tonunda 15/400:
+   başlık ile satır arasında iki basamak (ağırlık + ton). */
 .head {
-  display: flex;
-  align-items: center;
   gap: 0.5rem;
-  padding-bottom: 0.625rem;
-  border-bottom: 1px solid var(--line-soft);
   color: var(--text-strong);
   font-size: var(--text-base);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .head > svg {
@@ -226,7 +289,6 @@
 .links {
   display: flex;
   flex-direction: column;
-  gap: 0.125rem;
 }
 
 .column[data-wide] .links {
@@ -234,14 +296,13 @@
   grid-auto-flow: column;
   grid-template-rows: repeat(6, auto);
   column-gap: 1.5rem;
-  row-gap: 0.125rem;
 }
 
-/* Satır 30 piksel (fare); dokunmatikte 44 — aşağıda. Geri bildirim renk,
+/* Satır 32 piksel (fare); dokunmatikte 44 — aşağıda. Geri bildirim renk,
    kayma yok (hareket.md). */
 .link {
   display: inline-flex;
-  min-height: 1.875rem;
+  min-height: 2rem;
   align-items: center;
   color: var(--text-body);
   font-size: var(--text-read);
@@ -254,26 +315,58 @@
   border-radius: var(--radius-xs);
 }
 
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .link {
+    min-height: 2.25rem;
+  }
+}
+
 @media (hover: hover) {
   .link:hover {
     color: var(--primary-ink);
   }
 }
 
-@media (pointer: coarse) {
-  .link {
-    min-height: 2.75rem;
-  }
+/* ---- Bandın dibi ----
+   Üstte saç teli; içinde güven satırı (uyarı + kaynaklar) ve yasal satır,
+   aralarında daha soluk ikinci saç teli. */
+.floor {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line);
 }
 
-/* ---- Veri kaynakları ---- */
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.5rem;
+  padding-block: 0.5rem;
+}
+
+.disclaimer {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-strong);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.disclaimer > svg {
+  flex: none;
+  color: var(--primary-ink);
+}
+
+/* Kaynak satırı sağa yaslanır (geniş ekranda uyarıyla aynı hatta). */
 .sources {
   display: flex;
-  width: fit-content;
   max-width: 100%;
   min-height: 2.75rem;
   align-items: center;
   gap: 0.5rem;
+  margin-left: auto;
   color: var(--text-muted);
   font-size: var(--text-small);
   line-height: 1.5;
@@ -303,7 +396,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.25rem 1.25rem;
-  padding-top: 0.75rem;
+  padding-top: 0.25rem;
   border-top: 1px solid var(--line-soft);
   color: var(--text-muted);
   font-size: var(--text-tiny);
@@ -318,7 +411,7 @@
 .legalLink,
 .sign {
   display: inline-flex;
-  min-height: 2rem;
+  min-height: 2.5rem;
   align-items: center;
   gap: 0.375rem;
   transition: color 180ms var(--ease-brand);
@@ -346,19 +439,49 @@
   margin-left: auto;
 }
 
-/* Telefon: yasal bağlantılar iki sütunlu ızgara, her hücre 44; telif ve
-   imza altta aynı satırda. */
-@media (max-width: 639.98px) {
-  .footer {
-    gap: 1rem;
+/* Dokunmatik: her hedef 44 (fareyle 32–40). Buton `md` 640 üstünde 40
+   piksel; dokunmatik tablette 44'e çıkar. */
+@media (pointer: coarse) {
+  .link,
+  .chip,
+  .legalLink,
+  .sign {
+    min-height: 2.75rem;
   }
 
-  .brand {
+  .cta {
+    height: auto;
+    min-height: 2.75rem;
+  }
+}
+
+/* Telefon: kaynak satırı uyarının altına iner (sola yaslı); yasal
+   bağlantılar iki sütunlu ızgara, her hücre 44; telif ve imza altta aynı
+   satırda. */
+@media (max-width: 639.98px) {
+  .footer {
+    gap: 1.25rem;
+    padding-top: 1.25rem;
+  }
+
+  .top {
+    gap: 1.25rem;
+  }
+
+  .follow {
+    margin-top: 0.25rem;
     padding: var(--panel-inset, 17px);
   }
 
-  .chip {
-    min-height: 2.75rem;
+  .meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+
+  .sources {
+    margin-left: 0;
+    padding-block: 0.375rem;
   }
 
   .base {
@@ -394,6 +517,7 @@
 @media (prefers-reduced-motion: reduce) {
   .chip,
   .chipArrow,
+  .ctaArrow,
   .link,
   .sources,
   .legalLink,
@@ -401,7 +525,8 @@
     transition: none;
   }
 
-  .chip:hover .chipArrow {
+  .chip:hover .chipArrow,
+  .cta:hover .ctaArrow {
     transform: none;
   }
 }
