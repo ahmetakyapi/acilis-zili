@@ -326,7 +326,12 @@
    bir blok oluyordu (CLAUDE.md "grafik dili ince"); tavanı aşan pay
    kartın dibinde kalıyor. Ölçüm (TR 1440): sol künyenin dibi = damganın
    dibi = 559, çizgi 55 piksel. Telefonda deste ayrı katta, kural yalnız
-   yan yana düzende. */
+   yan yana düzende.
+   2 ARALIK 2026: bekleme çizgisi kalktı, şeridin gece kesitine katıldı
+   (SessionRail.tsx → "TEK ŞERİT"); kural yerinde. Ölçüm (sahte veri, iki
+   tema, dört an × 1440/1024/768): sol künyenin dibi = destenin dibi, fark
+   0 piksel. Kahraman 1440'ta hafta sonu 489 → 452, açılış öncesi
+   466 → 476 (şerit ekseni 16 → 26); 390'da hafta sonu 815 → 778. */
 @media (min-width:768px) {
   .indexDeck { display:flex; flex-direction:column; }
   .indexLive { flex:1 1 auto; }

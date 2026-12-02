@@ -9,33 +9,58 @@
 .bells { position:relative; height:18px; margin-bottom:4px; }
 .bellLabel { position:absolute; bottom:0; transform:translateX(-50%); font-size:var(--text-tiny); font-weight:600; line-height:1.2; white-space:nowrap; color:var(--text-muted); }
 .bellLabel[data-target] { color:var(--text-strong); }
-.axis { position:relative; height:16px; }
+/* TEK ŞERİT, BİR KADEME KALIN (2 Aralık 2026; gerekçe SessionRail.tsx →
+   "TEK ŞERİT"). Oluk 8 → 10, eksen 16 → 26: oluk 7–17, "kalan" çerçevesi
+   2,5–21,5, hedef zil çentiği 2–24, saat cetveli 22–26. */
+.axis { position:relative; height:26px; }
 /* ŞERİT KENDİNİ ÇİZER (8 Ekim). Yüklemede oluk soldan sağa açılıyor ve
    "şimdi" noktası çizgi yerine varınca beliriyor — sayaç kurulurken
    (Countdown.module.css → "AÇILIŞTA KURULUR") günün ekseni de onunla
    birlikte geliyor. Kırpma, genişlik değil: yerleşim hiç değişmiyor.
    `.now` kendi `transform`unu taşıdığı için giriş ayrı `scale` özelliğiyle. */
-.track { position:absolute; inset:4px 0 auto; height:8px; overflow:hidden; border-radius:4px; background:var(--surface-sunken); animation:rail-draw 560ms var(--ease-brand) 220ms backwards; }
-@keyframes rail-draw { from { clip-path:inset(0 100% 0 0 round 4px); } to { clip-path:inset(0 0 0 0 round 4px); } }
+.track { position:absolute; inset:7px 0 auto; height:10px; overflow:hidden; border-radius:5px; background:var(--surface-sunken); animation:rail-draw 560ms var(--ease-brand) 220ms backwards; }
+@keyframes rail-draw { from { clip-path:inset(0 100% 0 0 round 5px); } to { clip-path:inset(0 0 0 0 round 5px); } }
 @keyframes rail-now-in { from { scale:0; } }
 .band { position:absolute; inset-block:0; overflow:hidden; }
 .band[data-band="regular"] { background:color-mix(in srgb, var(--primary) 30%, transparent); }
+/* Uzatılmış seans bantları da tonlu (2 Aralık 2026): çerçeve gelince
+   içi boş kalan ön seans açık temada kartın zeminiyle aynı okunuyor,
+   "kalan" çerçevesi boş bir kutu gibi duruyordu. Mavinin %10'u: seansın
+   %30'unun bir kademe altı, gece taramasının bir kademe üstü. */
+.band:is([data-band="pre"],[data-band="after"]) { background:color-mix(in srgb, var(--primary) 10%, transparent); }
+/* GECE KESİTİ TARALI (2 Aralık 2026). Eni süresinden değil sabit paydan
+   (`NIGHT_SHARE`, hero-timeline.ts): hafta sonunun 56 saati doğrusal
+   çizilse şeridin dörtte üçünü yutardı. Tarama "burada ölçek başka" der;
+   cetvel çentiği de bu yüzden yok. Kesitler arasında 2 piksellik zemin
+   aralığı: gece ile seans iki ayrı ölçek, bitişik değil. Geçen kısmı
+   mavinin %35'i — seansın geçen mavisiyle yarışmasın. */
+.band[data-band="night"] { background:repeating-linear-gradient(135deg, var(--line-strong) 0 2px, transparent 2px 6px); box-shadow:inset -2px 0 0 var(--premium-surface); }
+.band[data-band="night"] .elapsed { opacity:1; background:color-mix(in srgb, var(--primary) 35%, transparent); }
 /* İlerleme `scaleX` ile — genişlik değil dönüşüm, yani her dakikalık adım
    yerleşimi yeniden hesaplatmıyor. Ön seans ve kapanış sonrası yarı ton. */
 .elapsed { position:absolute; inset:0; background:var(--primary); transform-origin:left center; transition:transform 600ms var(--ease-brand); }
-.band:not([data-band="regular"]) .elapsed { opacity:.5; }
+.band:is([data-band="pre"],[data-band="after"]) .elapsed { opacity:.5; }
 .elapsed[data-still] { transition:none; }
 /* Zil çentiği şeridin iki yanına taşıyor: 16 piksel, 2 genişlik. Sayacın
    saydığı zil koyu mürekkep, öteki çizgi tonu. */
-.bell { position:absolute; top:0; width:2px; height:16px; border-radius:1px; transform:translateX(-1px); background:var(--line-strong); }
-.bell[data-target] { background:var(--text-strong); }
+.bell { position:absolute; top:5px; width:2px; height:14px; border-radius:1px; transform:translateX(-1px); background:var(--line-strong); }
+.bell[data-target] { top:2px; height:22px; background:var(--text-strong); }
+/* "KALAN" ÇERÇEVESİ (2 Aralık 2026; gerekçe SessionRail.tsx). Şimdi ile
+   sayacın hedefi arası, oluğun 3 piksel dışından 1,5 piksellik mavi kenar:
+   sayacın rakamlarının şeritteki karşılığı. Dolgu yok (oluğun bant
+   tonlarını örtmesin). Giriş: oluk ve "şimdi" yerleşince soldan kırpmayla
+   açılır (640 → 900 ms, koreografinin sonu); yalnız kırpma. Dakikalık
+   adımda geçiş YOK: sol kenar ve en yerleşim özelliği, kompozitör değil
+   ("şimdi" noktası da `left` ile ve geçişsiz). */
+.remaining { position:absolute; top:2.5px; height:16px; margin-left:-3px; padding-right:6px; box-sizing:content-box; border:1.5px solid var(--primary); border-radius:999px; pointer-events:none; translate:-1.5px 0; animation:rail-remaining-in 260ms var(--ease-brand) 640ms backwards; }
+@keyframes rail-remaining-in { from { clip-path:inset(0 100% 0 0); } to { clip-path:inset(0 0 0 0); } }
 /* "ŞİMDİ" EKSENİN ÜSTÜNDE BİR NOKTA (A-4). Gün akışındaki eski rozetin
    nabız halkası konumsuz bir `<i>` üzerine kurulmuştu ve `.now` kutusuna
    (51×26 piksel) göre yerleşip 1,9 katına büyüyordu: halka rozetin
    çevresinde yamuk bir elips çiziyordu (1440 ve 768, iki temada ölçüldü).
    Artık 8 piksellik yuvarlak bir nokta, halka onun üzerinde `inset:-4px`
    — kutusu kare, merkezi çubuğun ucu. */
-.now { position:absolute; top:4px; width:8px; height:8px; border-radius:50%; transform:translateX(-4px); background:var(--primary); box-shadow:0 0 0 2px var(--premium-surface); animation:rail-now-in 240ms var(--ease-spring) 640ms backwards; }
+.now { position:absolute; top:6px; width:12px; height:12px; border-radius:50%; transform:translateX(-6px); background:var(--primary); box-shadow:0 0 0 2.5px var(--premium-surface); animation:rail-now-in 240ms var(--ease-spring) 640ms backwards; }
 /* NABIZ VERİYLE ATAR, SÜREKLİ DEĞİL (14 Ekim). Halka seans boyunca 3 sn'de
    bir sonsuz dönüyordu — döngü yalnız yükleme göstergesinin hakkı
    (lib/ink/scenes.ts başı, WCAG 2.2.2) ve hemen yanında saniyede bir
@@ -53,11 +78,14 @@
    (axe, 1440; AA 4,5 ister) — README'deki 5,28'lik ayar tam bu yüzden
    yapılmıştı. Zil adları 600 (`.bellLabel`), bant adları 500; ayrım o. */
 .bandLabel { position:absolute; bottom:0; font-size:var(--text-nano); font-weight:500; line-height:1.2; white-space:nowrap; color:var(--text-muted); }
-.bandLabel[data-center] { transform:translateX(-50%); }
+.bandLabel[data-align="center"] { transform:translateX(-50%); }
+/* Gece kesitinin adı bant adlarından bir kademe koyu değil, aynı sessizlikte;
+   yalnız 600 — taralı kesit adını taşımazsa okunmuyor. */
+.bandLabel[data-kind="night"] { font-weight:600; }
 /* Saat cetveli: şeridin altında, tam saatte 3, dört saatte bir 6 piksel. */
-.hour { position:absolute; top:13px; width:1px; height:3px; transform:translateX(-.5px); background:var(--line-strong); }
-.hour[data-major] { height:6px; background:var(--text-muted); }
-.tick { position:absolute; top:14px; width:2px; height:6px; border-radius:1px; transform:translateX(-1px); background:var(--text-muted); }
+.hour { position:absolute; top:22px; width:1px; height:3px; transform:translateX(-.5px); background:var(--line-strong); }
+.hour[data-major] { height:4px; background:var(--text-muted); }
+.tick { position:absolute; top:21px; width:2px; height:5px; border-radius:1px; transform:translateX(-1px); background:var(--text-muted); }
 .tick[data-released] { background:var(--up); }
 
 /* İşaret şeridi: iki uçta eksenin saatleri, arada olaylar. Rozetler 24
@@ -65,6 +93,8 @@
    küçük kalıyor. */
 .lane { position:relative; display:flex; justify-content:space-between; align-items:center; min-height:26px; margin-top:4px; }
 .end { font-size:var(--text-tiny); font-weight:500; color:var(--text-muted); }
+/* Gece ile seans arasındaki sınırın saati (ön seans başı), çentiğin altında. */
+.boundary { position:absolute; top:50%; transform:translate(-50%, -50%); white-space:nowrap; }
 /* Basışta ölçekle çöker (evin tek lehçesi, BUTTON_BASE) — `transform`
    konumu taşıdığı için çökme ayrı `scale` özelliğinde. */
 .marker { position:absolute; top:1px; z-index:1; display:flex; align-items:center; justify-content:center; gap:2px; min-width:28px; height:24px; padding:0 6px; border:1px solid var(--line); border-radius:var(--radius-sm); background:var(--premium-surface); color:var(--text-strong); font-size:var(--text-small); font-weight:600; cursor:pointer; transform:translateX(-50%); scale:1; transition:border-color 180ms var(--ease-brand), background-color 180ms var(--ease-brand), scale 120ms var(--ease-brand); }
@@ -101,30 +131,23 @@
    (EN'de 16). Ölçüm (320–1600, 32 piksel adım, TR/EN): çakışma şerit
    ~475 pikselin altında başlıyor, 522'de 0. Kap sorgusu 500'ün altında
    bant adlarını düşürüyor; zil adları ve saatleri kalıyor. */
+/* 2 Aralık 2026: 500–639 arasında (1024'te şerit 526) "Akşam Seansı"
+   "Kapanış 00:00"ın sağ kenarına 0 piksel arayla yapışıyordu (ölçüldü,
+   iki tema); orada yalnız akşam bandının adı düşer. */
+@container (max-width:639px) {
+  .bandLabel[data-kind="after"] { display:none; }
+}
 @container (max-width:499px) {
-  .bandLabel { display:none; }
+  .bandLabel:not([data-kind="night"]) { display:none; }
+  /* Gece kesiti varken sol uç ("Cmt 04:00") ile sınırın saati ("12:00")
+     dar şeritte üst üste biniyordu (390'da 64 piksel arayla, ölçüldü —
+     2 Aralık 2026); sınır saati düşer, çentiği ve zil adları kalır. Gece
+     kesitinin adı ise KALIR: sola yaslı, açılış adına 30+ piksel var. */
+  .boundary { display:none; }
 }
-/* KAPANIŞTAN AÇILIŞA — gerekçe SessionRail.tsx → WaitLine. Şeridin
-   altında, saat künyesinden bir kıl çizgiyle ayrık; oluk 3 piksel (şeridin
-   8'inin yanında ikincil okuma). Geçen kısım mavinin %55'i — asıl seansın
-   düz mavisiyle yarışmasın; uç noktası şeridin "şimdi"siyle aynı nokta. */
-.wait { margin-top:8px; padding-top:8px; border-top:1px solid var(--line-soft); }
-.waitAxis { position:relative; height:9px; }
-.waitTrack { position:absolute; inset:3px 0 auto; height:3px; overflow:hidden; border-radius:2px; background:var(--surface-sunken); animation:rail-draw 560ms var(--ease-brand) 300ms backwards; }
-.waitFill { position:absolute; inset:0; background:color-mix(in srgb, var(--primary) 55%, transparent); transform-origin:left center; transition:transform 600ms var(--ease-brand); animation:wait-fill 560ms var(--ease-brand) 340ms backwards; }
-.waitFill[data-still] { transition:none; }
-@keyframes wait-fill { from { transform:scaleX(0); } }
-.waitNow { position:absolute; top:.5px; width:8px; height:8px; border-radius:50%; transform:translateX(-4px); background:var(--primary); box-shadow:0 0 0 2px var(--premium-surface); transition:left 600ms var(--ease-brand); animation:wait-now-in var(--mark,200ms) var(--ease-brand) 700ms backwards; }
-.waitNow[data-still] { transition:none; }
-@keyframes wait-now-in { from { opacity:0; scale:.4; } }
-.waitLane { display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-top:5px; color:var(--text-muted); font-size:var(--text-tiny); font-weight:500; line-height:1.3; white-space:nowrap; }
-.waitLane [data-target] { color:var(--text-strong); font-weight:600; }
-.waitName { min-width:0; overflow:hidden; text-overflow:ellipsis; }
-/* Ad dar şeritte iki ucun arasına sığmıyor (390'da ~330 piksel); orada uçlar
-   kendini anlatıyor ("Kapanış · Cum 23:00", "Açılış · Pzt 16:30"). */
-@container (max-width:439px) {
-  .waitName { display:none; }
-}
+/* KAPANIŞTAN AÇILIŞA bekleme çizgisinin kuralları (31 Ekim) 2 Aralık
+   2026'da silindi: çizgi şeridin gece kesitine katıldı (SessionRail.tsx →
+   "TEK ŞERİT"). */
 /* Telefonda rozet yok, çentik var — gerekçe bileşende. */
 @media (max-width:767px) {
   .rail { margin-top:12px; }
@@ -137,5 +160,5 @@
   .marker:active { scale:none; }
   .now::after { animation:none; opacity:0; }
   .track, .now, .mark { animation:none; }
-  .waitTrack, .waitFill, .waitNow { animation:none; transition:none; }
+  .remaining { animation:none; }
 }

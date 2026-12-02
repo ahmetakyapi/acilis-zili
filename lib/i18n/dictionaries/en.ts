@@ -281,7 +281,6 @@ const en: typeof tr = {
     afterClose: "After Hours Ends",
     marketHours: "Market Hours",
     noEvents: "No scheduled releases today",
-    waitName: "From Close to Open",
   },
 
   today: {
