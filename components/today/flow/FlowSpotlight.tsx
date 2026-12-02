@@ -74,6 +74,20 @@ export function FlowSpotlight({ events, lead, leadEvent, labels, locale, nowMs, 
       {status !== "scheduled" && !(leadKind === "awaiting" && status === "awaiting") && !(leadKind === "live" && status === "live") && <span className={styles.state} data-status={status}>{DONE.has(status) && <Check size={12} weight="bold" aria-hidden />}{labels[status]}</span>}
     </p>
   );
+  /* KAYNAK VE BAĞLANTI BAŞLIKTA (2 Aralık 2026; sahibinin sözü: "takvimde
+     gör ve kaynak bu kadar büyük olmasın, kartın üstünde, başlığın en
+     sağında olabilir"). Kartın dibinde tam genişlikte bir satırdı. */
+  const meta = (
+    <p className={styles.meta}>
+      <span>{labels.source}: {leadEvent.source}</span>
+      {single ? (
+        <Link href={single.href} prefetch={false}>{single.status === "analyzed" ? labels.readAnalysis : labels.viewCompany}<ArrowUpRight size={13} weight="bold" aria-hidden /></Link>
+      ) : (
+        <Link href={leadEvent.href} prefetch={false}>{labels.calendar}<ArrowUpRight size={13} weight="bold" aria-hidden /></Link>
+      )}
+    </p>
+  );
+  const hasFacts = Boolean(single) || leadEvent.kind === "event";
   const capOf = (member: FlowMember) => (capLabel && member.marketCap ? [{ key: "cap", name: capLabel, value: formatMoneyCompact(member.marketCap, locale) }] : []);
   return (
     <div className={styles.frame}>
@@ -94,12 +108,13 @@ export function FlowSpotlight({ events, lead, leadEvent, labels, locale, nowMs, 
           ) : (
             <span className={styles.clock}><em>{labels.timeUnknown}</em></span>
           )}
+          {members.length > 1 && kicker}
+          {meta}
         </div>
 
         <div className={styles.who}>
           {/* Çok şirketli olayda künye listenin ÜSTÜNDE (satırlar tabloya
               benzer; künye onların başlığı). */}
-          {members.length > 1 && kicker}
           {single ? (
             <div className={styles.identity}>
               <LogoTile symbol={single.symbol} logoUrl={single.logoUrl} size="xl" />
@@ -128,21 +143,15 @@ export function FlowSpotlight({ events, lead, leadEvent, labels, locale, nowMs, 
           {leadEvent.kind === "event" && leadEvent.note && <p className={styles.note}>{leadEvent.note}</p>}
         </div>
 
-        <div className={styles.facts}>
-          {single ? (
-            <FlowFigures member={single} labels={labels} variant="feature" extra={capOf(single)} />
-          ) : leadEvent.kind === "event" ? (
-            <EventFacts event={leadEvent} labels={labels} />
-          ) : null}
-          <p className={styles.foot}>
-            <span>{labels.source}: {leadEvent.source}</span>
+        {hasFacts && (
+          <div className={styles.facts}>
             {single ? (
-              <Link href={single.href} prefetch={false}>{single.status === "analyzed" ? labels.readAnalysis : labels.viewCompany}<ArrowUpRight size={14} weight="bold" aria-hidden /></Link>
+              <FlowFigures member={single} labels={labels} variant="feature" extra={capOf(single)} />
             ) : (
-              <Link href={leadEvent.href} prefetch={false}>{labels.calendar}<ArrowUpRight size={14} weight="bold" aria-hidden /></Link>
+              <EventFacts event={leadEvent} labels={labels} />
             )}
-          </p>
-        </div>
+          </div>
+        )}
       </article>
 
       {others.length > 0 && (
