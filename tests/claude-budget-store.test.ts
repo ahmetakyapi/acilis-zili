@@ -258,3 +258,21 @@ test("yalnız önbellek kimliği ve sıfır tavan depoya gitmeden reddedilir", a
   await rejects(budget.reserve("claude:zero-ceiling"));
   assert.equal(state.calls, 0);
 });
+
+test("sahibin ayrı kasası (2 Aralık 2026): genel sayaca yazılmaz, tavan dolsa da kendi payıyla geçer", async () => {
+  const { ownerClient } = await import("../lib/claude-budget");
+  process.env.INSIGHT_DAILY_CAP = "2";
+  const { store, rows, state } = fakeStore();
+  const budget = createClaudeBudget({ store, now: clock().now });
+  await budget.reserve();
+  await budget.reserve();
+  await rejects(budget.reserve(memberClient("uye-kasa")));
+  const owner = ownerClient(`sahip-kasa-${Date.now()}`);
+  const calls = state.calls;
+  const ticket = await budget.reserve(owner);
+  assert.equal(ticket.owner, true);
+  assert.equal(state.calls, calls, "depoya gidilmedi");
+  await budget.release(owner, ticket);
+  assert.equal(state.calls, calls, "iade de depoya yazılmadı");
+  assert.equal(rows.get(DAY), 2, "genel sayaç sahibin turlarından etkilenmedi");
+});

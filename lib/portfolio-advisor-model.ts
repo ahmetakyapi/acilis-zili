@@ -2,9 +2,9 @@ import { z } from "zod";
 import { ungroundedNumbers } from "@/lib/ai-grounding";
 import { pickFollowUps } from "@/lib/portfolio-question-core";
 import type { Locale } from "@/lib/i18n/config";
-import type { ScanRow } from "@/lib/portfolio-scan-model";
-import { weightedChange } from "@/lib/portfolio-scan-model";
-import { formatPercentPlain, formatPercentText } from "@/lib/utils";
+import type { PlanLevel, PlanLevelSource, ScanRow } from "@/lib/portfolio-scan-model";
+import { planLevels, weightedChange } from "@/lib/portfolio-scan-model";
+import { formatPercentPlain, formatPercentText, formatPrice } from "@/lib/utils";
 
 /**
  * PORTFÖY DANIŞMANI — saf hesap (11 Kasım, sahibinin isteği: "buraya güzel
@@ -24,6 +24,14 @@ import { formatPercentPlain, formatPercentText } from "@/lib/utils";
  * bilanço takvimi ve bir yıllık risk ölçüleri. Aylık: son 21 seansta
  * portföyün getirisi S&P 500'e (SPY) karşı, getiriye katkı yapan ve
  * götüren pozisyonlar (ağırlık × değişim; sunucu hesabı), yoğunlaşma.
+ *
+ * SOMUT SEVİYE (2 Aralık 2026, sahibinin isteği: "danışmanı da iyileştir").
+ * Eylemler "MU'yu azalt" deyip nerede azaltılacağını söyleyemiyordu: girdide
+ * fiyat yoktu. Artık pozisyon başına son kapanış, ortalama maliyet ve
+ * SEÇİLEBİLİR seviyeler (`planLevels` — Kişisel Plan'ın listesi: sitenin
+ * teknik analizi, üç aylık bant, maliyet) girdide; eylem bir seviye seçer
+ * (`level`, etiketi harfi harfine). Listede olmayan ya da başka hisseye ait
+ * seviye düşer, eylem kalır (`checkAdvisor`).
  */
 
 export const ADVISOR_HORIZONS = ["daily", "monthly"] as const;
@@ -66,6 +74,8 @@ export const AdvisorSchema = z.object({
       symbol: z.string().nullable(),
       title: z.string(),
       detail: z.string(),
+      /** O hissenin `allowedLevels` listesinden seçilen seviye etiketi (2 Aralık 2026); yoksa null. */
+      level: z.string().nullable(),
     }),
   ),
   risks: z.array(z.object({ title: z.string(), detail: z.string() })),
@@ -78,11 +88,14 @@ export type AdvisorOutput = z.infer<typeof AdvisorSchema>;
 export type AdvisorText = {
   headline: string;
   summary: string;
-  actions: { kind: AdvisorActionKind; symbol: string | null; title: string; detail: string }[];
+  actions: { kind: AdvisorActionKind; symbol: string | null; title: string; detail: string; level: { label: string; kind: PlanLevelSource } | null }[];
   risks: { title: string; detail: string }[];
   outlook: string;
   followUps: string[];
 };
+
+/** Seviye ve fiyat biçimi — girdi ve denetim AYNI biçimlendiriciden (etiket harfi harfine eşleşir). */
+export const advisorPrice = (locale: Locale) => (value: number) => formatPrice(value, locale, { currency: true, digits: 2 });
 
 /**
  * Modele giden girdi. `risk` lib/portfolio-analysis-note.ts → `noteInput`un
@@ -101,6 +114,7 @@ export function advisorInput(
   const share = (v: number) => formatPercentPlain(v, locale, 1);
   const points = (v: number) => `${formatPercentText(v, locale, 1).replace(/[%]/g, "")} ${locale === "en" ? "pts" : "puan"}`;
   const stance = (s: string) => (locale === "en" ? { buy: "BUY", hold: "HOLD", sell: "SELL" } : { buy: "AL", hold: "TUT", sell: "SAT" })[s as "buy"];
+  const price = advisorPrice(locale);
   return JSON.stringify({
     horizon: horizon === "daily" ? (locale === "en" ? "daily" : "günlük") : locale === "en" ? "monthly (last 21 sessions)" : "aylık (son 21 seans)",
     session: dayLabel,
@@ -127,6 +141,9 @@ export function advisorInput(
         threeMonthRange: r.flags.some((f) => f.kind === "nearHigh") ? "near-high" : r.flags.some((f) => f.kind === "nearLow") ? "near-low" : "middle",
         siteTechnicalView: tech ? stance(tech.stance) : null,
         earningsDate: earnings ? earnings.date : null,
+        lastClose: price(r.close),
+        averageCost: r.averageCost === null ? null : price(r.averageCost),
+        allowedLevels: planLevels(r, price).map((l) => ({ level: l.label, kind: l.source })),
       };
     }),
     ...(monthly
@@ -148,15 +165,24 @@ export function advisorInput(
  * eylemin sembolü girdide olmalı (yoksa sembolsüz kalır). Bütün metin sayı
  * denetiminden geçmezse HİÇ basılmaz.
  */
-export function checkAdvisor(out: AdvisorOutput, input: string, symbols: readonly string[], locale: Locale = "tr"): { ok: true; text: AdvisorText } | { ok: false; reason: string } {
+export function checkAdvisor(
+  out: AdvisorOutput,
+  input: string,
+  symbols: readonly string[],
+  locale: Locale = "tr",
+  levelsBySymbol: ReadonlyMap<string, readonly PlanLevel[]> = new Map(),
+): { ok: true; text: AdvisorText } | { ok: false; reason: string; missing: string[] } {
   const known = new Set(symbols);
   const text: AdvisorText = {
     headline: out.headline.trim(),
     summary: out.summary.trim(),
     actions: out.actions
       .map((a) => {
-        const symbol = a.symbol?.trim().toUpperCase() ?? null;
-        return { kind: a.kind, symbol: symbol && known.has(symbol) ? symbol : null, title: a.title.trim(), detail: a.detail.trim() };
+        const raw = a.symbol?.trim().toUpperCase() ?? null;
+        const symbol = raw && known.has(raw) ? raw : null;
+        /* Seviye yalnız O HİSSENİN listesinden; başka hissenin etiketi ya da uydurma etiket düşer. */
+        const picked = symbol && a.level ? (levelsBySymbol.get(symbol) ?? []).find((l) => l.label === a.level!.trim()) ?? null : null;
+        return { kind: a.kind, symbol, title: a.title.trim(), detail: a.detail.trim(), level: picked ? { label: picked.label, kind: picked.source } : null };
       })
       .filter((a) => a.title && a.detail)
       .slice(0, 5),
@@ -164,10 +190,10 @@ export function checkAdvisor(out: AdvisorOutput, input: string, symbols: readonl
     outlook: out.outlook.trim(),
     followUps: [],
   };
-  if (!text.headline || !text.summary) return { ok: false, reason: "empty" };
+  if (!text.headline || !text.summary) return { ok: false, reason: "empty", missing: [] };
   const all = [text.headline, text.summary, text.outlook, ...text.actions.flatMap((a) => [a.title, a.detail]), ...text.risks.flatMap((r) => [r.title, r.detail])].join(" ");
   const missing = ungroundedNumbers(all, input);
-  if (missing.length) return { ok: false, reason: `ungrounded (${missing.join(" ")})` };
+  if (missing.length) return { ok: false, reason: `ungrounded (${missing.join(" ")})`, missing };
   /* Takip soruları ayrı süzülür: tutmayan soru düşer, not kalır. */
   text.followUps = pickFollowUps(out.followUps, input, locale, true);
   return { ok: true, text };

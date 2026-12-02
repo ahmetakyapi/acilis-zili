@@ -5,6 +5,7 @@ import { Sparkle } from "@phosphor-icons/react";
 import { Button, Panel, PanelHeader, Skeleton } from "@/components/ui/primitives";
 import type { PortfolioAskLabels } from "@/lib/i18n/dictionaries/portfolio-ask";
 import type { Locale } from "@/lib/i18n/config";
+import { AnswerText } from "@/components/ai/chat/AnswerText";
 import type { PortfolioAskAnswer } from "@/lib/portfolio-question";
 import { cn } from "@/lib/utils";
 import styles from "./PortfolioAsk.module.css";
@@ -203,11 +204,8 @@ export function PortfolioAsk({
               {fallback ? (
                 <p className={cn(styles.paragraph, styles.fallback)}>{fallback}</p>
               ) : (
-                answer.paragraphs.map((paragraph, i) => (
-                  <p key={i} className={styles.paragraph}>
-                    {paragraph}
-                  </p>
-                ))
+                /* Sahibin yanıtı liste ve kalın taşıyabilir (2 Aralık 2026); güvenli çizici AnswerText'te. */
+                <AnswerText paragraphs={answer.paragraphs} paragraphClassName={styles.paragraph} />
               )}
               {answer.partial && !fallback && <p className={styles.partial}>{labels.partial}</p>}
               {answer.measures.length > 0 && (

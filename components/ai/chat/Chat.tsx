@@ -193,6 +193,10 @@ export function ChatComposer({
     if (!canSend) return;
     onSend(text.trim());
     setText("");
+    /* Odak alanda kalır (2 Aralık 2026): gönder butonuna basınca odak
+       devre dışı kalan butonla kayboluyor, ikinci soru için alana yeniden
+       tıklamak gerekiyordu. */
+    ref.current?.focus();
   };
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {

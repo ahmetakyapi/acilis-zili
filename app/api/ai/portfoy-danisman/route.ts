@@ -11,7 +11,8 @@ import { rateLimit } from "@/lib/rate-limit";
  * önbelleğe alınmaz.
  */
 export const dynamic = "force-dynamic";
-export const maxDuration = 120;
+/* 120 → 200 sn (2 Aralık 2026): Opus 5.5 yüksek çaba, araç turları ve bir kez kendini düzeltme (lib/portfolio-advisor.ts). */
+export const maxDuration = 200;
 
 const respond = (data: unknown, status = 200) =>
   NextResponse.json(data, { status, headers: { "Cache-Control": "private, no-store" } });

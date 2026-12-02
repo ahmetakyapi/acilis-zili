@@ -35,6 +35,13 @@
 .assistantBody { min-width:0; flex:1; color:var(--text-body); font-size:var(--text-read); line-height:1.65; }
 .assistantBody p + p { margin-top:10px; }
 .assistantBody strong { color:var(--text-strong); font-weight:700; }
+/* Yanıttaki kısa liste (2 Aralık 2026, AnswerText): kademeli alımın
+   basamakları gibi. İmi soluk kısa çizgi (renk anlam taşır: mavi etkileşimin), metin hattı paragrafla aynı;
+   paragraflar arası 10 piksellik ritim korunur. */
+.answerList { display:grid; gap:4px; margin:0; padding:0; list-style:none; }
+.answerList li { position:relative; padding-left:16px; }
+.answerList li::before { content:""; position:absolute; left:2px; top:.8em; width:7px; height:2px; border-radius:999px; background:var(--text-muted); }
+.assistantBody p + .answerList, .assistantBody .answerList + p, .assistantBody .answerList + .answerList { margin-top:10px; }
 .thinking { display:flex; align-items:center; gap:10px; color:var(--text-muted); font-size:var(--text-small); }
 
 /* Öneri hapları: boş durumda ve her asistan yanıtının altında (takip). */

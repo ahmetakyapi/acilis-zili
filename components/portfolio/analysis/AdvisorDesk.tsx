@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
+  ArrowClockwise,
   ArrowsSplit,
   Binoculars,
   Minus,
@@ -12,9 +13,11 @@ import {
   Warning,
 } from "@phosphor-icons/react";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
+import { AnswerText } from "@/components/ai/chat/AnswerText";
 import { ChatComposer, ChatThread, SuggestionChips, type ChatMessage } from "@/components/ai/chat/Chat";
 import { ChangePill, Panel, Skeleton } from "@/components/ui/primitives";
 import type { PortfolioAskAnswer, PortfolioTurn } from "@/lib/portfolio-question";
+import type { AllocationView } from "@/lib/portfolio-question-budget";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/config";
 import type { AdvisorReport } from "@/lib/portfolio-advisor";
@@ -181,6 +184,12 @@ function Report({ report, labels, locale }: { report: AdvisorReport; labels: Lab
                   </div>
                   <h4 className={styles.actionTitle}>{a.title}</h4>
                   <p className={styles.actionDetail}>{a.detail}</p>
+                  {a.level && (
+                    <p className={styles.actionLevel}>
+                      <span>{labels.levelKinds[a.level.kind] ?? labels.levelLabel}</span>
+                      <b className="numeral">{a.level.label}</b>
+                    </p>
+                  )}
                 </li>
               );
             })}
@@ -221,24 +230,117 @@ function Report({ report, labels, locale }: { report: AdvisorReport; labels: Lab
    fikirlerini yapsın"). Notun hemen altında: Claude'un önerdiği sorular
    (danışman çıktısının `followUps`ı; yoksa sabit üç soru), konuşma akışı ve
    giriş kutusu. Uç Portföyüne Sor'un ucu (`/api/ai/portfoy-sor`): sahipte
-   açık görüş, senaryo hesabı sunucuda, sayı denetimi açık; son üç adım
-   `history` olarak gider. Her yanıtın altında Claude'un yeni takip
-   soruları. Sohbet oturum boyunca durur, sayfa yenilenince sıfırlanır. */
-type Turn = { id: string; question: string; answer: PortfolioAskAnswer | null; error: string | null };
+   açık görüş, senaryo ve bütçe hesabı sunucuda, sayı denetimi açık. Her
+   yanıtın altında Claude'un yeni takip soruları. Sohbet oturum boyunca
+   durur, sayfa yenilenince sıfırlanır.
+
+   2 Aralık 2026 (sahibinin isteği: "gerçek bir sohbet deneyimi sunsun"):
+   - Bağlam son ALTI adım (lib/portfolio-question.ts → MAX_TURNS; gövde
+     sınırı uçta orantılı arttı).
+   - Yanıt biçimli: paragraf, kısa liste, kalın (AnswerText — güvenli
+     çizici). Bütçe sorusunda sunucunun hesabı yanıtın altında katlı tablo
+     (`PlanTable`): model sayıyı oradan seçiyor, okur da aynı tabloyu görür.
+   - Hata satırında "Yeniden Dene": aynı soru yeniden gider, başarısız tur
+     akıştan kalkar (hak düşmemiş hatalar; kota ve uçuştaki soru hariç).
+   - Gönderince alan temizlenir ve odak alanda kalır (ChatComposer).
+   AKIŞ (streaming) BİLEREK YOK: sayı denetimi yanıtın TAMAMINI ister;
+   akışla basılan metin denetimden düşünce ekrandan geri alınmak zorunda
+   kalırdı ("uydurma sayı bir an göründü"). Bir kez kendini düzeltme de
+   ilk yanıtı okura hiç göstermeden ikinciyi yazdırıyor. Bekleme imi
+   (`LoadingMark`, "Claude düşünüyor…") ve `aria-busy` bunun yerine. */
+type Turn = { id: string; question: string; answer: PortfolioAskAnswer | null; error: string | null; retryable: boolean };
+
+/** Hak düşmeyen ve yeniden denemesi anlamlı hatalar. */
+const RETRYABLE = new Set(["unverified", "error", "budget", "rate"]);
+
+function PlanTable({ plan, labels, levelKinds }: { plan: AllocationView; labels: Labels["chat"]["plan"]; levelKinds: Labels["levelKinds"] }) {
+  const rows = (list: AllocationView["scenarios"]["equal"]["rows"]) => (
+    <ul className={styles.planRows}>
+      {list.map((r) => (
+        <li key={r.symbol}>
+          <b className="numeral">{r.symbol}</b>
+          <span className="numeral">{r.amount}</span>
+          <span className={styles.planMuted}>{labels.sharesUnit.replace("{n}", r.approxShares)}</span>
+          <span className={cn("numeral", styles.planWeight)} title={labels.weightAfter}>
+            {r.weightAfter}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+  const after = (a: AllocationView["scenarios"]["equal"]["after"]) => (
+    <p className={styles.planAfter}>{labels.after.replace("{largest}", a.largest).replace("{top5}", a.top5Weight)}</p>
+  );
+  const s = plan.scenarios;
+  return (
+    <details className={styles.plan}>
+      <summary>
+        <span>{labels.title}</span>
+        <b className="numeral">{plan.budget.amount}</b>
+        {plan.budget.amountUsd && <span className={cn("numeral", styles.planMuted)}>≈ {plan.budget.amountUsd}</span>}
+      </summary>
+      <div className={styles.planBody}>
+        <section>
+          <h5>{labels.equal}</h5>
+          {rows(s.equal.rows)}
+          {after(s.equal.after)}
+        </section>
+        <section>
+          <h5>{labels.weighted}</h5>
+          <p className={styles.planMuted}>{s.weighted.rule}</p>
+          {rows(s.weighted.rows)}
+          {after(s.weighted.after)}
+        </section>
+        <section>
+          <h5>{labels.staged}</h5>
+          <ul className={styles.planStaged}>
+            {s.staged.map((st) => (
+              <li key={st.symbol}>
+                <p className={styles.planStagedHead}>
+                  <b className="numeral">{st.symbol}</b>
+                  <span className="numeral">{st.amount}</span>
+                </p>
+                <ol>
+                  {st.steps.map((step, i) => (
+                    <li key={i}>
+                      <span className="numeral">{step.share}</span>
+                      <span className="numeral">{step.amount}</span>
+                      <span className={styles.planMuted}>{labels.sharesUnit.replace("{n}", step.approxShares)}</span>
+                      <span className={styles.planAt}>
+                        {step.at}
+                        {step.kind && step.kind in levelKinds ? ` · ${levelKinds[step.kind as keyof typeof levelKinds]}` : ""}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </li>
+            ))}
+          </ul>
+        </section>
+        {/* Varsayım cümlesi "site tarafından hesaplandı" ile başlıyor; ayrı künye yazılmaz (tekrar). */}
+        <p className={styles.planNote}>{plan.assumption}</p>
+      </div>
+    </details>
+  );
+}
 
 function AdvisorChat({ locale, labels, seeds }: { locale: Locale; labels: Labels; seeds: string[] }) {
   const C = labels.chat;
   const [turns, setTurns] = useState<Turn[]>([]);
   const [busy, setBusy] = useState(false);
   const [remaining, setRemaining] = useState<number | null>(null);
-  const ask = (question: string) => {
+  /* Tur kimliği sayaçtan (render saflığı: `Date.now` derleyicinin kuralına takılıyordu). */
+  const seq = useRef(0);
+  const ask = (question: string, replacing?: string) => {
     if (busy) return;
-    const id = `t${Date.now()}`;
-    const history: PortfolioTurn[] = turns
+    seq.current += 1;
+    const id = `t${seq.current}`;
+    const prior = turns.filter((t) => t.id !== replacing);
+    const history: PortfolioTurn[] = prior
       .filter((t) => t.answer && t.answer.paragraphs.length)
-      .slice(-3)
-      .map((t) => ({ question: t.question, answer: t.answer!.paragraphs.join(" ").slice(0, 1200) }));
-    setTurns((all) => [...all, { id, question, answer: null, error: null }]);
+      .slice(-6)
+      .map((t) => ({ question: t.question, answer: t.answer!.paragraphs.join("\n").slice(0, 1200) }));
+    setTurns([...prior, { id, question, answer: null, error: null, retryable: false }]);
     setBusy(true);
     fetch("/api/ai/portfoy-sor", {
       method: "POST",
@@ -248,30 +350,46 @@ function AdvisorChat({ locale, labels, seeds }: { locale: Locale; labels: Labels
       .then((r) => r.json() as Promise<{ ok: boolean; answer?: PortfolioAskAnswer; reason?: string; remaining?: number }>)
       .then((d) => {
         if (typeof d.remaining === "number") setRemaining(d.remaining);
+        const reason = d.reason ?? "error";
         const err = d.ok && d.answer
           ? d.answer.kind === "unanswerable"
             ? C.errors.unanswerable
             : d.answer.kind === "scenario-unavailable"
               ? C.errors.scenario
               : null
-          : (C.errors[(d.reason ?? "error") as keyof typeof C.errors] ?? C.errors.error);
-        setTurns((all) => all.map((t) => (t.id === id ? { ...t, answer: d.ok ? d.answer ?? null : null, error: err } : t)));
+          : (C.errors[reason as keyof typeof C.errors] ?? C.errors.error);
+        const retryable = !d.ok && RETRYABLE.has(reason);
+        setTurns((all) => all.map((t) => (t.id === id ? { ...t, answer: d.ok ? d.answer ?? null : null, error: err, retryable } : t)));
       })
-      .catch(() => setTurns((all) => all.map((t) => (t.id === id ? { ...t, error: C.errors.error } : t))))
+      .catch(() => setTurns((all) => all.map((t) => (t.id === id ? { ...t, error: C.errors.error, retryable: true } : t))))
       .finally(() => setBusy(false));
   };
   const messages: ChatMessage[] = turns.flatMap((t) => {
     const out: ChatMessage[] = [{ id: `${t.id}-q`, role: "user", content: t.question }];
-    if (t.error) out.push({ id: `${t.id}-e`, role: "assistant", content: <p className={styles.chatError}>{t.error}</p> });
+    if (t.error)
+      out.push({
+        id: `${t.id}-e`,
+        role: "assistant",
+        content: (
+          <div className={styles.chatErrorRow}>
+            <p className={styles.chatError}>{t.error}</p>
+            {t.retryable && (
+              <button type="button" className={styles.chatRetry} onClick={() => ask(t.question, t.id)} disabled={busy || remaining === 0}>
+                <ArrowClockwise size={14} weight="bold" aria-hidden />
+                {C.retry}
+              </button>
+            )}
+          </div>
+        ),
+      });
     else if (t.answer && t.answer.paragraphs.length)
       out.push({
         id: `${t.id}-a`,
         role: "assistant",
         content: (
           <>
-            {t.answer.paragraphs.map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
+            <AnswerText paragraphs={t.answer.paragraphs} />
+            {t.answer.plan && <PlanTable plan={t.answer.plan} labels={C.plan} levelKinds={labels.levelKinds} />}
             {t.answer.measures.length > 0 && (
               <ul className={styles.chatMeasures} aria-label={C.measures}>
                 {t.answer.measures.map((m) => (
@@ -298,9 +416,9 @@ function AdvisorChat({ locale, labels, seeds }: { locale: Locale; labels: Labels
       {messages.length > 0 && (
         <ChatThread messages={messages} thinking={busy} thinkingLabel={C.thinking} label={C.log} youLabel={C.you} assistantLabel={C.assistant} />
       )}
-      <SuggestionChips items={next} onPick={ask} disabled={busy || remaining === 0} label={C.suggestionsLabel} />
+      <SuggestionChips items={busy ? [] : next} onPick={(q) => ask(q)} disabled={busy || remaining === 0} label={C.suggestionsLabel} />
       <ChatComposer
-        onSend={ask}
+        onSend={(q) => ask(q)}
         label={C.label}
         placeholder={C.placeholder}
         sendLabel={C.send}

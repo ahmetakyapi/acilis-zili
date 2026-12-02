@@ -5,6 +5,7 @@ import { and, desc, eq, gte, isNotNull, lte } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 import { z } from "zod";
 import { ungroundedNumbers } from "@/lib/ai-grounding";
+import { finalText, runToolLoop, type LoopMessage, type LoopResponse } from "@/lib/ai-tool-loop";
 import { BILINGUAL_RULES, ruleList } from "@/lib/claude-prompt-rules";
 import { selectNews } from "@/lib/ai-analysis-core";
 import { ClaudeBudgetError, releaseCall, reserveCall } from "@/lib/claude-budget";
@@ -207,23 +208,71 @@ export async function completedDailyBars(symbol: string): Promise<Bar[] | null> 
  * `memberClient` (portföy notu); yalnız nöbet (ısıtmalar, takip postası)
  * kimliksiz çağırır. Pay yoksa `ClaudeBudgetError` FIRLATIR — gerekçe orada.
  */
-export async function callClaude<T extends z.ZodType>(system: string, schema: T, input: string, client?: string): Promise<z.infer<T> | null> {
+/**
+ * Çağrının seçenekleri (2 Aralık 2026). Kapı yine TEK (`callClaude`); yeni
+ * SDK yolu açılmadı (.claude/rules/site-ici-claude.md):
+ * - `model`/`effort`/`maxTokens`/`timeoutMs`: sahibin danışman yolları
+ *   (`OWNER_CALL`) en yetenekli modelle ve daha derin düşünerek yazar;
+ *   öteki notlar varsayılanda (Sonnet 5.5, `low`).
+ * - `retry`: bir kez kendini düzeltme (lib/ai-self-correct.ts). Konuşma
+ *   [girdi, önceki yanıt, düzeltme notu] olarak gider; son mesaj okur
+ *   mesajı olduğu için önceden doldurma (prefill) değildir.
+ */
+export type CallOptions = {
+  model?: string;
+  effort?: "low" | "medium" | "high";
+  maxTokens?: number;
+  timeoutMs?: number;
+  retry?: { previous: string; correction: string };
+  /** Sunucu tarafında çalışan araçlar (lib/advisor-tools.ts; yalnız sahibin danışman yolları). Döngü lib/ai-tool-loop.ts. */
+  tools?: {
+    definitions: readonly { name: string; description: string; input_schema: { type: "object"; [k: string]: unknown } }[];
+    dispatch: (name: string, input: unknown) => Promise<{ content: string; isError: boolean }>;
+    maxRounds?: number;
+    limitMessage?: string;
+    /** Araç turlarının son anı (ms); lib/ai-tool-loop.ts. */
+    deadline?: number;
+  };
+};
+
+/* SAHİBİN DANIŞMAN YOLLARI (2 Aralık 2026, sahibinin isteği: "çok daha zeki
+   olsun"). Danışmanla sohbet (lib/portfolio-question.ts, yalnız sahipte) ve
+   danışman notu (lib/portfolio-advisor.ts) Claude Opus 5.5 ile: ailenin en
+   yetenekli genel modeli; düşünme her zaman açık (`thinking` alanı
+   GÖNDERİLMEZ: Opus 5.5'te `disabled` ve bütçe 400 döner, derinlik `effort`
+   ile), `temperature` almaz. Opus 5.5'in varsayılan çabası `medium`, açıkça
+   yazılır. Düşünme jetonları `max_tokens`e sayıldığı için tavan 6000 → 16000;
+   akışsız istekte SDK zaman aşımı sınırının altında. Zaman aşımı çağrı
+   başına 90 sn (sohbette en çok iki çağrı: ilk yanıt + bir düzeltme). Ortam
+   değişkeni `CLAUDE_OWNER_MODEL` modeli değiştirir (README). */
+export const ownerModel = () => process.env.CLAUDE_OWNER_MODEL?.trim() || "claude-opus-5-5";
+export const OWNER_CALL = { maxTokens: 16000, timeoutMs: 90_000 } as const;
+
+export async function callClaude<T extends z.ZodType>(system: string, schema: T, input: string, client?: string, options: CallOptions = {}): Promise<z.infer<T> | null> {
   const apiKey = claudeKey();
   if (!apiKey) return null;
   /* Genel sayaç veritabanında (14 Kasım): hak tek deyimde alınır, makbuzu
      iadeye gider. Veritabanı düşerse karar belleğe iner, çağrı engellenmez
      (lib/claude-budget.ts → "KALICI SAYAÇ"). */
+  const model = options.model ?? insightModel();
+  const anthropic = new Anthropic({ apiKey, maxRetries: 1, timeout: options.timeoutMs ?? 60_000 });
+  const messages: Anthropic.Beta.BetaMessageParam[] = options.retry
+    ? [
+        { role: "user", content: input },
+        { role: "assistant", content: options.retry.previous },
+        { role: "user", content: options.retry.correction },
+      ]
+    : [{ role: "user", content: input }];
+  if (options.tools) return callWithTools(anthropic, model, system, schema, messages, client, options);
   const ticket = await reserveCall(client);
-  const model = insightModel();
-  const anthropic = new Anthropic({ apiKey, maxRetries: 1, timeout: 60_000 });
   const response = await anthropic.beta.messages
     .parse({
       model,
-      max_tokens: 6000,
+      max_tokens: options.maxTokens ?? 6000,
       ...(FALLBACK_MODELS.has(model) ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {}),
       system,
-      output_config: { effort: "low", format: betaZodOutputFormat(schema) },
-      messages: [{ role: "user", content: input }],
+      output_config: { effort: options.effort ?? "low", format: betaZodOutputFormat(schema) },
+      messages,
     })
     .catch(async (error: unknown) => {
       /* Aşırı yük ve kesinti (20 Ekim): sunucunun reddettiği istek
@@ -237,6 +286,62 @@ export async function callClaude<T extends z.ZodType>(system: string, schema: T,
     });
   if (response.stop_reason === "refusal") return null;
   return (response.parsed_output as z.infer<T> | null) ?? null;
+}
+
+/**
+ * ARAÇLI ÇAĞRI (2 Aralık 2026; gerekçe lib/advisor-tools.ts). Aynı kapının
+ * içinde, aynı bütçe kuralıyla: modele HER gidiş ayrı bir hak alır
+ * (`reserveCall`) ve sunucunun reddettiği tur hakkını geri verir. Döngü saf
+ * modülde (lib/ai-tool-loop.ts); burada yalnız gönderim ve son metnin
+ * şemayla ayrıştırılması. `parse` yerine `create`: ara turlarda metin JSON
+ * olmayabilir, ayrıştırıcı ara turda atmasın; şema son metne uygulanır.
+ */
+async function callWithTools<T extends z.ZodType>(
+  anthropic: Anthropic,
+  model: string,
+  system: string,
+  schema: T,
+  messages: Anthropic.Beta.BetaMessageParam[],
+  client: string | undefined,
+  options: CallOptions,
+): Promise<z.infer<T> | null> {
+  const tools = options.tools!;
+  const format = betaZodOutputFormat(schema);
+  const { final } = await runToolLoop({
+    messages: messages as LoopMessage[],
+    dispatch: tools.dispatch,
+    maxRounds: tools.maxRounds,
+    limitMessage: tools.limitMessage,
+    deadline: tools.deadline,
+    send: async (turn) => {
+      const ticket = await reserveCall(client);
+      const response = await anthropic.beta.messages
+        .create({
+          model,
+          max_tokens: options.maxTokens ?? 6000,
+          ...(FALLBACK_MODELS.has(model) ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {}),
+          system,
+          tools: tools.definitions as Anthropic.Beta.BetaTool[],
+          tool_choice: { type: "auto" },
+          output_config: { effort: options.effort ?? "low", format: { type: "json_schema", schema: format.schema } },
+          messages: turn as Anthropic.Beta.BetaMessageParam[],
+        })
+        .catch(async (error: unknown) => {
+          if (error instanceof Anthropic.APIError && error.status !== undefined && (error.status === 429 || error.status >= 500)) await releaseCall(client, ticket);
+          throw error;
+        });
+      return response as unknown as LoopResponse;
+    },
+  });
+  if (!final || final.stop_reason === "refusal") return null;
+  const text = finalText(final);
+  if (!text) return null;
+  try {
+    const parsed = schema.safeParse(JSON.parse(text));
+    return parsed.success ? (parsed.data as z.infer<T>) : null;
+  } catch {
+    return null;
+  }
 }
 
 function resolvePoints(lang: z.infer<typeof Lang>, news: NewsInput[]): InsightText {
