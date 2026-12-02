@@ -5,6 +5,7 @@ import { and, desc, eq, gte, isNotNull, lte } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 import { z } from "zod";
 import { ungroundedNumbers } from "@/lib/ai-grounding";
+import { toolStep, type ProgressStep } from "@/lib/ai-progress";
 import { finalText, runToolLoop, type LoopMessage, type LoopResponse } from "@/lib/ai-tool-loop";
 import { BILINGUAL_RULES, ruleList } from "@/lib/claude-prompt-rules";
 import { selectNews } from "@/lib/ai-analysis-core";
@@ -233,6 +234,8 @@ export type CallOptions = {
     /** Araç turlarının son anı (ms); lib/ai-tool-loop.ts. */
     deadline?: number;
   };
+  /** İlerleme olayı (2 Aralık 2026; lib/ai-progress.ts): araç döngüsü her araç çağrısında yayar. */
+  onProgress?: (step: ProgressStep) => void;
 };
 
 /* SAHİBİN DANIŞMAN YOLLARI (2 Aralık 2026, sahibinin isteği: "çok daha zeki
@@ -313,6 +316,7 @@ async function callWithTools<T extends z.ZodType>(
     maxRounds: tools.maxRounds,
     limitMessage: tools.limitMessage,
     deadline: tools.deadline,
+    onToolCall: options.onProgress ? (name, input) => options.onProgress!(toolStep(name, input)) : undefined,
     send: async (turn) => {
       const ticket = await reserveCall(client);
       const response = await anthropic.beta.messages

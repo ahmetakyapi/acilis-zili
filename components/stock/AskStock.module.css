@@ -95,27 +95,10 @@
 .news ul { display: grid; gap: 2px; margin: 2px 0 0; padding: 0; list-style: none; }
 .stamp { margin: 0; font-size: var(--text-small); color: var(--text-muted); }
 
-.followUps { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
-.followLabel { margin: 0; font-size: var(--text-small); font-weight: 700; color: var(--text-muted); }
-
-/* Hata satırı asistanın yerinde: ikonlu satır, kutu değil (görsel dil:
-   "uyarı hap yığını değil ikonlu satır"). */
-/* İkon ilk satırın hizasında, metin ve düğme ikinci sütunda: 390'da
-   metin ikiye bölününce ikon tek başına bir satırda kalıyordu (11 Kasım). */
-.failure { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 8px; margin: 0; font-size: var(--text-read); line-height: 1.5; color: var(--text-body); }
-.failureIcon { margin-top: 3px; color: var(--down); }
-.failureText { min-width: 0; }
-.failure .retry { grid-column: 2; justify-self: start; }
-.retry {
-  display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 0 12px;
-  border: 1px solid var(--line); border-radius: 999px; background: var(--surface-solid);
-  font: inherit; font-size: var(--text-small); font-weight: 600; color: var(--text-strong); cursor: pointer;
-  transition: border-color .18s var(--ease-brand), background-color .18s var(--ease-brand);
-}
-.retry:hover { border-color: var(--primary-faint); background: var(--primary-tint); }
-.retry:active { scale: .97; }
-.retry:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px; }
-@media (pointer: coarse) { .retry { min-height: 44px; } }
+/* Takip soruları, hata satırı ve "Yeniden Dene" 2 Aralık 2026'da ortak sohbet
+   bileşenine taşındı (components/ai/chat/Chat.module.css → `.followUps`,
+   `.notice`, `.retry`): iki sohbet aynı çizimi kullanır. 11 Kasım'ın
+   "ikon ilk satırın hizasında" kararı `.notice` ızgarasında aynen duruyor. */
 
 /* Künye kolonun dibinde: yan kolon uzunsa aradaki fark künyenin ÜSTÜNDE
    kalır, kutunun içine dağılmaz. */

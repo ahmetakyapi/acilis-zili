@@ -14,6 +14,8 @@
  * yanıtlanamayan üç soru sunuyordu).
  */
 
+import { aiChatEn, aiChatTr } from "./ai-chat";
+
 export const askStockTr = {
   title: "Bu Hisseye Sor",
   composerLabel: "Kendi Sorun",
@@ -51,6 +53,11 @@ export const askStockTr = {
   },
   newChat: "Yeni Sohbet",
   retry: "Yeniden Dene",
+  /* İki sohbetin ortak metinleri (2 Aralık 2026): ilerleme adımları, kopyala, danışman yanıtının blokları (sahipte). */
+  common: aiChatTr,
+  /* Sahipte karşılama ve künye (2 Aralık 2026, sahipte danışman yolu). */
+  ownerWelcome: "Teknik analize, grafiğe, bilançoya ve portföyüne bakarak net görüş ve plan yazarım; her sayı sitenin verisinden gelir.",
+  ownerDisclosure: "Bu yanıtlar yalnız sana görünür; Claude'un görüşüdür ve sitenin verisinden, teknik analizinden ve portföyünden yazılır, her sayı veride geçmek zorundadır. Lisanslı yatırım danışmanlığı değildir, karar senin.",
   suggest: {
     earningsOut: "Açıklanan bilanço beklentiyi karşıladı mı?",
     earningsReaction: "Hisse bilançoya ilk seansta nasıl tepki verdi?",
@@ -143,6 +150,9 @@ export const askStockEn: typeof askStockTr = {
   },
   newChat: "New Chat",
   retry: "Try Again",
+  common: aiChatEn,
+  ownerWelcome: "I read the technical analysis, the chart, the earnings and your portfolio and give you a clear view and a plan; every number comes from the site's data.",
+  ownerDisclosure: "These answers are visible only to you; they are Claude's view, written from the site's data, technical analysis and your portfolio, and every number must appear in the data. Not licensed investment advice; the decision is yours.",
   suggest: {
     earningsOut: "Did the latest earnings meet expectations?",
     earningsReaction: "How did the stock react in the first session after earnings?",

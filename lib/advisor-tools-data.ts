@@ -1,6 +1,6 @@
 import "server-only";
 import { verdictOf } from "@/lib/analysis";
-import { createToolbox, chartSummary, concentrationWhatIf, MAX_TOOL_CALLS, TOOL_SCHEMAS, type Toolbox, type ToolSpec } from "@/lib/advisor-tools";
+import { createToolbox, chartSummary, dayText, concentrationWhatIf, MAX_TOOL_CALLS, TOOL_SCHEMAS, type Toolbox, type ToolSpec } from "@/lib/advisor-tools";
 import { getNextReport, getStatus, getSymbolNames } from "@/lib/data";
 import type { Locale } from "@/lib/i18n/config";
 import { companySector } from "@/lib/company-sector";
@@ -34,6 +34,8 @@ import { formatPercentPlain, formatPercentText, formatPrice } from "@/lib/utils"
 export type AdvisorToolContext = {
   rows: readonly ScanRow[];
   locale: Locale;
+  /** Yalnız bu araçlar (2 Aralık 2026: sahipte Bu Hisseye Sor — hisseye odaklı alt küme, lib/stock-question.ts). */
+  only?: readonly string[];
 };
 
 export type AdvisorToolbox = Toolbox & {
@@ -81,7 +83,7 @@ export function advisorToolbox(ctx: AdvisorToolContext): AdvisorToolbox {
       return {
         symbol,
         stance: en ? { buy: "BUY", hold: "HOLD", sell: "SELL" }[stance] : { buy: "AL", hold: "TUT", sell: "SAT" }[stance],
-        publishedForSession: r.sessionDate,
+        publishedForSession: dayText(r.sessionDate, locale),
         headline: copy?.headline ?? null,
         entryZone: r.entryLow !== null && r.entryHigh !== null ? { low: fmt(r.entryLow), high: fmt(r.entryHigh) } : null,
         stop: r.stop === null ? null : fmt(r.stop),
@@ -130,7 +132,7 @@ export function advisorToolbox(ctx: AdvisorToolContext): AdvisorToolbox {
       return symbols.map((symbol, i) => {
         const bars = list[i];
         if (!bars || bars.length === 0) return { symbol, data: null };
-        return { symbol, session: barDate(bars.at(-1)!), lastClose: fmt(bars.at(-1)!.close), lastSession: change(bars, 1), fiveSessions: change(bars, 5), twentyOneSessions: change(bars, 21) };
+        return { symbol, session: dayText(barDate(bars.at(-1)!), locale), lastClose: fmt(bars.at(-1)!.close), lastSession: change(bars, 1), fiveSessions: change(bars, 5), twentyOneSessions: change(bars, 21) };
       });
     },
   };
@@ -214,7 +216,7 @@ export function advisorToolbox(ctx: AdvisorToolContext): AdvisorToolbox {
     run: async ({ symbols }) => {
       const list = await Promise.all(symbols.map((s) => getNextReport(s).catch(() => null)));
       const timing = (h: string | null) => (h === "bmo" ? (en ? "before open" : "açılış öncesi") : h === "amc" ? (en ? "after close" : "kapanış sonrası") : null);
-      return symbols.map((symbol, i) => ({ symbol, nextReport: list[i] ? { day: list[i]!.date, timing: timing(list[i]!.hour) } : null }));
+      return symbols.map((symbol, i) => ({ symbol, nextReport: list[i] ? { day: dayText(list[i]!.date, locale), timing: timing(list[i]!.hour) } : null }));
     },
   };
 
@@ -234,6 +236,8 @@ export function advisorToolbox(ctx: AdvisorToolContext): AdvisorToolbox {
     },
   };
 
-  const box = createToolbox([technical, chart, closes, portfolio, budget, earnings, concentration] as unknown as ToolSpec<never>[], { maxCalls: MAX_TOOL_CALLS, locale });
+  const all = [technical, chart, closes, portfolio, budget, earnings, concentration] as unknown as ToolSpec<never>[];
+  const chosen = ctx.only ? all.filter((spec) => ctx.only!.includes((spec as unknown as ToolSpec).name)) : all;
+  const box = createToolbox(chosen, { maxCalls: MAX_TOOL_CALLS, locale });
   return { ...box, lastPlan: () => lastPlan };
 }

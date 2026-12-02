@@ -97,7 +97,6 @@
 .chatHead { display:flex; flex-direction:column; gap:4px; }
 .chatHead .sectionTitle { margin-bottom:0; }
 .chatIntro { max-width:70ch; color:var(--text-muted); font-size:var(--text-small); line-height:1.55; }
-.chatError { color:var(--text-muted); font-size:var(--text-small); }
 .chatMeasures { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
 .chatMeasures li { display:inline-flex; align-items:baseline; gap:6px; padding:5px 10px; border-radius:999px; background:var(--surface-sunken); font-size:var(--text-tiny); }
 .chatMeasures span { color:var(--text-muted); font-weight:600; }
@@ -105,21 +104,8 @@
 .chatMeasures li[data-tone="up"] b { color:var(--up); }
 .chatMeasures li[data-tone="down"] b { color:var(--down); }
 
-/* Hata satırı ve "Yeniden Dene" (2 Aralık 2026): mesaj cümle, buton
-   hedefi dokunmatikte 44, ince imleçte 32 piksel. */
-.chatErrorRow { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; }
-.chatRetry {
-  display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 12px;
-  border:1px solid var(--line); border-radius:999px; background:var(--surface-solid);
-  color:var(--text-strong); font-size:var(--text-small); font-weight:600;
-  transition:border-color 180ms var(--ease-brand), background-color 180ms var(--ease-brand);
-}
-@media (pointer:fine) { .chatRetry { min-height:32px; } }
-.chatRetry:hover { border-color:var(--primary-faint); background:var(--primary-tint); }
-.chatRetry:active { scale:.97; }
-.chatRetry:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }
-.chatRetry:disabled { opacity:.5; }
-.chatRetry svg { color:var(--primary); }
+/* Hata satırı ve "Yeniden Dene" 2 Aralık 2026 (üçüncü tur) ortak sohbet
+   bileşenine taşındı: components/ai/chat/Chat.module.css → `.notice`, `.retry`. */
 
 /* Bütçe hesabı (2 Aralık 2026): sunucunun bölüştürmesi, yanıtın altında
    katlı (`details`; açılış yerinde — ExpandInPlace). Tablo DEĞİL, satır

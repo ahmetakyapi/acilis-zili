@@ -219,18 +219,23 @@ const cleanText = (raw: string) =>
     .replace(/\s+/g, " ")
     .trim();
 
-/** Önceki turlar: en çok son ikisi, soru temizlenmiş, yanıt kısaltılmış; bozuk tur atılır. */
-export function normalizeHistory(raw: unknown): HistoryTurn[] {
+/**
+ * Önceki turlar: en çok son ikisi, soru temizlenmiş, yanıt kısaltılmış; bozuk
+ * tur atılır. `limits` (2 Aralık 2026): uç sahibin altı turluk bağlamı için
+ * geniş sınırla çağırır; üyede `askStock` yine iki tura ve 320 karaktere keser.
+ */
+export function normalizeHistory(raw: unknown, limits: { turns: number; answerChars: number } = { turns: HISTORY_TURNS, answerChars: HISTORY_ANSWER_CHARS }): HistoryTurn[] {
   if (!Array.isArray(raw)) return [];
   const turns: HistoryTurn[] = [];
-  for (const item of raw.slice(-HISTORY_TURNS)) {
+  const cap = limits.answerChars;
+  for (const item of raw.slice(-limits.turns)) {
     if (!item || typeof item !== "object") continue;
     const question = normalizeQuestion((item as { question?: unknown }).question);
     const rawAnswer = (item as { answer?: unknown }).answer;
     if (!question || typeof rawAnswer !== "string") continue;
     const answer = cleanText(rawAnswer);
     if (!answer) continue;
-    turns.push({ question, answer: answer.length > HISTORY_ANSWER_CHARS ? `${answer.slice(0, HISTORY_ANSWER_CHARS - 1).trimEnd()}…` : answer });
+    turns.push({ question, answer: answer.length > cap ? `${answer.slice(0, cap - 1).trimEnd()}…` : answer });
   }
   return turns;
 }
@@ -240,4 +245,40 @@ export function historyKey(history: readonly HistoryTurn[], locale: "tr" | "en")
   if (history.length === 0) return "";
   const folded = history.map((turn) => `${questionKey(turn.question, locale)}:${turn.answer}`).join("\n");
   return createHash("sha256").update(folded).digest("hex").slice(0, 16);
+}
+
+/* ---------------------------------------------------------------------------
+   Sahip / üye yetenek ayrımı (2 Aralık 2026; gerekçe lib/stock-question.ts →
+   "SAHİPTE BU HİSSEYE SOR"). Karar tek yerde ve saf: `askStock` bunu sorar,
+   test sınar (tests/stock-question.test.ts). Üyede hiçbir yetenek açılmaz:
+   araç yok (maliyet), tavsiye denetimi açık, not modeli, iki tur bağlam.
+   --------------------------------------------------------------------------- */
+
+export const OWNER_STOCK_TOOLS = ["teknik_analiz", "grafik_ozeti", "son_kapanis", "bilanco_takvimi"] as const;
+export const OWNER_PORTFOLIO_TOOLS = ["portfoy_durumu", "yogunlasma", "butce_senaryosu"] as const;
+
+export type StockAskCapabilities = {
+  /** Modelin çağırabileceği sunucu araçları (boş: araç döngüsü yok). */
+  tools: readonly string[];
+  /** Tavsiye denetimi (lib/advice-guard.ts). */
+  adviceGuard: boolean;
+  /** Sahibin modeli ve kasası (`ownerModel`, `ownerClient`). */
+  ownerModel: boolean;
+  /** Yapılandırılmış danışman yanıtı (lib/advisor-answer.ts). */
+  structured: boolean;
+  /** Sahibin kendi sorusundaki sayılar izinli (`withReaderNumbers`). */
+  readerNumbers: boolean;
+  history: { turns: number; answerChars: number };
+};
+
+export function stockAskCapabilities(owner: boolean, hasPortfolio: boolean): StockAskCapabilities {
+  if (!owner) return { tools: [], adviceGuard: true, ownerModel: false, structured: false, readerNumbers: false, history: { turns: HISTORY_TURNS, answerChars: HISTORY_ANSWER_CHARS } };
+  return {
+    tools: hasPortfolio ? [...OWNER_STOCK_TOOLS, ...OWNER_PORTFOLIO_TOOLS] : [...OWNER_STOCK_TOOLS],
+    adviceGuard: false,
+    ownerModel: true,
+    structured: true,
+    readerNumbers: true,
+    history: { turns: 6, answerChars: 600 },
+  };
 }

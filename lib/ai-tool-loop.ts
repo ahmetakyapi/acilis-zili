@@ -14,6 +14,11 @@
  * "sınır doldu" hatasıyla yanıtlanır ve son bir tur, araçsız yanıt için
  * gönderilir. Model yine araç isterse döngü biter, çıktı yok sayılır.
  *
+ * İLERLEME (2 Aralık 2026): `onToolCall` her araç çalışmadan HEMEN önce
+ * çağrılır (sınır doldu yanıtında çağrılmaz: o araç çalışmıyor). Uç bunu
+ * okura "NVDA'nın grafiğine bakıyor" adımı olarak akıtır (lib/ai-progress.ts);
+ * geri çağrının hatası döngüyü kırmaz.
+ *
  * Testi tests/advisor-tools.test.ts.
  */
 
@@ -41,6 +46,8 @@ export async function runToolLoop(options: {
   /** Bu andan (ms) sonra araç çalıştırılmaz; bekleyen çağrılar sınır hatasıyla yanıtlanır. */
   deadline?: number;
   now?: () => number;
+  /** Araç çalışmadan önce (ilerleme olayı; lib/ai-progress.ts). */
+  onToolCall?: (name: string, input: unknown) => void;
 }): Promise<LoopResult> {
   const now = options.now ?? Date.now;
   const maxRounds = options.maxRounds ?? MAX_TOOL_ROUNDS;
@@ -64,6 +71,11 @@ export async function runToolLoop(options: {
       if (lastChance) {
         results.push({ type: "tool_result", tool_use_id: use.id, content: JSON.stringify({ error: options.limitMessage ?? "tool round limit reached; answer now" }), is_error: true });
         continue;
+      }
+      try {
+        options.onToolCall?.(use.name, use.input);
+      } catch {
+        /* İlerleme yayını yanıtı etkilemez. */
       }
       const result = await options.dispatch(use.name, use.input);
       toolCalls += 1;

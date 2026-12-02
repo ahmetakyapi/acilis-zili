@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
-  ArrowClockwise,
   ArrowsSplit,
   Binoculars,
   Minus,
@@ -14,7 +13,12 @@ import {
 } from "@phosphor-icons/react";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { AnswerText } from "@/components/ai/chat/AnswerText";
-import { ChatComposer, ChatThread, SuggestionChips, type ChatMessage } from "@/components/ai/chat/Chat";
+import { AdvisorAnswer } from "@/components/ai/chat/AdvisorAnswer";
+import { ChatComposer, ChatNotice, ChatThread, FollowUps, SuggestionChips, type ChatMessage } from "@/components/ai/chat/Chat";
+import { useAskStream } from "@/components/ai/chat/useAskStream";
+import { viewText } from "@/lib/advisor-answer";
+import { isRepeat } from "@/lib/chat-follow-ups";
+import type { PortfolioStarter } from "@/lib/portfolio-question-suggest";
 import { ChangePill, Panel, Skeleton } from "@/components/ui/primitives";
 import type { PortfolioAskAnswer, PortfolioTurn } from "@/lib/portfolio-question";
 import type { AllocationView } from "@/lib/portfolio-question-budget";
@@ -243,6 +247,17 @@ function Report({ report, labels, locale }: { report: AdvisorReport; labels: Lab
    - Hata satırında "Yeniden Dene": aynı soru yeniden gider, başarısız tur
      akıştan kalkar (hak düşmemiş hatalar; kota ve uçuştaki soru hariç).
    - Gönderince alan temizlenir ve odak alanda kalır (ChatComposer).
+   2 Aralık 2026, üçüncü tur (sahibinin sözü: "düşünme animasyonunu iyi
+   yapan… daha okunaklı… grafikli, verili"):
+   - Bekleme GERÇEK adımlarla (lib/ai-progress.ts; uç adımları SSE ile
+     akıtır): "Portföyüne bakıyor → NVDA teknik analizini okuyor → Bütçeyi
+     bölüştürüyor → Sayıları doğruluyor". Metin yine akmaz (aşağıdaki karar).
+   - Sahibin yanıtı yapılandırılmış bloklar (components/ai/chat/AdvisorAnswer.tsx):
+     özet + görüş hapı, plan ve seviye merdiveni, önce → sonra, gerekçe,
+     riskler. Bütçe hesabı katlaması bloklardan sonra, ayrıntı olarak.
+   - Takip soruları SON yanıtın altında (Bu Hisseye Sor'la aynı yer);
+     açılış soruları notun önerdikleri + portföyün durumundan seçilenler
+     (`openingQuestions`; sabit liste kalktı). Kopyala butonu.
    AKIŞ (streaming) BİLEREK YOK: sayı denetimi yanıtın TAMAMINI ister;
    akışla basılan metin denetimden düşünce ekrandan geri alınmak zorunda
    kalırdı ("uydurma sayı bir an göründü"). Bir kez kendini düzeltme de
@@ -324,72 +339,63 @@ function PlanTable({ plan, labels, levelKinds }: { plan: AllocationView; labels:
   );
 }
 
-function AdvisorChat({ locale, labels, seeds }: { locale: Locale; labels: Labels; seeds: string[] }) {
+function AdvisorChat({ locale, labels, seeds }: { locale: Locale; labels: Labels; seeds: { text: string; kicker: string }[] }) {
   const C = labels.chat;
+  const common = C.common;
   const [turns, setTurns] = useState<Turn[]>([]);
   const [busy, setBusy] = useState(false);
   const [remaining, setRemaining] = useState<number | null>(null);
+  const { steps, send } = useAskStream(common.steps);
   /* Tur kimliği sayaçtan (render saflığı: `Date.now` derleyicinin kuralına takılıyordu). */
   const seq = useRef(0);
-  const ask = (question: string, replacing?: string) => {
+  const ask = async (question: string, replacing?: string) => {
     if (busy) return;
     seq.current += 1;
     const id = `t${seq.current}`;
     const prior = turns.filter((t) => t.id !== replacing);
+    /* Bağlam: yapılandırılmış yanıtın düz metni (lib/advisor-answer.ts → `viewText`), yoksa paragraflar. */
     const history: PortfolioTurn[] = prior
-      .filter((t) => t.answer && t.answer.paragraphs.length)
+      .filter((t) => t.answer && (t.answer.view || t.answer.paragraphs.length))
       .slice(-6)
-      .map((t) => ({ question: t.question, answer: t.answer!.paragraphs.join("\n").slice(0, 1200) }));
+      .map((t) => ({ question: t.question, answer: answerText(t.answer!).slice(0, 1200) }));
     setTurns([...prior, { id, question, answer: null, error: null, retryable: false }]);
     setBusy(true);
-    fetch("/api/ai/portfoy-sor", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question, locale, history }),
-    })
-      .then((r) => r.json() as Promise<{ ok: boolean; answer?: PortfolioAskAnswer; reason?: string; remaining?: number }>)
-      .then((d) => {
-        if (typeof d.remaining === "number") setRemaining(d.remaining);
-        const reason = d.reason ?? "error";
-        const err = d.ok && d.answer
-          ? d.answer.kind === "unanswerable"
-            ? C.errors.unanswerable
-            : d.answer.kind === "scenario-unavailable"
-              ? C.errors.scenario
-              : null
-          : (C.errors[reason as keyof typeof C.errors] ?? C.errors.error);
-        const retryable = !d.ok && RETRYABLE.has(reason);
-        setTurns((all) => all.map((t) => (t.id === id ? { ...t, answer: d.ok ? d.answer ?? null : null, error: err, retryable } : t)));
-      })
-      .catch(() => setTurns((all) => all.map((t) => (t.id === id ? { ...t, error: C.errors.error, retryable: true } : t))))
-      .finally(() => setBusy(false));
+    const { status, body } = await send("/api/ai/portfoy-sor", { question, locale, history });
+    const d = (body ?? { ok: false, reason: "error" }) as { ok: boolean; answer?: PortfolioAskAnswer; reason?: string; remaining?: number };
+    if (typeof d.remaining === "number") setRemaining(d.remaining);
+    const reason = status === 0 ? "error" : (d.reason ?? "error");
+    const err =
+      d.ok && d.answer
+        ? d.answer.kind === "unanswerable"
+          ? C.errors.unanswerable
+          : d.answer.kind === "scenario-unavailable"
+            ? C.errors.scenario
+            : null
+        : (C.errors[reason as keyof typeof C.errors] ?? C.errors.error);
+    const retryable = !d.ok && RETRYABLE.has(reason);
+    setTurns((all) => all.map((t) => (t.id === id ? { ...t, answer: d.ok ? (d.answer ?? null) : null, error: err, retryable } : t)));
+    setBusy(false);
   };
+  const lastAnswered = [...turns].reverse().find((t) => t.answer && !t.error);
+  const asked = turns.map((t) => t.question);
+  /* Takip soruları yalnız SON yanıtın altında; sorulmuş olan bir daha önerilmez (sunucu da süzer). */
+  const nextQuestions = (lastAnswered?.answer?.followUps ?? []).filter((q) => !asked.some((a) => isRepeat(a, q, locale)));
   const messages: ChatMessage[] = turns.flatMap((t) => {
     const out: ChatMessage[] = [{ id: `${t.id}-q`, role: "user", content: t.question }];
     if (t.error)
       out.push({
         id: `${t.id}-e`,
         role: "assistant",
-        content: (
-          <div className={styles.chatErrorRow}>
-            <p className={styles.chatError}>{t.error}</p>
-            {t.retryable && (
-              <button type="button" className={styles.chatRetry} onClick={() => ask(t.question, t.id)} disabled={busy || remaining === 0}>
-                <ArrowClockwise size={14} weight="bold" aria-hidden />
-                {C.retry}
-              </button>
-            )}
-          </div>
-        ),
+        content: <ChatNotice text={t.error} retryLabel={C.retry} onRetry={t.retryable ? () => void ask(t.question, t.id) : undefined} disabled={busy || remaining === 0} />,
       });
-    else if (t.answer && t.answer.paragraphs.length)
+    else if (t.answer && (t.answer.view || t.answer.paragraphs.length))
       out.push({
         id: `${t.id}-a`,
         role: "assistant",
+        copyText: answerText(t.answer),
         content: (
           <>
-            <AnswerText paragraphs={t.answer.paragraphs} />
-            {t.answer.plan && <PlanTable plan={t.answer.plan} labels={C.plan} levelKinds={labels.levelKinds} />}
+            {t.answer.view ? <AdvisorAnswer view={t.answer.view} labels={common.answer} /> : <AnswerText paragraphs={t.answer.paragraphs} />}
             {t.answer.measures.length > 0 && (
               <ul className={styles.chatMeasures} aria-label={C.measures}>
                 {t.answer.measures.map((m) => (
@@ -400,25 +406,44 @@ function AdvisorChat({ locale, labels, seeds }: { locale: Locale; labels: Labels
                 ))}
               </ul>
             )}
+            {t.answer.plan && <PlanTable plan={t.answer.plan} labels={C.plan} levelKinds={labels.levelKinds} />}
+            {t === lastAnswered && !busy && <FollowUps items={nextQuestions} label={C.suggestionsLabel} onPick={(q) => void ask(q)} disabled={remaining === 0} />}
           </>
         ),
       });
     return out;
   });
-  const last = [...turns].reverse().find((t) => t.answer);
-  const next = last?.answer?.followUps?.length ? last.answer.followUps : turns.length === 0 ? seeds : [];
   return (
     <section className={styles.chat} aria-label={C.title}>
       <div className={styles.chatHead}>
         <h3 className={styles.sectionTitle}>{C.title}</h3>
         <p className={styles.chatIntro}>{C.intro}</p>
       </div>
-      {messages.length > 0 && (
-        <ChatThread messages={messages} thinking={busy} thinkingLabel={C.thinking} label={C.log} youLabel={C.you} assistantLabel={C.assistant} />
+      {messages.length > 0 ? (
+        <ChatThread
+          messages={messages}
+          thinking={busy}
+          thinkingLabel={C.thinking}
+          steps={steps}
+          stepsLabel={common.stepsLabel}
+          copyLabel={common.copy}
+          copiedLabel={common.copied}
+          label={C.log}
+          youLabel={C.you}
+          assistantLabel={C.assistant}
+        />
+      ) : (
+        <SuggestionChips
+          items={seeds.map((s) => s.text)}
+          kickers={seeds.map((s) => s.kicker)}
+          variant="card"
+          onPick={(q) => void ask(q)}
+          disabled={busy || remaining === 0}
+          label={C.suggestionsLabel}
+        />
       )}
-      <SuggestionChips items={busy ? [] : next} onPick={(q) => ask(q)} disabled={busy || remaining === 0} label={C.suggestionsLabel} />
       <ChatComposer
-        onSend={(q) => ask(q)}
+        onSend={(q) => void ask(q)}
         label={C.label}
         placeholder={C.placeholder}
         sendLabel={C.send}
@@ -430,7 +455,21 @@ function AdvisorChat({ locale, labels, seeds }: { locale: Locale; labels: Labels
   );
 }
 
-export function AdvisorDesk({ locale, labels }: { locale: Locale; labels: Labels }) {
+/** Yanıtın düz metni: sohbet bağlamı ve kopyala. */
+const answerText = (answer: PortfolioAskAnswer) => (answer.view ? viewText(answer.view) : answer.paragraphs.join("\n\n"));
+
+/** Açılış soruları: notun önerdikleri (bağlama göre, Claude'un) önce, sonra portföyün o günkü durumundan seçilenler; tekrarsız, en çok dört. */
+function openingQuestions(report: AdvisorReport | undefined, starters: readonly PortfolioStarter[], labels: Labels, locale: Locale) {
+  const out: { text: string; kicker: string }[] = [];
+  const push = (text: string, kicker: string) => {
+    if (out.length < 4 && !out.some((o) => isRepeat(o.text, text, locale))) out.push({ text, kicker });
+  };
+  for (const text of report?.text.followUps ?? []) push(text, labels.chat.starterKickers.note);
+  for (const s of starters) push(s.text, labels.chat.starterKickers[s.topic]);
+  return out;
+}
+
+export function AdvisorDesk({ locale, labels, starters = [] }: { locale: Locale; labels: Labels; starters?: PortfolioStarter[] }) {
   const [tab, setTab] = useState<AdvisorHorizon>("daily");
   const [entries, setEntries] = useState<Partial<Record<AdvisorHorizon, Entry>>>({});
   const load = (horizon: AdvisorHorizon) => {
@@ -479,7 +518,7 @@ export function AdvisorDesk({ locale, labels }: { locale: Locale; labels: Labels
       {entry?.status === "failed" && <p className={styles.unavailable}>{labels.unavailable}</p>}
       {report && <Report report={report} labels={labels} locale={locale} />}
       {entries.daily?.status === "done" && (
-        <AdvisorChat locale={locale} labels={labels} seeds={entries.daily.report?.text.followUps?.length ? entries.daily.report.text.followUps : labels.chat.defaults} />
+        <AdvisorChat locale={locale} labels={labels} seeds={openingQuestions(entries.daily.report, starters, labels, locale)} />
       )}
       <p className={styles.disclosure}>{labels.disclosure}</p>
     </Panel>

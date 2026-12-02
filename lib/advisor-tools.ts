@@ -45,6 +45,18 @@ import { formatPercentPlain, formatPercentText, formatPrice } from "@/lib/utils"
 
 export const MAX_TOOL_CALLS = 6;
 
+/**
+ * Araç çıktısındaki gün, okurun dilinde (2 Aralık 2026, canlıda görüldü:
+ * danışman "2026-12-17" yazıyordu). ISO gün modele gitmez; "17 Aralık
+ * Perşembe" / "Thursday, December 17" gider, yanıt da öyle yazar. Biçim
+ * portföy taramasının gün etiketiyle aynı (lib/portfolio-scan.ts → `dayLabel`).
+ * Çözülemeyen değer olduğu gibi döner.
+ */
+export function dayText(iso: string, locale: Locale): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
+  return new Intl.DateTimeFormat(locale === "en" ? "en-US" : "tr-TR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`));
+}
+
 export type ToolSpec<I = unknown> = {
   name: string;
   description: string;
@@ -155,7 +167,7 @@ export function chartSummary(input: ChartInput, locale: Locale) {
   const position52 = s.high52 !== null && s.low52 !== null && s.high52 > s.low52 ? ((close - s.low52) / (s.high52 - s.low52)) * 100 : null;
   return {
     symbol: input.symbol,
-    session: input.session,
+    session: dayText(input.session, locale),
     lastClose: price(close),
     change: { fiveSessions: pct(changeOver(input.closes, 5)), twentyOneSessions: pct(changeOver(input.closes, 21)), threeMonths: pct(changeOver(input.closes, 63)), oneYear: pct(changeOver(input.closes, 251)) },
     trend: trend === null ? null : en ? { up: "uptrend", down: "downtrend", mixed: "mixed" }[trend] : { up: "yükseliş", down: "düşüş", mixed: "karışık" }[trend],

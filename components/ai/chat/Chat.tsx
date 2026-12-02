@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
-import { ArrowRight, ArrowUp, Sparkle } from "@phosphor-icons/react";
+import { ArrowClockwise, ArrowRight, ArrowUp, Check, Copy, Sparkle, WarningCircle } from "@phosphor-icons/react";
 import { LoadingMark } from "@/components/ui/LoadingState";
 import { cn } from "@/lib/utils";
 import styles from "./Chat.module.css";
@@ -19,9 +19,98 @@ import styles from "./Chat.module.css";
  * `SuggestionChips`: öneri ve takip soruları; metin olduğu gibi gönderilir.
  * `ChatComposer`: görünür etiketli, büyüyen metin alanı; Enter gönderir,
  * Shift+Enter satır açar, IME bileşimi sırasında göndermez.
+ *
+ * 2 Aralık 2026 (sahibinin isteği: "düşünme animasyonunu iyi yapan… chat
+ * kısmı çok daha iyi ve tutarlı olsun") — iki sohbet artık aynı davranışı
+ * bu dosyadan alır:
+ * - `ThinkingSteps`: bekleme göstergesi GERÇEK adımları gösterir (sunucunun
+ *   akıttığı ilerleme olayları, lib/ai-progress.ts): biten adım onay imiyle,
+ *   süren adım sitenin tek döngüsel imiyle (`LoadingMark`, etiketi süren
+ *   adım; `aria-live` ile okunur). Adım gelmezse eski tek satır.
+ * - `ChatMessage.copyText`: asistan yanıtının altında "Kopyala" (yanıtın düz
+ *   metni panoya; iki saniye "Kopyalandı").
+ * - `ChatNotice`: hata satırı ve "Yeniden Dene" (iki sohbette aynı çizim).
  */
 
-export type ChatMessage = { id: string; role: "user" | "assistant"; content: ReactNode };
+export type ChatMessage = {
+  id: string;
+  role: "user" | "assistant";
+  content: ReactNode;
+  /** Asistan yanıtının düz metni — verilirse altında kopyala butonu. */
+  copyText?: string;
+};
+
+/** Görünen en çok adım (en yenileri); eskiler "+n adım" olarak sayılmaz, yalnız düşer — liste uzamasın. */
+const STEPS_SHOWN = 5;
+
+/**
+ * Düşünme göstergesi: biten adımlar (onay imi) ve süren adım (`LoadingMark`).
+ * Metin kaymaz (`.claude/rules/hareket.md`); yalnız onay imi bir kez
+ * yerine oturur (globals.css → `.check-pop`, "Kopyalandı onayı"; yeni keyframes yok).
+ */
+export function ThinkingSteps({ steps, fallback, label }: { steps: readonly string[]; fallback: string; label: string }) {
+  const current = steps.at(-1) ?? fallback;
+  const done = steps.slice(Math.max(0, steps.length - STEPS_SHOWN), -1);
+  return (
+    <div className={styles.steps}>
+      {done.length > 0 && (
+        <ol className={styles.stepList} aria-label={label}>
+          {done.map((step, i) => (
+            <li key={`${steps.length - done.length + i}-${step}`} className={styles.step}>
+              <span className={cn(styles.stepCheck, "check-pop")} aria-hidden>
+                <Check size={11} weight="bold" />
+              </span>
+              {step}
+            </li>
+          ))}
+        </ol>
+      )}
+      <LoadingMark label={current} compact />
+    </div>
+  );
+}
+
+/** Yanıtın altındaki kopyala butonu. */
+function CopyButton({ text, label, copiedLabel }: { text: string; label: string; copiedLabel: string }) {
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const timer = window.setTimeout(() => setCopied(false), 2000);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
+  return (
+    <button
+      type="button"
+      className={styles.copy}
+      data-copied={copied || undefined}
+      onClick={() => {
+        void navigator.clipboard?.writeText(text).then(
+          () => setCopied(true),
+          () => {},
+        );
+      }}
+    >
+      {copied ? <Check size={14} weight="bold" aria-hidden className="check-pop" /> : <Copy size={14} weight="bold" aria-hidden />}
+      <span aria-live="polite">{copied ? copiedLabel : label}</span>
+    </button>
+  );
+}
+
+/** Hata satırı + isteğe bağlı "Yeniden Dene" (iki sohbetin ortak çizimi). */
+export function ChatNotice({ text, retryLabel, onRetry, disabled }: { text: string; retryLabel?: string; onRetry?: () => void; disabled?: boolean }) {
+  return (
+    <div className={styles.notice} role="alert">
+      <WarningCircle size={16} weight="fill" aria-hidden className={styles.noticeIcon} />
+      <p className={styles.noticeText}>{text}</p>
+      {onRetry && retryLabel && (
+        <button type="button" className={styles.retry} onClick={onRetry} disabled={disabled}>
+          <ArrowClockwise size={14} weight="bold" aria-hidden />
+          {retryLabel}
+        </button>
+      )}
+    </div>
+  );
+}
 
 export function ChatThread({
   messages,
@@ -32,10 +121,19 @@ export function ChatThread({
   assistantLabel,
   contained = false,
   className,
+  steps = [],
+  stepsLabel,
+  copyLabel,
+  copiedLabel,
 }: {
   messages: readonly ChatMessage[];
   thinking?: boolean;
   thinkingLabel: string;
+  /** Sunucunun akıttığı gerçek adımların metinleri (lib/ai-progress.ts → `stepLabel`). */
+  steps?: readonly string[];
+  stepsLabel?: string;
+  copyLabel?: string;
+  copiedLabel?: string;
   label: string;
   youLabel: string;
   assistantLabel: string;
@@ -90,13 +188,18 @@ export function ChatThread({
             <div className={styles.assistantBody}>
               <span className="sr-only">{assistantLabel}: </span>
               {m.content}
+              {m.copyText && copyLabel && copiedLabel && (
+                <div className={styles.tools}>
+                  <CopyButton text={m.copyText} label={copyLabel} copiedLabel={copiedLabel} />
+                </div>
+              )}
             </div>
           </div>
         ),
       )}
       {thinking && (
         <div className={styles.thinking}>
-          <LoadingMark label={thinkingLabel} compact />
+          <ThinkingSteps steps={steps} fallback={thinkingLabel} label={stepsLabel ?? thinkingLabel} />
         </div>
       )}
       <div ref={end} aria-hidden />
@@ -235,5 +338,16 @@ export function ChatComposer({
       </div>
       {foot && <div className={styles.foot}>{foot}</div>}
     </form>
+  );
+}
+
+/** Yanıtın altındaki takip soruları — iki sohbette aynı yer ve görünüm (2 Aralık 2026). */
+export function FollowUps({ items, label, onPick, disabled }: { items: readonly string[]; label: string; onPick: (text: string) => void; disabled?: boolean }) {
+  if (items.length === 0) return null;
+  return (
+    <div className={styles.followUps}>
+      <p className={styles.followLabel}>{label}</p>
+      <SuggestionChips items={items} label={label} onPick={onPick} disabled={disabled} />
+    </div>
   );
 }

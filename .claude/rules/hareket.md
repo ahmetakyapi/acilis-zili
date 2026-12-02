@@ -67,6 +67,7 @@ paths:
 | Dikey sütun yükselsin | Şimdilik modülde: `components/daily-chart/ChartColumns.module.css` → `col-rise` (`scaleY`, `data-draw`) | `.bar-fill` yalnız yatay; ikinci ekran isterse globals.css'e `.col-fill` olarak terfi eder |
 | Seçim imi (sekme, segment) | `SELECTION_TRANSITION` (`lib/motion.ts`) | Hedefinde durur, yaylanmaz |
 | JS'te eğri | `EASE_BRAND`, `EASE_BRAND_POINTS` (`lib/motion.ts`) | `element.animate` CSS değişkeni çözmez |
+| Bekleme adımı tamamlandı imi | `.check-pop` (globals.css) + `ThinkingSteps` (`components/ai/chat/Chat.tsx`) | Süren adım `LoadingMark`, etiket `aria-live`; adımlar gerçek (SSE, `lib/ai-progress.ts`) |
 | Hareket tercihi (istemci) | `components/motion/useMotionPreference.ts` | Açıkken değişen tercihi de yakalar |
 
 Katalogda karşılığı varsa YENİSİ YAZILMAZ. Modül içinde yeni `@keyframes`

@@ -100,14 +100,13 @@ test("sözlük: sorular tek şey sorar; üyeye sunulanlar tavsiye kalıbı taş�
   }
 });
 
-test("danışman sohbetinin varsayılan soruları: senaryo olan hesaplanabiliyor", () => {
-  for (const defaults of [advisorTr.chat.defaults, advisorEn.chat.defaults]) {
-    assert.equal(defaults.length, 3);
-    const scenarios = defaults.map((text) => parseScenario(text, HELD)).filter((parsed) => parsed.status !== "none");
-    assert.equal(scenarios.length, 1);
-    const [parsed] = scenarios;
-    assert.ok(parsed && parsed.status === "parsed" && computeScenario(POSITIONS, parsed.action));
-    /* "…%25'e indirsem" en büyük pozisyon %25'in altındayken ARTIRMA senaryosuna dönüyordu; kalıp artık ağırlıktan bağımsız. */
-    assert.ok(parsed.status === "parsed" && parsed.action.kind === "scale");
+/* 2 Aralık 2026: danışman sohbetinin üç sabit sorusu (`chat.defaults`) kalktı —
+   sözlüğe sabit soru listesi konmaz; açılış soruları bu modülden seçilir ve
+   her konunun künyesi sözlükte. */
+test("danışman sohbeti: sabit soru listesi yok, her açılış konusunun künyesi var", () => {
+  for (const chat of [advisorTr.chat, advisorEn.chat]) {
+    assert.ok(!("defaults" in chat));
+    for (const topic of Object.keys(COPY)) assert.ok(topic in chat.starterKickers, topic);
+    assert.ok("note" in chat.starterKickers);
   }
 });
