@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/auth";
 import { isBot } from "@/lib/analytics";
-import { askPortfolio, portfolioQuestionQuota } from "@/lib/portfolio-question";
+import { askPortfolio, MAX_TURNS, portfolioQuestionQuota } from "@/lib/portfolio-question";
 import { rateLimit } from "@/lib/rate-limit";
 import { readTextCapped } from "@/lib/read-body";
 import { insightsConfigured } from "@/lib/stock-insights";
@@ -19,21 +19,27 @@ import { normalizeQuestion } from "@/lib/stock-question-core";
  * uçuştaki soru `askPortfolio`da. Yanıt kişisel: önbelleğe alınmaz.
  */
 export const dynamic = "force-dynamic";
-export const maxDuration = 90;
+/* 90 → 200 sn (2 Aralık 2026): sahipte Opus 5.5 ve bir kez kendini düzeltme;
+   en kötü hâlde iki çağrı × 90 sn (lib/stock-insights.ts → OWNER_CALL). */
+export const maxDuration = 200;
 
-/* 8 KB (11 Kasım): gövde artık sohbetin önceki üç adımını da taşıyor (soru ≤ 600 + yanıt ≤ 1.200 karakter × 3). */
-const MAX_BODY_BYTES = 8192;
+/* 8 KB (11 Kasım): gövde artık sohbetin önceki üç adımını da taşıyor (soru ≤ 600 + yanıt ≤ 1.200 karakter × 3).
+   24 KB (2 Aralık 2026): altı adım (lib/portfolio-question.ts → MAX_TURNS). Orantılı hesap: (600 + 1.200)
+   karakter × 6 adım = 10.800 karakter; Türkçe harfler UTF-8'de iki bayt, en kötü ~21,6 KB + soru + JSON
+   sarmalı. 32 KB tavanının altında. */
+const MAX_BODY_BYTES = 24 * 1024;
 const PER_MINUTE = 4;
 
 const respond = (data: unknown, status = 200) =>
   NextResponse.json(data, { status, headers: { "Cache-Control": "private, no-store", Vary: "Cookie" } });
 
 /* `history` (11 Kasım): danışmanla sohbetin önceki adımları, en çok üç;
-   yalnız bağlam (lib/portfolio-question.ts → PortfolioTurn). */
+   yalnız bağlam (lib/portfolio-question.ts → PortfolioTurn). 2 Aralık 2026:
+   en çok altı (MAX_TURNS). */
 const Body = z.object({
   question: z.string().max(600),
   locale: z.enum(["tr", "en"]),
-  history: z.array(z.object({ question: z.string().max(600), answer: z.string().max(1200) })).max(3).optional(),
+  history: z.array(z.object({ question: z.string().max(600), answer: z.string().max(1200) })).max(MAX_TURNS).optional(),
 });
 
 export async function POST(request: Request) {

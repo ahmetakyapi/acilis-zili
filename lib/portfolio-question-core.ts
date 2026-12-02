@@ -39,6 +39,8 @@ export const PORTFOLIO_QUESTION_DAILY_MISSES = 3;
 export const MAX_MEASURES = 6;
 /** Yanıt en çok kaç paragraf. */
 export const MAX_PARAGRAPHS = 3;
+/** Sahibin danışman yanıtı en çok kaç paragraf (2 Aralık 2026: görüş + gerekçe + risk + alternatif + netleştirme). */
+export const OWNER_MAX_PARAGRAPHS = 6;
 
 /* ---------------------------------------------------------------------------
    Senaryo ayrıştırıcısı
@@ -435,21 +437,26 @@ export type PortfolioDecision =
   | { kind: "rejected"; reason: "empty" | "ungrounded" | "advice-pattern"; missing: string[]; charge: false };
 
 /**
- * Yanıt okura gider mi. Sayı denetimi `grounding`e (girdi; soru metni YOK —
- * okurun "%30'a çıksa" sorusundaki 30 yanıta kaynak olamaz, gerekçe
- * lib/stock-question-core.ts → `decideAnswer`). Tavsiye denetimi site
- * sahibi dışında her okurda. Reddedilen yanıt basılmaz, önbelleğe girmez,
- * hak düşmez; boşa giden deneme sayılır.
+ * Yanıt okura gider mi. Sayı denetimi `grounding`e (girdi; üyede soru metni
+ * YOK — okurun "%30'a çıksa" sorusundaki 30 yanıta kaynak olamaz, gerekçe
+ * lib/stock-question-core.ts → `decideAnswer`). SAHİPTE (2 Aralık 2026)
+ * çağıran `grounding`i okurun kendi sayılarıyla genişletir
+ * (lib/ai-grounding.ts → `withReaderNumbers`): "39k dolar ile" diyen sahibe
+ * "39 bin dolarını…" diye dönen yanıt uydurma değil; bütçe ve senaryo
+ * hesabını zaten sunucu yapıyor. Tavsiye denetimi site sahibi dışında her
+ * okurda. Reddedilen yanıt basılmaz, önbelleğe girmez, hak düşmez; boşa
+ * giden deneme sayılır (önce bir kez kendini düzeltme denenir,
+ * lib/ai-self-correct.ts).
  */
 export function decidePortfolioAnswer(
   out: PortfolioModelAnswer,
   grounding: string,
   locale: Locale,
-  options: { adviceAllowed?: boolean } = {},
+  options: { adviceAllowed?: boolean; maxParagraphs?: number } = {},
 ): PortfolioDecision {
   if (out.verdict === "not_in_data") return { kind: "unanswerable", reason: "not-in-data", charge: true };
   if (out.verdict === "scenario_unavailable") return { kind: "scenario-unavailable", reason: "scenario", charge: true };
-  const paragraphs = out.paragraphs.map((p) => p.trim()).filter(Boolean).slice(0, MAX_PARAGRAPHS);
+  const paragraphs = out.paragraphs.map((p) => p.trim()).filter(Boolean).slice(0, options.maxParagraphs ?? MAX_PARAGRAPHS);
   if (paragraphs.length === 0) return { kind: "rejected", reason: "empty", missing: [], charge: false };
   const all = paragraphs.join(" ");
   const missing = ungroundedNumbers(all, grounding);

@@ -805,6 +805,7 @@ npm run dev
 | `ANTHROPIC_API_KEY` | opsiyonel | site içi Claude notları ve haber başlığı çevirisi (yoksa `CLAUDE_ANALYSIS_API_KEY`; `lib/claude-key.ts`) |
 | `TRANSLATE_MODEL` | opsiyonel | çeviri modeli (varsayılan `claude-haiku-5-5`, `lib/translate.ts`) |
 | `CLAUDE_INSIGHT_MODEL` · `INSIGHTS_DISABLED` | opsiyonel | hisse sayfası notlarının modeli ve acil durdurma (`lib/stock-insights.ts`); günlük tavan `INSIGHT_DAILY_CAP` |
+| `CLAUDE_OWNER_MODEL` · `OWNER_DAILY_CALLS` | opsiyonel | site sahibinin danışman yollarının modeli (danışmanla sohbet ve danışman notu; varsayılan `claude-opus-5-5`, `lib/stock-insights.ts` → `ownerModel`) ve sahibin ayrı günlük çağrı kasası (varsayılan 400, genel tavana yazılmaz; `lib/claude-budget.ts`) |
 | `WATCHLIST_NOTE_CAP` | opsiyonel | pazar özetindeki takip notlarının koşu başına Claude tavanı (varsayılan 60, `lib/watchlist-note.ts`) |
 | `TELEGRAM_BOT_TOKEN` · `TELEGRAM_CHANNEL_ID` · `TELEGRAM_CHANNEL_ID_EN` | opsiyonel | Telegram kanalı; ilk ikisinden biri boşsa gönderici uyur, EN kanalı isteğe bağlı |
 | `NEXT_PUBLIC_TELEGRAM_URL` | opsiyonel | sitedeki "Telegram Kanalı" bağlantısı; boşsa basılmaz, derleme zamanında gömülür |

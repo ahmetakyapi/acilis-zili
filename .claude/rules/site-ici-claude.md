@@ -49,6 +49,19 @@ Rutinlerden ayrı, sunucunun kendi Claude çağrıları. Anahtar
   (`lib/portfolio-earnings-desk*.ts`), Portföyüne Sor
   (`lib/portfolio-question*.ts`; senaryo hesabını sunucu yapar) ve pazar
   postasındaki portföy karnesi (`lib/portfolio-weekly*.ts`; alıcının rolü).
+  **2 Aralık genişlemesi** (sahibinin isteği: "gerçek bir danışman, gerçek
+  bir AI analist gibi… grafiklere, teknik analizlere bakarak buradan alım,
+  buradan satım… API kredimizi de kullanabilir"): danışman sohbeti ve notu
+  sunucu ARAÇLARI çağırır (`lib/advisor-tools*.ts`, döngü
+  `lib/ai-tool-loop.ts` — `callClaude`un içinde, ayrı SDK yolu değil);
+  araç çıktıları sayı denetiminin izinli girdisine eklenir, seviyeler
+  `planLevels` + araçların sunucu hesabı (teknik yayın, grafik destek/direnç,
+  pivot, maliyet). Bütçe/kademe senaryosunu sunucu hesaplar
+  (`lib/portfolio-question-budget.ts`); sahibin kendi sorusundaki sayılar
+  izinli. Sayı denetiminden düşen yanıt en çok BİR kez kendini düzeltir
+  (`lib/ai-self-correct.ts`; üyelerde de, yalnız sayı düşüşünde). Sahibin
+  çağrıları ayrı kasada (`OWNER_DAILY_CALLS`, genel sayaca yazılmaz), model
+  `ownerModel` (`CLAUDE_OWNER_MODEL`). Üyelere hiçbiri açılmaz.
 - **Claude analizi** (`/claude/[symbol]`, `lib/ai-analysis*.ts`,
   `/admin/ai`): yetki + günlük kota + tek eşzamanlı iş kilidi, başarısız işte
   hak iadesi, Zod şemalı JSON çıktı. Ayrıntı ve model notları

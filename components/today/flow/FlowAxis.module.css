@@ -407,3 +407,16 @@
    ikinci kez çip olarak durmaz. Yan karta basınca açılır ve ayrıntısıyla
    tepsiye iner. Önce: 1440'ta eksenin altında 48 piksellik tek çip satırı. */
 .events[data-spotlit] .item[data-loose]:not([data-open]) { display:none; }
+
+
+/* TEK ŞERİT (2 Aralık 2026; gerekçe FlowAxis.tsx → `data-spotlit`). Öne
+   çıkan düzende eksen çizilmez; yalnız açılan olayın ayrıntı kartı kalır. */
+.gauge[data-spotlit] .decor,
+.gauge[data-spotlit] .events > li:not([data-open]),
+.gauge[data-spotlit] .events > li[data-open] > .flag { display:none; }
+.gauge[data-spotlit] .axis { height:auto !important; min-height:0; padding:0; }
+.gauge[data-spotlit] .events { height:auto; padding:0; margin:0; }
+.gauge[data-spotlit] .events > li[data-open] { position:static; width:auto; transform:none; }
+.gauge[data-spotlit] .events > li::before,
+.gauge[data-spotlit] .events > li::after { display:none; }
+.gauge[data-spotlit] .detail { position:static; margin:12px 0 0; width:auto; max-width:none; transform:none; }

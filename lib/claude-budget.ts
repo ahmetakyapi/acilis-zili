@@ -69,7 +69,19 @@ export const MEMBER_DAILY_CALLS = 15;
    (%90) durur; yalnız kendi günlük sayacı geniş. Yalnız `getAdmin` ile
    doğrulanmış oturumda kullanılır (lib/portfolio-question.ts,
    lib/portfolio-advisor.ts). */
-export const OWNER_DAILY_CALLS = 60;
+/* AYRI KASA (2 Aralık 2026, sahibinin sözü: "API kredimizi de
+   kullanabilir, bu çok önemli"). Danışman artık araç kullanıyor
+   (lib/advisor-tools.ts): bir soru birkaç model turu (araç turları + bir
+   kez kendini düzeltme) demek; 60 hak ve genel tavanın üye payı birkaç
+   sohbette biterdi, üstelik sahibin turları ÜYELERİN ve nöbetin payını
+   yerdi. Sahip kimliği artık GENEL SAYACA HİÇ YAZILMAZ (üyeler ve anonim
+   uçlar sahibin harcamasından etkilenmez) ve kendi günlük sayacı geniş:
+   varsayılan 400, OWNER_DAILY_CALLS ortam değişkeniyle değişir. Sınır yine
+   var: ele geçirilmiş bir sahip oturumu sınırsız harcayamasın. */
+export const OWNER_DAILY_CALLS = (() => {
+  const raw = Number(process.env.OWNER_DAILY_CALLS);
+  return Number.isFinite(raw) && raw >= 0 ? Math.floor(raw) : 400;
+})();
 /* Genel sayacın, her kimlik türünün durduğu payı: anonim %80, üye %90,
    nöbet tavanın tamamı (yukarıda 2 ve 4). Kimlik başına sayaçtan ayrı:
    bunlar TOPLAMI sınırlar. */
@@ -154,7 +166,12 @@ const TRIP_ERROR_MS = 60_000;
 const TRIP_MISSING_MS = 5 * 60_000;
 
 /** Alınan hakkın makbuzu — iade aynı güne ve aynı sayaca gider (`releaseCall`). */
-export type CallTicket = { day: string; durable: boolean };
+export type CallTicket = {
+  day: string;
+  durable: boolean;
+  /** Sahibin ayrı kasası: genel sayaca yazılmadı, iadesi de yazılmaz. */
+  owner?: boolean;
+};
 
 type BudgetOptions = {
   /** Kalıcı sayaç; `null` ise bütçe yalnız bellekte sayar. */
@@ -225,6 +242,11 @@ export function createClaudeBudget(options: BudgetOptions) {
   function take(client?: string): string {
     if (client === CACHE_ONLY) throw new ClaudeBudgetError();
     const day = today();
+    /* Sahip ayrı kasada: yalnız kendi sayacı (yukarıda OWNER_DAILY_CALLS). */
+    if (client?.startsWith(OWNER)) {
+      takeIdentity(client);
+      return day;
+    }
     if (spent.n >= ceilingOf(client)) throw new ClaudeBudgetError();
     takeIdentity(client);
     spent.n += 1;
@@ -233,6 +255,10 @@ export function createClaudeBudget(options: BudgetOptions) {
   }
 
   function refund(client?: string): void {
+    if (client?.startsWith(OWNER)) {
+      refundRateLimit(client);
+      return;
+    }
     if (spent.n > 0) spent.n -= 1;
     if (spent.unsynced > 0) spent.unsynced -= 1;
     if (client) refundRateLimit(client);
@@ -251,6 +277,7 @@ export function createClaudeBudget(options: BudgetOptions) {
 
   async function reserve(client?: string): Promise<CallTicket> {
     if (client === CACHE_ONLY) throw new ClaudeBudgetError();
+    if (client?.startsWith(OWNER)) return { day: take(client), durable: false, owner: true };
     if (!store || now() < skipUntil) return { day: take(client), durable: false };
 
     const day = today();
@@ -302,6 +329,7 @@ export function createClaudeBudget(options: BudgetOptions) {
 
   async function release(client: string | undefined, ticket: CallTicket): Promise<void> {
     if (client) refundRateLimit(client);
+    if (ticket.owner) return;
     if (spent.day === ticket.day) {
       if (spent.n > 0) spent.n -= 1;
       /* Belleğe düşmüş hak depoya hiç yazılmadı: bekleyenlerden düşer. */
