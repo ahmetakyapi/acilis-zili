@@ -269,8 +269,10 @@
     almıyor. */
  .directoryHeader > :global(.page-heading-copy) > .editionTrack { margin-top:0; }
  /* 1 Aralık 2026: hairline'ın altı 16 → 20 (dağılım kolonu iri hücrelerle
-    uzadı; ölçüm aşağıda, "ÖLÇÜM (1 Aralık 2026)"). */
- .directoryHeader > :global(.page-heading-copy) > .editionTrack { padding-top:20px; }
+    uzadı; ölçüm aşağıda, "ÖLÇÜM (1 Aralık 2026)").
+    2 Aralık 2026: 20 → 16; kapak kompakt, sağ kolon artık uzun değil
+    ("KOMPAKT KAPAK"). */
+ .directoryHeader > :global(.page-heading-copy) > .editionTrack { padding-top:16px; }
  .directoryHeader > :last-child { display:flex; }
  .directoryHeader .pulse[data-variant="directory"] { flex:1; }
  .directoryHeader .pulse[data-variant="directory"] > .pulseChanges { align-self:end; }
@@ -612,7 +614,11 @@
        yalnız sembol + yüzdeydi. Şimdi küme başı hücrelerin ÜSTÜNE iniyor
        (hap + sayı + pay tek satır) ve hücreler kolonun tam enini alıyor;
        logo 40 piksel.
-   Ölçüm: aşağıda, "ÖLÇÜM (1 Aralık 2026)". */
+   Ölçüm: aşağıda, "ÖLÇÜM (1 Aralık 2026)".
+   2 Aralık 2026: karo, sütun tavanı ve küme başı ölçüleri dosyanın
+   sonundaki "KOMPAKT KAPAK" bloğunda yeniden kuruldu (çerçevesiz hücre,
+   logo 36, kabın sığdırdığı kadar sütun); buradaki iskelet (alt ızgara,
+   hap sütunu `max-content`, dar kapta baş üstte) yerinde. */
 .clusters { display:grid; grid-template-columns:max-content minmax(0,1fr); column-gap:20px; min-width:0; }
 
 /* Kümeler alt ızgarayı paylaşıyor: kümelerin hücreleri aynı x'te başlar,
@@ -707,8 +713,12 @@
    enini alıyor: beş sütun, logo 40, on üyeli küme 5 + 5 — logo dar kapta
    da kalıyor (ölçüm aşağıda).
    DAR KAP (< 460; 1024'te kolon ~396, 768'de ~276): küme başı hücrelerin
-   üstünde tek satır, hücreler tam en, logo 40 (< 340'ta 34). */
-@container tech-cover (max-width:459px) {
+   üstünde tek satır, hücreler tam en, logo 40 (< 340'ta 34).
+   2 Aralık 2026: eşik 460 → 380. Hücre artık en az 48 (çerçevesiz, logo
+   36; "KOMPAKT KAPAK") ve 1024'te kolon ~450: hap solda kalınca da beş-altı
+   sütun sığıyor, kümenin baş satırı (~45 piksel) kalkıyor. Baş yalnız dar
+   kolonda (768: ~275, 900: ~335) hücrelerin üstünde. */
+@container tech-cover (max-width:379px) {
   .clusters { grid-template-columns:minmax(0,1fr); }
   .cluster { grid-template-columns:minmax(0,1fr); row-gap:10px; }
   .clusterHead { flex-direction:row; align-items:center; gap:12px; padding-top:0; justify-self:start; }
@@ -729,9 +739,10 @@
 
 /* Dar kap yalnız iki kolonlu tablet/dar masaüstünde (768–1099): orada
    bekleyenlerin adı susar, sayısı başlık künyesinde ("· 2 Bekliyor").
-   Telefonda (< 768) sayaç söylüyor, künye yine gizli. */
+   Telefonda (< 768) sayaç söylüyor, künye yine gizli.
+   2 Aralık 2026: eşik 460 → 380 (yukarıdaki dar kapla birlikte). */
 @media (min-width:768px) {
-  @container tech-cover (max-width:459px) {
+  @container tech-cover (max-width:379px) {
     .clusterPending { display:none; }
     .pulsePendingCount { display:inline; }
     .changedKey { margin-left:0; }
@@ -770,3 +781,124 @@
    olc.mjs (1440/1024/768/390/360, iki tema): yatay taşma 0, taşan↔ 0,
    kırpık 0, < 12 metin 0, telefonda < 44 hedef 0, konsol 0, hareketi
    azaltanda çalışan animasyon 0. */
+
+/* ---- KOMPAKT KAPAK (2 Aralık 2026) ----
+   Sahibinin sözü: "çok kötü duruyor, daha kompakt, daha iyi hale
+   getirelim lütfen; böyle bir görsellik kabul edilemez". 1 Aralık'ın iri
+   hücreli düzeni (yukarıda) kapağı 1440'ta ~870 piksele çıkarmıştı
+   (canlı: TUT 7, SAT 9): sağda kalın şerit, altında 117×147'lik çerçeveli
+   karolar beş sütunda iki-iki satıra sarıyor, solun altında ~200 piksel
+   ölü bant kalıyordu; her şey ayrı kutu. Şimdi:
+     · ŞERİT BAŞLIK SATIRINDA ("Görüş Dağılımı ▬▬▬ 16 Hisse", TSX), 12 → 8
+       piksel. Dar kapta (< 480) kendi satırına iner.
+     · KÜME BAŞI İNCE SÜTUN: hap, altında adet 22/700 + pay 13/600. Hap ilk
+       logo satırının ortasında (hücre dolgusu 3 + logo 36 → orta 21; hap 32
+       → üstü 5). Dar kapta (< 380: 768 ve 900) baş hücrelerin üstünde.
+     · KARO ÇERÇEVESİZ ve SIK: logo 48 → 36, sembol ve yüzde altında 13/700
+       (ana font). Zemin ve kenar yok; üstüne gelince/açıkken birincil ton.
+       Hücre eni en az 48: sütun TAVANI kabın eninden (`.cellsHost` kap
+       sorgusu; 48 + 4 aralık), 1440'ta 9–10 sütun; küme kendi sayısıyla
+       dengeli sarar (sunucunun `--cN` değişkeni, `balancedColumns`), hücre
+       eni tavandan, yani kümeler alt alta aynı sütunlarda.
+     · KAPAĞIN KOLON ORANI ≥ 1000'de 1,15 : 1 → 1 : 1,12. Sol kolon kompakt
+       (şerit + tek satır ölçüler), sağ kolon karolara en kazanıyor:
+       dokuz üyeli küme tek satır.
+     · Telefonda (< 768) kümeler yine yok (23 Eylül kaydı); sayaç 28 → 22
+       ve "Görüşü Değişenler" çipleri çerçevesiz (iki satır, eskiden üç).
+   ÖLÇÜM (2 Aralık 2026) — gerçek sayfa + sahte sağlayıcı, reducedMotion,
+   iki tema aynı; kapak boyu, kolon dibi = SON görünür çocuğun dibi (sol /
+   sağ, Δ = sağ − sol), önce → sonra:
+     Açılış öncesi (AL 0, TUT 10, SAT 4, 2 bekleyen, 5 değişen):
+       1440: kapak 563 → 382 · 481 / 542 (Δ 61) → 361 / 361 (dipnot dipte;
+             küme dibiyle arası ~75)
+       1280: 415 (Δ 36) · 1100: 415 (Δ 16)
+       1024: 612 → 464 · Δ 58 → 0
+       768:  613 → 547 · Δ 13 → 65 (baş hücrelerin üstünde)
+       390:  751 → 682 · 360: 728 (şeridin hapları rayın üstünde, değişen
+             çipleri iki satır)
+     Seans içi (AL 5, TUT 5, SAT 4, 2 bekleyen): 1440 kapak 424 (Δ 42),
+       1024 463 (Δ 17), 768 557 (Δ 93), 390 547.
+     Hücre 85×110 (logo 48, çerçeveli) → 49–56×80 (logo 36, çerçevesiz);
+     768/900'de 53×78 (logo 34). Satırlar: 1440'ta on üyeli küme TEK satır
+     (tavan 10), 1024'te 5 + 5, beş ve daha az üyeli küme her genişlikte tek
+     satır. Şerit saati 20 → 17.
+     olc.mjs (1440/1024/768/390/360, iki tema, iki saat): yatay taşma 0,
+     taşan↔ 0, kırpık 0, < 12 metin 0, telefonda < 44 hedef 0 (değişen
+     çipleri 30 + 2 × 8 görünmez kat), konsol 0, hareketi azaltanda çalışan
+     animasyon 0. taşan↕ satırları (h1, "Hisse Planları", plan atlası)
+     kapağın dışı ve önceden vardı (display başlığın imleri).
+   Bilinçli kalan: 768–999'da sağ kolon soldan 65–93 uzun (kümelerin başı
+   hücrelerin üstünde; kolon ~275–335, hap solda kalsa sütun tavanı 3–4). */
+@media (min-width:1000px) {
+  .directoryHeader.directoryHeader[data-has-visual="true"] { grid-template-columns:minmax(0,1fr) minmax(0,1.12fr); }
+}
+
+.pulse[data-variant="directory"] { row-gap:12px; }
+
+.pulse .pulseHead { display:grid; grid-template-columns:max-content minmax(40px,1fr) max-content; align-items:center; column-gap:14px; }
+
+.pulse .pulseHead > .tallyStrip { height:8px; }
+
+@container tech-cover (max-width:479px) {
+  /* Başlık hiç kırpılmaz; künye ("16 Hisse · AL 0 · 2 Bekliyor") daralan
+     yanında öğe öğe alt satıra sarar (768'de başlık "Görüş Dağ" diye
+     kesiliyordu, ilk denemede görüldü). */
+  .pulse .pulseHead { grid-template-columns:max-content minmax(0,1fr); row-gap:10px; }
+  .pulse .pulseHead > .tallyStrip { grid-row:2; grid-column:1 / -1; height:10px; }
+}
+
+.pulse .clusters { column-gap:16px; }
+
+.pulse .cluster { padding:6px 0; }
+
+.pulse .clusterHead { gap:6px; padding-top:5px; }
+
+.pulse .clusterCount b { font-size:22px; }
+
+.pulse .clusterCount small { font-size:13px; }
+
+.cellsHost { container:tech-cells / inline-size; min-width:0; }
+
+.pulse .cells { --gap:4px; --cap:4; --cols:var(--c4, 4); --logo:36px; grid-template-columns:repeat(var(--cols), calc((100% - (var(--cap) - 1) * var(--gap)) / var(--cap))); gap:2px var(--gap); }
+
+@container tech-cells (min-width:256px) { .pulse .cells { --cap:5; --cols:var(--c5, 5); } }
+@container tech-cells (min-width:308px) { .pulse .cells { --cap:6; --cols:var(--c6, 6); } }
+@container tech-cells (min-width:360px) { .pulse .cells { --cap:7; --cols:var(--c7, 7); } }
+@container tech-cells (min-width:412px) { .pulse .cells { --cap:8; --cols:var(--c8, 8); } }
+@container tech-cells (min-width:464px) { .pulse .cells { --cap:9; --cols:var(--c9, 9); } }
+@container tech-cells (min-width:516px) { .pulse .cells { --cap:10; --cols:var(--c10, 10); } }
+@container tech-cells (min-width:568px) { .pulse .cells { --cap:11; --cols:var(--c11, 11); } }
+@container tech-cells (min-width:620px) { .pulse .cells { --cap:12; --cols:var(--c12, 12); } }
+
+.pulse .cell { min-width:0; gap:1px; padding:3px 0 4px; border:0; border-radius:12px; background:none; }
+
+.pulse .cellLogo { margin-bottom:4px; }
+
+.pulse .cell b, .pulse .cellChange { font-size:13px; line-height:1.2; letter-spacing:0; }
+
+.pulse .cell[data-card-open] { background:var(--primary-wash); }
+
+@media (hover:hover) and (pointer:fine) {
+  .pulse .cell:hover { background:var(--primary-tint); }
+}
+
+.pulse .clusterFoot { padding-top:10px; }
+
+.pulse .pendingSymbols { font-size:14px; }
+
+.pulse .distPending { height:26px; }
+
+@container tech-cover (max-width:379px) {
+  .pulse .clusterHead { gap:10px; padding-top:0; }
+  .pulse .cells { --logo:34px; }
+}
+
+@media (max-width:767px) {
+  .tallyCounts dd { font-size:22px; }
+  /* Çip çerçevesiz 30 piksel; dokunma alanı görünmez katla 46 (8 + 30 + 8),
+     satır aralığı 16: komşu satırların alanı binişmez (14'te alttaki çipin
+     katı üsttekinin alt ucunu örtüyordu, olc.mjs 390). */
+  .pulse .pulseChanges { gap:16px 16px; }
+  .pulse .pulseChange { min-height:30px; padding:0; border:0; }
+  .pulse .pulseChange::after { inset:-8px -4px; }
+}

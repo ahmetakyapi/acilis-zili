@@ -1,4 +1,3 @@
-import { ChartLineUp } from "@phosphor-icons/react/dist/ssr";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import visuals from "@/components/motion/DirectoryVisuals.module.css";
 import { cardKey } from "@/lib/company-card-key";
@@ -23,6 +22,9 @@ const VERDICTS: readonly VerdictKey[] = ["buy", "hold", "sell"];
 /** Dağılımın kart anahtarı: görüş hapı ve yayın damgası taşıyan kart,
     aynı sayfadaki düz şirket kartından ayrı (`cardKey`). */
 const CARD_SET = "pulse";
+/** Kapak kümelerinin olası sütun tavanları — CSS kap sorgusu sığanı seçer
+    (TechnicalPulse.module.css → "KOMPAKT KAPAK"). */
+const CELL_CAPS = [4, 5, 6, 7, 8, 9, 10, 11, 12] as const;
 
 /** Görüş süzgecinin radyo kimliği — başlıktaki satırlar `for` ile ona bağlanır. */
 export function stanceFilterId(verdict: VerdictKey | "all"): string {
@@ -165,13 +167,33 @@ export function TechnicalPulse({
       aria-label={filterable ? undefined : t.technical.distribution}
     >
       {filterable && (
-        <div className={visuals.visualHeader}>
+        /* BAŞLIK SATIRI ŞERİDİ TAŞIYOR (2 Aralık 2026, sahibinin sözü: "çok
+           kötü duruyor, daha kompakt … böyle bir görsellik kabul edilemez").
+           Oran şeridi başlığın altında ayrı bir 12 piksellik bant olarak
+           duruyordu; artık başlık ile künyenin ARASINDA, aynı satırda: "Görüş
+           Dağılımı ▬▬▬▬ 16 Hisse". Kolon bir satır kısaldı ve şerit adıyla
+           birlikte okunuyor. Dar kapta şerit kendi satırına iner (CSS,
+           `.pulseHead`). Ölçüm TechnicalPulse.module.css → "KOMPAKT KAPAK
+           (2 Aralık 2026)". */
+        <div className={cn(visuals.visualHeader, styles.pulseHead)}>
           {/* PUNTO SINIFI DEGRADEYİ SEÇİYOR (23 Eylül). Başlık 13 piksel ama
               puntosunu modül CSS'inden alıyordu; ortak kural (globals.css,
               `main h2:is(.text-base…)`) sınıfa baktığı için geniş degradeyle
               basılıyordu ve açık ucu beyazda 3,34:1'di. `text-base` aynı 13
               piksel: sıkı degradeyi alıyor. */}
           <h2 id="technical-distribution" className="text-base">{t.technical.distribution}</h2>
+          {total > 0 && (
+            <span className={styles.tallyStrip} data-draw aria-hidden="true">
+              {[
+                ...groups.map((group) => ({ key: group.verdict as string, count: group.rows.length })),
+                { key: "pending", count: pending.length },
+              ]
+                .filter((slice) => slice.count > 0)
+                .map((slice, index) => (
+                  <i key={slice.key} className="bar-fill" data-verdict={slice.key} style={{ flexGrow: slice.count, "--i": index } as React.CSSProperties} />
+                ))}
+            </span>
+          )}
           <span className={styles.pulseMeta}>
             {plural(total, t.technical.stockCountOne, t.technical.stockCount).replace("{n}", String(total))}
             {/* BOŞ GÖRÜŞ KÜNYEDE (26 Kasım): kümesi basılmayan görüş burada
@@ -192,7 +214,8 @@ export function TechnicalPulse({
                 · {t.technical.pendingCount.replace("{n}", String(pending.length))}
               </span>
             )}
-            <ChartLineUp size={17} aria-hidden />
+            {/* 2 Aralık 2026: başlığın sağındaki grafik ikonu kalktı; yerini
+                şerit aldı ve ikon dar kapta şeridin enini yiyordu. */}
           </span>
         </div>
       )}
@@ -341,26 +364,17 @@ export function TechnicalPulse({
                 </div>
               ))}
           </dl>
-          <span className={styles.tallyStrip} data-draw aria-hidden="true">
-              {[
-                ...groups.map((group) => ({ key: group.verdict as string, count: group.rows.length })),
-                { key: "pending", count: pending.length },
-              ]
-                .filter((slice) => slice.count > 0)
-                .map((slice, index) => (
-                  <i key={slice.key} className="bar-fill" data-verdict={slice.key} style={{ flexGrow: slice.count, "--i": index } as React.CSSProperties} />
-                ))}
-          </span>
+          {/* Şerit 2 Aralık 2026'dan beri başlık satırında (yukarıda). */}
           {/* SÜTUN ENİ KÜMELER ARASINDA ORTAK: her küme kendi sayısıyla
               dengeli sarar (`--cols`), ama hücre eni en kalabalık kümenin
               sütun sayısından (`--cols-max`): 1100'de 5'li ve 4'lü küme farklı
               enlerde diziliyor, sütunlar alt alta düşmüyordu. */}
-          <div
-            className={styles.clusters}
-            style={{
-              "--cols-max": Math.max(1, ...groups.map((group) => balancedColumns(group.rows.length, 5))),
-            } as React.CSSProperties}
-          >
+          {/* 2 Aralık 2026: sütun sayısı artık kabın eninden (CSS kap
+              sorgusu, `.cellsHost`); sunucu her olası tavan için dengeli
+              sütun sayısını yazıyor (`--c4` … `--c12`), CSS sığanı seçiyor.
+              Hücre eni tavandan (`--cap`), yani kümelerin karoları yine alt
+              alta aynı sütunlarda. `--cols-max` kalktı. */}
+          <div className={styles.clusters}>
             {groups
               .filter((group) => group.rows.length > 0)
               .map((group) => {
@@ -380,9 +394,12 @@ export function TechnicalPulse({
                         hücre 48 piksellik logo taşıyor, yedi sütun ona yetmiyor
                         (gerekçe ve ölçüm TechnicalPulse.module.css →
                         "KAPAĞIN SAĞ KOLONU, İRİ HÜCRE"). */}
+                    {/* 2 Aralık 2026: tavan 5 → kabın sığdırdığı (1440'ta 9–10);
+                        hücre çerçevesiz, logo 36. Gerekçe CSS → "KOMPAKT KAPAK". */}
+                    <div className={styles.cellsHost}>
                     <ul
                       className={styles.cells}
-                      style={{ "--cols": balancedColumns(count, 5) } as React.CSSProperties}
+                      style={Object.fromEntries(CELL_CAPS.map((cap) => [`--c${cap}`, balancedColumns(count, cap)])) as React.CSSProperties}
                     >
                       {group.rows.map(({ row }) => {
                         const change = cardExtras[row.symbol]?.price?.changePct ?? null;
@@ -409,6 +426,7 @@ export function TechnicalPulse({
                         );
                       })}
                     </ul>
+                    </div>
                   </section>
                 );
               })}
