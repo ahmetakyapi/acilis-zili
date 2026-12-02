@@ -62,6 +62,14 @@ Rutinlerden ayrı, sunucunun kendi Claude çağrıları. Anahtar
   (`lib/ai-self-correct.ts`; üyelerde de, yalnız sayı düşüşünde). Sahibin
   çağrıları ayrı kasada (`OWNER_DAILY_CALLS`, genel sayaca yazılmaz), model
   `ownerModel` (`CLAUDE_OWNER_MODEL`). Üyelere hiçbiri açılmaz.
+  Aynı gün Bu Hisseye Sor da (`lib/stock-question.ts`, yalnız `role = admin`)
+  aynı kurallarla: sahibin modeli, kasası ve kotası, tavsiye denetimi
+  kapalı, sayı denetimi açık; araçlar hisseye odaklı alt küme
+  (`stockAskCapabilities`, `lib/stock-question-core.ts`). Sahibin yanıtı
+  yapılandırılmış bloklar (`lib/advisor-answer.ts`; sayı denetimi bütün
+  metin alanlarında). Uçlar ilerleme adımlarını SSE ile akıtır, metin akmaz
+  (`lib/ai-progress.ts`). Takip sorusu süzgeci tek yerde
+  (`lib/chat-follow-ups.ts`).
 - **Claude analizi** (`/claude/[symbol]`, `lib/ai-analysis*.ts`,
   `/admin/ai`): yetki + günlük kota + tek eşzamanlı iş kilidi, başarısız işte
   hak iadesi, Zod şemalı JSON çıktı. Ayrıntı ve model notları

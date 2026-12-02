@@ -196,8 +196,9 @@ function kur() {
       /* Tam rapor gövdeli üç NVDA raporu (29 Kasım 2026, Görsel Tur 9): /claude/NVDA — claude-rapor.cjs. */
       ...require("./claude-rapor.cjs")()],
     /* OTURUMLU SAYFALAR (28 Kasım 2026): tek üye `deniz_yatirim` (uid 8/0, Claude raporunun sahibi).
+       `MOCK_ADMIN=1` (2 Aralık 2026): bu üye site sahibi (`role = admin`) — danışman, sahipte Bu Hisseye Sor.
        Çerezi `.claude/skills/olcum/oturum.mjs` üretir (ikinci üye `bos_kutu`: boş durum) (AUTH_SECRET=mock); parola `olcum-parola` (bcrypt, maliyet 4). */
-    users: [{ id: uid(8, 0), username: "deniz_yatirim", email: "deniz@example.com", password_hash: "$2b$04$EJjyh00gEYqZy7ClEiaUSu3Q6/dyW2YVqL7pTdqEYDhva.mcN1hci", locale: "tr", theme: "dark", role: "user", created_at: "2026-03-02T09:00:00.000Z" },
+    users: [{ id: uid(8, 0), username: "deniz_yatirim", email: "deniz@example.com", password_hash: "$2b$04$EJjyh00gEYqZy7ClEiaUSu3Q6/dyW2YVqL7pTdqEYDhva.mcN1hci", locale: "tr", theme: "dark", role: process.env.MOCK_ADMIN === "1" ? "admin" : "user", created_at: "2026-03-02T09:00:00.000Z" },
       /* Boş durum üyesi: bildirimi, listesi, alarmı yok (OTURUM=bos). */
       { id: uid(8, 1), username: "bos_kutu", email: "bos@example.com", password_hash: "$2b$04$EJjyh00gEYqZy7ClEiaUSu3Q6/dyW2YVqL7pTdqEYDhva.mcN1hci", locale: "tr", theme: "light", role: "user", created_at: "2026-11-01T09:00:00.000Z" }],
     /* Bildirimler (/bildirimler): fiyat alarmı (gerekçeli ve gerekçesiz), yüzde alarmı (düşüş), tek ve çok

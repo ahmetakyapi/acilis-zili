@@ -4,6 +4,9 @@ import { unstable_cache } from "next/cache";
 import { SYMBOL_ALIASES } from "@/db/seed/aliases";
 import { getAdmin } from "@/lib/admin";
 import { withReaderNumbers } from "@/lib/ai-grounding";
+import { z } from "zod";
+import { AdvisorAnswerBase, ADVISOR_BLOCKS, decideAdvisorAnswer, viewParagraphs, type AdvisorDecision, type AdvisorView } from "@/lib/advisor-answer";
+import type { ProgressStep } from "@/lib/ai-progress";
 import { correctionMessage, selfCorrect, type SelfCorrectVerdict } from "@/lib/ai-self-correct";
 import { ClaudeBudgetError, memberClient, ownerClient } from "@/lib/claude-budget";
 import { getCompanies } from "@/lib/data";
@@ -26,7 +29,6 @@ import {
   decidePortfolioAnswer,
   formatScenario,
   measureCatalog,
-  OWNER_MAX_PARAGRAPHS,
   parseScenario,
   pickMeasures,
   PORTFOLIO_QUESTION_DAILY_LIMIT,
@@ -44,7 +46,7 @@ import { formatMeasure } from "@/lib/portfolio-risk";
 import { dayLabel, gather, holdingsOf } from "@/lib/portfolio-scan";
 import { planLevels, scanInput, scanRows, type ScanRow } from "@/lib/portfolio-scan-model";
 import { GROUNDING, NO_ADVICE, NUMBERS, OWNER_VIEW, UNTRUSTED_READER, VOICE } from "@/lib/claude-prompt-rules";
-import { portfolioStarters, type PortfolioStarterCopy } from "@/lib/portfolio-question-suggest";
+import { portfolioStarters, type PortfolioStarter, type PortfolioStarterCopy } from "@/lib/portfolio-question-suggest";
 import { getUsdTry } from "@/lib/providers/tcmb";
 import { callClaude, expectedLastSession, OWNER_CALL, ownerModel, upcomingEarnings, type CallOptions } from "@/lib/stock-insights";
 import { createQuestionQuota, questionKey, type QuotaStore } from "@/lib/stock-question-core";
@@ -105,7 +107,13 @@ export type PortfolioAskAnswer = {
   followUps: string[];
   /** Sunucunun bütçe bölüştürmesi (yalnız sahipte, soruda bütçe ve aday varsa) — ekranda tablo. */
   plan: AllocationView | null;
+  /** Sahibin yapılandırılmış yanıtı (2 Aralık 2026, lib/advisor-answer.ts); üyede null. `paragraphs` sahipte bunun düz metin karşılığı (Portföyüne Sor kutusu). */
+  view: AdvisorView | null;
 };
+
+/* Sahibin şeması: ortak bloklar + ölçü kimlikleri (2 Aralık 2026). */
+const OwnerAnswerSchema = AdvisorAnswerBase.extend({ measures: z.array(z.string()) });
+type OwnerModelAnswer = z.infer<typeof OwnerAnswerSchema>;
 
 /** Sohbetin önceki adımları (en yeni sonda) — yalnız bağlam; üyede sayı kaynağı değil, sahipte okurun kendi sayıları izinli. */
 export type PortfolioTurn = { question: string; answer: string };
@@ -251,6 +259,8 @@ ${outputEn(false)}
      "referenceWeights"ten — kural dosyasındaki istisnanın sınırları.
    - Biçim: kısa paragraflar, paragraf içinde "- " satırlarıyla kısa liste
      ve **kalın**; ekran güvenli çiziciyle basar (components/earnings/RichText).
+     (Aynı gün ikinci tur: paragraflar yerine yapılandırılmış bloklar —
+     lib/advisor-answer.ts; aşağıda `ownerOutputTr`.)
    Ortak kurallar lib/claude-prompt-rules.ts'ten, yeniden yazılmadı. */
 const OWNER_INPUT_TR = `<sahip-girdisi>
 - portfolio.positions[*]: ek olarak lastClose (son kapanış), averageCost (ortalama maliyet) ve levels (o hissenin seçilebilir seviyeleri: sitenin teknik analizi — stop, hedef, direnç, destek, alım bölgesi — üç aylık zirve/dip ve maliyet; "level" etiketi ve "kind" türü).
@@ -268,20 +278,20 @@ const OWNER_INPUT_EN = `<owner-input>
 - allocation (when present): the site's budget math. scenarios.equal, scenarios.weighted (tilted by the stated rule), scenarios.staged (each stock's equal share split in steps: share, amount, approxShares and at — the last close or a level). Each scenario has weightAfter and after (largest position, top-five share, effective number of positions); before is today. assumption states the assumptions.
 </owner-input>`;
 
+/* ÇIKTI (2 Aralık 2026, ikinci tur — sahibinin sözü: "daha okunaklı… grafikli,
+   verili"): paragraf duvarı yerine bloklar (lib/advisor-answer.ts →
+   `ADVISOR_BLOCKS`; gerekçe orada). Bu yola özgü olan: ölçü kimlikleri,
+   takip soruları ve senaryo kalıbı. */
 const ownerOutputTr = `<cikti>
-- verdict: "answered" (veriyle yanıtlıyorsun; görüşlü yanıt da), "not_in_data" (sorunun HİÇBİR kısmı veride yok ya da soru bu portföyle ve piyasayla ilgili değil), "scenario_unavailable" (soru bir ağırlık senaryosu ama girdide "scenario" yok ya da "computable": false; "allocation" bloğu soruyu karşılıyorsa bu hükmü verme, "answered" de).
-- paragraphs: bir ile altı kısa paragraf, toplam en çok iki yüz altmış kelime. İLK CÜMLE sorunun doğrudan cevabı ve görüşündür (hangi hisse, ne kadar, hangi öncelikle; ekle / al / bekle / azalt / sat / koru). Sonra gerekçe, başlıca risk ve bir alternatif. Bir paragraf satır başı "- " ile en çok dört maddelik kısa bir liste olabilir (örneğin kademeler); en önemli kararı **kalın** yaz. Başlık yok, soruyu tekrar etme, "verilere göre" diye başlama. "not_in_data" ve "scenario_unavailable"da boş bırak.
+${ADVISOR_BLOCKS.tr}
 - measures: yanıtın dayandığı ölçülerin kimlikleri, en çok altı, önem sırasıyla. Biçim: "portfolio.<alan>", "<SEMBOL>.<alan>" (weight, lastSession, lastFiveSessions, last21Sessions, sinceAverageCost), "risk.<alan>", "scenario.<alan>" (symbolWeight, top5Weight, largest, effectivePositions, sectorWeight).
-- partial: sorunun bir kısmı veride yoksa true; eksik olanı yanıtta tek cümleyle söyle.
-- followUps: sahibin bu yanıttan sonra sana sorabileceği iki ya da üç kısa soru (her biri en çok on iki kelime), birinci tekil şahısla: biri yanıtı derinleştirir, biri bir alternatif ya da senaryo, biri bir risk ya da takvim sorusu. Her biri TEK şey sorar ve yalnız girdinin yanıtlayabileceği bir şey sorar; bu yanıtta cevapladığını sorma. Ağırlık senaryosu sitenin hesaplayabildiği kalıpta olmalı: portföydeki tek hisse ve net eylem ("…tamamını satsam", "…yarısını satsam", "…iki katına çıkarsam", "…referenceWeights'teki bir ağırlığa indirsem"); tutarsız ya da iki hisseli senaryo önerme. Soruda girdide olmayan sayı yazma.
+- followUps: sahibin bu yanıttan sonra sana sorabileceği iki ya da üç kısa soru (her biri en çok on iki kelime), birinci tekil şahısla: biri yanıtı derinleştirir, biri bir alternatif ya da senaryo, biri bir risk ya da takvim sorusu. Her biri TEK şey sorar ve yalnız girdinin ya da araçlarının yanıtlayabileceği bir şey sorar; bu yanıtta ya da conversation'da cevaplanmış şeyi yeniden sorma. Ağırlık senaryosu sitenin hesaplayabildiği kalıpta olmalı: portföydeki tek hisse ve net eylem ("…tamamını satsam", "…yarısını satsam", "…iki katına çıkarsam", "…referenceWeights'teki bir ağırlığa indirsem"); tutarsız ya da iki hisseli senaryo önerme. Soruda girdide olmayan sayı yazma.
 </cikti>`;
 
 const ownerOutputEn = `<output>
-- verdict: "answered" (the data answers it; an opinionated answer too), "not_in_data" (the data covers NO part of the question, or it is not about this portfolio or the market), "scenario_unavailable" (a weight scenario, but the input has no "scenario" or "computable": false; if the "allocation" block covers the question, do not use this verdict — say "answered").
-- paragraphs: one to six short paragraphs, at most two hundred and sixty words in total. The FIRST SENTENCE is the direct answer and your view (which stock, how much, in what order; add / buy / wait / trim / sell / hold). Then the reasons, the main risk and one alternative. A paragraph may be a short list of at most four lines starting with "- " (for example the steps of a staged entry); put the key decision in **bold**. No headings, do not restate the question, do not open with "based on the data". Empty for "not_in_data" and "scenario_unavailable".
+${ADVISOR_BLOCKS.en}
 - measures: ids of the measures the answer relies on, at most six, most important first. Format: "portfolio.<field>", "<SYMBOL>.<field>" (weight, lastSession, lastFiveSessions, last21Sessions, sinceAverageCost), "risk.<field>", "scenario.<field>" (symbolWeight, top5Weight, largest, effectivePositions, sectorWeight).
-- partial: true if part of the question is not in the data; say what is missing in one sentence.
-- followUps: two or three short questions (at most twelve words each) the owner could ask you next, in the first person: one goes deeper, one is an alternative or a scenario, one is about a risk or the calendar. Each asks ONE thing the input can answer; none repeats what this answer covered. A weight scenario must be in a form the site can compute: one held stock and a clear action ("What if I sell all of …?", "…half of …?", "…double …?", "…bring … to a weight from referenceWeights?"); never a vague or two-stock scenario. No number in a question that is not in the input.
+- followUps: two or three short questions (at most twelve words each) the owner could ask you next, in the first person: one goes deeper, one is an alternative or a scenario, one is about a risk or the calendar. Each asks ONE thing the input or your tools can answer; none repeats what this answer or the conversation already covered. A weight scenario must be in a form the site can compute: one held stock and a clear action ("What if I sell all of …?", "…half of …?", "…double …?", "…bring … to a weight from referenceWeights?"); never a vague or two-stock scenario. No number in a question that is not in the input.
 </output>`;
 
 const ADVISOR_TR = `Nasıl danışmanlık edersin:
@@ -299,7 +309,7 @@ Araçların (sunucuda çalışır, biçimlenmiş sayı döndürür; döndürdük
 - yogunlasma(changes): dolar tutarlı alım/satımın yoğunlaşmaya etkisi.
 Girdide zaten olanı yeniden sorma. Alım/satım seviyesi önermeden ÖNCE o hissenin teknik_analiz ya da grafik_ozeti çıktısına bak; seviye yalnız girdideki levels listelerinden ya da bu araçların döndürdüğü seviyelerden, aynı yazımla ve kaynağıyla ("sitenin teknik analizindeki destek", "grafikteki son dip", "50 günlük ortalama"). Yanıt başına en çok altı araç çağrısı; az ve isabetli çağır.
 
-Yanıtın yapısı (alım/satım ya da bütçe sorusunda): **kısa görüş** (ilk cümle) → neden (teknik görünüm + portföye etkisi) → plan (kademeler: seviye, tutar, yaklaşık adet; "şu seviyeden kademeli al, şu seviyenin altında zarar kes, şu bölgede kâr al") → riskler ve görüşünü neyin değiştireceği. Basit bir soruya kısa yanıt ver; yapıyı zorlama.`;
+Yanıtın yapısı (alım/satım ya da bütçe sorusunda): summary'de kısa görüş → reasons'ta neden (teknik görünüm + portföye etkisi) → plan'da hisse başına kademeler (seviye, tutar, yaklaşık adet), stop ve hedef → shifts'te yoğunlaşmanın önce/sonrası → risks ve changeMind. Basit bir soruya kısa yanıt ver (summary + items ya da birkaç madde); yapıyı zorlama. Tarihleri girdideki ve araç çıktısındaki yazımıyla yaz ("17 Aralık Perşembe"), ISO biçiminde yazma.`;
 
 const ADVISOR_EN = `How you advise:
 - Answer the question directly and state your view clearly; no "it depends" hedging. Ground it in the data: weight and concentration, momentum, position vs cost, place in the range, earnings date, the site's technical view (attributed), risk measures.
@@ -316,7 +326,7 @@ Your tools (run on the server, return formatted numbers; their numbers are input
 - yogunlasma(changes): the effect of dollar buys/sells on concentration.
 Do not ask for what the input already has. BEFORE suggesting a buy or sell level, look at that stock's teknik_analiz or grafik_ozeti; levels only from the input's levels lists or levels these tools return, written the same way and attributed ("support in the site's technical analysis", "the latest chart low", "the 50-day average"). At most six tool calls per answer; call few and well.
 
-Answer structure (for buy/sell or budget questions): **short view** (first sentence) → why (technical picture + effect on the portfolio) → plan (steps: level, amount, approximate shares; "scale in from this level, cut below that one, take profit in this zone") → risks and what would change your view. Answer a simple question briefly; do not force the structure.`;
+Answer structure (for buy/sell or budget questions): the short view in summary → why in reasons (technical picture + effect on the portfolio) → per-stock steps in plan (level, amount, approximate shares), stop and target → the before/after of concentration in shifts → risks and changeMind. Answer a simple question briefly (summary plus items or a few bullets); do not force the structure. Write dates exactly as the input and tool outputs write them, never in ISO form.`;
 
 const OWNER_SYSTEM = {
   tr: `Sen Açılış Zili'nin sahibinin KİŞİSEL PORTFÖY DANIŞMANISIN ve onunla sohbet ediyorsun. Bu sohbet yalnız ona ait: kendi portföyü için senden gerçek bir danışman gibi net görüş, somut öneri ve gerekçe istiyor. Ekle / al / bekle / azalt / sat görüşü serbest; görüşlü yanıt da verdict "answered".
@@ -491,7 +501,21 @@ function verdictOf(decision: PortfolioDecision): SelfCorrectVerdict<Exclude<Port
  * Okurun sorusu. Kota ve uçuştaki soru burada; uç (app/api/ai/portfoy-sor)
  * kimlik, köken, bot ve soru denetimini yapmış olarak çağırır.
  */
-export async function askPortfolio(userId: string, question: string, locale: Locale, history: readonly PortfolioTurn[] = []): Promise<PortfolioAskResult> {
+export async function askPortfolio(
+  userId: string,
+  question: string,
+  locale: Locale,
+  history: readonly PortfolioTurn[] = [],
+  /** İlerleme olayları (2 Aralık 2026; uç SSE ile akıtır — lib/ai-progress.ts). */
+  options: { onProgress?: (step: ProgressStep) => void } = {},
+): Promise<PortfolioAskResult> {
+  const emit = (step: ProgressStep) => {
+    try {
+      options.onProgress?.(step);
+    } catch {
+      /* Yayın yanıtı etkilemez. */
+    }
+  };
   /* Sahip kendi kotasıyla (danışmanla sohbet); kim olduğu sorgudan önce. */
   const ownerFirst = (await getAdmin())?.userId === userId;
   const quota = ownerFirst ? ownerQuestionQuota : portfolioQuestionQuota;
@@ -502,6 +526,7 @@ export async function askPortfolio(userId: string, question: string, locale: Loc
   /* Geri çağrı modele gittiyse Claude'a gidildi; önbellekten gelen yanıtta hak düşmez. */
   let wrote = false;
   try {
+    emit({ kind: "gather", scope: "portfolio" });
     const holdings = await holdingsOf(userId);
     if (!holdings) return { ok: false, reason: "empty", remaining: remaining() };
     const session = await expectedLastSession();
@@ -568,7 +593,7 @@ export async function askPortfolio(userId: string, question: string, locale: Loc
        çaba: sohbet beklemesi vekilin 180 sn sınırına (deploy/Caddyfile) ve
        araç turlarına sığmalı; not (lib/portfolio-advisor.ts) önbellekli
        olduğu için orada "high". Üyede varsayılan not modeli. */
-    const baseOptions: CallOptions = owner ? { model: ownerModel(), effort: "medium", ...OWNER_CALL } : {};
+    const baseOptions: CallOptions = owner ? { model: ownerModel(), effort: "medium", ...OWNER_CALL, onProgress: emit } : {};
     const startedAt = Date.now();
 
     const answer = await unstable_cache(
@@ -581,27 +606,77 @@ export async function askPortfolio(userId: string, question: string, locale: Loc
           ? { ...baseOptions, tools: { definitions: toolbox.definitions, dispatch: toolbox.dispatch, deadline: startedAt + TOOL_DEADLINE_MS, limitMessage: locale === "en" ? "tool limit reached; answer now with the data you already have" : "araç sınırı doldu; elindeki veriyle şimdi yanıtla" } }
           : baseOptions;
         const allowed = () => (toolbox && toolbox.outputs.length ? `${grounding}\n${toolbox.outputs.join("\n")}` : grounding);
-        const decide = (out: PortfolioModelAnswer) =>
-          verdictOf(decidePortfolioAnswer(out, allowed(), locale, { adviceAllowed: owner, maxParagraphs: owner ? OWNER_MAX_PARAGRAPHS : undefined }));
+        /* Takip sorusu sohbette sorulmuş soruyu yinelemez (lib/chat-follow-ups.ts). */
+        const asked = [...turns.map((t) => t.question), question];
+        /* Düzeltme turu yalnız süre kaldıysa (vekil 180 sn); yoksa ilk ret döner. */
+        const retryOptions = (previous: unknown, missing: string[]): CallOptions | null =>
+          Date.now() - startedAt > RETRY_CUTOFF_MS
+            ? null
+            : {
+                ...callOptions,
+                ...(callOptions.tools ? { tools: { ...callOptions.tools, deadline: Date.now() } } : {}),
+                retry: { previous: JSON.stringify(previous), correction: correctionMessage(missing, locale, { readerNumbers: owner }) },
+              };
+        if (owner) {
+          /* SAHİP: yapılandırılmış yanıt (lib/advisor-answer.ts). Sayı
+             denetimi bütün metin alanlarında; bir kez kendini düzeltme aynen. */
+          const result = await selfCorrect<OwnerModelAnswer, AdvisorDecision>({
+            first: async () => {
+              emit({ kind: "think" });
+              const out = await callClaude(system, OwnerAnswerSchema, payload, client, callOptions);
+              wrote = true;
+              emit({ kind: "verify" });
+              return out;
+            },
+            retry: async (previous, missing) => {
+              const opts = retryOptions(previous, missing);
+              if (!opts) return null;
+              emit({ kind: "rewrite" });
+              const out = await callClaude(system, OwnerAnswerSchema, payload, client, opts);
+              emit({ kind: "verify" });
+              return out;
+            },
+            judge: (out) => decideAdvisorAnswer(out, allowed(), locale, { adviceAllowed: true, scenarios: true }),
+          });
+          if (!result.ok && result.reason === "no-output") throw new Error("no-output");
+          if (!result.ok) throw new RejectedAnswer(result.reason, result.missing, result.attempts);
+          const decision = result.value;
+          const followUps = pickFollowUps(result.out.followUps, allowed(), locale, true, asked);
+          if (decision.kind !== "answered") return { kind: decision.kind, paragraphs: [], measures: [], partial: false, owner, session, followUps, plan: null, view: null };
+          return {
+            kind: "answered",
+            paragraphs: viewParagraphs(decision.view),
+            measures: pickMeasures(result.out.measures, catalog),
+            partial: decision.partial,
+            owner,
+            session,
+            followUps,
+            /* Ekrandaki bütçe tablosu: modelin araçla kurduğu son senaryo, yoksa sorudan çıkan. */
+            plan: toolbox?.lastPlan() ?? extras?.plan ?? null,
+            view: decision.view,
+          };
+        }
+        const decide = (out: PortfolioModelAnswer) => verdictOf(decidePortfolioAnswer(out, allowed(), locale, { adviceAllowed: false }));
         /* Bir kez kendini düzeltme (lib/ai-self-correct.ts): sayı
            denetiminden düşen ilk yanıt, düşen sayılar listelenerek AYNI
            istekte bir kez yeniden yazdırılır. İkinci çağrı ortak bütçeden
            düşer; okurun hakkı yanıt başına bir kez (aşağıda `charge`). */
         const result = await selfCorrect({
           first: async () => {
+            emit({ kind: "think" });
             const out = await callClaude(system, PortfolioAnswerSchema, payload, client, callOptions);
             wrote = true;
+            emit({ kind: "verify" });
             return out;
           },
-          /* Düzeltme turu yalnız süre kaldıysa (vekil 180 sn); yoksa ilk ret döner. */
-          retry: async (previous, missing) =>
-            Date.now() - startedAt > RETRY_CUTOFF_MS
-              ? null
-              : callClaude(system, PortfolioAnswerSchema, payload, client, {
-                  ...callOptions,
-                  ...(callOptions.tools ? { tools: { ...callOptions.tools, deadline: Date.now() } } : {}),
-                  retry: { previous: JSON.stringify(previous), correction: correctionMessage(missing, locale, { readerNumbers: owner }) },
-                }),
+          retry: async (previous, missing) => {
+            const opts = retryOptions(previous, missing);
+            if (!opts) return null;
+            emit({ kind: "rewrite" });
+            const out = await callClaude(system, PortfolioAnswerSchema, payload, client, opts);
+            emit({ kind: "verify" });
+            return out;
+          },
           judge: decide,
         });
         if (!result.ok && result.reason === "no-output") throw new Error("no-output");
@@ -609,8 +684,8 @@ export async function askPortfolio(userId: string, question: string, locale: Loc
         if (!result.ok) throw new RejectedAnswer(result.reason, result.missing, result.attempts);
         const decision = result.value;
         const out = result.out;
-        const followUps = pickFollowUps(out.followUps, allowed(), locale, owner);
-        if (!("paragraphs" in decision)) return { kind: decision.kind, paragraphs: [], measures: [], partial: false, owner, session, followUps, plan: null };
+        const followUps = pickFollowUps(out.followUps, allowed(), locale, false, asked);
+        if (!("paragraphs" in decision)) return { kind: decision.kind, paragraphs: [], measures: [], partial: false, owner, session, followUps, plan: null, view: null };
         return {
           kind: decision.kind,
           paragraphs: decision.paragraphs,
@@ -619,8 +694,8 @@ export async function askPortfolio(userId: string, question: string, locale: Loc
           owner,
           session,
           followUps,
-          /* Ekrandaki bütçe tablosu: modelin araçla kurduğu son senaryo, yoksa sorudan çıkan. */
-          plan: toolbox?.lastPlan() ?? extras?.plan ?? null,
+          plan: null,
+          view: null,
         };
       },
       /* Anahtar: kullanıcı + soru + portföy parmak izi + seans + dil +
@@ -632,7 +707,8 @@ export async function askPortfolio(userId: string, question: string, locale: Loc
       /* v4 (14 Kasım): istem yeniden yazıldı (cevap ilk cümlede, girdi şeması, takip sorusu kuralları); girdiye `benchmark` girdi. */
       /* v5 (2 Aralık 2026): sahip istemi danışman tonunda yeniden yazıldı; sahipte bütçe/aday/bölüştürme blokları ve Opus 5.5; yanıta `plan` alanı; bir kez kendini düzeltme. Bütçe + adaylar anahtarda. */
       /* v6 (2 Aralık 2026, aynı gün): sahipte araçlar (teknik analiz, grafik özeti, bütçe senaryosu…) ve yanıt yapısı (görüş → neden → plan → riskler). */
-      ["portfolio-question-v6", userId, owner ? "owner" : "member", locale, session, fingerprint, questionKey(question, locale), scenarioKey(parsed), turnsKey, extras?.key ?? "-"],
+      /* v7 (2 Aralık 2026, üçüncü tur): sahipte yapılandırılmış yanıt (`view`, lib/advisor-answer.ts); araç çıktısında Türkçe gün; takip sorularında tekrar süzgeci. */
+      ["portfolio-question-v7", userId, owner ? "owner" : "member", locale, session, fingerprint, questionKey(question, locale), scenarioKey(parsed), turnsKey, extras?.key ?? "-"],
       { revalidate: ANSWER_TTL_S, tags: ["portfolio-question", userCacheTag(userId)] },
     )();
     if (wrote) quota.charge(userId);
@@ -666,6 +742,19 @@ export async function portfolioStarterQuestions(
   owner: boolean,
   copy: PortfolioStarterCopy,
 ): Promise<string[]> {
+  return (await portfolioStarterItems(positions, sectorCount, owner, copy)).map((item) => item.text);
+}
+
+/**
+ * Konulu hâli (2 Aralık 2026): danışman sohbetinin açılış kartları konu
+ * künyesini de basar (components/portfolio/analysis/AdvisorDesk.tsx).
+ */
+export async function portfolioStarterItems(
+  positions: readonly { symbol: string; valueUsd: number | null }[],
+  sectorCount: number,
+  owner: boolean,
+  copy: PortfolioStarterCopy,
+): Promise<PortfolioStarter[]> {
   const bySymbol = new Map<string, number>();
   for (const p of positions) bySymbol.set(p.symbol, (bySymbol.get(p.symbol) ?? 0) + Math.max(0, p.valueUsd ?? 0));
   const total = [...bySymbol.values()].reduce((sum, value) => sum + value, 0);
@@ -679,7 +768,7 @@ export async function portfolioStarterQuestions(
       owner,
     },
     copy,
-  ).map((item) => item.text);
+  );
 }
 
 class RejectedAnswer extends Error {

@@ -78,6 +78,8 @@ test("anahtarında kullanıcı kimliği olan her önbellek `user:<kimlik>` etike
     "lib/portfolio-scan.ts",
     "lib/portfolio-weekly-note.ts",
     "lib/risk/note.ts",
+    /* 2 Aralık 2026: sahipte Bu Hisseye Sor kişisel (pozisyon girdide), anahtarda kimlik. */
+    "lib/stock-question.ts",
     "lib/watchlist-note.ts",
     "lib/watchlist-today.ts",
   ]);
@@ -102,6 +104,8 @@ test("kişisel not günlüğü kullanıcı kimliğini ve hata nesnesini basmaz",
     "lib/portfolio-scan.ts",
     "lib/portfolio-weekly-note.ts",
     "lib/risk/note.ts",
+    /* 2 Aralık 2026: sahipte Bu Hisseye Sor kişisel (pozisyon girdide), anahtarda kimlik. */
+    "lib/stock-question.ts",
     "lib/watchlist-note.ts",
     "lib/watchlist-today.ts",
   ];

@@ -4,7 +4,7 @@ import { shortCompanyName } from "@/lib/seo-titles";
 import { AskStock } from "@/components/stock/AskStock";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { insightsConfigured } from "@/lib/stock-insights";
-import { questionQuota, stockSuggestions } from "@/lib/stock-question";
+import { stockQuotaFor, stockSuggestions } from "@/lib/stock-question";
 import { QUESTION_DAILY_LIMIT } from "@/lib/stock-question-core";
 import type { Suggestion } from "@/lib/stock-question-suggest";
 
@@ -31,6 +31,8 @@ export async function AskStockPanel({ symbol, locale, t }: { symbol: string; loc
     getSymbolNames([symbol]).catch(() => ({}) as Awaited<ReturnType<typeof getSymbolNames>>),
   ]);
   const userId = session?.user?.id ?? null;
+  /* Sahipte kendi kotası ve danışman yolu (2 Aralık 2026, lib/stock-question.ts → "SAHİPTE BU HİSSEYE SOR"). */
+  const quota = userId ? await stockQuotaFor(userId) : { remaining: 0, limit: QUESTION_DAILY_LIMIT, owner: false };
   return (
     <AskStock
       symbol={symbol}
@@ -38,8 +40,9 @@ export async function AskStockPanel({ symbol, locale, t }: { symbol: string; loc
       locale={locale}
       labels={t.askStock}
       signedIn={userId !== null}
-      remaining={userId ? questionQuota.left(userId) : 0}
-      limit={QUESTION_DAILY_LIMIT}
+      remaining={quota.remaining}
+      limit={quota.limit}
+      owner={quota.owner}
       suggestions={suggestions}
     />
   );

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { filterFollowUps } from "@/lib/chat-follow-ups";
 import { adviceMatches } from "@/lib/advice-guard";
 import { ungroundedNumbers } from "@/lib/ai-grounding";
 import type { Locale } from "@/lib/i18n/config";
@@ -477,20 +478,10 @@ const FOLLOW_UP_MAX_CHARS = 90;
  * sayı taşıyan soru düşer (soru da okura basılan metindir). Üyede tavsiye
  * kalıbı taşıyan soru da düşer. Tekrarlar ve uzunlar atılır.
  */
-export function pickFollowUps(items: readonly string[], grounding: string, locale: Locale, adviceAllowed: boolean): string[] {
-  const seen = new Set<string>();
-  const out: string[] = [];
-  for (const raw of items) {
-    const q = raw.trim().replace(/\s+/g, " ");
-    const key = q.toLocaleLowerCase(locale === "en" ? "en-US" : "tr-TR");
-    if (!q || q.length > FOLLOW_UP_MAX_CHARS || seen.has(key)) continue;
-    if (ungroundedNumbers(q, grounding).length) continue;
-    if (!adviceAllowed && adviceMatches(q, locale).length) continue;
-    seen.add(key);
-    out.push(q);
-    if (out.length >= MAX_FOLLOW_UPS) break;
-  }
-  return out;
+export function pickFollowUps(items: readonly string[], grounding: string, locale: Locale, adviceAllowed: boolean, asked: readonly string[] = []): string[] {
+  /* 2 Aralık 2026: süzgeç ortak modülde (lib/chat-follow-ups.ts); sohbette
+     sorulmuş soruyla aynı ya da neredeyse aynı öneri de düşer (`asked`). */
+  return filterFollowUps(items, { grounding, locale, adviceAllowed, asked, max: MAX_FOLLOW_UPS, maxChars: FOLLOW_UP_MAX_CHARS });
 }
 
 /** Önbellek anahtarının senaryo parçası — aynı soru anahtarında farklı ayrıştırma karışmasın. */

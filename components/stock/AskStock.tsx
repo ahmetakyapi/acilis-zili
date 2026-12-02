@@ -2,8 +2,11 @@
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
-import { ArrowCounterClockwise, ArrowRight, ArrowUpRight, NotePencil, Sparkle, WarningCircle } from "@phosphor-icons/react";
-import { ChatComposer, ChatThread, SuggestionChips, type ChatMessage } from "@/components/ai/chat/Chat";
+import { ArrowRight, ArrowUpRight, NotePencil, Sparkle } from "@phosphor-icons/react";
+import { AdvisorAnswer } from "@/components/ai/chat/AdvisorAnswer";
+import { AnswerText } from "@/components/ai/chat/AnswerText";
+import { ChatComposer, ChatNotice, ChatThread, FollowUps, SuggestionChips, type ChatMessage } from "@/components/ai/chat/Chat";
+import { useAskStream } from "@/components/ai/chat/useAskStream";
 import chat from "@/components/ai/chat/Chat.module.css";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { ButtonLink } from "@/components/ui/primitives";
@@ -11,7 +14,8 @@ import base from "@/components/stock/StockInsightCard.module.css";
 import type { AskStockLabels } from "@/lib/i18n/dictionaries/ask-stock";
 import type { Locale } from "@/lib/i18n/config";
 import type { AskAnswer } from "@/lib/stock-question";
-import { pickFollowUps, STARTER_COUNT, type Suggestion, type SuggestTopic } from "@/lib/stock-question-suggest";
+import { viewText } from "@/lib/advisor-answer";
+import { mergeFollowUps, STARTER_COUNT, type Suggestion, type SuggestTopic } from "@/lib/stock-question-suggest";
 import { cn } from "@/lib/utils";
 import styles from "./AskStock.module.css";
 
@@ -88,6 +92,18 @@ import styles from "./AskStock.module.css";
  * 718 (önce iki turda sol kolon ~1.130'a uzuyor, sağdaki gün satırları 160
  * piksel aralıklıydı; şimdi 34). Telefonda (390) iki tur sonra kolon 879,
  * liste kutusu en çok 620. Boşken başlık–sahne ve giriş–künye aralığı 12.
+ *
+ * DANIŞMANLA AYNI SOHBET (2 Aralık 2026, sahibinin sözü: "chat kısmı çok
+ * daha iyi ve tutarlı olsun; aynı şekilde şirket detaydaki kısımlar falan
+ * da daha iyi olsun"):
+ * - Bekleme GERÇEK adımlarla (lib/ai-progress.ts; `useAskStream`): "NVDA
+ *   sayfasının verisini topluyor → Soruyu düşünüyor → Sayıları doğruluyor".
+ * - Yanıt paragraf, kısa liste ve kalınla (AnswerText); SAHİPTE danışman
+ *   yolu ve yapılandırılmış yanıt (AdvisorAnswer: özet + görüş hapı, plan ve
+ *   seviye merdiveni, gerekçe, riskler) — gerekçe lib/stock-question.ts.
+ * - Takip soruları önce modelin önerdikleri, boş yer veriye bağlı havuzdan
+ *   (`mergeFollowUps`); hata satırı ve "Yeniden Dene" ortak (`ChatNotice`);
+ *   yanıt altında kopyala butonu.
  */
 
 /* "Yanıtın Dayanabileceği Veri" künyesi (25 Ekim, iki kolonlu düzende yan
@@ -114,9 +130,11 @@ const MAX_CHARS = 300;
 const FILL_EXTRA = 3;
 /** Açılan karttan sonra sahnede kalması gereken en az boşluk (karşılama–kart aralığı kadar). */
 const FILL_BREATH = 14;
-/** Sunucuya giden önceki tur sayısı ve yanıt kısaltması (core'daki sınırla aynı; sunucu yine keser). */
-const HISTORY_TURNS = 2;
-const HISTORY_ANSWER_CHARS = 320;
+/** Sunucuya giden önceki tur sayısı ve yanıt kısaltması (core'daki sınırla aynı; sunucu yine keser). Sahipte altı tur, 600 karakter (lib/stock-question.ts → OWNER_HISTORY). */
+const HISTORY = { member: { turns: 2, chars: 320 }, owner: { turns: 6, chars: 600 } } as const;
+
+/** Yanıtın düz metni: sohbet bağlamı ve kopyala. */
+const answerText = (answer: AskAnswer) => (answer.view ? viewText(answer.view) : answer.paragraphs.join("\n\n"));
 
 type Turn = { id: string; question: string; topic: SuggestTopic | null; answer: AskAnswer };
 type ErrorKey = keyof AskStockLabels["errors"];
@@ -133,6 +151,7 @@ export function AskStock({
   remaining: initialRemaining,
   limit,
   suggestions,
+  owner = false,
 }: {
   symbol: string;
   /** Karşılamadaki kısa şirket adı ("Micron Technology"); yoksa sembol. */
@@ -143,6 +162,8 @@ export function AskStock({
   remaining: number;
   limit: number;
   suggestions: Suggestion[];
+  /** Site sahibinin oturumu: danışman yolu (sunucu da `getAdmin` ile karar verir; bu yalnız metin ve bağlam uzunluğu). */
+  owner?: boolean;
 }) {
   const titleId = useId();
   const searchParams = useSearchParams();
@@ -167,6 +188,7 @@ export function AskStock({
   const [remaining, setRemaining] = useState(initialRemaining);
   const [failure, setFailure] = useState<Failure | null>(null);
   const [composerKey, setComposerKey] = useState(0);
+  const { steps, send } = useAskStream(labels.common.steps);
 
   const ask = async (raw: string, topic: SuggestTopic | null) => {
     const question = raw.replace(/\s+/g, " ").trim();
@@ -177,30 +199,22 @@ export function AskStock({
     }
     setPending({ question, topic });
     setFailure(null);
+    const limits = owner ? HISTORY.owner : HISTORY.member;
     const history = turns
-      .filter((turn) => turn.answer.text)
-      .slice(-HISTORY_TURNS)
-      .map((turn) => ({ question: turn.question, answer: turn.answer.text!.slice(0, HISTORY_ANSWER_CHARS) }));
-    try {
-      const response = await fetch("/api/ai/hisse-sor", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ symbol, question, locale, ...(history.length ? { history } : {}) }),
-      });
-      const data = (await response.json()) as { ok: boolean; answer?: AskAnswer; reason?: string; remaining?: number };
-      if (typeof data.remaining === "number") setRemaining(data.remaining);
-      if (data.ok && data.answer) {
-        const answer = data.answer;
-        setTurns((list) => [...list, { id: `${Date.now()}-${list.length}`, question, topic, answer }]);
-      } else {
-        const reason = data.reason as ErrorKey | undefined;
-        setFailure({ key: reason && reason in labels.errors ? reason : "error", question, topic });
-      }
-    } catch {
-      setFailure({ key: "error", question, topic });
-    } finally {
-      setPending(null);
+      .filter((turn) => turn.answer.view || turn.answer.paragraphs.length)
+      .slice(-limits.turns)
+      .map((turn) => ({ question: turn.question, answer: answerText(turn.answer).slice(0, limits.chars) }));
+    const { status, body } = await send("/api/ai/hisse-sor", { symbol, question, locale, ...(history.length ? { history } : {}) });
+    const data = (body ?? { ok: false, reason: "error" }) as { ok: boolean; answer?: AskAnswer; reason?: string; remaining?: number };
+    if (typeof data.remaining === "number") setRemaining(data.remaining);
+    if (status !== 0 && data.ok && data.answer) {
+      const answer = data.answer;
+      setTurns((list) => [...list, { id: `${Date.now()}-${list.length}`, question, topic, answer }]);
+    } else {
+      const reason = data.reason as ErrorKey | undefined;
+      setFailure({ key: reason && reason in labels.errors ? reason : "error", question, topic });
     }
+    setPending(null);
   };
 
   const reset = () => {
@@ -215,7 +229,13 @@ export function AskStock({
   const last = turns.at(-1) ?? null;
   const followUps =
     last && !pending && !failure && !outOfQuota
-      ? pickFollowUps(pool, { topic: last.topic, sources: last.answer.sources }, { texts: turns.map((t) => t.question), topics: turns.flatMap((t) => (t.topic ? [t.topic] : [])) })
+      ? mergeFollowUps(
+          last.answer.followUps ?? [],
+          pool,
+          { topic: last.topic, sources: last.answer.sources },
+          { texts: turns.map((t) => t.question), topics: turns.flatMap((t) => (t.topic ? [t.topic] : [])) },
+          locale,
+        )
       : [];
 
   const messages: ChatMessage[] = [];
@@ -224,6 +244,7 @@ export function AskStock({
     messages.push({
       id: `${turn.id}-a`,
       role: "assistant",
+      copyText: turn.answer.kind === "unanswerable" ? undefined : answerText(turn.answer),
       content: (
         <AnswerBody
           answer={turn.answer}
@@ -231,16 +252,13 @@ export function AskStock({
           locale={locale}
           stamp={turn === last}
           followUps={
-            turn === last && followUps.length > 0 ? (
-              <div className={styles.followUps}>
-                <p className={styles.followLabel}>{labels.followUpsLabel}</p>
-                <SuggestionChips
-                  items={followUps.map((item) => item.text)}
-                  label={labels.followUpsLabel}
-                  disabled={pending !== null}
-                  onPick={(text) => void ask(text, followUps.find((item) => item.text === text)?.topic ?? null)}
-                />
-              </div>
+            turn === last ? (
+              <FollowUps
+                items={followUps.map((item) => item.text)}
+                label={labels.followUpsLabel}
+                disabled={pending !== null}
+                onPick={(text) => void ask(text, followUps.find((item) => item.text === text)?.topic ?? null)}
+              />
             ) : null
           }
         />
@@ -255,16 +273,11 @@ export function AskStock({
       id: "failed-a",
       role: "assistant",
       content: (
-        <p className={styles.failure} role="alert">
-          <WarningCircle size={16} weight="fill" aria-hidden className={styles.failureIcon} />
-          <span className={styles.failureText}>{labels.errors[outOfQuota && key !== "auth" ? "quota" : key]}</span>
-          {RETRYABLE.has(key) && !outOfQuota && (
-            <button type="button" className={styles.retry} onClick={() => void ask(question, topic)}>
-              <ArrowCounterClockwise size={13} weight="bold" aria-hidden />
-              {labels.retry}
-            </button>
-          )}
-        </p>
+        <ChatNotice
+          text={labels.errors[outOfQuota && key !== "auth" ? "quota" : key]}
+          retryLabel={labels.retry}
+          onRetry={RETRYABLE.has(key) && !outOfQuota ? () => void ask(question, topic) : undefined}
+        />
       ),
     });
   }
@@ -326,7 +339,7 @@ export function AskStock({
         <Sparkle size={18} weight="duotone" />
       </span>
       <p className={styles.welcomeTitle}>{labels.welcomeTitle.replace("{name}", name)}</p>
-      <p className={styles.welcomeText}>{signedIn ? labels.welcome : labels.signedOut}</p>
+      <p className={styles.welcomeText}>{signedIn ? (owner ? labels.ownerWelcome : labels.welcome) : labels.signedOut}</p>
     </div>
   );
 
@@ -393,6 +406,10 @@ export function AskStock({
               messages={messages}
               thinking={pending !== null}
               thinkingLabel={labels.asking}
+              steps={steps}
+              stepsLabel={labels.common.stepsLabel}
+              copyLabel={labels.common.copy}
+              copiedLabel={labels.common.copied}
               label={labels.threadLabel}
               youLabel={labels.you}
               assistantLabel={labels.claude}
@@ -433,7 +450,7 @@ export function AskStock({
           />
         </>
       )}
-      <p className={styles.disclosure}>{labels.disclosure}</p>
+      <p className={styles.disclosure}>{owner && signedIn ? labels.ownerDisclosure : labels.disclosure}</p>
     </section>
   );
 }
@@ -460,7 +477,15 @@ function AnswerBody({
   const hasMeta = answer.kind === "advice" || answer.sources.length > 0 || answer.news.length > 0 || date !== null;
   return (
     <div className={styles.answer}>
-      <p className={cn(styles.text, unanswerable && styles.unanswerable)}>{unanswerable ? labels.unanswerable : answer.text}</p>
+      {unanswerable ? (
+        <p className={cn(styles.text, styles.unanswerable)}>{labels.unanswerable}</p>
+      ) : answer.view ? (
+        <AdvisorAnswer view={answer.view} labels={labels.common.answer} />
+      ) : (
+        <div className={styles.text}>
+          <AnswerText paragraphs={answer.paragraphs} />
+        </div>
+      )}
       {hasMeta && (
         <div className={styles.meta}>
           {(answer.kind === "advice" || answer.sources.length > 0) && (

@@ -3,6 +3,8 @@
  * sayfa portföy kartındaki özeti (11 Kasım). Yalnız site sahibine basılır;
  * gerekçe lib/portfolio-advisor-model.ts.
  */
+import { aiChatEn, aiChatTr } from "./ai-chat";
+
 export const portfolioAdvisorTr = {
   title: "Claude Danışman",
   badge: "Yalnız Sana",
@@ -60,12 +62,24 @@ export const portfolioAdvisorTr = {
       scenario: "Bu senaryoyu hesaplayamıyorum. Tek hisse ve net eylemle sor: \"MU'yu %25'e indirsem\", \"SNDK'yi satsam\".",
       error: "Yanıt şu an alınamadı; birazdan yeniden dene.",
     },
-    defaults: [
-      "Bu önerilerden hangisini önce yapmalıyım?",
-      /* Ağırlıktan bağımsız kalıp (14 Kasım): "%25'e indirsem" en büyük pozisyon %25'in altındayken ARTIRMA senaryosu hesaplatıyordu. */
-      "En büyük pozisyonumun yarısını satsam yoğunlaşma nasıl değişir?",
-      "Hangi pozisyon portföyümü en çok riske atıyor?",
-    ],
+    /* `defaults` (üç sabit soru) 2 Aralık 2026'da kalktı: sözlüğe sabit
+       soru listesi konmaz (.claude/rules/site-ici-claude.md). Açılış soruları
+       artık notun önerdikleri + portföyün o günkü durumundan seçilenler
+       (lib/portfolio-question-suggest.ts); künyeleri aşağıda. */
+    starterKickers: {
+      note: "Nottan",
+      ownerView: "Görüş",
+      earnings: "Bilanço",
+      concentration: "Yoğunlaşma",
+      scenarioHalf: "Senaryo",
+      movers: "Hareket",
+      sectors: "Sektörler",
+      cost: "Maliyet",
+      costOne: "Maliyet",
+      risk: "Risk",
+      position: "Pozisyon",
+    },
+    common: aiChatTr,
   },
   disclosure:
     "Bu not yalnız senin hesabında görünür. Claude'un görüşüdür; pozisyonlarından, son tamamlanmış seanstan, sitenin teknik analizlerinden ve bir yıllık risk ölçülerinden yazıldı. Lisanslı yatırım danışmanlığı değildir, karar senin. Günlük not her gün, aylık not ayda bir yenilenir.",
@@ -126,11 +140,20 @@ export const portfolioAdvisorEn: typeof portfolioAdvisorTr = {
       scenario: "I can't compute this scenario. Ask with one stock and a clear action: \"cut MU to 25%\", \"sell SNDK\".",
       error: "The answer couldn't be fetched right now; try again shortly.",
     },
-    defaults: [
-      "Which of these steps should I take first?",
-      "What if I sell half of my largest position?",
-      "Which position puts my portfolio most at risk?",
-    ],
+    starterKickers: {
+      note: "From the Note",
+      ownerView: "View",
+      earnings: "Earnings",
+      concentration: "Concentration",
+      scenarioHalf: "Scenario",
+      movers: "Moves",
+      sectors: "Sectors",
+      cost: "Cost",
+      costOne: "Cost",
+      risk: "Risk",
+      position: "Position",
+    },
+    common: aiChatEn,
   },
   disclosure:
     "This note is visible only on your account. It is Claude's view, written from your positions, the last completed session, the site's technical analyses and one-year risk measures. It is not licensed investment advice; the decision is yours. The daily note refreshes every day, the monthly one once a month.",

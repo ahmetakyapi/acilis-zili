@@ -4,7 +4,14 @@ import { unstable_cache } from "next/cache";
 import { z } from "zod";
 import { indexMemberOf } from "@/db/seed/indices";
 import { selectNews } from "@/lib/ai-analysis-core";
-import { CACHE_ONLY, ClaudeBudgetError, memberClient } from "@/lib/claude-budget";
+import { getAdmin } from "@/lib/admin";
+import { AdvisorAnswerBase, ADVISOR_BLOCKS, decideAdvisorAnswer, viewParagraphs, type AdvisorDecision, type AdvisorView } from "@/lib/advisor-answer";
+import { advisorToolbox } from "@/lib/advisor-tools-data";
+import { withReaderNumbers } from "@/lib/ai-grounding";
+import type { ProgressStep } from "@/lib/ai-progress";
+import { correctionMessage, selfCorrect, type SelfCorrectVerdict } from "@/lib/ai-self-correct";
+import { filterFollowUps } from "@/lib/chat-follow-ups";
+import { CACHE_ONLY, ClaudeBudgetError, memberClient, ownerClient } from "@/lib/claude-budget";
 import { getConsensusTarget } from "@/lib/analyst-target-data";
 import { getEarningsForSymbol, getNextEarnings, getStatus, getSymbolNames } from "@/lib/data";
 import { getSymbolDividends } from "@/lib/dividend-data";
@@ -19,6 +26,9 @@ import { getPeriodChanges } from "@/lib/providers/alpaca";
 import { getCompanyNews, getKeyMetrics, getRecommendations } from "@/lib/providers/finnhub";
 import { getRawMetrics } from "@/lib/providers/finnhub-depth";
 import { MOMENTUM_SESSIONS, SCORECARD_MIN_PEERS, scoreCard, storedMetricsFrom, type ScoreSubject } from "@/lib/scorecard";
+import { gather, holdingsOf } from "@/lib/portfolio-scan";
+import { logReason, userCacheTag } from "@/lib/user-tag";
+import { planLevels, scanRows, type ScanRow } from "@/lib/portfolio-scan-model";
 import {
   callClaude,
   completedDailyBars,
@@ -26,11 +36,16 @@ import {
   getEarningsInsight,
   getMoveInsight,
   getPreviewInsight,
+  OWNER_CALL,
+  ownerModel,
+  type CallOptions,
   type InsightText,
 } from "@/lib/stock-insights";
 import {
   ASK_SOURCES,
   citedNews,
+  QUESTION_DAILY_LIMIT,
+  stockAskCapabilities,
   createQuestionQuota,
   decideAnswer,
   historyKey,
@@ -41,7 +56,7 @@ import {
   type QuotaStore,
 } from "@/lib/stock-question-core";
 import { MOVE_PCT_DIGITS, nearRangeEdge, rankSuggestions, type SuggestCopy, type Suggestion } from "@/lib/stock-question-suggest";
-import { GROUNDING, NO_ADVICE, NUMBERS, UNTRUSTED_READER, VOICE } from "@/lib/claude-prompt-rules";
+import { GROUNDING, NO_ADVICE, NUMBERS, OWNER_VIEW, UNTRUSTED_READER, VOICE } from "@/lib/claude-prompt-rules";
 import { isTechnicalSymbol } from "@/lib/technical";
 import { getTechnicalDetail } from "@/lib/technical-data";
 import { getSectorMetrics } from "@/lib/symbol-metrics";
@@ -80,12 +95,22 @@ import { bandFiyatiKapsiyorMu, formatMoneyCompact, formatPercentPlain, formatPer
 
 export type AskAnswer = {
   kind: "answered" | "advice" | "unanswerable";
-  /** Okura giden metin; `unanswerable`da null (arayüz sabit cümleyi basar). */
-  text: string | null;
+  /**
+   * Okura giden metin, paragraf paragraf; `unanswerable`da boş (arayüz sabit
+   * cümleyi basar). 2 Aralık 2026: tek `text` alanı yerine paragraflar —
+   * iki sohbet aynı yanıt çizicisini kullanır (components/ai/chat/AnswerText.tsx).
+   */
+  paragraphs: string[];
   sources: AskSource[];
   news: { headline: string; url: string; source: string | null }[];
   /** Verinin anlattığı son tamamlanmış seansın ET günü. */
   session: string;
+  /** Modelin önerdiği, denetimden geçmiş takip soruları (2 Aralık 2026); istemci boş yeri veriye bağlı havuzdan doldurur. */
+  followUps: string[];
+  /** Site sahibinin danışman yanıtı mı (2 Aralık 2026). */
+  owner: boolean;
+  /** Sahibin yapılandırılmış yanıtı (lib/advisor-answer.ts); üyede null. */
+  view: AdvisorView | null;
 };
 
 type AskResult =
@@ -103,6 +128,15 @@ shared.__azQuestionInflight ??= new Set();
 
 /** Okur kotası — süreç belleğinde (gerekçe lib/stock-question-core.ts). */
 export const questionQuota = createQuestionQuota(shared.__azQuestionQuota);
+
+/* SAHİBİN AYRI KOTASI (2 Aralık 2026): sahipte Bu Hisseye Sor danışman
+   yeteneğiyle çalışıyor (aşağıda "SAHİPTE BU HİSSEYE SOR"); bir hissede
+   birkaç tur sürüyor, üyenin on sorusu ilk hissede biterdi. Portföy
+   danışmanıyla aynı tavan, ayrı depo. Bütçe kimliği `ownerClient`. */
+export const OWNER_STOCK_DAILY_LIMIT = 30;
+const ownerShared = globalThis as typeof globalThis & { __azOwnerStockQuota?: QuotaStore };
+ownerShared.__azOwnerStockQuota ??= new Map();
+export const ownerStockQuota = createQuestionQuota(ownerShared.__azOwnerStockQuota, OWNER_STOCK_DAILY_LIMIT, undefined, 8);
 /* Okur başına aynı anda tek soru: çift tıklama iki çağrı ve iki hak olmasın. */
 const inflight = shared.__azQuestionInflight;
 
@@ -151,9 +185,10 @@ const SYSTEM = {
 
 <cikti>
 - verdict: "answered" (veriyle yanıtlanıyor), "advice" (soru al/sat/tut, hedef fiyat ya da "yükselir mi" gibi bir tavsiye ya da tahmin istiyor), "not_in_data" (veride sorunun HİÇBİR kısmının karşılığı yok ya da soru bu hisseyle ilgili değil).
-- answer: en çok 90 kelime, tek düz paragraf. İLK CÜMLE sorunun cevabıdır: evet/hayır, istenen sayı ya da "veride bu yok". Sonraki bir iki cümle dayanağı verir. Soruyu tekrar etme; "verilere göre", "bakıldığında" gibi girişle başlama; sorulmayan veriyi sıralama. Sorunun bir kısmı veride yoksa olan kısmı yanıtla, eksik olanı tek cümleyle söyle (verdict "answered"). "advice"ta ilk cümle kısa ret ("Tavsiye veremem."), ardından soruyla ilgili veri; okurun al/sat kipindeki sözlerini tekrar etme. "not_in_data"da boş bırak.
+- answer: en çok 110 kelime; bir ya da iki kısa paragraf (arada boş satır). İLK CÜMLE sorunun cevabıdır: evet/hayır, istenen sayı ya da "veride bu yok"; o cümlenin en önemli sözünü **kalın** yazabilirsin. Sonraki bir iki cümle dayanağı verir; birden çok çeyrek ya da tarih sayıyorsan satır başı "- " ile en çok dört satırlık kısa liste kullanabilirsin. Soruyu tekrar etme; "verilere göre", "bakıldığında" gibi girişle başlama; sorulmayan veriyi sıralama. Sorunun bir kısmı veride yoksa olan kısmı yanıtla, eksik olanı tek cümleyle söyle (verdict "answered"). "advice"ta ilk cümle kısa ret ("Tavsiye veremem."), ardından soruyla ilgili veri; okurun al/sat kipindeki sözlerini tekrar etme. "not_in_data"da boş bırak.
 - sources: yanıtta gerçekten kullandığın blokların adları (session, technical, valuation, scorecard, analysts, target, earnings, nextEarnings, dividends, news, notes).
 - newsCited: yararlandığın haberlerin "index" değerleri (yoksa boş).
+- followUps: okurun bu yanıttan sonra sorabileceği iki ya da üç kısa devam sorusu (her biri en çok on iki kelime), birinci tekil şahısla ya da hisseye dönük. Her biri TEK şey sorar, yanıtı başka bir açıdan sürdürür (örneğin bilanço yanıtından sonra beklenti ya da tepki, değerleme yanıtından sonra sektör kıyası) ve YALNIZ page verisindeki bir bloğun yanıtlayabileceği bir şey sorar. Bu yanıtta ya da previousTurns'te cevaplanmış şeyi yeniden sorma. Al/sat, hedef fiyat ya da "yükselir mi" gibi tavsiye veya tahmin isteyen soru önerme. Küçük sayıları yazıyla yaz; soruda girdide olmayan sayı yazma.
 </cikti>
 
 <kurallar>
@@ -162,7 +197,7 @@ const SYSTEM = {
 - ${NO_ADVICE.tr} Analist dağılımını, analist hedefini ve sitenin teknik seviyelerini KAYNAĞIYLA aktarmak serbest ("analistlerin ortalama hedefi", "sitenin teknik analizindeki destek"); kendi görüşün gibi yazma.
 - "Neden" sorusunda sebebi yalnız news ya da notes'tan al. İkisi de hareketi açıklamıyorsa bunu açıkça söyle ve fiyat verisinin gösterdiğini anlat; sebep yakıştırma.
 - ${UNTRUSTED_READER.tr}
-- ${VOICE.tr} "Sen" diye hitap edebilirsin. Madde işareti ve başlık yok.
+- ${VOICE.tr} "Sen" diye hitap edebilirsin. Başlık yok.
 </kurallar>
 
 <ornek>
@@ -188,9 +223,10 @@ Zayıf: "Şirketin son bilançosuna bakıldığında çeşitli göstergeler öne
 
 <output>
 - verdict: "answered" (the data answers it), "advice" (the question asks for buy/sell/hold advice, a price target or a prediction such as "will it go up"), "not_in_data" (the data covers NO part of the question, or the question is not about this stock).
-- answer: at most 90 words, one plain paragraph. The FIRST SENTENCE is the answer: yes/no, the figure asked for, or "the data does not have this". The next one or two sentences give the basis. Do not restate the question; do not open with "based on the data" or "looking at"; do not list data nobody asked for. If only part of the question is covered, answer that part and say in one sentence what is missing (verdict "answered"). For "advice", open with a short refusal ("I can't give advice."), then give the data relevant to the question; do not repeat the reader's buy/sell wording. Leave it empty for "not_in_data".
+- answer: at most 110 words; one or two short paragraphs (separated by a blank line). The FIRST SENTENCE is the answer: yes/no, the figure asked for, or "the data does not have this"; you may put its key phrase in **bold**. The next one or two sentences give the basis; when you list several quarters or dates you may use a short list of at most four lines starting with "- ". Do not restate the question; do not open with "based on the data" or "looking at"; do not list data nobody asked for. If only part of the question is covered, answer that part and say in one sentence what is missing (verdict "answered"). For "advice", open with a short refusal ("I can't give advice."), then give the data relevant to the question; do not repeat the reader's buy/sell wording. Leave it empty for "not_in_data".
 - sources: names of the blocks you actually used (session, technical, valuation, scorecard, analysts, target, earnings, nextEarnings, dividends, news, notes).
 - newsCited: the "index" values of the news items you used (empty if none).
+- followUps: two or three short follow-up questions (at most twelve words each) the reader could ask next, in the first person or about the stock. Each asks ONE thing, continues from a different angle (after an earnings answer, the estimates or the reaction; after a valuation answer, the sector comparison) and asks ONLY what a block in the page data can answer. Never repeat what this answer or previousTurns already covered. Never suggest a question that asks for buy/sell advice, a price target or a prediction. Spell small numbers in words; no number in a question that is not in the input.
 </output>
 
 <rules>
@@ -199,7 +235,7 @@ Zayıf: "Şirketin son bilançosuna bakıldığında çeşitli göstergeler öne
 - ${NO_ADVICE.en} Reporting the analyst split, the analyst target and the site's technical levels WITH their source is fine ("the analysts' average target", "support in the site's technical analysis"); never as your own view.
 - For a "why" question, take the cause only from news or notes. If neither explains the move, say so plainly and describe what the price data shows; do not assign a cause.
 - ${UNTRUSTED_READER.en}
-- ${VOICE.en} Address the reader as "you". No bullets or headings.
+- ${VOICE.en} Address the reader as "you". No headings.
 </rules>
 
 <example>
@@ -209,12 +245,165 @@ Good: "Yes, earnings per share came in above estimates, and revenue beat as well
 </example>`,
 } as const;
 
+/* İSTEM, 2 Aralık 2026 (sahibinin isteği: "mantıklı diğer sorular soran…
+   chat kısmı çok daha iyi ve tutarlı olsun"): yanıt bir iki kısa paragraf,
+   kısa liste ve **kalın** taşıyabilir (danışman sohbetiyle aynı güvenli
+   çizici); model 2–3 takip sorusu önerir (`followUps`; süzgeç
+   lib/chat-follow-ups.ts, boş yer istemcide veriye bağlı havuzdan). */
 const Schema = z.object({
   verdict: z.enum(["answered", "advice", "not_in_data"]),
   answer: z.string(),
   sources: z.array(z.string()),
   newsCited: z.array(z.number().int()),
+  followUps: z.array(z.string()),
 });
+
+/* ---------------------------------------------------------------------------
+   SAHİPTE BU HİSSEYE SOR (2 Aralık 2026, sahibinin isteği: "aynı şekilde
+   şirket detaydaki kısımlar falan da daha iyi olsun… gerçek bir danışman
+   gibi"). Kişisel Plan istisnasının (.claude/rules/site-ici-claude.md →
+   "Tek istisna" ve "2 Aralık genişlemesi") AYNI mantıkla bu yola
+   genişlemesi; kural dosyası değişmedi, ana oturuma önerildi:
+   - Yalnız `role = admin` oturumunda (`getAdmin`, uçta değil burada; kimlik
+     sorgudan önce). Üyede hiçbir şey değişmez: tavsiye denetimi açık,
+     ortak bütçe, araç yok (maliyet).
+   - Sahipte: danışman istemi (`OWNER_SYSTEM`), sahibin modeli
+     (`ownerModel`, Opus 5.5: `temperature` yok, düşünme adaptif, çaba
+     `medium`), sahibin kasası (`ownerClient`) ve kotası
+     (`ownerStockQuota`), tavsiye denetimi KAPALI, sayı denetimi AÇIK.
+   - Araçlar hisseye odaklı alt küme (lib/advisor-tools-data.ts → `only`):
+     teknik_analiz, grafik_ozeti, son_kapanis, bilanco_takvimi; portföy
+     varsa portfoy_durumu, yogunlasma ve butce_senaryosu (pozisyon
+     büyüklüğü sorusu). Araç çıktıları sayı denetiminin izinli metnine
+     eklenir; seviyeler yalnız girdiden, `position.levels`ten (planLevels)
+     ya da araçların sunucu hesabından.
+   - Hisse portföydeyse `position` bloğu (ağırlık, son kapanış, maliyet,
+     maliyete göre, seviyeler) girdide.
+   - Yanıt danışmanla aynı yapılandırılmış bloklar (lib/advisor-answer.ts)
+     ve aynı çizici; sahibin kendi sorusundaki sayılar izinli
+     (`withReaderNumbers`).
+   --------------------------------------------------------------------------- */
+const OwnerSchema = AdvisorAnswerBase.extend({ sources: z.array(z.string()), newsCited: z.array(z.number().int()) });
+type OwnerModelAnswer = z.infer<typeof OwnerSchema>;
+
+/* Sahibin hisse aracı alt kümesi ve öteki yetenekler: `stockAskCapabilities`
+   (lib/stock-question-core.ts; saf ve testli). */
+/* Süre bütçesi portföy danışmanıyla aynı (lib/portfolio-question.ts): araç
+   turları ilk 75 sn, düzeltme turu ancak ilk 85 sn'de başlarsa. */
+const OWNER_TOOL_DEADLINE_MS = 75_000;
+const OWNER_RETRY_CUTOFF_MS = 85_000;
+/** Sahipte sohbet bağlamı: son altı tur, yanıt başına 600 karakter (uç bu sınırla normalleştirir). */
+export const OWNER_HISTORY = stockAskCapabilities(true, false).history;
+
+const OWNER_TOOLS_TR = `Araçların (sunucuda çalışır, biçimlenmiş sayı döndürür; döndürdükleri sayılar da girdidir):
+- teknik_analiz(symbol): sitenin yayımlanmış teknik analizi — görüş, alım bölgesi, stop, hedefler, destek/direnç.
+- grafik_ozeti(symbol): bir yıllık barlardan trend, 20/50/200 günlük ortalamalar ve uzaklık, RSI, MACD, ATR, 52 haftalık konum, hacim, grafik destek/dirençleri ve pivotlar.
+- son_kapanis(symbols), bilanco_takvimi(symbols); portföy varsa portfoy_durumu(), yogunlasma(changes), butce_senaryosu(budget_usd, symbols, weights?).
+Alım/satım seviyesi önermeden ÖNCE bu hissenin teknik_analiz ya da grafik_ozeti çıktısına bak. Girdide zaten olanı yeniden sorma; yanıt başına en çok altı araç çağrısı, az ve isabetli.`;
+const OWNER_TOOLS_EN = `Your tools (run on the server, return formatted numbers; their numbers are input too):
+- teknik_analiz(symbol): the site's published technical analysis — stance, entry zone, stop, targets, supports/resistances.
+- grafik_ozeti(symbol): from one year of bars: trend, 20/50/200-day averages and distance, RSI, MACD, ATR, 52-week position, volume, chart supports/resistances and pivots.
+- son_kapanis(symbols), bilanco_takvimi(symbols); with a portfolio, portfoy_durumu(), yogunlasma(changes), butce_senaryosu(budget_usd, symbols, weights?).
+BEFORE suggesting a buy or sell level, look at this stock's teknik_analiz or grafik_ozeti. Do not ask for what the input already has; at most six tool calls per answer, few and well chosen.`;
+
+const OWNER_SYSTEM = {
+  tr: `Sen Açılış Zili'nin sahibinin KİŞİSEL DANIŞMANISIN; bir hisse sayfasında, o hisse hakkında onunla sohbet ediyorsun. Bu sohbet yalnız ona ait: piyasaya hâkim, gerçek bir danışman gibi net görüş, somut plan ve gerekçe istiyor. Al / ekle / bekle / azalt / sat görüşü serbest.
+
+Nasıl danışmanlık edersin:
+- Soruya doğrudan cevap ver ve görüşünü net söyle; kaçamak, "duruma göre" cümlesi kurma. Gerekçe veriden: teknik görünüm (araç çıktısı, kaynağıyla), değerleme ve sektör kıyası, bilanço geçmişi ve sıradaki tarih, analistlerin görüşü (kaynağıyla), haberler, varsa pozisyonun ve portföydeki ağırlığı.
+- Seviye (alım bölgesi, kâr al, zarar kes) yalnız girdideki ya da araç çıktısındaki seviyelerden, aynı yazımla ve kaynağıyla; position.levels varsa oradan.
+- Soru belirsizse en makul varsayımla yanıtla ve reasons'ın sonunda tek kısa netleştirme sorusu sor.
+- previousTurns'e gönderme varsa tutarlı kal; görüşünü değiştiriyorsan nedenini söyle.
+
+${OWNER_TOOLS_TR}
+
+<girdi>
+- question, previousTurns (varsa), page: Bu Hisseye Sor'un sayfa verisi (session, technical, valuation, scorecard, analysts, target, earnings, nextEarnings, dividends, news, notes; null = yok).
+- position (varsa): sahibin bu hissedeki pozisyonu: weight, lastClose, averageCost, sinceAverageCost, levels.
+</girdi>
+
+<cikti>
+${ADVISOR_BLOCKS.tr}
+- sources: yanıtta kullandığın page bloklarının adları. newsCited: yararlandığın haberlerin "index" değerleri.
+- followUps: sahibin bu yanıttan sonra sana sorabileceği iki ya da üç kısa soru (her biri en çok on iki kelime): biri yanıtı derinleştirir, biri bir alternatif ya da senaryo, biri bir risk ya da takvim. Her biri TEK şey sorar, yalnız girdinin ya da araçların yanıtlayabileceği şeyi; bu yanıtta ya da previousTurns'te cevaplanmışı yeniden sorma. Soruda girdide olmayan sayı yazma.
+</cikti>
+
+<kurallar>
+- ${GROUNDING.tr}
+- ${NUMBERS.tr}
+- ${OWNER_VIEW.tr}
+- Analist dağılımını, analist hedefini ve sitenin teknik görüşünü KAYNAĞIYLA aktar.
+- ${UNTRUSTED_READER.tr} Sahibin kendi sorusundaki tutarı aynen tekrar edebilirsin.
+- ${VOICE.tr} "Sen" diye hitap et. Tarihleri girdideki yazımıyla yaz, ISO biçiminde yazma.
+</kurallar>`,
+  en: `You are the PERSONAL ADVISOR of Açılış Zili's owner, talking with them on a stock page about that stock. This conversation is theirs alone: they want a clear view, a concrete plan and reasons, as from a real advisor who knows the market. Buy / add / wait / trim / sell views are allowed.
+
+How you advise:
+- Answer directly and state your view clearly; no "it depends" hedging. Ground it in the data: the technical picture (tool output, attributed), valuation and the sector comparison, the earnings record and the next date, the analysts' view (attributed), the news, and the position and its portfolio weight when present.
+- Levels (entry zone, take profit, stop loss) only from levels in the input or a tool's output, written the same way and attributed; from position.levels when present.
+- If the question is ambiguous, answer under the most reasonable assumption and end reasons with one short clarifying question.
+- When previousTurns are referenced, stay consistent; if you change your view, say why.
+
+${OWNER_TOOLS_EN}
+
+<input>
+- question, previousTurns (when present), page: the Ask About This Stock page data (session, technical, valuation, scorecard, analysts, target, earnings, nextEarnings, dividends, news, notes; null = missing).
+- position (when present): the owner's position in this stock: weight, lastClose, averageCost, sinceAverageCost, levels.
+</input>
+
+<output>
+${ADVISOR_BLOCKS.en}
+- sources: names of the page blocks you used. newsCited: the "index" values of the news you used.
+- followUps: two or three short questions (at most twelve words each) the owner could ask next: one goes deeper, one is an alternative or a scenario, one is about a risk or the calendar. Each asks ONE thing the input or the tools can answer; never repeat what this answer or previousTurns covered. No number in a question that is not in the input.
+</output>
+
+<rules>
+- ${GROUNDING.en}
+- ${NUMBERS.en}
+- ${OWNER_VIEW.en}
+- Report the analyst split, the analyst target and the site's technical view WITH their source.
+- ${UNTRUSTED_READER.en} You may repeat an amount from the owner's own question exactly.
+- ${VOICE.en} Address the reader as "you". Write dates exactly as the input writes them, never in ISO form.
+</rules>`,
+} as const;
+
+/** Sahibin bu hissedeki pozisyonu ve portföy satırları (araçlar için); portföy yoksa null. */
+async function ownerPortfolio(userId: string, symbol: string, locale: Locale): Promise<{ rows: ScanRow[]; position: Record<string, unknown> | null } | null> {
+  const holdings = await holdingsOf(userId).catch(() => null);
+  if (!holdings) return null;
+  const rows = scanRows(await gather(holdings, locale));
+  if (rows.length === 0) return null;
+  const row = rows.find((r) => r.symbol === symbol);
+  const price = (v: number) => formatPrice(v, locale, { currency: true, digits: 2 });
+  return {
+    rows,
+    position: row
+      ? {
+          weight: formatPercentPlain(row.weight, locale, 1),
+          lastClose: price(row.close),
+          averageCost: row.averageCost === null ? null : price(row.averageCost),
+          sinceAverageCost: row.sinceCost === null ? null : formatPercentText(row.sinceCost, locale, 1),
+          levels: planLevels(row, price).map((l) => ({ level: l.label, kind: l.source })),
+        }
+      : null,
+  };
+}
+
+/** Üye yanıtının kabul kararı → kendini düzeltme hükmü: yalnız sayı denetimi yeniden denenir. */
+function memberVerdict(decision: ReturnType<typeof decideAnswer>): SelfCorrectVerdict<ReturnType<typeof decideAnswer>> {
+  if (decision.charge) return { ok: true, value: decision };
+  const reason = decision.kind === "unanswerable" ? decision.reason : "empty";
+  const missing = decision.kind === "unanswerable" ? (decision.missing ?? []) : [];
+  return { ok: false, reason, missing, retryable: reason === "ungrounded" };
+}
+
+/** Paragraflar: boş satırla ayrılmış bloklar (liste satırları paragrafın içinde kalır). */
+const paragraphsOf = (text: string) =>
+  text
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .slice(0, 3);
 
 type NewsRef = { headline: string; url: string; source: string | null };
 type Context = { input: string; grounding: string; available: Set<AskSource>; news: NewsRef[]; session: string };
@@ -508,8 +697,26 @@ async function scorecardOf(symbol: string) {
  * Okurun sorusu. Kota ve uçuştaki soru burada; uç (app/api/ai/hisse-sor)
  * kimlik, köken, bot ve sembol denetimini yapmış olarak çağırır.
  */
-export async function askStock(userId: string, symbol: string, question: string, locale: Locale, history: readonly HistoryTurn[] = []): Promise<AskResult> {
-  const remaining = () => questionQuota.left(userId);
+export async function askStock(
+  userId: string,
+  symbol: string,
+  question: string,
+  locale: Locale,
+  history: readonly HistoryTurn[] = [],
+  /** İlerleme olayları (2 Aralık 2026; uç SSE ile akıtır — lib/ai-progress.ts). */
+  options: { onProgress?: (step: ProgressStep) => void } = {},
+): Promise<AskResult> {
+  const emit = (step: ProgressStep) => {
+    try {
+      options.onProgress?.(step);
+    } catch {
+      /* Yayın yanıtı etkilemez. */
+    }
+  };
+  /* Sahip kendi kotası ve danışman yeteneğiyle; kim olduğu sorgudan önce. */
+  const owner = (await getAdmin().catch(() => null))?.userId === userId;
+  const quota = owner ? ownerStockQuota : questionQuota;
+  const remaining = () => quota.left(userId);
   if (remaining() <= 0) return { ok: false, reason: "quota", remaining: 0 };
   if (inflight.has(userId)) return { ok: false, reason: "busy", remaining: remaining() };
   inflight.add(userId);
@@ -517,24 +724,115 @@ export async function askStock(userId: string, symbol: string, question: string,
      gelen yanıtta hak düşmez (yukarıdaki MALİYET notu). */
   let wrote = false;
   try {
-    const context = await buildContext(symbol, locale);
+    emit({ kind: "gather", scope: "stock", symbol });
+    const [context, portfolio] = await Promise.all([buildContext(symbol, locale), owner ? ownerPortfolio(userId, symbol, locale).catch(() => null) : null]);
     const contextHash = createHash("sha256").update(context.input).digest("hex").slice(0, 16);
+    const can = stockAskCapabilities(owner, Boolean(portfolio));
+    /* Üyede bağlam iki tur (lib/stock-question-core.ts → HISTORY_TURNS), sahipte altı. */
+    const turns = history.slice(-can.history.turns).map((t) => ({ question: t.question, answer: t.answer.slice(0, can.history.answerChars) }));
+    const asked = [...turns.map((t) => t.question), question];
+    const startedAt = Date.now();
     const answer = await unstable_cache(
       async (): Promise<AskAnswer> => {
-        const input = { question, ...(history.length ? { previousTurns: history } : {}), page: JSON.parse(context.input) };
-        const out = await callClaude(SYSTEM[locale], Schema, JSON.stringify(input), memberClient(userId));
-        wrote = true;
-        if (!out) throw new Error("no-output");
-        const decision = decideAnswer(out, context.grounding, locale);
+        const page = JSON.parse(context.input);
+        if (can.structured) {
+          const position = portfolio?.position ?? null;
+          const input = JSON.stringify({ question, ...(turns.length ? { previousTurns: turns } : {}), page, ...(position ? { position } : {}) });
+          const toolbox = advisorToolbox({ rows: portfolio?.rows ?? [], locale, only: can.tools });
+          const base = withReaderNumbers(`${context.grounding}\n${position ? JSON.stringify(position) : ""}`, [question, ...turns.flatMap((t) => [t.question, t.answer])]);
+          const allowed = () => (toolbox.outputs.length ? `${base}\n${toolbox.outputs.join("\n")}` : base);
+          const callOptions: CallOptions = {
+            model: ownerModel(),
+            effort: "medium",
+            ...OWNER_CALL,
+            onProgress: emit,
+            tools: {
+              definitions: toolbox.definitions,
+              dispatch: toolbox.dispatch,
+              deadline: startedAt + OWNER_TOOL_DEADLINE_MS,
+              limitMessage: locale === "en" ? "tool limit reached; answer now with the data you already have" : "araç sınırı doldu; elindeki veriyle şimdi yanıtla",
+            },
+          };
+          const client = ownerClient(userId);
+          const result = await selfCorrect<OwnerModelAnswer, AdvisorDecision>({
+            first: async () => {
+              emit({ kind: "think" });
+              const out = await callClaude(OWNER_SYSTEM[locale], OwnerSchema, input, client, callOptions);
+              wrote = true;
+              emit({ kind: "verify" });
+              return out;
+            },
+            retry: async (previous, missing) => {
+              if (Date.now() - startedAt > OWNER_RETRY_CUTOFF_MS) return null;
+              emit({ kind: "rewrite" });
+              const out = await callClaude(OWNER_SYSTEM[locale], OwnerSchema, input, client, {
+                ...callOptions,
+                tools: { ...callOptions.tools!, deadline: Date.now() },
+                retry: { previous: JSON.stringify(previous), correction: correctionMessage(missing, locale, { readerNumbers: true }) },
+              });
+              emit({ kind: "verify" });
+              return out;
+            },
+            judge: (out) => decideAdvisorAnswer(out, allowed(), locale, { adviceAllowed: !can.adviceGuard }),
+          });
+          if (!result.ok && result.reason === "no-output") throw new Error("no-output");
+          if (!result.ok) throw new UngroundedAnswer(result.reason, result.missing);
+          const followUps = filterFollowUps(result.out.followUps, { grounding: allowed(), locale, adviceAllowed: true, asked });
+          if (result.value.kind !== "answered") return { kind: "unanswerable", paragraphs: [], sources: [], news: [], session: context.session, followUps, owner: true, view: null };
+          const view = result.value.view;
+          return {
+            kind: "answered",
+            paragraphs: viewParagraphs(view),
+            sources: usedSources(result.out.sources, context.available),
+            news: citedNews(result.out.newsCited, context.news.length).map((i) => context.news[i]!),
+            session: context.session,
+            followUps,
+            owner: true,
+            view,
+          };
+        }
+        const input = JSON.stringify({ question, ...(turns.length ? { previousTurns: turns } : {}), page });
+        const client = memberClient(userId);
+        /* Bir kez kendini düzeltme (2 Aralık 2026; lib/ai-self-correct.ts):
+           kural dosyası "üyelerde de, yalnız sayı düşüşünde" diyor; bu yol
+           henüz uygulamıyordu. Tavsiye kalıbı yeniden yazdırılmaz. */
+        const result = await selfCorrect({
+          first: async () => {
+            emit({ kind: "think" });
+            const out = await callClaude(SYSTEM[locale], Schema, input, client);
+            wrote = true;
+            emit({ kind: "verify" });
+            return out;
+          },
+          retry: async (previous, missing) => {
+            emit({ kind: "rewrite" });
+            const out = await callClaude(SYSTEM[locale], Schema, input, client, {
+              retry: { previous: JSON.stringify(previous), correction: correctionMessage(missing, locale) },
+            });
+            emit({ kind: "verify" });
+            return out;
+          },
+          judge: (out) => memberVerdict(decideAnswer(out, context.grounding, locale)),
+        });
+        if (!result.ok && result.reason === "no-output") throw new Error("no-output");
         /* Denetimden düşen yanıt ÖNBELLEĞE GİRMEZ ve hak düşmez: okur
            sabit cümleyi görür, aynı soruyu sonra yeniden sorabilir. Deneme
            boşa giden sayacına yazılır (aşağıda, `miss`). */
-        if (!decision.charge) {
-          throw new UngroundedAnswer(decision.kind === "unanswerable" ? decision.reason : "empty", decision.kind === "unanswerable" ? (decision.missing ?? []) : []);
-        }
-        const sources = decision.kind === "unanswerable" ? [] : usedSources(out.sources, context.available);
-        const news = decision.kind === "unanswerable" ? [] : citedNews(out.newsCited, context.news.length).map((i) => context.news[i]!);
-        return { kind: decision.kind, text: decision.kind === "unanswerable" ? null : decision.text, sources, news, session: context.session };
+        if (!result.ok) throw new UngroundedAnswer(result.reason, result.missing);
+        const decision = result.value;
+        const out = result.out;
+        const followUps = filterFollowUps(out.followUps, { grounding: context.grounding, locale, adviceAllowed: false, asked });
+        if (decision.kind === "unanswerable") return { kind: "unanswerable", paragraphs: [], sources: [], news: [], session: context.session, followUps, owner: false, view: null };
+        return {
+          kind: decision.kind,
+          paragraphs: paragraphsOf(decision.text),
+          sources: usedSources(out.sources, context.available),
+          news: citedNews(out.newsCited, context.news.length).map((i) => context.news[i]!),
+          session: context.session,
+          followUps,
+          owner: false,
+          view: null,
+        };
       },
       /* v2 (24 Ekim): tavsiye denetimi eklendi — v1'de önbelleğe girmiş,
          denetimden geçmemiş yanıt yeni koda gitmesin.
@@ -545,28 +843,42 @@ export async function askStock(userId: string, symbol: string, question: string,
       /* v4 (14 Kasım): istem yeniden yazıldı (cevap ilk cümlede, girdi
          şeması, yarım veride "answered"); girdiye `firstReaction` ve 52
          hafta uzaklıkları girdi, çok seanslı yüzdeler tek ondalık. */
-      ["stock-question-v4", symbol, locale, context.session, contextHash, questionKey(question, locale), historyKey(history, locale)],
-      { revalidate: ANSWER_TTL_S, tags: ["stock-question"] },
+      /* v5 (2 Aralık 2026): yanıt şekli değişti (`paragraphs`, `followUps`,
+         `owner`, `view`); üye isteminde takip soruları ve kısa biçim; bir kez
+         kendini düzeltme; sahipte danışman yolu — anahtarda "owner" ve
+         kullanıcı (sahibin yanıtı kişisel: pozisyon girdide). */
+      ["stock-question-v5", owner ? `owner:${userId}` : "member", symbol, locale, context.session, contextHash, questionKey(question, locale), historyKey(turns, locale)],
+      /* Kullanıcı etiketi (2 Aralık 2026, lib/user-tag.ts): sahibin yanıtı kişisel (anahtarda kimlik), hesap silinince düşer. Üyenin paylaşılan yanıtında etiket ilk soranın; o hesap silinirse yalnız bir kez yeniden yazılır. */
+      { revalidate: ANSWER_TTL_S, tags: ["stock-question", userCacheTag(userId)] },
     )();
-    if (wrote) questionQuota.charge(userId);
+    if (wrote) quota.charge(userId);
     return { ok: true, answer, remaining: remaining() };
   } catch (error) {
     if (error instanceof UngroundedAnswer) {
-      questionQuota.miss(userId);
-      console.error(`[hisseye sor] ${symbol}: ${error.reason} (${error.missing.join(" ")})`);
+      quota.miss(userId);
+      /* Günlük kişisel veri basmaz (2 Aralık 2026: sahipte girdi pozisyon taşıyor; lib/user-tag.ts): eksik sayıların kendisi değil sayısı. */
+      console.error(`[hisseye sor] ${symbol}: ${error.reason} (${error.missing.length} sayı)`);
       const session = await expectedLastSession().catch(() => "");
-      return { ok: true, answer: { kind: "unanswerable", text: null, sources: [], news: [], session }, remaining: remaining() };
+      return { ok: true, answer: { kind: "unanswerable", paragraphs: [], sources: [], news: [], session, followUps: [], owner, view: null }, remaining: remaining() };
     }
     if (error instanceof ClaudeBudgetError) return { ok: false, reason: "budget", remaining: remaining() };
     /* Claude'a gidildi ama çıktı gelmedi (boş/şemasız): çağrı ödendi, boşa
        giden deneme. API hatasında çağrının ödenip ödenmediği bilinmiyor;
        sayılmaz. */
-    if (wrote) questionQuota.miss(userId);
-    console.error(`[hisseye sor] ${symbol}: ${error instanceof Error ? error.message : "?"}`);
+    if (wrote) quota.miss(userId);
+    console.error(`[hisseye sor] ${symbol}: ${logReason(error)}`);
     return { ok: false, reason: "error", remaining: remaining() };
   } finally {
     inflight.delete(userId);
   }
+}
+
+/** Panelin gösterdiği kalan hak ve tavan — sahipte kendi kotası (2 Aralık 2026). */
+export async function stockQuotaFor(userId: string): Promise<{ remaining: number; limit: number; owner: boolean }> {
+  const owner = (await getAdmin().catch(() => null))?.userId === userId;
+  return owner
+    ? { remaining: ownerStockQuota.left(userId), limit: OWNER_STOCK_DAILY_LIMIT, owner }
+    : { remaining: questionQuota.left(userId), limit: QUESTION_DAILY_LIMIT, owner };
 }
 
 class UngroundedAnswer extends Error {

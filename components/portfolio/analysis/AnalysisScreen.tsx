@@ -7,6 +7,7 @@ import { FoldToggle } from "@/components/ui/FoldToggle";
 import directory from "@/components/motion/DirectoryExperience.module.css";
 import { MotionExperience, ScrollProgress } from "@/components/motion/PremiumMotion";
 import { AdvisorDesk } from "@/components/portfolio/analysis/AdvisorDesk";
+import { portfolioStarterItems } from "@/lib/portfolio-question";
 import { AnalysisNote } from "@/components/portfolio/analysis/AnalysisNote";
 import { getAdmin } from "@/lib/admin";
 import { CorrelationHeat, type HeatCell } from "@/components/portfolio/analysis/CorrelationHeat";
@@ -346,7 +347,20 @@ async function AnalysisBody({
           risk okuması panonun altında aynen kalır. Gerekçe ve hukuki çizgi
           lib/portfolio-advisor-model.ts. Örnek veri ekranında (`fixture`)
           hiçbir zaman basılmaz. */}
-      {owner && <AdvisorDesk locale={locale} labels={t.portfolioAdvisor} />}
+      {/* Açılış soruları portföyün o günkü durumundan (2 Aralık 2026; sabit
+          liste kalktı — lib/portfolio-question-suggest.ts). */}
+      {owner && (
+        <AdvisorDesk
+          locale={locale}
+          labels={t.portfolioAdvisor}
+          starters={await portfolioStarterItems(
+            risk.rows.map((row) => ({ symbol: row.symbol, valueUsd: row.value })),
+            risk.sectors ? risk.sectors.rows.filter((row) => row.portfolio > 0).length : 0,
+            true,
+            t.portfolioAsk.starters,
+          ).catch(() => [])}
+        />
+      )}
       {/* KART PANOSU. Sıra ekran düzeni kuralının sırası: ölçü kartları
           (künye şeridi gibi en üstte), ana görsel (sektör), yanında
           yoğunlaşma; sonra korelasyon, kur, bilanço, eksik sektörler ve

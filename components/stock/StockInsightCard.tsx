@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ArrowUpRight, Sparkle } from "@phosphor-icons/react";
 import { ChangePill, Panel, PanelHeader, Skeleton } from "@/components/ui/primitives";
+import { RichText } from "@/components/earnings/RichText";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/config";
 import type { EarningsFigure, EarningsInsight, InsightText, MoveInsight, PreviewInsight } from "@/lib/stock-insights";
@@ -409,7 +410,12 @@ export function StockInsightCard({
 
       {state.status === "done" && text ? (
         <div className={styles.body}>
-          <p className={styles.summary} style={{ "--i": 0 } as CSSProperties}>{text.summary}</p>
+          {/* Metin sohbet yanıtlarıyla aynı güvenli satır içi çiziciden
+              (2 Aralık 2026; components/earnings/RichText — yalnız **kalın**
+              ve güvenli bağlantı, `dangerouslySetInnerHTML` yok). İçerik
+              kuralı ve istem değişmedi; bekleme silüeti (10 Kasım ölçümü)
+              ve film aynen. */}
+          <p className={styles.summary} style={{ "--i": 0 } as CSSProperties}><RichText text={text.summary} /></p>
           {text.points.length > 0 && (
             <ol className={styles.points}>
               {text.points.map((point, index) => (
@@ -419,7 +425,7 @@ export function StockInsightCard({
                   </span>
                   <div className="min-w-0">
                     <p className={styles.pointTitle}>{point.title}</p>
-                    <p className={styles.pointDetail}>{point.detail}</p>
+                    <p className={styles.pointDetail}><RichText text={point.detail} /></p>
                     {point.source && (
                       <a href={point.source.url} target="_blank" rel="noreferrer noopener" className={styles.source}>
                         {point.source.source ?? labels.source}

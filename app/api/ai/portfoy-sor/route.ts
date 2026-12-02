@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/auth";
+import { progressResponse, wantsStream } from "@/lib/ai-progress";
 import { isBot } from "@/lib/analytics";
 import { askPortfolio, MAX_TURNS, portfolioQuestionQuota } from "@/lib/portfolio-question";
 import { rateLimit } from "@/lib/rate-limit";
@@ -64,17 +65,32 @@ export async function POST(request: Request) {
   const question = normalizeQuestion(body.question);
   if (!question) return respond({ ok: false, reason: "question", remaining: portfolioQuestionQuota.left(userId) }, 400);
 
+  const statusOf = (result: Awaited<ReturnType<typeof askPortfolio>>) =>
+    result.ok
+      ? 200
+      : result.reason === "quota" || result.reason === "busy"
+        ? 429
+        : result.reason === "budget"
+          ? 503
+          : result.reason === "empty"
+            ? 404
+            : result.reason === "unverified"
+              ? 422
+              : 502;
+  /* İLERLEME AKIŞI (2 Aralık 2026; gerekçe lib/ai-progress.ts): istemci
+     `Accept: text/event-stream` gönderirse gerçek adımlar (veri, modele
+     gidiş, araç çağrıları, doğrulama, yeniden yazma) akar, yanıt denetimden
+     geçtikten sonra tek parça `result` olayıyla gelir. Erken retler
+     (köken, oturum, dakika sınırı, gövde) yukarıda düz JSON. */
+  if (wantsStream(request)) {
+    return progressResponse(
+      async (emit) => {
+        const result = await askPortfolio(userId, question, body.locale, body.history ?? [], { onProgress: emit });
+        return { status: statusOf(result), body: result };
+      },
+      { headers: { Vary: "Cookie, Accept" } },
+    );
+  }
   const result = await askPortfolio(userId, question, body.locale, body.history ?? []);
-  const status = result.ok
-    ? 200
-    : result.reason === "quota" || result.reason === "busy"
-      ? 429
-      : result.reason === "budget"
-        ? 503
-        : result.reason === "empty"
-          ? 404
-          : result.reason === "unverified"
-            ? 422
-            : 502;
-  return respond(result, status);
+  return respond(result, statusOf(result));
 }

@@ -110,3 +110,58 @@
 .send:disabled { opacity:.35; box-shadow:none; cursor:not-allowed; }
 .send:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }
 .foot { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 12px; color:var(--text-muted); font-size:var(--text-nano); }
+
+/* DÜŞÜNME ADIMLARI (2 Aralık 2026; ThinkingSteps, lib/ai-progress.ts).
+   Biten adımlar küçük ve soluk, onay imi `--up` değil `--primary`: adım
+   bir yön değil, etkileşimin ilerleyişi (renk anlam taşır). Süren adım
+   `LoadingMark` kartının etiketi. Liste ile kart arası 8 piksel; adımların
+   metin hattı kartın içindeki etiketle değil avatarın sağıyla hizalı. */
+.steps { display:flex; flex-direction:column; align-items:flex-start; gap:8px; min-width:0; }
+.stepList { display:grid; gap:4px; margin:0; padding:0 0 0 2px; list-style:none; }
+.step { display:flex; align-items:center; gap:8px; min-width:0; color:var(--text-muted); font-size:var(--text-small); line-height:1.4; overflow-wrap:anywhere; }
+.stepCheck {
+  display:grid; flex:none; place-items:center; width:18px; height:18px; border-radius:999px;
+  background:var(--primary-tint); color:var(--primary);
+}
+
+/* Yanıtın altındaki araçlar (kopyala). Hayalet buton: zemin yok, üzerine
+   gelince ton. Telefonda dokunma hedefi 44. */
+.tools { display:flex; gap:6px; margin-top:8px; }
+.copy {
+  display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 10px; margin-left:-10px;
+  border-radius:999px; color:var(--text-muted); font-size:var(--text-tiny); font-weight:600;
+  transition:background-color 180ms var(--ease-brand), color 180ms var(--ease-brand);
+}
+@media (pointer:fine) { .copy { min-height:30px; } }
+.copy:hover { background:var(--surface-sunken); color:var(--text-strong); }
+.copy:active { scale:.97; }
+.copy:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }
+.copy[data-copied] { color:var(--primary); }
+
+/* Hata satırı ve "Yeniden Dene" — iki sohbetin ortak çizimi (2 Aralık 2026;
+   önce AdvisorDesk.module.css → .chatErrorRow ve AskStock.module.css →
+   .failure ayrı ayrıydı). */
+.notice { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:start; gap:6px 8px; }
+.noticeIcon { margin-top:3px; color:var(--down); }
+.noticeText { min-width:0; margin:0; color:var(--text-body); font-size:var(--text-read); line-height:1.5; }
+.notice .retry { grid-column:2; justify-self:start; }
+.retry {
+  display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 12px;
+  border:1px solid var(--line); border-radius:999px; background:var(--surface-solid);
+  color:var(--text-strong); font-size:var(--text-small); font-weight:600;
+  transition:border-color 180ms var(--ease-brand), background-color 180ms var(--ease-brand);
+}
+@media (pointer:fine) { .retry { min-height:32px; } }
+.retry:hover:not(:disabled) { border-color:var(--primary-faint); background:var(--primary-tint); }
+.retry:active:not(:disabled) { scale:.97; }
+.retry:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }
+.retry:disabled { opacity:.5; cursor:not-allowed; }
+.retry svg { color:var(--primary); }
+
+/* Gönder butonu telefonda 44 (2 Aralık 2026; ölçüm betiğinin < 44 dokunma
+   hedefi sütunu 40'lık butonu yakalıyordu). */
+@media (pointer:coarse) { .send { width:44px; height:44px; } }
+
+/* Takip soruları yanıtın altında, kıl çizgiyle ayrık (iki sohbet aynı). */
+.followUps { display:grid; gap:8px; margin-top:12px; padding-top:12px; border-top:1px solid var(--line-soft); }
+.followLabel { margin:0; color:var(--text-muted); font-size:var(--text-nano); font-weight:600; }

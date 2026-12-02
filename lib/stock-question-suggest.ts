@@ -1,4 +1,5 @@
 import type { AskSource } from "@/lib/stock-question-core";
+import { isRepeat } from "@/lib/chat-follow-ups";
 
 /**
  * "Bu Hisseye Sor"un ÖNERİ ve TAKİP soruları (11 Kasım, sahibinin isteği:
@@ -322,4 +323,28 @@ export function pickFollowUps(
     return at === -1 ? near.length + pool.indexOf(item) : at;
   };
   return [...open].sort((a, b) => rank(a) - rank(b)).slice(0, max);
+}
+
+/**
+ * Yanıtın altındaki takip soruları (2 Aralık 2026, sahibinin isteği:
+ * "mantıklı diğer sorular soran"): önce MODELİN önerdikleri — yanıtın
+ * bağlamını bilen, sunucuda süzülmüş (lib/chat-follow-ups.ts) — sonra boş
+ * yer veriye bağlı havuzdan (`pickFollowUps`; yanıtlanabilirliği bloğun
+ * varlığıyla güvenceli). Sohbette sorulmuş olanla ve listedeki öncekiyle
+ * aynı ya da neredeyse aynı soru girmez. Modelin sorusunun konusu yok
+ * (`topic: null`); havuzdan gelenin konusu sohbetin konu geçmişine yazılır.
+ */
+export function mergeFollowUps(
+  model: readonly string[],
+  pool: readonly Suggestion[],
+  last: { topic: SuggestTopic | null; sources: readonly AskSource[] },
+  asked: { texts: readonly string[]; topics: readonly SuggestTopic[] },
+  locale: "tr" | "en",
+  max = FOLLOW_UP_COUNT,
+): { text: string; topic: SuggestTopic | null }[] {
+  const out: { text: string; topic: SuggestTopic | null }[] = [];
+  const fresh = (text: string) => ![...asked.texts, ...out.map((o) => o.text)].some((prior) => isRepeat(prior, text, locale));
+  for (const text of model) if (out.length < max && fresh(text)) out.push({ text, topic: null });
+  for (const item of pickFollowUps(pool, last, asked, max)) if (out.length < max && fresh(item.text)) out.push({ text: item.text, topic: item.topic });
+  return out;
 }
