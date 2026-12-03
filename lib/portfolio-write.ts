@@ -171,3 +171,47 @@ export function rowsOf(result: unknown): Record<string, unknown>[] {
   }
   return [];
 }
+
+/* --------------------------------------------------------------------------
+   Toplu güncelleme (3 Aralık 2026)
+
+   Aracı kurum listesinden gelen değişiklikler (fark partisi, FIFO satış,
+   yeniden yazma, kaldırma) TEK batch'te, yani tek işlemde yazılır: yarısı
+   yazılmış bir güncelleme portföyü ne eski ne yeni hâlde bırakırdı. Plan
+   `lib/portfolio-bulk.ts` → `planBulkWrite`; sıra eylemde
+   (`bulkUpdatePositionsAction`): kilit → hâl bekçisi → silmeler → satışlar
+   (kendi bekçileriyle) → eklemeler → sayım bekçisi.
+
+   HÂL BEKÇİSİ. Plan okunan partilerden kurulur, deyimler arasında kod
+   koşmaz. Arada başka bir sekme parti eklediyse, sattıysa ya da
+   düzelttiyse plan bayattır: bekçi hesabın bütün partilerinin parmak
+   izini (kimlik:adet:maliyet, kimliğe göre sıralı) okunanla karşılaştırır,
+   tutmazsa sıfıra böler ve işlem geri sarılır (satış bekçisiyle aynı
+   `22012`). Sıralama `order by id`: uuid bayt sırası küçük harfli onaltılık
+   metnin sözlük sırasıyla aynı; `id::text` sıralaması harmanlamaya bağlı
+   olurdu (tireyi yok sayan yerel ayar).
+
+   SAYIM BEKÇİSİ. `insertPositionsSql` tavanı aşan eklemeyi sessizce
+   atlıyor; silmeler ve satış yazılmışken eklemenin düşmesi portföyü
+   yarım bırakırdı. Son deyim satır sayısını planın beklediğiyle sınar.
+   -------------------------------------------------------------------------- */
+
+/** Okunan partilerin parmak izi; sayılar Postgres'in döndürdüğü METİN. */
+export function lotFingerprint(rows: readonly { id: string; quantity: string; costUsd: string }[]): string {
+  return [...rows]
+    .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+    .map((row) => `${row.id}:${row.quantity}:${row.costUsd}`)
+    .join(",");
+}
+
+/** Hesabın partileri okunduğu hâlde değilse işlemi geri sarar. */
+export const lotStateGuardSql = (userId: string, fingerprint: string): SQL =>
+  sql`select 1 / (case when coalesce((select string_agg(id::text || ':' || quantity::text || ':' || cost_usd::text, ',' order by id) from portfolio_positions where user_id = ${userId}::uuid), '') = ${fingerprint}::text then 1 else 0 end) as ok`;
+
+/** Sembolün bütün partilerini siler (yeniden yaz, kaldır). */
+export const deleteSymbolLotsSql = (userId: string, symbol: string): SQL =>
+  sql`delete from portfolio_positions where user_id = ${userId}::uuid and symbol = ${symbol}::text`;
+
+/** İşlem sonunda satır sayısı beklenen değilse geri sarar. */
+export const lotCountGuardSql = (userId: string, expected: number): SQL =>
+  sql`select 1 / (case when (select count(*) from portfolio_positions where user_id = ${userId}::uuid) = ${expected}::int then 1 else 0 end) as ok`;

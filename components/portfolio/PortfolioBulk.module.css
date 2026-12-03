@@ -1,0 +1,113 @@
+/* ==========================================================================
+   Toplu güncelleme penceresi (3 Aralık 2026) — Workbench.module.css'in
+   alan, bölümlü seçici ve plan kartı dilini kullanır; burada yalnız bu
+   ekrana özgü olanlar. Durum etiketi NÖTR (gerekçe PortfolioBulk.tsx);
+   dokunma hedefleri ≥ 44 px.
+   ========================================================================== */
+
+.intro { font-size: var(--text-small); line-height: 1.5; color: var(--text-body); }
+
+/* ---- Biçim ve giriş seçicileri ---- */
+.controls { display: flex; flex-wrap: wrap; gap: 12px 20px; }
+.segmentBlock { display: flex; min-width: 0; flex-direction: column; gap: 7px; }
+.segment { display: flex; max-width: 100%; }
+.segmentItem { flex: 1 1 auto; min-height: 44px; }
+/* Sütun sırası seçicisi ikincil: aynı hedef boyu, daha küçük yazı. */
+.segmentSmall .segmentItem { font-size: var(--text-small); padding: 0 10px; }
+.orderRow { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 14px; margin-top: 4px; }
+
+.paste {
+  min-height: 9.5rem; height: auto; padding-top: 12px; padding-bottom: 12px;
+  font-size: 15px; line-height: 1.55; resize: vertical;
+}
+
+/* ---- Satır satır giriş: sembol + 2/3 sayı + sil; telefonda da tek satır ---- */
+.manual { display: flex; flex-direction: column; gap: 8px; }
+.manualHead, .manualRow { display: grid; align-items: center; gap: 6px; }
+.manualHead[data-cols="2"], .manualRow[data-cols="2"] { grid-template-columns: minmax(4.5rem, 1fr) minmax(0, 1.2fr) minmax(0, 1.2fr) 44px; }
+.manualHead[data-cols="3"], .manualRow[data-cols="3"] { grid-template-columns: minmax(4.5rem, 1fr) minmax(0, 1.1fr) minmax(0, 1.25fr) minmax(0, 1.1fr) 44px; }
+.manualHead { font-size: var(--text-small); font-weight: 600; color: var(--text-muted); }
+.manualHead span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.manualHead::after { content: ""; }
+.manualSymbol, .manualNumber { height: 44px; min-width: 0; padding: 0 10px; font-size: 15px; }
+.manualSymbol { font-weight: 700; text-transform: uppercase; }
+.removeRow {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px;
+  color: var(--text-muted); cursor: pointer; transition: background-color .2s var(--ease-brand), color .2s var(--ease-brand);
+}
+.removeRow:hover { background: var(--surface-sunken); color: var(--text-strong); }
+.removeRow:focus-visible { outline: 2px solid var(--line-focus); outline-offset: -2px; }
+.addRow { display: inline-flex; align-self: flex-start; align-items: center; gap: 6px; min-height: 44px; margin-left: 0; padding: 0 12px; }
+
+/* ---- Okunanlar ---- */
+.readTitle { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 15px; font-weight: 700; color: var(--text-strong); }
+.readList { display: flex; flex-wrap: wrap; gap: 6px; }
+.readItem { display: inline-flex; align-items: baseline; gap: 8px; min-height: 30px; padding: 4px 10px; border-radius: 10px; background: var(--surface-sunken); }
+.failList { display: flex; flex-direction: column; gap: 4px; font-size: var(--text-small); line-height: 1.45; color: var(--text-body); }
+.failList li { display: flex; gap: 6px; }
+.failList svg { flex: none; margin-top: 2px; color: var(--brass); }
+.failList strong { font-weight: 600; color: var(--text-strong); }
+
+.symbol { font-weight: 700; letter-spacing: -0.005em; color: var(--text-strong); }
+
+/* ---- Toplam: önce → sonra ---- */
+.totals {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: 12px;
+  padding: 14px var(--panel-inset); border-radius: 14px; background: var(--surface-sunken);
+}
+.totals > div { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
+.totals > div:last-child { text-align: right; }
+.totalLabel { font-size: var(--text-small); color: var(--text-muted); }
+.totalValue { font-size: 20px; font-weight: 700; letter-spacing: -0.03em; color: var(--text-strong); white-space: nowrap; }
+.totalArrow { padding-bottom: 3px; color: var(--text-muted); }
+
+/* ---- Fark satırı: kompakt kart ---- */
+.item { gap: 6px; }
+.itemHead { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+/* Onay kutusunun dokunma alanı 44 px; kutu 18 px kalır, kart kenarına yaslanır. */
+.checkHit { display: grid; place-items: center; width: 44px; height: 44px; margin: -8px -6px -8px -10px; cursor: pointer; border-radius: 10px; }
+.checkHit:focus-within { outline: 2px solid var(--line-focus); outline-offset: -4px; }
+/* Durum etiketi NÖTR: ton zemin + ikon; yön rengi ve etkileşim mavisi yok. */
+.status {
+  display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 999px;
+  background: var(--panel-fixed); font-size: 12px; font-weight: 600; color: var(--text-body); white-space: nowrap;
+}
+.status svg { color: var(--text-muted); }
+.status[data-status="remove"] { color: var(--brass); }
+.status[data-status="remove"] svg { color: var(--brass); }
+
+.change { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding-left: 34px; font-size: 14px; }
+.before { color: var(--text-muted); }
+.after { font-weight: 700; color: var(--text-strong); }
+.arrow { color: var(--text-muted); }
+.totalLine { display: flex; flex-wrap: wrap; gap: 2px 8px; padding-left: 34px; font-size: var(--text-small); color: var(--text-muted); }
+
+.actions { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; }
+.actionItem {
+  min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-fixed);
+  font-size: var(--text-small); font-weight: 600; color: var(--text-body); cursor: pointer;
+  transition: border-color .2s var(--ease-brand), color .2s var(--ease-brand), background-color .2s var(--ease-brand);
+}
+.actionItem:hover { border-color: var(--line-strong); color: var(--text-strong); }
+.actionItem[aria-checked="true"] { border-color: var(--primary); background: var(--primary-tint); color: var(--primary-ink); }
+.actionItem:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 1px; }
+.priceField { display: flex; flex-direction: column; gap: 6px; max-width: 14rem; }
+.priceField input { height: 44px; font-size: 15px; }
+
+/* ---- Değişmeyenler: katlı tek satır ---- */
+.same { display: flex; flex-direction: column; gap: 6px; }
+.sameToggle {
+  display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border-radius: 12px;
+  background: var(--surface-sunken); font-size: var(--text-small); font-weight: 600; color: var(--text-body); text-align: left; cursor: pointer;
+}
+.sameToggle span { flex: 1 1 auto; }
+.sameToggle svg { flex: none; color: var(--text-muted); }
+.sameToggle:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 1px; }
+.caret { transition: rotate .2s var(--ease-brand); }
+.caret[data-open] { rotate: 180deg; }
+.sameList { display: flex; flex-direction: column; gap: 4px; padding: 4px 12px; }
+.sameList li { display: flex; align-items: baseline; gap: 10px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .caret, .actionItem, .removeRow { transition: none; }
+}

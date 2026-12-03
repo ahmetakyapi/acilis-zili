@@ -15,7 +15,7 @@ import {
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowCounterClockwise, FilePdf, Plus, X } from "@phosphor-icons/react";
+import { ArrowCounterClockwise, FilePdf, ListChecks, Plus, X } from "@phosphor-icons/react";
 import {
   deletePositionAction,
   removePositionsAction,
@@ -62,8 +62,15 @@ const PortfolioImport = dynamic(() => import("./PortfolioImport").then((m) => m.
   loading: () => <div className={styles.importLoading} aria-hidden />,
 });
 
+/* Toplu güncelleme (3 Aralık 2026) aynı kalıpla: pencere açılınca iner. */
+const PortfolioBulk = dynamic(() => import("./PortfolioBulk").then((m) => m.PortfolioBulk), {
+  ssr: false,
+  loading: () => <div className={styles.importLoading} aria-hidden />,
+});
+
 type Sheet =
   | { kind: "add"; preset?: { symbol: string; name: string | null; logo: string | null } }
+  | { kind: "bulk" }
   | { kind: "edit"; position: ComposerPosition }
   | { kind: "import" }
   | { kind: "sell"; position: ComposerPosition };
@@ -78,6 +85,9 @@ type Toast = {
 type WorkbenchContext = {
   openAdd: () => void;
   openImport: () => void;
+  /** Toplu güncelleme penceresi. */
+  openBulk: () => void;
+  bulk: Dictionary["portfolioBulk"];
   openEdit: (position: ComposerPosition) => void;
   /** Satış penceresi — `null` ise satış kaydı kapalı (tablo yok). */
   openSell: ((position: ComposerPosition) => void) | null;
@@ -130,6 +140,7 @@ export function PortfolioWorkbench({
   minDate,
   maxPositions,
   sales,
+  bulk,
   preset = null,
   openAdd = false,
   children,
@@ -142,6 +153,8 @@ export function PortfolioWorkbench({
   labels: PortfolioLabels;
   /** Satış etiketleri; `null` ise satış kaydı kapalı (migration 0027 yok). */
   sales: Dictionary["portfolioSales"] | null;
+  /** Toplu güncelleme etiketleri (`portfolioBulk`). */
+  bulk: Dictionary["portfolioBulk"];
   locale: Locale;
   /** İstanbul'un bugünü — tarih alanının üst sınırı, sunucudan. */
   today: string;
@@ -242,6 +255,8 @@ export function PortfolioWorkbench({
     () => ({
       openAdd: () => show({ kind: "add" }),
       openImport: () => show({ kind: "import" }),
+      openBulk: () => show({ kind: "bulk" }),
+      bulk,
       openEdit: (position) => show({ kind: "edit", position }),
       openSell: sales ? (position) => show({ kind: "sell", position }) : null,
       sales,
@@ -253,13 +268,15 @@ export function PortfolioWorkbench({
       locale,
       notify,
     }),
-    [show, remove, hidden, fresh, labels, locale, notify, sales],
+    [show, remove, hidden, fresh, labels, locale, notify, sales, bulk],
   );
 
   const C = labels.composer;
   const title =
     sheet?.kind === "import"
       ? labels.importer.title
+      : sheet?.kind === "bulk"
+        ? bulk.title
       : sheet?.kind === "edit"
         ? C.editTitle
         : sheet?.kind === "sell" && sales
@@ -276,7 +293,7 @@ export function PortfolioWorkbench({
         onClosed={() => setSheet(null)}
         title={title}
         closeLabel={C.close}
-        size={sheet?.kind === "import" ? "lg" : "md"}
+        size={sheet?.kind === "import" || sheet?.kind === "bulk" ? "lg" : "md"}
       >
         {sheet?.kind === "sell" && sales && (
           <SellComposer
@@ -324,6 +341,22 @@ export function PortfolioWorkbench({
               notify({
                 message: (sheet.kind === "edit" ? labels.toastUpdated : labels.toastAdded).replace("{symbol}", symbol),
               });
+            }}
+          />
+        )}
+        {sheet?.kind === "bulk" && (
+          <PortfolioBulk
+            labels={bulk}
+            locale={locale}
+            today={today}
+            minDate={minDate}
+            maxPositions={maxPositions}
+            existing={existing}
+            onCancel={() => setOpen(false)}
+            onApplied={(ids, symbols) => {
+              setOpen(false);
+              markFresh(ids);
+              notify({ message: symbols === 1 ? bulk.toastDoneOne : bulk.toastDone.replace("{n}", String(symbols)) });
             }}
           />
         )}
@@ -418,6 +451,17 @@ export function ImportButton({ className }: { className?: string }) {
     <button type="button" onClick={openImport} className={buttonClass({ variant: "ghost", size: "md", className })}>
       <FilePdf size={16} weight="duotone" aria-hidden />
       {labels.importAction}
+    </button>
+  );
+}
+
+/** Toplu güncelleme — "Diğer" menüsünde, İçe Aktar'ın yanında. */
+export function BulkUpdateButton({ className }: { className?: string }) {
+  const { openBulk, bulk } = useWorkbench();
+  return (
+    <button type="button" onClick={openBulk} className={buttonClass({ variant: "ghost", size: "md", className })}>
+      <ListChecks size={16} weight="duotone" aria-hidden />
+      {bulk.action}
     </button>
   );
 }

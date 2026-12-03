@@ -10,6 +10,7 @@ import styles from "@/components/portfolio/Portfolio.module.css";
 import {
   AddPositionButton,
   EmptyChoices,
+  BulkUpdateButton,
   ImportButton,
   PortfolioWorkbench,
 } from "@/components/portfolio/PortfolioWorkbench";
@@ -93,7 +94,7 @@ export async function PortfolioScreen({ userId, preset = null, openAdd = false }
   return (
     <MotionExperience className={directory.page}>
       <ScrollProgress />
-      <PortfolioWorkbench labels={L} locale={locale} today={today} minDate={TCMB_MIN_DATE} maxPositions={MAX_POSITIONS} sales={sales.available ? t.portfolioSales : null} preset={presetPick} openAdd={openAdd}>
+      <PortfolioWorkbench labels={L} locale={locale} today={today} minDate={TCMB_MIN_DATE} maxPositions={MAX_POSITIONS} sales={sales.available ? t.portfolioSales : null} bulk={t.portfolioBulk} preset={presetPick} openAdd={openAdd}>
         <DirectoryHeader
           title={L.title}
           description={L.subtitle}
@@ -126,6 +127,9 @@ export async function PortfolioScreen({ userId, preset = null, openAdd = false }
                 {t.portfolioAnalysis.openFromPortfolio}
               </ButtonLink>
               <ImportButton />
+              {/* Toplu güncelleme (3 Aralık 2026): aracı kurum listesinden
+                  portföye; İçe Aktar ile aynı pencere kalıbı. */}
+              <BulkUpdateButton />
               {/* Yedek, aynı düğmenin devre dışı hâli: pozisyonlar inince
                   yerinde etkinleşiyor, satır kaymıyor. Aktarım sözleşmesi
                   (`TAX_HANDOFF_KEY`, sessionStorage) değişmedi. */}
