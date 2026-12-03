@@ -33,6 +33,7 @@ import { searchPaletteTr } from "./search-palette";
 import { portfolioWeeklyTr } from "./portfolio-weekly";
 import { portfolioAdvisorTr } from "./portfolio-advisor";
 import { portfolioAskTr } from "./portfolio-ask";
+import { portfolioBulkTr } from "./portfolio-bulk";
 import { claudeBriefTr } from "./claude-brief";
 import { pushPrefsTr } from "./push-prefs";
 import { calendarFeedTr } from "./calendar-feed";
@@ -5216,6 +5217,8 @@ const tr = {
   portfolioWeekly: portfolioWeeklyTr,
   portfolioAdvisor: portfolioAdvisorTr,
   portfolioAsk: portfolioAskTr,
+  /* Portföyün Toplu Güncelle penceresi (3 Aralık 2026) — metin ayrı dosyada. */
+  portfolioBulk: portfolioBulkTr,
   claudeBrief: claudeBriefTr,
   pushPrefs: pushPrefsTr,
   calendarFeed: calendarFeedTr,

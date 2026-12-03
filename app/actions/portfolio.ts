@@ -15,10 +15,15 @@ import { getUsdTryAt, istanbulToday } from "@/lib/providers/fx-history";
 import { rateLimit } from "@/lib/rate-limit";
 import { portfolioOrder, portfolioPositions, portfolioSales } from "@/lib/schema";
 import { planFifoSale, planSaleUndo } from "@/lib/portfolio-sales";
+import { planBulkWrite, type BulkApplyItem } from "@/lib/portfolio-bulk";
 import {
+  deleteSymbolLotsSql,
   insertOutcome,
   insertPositionsSql,
   isSaleGuardError,
+  lotCountGuardSql,
+  lotFingerprint,
+  lotStateGuardSql,
   positionCountSql,
   positionLockSql,
   rowsOf,
@@ -675,3 +680,119 @@ export async function undoSaleAction(saleId: string): Promise<PortfolioActionSta
   return { status: "saved" };
 }
 
+
+/* --------------------------------------------------------------------------
+   Toplu güncelleme (3 Aralık 2026) — aracı kurum listesinden portföye
+
+   Ekran (`components/portfolio/PortfolioBulk.tsx`) farkı gösterir, okur
+   satırları ve her satırın eylemini seçer; buraya yalnız SEÇİLEN kararlar
+   gelir. Kararlar sunucunun okuduğu partilere göre yeniden sınanır
+   (`planBulkWrite`): ekranın sınıflandırmasına güvenilmez, eski sekmenin
+   gördüğü hâl bugünkünden farklıysa "stale" döner ve hiçbir şey yazılmaz.
+
+   KİMLİK VE KÖKEN. Kimlik oturumdan (`sessionUser`), her deyim `user_id`
+   ile süzülü: başkasının partisine dokunulamaz. Sunucu eylemi olduğu için
+   köken denetimi Next'in kendisinde: eylem isteğinin `Origin` başlığı
+   `Host` ile eşleşmezse istek eyleme ulaşmadan reddedilir (Next sunucu
+   eylemleri CSRF koruması; `serverActions.allowedOrigins` boş). Ayrı bir
+   API ucu açılmadı, ikinci bir köken kuralı yazmak gerekmedi.
+
+   TEK İŞLEM. Bütün deyimler tek `db.batch` (Neon'da tek işlem); sıra ve
+   bekçiler `lib/portfolio-write.ts` → "Toplu güncelleme". Adet > 0
+   kısıtı (`portfolio_positions_quantity_positive`) planın kendisinde
+   korunur: eklenen her parti `MIN_QUANTITY` üstünde, satış partiyi sıfıra
+   indirmez (tükenen parti silinir).
+   -------------------------------------------------------------------------- */
+
+export type BulkError = PortfolioError | "stale" | "saleTooMany";
+export type BulkResult = { status: "saved"; ids: string[] } | { status: "error"; error: BulkError; symbol?: string };
+
+/** Tek güncellemenin karar tavanı: hesap tavanı kadar sembol, artı kaldırılanlar. */
+const BULK_MAX = MAX_POSITIONS * 2;
+
+const BulkItemInput = z.object({
+  symbol: z
+    .string()
+    .trim()
+    .transform((raw) => raw.toUpperCase())
+    .refine((value) => isValidSymbol(value)),
+  action: z.enum(["addLot", "rewrite", "sell", "new", "remove"]),
+  quantity: decimal.pipe(z.number().min(MIN_QUANTITY).max(MAX_QUANTITY)),
+  avgCostUsd: decimal.pipe(z.number().min(MIN_PRICE_USD).max(MAX_PRICE_USD)),
+  priceUsd: decimal.pipe(z.number().min(MIN_PRICE_USD).max(MAX_PRICE_USD)).nullable(),
+  seen: z
+    .object({
+      quantity: decimal.pipe(z.number().min(0).max(MAX_QUANTITY)),
+      totalCostUsd: decimal.pipe(z.number().min(0)),
+    })
+    .nullable(),
+});
+
+const BulkInput = z.object({
+  items: z.array(BulkItemInput).min(1).max(BULK_MAX),
+  boughtAt: z.string().refine((value) => isIsoDate(value)),
+  soldAt: z.string().refine((value) => isIsoDate(value)),
+});
+
+export async function bulkUpdatePositionsAction(input: {
+  items: BulkApplyItem[];
+  boughtAt: string;
+  soldAt: string;
+}): Promise<BulkResult> {
+  const userId = await sessionUser();
+  if (!userId) return { status: "error", error: "signedOut" };
+  const limited = rateLimit(`portfolio:${userId}`, WRITE_LIMIT, WRITE_WINDOW_MS);
+  if (!limited.allowed) return { status: "error", error: "rateLimited" };
+
+  const parsed = BulkInput.safeParse(input);
+  if (!parsed.success) return { status: "error", error: "invalid" };
+  const { items, boughtAt, soldAt } = parsed.data;
+  if (!dateInRange(boughtAt) || !dateInRange(soldAt)) return { status: "error", error: "invalid" };
+
+  try {
+    const lots = await db
+      .select()
+      .from(portfolioPositions)
+      .where(eq(portfolioPositions.userId, userId))
+      .orderBy(portfolioPositions.boughtAt, portfolioPositions.createdAt);
+    const plan = planBulkWrite(
+      lots.map((row) => ({ id: row.id, symbol: row.symbol, quantity: row.quantity, costUsd: row.costUsd, boughtAt: row.boughtAt, note: row.note })),
+      items,
+      { boughtAt, soldAt },
+    );
+    if (!plan.ok) return { status: "error", error: plan.reason, symbol: plan.symbol };
+    if (plan.finalCount > MAX_POSITIONS) return { status: "error", error: "limit" };
+
+    const storedQuantity = new Map(lots.map((row) => [row.id, row.quantity]));
+    const saleBatches = plan.sales.flatMap((sale) =>
+      saleStatements(
+        { userId, saleId: crypto.randomUUID(), symbol: sale.symbol, priceUsd: sale.priceUsd, soldAt },
+        saleSteps(sale.steps, storedQuantity),
+      ),
+    );
+    const statements = [
+      positionLockSql(userId),
+      lotStateGuardSql(userId, lotFingerprint(lots)),
+      ...plan.deleteSymbols.map((symbol) => deleteSymbolLotsSql(userId, symbol)),
+      ...saleBatches,
+      ...(plan.inserts.length > 0 ? [insertPositionsSql(userId, plan.inserts, MAX_POSITIONS)] : []),
+      lotCountGuardSql(userId, plan.finalCount),
+    ];
+    const insertIndex = plan.inserts.length > 0 ? statements.length - 2 : -1;
+    const [first, ...rest] = statements.map((statement) => db.execute(statement));
+    let results: unknown[];
+    try {
+      results = await db.batch([first!, ...rest]);
+    } catch (error) {
+      /* Bekçilerden biri durdurdu: arada portföy değişti ya da tavan
+         doldu. Hiçbir şey yazılmadı; okur farkı yeniden görmeli. */
+      if (isSaleGuardError(error)) return { status: "error", error: "stale" };
+      throw error;
+    }
+    const ids = insertIndex >= 0 ? rowsOf(results[insertIndex]).map((row) => String(row.id)) : [];
+    revalidatePath("/portfoy");
+    return { status: "saved", ids };
+  } catch {
+    return { status: "error", error: "failed" };
+  }
+}
