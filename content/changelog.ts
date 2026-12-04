@@ -34,8 +34,9 @@
      üstten inince kuralı yalnız "en üstteki" diye yazmak onu bozuyordu.
    - `href` bugün VAR OLAN bir rota (dinamik olanda gerçek bir değer:
      `/hisse/NVDA`, `content/guide/meta.ts`te olan bir rehber yazısı…). Emin
-     olunamayan maddede bağlantı yok. `TELEGRAM_HREF` bir yer tutucu: kanal
-     adresi (`NEXT_PUBLIC_TELEGRAM_URL`) tanımlı değilse "Dene" basılmaz.
+     olunamayan maddede bağlantı yok. (`TELEGRAM_HREF` yer tutucusu ve
+     "Telegram Kanalı" maddesi 4 Aralık 2026'da kanalla birlikte kalktı:
+     var olmayan bir kanalı duyuran madde okuru yanıltırdı.)
    - Her maddenin bir `area`sı (Claude, piyasa, bilanço, kişisel, içerik:
      Yenilikler'deki alan süzgeci) ve bir EKRANI var (`screen`, çoğunlukla
      bağlantıdan çıkar; bkz. `CHANGE_SCREENS`). En üstteki girişin her
@@ -49,9 +50,6 @@
 /** Okura gösterilen etiket — madde başına. Sıra süzgeç çiplerinin sırası. */
 export const CHANGE_KINDS = ["yeni", "iyilestirme", "duzeltme"] as const;
 export type ChangeKind = (typeof CHANGE_KINDS)[number];
-
-/** Telegram kanalı için yer tutucu bağlantı — `lib/changelog.ts` çözer. */
-export const TELEGRAM_HREF = "@telegram";
 
 type IsoDay = `${number}-${number}-${number}`;
 
@@ -311,8 +309,6 @@ export const CHANGELOG_TR = [
       { kind: "iyilestirme", area: "piyasa", short: "Tarama, teknik ve haberler çizildi", title: "Daha Görsel Ekranlar", body: "Tarama sonucu bir nokta kümesi, teknik görüş tek bir fiyat haritası, haberler saat durakları, vergi bir şelale olarak çiziliyor; görüşler her ekranda aynı üç renkte.", href: "/tarama" },
       // feat/g-genis
       { kind: "iyilestirme", area: "icerik", short: "Büyük monitörde daha geniş sayfa", title: "Büyük Ekran Desteği", body: "Geniş monitörde sayfa ekranla birlikte genişliyor, kart ızgaraları daha çok sütuna açılıyor; okuma metinleri rahat satır boyunda kalıyor.", href: "/" },
-      // 968de34c, 7e943919
-      { kind: "yeni", area: "icerik", short: "Günün özeti ve Mercek kanalda", title: "Telegram Kanalı", body: "Açılıştan önce günün özeti, kapanıştan sonra seansın sonucu ve yeni Mercek yazıları Telegram kanalına kendiliğinden düşüyor.", href: TELEGRAM_HREF },
     ],
   },
   /* ---- C ---- */
@@ -1007,7 +1003,6 @@ export const CHANGELOG_EN: Translation<typeof CHANGELOG_TR> = [
       { title: "Share Cards That Carry Data", short: "Share cards now carry a price line", body: "A shared stock card now shows the past month's closing line and which session the price belongs to, and a Close-Up card shows the article's first figures; bar blocks with minus or unit values no longer draw empty." },
       { title: "More Visual Screens", short: "Screener, technicals, news drawn", body: "Screener results are drawn as a dot cluster, the technical view as one price map, news along hourly stops and tax as a waterfall; ratings read in the same three colors everywhere." },
       { title: "Large Screen Support", short: "Wider pages on big monitors", body: "On wide monitors the page grows with the screen and card grids open into more columns, while reading text keeps a comfortable line length." },
-      { title: "Telegram Channel", short: "Daily recap and posts on Telegram", body: "The day's summary before the open, the session's result after the close and new Close-Up articles post to the Telegram channel on their own." },
     ],
   },
   /* ---- C ---- */

@@ -31,7 +31,6 @@ import { addEtDays, ET_ZONE } from "@/lib/market-hours";
 import { cn } from "@/lib/utils";
 import { getErrorGroups } from "@/lib/error-log";
 import { ErrorGroupsPanel } from "@/components/admin/ErrorGroupsPanel";
-import { TelegramPanel } from "@/components/admin/TelegramPanel";
 
 /**
  * Sistem — verinin durumu.
@@ -85,11 +84,10 @@ export default async function SystemPage() {
         <ErrorsPanel />
       </Suspense>
 
-      {/* Telegram kanalının son gönderimleri (24 Ekim) — gerekçe
-          components/admin/TelegramPanel.tsx. */}
-      <Suspense fallback={<AdminPanelSkeleton rows={3} rowHeight={61} />}>
-        <TelegramPanel />
-      </Suspense>
+      {/* Telegram paneli 4 Aralık 2026'da kanalla birlikte kalktı (sahibinin
+          kararı: "Telegram'ı kaldıralım, çok yük veren şeyleri kaldır";
+          gönderici beş dakikada bir Neon'u uyandırıyordu). `telegram_posts`
+          tablosu duruyor: veri silen migration sahibine sorulur. */}
 
       {/* Okunduğu an, İstanbul saatiyle (AdminUI → `AdminReadStamp`). Saat
           bir dönem Seans kutusunun künyesinde "Sunucu" adıyla duruyordu —

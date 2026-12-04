@@ -13,10 +13,9 @@ export const alt = "Yenilikler · Açılış Zili";
  * tür tür madde sayısı. İçerik depoda ve yalnız dağıtımla değişiyor; kart derlemede
  * çiziliyor ve bir sonraki dağıtıma kadar doğru kalıyor. Dil sabit TR —
  * gerekçe `lib/og.tsx` başı ("kart rotaları dili istekten okumuyor").
- * Telegram adresi kartta kullanılmıyor, `null` yeterli.
  */
 export default async function ChangelogOgImage() {
-  const [latest] = changelogEntries(DEFAULT_LOCALE, null);
+  const [latest] = changelogEntries(DEFAULT_LOCALE);
   const date = entryDateLabel(latest, DEFAULT_LOCALE);
   /* Çipler türler (6 Kasım): sayfanın "Son Güncellemede" sütunlarıyla aynı
      üç sayı; sıfır olan tür çip olmaz. */

@@ -1,8 +1,7 @@
 import { epsSurprise, revenueSurprise, type Surprise } from "@/lib/earnings-week";
 import type { EarningsSeasonLabels } from "@/lib/i18n/dictionaries/earnings-season";
 import type { Locale } from "@/lib/i18n/config";
-import type { MarketStatus } from "@/lib/market-hours";
-import { CLOSE_SETTLE_MINUTES } from "@/lib/telegram-plan";
+import { FEED_DELAY_MINUTES, type MarketStatus } from "@/lib/market-hours";
 import { formatPercentText } from "@/lib/utils";
 import {
   averageAbsMove,
@@ -145,12 +144,20 @@ const STORY_REACTION_HISTORY = 4;
  *
  * Bugünün barı ancak kapanıştan `CLOSE_SETTLE_MINUTES` sonra tamam
  * (besleme 15 dakika gecikmeli + kapanış müzayedesinin tape'e düşme payı;
- * Telegram göndericisi ve Günün Posteri aynı ölçüyü bekliyor). Önceki
+ * Günün Posteri aynı ölçüyü bekliyor). Önceki
  * sürüm akşam seansı başlar başlamaz (16:00 ET) barı tamam sayıyordu;
  * o anda gecikmeli besleme seansın son çeyreğini henüz vermemiş oluyor ve
  * "ilk tam seans" yüzdesi 15:45'in fiyatıyla yazılıyordu. Kapanış
  * `status.closeMinutes`ten, yani yarım günde 13:00 ET.
  */
+/**
+ * Kapanıştan kaç dakika sonra gün barı "tamam" sayılır: beslemenin
+ * gecikmesi (`FEED_DELAY_MINUTES`, 15) + kapanış müzayedesinin tape'e düşme
+ * payı (15). 4 Aralık 2026: sabit Telegram göndericisiyle (`lib/telegram-plan.ts`)
+ * birlikte kaldırıldığında buraya taşındı; değeri ve gerekçesi aynı.
+ */
+export const CLOSE_SETTLE_MINUTES = FEED_DELAY_MINUTES + 15;
+
 export function completedCloses<T extends { date: string }>(
   bars: readonly T[],
   status: Pick<MarketStatus, "etDate" | "etMinutes" | "closeMinutes" | "tradingToday">,

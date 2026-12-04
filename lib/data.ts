@@ -5,6 +5,8 @@ import { unstable_cache } from "next/cache";
 import { and, asc, desc, eq, gte, inArray, isNull, lte, sql, type SQL } from "drizzle-orm";
 import { canonicalPeriod, periodVariants, pickAnalysisRow } from "./analysis";
 import { db } from "./db";
+import { isDbUnavailable } from "./db-errors";
+import { memoShared } from "./shared-memo";
 import { logoSrc } from "./logos";
 import { indexMemberOf } from "../db/seed/indices";
 import {
@@ -124,6 +126,12 @@ export const getStatus = cache(async function getStatus(): Promise<MarketStatus>
  * hata.
  */
 function yutuldu(kaynak: string, error: unknown): void {
+  /* VERİTABANINA ULAŞILAMIYORSA SATIR YOK (4 Aralık 2026). Neon kotası
+     dolunca her çizimde her okuma buraya düşüyor ve günlük dakikada
+     yüzlerce aynı satırla doluyordu; kesici (lib/db-monitor.ts) durumu
+     değişince ve saatte bir tek satır yazıyor. Sorgu hatası (sözdizimi,
+     olmayan tablo) yine yazılır. */
+  if (isDbUnavailable(error)) return;
   const mesaj = error instanceof Error ? error.message : String(error);
   console.error(`[veri] ${kaynak} okunamadı: ${mesaj}`);
 }
@@ -166,6 +174,19 @@ function nulBaytli(...keys: string[]): boolean {
 
 /* ---- Ekonomik takvim ---- */
 
+/* PAYLAŞILAN OKUMALAR SÜREÇ NOTUNDA (4 Aralık 2026 — Neon kotası ayın
+   4'ünde bitti). Ana sayfa ılık önbellekte bile 14 sorgu atıyordu (takvim
+   iki aralık, bilanço, bülten iki dönem, Mercek, makro, haber; sahte
+   sağlayıcının `MOCK_SQL_LOG`u). Bu okumalar herkes için aynı ve yalnız
+   yazılınca değişiyor; yazan yollar (cron uçları, rutin uçları,
+   lib/content-write.ts) bu süreçte koştuğu için `lib/db.ts` yazmanın
+   tablosunu bildirir ve not anında düşer (lib/shared-memo.ts). Tavan
+   (`ttlMs`) yalnız bu süreçte görünmeyen yazar için (tohumlama betiği):
+   takvim ve haber 15 dk, içerik 30 dk. Kota dolunca son iyi değer döner
+   (sayfa boş değil eski içerikle). Kişisel okuma buraya girmez. */
+const CALENDAR_MEMO_MS = 15 * 60_000;
+const CONTENT_MEMO_MS = 30 * 60_000;
+
 /* Aynı aralık bir sayfada birden fazla bileşen tarafından isteniyor
    (ana sayfada gün şeridi ve bugünün takvimi). cache() argümanlara göre
    ayırır, yani farklı aralıklar hâlâ ayrı sorgu. */
@@ -188,11 +209,11 @@ export const getEventsBetweenResult = cache(async function getEventsBetweenResul
   to: string,
 ): Promise<EventsResult> {
   try {
-    const rows = await db
+    const rows = await memoShared(`events:${from}:${to}`, { ttlMs: CALENDAR_MEMO_MS, tables: ["economic_events"] }, () => db
       .select()
       .from(economicEvents)
       .where(and(gte(economicEvents.eventDate, from), lte(economicEvents.eventDate, to)))
-      .orderBy(asc(economicEvents.eventDate), asc(economicEvents.eventTimeEt));
+      .orderBy(asc(economicEvents.eventDate), asc(economicEvents.eventTimeEt)));
     return { ok: true, rows };
   } catch (error) {
     yutuldu("getEventsBetweenResult", error);
@@ -260,7 +281,7 @@ export const getEarningsBetweenResult = cache(async function getEarningsBetweenR
   to: string,
 ): Promise<EarningsResult> {
   try {
-    const rows = await db
+    const rows = await memoShared(`earnings:${from}:${to}`, { ttlMs: CALENDAR_MEMO_MS, tables: ["earnings_calendar"] }, () => db
       .select()
       .from(earningsCalendar)
       .where(
@@ -270,7 +291,7 @@ export const getEarningsBetweenResult = cache(async function getEarningsBetweenR
           guncelBilanco,
         ),
       )
-      .orderBy(asc(earningsCalendar.reportDate));
+      .orderBy(asc(earningsCalendar.reportDate)));
     return { ok: true, rows };
   } catch (error) {
     yutuldu("getEarningsBetweenResult", error);
@@ -672,11 +693,11 @@ export async function getLatestNews(limit = 20): Promise<NewsRow[]> {
   try {
     /* Tekilleştirme sorgudan SONRA olduğu için pencere geniş çekiliyor;
        yoksa elenen her satır listeyi kısaltırdı. */
-    const rows = await db
+    const rows = await memoShared(`news-latest:${limit}`, { ttlMs: CALENDAR_MEMO_MS, tables: ["news"] }, () => db
       .select()
       .from(news)
       .orderBy(desc(news.publishedAt))
-      .limit(limit + 12);
+      .limit(limit + 12));
     return ayniGunTekille(rows).slice(0, limit).map(haberiTemizle);
   } catch (error) {
     yutuldu("getLatestNews", error);
@@ -870,12 +891,12 @@ export async function getLatestBriefResult(
        kaldığında İngilizce okur dünkü İngilizce yerine bugünkü Türkçeyi
        (dil notuyla) görür — bülten güne bağlı bir metin, tazelik dilden
        önce gelir. */
-    const rows = await db
+    const rows = await memoShared(`brief-latest:${period}`, { ttlMs: CONTENT_MEMO_MS, tables: ["daily_briefs"] }, () => db
       .select()
       .from(dailyBriefs)
       .where(eq(dailyBriefs.period, period))
       .orderBy(desc(dailyBriefs.briefDate))
-      .limit(4);
+      .limit(4));
     if (rows.length === 0) return { ok: true, row: null };
     const latestDate = rows[0].briefDate;
     const sameDay = rows.filter((row) => row.briefDate === latestDate);
@@ -992,7 +1013,7 @@ export async function getMacroSummaryRows(
 ): Promise<MacroSummaryRow[]> {
   if (slugs.length === 0) return [];
   try {
-    return await db
+    return await memoShared(`macro-summary:${slugs.join(",")}`, { ttlMs: CONTENT_MEMO_MS, tables: ["macro_series"] }, () => db
       .select({
         seriesId: macroSeries.seriesId,
         slug: macroSeries.slug,
@@ -1012,7 +1033,7 @@ export async function getMacroSummaryRows(
         )`,
       })
       .from(macroSeries)
-      .where(inArray(macroSeries.slug, [...slugs]));
+      .where(inArray(macroSeries.slug, [...slugs])));
   } catch (error) {
     yutuldu("getMacroSummaryRows", error);
     return [];
@@ -1727,7 +1748,7 @@ export async function getStories(
   limit = 60,
 ): Promise<StoryIndexRow[]> {
   try {
-    const rows = await db
+    const rows = await memoShared(`stories-index:${limit}`, { ttlMs: CONTENT_MEMO_MS, tables: ["stories"] }, () => db
       .select({
         slug: stories.slug,
         title: stories.title,
@@ -1742,7 +1763,7 @@ export async function getStories(
       .orderBy(desc(stories.eventDate), desc(stories.publishedAt))
       /* Dil başına bir satır düşebileceği için sınır iki katıyla çekilir;
          birleştirme sonrası tekrar kırpılır. */
-      .limit(limit * 2);
+      .limit(limit * 2));
 
     const bySlug = new Map<string, StoryIndexRow>();
     for (const row of rows) {
@@ -1772,11 +1793,14 @@ const storyBySlug = cache(async function storyBySlug(
   locale: string,
 ): Promise<StoryRow | null> {
   if (nulBaytli(slug)) return null; // `ReadOptions`
-  const rows = await db
+  /* Süreç notu (4 Aralık 2026) — gerekçe yukarıda, CONTENT_MEMO_MS. Ana
+     sayfanın manşeti her çizimde bu satırı soruyordu; kota dolunca detay
+     sayfası da notlu son hâlle çizilir, hata sınırına düşmez. */
+  const rows = await memoShared(`story:${slug}`, { ttlMs: CONTENT_MEMO_MS, tables: ["stories"] }, () => db
     .select()
     .from(stories)
     .where(eq(stories.slug, slug))
-    .limit(4);
+    .limit(4));
   return rows.find((row) => row.locale === locale) ?? rows[0] ?? null;
 });
 
@@ -1956,13 +1980,15 @@ export async function getAnalyses(
           : [desc(earningsAnalyses.reportDate), desc(earningsAnalyses.publishedAt)];
 
     const query = db.select(ANALYSIS_INDEX_COLUMNS).from(earningsAnalyses);
-    const rows = await (options.symbols
+    /* Süreç notu (4 Aralık 2026) — gerekçe yukarıda, CONTENT_MEMO_MS. */
+    const memoKey = `analyses:${options.sort ?? ""}:${limit}:${options.symbols ? [...options.symbols].sort().join(",") : "*"}`;
+    const rows = await memoShared(memoKey, { ttlMs: CONTENT_MEMO_MS, tables: ["earnings_analyses"] }, () => (options.symbols
       ? query.where(inArray(earningsAnalyses.symbol, options.symbols))
       : query
     )
       .orderBy(...order)
       /* Dil başına bir satır düşebileceği için sınır iki katıyla çekilir. */
-      .limit(limit * 2);
+      .limit(limit * 2));
 
     return dedupeAnalyses(rows, locale, limit);
   } catch (error) {
@@ -2163,7 +2189,9 @@ export async function getAnalysisBadges(
   if (symbols ? symbols.length === 0 : !range) return {};
   try {
     const bySymbol = symbols ? inArray(earningsAnalyses.symbol, [...new Set(symbols)]) : undefined;
-    const rows = await db
+    /* Süreç notu (4 Aralık 2026) — gerekçe yukarıda, CONTENT_MEMO_MS. */
+    const memoKey = `analysis-badges:${symbols ? [...new Set(symbols)].sort().join(",") : "*"}:${range ? `${range.from}:${range.to}` : ""}`;
+    const rows = await memoShared(memoKey, { ttlMs: CONTENT_MEMO_MS, tables: ["earnings_analyses"] }, () => db
       .select({
         symbol: earningsAnalyses.symbol,
         period: earningsAnalyses.period,
@@ -2181,7 +2209,7 @@ export async function getAnalysisBadges(
               lte(earningsAnalyses.reportDate, range.to),
             )
           : bySymbol,
-      );
+      ));
 
     const out: Record<string, AnalysisBadge> = {};
     for (const row of rows) {

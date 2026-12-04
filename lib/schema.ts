@@ -1920,6 +1920,11 @@ export const aiAnalysisAudit = pgTable("ai_analysis_audit", {
 
 /* ---- Telegram kanalı ---- */
 
+/* 4 Aralık 2026: gönderici (lib/telegram*.ts, /api/cron/telegram) ve cron
+   satırı KALDIRILDI (sahibinin kararı; beş dakikalık yoklama Neon'un işlem
+   kotasını bitiriyordu). Tablo ve tanımı BİLEREK duruyor: DROP veri silen
+   migration, sahibine sorulur; tanım silinirse `db:generate` onu üretirdi. */
+
 /**
  * TELEGRAM GÖNDERİM DEFTERİ (24 Ekim) — kanala giden her mesajın satırı.
  *

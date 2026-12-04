@@ -31,7 +31,6 @@ import {
 import { getI18n } from "@/lib/i18n";
 import { withLocale } from "@/lib/i18n/routing";
 import { pageMetadata } from "@/lib/page-meta";
-import { TELEGRAM_URL } from "@/lib/site";
 
 export const generateMetadata = pageMetadata({
   path: "/yenilikler",
@@ -92,7 +91,7 @@ export default async function ChangelogPage(props: PageProps<"/yenilikler">) {
   };
   const { kind, area, screen } = filter;
 
-  const all = changelogEntries(locale, TELEGRAM_URL);
+  const all = changelogEntries(locale);
   const shown = filterEntries(all, kind, area, screen);
   const filtered = kind !== null || area !== null || screen !== null;
   const months = groupByMonth(shown);

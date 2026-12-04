@@ -1,4 +1,4 @@
-import { SITE_URL, TELEGRAM_URL } from "@/lib/site";
+import { SITE_URL } from "@/lib/site";
 import { withLocale } from "@/lib/i18n/routing";
 import type { Locale } from "@/lib/i18n/config";
 
@@ -107,9 +107,9 @@ export function SiteJsonLd({ locale }: { locale: Locale }) {
              kişi; içerikler onun adına YAZILMIYOR, o yüzden aşağıdaki
              makale künyelerinde yazar kişi değil kuruluş. */
           founder: FOUNDER,
-          /* Telegram kanalı tanımlıysa (lib/site.ts → TELEGRAM_URL; yoksa
-             alan yalnız depo): kuruluşun doğrulanabilir ikinci profili. */
-          sameAs: [REPO_URL, ...(TELEGRAM_URL ? [TELEGRAM_URL] : [])],
+          /* Kuruluşun doğrulanabilir profili. Telegram kanalı 4 Aralık
+             2026'da kaldırıldı, alan yalnız depo. */
+          sameAs: [REPO_URL],
         }}
       />
       <Block

@@ -498,7 +498,8 @@ type SendStep = "sent" | "retry" | "release" | "keep";
  *   - BELİRSİZ (zaman aşımı, ağ, 5xx, 409): satır sahiplenilmiş kalır
  *     ("keep") ve posta bir daha gönderilmez — iki kez gelen posta hiç
  *     gelmeyenden kötü (Telegram'daki "tekrardan sessizlik iyidir" ilkesi,
- *     app/api/cron/telegram/route.ts → deliver). TEK İSTİSNA: servis
+ *     app/api/cron/telegram/route.ts → deliver; gönderici 4 Aralık 2026'da
+ *     kaldırıldı, ilke burada yaşıyor). TEK İSTİSNA: servis
  *     tekrarsızlık anahtarını tanıyorsa (`idempotent`, Resend) alarm aynı
  *     anahtar ve aynı gövdeyle bir kez yeniden denenir; ilk istek
  *     ulaşmışsa Resend ikinciyi göndermeden ilkinin yanıtını döner.

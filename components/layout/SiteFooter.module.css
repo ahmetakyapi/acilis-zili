@@ -187,10 +187,6 @@
   color: var(--primary-ink);
 }
 
-.chipArrow {
-  color: var(--text-muted);
-  transition: transform 200ms var(--ease-brand);
-}
 
 .chip:focus-visible {
   outline: 2px solid var(--line-focus);
@@ -201,11 +197,6 @@
   .chip:hover {
     border-color: var(--primary-faint);
     background: var(--primary-tint);
-  }
-
-  /* Dış bağlantı oku (2, −2) — hareket.md'nin tek izinli kayması. */
-  .chip:hover .chipArrow {
-    transform: translate(2px, -2px);
   }
 }
 
@@ -516,7 +507,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .chip,
-  .chipArrow,
   .ctaArrow,
   .link,
   .sources,
@@ -525,7 +515,6 @@
     transition: none;
   }
 
-  .chip:hover .chipArrow,
   .cta:hover .ctaArrow {
     transform: none;
   }

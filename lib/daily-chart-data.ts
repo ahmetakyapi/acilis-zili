@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { desc, eq, gte } from "drizzle-orm";
 import { db } from "@/lib/db";
+import { memoShared } from "@/lib/shared-memo";
 import { dailyCharts, type DailyChartRow } from "@/lib/schema";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { isIsoDay } from "@/lib/date-input";
@@ -63,7 +64,10 @@ type DailyChartIndexRow = Pick<
  */
 export async function getDailyChartArchive(locale: Locale, limit = 60): Promise<DailyChartIndexRow[]> {
   try {
-    const rows = await db
+    /* SÜREÇ NOTU (4 Aralık 2026 — Neon kotası): ana sayfa her çizimde
+       soruyordu. Yazınca (lib/content-write.ts → saveDailyChart, cron
+       yedeği) `lib/db.ts` notu düşürür; tavan 30 dk (lib/shared-memo.ts). */
+    const rows = await memoShared(`daily-charts:${limit}`, { ttlMs: 30 * 60_000, tables: ["daily_charts"] }, () => db
       .select({
         chartDate: dailyCharts.chartDate,
         locale: dailyCharts.locale,
@@ -74,7 +78,7 @@ export async function getDailyChartArchive(locale: Locale, limit = 60): Promise<
       })
       .from(dailyCharts)
       .orderBy(desc(dailyCharts.chartDate))
-      .limit(limit * 2);
+      .limit(limit * 2));
     const byDay = new Map<string, DailyChartIndexRow>();
     for (const row of rows) {
       const held = byDay.get(row.chartDate);

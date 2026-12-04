@@ -4,7 +4,6 @@ import {
   CHANGE_AREAS,
   CHANGE_KINDS,
   CHANGE_SCREENS,
-  TELEGRAM_HREF,
   type ChangeArea,
   type ChangeKind,
   type ChangeScreen,
@@ -37,7 +36,7 @@ export type ChangeItem = {
   /** Tek satırlık özet; yalnız en üstteki girişte zorunlu, öteki girişlerde `null`. */
   short: string | null;
   body: string;
-  /** Dilsiz site içi yol ya da dış adres (Telegram); yoksa "Dene" basılmaz. */
+  /** Dilsiz site içi yol ya da dış adres; yoksa "Dene" basılmaz. */
   href: string | null;
 };
 
@@ -55,14 +54,11 @@ export type ChangeEntry = {
 export const LATEST_CHANGE_DATE: string = CHANGELOG_TR[0].date;
 
 /**
- * Bağlantı çözümü. `TELEGRAM_HREF` yer tutucusu kanal adresine döner; kanal
- * tanımlı değilse (henüz kurulmadı) madde bağlantısız kalır — var olmayan
- * kanala götüren "Dene" tıklamayı yutardı (`lib/site.ts` → TELEGRAM_URL).
+ * Bağlantı çözümü. 4 Aralık 2026'ya dek `TELEGRAM_HREF` yer tutucusunu kanal
+ * adresine çeviriyordu; kanal kalktı, yalnız boş bağlantı `null`a döner.
  */
-export function resolveHref(href: string | undefined, telegramUrl: string | null): string | null {
-  if (!href) return null;
-  if (href === TELEGRAM_HREF) return telegramUrl;
-  return href;
+export function resolveHref(href: string | undefined): string | null {
+  return href || null;
 }
 
 /**
@@ -119,7 +115,7 @@ export function screenOf(explicit: ChangeScreen | undefined, href: string | unde
 }
 
 /** Dile göre girişler, en yeni üstte. */
-export function changelogEntries(locale: Locale, telegramUrl: string | null): ChangeEntry[] {
+export function changelogEntries(locale: Locale): ChangeEntry[] {
   return CHANGELOG_TR.map((source, index) => {
     const text = locale === "en" ? CHANGELOG_EN[index] : source;
     const items: readonly { title: string; short?: string; body: string }[] = text.items;
@@ -137,7 +133,7 @@ export function changelogEntries(locale: Locale, telegramUrl: string | null): Ch
           title: items[itemIndex].title,
           short: items[itemIndex].short ?? null,
           body: items[itemIndex].body,
-          href: resolveHref(rawHref, telegramUrl),
+          href: resolveHref(rawHref),
         };
       }),
     };

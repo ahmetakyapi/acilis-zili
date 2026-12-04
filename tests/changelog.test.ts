@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { CHANGELOG_EN, CHANGELOG_TR, CHANGE_AREAS, CHANGE_SCREENS, TELEGRAM_HREF } from "../content/changelog";
+import { CHANGELOG_EN, CHANGELOG_TR, CHANGE_AREAS, CHANGE_SCREENS } from "../content/changelog";
 import { COMPARE_PAIR_SLUGS } from "../content/compare-pairs";
 import { GUIDE_META } from "../content/guide/meta";
 import {
@@ -106,7 +106,6 @@ test("every href is a route that exists today", () => {
   for (const entry of CHANGELOG_TR) {
     for (const item of entry.items) {
       if (!("href" in item) || item.href === undefined) continue;
-      if (item.href === TELEGRAM_HREF) continue;
       const path = item.href.split(/[?#]/)[0];
       assert.ok(ROUTES.some((route) => routeMatches(route, path)), `${entry.date} ${item.title}: ${item.href}`);
       assert.ok(knownValue(path), `${entry.date} ${item.title}: unknown value in ${item.href}`);
@@ -131,18 +130,16 @@ test("no em or en dash in any reader-facing text, titles start capitalised", () 
   }
 });
 
-test("Telegram item links only when the channel URL is set", () => {
-  assert.equal(resolveHref(TELEGRAM_HREF, null), null);
-  assert.equal(resolveHref(TELEGRAM_HREF, "https://t.me/aciliszili"), "https://t.me/aciliszili");
-  assert.equal(resolveHref("/tarama", null), "/tarama");
-  assert.equal(resolveHref(undefined, null), null);
-  const items = changelogEntries("tr", null).flatMap((entry) => entry.items);
-  assert.ok(items.some((item) => item.title === "Telegram Kanalı" && item.href === null));
+test("href resolves to itself, missing href to null (Telegram placeholder removed 4 Dec 2026)", () => {
+  assert.equal(resolveHref("/tarama"), "/tarama");
+  assert.equal(resolveHref(undefined), null);
+  const items = changelogEntries("tr").flatMap((entry) => entry.items);
+  assert.ok(!items.some((item) => /telegram/i.test(item.title)));
 });
 
 test("entries merge language text with TR structure", () => {
-  const tr = changelogEntries("tr", null);
-  const en = changelogEntries("en", null);
+  const tr = changelogEntries("tr");
+  const en = changelogEntries("en");
   assert.equal(tr.length, en.length);
   /* Aralıklı giriş (`from`) dilden bağımsız geçer; en üstteki giriş tek gün
      olabilir (6 Kasım), ilk aralıklı girişe bakılır. */
@@ -158,7 +155,7 @@ test("entries merge language text with TR structure", () => {
 });
 
 test("kind filter works per item and drops empty entries", () => {
-  const all = changelogEntries("tr", null);
+  const all = changelogEntries("tr");
   const counts = kindCounts(all);
   assert.equal(counts.all, counts.yeni + counts.iyilestirme + counts.duzeltme);
   const fixes = filterEntries(all, "duzeltme");
@@ -173,7 +170,7 @@ test("kind filter works per item and drops empty entries", () => {
 });
 
 test("months keep order, newest first", () => {
-  const months = groupByMonth(changelogEntries("tr", null));
+  const months = groupByMonth(changelogEntries("tr"));
   assert.deepEqual(months.map((month) => month.month), ["2026-11", "2026-10", "2026-09", "2026-08"]);
 });
 
@@ -189,9 +186,9 @@ test("badge: seen date compares, empty storage only while the latest is fresh", 
 });
 
 test("date labels: ranges use a hyphen, never an en dash", () => {
-  const latest = changelogEntries("tr", null).find((entry) => entry.date === "2026-10-25")!;
+  const latest = changelogEntries("tr").find((entry) => entry.date === "2026-10-25")!;
   assert.equal(entryDateLabel(latest, "tr"), "24-25 Ekim 2026");
-  assert.equal(entryDateLabel(changelogEntries("en", null).find((entry) => entry.date === "2026-10-25")!, "en"), "October 24-25, 2026");
+  assert.equal(entryDateLabel(changelogEntries("en").find((entry) => entry.date === "2026-10-25")!, "en"), "October 24-25, 2026");
   assert.equal(entryDateLabel({ ...latest, from: "2026-09-30" }, "tr"), "30 Eylül 2026 - 25 Ekim 2026");
   assert.equal(entryDateLabel({ ...latest, from: null }, "tr"), "25 Ekim 2026");
 });
@@ -226,14 +223,13 @@ test("screens come from the explicit field, then the link's route, else sitewide
   assert.equal(screenOf(undefined, "/bulmaca/hangisi-buyuk"), "gunluk");
   assert.equal(screenOf(undefined, "/bulten#x"), "mercek");
   assert.equal(screenOf(undefined, "/yenilikler"), "site");
-  assert.equal(screenOf(undefined, TELEGRAM_HREF), "site");
   assert.equal(screenOf(undefined, undefined), "site");
   assert.equal(screenOf("teknik", "/"), "teknik");
   assert.equal(parseScreen("hisse"), "hisse");
   assert.equal(parseScreen(["takvim", "x"]), "takvim");
   assert.equal(parseScreen("bogus"), null);
   /* Her ekranın içerikte en az bir maddesi var (boş karo kalıcı olmasın). */
-  const all = changelogEntries("tr", null);
+  const all = changelogEntries("tr");
   const summary = screenSummary(all);
   assert.deepEqual(summary.map((row) => row.screen), [...CHANGE_SCREENS]);
   for (const row of summary) assert.ok(row.counts.all > 0, `empty screen: ${row.screen}`);
@@ -247,7 +243,7 @@ test("screens come from the explicit field, then the link's route, else sitewide
 });
 
 test("screen filter works per item, combines with kind and area, summary counts add up", () => {
-  const all = changelogEntries("tr", null);
+  const all = changelogEntries("tr");
   const hisse = filterEntries(all, null, null, "hisse");
   assert.ok(hisse.length > 0 && hisse.every((e) => e.items.every((i) => i.screen === "hisse")));
   const summary = screenSummary(all);
@@ -275,7 +271,7 @@ const item = (over: Partial<ChangeItem>): ChangeItem => ({
 });
 
 test("latest digest: three kind columns in order, Claude last in each, nothing lost", () => {
-  const [latest] = changelogEntries("tr", null);
+  const [latest] = changelogEntries("tr");
   const columns = latestDigest(latest);
   assert.deepEqual(columns.map((c) => c.kind), ["yeni", "iyilestirme", "duzeltme"]);
   assert.equal(columns.reduce((n, c) => n + c.items.length, 0), latest.items.length);
@@ -294,7 +290,7 @@ test("weekly flow: Monday weeks with no gaps, totals add up, filter keeps the sc
   assert.equal(weekStart("2026-11-06"), "2026-11-02");
   assert.equal(weekStart("2026-11-02"), "2026-11-02");
   assert.equal(weekStart("2026-11-01"), "2026-10-26");
-  const all = changelogEntries("tr", null);
+  const all = changelogEntries("tr");
   const weeks = weeklyFlow(all);
   assert.equal(weeks[0].start, weekStart(all.at(-1)!.date));
   assert.equal(weeks.at(-1)!.start, weekStart(all[0].date));

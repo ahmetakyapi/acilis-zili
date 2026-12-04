@@ -1,20 +1,18 @@
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import {
   ArrowRight,
-  ArrowUpRight,
   BookOpenText,
   Database,
   GithubLogo,
   Rss,
   ShieldCheck,
-  TelegramLogo,
   TrendUp,
   UserCircle,
 } from "@phosphor-icons/react/dist/ssr";
 import { BellMark } from "@/components/brand/BellMark";
 import { getI18n } from "@/lib/i18n";
 import { emailConfigured } from "@/lib/email";
-import { CONTACT_EMAIL, TELEGRAM_URL } from "@/lib/site";
+import { CONTACT_EMAIL } from "@/lib/site";
 import { ButtonLink } from "@/components/ui/primitives";
 import styles from "./SiteFooter.module.css";
 
@@ -145,11 +143,13 @@ export async function SiteFooter() {
           {/* TAKİP ET ÖBEĞİ (2 Aralık). Pazar özeti, RSS ve Telegram aynı
               soruya cevap veriyor ("buradan nasıl haberdar olurum") ama üç
               ayrı satırdaydı; artık tek gömük karoda, eylemler tek sırada.
-              Telegram kanalı (24 Ekim) adres tanımlıysa; RSS eskiden "Okuma"
+              Telegram kanalı (24 Ekim) adres tanımlıysa (4 Aralık 2026'da kalktı); RSS eskiden "Okuma"
               sütununun dibinde düz bir bağlantıydı ve bir sayfa değil, bir
               abonelik yolu. Besleme XML döner: ön yükleme kapalı. Posta servisi
               kapalıysa (`data-bare`) karo çizilmez: tek RSS çipi koca gri bir
-              karoda kırık bir boş durum gibi duruyordu (2 Aralık ölçümü). */}
+              karoda kırık bir boş durum gibi duruyordu (2 Aralık ölçümü).
+              4 Aralık 2026: Telegram çipi kanalla birlikte kalktı (sahibinin
+              kararı; gönderici Neon kotasını bitiriyordu). */}
           <div className={styles.follow} data-bare={digest ? undefined : true}>
             {digest ? (
               <div className={styles.followText}>
@@ -168,13 +168,6 @@ export async function SiteFooter() {
                 <Rss weight="bold" size={15} aria-hidden />
                 {t.footer.feed}
               </Link>
-              {TELEGRAM_URL ? (
-                <a href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer" className={styles.chip}>
-                  <TelegramLogo weight="fill" size={15} aria-hidden />
-                  {t.telegram.channelLink}
-                  <ArrowUpRight weight="bold" size={11} aria-hidden className={styles.chipArrow} />
-                </a>
-              ) : null}
             </div>
           </div>
         </div>

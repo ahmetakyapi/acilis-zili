@@ -277,8 +277,8 @@ const BREADTH_MIN_COVERAGE = 0.8;
  * Evrenin yeterince okunup okunmadığı — genişlik ve öne çıkanlar İKİSİ DE
  * bu eşiğe bağlı (25 Ekim düzeltmesi). Öne çıkanlar eşiksizdi: evrenin
  * yarısı okunmuşken "günün en çok yükselenleri" yarım listeden çıkıyordu.
- * Telegram kapanış mesajının ölçütüyle aynı (%80, `lib/telegram-data.ts` →
- * `MOVERS_MIN_SHARE`).
+ * (%80; 4 Aralık 2026'ya dek Telegram kapanış mesajı da aynı ölçütü
+ * kullanıyordu, kanal kaldırıldı.)
  */
 export function universeCovered(known: number, members: number): boolean {
   return members > 0 && known / members >= BREADTH_MIN_COVERAGE;

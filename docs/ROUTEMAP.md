@@ -29,8 +29,8 @@ GitHub Actions → "Migrate DB" iş akışı, `check` modu (salt okunur).
 | API ucu | 61 `route.ts` `app/api` altında (+ `app/` içinde paylaşım görselleri, RSS ve `llms.txt`) |
 | Veritabanı tablosu | 61 · 49 migration (0000–0048 üretimde uygulandı, 0045–0046: 14 Kasım, 0047 `portfolio_split_marks`: 24 Kasım, 0048 `page_views` dizini: 28 Kasım) |
 | Sağlayıcı | Alpaca · Finnhub · FRED · TCMB · TCMB EVDS (isteğe bağlı) · SEC EDGAR (13F, Form 4) · OpenFIGI · House Clerk · Federal Reserve · Kalshi · Cboe · ABD Hazinesi · ARK / Global X ETF dosyaları · GİB (`lib/providers/`) |
-| Ortam değişkeni | 38 (`.env.example`) |
-| Zamanlanmış iş | 9 uç `app/api/cron/*`: günlük senkron, alarmlar, bilanço hatırlatması, haberler + çeviri, pazar özeti postası, Telegram, olasılıklar, risk, Günün Grafiği yedeği. Saatleri tek yerde: `deploy/cron-install.sh` |
+| Ortam değişkeni | 36 (`.env.example`; Telegram'ın dördü 4 Aralık 2026'da kalktı) |
+| Zamanlanmış iş | 10 uç `app/api/cron/*`: günlük senkron, alarmlar, bilanço hatırlatması, haberler + çeviri, pazar özeti postası, olasılıklar, risk, Günün Grafiği yedeği, cuma portföy özeti, bölünme düzeltmesi (Telegram 4 Aralık 2026'da kalktı). Saatleri tek yerde: `deploy/cron-install.sh` |
 | claude.ai rutini | 8 adet, elle kurulu: 6 içerik (günlük, haftalık, Mercek, bilanço, teknik, Günün Grafiği) + Görev Kontrolü + Haftalık Kalite Denetimi. Canlı kopya, cron ve model `docs/claude-rutinler.md`te; sayım `list_triggers` (`recurring: true`) |
 | Rutin kuralları | `content/kurallar/{ortak,mercek,bilanco,gunluk,haftalik}.md`, `/api/kurallar` ile her koşuda okunur — değişiklik yeniden yapıştırma istemez |
 
@@ -185,12 +185,12 @@ Sıra öncelikli değil, hepsinin bilinçli olarak beklediği yerler.
       Sitenin yedeği (`/api/cron/grafik`) ilk dağıtımdan sonraki 11:45 UTC
       koşusunda 6 Kasım'ı şablonla doldurur; yorumlu hâli için rutini
       `date: 2026-11-06` ile bir kez elle çalıştırmak yeter.
-- [ ] **Telegram kanalı kurulmadı.** BotFather'da bot aç, kanala yönetici
-      yap; `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHANNEL_ID` (isteğe bağlı
-      `TELEGRAM_CHANNEL_ID_EN`) ve `NEXT_PUBLIC_TELEGRAM_URL` GitHub
-      ortamına ve sunucuya (Sync App Env). Değişkenler yokken gönderici uyur,
-      sitede kanal bağlantısı basılmaz. Crontab satırı `deploy/cron-install.sh`
-      ile ikinci dağıtımda iner.
+- [x] **Telegram kanalı KALDIRILDI (4 Aralık 2026, sahibinin kararı).** Kod,
+      cron satırı (sunucudan `cron-install.sh` siler), site bağlantıları ve
+      dört ortam değişkeni gitti. `telegram_posts` tablosu DURUYOR: silmek
+      veri silen migration, sahibine sorulur. GitHub'daki
+      `TELEGRAM_BOT_TOKEN` secret'ı ve `TELEGRAM_CHANNEL_ID*`,
+      `NEXT_PUBLIC_TELEGRAM_URL` değişkenleri tanımlıysa elle silinebilir.
 - [ ] **Mercek arşivinde ~38 yazı (iki dilde ~76 `bar` bloğu) yön taşımayan
       büyüklüğü yeşil çiziyor.** 24 Ekim'den beri `::: bar notr` kipi var;
       bu bloklara bayrak panelden ya da bir kerelik rutinle eklenmeli.

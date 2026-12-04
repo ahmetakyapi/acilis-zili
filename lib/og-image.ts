@@ -12,8 +12,8 @@ import { SITE_URL } from "./site";
  * `og:image` etiketini okuyamaz, o yüzden aynı hesap burada. Aynı adresi
  * ürettiğini `tests/og-image.test.ts` Next'in kendi fonksiyonuyla
  * karşılaştırır: Next kuralı değiştirirse test düşer, künyeye ölü adres
- * çıkmaz. (`lib/telegram-data.ts` → `ogImageOf` aynı adresi sayfanın
- * HTML'inden okuyor; orada bir ağ turu var, burada yok.)
+ * çıkmaz. (4 Aralık 2026'ya dek Telegram göndericisi aynı adresi sayfanın
+ * HTML'inden okuyordu; kanal kaldırıldı.)
  *
  * Adres ÖNEKSİZ: sayfanın `og:image`i de öyle (gerekçe lib/og.tsx — kart
  * rotaları dili adresten alamıyor). İkisi aynı dosyayı gösterir.

@@ -71,7 +71,10 @@ sembolünü aç.
 
 Senaryo eksikse ilgili modüle EKLE (tabloya da yaz). Eksik sorguyu
 `MOCK_SQL_LOG=<dosya>` bulur: her sorgu, dönen satır sayısı ve tanınmayan
-koşul (`[?]`) yazılır. Bilinmeyen tablo boş döner.
+koşul (`[?]`) yazılır. Bilinmeyen tablo boş döner. İstek başına sorgu
+sayısı da bununla ölçülür (`grep -c '^  -> '` önce/sonra; 4 Aralık 2026,
+Neon kotası). `MOCK_DB_402=1` Neon'un kota yanıtını (HTTP 402) taklit eder:
+sayfa 500 vermemeli, `/api/health` `reason: "quota"` demeli.
 
 ### Sabit Saat
 

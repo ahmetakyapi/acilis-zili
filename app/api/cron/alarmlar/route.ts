@@ -30,6 +30,9 @@ import {
 import { logNotifyFailure, notifyUserReport, type NotifyReport } from "@/lib/notifications";
 import { withReason, type AlertReason } from "@/lib/alert-reason";
 import { loadAlertReasons } from "@/lib/alert-reason-load";
+import { memoShared } from "@/lib/shared-memo";
+import { classifyDbError, isDbUnavailable } from "@/lib/db-errors";
+import { dbBlock } from "@/lib/db-monitor";
 
 /**
  * Alarm taraması — `deploy/cron-alerts.sh` seans boyunca beş dakikada bir
@@ -89,6 +92,27 @@ export const maxDuration = 60;
 const SWEEP_WORKERS = 6;
 const SWEEP_BUDGET_MS = 50_000;
 
+/**
+ * BEKLEYEN ALARM LİSTESİ SÜREÇ NOTUNDA (4 Aralık 2026 — Neon kotası ayın
+ * 4'ünde bitti). Seans içinde (ET 04:00–20:00, hafta içi günde 16 saat)
+ * tarama beş dakikada bir iki listeyi baştan okuyordu: günde ~384 sorgu ve
+ * seans boyunca uyumayan bir işlem birimi. Liste ancak bir YAZMAYLA değişir
+ * (alarm kurma/silme/yeniden kurma, tetik — app/actions/alerts.ts,
+ * lib/alert-settle.ts, bu uç); `lib/db.ts` her yazmanın tablosunu nota
+ * bildirdiği için o tabloya yazılınca not kendiliğinden düşer
+ * (lib/shared-memo.ts). Hesap silmenin CASCADE'i bildirilmez: silinmiş
+ * alarm notta kalırsa tetik yazması (`id` + `triggeredAt IS NULL`) satır
+ * döndürmez ve bildirim gitmez — zararsız. Tavan bir saat (bu süreçte
+ * görünmeyen yazar için). Notta `Date` korunur (`unstable_cache` metne
+ * çevirirdi; `alertPhase` `createdAt` ile karşılaştırıyor).
+ */
+const PENDING_TTL_MS = 3_600_000;
+
+/** Veritabanı yokken (kota, bağlantı) tarama hızlı ve sessiz döner — betik saatte bir satır yazar. */
+function dbUnavailable(kind: string) {
+  return NextResponse.json({ skipped: "db-unavailable", reason: kind });
+}
+
 export async function GET(request: Request) {
   const auth = checkBearer(request, process.env.CRON_SECRET);
   if (!auth.ok) {
@@ -103,12 +127,19 @@ export async function GET(request: Request) {
   const finish = async (body: Record<string, unknown>) =>
     NextResponse.json({ ...body, ...(await retryNotifications(now)) });
 
+  /* KESİCİ AÇIKSA HİÇBİR ŞEY DENENMEZ (4 Aralık 2026): 402 / bağlantı
+     hatasından sonra kesici (lib/db-monitor.ts) sorguları zaten anında
+     düşürüyor; tekrar turu da veritabanı ister. 200 + `skipped`: betik
+     (deploy/cron-alerts.sh) saatte bir uyarı yazar, beş dakikada bir değil. */
+  const blocked = dbBlock(now.getTime());
+  if (blocked) return dbUnavailable(blocked.kind);
+
   const status = await getStatus();
   if (status.session === "closed") return finish({ skipped: "closed" });
 
   let pending: PendingAlert[];
   try {
-    const rows = await db
+    const rows = await memoShared("alert-sweep:price", { ttlMs: PENDING_TTL_MS, tables: ["price_alerts"] }, () => db
       .select({
         id: priceAlerts.id,
         userId: priceAlerts.userId,
@@ -119,7 +150,7 @@ export async function GET(request: Request) {
         triggeredAt: priceAlerts.triggeredAt,
       })
       .from(priceAlerts)
-      .where(isNull(priceAlerts.triggeredAt));
+      .where(isNull(priceAlerts.triggeredAt)));
     pending = rows.flatMap(({ createdAt, triggeredAt, ...row }) =>
       alertPhase({ createdAt, triggeredAt }, now) === "armed" &&
       isDirection(row.direction) &&
@@ -131,6 +162,7 @@ export async function GET(request: Request) {
     /* Veritabanı düştü (tablo 0026'dan beri var). 200 dönerken bu koşum
        "tetik yok" ile ayırt edilemiyordu ve günlüğe hiçbir şey düşmüyordu;
        503 ile cron-alerts.sh hata yolundan yazar (16 Ekim). */
+    if (isDbUnavailable(error)) return dbUnavailable(classifyDbError(error) ?? "connection");
     console.error("[alarm] bekleyen alarmlar okunamadı", error);
     return NextResponse.json({ error: "db" }, { status: 503 });
   }
@@ -139,7 +171,7 @@ export async function GET(request: Request) {
      alarmlarından sonra geldi ve yokluğu fiyat taramasını durdurmamalı. */
   let pendingPct: PendingPercentAlert[] = [];
   try {
-    const rows = await db
+    const rows = await memoShared("alert-sweep:percent", { ttlMs: PENDING_TTL_MS, tables: ["percent_alerts"] }, () => db
       .select({
         id: percentAlerts.id,
         userId: percentAlerts.userId,
@@ -150,7 +182,7 @@ export async function GET(request: Request) {
         triggeredAt: percentAlerts.triggeredAt,
       })
       .from(percentAlerts)
-      .where(isNull(percentAlerts.triggeredAt));
+      .where(isNull(percentAlerts.triggeredAt)));
     /* Uyuyan alarm (createdAt ileride) burada elenir — gerekçe başlıkta. */
     pendingPct = rows.flatMap(({ createdAt, triggeredAt, ...row }) =>
       alertPhase({ createdAt, triggeredAt }, now) === "armed" &&
@@ -160,7 +192,7 @@ export async function GET(request: Request) {
         : [],
     );
   } catch (error) {
-    console.error("[alarm] yüzde alarmları okunamadı", error);
+    if (!isDbUnavailable(error)) console.error("[alarm] yüzde alarmları okunamadı", error);
     pendingPct = [];
   }
 
@@ -174,10 +206,15 @@ export async function GET(request: Request) {
      aynı sayı aynı kaynaktan. Sorgu düşerse hepsi tek grupta (eski hâl). */
   let known = new Set<string>();
   try {
-    const rows = await db
+    /* Süreç notunda (4 Aralık 2026): aynı alarm kümesi seans boyunca her
+       taramada aynı evren sorgusunu atıyordu. `symbols` tablosuna yazılınca
+       düşer (lib/shared-memo.ts); evrene yeni giren sembol en geç o yazmada
+       görülür, tavan 6 saat. */
+    const sorted = [...symbols].sort();
+    const rows = await memoShared(`alert-sweep:known:${sorted.join(",")}`, { ttlMs: 6 * 3_600_000, tables: ["symbols"] }, () => db
       .select({ symbol: symbolsTable.symbol })
       .from(symbolsTable)
-      .where(inArray(symbolsTable.symbol, symbols));
+      .where(inArray(symbolsTable.symbol, sorted)));
     known = new Set(rows.map((row) => row.symbol));
   } catch {
     /* evren tablosu okunamadı — tek grup */

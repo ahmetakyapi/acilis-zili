@@ -2,6 +2,8 @@ import { cache } from "react";
 import { and, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { memoShared } from "@/lib/shared-memo";
+import { isDbUnavailable } from "@/lib/db-errors";
 import { getStatus } from "@/lib/data";
 import { addEtDays, todayEt, type MarketStatus } from "@/lib/market-hours";
 import { getChartBarsMulti, getLiveQuotes, getQuotes } from "@/lib/providers";
@@ -35,6 +37,8 @@ import { firstEditionSymbols, indexNowUrls, notifyIndexNow } from "@/lib/indexno
  */
 
 function yutuldu(kaynak: string, error: unknown): void {
+  /* Veritabanına ulaşılamıyorsa satır yok — gerekçe lib/data.ts → yutuldu (4 Aralık 2026). */
+  if (isDbUnavailable(error)) return;
   const mesaj = error instanceof Error ? error.message : String(error);
   console.error(`[teknik] ${kaynak} okunamadı: ${mesaj}`);
 }
@@ -653,6 +657,19 @@ export const getTechnicalBoard = cache(async function getTechnicalBoard(): Promi
 > {
   try {
     const today = todayEt();
+    /* SÜREÇ NOTU (4 Aralık 2026 — Neon kotası): ana sayfa ve teknik
+       sayfa her çizimde iki sorgu atıyordu. Anahtar günü taşır (pencere
+       güne bağlı); yeni yayın (`/api/teknik` → tek upsert) `lib/db.ts`
+       üzerinden notu düşürür, tavan 30 dk (lib/shared-memo.ts). */
+    return await memoShared(`technical-board:${today}`, { ttlMs: 30 * 60_000, tables: ["technical_analyses"] }, () => loadTechnicalBoard(today));
+  } catch (error) {
+    yutuldu("getTechnicalBoard", error);
+    return [];
+  }
+});
+
+async function loadTechnicalBoard(today: string): Promise<TechnicalBoardEntry[]> {
+  {
     const since = addEtDays(today, -PREVIOUS_LOOKBACK_DAYS);
     const fresh = addEtDays(today, -BOARD_WINDOW_DAYS);
     const index: EditionRef[] = await db
@@ -695,11 +712,8 @@ export const getTechnicalBoard = cache(async function getTechnicalBoard(): Promi
       const row = rowOf.get(symbol);
       return row ? [{ row, previousStance: heads.get(symbol)?.previous ?? null }] : [];
     });
-  } catch (error) {
-    yutuldu("getTechnicalBoard", error);
-    return [];
   }
-});
+}
 
 /**
  * Daha önce EN AZ BİR KEZ yayımlanmış semboller.
