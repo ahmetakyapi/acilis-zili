@@ -255,7 +255,11 @@ Bu aktarım analiz özelliğini veya veritabanı migration'ını yayınlamaz.
 ## Neon Kotası Doldu
 
 4 Aralık 2026, 09:40 UTC: Neon her isteğe `HTTP 402 — "Your account or
-project has exceeded the quota"` döndü. Ücretsiz planda işlem birimi
+project has exceeded the quota"` döndü. **Düzeltme (aynı gün):** dolan kota
+aylık ağ aktarımıydı (egress 5 GB, sıfırlanma 1 Ocak 2027), işlem süresi
+değil; ana veritabanı VPS'e taşındı — § "Veritabanı: VPS Postgres + Neon
+Yedek". Aşağıdaki işlem birimi notları Neon'a dönülürse yine geçerli.
+Ücretsiz planda işlem birimi
 (compute) süresi aylık kotalı ve birim ~5 dakika boşta kalınca uyuyor
 (scale to zero); her sorgu onu uyandırıp en az 5 dakika ayakta tutuyor.
 Beş dakikadan sık gelen sorgu birimi HİÇ uyutmaz: ay 730 saat.
@@ -300,6 +304,101 @@ sonra bir kez yoklar.
   dakikada bir?" Ölç: sahte sağlayıcıyla `MOCK_SQL_LOG`, kota taklidi
   `MOCK_DB_402=1` (`.claude/skills/olcum/SKILL.md`).
 
+## Veritabanı: VPS Postgres + Neon Yedek
+
+4 Aralık 2026 kararı (sahibin onayı). **Kök neden düzeltmesi:** dolan kota
+işlem süresi değil, Neon ücretsiz planının **aylık ağ aktarımı (egress) 5
+GB**'ı; sıfırlanma **1 Ocak 2027 00:00 UTC**. Belirleyici olan sorgu SAYISI
+kadar okunan VERİ HACMİ: büyük metin sütunları (yazı gövdeleri, analiz ve
+bülten metinleri, `stories.body_md`), `quotes_cache`in toplu okumaları,
+`select *` ile çekilen geniş satırlar her çizimde Neon'dan VPS'e taşınıyordu.
+Yerel veritabanında aktarım kotası yok; Neon'a yedek YAZMAK ingress'tir.
+
+**Mimari.**
+- Ana veritabanı VPS'te Postgres 16 (yalnız `127.0.0.1:5432`), rol ve
+  veritabanı `acilis` / `acilis_zili`. Uygulama sürücüyü adresten seçer
+  (`lib/db-driver.ts`): `*.neon.tech` → Neon HTTP, değilse node-postgres
+  havuzu (süreç başına 6 bağlantı, `statement_timeout` 25 sn). Toplu yazmalar
+  `runBatch` / `runStatements` (`lib/db.ts`): Neon'da HTTP batch'i, yerelde
+  `BEGIN…COMMIT`; bekçi deyimi düşerse ikisinde de hepsi geri sarılır.
+- Ortam (`/etc/acilis-zili.env`): `DATABASE_URL` (etkin), `DATABASE_URL_LOCAL`
+  (yerel; setup yazar), `NEON_BACKUP_URL` (eski Neon adresi = yedek hedefi),
+  `DB_READ_ONLY` (yalnız arıza geçişinde).
+- Betikler `deploy/`: `db-common.sh` (ortak), `postgres-setup.sh`,
+  `db-switch.sh`, `db-backup.sh`, `db-status.sh`, `db-admin.sh`,
+  `db-merge-from-neon.sh` + `db_merge.py`. Hepsi GitHub Actions →
+  **Database** iş akışından (`.github/workflows/database.yml`), betik o
+  commit'ten stdin ile; adres hiçbir çıktıya yazılmaz.
+
+**Kurulum sırası (Database iş akışı modları).**
+1. Bu değişikliği içeren commit `main`e → Deploy yeşil (canlı sürümde `pg`
+   paketi olmalı; setup yoksa durur).
+2. `setup` — Postgres kurulur ve ayarlanır (`max_connections` 40,
+   `shared_buffers` RAM/8), rol + veritabanı (parola `openssl rand`),
+   migration'ların hepsi + tohum (tatiller, takvim, semboller, makro seri
+   tanımları, tek tohum yazısı), ardından `DATABASE_URL` yerele çevrilir,
+   eski Neon adresi `NEON_BACKUP_URL` olur, uygulama mavi-yeşil yeniden
+   başlar; `/api/health` veritabanını sağlıklı görmezse ortam geri alınır.
+   Ayrıca Neon 17 ise dökebilmek için PGDG'den `postgresql-client-17`.
+3. `create-admin` — sahibin hesabı yönetici olarak açılır. Ad ve adres
+   GitHub **secret**'ları `OWNER_USERNAME`, `OWNER_EMAIL` (girdi değil:
+   Actions günlükleri herkese açık). Parola rastgele, hiçbir yerde yok;
+   sahip "Şifremi Unuttum" ile belirler. E-posta anahtarı (Resend/Brevo)
+   yoksa o akış sayfada basılmaz: betik tek kullanımlık 30 dakikalık
+   bağlantıyı YALNIZ `/srv/acilis-zili/shared/db/owner-reset-link.txt`
+   dosyasına (0600) yazar — `sudo cat … && sudo rm …`. Kaçırılırsa
+   `owner-reset-link`. Var olan bir hesabı yükseltmek: `promote-admin`.
+4. `status` — etkin veritabanı, boyut, son yedek, Neon erişimi.
+
+Hesaplar ve geçmiş içerik 1 Ocak'a dek YOK (sahibin kararı: "1 Ocak'a kadar
+geçmiş veri olmasın; yeni yazılar buradan okunsun"). Rutinler yazmaya devam
+eder, yazılar yerel veritabanına düşer. Sembol kataloğunun geniş hâli ve
+sağlayıcı önbellekleri cron'larla dolar.
+
+**Günlük yedek.** `deploy/db-backup.sh` (cron 03:17 UTC; pazar 04:07
+`verify`): yerel `pg_dump -Fc` → `shared/db-backups/` (son 7 dosya ve
+`BACKUP_MAX_MB` 3072 tavanı; boş alan 2 GB altındaysa yedek alınmaz, uyarı).
+Ardından Neon'a `pg_restore --clean --if-exists --single-transaction`.
+**Neon'a yazım 1 Ocak birleştirmesinden ÖNCE KAPALI** (`shared/db/neon-merged`
+işareti yoksa): `--clean` Neon'daki dört aylık geçmişi boş yerel kopyayla
+ezerdi. Neon 402/erişilemezse yerel yedek yine alınır, uyarı günde bir kez
+`journalctl -t acilis-db`. Elle: `backup-now`.
+
+**1 Ocak 2027: geçmişi birleştir.** `merge-neon` (kuru koşu) → çıktıdaki
+tablo raporunu oku (yerel_once, neon, eslesen, eklenen, atlanan) →
+`merge-neon` + `apply`. Kural: yerel kazanır (benzersiz anahtarı tutan
+Neon satırı aktarılmaz), kullanıcı kullanıcı adı ya da e-postayla eşlenir ve
+ona bağlı her satır (portföy, listeler, alarmlar, bildirimler…) yerel
+kimliğe bağlanır; aynı adlı takip listesi yereliyle birleşir. Önce otomatik
+yerel yedek (`…-birlesme-oncesi.dump`). Neon hâlâ 402 verirse iş "kotada"
+deyip yeşil biter. Döküm 12 saat yeniden kullanılır (Neon'dan iki kez
+okunmaz). Bittiğinde gece yedeği Neon'a da yazmaya başlar.
+
+**Arıza ve geri dönüş.**
+- Yerel Postgres ya da disk çöktü: `switch-neon` (`read_only` işaretli —
+  önerilen). Neon en çok bir günlük yedektir; salt okunur kipte yazma
+  eylemleri "kaydedilemedi" der, cron uçları `{"skipped":"read-only"}`
+  döner. Dönüş: `switch-local`. Yazılabilir Neon'da yazılanlar yerele
+  dönüşte kaybolur.
+- Yedekten geri yükleme (yerel): `sudo -u acilis pg_restore --clean
+  --if-exists --no-owner -d acilis_zili /srv/acilis-zili/shared/db-backups/<dosya>`
+  (önce `switch-neon` ya da bakım).
+- Kesici ve sayaç iki sürücüde aynı (`/api/health` → `usage.db`, `driver`
+  alanı); yerelde bağlantı hatası (ECONNREFUSED, 57P01, 53300…) kesiciyi
+  30 sn açar, 402 yalnız Neon'da.
+
+**Disk.** Veritabanı ve yedekler derlemeyle aynı diskte. `disk-guard.sh`
+yalnız önbellekleri siler; Postgres veri dizinine ve `shared/db-backups`a
+hiçbir kademe dokunmaz, yer yetmezse ikisinin boyutunu basar. Postgres
+diski dolunca yazamaz: `status` ve `df -h /var/lib/postgresql` izle.
+
+**Riskler.** pg_dump sürüm uyumu (Neon 17 ise PGDG istemcisi şart —
+setup kurar, kuramazsa uyarır); mavi-yeşil geçişte iki süreç × 6 bağlantı +
+betikler `max_connections` 40'ın altında; Postgres + iki Node süreci + derleme
+aynı bellekte (`shared_buffers` bilerek küçük); Neon ücretsiz depolama
+tavanı (0,5 GB) birleştirilmiş kopyayı taşımayabilir — aktarım düşerse
+işlem geri sarılır, uyarı günlükte.
+
 ## Sorun giderme
 
 | Belirti | Bakılacak yer |
@@ -313,6 +412,7 @@ sonra bir kez yoklar.
 | Cron 401 her gün | ortam dosyasında `$` veya `` ` `` içeren bir sır var ve iki tüketici (systemd, bash `source`) farklı okuyor — `bootstrap.sh`'taki `normalize_env` bunu artık kaçışlıyor; eski bir sürümdeyse güncelle |
 | Cron 3 saat erken/geç | sunucunun saat dilimi UTC değil (Ubuntu cron'u `CRON_TZ`yi yok sayar; `update.sh` her sürümde uyarı basar) — `sudo timedatectl set-timezone Etc/UTC && sudo systemctl restart cron` |
 | Sayfalar yavaş | Neon bölgesi uzak (§ 0) — `journalctl` değil, sorgu turunu ölç |
-| `/api/health` 503, `reason: "quota"`; her sorgu 402 | Neon'un aylık işlem kotası doldu — § "Neon Kotası Doldu" |
+| `/api/health` 503, `reason: "quota"`; her sorgu 402 | Neon'un aylık kotası (aktarım) doldu — § "Neon Kotası Doldu"; ana veritabanı artık yerel: § "Veritabanı: VPS Postgres + Neon Yedek" |
+| `/api/health` 503, `reason: "connection"`, etkin veritabanı yerel | `systemctl status postgresql@16-main`, `df -h /var/lib/postgresql`; geçici çözüm Database → `switch-neon` (salt okunur) |
 | `update.sh` "AYAĞA KALKMADI" diyip geri alıyor | `journalctl -u acilis-zili -n 40` çıktısı zaten basılıyor, oradan devam et |
 | Disk doluyor / deploy "YER YETMİYOR" ya da "No space left on device" | Derlemeden önce `deploy/disk-guard.sh` Turbopack önbelleklerini, ortak `fetch-cache`in 100 KB üstü kayıtlarını, npm önbelleğini ve son çare üç günden eski önbellek kayıtlarını siler (6 Kasım 2026; o gün `fetch-cache` 34 GB'tı); yine de yer yoksa iş derlemeye girmeden en büyük dizinleri basar. `du -sh /srv/acilis-zili/releases/* /srv/acilis-zili/shared/*` — yalnızca canlıya çıkmış son 2 sürüm kalmalı; kalmıyorsa `update.sh`'ın budama adımını kontrol et. Ortak önbellek büyüyorsa crontab'da `fetch-cache` budama satırı var mı bak (`deploy/cron-install.sh`). Sürümler dışında büyüyen yer için `sudo du -xh / --max-depth=2 \| sort -rh \| head` (günlükler: `journalctl --vacuum-size=200M`) |

@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
-import { db } from "@/lib/db";
+import { db, runBatch } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin";
 import { aiAnalysisAccess, aiAnalysisAudit, users } from "@/lib/schema";
 
@@ -22,11 +22,11 @@ export async function setAnalysisAccess(_state: AccessState, form: FormData): Pr
     if (!unlimited && !quota.success) return { ok: false, message: "Günlük kota 1–1000 arasında olmalı." };
     const dailyLimit = unlimited ? null : quota.data!;
     // Yetki ve denetim kaydı aynı veritabanı işlemi içinde değişir.
-    await db.batch([
-      db.insert(aiAnalysisAccess).values({ userId, enabled, dailyLimit, updatedBy: admin.userId }).onConflictDoUpdate({
+    await runBatch((q) => [
+      q.insert(aiAnalysisAccess).values({ userId, enabled, dailyLimit, updatedBy: admin.userId }).onConflictDoUpdate({
         target: aiAnalysisAccess.userId, set: { enabled, dailyLimit, updatedBy: admin.userId, updatedAt: new Date() },
       }),
-      db.insert(aiAnalysisAudit).values({ userId, adminId: admin.userId, enabled, dailyLimit }),
+      q.insert(aiAnalysisAudit).values({ userId, adminId: admin.userId, enabled, dailyLimit }),
     ]);
     revalidatePath("/admin/ai");
     return { ok: true, message: `${user.username} için analiz erişimi güncellendi.` };

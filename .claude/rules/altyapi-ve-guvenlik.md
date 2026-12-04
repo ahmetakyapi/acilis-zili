@@ -45,6 +45,17 @@ paths:
     `check` → `apply` koşar ve `docs/ROUTEMAP.md`'deki sayıyı günceller.
   - **Veri değiştiren/silen** (`DROP`, `RENAME`, tip değişikliği, `NOT NULL`
     ekleme, `UPDATE`): uygulamadan önce sahibine sor.
+- **Ana veritabanı VPS'te yerel Postgres; Neon günlük yedek** (4 Aralık
+  2026, Neon egress kotası doldu — sahibinin kararı). Sürücü adresten seçilir
+  (`lib/db-driver.ts`); `db.batch` YOK, toplu yazma `runBatch`/`runStatements`
+  (`lib/db.ts`). Yeni kod `neon()` ya da `@neondatabase/serverless`'ı
+  doğrudan çağırmaz (betikler `deploy/db-query.mjs`). Veritabanı işleri
+  GitHub Actions → "Database" (`database.yml`): `status`, `setup`,
+  `create-admin`, `switch-*`, `backup-now`, `merge-neon` (önce kuru koşu;
+  1 Ocak 2027'de geçmiş veri birleştirilir). Neon'a yedek
+  `shared/db/neon-merged` işaretinden önce yazılmaz. Arıza geçişi
+  `switch-neon` salt okunur (`DB_READ_ONLY=1`). Veritabanı adresi hiçbir
+  çıktıya ya da argv'ye düşmez (`az_with_url`).
 - **`/gomulu/*` her yerden çerçevelenebilen TEK yol**; geri kalanı
   `X-Frame-Options: DENY` + `frame-ancestors 'none'` (`next.config.ts`).
   Tek dar istisna yönetimin cihaz önizlemesi: `?onizleme=1` yalnız AYNI

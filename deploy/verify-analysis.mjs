@@ -1,7 +1,7 @@
 /** Run on the VPS after loading /etc/acilis-zili.env; no credentials leave this process. */
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { neon } from "@neondatabase/serverless";
+import { connectSql } from "./db-query.mjs";
 import { encode } from "next-auth/jwt";
 
 let phase = "configuration";
@@ -19,8 +19,10 @@ try {
   const base = "http://127.0.0.1:3000";
   const headers = { host: site.host, "x-forwarded-host": site.host, "x-forwarded-proto": site.protocol.slice(0, -1) };
   phase = "owner lookup";
-  const sql = neon(process.env.DATABASE_URL);
+  // Neon ya da yerel Postgres — adrese göre (deploy/db-query.mjs, 4 Aralık 2026).
+  const sql = await connectSql(process.env.DATABASE_URL);
   const [owner] = await sql`select id, username, role from users where username=${"ahmetakyapi"} and role=${"admin"}`;
+  await sql.end();
   assert(owner);
   // Auth.js cookie prefix depends on the proxy URL configuration; both use their own salt.
   const cookies = await Promise.all(["authjs.session-token", "__Secure-authjs.session-token"].map(async name => {

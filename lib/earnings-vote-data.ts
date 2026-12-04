@@ -1,7 +1,7 @@
 import "server-only";
 
 import { and, eq, gte, inArray, lte, sql } from "drizzle-orm";
-import { db } from "@/lib/db";
+import { db, runBatch, type Database } from "@/lib/db";
 import { guncelBilanco } from "@/lib/data";
 import { addEtDays } from "@/lib/market-hours";
 import { earningsCalendar, earningsVotes, type EarningsRow } from "@/lib/schema";
@@ -137,16 +137,17 @@ export async function writeVote(input: {
     .from(earningsVotes)
     .where(and(eq(earningsVotes.userId, input.userId), eq(earningsVotes.symbol, input.symbol)));
   const stale = staleVotePeriods(own, input.period, input.reportDate);
-  const upsert = db
-    .insert(earningsVotes)
-    .values({ ...input, createdAt: now, updatedAt: now })
-    .onConflictDoUpdate({
-      target: [earningsVotes.userId, earningsVotes.symbol, earningsVotes.period],
-      set: { choice: input.choice, reportDate: input.reportDate, updatedAt: now },
-    });
+  const upsert = (q: Database) =>
+    q
+      .insert(earningsVotes)
+      .values({ ...input, createdAt: now, updatedAt: now })
+      .onConflictDoUpdate({
+        target: [earningsVotes.userId, earningsVotes.symbol, earningsVotes.period],
+        set: { choice: input.choice, reportDate: input.reportDate, updatedAt: now },
+      });
   if (stale.length > 0) {
-    await db.batch([
-      db
+    await runBatch((q) => [
+      q
         .delete(earningsVotes)
         .where(
           and(
@@ -155,10 +156,10 @@ export async function writeVote(input: {
             inArray(earningsVotes.period, stale),
           ),
         ),
-      upsert,
+      upsert(q),
     ]);
   } else {
-    await upsert;
+    await upsert(db);
   }
   /* Dağılım okumadakiyle AYNI birleştirmeyle (`boardFor`): ekrana dönen
      sayı, sayfa tazelenince görünecek sayıyla aynı. */

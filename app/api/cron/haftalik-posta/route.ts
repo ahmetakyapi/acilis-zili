@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { and, eq, like } from "drizzle-orm";
-import { checkBearer } from "@/lib/api-auth";
+import { checkBearer, cronReadOnlySkip } from "@/lib/api-auth";
 import { db } from "@/lib/db";
 import { emailConfigured } from "@/lib/email";
 import { dailyBudget, enrollWeeklyDefault, sendNotificationEmail, weeklyRecipients } from "@/lib/email-notify";
@@ -82,6 +82,8 @@ let running = false;
 export async function GET(request: Request) {
   const auth = checkBearer(request, process.env.CRON_SECRET);
   if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
+  const readOnly = cronReadOnlySkip();
+  if (readOnly) return NextResponse.json(readOnly);
   if (running) return NextResponse.json({ skipped: "running" });
   running = true;
   try {

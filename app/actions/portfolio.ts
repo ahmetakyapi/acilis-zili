@@ -6,7 +6,7 @@ import { markSplitsReflected } from "@/lib/portfolio-split-apply";
 import { z } from "zod";
 import { auth } from "@/auth";
 import { getStatus } from "@/lib/data";
-import { db } from "@/lib/db";
+import { db, runBatch, runStatements } from "@/lib/db";
 import { isIsoDate, TCMB_MIN_DATE } from "@/lib/fx";
 import { etParts, isSessionTrade } from "@/lib/market-hours";
 import { MAX_POSITIONS } from "@/lib/portfolio-data";
@@ -170,10 +170,10 @@ const toRow = (userId: string, input: PositionFields) => ({
  * tavanı". Satırlar ya hep ya hiç yazılır.
  */
 async function insertWithinCap(userId: string, rows: PositionValues[]): Promise<InsertOutcome> {
-  const [, counted, inserted] = await db.batch([
-    db.execute(positionLockSql(userId)),
-    db.execute(positionCountSql(userId)),
-    db.execute(insertPositionsSql(userId, rows, MAX_POSITIONS)),
+  const [, counted, inserted] = await runStatements([
+    positionLockSql(userId),
+    positionCountSql(userId),
+    insertPositionsSql(userId, rows, MAX_POSITIONS),
   ]);
   return insertOutcome(
     rowsOf(inserted).map((row) => String(row.id)),
@@ -572,9 +572,8 @@ export async function sellPositionAction(
       plan.steps.map((step) => ({ lotId: step.lot.id, take: step.take, exhausted: step.exhausted })),
       new Map(lots.map((row) => [row.id, row.quantity])),
     );
-    const [first, ...rest] = saleStatements(context, steps).map((statement) => db.execute(statement));
     try {
-      await db.batch([first!, ...rest]);
+      await runStatements(saleStatements(context, steps));
     } catch (error) {
       if (!isSaleGuardError(error)) throw error;
       /* Bekçi durdurdu: plan kurulduktan sonra parti başka bir sekmeden
@@ -643,10 +642,10 @@ export async function undoSaleAction(saleId: string): Promise<PortfolioActionSta
        Eşzamanlı satışlar korunuyor, çifte geri alma etkisiz kalıyor. */
     const ofSale = and(eq(portfolioSales.saleId, saleId), eq(portfolioSales.userId, userId));
     const saleStillThere = exists(db.select({ one: sql`1` }).from(portfolioSales).where(ofSale));
-    await db.batch([
-      db.select({ id: portfolioSales.id }).from(portfolioSales).where(ofSale).for("update"),
+    await runBatch((q) => [
+      q.select({ id: portfolioSales.id }).from(portfolioSales).where(ofSale).for("update"),
       ...plan.restore.map(({ lotId, quantity }) =>
-        db
+        q
           .update(portfolioPositions)
           .set({ quantity: sql`${portfolioPositions.quantity} + ${String(quantity)}::numeric` })
           .where(and(eq(portfolioPositions.id, lotId), eq(portfolioPositions.userId, userId), saleStillThere)),
@@ -654,8 +653,8 @@ export async function undoSaleAction(saleId: string): Promise<PortfolioActionSta
       /* Sütun sırası tablonunki (drizzle'ın insert-select şartı); kimlik
          ve zaman şemadaki varsayılanların aynısı. */
       ...plan.reopen.map(({ row: part }) =>
-        db.insert(portfolioPositions).select(
-          db
+        q.insert(portfolioPositions).select(
+          q
             .select({
               id: sql<string>`gen_random_uuid()`.as("id"),
               userId: portfolioSales.userId,
@@ -670,7 +669,7 @@ export async function undoSaleAction(saleId: string): Promise<PortfolioActionSta
             .where(and(eq(portfolioSales.id, part.id), eq(portfolioSales.userId, userId))),
         ),
       ),
-      db.delete(portfolioSales).where(ofSale),
+      q.delete(portfolioSales).where(ofSale),
     ]);
   } catch {
     return { status: "error", error: "failed" };
@@ -697,7 +696,8 @@ export async function undoSaleAction(saleId: string): Promise<PortfolioActionSta
    eylemleri CSRF koruması; `serverActions.allowedOrigins` boş). Ayrı bir
    API ucu açılmadı, ikinci bir köken kuralı yazmak gerekmedi.
 
-   TEK İŞLEM. Bütün deyimler tek `db.batch` (Neon'da tek işlem); sıra ve
+   TEK İŞLEM. Bütün deyimler tek `db.batch` (Neon'da tek işlem; 4 Aralık
+   2026'dan beri `runStatements`, yerel Postgres'te BEGIN…COMMIT); sıra ve
    bekçiler `lib/portfolio-write.ts` → "Toplu güncelleme". Adet > 0
    kısıtı (`portfolio_positions_quantity_positive`) planın kendisinde
    korunur: eklenen her parti `MIN_QUANTITY` üstünde, satış partiyi sıfıra
@@ -779,10 +779,9 @@ export async function bulkUpdatePositionsAction(input: {
       lotCountGuardSql(userId, plan.finalCount),
     ];
     const insertIndex = plan.inserts.length > 0 ? statements.length - 2 : -1;
-    const [first, ...rest] = statements.map((statement) => db.execute(statement));
     let results: unknown[];
     try {
-      results = await db.batch([first!, ...rest]);
+      results = await runStatements(statements);
     } catch (error) {
       /* Bekçilerden biri durdurdu: arada portföy değişti ya da tavan
          doldu. Hiçbir şey yazılmadı; okur farkı yeniden görmeli. */

@@ -10,7 +10,8 @@ import { after } from "next/server";
 import { z } from "zod";
 import { DB_UNAVAILABLE, auth, forgetPasswordFingerprint, signIn, signOut } from "@/auth";
 import { db } from "@/lib/db";
-import { passwordResets, users, watchlists } from "@/lib/schema";
+import { createAccountSql } from "@/lib/account-create";
+import { passwordResets, users } from "@/lib/schema";
 import { emailConfigured, sendEmail } from "@/lib/email";
 import { RESET_KIND, claimSend, releaseSend } from "@/lib/email-notify";
 import { hashResetToken, issueResetToken, resetEmail, resetTokenOwner } from "@/lib/password-reset";
@@ -238,20 +239,10 @@ export async function signUpAction(
      neon-http sürücüsü etkileşimli işlem (transaction) açmıyor: her sorgu
      ayrı bir HTTP isteği. Postgres'te tek ifade zaten atomiktir, o yüzden
      iki INSERT tek CTE'ye alındı. Ham SQL yazmanın gerekçesi bu; sütun
-     adları şemayla elle eşleşiyor. */
-  const listName = locale === "tr" ? "Takip listem" : "My watchlist";
+     adları şemayla elle eşleşiyor. (4 Aralık 2026: deyim lib/account-create.ts'e
+     alındı — sahibin hesabını açan betik de aynısını yazıyor.) */
   try {
-    await db.execute(sql`
-      with yeni_kullanici as (
-        insert into ${users} (username, email, password_hash, locale)
-        values (${parsed.username}, ${parsed.email}, ${passwordHash}, ${locale})
-        returning id
-      ), ilk_liste as (
-        insert into ${watchlists} (user_id, name, color, sort_order)
-        select id, ${listName}, 'primary', 0 from yeni_kullanici
-      )
-      select id from yeni_kullanici
-    `);
+    await db.execute(createAccountSql({ username: parsed.username, email: parsed.email, passwordHash, locale }));
   } catch (error) {
     /* Yukarıdaki varlık kontrolü ile bu ekleme arasında saniyenin küçük bir
        diliminde aynı adla ikinci bir kayıt gelebilir; benzersizlik indeksi

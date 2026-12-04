@@ -785,7 +785,11 @@ npm run dev
 
 | Değişken | Zorunlu | Nereden |
 |---|---|---|
-| `DATABASE_URL` | evet | [neon.tech](https://neon.tech) → connection string |
+| `DATABASE_URL` | evet | Etkin veritabanı. Üretimde yerel Postgres (`postgresql://…@127.0.0.1:5432/acilis_zili`); ana bilgisayar `*.neon.tech` ise Neon HTTP sürücüsü, değilse node-postgres (`lib/db-driver.ts`, 4 Aralık 2026) |
+| `DATABASE_URL_LOCAL` | sunucuda | Yerel Postgres adresi; `deploy/postgres-setup.sh` üretir (Database → `setup`) |
+| `NEON_BACKUP_URL` | sunucuda | Eski Neon adresi = günlük yedek hedefi ve arıza geçişi (`deploy/db-backup.sh`, `db-switch.sh neon`) |
+| `DB_READ_ONLY` | hayır | `1` → yazma deyimleri gönderilmeden reddedilir, cron uçları atlar (Neon'a arıza geçişi; `db-switch.sh neon --read-only`) |
+| `DB_POOL_MAX` / `DB_STATEMENT_TIMEOUT_MS` | hayır | node-postgres havuzu: süreç başına bağlantı (6) ve deyim süre sınırı (25000) |
 | `AUTH_SECRET` | evet | `openssl rand -base64 32` |
 | `ALPACA_API_KEY_ID` + `ALPACA_API_SECRET_KEY` | fiyat için | [alpaca.markets](https://alpaca.markets) (paper yeterli) |
 | `FINNHUB_API_KEY` | profil/haber için | [finnhub.io](https://finnhub.io) |

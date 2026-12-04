@@ -1,5 +1,5 @@
 import { and, desc, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
-import { db } from "./db";
+import { db, runBatch, type Database } from "./db";
 import {
   congressFilings,
   congressTrades,
@@ -98,11 +98,12 @@ async function storeFiling(investor: Investor, ref: SecFilingRef, report: Report
      yarım pozisyonla kalıyor, erişim numarası "biliniyor" sayıldığı için
      bir daha çekilmiyordu — portföy kalıcı olarak eksik. Artık kimlik
      burada üretiliyor ve kayıt ile bütün paketler tek `db.batch` isteğinde
-     (Neon HTTP'de tek işlem) yazılıyor: ya hepsi ya hiçbiri. Aynı dosyayı
+     (Neon HTTP'de tek işlem; 4 Aralık 2026'dan beri `runBatch`, yerel
+     Postgres'te tek BEGIN…COMMIT) yazılıyor: ya hepsi ya hiçbiri. Aynı dosyayı
      o arada başka bir koşum yazdıysa kayıt eklenmiyor, pozisyonlar yabancı
      anahtara takılıyor ve işlem bütünüyle geri alınıyor. */
   const id = crypto.randomUUID();
-  const filing = db
+  const filing = (q: Database) => q
     .insert(investorFilings)
     .values({
       id,
@@ -118,13 +119,12 @@ async function storeFiling(investor: Investor, ref: SecFilingRef, report: Report
       valueScaled,
     })
     .onConflictDoNothing();
-  const batches = [];
-  for (let i = 0; i < holdings.length; i += HOLDING_BATCH) {
-    batches.push(
-      db.insert(investorHoldings).values(holdings.slice(i, i + HOLDING_BATCH).map((holding) => ({ filingId: id, ...holding }))),
-    );
-  }
-  await db.batch([filing, ...batches]);
+  const chunks: (typeof holdings)[] = [];
+  for (let i = 0; i < holdings.length; i += HOLDING_BATCH) chunks.push(holdings.slice(i, i + HOLDING_BATCH));
+  await runBatch((q) => [
+    filing(q),
+    ...chunks.map((chunk) => q.insert(investorHoldings).values(chunk.map((holding) => ({ filingId: id, ...holding })))),
+  ]);
   report.filings += 1;
   log(
     `${investor.slug} ${ref.period} ${ref.form}${amendment ? ` (${amendment})` : ""} · ${holdings.length} pozisyon` +
@@ -266,20 +266,20 @@ async function syncCongress(options: SyncOptions, report: Report, log: (m: strin
            önce yazılıp işlemler ardından eklendiğinde arada ölen süreç
            işlemsiz bir bildirim bırakıyordu ve `seen` onu bir daha
            çektirmiyordu. Gerekçe `storeFiling` üzerinde. */
-        const head = db
+        const head = (q: Database) => q
           .insert(congressFilings)
           .values({ docId: filing.docId, member: investor.slug, filedAt: filing.filedAt, tradeCount: parsed.data.length })
           .onConflictDoNothing();
         if (parsed.data.length > 0) {
-          await db.batch([
-            head,
-            db
+          await runBatch((q) => [
+            head(q),
+            q
               .insert(congressTrades)
               .values(parsed.data.map((trade) => ({ docId: filing.docId, member: investor.slug, ...trade })))
               .onConflictDoNothing(),
           ]);
         } else {
-          await head;
+          await head(db);
         }
         report.ptrs += 1;
         report.trades += parsed.data.length;

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { checkBearer } from "@/lib/api-auth";
+import { checkBearer, cronReadOnlySkip } from "@/lib/api-auth";
 import { getHolidays } from "@/lib/data";
 import { getDictionary } from "@/lib/i18n";
 import { withLocale } from "@/lib/i18n/routing";
@@ -41,6 +41,8 @@ let running = false;
 export async function GET(request: Request) {
   const auth = checkBearer(request, process.env.CRON_SECRET);
   if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
+  const readOnly = cronReadOnlySkip();
+  if (readOnly) return NextResponse.json(readOnly);
   if (running) return NextResponse.json({ skipped: "running" });
   running = true;
   try {

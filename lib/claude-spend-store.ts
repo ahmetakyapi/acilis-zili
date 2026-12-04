@@ -1,7 +1,5 @@
 import { and, eq, gt, sql } from "drizzle-orm";
-import type { NeonHttpDatabase } from "drizzle-orm/neon-http";
-import { db } from "@/lib/db";
-import type * as schema from "@/lib/schema";
+import { db, type Database } from "@/lib/db";
 import { claudeSpend } from "@/lib/schema";
 
 /**
@@ -17,8 +15,6 @@ import { claudeSpend } from "@/lib/schema";
  * `n = 1` ile açar; tavanı sıfır olan çağıran buraya hiç gelmez
  * (`lib/claude-budget.ts` önce onu reddeder).
  */
-
-type Database = NeonHttpDatabase<typeof schema>;
 
 /** Bir hak alır; günün sayacı `ceiling`e varmışsa hiç satır dönmez. */
 export const takeSpendQuery = (database: Database, day: string, ceiling: number) =>

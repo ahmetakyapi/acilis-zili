@@ -53,6 +53,13 @@ LINES=(
 	# mevsimde ≥ 09:30 ET) ve her sabah telafi; uç idempotent.
 	"45 14 * * 1-5 /bin/bash $APP_ROOT/current/deploy/cron-bolunme.sh"
 	"20 11 * * * /bin/bash $APP_ROOT/current/deploy/cron-bolunme.sh"
+	# Veritabanı yedeği (4 Aralık 2026 — gerekçe deploy/db-backup.sh). Ana
+	# veritabanı yerel Postgres; gece 03:17 UTC (TR 06:17, ABD seansı ve
+	# Avrupa sabahı dışı, cron-daily'den önce) yerel `pg_dump` + Neon'a
+	# aktarım. Yerel veritabanı kurulmamışsa betik "atlandı" deyip çıkar.
+	# Pazar 04:07: en yeni yedeğin geri yüklenebilirlik denetimi.
+	"17 3 * * * /bin/bash $APP_ROOT/current/deploy/db-backup.sh"
+	"7 4 * * 0 /bin/bash $APP_ROOT/current/deploy/db-backup.sh verify"
 	# Ortak veri önbelleğinin budaması (20 Ekim — gerekçe update.sh). Next
 	# diskteki kaydı hiç silmiyor; sürüm dizinleri budanırken önbellek de
 	# gidiyordu, ortak dizinde biriken tarihli adresler (gün başlangıçlı

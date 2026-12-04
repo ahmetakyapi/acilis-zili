@@ -101,6 +101,18 @@ export function writtenTables(body: unknown): string[] {
   return [...out];
 }
 
+/**
+ * Düz SQL metninden yazılan tablo — yerel Postgres yolu (node-postgres,
+ * 4 Aralık 2026, lib/db.ts → "İKİ SÜRÜCÜ"): orada gövde JSON değil, deyimin
+ * kendisi. Kalıp Neon'unkiyle aynı (deyimin başında üç yazma biçimi), tek
+ * fark kaçışsız tırnak.
+ */
+export function writtenTablesOfSql(text: unknown): string[] {
+  if (typeof text !== "string" || text.length === 0) return [];
+  const match = /^\s*(?:insert\s+into|update|delete\s+from)\s+"?([A-Za-z_][A-Za-z0-9_]*)/i.exec(text);
+  return match ? [match[1].toLowerCase()] : [];
+}
+
 export type MemoOptions<T> = {
   /** En uzun ömür — bu süreçte görünmeyen yazarlar (betik, elle SQL) için tavan. */
   ttlMs: number;

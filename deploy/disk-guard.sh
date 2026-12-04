@@ -30,6 +30,14 @@
 # Yarıda kalan derleme hem dakikalar yer hem de "derleme hatası" diye yanlış
 # yere baktırıyordu.
 
+# VERİTABANI DOKUNULMAZ (4 Aralık 2026): ana veritabanı artık aynı diskte,
+# yerel Postgres'te (/var/lib/postgresql; deploy/postgres-setup.sh) ve
+# yedekleri shared/db-backups'ta (deploy/db-backup.sh kendi saklama tavanını
+# uygular). Buradaki kademeler yalnız yeniden üretilebilen önbellekleri
+# siler; veri dizinine ve yedeklere HİÇBİR kademe dokunmaz. Yer yine
+# yetmezse ikisinin boyutu da basılır ve uyarı günlüğe düşer: Postgres
+# diski dolunca yazamaz (WAL), site yazma tarafında durur.
+
 # Derleme için gereken en az boş alan (MB). Ölçü: Next 16 + Turbopack
 # derlemesi .next'e ~1,5 GB yazıyor, node_modules ~600 MB; iki katı pay.
 MIN_FREE_MB="${MIN_FREE_MB:-4096}"
@@ -90,5 +98,7 @@ ensure_build_space() {
 	(( free >= MIN_FREE_MB )) && return 0
 	echo "YER YETMİYOR — en büyükler:" >&2
 	du -sh "$root"/releases/* "$root"/shared/* 2>/dev/null | sort -rh | head -n 10 >&2 || true
+	du -sh /var/lib/postgresql "$root"/shared/db-backups 2>/dev/null >&2 || true
+	command -v logger >/dev/null 2>&1 && logger -t acilis-db -p user.warning "disk dolu: ${free} MB bos; Postgres veri dizini ve yedekler silinmez, elle yer ac" || true
 	return 1
 }

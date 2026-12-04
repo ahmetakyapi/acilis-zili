@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { and, eq, gt, isNull } from "drizzle-orm";
-import { db } from "@/lib/db";
+import { db, runBatch } from "@/lib/db";
 import { passwordResets } from "@/lib/schema";
 import type { Email } from "@/lib/email";
 import { brandedEmailHtml, emailButton, emailMeta, emailText } from "@/lib/email-layout";
@@ -37,9 +37,9 @@ export function looksLikeResetToken(value: unknown): value is string {
 export async function issueResetToken(userId: string, now: Date = new Date()): Promise<string | null> {
   const token = newResetToken();
   try {
-    await db.batch([
-      db.delete(passwordResets).where(and(eq(passwordResets.userId, userId), isNull(passwordResets.usedAt))),
-      db.insert(passwordResets).values({
+    await runBatch((q) => [
+      q.delete(passwordResets).where(and(eq(passwordResets.userId, userId), isNull(passwordResets.usedAt))),
+      q.insert(passwordResets).values({
         userId,
         tokenHash: hashResetToken(token),
         expiresAt: new Date(now.getTime() + RESET_TTL_MS),
