@@ -27,6 +27,30 @@
 
 export type DbFailureKind = "quota" | "timeout" | "connection" | "error";
 
+/* YEREL POSTGRES (4 Aralık 2026 — ana veritabanı VPS'e taşındı, Neon günlük
+   yedek hedefi; lib/db.ts → "İKİ SÜRÜCÜ"). node-postgres hatası HTTP durum
+   kodu taşımıyor: ağ hatası Node'un `errno` kodunu (ECONNREFUSED …), sunucu
+   hatası SQLSTATE'i (`code`, beş karakter) taşıyor. Sınıflar aynı kalır:
+   bağlantı sınıfı (08…), yönetici kapatması / başlıyor (57P01-03), kaynak
+   yetmezliği (53…: bağlantı tavanı, disk dolu) → `connection`; deyim süre
+   sınırı (57014, `statement_timeout`) → `timeout`. Geri kalan SQLSTATE
+   sorgu hatasıdır, veritabanı AYAKTA. `quota` yalnız Neon'da (402). */
+const PG_TIMEOUT_CODES = new Set(["57014", "ETIMEDOUT"]);
+const PG_CONNECTION_CODE = /^(08[0-9A-Z]{3}|57P0[123]|53[0-9A-Z]{3}|ECONNREFUSED|ECONNRESET|ENOTFOUND|EAI_AGAIN|EPIPE|EHOSTUNREACH|ENETUNREACH)$/;
+
+/** Salt okunur kipte (`DB_READ_ONLY=1`) yazma deyimi gönderilmeden fırlatılır (lib/db.ts). Veritabanı ayakta: kesiciyi açmaz. */
+export class DbReadOnlyError extends Error {
+  constructor() {
+    super("db-read-only");
+    this.name = "DbReadOnlyError";
+  }
+}
+
+/** Hata zincirinde salt okunur kip reddi var mı — yazma eylemleri okura nazik mesaj, cron "atlandı" der. */
+export function isDbReadOnly(error: unknown): boolean {
+  return chain(error).some((link) => link instanceof DbReadOnlyError || String((link as Error)?.message ?? "") === "db-read-only");
+}
+
 /** Kesici açıkken sorgu hiç gönderilmeden fırlatılan hata (lib/db.ts). */
 export class DbUnavailableError extends Error {
   readonly kind: Exclude<DbFailureKind, "error">;
@@ -48,7 +72,9 @@ export function classifyDbStatus(status: number): Exclude<DbFailureKind, "error"
 const QUOTA = /HTTP status 402|exceeded the .{0,40}quota|quota exceeded/i;
 const TIMEOUT = /TimeoutError|AbortError|operation was aborted|timed out|statement timeout/i;
 const CONNECTION =
-  /Error connecting to database|fetch failed|ECONNREFUSED|ECONNRESET|ENOTFOUND|EAI_AGAIN|socket hang up|HTTP status 5\d\d/i;
+  /Error connecting to database|fetch failed|ECONNREFUSED|ECONNRESET|ENOTFOUND|EAI_AGAIN|socket hang up|HTTP status 5\d\d|Connection terminated|terminating connection due to administrator command|the database system is (?:starting up|shutting down)|too many clients/i;
+/* pg-pool'un bağlantı bekleme sınırı ("timeout exceeded when trying to connect"). */
+const PG_POOL_TIMEOUT = /timeout exceeded when trying to connect|Connection terminated due to connection timeout|Query read timeout/i;
 
 function chain(error: unknown): unknown[] {
   const seen: unknown[] = [];
@@ -66,15 +92,22 @@ export function classifyDbError(error: unknown): DbFailureKind | null {
   if (error == null) return null;
   const links = chain(error);
   for (const link of links) {
+    if (link instanceof DbReadOnlyError) return "error";
     if (link instanceof DbUnavailableError) return link.kind;
     const marker = /db-unavailable:(quota|timeout|connection)/.exec(String((link as Error)?.message ?? link));
     if (marker) return marker[1] as DbFailureKind;
+  }
+  for (const link of links) {
+    const code = (link as { code?: unknown })?.code;
+    if (typeof code !== "string") continue;
+    if (PG_TIMEOUT_CODES.has(code)) return "timeout";
+    if (PG_CONNECTION_CODE.test(code)) return "connection";
   }
   const text = links
     .map((link) => (link instanceof Error ? `${link.name} ${link.message}` : String(link)))
     .join(" | ");
   if (QUOTA.test(text)) return "quota";
-  if (TIMEOUT.test(text)) return "timeout";
+  if (TIMEOUT.test(text) || PG_POOL_TIMEOUT.test(text)) return "timeout";
   if (CONNECTION.test(text)) return "connection";
   return "error";
 }

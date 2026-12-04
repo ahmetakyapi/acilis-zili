@@ -57,7 +57,12 @@ type MonitorState = {
   warnedDay: number | null;
 };
 
-const shared = globalThis as typeof globalThis & { __azDbMonitor?: MonitorState };
+const shared = globalThis as typeof globalThis & { __azDbMonitor?: MonitorState; __azDbDriver?: "neon-http" | "pg" };
+
+/** Etkin sürücü (lib/db.ts bağlanınca yazar) — `usage.db.driver` ve günlük satırı için. */
+export function noteDbDriver(driver: "neon-http" | "pg"): void {
+  shared.__azDbDriver = driver;
+}
 
 function state(now: number = Date.now()): MonitorState {
   shared.__azDbMonitor ??= {
@@ -116,7 +121,8 @@ function noteFailure(kind: Exclude<DbFailureKind, "error">, now: number): void {
     s.lastBlockLogAt = now;
     console.error(
       `[db] veritabanına ulaşılamıyor (${kind}); sorgular ${Math.round(BLOCK_MS[kind] / 1000)} sn gönderilmiyor, okumalar boş ya da önbellekli düşüyor` +
-        (kind === "quota" ? " — Neon kotası doldu, docs/deploy-vps.md → \"Neon Kotası Doldu\"" : ""),
+        (kind === "quota" ? " — Neon kotası doldu, docs/deploy-vps.md → \"Neon Kotası Doldu\"" : "") +
+        (kind !== "quota" && shared.__azDbDriver === "pg" ? " — yerel Postgres: `systemctl status postgresql`, docs/deploy-vps.md → \"Veritabanı: VPS Postgres + Neon Yedek\"" : ""),
     );
   }
 }
@@ -143,6 +149,20 @@ export function noteDbThrow(error: unknown, now: number = Date.now()): void {
   noteFailure(kind === "quota" || kind === "timeout" ? kind : "connection", now);
 }
 
+/**
+ * Yerel Postgres (node-postgres) deyimi bitti — 4 Aralık 2026, lib/db.ts →
+ * "İKİ SÜRÜCÜ". HTTP yanıtı yok: başarı `null`, hata sınıfı lib/db-errors.ts
+ * (SQLSTATE / errno). Sorgu hatası (sözdizimi, kısıt, olmayan tablo,
+ * salt okunur kip reddi) veritabanının AYAKTA olduğunu gösterir: kesici
+ * kapanır, açılmaz — HTTP yolundaki 400'ün karşılığı.
+ */
+export function noteDbResult(error: unknown, now: number = Date.now()): void {
+  if (error == null) return noteOk(now);
+  const kind = classifyDbError(error);
+  if (kind === "quota" || kind === "timeout" || kind === "connection") noteFailure(kind, now);
+  else noteOk(now);
+}
+
 /* ---- Sayaç ---- */
 
 /** Bir Neon isteği gönderiliyor. */
@@ -165,6 +185,8 @@ function warnIfOver(s: MonitorState, bucket: Bucket, now: number): void {
     s.warnedHour = bucket.hour;
     console.warn(`[db] uyarı: bu saat ${bucket.queries} sorgu (eşik ${hourLimit}) — /api/health → usage.db`);
   }
+  /* Yerel Postgres uyumaz ve kotası yok (4 Aralık 2026): uyanma uyarısı yalnız Neon'da. */
+  if (shared.__azDbDriver === "pg") return;
   const dayLimit = envNumber("DB_WAKE_WARN_PER_DAY", 48);
   const day = Math.floor(now / (24 * HOUR_MS));
   const wakes = s.buckets.reduce((sum, b) => sum + b.wakes, 0);
@@ -175,6 +197,8 @@ function warnIfOver(s: MonitorState, bucket: Bucket, now: number): void {
 }
 
 export type DbUsage = {
+  /** Etkin sürücü; bağlantı kurulmadıysa null. `pg` iken uyanma/işlem süresi tahmini anlamsız (yerel sunucu uyumaz). */
+  driver: "neon-http" | "pg" | null;
   since: string;
   total: number;
   lastQueryAt: string | null;
@@ -193,6 +217,7 @@ export function dbUsage(now: number = Date.now()): DbUsage {
   const tail = s.lastQueryAt === null ? 0 : Math.min(now - s.lastQueryAt, IDLE_SUSPEND_MS);
   const block = dbBlock(now);
   return {
+    driver: shared.__azDbDriver ?? null,
     since: new Date(s.since).toISOString(),
     total: s.total,
     lastQueryAt: s.lastQueryAt === null ? null : new Date(s.lastQueryAt).toISOString(),

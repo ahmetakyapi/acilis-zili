@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { alertPhase } from "@/lib/alert-phase";
-import { checkBearer } from "@/lib/api-auth";
+import { checkBearer, cronReadOnlySkip } from "@/lib/api-auth";
 import { db } from "@/lib/db";
 import { percentAlerts, priceAlerts, symbols as symbolsTable } from "@/lib/schema";
 import { getStatus } from "@/lib/data";
@@ -118,6 +118,8 @@ export async function GET(request: Request) {
   if (!auth.ok) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
+  const readOnly = cronReadOnlySkip();
+  if (readOnly) return NextResponse.json(readOnly);
 
   const now = new Date();
   /* Her çıkış (veritabanı hatası hariç) bildirim tekrarı turundan geçer —

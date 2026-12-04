@@ -1,4 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
+import { readOnlyMode } from "./db-driver";
 
 /**
  * Bearer belirteci doğrulama — yetki isteyen bütün uçların tek kapısı.
@@ -48,4 +49,16 @@ export function checkBearer(
   return safeEqual(header.slice(7), secret)
     ? { ok: true }
     : { ok: false, status: 401, error: "unauthorized" };
+}
+
+/**
+ * SALT OKUNUR KİPTE CRON ATLANIR (4 Aralık 2026). Arıza günü Neon'a salt
+ * okunur dönülünce (`deploy/db-switch.sh neon --read-only`, `DB_READ_ONLY=1`)
+ * zamanlanmış işler sağlayıcılardan veri çekip yazmaya çalışır, her yazma
+ * `DbReadOnlyError`la düşer ve günlüğü doldururdu. İş yetki denetiminden
+ * hemen sonra, hiçbir çağrı yapılmadan "atlandı" döner (200: cron betiği
+ * hata saymasın). Yetkisiz istek yine 401 alır — sıra bilinçli.
+ */
+export function cronReadOnlySkip(): { skipped: "read-only" } | null {
+  return readOnlyMode() ? { skipped: "read-only" } : null;
 }

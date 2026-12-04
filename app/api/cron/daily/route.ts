@@ -3,7 +3,7 @@ import { pruneEmailLog } from "@/lib/email-notify";
 import { getDailyMarketSeries } from "@/lib/providers/daily-markets";
 import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
-import { checkBearer } from "@/lib/api-auth";
+import { checkBearer, cronReadOnlySkip } from "@/lib/api-auth";
 import { and, desc, eq, gte, inArray, isNotNull, isNull, lt, lte, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
@@ -212,6 +212,8 @@ export async function GET(request: Request) {
   if (!auth.ok) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
+  const readOnly = cronReadOnlySkip();
+  if (readOnly) return NextResponse.json(readOnly);
   if (running) return NextResponse.json({ skipped: "running" });
   running = true;
   try {

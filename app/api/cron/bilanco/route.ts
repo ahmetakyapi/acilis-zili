@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { and, eq, gte, inArray } from "drizzle-orm";
-import { checkBearer } from "@/lib/api-auth";
+import { checkBearer, cronReadOnlySkip } from "@/lib/api-auth";
 import { db } from "@/lib/db";
 import { notificationPrefs, notifications, watchlistItems, watchlists } from "@/lib/schema";
 import { getEarningsWithOverrides } from "@/lib/earnings-overrides";
@@ -61,6 +61,8 @@ export async function GET(request: Request) {
   if (!auth.ok) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
+  const readOnly = cronReadOnlySkip();
+  if (readOnly) return NextResponse.json(readOnly);
   if (running) return NextResponse.json({ skipped: "running" });
   running = true;
   try {

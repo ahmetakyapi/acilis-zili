@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
-import { checkBearer } from "@/lib/api-auth";
+import { checkBearer, cronReadOnlySkip } from "@/lib/api-auth";
 import { db } from "@/lib/db";
 import { getDictionary } from "@/lib/i18n";
 import { isLocale, type Locale } from "@/lib/i18n/config";
@@ -49,6 +49,8 @@ let running = false;
 export async function GET(request: Request) {
   const auth = checkBearer(request, process.env.CRON_SECRET);
   if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
+  const readOnly = cronReadOnlySkip();
+  if (readOnly) return NextResponse.json(readOnly);
   if (running) return NextResponse.json({ skipped: "running" });
   running = true;
   try {

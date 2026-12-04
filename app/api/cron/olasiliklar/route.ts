@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { checkBearer } from "@/lib/api-auth";
+import { checkBearer, cronReadOnlySkip } from "@/lib/api-auth";
 import { isMissingTable, readLatestSnapshot, saveSnapshot } from "@/lib/probability-data";
 import { fetchKalshiSnapshot } from "@/lib/providers/kalshi";
 import { ELECTION_WATCH, fedWatchWindow, nextMeeting, shouldRefresh } from "@/lib/probabilities";
@@ -31,6 +31,8 @@ export async function GET(request: Request) {
   if (!auth.ok) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
+  const readOnly = cronReadOnlySkip();
+  if (readOnly) return NextResponse.json(readOnly);
   if (running) return NextResponse.json({ skipped: "running" });
   running = true;
   try {

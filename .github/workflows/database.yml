@@ -1,0 +1,147 @@
+name: Database
+
+# Yerel Postgres + Neon yedek düzeninin elle işleri (4 Aralık 2026) — gerekçe
+# ve çalıştırma sırası docs/deploy-vps.md → "Veritabanı: VPS Postgres + Neon
+# Yedek". Kısaca: Neon'un aylık ağ aktarımı kotası doldu (sıfırlanma 1 Ocak
+# 2027); ana veritabanı VPS'te yerel Postgres, Neon günlük yedek hedefi.
+#
+#   status           salt okunur: etkin veritabanı, boyut, son yedek, Neon erişimi
+#   setup            Postgres kur, boş veritabanı + migration + tohum, siteyi yerele çevir
+#   create-admin     sahibin hesabını yönetici olarak aç (OWNER_USERNAME / OWNER_EMAIL secret'ları)
+#   owner-reset-link sahip için yeni tek kullanımlık parola bağlantısı (yalnız sunucudaki dosyaya)
+#   promote-admin    var olan hesabı yönetici yap (girdi: username)
+#   backup-now       yedeği şimdi al (yerel + birleştirmeden sonra Neon)
+#   switch-local     etkin veritabanı: yerel
+#   switch-neon      etkin veritabanı: Neon (arıza; read_only önerilir)
+#   merge-neon       1 Ocak 2027+: Neon'daki geçmişi birleştir (apply işaretsiz = kuru koşu)
+#
+# BETİKLER BU COMMIT'TEN stdin ile gider (CLAUDE.md "update.sh düzeltmesi bir
+# deploy GECİKMELİ çalışır"): canlı sürümün kopyası değil, tetiklenen dalınki;
+# root olarak `current`tan okumak da yetki yükseltme yolu olurdu (gerekçe
+# deploy/bluegreen-setup.sh). Paket `{ … }` içinde: bash bütün betiği
+# okumadan koşturmaya başlamaz, stdin okuyan bir alt komut (apt, npx) betiğin
+# devamını yutamaz.
+#
+# SIRLAR GÜNLÜĞE DÜŞMEZ: veritabanı adresleri yalnız sunucuda; betikler
+# adres yerine sınıfını ("yerel", "neon") basar. Sahibin adı ve adresi
+# secret (Actions girdileri ve günlükleri herkese açık) ve stdin'den gider.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "status · setup · create-admin · owner-reset-link · promote-admin · backup-now · switch-local · switch-neon · merge-neon"
+        required: true
+        default: status
+        type: choice
+        options: [status, setup, create-admin, owner-reset-link, promote-admin, backup-now, switch-local, switch-neon, merge-neon]
+      read_only:
+        description: "Yalnız switch-neon: Neon'u salt okunur aç (DB_READ_ONLY=1) — önerilir"
+        required: false
+        default: true
+        type: boolean
+      apply:
+        description: "Yalnız merge-neon: işaretsiz = KURU KOŞU (sayılar, yazmaz); işaretli = yazar"
+        required: false
+        default: false
+        type: boolean
+      username:
+        description: "Yalnız promote-admin: kullanıcı adı (boşsa OWNER_USERNAME secret'ı)"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+# Sunucuya dokunan işler sırayla (gerekçe deploy.yml, `queue: max`).
+concurrency:
+  group: deploy-vps
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  database:
+    runs-on: ubuntu-24.04
+    # Zaman aşımı, ServerAlive ve commit'e sabit eylem — gerekçe deploy.yml (20 Ekim).
+    # setup apt + migration + tohum; merge-neon döküm + birleştirme.
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - name: Sunucuda veritabanı işi
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          HOST: ${{ vars.VPS_HOST }}
+          VPS_HOST_KEY: ${{ vars.VPS_HOST_KEY }}
+          MODE: ${{ inputs.mode }}
+          READ_ONLY: ${{ inputs.read_only }}
+          APPLY: ${{ inputs.apply }}
+          USERNAME_INPUT: ${{ inputs.username }}
+          OWNER_USERNAME: ${{ secrets.OWNER_USERNAME }}
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+        run: |
+          set -euo pipefail
+          [[ "$HOST" =~ ^[a-zA-Z0-9.-]+$ ]] || { echo "geçersiz host"; exit 1; }
+          strict=accept-new
+          mkdir -p ~/.ssh
+          if [[ -n "${VPS_HOST_KEY:-}" ]]; then
+            printf '%s\n' "$VPS_HOST_KEY" > ~/.ssh/known_hosts
+            strict=yes
+          elif [[ -s deploy/known_hosts ]]; then
+            cp deploy/known_hosts ~/.ssh/known_hosts
+            strict=yes
+          fi
+          umask 077
+          key=$(mktemp); bundle=$(mktemp); out=$(mktemp)
+          trap 'rm -f "$key" "$bundle" "$out"' EXIT
+          printf '%s\n' "$SSH_KEY" > "$key"
+
+          # Sahip bilgisi: yalnız secret'tan (promote-admin girdisi hariç), biçim burada da sınanır.
+          owner_env() {
+            local user=$1 mail=${2-}
+            [[ -n "$user" ]] || { echo "::error title=Database::OWNER_USERNAME secret'ı tanımlı değil"; exit 1; }
+            [[ "$user" =~ ^[A-Za-z0-9_]{3,20}$ ]] || { echo "::error title=Database::kullanıcı adı biçimi geçersiz"; exit 1; }
+            if [[ "$MODE" != promote-admin ]]; then
+              [[ -n "$mail" ]] || { echo "::error title=Database::OWNER_EMAIL secret'ı tanımlı değil"; exit 1; }
+              [[ "$mail" =~ ^[^[:space:]@\"\'\`\$\\]+@[^[:space:]@\"\'\`\$\\]+\.[A-Za-z]{2,}$ ]] || { echo "::error title=Database::OWNER_EMAIL biçimi geçersiz"; exit 1; }
+            fi
+            printf 'OWNER_USERNAME=%q\nOWNER_EMAIL=%q\n' "$user" "$mail"
+          }
+
+          args=""
+          as=root
+          {
+            echo '{'
+            case "$MODE" in
+              status)        cat deploy/db-common.sh deploy/db-status.sh; as=acilis ;;
+              setup)         cat deploy/db-common.sh deploy/postgres-setup.sh ;;
+              backup-now)    cat deploy/db-common.sh deploy/db-backup.sh; as=acilis; args=backup ;;
+              switch-local)  cat deploy/db-common.sh deploy/db-switch.sh; args=local ;;
+              switch-neon)   cat deploy/db-common.sh deploy/db-switch.sh; args=neon; [[ "$READ_ONLY" == true ]] && args="neon --read-only" ;;
+              create-admin)  owner_env "$OWNER_USERNAME" "$OWNER_EMAIL"; cat deploy/db-common.sh deploy/db-admin.sh; args=create ;;
+              owner-reset-link) owner_env "$OWNER_USERNAME" "$OWNER_EMAIL"; cat deploy/db-common.sh deploy/db-admin.sh; args=reset-link ;;
+              promote-admin) owner_env "${USERNAME_INPUT:-$OWNER_USERNAME}"; cat deploy/db-common.sh deploy/db-admin.sh; args=promote ;;
+              merge-neon)    printf 'MERGE_PY_B64=%s\n' "$(base64 -w0 deploy/db_merge.py)"; cat deploy/db-common.sh deploy/db-merge-from-neon.sh
+                             args=dry-run; [[ "$APPLY" == true ]] && args=apply ;;
+              *) echo "geçersiz mod" >&2; exit 1 ;;
+            esac
+            printf '\n}\n'
+          } > "$bundle"
+          # `{ … } > dosya` alt kabuk DEĞİL: `as` ve `args` burada geçerli.
+          if [[ "$as" == acilis ]]; then remote="sudo -n -u acilis -H bash -s -- $args"; else remote="sudo -n bash -s -- $args"; fi
+
+          set +e
+          ssh -i "$key" -o BatchMode=yes -o "StrictHostKeyChecking=$strict" -o ConnectTimeout=15 \
+            -o ServerAliveInterval=30 -o ServerAliveCountMax=4 "ubuntu@${HOST}" "$remote" < "$bundle" 2>&1 | tee "$out"
+          code=${PIPESTATUS[0]}
+          set -e
+          { echo "### Database · $MODE${args:+ ($args)}"; echo '```'; cat "$out"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          # merge-neon kodu 2 = Neon hâlâ kotada: bulgu, iş akışı hatası değil
+          # (migrate.yml check dersi, 8 Kasım: kırmızı koşu gerçek hatayla karışıyordu).
+          if [[ "$MODE" == merge-neon && $code -eq 2 ]]; then
+            echo "::warning title=Database::Neon hâlâ kotada — birleştirme 1 Ocak 2027 00:00 UTC'den sonra"
+            exit 0
+          fi
+          exit "$code"

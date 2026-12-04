@@ -27,6 +27,12 @@
 # kayıt tablosu varsa ve bekleyenler listenin SONUNDAYSA koşar — tablo
 # yoksa ya da kayıt depodan ilerideyse (başka daldan uygulanmış) durur.
 # Adres hiçbir çıktıya yazılmaz.
+#
+# İKİ SÜRÜCÜ (4 Aralık 2026): ana veritabanı yerel Postgres olabilir
+# (docs/deploy-vps.md → "Veritabanı: VPS Postgres + Neon Yedek"). Durum
+# sorguları deploy/db-query.mjs'ten (Neon'da HTTP, yerelde node-postgres);
+# `drizzle-kit migrate` `pg` paketi kurulu olduğu için iki adreste de TCP
+# kullanır (Neon adresi `sslmode=require` taşır).
 
 set -euo pipefail
 MODE="${1:-check}"
@@ -44,10 +50,13 @@ status() {
 node --input-type=module - "$MODE" "$ACCEPT" <<'JS'
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { neon } from "@neondatabase/serverless";
+import { pathToFileURL } from "node:url";
 const mode = process.argv[2];
 const accept = process.argv[3] || "";
-const sql = neon(process.env.DATABASE_URL);
+/* İki sürücü (4 Aralık 2026): adres Neon'sa `neon()`, yerel Postgres'se
+   node-postgres — aynı arayüz, deploy/db-query.mjs. */
+const { connectSql } = await import(pathToFileURL(`${process.cwd()}/deploy/db-query.mjs`).href);
+const sql = await connectSql(process.env.DATABASE_URL);
 const journal = JSON.parse(readFileSync("drizzle/meta/_journal.json", "utf8")).entries;
 let applied;
 try {

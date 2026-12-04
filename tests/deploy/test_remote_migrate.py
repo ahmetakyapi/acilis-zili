@@ -42,6 +42,9 @@ class RemoteMigrateStatusTest(unittest.TestCase):
         }}
         (self.root / "drizzle/meta/0001_snapshot.json").write_text(json.dumps(snapshot), encoding="utf-8")
         (self.root / "status.mjs").write_text(node_part(), encoding="utf-8")
+        # Betik istemciyi deploy/db-query.mjs'ten alır (4 Aralık 2026, iki sürücü).
+        (self.root / "deploy").mkdir()
+        (self.root / "deploy/db-query.mjs").write_text((SCRIPT.parent / "db-query.mjs").read_text(encoding="utf-8"), encoding="utf-8")
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -71,7 +74,7 @@ class RemoteMigrateStatusTest(unittest.TestCase):
             cwd=self.root,
             capture_output=True,
             text=True,
-            env={**os.environ, "DATABASE_URL": "postgres://sahte"},
+            env={**os.environ, "DATABASE_URL": "postgres://sahte@ep-sahte.eu-central-1.aws.neon.tech/db"},
         )
 
     def sha(self, tag):
