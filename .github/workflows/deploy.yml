@@ -174,12 +174,8 @@ jobs:
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
           VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
           SITE_INDEXABLE: ${{ vars.SITE_INDEXABLE }}
-          # Telegram kanalı (24 Ekim): belirteç secret; kanal kimlikleri ve
-          # kanal adresi repo DEĞİŞKENİ (gizli değil, sitede basılıyor).
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHANNEL_ID: ${{ vars.TELEGRAM_CHANNEL_ID }}
-          TELEGRAM_CHANNEL_ID_EN: ${{ vars.TELEGRAM_CHANNEL_ID_EN }}
-          NEXT_PUBLIC_TELEGRAM_URL: ${{ vars.NEXT_PUBLIC_TELEGRAM_URL }}
+          # Telegram kanalının dört değişkeni 4 Aralık 2026'da kanalla
+          # birlikte kalktı (set-app-env.py artık kabul etmiyor).
         run: bash deploy/sync-app-env.sh
       # DERLEMEDEN ÖNCE YER AÇ (6 Kasım 2026, run 334 "No space left on
       # device"). Bekçi BU commit'ten gidiyor (stdin), sunucudaki canlı

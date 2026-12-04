@@ -14,6 +14,13 @@
 # takvimde; bunu crontab'a yazmak ikinci bir seans saati tutmak olurdu. Uç
 # piyasa kapalıyken veritabanına bile gitmeden dönüyor (lib/market-hours.ts
 # tek kaynak). Yerel bir curl, beş dakikada bir: maliyeti yok.
+# 4 ARALIK 2026 DÜZELTMESİ: "veritabanına bile gitmeden" doğru DEĞİLDİ —
+# 8 Kasım'da gelen bildirim tekrar turu (lib/alert-state.ts →
+# loadNotifyRetries) piyasa kapalıyken de her koşuda iki sorgu atıyordu:
+# günde 576 sorgu, Neon işlem birimi hiç uyumadı ve aylık kota ayın 4'ünde
+# bitti. Artık boş tekrar listesi ve bekleyen alarm listesi süreç notunda
+# (yazınca düşer); boşta koşu SIFIR sorgu (docs/deploy-vps.md → "Neon
+# Kotası Doldu").
 #
 # Günlük kaydı SESSİZ: her koşumda satır yazmak journald'ı günde 288 satırla
 # doldururdu. Yalnızca hata ve tetiklenen alarm yazılıyor.
@@ -47,6 +54,15 @@ body=${response%$'\n'*}
 if [[ "$status" != "200" ]]; then
 	logger -t acilis-alarm -p user.err "basarisiz (http ${status}): ${body:0:400}"
 	exit 1
+fi
+# VERİTABANI YOK (4 Aralık 2026 — Neon kotası doldu, her sorgu 402): uç
+# kesiciyi görüp hiçbir şey denemeden `"skipped":"db-unavailable"` döner.
+# Eskiden 503 dönüyor ve bu betik beş dakikada bir hata satırı yazıyordu
+# (saatte 12); şimdi saatte BİR uyarı (00–04. dakika koşusu). Neden ve ne
+# yapılacağı: docs/deploy-vps.md → "Neon Kotası Doldu".
+if [[ "$body" == *'"skipped":"db-unavailable"'* ]]; then
+	[[ $(date -u +%M) < 05 ]] && logger -t acilis-alarm -p user.warning "veritabani yok, tarama atlandi: ${body:0:200}"
+	exit 0
 fi
 # Bayat paket = alarmlar DEĞERLENDİRİLMİYOR (sağlayıcı düşük ya da anahtar
 # süresi dolmuş). "Tetik yok"tan ayırt edilebilsin diye uyarı düzeyinde

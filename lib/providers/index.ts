@@ -104,14 +104,31 @@ const QUOTE_WRITE_BATCH = 500;
  */
 const lastPersisted = new Map<string, number>();
 
+/**
+ * SEMBOL BAŞINA EN ÇOK 30 DAKİKADA BİR YAZMA (4 Aralık 2026 — Neon kotası
+ * ayın 4'ünde bitti). Damga karşılaştırması seans dışında yazmayı kesiyordu
+ * ama seans içinde damga her 15 saniyelik kotasyonda değişiyor: fiyat
+ * gösteren her sayfa çizimi ve alarm taraması (beş dakikada bir, günde 16
+ * saat) `quotes_cache`e yazıyor, işlem birimini uyutmuyordu. Tablo son
+ * çare yedeği (`quotesFromCache`: sağlayıcı düşünce, `stale: true`
+ * künyesiyle) ve piyasa değerinin taban fiyatı (`loadSymbolTable`, beş
+ * dakikalık önbellek); ikisi için de 30 dakikalık yaş, 15 saniyelik yaş
+ * kadar iyi — yedekten gelen fiyat her durumda "bayat" diye basılıyor.
+ * Damgası olmayan kotasyon yine her zaman yazılır.
+ */
+const QUOTE_PERSIST_MIN_MS = 30 * 60_000;
+const lastPersistedAt = new Map<string, number>();
+
 async function persistQuotes(quotes: Quote[]): Promise<void> {
   if (quotes.length === 0) return;
 
+  const nowMs = Date.now();
   const fresh = quotes.filter((q) => {
     const stamp = q.tradedAt?.getTime() ?? 0;
     /* Damgası olmayan kotasyon her zaman yazılır: karşılaştıracak bir şey
        yok ve son bilinen değer tablosunun boş kalması daha kötü. */
     if (!stamp) return true;
+    if (nowMs - (lastPersistedAt.get(q.symbol) ?? 0) < QUOTE_PERSIST_MIN_MS) return false;
     return lastPersisted.get(q.symbol) !== stamp;
   });
   if (fresh.length === 0) return;
@@ -161,7 +178,10 @@ async function persistQuotes(quotes: Quote[]): Promise<void> {
     );
     for (const q of fresh) {
       const stamp = q.tradedAt?.getTime();
-      if (stamp) lastPersisted.set(q.symbol, stamp);
+      if (stamp) {
+        lastPersisted.set(q.symbol, stamp);
+        lastPersistedAt.set(q.symbol, nowMs);
+      }
     }
   } catch {
     // Önbellek yazımı ürünün çalışması için zorunlu değil.

@@ -21,8 +21,6 @@ import { cn, formatEtDateCompact, formatEtDateLong } from "@/lib/utils";
 import { briefHref, briefSummary, type BriefPeriod } from "@/lib/brief";
 import type { DailyBriefRow } from "@/lib/schema";
 import { ScrollEdges } from "@/components/ui/ScrollEdges";
-import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
-import { TELEGRAM_URL } from "@/lib/site";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { getDailyChart } from "@/lib/daily-chart-data";
 import { BriefLedger, ledgerRefs } from "@/components/today/BriefLedger";
@@ -309,24 +307,10 @@ async function ArchiveBoard({
               </p>
             )}
 
-            {/* Telegram kanalı (24 Ekim): bülten her işlem günü açılıştan
-                önce kanala da düşüyor. Künye panelin içinde, hairline'la —
-                yeni kutu açılmaz. Adres tanımlı değilse hiç basılmaz
-                (lib/site.ts → TELEGRAM_URL). */}
-            {TELEGRAM_URL && (
-              <p className="mt-6 border-t border-primary-faint pt-3 text-small leading-relaxed text-muted">
-                {t.telegram.channelHint}{" "}
-                <a
-                  href={TELEGRAM_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="tap-44 inline-flex items-center gap-1 font-semibold text-primary"
-                >
-                  {t.telegram.channelLink}
-                  <ArrowUpRight size={12} weight="bold" aria-hidden />
-                </a>
-              </p>
-            )}
+            {/* Telegram kanalı künyesi (24 Ekim) 4 Aralık 2026'da kanalla
+                birlikte kalktı: gönderici beş dakikada bir veritabanını
+                uyandırıyordu ve Neon kotasını bitirdi (docs/deploy-vps.md →
+                "Neon Kotası Doldu"). */}
           </>
         ) : (
           <EmptyState title={t.brief.empty} hint={t.brief.emptyHint} />

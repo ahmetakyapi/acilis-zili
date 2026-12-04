@@ -151,13 +151,7 @@ export function absoluteUrl(
  */
 export const CONTACT_EMAIL = "hello@aciliszili.com";
 
-/**
- * Sitenin Telegram kanalı (24 Ekim) — alt bilgi ve bülten sayfası basar.
- * Tanımlı değilse (ya da `https://t.me/` adresi değilse) bağlantı HİÇ
- * basılmaz: var olmayan bir kanala götüren bağlantı tıklamayı yutar.
- * `NEXT_PUBLIC_` önekli, yani derlemede gömülür (gerekçe .env.example).
- */
-export const TELEGRAM_URL: string | null = (() => {
-  const raw = process.env.NEXT_PUBLIC_TELEGRAM_URL?.trim();
-  return raw && /^https:\/\/t\.me\/[A-Za-z0-9_]{5,32}$/.test(raw) ? raw : null;
-})();
+/* `TELEGRAM_URL` (24 Ekim) 4 Aralık 2026'da Telegram kanalıyla birlikte
+   kalktı (sahibinin kararı: gönderici beş dakikada bir Neon'u uyandırıp
+   aylık işlem kotasını bitiriyordu; docs/deploy-vps.md → "Neon Kotası
+   Doldu"). */

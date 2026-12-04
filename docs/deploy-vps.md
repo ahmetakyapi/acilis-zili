@@ -252,6 +252,54 @@ Normal deploy da secret tanımlıysa aynı aktarımı yapar; secret boşsa mevcu
 sunucu değeri korunur. İki workflow aynı concurrency grubunu kullanır.
 Bu aktarım analiz özelliğini veya veritabanı migration'ını yayınlamaz.
 
+## Neon Kotası Doldu
+
+4 Aralık 2026, 09:40 UTC: Neon her isteğe `HTTP 402 — "Your account or
+project has exceeded the quota"` döndü. Ücretsiz planda işlem birimi
+(compute) süresi aylık kotalı ve birim ~5 dakika boşta kalınca uyuyor
+(scale to zero); her sorgu onu uyandırıp en az 5 dakika ayakta tutuyor.
+Beş dakikadan sık gelen sorgu birimi HİÇ uyutmaz: ay 730 saat.
+
+**Belirti.** `/api/health` 503 ve gövdede `database.reason: "quota"`
+(`timeout` / `connection` geçici arızadır, kota değil). Günlükte saatte bir
+`[db] veritabanına ulaşılamıyor (quota)` satırı; alarm betiği saatte bir
+`veritabani yok, tarama atlandi` yazar. Sayfalar 500 vermez: paylaşılan
+okumalar son iyi değerle (süreç notu, 24 saate kadar) ya da "veri yok"
+kartıyla çizilir; tek kaydın sayfası (Mercek, haber) hata sınırına düşer.
+Kesici (`lib/db-monitor.ts`) 402'den sonra 10 dakika hiç sorgu göndermez,
+sonra bir kez yoklar.
+
+**Ne yapılır.**
+1. Neon konsolu → proje → **Usage** (işlem saati, depolama, aktarım) ve
+   **Billing**. Kota ay başında (fatura döngüsünün başında) sıfırlanır.
+2. Beklenemiyorsa planı yükselt (ödeme kararı sahibinin). Kota açılınca
+   ek adım yok: kesici en geç 10 dakikada kendiliğinden kapanır,
+   `/api/health` 200 döner.
+3. Tüketimi izle: `curl -s https://aciliszili.com/api/health | jq .usage.db`
+   — saat saat `queries`, `wakes` (≥ 5 dk sessizlikten sonra gelen sorgu =
+   birim uyandı) ve `awakeMinutes` (Neon işlem süresinin yaklaşığı). Saatlik
+   sorgu `DB_QUERY_WARN_PER_HOUR` (600) ya da günlük uyanma
+   `DB_WAKE_WARN_PER_DAY` (48) aşılınca günlüğe `[db] uyarı` düşer:
+   `journalctl -u 'acilis-zili*' --since today | grep '\[db\]'`.
+
+**Önleme (kurallar).**
+- Beş dakikada bir koşan iş boşta veritabanına GİTMEZ. Alarm taraması
+  bekleyen alarm ve boş tekrar listesini süreç notunda tutar
+  (`lib/shared-memo.ts`; `lib/db.ts` her yazmanın tablosunu bildirir, not
+  kendiliğinden düşer). Telegram göndericisi bu yüzden kaldırıldı.
+- Saatlik iş kararını süreç notundan verir (olasılıklar: son kayıt notta).
+- Herkese aynı okumalar (takvim, bilanço, bülten, Mercek, haber, teknik
+  pano, Günün Grafiği, gün akışının tabloları) `memoShared` ile; kişisel
+  okuma notlanmaz.
+- `quotes_cache`e sembol başına en çok 30 dakikada bir yazılır.
+- Sağlık ucu `select 1`'i her çağrıda atmaz (gözlem/önbellek, başarı 10 dk,
+  hata 60 sn); izleyiciyi 5 dakikadan sık kurmak yine de birimi uyanık
+  tutar — dış izleyici için `/api/health/live` (veritabanına dokunmaz) ya da
+  ≥ 10 dakika aralık.
+- Yeni cron ya da yoklama eklerken soru: "boşta kaç sorgu atıyor, kaç
+  dakikada bir?" Ölç: sahte sağlayıcıyla `MOCK_SQL_LOG`, kota taklidi
+  `MOCK_DB_402=1` (`.claude/skills/olcum/SKILL.md`).
+
 ## Sorun giderme
 
 | Belirti | Bakılacak yer |
@@ -265,5 +313,6 @@ Bu aktarım analiz özelliğini veya veritabanı migration'ını yayınlamaz.
 | Cron 401 her gün | ortam dosyasında `$` veya `` ` `` içeren bir sır var ve iki tüketici (systemd, bash `source`) farklı okuyor — `bootstrap.sh`'taki `normalize_env` bunu artık kaçışlıyor; eski bir sürümdeyse güncelle |
 | Cron 3 saat erken/geç | sunucunun saat dilimi UTC değil (Ubuntu cron'u `CRON_TZ`yi yok sayar; `update.sh` her sürümde uyarı basar) — `sudo timedatectl set-timezone Etc/UTC && sudo systemctl restart cron` |
 | Sayfalar yavaş | Neon bölgesi uzak (§ 0) — `journalctl` değil, sorgu turunu ölç |
+| `/api/health` 503, `reason: "quota"`; her sorgu 402 | Neon'un aylık işlem kotası doldu — § "Neon Kotası Doldu" |
 | `update.sh` "AYAĞA KALKMADI" diyip geri alıyor | `journalctl -u acilis-zili -n 40` çıktısı zaten basılıyor, oradan devam et |
 | Disk doluyor / deploy "YER YETMİYOR" ya da "No space left on device" | Derlemeden önce `deploy/disk-guard.sh` Turbopack önbelleklerini, ortak `fetch-cache`in 100 KB üstü kayıtlarını, npm önbelleğini ve son çare üç günden eski önbellek kayıtlarını siler (6 Kasım 2026; o gün `fetch-cache` 34 GB'tı); yine de yer yoksa iş derlemeye girmeden en büyük dizinleri basar. `du -sh /srv/acilis-zili/releases/* /srv/acilis-zili/shared/*` — yalnızca canlıya çıkmış son 2 sürüm kalmalı; kalmıyorsa `update.sh`'ın budama adımını kontrol et. Ortak önbellek büyüyorsa crontab'da `fetch-cache` budama satırı var mı bak (`deploy/cron-install.sh`). Sürümler dışında büyüyen yer için `sudo du -xh / --max-depth=2 \| sort -rh \| head` (günlükler: `journalctl --vacuum-size=200M`) |

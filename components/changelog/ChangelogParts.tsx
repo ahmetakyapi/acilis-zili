@@ -13,7 +13,6 @@ import {
   ShieldCheck,
   SignIn,
   Sparkle,
-  TelegramLogo,
   Wrench,
   X,
 } from "@phosphor-icons/react/dist/ssr";
@@ -129,7 +128,6 @@ const EXTRA_ICON: Record<string, Icon> = {
   "/bildirimler": BellRinging,
   "/giris": SignIn,
   "/kvkk": ShieldCheck,
-  external: TelegramLogo,
 };
 const TARGET_ICON: Record<string, Icon> = {
   ...Object.fromEntries(NAV_ITEMS.map((item) => [item.href, item.icon])),

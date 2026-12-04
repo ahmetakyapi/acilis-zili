@@ -1,6 +1,7 @@
 import "server-only";
 import { and, asc, eq } from "drizzle-orm";
 import { db } from "./db";
+import { memoShared } from "./shared-memo";
 import { economicEvents, earningsCalendar, earningsAnalyses, watchlistItems, watchlists } from "./schema";
 import { getHolidays, getStatus, getSymbolNames, guncelBilanco } from "./data";
 import { addEtDays, closeMinutesFor, etDateTimeToUtc, isTradingDay, nextTradingDay, prevTradingDay } from "./market-hours";
@@ -64,10 +65,23 @@ export async function loadDayFlow(locale: Locale, userId?: string, requestedDate
   const t = getDictionary(locale);
   // Critical DB errors propagate: the client retains its last successful
   // snapshot rather than replacing real events with a false empty day.
+  /* GÜNÜN ÜÇ TABLO OKUMASI SÜREÇ NOTUNDA (4 Aralık 2026 — Neon kotası).
+     Açık her sekme 30 saniyede bir yokluyor; paylaşımlı 30 sn'lik not
+     (aşağıda) bile bir okur sayfada durdukça 30 sn'de bir dört sorgu
+     demekti ve işlem birimi hiç uyumuyordu. Bu satırlar yalnız günlük
+     senkron, bilanço rutini ve takvim uçları YAZINCA değişiyor; `lib/db.ts`
+     o yazmayı bildirir, not anında düşer (lib/shared-memo.ts), tavan 15 dk.
+     Canlı kısım (sağlayıcının sonuç takvimi, FRED, SEC) notlanmıyor — o
+     her yoklamada aşağıda yeniden okunur. Oturumlu okurun favori okuması
+     KİŞİSEL, notlanmaz. Kota dolunca son iyi satırlar döner. */
+  const DAY_TABLES_MS = 15 * 60_000;
   const [events, earnings, analyses, watched] = await Promise.all([
-    db.select().from(economicEvents).where(eq(economicEvents.eventDate, date)).orderBy(asc(economicEvents.eventTimeEt)),
-    db.select().from(earningsCalendar).where(and(eq(earningsCalendar.reportDate, date), guncelBilanco)),
-    db.select({ symbol: earningsAnalyses.symbol, period: earningsAnalyses.period, locale: earningsAnalyses.locale, reportDate: earningsAnalyses.reportDate, timing: earningsAnalyses.timing }).from(earningsAnalyses).where(eq(earningsAnalyses.reportDate, date)),
+    memoShared(`flow-events:${date}`, { ttlMs: DAY_TABLES_MS, tables: ["economic_events"] }, () =>
+      db.select().from(economicEvents).where(eq(economicEvents.eventDate, date)).orderBy(asc(economicEvents.eventTimeEt))),
+    memoShared(`flow-earnings:${date}`, { ttlMs: DAY_TABLES_MS, tables: ["earnings_calendar"] }, () =>
+      db.select().from(earningsCalendar).where(and(eq(earningsCalendar.reportDate, date), guncelBilanco))),
+    memoShared(`flow-analyses:${date}`, { ttlMs: DAY_TABLES_MS, tables: ["earnings_analyses"] }, () =>
+      db.select({ symbol: earningsAnalyses.symbol, period: earningsAnalyses.period, locale: earningsAnalyses.locale, reportDate: earningsAnalyses.reportDate, timing: earningsAnalyses.timing }).from(earningsAnalyses).where(eq(earningsAnalyses.reportDate, date))),
     // getUserSymbols diğer paneller için hatada [] döndürür. Burada bu,
     // takip edilen küçük şirketleri gün akışından sessizce kaldırırdı.
     // Yalnız gereken sembolleri oku; sorgu hatası tüm snapshot'ı reddetsin.

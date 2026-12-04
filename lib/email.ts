@@ -64,7 +64,7 @@ export type Email = {
 
 /**
  * GÖNDERİM SONUCU ÜÇ HÂLLİ (8 Kasım; Telegram'daki kalıbın eşi —
- * lib/telegram.ts → SendResult). Eskiden boolean dönüyordu ve zaman aşımı
+ * lib/telegram.ts → SendResult; o dosya 4 Aralık 2026'da kalktı). Eskiden boolean dönüyordu ve zaman aşımı
  * da "gitmedi" sayılıyordu: alarm postası 2 sn sonra yeniden gönderiliyor,
  * haftalıkta defter satırı silinip sonraki saatlik koşu postayı bir daha
  * atıyordu — istek servise ulaşıp teslim edildiyse okur aynı postayı iki

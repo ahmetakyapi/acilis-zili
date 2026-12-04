@@ -23,9 +23,12 @@ LINES=(
 	# (08:00 UTC'den sonra) başlamadan önce.
 	"0 7 * * 1 /bin/bash $APP_ROOT/current/deploy/cron-weekly-mail.sh"
 	"35 5,11,17 * * * /bin/bash $APP_ROOT/current/deploy/cron-news.sh"
-	# Telegram kanalı (24 Ekim — gerekçe deploy/cron-telegram.sh). Beş
-	# dakikada bir; uç kanal tanımlı değilse hiçbir şey okumadan döner.
-	"*/5 * * * * /bin/bash $APP_ROOT/current/deploy/cron-telegram.sh"
+	# Telegram kanalı (24 Ekim) 4 Aralık 2026'da KALKTI (sahibinin kararı:
+	# "Telegram'ı kaldıralım, çok yük veren şeyleri kaldır"). Beş dakikada
+	# bir, 7/24 koşuyor ve her koşuda Neon'a 5-7 sorgu atıyordu: işlem
+	# biriminin beş dakikalık uyku eşiğine hiç ulaşılmıyor, aylık işlem
+	# kotası ayın 4'ünde bitti (docs/deploy-vps.md → "Neon Kotası Doldu").
+	# Eski satırı aşağıdaki RETIRED ve "betiği olmayan satır" adımı siler.
 	# Olasılıklar (25 Ekim — gerekçe deploy/cron-olasiliklar.sh). Saatte
 	# bir çağrılır, uç günde bir yazar (seçim gecesi ve Fed saatinde sık).
 	"7 * * * * /bin/bash $APP_ROOT/current/deploy/cron-olasiliklar.sh"
@@ -70,7 +73,20 @@ LINES=(
 # deyip dönerdi ama günlükte gürültü). Buradakiler her sürümde silinir.
 RETIRED=(
 	"15 11-15 * * 1 /bin/bash $APP_ROOT/current/deploy/cron-weekly-mail.sh"
+	"*/5 * * * * /bin/bash $APP_ROOT/current/deploy/cron-telegram.sh"
 )
+
+# BETİĞİ OLMAYAN SATIR SİLİNİR (4 Aralık 2026). Ekleme yalnız eksik satırı
+# yazıyor, RETIRED ise satırın BİREBİR metnini istiyor: saati elle
+# değiştirilmiş ya da listeye yazılmayı unutulmuş bir iş, betiği depodan
+# silindikten sonra da crontab'da kalır ve her koşuda "No such file" ile
+# düşerdi (Telegram kaldırılırken soruldu). Bu yüzden `current/deploy/`
+# altındaki bir betiği çağıran satır, betik BU SÜRÜMÜN deploy/ dizininde
+# yoksa silinir. Ölçüt bu dosyanın yanındaki dizin: update.sh yeni sürümün
+# kopyasını çağırıyor, `current` henüz eski sürümü gösteriyor olabilir.
+# Yalnız `$APP_ROOT/current/deploy/<ad>.sh` kalıbı: elle eklenmiş başka
+# satırlara (budama, kullanıcının kendi işleri) dokunulmaz.
+SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
 # SUNUCU UTC OLMALI. Ubuntu 24.04'ün cron'u (Debian vixie-cron) `CRON_TZ`yi
 # DESTEKLEMİYOR — satır işe ortam değişkeni olarak geçiyor, çalışma saatini
@@ -93,6 +109,15 @@ if ! grep -qxF "CRON_TZ=UTC" <<<"$next"; then
 fi
 for line in "${RETIRED[@]}"; do
 	next=$(grep -vxF "$line" <<<"$next" || true)
+done
+orphans=()
+while IFS= read -r line; do
+	[[ "$line" =~ $APP_ROOT/current/deploy/([A-Za-z0-9_.-]+\.sh) ]] || continue
+	[[ -f "$SCRIPT_DIR/${BASH_REMATCH[1]}" ]] || orphans+=("$line")
+done <<<"$next"
+for line in "${orphans[@]}"; do
+	next=$(grep -vxF "$line" <<<"$next" || true)
+	echo "crontab: betiği olmayan satır silindi: $line"
 done
 for line in "${LINES[@]}"; do
 	grep -qxF "$line" <<<"$next" || next=$(printf '%s\n%s' "$next" "$line")

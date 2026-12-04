@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { desc } from "drizzle-orm";
+import { memoShared } from "./shared-memo";
 import { db } from "./db";
 import { probabilitySnapshots } from "./schema";
 import { fetchKalshiSnapshot } from "./providers/kalshi";
@@ -55,14 +56,23 @@ export function isMissingTable(error: unknown): boolean {
 }
 
 /** En son kayıt; tablo yoksa ya da okunamazsa hata FIRLATIR (cron ayırt ediyor). */
+/* SÜREÇ NOTUNDA (4 Aralık 2026 — Neon kotası). Saatlik cron
+   (`deploy/cron-olasiliklar.sh`) günde 24 kez bu satırı okuyup çoğunda
+   "fresh" deyip dönüyordu: günde 24 işlem birimi uyanması, 23'ü boşuna.
+   Satır yalnız `saveSnapshot` ile değişir; `lib/db.ts` o yazmayı nota
+   bildirir ve not düşer (lib/shared-memo.ts). Tavan 6 saat (betik ya da
+   başka süreç yazarsa). Sayfa da aynı notu okur. Hata notlanmaz;
+   `isMissingTable` ayrımı çağıranda aynen işler. */
 export async function readLatestSnapshot(): Promise<{ snapshot: ProbabilitySnapshot; takenAt: Date } | null> {
-  const [row] = await db
-    .select({ payload: probabilitySnapshots.payload, takenAt: probabilitySnapshots.takenAt })
-    .from(probabilitySnapshots)
-    .orderBy(desc(probabilitySnapshots.takenAt))
-    .limit(1);
-  if (!row || !isSnapshot(row.payload)) return null;
-  return { snapshot: row.payload, takenAt: row.takenAt };
+  return memoShared("probability-latest", { ttlMs: 6 * 3_600_000, tables: ["probability_snapshots"] }, async () => {
+    const [row] = await db
+      .select({ payload: probabilitySnapshots.payload, takenAt: probabilitySnapshots.takenAt })
+      .from(probabilitySnapshots)
+      .orderBy(desc(probabilitySnapshots.takenAt))
+      .limit(1);
+    if (!row || !isSnapshot(row.payload)) return null;
+    return { snapshot: row.payload, takenAt: row.takenAt };
+  });
 }
 
 export async function saveSnapshot(snapshot: ProbabilitySnapshot): Promise<void> {

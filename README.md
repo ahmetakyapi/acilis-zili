@@ -734,7 +734,6 @@ ve yazma uçları ayrıca oturum, admin tarafından atanmış erişim ve günlü
 | `/api/bulmaca/siralama` | Hisseyi Bil günün sıralaması: GET tablo ve okurun sırası; POST saati başlatır (`start`) ya da takma adı yazar (`nickname`); oturum ister |
 | `/api/grafik` (+ `/context`) | Günün Grafiği'nin yazma ve geri okuma ucu (`BRIEF_SECRET`); POST yalnız tamamlanmış seansı (kapanış + 20 dk) ve bağlamda geçen sayıları kabul eder |
 | `/api/cron/grafik` | Günün Grafiği yedeği: hafta içi 22:30 UTC ve her sabah 11:45 UTC (`deploy/cron-grafik.sh`); son tamamlanmış seansın hiç kaydı yoksa bağlam paketinden şablonla iki dilde yazar (`generatedBy: "auto"`, model yok — `lib/daily-chart-fallback.ts`), rutin gelince üstüne yazılır (`CRON_SECRET`) |
-| `/api/cron/telegram` | Telegram kanalı: beş dakikada bir; açılış öncesi bülten ve takvim, kapanış özeti, yeni Mercek, büyük makro veri. Tekrarı `telegram_posts` defteri önler; `TELEGRAM_BOT_TOKEN` ve `TELEGRAM_CHANNEL_ID` yoksa uyur (`CRON_SECRET`) |
 | `/api/bildirimler/sayi` | Başlıktaki zilin okunmamış sayısı; görünürlük ve sayfa değişince, beş dakikada bir sorulur (oturum) |
 | `/api/push/yenile` | Service worker'ın `pushsubscriptionchange` olayında aboneliği yenilemesi (oturum çereziyle) |
 | `/api/e-posta/ayril` | Tek tıkla çıkış (RFC 8058, `List-Unsubscribe-Post`): yalnız POST, girişsiz, IP başına sınırlı |
@@ -807,8 +806,6 @@ npm run dev
 | `CLAUDE_INSIGHT_MODEL` · `INSIGHTS_DISABLED` | opsiyonel | hisse sayfası notlarının modeli ve acil durdurma (`lib/stock-insights.ts`); günlük tavan `INSIGHT_DAILY_CAP` |
 | `CLAUDE_OWNER_MODEL` · `OWNER_DAILY_CALLS` | opsiyonel | site sahibinin danışman yollarının modeli (danışmanla sohbet ve danışman notu; varsayılan `claude-opus-5-5`, `lib/stock-insights.ts` → `ownerModel`) ve sahibin ayrı günlük çağrı kasası (varsayılan 400, genel tavana yazılmaz; `lib/claude-budget.ts`) |
 | `WATCHLIST_NOTE_CAP` | opsiyonel | pazar özetindeki takip notlarının koşu başına Claude tavanı (varsayılan 60, `lib/watchlist-note.ts`) |
-| `TELEGRAM_BOT_TOKEN` · `TELEGRAM_CHANNEL_ID` · `TELEGRAM_CHANNEL_ID_EN` | opsiyonel | Telegram kanalı; ilk ikisinden biri boşsa gönderici uyur, EN kanalı isteğe bağlı |
-| `NEXT_PUBLIC_TELEGRAM_URL` | opsiyonel | sitedeki "Telegram Kanalı" bağlantısı; boşsa basılmaz, derleme zamanında gömülür |
 | `CLAUDE_ANALYSIS_API_KEY` | AI analiz için | sunucuda saklanan ayrı Claude anahtarı; erişim yalnız admin atamasıyla. Kurulum ve prompt: `docs/claude-analysis.md` |
 | `CLAUDE_ANALYSIS_MODEL` · `CLAUDE_ANALYSIS_DISABLED` | opsiyonel | varsayılan `claude-sonnet-5-5`; `DISABLED=1` analiz üretimini kapatır |
 | `ANALYTICS_SALT` | opsiyonel | ziyaretçi özetinin tuzu; yoksa `AUTH_SECRET` |

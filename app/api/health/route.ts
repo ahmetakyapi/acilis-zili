@@ -19,6 +19,16 @@ import { clientKey, rateLimit } from "@/lib/rate-limit";
  * demek. IP başına dakikada 30 istek; izleyiciler dakikada bir sorar.
  * Önbellek YOK (`no-store`): bayat bir "ok" izleyiciyi yanıltır.
  *
+ * 4 ARALIK 2026 (Neon kotası doldu, her sorgu 402): gövde artık NEDENİ
+ * söylüyor — `database.reason: "quota"` (402), `"timeout"`, `"connection"`,
+ * `"error"` — ve yoklama her çağrıda atılmıyor: son gözlem ya da son
+ * yoklama `source` ("observed" | "cache" | "live") ve `ageSec` ile döner,
+ * durum sorguları beş dakika notlu (lib/health-probe.ts, lib/health.ts).
+ * Dakikada bir soran izleyici işlem birimini artık en çok 10 dakikada bir
+ * uyandırır. Tüketim `usage.db` altında (saat saat sorgu, uyanma, işlem
+ * süresi tahmini). Neden 503 ise ne yapılacağı: docs/deploy-vps.md →
+ * "Neon Kotası Doldu".
+ *
  * `deploy/update.sh`in dağıtım kontrolü BUNU KULLANMIYOR ve kullanmamalı:
  * o kontrol "yeni sürüm ayağa kalktı mı" soruyor, veritabanı kesintisinde
  * dağıtımı geri almak doğru cevap olmazdı.

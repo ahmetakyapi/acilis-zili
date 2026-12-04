@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
+import { isDbUnavailable } from "./db-errors";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "./db";
 import { congressFilings, congressTrades, cusipTickers, investorFilings, investorHoldings } from "./schema";
@@ -49,6 +50,8 @@ const CARD_TOP = 6;
 const MOVERS_LIMIT = 6;
 
 function swallowed(source: string, error: unknown): void {
+  /* Veritabanına ulaşılamıyorsa satır yok — gerekçe lib/data.ts → yutuldu (4 Aralık 2026). */
+  if (isDbUnavailable(error)) return;
   const message = error instanceof Error ? error.message : String(error);
   console.error(`[yatirimcilar] ${source} okunamadı: ${message}`);
 }

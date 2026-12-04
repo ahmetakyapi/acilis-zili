@@ -26,6 +26,12 @@ globalThis.fetch = async function mockFetch(input, init) {
   if (u.hostname === "127.0.0.1" || u.hostname === "localhost") return realFetch(input, init);
   try {
     if (u.hostname.endsWith("mockdb.test")) {
+      /* MOCK_DB_402=1 (4 Aralık 2026): Neon'un kota yanıtı — "kota doldu"
+         dayanıklılığını ölçmek için (docs/deploy-vps.md → "Neon Kotası Doldu"). */
+      if (process.env.MOCK_DB_402 === "1") {
+        if (process.env.MOCK_SQL_LOG) require("fs").appendFileSync(process.env.MOCK_SQL_LOG, "402\n  -> 402\n");
+        return new Response('{"message":"Your account or project has exceeded the compute time quota. Upgrade your plan to increase limits."}', { status: 402, headers: { "content-type": "application/json" } });
+      }
       const raw = init && init.body ? String(init.body) : typeof input === "object" && input.text ? await input.clone().text() : "{}";
       return json(neon(JSON.parse(raw)));
     }

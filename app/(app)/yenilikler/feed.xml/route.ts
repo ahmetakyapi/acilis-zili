@@ -3,7 +3,7 @@ import { changelogEntries, entryAnchor } from "@/lib/changelog";
 import { DEFAULT_LOCALE } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n";
 import { LOCALE_HEADER, localeFromHeader, withLocale } from "@/lib/i18n/routing";
-import { INDEXABLE, SITE_URL, TELEGRAM_URL } from "@/lib/site";
+import { INDEXABLE, SITE_URL } from "@/lib/site";
 
 /**
  * Yenilikler RSS akışı — `/yenilikler/feed.xml`, İngilizcesi
@@ -43,7 +43,7 @@ export async function GET() {
   const L = getDictionary(locale).changelog;
   const adres = (path: string) => `${SITE_URL}${withLocale(path, locale)}`;
 
-  const entries = changelogEntries(locale, TELEGRAM_URL).slice(0, FEED_LIMIT);
+  const entries = changelogEntries(locale).slice(0, FEED_LIMIT);
   const items = entries.map((entry) => {
     /* Gövde düz metin: her madde bir satır, etiketiyle. HTML yok — bazı
        okuyucular CDATA'daki biçimi yarım çiziyor. 6 Kasım: satır maddenin

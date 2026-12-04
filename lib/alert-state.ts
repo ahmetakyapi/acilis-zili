@@ -2,6 +2,8 @@ import { and, eq, gte, inArray, isNotNull, isNull, lt, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { percentAlertState, percentAlerts, priceAlertState, priceAlerts } from "@/lib/schema";
 import type { NotifyReport } from "@/lib/notifications";
+import { memoShared } from "@/lib/shared-memo";
+import { isDbUnavailable } from "@/lib/db-errors";
 
 /**
  * ALARM DURUMU — "devreye giriş" (`armed_at`) ve "bildirildi"
@@ -81,9 +83,11 @@ export function isMissingTable(error: unknown): boolean {
 
 const stateTable = (kind: AlertKind) => (kind === "price" ? priceAlertState : percentAlertState);
 
-/** Tablo yoksa sessiz, başka hatada iz bırakır — iki durumda da sonuç aynı (eski davranış). */
+/** Tablo yoksa sessiz, başka hatada iz bırakır — iki durumda da sonuç aynı (eski davranış).
+ *  4 Aralık 2026: veritabanına ulaşılamıyorsa (kota, bağlantı) da sessiz —
+ *  kesici saatte bir satır yazıyor (lib/db-monitor.ts). */
 function swallow(where: string, error: unknown): void {
-  if (!isMissingTable(error)) console.error(`[alarm] durum ${where}`, error);
+  if (!isMissingTable(error) && !isDbUnavailable(error)) console.error(`[alarm] durum ${where}`, error);
 }
 
 export type StateWrite = "ok" | "missing" | "error";
@@ -217,11 +221,27 @@ export type PercentRetry = {
  * Bildirimi yeniden denenecek tetikler. SQL kabaca süzer, son söz
  * `pickNotifyRetries`te (testli kural tek yerde). Tablo yoksa boş.
  */
+/* BOŞ SONUÇ NOTLANIR (4 Aralık 2026 — Neon kotası). Alarm taraması beş
+   dakikada bir, 7/24 koşuyor ve tekrar turu piyasa kapalıyken de bu iki
+   sorguyu atıyordu: tek başına günde 576 sorgu ve işlem biriminin beş
+   dakikalık uyku eşiğine HİÇ ulaşılmaması (24 sa × 60 dk uyanık). Oysa
+   sonuç neredeyse her zaman boş, ve boş sonuç ancak bir YAZMAYLA dolabilir:
+   pencere (`since`) yalnız ileri kayar, yani yazma olmadıkça küme yalnız
+   küçülür. Bu yüzden yalnız BOŞ sonuç süreç notuna girer
+   (lib/shared-memo.ts, `keep`); dört tablodan birine yazılınca (tetik,
+   bildirim kaydı, alarm silme) not düşer, sonraki tur yeniden sorar. Dolu
+   sonuç notlanmaz: her tur taze okur. Tavan bir saat (bu süreçte görünmeyen
+   yazar için). Hata yine yutulur ve notlanmaz. */
+const RETRY_EMPTY_TTL_MS = 3_600_000;
+
 export async function loadNotifyRetries(now: Date): Promise<(PriceRetry | PercentRetry)[]> {
   const since = new Date(now.getTime() - NOTIFY_RETRY_WINDOW_MS);
   const out: (PriceRetry | PercentRetry)[] = [];
   try {
-    const rows = await db
+    const rows = await memoShared(
+      "alert-retries:price",
+      { ttlMs: RETRY_EMPTY_TTL_MS, tables: ["price_alert_state", "price_alerts"], keep: (found) => found.length === 0 },
+      () => db
       .select({
         id: priceAlerts.id,
         userId: priceAlerts.userId,
@@ -241,13 +261,17 @@ export async function loadNotifyRetries(now: Date): Promise<(PriceRetry | Percen
           lt(priceAlertState.notifyAttempts, NOTIFY_MAX_ATTEMPTS),
           gte(priceAlerts.triggeredAt, since),
         ),
-      );
+      ),
+    );
     for (const row of rows) if (row.triggeredAt) out.push({ ...row, kind: "price", triggeredAt: row.triggeredAt });
   } catch (error) {
     swallow("okunamadı (fiyat tekrarı)", error);
   }
   try {
-    const rows = await db
+    const rows = await memoShared(
+      "alert-retries:percent",
+      { ttlMs: RETRY_EMPTY_TTL_MS, tables: ["percent_alert_state", "percent_alerts"], keep: (found) => found.length === 0 },
+      () => db
       .select({
         id: percentAlerts.id,
         userId: percentAlerts.userId,
@@ -267,7 +291,8 @@ export async function loadNotifyRetries(now: Date): Promise<(PriceRetry | Percen
           lt(percentAlertState.notifyAttempts, NOTIFY_MAX_ATTEMPTS),
           gte(percentAlerts.triggeredAt, since),
         ),
-      );
+      ),
+    );
     for (const row of rows) if (row.triggeredAt) out.push({ ...row, kind: "percent", triggeredAt: row.triggeredAt });
   } catch (error) {
     swallow("okunamadı (yüzde tekrarı)", error);
