@@ -62,7 +62,7 @@ paths:
   KÖKE (`'self'`) açılır, yönetici değilse `proxy.ts` parametreyi düşürür,
   `/admin` ve `/api` hiç gevşemez (tehdit modeli `lib/preview.ts`).
 - **GitHub iş akışları:** push'ta `deploy` (kapı) ve `smoke` (kapı değil);
-  zamanlanmış `links`; elle `migrate`, `sync-app-env`, `sync-analysis-key`,
+  zamanlanmış `links`; elle `migrate`, `database`, `market-probe` (salt okunur Alpaca ölçümü), `sync-app-env`, `sync-analysis-key`,
   `verify-analysis`, `test-mail`. Sunucuya dokunanlar `deploy-vps`
   sırasında bekler (`deploy.yml`, `concurrency`).
 - **Zamanlanmış işler** `deploy/cron-install.sh`'te (`update.sh` her sürümde

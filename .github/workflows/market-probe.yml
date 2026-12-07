@@ -1,0 +1,65 @@
+name: Market Probe
+
+# Piyasa verisi ölçümü — SALT OKUNUR (7 Aralık 2026, 23x5 ikinci aşama).
+# Alpaca anahtarları yalnız sunucudaki ortam dosyasında; fiyat katmanını
+# değiştirmeden önce Alpaca'nın gerçekte ne verdiğini (gece seansı işlemleri,
+# gün barının tarihi, sip/iex barları) ölçmek için. Gerekçe ve ölçülenler
+# deploy/market_probe.py başında.
+#
+# Betik BU COMMIT'ten stdin ile gider (database.yml ile aynı gerekçe) ve
+# uygulama kullanıcısı olarak koşar; hiçbir şey yazmaz, sunucuyu değiştirmez.
+# Çıktı yalnız piyasa verisi (Actions günlükleri herkese açık).
+
+on:
+  workflow_dispatch:
+    inputs:
+      symbols:
+        description: "Boşlukla ayrılmış semboller (boşsa AAPL NVDA SPY TSLA)"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - name: Sunucuda Alpaca ölçümü
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          HOST: ${{ vars.VPS_HOST }}
+          VPS_HOST_KEY: ${{ vars.VPS_HOST_KEY }}
+          SYMBOLS: ${{ inputs.symbols }}
+        run: |
+          set -euo pipefail
+          [[ "$HOST" =~ ^[a-zA-Z0-9.-]+$ ]] || { echo "geçersiz host"; exit 1; }
+          # Girdi yalnız sembol karakterleri: uzak komut satırına gider.
+          [[ "$SYMBOLS" =~ ^[A-Za-z.\ ]*$ ]] || { echo "geçersiz sembol listesi"; exit 1; }
+          strict=accept-new
+          mkdir -p ~/.ssh
+          if [[ -n "${VPS_HOST_KEY:-}" ]]; then
+            printf '%s\n' "$VPS_HOST_KEY" > ~/.ssh/known_hosts
+            strict=yes
+          elif [[ -s deploy/known_hosts ]]; then
+            cp deploy/known_hosts ~/.ssh/known_hosts
+            strict=yes
+          fi
+          umask 077
+          key=$(mktemp); out=$(mktemp)
+          trap 'rm -f "$key" "$out"' EXIT
+          printf '%s\n' "$SSH_KEY" > "$key"
+
+          set +e
+          ssh -i "$key" -o BatchMode=yes -o "StrictHostKeyChecking=$strict" -o ConnectTimeout=15 \
+            -o ServerAliveInterval=30 -o ServerAliveCountMax=4 "ubuntu@${HOST}" \
+            "sudo -n -u acilis -H python3 - $SYMBOLS" < deploy/market_probe.py 2>&1 | tee "$out"
+          code=${PIPESTATUS[0]}
+          set -e
+          { echo "### Market Probe"; echo '```'; cat "$out"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit "$code"
