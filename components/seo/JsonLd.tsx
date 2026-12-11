@@ -81,7 +81,19 @@ function publisherNode(locale: Locale) {
     name: brandName(locale),
     url: `${SITE_URL}${withLocale("/", locale)}`,
     logo: { "@type": "ImageObject", url: `${SITE_URL}/icon-512.png` },
+    publishingPrinciples: principlesUrl(locale),
   };
+}
+
+/**
+ * Yayın ilkeleri: Hakkında ve Metodoloji sayfası (11 Aralık 2026, SEO
+ * planı). Veri kaynakları ve yazıların nasıl üretildiği orada yazıyor;
+ * kuruluş düğümü o sayfayı makine okunur biçimde gösteriyor. Yapay zekâ
+ * ile üretilen finans içeriğinde arama motorunun aradığı güven işareti
+ * tam bu: kim yayımlıyor, hangi ilkeyle.
+ */
+function principlesUrl(locale: Locale): string {
+  return `${SITE_URL}${withLocale("/hakkinda", locale)}`;
 }
 
 /** Kök künye — kuruluş, site ve site içi arama. */
@@ -107,6 +119,7 @@ export function SiteJsonLd({ locale }: { locale: Locale }) {
              kişi; içerikler onun adına YAZILMIYOR, o yüzden aşağıdaki
              makale künyelerinde yazar kişi değil kuruluş. */
           founder: FOUNDER,
+          publishingPrinciples: principlesUrl(locale),
           /* Kuruluşun doğrulanabilir profili. Telegram kanalı 4 Aralık
              2026'da kaldırıldı, alan yalnız depo. */
           sameAs: [REPO_URL],
@@ -166,6 +179,8 @@ export function ArticleJsonLd({
    * `NewsArticle` yalnızca TARİHE BAĞLI yayın için: bülten sayısı bir günün
    * haberidir. Mercek bir mekanizmayı, rehber bir kavramı anlatıyor; onlar
    * zamansız metin, `Article`.
+   * Bilanço analizi (11 Aralık 2026, SEO planı) de tarihe bağlı: bir
+   * şirketin bir çeyreğinin sonucu, açıklandığı günün haberi. `NewsArticle`.
    */
   type?: "Article" | "NewsArticle";
   headline: string;
