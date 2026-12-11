@@ -314,7 +314,9 @@ export const config = {
        anlamı olmayan bir dil kararı).
        IndexNow anahtar dosyası (8 Kasım, `lib/indexnow.ts`): kökte 32 hex
        karakterlik `.txt`; Bing onu doğrularken dil yönlendirmesine
-       düşmesin. */
-    "/((?!api/|robots\\.txt|[0-9a-f]+\\.txt$|sitemap\\.xml|sw\\.js|manifest\\.webmanifest|_next/static|_next/image|favicon.ico|icon.svg|apple-icon|logos/|email/|.*\\.(?:png|jpg|jpeg|webp|svg|ico)$).*)",
+       düşmesin.
+       `news-sitemap.xml` (11 Aralık): Google Haberler haritası — `sitemap.xml`
+       ile aynı gerekçe; dili okumuyor, iki dilin kaydını tek dosyada taşıyor. */
+    "/((?!api/|robots\\.txt|[0-9a-f]+\\.txt$|sitemap\\.xml|news-sitemap\\.xml|sw\\.js|manifest\\.webmanifest|_next/static|_next/image|favicon.ico|icon.svg|apple-icon|logos/|email/|.*\\.(?:png|jpg|jpeg|webp|svg|ico)$).*)",
   ],
 };
