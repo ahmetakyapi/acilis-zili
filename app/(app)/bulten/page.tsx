@@ -11,7 +11,9 @@ import { BriefArchiveView } from "./BriefArchiveView";
 export const generateMetadata = pageMetadata({
   path: "/bulten",
   tr: {
-    title: "ABD Borsası Günlük Bülteni ve Arşivi",
+    /* "ABD borsası bugün" Türkçe aramanın baş kalıbı (11 Aralık 2026,
+       SEO planı); başlık onu başta taşıyor. Arşiv sözü korunuyor. */
+    title: "ABD Borsası Bugün: Günlük Bülten ve Arşiv",
     description: "ABD borsasının günlük ve haftalık bülteni: açılış öncesi özet, endeksler, öne çıkan veriler ve bilançolar; geçmiş sayıların tamamı arşivde.",
   },
   en: {
