@@ -107,9 +107,23 @@ export async function generateMetadata(): Promise<Metadata> {
   twitter: { card: "summary_large_image" },
   /* Uzun süre `index: false` idi ve bu bir geliştirme kalıntısıydı: site
      canlı ve rehber yazılarının amacı zaten okunmak. Anahtar tek yerde —
-     lib/site.ts → INDEXABLE. */
+     lib/site.ts → INDEXABLE.
+
+     ÖNİZLEME SINIRLARI AÇIK (11 Aralık 2026, SEO planı). Etiket yalnız
+     `index, follow` diyorken Google arama sonucunda ve Discover'da küçük
+     görsel kullanabiliyordu; Discover büyük kart için açık izin istiyor
+     (`max-image-preview:large`, belgelenmiş koşul). Paylaşım görselleri
+     zaten 1200×630 (`lib/og-image.ts`). Metin ve video önizlemesine sınır
+     konmuyor (-1). Kendi `robots`ını veren sayfa (noindex olanlar) bu
+     bloğu miras almıyor; o sayfalarda önizlemenin anlamı da yok. */
   robots: INDEXABLE
-    ? { index: true, follow: true }
+    ? {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
+      }
     : { index: false, follow: false },
   /* `types` ile besleme keşfedilebilir oluyor: okuyucular sayfayı bu
      etiketten buluyor, adresi elle yazmak zorunda kalmıyorlar.
