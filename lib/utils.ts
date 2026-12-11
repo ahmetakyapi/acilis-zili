@@ -742,6 +742,20 @@ export function isValidSymbol(symbol: string): boolean {
 }
 
 /**
+ * Postgres `uuid` sütununa gidecek kimlik biçimde doğru mu (11 Aralık 2026
+ * güvenlik taraması). Formdan gelen kimlik doğrudan `eq(uuidSütun, id)`e
+ * veriliyordu: "abc" gibi bir değer sorguyu `invalid input syntax for type
+ * uuid` ile düşürüyor, eylem 500 dönüyor ve hata yönetimin hata tablosuna
+ * yazılıyordu. Biçimsiz kimlik veritabanına hiç gitmez.
+ */
+export function isUuid(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)
+  );
+}
+
+/**
  * Dışarıya açılan bağlantıları süzer — yalnızca http(s) geçer.
  *
  * `href` değerlerinin hepsi bizim yazdığımız metinden gelmiyor: haber ve

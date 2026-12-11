@@ -37,7 +37,9 @@ export async function subscribePushAction(
     endpoint: parsed.data.endpoint,
     p256dh: parsed.data.keys.p256dh,
     auth: parsed.data.keys.auth,
-    device: device.slice(0, 60) || null,
+    /* Cihaz etiketi de istemciden: dize değilse (ör. `null`) `slice`
+       TypeError fırlatıp 500 dönüyordu (11 Aralık 2026). */
+    device: (typeof device === "string" ? device.slice(0, 60) : "") || null,
     locale: await getLocale(),
   });
 }

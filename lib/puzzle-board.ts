@@ -76,6 +76,23 @@ export function cleanNickname(raw: string): string | null {
   return text;
 }
 
+export type BoardAction = { kind: "start" } | { kind: "nickname"; nickname: string };
+
+/**
+ * Sıralama ucunun gövdesi (`/api/bulmaca/siralama` POST) — güvenilmez JSON
+ * (11 Aralık 2026 güvenlik taraması). Uç gövdeyi `Record` sayıp doğrudan
+ * `body.action` okuyordu: `null` gövde `TypeError` fırlatıyor, istek 500
+ * dönüyor ve hata yönetimin hata tablosuna yazılıyordu. Nesne olmayan,
+ * dizi olan ya da tanınmayan eylem `null` döner (uç 400 verir).
+ */
+export function parseBoardAction(body: unknown): BoardAction | null {
+  if (typeof body !== "object" || body === null || Array.isArray(body)) return null;
+  const { action, nickname } = body as Record<string, unknown>;
+  if (action === "start") return { kind: "start" };
+  if (action === "nickname" && typeof nickname === "string") return { kind: "nickname", nickname };
+  return null;
+}
+
 /**
  * Süre künyesi: "48 sn", "4 dk 12 sn", "2 sa 5 dk". Birim ekleri küçük
  * (CLAUDE.md, geri sayımın birim ekleri istisnası); kalıp sözlükte.
