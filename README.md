@@ -699,6 +699,7 @@ yazıları kim yazıyor; gömme kodları da burada)
 | `/gunun-grafigi/[tarih]/gorsel` | Günün Grafiği'nin paylaşım görseli (`?boyut=yatay\|dikey`) |
 | `/bilancolar/[symbol]/[period]/hikaye/gorsel` | Analiz hikâyesinin kart görselleri (dikey ve yatay) |
 | `/feed.xml` · `/yenilikler/feed.xml` | Mercek ve bülten RSS akışı; Yenilikler'in ayrı akışı |
+| `/news-sitemap.xml` | Google Haberler site haritası: son 48 saatin mercek yazıları, bilanço analizleri ve bültenleri, iki dil tek dosyada (`lib/news-sitemap.ts`). `robots.txt` ana haritayla birlikte gösteriyor |
 
 ### API Uçları
 

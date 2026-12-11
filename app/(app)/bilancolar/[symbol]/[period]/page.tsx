@@ -608,6 +608,9 @@ export default async function AnalysisDetailPage(
       <ArticleJsonLd
         /* `<title>` ile AYNI yardımcı (14 Kasım): "NVIDIA (NVDA) 1Ç FY2027
            Bilanço Sonuçları"; dil metnin dili. Eskiden yalnız ad + dönem. */
+        /* Bir çeyreğin sonucu, açıklandığı günün haberi (11 Aralık 2026):
+           `NewsArticle`. Gerekçe `ArticleJsonLd`'nin `type` notunda. */
+        type="NewsArticle"
         headline={analysisTitle(row.company, row.symbol, row.periodLabel, row.locale as Locale)}
         description={row.headline}
         image={ogImageUrl("/(app)/bilancolar/[symbol]/[period]", analysisHref(symbol, period))}

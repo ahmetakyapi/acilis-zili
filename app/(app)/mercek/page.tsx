@@ -47,7 +47,11 @@ import { ScrollEdges } from "@/components/ui/ScrollEdges";
 export const generateMetadata = pageMetadata({
   path: "/mercek",
   tr: {
-    title: "Mercek: ABD Borsasında Olayların Arka Planı",
+    /* Başlık aranan soruyu taşıyor (11 Aralık 2026, SEO planı): Türkçe
+       arama "… hisse neden düştü" kalıbında geliyor; eski başlık
+       ("Olayların Arka Planı") hiçbir aramaya karşılık gelmiyordu.
+       Marka ekiyle 64 karakter, 65 sınırının içinde. */
+    title: "Mercek: ABD Hisseleri Neden Düştü, Neden Yükseldi?",
     description:
       "ABD borsasında günün olayının arkasındaki mekanizma: neden düştü, neden yükseldi, ne anlama geliyor. Rakam ve grafiklerle, Türkçe.",
   },

@@ -46,7 +46,9 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/api/", "/karsilastir?", "/en/karsilastir?", "/giris", "/en/giris", "/kayit", "/en/kayit"],
       },
     ],
-    sitemap: `${SITE_URL}/sitemap.xml`,
+    /* İkinci harita (11 Aralık 2026): son 48 saatin yazıları, Google
+       Haberler biçiminde — `app/news-sitemap.xml/route.ts`. */
+    sitemap: [`${SITE_URL}/sitemap.xml`, `${SITE_URL}/news-sitemap.xml`],
     host: SITE_URL,
   };
 }
