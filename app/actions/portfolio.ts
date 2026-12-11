@@ -287,6 +287,10 @@ export async function restorePositionAction(position: {
 }): Promise<PortfolioActionState> {
   const userId = await sessionUser();
   if (!userId) return { status: "error", error: "signedOut" };
+  /* Argüman istemciden gelir ve güvenilmez (11 Aralık 2026 güvenlik
+     taraması): `null` ile çağrılan eylem `position.id`de TypeError fırlatıp
+     500 dönüyordu. Nesne değilse "invalid". */
+  if (typeof position !== "object" || position === null) return { status: "error", error: "invalid" };
   if (!z.string().uuid().safeParse(position.id).success) return { status: "error", error: "invalid" };
 
   const limited = rateLimit(`portfolio:${userId}`, WRITE_LIMIT, WRITE_WINDOW_MS);

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { getDictionary, getLocale } from "@/lib/i18n";
-import { cleanNickname } from "@/lib/puzzle-board";
+import { cleanNickname, parseBoardAction } from "@/lib/puzzle-board";
 import { getBoard, setNickname, startRun, type Board } from "@/lib/puzzle-board-data";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
 import { readTextCapped } from "@/lib/read-body";
@@ -48,25 +48,27 @@ export async function POST(request: Request) {
   if (!userId) return respond({ ok: false, error: "auth" }, 401);
   if (!rateLimit(`bulmaca-siralama:${userId}`, LIMIT, WINDOW_MS).allowed) return respond({ ok: false, error: "rate-limited" }, 429);
 
-  let body: Record<string, unknown>;
+  let body: unknown;
   try {
     const raw = await readTextCapped(request, MAX_BODY_BYTES);
     if (raw === null) return respond({ ok: false, error: "bad-request" }, 413);
-    body = JSON.parse(raw) as Record<string, unknown>;
+    body = JSON.parse(raw);
   } catch {
     return respond({ ok: false, error: "bad-request" }, 400);
   }
+  /* Gövde şekli `parseBoardAction`ta denetlenir: `null` ya da dizi gövde
+     500 değil 400 alır (gerekçe lib/puzzle-board.ts). */
+  const action = parseBoardAction(body);
+  if (!action) return respond({ ok: false, error: "bad-request" }, 400);
   const day = puzzleDayKey();
   const locale = await getLocale();
   const t = getDictionary(locale);
-  if (body.action === "start") {
+  if (action.kind === "start") {
     await startRun(userId, day);
-  } else if (body.action === "nickname" && typeof body.nickname === "string") {
-    const nickname = cleanNickname(body.nickname);
+  } else {
+    const nickname = cleanNickname(action.nickname);
     if (nickname === null) return respond({ ok: false, error: "nickname" }, 400);
     if (!(await setNickname(userId, nickname))) return respond({ ok: false, error: "unavailable" }, 503);
-  } else {
-    return respond({ ok: false, error: "bad-request" }, 400);
   }
   return respond({ ok: true, day, signedIn: true, board: await getBoard(day, userId, t.stockPuzzle.board.anonymous) });
 }

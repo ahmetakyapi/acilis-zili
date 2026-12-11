@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { advanceRun, anonymousTag, cleanNickname, displayName, formatDuration, rankRuns, type BoardEntry } from "../lib/puzzle-board";
+import { advanceRun, anonymousTag, cleanNickname, displayName, formatDuration, parseBoardAction, rankRuns, type BoardEntry } from "../lib/puzzle-board";
 
 /** Günün sıralaması — saf kurallar (lib/puzzle-board.ts). */
 
@@ -53,4 +53,14 @@ test("duration label", () => {
   assert.equal(formatDuration(252, units), "4 dk 12 sn");
   assert.equal(formatDuration(7500, units), "2 sa 5 dk");
   assert.equal(formatDuration(-5, units), "0 sn");
+});
+
+test("board request body: malformed JSON shapes are rejected, not thrown", () => {
+  /* `null` gövde eskiden `body.action`ta TypeError fırlatıp 500 dönüyordu. */
+  for (const body of [null, undefined, 0, 1, "start", true, [], ["start"], {}, { action: "drop" }, { action: "nickname" }, { action: "nickname", nickname: 5 }]) {
+    assert.equal(parseBoardAction(body), null, JSON.stringify(body));
+  }
+  assert.deepEqual(parseBoardAction({ action: "start" }), { kind: "start" });
+  assert.deepEqual(parseBoardAction({ action: "nickname", nickname: "Şahin" }), { kind: "nickname", nickname: "Şahin" });
+  assert.deepEqual(parseBoardAction(JSON.parse('{"action":"nickname","nickname":""}')), { kind: "nickname", nickname: "" });
 });

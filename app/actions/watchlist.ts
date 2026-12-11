@@ -7,7 +7,7 @@ import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { rateLimit } from "@/lib/rate-limit";
 import { watchlistItems, watchlists } from "@/lib/schema";
-import { isValidSymbol } from "@/lib/utils";
+import { isUuid, isValidSymbol } from "@/lib/utils";
 import { getLocale } from "@/lib/i18n";
 
 /**
@@ -173,7 +173,7 @@ export async function renameWatchlist(formData: FormData) {
 
   const listId = String(formData.get("listId") ?? "");
   const name = String(formData.get("name") ?? "").trim().slice(0, 40);
-  if (!listId) return { ok: false as const, reason: "invalid" as const };
+  if (!isUuid(listId)) return { ok: false as const, reason: "invalid" as const };
   if (!name) return { ok: false as const, reason: "empty" as const };
 
   /* RENK DE BURADA. Eylem yalnızca adı güncelliyordu ve rengi değiştirmenin
@@ -202,7 +202,7 @@ export async function deleteWatchlist(formData: FormData): Promise<{ ok: boolean
   if (overLimit(userId)) return { ok: false };
 
   const listId = String(formData.get("listId") ?? "");
-  if (!listId) return { ok: false };
+  if (!isUuid(listId)) return { ok: false };
 
   // ON DELETE CASCADE list öğelerini de siler.
   await db
@@ -219,7 +219,7 @@ export async function addSymbolToList(formData: FormData) {
 
   const listId = String(formData.get("listId") ?? "");
   const symbol = String(formData.get("symbol") ?? "").trim().toUpperCase();
-  if (!listId || !isValidSymbol(symbol)) return;
+  if (!isUuid(listId) || !isValidSymbol(symbol)) return;
 
   // Liste gerçekten bu kullanıcının mı?
   const [list] = await db
@@ -280,7 +280,7 @@ export async function reorderWatchlistItems(
   orderedIds: string[],
 ): Promise<{ ok: boolean }> {
   const userId = await requireUserId();
-  if (!userId || !listId || !Array.isArray(orderedIds)) return { ok: false };
+  if (!userId || !isUuid(listId) || !Array.isArray(orderedIds)) return { ok: false };
   if (reorderOverLimit(userId)) return { ok: false };
   /* Sınırı AŞAN İSTEK KIRPILMAZ, HİÇ İŞLENMEZ. Kırpmak, gönderenin niyetini
      tahmin etmek olurdu: gerçek bir sürükle-bırak asla bu boyda olmaz, yani
@@ -335,7 +335,7 @@ export async function removeSymbolFromList(formData: FormData): Promise<{ ok: bo
   if (overLimit(userId)) return { ok: false };
 
   const itemId = String(formData.get("itemId") ?? "");
-  if (!itemId) return { ok: false };
+  if (!isUuid(itemId)) return { ok: false };
 
   // Öğenin sahibi doğrulanarak silinir.
   await db.delete(watchlistItems).where(
@@ -365,7 +365,7 @@ export async function setWatchlistNote(formData: FormData): Promise<{ ok: boolea
   if (overLimit(userId)) return { ok: false };
   const itemId = String(formData.get("itemId") ?? "");
   const note = String(formData.get("note") ?? "").trim().slice(0, MAX_NOTE_LENGTH);
-  if (!itemId) return { ok: false };
+  if (!isUuid(itemId)) return { ok: false };
   try {
     await db
       .update(watchlistItems)
