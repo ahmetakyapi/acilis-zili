@@ -188,7 +188,6 @@ export function PriceChart({
       style={lens ? ({ "--lens-h": `${narrowHeight}px` } as CSSProperties) : undefined}
       data-draw
       aria-label={v.chartLabel.replace("{from}", formatEtDateMedium(first, locale)).replace("{to}", formatEtDateMedium(last, locale))}
-      role="img"
     >
       <div className={styles.plot}>
         {/* Merceğe giren bant: grafikte hafif ton, kama ve mercek aynı tonda
@@ -213,7 +212,19 @@ export function PriceChart({
           <path className="spark-line" data-price="" d={seriesPath(model.closes, model.domain)} />
         </svg>
         {model.priceY !== null && <i className={cn("spark-dot", styles.dot)} style={{ top: pct(model.priceY) }} />}
-        <PriceChartScrub dates={model.dates} closes={model.closes} min={model.domain.min} max={model.domain.max} locale={locale} />
+        <PriceChartScrub
+          key={`${first}:${last}`}
+          dates={model.dates}
+          closes={model.closes}
+          averages={model.averages.map(({ window, values }) => ({
+            name: t.stock.movingAverageShort.replace("{n}", String(window)),
+            values,
+          }))}
+          label={v.legendPrice}
+          min={model.domain.min}
+          max={model.domain.max}
+          locale={locale}
+        />
       </div>
 
       {lens && (

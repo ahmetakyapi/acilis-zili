@@ -162,6 +162,8 @@ export function ThemeTable({
     const factor = sort.dir === "asc" ? 1 : -1;
     /* Değeri olmayan satır yön ne olursa olsun sonda kalır. */
     return [...scaled].sort((a, b) => {
+      // Eski kapanış ayrıca okunabilir ama bugünün lideri olamaz.
+      if (sort.key === "day" && a.inScale !== b.inScale) return a.inScale ? -1 : 1;
       const av = value(a.row);
       const bv = value(b.row);
       if (av === null && bv === null) return a.row.symbol.localeCompare(b.row.symbol);
@@ -272,7 +274,7 @@ export function ThemeTable({
                   data-fold={hidden > 0 && index >= FOLD_ROWS ? "" : undefined}
                   /* İlk üç yalnız değişime göre sıralıyken; çizim kapısı ve
                      kademe satırda — gerekçeleri MembersTable.tsx'te. */
-                  data-lead={leadSort && index < 3 ? "" : undefined}
+                  data-lead={leadSort && inScale && index < 3 ? "" : undefined}
                   data-draw
                   style={rowStep(index)}
                 >

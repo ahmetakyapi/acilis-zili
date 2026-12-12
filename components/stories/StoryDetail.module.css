@@ -143,6 +143,7 @@
    kadar içeride (`--read-inset`: masaüstü 36, telefon 20) aynı sol hattan
    başlar. Satır ölçüsü 1440'ta ~100 harf; ölçüm ArticleEditorial'da.
    -------------------------------------------------------------------------- */
+.reading { position:relative; min-width:0; }
 .layout { position:relative; width:100%; min-width:0; }
 .mainCol { display:flex; flex-direction:column; gap:56px; min-width:0; }
 @media(max-width:767px) { .mainCol { gap:44px; } }
@@ -153,7 +154,26 @@
 
 /* İçindekiler — özetin altında, kapalı bir kutu, her genişlikte.
    JavaScript olmadan da açılıyor (yerel <details>). */
-.tocBox { border:1px solid var(--line); border-radius:var(--radius-xl); background:var(--premium-surface); }
+/* Kapak altındaki şerit yalnız gövde boyunca sabittir. Menü kendi içine
+   kayar. Açılınca başlıkları yerinden oynatmaz ve hedefin üstüne binmez. */
+.tocBox { position:sticky; top:var(--app-bar-h); z-index:15; margin-bottom:18px; border:1px solid var(--line); border-radius:var(--radius-lg); background:var(--premium-surface); }
+.tocBox > nav {
+  position:absolute; inset:100% -1px auto;
+  overflow-y:auto; overscroll-behavior:contain; max-height:min(55dvh,440px);
+  border:1px solid var(--line); border-top:none; border-radius:0 0 var(--radius-lg) var(--radius-lg);
+  background:var(--premium-surface); box-shadow:var(--shadow-floating);
+}
+.tocBox[open] { border-bottom-left-radius:0; border-bottom-right-radius:0; }
+.tocBox > summary::after {
+  content:""; position:absolute; inset:auto var(--read-inset) 0; height:3px; border-radius:999px;
+  transform-origin:left center; background:var(--primary-soft); transform:scaleX(var(--progress,0));
+}
+.tocBox > summary > span:first-child { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.tocBox > summary > span:nth-child(2) { flex:none; white-space:nowrap; }
+.tocBox a[aria-current] { color:var(--primary-ink); font-weight:600; }
+@media(max-width:1359.98px) {
+  .reading:has(> .tocBox) h2[id] { scroll-margin-top:60px; }
+}
 .tocBox > summary { display:flex; align-items:center; gap:10px; min-height:52px; padding:0 var(--read-inset); cursor:pointer; list-style:none; }
 .tocBox > summary::-webkit-details-marker { display:none; }
 .tocBox > summary > span:first-child { font-size:15px; line-height:1.3; font-weight:700; color:var(--text-strong); }

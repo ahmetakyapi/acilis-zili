@@ -27,6 +27,9 @@ import { week52Band } from "./shared";
 import { Week52Band } from "./Week52Band";
 import { companySector } from "@/lib/company-sector";
 import { fundMetaOf } from "@/db/seed/symbols";
+import { datedPrice, feedNotice } from "@/components/stock/quote-session";
+import { isSessionTrade, quoteBasis } from "@/lib/market-hours";
+import { sessionQuote } from "@/lib/technical";
 import { cn, formatPrice } from "@/lib/utils";
 
 export function StockBreadcrumb({ symbol, t, children }: { symbol: string; t: Dictionary; children?: React.ReactNode }) {
@@ -68,7 +71,9 @@ export async function NavLead({ symbol, locale }: { symbol: string; locale: Loca
           <span className="numeral text-[14px] font-semibold text-strong">
             {formatPrice(quote.data.price, locale, { currency: true })}
           </span>
-          <ChangePill changePct={quote.data.changePct} locale={locale} size="sm" className={styles.navLeadPill} />
+          {!quote.stale && !status.overnightOpen && isSessionTrade(quote.data.tradedAt, status) && (
+            <ChangePill changePct={quote.data.changePct} locale={locale} size="sm" className={styles.navLeadPill} />
+          )}
         </>
       )}
     </span>
@@ -190,19 +195,28 @@ export async function StockHeader({
      çipi (`TimingChip`: gün doğumu / ay ikonu). Önce mavi dolgulu, noktalı,
      bu sayfaya özel bir haptı; takvim ve bilanço ekranlarındaki "Açılış
      Öncesi" çipiyle aynı şeyi başka biçimde söylüyordu. */
-  const offSession = status.session === "pre-market" || status.session === "after-hours";
+  // Seans çipi işlem anını anlatır. 04.00 ET'de veri henüz gelmemişse
+  // son fiyatın yanına açılış öncesi çipi konmaz. Gece boyunca fiyatın
+  // hangi güne ait olduğunu açıkça göster, gece hareketi türetme.
+  const quote = quoteResult.ok ? sessionQuote(quoteResult.data, status) : null;
+  const basis = quoteBasis(quote, status);
+  const offSession = quoteResult.ok && !quoteResult.stale && status.session !== "closed" && (basis === "pre-market" || basis === "after-hours");
+  const priceLabel = quote && (status.session === "closed" || basis === "lastClose" || (quoteResult.ok && quoteResult.stale))
+    ? datedPrice(quote, status, locale, t.market.lastPrice)
+    : null;
   const sessionNote =
-    quoteResult.ok && (offSession || quoteResult.data.prevClose !== null) ? (
+    quote && (priceLabel || offSession || quote.prevClose !== null) ? (
       <p className={styles.sessionLine}>
+        {priceLabel && <span>{priceLabel}</span>}
         {offSession && (
-          <TimingChip tone={status.session === "pre-market" ? "pre" : "post"} size="sm">
-            {status.session === "pre-market" ? t.market.preMarket : t.market.afterHours}
+          <TimingChip tone={basis === "pre-market" ? "pre" : "post"} size="sm">
+            {basis === "pre-market" ? t.market.preMarket : t.market.afterHours}
           </TimingChip>
         )}
-        {quoteResult.data.prevClose !== null && (
+        {quote.prevClose !== null && (
           <span className={styles.prevClose}>
             {t.market.prevClose}{" "}
-            <b className="numeral">{formatPrice(quoteResult.data.prevClose, locale, { currency: true })}</b>
+            <b className="numeral">{formatPrice(quote.prevClose, locale, { currency: true })}</b>
           </span>
         )}
       </p>
@@ -388,11 +402,19 @@ export async function StockHeader({
               damga yine burada, sunucuda hesaplanıyor. */}
           <HeaderReadout
             price={quoteResult.data.price}
-            change={quoteResult.data.change}
-            changePct={quoteResult.data.changePct}
+            change={quote?.change ?? null}
+            changePct={quote?.changePct ?? null}
             locale={locale}
             classes={{ line: styles.priceLine, price: cn("tote", styles.livePrice), change: styles.priceChange, aside: styles.priceAside }}
             session={sessionNote}
+            liveSession={{
+              status,
+              pre: <TimingChip tone="pre" size="sm">{t.market.preMarket}</TimingChip>,
+              post: <TimingChip tone="post" size="sm">{t.market.afterHours}</TimingChip>,
+              previous: t.market.prevClose,
+              line: styles.sessionLine,
+              value: styles.prevClose,
+            }}
             stampLabels={t.data}
             stamp={
               <DataStamp
@@ -400,6 +422,7 @@ export async function StockHeader({
                 source={quoteResult.source}
                 at={quoteResult.fetchedAt}
                 stale={quoteResult.stale}
+                note={feedNotice(status, locale, t) ?? undefined}
                 locale={locale}
                 className="m-0 justify-start"
               />

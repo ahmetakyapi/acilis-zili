@@ -51,7 +51,7 @@
 }
 .tileValue {
   font-size: var(--text-heading);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.025em;
   line-height: 1.1;
   color: var(--text-strong);
@@ -337,7 +337,7 @@
 }
 .cardSymbol {
   font-size: var(--text-read);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.01em;
   line-height: 1.15;
   color: var(--text-strong);
@@ -370,7 +370,7 @@
 }
 .cardWeight b {
   font-size: var(--text-read);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.1;
   color: var(--text-strong);
 }
@@ -399,7 +399,7 @@
 }
 .cardValue {
   font-size: var(--text-heading);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.025em;
   line-height: 1.05;
   color: var(--text-strong);
@@ -583,7 +583,7 @@
   background: var(--line-strong);
 }
 .toneFill {
-  background: var(--tone-soft, var(--primary-soft));
+  --bar-tone: var(--tone-soft, var(--primary-soft));
 }
 
 /* Uyarılar: kutu değil, saç teliyle ayrılmış ikonlu satırlar (31 Ekim).

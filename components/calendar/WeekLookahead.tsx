@@ -3,6 +3,7 @@ import styles from "@/components/calendar/CalendarExperience.module.css";
 import { Panel, PanelHeader } from "@/components/ui/primitives";
 import type { LookaheadWeek } from "@/components/calendar/lookahead";
 import type { Dictionary, Locale } from "@/lib/i18n";
+import type { EconomicEventRow } from "@/lib/schema";
 import { cn, etDateParts } from "@/lib/utils";
 
 /** Kulvar başına yuva: şeritle aynı dört. */
@@ -40,8 +41,8 @@ export function WeekLookahead({
   t,
 }: {
   weeks: LookaheadWeek[];
-  /** Tarihin gündemdeki yeri — sayfa içi çapa, ay görünümü ya da null. */
-  hrefFor: (date: string) => string | null;
+  /** Olayın gündemdeki yeri, ayrı sayfası ya da null. */
+  hrefFor: (event: EconomicEventRow) => string | null;
   locale: Locale;
   t: Dictionary;
 }) {
@@ -59,6 +60,7 @@ export function WeekLookahead({
   const titleOf = (event: { titleTr: string; titleEn: string }) =>
     locale === "tr" ? event.titleTr : event.titleEn;
   const highTotal = weeks.reduce((sum, week) => sum + week.high.length, 0);
+  const busiest = Math.max(...weeks.map((week) => week.total));
   const headDays = weeks[0].days.map((day) => weekdayShort.format(noon(day.date)));
 
   return (
@@ -82,7 +84,8 @@ export function WeekLookahead({
         </div>
         <div className={styles.aheadRows} role="list" data-motion-stagger>
           {weeks.map((week) => {
-            const label = range.formatRange(noon(week.monday), noon(week.friday));
+            const covered = week.days.filter((day) => !day.past && !day.outside);
+            const label = range.formatRange(noon(covered[0]?.date ?? week.monday), noon(covered.at(-1)?.date ?? week.friday));
             const queried = week.days.every((day) => !day.past && !day.outside);
             const extra = week.high.length - MAX_NAMES;
             return (
@@ -95,21 +98,26 @@ export function WeekLookahead({
                 <span className={styles.aheadWeek}>
                   <span className="numeral">{label}</span>
                   <span className={styles.aheadWeekNote}>
-                    {week.current ? c.thisWeek : `${week.total} ${week.total === 1 ? c.eventOne : c.eventMany}`}
+                    {week.current && <>{c.thisWeek} · </>}
+                    {week.total} {week.total === 1 ? c.eventOne : c.eventMany}
                   </span>
+                  {/* Telefonda gün başına dört hücre yerine hafta başına
+                      bir şerit. Ölçek aynı, kısmi haftada etiket yalnız
+                      sorgulanan günleri söyler. */}
+                  {busiest > 0 && covered.length > 0 && (
+                    <span className={cn(styles.weekVolume, "value-lane")} data-draw aria-hidden>
+                      <i className="value-bar bar-fill" style={{ left: 0, width: `${100 * week.total / busiest}%` }} />
+                    </span>
+                  )}
                 </span>
                 {week.days.map((day) => {
                   const { day: dayNumber, month } = etDateParts(day.date, locale);
                   const unknown = day.past || day.outside;
-                  const summary = day.holiday
-                    ? locale === "tr" ? day.holiday.nameTr : day.holiday.nameEn
-                    : unknown
-                      ? null
-                      : day.events.length
-                        ? day.events
-                            .map((event) => `${titleOf(event)} (${impactLabel[event.importance] ?? event.importance})`)
-                            .join(", ")
-                        : c.noRelease;
+                  const holiday = day.holiday && (locale === "tr" ? day.holiday.nameTr : day.holiday.nameEn);
+                  const releases = day.events
+                    .map((event) => `${titleOf(event)} (${impactLabel[event.importance] ?? event.importance})`)
+                    .join(", ");
+                  const summary = [holiday, releases].filter(Boolean).join(" · ") || (unknown ? null : c.noRelease);
                   return (
                     <span
                       key={day.date}
@@ -152,7 +160,7 @@ export function WeekLookahead({
                   {week.high.length > 0 ? (
                     <>
                       {week.high.slice(0, MAX_NAMES).map((event) => {
-                        const href = hrefFor(event.eventDate);
+                        const href = hrefFor(event);
                         const { day, month } = etDateParts(event.eventDate, locale);
                         const content = (
                           <>

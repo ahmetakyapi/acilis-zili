@@ -1,5 +1,7 @@
 "use client";
 
+import { barKeyIndex, canPlotVolume, chartReturnPct } from "./chart-reading";
+import { useMotionPreference } from "@/components/motion/useMotionPreference";
 import { SELECTION_TRANSITION } from "@/lib/motion";
 
 import styles from "./PriceChart.module.css";
@@ -9,6 +11,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
 import {
   AreaSeries,
+  HistogramSeries,
   LineType,
   BaselineSeries,
   CandlestickSeries,
@@ -41,10 +44,10 @@ import { DotsThree } from "@phosphor-icons/react";
 /** Telefonda (kompakt düzen) rayda kalan aralıklar; gerisi "Daha" menüsünde
     (29 Kasım 2026, Görsel Tur 9 — gerekçe denetim satırında). */
 const PHONE_RANGES: readonly ChartRange[] = ["1D", "1W", "1M", "1Y", "5Y"];
-import { cn, formatPercent, formatPrice } from "@/lib/utils";
+import { cn, formatCompact, formatEtDateCompact, formatPercent, formatPrice } from "@/lib/utils";
 import type { Locale } from "@/lib/i18n/config";
 import type { ChartLabels } from "@/lib/chart-labels";
-import { SESSION_BOUNDS, etDateTimeToUtc, etParts } from "@/lib/market-hours";
+import { SESSION_BOUNDS, closeMinutesFor, etDateTimeToUtc, etParts, type MarketHoliday } from "@/lib/market-hours";
 import { ScrollEdges } from "@/components/ui/ScrollEdges";
 import { useChartReading, usePublishLiveQuote } from "./ChartReadingContext";
 import {
@@ -123,6 +126,10 @@ type PriceChartProps = {
    * zaten biliyor. Verilmezse normal kapanışa düşülür.
    */
   closeMinutes?: number;
+  /** Borsa günü ve ertesi gün. Cuma ve tatil öncesi bir saatlik ara yoktur. */
+  chartHolidays?: MarketHoliday[];
+  /** null kapalı, undefined makale içindeki bağımsız çizim. */
+  sessionDay?: string | null;
   /* `source` ve `stale` BİLEREK YOK. Sağlayıcı yanıtı ikisini de taşıyor ve
      bir dönem buraya kadar getiriliyordu — prop tipinde, `ChartResult`ta, ilk
      durumda ve fetch yanıtının setState'inde — ama çizimde hiçbirine
@@ -156,10 +163,10 @@ type ChartResult =
 
 type HoverReading = {
   dateLabel: string;
+  volume: number | null;
   price: number;
   /** Aralığın tabanına göre fark (1G'de önceki kapanış). */
-  change: number;
-  changePct: number;
+  changePct: number | null;
   /** Yüzen etiketin kaptaki yeri (hisse sayfası) — noktadan hesaplanmış,
    *  kenara kıstırılmış. Nokta ekran dışındaysa null. */
   tip: { left: number; top: number } | null;
@@ -169,7 +176,7 @@ type HoverReading = {
 const TIP_OFFSET = 14;
 const TIP_EDGE = 8;
 /** Etiketin yaklaşık genişliği: bu kadar yer kalmayınca noktanın soluna geçer. */
-const TIP_WIDTH = 150;
+const TIP_WIDTH = 198;
 const TIP_HEIGHT = 58;
 
 /** Bu sayının altındaki 1G serisi eğri birleştirilir (gerekçe seri kurulumunda). */
@@ -182,15 +189,17 @@ function tipPlacement(
   y: number | null,
   width: number,
   height: number,
+  hasVolume: boolean,
 ): { left: number; top: number } | null {
   if (x === null || y === null) return null;
   const left =
     x + TIP_OFFSET + TIP_WIDTH > width - TIP_EDGE
       ? Math.max(TIP_EDGE, x - TIP_OFFSET - TIP_WIDTH)
       : x + TIP_OFFSET;
+  const tipHeight = TIP_HEIGHT + (hasVolume ? 20 : 0);
   const top = Math.min(
-    Math.max(TIP_EDGE, y - TIP_HEIGHT / 2),
-    Math.max(TIP_EDGE, height - TIP_HEIGHT - TIP_EDGE),
+    Math.max(TIP_EDGE, y - tipHeight / 2),
+    Math.max(TIP_EDGE, height - tipHeight - TIP_EDGE),
   );
   return { left, top };
 }
@@ -205,7 +214,9 @@ export function PriceChart({
   locale,
   labels,
   quote: quoteProp,
-  closeMinutes = SESSION_BOUNDS.regularClose,
+  closeMinutes: initialClose = SESSION_BOUNDS.regularClose,
+  chartHolidays,
+  sessionDay,
   initialBars,
   compact = false,
   live = false,
@@ -218,6 +229,7 @@ export function PriceChart({
      sitenin tamamını sarıyor ve bir yazıda iki grafik aynı adı paylaşırsa
      gösterge bir grafikten ötekine uçardı. */
   const thumbId = useId();
+  const reduced = useMotionPreference();
   const containerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
   /* Son çizim hangi veri ve görünüm için oynadı — bkz. `revealPlot`. */
@@ -301,20 +313,6 @@ export function PriceChart({
      karşılaştırması her yerde true dönüyor ve yazı içi grafik de okumayı
      noktanın yanında basıyordu. */
   const floatingReading = useChartReading();
-  /* DOKUNULAN OKUMA ARALIKLA BİRLİKTE TEMİZLENİYOR.
-     Dokunmatikte okuma tek dokunuşla açılıyor ve grafiğin dışına
-     dokunulana kadar EKRANDA KALIYOR (gerekçesi bileşen başında). Ama
-     aralık düğmeleri grafiğin dışında değil: okuyucu bir noktaya dokunup
-     sonra 1G'den 1A'ya geçtiğinde okuma satırı hâlâ o eski noktayı
-     gösteriyor, yani yeni aralığın getirisi ekranda hiç görünmüyordu —
-     üstelik gösterilen sayı artık var olmayan bir barın okumasıydı.
-     Aralık değişimi okumayı bitirir; grafiğin kendisi zaten yeniden
-     kuruluyor ve imleç orada temizleniyor. */
-  const [hoverRange, setHoverRange] = useState<ChartRange>(initialRange);
-  if (hoverRange !== range) {
-    setHoverRange(range);
-    if (hover !== null) setHover(null);
-  }
   const [themeTick, setThemeTick] = useState(0);
   const [zones, setZones] = useState<SessionZone[]>([]);
 
@@ -389,6 +387,24 @@ export function PriceChart({
     return { ...usdState, bars, prevClose: null };
   }, [tlActive, usdState, fxFailed, fxAnchorList]);
 
+  /* DOKUNULAN OKUMA ARALIKLA BİRLİKTE TEMİZLENİYOR.
+     Dokunmatikte okuma tek dokunuşla açılıyor ve grafiğin dışına
+     dokunulana kadar EKRANDA KALIYOR (gerekçesi bileşen başında). Ama
+     aralık düğmeleri grafiğin dışında değil: okuyucu bir noktaya dokunup
+     sonra 1G'den 1A'ya geçtiğinde okuma satırı hâlâ o eski noktayı
+     gösteriyor, yani yeni aralığın getirisi ekranda hiç görünmüyordu —
+     üstelik gösterilen sayı artık var olmayan bir barın okumasıydı.
+     Aralık değişimi okumayı bitirir; grafiğin kendisi zaten yeniden
+     kuruluyor ve imleç orada temizleniyor. */
+  /* Gösterim türü veya kur değiştiğinde de eski balonu sil.
+     Dolar okuması TL simgesiyle bir kare bile görünmemeli. */
+  const readingKey = `${symbol}:${range}:${mode}:${inLira}`;
+  const [hoverKey, setHoverKey] = useState(readingKey);
+  if (hoverKey !== readingKey) {
+    setHoverKey(readingKey);
+    if (hover !== null) setHover(null);
+  }
+
   /* Başlıktaki kotasyon da aynı kurla: son noktanın okuması ve dönem
      getirisinin ucu kotasyondan geliyor (gerekçe `quote` prop'unda). */
   const quote = useMemo(() => {
@@ -411,20 +427,18 @@ export function PriceChart({
     const bars = state.bars;
     const first = bars[0];
     const last = bars[bars.length - 1];
-    const baseline =
-      range === "1D" && state.prevClose ? state.prevClose : first.open;
-    const changePct =
-      baseline !== 0 ? ((last.close - baseline) / baseline) * 100 : 0;
+    const baseline = range === "1D" ? state.prevClose : first.open;
+    const changePct = chartReturnPct(last.close, baseline);
     let high = -Infinity;
     let low = Infinity;
     for (const bar of bars) {
       if (bar.high > high) high = bar.high;
       if (bar.low < low) low = bar.low;
     }
-    return { first, last, baseline, changePct, high, low };
+    return { first, last, baseline, changePct, high, low, hasVolume: canPlotVolume(range, bars) };
   }, [state, range]);
 
-  const periodTone: "up" | "down" | "flat" = !period
+  const periodTone: "up" | "down" | "flat" = period?.changePct == null
     ? "flat"
     : period.changePct > 0
       ? "up"
@@ -497,7 +511,9 @@ export function PriceChart({
      (`getChartBars`). Sekme arka plandayken istek gitmiyor, öne gelince
      hemen bir tane. */
   useEffect(() => {
-    if (!live || (range !== "1D" && range !== "1W")) return;
+    // İlk yeni barın gelmediği 04.00 ET'de eski eğriye canlı imini koyma.
+    // Yine de açık seansın ilk barını aynı yoklama döngüsünden bekle.
+    if ((!live && !sessionDay) || (range !== "1D" && range !== "1W")) return;
     const key = `${symbol}:${range}`;
     let cancelled = false;
     let stopped = false;
@@ -509,6 +525,8 @@ export function PriceChart({
         .then((res) => res.json() as Promise<ChartResponse>)
         .then((data) => {
           if (cancelled || !data.ok || data.bars.length === 0) return;
+          const day = etDateOf(data.bars[data.bars.length - 1].time);
+          if (sessionDay && day !== sessionDay) return;
           /* Seans kapandıysa bu son yoklama: veriyi alıp duruyor. */
           if (data.live === false) {
             stopped = true;
@@ -518,15 +536,20 @@ export function PriceChart({
           setResults((current) => {
             const existing = current[key];
             if (!existing) return current;
+            const sameDay = existing.phase === "ready" && existing.bars.length > 0 &&
+              etDateOf(existing.bars[existing.bars.length - 1].time) === day;
+            // Bir önceki günün tabanı yeni güne sızmasın. Yanıtta fiyat var
+            // fakat referans yoksa başlık da grafik de yüzdeyi boş bırakır.
+            const prevClose = data.prevClose ?? (!data.quote && sameDay ? existing.prevClose : null);
             return {
               ...current,
-              [key]: { key, phase: "ready", bars: data.bars, prevClose: data.prevClose ?? (existing.phase === "ready" ? existing.prevClose : null), fetchedAt: Date.now() },
+              [key]: { key, phase: "ready", bars: data.bars, prevClose, fetchedAt: Date.now() },
             };
           });
-          if (data.quote) {
+          if (data.quote && data.live !== false) {
             setLiveQuote(data.quote);
             /* Başlık da aynı yanıttan tazeleniyor (ChartReadingContext). */
-            publishLiveQuote(data.quote);
+            publishLiveQuote({ ...data.quote, prevClose: data.prevClose ?? null });
           }
         })
         .catch(() => {});
@@ -553,7 +576,10 @@ export function PriceChart({
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [live, range, symbol, publishLiveQuote]);
+  }, [live, range, symbol, sessionDay, publishLiveQuote]);
+
+  const chartDay = range === "1D" && period ? etDateOf(period.last.time) : null;
+  const closeMinutes = chartDay && chartHolidays ? closeMinutesFor(chartDay, chartHolidays) : initialClose;
 
   const intraday = range === "1D" || range === "1W";
 
@@ -625,7 +651,12 @@ export function PriceChart({
          kalıyor, kesik bir sayı gibi okunuyordu. Kütüphanenin kendi ayarı:
          üst ve alt köşedeki etiket ancak bütünüyle görünüyorsa basılıyor;
          ızgara çizgisi yerinde. */
-      rightPriceScale: { borderVisible: false, entireTextOnly: true },
+      rightPriceScale: {
+        borderVisible: false,
+        entireTextOnly: true,
+        // Hacim ayrı eksende, en yüksek sütun alt %14. Fiyatla kesişmez.
+        ...(period.hasVolume ? { scaleMargins: { top: 0.12, bottom: 0.19 } } : {}),
+      },
       timeScale: {
         // Preserve the selected time window on responsive layout changes.
         // At 1440 → 390px the latest session bars previously left the viewport.
@@ -760,7 +791,7 @@ export function PriceChart({
        azaltan okuyucuya hiç açılmıyor. Sayı basmıyor; eksen rozeti ve
        fiyat çizgisi kapalı kalıyor (aşağıdaki not). */
     const pulse =
-      live && range === "1D" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      live && range === "1D" && !reduced
         ? LastPriceAnimationMode.Continuous
         : LastPriceAnimationMode.Disabled;
     if (mode === "area" && prevClose !== null && prevClose > 0) {
@@ -850,8 +881,23 @@ export function PriceChart({
       );
     }
 
+    /* Fiyatı destekleyen hacim, yeni istek veya ikinci çizim olmadan
+       aynı zaman ölçeğinde. Hacmin kendisi yön taşımaz. 1G ve 1H istisnası
+       chart-reading.ts içinde, IEX ile konsolide hacim karşılaştırılamaz. */
+    if (period.hasVolume) {
+      const volumes = chart.addSeries(HistogramSeries, {
+        priceScaleId: "volume",
+        color: lineToRgba(text, 0.46),
+        priceLineVisible: false,
+        lastValueVisible: false,
+        priceFormat: { type: "volume" },
+      });
+      volumes.priceScale().applyOptions({ scaleMargins: { top: 0.86, bottom: 0 } });
+      volumes.setData(bars.map((bar) => ({ time: bar.time as UTCTimestamp, value: bar.volume })));
+    }
+
     // İmleç okuması — Midas tarzı: tarih · fiyat · dönem başından değişim.
-    const byTime = new Map(bars.map((bar) => [bar.time, bar]));
+    const byTime = new Map(bars.map((bar, index) => [bar.time, index]));
 
     /* SON NOKTANIN OKUMASI BAŞLIKTAKİ FİYATTIR.
        Okuma satırının BÜYÜK fiyatı imleç gezmezken zaten kotasyondan geliyor
@@ -885,7 +931,9 @@ export function PriceChart({
       kotasyonAni !== null &&
       Number.isFinite(kotasyonAni) &&
       sonBarHamZamani !== null &&
-      kotasyonAni >= sonBarHamZamani;
+      kotasyonAni >= sonBarHamZamani &&
+      // İlk seans barı gelmeden bugünkü kotasyonu dünkü grafiğe bağlama.
+      etDateOf(kotasyonAni) === etDateOf(sonBarHamZamani);
 
     const okuma = (bar: Bar): HoverReading => {
       const price =
@@ -894,35 +942,29 @@ export function PriceChart({
           : bar.close;
       return {
         dateLabel: dateFormatter.format(new Date(bar.time * 1000)),
+        volume: period.hasVolume ? bar.volume : null,
         price,
-        change: price - baseline,
-        changePct:
-          baseline !== 0 ? ((price - baseline) / baseline) * 100 : 0,
+        changePct: chartReturnPct(price, baseline),
         tip: tipPlacement(
           chart.timeScale().timeToCoordinate(bar.time as UTCTimestamp),
           series.priceToCoordinate(price),
           container.clientWidth,
           container.clientHeight,
+          period.hasVolume,
         ),
       };
     };
     // `param.point` kontrol EDİLMİYOR: imleç elle sürüldüğünde (dokunmatik
     // okuma) o alan gelmeyebiliyor, oysa okunacak bar `time` ile belli.
+    let keyboardIndex: number | null = null;
     const onCrosshair = (param: MouseEventParams) => {
       /* Dokunuş henüz niyetini belli etmediyse ya da bir kaydırmaya
          dönüştüyse kütüphanenin kendi imleci okuma AÇMIYOR (gerekçe
          aşağıda, `touchIntent`). */
       if (touchIntent === "pending" || touchIntent === "scroll") return;
-      if (!param.time) {
-        setHover(null);
-        return;
-      }
-      const bar = byTime.get(param.time as number);
-      if (!bar) {
-        setHover(null);
-        return;
-      }
-      setHover(okuma(bar));
+      const index = param.time == null ? undefined : byTime.get(param.time as number);
+      keyboardIndex = index ?? null;
+      setHover(index === undefined ? null : okuma(bars[index]));
     };
     chart.subscribeCrosshairMove(onCrosshair);
 
@@ -940,6 +982,11 @@ export function PriceChart({
         bars.length - 1,
         Math.max(0, Math.round(logical)),
       );
+      readIndex(index);
+    };
+
+    const readIndex = (index: number) => {
+      keyboardIndex = index;
       const bar = bars[index];
 
       /* Okuma DOĞRUDAN yazılıyor, imleç aboneliğinin dönmesi beklenmiyor.
@@ -970,6 +1017,8 @@ export function PriceChart({
     let touchStart = { x: 0, y: 0 };
     const INTENT_SLOP = 8;
     const clearReading = () => {
+      keyboardIndex = null;
+      cancelAnimationFrame(readRaf);
       chart.clearCrosshairPosition();
       setHover(null);
     };
@@ -1050,9 +1099,19 @@ export function PriceChart({
     // Grafiğin dışına dokunulunca okuma kapanır, dönem özetine dönülür.
     const onOutsidePointerDown = (event: PointerEvent) => {
       if (container.contains(event.target as Node)) return;
-      chart.clearCrosshairPosition();
+      clearReading();
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.altKey || event.metaKey || event.ctrlKey) return;
+      const next = barKeyIndex(event.key, keyboardIndex, bars.length, event.shiftKey);
+      if (next === undefined) return;
+      event.preventDefault();
+      if (next === null) clearReading();
+      else readIndex(next);
     };
 
+    container.addEventListener("keydown", onKeyDown);
+    container.addEventListener("blur", clearReading);
     container.addEventListener("pointerdown", onPointerDown);
     container.addEventListener("pointermove", onPointerMove);
     container.addEventListener("click", onClick);
@@ -1149,6 +1208,8 @@ export function PriceChart({
       reveal?.cancel();
       cancelAnimationFrame(raf);
       cancelAnimationFrame(readRaf);
+      container.removeEventListener("keydown", onKeyDown);
+      container.removeEventListener("blur", clearReading);
       container.removeEventListener("pointerdown", onPointerDown);
       container.removeEventListener("pointermove", onPointerMove);
       container.removeEventListener("click", onClick);
@@ -1163,6 +1224,7 @@ export function PriceChart({
   }, [
     state,
     mode,
+    reduced,
     live,
     locale,
     closeMinutes,
@@ -1191,8 +1253,8 @@ export function PriceChart({
        yarım günlerde varsayılan 16:00 kapanışını yazıyordu — oysa grafiğin
        hemen üstündeki gölgeler aynı bileşende doğru kapanışı kullanıyor.
        Ekranın iki yarısı aynı gün için iki farklı seans saati söylüyordu. */
-    return sessionWindows(dayEt, locale, closeMinutes);
-  }, [state, locale, closeMinutes]);
+    return sessionWindows(dayEt, locale, closeMinutes, chartHolidays);
+  }, [state, locale, closeMinutes, chartHolidays]);
 
   const sessionName: Record<string, string> = {
     pre: labels.sessionPre,
@@ -1210,8 +1272,8 @@ export function PriceChart({
   const shownChangePct =
     range === "1D" && quote?.changePct !== null && quote?.changePct !== undefined
       ? quote.changePct
-      : period && shownPrice !== null && period.baseline !== 0
-        ? ((shownPrice - period.baseline) / period.baseline) * 100
+      : period && shownPrice !== null
+        ? chartReturnPct(shownPrice, period.baseline)
         : (period?.changePct ?? null);
 
   const shownTone: "up" | "down" | "flat" =
@@ -1224,9 +1286,9 @@ export function PriceChart({
   const toneText =
     shownTone === "up" ? "text-up" : shownTone === "down" ? "text-down" : "text-soft";
   const hoverTone =
-    hover && hover.changePct > 0
+    hover?.changePct != null && hover.changePct > 0
       ? "text-up"
-      : hover && hover.changePct < 0
+      : hover?.changePct != null && hover.changePct < 0
         ? "text-down"
         : "text-soft";
 
@@ -1244,7 +1306,10 @@ export function PriceChart({
                 {formatPercent(hover.changePct, locale)}
               </span>
             </div>
-            <span className="numeral text-xs text-muted">{hover.dateLabel}</span>
+            <span className="numeral text-xs text-muted">
+              {hover.dateLabel}
+              {hover.volume !== null && ` · ${labels.volume} ${formatCompact(hover.volume, locale)}`}
+            </span>
           </>
         ) : period ? (
           <>
@@ -1255,7 +1320,7 @@ export function PriceChart({
                 orada ayrılık doğru. */}
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
               <span className="text-sm text-soft">
-                {range === "1D" ? dayRangeLabel(period.last.time, labels.rangeLabels[range], locale) : labels.rangeLabels[range]}
+                {range === "1D" ? dayRangeLabel(period.last.time, labels.rangeLabels[range], locale, sessionDay) : labels.rangeLabels[range]}
               </span>
               {/* FİYAT BURADA YOK, HİÇBİR GENİŞLİKTE. Bir dönem yalnızca dar
                   ekranda gizliydi ve gerekçesi şuydu: "geniş ekranda başlıktaki
@@ -1348,7 +1413,11 @@ export function PriceChart({
         )}
         <div
           ref={containerRef}
-          className={cn("h-full w-full", state.phase !== "ready" ? "invisible" : "chart-in")}
+          role="group"
+          aria-label={`${symbol} · ${range === "1D" && period ? dayRangeLabel(period.last.time, labels.rangeLabels[range], locale, sessionDay) : labels.rangeLabels[range]}${period?.hasVolume ? ` · ${labels.volume}` : ""}`}
+          aria-keyshortcuts="ArrowLeft ArrowRight Home End Escape"
+          tabIndex={state.phase === "ready" ? 0 : undefined}
+          className={cn(styles.chart, "h-full w-full", state.phase !== "ready" ? "invisible" : "chart-in")}
         />
         {/* YÜZEN OKUMA — gerekçe `floatingReading` üzerinde. Noktanın sağında;
             sağ kenara TIP_WIDTH'ten az yer kalınca solunda. Dikeyde noktaya
@@ -1359,7 +1428,7 @@ export function PriceChart({
           <div
             className={styles.tip}
             style={{ left: hover.tip.left, top: hover.tip.top, width: TIP_WIDTH }}
-            aria-live="polite"
+            aria-hidden
           >
             <span className={cn(styles.tipPrice, "numeral")}>
               {money(hover.price)}
@@ -1368,8 +1437,18 @@ export function PriceChart({
               {formatPercent(hover.changePct, locale)}
             </span>
             <span className={cn("numeral", styles.tipDate)}>{hover.dateLabel}</span>
+            {hover.volume !== null && (
+              <span className={cn("numeral", styles.tipVolume)}>
+                {labels.volume}<b>{formatCompact(hover.volume, locale)}</b>
+              </span>
+            )}
           </div>
         )}
+        {/* Boşken de bağlı kalır. Balon ve yazı içi görünüm tek okuma. */}
+        <span className="sr-only" role="status">
+          {hover && [hover.dateLabel, money(hover.price), formatPercent(hover.changePct, locale),
+            hover.volume === null ? null : `${labels.volume} ${formatCompact(hover.volume, locale)}`].filter(Boolean).join(", ")}
+        </span>
         {/* Seans gölgeleri — 1G görünümünde ön/akşam seansları ayrışır */}
         {state.phase === "ready" &&
           zones.map((zone) => (
@@ -1865,7 +1944,13 @@ function revealPlot(container: HTMLElement, chart: IChartApi): Animation | null 
  * Cumartesi 1G cumanın seansını çiziyor ve başlığı "Bugün"dü; okur cumanın
  * aralığını bugünün sanıyordu. Bugün değilse hafta günü ("Cuma Seansı").
  */
-function dayRangeLabel(lastBarSec: number, todayLabel: string, locale: string): string {
+function dayRangeLabel(lastBarSec: number, todayLabel: string, locale: string, sessionDay?: string | null): string {
+  // Gece açıldıktan sonra ET günü henüz değişmemiş olabilir. "Bugün" yerine
+  // verinin günü, 04.00 sonrası ilk yeni barı beklerken de aynı kural.
+  if (sessionDay !== undefined) {
+    const day = etDateOf(lastBarSec);
+    return day === sessionDay ? todayLabel : formatEtDateCompact(day, locale);
+  }
   const et = (date: Date) =>
     new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
   const barDate = new Date(lastBarSec * 1000);

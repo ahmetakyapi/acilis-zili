@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { NIGHT_SHARE, heroTimeline, railPosition } from "../components/today/hero-timeline";
-import { getMarketStatus } from "../lib/market-hours";
+import { etDateTimeToUtc, getMarketStatus } from "../lib/market-hours";
 
 /* Kahramanın tek zaman çizelgesi (components/today/hero-timeline.ts):
    şerit hep sayacın gittiği seansı gösterir, öncesindeki bekleme solda
@@ -75,4 +75,23 @@ test("konum: gece sabit payda, seans ortak ölçekte, uçlara yapışır", () =>
   // "Şimdi" gecenin içinde, sırası korunur.
   const now = pos(ms / 1000);
   assert.ok(now > 0 && now < NIGHT_SHARE);
+});
+
+test("hafta sonu ve işlem gören gece ayrı, gece ve ön seans aynı eksende", () => {
+  const monday = "2026-12-14";
+  const build = (day: string, time: string) => {
+    const instant = etDateTimeToUtc(day, time);
+    return heroTimeline(getMarketStatus(instant), instant.getTime());
+  };
+  const weekend = build("2026-12-13", "20:59");
+  assert.equal(weekend.nightKind, "weekend");
+  const evening = build("2026-12-13", "21:00");
+  assert.equal(weekend.segments[0].to, evening.segments[0].from);
+  assert.deepEqual(evening.segments.map(s => s.kind), ["overnight", "pre", "regular", "after"]);
+  assert.deepEqual(evening.segments, build(monday, "04:00").segments);
+  assert.equal(evening.segments[0].to - evening.segments[0].from, 7 * 3600);
+  assert.ok(Math.abs(railPosition(evening.segments, evening.nightShare, evening.sessionStart) - 7/23) < 1e-8);
+  const pause = build(monday, "20:30");
+  assert.equal(pause.nightKind, "pause");
+  assert.equal(pause.nightShare, 1 / 24);
 });

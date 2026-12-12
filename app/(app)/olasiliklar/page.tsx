@@ -40,7 +40,7 @@ export const generateMetadata = pageMetadata({
  * cümle ekran okuyucuya) + olasılık ≠ kesinlik ve damga → ölçü ızgarası:
  * Fed, ara seçim, resesyon (yığın çubuk + 30 günlük çizgi) → beklenen faiz
  * patikası → aylık enflasyon → künyeler paneli (dört kart: fiyat =
- * olasılık, kaynak, bahis değil, renkler; tam metin katlı) → damga →
+ * olasılık, kaynak, bahis değil, renkler; tam metin katlı) →
  * rehber ipucu.
  *
  * GÖRSEL TUR (25 Ekim, sahibinin sözü: "üstteki yazı ve alttaki kartlar
@@ -117,7 +117,6 @@ export default async function ProbabilitiesPage() {
           <PathPanel snapshot={snapshot} fomc={fomc} locale={locale} t={t} />
           <CpiPanel snapshot={snapshot} locale={locale} t={t} />
           <NotesPanel t={t} locale={locale} />
-          {stamp}
         </>
       )}
 

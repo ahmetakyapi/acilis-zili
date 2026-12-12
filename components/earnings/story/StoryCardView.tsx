@@ -95,6 +95,10 @@ export function StoryCardView({
   );
 }
 
+function changeTone(value: number) {
+  return value > 0 ? styles.up : value < 0 ? styles.down : undefined;
+}
+
 function toneOf(direction: StoryFigure["surprise"]["direction"]): string | undefined {
   return direction === "beat" ? styles.up : direction === "miss" ? styles.down : undefined;
 }
@@ -145,13 +149,14 @@ function ExpectBody({
               </div>
             </dl>
             {/* TEK ÇİZGİ — iki sayı aynı rayda (gerekçe `railPositions`). */}
-            <span aria-hidden className={styles.rail}>
+            <span aria-hidden className={cn("value-lane", styles.rail)} data-draw>
               <span
-                className={cn(styles.band, toneOf(row.figure.surprise.direction))}
+                className="value-bar bar-fill"
+                data-tone={row.figure.surprise.direction === "beat" ? "up" : row.figure.surprise.direction === "miss" ? "down" : "flat"}
+                data-end={pos.actual < pos.estimate ? "start" : "end"}
                 style={{ left: `${from}%`, width: `${width}%` }}
               />
-              <span className={styles.markGhost} style={{ left: `${pos.estimate * 100}%` }} />
-              <span className={styles.markSolid} style={{ left: `${pos.actual * 100}%` }} />
+              <span className="value-notch" style={{ left: `${pos.estimate * 100}%` }} />
             </span>
             <p className={cn(styles.surprise, toneOf(row.figure.surprise.direction))}>
               {surpriseText(row.figure, locale, t.earningsSeason)}
@@ -163,7 +168,7 @@ function ExpectBody({
         <section className={styles.metric}>
           <p className={styles.metricLabel}>{s.expectEps}</p>
           <p className={cn("figure", styles.big)}>{formatPrice(card.recorded.eps, locale, { currency })}</p>
-          <p className={cn(styles.surprise, card.recorded.surprisePct >= 0 ? styles.up : styles.down)}>
+          <p className={cn(styles.surprise, changeTone(card.recorded.surprisePct))}>
             {s.expectSurprise.replace("{pct}", formatPercent(card.recorded.surprisePct, locale, 1))}
           </p>
           <p className={styles.note}>{s.expectRecorded}</p>
@@ -204,13 +209,13 @@ function GuidanceBody({
                 </div>
               )}
             </dl>
-            <span aria-hidden className={styles.rail}>
+            <span aria-hidden className={cn("value-lane", styles.rail)} data-draw>
               <span
-                className={cn(styles.band, styles.neutral)}
-                style={{ left: `${pos.low * 100}%`, width: `${Math.max(1, (pos.high - pos.low) * 100)}%` }}
+                className="value-bar bar-fill"
+                style={{ left: `${pos.low * 100}%`, width: pos.low === pos.high ? "2px" : `${(pos.high - pos.low) * 100}%` }}
               />
               {pos.consensus !== null && (
-                <span className={styles.markSolid} style={{ left: `${pos.consensus * 100}%` }} />
+                <span className="value-notch" style={{ left: `${pos.consensus * 100}%` }} />
               )}
             </span>
             {row.evaluation && <p className={styles.note}>{row.evaluation}</p>}
@@ -232,7 +237,6 @@ function ReactionBody({
 }) {
   const s = t.earningsSeason.story;
   const { movePct, average, timing, history } = card.reaction;
-  const up = movePct >= 0;
   /* ÇUBUK YALNIZ KARŞILAŞTIRMA VARKEN. Önceki sürüm hareketin altına
      tek başına bir çubuk basıyordu ve ortalama yokken çubuk her zaman tam
      uzunluktu (%100) — hiçbir şeyle karşılaştırılmayan bir uzunluk
@@ -247,7 +251,7 @@ function ReactionBody({
     <>
       <section className={styles.metric}>
         <p className={styles.metricLabel}>{s.reactionMove}</p>
-        <p className={cn("figure", styles.big, up ? styles.up : styles.down)}>{formatPercent(movePct, locale, 1)}</p>
+        <p className={cn("figure", styles.big, changeTone(movePct))}>{formatPercent(movePct, locale, 1)}</p>
         <p className={styles.note}>{timing === "bmo" ? s.reactionBmo : s.reactionAmc}</p>
       </section>
       {average && (
@@ -255,15 +259,17 @@ function ReactionBody({
           <p className={styles.metricLabel}>{s.reactionAverage}</p>
           <p className={cn("figure", styles.mid)}>±{formatPercentPlain(average.avg, locale, 1)}</p>
           <p className={styles.note}>
-            {s.reactionAverageNote.replace("{count}", String(average.count))} ·{" "}
-            {Math.abs(movePct) > average.avg ? s.reactionWider : s.reactionNarrower}
+            {s.reactionAverageNote.replace("{count}", String(average.count))}
+            {Math.abs(movePct) !== average.avg && (
+              <> · {Math.abs(movePct) > average.avg ? s.reactionWider : s.reactionNarrower}</>
+            )}
           </p>
         </section>
       )}
       {rows.length > 0 && (
         <section className={styles.metric}>
           <p className={styles.metricLabel}>{s.reactionHistory}</p>
-          <ul className={styles.moves}>
+          <ul className={styles.moves} data-draw>
             {rows.map((row) => {
               const ratio = row.movePct / scale.peak;
               const own = row.date === null;
@@ -272,7 +278,7 @@ function ReactionBody({
                   <span className={styles.moveDate}>
                     {row.date === null ? s.reactionThis : formatEtDateCompact(row.date, locale)}
                   </span>
-                  <span aria-hidden className={styles.moveLane} data-motion-track>
+                  <span aria-hidden className="value-lane">
                     {scale.guide !== null && (
                       <>
                         <span className={styles.guide} style={{ left: `${50 - scale.guide * 50}%` }} />
@@ -280,17 +286,18 @@ function ReactionBody({
                       </>
                     )}
                     <span
-                      className={cn(styles.moveBar, row.movePct >= 0 ? styles.barUp : styles.barDown)}
-                      data-motion-draw="line"
+                      className="value-bar bar-fill"
+                      data-tone={row.movePct > 0 ? "up" : row.movePct < 0 ? "down" : "flat"}
+                      data-end={ratio < 0 ? "start" : "end"}
                       style={
                         row.movePct >= 0
-                          ? { left: "50%", width: `${ratio * 50}%`, transformOrigin: "left center" }
-                          : { right: "50%", width: `${-ratio * 50}%`, transformOrigin: "right center" }
+                          ? { left: "50%", width: `${ratio * 50}%` }
+                          : { right: "50%", width: `${-ratio * 50}%` }
                       }
                     />
-                    <span className={styles.zero} />
+                    <span className="value-notch" style={{ left: "50%" }} />
                   </span>
-                  <span className={cn("figure", styles.moveValue, row.movePct >= 0 ? styles.up : styles.down)}>
+                  <span className={cn("figure", styles.moveValue, changeTone(row.movePct))}>
                     {formatPercent(row.movePct, locale, 1)}
                   </span>
                 </li>

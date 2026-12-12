@@ -47,14 +47,14 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--dot, var(--text-muted)) 16%, transparent);
 }
 
-.session[data-kind="open"],
-.session[data-kind="overnight"] {
+.session[data-kind="open"] {
   --dot: var(--up);
 }
 
+.session[data-kind="overnight"],
 .session[data-kind="pre"],
 .session[data-kind="after"] {
-  --dot: var(--brass);
+  --dot: var(--primary);
 }
 
 .session[data-kind="open"] .sessionDot,
@@ -80,3 +80,88 @@
     box-shadow: none;
   }
 }
+
+/* Gerçek boşluk kabuğun genişliğine, seans imine ve dile bağlı. Künye
+   varsa en dar izde de tarih kalır. Sayılar kırpılmaz. */
+.track {
+  container-type: inline-size;
+  white-space: nowrap;
+  overflow-y: hidden;
+}
+.sessionSlot:empty { display: none; }
+.fund {
+  color: var(--text-body);
+  font-weight: 600;
+  border-radius: var(--radius-xs);
+  transition: color 180ms var(--ease-brand);
+}
+.fund:focus-visible { outline-offset: -1px; }
+.fund b { display: none; }
+@container (width < 980px) {
+  .fund span { display: none; }
+  .fund b { display: inline; }
+}
+@media (hover: hover) {
+  .fund:hover { color: var(--primary-ink); }
+}
+.move {
+  position: relative;
+  min-width: 4.6em;
+  text-align: center;
+}
+.axis {
+  position: absolute;
+  width: 4.6em;
+  bottom: -3px;
+  left: 50%;
+  translate: -50% 0;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--line-soft);
+}
+.axis::before {
+  content: "";
+  position: absolute;
+  inset: -1px auto -1px 50%;
+  width: 1px;
+  background: var(--line-strong);
+}
+.axis i {
+  display: block;
+  position: absolute;
+  left: 50%;
+  height: 100%;
+  background: currentColor;
+  border-radius: 0 999px 999px 0;
+}
+.axis i[data-negative] {
+  left: auto;
+  right: 50%;
+  transform-origin: right;
+  border-radius: 999px 0 0 999px;
+}
+.controls {
+  margin-left: 6px;
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+.controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 30px;
+  min-height: 30px;
+  padding-inline: 5px;
+  color: var(--text-body);
+  border-radius: var(--radius-md);
+}
+.controls button:is(:hover, :focus-visible) { background: var(--primary-wash); color: var(--primary-ink); }
+.controls i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+.controls i[data-active] { background: var(--primary); }

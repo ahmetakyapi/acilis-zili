@@ -35,7 +35,7 @@ export function CategoryPanel({ data, t }: { data: ScreenData; t: T }) {
   return (
     <Panel>
       <PanelHeader title={t.categoriesTitle} />
-      <div className={styles.cats}>
+      <div className={styles.cats} data-draw>
         {data.result.categories.map((entry) => {
           const status = scoreStatus(entry.score);
           return (
@@ -49,7 +49,7 @@ export function CategoryPanel({ data, t }: { data: ScreenData; t: T }) {
                 {t.measured.replace("{m}", String(entry.measured)).replace("{n}", String(entry.total))}
               </span>
               <span className={cn("value-lane", styles.track)} aria-hidden="true">
-                {entry.score !== null && <span className="value-bar" style={{ left: 0, width: `${Math.max(entry.score, 2)}%` }} />}
+                {entry.score !== null && <span className="value-bar bar-fill" style={{ left: 0, width: `${Math.max(0, Math.min(100, entry.score))}%` }} />}
               </span>
             </div>
           );

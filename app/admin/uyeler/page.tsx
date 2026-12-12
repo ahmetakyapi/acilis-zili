@@ -245,7 +245,9 @@ async function RecentMembers() {
            TELEFONDA KAYAR, SAKLAMAZ (CLAUDE.md, "Kaydırma saklanmaz").
            Taban 440 piksel: kullanıcı adı ve çipi (~190), iki tarih sütunu
            ve sayı. 390'daki 314 piksellik kapta tablo kendi kabında kayıyor,
-           kullanıcı sütunu yerinde duruyor ve sağ kenar soluyor. */
+           kullanıcı sütunu yerinde duruyor ve sağ kenar soluyordu.
+           Artık dar kapta AdminTable üye adının altına etiketli değerleri
+           diziyor. Kaydırma, kap sorgusu bulunmayan istemcide korunur. */
         <AdminTable
           label="Son kaydolan üyeler"
           head={["Kullanıcı", "Kayıt", "Son Giriş", "Sembol"]}

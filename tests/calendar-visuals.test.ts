@@ -126,7 +126,7 @@ test("tepe cümlesi: şablon + veri, iki dil", () => {
   );
   assert.equal(
     horizonLead({ count: 1120, when: "past", peak: null, weekday: null, words: calendarVisualsTr.horizon, listFormat: listTr, formatCount: (n) => n.toLocaleString("tr-TR") }),
-    "Geçen hafta 1.120 bilanço açıklandı.",
+    "Geçen haftanın takviminde 1.120 bilanço vardı.",
   );
   assert.equal(
     horizonLead({ count: 40, when: "later", range: "23–27 Kasım", peak: null, weekday: null, words: calendarVisualsTr.horizon, listFormat: listTr, formatCount: String }),

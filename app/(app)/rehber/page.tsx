@@ -1,3 +1,5 @@
+import { GuideFinder } from "./GuideFinder";
+import { foldForSearch } from "@/lib/search-fold";
 import { PageShare } from "@/components/article/PageShare";
 import { QueryTransition } from "@/components/layout/QueryTransition";
 import { GuideHeroAction, GuideRoadmap, ReadMark, type RoadmapChapter } from "@/components/guide/GuideRoadmap";
@@ -149,6 +151,24 @@ export default async function GuidePage(props: PageProps<"/rehber">) {
           <div className={`page-heading-copy page-title-row ${guideStyles.heroTitle}`}>
             <h1>{t.guide.title}</h1>
             <div className="page-title-actions">
+              <GuideFinder
+                entries={all.map((article) => {
+                  const chapter = guideTopicLabel(article.topic, locale);
+                  return {
+                    slug: article.slug,
+                    title: article.title,
+                    topic: article.topic,
+                    chapter,
+                    minutes: readingMinutes(article.bodyMd),
+                    search: foldForSearch([article.title, article.dek, chapter].join(" "), locale),
+                  };
+                })}
+                locale={locale}
+                label={t.guide.search}
+                empty={t.guide.noResults}
+                close={t.common.close}
+                minute={t.guide.readMinutes}
+              />
               <PageShare compactOnMobile align="right" path="/rehber" title={t.guide.title} locale={locale} t={t} />
             </div>
           </div>

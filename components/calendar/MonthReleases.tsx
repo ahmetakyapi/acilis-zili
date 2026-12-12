@@ -15,7 +15,7 @@ export type MonthItem = {
   state: MonthState;
   /** Okuyucunun gününe göre uzaklık (saatli `readerDayOffset`). */
   away: number;
-  /** Gündemdeki yeri; geçmiş günde ya da pencere dışında null. */
+  /** Gündemdeki yeri veya ayrı olay sayfası. */
   href: string | null;
   inPage: boolean;
   /** Kapak kartındaki olay — satır o kartın ikizi olarak vurgulanır. */
@@ -119,6 +119,8 @@ export function MonthReleases({
               <span className="sr-only">{t.calendar.actual} </span>
               <strong className="numeral">{value}</strong>
             </>
+          ) : item.state === "released" ? (
+            t.calendar.released
           ) : item.state === "awaiting" ? (
             t.dayFlow.awaiting
           ) : item.state === "passed" ? (

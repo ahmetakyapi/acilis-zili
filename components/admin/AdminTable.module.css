@@ -1,0 +1,58 @@
+.frame { container: admin-table / inline-size; }
+.table { min-width: var(--table-min); }
+
+/* Yatay kaydırma geniş görünümde ve üç sütunlu arşivde yedekte kalır.
+   Yoğun satır dar kapta tek kayıt olarak okunur. Başlıkları sunucunun
+   verdiği sırayla hücreye taşı, aynı tabloyu iki defa üretme. */
+@container admin-table (width < 760px) {
+  .records.table {
+    display: block;
+    min-width: 0;
+  }
+  .records thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .records tbody { display: block; }
+  .records tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 16px;
+    padding-block: 16px;
+  }
+  .records tbody tr > :is(th, td) {
+    position: static;
+    min-width: 0;
+    padding: 0;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+  .records tbody tr > :first-child,
+  .records[data-columns="5"] tbody tr > :nth-child(2),
+  .records tbody tr > :last-child:nth-child(even) {
+    grid-column: 1 / -1;
+  }
+  .records tbody tr > :first-child > span { flex-wrap: wrap; }
+  .records tbody :global(.whitespace-nowrap) { white-space: normal; }
+  .records tbody tr > :nth-child(2) { --label: var(--col-2); }
+  .records tbody tr > :nth-child(3) { --label: var(--col-3); }
+  .records tbody tr > :nth-child(4) { --label: var(--col-4); }
+  .records tbody tr > :nth-child(5) { --label: var(--col-5); }
+  .records tbody tr > :nth-child(6) { --label: var(--col-6); }
+  .records tbody tr > :not(:first-child)::before {
+    content: var(--label);
+    content: var(--label) / "";
+    display: block;
+    margin-bottom: 2px;
+    color: var(--text-muted);
+    font-size: var(--text-small);
+    font-weight: 500;
+  }
+}
+@container admin-table (440px <= width < 760px) {
+  .records[data-columns="4"] tbody tr { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .records[data-columns="4"] tbody tr > :last-child { grid-column: auto; }
+}

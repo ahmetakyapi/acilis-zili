@@ -111,3 +111,23 @@ export function feedStats(posts: readonly FeedPost[], topN = 5): FeedStats {
     .map(([symbol]) => symbol);
   return { posts: posts.length, authors, latest, topSymbols };
 }
+
+/** Bir yazı birden çok hisseye ait olabilir. Adetler yazı başına, her
+ *  sembol için yalnız bir kez sayılır. Bir aramada yalnız görünür
+ *  seçenekleri kabul et. Eski bir bağ geçersizse tüm akışa dön. */
+export function feedTopics<T extends FeedPost>(
+  posts: T[],
+  topSymbols: readonly string[],
+  symbol: string | string[] | undefined,
+) {
+  const topics = topSymbols.map((key) => ({
+    symbol: key,
+    count: posts.filter((post) => post.symbols.includes(key)).length,
+  }));
+  const selected = typeof symbol === "string" && topSymbols.includes(symbol) ? symbol : null;
+  return {
+    topics,
+    selected,
+    visible: selected ? posts.filter((post) => post.symbols.includes(selected)) : posts,
+  };
+}

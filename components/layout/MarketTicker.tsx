@@ -2,9 +2,13 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
+import { SessionRefresh } from "@/components/today/SessionRefresh";
 import { INDEX_EVENT, type IndexTickerPatch } from "@/components/today/index-event";
-import { Pause, Play } from "@phosphor-icons/react/dist/ssr";
-import { cn } from "@/lib/utils";
+import { CaretRight, Pause, Play } from "@phosphor-icons/react/dist/ssr";
+import { cn, NO_VALUE } from "@/lib/utils";
+import { laneArm, DAY_LANE_SPAN } from "@/lib/market-scales";
+import { useMotionPreference } from "@/components/motion/useMotionPreference";
+import { LocaleLink as Link } from "./LocaleLink";
 import { FRAME_MAX } from "./frame";
 import styles from "./MarketTicker.module.css";
 
@@ -15,7 +19,7 @@ import styles from "./MarketTicker.module.css";
  * etmeye zorluyor. Bunun yerine bir grup değer duruyor, belirli aralıkla
  * yumuşak bir geçişle bir sonraki gruba dönüyor — bakınca okunuyor,
  * bakmayınca rahatsız etmiyor. `prefers-reduced-motion` açıkken geçiş
- * efekti düşer ama döngü sürer.
+ * ve otomatik döngü durur. Sonraki grup butonla erişilebilir.
  *
  * Sayfalama GRUP SINIRLARINA saygı duyar: tahvil vadeleri hep bir arada ve
  * aynı sırada döner, endekslerin arasına karışmaz. Grup başına kaç değer
@@ -105,10 +109,11 @@ const HERO_ID = "piyasa-ozeti";
 
 /** Şeridin başındaki seans imi — gerekçe TickerFeed.tsx → "SEANS İMİ". */
 export type TickerSession = {
-  kind: "open" | "pre" | "after" | "overnight" | "holiday" | "weekend" | "closed";
+  kind: "open" | "pre" | "after" | "overnight" | "pause" | "holiday" | "weekend" | "closed";
   /** Geri sayımın hedefi (ISO): açıkken kapanış, değilse açılış zili. */
   target: string;
   toClose: boolean;
+  nextText?: string;
   /** Anlatının değiştiği ilk an (ISO, `nextTransition`); geçince im susar. */
   validUntil: string;
 };
@@ -161,7 +166,9 @@ function SessionMark({ session, labels }: { session: TickerSession; labels: Tick
     <span className={styles.session} data-kind={session.kind}>
       <span aria-hidden className={styles.sessionDot} />
       <span className={styles.sessionName}>{labels[session.kind]}</span>
-      {left !== null && left > 0 && (
+      {session.nextText ? (
+        <span className={styles.sessionLeft}>→ {session.nextText}</span>
+      ) : left !== null && left > 0 && (
         <span className={styles.sessionLeft}>{phrase.replace("{d}", remaining(left, labels.units))}</span>
       )}
     </span>
@@ -188,7 +195,7 @@ export function MarketTicker({
   skipGroups?: string[];
   /** Duraklatma düğmesinin erişilebilir adı — iki durumu da taşır;
       `region` şeridin işaret noktası adı. */
-  labels: { pause: string; resume: string; region: string };
+  labels: { next: string; pause: string; resume: string; region: string };
 }) {
   const [page, setPage] = useState(0);
   /* Kaçıncı dönüş — 0 iken giriş animasyonu yok: ilk çizimde şerit
@@ -196,18 +203,20 @@ export function MarketTicker({
   const [turns, setTurns] = useState(0);
   const pathname = usePathname();
   /* Kartlar tazelendikçe gelen dizeler (`IndexLive`); ilk paket sunucudan. */
-  const [patch, setPatch] = useState<IndexTickerPatch>({});
+  const [lastPatch, setPatch] = useState<{ groups: TickerGroup[]; values: IndexTickerPatch }>();
+  // Yeni sunucu paketi geldiğinde önceki seansın istemci yaması düşer.
+  const patch = lastPatch?.groups === initialGroups ? lastPatch.values : undefined;
   const [heroInView, setHeroInView] = useState(false);
   const skipKey = skipGroups.join("|");
 
   useEffect(() => {
     const onPatch = (event: Event) => {
       const detail = (event as CustomEvent<IndexTickerPatch>).detail;
-      if (detail) setPatch(detail);
+      if (detail) setPatch({ groups: initialGroups, values: detail });
     };
     window.addEventListener(INDEX_EVENT, onPatch);
     return () => window.removeEventListener(INDEX_EVENT, onPatch);
-  }, []);
+  }, [initialGroups]);
 
   useEffect(() => {
     const hero = document.getElementById(HERO_ID);
@@ -231,9 +240,13 @@ export function MarketTicker({
         .filter((group) => !(pastSession && group.key === "indices"))
         .map((group) => ({
           ...group,
+          // Güncellenmiş fonlar ilk paketin önbellek damgasını taşımaz.
+          // Yeni paket eksik ya da bayatsa boş kalan fonlar döngüden çıkar.
+          caption: group.key === "indices" && group.items.some(item => item.id && patch?.[item.id])
+            ? undefined : group.caption,
           items: group.items.map((item) =>
-            item.id && patch[item.id] ? { ...item, ...patch[item.id] } : item,
-          ),
+            item.id && patch?.[item.id] ? { ...item, ...patch[item.id] } : item,
+          ).filter(item => item.value !== NO_VALUE),
         })),
     [initialGroups, heroInView, skipKey, patch, pastSession],
   );
@@ -276,23 +289,18 @@ export function MarketTicker({
      kuralı yazılıydı ama şeridin içinde odaklanabilir HİÇBİR öğe yoktu,
      yani o kapı fiilen kapalıydı. Ölçütün istediği şey de zaten keşfedilebilir
      bir denetim; gizli bir davranış değil. */
-  const [durduruldu, setDurduruldu] = useState(false);
+  // İmleç ayrılınca odak hâlâ bağlantıdaysa sayfa kendiliğinden değişmez.
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const durduruldu = hovered || focused;
   /** Okuyucunun açık tercihi — imleç ayrıldığında geri açılmaz. */
   const [elleDurduruldu, setElleDurduruldu] = useState(false);
-  const [azHareket, setAzHareket] = useState(false);
+  const azHareket = useMotionPreference();
   /* ARKA PLAN SEKMESİ DÖNMEZ (20 Ekim). Temizlik notu aşağıda "sekmenin
      görünürden çıkması"nı bir duraklatma sebebi sayıyordu ama
      `visibilitychange` dinlenmiyordu: arka plandaki her masaüstü sekmesi
      altı saniyede bir uyanıp görünmeyen şeridi yeniden çiziyordu. */
   const [gizliSekme, setGizliSekme] = useState(false);
-
-  useEffect(() => {
-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const apply = () => setAzHareket(query.matches);
-    apply();
-    query.addEventListener("change", apply);
-    return () => query.removeEventListener("change", apply);
-  }, []);
 
   useEffect(() => {
     const apply = () => setGizliSekme(document.hidden);
@@ -336,10 +344,21 @@ export function MarketTicker({
     };
   }, [pageCount, onScreen, gizliSekme, durduruldu, elleDurduruldu, azHareket]);
 
-  if (pages.length === 0) return null;
+  // Ana sayfa ve saatler kendi gece yarısı sınırlarını da izliyor.
+  // Canlı fiyat gösteren diğer ekranlarda kabuktaki aynı hedef yeterli.
+  // Çizimlerin boş olması veya şeridin telefonda saklanması bunu durdurmaz.
+  const refresh = session && /^\/(?:en\/)?(?:hisse|sirketler|favoriler|piyasalar|karsilastir|temalar|teknik-analiz|tarama|risk-masasi|makro|portfoy|hakkinda)(?:\/|$)/.test(pathname)
+    ? <SessionRefresh atIso={session.validUntil} /> : null;
+  if (pages.length === 0) return refresh;
 
   // Ölçü değişince sayfa sayısı da değişir; taşan indeks başa sarılır.
   const shown = pages[page % pageCount];
+  // Dört fonun önceki kapanışa göre değişimi aynı eksende. Tahvil puanı
+  // ile kur fiyatı bu karşılaştırmanın paydasına giremez.
+  const moves = shown.segments.flatMap(segment => segment.items.flatMap(item =>
+    item.id && item.changePct !== null ? [item.changePct] : [],
+  ));
+  const span = Math.max(DAY_LANE_SPAN, ...moves.map(Math.abs));
 
   return (
     /* TELEFONDA GİZLİ.
@@ -357,13 +376,12 @@ export function MarketTicker({
     <aside
       aria-label={labels.region}
       aria-live="off"
-      onMouseEnter={() => setDurduruldu(true)}
-      onMouseLeave={() => setDurduruldu(false)}
-      onFocusCapture={() => setDurduruldu(true)}
-      onBlurCapture={() => setDurduruldu(false)}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
       data-ticker
       className="chrome fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+63px)] z-20 hidden border-t pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] lg:bottom-0 lg:block"
     >
+      {refresh}
       {/* 1 ARALIK 2026: ÇERÇEVE İKİYE AYRILDI. Seans imi döngünün DIŞINDA,
           solda sabit; dönen değerler sağındaki izde. Dolgu ve en çerçevede,
           izin kendi dolgusu yok — 1024'teki ölçü kaydı (aşağıda) aynen
@@ -377,6 +395,8 @@ export function MarketTicker({
       )}
       <div
         data-ticker-track
+        onFocusCapture={() => setFocused(true)}
+        onBlurCapture={(event) => setFocused(event.currentTarget.contains(event.relatedTarget))}
         className={cn(
           /* ÖĞE ARASI, ÖĞE İÇİNDEKİNİN BEŞ KATI. Aralık 20 pikseldi ve bir
              öğenin İÇİ 6: iki ölçü birbirine yeterince uzak olmadığı için
@@ -400,7 +420,11 @@ export function MarketTicker({
              1280'den sonra aralık 40'a çıkıyor; kap 1400'den başlayıp geniş
              ekranda büyüdüğü için (`frame.ts`) pay 260 pikselin altına hiç
              inmiyor. */
-          "flex h-9 min-w-0 flex-1 items-center gap-3 overflow-hidden text-small motion-reduce:transition-none sm:gap-5 sm:text-base lg:gap-8 xl:gap-10",
+          /* 12 Aralık: denetimler kendi alanında. Eski 976 px izden
+             72 px ayrılınca 908 px'lik satır sığmaz. Dar izde fonun
+             sembolü kalır, tam adı bağlantıdan da okunur. */
+          styles.track,
+          "no-scrollbar flex h-9 min-w-0 flex-1 items-center gap-8 overflow-x-auto text-small motion-reduce:transition-none",
           /* Eni içerik çerçevesiyle aynı sabitten (`./frame.ts`, geniş
              ekran) — 1 Aralık'tan beri dıştaki çerçevede. */
           /* TABELA GİBİ DÖNÜYOR (26 Eylül). Gruplar yerinde soluklaşıp
@@ -429,10 +453,10 @@ export function MarketTicker({
                ve giriş animasyonu baştan oynuyor. */
             key={`${turns}:${segment.key}`}
             className={cn(
-              "flex shrink-0 items-center gap-3 sm:gap-5 lg:gap-8 xl:gap-10",
+              "flex shrink-0 items-center gap-8",
               turns > 0 && "ticker-rise",
               segmentIndex > 0 &&
-                "relative before:absolute before:inset-y-[-6px] before:-left-4 before:w-px before:bg-(--line-strong) xl:before:-left-5",
+                "relative before:absolute before:inset-y-[-6px] before:-left-4 before:w-px before:bg-(--line-strong)",
             )}
           >
             {segment.caption && (
@@ -446,18 +470,24 @@ export function MarketTicker({
                 className={cn(
                   "relative flex shrink-0 items-center gap-2",
                   (itemIndex > 0 || segment.caption) &&
-                    "before:absolute before:inset-y-0.5 before:-left-4 before:w-px before:bg-(--line-soft) xl:before:-left-5",
+                    "before:absolute before:inset-y-0.5 before:-left-4 before:w-px before:bg-(--line-soft)",
                 )}
               >
                 {/* 1 Aralık 2026: değer `text-strong` (eskiden `text-body`):
                     künye ile sayı aynı griye yakındı, bant tek tonda bir
                     metin satırı gibi okunuyordu. Hiyerarşi künye < sayı. */}
-                <span className="text-muted">{item.label}</span>
+                {item.id ? (
+                  <Link href={`/hisse/${item.id}`} prefetch={false} className={styles.fund} aria-label={item.label} title={item.label}>
+                    <span>{item.label}</span>
+                    <b>{item.id}</b>
+                  </Link>
+                ) : <span className="text-muted">{item.label}</span>}
                 <span className="numeral font-semibold text-strong">{item.value}</span>
                 {segment.showChange && item.change && (
                   <span
                     className={cn(
-                      "numeral",
+                      "numeral font-semibold",
+                      item.id && styles.move,
                       item.changePct === null || item.changePct === 0
                         ? "text-muted"
                         : item.changePct > 0
@@ -466,6 +496,12 @@ export function MarketTicker({
                     )}
                   >
                     {item.change}
+                    {item.id && item.changePct !== null && moves.length >= 2 && (
+                      <span className={styles.axis} aria-hidden>
+                        <i className="bar-fill" data-negative={item.changePct < 0 || undefined}
+                          style={{ width: `${laneArm(item.changePct, span)}%` }} />
+                      </span>
+                    )}
                   </span>
                 )}
               </span>
@@ -473,43 +509,40 @@ export function MarketTicker({
           </span>
         ))}
       </div>
-      </div>
-
-      {/* Duraklatma düğmesi mutlak konumda: şeridin akışına girip değerleri
-          kaydırmıyor, ama Tab sırasında yerinde duruyor ve odak halkası
-          görünüyor. Tek sayfa varsa dönecek bir şey de yok, basılmıyor. */}
-      {/* Hangi sayfadayız: bant kendi kendine dönüyor ve okuyucu bunun
-          bir döngü olduğunu ancak değerler değişince fark ediyordu. İki
-          nokta döngünün kendisini gösteriyor; duraklatma düğmesinin
-          hemen solunda. */}
+      {/* Noktalar ve duraklatma eskiden mutlak konumdaydı. Tek sayfada
+          yine alan ayırmıyoruz. Çok sayfada noktalar artık elle geçişin
+          parçası. Hareketi azaltanlar da diğer gruplara ulaşabiliyor. */}
       {pageCount > 1 && (
-        <span aria-hidden className="absolute inset-y-0 right-10 my-auto flex h-1.5 items-center gap-1.5">
-          {pages.map((_, index) => (
-            <span
-              key={index}
-              className={cn(
-                "size-1.5 rounded-full transition-colors motion-reduce:transition-none",
-                index === page % pageCount ? "bg-(--primary)" : "bg-(--line-strong)",
-              )}
-            />
-          ))}
-        </span>
-      )}
-      {pageCount > 1 && (
-        <button
-          type="button"
-          onClick={() => setElleDurduruldu((v) => !v)}
-          aria-pressed={elleDurduruldu}
-          aria-label={elleDurduruldu ? labels.resume : labels.pause}
-          className="absolute inset-y-0 right-1 my-auto inline-flex size-7 items-center justify-center rounded-md text-muted transition-colors hover:bg-surface-elevated hover:text-strong"
-        >
-          {elleDurduruldu ? (
-            <Play weight="fill" size={11} aria-hidden />
-          ) : (
-            <Pause weight="fill" size={11} aria-hidden />
+        <div className={styles.controls}>
+          <button
+            type="button"
+            aria-label={`${labels.next} (${page % pageCount + 1}/${pageCount})`}
+            title={labels.next}
+            onClick={() => {
+              setPage((current) => (current + 1) % pageCount);
+              setTurns((current) => current + 1);
+              setVisible(true);
+            }}
+          >
+            {pages.map((_, index) => (
+              <i key={index} aria-hidden data-active={index === page % pageCount || undefined} />
+            ))}
+            <CaretRight weight="bold" size={12} aria-hidden />
+          </button>
+          {!azHareket && (
+            <button
+              type="button"
+              onClick={() => setElleDurduruldu((v) => !v)}
+              aria-pressed={elleDurduruldu}
+              aria-label={elleDurduruldu ? labels.resume : labels.pause}
+              title={elleDurduruldu ? labels.resume : labels.pause}
+            >
+              {elleDurduruldu ? <Play weight="fill" size={12} aria-hidden /> : <Pause weight="fill" size={12} aria-hidden />}
+            </button>
           )}
-        </button>
+        </div>
       )}
+      </div>
     </aside>
   );
 }

@@ -26,7 +26,12 @@ import styles from "./Probabilities.module.css";
  */
 
 export type LineSeries = { key: string; label: string; tone: string };
-export type LineRow = { label: string; values: Record<string, number> };
+export type LineRow = {
+  label: string;
+  values: Record<string, number>;
+  /** Kartın paylarıyla aynı yöntemle, sunucuda biçimlendirilir. */
+  texts: Record<string, string>;
+};
 
 /** İki uç künyesi arasında en az bu kadar piksel (künye satırı 16). Yüzde
     sabit 13 iken 76 piksellik çizgide "Artış" ile "İndirim" üst üste
@@ -60,22 +65,16 @@ export function ProbabilityLine({
   series,
   rows,
   ariaLabel,
-  percent,
   midLabel,
   hint,
-  endText,
   height = 112,
   grow = false,
 }: {
   series: LineSeries[];
   rows: LineRow[];
   ariaLabel: string;
-  /** Sunucu biçimlendiremez (istemcide değer seçiliyor): tam sayı yüzde, dile göre. */
-  percent: "tr" | "en";
   midLabel: string;
   hint: string;
-  /** Uç künyesinin metni (sunucu panelin büyük sayısıyla aynı paydan verir). */
-  endText?: Record<string, string>;
   /** Çizim yüksekliği (piksel); telefonda %86'sı. */
   height?: number;
   /** Kartın kalan boyunu doldurur (`height` en az boy): satırdaki kartlar
@@ -88,11 +87,6 @@ export function ProbabilityLine({
   const n = rows.length;
   const xOf = (i: number) => (n <= 1 ? 100 : (i / (n - 1)) * 100);
   const yOf = (p: number) => (1 - p) * 100;
-  const fmt = (p: number) => {
-    const value = Math.round(p * 100);
-    return percent === "tr" ? `%${value}` : `${value}%`;
-  };
-
   const pick = useCallback(
     (event: PointerEvent<HTMLDivElement>) => {
       /* Oran ÇİZİM alanına göre: sağdaki uç künyesi sütunu eksen değil. */
@@ -105,13 +99,17 @@ export function ProbabilityLine({
   );
 
   const onKey = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-      event.preventDefault();
-      const step = event.key === "ArrowLeft" ? -1 : 1;
-      setActive((current) => Math.min(n - 1, Math.max(0, (current ?? n - 1) + step)));
-    } else if (event.key === "Escape") {
+    if (event.key === "Escape") {
       setActive(null);
+      return;
     }
+    const back = event.key === "ArrowLeft" || event.key === "ArrowDown";
+    const forward = event.key === "ArrowRight" || event.key === "ArrowUp";
+    if (!back && !forward && event.key !== "Home" && event.key !== "End") return;
+    event.preventDefault();
+    if (event.key === "Home") setActive(0);
+    else if (event.key === "End") setActive(n - 1);
+    else setActive((current) => Math.min(n - 1, Math.max(0, (current ?? n - 1) + (back ? -1 : 1))));
   };
 
   if (n < 2) return null;
@@ -126,25 +124,37 @@ export function ProbabilityLine({
   /* Büyüyen çizgide gerçek boy en az `height`: aralık ona göre güvenli. */
   const placed = placeEnds(ends.map((s) => ({ ...s, y: yOf(s.value) })), (LABEL_MIN_GAP_PX / height) * 100);
 
-  const shown = active ?? null;
-  const row = shown !== null ? rows[shown] : null;
+  const shown = Math.min(active ?? n - 1, n - 1);
+  const row = rows[shown];
+  const reading = active !== null;
+  const valueText = [row.label, ...series.map((s) => `${s.label} ${row.texts[s.key]}`)].join(", ");
 
   return (
     <figure className={styles.line} data-grow={grow || undefined} style={{ "--plot-h": `${height}px` } as CSSProperties}>
       <div
         className={styles.lineBox}
-        role="img"
+        role="slider"
+        aria-valuemin={0}
+        aria-valuemax={n - 1}
+        aria-valuenow={shown}
+        aria-valuetext={valueText}
         aria-label={ariaLabel}
-        aria-describedby={`${id}-read`}
+        aria-describedby={id}
         tabIndex={0}
         onPointerMove={pick}
-        onPointerDown={pick}
-        onPointerLeave={() => setActive(null)}
+        onPointerDown={(event) => {
+          event.currentTarget.focus({ preventScroll: true });
+          event.currentTarget.setPointerCapture(event.pointerId);
+          pick(event);
+        }}
+        onPointerLeave={(event) => { if (event.pointerType === "mouse") setActive(null); }}
+        onPointerCancel={() => setActive(null)}
+        onFocus={() => setActive(n - 1)}
         onKeyDown={onKey}
         onBlur={() => setActive(null)}
       >
         <div ref={plot} className={styles.linePlot}>
-          <svg className={styles.lineSvg} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+          <svg data-draw className={styles.lineSvg} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
             <line x1="0" x2="100" y1="50" y2="50" className={styles.lineMid} vectorEffect="non-scaling-stroke" />
             <line x1="0" x2="100" y1="100" y2="100" className={styles.lineBase} vectorEffect="non-scaling-stroke" />
             {series.map((s) => {
@@ -165,8 +175,12 @@ export function ProbabilityLine({
             })}
           </svg>
           <span className={styles.lineMidLabel} aria-hidden>{midLabel}</span>
-          {row && shown !== null && (
-            <span className={styles.lineRule} style={{ left: `${xOf(shown)}%` }} aria-hidden />
+          {reading && (
+            <span className={styles.lineRule} style={{ left: `${xOf(shown)}%` }} aria-hidden>
+              {series.map((s) => (
+                <i key={s.key} data-tone={s.tone} style={{ top: `${yOf(row.values[s.key])}%` }} />
+              ))}
+            </span>
           )}
         </div>
         {/* Sütun en uzun künye kadar geniş: künyeler mutlak konumlu, kendi
@@ -176,7 +190,7 @@ export function ProbabilityLine({
           {placed.map((s) => (
             <span key={s.key} data-tone={s.tone} style={{ top: `${s.top}%` }}>
               <i />
-              {s.label} <b className="numeral">{endText?.[s.key] ?? fmt(s.value)}</b>
+              {s.label} <b className="numeral">{last.texts[s.key]}</b>
             </span>
           ))}
         </div>
@@ -184,27 +198,24 @@ export function ProbabilityLine({
       {/* Alt satır tek yer: boştayken ilk ve son gün (eksen), okurken o
           günün değerleri. İpucu yalnız ekran okuyucuya. Yükseklik sabit,
           okuma başlayınca hiçbir şey kaymıyor. */}
-      <figcaption id={`${id}-read`} className={styles.lineRead} aria-live="polite" data-reading={row ? "" : undefined}>
-        {row ? (
+      <span className="sr-only" id={id}>{hint}</span>
+      <figcaption className={styles.lineRead} aria-hidden data-reading={reading || undefined}>
+        {reading ? (
           <>
             <span className="numeral">{row.label}</span>
-            {series.map((s) =>
-              typeof row.values[s.key] === "number" ? (
-                <span key={s.key} data-tone={s.tone}>
-                  <i aria-hidden />
-                  {s.label} <b className="numeral">{fmt(row.values[s.key])}</b>
-                </span>
-              ) : null,
-            )}
+            {series.map((s) => (
+              <span key={s.key} data-tone={s.tone}>
+                <i />
+                <span className={styles.readName}>{s.label}</span>
+                <b className="numeral">{row.texts[s.key]}</b>
+              </span>
+            ))}
           </>
         ) : (
-          <>
-            <span className="sr-only">{hint}</span>
-            <span className={styles.lineAxis} aria-hidden style={{ marginRight: `calc(${endWidth}ch + 10px)` }}>
-              <span className="numeral">{rows[0].label}</span>
-              <span className="numeral">{rows[n - 1].label}</span>
-            </span>
-          </>
+          <span className={styles.lineAxis} style={{ marginRight: `calc(${endWidth}ch + 10px)` }}>
+            <span className="numeral">{rows[0].label}</span>
+            <span className="numeral">{rows[n - 1].label}</span>
+          </span>
         )}
       </figcaption>
     </figure>

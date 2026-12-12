@@ -81,11 +81,11 @@ export function EarningsActivity({ rows, from, to, locale, t }: {
   return <Panel className={styles.activityPanel}>
     <PanelHeader title={t.directory.earningsActivity} meta={countLabel(rows.length)} />
     <figure className={styles.earningsActivity} aria-label={t.directory.earningsActivity}>
-    <ol className={styles.activityBars} data-weekly={weekly || undefined}>
+    <ol data-draw className={styles.activityBars} data-weekly={weekly || undefined}>
       {columns.map((column, index) => {
-        const peak = weekly
-          ? busiest.date >= column.from && busiest.date <= column.to
-          : column.from === busiest.date;
+        // Sütunlar haftaya göre toplandıysa vurgu da haftanın toplamından.
+        // En yoğun tek gün, alttaki ayrı bağlantıda adıyla kalır.
+        const peak = column.count === max;
         const label = weekly
           ? column.from === column.to
             ? formatEtDateCompact(column.from, locale)
@@ -94,7 +94,7 @@ export function EarningsActivity({ rows, from, to, locale, t }: {
         const body = <>
           <span className={styles.activityCount} aria-hidden>{column.count > 0 ? column.count.toLocaleString(locale) : ""}</span>
           <span className={styles.activityTrack} aria-hidden>
-            <i style={{ height: `${Math.max(column.count > 0 ? 6 : 0, column.count / max * 100)}%` }} />
+            <i style={{ height: `${column.count / max * 100}%` }} />
           </span>
           <span className={styles.activityDay}>
             {label ?? <>{weekday.format(utcNoon(column.from))}<b className="numeral">{dayOfMonth.format(utcNoon(column.from))}</b></>}

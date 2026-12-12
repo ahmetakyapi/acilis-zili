@@ -14,6 +14,7 @@ import {
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { X } from "@phosphor-icons/react";
 import type { CompareBarsResponse } from "@/app/api/karsilastir/route";
+import { comparableSeries } from "./CompareTimeline";
 import { CompareChart } from "@/components/markets/CompareChart";
 import { useRouteNavigating } from "@/components/layout/RouteProgress";
 import {
@@ -347,7 +348,10 @@ export function CompareProvider({
     : "failed" in entry
       ? "error"
       : "ready";
-  const usdSeries = entry && !("failed" in entry) ? entry.series : NO_SERIES;
+  const usdSeries = useMemo(
+    () => entry && !("failed" in entry) ? entry.series.filter(comparableSeries) : NO_SERIES,
+    [entry],
+  );
 
   /* KURUN İSTENDİĞİ PENCERE: serilerin en erken ilk günü ile en geç son
      günü. Tek yol bütün sembollere yetiyor; kısa seri yolun ortasından
@@ -431,7 +435,7 @@ export function CompareProvider({
         });
         return { symbol: item.symbol, closes, times };
       })
-      .filter((item) => item.closes.length >= 2);
+      .filter(comparableSeries);
   }, [currency, fx, usdSeries]);
 
   const setRange = useCallback(
@@ -919,7 +923,7 @@ export function CompareChartPanel({ labels }: { labels: CompareLabels }) {
                  kurulsaydı çizim görünmeden oynar, veri gelince çizgiler
                  yine sıçrardı. Böylece yeni aralığın verisi hazır olduğu
                  an, görünürken kuruluyor. */
-              key={`${range}:${phase}:${currency}`}
+              key={`${range}:${phase}:${currency}:${symbols.join(",")}`}
               series={series}
               order={symbols}
               title={labels.chartTitle}

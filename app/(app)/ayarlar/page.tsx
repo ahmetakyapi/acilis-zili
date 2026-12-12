@@ -1,9 +1,17 @@
 import { MotionExperience, ScrollProgress } from "@/components/motion/PremiumMotion";
 import polish from "@/components/motion/UtilityExperience.module.css";
+import styles from "./Settings.module.css";
 import NextLink from "next/link";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { redirect } from "next/navigation";
 import {
+  BellRinging,
+  EnvelopeSimple,
+  IdentificationCard,
+  Palette,
+  SpeakerHigh,
+  User,
+  UserCircle,
   ShieldCheck,
   SignOut,
   SlidersHorizontal,
@@ -66,22 +74,45 @@ export default async function SettingsPage() {
   const username = session.user.name ?? "";
   const initials = username.slice(0, 2).toLocaleUpperCase(locale === "tr" ? "tr-TR" : "en-US");
 
-  return (
-    <MotionExperience className={`${polish.page} ${polish.settings} mx-auto w-full`}>
-      <ScrollProgress />
-      <PageHeader title={t.settings.title} subtitle={t.settings.subtitle} />
+  // Hesap silme dizinde öne çıkmaz. Koşullu panellerin bağlantısı da
+  // panelle birlikte gelir. Dışarıdan kullanılan iki çapa değişmez.
+  const links = [
+    { id: "hesap", title: t.settings.account, Icon: User },
+    { id: "ikon", title: t.settings.avatarTitle, Icon: UserCircle },
+    { id: "profil", title: t.profile.settings.title, Icon: IdentificationCard },
+    { id: "gorunum", title: t.settings.appearance, Icon: Palette },
+    { id: "ses", title: t.daySignature.sound.panelTitle, Icon: SpeakerHigh },
+    ...(push.available ? [{ id: "bildirimler", title: t.notifications.title, Icon: BellRinging }] : []),
+    ...(emailPrefs.available ? [{ id: "e-posta", title: t.emailNotify.settings.title, Icon: EnvelopeSimple }] : []),
+    { id: "veriler", title: t.settings.privacyTitle, Icon: ShieldCheck },
+  ];
 
-      <Panel>
+  return (
+    <MotionExperience className={`${polish.page} ${styles.shell} mx-auto w-full`}>
+      <ScrollProgress />
+      <PageHeader title={t.settings.title} />
+      <nav className={styles.menu} aria-label={t.settings.title}>
+        {links.map(({ id, title, Icon }) => (
+          <a key={id} href={`#${id}`}>
+            <Icon aria-hidden size={19} weight="duotone" />
+            {title}
+          </a>
+        ))}
+      </nav>
+
+      <div className={`${polish.settings} ${styles.panels}`}>
+
+      <Panel id="hesap">
         <PanelHeader title={t.settings.account} />
         <div className="flex flex-col gap-4 px-4 py-4 sm:px-5">
           <dl className="space-y-2 text-sm">
             <div className="flex justify-between gap-4">
               <dt className="text-muted">{t.auth.username}</dt>
-              <dd className="truncate font-medium text-strong">{username}</dd>
+              <dd className="font-medium text-strong">{username}</dd>
             </div>
             <div className="flex justify-between gap-4">
               <dt className="text-muted">{t.auth.email}</dt>
-              <dd className="truncate text-body">{session.user.email}</dd>
+              <dd className="text-body">{session.user.email}</dd>
             </div>
           </dl>
 
@@ -110,7 +141,7 @@ export default async function SettingsPage() {
           okuyucu artık sitenin kendi çizdiği on altı ikondan birini ve
           yedi renkten birini seçiyor (components/brand/AvatarIcon.tsx).
           Seçim hesabın kendisinde saklanıyor, yani her cihazda aynı. */}
-      <Panel>
+      <Panel id="ikon">
         <PanelHeader title={t.settings.avatarTitle} />
         <div className="flex flex-col gap-4 px-4 py-4 sm:px-5">
           <p className="text-small leading-relaxed text-body">{t.settings.avatarHint}</p>
@@ -137,7 +168,7 @@ export default async function SettingsPage() {
           varsayılanlar basılır ve ilk kayıt satırı açar. Görünürlük KVKK'da
           açık rıza olarak sayılı (content/legal.ts); tablo yokken kaydetme
           "şu an kaydedilemiyor" der (app/actions/profile.ts). */}
-      <Panel>
+      <Panel id="profil">
         <PanelHeader title={t.profile.settings.title} />
         <div className="px-4 py-4 sm:px-5">
           <ProfileSettings
@@ -152,7 +183,7 @@ export default async function SettingsPage() {
           başlıktaki avatarın altındaki panelde duruyordu; tercihi arayan
           okuyucu ayarlara geliyor ve bulamıyordu. Denetimler hesap
           menüsüyle AYNI kod (components/layout/preference-controls.tsx). */}
-      <Panel>
+      <Panel id="gorunum">
         <PanelHeader title={t.settings.appearance} />
         <div className="px-4 py-4 sm:px-5">
           <PreferenceSettings
@@ -171,7 +202,7 @@ export default async function SettingsPage() {
       {/* SES (24 Ekim) — zil sesi, varsayılan kapalı. Tercih tarayıcıda
           (oturumsuz okuyucu hesap menüsünden açıyor); gerekçe
           components/sound/bell-sound.ts. */}
-      <Panel>
+      <Panel id="ses">
         <PanelHeader title={t.daySignature.sound.panelTitle} />
         <div className="px-4 py-4 sm:px-5">
           <BellSoundToggle labels={t.daySignature.sound} />
@@ -183,7 +214,7 @@ export default async function SettingsPage() {
           anahtar yoksa basılıyor ama "bu sunucuda kapalı" diyor. Çapa
           `#bildirimler`: alarm sayfasındaki ipucu buraya bağlanıyor. */}
       {push.available && (
-        <Panel id="bildirimler" className="scroll-mt-28">
+        <Panel id="bildirimler">
           <PanelHeader title={t.notifications.title} />
           <div className="px-4 py-4 sm:px-5">
             <PushSettings
@@ -203,7 +234,7 @@ export default async function SettingsPage() {
           basılmaz. Çapa `#e-posta`: postaların altındaki "E-posta
           Tercihleri" bağlantısı buraya iner. */}
       {emailPrefs.available && (
-        <Panel id="e-posta" className="scroll-mt-28">
+        <Panel id="e-posta">
           <PanelHeader title={t.emailNotify.settings.title} />
           <div className="px-4 py-4 sm:px-5">
             <EmailSettings email={session.user.email ?? ""} initial={emailPrefs} labels={t.emailNotify.settings} />
@@ -234,7 +265,7 @@ export default async function SettingsPage() {
         </Panel>
       )}
 
-      <Panel>
+      <Panel id="veriler">
         <PanelHeader title={t.settings.privacyTitle} />
         <div className="flex flex-col gap-3 px-4 py-4 sm:px-5">
           <p className="text-base leading-relaxed text-body">
@@ -282,6 +313,7 @@ export default async function SettingsPage() {
         </div>
       </Panel>
 
+      </div>
     </MotionExperience>
   );
 }

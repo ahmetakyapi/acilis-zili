@@ -1,0 +1,21 @@
+/* Sembol başına yazı sayısı, tüm akışa göre. Aynı yazının birden
+   fazla hissesi olabilir. Seçenekler bu yüzden bağımsız çubuklardır. */
+.topics { display:flex; flex-direction:column; gap:7px; margin-bottom:2px; }
+.label { font-size:var(--text-tiny); font-weight:600; color:var(--text-muted); }
+.list {
+  display:grid; gap:6px;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,126px),1fr));
+}
+.item {
+  display:flex; flex-direction:column; justify-content:center; gap:10px; min-width:0;
+  min-height:56px; padding:8px 10px 12px; border:1px solid var(--line-soft);
+  border-radius:var(--radius-md); color:var(--text-body);
+}
+.item:is(:hover,:focus-visible) { border-color:var(--primary-faint); color:var(--primary-ink); }
+.item[aria-current] { background:var(--primary-wash); color:var(--primary-ink); border-color:var(--primary-faint); --bar-tone:var(--primary); }
+.title { display:flex; align-items:center; min-height:24px; gap:5px; font-size:var(--text-small); font-weight:600; line-height:1.2; }
+.title strong { min-width:0; font-weight:600; overflow-wrap:anywhere; }
+.title > b { margin-left:auto; font-weight:700; }
+@media (prefers-reduced-motion:no-preference) {
+  .item { transition:border-color var(--mark) var(--ease-brand),color var(--mark) var(--ease-brand); }
+}

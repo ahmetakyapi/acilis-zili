@@ -7,6 +7,7 @@ import { getAdmin, type AdminSession } from "@/lib/admin";
 import { cn } from "@/lib/utils";
 import { AdminTabs } from "@/components/admin/AdminTabs";
 import { BellMark } from "@/components/brand/BellMark";
+import { DrawGate } from "@/components/motion/DrawGate";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { RouteProgress } from "@/components/layout/RouteProgress";
 import { Panel } from "@/components/ui/primitives";
@@ -89,6 +90,7 @@ export default async function AdminLayout({
        layout bölümler arası gezinmede kalıcı olduğu için çizgi sekmeden
        sekmeye buradan hatırlanarak kayar. */
     <MotionProvider>
+      <DrawGate />
     <div lang="tr" data-admin-shell className="flex min-h-dvh flex-col">
       {/* YÖNETİMİN KAYDIRMA PAYI KENDİ BANDINA GÖRE (23 Eylül). Sitenin üst
           payı 76 piksel (64 piksellik uygulama çubuğu + nefes); yönetimde o

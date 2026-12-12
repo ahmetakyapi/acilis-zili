@@ -32,6 +32,7 @@ export function StoryDeck({
   const track = useRef<HTMLDivElement>(null);
   const total = Children.count(children);
   const [active, setActive] = useState(0);
+  const [scrollable, setScrollable] = useState(false);
 
   /* Öndeki kart: şeridin sol kenarına en yakın kartın sırası. Kaydırma
      olayı karede bir kez okunuyor (rAF), her pikselde değil. */
@@ -56,18 +57,27 @@ export function StoryDeck({
       /* Şeridin sonuna gelindiyse son kart önde sayılır: geniş ekranda son
          kartlar sol kenara hiç gelemiyor (kaydırma tavanı), en yakın kart
          ölçüsü orada ileri okun hiç kapanmamasına yol açardı. */
-      const atEnd = left >= node.scrollWidth - node.clientWidth - 2;
+      const limit = node.scrollWidth - node.clientWidth;
+      setScrollable(limit > 2);
+      const atEnd = limit > 2 && left >= limit - 2;
       setActive(atEnd ? cards.length - 1 : best);
     };
     const onScroll = () => {
       if (!frame) frame = window.requestAnimationFrame(read);
     };
+    // Şerit tüm kartları aldığı anda oklar gereksiz. Genişlik değişince
+    // kaydırma olayı gelmese de kart konumlarını yeniden oku.
+    const resize = new ResizeObserver(onScroll);
+    resize.observe(node);
+    if (node.firstElementChild) resize.observe(node.firstElementChild);
     node.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
     return () => {
+      resize.disconnect();
       node.removeEventListener("scroll", onScroll);
       if (frame) window.cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [total]);
 
   const go = useCallback((index: number) => {
     const node = track.current;
@@ -108,9 +118,13 @@ export function StoryDeck({
         role="region"
         aria-roledescription="carousel"
         aria-label={label}
-        tabIndex={0}
+        tabIndex={scrollable ? 0 : -1}
         onKeyDown={(event) => {
-          if (event.key === "ArrowRight") {
+          if (!scrollable || event.target !== event.currentTarget || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+          if (event.key === "Home" || event.key === "End") {
+            event.preventDefault();
+            go(event.key === "Home" ? 0 : total - 1);
+          } else if (event.key === "ArrowRight") {
             event.preventDefault();
             step(1);
           } else if (event.key === "ArrowLeft") {
@@ -121,11 +135,11 @@ export function StoryDeck({
       >
         {children}
       </div>
-      <div className={styles.controls}>
+      <div className={styles.controls} data-inactive={!scrollable || undefined}>
         <button
           type="button"
           className={styles.arrow}
-          onClick={() => step(-1)}
+          onClick={() => active !== 0 && step(-1)}
           aria-label={prevLabel}
           aria-disabled={active === 0}
         >
@@ -139,7 +153,7 @@ export function StoryDeck({
         <button
           type="button"
           className={styles.arrow}
-          onClick={() => step(1)}
+          onClick={() => active !== total - 1 && step(1)}
           aria-label={nextLabel}
           aria-disabled={active === total - 1}
         >

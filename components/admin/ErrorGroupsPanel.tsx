@@ -79,7 +79,7 @@ export function ErrorGroupsPanel({
               <AdminCell>
                 <details className="group/err">
                   <summary className="flex cursor-pointer list-none items-baseline gap-2 [&::-webkit-details-marker]:hidden">
-                    <span className="shrink-0 whitespace-nowrap font-semibold text-strong">{group.summary.title}</span>
+                    <span className="min-w-0 whitespace-nowrap font-semibold text-strong">{group.summary.title}</span>
                     {group.summary.detail && (
                       <span className="min-w-0 truncate text-small text-muted">{group.summary.detail}</span>
                     )}

@@ -47,6 +47,7 @@ export function BreadthPanel({
   breadth,
   median,
   phase,
+  sessionNote,
   memberCount,
   loading = false,
   locale,
@@ -58,6 +59,7 @@ export function BreadthPanel({
   /** Üyelerin medyan değişimi (aynı seans kümesi) — yoksa `null`. */
   median: number | null;
   phase: ThemePhase | null;
+  sessionNote?: string;
   /** Medyanın kurulduğu küme büyüklüğü (künye cümlesi). */
   memberCount: number;
   loading?: boolean;
@@ -110,7 +112,7 @@ export function BreadthPanel({
             (`IndexSwitch`); burada seçimin ADI künye olarak durur — panel
             hangi endeksi okuduğunu söyler, seçim sorusu sormaz. */}
         <p className={styles.breadthScope}>
-          {t.markets.breadthScope.replace("{name}", active.label).replace("{n}", String(active.members.length))}
+          {[t.markets.breadthScope.replace("{name}", active.label).replace("{n}", String(total || active.members.length)), sessionNote].filter(Boolean).join(" · ")}
         </p>
       </div>
 

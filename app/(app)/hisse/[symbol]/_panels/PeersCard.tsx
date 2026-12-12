@@ -1,3 +1,4 @@
+import { isSessionTrade } from "@/lib/market-hours";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import styles from "../stock.module.css";
 import peerStyles from "./peers.module.css";
@@ -147,7 +148,10 @@ export async function PeersCard({
                 {quote && <span className="numeral">{formatPrice(quote.price, locale, { currency: true })}</span>}
               </span>
               <span className={peerStyles.move}>
-                <MoveFigure value={quote ? quote.changePct : null} locale={locale} />
+                <MoveFigure
+                  value={quote && isSessionTrade(quote.tradedAt, status) ? quote.changePct : null}
+                  locale={locale}
+                />
               </span>
             </>
           );

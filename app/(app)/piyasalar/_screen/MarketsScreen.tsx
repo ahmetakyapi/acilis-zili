@@ -27,6 +27,9 @@ import {
   type TabKey,
 } from "@/components/markets/index-shared";
 import { IndexCover, IndexCoverSkeleton, type CoverIndex } from "@/components/markets/IndexCard";
+import { indexSessionPoints } from "@/components/markets/index-series";
+import { fundSessionLabels } from "@/components/markets/fund-session";
+import { indexMovers } from "@/components/markets/index-movers";
 import { median, sameSessionMoves, themePhase } from "@/lib/theme-stats";
 import { themeRow } from "@/lib/themes-data";
 import { GuideHint } from "@/components/article/GuideHint";
@@ -42,11 +45,13 @@ import { getI18n, type Dictionary, type Locale } from "@/lib/i18n";
 import { getChartBarsMulti, getQuotes, getWeeklyChanges } from "@/lib/providers";
 import { quoteBasis, type MarketStatus } from "@/lib/market-hours";
 import { sessionDomain } from "@/components/today/index-feed";
+import { phaseCaption } from "@/components/today/phase-caption";
 import type { Quote } from "@/lib/providers/types";
 import { INDEX_STRIP } from "@/db/seed/symbols";
 import {
   cn,
   formatCompact,
+  formatEtDateCompact,
   formatPercentPlain,
   staleMark,
 } from "@/lib/utils";
@@ -387,6 +392,16 @@ async function IndexCards({
   /* `live`: seans ekseninde "şu an bu seanstayız" vurgusu yalnız gün sürerken
      (1 Aralık 2026; hafta sonu Cuma'nın akşam seansı koyu basılıyordu). */
   const rail = { ...sessionDomain(status), live: status.session !== "closed" && status.sessionDate === status.etDate };
+  const labels = fundSessionLabels(status, locale, t);
+  const phase = phaseCaption(status, t, locale);
+  const phaseLabel = {
+    regular: t.market.open,
+    "pre-market": t.market.preMarket,
+    "after-hours": t.market.afterHours,
+    overnight: t.market.overnight,
+    pause: t.market.pause,
+    closed: status.holiday && !status.tradingToday ? t.market.holiday : status.isWeekend ? t.market.weekend : t.market.closed,
+  }[phase.kind];
 
   /* KAHRAMAN + ÜÇ SESSİZ KART (28 Kasım 2026, görsel tur 3) → TEK SEÇİCİ,
      SEKMELİ PANEL (29 Kasım 2026; gerekçe components/markets/IndexCard.tsx
@@ -404,7 +419,16 @@ async function IndexCards({
        zaman + `sessionDomain` + `prevClose` tabanı + açılışta yarım
        ton; sayı o seansa ait değilse (`quoteBasis === "lastClose"`)
        şekil HİÇ çizilmiyor (veri dürüstlüğü 3-4). */
-    const points = (bars[entry.proxy] ?? []).map((bar) => ({ time: bar.time, value: bar.close }));
+    /* Önbellekten düşen pakette güncel barlarla eski kotasyonu karıştırma.
+       Çizginin ucu, ana sayfadaki kartla aynı işlem ve aynı fiyat. */
+    const basis = quoteBasis(quote, status);
+    const sparkOk = Boolean(quote) && !quotesResult.stale && basis !== "lastClose";
+    const points = quote && sparkOk
+      ? indexSessionPoints(
+          (bars[entry.proxy] ?? []).map((bar) => ({ time: bar.time, value: bar.close })),
+          quote.price, quote.tradedAt, rail.domain,
+        )
+      : [];
     return {
       key: entry.key,
       label: entry.label,
@@ -412,7 +436,8 @@ async function IndexCards({
       href,
       quote,
       points,
-      sparkOk: quote ? quoteBasis(quote, status) !== "lastClose" : false,
+      sparkOk,
+      priceNote: labels[quotesResult.stale && basis !== "lastClose" ? "lastPrice" : basis],
     };
   };
   const tabs = INDEX_TABS.map((entry) => coverEntry(entry, indexTabHref(entry.key, sort, dir)));
@@ -420,17 +445,27 @@ async function IndexCards({
 
   return (
     <div className={styles.indexOverview}>
-    <IndexCover tabs={tabs} activeKey={activeTab} extra={extra} rail={rail} locale={locale} t={t} />
-    <div className={styles.indexStamp}>
-      <div className={styles.indexContext}>
-        <span className={styles.sessionBadge} data-open={status.isRegularOpen}>
-          <i aria-hidden />
-          {status.session === "regular" ? t.market.open : status.session === "pre-market" ? t.market.preMarket : status.session === "after-hours" ? t.market.afterHours : status.overnightOpen ? t.market.overnight : t.market.closed}
-        </span>
-        <span>{t.today.experienceIndexNote} · <strong>USD</strong></span>
+      <IndexCover tabs={tabs} activeKey={activeTab} extra={extra} rail={rail} locale={locale} t={t} />
+      <div className={styles.indexStamp}>
+        <div className={styles.indexContext}>
+          <span className={styles.sessionBadge} data-phase={phase.kind}>
+            <i aria-hidden />
+            {phaseLabel}
+            {(phase.kind === "overnight" || phase.kind === "pause") && (
+              <span className="numeral text-muted" title={t.market.nextPhase}>→ {phase.detail}</span>
+            )}
+          </span>
+          <span>{t.today.experienceIndexNote} · <strong>USD</strong></span>
+        </div>
+        <DataStamp
+          labels={t.data}
+          source={quotesResult.source}
+          at={quotesResult.fetchedAt}
+          stale={Boolean(quotesResult.stale)}
+          locale={locale}
+          note={phase.kind === "overnight" ? t.market.overnightNoFeed : undefined}
+        />
       </div>
-      <DataStamp labels={t.data} source={quotesResult.source} at={quotesResult.fetchedAt} stale={Boolean(quotesResult.stale)} locale={locale} />
-    </div>
     </div>
   );
 }
@@ -460,21 +495,20 @@ async function IndexSummary({
 }) {
   const status = await getStatus();
   const symbols = members.map((m) => m.symbol);
-  const [{ quotes, stale }, meta] = await Promise.all([quotesFor(symbols, status), getSymbolNames(symbols)]);
-  const changes = symbols
-    .map((symbol) => quotes[symbol]?.changePct)
-    .filter((value): value is number => value !== null && value !== undefined);
-  const moves = stale ? null : sameSessionMoves(symbols.map((symbol) => themeRow(symbol, quotes, meta, status)));
+  const { quotes, stale } = await quotesFor(symbols, status);
+  const rows = symbols.map((symbol) => ({ quote: quotes[symbol] }));
+  const { moves, advancing, declining } = indexMovers(rows, status);
   const phase = themePhase(moves?.basis ?? null, status.session);
-  const coherent = moves !== null && phase !== null && moves.values.length === changes.length;
+  const coherent = !stale && moves !== null && phase !== null &&
+    moves.values.length === rows.filter((row) => row.quote?.changePct != null).length;
   return indexSummary({
     name: index.name,
     members: members.length,
     breadth: coherent
       ? {
-          counted: changes.length,
-          advancing: changes.filter((value) => value > 0).length,
-          declining: changes.filter((value) => value < 0).length,
+          counted: moves.values.length,
+          advancing,
+          declining,
           phase,
         }
       : null,
@@ -547,14 +581,15 @@ async function IndexDetail({
      çıkan bölen bugünün katkısını yanlış ölçekliyor. Bölen yoksa katkı
      sütunu hiç basılmıyor — yanlış sayı basmaktansa boş bırakmak doğru. */
   let divisor: number | null = null;
-  if (tab === "dow" && proxyResult.ok && !proxyResult.stale) {
+  if (tab === "dow" && proxyResult.ok && !proxyResult.stale && !stale) {
     const proxyQuote = proxyResult.data[proxy];
+    const proxyBasis = quoteBasis(proxyQuote, status);
     let sumPrices = 0;
     let counted = 0;
     for (const member of members) {
-      const price = quotes[member.symbol]?.price;
-      if (typeof price === "number") {
-        sumPrices += price;
+      const quote = quotes[member.symbol];
+      if (quote && quote.price > 0 && proxyBasis !== "lastClose" && quoteBasis(quote, status) === proxyBasis) {
+        sumPrices += quote.price;
         counted += 1;
       }
     }
@@ -580,19 +615,13 @@ async function IndexDetail({
     };
   });
 
-  const withQuote = rows.filter((row) => row.quote);
   /* GENİŞLİK YALNIZCA DEĞİŞİMİ BİLİNEN SATIRLARDAN SAYILIYOR.
      Sayaç `(changePct ?? 0)` ile yazılmıştı: değişimi bilinmeyen bir sembol
      — borsadan çıkmış, işlemi durmuş ya da o gün hiç işlem görmemiş bir
      satır — sıfır sayılıp "yatay" kutusuna düşüyordu. Sıfır ile bilinmiyor
      ayrı şeyler; biri "fiyat değişmedi" diye bir İDDİA, öteki iddiasızlık.
      Aynı ayrımı sıralama zaten yapıyor (bkz. `valueOf` yorumu). */
-  const withChange = withQuote.filter(
-    (row) => row.quote!.changePct !== null && row.quote!.changePct !== undefined,
-  );
-  const advancing = withChange.filter((row) => row.quote!.changePct! > 0).length;
-  const declining = withChange.filter((row) => row.quote!.changePct! < 0).length;
-  const flat = withChange.length - advancing - declining;
+  const { moves: memberMoves, day, sameDay, withChange, advancing, declining, flat, gainers, losers } = indexMovers(rows, status);
 
   /* SIRALAMA DA YALNIZCA DEĞİŞİMİ BİLİNEN SATIRLARDAN.
      Sayaç yukarıda `withChange` ile düzeltilmişti ama bu liste hâlâ
@@ -605,12 +634,8 @@ async function IndexDetail({
      Künyenin PAYDASI da düzeldi: üstteki sayaç "102 şirketin" derken bu
      künye `withQuote.length` ile başka bir toplam yazıyordu — aynı ekranda
      iki farklı payda. İkisi de artık `withChange`. */
-  const byChange = [...withChange].sort(
-    (a, b) => b.quote!.changePct! - a.quote!.changePct!,
-  );
-  const gainers = byChange.slice(0, 5);
-  const losers = [...byChange].reverse().slice(0, 5);
-  const movementScale = Math.max(...byChange.map((row) => Math.abs(row.quote!.changePct!)), 0.01);
+  const hasMovers = advancing + declining > 0;
+  const movementScale = Math.max(...withChange.map((row) => Math.abs(row.quote!.changePct!)), 0);
 
   /* "GÜNÜN EN ÇOK ARTANLARI" — HANGİ GÜNÜN?
      İki panelin başlığı bir gün iddiası taşıyor ve o iddia yalnızca paket bu
@@ -624,8 +649,18 @@ async function IndexDetail({
      tablosu da aynı önbellekten besleniyor. Yazılan şey künyeye ekleniyor —
      aynı kalıp ana sayfanın hareket panelinde damgayla, alt şeritte grup
      künyesiyle kuruluyor. */
-  const staleNote =
-    stale && stampAt ? ` · ${staleMark(t.data.mayBeStale, stampAt, locale)}` : "";
+  const sessionNote = [
+    day && (status.session === "closed" || day !== status.sessionDate) ? formatEtDateCompact(day, locale) : null,
+    day === status.sessionDate && status.session === "pre-market" ? t.market.preMarket : null,
+  ].filter(Boolean).join(" · ");
+  const moveNote = [
+    sessionNote,
+    stale ? staleMark(t.data.mayBeStale, stampAt, locale) : null,
+  ].filter(Boolean).join(" · ");
+  const moverMeta = (count: number) => [
+    t.companies.showing.replace("{n}", String(count)).replace("{total}", String(withChange.length)),
+    moveNote,
+  ].filter(Boolean).join(" · ");
 
   /* ŞİRKET KARTI (components/ui/CompanyCard). Isı haritasının hücreleri
      kendi kartlarını sunucuda taşıyordu (30 hücre × tam kart işaretlemesi,
@@ -656,7 +691,6 @@ async function IndexDetail({
      yüzdesiyle yan yana bu fark bir bakışta okunuyor. Medyan tema
      ekranlarının kuralıyla kuruluyor: yalnız aynı seansı anlatan
      yüzdelerden; karışık hâlde hiç basılmıyor (`sameSessionMoves`). */
-  const memberMoves = sameSessionMoves(members.map((member) => themeRow(member.symbol, quotes, meta, status)));
   const medianMove = memberMoves ? median(memberMoves.values) : null;
   const medianPhase = themePhase(memberMoves?.basis ?? null, status.session);
   const cardRows = [...heatSource, ...gainers, ...losers];
@@ -679,17 +713,18 @@ async function IndexDetail({
           genişlik paneli (seçici — 29 Kasım'dan beri kapakta — + tek ölçer + medyan), sağda iki karo
           rayı; ikisi aynı hatta biter (ölçüm MarketsOverview.module.css →
           "ÖLÇÜM"). Isı haritası tam genişlikte altlarında. */}
-      <div className={overview.detail} data-solo={withQuote.length === 0 || undefined}>
+      <div className={overview.detail} data-solo={!hasMovers || undefined}>
         <BreadthPanel
           tab={tab}
           breadth={withChange.length > 0 ? { advancing, flat, declining } : null}
           median={medianMove}
           phase={medianPhase}
+          sessionNote={sessionNote}
           memberCount={memberMoves?.values.length ?? 0}
           locale={locale}
           t={t}
         />
-        {withQuote.length > 0 && (
+        {hasMovers && (
           /* İKİ LİSTE, TEK OKUMA (14 Kasım'dan beri tek kap; 28 Kasım'da
              karo rayları). Künye SEÇKİNİN PAYDASINI söylüyor ("102 şirketin
              5 tanesi"); ölçek notu iki listenin ORTAK ölçeğini (6 Kasım) ve
@@ -704,11 +739,7 @@ async function IndexDetail({
               contributionLabel={t.markets.contribution}
               locale={locale}
               t={t}
-              meta={
-                t.companies.showing
-                  .replace("{n}", String(gainers.length))
-                  .replace("{total}", String(withChange.length)) + staleNote
-              }
+              meta={moverMeta(gainers.length)}
             />
             <MoverPanel
               title={t.markets.topLosers}
@@ -719,15 +750,11 @@ async function IndexDetail({
               contributionLabel={t.markets.contribution}
               locale={locale}
               t={t}
-              meta={
-                t.companies.showing
-                  .replace("{n}", String(losers.length))
-                  .replace("{total}", String(withChange.length)) + staleNote
-              }
+              meta={moverMeta(losers.length)}
             />
             <p className={overview.moverScale}>
               <i aria-hidden />
-              <span>{t.markets.movementScale}</span>
+              {gainers.length > 0 && losers.length > 0 && <span>{t.markets.movementScale}</span>}
               <span className="numeral">{t.markets.movementScaleFull.replace("{pct}", formatPercentPlain(movementScale, locale))}</span>
             </p>
           </div>
@@ -742,13 +769,19 @@ async function IndexDetail({
         memberCount={members.length}
         heat={heatRows}
         moves={heatMoves}
+        stale={stale}
         locale={locale}
         t={t}
-      />
+      >
+        {moveNote && <span className="numeral">{moveNote}</span>}
+      </IndexHeat>
 
       <MembersTable
         tab={tab}
-        rows={rows}
+        rows={rows.map((row, i) => sameDay[i] || !row.quote
+          ? row
+          : { ...row, quote: { ...row.quote, changePct: null } })}
+        sessionNote={sessionNote}
         limit={limit}
         sort={sort}
         dir={dir}

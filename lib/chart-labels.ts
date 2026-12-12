@@ -36,6 +36,7 @@ export type ChartLabels = {
   /** Telefonda gizlenen aralıklar ve seçeneklerin düğmesi (29 Kasım 2026). */
   moreOptions: string;
   moreRanges: string;
+  volume: string;
   periodReturn: string;
   periodHigh: string;
   periodLow: string;
@@ -77,6 +78,7 @@ export function chartLabels(t: Dictionary): ChartLabels {
     moreOptions: t.chart.moreOptions,
     moreRanges: t.chart.moreRanges,
     candles: t.chart.candles,
+    volume: t.market.volume,
     periodReturn: t.chart.periodReturn,
     periodHigh: t.chart.periodHigh,
     periodLow: t.chart.periodLow,

@@ -60,7 +60,8 @@ import { getExpectedMove, HISTORY_LOOKBACK_DAYS, pastReportEvents } from "@/lib/
 import { getI18n, type Dictionary, type Locale } from "@/lib/i18n";
 import { addEtDays, daysBetweenEt, todayEt } from "@/lib/market-hours";
 import { fittedTitle, missingMetadata } from "@/lib/page-meta";
-import { zoneTag } from "@/lib/session-clock";
+import { displayZone, zoneDateKey, zoneTag } from "@/lib/session-clock";
+import { hasReport, reportWindow } from "@/components/earnings/company/report-window";
 import { getDailyCloses } from "@/lib/providers/alpaca-options";
 import { getEarningsSurprises } from "@/lib/providers/finnhub";
 import { sectorLabel } from "@/lib/sectors";
@@ -148,7 +149,9 @@ async function loadMoves(
 
 /* Künye ve gövde aynı okumayı istiyor; istek içinde tek tur. */
 const loadCompany = cache(async function loadCompany(symbol: string, locale: Locale) {
-  const today = todayEt();
+  const now = new Date();
+  const today = todayEt(now);
+  const readerToday = zoneDateKey(now, displayZone(locale));
   const [meta, rows, known, analyses, holidays] = await Promise.all([
     getSymbolNames([symbol]),
     getEarningsForSymbol(symbol, CALENDAR_DEPTH),
@@ -157,11 +160,9 @@ const loadCompany = cache(async function loadCompany(symbol: string, locale: Loc
     getHolidays(),
   ]);
   /* Satırlar yeniden eskiye; sıradaki bugünden (ET) itibaren EN YAKINI. */
-  const upcoming = rows.filter((row) => row.reportDate >= today);
-  const next = upcoming.at(-1) ?? null;
-  const previous = rows.find((row) => row.reportDate < today) ?? null;
+  const { next, previous } = reportWindow(rows, today);
   const name = meta[symbol]?.name ?? analyses[0]?.company ?? symbol;
-  return { meta: meta[symbol], rows, next, previous, known, analyses, holidays, name, today };
+  return { meta: meta[symbol], rows, next, previous, known, analyses, holidays, name, today, readerToday };
 });
 
 type Loaded = Awaited<ReturnType<typeof loadCompany>>;
@@ -235,7 +236,7 @@ export default async function CompanyEarningsPage(props: PageProps<"/bilancolar/
   /* Beklenti karnesi hisse sayfasının Geçmiş Bilançolar tablosuyla AYNI
      uçtan (`getEarningsSurprises`, altı saat önbellekli; iki sayfa tek
      tur). Sağlayıcı düşerse karne basılmaz, panel yine çizilir. */
-  const daysLeft = data.next ? daysBetweenEt(data.today, data.next.reportDate) : null;
+  const daysLeft = data.next ? daysBetweenEt(data.readerToday, data.next.reportDate) : null;
   /* TAKVİMDE TARİH YOKSA ANALİZİN TAHMİNİ (28 Kasım, Tur 4; denetim #5).
      Dell sayfası "Takvimde henüz tarih yok" derken 3Ç analizinin künyesi
      "Sonraki Bilanço: 4Ç FY27 · ~Şubat 2027" diyordu: sitenin bildiği
@@ -344,10 +345,10 @@ export default async function CompanyEarningsPage(props: PageProps<"/bilancolar/
   const p = t.calendarVisuals.companyPage;
   /* KAHRAMANIN ÜÇ HÂLİ (gerekçe `LastReport.tsx`). Yeni açıklanmış rapor,
      sıradaki rapor beklenen hareket ufkunda değilken sonucu gösterir. */
-  const sinceLast = data.previous ? daysBetweenEt(data.previous.reportDate, data.today) : null;
+  const sinceLast = data.previous ? daysBetweenEt(data.previous.reportDate, data.readerToday) : null;
   const nextIsNear = daysLeft !== null && daysLeft <= EXPECTED_MOVE_HORIZON_DAYS;
   const heroMode: "next" | "last" | "none" =
-    data.previous && data.previous.epsActual !== null && sinceLast !== null && sinceLast <= RECENT_REPORT_DAYS && !nextIsNear
+    data.previous && hasReport(data.previous) && sinceLast !== null && sinceLast <= RECENT_REPORT_DAYS && !nextIsNear
       ? "last"
       : data.next && daysLeft !== null
         ? "next"
@@ -450,7 +451,7 @@ export default async function CompanyEarningsPage(props: PageProps<"/bilancolar/
             <NextReport
               date={data.next.reportDate}
               previousDate={data.previous?.reportDate ?? null}
-              today={data.today}
+              today={data.readerToday}
               daysLeft={daysLeft}
               estimated={when.estimated}
               timing={timing}
@@ -487,7 +488,7 @@ export default async function CompanyEarningsPage(props: PageProps<"/bilancolar/
                   : null
               }
               locale={locale}
-              labels={{ ...c, vsLastQuarter: t.calendarVisuals.companyPage.vsLastQuarter }}
+              labels={{ ...c, yesterday: p.lastYesterday, vsLastQuarter: t.calendarVisuals.companyPage.vsLastQuarter }}
             >
               {/* Açıklama çizimin SOL SÜTUNUNDA (10 Kasım; gerekçe
                   `NextReport.tsx` → "TEK KOMPOZİSYON"). Takvim düğmesi 14
@@ -540,7 +541,7 @@ export default async function CompanyEarningsPage(props: PageProps<"/bilancolar/
               reactionPct={reactions.get(data.previous.reportDate) ?? null}
               surprise={lastSurprise}
               next={data.next ? { date: data.next.reportDate, estimated: when.estimated } : null}
-              today={data.today}
+              today={data.readerToday}
               locale={locale}
               labels={{
                 reported: p.lastReported,

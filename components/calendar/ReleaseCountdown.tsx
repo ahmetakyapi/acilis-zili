@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { TickingFigure } from "@/components/ui/TickingFigure";
 import styles from "@/components/calendar/CalendarExperience.module.css";
 
 type Units = { d: string; h: string; m: string; s: string };
@@ -60,7 +61,9 @@ export function ReleaseCountdown({
     };
   }, [targetMs]);
 
-  const total = Math.max(0, Math.floor((targetMs - nowMs) / 1000));
+  /* Son saniyenin tamamında "1 sn" kalır. Aşağı yuvarlama veriyi
+     açıklanacağı andan bir saniye önce bekleniyor durumuna alıyordu. */
+  const total = Math.max(0, Math.ceil((targetMs - nowMs) / 1000));
   if (total === 0) {
     return <span className={styles.countDue}>{dueLabel}</span>;
   }
@@ -77,7 +80,9 @@ export function ReleaseCountdown({
     <span className={styles.count}>
       {parts.map(([value, unit], index) => (
         <span key={unit} className={styles.countPart}>
-          <strong className="numeral">{index === 0 ? value : String(value).padStart(2, "0")}</strong>
+          <strong className="numeral">
+            <TickingFigure value={index === 0 ? String(value) : String(value).padStart(2, "0")} direction="down" />
+          </strong>
           <span>{unit}</span>
         </span>
       ))}

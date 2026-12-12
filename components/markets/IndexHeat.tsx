@@ -10,13 +10,15 @@ import type { ThemeRow } from "@/lib/themes-data";
 import { cn, formatEtDateMedium, formatPercent, NO_VALUE } from "@/lib/utils";
 import styles from "./MarketExperience.module.css";
 
-export function IndexHeat({ total, memberCount, heat, moves, locale, t, children }: {
+export function IndexHeat({ total, memberCount, heat, moves, stale, locale, t, children }: {
   total: number; memberCount: number; heat: ThemeRow[]; moves: MoveSet | null;
+  stale?: boolean;
   locale: Locale; t: Dictionary; children?: ReactNode;
 }) {
   /* Künye haritanın hangi günü boyadığını söylüyor: renk yalnız bu
      seansın kümesinde (gerekçe components/markets/HeatScale.tsx). */
   const hint = moves === null ? t.markets.heatMixed : moves.basis === "lastClose" ? t.markets.heatLastClose : t.markets.heatmapHint;
+  const colored = moves?.basis === "session" && !stale;
   return (
     <Panel id="market-reading" className={styles.breadth}>
       <div className={styles.breadthOverview}>
@@ -34,7 +36,7 @@ export function IndexHeat({ total, memberCount, heat, moves, locale, t, children
             <div className={styles.heatHead}>
               <h2 data-ink="solid"><SquaresFour size={21} weight="duotone" aria-hidden />{t.markets.heatmap}</h2>
               <p className={styles.heatHint}>{hint}</p>
-              <HeatScale locale={locale} label={t.markets.heatScaleHint} steps={t.markets.heatScaleSteps} />
+              {colored && <HeatScale locale={locale} label={t.markets.heatScaleHint} steps={t.markets.heatScaleSteps} />}
             </div>
             {/* EŞİT KAROLAR, PİYASA DEĞERİ SIRASI (18 Ekim, sahibinin isteği:
                 "eski hâline dönsün; her şirketin logosu olsun, aynı boyutta
@@ -54,7 +56,7 @@ export function IndexHeat({ total, memberCount, heat, moves, locale, t, children
             <div className={styles.heatGrid} data-draw>
               {heat.map((row, i) => {
                 const change = row.changePct;
-                const fresh = moves !== null && moves.included[i] && change !== null;
+                const fresh = colored && moves.included[i] && change !== null;
                 const magnitude = fresh ? Math.abs(change) : 0;
                 const level = magnitude === 0 ? 0 : magnitude < 0.5 ? 1 : magnitude < 1.5 ? 2 : magnitude < 3 ? 3 : 4;
                 const tone = !fresh ? "flat" : change > 0 ? "up" : change < 0 ? "down" : "flat";

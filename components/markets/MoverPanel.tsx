@@ -58,7 +58,7 @@ export function MoverPanel({
         {meta && <span className={cn("numeral", styles.moverMeta)}>{meta}</span>}
         {rows.length >= 2 && (
           <PanelLink href={`/karsilastir?semboller=${rows.slice(0, 4).map((row) => row.member.symbol).join(",")}`}>
-            {t.compare.compareFirstFour}
+            {rows.length < 4 ? t.compare.title : t.compare.compareFirstFour}
           </PanelLink>
         )}
       </div>

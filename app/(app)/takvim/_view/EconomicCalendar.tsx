@@ -10,7 +10,7 @@ import { NextRelease } from "@/components/calendar/NextRelease";
 import { MonthReleases, type MonthItem } from "@/components/calendar/MonthReleases";
 import { WeekLookahead } from "@/components/calendar/WeekLookahead";
 import { ReleasedData } from "@/components/calendar/ReleasedData";
-import { buildLookahead } from "@/components/calendar/lookahead";
+import { buildLookahead, releaseHref, releasePage } from "@/components/calendar/lookahead";
 import { DeviationLine } from "@/components/calendar/DeviationLine";
 import { ImpactTag } from "@/components/calendar/ImpactTag";
 import { deviationSpans, deviationVerdict, legendMark, releaseDeviation, seriesKey, type LegendMark } from "@/lib/release-deviation";
@@ -28,13 +28,12 @@ import {
   Segment,
   SegmentItem,
 } from "@/components/ui/primitives";
-import { CalendarPlus } from "@phosphor-icons/react/dist/ssr";
+import { ArrowRight, CalendarPlus } from "@phosphor-icons/react/dist/ssr";
 import { FedOddsTag, fedOddsFor } from "@/components/probabilities/FedOddsTag";
 import { eventExplainer } from "@/lib/event-explainers";
 import { getEventsBetweenResult, getHolidays, type EventsResult } from "@/lib/data";
 import {
   addEtDays,
-  daysBetweenEt,
   etParts,
   todayEt,
   type MarketHoliday,
@@ -198,7 +197,7 @@ function ValueSlot({
   /* BOŞ YUVA BOŞ KALIR, TİRE BASILMAZ. Yuva yine de yerinde duruyor:
      üç sütun sabit sırada (Gerçekleşen · Beklenti · Önceki) ve bir satırda
      beklenti yoksa öteki satırların "Önceki" değeri sola kaymıyor. */
-  if (value === null) return <span className={styles.value} data-empty="true" aria-hidden />;
+  if (value === null || !hasActual(value)) return <span className={styles.value} data-empty="true" aria-hidden />;
   const shown = formatEventValue(value, unit, locale) ?? value.trim();
   return (
     <span className={styles.value} data-kind={kind} data-dir={direction}>
@@ -382,7 +381,6 @@ export async function EconomicCalendar({
       });
     }
   }
-  const renderedDays = new Set(agenda.flatMap((item) => (item.kind === "day" ? [item.date] : [])));
   const shownEvents = agenda.flatMap((item) => (item.kind === "day" ? item.events : []));
   /* DEĞER SÜTUNU YALNIZCA DEĞER VARSA. Sabit 264 piksellik üç yuvalı sütun
      sayıları günler boyunca hizalıyor — ama tohumlanan takvimde beklenti
@@ -391,7 +389,7 @@ export async function EconomicCalendar({
      her satırın sağında 264 piksellik boş bir şerit olurdu. Listede tek bir
      değer bile varsa sütun hepsinde açılır ve hizayı korur. */
   const hasValues = shownEvents.some(
-    (event) => event.actual !== null || event.forecast !== null || event.previous !== null,
+    (event) => [event.actual, event.forecast, event.previous].some(hasActual),
   );
 
   /* Sıradaki açıklama: henüz açıklanmamış (`actual` boş) ve saati geçmemiş.
@@ -399,22 +397,19 @@ export async function EconomicCalendar({
      sayılmaz; saatsiz bir olay bugünse geçtiği kanıtlanamadığı için sayılır.
      `nowMinutes` yukarıda, sayfanın tek `now`undan. */
   const isAhead = (event: EconomicEventRow) =>
-    event.actual === null &&
+    !hasActual(event.actual) &&
+    (event.eventTimeEt !== null || event.eventDate >= start) &&
     (event.eventDate > today ||
       event.eventTimeEt === null ||
       minutesOf(event.eventTimeEt) > nowMinutes);
   const nextHigh = all.find((event) => event.importance === "high" && isAhead(event));
   const next = nextHigh ?? all.find(isAhead);
-  /* Bir tarihin gündemdeki yeri: ekrandaysa sayfa içi çapa (DayPicker
-     yakalıyor), ay penceresindeyse ay görünümü, ötesindeyse bağlantı yok.
-     Kapak kartı ve altı haftalık görünüm aynı kuralı kullanıyor. */
-  const hrefFor = (date: string) =>
-    renderedDays.has(date)
-      ? `#gun-${date}`
-      : daysBetweenEt(today, date) <= VIEW_SPAN.month
-        ? `/takvim?g=month#gun-${date}`
-        : null;
-  const nextHref = next ? hrefFor(next.eventDate) : null;
+  /* Kapak, ay ve altı hafta aynı olaya iner. Süzgecin gizlediği veri
+     süzgeçsiz takvimde, ayın dışındaki veri varsa kendi sayfasında açılır. */
+  const visible = new Set(shownEvents.map((item) => item.id));
+  const monthEnd = addEtDays(start, VIEW_SPAN.month);
+  const hrefFor = (event: EconomicEventRow) => releaseHref(event, visible, start, monthEnd);
+  const nextHref = next ? hrefFor(next) : null;
   /* BU AYIN ÖNEMLİ VERİLERİ: yüksek etkililer; altıdan azsa ortalar da
      (sessiz bir ayda liste iki satıra düşmesin). Düşükler hiç girmiyor —
      kapak "önemli olan"ı söylüyor, tam liste aşağıda. */
@@ -448,12 +443,12 @@ export async function EconomicCalendar({
   const monthItems: MonthItem[] = monthPicked.map((event, index) => {
     const state: MonthItem["state"] = hasActual(event.actual) || fomcSettled(event)
       ? "released"
-      : event.eventDate < today
+      : event.eventDate < today || (event.eventDate < start && !event.eventTimeEt)
         ? "passed"
         : passed(event)
           ? "awaiting"
           : "ahead";
-    const href = event.eventDate >= start ? hrefFor(event.eventDate) : null;
+    const href = hrefFor(event);
     return {
       event,
       state,
@@ -504,6 +499,8 @@ export async function EconomicCalendar({
   const v = t.calendarVisuals.released;
 
   const renderEvent = (event: EconomicEventRow) => {
+    const page = releasePage(event);
+    const name = locale === "tr" ? event.titleTr : event.titleEn;
     const times = event.eventTimeEt ? timePair(event.eventDate, event.eventTimeEt, locale) : null;
     const explainer = eventExplainer(event.slug, locale);
     const high = event.importance === "high";
@@ -550,7 +547,11 @@ export async function EconomicCalendar({
               satıra kırılırsa hap da akışla iner, asılı kalmaz. */}
           <span className={styles.titleRow}>
             <span className={styles.title} data-high={high || undefined}>
-              {locale === "tr" ? event.titleTr : event.titleEn}
+              {page ? (
+                <Link className={styles.eventLink} href={page} prefetch={false}>
+                  {name} <ArrowRight aria-hidden size={14} weight="bold" />
+                </Link>
+              ) : name}
             </span>
             <ImpactTag importance={event.importance} label={impactLabel[event.importance] ?? event.importance} />
           </span>
@@ -563,7 +564,11 @@ export async function EconomicCalendar({
           <span className={styles.statusLine}>
             {/* Yayın ancak sağlayıcı `actual` verince kanıtlanmış olur;
                 saatin geçmesi açıklandı demek değil. */}
-            <span className={styles.status} data-published={hasActual(event.actual) || !!fomcSettled(event) || undefined}>
+            <span
+              className={styles.status}
+              data-published={hasActual(event.actual) || !!fomcSettled(event) || undefined}
+              data-scheduled={!passed(event) && !hasActual(event.actual) || undefined}
+            >
               {hasActual(event.actual)
                 ? t.calendar.released
                 : fomcSettled(event)
@@ -607,8 +612,8 @@ export async function EconomicCalendar({
             haftanın işsizlik başvurusu yan yana kıyaslanabilir. Çizgi
             yalnız açıklanmış, düz sayılı satırda; "250K" gibi ekli metinde
             ya da açıklanmamış satırda yalnız sayılar. */}
-        {hasValues && (
-          <span className={styles.values} data-line={deviation ? "true" : undefined}>
+        {[event.actual, event.forecast, event.previous].some(hasActual) && (
+          <div className={styles.values} data-line={deviation ? "true" : undefined}>
             <span className={styles.valueSlots}>
               <ValueSlot kind="actual" label={t.calendar.actual} value={event.actual} unit={event.unit} locale={locale} mark={legendMark("actual", deviation)} direction={deviation?.direction} />
               <ValueSlot kind="forecast" label={t.calendar.forecast} value={event.forecast} unit={event.unit} locale={locale} mark={legendMark("forecast", deviation)} />
@@ -633,7 +638,7 @@ export async function EconomicCalendar({
                 </span>
               </>
             )}
-          </span>
+          </div>
         )}
       </li>
     );

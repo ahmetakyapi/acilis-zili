@@ -5,10 +5,12 @@ import { LogoTile, TimingChip } from "@/components/ui/primitives";
 import { getHolidays, getUpcomingEarnings, weekAnchor } from "@/lib/data";
 import { getI18n } from "@/lib/i18n";
 import { withLocale } from "@/lib/i18n/routing";
-import { SESSION_BOUNDS, addEtDays, closeMinutesFor, todayEt } from "@/lib/market-hours";
-import { clockOf, timePair } from "@/lib/session-clock";
+import { addEtDays, todayEt } from "@/lib/market-hours";
+import { zoneTag } from "@/lib/session-clock";
 import { SITE_URL } from "@/lib/site";
 import { formatEtDateCompact } from "@/lib/utils";
+import { SessionLine } from "../SessionLine";
+import { commonTimes } from "../session-times";
 import styles from "../Embed.module.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -57,8 +59,7 @@ export default async function EarningsEmbed() {
     getUpcomingEarnings(from, to, EMBED_EARNINGS_LIMIT),
     getHolidays(),
   ]);
-  const open = timePair(from, clockOf(SESSION_BOUNDS.regularOpen), locale);
-  const close = timePair(from, clockOf(closeMinutesFor(from, holidays)), locale);
+  const times = commonTimes(rows.map(row => row.reportDate), holidays, locale);
   const weekday = new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-US", {
     weekday: "short",
     timeZone: "UTC",
@@ -111,11 +112,14 @@ export default async function EarningsEmbed() {
         </ul>
       )}
 
-      <p className={styles.meta}>
-        {t.about.embed.earningsNote
-          .replace("{open}", open.primary)
-          .replace("{close}", close.primary)}
-      </p>
+      {rows.length > 0 && (times ? (
+        <div>
+          <SessionLine times={times} labels={t.about.embed} zone={zoneTag(locale).primary} />
+          <p className="sr-only">
+            {t.about.embed.earningsNote.replace("{open}", times.open).replace("{close}", times.close)}
+          </p>
+        </div>
+      ) : <p className={styles.meta}>{t.about.embed.earningsMixed}</p>)}
       <div className={styles.foot}>
         <a
           className={styles.credit}

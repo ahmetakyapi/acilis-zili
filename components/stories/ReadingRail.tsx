@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { CaretDown } from "@phosphor-icons/react";
+import detail from "./StoryDetail.module.css";
 import type { SectionItem } from "@/components/article/ArticleBody";
 import styles from "./ReadingRail.module.css";
 
@@ -40,6 +42,18 @@ import styles from "./ReadingRail.module.css";
  * olmadan da çalışır (ray yine de yalnız istemcide anlamlı, sunucu HTML'i
  * ilk durumuyla gelir).
  */
+/**
+ * İçindekiler — özet kutusunun altında, kapalı bir kutu; her genişlikte.
+ *
+ * Bir dönem geniş ekranda metnin SAĞINDA yapışkan bir ray vardı (metin
+ * solda, içindekiler ve şirket kartları sağda). Sahibi istemedi: yazı eski
+ * düzeninde, kapağın altında tek kolon kalsın (23 Eylül). Kapalı kutu tek
+ * satır yer kaplıyor ve yazının şeklini isteyene veriyor; JavaScript
+ * olmadan da açılıyor (yerel <details>).
+ */
+/* 12 Aralık. Mercek'teki kutu ve Rehber'in dar ekranda görünmeyen
+   içindekiler listesi aynı özete taşındı. Özet içerikle birlikte ilerler.
+   Ekte, kaynaklarda ve öteki yazılarda görünmez. */
 export function ReadingRail({
   items,
   label,
@@ -66,6 +80,9 @@ export function ReadingRail({
   doneLabel?: string;
 }) {
   const ref = useRef<HTMLElement>(null);
+  const compact = useRef<HTMLDetailsElement>(null);
+  const compactCurrent = useRef<HTMLSpanElement>(null);
+  const compactRemaining = useRef<HTMLSpanElement>(null);
   const currentRef = useRef<HTMLParagraphElement>(null);
   const remainingRef = useRef<HTMLParagraphElement>(null);
   const ids = items.map((item) => item.id).join("\n");
@@ -79,6 +96,8 @@ export function ReadingRail({
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null);
     const rows = Array.from(nav.querySelectorAll<HTMLLIElement>("li[data-id]"));
+    const toc = compact.current;
+    const links = toc?.querySelectorAll<HTMLAnchorElement>("a");
     if (!headings.length || rows.length !== headings.length) return;
 
     let frame = 0;
@@ -94,9 +113,11 @@ export function ReadingRail({
       const end = box.bottom;
       let next = -1;
       const spans: number[] = [];
-      headings.forEach((heading, index) => {
-        const start = heading.getBoundingClientRect().top;
-        const stop = index + 1 < headings.length ? headings[index + 1].getBoundingClientRect().top : end;
+      /* Her başlık yalnız bir kere okunur. Stil yazımlarını ölçümlerin
+         arasına sokmak kaydırmada gereksiz düzen hesapları doğuruyordu. */
+      const starts = headings.map((heading) => heading.getBoundingClientRect().top);
+      starts.forEach((start, index) => {
+        const stop = starts[index + 1] ?? end;
         const span = Math.max(1, stop - start);
         spans.push(span);
         const progress = Math.min(1, Math.max(0, (line - start) / span));
@@ -112,72 +133,117 @@ export function ReadingRail({
         widths = key;
         rows.forEach((row, index) => row.style.setProperty("--w", ratios[index]));
       }
+      const read = Math.min(1, Math.max(0, (line - box.top) / Math.max(1, box.height)));
+      toc?.style.setProperty("--progress", read.toFixed(3));
       if (remainingRef.current && minutes && remainingLabel) {
-        const read = Math.min(1, Math.max(0, (line - box.top) / Math.max(1, box.height)));
         const left = Math.ceil(minutes * (1 - read));
         const text = read >= 1 || left <= 0 ? doneLabel ?? "" : remainingLabel.replace("{count}", String(left));
         if (text !== remaining) {
           remaining = text;
           remainingRef.current.textContent = text;
+          if (compactRemaining.current) compactRemaining.current.textContent = text;
         }
       }
       if (next !== active) {
         active = next;
         rows.forEach((row, index) => {
           row.dataset.state = index < next ? "read" : index === next ? "current" : "ahead";
-          const link = row.querySelector("a");
-          if (link) {
-            if (index === next) link.setAttribute("aria-current", "location");
-            else link.removeAttribute("aria-current");
+          for (const link of [row.querySelector("a"), links?.[index]]) {
+            if (index === next) link?.setAttribute("aria-current", "location");
+            else link?.removeAttribute("aria-current");
           }
         });
-        if (currentRef.current) currentRef.current.textContent = next >= 0 ? rows[next].dataset.label ?? "" : "";
+        const text = next >= 0 ? rows[next].dataset.label ?? "" : "";
+        if (currentRef.current) currentRef.current.textContent = text;
+        if (compactCurrent.current) compactCurrent.current.textContent = text || label;
         nav.dataset.started = next >= 0 ? "true" : "false";
       }
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
+    const outside = (event: PointerEvent) => {
+      if (toc?.open && event.target instanceof Node && !toc.contains(event.target)) toc.open = false;
+    };
     update();
+    document.addEventListener("pointerdown", outside);
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     const resize = new ResizeObserver(schedule);
     resize.observe(container);
     return () => {
       if (frame) cancelAnimationFrame(frame);
+      document.removeEventListener("pointerdown", outside);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
       resize.disconnect();
     };
-  }, [ids, containerId, minutes, remainingLabel, doneLabel]);
+  }, [ids, label, containerId, minutes, remainingLabel, doneLabel]);
 
   return (
-    <div className={styles.lane}>
-      <nav ref={ref} aria-label={navLabel} className={styles.rail} data-started="false" lang={lang}>
-        <p className={styles.label} aria-hidden>{label}</p>
-        <ol className={styles.list}>
-          {items.map((item) => (
-            <li key={item.id} data-id={item.id} data-label={item.label} data-state="ahead">
-              <a href={`#${item.id}`} aria-label={item.label} title={item.label}>
-                <span className={styles.number}>{String(item.number).padStart(2, "0")}</span>
-                <span className={styles.track} aria-hidden>
-                  <span className={styles.fill} />
-                </span>
-              </a>
-            </li>
-          ))}
-        </ol>
-        {/* Okunan bölümün adı: ekran okuyucu bunu bağlantının
-            `aria-current`ından zaten alıyor, burada yalnız göz için. */}
-        <p ref={currentRef} className={styles.current} aria-hidden />
-        {/* Kalan süre: sunucu yazının tam süresini basar (JS'siz ilk kare
-            doğru: hiçbir şey okunmadı), istemci kaydırdıkça azaltır. */}
-        {minutes && remainingLabel ? (
-          <p ref={remainingRef} className={styles.remaining} aria-hidden>
-            {remainingLabel.replace("{count}", String(minutes))}
-          </p>
-        ) : null}
-      </nav>
-    </div>
+    <>
+      <details
+        ref={compact}
+        className={detail.tocBox}
+        onKeyDown={(event) => {
+          if (event.key !== "Escape") return;
+          event.currentTarget.open = false;
+          event.currentTarget.querySelector("summary")?.focus();
+        }}
+        onBlur={(event) => {
+          if (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+        }}
+      >
+        <summary aria-label={navLabel}>
+          <span ref={compactCurrent} lang={lang}>{label}</span>
+          {minutes && remainingLabel ? (
+            <span ref={compactRemaining}>{remainingLabel.replace("{count}", String(minutes))}</span>
+          ) : null}
+          <CaretDown size={16} weight="bold" aria-hidden />
+        </summary>
+        <nav aria-label={navLabel}>
+          <ol lang={lang}>
+            {items.map((item) => (
+              <li key={item.id}>
+                <a
+                  href={`#${item.id}`}
+                  onClick={() => { if (compact.current) compact.current.open = false; }}
+                >
+                  <span aria-hidden>{String(item.number).padStart(2, "0")}</span>
+                  <span>{item.label}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </details>
+      <div className={styles.lane}>
+        <nav ref={ref} aria-label={navLabel} className={styles.rail} data-started="false" lang={lang}>
+          <p className={styles.label} aria-hidden>{label}</p>
+          <ol className={styles.list}>
+            {items.map((item) => (
+              <li key={item.id} data-id={item.id} data-label={item.label} data-state="ahead">
+                <a href={`#${item.id}`} aria-label={item.label} title={item.label}>
+                  <span className={styles.number}>{String(item.number).padStart(2, "0")}</span>
+                  <span className={styles.track} aria-hidden>
+                    <span className={styles.fill} />
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ol>
+          {/* Okunan bölümün adı: ekran okuyucu bunu bağlantının
+              `aria-current`ından zaten alıyor, burada yalnız göz için. */}
+          <p ref={currentRef} className={styles.current} aria-hidden />
+          {/* Kalan süre: sunucu yazının tam süresini basar (JS'siz ilk kare
+              doğru: hiçbir şey okunmadı), istemci kaydırdıkça azaltır. */}
+          {minutes && remainingLabel ? (
+            <p ref={remainingRef} className={styles.remaining} aria-hidden>
+              {remainingLabel.replace("{count}", String(minutes))}
+            </p>
+          ) : null}
+        </nav>
+      </div>
+    </>
   );
 }

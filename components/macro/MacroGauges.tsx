@@ -1,4 +1,5 @@
 import styles from "./MacroGauges.module.css";
+import { anchorOf, groupOf, type MacroGroupKey } from "./macro-groups";
 
 /* --------------------------------------------------------------------------
    /makro kapağının DÖRT ÖLÇÜSÜ (31 Ekim, sahibinin isteği: "üstteki
@@ -81,6 +82,7 @@ export type GaugeVisual =
 
 export type GaugeView = {
   key: "inflation" | "unemployment" | "curve" | "sahm";
+  seriesId: string;
   title: string;
   period: string;
   value: string;
@@ -90,25 +92,46 @@ export type GaugeView = {
   visual: GaugeVisual;
 };
 
-export function MacroGauges({ title, gauges }: { title: string; gauges: GaugeView[] }) {
+export function MacroGauges({ title, gauges, onOpen }: {
+  title: string;
+  gauges: GaugeView[];
+  onOpen: (group: MacroGroupKey, id: string) => void;
+}) {
   if (gauges.length === 0) return null;
   return (
     <section className={styles.band} aria-labelledby="makro-olculer" data-macro-lead>
       <h2 id="makro-olculer" className={styles.bandTitle}>{title}</h2>
       <div className={styles.grid} data-count={gauges.length}>
-        {gauges.map((gauge) => (
-          <div key={gauge.key} className={styles.gauge} data-gauge={gauge.key} data-alert={gauge.alert || undefined}>
-            <div className={styles.head}>
-              <h3>{gauge.title}</h3>
-              <span className="numeral">{gauge.period}</span>
-            </div>
-            <b className={`${styles.value} numeral`}>{gauge.value}</b>
-            <div className={styles.visual} aria-hidden>
-              <Visual visual={gauge.visual} alert={gauge.alert} />
-            </div>
-            <p className={styles.text}>{gauge.text}</p>
-          </div>
-        ))}
+        {gauges.map((gauge) => {
+          const group = groupOf(gauge.seriesId);
+          return (
+            <a
+              key={gauge.key}
+              className={styles.gauge}
+              data-gauge={gauge.key}
+              data-alert={gauge.alert || undefined}
+              href={`#${anchorOf(group)}`}
+              onClick={(event) => {
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                event.preventDefault();
+                onOpen(group, gauge.seriesId);
+              }}
+            >
+              <div className={styles.head}>
+                <h3>
+                  {gauge.title}
+                  <svg viewBox="0 0 16 16" aria-hidden className={styles.arrow}><path d="M8 3v10m0 0 4-4m-4 4-4-4" /></svg>
+                </h3>
+                <span className="numeral">{gauge.period}</span>
+              </div>
+              <b className={`${styles.value} numeral`}>{gauge.value}</b>
+              <div className={styles.visual} aria-hidden>
+                <Visual visual={gauge.visual} alert={gauge.alert} />
+              </div>
+              {gauge.text && <p className={styles.text}>{gauge.text}</p>}
+            </a>
+          );
+        })}
       </div>
     </section>
   );
@@ -166,7 +189,7 @@ function Visual({ visual, alert }: { visual: GaugeVisual; alert: boolean }) {
               <span className="value-notch" style={{ left: pct(from) }} />
             </>
           ) : (
-            /* Değişmedi: aralığın başından bu aya nötr çubuk (yön yok). */
+            /* Değişmedi ya da önceki ay yok, bu ayı nötr çubuk gösterir. */
             <span className="value-bar bar-fill" style={{ left: 0, width: pct(Math.max(to, 0.015)) }} />
           )}
         </div>

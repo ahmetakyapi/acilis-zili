@@ -1,10 +1,11 @@
 import type { CSSProperties } from "react";
+import { ReadingMode } from "@/components/stories/ReadingMode";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { LogoTile, Panel, PanelHeader } from "@/components/ui/primitives";
 import type { NewsPulse } from "@/lib/feed-visuals";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/config";
-import { cn, directionOf, directionText, formatPercentPlain } from "@/lib/utils";
+import { cn, directionOf, directionText, formatPercentPlain, formatPercentText } from "@/lib/utils";
 import feed from "./NewsFeed.module.css";
 
 /**
@@ -20,13 +21,17 @@ type L = Dictionary["feedVisuals"]["news"];
 
 /** Küçük yön rozeti — ok yönü söylüyor, sayı işaretsiz (çift işaret yok). */
 export function DirectionFigure({ pct, locale, className }: { pct: number | null | undefined; locale: Locale; className?: string }) {
-  if (pct === null || pct === undefined || Number.isNaN(pct)) return null;
-  const direction = directionOf(pct);
+  if (pct === null || pct === undefined || !Number.isFinite(pct)) return null;
+  /* Yuvarlanan sıfır ok taşımaz, küçük ama görünür harekette ikinci
+     basamak korunur. */
+  const digits = Math.abs(pct) < 0.05 ? 2 : 1;
+  const text = formatPercentPlain(pct, locale, digits);
+  const direction = /[1-9]/.test(text) ? directionOf(pct) : "flat";
   return (
     <span className={cn("numeral", directionText(direction), feed.figure, className)}>
       {direction !== "flat" && <span aria-hidden className={feed.arrow}>{direction === "up" ? "▲" : "▼"}</span>}
       <span className="sr-only">{direction === "up" ? "+" : direction === "down" ? "−" : ""}</span>
-      {formatPercentPlain(pct, locale, 1)}
+      {text}
     </span>
   );
 }
@@ -52,7 +57,7 @@ export function NewsPulseStrip({
   labels: L;
   locale: Locale;
 }) {
-  if (!scope) return null;
+  if (!scope || pulse.top.length === 0) return null;
   const max = Math.max(1, ...pulse.top.map((entry) => entry.count));
   return (
     <Panel aria-label={labels.stripTitle} className={feed.pulse}>
@@ -63,7 +68,7 @@ export function NewsPulseStrip({
           satır). Gerekçe `lib/feed-visuals.ts` → `pulseScope`. */}
       <PanelHeader title={labels.stripTitle} meta={scope} />
       {pulse.top.length > 0 && (
-        <ol className={feed.companies}>
+        <ol className={feed.companies} data-draw>
           {pulse.top.map((entry, index) => (
             <li key={entry.symbol} className={feed.companyItem} style={{ "--i": index } as CSSProperties}>
               <Link
@@ -71,7 +76,10 @@ export function NewsPulseStrip({
                 scroll={false}
                 prefetch={false}
                 className={feed.company}
-                aria-label={labels.companyAria.replace("{symbol}", entry.symbol).replace("{n}", String(entry.count))}
+                aria-label={[
+                  labels.companyAria.replace("{symbol}", entry.symbol).replace("{n}", String(entry.count)),
+                  dayChange[entry.symbol] !== undefined && formatPercentText(dayChange[entry.symbol], locale),
+                ].filter(Boolean).join(", ")}
               >
                 <span className={feed.companyHead}>
                   <LogoTile symbol={entry.symbol} logoUrl={names[entry.symbol]?.logoUrl} size="sm" />
@@ -96,6 +104,48 @@ export function NewsPulseStrip({
       )}
       <p className={feed.hint}>{labels.stripHint}</p>
     </Panel>
+  );
+}
+
+/** Saatin boyu kendi grubu içindeki haber sayısıdır. Birden fazla
+ * saati kapsayan durakların iki ucu da görünür. Katlı durak bağlantısı,
+ * hedefiyle aynı FoldToggle altında ve aynı anda açılır. */
+export function HourNav({ stops, labels, compactLabel }: {
+  stops: { id: string; count: number; date: string; time: string; folded: boolean; newDay: boolean }[];
+  labels: L;
+  compactLabel: string;
+}) {
+  const peak = Math.max(1, ...stops.map((stop) => stop.count));
+  return (
+    <div className={feed.tools}>
+      {stops.length > 1 && (
+        <nav className={feed.stops} aria-label={labels.timelineLabel} data-draw>
+          {stops.map((stop) => {
+            const count = stop.count === 1 ? labels.storyCountOne : labels.storyCount.replace("{n}", String(stop.count));
+            const label = `${stop.date} · ${stop.time} · ${count}`;
+            return (
+              <a
+                key={stop.id}
+                href={`#${stop.id}`}
+                data-fold={stop.folded || undefined}
+                className={feed.stop}
+                aria-label={label}
+                title={label}
+              >
+                <span className="numeral">
+                  {stop.newDay && <b className={feed.stopDay}>{stop.date}</b>}
+                  {stop.time}
+                </span>
+                <span className="value-lane" aria-hidden>
+                  <i className="value-bar bar-fill" style={{ left: 0, width: `${100 * stop.count / peak}%` }} />
+                </span>
+              </a>
+            );
+          })}
+        </nav>
+      )}
+      <ReadingMode label={compactLabel} />
+    </div>
   );
 }
 

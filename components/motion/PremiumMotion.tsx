@@ -572,7 +572,8 @@ export function MotionExperience({ children, className }: { children: ReactNode;
        ikinci sırası — ölçüldü). Çizgi, kırpılmayan SVG'si görününce oynuyor. */
     const targetOf = (element: Element) =>
       element.closest("[data-motion-track]") ??
-      (element.classList.contains("spark-line") ? (element as SVGElement).ownerSVGElement ?? element : element);
+      // Sıfır alanlı dolgu veya uç noktası ayrı ayrı beklemesin.
+      (element.matches(".spark-line,.spark-area,.spark-dot") ? (element as SVGElement).ownerSVGElement ?? element : element);
     const waiting = new Map<Element, Element[]>();
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
@@ -677,7 +678,7 @@ export function MotionExperience({ children, className }: { children: ReactNode;
       measured.forEach(({ element, visible, ringEnd, step }) => {
         const parent = element.parentElement;
         const intro = parent?.hasAttribute("data-motion-intro") || parent?.classList.contains("page-heading-copy");
-        const siblings = intro || parent?.hasAttribute("data-motion-stagger") ? Array.from(parent!.children) : [];
+        const siblings = intro ? Array.from(parent!.children) : [];
         const delay = Math.min(240, intro ? Math.max(0, siblings.indexOf(element)) * 55 : step * 28);
         const bar = element.dataset.motionDraw === "bar";
         const line = element.dataset.motionDraw === "line";
@@ -757,7 +758,7 @@ export function MotionExperience({ children, className }: { children: ReactNode;
         passFrame = 0;
         for (const [element, animation] of prepared) {
           if (animation.playState !== "paused") continue;
-          if (element.getBoundingClientRect().bottom < 0) { unwatch(element); animation.play(); }
+          if (targetOf(element).getBoundingClientRect().bottom < 0) { unwatch(element); animation.play(); }
         }
       });
     };

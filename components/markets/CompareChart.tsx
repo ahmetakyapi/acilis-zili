@@ -9,7 +9,10 @@ import {
   seriesDashOf,
 } from "@/lib/chart-series";
 import type { CompareSeries } from "@/lib/compare";
-import { ScrollEdges } from "@/components/ui/ScrollEdges";
+import { barKeyIndex } from "@/components/stock/chart-reading";
+import { duoTicks } from "@/lib/duo-chart";
+import { compareTimeline, nearestBarIndex } from "./CompareTimeline";
+import styles from "./CompareChart.module.css";
 
 /**
  * Normalize edilmiş karşılaştırma grafiği.
@@ -48,7 +51,9 @@ import { ScrollEdges } from "@/components/ui/ScrollEdges";
  * bu. İmleç bir orana değil bir ANA karşılık geliyor; o an serinin
  * kapsamı dışındaysa o seri için okuma "—" oluyor, uydurma bir değer değil.
  *
- * Zamanı olmayan seri (eski çağrı biçimi) eski davranışa düşer.
+ * Eski çağrı biçiminde zamansız seri indise göre çiziliyordu.
+ * CompareSeries sözleşmesinde tarihler zorunlu, artık tarihsiz bir dizi
+ * de diğerlerinin günlerine yayılmıyor.
  */
 
 /* Seri tipi `lib/compare.ts`te: aynı şekli sunucu sayfası, toplu bar ucu ve
@@ -89,16 +94,19 @@ export function CompareChart({
   readingLabel?: string;
 }) {
   const frameRef = useRef<HTMLDivElement>(null);
-  /** İmlecin genişlik boyunca oranı (0–1); imleç dışarıdaysa null. */
-  const [fraction, setFraction] = useState<number | null>(null);
+  const [focus, setFocus] = useState<string | null>(null);
+  const [active, setActive] = useState<number | null>(null);
   /* İmleç kısıtlaması: bekleyen kare ve o kareye yazılacak son konum. */
   const rafRef = useRef<number | null>(null);
   const pendingX = useRef<number | null>(null);
 
-  const usable = useMemo(
-    () => series.filter((entry) => entry.closes.length >= 2),
-    [series],
-  );
+  const { days, lines } = useMemo(() => compareTimeline(series), [series]);
+  const date = useMemo(() => new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-US", {
+    timeZone: "UTC",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }), [locale]);
 
   /* Renk sembolden; `order` verilmemişse eski indis davranışına düşülüyor. */
   const colorOf = (symbol: string, index: number) =>
@@ -108,46 +116,10 @@ export function CompareChart({
   const dashOf = (symbol: string, index: number) =>
     order ? seriesDashOf(order, symbol) : SERIES_DASH[index % SERIES_DASH.length];
 
-  const normalized = useMemo(
-    () =>
-      usable.map((entry) => {
-        const base = entry.closes[0] || 1;
-        return {
-          symbol: entry.symbol,
-          times: entry.times,
-          points: entry.closes.map((close) => ((close - base) / base) * 100),
-        };
-      }),
-    [usable],
-  );
-
-  /**
-   * Ortak zaman alanı — bütün serilerin kapsadığı en geniş aralık.
-   * Hiç zaman verilmemişse null döner ve çizim eski (oransal) yola düşer.
-   */
-  const timeDomain = useMemo(() => {
-    let min = Infinity;
-    let max = -Infinity;
-    for (const entry of normalized) {
-      const ts = entry.times;
-      if (!ts || ts.length !== entry.points.length) continue;
-      if (ts[0] < min) min = ts[0];
-      if (ts[ts.length - 1] > max) max = ts[ts.length - 1];
-    }
-    if (!Number.isFinite(min) || !Number.isFinite(max) || max <= min) {
-      return null;
-    }
-    return { min, span: max - min };
-  }, [normalized]);
-
-  /** Bir serinin i. noktasının yatay yeri — takvime göre, indise göre değil. */
-  const xOf = (entry: { points: number[]; times?: number[] }, i: number) => {
-    const ts = entry.times;
-    if (timeDomain && ts && ts.length === entry.points.length) {
-      return ((ts[i] - timeDomain.min) / timeDomain.span) * WIDTH;
-    }
-    return i * (WIDTH / Math.max(1, entry.points.length - 1));
-  };
+  /* Ortak zaman alanı, bütün serilerin kapsadığı en geniş aralık.
+     Bir noktanın yatay yeri takvime göre, indise göre değil. */
+  const first = days[0];
+  const span = days[days.length - 1] - first;
 
   const geometry = useMemo(() => {
     /* TEK GEÇİŞ, YAYMA YOK. Burada `Math.min(...all, 0)` vardı ve `all`
@@ -156,17 +128,17 @@ export function CompareChart({
        fonksiyon çağrısı. Çağrı yığınının argüman sınırına da yaklaşıyordu. */
     let min = 0;
     let max = 0;
-    let count = 0;
-    for (const entry of normalized) {
-      for (const value of entry.points) {
+    for (const { values } of lines) {
+      for (const value of values.values()) {
         if (value < min) min = value;
         if (value > max) max = value;
-        count += 1;
       }
     }
-    if (count === 0) return null;
-    return { min, span: max - min || 1 };
-  }, [normalized]);
+    if (max === min) return { min: -1, span: 2, ticks: [0] };
+    // Fiyat değişimleri çok küçükse aynı etiketi iki kez basma.
+    const ticks = max - min < 0.04 ? [0] : duoTicks({ min, max });
+    return { min, span: max - min, ticks };
+  }, [lines]);
 
   /* YOL DİZELERİ ÖNBELLEKLİ. Her `pointermove` bir setState tetikliyor ve
      her çizimde seri yolları sıfırdan kuruluyordu — oysa geometri imlecin
@@ -176,111 +148,52 @@ export function CompareChart({
      yapılıyordu. `yOf` aşağıda da duruyor (nokta ve kılavuz onu kullanıyor)
      ama yol dizeleri artık yalnızca veri ya da ölçek değişince kuruluyor. */
   const paths = useMemo(() => {
-    if (!geometry) return [];
     const yAt = (value: number) =>
       PAD_Y + (1 - (value - geometry.min) / geometry.span) * (HEIGHT - PAD_Y * 2);
-    return normalized.map((entry) => {
-      const ts = entry.times;
-      const takvim = Boolean(
-        timeDomain && ts && ts.length === entry.points.length,
-      );
-      const step = WIDTH / Math.max(1, entry.points.length - 1);
-      return entry.points
-        .map((value, i) => {
-          const x = takvim
-            ? ((ts![i] - timeDomain!.min) / timeDomain!.span) * WIDTH
-            : i * step;
-          return `${i === 0 ? "M" : "L"}${x.toFixed(2)},${yAt(value).toFixed(2)}`;
-        })
-        .join(" ");
+    return lines.map(({ values }) => {
+      let open = false;
+      let path = "";
+      for (const day of days) {
+        const value = values.get(day);
+        if (value === undefined) {
+          // Diğer serinin barı varken bu seri eksikse arayı çizgiyle doldurma.
+          open = false;
+          continue;
+        }
+        const x = ((day - first) / span) * WIDTH;
+        path += `${open ? "L" : "M"}${x.toFixed(2)},${yAt(value).toFixed(2)}`;
+        open = true;
+      }
+      return path;
     });
-  }, [normalized, geometry, timeDomain]);
+  }, [lines, days, first, span, geometry]);
 
-  if (!geometry || normalized.length === 0) return null;
+  if (days.length < 2) return null;
 
   const yOf = (value: number) =>
     PAD_Y + (1 - (value - geometry.min) / geometry.span) * (HEIGHT - PAD_Y * 2);
-  const zeroY = yOf(0);
 
-  /**
-   * İmleç oranını serideki indise çevirir.
-   *
-   * Ortak zaman ekseni varsa oran önce bir ANA çevriliyor, sonra o ana en
-   * yakın bar aranıyor. O an serinin kapsamı dışındaysa `null` dönüyor —
-   * seri o tarihte HENÜZ YOKTU ve ona bir değer atfetmek uydurma olurdu.
-   */
-  const indexAt = (
-    entry: { points: number[]; times?: number[] },
-    f: number,
-  ): number | null => {
-    const ts = entry.times;
-    if (timeDomain && ts && ts.length === entry.points.length) {
-      const hedef = timeDomain.min + f * timeDomain.span;
-      if (hedef < ts[0] || hedef > ts[ts.length - 1]) return null;
-      let en = 0;
-      let fark = Infinity;
-      for (let i = 0; i < ts.length; i += 1) {
-        const d = Math.abs(ts[i] - hedef);
-        if (d < fark) {
-          fark = d;
-          en = i;
-        }
-      }
-      return en;
-    }
-    return Math.min(
-      entry.points.length - 1,
-      Math.max(0, Math.round(f * (entry.points.length - 1))),
-    );
+  /* Tarih ORTAK EKSENDEN okunuyor. Eskiden en çok noktası olan serinin
+     tarihini almak kısa serilerle uyuşmuyordu. Sonra her seri için kendi
+     en yakın barı seçildi. Bu da eksik günde komşu seansın yüzdesini
+     veriyordu. Artık imleç tek bir gerçek güne oturuyor. Seri o gün henüz
+     yoksa veya seans eksikse değeri ve noktası yok. */
+  const day = active !== null ? days[active] : undefined;
+  const fraction = day === undefined ? null : (day - first) / span;
+  /* UTC'DE OKUNUR (20 Ekim). Günlük barın damgası ET gece yarısı
+     (04:00/05:00Z); okuyucunun diliminde UTC−5…−8'de bir ÖNCEKİ
+     güne kayıyor ve kart, hemen altındaki kapsam künyesinden
+     (`coverageNote`, lib/compare.ts — aynı ders) bir gün geri
+     yazıyordu. Karşılaştırma aralıklarının hepsi günlük ya da
+     haftalık bar. */
+  const reading = day === undefined ? null : {
+    date: date.format(day * 86400000),
+    values: lines.map(({ symbol, values }, index) => ({
+      symbol,
+      color: colorOf(symbol, index),
+      value: values.get(day) ?? null,
+    })),
   };
-
-  /* İmleç okuması: her serinin o orandaki değeri + en uzun serinin tarihi.
-     Tarih en çok noktası olan seriden alınır — en ince zaman çözünürlüğü
-     onda. */
-  const reading =
-    fraction === null
-      ? null
-      : (() => {
-          const values = normalized.map((entry, index) => {
-            const i = indexAt(entry, fraction);
-            return {
-              symbol: entry.symbol,
-              color: colorOf(entry.symbol, index),
-              /* `null` = seri o tarihte henüz işlem görmüyordu. */
-              value: i === null ? null : entry.points[i],
-            };
-          });
-          /* Tarih ORTAK EKSENDEN okunuyor: imlecin bulunduğu an zaten
-             takvimin kendisi. Eskiden "en çok noktası olan seri"den
-             alınıyordu ve o seri kısa serilerle aynı hizada olmadığı için
-             kart yanlış tarihi yazıyordu. */
-          const stamp = timeDomain
-            ? Math.round(timeDomain.min + fraction * timeDomain.span)
-            : (() => {
-                const richest = normalized.reduce((best, entry) =>
-                  entry.points.length > best.points.length ? entry : best,
-                );
-                const i = indexAt(richest, fraction);
-                return i === null ? undefined : richest.times?.[i];
-              })();
-          /* UTC'DE OKUNUR (20 Ekim). Günlük barın damgası ET gece yarısı
-             (04:00/05:00Z); okuyucunun diliminde UTC−5…−8'de bir ÖNCEKİ
-             güne kayıyor ve kart, hemen altındaki kapsam künyesinden
-             (`coverageNote`, lib/compare.ts — aynı ders) bir gün geri
-             yazıyordu. Karşılaştırma aralıklarının hepsi günlük ya da
-             haftalık bar. */
-          return {
-            values,
-            date: stamp
-              ? new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-US", {
-                  timeZone: "UTC",
-                  day: "numeric",
-                  month: "short",
-                  year: "numeric",
-                }).format(new Date(stamp * 1000))
-              : null,
-          };
-        })();
 
   /* KARE BAŞINA EN FAZLA BİR GÜNCELLEME. `pointermove` kısıtlanmamıştı ve
      120 Hz ekranlarda saniyede o kadar setState çağrılıyordu; ekran zaten
@@ -295,7 +208,7 @@ export function CompareChart({
       const rect = frameRef.current?.getBoundingClientRect();
       if (x === null || !rect || rect.width === 0) return;
       const f = (x - rect.left) / rect.width;
-      setFraction(Math.min(1, Math.max(0, f)));
+      setActive(nearestBarIndex(days, first + f * span));
     });
   }
 
@@ -305,65 +218,58 @@ export function CompareChart({
       rafRef.current = null;
     }
     pendingX.current = null;
-    setFraction(null);
+    setActive(null);
   }
 
   return (
     <figure className={cn("flex flex-col gap-3", className)}>
-      {/* KAYDIRILABİLİRLİK GÖRÜNÜR VE KLAVYEYLE ERİŞİLİR.
-          Kap `.scroll-x` idi: çubuğu saklıyor ve odaklanamıyordu. Ölçüldü —
-          390px telefonda çerçeve 520px, kap 328px; dönemin %38'i sağda
-          duruyor ve ekranda "devamı var" diyen HİÇBİR işaret yoktu, klavyeyle
-          de hiç kaydırılamıyordu (parmakla kayması ayrı bir düzeltmeydi,
-          aşağıdaki yorum). `.scroll-x-hint` tam bu iş için var: ince çubuk
-          görünür kalıyor. `tabIndex` + `role="region"` hisse sayfasındaki
-          geçmiş bilançolar tablosunun emsali (WCAG 2.1.1). */}
-      <ScrollEdges
-        className="scroll-x-hint -mx-1 px-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--line-focus)"
-        tabIndex={0}
-        role="region"
-        aria-label={title}
-      >
-        {/* DOKUNMATİKTE KAYDIRMA SERBEST. Burada `touch-pan-y` vardı ve
-            tarayıcıya yalnızca dikey kaydırmayı bırakıyordu; grafik ise
-            `min-w-[520px]` ile kendi kabında yatay kayıyor. Sonuç: 390px'lik
-            telefonda grafiğin üçte biri HİÇ görülemiyordu — parmak yatayda
-            hiçbir şey yapmıyordu.
-
-            Sürükleyerek okuma yalnızca fare ve kalemde; dokunmatikte
-            DOKUNARAK okunuyor (`pointerdown` her girdi türünde çalışıyor).
-            Okumanın tamamını görebilmek, sürükleyerek okumaktan önce gelir. */}
+      {/* Eski 520 piksel tabanlı grafikte 390 ekrandaki 328 piksellik
+          kabın dışında dönemin %38’i kalıyordu. Görünür kaydırma çubuğu
+          ile klavye odağı (WCAG 2.1.1) kaydırmayı mümkün kılmıştı. Artık
+          tam dönem kaba yayılıyor ve yatay sürükleme gerçek barları okuyor.
+          Dikey kaydırma sayfada kalır, klavye de aynı okuma kartını açar. */}
+      <div className={styles.body}>
         <div
           ref={frameRef}
-          className="relative min-w-[520px]"
-          onPointerMove={(event) => {
-            if (event.pointerType === "touch") return;
-            updateFromClientX(event.clientX);
-          }}
+          className={styles.plot}
+          tabIndex={0}
+          role="group"
+          aria-label={title}
+          onPointerMove={(event) => updateFromClientX(event.clientX)}
           onPointerDown={(event) => updateFromClientX(event.clientX)}
-          onPointerLeave={clearReading}
+          onPointerLeave={(event) => { if (event.pointerType !== "touch") clearReading(); }}
           onPointerCancel={clearReading}
+          onBlur={clearReading}
+          onKeyDown={(event) => {
+            if (event.altKey || event.metaKey || event.ctrlKey) return;
+            const next = barKeyIndex(event.key, active, days.length, event.shiftKey);
+            if (next === undefined) return;
+            event.preventDefault();
+            clearReading();
+            setActive(next);
+          }}
         >
           <svg
             viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
             width="100%"
             height={HEIGHT}
             preserveAspectRatio="none"
-            role="img"
-            aria-label={title}
+            aria-hidden
             className="block w-full"
           >
-            {/* Sıfır çizgisi — bütün serilerin ortak başlangıcı. */}
-            <line
-              x1={0}
-              x2={WIDTH}
-              y1={zeroY}
-              y2={zeroY}
-              stroke="var(--line-strong)"
-              strokeWidth={1}
-              strokeDasharray="3 3"
-            />
-
+            {/* Sıfır çizgisi bütün serilerin ortak başlangıcı. */}
+            {geometry.ticks.map((tick) => (
+              <line
+                key={tick}
+                x1={0}
+                x2={WIDTH}
+                y1={yOf(tick)}
+                y2={yOf(tick)}
+                stroke={tick === 0 ? "var(--line-strong)" : "var(--line-soft)"}
+                strokeDasharray={tick === 0 ? "3 3" : undefined}
+                vectorEffect="non-scaling-stroke"
+              />
+            ))}
             {fraction !== null && (
               <line
                 x1={fraction * WIDTH}
@@ -376,7 +282,7 @@ export function CompareChart({
               />
             )}
 
-            {normalized.map((entry, index) => {
+            {lines.map((entry, index) => {
               const color = colorOf(entry.symbol, index);
               return (
                 <path
@@ -385,47 +291,33 @@ export function CompareChart({
                      (globals.css → .spark-line). Aralık değişince grafik
                      yeniden kuruluyor (CompareLive, `key`), yeni eklenen
                      sembolün çizgisi de kendi başına çiziliyor. */
-                  className="spark-line"
+                  className={cn("spark-line", styles.line)}
+                  opacity={!focus || focus === entry.symbol ? 1 : 0.18}
                   d={paths[index]}
                   fill="none"
                   stroke={color}
-                  strokeWidth={1.9}
+                  strokeWidth={2}
+                  strokeDasharray={dashOf(entry.symbol, index)}
                   strokeLinejoin="round"
                   strokeLinecap="round"
                   vectorEffect="non-scaling-stroke"
                 />
               );
             })}
-
-            {/* Kılavuzun her seriyi kestiği nokta — hangi çizginin nerede
-                olduğunu kartla eşleştirir. */}
-            {fraction !== null &&
-              normalized.map((entry, index) => {
-                const i = indexAt(entry, fraction);
-                /* Seri o tarihte henüz yoksa nokta da çizilmiyor — çizgi
-                   orada başlamamışken üstünde bir işaret durması, olmayan
-                   bir barı varmış gibi gösterirdi. */
-                if (i === null) return null;
-                return (
-                  <circle
-                    key={entry.symbol}
-                    cx={xOf(entry, i)}
-                    cy={yOf(entry.points[i])}
-                    r={3.5}
-                    /* Nokta dolgusu OPAK: `var(--surface)` %3-5 opaklıkta
-                       bir ton ve çizgi işaretin altından geçiyordu. */
-                    fill="var(--page-bg)"
-                    stroke={colorOf(entry.symbol, index)}
-                    strokeDasharray={dashOf(entry.symbol, index)}
-                    strokeWidth={2}
-                    vectorEffect="non-scaling-stroke"
-                  />
-                );
-              })}
           </svg>
 
-          {/* Okuma kartı. Konumu imlece göre kayar ama kenarlarda dışarı
-              taşmaz: sol yarıdaysa sağa, sağ yarıdaysa sola yaslanır. */}
+          {/* Kılavuzun her seriyi kestiği nokta. SVG'nin yatay esnemesi
+              daireyi elipse çevirdiğinden nokta HTML; kapsam dışında yok. */}
+          {reading && fraction !== null && reading.values.map((row) => row.value === null ? null : (
+            <span
+              aria-hidden
+              key={row.symbol}
+              className={styles.dot}
+              style={{ left: `${fraction * 100}%`, top: `${(yOf(row.value) / HEIGHT) * 100}%`, borderColor: row.color }}
+            />
+          ))}
+
+          {/* Okuma kartı dar grafikte taşmasın diye karşı köşeye yaslanır. */}
           {reading && (
             <div
               /* KART SAYDAM DEĞİL. `bg-surface-elevated` bir yüzey tonu,
@@ -436,11 +328,8 @@ export function CompareChart({
                  Kardeş örtüler (AddToCalendar, SearchCommand, AccountMenu)
                  zaten bu ikiliyi kullanıyor. */
               className="pointer-events-none absolute top-2 z-10 rounded-(--radius-md) border border-line bg-overlay-surface px-3 py-2 shadow-(--shadow-floating)"
-              style={
-                fraction !== null && fraction > 0.5
-                  ? { right: `${(1 - fraction) * 100}%`, marginRight: 10 }
-                  : { left: `${(fraction ?? 0) * 100}%`, marginLeft: 10 }
-              }
+              aria-hidden
+              style={fraction !== null && fraction > 0.5 ? { left: 0 } : { right: 0 }}
             >
               {reading.date && (
                 <p className="numeral mb-1.5 text-nano text-muted">
@@ -486,7 +375,7 @@ export function CompareChart({
                           olurdu. */}
                       {row.value === null
                         ? NO_VALUE
-                        : formatPercent(row.value, locale, 1)}
+                        : formatPercent(row.value, locale)}
                     </span>
                   </div>
                 ))}
@@ -494,15 +383,36 @@ export function CompareChart({
             </div>
           )}
         </div>
-      </ScrollEdges>
+        <div aria-hidden className={cn("numeral", styles.scale)}>
+          {geometry.ticks.map((tick) => (
+            <span key={tick} className={styles.tick} style={{ top: `${(yOf(tick) / HEIGHT) * 100}%` }}>
+              {tick === 0 ? "0" : formatPercent(tick, locale, Number.isInteger(tick) ? 0 : geometry.span < 1 ? 2 : 1)}
+            </span>
+          ))}
+        </div>
+        <div className={cn("numeral", styles.axis)}>
+          <span>{date.format(first * 86400000)}</span>
+          <span>{date.format(days[days.length - 1] * 86400000)}</span>
+        </div>
+      </div>
+      <p role="status" className="sr-only">
+        {reading && [reading.date, ...reading.values.map((row) => `${row.symbol} ${formatPercent(row.value, locale)}`)].join(", ")}
+      </p>
 
       {/* Künye dönem SONU farkını gösterir; imleç kartı ara anları.
           İkisi birbirinin yerine geçmiyor, biri özet biri detay. */}
-      <figcaption className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-small">
-        {normalized.map((entry, index) => {
-          const last = entry.points[entry.points.length - 1];
+      <figcaption className={cn("text-small", styles.key)}>
+        {lines.map((entry, index) => {
+          const last = entry.last;
           return (
-            <span key={entry.symbol} className="inline-flex items-center gap-1.5">
+            <button
+              key={entry.symbol}
+              type="button"
+              disabled={lines.length === 1}
+              aria-pressed={focus === entry.symbol}
+              className={styles.symbol}
+              onClick={() => setFocus(focus === entry.symbol ? null : entry.symbol)}
+            >
               {/* Anahtar bir NOKTA değil çizgi örneği: kesikli seriler
                   ancak böyle ayırt ediliyor. */}
               <svg aria-hidden width="16" height="6" className="block shrink-0">
@@ -530,11 +440,11 @@ export function CompareChart({
                     "++%181,9" üretiyordu. */}
                 {formatPercent(last, locale, 1)}
               </span>
-            </span>
+            </button>
           );
         })}
         {readingLabel && (
-          <span className="ml-auto text-tiny text-muted">{readingLabel}</span>
+          <span data-hint className="ml-auto text-tiny text-muted">{readingLabel}</span>
         )}
       </figcaption>
     </figure>

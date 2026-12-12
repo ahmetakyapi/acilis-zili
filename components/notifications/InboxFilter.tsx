@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useId, useState, type ReactNode } from "react";
 import { motion } from "motion/react";
+import { useMotionPreference } from "@/components/motion/useMotionPreference";
 import type { InboxGroup } from "@/lib/inbox-view";
 import { SELECTION_TRANSITION } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -45,9 +46,11 @@ export function InboxFilterRail({
 }) {
   const { value, set } = useContext(FilterContext);
   const pillId = useId();
+  const reduced = useMotionPreference();
+  const total = options.find((option) => option.key === "all")?.count ?? 0;
   return (
-    <div role="group" aria-label={label} className={styles.rail}>
-      {options.map((option) => {
+    <div role="group" aria-label={label} className={styles.rail} data-draw>
+      {options.map((option, index) => {
         const active = value === option.key;
         return (
           <button
@@ -62,11 +65,19 @@ export function InboxFilterRail({
                 aria-hidden
                 layoutId={`${pillId}-inbox-pill`}
                 className={styles.railPill}
-                transition={SELECTION_TRANSITION}
+                transition={reduced ? { duration: 0 } : SELECTION_TRANSITION}
               />
             )}
             <span className={styles.railLabel}>{option.label}</span>
             <span className={cn("numeral", styles.railCount)}>{option.count}</span>
+            {total > 0 && (
+              <span className={cn("value-lane", styles.share)} aria-hidden>
+                <span
+                  className="value-bar bar-fill"
+                  style={{ left: 0, width: `${100 * option.count / total}%`, animationDelay: `calc(${index} * var(--step))` }}
+                />
+              </span>
+            )}
           </button>
         );
       })}

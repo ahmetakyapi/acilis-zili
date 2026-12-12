@@ -252,7 +252,7 @@ export default async function StockPage(
      boş döner. Yerine fonun künyesi ve izlediği piyasa anlatılır. */
   const fund = fundMetaOf(symbol);
   if (fund) {
-    const fundAllowed = await allowed;
+    const [fundAllowed, status] = await Promise.all([allowed, getStatus()]);
     if (!fundAllowed) return throttled;
     return (
       <MotionExperience className={styles.page}>
@@ -270,7 +270,9 @@ export default async function StockPage(
             aynı ölçülü değişkenler, aynı iskelet. */}
         <div className={cn(styles.heroGrid, styles.companyOverview)}>
           <Panel className={styles.chartPanel}>
-            <ChartReadingProvider>
+            {/* 04.00 ET'de yeni seans, akşam kapanışında son fiyat. Eski
+              istemci kotasyonu yeni sunucu verisini gölgelememeli. */}
+            <ChartReadingProvider key={`${symbol}:${status.sessionDate}:${status.session === "closed"}`}>
             {/* KİMLİK GRAFİĞİN İÇİNE GİRDİ. Başlık (logo, sembol, ad, sektör,
                 canlı fiyat) panelin DIŞINDA çıplak bir satırdı ve hemen altındaki
                 grafik paneli aynı fiyatı bir kez daha basıyordu: ölçüldü,
@@ -456,7 +458,9 @@ export default async function StockPage(
             — kimlik zaten orada — ama belge ağacında adı olmalı. */}
         <h2 className="sr-only">{t.stock.experienceOverview}</h2>
         <Panel className={styles.chartPanel}>
-          <ChartReadingProvider>
+          {/* 04.00 ET'de yeni seans, akşam kapanışında son fiyat. Eski
+              istemci kotasyonu yeni sunucu verisini gölgelememeli. */}
+            <ChartReadingProvider key={`${symbol}:${status.sessionDate}:${status.session === "closed"}`}>
         {/* KİMLİK GRAFİĞİN İÇİNE GİRDİ. Başlık (logo, sembol, ad, sektör,
             canlı fiyat) panelin DIŞINDA çıplak bir satırdı ve hemen altındaki
             grafik paneli aynı fiyatı bir kez daha basıyordu: ölçüldü,

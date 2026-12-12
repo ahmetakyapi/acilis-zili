@@ -544,3 +544,61 @@
 /* Dipte logo + rakam bir çift (gerekçe MercekIndex.tsx → ArchiveCard). */
 .footLead { display:inline-flex; min-width:0; align-items:center; gap:10px; }
 .footLogos[data-others] { padding-left:12px; border-left:1px solid var(--line-soft); }
+
+/* Başlığı, tarihi ve şirketi bir satırda taramak isteyen okur için.
+   Kart ve satır tek bağlantı. Telefonda açık yazı sayısı değişmez. */
+.monthHead:has(> label) { flex-wrap:wrap; align-items:center; row-gap:4px; }
+.monthHead > label { order:1; }
+.listMark, .listFigure { display:none; }
+.archive:has([data-reading-compact]:checked) .grid {
+  display:flex;
+  flex-direction:column;
+  gap:0;
+}
+.archive:has([data-reading-compact]:checked) .grid > .card {
+  grid-template-columns:auto minmax(0,1fr);
+  grid-template-rows:auto;
+  align-items:center;
+  min-height:64px;
+  gap:0;
+  padding-block:14px;
+  background:transparent;
+  border:0;
+  border-bottom:1px solid var(--line-soft);
+  border-radius:0;
+}
+.archive:has([data-reading-compact]:checked) .grid > .card .listMark {
+  display:flex;
+  grid-column:1;
+  grid-row:1;
+  margin-right:12px;
+}
+.archive:has([data-reading-compact]:checked) .grid > .card > .cardBody {
+  grid-column:2;
+  grid-row:1;
+  padding:0;
+  min-width:0;
+}
+.archive:has([data-reading-compact]:checked) .grid > .card .cardTitle {
+  font-size:var(--text-lead);
+  line-height:1.4;
+  text-wrap:pretty;
+}
+.archive:has([data-reading-compact]:checked) .grid > .card:is(:hover,:focus-visible) .cardTitle { color:var(--primary-ink); }
+.archive:has([data-reading-compact]:checked) .grid .cardMeta { margin-top:4px; }
+.archive:has([data-reading-compact]:checked) .grid .listFigure {
+  display:inline-flex;
+  gap:6px;
+  color:var(--text-strong);
+  font-weight:600;
+}
+.archive:has([data-reading-compact]:checked) .grid > .card > .cardBand[data-signature],
+.archive:has([data-reading-compact]:checked) .grid > .card > .cardBand,
+.archive:has([data-reading-compact]:checked) .grid > .card .cardDek,
+.archive:has([data-reading-compact]:checked) .grid > .card > .cardFoot { display:none; }
+@media(max-width:639px) {
+  .archive:has([data-reading-compact]:checked) .grid > .card { padding-inline:var(--panel-inset); }
+  .monthHead > label { margin-left:auto; min-width:44px; }
+  .monthHead > label > svg { display:none; }
+  .monthHead:has(> label) > .monthNote { flex-basis:auto; min-width:0; white-space:normal; }
+}

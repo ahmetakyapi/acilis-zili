@@ -27,7 +27,7 @@ import { routineAgenda } from "@/lib/routine-schedule";
 import { TodayAgenda } from "@/components/admin/TodayAgenda";
 import { adminStamp, agoLabel } from "@/lib/admin-format";
 import { formatInZone, TR_ZONE, zoneDateKey } from "@/lib/session-clock";
-import { addEtDays, ET_ZONE } from "@/lib/market-hours";
+import { addEtDays, ET_ZONE, marketPhase } from "@/lib/market-hours";
 import { cn } from "@/lib/utils";
 import { getErrorGroups } from "@/lib/error-log";
 import { ErrorGroupsPanel } from "@/components/admin/ErrorGroupsPanel";
@@ -195,9 +195,9 @@ async function Pulse() {
     "after-hours": "Akşam Seansı",
     // Yarım günde `holiday` erken kapanış kaydı taşır; tatil değil.
     // 23x5 gece seansı (21:00–04:00 ET): `session` "closed" ama borsa açık.
-    closed: status.overnightOpen
-      ? "Gece Seansı"
-      : status.holiday && !status.tradingToday
+    pause: "Borsa Arası",
+    overnight: "Gece Seansı",
+    closed: status.holiday && !status.tradingToday
         ? `Tatil · ${status.holiday.nameTr}`
         : status.isWeekend
           ? "Hafta Sonu"
@@ -284,7 +284,7 @@ async function Pulse() {
           seansın bir sonraki ziline ait. */}
       <StatBox
         label="Seans"
-        value={sessionLabel[status.session]}
+        value={sessionLabel[marketPhase(status).kind]}
         sub={nextBell(status, now)}
       />
     </StatGrid>

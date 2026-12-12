@@ -1,5 +1,6 @@
-import { Panel, PanelHeader } from "@/components/ui/primitives";
+import { DataError, Panel, PanelHeader } from "@/components/ui/primitives";
 import { KarneStrip } from "@/components/earnings/KarneStrip";
+import { openingDay, selectedTile } from "./selection";
 import { HorizonWeekNav } from "./HorizonWeekNav";
 import { analysisHref } from "@/lib/analysis";
 import type { AnalysisBadge } from "@/lib/data";
@@ -59,6 +60,7 @@ import styles from "./EarningsHorizon.module.css";
 export function EarningsHorizon({
   week,
   today,
+  readerToday,
   watchSet,
   badges,
   listedDays,
@@ -75,6 +77,7 @@ export function EarningsHorizon({
   extraQuery?: string;
   /** ET takvim günü. */
   today: string;
+  readerToday: string;
   /** Aynı sayfadaki listenin kapsadığı günler: "+N" çipi o günün
       bölümüne (`#earnings-day-…`) iner; listede olmayan gün (haftanın
       geçmiş günleri) Haftalık sekmenin gün gün takvimine gider. */
@@ -112,7 +115,7 @@ export function EarningsHorizon({
     return (
       <Panel className={styles.panel}>
         <PanelHeader title={h.title} action={nav} />
-        <p className={styles.emptyWeek}>{h.emptyWeek}</p>
+        <DataError message={t.earningsWeek.errorTitle} hint={t.earningsWeek.errorHint} />
       </Panel>
     );
   }
@@ -303,7 +306,7 @@ export function EarningsHorizon({
       count: total,
       dayNumber: parts.day,
       month: parts.month,
-      state: day.date === today ? "today" : day.date < today ? "past" : "ahead",
+      state: day.date === readerToday ? "today" : day.date < readerToday ? "past" : "ahead",
       closed: day.closed !== null,
       countText: h.countCompanies.replace("{count}", String(total)),
       density: total / peakTotal,
@@ -359,19 +362,8 @@ export function EarningsHorizon({
      önümüzdeki ilk dolu gün (hafta sonu bakılan gelecek hafta pazartesiye
      açılır) → zirve. Seçili karo o günün en büyüğü; geniş ekranda da aynı
      karo seçili ki okuma şeridi bugünü anlatsın. */
-  const filled = (day: (typeof week.days)[number]) => day.closed === null && day.bmo.length + day.amc.length + day.other.length > 0;
-  const openDay =
-    week.days.find((day) => day.date === today && filled(day)) ??
-    week.days.find((day) => day.date >= today && filled(day)) ??
-    (peak ? week.days.find((day) => day.date === peak.date) : undefined) ??
-    week.days.find(filled) ??
-    null;
-  const openTiles = days.find((day) => day.date === openDay?.date)?.lanes;
-  const initial =
-    (openTiles ? [...openTiles.bmo, ...openTiles.amc, ...openTiles.other].sort((a, b) => b.scale - a.scale)[0]?.symbol : undefined) ??
-    peak?.symbols[0] ??
-    picked[0]?.symbol ??
-    null;
+  const openDay = openingDay(days, readerToday, peak?.date);
+  const initial = selectedTile(openDay ?? undefined)?.symbol ?? null;
   /* Karne yalnız ÇİZİLEN karolar için: "+N"e düşenler okuma satırına
      gelemiyor ve sağlayıcı kotası (Finnhub) boşa harcanmasın. */
   const karne = karneOverride ?? loadHorizonKarne(days.flatMap((day) => [...day.lanes.bmo, ...day.lanes.amc, ...day.lanes.other].map((tile) => tile.symbol)));

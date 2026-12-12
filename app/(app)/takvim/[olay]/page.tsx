@@ -28,7 +28,8 @@ import { missingMetadata } from "@/lib/page-meta";
 import { TR_ZONE, displayZone, formatInZone, readerDayOffset, zoneDateKey } from "@/lib/session-clock";
 import { pageAlternates } from "@/lib/site";
 import { UpcomingDates } from "./UpcomingDates";
-import { NO_VALUE, formatEventValue } from "@/lib/utils";
+import { NO_VALUE } from "@/lib/utils";
+import { ReleasedData } from "@/components/calendar/ReleasedData";
 
 /** Geriye bakış: "son üç açıklama" için. Aylık veride üç yayın ~90 gün,
  *  altı haftada bir toplanan FOMC'de ~130; pay bırakıldı. */
@@ -183,8 +184,6 @@ export default async function EventPage(props: PageProps<"/takvim/[olay]">) {
       ]
     : [];
 
-  const value = (raw: string | null, unit: string | null) => formatEventValue(raw, unit, locale) ?? NO_VALUE;
-
   return (
     <MotionExperience className={polish.page}>
       <ScrollProgress />
@@ -217,33 +216,15 @@ export default async function EventPage(props: PageProps<"/takvim/[olay]">) {
         L={L}
       />
 
-      {recent.length > 0 && (
-        <Panel>
-          <PanelHeader title={L.recentTitle} />
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th scope="col">{L.colDate}</th>
-                <th scope="col" className="hidden sm:table-cell">{L.colWhat}</th>
-                <th scope="col" data-end>{L.colActual}</th>
-                <th scope="col" data-end>{L.colForecast}</th>
-                <th scope="col" data-end className="hidden sm:table-cell">{L.colPrevious}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {recent.map((event) => (
-                <tr key={event.slug + event.eventDate}>
-                  <td data-strong data-num>{longDate(readerDate(event, locale), locale)}</td>
-                  <td className="hidden sm:table-cell">{locale === "tr" ? event.titleTr : event.titleEn}</td>
-                  <td data-strong data-num data-end className="numeral">{value(event.actual, event.unit)}</td>
-                  <td data-num data-end className="numeral">{value(event.forecast, event.unit)}</td>
-                  <td data-num data-end className="numeral hidden sm:table-cell">{value(event.previous, event.unit)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </Panel>
-      )}
+      {/* 12 Aralık. Telefon tablosunda Önceki sütunu saklanıyordu,
+          beklenti yoksa kıyas tümden kayboluyordu. Son üç açıklama
+          artık aynı serinin ortak ölçeğinde, ana takvimin çizimiyle. */}
+      <ReleasedData
+        history
+        events={recent.map((event) => ({ ...event, date: readerDate(event, locale) }))}
+        locale={locale}
+        t={t}
+      />
 
       <Panel>
         <PanelHeader title={L.aboutTitle} />

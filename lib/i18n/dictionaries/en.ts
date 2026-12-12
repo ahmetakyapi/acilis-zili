@@ -60,6 +60,7 @@ const en: typeof tr = {
     moreGroupMarket: "Market",
     moreGroupMine: "Portfolio and Investing",
     moreGroupLearn: "Learn and Read",
+    tickerNext: "Next Market Data",
     tickerPause: "Pause Ticker",
     tickerResume: "Resume Ticker",
     tickerRegion: "Market Ticker",
@@ -143,6 +144,11 @@ const en: typeof tr = {
     preMarket: "Pre-Market",
     afterHours: "After Hours",
     overnight: "Overnight Session",
+    pause: "Trading Break",
+    overnightNoFeed: "Prices on this screen exclude overnight trades.",
+    nextPhase: "Next Session Change",
+    nightShort: "Overnight",
+    pauseShort: "Break",
     holiday: "Market Holiday",
     weekend: "Weekend",
     live: "Live",
@@ -285,6 +291,9 @@ const en: typeof tr = {
   },
 
   today: {
+    indexCards: "Fund Cards",
+    indexCompare: "Compare Returns",
+    indexChart: "Use the arrow keys to explore intraday prices.",
     /* Week Ahead: time column of an event without a published time (29 November, round 9). */
     weekNoTime: "Time TBA",
     countdownOpen: "Until the Opening Bell",
@@ -796,6 +805,7 @@ const en: typeof tr = {
     noEditionYet: "Awaiting Edition",
     companyPage: "Company Page",
     allStocks: "All Stocks",
+    snapshotNoteClosed: "Indicators are based on the {date} close.",
     snapshotNote:
       "Indicators are calculated as of the {date} close; prices are delayed 15 minutes.",
     snapshotNoteRealtime:
@@ -1184,10 +1194,10 @@ const en: typeof tr = {
     sessionRegular: "Regular",
     sessionAfter: "After Hours",
     sessionOvernight: "Overnight",
-    sessionOvernightNote: "Overnight prices don't flow on the consolidated tape",
+    sessionOvernightNote: "No overnight session in this period",
     sessionOvernightLive: "Overnight",
     sessionOvernightLiveNote: "Overnight prices aren't charted yet",
-    sessionPause: "Exchange Break",
+    sessionPause: "Trading Break",
     prevCloseShort: "Prev. Close",
   },
 
@@ -1294,9 +1304,8 @@ const en: typeof tr = {
     presetMega: "Mega Cap",
     presetIndices: "Index Funds",
     chartTitle: "Period Return",
-    chartReading: "Tap or hover the chart for values along the way",
-    chartHint:
-      "Each series is converted to a percentage of its own starting point, so all of them begin at zero. What is compared is the return over the period, not price levels.",
+    chartReading: "Tap the chart or use the arrow keys.",
+    chartHint: "Each line shows the percentage change from its first closing price.",
     metric: "Metric",
     dayChange: "Daily Change",
     periodChange: "Period Return",
@@ -1393,11 +1402,11 @@ const en: typeof tr = {
     advancing: "Advancing",
     declining: "Declining",
     unchanged: "Unchanged",
-    topGainers: "Today's Top Gainers",
-    topLosers: "Today's Top Losers",
+    topGainers: "Top Gainers",
+    topLosers: "Top Losers",
     contribution: "Contribution",
     contributionHint:
-      "Contribution shows how many index points a stock is adding or subtracting today. The Dow is price-weighted: each stock's dollar move is divided by the index divisor.",
+      "Contribution shows how many index points a stock added or subtracted during the session. The Dow is price-weighted. Each stock's dollar move is divided by the index divisor.",
     constituents: "Index Constituents",
     constituentsMore: "{n} More Companies",
     constituentsLess: "Show Less",
@@ -1427,6 +1436,7 @@ const en: typeof tr = {
   },
 
   news: {
+    headlinesOnly: "Headlines Only",
     eyebrow: "From US Markets",
     title: "News",
     subtitle: "Market and company headlines",
@@ -1477,6 +1487,8 @@ const en: typeof tr = {
   },
 
   guide: {
+    search: "Search the Guide",
+    noResults: "No guide articles match this search.",
     title: "Guide",
     eyebrow: "Concepts",
     subtitle:
@@ -1501,6 +1513,7 @@ const en: typeof tr = {
   },
 
   stories: {
+    listView: "List View",
     title: "Close-Up",
     eyebrow: "Close-Up",
     subtitle: "Long reads on the mechanism behind the event.",
@@ -1708,8 +1721,12 @@ const en: typeof tr = {
   menu: {
     eyebrow: "All Sections",
     title: "Menu",
-    subtitle:
-      "Every screen in the product. Sections that do not fit the tab bar are one tap away here.",
+    filter: {
+      search: "Search the menu",
+      clear: "Clear Search",
+      empty: "No sections match your search.",
+      matches: "Matching sections — {n}",
+    },
     groupAccount: "Account & Site",
     guestTitle: "Guest",
     guestHint: "Create an account to keep watchlists.",
@@ -1896,7 +1913,9 @@ const en: typeof tr = {
       openAt: "Open",
       closeAt: "Close",
       earningsTitle: "This Week's Earnings",
-      earningsEmpty: "No notable earnings on the calendar this week.",
+      earningsEmpty: "No earnings available to display this week.",
+      nextDay: "Next Day",
+      earningsMixed: "Session times vary by date.",
       earningsNote:
         "Before the open means before {open} NY, after the close means after {close} NY.",
       earningsSource: "Finnhub Calendar",
@@ -3325,6 +3344,7 @@ const en: typeof tr = {
       moreActions: "More",
       exportHint: "Your positions move to the tax calculator as buys; nothing is sent to the server.",
       notAdvice: "Not investment advice.",
+      pricedAllocation: "Allocation of Priced Holdings",
       allocationTitle: "Allocation",
       positionsUnit: "Positions",
       allocationEmpty: "Your allocation is drawn here once you add your first position.",

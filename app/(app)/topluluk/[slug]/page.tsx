@@ -10,6 +10,7 @@ import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { articleAutoLinker } from "@/lib/autolink-data";
 import { initialsOf } from "@/lib/avatars";
 import { getI18n } from "@/lib/i18n";
+import { displayZone } from "@/lib/session-clock";
 import { isLocale } from "@/lib/i18n/config";
 import { articleOpenGraph, metaDescription, missingMetadata } from "@/lib/page-meta";
 import { pageAlternates } from "@/lib/site";
@@ -68,7 +69,7 @@ export default async function CommunityPostPage(props: PageProps<"/topluluk/[slu
     getAuthorProfile(post.author.username),
   ]);
   /* Yazar kartı (25 Ekim): yazı sayısı ve öteki yazılar yayındakilerden;
-     profil okunamazsa kart yine basılır, yalnız sayı bu yazıyla sınırlı. */
+     profil okunamazsa kart yine basılır, doğrulanamayan yazı sayısı gizlenir. */
   const authorPosts = author ? await getPublishedPostsByUser(author.userId) : [];
   const otherPosts = authorPosts.filter((other) => other.slug !== post.slug).slice(0, AUTHOR_OTHERS);
   const minutes = readingMinutes(post.bodyMd);
@@ -76,6 +77,7 @@ export default async function CommunityPostPage(props: PageProps<"/topluluk/[slu
     day: "numeric",
     month: "long",
     year: "numeric",
+    timeZone: displayZone(locale),
   });
 
   return (
@@ -99,7 +101,7 @@ export default async function CommunityPostPage(props: PageProps<"/topluluk/[slu
         <SpotlightCard className={detail.coverSurface}>
           <header className={detail.cover} data-has-aside="false">
             <div className={detail.coverCopy} data-motion-intro>
-              <h1 data-ink="lines" className={detail.title}>
+              <h1 lang={post.locale} data-ink="lines" className={detail.title}>
                 <span className="ink-line">{post.title}</span>
               </h1>
               {/* Künye başlığın ALTINDA (kicker yasağı): yazar, tarih, süre. */}
@@ -117,7 +119,7 @@ export default async function CommunityPostPage(props: PageProps<"/topluluk/[slu
                   {post.author.username}
                 </Link>
                 <span aria-hidden>·</span>
-                <time dateTime={post.publishedAt.toISOString().slice(0, 10)} className="numeral">
+                <time dateTime={post.publishedAt.toISOString()} className="numeral">
                   {dateFormat.format(post.publishedAt)}
                 </time>
                 <span aria-hidden>·</span>
@@ -125,7 +127,7 @@ export default async function CommunityPostPage(props: PageProps<"/topluluk/[slu
                   {minutes} {t.stories.readMinutes}
                 </span>
               </div>
-              <p className={detail.dek}>{post.dek}</p>
+              <p lang={post.locale} className={detail.dek}>{post.dek}</p>
               {/* Semboller logolu rozet (25 Ekim) — akış kartıyla aynı bileşen. */}
               <SymbolChips symbols={post.symbols} max={8} names={names} label={t.feedVisuals.community.symbolsLabel} />
             </div>
@@ -152,7 +154,7 @@ export default async function CommunityPostPage(props: PageProps<"/topluluk/[slu
                 avatar={post.author.avatar}
                 locale={locale}
                 joinedAt={author?.joinedAt ?? null}
-                postCount={Math.max(authorPosts.length, 1)}
+                postCount={authorPosts.length || null}
                 others={otherPosts}
                 dateFormat={dateFormat}
                 labels={t.communityVisuals.author}

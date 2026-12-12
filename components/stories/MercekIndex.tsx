@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { StoryCast, type CastMember } from "@/components/stories/StoryVisual";
+import { ReadingMode } from "./ReadingMode";
 import { StorySignature } from "@/components/stories/StorySignature";
 import type { SignatureBlock } from "@/lib/story-signature";
 import { LogoTile } from "@/components/ui/primitives";
@@ -376,7 +377,7 @@ export function ArchiveMonths({
 
   return (
     <div className={styles.archive}>
-      {months.map((month) => {
+      {months.map((month, monthIndex) => {
         const start = startOf.get(month.key) ?? 0;
         const label = monthLabel(month.key, locale);
         /* Ayın kartlarından biri "olaydan bugüne" getirisi basıyorsa ölçünün
@@ -405,6 +406,7 @@ export function ArchiveMonths({
                   t.stories.symbolPanelCountMany,
                 ).replace("{count}", String(month.stories.length))}
               </span>
+              {monthIndex === 0 && rows.length > 1 && <ReadingMode label={t.stories.listView} />}
               {hasSince && (
                 <span className={styles.monthNote}>
                   <span aria-hidden className={styles.metaDot}>·</span>
@@ -619,6 +621,11 @@ function ArchiveCard({
       data-feature={feature ? "" : undefined}
       data-phone-fold={folded ? "" : undefined}
     >
+      {lead && (
+        <span className={styles.listMark}>
+          <LogoTile symbol={lead.symbol} logoUrl={lead.logoUrl} size="md" card />
+        </span>
+      )}
       <div className={styles.cardBody}>
         {/* h4: sayfa h1 → arşiv h2 → ay h3 → kart. `lang` şart — çevirisi
             olmayan yazı orijinal diliyle sesletilsin. */}
@@ -627,6 +634,14 @@ function ArchiveCard({
           <span className="ink-line">{story.title}</span>
         </h4>
         <p className={cn("numeral", styles.cardMeta)}>
+          {lead && (
+            <span className={styles.listFigure}>
+              {lead.symbol}
+              {lead.sinceEvent !== null && (
+                <b className={directionText(tone)}>{formatPercent(lead.sinceEvent, locale)}</b>
+              )}
+            </span>
+          )}
           <span className={styles.metaStrong}>
             {formatEtDateLong(story.eventDate, locale)}
           </span>

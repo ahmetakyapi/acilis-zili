@@ -4,6 +4,7 @@ import { getStatus } from "@/lib/data";
 import { type Dictionary, type Locale } from "@/lib/i18n";
 import { getChartBars, getCompanyProfile, getQuote } from "@/lib/providers";
 import { getKeyMetrics } from "@/lib/providers/finnhub";
+import { sessionQuote } from "@/lib/technical";
 import { etParts } from "@/lib/market-hours";
 import { US_WITHHOLDING } from "@/lib/tax";
 import { peerSpread, type PeerMetric } from "@/lib/peer-spread";
@@ -57,7 +58,7 @@ export async function MetricsCard({
     return <DataError message={t.data.failed} />;
   }
   const m = metricsResult.data;
-  const quote = quoteResult.ok ? quoteResult.data : null;
+  const quote = quoteResult.ok ? sessionQuote(quoteResult.data, status) : null;
   const currency = profileResult.ok ? profileResult.data.currency : null;
   const homeCurrency = Boolean(currency && currency !== "USD");
 

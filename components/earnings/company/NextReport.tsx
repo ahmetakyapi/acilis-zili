@@ -78,6 +78,7 @@ const MAX_TICK_DAYS = 21;
 type NextReportLabels = {
   daysLeft: string;
   today: string;
+  yesterday: string;
   daysValue: string;
   estimatedDate: string;
   lastReport: string;
@@ -133,7 +134,7 @@ export function NextReport({
   const year = new Intl.DateTimeFormat(tag, { year: "numeric", timeZone: "UTC" }).format(anchor);
 
   /* Çizgi: son rapordan bugüne geçen günün, iki rapor arasındaki güne oranı
-     (ET takvim günü, `daysBetweenEt` — kalan gün de aynı fonksiyondan). */
+     (okurun gününe göre, `daysBetweenEt` — kalan gün de aynı fonksiyondan). */
   const span = previousDate ? daysBetweenEt(previousDate, date) : 0;
   const elapsed = previousDate ? daysBetweenEt(previousDate, today) : 0;
   const cycle = previousDate && span > 0 ? Math.min(1, Math.max(0, elapsed / span)) : null;
@@ -141,7 +142,7 @@ export function NextReport({
      çentikler okunmayacak kadar sıklaşıyor; o zaman şerit yok. */
   const ticks = daysLeft >= 1 && daysLeft <= MAX_TICK_DAYS ? daysLeft + 1 : 0;
 
-  const countText = daysLeft <= 0 ? labels.today : labels.daysValue.replace("{n}", String(daysLeft));
+  const countText = daysLeft < 0 ? labels.yesterday : daysLeft === 0 ? labels.today : labels.daysValue.replace("{n}", String(daysLeft));
 
   /* Kıyas çubuğu yoksa (son çeyrek bilinmiyor) hücreler iki satırlık kısa
      kutular: sağ sütuna gerilince içleri boş kalıyordu (ölçüldü: 175
@@ -156,7 +157,7 @@ export function NextReport({
       <div className={css.when}>
         <div className={css.whenTop}>
           <div className={css.leafCol}>
-            <div className={css.leaf} data-estimated={estimated || undefined} data-today={daysLeft <= 0 || undefined}>
+            <div className={css.leaf} data-estimated={estimated || undefined} data-today={daysLeft === 0 || undefined}>
               <span className={css.leafBand}>
                 {parts.month} {year}
               </span>
@@ -167,7 +168,7 @@ export function NextReport({
           </div>
 
           <div className={css.countHead}>
-            <p className={css.countLabel}>{labels.daysLeft}</p>
+            <p className={css.countLabel}>{daysLeft < 0 ? labels.reportDay : labels.daysLeft}</p>
             <p className={cn("figure", css.countValue)}>
               {daysLeft > 0 ? <RollingFigure value={countText} /> : countText}
             </p>

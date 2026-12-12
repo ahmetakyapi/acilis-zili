@@ -1,11 +1,31 @@
-/* /favoriler görsel katmanı (25 Ekim): tepe cümlesi, anahtar ve satır
+/* /favoriler görsel katmanı (25 Ekim): seans dağılımı, anahtar ve satır
    görselleri. Renk yalnız token'dan; çizginin rengi yönden (Sparkline),
    ray nötr (RangeTrack). */
 
-.pulse {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+.pulse { display:grid; gap:12px 24px; align-items:center; min-width:0; }
+.distribution { min-width:0; display:grid; gap:10px; }
+.byline { display:flex; justify-content:space-between; gap:8px; color:var(--text-muted); font-size:13px; font-weight:600; }
+.counts { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px; }
+.counts div { display:flex; flex-direction:column-reverse; gap:4px; }
+.counts div:nth-child(2) { align-items:center; }
+.counts div:last-child { align-items:flex-end; }
+.counts dt, .lead > span { font-size:13px; line-height:1.35; color:var(--text-body); }
+.counts dd { font-size:clamp(24px,3vw,32px); font-weight:700; line-height:1; letter-spacing:-.025em; }
+.pulse { --positive:var(--up); --negative:var(--down); }
+.pulse[data-neutral] { --positive:var(--text-strong); --negative:var(--text-body); }
+.pulse [data-tone="up"] { color:var(--positive); }
+.pulse [data-tone="down"] { color:var(--negative); }
+.bar { display:flex; height:8px; gap:2px; border-radius:999px; overflow:hidden; }
+.bar > span { flex-basis:0; background:currentColor; }
+.bar > span[data-tone="flat"] { color:var(--line-strong); }
+.bar > span[data-tone="down"] { transform-origin:right center; }
+.lead { display:flex; align-items:center; gap:10px; padding:12px; border-radius:14px; background:var(--surface-sunken); transition:background-color 180ms var(--ease-brand); }
+.lead:hover { background:var(--primary-tint); }
+.lead b { display:block; font-size:16px; color:var(--text-strong); }
+.lead strong { margin-left:auto; font-size:19px; }
+@media (min-width:760px) {
+  .pulse:has(.lead) { grid-template-columns:minmax(0,1fr) minmax(300px,35%); }
+  .lead { padding:16px; }
 }
 .pulseText {
   max-width: 72ch;
@@ -16,6 +36,7 @@
   text-wrap: pretty;
 }
 .legend {
+  grid-column:1/-1;
   display: flex;
   flex-wrap: wrap;
   gap: 4px 16px;
@@ -106,3 +127,22 @@
   .spark,
   .sparkGap { height: 22px; }
 }
+
+/* Önceki güne ait yüzde nötrdür. Tarihi küçük ekranda da görünür. */
+.prior { display:grid; text-align:right; color:var(--text-muted); font-size:13px; line-height:17px; }
+.prior b { color:var(--text-body); font-size:14px; }
+
+/* Seçili semboller ve eylem uzun listede aynı yerde kalır. Başlıktaki
+   karşılaştırma butonu dar ekranda yalnız simgeyle açılır. */
+.compareTrigger, .compareTray button, .compareTray a, .compareCheck { display:inline-flex; justify-content:center; align-items:center; min-width:44px; min-height:44px; border-radius:10px; cursor:pointer; }
+.compareTrigger { margin-block:-6px; gap:6px; padding-inline:10px; font-weight:600; color:var(--primary-ink); font-size:14px; }
+.compareTrigger:hover, .compareTray button:hover { background:var(--primary-wash); }
+@media (max-width:639.98px) { .compareTrigger span { display:none; } }
+.compareTray { display:flex; gap:8px; align-items:center; position:sticky; top:var(--app-bar-h,0px); z-index:2; padding:6px 12px 6px 4px; border-bottom:1px solid var(--line-soft); background:var(--panel-fixed); }
+.compareTray > span { flex:1; min-width:0; display:flex; gap:2px 10px; flex-wrap:wrap; font-size:14px; font-weight:600; color:var(--text-strong); overflow-wrap:anywhere; }
+.compareTray > span > span { font-size:13px; color:var(--text-muted); }
+.compareTray a { padding-inline:12px; font-size:14px; font-weight:600; background:var(--primary); color:var(--on-primary); }
+.compareTray a:hover { background:var(--primary-hover); }
+.compareCheck { margin-left:-6px; }
+.compareCheck input { width:19px; height:19px; accent-color:var(--primary); cursor:pointer; }
+.compareCheck input:disabled { cursor:not-allowed; }

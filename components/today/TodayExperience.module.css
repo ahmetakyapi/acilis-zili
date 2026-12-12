@@ -232,8 +232,32 @@
 
 /* ---- Endeks destesi ---- */
 .indexDeck { min-width:0; padding-left:24px; border-left:1px solid var(--line); }
-.indexHeading { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:5px 15px; margin-bottom:10px; font-size:var(--text-tiny); font-weight:600; color:var(--text-muted); }
+.indexHeading { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; column-gap:10px; min-height:44px; margin-bottom:10px; font-size:var(--text-tiny); font-weight:600; color:var(--text-muted); }
 .indexHeading h2 { color:var(--text-strong); font-size:var(--text-read); font-weight:700; }
+.indexHeading > div:first-child { min-width:0; text-wrap:pretty; }
+/* Dört fonun gün içi şekli / ortak ölçekte getirisi. Tek başlık, aynı
+   damga. Anahtarın iki 44 px hedefi yanında künye dar ekranda sarılabilir. */
+.indexModes { position:relative; display:flex; isolation:isolate; background:var(--surface-sunken); box-shadow:var(--shadow-well); border-radius:999px; }
+.indexModes::before { content:""; position:absolute; inset:4px auto 4px 4px; width:36px; z-index:-1; border-radius:999px; background:var(--premium-surface); box-shadow:var(--shadow-raised); }
+.indexModes[data-ranked]::before { translate:44px 0; }
+.indexModes button { width:44px; height:44px; display:grid; place-items:center; cursor:pointer; border-radius:999px; }
+.indexModes button[aria-pressed=true] { color:var(--primary-ink); }
+.indexModes button:focus-visible, .indexRank:focus-visible { outline:2px solid var(--line-focus); outline-offset:1px; }
+/* Alt ızgara bütün çubukları aynı eksene koyar. Kimlik ve fiyatın
+   genişliğini en uzun satır belirler, kalan alan yalnız çizime gider. */
+.indexRanking { display:grid; flex:1 1 auto; grid-template-columns:auto minmax(0,1fr) auto; grid-auto-rows:1fr; column-gap:clamp(8px,1.2vw,16px); }
+.indexRank { display:grid; grid-column:1/-1; grid-template-columns:subgrid; align-items:center; min-height:56px; border-radius:var(--radius-sm); }
+.indexRank + .indexRank { border-top:1px solid var(--line-soft); }
+.indexRank > span:not([data-lane]) { display:grid; font-size:var(--text-small); line-height:1.35; }
+.indexRank > span:first-child { color:var(--text-strong); }
+.indexRank > span:last-child b { font-size:var(--text-read); }
+@media (prefers-reduced-motion:no-preference) {
+ .indexModes::before { transition:translate var(--move) var(--ease-brand); }
+ .indexModes button, .indexRank > span:first-child { transition:color 180ms var(--ease-brand); }
+}
+@media (hover:hover) and (pointer:fine) {
+ .indexModes button:hover, .indexRank:hover > span:first-child { color:var(--primary-ink); }
+}
 /* AKIŞ ZIPLAMASI YOK (28 Kasım, inceleme): başlık `IndexLive`ın flex/gap
    kabına girince payı gap (10) veriyor; kendi alt boşluğu da kalınca
    iskelete göre kartlar 10 piksel aşağı sıçrıyordu. İskelette başlık kardeş,
@@ -262,7 +286,7 @@
 .indexIdentity { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:3px 8px; }
 .indexSkeleton { width:100%; height:118px; border-radius:14px; }
 .indexQuote { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 9px; margin-top:8px; }
-.indexValue { margin-top:8px; font-size:26px; font-weight:600; line-height:1.15; letter-spacing:-.045em; color:var(--text-strong); }
+.indexValue { margin-top:8px; font-size:26px; font-weight:700; line-height:1.15; letter-spacing:-.03em; color:var(--text-strong); }
 .indexQuote .indexValue { margin:0; }
 /* DEĞİŞEN SAYI BİR KEZ YANAR (canlı tazeleme, `IndexLive`). Zemin yön
    renginin soluk tonundan şeffafa 600 ms'de, marka eğrisiyle; azaltılmış
@@ -968,3 +992,20 @@
    her genişlikte (masaüstünde 24 → 20; "PANEL İÇ PAYI", globals.css). */
 .hero { padding-inline:calc(var(--panel-inset) - 1px); }
 .flowPanel { padding-inline:calc(var(--panel-inset) - 1px); }
+
+/* Tek çip şimdiyi, saat en yakın değişimi söyler. Ana sayacın hedefini
+   değiştirmeden arayı ve gece açılışını görünür tutar. */
+.phaseLink, .phaseNext {
+  display:flex; align-items:center; flex-wrap:wrap; min-width:0; gap:4px 8px;
+}
+.phaseLink { border-radius:var(--radius-sm); }
+.phaseNext { color:var(--text-body); font-size:var(--text-small); font-weight:500; }
+.phaseNext time { white-space:nowrap; color:var(--primary-ink); font-weight:650; }
+.phaseLink:is(:hover,:focus-visible) .phaseNext { color:var(--primary-ink); }
+@container hero-copy (width < 420px) {
+  .phaseLink { align-items:flex-start; flex-direction:column; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .phaseNext > span[aria-hidden] { animation:phase-arrow var(--draw) var(--ease-brand) backwards; }
+}
+@keyframes phase-arrow { from { opacity:0; transform:translateX(-5px); } }

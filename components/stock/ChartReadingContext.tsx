@@ -5,6 +5,7 @@ import { ChangePill, DataStamp, type DataStampLabels } from "@/components/ui/pri
 import { RollingFigure } from "@/components/ui/RollingFigure";
 import { TickingFigure } from "@/components/ui/TickingFigure";
 import { cn, directionOf, formatChange, formatPrice } from "@/lib/utils";
+import { quoteBasis, type MarketStatus } from "@/lib/market-hours";
 import type { Locale } from "@/lib/i18n/config";
 import styles from "./ChartReading.module.css";
 
@@ -33,6 +34,8 @@ import styles from "./ChartReading.module.css";
 
 /** Grafiğin canlı yoklamasından gelen kotasyon (3 Ekim). */
 type LiveQuote = {
+  tradedAt: string | null;
+  prevClose: number | null;
   price: number | null;
   change: number | null;
   changePct: number | null;
@@ -79,6 +82,7 @@ export function HeaderReadout({
   changePct,
   locale,
   session,
+  liveSession,
   stamp,
   stampLabels,
   classes,
@@ -91,6 +95,8 @@ export function HeaderReadout({
   stampLabels?: DataStampLabels;
   /** Seans dışı hapı ve önceki kapanış — sunucuda çizilmiş. */
   session?: ReactNode;
+  /** İlk güncel işlem gelince önceki güne ait fiyat tarihi kalmamalı. */
+  liveSession?: { status: MarketStatus; pre: ReactNode; post: ReactNode; previous: string; line: string; value: string };
   /** Canlı damga — sunucuda çizilmiş. */
   stamp: ReactNode;
   /** `aside`: değişim ile seans satırını fiyatın YANINDA tutan yığın
@@ -98,6 +104,9 @@ export function HeaderReadout({
   classes: { line: string; price: string; change: string; aside?: string };
 }) {
   const live = useContext(Context)?.live ?? null;
+  const liveBasis = live?.tradedAt && liveSession
+    ? quoteBasis({ tradedAt: new Date(live.tradedAt) }, liveSession.status)
+    : null;
   const serverPrice = formatPrice(price, locale, { currency: true });
   const serverChange = formatChange(change, locale);
   if (live) {
@@ -154,7 +163,16 @@ export function HeaderReadout({
               )}
             </span>
           </div>
-          {session}
+          {live && liveSession ? (
+            <p className={liveSession.line}>
+              {liveBasis === "pre-market" ? liveSession.pre : liveBasis === "after-hours" ? liveSession.post : null}
+              {live.prevClose !== null && (
+                <span className={liveSession.value}>
+                  {liveSession.previous} <b className="numeral">{formatPrice(live.prevClose, locale, { currency: true })}</b>
+                </span>
+              )}
+            </p>
+          ) : session}
         </div>
       </div>
       <div className={styles.stampSlot}>

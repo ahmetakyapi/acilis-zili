@@ -23,28 +23,38 @@ export const marketHoursTr = {
   metaTitle: "ABD Borsası Kaçta Açılıyor, Kaçta Kapanıyor?",
   /* {summer} / {winter}: "16:30–23:00". Dönemler ABD yaz saatine göre. */
   metaDescription:
-    "ABD borsası (NYSE, Nasdaq) Türkiye saatiyle yazın {summer}, kışın {winter} arasında açık. Ön seans, akşam seansı, yaz saati geçişleri ve yarım günler.",
+    "NYSE ve Nasdaq asıl seansı Türkiye saatiyle yazın {summer}, kışın {winter}. 23/5 işlem saatleri, gece seansı, günlük ara ve erken kapanışlar.",
   /* Yıl içinde iki geçiş bulunamazsa (kural değişirse) tek dönemlik cümle. */
   metaDescriptionSingle:
-    "ABD borsası (NYSE, Nasdaq) Türkiye saatiyle {hours} arasında açık. Ön seans ve akşam seansı saatleri, yaz saati geçişleri, yarım günler ve tatiller.",
+    "NYSE ve Nasdaq asıl seansı Türkiye saatiyle {hours} arasında. 23/5 işlem saatleri, gece seansı, günlük ara ve erken kapanışlar.",
   title: "ABD Borsası Saatleri (Türkiye Saatiyle)",
+  activeAfter: "Akşam seansı sürüyor. Sıradaki açılış {next}.",
+  activeNight: "Nasdaq ve NYSE Arca'da gece seansı sürüyor. Sıradaki açılış zili {next}.",
+  activePause: "Nasdaq ve NYSE Arca günlük arada. Sıradaki açılış zili {next}.",
+  nextPhase: "Sıradaki Geçiş",
+  standardLead: "Tatil takvimi doğrulanamadı. Standart saatler gösteriliyor.",
+  standardHours: "Standart İşlem Günü",
+  nextClosed: "İşlem Günü Sonu",
+  tradingDay: "{date} İşlem Günü",
+  beginsOn: "Başlangıç {date}",
+  endsOn: "Bitiş {date}",
   /* İlk cümlenin dalları (`DayAnswerKind`). {open}/{close} Türkiye saati,
      {openNy}/{closeNy} New York; {next} aşağıdaki `next*` kalıplarından. */
   answer: {
     beforeOpen:
-      "ABD borsası bugün Türkiye saatiyle {open}–{close} arasında açık; şu an kapalı, açılış zili henüz çalmadı.",
+      "Asıl seans bugün Türkiye saatiyle {open}–{close} arasında. Piyasa şu an kapalı.",
     preMarket:
-      "ABD borsası bugün Türkiye saatiyle {open}–{close} arasında açık; şu an ön seans sürüyor, açılış zili henüz çalmadı.",
-    open: "ABD borsası şu an açık: bugün Türkiye saatiyle {open}–{close} arasında işlem görüyor.",
+      "Ön seans sürüyor. Asıl seans bugün Türkiye saatiyle {open}–{close} arasında.",
+    open: "Asıl seans açık. Bugünkü işlem saatleri Türkiye saatiyle {open}–{close}.",
     afterHours:
-      "ABD borsası bugünkü seansını Türkiye saatiyle {close} itibarıyla kapattı; şu an akşam seansı sürüyor. Sıradaki açılış {next}.",
+      "Akşam seansı sürüyor. Sıradaki açılış zili {next}.",
     closed:
-      "ABD borsası bugünkü seansını Türkiye saatiyle {close} itibarıyla kapattı; şu an kapalı. Sıradaki açılış {next}.",
-    weekend: "ABD borsası bugün kapalı (hafta sonu). Sıradaki açılış {next}.",
-    holiday: "ABD borsası bugün {holiday} nedeniyle kapalı. Sıradaki açılış {next}.",
+      "İşlem günü sona erdi. Sıradaki açılış zili {next}.",
+    weekend: "Hafta sonu nedeniyle asıl seans kapalı. Sıradaki açılış zili {next}.",
+    holiday: "Bugün {holiday} nedeniyle asıl seans yok. Sıradaki açılış zili {next}.",
   },
   /* İşlem günü yarım günse cümlenin ardına eklenir. */
-  answerHalfDay: " Bugün yarım gün: kapanış zili erken çalıyor.",
+  answerHalfDay: " Bugün yarım gün.",
   nextToday: "bugün, Türkiye saatiyle {open}",
   nextTomorrow: "yarın, Türkiye saatiyle {open}",
   /* {date}: "16 Kasım Pazartesi". */
@@ -83,19 +93,18 @@ export const marketHoursTr = {
   sessionOvernight: "Gece Seansı",
   sessionPause: "Borsa Arası",
   sessionsNote:
-    "Endeksler ve kapanış fiyatları asıl seansta oluşur. Ön seans ve akşam seansında işlem hacmi düşük, alım satım farkı geniştir; her aracı kurum bu saatlerde emir kabul etmez.",
+    "Açılış ve kapanış zilleri asıl seansı sınırlar. Diğer seanslarda işlem hacmi düşebilir, alış ve satış fiyatları arasındaki fark açılabilir.",
 
   /* 23x5 gece seansı (lib/market-hours.ts → OVERNIGHT_FIRST_SESSION). Saatler hesaplanır. */
-  overnightTitle: "23x5: Gece Seansı",
+  overnightTitle: "23/5 İşlem ve Gece Seansı",
   overnightLeadSoon:
-    "{date} itibarıyla Nasdaq ve NYSE Arca başta olmak üzere ABD borsaları hafta içi 23 saat işlem görecek. Her işlem günü bir önceki akşam Türkiye saatiyle {open}'te gece seansıyla başlayacak ve {close}'de ön seansa bağlanacak (New York {openNy}–{closeNy}).",
+    "Nasdaq ve NYSE Arca'da {date} itibarıyla gece seansı Türkiye saatiyle {open}–{close} arasında olacak. New York'ta seans bir önceki akşam başlayacak ({openNy}–{closeNy}).",
   overnightLeadLive:
-    "ABD borsaları hafta içi 23 saat işlem görüyor. Her işlem günü bir önceki akşam Türkiye saatiyle {open}'te gece seansıyla başlıyor ve {close}'de ön seansa bağlanıyor (New York {openNy}–{closeNy}).",
+    "Nasdaq ve NYSE Arca'da gece seansı Türkiye saatiyle {open}–{close} arasında. New York'ta aynı seans bir önceki akşam başlıyor ({openNy}–{closeNy}).",
+  overnightPause: "Günlük ara Türkiye saatiyle {pauseFrom}–{pauseTo} arasında.",
   overnightPoints: [
-    "Borsalar her gece Türkiye saatiyle {pauseFrom}–{pauseTo} arasında bir saat duruyor; bu aradan sonraki işlemler bir sonraki işlem gününe yazılıyor.",
-    "Gece seansında yalnız limit emir geçiyor; bu saatlere erişim aracı kurumun desteğine bağlı.",
-    "Likidite düşük, alım satım farkı geniş, fiyat oynaklığı yüksek olabilir. Endeksler ve kapanış fiyatları yine asıl seansta oluşuyor.",
-    "Cuma akşamı ve tatil öncesi gece seansı açılmıyor; hafta pazar akşamı başlıyor.",
+    "İşlem yapılabilen hisseler ve emir türleri aracı kuruma göre değişebilir.",
+    "Gece seansındaki işlemler yeni işlem gününe yazılır. New York'ta cuma akşamı ve tam tatil öncesi gece seansı açılmaz.",
   ],
 
   /* Yaz saati. */
@@ -118,7 +127,7 @@ export const marketHoursTr = {
   halfTitle: "Yarım Günler",
   /* {hours}: akşam seansının süresi (saat), `AFTER_HOURS_MINUTES`ten. */
   halfLead:
-    "Yarım günlerde kapanış zili erken çalar; akşam seansı da kapanıştan {hours} saat sonra biter.",
+    "Yarım günlerde akşam seansı erken kapanış zilinden {hours} saat sonra biter.",
   halfEmpty: "Takvimde yaklaşan yarım gün yok.",
   colHalfDay: "Gün",
   colHalfClose: "Kapanış Zili",
@@ -131,22 +140,32 @@ export const marketHoursTr = {
 export const marketHoursEn: typeof marketHoursTr = {
   metaTitle: "US Stock Market Hours in Türkiye Time",
   metaDescription:
-    "NYSE and Nasdaq trade {summer} Türkiye time in summer and {winter} in winter. Pre-market and after-hours times, daylight saving shifts and early closes.",
+    "Regular NYSE and Nasdaq hours in Türkiye are {summer} in summer and {winter} in winter. Check 23/5 sessions, overnight trading, breaks and early closes.",
   metaDescriptionSingle:
-    "NYSE and Nasdaq trade {hours} Türkiye time. Pre-market and after-hours sessions, daylight saving shifts, early closes and market holidays.",
+    "Regular NYSE and Nasdaq hours are {hours} Türkiye time. Check 23/5 sessions, overnight trading, breaks and early closes.",
   title: "US Stock Market Hours (Türkiye Time)",
+  activeAfter: "After-hours trading is under way. The next opening bell is {next}.",
+  activeNight: "Overnight trading is under way on Nasdaq and NYSE Arca. The next opening bell is {next}.",
+  activePause: "Nasdaq and NYSE Arca are on their daily break. The next opening bell is {next}.",
+  nextPhase: "Up Next",
+  standardLead: "The holiday calendar could not be verified. Standard trading hours are shown.",
+  standardHours: "Standard Trading Day",
+  nextClosed: "End of Trading Day",
+  tradingDay: "{date} Trading Day",
+  beginsOn: "Starts {date}",
+  endsOn: "Ends {date}",
   answer: {
     beforeOpen:
-      "The US stock market is open today from {open} to {close} Türkiye time ({openNy}–{closeNy} New York); it is closed right now and the opening bell has not rung yet.",
+      "The market is closed now. Today's regular session is {open}–{close} Türkiye time ({openNy}–{closeNy} New York).",
     preMarket:
-      "The US stock market is open today from {open} to {close} Türkiye time ({openNy}–{closeNy} New York); pre-market trading is under way and the opening bell has not rung yet.",
-    open: "The US stock market is open right now: it trades today from {open} to {close} Türkiye time ({openNy}–{closeNy} New York).",
+      "Pre-market trading is under way. Today's regular session is {open}–{close} Türkiye time ({openNy}–{closeNy} New York).",
+    open: "The regular session is open from {open} to {close} Türkiye time ({openNy}–{closeNy} New York).",
     afterHours:
-      "The US stock market closed today's session at {close} Türkiye time ({closeNy} New York); after-hours trading is under way. It next opens {next}.",
+      "After-hours trading is under way. The next opening bell is {next}.",
     closed:
-      "The US stock market closed today's session at {close} Türkiye time ({closeNy} New York); it is closed now. It next opens {next}.",
-    weekend: "The US stock market is closed today (weekend). It next opens {next}.",
-    holiday: "The US stock market is closed today for {holiday}. It next opens {next}.",
+      "The trading day has ended. The next opening bell is {next}.",
+    weekend: "The regular session is closed for the weekend. The next opening bell is {next}.",
+    holiday: "There is no regular session today because of {holiday}. The next opening bell is {next}.",
   },
   answerHalfDay: " Today is a half day: the closing bell rings early.",
   nextToday: "today at {open} Türkiye time ({openNy} New York)",
@@ -183,18 +202,17 @@ export const marketHoursEn: typeof marketHoursTr = {
   sessionOvernight: "Overnight Session",
   sessionPause: "Exchange Break",
   sessionsNote:
-    "Index levels and closing prices are set in the regular session. Pre-market and after-hours trading is thin and spreads are wide; not every broker accepts orders in those hours.",
+    "The opening and closing bells mark the regular session. Outside it, trading volume may be lower and spreads wider.",
 
-  overnightTitle: "23x5: The Overnight Session",
+  overnightTitle: "23/5 Trading and the Overnight Session",
   overnightLeadSoon:
-    "From {date}, US exchanges led by Nasdaq and NYSE Arca will trade 23 hours a weekday. Each trading day opens the evening before with an overnight session at {open} Türkiye time and runs into pre-market at {close} (New York {openNy}–{closeNy}).",
+    "From {date}, the Nasdaq and NYSE Arca overnight session will run from {open} to {close} Türkiye time. In New York it will start the evening before ({openNy}–{closeNy}).",
   overnightLeadLive:
-    "US exchanges trade 23 hours a weekday. Each trading day opens the evening before with an overnight session at {open} Türkiye time and runs into pre-market at {close} (New York {openNy}–{closeNy}).",
+    "The Nasdaq and NYSE Arca overnight session runs from {open} to {close} Türkiye time. In New York it starts the evening before ({openNy}–{closeNy}).",
+  overnightPause: "The daily trading break runs from {pauseFrom} to {pauseTo} Türkiye time.",
   overnightPoints: [
-    "Exchanges pause for an hour every night, {pauseFrom}–{pauseTo} Türkiye time; trades after the break count toward the next trading day.",
-    "Only limit orders are accepted overnight, and access depends on your broker.",
-    "Liquidity is thin, spreads wide and prices can be volatile. Index levels and closing prices are still set in the regular session.",
-    "There is no overnight session on Friday evenings or before holidays; the week opens on Sunday evening.",
+    "Available securities and order types may vary by broker.",
+    "Overnight trades belong to the new trading day. In New York, the overnight session does not open on Fridays or on the eve of a full market holiday.",
   ],
 
   dstTitle: "Daylight Saving Shifts",
@@ -233,8 +251,9 @@ export const marketHolidaysTr = {
     "ABD borsaları (NYSE, Nasdaq) hangi günler kapalı, hangi günler erken kapanıyor? Yarım günlerin Türkiye saatiyle kapanışı ve sıradaki tatil.",
   yearJoin: " ve ",
   /* İlk cümle. {date}: "26 Kasım 2026 Perşembe". */
-  answerNext: "ABD borsalarında sıradaki tatil {date}: {name}. NYSE ve Nasdaq o gün kapalı.",
-  answerToday: "ABD borsaları bugün kapalı: {name}.",
+  answerNext: "ABD borsalarında sıradaki tatil {date} ({name}). NYSE ve Nasdaq'ta o gün asıl seans yok.",
+  reopen: "Tatil Sonrası İlk Seans",
+  answerToday: "Bugün New York'ta {name} nedeniyle asıl seans yok.",
   /* Sıradaki yarım gün, cümlenin ardına. {close} Türkiye saati. */
   answerEarly: " Sıradaki yarım gün {date}; kapanış zili Türkiye saatiyle {close}.",
   answerNone: "Takvimde ilan edilmiş sıradaki tatil yok.",
@@ -252,6 +271,7 @@ export const marketHolidaysTr = {
   yearTitle: "{year} Tatil Günleri",
   /* Panel künyesi: "10 Tam Gün · 2 Yarım Gün". */
   yearCount: "{closed} Tam Gün · {early} Yarım Gün",
+  pastDates: "Geçmiş Tarihler ({n})",
   colDate: "Tarih",
   colDay: "Gün",
   colHoliday: "Tatil",
@@ -263,12 +283,12 @@ export const marketHolidaysTr = {
 
   notesTitle: "Kısa Notlar",
   noteSame:
-    "NYSE ve Nasdaq aynı tatil takvimini uygular. Tam tatilde ön seans ve akşam seansı da yapılmaz; yarım günde kapanış zili erken çalar ve akşam seansı da erken biter.",
+    "Tam tatilde o işlem gününe ait seanslar yapılmaz. Ertesi gün işlem varsa Nasdaq ve NYSE Arca gece seansı New York'ta tatil akşamı başlayabilir.",
   /* Yalnız veride gözlem günü varsa basılır. */
   noteObserved:
     "\"Gözlem\" notu taşıyan tatiller hafta sonuna denk geldiği için en yakın iş gününde uygulanır.",
   noteTurkiye:
-    "Bu takvim yalnız ABD tatillerini gösterir; Türkiye'deki resmî tatillerde ABD borsaları açıktır.",
+    "Tarihler New York işlem gününe aittir. Türkiye'deki resmî tatiller ABD borsalarının takvimini değiştirmez.",
   hoursLink: "Borsa Saatleri",
 
   emptyTitle: "Tatil Takvimi Okunamadı",
@@ -286,8 +306,9 @@ export const marketHolidaysEn: typeof marketHolidaysTr = {
   metaDescriptionBare:
     "Which days NYSE and Nasdaq are closed or close early, with early-close times in Istanbul time and the next market holiday.",
   yearJoin: " and ",
-  answerNext: "The next US stock market holiday is {date}: {name}. NYSE and Nasdaq are closed that day.",
-  answerToday: "US stock markets are closed today: {name}.",
+  answerNext: "The next US stock market holiday is {date} ({name}). NYSE and Nasdaq have no regular session that day.",
+  reopen: "First Session After the Holiday",
+  answerToday: "There is no regular session in New York today because of {name}.",
   answerEarly: " The next half day is {date}; the closing bell rings at {close} Türkiye time.",
   answerNone: "The calendar has no announced upcoming holiday.",
 
@@ -301,6 +322,7 @@ export const marketHolidaysEn: typeof marketHolidaysTr = {
 
   yearTitle: "{year} Market Holidays",
   yearCount: "{closed} Full Days · {early} Half Days",
+  pastDates: "Past Dates ({n})",
   colDate: "Date",
   colDay: "Day",
   colHoliday: "Holiday",
@@ -312,11 +334,11 @@ export const marketHolidaysEn: typeof marketHolidaysTr = {
 
   notesTitle: "Quick Notes",
   noteSame:
-    "NYSE and Nasdaq follow the same holiday calendar. On a full holiday there is no pre-market or after-hours trading either; on a half day the closing bell rings early and after-hours ends early too.",
+    "A full holiday has no sessions of its own. If the next day is a trading day, Nasdaq and NYSE Arca may open its overnight session on the evening of the holiday in New York.",
   noteObserved:
     "Holidays marked \"observed\" fell on a weekend, so they are observed on the nearest business day.",
   noteTurkiye:
-    "This calendar lists US holidays only; US markets stay open on public holidays in Türkiye.",
+    "Dates refer to the New York trading day. Public holidays in Türkiye do not change the US market calendar.",
   hoursLink: "Market Hours",
 
   emptyTitle: "Holiday Calendar Unavailable",

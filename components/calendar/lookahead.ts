@@ -1,4 +1,5 @@
 import { scaleRatios } from "@/lib/compare";
+import { EVENT_PAGES, matchesEventPage } from "@/lib/event-pages";
 import type { MarketHoliday } from "@/lib/market-hours";
 import type { EconomicEventRow } from "@/lib/schema";
 
@@ -12,6 +13,29 @@ import type { EconomicEventRow } from "@/lib/schema";
  */
 
 const IMPACT_RANK: Record<string, number> = { high: 0, medium: 1, low: 2 };
+
+type Release = Pick<EconomicEventRow, "id" | "eventDate" | "slug" | "fredSeriesId">;
+
+/** Olayın sayfası yalnız takvimde ayrı izlenen veri serilerinde var. */
+export function releasePage(event: Pick<Release, "slug" | "fredSeriesId">) {
+  const page = EVENT_PAGES.find((candidate) => matchesEventPage(candidate, event));
+  return page ? `/takvim/${page.slug}` : null;
+}
+
+/** Tarih tek başına hedefi kanıtlamaz. Örneğin Orta süzgeci açıkken
+ *  aynı gün listede kalsa bile yüksek etkili TÜFE satırı görünmeyebilir.
+ *  Ayın iki sınırı da ekrandaki takvimden gelir (TR gece yarısı dahil). */
+export function releaseHref(
+  event: Release,
+  visible: ReadonlySet<string>,
+  start: string,
+  end: string,
+) {
+  const anchor = `#gun-${event.eventDate}`;
+  if (visible.has(event.id)) return anchor;
+  if (event.eventDate >= start && event.eventDate <= end) return `/takvim?g=month${anchor}`;
+  return releasePage(event);
+}
 
 /** Önem sırasıyla (yüksek önce), aynı önemde saat sırasıyla. Girdi bozulmaz. */
 export function byImportance(events: EconomicEventRow[]): EconomicEventRow[] {

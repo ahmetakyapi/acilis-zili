@@ -43,6 +43,7 @@ import { LOCALES } from "@/lib/i18n/config";
 import { ogLocale } from "@/lib/page-meta";
 import { withLocale } from "@/lib/i18n/routing";
 import { addEtDays, todayEt } from "@/lib/market-hours";
+import { displayZone, zoneDateKey } from "@/lib/session-clock";
 import { absoluteUrl, pageAlternates } from "@/lib/site";
 
 /**
@@ -151,11 +152,14 @@ function downloadName(monday: string, size: "landscape" | "portrait"): string {
 export default async function EarningsWeekPage(props: PageProps<"/bilancolar/hafta">) {
   const search = await props.searchParams;
   const param = typeof search.hafta === "string" ? parseWeekParam(search.hafta) : null;
-  const today = todayEt();
+  // Sorgu işlem günüyle, Bugün ve Yarın rozetleri okurun günüyle.
+  const now = new Date();
+  const today = todayEt(now);
   const thisMonday = currentWeekStart(today);
   const monday = param ?? thisMonday;
 
   const { locale, t } = await getI18n();
+  const readerToday = zoneDateKey(now, displayZone(locale));
   const w = t.earningsExtra.week;
   const range = weekRangeLabel(monday, locale);
 
@@ -236,11 +240,9 @@ export default async function EarningsWeekPage(props: PageProps<"/bilancolar/haf
           toplamı; geniş ekranda başlık ve lejant solda, sütunlar sağda
           (`.pulsePanel`). İndirme eylemleri kapakta kaldı: bu sekmenin işi
           paylaşılacak çıktı. */}
-      <Panel className={board.pulsePanel}>
-        <Suspense fallback={<WeekPulseSkeleton t={t} />}>
-          <PulsePanelBody monday={monday} locale={locale} t={t} />
-        </Suspense>
-      </Panel>
+      <Suspense fallback={<Panel className={board.pulsePanel}><WeekPulseSkeleton t={t} /></Panel>}>
+        <PulsePanelBody monday={monday} locale={locale} t={t} />
+      </Suspense>
 
       {/* YEDEK BİR EKRAN BOYU YER TUTUYOR (25 Ekim, ikinci tur). Kapak
           kompakt banda inince yedeğin altındaki rehber ipucu ve alt bilgi
@@ -260,7 +262,7 @@ export default async function EarningsWeekPage(props: PageProps<"/bilancolar/haf
           </div>
         }
       >
-        <WeekBody monday={monday} range={range} today={today} locale={locale} t={t} />
+        <WeekBody monday={monday} range={range} today={today} readerToday={readerToday} locale={locale} t={t} />
       </Suspense>
 
       <GuideHint label={t.guide.contextLabel} locale={locale} slugs={["bilanco"]} />
@@ -270,19 +272,27 @@ export default async function EarningsWeekPage(props: PageProps<"/bilancolar/haf
 
 async function PulsePanelBody({ monday, locale, t }: { monday: string; locale: Locale; t: Dictionary }) {
   const week = await loadWeek(monday, locale);
-  return <WeekPulse days={week.days} picked={week.picked} locale={locale} t={t} />;
+  // Okuma hatasını alttaki pano bildirir. Bu durumda sıfır dağılım çizme.
+  if (week.failed) return null;
+  return (
+    <Panel className={board.pulsePanel}>
+      <WeekPulse days={week.days} picked={week.picked} locale={locale} t={t} />
+    </Panel>
+  );
 }
 
 async function WeekBody({
   monday,
   range,
   today,
+  readerToday,
   locale,
   t,
 }: {
   monday: string;
   range: string;
   today: string;
+  readerToday: string;
   locale: Locale;
   t: Dictionary;
 }) {
@@ -348,7 +358,7 @@ async function WeekBody({
                 watchSet={watchSet}
                 locale={locale}
                 t={t}
-                today={today}
+                today={readerToday}
               />
             </div>
 
@@ -381,6 +391,7 @@ async function WeekBody({
             badges={badges}
             watchSet={watchSet}
             today={today}
+            readerToday={readerToday}
             locale={locale}
             t={t}
           />

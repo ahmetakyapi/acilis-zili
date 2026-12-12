@@ -1,6 +1,7 @@
-import Link from "next/link";
+import type { ReactNode } from "react";
+import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { Panel, PanelHeader } from "@/components/ui/primitives";
-import { ScrollEdges } from "@/components/ui/ScrollEdges";
+import { VerdictPill } from "@/components/ui/VerdictPill";
 import type { Dictionary } from "@/lib/i18n";
 import type { Gauge, IndexRow, MarketDesk } from "@/lib/risk/data";
 import type { Exposure, PositionRow } from "@/lib/risk/exposure";
@@ -53,7 +54,7 @@ export function RegimePanel({ desk, t, locale }: Common & { desk: MarketDesk }) 
   const missing = today ? COMPONENT_KEYS.filter((key) => !today.components.some((c) => c.key === key)) : [];
   return (
     <Panel data-regime={regime ?? undefined} aria-labelledby="risk-regime">
-      <PanelHeader title={t.regime.title} meta={today ? fill(t.regime.score, { points: today.points, max: today.max }) : undefined} />
+      <PanelHeader title={t.regime.title} meta={today && regime ? fill(t.regime.score, { points: today.points, max: today.max }) : undefined} />
       <div className={styles.panelBody}>
         <div className={styles.regimeHead}>
           <p id="risk-regime" className={styles.regimeWord}>
@@ -128,11 +129,11 @@ function Spark({ values, rules, label }: { values: number[]; rules: readonly num
   const x = (i: number) => (i / (values.length - 1)) * W;
   const d = values.map((v, i) => `${i === 0 ? "M" : "L"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("");
   return (
-    <svg className={styles.spark} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={label}>
+    <svg className={styles.spark} data-draw viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={label}>
       {rules.map((r) => (
         <line key={r} className={styles.sparkRule} x1={0} x2={W} y1={y(r)} y2={y(r)} vectorEffect="non-scaling-stroke" />
       ))}
-      <path className={styles.sparkLine} d={d} vectorEffect="non-scaling-stroke" />
+      <path className={`spark-line ${styles.sparkLine}`} d={d} vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }
@@ -276,6 +277,9 @@ export function HistoryPanel({ desk, t, locale }: Common & { desk: MarketDesk })
   const counts = new Map<Regime, number>();
   for (const p of history) if (p.regime) counts.set(p.regime, (counts.get(p.regime) ?? 0) + 1);
   const scored = [...counts.values()].reduce((s, v) => s + v, 0);
+  /* Hiçbir seans puanlanmadıysa dağılım da yok. Üç kez %0 yazmak,
+     bütün dönemlerin payını aynı anda sıfır gösteriyordu. */
+  if (scored === 0) return null;
   const lo = Math.min(0, ...desk.forward.map((f) => f.p10));
   const hi = Math.max(0, ...desk.forward.map((f) => f.p90));
   const pad = (hi - lo) * 0.06 || 1;
@@ -285,7 +289,7 @@ export function HistoryPanel({ desk, t, locale }: Common & { desk: MarketDesk })
       <PanelHeader title={t.history.title} meta={fill(t.history.range, { from: day(history[0]!.date, locale), to: day(history[n - 1]!.date, locale), n })} />
       <div className={styles.panelBody}>
         <div className={styles.history}>
-          <svg className={styles.band} viewBox={`0 0 ${n} 1`} preserveAspectRatio="none" role="img" aria-label={t.history.title}>
+          <svg className={`spark-line ${styles.band}`} data-draw viewBox={`0 0 ${n} 1`} preserveAspectRatio="none" role="img" aria-label={t.history.title}>
             {runs.map((run) =>
               run.regime ? (
                 <rect key={run.from} data-regime={run.regime} x={run.from} y={0} width={run.to - run.from + 1} height={1}>
@@ -304,7 +308,7 @@ export function HistoryPanel({ desk, t, locale }: Common & { desk: MarketDesk })
           <p className={styles.legend}>
             {REGIMES.map((r) => (
               <span key={r} data-regime={r}>
-                {t.regime[r]} <b>{pct(scored ? ((counts.get(r) ?? 0) / scored) * PERCENT : 0, locale, 0)}</b>
+                {t.regime[r]} <b>{pct(((counts.get(r) ?? 0) / scored) * PERCENT, locale, 0)}</b>
               </span>
             ))}
           </p>
@@ -319,7 +323,7 @@ export function HistoryPanel({ desk, t, locale }: Common & { desk: MarketDesk })
                 <div className={styles.range} role="img" aria-label={`${t.history.axisLabel}: ${signedPct(f.p10, locale)}, ${signedPct(f.median, locale)}, ${signedPct(f.p90, locale)}`}>
                   <span className={styles.rangeLane} />
                   <span className={styles.rangeZero} style={{ left: `${x(0)}%` }} />
-                  <span className={styles.rangeSpan} style={{ left: `${x(f.p10)}%`, width: `${x(f.p90) - x(f.p10)}%` }} />
+                  <span className={`bar-fill ${styles.rangeSpan}`} data-draw style={{ left: `${x(f.p10)}%`, width: `${x(f.p90) - x(f.p10)}%` }} />
                   <span className={styles.rangeMedian} style={{ left: `${x(f.median)}%` }} />
                 </div>
                 <p className={styles.distFigures}>
@@ -355,6 +359,43 @@ export function HistoryPanel({ desk, t, locale }: Common & { desk: MarketDesk })
 
 /* ----------------------------------------------------------------- tablolar */
 
+/**
+ * Endeksler, pozisyonlar ve geriye dönük test tek tabloyu paylaşır.
+ * Aynı sütun tanımı geniş ekranda başlığa, dar ekranda ölçünün üstüne
+ * gelir. İkinci bir mobil kopya ve yana kaydırma gerekmez.
+ */
+function RiskTable<R>({ rows, identify, columns }: {
+  rows: readonly R[];
+  identify: (row: R) => string;
+  columns: readonly [title: string, render: (row: R) => ReactNode, wide?: boolean][];
+}) {
+  return (
+    <div className={styles.tableWrap}>
+      <table className={styles.table} role="table">
+        <thead role="rowgroup">
+          <tr role="row">
+            {columns.map(([title]) => <th key={title} scope="col" role="columnheader">{title}</th>)}
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          {rows.map((row) => (
+            <tr key={identify(row)} role="row">
+              {columns.map(([title, render, wide], index) => index === 0 ? (
+                <th key={title} scope="row" role="rowheader">{render(row)}</th>
+              ) : (
+                <td key={title} role="cell" data-wide={wide || undefined}>
+                  <span className={styles.cellLabel} aria-hidden>{title}</span>
+                  {render(row)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 function Dir({ value, locale }: { value: number | null; locale: Loc }) {
   const shown = value === null ? null : rounded(value, 1);
   return (
@@ -368,8 +409,8 @@ function Pctile({ value, locale }: { value: number | null; locale: Loc }) {
   if (value === null) return <>{num(null, locale)}</>;
   return (
     <span className={styles.pctile}>
-      <span className={styles.lane}>
-        <span className={styles.laneFill} style={{ width: `${value}%` }} />
+      <span className="value-lane" data-draw>
+        <span className="value-bar bar-fill" style={{ left: 0, width: `${value}%` }} />
       </span>
       {num(value, locale, 0)}
     </span>
@@ -381,7 +422,11 @@ function MaMarks({ row, t }: { row: Pick<IndexRow, "below">; t: T }) {
   const label = MA_WINDOWS.map((w) => `${w}: ${row.below[w] === null ? "–" : row.below[w] ? t.indices.below : t.indices.above}`).join(", ");
   return (
     <span className={styles.marks} role="img" aria-label={label}>
-      {MA_WINDOWS.map((w) => (row.below[w] === null ? null : <i key={w} data-above={row.below[w] ? undefined : ""} />))}
+      {/* Eksik ortalama kendi yerinde kalır. Aksi halde iki noktanın
+          hangi vadeleri anlattığı belli olmuyordu. */}
+      {MA_WINDOWS.map((w) => (
+        <i key={w} data-above={row.below[w] === false || undefined} data-missing={row.below[w] === null || undefined} />
+      ))}
     </span>
   );
 }
@@ -403,59 +448,29 @@ export function IndexPanel({ desk, t, locale }: Common & { desk: MarketDesk }) {
     <Panel>
       <PanelHeader title={t.indices.title} meta={day(desk.session, locale)} />
       <div className={styles.panelBody}>
-        <ScrollEdges fixedStart className={styles.tableWrap}>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th scope="col">{t.indices.symbol}</th>
-                <th scope="col">{t.indices.close}</th>
-                <th scope="col">{t.indices.atr}</th>
-                <th scope="col">{t.indices.atrPct}</th>
-                <th scope="col">{t.indices.vol10}</th>
-                <th scope="col">{t.indices.vol20}</th>
-                <th scope="col">{t.indices.pctile}</th>
-                <th scope="col">{t.indices.ma50}</th>
-                <th scope="col">{t.indices.ma100}</th>
-                <th scope="col">{t.indices.ma200}</th>
-                <th scope="col">{t.indices.drawdown}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {desk.indices.map((row) => {
-                const flags = crossFlags(row, t);
-                return (
-                  <tr key={row.symbol}>
-                    <td>
-                      {row.symbol}
-                      <MaMarks row={row} t={t} />
-                      {flags.map((f) => (
-                        <span key={f} className={styles.flag}>
-                          {f}
-                        </span>
-                      ))}
-                    </td>
-                    <td>{num(row.close, locale)}</td>
-                    <td>{num(row.atr, locale)}</td>
-                    <td>{pct(row.atrPct, locale, 2)}</td>
-                    <td>{pct(row.vol10, locale)}</td>
-                    <td>{pct(row.vol20, locale)}</td>
-                    <td>
-                      <Pctile value={row.vol20Pctile} locale={locale} />
-                    </td>
-                    {MA_WINDOWS.map((w) => (
-                      <td key={w}>
-                        <Dir value={row.ma[w].distance} locale={locale} />
-                      </td>
-                    ))}
-                    <td>
-                      <Dir value={row.drawdown} locale={locale} />
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </ScrollEdges>
+        <RiskTable
+          rows={desk.indices}
+          identify={(row) => row.symbol}
+          columns={[
+            [t.indices.symbol, (row) => (
+              <>
+                <Link href={`/hisse/${row.symbol}`} className={styles.inlineLink}>{row.symbol}</Link>
+                <MaMarks row={row} t={t} />
+                {crossFlags(row, t).map((flag) => <span key={flag} className={styles.flag}>{flag}</span>)}
+              </>
+            )],
+            [t.indices.close, (row) => num(row.close, locale)],
+            [t.indices.atr, (row) => num(row.atr, locale)],
+            [t.indices.atrPct, (row) => pct(row.atrPct, locale, 2)],
+            [t.indices.vol10, (row) => pct(row.vol10, locale)],
+            [t.indices.vol20, (row) => pct(row.vol20, locale)],
+            [t.indices.pctile, (row) => <Pctile value={row.vol20Pctile} locale={locale} />],
+            [t.indices.ma50, (row) => <Dir value={row.ma[50].distance} locale={locale} />],
+            [t.indices.ma100, (row) => <Dir value={row.ma[100].distance} locale={locale} />],
+            [t.indices.ma200, (row) => <Dir value={row.ma[200].distance} locale={locale} />],
+            [t.indices.drawdown, (row) => <Dir value={row.drawdown} locale={locale} />],
+          ]}
+        />
         <p className={styles.foot}>{t.indices.note}</p>
 
         {forecasts.length > 0 && (
@@ -480,7 +495,7 @@ export function IndexPanel({ desk, t, locale }: Common & { desk: MarketDesk }) {
                     </p>
                     <div className={styles.forecastBand} role="img" aria-label={`${row.symbol} ${t.forecast.band}: ${signedPct(f.bandLow, locale)} / ${signedPct(f.bandHigh, locale)}`}>
                       <span className={styles.rangeLane} />
-                      <span className={styles.rangeSpan} style={{ left: `${bx(f.bandLow)}%`, width: `${bx(f.bandHigh) - bx(f.bandLow)}%` }} />
+                      <span className={`bar-fill ${styles.rangeSpan}`} data-draw style={{ left: `${bx(f.bandLow)}%`, width: `${bx(f.bandHigh) - bx(f.bandLow)}%` }} />
                       <span className={styles.rangeZero} style={{ left: `${bx(0)}%` }} />
                     </div>
                     {f.coverage !== null && (
@@ -510,10 +525,10 @@ function Views({ row, t, locale }: { row: PositionRow; t: T; locale: Loc }) {
         <Link
           href={row.technical.href}
           className={styles.verdict}
-          data-verdict={row.technical.verdict}
           title={`${t.positions.viewTitle} · ${day(row.technical.date, locale)}`}
         >
-          {t.positions.technicalShort} {VERDICT_TEXT[locale][row.technical.verdict]}
+          {t.positions.technicalShort}
+          <VerdictPill verdict={row.technical.verdict} label={VERDICT_TEXT[locale][row.technical.verdict]} size="xs" />
           <span className="sr-only">
             {" "}· {t.positions.viewTitle} · {day(row.technical.date, locale)}
           </span>
@@ -523,10 +538,10 @@ function Views({ row, t, locale }: { row: PositionRow; t: T; locale: Loc }) {
         <Link
           href={row.earnings.href}
           className={styles.verdict}
-          data-verdict={row.earnings.verdict}
           title={`${t.positions.earningsView} · ${row.earnings.period}`}
         >
-          {t.positions.earningsShort} {VERDICT_TEXT[locale][row.earnings.verdict]}
+          {t.positions.earningsShort}
+          <VerdictPill verdict={row.earnings.verdict} label={VERDICT_TEXT[locale][row.earnings.verdict]} size="xs" />
           <span className="sr-only">
             {" "}· {t.positions.earningsView} · {row.earnings.period}
           </span>
@@ -579,62 +594,37 @@ export function PositionsDetail({ exposure, regime, t, locale }: Common & { expo
       )}
       <details className={styles.fold}>
         <summary>{t.cards.tableToggle}</summary>
-        <ScrollEdges fixedStart className={styles.tableWrap}>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th scope="col">{t.positions.position}</th>
-                <th scope="col">{t.positions.weight}</th>
-                <th scope="col">{t.positions.beta}</th>
-                <th scope="col">{t.positions.atrPct}</th>
-                <th scope="col">{t.positions.vol20}</th>
-                <th scope="col">{t.positions.pctile}</th>
-                <th scope="col">{t.indices.ma50}</th>
-                <th scope="col">{t.indices.ma100}</th>
-                <th scope="col">{t.indices.ma200}</th>
-                <th scope="col">{t.positions.sector}</th>
-                <th scope="col" title={t.positions.viewTitle}>
-                  {t.positions.view}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {exposure.positions.map((row) => (
-                <tr key={row.symbol}>
-                  <td>
-                    {row.symbol}
-                    <MaMarks row={row} t={t} />
-                    <span className={styles.cellSub}>{row.name}</span>
-                  </td>
-                  <td>{pct(row.weight, locale)}</td>
-                  <td>{num(row.beta, locale)}</td>
-                  <td>{pct(row.atrPct, locale, 2)}</td>
-                  <td>{pct(row.vol20, locale)}</td>
-                  <td>
-                    <Pctile value={row.vol20Pctile} locale={locale} />
-                  </td>
-                  {MA_WINDOWS.map((w) => (
-                    <td key={w}>
-                      <Dir value={row.ma[w].distance} locale={locale} />
-                    </td>
-                  ))}
-                  <td>{sectorLabel(row.sector, locale) ?? t.positions.unclassified}</td>
-                  <td>
-                    <Views row={row} t={t} locale={locale} />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </ScrollEdges>
+        <RiskTable
+          rows={exposure.positions}
+          identify={(row) => row.symbol}
+          columns={[
+            [t.positions.position, (row) => (
+              <>
+                <Link href={`/hisse/${row.symbol}`} className={styles.inlineLink}>{row.symbol}</Link>
+                <MaMarks row={row} t={t} />
+                <span className={styles.cellSub}>{row.name}</span>
+              </>
+            )],
+            [t.positions.weight, (row) => pct(row.weight, locale)],
+            [t.positions.beta, (row) => num(row.beta, locale)],
+            [t.positions.atrPct, (row) => pct(row.atrPct, locale, 2)],
+            [t.positions.vol20, (row) => pct(row.vol20, locale)],
+            [t.positions.pctile, (row) => <Pctile value={row.vol20Pctile} locale={locale} />],
+            [t.indices.ma50, (row) => <Dir value={row.ma[50].distance} locale={locale} />],
+            [t.indices.ma100, (row) => <Dir value={row.ma[100].distance} locale={locale} />],
+            [t.indices.ma200, (row) => <Dir value={row.ma[200].distance} locale={locale} />],
+            [t.positions.sector, (row) => sectorLabel(row.sector, locale) ?? t.positions.unclassified, true],
+            [t.positions.view, (row) => <Views row={row} t={t} locale={locale} />, true],
+          ]}
+        />
         <div className="mt-3">
           <h3 className={styles.forecastHead}>{t.positions.sectorsTitle}</h3>
           <div className="mt-2">
             {exposure.sectors.map((s) => (
               <div key={s.sector ?? "none"} className={styles.barRow}>
                 <span>{sectorLabel(s.sector, locale) ?? t.positions.unclassified}</span>
-                <span className={styles.lane}>
-                  <span className={styles.laneFill} style={{ width: `${s.weight}%` }} />
+                <span className="value-lane" data-draw>
+                  <span className="value-bar bar-fill" style={{ left: 0, width: `${s.weight}%` }} />
                 </span>
                 <span className={styles.barValue}>{pct(s.weight, locale)}</span>
               </div>
@@ -716,44 +706,23 @@ export function BacktestPanel({ desk, t, locale }: Common & { desk: MarketDesk }
         </ul>
         <details className={styles.fold}>
           <summary>{T.tableToggle}</summary>
-          <ScrollEdges fixedStart className={styles.tableWrap}>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th scope="col">{t.backtest.signal}</th>
-                  <th scope="col">{t.backtest.triggers}</th>
-                  <th scope="col">{t.backtest.short}</th>
-                  <th scope="col">{t.backtest.shortMedian}</th>
-                  <th scope="col">{t.backtest.long}</th>
-                  <th scope="col">{t.backtest.longMedian}</th>
-                  <th scope="col">{t.backtest.hit}</th>
-                  <th scope="col">{t.backtest.last}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {[...bt.signals.map((s) => ({ ...s, name: t.backtest.signals[s.key] })), { ...bt.base, key: "base", name: t.backtest.base, triggers: bt.base.scored, lastTrigger: null }].map((s) => (
-                  <tr key={s.key}>
-                    <td>{s.name}</td>
-                    <td>{s.triggers}</td>
-                    <td>
-                      <Dir value={s.shortMean} locale={locale} />
-                    </td>
-                    <td>
-                      <Dir value={s.shortMedian} locale={locale} />
-                    </td>
-                    <td>
-                      <Dir value={s.longMean} locale={locale} />
-                    </td>
-                    <td>
-                      <Dir value={s.longMedian} locale={locale} />
-                    </td>
-                    <td>{pct(s.hitRate, locale, 0)}</td>
-                    <td>{day(s.lastTrigger, locale)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </ScrollEdges>
+          <RiskTable
+            rows={[
+              ...bt.signals.map((signal) => ({ ...signal, name: t.backtest.signals[signal.key] })),
+              { ...bt.base, key: "base", name: t.backtest.base, triggers: bt.base.scored, lastTrigger: null },
+            ]}
+            identify={(row) => row.key}
+            columns={[
+              [t.backtest.signal, (row) => row.name],
+              [t.backtest.triggers, (row) => row.triggers],
+              [t.backtest.short, (row) => <Dir value={row.shortMean} locale={locale} />],
+              [t.backtest.shortMedian, (row) => <Dir value={row.shortMedian} locale={locale} />],
+              [t.backtest.long, (row) => <Dir value={row.longMean} locale={locale} />],
+              [t.backtest.longMedian, (row) => <Dir value={row.longMedian} locale={locale} />],
+              [t.backtest.hit, (row) => pct(row.hitRate, locale, 0)],
+              [t.backtest.last, (row) => day(row.lastTrigger, locale), true],
+            ]}
+          />
         </details>
         <p className={styles.foot}>{t.backtest.note}</p>
       </div>

@@ -172,8 +172,8 @@ div.cardFoot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16p
    Dikey eksen hep 0–100. Sağda uç künyeleri ayrı sütunda (SVG esnediği
    için içinde yazı yok). Kutunun tamamı dokunma hedefi (en az 44).
    Yükseklik `--plot-h` (çağıran verir); alt satır eksen ya da okuma. */
-.line { --plot-h: 112px; display: flex; flex-direction: column; gap: 4px; margin: 0; }
-.lineBox { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; min-height: 44px; border-radius: var(--radius-sm); cursor: crosshair; touch-action: pan-y; }
+.line { container-type: inline-size; --plot-h: 112px; display: flex; flex-direction: column; gap: 4px; margin: 0; }
+.lineBox { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; min-height: 44px; border-radius: var(--radius-sm); cursor: crosshair; touch-action: pan-y pinch-zoom; user-select: none; }
 .lineBox:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 4px; }
 .linePlot { position: relative; height: var(--plot-h); }
 .lineSvg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -181,7 +181,17 @@ div.cardFoot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16p
 .lineMid { stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 3 4; }
 .lineBase { stroke: var(--line-soft); stroke-width: 1; }
 .lineMidLabel { position: absolute; left: 0; top: 50%; transform: translateY(-50%); padding: 0 4px 0 0; background: var(--premium-surface); font-size: var(--text-nano); line-height: 1.2; color: var(--text-muted); }
-.lineRule { position: absolute; top: 0; bottom: 0; width: 1px; margin-left: -.5px; background: var(--text-strong); opacity: .5; pointer-events: none; }
+.lineRule { position: absolute; top: 0; bottom: 0; width: 1px; margin-left: -.5px; background: color-mix(in srgb, var(--text-strong) 50%, transparent); pointer-events: none; }
+.lineRule i {
+  position: absolute;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--tone);
+  box-shadow: 0 0 0 2px var(--premium-surface);
+}
 .lineEnds { position: relative; height: var(--plot-h); font-size: var(--text-tiny); }
 .lineEnds span { position: absolute; left: 0; display: inline-flex; align-items: center; gap: 5px; transform: translateY(-50%); font-size: var(--text-tiny); color: var(--text-body); white-space: nowrap; }
 .lineEnds b,
@@ -189,7 +199,13 @@ div.cardFoot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16p
 .lineRead { display: flex; flex-wrap: nowrap; align-items: center; gap: 4px 12px; height: 18px; overflow: hidden; font-size: var(--text-tiny); line-height: 18px; color: var(--text-muted); white-space: nowrap; }
 .lineRead > span { display: inline-flex; align-items: center; gap: 5px; }
 .lineAxis { display: flex; flex: 1; justify-content: space-between; font-size: var(--text-nano); color: var(--text-muted); }
-@media (max-width: 479px) { .linePlot, .lineEnds { height: calc(var(--plot-h) * .86); } }
+/* Üç seri ve uzun parti adları mobilde son yüzdeyi kesiyordu.
+   Renk anahtarı ve ad sağ sütunda hep görünür. */
+@container (max-width: 399px) {
+  .lineRead { column-gap: 8px; }
+  .readName { display: none; }
+}
+@media (max-width: 479px) { .linePlot, .lineEnds { height: max(44px, calc(var(--plot-h) * .86)); } }
 /* Büyüyen çizgi: kartın kalan boyu kadar uzar, `--plot-h` en az boy. */
 .line[data-grow] { flex: 1; }
 .line[data-grow] .lineBox { flex: 1; }

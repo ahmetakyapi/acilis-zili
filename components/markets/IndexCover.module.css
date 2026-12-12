@@ -140,6 +140,7 @@
 /* Kahramanın fiyatı sayfanın en büyük sayısı: "en büyük punto en anlamlı
    değere". */
 .price { color:var(--text-strong); font-size:44px; font-weight:700; line-height:1; letter-spacing:-.03em; }
+.price[data-quiet] { font-size:var(--text-lead); color:var(--text-muted); }
 .change { display:inline-flex; align-items:center; gap:10px; font-size:15px; font-weight:700; letter-spacing:-.01em; white-space:nowrap; }
 .pill { padding:3px 9px; font-size:14px; }
 .cover .range { display:grid; flex-basis:100%; grid-template-columns:auto auto minmax(0,1fr) auto; gap:10px; margin:2px 0 0; }
@@ -151,6 +152,20 @@
 .cover .hero .chart { flex:none; height:120px; min-height:0; margin:0; }
 .cover .hero .base { font-size:13px; }
 .cover .hero .tick { display:block; }
+/* İmleç sağ ve sol uçta da kendi kutusu içinde kalır. Yatay payı x
+   olan işaretin etiketi, kendi eninin x kadarı sola çekilir. Çizim
+   92 px'e indiğinde bile üst ve alt yarılar ayrı okunabilir. */
+.probe { position:absolute; inset:0; z-index:1; cursor:crosshair; touch-action:pan-y pinch-zoom; border-radius:var(--radius-sm); }
+.probe:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }
+.probeMarks { pointer-events:none; }
+.probeGuide { position:absolute; inset-block:0; width:1px; background:var(--primary); }
+.lastDot, .probeDot { position:absolute; width:10px; height:10px; border:2px solid var(--premium-surface); background:currentColor; border-radius:50%; translate:-50% -50%; }
+.probeDot { color:var(--primary); }
+.probeRead { position:absolute; top:0; display:flex; align-items:baseline; flex-wrap:wrap; gap:0 8px; width:max-content; max-width:100%; padding:5px 9px; font-size:var(--text-tiny); line-height:1.25; font-weight:600; color:var(--text-body); background:var(--premium-surface); border:1px solid var(--line); border-radius:var(--radius-sm); box-shadow:var(--shadow-floating); }
+.probeRead[data-bottom] { top:auto; bottom:0; }
+.probeRead b { font-size:var(--text-small); color:var(--text-strong); }
+/* Okunan seviye, sabit kapanış künyesiyle üst üste gelmez. */
+.probe:has(.probeMarks) ~ .base { visibility:hidden; }
 @media(max-width:767px) {
  /* Telefonda gün aralığının künye adı düşer (yer); okuma tek satır. */
  .rangeLabel { display:none; }

@@ -1,5 +1,6 @@
 "use client";
 
+import { PreferenceSwitch } from "./PreferenceSwitch";
 import { useState, useTransition } from "react";
 import { CheckCircle, EnvelopeSimple, WarningCircle } from "@phosphor-icons/react";
 import { resendEmailConfirmAction, setEmailPrefAction } from "@/app/actions/email-prefs";
@@ -74,33 +75,23 @@ export function EmailSettings({
           ["weekly", labels.weekly, labels.weeklyHint],
         ] as const
       ).map(([kind, title, hint], i) => (
-        <label
+        <PreferenceSwitch
           key={kind}
-          className={cn(
-            "flex min-h-11 cursor-pointer items-start gap-3 sm:min-h-0",
-            i > 0 && "border-t border-line-soft pt-3",
-          )}
-        >
-          <input
-            type="checkbox"
-            checked={prefs[kind]}
-            disabled={saving}
-            onChange={(event) => toggle(kind, event.target.checked)}
-            className="mt-0.5 size-4 shrink-0 accent-primary"
-          />
-          <span className="flex flex-col gap-0.5">
-            <span className="text-sm font-semibold text-strong">{title}</span>
-            <span className="text-small leading-relaxed text-muted">{hint}</span>
-          </span>
-        </label>
+          divided={i > 0}
+          title={title}
+          hint={hint}
+          checked={prefs[kind]}
+          disabled={saving}
+          onChange={(checked) => toggle(kind, checked)}
+        />
       ))}
 
       <div className="flex flex-col gap-2 border-t border-line-soft pt-3">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm">
           <span className="text-muted">{labels.address}</span>
-          <span className="flex min-w-0 items-center gap-1.5 truncate text-body">
+          <span className="flex min-w-0 max-w-full items-center gap-1.5 text-body">
             <EnvelopeSimple weight="duotone" size={16} className="shrink-0 text-muted" />
-            <span className="truncate">{email}</span>
+            <span className="[overflow-wrap:anywhere]">{email}</span>
           </span>
         </div>
         {anyOn && (

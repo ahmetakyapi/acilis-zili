@@ -7,6 +7,7 @@ import { TR_ZONE, formatInZone } from "@/lib/session-clock";
 import { EmptyState, Skeleton } from "@/components/ui/primitives";
 import { ScrollEdges } from "@/components/ui/ScrollEdges";
 import { AnchorLanding } from "@/components/admin/AnchorLanding";
+import tableStyles from "./AdminTable.module.css";
 import { TONED } from "@/components/admin/AdminVisuals";
 
 /**
@@ -1011,13 +1012,17 @@ export function AdminTable({
        arkasında kırpıyordu (Üyeler, ölçüldü). */
     <ScrollEdges
       fixedStart={stickyFirst}
-      className="scroll-x-hint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--line-focus)"
+      className={cn(tableStyles.frame, "scroll-x-hint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--line-focus)")}
       tabIndex={0}
       role="region"
       aria-label={label}
     >
       <table
+        role="table"
+        data-columns={head.length}
         className={cn(
+          tableStyles.table,
+          head.length >= 4 && tableStyles.records,
           "w-full border-collapse text-base",
           /* Sabit sütunun zemini panelin kendi zemini (`--premium-surface`,
              opak): altından kayan sayılar etiketin içinden okunmuyor ve
@@ -1027,13 +1032,17 @@ export function AdminTable({
             "[&_tr>*:first-child]:sticky [&_tr>*:first-child]:left-0 [&_tr>*:first-child]:z-[1] [&_tr>*:first-child]:bg-(--premium-surface) [&_tr>*:first-child]:pr-3",
           align === "top" && "[&_tbody_td]:align-top [&_tbody_th]:align-top",
         )}
-        style={{ minWidth }}
+        style={{
+          "--table-min": `${minWidth}px`,
+          ...Object.fromEntries(head.map((name, i) => [`--col-${i + 1}`, JSON.stringify(name)])),
+        } as React.CSSProperties}
       >
-        <thead>
-          <tr className="border-b border-line-strong text-left">
+        <thead role="rowgroup">
+          <tr role="row" className="border-b border-line-strong text-left">
             {head.map((cell, i) => (
               <th
                 key={cell}
+                role="columnheader"
                 scope="col"
                 /* Title Case künye, büyük harf değil — sayı kutularıyla aynı. */
                 className={cn(
@@ -1047,14 +1056,14 @@ export function AdminTable({
             ))}
           </tr>
         </thead>
-        <tbody>{children}</tbody>
+        <tbody role="rowgroup">{children}</tbody>
       </table>
     </ScrollEdges>
   );
 }
 
 export function AdminRow({ children }: { children: React.ReactNode }) {
-  return <tr className="border-b border-line last:border-0">{children}</tr>;
+  return <tr role="row" className="border-b border-line last:border-0">{children}</tr>;
 }
 
 export function AdminCell({
@@ -1089,6 +1098,7 @@ export function AdminCell({
   const Tag = rowHeader ? "th" : "td";
   return (
     <Tag
+      role={rowHeader ? "rowheader" : "cell"}
       scope={rowHeader ? "row" : undefined}
       className={cn(
         "py-3 pl-3 first:pl-0",

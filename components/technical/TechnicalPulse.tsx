@@ -1,3 +1,4 @@
+import { datedPrice } from "@/components/stock/quote-session";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import visuals from "@/components/motion/DirectoryVisuals.module.css";
 import { cardKey } from "@/lib/company-card-key";
@@ -135,7 +136,7 @@ export function TechnicalPulse({
               value: quote.price,
               changePct: quote.changePct,
               change: quote.change,
-              basis: liveLabel,
+              basis: quotes ? datedPrice(quote, quotes.status, locale, liveLabel) : liveLabel,
               live: liveLabel === t.technical.now || liveLabel === t.technical.nowRealtime,
             }
           : { value: fallback.price, changePct: fallback.changePct, basis: t.technical.atAnalysis },

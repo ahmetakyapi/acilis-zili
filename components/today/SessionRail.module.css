@@ -162,3 +162,24 @@
   .track, .now, .mark { animation:none; }
   .remaining { animation:none; }
 }
+
+/* 23/5. Tarama yalnız işlem yapılmayan zaman. Gece bandının iki ucu
+   ince ayraçla belirir, ön seans başı kesintisiz saat ekseninde kalır. */
+.band[data-band="overnight"] {
+  background:var(--primary-wash);
+  box-shadow:inset -2px 0 0 var(--premium-surface), inset 2px 0 0 var(--premium-surface);
+}
+.band[data-band="overnight"] .elapsed { opacity:.65; }
+.rail[data-extended] .bandLabel[data-kind="overnight"] { padding-left:4px; color:var(--primary-ink); }
+/* Yarım günde iki zil yalnızca 3,5 saat aralıklı. Adlar çentiğin
+   dışına doğru açılır, dar kapta öncelik zil saatlerindedir. */
+.rail[data-extended] .bellLabel:first-child { transform:translateX(-90%); }
+.rail[data-extended] .bellLabel:nth-child(2) { transform:translateX(-30%); }
+@container (width < 740px) {
+  .rail[data-extended] .bandLabel[data-kind="pre"] { display:none; }
+}
+@container (width < 570px) {
+  .rail[data-extended] .bandLabel { display:none; }
+  .rail[data-extended] .bellLabel:first-child { transform:translateX(-100%); }
+  .rail[data-extended] .bellLabel:nth-child(2) { transform:translateX(-60%); }
+}

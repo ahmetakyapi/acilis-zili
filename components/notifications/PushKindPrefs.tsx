@@ -1,9 +1,9 @@
 "use client";
 
+import { PreferenceSwitch } from "./PreferenceSwitch";
 import { useState, useTransition } from "react";
 import { WarningCircle } from "@phosphor-icons/react";
 import { setPushPrefAction } from "@/app/actions/notifications";
-import { cn } from "@/lib/utils";
 import type { Dictionary } from "@/lib/i18n";
 import type { PushKind, PushPrefs } from "@/lib/push-prefs-model";
 
@@ -64,26 +64,15 @@ export function PushKindPrefs({
         </p>
       )}
       {rows.map(([kind, title, hint], i) => (
-        <label
+        <PreferenceSwitch
           key={kind}
-          className={cn(
-            "flex min-h-11 items-start gap-3 sm:min-h-0",
-            locked ? "cursor-not-allowed opacity-60" : "cursor-pointer",
-            i > 0 && "border-t border-line-soft pt-3",
-          )}
-        >
-          <input
-            type="checkbox"
-            checked={prefs[kind]}
-            disabled={locked || saving}
-            onChange={(event) => toggle(kind, event.target.checked)}
-            className="mt-0.5 size-4 shrink-0 accent-primary"
-          />
-          <span className="flex flex-col gap-0.5">
-            <span className="text-sm font-semibold text-strong">{title}</span>
-            <span className="text-small leading-relaxed text-muted">{hint}</span>
-          </span>
-        </label>
+          divided={i > 0}
+          title={title}
+          hint={hint}
+          checked={prefs[kind]}
+          disabled={locked || saving}
+          onChange={(checked) => toggle(kind, checked)}
+        />
       ))}
     </fieldset>
   );

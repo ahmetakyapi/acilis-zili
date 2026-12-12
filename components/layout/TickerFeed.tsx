@@ -4,6 +4,9 @@ import {
   type TickerItem,
   type TickerSession,
 } from "./MarketTicker";
+import { phaseCaption } from "@/components/today/phase-caption";
+import { quoteBasis } from "@/lib/market-hours";
+import { indexMove } from "@/components/markets/index-series";
 import { getStatus } from "@/lib/data";
 import { getQuotes } from "@/lib/providers";
 import { getDailyMarketSeries as getSeries } from "@/lib/providers/daily-markets";
@@ -63,24 +66,36 @@ export async function TickerFeed() {
   if (quotes.ok) {
     for (const symbol of INDEX_STRIP) {
       const quote = quotes.data[symbol];
-      if (!quote) continue;
+      if (!quote || !Number.isFinite(quote.price) || quote.price <= 0) continue;
+      // Paketin en yeni işlemi tek başına her fonun seansını kanıtlamaz.
+      // Kartın son fiyatı korunur, eski yüzde alttaki şeritte yön çizmez.
+      const basis = quoteBasis(quote, status);
+      if (status.session === "closed" && basis === "lastClose") continue;
+      const changePct = indexMove({
+        basis,
+        changePct: quote.changePct,
+      }, Boolean(quotes.stale));
       indexItems.push({
         id: symbol,
         label: INDEX_LABEL[symbol] ?? symbol,
         value: formatPrice(quote.price, locale),
-        changePct: quote.changePct,
-        change: formatPercent(quote.changePct, locale),
+        changePct,
+        change: changePct === null ? null : formatPercent(changePct, locale),
       });
     }
   }
 
   const yieldItems: TickerItem[] = [];
+  const yieldDates = new Set<string>();
   TICKER_YIELDS.forEach((series, index) => {
     const result = yields[index];
     if (!result.ok || result.data.latestValue === null) return;
+    const last = result.data.observations.at(-1);
+    if (!last || !Number.isFinite(result.data.latestValue)) return;
+    yieldDates.add(formatEtDateCompact(last.date, locale));
     const latest = result.data.latestValue;
     const prev = result.data.prevValue;
-    const delta = prev !== null ? latest - prev : null;
+    const delta = prev !== null && Number.isFinite(prev) ? latest - prev : null;
     yieldItems.push({
       label: YIELD_LABEL[series.slug] ?? series.slug,
       /* Tahvil getirisi bir YÜZDE: işaretin yeri dile bağlı ve
@@ -112,12 +127,12 @@ export async function TickerFeed() {
          bültenin tarihini taşıyor ve o satırın karar kaydı gerekçeyi
          tam olarak böyle yazıyor ("pazartesi sabahı cuma bültenini anlık kur
          gibi göstermek"). Aynı kalıp endekslere de uygulandı. Veri taze
-         olduğunda künye hiç basılmıyor; endeks etiketleri kendi adlarını
-         zaten taşıyor. */
+         olduğunda ayrıca ad basılmıyor. Gece işlem görürken son
+         doğrulanmış paketin günü görünür, yüzde yeni geceye bağlanmaz. */
       caption:
         quotes.ok && quotes.stale
           ? staleMark(t.data.mayBeStale, quotes.fetchedAt, locale)
-          : undefined,
+          : status.session === "closed" ? formatEtDateCompact(status.sessionDate, locale) : undefined,
       items: indexItems,
       narrowSize: 2,
       wideSize: 4,
@@ -126,7 +141,7 @@ export async function TickerFeed() {
   if (yieldItems.length > 0) {
     groups.push({
       key: "yields",
-      caption: [locale === "tr" ? "ABD Tahvili" : "US Treasuries", ...new Set(yields.flatMap(result => result.ok ? [formatEtDateCompact(result.data.observations.at(-1)!.date, locale)] : []))].join(" · "),
+      caption: [locale === "tr" ? "ABD Tahvili" : "US Treasuries", ...yieldDates].join(" · "),
       items: yieldItems,
       narrowSize: yieldItems.length,
       wideSize: yieldItems.length,
@@ -181,22 +196,17 @@ export async function TickerFeed() {
      aynı `getStatus` (`cache()`, istek içinde tek okuma), yeni sağlayıcı
      çağrısı yok. Hedef an ve geçerlilik sınırı istemciye ISO olarak gidiyor;
      `nextTransition` geçince im kendini siler (bayat anlatı yazılmaz,
-     veri-ve-onbellek.md). Saat yazılmıyor, yalnız süre: TR/NY sırası
-     sorusu doğmuyor. */
+     veri-ve-onbellek.md). Ön ve ana seansta zile kalan süre, diğer
+     saatlerde gerçek bir sonraki geçiş ve okuyucunun saat dilimi. */
+  const phase = phaseCaption(status, t, locale);
   const session: TickerSession = {
-    kind: status.overnightOpen
-      ? "overnight"
-      : status.session === "regular"
-        ? "open"
-        : status.session === "pre-market"
-          ? "pre"
-          : status.session === "after-hours"
-            ? "after"
-            : status.holiday && !status.tradingToday
-              ? "holiday"
-              : status.isWeekend
-                ? "weekend"
-                : "closed",
+    kind: phase.kind === "regular" ? "open"
+      : phase.kind === "pre-market" ? "pre"
+      : phase.kind === "after-hours" ? "after"
+      : phase.kind !== "closed" ? phase.kind
+      : status.holiday && !status.tradingToday ? "holiday"
+      : status.isWeekend ? "weekend" : "closed",
+    nextText: phase.kind === "regular" || phase.kind === "pre-market" ? undefined : phase.detail,
     target: (status.isRegularOpen ? status.nextClose : status.nextOpen).toISOString(),
     toClose: status.isRegularOpen,
     validUntil: status.nextTransition.toISOString(),
@@ -210,6 +220,7 @@ export async function TickerFeed() {
         pre: t.market.preMarket,
         after: t.market.afterHours,
         overnight: t.market.overnight,
+        pause: t.market.pause,
         holiday: t.market.holiday,
         weekend: t.market.weekend,
         closed: t.market.closed,
@@ -219,7 +230,7 @@ export async function TickerFeed() {
       }}
       groups={groups}
       skipGroups={["indices"]}
-      labels={{ pause: t.nav.tickerPause, resume: t.nav.tickerResume, region: t.nav.tickerRegion }}
+      labels={{ next: t.nav.tickerNext, pause: t.nav.tickerPause, resume: t.nav.tickerResume, region: t.nav.tickerRegion }}
     />
   );
 }

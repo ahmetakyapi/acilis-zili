@@ -44,25 +44,51 @@ export function DrawGate() {
         observer.unobserve(entry.target);
       }
     });
+    // Sayaçtaki her rakam değişimi tüm sayfadaki çizimleri yeniden
+    // aratıyordu. Yalnız eklenen alt ağaçları tara. Tüm kutu okumaları
+    // öznitelikleri yazmadan önce biter, arada düzen hesabı tetiklenmez.
+    const pending = new Set<Element>();
     const scan = () => {
-      for (const node of document.querySelectorAll("[data-draw]")) {
-        if (seen.has(node)) continue;
+      const below: Element[] = [];
+      for (const node of pending) {
+        if (seen.has(node) || !node.isConnected) continue;
         seen.add(node);
-        if (node.getBoundingClientRect().top < window.innerHeight) continue;
+        if (node.getBoundingClientRect().top >= window.innerHeight) below.push(node);
+      }
+      pending.clear();
+      for (const node of below) {
         node.setAttribute("data-armed", "");
         observer.observe(node);
       }
     };
+    const collect = (root: Element) => {
+      if (root.matches("[data-draw]")) pending.add(root);
+      root.querySelectorAll("[data-draw]").forEach(node => pending.add(node));
+    };
     let frame = 0;
-    const schedule = () => {
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
+    collect(document.body);
+    scan();
+    const mutations = new MutationObserver(records => {
+      for (const record of records) {
+        for (const node of record.addedNodes) {
+          if (node instanceof Element) collect(node);
+        }
+        for (const node of record.removedNodes) {
+          if (!(node instanceof Element) || node.isConnected) continue;
+          // Filtre değişirken görünmeden kaldırılan çizimleri bırak.
+          const release = (item: Element) => {
+            observer.unobserve(item);
+            item.removeAttribute("data-armed");
+          };
+          if (node.matches("[data-draw][data-armed]")) release(node);
+          node.querySelectorAll("[data-draw][data-armed]").forEach(release);
+        }
+      }
+      if (pending.size && !frame) frame = requestAnimationFrame(() => {
         frame = 0;
         scan();
       });
-    };
-    scan();
-    const mutations = new MutationObserver(schedule);
+    });
     mutations.observe(document.body, { childList: true, subtree: true });
     return () => {
       mutations.disconnect();

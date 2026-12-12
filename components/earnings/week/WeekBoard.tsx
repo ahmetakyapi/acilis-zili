@@ -496,6 +496,7 @@ export function WeekPulse({
     peak > 0 && counts.filter((count) => count === peak).length === 1 ? counts.indexOf(peak) : -1;
   const bmo = days.reduce((sum, day) => sum + day.bmo.length, 0);
   const amc = days.reduce((sum, day) => sum + day.amc.length, 0);
+  const other = days.reduce((sum, day) => sum + day.other.length, 0);
   const scale = Math.max(1, peak);
 
   return (
@@ -511,7 +512,7 @@ export function WeekPulse({
         </p>
       </div>
 
-      <ol className={styles.pulseBars}>
+      <ol className={styles.pulseBars} data-draw>
         {days.map((day, index) => {
           const label = dayLabel(day.date, locale);
           const total = counts[index];
@@ -522,7 +523,7 @@ export function WeekPulse({
               data-peak={index === busiest || undefined}
               style={{ "--i": index } as CSSProperties}
             >
-              <span className={`figure ${styles.pulseCount}`}>{day.closed ? "" : total}</span>
+              <span aria-hidden className={`figure ${styles.pulseCount}`}>{day.closed ? "" : total}</span>
               <span className={styles.pulseColumn} aria-hidden>
                 <span
                   className={styles.pulseStack}
@@ -540,10 +541,21 @@ export function WeekPulse({
                 </span>
               </span>
               <span className={styles.pulseLabel}>
-                <span className="sr-only">
-                  {label.weekday}: {w.countCompanies.replace("{count}", String(total))}
-                </span>
-                <span aria-hidden>{label.short}</span>
+                {total > 0 && !day.closed ? (
+                  <a
+                    href={`#week-day-${day.date}`}
+                    aria-label={`${label.weekday} · ${w.countCompanies.replace("{count}", String(total))}`}
+                  >
+                    {label.short}
+                  </a>
+                ) : (
+                  <>
+                    <span className="sr-only">
+                      {label.weekday} · {day.closed ? w.marketClosed : w.countCompanies.replace("{count}", "0")}
+                    </span>
+                    <span aria-hidden>{label.short}</span>
+                  </>
+                )}
               </span>
             </li>
           );
@@ -565,6 +577,15 @@ export function WeekPulse({
           </dt>
           <dd className="figure">{amc}</dd>
         </div>
+        {other > 0 && (
+          <div>
+            <dt>
+              <span className={styles.keyOther} aria-hidden />
+              {w.otherTime}
+            </dt>
+            <dd className="figure">{other}</dd>
+          </div>
+        )}
         {busiest >= 0 && (
           <div>
             <dt>{w.statBusiest}</dt>

@@ -22,6 +22,7 @@ import {
   cn,
   directionOf,
   directionText,
+  formatEtDateCompact,
   formatEtDateMedium,
   formatPercent,
   formatPercentPlain,
@@ -72,6 +73,7 @@ export type BoardRow = {
   quote: Quote | undefined;
   /** 1G bu seansa ait değilse true — yüzde son kapanışı anlatıyor. */
   lastClose: boolean;
+  stale?: boolean;
   returns: PeriodReturns;
   /** YBB çizgisi — aynı günlük barlardan, yüzdeyle aynı taban (`ytdSeries`). */
   trend: ReturnType<typeof ytdSeries>;
@@ -96,6 +98,19 @@ function valueOf(row: BoardRow, key: ColumnKey): number | null {
   }
 }
 
+/* Saat imli eski değişim satırda okunabilir. Farklı bir günün uç
+   değeri güncel satırların rengini, ölçeğini ve sırasını etkilemez. */
+function comparable(row: BoardRow, key: ColumnKey): number | null {
+  return key === "g1" && (row.lastClose || row.stale) ? null : valueOf(row, key);
+}
+
+function basisKey(rows: BoardRow[], t: Dictionary) {
+  return [
+    rows.some((row) => row.lastClose) && t.market.lastClose,
+    rows.some((row) => !row.lastClose && row.stale) && t.market.lastPrice,
+  ].filter(Boolean).join(" · ");
+}
+
 async function loadRows(
   entries: readonly { symbol: string; nameTr: string; nameEn: string }[],
   locale: Locale,
@@ -109,6 +124,7 @@ async function loadRows(
       name: locale === "tr" ? entry.nameTr : entry.nameEn,
       quote,
       lastClose: quote ? quoteBasis(quote, status) === "lastClose" : false,
+      stale: Boolean(quote && quotes.ok && quotes.stale),
       returns: periodReturns(bars[entry.symbol] ?? []),
       trend: ytdSeries(bars[entry.symbol] ?? []),
     };
@@ -122,7 +138,12 @@ async function loadRows(
     (latest, row) => (row.returns.lastDate && (!latest || row.returns.lastDate > latest) ? row.returns.lastDate : latest),
     null,
   );
-  return { rows, quotes, lastDate };
+  /* Gece, ara ve hafta sonu 1G sütununun günü son barın günüyle
+     örtüşmeyebilir. İşlemle doğrulanmış bir satır varsa ayrı belirt. */
+  const quoteDay = status.session === "closed" && rows.some((row) => row.quote && !row.lastClose)
+    ? status.sessionDate
+    : null;
+  return { rows, quotes, lastDate, quoteDay };
 }
 
 /** Sütun başına ölçek: o sütunun en büyük mutlak değeri. */
@@ -130,7 +151,7 @@ function peaks(rows: BoardRow[], keys: readonly ColumnKey[]) {
   return Object.fromEntries(
     keys.map((key) => [
       key,
-      Math.max(...rows.map((row) => Math.abs(valueOf(row, key) ?? 0)), Number.EPSILON),
+      Math.max(...rows.map((row) => Math.abs(comparable(row, key) ?? 0)), Number.EPSILON),
     ]),
   ) as Record<ColumnKey, number>;
 }
@@ -187,7 +208,7 @@ function ReturnCell({
           en büyük İKİNCİSİNİN yuvarlak tavanı (`robustPeak` +
           `heatCeiling`); aşan satır kola dayanıp ucunda kesik taşır, tavan
           panelde yazılı ("Tam Çubuk"). */}
-      {value !== null && <ZeroBar value={value} span={peak} className={styles.returnLane} />}
+      {value !== null && !lastClose && <ZeroBar value={value} span={peak} className={styles.returnLane} />}
     </td>
   );
 }
@@ -352,8 +373,8 @@ export async function SectorPerformance({
   hrefFor: (params: { sektor: SectorSort; sektorYon: SortDir }) => string;
 }) {
   const status = await getStatus();
-  const { rows, quotes, lastDate } = await loadRows(SECTOR_ETFS, locale, status);
-  return <SectorPerformanceView locale={locale} t={t} sort={sort} dir={dir} hrefFor={hrefFor} rows={rows} quotes={quotes} lastDate={lastDate} />;
+  const board = await loadRows(SECTOR_ETFS, locale, status);
+  return <SectorPerformanceView locale={locale} t={t} sort={sort} dir={dir} hrefFor={hrefFor} {...board} />;
 }
 
 /** Saf görünüm — yükleyiciden ayrı, sahte veriyle ölçülebilsin (`olcum`). */
@@ -366,6 +387,7 @@ export function SectorPerformanceView({
   rows,
   quotes,
   lastDate,
+  quoteDay,
 }: {
   locale: Locale;
   t: Dictionary;
@@ -375,6 +397,7 @@ export function SectorPerformanceView({
   rows: BoardRow[];
   quotes: BoardQuotes;
   lastDate: string | null;
+  quoteDay?: string | null;
 }) {
   const x = t.marketExtras;
   const hasData = rows.some((row) => row.quote || row.returns.lastDate);
@@ -394,8 +417,8 @@ export function SectorPerformanceView({
       const cmp = a.name.localeCompare(b.name, locale === "tr" ? "tr" : "en");
       return dir === "asc" ? cmp : -cmp;
     }
-    const va = valueOf(a, sort);
-    const vb = valueOf(b, sort);
+    const va = comparable(a, sort);
+    const vb = comparable(b, sort);
     if (va === null) return vb === null ? 0 : 1;
     if (vb === null) return -1;
     return dir === "asc" ? va - vb : vb - va;
@@ -443,7 +466,8 @@ export function SectorPerformanceView({
       </Link>
     </th>
   );
-  const anyLastClose = rows.some((row) => row.lastClose);
+  const basis = basisKey(rows, t);
+  const scales = SECTOR_COLUMNS.filter((key) => rows.some((row) => comparable(row, key) !== null));
 
   return (
     <Panel id="sektor-performansi" className={styles.board}>
@@ -451,7 +475,7 @@ export function SectorPerformanceView({
           sonradan akıp kısaldığı için iniş sayfa oturana kadar tutuluyor
           (gerekçe ve ölçüm AnchorSettle'da). */}
       <AnchorSettle id="sektor-performansi" />
-      <PanelHeader title={x.sectorsTitle} meta={x.sectorsMeta} />
+      <PanelHeader title={x.sectorsTitle} meta={quoteDay ? `${x.sectorsMeta} · ${x.colDay} ${formatEtDateCompact(quoteDay, locale)}` : x.sectorsMeta} />
       {!hasData ? (
         <EmptyState compact title={t.common.noData} hint={t.common.noDataHint} />
       ) : (
@@ -476,14 +500,14 @@ export function SectorPerformanceView({
                 ))}
                 <span>{v.heatLegendUp}</span>
               </p>
-              <p className={cn("numeral", styles.heatScale)}>
+              {scales.length > 0 && <p className={cn("numeral", styles.heatScale)}>
                 <span>{v.heatScale}</span>{" "}
-                {SECTOR_COLUMNS.map((key) => `${labels[key].short} ±${formatPercentPlain(peak[key], locale, 0)}`).join(" · ")}
-              </p>
-              {anyLastClose && (
+                {scales.map((key) => `${labels[key].short} ±${formatPercentPlain(peak[key], locale, 0)}`).join(" · ")}
+              </p>}
+              {basis && (
                 <p className={styles.basisKey}>
                   <ClockCounterClockwise size={12} weight="bold" aria-hidden />
-                  {t.market.lastClose}
+                  {basis}
                 </p>
               )}
             </div>
@@ -524,8 +548,8 @@ export function SectorPerformanceView({
                         value={valueOf(row, key)}
                         peak={peak[key]}
                         locale={locale}
-                        lastClose={key === "g1" && row.lastClose}
-                        lastCloseLabel={t.market.lastClose}
+                        lastClose={key === "g1" && (row.lastClose || row.stale)}
+                        lastCloseLabel={row.lastClose ? t.market.lastClose : t.market.lastPrice}
                         phoneHidden={!phoneCols.includes(key)}
                       />
                     ))}
@@ -574,7 +598,7 @@ export async function CommodityBoard({ locale, t }: { locale: Locale; t: Diction
   return <CommodityBoardView locale={locale} t={t} commodities={commodities} crypto={crypto} />;
 }
 
-type BoardGroup = { rows: BoardRow[]; quotes: BoardQuotes; lastDate: string | null };
+type BoardGroup = { rows: BoardRow[]; quotes: BoardQuotes; lastDate: string | null; quoteDay?: string | null };
 
 /** Saf görünüm — yükleyiciden ayrı, sahte veriyle ölçülebilsin (`olcum`). */
 export function CommodityBoardView({
@@ -590,6 +614,9 @@ export function CommodityBoardView({
 }) {
   const x = t.marketExtras;
   const all = [...commodities.rows, ...crypto.rows];
+  const quoteDay = commodities.quoteDay ?? crypto.quoteDay;
+  const basis = basisKey(all, t);
+  const scales = COMMODITY_COLUMNS.filter((key) => all.some((row) => comparable(row, key) !== null));
   const hasData = all.some((row) => row.quote || row.returns.lastDate);
   /* Ölçek İKİ GRUBUN TOPLAMINDAN: kripto fonları emtianın birkaç katı
      oynuyor ve grup başına ölçek, IBIT'in %6'sını GLD'nin %1'iyle aynı
@@ -597,7 +624,7 @@ export function CommodityBoardView({
      14 Kasım: sütunun en büyüğü değil en büyük İKİNCİSİNİN yuvarlak tavanı
      (gerekçe `ReturnCell`). */
   const peak = Object.fromEntries(
-    COMMODITY_COLUMNS.map((key) => [key, heatCeiling(Math.max(robustPeak(all.map((row) => valueOf(row, key))), Number.EPSILON))]),
+    COMMODITY_COLUMNS.map((key) => [key, heatCeiling(Math.max(robustPeak(all.map((row) => comparable(row, key))), Number.EPSILON))]),
   ) as Record<ColumnKey, number>;
   const labels: Record<ColumnKey, { short: string; long: string }> = {
     g1: { short: x.colDay, long: x.colDayLong },
@@ -641,8 +668,8 @@ export function CommodityBoardView({
               value={valueOf(row, key)}
               peak={peak[key]}
               locale={locale}
-              lastClose={key === "g1" && row.lastClose}
-              lastCloseLabel={t.market.lastClose}
+              lastClose={key === "g1" && (row.lastClose || row.stale)}
+              lastCloseLabel={row.lastClose ? t.market.lastClose : t.market.lastPrice}
               phoneHidden={!PHONE_COMMODITY_COLUMNS.includes(key)}
             />
           ))}
@@ -672,7 +699,7 @@ export function CommodityBoardView({
 
   return (
     <Panel id="emtia" className={styles.board}>
-      <PanelHeader title={x.commoditiesTitle} meta={x.commoditiesMeta} />
+      <PanelHeader title={x.commoditiesTitle} meta={quoteDay ? `${x.commoditiesMeta} · ${x.colDay} ${formatEtDateCompact(quoteDay, locale)}` : x.commoditiesMeta} />
       {!hasData ? (
         <EmptyState compact title={t.common.noData} hint={t.common.noDataHint} />
       ) : (
@@ -707,15 +734,15 @@ export function CommodityBoardView({
               çizimi okumak için gereken iki şey. Yöntem paragrafları
               katlı (gerekçe sektör panosunda, "YÖNTEM KATLI"). */}
           <div className={styles.scaleKey}>
-            <p className={cn("numeral", styles.heatScale)}>
+            {scales.length > 0 && <p className={cn("numeral", styles.heatScale)}>
               <span>{x.barScale}</span>{" "}
-              {COMMODITY_COLUMNS.map((key) => `${labels[key].short} ±${formatPercentPlain(peak[key], locale, 0)}`).join(" · ")}
-              {all.some((row) => COMMODITY_COLUMNS.some((key) => Math.abs(valueOf(row, key) ?? 0) > peak[key])) && ` · ${x.barOver}`}
-            </p>
-            {all.some((row) => row.lastClose) && (
+              {scales.map((key) => `${labels[key].short} ±${formatPercentPlain(peak[key], locale, 0)}`).join(" · ")}
+              {all.some((row) => COMMODITY_COLUMNS.some((key) => Math.abs(comparable(row, key) ?? 0) > peak[key])) && ` · ${x.barOver}`}
+            </p>}
+            {basis && (
               <p className={styles.basisKey}>
                 <ClockCounterClockwise size={12} weight="bold" aria-hidden />
-                {t.market.lastClose}
+                {basis}
               </p>
             )}
           </div>

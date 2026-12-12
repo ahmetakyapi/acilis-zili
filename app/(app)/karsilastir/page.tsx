@@ -34,6 +34,8 @@ import { getChartBarsMulti, getQuotes } from "@/lib/providers";
 import { getKeyMetrics } from "@/lib/providers/finnhub";
 import { isEvdsConfigured } from "@/lib/providers/evds";
 import { CURRENCY_MODES, isCurrencyMode, type CurrencyMode } from "@/lib/fx";
+import { feedNotice } from "@/components/stock/quote-session";
+import { sessionQuote } from "@/lib/technical";
 import { getI18n } from "@/lib/i18n";
 import { industryLabel, sectorLabel } from "@/lib/sectors";
 import {
@@ -52,6 +54,7 @@ import {
   directionOf,
   directionText,
   formatMoneyCompact,
+  formatEtDateCompact,
   formatPercent,
   formatPercentPlain,
   formatPrice,
@@ -327,6 +330,7 @@ export async function CompareBoard({
 }) {
   const { locale, t } = await getI18n();
   const status = await getStatus();
+  const notice = feedNotice(status, locale, t);
 
   const [quotesResult, names, barsBySymbol, ...metricResults] =
     await Promise.all([
@@ -336,7 +340,13 @@ export async function CompareBoard({
       ...symbols.map((symbol) => getKeyMetrics(symbol)),
     ]);
 
-  const quotes = quotesResult.ok ? quotesResult.data : {};
+  // Bir pakette farklı günlerin işlemleri olabilir. Son fiyat kalır,
+  // başka seansın yüzdesi ve hacmi bugünkü değerlerle yarışmaz.
+  const quotes = quotesResult.ok
+    ? Object.fromEntries(Object.entries(quotesResult.data).map(([symbol, quote]) =>
+        [symbol, sessionQuote(quote, status)!] as const,
+      ))
+    : {};
 
   /* AÇILIŞ ARALIĞININ SERİLERİ SUNUCUDAN. Bunlar olmadan zincir "HTML → JS
      indir → hidrasyon → fetch → çizim" diye işlerdi ve sayfanın en büyük
@@ -374,7 +384,9 @@ export async function CompareBoard({
       ]),
     ) as CompareLabels["rangeAnnounce"],
     selected: t.compare.selected,
-    dayShort: t.compare.dayShort,
+    dayShort: status.session === "closed" || status.sessionDate !== status.etDate
+      ? formatEtDateCompact(status.sessionDate, locale)
+      : t.compare.dayShort,
     periodColumn: t.compare.periodColumn,
     remove: t.compare.remove,
     partialPeriod: t.compare.partialPeriod,
@@ -488,7 +500,7 @@ export async function CompareBoard({
       signal: true,
       value: (i) => {
         const quote = quotes[symbols[i]];
-        if (!quote) return NO_VALUE;
+        if (quote?.changePct == null) return NO_VALUE;
         return (
           <span
             className={cn(
@@ -803,6 +815,7 @@ export async function CompareBoard({
       />
 
       {lead}
+      {notice && <p className="text-small text-muted">{notice}</p>}
 
       {/* Adresten düşen semboller SÖYLENİYOR: paylaşılan bir bağlantıda
           beşinci sembol sessizce yok oluyordu. */}

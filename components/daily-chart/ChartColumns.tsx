@@ -3,6 +3,7 @@ import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { ButtonLink } from "@/components/ui/primitives";
 import type { DailyChartLabels } from "@/lib/i18n/dictionaries/daily-chart";
+import { barDomain } from "@/components/article/bar-scale";
 import { formatPercent } from "@/lib/utils";
 import type { ThumbRow } from "./ChartThumb";
 import styles from "./ChartColumns.module.css";
@@ -64,9 +65,7 @@ export function ChartColumns({
   renderMark: (item: ThumbRow) => ReactNode;
 }) {
   const values = all.map((item) => item.value ?? 0);
-  const maxUp = Math.max(0, ...values);
-  const maxDown = Math.max(0, ...values.map((value) => -value));
-  const span = maxUp + maxDown || 1;
+  const { maxUp, maxDown, span } = barDomain(values);
   /* Sıfırın çizimdeki yeri (tepeden pay): artının payı kadar aşağıda. */
   const zero = maxUp / span;
   const subject = columns.find((item) => item.subject);

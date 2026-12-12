@@ -104,7 +104,7 @@ export function PanelHeader({
            mürekkebe çevirmek denendi ve aynı gün geri alındı: 24 Eylül'de
            sahibi "başlıkların hepsi mavi degrade tonumuzda olsun" demişti
            ve tur yerleşik kararı geri almaz (`gorsel-tur` § 2). */
-        <h2 className="display-ink display-ink-tight w-fit text-lead font-bold tracking-[-0.015em]">
+        <h2 className="display-ink display-ink-tight w-fit min-w-0 text-balance wrap-anywhere text-lead font-bold tracking-[-0.015em]">
           {title}
         </h2>
       )}
@@ -311,14 +311,16 @@ export function ChangePill({
   size?: "sm" | "md";
   className?: string;
 }) {
-  const direction = directionOf(changePct);
+  const label = Number.isFinite(changePct) ? formatPercent(changePct, locale) : NO_VALUE;
+  // Görünen değer sıfıra yuvarlanınca renk ve ok da nötrleşir.
+  const direction = /[1-9]/.test(label) ? directionOf(changePct) : "flat";
 
   return (
     <span
       className={cn(
         /* TEK ÖLÇÜ (10 Kasım, tutarlılık denetimi): değişim hapı ekranlarda
            600/700 ağırlık ve 6/8 dolguyla dört ayrı biçimdeydi. */
-        "numeral inline-flex items-center gap-1 rounded-full font-bold",
+        "numeral inline-flex items-center gap-1 whitespace-nowrap rounded-full font-bold",
         directionWash(direction),
         size === "sm" ? "px-2 py-0.5 text-tiny" : "px-2 py-0.5 text-xs",
         className,
@@ -332,7 +334,7 @@ export function ChangePill({
           {direction === "up" ? "▲" : "▼"}
         </span>
       )}
-      {formatPercent(changePct, locale)}
+      {label}
     </span>
   );
 }
@@ -962,7 +964,7 @@ const BUTTON_VARIANTS = {
      zemine iner. Gölge ışıma değil — kenardan içeri çekilmiş, 8 pikseli
      geçmiyor. */
   primary:
-    "bg-primary text-on-primary shadow-(--shadow-button) hover:bg-primary-hover active:shadow-(--shadow-raised)",
+    "button-primary bg-primary text-on-primary shadow-(--shadow-button) hover:bg-primary-hover active:shadow-(--shadow-raised)",
   ghost:
     "border border-line bg-surface text-body hover:border-line-strong hover:text-strong",
   quiet: "text-body hover:bg-surface-elevated hover:text-strong",

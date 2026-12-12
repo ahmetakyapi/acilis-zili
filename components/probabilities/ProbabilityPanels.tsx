@@ -11,7 +11,6 @@ import {
   eventProbabilities,
   FED_MOVES,
   FIRST_POLLS_CLOSE_ET,
-  fedSides,
   historyLine,
   ladderMedian,
   liquidityOf,
@@ -98,17 +97,15 @@ function lineRows(
       values: Object.fromEntries(groups.map((g) => [g.key, g.keys.reduce((sum, key) => sum + (now[key] ?? 0), 0)])),
     });
   }
-  return rows;
-}
-
-/** Çizginin uç künyeleri: son satırın payları (toplamı 100, büyük sayıyla aynı kural). */
-function endTexts(rows: LineRow[], keys: readonly string[], locale: Locale): Record<string, string> | undefined {
-  const last = rows.at(-1);
-  if (!last) return undefined;
-  const values = keys.map((key) => last.values[key] ?? 0);
-  /* Tek seride tümleyen (Hayır) pay hesabına girer, künyeye girmez. */
-  const shares = keys.length === 1 ? percentShares([values[0], 1 - values[0]]) : percentShares(values);
-  return Object.fromEntries(keys.map((key, i) => [key, shareText(shares[i], locale, values[i])]));
+  /* Her gün için payların toplamı 100 olsun. Serileri tek tek yuvarlamak
+     aynı günün ucunda ve imleçte iki farklı yüzdeye yol açıyordu. */
+  return rows.map((row) => {
+    const values = groups.map((group) => row.values[group.key]);
+    /* Tek seride tümleyen (Hayır) pay hesabına girer, künyeye girmez. */
+    const shares = values.length === 1 ? percentShares([values[0], 1 - values[0]]) : percentShares(values);
+    const texts = Object.fromEntries(groups.map(({ key }, i) => [key, shareText(shares[i], locale, values[i])]));
+    return { ...row, texts };
+  });
 }
 
 /* Kartların çizgi yükseklikleri (piksel). Kartlar ilk ekrana sığsın diye
@@ -172,7 +169,6 @@ export function FedPanel({
     locale,
     snapshot.takenAt,
   );
-  const sides = fedSides(probs);
   const series: LineSeries[] = FED_SIDES.map((side) => ({ key: side, label: p.fedSides[side], tone: side }));
   /* Çip kısa adla (−25), imleçte ve çubuğun aria'sında tam adla. */
   const segments = FED_MOVES.map((move) => ({ key: move, label: p.fedChip[move], title: p.fedOutcomes[move], p: probs[move] ?? 0 }));
@@ -198,13 +194,11 @@ export function FedPanel({
           <ProbabilityLine
             series={series}
             rows={rows}
-            endText={endTexts(rows, FED_SIDES, locale)}
-            percent={locale}
             midLabel={p.mid}
             hint={p.lineHint}
             height={LINE_H.main}
             grow
-            ariaLabel={`${p.fedLineLabel}: ${FED_SIDES.map((side) => `${p.fedSides[side]} ${pct(sides[side], locale)}`).join(", ")}`}
+            ariaLabel={p.fedLineLabel}
           />
         )}
 
@@ -360,7 +354,7 @@ function Chamber({
   const rows = lineRows(event, PARTIES.map((party) => ({ key: party, keys: [party] })), locale, takenAt);
   const segments = PARTIES.map((party) => ({ key: party, label: p.parties[party], p: probs[party] ?? 0 }));
   const shares = shareMap(segments);
-  const list = segments.map((s) => `${s.label} ${shareText(shares[s.key], locale)}`).join(", ");
+  const list = segments.map((s) => `${s.label} ${shareText(shares[s.key], locale, s.p)}`).join(", ");
   return (
     <section className={styles.chamber} aria-label={name}>
       <div className={styles.chamberHead}>
@@ -369,7 +363,7 @@ function Chamber({
           {segments.map((s) => (
             <span key={s.key} data-tone={s.key} data-trail={s.key !== top.key || undefined}>
               <i />
-              <b className="numeral">{shareText(shares[s.key], locale)}</b>
+              <b className="numeral">{shareText(shares[s.key], locale, s.p)}</b>
             </span>
           ))}
         </span>
@@ -387,12 +381,10 @@ function Chamber({
         <ProbabilityLine
           series={PARTIES.map((party) => ({ key: party, label: p.parties[party], tone: party }))}
           rows={rows}
-          endText={endTexts(rows, PARTIES, locale)}
-          percent={locale}
           midLabel={p.mid}
           hint={p.lineHint}
           height={LINE_H.chamber}
-          ariaLabel={`${p.chamberLineLabel.replace("{chamber}", name)}: ${list}`}
+          ariaLabel={p.chamberLineLabel.replace("{chamber}", name)}
         />
       )}
       {liquidityOf(event) === "thin" && <span className={styles.thin}>{p.thin}</span>}
@@ -474,17 +466,15 @@ export function RecessionPanel({ snapshot, locale, t }: { snapshot: ProbabilityS
           <ProbabilityLine
             series={[{ key: "yes", label: p.yes, tone: "yes" }]}
             rows={rows}
-            endText={endTexts(rows, ["yes"], locale)}
-            percent={locale}
             midLabel={p.mid}
             hint={p.lineHint}
             height={LINE_H.recession}
             grow
-            ariaLabel={`${p.recessionLineLabel}: ${pct(probs.yes, locale)}`}
+            ariaLabel={p.recessionLineLabel}
           />
         )}
         <RecessionHistory
-          share={shareText(shares.yes, locale)}
+          share={shareText(shares.yes, locale, probs.yes)}
           nowMonth={etOf(snapshot.takenAt).date.slice(0, 7)}
           locale={locale}
           labels={{

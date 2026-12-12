@@ -1,5 +1,6 @@
 import styles from "@/components/today/TodayExperience.module.css";
 import { IndexLive } from "@/components/today/IndexLive";
+import { fundSessionLabels } from "@/components/markets/fund-session";
 import { loadIndexFeed, sessionDomain } from "@/components/today/index-feed";
 import { DataError, Panel, Skeleton } from "@/components/ui/primitives";
 import { getStatus } from "@/lib/data";
@@ -42,7 +43,7 @@ export async function IndexStrip({ locale, t, heading, headingNote }: { locale: 
   if (!feed.ok) {
     return (
       <>
-        {heading && <div className={styles.indexHeading}>{heading}<span>{headingNote}</span></div>}
+        {heading && <div className={styles.indexHeading}><div>{heading}<span>{headingNote}</span></div></div>}
         <Panel>
           <DataError message={t.data.failed} hint={t.data.failedHint} />
         </Panel>
@@ -93,6 +94,7 @@ export async function IndexStrip({ locale, t, heading, headingNote }: { locale: 
 
   return (
     <IndexLive
+      key={domain[0]}
       heading={heading}
       headingNote={headingNote}
       symbols={INDEX_STRIP}
@@ -105,10 +107,10 @@ export async function IndexStrip({ locale, t, heading, headingNote }: { locale: 
       session={status.session}
       locale={locale}
       labels={{
+        cards: t.today.indexCards,
+        compare: t.today.indexCompare,
         noData: t.common.noData,
-        preMarket: t.market.preMarket,
-        afterHours: t.market.afterHours,
-        lastClose: t.market.lastClose,
+        basis: fundSessionLabels(status, locale, t),
         week: t.today.indexWeek,
         data: t.data,
       }}

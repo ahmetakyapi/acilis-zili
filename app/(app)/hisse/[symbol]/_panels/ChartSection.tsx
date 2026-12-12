@@ -3,7 +3,8 @@ import { chartLabels } from "@/lib/chart-labels";
 import { getStatus, getHolidays } from "@/lib/data";
 import { type Dictionary, type Locale } from "@/lib/i18n";
 import { getChartBars, getQuote } from "@/lib/providers";
-import { closeMinutesFor, etParts } from "@/lib/market-hours";
+import { chartReference } from "@/components/stock/quote-session";
+import { addEtDays, closeMinutesFor, etParts, isSessionTrade } from "@/lib/market-hours";
 
 /* ==========================================================================
    Grafik — yön rengi günün değişiminden gelir
@@ -48,7 +49,11 @@ export async function ChartSection({
      Barlar zaten burada, dolayısıyla çizilecek gün de biliniyor. */
   const grafikGunu = bars.ok && bars.data.length > 0
     ? etParts(new Date(bars.data[0].time * 1000)).dateStr
-    : status.etDate;
+    : status.sessionDate;
+  // Açılışta 1G hâlâ önceki günün son barını taşıyabilir. İlk yeni
+  // barda yarım gün ve ertesi gece denetimini de yeni güne geçir.
+  const days = new Set([grafikGunu, addEtDays(grafikGunu, 1), status.sessionDate, addEtDays(status.sessionDate, 1)]);
+  const sameSession = result.ok && isSessionTrade(result.data.tradedAt, status);
 
   return (
     <PriceChartLazy
@@ -57,14 +62,16 @@ export async function ChartSection({
       locale={locale}
       labels={chartLabels(t)}
       closeMinutes={closeMinutesFor(grafikGunu, holidays)}
+      sessionDay={status.session === "closed" ? null : status.sessionDate}
+      chartHolidays={holidays.filter(({ date }) => days.has(date))}
       /* Uç ancak çizilen gün BUGÜNÜN seansıysa ve seans açıksa atıyor
          (gerekçe PriceChart → "SERİNİN UCU ATIYOR"). */
-      live={status.session !== "closed" && grafikGunu === status.sessionDate}
+      live={status.session !== "closed" && grafikGunu === status.sessionDate && sameSession && result.ok && !result.stale && bars.ok && !bars.stale}
       quote={
         result.ok
           ? {
               price: result.data.price,
-              changePct: result.data.changePct,
+              changePct: sameSession ? result.data.changePct : null,
               /* İŞLEM ANI DA GİDİYOR. Okuma satırı 1G'nin SON noktasında
                  başlıktaki fiyatı yazıyor (gerekçesi `PriceChart` içinde) ama
                  bunu ancak kotasyon son bardan yeniyse yapmalı; ölçü bu
@@ -77,7 +84,7 @@ export async function ChartSection({
         bars.ok
           ? {
               bars: bars.data,
-              prevClose: result.ok ? result.data.prevClose : null,
+              prevClose: chartReference(result.ok ? result.data : null, grafikGunu, status),
             }
           : null
       }

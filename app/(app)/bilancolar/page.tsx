@@ -3,7 +3,7 @@ import { QueryTransition } from "@/components/layout/QueryTransition";
 import { redirect } from "next/navigation";
 import { GuideHint } from "@/components/article/GuideHint";
 import { auth } from "@/auth";
-import { EmptyState, Panel, Segment, SegmentItem } from "@/components/ui/primitives";
+import { DataError, EmptyState, Panel, PanelHeader, Segment, SegmentItem } from "@/components/ui/primitives";
 import { DirectoryHeader } from "@/components/motion/DirectoryHeader";
 import { MotionExperience, ScrollProgress } from "@/components/motion/PremiumMotion";
 import { EarningsActivity } from "@/components/earnings/EarningsActivity";
@@ -17,7 +17,7 @@ import { RecentAnalysesStrip } from "@/components/earnings/RecentAnalysesStrip";
 import {
   getAnalyses,
   getAnalysisBadges,
-  getEarningsBetween,
+  getEarningsBetweenResult,
   getHolidays,
   getSymbolNames,
   getUserSymbols,
@@ -27,6 +27,7 @@ import { currentWeekStart, parseWeekParam } from "@/lib/earnings-week";
 import { HORIZON_NAV_WEEKS } from "@/lib/earnings-horizon";
 import { getEarningsWeek } from "@/lib/earnings-week-data";
 import { addEtDays, todayEt } from "@/lib/market-hours";
+import { displayZone, zoneDateKey } from "@/lib/session-clock";
 import { getI18n } from "@/lib/i18n";
 
 import { pageMetadata } from "@/lib/page-meta";
@@ -90,7 +91,10 @@ export default async function EarningsPage(props: PageProps<"/bilancolar">) {
 
   // İki bağımsız okuma tek turda (28 Kasım, performans denetimi).
   const [{ locale, t }, session] = await Promise.all([getI18n(), auth()]);
-  const today = todayEt();
+  // Sorgu işlem günüyle, Bugün ve Yarın rozetleri okurun günüyle.
+  const now = new Date();
+  const today = todayEt(now);
+  const readerToday = zoneDateKey(now, displayZone(locale));
   /* UFKUN HAFTASI ADRESTEN (8 Kasım, sahibinin isteği: "hafta hafta
      gezebilelim"). `?hafta=` Haftalık sekmeyle aynı parametre ve aynı
      ayrıştırıcı; sınır dışındaki tarih (`HORIZON_NAV_WEEKS`) varsayılana
@@ -124,8 +128,8 @@ export default async function EarningsPage(props: PageProps<"/bilancolar">) {
      turunu bu dalda koşuyor; sayfanın kritik yolu (takvim → adlar) da iki
      tur, yani ufuk ilk baytı geciktirmiyor. Karne sağlayıcıdan ve
      beklenmiyor (`EarningsHorizon` → `loadHorizonKarne`). */
-  const [rows, userSymbols, badges, recent, voteBoard, holidays, week] = await Promise.all([
-    getEarningsBetween(today, rangeEnd),
+  const [calendar, userSymbols, badges, recent, voteBoard, holidays, week] = await Promise.all([
+    getEarningsBetweenResult(today, rangeEnd),
     userId ? getUserSymbols(userId) : Promise.resolve([]),
     getAnalysisBadges(null, locale, { from: today, to: rangeEnd }),
     getAnalyses(locale, { limit: RECENT_ANALYSES }),
@@ -137,13 +141,19 @@ export default async function EarningsPage(props: PageProps<"/bilancolar">) {
     getEarningsWeek(horizonMonday, locale),
   ]);
 
+  const rows = calendar.ok ? calendar.rows : [];
   const meta = await getSymbolNames([
     ...rows.map((r) => r.symbol),
     ...recent.map((r) => r.symbol),
   ]);
 
-  const rangeHref = (key: RangeKey) =>
-    key === "ay" ? "/bilancolar?aralik=ay" : "/bilancolar";
+  // Görselde gezilen haftayı, alttaki listenin aralığı değişince de koru.
+  const rangeHref = (key: RangeKey) => {
+    const params = new URLSearchParams();
+    if (horizonMonday !== thisMonday) params.set("hafta", horizonMonday);
+    if (key === "ay") params.set("aralik", "ay");
+    return params.size ? `/bilancolar?${params}` : "/bilancolar";
+  };
 
   /* Aralık anahtarı İKİ YERDE ve aynı düğüm iki kez çiziliyor — markup
      kopyalanmıyor. Sayfanın altındaki gerekçe aşağıda. */
@@ -267,6 +277,7 @@ export default async function EarningsPage(props: PageProps<"/bilancolar">) {
       <EarningsHorizon
         week={week}
         today={today}
+        readerToday={readerToday}
         watchSet={new Set(userSymbols)}
         badges={badges}
         listedDays={new Set(rows.map((row) => row.reportDate))}
@@ -294,7 +305,12 @@ export default async function EarningsPage(props: PageProps<"/bilancolar">) {
       <RecentAnalysesStrip rows={recent} meta={meta} t={t} locale={locale} />
 
       <QueryTransition label={t.common.loading}>
-      {rows.length === 0 ? (
+      {!calendar.ok ? (
+        <Panel>
+          <PanelHeader title={t.earnings.tabCalendar} />
+          <DataError message={t.earningsWeek.errorTitle} hint={t.common.noDataHint} />
+        </Panel>
+      ) : rows.length === 0 ? (
         <Panel>
           <EmptyState title={t.earnings.empty} scene="chart" />
         </Panel>
@@ -304,7 +320,7 @@ export default async function EarningsPage(props: PageProps<"/bilancolar">) {
           meta={meta}
           watchSet={new Set(userSymbols)}
           badges={badges}
-          today={today}
+          today={readerToday}
           locale={locale}
           t={t}
           vote={voteBoard?.available ? { board: voteBoard, holidays, now: new Date() } : undefined}

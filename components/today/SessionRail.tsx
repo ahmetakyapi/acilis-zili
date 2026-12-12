@@ -60,7 +60,7 @@ type SessionRailLabels = {
   open: string;
   close: string;
   /** Bantların adı — "Ön Seans", "Seans", "Akşam Seansı". */
-  bands?: { pre: string; regular: string; after: string };
+  bands?: { overnight: string; pre: string; regular: string; after: string };
   /** Gece kesitinin adı — "Piyasa Kapalı", "Hafta Sonu", "Resmî Tatil", "Gece Seansı". */
   night?: string;
 };
@@ -173,6 +173,7 @@ export function SessionRail({
   const close = at(closeAt);
   const targetAt = target === "open" ? openAt : closeAt;
   const hasNight = segments.some((segment) => segment.kind === "night");
+  const overnight = segments.find(segment => segment.kind === "overnight");
   const sessionX = at(sessionStart);
 
   /* Aynı dakikadaki olaylar TEK işaret: numara ilkinin, "+n" kalanların.
@@ -190,11 +191,11 @@ export function SessionRail({
     return [...byTime.entries()]
       .map(([time, events]) => {
         const seconds = etDateTimeToUtc(day, time).getTime() / 1000;
-        const clamped = Math.max(sessionStart, Math.min(lastTo, seconds));
+        const clamped = Math.max(overnight?.from ?? sessionStart, Math.min(lastTo, seconds));
         return { time, events, at: railPosition(segments, nightShare, clamped) };
       })
       .sort((a, b) => a.at - b.at);
-  }, [snapshot, day, segments, nightShare, sessionStart, lastTo]);
+  }, [snapshot, day, segments, nightShare, overnight, sessionStart, lastTo]);
   const xs = useMemo(
     () =>
       spread(
@@ -238,7 +239,8 @@ export function SessionRail({
   const remaining = showNow && nowSeconds < targetAt ? { from: nowFraction, to: at(targetAt) } : null;
 
   return (
-    <div className={styles.rail} role="group" aria-label={labels.name}>
+    <div className={styles.rail} role="group" aria-label={labels.name} data-extended={overnight ? "" : undefined}>
+      <span className="sr-only">{labels.open} · {labels.close} · {zone}</span>
       {/* ZİLLERİN ADI ÇENTİĞİN ÜSTÜNDE (24 Eylül). Şeritte iki çentik vardı
           ama hangisinin açılış hangisinin kapanış olduğunu hiçbir şey
           söylemiyordu; okuyucu üç bandın (ön seans, seans, kapanış sonrası)
@@ -265,10 +267,14 @@ export function SessionRail({
         {segments.map((segment, index) => {
           const name = segment.kind === "night" ? labels.night : labels.bands?.[segment.kind];
           if (!name) return null;
+          // Dar bir saatlik araya metin sığmaz. Gece ve ön seansın
+          // arasındaki sınır alt eksende, ikisi de aynı saat ölçeğinde.
+          if (overnight && (segment.kind === "regular" || segment.kind === "after" ||
+            (segment.kind === "night" && nightShare < 0.1))) return null;
           if (segment.kind === "after" && (index !== segments.length - 1 || hasNight)) return null;
           const from = at(segment.from);
           const to = at(segment.to);
-          const align = segment.kind === "pre" || segment.kind === "night" ? "start" : segment.kind === "after" ? "end" : "center";
+          const align = segment.kind === "pre" || segment.kind === "night" || segment.kind === "overnight" ? "start" : segment.kind === "after" ? "end" : "center";
           const x = align === "start" ? from : align === "end" ? to : (from + to) / 2;
           return (
             <span
@@ -360,7 +366,7 @@ export function SessionRail({
       </div>
       <div className={styles.lane}>
         <span data-label className={`numeral ${styles.end} ${styles.mark}`} style={markAt(0)}>{labels.start}</span>
-        {labels.boundary && hasNight && (
+        {labels.boundary && (hasNight || overnight) && (
           <span data-label className={`numeral ${styles.end} ${styles.boundary} ${styles.mark}`} style={markAt(sessionX, { left: pct(sessionX) })}>
             {labels.boundary}
           </span>

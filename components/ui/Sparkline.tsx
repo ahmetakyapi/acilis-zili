@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 /**
  * Sunucuda çizilen mini eğri — istemci JS'i yok.
  * Tek seri olduğu için lejant gerekmez; başlık seriyi adlandırır.
@@ -37,13 +39,9 @@ const BASELINE_PAD = 0.08;
 /** Açılış zilinden önceki çizginin tonu. */
 const PRE_OPEN_OPACITY = 0.5;
 
-/* Degrade kimliği başlıktan türüyor: bileşen sunucuda da istemcide de
-   çiziliyor ve iki tarafta aynı kimliği vermeli (sayfada her başlık tek). */
-function idOf(title: string) {
-  let hash = 0;
-  for (let i = 0; i < title.length; i++) hash = (hash * 31 + title.charCodeAt(i)) | 0;
-  return `spark-${(hash >>> 0).toString(36)}`;
-}
+/* Etiket aynı sayfada birden çok kez geçebiliyor (fon sekmesi ve
+   ayrıntısı). SVG kimliği artık başlıktan değil React ağacından gelir.
+   Sunucuda ve hidrasyonda aynı, komşu grafikten bağımsız. */
 
 /**
  * Eğrinin ölçeği, çizimden ayrı (18 Ekim, piyasalar endeks kartları).
@@ -69,7 +67,12 @@ export function sparkFrame({
   baseline?: number | null;
   domain?: [number, number];
 }) {
-  const timed = domain !== undefined && domain[1] > domain[0] && points.every((p) => p.time !== undefined);
+  // Tarih ekseninde eksik saat, sıra numarasıyla doldurulamaz. Geçersiz
+  // bir değerle eksen üretmek tüm SVG'ye NaN yayar.
+  if (points.some(p => !Number.isFinite(p.value))) return null;
+  const timed = domain !== undefined;
+  if (domain && (!domain.every(Number.isFinite) || domain[1] <= domain[0] ||
+      points.some((p, i) => !Number.isFinite(p.time) || (i > 0 && p.time! <= points[i - 1].time!)))) return null;
   const shown = timed
     ? points.filter((p) => p.time! >= domain![0] && p.time! <= domain![1])
     : points;
@@ -81,7 +84,9 @@ export function sparkFrame({
   const high = Math.max(...values, ...(anchored ? [baseline] : []));
   const rawSpan = high - low || Math.abs(high) * 0.001 || 1;
   const pad = anchored ? rawSpan * BASELINE_PAD : 0;
-  const min = low - pad;
+  // Yatay serinin tek gerçek seviyesi ortada durur. Taban da aynıysa
+  // eskiden çizgi y ekseninin en dibine yapışıyordu.
+  const min = low - pad - (low === high ? rawSpan / 2 : 0);
   const span = rawSpan + pad * 2;
 
   const inset = strokeWidth + 2;
@@ -144,6 +149,7 @@ export function Sparkline({
   split?: number;
   className?: string;
 }) {
+  const id = useId();
   const frame = sparkFrame({ points, width, height, strokeWidth, baseline, domain });
   if (!frame) return null;
   const { shown, timed, anchored, inset, innerW, xOf, yOf } = frame;
@@ -163,22 +169,19 @@ export function Sparkline({
           : "var(--primary)";
 
   const baseY = anchored ? yOf(baseline as number) : null;
-  /* Taban varken dolgu İKİ poligon: çizginin tabanın üstünde kalan kısmı
-     ile altında kalan kısmı. Her biri çizginin y'sini tabana KIRPARAK
-     kuruluyor; kırpılmış iz tam olarak çizgi ile taban arasındaki alanı
-     çeviriyor, kesişme noktası hesaplamaya gerek kalmıyor. */
-  const clampedArea = (keep: (y: number) => number) =>
-    `${firstX.toFixed(1)},${baseY!.toFixed(1)} ${coords
-      .map(([x, y]) => `${x.toFixed(1)},${keep(y).toFixed(1)}`)
-      .join(" ")} ${lastX.toFixed(1)},${baseY!.toFixed(1)}`;
-  // Tabansız alan çizginin iki ucundan kutunun dibine iner.
-  const area = `${firstX.toFixed(1)},${height} ${line} ${lastX.toFixed(1)},${height}`;
+  /* Taban varken dolgu iki renktir. Eskiden iki poligonun noktaları
+     ayrı ayrı tabana çekiliyordu. 99 → 101 aralığında iki üçgen tüm
+     aralığı kaplıyor, gerçek kesişimden önce de yükseliş görünüyordu.
+     Tek poligon verinin izini kapatır. Renk tam taban yüksekliğinde
+     değişir. Taban yoksa dolgu önceki gibi kutunun dibine iner. */
+  const floor = (baseY ?? height).toFixed(1);
+  const area = `${firstX.toFixed(1)},${floor} ${line} ${lastX.toFixed(1)},${floor}`;
 
   const splitX =
     timed && split !== undefined && split > domain![0] && split < domain![1]
       ? inset + ((split - domain![0]) / (domain![1] - domain![0])) * innerW
       : null;
-  const gradientId = idOf(title);
+  const gradientId = `spark-${id}`;
 
   return (
     <svg
@@ -197,18 +200,20 @@ export function Sparkline({
           </linearGradient>
         </defs>
       )}
-      {showArea && anchored && (
-        <>
-          <polygon className="spark-area" points={clampedArea((y) => Math.min(y, baseY!))} fill="var(--up-wash)" />
-          <polygon className="spark-area" points={clampedArea((y) => Math.max(y, baseY!))} fill="var(--down-wash)" />
-        </>
+      {showArea && baseY !== null && (
+        <defs>
+          <linearGradient id={`${gradientId}-area`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2={height}>
+            <stop offset={baseY / height} stopColor="var(--up-wash)" />
+            <stop offset={baseY / height} stopColor="var(--down-wash)" />
+          </linearGradient>
+        </defs>
       )}
-      {showArea && !anchored && (
+      {showArea && (
         <polygon
           className="spark-area"
           points={area}
-          fill={stroke}
-          opacity={AREA_OPACITY}
+          fill={anchored ? `url(#${gradientId}-area)` : stroke}
+          opacity={anchored ? undefined : AREA_OPACITY}
         />
       )}
       {anchored && (

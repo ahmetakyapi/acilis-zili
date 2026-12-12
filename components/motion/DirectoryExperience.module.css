@@ -177,13 +177,12 @@
 /* ---- Haftanın yoğunluğu: yüklemede yükselen sütunlar (9 Ekim) ----
    Grafik kapağın içinde, ilk ekranda; MotionExperience ilk ekrandaki öğeye
    dokunmadığı için giriş CSS'te ve yüklemede bir kez. Sütunlar tabandan,
-   soldan sağa sırayla (`--i`); sayılar sütun oturunca beliriyor.
+   soldan sağa sırayla (`--i`); sayılar baştan okunur. data-draw ekranın
+   altında kalan sütunları görünene kadar son karede tutar.
    `backwards`: bitince dönüşüm kalmıyor, JS'siz de tam çizili. */
-.activityTrack i { transform-origin:center bottom; animation:activity-rise 820ms var(--ease-brand) backwards; animation-delay:calc(260ms + var(--i, 0) * 55ms); }
-.activityCount { animation:activity-count 420ms var(--ease-brand) backwards; animation-delay:calc(620ms + var(--i, 0) * 55ms); }
+.activityTrack i { transform-origin:center bottom; animation:activity-rise var(--draw) var(--ease-brand) backwards; animation-delay:calc(var(--i, 0) * var(--step)); }
 @keyframes activity-rise { from { transform:scaleY(0); } }
-@keyframes activity-count { from { opacity:0; transform:translate3d(0,4px,0); } }
-@media(prefers-reduced-motion:reduce) { .activityTrack i, .activityCount { animation:none; } }
+@media(prefers-reduced-motion:reduce) { .activityTrack i { animation:none; } }
 
 /* ---- Kompakt bant (DirectoryHeader `tabs`) ----
    Başlık + açıklama + denetimler tek satırda, sekme çubuğu kartın alt

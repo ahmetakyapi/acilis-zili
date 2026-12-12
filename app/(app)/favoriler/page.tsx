@@ -8,7 +8,8 @@ import {
   type BoardLabels,
   type BoardQuote,
 } from "@/components/watchlist/WatchlistBoard";
-import { DataStamp, PageHeader, Panel, PanelHeader } from "@/components/ui/primitives";
+import { RollingFigure } from "@/components/ui/RollingFigure";
+import { DataStamp, LogoTile, PageHeader, Panel, PanelHeader } from "@/components/ui/primitives";
 import { AlertRow, PercentAlertRow } from "@/components/alerts/PriceAlertButton";
 import alertStyles from "@/components/alerts/PriceAlerts.module.css";
 import { getUserPercentAlerts } from "@/lib/percent-alerts";
@@ -20,9 +21,10 @@ import { getStatus, getSymbolNames, getUserWatchlists } from "@/lib/data";
 import { getI18n } from "@/lib/i18n";
 import { getChartBarsMulti, getQuotes } from "@/lib/providers";
 import type { Bar } from "@/lib/providers/types";
-import { isSessionTrade } from "@/lib/market-hours";
-import { listPulse, yearRange } from "@/lib/watchlist-visuals";
-import { formatPercent } from "@/lib/utils";
+import { feedNotice } from "@/components/stock/quote-session";
+import { watchDistribution, watchReading } from "@/components/watchlist/session";
+import { yearRange } from "@/lib/watchlist-visuals";
+import { formatEtDateMedium, formatPercent } from "@/lib/utils";
 import { getUsdTry } from "@/lib/providers/tcmb";
 import { formatIsoDate, formatRate } from "@/lib/fx";
 
@@ -93,58 +95,35 @@ export default async function WatchlistPage() {
 
   /* Çizgi sayıyla AYNI SEANSI anlatmalı: bayat paketle günün çizgisi
      basılmıyor (gerekçe `WatchlistSummary` → `sparkOk`). */
-  const sparkOk = Boolean(quotesResult?.ok && !quotesResult.stale);
+  const stale = Boolean(quotesResult?.ok && quotesResult.stale);
   const quotes: Record<string, BoardQuote> = {};
   if (quotesResult?.ok) {
     for (const [symbol, quote] of Object.entries(quotesResult.data)) {
       if (quote) {
-        const spark = sparkOk ? dayBars[symbol]?.map((bar) => bar.close) : undefined;
         quotes[symbol] = {
           price: quote.price,
-          changePct: quote.changePct,
+          ...watchReading(quote, dayBars[symbol] ?? [], status, stale),
           priceTl: usdTry ? quote.price * usdTry : null,
-          spark: spark && spark.length > 1 ? spark : null,
           range: yearRange(yearBars[symbol] ?? [], quote.price),
         };
       }
     }
   }
 
-  /* TEPE CÜMLESİ — listenin bugünü tek cümlede, veriden. Yüzde hangi
-     seansı anlattığını kanıtlıyor (`listPulse`, lib/watchlist-visuals.ts). */
-  const pulse = listPulse(
-    listSymbols,
-    Object.fromEntries(
-      listSymbols.flatMap((symbol) => {
-        const quote = quotesResult?.ok ? quotesResult.data[symbol] : null;
-        return quote ? [[symbol, { changePct: quote.changePct, session: isSessionTrade(quote.tradedAt, status) }]] : [];
-      }),
-    ),
-  );
+  /* Özet ve satırlar aynı okuma. Hafta sonunda "bugün" yerine
+     kotasyonun gerçekten oluştuğu seansın tarihini yaz. */
+  const pulse = watchDistribution(listSymbols, quotes);
+  const notice = feedNotice(status, locale, t);
+  const neutral = stale || pulse.scope === "last" || status.overnightOpen;
   const PV = t.personalVisuals.favorites;
-  const pulseText =
-    listSymbols.length === 0
-      ? null
-      : `${(pulse.total === 1 ? PV.totalOne : PV.total).replace("{n}", String(pulse.total))}; ${
-          pulse.scope === "none"
-            ? PV.none
-            : /* "BUGÜN" YALNIZ SEANS BUGÜNSE: hafta sonu ve tatilde seans
-                 günü cuma; yüzdeler onu anlatıyor ama "bugün" cumartesi. */
-              (pulse.scope === "last" || status.sessionDate !== status.etDate
-                ? PV.last
-                : pulse.scope === "today"
-                  ? PV.today
-                  : PV.partial)
-                .replace("{count}", String(pulse.counted))
-                .replace("{down}", String(pulse.down))
-                .replace("{up}", String(pulse.up))
-        }.${
-          pulse.lead
-            ? ` ${(pulse.lead.direction === "down" ? PV.leadDown : PV.leadUp)
-                .replace("{symbol}", pulse.lead.symbol)
-                .replace("{pct}", formatPercent(pulse.lead.changePct, locale))}`
-            : ""
-        }`;
+  const sparkDay = status.session === "closed" ? formatEtDateMedium(status.sessionDate, locale) : null;
+  const hasSpark = listSymbols.some((symbol) => quotes[symbol]?.spark);
+  const hasRange = listSymbols.some((symbol) => quotes[symbol]?.range);
+  const breadth = [
+    { label: t.themes.up, count: pulse.up, tone: "up" },
+    { label: t.bellReport.flat, count: pulse.flat, tone: "flat" },
+    { label: t.themes.down, count: pulse.down, tone: "down" },
+  ];
 
   const prices: Record<string, number> = {};
   for (const [symbol, quote] of Object.entries(quotes)) prices[symbol] = quote.price;
@@ -201,6 +180,8 @@ export default async function WatchlistPage() {
     moveUp: t.watchlist.moveUp,
     moveDown: t.watchlist.moveDown,
     cancel: t.common.cancel,
+    compare: t.compare.title,
+    choose: t.compare.empty,
     alreadyInList: t.watchlist.alreadyInList,
     listFull: t.watchlist.listFull,
     listsFull: t.watchlist.listsFull,
@@ -215,7 +196,7 @@ export default async function WatchlistPage() {
     save: t.common.save,
     dragHint: t.watchlist.dragHint,
     rangeTitle: PV.rangeTitle,
-    sparkTitle: PV.sparkTitle,
+    sparkTitle: sparkDay ? `{symbol} · ${sparkDay}` : PV.sparkTitle,
     edit: PV.edit,
     editDone: PV.editDone,
     editLabel: PV.editLabel,
@@ -226,15 +207,59 @@ export default async function WatchlistPage() {
       <ScrollProgress />
       <PageHeader title={t.watchlist.title} subtitle={t.watchlist.subtitle} />
 
-      {/* Listenin bugünü tek cümlede ve satır görsellerinin anahtarı —
-          ekran düzeninde başlığın altındaki künye katmanı (CLAUDE.md, 2). */}
-      {pulseText && (
-        <div className={pulseStyles.pulse}>
-          <p className={pulseStyles.pulseText}>{pulseText}</p>
-          <p className={pulseStyles.legend} aria-hidden>
-            <span><i data-key="spark" />{PV.legendSpark}</span>
-            <span><i data-key="range" />{PV.legendRange}</span>
-          </p>
+      {/* Bant yalnızca aynı seansın hisselerini ölçer. Kapsama girmeyenler
+          yataymış gibi görünmesin diye sayımın paydası ayrıca gösterilir. */}
+      {pulse.total > 0 && (
+        <div className={pulseStyles.pulse} data-neutral={neutral || undefined} data-draw>
+          {pulse.day ? (
+            <>
+              <div className={pulseStyles.distribution}>
+                <div className={pulseStyles.byline}>
+                  <span>{formatEtDateMedium(pulse.day, locale)}</span>
+                  <span className="numeral">
+                    {(pulse.counted === 1 ? t.technical.stockCountOne : t.technical.stockCount)
+                      .replace("{n}", pulse.counted === pulse.total ? String(pulse.total) : `${pulse.counted}/${pulse.total}`)}
+                  </span>
+                </div>
+                <dl className={pulseStyles.counts}>
+                  {breadth.map(({ label, count, tone }) => (
+                    <div key={tone}>
+                      <dt>{label}</dt>
+                      <dd className="numeral" data-tone={count > 0 ? tone : undefined}>
+                        <RollingFigure value={String(count)} />
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+                <div className={pulseStyles.bar} aria-hidden>
+                  {breadth.map(({ count, tone }) => count > 0 && (
+                    <span key={tone} className="bar-fill" data-tone={tone} style={{ flexGrow: count }} />
+                  ))}
+                </div>
+              </div>
+              {pulse.lead && (
+                <Link className={pulseStyles.lead} href={`/hisse/${pulse.lead.symbol}`} prefetch={false}>
+                  <LogoTile symbol={pulse.lead.symbol} logoUrl={logoMap[pulse.lead.symbol]} size="lg" />
+                  <span>
+                    {pulse.lead.direction === "up" ? t.bellReport.mostGain : t.bellReport.mostLoss}
+                    <b>{pulse.lead.symbol}</b>
+                  </span>
+                  <strong className="numeral" data-tone={pulse.lead.direction}>
+                    {formatPercent(pulse.lead.changePct, locale)}
+                  </strong>
+                </Link>
+              )}
+            </>
+          ) : (
+            <p className={pulseStyles.pulseText}>{(pulse.total === 1 ? PV.totalOne : PV.total).replace("{n}", String(pulse.total))}, {PV.none}.</p>
+          )}
+          {notice && <p className={pulseStyles.legend}>{notice}</p>}
+          {(hasSpark || hasRange) && (
+            <p className={pulseStyles.legend} aria-hidden>
+              {hasSpark && <span><i data-key="spark" />{sparkDay ?? PV.legendSpark}</span>}
+              {hasRange && <span><i data-key="range" />{PV.legendRange}</span>}
+            </p>
+          )}
         </div>
       )}
 

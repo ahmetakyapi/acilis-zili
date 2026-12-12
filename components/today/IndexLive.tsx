@@ -1,18 +1,24 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { ChartBarHorizontal, SquaresFour } from "@phosphor-icons/react";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
+import { compareIndexMoves, indexTickerItem, indexSessionPoints } from "@/components/markets/index-series";
 import { SpotlightCard } from "@/components/motion/PremiumMotion";
 import { DataStamp, type DataStampLabels } from "@/components/ui/primitives";
 import { Sparkline, sparkFrame } from "@/components/ui/Sparkline";
 import type { Locale } from "@/lib/i18n/config";
 import type { MarketSession } from "@/lib/market-hours";
+import { SELECTION_TRANSITION } from "@/lib/motion";
+import { WORLD_LANE_FLOOR } from "@/lib/home-figures";
 import { cn, directionOf, directionText, formatPercent, formatPrice } from "@/lib/utils";
 import { TickingFigure } from "@/components/ui/TickingFigure";
 import { RollingFigure } from "@/components/ui/RollingFigure";
 import type { WeekLine } from "@/lib/index-week";
 import type { IndexFeed, IndexQuote } from "./index-feed";
+import type { FundSessionLabels } from "@/components/markets/fund-session";
 import { INDEX_EVENT, type IndexTickerPatch } from "./index-event";
+import { HomeLane } from "./home/HomeLane";
 import styles from "./TodayExperience.module.css";
 
 /* SAYI ENDEKSİN SEVİYESİ DEĞİL, FONUN FİYATI — gerekçenin tamamı
@@ -33,10 +39,10 @@ const MAX_BACKOFF_MS = 300_000;
 type Bars = Record<string, { time: number; value: number }[]>;
 
 type IndexLiveLabels = {
+  cards: string;
+  compare: string;
   noData: string;
-  preMarket: string;
-  afterHours: string;
-  lastClose: string;
+  basis: FundSessionLabels;
   /** Yedek çizginin künyesi — "5 Seans". */
   week: string;
   data: DataStampLabels;
@@ -94,6 +100,7 @@ export function IndexLive({
   labels: IndexLiveLabels;
 }) {
   const [feed, setFeed] = useState(initial);
+  const [comparing, setComparing] = useState(false);
   /* Her sembolün kaçıncı değişimi — anahtar değişince sayı yeniden
      bağlanıyor ve yanıp sönme bir kez daha oynuyor. */
   const [flash, setFlash] = useState<Record<string, { n: number; tone: "up" | "down" }>>({});
@@ -132,7 +139,7 @@ export function IndexLive({
         for (const symbol of symbols) {
           const before = previous.current.quotes[symbol];
           const after = next.quotes[symbol];
-          if (before && after && after.price !== before.price) {
+          if (before && after && !next.stale && !previous.current.stale && after.basis !== "lastClose" && after.price !== before.price) {
             changed[symbol] = after.price > before.price ? "up" : "down";
           }
         }
@@ -142,8 +149,8 @@ export function IndexLive({
           const out = { ...current };
           for (const symbol of symbols) {
             const quote = next.quotes[symbol];
-            if (!quote?.tradedAt) continue;
-            const time = Math.round(Date.parse(quote.tradedAt) / 1000);
+            if (next.stale || !quote?.tradedAt || quote.basis === "lastClose") continue;
+            const time = Math.floor(Date.parse(quote.tradedAt) / 1000);
             const list = out[symbol] ?? [];
             if (list.length && list[list.length - 1]!.time >= time) continue;
             out[symbol] = [...list, { time, value: quote.price }];
@@ -186,18 +193,15 @@ export function IndexLive({
 
   /* Şeride giden dizeler kartınkiyle aynı biçimleyiciden. */
   useEffect(() => {
+    // Gece ve arada canlı yoklama yok. Sunucunun tarihli kapanış
+    // künyesini aynı verinin etiketsiz bir yamasıyla silme.
+    if (session === "closed") return;
     const patch: IndexTickerPatch = {};
     for (const symbol of symbols) {
-      const quote = feed.quotes[symbol];
-      if (!quote) continue;
-      patch[symbol] = {
-        value: formatPrice(quote.price, locale),
-        change: formatPercent(quote.changePct, locale),
-        changePct: quote.changePct,
-      };
+      patch[symbol] = indexTickerItem(feed.quotes[symbol], feed.stale, locale);
     }
     window.dispatchEvent(new CustomEvent<IndexTickerPatch>(INDEX_EVENT, { detail: patch }));
-  }, [feed, locale, symbols]);
+  }, [feed, locale, symbols, session]);
 
   /* KÜNYE BİR KEZ (28 Kasım, görsel tur 3). Yüzdenin hangi seansı
      anlattığı ("Kapanış Sonrası") dört kartın dördünde ayrı satırdı ve
@@ -209,63 +213,105 @@ export function IndexLive({
      dürüstlüğü 4). */
   const notes = symbols.map((symbol) => {
     const quote = feed.quotes[symbol];
-    return quote ? basisNote(quote, labels) : undefined;
+    return quote ? basisNote(quote, feed.stale, labels) : undefined;
   });
   const shared = notes.length > 0 && notes.every((note) => note !== undefined && note === notes[0]) ? notes[0] ?? null : null;
+  const ranking = compareIndexMoves(symbols, feed.quotes, feed.stale);
+  /* Dört satırda uç değeri kırpmak iki satırı aynı büyüklükte gösterirdi.
+     Kulvarlar tam ölçekli, sakin seansta Dünya Piyasaları'nın tabanında. */
+  const scale = Math.max(WORLD_LANE_FLOOR, ...(ranking ?? []).map((row) => Math.abs(row.change)));
+  const ranked = ranking !== null && comparing;
 
   return (
     <div className={cn("flex flex-col gap-2.5", styles.indexLive)}>
       {heading && (
         <div className={styles.indexHeading}>
-          {heading}
-          {/* Tek metin düğümü; AYRAÇ SONRAKİ SÖZE BAĞLI (28 Kasım, Görsel
-              Tur 5). " · " düz boşlukla birleşiyordu: dar ekranda satır
-              noktadan SONRA kırılıyor, nokta satır sonunda yetim kalıyordu
-              ("… Fonlar · Bugün ·", canlı 390/360). Noktadan sonra bölünmez
-              boşluk: kırılım yalnız noktanın önünde, nokta yeni satırı
-              sonraki sözle başlatır. */}
-          <span>{[headingNote, shared].filter(Boolean).join(" \u00b7\u00a0")}</span>
+          <div>
+            {heading}
+            {/* Tek metin düğümü; AYRAÇ SONRAKİ SÖZE BAĞLI (28 Kasım, Görsel
+                Tur 5). " · " düz boşlukla birleşiyordu: dar ekranda satır
+                noktadan SONRA kırılıyor, nokta satır sonunda yetim kalıyordu
+                ("… Fonlar · Bugün ·", canlı 390/360). Noktadan sonra bölünmez
+                boşluk: kırılım yalnız noktanın önünde, nokta yeni satırı
+                sonraki sözle başlatır. */}
+            <span>{[headingNote, shared].filter(Boolean).join(" \u00b7\u00a0")}</span>
+          </div>
+          {ranking && (
+            <div
+              className={styles.indexModes}
+              role="group"
+              aria-labelledby="hero-indices"
+              data-ranked={ranked || undefined}
+              style={{ "--move": `${SELECTION_TRANSITION.duration}s` } as CSSProperties}
+            >
+              <button type="button" aria-pressed={!ranked} title={labels.cards} aria-label={labels.cards} onClick={() => setComparing(false)}>
+                <SquaresFour size={20} weight="duotone" aria-hidden />
+              </button>
+              <button type="button" aria-pressed={ranked} title={labels.compare} aria-label={labels.compare} onClick={() => setComparing(true)}>
+                <ChartBarHorizontal size={20} weight="duotone" aria-hidden />
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+      {ranked && (
+        <div className={styles.indexRanking} data-draw role="group" aria-label={labels.compare}>
+          {ranking.map(({ symbol, price, change }, index) => (
+            <Link key={symbol} href={`/hisse/${symbol}`} className={styles.indexRank}>
+              <span>
+                <b>{INDEX_LABEL[symbol] ?? symbol}</b>
+                <span className="numeral text-tiny text-muted">{symbol}</span>
+              </span>
+              <HomeLane change={change} scale={scale} index={index} />
+              <span className="numeral text-right">
+                <b className={directionText(directionOf(change))}>{formatPercent(change, locale)}</b>
+                <span className="text-tiny text-body">{formatPrice(price, locale)}</span>
+              </span>
+            </Link>
+          ))}
         </div>
       )}
       {/* Önceki yan kolon ölçümünde 1024'te dört sütunlu düzenin
           kartları 84 piksele düşüyor ve başlıklar "N…", "S&…", "Do…" diye
           kırpılıyordu. Kartlar her genişlikte 2×2 kalıyor. */}
-      <div data-motion-stagger className={styles.indexGrid}>
-        {symbols.map((symbol) => {
-          const quote = feed.quotes[symbol];
-          if (!quote) {
+      {!ranked && (
+        <div data-motion-stagger className={styles.indexGrid}>
+          {symbols.map((symbol) => {
+            const quote = feed.quotes[symbol];
+            if (!quote) {
+              return (
+                <div key={symbol} className={styles.indexCard}>
+                  <p className="text-small font-semibold text-strong">{INDEX_LABEL[symbol] ?? symbol}</p>
+                  <p className="text-tiny text-muted">{symbol}</p>
+                  <p className="mt-1 text-small text-muted">{labels.noData}</p>
+                </div>
+              );
+            }
             return (
-              <div key={symbol} className={styles.indexCard}>
-                <p className="text-small font-semibold text-strong">{INDEX_LABEL[symbol] ?? symbol}</p>
-                <p className="text-tiny text-muted">{symbol}</p>
-                <p className="mt-1 text-small text-muted">{labels.noData}</p>
-              </div>
+              <IndexCard
+                key={symbol}
+                symbol={symbol}
+                quote={quote}
+                stale={feed.stale}
+                bars={[
+                  ...(bars[symbol] ?? []),
+                  ...(trail[symbol] ?? []).filter(
+                    (point) => point.time > ((bars[symbol] ?? []).at(-1)?.time ?? 0),
+                  ),
+                ]}
+                week={weeks[symbol]}
+                domain={domain}
+                openAt={openAt}
+                closeAt={closeAt}
+                locale={locale}
+                labels={labels}
+                flash={flash[symbol]}
+                hideNote={shared !== null}
+              />
             );
-          }
-          return (
-            <IndexCard
-              key={symbol}
-              symbol={symbol}
-              quote={quote}
-              stale={feed.stale}
-              bars={[
-                ...(bars[symbol] ?? []),
-                ...(trail[symbol] ?? []).filter(
-                  (point) => point.time > ((bars[symbol] ?? []).at(-1)?.time ?? 0),
-                ),
-              ]}
-              week={weeks[symbol]}
-              domain={domain}
-              openAt={openAt}
-              closeAt={closeAt}
-              locale={locale}
-              labels={labels}
-              flash={flash[symbol]}
-              hideNote={shared !== null}
-            />
-          );
-        })}
-      </div>
+          })}
+        </div>
+      )}
       <DataStamp
         labels={labels.data}
         source={feed.source}
@@ -311,7 +357,7 @@ function IndexCard({
      yön rengi düşüyor, künye "Son Kapanış" diyor. */
   const lastClose = quote.basis === "lastClose";
   const tone = directionOf(quote.changePct);
-  const note = hideNote ? null : basisNote(quote, labels);
+  const note = hideNote ? null : basisNote(quote, stale, labels);
   /* KIVILCIM ÇİZGİSİ SAYIYLA AYNI SEANSI ANLATMALI — gerekçe
      `app/(app)/page.tsx` → IndexStrip. Çizgi paket önbellekten geldiyse ya
      da bu seansta işlem yoksa hiç çizilmiyor. Çizginin son noktası
@@ -319,12 +365,8 @@ function IndexCard({
      bar beş dakikalık bir kapanış, kotasyon son işlem. Son nokta fiyat
      olunca çizginin ucu kesik çizginin tam olarak yüzdenin söylediği
      tarafında biter. */
-  const tradedSec = quote.tradedAt ? Math.round(Date.parse(quote.tradedAt) / 1000) : null;
-  const points =
-    tradedSec !== null && (bars.length === 0 || tradedSec > bars[bars.length - 1].time)
-      ? [...bars, { time: tradedSec, value: quote.price }]
-      : bars;
   const sparkOk = !stale && !lastClose;
+  const points = sparkOk ? indexSessionPoints(bars, quote.price, quote.tradedAt, domain) : [];
   /* Gün içi çizgi yoksa beş seansın kapanışları (lib/index-week.ts — son
      kapanış kartın fiyatıyla aynı işlem günü değilse orada düşüyor). */
   const showWeek = !(sparkOk && points.length > 1) && !!week;
@@ -333,7 +375,7 @@ function IndexCard({
      Şerit, kartta RENKLİ yazan şeyin yönünü taşır: yüzde bu seansı
      anlatıyorsa onun; "Son Kapanış"ta yüzde nötr yazıldığı için şerit de
      nötr, beş seans çizgisi varsa onun yönü (künyesi yanında yazılı). */
-  const stripTone = !lastClose ? tone : week && showWeek ? directionOf(week.changePct) : "flat";
+  const stripTone = sparkOk ? tone : week && showWeek ? directionOf(week.changePct) : "flat";
   const value = formatPrice(quote.price, locale);
   /* SAYI GİRİŞTE YUVARLANIR (31 Ekim). İlk çizimde fiyat RollingFigure ile
      yerine oturuyor (sunucu HTML'inde, hidrasyonu beklemeden); ilk canlı
@@ -374,7 +416,7 @@ function IndexCard({
           <p
             className={cn(
               "numeral text-tiny font-semibold sm:text-small",
-              lastClose ? "text-body" : directionText(tone),
+              !sparkOk ? "text-body" : directionText(tone),
             )}
           >
             {formatPercent(quote.changePct, locale)}
@@ -389,7 +431,7 @@ function IndexCard({
             openAt={openAt}
             closeAt={closeAt}
             tone={tone}
-            title={`${label} · 1D`}
+            title={`${label} · ${locale === "tr" ? "1G" : "1D"}`}
           />
         )}
         {week && showWeek && (
@@ -413,14 +455,8 @@ function IndexCard({
 }
 
 /** Yüzdenin seans künyesi; asıl seansta yok (`null`). */
-function basisNote(quote: IndexQuote, labels: IndexLiveLabels): string | null {
-  return quote.basis === "pre-market"
-    ? labels.preMarket
-    : quote.basis === "after-hours"
-      ? labels.afterHours
-      : quote.basis === "lastClose"
-        ? labels.lastClose
-        : null;
+function basisNote(quote: IndexQuote, stale: boolean, labels: IndexLiveLabels): string | null {
+  return labels.basis[stale && quote.basis !== "lastClose" ? "lastPrice" : quote.basis];
 }
 
 /**

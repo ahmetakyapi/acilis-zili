@@ -11,7 +11,8 @@ import {
 import type { Icon } from "@phosphor-icons/react";
 import { ArticleChart } from "./ArticleChart";
 import { StepMode } from "./StepMode";
-import { cn, safeExternalUrl, tieFigures, titleCaseLabel } from "@/lib/utils";
+import { barDomain } from "./bar-scale";
+import { cn, formatPercent, formatPercentPlain, safeExternalUrl, tieFigures, titleCaseLabel } from "@/lib/utils";
 import type { AutoLinker } from "@/lib/autolink";
 import {
   blockRoles,
@@ -262,11 +263,8 @@ const AUTO_LINK_CLASS =
   "text-primary-ink underline decoration-primary-faint decoration-dotted underline-offset-2 transition-colors hover:text-primary-hover";
 
 /** Yüzdeler tam sayıysa ondalık basılmaz: "%27", "%12,5". */
-function formatShare(value: number): string {
-  const rounded = Math.round(value * 10) / 10;
-  return Number.isInteger(rounded)
-    ? String(rounded)
-    : String(rounded).replace(".", ",");
+function shareDigits(value: number): number {
+  return Math.round(Math.abs(value) * 10) % 10 === 0 ? 0 : 1;
 }
 
 /** Öncesi–sonrası bloğunun tek yanı: büyük sayı ve altında etiketi. */
@@ -669,7 +667,8 @@ export function ArticleBody({
                         <span
                           aria-hidden
                           data-part="axis"
-                          className="relative w-3 shrink-0"
+                          data-draw=""
+                          className="oku-timeline relative w-3 shrink-0"
                         >
                           <span className="absolute left-0 top-[7px] size-3 rounded-full border-2 border-primary bg-page" />
                           {!last && (
@@ -699,19 +698,17 @@ export function ArticleBody({
              çubuk YOK, ad ve değer listesi; boş kulvar "0" diye okunuyordu.
              Gerekçeler `parse-blocks.ts` → `NEUTRAL_FLAG`, `barValues`. */
           case "bars": {
-            const tone = (value: number) => (block.neutral ? "flat" : value < 0 ? "down" : "up");
+            const tone = (value: number) => (block.neutral || value === 0 ? "flat" : value < 0 ? "down" : "up");
             /* Değerin metin rengi. Ölçeksiz blokta değer sayıya çevrilmedi;
                yön yalnız YAZILI işaretten okunur ("+%27,1", "-1,3 Mr $"),
                işaretsiz değer ("105 bp", "yatay") nötr kalır. */
             const valueTone = (item: { value: number; display: string }) => {
               if (block.neutral) return "text-strong";
               if (block.unscaled) return /^[-\u2212]/.test(item.display) ? "text-down" : item.display.startsWith("+") ? "text-up" : "text-strong";
-              return item.value < 0 ? "text-down" : "text-up";
+              return item.value === 0 ? "text-strong" : item.value < 0 ? "text-down" : "text-up";
             };
-            const peak = Math.max(
-              ...block.items.map((item) => Math.abs(item.value)),
-              0.01,
-            );
+            // Eksi, artının kısa bir kopyası gibi sağa uzanmasın.
+            const scale = barDomain(block.items.map(item => item.value));
             return (
               <figure
                 key={key}
@@ -740,38 +737,47 @@ export function ArticleBody({
                       ve gerekirse SARIYOR, çubuk kendi satırında tam genişlik
                       kullanıyor. Kalıp bu dosyadaki `pay` bloğuyla aynı —
                       iki çizim bloğu artık aynı düzeni kuruyor. */}
-                  {block.items.map((item, itemIndex) => (
-                    <div key={itemIndex} data-part="row" className="flex flex-col gap-1.5">
-                      <div className="flex items-baseline gap-3 text-base">
-                        <span data-part="name" className="min-w-0 flex-1 text-body">
-                          {item.name}
-                        </span>
-                        <span
-                          data-part="value"
-                          className={cn(
-                            "numeral shrink-0 font-semibold",
-                            valueTone(item),
-                          )}
-                        >
-                          {item.display}
-                        </span>
-                      </div>
-                      {!block.unscaled && (
-                        <span data-part="track" className="h-2.5 overflow-hidden rounded-full bg-surface-sunken">
+                  {block.items.map((item, itemIndex) => {
+                    const { left, width } = scale.position(item.value);
+                    return (
+                      <div key={itemIndex} data-part="row" className="flex flex-col gap-1.5">
+                        <div className="flex items-baseline gap-3 text-base">
+                          <span data-part="name" className="min-w-0 flex-1 text-body">
+                            {item.name}
+                          </span>
                           <span
-                            data-motion-draw="line"
+                            data-part="value"
                             className={cn(
-                              "oku-bar block h-full rounded-full",
-                              { up: "bg-up", down: "bg-down", flat: "bg-flat" }[tone(item.value)],
+                              "numeral shrink-0 font-semibold",
+                              valueTone(item),
                             )}
-                            style={{
-                              width: `${(Math.abs(item.value) / peak) * 100}%`,
-                            }}
-                          />
-                        </span>
-                      )}
-                    </div>
-                  ))}
+                          >
+                            {item.display}
+                          </span>
+                        </div>
+                        {!block.unscaled && (
+                          <span data-part="track" className="value-lane" aria-hidden>
+                            {item.value !== 0 && (
+                              <span
+                                data-motion-draw="line"
+                                className="oku-bar value-bar"
+                                data-tone={tone(item.value)}
+                                data-end={scale.zero > 0 && scale.zero < 100 ? (item.value < 0 ? "start" : "end") : undefined}
+                                style={{
+                                  left: `${left}%`,
+                                  width: `${width}%`,
+                                  transformOrigin: item.value < 0 ? "right center" : "left center",
+                                }}
+                              />
+                            )}
+                            {scale.zero > 0 && scale.zero < 100 && (
+                              <i className="value-notch" data-quiet style={{ left: `${scale.zero}%` }} />
+                            )}
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               </figure>
             );
@@ -823,11 +829,11 @@ export function ArticleBody({
                           className="size-2.5 shrink-0 rounded-[3px]"
                           style={{ background: swatch(itemIndex) }}
                         />
-                        <span className="min-w-0 flex-1 truncate text-body">
+                        <span className="min-w-0 flex-1 wrap-anywhere text-body">
                           {item.name}
                         </span>
                         <span className="numeral shrink-0 font-semibold text-strong">
-                          %{formatShare((item.value / total) * 100)}
+                          {formatPercentPlain((item.value / total) * 100, locale, shareDigits((item.value / total) * 100))}
                         </span>
                       </li>
                     ))}
@@ -985,8 +991,7 @@ export function ArticleBody({
                             : "bg-surface-elevated text-body",
                       )}
                     >
-                      {block.deltaPct > 0 ? "+" : "−"}%
-                      {formatShare(Math.abs(block.deltaPct))}
+                      {formatPercent(block.deltaPct, locale, shareDigits(block.deltaPct))}
                     </span>
                   )}
                 </div>

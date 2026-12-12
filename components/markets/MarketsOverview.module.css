@@ -27,7 +27,7 @@
 .breadthPanel { display:grid; grid-template-columns:minmax(0,1fr); grid-template-areas:"head" "gauge" "counts" "median"; overflow:visible; border-radius:var(--radius-panel); background:var(--premium-surface); }
 .breadthHead { grid-area:head; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 12px; padding:16px 18px 0; }
 /* Seçili endeksin adı künye olarak (29 Kasım; segment kapağa taşındı). */
-.breadthScope { color:var(--text-muted); font-size:13px; font-weight:600; white-space:nowrap; }
+.breadthScope { color:var(--text-muted); font-size:13px; font-weight:600; text-wrap:pretty; }
 /* Künye başlığın ALTINDA (ekran düzeni: başlığa ait bilgi başlığın altına
    iner). ≥1200'de segmentin bıraktığı ~44 piksel ölçere gider: iki kolonun
    dibi segmentsiz 72 piksel ayrışıyordu (1440, genişlik 889 / karolar 961;
@@ -101,7 +101,9 @@
 .moverMeta { color:var(--text-muted); font-size:13px; }
 /* Ray çukur, karolar kabarık (`surface-sunken` → `premium-surface`):
    derinlik tonla, gölgeyle değil. */
-.tiles { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; padding:6px; border-radius:var(--radius-panel); background:var(--surface-sunken); }
+/* Tek yönlü bir seansta eksik tarafı karşı işaretli hisselerle
+   doldurma. Varsa bir–dört gerçek karo kendi satırını paylaşır. */
+.tiles { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:6px; padding:6px; border-radius:var(--radius-panel); background:var(--surface-sunken); }
 .tiles > li { min-width:0; }
 .tile { display:flex; flex-direction:column; align-items:center; gap:4px; height:100%; padding:14px 10px 12px; border:1px solid var(--line-soft); border-radius:12px; background:var(--premium-surface); text-align:center; transition:border-color 180ms var(--ease-brand), background-color 180ms var(--ease-brand); }
 /* 1 Aralık 2026: üstüne gelince kenar mavi + zemin tam yüzey (ton; kalkma yok). */

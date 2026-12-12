@@ -39,6 +39,12 @@
 /* 23x5 gece seansı (28 Kasım): kenar seanslardan da açık — işlem var ama
    endeks ve kapanış orada oluşmuyor; büyüklük yine bandın eniyle okunuyor. */
 .seg[data-key="overnight"] .segBar { background:var(--bar-soft); opacity:.5; }
+/* Pencereler baştan sona açılır. Çerçeve şu anki seansı gösterir,
+   uzunluk her zaman tam seans süresidir (geçen süre izlenimi yok). */
+.seg[data-current] .segBar { outline:2px solid var(--text-strong); outline-offset:2px; opacity:1; }
+.seg[data-current] .segName { font-weight:700; }
+.table tr[aria-current="time"] td:first-child { box-shadow: inset 3px 0 var(--primary); font-weight:700; }
+.table tr[aria-current="time"] td[data-num] { font-weight:700; }
 .segName { display:block; margin-top:8px; font-size:var(--text-tiny); line-height:1.3; font-weight:600; color:var(--text-strong); white-space:nowrap; }
 .segTime { display:block; font-size:var(--text-tiny); line-height:1.4; color:var(--text-muted); white-space:nowrap; }
 @media (max-width: 639px) {
@@ -92,6 +98,7 @@
    Ölçüm: tablo scrollWidth − kap 25 → 0 (360, iki tema). */
 @media (max-width: 379px) {
   .table th { white-space:normal; }
+  .table td:not([data-num]) { overflow-wrap:anywhere; }
   .table [data-num] .subPhone { min-width:4.6em; white-space:normal; }
 }
 
@@ -137,4 +144,41 @@
 @media (max-width: 639px) {
   .crumbs a { position:relative; }
   .crumbs a::after { content:""; position:absolute; inset-inline:0; top:50%; height:44px; translate:0 -50%; }
+}
+
+/* Ara işlem süresinden ayrılır. Yalnız ardışık iki işlem günü arasında
+   yer tutar, dar dilimdeki etiketi alttaki tabloda yazılıdır. */
+.seg[data-key="pause"] .segBar {
+  border:1px dashed var(--text-muted);
+  background:transparent;
+}
+.seg[data-current] .segBar { outline-offset:1px; }
+.band { container-type:inline-size; }
+@container (max-width:680px) {
+  .segName, .segTime { display:none; }
+}
+.transition {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(340px,1fr);
+  align-items:center; gap:18px; padding:16px var(--panel-inset);
+}
+.upNext { display:flex; align-items:center; gap:12px; min-width:0; }
+.upNext svg { flex:none; color:var(--primary-ink); }
+.upNext div { display:flex; flex-direction:column; gap:3px; }
+.transition :is(dt,span) { color:var(--text-muted); font-size:var(--text-tiny); line-height:1.35; }
+.transition strong { font-size:var(--text-lead); font-weight:700; line-height:1.2; color:var(--text-strong); }
+.clocks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); margin:0; }
+.clocks > div { min-width:0; padding-left:20px; border-left:1px solid var(--line-soft); }
+.clocks dd { margin:3px 0 0; }
+.clocks time { display:flex; flex-wrap:wrap; align-items:baseline; gap:3px 8px; }
+.clocks strong { font-size:20px; letter-spacing:-.02em; }
+.clocks > div:first-child strong { color:var(--primary-ink); }
+.transition + .band { padding-top:8px; }
+.sessionDate { display:block; margin-top:2px; font-size:var(--text-tiny); font-weight:400; line-height:1.4; color:var(--text-muted); white-space:normal; }
+@media (max-width:639px) {
+  .transition { grid-template-columns:minmax(0,1fr); gap:14px; }
+  .clocks > div { padding-left:14px; }
+  .clocks > div:first-child { padding-left:0; border-left:none; }
+  .clocks strong { font-size:18px; }
+  .sessionTable td[data-num] { font-size:var(--text-small); }
+  .sessionTable th { white-space:normal; }
 }

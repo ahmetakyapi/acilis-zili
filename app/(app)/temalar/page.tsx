@@ -195,7 +195,7 @@ async function LiveHeroSummary({ locale, t }: { locale: Locale; t: Dictionary })
   const lag = medianOf(board.laggard);
   return (
     <HeroSummary
-      summary={{
+      summary={comparable.length === 0 ? null : {
         rising: comparable.filter((card) => card.median! > 0).length,
         falling: comparable.filter((card) => card.median! < 0).length,
         total: comparable.length,

@@ -84,6 +84,7 @@
 }
 
 .dayName {
+  scroll-margin-top: calc(var(--app-bar-h) + 20px);
   grid-area: title;
   min-width: 0;
   overflow: hidden;
@@ -823,6 +824,7 @@
 }
 
 .pulseDay {
+  position: relative;
   display: grid;
   grid-template-rows: 1.2rem 7.5rem auto;
   gap: 0.35rem;
@@ -881,7 +883,8 @@
   background: var(--share-1);
 }
 
-.segOther {
+.segOther,
+.keyOther {
   background: var(--share-rest);
 }
 
@@ -889,6 +892,20 @@
   color: var(--text-muted);
   font-size: var(--text-tiny);
   font-weight: 600;
+}
+
+/* Gün adını ve sütunu tek, büyük bağlantı alanı olarak kullan. */
+.pulseLabel a { color: var(--primary-ink); }
+.pulseLabel a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-md);
+}
+.pulseLabel a:focus-visible::after { outline: 2px solid var(--line-focus); }
+.pulseDay:has(a:is(:hover, :focus-visible)) .pulseColumn {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
 }
 
 .pulseDay[data-peak] .pulseLabel {
@@ -902,21 +919,9 @@
     }
   }
 
-  @keyframes week-fade-up {
-    from {
-      opacity: 0;
-      transform: translateY(6px);
-    }
-  }
-
   .pulseStack {
-    animation: week-grow-y 0.9s var(--ease-brand) both;
-    animation-delay: calc(0.12s + var(--i, 0) * 70ms);
-  }
-
-  .pulseCount {
-    animation: week-fade-up 0.6s var(--ease-brand) both;
-    animation-delay: calc(0.45s + var(--i, 0) * 70ms);
+    animation: week-grow-y var(--draw) var(--ease-brand) both;
+    animation-delay: calc(var(--i, 0) * var(--step));
   }
 }
 
@@ -949,6 +954,7 @@
 }
 
 .keyPre,
+.keyOther,
 .keyPost {
   width: 0.6rem;
   height: 0.6rem;

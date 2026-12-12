@@ -6,6 +6,9 @@ import type { Dictionary, Locale } from "@/lib/i18n";
 import { deviationSpans, deviationVerdict, legendMark, releaseDeviation, seriesKey } from "@/lib/release-deviation";
 import { DeviationLine } from "./DeviationLine";
 import { compareReleased } from "@/lib/release-notes-core";
+import { hasActual } from "@/lib/day-flow";
+import type { Occurrence } from "@/lib/event-pages";
+import { longDate } from "@/lib/market-answers";
 import type { EconomicEventRow } from "@/lib/schema";
 import { timePair, zoneTag } from "@/lib/session-clock";
 import { cn, etDateParts, formatEventValue } from "@/lib/utils";
@@ -42,13 +45,17 @@ import styles from "./ReleasedData.module.css";
  */
 export function ReleasedData({
   events,
-  notes,
+  notes = false,
+  history = false,
   locale,
   t,
-}: {
-  events: EconomicEventRow[];
-  /** Claude anahtarı tanımlı mı — değilse not yuvası ve künyesi basılmaz. */
-  notes: boolean;
+}: ({
+  events: EconomicEventRow[]; notes: boolean; history?: false;
+} | {
+  /** Bir olayın son açıklamaları. Tarihler okuyucunun takviminde.
+      Eski veri için bugünün notu ve son on gün künyesi gösterilmez. */
+  events: (Occurrence & { date: string })[]; history: true; notes?: false;
+}) & {
   locale: Locale;
   t: Dictionary;
 }) {
@@ -60,13 +67,18 @@ export function ReleasedData({
   const weekday = new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-US", { weekday: "short", timeZone: "UTC" });
   const anyLine = events.some((event) => releaseDeviation(event.actual, event.forecast, event.previous) !== null);
   /* Aynı serinin kartları ortak ölçekte (gerekçe `lib/release-deviation.ts`). */
-  const spans = deviationSpans(events);
+  /* Olay sayfasında farklı kaynak önekleri aynı seriyi anlatır. Yalnız
+     birimleri de aynı olan açıklamaların sapmaları karşılaştırılır. */
+  const scaleOf = (event: EconomicEventRow | Occurrence) => history ? event.unit ?? "" : seriesKey(event.slug);
+  const spans = deviationSpans(history ? events.map((event) => ({ ...event, slug: scaleOf(event) })) : events);
+  const titleOf = (event: EconomicEventRow | Occurrence) => locale === "tr" ? event.titleTr : event.titleEn;
+  const repeatTitle = history && events.every((event) => titleOf(event) === titleOf(events[0]));
 
   return (
     <Panel className={styles.panel} data-motion-reveal>
       <PanelHeader
-        title={c.releasedTitle}
-        meta={<span className={styles.meta}>{c.releasedWindow}</span>}
+        title={history ? t.eventPages.recentTitle : c.releasedTitle}
+        meta={history && !repeatTitle ? undefined : <span className={styles.meta}>{history ? titleOf(events[0]) : c.releasedWindow}</span>}
         action={notes ? <Sparkle className={styles.icon} size={18} weight="duotone" aria-hidden /> : undefined}
         className={calendar.panelHead}
       />
@@ -74,7 +86,7 @@ export function ReleasedData({
         {events.map((event) => {
           const { day, month } = etDateParts(event.eventDate, locale);
           const times = event.eventTimeEt ? timePair(event.eventDate, event.eventTimeEt, locale) : null;
-          const deviation = releaseDeviation(event.actual, event.forecast, event.previous, { span: spans.get(seriesKey(event.slug)) });
+          const deviation = releaseDeviation(event.actual, event.forecast, event.previous, { span: spans.get(scaleOf(event)) });
           const vsForecast = compareReleased(event.actual, event.forecast);
           const vsPrevious = compareReleased(event.actual, event.previous);
           /* Çizgi yoksa (düz sayı değil) eski rozet: yön sözle, farksız. */
@@ -83,22 +95,26 @@ export function ReleasedData({
             { key: "actual", label: c.actual, value: event.actual },
             { key: "forecast", label: c.forecast, value: event.forecast },
             { key: "previous", label: c.previous, value: event.previous },
-          ] as const).filter((row) => row.value !== null && row.value.trim() !== "");
+          ] as const).filter((row) => hasActual(row.value));
           return (
-            <li key={event.id} className={styles.card}>
-              <div className={styles.cardHead}>
-                <span className={cn(styles.when, "numeral")}>
-                  {day} {month} {weekday.format(new Date(`${event.eventDate}T12:00:00Z`))}
-                  {times && (
-                    <>
-                      <span aria-hidden> · </span>
-                      {times.primary} {tags.primary}
-                    </>
-                  )}
-                </span>
-                <ImpactDots importance={event.importance} label={impactLabel[event.importance] ?? event.importance} />
-              </div>
-              <p className={styles.title}>{locale === "tr" ? event.titleTr : event.titleEn}</p>
+            <li key={`${event.slug}-${event.eventDate}`} className={styles.card}>
+              {"date" in event ? (
+                <time className={cn(styles.when, "numeral")} dateTime={event.date}>{longDate(event.date, locale)}</time>
+              ) : (
+                <div className={styles.cardHead}>
+                  <span className={cn(styles.when, "numeral")}>
+                    {day} {month} {weekday.format(new Date(`${event.eventDate}T12:00:00Z`))}
+                    {times && (
+                      <>
+                        <span aria-hidden> · </span>
+                        {times.primary} {tags.primary}
+                      </>
+                    )}
+                  </span>
+                  <ImpactDots importance={event.importance} label={impactLabel[event.importance] ?? event.importance} />
+                </div>
+              )}
+              {!repeatTitle && <p className={styles.title}>{titleOf(event)}</p>}
               {/* ÜÇ DEĞER YAN YANA, işaretleri çizginin lejantı: nokta
                   gerçekleşen, dik çizgi beklenti, gri çentik önceki. Sayı
                   metinde duruyor; çizgi onun konum hâli (`aria-hidden`). */}
@@ -137,7 +153,7 @@ export function ReleasedData({
               ) : (
                 fallback && <span className={styles.verdictPill}>{fallback}</span>
               )}
-              {notes && (
+              {notes && "id" in event && (
                 <ReleaseNote
                   id={event.id}
                   locale={locale}

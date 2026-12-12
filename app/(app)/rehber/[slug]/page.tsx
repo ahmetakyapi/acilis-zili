@@ -136,6 +136,7 @@ export default async function GuideArticlePage(
     .map((entry) => ({ slug: entry.slug, title: entry.title }));
   const chapterNumber = GUIDE_TOPICS.findIndex((topic) => topic.key === article.topic) + 1;
 
+  const minutes = readingMinutes(article.bodyMd);
   const blocks = parseBlocks(article.bodyMd, locale);
   const sections = sectionIndex(blocks);
   const hasToc = sections.length >= TOC_MIN;
@@ -205,7 +206,7 @@ export default async function GuideArticlePage(
                 <p className="mt-1.5 flex flex-wrap items-center gap-2">
                   <LevelBadge level={article.level} locale={locale} />
                   <span className="numeral text-small text-muted">
-                    {readingMinutes(article.bodyMd)} {t.guide.readMinutes}
+                    {minutes} {t.guide.readMinutes}
                   </span>
                 </p>
               </div>
@@ -242,6 +243,8 @@ export default async function GuideArticlePage(
       </div>
 
       <div className={detail.layout}>
+      <div className={detail.mainCol}>
+      <div className={detail.reading}>
       {/* Kenar okuma rayı (≥1360): kapaktaki içindekiler kutusu kaydırınca
           gidiyordu; ray yazı boyunca yerinde kalır — ReadingRail.tsx. */}
       {hasToc && (
@@ -251,9 +254,11 @@ export default async function GuideArticlePage(
           navLabel={t.stories.tocLabel}
           lang={locale}
           containerId="guide-reading"
+          minutes={minutes}
+          remainingLabel={t.stories.railRemaining}
+          doneLabel={t.stories.railDone}
         />
       )}
-      <div className={detail.mainCol}>
       <div id="guide-reading" data-motion-article>
         <ArticleBody
           markdown={article.bodyMd}
@@ -269,6 +274,7 @@ export default async function GuideArticlePage(
             yazılar yazının parçası değil, EKİ. Gövdenin kabında
             duruyor ki sütunun 56'lık aralığı ikinci kez eklenmesin. */}
         <InkCanvas scene="storyEnd" seed={13} className="mx-auto mt-8 block h-15 w-60" />
+      </div>
       </div>
 
       {/* Yazının hemen arkasında: bölümdeki yer ve okundu işareti. İlgili

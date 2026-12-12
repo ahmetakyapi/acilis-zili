@@ -30,7 +30,7 @@ import { getHolidays, getStatus } from "@/lib/data";
 import { EMBED_ROUTES, EMBED_THEME_PARAM } from "@/lib/embed";
 import { getI18n } from "@/lib/i18n";
 import { withLocale } from "@/lib/i18n/routing";
-import { SESSION_BOUNDS, closeMinutesFor } from "@/lib/market-hours";
+import { SESSION_BOUNDS, closeMinutesFor, etParts, marketPhase } from "@/lib/market-hours";
 import { pageMetadata } from "@/lib/page-meta";
 import { clockOf, sessionWindows, timePair, type SessionWindow } from "@/lib/session-clock";
 import { SITE_URL } from "@/lib/site";
@@ -138,7 +138,10 @@ export default async function AboutPage() {
   const [status, holidays] = await Promise.all([getStatus(), getHolidays()]);
   /* Saatler O GÜNÜN tarihiyle: sabit yazılsaydı ABD yaz saati geçişinde
      sayfa bir saat yanlış söylerdi (CLAUDE.md "Saat kuralı"). */
-  const day = status.etDate;
+  const phase = marketPhase(status);
+  // Kadran hafta sonu sıradaki işlem gününü, gece başlayınca aynı
+  // günü gösterir. Pazar takviminden pazartesinin saati okunmaz.
+  const day = phase.kind === "pause" ? etParts(status.nextOpen).dateStr : phase.day;
   const closeMinutes = closeMinutesFor(day, holidays);
   const open = timePair(day, clockOf(SESSION_BOUNDS.regularOpen), locale);
   const close = timePair(day, clockOf(closeMinutes), locale);
@@ -146,7 +149,7 @@ export default async function AboutPage() {
   /* 23x5 (7 Aralık 2026'dan): gece seansı işlem gördüğü için kadranda;
      borsa arası ve 23x5 öncesi gece (işlem yok) dışarıda. */
   const windowLabel = { overnight: a.clockOvernight, pre: a.clockPre, regular: a.clockRegular, after: a.clockAfter } as const;
-  const windows = sessionWindows(day, locale, closeMinutes).filter(
+  const windows = sessionWindows(day, locale, closeMinutes, holidays).filter(
     (window): window is SessionWindow & { key: keyof typeof windowLabel } => window.traded && window.key !== "pause",
   );
   const segments = windows.flatMap((window) => {

@@ -1,3 +1,4 @@
+import { allocationSlices, pricedCount } from "./allocation";
 import { Suspense } from "react";
 import { ChartPieSlice } from "@phosphor-icons/react/dist/ssr";
 import { GuideHint } from "@/components/article/GuideHint";
@@ -31,7 +32,6 @@ import { getSymbolNames } from "@/lib/data";
 import {
   AllocationRing,
   AllocationRingSkeleton,
-  allocationSlices,
   REST_ACCENT,
   SectorStrip,
   shareAccents,
@@ -172,25 +172,30 @@ export async function PortfolioScreen({ userId, preset = null, openAdd = false }
   );
 }
 
-
 async function HeroAllocation({ userId, locale, t }: { userId: string; locale: Locale; t: Dictionary }) {
   const L = t.lira.portfolio;
   const data = await loadPortfolio(userId);
-  const slices = data.ok
-    ? allocationSlices(
-        data.views.map((view) => ({
-          symbol: view.symbol,
-          logoUrl: data.names[view.symbol]?.logoUrl ?? null,
-          valueUsd: view.valueUsd,
-        })),
-        L.otherSector,
-      )
-    : [];
+  // Kapsam eksikse halka yalnız fiyatı bilinen hisseleri ölçer. Hesap
+  // hatasıyla veya fiyat gelmediğinde boş portföy çağrısı gösterilmez.
+  if (!data.ok) return <p className={styles.allocationEmpty}>{L.unavailableTitle}</p>;
+  const partial = data.views.some(({ valueUsd }) => valueUsd === null || !Number.isFinite(valueUsd) || valueUsd <= 0);
+  const slices = allocationSlices(
+    data.views.map((view) => ({
+      symbol: view.symbol,
+      logoUrl: data.names[view.symbol]?.logoUrl ?? null,
+      valueUsd: view.valueUsd,
+    })),
+    L.otherSector,
+  );
   return (
     <AllocationRing
       slices={slices}
-      count={data.ok ? data.positions.length : 0}
-      labels={{ title: L.allocationTitle, positions: L.positionsUnit, empty: L.allocationEmpty }}
+      count={pricedCount(slices)}
+      labels={{
+        title: partial && slices.length > 0 ? L.pricedAllocation : L.allocationTitle,
+        positions: L.positionsUnit,
+        empty: data.positions.length ? L.noQuote : L.allocationEmpty,
+      }}
       locale={locale}
     />
   );

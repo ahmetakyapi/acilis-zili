@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { GuideHint } from "@/components/article/GuideHint";
 import { PageShare } from "@/components/article/PageShare";
 import { AnswerFacts, type AnswerFact } from "@/components/answers/AnswerFacts";
+import { SessionTransition } from "@/components/answers/SessionBand";
+import { holidayReturn } from "@/components/calendar/session-band";
+import { SessionRefresh } from "@/components/today/SessionRefresh";
 import { AnswerLinks } from "@/components/answers/AnswerLinks";
 import styles from "@/components/answers/Answers.module.css";
 import { MotionExperience, ScrollProgress } from "@/components/motion/PremiumMotion";
@@ -23,8 +26,8 @@ import {
   trLocative,
   weekdayName,
 } from "@/lib/market-answers";
-import { daysBetweenEt, etDateTimeToUtc, todayEt, type MarketHoliday } from "@/lib/market-hours";
-import { TR_ZONE, formatInZone } from "@/lib/session-clock";
+import { daysBetweenEt, ET_ZONE, etDateTimeToUtc, todayEt, type MarketHoliday } from "@/lib/market-hours";
+import { TR_ZONE, formatInZone, nextZoneMidnight } from "@/lib/session-clock";
 import { pageAlternates } from "@/lib/site";
 
 const PATH = "/abd-borsasi-tatil-gunleri";
@@ -91,8 +94,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function MarketHolidaysPage() {
   const { locale, t } = await getI18n();
   const L = t.marketHolidays;
-  const today = todayEt();
   const holidays = await getHolidays();
+  const now = new Date();
+  const today = todayEt(now);
   const copy = holidayCopy(holidays, today, L, locale);
 
   const rows = holidayRows(holidays, today);
@@ -101,6 +105,7 @@ export default async function MarketHolidaysPage() {
   const groups = holidayYearGroups(rows).filter((group) => group.year >= thisYear);
   const closure = nextClosure(holidays, today);
   const early = nextEarlyClose(holidays, today);
+  const reopening = closure && holidayReturn(closure.date, holidays);
   const earlyClose = early?.earlyCloseEt
     ? formatInZone(etDateTimeToUtc(early.date, early.earlyCloseEt), TR_ZONE)
     : null;
@@ -142,76 +147,107 @@ export default async function MarketHolidaysPage() {
       : []),
   ];
 
+  /* Yıl sonunda geçmiş tarihler gelecek yılın ilk tatilini ekranlarca
+     aşağı itmesin. Önce yaklaşanlar görünür, arşiv aynı başlıkta açılır. */
+  const table = (entries: typeof rows) => (
+    <table className={styles.table}>
+      <thead>
+        <tr>
+          <th scope="col">{L.colDate}</th>
+          <th scope="col" className="hidden sm:table-cell">{L.colDay}</th>
+          <th scope="col">{L.colHoliday}</th>
+          <th scope="col">{L.colStatus}</th>
+          <th scope="col" className="hidden sm:table-cell">{L.colClose}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {entries.map((row) => (
+          <tr key={row.holiday.date} data-past={row.past || undefined}>
+            <td data-strong data-num>
+              {longDate(row.holiday.date, locale, { year: false })}
+              {row.past && <span className="sr-only"> ({L.passed})</span>}
+              <span className={styles.subPhone}>{weekdayName(row.holiday.date, locale)}</span>
+            </td>
+            <td className="hidden sm:table-cell">{weekdayName(row.holiday.date, locale)}</td>
+            <td>{holidayName(row.holiday, locale)}</td>
+            <td>
+              <span className={styles.tag} data-tone={row.kind}>
+                {row.kind === "early" ? L.statusEarly : L.statusClosed}
+              </span>
+              {row.close && (
+                <span className={`numeral ${styles.subPhone}`}>
+                  {row.close.tr} · New York {row.close.ny}
+                </span>
+              )}
+            </td>
+            <td data-num className="numeral hidden sm:table-cell">
+              {row.close ? (
+                <>
+                  <span className="font-semibold">{row.close.tr}</span>
+                  <span className={styles.sub}>New York {row.close.ny}</span>
+                </>
+              ) : null}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+
   const observed = groups.some((group) => group.rows.some((row) => isObservedHoliday(row.holiday)));
 
   return (
     <MotionExperience className={polish.page}>
       <ScrollProgress />
+      <SessionRefresh atIso={nextZoneMidnight(now.getTime(), ET_ZONE).toISOString()} />
       <BreadcrumbJsonLd locale={locale} items={[{ name: copy.title, path: PATH }]} />
       <PageHeader
         title={copy.title}
-        subtitle={holidays.length > 0 ? answer : undefined}
+        subtitle={groups.length > 0 ? answer : undefined}
         share={<PageShare compactOnMobile align="right" path={PATH} title={copy.title} locale={locale} t={t} />}
       />
 
       {/* OKUNAMADI ≠ BOŞ. `getHolidays` hatayı boş listeye çevirir; boş liste
           "tatil yok" diye sunulmaz (tablo her yıl dolu olmak zorunda). */}
-      {holidays.length === 0 ? (
+      {groups.length === 0 ? (
         <EmptyState title={L.emptyTitle} hint={L.emptyHint} />
       ) : (
         <>
           <AnswerFacts label={L.factsLabel} facts={facts} />
 
+          {reopening && (
+            <Panel aria-label={L.reopen}>
+              <h2 className="sr-only">{L.reopen}</h2>
+              <SessionTransition
+                title={L.reopen}
+                name={reopening.key === "overnight" ? t.marketHours.sessionOvernight : t.marketHours.sessionPre}
+                phase={reopening.key}
+                at={reopening.at}
+                locale={locale}
+                labels={t.marketHours}
+              />
+            </Panel>
+          )}
+
           {groups.map((group) => {
+            const upcoming = group.rows.filter((row) => !row.past);
+            const past = group.rows.filter((row) => row.past);
             const closed = group.rows.filter((row) => row.kind === "closed").length;
             return (
               <Panel key={group.year}>
                 <PanelHeader
                   title={fill(L.yearTitle, { year: group.year })}
-                  meta={fill(L.yearCount, { closed, early: group.rows.length - closed })}
+                  meta={past.length === 0 ? fill(L.yearCount, { closed, early: group.rows.length - closed }) : undefined}
                 />
-                <table className={styles.table}>
-                  <thead>
-                    <tr>
-                      <th scope="col">{L.colDate}</th>
-                      <th scope="col" className="hidden sm:table-cell">{L.colDay}</th>
-                      <th scope="col">{L.colHoliday}</th>
-                      <th scope="col">{L.colStatus}</th>
-                      <th scope="col" className="hidden sm:table-cell">{L.colClose}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {group.rows.map((row) => (
-                      <tr key={row.holiday.date} data-past={row.past || undefined}>
-                        <td data-strong data-num>
-                          {longDate(row.holiday.date, locale, { year: false })}
-                          {row.past && <span className="sr-only"> ({L.passed})</span>}
-                          <span className={styles.subPhone}>{weekdayName(row.holiday.date, locale)}</span>
-                        </td>
-                        <td className="hidden sm:table-cell">{weekdayName(row.holiday.date, locale)}</td>
-                        <td>{holidayName(row.holiday, locale)}</td>
-                        <td>
-                          <span className={styles.tag} data-tone={row.kind}>
-                            {row.kind === "early" ? L.statusEarly : L.statusClosed}
-                          </span>
-                          {row.close && (
-                            <span className={`numeral ${styles.subPhone}`}>
-                              {row.close.tr} · New York {row.close.ny}
-                            </span>
-                          )}
-                        </td>
-                        <td data-num className="numeral hidden sm:table-cell">
-                          {row.close ? (
-                            <>
-                              <span className="font-semibold">{row.close.tr}</span>
-                              <span className={styles.sub}>New York {row.close.ny}</span>
-                            </>
-                          ) : null}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                {upcoming.length > 0 && table(upcoming)}
+                {past.length > 0 && (
+                  <details>
+                    <summary className="cursor-pointer border-t border-line-soft px-(--panel-inset) py-3 text-small font-semibold text-primary-ink">
+                      {fill(L.pastDates, { n: past.length })}
+                    </summary>
+                    {table(past)}
+                  </details>
+                )}
               </Panel>
             );
           })}

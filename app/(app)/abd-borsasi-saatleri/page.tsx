@@ -3,7 +3,8 @@ import { GuideHint } from "@/components/article/GuideHint";
 import { PageShare } from "@/components/article/PageShare";
 import { AnswerFacts, type AnswerFact } from "@/components/answers/AnswerFacts";
 import { AnswerLinks } from "@/components/answers/AnswerLinks";
-import { SessionBand, type SessionBandSegment } from "@/components/answers/SessionBand";
+import { SessionBand, SessionTransition, type SessionBandSegment } from "@/components/answers/SessionBand";
+import { activeSession, phaseKey, sessionRows } from "@/components/calendar/session-band";
 import styles from "@/components/answers/Answers.module.css";
 import { MotionExperience, ScrollProgress } from "@/components/motion/PremiumMotion";
 import polish from "@/components/motion/UtilityExperience.module.css";
@@ -19,6 +20,7 @@ import {
   holidayName,
   holidayRows,
   longDate,
+  regularHours,
   seasonHours,
   shiftRows,
   weekdayName,
@@ -27,12 +29,11 @@ import {
 import {
   AFTER_HOURS_MINUTES,
   OVERNIGHT_FIRST_SESSION,
-  OVERNIGHT_OPEN_MINUTES,
-  SESSION_BOUNDS,
-  closeMinutesFor,
+  daysBetweenEt,
+  marketPhase,
   todayEt,
 } from "@/lib/market-hours";
-import { TR_ZONE, displayZone, nextZoneMidnight, sessionWindows } from "@/lib/session-clock";
+import { TR_ZONE, displayZone, nextZoneMidnight } from "@/lib/session-clock";
 import { pageAlternates } from "@/lib/site";
 
 const PATH = "/abd-borsasi-saatleri";
@@ -62,7 +63,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** İlk cümle: günün dalı + o günün saatleri. Saatler yer tutucudan. */
-function answerSentence(answer: DayAnswer, L: Dictionary["marketHours"], locale: Locale): string {
+function answerSentence(answer: DayAnswer, L: Dictionary["marketHours"], locale: Locale, active: ReturnType<typeof activeSession>): string {
   const next = fill(
     answer.next.dayOffset === 0 ? L.nextToday : answer.next.dayOffset === 1 ? L.nextTomorrow : L.nextDate,
     {
@@ -71,6 +72,9 @@ function answerSentence(answer: DayAnswer, L: Dictionary["marketHours"], locale:
       openNy: answer.next.open.ny,
     },
   );
+  if (active?.key === "overnight") return fill(L.activeNight, { next });
+  if (active?.key === "pause") return fill(L.activePause, { next });
+  if (active?.key === "after" && answer.kind !== "afterHours") return fill(L.activeAfter, { next });
   const sentence = fill(L.answer[answer.kind], {
     open: answer.today?.open.tr ?? "",
     close: answer.today?.close.tr ?? "",
@@ -123,80 +127,76 @@ function answerSentence(answer: DayAnswer, L: Dictionary["marketHours"], locale:
 export default async function MarketHoursPage() {
   const { locale, t } = await getI18n();
   const L = t.marketHours;
-  const now = new Date();
   const [holidays, status] = await Promise.all([getHolidays(), getStatus()]);
+  const now = new Date();
   const answer = dayAnswer(now, holidays, locale);
-
-  /* Ölçüler ve seans tablosu: bugün işlem varsa bugünün, yoksa sıradaki
-     işlem gününün saatleri; künye hangi gün olduğunu söyler. */
-  const shown = answer.today
-    ? { date: answer.dayDate, offset: 0, ...answer.today, halfDay: answer.halfDay }
-    : { offset: answer.next.dayOffset, ...answer.next };
-  const dayLabel =
-    shown.offset === 0
-      ? L.dayToday
-      : shown.offset === 1
-        ? L.dayTomorrow
-        : longDate(shown.date, locale, { year: false, weekday: true });
-  const facts: AnswerFact[] = [
-    {
-      label: answer.today ? L.factOpen : L.factNextOpen,
-      value: shown.open.tr,
-      sub: `${dayLabel} · New York ${shown.open.ny}`,
-    },
-    {
-      label: answer.today ? L.factClose : L.factNextClose,
-      value: shown.close.tr,
-      sub: shown.halfDay ? `${L.halfDayTag} · New York ${shown.close.ny}` : `New York ${shown.close.ny}`,
-    },
-    {
-      label: L.factState,
-      value: L.state[answer.kind],
-      sub: answer.kind === "holiday" && answer.holiday ? holidayName(answer.holiday, locale) : undefined,
-    },
-  ];
-
-  /* Seans pencereleri: `sessionWindows` "tr" ile çağrılınca birincil saat
-     Türkiye, ikincil New York (bu sayfanın sırası, yukarıdaki not). */
-  const closeMinutes = closeMinutesFor(shown.date, holidays);
-  const minutesOf: Record<SessionBandSegment["key"], number> = {
-    overnight: 24 * 60 - OVERNIGHT_OPEN_MINUTES + SESSION_BOUNDS.preMarketOpen,
-    pre: SESSION_BOUNDS.regularOpen - SESSION_BOUNDS.preMarketOpen,
-    regular: closeMinutes - SESSION_BOUNDS.regularOpen,
-    after: AFTER_HOURS_MINUTES,
-  };
-  const names: Record<SessionBandSegment["key"], string> = {
+  const phase = marketPhase(status);
+  /* getHolidays kesintide boş dizi döndürüyor. Takvim yokken standart
+     saatler yine bilinir, şu an işlem yapıldığı veya sıradaki seansın
+     tarihi söylenemez. Takvim yılının sınırında da aynı kural geçerli. */
+  const covered = holidays.some((row) => row.date.slice(0, 4) === phase.day.slice(0, 4));
+  const active = covered ? activeSession(phase) : null;
+  const current = active?.key;
+  const next = phaseKey(phase.next);
+  const names = {
     overnight: L.sessionOvernight,
     pre: L.sessionPre,
     regular: L.sessionRegular,
     after: L.sessionAfter,
-  };
-  /* 23x5 günlerinde gece seansı şeritte ve tabloda; borsa arası yalnız
-     tabloda (şeritte bir saatlik boşluk okunmuyor, sözle daha açık). */
-  const allWindows = sessionWindows(shown.date, "tr", closeMinutes);
-  const windows = allWindows.flatMap((window) =>
-    window.traded && window.key !== "pause"
-      ? [{ key: window.key, name: names[window.key], tr: window.primary, ny: window.secondary, minutes: minutesOf[window.key] }]
-      : [],
-  );
-  const pause = allWindows.find((window) => window.key === "pause");
-  const tableRows = [
-    ...windows,
-    ...(pause ? [{ key: "pause" as const, name: L.sessionPause, tr: pause.primary, ny: pause.secondary, minutes: 60 }] : []),
+    pause: L.sessionPause,
+    closed: L.nextClosed,
+  } satisfies Record<SessionBandSegment["key"] | "closed", string>;
+
+  /* Takvimde "bugün" okuyucunun günü. Şeritte işlem sürüyorsa o işlem
+     gününü, kapalıysa sıradaki seansı çiz. Örneğin Türkiye'de cumartesi
+     01.00'de New York hâlâ cuma akşam seansında. */
+  const day = phase.day;
+  const shown = regularHours(day, holidays);
+  const offset = daysBetweenEt(answer.dayDate, day);
+  const shortDate = (date: string) => longDate(date, locale, { year: false });
+  const dayLabel = offset === 0
+    ? L.dayToday
+    : offset === 1
+      ? L.dayTomorrow
+      : longDate(day, locale, { year: false, weekday: true });
+  const closedForHoliday = !current && answer.kind === "holiday" && answer.holiday;
+  const tableRows = sessionRows(day, holidays).filter((row) => covered || row.key !== "pause");
+  const regular = tableRows.find((row) => row.key === "regular");
+  const facts: AnswerFact[] = [
+    {
+      label: L.factState,
+      value: current ? names[current] : L.state[answer.kind],
+      sub: closedForHoliday ? holidayName(closedForHoliday, locale)
+        : current ? fill(L.tradingDay, { date: shortDate(day) }) : shortDate(answer.dayDate),
+    },
+    {
+      label: offset > 0 ? L.factNextOpen : L.factOpen,
+      value: shown.open.tr,
+      sub: `${dayLabel} · New York ${shown.open.ny}`,
+    },
+    {
+      label: offset > 0 ? L.factNextClose : L.factClose,
+      value: shown.close.tr,
+      sub: `${shown.halfDay ? L.halfDayTag : shortDate(regular?.trEnd ?? day)} · New York ${shown.close.ny}`,
+    },
   ];
 
+  /* Seans pencereleri: `sessionWindows` "tr" ile çağrılınca birincil saat
+     Türkiye, ikincil New York (bu sayfanın sırası, yukarıdaki not).
+     Günlük ara da şeritte kendi süresiyle yer alır. Cuma ve tatil öncesi
+     olmayan arayı merkez hesap zaten çıkarır. */
   /* 23x5 PANELİ (28 Kasım). Gece seansının saatleri o günün tarihiyle
      hesaplanıyor (yaz saatinde TR 04:00–11:00, kışın 05:00–12:00); geçişten
      önce "itibarıyla" cümlesi, sonra "işlem görüyor". Saatler ilk gece
      seansının günü için: geçişten önce bugünün saatiyle yanlış olabilirdi. */
-  const overnightDay = shown.date >= OVERNIGHT_FIRST_SESSION ? shown.date : OVERNIGHT_FIRST_SESSION;
-  const nightWindows = sessionWindows(overnightDay, "tr", closeMinutesFor(overnightDay, holidays));
+  const overnightDay = day >= OVERNIGHT_FIRST_SESSION ? day : OVERNIGHT_FIRST_SESSION;
+  const nightWindows = day === overnightDay ? tableRows : sessionRows(overnightDay, holidays);
   const night = nightWindows.find((window) => window.key === "overnight");
   const nightPause = nightWindows.find((window) => window.key === "pause");
   const split = (range: string | undefined) => (range ?? "").split(/[–-]/);
-  const [nightOpen, nightClose] = split(night?.primary);
-  const [nightOpenNy, nightCloseNy] = split(night?.secondary);
-  const [pauseFrom, pauseTo] = split(nightPause?.primary);
+  const [nightOpen, nightClose] = split(night?.tr);
+  const [nightOpenNy, nightCloseNy] = split(night?.ny);
+  const [pauseFrom, pauseTo] = split(nightPause?.tr);
   const overnightLead = fill(
     todayEt(now) >= OVERNIGHT_FIRST_SESSION || status.overnightOpen ? L.overnightLeadLive : L.overnightLeadSoon,
     {
@@ -228,22 +228,26 @@ export default async function MarketHoursPage() {
       <BreadcrumbJsonLd locale={locale} items={[{ name: L.title, path: PATH }]} />
       <PageHeader
         title={L.title}
-        subtitle={answerSentence(answer, L, locale)}
+        subtitle={covered ? answerSentence(answer, L, locale, active) : L.standardLead}
         share={<PageShare compactOnMobile align="right" path={PATH} title={L.title} locale={locale} t={t} />}
       />
 
-      <AnswerFacts label={L.factsLabel} facts={facts} />
+      {covered && <AnswerFacts label={L.factsLabel} facts={facts} />}
 
       <Panel>
         <PanelHeader
           title={L.sessionsTitle}
-          meta={shown.halfDay ? `${dayLabel} · ${L.halfDayTag}` : dayLabel}
+          meta={!covered ? L.standardHours : shown.halfDay ? `${dayLabel} · ${L.halfDayTag}` : dayLabel}
         />
+        {covered && (
+          <SessionTransition title={L.nextPhase} name={names[next]} phase={next} at={phase.at} locale={locale} labels={L} />
+        )}
         <SessionBand
           label={L.sessionsBandLabel}
-          segments={windows.map((w) => ({ key: w.key, name: w.name, time: w.tr, minutes: w.minutes }))}
+          current={current}
+          segments={tableRows.map((w) => ({ key: w.key, name: names[w.key], time: w.tr, minutes: w.minutes }))}
         />
-        <table className={styles.table}>
+        <table className={`${styles.table} ${styles.sessionTable}`}>
           <thead>
             <tr>
               <th scope="col">{L.colSession}</th>
@@ -253,10 +257,22 @@ export default async function MarketHoursPage() {
           </thead>
           <tbody>
             {tableRows.map((w) => (
-              <tr key={w.key} data-past={w.key === "pause" || undefined}>
-                <td data-strong>{w.name}</td>
-                <td data-strong data-num className="numeral">{w.tr}</td>
-                <td data-num className="numeral">{w.ny}</td>
+              <tr key={w.key} aria-current={w.key === current ? "time" : undefined}>
+                <td data-strong>{names[w.key]}</td>
+                <td data-strong data-num className="numeral">
+                  {w.tr}
+                  {covered && w.trEnd !== day && (
+                    <span className={styles.sessionDate}>
+                      {w.trStart === w.trEnd ? shortDate(w.trEnd) : fill(L.endsOn, { date: shortDate(w.trEnd) })}
+                    </span>
+                  )}
+                </td>
+                <td data-num className="numeral">
+                  {w.ny}
+                  {covered && w.nyStart !== day && (
+                    <span className={styles.sessionDate}>{fill(L.beginsOn, { date: shortDate(w.nyStart) })}</span>
+                  )}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -265,12 +281,19 @@ export default async function MarketHoursPage() {
       </Panel>
 
       <Panel>
-        <PanelHeader title={L.overnightTitle} />
+        <PanelHeader
+          title={L.overnightTitle}
+          action={
+            <span className="flex flex-wrap gap-3 text-small font-semibold text-primary-ink">
+              <a className="hover:underline" href="https://www.nasdaqtrader.com/TraderNews.aspx?id=ETA2026-77">Nasdaq</a>
+              <a className="hover:underline" href="https://www.nyse.com/trade/equities/extended-hours-trading">NYSE Arca</a>
+            </span>
+          }
+        />
         <p className={styles.prose}>{overnightLead}</p>
         <ul className={styles.notes}>
-          {L.overnightPoints.map((point) => (
-            <li key={point}>{fill(point, { pauseFrom, pauseTo })}</li>
-          ))}
+          {nightPause && <li>{fill(L.overnightPause, { pauseFrom, pauseTo })}</li>}
+          {L.overnightPoints.map((point) => <li key={point}>{point}</li>)}
         </ul>
       </Panel>
 
@@ -314,9 +337,9 @@ export default async function MarketHoursPage() {
           action={<PanelLink href="/abd-borsasi-tatil-gunleri">{L.allHolidays}</PanelLink>}
         />
         <p className={styles.prose}>
-          {halfDays.length > 0 ? fill(L.halfLead, { hours: AFTER_HOURS_MINUTES / 60 }) : L.halfEmpty}
+          {!covered ? t.marketHolidays.emptyTitle : halfDays.length > 0 ? fill(L.halfLead, { hours: AFTER_HOURS_MINUTES / 60 }) : L.halfEmpty}
         </p>
-        {halfDays.length > 0 && (
+        {covered && halfDays.length > 0 && (
           <table className={styles.table}>
             <thead>
               <tr>

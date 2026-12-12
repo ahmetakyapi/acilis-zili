@@ -1,5 +1,6 @@
 "use client";
 
+import { PreferenceSwitch } from "./PreferenceSwitch";
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { BellRinging, BellSlash, CheckCircle, PaperPlaneTilt, WarningCircle } from "@phosphor-icons/react";
@@ -279,19 +280,14 @@ export function PushSettings({
           değil (gerekçe lib/schema.ts → notificationPrefs). Yalnızca tablo
           varken ve bildirim altyapısı kuruluyken basılır. */}
       {earnings && publicKey && state !== "unsupported" && (
-        <label className="flex min-h-11 cursor-pointer items-start gap-3 border-t border-line-soft pt-3 sm:min-h-0">
-          <input
-            type="checkbox"
-            checked={earningsOn}
-            disabled={savingPref}
-            onChange={(event) => toggleEarnings(event.target.checked)}
-            className="mt-0.5 size-4 shrink-0 accent-primary"
-          />
-          <span className="flex flex-col gap-0.5">
-            <span className="text-sm font-semibold text-strong">{labels.earningsPref}</span>
-            <span className="text-small leading-relaxed text-muted">{labels.earningsPrefHint}</span>
-          </span>
-        </label>
+        <PreferenceSwitch
+          divided
+          title={labels.earningsPref}
+          hint={labels.earningsPrefHint}
+          checked={earningsOn}
+          disabled={savingPref}
+          onChange={toggleEarnings}
+        />
       )}
 
       {/* Canlı bölge HEP basılı, yalnız içeriği değişir: sonradan eklenen

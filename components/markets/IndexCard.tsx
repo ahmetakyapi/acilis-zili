@@ -8,6 +8,7 @@ import type { Quote } from "@/lib/providers/types";
 import { displayZone, formatInZone } from "@/lib/session-clock";
 import { cn, directionOf, formatChange, formatPrice, NO_VALUE } from "@/lib/utils";
 import { IndexSwitch, type SwitchItem } from "./IndexSwitch";
+import { IndexProbe } from "./IndexProbe";
 import styles from "./MarketExperience.module.css";
 import c from "./IndexCover.module.css";
 
@@ -81,6 +82,8 @@ export type CoverIndex = {
   points: { time: number; value: number }[];
   /** Kotasyon bu seansa ait mi — değilse eğri ve gün aralığı HİÇ çizilmez. */
   sparkOk: boolean;
+  /** Yüzdenin dönemi, piyasa rozetinden bağımsız olarak kotasyondan gelir. */
+  priceNote?: string | null;
 };
 
 /** Kahramanın SVG ölçüsü — Sparkline'a ve `sparkFrame`e aynı sayılar gider. */
@@ -127,12 +130,12 @@ function miniSpark(entry: CoverIndex, rail: Rail, locale: Locale): ReactNode {
 }
 
 /** Sekmenin künyesi: fiyat + değişim hapı (sunucuda çizilir, rayda taşınır). */
-function switchFigure(quote: Quote | null, locale: Locale): ReactNode {
+function switchFigure({ quote, sparkOk }: CoverIndex, locale: Locale): ReactNode {
   if (!quote) return <span className="text-muted">{NO_VALUE}</span>;
   return (
     <>
       <span className={cn("numeral", c.switchPrice)}>{formatPrice(quote.price, locale)}</span>
-      <ChangePill changePct={quote.changePct} locale={locale} size="sm" />
+      {sparkOk ? <ChangePill changePct={quote.changePct} locale={locale} size="sm" /> : <span className="text-muted">{NO_VALUE}</span>}
     </>
   );
 }
@@ -162,7 +165,7 @@ export function IndexCover({
     label: tab.label,
     href: tab.href,
     proxy: tab.proxy,
-    figure: unavailable ? undefined : switchFigure(tab.quote, locale),
+    figure: unavailable ? undefined : switchFigure(tab, locale),
     spark: unavailable ? undefined : miniSpark(tab, rail, locale),
   }));
   return (
@@ -202,7 +205,7 @@ function FundLink({ entry, rail, locale, t }: { entry: CoverIndex; rail: Rail; l
         <span className={c.fundProxy}>{entry.proxy}</span>
         <ArrowUpRight size={14} weight="bold" className={c.arrow} aria-hidden />
       </span>
-      <span className={c.fundFigure}>{switchFigure(entry.quote, locale)}</span>
+      <span className={c.fundFigure}>{switchFigure(entry, locale)}</span>
       {spark && <span className={c.fundSpark} aria-hidden>{spark}</span>}
     </Link>
   );
@@ -213,10 +216,10 @@ function HeroReading({ entry, rail, locale, t }: { entry: CoverIndex; rail: Rail
   const spark = HERO_SPARK;
   const tone = directionOf(quote?.changePct);
   const toneText = tone === "up" ? "text-up" : tone === "down" ? "text-down" : "text-muted";
-  const drawSpark = Boolean(quote) && sparkOk && points.length > 1;
-  const frame = drawSpark
-    ? sparkFrame({ points, width: spark.width, height: spark.height, strokeWidth: spark.strokeWidth, baseline: quote!.prevClose, domain: rail.domain })
+  const frame = quote && sparkOk && points.length > 1
+    ? sparkFrame({ points, width: spark.width, height: spark.height, strokeWidth: spark.strokeWidth, baseline: quote.prevClose, domain: rail.domain })
     : null;
+  const drawSpark = frame !== null;
   const baseShare = frame?.anchored && quote?.prevClose != null ? frame.yShare(quote.prevClose) : null;
   /* Künye çizginin hangi yanında: fiyat kapanışın altındaysa üstte. Çizgi
      kutunun üst ya da alt ucuna yakınsa künye içeride kalsın diye ters
@@ -284,8 +287,13 @@ function HeroReading({ entry, rail, locale, t }: { entry: CoverIndex; rail: Rail
         }))
     : [];
 
+  /* Ön seansta sağlayıcının gün aralığı hâlâ önceki seanstır. Ayrıca
+     gecikmeli aralığın dışında kalan anlık fiyatı uçlara sıkıştırmak,
+     yeni zirveyi veya yeni dibi başka bir fiyatla işaretliyordu. */
   const range =
-    drawSpark && quote!.low !== null && quote!.high !== null && quote!.high > quote!.low
+    drawSpark && lastTime !== null && lastTime >= rail.openAt &&
+    quote!.low !== null && quote!.high !== null && quote!.high > quote!.low &&
+    quote!.low <= quote!.price && quote!.price <= quote!.high
       ? { low: quote!.low, high: quote!.high }
       : null;
   const at = (value: number) =>
@@ -311,11 +319,12 @@ function HeroReading({ entry, rail, locale, t }: { entry: CoverIndex; rail: Rail
           <p className="text-xs text-muted">{NO_VALUE}</p>
         ) : (
           <>
-            <p className={cn("numeral", c.price)}>{formatPrice(quote.price, locale)}</p>
-            <p className={cn("numeral", c.change, toneText)}>
+            <p className={cn("numeral", c.price)} data-quiet={!sparkOk || undefined}>{formatPrice(quote.price, locale)}</p>
+            {sparkOk && <p className={cn("numeral", c.change, toneText)}>
               <ChangePill changePct={quote.changePct} locale={locale} className={c.pill} />
               {quote.change !== null && <span>{formatChange(quote.change, locale)}</span>}
-            </p>
+            </p>}
+            {entry.priceNote && <span className="text-tiny font-semibold text-muted">{entry.priceNote}</span>}
           </>
         )}
         {/* GÜN ARALIĞI (17 Ekim): kıvılcım şekli söylüyor, aralık
@@ -376,13 +385,37 @@ function HeroReading({ entry, rail, locale, t }: { entry: CoverIndex; rail: Rail
               tone={tone}
               width={spark.width}
               height={spark.height}
-              showLastDot
               strokeWidth={spark.strokeWidth}
               baseline={quote!.prevClose}
               domain={rail.domain}
               split={rail.openAt}
               className={styles.spark}
             />
+            {/* preserveAspectRatio="none" enine uzayan SVG'de son noktayı
+                elipse çevirir. Ana sayfa gibi aynı ölçekte HTML im kullan. */}
+            {frame && last && (
+              <>
+                <i
+                  className={cn(c.lastDot, toneText, "spark-dot")}
+                  aria-hidden
+                  style={{
+                    left: `${(frame.xOf(last, frame.shown.length - 1) / spark.width) * 100}%`,
+                    top: `${frame.yShare(last.value) * 100}%`,
+                  }}
+                />
+                <IndexProbe
+                  key={`${proxy}-${rail.domain[0]}`}
+                  points={points.map((point, i) => ({
+                    ...point,
+                    x: Number(((frame.xOf(point, i) / spark.width) * 100).toFixed(3)),
+                    y: Number((frame.yShare(point.value) * 100).toFixed(3)),
+                  }))}
+                  label={`${label} (${proxy})`}
+                  hint={t.today.indexChart}
+                  locale={locale}
+                />
+              </>
+            )}
             {baseShare !== null && quote!.prevClose !== null && (
               <span
                 className={cn(styles.baseLabel, c.base)}

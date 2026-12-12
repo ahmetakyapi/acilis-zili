@@ -21,7 +21,6 @@ import {
   parseBlocks,
   readingMinutes,
   sectionIndex,
-  type SectionItem,
 } from "@/components/article/ArticleBody";
 import { articleAutoLinker } from "@/lib/autolink-data";
 import { ShareButton } from "@/components/article/ShareButton";
@@ -181,51 +180,6 @@ function splitSource(label: string, href: string | null): { publisher: string | 
     }
   }
   return { publisher: host, title: label };
-}
-
-/**
- * İçindekiler — özet kutusunun altında, kapalı bir kutu; her genişlikte.
- *
- * Bir dönem geniş ekranda metnin SAĞINDA yapışkan bir ray vardı (metin
- * solda, içindekiler ve şirket kartları sağda). Sahibi istemedi: yazı eski
- * düzeninde, kapağın altında tek kolon kalsın (23 Eylül). Kapalı kutu tek
- * satır yer kaplıyor ve yazının şeklini isteyene veriyor; JavaScript
- * olmadan da açılıyor (yerel <details>).
- */
-function StoryToc({
-  items,
-  lang,
-  t,
-}: {
-  items: SectionItem[];
-  lang: string;
-  t: Dictionary;
-}) {
-  const count = (items.length === 1 ? t.stories.sectionCountOne : t.stories.sectionCountMany).replace(
-    "{count}",
-    String(items.length),
-  );
-  return (
-    <details className={detail.tocBox}>
-      <summary>
-        <span>{t.stories.inThisArticle}</span>
-        <span>{count}</span>
-        <CaretDown size={16} weight="bold" aria-hidden />
-      </summary>
-      <nav aria-label={t.stories.tocLabel}>
-        <ol lang={lang}>
-          {items.map((item) => (
-            <li key={item.id}>
-              <a href={`#${item.id}`}>
-                <span aria-hidden>{String(item.number).padStart(2, "0")}</span>
-                <span>{item.label}</span>
-              </a>
-            </li>
-          ))}
-        </ol>
-      </nav>
-    </details>
-  );
 }
 
 export default async function StoryPage(props: PageProps<"/mercek/[slug]">) {
@@ -404,7 +358,9 @@ export default async function StoryPage(props: PageProps<"/mercek/[slug]">) {
       />
 
       <div className={detail.layout}>
-        {/* Kenar okuma rayı: yalnız ≥1360, düzene dokunmaz — ReadingRail.tsx. */}
+        <div className={detail.mainCol}>
+        <div className={detail.reading}>
+        {/* Kenar okuma rayı ≥1360, dar ekranda bölüm özeti — ReadingRail.tsx. */}
         {hasToc && (
           <ReadingRail
             items={toc}
@@ -417,7 +373,6 @@ export default async function StoryPage(props: PageProps<"/mercek/[slug]">) {
             doneLabel={t.stories.railDone}
           />
         )}
-        <div className={detail.mainCol}>
           {/* GÖVDE KENDİ DİLİNİ SÖYLÜYOR. Çevirisi olmayan yazı orijinal
               diliyle gösteriliyor (üstteki not bunu yazıyor) ama `lang`
               verilmediği için sayfalarca Türkçe metin `<html lang="en">`
@@ -433,9 +388,6 @@ export default async function StoryPage(props: PageProps<"/mercek/[slug]">) {
               className={editorial.prose}
               skipIndex={skipIndex}
               autoLink={autoLink}
-              afterLead={
-                hasToc ? <StoryToc items={toc} lang={story.locale} t={t} /> : undefined
-              }
             />
             {/* YAZININ SONU: iki fırça çizgisi ortada buluşuyor ve araya
                 pirinç bir zil basılıyor (lib/ink/scenes.ts → storyEnd).
@@ -467,6 +419,7 @@ export default async function StoryPage(props: PageProps<"/mercek/[slug]">) {
               </p>
             </div>
           </div>
+        </div>
 
           {/* ŞİRKETLER GÖVDENİN SONUNDA, KAYNAKLARDAN ÖNCE — her genişlikte
               aynı yerde, kendi kartında: olaydan bugüne getiriler yazıyı

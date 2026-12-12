@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { Warning, TrendDown, TrendUp } from "@phosphor-icons/react/dist/ssr";
 import { VerdictPill } from "@/components/ui/VerdictPill";
 import { LogoTile, Panel, PanelHeader } from "@/components/ui/primitives";
@@ -171,6 +171,7 @@ const BELOW_TONE: Record<MaWindow, 1 | 2 | undefined> = { 50: undefined, 100: 1,
 export function SummaryCards({ exposure, t, locale }: Common & { exposure: Exposure }) {
   const T = t.cards;
   const beta = exposure.beta?.value ?? null;
+  const betaCoverage = exposure.beta?.coveredWeight ?? 0;
   const vol = exposure.vol20?.value ?? null;
   const volP = exposure.volPctile?.value ?? null;
   const top = exposure.sectors[0];
@@ -191,9 +192,13 @@ export function SummaryCards({ exposure, t, locale }: Common & { exposure: Expos
         <h3 className={styles.tileTitle}>{T.betaTitle}</h3>
         <div className={styles.tileBody}>
           <p className={styles.tileValue}>{num(beta, locale)}</p>
-          {beta !== null && <BetaGauge value={beta} label={fill(T.betaGauge, { v: num(beta, locale), max: Math.max(BETA_SCALE_MIN, Math.ceil(beta)) })} />}
+          {beta !== null && beta >= 0 && <BetaGauge value={beta} label={fill(T.betaGauge, { v: num(beta, locale), max: Math.max(BETA_SCALE_MIN, Math.ceil(beta)) })} />}
         </div>
-        <p className={styles.tileLabel}>{beta !== null ? fill(T.betaLabel, { v: num(beta, locale) }) : fill(T.covered, { v: pct(0, locale, 0) })}</p>
+        <p className={styles.tileLabel}>
+          {beta !== null && Math.round(betaCoverage) === PERCENT
+            ? fill(T.betaLabel, { v: num(beta, locale) })
+            : fill(T.covered, { v: pct(betaCoverage, locale, 1) })}
+        </p>
       </div>
       <div className={styles.tile}>
         <h3 className={styles.tileTitle}>{T.volTitle}</h3>
@@ -214,21 +219,23 @@ export function SummaryCards({ exposure, t, locale }: Common & { exposure: Expos
         <div className={styles.belowBars}>
           {MA_WINDOWS.map((w) => {
             const b = exposure.below[w];
-            const share = b.covered > 0 ? (b.weight / b.covered) * PERCENT : null;
+            /* Sayı ve çubuk toplam portföye göredir. Eksik geçmişte
+               sadece ölçülen kısmı %100 saymak çubuğu şişirir. */
+            const share = b.covered > 0 ? b.weight : null;
             const tone = BELOW_TONE[w];
             return (
               <div key={w} className={styles.belowRow}>
                 <span>{maLabel[w]}</span>
-                <span className={desk.lane} data-tone={tone}>
-                  {share !== null && <span className={`${desk.laneFill} ${tone !== undefined ? styles.toneFill : ""}`} style={{ width: `${share}%` }} />}
+                <span className="value-lane" data-tone={tone} data-draw>
+                  {share !== null && <span className={`value-bar bar-fill ${styles.toneFill}`} style={{ left: 0, width: `${share}%` }} />}
                 </span>
-                <b>{share === null ? num(null, locale) : pct(b.weight, locale, 0)}</b>
+                <b>{share === null ? num(null, locale) : pct(share, locale, 0)}</b>
               </div>
             );
           })}
         </div>
         <p className={styles.tileLabel}>
-          {nearest
+          {nearest && Math.round(exposure.below[200].covered) === PERCENT
             ? fill(T.belowLabel, { s: nearest.symbol, v: signedPct(nearest.ma[200].distance, locale) })
             : fill(T.covered, { v: pct(exposure.below[200].covered, locale, 0) })}
         </p>

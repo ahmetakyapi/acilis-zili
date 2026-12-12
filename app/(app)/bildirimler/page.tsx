@@ -58,7 +58,7 @@ export const generateMetadata = pageMetadata({
  *   kalın sembol + kısa cümle; gerekçe sönük ikinci satır; tür bir kez,
  *   sağdaki künyede saatle birlikte. Tek sembollü bilanço hatırlatması
  *   şirketin bilanço sayfasına gider.
- * - Okunmamış: dolu "Yeni" hapı yerine sol kenarda ince nokta + zemin tonu.
+ * - Okunmamış: dolu "Yeni" hapı yerine sol kenarda ince nokta + kalın başlık.
  * - Gün başlıkları bant değil künye; sayaç yok (arayuz.md → "katlıyken
  *   başlık sayacı yazılmaz" ruhu: sayı satırların kendisi).
  * - ≥ 1024'te iki kolon: liste + "Nereye Gelir" kartı (push cihazı,
@@ -77,10 +77,9 @@ const KIND_ICON: Record<NotificationKind, typeof BellRinging> = {
 const VISIBLE_SYMBOLS = 6;
 
 export default async function InboxPage() {
-  const session = await auth();
+  const [session, { locale, t }] = await Promise.all([auth(), getI18n()]);
   if (!session?.user?.id) redirect("/giris?devam=/bildirimler");
 
-  const { locale, t } = await getI18n();
   const L = t.inbox;
   const F = t.feedVisuals.inbox;
   const [inbox, push, email] = await Promise.all([
@@ -113,13 +112,14 @@ export default async function InboxPage() {
     : L.subtitle;
 
   const devices = push.subscriptions.length;
+  const settingsHref = push.available ? "/ayarlar#bildirimler" : email.available ? "/ayarlar#e-posta" : null;
   const emailState = !email.alerts ? L.channelOff : email.confirmed ? L.channelOn : email.pending ? L.channelPending : L.channelUnconfirmed;
 
   return (
     <MotionExperience className={polish.page}>
       <ScrollProgress />
       <MarkInboxRead unread={unread} />
-      <InboxFilterProvider>
+      <InboxFilterProvider key={groups.map((group) => group.key).join("-")}>
         <PageHeader
           title={L.title}
           subtitle={summary}
@@ -260,10 +260,12 @@ export default async function InboxPage() {
                 </ul>
                 <div className={styles.channelFoot}>
                   {push.available && devices === 0 && <p>{L.pushHint}</p>}
-                  <Link href="/ayarlar#bildirimler" className={styles.settingsLink}>
-                    {L.pushLink}
-                    <CaretRight aria-hidden size={13} weight="bold" />
-                  </Link>
+                  {settingsHref && (
+                    <Link href={settingsHref} className={styles.settingsLink}>
+                      {L.pushLink}
+                      <CaretRight aria-hidden size={13} weight="bold" />
+                    </Link>
+                  )}
                   <p className={styles.retention}>{L.retention}</p>
                 </div>
               </Panel>

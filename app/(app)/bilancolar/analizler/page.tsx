@@ -232,6 +232,12 @@ export default async function AnalysesPage(
     filteredP,
   ]);
   const watchSet = new Set(userSymbols);
+  // Aynı listedeki tüm gün rozetleri ve yakınlık çizgileri tek saatten.
+  const calendarNow = new Date();
+  const awayByDay = new Map(upcoming.map(({ reportDate }) => [
+    reportDate, readerDayOffset(reportDate, null, locale, calendarNow),
+  ]));
+  const horizon = Math.max(1, ...awayByDay.values());
   /* Sembol sorgusu düşerse çipler eldeki kümeden — eski davranış. */
   const chipSymbols =
     analyzed.length > 0 ? analyzed : [...new Set(byDate.map((row) => row.symbol))];
@@ -620,7 +626,7 @@ export default async function AnalysesPage(
                   {t.earnings.empty}
                 </p>
               ) : (
-                upcoming.map((row, index, list) => {
+                upcoming.map((row, index) => {
                   /* Taban SEÇİM sırasından (`rank`): görünen beş, en büyük
                      beş (takip listesi önde). Dizideki yerden seçildiğinde
                      tarih sıralaması onu en ERKEN beşe çeviriyordu ve
@@ -636,14 +642,13 @@ export default async function AnalysesPage(
                     : upcoming.slice(0, index).filter((item) => item.rank < UPCOMING_BASE).at(-1);
                   const repeat = previous?.reportDate === row.reportDate;
                   const date = etDateParts(row.reportDate, locale);
-                  const away = readerDayOffset(row.reportDate, null, locale);
+                  const away = awayByDay.get(row.reportDate)!;
                   const session = timingLabel(row.hour, t);
                   const optional = session !== null && away > NEAR_DAYS;
                   /* YAKINLIK ÇİZGİSİ (30 Ekim): yaprağın dibindeki şerit,
                      listenin en uzak gününe göre ne kadar yaklaşıldığı.
                      Bugün dolu, en uzak satır en kısa; göreli gün yazıyla
                      da duruyor (CLAUDE.md "büyüklük bir de çizgi"). */
-                  const horizon = Math.max(1, ...list.map((item) => readerDayOffset(item.reportDate, null, locale)));
                   const near = Math.max(MIN_NEAR, Math.min(1, 1 - Math.max(0, away) / (horizon + 1)));
                   const SessionIcon = row.hour === "bmo" ? SunHorizon : row.hour === "amc" ? MoonStars : Clock;
                   return (
@@ -677,7 +682,7 @@ export default async function AnalysesPage(
                       <span
                         className={analysisStyles.dateTile}
                         aria-hidden={repeat || undefined}
-                        data-today={away <= 0 || undefined}
+                        data-today={away === 0 || undefined}
                         style={{ "--near": near } as CSSProperties}
                       >
                         <span>{date.month}</span>
@@ -726,11 +731,11 @@ export default async function AnalysesPage(
                         {/* Uzak gün + bilinen seans: dar panelde göreli gün
                             düşüyor, seans kalıyor (CSS'te ölçüsü). */}
                         <span
-                          data-today={away <= 0 || undefined}
+                          data-today={away === 0 || undefined}
                           data-optional={optional || undefined}
                           data-paired={session !== null || undefined}
                         >
-                          {relativeDayLabel(away, t.calendar)}
+                          {away < 0 ? t.calendarVisuals.companyPage.lastYesterday : relativeDayLabel(away, t.calendar)}
                         </span>
                         {session && (
                           <>

@@ -239,7 +239,7 @@ function readCard(card: ThemeCard, { axis, inScale, locale }: CardCtx) {
      yükseliş); seansı tutmayan üye sonda, nötr. */
   const points: Point[] = live ? [...card.points].sort((a, b) => a.change - b.change) : [];
   const missing = live ? card.members.length - points.length : 0;
-  const length = median === null ? 0 : Math.max(Math.abs(median) * axis!.unit, 0.4);
+  const length = median === null || median === 0 ? 0 : Math.max(Math.abs(median) * axis!.unit, 0.4);
   const logoOf = (symbol: string) => card.members.find((member) => member.symbol === symbol)?.logoUrl ?? null;
   const pct = (value: number) => formatPercent(value, locale);
   return { live, median, points, missing, length, logoOf, pct };

@@ -8,6 +8,7 @@ import { KarneStrip } from "@/components/earnings/KarneStrip";
 import { karneSlots, type DayResult, type KarneMark, type KarneSlot, type TileTier } from "@/lib/earnings-horizon";
 import type { WeekLane } from "@/lib/earnings-week";
 import { NO_VALUE } from "@/lib/utils";
+import { selectedTile } from "./selection";
 import styles from "./EarningsHorizon.module.css";
 
 /**
@@ -206,7 +207,7 @@ export function HorizonGrid({
     if (previous && previous !== monday && gridRef.current) gridRef.current.dataset.from = monday > previous ? "next" : "prev";
   }, [monday]);
   const all = days.flatMap((day) => [...day.lanes.bmo, ...day.lanes.amc, ...day.lanes.other]);
-  const current = all.find((tile) => tile.symbol === selected) ?? all[0] ?? null;
+  const current = selectedTile(days.find((day) => day.date === activeDay), selected);
   /* Giriş kademesi haftanın okuma sırasıyla: gün gün, şerit şerit. */
   const order = new Map(all.map((tile, index) => [tile.symbol, index]));
 
@@ -218,8 +219,7 @@ export function HorizonGrid({
      karosu seçiliyor ki okuma satırı başka günü anlatmasın. */
   const pickDay = (day: HorizonDay) => {
     setActiveDay(day.date);
-    const first = [...day.lanes.bmo, ...day.lanes.amc, ...day.lanes.other].sort((a, b) => b.scale - a.scale)[0];
-    if (first) setSelected(first.symbol);
+    setSelected(selectedTile(day)?.symbol ?? null);
   };
 
   /* IZGARA VERİNİN ŞEKLİNDE (10 Kasım 2026, sahibinin sözü: "boş günler
@@ -500,8 +500,11 @@ export function HorizonGrid({
                             tile={tile}
                             feature={featureOf(tiles, index)}
                             order={order.get(tile.symbol) ?? 0}
-                            pressed={current?.symbol === tile.symbol}
-                            onSelect={() => setSelected(tile.symbol)}
+                            pressed={activeDay === day.date && current?.symbol === tile.symbol}
+                            onSelect={() => {
+                              setActiveDay(day.date);
+                              setSelected(tile.symbol);
+                            }}
                             karne={karne}
                           />
                         ))}
@@ -711,7 +714,7 @@ function ReadoutKarne({ karne, symbol, labels }: { karne: Karne; symbol: string;
    üç kısa satır: kim + buton, sayılar, karne. */
 function Readout({ tile, karne, labels }: { tile: HorizonTile | null; karne: Karne; labels: Labels }) {
   return (
-    <div id={READOUT_ID} className={styles.readout} aria-live="polite">
+    <div id={READOUT_ID} className={tile ? styles.readout : "sr-only"} aria-live="polite">
       {tile ? (
         <>
           <div className={styles.readoutWho}>

@@ -1,0 +1,36 @@
+.mode {
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  min-height:44px;
+  padding-inline:4px;
+  border-radius:var(--radius-sm);
+  font-size:var(--text-tiny);
+  font-weight:600;
+  color:var(--text-body);
+  white-space:nowrap;
+  cursor:pointer;
+  user-select:none;
+}
+.mode:has(input:focus-visible) { outline:2px solid var(--line-focus); outline-offset:1px; }
+.mode > i { width:32px; height:18px; border-radius:999px; background:var(--text-muted); }
+.mode > i::before {
+  content:"";
+  display:block;
+  width:14px;
+  height:14px;
+  border-radius:50%;
+  background:var(--premium-surface);
+  translate:2px 2px;
+}
+.mode:has(input:checked) { color:var(--primary-ink); }
+.mode input:checked ~ i { background:var(--primary); }
+.mode input:checked ~ i::before { translate:16px 2px; }
+@media (prefers-reduced-motion:no-preference) {
+  .mode > i::before { transition:translate var(--mark) var(--ease-brand); }
+}
+@media (forced-colors:active) {
+  .mode > i { outline:1px solid CanvasText; }
+  .mode > i::before { background:CanvasText; }
+}

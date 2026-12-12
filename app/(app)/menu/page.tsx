@@ -18,7 +18,9 @@ import { LATEST_CHANGE_DATE } from "@/lib/changelog";
 import { AvatarTile } from "@/components/brand/AvatarIcon";
 import { getUserAvatar } from "@/lib/avatar-data";
 import { SignOutForm } from "@/components/auth/SignOutForm";
-import { PageHeader, Panel, ButtonLink } from "@/components/ui/primitives";
+import { foldForSearch } from "@/lib/search-fold";
+import { MenuDirectory } from "./MenuDirectory";
+import { Panel, ButtonLink } from "@/components/ui/primitives";
 import own from "./menu.module.css";
 import { getI18n, type Dictionary } from "@/lib/i18n";
 import { MORE_GROUPS, NAV_ITEMS, gatedVisible, menuGroupOf, type MoreGroup } from "@/components/layout/nav-items";
@@ -134,60 +136,6 @@ export default async function MenuPage() {
   return (
     <MotionExperience className={`${polish.page} ${polish.menu}`}>
       <ScrollProgress />
-      <PageHeader
-        title={t.menu.title}
-        subtitle={t.menu.subtitle}
-      />
-
-      {/* Oturum kartı en üstte: mobilde giriş ve çıkış başka hiçbir yerde tek
-          dokunuşta değil. */}
-      <Panel className="flex items-center gap-3.5 p-4 sm:p-5">
-        {avatar ? (
-          <AvatarTile
-            icon={avatar.icon}
-            color={avatar.color}
-            initials={username?.slice(0, 2).toLocaleUpperCase(locale === "tr" ? "tr-TR" : "en-US")}
-            className="size-11 rounded-lg text-base"
-          />
-        ) : (
-        <span
-          aria-hidden
-          className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary-wash text-base font-bold text-primary-ink"
-        >
-          {/* Baş harfler KODDA büyütülüyor, CSS `uppercase` ile değil:
-              tarayıcı Türkçe `i`yi `I` yapıyor, `İ` değil. */}
-          {username ? (
-            username.slice(0, 2).toLocaleUpperCase(locale === "tr" ? "tr-TR" : "en-US")
-          ) : (
-            <SignIn size={20} weight="duotone" />
-          )}
-        </span>
-        )}
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-read font-bold text-strong">
-            {username ?? t.menu.guestTitle}
-          </span>
-          <span className="mt-0.5 block text-small leading-snug text-muted">
-            {username ? t.menu.signedInHint : t.menu.guestHint}
-          </span>
-        </span>
-        {username ? (
-          <SignOutForm>
-            <button
-              type="submit"
-              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md border border-line bg-surface px-3 text-small font-semibold text-body transition-colors hover:border-line-strong hover:text-strong"
-            >
-              <SignOut weight="duotone" size={15} />
-              {t.nav.signOut}
-            </button>
-          </SignOutForm>
-        ) : (
-          <ButtonLink href={withLocale("/giris", locale)} variant="primary" className="shrink-0">
-            {t.nav.signIn}
-          </ButtonLink>
-        )}
-      </Panel>
-
       {/* KARO IZGARASI, LİSTE DEĞİL (29 Eylül, sahibinin isteği: "görsel
           revizyon, çok daha kullanışlı"). On dokuz satırlık liste telefonda
           ~1.250 piksel kaydırılıyordu ve her satır aynı ağırlıktaydı: bir
@@ -198,50 +146,98 @@ export default async function MenuPage() {
 
           The server-resolved locale also owns these destinations. An /en/menu
           visit without a preference cookie previously linked back to Turkish. */}
-      <div className={polish.menuGroups}>
-        {groups.map((group, groupIndex) => (
-          <section key={group.title} aria-labelledby={`menu-group-${groupIndex}`}>
-            <h2 id={`menu-group-${groupIndex}`} className={`${polish.menuGroupTitle} ${own.groupTitle}`}>
-              {group.title}
-            </h2>
-            <ul className={`${polish.menuTiles} ${own.tiles}`} data-motion-stagger>
-              {group.entries.map((entry) => {
-                const Icon = entry.icon;
-                return (
-                  <li key={entry.href}>
-                    <Link
-                      href={withLocale(entry.href, locale)}
-                      prefetch={false}
-                      data-featured={FEATURED.has(entry.href) || undefined}
-                      className={`${polish.menuTile} ${own.tile}`}
-                    >
-                      <span className={polish.menuIcon} aria-hidden>
-                        <Icon weight="duotone" size={20} />
-                      </span>
-                      <span className={polish.menuTileText}>
-                        <b>
-                          {entry.title}
-                          {entry.live && <span className={polish.menuLive}>{entry.live}</span>}
-                          {entry.changelog && (
-                            <ChangelogBadge
-                              latest={LATEST_CHANGE_DATE}
-                              label={t.changelog.badge}
-                              variant="pill"
-                              className="ml-2 align-[2px]"
-                            />
-                          )}
-                        </b>
-                        <small>{entry.hint}</small>
-                      </span>
-                      <ArrowUpRight className={polish.menuArrow} size={15} weight="bold" aria-hidden />
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        ))}
-      </div>
+      <MenuDirectory
+        title={t.menu.title}
+        labels={t.menu.filter}
+        locale={locale}
+        groups={groups.map(group => ({
+          title: group.title,
+          entries: group.entries.map(entry => {
+            const Icon = entry.icon;
+            return {
+              href: entry.href,
+              keywords: foldForSearch([group.title, entry.title, entry.hint, entry.href].join(" "), locale),
+              tile: (
+                <Link
+                  href={withLocale(entry.href, locale)}
+                  prefetch={false}
+                  data-featured={FEATURED.has(entry.href) || undefined}
+                  className={`${polish.menuTile} ${own.tile}`}
+                >
+                  <span className={polish.menuIcon} aria-hidden>
+                    <Icon weight="duotone" size={20} />
+                  </span>
+                  <span className={polish.menuTileText}>
+                    <b>
+                      {entry.title}
+                      {entry.live && <span className={polish.menuLive}>{entry.live}</span>}
+                      {entry.changelog && (
+                        <ChangelogBadge
+                          latest={LATEST_CHANGE_DATE}
+                          label={t.changelog.badge}
+                          variant="pill"
+                          className="ml-2 align-[2px]"
+                        />
+                      )}
+                    </b>
+                    <small>{entry.hint}</small>
+                  </span>
+                  <ArrowUpRight className={polish.menuArrow} size={15} weight="bold" aria-hidden />
+                </Link>
+              ),
+            };
+          }),
+        }))}
+      >
+        {/* Oturum kartı en üstte: mobilde giriş ve çıkış başka hiçbir yerde tek
+            dokunuşta değil. */}
+        <Panel className="flex items-center gap-3.5 p-4 sm:p-5">
+          {avatar ? (
+            <AvatarTile
+              icon={avatar.icon}
+              color={avatar.color}
+              initials={username?.slice(0, 2).toLocaleUpperCase(locale === "tr" ? "tr-TR" : "en-US")}
+              className="size-11 rounded-lg text-base"
+            />
+          ) : (
+          <span
+            aria-hidden
+            className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary-wash text-base font-bold text-primary-ink"
+          >
+            {/* Baş harfler KODDA büyütülüyor, CSS `uppercase` ile değil:
+                tarayıcı Türkçe `i`yi `I` yapıyor, `İ` değil. */}
+            {username ? (
+              username.slice(0, 2).toLocaleUpperCase(locale === "tr" ? "tr-TR" : "en-US")
+            ) : (
+              <SignIn size={20} weight="duotone" />
+            )}
+          </span>
+          )}
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-read font-bold text-strong">
+              {username ?? t.menu.guestTitle}
+            </span>
+            <span className="mt-0.5 block text-small leading-snug text-muted">
+              {username ? t.menu.signedInHint : t.menu.guestHint}
+            </span>
+          </span>
+          {username ? (
+            <SignOutForm>
+              <button
+                type="submit"
+                className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md border border-line bg-surface px-3 text-small font-semibold text-body transition-colors hover:border-line-strong hover:text-strong"
+              >
+                <SignOut weight="duotone" size={15} />
+                {t.nav.signOut}
+              </button>
+            </SignOutForm>
+          ) : (
+            <ButtonLink href={withLocale("/giris", locale)} variant="primary" className="shrink-0">
+              {t.nav.signIn}
+            </ButtonLink>
+          )}
+        </Panel>
+      </MenuDirectory>
 
       {/* GitHub bandı burada YOK — sayfanın hemen altındaki alt bilgi zaten
           aynı bandı taşıyor ve iki kez göstermek gereksiz tekrar oluyordu. */}

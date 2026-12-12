@@ -34,19 +34,6 @@
   content: "";
 }
 
-.expectationBand {
-  position: absolute;
-  top: 50%;
-  height: 4px;
-  translate: 0 -50%;
-  border-radius: 999px;
-  background: var(--up);
-  transform-origin: var(--from) center;
-}
-
-.expectation[data-outcome="miss"] .expectationBand { background: var(--down); }
-.expectation[data-outcome="inline"] .expectationBand { background: var(--line-strong); }
-
 .expectationNotch {
   position: absolute;
   top: 0;
@@ -60,8 +47,15 @@
 
 .expectationDot {
   position: absolute;
+  inset: 0;
+  transform: translateX(var(--a));
+}
+
+.expectationDot::after {
+  content: "";
+  position: absolute;
   top: 50%;
-  left: var(--a);
+  left: 0;
   width: 10px;
   height: 10px;
   translate: -50% -50%;
@@ -104,12 +98,12 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .expectationBand { animation: band-open 900ms var(--ease-brand) 420ms backwards; }
-  .expectationDot { animation: dot-travel 900ms var(--ease-brand) 420ms backwards; }
+  /* Çubuğun ve noktanın başlangıcı ile hızı aynı. Noktanın taşıyıcısı
+     kulvar kadar geniş, yüzdeyle kayma yeniden yerleşim tetiklemez. */
+  .expectationDot { animation: dot-travel var(--draw) var(--ease-brand) backwards; }
 }
 
-@keyframes band-open { from { scale: 0 1; } }
-@keyframes dot-travel { from { left: var(--e); } }
+@keyframes dot-travel { from { transform: translateX(var(--e)); } }
 
 /* ---- Ortak kart başlığı ---- */
 .cardHead {

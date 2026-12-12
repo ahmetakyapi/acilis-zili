@@ -2,9 +2,10 @@ import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import styles from "@/components/calendar/CalendarExperience.module.css";
 import { ReleaseCountdown } from "@/components/calendar/ReleaseCountdown";
 import { eventExplainer } from "@/lib/event-explainers";
+import { hasActual } from "@/lib/day-flow";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { etDateTimeToUtc } from "@/lib/market-hours";
-import { timePair, zoneTag } from "@/lib/session-clock";
+import { displayZone, timePair, zoneDateKey, zoneTag } from "@/lib/session-clock";
 import { etDateParts, formatEventValue, relativeDayLabel } from "@/lib/utils";
 import type { EconomicEventRow } from "@/lib/schema";
 
@@ -32,7 +33,7 @@ import type { EconomicEventRow } from "@/lib/schema";
  * eksikmiş gibi gösterirdi.
  *
  * `href` null ise kart bağlantı değil: tarih ay görünümünün de ötesinde
- * (30 günden uzak) ve gidilecek bir satır yok.
+ * (30 günden uzak), gidilecek bir satır ve olaya özel sayfa yok.
  */
 export function NextRelease({
   event,
@@ -58,11 +59,16 @@ export function NextRelease({
   locale: Locale;
   t: Dictionary;
 }) {
-  const { day, month } = etDateParts(event.eventDate, locale);
+  /* Geç saatteki bir açıklama Türkiye'de ertesi gün olabilir. Karo ve
+     hafta günü, göreli günle aynı anı ve saat dilimini izler. */
+  const date = event.eventTimeEt
+    ? zoneDateKey(etDateTimeToUtc(event.eventDate, event.eventTimeEt), displayZone(locale))
+    : event.eventDate;
+  const { day, month } = etDateParts(date, locale);
   const weekday = new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-US", {
     weekday: "long",
     timeZone: "UTC",
-  }).format(new Date(`${event.eventDate}T12:00:00Z`));
+  }).format(new Date(`${date}T12:00:00Z`));
   const tags = zoneTag(locale);
   /* Saatsiz olayda saat UYDURULMAZ; yalnızca gün yazılır. */
   const times = event.eventTimeEt
@@ -74,7 +80,7 @@ export function NextRelease({
   const values = [
     { label: c.forecast, value: formatEventValue(event.forecast, event.unit, locale) },
     { label: c.previous, value: formatEventValue(event.previous, event.unit, locale) },
-  ].filter((slot) => slot.value !== null);
+  ].filter((slot) => hasActual(slot.value));
 
   const body = (
     <>

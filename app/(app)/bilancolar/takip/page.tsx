@@ -6,6 +6,7 @@ import styles from "@/components/motion/DirectoryExperience.module.css";
 import { auth } from "@/auth";
 import {
   ButtonLink,
+  DataError,
   EmptyState,
   Panel,
   PanelHeader,
@@ -25,7 +26,7 @@ import {
 import {
   getAnalyses,
   getAnalysisBadges,
-  getEarningsBetween,
+  getEarningsBetweenResult,
   getHolidays,
   getSymbolNames,
   getUserSymbols,
@@ -33,6 +34,7 @@ import {
 import { accuracyPercent } from "@/lib/earnings-vote";
 import { getVoteAccuracy, getVoteBoard } from "@/lib/earnings-vote-data";
 import { addEtDays, todayEt } from "@/lib/market-hours";
+import { displayZone, zoneDateKey } from "@/lib/session-clock";
 import { getI18n } from "@/lib/i18n";
 import { pageMetadata } from "@/lib/page-meta";
 import { formatEtDateCompact, formatPercentPlain } from "@/lib/utils";
@@ -75,9 +77,11 @@ export default async function WatchedEarningsPage(
   const search = await props.searchParams;
   const range: RangeKey = search.aralik === "ay" ? "ay" : "hafta";
 
-  const { locale, t } = await getI18n();
-  const session = await auth();
-  const today = todayEt();
+  const [{ locale, t }, session] = await Promise.all([getI18n(), auth()]);
+  // Sorgu işlem günüyle, Bugün ve Yarın rozetleri okurun günüyle.
+  const now = new Date();
+  const today = todayEt(now);
+  const readerToday = zoneDateKey(now, displayZone(locale));
 
   if (!session?.user?.id) {
     return (
@@ -119,11 +123,11 @@ export default async function WatchedEarningsPage(
      giriyor — "okurun bu yılki bilanço tahmin karnesi" bu sekmenin
      kişisel sorusu. Tablo yoksa ya da hiç puanlanmış oy yoksa basılmıyor. */
   const year = Number(today.slice(0, 4));
-  const [analyses, allRows, badges, voteBoard, holidays, record] = await Promise.all([
+  const [analyses, calendar, badges, voteBoard, holidays, record] = await Promise.all([
     userSymbols.length > 0
       ? getAnalyses(locale, { limit: 20, symbols: userSymbols })
       : Promise.resolve([]),
-    getEarningsBetween(today, rangeEnd),
+    getEarningsBetweenResult(today, rangeEnd),
     /* Aralık VERİLMİYOR: bu ekranda rozet hem takvim satırlarına hem de
        geçmiş analiz listesine bağlanıyor, ikincisi takvim penceresinin
        dışında kalıyor. Sembol sayısı zaten takip listesiyle sınırlı.
@@ -138,7 +142,7 @@ export default async function WatchedEarningsPage(
   const accuracy = record.available ? record.accuracy : null;
   const accuracyPct = accuracy ? accuracyPercent(accuracy) : null;
 
-  const rows = allRows.filter((row) => watchSet.has(row.symbol));
+  const rows = calendar.ok ? calendar.rows.filter((row) => watchSet.has(row.symbol)) : [];
   const symbolList = [
     ...new Set([...rows.map((r) => r.symbol), ...analyses.map((r) => r.symbol)]),
   ];
@@ -183,10 +187,12 @@ export default async function WatchedEarningsPage(
               <dt>{t.directory.followedCompanies}</dt>
               <dd className="numeral">{userSymbols.length}</dd>
             </div>
-            <div>
-              <dt>{t.directory.scheduledReports}</dt>
-              <dd className="numeral">{rows.length}</dd>
-            </div>
+            {calendar.ok && (
+              <div>
+                <dt>{t.directory.scheduledReports}</dt>
+                <dd className="numeral">{rows.length}</dd>
+              </div>
+            )}
             {/* İSABET KÜNYESİ (24 Ekim) — puanlanmış oy varsa. Sayı kesir
                 ("7/10"); yüzde ancak beş puanlanmış oyda (gerekçe
                 `ACCURACY_MIN_FOR_PERCENT`). Bekleyen oylar sayının
@@ -274,7 +280,11 @@ export default async function WatchedEarningsPage(
             <h2 className="display-ink display-ink-tight w-fit text-base font-bold">
               {t.analysis.watchlistCalendar}
             </h2>
-            {rows.length === 0 ? (
+            {!calendar.ok ? (
+              <Panel>
+                <DataError message={t.earningsWeek.errorTitle} hint={t.common.noDataHint} />
+              </Panel>
+            ) : rows.length === 0 ? (
               <Panel>
                 <EmptyState
                   title={t.earnings.emptyWatchlist}
@@ -287,7 +297,7 @@ export default async function WatchedEarningsPage(
                 meta={meta}
                 watchSet={watchSet}
                 badges={badges}
-                today={today}
+                today={readerToday}
                 locale={locale}
                 t={t}
                 vote={voteBoard.available ? { board: voteBoard, holidays, now: new Date() } : undefined}

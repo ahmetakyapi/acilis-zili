@@ -68,7 +68,7 @@
   align-items: center;
   gap: 10px;
   font-size: var(--text-subdisplay);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.05;
   color: var(--text-strong);
@@ -187,7 +187,7 @@
 }
 .gaugeValue {
   font-size: var(--text-heading);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.025em;
   line-height: 1.1;
   color: var(--text-strong);
@@ -210,8 +210,9 @@
 .spark {
   display: block;
   width: 100%;
-  height: 26px;
-  margin-top: 4px;
+  height: 30px;
+  padding-top: 4px;
+  margin-top: auto;
   overflow: visible;
 }
 .sparkLine {
@@ -240,26 +241,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.lane {
-  position: relative;
-  height: var(--lane-h, 5px);
-  border-radius: 999px;
-  background: var(--line-soft);
-  overflow: hidden;
-}
-.laneFill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  border-radius: 999px;
-  background: var(--primary-soft);
-  transform-origin: left;
-  animation: grow 0.7s var(--ease-brand) both;
-}
-@keyframes grow {
-  from {
-    transform: scaleX(0);
-  }
 }
 .barValue {
   font-weight: 600;
@@ -447,53 +428,40 @@
    sayfa 527 piksel yatay taşıyordu (ölçüldü). */
 .tableWrap {
   position: relative;
-  overflow-x: auto;
-  margin: 0 -16px;
-  padding: 0 16px;
-}
-@media (min-width: 640px) {
-  .tableWrap {
-    margin: 0 -20px;
-    padding: 0 20px;
-  }
+  min-width: 0;
+  container-type: inline-size;
 }
 .table {
   width: 100%;
-  min-width: 720px;
   border-collapse: separate;
   border-spacing: 0;
   font-size: var(--text-small);
 }
 .table th,
 .table td {
-  padding: 9px 10px;
+  padding: 8px;
   text-align: right;
-  white-space: nowrap;
   border-bottom: 1px solid var(--line-soft);
+  color: var(--text-body);
 }
-.table th {
+.table thead th {
   font-weight: 600;
   color: var(--text-muted);
   font-size: var(--text-nano);
 }
-.table td {
-  color: var(--text-body);
-}
-.table th:first-child,
-.table td:first-child {
-  position: sticky;
-  left: 0;
-  z-index: 1;
+.table th:first-child {
   text-align: left;
-  background: var(--premium-surface);
   padding-left: 0;
 }
-.table td:first-child {
+.table tbody th {
   font-weight: 700;
   color: var(--text-strong);
 }
-.table tbody tr:last-child td {
+.table tbody tr:last-child > * {
   border-bottom: 0;
+}
+.cellLabel {
+  display: none;
 }
 .cellSub {
   display: block;
@@ -526,9 +494,6 @@
   align-items: center;
   gap: 8px;
 }
-.pctile .lane {
-  width: 44px;
-}
 .marks {
   display: inline-flex;
   gap: 3px;
@@ -544,39 +509,91 @@
 .marks i[data-above] {
   background: var(--up);
 }
+.marks i[data-missing] {
+  background: var(--line-strong);
+}
 
 .verdict {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 28px;
-  padding: 0 9px;
-  border-radius: 999px;
+  min-height: 44px;
   font-size: var(--text-nano);
-  font-weight: 700;
-  color: var(--text-strong);
-  background: var(--surface-sunken);
+  font-weight: 600;
+  color: var(--text-body);
 }
-.verdict::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: var(--verdict-hold);
-}
-.verdict[data-verdict="buy"]::before {
-  background: var(--verdict-buy);
-}
-.verdict[data-verdict="sell"]::before {
-  background: var(--verdict-sell);
-}
-a.verdict:hover {
-  background: var(--primary-tint);
+.verdict:hover {
+  color: var(--primary);
 }
 .verdicts {
   display: inline-flex;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: 0 12px;
   justify-content: flex-end;
+}
+.table .inlineLink {
+  min-width: 44px;
+}
+
+/* 11 sütun için alan daraldığında aynı hücreler alt alta okunur.
+   Sütun başlıkları ekran okuyucuda kalır. Kırılım pencereyi değil
+   kartın içini izler, katlama içinde de çalışır. */
+@container (max-width: 1150px) {
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .table,
+  .table tbody {
+    display: block;
+  }
+  .table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .table tbody tr:last-child {
+    border: 0;
+  }
+  .table tbody th,
+  .table td[data-wide] {
+    grid-column: 1 / -1;
+  }
+  .table th,
+  .table td {
+    padding: 0;
+    text-align: left;
+    border: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .cellLabel {
+    display: block;
+    font-size: var(--text-nano);
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+  .cellSub {
+    max-width: 100%;
+  }
+  .verdicts {
+    justify-content: flex-start;
+  }
+}
+@container (306px <= width <= 1150px) {
+  .table tbody tr {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@container (540px <= width <= 1150px) {
+  .table tbody tr {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
 }
 
 /* ---------------------------------------------------------------- tahmin */
@@ -821,7 +838,7 @@ a.verdict:hover {
 }
 .presets button,
 .chip {
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 12px;
   border-radius: 999px;
   border: 1px solid var(--line);
@@ -950,8 +967,7 @@ a.verdict:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .scaleMark,
-  .laneFill {
+  .scaleMark {
     animation: none;
   }
 }

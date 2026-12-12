@@ -16,6 +16,7 @@
 
 /* ---- Kahraman: halka ---- */
 .allocation {
+  container: allocation / inline-size;
   display: flex;
   flex-direction: column;
   gap: 1rem;
@@ -61,6 +62,7 @@
 
 .ringSlice {
   stroke-dasharray: var(--len) var(--gap);
+  transition: opacity 180ms var(--ease-brand);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -70,22 +72,24 @@
     }
   }
 
-  @keyframes legend-in {
-    from {
-      opacity: 0;
-      transform: translateX(-6px);
-    }
-  }
-
   .ringSlice {
-    animation: slice-draw 0.8s var(--ease-brand) both;
-    animation-delay: calc(0.1s + var(--i, 0) * 0.14s);
+    animation: slice-draw var(--draw) var(--ease-brand) both;
+    animation-delay: calc(var(--i, 0) * var(--step));
   }
-
-  .legend > li {
-    animation: legend-in 0.5s var(--ease-brand) both;
-    animation-delay: calc(0.25s + var(--i, 0) * 0.08s);
-  }
+}
+.ringSlice[data-dim] { opacity: .24; }
+.sliceReadout {
+  display: grid;
+  text-align: center;
+  max-width: 68%;
+  line-height: 1.3;
+  font-size: var(--text-tiny);
+  overflow-wrap: anywhere;
+}
+.sliceReadout strong {
+  color: var(--text-strong);
+  font-size: clamp(16px, 1.5vw, 22px);
+  font-weight: 700;
 }
 
 .ringCenter {
@@ -110,18 +114,29 @@
 .legend {
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
+  gap: 0;
   min-width: 0;
   max-width: 15rem;
 }
 
-.legend > li {
+.legend button {
   display: grid;
+  width: 100%;
+  min-height: 34px;
+  text-align: left;
+  border-radius: var(--radius-sm);
+  transition: color 180ms var(--ease-brand);
   grid-template-columns: auto auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.5rem;
 }
 
+.legend button[data-active] .legendLabel { color: var(--primary-ink); }
+.legend button[data-active] .legendPct { color: var(--text-strong); font-weight: 700; }
+.legend button[aria-pressed="true"] .swatch { outline: 1px solid currentColor; outline-offset: 2px; }
+@media (pointer: coarse), (max-width: 639px) {
+  .legend button { min-height: 44px; }
+}
 .swatch {
   width: 0.55rem;
   height: 0.55rem;
@@ -176,7 +191,7 @@
     width: 7.25rem;
   }
 
-  .legend > li {
+  .legend button {
     gap: 0.4rem;
   }
 }
@@ -189,6 +204,16 @@
   .ring {
     width: 7.5rem;
   }
+}
+
+@container allocation (max-width: 310px) {
+  .allocationBody { gap: 0.75rem; }
+  .ring { width: 6.25rem; }
+  .legend button { gap: 0.3rem; }
+}
+@container allocation (max-width: 262px) {
+  .allocationBody { grid-template-columns: minmax(0, 1fr); }
+  .ring { justify-self: center; }
 }
 
 /* ---- Kahraman eylemleri ---- */
@@ -780,7 +805,7 @@
 
 .sectorBar > span {
   flex-basis: 0;
-  min-width: 3px;
+  min-width: 0;
 }
 
 /* YÜZDE ADIN YANINDA (28 Kasım, Görsel Tur 7): 14 rem'lik ızgara

@@ -2,7 +2,6 @@
 
 import { useState, type ReactNode } from "react";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
-import { cn } from "@/lib/utils";
 
 /*
  * "YENİ" İŞARETİ İLK ÇİZİMDE KİLİTLİ (16 Ekim). /bildirimler açılınca
@@ -27,7 +26,7 @@ export function InboxItemLink({
 }) {
   const [fresh] = useState(isNew);
   return (
-    <Link href={href} className={cn(className, fresh && "bg-primary-tint/60")} data-new={fresh || undefined}>
+    <Link href={href} className={className} data-new={fresh || undefined}>
       {children}
     </Link>
   );
@@ -36,7 +35,7 @@ export function InboxItemLink({
 /* NOKTA, ROZET DEĞİL (28 Kasım, Görsel Tur 5). Her yeni satırın başlığında
    dolu mavi "Yeni" hapı vardı; üç yeni bildirimde üç hap, satırın en güçlü
    öğesi oluyordu. Yenilik artık satırın sol kenarında ince bir nokta ve
-   zemin tonu (yukarıda); ekran okuyucuya "Okunmamış" kelimesi. Konumu
+   kalın başlık; ekran okuyucuya "Okunmamış" kelimesi. Konumu
    çağıranın sınıfı verir. */
 export function InboxNewDot({ isNew, label, className }: { isNew: boolean; label: string; className?: string }) {
   const [fresh] = useState(isNew);

@@ -610,7 +610,9 @@ function DaySection({
           >
             {away === 0
               ? t.calendar.today
-              : away === 1
+              : away < 0
+                ? t.calendarVisuals.companyPage.lastYesterday
+                : away === 1
                 ? t.calendar.tomorrow
                 : `${away} ${t.calendar.daysAway}`}
           </span>

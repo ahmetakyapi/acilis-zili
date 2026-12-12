@@ -282,9 +282,11 @@
 /* Kapanış fiyatı ile canlı seans birbirine karışmasın; birim ortak künyede. */
 .indexContext { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; }
 .indexContext strong { font-weight:600; color:var(--text-body); }
-.sessionBadge { display:inline-flex; align-items:center; gap:6px; color:var(--text-body); font-size:13px; font-weight:600; }
+.sessionBadge { display:inline-flex; flex-wrap:wrap; align-items:center; gap:4px 6px; color:var(--text-body); font-size:13px; font-weight:600; }
 .sessionBadge > i { width:6px; height:6px; border-radius:50%; background:var(--text-muted); }
-.sessionBadge[data-open="true"] > i { background:var(--up); }
+.sessionBadge[data-phase="regular"] > i { background:var(--up); }
+.sessionBadge:is([data-phase="pre-market"], [data-phase="after-hours"], [data-phase="overnight"]) > i { background:var(--primary); }
+.sessionBadge[data-phase="pause"] > i { border-radius:0; background:linear-gradient(to right, currentColor 33%, transparent 33% 67%, currentColor 67%); }
 /* Telefonda kapak künyesi iki satır (29 Kasım, Görsel Tur 9): 390'da
    "Piyasa Kapalı · ABD Endekslerini İzleyen Fonlar · USD" + damga üç satıra
    kırılıyordu. Fon notu telefonda düşer: fiyatın hemen üstündeki "QQQ Fon

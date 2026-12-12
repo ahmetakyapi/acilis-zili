@@ -23,7 +23,7 @@ export const calendarVisualsTr = {
     sideAbove: "Üstünde",
     /** Çizginin ne anlattığı — paneldeki tek açıklama satırı. */
     legend:
-      "Ortadaki koyu çentik beklenti; çubuk beklentiden gerçekleşene uzanır, gri çentik önceki değer. Renk yalnız yönü söyler: yüksek çıkmanın iyi mi kötü mü olduğu veriye göre değişir.",
+      "Çubuk gerçekleşen değerin beklentiden ne kadar saptığını gösterir. Beklenti yoksa önceki değer esas alınır. Renk yalnızca yönü gösterir.",
     /** Birimlerin künyedeki yazımı (Title Case). */
     unitPoint: "Puan",
     unitThousand: "Bin",
@@ -33,8 +33,8 @@ export const calendarVisualsTr = {
     /** Başlığın sağındaki künye: "26–30 Ekim". */
     leadThis: "Bu hafta {count} bilanço var",
     leadNext: "Gelecek hafta {count} bilanço var",
-    leadPast: "Geçen hafta {count} bilanço açıklandı",
-    leadEarlier: "{range} haftasında {count} bilanço açıklandı",
+    leadPast: "Geçen haftanın takviminde {count} bilanço vardı",
+    leadEarlier: "{range} haftasının takviminde {count} bilanço vardı",
     leadLater: "{range} haftasında {count} bilanço var",
     /** Hafta gezinmesi (8 Kasım): seçilen haftada kayda değer şirket yok. */
     emptyWeek: "Seçilen haftanın takviminde henüz kayda değer bilanço yok.",
@@ -198,7 +198,7 @@ export const calendarVisualsEn: typeof calendarVisualsTr = {
     sideBelow: "Below",
     sideAbove: "Above",
     legend:
-      "The dark notch in the middle is the forecast; the bar runs from it to the actual, the gray notch is the previous reading. Color shows direction only: whether a higher number is good or bad depends on the release.",
+      "The bar shows the difference from the forecast, or from the previous value if no forecast is available. Color shows direction only.",
     unitPoint: "pp",
     unitThousand: "K",
   },
@@ -206,8 +206,8 @@ export const calendarVisualsEn: typeof calendarVisualsTr = {
     title: "The Week's Earnings Horizon",
     leadThis: "{count} reports this week",
     leadNext: "{count} reports next week",
-    leadPast: "{count} companies reported last week",
-    leadEarlier: "{count} companies reported in the week of {range}",
+    leadPast: "{count} companies were scheduled to report last week",
+    leadEarlier: "{count} companies were scheduled to report in the week of {range}",
     leadLater: "{count} reports in the week of {range}",
     emptyWeek: "No notable reports on the selected week's calendar yet.",
     quietWeek: "None is large enough to be notable; a day's count opens that day's full list.",

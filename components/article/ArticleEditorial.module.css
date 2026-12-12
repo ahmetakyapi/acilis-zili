@@ -224,14 +224,14 @@
 .prose > [data-block="bars"] > div { gap: 14px; }
 .prose [data-block="bars"] [data-part="row"] > div { font-size: 15px; line-height: 1.4; }
 .prose [data-block="bars"] [data-part="name"] { color: var(--text-prose); }
-.prose [data-block="bars"] [data-part="value"] { font-size: 15px; font-weight: 650; }
-.prose [data-block="bars"] [data-part="track"] { height: 12px; border-radius: 3px; }
-.prose [data-block="bars"] [data-part="track"] > span { border-radius: 3px; }
+.prose [data-block="bars"] [data-part="value"] { font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
+/* 12 px kalınlık dolguya ait. Ortak 5 px kulvar sıfırda da okunur. */
+.prose [data-block="bars"] [data-part="track"] { --bar-h: 12px; --notch-out: 5px; margin-block: 4px; }
 @media (min-width: 640px) {
   .prose > [data-block="bars"] > div { gap: 6px; }
   .prose [data-block="bars"] [data-part="row"] {
     display: grid;
-    grid-template-columns: minmax(0, 26%) minmax(0, 1fr) 5.5rem;
+    grid-template-columns: minmax(0, 26%) minmax(0, 1fr) minmax(5.5rem, 22%);
     align-items: center;
     gap: 0 16px;
     min-height: 36px;

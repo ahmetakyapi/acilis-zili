@@ -1,0 +1,39 @@
+/* Panel genişliği korunur. Geniş ekranda kalıcı bölüm dizini,
+   telefonda tek ekranda erişilen kısa bağlantılar. */
+.shell { max-width:680px; }
+.menu {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px;
+  padding:6px; border:1px solid var(--line-soft); border-radius:var(--radius-panel);
+  background:var(--premium-surface);
+}
+.menu a {
+  display:flex; align-items:center; gap:10px; min-height:44px; padding:8px 10px;
+  font-size:var(--text-small); font-weight:600; line-height:1.35;
+  border-radius:var(--radius-md); color:var(--text-body); overflow-wrap:anywhere;
+}
+.menu a svg { flex:none; color:var(--primary-ink); }
+.menu a:is(:focus-visible,:hover) { color:var(--primary-ink); background:var(--primary-wash); }
+.panels { display:flex; min-width:0; flex-direction:column; gap:var(--page-section-gap); }
+.panels > section[id] { scroll-margin-top:calc(var(--app-bar-h) + 20px); }
+.panels > :target { border-color:var(--primary); }
+@media (min-width:640px) and (max-width:959px) {
+  .menu { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+@media (min-width:960px) {
+  .shell:has(> .menu) {
+    display:grid; grid-template-columns:minmax(200px,238px) minmax(0,680px);
+    align-items:start; max-width:calc(918px + var(--page-section-gap));
+  }
+  .shell > header { grid-column:1/-1; }
+  .menu { grid-template-columns:1fr; gap:2px; padding:10px; }
+  .menu a { padding:10px 12px; font-size:var(--text-read); }
+}
+@media (min-width:960px) and (min-height:610px) {
+  .menu { position:sticky; top:calc(var(--app-bar-h) + 20px); }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .menu a { transition:background-color var(--mark) var(--ease-brand),color var(--mark) var(--ease-brand); }
+  .menu a svg { transition:transform var(--mark) var(--ease-brand); }
+  .menu a:is(:focus-visible,:hover) svg { transform:translateX(2px); }
+  .panels > section { transition:border-color var(--mark) var(--ease-brand); }
+}

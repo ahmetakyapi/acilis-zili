@@ -151,7 +151,7 @@ export default async function AIAdminPage({ searchParams }: PageProps<"/admin/ai
             const status = STATUS[row.status] ?? { tone: "info" as const, label: row.status };
             return (
               <AdminRow key={row.id}>
-                <AdminCell strong>{row.username}</AdminCell>
+                <AdminCell strong rowHeader>{row.username}</AdminCell>
                 <AdminCell numeral>{row.symbol}</AdminCell>
                 <AdminCell>
                   <span className="flex items-center gap-2">

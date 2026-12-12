@@ -126,3 +126,9 @@
   .list > li.lead .row { padding-inline:calc(var(--panel-inset) - 1px); }
   .detail > a:first-child, .detail > header, .detailBody { padding-inline:var(--panel-inset); }
 }
+
+/* Hızlı tarama aynı haberlerin yalnız başlık ve künyesini tutar. Özet ve
+   görsel birlikte çıkar, alt ızgaranın üçüncü izi boşluk bırakmaz. */
+.timeline:has([data-reading-compact]:checked) .list > .cell:not(.lead) .row { min-height:0; padding-block:14px; gap:0; }
+.timeline:has([data-reading-compact]:checked) .cell:not(.lead) :is(.summary,.thumb) { display:none; }
+.timeline:has([data-reading-compact]:checked) .cell:not(.lead) .meta { margin-top:6px; }

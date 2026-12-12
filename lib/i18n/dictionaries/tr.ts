@@ -67,6 +67,7 @@ const tr = {
     moreGroupMarket: "Piyasa",
     moreGroupMine: "Portföy ve Yatırım",
     moreGroupLearn: "Öğren ve Oku",
+    tickerNext: "Sonraki Veriler",
     tickerPause: "Şeridi Duraklat",
     tickerResume: "Şeridi Sürdür",
     /* Alttaki sabit şeridin işaret noktası adı (ekran okuyucunun bölge
@@ -175,6 +176,11 @@ const tr = {
     afterHours: "Kapanış Sonrası",
     /* 23x5 gece seansı (21:00–04:00 ET) — rozet. */
     overnight: "Gece Seansı",
+    pause: "Borsa Arası",
+    overnightNoFeed: "Bu ekrandaki fiyatlara gece işlemleri dahil değil.",
+    nextPhase: "Sıradaki Seans Geçişi",
+    nightShort: "Gece",
+    pauseShort: "Ara",
     holiday: "Resmî Tatil",
     weekend: "Hafta Sonu",
     live: "Canlı",
@@ -350,6 +356,9 @@ const tr = {
   },
 
   today: {
+    indexCards: "Fon Kartları",
+    indexCompare: "Getirileri Karşılaştır",
+    indexChart: "Seans içindeki fiyatları yön tuşlarıyla incele.",
     /* Haftaya Bakış: saati açıklanmamış olayın zaman sütunu (29 Kasım, Tur 9). */
     weekNoTime: "Saat Belirsiz",
     countdownOpen: "Açılış Ziline Kalan",
@@ -1064,6 +1073,7 @@ const tr = {
     noEditionYet: "Yayın Bekliyor",
     companyPage: "Şirket Sayfası",
     allStocks: "Bütün Hisseler",
+    snapshotNoteClosed: "Göstergeler {date} kapanışına göre hesaplandı.",
     snapshotNote:
       "Göstergeler {date} kapanışına göre hesaplandı; fiyat 15 dakika gecikmelidir.",
     snapshotNoteRealtime:
@@ -1549,7 +1559,7 @@ const tr = {
     sessionRegular: "Seans",
     sessionAfter: "Akşam Seansı",
     sessionOvernight: "Gece",
-    sessionOvernightNote: "Gece seansı konsolide veri akışında yok",
+    sessionOvernightNote: "Bu dönemde gece seansı yok",
     /* 23x5 (7 Aralık 2026'dan): gece seansı işlem görüyor, 20:00–21:00 ET borsa arası. */
     sessionOvernightLive: "Gece Seansı",
     sessionOvernightLiveNote: "Gece fiyatları henüz grafikte yok",
@@ -1690,9 +1700,8 @@ const tr = {
     presetMega: "Mega Ölçek",
     presetIndices: "Endeks Fonları",
     chartTitle: "Dönem Getirisi",
-    chartReading: "Ara değerler için grafiğe dokun ya da imleci üzerine getir",
-    chartHint:
-      "Her seri kendi başlangıcına göre yüzdeye çevrildi; hepsi sıfırdan başlar. Fiyat seviyeleri değil, dönem boyunca üretilen getiri karşılaştırılıyor.",
+    chartReading: "Grafiğe dokun veya yön tuşlarını kullan.",
+    chartHint: "Her çizgi, ilk kapanışa göre yüzde değişimi gösterir.",
     metric: "Metrik",
     dayChange: "Günlük Değişim",
     periodChange: "Dönem Getirisi",
@@ -1799,11 +1808,11 @@ const tr = {
     advancing: "Artıda",
     declining: "Ekside",
     unchanged: "Yatay",
-    topGainers: "Günün En Çok Artanları",
-    topLosers: "Günün En Çok Düşenleri",
+    topGainers: "En Çok Artanlar",
+    topLosers: "En Çok Düşenler",
     contribution: "Katkı",
     contributionHint:
-      "Katkı, hissenin bugün endeksi kaç puan yukarı ya da aşağı taşıdığını gösterir. Dow fiyat ağırlıklı bir endekstir: her hissenin dolar bazındaki değişimi endeksin bölenine oranlanarak hesaplanır.",
+      "Katkı, hissenin bu seansta endeksi kaç puan yukarı ya da aşağı taşıdığını gösterir. Dow fiyat ağırlıklı bir endekstir. Her hissenin dolar bazındaki değişimi endeksin bölenine oranlanarak hesaplanır.",
     constituents: "Endeks Bileşenleri",
     constituentsMore: "{n} Şirket Daha",
     constituentsLess: "Daha Az Göster",
@@ -1840,6 +1849,7 @@ const tr = {
   },
 
   news: {
+    headlinesOnly: "Yalnız Başlıklar",
     eyebrow: "ABD Piyasalarından",
     title: "Haberler",
     subtitle: "Piyasa ve şirket haberleri",
@@ -1899,6 +1909,8 @@ const tr = {
   },
 
   guide: {
+    search: "Rehberde Ara",
+    noResults: "Bu aramayla eşleşen yazı yok.",
     title: "Rehber",
     eyebrow: "Kavramlar",
     subtitle:
@@ -1933,6 +1945,7 @@ const tr = {
   },
 
   stories: {
+    listView: "Liste Görünümü",
     title: "Mercek",
     eyebrow: "Mercek Altında",
     /* TEK SATIR. Uzun hâli ("...uzun yazılar: ne oldu, neden oldu, ne
@@ -2189,8 +2202,12 @@ const tr = {
   menu: {
     eyebrow: "Tüm Bölümler",
     title: "Menü",
-    subtitle:
-      "Ürünün bütün ekranları burada. Alt çubukta yer olmayan bölümlere de tek dokunuşla ulaşırsın.",
+    filter: {
+      search: "Menüde ara",
+      clear: "Aramayı Temizle",
+      empty: "Bu aramayla eşleşen bir bölüm yok.",
+      matches: "{n} bölüm bulundu.",
+    },
     groupAccount: "Hesap ve Site",
     guestTitle: "Misafir",
     guestHint: "Takip listesi tutmak için hesap açman yeterli.",
@@ -2404,7 +2421,9 @@ const tr = {
       openAt: "Açılış",
       closeAt: "Kapanış",
       earningsTitle: "Haftanın Bilançoları",
-      earningsEmpty: "Bu hafta takvimde öne çıkan bir bilanço yok.",
+      earningsEmpty: "Bu hafta için gösterilecek bilanço bulunamadı.",
+      nextDay: "Ertesi Gün",
+      earningsMixed: "Seans saatleri güne göre değişir.",
       /* Ek saate değil "TR"ye bitişiyor: "16:30'dan" ünlü uyumu saatin
          okunuşuna bağlı ve saat kışın kayıyor (session-clock.ts,
          dayBoundaryNote ile aynı kural). */
@@ -3920,6 +3939,7 @@ const tr = {
       exportHint: "Pozisyonların alış olarak vergi hesaplayıcısına geçer; hiçbir şey sunucuya gönderilmez.",
       notAdvice: "Yatırım tavsiyesi değildir.",
       /* Kahramandaki dağılım halkası ve toplam şeridinin kaynak çubuğu. */
+      pricedAllocation: "Fiyatı Bilinen Hisseler",
       allocationTitle: "Dağılım",
       positionsUnit: "Pozisyon",
       allocationEmpty: "İlk pozisyonunu eklediğinde dağılım burada çizilir.",

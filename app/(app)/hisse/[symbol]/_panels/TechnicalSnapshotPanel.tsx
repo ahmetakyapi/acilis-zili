@@ -2,7 +2,7 @@ import { DataError, DataStamp, Panel, PanelHeader } from "@/components/ui/primit
 import { getStatus } from "@/lib/data";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { getChartBars, getQuote } from "@/lib/providers";
-import { computeSnapshot } from "@/lib/technical";
+import { computeSnapshot, sessionQuote } from "@/lib/technical";
 import {
   cn,
   hareketliOrtalama,
@@ -48,7 +48,7 @@ export async function TechnicalSnapshotPanel({ symbol, locale, t }: { symbol: st
       </Panel>
     );
   }
-  const live = quote.ok && !quote.stale ? quote.data : null;
+  const live = quote.ok && !quote.stale ? sessionQuote(quote.data, status) : null;
   const snap = computeSnapshot(bars.data, live, status);
   const price = snap.price;
   const closes = bars.data.map((bar) => bar.close);

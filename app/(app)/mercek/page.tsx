@@ -13,7 +13,7 @@ import {
   MercekMasthead,
 } from "@/components/stories/MercekIndex";
 import mercek from "@/components/stories/MercekIndex.module.css";
-import { cn } from "@/lib/utils";
+import { cn, isValidSymbol } from "@/lib/utils";
 import fold from "@/components/ui/FoldToggle.module.css";
 import { CaretDown } from "@phosphor-icons/react/dist/ssr";
 import { CompanyCards } from "@/components/ui/CompanyCards";
@@ -94,6 +94,7 @@ const CURVE_LIMIT = 12;
  * yazılarda geçen şirketler hiç çip almıyordu.
  */
 const PAGE_STEP = 24;
+const PAGE_LIMIT = 600;
 /**
  * TELEFONDA ARŞİV ALTI KARTTA KATLANIR (29 Kasım 2026, Görsel Tur 9;
  * sahibinin sözü: "her ekran mobilde çok iyi durmalı… kolay okunabilir").
@@ -110,10 +111,8 @@ export default async function StoriesPage(props: PageProps<"/mercek">) {
   const search = await props.searchParams;
   const { locale, t } = await getI18n();
 
-  const symbolFilter =
-    typeof search.sembol === "string"
-      ? search.sembol.toUpperCase().slice(0, 12)
-      : null;
+  const symbol = typeof search.sembol === "string" ? search.sembol.trim().toUpperCase() : "";
+  const symbolFilter = isValidSymbol(symbol) ? symbol : null;
 
   /* Derinlik adreste yaşıyor (/sirketler ve /piyasalar ile aynı desen):
      okuyucu bağlantıyı paylaşırsa karşı taraf aynı derinliği görüyor. */
@@ -122,7 +121,7 @@ export default async function StoriesPage(props: PageProps<"/mercek">) {
   );
   const limit =
     Number.isFinite(requested) && requested > 0
-      ? Math.min(Math.ceil(requested / PAGE_STEP) * PAGE_STEP, 600)
+      ? Math.min(Math.ceil(requested / PAGE_STEP) * PAGE_STEP, PAGE_LIMIT)
       : PAGE_STEP;
 
   /* ÇİPLER KAPAĞIN SAĞINA, LİSTENİN ÜSTÜNE DEĞİL. Şerit kapağın hemen
@@ -135,9 +134,13 @@ export default async function StoriesPage(props: PageProps<"/mercek">) {
      kez okurdu. Filtreye BAĞLI olmayan bir sayım olduğu için Suspense
      sınırının dışında beklenmesi listeyi geciktirmiyor. */
   const tally = await countStoriesBySymbol();
+  /* Bir hisse sayfasından doğrudan gelince etkin simge ilk sekize
+     girmeyebilir. Seçimi daima Tümü'nün yanına getir. */
   const chips = [...tally.entries()]
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-    .slice(0, 8);
+    .filter(([symbol]) => symbol !== symbolFilter)
+    .slice(0, symbolFilter ? 7 : 8);
+  if (symbolFilter) chips.unshift([symbolFilter, tally.get(symbolFilter) ?? 0]);
 
   return (
     <MotionExperience className={styles.page}>
@@ -149,7 +152,7 @@ export default async function StoriesPage(props: PageProps<"/mercek">) {
         title={t.stories.title}
         description={t.stories.subtitle}
         filters={
-          chips.length > 1 ? (
+          chips.length > 1 || symbolFilter ? (
             <StoryFilters chips={chips} active={symbolFilter} t={t} />
           ) : undefined
         }
@@ -164,6 +167,7 @@ export default async function StoriesPage(props: PageProps<"/mercek">) {
           locale={locale}
           t={t}
           symbolFilter={symbolFilter}
+          filteredCount={symbolFilter ? tally.get(symbolFilter) : undefined}
           limit={limit}
         />
       </Suspense>
@@ -267,7 +271,7 @@ function StoryFilters({
         {chips.map(([symbol, count]) => (
           <FilterChip
             key={symbol}
-            href={symbol === active ? "/mercek" : `/mercek?sembol=${symbol}`}
+            href={symbol === active ? "/mercek" : `/mercek?sembol=${encodeURIComponent(symbol)}`}
             active={symbol === active}
           >
             {/* LOGOLU ÇİP (1 Aralık 2026, sahibinin sözü: "daha görsel…
@@ -296,11 +300,13 @@ async function StoryBoard({
   locale,
   t,
   symbolFilter,
+  filteredCount,
   limit,
 }: {
   locale: Locale;
   t: Dictionary;
   symbolFilter: string | null;
+  filteredCount?: number;
   limit: number;
 }) {
   /* SÜZME VERİTABANINDA. Sembol filtresi bir dönem yüklenen listeyi bellekte
@@ -312,7 +318,9 @@ async function StoryBoard({
     symbolFilter
       ? getStoriesForSymbol(symbolFilter, locale, limit)
       : getStories(locale, limit),
-    countStories(),
+    /* Çiplerin saydığı tekil yazı sayısı. Eskiden tüm arşivin sayısı
+       kullanılıyor, 24 yazıdan sonra şirket süzgecinde devam yoktu. */
+    symbolFilter ? filteredCount ?? 0 : countStories(),
   ]);
 
   if (rows.length === 0 && !symbolFilter) {
@@ -473,7 +481,7 @@ async function StoryBoard({
 
           {/* "Daha Fazla" — künyesiyle birlikte. `scroll={false}`: okuyucu
               listenin dibinde, sayfanın başına fırlatılmamalı. */}
-          {total > rows.length && !symbolFilter && (
+          {total > rows.length && limit < PAGE_LIMIT && (
             <div className={cn("flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4", mercek.more)}>
               <p className="numeral text-small text-muted">
                 {t.stories.showing
@@ -481,7 +489,7 @@ async function StoryBoard({
                   .replace("{total}", String(total))}
               </p>
               <Link
-                href={`/mercek?adet=${limit + PAGE_STEP}`}
+                href={`/mercek?${symbolFilter ? `sembol=${encodeURIComponent(symbolFilter)}&` : ""}adet=${limit + PAGE_STEP}`}
                 scroll={false}
                 /* 44px: arşivin dibindeki tek eylem, mobilde dokunma
                    eşiğinin altındaydı — aynı düzeltme /sirketler ve

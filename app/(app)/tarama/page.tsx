@@ -6,7 +6,7 @@ import { MotionExperience, ScrollProgress } from "@/components/motion/PremiumMot
 import styles from "@/components/motion/DirectoryExperience.module.css";
 import { GuideHint } from "@/components/article/GuideHint";
 import { BoardSortHead, BoardSortMenu, BoardTableSkeleton, CompanyCell, MoreBand, board, phoneSlots, rowStep } from "@/components/markets/BoardTable";
-import { RowTap } from "@/components/markets/RowFlip";
+import { RowFlip, RowTap } from "@/components/markets/RowFlip";
 import { SizeBar, UniverseLane } from "@/components/screener/Lanes";
 import tbl from "@/components/screener/ScreenerTable.module.css";
 import { MetricBands, type MetricKind } from "@/components/screener/MetricBands";
@@ -250,7 +250,8 @@ export default async function ScreenerPage(props: PageProps<"/tarama">) {
     const s = over.sector === undefined ? sectorParam : over.sector;
     if (p) params.set("suzgec", p);
     writeScreenParams(params, { ...(over.filters ?? filters), sector: s });
-    if (over.adet) params.set("adet", String(over.adet));
+    const adet = over.adet ?? (over.view && limit > PAGE_STEP ? limit : undefined);
+    if (adet) params.set("adet", String(adet));
     const v = over.view ?? view;
     if (v !== "auto") params.set("gorunum", v);
     /* Süzgeç değişirse çipler artık cümlenin çevirisi değil: cümle düşer. */
@@ -429,20 +430,19 @@ async function ScreenerTable({
     return { symbol: row.symbol, sector: row.sector, group, company, metrics: m, fk, cap };
   });
 
-  /* Sektör çipleri VERİDEN: 11 GICS sektörü, boş olan hiç görünmez. */
+  /* Çipteki sayı, bu sektör seçilince gelecek gerçek satır sayısıdır.
+     Seçili sektör boşalsa da onu kaldırmanın yolu açık kalsın. */
+  const eligible = rows.filter((row) =>
+    (preset === null || presetTest(preset, row)) && matchesScreenFilters(row, filters),
+  );
+  const activeSector = GICS_SECTORS.find((sector) => sectorSlug(sector) === sectorParam) ?? null;
   const sectorCounts = new Map<string, number>();
-  for (const row of rows) sectorCounts.set(row.sector, (sectorCounts.get(row.sector) ?? 0) + 1);
+  if (activeSector !== null) sectorCounts.set(activeSector, 0);
+  for (const row of eligible) sectorCounts.set(row.sector, (sectorCounts.get(row.sector) ?? 0) + 1);
   const sectors = [...sectorCounts.keys()].sort((a, b) =>
     (sectorLabel(a, locale) ?? a).localeCompare(sectorLabel(b, locale) ?? b, locale),
   );
-  const activeSector = sectors.find((sector) => sectorSlug(sector) === sectorParam) ?? null;
-
-  const filtered = rows.filter(
-    (row) =>
-      (activeSector === null || row.sector === activeSector) &&
-      (preset === null || presetTest(preset, row)) &&
-      matchesScreenFilters(row, filters),
-  );
+  const filtered = activeSector === null ? eligible : eligible.filter((row) => row.sector === activeSector);
 
   const metricOf = (row: Row, key: SortKey): number | null => {
     switch (key) {
@@ -553,7 +553,16 @@ async function ScreenerTable({
           değeri; 640–1023'te sığan ölçüler, 1024+ tam tablo. Ölçüm
           ScreenerTable.module.css → "ÖLÇÜM — KOMPAKT LİSTE". */}
       <Panel id="screener-table" className={cn(board.panel, tbl.panel)} data-fit="lg">
-        <RowTap scope="screener-table" />
+        {view !== "kart" && (
+          <>
+            <RowTap scope="screener-table" />
+            <RowFlip
+              scope="screener-table"
+              token={`${writeScreenParams(new URLSearchParams(), filters).toString()}:${preset ?? ""}`}
+              order={`${sort}:${dir}:${limit}`}
+            />
+          </>
+        )}
         <PanelHeader
           action={<ViewSwitch view={view} paramsFor={paramsFor} labels={t.toolVisuals.screener} />}
           title={
@@ -588,7 +597,7 @@ async function ScreenerTable({
 
         {/* Sektör şeridi panelin içinde, başlığın altında: süzgecin
             değiştirdiği liste ile aynı kutuda. */}
-        {sectors.length > 1 && (
+        {(sectors.length > 1 || activeSector !== null) && (
           <div className="border-b border-line-soft px-4 py-2.5 sm:px-5">
             <ChipStrip
               activeKey={activeSector ? sectorSlug(activeSector) : null}
@@ -599,7 +608,7 @@ async function ScreenerTable({
                 href={paramsFor({ sector: null })}
                 active={activeSector === null}
                 label={L.allSectors}
-                count={rows.length}
+                count={eligible.length}
               />
               {sectors.map((sector) => {
                 const active = sector === activeSector;
@@ -625,15 +634,18 @@ async function ScreenerTable({
               tablo kompakt liste (başlık satırı yok) ve kart görünümünün hiç
               sıralama denetimi yoktu; ikisinin de üstünde aynı şerit, aynı
               `?sirala=` adresleri. Sağdaki künye yalnız tabloda: listede
-              satırın iki sayısının adı. 640+ basılmaz. */}
-          <BoardSortMenu
-            items={(["fk", "buyume", "marj", "roe", "borc", "cap"] as SortKey[]).map((key) => ({ key, label: sortLabels[key], href: sortHref(key), active: sort === key }))}
-            dir={dir}
-            label={t.markets.phoneSort}
-            caption={view !== "kart" ? `${sortLabels[sort]} · ${sortLabels[sort === "cap" ? "fk" : "cap"]}` : undefined}
-            ascLabel={t.markets.phoneSortAsc}
-            descLabel={t.markets.phoneSortDesc}
-          />
+              satırın iki sayısının adı. Kartlarda sütun başlığı olmadığından
+              geniş ekranda da menü kullanılır. */}
+          <div className={view === "kart" ? visual.cardSort : undefined}>
+            <BoardSortMenu
+              items={(["fk", "buyume", "marj", "roe", "borc", "cap"] as SortKey[]).map((key) => ({ key, label: sortLabels[key], href: sortHref(key), active: sort === key }))}
+              dir={dir}
+              label={t.markets.phoneSort}
+              caption={view !== "kart" ? `${sortLabels[sort]} · ${sortLabels[sort === "cap" ? "fk" : "cap"]}` : undefined}
+              ascLabel={t.markets.phoneSortAsc}
+              descLabel={t.markets.phoneSortDesc}
+            />
+          </div>
           {view === "kart" && (
             <ScreenerCards
               rows={shown}
@@ -1017,9 +1029,8 @@ function formatMetric(row: Row, key: SortKey, locale: Locale): string {
 }
 
 /**
- * Kart / tablo anahtarı (25 Ekim). "auto"da iki düğme de seçili GÖRÜNMEZ:
- * hangisinin seçili olduğu ekrana bağlı ve onu CSS işaretliyor (telefonda
- * kart, genişte tablo); `aria-current` yalnız açık seçimde.
+ * Kart / tablo anahtarı. "auto" her genişlikte tabloyu gösteriyor
+ * (telefonda kompakt liste), yardımcı teknolojiye de aynı seçim bildirilir.
  */
 function ViewSwitch({
   view,
@@ -1043,7 +1054,7 @@ function ViewSwitch({
           scroll={false}
           className={visual.viewButton}
           data-key={key}
-          aria-current={view === key ? "true" : undefined}
+          aria-current={(view === "auto" ? "tablo" : view) === key ? "true" : undefined}
         >
           <Icon aria-hidden size={16} weight="bold" />
           <span>{label}</span>
@@ -1087,7 +1098,7 @@ function ScreenerCards({
   t: Dictionary;
 }) {
   /* Izgarada sıralanan ölçü tekrar edilmez; dört hücre her zaman dolu. */
-  const figures = (["fk", "buyume", "marj", "roe", "borc"] as SortKey[]).filter((key) => key !== sort).slice(0, 3);
+  const figures = (["fk", "buyume", "marj", "roe", "borc"] as SortKey[]).filter((key) => key !== sort).slice(0, sort === "cap" ? 4 : 3);
   return (
     <ul className={cn(visual.cards, auto && visual.autoCards)}>
       {rows.map((row) => {

@@ -1,3 +1,4 @@
+import { sparkPath } from "./spark-path";
 import type { HealthTone } from "@/components/admin/AdminUI";
 import styles from "./AdminVisuals.module.css";
 
@@ -33,55 +34,20 @@ export function Sparkline({
   /** Ekran okuyucu cümlesi — çizimin söylediği. */
   label: string;
 }) {
-  const n = values.length;
-  const nums = values.filter((v): v is number => v !== null);
-  if (n < 2 || nums.length < 2) return null;
-  const max = Math.max(...nums, 1);
-  /* Üstte ve altta 2 birim pay: çizgi kutunun kenarına yapışmasın. */
   const H = 28;
-  const x = (i: number) => (i / (n - 1)) * 100;
-  const y = (v: number) => H - 2 - (v / max) * (H - 4);
-
-  const path = (from: number, to: number) => {
-    let d = "";
-    let pen = false;
-    for (let i = from; i <= to; i++) {
-      const v = values[i];
-      if (v === null || v === undefined) {
-        pen = false;
-        continue;
-      }
-      d += `${pen ? "L" : "M"}${x(i).toFixed(2)},${y(v).toFixed(2)}`;
-      pen = true;
-    }
-    return d;
-  };
-
-  const s = Math.min(Math.max(split, 0), n - 1);
-  const prev = path(0, s);
-  const curr = path(s, n - 1);
-  /* Güncel pencerenin altı açık bir alan: göz yüzdenin kapsadığı yeri seçsin. */
-  const currPoints = values
-    .map((v, i) => (i >= s && v !== null ? [x(i), y(v)] : null))
-    .filter((p): p is number[] => p !== null);
-  const area =
-    currPoints.length > 1
-      ? `M${currPoints[0][0]},${H}` +
-        currPoints.map(([px, py]) => `L${px.toFixed(2)},${py.toFixed(2)}`).join("") +
-        `L${currPoints[currPoints.length - 1][0]},${H}Z`
-      : "";
-  const lastIndex = values.findLastIndex((v) => v !== null);
-  const last = values[lastIndex] as number;
+  const frame = sparkPath(values, split, H);
+  if (!frame) return null;
+  const { prev, curr, area, splitX, lastX, lastY } = frame;
 
   return (
-    <span className={styles.spark} role="img" aria-label={label}>
+    <span className={styles.spark} data-draw="" role="img" aria-label={label}>
       <svg viewBox={`0 0 100 ${H}`} preserveAspectRatio="none" aria-hidden>
         <line className={styles.sparkTrack} x1="0" x2="100" y1={H - 0.5} y2={H - 0.5} vectorEffect="non-scaling-stroke" />
         {area && <path className={styles.sparkArea} d={area} />}
         <line
           className={styles.sparkSplit}
-          x1={x(s)}
-          x2={x(s)}
+          x1={splitX}
+          x2={splitX}
           y1="0"
           y2={H}
           vectorEffect="non-scaling-stroke"
@@ -99,7 +65,7 @@ export function Sparkline({
       <span
         aria-hidden
         className={styles.sparkDot}
-        style={{ "--x": `${x(lastIndex)}%`, "--y": `${(y(last) / H) * 100}%` } as React.CSSProperties}
+        style={{ "--x": `${lastX}%`, "--y": `${(lastY / H) * 100}%` } as React.CSSProperties}
       />
     </span>
   );
@@ -125,7 +91,7 @@ export function ShareRing({
   const c = 2 * Math.PI * r;
   const share = total > 0 ? Math.min(Math.max(value / total, 0), 1) : 0;
   return (
-    <svg className={styles.ring} width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden>
+    <svg className={styles.ring} data-draw="" width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden>
       <circle className={styles.ringTrack} cx={size / 2} cy={size / 2} r={r} strokeWidth={stroke} />
       {share > 0 && (
         <circle

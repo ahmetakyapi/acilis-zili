@@ -8,7 +8,7 @@ import directory from "@/components/motion/DirectoryExperience.module.css";
 import { MotionExperience, ScrollProgress } from "@/components/motion/PremiumMotion";
 import { SymbolPicker } from "@/components/screening/SymbolPicker";
 import styles from "@/components/screening/Screening.module.css";
-import { QuickCards, RuleCards, WeightShare } from "@/components/screening/ScreeningIndex";
+import { QUICK_VISIBLE, QuickCards, RuleCards, WeightShare } from "@/components/screening/ScreeningIndex";
 import index from "@/components/screening/ScreeningIndex.module.css";
 import { Panel, PanelHeader, Skeleton } from "@/components/ui/primitives";
 import { getI18n, type Dictionary, type Locale } from "@/lib/i18n";
@@ -167,7 +167,14 @@ async function QuickLook({ locale, t }: { locale: Locale; t: Dictionary }) {
     .sort((a, b) => (b.result.score ?? 0) - (a.result.score ?? 0));
   return (
     <Panel>
-      <PanelHeader title={S.quickTitle} meta={S.quickMeta.replace("{n}", String(TECHNICAL_SYMBOLS.length))} />
+      <PanelHeader
+        title={S.quickTitle}
+        meta={rows.length === TECHNICAL_SYMBOLS.length
+          ? S.quickMeta.replace("{n}", String(rows.length))
+          : rows.length > 0
+            ? (rows.length === 1 ? t.technical.stockCountOne : t.technical.stockCount).replace("{n}", String(rows.length))
+            : null}
+      />
       {rows.length === 0 ? (
         <p className={styles.intro}>{S.quickUnavailable}</p>
       ) : (
@@ -177,6 +184,7 @@ async function QuickLook({ locale, t }: { locale: Locale; t: Dictionary }) {
         <QuickCards
           rows={rows.map((row) => ({ symbol: row.symbol, name: row.name, logoUrl: row.logoUrl, score: row.result.score, band: row.result.band }))}
           bands={S.bands}
+          fold={{ more: t.technical.foldMore, less: t.technical.foldLess }}
           V={t.toolVisuals.screening}
         />
       )}
@@ -208,7 +216,7 @@ function QuickSkeleton({ count }: { count: number }) {
         </div>
         <ul className={index.quick} aria-hidden>
           {Array.from({ length: count }).map((_, i) => (
-            <li key={i}>
+            <li key={i} data-rest={i >= QUICK_VISIBLE || undefined}>
               <div className={index.cardSkeleton}>
                 <Skeleton className="size-9 rounded-lg" />
                 <span className="grid gap-1.5">

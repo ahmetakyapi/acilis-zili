@@ -5,7 +5,7 @@
    birlikte (künye ▲/▼ + rayın adlı uçları). */
 
 .panel { overflow: clip; }
-.meta { font-size: 13px; color: var(--text-muted); white-space: nowrap; }
+.meta { font-size: 13px; color: var(--text-muted); text-wrap: balance; }
 .icon { color: var(--brass); }
 
 /* KART SAYISINA GÖRE KOLON. Dört kart 2×2, üç kart tek satırda üç kolon:
@@ -32,10 +32,13 @@
    çizgideki işaretin aynısı: lejant ayrı kutu değil, değerin kendisi.
    Telefonda da üç kolon sığıyor (390'da kolon 89 piksel; "Gerçekleşen"
    etiketi işaretiyle 86). */
-.figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; }
-.figure { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
+/* 360'ta aynı kartta üç eşit kolon yaklaşık 79 px'e iner. Tek başına
+   86 px isteyen gerçekleşen etiketi için doğal genişlik, eksik veride
+   yalnız dolu değerler ve uzun faiz aralığında alt satır. */
+.figures { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; }
+.figure { display: flex; flex: 1 1 auto; min-width: 0; max-width: 100%; flex-direction: column; gap: 2px; }
 .figureLabel { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; line-height: 16px; color: var(--text-muted); white-space: nowrap; }
-.figureValue { margin: 0; font-size: 15px; line-height: 20px; white-space: nowrap; color: var(--text-soft); }
+.figureValue { margin: 0; font-size: 15px; line-height: 20px; overflow-wrap: anywhere; color: var(--text-soft); }
 .figure[data-kind="actual"] .figureValue { font-size: 17px; font-weight: 700; color: var(--text-strong); }
 .figure[data-kind="actual"] .figureLabel { color: var(--text-body); }
 

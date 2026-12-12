@@ -61,8 +61,8 @@ export function SessionRefresh({ atIso }: { atIso: string }) {
     let attempt = 0;
     const fireAt = atMs + Math.random() * SPREAD_MS;
 
-    const tick = () => {
-      const remaining = fireAt - Date.now();
+    const tick = (returning = false) => {
+      const remaining = (returning ? atMs : fireAt) - Date.now();
       if (remaining > 0) {
         timer = window.setTimeout(tick, Math.min(remaining + 1_000, STEP_MS));
         return;
@@ -79,21 +79,19 @@ export function SessionRefresh({ atIso }: { atIso: string }) {
       );
     };
 
-    tick();
-    return () => window.clearTimeout(timer);
-  }, [atMs, router]);
-
-  /* Sekmeye dönüş: zamanlayıcı ne kadar kısılmış olursa olsun, geçmiş bir
-     sınırla karşılaşan okuyucu eski ekranı görmez. */
-  useEffect(() => {
-    if (!Number.isFinite(atMs)) return;
+    // Uyku sonrası hem eski zamanlayıcı hem görünürlük olayı aynı
+    // saniyede çalışabilir. Dönüş de aynı yeniden deneme sırasını izler.
     const onVisible = () => {
-      if (document.visibilityState === "visible" && Date.now() >= atMs) {
-        router.refresh();
-      }
+      if (document.visibilityState !== "visible" || Date.now() < atMs || attempt > 0) return;
+      window.clearTimeout(timer);
+      tick(true);
     };
+    tick();
     document.addEventListener("visibilitychange", onVisible);
-    return () => document.removeEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, [atMs, router]);
 
   return null;

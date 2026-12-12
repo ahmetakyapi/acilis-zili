@@ -45,6 +45,7 @@ export function WeekSchedule({
   badges,
   watchSet,
   today,
+  readerToday,
   locale,
   t,
 }: {
@@ -52,6 +53,7 @@ export function WeekSchedule({
   badges: Record<string, AnalysisBadgeData>;
   watchSet: ReadonlySet<string>;
   today: string;
+  readerToday: string;
   locale: Locale;
   t: Dictionary;
 }) {
@@ -80,6 +82,7 @@ export function WeekSchedule({
           badges={badges}
           watchSet={watchSet}
           today={today}
+          readerToday={readerToday}
           locale={locale}
           t={t}
         />
@@ -95,6 +98,7 @@ function DayBlock({
   badges,
   watchSet,
   today,
+  readerToday,
   locale,
   t,
 }: {
@@ -104,12 +108,13 @@ function DayBlock({
   badges: Record<string, AnalysisBadgeData>;
   watchSet: ReadonlySet<string>;
   today: string;
+  readerToday: string;
   locale: Locale;
   t: Dictionary;
 }) {
   const e = t.earningsWeek;
   const w = t.earningsExtra.week;
-  const state = day.date === today ? "today" : day.date < today ? "past" : "ahead";
+  const state = day.date === readerToday ? "today" : day.date < readerToday ? "past" : "ahead";
   const restTotal = day.rest.bmo.length + day.rest.amc.length + day.rest.other.length;
   const headingId = `week-schedule-${day.date}`;
 

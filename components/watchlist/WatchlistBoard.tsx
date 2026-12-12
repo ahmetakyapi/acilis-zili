@@ -8,6 +8,7 @@ import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import {
+  ArrowsLeftRight,
   CaretDown,
   CaretUp,
   DotsSixVertical,
@@ -30,10 +31,12 @@ import {
 import { ChangePill, LogoTile, Button } from "@/components/ui/primitives";
 import type { SearchHit } from "@/app/api/search/route";
 import type { Locale } from "@/lib/i18n/config";
-import { cn, formatPrice, NO_VALUE } from "@/lib/utils";
+import { compareHref, MAX_COMPARE_SYMBOLS } from "@/lib/compare";
+import { cn, formatEtDateCompact, formatPercent, formatPrice, NO_VALUE } from "@/lib/utils";
 import { formatLira } from "@/lib/fx";
 import { Sparkline } from "@/components/ui/Sparkline";
 import { RangeTrack } from "@/components/markets/CompareScale";
+import type { watchReading } from "./session";
 import type { YearRange } from "@/lib/watchlist-visuals";
 import visualStyles from "@/components/watchlist/WatchlistVisuals.module.css";
 
@@ -55,15 +58,11 @@ type BoardList = {
 };
 /* `changePct` NULL OLABİLİR: sağlayıcı önceki kapanışı vermediğinde değişim
    "sıfır" değil "bilinmiyor". `ChangePill` bu durumu zaten nötr basıyor. */
-export type BoardQuote = {
+export type BoardQuote = ReturnType<typeof watchReading> & {
   price: number;
-  changePct: number | null;
   /** Fiyatın lira karşılığı — TCMB döviz alış kuruyla, sunucuda çevrilmiş.
    *  Kur alınamadıysa yok; satır yalnızca doları yazar. */
   priceTl?: number | null;
-  /** Günün 5 dakikalık kapanışları — satırın minyatür çizgisi (25 Ekim).
-   *  Paket bayatsa ya da bar yoksa null: çizgi sayıyla aynı seansı anlatmalı. */
-  spark?: number[] | null;
   /** 52 haftalık aralık ve fiyatın oradaki yeri (`yearRange`). */
   range?: YearRange | null;
 };
@@ -96,6 +95,8 @@ export type BoardLabels = {
   moveUp: string;
   moveDown: string;
   cancel: string;
+  compare: string;
+  choose: string;
   alreadyInList: string;
   /** Liste tavana (200 sembol) dayandı. */
   listFull: string;
@@ -522,8 +523,18 @@ function ListPanel({
      yalnız render önceliğine bağlıydı. Yeniden adlandırma ve silme onayı
      düzenle kipinin İÇİNDEN açılır ve kapanınca ona döner; satırlar bu
      iki alt kipte de düzenleme düğmelerini gösterir (`editing`). */
-  const [mode, setMode] = useState<"view" | "edit" | "rename" | "confirmDelete">("view");
-  const editing = mode !== "view";
+  const [mode, setMode] = useState<"view" | "compare" | "edit" | "rename" | "confirmDelete">("view");
+  const comparing = mode === "compare";
+  const editing = mode !== "view" && !comparing;
+  // Seçim kişisel listeye yazılmaz. Sıralama ve notlar değişmeden kalır.
+  const [picked, setPicked] = useState<string[]>([]);
+  const selected = picked.filter((symbol) => list.items.some((item) => item.symbol === symbol));
+  const endComparison = () => {
+    setPicked([]);
+    setMode("view");
+    requestAnimationFrame(() => compareTriggerRef.current?.focus({ preventScroll: true }));
+  };
+  const compareTriggerRef = useRef<HTMLButtonElement>(null);
   /* DÜZENLE KİPİ (25 Ekim). Sıralama okları, not, çıkarma ve listenin
      adını değiştirme/silme her satırda duruyordu: 390'da düğmeler satırın
      ~%45'ini alıp şirket adını "S…"ye düşürüyordu (ölçüldü). Okuma kipinde
@@ -537,7 +548,11 @@ function ListPanel({
        imleç kartın üstündeyken çıkıyor. Kart başına bir tane olduğu için
        satırlardaki kadar gürültülü değildi ama yıkıcı bir eylemin sürekli
        ekranda durması için de bir sebep yok. */
-    <section id={`liste-${list.id}`} className="panel group/list">
+    <section
+      id={`liste-${list.id}`}
+      className="panel group/list"
+      onKeyDown={(event) => { if (comparing && event.key === "Escape") endComparison(); }}
+    >
       {mode === "confirmDelete" ? (
         <DeleteListConfirm
           list={list}
@@ -635,7 +650,21 @@ function ListPanel({
         </button>
           </>
         )}
-        {list.items.length > 0 || editing ? (
+        {!editing && (list.items.length >= 2 || comparing) && (
+          <button
+            ref={compareTriggerRef}
+            type="button"
+            className={visualStyles.compareTrigger}
+            aria-label={comparing ? labels.cancel : labels.compare}
+            aria-expanded={comparing}
+            title={comparing ? labels.cancel : labels.compare}
+            onClick={() => comparing ? endComparison() : setMode("compare")}
+          >
+            <ArrowsLeftRight weight="bold" size={18} aria-hidden />
+            <span>{comparing ? labels.cancel : labels.compare}</span>
+          </button>
+        )}
+        {!comparing && (list.items.length > 0 || editing) ? (
           <button
             type="button"
             onClick={() => setMode((current) => (current === "view" ? "edit" : "view"))}
@@ -656,7 +685,20 @@ function ListPanel({
       )}
 
       {/* Ekleme kutusu listenin başında durur; eklenen sembol sona yazılır. */}
-      <AddSymbolRow listId={list.id} labels={labels} />
+      {comparing ? (
+        <div className={visualStyles.compareTray}>
+          <button type="button" aria-label={labels.cancel} onClick={endComparison}>
+            <X size={17} weight="bold" aria-hidden />
+          </button>
+          <span role="status" aria-atomic="true">
+            {selected.length ? selected.join(" · ") : labels.choose}
+            <span className="numeral">{selected.length}/{MAX_COMPARE_SYMBOLS}</span>
+          </span>
+          {selected.length >= 2 && (
+            <Link href={compareHref(selected)} prefetch={false}>{labels.compare}</Link>
+          )}
+        </div>
+      ) : <AddSymbolRow listId={list.id} labels={labels} />}
 
       {list.items.length === 0 ? (
         <p className="px-4 py-6 text-center text-sm text-muted">{labels.empty}</p>
@@ -669,6 +711,11 @@ function ListPanel({
           locale={locale}
           labels={labels}
           editing={editing}
+          selected={comparing ? selected : null}
+          toggleSymbol={(symbol) => {
+            if (selected.includes(symbol)) setPicked(selected.filter((key) => key !== symbol));
+            else if (selected.length < MAX_COMPARE_SYMBOLS) setPicked([...selected, symbol]);
+          }}
         />
       )}
     </section>
@@ -701,6 +748,8 @@ function SortableRows({
   locale,
   labels,
   editing,
+  selected,
+  toggleSymbol,
 }: {
   list: BoardList;
   quotes: Record<string, BoardQuote>;
@@ -710,6 +759,8 @@ function SortableRows({
   labels: BoardLabels;
   /** Düzenle kipi — sıralama, not ve çıkarma düğmeleri yalnız burada (ListPanel). */
   editing: boolean;
+  selected: string[] | null;
+  toggleSymbol: (symbol: string) => void;
 }) {
   const router = useRouter();
   const [order, setOrder] = useState<string[] | null>(null);
@@ -876,6 +927,7 @@ function SortableRows({
           const quote = quotes[item.symbol];
           return (
             <motion.li
+              data-draw
               key={item.id}
               layout="position"
               initial={{ opacity: 0, y: -8 }}
@@ -923,6 +975,17 @@ function SortableRows({
                 )}
                 aria-busy={removing.has(item.id) || undefined}
               >
+                {selected && (
+                  <label className={visualStyles.compareCheck}>
+                    <input
+                      type="checkbox"
+                      aria-label={`${labels.compare} · ${item.symbol}`}
+                      checked={selected.includes(item.symbol)}
+                      disabled={selected.length >= MAX_COMPARE_SYMBOLS && !selected.includes(item.symbol)}
+                      onChange={() => toggleSymbol(item.symbol)}
+                    />
+                  </label>
+                )}
                 {/* Tutamak yalnızca imleç satırın üstündeyken görünür. Dokuz
                     satırın hepsinde sürekli duran gri bir nokta ızgarası, listenin
                     sol kenarında ikinci bir sütun gibi okunuyordu. */}
@@ -1009,6 +1072,8 @@ function SortableRows({
                             }
                             width={96}
                             height={24}
+                            strokeWidth={1.5}
+                            baseline={quote.baseline}
                             showArea={false}
                             className={visualStyles.spark}
                           />
@@ -1062,7 +1127,12 @@ function SortableRows({
                     )}
                   </span>
                   <span className="flex justify-end sm:w-[86px]">
-                    {quote ? (
+                    {quote && !quote.session && quote.date && quote.changePct !== null ? (
+                      <span className={visualStyles.prior}>
+                        <b className="numeral">{formatPercent(quote.changePct, locale)}</b>
+                        {formatEtDateCompact(quote.date, locale)}
+                      </span>
+                    ) : quote ? (
                       <ChangePill
                         changePct={quote.changePct}
                         locale={locale}

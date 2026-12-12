@@ -28,6 +28,8 @@ import { TEMPLATE_ICONS } from "./template-icons";
 import type { VisualKind } from "./feed-model";
 import type { PublishedPost } from "@/lib/user-post-data";
 import { cn } from "@/lib/utils";
+import { displayZone } from "@/lib/session-clock";
+import topics from "./FeedTopics.module.css";
 
 /**
  * Topluluk ekranının parçaları (15 Ekim). Akış eskiden 672 piksellik ortalı
@@ -89,7 +91,7 @@ function AuthorLine({
         {post.author.username}
       </Link>
       <span aria-hidden>·</span>
-      <time dateTime={post.publishedAt.toISOString().slice(0, 10)} className="numeral">
+      <time dateTime={post.publishedAt.toISOString()} className="numeral">
         {dateFormat.format(post.publishedAt)}
       </time>
     </div>
@@ -211,12 +213,14 @@ export function PostCard({
           >
             <Link
               href={`/topluluk/${post.slug}`}
+              lang={post.locale}
               className="transition-colors after:absolute after:inset-0 after:rounded-(--radius-md) group-hover:text-primary"
             >
               {post.title}
             </Link>
           </h3>
           <p
+            lang={post.locale}
             className={cn(
               "leading-relaxed text-body [overflow-wrap:anywhere]",
               lead ? "line-clamp-4 max-w-[62ch] text-base" : "line-clamp-2 text-sm",
@@ -383,19 +387,15 @@ type BandFigure = { label: string; value: string };
  * Başlık bandının sağ yarısı: akışın sayıları ve en çok geçen sembollerin
  * logoları, yanında tek denetim (Sen de Yaz). Sayıların hepsi akışın kendi
  * satırlarından (`feedStats`); boş akışta band basılmaz, yalnız düğme kalır.
+ * Logolar daha sonra aşağıdaki akış süzgecine taşındı. Üst üste binen
+ * simgelerin yerine yazı adediyle birlikte ayrı hedefler var.
  */
 export function FeedBand({
   figures,
-  symbols,
-  symbolsLabel,
-  names,
   label,
   action,
 }: {
   figures: readonly BandFigure[];
-  symbols: readonly string[];
-  symbolsLabel: string;
-  names?: SymbolNames;
   label: string;
   action: ReactNode;
 }) {
@@ -409,32 +409,50 @@ export function FeedBand({
               <dd className="numeral text-lg font-bold leading-tight text-strong">{figure.value}</dd>
             </div>
           ))}
-          {symbols.length > 0 && (
-            <div className="flex min-w-0 flex-col gap-1">
-              <dt className="text-tiny font-semibold text-muted">{symbolsLabel}</dt>
-              <dd className="flex items-center">
-                {symbols.map((symbol, index) => (
-                  <Link
-                    key={symbol}
-                    href={`/hisse/${symbol}`}
-                    prefetch={false}
-                    title={names?.[symbol]?.name ?? symbol}
-                    aria-label={names?.[symbol]?.name ?? symbol}
-                    className={cn(
-                      "tap-44 relative rounded-full ring-2 ring-(--premium-surface)",
-                      index > 0 && "-ml-1.5",
-                    )}
-                  >
-                    <LogoTile symbol={symbol} logoUrl={names?.[symbol]?.logoUrl} size="xs" className="rounded-full" />
-                  </Link>
-                ))}
-              </dd>
-            </div>
-          )}
         </dl>
       )}
       {action}
     </div>
+  );
+}
+
+export function FeedTopics({ options, selected, names, total, label, all, postCount }: {
+  options: readonly { symbol: string; count: number }[];
+  selected: string | null;
+  names: SymbolNames;
+  total: number;
+  label: string;
+  all: string;
+  postCount: string;
+}) {
+  if (options.length === 0 || total === 0) return null;
+  const entries = [{ symbol: null, count: total }, ...options];
+  return (
+    <nav aria-label={label} className={topics.topics}>
+      <span className={topics.label}>{label}</span>
+      <div className={topics.list} data-draw>
+        {entries.map(({ symbol, count }, index) => (
+          <Link
+            key={symbol ?? "all"}
+            href={symbol ? `/topluluk?sembol=${encodeURIComponent(symbol)}` : "/topluluk"}
+            scroll={false}
+            prefetch={false}
+            aria-current={selected === symbol ? "true" : undefined}
+            aria-label={`${symbol ?? all} · ${postCount.replace("{n}", String(count))}`}
+            className={topics.item}
+          >
+            <span className={topics.title}>
+              {symbol && <LogoTile symbol={symbol} logoUrl={names[symbol]?.logoUrl} size="xs" className="rounded-full" />}
+              <strong>{symbol ?? all}</strong>
+              <b className="numeral">{count}</b>
+            </span>
+            <span className="value-lane" aria-hidden>
+              <span className="value-bar bar-fill" style={{ left: 0, width: `${100 * count / total}%`, animationDelay: `calc(${index} * var(--step))` }} />
+            </span>
+          </Link>
+        ))}
+      </div>
+    </nav>
   );
 }
 
@@ -470,14 +488,14 @@ export function AuthorCard({
   avatar: PublishedPost["author"]["avatar"];
   locale: Locale;
   joinedAt: Date | null;
-  postCount: number;
+  postCount: number | null;
   others: readonly AuthorOtherPost[];
   dateFormat: Intl.DateTimeFormat;
   labels: AuthorCardLabels;
 }) {
-  const monthYear = new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-US", { month: "long", year: "numeric" });
+  const monthYear = new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-US", { month: "long", year: "numeric", timeZone: displayZone(locale) });
   const facts = [
-    postCount === 1 ? labels.postsOne : labels.posts.replace("{n}", String(postCount)),
+    postCount === null ? null : postCount === 1 ? labels.postsOne : labels.posts.replace("{n}", String(postCount)),
     joinedAt ? labels.since.replace("{date}", monthYear.format(joinedAt)) : null,
   ].filter((fact): fact is string => Boolean(fact));
   return (
@@ -494,7 +512,7 @@ export function AuthorCard({
         />
         <div className="min-w-0 flex-1">
           <h2 className="text-base font-bold text-strong [overflow-wrap:anywhere]">{username}</h2>
-          <p className="numeral text-small text-muted">{facts.join(" · ")}</p>
+          {facts.length > 0 && <p className="numeral text-small text-muted">{facts.join(" · ")}</p>}
         </div>
         <Link
           href={`/uye/${username}`}
@@ -516,7 +534,7 @@ export function AuthorCard({
                 >
                   <span className="min-w-0 [overflow-wrap:anywhere]">{other.title}</span>
                   {other.publishedAt && (
-                    <time dateTime={other.publishedAt.toISOString().slice(0, 10)} className="numeral shrink-0 text-tiny font-normal text-muted">
+                    <time dateTime={other.publishedAt.toISOString()} className="numeral shrink-0 text-tiny font-normal text-muted">
                       {dateFormat.format(other.publishedAt)}
                     </time>
                   )}

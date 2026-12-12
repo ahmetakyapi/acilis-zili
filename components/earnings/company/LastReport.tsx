@@ -54,7 +54,7 @@ export function LastReport({
   next: { date: string; estimated: boolean } | null;
   today: string;
   date: string;
-  /** Rapordan bugüne geçen gün (ET). */
+  /** Rapor tarihinden okurun bugününe geçen gün. */
   daysAgo: number;
   timing: { label: string; tone: TimingTone } | null;
   outcome: VoteOutcome | null;

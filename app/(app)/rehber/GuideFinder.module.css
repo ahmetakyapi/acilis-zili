@@ -1,0 +1,42 @@
+.trigger {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  min-width:44px; min-height:44px; padding-inline:12px;
+  border-radius:999px; background:var(--surface-sunken);
+  color:var(--primary-ink); font-size:var(--text-small); font-weight:600;
+}
+@media(max-width:767px) { .trigger > span { display:none; } }
+@media(scripting:none) { .trigger { display:none; } }
+.finder {
+  width:min(calc(100% - 32px), 570px); max-width:none;
+  max-height:80dvh; margin:8dvh auto auto; padding:0;
+  background:var(--premium-surface); color:var(--text-body);
+  border:1px solid var(--line); border-radius:var(--radius-panel); box-shadow:var(--shadow-floating);
+  overflow:hidden;
+}
+.finder::backdrop { background:rgb(7 18 36 / .48); }
+.tools {
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto auto;
+  align-items:center; gap:10px; min-height:60px; padding:6px 8px 6px 16px;
+  border-bottom:1px solid var(--line); color:var(--text-muted); font-size:var(--text-small);
+}
+.tools input { min-width:0; height:44px; font-size:var(--text-base); color:var(--text-strong); }
+.tools input:focus { outline:none; }
+.tools:has(input:focus) { border-bottom-color:var(--line-focus); }
+.tools button { display:grid; place-items:center; width:44px; height:44px; border-radius:50%; }
+.results { max-height:min(54dvh, 480px); padding:0 14px; overflow-y:auto; overscroll-behavior:contain; }
+.results li + li { border-top:1px solid var(--line-soft); }
+.results a {
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto;
+  gap:12px; align-items:center; min-height:60px; padding:12px 4px;
+}
+.results b { display:block; font-size:var(--text-base); font-weight:600; line-height:1.35; color:var(--text-strong); }
+.results small { display:block; margin-top:4px; color:var(--text-muted); font-size:var(--text-tiny); }
+.results a > svg { color:var(--primary-ink); }
+.icon { display:grid; place-items:center; width:36px; height:36px; border-radius:var(--radius-md); background:color-mix(in srgb, var(--ch) 12%, transparent); color:var(--ch); }
+.empty { padding:24px 4px; font-size:var(--text-small); color:var(--text-muted); }
+.trigger:focus-visible, .finder :is(button, a):focus-visible { outline:2px solid var(--line-focus); outline-offset:-2px; }
+.results a:is(:hover,:focus-visible) b { color:var(--primary-ink); }
+@media(prefers-reduced-motion:no-preference) {
+  .results a > svg { transition:translate var(--mark) var(--ease-brand); }
+  .results a:is(:hover,:focus-visible) > svg { translate:3px 0; }
+}

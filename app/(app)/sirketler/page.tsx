@@ -32,6 +32,7 @@ import {
   liveMarketCap,
   type CompanyRow,
 } from "@/lib/data";
+import { sessionQuote } from "@/lib/technical";
 import { getI18n, type Dictionary, type Locale } from "@/lib/i18n";
 import { withLocale } from "@/lib/i18n/routing";
 import { DAY_LANE_SPAN, WEEK_LANE_SPAN, laneModeOf, laneOver, laneSpan } from "@/lib/market-scales";
@@ -205,22 +206,6 @@ export default async function CompaniesPage(props: PageProps<"/sirketler">) {
   // Tek veritabanı sorgusu — kabuk bunu bekler, sağlayıcıları beklemez.
   const companies = primaryOnly(await getCompanies());
 
-  // Grup → şirket sayısı; boş kalan gruplar şeritte hiç görünmez.
-  const groupCounts = new Map<string, number>();
-  for (const company of companies) {
-    const key = sectorGroupOf(company.industry).key;
-    groupCounts.set(key, (groupCounts.get(key) ?? 0) + 1);
-  }
-  const shownGroups = SECTOR_GROUPS.filter(
-    (group) => (groupCounts.get(group.key) ?? 0) > 0,
-  );
-
-  const sectorRows = activeGroup
-
-    ? companies.filter(
-        (c) => sectorGroupOf(c.industry).key === activeGroup.key,
-      )
-    : companies;
   // Match names and ticker symbols before pagination; searching only the first
   // 60 rows would incorrectly hide companies from a 1,010-company directory.
   // Fold Latin casing consistently: Turkish lowercase turns NVIDIA's I into ı.
@@ -237,7 +222,7 @@ export default async function CompaniesPage(props: PageProps<"/sirketler">) {
           yoksa iki harf adın ortasında her şeyle eşleşirdi. */
   const aliased = new Set(query ? aliasSymbols(query) : []);
   const compactQuery = compactName(query);
-  const rows = sectorRows.filter(company => {
+  const matched = !query ? companies : companies.filter(company => {
     const name = `${company.symbol} ${company.name}`.toLocaleLowerCase("en-US");
     return (
       terms.every(term => name.includes(term)) ||
@@ -245,6 +230,22 @@ export default async function CompaniesPage(props: PageProps<"/sirketler">) {
       (compactQuery.length >= COMPACT_MIN && compactName(company.name).includes(compactQuery))
     );
   });
+  // Önce arama, sonra sektör. Çipler hangi grupta kaç sonuç kaldığını
+  // gösterir. Seçili grup boşalsa da kaldırmak için şeritte görünür.
+  const groupCounts = new Map<string, number>();
+  for (const company of matched) {
+    const key = sectorGroupOf(company.industry).key;
+    groupCounts.set(key, (groupCounts.get(key) ?? 0) + 1);
+  }
+  const shownGroups = SECTOR_GROUPS.filter(
+    (group) => groupCounts.has(group.key) || group.key === activeGroup?.key,
+  );
+  const totalGroups = query
+    ? new Set(companies.map((company) => sectorGroupOf(company.industry).key)).size
+    : groupCounts.size;
+  const rows = activeGroup
+    ? matched.filter((company) => sectorGroupOf(company.industry).key === activeGroup.key)
+    : matched;
   const leaders = [...companies].filter(company => company.marketCap != null && company.marketCap > 0).sort((a, b) => (b.marketCap ?? 0) - (a.marketCap ?? 0)).slice(0, 10);
 
   /* Kaç satır basılacak. Sıralama ya da filtre değişince sayaç başa döner:
@@ -333,7 +334,7 @@ export default async function CompaniesPage(props: PageProps<"/sirketler">) {
         <div className={companyStyles.coverRow}>
           {/* Kapsam sayıları yüklemede sayaç gibi dönüyor (JS'siz, son hâl
               HTML'de); sektör sayısı şirket sayısının ardından. */}
-          <dl className={companyStyles.coverage}><div><dt>{t.directory.companyCount}</dt><dd><RollingFigure value={companies.length.toLocaleString(locale)} /></dd></div><div><dt>{t.directory.sectorCount}</dt><dd><RollingFigure value={String(shownGroups.length)} delayMs={180} /></dd></div></dl>
+          <dl className={companyStyles.coverage}><div><dt>{t.directory.companyCount}</dt><dd><RollingFigure value={companies.length.toLocaleString(locale)} /></dd></div><div><dt>{t.directory.sectorCount}</dt><dd><RollingFigure value={String(totalGroups)} delayMs={180} /></dd></div></dl>
           <CompanySearch action={withLocale("/sirketler", locale)} query={query} sector={activeGroup?.key}
             sort={sort} direction={dir} labels={t.companies} />
         </div>
@@ -377,7 +378,7 @@ export default async function CompaniesPage(props: PageProps<"/sirketler">) {
                 href={sectorHref(null)}
                 active={!activeGroup}
                 label={t.companies.allSectors}
-                count={companies.length}
+                count={matched.length}
               />
               {shownGroups.map((group) => {
                 const active = group.key === activeGroup?.key;
@@ -539,7 +540,13 @@ async function CompaniesTable({
        gürültü; hafta yönü gösteriyor. */
     getWeeklyChanges(symbols, status),
   ]);
-  const quotes = quotesResult.ok ? quotesResult.data : {};
+  // Bir pakette farklı günlerin işlemleri olabilir. Son fiyat kalır,
+  // başka seansın yüzdesi ve hacmi bugünkü değerlerle yarışmaz.
+  const quotes = quotesResult.ok
+    ? Object.fromEntries(Object.entries(quotesResult.data).map(([symbol, quote]) =>
+        [symbol, sessionQuote(quote, status)!] as const,
+      ))
+    : {};
 
   /* PİYASA DEĞERİ SATIRDAKİ FİYATLA AYNI KAYNAKTAN. `getCompanies()` değeri
      `quotes_cache`teki fiyatla hesaplıyor; o fiyat bu sayfanın az önce
@@ -692,7 +699,7 @@ async function CompaniesTable({
         {/* Şirket kartı — görünen satırlar, sayfanın paketiyle. */}
         <CompanyCards
           symbols={rows.map((row) => row.symbol)}
-          quotes={quotesResult.ok ? quotes : null}
+          quotes={quotesResult.ok ? quotesResult.data : null}
           stale={quotesResult.ok && Boolean(quotesResult.stale)}
           status={status}
         />
@@ -725,7 +732,7 @@ async function CompaniesTable({
             action={
               compareHref ? (
                 <PanelLink href={compareHref} className="max-sm:hidden">
-                  {t.compare.compareFirstFour}
+                  {rows.length < 4 ? t.compare.title : t.compare.compareFirstFour}
                 </PanelLink>
               ) : undefined
             }
@@ -940,7 +947,7 @@ async function CompaniesTable({
                       data-row={company.symbol}
                       /* İlk üç yalnız hareket sıralamasında; çizim kapısı ve
                          kademe satırda — gerekçeleri MembersTable.tsx'te. */
-                      data-lead={leadSort && index < 3 ? "" : undefined}
+                      data-lead={leadSort && index < 3 && valueOf(company) !== null ? "" : undefined}
                       data-draw
                       style={rowStep(index)}
                     >
@@ -1063,7 +1070,7 @@ async function CompaniesTable({
         {compareHref && (
           <div className={table.compareBar}>
             <Link href={compareHref} className={table.compare}>
-              {t.compare.compareFirstFour}
+              {rows.length < 4 ? t.compare.title : t.compare.compareFirstFour}
               <ArrowRight aria-hidden size={13} weight="bold" />
             </Link>
           </div>

@@ -1,3 +1,5 @@
+import { AllocationExplorer } from "./AllocationExplorer";
+import { RING_SLICES, sliceLengths, type AllocationSlice } from "./allocation";
 import type { CSSProperties } from "react";
 import { RollingFigure } from "@/components/ui/RollingFigure";
 import { ChangePill, LogoTile, Skeleton } from "@/components/ui/primitives";
@@ -17,64 +19,9 @@ import styles from "./Portfolio.module.css";
  * yargı değil).
  */
 
-/** Halkada ayrı dilim alan en büyük pozisyon sayısı; kalanı "Diğer". */
-const RING_SLICES = 4;
 const SHARE_TOKENS = ["var(--share-1)", "var(--share-2)", "var(--share-3)", "var(--share-4)"] as const;
 const REST_TOKEN = "var(--share-rest)";
-/** Dilimler arasındaki boşluk, çevrenin yüzdesi. */
-const SLICE_GAP = 0.9;
 const RING_RADIUS = 46;
-
-type AllocationSlice = {
-  key: string;
-  label: string;
-  symbol: string | null;
-  logoUrl: string | null;
-  pct: number;
-  /** "Diğer" diliminde kaç sembol toplandı (lejant karosunda "+4"). */
-  restCount?: number;
-};
-
-/** Pozisyonları halkanın dilimlerine indirir: en büyük dört + kalanın toplamı. */
-export function allocationSlices(
-  items: readonly { symbol: string; logoUrl: string | null; valueUsd: number | null }[],
-  otherLabel: string,
-): AllocationSlice[] {
-  /* Aynı sembol iki kez alınmış olabilir (farklı tarihler): halkada tek
-     dilim, çünkü soru "neyim var", "kaç alışım var" değil. */
-  const bySymbol = new Map<string, { logoUrl: string | null; value: number }>();
-  let total = 0;
-  for (const item of items) {
-    if (item.valueUsd === null || item.valueUsd <= 0) continue;
-    const entry = bySymbol.get(item.symbol) ?? { logoUrl: item.logoUrl, value: 0 };
-    entry.value += item.valueUsd;
-    bySymbol.set(item.symbol, entry);
-    total += item.valueUsd;
-  }
-  if (total <= 0) return [];
-  const sorted = [...bySymbol.entries()].sort((a, b) => b[1].value - a[1].value);
-  /* Pay ailesinde dört ton var; beşinci bir sembol gri tonu alsaydı "Diğer"
-     dilimiyle karışırdı. Dördün ötesi tek dilim. */
-  const head = sorted.slice(0, RING_SLICES);
-  const rest = sorted.slice(head.length).reduce((sum, [, entry]) => sum + entry.value, 0);
-  const slices: AllocationSlice[] = head.map(([symbol, entry]) => ({
-    key: symbol,
-    label: symbol,
-    symbol,
-    logoUrl: entry.logoUrl,
-    pct: (entry.value / total) * 100,
-  }));
-  if (rest > 0)
-    slices.push({
-      key: "rest",
-      label: otherLabel,
-      symbol: null,
-      logoUrl: null,
-      pct: (rest / total) * 100,
-      restCount: sorted.length - head.length,
-    });
-  return slices;
-}
 
 function tokenAt(index: number, slice: AllocationSlice) {
   return slice.symbol === null ? REST_TOKEN : SHARE_TOKENS[index] ?? REST_TOKEN;
@@ -116,80 +63,34 @@ export function AllocationRing({
   labels: { title: string; positions: string; empty: string };
   locale: Locale;
 }) {
-  const gap = slices.length > 1 ? SLICE_GAP : 0;
-  /* Her dilimin başladığı yer: öncekilerin toplamı. */
-  const starts = slices.map((_, index) =>
-    slices.slice(0, index).reduce((sum, slice) => sum + slice.pct, 0),
-  );
-
+  const arcs = sliceLengths(slices);
   return (
     <div className={styles.allocation}>
       <h2 className={styles.visualTitle}>{labels.title}</h2>
-      <div className={styles.allocationBody}>
-        <div className={styles.ring}>
-          <svg viewBox="0 0 120 120" aria-hidden className={styles.ringSvg}>
-            <circle
-              cx="60"
-              cy="60"
-              r={RING_RADIUS}
-              className={slices.length === 0 ? styles.ringGhost : styles.ringTrack}
-            />
-            {slices.map((slice, index) => {
-              const length = Math.max(0, slice.pct - gap);
-              const start = starts[index];
-              return (
-                <circle
-                  key={slice.key}
-                  cx="60"
-                  cy="60"
-                  r={RING_RADIUS}
-                  pathLength={100}
-                  className={styles.ringSlice}
-                  style={
-                    {
-                      stroke: tokenAt(index, slice),
-                      "--len": length,
-                      "--gap": 100 - length,
-                      strokeDashoffset: -start,
-                      "--i": index,
-                    } as CSSProperties
-                  }
-                />
-              );
-            })}
-          </svg>
-          <p className={styles.ringCenter}>
-            <RollingFigure value={String(count)} className={styles.ringNumber} />
-            <span>{labels.positions}</span>
-          </p>
-        </div>
-
-        {slices.length === 0 ? (
-          <p className={styles.allocationEmpty}>{labels.empty}</p>
-        ) : (
-          <ul className={styles.legend}>
-            {slices.map((slice, index) => (
-              <li key={slice.key} style={{ "--i": index } as CSSProperties}>
-                <span className={styles.swatch} style={{ background: tokenAt(index, slice) }} aria-hidden />
-                {slice.symbol ? (
-                  <LogoTile symbol={slice.symbol} logoUrl={slice.logoUrl} size="xs" />
-                ) : (
-                  /* "Diğer"in karosu boş gri kareydi (yüklenemeyen logo
-                     gibi okunuyordu, 28 Kasım); şimdi kaç sembolün
-                     toplandığını söylüyor. */
-                  <span className={cn("numeral", styles.legendRestTile)} aria-hidden>
-                    {slice.restCount ? `+${slice.restCount}` : null}
-                  </span>
-                )}
-                <span className={styles.legendLabel}>{slice.label}</span>
-                <span className={`figure ${styles.legendPct}`}>
-                  {formatPercentPlain(slice.pct, locale, 1)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+      <AllocationExplorer
+        radius={RING_RADIUS}
+        empty={labels.empty}
+        center={<>
+          <RollingFigure value={String(count)} className={styles.ringNumber} />
+          <span>{labels.positions}</span>
+        </>}
+        slices={slices.map((slice, index) => ({
+          ...arcs[index],
+          key: slice.key,
+          label: slice.label,
+          color: tokenAt(index, slice),
+          value: formatPercentPlain(slice.pct, locale, 1),
+          mark: slice.symbol ? (
+            <LogoTile symbol={slice.symbol} logoUrl={slice.logoUrl} size="xs" />
+          ) : (
+            /* "Diğer"in karosu boş gri kareydi (yüklenemeyen logo
+               gibi okunuyordu, 28 Kasım). Kaç sembolün toplandığını söyler. */
+            <span className={cn("numeral", styles.legendRestTile)} aria-hidden>
+              {slice.restCount ? `+${slice.restCount}` : null}
+            </span>
+          ),
+        }))}
+      />
     </div>
   );
 }
@@ -497,7 +398,7 @@ export function SectorStrip({
     index < SHARE_TOKENS.length ? SHARE_TOKENS[index] : REST_TOKEN;
   return (
     <div className={styles.sectors}>
-      <span className={styles.sectorBar} aria-hidden>
+      <span className={cn(styles.sectorBar, "bar-fill")} data-draw="" aria-hidden>
         {weights.map((weight, index) => (
           <span
             key={weight.sector}

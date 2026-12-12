@@ -96,25 +96,30 @@ export function AuthForm({
      kenar tek karede beliriyordu; İKİNCİ yanlış denemede ise ekranda hiçbir
      şey değişmiyordu — mesaj zaten oradaydı ve okuyucu formun tepki verip
      vermediğini anlayamıyordu. Eylem her dönüşte YENİ bir durum nesnesi
-     veriyor, yani metin aynı olsa da efekt koşuyor: kart her reddedilen
-     denemede kısa, sönen bir yatay sallanma yapıyor. İlk çizimde durum boş
+     veriyor, yani metin aynı olsa da efekt koşuyor: alan hatasında yalnız o girdi, genel
+     hatada kart kısa, sönen bir yatay sallanma yapıyor. İlk çizimde durum boş
      ({}), sallanma yok. Hareketi azaltan okuyucuda yok; hata satırı ve
      kenar rengi yine söylüyor. */
   const cardRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const card = cardRef.current;
-    if (!state.error || !card || typeof card.animate !== "function") return;
+    if (!state.error || !card) return;
+    // Hatalı alana ve bağlı açıklamasına hareket kapalıyken de dön.
+    const field = card.querySelector<HTMLInputElement>('input[aria-invalid="true"]');
+    field?.focus();
+    const target = field?.parentElement ?? card;
+    if (typeof target.animate !== "function") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const shake = card.animate(
+    const shake = target.animate(
       [
         { transform: "none" },
-        { transform: "translate3d(-7px,0,0)" },
-        { transform: "translate3d(6px,0,0)" },
         { transform: "translate3d(-4px,0,0)" },
-        { transform: "translate3d(2px,0,0)" },
+        { transform: "translate3d(3px,0,0)" },
+        { transform: "translate3d(-2px,0,0)" },
+        { transform: "translate3d(1px,0,0)" },
         { transform: "none" },
       ],
-      { duration: 380, easing: EASE_BRAND },
+      { duration: 280, easing: EASE_BRAND },
     );
     return () => shake.cancel();
   }, [state]);
@@ -226,7 +231,7 @@ export function AuthForm({
           {forgot && (
             <Link
               href={forgot.href}
-              className="-mt-2 inline-flex min-h-10 items-center self-end text-small font-semibold text-primary hover:text-primary-hover"
+              className="-mt-2 inline-flex min-h-11 items-center self-end text-small font-semibold text-primary hover:text-primary-hover"
             >
               {forgot.label}
             </Link>
@@ -283,7 +288,7 @@ export function AuthForm({
               `safeRedirectTarget` ile doğrulanıyor. */}
           <Link
             href={continueTo ? `${altHref}?devam=${encodeURIComponent(continueTo)}` : altHref}
-            className="-my-2 inline-flex min-h-10 items-center py-2 font-semibold text-primary hover:text-primary-hover"
+            className="-my-2 inline-flex min-h-11 items-center py-2 font-semibold text-primary hover:text-primary-hover"
           >
             {altLinkLabel}
           </Link>

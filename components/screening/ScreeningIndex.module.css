@@ -180,7 +180,10 @@
    yeniden ölçüldü (dosya sonu). */
 .laneSkeleton { display: grid; align-content: start; gap: 8px; min-height: 46px; }
 .cardSkeleton { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 120px; padding: 14px; border: 1px solid var(--line); border-radius: 16px; }
-@media (max-width: 639.98px) { .cardSkeleton { min-height: 113px; } }
+@media (max-width: 639.98px) {
+  .cardSkeleton { min-height:86px; padding-inline:0; border:0; }
+  .quick > [data-rest] { display:none; }
+}
 
 /* ÖLÇÜM (10 Kasım 2026, gece; önce = cd7e83b, aynı sahte veriyle 16 hisse):
    - Sayfa boyu 1440'ta 3.788 → 3.465 (liste 331 piksel kalktı, kart 136 →

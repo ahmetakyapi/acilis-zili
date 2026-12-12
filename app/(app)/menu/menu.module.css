@@ -80,3 +80,44 @@
   .tile.tile > span[aria-hidden] { width:32px; height:32px; }
   .groupTitle.groupTitle { margin-inline:var(--panel-inset) 0; }
 }
+
+/* 390 px turunda 2623 px tutan dizinde tek bölüm arayan okur tüm grupları
+   kaydırmasın diye açıklamanın alanı aramaya ayrıldı. */
+.search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  align-self: center;
+  min-width: 0;
+  width: min(100%, 24rem);
+  min-height: 46px;
+  padding-inline: 14px 2px;
+  color: var(--text-muted);
+  background: var(--surface-sunken);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-well);
+}
+.search:focus-within {
+  outline: 2px solid var(--line-focus);
+  outline-offset: 2px;
+  color: var(--primary-ink);
+}
+.search.search input {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  height: 44px;
+  color: var(--text-strong);
+  outline: none;
+}
+.search input::placeholder { color: var(--text-muted); }
+.search button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
+.empty { color: var(--text-body); margin-inline: var(--panel-inset); }
+.tiles.tiles[data-filtered] { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.tiles.tiles[data-filtered] > li:nth-child(n) { grid-column: auto; }
+@media (max-width: 639px) {
+  .search { width: 100%; }
+  .tiles.tiles[data-filtered] { grid-template-columns: minmax(0,1fr); }
+  .tiles[data-filtered] .tile { grid-template-columns: auto minmax(0, 1fr); }
+  .tiles[data-filtered] .tile small { grid-column: 2; }
+}

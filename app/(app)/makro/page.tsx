@@ -200,6 +200,7 @@ function gaugesOf(series: BoardSeries[], locale: Locale, t: Dictionary): GaugeVi
     const at = Math.abs(gap) < FLAT_GAUGE_DELTA;
     gauges.push({
       key: "inflation",
+      seriesId: "CPIAUCSL",
       title: v.gaugeInflation,
       period: byId("CPIAUCSL").period,
       value: pct(value),
@@ -221,10 +222,12 @@ function gaugesOf(series: BoardSeries[], locale: Locale, t: Dictionary): GaugeVi
     const flat = delta === null || Math.abs(delta) < FLAT_GAUGE_DELTA;
     gauges.push({
       key: "unemployment",
+      seriesId: "UNRATE",
       title: v.gaugeUnemployment,
       period: byId("UNRATE").period,
       value: pct(value),
-      text: fillTemplate(flat ? v.gaugeUnemploymentFlat : delta! > 0 ? v.gaugeUnemploymentUp : v.gaugeUnemploymentDown, { delta: points(Math.abs(delta ?? 0)) }),
+      /* Önceki ay verilmediyse yön de bilinmez. Sıfır fark ayrı bir gözlem. */
+      text: delta === null ? "" : fillTemplate(flat ? v.gaugeUnemploymentFlat : delta > 0 ? v.gaugeUnemploymentUp : v.gaugeUnemploymentDown, { delta: points(Math.abs(delta)) }),
       alert: false,
       visual: {
         kind: "move",
@@ -234,7 +237,7 @@ function gaugesOf(series: BoardSeries[], locale: Locale, t: Dictionary): GaugeVi
         tone: flat ? "flat" : delta! > 0 ? "up" : "down",
         lo: pct(domain.lo, 1),
         hi: pct(domain.hi, 1),
-        range: v.gaugeRange,
+        range: byId("UNRATE").points.length >= 12 ? v.gaugeRange : "",
       },
     });
   }
@@ -244,6 +247,7 @@ function gaugesOf(series: BoardSeries[], locale: Locale, t: Dictionary): GaugeVi
     const signed = `${spread > 0 ? "+" : spread < 0 ? "−" : ""}${points(Math.abs(spread))} ${t.markets.point}`;
     gauges.push({
       key: "curve",
+      seriesId: "T10Y3M",
       title: v.gaugeCurve,
       /* Vadeler künyede (28 Kasım 2026): kapağın dibindeki "Getiri
          Eğrisi" 10 − 2 yıllık farkı yazıyor; aynı ad iki farklı sayıyı
@@ -263,6 +267,7 @@ function gaugesOf(series: BoardSeries[], locale: Locale, t: Dictionary): GaugeVi
     const threshold = points(SAHM_THRESHOLD);
     gauges.push({
       key: "sahm",
+      seriesId: "SAHMREALTIME",
       title: v.gaugeSahm,
       period: byId("SAHMREALTIME").period,
       value: `${points(value)} ${t.markets.point}`,

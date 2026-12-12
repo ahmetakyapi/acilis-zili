@@ -11,6 +11,7 @@ import { PlanAtlas } from "@/components/technical/PlanAtlas";
 import { TechnicalBoard } from "@/components/technical/TechnicalBoard";
 import { TechnicalCard } from "@/components/technical/TechnicalCard";
 import { STANCE_GUIDE_SLUG, StanceGuide } from "@/components/technical/StanceGuide";
+import { datedPrice, feedNotice } from "@/components/stock/quote-session";
 import { TechnicalPulse, stanceFilterId } from "@/components/technical/TechnicalPulse";
 import { DataStamp, EmptyState, Panel } from "@/components/ui/primitives";
 import { FoldToggle } from "@/components/ui/FoldToggle";
@@ -24,6 +25,7 @@ import {
   TECHNICAL_SYMBOLS,
   editionTime,
   livePriceLabel,
+  sessionQuote,
   newestEdition,
   nextEdition,
   pendingSymbols,
@@ -71,12 +73,20 @@ export default async function TechnicalPage() {
     getSymbolNames(symbols),
     getPublishedSymbols(),
   ]);
-  const quoteMap = quotes.ok ? quotes.data : {};
+  const notice = feedNotice(status, locale, t);
+  const quoteMap = quotes.ok
+    ? Object.fromEntries(Object.entries(quotes.data).map(([symbol, quote]) =>
+        [symbol, sessionQuote(quote, status)!] as const,
+      ))
+    : {};
   /* "Şu An" mı "Son Fiyat" mı — kural `livePriceLabel` üzerinde ve kartla
      dağılım balonu AYNI fonksiyonu soruyor. Kotasyonu olmayan kart
      fotoğraftaki fiyata ve "Analiz Anında" etiketine düşüyor (kartın içinde). */
-  const labelFor = (symbol: string) =>
-    livePriceLabel(quoteMap[symbol], quotes, status, t) ?? t.market.lastPrice;
+  const labelFor = (symbol: string) => {
+    const quote = quoteMap[symbol];
+    const label = livePriceLabel(quote, quotes, status, t) ?? t.market.lastPrice;
+    return quote ? datedPrice(quote, status, locale, label) : label;
+  };
   /* FİYAT KÜNYESİ BİR KEZ (29 Kasım 2026, Görsel Tur 9; sahibinin sözü:
      "her ekran mobilde çok iyi durmalı… kolay okunabilir"). "15 Dakika
      Gecikmeli" 14 kartın 14'ünde fiyatın üstünde aynıydı (390, sahte veri);
@@ -177,7 +187,7 @@ export default async function TechnicalPage() {
               meta={meta}
               /* BALONUN FİYATI KARTIN FİYATI: aynı paket, aynı etiket
                  kuralı, yeni kotasyon turu yok. */
-              quotes={{ pack: quotes, status }}
+              quotes={{ pack: quotes.ok ? { ...quotes, data: quoteMap } : quotes, status }}
               t={t}
             />
           ) : undefined
@@ -192,6 +202,7 @@ export default async function TechnicalPage() {
             kalan süre kendi yerinde (başlık satırının sağı). Program cümlesi
             dipnotta, artık her genişlikte (`.footSchedule`): üç saat şeridin
             kendisinde çizili. Gerekçe ve ölçüm `EditionTrack`te. */}
+        {notice && <p className="text-small text-muted">{notice}</p>}
         {latest && (
           <div className={pulseStyles.editionTrack}>
             <EditionTrack edition={latest} next={next} variant="latest" locale={locale} t={t} />

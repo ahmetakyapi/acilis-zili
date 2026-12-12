@@ -21,15 +21,15 @@ import {
 } from "@/lib/data";
 import { getI18n } from "@/lib/i18n";
 import { insightsConfigured } from "@/lib/stock-insights";
-import { headlineMentions, timeAgo, titleCaseLabel } from "@/lib/utils";
+import { headlineMentions, isValidSymbol, timeAgo, titleCaseLabel } from "@/lib/utils";
 import feed from "@/components/news/NewsFeed.module.css";
-import { DirectionFigure, HourHead, NewsPulseStrip } from "@/components/news/NewsFeedParts";
+import { DirectionFigure, HourHead, HourNav, NewsPulseStrip } from "@/components/news/NewsFeedParts";
 import { getStatus } from "@/lib/data";
 import { groupByHour, newsPulse, pulseScope } from "@/lib/feed-visuals";
 import type { Locale } from "@/lib/i18n/config";
 import { isSessionTrade } from "@/lib/market-hours";
 import { getQuotes } from "@/lib/providers";
-import { displayZone, formatInZone } from "@/lib/session-clock";
+import { displayZone, formatInZone, zoneTag } from "@/lib/session-clock";
 
 import { pageMetadata } from "@/lib/page-meta";
 
@@ -64,8 +64,8 @@ export const generateMetadata = pageMetadata({
  */
 export default async function NewsPage(props: PageProps<"/haberler">) {
   const search = await props.searchParams;
-  const symbolFilter =
-    typeof search.sembol === "string" ? search.sembol.toUpperCase() : null;
+  const symbol = typeof search.sembol === "string" ? search.sembol.trim().toUpperCase() : "";
+  const symbolFilter = isValidSymbol(symbol) ? symbol : null;
 
   const [{ t, locale }, userAgent] = await Promise.all([
     getI18n(),
@@ -109,7 +109,7 @@ export default async function NewsPage(props: PageProps<"/haberler">) {
               <span className="numeral rounded-full bg-primary-wash px-3 py-1 text-sm font-semibold text-primary-ink">
                 {symbolFilter}
               </span>
-              <Link href="/haberler" className="tap-44 text-xs text-muted hover:text-soft">
+              <Link href="/haberler" scroll={false} className="tap-44 inline-flex min-h-11 items-center text-small font-semibold text-primary-ink">
                 {t.common.all}
               </Link>
             </div>
@@ -270,6 +270,14 @@ async function NewsList({ symbolFilter, briefing }: { symbolFilter: string | nul
     opened += groups[index].items.length;
   }
   const foldedCount = groups.slice(foldFrom).reduce((sum, group) => sum + group.items.length, 0);
+  const stops = groups.map((group, index) => ({
+    id: `saat-${group.key.replace(/[^0-9T]/g, "")}`,
+    count: group.items.length,
+    date: dayLabel.format(new Date(`${group.day}T12:00:00Z`)),
+    time: group.to ? `${group.from}–${group.to}` : group.from,
+    folded: index >= foldFrom,
+    newDay: index === 0 || groups[index - 1].day !== group.day,
+  }));
 
   return (
     <div className={feed.feed}>
@@ -301,9 +309,10 @@ async function NewsList({ symbolFilter, briefing }: { symbolFilter: string | nul
           more={(foldedCount === 1 ? t.news.olderMoreOne : t.news.olderMore).replace("{n}", String(foldedCount))}
           less={t.news.olderLess}
         >
-        <div className={feed.timeline} aria-label={F.timelineLabel} role="group" data-motion-stagger>
+        <div className={`${feed.timeline} ${styles.timeline}`} aria-label={F.timelineLabel} role="group" data-motion-stagger>
+          <HourNav stops={stops} labels={F} compactLabel={t.news.headlinesOnly} />
           {groups.map((group, index) => {
-            const id = `saat-${group.key.replace(/[^0-9T]/g, "")}`;
+            const { id, date } = stops[index];
             return (
               <section key={group.key} aria-labelledby={id} className={feed.hour} data-fold={index >= foldFrom ? "" : undefined}>
                 <HourHead
@@ -311,10 +320,10 @@ async function NewsList({ symbolFilter, briefing }: { symbolFilter: string | nul
                   from={group.from}
                   to={group.to}
                   dayOffset={group.dayOffset}
-                  dayLabel={dayLabel.format(new Date(`${group.day}T12:00:00Z`))}
+                  dayLabel={date}
                   /* GÜN YALNIZ GÜNÜN İLK DURAĞINDA (28 Kasım, Görsel Tur 7):
                      canlıda on bir saat başlığının on birinde "Dün" yazıyordu. */
-                  showDay={index === 0 || groups[index - 1].day !== group.day}
+                  showDay={stops[index].newDay}
                   count={group.items.length}
                   labels={F}
                 />
@@ -378,7 +387,7 @@ function NewsCard({
       {item.source && <span className={feed.source}>{item.source}</span>}
       {item.source && <span aria-hidden>·</span>}
       <time dateTime={item.publishedAt.toISOString()} className={feed.clock}>
-        {formatInZone(item.publishedAt, zone)}
+        {formatInZone(item.publishedAt, zone)}{locale === "en" && ` ${zoneTag(locale).primary}`}
       </time>
       {lead && (
         <>

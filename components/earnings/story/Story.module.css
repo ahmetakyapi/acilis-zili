@@ -50,20 +50,14 @@
 .pair dt { font-size:13px; color:var(--text-muted); }
 .pair dd { align-self:end; font-size:var(--text-lead); font-weight:700; letter-spacing:-.02em; color:var(--text-strong); overflow-wrap:anywhere; }
 
-/* TEK ÇİZGİ: kulvar (`--line-soft`), iki değer arası 5 piksel bant,
-   beklenti boş halka, gerçekleşen dolu nokta (sitenin grafik dili). */
-.rail { position:relative; display:block; height:14px; }
-.rail::before { content:""; position:absolute; inset:5px 0; height:4px; border-radius:999px; background:var(--line-soft); }
-.band { position:absolute; top:4.5px; height:5px; border-radius:999px; background:var(--line-strong); }
-.markGhost, .markSolid { position:absolute; top:2px; width:10px; height:10px; margin-left:-5px; border-radius:999px; }
-.markGhost { border:2px solid var(--text-muted); background:var(--premium-surface); }
-.markSolid { background:var(--text-strong); }
-.band.up { background:var(--up); }
-.band.down { background:var(--down); }
+/* TEK ÇİZGİ: iki değer aynı kulvarda. Önceki boş halka ve dolu
+   nokta yakın tutarlarda birbirini örtüyordu. Beklenti artık sabit
+   çentik, gerçekleşen ise beklentiden başlayan çubuğun yuvarlak ucu. */
+.rail { margin-block:5px; }
 /* Rehberlik bandı NÖTR: şirketin aralığı bir yön değil. Mavi
    (`--primary` karışımı) veri çiziminde yasak — mavi etkileşimin rengi
    (CLAUDE.md "Renk anlam taşır"). Sitenin nötr çizgi tonu. */
-.band.neutral { background:var(--line-strong); }
+.rail { --bar-tone:var(--line-strong); }
 
 .surprise { font-size:var(--text-small); font-weight:700; color:var(--text-body); }
 .up { color:var(--up); }
@@ -76,7 +70,7 @@
 .big.down { color:var(--down); }
 
 /* Tepki geçmişi — her rapor bir satır: tarih, işaretli kulvar, değer.
-   Kulvar `--line-soft` üstünde 5 piksel şerit, sıfır `--line-strong`
+   Kulvar `--line-soft` üstünde ortak değer çubuğu, sıfır koyu
    çentik (sitenin grafik dili, `MarketTexture.module.css`). ±ortalama
    kesik dikey çentik, nötr ton. Bu rapor kalın yazıyla ayrışıyor, renkle
    değil (renk yalnız işaretten). */
@@ -84,13 +78,7 @@
 .move { display:grid; grid-template-columns:4.75rem minmax(0,1fr) 4.25rem; align-items:center; gap:10px; font-size:13px; }
 .moveDate { color:var(--text-muted); white-space:nowrap; }
 .move[data-own] .moveDate { font-weight:700; color:var(--text-strong); }
-.moveLane { position:relative; display:block; height:13px; }
-.moveLane::before { content:""; position:absolute; inset:4px 0; border-radius:999px; background:var(--line-soft); }
-.moveBar { position:absolute; top:4px; height:5px; border-radius:999px; }
-.barUp { background:var(--up); }
-.barDown { background:var(--down); }
-.zero { position:absolute; left:50%; top:0; width:1px; height:13px; margin-left:-.5px; background:var(--line-strong); }
-.guide { position:absolute; top:1px; height:11px; margin-left:-.5px; border-left:1px dashed var(--text-muted); opacity:.6; }
+.guide { position:absolute; top:-4px; height:13px; z-index:1; margin-left:-.5px; border-left:1px dashed var(--text-muted); opacity:.6; }
 .moveValue { justify-self:end; font-weight:700; }
 .move[data-own] .moveValue { font-size:var(--text-small); }
 
@@ -112,6 +100,7 @@
 .verdict { display:flex; flex-direction:column; gap:2px; }
 .verdictValue { font-size:28px; font-weight:800; letter-spacing:-.03em; }
 
+.controls[data-inactive] { visibility:hidden; }
 .controls { display:flex; align-items:center; justify-content:center; gap:14px; }
 .arrow {
   display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px;
@@ -131,6 +120,7 @@
 
 @media(max-width:639px) {
   .card { padding:16px; }
+  .move { grid-template-columns:max-content minmax(0,1fr) max-content; gap:7px; }
   .cardTitle { font-size:22px; }
   .quote { font-size:19px; }
   .big { font-size:30px; }

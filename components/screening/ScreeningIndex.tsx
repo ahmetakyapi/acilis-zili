@@ -18,6 +18,7 @@ import type { Icon } from "@phosphor-icons/react";
 import type { Dictionary } from "@/lib/i18n";
 import { CATEGORY_WEIGHTS, ELIMINATED_CAP, type Band, type CheckId, type ScreenCategory } from "@/lib/screening";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
+import { FoldToggle } from "@/components/ui/FoldToggle";
 import { LogoTile } from "@/components/ui/primitives";
 import { SCORE_BAND_FLOORS } from "@/lib/tool-visuals";
 import { NO_VALUE } from "@/lib/utils";
@@ -224,6 +225,8 @@ const BAND_ICONS: Record<Band, Icon> = {
   limited: Question,
 };
 
+export const QUICK_VISIBLE = 8;
+
 type QuickRow = { symbol: string; name: string; logoUrl: string | null; score: number | null; band: Band | null };
 
 /**
@@ -245,18 +248,21 @@ type QuickRow = { symbol: string; name: string; logoUrl: string | null; score: n
  *   sıfır uzunluk "sıfır puan" demek olurdu.
  * - Izgara her sayıda dolu biter: artan kartlar son satırı paylaşır
  *   (CSS, ScreeningIndex.module.css → `.quick`; teknik listesindeki çözüm).
- * Çizim `bar-fill` ile dolar; kapı ızgaranın `data-draw`ında, kademe ilk on
+ * Çizim `bar-fill` ile dolar; kapı her kartın `data-draw`ında, kademe ilk on
  * kartta (`--i`).
  */
 export function QuickCards({
   rows,
   bands,
+  fold,
   V,
 }: {
   rows: readonly QuickRow[];
+  fold: { more: string; less: string };
   bands: Dictionary["screening"]["bands"];
   V: Dictionary["toolVisuals"]["screening"];
 }) {
+  const hidden = Math.max(0, rows.length - QUICK_VISIBLE);
   const sorted = [...rows].sort((a, b) => (b.score ?? -1) - (a.score ?? -1) || a.symbol.localeCompare(b.symbol));
   return (
     <div className={styles.quickWrap}>
@@ -280,37 +286,39 @@ export function QuickCards({
           ))}
         </ul>
       </div>
-      <ul className={styles.quick} data-draw>
-        {sorted.map((row, index) => {
-          const Glyph = row.band ? BAND_ICONS[row.band] : null;
-          return (
-            <li key={row.symbol} style={{ "--i": Math.min(index, 10) } as CSSProperties}>
-              <Link href={`/hisse-secimi/${row.symbol}`} className={styles.quickCard} data-band={row.band ?? "limited"} data-motion-action>
-                <LogoTile symbol={row.symbol} logoUrl={row.logoUrl} size="lg" className={styles.quickLogo} />
-                <span className={styles.quickId}>
-                  <strong className={styles.quickSymbol}>{row.symbol}</strong>
-                  <span className={styles.quickCo} title={row.name}>{row.name}</span>
-                </span>
-                <b className={`numeral ${styles.quickScore}`} data-empty={row.score === null || undefined}>
-                  {row.score ?? NO_VALUE}
-                  {row.score !== null && <span className="sr-only"> / 100</span>}
-                </b>
-                <span className={`value-lane ${styles.quickLane}`} aria-hidden>
-                  {row.score !== null && (
-                    <i className="value-bar bar-fill" style={{ left: 0, width: `${Math.max(Math.min(100, row.score), 1.5)}%` }} />
-                  )}
-                </span>
-                {row.band && Glyph && (
-                  <span className={styles.quickBand}>
-                    <Glyph size={14} weight={row.band === "strong" ? "fill" : "bold"} aria-hidden />
-                    {bands[row.band]}
+      <FoldToggle id="quick-stock-fold" phone hiddenCount={hidden} more={fold.more.replace("{n}", String(hidden))} less={fold.less}>
+        <ul className={styles.quick}>
+          {sorted.map((row, index) => {
+            const Glyph = row.band ? BAND_ICONS[row.band] : null;
+            return (
+              <li key={row.symbol} data-fold={index >= QUICK_VISIBLE ? "" : undefined} data-draw style={{ "--i": Math.min(index, 10) } as CSSProperties}>
+                <Link href={`/hisse-secimi/${row.symbol}`} className={styles.quickCard} data-band={row.band ?? "limited"} data-motion-action>
+                  <LogoTile symbol={row.symbol} logoUrl={row.logoUrl} size="lg" className={styles.quickLogo} />
+                  <span className={styles.quickId}>
+                    <strong className={styles.quickSymbol}>{row.symbol}</strong>
+                    <span className={styles.quickCo} title={row.name}>{row.name}</span>
                   </span>
-                )}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+                  <b className={`numeral ${styles.quickScore}`} data-empty={row.score === null || undefined}>
+                    {row.score ?? NO_VALUE}
+                    {row.score !== null && <span className="sr-only"> / 100</span>}
+                  </b>
+                  <span className={`value-lane ${styles.quickLane}`} aria-hidden>
+                    {row.score !== null && (
+                      <i className="value-bar bar-fill" style={{ left: 0, width: `${Math.max(Math.min(100, row.score), 0)}%` }} />
+                    )}
+                  </span>
+                  {row.band && Glyph && (
+                    <span className={styles.quickBand}>
+                      <Glyph size={14} weight={row.band === "strong" ? "fill" : "bold"} aria-hidden />
+                      {bands[row.band]}
+                    </span>
+                  )}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </FoldToggle>
     </div>
   );
 }

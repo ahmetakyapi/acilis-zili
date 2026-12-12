@@ -2,14 +2,17 @@ import type { Metadata } from "next";
 import { cache } from "react";
 import { BellMark } from "@/components/brand/BellMark";
 import { Countdown } from "@/components/today/Countdown";
+import { phaseCaption } from "@/components/today/phase-caption";
 import { SessionRefresh } from "@/components/today/SessionRefresh";
 import { getHolidays, getStatus } from "@/lib/data";
 import { getI18n } from "@/lib/i18n";
 import { withLocale } from "@/lib/i18n/routing";
-import { SESSION_BOUNDS, closeMinutesFor, etParts } from "@/lib/market-hours";
-import { clockOf, timePair, zoneTag } from "@/lib/session-clock";
+import { etParts } from "@/lib/market-hours";
+import { zoneTag } from "@/lib/session-clock";
 import { SITE_URL } from "@/lib/site";
 import { formatEtDateLong } from "@/lib/utils";
+import { SessionLine } from "../SessionLine";
+import { sessionTimes } from "../session-times";
 import styles from "../Embed.module.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -36,12 +39,12 @@ const getPageTimestamp = cache(() => Date.now());
 export default async function CountdownEmbed() {
   const { locale, t } = await getI18n();
   const [status, holidays] = await Promise.all([getStatus(), getHolidays()]);
+  const phase = phaseCaption(status, t, locale);
   const trading = status.session === "regular";
   const target = trading ? status.nextClose : status.nextOpen;
   const label = trading ? t.today.countdownClose : t.today.countdownOpen;
   const day = trading ? status.etDate : etParts(status.nextOpen).dateStr;
-  const open = timePair(day, clockOf(SESSION_BOUNDS.regularOpen), locale);
-  const close = timePair(day, clockOf(closeMinutesFor(day, holidays)), locale);
+  const times = sessionTimes(day, holidays, locale);
   const zone = zoneTag(locale).primary;
   const home = `${SITE_URL}${withLocale("/", locale)}`;
 
@@ -68,12 +71,15 @@ export default async function CountdownEmbed() {
           label={label}
         />
       </div>
-      <p className={`${styles.meta} numeral`}>
-        {formatEtDateLong(day, locale)} · {t.about.embed.openAt}{" "}
-        <strong>{open.primary}</strong> · {t.about.embed.closeAt}{" "}
-        <strong>{close.primary}</strong> {zone}
-      </p>
+      {phase.kind === "overnight" || phase.kind === "pause" ? (
+        <p className={styles.phase}>
+          {phase.kind === "overnight" ? t.market.overnight : t.market.pause}
+          <span aria-hidden> → </span>
+          <time dateTime={phase.at.toISOString()}>{phase.detail}</time>
+        </p>
+      ) : <SessionLine times={times} labels={t.about.embed} zone={zone} />}
       <div className={styles.foot}>
+        <time dateTime={day}>{formatEtDateLong(day, locale)}</time>
         <a
           className={styles.credit}
           href={home}

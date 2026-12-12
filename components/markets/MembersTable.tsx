@@ -67,11 +67,13 @@ export function MembersTable({
   locale,
   t,
   cards,
+  sessionNote,
   basePath = "/piyasalar",
   footer,
 }: {
   /** Panelin dibindeki damga (`DataStamp`) — künyelerden sonra, panelin içinde. */
   footer?: ReactNode;
+  sessionNote?: string;
   tab: TabKey;
   rows: Row[];
   /** Kaç satır basılacak — sıralama TAMAMI üzerinde, dilim sonra alınır. */
@@ -202,11 +204,13 @@ export function MembersTable({
      dip/tepe yoksa satırda aralık HİÇ çizilmez; hiçbir satırda yoksa
      (açılış öncesi) sütun da basılmaz; boşluk sayı sütunlarının arasına
      dağılır (kulvarlar tavanlı, şerit yeniden büyümez). */
-  const rangeOf = (quote: Quote | undefined) =>
-    quote && quote.low !== null && quote.high !== null && rangeShare(quote.low, quote.high, quote.price) !== null &&
-    quoteBasis(quote, cards.status) !== "lastClose"
-      ? { low: quote.low, high: quote.high }
-      : null;
+  const rangeOf = (quote: Quote | undefined) => {
+    if (!quote || cards.stale || quote.low === null || quote.high === null ||
+        quote.price < quote.low || quote.price > quote.high ||
+        rangeShare(quote.low, quote.high, quote.price) === null) return null;
+    const basis = quoteBasis(quote, cards.status);
+    return basis === "session" || basis === "after-hours" ? { low: quote.low, high: quote.high } : null;
+  };
   const showRange = rows.some((row) => rangeOf(row.quote) !== null);
   /** "İlk üç" vurgusu yalnız hareket sıralamalarında (gerekçe satırda). */
   const leadSort = sort === "degisim" || sort === "hafta";
@@ -305,13 +309,14 @@ export function MembersTable({
            başlık "102 şirketin 60 tanesi" diyordu — ekranda 10 satır vardı.
            Katlıyken sayıyı katlama anahtarı ("50 Şirket Daha") söylüyor,
            açılınca dipteki devamı bandı ("102 şirketin 60 tanesi"). */
-        meta={
+        meta={[
+          sessionNote,
           hasMore && folded === 0
             ? t.companies.showing
                 .replace("{n}", String(sorted.length))
                 .replace("{total}", String(ordered.length))
-            : undefined
-        }
+            : undefined,
+        ].filter(Boolean).join(" · ") || undefined}
       />
       {/* Tablo telefonda `min-w-[680px]` ile açılıyordu: ilk bakışta yalnızca
           sıra, şirket ve değişimin bir kısmı görünüyor, FİYAT ekranın dışında

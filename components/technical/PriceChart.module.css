@@ -111,12 +111,15 @@
 
 /* ---- Okuma katmanı (istemci) ---- */
 .scrub { position:absolute; inset:0; touch-action:pan-y; cursor:crosshair; }
+.scrub:focus-visible { outline:2px solid var(--line-focus); outline-offset:3px; }
 .scrubLine { position:absolute; top:0; bottom:0; width:0; border-left:1px solid var(--text-muted); pointer-events:none; }
 .scrubDot { position:absolute; width:8px; height:8px; margin:-4px 0 0 -4px; border-radius:999px; background:var(--text-strong); box-shadow:0 0 0 2px var(--premium-surface, var(--surface-solid)); pointer-events:none; }
-.scrubRead { position:absolute; top:6px; display:inline-flex; align-items:baseline; gap:8px; padding:3px 8px; border:1px solid var(--line); border-radius:8px; background:var(--surface-solid); font-size:13px; line-height:18px; color:var(--text-body); white-space:nowrap; pointer-events:none; }
+.scrubRead { position:absolute; top:6px; display:grid; gap:2px; padding:6px 9px; border:1px solid var(--line); border-radius:10px; background:var(--overlay-surface); font-size:13px; line-height:18px; color:var(--text-body); white-space:nowrap; pointer-events:none; }
+.scrubRead:empty { padding:0; border:0; }
+.average { display:flex; justify-content:space-between; gap:10px; }
 .scrubRead[data-side="end"] { right:6px; }
 .scrubRead[data-side="start"] { left:6px; }
-.scrubRead > b { font-weight:700; color:var(--text-strong); }
+.scrubRead > b { padding-bottom:2px; font-size:16px; font-weight:700; color:var(--text-strong); }
 
 /* Orta genişlik: mercek daralır ama bölgenin dört haneli aralığı
    ("1.255,35–1.271,10", 118 piksel) adın yanına sığar. */

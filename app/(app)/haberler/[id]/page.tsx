@@ -9,7 +9,7 @@ import { NewsExplainerCard } from "@/components/news/NewsInsight";
 import { explainable } from "@/lib/news-insights";
 import { insightsConfigured } from "@/lib/stock-insights";
 import { PageShare } from "@/components/article/PageShare";
-import { ArrowSquareOut, CaretLeft } from "@phosphor-icons/react/dist/ssr";
+import { ArrowRight, ArrowSquareOut, CaretLeft } from "@phosphor-icons/react/dist/ssr";
 import { ChangePill, DataStamp, LogoTile, Panel, PanelHeader, buttonClass } from "@/components/ui/primitives";
 import {
   getLatestNews,
@@ -213,7 +213,7 @@ export default async function NewsDetailPage(
         {useTr && (
           <p className="mt-2 text-tiny text-muted">
             {t.news.translated} ·{" "}
-            <span className="italic">{item.headline}</span>
+            <span className="italic" lang="en">{item.headline}</span>
           </p>
         )}
         {/* ŞİRKET ŞERİDİ (9 Ekim). Haberin kimin hakkında olduğu sayfanın
@@ -309,9 +309,10 @@ export default async function NewsDetailPage(
       <Suspense fallback={null}>
         <RelatedNews
           currentId={item.id}
-          symbols={item.symbols ?? []}
+          symbols={mentioned}
+          names={names}
           locale={locale}
-          title={t.news.related}
+          labels={t.news}
         />
       </Suspense>
     </article>
@@ -420,26 +421,29 @@ async function MentionChipsLive({
 }
 
 /**
- * Benzer haberler — önce ortak sembol taşıyanlar, kalan yer son haberlerle
- * dolar. Kısa özetli sayfaya bağlam kazandırır, okuyucuyu içeride tutar.
+ * Benzer haber için aynı şirket iki metinde de geçmeli. Sağlayıcının
+ * etiketi tek başına ortak konuyu kanıtlamaz. Eski düzende beşli liste
+ * ilgisiz son haberlerle doluyor, hepsi benzer haber diye okunuyordu.
+ * Eşleşme yoksa genel akış, kendi adıyla.
  */
 async function RelatedNews({
   currentId,
   symbols,
+  names,
   locale,
-  title,
+  labels,
 }: {
   currentId: string;
   symbols: string[];
-  locale: string;
-  title: string;
+  names: MentionNames;
+  locale: Locale;
+  labels: Dictionary["news"];
 }) {
   const pool = (await getLatestNews(24)).filter((n) => n.id !== currentId);
-  const related = pool.filter((n) =>
-    symbols.some((s) => n.symbols?.includes(s)),
-  );
-  const fill = pool.filter((n) => !related.includes(n));
-  const shown = [...related, ...fill].slice(0, 5);
+  const related = pool.filter((n) => symbols.some((symbol) =>
+    n.symbols?.includes(symbol) && headlineMentions(`${n.headline} ${n.summary ?? ""}`, symbol, names[symbol]?.name),
+  ));
+  const shown = (related.length ? related : pool).slice(0, 5);
 
   if (shown.length === 0) return null;
   /* LOGO (9 Ekim): satırlar yalnızca metindi ve beş başlık alt alta tek
@@ -456,7 +460,18 @@ async function RelatedNews({
 
   return (
     <Panel>
-      <PanelHeader title={title} />
+      <PanelHeader
+        title={related.length ? labels.related : labels.title}
+        action={
+          <Link
+            className="inline-flex min-h-11 items-center gap-1.5 text-small font-semibold text-primary-ink"
+            href={symbols.length === 1 ? `/haberler?sembol=${encodeURIComponent(symbols[0])}` : "/haberler"}
+          >
+            {symbols.length === 1 ? `${symbols[0]} · ${labels.all}` : labels.all}
+            <ArrowRight size={14} weight="bold" aria-hidden />
+          </Link>
+        }
+      />
       <ul className="divide-y divide-line-soft">
         {shown.map((n) => (
           <li key={n.id}>
@@ -471,18 +486,17 @@ async function RelatedNews({
                   {(n.source ?? "?").slice(0, 1).toLocaleUpperCase(locale === "tr" ? "tr-TR" : "en-US")}
                 </span>
               )}
-              <span className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1">
               <p className="line-clamp-2 text-sm font-semibold leading-snug text-strong">
                 <span lang={locale === "tr" && !n.headlineTr ? "en" : undefined}>
                   {locale === "tr" && n.headlineTr ? n.headlineTr : n.headline}
                 </span>
               </p>
-              <p className="mt-1 flex items-center gap-1.5 text-tiny text-muted">
-                {n.source && <span>{n.source}</span>}
-                <span aria-hidden>·</span>
-                <span>{titleCaseLabel(timeAgo(n.publishedAt, locale), locale)}</span>
+              <p className="mt-1 flex flex-wrap items-center gap-1.5 text-tiny text-muted">
+                {n.source && <><span>{n.source}</span><span aria-hidden>·</span></>}
+                <time dateTime={n.publishedAt.toISOString()}>{titleCaseLabel(timeAgo(n.publishedAt, locale), locale)}</time>
               </p>
-              </span>
+              </div>
             </Link>
           </li>
         ))}

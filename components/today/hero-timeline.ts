@@ -1,6 +1,9 @@
 import {
   AFTER_HOURS_MINUTES,
   SESSION_BOUNDS,
+  OVERNIGHT_FIRST_SESSION,
+  overnightOpenOf,
+  quotedCloseMinutes,
   etDateTimeToUtc,
   etParts,
   type MarketStatus,
@@ -35,10 +38,12 @@ import {
  * Saat aritmetiği `lib/market-hours.ts` yardımcılarıyla (ET günü + saat →
  * UTC); burada sabit fark yok.
  */
-export type RailSegmentKind = "night" | "pre" | "regular" | "after";
+// 23/5 sonrasında "night" yalnız işlem yapılmayan bekleme kesiti.
+// "overnight" işlem gören yedi saati, öteki seanslarla aynı ölçekte taşır.
+export type RailSegmentKind = "overnight" | "night" | "pre" | "regular" | "after";
 export type RailSegment = { kind: RailSegmentKind; from: number; to: number };
 /** Gece kesitinin adı — sayfa sözlükten etiketini seçer. */
-export type NightKind = "closed" | "weekend" | "holiday" | "overnight";
+export type NightKind = "closed" | "weekend" | "holiday" | "pause";
 
 export type HeroTimeline = {
   /** Sıralı, bitişik kesitler (unix saniye). */
@@ -77,7 +82,10 @@ function sessionOf(day: string, closeMinutes: number) {
   };
 }
 
-const bands = (s: ReturnType<typeof sessionOf>): RailSegment[] => [
+const bands = (s: ReturnType<typeof sessionOf>, day: string): RailSegment[] => [
+  ...(day >= OVERNIGHT_FIRST_SESSION
+    ? [{ kind: "overnight" as const, from: unix(overnightOpenOf(day)), to: s.pre }]
+    : []),
   { kind: "pre", from: s.pre, to: s.open },
   { kind: "regular", from: s.open, to: s.close },
   { kind: "after", from: s.close, to: s.end },
@@ -85,15 +93,13 @@ const bands = (s: ReturnType<typeof sessionOf>): RailSegment[] => [
 
 export function heroTimeline(status: MarketStatus, nowMs: number): HeroTimeline {
   const now = Math.floor(nowMs / 1000);
-  /* Anlatılan seans (bugün ya da son kapanan): `sessionDomain` ile aynı
-     kabul — seans günü takvim gününden geride kaldıysa olağan kapanış. */
-  const lastClose =
-    status.sessionDate === status.etDate ? status.closeMinutes : SESSION_BOUNDS.regularClose;
-  const current = sessionOf(status.sessionDate, lastClose);
+  /* Anlatılan seans (bugün ya da son kapanan). sessionDomain ile aynı
+     kapanışı kullan. Olağan 16:00 varsayımı yarım günü uzatıyordu. */
+  const current = sessionOf(status.sessionDate, quotedCloseMinutes(status));
 
   if (status.session === "pre-market" || status.session === "regular") {
     return {
-      segments: bands(current),
+      segments: bands(current, status.sessionDate),
       nightShare: 0,
       nightKind: null,
       openAt: current.open,
@@ -121,24 +127,25 @@ export function heroTimeline(status: MarketStatus, nowMs: number): HeroTimeline 
      kapalıyken: kapanış sonrasında "şimdi" akşam bandının içinde ve alt
      sınır geceyi o banda bindiriyordu (kesitler üst üste, ölçüldü). */
   const nightFrom = status.session === "after-hours" ? current.end : Math.min(current.end, now);
-  segments.push({ kind: "night", from: nightFrom, to: next.pre }, ...bands(next));
-
-  const wait = next.pre - nightFrom;
-  const nightKind: NightKind = status.overnightOpen
-    ? "overnight"
-    : status.holiday && !status.tradingToday
-      ? "holiday"
-      : status.isWeekend
-        ? "weekend"
-        : wait > LONG_WAIT_SECONDS
-          ? openParts.weekday === 1
-            ? "weekend"
-            : "holiday"
-          : "closed";
+  const upcoming = bands(next, nextDay);
+  const start = upcoming[0]!.from;
+  // Gece açıldığında hafta sonunun taralı alanı silinir. Ön seansa
+  // geçerken eksen ve im artık yer değiştirmez. Günlük ara tam bir saat
+  // ölçeğinde, yalnız uzun bekleme sabit payda görülür.
+  const wait = status.overnightOpen ? 0 : Math.max(0, start - nightFrom);
+  const pause = wait > 0 && wait <= 3600;
+  if (wait) segments.push({ kind: "night", from: nightFrom, to: start });
+  segments.push(...upcoming);
+  const nightKind: NightKind | null = !wait ? null
+    : pause ? "pause"
+    : status.holiday && !status.tradingToday ? "holiday"
+    : status.isWeekend ? "weekend"
+    : wait > LONG_WAIT_SECONDS ? openParts.weekday === 1 ? "weekend" : "holiday"
+    : "closed";
 
   return {
     segments,
-    nightShare: NIGHT_SHARE,
+    nightShare: !wait ? 0 : pause ? wait / (next.end - segments[0]!.from) : NIGHT_SHARE,
     nightKind,
     openAt: next.open,
     closeAt: next.close,

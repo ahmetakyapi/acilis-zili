@@ -39,7 +39,7 @@
 
 :root,
 :root[data-theme="light"] {
-  --page-bg: #f7f9fb;
+  --page-bg: #f2f6fb;
   --surface: rgb(16 32 52 / 0.028);
   --surface-elevated: rgb(16 32 52 / 0.07);
   /* Kart dolgusu gündüzde solid beyaz — saydamlık zeminde kayboluyor. */
@@ -52,15 +52,18 @@
   --surface-sunken: rgb(16 32 52 / 0.045);
 
   --text-strong: #101c2b;
-  --text-body: #54677c;
+  /* Açıklama ile künye aynı tondaydı. Gövde bir basamak koyulaşır,
+     başlık ile uzun okuma metni kendi tonlarını korur. İki temanın
+     ölçümü ve yön zeminleri tests/theme-contrast.test.ts içinde. */
+  --text-body: #3a5067;
   --text-soft: #54677c;
   /* #75879a idi ve sayfa zemininde 3,50:1, yükseltilmiş yüzeyde 3,06:1
      veriyordu — WCAG AA'nın 4,5 eşiğinin altında. Bu token 10-13px metinlerde
      kullanılıyor (`.plate` künyeleri, veri damgaları, mobil alt çubuğun pasif
      sekmeleri, tablo başlıkları); hiçbiri "büyük metin" istisnasına girmiyor.
-     Yeni değer iki zeminde de geçiyor: 5,28 ve 4,62. Koyu tema zaten 5,94'tü,
+     Önceki düzeltme (#586a7c) iki zeminde de geçiyordu: 5,28 ve 4,62. Koyu tema zaten 5,94'tü,
      dokunulmadı. */
-  --text-muted: #586a7c;
+  --text-muted: #52667a;
   /* UZUN OKUMA MÜREKKEBİ — yalnızca mercek ve rehber gövdesi (ArticleEditorial).
      Gövde `--text-body` ile basılıyordu: #54677c sayfa zemininde 5,51:1.
      AA'yı geçiyor ama 18 piksellik, sayfalarca süren bir metinde gri ve
@@ -71,7 +74,7 @@
   --text-prose: #2a3a4d;
 
   /* Etkileşim / seçili / link. Açık zeminde bir basamak koyu. */
-  --primary: #0d74c4;
+  --primary: #0b69b8;
   --primary-hover: #0a5a9a;
   --primary-deep: #0a5a9a;
   --primary-soft: #3a93d6;
@@ -79,14 +82,14 @@
   --primary-wash: rgb(13 116 196 / 0.1);
   --primary-tint: rgb(13 116 196 / 0.045);
   /* WASH ÜZERİNE BASILAN METİN — bir basamak daha koyu.
-     `--primary` doğrudan `--primary-wash` üzerine yazıldığında AÇIK TEMADA
+     İlk mavi (#0d74c4) doğrudan `--primary-wash` üzerine yazıldığında AÇIK TEMADA
      kontrast 4,14:1 (sayfa zemini) ve 4,25:1 (yüzey) ölçülüyor; AA normal
      metin eşiği 4,5. Rozetler, seçili filtre çipleri ve sayaçlar hep bu
      ikiliyi kullanıyor ve bazılarında seçili olmayı anlatan TEK şey o renk.
      Ton aynı (206°), yalnızca parlaklık %4 düşük: 4,86:1 (sayfa) ve
      5,00:1 (yüzey). Koyu temada `--primary` zaten 6,91:1 veriyor, orada
      değişen bir şey yok. */
-  --primary-ink: #0c69b1;
+  --primary-ink: #095eaa;
   /* Accent üzerine basılan metin. */
   --on-primary: #ffffff;
 
@@ -99,7 +102,7 @@
   --up-wash: rgb(12 115 80 / 0.12);
   --down: #c01a3d;
   --down-wash: rgb(192 26 61 / 0.1);
-  --flat: #586a7c;
+  --flat: var(--text-muted);
 
   /* Gün Şeridinin ekseni ve bağ çizgileri.
      Eksen `surface-elevated` ile çiziliyordu ve koyu temada bu, panelden
@@ -167,7 +170,7 @@
   --impact-low: #aab6c4;
 
   /* Sticky chrome */
-  --chrome: #f7f9fb;
+  --chrome: #f2f6fb;
   --chrome-border: rgb(16 32 52 / 0.1);
 
   /* Katman üstü — yalnızca ⌘K paleti ve diyaloglar. Saydam yüzey burada
@@ -252,7 +255,7 @@
      harfin son pikseline denk gelince kelime sonu sönük görünüyordu. */
   --display-stop-1: #0a2140;
   --display-stop-2: #0e4a8f;
-  --display-stop-3: #2493dd;
+  --display-stop-3: #167ac6;
   --display-gradient: linear-gradient(
     112deg,
     var(--display-stop-1) 0%,
@@ -350,10 +353,10 @@
   --surface-sunken: rgb(0 0 0 / 0.26);
 
   --text-strong: #e4ecf4;
-  --text-body: #98abbd;
+  --text-body: #afc1d4;
   --text-soft: #98abbd;
   /* 11px'de AA — daha soluk yapma. */
-  --text-muted: #8598aa;
+  --text-muted: #92a6bb;
   /* Uzun okuma mürekkebi: gövde tonu (#94a7ba) #070d16 zeminde 7,88:1,
      bu ton 11,19:1 — açık temadaki #2a3a4d'nin (10,99:1) karşılığı. */
   --text-prose: #b9c7d5;
@@ -1345,6 +1348,13 @@
      götürmeyen bir kutu, tıklanabilir olduğunu yalan yere söylüyordu
      (imleci izleyen spot ışığı ve modüllerdeki kaldırma efektleri bu
      yüzden kalktı). Kaldırma ve gölge yok; basma geri bildirimi aşağıda. */
+  .button-primary {
+    background-image: linear-gradient(120deg, color-mix(in srgb, var(--primary-hover) 45%, transparent), transparent 70%);
+  }
+  .panel-hover:focus-visible {
+    border-color: var(--line-focus);
+    background: var(--primary-tint);
+  }
   @media (hover: hover) {
     .panel-hover:hover {
       border-color: var(--primary-faint);
@@ -1894,6 +1904,8 @@ html.theme-switching::view-transition-new(root) {
   *,
   *::before,
   *::after {
+    animation-delay: 0ms !important;
+    transition-delay: 0ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -1963,15 +1975,15 @@ html.theme-switching::view-transition-new(root) {
   from { transform: scale(0); }
 }
 .spark-line {
-  animation: spark-draw 0.85s var(--ease-brand) both;
+  animation: spark-draw var(--draw) var(--ease-brand) both;
 }
 .spark-area {
-  animation: fade-in-soft 0.45s var(--ease-brand) 0.55s both;
+  animation: fade-in-soft 360ms var(--ease-brand) 340ms both;
 }
 .spark-dot {
   transform-box: fill-box;
   transform-origin: center;
-  animation: dot-in 0.3s var(--ease-brand) 0.7s backwards;
+  animation: dot-in var(--mark) var(--ease-brand) 500ms backwards;
 }
 
 /* ÇUBUK DOLUYOR. Neden: oran "dolar", göz büyüklüğü yüzdeden değil
@@ -1983,7 +1995,7 @@ html.theme-switching::view-transition-new(root) {
 }
 .bar-fill {
   transform-origin: left center;
-  animation: bar-fill 0.7s var(--ease-brand) both;
+  animation: bar-fill var(--draw) var(--ease-brand) both;
 }
 
 /* PUAN HALKASI ÇİZİLİYOR. Sparkline ile aynı mantık, daire üzerinde:
@@ -1992,7 +2004,7 @@ html.theme-switching::view-transition-new(root) {
   from { stroke-dashoffset: var(--ring-circumference); }
 }
 .ring-fill {
-  animation: ring-draw 0.9s var(--ease-brand) both;
+  animation: ring-draw var(--draw) var(--ease-brand) both;
 }
 
 /* ÇİZİM KAPISI (10 Kasım). `data-draw` taşıyan öğe ekranın altındayken
@@ -2363,6 +2375,16 @@ html[data-privacy][lang="en"] [data-money]::after { content:"\2022\2022\2022\202
    fully painted at their true proportional width. */
 .oku-bar { transform-origin:left center; }
 
+/* Kronolojide tarih ve metin sabittir. Yalnızca iki olayı bağlayan
+   eksen DrawGate ile görünürken çizilir, son olayda devam çizgisi yok. */
+@media (prefers-reduced-motion: no-preference) {
+  .oku-timeline > span:nth-child(2) {
+    transform-origin: center top;
+    animation: timeline-join var(--draw) var(--ease-brand) backwards;
+  }
+}
+@keyframes timeline-join { from { transform: scaleY(0); } }
+
 @media (prefers-reduced-motion: reduce) {
   .oku-blok, .oku-bar { animation: none; }
   .panel { animation: none; }
@@ -2683,7 +2705,8 @@ header.page-masthead[data-has-aside="true"] > [data-masthead-aside] { grid-area:
    Tek kalan üst satır panel editörünün DÖNÜŞ BAĞLANTISI (`.page-backlink`,
    admin/editor-parts.tsx): künye değil, gezinme. */
 .page-heading-copy.page-heading-copy > .page-backlink { display:flex; align-items:center; gap:8px; margin:0 0 8px; min-height:20px; font-size:15px; line-height:20px; font-weight:600; letter-spacing:0; color:var(--primary-ink); }
-.page-heading-copy.page-heading-copy h1 { margin:0; font-size:var(--heading-page); line-height:1.12; letter-spacing:-.045em; font-weight:600; max-width:none; }
+.page-heading-copy > p:not(.page-backlink) { text-wrap:pretty; overflow-wrap:anywhere; }
+.page-heading-copy.page-heading-copy h1 { text-wrap:balance; overflow-wrap:anywhere; margin:0; font-size:var(--heading-page); line-height:1.12; letter-spacing:-.045em; font-weight:600; max-width:none; }
 .page-heading-copy.page-heading-copy > p:not(.page-backlink),
 .page-masthead.page-masthead > p { margin:10px 0 0; max-width:64ch; font-size:15px; line-height:1.65; color:var(--text-body); }
 .page-masthead.page-masthead > p { margin-top:0; }

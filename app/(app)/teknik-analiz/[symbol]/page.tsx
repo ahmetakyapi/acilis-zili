@@ -35,11 +35,13 @@ import { absoluteUrl, pageAlternates } from "@/lib/site";
 import {
   TECHNICAL_SYMBOLS,
   isTechnicalSymbol,
+  sessionQuote,
   nextEdition,
   technicalHref,
 } from "@/lib/technical";
 import { getTechnicalBoard, getTechnicalDetail } from "@/lib/technical-data";
 import { isSessionTrade } from "@/lib/market-hours";
+import { datedPrice, feedNotice } from "@/components/stock/quote-session";
 import {
   cn,
   formatEtDateCompact,
@@ -109,6 +111,7 @@ export default async function TechnicalDetailPage(props: PageProps<"/teknik-anal
 
   const { locale, t } = await getI18n();
   const status = await getStatus();
+  const notice = feedNotice(status, locale, t);
   /* Kotasyon listenin TAMAMIYLA isteniyor, tek sembolle değil: istek içi
      önbellek anahtarı sıralanmış sembol dizesi (bkz. `getQuotes`) ve liste
      sayfasıyla aynı anahtar aynı sayıyı verir. */
@@ -149,7 +152,9 @@ export default async function TechnicalDetailPage(props: PageProps<"/teknik-anal
     name: meta[other]?.name ?? null,
     logoUrl: meta[other]?.logoUrl ?? null,
     verdict: stanceOf.get(other) ?? null,
-    changePct: (quotes.ok ? quotes.data[other]?.changePct : null) ?? null,
+    changePct: quotes.ok && !quotes.stale && !status.overnightOpen
+      ? sessionQuote(quotes.data[other] ?? null, status)?.changePct ?? null
+      : null,
   }));
 
   const moreCards = { quotes: quotes.ok ? quotes.data : null, stale: quotes.ok && Boolean(quotes.stale), names: meta, status };
@@ -196,7 +201,7 @@ export default async function TechnicalDetailPage(props: PageProps<"/teknik-anal
   const hasEnglish = row.copy.en !== null && row.copy.en !== undefined;
   const copy = locale === "en" ? (row.copy.en ?? row.copy.tr) : row.copy.tr;
   const copyLang = locale === "en" && !hasEnglish ? "tr" : locale;
-  const quote = quotes.ok ? (quotes.data[symbol] ?? null) : null;
+  const quote = quotes.ok ? sessionQuote(quotes.data[symbol] ?? null, status) : null;
   const price = quote?.price ?? row.snapshot.price;
   const changePct = quote ? quote.changePct : row.snapshot.changePct;
   /* ETİKET TEK YERDE: kapak ve harita aynı adı kullanıyor. Kotasyon yoksa
@@ -219,7 +224,7 @@ export default async function TechnicalDetailPage(props: PageProps<"/teknik-anal
     ? t.technical.atAnalysis
     : live
       ? t.technical.currentPrice
-      : t.market.lastPrice;
+      : datedPrice(quote, status, locale, t.market.lastPrice);
   const priceBadge = live ? (quote?.realtime ? t.technical.nowRealtime : t.technical.now) : null;
   const next = nextEdition(new Date(), holidays);
   const sectionItems = [
@@ -289,6 +294,7 @@ export default async function TechnicalDetailPage(props: PageProps<"/teknik-anal
         </span>
       </div>
 
+      {notice && <p className="text-small text-muted">{notice}</p>}
       <TechnicalCover
         symbol={symbol}
         company={company}
@@ -498,7 +504,7 @@ export default async function TechnicalDetailPage(props: PageProps<"/teknik-anal
             <h2 className={`${sections.sectionTitle} ${sections.sectionLead}`}>{t.technical.indicators}</h2>
             {row.snapshot.lastSession && (
               <span className={styles.blockNote}>
-                {(live && quote?.realtime ? t.technical.snapshotNoteRealtime : t.technical.snapshotNote).replace("{date}", formatEtDateCompact(row.snapshot.lastSession, locale))}
+                {(!live ? t.technical.snapshotNoteClosed : quote?.realtime ? t.technical.snapshotNoteRealtime : t.technical.snapshotNote).replace("{date}", formatEtDateCompact(row.snapshot.lastSession, locale))}
               </span>
             )}
           </div>

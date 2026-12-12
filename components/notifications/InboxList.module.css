@@ -16,37 +16,41 @@
 }
 
 /* ------------------------------------------------------------ Süzgeç rayı */
-/* Ray `--shadow-well`, içindeki hap `--shadow-raised` (gölge merdiveni).
-   Telefonda yatay kayabilir (çip şeridi; tablo değil). */
+/* Önceki hap rayı 360'ta kayıyor ve maskesi en sağdaki seçeneğin
+   sayısını örtüyordu. Eşit genişlikli alanlar kutunun içindeki gerçek
+   payı aynı ölçekte gösterir. Başlığın alt satırı iki sıraya açılabilir. */
 .rail {
-  display:flex; gap:2px; width:max-content; max-width:100%;
-  padding:3px; border-radius:999px;
-  background:var(--surface-sunken); box-shadow:var(--shadow-well);
-  overflow-x:auto; scrollbar-width:none;
+  display:grid; width:100%; max-width:720px; gap:6px;
+  grid-auto-flow:column; grid-auto-columns:minmax(0,1fr);
 }
-.rail::-webkit-scrollbar { display:none; }
 .railButton {
-  position:relative; display:inline-flex; align-items:center; gap:7px; flex-shrink:0;
-  min-height:34px; padding:0 14px; border-radius:999px;
-  font-size:14px; font-weight:600; line-height:1; color:var(--text-body);
-  transition:color 180ms var(--ease-brand);
+  position:relative; display:grid; min-width:0; padding:12px 14px;
+  grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:10px 6px;
+  border-radius:var(--radius-md); text-align:left;
+  background:var(--surface-sunken); color:var(--text-body);
+  font-size:var(--text-small); font-weight:600; line-height:1.2;
 }
 .railButton:hover { color:var(--text-strong); }
-.railButton:active { scale:.97; }
 .railActive, .railActive:hover { color:var(--on-primary); }
-.railPill { position:absolute; inset:0; border-radius:inherit; background:var(--primary); box-shadow:var(--shadow-raised); }
-.railLabel, .railCount { position:relative; }
-.railCount { font-size:13px; font-weight:700; color:var(--text-muted); }
-.railActive .railCount { color:inherit; opacity:.8; }
-/* Telefonda ray kart genişliğinde, seçenekler artanı paylaşır. Dört seçenek
-   390'a sığar (ölçüldü: 14 piksel dolguyla 23 piksel taşıyordu, 8 ile
-   sığıyor); 360'ta sığmaz, ray kayar ve sağ ucu solarak bunu söyler. */
-@media (max-width:480px) {
-  .rail { width:100%; }
-  .railButton { flex:1 0 auto; justify-content:center; min-height:44px; padding:0 8px; gap:5px; }
+.railPill { position:absolute; inset:0; border-radius:inherit; background:var(--primary); }
+.railLabel, .railCount { position:relative; overflow-wrap:anywhere; }
+.railCount { font-size:var(--text-read); font-weight:700; }
+.share { grid-column:1/-1; --lane-tone:var(--line-strong); --bar-tone:var(--primary); }
+.railActive .share {
+  --lane-tone:color-mix(in oklab,var(--on-primary) 25%,transparent);
+  --bar-tone:var(--on-primary);
 }
-@media (max-width:379px) {
-  .rail { mask-image:linear-gradient(to right, #000 calc(100% - 28px), transparent); }
+@media (max-width:639px) {
+  .rail { grid-auto-flow:row; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .rail:not(:has(> :nth-child(4))) { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .railButton { padding:10px; }
+}
+@media (max-width:420px) {
+  .rail:not(:has(> :nth-child(4))) .railButton { grid-template-columns:1fr; gap:4px; }
+  .rail:not(:has(> :nth-child(4))) .share { margin-top:4px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .railButton { transition:color 180ms var(--ease-brand); }
 }
 
 /* Süzme: kap `data-filter`, satır ve gün bölümü `data-group` (InboxFilter.tsx). */
@@ -58,14 +62,20 @@
 /* BANT DEĞİL KÜNYE: tam genişlik gri bant ve sağında yalnız "1" vardı.
    Başlık gün adı + sönük tarih; gruplar arası saç teli. */
 .list { padding-bottom:6px; }
-.day + .day { border-top:1px solid var(--line-soft); }
-/* Süzgeç önceki bölümü gizleyince görünen ilk bölüm çizgisiz başlamıyor;
-   bunun bedeli bir saç teli, `:has()` yazmaktan ucuz (kökte :has yok). */
+.day { min-width:0; }
+
+/* Önceki bölüm gizlense de ayraç daima görünen günün başlığını izler. */
 .dayHead {
   display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 8px;
   padding:18px 20px 4px; margin:0;
   font-size:14px; font-weight:700; line-height:1.3; color:var(--text-strong);
 }
+/* Gün başındaki açık halka ile yeni satırın dolu noktası ayrışır. */
+.dayHead::before {
+  content:""; width:9px; height:9px; border-radius:50%;
+  border:2px solid var(--primary); background:var(--premium-surface);
+}
+.dayHead::after { content:""; flex:1; height:1px; background:var(--line-soft); }
 .dayDate { font-size:13px; font-weight:400; color:var(--text-muted); }
 .rows { margin:0; padding:0; list-style:none; }
 .rows > li + li > .row::before {
@@ -82,7 +92,10 @@
   transition:background-color 180ms var(--ease-brand);
 }
 .row:hover { background-color:var(--primary-tint); }
-.row:active { scale:.992; }
+@media (prefers-reduced-motion:no-preference) {
+  .row:active { scale:.992; }
+}
+.row[data-new] .head { font-weight:700; }
 .row:focus-visible { outline-offset:-2px; }
 
 /* Okunmamış: sol kenarda 6 piksellik nokta, logonun dikey ortasında. */
@@ -183,4 +196,9 @@
   .rows > li + li > .row::before { left:64px; }
   .channels { padding-inline:calc(var(--panel-inset, 17px) - 1px); }
   .channelFoot { padding-inline:calc(var(--panel-inset, 17px) - 1px); }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .row, .caret, .settingsLink, .settingsLink svg { transition:none; }
+  .row:hover .caret, .settingsLink:hover svg { translate:none; }
 }

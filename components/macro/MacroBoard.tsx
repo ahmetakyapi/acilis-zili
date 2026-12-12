@@ -161,7 +161,10 @@ export function MacroSelection({ board, labels, children }: {
     setSwitched((current) => (current[group] ? current : { ...current, [group]: true }));
   }, []);
   const jump = useCallback((group: MacroGroupKey) => {
-    document.getElementById(anchorOf(group))?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+    /* Klavyede sıradaki Tab da gidilen bölümden devam etsin. */
+    const target = document.getElementById(anchorOf(group));
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ behavior: reduced ? "instant" : "smooth", block: "start" });
   }, [reduced]);
   const value = useMemo(
     () => ({ board, labels, selected, switched, select, jump }),
@@ -575,7 +578,7 @@ function tickDigits(ticks: number[], digits: number) {
  * 44 piksellik dokunma hedefi isteseydi dizin üç kat uzardı.
  */
 export function MacroSummary({ empty }: { empty: ReactNode }) {
-  const { board, labels, jump } = useSelection();
+  const { board, labels, jump, select } = useSelection();
   const { series, gauges } = use(board);
   if (series.length === 0) return <>{empty}</>;
   const groups = MACRO_GROUPS.filter((group) => series.some((item) => item.group === group.key));
@@ -584,7 +587,14 @@ export function MacroSummary({ empty }: { empty: ReactNode }) {
     {/* DÖRT ÖLÇÜ (31 Ekim): dizinin üstünde, veriden kurulmuş çizimler
         ve kısa cümleler (page.tsx → gaugesOf). 25 Ekim'de burada tek bir
         kalın cümle ve altında dönem künyesi vardı. */}
-    <MacroGauges title={labels.glance} gauges={gauges} />
+    <MacroGauges
+      title={labels.glance}
+      gauges={gauges}
+      onOpen={(group, id) => {
+        select(group, id);
+        jump(group);
+      }}
+    />
     <nav className={styles.index} aria-labelledby="makro-dizin">
       <h2 id="makro-dizin" className={styles.indexTitle}>{labels.all}</h2>
       <ol className={styles.indexGrid} data-count={groups.length}>
@@ -634,7 +644,7 @@ export function MacroSections({ fomc }: { fomc: ReactNode }) {
   return (
     <div className={styles.sections}>
       {groups.map((group) => (
-        <section key={group.key} id={group.anchor} className={styles.section} aria-labelledby={`${group.anchor}-baslik`}>
+        <section key={group.key} id={group.anchor} tabIndex={-1} className={styles.section} aria-labelledby={`${group.anchor}-baslik`}>
           <h2 id={`${group.anchor}-baslik`} className={styles.sectionTitle}>{labels.groups[group.key]}</h2>
           <MacroStage
             group={group.key}
@@ -654,5 +664,8 @@ export function MacroSections({ fomc }: { fomc: ReactNode }) {
  */
 function isAlert(series: BoardSeries) {
   if (!series.threshold) return false;
-  return series.threshold.alertWhen === "below" ? series.latest < series.threshold.value : series.latest >= series.threshold.value;
+  /* Sahm eşiği dahil, enflasyon hedefinde ise uyarı yok. */
+  if (series.threshold.alertWhen === "below") return series.latest < series.threshold.value;
+  if (series.id === "SAHMREALTIME") return series.latest >= series.threshold.value;
+  return series.latest > series.threshold.value;
 }

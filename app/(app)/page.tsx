@@ -12,6 +12,8 @@ import { BellLedger } from "@/components/today/BellLedger";
 import { SessionRefresh } from "@/components/today/SessionRefresh";
 import { LiveClock } from "@/components/today/LiveClock";
 import { SessionRail } from "@/components/today/SessionRail";
+import { phaseCaption } from "@/components/today/phase-caption";
+import { LocaleLink } from "@/components/layout/LocaleLink";
 import { heroTimeline } from "@/components/today/hero-timeline";
 import { Panel, PanelHeader, PanelLink, Skeleton, PanelSkeleton } from "@/components/ui/primitives";
 import { getStatus } from "@/lib/data";
@@ -97,7 +99,8 @@ export default async function TodayPage() {
      beklenmiyor; panelin kendi `auth()` çağrısıyla aynı sonuç. */
   const signedIn = Boolean(session?.user?.id);
 
-  const sessionLabel: Record<string, string> = {
+  const phase = phaseCaption(status, t, locale);
+  const sessionLabel = {
     regular: t.market.open,
     "pre-market": t.market.preMarket,
     "after-hours": t.market.afterHours,
@@ -109,9 +112,9 @@ export default async function TodayPage() {
     /* 23x5 gece seansı (7 Aralık 2026'dan, 21:00–04:00 ET) — `session`
        bu aşamada "closed" kalıyor ama borsa açık; rozet bunu söylüyor.
        Pazar 21:00 hafta sonu sayılıyor, o yüzden önce bu soruluyor. */
-    closed: status.overnightOpen
-      ? t.market.overnight
-      : status.holiday && !status.tradingToday
+    overnight: t.market.overnight,
+    pause: t.market.pause,
+    closed: status.holiday && !status.tradingToday
         ? t.market.holiday
         : status.isWeekend
           ? t.market.weekend
@@ -162,7 +165,7 @@ export default async function TodayPage() {
         closed: t.market.closed,
         weekend: t.market.weekend,
         holiday: t.market.holiday,
-        overnight: t.market.overnight,
+        pause: t.market.pauseShort,
       }[timeline.nightKind]
     : undefined;
   const flowHeadingOf = (title: string, note: string) => (
@@ -293,7 +296,17 @@ export default async function TodayPage() {
                   altındaki karo geri sayımı aşağı itiyor ve kahramanın tek
                   okumasıyla yarışıyordu; son seans artık kahramanın hemen
                   altında kendi şeridinde (`SkylineStrip`). */}
-              <div className={styles.heroSession} data-state={sessionState}><span aria-hidden="true" />{sessionLabel[status.session]}</div>
+              <LocaleLink className={styles.phaseLink} href="/abd-borsasi-saatleri" prefetch={false}>
+                <span className={styles.heroSession} data-state={sessionState}>
+                  <span aria-hidden="true" />{sessionLabel[phase.kind]}
+                </span>
+                <span key={phase.kind} className={styles.phaseNext}>
+                  <span aria-hidden>→</span>
+                  <span className="sr-only">{t.market.nextPhase}</span>
+                  {phase.label}
+                  <time className="numeral" dateTime={phase.at.toISOString()}>{phase.time}</time>
+                </span>
+              </LocaleLink>
               {/* Zil bir düğme: tıklanınca çalıyor ("Zili Çal", 14 Ekim) —
                   gerekçe HeroBell.tsx. Açılış sahnesi yine seanstan. */}
               <HeroBell scene={heroScene} label={t.today.ringBell} className={styles.heroBell} />
@@ -332,13 +345,13 @@ export default async function TodayPage() {
                 closeAt={timeline.closeAt}
                 sessionStart={timeline.sessionStart}
                 day={timeline.day}
-                live={status.session !== "closed"}
+                live={phase.kind !== "closed" && phase.kind !== "pause"}
                 target={timeline.target}
                 initialNowMs={nowMs}
                 zone={readerZone}
                 labels={{
                   name: t.dayRail.marketHours,
-                  bands: { pre: t.chart.sessionPre, regular: t.chart.sessionRegular, after: t.chart.sessionAfter },
+                  bands: { overnight: t.market.nightShort, pre: t.chart.sessionPre, regular: t.chart.sessionRegular, after: t.chart.sessionAfter },
                   night: nightName,
                   open: `${t.dayRail.openShort} ${railTime(timeline.openAt)}`,
                   close: `${t.dayRail.closeShort} ${railTime(timeline.closeAt)}`,
@@ -346,7 +359,7 @@ export default async function TodayPage() {
                   start: timeline.nightShare > 0
                     ? `${weekdayShort.format(new Date(railFirst * 1000))} ${railTime(railFirst)}`
                     : railTime(railFirst),
-                  boundary: timeline.nightShare > 0 ? railTime(timeline.sessionStart) : undefined,
+                  boundary: railTime(timeline.sessionStart),
                   end: `${railTime(railLast)} ${tags.primary}`,
                 }}
               />
@@ -367,7 +380,7 @@ export default async function TodayPage() {
             <Suspense
               fallback={
                 <>
-                  <div className={styles.indexHeading}>{indexHeading}<span>{t.today.experienceIndexNote}</span></div>
+                  <div className={styles.indexHeading}><div>{indexHeading}<span>{t.today.experienceIndexNote}</span></div></div>
                   <IndexSkeleton />
                 </>
               }

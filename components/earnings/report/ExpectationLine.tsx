@@ -34,15 +34,20 @@ export function ExpectationLine({
       <span
         aria-hidden
         className={styles.expectationTrack}
+        data-draw
         style={
           {
             "--e": `${reading.expectedAt * 100}%`,
             "--a": `${reading.actualAt * 100}%`,
-            "--from": reading.actualAt >= reading.expectedAt ? "left" : "right",
           } as CSSProperties
         }
       >
-        <span className={styles.expectationBand} style={{ left: `${left}%`, width: `${width}%` }} />
+        <span
+          className="value-bar bar-fill"
+          data-end={reading.actualAt < reading.expectedAt ? "start" : "end"}
+          data-tone={reading.outcome === "inline" ? "flat" : reading.outcome === "miss" ? "down" : "up"}
+          style={{ left: `${left}%`, width: `${width}%` }}
+        />
         <span className={styles.expectationNotch} />
         <span className={styles.expectationDot} />
       </span>
