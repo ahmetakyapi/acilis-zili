@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
@@ -233,6 +234,7 @@ export function LeadStory({
               {t.stories.readStory}
               <ArrowRight weight="bold" size={14} aria-hidden />
             </span>
+            <Image className={styles.skyline} src="/art/mercek-manhattan.webp" alt="" width={860} height={257} unoptimized />
           </div>
         </div>
 

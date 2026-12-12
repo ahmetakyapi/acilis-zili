@@ -222,7 +222,7 @@ export function StoryCast({
   dense?: boolean;
   locale: Locale;
 }) {
-  const shown = cast.slice(0, 3);
+  const shown = cast.slice(0, 4);
   if (shown.length === 0) return null;
   const rest = total - shown.length;
   /* ORTAK KAPANIŞ GÜNÜ, KAPANIŞI OLANLAR ARASINDA (10 Kasım 2026). Koşul

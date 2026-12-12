@@ -314,6 +314,15 @@ function Counts({ card, live, t }: { card: ThemeCard; live: boolean; t: Dictiona
   );
 }
 
+/** Üye sırası fiyat değişimine göre. Son sırayı doldurmak için logo
+ * taşımak sıralamayı bozardı. Gerekli satır sayısını koruyup kalanları
+ * ilk satırlara birer tane dağıt. Örneğin 21 üye 11+10, 14 üye 7+7. */
+function rowSize(total: number, index: number, capacity: number) {
+  const rows = Math.ceil(total / capacity);
+  const base = Math.floor(total / rows);
+  return index < (total % rows) * (base + 1) ? base + 1 : base;
+}
+
 function HeroCard({ ctx, entry, role }: { ctx: CardCtx; entry: Entry; role: "lead" | "lag" }) {
   const { card, rank } = entry;
   const { locale, t } = ctx;
@@ -358,7 +367,7 @@ function HeroCard({ ctx, entry, role }: { ctx: CardCtx; entry: Entry; role: "lea
         <Counts card={card} live={live} t={t} />
       </span>
       <AxisBar median={median} length={length} hero />
-      <span className={styles.mosaic} data-size={size} role="img" aria-label={spreadLabel(card, live, t)}>
+      <span className={styles.mosaic} data-size={size} data-balanced={tiles.length > 0 || undefined} role="img" aria-label={spreadLabel(card, live, t)}>
         {tiles.length === 0
           ? Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className={styles.tileGhost} />)
           : tiles.map((tile, k) => {
@@ -370,7 +379,15 @@ function HeroCard({ ctx, entry, role }: { ctx: CardCtx; entry: Entry; role: "lea
                   data-tone={heat?.tone ?? "none"}
                   data-level={heat?.level}
                   data-tip={tile.change === null ? tile.symbol : `${tile.symbol} ${pct(tile.change)}`}
-                  style={{ "--k": Math.round((k / Math.max(tiles.length - 1, 1)) * HEAT_STAGGER) } as CSSProperties}
+                  style={{
+                    "--k": Math.round((k / Math.max(tiles.length - 1, 1)) * HEAT_STAGGER),
+                    "--n4": rowSize(tiles.length, k, 4),
+                    "--n5": rowSize(tiles.length, k, 5),
+                    "--n6": rowSize(tiles.length, k, 6),
+                    "--n7": rowSize(tiles.length, k, 7),
+                    "--n9": rowSize(tiles.length, k, 9),
+                    "--n11": rowSize(tiles.length, k, 11),
+                  } as CSSProperties}
                 >
                   <LogoTile symbol={tile.symbol} logoUrl={tile.logoUrl} size="md" className={styles.tileLogo} />
                   {size === "l" && tile.change !== null && <span className={cn("numeral", styles.tilePct)}>{pct(tile.change)}</span>}

@@ -159,7 +159,8 @@
 .column[data-group="learn"] { --group:var(--chart-c); }
 .column + .column { padding-left:10px; border-left:1px solid var(--line-soft); }
 .head, .row { display:grid; align-items:center; grid-template-columns:28px minmax(0,1fr); gap:8px; padding:6px 8px; }
-.head { margin:0 0 4px; color:var(--text-strong); font-weight:700; font-size:15px; line-height:1.2; }
+.head::after { content:""; position:absolute; inset:auto 8px 0; height:1px; background:linear-gradient(90deg,var(--group) 28px,var(--line) 28px); }
+.head { position:relative; padding-bottom:10px; margin:0 0 4px; color:var(--text-strong); font-weight:700; font-size:15px; line-height:1.2; }
 .swatch { width:28px; height:28px; border-radius:9px; color:var(--group); background:color-mix(in srgb,var(--group) 12%,transparent); }
 .swatch svg { width:16px; height:16px; }
 .row { min-height:44px; border-radius:10px; }

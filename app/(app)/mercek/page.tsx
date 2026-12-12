@@ -382,7 +382,7 @@ async function StoryBoard({
      dört sembolü ve diğer yazıların birincil sembolü için bar çekiliyor. */
   const curveSymbols = [
     ...new Set([
-      ...(lead?.symbols ?? []).slice(0, 3),
+      ...(lead?.symbols ?? []).slice(0, 4),
       ...rows
         .map((story) => story.symbols?.[0])
         .filter((symbol): symbol is string => Boolean(symbol)),
@@ -428,7 +428,7 @@ async function StoryBoard({
       {lead && (
         <LeadStory
           story={lead}
-          cast={castOf(lead, 3)}
+          cast={castOf(lead, 4)}
           signature={signatureOf(lead)}
           locale={locale}
           t={t}
@@ -440,7 +440,7 @@ async function StoryBoard({
       <Suspense fallback={null}>
         <CompanyCards
           symbols={[
-            ...(lead?.symbols ?? []).slice(0, 3),
+            ...(lead?.symbols ?? []).slice(0, 4),
             ...rows.slice(1).flatMap((story) =>
               (story.symbols ?? []).slice(0, (story.symbols ?? []).length === 5 ? 5 : 4),
             ),

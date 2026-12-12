@@ -1157,7 +1157,7 @@ export function TaxCalculator({
                 <li className={styles.step} data-done={buyDone}>
                   <span className={styles.node} aria-hidden>{buyDone ? <Check size={14} weight="bold" /> : 1}</span>
                   <h3 className={styles.stepTitle}>{labels.stepBuy}</h3>
-                  <div className={styles.fields}>
+                  <div className={styles.fields} data-order-entry="">
                     <SymbolCell
                       label={labels.symbol}
                       error={symbolError(buyRow?.symbol ?? "")}

@@ -341,7 +341,9 @@
      düşük doygunluk. Etkileşim mavisi ile veri serisi ayrı kalır.
      Sabit sütun zemini, sayfa üstünde --surface-solid bileşkesidir.
      Sayfa dışında çizim yapan theme-palette.ts de aynı renkleri alır. */
-  --page-bg: #0b0b0c;
+  /* Lenar'ın nötr yüzey sırasını koru. Sayfada kömür grisi, göstergede
+     gümüş mavisi, TUT ve zil ayrıntılarında mat pirinç. */
+  --page-bg: #101113;
   /* YÜZEY RAMPASI AÇILDI. Üç basamak birbirinden 0,01 alfa uzaktaydı ve
      #070d16 zeminde hepsi aynı renge iniyordu: panel #10151e, üstündeki kart
      #121820 — aralarındaki kontrast 1,03:1, yani kart görünmüyordu, yalnızca
@@ -356,33 +358,33 @@
   --surface-solid: rgb(255 255 255 / 0.085);
   /* #08101a zemin üstünde beyaz %8,5. Sabit sütun ile yanındaki
      kartın rengini aynı tut. Önceki #1d232c eski zeminden kalmıştı. */
-  --panel-fixed: #202021;
-  --surface-sunken: #222226;
+  --panel-fixed: #242527;
+  --surface-sunken: #23252a;
 
-  --text-strong: #e7e7eb;
-  --text-body: #bcbcc5;
+  --text-strong: #eeeef0;
+  --text-body: #c3c4cc;
   --text-soft: #adadb9;
   /* 11px'de AA — daha soluk yapma. */
-  --text-muted: #a1a1ad;
+  --text-muted: #a8abb6;
   /* Uzun okuma mürekkebi: gövde tonu (#94a7ba) #070d16 zeminde 7,88:1,
      bu ton 11,19:1 — açık temadaki #2a3a4d'nin (10,99:1) karşılığı. */
   --text-prose: #c9c9d0;
 
-  --primary: #a4b4d8;
-  --primary-hover: #bdc9e4;
-  --primary-deep: #bdc9e4;
+  --primary: #b0bdd9;
+  --primary-hover: #c8d2e7;
+  --primary-deep: #c8d2e7;
   --primary-soft: #aebfdf;
-  --primary-faint: rgb(164 180 216 / 0.18);
-  --primary-wash: rgb(164 180 216 / 0.105);
-  --primary-tint: rgb(164 180 216 / 0.055);
+  --primary-faint: rgb(176 189 217 / 0.18);
+  --primary-wash: rgb(176 189 217 / 0.105);
+  --primary-tint: rgb(176 189 217 / 0.055);
   /* Koyu temada wash üzerinde kontrast zaten 6,91:1 — ayrı bir ton gerekmiyor. */
   --primary-ink: var(--primary);
   --on-primary: #0a0a0b;
 
-  --up: #68cda3;
-  --up-wash: rgb(104 205 163 / 0.11);
-  --down: #ff8193;
-  --down-wash: rgb(255 129 147 / 0.11);
+  --up: #77cba9;
+  --up-wash: rgb(119 203 169 / 0.11);
+  --down: #f58d99;
+  --down-wash: rgb(245 141 153 / 0.11);
   --flat: var(--text-muted);
 
   /* Kenarlıklar da bir kademe yukarı: yüzeyler açılınca 0,08'lik bir saç
@@ -401,11 +403,11 @@
 
   --bar: rgb(255 255 255 / 0.2);
 
-  --brass: #dcc057;
-  --brass-bright: #ead27a;
-  --brass-wash: rgb(220 192 87 / 0.14);
+  --brass: #d6b979;
+  --brass-bright: #ead298;
+  --brass-wash: rgb(214 185 121 / 0.14);
   /* Koyu temada yön ters: metin zeminden AÇIK olmalı. */
-  --brass-ink: #e6cd72;
+  --brass-ink: #e6cc93;
 
   /* Koyu temanın grafik serileri AYRI SEÇİLDİ, açık temanın çevrilmişi
      değil. Arayüzün koyu tema mavisi (#35b8ff) grafik işareti olarak fazla
@@ -426,12 +428,12 @@
   --impact-med: #93a3b8;
   --impact-low: #4c5d72;
 
-  --chrome: #0b0b0c;
+  --chrome: #101113;
   --chrome-border: rgb(255 255 255 / 0.08);
 
   /* Mockup burada beyaz bir scrim çiziyor; koyu temada arka planı diyalogdan
      DAHA parlak yapıyor. Karartma yönü korundu — bilinçli sapma. */
-  --overlay-surface: #242428;
+  --overlay-surface: #282a2f;
   --scrim: rgb(2 6 12 / 0.6);
   /* Koyuda gölge zor okunur; derinliği her basamağın ÜST KENARINDAKİ ışık
      çizgisi taşır (ışık yukarıdan düşer) ve %4'lük beyaz halka kenarı gece
@@ -454,7 +456,7 @@
 
   --page-glow: radial-gradient(
     90% 55% at 18% -8%,
-    #171719 0%,
+    #212328 0%,
     rgb(23 23 25 / 0) 60%
   );
 
@@ -462,18 +464,18 @@
      kademe açık. */
   --mark-edge: rgb(255 255 255 / 0.24);
 
-  --display-stop-1: #e7e7eb;
-  --display-stop-2: #dcdde4;
-  --display-stop-3: #c6cad5;
+  --display-stop-1: #eeeef0;
+  --display-stop-2: #e0e1e6;
+  --display-stop-3: #c0cadb;
   --display-gradient: linear-gradient(
     112deg,
     var(--display-stop-1) 0%,
     var(--display-stop-2) 44%,
-    #d2d3da 76%,
+    #d1d5dd 76%,
     var(--display-stop-3) 100%
   );
 
-  --display-gradient-tight: linear-gradient(100deg, #e7e7eb 0%, #d5d6dd 100%);
+  --display-gradient-tight: linear-gradient(100deg, #eeeef0 0%, #c9d0dd 100%);
 
   /* KOYU GEZİNME SAKİN MÜREKKEPLE (31 Ekim, sahibinin itirazı: "menü kısmı
      dark temada hiç hoş durmuyor"). Degrade 14 piksellik etikete
@@ -483,8 +485,8 @@
      (#b9c6d4, muted'dan bir kademe parlak), üzerine gelince açık bir ışık
      bandı geçiyor; seçili sekme beyaz, altında mavi işaret. Açık temanın
      lacivert→mavi degradesi (24 Eylül isteği) aynen kalıyor. */
-  --nav-gradient: linear-gradient(100deg, #bcbcc5 0%, #bcbcc5 38%, #d9d9e1 50%, #bcbcc5 62%, #bcbcc5 100%);
-  --nav-gradient-active: linear-gradient(100deg, #e7e7eb 0%, #d8dbe4 100%);
+  --nav-gradient: linear-gradient(100deg, #c3c4cc 0%, #c3c4cc 38%, #d9d9e1 50%, #c3c4cc 62%, #c3c4cc 100%);
+  --nav-gradient-active: linear-gradient(100deg, #eeeef0 0%, #d8dbe4 100%);
 
   --mark-shadow: 0 1px 2px rgb(0 0 0 / 0.5), 0 4px 12px rgb(0 0 0 / 0.35);
 
@@ -603,7 +605,7 @@
   --verdict-sell-soft: color-mix(in srgb, var(--down) 42%, var(--premium-surface));
 }
 :root[data-theme="dark"] {
-  --premium-surface: #19191c;
+  --premium-surface: #1b1c20;
   --premium-highlight: rgb(255 255 255 / .045);
   --premium-shadow: 0 0 #0000;
   --premium-shadow-hover: 0 0 #0000;

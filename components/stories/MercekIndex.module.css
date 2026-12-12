@@ -147,7 +147,7 @@
 
 /* 10 Kasım 2026 — kapak yeniden kuruldu (gerekçe MercekIndex.tsx →
    LeadStory): "metin | kadro" / "imza şeridi". Ölçümler dosyanın sonunda. */
-.leadCopy { display:flex; min-width:0; flex-direction:column; padding:32px 40px 30px; }
+.leadCopy { display:flex; min-width:0; flex-direction:column; padding:28px 32px 20px; }
 .leadTitle {
   max-width:24ch;
   font-size:clamp(28px,3vw,42px);
@@ -158,7 +158,7 @@
   text-wrap:balance;
 }
 .leadMeta { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 8px; margin-top:14px; font-size:14px; color:var(--text-muted); }
-.leadDek { margin-top:18px; max-width:62ch; font-size:16px; line-height:1.72; color:var(--text-body); text-wrap:pretty; }
+.leadDek { margin-top:14px; max-width:68ch; font-size:16px; line-height:1.6; color:var(--text-body); text-wrap:pretty; }
 /* İMZA ŞERİDİ (10 Kasım – 29 Kasım 2026) KALKTI, 1 Aralık 2026: çizim
    veri sütununun tepesinde (`.leadFigure`, aşağıda; gerekçe MercekIndex.tsx
    → LeadStory, "TEK KOMPOZİSYON"). */
@@ -167,7 +167,9 @@
    eylem arasına düşüyor, canlı 1440'ta ~120 piksel ölü alan kalıyordu.
    Artık sütun içeriği kadar; kadro satırları da kısaldığı için iki sütunun
    dibi ≤ 40 piksel farkla aynı hatta (ölçüm dosyanın sonunda). */
-.leadFoot { display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px; padding-top:22px; }
+.leadFoot { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:18px; padding-top:12px; flex:1; }
+.skyline { display:block; width:100%; height:auto; max-width:480px; justify-self:end; align-self:end; pointer-events:none; }
+@media (max-width:767px) { .skyline { max-width:280px; } }
 .leadCta {
   display:inline-flex; align-items:center; gap:8px;
   min-height:40px; padding:0 18px;

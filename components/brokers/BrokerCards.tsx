@@ -4,6 +4,7 @@ import { useCallback, useMemo, useState } from "react";
 import { motion } from "motion/react";
 import {
   ArrowDown,
+  ArrowUp,
   Broadcast,
   ChartLineUp,
   ChartPieSlice,
@@ -44,7 +45,6 @@ import { cn, formatPercentPlain, formatPrice } from "@/lib/utils";
 import { useRouteNavigating } from "@/components/layout/RouteProgress";
 import { ChipStrip } from "@/components/ui/ChipStrip";
 import { FoldToggle } from "@/components/ui/FoldToggle";
-import { ScrollEdges } from "@/components/ui/ScrollEdges";
 import { Segment, SegmentItem } from "@/components/ui/primitives";
 import { brandVars } from "@/lib/broker-brand";
 import { BrokerMark } from "./BrokerMark";
@@ -62,8 +62,8 @@ import styles from "./BrokerCards.module.css";
  *
  * KART (25 Ekim, kurum logoları turu): kurumun logosu ve kimlik renginde
  * üst şerit (`lib/broker-brand.ts`), lisans rozeti, kaydırıcının tutarında
- * komisyon (büyük rakam), altında küçük ölçek — renkli nokta bu kurum, gri
- * çentikler ötekiler, ölçek maliyet çizgisiyle AYNI (sıfırdan bu tutardaki en
+ * komisyon (büyük rakam), altında küçük ölçek — nokta ve gri çentikler
+ * yerini doğrudan tutarı gösteren şeride bıraktı. Ölçek maliyet çizgisiyle AYNI (sıfırdan bu tutardaki en
  * yüksek komisyona; aynı sayı aynı kaynaktan: `costLine`) — ve sıra satırı.
  * Sonra altı kalem 3×2 KARO: ikon, kısa etiket, ✓/✗/halka ve kısa değer.
  * Tarifenin yazılışı, notlar, kaynak numaraları ve okunduğu gün her
@@ -164,7 +164,9 @@ export function BrokerCards({
   }, [labels.compare.announceEmpty, navigating]);
 
   const seeCompare = useCallback(() => {
-    document.getElementById("yan-yana")?.scrollIntoView({ block: "start" });
+    const comparison = document.getElementById("yan-yana");
+    comparison?.focus({ preventScroll: true });
+    comparison?.scrollIntoView({ block: "start" });
   }, []);
 
   const full = selected.length >= COMPARE_MAX;
@@ -190,7 +192,6 @@ export function BrokerCards({
       );
     }
     const pct = labels.ofTrade.replace("{pct}", formatPercentPlain(entry.pct, locale, pctDigits(entry.pct)));
-    const others = line.priced.filter((other) => other.id !== card.id);
     return (
       <>
         <span className={compact ? styles.cmpFee : styles.feeLine}>
@@ -203,18 +204,9 @@ export function BrokerCards({
             .replace("{name}", card.name)
             .replace("{fee}", usd(entry.fee))
             .replace("{max}", usd(max))}
-          className={styles.scale}
+          className={cn("value-lane", styles.scale)}
         >
-          <span className={styles.scaleTrack}>
-          {others.map((other) => (
-            <span key={other.id} className={styles.tickRail} style={{ "--x": ratioOf(other.fee) } as React.CSSProperties}>
-              <span className={styles.tick} />
-            </span>
-          ))}
-          <span className={styles.dotRail} style={{ "--x": ratioOf(entry.fee) } as React.CSSProperties}>
-            <span className={styles.dot} />
-          </span>
-          </span>
+          <span className="value-bar" style={{ transform: `scaleX(${ratioOf(entry.fee)})` }} />
         </span>
         <span aria-hidden className={cn("numeral", styles.scaleEnds)}>
           <span>{usd(0, 0)}</span>
@@ -239,16 +231,16 @@ export function BrokerCards({
       <button
         type="button"
         className={styles.pick}
+        aria-label={`${card.name} · ${on ? labels.compare.on : labels.compare.add}${blocked ? " · " + labels.compare.full : ""}`}
         aria-pressed={on}
         aria-disabled={blocked || navigating || undefined}
-        title={blocked ? labels.compare.full : undefined}
+        title={blocked ? labels.compare.full : on ? labels.compare.remove.replace("{name}", card.name) : labels.compare.add}
         onClick={() => {
           if (!blocked) choose(card.id);
         }}
       >
         {on ? <Check size={14} weight="bold" aria-hidden /> : <Plus size={14} weight="bold" aria-hidden />}
         <span className={styles.pickText}>{on ? labels.compare.on : labels.compare.add}</span>
-        {blocked && <span className="sr-only">{labels.compare.full}</span>}
       </button>
     );
   };
@@ -347,62 +339,56 @@ export function BrokerCards({
       </p>
 
       {shown.length >= 2 && (
-        <section id="yan-yana" aria-labelledby="yan-yana-h" className={styles.compare}>
+        <section id="yan-yana" tabIndex={-1} aria-labelledby="yan-yana-h" className={styles.compare}>
           <h3 id="yan-yana-h" className="mb-2 text-read font-bold text-strong">
             {labels.compare.title}
           </h3>
-          <ScrollEdges
-            className="scroll-x-hint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--line-focus)"
-            tabIndex={0}
-            role="region"
-            aria-label={labels.compare.region}
-          >
-            <div className={styles.cmpGrid} style={{ "--n": shown.length } as React.CSSProperties}>
-              {shown.map((card) => (
-                <div key={card.id} className={cn(styles.cmpHead, styles.brand)} style={brandVars(card.id) as React.CSSProperties}>
-                  <div className={styles.cmpName}>
-                    <BrokerMark id={card.id} name={card.name} size="md" />
-                    <h4>{card.name}</h4>
-                    <button
-                      type="button"
-                      className={styles.cmpRemove}
-                      aria-label={labels.compare.remove.replace("{name}", card.name)}
-                      onClick={() => choose(card.id)}
-                    >
-                      <X size={16} weight="bold" aria-hidden />
-                    </button>
-                  </div>
-                  <LicenceBadge card={card} labels={labels} />
-                  <div>
-                    <span className={styles.feeLabel}>{labels.feeLabel.replace("{amount}", amount)}</span>
-                    {feeBlock(card, true)}
-                  </div>
+          <div role="group" aria-label={labels.compare.region} className={styles.cmpGrid}
+            data-columns={shown.length} style={{ "--n": shown.length } as React.CSSProperties}>
+            {shown.map((card) => (
+              <div key={card.id} className={cn(styles.cmpHead, styles.brand)} style={brandVars(card.id) as React.CSSProperties}>
+                <div className={styles.cmpName}>
+                  <BrokerMark id={card.id} name={card.name} size="md" />
+                  <h4>{card.name}</h4>
+                  <button
+                    type="button"
+                    className={styles.cmpRemove}
+                    aria-label={labels.compare.remove.replace("{name}", card.name)}
+                    onClick={() => choose(card.id)}
+                  >
+                    <X size={16} weight="bold" aria-hidden />
+                  </button>
                 </div>
-              ))}
-              {(["commission", ...shown[0].rows.map((row) => row.column)] as BrokerColumn[]).map((column) => {
-                const Icon = FEATURE_ICON[column];
-                return (
-                  <CompareRow key={column}>
-                    <div className={styles.cmpLabel}>
-                      <span>
-                        <Icon size={14} weight="bold" aria-hidden />
-                        {column === "commission" ? labels.tariff : labels.columns[column]}
-                      </span>
-                    </div>
-                    {shown.map((card) => {
-                      const row = column === "commission" ? card.tariff : card.rows.find((item) => item.column === column);
-                      return (
-                        <div key={card.id} className={styles.cmpCell}>
-                          <div className="min-w-0">{row && <RowValue row={row} labels={labels} />}</div>
-                          {row && <Refs refs={row.refs} />}
-                        </div>
-                      );
-                    })}
-                  </CompareRow>
-                );
-              })}
-            </div>
-          </ScrollEdges>
+                <LicenceBadge card={card} labels={labels} />
+                <div>
+                  <span className={styles.feeLabel}>{labels.feeLabel.replace("{amount}", amount)}</span>
+                  {feeBlock(card, true)}
+                </div>
+              </div>
+            ))}
+            {(["commission", ...shown[0].rows.map((row) => row.column)] as BrokerColumn[]).map((column) => {
+              const Icon = FEATURE_ICON[column];
+              return (
+                <CompareRow key={column}>
+                  <div className={styles.cmpLabel}>
+                    <span>
+                      <Icon size={14} weight="bold" aria-hidden />
+                      {column === "commission" ? labels.tariff : labels.columns[column]}
+                    </span>
+                  </div>
+                  {shown.map((card) => {
+                    const row = column === "commission" ? card.tariff : card.rows.find((item) => item.column === column);
+                    return (
+                      <div key={card.id} className={styles.cmpCell}>
+                        <div className="min-w-0">{row && <RowValue row={row} labels={labels} />}</div>
+                        {row && <Refs refs={row.refs} />}
+                      </div>
+                    );
+                  })}
+                </CompareRow>
+              );
+            })}
+          </div>
         </section>
       )}
 
@@ -501,6 +487,13 @@ export function BrokerCards({
                       </div>
                     </div>
                   </FoldToggle>
+                  {on && selected.length >= 2 && (
+                    <button type="button" onClick={seeCompare} aria-controls="yan-yana"
+                      className={cn(styles.footLink, styles.compareJump)}>
+                      {labels.compare.see}
+                      <ArrowUp size={14} weight="bold" aria-hidden />
+                    </button>
+                  )}
                 </div>
               </article>
             </motion.li>

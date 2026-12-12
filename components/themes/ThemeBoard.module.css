@@ -494,6 +494,49 @@
   .hero .heroFigure { font-size:28px; }
   .hero .tally { gap:8px; }
 }
+/* Dağılım hesapları (5 px aralık): 632 px'te auto-fit'in 14 üyede
+   bıraktığı 13+1, 7+7 olur. 21 üye aynı genişlikte 11+10, 300 px'te
+   7+7+7. Isı hücreleri satırı baştan sona doldurur, görseller karedir.
+   Son 0,1 px yuvarlama payını flex büyümesi geri dağıtır. */
+.hero .mosaic[data-balanced] {
+  display:flex; flex-wrap:wrap; flex:1 0 auto; align-content:stretch; gap:5px;
+}
+.hero .mosaic[data-balanced] .tile {
+  --across:var(--n11);
+  flex:1 0 calc((100% + 5px) / var(--across) - 5.1px);
+  min-width:0; min-height:clamp(40px,9cqi,56px); aspect-ratio:auto;
+}
+.hero .mosaic[data-size="m"][data-balanced] .tileLogo {
+  width:clamp(27px,5.8cqi,34px); height:auto;
+}
+@container theme-hero (width < 468px) {
+  .hero .mosaic[data-balanced] .tile { --across:var(--n9); }
+}
+@container theme-hero (width < 382px) {
+  .hero .mosaic[data-balanced] .tile { --across:var(--n7); }
+}
+@container theme-hero (width < 296px) {
+  .hero .mosaic[data-balanced] .tile { --across:var(--n6); }
+}
+@container theme-hero (width < 253px) {
+  .hero .mosaic[data-balanced] .tile { --across:var(--n5); }
+}
+@container theme-hero (width < 210px) {
+  .hero .mosaic[data-balanced] .tile { --across:var(--n4); }
+}
+/* Yüzde etiketi görüldüğünde karonun eski 86 px tabanını koru. */
+@container theme-hero (width > 450px) {
+  .hero .mosaic[data-size="l"][data-balanced] .tile { --across:var(--n5); min-height:68px; }
+}
+@container theme-hero (width >= 541px) {
+  .hero .mosaic[data-size="l"][data-balanced] .tile { --across:var(--n6); }
+}
+@container theme-hero (width >= 632px) {
+  .hero .mosaic[data-size="l"][data-balanced] .tile { --across:var(--n7); }
+}
+@container theme-hero (width >= 723px) {
+  .hero .mosaic[data-size="l"][data-balanced] .tile { --across:var(--n9); }
+}
 .grid .card { gap:10px; padding:14px 16px; }
 .cardHead:not([data-ranked]) { grid-template-columns:minmax(0,1fr) auto; }
 .card .cardName {
