@@ -280,7 +280,7 @@ Sıra öncelikli değil, hepsinin bilinçli olarak beklediği yerler.
       `degraded` içeriyorsa "içerik gecikti".
 - [ ] **Duman testinin yazma akışı hiç koşturulmadı.** Birim testleri
       (`tests/`, deploy kapısında) ve duman testi (`npm run smoke`, GitHub Actions
-      `smoke.yml`) var (README → Doğrulama). Açık kalan: kayıt → giriş →
+      `ci.yml`, PR'da) var (README → Doğrulama). Açık kalan: kayıt → giriş →
       favori → hesap silme akışı `SMOKE_ALLOW_WRITES=1` ile gerçek bir
       veritabanına karşı bir kez bile koşmadı.
 - [x] **Teknik analiz rutini claude.ai'de kurulu** — tek görev, günde üç

@@ -197,7 +197,7 @@ işin günlüğüne bak.
 Öteki elle tetiklenen iş akışları: "Migrate DB" (`migrate.yml`), "Sync App
 Env" (`sync-app-env.yml`, deploy beklemeden ortam aktarımı), "Sync Claude
 Analysis Key", "Verify Claude Analysis", "Deneme Postası" (`test-mail.yml`).
-Duman testi (`smoke.yml`) ayrı iş akışıdır, dağıtım kapısı değil.
+PR kontrolü (`ci.yml`: lint, test, build, duman testi) ayrı iş akışıdır, dağıtım kapısı değil; `main`e push'ta koşmaz. Yalnız `docs/`, kök `.md` ve `.claude/` değişen push yayın çıkarmaz.
 
 ## Mavi-Yeşil Geçiş (Kesintisiz Deploy, 11 Kasım)
 
