@@ -1,5 +1,6 @@
 import { clockOf } from "../session-clock";
 import { canonicalSymbol } from "../symbols";
+import { positiveNumber } from "../market-cap";
 import { FEED_DELAY_MINUTES, SESSION_BOUNDS, etDateTimeToUtc, etParts, quotedCloseMinutes, todayEt, type MarketStatus } from "../market-hours";
 import { type ProviderFail,
   fail,
@@ -247,9 +248,12 @@ async function fetchBarPages(
   if (!first.result.ok) return first.result;
 
   const merged: Record<string, AlpacaBar[]> = {};
+  const requested = new Set(first.symbols.split(","));
   const add = (page: BarsPage) => {
     for (const [symbol, list] of Object.entries(page.bars ?? {})) {
-      if (list && list.length > 0) (merged[symbol] ??= []).push(...list);
+      if (!requested.has(symbol) || !Array.isArray(list)) continue;
+      const usable = list.filter(validBar);
+      if (usable.length > 0) (merged[symbol] ??= []).push(...usable);
     }
   };
   add(first.result.data);
@@ -284,7 +288,27 @@ type AlpacaBar = {
   v: number;
 };
 
+function validBar(bar: AlpacaBar): boolean {
+  if (!bar?.t || !positiveNumber(bar.o) || !positiveNumber(bar.h) ||
+    !positiveNumber(bar.l) || !positiveNumber(bar.c)) return false;
+  const time = Date.parse(bar.t);
+  return time > 0 && time <= Date.now() && Number.isFinite(bar.v) && bar.v >= 0;
+}
+
+type SingleBars = { symbol?: string; bars?: Record<string, AlpacaBar[]> | AlpacaBar[] };
+
+/** Tek sembol isteğinde bile dizi farklı bir sembolle gelmiş olabilir.
+ * Kayıt anahtarı olmayan dizi, gövdedeki sembol doğrulanırsa kullanılır. */
+function barsForSymbol(payload: SingleBars, symbol: string): AlpacaBar[] {
+  const requested = canonicalSymbol(symbol);
+  const { bars, symbol: received } = payload;
+  if (received !== undefined && (typeof received !== "string" || canonicalSymbol(received) !== requested)) return [];
+  const list = Array.isArray(bars) ? (received ? bars : []) : bars?.[requested];
+  return Array.isArray(list) ? list.filter(validBar) : [];
+}
+
 type AlpacaSnapshot = {
+  symbol?: string;
   latestTrade?: { p: number; t: string };
   dailyBar?: AlpacaBar;
   prevDailyBar?: AlpacaBar;
@@ -335,24 +359,19 @@ const STALE_TRADE_MS = 5 * 24 * 60 * 60 * 1000;
  * `prevDailyBar.c` kalır. Gün ayrımı ET takvimiyle yapılıyor: UTC ile
  * yapılırsa akşam seansı (20:00 ET = 00:00 UTC) ertesi güne kayıyor.
  */
-function dailyBarIsPreviousSession(
-  snap: AlpacaSnapshot,
-  tradedAt: Date | null,
-): boolean {
-  const barDay = snap.dailyBar?.t
-    ? etParts(new Date(snap.dailyBar.t)).dateStr
-    : null;
-  const priceDay = tradedAt ? etParts(tradedAt).dateStr : null;
-  return Boolean(barDay && priceDay && priceDay > barDay);
+function barDayOf(bar: AlpacaBar | undefined): string | null {
+  if (!bar?.t || !Number.isFinite(Date.parse(bar.t))) return null;
+  return etParts(new Date(bar.t)).dateStr;
 }
 
 function referenceClose(
   snap: AlpacaSnapshot,
   previousSessionBar: boolean,
+  priceDay: string,
 ): number | null {
-  return previousSessionBar
-    ? (snap.dailyBar?.c ?? null)
-    : (snap.prevDailyBar?.c ?? null);
+  const reference = previousSessionBar ? snap.dailyBar : snap.prevDailyBar;
+  const day = barDayOf(reference);
+  return day && day < priceDay ? positiveNumber(reference?.c) : null;
 }
 
 /**
@@ -374,16 +393,24 @@ export function isOvernightTrade(tradedAt: Date | null): boolean {
 }
 
 function snapshotToQuote(symbol: string, snap: AlpacaSnapshot, status?: MarketStatus): Quote | null {
-  const rawTradedAt = snap.latestTrade?.t ? new Date(snap.latestTrade.t) : null;
+  if (snap.symbol !== undefined && (typeof snap.symbol !== "string" || canonicalSymbol(snap.symbol) !== symbol)) return null;
+  // Fiyat ve zaman tek kayıttan gelir. Son işlemin fiyatı yoksa dakika
+  // kapanışına o işlemin saati yazılamaz. Gün barı da kendi ziliyle okunur.
+  const trade = snap.latestTrade;
+  const minute = snap.minuteBar;
+  const useTrade = !!trade?.t && positiveNumber(trade.p) !== null;
+  const useMinute = !useTrade && !!minute?.t && positiveNumber(minute.c) !== null;
+  const rawTradedAt = useTrade ? new Date(trade.t) : useMinute ? new Date(minute.t) : null;
   /* Gece seansı: fiyat gün barının kapanışı, an o seansın kapanış zili,
      referans bir önceki gün barı — gerekçe `isOvernightTrade`. */
   if (rawTradedAt && !Number.isFinite(rawTradedAt.getTime())) return null;
-  if (isOvernightTrade(rawTradedAt)) {
+  if (!rawTradedAt || isOvernightTrade(rawTradedAt)) {
     // Eksik gün barında gece işlemini normal seans fiyatı gibi aşağıya
     // geçirme. Yeni işlem gününe dönen, henüz kapanmamış bar da kullanılamaz.
     const daily = snap.dailyBar;
     if (!daily?.t || !Number.isFinite(Date.parse(daily.t)) || !Number.isFinite(daily.c) || daily.c <= 0) return null;
     const barDay = etParts(new Date(daily.t)).dateStr;
+    if (!status && !rawTradedAt) return null;
     if (status && (barDay > status.sessionDate ||
       (barDay === status.etDate && status.etMinutes < status.closeMinutes))) return null;
     const close = daily.c;
@@ -409,10 +436,14 @@ function snapshotToQuote(symbol: string, snap: AlpacaSnapshot, status?: MarketSt
     };
   }
   const tradedAt = rawTradedAt;
-  const price =
-    snap.latestTrade?.p ?? snap.minuteBar?.c ?? snap.dailyBar?.c ?? null;
-  const oncekiSeansBari = dailyBarIsPreviousSession(snap, tradedAt);
-  const prevClose = referenceClose(snap, oncekiSeansBari);
+  const price = positiveNumber(useTrade ? trade?.p : minute?.c);
+  const traded = etParts(tradedAt);
+  if (status && (traded.dateStr > status.etDate ||
+    (traded.dateStr === status.etDate && traded.minutes > status.etMinutes))) return null;
+  const barDay = barDayOf(snap.dailyBar);
+  const oncekiSeansBari = barDay !== null && traded.dateStr > barDay;
+  const sameDay = traded.dateStr === barDay;
+  const prevClose = referenceClose(snap, oncekiSeansBari, traded.dateStr);
   if (price === null) return null;
 
   /* Önceki kapanış yoksa değişim SIFIR DEĞİL, BİLİNMİYOR. Sıfır yazmak
@@ -456,11 +487,11 @@ function snapshotToQuote(symbol: string, snap: AlpacaSnapshot, status?: MarketSt
        ayrımın aynısı. Aynı tuzağı `lib/technical.ts` fotoğrafta zaten
        yakalamıştı (`todayVolume` yalnızca normal seansta doluyor); kural
        artık kaynağında. */
-    open: oncekiSeansBari ? null : (snap.dailyBar?.o ?? null),
-    high: oncekiSeansBari ? null : (snap.dailyBar?.h ?? null),
-    low: oncekiSeansBari ? null : (snap.dailyBar?.l ?? null),
+    open: sameDay ? positiveNumber(snap.dailyBar?.o) : null,
+    high: sameDay ? positiveNumber(snap.dailyBar?.h) : null,
+    low: sameDay ? positiveNumber(snap.dailyBar?.l) : null,
     prevClose,
-    volume: oncekiSeansBari ? null : (snap.dailyBar?.v ?? null),
+    volume: sameDay ? (snap.dailyBar?.v ?? null) : null,
     tradedAt,
   };
 }
@@ -634,9 +665,9 @@ async function fetchLatestIexNow(
     }
     covered.push(...batch);
     for (const [symbol, bar] of Object.entries(result.data?.bars ?? {})) {
-      if (!bar || typeof bar.c !== "number" || !Number.isFinite(bar.c) || bar.c <= 0) continue;
+      if (!batch.includes(symbol) || !bar || typeof bar.c !== "number" || !Number.isFinite(bar.c) || bar.c <= 0) continue;
       const minute = new Date(bar.t);
-      if (Number.isNaN(minute.getTime())) continue;
+      if (!Number.isFinite(minute.getTime()) || minute.getTime() > Date.now()) continue;
       out[symbol] = { close: bar.c, minute };
     }
     /* EN ESKİ paketin damgası (20 Ekim) — gerekçe `getSnapshots`te. */
@@ -792,9 +823,7 @@ export async function getBars(
   const spec = RANGE_SPECS[range];
   const now = new Date();
 
-  const result = await alpacaFetch<{
-    bars?: Record<string, AlpacaBar[]> | AlpacaBar[];
-  }>(
+  const result = await alpacaFetch<SingleBars>(
     "/bars",
     {
       symbols: canonicalSymbol(symbol),
@@ -809,8 +838,7 @@ export async function getBars(
   );
   if (!result.ok) return result;
 
-  const raw = result.data.bars;
-  const list = Array.isArray(raw) ? raw : (raw?.[canonicalSymbol(symbol)] ?? []);
+  const list = barsForSymbol(result.data, symbol);
 
   if (!list || list.length === 0) {
     return fail("alpaca", "empty", `${symbol} için bar verisi yok`);
@@ -859,7 +887,7 @@ export async function getIexBarsSince(
   opts: { fresh?: boolean } = {},
 ): Promise<ProviderResult<Bar[]>> {
   const spec = RANGE_SPECS[range];
-  const result = await alpacaFetch<{ bars?: Record<string, AlpacaBar[]> | AlpacaBar[] }>(
+  const result = await alpacaFetch<SingleBars>(
     "/bars",
     {
       symbols: canonicalSymbol(symbol),
@@ -873,9 +901,7 @@ export async function getIexBarsSince(
     { revalidate, tags: [`bars:${symbol}`], fresh: opts.fresh },
   );
   if (!result.ok) return result;
-  const raw = result.data.bars;
-  const list = Array.isArray(raw) ? raw : (raw?.[canonicalSymbol(symbol)] ?? []);
-  const bars: Bar[] = (list ?? [])
+  const bars: Bar[] = barsForSymbol(result.data, symbol)
     .map((b) => ({
       time: Math.floor(new Date(b.t).getTime() / 1000),
       open: b.o,

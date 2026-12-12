@@ -11,7 +11,7 @@ import { storedMetricsFrom } from "@/lib/scorecard";
 import { industryLabel, sectorLabel } from "@/lib/sectors";
 import { BILINGUAL_RULES, ruleList } from "@/lib/claude-prompt-rules";
 import { callClaude, expectedLastSession, remembered, UngroundedError, type InsightText } from "@/lib/stock-insights";
-import { formatPercentPlain, formatPercentText, peRatioOf } from "@/lib/utils";
+import { bandFiyatiKapsiyorMu, formatPercentPlain, formatPercentText, peRatioOf } from "@/lib/utils";
 
 /**
  * CLAUDE KARŞILAŞTIRMA NOTU (18 Ekim, sahibinin isteği) — /karsilastir'da
@@ -146,9 +146,10 @@ async function build(symbols: string[], range: CompareRange): Promise<Built | nu
       const forwardPe = raw && typeof raw.forwardPE === "number" && Number.isFinite(raw.forwardPE) && raw.forwardPE > 0 ? raw.forwardPE : null;
       /* F/K yalnız dolarla raporlayanda ve son TAMAMLANMIŞ kapanıştan
          (yazma katmanı): ADR'de hisse başı kâr ana borsanın parasında. */
-      const usd = !meta?.currency || meta.currency === "USD";
+      const usd = meta?.currency === "USD";
       const lastClose = completedCloses(bars[s.symbol], expected, { weekly, daily: daily[s.symbol] })!.at(-1)!.close;
-      const pe = usd && m ? peRatioOf(lastClose, m.epsTTM) : null;
+      const pe = usd && m && bandFiyatiKapsiyorMu(lastClose, m.low52, m.high52)
+        ? peRatioOf(lastClose, m.epsTTM) : null;
       const vsMarket = market && market.from === s.from ? s.returnPct - market.returnPct : null;
       const fundamentals = m
         ? Object.fromEntries(
@@ -219,7 +220,9 @@ export async function getCompareNote(symbols: string[], range: CompareRange, cli
       /* v3 (8 Kasım): tamamlanmış seans = kapanış + 20 dk (settledSessionOf);
          eski kuralla 16:00–16:20 ET arasında yarım bardan yazılan kayıt kalmasın. */
       /* v4 (14 Kasım): istem ortak kurallara geçti (lib/claude-prompt-rules.ts). */
-      ["compare-note-v4", b.key],
+      /* v5: para birimi bilinmeyen ve pay sınıfı uyuşmayan eski F/K
+         değerleri yeni metne taşınmasın. */
+      ["compare-note-v5", b.key],
       { revalidate: 36 * 3600, tags: ["stock-insight"] },
     )();
     /* Figürün sayıları her istekte aynı seans barlarından (hisse notuyla aynı). */

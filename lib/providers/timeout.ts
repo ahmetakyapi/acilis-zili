@@ -72,3 +72,33 @@ export function withBody<B>(
     ms,
   );
 }
+
+/** Ekranda, ana yanıt yavaşsa mevcut yedekle yarışır. Yedek okunurken
+ * hazır olan ana yanıtı bekletme. Yedek eksik veya hatalıysa ana yanıt
+ * geçerlidir. Ana istek iptal edilmez, sağlayıcı önbelleğini doldurabilir. */
+export async function withScreenBackup<T>(
+  primary: Promise<T>,
+  ms: number,
+  read: () => Promise<T | null>,
+): Promise<T> {
+  const delay = Symbol();
+  let timer: ReturnType<typeof setTimeout>;
+  const gate = new Promise<typeof delay>((resolve) => {
+    timer = setTimeout(() => resolve(delay), ms);
+  });
+  const first = await Promise.race([primary, gate]).finally(() => clearTimeout(timer));
+  if (first !== delay) return first;
+  const backup = read().catch(() => null);
+  return Promise.race([primary, backup.then((value) => value ?? primary)]);
+}
+
+/** Süresi dolan isteğe bağlı bir şerit öğesini atla. Başarısızlık
+ * diğer grupları saklamaz ve hayalî bir tutar üretmez. */
+export async function optionalDisplayPart<T>(request: Promise<T>, ms: number): Promise<T | null> {
+  try {
+    return await withTimeout(request, ms);
+  } catch (error) {
+    if (error instanceof TimeoutError) return null;
+    throw error;
+  }
+}

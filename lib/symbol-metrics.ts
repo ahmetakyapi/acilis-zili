@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { symbolMetrics, symbols as symbolsTable } from "@/lib/schema";
 import { ALL_MEMBERS, indexMemberOf, primaryOnly } from "@/db/seed/indices";
 import { getRawMetrics } from "@/lib/providers/finnhub-depth";
+import { currentProfileDate, usdMarketCapInputs } from "@/lib/market-cap";
 import { parseStoredMetrics, storedMetricsFrom, type StoredMetrics } from "@/lib/scorecard";
 
 /**
@@ -52,6 +53,26 @@ export type SectorMetricsRow = {
 
 export type ScreenerMetricsRow = SectorMetricsRow & { sector: string };
 
+/* Metrik tablosundaki para birimi son yazıldığı günü anlatır. Profildeki
+   yanlış USD etiketi düzelse bile günlük sıra bu sembole gelene kadar
+   o kopya tek başına değerleme için kanıt olamaz. Aynı sorguda doğrula. */
+const profileColumns = {
+  name: symbolsTable.name,
+  country: symbolsTable.country,
+  currency: symbolsTable.currency,
+  updatedAt: symbolsTable.updatedAt,
+};
+
+function profileCurrency(symbol: string, profile: {
+  name: string;
+  country: string | null;
+  currency: string | null;
+  updatedAt: Date;
+} | null): string | null {
+  if (!profile || !currentProfileDate(profile.updatedAt)) return null;
+  return usdMarketCapInputs({ symbol, ...profile, marketCap: null, shareOutstanding: null }).currency;
+}
+
 /**
  * İSTEKLER ARASI ÖNBELLEK, ON DAKİKA (20 Ekim). /tarama `searchParams`
  * okuyor: her sıralama başlığı ve hazır süzgeç bağlantısı yeni bir sunucu
@@ -73,13 +94,19 @@ const loadAllMetrics = unstable_cache(
         currency: symbolMetrics.currency,
         metrics: symbolMetrics.metrics,
         updatedAt: symbolMetrics.updatedAt,
+        profile: profileColumns,
       })
-      .from(symbolMetrics);
-    return rows.map((row) => ({ ...row, updatedAt: row.updatedAt.toISOString() }));
+      .from(symbolMetrics)
+      .leftJoin(symbolsTable, eq(symbolsTable.symbol, symbolMetrics.symbol));
+    return rows.map(({ profile, ...row }) => ({
+      ...row,
+      currency: profileCurrency(row.symbol, profile) === row.currency ? row.currency : null,
+      updatedAt: row.updatedAt.toISOString(),
+    }));
   },
   /* Sürümlü anahtar (20 Ekim): önbellek dağıtımlar arası ortak; `metrics`
      jsonb'sinin ya da satırın şekli değişirse sürüm artar (bkz. CLAUDE.md). */
-  ["symbol-metrics-all-v1"],
+  ["symbol-metrics-all-v2"],
   { revalidate: 600 },
 );
 
@@ -124,12 +151,15 @@ export const getSectorMetrics = cache(async function getSectorMetrics(sector: st
         currency: symbolMetrics.currency,
         metrics: symbolMetrics.metrics,
         updatedAt: symbolMetrics.updatedAt,
+        profile: profileColumns,
       })
       .from(symbolMetrics)
+      .leftJoin(symbolsTable, eq(symbolsTable.symbol, symbolMetrics.symbol))
       .where(eq(symbolMetrics.sector, sector));
-    return rows.flatMap((row) => {
+    return rows.flatMap(({ profile, ...row }) => {
       const metrics = parseStoredMetrics(row.metrics);
-      return metrics ? [{ ...row, metrics }] : [];
+      const currency = profileCurrency(row.symbol, profile) === row.currency ? row.currency : null;
+      return metrics ? [{ ...row, metrics, currency }] : [];
     });
   } catch {
     return null;
@@ -207,10 +237,10 @@ export async function refreshSymbolMetrics({
   const currencies = new Map<string, string | null>();
   try {
     const rows = await db
-      .select({ symbol: symbolsTable.symbol, currency: symbolsTable.currency })
+      .select({ symbol: symbolsTable.symbol, ...profileColumns })
       .from(symbolsTable)
       .where(inArray(symbolsTable.symbol, targets.map((entry) => entry.symbol)));
-    for (const row of rows) currencies.set(row.symbol, row.currency);
+    for (const row of rows) currencies.set(row.symbol, profileCurrency(row.symbol, row));
   } catch {
     // para birimi bilinmiyorsa null: değerleme ekseni o sembolde kapanır
   }

@@ -15,6 +15,7 @@ import { withBody } from "./timeout";
 import { retryOnRateLimit } from "./rate-limit";
 import { saglayiciMetni } from "@/lib/text";
 import { noteProviderResponse } from "./usage";
+import { matchesProfileTicker, positiveNumber, profileUnits } from "../market-cap";
 
 /**
  * Finnhub — şirket meta verisi, haberler, bilanço takvimi.
@@ -120,7 +121,7 @@ export async function getProfile(
   if (!result.ok) return result;
 
   const raw = result.data;
-  if (!raw?.name) {
+  if (!raw?.name || !matchesProfileTicker(symbol, raw.ticker)) {
     return fail("finnhub", "not-found", `${symbol} için profil bulunamadı`);
   }
 
@@ -131,19 +132,15 @@ export async function getProfile(
       exchange: raw.exchange ?? null,
       industry: raw.finnhubIndustry ?? null,
       logoUrl: raw.logo || null,
-      country: raw.country ?? null,
-      currency: raw.currency ?? null,
+      country: raw.country?.trim().toUpperCase() || null,
+      currency: raw.currency?.trim().toUpperCase() || null,
       /* Finnhub değeri MİLYON cinsinden verir — ama dolar değil, şirketin ana
          borsasının para biriminde. Yorum "milyon dolar" diyordu ve bu yanlış
          okuma yüzünden ADR'lerde yabancı para birimi ekrana dolar diye
          basılıyordu. Hangi para birimi olduğu `currency` alanında; çağıran
          onu denetlemeden bu sayıyı dolar sanmamalı. */
-      marketCap: raw.marketCapitalization
-        ? raw.marketCapitalization * 1_000_000
-        : null,
-      shareOutstanding: raw.shareOutstanding
-        ? raw.shareOutstanding * 1_000_000
-        : null,
+      marketCap: profileUnits(raw.marketCapitalization),
+      shareOutstanding: profileUnits(raw.shareOutstanding),
       ipoDate: raw.ipo ?? null,
       weburl: raw.weburl ?? null,
     },
@@ -179,7 +176,8 @@ export async function getQuote(
   if (!result.ok) return result;
 
   const raw = result.data;
-  if (!raw || typeof raw.c !== "number" || raw.c === 0) {
+  if (!raw || !positiveNumber(raw.c) || !positiveNumber(raw.t) ||
+    !Number.isFinite(new Date(raw.t * 1000).getTime()) || raw.t * 1000 > Date.now()) {
     return fail("finnhub", "empty", `${symbol} için fiyat dönmedi`);
   }
 
@@ -191,10 +189,10 @@ export async function getQuote(
          sıfır" değil "bilmiyoruz" demek. Gerekçe `Quote` tipinde. */
       change: raw.d ?? null,
       changePct: raw.dp ?? null,
-      open: raw.o || null,
-      high: raw.h || null,
-      low: raw.l || null,
-      prevClose: raw.pc || null,
+      open: positiveNumber(raw.o),
+      high: positiveNumber(raw.h),
+      low: positiveNumber(raw.l),
+      prevClose: positiveNumber(raw.pc),
       volume: null,
       tradedAt: raw.t ? new Date(raw.t * 1000) : null,
     },

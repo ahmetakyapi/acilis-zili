@@ -7,7 +7,8 @@ import { getConsensusTarget } from "@/lib/analyst-target-data";
 import { getLatestTarget, getNextEarnings, getStatus } from "@/lib/data";
 import { db } from "@/lib/db";
 import { getStockInvestors } from "@/lib/investor-data";
-import { addEtDays, boundedTtl, daysBetweenEt, todayEt } from "@/lib/market-hours";
+import { addEtDays, boundedTtl, daysBetweenEt, isSessionTrade, todayEt } from "@/lib/market-hours";
+import { capFromUsdInputs, usdMarketCapInputs } from "@/lib/market-cap";
 import { getCompanyProfile, getQuote } from "@/lib/providers";
 import { getPeriodChanges } from "@/lib/providers/alpaca";
 import { getRecommendations } from "@/lib/providers/finnhub";
@@ -142,15 +143,18 @@ export const loadScreen = cache(async function loadScreen(rawSymbol: string, loc
 
   /* Fiyat ya da profil yoksa değerlendirilecek bir hisse yok. */
   if (!quote.ok && !profile.ok) return null;
-  const price = quote.ok ? quote.data.price : null;
+  const price = quote.ok && !quote.stale && isSessionTrade(quote.data.tradedAt, status) ? quote.data.price : null;
   const metric = raw.ok ? raw.data : {};
   const m = (key: string) => num(metric[key]);
 
   /* Hisse sayısı profilden (adet — sağlayıcının milyon cinsini
      `getProfile` çeviriyor); piyasa değeri canlı fiyatla. */
-  const sharesOut = profile.ok && profile.data.shareOutstanding ? profile.data.shareOutstanding : null;
-  const marketCap =
-    sharesOut !== null && price !== null ? sharesOut * price : profile.ok ? profile.data.marketCap : null;
+  const capital = profile.ok ? usdMarketCapInputs(profile.data) : null;
+  const marketCap = capFromUsdInputs(capital, price);
+  // Yerel para cinsinden pay başı nakit ve bant, ADS adedi ya da USD
+  // fiyatıyla birleştirilemez. Yalnız oran sağlayan ölçüler bağımsızdır.
+  const domestic = capital?.currency === "USD";
+  const sharesOut = domestic ? capital.shareOutstanding : null;
   const industry = profile.ok ? profile.data.industry : null;
   /* Banka ve sigortada cari oran raporlanmıyor, borç/özsermaye işin
      doğası gereği yüksek, serbest nakit akışı mevduat hareketiyle oynuyor:
@@ -209,8 +213,8 @@ export const loadScreen = cache(async function loadScreen(rawSymbol: string, loc
     debtToEquity: m("totalDebt/totalEquityQuarterly") ?? m("totalDebt/totalEquityAnnual"),
     cash: cashPerShare !== null && sharesOut !== null ? cashPerShare * sharesOut : null,
     freeCashFlow: fcfPerShare !== null && sharesOut !== null ? fcfPerShare * sharesOut : null,
-    high52: m("52WeekHigh"),
-    low52: m("52WeekLow"),
+    high52: domestic ? m("52WeekHigh") : null,
+    low52: domestic ? m("52WeekLow") : null,
     return6m: num(ch[symbol]),
     market6m: num(ch.SPY),
     sector6m: sectorEtf ? num(ch[sectorEtf]) : null,

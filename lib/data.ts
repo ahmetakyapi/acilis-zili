@@ -36,6 +36,7 @@ import {
   addEtDays,
   etParts,
   getMarketStatus,
+  isSessionTrade,
   todayEt,
   type MarketHoliday,
   type MarketStatus,
@@ -43,6 +44,8 @@ import {
 import { TR_ZONE, formatInZone, zoneWallTime } from "./session-clock";
 import type { BriefPeriod } from "./brief";
 import { isIsoDay } from "./date-input";
+import { capFromUsdInputs, currentProfileDate, KNOWN_ADS_SYMBOLS, usdMarketCapInputs } from "./market-cap";
+import { storedUsdCap } from "./market-cap-sql";
 
 /**
  * Sayfaların kullandığı okuma fonksiyonları.
@@ -426,7 +429,7 @@ export async function getUpcomingEarnings(
         epsEstimate: earningsCalendar.epsEstimate,
         name: symbolsTable.name,
         logoUrl: symbolsTable.logoUrl,
-        marketCap: symbolsTable.marketCap,
+        marketCap: storedUsdCap.as("market_cap"),
       })
       .from(earningsCalendar)
       .leftJoin(symbolsTable, eq(symbolsTable.symbol, earningsCalendar.symbol))
@@ -1132,7 +1135,7 @@ export type SymbolMeta = {
    * ölçüyor, yani sıralama ve seçim de yanlış değerden çıkıyordu.
    */
   marketCap: number | null;
-  /** Ödenmiş hisse sayısı — canlı piyasa değeri hesabı bunu kullanır. */
+  /** ABD kotasyonu cinsinden eşdeğer adet. ADS dönüşümü burada tamamlanmıştır. */
   shareOutstanding: number | null;
   /**
    * Şirketin ANA BORSASININ para birimi (ISO kodu) — USD olmayabilir.
@@ -1190,8 +1193,6 @@ export type SymbolMeta = {
  * katına çıkarsa yine kayıtlı değere düşülür — o durumda da sayı eski
  * olur ama alternatif, BRK.B'yi mikro şirket göstermek.
  */
-const CAP_MERTEBE_KATI = 10;
-
 export function liveMarketCap(
   /* Fonksiyonun ihtiyacı iki alan. Tam `SymbolMeta` isteniyordu ve şirketler
      dizini bu yüzden yalnızca denetimi geçmek için sahte bir nesne kuruyordu
@@ -1203,17 +1204,7 @@ export function liveMarketCap(
     | null,
   price: number | null | undefined,
 ): number | null {
-  if (!meta) return null;
-  if (meta.shareOutstanding && typeof price === "number" && price > 0) {
-    const canli = meta.shareOutstanding * price;
-    if (meta.marketCap && meta.marketCap > 0) {
-      const kat =
-        Math.max(canli, meta.marketCap) / Math.min(canli, meta.marketCap);
-      if (kat > CAP_MERTEBE_KATI) return meta.marketCap;
-    }
-    return canli;
-  }
-  return meta.marketCap;
+  return capFromUsdInputs(meta, price);
 }
 
 /* İSTEK İÇİNDE TEKİL. Aynı sembol listesi bir sayfada birden çok yerden
@@ -1276,6 +1267,8 @@ const loadSymbolTable = unstable_cache(
         name: symbolsTable.name,
         marketCap: symbolsTable.marketCap,
         currency: symbolsTable.currency,
+        country: symbolsTable.country,
+        profileAt: symbolsTable.updatedAt,
         shareOutstanding: symbolsTable.shareOutstanding,
         logoUrl: symbolsTable.logoUrl,
         industry: symbolsTable.industry,
@@ -1283,6 +1276,7 @@ const loadSymbolTable = unstable_cache(
         isIndexProxy: symbolsTable.isIndexProxy,
         volume: quotesCacheTable.volume,
         cachedPrice: quotesCacheTable.price,
+        tradedAt: quotesCacheTable.tradedAt,
       })
       .from(symbolsTable)
       .leftJoin(
@@ -1292,7 +1286,7 @@ const loadSymbolTable = unstable_cache(
   },
   /* Sürümlü anahtar (20 Ekim): önbellek dağıtımlar arası ortak; seçilen
      sütunlar ya da tipleri değişirse sürüm artar (bkz. CLAUDE.md). */
-  ["symbol-table-v1"],
+  ["symbol-table-v2"],
   { revalidate: 300 },
 );
 
@@ -1307,13 +1301,32 @@ const loadSymbolTable = unstable_cache(
    dışında (cron, betik) `cache()` doğrudan çağırır, davranış aynı. */
 const symbolTable = cache(() => loadSymbolTable());
 
+type SymbolTableRow = Awaited<ReturnType<typeof symbolTable>>[number];
+
+function companyInputs(row: SymbolTableRow, status: MarketStatus) {
+  const input = usdMarketCapInputs(row);
+  // Next önbelleği tarihleri ISO metnine dönüştürebilir. updatedAt bir
+  // işlem anı değildir. Eski fiyat bölünme sonrası yeni adetle çarpılmaz.
+  const trade = row.tradedAt && new Date(row.tradedAt);
+  const current = trade && trade.getTime() <= Date.now() && isSessionTrade(trade, status);
+  const capital = currentProfileDate(row.profileAt) ? input : { shareOutstanding: null, marketCap: null };
+  return {
+    currency: input.currency,
+    shareOutstanding: capital.shareOutstanding,
+    storedMarketCap: capital.marketCap,
+    volume: current ? row.volume : null,
+    marketCap: liveMarketCap(capital, current ? row.cachedPrice : null),
+  };
+}
+
 async function loadSymbolNames(
   list: string[],
 ): Promise<Record<string, SymbolMeta>> {
   if (list.length === 0) return {};
   try {
     const wanted = new Set(list);
-    const rows = (await symbolTable()).filter((r) => wanted.has(r.symbol));
+    const [table, status] = await Promise.all([symbolTable(), getStatus()]);
+    const rows = table.filter((r) => wanted.has(r.symbol));
     return Object.fromEntries(
       rows.map((r) => [
         r.symbol,
@@ -1321,18 +1334,14 @@ async function loadSymbolNames(
           /* Yabancı para biriminde hisse sayısı × DOLAR fiyatı anlamsız bir
              sayı verir (TSM'de 5,7 kat, NetEase'te 37 kat sapıyor: ADR
              oranları bilinmiyor). O yüzden ikisi de null. */
-          const usd = r.currency === "USD";
-          const stored = usd ? r.marketCap : null;
-          const shares = usd ? r.shareOutstanding : null;
+          // Oranı ve yerel birimi doğrulanmış ADS için yalnız eşdeğer
+          // adet kullanılır, yabancı piyasa değeri hiçbir zaman dönmez.
+          const inputs = companyInputs(r, status);
           return {
             name: r.name,
-            marketCap:
-              liveMarketCap(
-                { marketCap: stored, shareOutstanding: shares },
-                r.cachedPrice,
-              ) ?? stored,
-            shareOutstanding: shares,
-            currency: r.currency,
+            marketCap: inputs.marketCap,
+            shareOutstanding: inputs.shareOutstanding,
+            currency: inputs.currency,
             logoUrl: logoSrc(r.symbol, r.logoUrl),
             industry: r.industry,
             sector: r.sector,
@@ -1383,12 +1392,11 @@ export type CompanyRow = {
 /** Endeks ETF'leri hariç, profili bilinen şirketler. */
 export async function getCompanies(): Promise<CompanyRow[]> {
   try {
-    const rows = (await symbolTable()).filter((r) => !r.isIndexProxy);
+    const [table, status] = await Promise.all([symbolTable(), getStatus()]);
+    const rows = table.filter((r) => !r.isIndexProxy);
     // USD dışı piyasa değeri (ör. TWD) USD ile sıralanamaz — yok sayılır.
     return rows.map((r) => {
-      const usd = r.currency === "USD";
-      const storedMarketCap = usd ? r.marketCap : null;
-      const shareOutstanding = usd ? r.shareOutstanding : null;
+      const inputs = companyInputs(r, status);
       return {
         symbol: r.symbol,
         name: r.name,
@@ -1406,20 +1414,17 @@ export async function getCompanies(): Promise<CompanyRow[]> {
            GICS'i gösteriyordu, yani aynı şirket iki ekranda iki sektör
            taşıyordu. Tohumda olmayan sembolde sağlayıcının alanı kalıyor. */
         industry: indexMemberOf(r.symbol)?.sub ?? r.industry,
-        volume: r.volume,
+        volume: inputs.volume,
         logoUrl: logoSrc(r.symbol, r.logoUrl),
-        storedMarketCap,
-        shareOutstanding,
+        storedMarketCap: inputs.storedMarketCap,
+        shareOutstanding: inputs.shareOutstanding,
         /* Canlı hesap `liveMarketCap` ile AYNI FONKSİYONDAN geçiyor — kural
            iki yerde ayrı yazılıyken sağlayıcının bozuk hisse sayısına karşı
            konan denetim yalnızca birinde vardı ve şirketler dizini (asıl
            listeleme ekranı) korumasız kalıyordu. Tek fark, burada fiyatın
            önbellek tablosundan gelmesi — sayfa aynı hesabı canlı kotasyonla
            tekrar yapıyor. */
-        marketCap: liveMarketCap(
-          { marketCap: storedMarketCap, shareOutstanding },
-          r.cachedPrice,
-        ),
+        marketCap: inputs.marketCap,
       };
     });
   } catch (error) {
@@ -1542,12 +1547,12 @@ export async function getIndexDriftCandidates(
       .select({
         symbol: symbolsTable.symbol,
         name: symbolsTable.name,
-        marketCap: symbolsTable.marketCap,
+        marketCap: storedUsdCap,
         currency: symbolsTable.currency,
         isIndexProxy: symbolsTable.isIndexProxy,
       })
       .from(symbolsTable)
-      .where(gte(symbolsTable.marketCap, INDEX_DRIFT_THRESHOLD_USD));
+      .where(gte(storedUsdCap, INDEX_DRIFT_THRESHOLD_USD));
 
     return rows
       .filter(
@@ -1579,7 +1584,16 @@ export async function getStalestSymbols(limit: number): Promise<string[]> {
     const rows = await db
       .select({ symbol: symbolsTable.symbol })
       .from(symbolsTable)
-      .orderBy(asc(symbolsTable.updatedAt))
+      // Eski profil upsert'i para ve ülkeyi güncellemediğinden ADS
+      // sembolleri tohumun varsayılan USD'sini haftalarca koruyabiliyordu.
+      // Aynı bütçede bu kayıtlar önce gelir. Bir kez düzeldikten sonra
+      // yeniden en eski profil sırasına girerler.
+      .orderBy(
+        sql`case when ${inArray(symbolsTable.symbol, KNOWN_ADS_SYMBOLS)}
+          and (${symbolsTable.currency} = 'USD' or ${symbolsTable.currency} is null or ${symbolsTable.country} is null)
+          then 0 else 1 end`,
+        asc(symbolsTable.updatedAt),
+      )
       .limit(limit);
     return rows.map((r) => r.symbol);
   } catch (error) {

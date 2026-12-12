@@ -27,6 +27,7 @@ import {
   getStalestSymbols,
 } from "@/lib/data";
 import { getCompanyProfile } from "@/lib/providers";
+import { storedUsdCap } from "@/lib/market-cap-sql";
 import { symbols as symbolsTable } from "@/lib/schema";
 import { ALL_MEMBERS } from "@/db/seed/indices";
 import { SPOTLIGHT_SYMBOLS } from "@/lib/spotlight";
@@ -473,8 +474,8 @@ async function run(): Promise<NextResponse> {
     const majors = await db
       .select({ symbol: symbolsTable.symbol })
       .from(symbolsTable)
-      .where(isNotNull(symbolsTable.marketCap))
-      .orderBy(desc(symbolsTable.marketCap))
+      .where(isNotNull(storedUsdCap))
+      .orderBy(desc(storedUsdCap))
       .limit(COMPANY_NEWS_SYMBOLS);
 
     const from = addEtDays(today, -2);

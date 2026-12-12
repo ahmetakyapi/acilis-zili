@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { primaryOnly } from "../db/seed/indices";
 import { canonicalSymbol } from "../lib/symbols";
-import { getSnapshots, getPeriodChanges, getBarsMulti } from "../lib/providers/alpaca";
+import { getSnapshots, getPeriodChanges, getBars, getBarsMulti } from "../lib/providers/alpaca";
 import { resetAlpacaMemoForTests } from "../lib/providers/alpaca";
 import { resetProviderUsageForTests } from "../lib/providers/usage";
 
@@ -23,6 +23,20 @@ async function withProvider(handler: typeof fetch, run: () => Promise<void>) {
 // kullanmak hafta sonu gün barı eksik bir gece kaydı üretiyordu.
 const snapshot = { latestTrade: { p: 200, t: "2026-12-08T16:00:00Z" }, prevDailyBar: { c: 190 } };
 const bar = (c: number) => ({ c, o: c, h: c, l: c, v: 100, t: new Date().toISOString() });
+
+test("grafikte yanlış kod, geçersiz fiyat ve gelecek tarih kullanılmaz", async () => {
+  await withProvider(async () => Response.json({ symbol: "2330.TW", bars: [bar(3)] }), async () => {
+    assert.equal((await getBars("TSM", "1M", 0)).ok, false);
+  });
+  await withProvider(async () => Response.json({ bars: { TSM: [
+    bar(20), bar(0), bar(-1), { ...bar(11), t: "invalid" },
+    { ...bar(100), t: new Date(Date.now() + 86_400_000).toISOString() },
+  ] } }), async () => {
+    const result = await getBars("TSM", "1M", 0);
+    assert.ok(result.ok);
+    assert.deepEqual(result.data.map(item => item.close), [20]);
+  });
+});
 
 test("Berkshire aliases use the canonical row regardless of database order", () => {
   const rows = [{ symbol: "BRK-B", name: "Alias" }, { symbol: "BRK.B", name: "Canonical" }, { symbol: "BRK-A", name: "Class A" }, { symbol: "AAPL", name: "Apple" }];

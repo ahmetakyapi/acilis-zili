@@ -19,6 +19,7 @@ import { getDictionary, getLocale } from "@/lib/i18n";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
 import { isTechnicalSymbol } from "@/lib/technical";
 import { logoSrc } from "@/lib/logos";
+import { storedUsdCap } from "@/lib/market-cap-sql";
 import { auth } from "@/auth";
 import { hasRiskMenu } from "@/lib/risk/store";
 import { SITE_MIN_QUERY, searchSite, type SiteEntry, type SiteGroup } from "@/lib/search-catalog";
@@ -397,7 +398,7 @@ export async function GET(request: Request) {
               when ${symbols.name} ilike ${escaped + "%"} or ${symbols.name} ilike ${"% " + escaped + "%"} then 3
               else 4
             end`,
-        sql`${symbols.marketCap} desc nulls last`,
+        sql`${storedUsdCap} desc nulls last`,
       )
       .limit(8);
 

@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { TimeoutError, withTimeout } from "./timeout";
+import { withScreenBackup } from "./timeout";
 import { after } from "next/server";
 import { inArray, eq, and, sql } from "drizzle-orm";
 import { db } from "../db";
@@ -27,6 +27,8 @@ import {
   type Quote,
 } from "./types";
 import { logoSrc } from "@/lib/logos";
+import { currentProfileDate, positiveNumber } from "@/lib/market-cap";
+import { canonicalSymbol } from "@/lib/symbols";
 
 export * as alpaca from "./alpaca";
 export * as finnhub from "./finnhub";
@@ -114,22 +116,25 @@ const lastPersisted = new Map<string, number>();
  * künyesiyle) ve piyasa değerinin taban fiyatı (`loadSymbolTable`, beş
  * dakikalık önbellek); ikisi için de 30 dakikalık yaş, 15 saniyelik yaş
  * kadar iyi — yedekten gelen fiyat her durumda "bayat" diye basılıyor.
- * Damgası olmayan kotasyon yine her zaman yazılır.
+ * Damgası olmayan kotasyon daha yeni bir fiyatın önüne geçemez.
  */
 const QUOTE_PERSIST_MIN_MS = 30 * 60_000;
 const lastPersistedAt = new Map<string, number>();
 
-async function persistQuotes(quotes: Quote[]): Promise<void> {
+async function persistQuotes(quotes: Quote[], source: "alpaca" | "finnhub" = "alpaca"): Promise<void> {
   if (quotes.length === 0) return;
 
   const nowMs = Date.now();
   const fresh = quotes.filter((q) => {
     const stamp = q.tradedAt?.getTime() ?? 0;
-    /* Damgası olmayan kotasyon her zaman yazılır: karşılaştıracak bir şey
-       yok ve son bilinen değer tablosunun boş kalması daha kötü. */
-    if (!stamp) return true;
-    if (nowMs - (lastPersistedAt.get(q.symbol) ?? 0) < QUOTE_PERSIST_MIN_MS) return false;
-    return lastPersisted.get(q.symbol) !== stamp;
+    /* Damgasız kayıt daha önce tablonun boş kalmaması için yazılıyordu.
+       Aynı fiyat piyasa değeri hesabına da girdiği için artık gün şart. */
+    if (!stamp || stamp > nowMs || !positiveNumber(q.price)) return false;
+    const last = lastPersisted.get(q.symbol);
+    if (last && stamp <= last) return false;
+    // Yeni seansın ilk işlemi önceki seansın 30 dakikalık beklemesine takılmaz.
+    return !last || nowMs - (lastPersistedAt.get(q.symbol) ?? 0) >= QUOTE_PERSIST_MIN_MS ||
+      etParts(new Date(last)).dateStr !== etParts(q.tradedAt!).dateStr;
   });
   if (fresh.length === 0) return;
 
@@ -145,6 +150,7 @@ async function persistQuotes(quotes: Quote[]): Promise<void> {
     prevClose: q.prevClose,
     volume: q.volume,
     tradedAt: q.tradedAt,
+    source: q.realtime ? "alpaca-live" : source,
     updatedAt: now,
   }));
 
@@ -171,8 +177,11 @@ async function persistQuotes(quotes: Quote[]): Promise<void> {
               prevClose: sql`excluded.prev_close`,
               volume: sql`excluded.volume`,
               tradedAt: sql`excluded.traded_at`,
+              source: sql`excluded.source`,
               updatedAt: sql`excluded.updated_at`,
             },
+            // Eşzamanlı isteklerin yavaş olanı daha yeni fiyatı geri alamaz.
+            setWhere: sql`${quotesCache.tradedAt} is null or ${quotesCache.tradedAt} < excluded.traded_at`,
           }),
       ),
     );
@@ -227,7 +236,8 @@ async function quotesFromCache(
     const result: Record<string, Quote> = {};
     let oldest: Date | null = null;
     for (const row of rows) {
-      if (row.price === null) continue;
+      if (row.price === null || !positiveNumber(row.price) || !row.tradedAt ||
+        !Number.isFinite(row.tradedAt.getTime()) || row.tradedAt.getTime() > Date.now()) continue;
       /* En ESKİ damga alınıyor, en yenisi değil: kartta tek bir tarih
          yazılıyor ve o tarih "bu ekrandaki en eski sayı ne kadar geride"
          sorusunu cevaplamalı. */
@@ -422,7 +432,7 @@ export function mergeRealtime(
   const quotes: Record<string, Quote> = {};
   let live = 0;
   for (const [symbol, quote] of Object.entries(data)) {
-    const bar = bars[symbol] ?? bars[symbol.replace("-", ".")];
+    const bar = bars[symbol] ?? bars[canonicalSymbol(symbol)];
     /* AYNI ET GÜNÜ ŞART (16 Ekim). `prevClose` gecikmeli işlemin seansına
        göre seçildi (alpaca.ts → referenceClose). Gecikmeli tape'te bugün
        henüz işlem yoksa o referans DÜNKÜ kotasyonunki — iki gün önceki
@@ -432,10 +442,13 @@ export function mergeRealtime(
        referansın seansı da bilinmiyor. İkisinde de gecikmeli kotasyon kalır
        ve kendi seansını söyler. */
     const sameDay =
-      quote.tradedAt !== null && bar !== undefined && etParts(quote.tradedAt).dateStr === etParts(bar.minute).dateStr;
+      quote.tradedAt !== null && Number.isFinite(quote.tradedAt.getTime()) &&
+      bar !== undefined && Number.isFinite(bar.minute.getTime()) &&
+      etParts(quote.tradedAt).dateStr === etParts(bar.minute).dateStr;
     const fresh =
       bar &&
       sameDay &&
+      positiveNumber(bar.close) && bar.minute.getTime() <= nowMs &&
       nowMs - bar.minute.getTime() <= REALTIME_MAX_AGE_MS &&
       bar.minute.getTime() > quote.tradedAt!.getTime();
     if (!fresh) {
@@ -615,7 +628,7 @@ async function fetchQuotesCore(
       const guncel = expectsSessionData(status)
         ? isSessionTrade(enYeniIslem, status)
         : closedResponseCurrent(enEskiCekim ?? new Date(0), status, new Date());
-      if (guncel) await persistLater(() => persistQuotes(Object.values(quotes)));
+      if (guncel) await persistLater(() => persistQuotes(Object.values(quotes), "finnhub"));
       return ok(quotes, "finnhub", { fetchedAt: damga, stale: !guncel });
     }
   }
@@ -668,16 +681,37 @@ export async function getQuotesWithin(
   status: MarketStatus,
   budgetMs: number,
 ): Promise<ProviderResult<Record<string, Quote>>> {
-  const live = getQuotes(symbolList, status);
-  try {
-    return await withTimeout(live, budgetMs);
-  } catch (error) {
-    if (!(error instanceof TimeoutError)) throw error;
-  }
-  const cached = await quotesFromCache([...new Set(symbolList)]);
-  /* Önbellek de boşsa canlı isteği beklemekten başka yol yok. */
-  if (Object.keys(cached.quotes).length === 0) return live;
-  return ok(cached.quotes, "cache", { stale: true, fetchedAt: cached.oldest ?? undefined });
+  return displayQuotesForKey([...new Set(symbolList)].sort().join(","), status, budgetMs);
+}
+
+/* Aynı ekranın şeridi, grafiği ve fiyatı hem ana isteği hem de
+   gecikirse yapılan yedek okumayı paylaşır. Az sayıda kalmış eski
+   satırla yeni bir listeyi boşaltma. Kısmi paketler yalnız geniş
+   gruplarda ve en az %90 kapsamada kullanılır. Kaynağın eski olduğunu
+   gizleme ve eksik zaman damgasını bugünün tarihiyle tamamlama. */
+const displayQuotesForKey = cache(async function displayQuotesForKey(
+  key: string,
+  status: MarketStatus,
+  budgetMs: number,
+): Promise<ProviderResult<Record<string, Quote>>> {
+  const symbols = key ? key.split(",") : [];
+  const live = quotesForKey(key, status);
+  if (!symbols.length) return live;
+  return withScreenBackup(live, budgetMs, async () => {
+    const cached = await quotesFromCache(symbols);
+    // Bu yalnızca erken dönüş. Önceki seans işlemine erken öncelik
+    // verilmez. Sağlayıcı gerçekten düşerse son bilinen yol yine açık.
+    const current = Object.fromEntries(Object.entries(cached.quotes)
+      .filter(([, quote]) => isSessionTrade(quote.tradedAt, status)));
+    if (!cached.oldest || !Number.isFinite(cached.oldest.getTime()) || cached.oldest.getTime() > Date.now() ||
+        Object.keys(current).length < Math.ceil(symbols.length * .9)) return null;
+    return ok(current, "cache", { stale: true, fetchedAt: cached.oldest });
+  });
+});
+
+/** Yalnız okuma. Alarm, analiz ve yazma yollarına süreli yedek girmez. */
+export function getDisplayQuotes(symbols: string[], status: MarketStatus) {
+  return getQuotesWithin(symbols, status, 1200);
 }
 
 /**
@@ -723,11 +757,25 @@ export async function getWeeklyChanges(
   return result.ok ? result.data : {};
 }
 
+/** Sıralama haftaya bağlıysa tüm veriyi bekle. Diğer sıralamalarda
+ * ikincil bir sütun 8 sn boyunca hazır fiyat listesini tutmasın. */
+export function getTableWeek(symbols: string[], status: MarketStatus, required: boolean) {
+  const weekly = getWeeklyChanges(symbols, status);
+  return required ? weekly : withScreenBackup<Record<string, number>>(weekly, 2000, async () => ({}));
+}
+
 export async function getQuote(
   symbol: string,
   status: MarketStatus,
 ): Promise<ProviderResult<Quote>> {
-  const result = await getQuotes([symbol], status);
+  return singleQuote(symbol, await getQuotes([symbol], status));
+}
+
+export async function getDisplayQuote(symbol: string, status: MarketStatus) {
+  return singleQuote(symbol, await getDisplayQuotes([symbol], status));
+}
+
+function singleQuote(symbol: string, result: ProviderResult<Record<string, Quote>>): ProviderResult<Quote> {
   if (!result.ok) return result;
 
   const quote = result.data[symbol];
@@ -785,6 +833,7 @@ async function persistBars(
       .onConflictDoUpdate({
         target: [candlesCache.symbol, candlesCache.timeframe],
         set: { bars, fetchedAt },
+        setWhere: sql`${candlesCache.fetchedAt} <= excluded.fetched_at`,
       });
     sonBarImzasi.set(anahtar, imza);
   } catch {
@@ -819,6 +868,7 @@ async function persistBarsMulti(
           bars: sql`excluded.bars`,
           fetchedAt: sql`excluded.fetched_at`,
         },
+        setWhere: sql`${candlesCache.fetchedAt} <= excluded.fetched_at`,
       });
     for (const [symbol, bars] of entries) {
       sonBarImzasi.set(`${symbol}:${range}`, barImzasi(bars));
@@ -884,10 +934,14 @@ function cachedBarsUsable(
   status: MarketStatus,
   now: Date = new Date(),
 ): boolean {
-  if (bars.length === 0) return false;
-  if (fetchedAt && fetchedAt.getTime() < now.getTime() - BARS_CACHE_MAX_AGE_MS) {
+  if (!Array.isArray(bars) || bars.length === 0) return false;
+  if (!fetchedAt || !Number.isFinite(fetchedAt.getTime()) || fetchedAt > now ||
+    fetchedAt.getTime() < now.getTime() - BARS_CACHE_MAX_AGE_MS) {
     return false;
   }
+  // Eski önbellek, sağlayıcı doğrulaması eklenmeden önce yazılmış olabilir.
+  if (bars.some(bar => !bar || !positiveNumber(bar.time) || bar.time * 1000 > now.getTime() ||
+    !positiveNumber(bar.open) || !positiveNumber(bar.close) || !positiveNumber(bar.high) || !positiveNumber(bar.low))) return false;
   if (!INTRADAY_RANGES.has(range)) return true;
   const last = bars[bars.length - 1];
   return etParts(new Date(last.time * 1000)).dateStr === status.sessionDate;
@@ -948,6 +1002,16 @@ export async function getChartBarsMulti(
   const missing = unique.filter((symbol) => !out[symbol]);
   if (missing.length === 0 || options.allowCache === false) return out;
 
+  return { ...out, ...await readCachedBars(missing, range, status) };
+}
+
+async function readCachedBars(
+  missing: string[],
+  range: ChartRange,
+  status: MarketStatus,
+  currentOnly = false,
+): Promise<Record<string, Bar[]>> {
+  const out: Record<string, Bar[]> = {};
   try {
     const rows = await db
       .select()
@@ -960,6 +1024,7 @@ export async function getChartBarsMulti(
       );
     for (const row of rows) {
       if (!row.bars) continue;
+      if (currentOnly && !barsCurrent(row.fetchedAt, status, candleTtlSeconds(range, status))) continue;
       const cached = row.bars as Bar[];
       if (!cachedBarsUsable(range, cached, row.fetchedAt, status)) continue;
       out[row.symbol] = cached;
@@ -969,6 +1034,24 @@ export async function getChartBarsMulti(
   }
 
   return out;
+}
+
+/* Küçük grafik gruplarında tek gecikme tüm kapağı bekletmesin.
+   Bu yolda satır başına bayat damgası yok. Erken yedek için TÜM
+   sembollerin aynı normal tazelik ve seans kontrolünden geçmesi şart.
+   Yazma ve raporlama doğrudan getChartBarsMulti kullanır. */
+const displayBarsForKey = cache(async (key: string, range: ChartRange, status: MarketStatus) => {
+  const symbols = key ? key.split(",") : [];
+  const primary = getChartBarsMulti(symbols, range, status);
+  if (!symbols.length || symbols.length > 60) return primary;
+  return withScreenBackup(primary, 1400, async () => {
+    const cached = await readCachedBars(symbols, range, status, true);
+    return symbols.every((symbol) => cached[symbol]?.length) ? cached : null;
+  });
+});
+
+export function getDisplayBarsMulti(symbols: string[], range: ChartRange, status: MarketStatus) {
+  return displayBarsForKey([...new Set(symbols)].sort().join(","), range, status);
 }
 
 /**
@@ -1111,6 +1194,24 @@ export async function getChartBars(
     return primary;
   }
 
+  return (await readCachedChart(symbol, range, status)) ?? primary;
+}
+
+/* Hisse sayfasındaki yıllık grafik, hareketli ortalamalar ve teknik
+   fotoğraf tek bir istek + en fazla tek bir yedek okuma paylaşır. */
+export const getDisplayBars = cache(async function getDisplayBars(
+  symbol: string,
+  range: ChartRange,
+  status: MarketStatus,
+) {
+  return withScreenBackup(getChartBars(symbol, range, status), 1400, () => readCachedChart(symbol, range, status));
+});
+
+async function readCachedChart(
+  symbol: string,
+  range: ChartRange,
+  status: MarketStatus,
+): Promise<ProviderResult<Bar[]> | null> {
   try {
     const [row] = await db
       .select()
@@ -1138,7 +1239,7 @@ export async function getChartBars(
     // yoksay
   }
 
-  return primary;
+  return null;
 }
 
 /* --------------------------------------------------------------------------
@@ -1178,7 +1279,7 @@ export const getCompanyProfile = cache(async function getCompanyProfile(
 ): Promise<ProviderResult<CompanyProfile>> {
   const live = await finnhub.getProfile(symbol);
 
-  if (live.ok) {
+  if (live.ok && currentProfileDate(live.fetchedAt)) {
     const profile = live.data;
     const stamp = live.fetchedAt.getTime();
     if (lastProfileStamp.get(profile.symbol) !== stamp) {
@@ -1197,7 +1298,7 @@ export const getCompanyProfile = cache(async function getCompanyProfile(
             shareOutstanding: profile.shareOutstanding,
             ipoDate: profile.ipoDate,
             weburl: profile.weburl,
-            updatedAt: new Date(),
+            updatedAt: live.fetchedAt,
           })
           .onConflictDoUpdate({
             target: symbolsTable.symbol,
@@ -1206,11 +1307,17 @@ export const getCompanyProfile = cache(async function getCompanyProfile(
               exchange: profile.exchange,
               industry: profile.industry,
               logoUrl: profile.logoUrl,
+              // Seed satırındaki varsayılan USD, KRW/TWD profilini
+              // dolara çeviremez. Birimler ve miktarlar tek yazımdır.
+              country: profile.country,
+              currency: profile.currency,
               marketCap: profile.marketCap,
               shareOutstanding: profile.shareOutstanding,
               weburl: profile.weburl,
-              updatedAt: new Date(),
+              updatedAt: live.fetchedAt,
             },
+            setWhere: sql`${symbolsTable.updatedAt} <= excluded.updated_at or
+              (${symbolsTable.country} is null and excluded.country is not null)`,
           });
         // Yalnız başarılı yazmadan sonra: düşen yazma bir sonrakinde denenir.
         lastProfileStamp.set(profile.symbol, stamp);
@@ -1245,8 +1352,8 @@ export const getCompanyProfile = cache(async function getCompanyProfile(
           logoUrl: logoSrc(row.symbol, row.logoUrl),
           country: row.country,
           currency: row.currency,
-          marketCap: row.marketCap,
-          shareOutstanding: row.shareOutstanding,
+          marketCap: currentProfileDate(row.updatedAt) ? positiveNumber(row.marketCap) : null,
+          shareOutstanding: currentProfileDate(row.updatedAt) ? positiveNumber(row.shareOutstanding) : null,
           ipoDate: row.ipoDate,
           weburl: row.weburl,
         },
@@ -1258,5 +1365,5 @@ export const getCompanyProfile = cache(async function getCompanyProfile(
     // yoksay
   }
 
-  return live;
+  return live.ok ? fail("finnhub", "empty", `${symbol} için güncel profil bulunamadı`) : live;
 });

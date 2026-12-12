@@ -15,9 +15,11 @@ import { db } from "../lib/db";
 import { symbols as symbolsTable } from "../lib/schema";
 import { ALL_MEMBERS } from "../db/seed/indices";
 import { sql } from "drizzle-orm";
+import { matchesProfileTicker, profileUnits } from "../lib/market-cap";
 
 type RawProfile = {
   name?: string;
+  ticker?: string;
   exchange?: string;
   finnhubIndustry?: string;
   logo?: string;
@@ -44,7 +46,7 @@ async function fetchProfile(symbol: string): Promise<RawProfile | null> {
     }
     if (!res.ok) return null;
     const data = (await res.json()) as RawProfile;
-    return data?.name ? data : null;
+    return data?.name && matchesProfileTicker(symbol, data.ticker) ? data : null;
   }
   return null;
 }
@@ -69,17 +71,11 @@ async function main() {
         sector: member.sector ?? null,
         industry: member.sub ?? profile.finnhubIndustry ?? null,
         logoUrl: profile.logo || null,
-        country: profile.country ?? null,
-        currency: profile.currency ?? "USD",
+        country: profile.country?.trim().toUpperCase() || null,
+        currency: profile.currency?.trim().toUpperCase() || null,
         // Finnhub piyasa değerini MİLYON cinsinden ve yerel para biriminde verir.
-        marketCap:
-          typeof profile.marketCapitalization === "number"
-            ? profile.marketCapitalization * 1e6
-            : null,
-        shareOutstanding:
-          typeof profile.shareOutstanding === "number"
-            ? profile.shareOutstanding * 1e6
-            : null,
+        marketCap: profileUnits(profile.marketCapitalization),
+        shareOutstanding: profileUnits(profile.shareOutstanding),
         ipoDate: profile.ipo || null,
         weburl: profile.weburl || null,
         updatedAt: new Date(),

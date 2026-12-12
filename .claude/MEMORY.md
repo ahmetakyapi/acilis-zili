@@ -9,6 +9,12 @@ Bu dosya tasarım kararlarının uygulamadaki yerini gösterir. Kararların gere
 - Türkiye ve New York saati `lib/session-clock.ts` üzerinden hesaplanır. Her günün tatil ve erken kapanış kaydı farklı olabilir. `sessionWindows` çağrısında o günün kapanışı ile tatil listesini birlikte ver. Aranın gösterimi için takip eden işlem günü de önemlidir.
 - Gece, ara, hafta sonu, tatil ve yaz saati örnekleri `tests/trading-phase.test.ts` içinde. Kaynaklar [Nasdaq duyurusu](https://www.nasdaqtrader.com/TraderNews.aspx?id=ETA2026-77), [NYSE Arca işlem saatleri](https://www.nyse.com/trade/equities/extended-hours-trading) ve [tatil takvimi](https://www.nyse.com/trade/hours-calendars).
 
+## Fiyat ve Şirket Büyüklüğü
+
+- ABD fiyatı, ana borsadaki adi paydan farklı bir aracı temsil edebilir. [TSMC'nin SEC belgesinde](https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/exhibit21.htm) bir TSM ADS'si beş payı, [SK hynix izahnamesinde](https://www.sec.gov/Archives/edgar/data/2120882/000119312526299963/d32785d424b4.htm) bir SKHY ADS'si payın onda birini temsil eder. Bu nedenle iki şirketin adi pay adedi aynı yönde dönüştürülmez. Güncel fiyat veya piyasa değeri koda yazılmaz.
+- `lib/market-cap.ts` profilin ülkesini, parasını ve bilinen ADS oranını denetler. Geçmişte tohumun USD varsayımı güncellemede kalmıştı. Yerel tutar ve yanlış pay adedi sıralamayı da bozuyordu. Geçersiz kayda güvenilmez. `lib/data.ts` içindeki `getStalestSymbols` bu profillere günlük bütçede öncelik verir.
+- Doğrulama için `tests/market-cap.test.ts` iki ters oranı ve hatalı USD etiketini, `tests/quote-snapshot.test.ts` işlem zamanını, `tests/realtime-overlay.test.ts` sınıf ve fiyat eşlemesini sınar. Ayrıntılar `.claude/rules/veri-ve-onbellek.md` içindedir.
+
 ## Görsel Kararlar
 
 - Ana sayfadaki tek eksen `components/today/hero-timeline.ts`. Taralı kısım işlem yapılmayan zamanı, renkli bantlar gerçek seansları gösterir. Uzun bekleme sıkıştırılabilir. Aynı günün işlem saatleri ortak ölçektedir.

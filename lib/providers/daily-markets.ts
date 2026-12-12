@@ -2,7 +2,7 @@ import { cache } from "react";
 import { todayEt } from "@/lib/market-hours";
 import { getSeries, type SeriesRequest } from "./fred";
 import { fail, ok, responseDate, type MacroObservation, type MacroSeriesData, type ProviderResult } from "./types";
-import { withBody } from "./timeout";
+import { withBody, withScreenBackup } from "./timeout";
 
 const CBOE_URL = "https://cdn-api.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv";
 const TREASURY_URL = "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml";
@@ -90,14 +90,21 @@ const directRead = cache(async (
 
 /** Doğrudan yayımlanan kapanış ile FRED'in tarihlerini karşılaştırır.
  * Seviyeler veya önceki kapanışlar iki sağlayıcı arasında karıştırılmaz. */
-export async function getDailyMarketSeries(definition: SeriesRequest, limit = 2, options: { forceRefresh?: boolean } = {}): Promise<ProviderResult<MacroSeriesData>> {
+export async function getDailyMarketSeries(definition: SeriesRequest, limit = 2, options: { forceRefresh?: boolean; screen?: boolean } = {}): Promise<ProviderResult<MacroSeriesData>> {
   const isVix = definition.seriesId === "VIXCLS";
   if (!isVix && !TENORS[definition.seriesId]) return getSeries(definition, limit, options);
-  const [direct, fred] = await Promise.all([
-    directRead(definition.seriesId, limit, Boolean(options.forceRefresh), todayEt()),
-    getSeries(definition, limit, options),
-  ]);
-  if (!direct.ok) return fred;
-  if (!fred.ok) return direct;
-  return (fred.data.observations.at(-1)?.date ?? "") > (direct.data.observations.at(-1)?.date ?? "") ? fred : direct;
+  const primary = directRead(definition.seriesId, limit, Boolean(options.forceRefresh), todayEt());
+  const secondary = getSeries(definition, limit, options);
+  const complete = Promise.all([primary, secondary]).then(([direct, fred]) => {
+    if (!direct.ok) return fred;
+    if (!fred.ok) return direct;
+    return (fred.data.observations.at(-1)?.date ?? "") > (direct.data.observations.at(-1)?.date ?? "") ? fred : direct;
+  });
+  if (!options.screen || options.forceRefresh) return complete;
+  // İki yanıt da zamanında geldiyse güncel olan kazanır. Şeritte tek
+  // kaynak yeterlidir. Başarısız erken yanıt, diğerini devreden çıkarmaz.
+  return withScreenBackup(complete, 1200, async () => {
+    const first = await Promise.race([primary, secondary]);
+    return first.ok && first.data.observations.length ? first : null;
+  });
 }

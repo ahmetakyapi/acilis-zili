@@ -93,3 +93,15 @@ test("işlem anı bilinmiyorsa referansın seansı da bilinmez — katman uygula
   );
   assert.equal(live, 0);
 });
+
+test("gelecek bar, geçersiz fiyat ve bilinmeyen hisse sınıfı işlem fiyatına karışmaz", () => {
+  const minute = new Date(now - 60_000);
+  for (const bar of [
+    { close: 102.5, minute: new Date(now + 1000) }, { close: 0, minute },
+    { close: NaN, minute }, { close: 104, minute: new Date(NaN) },
+  ]) {
+    assert.equal(mergeRealtime({ MU: quote() }, { MU: bar }, now).live, 0);
+  }
+  const preferred = quote({ symbol: "XYZ-P" });
+  assert.equal(mergeRealtime({ "XYZ-P": preferred }, { "XYZ.P": { close: 110, minute } }, now).live, 0);
+});

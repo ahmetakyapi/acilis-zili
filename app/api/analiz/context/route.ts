@@ -3,6 +3,7 @@ import { desc, inArray } from "drizzle-orm";
 import { checkBearer, type AuthOutcome } from "@/lib/api-auth";
 import { db } from "@/lib/db";
 import { earningsAnalyses, symbols } from "@/lib/schema";
+import { storedUsdCap } from "@/lib/market-cap-sql";
 import { addEtDays, todayEt } from "@/lib/market-hours";
 import { sectorGroupOf } from "@/lib/sectors";
 import { SPOTLIGHT_SYMBOLS } from "@/lib/spotlight";
@@ -127,7 +128,7 @@ export async function GET(request: Request) {
             name: symbols.name,
             exchange: symbols.exchange,
             industry: symbols.industry,
-            marketCap: symbols.marketCap,
+            marketCap: storedUsdCap,
             currency: symbols.currency,
           })
           .from(symbols)

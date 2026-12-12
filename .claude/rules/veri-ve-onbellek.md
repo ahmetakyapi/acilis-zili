@@ -3,6 +3,7 @@ paths:
   - "lib/**"
   - "app/**"
   - "components/**"
+  - "scripts/sync-profiles.ts"
 ---
 
 <!-- Yol kapsamlı kural: eşleşen bir dosya okunduğunda/düzenlendiğinde yüklenir. Kaynak: kök CLAUDE.md'den taşındı (8 Kasım 2026); kural metni aynen korundu. -->
@@ -29,6 +30,30 @@ paths:
    YENİ işleme bakar; alarm gibi yazan yollar her sembolün kendi seansını
    ister (`sessionReadings`, `lib/price-alerts.ts`) — yoksa henüz işlem
    görmemiş hisse dünün yüzdesiyle alarm tetikliyordu.
+
+## ABD Kotasyonu ve Piyasa Değeri
+
+- **Fiyatı işlem anıyla birlikte doğrula.** Sembol, enstrüman ve tarih
+  aynı kayda ait olmalı. Yalnız `lib/symbols.ts` içindeki bilinen sınıf
+  eşlemelerini kullan. Gelecek zamanlı, sıfır veya geçersiz fiyatı kabul
+  etme. Daha eski yanıt yeni işlemi önbellekte ezmemeli.
+- **Birimleri profille birlikte güncelle.** Finnhub profilinin kodunu
+  `matchesProfileTicker` ile doğrula. `profileUnits` milyonları adede
+  çevirir. Ülke, para birimi, pay adedi ve yerel piyasa değeri aynı
+  güncellemede yazılır. Eksik para birimine USD atama. Bu kural
+  `scripts/sync-profiles.ts` için de geçerli.
+- **USD hesabı tek yerden geçer.** Ham profili `lib/market-cap.ts` içindeki
+  `usdMarketCapInputs` ile bir kez dönüştür. `getSymbolNames` ve
+  `getCompanies` eşdeğer adedi zaten döndürür. `liveMarketCap` bu adedi
+  ABD kotasyonuyla çarpar. Doğrulanmış ADS için eşdeğer adet, adi pay
+  adedinin bir ADS'nin temsil ettiği paya bölümüdür. Yeni oranı ihraççı
+  veya SEC belgesiyle doğrula. Para veya birim belirsizse tutar boş kalır.
+  Fiyat bulunmadığında yalnız doğrulanmış USD yedeğini kullan. SQL
+  sıralamaları ve eşikleri `lib/market-cap-sql.ts` içindeki `storedUsdCap`
+  üzerinden kur. Eksik değeri sıralamada sona al, pay hesabında gizle.
+- **Değişikliği sınarken** `tests/market-cap.test.ts`, `tests/quote-snapshot.test.ts`
+  ve `tests/realtime-overlay.test.ts` dosyalarını birlikte çalıştır. Aynı
+  sembol ve aynı an için liste, detay, grafik ve şirket kartını karşılaştır.
 
 ## Saat: TR Önce
 

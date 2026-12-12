@@ -152,6 +152,29 @@ test("gece işleminde kapanış yoksa veya gün barı ileri sarıldıysa güncel
   }
 });
 
+test("anlık görüntüde fiyat ve saat aynı işlemden gelir, başka sembol ve gelecek işlem reddedilir", async () => {
+  const status = getMarketStatus(new Date("2026-12-08T16:00:00Z"));
+  const result = await withFetch(
+    async () => Response.json({
+      AAPL: {
+        latestTrade: { t: "2026-12-08T15:59:00Z" },
+        minuteBar: bar("2026-12-08T15:47:00Z", 10, 12, 9, 11, 50),
+        prevDailyBar: bar("2026-12-08T05:00:00Z", 8, 10, 7, 10, 200),
+      },
+      TSM: { symbol: "2330.TW", latestTrade: { p: 10, t: "2026-12-08T15:30:00Z" } },
+      SKHY: { latestTrade: { p: 12, t: "2026-12-09T15:30:00Z" } },
+      BAD: { latestTrade: { p: -1, t: "2026-12-08T15:30:00Z" } },
+    }),
+    () => getSnapshots(["AAPL", "TSM", "SKHY", "BAD"], 15, { status }),
+  );
+  assert.ok(result.ok);
+  assert.deepEqual(Object.keys(result.data), ["AAPL"]);
+  assert.equal(result.data.AAPL.price, 11);
+  assert.equal(result.data.AAPL.tradedAt?.toISOString(), "2026-12-08T15:47:00.000Z");
+  assert.equal(result.data.AAPL.prevClose, null);
+  assert.equal(result.data.AAPL.changePct, null);
+});
+
 test("tatil dönüşünde son yarım gün barı 13.00 ET sonrası işlem sayılmaz", async () => {
   const status = getMarketStatus(new Date("2026-12-28T02:30:00Z"), [
     { date: "2026-12-24", earlyCloseEt: "13:00", nameTr: "", nameEn: "" },
