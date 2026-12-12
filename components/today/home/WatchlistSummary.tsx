@@ -12,13 +12,13 @@ import {
   ButtonLink,
 } from "@/components/ui/primitives";
 import { getStatus, getSymbolNames, getUserSymbols, type SymbolMeta } from "@/lib/data";
-import { getQuotes } from "@/lib/providers";
+import { getDisplayQuotes } from "@/lib/providers";
 import type { Bar, Quote } from "@/lib/providers/types";
 import { type Dictionary, type Locale } from "@/lib/i18n";
 import { logoSrc } from "@/lib/logos";
 import { cn, directionOf, formatPrice } from "@/lib/utils";
 import { Sparkline } from "@/components/ui/Sparkline";
-import { getChartBarsMulti } from "@/lib/providers";
+import { getDisplayBarsMulti } from "@/lib/providers";
 import { sessionDomain } from "@/components/today/index-feed";
 import styles from "./WatchlistSummary.module.css";
 import { getUserAlerts, type PriceAlert } from "@/lib/price-alerts";
@@ -88,7 +88,7 @@ export async function WatchlistSummary({ locale, t }: { locale: Locale; t: Dicti
 
   if (userSymbols.length === 0) {
     const status = await getStatus();
-    const quotes = pendingAlertSymbols.length > 0 ? await getQuotes(pendingAlertSymbols, status) : null;
+    const quotes = pendingAlertSymbols.length > 0 ? await getDisplayQuotes(pendingAlertSymbols, status) : null;
     const alerts = quotes?.ok
       ? await settleAlerts(session.user.id, alertData.alerts, quotes.data, status, !quotes.stale)
       : alertData.alerts;
@@ -121,10 +121,10 @@ export async function WatchlistSummary({ locale, t }: { locale: Locale; t: Dicti
      Sorgu ücretsiz sayılır: `getSymbolNames` istek içinde önbellekli ve
      anahtarı sıralı sembol dizesi, aynı sayfada beş kez daha çağrılıyor. */
   /* Bekleyen alarmların sembolleri AYNI kotasyon isteğinde: ayrı bir
-     istek aynı hissenin iki ayrı paketi demek (CLAUDE.md → getQuotes). */
+     istek aynı hissenin iki ayrı paketi demek (CLAUDE.md → getDisplayQuotes). */
   const [result, bars, names] = await Promise.all([
-    getQuotes([...shown, ...pendingAlertSymbols], status),
-    getChartBarsMulti(shown, "1D", status),
+    getDisplayQuotes([...shown, ...pendingAlertSymbols], status),
+    getDisplayBarsMulti(shown, "1D", status),
     getSymbolNames(shown),
   ]);
   /* Şekil sayıyla aynı seansı anlatmalı — gerekçe `IndexStrip` içinde. */

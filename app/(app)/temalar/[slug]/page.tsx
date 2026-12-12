@@ -45,7 +45,7 @@ import { getStatus, getSymbolNames } from "@/lib/data";
 import { getI18n, type Dictionary, type Locale } from "@/lib/i18n";
 import { logoSrc } from "@/lib/logos";
 import { metaDescription, missingMetadata } from "@/lib/page-meta";
-import { getQuotes } from "@/lib/providers";
+import { getDisplayQuotes } from "@/lib/providers";
 import { pageAlternates } from "@/lib/site";
 import { sameSessionMoves, themePhase } from "@/lib/theme-stats";
 import {
@@ -123,7 +123,7 @@ const loadTheme = cache(async function loadTheme(slug: string) {
   const status = await getStatus();
   const universe = await themeUniverse();
   const [quotesResult, names] = await Promise.all([
-    getQuotes(universe, status),
+    getDisplayQuotes(universe, status),
     getSymbolNames(universe),
   ]);
   const quotes = quotesResult.ok ? quotesResult.data : {};
@@ -134,13 +134,13 @@ const loadTheme = cache(async function loadTheme(slug: string) {
       : [...theme.symbols];
 
   const rows = memberSymbols
-    .map((symbol) => themeRow(symbol, quotes, names, status))
+    .map((symbol) => themeRow(symbol, quotes, names, status, !quotesResult.ok || Boolean(quotesResult.stale)))
     .sort(byMarketCap);
   const moves = sameSessionMoves(rows);
   const benchmark =
     theme.benchmark && quotesResult.ok
       ? {
-          ...themeRow(theme.benchmark.symbol, quotes, names, status),
+          ...themeRow(theme.benchmark.symbol, quotes, names, status, !quotesResult.ok || Boolean(quotesResult.stale)),
           displayName: theme.benchmark.name,
         }
       : null;

@@ -19,7 +19,7 @@ import { verdictLabel, verdictOf, type VerdictKey } from "@/lib/analysis";
 import { getHolidays, getStatus, getSymbolNames } from "@/lib/data";
 import { getI18n } from "@/lib/i18n";
 import { pageMetadata } from "@/lib/page-meta";
-import { getQuotes } from "@/lib/providers";
+import { getDisplayQuotes } from "@/lib/providers";
 import { displayZone, formatInZone } from "@/lib/session-clock";
 import {
   TECHNICAL_SYMBOLS,
@@ -69,7 +69,7 @@ export default async function TechnicalPage() {
 
   const [board, quotes, meta, publishedSymbols] = await Promise.all([
     getTechnicalBoard(),
-    getQuotes(symbols, status),
+    getDisplayQuotes(symbols, status),
     getSymbolNames(symbols),
     getPublishedSymbols(),
   ]);
@@ -241,7 +241,10 @@ export default async function TechnicalPage() {
             KAPAK". */}
         {board.length > 0 && latest && (
         <div className={styles.planBlock}>
-        {summary.plans > 0 && (
+        {/* Alım planı olmayan yayında üç bağlamsız sıfır yerine
+            yayın durumunu söyle. Destek ve direnç planları altta sürer. */}
+        {summary.plans > 0 ? (
+          <>
           <div className={styles.headGauge}>
             <b className={styles.headGaugeTitle}>{t.technical.proximityLabel}</b>
             <span className={`numeral ${styles.headGaugeCount}`}>{t.technicalVisuals.plansCount.replace("{n}", String(summary.plans))}</span>
@@ -257,7 +260,6 @@ export default async function TechnicalPage() {
               )}
             </span>
           </div>
-        )}
           <dl className={styles.headStats} aria-label={t.technical.proximityLabel}>
             <div data-tone={proximity.inZone > 0 ? "up" : undefined} data-key="up">
               <dt>{t.technical.proximityInZone}</dt>
@@ -271,13 +273,13 @@ export default async function TechnicalPage() {
               <dt>{t.technical.proximityBelowStop}</dt>
               <dd className="numeral">{proximity.belowStop}</dd>
             </div>
-            {summary.plans > 0 && (
-              <div data-key="away">
+            <div data-key="away">
                 <dt>{t.feedVisuals.technicalCover.proximityAway}</dt>
                 <dd className="numeral">{Math.max(0, summary.plans - proximity.inZone - proximity.near - proximity.belowStop)}</dd>
-              </div>
-            )}
+            </div>
           </dl>
+          </>
+        ) : <p className="text-small text-body">{t.technicalVisuals.noPlan}</p>}
         </div>
         )}
       </DirectoryHeader>
@@ -367,7 +369,7 @@ export default async function TechnicalPage() {
             more={t.technical.foldMore.replace("{n}", String(Math.max(0, board.length - PHONE_CARDS)))}
             less={t.technical.foldLess}
           >
-          <div className={styles.grid} data-motion-stagger>
+          <div id="technical-plans" className={styles.grid} data-motion-stagger>
             {board.map(({ row, previousStance }, index) => (
               <div key={row.symbol} className={styles.cell} data-verdict={verdictOf(row.stance)} data-fold={index >= PHONE_CARDS || undefined} data-morph-scope>
                 <TechnicalCard
@@ -446,7 +448,7 @@ export default async function TechnicalPage() {
 
       {/* YEDİNCİ ADIM BURADA EKSİKTİ. Ekranın en büyük sayısı kart
           başındaki fiyat ve o fiyat canlı kotasyondan geliyor, ama
-          `getQuotes` çağıran on bir sayfanın yalnızca bu ikisi damgasızdı:
+          `getDisplayQuotes` çağıran on bir sayfanın yalnızca bu ikisi damgasızdı:
           kaynak, çekilme saati ve 15 dakikalık gecikme hiçbir yerde
           yazmıyordu. Bayatlık da yalnızca "Şu An" etiketini düşürüyordu —
           o etiket seans dışında zaten düşüyor, yani bayatlığın kendi

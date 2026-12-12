@@ -4,7 +4,7 @@ import {
   analysisHref,
   verdictLabel,
   verdictOf,
-  } from "@/lib/analysis";
+} from "@/lib/analysis";
 import type { AnalysisIndexRow, SymbolMeta } from "@/lib/data";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { MetricStrip } from "@/components/earnings/MetricStrip";
@@ -115,12 +115,12 @@ export function RecentAnalysesStrip({
           yalnız telefonda; ≥640'ta kabın genişliğine sığan kadar TAM çip. */}
       <div className={styles.rail}>
       <ScrollEdges as="ul" className={`no-scrollbar ${styles.list}`}>
-        {rows.map((row) => {
+        {rows.map((row, index) => {
           const verdict = verdictOf(row.verdict);
           /* Liste yuvası: yalnız depodaki logo (gerekçe `listLogoSrc`). */
           const logoUrl = listLogoSrc(row.symbol);
           return (
-            <li key={`${row.symbol}-${row.period}`} className={styles.item}>
+            <li key={`${row.symbol}-${row.period}`} className={styles.item} style={{ "--i": index } as React.CSSProperties}>
               <Link
                 href={analysisHref(row.symbol, row.period)}
                 prefetch={false}
@@ -140,7 +140,7 @@ export function RecentAnalysesStrip({
                 data-verdict={verdict}
               >
                 <span className={styles.identity}>
-                  <LogoTile symbol={row.symbol} logoUrl={logoUrl} size="sm" />
+                  <LogoTile symbol={row.symbol} logoUrl={logoUrl} size="md" />
                   <span className={styles.names}>
                     <span className={styles.symbol}>{row.symbol}</span>
                     <span className={styles.company}>{row.company}</span>
@@ -148,17 +148,20 @@ export function RecentAnalysesStrip({
                   {/* Hangi çeyreğin okunduğu: `periodLabel` sorguda geliyor. */}
                   <span className={`figure ${styles.period}`}>{row.periodLabel}</span>
                 </span>
+                <span className={styles.headline}>{row.headline}</span>
                 <span className={styles.foot}>
                   <VerdictPill verdict={verdict} label={verdictLabel(verdict, t)} score={row.score} size="xs" />
                   {row.reactionPct !== null ? (
                     <span className={styles.reaction}>
                       <span className={styles.reactionHead}>
                         <span>{L.reaction}</span>
-                        <b className={cn("numeral", row.reactionPct >= 0 ? "text-up" : "text-down")}>
-                          {row.reactionPct >= 0 ? "▲" : "▼"} {formatPercentPlain(row.reactionPct, locale, 1)}
+                        <b className={cn("numeral", row.reactionPct > 0 ? "text-up" : row.reactionPct < 0 ? "text-down" : "text-body")}>
+                          {row.reactionPct > 0 ? "▲" : row.reactionPct < 0 ? "▼" : "="} {formatPercentPlain(row.reactionPct, locale, 1)}
                         </b>
                       </span>
-                      <MetricStrip value={row.reactionPct} scale={reactionScale} />
+                      {row.reactionPct === 0
+                        ? <span className={styles.flat} aria-hidden />
+                        : <MetricStrip value={row.reactionPct} scale={reactionScale} />}
                     </span>
                   ) : (
                     <span className={styles.noReaction}>{L.noReaction}</span>

@@ -30,12 +30,12 @@ import { allowCompareSet } from "@/lib/compare-limit";
 import { rateLimit, requestKey } from "@/lib/rate-limit";
 import { CompareAdd } from "@/components/markets/CompareAdd";
 import { RangeTrack, ScaleBar } from "@/components/markets/CompareScale";
-import { getChartBarsMulti, getQuotes } from "@/lib/providers";
+import { getDisplayBarsMulti, getDisplayQuotes } from "@/lib/providers";
 import { getKeyMetrics } from "@/lib/providers/finnhub";
 import { isEvdsConfigured } from "@/lib/providers/evds";
 import { CURRENCY_MODES, isCurrencyMode, type CurrencyMode } from "@/lib/fx";
 import { feedNotice } from "@/components/stock/quote-session";
-import { sessionQuote } from "@/lib/technical";
+import { sessionPrice } from "@/lib/market-cap";
 import { getI18n } from "@/lib/i18n";
 import { industryLabel, sectorLabel } from "@/lib/sectors";
 import {
@@ -50,6 +50,7 @@ import {
   type CompareSeries,
 } from "@/lib/compare";
 import {
+  bandFiyatiKapsiyorMu,
   cn,
   directionOf,
   directionText,
@@ -334,17 +335,18 @@ export async function CompareBoard({
 
   const [quotesResult, names, barsBySymbol, ...metricResults] =
     await Promise.all([
-      getQuotes(symbols, status),
+      getDisplayQuotes(symbols, status),
       getSymbolNames(symbols),
-      getChartBarsMulti(symbols, range, status),
+      getDisplayBarsMulti(symbols, range, status),
       ...symbols.map((symbol) => getKeyMetrics(symbol)),
     ]);
 
-  // Bir pakette farklı günlerin işlemleri olabilir. Son fiyat kalır,
-  // başka seansın yüzdesi ve hacmi bugünkü değerlerle yarışmaz.
+  // Sütunların tarihi ortak. Bir pakette farklı günlerin işlemleri
+  // olabilir. Önceki seansın fiyatı güncel F/K, piyasa değeri veya
+  // 52 hafta işaretçisine de taşınmaz. Fiyat ve yüzdesi birlikte elenir.
   const quotes = quotesResult.ok
-    ? Object.fromEntries(Object.entries(quotesResult.data).map(([symbol, quote]) =>
-        [symbol, sessionQuote(quote, status)!] as const,
+    ? Object.fromEntries(Object.entries(quotesResult.data).filter(([symbol, quote]) =>
+        quote.symbol === symbol && sessionPrice(quote, status, quotesResult.stale) !== null,
       ))
     : {};
 
@@ -438,10 +440,12 @@ export async function CompareBoard({
      gelmeli" kuralının tam karşılığı. */
   const peRatioFor = (i: number) => {
     const metrics = metricResults[i];
-    if (!metrics?.ok) return null;
-    return yabanciPara(i)
-      ? metrics.data.peRatio
-      : peRatioOf(quotes[symbols[i]]?.price, metrics.data.eps);
+    const code = names[symbols[i]]?.currency;
+    if (!metrics?.ok || !code) return null;
+    if (code !== "USD") return metrics.data.peRatio;
+    const price = quotes[symbols[i]]?.price;
+    return bandFiyatiKapsiyorMu(price, metrics.data.low52, metrics.data.high52)
+      ? peRatioOf(price, metrics.data.eps) : null;
   };
 
   /* Satırlar tek yerde tanımlı: hem geniş ekrandaki tablo hem mobildeki
@@ -611,6 +615,8 @@ export async function CompareBoard({
            görünüyordu. Kod yazılınca ikisinin farklı ölçüler olduğu
            okunuyor. */
         const kod = names[symbols[i]]?.currency;
+        if (!kod || !(metrics.data.low52 > 0 && metrics.data.high52 > metrics.data.low52)) return NO_VALUE;
+        if (kod === "USD" && !bandFiyatiKapsiyorMu(quotes[symbols[i]]?.price, metrics.data.low52, metrics.data.high52)) return NO_VALUE;
         /* PARA BİRİMİ YALNIZCA DOLAR DIŞINDA. Tablonun geri kalanı
            birimsiz okunuyor — "Son Fiyat" satırı da "181,44" diyor, "$"
            demiyor — ve bandın tek başına simge taşıması tutarsızdı. Simgenin

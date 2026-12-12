@@ -6,7 +6,6 @@ import {
   useMotionValue,
   useScroll,
   useSpring,
-  useTransform,
 } from "motion/react";
 import {
   useEffect,
@@ -542,14 +541,11 @@ export function SectionNav({
  * veriliyor; içeriğe kimlik koyma.
  */
 export function ScrollStage({ children, className, id }: { children: ReactNode; className?: string; id?: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "start 22%"] });
-  const y = useTransform(scrollYProgress, [0, .85, 1], [38, 0, 0]);
-  return <div ref={ref} id={id} className={classes(styles.stage, className)}>
-    {/* CSS disables transforms for reduced motion before first paint. Keeping
-        the same style on the server and client avoids a hydration mismatch. */}
-    <motion.div className={styles.stageContent} style={{ y }}>{children}</motion.div>
-  </div>;
+  /* 13 Aralık. Sahnenin 38 px başlangıç kayması, boş bir bölüm
+     künyesiyle birleşince içeriği başlıktan koparıyordu. Grafik ve
+     panellerin MotionExperience girişleri yeterli. Sahnenin kendisi
+     konum değiştirmez, her bölüm için ayrı kaydırma dinleyicisi yok. */
+  return <div id={id} className={classes(styles.stage, className)}>{children}</div>;
 }
 
 /**

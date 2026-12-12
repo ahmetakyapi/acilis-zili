@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Schibsted_Grotesk } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { headers } from "next/headers";
-import { InkSplash, InkSplashScript } from "@/components/ink/InkSplash";
+import { InkSplashScript } from "@/components/ink/InkSplash";
 import { SiteJsonLd } from "@/components/seo/JsonLd";
 import { ExpandInPlace } from "@/components/layout/ExpandInPlace";
 import { LocaleProvider } from "@/components/layout/LocaleProvider";
@@ -212,7 +212,7 @@ const STYLE_GATE = "body{visibility:hidden}";
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const [{ locale, t }, theme, privacy] = await Promise.all([getI18n(), getTheme(), getPrivacy()]);
+  const [{ locale }, theme, privacy] = await Promise.all([getI18n(), getTheme(), getPrivacy()]);
 
   return (
     <html
@@ -247,7 +247,6 @@ export default async function RootLayout({
         {/* Stil inmeden boyanan kare görünmesin: yalnız Next'in istemcide
             kurduğu 404 yolunda iş görüyor (gerekçe globals.css sonu). */}
         <style>{STYLE_GATE}</style>
-        <InkSplash name={t.brand.name} />
         {/* Kuruluş + site künyesi; sayfa bazlı künyeler kendi rotalarında. */}
         <SiteJsonLd locale={locale} />
         {/* İstemci bağlantıları dili buradan da okur: sunucu çiziminde

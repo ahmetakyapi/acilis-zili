@@ -1822,3 +1822,15 @@
    kuralının (globals.css → "KOYU TEMADA PLAKANIN KENARI") aynısı burada:
    siyah kare logo (NVDA) koyu panelde kenarsız eriyordu. */
 :global(:root[data-theme="dark"]) .companyOverview .companyLogo:not(.companyFallback):not(:global(.skeleton)) { box-shadow:0 0 0 1px var(--line-strong); }
+
+/* Bölüm adıyla ilk kart arasındaki mesafe tek bir boşluktan gelir.
+   Akış beklerken React yorumu/template'ı metin değildir. */
+.chapter > :global(.chapter-heading) {
+  flex-flow:row wrap;
+  align-items:baseline;
+  gap:4px 18px;
+  margin-bottom:calc(min(16px,var(--page-section-gap)) - var(--page-section-gap));
+}
+.chapter > :global(.chapter-heading) > p:empty,
+.fundamentalsChapter > :global(.chapter-heading) > p:not(:has(> span)) { display:none; }
+.chapterNav + .chapter.fundamentalsChapter { padding-top:0; }

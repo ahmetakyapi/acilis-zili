@@ -1,3 +1,4 @@
+import { isSessionTrade } from "@/lib/market-hours";
 import { Suspense, type ReactNode } from "react";
 import { Rows, SquaresFour, X } from "@phosphor-icons/react/dist/ssr";
 import { QueryTransition } from "@/components/layout/QueryTransition";
@@ -29,7 +30,7 @@ import { indexMemberOf, primaryOnly } from "@/db/seed/indices";
 import { getCompanies, getStatus, liveMarketCap, type CompanyRow } from "@/lib/data";
 import { getI18n, type Dictionary, type Locale } from "@/lib/i18n";
 import { pageMetadata } from "@/lib/page-meta";
-import { getQuotes } from "@/lib/providers";
+import { getDisplayQuotes } from "@/lib/providers";
 import {
   EMPTY_FILTERS,
   GICS_SECTORS,
@@ -398,7 +399,7 @@ async function ScreenerTable({
   );
 
   const symbols = known.map((row) => row.symbol);
-  const quotesResult = await getQuotes(symbols, status);
+  const quotesResult = await getDisplayQuotes(symbols, status);
   const quotes = quotesResult.ok ? quotesResult.data : {};
   /* Bayat paketin fiyatı ORANA girmez (veri dürüstlüğü 4): o turda F/K ve
      canlı piyasa değeri kurulmaz, önbellek değeri taban kalır. */
@@ -406,7 +407,8 @@ async function ScreenerTable({
 
   const rows: Row[] = known.map((row) => {
     const company = companyBySymbol.get(row.symbol)!;
-    const price = stale ? null : quotes[row.symbol]?.price ?? null;
+    const q = quotes[row.symbol];
+    const price = !stale && isSessionTrade(q?.tradedAt, status) ? q?.price ?? null : null;
     const m = row.metrics;
     const fk =
       price !== null &&

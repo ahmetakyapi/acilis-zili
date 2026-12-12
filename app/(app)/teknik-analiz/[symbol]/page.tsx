@@ -30,7 +30,7 @@ import { getDictionary, getI18n, type Locale } from "@/lib/i18n";
 import { articleOpenGraph, fittedTitle, metaDescription, missingMetadata } from "@/lib/page-meta";
 import { technicalHeading, technicalTitles } from "@/lib/seo-titles";
 import { ogImageUrl } from "@/lib/og-image";
-import { getChartBars, getQuotes } from "@/lib/providers";
+import { getChartBars, getDisplayQuotes } from "@/lib/providers";
 import { absoluteUrl, pageAlternates } from "@/lib/site";
 import {
   TECHNICAL_SYMBOLS,
@@ -113,7 +113,7 @@ export default async function TechnicalDetailPage(props: PageProps<"/teknik-anal
   const status = await getStatus();
   const notice = feedNotice(status, locale, t);
   /* Kotasyon listenin TAMAMIYLA isteniyor, tek sembolle değil: istek içi
-     önbellek anahtarı sıralanmış sembol dizesi (bkz. `getQuotes`) ve liste
+     önbellek anahtarı sıralanmış sembol dizesi (bkz. `getDisplayQuotes`) ve liste
      sayfasıyla aynı anahtar aynı sayıyı verir. */
   const [detail, meta, quotes, holidays, board, barsResult] = await Promise.all([
     getTechnicalDetail(symbol),
@@ -122,7 +122,7 @@ export default async function TechnicalDetailPage(props: PageProps<"/teknik-anal
        anahtarı sıralanmış sembol dizesi olan bir istek-içi önbellek — tek
        sembol sormak ikinci bir sorgu açardı (bkz. kotasyon yorumu). */
     getSymbolNames([...TECHNICAL_SYMBOLS]),
-    getQuotes([...TECHNICAL_SYMBOLS], status),
+    getDisplayQuotes([...TECHNICAL_SYMBOLS], status),
     getHolidays(),
     getTechnicalBoard(),
     /* KAPAĞIN GRAFİĞİ (14 Kasım). Hisse sayfasının "Hareketli Ortalamalar"

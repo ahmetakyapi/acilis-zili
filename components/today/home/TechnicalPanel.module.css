@@ -25,14 +25,14 @@
 .tally { display:grid; gap:10px; }
 .counts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:0; }
 .counts > div { display:grid; gap:2px; min-width:0; }
-.counts dt { color:var(--text-muted); font-size:var(--text-small); font-weight:700; letter-spacing:.03em; line-height:1.3; }
+.counts dt { color:var(--text-muted); font-size:14px; font-weight:700; letter-spacing:.03em; line-height:1.3; }
 .counts > [data-verdict="buy"] dt { color:var(--up); }
-.counts > [data-verdict="hold"] dt { color:var(--verdict-hold); }
+.counts > [data-verdict="hold"] dt { color:var(--brass-ink); }
 .counts > [data-verdict="sell"] dt { color:var(--down); }
 /* Display sayı: 700, −0,03em (ortak ölçü). Pay sayının taban çizgisinde,
    künye puntosunda. */
 .counts dd { display:flex; align-items:baseline; gap:6px; margin:0; color:var(--text-strong); font-size:28px; font-weight:700; letter-spacing:-.03em; line-height:1.05; }
-.counts dd small { color:var(--text-muted); font-size:var(--text-small); font-weight:600; letter-spacing:0; }
+.counts dd small { color:var(--text-muted); font-size:14px; font-weight:600; letter-spacing:0; }
 /* Boş görüş yerinde durur ama susar: sütun hizası bozulmaz, "AL 0" okunur. */
 .counts > [data-empty] dt, .counts > [data-empty] dd { color:var(--text-muted); }
 /* Şerit 12 piksel: panelin kahraman çizimi (kural: satırın kahramanıysa
@@ -45,57 +45,51 @@
 
 /* ---- Görüş kümeleri ---- */
 .group { display:grid; gap:4px; padding-top:12px; border-top:1px solid var(--line-soft); }
-.groupHead { display:flex; align-items:center; justify-content:space-between; gap:10px; color:var(--text-muted); font-size:var(--text-small); font-weight:600; }
+.groupHead { display:flex; align-items:center; justify-content:space-between; gap:10px; color:var(--text-muted); font-size:14px; font-weight:600; }
 .pending { display:flex; align-items:center; gap:10px; min-width:0; padding-top:12px; border-top:1px solid var(--line-soft); }
-.pendingSymbols { min-width:0; color:var(--text-muted); font-family:var(--font-mono); font-size:var(--text-small); font-weight:600; line-height:1.4; overflow-wrap:anywhere; }
-.pendingTag { flex:none; display:inline-flex; align-items:center; height:22px; padding-inline:8px; border-radius:999px; background:var(--surface-sunken); color:var(--text-muted); font-size:var(--text-small); font-weight:600; }
+.pendingSymbols { min-width:0; color:var(--text-muted); font-family:var(--font-mono); font-size:14px; font-weight:600; line-height:1.4; overflow-wrap:anywhere; }
+.pendingTag { flex:none; display:inline-flex; align-items:center; height:22px; padding-inline:8px; border-radius:999px; background:var(--surface-sunken); color:var(--text-muted); font-size:14px; font-weight:600; }
 /* Hücre en az 50 piksel en (rayda satır başına 6: altışar hisselik küme
    tek satır, sarkan tek logo yok): "GOOGL" (mono 12/600 ≈ 36) ve iki
    satırlık "Sata Döndü" sığar. Kenarlara −6: hücrenin dolgusu logoyu panelin içerik
    hattına oturtur. 24 Kasım: sembolün altında bugünün yüzdesi (12/700,
    yön renginde); hücre 56 → 72. */
-.cells { display:grid; grid-template-columns:repeat(var(--cols,6),minmax(0,1fr)); gap:2px; margin:0 -6px; padding:0; list-style:none; }
-.cell { display:flex; flex-direction:column; align-items:center; gap:3px; min-height:56px; padding:7px 2px 6px; border-radius:10px; text-align:center; transition:background-color 180ms var(--ease-brand); }
-.cell b { margin-top:2px; color:var(--text-strong); font-family:var(--font-mono); font-size:var(--text-small); font-weight:600; line-height:1.1; transition:color 180ms var(--ease-brand); }
-.cell small { color:var(--text-muted); font-size:var(--text-small); font-weight:600; line-height:1.15; text-wrap:balance; }
-.cellChange { color:var(--text-muted); font-size:var(--text-small); font-weight:700; line-height:1.1; letter-spacing:-.01em; white-space:nowrap; }
-.cellChange[data-tone="up"] { color:var(--up); }
-.cellChange[data-tone="down"] { color:var(--down); }
-.cell:focus-visible { outline:2px solid var(--line-focus); outline-offset:-2px; }
-.cell:active { scale:.97; }
-/* "+N" karosu: logo karosunun ölçüsünde (26) gömük tonda, sayı mürekkep
-   renginde; altında künye. Rayda kümenin altıncı hücresi (gerekçe
-   TechnicalPanel.tsx → "RAYDA KÜME TEK SATIR"). */
-.cells > [data-extra] { display:none; }
-.moreTile { display:grid; place-items:center; width:26px; height:26px; border-radius:var(--radius-sm); background:var(--surface-sunken); color:var(--text-strong); font-size:var(--text-small); font-weight:700; letter-spacing:-.01em; }
-.moreCell .cell b { font-family:inherit; color:var(--primary-ink); }
+/* 13 Aralık. 420 px kartta içerik 378 px; 44 px logo ve iki 12 px
+   aralıktan sonra isim ve sayı 310 px'i paylaşır. Dar kapta kısalan tek
+   alan şirket adı. Uzun isim ikinci satıra akar, fiyatın altına girmez. */
+.rows { display:grid; grid-template-columns:minmax(0,1fr); list-style:none; margin:0; padding:0; column-gap:28px; }
+.row { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:4px 12px; align-items:center; padding:8px 0; min-height:60px; }
+.rows li + li, .more { border-top:1px solid var(--line-soft); }
+.identity { display:grid; min-width:0; gap:2px; font-size:14px; line-height:1.3; color:var(--text-body); overflow-wrap:anywhere; }
+.identity b, .change { font-size:17px; line-height:1.2; font-weight:700; letter-spacing:-.02em; color:var(--text-strong); }
+.change { color:var(--text-muted); white-space:nowrap; }
+.change[data-tone="up"] { color:var(--up); }
+.change[data-tone="down"] { color:var(--down); }
+.signal { grid-column:2/-1; color:var(--primary-ink); font-size:14px; line-height:1.35; font-weight:600; }
+.signal[data-alert] { color:var(--down); }
+.more > summary { min-height:44px; display:flex; align-items:center; justify-content:center; gap:6px; cursor:pointer; font-size:14px; font-weight:600; list-style:none; color:var(--primary-ink); }
+.more summary::-webkit-details-marker { display:none; }
+.more:not([open]) .hide, .more[open] .show { display:none; }
+.more[open] svg { transform:rotate(180deg); }
+.row:focus-visible, .more summary:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; border-radius:6px; }
 @media (hover:hover) and (pointer:fine) {
-  .cell:hover { background:var(--primary-tint); }
-  .cell:hover b { color:var(--primary-ink); }
+  .row:hover b { color:var(--primary-ink); }
+  .more summary:hover { text-decoration:underline; }
 }
-
-/* ---- Öne çıkanlar (24 Kasım; gerekçe TechnicalPanel.tsx) ----
-   Tonlu kutu (`--surface-sunken`, gölge yok): panelin içinde ayrı bir
-   okuma. Satır 36 piksel: logo 22 | sembol | görüş (renk görüşten) |
-   durum (stop uyarısı aşağı yön renginde), sağa yaslı. */
-.highlights { display:grid; gap:4px; padding:10px 12px 8px; border-radius:var(--radius-lg); background:var(--surface-sunken); }
-.highlightsHead { margin:0; color:var(--text-muted); font-size:var(--text-small); font-weight:700; }
-.highlights ul { display:grid; margin:0 -6px; padding:0; list-style:none; }
-.highlight { display:grid; grid-template-columns:auto auto auto minmax(0,1fr); align-items:center; column-gap:8px; min-height:36px; padding:4px 6px; border-radius:8px; font-size:var(--text-small); transition:background-color 180ms var(--ease-brand); }
-.highlight b { color:var(--text-strong); font-family:var(--font-mono); font-weight:700; }
-.highlightVerdict { font-weight:700; color:var(--text-muted); white-space:nowrap; }
-.highlightVerdict[data-verdict="buy"] { color:var(--up); }
-.highlightVerdict[data-verdict="hold"] { color:var(--verdict-hold); }
-.highlightVerdict[data-verdict="sell"] { color:var(--down); }
-.highlightStatus { min-width:0; overflow:hidden; justify-self:end; color:var(--text-body); font-weight:600; text-overflow:ellipsis; white-space:nowrap; }
-.highlightStatus[data-alert] { color:var(--down); }
-.highlight:focus-visible { outline:2px solid var(--line-focus); outline-offset:-2px; }
-@media (hover:hover) and (pointer:fine) { .highlight:hover { background:var(--primary-tint); } }
-@media (pointer:coarse) { .highlight { min-height:44px; } }
-.note { margin:-6px 0 0; color:var(--text-muted); font-size:var(--text-small); line-height:1.45; }
+@media (prefers-reduced-motion:no-preference) {
+  .row > :first-child, .more svg { transition:transform 220ms var(--ease-brand); }
+  .row:is(:hover,:focus-visible) > :first-child { transform:translateY(-1px) scale(1.05); }
+}
+@container technical-home (max-width:280px) {
+  .row { column-gap:8px; }
+  .identity b, .change { font-size:16px; }
+  .counts { gap:4px; }
+  .counts dd { flex-wrap:wrap; gap:2px 4px; font-size:24px; }
+}
+.note { margin:-6px 0 0; color:var(--text-muted); font-size:14px; line-height:1.45; }
 
 /* ---- Yayın künyesi ---- */
-.editions { display:grid; gap:4px; margin:0; padding-top:12px; border-top:1px solid var(--line-soft); font-size:var(--text-small); line-height:1.5; }
+.editions { display:grid; gap:4px; margin:0; padding-top:12px; border-top:1px solid var(--line-soft); font-size:14px; line-height:1.5; }
 .editions > div { display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 12px; }
 .editions dt { color:var(--text-muted); }
 .editions dd { margin:0; color:var(--text-body); font-weight:600; }
@@ -103,9 +97,8 @@
 /* Geniş kapta (tablet, tam genişlik) sayılar ve şerit solda dar bir blok
    olmaz: üç sütun doğal genişliğinde, şerit tam satır. Künye tek satır. */
 @container technical-home (min-width:640px) {
-  .cells { grid-template-columns:repeat(auto-fill,minmax(64px,1fr)); }
-  .cells > [data-extra] { display:list-item; list-style:none; }
-  .moreCell { display:none; }
+  .rows { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .rows li:nth-child(2) { border-top:0; }
   .counts { grid-template-columns:repeat(3,minmax(0,160px)); }
   .editions { grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:32px; }
 }

@@ -1,29 +1,9 @@
-.leaders { min-width:0; }
+/* Önceki yerleşimin ölçümleri */
 /* Ten direct destinations, two stable rows. The old 182px shelf plus
    90px selected reading made the hero 355.8px high on desktop. */
-.choices { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin-top:16px; padding:0; list-style:none; }
-.choices > li { min-width:0; }
-.company { position:relative; display:flex; min-width:0; min-height:91px; align-items:center; flex-direction:column; justify-content:center; gap:8px; padding:16px 4px 10px; border:1px solid var(--line); border-radius:12px; background:var(--premium-surface); transition:border-color .2s var(--ease-brand); -webkit-tap-highlight-color:transparent; }
-.rank { position:absolute; top:7px; left:8px; color:var(--text-muted); font-size:var(--text-nano); line-height:1; }
 /* İlk on şirket düz yüzeyde (24 Eylül): köşe yıkaması, logonun altındaki
    gölge ve hover'da 3 piksel kalkan logo 23 Eylül'ün tonla-derinlik
    taramasından kaçmıştı (gerekçe UtilityExperience.module.css başındaki not). Hover yalnızca kenarlık tonu. */
-.logo { display:block; }
-.symbol { color:var(--text-body); font-size:13px; line-height:1.2; font-weight:600; }
-.open { position:absolute; right:6px; top:6px; color:var(--primary-ink); opacity:0; transform:translate(-2px,2px); transition:opacity .2s var(--ease-brand),transform .25s var(--ease-brand); }
-.company:focus-visible { outline:2px solid var(--line-focus); outline-offset:3px; }
-.company:focus-visible .open { opacity:1; transform:none; }
-@media(hover:hover) and (pointer:fine) {
- .company:hover { border-color:var(--primary-faint); }
- .company:hover .symbol { color:var(--primary-ink); }
- .company:hover .open { opacity:1; transform:none; }
-}
-@media(max-width:767px) { .choices { gap:6px; margin-top:12px; } .company { min-height:84px; padding-inline:2px; } .rank { left:5px; top:5px; } .logo > span { width:34px; height:34px; } .open { display:none; } }
-@media(max-width:359px) { .choices { gap:4px; } .company { min-height:78px; } .logo > span { width:29px; height:29px; } .symbol { font-size:var(--text-nano); } }
-@media(prefers-reduced-motion:reduce) { .company,.open { transition:none; } }
-
-.cap { color:var(--text-muted); font-size:13px; line-height:1.2; white-space:nowrap; letter-spacing:-.015em; margin-top:-4px; }
-
 /* ---- Premium raf (26 Eylül) ----
    Sembol ve değer okunur puntoya çıktı (10 → 12 / 11), birinci şirket
    hafif bir marka yıkamasıyla öne çıkıyor ve her karonun dibinde birinciye
@@ -32,27 +12,8 @@
    ("hover'da kaldırma yok" — hareket.md; 24 Eylül'ün düz yüzey kararının
    kaçağıydı), cevap ton + kenar. Pay çubuğu 3 → 5 piksel, dolgu sitenin
    büyüklük tonu `--bar-soft`. */
-.company { gap:7px; padding-bottom:16px; transition:border-color .25s var(--ease-brand), background-color .18s var(--ease-brand); }
-.company[data-first] { border-color:var(--primary-faint); background:var(--primary-tint); }
-.symbol { font-size:13px; font-weight:700; color:var(--text-strong); }
-.cap { font-size:13px; font-weight:600; color:var(--text-body); margin-top:-3px; }
-.share { position:absolute; left:10px; right:10px; bottom:7px; height:var(--lane-h,5px); border-radius:999px; background:var(--line-soft); overflow:hidden; }
-.share > i { display:block; height:100%; border-radius:999px; background:var(--bar-soft); transform-origin:left center; }
-.company[data-first] .share > i { background:var(--primary); }
-@media(hover:hover) and (pointer:fine) {
- .company:hover { background:var(--primary-tint); }
-}
-@media(max-width:767px) { .symbol { font-size:13px; } .cap { font-size:13px; } .share { left:7px; right:7px; bottom:5px; } }
-@media(prefers-reduced-motion:reduce) { .company { transition:none; } }
-.company:active { scale:.992; }
-@media(prefers-reduced-motion:reduce) { .company:active { scale:none; } }
-
 /* Klavye odağı da fareyle aynı kart tonunu ve sembol vurgusunu alır.
    Basılı durum yalnız tonla verilir; logo uçuşunun geometrisi değişmez. */
-.company:focus-visible { border-color:var(--primary); background:var(--primary-tint); }
-.company:focus-visible .symbol { color:var(--primary-ink); }
-.company:active { background:var(--primary-wash); border-color:var(--primary); }
-
 /* ---- Kapak girişi (9 Ekim) ----
    Raf kapağın parçası ve ilk ekranda: MotionExperience ilk ekrandaki öğeye
    bilinçli olarak dokunmuyor (yüklemede sönme olmasın), giriş bu yüzden
@@ -65,13 +26,8 @@
    (hareket.md: hareket veriyi çizen öğede). Çizen öğe pay çubuğu: o kalıyor,
    süre `--draw`, kademe `--step`in yarısı (10 karo, toplam 180 ms). Önce:
    son çubuk 1.455 ms'de bitiyordu (ölçüldü); şimdi 880. */
-.share { animation:leader-share var(--draw) var(--ease-brand) backwards; animation-delay:calc(var(--i, 0) * var(--step) / 2); }
-@keyframes leader-share { from { clip-path:inset(0 100% 0 0); } to { clip-path:inset(0); } }
-@media(prefers-reduced-motion:reduce) { .share { animation:none; } }
 /* Kapak sekmesi değişince (`CoverTabs`) telefonda panel `display:none`dan
    dönüyor ve CSS girişi baştan oynardı; giriş yalnız yüklemede. */
-:global([data-cover-switched]) .share { animation:none; }
-
 /* ---- Telefonda tek satır şerit (25 Ekim) ----
    Gerekçe CompanyLeaders.tsx. Kap yana kayıyor, dikeyde kırpıyor: giriş
    animasyonu karoyu 16 piksel aşağıdan getiriyor ve `overflow-x:auto` tek
@@ -79,9 +35,41 @@
    (`outline-offset:3px`) kırpılmasın diye; eksi pay hizayı korur. Sağdaki
    40 piksel son karonun yön okunun altında kalmaması için. Karo 76 piksel:
    390'da dört karo ve beşincinin yarısı görünüyor, devamı okunuyor. */
-@media(max-width:639px) {
- .strip { overflow-x:auto; overflow-y:hidden; margin:-3px; padding:3px; scrollbar-width:none; overscroll-behavior-x:contain; }
+/* 13 Aralık. Masaüstünde 5 × 2 minik karo yerine iki sıralı liste.
+   Aynı satırda sembol ve büyüklük, altta şirketin adı ve ince ölçek.
+   Dar kapta kimliği küçültmek yerine şerit yatay kaymaya devam eder. */
+.leaders { min-width:0; container:leaders / inline-size; }
+.choices { display:grid; grid-template:repeat(5,auto) / repeat(2,minmax(0,1fr)); grid-auto-flow:column; column-gap:24px; margin:10px 0 0; padding:0; list-style:none; }
+.choices > li { min-width:0; }
+.choices > li:not(:first-child,:nth-child(6)) { border-top:1px solid var(--line-soft); }
+.company {
+  position:relative; display:grid; align-items:center;
+  grid-template-columns:18px 40px minmax(0,1fr) auto;
+  grid-template-areas:"rank logo symbol cap" "rank logo name name" "rank logo share share";
+  gap:2px 9px; min-height:60px; padding:7px 2px;
+  border-radius:var(--radius-sm); -webkit-tap-highlight-color:transparent;
+}
+.rank { grid-area:rank; color:var(--text-muted); font-size:13px; font-weight:600; text-align:right; }
+.logo { grid-area:logo; display:flex; }
+.logo > span { width:40px; height:40px; }
+.symbol { grid-area:symbol; font-weight:700; color:var(--text-strong); font-size:16px; line-height:1.2; }
+.name { grid-area:name; color:var(--text-body); font-size:13px; line-height:1.35; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cap { grid-area:cap; justify-self:end; color:var(--text-strong); font-weight:650; font-size:15px; line-height:1.2; white-space:nowrap; }
+.share { grid-area:share; display:block; height:4px; margin-top:2px; background:var(--line-soft); border-radius:999px; }
+.share > i { display:block; height:100%; border-radius:inherit; background:var(--bar-soft); transform-origin:left; }
+.company[data-first] .share > i { background:var(--primary); }
+.company:focus-visible { outline:2px solid var(--line-focus); outline-offset:1px; }
+.company:is(:hover,:focus-visible) .symbol { color:var(--primary-ink); }
+@media (prefers-reduced-motion:no-preference) {
+ .share > i { animation:leader-share var(--draw) var(--ease-brand) calc(var(--i,0) * 24ms) backwards; }
+ .company .symbol { transition:color 180ms var(--ease-brand); }
+}
+@keyframes leader-share { from { transform:scaleX(0); } }
+@container leaders (max-width:531px) {
+ .strip { overflow-x:auto; overflow-y:hidden; margin:-4px; padding:4px; scrollbar-width:none; overscroll-behavior-x:contain; scroll-snap-type:x proximity; }
  .strip::-webkit-scrollbar { display:none; }
- .choices { display:flex; width:max-content; padding-inline-end:40px; }
- .choices > li { flex:none; width:76px; }
+ .choices { display:flex; gap:14px; width:max-content; padding-inline-end:36px; }
+ .choices > li:nth-child(n) { width:150px; border:0; scroll-snap-align:start; }
+ .company { grid-template-columns:40px minmax(0,1fr) auto; grid-template-areas:"logo symbol rank" "logo cap cap" "name name name" "share share share"; gap:4px 9px; }
+ .cap { justify-self:start; }
 }

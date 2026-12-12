@@ -1,7 +1,7 @@
 import "server-only";
 
 import { INDEX_STRIP } from "@/db/seed/symbols";
-import { getQuotes } from "@/lib/providers";
+import { getDisplayQuotes } from "@/lib/providers";
 import {
   SESSION_BOUNDS,
   etDateTimeToUtc,
@@ -16,7 +16,7 @@ import {
  *
  * Aynı dört sembolü üç yer okuyor: kahramanın endeks kartları, alt şerit
  * (`TickerFeed`) ve seans içinde kartları tazeleyen `/api/endeks` ucu.
- * Üçü de `getQuotes([...INDEX_STRIP])` soruyor; anahtar sıralı sembol dizesi
+ * Üçü de `getDisplayQuotes([...INDEX_STRIP])` soruyor; anahtar sıralı sembol dizesi
  * olduğu için istek içinde tek tur (CLAUDE.md "İstemci ile sunucu sınırı").
  * Burada yalnızca istemciye inecek biçim kuruluyor: tarih nesneleri ISO
  * dizesine, her kotasyonun YÜZDESİNİN hangi seansı anlattığı da
@@ -42,7 +42,7 @@ export type IndexFeed =
   | { ok: false };
 
 export async function loadIndexFeed(status: MarketStatus): Promise<IndexFeed> {
-  const result = await getQuotes([...INDEX_STRIP], status);
+  const result = await getDisplayQuotes([...INDEX_STRIP], status);
   if (!result.ok) return { ok: false };
   const quotes: Record<string, IndexQuote> = {};
   for (const symbol of INDEX_STRIP) {

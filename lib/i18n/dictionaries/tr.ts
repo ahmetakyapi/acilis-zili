@@ -384,7 +384,8 @@ const tr = {
     /* Endeks kartının yedek çizgisinin künyesi (lib/index-week.ts). */
     indexWeek: "5 Seans",
     /* Teknik panelin rayda kümeyi tek satırda tutan "+N" karosunun künyesi (TechnicalPanel). */
-    technicalMore: "Tümü",
+    technicalMore: "{n} Hisse Daha Göster",
+    technicalLess: "Daha Az Göster",
     themeExtremesMeta: "En Güçlü ve En Zayıf Tema · Üye Medyanı",
     /* Uç kartların altındaki kalan temaların başlığı (MarketTexture → OtherThemes, 29 Kasım). */
     otherThemes: "Diğer Temalar",
@@ -945,7 +946,7 @@ const tr = {
       atResistance: "Dirençte",
       atSupport: "Destekte",
     },
-    statusNote: "Yüzdeler ve seviyeye uzaklıklar son yayın anının fiyatından.",
+    statusNote: "Günlük değişim ve seviyelere uzaklık, yayın anındaki fiyata göre hesaplanır.",
     highlights: "Bugün Öne Çıkanlar",
     /* Kapaktaki gösterge çizimlerinin künyeleri (`SignalGauges`). */
     gauges: {
@@ -4252,6 +4253,10 @@ const tr = {
   /* Şirket kartı — logo ve karoların üstünde açılan ortak okuma
      (components/ui/CompanyCard.tsx). Künyeler Title Case: cümle değiller. */
   companyCard: {
+    adsUnit: "1 ADS = {n} Yerel Hisse",
+    usdPrice: "Fiyat ($)",
+    rangePosition: "Konum",
+    previousClose: "Önceki Kapanış",
     sector: "Sektör",
     marketCap: "Piyasa Değeri",
     price: "Fiyat",
@@ -5107,6 +5112,13 @@ const tr = {
      plan atlası ve detay sayfasındaki senaryo rayı. Cümle şablonları
      `lib/technical-visuals.ts` → `atlasSentence`. */
   technicalVisuals: {
+    previousStocks: "Önceki Hisseler",
+    nextStocks: "Sonraki Hisseler",
+    filteredPlans: "{n} Hisse Planı Gösteriliyor",
+    filteredPlansOne: "{n} Hisse Planı Gösteriliyor",
+    distanceFromPrice: "Fiyata Uzaklık",
+    planDetails: "Planın Ayrıntıları",
+    jumpToPlan: "{symbol} Planına Git",
     atlasTitle: "{n} Hisse, Tek Harita",
     atlasLabel: "Planların ortak ölçekte haritası",
     sentenceZoneSome: "{total} alım planının {n} tanesinde fiyat bölgede",

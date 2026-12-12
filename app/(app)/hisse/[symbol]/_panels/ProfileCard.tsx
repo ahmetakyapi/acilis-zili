@@ -1,3 +1,5 @@
+import { usdMarketCapInputs } from "@/lib/market-cap";
+import { isSessionTrade } from "@/lib/market-hours";
 import styles from "../stock.module.css";
 import cover from "./cover.module.css";
 import { exchangeLabel } from "@/components/stock/exchange-label";
@@ -5,7 +7,7 @@ import { DataError, DataStamp, LogoTile, PanelHeader } from "@/components/ui/pri
 import { RollingFigure } from "@/components/ui/RollingFigure";
 import { getStatus, getCompanies, getSymbolNames, liveMarketCap } from "@/lib/data";
 import { type Dictionary, type Locale } from "@/lib/i18n";
-import { getCompanyProfile, getQuote } from "@/lib/providers";
+import { getCompanyProfile, getDisplayQuote } from "@/lib/providers";
 import { NDX_MEMBERS, SPX_MEMBERS, primaryOnly } from "@/db/seed/indices";
 import { getKeyMetrics } from "@/lib/providers/finnhub";
 import { describeSymbol } from "@/db/seed/descriptions";
@@ -59,7 +61,7 @@ export async function ProfileCard({
   const [result, meta, quoteForCap, metricsForBand, directory] = await Promise.all([
     getCompanyProfile(symbol),
     getSymbolNames([symbol]),
-    getQuote(symbol, status),
+    getDisplayQuote(symbol, status),
     /* 52 hafta bandı — Anahtar Metrikler ile aynı çağrı, `finnhubFetch`
        altı saat önbellekli: yeni tur yok. */
     getKeyMetrics(symbol),
@@ -90,9 +92,15 @@ export async function ProfileCard({
     quoteForCap.ok ? quoteForCap.data.price : null,
     meta[symbol]?.currency ?? null,
   );
-  const liveCapValue = liveMarketCap(meta[symbol], quoteForCap.ok ? quoteForCap.data.price : null);
-  const liveCap = liveCapValue !== null;
-  const marketCap = liveCapValue ?? (profile.currency === "USD" ? profile.marketCap : null);
+  // Meta zaten normalize. Yalnız ham profil aynı birim denetiminden
+  // bir kez geçer. USD etiketi tek başına adedin kanıtı olamaz.
+  const input = !result.stale ? usdMarketCapInputs(profile) : null;
+  const price = quoteForCap.ok && !quoteForCap.stale && isSessionTrade(quoteForCap.data.tradedAt, status)
+    ? quoteForCap.data.price : null;
+  const liveCapValue = liveMarketCap(meta[symbol], price);
+  const marketCap = liveCapValue ?? liveMarketCap(input, price);
+  const shares = liveCapValue === null ? input?.shareOutstanding : meta[symbol]?.shareOutstanding;
+  const liveCap = !!shares && price !== null && marketCap === shares * price;
   /* DİZİNDEKİ SIRA (24 Eylül). Piyasa değeri kartta tek başına bir sayıydı
      ve sağ yarısı boştu: "4,97 T $" büyük mü, küçük mü, okuyucu kendi
      bilgisiyle tamamlamak zorundaydı. Sıra ve en büyük şirkete oranı o

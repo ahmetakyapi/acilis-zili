@@ -19,17 +19,18 @@ export function LoadingMark({ label, compact = false }: { label?: string; compac
   </div>;
 }
 
+/* Aynı sayfanın birden fazla akış sınırı olabilir. Her birine tuval,
+   yazı ve ayrı bekleme katmanı eklemek Piyasalar'da iki zil üretiyordu.
+   Paneller yalnızca boyutunu korur. Sayfa ilerlemesini kabuk gösterir.
+   Kullanıcının kendi başlattığı işlemlerde (sohbet vb.) LoadingMark sürer. */
 export function LoadingSurface({ label }: { label?: string }) {
-  return <div className="loading-surface">
+  return <div className="loading-surface" aria-busy="true" aria-label={label} role={label ? "group" : undefined}>
     <div className="loading-surface-lines" aria-hidden />
-    <div className="loading-surface-status"><LoadingMark label={label} compact /></div>
   </div>;
 }
 
-/** Keeps the existing, measured skeleton structure, adding the same mark. */
 export function LoadingFallback({ label, children }: { label: string; children: ReactNode }) {
-  return <div className="loading-fallback" aria-busy="true">
+  return <div className="loading-fallback" role="group" aria-label={label} aria-busy="true">
     <div className="loading-fallback-content" aria-hidden>{children}</div>
-    <div className="loading-fallback-status"><LoadingMark label={label} compact /></div>
   </div>;
 }

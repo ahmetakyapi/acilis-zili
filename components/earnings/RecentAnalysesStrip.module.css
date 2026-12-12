@@ -48,7 +48,7 @@
 .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
 /* PanelHeader ölçüsü (10 Kasım tutarlılık denetimi): 14/700 idi, sayfanın
    öteki panel başlıkları 16/700/-0,24 piksel. */
-.title { margin: 0; font-size: var(--text-lead); font-weight: 700; letter-spacing: -0.015em; white-space: nowrap; }
+.title { margin: 0; font-size: var(--text-lead); font-weight: 700; letter-spacing: -0.015em; text-wrap: balance; }
 .all {
   display: inline-flex;
   min-height: 44px;
@@ -82,6 +82,8 @@
 .chip {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
   gap: 10px;
   width: 100%;
   min-width: 0;
@@ -99,7 +101,7 @@
 .item { width: 260px; }
 .identity { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .names { display: grid; min-width: 0; line-height: 1.2; }
-.symbol { font-size: var(--text-base); font-weight: 700; color: var(--text-strong); white-space: nowrap; }
+.symbol { font-size: var(--text-read); font-weight: 700; color: var(--text-strong); white-space: nowrap; }
 .company { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-tiny); color: var(--text-muted); }
 .period { align-self: flex-start; margin-left: auto; padding-left: 4px; font-size: var(--text-tiny); color: var(--text-muted); white-space: nowrap; }
 .foot { display: flex; align-items: center; gap: 12px; min-width: 0; padding-top: 10px; border-top: 1px solid var(--line-soft); }
@@ -141,3 +143,28 @@
    → ortak 700) ve aralık 8 → 6; ikisi birlikte satır sığar. */
 .reactionHead { gap: 6px; }
 .reactionHead b { font-weight: 700; }
+
+/* Başlık artık yalnız fareyle üzerine gelince okunmuyor. İki satırdan
+   uzunsa bağlantının adı yine tam, dip ölçüleri aynı hizada. */
+.headline {
+  display: -webkit-box;
+  align-self: start;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+  font-size: var(--text-base);
+  line-height: 1.4;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+.flat { height: 5px; border-radius: 9px; background: var(--line-soft); }
+.flat::after { content: ""; display: block; height: 7px; width: 2px; margin: -1px auto; background: var(--flat); }
+.reactionHead { flex-wrap: wrap; gap: 0 6px; }
+.item { width: min(282px, calc(100vw - 64px)); }
+@media (min-width: 640px) { .item { width: auto; } }
+@media (hover: hover) { .chip:hover .headline { color: var(--primary-ink); } }
+@media (prefers-reduced-motion: no-preference) {
+  .chip::before { animation: verdict-in .36s var(--ease-brand) backwards; animation-delay: calc(var(--i, 0) * 30ms); transform-origin: left; }
+}
+@keyframes verdict-in { from { scale: 0 1; } }

@@ -3,6 +3,8 @@ import { getHolidays, getSymbolNames } from "@/lib/data";
 import { todayEt } from "@/lib/market-hours";
 import type { CSSProperties } from "react";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
+import { indexMemberOf } from "@/db/seed/indices";
+import { ALL_SYMBOL_SEEDS } from "@/db/seed/symbols";
 import { LogoTile } from "@/components/ui/primitives";
 import { shortCompanyName } from "@/lib/seo-titles";
 import { VerdictPill } from "@/components/ui/VerdictPill";
@@ -48,6 +50,15 @@ export async function TechnicalPanel({ locale, t }: { locale: Locale; t: Diction
     getSymbolNames([...TECHNICAL_SYMBOLS]),
   ]);
   if (board.length === 0) return null;
+  // Adı yalnızca balona saklamıyoruz. Künye servisi yanıt vermezse de
+  // sembolün altında aynı sembolü tekrarlamak yerine yerel adı kullan.
+  function companyName(symbol: string) {
+    for (const raw of [meta[symbol]?.name, indexMemberOf(symbol)?.name, ALL_SYMBOL_SEEDS.find((row) => row.symbol === symbol)?.name]) {
+      const name = shortCompanyName(raw);
+      if (name && name.toUpperCase() !== symbol) return name;
+    }
+    return "";
+  }
   const next = nextEdition(new Date(), holidays);
   /* Bekleyenler panelde de sayılıyor: iki ekran aynı listeyi anlatıyor ve
      biri on iki, öteki on beş deseydi okuyucu hangisine inanacağını
@@ -86,7 +97,7 @@ export async function TechnicalPanel({ locale, t }: { locale: Locale; t: Diction
             });
             return {
               symbol: row.symbol,
-              name: shortCompanyName(meta[row.symbol]?.name) || row.symbol,
+              name: companyName(row.symbol),
               logoUrl: meta[row.symbol]?.logoUrl ?? null,
               changed: stanceChangeLabel(verdict, previousStance, t),
               changePct: row.snapshot.changePct,
@@ -99,7 +110,7 @@ export async function TechnicalPanel({ locale, t }: { locale: Locale; t: Diction
       }))}
       pending={pending.map((symbol) => ({
         symbol,
-        name: meta[symbol]?.name ?? symbol,
+        name: companyName(symbol),
         logoUrl: meta[symbol]?.logoUrl ?? null,
         changed: null,
         changePct: null,
@@ -195,7 +206,7 @@ export function TechnicalPanelView({
   const total = groups.reduce((sum, group) => sum + group.items.length, 0) + pending.length;
   const share = new Intl.NumberFormat(locale === "tr" ? "tr-TR" : "en-US", { style: "percent", maximumFractionDigits: 0 });
   const stockCount = (n: number) => (n === 1 ? t.technical.stockCountOne : t.technical.stockCount).replace("{n}", String(n));
-  /* SÜTUN SAYISI SUNUCUDA, SATIRLAR DENGELİ: rayda satıra en çok 6 hücre
+  /* Önceki ölçüler ve kararlar (13 Aralık düzeni aşağıda). SÜTUN SAYISI SUNUCUDA, SATIRLAR DENGELİ: rayda satıra en çok 6 hücre
      sığar; 7 hisse 6 + 1 değil 4 + 3, 9 hisse 5 + 4 dizilir (sarkan tek
      logo yok). Altı ve azı sola yaslı tek satır. Geniş kapta (tablet)
      ızgara kendi sığdırır (CSS).
@@ -210,37 +221,6 @@ export function TechnicalPanelView({
      kapta (tablet, tam genişlik) satıra 10+ hücre sığdığı için hepsi açık
      ve karo yok (CSS). Sıra görüş içinde yayının sırası; hiçbir hisse
      kümesinden düşmüyor, yalnız katlanıyor. */
-  const RAIL = 6;
-  const cells = (items: readonly PanelItem[], label: string) => (
-    <ul className={styles.cells} style={{ "--cols": RAIL } as CSSProperties}>
-      {items.map((item, index) => (
-        <li key={item.symbol} data-extra={items.length > RAIL && index >= RAIL - 1 ? "" : undefined}>
-          <Link
-            href={technicalHref(item.symbol)}
-            prefetch={false}
-            className={styles.cell}
-            title={item.status ?? undefined}
-            aria-label={`${item.symbol} · ${item.name} · ${[item.changed ?? label, item.status, item.changePct === null ? null : formatPercent(item.changePct, locale)].filter(Boolean).join(" · ")}`}
-          >
-            <LogoTile symbol={item.symbol} logoUrl={item.logoUrl} size="sm" />
-            <b>{item.symbol}</b>
-            <span className={cn("numeral", styles.cellChange)} data-tone={item.changePct === null ? undefined : item.changePct > 0 ? "up" : item.changePct < 0 ? "down" : undefined}>
-              {item.changePct === null ? "–" : formatPercent(item.changePct, locale, 1)}
-            </span>
-            {item.changed && <small>{item.changed}</small>}
-          </Link>
-        </li>
-      ))}
-      {items.length > RAIL && (
-        <li className={styles.moreCell}>
-          <Link href="/teknik-analiz" prefetch={false} className={styles.cell} aria-label={`${label} · ${stockCount(items.length - (RAIL - 1))} · ${t.common.showAll}`}>
-            <span className={styles.moreTile} aria-hidden="true">+{items.length - (RAIL - 1)}</span>
-            <b aria-hidden="true">{t.today.technicalMore}</b>
-          </Link>
-        </li>
-      )}
-    </ul>
-  );
   /* ÖNE ÇIKANLAR (24 Kasım): planın neresinde durduğu dikkat isteyen
      hisseler, en çok `HIGHLIGHTS` satır — stop kırıldı/yakın, alım
      bölgesinde, görüş döndü, RSI uçta. Her hissenin satırı denendi ve
@@ -251,6 +231,59 @@ export function TechnicalPanelView({
     .filter((item) => item.rank !== null && item.status !== null)
     .sort((a, b) => a.rank! - b.rank!)
     .slice(0, HIGHLIGHTS);
+  /* 13 Aralık. Altı dar hücrede logo 26, ad görünmüyor, yüzde 13 px.
+     Şimdi ad ayrı satırda, değişim sabit sağ kenarda. Öne çıkanların
+     durumunu aynı hissede bir kez göster, katın içinde bırakma. Kalan
+     satırlar yerinde ve JS beklemeden açılır. */
+  const limit = groups.filter(({ items }) => items.length).length === 3 ? 2 : 3;
+  const rows = (items: readonly PanelItem[], label: string) => (
+    <ul className={styles.rows}>
+      {items.map((item) => {
+        const change = formatPercent(Number.isFinite(item.changePct) ? item.changePct : null, locale);
+        const tone = change.startsWith("+") ? "up" : change.startsWith("−") ? "down" : undefined;
+        const note = highlights.includes(item) ? item.status : null;
+        return (
+          <li key={item.symbol}>
+            <Link href={technicalHref(item.symbol)} prefetch={false} className={styles.row}
+              aria-label={[item.symbol, item.name, item.changed ?? label, change, item.status].filter(Boolean).join(" · ")}
+              title={item.status ?? undefined}>
+              <LogoTile symbol={item.symbol} logoUrl={item.logoUrl} size="lg" />
+              <span className={styles.identity}>
+                <b>{item.symbol}</b>
+                {item.name && <span>{item.name}</span>}
+              </span>
+              <span className={cn("numeral", styles.change)} data-tone={tone}>{change}</span>
+              {(item.changed || note) && (
+                <span className={styles.signal} data-alert={item.alert || undefined}>
+                  {[item.changed, note].filter(Boolean).join(" · ")}
+                </span>
+              )}
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+  const cells = (items: readonly PanelItem[], label: string) => {
+    const lead = highlights.filter((item) => items.includes(item));
+    const ordered = [...lead, ...items.filter((item) => !lead.includes(item))];
+    const cut = Math.max(limit, lead.length);
+    if (ordered.length <= cut + 1) return rows(ordered, label);
+    return (
+      <>
+        {rows(ordered.slice(0, cut), label)}
+        <details className={styles.more}>
+          <summary>
+            <span className={styles.show}>{t.today.technicalMore.replace("{n}", String(ordered.length - cut))}</span>
+            <span className={styles.hide}>{t.today.technicalLess}</span>
+            <span className="sr-only"> · {label}</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3 6 5 5 5-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </summary>
+          {rows(ordered.slice(cut), label)}
+        </details>
+      </>
+    );
+  };
   return (
     <Panel className="min-w-0">
       <PanelHeader
@@ -291,23 +324,6 @@ export function TechnicalPanelView({
             {cells(group.items, verdictLabel(group.verdict, t))}
           </section>
         ))}
-        {highlights.length > 0 && (
-          <section className={styles.highlights} aria-label={t.technical.highlights}>
-            <p className={styles.highlightsHead}>{t.technical.highlights}</p>
-            <ul>
-              {highlights.map((item) => (
-                <li key={item.symbol}>
-                  <Link href={technicalHref(item.symbol)} prefetch={false} className={styles.highlight}>
-                    <LogoTile symbol={item.symbol} logoUrl={item.logoUrl} size="xs" />
-                    <b>{item.symbol}</b>
-                    {item.verdict && <span className={styles.highlightVerdict} data-verdict={item.verdict}>{item.changed ?? verdictLabel(item.verdict, t)}</span>}
-                    <span className={styles.highlightStatus} data-alert={item.alert || undefined}>{item.status}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
         {/* BEKLEYENLER TEK SATIR: bir görüş değil bir eksik; logo ızgarası
             yerine künye satırı (yayın yok, hücre gidecek analiz bulamaz).
             Dağılım şeridinde nötr dilim olarak sayılı. */}

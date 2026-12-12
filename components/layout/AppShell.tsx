@@ -212,6 +212,10 @@ export function AppShell({
       </Suspense>
       {/* Kartla sayfa arası uçuşun kaydı — gerekçe components/motion/Morph. */}
       <MorphRecorder />
+      {/* Aynı anda bekleyen her panel tek çizgiyi paylaşır. Kapsamı
+          yalnız ana içerik olan CSS seçici, son parça gelince kendiliğinden
+          kapanır. JS gelmeden de görünür. */}
+      <span className="stream-progress" role="status"><span className="sr-only">{labels.loading}</span></span>
       <DrawGate />
 
       {/* Klavyeyle gezen biri her sayfada yedi sekmeyi geçmek zorunda

@@ -312,7 +312,8 @@ const en: typeof tr = {
     experienceOverview: "Market Overview",
     experienceIndexNote: "Funds Tracking US Indices",
     indexWeek: "5 Sessions",
-    technicalMore: "All",
+    technicalMore: "Show {n} More Stocks",
+    technicalLess: "Show Less",
     themeExtremesMeta: "Strongest and Weakest Theme · Member Median",
     /* Remaining themes below the two extreme cards (MarketTexture → OtherThemes). */
     otherThemes: "Other Themes",
@@ -697,7 +698,7 @@ const en: typeof tr = {
       atResistance: "At Resistance",
       atSupport: "At Support",
     },
-    statusNote: "Change and distances from the latest edition's price.",
+    statusNote: "Daily changes and distances reflect prices at publication.",
     highlights: "Standing Out Today",
     gauges: {
       avg50: "50D",
@@ -3635,6 +3636,10 @@ const en: typeof tr = {
   },
 
   companyCard: {
+    adsUnit: "1 ADS = {n} Ordinary Shares",
+    usdPrice: "Price ($)",
+    rangePosition: "Position",
+    previousClose: "Previous Close",
     sector: "Sector",
     marketCap: "Market Cap",
     price: "Price",
@@ -4464,6 +4469,13 @@ const en: typeof tr = {
   stockEntry: stockEntryEn,
   /* Teknik analiz görselleri (25 Ekim) — Türkçesinin yanında gerekçe. */
   technicalVisuals: {
+    previousStocks: "Previous Stocks",
+    nextStocks: "Next Stocks",
+    filteredPlans: "Showing {n} Stock Plans",
+    filteredPlansOne: "Showing {n} Stock Plan",
+    distanceFromPrice: "Distance From Price",
+    planDetails: "Plan Details",
+    jumpToPlan: "View the {symbol} Plan",
     atlasTitle: "{n} Stocks, One Map",
     atlasLabel: "Map of every plan on a shared scale",
     sentenceZoneSome: "Price sits inside the entry zone in {n} of {total} buy plans",

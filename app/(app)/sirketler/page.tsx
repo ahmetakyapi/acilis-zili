@@ -32,11 +32,13 @@ import {
   liveMarketCap,
   type CompanyRow,
 } from "@/lib/data";
+import { adsUnit } from "@/lib/company-card";
+import { isSessionTrade, todayEt } from "@/lib/market-hours";
 import { sessionQuote } from "@/lib/technical";
 import { getI18n, type Dictionary, type Locale } from "@/lib/i18n";
 import { withLocale } from "@/lib/i18n/routing";
 import { DAY_LANE_SPAN, WEEK_LANE_SPAN, laneModeOf, laneOver, laneSpan } from "@/lib/market-scales";
-import { getQuotesWithin, getWeeklyChanges } from "@/lib/providers";
+import { getQuotesWithin, getTableWeek } from "@/lib/providers";
 import {
   SECTOR_GROUPS,
   industryLabel,
@@ -50,6 +52,7 @@ import {
   formatPercentPlain,
   formatPrice,
   formatCompact,
+  formatEtDateCompact,
   staleMark,
   NO_VALUE,
 } from "@/lib/utils";
@@ -122,7 +125,7 @@ const PAGE_STEP = 60;
 /** Piyasa değeri sırasında canlı verisi çekilen fazladan satır — gerekçe tabloda. */
 const CAP_CANDIDATE_MARGIN = 40;
 /** Canlı kotasyona tanınan süre; dolarsa son bilinen değer künyesiyle (getQuotesWithin). */
-const QUOTE_BUDGET_MS = 2500;
+const QUOTE_BUDGET_MS = 1200;
 
 /* KULVAR ÖLÇEĞİ TEK KAYNAKTAN (10 Kasım, gece). Burada iki yerel sabit
    vardı: günlük ±%5 ("bütün sayfalarda aynı ölçek") ve haftalık ±%12
@@ -527,7 +530,11 @@ async function CompaniesTable({
             if (b.marketCap == null) return -1;
             return dir === "asc" ? a.marketCap - b.marketCap : b.marketCap - a.marketCap;
           })
-          .slice(0, limit + CAP_CANDIDATE_MARGIN)
+          // Yerel tutarı USD yedeği olmayan ADS yeni seans başında
+          // sıralama dışı kalırsa ilk fiyatını hiç alamaz. Eşdeğer
+          // adedi kanıtlanmış bu satırları da aynı canlı pakete al.
+          .filter((row, index) => index < limit + CAP_CANDIDATE_MARGIN ||
+            (row.marketCap === null && row.shareOutstanding !== null))
       : unsorted;
   const symbols = candidates.map((r) => r.symbol);
 
@@ -538,7 +545,7 @@ async function CompaniesTable({
     /* Haftalık değişim toplu bir bar isteğiyle geliyor, günlük barlardan
        hesaplanıyor ve uzun TTL ile önbellekli. Günün hareketi tek başına
        gürültü; hafta yönü gösteriyor. */
-    getWeeklyChanges(symbols, status),
+    getTableWeek(symbols, status, sort === "hafta"),
   ]);
   // Bir pakette farklı günlerin işlemleri olabilir. Son fiyat kalır,
   // başka seansın yüzdesi ve hacmi bugünkü değerlerle yarışmaz.
@@ -556,7 +563,8 @@ async function CompaniesTable({
      gün ekranda iki farklı fiyattan türemiş iki sayı yan yana duruyordu.
      Kotasyon gelmeyen sembolde önbellekten hesaplanmış değer taban kalır. */
   const capOf = (row: CompanyRow): number | null => {
-    const price = quotes[row.symbol]?.price;
+    const q = quotes[row.symbol];
+    const price = quotesResult.ok && !quotesResult.stale && isSessionTrade(q?.tradedAt, status) ? q?.price : null;
     return price != null
       ? liveMarketCap(
           {
@@ -631,6 +639,7 @@ async function CompaniesTable({
      hacim döndürmediği pakette sütun 60 satırın 60'ında "–" basıyordu
      (canlıda ölçüldü): eksik veri yer tutmaz. Okur sütuna göre sıralamışsa
      (`?sirala=hacim`) sütun yine görünür — neye göre dizildiğini saklamaz. */
+  const showWeek = sort === "hafta" || rows.some((row) => weekly[row.symbol] != null);
   const showVolume = sort === "hacim" || rows.some((r) => quotes[r.symbol]?.volume != null);
   /** "İlk üç" vurgusu yalnız hareket sıralamalarında (gerekçe MembersTable.tsx). */
   const leadSort = sort === "degisim" || sort === "hafta";
@@ -663,7 +672,7 @@ async function CompaniesTable({
   const slot = phoneSlots(lead, second);
   const slotLabel: Record<SortKey, string> = {
     degisim: t.companies.change,
-    fiyat: t.companies.price,
+    fiyat: t.companyCard.usdPrice,
     hafta: t.companies.weekChange,
     cap: t.market.marketCap,
     hacim: t.market.volume,
@@ -699,7 +708,7 @@ async function CompaniesTable({
         {/* Şirket kartı — görünen satırlar, sayfanın paketiyle. */}
         <CompanyCards
           symbols={rows.map((row) => row.symbol)}
-          quotes={quotesResult.ok ? quotesResult.data : null}
+          quotes={quotesResult.ok ? quotes : null}
           stale={quotesResult.ok && Boolean(quotesResult.stale)}
           status={status}
         />
@@ -746,6 +755,7 @@ async function CompaniesTable({
                kurulduğu yere yazılıyor; damga aşağıda kalıyor. */
             meta={(() => {
               const parts = [
+                quotesResult.ok ? formatEtDateCompact(status.sessionDate, locale) : null,
                 hasMore
                   ? t.companies.showing
                       .replace("{n}", String(rows.length))
@@ -891,7 +901,7 @@ async function CompaniesTable({
                       sıralanan ölçüyse satırın sağ üstünde, ızgarayla
                       (`phoneSlots`) — sütunu iki kez basmaya gerek yok. */}
                   <BoardSortHead
-                    label={t.companies.price}
+                    label={t.companyCard.usdPrice}
                     href={sortHref("fiyat")}
                     active={sort === "fiyat"}
                     dir={dir}
@@ -909,14 +919,14 @@ async function CompaniesTable({
                       5 seans zaten bir haftanın kendisi. Kalan tek nüans
                       (seans mı takvim günü mü) ipucunda (`hint`) ve 10 Kasım
                       gecesinden beri tablonun dibindeki künyede de yazılı. */}
-                  <BoardSortHead
+                  {showWeek && <BoardSortHead
                     label={t.companies.weekChange}
                     href={sortHref("hafta")}
                     active={sort === "hafta"}
                     dir={dir}
                     hint={t.companies.weekChangeHint}
                     className={table.weekHead}
-                  />
+                  />}
                   <BoardSortHead
                     label={t.market.marketCap}
                     href={sortHref("cap")}
@@ -961,7 +971,7 @@ async function CompaniesTable({
                           (telefonda 55px). SABİT SINIR YOK DEĞİL: ad kutusu
                           `--name-max` ile tavanlı, sığmayan ad üç noktayla
                           kesiliyor; tam ad `title`da (`CompanyCell`). */}
-                      <CompanyCell symbol={company.symbol} name={company.name} logoUrl={company.logoUrl} />
+                      <CompanyCell symbol={company.symbol} name={company.name} logoUrl={company.logoUrl} unit={adsUnit(company.symbol, t, locale)} />
                       <td className={cn(board.tag, table.sector)}>
                         {industryLabel(company.industry, locale) ?? <span className={board.none}>{NO_VALUE}</span>}
                       </td>
@@ -979,14 +989,16 @@ async function CompaniesTable({
                           kuralı `:where()` içinde, tuzak kapandı.) */}
                       <td className={cn("numeral", board.price, table.priceCell, !quote && board.none)} data-sorted={sort === "fiyat" || undefined} data-slot={slot("fiyat")}>
                         {quote ? formatPrice(quote.price, locale) : NO_VALUE}
+                        {quote?.tradedAt && !isSessionTrade(quote.tradedAt, status) &&
+                          <small className="block text-small font-medium text-muted">{formatEtDateCompact(todayEt(quote.tradedAt), locale)}</small>}
                       </td>
                       {/* Hafta da bir çizgi (31 Ekim): günlük sütun şeritli,
                           haftalık birimsiz sayıydı; iki yön yan yana aynı
                           dilde okunsun. Ölçek ayrı (hafta geniş oynar),
                           sabiti lib/market-scales.ts'te. */}
-                      <td className={table.weekCell} data-sorted={sort === "hafta" || undefined} data-slot={slot("hafta")}>
+                      {showWeek && <td className={table.weekCell} data-sorted={sort === "hafta" || undefined} data-slot={slot("hafta")}>
                         <MoveFigure value={week ?? null} weight="week" span={weekSpan} locale={locale} />
-                      </td>
+                      </td>}
                       {/* Piyasa değeri telefonda da kendi sütununda. Bir
                           süre fiyatın altına ikinci satır olarak konmuştu:
                           yer kazandırıyordu ama iki ayrı ölçüyü tek hücrede

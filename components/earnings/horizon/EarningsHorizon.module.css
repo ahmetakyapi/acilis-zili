@@ -45,167 +45,8 @@
 @media (max-width: 639px) { .lead { padding-inline: 16px; padding-bottom: 8px; font-size: var(--text-base); line-height: 1.45; } }
 /* 360'ta 13 pikselde üç satıra taşıyordu; dar telefonda 12. */
 @media (max-width: 379px) { .lead { font-size: var(--text-small); } }
-
-/* ---- Izgara ---- */
-.grid {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 0 20px;
-}
-@media (max-width: 639px) { .grid { padding-inline: 16px; } }
-
-.axis { display: none; }
-
-.day {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-content: start;
-  min-width: 0;
-  padding: 3px;
-  border-radius: var(--radius-xl, 1rem);
-  background: var(--surface-sunken);
-}
-.day[data-state="today"] { background: var(--primary-tint); box-shadow: inset 0 0 0 1px var(--primary-faint); }
-
-/* Gün başlığının yerleşimi dosya sonunda ("VERİYE GÖRE IZGARA"). */
-.dayName {
-  grid-area: title;
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  min-width: 0;
-  margin: 0;
-  font-size: var(--text-small);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--text-strong);
-  white-space: nowrap;
-}
-.dayWeekday { overflow: hidden; min-width: 0; text-overflow: ellipsis; }
-/* Rozet ölçüsü sayfanın öteki "Bugün" çipiyle aynı (10 Kasım tutarlılık
-   denetimi): 22 piksel yükseklik, 12/600, yan dolgu 8 (18/650 ve 7 idi). */
-.todayTag,
-.peakTag {
-  padding: 0 8px;
-  border-radius: 999px;
-  font-size: var(--text-nano);
-  font-weight: 600;
-  line-height: 22px;
-  white-space: nowrap;
-}
-.todayTag { background: var(--primary); color: var(--on-primary); }
-/* Zirve bir büyüklük: mavi ailenin yumuşak tonu, etkileşim mavisi değil. */
-.peakTag { background: var(--primary-wash); color: var(--primary-ink); }
-.dayNumber { font-size: 1.25rem; font-weight: 600; line-height: 1; letter-spacing: -0.04em; color: var(--text-strong); }
-.closed { grid-column: 1 / -1; margin: 0; padding: 14px 10px 16px; font-size: var(--text-small); color: var(--text-muted); }
-
-/* Telefonda ve tablette pencereler ALT ALTA, tam genişlik (kart turu):
-   yan yana iki şeritte 160 piksele üç kart sığıyor ve altı kart üç sıra
-   oluyordu; tam genişlikte yedi kart tek sıra. */
-.lane {
-  grid-column: 1 / -1;
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 6px;
-  padding: 8px 6px 8px;
-}
-.lane + .lane { border-top: 1px solid var(--line-soft); }
-.laneHead { display: flex; align-items: center; gap: 8px; margin: 0; }
-.laneClock { font-size: var(--text-tiny); font-weight: 700; color: var(--text-muted); }
-/* Boş pencere tek kısa satır: çip ve "Yok" yan yana. */
-.lane[data-empty] { flex-direction: row; align-items: center; gap: 10px; padding-block: 6px; }
-.laneEmpty { font-size: var(--text-tiny); color: var(--text-muted); }
-
-/* ---- Telefon: gün seçici + tek gün ---- */
-.picker { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding: 0 16px 10px; }
-.pick {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1px;
-  min-width: 0;
-  min-height: 44px;
-  padding: 7px 8px 8px;
-  border-radius: var(--radius-lg);
-  background: var(--surface-sunken);
-  text-align: left;
-  transition: background-color .2s var(--ease-brand), box-shadow .2s var(--ease-brand);
-}
-.pick[aria-pressed="true"] { background: var(--primary-tint); box-shadow: inset 0 0 0 2px var(--primary); }
-.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-.pickName { font-size: var(--text-nano); font-weight: 600; color: var(--text-muted); }
-.pickNumber { font-size: 1.25rem; font-weight: 600; line-height: 1.1; letter-spacing: -0.04em; color: var(--text-strong); }
-.pickCount { font-size: var(--text-nano); font-weight: 600; color: var(--text-body); }
-/* Zirve günü seçicide kalın sayıyla: rozet bu darlıkta sığmıyor. */
-.pick[data-peak] .pickCount { font-weight: 700; color: var(--text-strong); }
-@media (min-width: 640px) { .picker { padding-inline: 20px; } }
-/* MOBİL TURU (25 Ekim): karo 88 → ~62 piksel; gün adı, gün ve sayı yine
-   alt alta, aralar sıkı (yan yana dizmek 360'ta 42 piksellik iç genişliğe
-   sığmıyordu). Dokunma hedefi 44'ün üstünde. */
-@media (max-width: 639px) {
-  .picker { gap: 5px; padding-bottom: 8px; }
-  .pick { gap: 0; padding: 5px 7px 6px; }
-  .pickName, .pickCount { line-height: 1.2; }
-  .pickNumber { font-size: 1.125rem; line-height: 1.05; }
-}
-
-@media (max-width: 1179px) {
-  .day:not([data-active]) { display: none; }
-  .day .dayHead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .lane[data-lane="other"][data-empty] { display: none; }
-  .lane:first-of-type { border-top: 0; }
-}
-/* Tablette iki pencere yan yana: her biri ~340 piksel, kartlar yine tek sıra. */
-@media (min-width: 768px) and (max-width: 1179px) {
-  .lane { grid-column: auto; }
-  .lane[data-lane="other"] { grid-column: 1 / -1; }
-  .lane + .lane { border-top: 0; }
-  .lane + .lane[data-lane="amc"] { border-left: 1px solid var(--line-soft); }
-  .lane[data-lane="other"] { border-top: 1px solid var(--line-soft); }
-}
-
-/* ---- Şirket kartları ----
-   Hücre bir kart ızgarası: her kart aynı boy (logo 32 piksel, sembol,
-   dört kare). Dar ekranda sütun sayısı genişlikten (kart en az 50); geniş
-   ekranda dört sabit sütun. Sıra büyükten küçüğe (`buildWeek`). */
-.tiles {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
-  gap: 5px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.tileItem { display: flex; min-width: 0; }
-
-.tile {
-  display: flex;
-  width: 100%;
-  min-width: 0;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  /* Yan dolgu 3: 1440'ta kart 49 piksel ve "QCOM", "AMGN" 6 piksellik
-     dolguda kırpılıyordu; şerit kendi 3 piksellik payıyla içeride. */
-  padding: 6px 3px 7px;
-  border-radius: var(--radius-lg);
-  background: var(--surface-solid);
-  box-shadow: inset 0 0 0 1px var(--line-soft);
-  cursor: pointer;
-  transition: background-color .2s var(--ease-brand), box-shadow .2s var(--ease-brand);
-}
-@media (hover: hover) {
-  .tile:hover { background: var(--premium-surface); }
-}
 /* Büyük şirket (değeri haftanın en büyüğünün dörtte birini geçen): saç
    teli çerçeve. Boy değil çerçeve: hücre ızgarası bozulmasın. */
-.tileItem[data-tier="big"] .tile { box-shadow: inset 0 0 0 1px var(--line-strong); }
-.tile[aria-pressed="true"],
-.tileItem[data-tier="big"] .tile[aria-pressed="true"] { background: var(--premium-surface); box-shadow: inset 0 0 0 2px var(--primary); }
-.tile:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
 .karo { position: relative; display: grid; place-items: center; }
 .star { position: absolute; top: -5px; left: -5px; font-size: 13px; line-height: 1; color: var(--primary); }
@@ -237,78 +78,202 @@
 .result[data-dir="miss"] { color: var(--down); }
 .result[data-dir="miss"]::before { background: var(--down-wash); }
 .result > span { position: relative; }
-
-.tileSymbol {
-  max-width: 100%;
-  overflow: hidden;
-  font-size: 12.5px;
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  color: var(--text-strong);
-  text-overflow: clip;
-  white-space: nowrap;
-}
-
-/* KARNE BİR ŞERİT (31 Ekim, sahibinin sözü: "bazı yerler taşmış, böyle
-   kabul edilemez, çok daha iyi hale getirmeliyiz"). Karonun altında 6
-   piksellik dört kare vardı: 1440'ta 6×6, aralarında 2 piksel; "aşılmadı"
-   1,25 piksellik bir çerçeve, "veri yok" gri dolu kare. Uzaktan dört nokta
-   okunuyordu, hangisinin ne olduğu ancak lejantla. Şimdi sitenin grafik
-   dili: kartın genişliğinde dört parçalı ince şerit (kulvar üstünde
-   şerit), eskiden yeniye. Aşıldı `--up` dolu, aşılmadı `--down` dolu,
-   veri yok
-   `--line-soft` kulvar rengi, yani parça "boş". Parça 1440'ta ~9×4 →
-   şerit kart iç genişliği (40 piksel); okuma şeridinde 72×6 (6 Kasım'dan beri 80×7). Lejant
-   aynı parçaları çiziyor.
-
-   AŞILMADI KIRMIZI (6 Kasım, sahibinin sözü: "beklenti 3 çeyrekte aşılmış
-   ama 4 gibi gözüküyor"). Aşılmadı `--text-muted` doluydu: 4 piksellik
-   parçada koyu gri ile koyu yeşil ayırt edilmiyor, BKNG'nin 3/4'ü dört
-   dolu parça gibi okunuyordu. Iskalanan beklenti bir İŞARET (negatif
-   sürpriz), yargı değil — renk işaretten gelir kuralının ta kendisi; okuma
-   şeridindeki "Açıklanan EPS ▼" de aynı `--down`u kullanıyor. Parça
-   kalınlığı da arttı: kartta 4 → 5, okuma şeridinde 6 → 7 piksel. */
 /* 10 Kasım (tutarlılık denetimi): parça biçimi ve renk kuralı ortak
    bileşene taşındı (`components/earnings/KarneStrip`); burada yalnız ufka
    özgü yerleşim kalır. */
-@media (min-width: 1180px) { .squares[data-size="sm"] { width: calc(100% - 6px); } }
 
-/* "+N": hücreye sığmayanlar. Kart boyunda ama dolu değil, saç teli
-   halkalı: veri değil, bir bağlantı. */
-.more {
+/* Etkileşim ve veri aynı çizimde. Beş eşit kulvar karşılaştırılır,
+   ayrıntıyı yalnız seçili gün kaplar. Gün ile şirketin seçim rengi
+   ortaktır. Kutular yerine saat hizası ve yatay ayraçlar kullanılır. */
+.grid {
+  --horizon-pad: calc(var(--panel-inset, 21px) - 1px);
+  min-width: 0;
+}
+.picker {
   display: grid;
-  width: 100%;
-  min-height: 44px;
-  place-items: center;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-inline: var(--horizon-pad);
+}
+.pick {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px 14px 16px;
   border-radius: var(--radius-lg);
-  box-shadow: inset 0 0 0 1px var(--line);
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--text-body);
-  transition: background-color .2s var(--ease-brand), color .2s var(--ease-brand);
+  color: var(--text-strong);
+  text-align: left;
+  container: picker / inline-size;
+  transition: background-color .18s var(--ease-brand);
 }
-@media (hover: hover) { .more:hover { background: var(--surface-solid); color: var(--primary-ink); } }
-.more:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.pickTop, .pickSummary { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.pickTop { font-size: var(--text-base); font-weight: 600; line-height: 1.25; }
+.pickShort { display: none; }
+.pickNumber { color: var(--text-muted); font-weight: 500; }
+.pickFlag { margin-left: auto; color: var(--text-muted); font-size: var(--text-tiny); }
+.pick[data-state="today"] :is(.pickName, .pickShort, .pickFlag) { color: var(--primary-ink); }
+.pickSummary { justify-content: space-between; }
+.pickCount { font-size: clamp(1.625rem, 2.15vw, 2.125rem); letter-spacing: -.035em; font-weight: 700; line-height: 1.12; }
+.preview { display: flex; align-items: center; }
+.preview .previewLogo { border-radius: 50%; box-shadow: 0 0 0 2px var(--premium-surface); }
+.previewLogo + .previewLogo { margin-left: -4px; }
+.pick[data-state="past"]:not([aria-pressed="true"]) :is(.pickName, .pickCount, .pickShort) { color: var(--text-muted); }
+.pick[aria-pressed="true"] { color: var(--primary-ink); background-color: var(--primary-wash); }
+.pick[aria-pressed="true"] .dayBar { --bar-tone: var(--primary); }
+.dayBar { --lane-h: 6px; --bar-h: 10px; width: 100%; margin-top: 4px; }
+.pick[data-peak] .dayBar { --bar-tone: var(--text-strong); }
+.pick[data-state="past"]:not([aria-pressed="true"]) .dayBar { --bar-tone: var(--line-strong); }
+.legendBar { display: inline-block; width: 28px; flex-shrink: 0; }
+@container picker (max-width: 172px) { .pickFlag { display: none; } }
+@container picker (max-width: 142px) { .previewLogo:nth-child(3) { display: none; } }
+@container picker (max-width: 120px) { .preview { display: none; } }
+@container picker (max-width: 108px) {
+  .pickShort { display: block; }
+  .pickName { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .pickTop { font-size: var(--text-small); gap: 4px; }
+}
+@container picker (max-width: 48px) {
+  .pickTop { flex-direction: column; align-items: flex-start; gap: 2px; }
+}
 
-/* SAATİ BELİRSİZ DE AYNI KART (31 Ekim). Burada yatay küçük kart vardı
-   (logo 24 solda, sembol ve kareler sağda, iki sütun): 1440'ta SHAZ ve ARM
-   üstteki 50×68'lik dikey kartların yanında 104×44'lük başka bir biçimde
-   duruyor, satır "düzensiz" okunuyordu. Tek kart biçimi her satırda;
-   satır 52 → ~80 piksel, bedeli ölçüldü (page.tsx). */
-
-/* GİRİŞ SAKİN, ÇİZİM VERİDE (10 Kasım, tutarlılık denetimi). Önce 23 karo
-   ölçeklenip belirerek (0,86 → 1, 460 ms, kademe 420 ms'ye kadar) ve 96
-   karne parçası tek tek büyüyerek giriyordu: ilk ekranda 119 öğe aynı anda
-   "soluklaş-büyü" oynuyordu, veri çizimi değil öğe girişi. Şimdi karolar
-   YALNIZ opaklıkla, okuma sırasıyla kısa bir kademede belirir (adım 12 ms,
-   tavan 220 ms, süre 180 ms: toplam ≤ 400 ms); karne şeridi bütün olarak
-   bir kez açılır (`KarneStrip`); hareketin ağırlığı günün yoğunluk
-   ölçerinde (700 ms). Hareketi azaltana son kare. */
+.day { margin: 8px var(--horizon-pad) 0; }
+.dayHead { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; min-height: 48px; }
+.dayHead h3 { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; margin: 0; font-size: var(--text-read); font-weight: 700; }
+.dayHead h3 span { color: var(--text-muted); font-size: var(--text-base); font-weight: 500; }
+.dayResult { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--text-small); font-weight: 600; }
+.dayResult > span:first-child { color: var(--up); }
+.dayResult > span:nth-child(2) { color: var(--down); }
+.dayList, .more {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--primary-ink);
+}
+.dayList { margin-left: auto; }
+.voidDay { margin: 0; padding-block: 12px 20px; color: var(--text-muted); font-size: var(--text-base); }
+.windows { border-bottom: 1px solid var(--line-soft); }
+.lane {
+  display: grid;
+  grid-template-columns: minmax(214px, 19%) minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  padding-block: 8px;
+  border-top: 1px solid var(--line-soft);
+}
+.laneHead { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2px 9px; margin: 0; line-height: 1.3; }
+.laneIcon { grid-row: 1 / span 2; display: inline-grid; place-items: center; font-size: 23px; color: var(--text-muted); }
+.laneIcon[data-lane="bmo"], .laneIcon[data-lane="dmh"] { color: var(--brass-ink); }
+.laneIcon[data-lane="amc"] { color: var(--text-strong); }
+.laneTitle { font-size: var(--text-base); color: var(--text-strong); font-weight: 650; }
+.laneTitle b { margin-inline-start: 4px; font-weight: 600; color: var(--text-muted); }
+.laneClock { grid-column: 2; display: flex; flex-wrap: wrap; gap: 2px 8px; font-size: var(--text-tiny); color: var(--text-body); font-weight: 500; }
+.laneClock span { color: var(--text-muted); }
+.laneBody { display: flex; align-items: center; min-width: 0; gap: 10px; }
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(var(--companies), minmax(0, 1fr));
+  gap: 6px;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.tileItem { min-width: 0; container: company / inline-size; }
+.tile {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 64px;
+  gap: 12px;
+  padding: 9px 12px;
+  text-align: left;
+  border-radius: var(--radius-lg);
+  transition: background-color .18s var(--ease-brand);
+}
+.tileText { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.tileSymbol { font-size: var(--text-read); font-weight: 700; letter-spacing: -.015em; line-height: 1.2; }
+.tileName { font-size: var(--text-small); line-height: 1.3; color: var(--text-body); }
+.tileName, .tileSymbol, .tileCap { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tileCap { font-weight: 600; color: var(--text-body); font-size: var(--text-small); }
+.tileFoot { display: flex; align-items: center; gap: 8px; margin-top: 3px; }
+.tileFoot .squares { width: 62px; flex-shrink: 0; }
+.tile[aria-pressed="true"] { background: var(--primary-tint); box-shadow: inset 3px 0 var(--primary); }
+.tile[aria-pressed="true"] .tileSymbol { color: var(--primary-ink); }
+.remaining { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 15px; color: var(--text-body); font-size: var(--text-base); font-weight: 600; }
+.remaining a { display: inline-flex; justify-content: center; align-items: center; min-height: 44px; min-width: 44px; }
+.remaining .more { gap: 3px; }
+@container company (max-width: 225px) {
+  .tile { gap: 8px; padding: 8px; }
+  .tile .logo { width: 36px; height: 36px; }
+  .tileCap { display: none; }
+}
+@container company (max-width: 145px) {
+  .tile { gap: 6px; padding-inline: 7px; }
+  .tile .logo { width: 30px; height: 30px; }
+  .tileFoot .squares { width: min(55px, 100%); }
+}
+@container company (min-width: 330px) {
+  .tileText { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 14px; }
+  .tileFoot { grid-column: 2; grid-row: 1 / 3; flex-direction: column-reverse; align-items: flex-end; gap: 6px; margin: 0; }
+}
+@media (hover: hover) {
+  .pick:not([aria-pressed="true"]):hover, .tile:not([aria-pressed="true"]):hover { background: var(--surface); }
+  .dayList:hover, .remaining a:hover { text-decoration: underline; text-underline-offset: 4px; }
+}
+.grid :is(button, a):focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+@media (max-width: 1199px) {
+  .lane { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+  .laneHead { grid-template-columns: auto minmax(0, auto) 1fr; }
+  .laneIcon { grid-row: auto; }
+  .laneClock { grid-column: auto; justify-self: end; }
+}
+@media (max-width: 959px) {
+  .laneBody { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .remaining { gap: 0 14px; }
+  .pick { padding-inline: 8px; }
+}
+@media (max-width: 720px) {
+  .tiles { grid-template-columns: repeat(min(2, var(--companies)), minmax(0, 1fr)); }
+  .tileItem:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .pick { padding: 9px 5px 12px; gap: 4px; }
+  .pickCount { font-size: 1.25rem; }
+  .pickTop { font-size: var(--text-small); }
+  .dayBar { --bar-h: 8px; }
+  .picker { gap: 4px; }
+  .dayHead { gap: 0 8px; }
+  .dayHead h3 { gap: 2px 6px; }
+  .dayHead h3 span { display: none; }
+  .dayHead h3, .dayList { font-size: var(--text-base); }
+  .dayResult { order: 1; width: 100%; padding-bottom: 8px; }
+  .laneIcon { font-size: 19px; }
+  .laneHead { column-gap: 6px; }
+  .laneClock span { display: none; }
+}
+@media (max-width: 399px) {
+  .laneHead { grid-template-columns: auto minmax(0, 1fr); }
+  .laneIcon { grid-row: 1 / span 2; }
+  .laneClock { grid-column: 2; justify-self: start; }
+  .laneClock span { display: inline; }
+  .picker { gap: 2px; }
+  .pick { padding-inline: 4px; }
+}
+@media (max-width: 345px) {
+  .tiles { grid-template-columns: minmax(0, 1fr); }
+  .pickCount { font-size: var(--text-lead); }
+}
 @media (prefers-reduced-motion: no-preference) {
-  .tileItem { animation: hz-in 180ms var(--ease-brand) both; animation-delay: min(calc(var(--i) * 12ms), 220ms); }
+  .pick[aria-pressed="true"] .previewLogo { animation: preview-in .24s var(--ease-brand) both; }
+  .pick[aria-pressed="true"] .previewLogo:nth-child(2) { animation-delay: 40ms; }
+  .pick[aria-pressed="true"] .previewLogo:nth-child(3) { animation-delay: 80ms; }
+  .tileItem { animation: company-in .21s var(--ease-brand) backwards; animation-delay: calc(var(--i) * 18ms); }
+  .readoutWho { animation: company-in .18s var(--ease-brand) backwards; }
 }
-@keyframes hz-in { from { opacity: 0; } }
+@keyframes preview-in { from { translate: 0 3px; opacity: .4; } }
+@keyframes company-in { from { opacity: 0; translate: 0 4px; } }
 
 /* ---- Okuma şeridi ----
    Seçili kartın ayrıntısı. Geniş ekranda TEK SATIR (kim · sayılar · karne ·
@@ -403,54 +368,7 @@
       "karne karne karne";
   }
 }
-
-/* ---- Geniş ekran (≥1180): beş sütun, solda eksen ----
-   Günler `subgrid` ile aynı satır çizgilerini paylaşıyor: "kapanış sonrası
-   kim var" sorusu beş sütunda aynı yükseklikte aranıyor (WeekBoard'un
-   kuralı). Satır yüksekliği o satırın en kalabalık hücresinden, tavanı iki
-   kart sırası (`CELL_MAX_SLOTS`). */
 @media (min-width: 1180px) {
-  .grid {
-    display: grid;
-    /* EKSEN SÜTUNU İÇERİK KADAR (31 Ekim). 104 piksel sabitti; "Kapanış
-       Sonrası" hapı 123 piksel tutup 1440'ta pazartesi sütununa 23 piksel
-       biniyordu (eksen kutusu 127 > 104, ölçüldü). Hap sabit genişlikli
-       sütuna konmaz (CLAUDE.md, Görsel Dil): `max-content`. */
-    grid-template-columns: max-content repeat(5, minmax(0, 1fr));
-    grid-template-rows: auto repeat(var(--lanes), auto);
-    gap: 0 8px;
-  }
-  .picker { display: none; }
-  .axis { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; }
-  .axisLane { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 8px 0 0; border-top: 1px solid var(--line-soft); }
-  .axisClock { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 5px; font-size: var(--text-tiny); font-weight: 700; line-height: 1.3; color: var(--text-strong); white-space: nowrap; }
-  .axisClockAlt { font-size: var(--text-nano); font-weight: 600; color: var(--text-muted); }
-
-  .laneHead { display: none; }
-  /* DÖRT SÜTUN, LOGO 40 (6 Kasım — gerekçe `CELL_MAX_SLOTS`). İlk tur
-     üç sütundu (kart 66×86): gerçek haftada dört şirketli hücreler (salı,
-     çarşamba, perşembe açılış öncesi) ikinci sıraya TEK karo taşıyor,
-     satır 155 → 250 piksele uzuyor ve hücrelerin yarısı boş kalıyordu.
-     Logoyu büyüten şey sütun sayısı değil kartın iç boşluğuydu: dört
-     sütunda kart 1440'ta ~50 piksel ve 3 piksellik yan dolguyla 40'lık
-     logo sığıyor. Ölçüldü (TR, gerçek 2–6 Kasım haftası): kart 1440'ta
-     50×71 → 49×84, logo 32 → 40, ızgara 345 piksel (değişmedi), sembol
-     kırpılması 0, yatay taşma 0; 1280'de kart 43×78,
-     1180–1399'da logo 28 → 34. */
-  /* (10 Kasım: hücre artık sabit dört sütun değil, günün karo birimleri;
-     bkz. dosya sonu "VERİYE GÖRE IZGARA". Logo ve kart ölçüleri geçerli.) */
-  /* LOGO KARTI DOLDURUR (8 Kasım, sahibinin isteği: "logolar bir tık daha
-     büyüyebiliyorsa büyütelim; ekrana oturacak şekilde kalıyorsa"). Sabit
-     40 yerine kartın iç genişliği, tavan 52: geniş ekranda boşa kalan alan
-     logoya gidiyor, sütun sayısı (ve satır sayısı) değişmiyor. Yan dolgu
-     3 → 2. Ölçüldü (TR, açık/koyu, 9–13 Kasım örnek haftası, dört kart
-     sırası): logo 1440'ta 40 → 44, 1920'de 40 → 52; ufuk paneli 1440'ta
-     649 → 667 (+18; 1440×900'de alt kenar ~861, piyasa şeridinin üstünde),
-     1920'de 649 → 697. 1180–1399 aralığı 34'te kaldı (aşağıda): 1280×800'de
-     +18 piksel okuma şeridini ilk ekranın dışına itiyordu. Yatay taşma 0. */
-  .tiles .logo { width: min(100%, 52px); height: auto; aspect-ratio: 1; border-radius: 10px; }
-  .tile { gap: 5px; padding: 7px 2px 8px; }
-  .tileSymbol { font-size: 12.5px; }
 
   .readout {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr) auto auto;
@@ -462,144 +380,10 @@
   .readoutKarne { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; gap: 4px; }
 }
 
-/* LOGO BOYU İLK EKRANA GÖRE (kart turu). 1280×800'de iki kart sırası, iki
-   pencere ve okuma şeridi ancak 28 piksellik logoyla sığıyor (ölçüm dosya
-   başında); 1400'den geniş ekranda (900 piksel ve üstü yükseklik) 32.
-   Sütun ~45 piksel: "GOOGL" 12,5 puntoda 43 piksel tutup kırpılıyordu,
-   bu aralıkta sembol 12 ve harf aralığı sıkı. */
-@media (min-width: 1180px) and (max-width: 1399px) {
-  /* 34'te SABİT (8 Kasım): yukarıdaki büyütme 800 piksellik yükseklikte
-     sığmıyor. Yan dolgu 2'ye inince 1280'de "TTWO", "CRWV" kırpılması
-     2 → 0 (ölçüldü). */
-  .tiles .logo { width: 34px; height: 34px; border-radius: 9px; }
-  .tileSymbol { font-size: 13px; letter-spacing: -0.035em; }
-}
-
-/* ==========================================================================
-   TELEFON KARTLARI VE ÖNE ÇIKANLAR (27 Ekim, sahibinin iPhone ekranı:
-   "mobilde kartlar daha okunaklı, daha görsel; en kritik olanlar daha
-   okunaklı ve görsel bir temada"). Gerekçe `HorizonGrid.tsx` başında.
-
-   Masaüstünde kartın metin kolonu `display: contents` (karo, sembol,
-   kareler eskisi gibi alt alta); ad ve piyasa değeri yalnız telefonun öne
-   çıkan kartında. 1180'in altında hücre altı sütunlu ızgara: öne çıkan
-   kart üç sütun (satırda iki), sıradan kart iki sütun (satırda üç).
-   Derinlik yine tonla: kart `--surface-solid` üstünde saç teli, büyük
-   şirketin teli `--line-strong`, seçili kart mavi halka.
-
-   Ölçüldü (TR, açık/koyu, 27 Ekim haftasının örnek verisiyle): sıradan
-   kart 46×68 → 97×52 (390) / 87×52 (360), öne çıkan kart 148×98 / 133×98;
-   sembol 12,5 → 14 piksel (öne çıkanda 16,5), kareler 6 → 7 / 9. Hiçbir
-   sembol kırpılmıyor ("GOOGL" 360'ta sığıyor), yatay taşma 0. 1280 ve
-   1440'ta karolar ve okuma şeridi değişmedi (44×64 / 50×68, şerit 57).
-   ========================================================================== */
-.tileText,
-.tileFoot { display: contents; }
-.tileName,
-.tileCap { display: none; }
-
 @media (max-width: 1179px) {
-  .lane[data-lane] .tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
-  .tileItem { grid-column: span 2; }
-  .tileItem[data-feature] { grid-column: span 3; }
-  .tileItem[data-feature="wide"] { grid-column: 1 / -1; }
-  .tileItem > .more { min-height: 52px; }
-
-  /* Sıradan kart: logo solda, sembol ve kareler sağda, satırda üç. */
-  .lane[data-lane] .tile {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-areas: none;
-    align-items: center;
-    justify-items: stretch;
-    gap: 8px;
-    min-height: 52px;
-    padding: 8px;
-    text-align: left;
-    box-shadow: inset 0 0 0 1px var(--line-soft);
-  }
-  .lane[data-lane] .tile .logo { width: 28px; height: 28px; }
-  .tileText { display: flex; min-width: 0; flex-direction: column; gap: 5px; }
-  .tileSymbol { font-size: 15px; line-height: 1.1; letter-spacing: -0.02em; }
-  .tileFoot { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 6px; }
-  .squares { gap: 3px; }
   .star { top: -5px; left: -5px; }
   .result { top: -5px; right: -6px; }
-
-  /* Öne çıkan kart: üstte logo 40 + sembol + ad, saç teliyle ayrılmış
-     altta karne ve piyasa değeri. Satırda iki. */
-  .lane[data-lane] .tileItem[data-feature] .tile {
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-areas:
-      "karo symbol"
-      "karo name"
-      "foot foot";
-    align-items: center;
-    gap: 1px 10px;
-    padding: 10px 10px 9px;
-  }
-  .lane[data-lane] .tileItem[data-tier="big"] .tile { box-shadow: inset 0 0 0 1px var(--line-strong); }
-  .lane[data-lane] .tileItem .tile[aria-pressed="true"] { background: var(--premium-surface); box-shadow: inset 0 0 0 2px var(--primary); }
-  .tileItem[data-feature] .tileText { display: contents; }
-  .tileItem[data-feature] .karo { grid-area: karo; }
-  .lane[data-lane] .tileItem[data-feature] .logo { width: 40px; height: 40px; }
-  .tileItem[data-feature] .tileSymbol { grid-area: symbol; align-self: end; font-size: 16.5px; font-weight: 700; }
-  .tileItem[data-feature] .tileName {
-    display: block;
-    grid-area: name;
-    align-self: start;
-    overflow: hidden;
-    font-size: 13px;
-    font-weight: 400;
-    line-height: 1.3;
-    color: var(--text-muted);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .tileItem[data-feature] .tileFoot { grid-area: foot; margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--line-soft); }
-  .tileItem[data-feature] .tileCap { display: inline; font-size: 14px; font-weight: 700; letter-spacing: -0.01em; color: var(--text-strong); white-space: nowrap; }
-  /* Karne esner, değer kırpılmaz (14 Kasım 2026). Karne 64 piksele sabitti;
-     360'ta öne çıkan kartın dibi 113 piksel: 64 + 6 + "52,0 Mr $" (58) =
-     128, değer karttan 9-15 piksel taşıp "52,0 Mr S" diye kesiliyordu
-     (`olc.mjs`, 12 kart; hafta sonu görünümü). Karne artık en çok 64, yer
-     yoksa 40'a kadar daralır (dört kare yine seçilir). Ölçüm: taşan kart
-     12 → 0 (360), 390 ve üstünde karne 64 kalır. */
-  .tileItem[data-feature] .squares { flex: 0 1 64px; width: auto; min-width: 40px; }
-
-  /* Tek öne çıkan (ya da tek sayının sonuncusu) tam satır: karne ve değer
-     sağda, alt alta. */
-  .lane[data-lane] .tileItem[data-feature="wide"] .tile {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas:
-      "karo symbol foot"
-      "karo name foot";
-  }
-  .tileItem[data-feature="wide"] .tileFoot { flex-direction: column-reverse; align-items: flex-end; gap: 6px; margin: 0; padding: 0; border: 0; }
-  .tileItem[data-feature="wide"] .tileCap { font-size: 15px; }
-  /* GENİŞ KARONUN İÇ BOŞLUĞU (29 Kasım, Tur 9b). Yukarıdaki `flex: 0 1
-     64px` satır yönlü ayak için yazıldı; geniş karoda ayak SÜTUN yönlü
-     (`column-reverse`) ve 64 piksellik esas boy karnenin YÜKSEKLİĞİNE
-     gidiyordu: 6 piksellik kareler 64 piksellik kutunun dibinde, değer
-     tepede, karo 111 piksel; logo ile ad karonun ortasında, üstte ve altta
-     ~35'er piksel boşluk (390, sahte veri; `/bilancolar` Cuma). Geniş
-     karoda karne kendi boyunda, genişliği 64: karo boyu ölçümü yorumda
-     değil sonuç satırında (Tur 9b raporu). */
-  .tileItem[data-feature="wide"] .squares { flex: none; width: 64px; }
-
-  /* Pencere başlığı biraz daha belirgin: kartlar büyüdü, başlık kaybolmasın. */
-  .lane { gap: 8px; padding: 10px 6px; }
 }
-/* 360'ta sıradan kartın metin kolonu ~47 piksel: "GOOGL" 13 puntoda sığıyor. */
-@media (max-width: 379px) {
-  .tileSymbol { font-size: 14px; }
-  .lane[data-lane] .tile { gap: 6px; padding-inline: 6px; }
-  .tileItem[data-feature] .tileSymbol { font-size: 15px; }
-}
-
-/* ---- Gün seçicide bugün: ad ve numara mavi (nokta 10 Kasım'da kalktı:
-   sağ kenarda artık yoğunluk ölçeri duruyor) ---- */
-.pick[data-state="today"] .pickName { color: var(--primary-ink); }
-.pick[data-state="past"]:not([aria-pressed="true"]) :is(.pickName, .pickNumber, .pickCount) { color: var(--text-muted); }
 
 /* ---- Okuma şeridi: seçili şirketin vitrini ----
    Telefonda (<768) bir kart: logo 44, sembol 20 piksel ve altında ad,
@@ -672,7 +456,7 @@ a.weekStep:focus-visible { outline: 2px solid var(--primary); outline-offset: 2p
 .weekStep[aria-disabled="true"] { color: var(--text-muted); opacity: .45; }
 .weekIcon { display: inline-grid; place-items: center; transition: translate .2s var(--ease-brand); }
 @media (prefers-reduced-motion: no-preference) {
-  .weekIcon[data-pending] { animation: weekPulse .9s var(--ease-brand) infinite alternate; }
+  .weekIcon[data-pending] { animation: weekPulse .45s var(--ease-brand) 2 alternate; }
 }
 @keyframes weekPulse { from { opacity: 1; } to { opacity: .3; } }
 .weekRange {
@@ -701,78 +485,7 @@ a.weekStep:focus-visible { outline: 2px solid var(--primary); outline-offset: 2p
 }
 @keyframes weekIn { from { opacity: 0; translate: 0 4px; } }
 
-/* Boş hafta: tek satır, ama ızgaranın yerini tutan çukur bir alanda —
-   gezinirken panel 600 piksellikten 90 pikselliğe çökmesin, oklar elin
-   altından kaçmasın (sahne yok: panel içi tek satırlık boş durum kuralı). */
-.emptyWeek {
-  display: grid;
-  min-height: 240px;
-  margin: 0 20px 20px;
-  padding: 24px;
-  place-items: center;
-  border-radius: var(--radius-lg);
-  background: var(--surface-sunken);
-  font-size: var(--text-small);
-  color: var(--text-muted);
-  text-align: center;
-}
-@media (max-width: 639px) { .emptyWeek { min-height: 180px; margin-inline: 16px; } }
-
-/* ==========================================================================
-   GÖRSEL KALİTE TURU (10 Kasım 2026). Canlı ekranın (9–13 Kasım haftası,
-   1440, açık) okunmasından çıkanlar; işaretleme gerekçeleri
-   `HorizonGrid.tsx`te.
-   Ölçüm (önizleme, 9–13 Kasım örnek haftası, TR, açık/koyu): kart 1440'ta
-   49×88, 1280'de 43×77 (boy değişmedi), karne parçası 38,5×6 / 32,5×6
-   (dört parça toplamı); okuma şeridi 1440'ta x=61–1379 (panelin tam eni,
-   önce 81–1359), 59 piksel; sembol kırpılması 0, yatay taşma 0, kutudan
-   taşan 0 (390 / 768 / 1024 / 1280 / 1440). Hafta değişiminde ızgara
-   `weekFromNext` / `weekFromPrev` ile oynuyor (`getAnimations()`),
-   hareketi azaltanda animasyon 0.
-   ========================================================================== */
-
-/* TAMAMEN BOŞ GÜN — tek sakin satır + günün listesine bağlantı. Geniş
-   ekranda pencere satırlarının tamamını kaplar ve ortalanır (kapalı günün
-   `.closed`ı ile aynı yerleşim). */
-.voidDay {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  margin: 0;
-  padding: 18px 10px 20px;
-  border-top: 1px solid var(--line-soft);
-  font-size: var(--text-small);
-  font-weight: 400;
-  color: var(--text-muted);
-  text-align: center;
-}
-.voidLink {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  font-weight: 600;
-  color: var(--primary-ink);
-  transition: color .2s var(--ease-brand);
-}
-@media (hover: hover) { .voidLink:hover { color: var(--primary-hover); } }
-.voidLink:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 6px; }
-@media (max-width: 1179px) { .voidDay { border-top: 0; padding-block: 22px; } }
-
 @media (min-width: 1180px) {
-  /* BOŞ PENCERE DE SÖYLER. Geniş ekranda boş hücre hiçbir şey basmıyordu;
-     canlı haftada çarşamba açılış öncesi 229×100 piksellik düz gri bir
-     kutuydu ve yüklenmemiş gibi duruyordu. Soluk tek sözcük kaldı; yeri ve
-     hücrenin genişliği veriye göre ızgarada değişti (dosya sonu). */
-
-  /* KARNE PARÇASI 5 → 6 PİKSEL, kartın iç aralığı 5 → 4: parça 1440'ta
-     ~10×5 pikseldi ve içi boş "aşılmadı" halkası (1,5 piksel kenar) 2
-     piksellik bir boşluğa kalıyordu. Kart boyu değişmedi (iki aralık −2,
-     parça +1): ufkun ilk ekran bütçesi (page.tsx ölçümleri) korunur. */
-  .tile { gap: 4px; }
 
   /* OKUMA ŞERİDİ PANELİN BANDI. Şerit panelin içinde 20 piksel içeriden
      başlayan yuvarlak köşeli ayrı bir kutuydu: ızgaranın altında "eklenmiş"
@@ -788,15 +501,6 @@ a.weekStep:focus-visible { outline: 2px solid var(--primary); outline-offset: 2p
   .readout { margin: 10px 0 0; padding: 12px 20px; border-radius: 0; border-block: 1px solid var(--line-soft); }
 }
 
-/* LOGOSUZ KARO DA KARE (≥1400). Harf karosu (`LogoTile` yedeği) yüzde
-   genişliği çözemiyordu: `.karo` içeriği kadar daralıyor, `width: min(100%,
-   52px)` ona göre 20 piksele düşüyor ve "CB" kartı komşularından 28 piksel
-   kısa kalıyordu (ölçüldü: 49×56, komşu 49×84). Karonun tabanı görselli
-   logonun öz boyu (`lg`, 44 piksel); görselli karolar değişmez. */
-@media (min-width: 1400px) {
-  .tiles .karo { min-width: 44px; }
-}
-
 /* HAFTA GELDİĞİ YÖNDEN KAYAR (gerekçe `HorizonGrid.tsx` → `lastMonday`).
    Yalnız saydamlık + 14 piksel yatay kayma; panel `overflow: clip`, yatay
    kaydırma doğmaz. İlk yüklemede `data-from` yok, eski `weekIn` oynar. */
@@ -806,362 +510,6 @@ a.weekStep:focus-visible { outline: 2px solid var(--primary); outline-offset: 2p
 }
 @keyframes weekFromNext { from { opacity: 0; translate: 14px 0; } }
 @keyframes weekFromPrev { from { opacity: 0; translate: -14px 0; } }
-
-/* ==========================================================================
-   VERİYE GÖRE IZGARA (10 Kasım 2026, sahibinin sözü: "haftanın bilanço ufku
-   daha iyi durabilir, boş günler olunca kötü duruyor; orayı çok güzel ele
-   almak lazım, her şekle uygun olmalı"). Gerekçe ve kural
-   `HorizonGrid.tsx` → "IZGARA VERİNİN ŞEKLİNDE", `lib/earnings-horizon.ts`
-   → `horizonShape`.
-
-   ÖNCE (canlı, 9–13 Kasım haftası, 1440, açık): beş eşit sütun 221 piksel;
-   karosuz cuma 221×395 piksellik düz gri alan + ortada "Kayda Değer Bilanço
-   Yok"; çarşamba üç hücreden ikisi "Yok" yazılı 221×100 kutu; pazartesi on
-   karo iki sıra; ızgara 449 piksel.
-   SONRA ölçümü bu bölümün sonunda ("ÖLÇÜM").
-   ========================================================================== */
-
-/* ---- Yoğunluk ölçeri: kulvar üstünde alttan dolan dikey şerit ----
-   (1 Aralık 2026: kalktı. Sütunlar eşitlenince günün yoğunluğu başlığın
-   dibindeki kalın YATAY şeride döndü — `DayBar`, ortak `value-lane` /
-   `value-bar bar-fill`; kuralları dosya sonunda "UFUK TURU". Ölçerin
-   kendi `hz-meter` keyframes'i de onunla gitti.) */
-
-/* ---- Gün başlığı: ölçer | numara + ad [bugün] / sayı [zirve] ---- */
-.dayHead { grid-column: 1 / -1; min-width: 0; container-type: inline-size; }
-.dayHeadIn {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas:
-    "meter title today"
-    "meter count peak";
-  align-items: center;
-  gap: 4px 8px;
-  padding: 8px 9px 8px 8px;
-}
-.dayShort { display: none; }
-.todayTag { grid-area: today; }
-.peakTag { grid-area: peak; }
-.dayCount {
-  grid-area: count;
-  justify-self: start;
-  margin: 0;
-  font-size: var(--text-tiny);
-  font-weight: 400;
-  line-height: 1.15;
-  white-space: nowrap;
-  color: var(--text-muted);
-}
-.dayCount b { font-size: 14px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-strong); }
-/* Sayı bağlantıysa birim etkileşim mavisi: sayı veri, "Şirket" çıkış yolu. */
-a.dayCount { border-radius: 4px; color: var(--primary-ink); font-weight: 600; transition: color .2s var(--ease-brand); }
-@media (hover: hover) { a.dayCount:hover { color: var(--primary-hover); } }
-a.dayCount:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-.day[data-state="past"] :is(.dayName, .dayNumber, .dayCount b) { color: var(--text-muted); }
-.day[data-state="today"] .dayNumber { color: var(--primary-ink); }
-.day[data-closed] .dayCount { white-space: normal; }
-
-/* Dar başlık (iki birimlik gün, karosuz günün şeridi): kısa gün adı;
-   rozetler ekran okuyucuya kalır (bugün zeminden ve mavi numaradan, zirve
-   dolu ölçerden okunur). */
-@container (max-width: 149px) {
-  .dayWeekday { display: none; }
-  .todayTag,
-  .peakTag { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); background: none; white-space: nowrap; }
-  .dayShort { display: inline; }
-  .dayHeadIn { gap: 4px 7px; padding-right: 6px; }
-}
-@container (min-width: 150px) and (max-width: 189px) {
-  .todayTag,
-  .peakTag { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); background: none; white-space: nowrap; }
-}
-
-.laneNote { display: none; }
-@media (min-width: 1180px) { .laneNote { display: block; } }
-
-/* ---- Telefon ve tablet: seçicide ölçer sağ kenarda, boş pencere yok ---- */
-.pick[data-state="today"] .pickNumber { color: var(--primary-ink); }
-@media (max-width: 1179px) {
-  /* Boş pencere satırı basılmaz (eskiden çip + "Yok"): günün yalnız dolu
-     pencereleri alt alta. */
-  .lane[data-empty] { display: none; }
-  .lane:not([data-empty]) ~ .lane:not([data-empty]) { border-top: 1px solid var(--line-soft); }
-  /* Karosuz gün: tek satır, solda cümle sağda günün listesi. Ortalanmış
-     gri yazılı kutu değil. */
-  /* Görünmeyen başlıktaki bağlantı odak almasın. */
-  .dayHead a.dayCount { display: none; }
-  .voidDay {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 4px 12px;
-    padding: 14px 12px;
-    border-top: 0;
-    text-align: left;
-  }
-  .closed { padding: 14px 12px; }
-}
-@media (min-width: 768px) and (max-width: 1179px) {
-  .lane:not([data-empty]) ~ .lane:not([data-empty]) { border-top: 0; }
-  /* Tek penceresi dolu günde o pencere tam genişlik (yanı boş kalmasın). */
-  .lane[data-empty] + .lane,
-  .lane:has(+ .lane[data-empty]) { grid-column: 1 / -1; border-left: 0; }
-}
-
-/* ---- Geniş ekran: karo birimi hatları ---- */
-@media (min-width: 1180px) {
-  .grid {
-    --hz-gutter: 8px;
-    --hz-spine: 92px;
-    grid-template-columns: var(--tracks);
-    grid-template-rows: auto repeat(var(--lanes), auto);
-    gap: 0;
-  }
-  .axis { grid-column: 1; }
-  .day {
-    grid-column: var(--start) / span var(--span);
-    grid-row: 1 / -1;
-    grid-template-columns: subgrid;
-    grid-template-rows: subgrid;
-    padding: 0;
-  }
-  .voidDay,
-  .closed { display: none; }
-
-  /* KAROSUZ GÜN ŞERİDİ: dolu gün ton, boş gün yalnız çerçeve ("yuva");
-     tam tatil taralı. 92 piksel: "12 Per" ve "434 Şirket" kırpılmadan. */
-  .day[data-columns="0"] { background: transparent; box-shadow: inset 0 0 0 1px var(--line-soft); }
-  .day[data-columns="0"][data-state="today"] { background: var(--primary-tint); box-shadow: inset 0 0 0 1px var(--primary-faint); }
-  .day[data-closed] { background-image: repeating-linear-gradient(135deg, var(--line-soft) 0 1px, transparent 1px 7px); }
-
-  .lane,
-  .lane[data-lane="other"] {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: subgrid;
-    align-content: start;
-    gap: 0;
-    padding: 5px 0 6px;
-    border-top: 1px solid var(--line-soft);
-  }
-  .lane[data-empty] { justify-content: stretch; }
-  /* Yarım günün kapanış saati: hücrenin başında küçük künye. */
-  .laneNote { grid-column: 1 / -1; padding: 0 6px 4px; font-size: var(--text-nano); font-weight: 700; line-height: 1.2; color: var(--text-muted); }
-  /* Boş hücre bir tablo değeri gibi sol üstte, ortada asılı durmaz. */
-  .laneEmpty { grid-column: 1 / -1; display: block; padding: 2px 9px; font-size: var(--text-base); font-weight: 400; opacity: 1; color: var(--text-muted); }
-  .tiles { grid-column: 1 / -1; grid-template-columns: subgrid; gap: 5px 0; }
-  /* Karo aralığı kenar boşluğuyla: `subgrid`e ayrı `gap` verilse kenar
-     karoları yarım aralık geniş kalırdı. */
-  .tileItem { margin-inline: 3px; container: hz-tile / inline-size; }
-  /* Saati belirsiz satırında boş hücre yazısız: çoğu gün zaten boş, dört
-     "Yok" yan yana gürültüydü. */
-  .lane[data-lane="other"] > .laneEmpty { display: none; }
-  .tileItem > .more { height: 100%; min-height: 44px; }
-
-  /* En dar birimde (1180'de 20 sütun: karo ~43 piksel) beş harfli sembol
-     12 puntoda kırpılıyordu (ölçüldü: "CMCSA", "ASML"). */
-  @container hz-tile (max-width: 47px) {
-    .tile { padding-inline: 0; }
-    .tileSymbol { font-size: 13px; letter-spacing: -0.06em; }
-  }
-
-  /* SEYREK HAFTADA KARO ZENGİN KARTA DÖNER. Toplam sütun bütçenin altında
-     kaldığında birim genişler; genişleyen karoda ortalanmış 52 piksellik
-     logo boş bir kutuda yüzerdi. Kap sorgusu: 128 pikselden geniş karoda
-     logo solda, sembol ve piyasa değeri sağda, karne altta; 190'dan
-     genişte şirket adı da. Hepsi eldeki veri (`HorizonTile`). Birimler
-     eşit olduğu için aynı haftada bütün karolar aynı biçimde. */
-  @container hz-tile (min-width: 128px) {
-    .tile {
-      display: grid;
-      grid-template-columns: auto minmax(0, 1fr);
-      grid-template-areas:
-        "karo symbol"
-        "karo cap"
-        "foot foot";
-      align-items: center;
-      justify-items: start;
-      gap: 1px 10px;
-      padding: 10px 10px 10px;
-      text-align: left;
-    }
-    .tiles .karo { grid-area: karo; min-width: 0; }
-    .tiles .logo { width: 40px; height: 40px; aspect-ratio: auto; border-radius: 10px; }
-    .tileSymbol { grid-area: symbol; align-self: end; font-size: 15px; font-weight: 700; }
-    .tileCap { display: block; grid-area: cap; align-self: start; font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--text-body); white-space: nowrap; }
-    .squares[data-size="sm"] { grid-area: foot; width: 100%; margin-top: 9px; }
-  }
-  @container hz-tile (min-width: 190px) {
-    .tile {
-      grid-template-columns: auto minmax(0, 1fr) auto;
-      grid-template-areas:
-        "karo symbol cap"
-        "karo name name"
-        "foot foot foot";
-    }
-    .tileCap { align-self: end; justify-self: end; font-size: 14px; font-weight: 700; color: var(--text-strong); }
-    .tileName { display: block; grid-area: name; align-self: start; max-width: 100%; overflow: hidden; font-size: 13px; font-weight: 400; line-height: 1.3; color: var(--text-muted); text-overflow: ellipsis; white-space: nowrap; }
-  }
-
-  /* SESSİZ HAFTA: yalnız beş gün başlığı, eşit beş hücre. */
-  .grid[data-quiet] { grid-template-rows: auto; gap: 0 var(--hz-gutter); padding-bottom: 20px; }
-  .grid[data-quiet] .day { display: block; grid-column: auto; grid-row: auto; }
-}
-
-/* İLK EKRAN BÜTÇESİ (1280×800) yalnız İKİ SIRALI haftada geçerli: tek
-   sırada panel zaten kısa, logo kartı doldurur. */
-@media (min-width: 1180px) and (max-width: 1399px) {
-  .grid:not([data-rows="2"]) .tiles .logo { width: min(100%, 52px); height: auto; }
-}
-@media (max-width: 1179px) {
-  .grid[data-quiet] { padding-bottom: 16px; }
-}
-/* 1180–1279: birim ~46 piksel; karo arası 6 → 4 ki beş harfli sembol
-   ("CMCSA", 42 piksel) kırpılmasın (ölçüldü: karo 40 → 42). */
-@media (min-width: 1180px) and (max-width: 1279px) {
-  .tileItem { margin-inline: 2px; }
-}
-
-/* ÖLÇÜM (10 Kasım 2026; önizleme, sekiz sahte hafta, TR, açık/koyu, hareket
-   azaltılmış; 390 / 768 / 1024 / 1180 / 1280 / 1440). Yatay taşma 0, kutudan
-   taşan 0, kırpılan sembol 0 (ad kırpması yalnız bilinçli `ellipsis`).
-   Izgara boyu ve gün genişlikleri, 1440 (önce: her hafta beş × 221 piksel,
-   canlı haftada ızgara 449):
-     dengeli (4/4/4/4/3 sütun)        378   gün 234/234/234/234/175   karo 52
-     tek güne yığılmış (14 + 6)       267   gün 721/103/92/103/92     karo 45
-     üç günü boş                      242   gün 92/334/92/501/92      karo 161 (zengin kart)
-     tamamen boş (sessiz hafta)        86   beş başlık × 249, karo yok
-     yalnız saati belirsiz            154   tek satır                 karo 152
-     sezon zirvesi (iki sıra, +N)     557   gün 222 × 5               karo 50
-     tatil + yarım gün                305   tatil şeridi 92, taralı   karo 96
-     bugün ortada                     388   gün 437/146/146/291/92    karo 67
-   1280'de aynı sırayla 369 / 253 / 266 / 86 / 166 / 496 / 304 / 387; karo
-   46 / 39 / 137 / – / 132 / 44 / 84 / 58. Telefonda (390) seçili günün
-   ızgarası 118–765 piksel (boş pencere satırı yok, karosuz gün 68).
-   Hareket (`getAnimations()`, 1440, dengeli hafta): ölçer 5 (700 ms), karo
-   33 (yalnız opaklık, 180 ms, gecikme ≤ 220 ms), karne şeridi 34 (bütün
-   şerit, 520 ms), hafta girişi 1; hareketi azaltanda süren animasyon 0. */
-
-/* ==========================================================================
-   BOŞ PENCERE SESSİZ (14 Kasım 2026, görsel tur). Geniş ekranda gün sütunu
-   tek gri bloktu ve karosu olmayan pencere içinde "–" yazan gri bir
-   hücreydi: canlıda (16–20 Kasım haftası) perşembe ve cuma sütunlarının
-   üçte ikisi "–" işaretli boş griydi, göz dolu hücreyle boş hücreyi aynı
-   ağırlıkta okuyordu. Ton artık sütunun DEĞİL dolu hücrelerin: gün başlığı
-   ve karosu olan pencereler tonlu, boş pencere ZEMİNSİZ (panelin kendi
-   yüzeyi; saç teli çerçeveli "yuva" denendi, beş boş hücre beş beyaz kutu
-   gibi dolu hücrelerden çok göze batıyordu). Tire kalktı; ekran okuyucu "yok" sözcüğünü duymaya devam eder
-   (`.laneEmpty` içindeki `sr-only`). Satır hizası bozulmaz: boş hücre yerini
-   tutar, yalnız konuşmaz. "Bugün" sütununun dış çerçevesi (gölge) aynen.
-   Ölçüm (gerçek sayfa + sahte sağlayıcı, 1440, iki tema): boş hücrede
-   görünür metin 0 (önce "–" × boş pencere sayısı), sütun ve satır
-   hatları değişmedi (piksel farkı 0), yatay taşma 0.
-   ========================================================================== */
-@media (min-width: 1180px) {
-  .day { --day-tone: var(--surface-sunken); }
-  .day[data-state="today"] { --day-tone: var(--primary-tint); }
-  .day:not([data-columns="0"]):not([data-closed]) { background: none; }
-  .day:not([data-columns="0"]):not([data-closed]) > .dayHead,
-  .day:not([data-columns="0"]):not([data-closed]) > .lane:not([data-empty]) { background: var(--day-tone); }
-  /* Tonlu öbeğin köşeleri: başlık üstte, son dolu pencere altta; boş
-     pencereye komşu kenar da yuvarlanır (öbek orada biter). */
-  .day > .dayHead { border-radius: var(--radius-xl, 1rem) var(--radius-xl, 1rem) 0 0; }
-  .day > .dayHead:has(+ .lane[data-empty]) { border-radius: var(--radius-xl, 1rem); }
-  .day > .lane:not([data-empty]):has(+ .lane[data-empty]),
-  .day > .lane:not([data-empty]):last-child { border-bottom-left-radius: var(--radius-xl, 1rem); border-bottom-right-radius: var(--radius-xl, 1rem); }
-  .day > .lane[data-empty] + .lane:not([data-empty]) { border-top-left-radius: var(--radius-xl, 1rem); border-top-right-radius: var(--radius-xl, 1rem); }
-  .day:not([data-columns="0"]):not([data-closed]) > .lane[data-empty],
-  .lane[data-empty] + .lane { border-top-color: transparent; }
-  .laneEmpty > [aria-hidden] { display: none; }
-}
-
-/* ==========================================================================
-   KOMPAKT UFUK (29 Kasım 2026, sahibinin sözü, canlı 1440 ekranıyla: "çok
-   karışık duruyor; logosuz şirketlere çok yer vermeyelim; daha görselliğe
-   önem vermemiz lazım; böyle kompakt durması da önemli"). Gerekçe
-   `EarningsHorizon.tsx` → "KARO YALNIZ LOGOLU ŞİRKETE" ve "+N ÇİPİ KENDİ
-   YUVASINDA". Burada çipin biçimi: karo boyunda saç telli kutu değil,
-   yuvasında ortalanmış 30 piksellik hap (dokunma hedefi `tap-44` ile
-   telefonda 44). Karosuz pencerede telefonda/tablette çip pencere
-   başlığının sağ ucunda; ayrı satır açılmaz. Ölçüm bu bölümün sonunda.
-   ========================================================================== */
-.more {
-  display: inline-flex;
-  width: auto;
-  min-width: 40px;
-  height: 30px;
-  min-height: 0;
-  padding: 0 10px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  background: var(--surface-solid);
-  font-size: 12.5px;
-  line-height: 1;
-}
-.tileItem[data-more] { align-items: center; }
-.tileItem > .more { height: 30px; min-height: 0; }
-.moreHead { margin-left: auto; }
-@media (max-width: 1179px) {
-  .lane[data-only-more] { padding-block: 6px; }
-  .lane[data-only-more] > .tiles { display: none; }
-}
-@media (min-width: 1180px) {
-  .moreHead { display: none; }
-  .tileItem > .more { width: 100%; min-width: 0; max-width: 52px; padding-inline: 4px; }
-}
-/* ÖLÇÜM (29 Kasım; gerçek sayfa + sahte sağlayıcı, 16–20 Kasım haftası,
-   hafta sonu ve seans içi, TR/EN, açık/koyu, hareket azaltılmış): ızgara
-   1440'ta 535 → 388, 1280'de 534 → 387, 1024'te 318 → 256, 390'da 527 →
-   443 piksel; satır 156 → 107 (1440); harf karosu 3 → 0; "+N" 95×44 →
-   52×30 (1440), 97×52 → 40×30 (390; dokunma alanı 44). Yatay taşma 0,
-   kutudan yatay taşan 0, < 12 piksel metin 0, 390/360'ta < 44 hedef 0;
-   hareketi azaltanda süren animasyon 0 (1440, 1280, 1180, 1024, 768, 390,
-   360). */
-
-/* ==========================================================================
-   TUR 9 (29 Kasım 2026, sahibinin sözü, telefondan Bilançolar görüntüsüyle:
-   "Burası bana çok karmaşık geliyor… kolay okunabilir, kolay anlaşılabilir").
-   Gerekçeler `EarningsHorizon.tsx` → "PENCERE SAATİ ZİLLE", `HorizonGrid.tsx`.
-   1. Şerit başı: çerçeveli zaman çipi + "~16:00" → ikon karosu (gün
-      listesinin `WhenTile`ı, 28 piksel) + pencerenin adı 13/700 + zil
-      "Açılış 17:30 TR" 12 soluk. Geniş ekranın ekseni çipini korur.
-   2. Okuma kartı (< 768): çukur kutu ve içinde üç beyaz kutu (kutu içinde
-      kutu) → panelin içinde saç teliyle açılan düz bir bölüm; üç ölçü
-      dikey saç teliyle ayrılmış sütunlar, karne tek satır, buton dolgusuz
-      bağlantı satırı. Kenar payı ızgarayla aynı hat (16 + panel kenarı 1 =
-      `--panel-inset`).
-   ========================================================================== */
-.laneIcon { display: none; }
-/* Geniş ekranın ekseninde zil sözü uzadı ("Kapanış 00:00 TR"): öteki dilim
-   alt satıra iner, eksen çipin eninde kalır (tek satırda 1440'ta eksen
-   ~230 piksele çıkıp karoları daraltıyordu). */
-@media (min-width: 1180px) {
-  .axisClock { flex-direction: column; align-items: flex-start; gap: 1px; }
-}
-@media (max-width: 1179px) {
-  .laneHead { gap: 8px; min-height: 28px; }
-  .laneIcon {
-    display: grid;
-    flex-shrink: 0;
-    place-items: center;
-    width: 28px;
-    height: 28px;
-    border-radius: 9px;
-    background: var(--surface-solid);
-    color: var(--text-body);
-  }
-  .laneIcon > svg { width: 15px; height: 15px; }
-  .laneTitle { font-size: 14px; font-weight: 700; line-height: 1.3; color: var(--text-strong); white-space: nowrap; }
-  .laneClock { font-size: var(--text-tiny); font-weight: 600; line-height: 1.3; color: var(--text-muted); white-space: nowrap; }
-  /* Karosuz pencerenin "+N"i şerit başında sağa yaslı. */
-  .laneHead > .moreHead { margin-left: auto; }
-}
-@media (max-width: 379px) {
-  .laneTitle { font-size: 12.5px; }
-  .laneHead { gap: 6px; }
-}
 @media (max-width: 767px) {
   .readout {
     gap: 14px;
@@ -1185,116 +533,8 @@ a.dayCount:focus-visible { outline: 2px solid var(--primary); outline-offset: 2p
   .readoutFacts > div { padding-left: 10px; }
   .readoutFacts dd { font-size: 15px; }
 }
-
-/* ==========================================================================
-   UFUK TURU (1 Aralık 2026, sahibinin sözü: "burayı da çok daha görsel ve
-   iyi seviyeye getirelim, gerçek bir designer gözünden olsun, kolay
-   anlaşılabilsin ve haftanın ufkunu versin"). Gerekçeler
-   `EarningsHorizon.tsx` → "DENGELİ GÜNLER", `HorizonGrid.tsx` → gün başlığı,
-   "+N ANLAMLI", "KAROSUZ PENCERE"; kural `lib/earnings-horizon.ts` →
-   `balancedShape`, `dayResult`.
-
-   ÖNCE (gerçek sayfa + sahte sağlayıcı, 30 Kasım–4 Aralık, salı 10:00 ET,
-   1440, açık): gün sütunları 290 / 145 / 92 piksel (karo ihtiyacına göre);
-   günün yoğunluğu 30 piksellik dikey ölçer + 12 piksellik "134 Şirket";
-   karosuz pencerede (perşembe açılış öncesi, pazartesi saati belirsiz)
-   yalnız gri "+10", "+33" hapı; sembol 12,5 piksel; telefonda seçicinin
-   ölçeri sağ kenarda 5 piksellik dikey çizgi.
-   SONRA ölçümü bu bölümün sonunda ("ÖLÇÜM").
-   ========================================================================== */
-
-/* ---- Gün şeridi: kalın yatay çizgi (DayBar) ---- */
-.dayBar { grid-area: bar; width: 100%; }
 .legendBar { display: inline-block; width: 28px; flex-shrink: 0; }
-/* Zirve günün şeridi koyu: büyüklük tonu, renk değil (yön yok). Geçmiş
-   günün açıklanmamış payı soluk. */
-.day[data-peak] .dayBar,
-.pick[data-peak] .dayBar { --bar-tone: var(--text-strong); }
-.day[data-state="past"] .dayBar,
-.pick[data-state="past"]:not([aria-pressed="true"]) .dayBar { --bar-tone: var(--line-strong); }
-
-/* ---- Telefon ve tablet: seçici bir çubuk grafiği ---- */
-.pick { gap: 2px; padding: 8px 9px 10px; }
-.pickTop { display: flex; align-items: baseline; gap: 5px; min-width: 0; }
-.pickNumber { font-size: var(--text-read); font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; }
-.pickName { line-height: 1.2; }
-.pickCount { margin-top: 2px; font-size: 1.25rem; font-weight: 700; line-height: 1.1; letter-spacing: -0.03em; color: var(--text-strong); }
-.pick .dayBar { --bar-h: 8px; margin-top: 8px; }
-.pick[data-state="past"]:not([aria-pressed="true"]) .pickCount { color: var(--text-muted); }
-@media (max-width: 639px) {
-  .pick { gap: 1px; padding: 7px 8px 9px; }
-  .pickNumber { font-size: var(--text-small); line-height: 1.2; }
-  .pickCount { font-size: 1.125rem; }
-  .pick .dayBar { margin-top: 7px; }
-}
-@media (max-width: 379px) {
-  .pick { padding-inline: 6px; }
-  .pickTop { gap: 3px; }
-}
-
-/* ---- "+N": sayı + birim + ok, etkileşim mavisi ---- */
-.more { gap: 4px; color: var(--primary-ink); }
-.more > b { font-weight: 700; color: inherit; }
-.moreUnit { font-size: var(--text-tiny); font-weight: 600; }
-.moreArrow { flex-shrink: 0; }
-@media (hover: hover) { .more:hover { background: var(--primary-tint); color: var(--primary-hover); } }
-/* Karo yuvasındaki kart: karonun boyunda, saç teli halkalı, içi dolu. */
-.tileItem > .moreCard {
-  width: 100%;
-  height: auto;
-  min-height: 52px;
-  padding: 6px 4px;
-  border-radius: var(--radius-lg);
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--line);
-  font-size: var(--text-read);
-}
-.tileItem[data-more] { align-items: stretch; }
-/* Karosuz pencerenin satırı: en büyük üç sembol + hap. */
-.laneRest { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin: 0; }
-.laneNames { min-width: 0; font-size: var(--text-base); font-weight: 600; letter-spacing: -0.01em; color: var(--text-body); }
-.moreChip { flex-shrink: 0; height: 30px; padding-inline: 10px; box-shadow: inset 0 0 0 1px var(--line); font-size: var(--text-small); }
-
-/* Telefon ve tablette kart çerçevesiz bir bağlantı satırı: karolar satırda
-   iki-üç tane, kart çoğu zaman alt satıra tek başına düşüyor ve 1024'te
-   290×52'lik boş bir kutu gibi duruyordu (ölçüldü). */
-@media (max-width: 1179px) {
-  .lane[data-only-more] > .laneRest { padding: 0 2px; }
-  .tileItem > .moreCard { flex-direction: row; justify-content: flex-start; min-height: 44px; padding: 0 6px; box-shadow: none; }
-}
-
-/* ---- Geniş ekran (≥1180) ---- */
 @media (min-width: 1180px) {
-  /* Gün başlığı: numara + ad [Bugün] / büyük sayı [Zirve] / şerit / sonuç. */
-  .dayHeadIn {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      "title today"
-      "count peak"
-      "bar bar"
-      "result result";
-    align-items: center;
-    gap: 6px 8px;
-    padding: 12px;
-  }
-  .dayBar { margin-block: 5px 1px; --bar-h: 12px; }
-  .dayName { font-size: var(--text-read); }
-  .dayNumber { font-size: var(--text-read); font-weight: 700; letter-spacing: -0.01em; }
-  .dayCount { display: inline-flex; align-items: baseline; gap: 5px; font-size: var(--text-tiny); line-height: 1; }
-  .dayCount b { font-size: 1.75rem; font-weight: 700; line-height: 1; letter-spacing: -0.03em; }
-  .dayCountArrow { align-self: center; }
-  .dayResult { grid-area: result; display: flex; flex-wrap: wrap; gap: 2px 10px; margin: 0; font-size: var(--text-tiny); font-weight: 600; line-height: 1.3; white-space: nowrap; }
-  .dayResult [data-dir="beat"] { color: var(--up); }
-  .dayResult [data-dir="miss"] { color: var(--down); }
-
-  /* Karo: sembol 13/700 ana fontta; logo üç sütunlu günde 52'ye kadar. */
-  .tileSymbol { font-size: 14px; letter-spacing: -0.02em; }
-  .tile { gap: 6px; padding: 9px 3px; }
-  .lane, .lane[data-lane="other"] { padding: 6px 0 7px; }
-  .laneRest { grid-column: 1 / -1; justify-content: flex-start; padding: 6px 9px; }
-  .tileItem > .moreCard { flex-direction: column; gap: 0; height: 100%; max-width: none; min-height: 0; padding: 6px 2px; }
-  .tileItem > .moreCard > b { font-size: 1.0625rem; line-height: 1.2; }
-  .tileItem > .moreCard .moreArrow { margin-top: 3px; }
 
   /* Okuma bandı: logo 40, sembol 17, ölçüler saç teliyle ayrılmış sütunlar. */
   .readoutLogo { width: 40px; height: 40px; }
@@ -1307,10 +547,6 @@ a.dayCount:focus-visible { outline: 2px solid var(--primary); outline-offset: 2p
 }
 /* 1180–1399: üç sütunlu günde karo ~58 piksel; 34'lük sabit logo (dört
    sütunlu ızgaranın ilk ekran bütçesi, 8 Kasım) 40'a çıkar. */
-@media (min-width: 1180px) and (max-width: 1399px) {
-  .tiles .logo { width: 40px; height: 40px; }
-  .tileSymbol { font-size: 14px; letter-spacing: -0.03em; }
-}
 
 /* 768–1179: "Salı 1 Ara · Kapanış Sonrası" künyesi iki satıra kırılıp
    noktayı satır sonunda yalnız bırakıyordu (768, ölçüldü); tek satır. */
@@ -1339,28 +575,6 @@ a.dayCount:focus-visible { outline: 2px solid var(--primary); outline-offset: 2p
 /* Telefonda saç teli satır sonu olur: karne öbeği kendi satırında başlar. */
 @media (max-width: 639px) { .legendRule { flex-basis: 100%; height: 0; } }
 
-/* ==========================================================================
-   KOMPAKT (1 Aralık 2026 akşamı; sahibinin sözü: "bu sefer de bunlar tek
-   seferde gözükmez oldu, daha kompakt hale getirelim"). Ufuk turunun üç
-   sütun + iki sıralı karosu ve 28 piksellik gün sayısı 1440'ta paneli
-   ~900 piksele çıkarıyordu; hafta tek ekranda okunmuyordu. Şimdi gün başına
-   dört karo, HER ZAMAN tek sıra (`balancedShape`; fazlası son yuvadaki
-   "+N"), logo 40, gün başlığı sıkı (sayı 22, şerit 10). Ölçüm aşağıda.
-   ========================================================================== */
-@media (min-width: 1180px) {
-  .dayHeadIn { gap: 3px 8px; padding: 9px 10px 10px; }
-  .dayCount b { font-size: 1.375rem; }
-  .dayBar { margin-block: 4px 0; --bar-h: 10px; }
-  .tiles .logo,
-  .grid:not([data-rows="2"]) .tiles .logo { width: min(100%, 40px); height: auto; aspect-ratio: 1; }
-  .tile { gap: 4px; padding: 6px 2px 5px; }
-  .lane, .lane[data-lane="other"] { padding: 4px 0 5px; }
-  .laneRest { padding: 4px 9px; }
-  .tileItem > .moreCard { padding: 4px 2px; }
-  .tileItem > .moreCard > b { font-size: var(--text-read); }
-  .tileItem > .moreCard .moreArrow { margin-top: 1px; }
-}
-
 /* Beklenti ve piyasa değerinin yanına gerçekleşen EPS de geldiğinde
    telefonda her tutara yarım satır ayır. Uzun değer kesilmez. */
 @media (max-width: 639px) {
@@ -1375,3 +589,330 @@ a.dayCount:focus-visible { outline: 2px solid var(--primary); outline-offset: 2p
   }
   .readoutFacts dd { white-space: normal; overflow-wrap: anywhere; }
 }
+
+/* Önceki ızgara ve yerleşim kararlarının ölçüm kayıtları. */
+/* Yan dolgu 3: 1440'ta kart 49 piksel ve "QCOM", "AMGN" 6 piksellik
+     dolguda kırpılıyordu; şerit kendi 3 piksellik payıyla içeride. */
+/* EKSEN SÜTUNU İÇERİK KADAR (31 Ekim). 104 piksel sabitti; "Kapanış
+       Sonrası" hapı 123 piksel tutup 1440'ta pazartesi sütununa 23 piksel
+       biniyordu (eksen kutusu 127 > 104, ölçüldü). Hap sabit genişlikli
+       sütuna konmaz (CLAUDE.md, Görsel Dil): `max-content`. */
+/* ---- Izgara ---- */
+/* Gün başlığının yerleşimi dosya sonunda ("VERİYE GÖRE IZGARA"). */
+/* Rozet ölçüsü sayfanın öteki "Bugün" çipiyle aynı (10 Kasım tutarlılık
+   denetimi): 22 piksel yükseklik, 12/600, yan dolgu 8 (18/650 ve 7 idi). */
+/* Zirve bir büyüklük: mavi ailenin yumuşak tonu, etkileşim mavisi değil. */
+/* Telefonda ve tablette pencereler ALT ALTA, tam genişlik (kart turu):
+   yan yana iki şeritte 160 piksele üç kart sığıyor ve altı kart üç sıra
+   oluyordu; tam genişlikte yedi kart tek sıra. */
+/* Boş pencere tek kısa satır: çip ve "Yok" yan yana. */
+/* ---- Telefon: gün seçici + tek gün ---- */
+/* Zirve günü seçicide kalın sayıyla: rozet bu darlıkta sığmıyor. */
+/* MOBİL TURU (25 Ekim): karo 88 → ~62 piksel; gün adı, gün ve sayı yine
+   alt alta, aralar sıkı (yan yana dizmek 360'ta 42 piksellik iç genişliğe
+   sığmıyordu). Dokunma hedefi 44'ün üstünde. */
+/* Tablette iki pencere yan yana: her biri ~340 piksel, kartlar yine tek sıra. */
+/* ---- Şirket kartları ----
+   Hücre bir kart ızgarası: her kart aynı boy (logo 32 piksel, sembol,
+   dört kare). Dar ekranda sütun sayısı genişlikten (kart en az 50); geniş
+   ekranda dört sabit sütun. Sıra büyükten küçüğe (`buildWeek`). */
+/* KARNE BİR ŞERİT (31 Ekim, sahibinin sözü: "bazı yerler taşmış, böyle
+   kabul edilemez, çok daha iyi hale getirmeliyiz"). Karonun altında 6
+   piksellik dört kare vardı: 1440'ta 6×6, aralarında 2 piksel; "aşılmadı"
+   1,25 piksellik bir çerçeve, "veri yok" gri dolu kare. Uzaktan dört nokta
+   okunuyordu, hangisinin ne olduğu ancak lejantla. Şimdi sitenin grafik
+   dili: kartın genişliğinde dört parçalı ince şerit (kulvar üstünde
+   şerit), eskiden yeniye. Aşıldı `--up` dolu, aşılmadı `--down` dolu,
+   veri yok
+   `--line-soft` kulvar rengi, yani parça "boş". Parça 1440'ta ~9×4 →
+   şerit kart iç genişliği (40 piksel); okuma şeridinde 72×6 (6 Kasım'dan beri 80×7). Lejant
+   aynı parçaları çiziyor.
+
+   AŞILMADI KIRMIZI (6 Kasım, sahibinin sözü: "beklenti 3 çeyrekte aşılmış
+   ama 4 gibi gözüküyor"). Aşılmadı `--text-muted` doluydu: 4 piksellik
+   parçada koyu gri ile koyu yeşil ayırt edilmiyor, BKNG'nin 3/4'ü dört
+   dolu parça gibi okunuyordu. Iskalanan beklenti bir İŞARET (negatif
+   sürpriz), yargı değil — renk işaretten gelir kuralının ta kendisi; okuma
+   şeridindeki "Açıklanan EPS ▼" de aynı `--down`u kullanıyor. Parça
+   kalınlığı da arttı: kartta 4 → 5, okuma şeridinde 6 → 7 piksel. */
+/* "+N": hücreye sığmayanlar. Kart boyunda ama dolu değil, saç teli
+   halkalı: veri değil, bir bağlantı. */
+/* SAATİ BELİRSİZ DE AYNI KART (31 Ekim). Burada yatay küçük kart vardı
+   (logo 24 solda, sembol ve kareler sağda, iki sütun): 1440'ta SHAZ ve ARM
+   üstteki 50×68'lik dikey kartların yanında 104×44'lük başka bir biçimde
+   duruyor, satır "düzensiz" okunuyordu. Tek kart biçimi her satırda;
+   satır 52 → ~80 piksel, bedeli ölçüldü (page.tsx). */
+/* GİRİŞ SAKİN, ÇİZİM VERİDE (10 Kasım, tutarlılık denetimi). Önce 23 karo
+   ölçeklenip belirerek (0,86 → 1, 460 ms, kademe 420 ms'ye kadar) ve 96
+   karne parçası tek tek büyüyerek giriyordu: ilk ekranda 119 öğe aynı anda
+   "soluklaş-büyü" oynuyordu, veri çizimi değil öğe girişi. Şimdi karolar
+   YALNIZ opaklıkla, okuma sırasıyla kısa bir kademede belirir (adım 12 ms,
+   tavan 220 ms, süre 180 ms: toplam ≤ 400 ms); karne şeridi bütün olarak
+   bir kez açılır (`KarneStrip`); hareketin ağırlığı günün yoğunluk
+   ölçerinde (700 ms). Hareketi azaltana son kare. */
+/* ---- Geniş ekran (≥1180): beş sütun, solda eksen ----
+   Günler `subgrid` ile aynı satır çizgilerini paylaşıyor: "kapanış sonrası
+   kim var" sorusu beş sütunda aynı yükseklikte aranıyor (WeekBoard'un
+   kuralı). Satır yüksekliği o satırın en kalabalık hücresinden, tavanı iki
+   kart sırası (`CELL_MAX_SLOTS`). */
+/* DÖRT SÜTUN, LOGO 40 (6 Kasım — gerekçe `CELL_MAX_SLOTS`). İlk tur
+     üç sütundu (kart 66×86): gerçek haftada dört şirketli hücreler (salı,
+     çarşamba, perşembe açılış öncesi) ikinci sıraya TEK karo taşıyor,
+     satır 155 → 250 piksele uzuyor ve hücrelerin yarısı boş kalıyordu.
+     Logoyu büyüten şey sütun sayısı değil kartın iç boşluğuydu: dört
+     sütunda kart 1440'ta ~50 piksel ve 3 piksellik yan dolguyla 40'lık
+     logo sığıyor. Ölçüldü (TR, gerçek 2–6 Kasım haftası): kart 1440'ta
+     50×71 → 49×84, logo 32 → 40, ızgara 345 piksel (değişmedi), sembol
+     kırpılması 0, yatay taşma 0; 1280'de kart 43×78,
+     1180–1399'da logo 28 → 34. */
+/* (10 Kasım: hücre artık sabit dört sütun değil, günün karo birimleri;
+     bkz. dosya sonu "VERİYE GÖRE IZGARA". Logo ve kart ölçüleri geçerli.) */
+/* LOGO KARTI DOLDURUR (8 Kasım, sahibinin isteği: "logolar bir tık daha
+     büyüyebiliyorsa büyütelim; ekrana oturacak şekilde kalıyorsa"). Sabit
+     40 yerine kartın iç genişliği, tavan 52: geniş ekranda boşa kalan alan
+     logoya gidiyor, sütun sayısı (ve satır sayısı) değişmiyor. Yan dolgu
+     3 → 2. Ölçüldü (TR, açık/koyu, 9–13 Kasım örnek haftası, dört kart
+     sırası): logo 1440'ta 40 → 44, 1920'de 40 → 52; ufuk paneli 1440'ta
+     649 → 667 (+18; 1440×900'de alt kenar ~861, piyasa şeridinin üstünde),
+     1920'de 649 → 697. 1180–1399 aralığı 34'te kaldı (aşağıda): 1280×800'de
+     +18 piksel okuma şeridini ilk ekranın dışına itiyordu. Yatay taşma 0. */
+/* LOGO BOYU İLK EKRANA GÖRE (kart turu). 1280×800'de iki kart sırası, iki
+   pencere ve okuma şeridi ancak 28 piksellik logoyla sığıyor (ölçüm dosya
+   başında); 1400'den geniş ekranda (900 piksel ve üstü yükseklik) 32.
+   Sütun ~45 piksel: "GOOGL" 12,5 puntoda 43 piksel tutup kırpılıyordu,
+   bu aralıkta sembol 12 ve harf aralığı sıkı. */
+/* 34'te SABİT (8 Kasım): yukarıdaki büyütme 800 piksellik yükseklikte
+     sığmıyor. Yan dolgu 2'ye inince 1280'de "TTWO", "CRWV" kırpılması
+     2 → 0 (ölçüldü). */
+/* ==========================================================================
+   TELEFON KARTLARI VE ÖNE ÇIKANLAR (27 Ekim, sahibinin iPhone ekranı:
+   "mobilde kartlar daha okunaklı, daha görsel; en kritik olanlar daha
+   okunaklı ve görsel bir temada"). Gerekçe `HorizonGrid.tsx` başında.
+
+   Masaüstünde kartın metin kolonu `display: contents` (karo, sembol,
+   kareler eskisi gibi alt alta); ad ve piyasa değeri yalnız telefonun öne
+   çıkan kartında. 1180'in altında hücre altı sütunlu ızgara: öne çıkan
+   kart üç sütun (satırda iki), sıradan kart iki sütun (satırda üç).
+   Derinlik yine tonla: kart `--surface-solid` üstünde saç teli, büyük
+   şirketin teli `--line-strong`, seçili kart mavi halka.
+
+   Ölçüldü (TR, açık/koyu, 27 Ekim haftasının örnek verisiyle): sıradan
+   kart 46×68 → 97×52 (390) / 87×52 (360), öne çıkan kart 148×98 / 133×98;
+   sembol 12,5 → 14 piksel (öne çıkanda 16,5), kareler 6 → 7 / 9. Hiçbir
+   sembol kırpılmıyor ("GOOGL" 360'ta sığıyor), yatay taşma 0. 1280 ve
+   1440'ta karolar ve okuma şeridi değişmedi (44×64 / 50×68, şerit 57).
+   ========================================================================== */
+/* Sıradan kart: logo solda, sembol ve kareler sağda, satırda üç. */
+/* Öne çıkan kart: üstte logo 40 + sembol + ad, saç teliyle ayrılmış
+     altta karne ve piyasa değeri. Satırda iki. */
+/* Karne esner, değer kırpılmaz (14 Kasım 2026). Karne 64 piksele sabitti;
+     360'ta öne çıkan kartın dibi 113 piksel: 64 + 6 + "52,0 Mr $" (58) =
+     128, değer karttan 9-15 piksel taşıp "52,0 Mr S" diye kesiliyordu
+     (`olc.mjs`, 12 kart; hafta sonu görünümü). Karne artık en çok 64, yer
+     yoksa 40'a kadar daralır (dört kare yine seçilir). Ölçüm: taşan kart
+     12 → 0 (360), 390 ve üstünde karne 64 kalır. */
+/* Tek öne çıkan (ya da tek sayının sonuncusu) tam satır: karne ve değer
+     sağda, alt alta. */
+/* GENİŞ KARONUN İÇ BOŞLUĞU (29 Kasım, Tur 9b). Yukarıdaki `flex: 0 1
+     64px` satır yönlü ayak için yazıldı; geniş karoda ayak SÜTUN yönlü
+     (`column-reverse`) ve 64 piksellik esas boy karnenin YÜKSEKLİĞİNE
+     gidiyordu: 6 piksellik kareler 64 piksellik kutunun dibinde, değer
+     tepede, karo 111 piksel; logo ile ad karonun ortasında, üstte ve altta
+     ~35'er piksel boşluk (390, sahte veri; `/bilancolar` Cuma). Geniş
+     karoda karne kendi boyunda, genişliği 64: karo boyu ölçümü yorumda
+     değil sonuç satırında (Tur 9b raporu). */
+/* Pencere başlığı biraz daha belirgin: kartlar büyüdü, başlık kaybolmasın. */
+/* 360'ta sıradan kartın metin kolonu ~47 piksel: "GOOGL" 13 puntoda sığıyor. */
+/* ---- Gün seçicide bugün: ad ve numara mavi (nokta 10 Kasım'da kalktı:
+   sağ kenarda artık yoğunluk ölçeri duruyor) ---- */
+/* Boş hafta: tek satır, ama ızgaranın yerini tutan çukur bir alanda —
+   gezinirken panel 600 piksellikten 90 pikselliğe çökmesin, oklar elin
+   altından kaçmasın (sahne yok: panel içi tek satırlık boş durum kuralı). */
+/* ==========================================================================
+   GÖRSEL KALİTE TURU (10 Kasım 2026). Canlı ekranın (9–13 Kasım haftası,
+   1440, açık) okunmasından çıkanlar; işaretleme gerekçeleri
+   `HorizonGrid.tsx`te.
+   Ölçüm (önizleme, 9–13 Kasım örnek haftası, TR, açık/koyu): kart 1440'ta
+   49×88, 1280'de 43×77 (boy değişmedi), karne parçası 38,5×6 / 32,5×6
+   (dört parça toplamı); okuma şeridi 1440'ta x=61–1379 (panelin tam eni,
+   önce 81–1359), 59 piksel; sembol kırpılması 0, yatay taşma 0, kutudan
+   taşan 0 (390 / 768 / 1024 / 1280 / 1440). Hafta değişiminde ızgara
+   `weekFromNext` / `weekFromPrev` ile oynuyor (`getAnimations()`),
+   hareketi azaltanda animasyon 0.
+   ========================================================================== */
+/* TAMAMEN BOŞ GÜN — tek sakin satır + günün listesine bağlantı. Geniş
+   ekranda pencere satırlarının tamamını kaplar ve ortalanır (kapalı günün
+   `.closed`ı ile aynı yerleşim). */
+/* BOŞ PENCERE DE SÖYLER. Geniş ekranda boş hücre hiçbir şey basmıyordu;
+     canlı haftada çarşamba açılış öncesi 229×100 piksellik düz gri bir
+     kutuydu ve yüklenmemiş gibi duruyordu. Soluk tek sözcük kaldı; yeri ve
+     hücrenin genişliği veriye göre ızgarada değişti (dosya sonu). */
+/* KARNE PARÇASI 5 → 6 PİKSEL, kartın iç aralığı 5 → 4: parça 1440'ta
+     ~10×5 pikseldi ve içi boş "aşılmadı" halkası (1,5 piksel kenar) 2
+     piksellik bir boşluğa kalıyordu. Kart boyu değişmedi (iki aralık −2,
+     parça +1): ufkun ilk ekran bütçesi (page.tsx ölçümleri) korunur. */
+/* LOGOSUZ KARO DA KARE (≥1400). Harf karosu (`LogoTile` yedeği) yüzde
+   genişliği çözemiyordu: `.karo` içeriği kadar daralıyor, `width: min(100%,
+   52px)` ona göre 20 piksele düşüyor ve "CB" kartı komşularından 28 piksel
+   kısa kalıyordu (ölçüldü: 49×56, komşu 49×84). Karonun tabanı görselli
+   logonun öz boyu (`lg`, 44 piksel); görselli karolar değişmez. */
+/* ==========================================================================
+   VERİYE GÖRE IZGARA (10 Kasım 2026, sahibinin sözü: "haftanın bilanço ufku
+   daha iyi durabilir, boş günler olunca kötü duruyor; orayı çok güzel ele
+   almak lazım, her şekle uygun olmalı"). Gerekçe ve kural
+   `HorizonGrid.tsx` → "IZGARA VERİNİN ŞEKLİNDE", `lib/earnings-horizon.ts`
+   → `horizonShape`.
+
+   ÖNCE (canlı, 9–13 Kasım haftası, 1440, açık): beş eşit sütun 221 piksel;
+   karosuz cuma 221×395 piksellik düz gri alan + ortada "Kayda Değer Bilanço
+   Yok"; çarşamba üç hücreden ikisi "Yok" yazılı 221×100 kutu; pazartesi on
+   karo iki sıra; ızgara 449 piksel.
+   SONRA ölçümü bu bölümün sonunda ("ÖLÇÜM").
+   ========================================================================== */
+/* ---- Yoğunluk ölçeri: kulvar üstünde alttan dolan dikey şerit ----
+   (1 Aralık 2026: kalktı. Sütunlar eşitlenince günün yoğunluğu başlığın
+   dibindeki kalın YATAY şeride döndü — `DayBar`, ortak `value-lane` /
+   `value-bar bar-fill`; kuralları dosya sonunda "UFUK TURU". Ölçerin
+   kendi `hz-meter` keyframes'i de onunla gitti.) */
+/* ---- Gün başlığı: ölçer | numara + ad [bugün] / sayı [zirve] ---- */
+/* Sayı bağlantıysa birim etkileşim mavisi: sayı veri, "Şirket" çıkış yolu. */
+/* Dar başlık (iki birimlik gün, karosuz günün şeridi): kısa gün adı;
+   rozetler ekran okuyucuya kalır (bugün zeminden ve mavi numaradan, zirve
+   dolu ölçerden okunur). */
+/* ---- Telefon ve tablet: seçicide ölçer sağ kenarda, boş pencere yok ---- */
+/* Boş pencere satırı basılmaz (eskiden çip + "Yok"): günün yalnız dolu
+     pencereleri alt alta. */
+/* Karosuz gün: tek satır, solda cümle sağda günün listesi. Ortalanmış
+     gri yazılı kutu değil. */
+/* Görünmeyen başlıktaki bağlantı odak almasın. */
+/* Tek penceresi dolu günde o pencere tam genişlik (yanı boş kalmasın). */
+/* ---- Geniş ekran: karo birimi hatları ---- */
+/* KAROSUZ GÜN ŞERİDİ: dolu gün ton, boş gün yalnız çerçeve ("yuva");
+     tam tatil taralı. 92 piksel: "12 Per" ve "434 Şirket" kırpılmadan. */
+/* Yarım günün kapanış saati: hücrenin başında küçük künye. */
+/* Boş hücre bir tablo değeri gibi sol üstte, ortada asılı durmaz. */
+/* Karo aralığı kenar boşluğuyla: `subgrid`e ayrı `gap` verilse kenar
+     karoları yarım aralık geniş kalırdı. */
+/* Saati belirsiz satırında boş hücre yazısız: çoğu gün zaten boş, dört
+     "Yok" yan yana gürültüydü. */
+/* En dar birimde (1180'de 20 sütun: karo ~43 piksel) beş harfli sembol
+     12 puntoda kırpılıyordu (ölçüldü: "CMCSA", "ASML"). */
+/* SEYREK HAFTADA KARO ZENGİN KARTA DÖNER. Toplam sütun bütçenin altında
+     kaldığında birim genişler; genişleyen karoda ortalanmış 52 piksellik
+     logo boş bir kutuda yüzerdi. Kap sorgusu: 128 pikselden geniş karoda
+     logo solda, sembol ve piyasa değeri sağda, karne altta; 190'dan
+     genişte şirket adı da. Hepsi eldeki veri (`HorizonTile`). Birimler
+     eşit olduğu için aynı haftada bütün karolar aynı biçimde. */
+/* SESSİZ HAFTA: yalnız beş gün başlığı, eşit beş hücre. */
+/* İLK EKRAN BÜTÇESİ (1280×800) yalnız İKİ SIRALI haftada geçerli: tek
+   sırada panel zaten kısa, logo kartı doldurur. */
+/* 1180–1279: birim ~46 piksel; karo arası 6 → 4 ki beş harfli sembol
+   ("CMCSA", 42 piksel) kırpılmasın (ölçüldü: karo 40 → 42). */
+/* ÖLÇÜM (10 Kasım 2026; önizleme, sekiz sahte hafta, TR, açık/koyu, hareket
+   azaltılmış; 390 / 768 / 1024 / 1180 / 1280 / 1440). Yatay taşma 0, kutudan
+   taşan 0, kırpılan sembol 0 (ad kırpması yalnız bilinçli `ellipsis`).
+   Izgara boyu ve gün genişlikleri, 1440 (önce: her hafta beş × 221 piksel,
+   canlı haftada ızgara 449):
+     dengeli (4/4/4/4/3 sütun)        378   gün 234/234/234/234/175   karo 52
+     tek güne yığılmış (14 + 6)       267   gün 721/103/92/103/92     karo 45
+     üç günü boş                      242   gün 92/334/92/501/92      karo 161 (zengin kart)
+     tamamen boş (sessiz hafta)        86   beş başlık × 249, karo yok
+     yalnız saati belirsiz            154   tek satır                 karo 152
+     sezon zirvesi (iki sıra, +N)     557   gün 222 × 5               karo 50
+     tatil + yarım gün                305   tatil şeridi 92, taralı   karo 96
+     bugün ortada                     388   gün 437/146/146/291/92    karo 67
+   1280'de aynı sırayla 369 / 253 / 266 / 86 / 166 / 496 / 304 / 387; karo
+   46 / 39 / 137 / – / 132 / 44 / 84 / 58. Telefonda (390) seçili günün
+   ızgarası 118–765 piksel (boş pencere satırı yok, karosuz gün 68).
+   Hareket (`getAnimations()`, 1440, dengeli hafta): ölçer 5 (700 ms), karo
+   33 (yalnız opaklık, 180 ms, gecikme ≤ 220 ms), karne şeridi 34 (bütün
+   şerit, 520 ms), hafta girişi 1; hareketi azaltanda süren animasyon 0. */
+/* ==========================================================================
+   BOŞ PENCERE SESSİZ (14 Kasım 2026, görsel tur). Geniş ekranda gün sütunu
+   tek gri bloktu ve karosu olmayan pencere içinde "–" yazan gri bir
+   hücreydi: canlıda (16–20 Kasım haftası) perşembe ve cuma sütunlarının
+   üçte ikisi "–" işaretli boş griydi, göz dolu hücreyle boş hücreyi aynı
+   ağırlıkta okuyordu. Ton artık sütunun DEĞİL dolu hücrelerin: gün başlığı
+   ve karosu olan pencereler tonlu, boş pencere ZEMİNSİZ (panelin kendi
+   yüzeyi; saç teli çerçeveli "yuva" denendi, beş boş hücre beş beyaz kutu
+   gibi dolu hücrelerden çok göze batıyordu). Tire kalktı; ekran okuyucu "yok" sözcüğünü duymaya devam eder
+   (`.laneEmpty` içindeki `sr-only`). Satır hizası bozulmaz: boş hücre yerini
+   tutar, yalnız konuşmaz. "Bugün" sütununun dış çerçevesi (gölge) aynen.
+   Ölçüm (gerçek sayfa + sahte sağlayıcı, 1440, iki tema): boş hücrede
+   görünür metin 0 (önce "–" × boş pencere sayısı), sütun ve satır
+   hatları değişmedi (piksel farkı 0), yatay taşma 0.
+   ========================================================================== */
+/* Tonlu öbeğin köşeleri: başlık üstte, son dolu pencere altta; boş
+     pencereye komşu kenar da yuvarlanır (öbek orada biter). */
+/* ==========================================================================
+   KOMPAKT UFUK (29 Kasım 2026, sahibinin sözü, canlı 1440 ekranıyla: "çok
+   karışık duruyor; logosuz şirketlere çok yer vermeyelim; daha görselliğe
+   önem vermemiz lazım; böyle kompakt durması da önemli"). Gerekçe
+   `EarningsHorizon.tsx` → "KARO YALNIZ LOGOLU ŞİRKETE" ve "+N ÇİPİ KENDİ
+   YUVASINDA". Burada çipin biçimi: karo boyunda saç telli kutu değil,
+   yuvasında ortalanmış 30 piksellik hap (dokunma hedefi `tap-44` ile
+   telefonda 44). Karosuz pencerede telefonda/tablette çip pencere
+   başlığının sağ ucunda; ayrı satır açılmaz. Ölçüm bu bölümün sonunda.
+   ========================================================================== */
+/* ÖLÇÜM (29 Kasım; gerçek sayfa + sahte sağlayıcı, 16–20 Kasım haftası,
+   hafta sonu ve seans içi, TR/EN, açık/koyu, hareket azaltılmış): ızgara
+   1440'ta 535 → 388, 1280'de 534 → 387, 1024'te 318 → 256, 390'da 527 →
+   443 piksel; satır 156 → 107 (1440); harf karosu 3 → 0; "+N" 95×44 →
+   52×30 (1440), 97×52 → 40×30 (390; dokunma alanı 44). Yatay taşma 0,
+   kutudan yatay taşan 0, < 12 piksel metin 0, 390/360'ta < 44 hedef 0;
+   hareketi azaltanda süren animasyon 0 (1440, 1280, 1180, 1024, 768, 390,
+   360). */
+/* ==========================================================================
+   TUR 9 (29 Kasım 2026, sahibinin sözü, telefondan Bilançolar görüntüsüyle:
+   "Burası bana çok karmaşık geliyor… kolay okunabilir, kolay anlaşılabilir").
+   Gerekçeler `EarningsHorizon.tsx` → "PENCERE SAATİ ZİLLE", `HorizonGrid.tsx`.
+   1. Şerit başı: çerçeveli zaman çipi + "~16:00" → ikon karosu (gün
+      listesinin `WhenTile`ı, 28 piksel) + pencerenin adı 13/700 + zil
+      "Açılış 17:30 TR" 12 soluk. Geniş ekranın ekseni çipini korur.
+   2. Okuma kartı (< 768): çukur kutu ve içinde üç beyaz kutu (kutu içinde
+      kutu) → panelin içinde saç teliyle açılan düz bir bölüm; üç ölçü
+      dikey saç teliyle ayrılmış sütunlar, karne tek satır, buton dolgusuz
+      bağlantı satırı. Kenar payı ızgarayla aynı hat (16 + panel kenarı 1 =
+      `--panel-inset`).
+   ========================================================================== */
+/* Geniş ekranın ekseninde zil sözü uzadı ("Kapanış 00:00 TR"): öteki dilim
+   alt satıra iner, eksen çipin eninde kalır (tek satırda 1440'ta eksen
+   ~230 piksele çıkıp karoları daraltıyordu). */
+/* Karosuz pencerenin "+N"i şerit başında sağa yaslı. */
+/* ==========================================================================
+   UFUK TURU (1 Aralık 2026, sahibinin sözü: "burayı da çok daha görsel ve
+   iyi seviyeye getirelim, gerçek bir designer gözünden olsun, kolay
+   anlaşılabilsin ve haftanın ufkunu versin"). Gerekçeler
+   `EarningsHorizon.tsx` → "DENGELİ GÜNLER", `HorizonGrid.tsx` → gün başlığı,
+   "+N ANLAMLI", "KAROSUZ PENCERE"; kural `lib/earnings-horizon.ts` →
+   `balancedShape`, `dayResult`.
+
+   ÖNCE (gerçek sayfa + sahte sağlayıcı, 30 Kasım–4 Aralık, salı 10:00 ET,
+   1440, açık): gün sütunları 290 / 145 / 92 piksel (karo ihtiyacına göre);
+   günün yoğunluğu 30 piksellik dikey ölçer + 12 piksellik "134 Şirket";
+   karosuz pencerede (perşembe açılış öncesi, pazartesi saati belirsiz)
+   yalnız gri "+10", "+33" hapı; sembol 12,5 piksel; telefonda seçicinin
+   ölçeri sağ kenarda 5 piksellik dikey çizgi.
+   SONRA ölçümü bu bölümün sonunda ("ÖLÇÜM").
+   ========================================================================== */
+/* ---- Gün şeridi: kalın yatay çizgi (DayBar) ---- */
+/* Zirve günün şeridi koyu: büyüklük tonu, renk değil (yön yok). Geçmiş
+   günün açıklanmamış payı soluk. */
+/* ---- Telefon ve tablet: seçici bir çubuk grafiği ---- */
+/* ---- "+N": sayı + birim + ok, etkileşim mavisi ---- */
+/* Karo yuvasındaki kart: karonun boyunda, saç teli halkalı, içi dolu. */
+/* Karosuz pencerenin satırı: en büyük üç sembol + hap. */
+/* Telefon ve tablette kart çerçevesiz bir bağlantı satırı: karolar satırda
+   iki-üç tane, kart çoğu zaman alt satıra tek başına düşüyor ve 1024'te
+   290×52'lik boş bir kutu gibi duruyordu (ölçüldü). */
+/* ---- Geniş ekran (≥1180) ---- */
+/* Gün başlığı: numara + ad [Bugün] / büyük sayı [Zirve] / şerit / sonuç. */
+/* Karo: sembol 13/700 ana fontta; logo üç sütunlu günde 52'ye kadar. */
+/* ==========================================================================
+   KOMPAKT (1 Aralık 2026 akşamı; sahibinin sözü: "bu sefer de bunlar tek
+   seferde gözükmez oldu, daha kompakt hale getirelim"). Ufuk turunun üç
+   sütun + iki sıralı karosu ve 28 piksellik gün sayısı 1440'ta paneli
+   ~900 piksele çıkarıyordu; hafta tek ekranda okunmuyordu. Şimdi gün başına
+   dört karo, HER ZAMAN tek sıra (`balancedShape`; fazlası son yuvadaki
+   "+N"), logo 40, gün başlığı sıkı (sayı 22, şerit 10). Ölçüm aşağıda.
+   ========================================================================== */

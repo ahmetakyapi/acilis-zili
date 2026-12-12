@@ -281,10 +281,15 @@
    ≥1200'de 144, 768–1199'da 136–137; fon kartı ≥1200'de 73, 768–1199'da
    101 (rayın boyu). */
 .bodySkeleton { display:block; width:100%; height:272px; border-radius:12px; }
+/* Önce fiyat geldiğinde de aynı ölçüler korunur. Grafiğin boş alanı
+   telefonda çizim kadar, geniş ekranda okuma kolonuyla aynı yükseklikte. */
+.hero[data-pending] { min-height:272px; }
+.hero[data-pending] .chartCol { min-height:120px; }
 .stampSkeleton { display:flex; align-items:center; height:41px; margin-top:9px; }
 @media(min-width:768px) {
  .fundSkeleton { height:101px; width:170px; }
  .bodySkeleton { height:142px; }
+ .hero[data-pending] { min-height:142px; }
  .stampSkeleton { height:18px; }
 }
 @media(min-width:1200px) { .fundSkeleton { width:290px; height:73px; } }

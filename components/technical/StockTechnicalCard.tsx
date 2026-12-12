@@ -5,7 +5,7 @@ import { ClaudeAction } from "@/components/ai/ClaudeCta";
 import { verdictLabel, verdictOf, } from "@/lib/analysis";
 import { getHolidays, getStatus } from "@/lib/data";
 import type { Dictionary, Locale } from "@/lib/i18n";
-import { getQuote } from "@/lib/providers";
+import { getDisplayQuote } from "@/lib/providers";
 import {
   editionClock,
   isTechnicalSymbol,
@@ -42,7 +42,7 @@ import parts from "./TechnicalParts.module.css";
  * okuyucuya bir şey söylemiyor.
  *
  * FİYAT AYNI ANAHTARDAN. Konum çipi ("Bölgenin %1,9 Üstünde") canlı fiyata
- * bağlı ve o fiyatı sayfa başlığı zaten `getQuote(symbol)` ile soruyor —
+ * bağlı ve o fiyatı sayfa başlığı zaten `getDisplayQuote(symbol)` ile soruyor —
  * aynı anahtar, istek içinde tek çağrı. Teknik analiz sayfası on iki
  * sembolü birden soruyor; burada o listeyi sormak aynı ekranda kullanılmayan
  * on bir sembol için sağlayıcıya gitmek olurdu.
@@ -69,7 +69,7 @@ export async function StockTechnicalCard({
 
   const status = await getStatus();
   const [quote, holidays] = await Promise.all([
-    getQuote(symbol, status),
+    getDisplayQuote(symbol, status),
     getHolidays(),
   ]);
   /* Sıradaki yayın kartta da yazılı: okuyucu görüşün ne kadar taze

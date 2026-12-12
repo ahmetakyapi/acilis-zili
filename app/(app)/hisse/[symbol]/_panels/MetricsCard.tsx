@@ -1,8 +1,10 @@
+import { usdMarketCapInputs } from "@/lib/market-cap";
+import { isSessionTrade } from "@/lib/market-hours";
 import styles from "../stock.module.css";
 import { DataError } from "@/components/ui/primitives";
 import { getStatus } from "@/lib/data";
 import { type Dictionary, type Locale } from "@/lib/i18n";
-import { getChartBars, getCompanyProfile, getQuote } from "@/lib/providers";
+import { getDisplayBars, getCompanyProfile, getDisplayQuote } from "@/lib/providers";
 import { getKeyMetrics } from "@/lib/providers/finnhub";
 import { sessionQuote } from "@/lib/technical";
 import { etParts } from "@/lib/market-hours";
@@ -35,7 +37,7 @@ export async function MetricsCard({
   const status = await getStatus();
   const [metricsResult, quoteResult, profileResult, sectorPeers, barsResult] = await Promise.all([
     getKeyMetrics(symbol),
-    getQuote(symbol, status),
+    getDisplayQuote(symbol, status),
     /* PARA BİRİMİ ŞART. Finnhub'ın metrik ucu EPS ve 52 hafta bandını
        şirketin ANA BORSASININ para biriminde veriyor, bu tablo ise hepsini
        dolar sanıp `$` basıyordu. TSM'de başlıktaki ADR fiyatı 419,55 $
@@ -51,15 +53,15 @@ export async function MetricsCard({
        Seri Hareketli Ortalamalar'ın (ve Teknik Fotoğraf'ın) zaten çektiği
        bir yıllık gün barları — aynı istek, aynı önbellek; yeni sağlayıcı
        turu yok. Gelmezse hacim hücresi yalnız sayı kalır. */
-    getChartBars(symbol, "1Y", status),
+    getDisplayBars(symbol, "1Y", status),
   ]);
 
   if (!metricsResult.ok) {
     return <DataError message={t.data.failed} />;
   }
   const m = metricsResult.data;
-  const quote = quoteResult.ok ? sessionQuote(quoteResult.data, status) : null;
-  const currency = profileResult.ok ? profileResult.data.currency : null;
+  const quote = quoteResult.ok && !quoteResult.stale && isSessionTrade(quoteResult.data.tradedAt, status) ? sessionQuote(quoteResult.data, status) : null;
+  const currency = profileResult.ok ? usdMarketCapInputs(profileResult.data).currency : null;
   const homeCurrency = Boolean(currency && currency !== "USD");
 
   /* ÖLÇÜLER BU HİSSEYE AİT Mİ. Sağlayıcı BRK.B için A SINIFININ rakamlarını
@@ -72,7 +74,7 @@ export async function MetricsCard({
      (`homeCurrency` dalı, aşağıdaki not). */
   const olculerTutarli =
     homeCurrency ||
-    bandFiyatiKapsiyorMu(quote?.price, m.low52, m.high52);
+    (currency === "USD" && bandFiyatiKapsiyorMu(quote?.price, m.low52, m.high52));
 
   /* Hisse başına ölçüler tutarsızsa GÖSTERİLMİYOR. Oranlar (beta, temettü
      verimi, ileri F/K) sınıflar arasında ortak olduğu için kalıyor; mutlak
@@ -228,8 +230,8 @@ export async function MetricsCard({
     ],
     [
       t.stock.eps,
-      hisseBasi(m.eps)
-        ? formatPrice(m.eps, locale, { currency: currency ?? true })
+      currency && hisseBasi(m.eps) !== null
+        ? formatPrice(m.eps, locale, { currency })
         : NO_VALUE,
       undefined,
       epsGauge,

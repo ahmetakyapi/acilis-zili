@@ -201,13 +201,13 @@ export function MoveFigure({ value, weight = "day", span, note, locale }: {
  * kalanına basış `RowTap` ile buraya taşınır. `data-cc` şirket kartının
  * çapası. Logo `LogoTile lg` kaynağından (44 piksel), kutusu `--logo`.
  */
-export function CompanyCell({ symbol, name, logoUrl }: { symbol: string; name: string; logoUrl?: string | null }) {
+export function CompanyCell({ symbol, name, logoUrl, unit }: { symbol: string; name: string; logoUrl?: string | null; unit?: string | null }) {
   return (
     <th scope="row" className={styles.company}>
       <Link href={`/hisse/${symbol}`} prefetch={false} className={styles.companyLink} data-cc={symbol}>
         <LogoTile symbol={symbol} logoUrl={logoUrl} size="lg" className={styles.logo} />
         <span className={styles.companyText}>
-          <span className={styles.symbol}>{symbol}</span>
+          <span className={styles.symbol}>{symbol}{unit && <span className={styles.unit} title={unit}>ADS<span className="sr-only"> · {unit}</span></span>}</span>
           {/* Sığmayan ad üç noktayla kesilir; tam ad `title`da. */}
           <span title={name} className={styles.name}>{name}</span>
         </span>

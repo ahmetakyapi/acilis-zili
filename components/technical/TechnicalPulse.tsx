@@ -1,6 +1,6 @@
 import { datedPrice } from "@/components/stock/quote-session";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
-import visuals from "@/components/motion/DirectoryVisuals.module.css";
+import { ArrowUpRight, ArrowsClockwise } from "@phosphor-icons/react/dist/ssr";
 import { cardKey } from "@/lib/company-card-key";
 import { CompanyCards } from "@/components/ui/CompanyCards";
 import { LogoTile } from "@/components/ui/primitives";
@@ -14,7 +14,9 @@ import type { ProviderResult, Quote } from "@/lib/providers/types";
 import { editionTime, livePriceLabel, slotLabel, stanceChangeLabel, technicalHref } from "@/lib/technical";
 import type { TechnicalBoardEntry } from "@/lib/technical-data";
 import { cn, formatEtDateCompact, formatPercent, plural } from "@/lib/utils";
-import { balancedColumns } from "@/lib/technical-visuals";
+import { stanceSlices, type SliceKey } from "./directory-data";
+import { DistributionView, type DistributionRow } from "./DistributionView";
+import distribution from "./Distribution.module.css";
 import { changeToneClass } from "./card-text";
 import { PulseBar } from "./PulseBar";
 import styles from "./TechnicalPulse.module.css";
@@ -25,9 +27,9 @@ const VERDICTS: readonly VerdictKey[] = ["buy", "hold", "sell"];
 const CARD_SET = "pulse";
 /** Kapak kümelerinin olası sütun tavanları — CSS kap sorgusu sığanı seçer
     (TechnicalPulse.module.css → "KOMPAKT KAPAK"). */
-const CELL_CAPS = [4, 5, 6, 7, 8, 9, 10, 11, 12] as const;
+/* 13 Aralık: 4–12 sütun yerine ad ve fiyat kaynağıyla birlikte şirket satırı. */
 
-/** Görüş süzgecinin radyo kimliği — başlıktaki satırlar `for` ile ona bağlanır. */
+/** Pano süzgecinin radyo kimliği. Başlıktaki seçim aynı radyo grubuna bağlıdır. */
 export function stanceFilterId(verdict: VerdictKey | "all"): string {
   return `technical-filter-${verdict}`;
 }
@@ -82,7 +84,7 @@ export function TechnicalPulse({
   variant?: "directory" | "panel";
 }) {
   const filterable = variant === "directory";
-  const sharePercent = new Intl.NumberFormat(locale === "tr" ? "tr-TR" : "en-US", { style: "percent", maximumFractionDigits: 0 });
+  const sharePercent = new Intl.NumberFormat(locale === "tr" ? "tr-TR" : "en-US", { style: "percent", maximumFractionDigits: filterable ? 2 : 0 });
   const groups = VERDICTS.map((verdict) => ({
     verdict,
     rows: board.filter(({ row }) => verdictOf(row.stance) === verdict),
@@ -90,6 +92,8 @@ export function TechnicalPulse({
   /* Bekleyenler bir GÖRÜŞ değil, bir eksik: kendi satırında ve nötr
      tonda duruyor, oran çubuğunda da renksiz bir dilim olarak. */
   const total = board.length + pending.length;
+  const counts: Record<SliceKey, number> = { buy: 0, hold: 0, sell: 0, pending: pending.length };
+  for (const group of groups) counts[group.verdict] = group.rows.length;
   /* ÇİP YALNIZCA YENİ GÖRÜŞÜ YAZIYOR. Etiket "Tuta Döndü" / "Ala Döndü"
      idi ve şeridin kendi başlığı zaten "Görüşü Değişenler": "döndü" sözcüğü
      aynı şeyi ikinci kez söylüyor, üstelik çipi iki kat uzatıyordu. Sembolün
@@ -160,6 +164,45 @@ export function TechnicalPulse({
     ]),
   ]);
 
+  function companyRow(symbol: string, key: SliceKey): DistributionRow {
+    const price = cardExtras[symbol].price;
+    const move = price?.changePct ?? null;
+    const company = meta[symbol];
+    const changed = changedFull.get(symbol);
+    const label = key === "pending" ? t.technical.pendingLabel : verdictLabel(key, t);
+    const title = key === "pending" ? symbol : t.technicalVisuals.jumpToPlan.replace("{symbol}", symbol);
+    const pct = move !== null ? formatPercent(move, locale) : null;
+    return {
+      symbol, key,
+      content: (
+        <Link
+          href={technicalHref(symbol)}
+          prefetch={false}
+          className={distribution.company}
+          aria-label={[title, company?.name, changed ?? label, pct, pct && price?.basis].filter(Boolean).join(" · ")}
+          data-cc={cardKey(symbol, CARD_SET)}
+        >
+          <LogoTile symbol={symbol} logoUrl={company?.logoUrl ?? null} size="md" />
+          <span className={distribution.identity}>
+            <span>
+              <b>{symbol}</b>
+              {key === "pending" ? <span>{label}</span> : <VerdictPill verdict={key} label={label} size="xs" />}
+              {changed && <ArrowsClockwise size={15} weight="bold" aria-hidden className="text-primary-ink" />}
+            </span>
+            {company?.name && <span title={company.name}>{company.name}</span>}
+          </span>
+          {pct && (
+            <span className={distribution.move}>
+              <b className="numeral" data-tone={move === null || move === 0 ? undefined : move > 0 ? "up" : "down"}>{pct}</b>
+              <span>{price?.basis}</span>
+            </span>
+          )}
+          <ArrowUpRight aria-hidden size={15} weight="bold" />
+        </Link>
+      ),
+    };
+  }
+
   return (
     <section
       className={styles.pulse}
@@ -167,58 +210,47 @@ export function TechnicalPulse({
       aria-labelledby={filterable ? "technical-distribution" : undefined}
       aria-label={filterable ? undefined : t.technical.distribution}
     >
-      {filterable && (
-        /* BAŞLIK SATIRI ŞERİDİ TAŞIYOR (2 Aralık 2026, sahibinin sözü: "çok
-           kötü duruyor, daha kompakt … böyle bir görsellik kabul edilemez").
-           Oran şeridi başlığın altında ayrı bir 12 piksellik bant olarak
-           duruyordu; artık başlık ile künyenin ARASINDA, aynı satırda: "Görüş
-           Dağılımı ▬▬▬▬ 16 Hisse". Kolon bir satır kısaldı ve şerit adıyla
-           birlikte okunuyor. Dar kapta şerit kendi satırına iner (CSS,
-           `.pulseHead`). Ölçüm TechnicalPulse.module.css → "KOMPAKT KAPAK
-           (2 Aralık 2026)". */
-        <div className={cn(visuals.visualHeader, styles.pulseHead)}>
-          {/* PUNTO SINIFI DEGRADEYİ SEÇİYOR (23 Eylül). Başlık 13 piksel ama
+      {/* PUNTO SINIFI DEGRADEYİ SEÇİYOR (23 Eylül). Başlık 13 piksel ama
               puntosunu modül CSS'inden alıyordu; ortak kural (globals.css,
               `main h2:is(.text-base…)`) sınıfa baktığı için geniş degradeyle
               basılıyordu ve açık ucu beyazda 3,34:1'di. `text-base` aynı 13
               piksel: sıkı degradeyi alıyor. */}
-          <h2 id="technical-distribution" className="text-base">{t.technical.distribution}</h2>
-          {total > 0 && (
-            <span className={styles.tallyStrip} data-draw aria-hidden="true">
-              {[
-                ...groups.map((group) => ({ key: group.verdict as string, count: group.rows.length })),
-                { key: "pending", count: pending.length },
-              ]
-                .filter((slice) => slice.count > 0)
-                .map((slice, index) => (
-                  <i key={slice.key} className="bar-fill" data-verdict={slice.key} style={{ flexGrow: slice.count, "--i": index } as React.CSSProperties} />
-                ))}
-            </span>
-          )}
-          <span className={styles.pulseMeta}>
-            {plural(total, t.technical.stockCountOne, t.technical.stockCount).replace("{n}", String(total))}
-            {/* BOŞ GÖRÜŞ KÜNYEDE (26 Kasım): kümesi basılmayan görüş burada
+      {/* BOŞ GÖRÜŞ KÜNYEDE (26 Kasım): kümesi basılmayan görüş burada
                 bir kez, soluk ("· AL 0"); telefonda sayaç zaten söylüyor (CSS). */}
-            {groups.filter((group) => group.rows.length === 0).map((group) => (
-              <span key={group.verdict} className={styles.pulseEmptyStance}>
-                · {verdictLabel(group.verdict, t)} 0
-              </span>
-            ))}
-            {/* Telefonda logo satırları gizli (CSS, `.pulseRows`); bekleyen
+      {/* Telefonda logo satırları gizli (CSS, `.pulseRows`); bekleyen
                 sayısı o satırda yazıyordu ve kaybolmasın diye buraya iniyor.
                 Masaüstünde satır duruyor, künye tekrar etmiyor.
                 8 Kasım: görüş satırları ("Bekliyor n" dahil) telefonda da
                 görünüyor; künye her genişlikte gizli (CSS), işaret yerinde
                 kalıyor ki satırlar bir gün yine gizlenirse geri açılsın. */}
-            {pending.length > 0 && (
-              <span className={styles.pulsePendingCount}>
-                · {t.technical.pendingCount.replace("{n}", String(pending.length))}
-              </span>
-            )}
-            {/* 2 Aralık 2026: başlığın sağındaki grafik ikonu kalktı; yerini
+      {/* 2 Aralık 2026: başlığın sağındaki grafik ikonu kalktı; yerini
                 şerit aldı ve ikon dar kapta şeridin enini yiyordu. */}
-          </span>
-        </div>
+
+      {/* 13 Aralık: sayı, yüzdelik pay ve filtre aynı sırada. Şirket
+          seviyesine inince sembolün yanında tam ad ve yüzdelik değişimin
+          dayanağı okunur. Pano ve başlıkta tek radyo seçimi geçerli. */}
+      {filterable && (
+        <DistributionView
+          slices={stanceSlices(counts).map((slice) => ({
+            ...slice,
+            label: slice.key === "pending" ? t.technical.pendingLabel : verdictLabel(slice.key, t),
+            percent: sharePercent.format(slice.share),
+          }))}
+          rows={[
+            ...board.map(({ row }) => companyRow(row.symbol, verdictOf(row.stance))),
+            ...pending.map((symbol) => companyRow(symbol, "pending")),
+          ]}
+          labels={{
+            title: t.technical.distribution,
+            filter: t.technical.filterLabel,
+            all: t.technical.filterAll,
+            tracked: t.technical.trackedLabel,
+            previous: t.technicalVisuals.previousStocks,
+            next: t.technicalVisuals.nextStocks,
+            filtered: t.technicalVisuals.filteredPlans,
+            filteredOne: t.technicalVisuals.filteredPlansOne,
+          }}
+        />
       )}
 
       {/* HAREKET VERİYİ ÇİZİYOR, SÜSLEMİYOR. Dilimler soldan kendi oranlarına
@@ -345,93 +377,28 @@ export function TechnicalPulse({
           "–"). Böylece kapak ile hemen alttaki şirket kartı aynı hissenin iki
           ayrı yüzdesini göstermiyor. Ölçüm TechnicalPulse.module.css →
           "KAPAĞIN SAĞ KOLONU". */}
-      {filterable && total > 0 && (
-        <>
-          {/* Sayaç YALNIZ TELEFONDA (CSS): orada kümeler gizli ve sayıları
+      {/* Sayaç YALNIZ TELEFONDA (CSS): orada kümeler gizli ve sayıları
               o söylüyor. Geniş ekranda sayı kümenin başında, hapın altında;
               ayrı bir sayaç satırı kolonu 70 piksel uzatıyordu (canlı biçim,
               1440: sağ 465 / sol 395). */}
-          <dl className={styles.tallyCounts} aria-label={t.technical.distribution}>
-              {[
-                ...groups.map((group) => ({ key: group.verdict, label: verdictLabel(group.verdict, t), count: group.rows.length })),
-                ...(pending.length > 0 ? [{ key: "pending" as const, label: t.technical.pendingLabel, count: pending.length }] : []),
-              ].map((item) => (
-                <div key={item.key} data-verdict={item.key} data-empty={item.count === 0 || undefined}>
-                  <dt>{item.label}</dt>
-                  <dd className="numeral">
-                    {item.count}
-                    {item.count > 0 && <small>{sharePercent.format(item.count / total)}</small>}
-                  </dd>
-                </div>
-              ))}
-          </dl>
-          {/* Şerit 2 Aralık 2026'dan beri başlık satırında (yukarıda). */}
-          {/* SÜTUN ENİ KÜMELER ARASINDA ORTAK: her küme kendi sayısıyla
+      {/* Şerit 2 Aralık 2026'dan beri başlık satırında (yukarıda). */}
+      {/* SÜTUN ENİ KÜMELER ARASINDA ORTAK: her küme kendi sayısıyla
               dengeli sarar (`--cols`), ama hücre eni en kalabalık kümenin
               sütun sayısından (`--cols-max`): 1100'de 5'li ve 4'lü küme farklı
               enlerde diziliyor, sütunlar alt alta düşmüyordu. */}
-          {/* 2 Aralık 2026: sütun sayısı artık kabın eninden (CSS kap
+      {/* 2 Aralık 2026: sütun sayısı artık kabın eninden (CSS kap
               sorgusu, `.cellsHost`); sunucu her olası tavan için dengeli
               sütun sayısını yazıyor (`--c4` … `--c12`), CSS sığanı seçiyor.
               Hücre eni tavandan (`--cap`), yani kümelerin karoları yine alt
               alta aynı sütunlarda. `--cols-max` kalktı. */}
-          <div className={styles.clusters}>
-            {groups
-              .filter((group) => group.rows.length > 0)
-              .map((group) => {
-                const label = verdictLabel(group.verdict, t);
-                const count = group.rows.length;
-                return (
-                  <section key={group.verdict} className={styles.cluster} data-verdict={group.verdict} aria-label={`${label} · ${plural(count, t.technical.stockCountOne, t.technical.stockCount).replace("{n}", String(count))}`}>
-                    <label htmlFor={stanceFilterId(group.verdict)} className={styles.clusterHead}>
-                      <VerdictPill verdict={group.verdict} label={label} size="md" />
-                      <span className={styles.clusterCount}>
-                        <b className="numeral">{count}</b>
-                        <small className="numeral">{sharePercent.format(count / total)}</small>
-                      </span>
-                    </label>
-                    {/* Sütun sayısı sunucuda, satırlar dengeli: en çok 5
+      {/* Sütun sayısı sunucuda, satırlar dengeli: en çok 5
                         (10 → 5 + 5). 1 Aralık 2026: geniş kolonun tavanı 7 → 5;
                         hücre 48 piksellik logo taşıyor, yedi sütun ona yetmiyor
                         (gerekçe ve ölçüm TechnicalPulse.module.css →
                         "KAPAĞIN SAĞ KOLONU, İRİ HÜCRE"). */}
-                    {/* 2 Aralık 2026: tavan 5 → kabın sığdırdığı (1440'ta 9–10);
+      {/* 2 Aralık 2026: tavan 5 → kabın sığdırdığı (1440'ta 9–10);
                         hücre çerçevesiz, logo 36. Gerekçe CSS → "KOMPAKT KAPAK". */}
-                    <div className={styles.cellsHost}>
-                    <ul
-                      className={styles.cells}
-                      style={Object.fromEntries(CELL_CAPS.map((cap) => [`--c${cap}`, balancedColumns(count, cap)])) as React.CSSProperties}
-                    >
-                      {group.rows.map(({ row }) => {
-                        const change = cardExtras[row.symbol]?.price?.changePct ?? null;
-                        const changed = changedFull.get(row.symbol);
-                        return (
-                          <li key={row.symbol}>
-                            <Link
-                              href={technicalHref(row.symbol)}
-                              prefetch={false}
-                              className={styles.cell}
-                              aria-label={`${row.symbol} · ${meta[row.symbol]?.name ?? row.symbol} · ${label}${changed ? ` (${changed})` : ""}${change === null ? "" : ` · ${formatPercent(change, locale)}`}`}
-                              data-cc={cardKey(row.symbol, CARD_SET)}
-                              data-changed={changed ? "" : undefined}
-                            >
-                              <span className={styles.cellLogo}>
-                                <LogoTile symbol={row.symbol} logoUrl={meta[row.symbol]?.logoUrl ?? null} size="lg" />
-                              </span>
-                              <b>{row.symbol}</b>
-                              <span className={cn("numeral", styles.cellChange)} data-tone={change === null || change === 0 ? undefined : change > 0 ? "up" : "down"}>
-                                {change === null ? "–" : formatPercent(change, locale, 1)}
-                              </span>
-                            </Link>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                    </div>
-                  </section>
-                );
-              })}
-            {/* KÜMELERİN DİBİ TEK SATIR (1 Aralık 2026): solda bekleyenler,
+      {/* KÜMELERİN DİBİ TEK SATIR (1 Aralık 2026): solda bekleyenler,
                 sağda görüşü değişenlerin anahtarı. Görüşü Değişenler dizinde
                 ayrı bir çip satırıydı: aynı logolar 22 piksellik ikinci
                 kopyalarıyla bir kez daha diziliyor ve kolonu 1440'ta 1–2 satır
@@ -442,40 +409,6 @@ export function TechnicalPulse({
                 satırını korur. Dar kapta bekleyenlerin adı susar, sayısı
                 başlık künyesine çıkar (CSS); adları panonun altındaki
                 künyede de yazıyor (page.tsx → `pendingNote`). */}
-            {(pending.length > 0 || changes.length > 0) && (
-              <div className={styles.clusterFoot}>
-                {pending.length > 0 && (
-                  <p className={styles.clusterPending}>
-                    <span className={styles.distPending}>{t.technical.pendingLabel}</span>
-                    <span className={styles.pendingSymbols}>
-                      {pending.map((symbol, index) => (
-                        <span key={symbol}>
-                          {index > 0 && " · "}
-                          <Link
-                            href={technicalHref(symbol)}
-                            prefetch={false}
-                            aria-label={`${symbol} · ${meta[symbol]?.name ?? symbol} · ${t.technical.pendingLabel}`}
-                            data-cc={cardKey(symbol, CARD_SET)}
-                          >
-                            {symbol}
-                          </Link>
-                        </span>
-                      ))}
-                    </span>
-                  </p>
-                )}
-                {changes.length > 0 && (
-                  <span className={styles.changedKey}>
-                    <i aria-hidden />
-                    {t.technical.changesLabel} <b className="numeral">{changes.length}</b>
-                  </span>
-                )}
-              </div>
-            )}
-          </div>
-          <p className={styles.cellNote}>{t.technical.pulseChangeNote}</p>
-        </>
-      )}
       {!filterable && <div className={styles.pulseRows} data-motion-stagger>
         {groups
           .filter((group) => group.rows.length > 0)
@@ -544,7 +477,7 @@ export function TechnicalPulse({
         )}
       </div>}
 
-      {changes.length > 0 && (
+      {!filterable && changes.length > 0 && (
         <div className={styles.pulseChanges}>
           <span>{t.technical.changesLabel}</span>
           {changes.map((change) => (

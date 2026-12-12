@@ -1,3 +1,4 @@
+import { sessionPrice } from "@/lib/market-cap";
 import { cache } from "react";
 import { ALL_MEMBERS, primaryOnly } from "@/db/seed/indices";
 import { getSymbolNames, liveMarketCap, type SymbolMeta } from "@/lib/data";
@@ -149,6 +150,7 @@ export function themeRow(
   quotes: Record<string, Quote>,
   names: Record<string, SymbolMeta>,
   status: MarketStatus,
+  stale: boolean,
 ): ThemeRow {
   const quote = quotes[symbol];
   const meta = names[symbol];
@@ -162,7 +164,7 @@ export function themeRow(
     tradedDay: quote?.tradedAt ? etParts(quote.tradedAt).dateStr : null,
     /* Canlı hesap — `/karsilastir` ve `/sirketler` ile aynı fonksiyon;
        aynı şirket iki ekranda iki piyasa değeri taşımasın. */
-    marketCap: liveMarketCap(meta, quote?.price),
+    marketCap: liveMarketCap(meta, sessionPrice(quote, status, stale)),
   };
 }
 

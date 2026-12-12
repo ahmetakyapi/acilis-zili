@@ -6,6 +6,7 @@ import type { Dictionary, Locale } from "@/lib/i18n";
 import type { EarningsRow } from "@/lib/schema";
 import { formatEtDateCompact, plural } from "@/lib/utils";
 import styles from "@/components/motion/DirectoryExperience.module.css";
+import month from "./EarningsActivity.module.css";
 
 /** Günlük çubuk bu sayıya kadar; üstünde çubuklar haftaya toplanıyor. */
 const DAILY_MAX = 10;
@@ -81,7 +82,7 @@ export function EarningsActivity({ rows, from, to, locale, t }: {
   return <Panel className={styles.activityPanel}>
     <PanelHeader title={t.directory.earningsActivity} meta={countLabel(rows.length)} />
     <figure className={styles.earningsActivity} aria-label={t.directory.earningsActivity}>
-    <ol data-draw className={styles.activityBars} data-weekly={weekly || undefined}>
+    <ol data-draw className={weekly ? month.weeks : styles.activityBars} data-weekly={weekly || undefined}>
       {columns.map((column, index) => {
         // Sütunlar haftaya göre toplandıysa vurgu da haftanın toplamından.
         // En yoğun tek gün, alttaki ayrı bağlantıda adıyla kalır.
@@ -91,19 +92,28 @@ export function EarningsActivity({ rows, from, to, locale, t }: {
             ? formatEtDateCompact(column.from, locale)
             : `${formatEtDateCompact(column.from, locale)} – ${formatEtDateCompact(column.to, locale)}`
           : null;
-        const body = <>
+        const body = weekly ? (
+          <>
+            <span className={month.range}>{label}</span>
+            <span className={`value-lane ${month.lane}`} aria-hidden>
+              <i className="value-bar bar-fill" style={{ left: 0, width: `${column.count / max * 100}%` }} />
+            </span>
+            <span className={`figure ${month.count}`} aria-hidden>{column.count.toLocaleString(locale)}</span>
+            <span className="sr-only">{countLabel(column.count)}</span>
+          </>
+        ) : <>
           <span className={styles.activityCount} aria-hidden>{column.count > 0 ? column.count.toLocaleString(locale) : ""}</span>
           <span className={styles.activityTrack} aria-hidden>
             <i style={{ height: `${column.count / max * 100}%` }} />
           </span>
           <span className={styles.activityDay}>
-            {label ?? <>{weekday.format(utcNoon(column.from))}<b className="numeral">{dayOfMonth.format(utcNoon(column.from))}</b></>}
+            {weekday.format(utcNoon(column.from))}<b className="numeral">{dayOfMonth.format(utcNoon(column.from))}</b>
           </span>
           <span className="sr-only">{countLabel(column.count)}</span>
         </>;
         return <li key={column.key} style={{ "--i": index } as CSSProperties} data-peak={peak || undefined} data-empty={column.count === 0 || undefined}>
           {column.count > 0
-            ? <Link href={`#earnings-day-${weekly ? firstReporting(column, counts) : column.from}`}>{body}</Link>
+            ? <a href={`#earnings-day-${weekly ? firstReporting(column, counts) : column.from}`}>{body}</a>
             : <span>{body}</span>}
         </li>;
       })}

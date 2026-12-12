@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useQueryNavigationRun } from "./RouteProgress";
-import { LoadingSurface } from "@/components/ui/LoadingState";
 
 const focusText = (element: Element) => element.textContent?.replace(/[▲▼△▽↑↓]/g, "").trim() ?? "";
 
@@ -54,8 +53,7 @@ export function QueryTransition({ children, label }: { children: ReactNode; labe
     return () => { observer.disconnect(); cancelAnimationFrame(frame); };
   }, [run]);
 
-  return <div className="query-transition" data-query-transition data-pending={pending || undefined} aria-busy={run !== 0 || undefined}>
+  return <div className="query-transition" data-query-transition role="group" aria-label={pending ? label : undefined} data-pending={pending || undefined} aria-busy={run !== 0 || undefined}>
     <div ref={content} className="query-content" inert={pending || undefined}>{children}</div>
-    {pending && <LoadingSurface label={label} />}
   </div>;
 }

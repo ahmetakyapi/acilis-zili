@@ -3,7 +3,7 @@ import { companyCardRecord, type CompanyCardExtra } from "@/lib/company-card";
 import { getStatus, getSymbolNames, type SymbolMeta } from "@/lib/data";
 import { getI18n, type Dictionary } from "@/lib/i18n";
 import type { MarketStatus } from "@/lib/market-hours";
-import { getQuotes } from "@/lib/providers";
+import { getDisplayQuotes } from "@/lib/providers";
 import type { Quote } from "@/lib/providers/types";
 
 /**
@@ -73,7 +73,7 @@ export async function CompanyCards({
     names ? Promise.resolve(names) : getSymbolNames(unique),
     quotes !== undefined
       ? Promise.resolve({ data: quotes, stale: stale ?? false })
-      : getQuotes(unique, marketStatus).then((result) =>
+      : getDisplayQuotes(unique, marketStatus).then((result) =>
           result.ok ? { data: result.data, stale: Boolean(result.stale) } : { data: null, stale: false },
         ),
   ]);

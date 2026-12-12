@@ -3,7 +3,7 @@ import { ScrollEdges } from "@/components/ui/ScrollEdges";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { addEtDays, todayEt } from "@/lib/market-hours";
 import { getStatus } from "@/lib/data";
-import { getQuote } from "@/lib/providers";
+import { getDisplayQuote } from "@/lib/providers";
 import { getInsiderSentiment, getInsiderTransactions } from "@/lib/providers/finnhub-depth";
 import { getInsiderRoles } from "@/lib/providers/sec-form4";
 import { displayInsiderName, roleLine, type InsiderRoleLabels } from "@/lib/insider-people";
@@ -98,7 +98,7 @@ export async function InsiderPanel({ symbol, locale, t }: { symbol: string; loca
     getInsiderTransactions(symbol, addEtDays(today, -INSIDER_WINDOW_DAYS)),
     getInsiderSentiment(symbol, addEtDays(today, -SENTIMENT_LOOKBACK_DAYS), today),
     /* Fiyat denetimi için — başlıkla aynı istek-içi anahtar, ek tur yok. */
-    getQuote(symbol, status),
+    getDisplayQuote(symbol, status),
   ]);
 
   const header = <PanelHeader title={d.insiderTitle} meta={d.insiderWindow} />;

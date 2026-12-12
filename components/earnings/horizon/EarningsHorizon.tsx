@@ -1,6 +1,6 @@
 import { DataError, Panel, PanelHeader } from "@/components/ui/primitives";
 import { KarneStrip } from "@/components/earnings/KarneStrip";
-import { openingDay, selectedTile } from "./selection";
+import { openingDay, reportWindow, selectedTile, WINDOWS, windowPreview, type ReportWindow } from "./selection";
 import { HorizonWeekNav } from "./HorizonWeekNav";
 import { analysisHref } from "@/lib/analysis";
 import type { AnalysisBadge } from "@/lib/data";
@@ -119,7 +119,7 @@ export function EarningsHorizon({
       </Panel>
     );
   }
-  const laneTitle: Record<WeekLane, string> = { bmo: w.beforeOpen, amc: w.afterClose, other: w.otherTime };
+  const laneTitle: Record<ReportWindow, string> = { bmo: w.beforeOpen, dmh: t.earnings.duringMarket, amc: w.afterClose, other: w.otherTime };
 
   const picked: ScheduleRow[] = week.days.flatMap((day) => [...day.bmo, ...day.amc, ...day.other]);
   const weekMax = Math.max(0, ...picked.map((row) => row.marketCap ?? 0));
@@ -127,7 +127,7 @@ export function EarningsHorizon({
   const peakTotal = Math.max(1, ...week.schedule.map((day) => day.total));
 
   const tile = (row: ScheduleRow): HorizonTile => {
-    const lane = laneOf(row.hour);
+    const lane = reportWindow(row.hour);
     const label = dayLabel(row.reportDate, locale);
     const currency = row.currency || true;
     const surprise = epsSurprise(row.epsActual, row.epsEstimate);
@@ -256,42 +256,33 @@ export function EarningsHorizon({
   const days: HorizonDay[] = sourceDays.map((day, dayIndex) => {
     const columns = shape.columns[dayIndex];
     const full = day.closed ? null : fullLanes(day.date);
-    /* Yuvalar: karolar, sığmayan varsa son yuva çipin (yukarıda). */
-    const cut = (rows: ScheduleRow[], lane: WeekLane) => {
-      const slots = shapeSlots(columns, shape.rows, lane);
-      const total = full ? Math.max(full[lane].length, rows.length) : rows.length;
-      let shown = rows.slice(0, slots);
-      if (total > shown.length && shown.length === slots) shown = rows.slice(0, Math.max(0, slots - 1));
-      return { shown, more: total - shown.length };
+    /* Seans satırında +N artık logo yuvası tutmuyor. Haftalık seçim ve
+       karne bütçesi aynı kalsın diye “other” sonradan ikiye ayrılır. */
+    const cap = (rows: ScheduleRow[], lane: WeekLane) =>
+      rows.slice(0, shapeSlots(columns, shape.rows, lane)).map(tile);
+    const other = cap(day.other, "other");
+    const lanesShown = {
+      bmo: cap(day.bmo, "bmo"),
+      dmh: other.filter((tile) => tile.lane === "dmh"),
+      amc: cap(day.amc, "amc"),
+      other: other.filter((tile) => tile.lane === "other"),
     };
-    const cap = (rows: ScheduleRow[], lane: WeekLane) => cut(rows, lane).shown.map(tile);
-    /* Pencerenin "+N"i: penceredeki bütün şirketler eksi basılan karolar. */
-    const moreOf = (rows: ScheduleRow[], lane: WeekLane) => cut(rows, lane).more;
     const label = dayLabel(day.date, locale);
     const parts = etDateParts(day.date, locale);
     const total = totals.get(day.date) ?? 0;
-    const lanesShown = { bmo: cap(day.bmo, "bmo"), amc: cap(day.amc, "amc"), other: cap(day.other, "other") };
-    const lanesMore = { bmo: moreOf(day.bmo, "bmo"), amc: moreOf(day.amc, "amc"), other: moreOf(day.other, "other") };
     /* KAROSUZ PENCERE KONUŞUR (1 Aralık): yalnız "+3" hapı duran hücre
        boş görünüyordu. Karoya giremeyenlerin en büyük üçünün sembolü
        hücrede yazılı (piyasa değeri bilinmeyen sona); eldeki veri, yeni
        çağrı yok. */
-    const namesOf = (lane: WeekLane) => {
-      if (!full) return [];
-      const shownSet = new Set(lanesShown[lane].map((item) => item.symbol));
-      return full[lane]
-        .filter((row) => !shownSet.has(row.symbol))
-        .sort((a, b) => (b.marketCap ?? -1) - (a.marketCap ?? -1))
-        .slice(0, 3)
-        .map((row) => row.symbol);
-    };
+    const reports = full ? [...full.bmo, ...full.amc, ...full.other] : [];
+    const preview = (key: ReportWindow) => windowPreview(reports, key, lanesShown[key]);
     /* GÜNÜN SONUCU (1 Aralık): geçmiş ve bugünkü günde açıklananların kaçı
        beklentiyi aştı — gün şeridi bu oranla bölünür. Tüm açıklayanlardan
        (`fullLanes`), yalnız karolardan değil. */
-    const result = dayResult(full ? [...full.bmo, ...full.amc, ...full.other].map((row) => epsSurprise(row.epsActual, row.epsEstimate)?.direction ?? null) : []);
+    const result = dayResult(reports.map((row) => epsSurprise(row.epsActual, row.epsEstimate)?.direction ?? null));
     return {
       result,
-      names: { bmo: namesOf("bmo"), amc: namesOf("amc"), other: namesOf("other") },
+      preview: { bmo: preview("bmo"), dmh: preview("dmh"), amc: preview("amc"), other: preview("other") },
       resultText:
         result.reported > 0
           ? {
@@ -311,33 +302,32 @@ export function EarningsHorizon({
       countText: h.countCompanies.replace("{count}", String(total)),
       density: total / peakTotal,
       peak: day.date === peakDate && day.closed === null,
-      columns,
-      amcNote: !day.closed && day.amcClock.primary !== open.amcClock.primary ? bellText(bells.close, day.amcClock.primary) : null,
+      /* Günün gerçek kapanışı her iki saat diliminde de aynı işlem
+         gününden gelir. Yarım günde haftanın normal zilini kullanma. */
+      close: bellText(bells.bellClose, day.amcClock.primary),
+      closeAlt: `${day.amcClock.secondary} ${tags.secondary}`,
       lanes: lanesShown,
-      more: lanesMore,
       /* Liste yalnız bugünden ileriyi kapsıyor; gezilen başka haftanın
          "+N"i Haftalık sekmede AYNI haftaya gider. */
       moreHref:
         week.monday === thisMonday && listedDays?.has(day.date)
           ? `#earnings-day-${day.date}`
           : `/bilancolar/hafta${week.monday === thisMonday ? "" : `?hafta=${week.monday}`}#week-schedule-${day.date}`,
-      moreLabel: h.moreLabel.replace("{day}", label.weekday),
     };
   });
 
-  const lanes: HorizonLane[] = (["bmo", "amc", "other"] as const)
+  const lanes: HorizonLane[] = WINDOWS
     /* Haftada hiç dolmayan pencerenin SATIRI basılmaz (eskiden yalnız
        "saati belirsiz" düşüyordu): yalnız kapanış sonrası açıklanan haftada
        boş bir "Açılış Öncesi" satırı beş hücrelik gri alandı. */
     /* 24 Kasım: karosu olmasa da "+N"i olan pencere de satırını alır. */
-    .filter((key) => days.some((day) => !day.closed && (day.lanes[key].length > 0 || day.more[key] > 0)))
+    .filter((key) => days.some((day) => !day.closed && day.preview[key].count > 0))
     .map((key) => {
-      const clock = key === "bmo" ? openBell : key === "amc" ? open.amcClock : null;
+      const clock = key === "bmo" ? openBell : null;
       return {
         key,
         title: laneTitle[key],
-        tone: key === "bmo" ? "pre" : key === "amc" ? "post" : "neutral",
-        clock: clock ? bellText(key === "bmo" ? bells.bellOpen : bells.bellClose, clock.primary) : null,
+        clock: clock ? bellText(bells.bellOpen, clock.primary) : null,
         clockAlt: clock ? `${clock.secondary} ${tags.secondary}` : null,
       };
     });
@@ -366,7 +356,7 @@ export function EarningsHorizon({
   const initial = selectedTile(openDay ?? undefined)?.symbol ?? null;
   /* Karne yalnız ÇİZİLEN karolar için: "+N"e düşenler okuma satırına
      gelemiyor ve sağlayıcı kotası (Finnhub) boşa harcanmasın. */
-  const karne = karneOverride ?? loadHorizonKarne(days.flatMap((day) => [...day.lanes.bmo, ...day.lanes.amc, ...day.lanes.other].map((tile) => tile.symbol)));
+  const karne = karneOverride ?? loadHorizonKarne(days.flatMap((day) => WINDOWS.flatMap((key) => day.lanes[key].map((tile) => tile.symbol))));
 
   const quiet = week.picked === 0;
   return (
@@ -378,7 +368,6 @@ export function EarningsHorizon({
       <HorizonGrid
         key={week.monday}
         monday={week.monday}
-        rows={shape.rows}
         days={days}
         lanes={lanes}
         karne={karne}
@@ -397,17 +386,14 @@ export function EarningsHorizon({
           beatRecordNone: t.earnings.beatRecordNone,
           beatCount: t.earnings.epsBeatCount,
           noKarne: h.noKarne,
-          karneLoading: h.karneLoading,
           companyPage: h.companyPage,
           analysis: h.analysis,
           marketClosed: h.marketClosed,
-          emptyLane: h.emptyLane,
           emptyDay: h.emptyDay,
           today: t.calendar.today,
-          hint: h.readoutHint,
           pickDay: h.pickDay,
           more: h.more,
-          moreUnit: h.moreUnit,
+          list: t.common.showAll,
           dayList: h.dayList,
         }}
       />
@@ -422,7 +408,7 @@ export function EarningsHorizon({
           açıklanan günde aşan/aşamayan payı) ve karonun dört parçalı
           karnesi. Öbekler dikey saç teliyle ayrılır; örnekler panelin
           çiziminin kendisi (aynı sınıflar), lejant ayrı bir dil uydurmaz. */}
-      {!quiet && (
+      {days.some((day) => WINDOWS.some((key) => day.lanes[key].length)) && (
       <div className={styles.foot}>
         <p className={styles.legend}>
           <span className={styles.legendItem}>

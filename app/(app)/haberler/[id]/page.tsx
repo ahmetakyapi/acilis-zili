@@ -21,7 +21,7 @@ import {
 import { getI18n, type Dictionary, type Locale } from "@/lib/i18n";
 import { withTranslations } from "@/lib/translate";
 import { metaDescription, missingMetadata } from "@/lib/page-meta";
-import { getQuotes } from "@/lib/providers";
+import { getDisplayQuotes } from "@/lib/providers";
 import { isSessionTrade } from "@/lib/market-hours";
 import { displayZone, zoneTag } from "@/lib/session-clock";
 import { headlineMentions, safeExternalUrl, timeAgo, titleCaseLabel } from "@/lib/utils";
@@ -389,7 +389,7 @@ async function MentionChipsLive({
   t: Dictionary;
 }) {
   const status = await getStatus();
-  const result = await getQuotes(symbols, status).catch(() => null);
+  const result = await getDisplayQuotes(symbols, status).catch(() => null);
   const pcts: Record<string, number> = {};
   if (result?.ok && !result.stale) {
     for (const symbol of symbols) {

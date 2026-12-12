@@ -241,7 +241,7 @@ export function PlanAtlasView({
                         type="button"
                         className={styles.toggle}
                         aria-expanded={isOpen}
-                        aria-controls={`atlas-detail-${row.symbol}`}
+                        aria-controls={isOpen ? `atlas-detail-${row.symbol}` : undefined}
                         aria-label={`${row.symbol} ${copy.details}`}
                         onClick={() => {
                           setOpen(isOpen ? null : row.symbol);

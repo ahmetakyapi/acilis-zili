@@ -2,7 +2,7 @@ import styles from "../stock.module.css";
 import { ChangePill, DataError } from "@/components/ui/primitives";
 import { getStatus } from "@/lib/data";
 import { type Dictionary, type Locale } from "@/lib/i18n";
-import { getChartBars, getQuote } from "@/lib/providers";
+import { getDisplayBars, getDisplayQuote } from "@/lib/providers";
 import { hareketliOrtalama } from "@/lib/utils";
 import { AveragesChart } from "./AveragesChart";
 import craft from "./craft.module.css";
@@ -15,7 +15,7 @@ import depth from "./depth.module.css";
  * nerede durduğu. Teknik analizin en yaygın üç penceresi; sitenin geri
  * kalanı gibi burada da bir tavsiye yok, yalnızca hesaplanmış bir ölçü.
  *
- * VERİ: `getChartBars(symbol, "1Y")` — 254 günlük bar (ölçüldü), 200'lük
+ * VERİ: `getDisplayBars(symbol, "1Y")` — 254 günlük bar (ölçüldü), 200'lük
  * pencere oradan doluyor. "5Y" KULLANILMIYOR: o aralık topluşturulmuş
  * (5 yıl için yalnızca 262 bar) ve barları günlük değil.
  *
@@ -40,8 +40,8 @@ export async function MovingAverages({
   /* 52 hafta bandı (`getKeyMetrics`, `getSymbolNames`) artık burada
      okunmuyor: bandı taşıyan cetvel 29 Kasım 2026'da kalktı (aşağıda). */
   const [barsResult, quoteResult] = await Promise.all([
-    getChartBars(symbol, "1Y", status),
-    getQuote(symbol, status),
+    getDisplayBars(symbol, "1Y", status),
+    getDisplayQuote(symbol, status),
   ]);
 
   if (!barsResult.ok) return <DataError message={t.data.failed} />;

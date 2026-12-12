@@ -33,7 +33,7 @@ import {
   getSymbolNames,
   type StoryIndexRow,
 } from "@/lib/data";
-import { getChartBarsMulti } from "@/lib/providers";
+import { getDisplayBarsMulti } from "@/lib/providers";
 import { getStorySignatures } from "@/lib/story-signature-data";
 import { chartSignatureSeries } from "@/lib/story-signature";
 import { getI18n, type Dictionary, type Locale } from "@/lib/i18n";
@@ -379,7 +379,7 @@ async function StoryBoard({
      açılıyor; aynı tek sorguya bir satır ekleniyor, yeni sorgu yok. */
   const [meta, barsBySymbol, signatures] = await Promise.all([
     getSymbolNames(shownSymbols),
-    getChartBarsMulti(curveSymbols, "1Y", status),
+    getDisplayBarsMulti(curveSymbols, "1Y", status),
     getStorySignatures(rows),
   ]);
 

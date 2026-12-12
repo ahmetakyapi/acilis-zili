@@ -3,7 +3,7 @@ import type { LogoMember, SpreadPoint } from "@/components/themes/ThemeVisuals";
 import { THEMES } from "@/content/themes";
 import { getStatus, getSymbolNames } from "@/lib/data";
 import { logoSrc } from "@/lib/logos";
-import { getQuotes } from "@/lib/providers";
+import { getDisplayQuotes } from "@/lib/providers";
 import { median, sameSessionMoves, themePhase, type ThemePhase } from "@/lib/theme-stats";
 import { katilimMembers, katilimPool, themeRow, themeUniverse } from "@/lib/themes-data";
 
@@ -16,7 +16,7 @@ import { katilimMembers, katilimPool, themeRow, themeUniverse } from "@/lib/them
  * yani "günün en güçlü teması" iki yerde iki ayrı cevap veremez.
  *
  * TEK KOTASYON ÇAĞRISI: bütün temaların üyeleri tek anahtarda soruluyor
- * (`getQuotes` sıralı sembol dizesiyle önbellekli; anahtar `themeUniverse`,
+ * (`getDisplayQuotes` sıralı sembol dizesiyle önbellekli; anahtar `themeUniverse`,
  * detay sayfası da aynısını soruyor). NVDA üç temada birden
  * duruyor; üç ayrı çağrı üç ayrı fiyat anı demekti ve aynı hisse aynı
  * ekranda üç medyana üç farklı yüzdeyle girebilirdi. `cache()` istek
@@ -73,7 +73,7 @@ export const loadThemeBoard = cache(async function loadThemeBoard() {
 
   const all = await themeUniverse();
   const [quotesResult, names] = await Promise.all([
-    getQuotes(all, status),
+    getDisplayQuotes(all, status),
     getSymbolNames(all),
   ]);
   const quotes = quotesResult.ok ? quotesResult.data : {};
@@ -84,7 +84,7 @@ export const loadThemeBoard = cache(async function loadThemeBoard() {
         theme.symbols === "katilim"
           ? await katilimMembers(pool, quotes, names)
           : [...theme.symbols];
-      const rows = members.map((symbol) => themeRow(symbol, quotes, names, status));
+      const rows = members.map((symbol) => themeRow(symbol, quotes, names, status, !quotesResult.ok || Boolean(quotesResult.stale)));
       const moves = sameSessionMoves(rows);
       const values = moves?.values ?? [];
       return {

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { InkLoader } from "@/components/ink/InkLoader";
+import dynamic from "next/dynamic";
 import { sceneForPath } from "@/lib/ink/route-scenes";
 import type { InkSceneName } from "@/lib/ink/scenes";
 import {
@@ -34,6 +34,9 @@ import {
    -------------------------------------------------------------------------- */
 
 /** Hapın çıkması için gereken bekleme — altındaki gezinmeler sessiz geçer. */
+/* Sayfa ilk açıldığında sahne kütüphanesi gerekmiyor. Yalnızca
+   yavaş bir rota gerçekten sahne isterse getir. Şerit anında hazır. */
+const InkLoader = dynamic(() => import("@/components/ink/InkLoader").then((module) => module.InkLoader), { ssr: false });
 const SLOW_AFTER = 420;
 /** Emniyet freni: hiçbir sinyal gelmezse çubuk sonsuza kadar dönmesin.
  *  10 sn'den 30 sn'ye (31 Ekim): risk masasının günün ilk açılışı ~17 sn,

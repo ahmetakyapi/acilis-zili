@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
-import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
+import { shortCompanyName } from "@/lib/seo-titles";
 import { ChipStrip } from "@/components/ui/ChipStrip";
 import { LogoTile } from "@/components/ui/primitives";
 import { cardKey } from "@/lib/company-card-key";
@@ -47,16 +47,16 @@ export function CompanyLeaders({ leaders, locale, scrollLabels }: {
              üst üste biniyordu (/teknik-analiz'de 22 Eylül'de aynı karar). */
           data-cc={cardKey(item.symbol, "leaders")}>
           <span className={styles.rank} aria-hidden="true">{index + 1}</span>
-          <ArrowUpRight className={styles.open} size={12} aria-hidden="true" />
-          <span className={styles.logo}><LogoTile symbol={item.symbol} logoUrl={item.logoUrl} className="size-10" /></span>
+          <span className={styles.logo}><LogoTile symbol={item.symbol} logoUrl={item.logoUrl} size="lg" /></span>
           <span className={styles.symbol}>{item.symbol}</span>
+          <span className={styles.name}>{shortCompanyName(item.name) || item.name}</span>
           <span className={styles.cap}>{formatMoneyCompact(item.marketCap, locale)}</span>
           {/* PAY ÇUBUĞU (26 Eylül): logoların eşit boyu gezinme içindi,
               büyüklük söylemiyordu. Karonun dibinde birinciye oranla ince
               bir çubuk; görünüme girince soldan uzuyor. */}
           {item.marketCap ? (
             <span aria-hidden className={styles.share}>
-              <i data-motion-draw="line" style={{ width: `${(item.marketCap / peak) * 100}%` }} />
+              <i style={{ width: `${(item.marketCap / peak) * 100}%` }} />
             </span>
           ) : null}
         </Link>

@@ -1,3 +1,4 @@
+import { optionalDisplayPart } from "@/lib/providers/timeout";
 import {
   MarketTicker,
   type TickerGroup,
@@ -8,7 +9,7 @@ import { phaseCaption } from "@/components/today/phase-caption";
 import { quoteBasis } from "@/lib/market-hours";
 import { indexMove } from "@/components/markets/index-series";
 import { getStatus } from "@/lib/data";
-import { getQuotes } from "@/lib/providers";
+import { getDisplayQuotes } from "@/lib/providers";
 import { getDailyMarketSeries as getSeries } from "@/lib/providers/daily-markets";
 import { getUsdTry } from "@/lib/providers/tcmb";
 import { INDEX_STRIP } from "@/db/seed/symbols";
@@ -26,7 +27,7 @@ import {
  * istekler sayfanın ilk boyanmasını bekletmez, şerit hazır olunca gelir.
  *
  * İçerik: dört endeks + üç tahvil vadesi. Kotasyonlar zaten önbellekli
- * (`getQuotes`), FRED serileri günlük — şerit ek yük getirmiyor.
+ * (`getDisplayQuotes`), FRED serileri günlük — şerit ek yük getirmiyor.
  */
 
 const TICKER_YIELDS = [
@@ -57,13 +58,15 @@ export async function TickerFeed() {
   const status = await getStatus();
 
   const [quotes, usdTry, ...yields] = await Promise.all([
-    getQuotes([...INDEX_STRIP], status),
-    getUsdTry(),
-    ...TICKER_YIELDS.map((series) => getSeries(series, 2)),
+    // Şerit her sayfada var. Bir vadenin takılması bütün rotanın son
+    // HTML parçasını ve sağlıklı grupları sekiz saniye bekletmesin.
+    optionalDisplayPart(getDisplayQuotes([...INDEX_STRIP], status), 2100),
+    optionalDisplayPart(getUsdTry(), 2100),
+    ...TICKER_YIELDS.map((series) => optionalDisplayPart(getSeries(series, 2, { screen: true }), 2100)),
   ]);
 
   const indexItems: TickerItem[] = [];
-  if (quotes.ok) {
+  if (quotes?.ok) {
     for (const symbol of INDEX_STRIP) {
       const quote = quotes.data[symbol];
       if (!quote || !Number.isFinite(quote.price) || quote.price <= 0) continue;
@@ -89,7 +92,7 @@ export async function TickerFeed() {
   const yieldDates = new Set<string>();
   TICKER_YIELDS.forEach((series, index) => {
     const result = yields[index];
-    if (!result.ok || result.data.latestValue === null) return;
+    if (!result?.ok || result.data.latestValue === null) return;
     const last = result.data.observations.at(-1);
     if (!last || !Number.isFinite(result.data.latestValue)) return;
     yieldDates.add(formatEtDateCompact(last.date, locale));
@@ -130,7 +133,7 @@ export async function TickerFeed() {
          olduğunda ayrıca ad basılmıyor. Gece işlem görürken son
          doğrulanmış paketin günü görünür, yüzde yeni geceye bağlanmaz. */
       caption:
-        quotes.ok && quotes.stale
+        quotes?.ok && quotes.stale
           ? staleMark(t.data.mayBeStale, quotes.fetchedAt, locale)
           : status.session === "closed" ? formatEtDateCompact(status.sessionDate, locale) : undefined,
       items: indexItems,
@@ -157,7 +160,7 @@ export async function TickerFeed() {
      "önceki bültene göre fark" günlük bir hareket değil ve endekslerin
      yanında yüzde olarak durunca öyleymiş gibi okunuyor. Künyede bültenin
      tarihi var — kaynak ne diyorsa o. */
-  if (usdTry.ok) {
+  if (usdTry?.ok) {
     groups.push({
       key: "fx",
       /* TARİH KÜNYEDE, çünkü bu canlı bir kur değil. Sağlayıcının kendi

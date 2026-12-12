@@ -66,6 +66,9 @@ import styles from "./CompanyCard.module.css";
 export type CompanyCardRecord = {
   symbol: string;
   name?: string;
+  unit?: string;
+  date?: string;
+  previous?: [string, string];
   /** Yalnızca depoda logosu OLMAYAN sembolde (uzak adres); gerisini
       `LogoTile` sembolden kendisi buluyor. */
   logo?: string;
@@ -88,7 +91,7 @@ export type CompanyCardRecord = {
    * aralığı bir "a – b" metin satırıydı; fiyatın aralığın neresinde
    * kapandığı okunmuyordu.
    */
-  range?: { pos: number; low: string; high: string; label: string };
+  range?: { pos: number; low: string; high: string; label: string; position: string; positionLabel: string };
   /** Alt künye — yayın damgası ya da bir cümle. */
   foot?: string;
 };
@@ -142,8 +145,8 @@ export function CompanyCardData({ cards, set }: { cards: CompanyCardRecord[]; se
 
 /* ---- Yerleşim ---- */
 
-/* Kartın genişliği CSS'te (`min(260px, 100vw - 24px)`); burada yalnızca
-   kenar payı ve aralıklar. 320 pikselde 260 + 2×12 = 284, rahat sığıyor. */
+/* Kartın genişliği CSS'te (`min(328px, 100vw - 24px)`); burada yalnızca
+   kenar payı ve aralıklar. 320 pikselde 296 + 2×12 = 320, rahat sığıyor. */
 const EDGE = 12;
 /** Öğe ile kart arası. */
 const GAP = 10;
@@ -438,17 +441,18 @@ function CompanyCardView({ card, labels }: { card: CompanyCardRecord; labels: Co
      Yarı İletkenler") sağa yaslı iki satıra kırılıyor, fiyat da künyelerle
      aynı ağırlıkta kalıyordu. Sektör artık kimliğin altında soluk tek satır,
      fiyat kendi tonlu alanında büyük ve değişim yön renginde bir hap. */
-  const facts = card.cap !== undefined || !!card.facts?.length;
+  const facts = card.previous || card.cap !== undefined || !!card.facts?.length;
   return (
     <div className={styles.body}>
       <div className={styles.head}>
-        <LogoTile symbol={card.symbol} logoUrl={card.logo ?? null} size="md" />
+        <LogoTile symbol={card.symbol} logoUrl={card.logo ?? null} size="lg" />
         <span className={styles.who}>
           <strong className="numeral">{card.symbol}</strong>
           {card.name && card.name !== card.symbol && <span>{card.name}</span>}
         </span>
         {card.badge && <span className={cn(styles.pill, card.badge.tone)}>{card.badge.text}</span>}
       </div>
+      {card.unit && <p className={styles.unit}>{card.unit}</p>}
       {card.sector !== undefined && (
         <p className={styles.sector}>
           <span className="sr-only">{labels.sector}: </span>
@@ -461,7 +465,7 @@ function CompanyCardView({ card, labels }: { card: CompanyCardRecord; labels: Co
           <span className={styles.quoteMain}>
             {/* Künye fiyatın üstünde: değişim bu seansı anlatmıyorsa
                 ("Son Kapanış", "Açılış Öncesi") adıyla söylüyor. */}
-            <small>{card.basis ?? labels.price}</small>
+            <small>{card.basis ?? labels.price}{card.date && <> · {card.date}</>}</small>
             <b className="numeral">{card.price}</b>
           </span>
           {card.pct !== undefined && (
@@ -475,8 +479,12 @@ function CompanyCardView({ card, labels }: { card: CompanyCardRecord; labels: Co
 
       {card.range && (
         <div className={styles.range}>
-          <span className={styles.rangeLabel}>{card.range.label}</span>
+          <span className={styles.rangeLabel}>
+            {card.range.label}
+            <b className="numeral">{card.range.positionLabel} {card.range.position}</b>
+          </span>
           <span className={styles.rangeLane} aria-hidden>
+            <span className={styles.fill} style={{ width: `${card.range.pos * 100}%` }} />
             <i style={{ left: `${Math.min(100, Math.max(0, card.range.pos * 100))}%` }} data-dir={card.dir} />
           </span>
           <span className={cn("numeral", styles.rangeEnds)}>
@@ -488,6 +496,7 @@ function CompanyCardView({ card, labels }: { card: CompanyCardRecord; labels: Co
 
       {facts && (
         <dl className={styles.facts}>
+          {card.previous && <div><dt>{card.previous[0]}</dt><dd className="numeral">{card.previous[1]}</dd></div>}
           {card.cap !== undefined && (
             <div>
               <dt>{labels.marketCap}</dt>

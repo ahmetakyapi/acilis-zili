@@ -1,7 +1,7 @@
 import "server-only";
 
 import { cache } from "react";
-import { getChartBarsMulti, getQuotes } from "@/lib/providers";
+import { getDisplayBarsMulti, getDisplayQuotes } from "@/lib/providers";
 import type { MarketStatus } from "@/lib/market-hours";
 import { SECTOR_FUNDS } from "@/db/seed/symbols";
 
@@ -11,7 +11,7 @@ import { SECTOR_FUNDS } from "@/db/seed/symbols";
  *
  * ÜÇ PANEL, TEK TUR. Sektör tablosu 11, emtia 8 fonun günlük barını
  * istiyor; nabız da SPY ile TLT'nin. Her biri kendi listesini sorsaydı
- * `getChartBarsMulti` üç ayrı anahtarla üç tur Alpaca'ya giderdi ve aynı
+ * `getDisplayBarsMulti` üç ayrı anahtarla üç tur Alpaca'ya giderdi ve aynı
  * sembolün iki panelde iki farklı yaşta barı olabilirdi. Liste burada
  * birleşiyor, istek içinde `cache()` ile bir kez çalışıyor
  * (CLAUDE.md "İstemci ile sunucu sınırı": aynı veri, aynı anahtar).
@@ -93,10 +93,10 @@ const BOARD_BAR_SYMBOLS = [...BOARD_QUOTE_SYMBOLS, ...SENTIMENT_BAR_SYMBOLS];
  * penceresi (lib/sentiment.ts) buna sığıyor.
  */
 export const loadBoardBars = cache(async function loadBoardBars(status: MarketStatus) {
-  return getChartBarsMulti(BOARD_BAR_SYMBOLS, "1Y", status);
+  return getDisplayBarsMulti(BOARD_BAR_SYMBOLS, "1Y", status);
 });
 
 /** Fonların kotasyonu — 1G yüzdesi ve fiyat. Tek anahtar, tek tur. */
 export async function loadBoardQuotes(status: MarketStatus) {
-  return getQuotes(BOARD_QUOTE_SYMBOLS, status);
+  return getDisplayQuotes(BOARD_QUOTE_SYMBOLS, status);
 }

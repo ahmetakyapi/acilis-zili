@@ -2,7 +2,7 @@ import { PriceChartLazy } from "@/components/stock/PriceChartLazy";
 import { chartLabels } from "@/lib/chart-labels";
 import { getStatus, getHolidays } from "@/lib/data";
 import { type Dictionary, type Locale } from "@/lib/i18n";
-import { getChartBars, getQuote } from "@/lib/providers";
+import { getDisplayBars, getDisplayQuote } from "@/lib/providers";
 import { chartReference } from "@/components/stock/quote-session";
 import { addEtDays, closeMinutesFor, etParts, isSessionTrade } from "@/lib/market-hours";
 
@@ -34,8 +34,8 @@ export async function ChartSection({
      Veri sunucuda zaten erişilebilir ve `/api/chart` yanıtları `no-store`
      olduğu için o istek hiçbir katmanda önbelleğe de girmiyordu. */
   const [result, bars, holidays] = await Promise.all([
-    getQuote(symbol, status),
-    getChartBars(symbol, "1D", status),
+    getDisplayQuote(symbol, status),
+    getDisplayBars(symbol, "1D", status),
     getHolidays(),
   ]);
 

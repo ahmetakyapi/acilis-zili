@@ -1,3 +1,4 @@
+import { sessionPrice } from "@/lib/market-cap";
 import { isSessionTrade } from "@/lib/market-hours";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import styles from "../stock.module.css";
@@ -7,7 +8,7 @@ import { LogoTile, Panel, PanelHeader, PanelLink } from "@/components/ui/primiti
 import { MoveFigure, rowStep } from "@/components/markets/BoardTable";
 import { getStatus, getSymbolNames, liveMarketCap } from "@/lib/data";
 import { type Dictionary, type Locale } from "@/lib/i18n";
-import { getQuotes } from "@/lib/providers";
+import { getDisplayQuotes } from "@/lib/providers";
 import { indexMemberOf, peersOf } from "@/db/seed/indices";
 import { subIndustryName } from "@/db/seed/sub-industries";
 import { cn, formatMoneyCompact, formatPrice, NO_VALUE } from "@/lib/utils";
@@ -79,7 +80,7 @@ export async function PeersCard({
     .slice(0, 8);
 
   const status = await getStatus();
-  const result = await getQuotes(
+  const result = await getDisplayQuotes(
     [symbol, ...top.map((peer) => peer.symbol)],
     status,
   );
@@ -91,7 +92,7 @@ export async function PeersCard({
   ]
     .map((row) => ({
       ...row,
-      cap: liveMarketCap(meta[row.symbol], quotes[row.symbol]?.price ?? null),
+      cap: liveMarketCap(meta[row.symbol], sessionPrice(quotes[row.symbol], status, !result.ok || result.stale)),
     }))
     .sort((a, b) => (b.cap ?? -1) - (a.cap ?? -1));
   const folded = (index: number, self: boolean) => index >= PEER_FOLD && !self;

@@ -81,7 +81,8 @@ export function week52Band(
   price: number | null,
   currency: string | null,
 ) {
-  const homeCurrency = Boolean(currency && currency !== "USD");
+  if (!currency) return null;
+  const homeCurrency = currency !== "USD";
   if (!m || m.low52 === null || m.high52 === null || !(m.high52 > m.low52)) return null;
   if (!homeCurrency && !bandFiyatiKapsiyorMu(price, m.low52, m.high52)) return null;
   const onRail = !homeCurrency;

@@ -3,7 +3,7 @@ import depth from "./depth.module.css";
 import { Panel, PanelHeader } from "@/components/ui/primitives";
 import { getStatus, getSymbolNames } from "@/lib/data";
 import { type Dictionary, type Locale } from "@/lib/i18n";
-import { getQuote } from "@/lib/providers";
+import { getDisplayQuote } from "@/lib/providers";
 import { COMPLIANCE_THRESHOLD, screenCompliance } from "@/lib/compliance";
 import { getKeyMetrics } from "@/lib/providers/finnhub";
 import { cn, formatPercentPlain, NO_VALUE } from "@/lib/utils";
@@ -24,7 +24,7 @@ export async function ComplianceCard({
   const status = await getStatus();
   const [metricsResult, quoteResult, meta] = await Promise.all([
     getKeyMetrics(symbol),
-    getQuote(symbol, status),
+    getDisplayQuote(symbol, status),
     /* PARA BİRİMİ ŞART — MetricsCard'daki gerekçenin aynısı (500 satır
        yukarıda). Metrik ucu hisse başı değerleri ana borsanın parasında
        veriyor, fiyat dolar; kart ikisini bölüp SKHY'de %47.685 gibi

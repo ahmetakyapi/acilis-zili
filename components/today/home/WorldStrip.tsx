@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 import { DataError, DataStamp, Panel, PanelHeader } from "@/components/ui/primitives";
 import { getStatus } from "@/lib/data";
 import { quoteBasis } from "@/lib/market-hours";
-import { getQuotes } from "@/lib/providers";
+import { getDisplayQuotes } from "@/lib/providers";
 import { WORLD_MARKETS } from "@/db/seed/symbols";
 import { type Dictionary, type Locale } from "@/lib/i18n";
 import { sharedLaneScale, WORLD_LANE_FLOOR } from "@/lib/home-figures";
@@ -17,7 +17,7 @@ import pair from "./PanelPair.module.css";
  */
 export async function WorldStrip({ locale, t }: { locale: Locale; t: Dictionary }) {
   const status = await getStatus();
-  const result = await getQuotes(
+  const result = await getDisplayQuotes(
     WORLD_MARKETS.map((market) => market.symbol),
     status,
   );

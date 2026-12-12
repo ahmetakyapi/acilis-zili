@@ -280,8 +280,6 @@
 
 /* Sahne yalnızca kayıyor, ölçeklenmiyor — gerekçe `ScrollStage` başında. */
 .stage { position:relative; min-width:0; }
-.stageContent { min-width:0; }
-@media (prefers-reduced-motion:reduce) { .stageContent { transform:none!important; } }
 
 /* `page-arrive` SİLİNDİ (14 Ekim): tanımlandığı satırın on satır altındaki
    koşulsuz `animation:none` (aşağıda, "One conductor owns entrances")

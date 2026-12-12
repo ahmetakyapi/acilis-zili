@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { releaseHref } from "../components/calendar/lookahead";
 import { reportWindow } from "../components/earnings/company/report-window";
 import { activeSession, holidayReturn, sessionRows, transitionClocks } from "../components/calendar/session-band";
-import { openingDay, selectedTile } from "../components/earnings/horizon/selection";
+import { laneOf } from "../lib/earnings-week";
+import { openingDay, selectedTile, windowPreview } from "../components/earnings/horizon/selection";
 import { etDateTimeToUtc, getMarketStatus, marketPhase } from "../lib/market-hours";
 import { MARKET_HOLIDAYS } from "../db/seed/holidays";
 
@@ -116,4 +117,19 @@ test("geçiş tarihi yaz saatinde ve New York gece yarısında doğru kalır", (
   const phase = marketPhase(getMarketStatus(etDateTimeToUtc("2027-03-14", "23:59"), MARKET_HOLIDAYS));
   assert.equal(phase.next, "pre-market");
   assert.deepEqual(transitionClocks(phase.at).tr, { date: "2027-03-15", time: "11:00" });
+});
+
+test("haftalık önizleme seans içini ayırır, görünen sembolleri yeniden saymaz", () => {
+  const rows = [
+    { symbol: "A", marketCap: 5, hour: " AMC " },
+    { symbol: "B", marketCap: null, hour: "amc" },
+    { symbol: "C", marketCap: 2, hour: "amc" },
+    { symbol: "D", marketCap: 3, hour: "amc" },
+    { symbol: "E", marketCap: 4, hour: " DMH " },
+    { symbol: "F", marketCap: 1, hour: null },
+  ];
+  assert.equal(laneOf(rows[0].hour), "amc");
+  assert.deepEqual(windowPreview(rows, "amc", [rows[0]]), { count: 4, names: ["D", "C"], more: 1 });
+  assert.deepEqual(windowPreview(rows, "dmh", []), { count: 1, names: ["E"], more: 0 });
+  assert.deepEqual(windowPreview(rows, "other", []), { count: 1, names: ["F"], more: 0 });
 });

@@ -1,3 +1,4 @@
+import { adsUnit } from "@/lib/company-card";
 import { LogoImage } from "@/components/ui/LogoImage";
 import { logoSrc } from "@/lib/logos";
 import { MorphTarget } from "@/components/motion/Morph";
@@ -21,7 +22,7 @@ import { db } from "@/lib/db";
 import { watchlistItems, watchlists } from "@/lib/schema";
 import { getStatus, getSymbolNames } from "@/lib/data";
 import { type Dictionary, type Locale } from "@/lib/i18n";
-import { getCompanyProfile, getQuote } from "@/lib/providers";
+import { getCompanyProfile, getDisplayQuote } from "@/lib/providers";
 import { getKeyMetrics } from "@/lib/providers/finnhub";
 import { week52Band } from "./shared";
 import { Week52Band } from "./Week52Band";
@@ -56,7 +57,7 @@ export function StockBreadcrumb({ symbol, t, children }: { symbol: string; t: Di
 /** Yapışkan menünün kimliği: logo, sembol, fiyat ve yüzde. */
 export async function NavLead({ symbol, locale }: { symbol: string; locale: Locale }) {
   const status = await getStatus();
-  const [quote, meta] = await Promise.all([getQuote(symbol, status), getSymbolNames([symbol])]);
+  const [quote, meta] = await Promise.all([getDisplayQuote(symbol, status), getSymbolNames([symbol])]);
   const logo = meta[symbol]?.logoUrl;
   return (
     <span className={styles.navLead}>
@@ -130,7 +131,7 @@ export async function StockHeader({
       : null;
   });
   const [quoteResult, profileResult, session, metricsForBand, names, member] = await Promise.all([
-    getQuote(symbol, status),
+    getDisplayQuote(symbol, status),
     getCompanyProfile(symbol),
     sessionP,
     /* 52 hafta bandı — profil kartıyla AYNI çağrılar (altı saat ve istek
@@ -149,6 +150,7 @@ export async function StockHeader({
   /* Künyedeki sektör, profil panelindekiyle ve /teknik-analiz dağılım balonuyla
      AYNI tercih sırasından geliyor (`companySector`): GICS varsa o, yoksa
      sağlayıcının serbest metinli alanı. */
+  const unit = adsUnit(symbol, t, locale);
   const kunyeSektor = companySector(symbol, profile?.industry, locale);
   // Fonlarda sağlayıcı profili boş döner — ad ve künye yerel kayıttan gelir.
   const fund = fundMetaOf(symbol);
@@ -258,6 +260,7 @@ export async function StockHeader({
               satırda küçük bir rozet. */}
           <p className={styles.identitySub}>
             <span className={cn("numeral", styles.symbol)}>{symbol}</span>
+            {unit && <span className="text-small font-semibold text-primary-ink">{unit}</span>}
             {kunyeSektor && (
               /* SEKTÖR AYNI KAYNAKTAN. Burası sağlayıcının serbest metinli
                  alanını yazıyordu, otuz piksel aşağıdaki profil paneli ise

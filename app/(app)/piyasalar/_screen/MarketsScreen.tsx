@@ -1,8 +1,8 @@
+import { sessionPrice } from "@/lib/market-cap";
 import { PageShare } from "@/components/article/PageShare";
 import { HeroAccent } from "@/components/motion/HeroAccent";
 import { QueryTransition } from "@/components/layout/QueryTransition";
-import { LoadingFallback } from "@/components/ui/LoadingState";
-import { Suspense, type ReactNode } from "react";
+import { Suspense, type CSSProperties, type ReactNode } from "react";
 import { SectionMasthead } from "@/components/motion/SectionMasthead";
 import { MotionExperience, ScrollProgress } from "@/components/motion/PremiumMotion";
 import styles from "@/components/markets/MarketExperience.module.css";
@@ -12,7 +12,7 @@ import boardStyles from "@/components/markets/MarketBoards.module.css";
 import { IndexHeat } from "@/components/markets/IndexHeat";
 import { BreadthPanel } from "@/components/markets/IndexSelection";
 import overview from "@/components/markets/MarketsOverview.module.css";
-import { BoardTableSkeleton } from "@/components/markets/BoardTable";
+import table from "@/components/markets/BoardTable.module.css";
 import { MembersTable } from "@/components/markets/MembersTable";
 import { MoverPanel } from "@/components/markets/MoverPanel";
 import {
@@ -42,11 +42,11 @@ import {
 } from "@/components/ui/primitives";
 import { getStatus, getSymbolNames, liveMarketCap } from "@/lib/data";
 import { getI18n, type Dictionary, type Locale } from "@/lib/i18n";
-import { getChartBarsMulti, getQuotes, getWeeklyChanges } from "@/lib/providers";
+import { getDisplayBarsMulti, getDisplayQuotes, getTableWeek } from "@/lib/providers";
 import { quoteBasis, type MarketStatus } from "@/lib/market-hours";
 import { sessionDomain } from "@/components/today/index-feed";
 import { phaseCaption } from "@/components/today/phase-caption";
-import type { Quote } from "@/lib/providers/types";
+import type { Bar, Quote } from "@/lib/providers/types";
 import { INDEX_STRIP } from "@/db/seed/symbols";
 import {
   cn,
@@ -112,7 +112,7 @@ import {
  * Bu sarmalayıcı bir dönem sağlayıcı sonucundan yalnızca `data` ve
  * `fetchedAt` alıyor, `source` ile `stale` alanlarını düşürüyordu; damga da
  * kaynağı elden "alpaca" diye yazıyordu. Sonuç: Alpaca'ya ulaşılamadığında
- * `getQuotes` son çare olarak `quotes_cache`ten okuyor ve o satırlar saatler
+ * `getDisplayQuotes` son çare olarak `quotes_cache`ten okuyor ve o satırlar saatler
  * — hafta sonuna denk gelirse günler — öncesine ait olabiliyorken ekranda
  * "Alpaca · SIP · 12:40 güncellendi · 15 dk gecikmeli" yazıyordu. Üç bilgi
  * birden yanlıştı: kaynak, gecikme iddiası ve güncellik uyarısının hiç
@@ -132,7 +132,7 @@ async function quotesFor(
   source: string | null;
   stale: boolean;
 }> {
-  const result = await getQuotes(symbols, status);
+  const result = await getDisplayQuotes(symbols, status);
   if (!result.ok) {
     return { quotes: {}, stampAt: null, source: null, stale: false };
   }
@@ -204,7 +204,7 @@ export async function MarketsScreen({
            bekler; sayfa kabuğu onu beklemesin diye kendi Suspense sınırında
            ve yedeği aynı cümlenin sayısız hâli (tek satır, yer değişmez).
            Kotasyon isteği `IndexDetail`inkiyle aynı anahtar: istek içinde
-           tek tur (`getQuotes` → sıralı anahtar). */
+           tek tur (`getDisplayQuotes` → sıralı anahtar). */
         description={index ? (
           <Suspense fallback={indexSummary({ name: index.name, members: active.members.length, breadth: null, locale })}>
             <IndexSummary index={index} members={active.members} locale={locale} />
@@ -254,7 +254,7 @@ export async function MarketsScreen({
 
       <QueryTransition label={t.common.loading}>
       <Suspense
-        key={`detail:${tab}:${sort}:${dir}:${limit}`}
+        key={`detail:${tab}`}
         /* SATIR SAYISI KADAR İSKELET, DÜZ BİR PLAKA DEĞİL.
            Yedek 420 piksellik tek bir gri dikdörtgendi; gerçek tablo 60 satırla
            3300–3600 piksel. Sekme değiştiren okuyucunun altında sayfa 7301
@@ -275,7 +275,6 @@ export async function MarketsScreen({
             selector={<BreadthPanel tab={tab} breadth={null} median={null} phase={null} memberCount={0} loading locale={locale} t={t} />}
             rows={Math.min(active.members.length, limit > PAGE_STEP ? limit : FOLD_ROWS)}
             contribution={tab === "dow"}
-            label={t.common.loading}
           />
         }
       >
@@ -373,13 +372,14 @@ async function IndexCards({
      de gösteriyordu: küçük şirketlerin endeksi "piyasanın nabzı" diyen
      ekranda yoktu. Liste artık alt şeridinki (`INDEX_STRIP`): anahtar aynı
      olduğu için kotasyon isteği şeritle TEK tura iniyor (önce kapak üç
-     sembolle ayrı bir tur atıyordu; `getQuotes` sıralı anahtarla
+     sembolle ayrı bir tur atıyordu; `getDisplayQuotes` sıralı anahtarla
      tekilleştirir). Russell'ın üye listesi sitede yok; kartı bir seçici
      değil, fonun kendi sayfasına giden bağlantı (`HERO_EXTRA`). */
-  const [quotesResult, bars] = await Promise.all([
-    getQuotes([...INDEX_STRIP], status),
-    getChartBarsMulti([...INDEX_STRIP], "1D", status),
-  ]);
+  /* Fiyat ve çizgi aynı anda istenir. Çizginin veri kaynağı gecikirse
+     fiyat, yüzdesi ve seans künyesi yine de ilk pakette okunur. */
+  const quotesRequest = getDisplayQuotes([...INDEX_STRIP], status);
+  const barsRequest = getDisplayBarsMulti([...INDEX_STRIP], "1D", status).catch((): Record<string, Bar[]> => ({}));
+  const quotesResult = await quotesRequest;
 
   /* Kotasyon yoksa da RAY çalışır: seçim veriye bağlı değil (29 Kasım). */
   if (!quotesResult.ok) {
@@ -409,7 +409,7 @@ async function IndexCards({
      sekme (kendi endeks sayfasına gider, seçili olan `aria-current`),
      altında seçili endeksin okuması; Russell 2000 rayın dışında fonun
      sayfasına giden bağlantı. Sekmelerin sırası sabit (`INDEX_TABS`). */
-  const coverEntry = (entry: { key: string; label: string; proxy: string }, href: string): CoverIndex => {
+  const coverEntry = (entry: { key: string; label: string; proxy: string }, href: string, bars: Record<string, Bar[]> | null): CoverIndex => {
     const quote = quotesResult.data[entry.proxy] ?? null;
     /* ÇİZGİ SEANS EKSENİNDE, TABAN ÖNCEKİ KAPANIŞ (14 Ekim). Barlar
        yalnızca değerle eşlenip eksensiz çiziliyordu: %0,05'lik kıpırtı
@@ -423,7 +423,7 @@ async function IndexCards({
        Çizginin ucu, ana sayfadaki kartla aynı işlem ve aynı fiyat. */
     const basis = quoteBasis(quote, status);
     const sparkOk = Boolean(quote) && !quotesResult.stale && basis !== "lastClose";
-    const points = quote && sparkOk
+    const points = quote && sparkOk && bars
       ? indexSessionPoints(
           (bars[entry.proxy] ?? []).map((bar) => ({ time: bar.time, value: bar.close })),
           quote.price, quote.tradedAt, rail.domain,
@@ -440,12 +440,26 @@ async function IndexCards({
       priceNote: labels[quotesResult.stale && basis !== "lastClose" ? "lastPrice" : basis],
     };
   };
-  const tabs = INDEX_TABS.map((entry) => coverEntry(entry, indexTabHref(entry.key, sort, dir)));
-  const extra = HERO_EXTRA.map((entry) => coverEntry(entry, `/hisse/${entry.proxy}`))[0] ?? null;
+  const cover = (bars: Record<string, Bar[]> | null) => (
+    <IndexCover
+      tabs={INDEX_TABS.map((entry) => coverEntry(entry, indexTabHref(entry.key, sort, dir), bars))}
+      activeKey={activeTab}
+      extra={HERO_EXTRA.map((entry) => coverEntry(entry, `/hisse/${entry.proxy}`, bars))[0] ?? null}
+      rail={rail}
+      loadingCharts={bars === null}
+      locale={locale}
+      t={t}
+    />
+  );
+  const canDraw = !quotesResult.stale && INDEX_STRIP.some((symbol) => quoteBasis(quotesResult.data[symbol], status) !== "lastClose");
 
   return (
     <div className={styles.indexOverview}>
-      <IndexCover tabs={tabs} activeKey={activeTab} extra={extra} rail={rail} locale={locale} t={t} />
+      {canDraw ? (
+        <Suspense fallback={cover(null)}>
+          <MarketResult request={barsRequest}>{cover}</MarketResult>
+        </Suspense>
+      ) : cover({})}
       <div className={styles.indexStamp}>
         <div className={styles.indexContext}>
           <span className={styles.sessionBadge} data-phase={phase.kind}>
@@ -543,21 +557,19 @@ async function IndexDetail({
   locale: Locale;
   t: Dictionary;
 }) {
+  /* İsim ve logo sorgusu seans takvimine bağlı değil. */
+  const symbols = members.map((member) => member.symbol);
+  const metaRequest = getSymbolNames(symbols);
   const status = await getStatus();
-  const [{ quotes, stampAt, source, stale }, proxyResult, meta, weekly] = await Promise.all([
-    quotesFor(
-      members.map((m) => m.symbol),
-      status,
-    ),
+  const quotesRequest = quotesFor(symbols, status);
     /* TÜM proxy'ler isteniyor, yalnızca seçili olan değil: aynı liste
        yukarıdaki `IndexCards` içinde de çekiliyor ve iki çağrının argümanı
        birebir aynı olunca istek boyunca tek çalışmaya iniyor
-       (`getQuotes` sıralı anahtarla tekilleştiriyor). Tek sembol sorulunca
+       (`getDisplayQuotes` sıralı anahtarla tekilleştiriyor). Tek sembol sorulunca
        anahtar farklı oluyor ve fazladan bir Alpaca isteği + bir veritabanı
        yazması çıkıyordu. */
     /* 14 Kasım: liste kapakla birlikte `INDEX_STRIP` oldu (dört fon). */
-    getQuotes([...INDEX_STRIP], status),
-    getSymbolNames(members.map((m) => m.symbol)),
+  const proxyRequest = tab === "dow" ? getDisplayQuotes([...INDEX_STRIP], status) : null;
     /* HAFTALIK DEĞİŞİM (10 Kasım, sahibinin isteği: "haftalık değişim de
        koyabiliriz buraya"). Kaynak Şirketler tablosununkiyle AYNI
        (`getWeeklyChanges`: toplu günlük bar isteği, son 5 işlem günü) —
@@ -569,8 +581,11 @@ async function IndexDetail({
        da derinlik değişince adres, dolayısıyla önbellek kaydı değişmez.
        Sağlayıcı düşerse boş sözlük döner; sütun HİÇ basılmaz
        (`MembersTable` → `showWeek`). */
-    getWeeklyChanges(members.map((m) => m.symbol), status),
-  ]);
+  /* Haftalık veri yalnız üye tablosunda kullanılır. Erken başlat,
+     sıralanmış tabloyu kurana kadar bekleme. */
+  const weeklyRequest = getTableWeek(symbols, status, sort === "hafta").catch((): Record<string, number> => ({}));
+  const [{ quotes, stampAt, source, stale }, proxyResult, meta] =
+    await Promise.all([quotesRequest, proxyRequest, metaRequest]);
 
   /* Dow fiyat ağırlıklıdır: Endeks = Σfiyat / bölen. Bölen, elimizdeki
      fiyat toplamı ile endeks seviyesinden türetilir (DIA ≈ Dow/100), böylece
@@ -581,7 +596,7 @@ async function IndexDetail({
      çıkan bölen bugünün katkısını yanlış ölçekliyor. Bölen yoksa katkı
      sütunu hiç basılmıyor — yanlış sayı basmaktansa boş bırakmak doğru. */
   let divisor: number | null = null;
-  if (tab === "dow" && proxyResult.ok && !proxyResult.stale && !stale) {
+  if (tab === "dow" && proxyResult?.ok && !proxyResult.stale && !stale) {
     const proxyQuote = proxyResult.data[proxy];
     const proxyBasis = quoteBasis(proxyQuote, status);
     let sumPrices = 0;
@@ -610,8 +625,8 @@ async function IndexDetail({
           : null,
       // Canlı fiyat × hisse sayısı — gün içinde güncel kalır.
       logoUrl: meta[member.symbol]?.logoUrl ?? null,
-      marketCap: liveMarketCap(meta[member.symbol], quote?.price),
-      week: weekly[member.symbol] ?? null,
+      marketCap: liveMarketCap(meta[member.symbol], sessionPrice(quote, status, stale)),
+      week: null,
     };
   });
 
@@ -681,7 +696,7 @@ async function IndexDetail({
   /* Harita tema haritasının satır tipini okuyor (`themeRow`: seans
      temeli ve işlem günüyle); renk yalnız aynı seansı anlatan kümede
      (`sameSessionMoves`, gerekçe components/markets/HeatScale.tsx). */
-  const heatRows = heatSource.map((row) => themeRow(row.member.symbol, quotes, meta, status));
+  const heatRows = heatSource.map((row) => themeRow(row.member.symbol, quotes, meta, status, stale));
   const heatMoves = sameSessionMoves(heatRows);
   /* MEDYAN HİSSE (18 Ekim). Seçim şeridi seçili fonun fiyatını ve
      yüzdesini İKİNCİ kez yazıyordu — hemen üstündeki kart aynı iki sayıyı
@@ -776,43 +791,58 @@ async function IndexDetail({
         {moveNote && <span className="numeral">{moveNote}</span>}
       </IndexHeat>
 
-      <MembersTable
-        tab={tab}
-        rows={rows.map((row, i) => sameDay[i] || !row.quote
-          ? row
-          : { ...row, quote: { ...row.quote, changePct: null } })}
-        sessionNote={sessionNote}
-        limit={limit}
-        sort={sort}
-        dir={dir}
-        showContribution={divisor !== null}
-        locale={locale}
-        t={t}
-        cards={{ ...cardContext, skip: carded }}
-        basePath={basePath}
-        /* DAMGA PANELİN İÇİNDE (14 Kasım 2026). Tablonun altında, sayfa
-           zemininde tek başına bir satırdı (1440'ta y≈1437, panelden 20
-           piksel kopuk); ekran düzeni 6-7: künye ve damga panelin içinde. */
-        footer={source ? (
-          <DataStamp
-            labels={t.data}
-            source={source}
-            at={stampAt}
-            stale={stale}
+      <Suspense
+        key={`members:${sort}:${dir}:${limit}`}
+        fallback={<MemberRowsSkeleton rows={Math.min(members.length, limit > PAGE_STEP ? limit : FOLD_ROWS)} />}
+      >
+        <MarketResult request={weeklyRequest}>{(weekly) => (
+          <MembersTable
+            tab={tab}
+            rows={rows.map((row, i) => ({
+              ...row,
+              quote: sameDay[i] || !row.quote ? row.quote : { ...row.quote, changePct: null },
+              week: weekly[row.member.symbol] ?? null,
+            }))}
+            sessionNote={sessionNote}
+            limit={limit}
+            sort={sort}
+            dir={dir}
+            showContribution={divisor !== null}
             locale={locale}
-            /* Seans dışında değişim sütunu satır satır farklı bir güne
-               dayanabiliyor; not /sirketler'de vardı, burada yoktu. Seans
-               içinde not yok — orada bütün semboller aynı günü gösteriyor. */
-            note={
-              status.session === "pre-market" || status.session === "after-hours"
-                ? t.data.extendedNote
-                : undefined
-            }
+            t={t}
+            cards={{ ...cardContext, skip: carded }}
+            basePath={basePath}
+            /* DAMGA PANELİN İÇİNDE (14 Kasım 2026). Tablonun altında, sayfa
+               zemininde tek başına bir satırdı (1440'ta y≈1437, panelden 20
+               piksel kopuk); ekran düzeni 6-7: künye ve damga panelin içinde. */
+            footer={source ? (
+              <DataStamp
+                labels={t.data}
+                source={source}
+                at={stampAt}
+                stale={stale}
+                locale={locale}
+                /* Seans dışında değişim sütunu satır satır farklı bir güne
+                   dayanabiliyor; not /sirketler'de vardı, burada yoktu. Seans
+                   içinde not yok — orada bütün semboller aynı günü gösteriyor. */
+                note={
+                  status.session === "pre-market" || status.session === "after-hours"
+                    ? t.data.extendedNote
+                    : undefined
+                }
+              />
+            ) : undefined}
           />
-        ) : undefined}
-      />
+        )}</MarketResult>
+      </Suspense>
     </>
   );
+}
+
+/* Hazır veriyle sunucu bileşenini kur. Önceden başlatılan isteğin
+   beklemesi yalnız kendi Suspense sınırını tutar. */
+async function MarketResult<T>({ request, children }: { request: Promise<T>; children: (value: T) => ReactNode }) {
+  return children(await request);
 }
 
 /**
@@ -829,80 +859,82 @@ async function IndexDetail({
  * düzeni, aynı ızgara. Böylece içerik uzayıp kısaldıkça iskelet de onunla
  * birlikte kayıyor ve elle ayarlanmış piksel sayıları eskimiyor.
  */
-function DetailSkeleton({ selector, rows, contribution, label }: {
+function DetailSkeleton({ selector, rows, contribution }: {
   /** Seçici panel yükleniyor hâliyle: çipler beklerken de basılabilir. */
   selector: ReactNode;
   rows: number;
   contribution: boolean;
-  label: string;
 }) {
   return (
-    <div className={styles.detailSkeleton}>
+    <div className={cn(styles.detailSkeleton, "loading-fallback")} aria-busy="true">
       {/* 28 Kasım: gerçek düzenin aynısı — solda genişlik paneli (seçici
           canlı, ölçer bekliyor), sağda iki karo rayı; altında 30 karolu
           harita ve tablonun açık satırları. */}
       <div className={overview.detail}>
         {selector}
-        <LoadingFallback label={label}>
-          <div className={overview.movers}>
-            {[0, 1].map((panel) => (
-              <div key={panel} className={overview.mover}>
-                <div className={overview.moverHead}><Skeleton className="h-5 w-48" /></div>
-                <ul className={overview.tiles}>
-                  {Array.from({ length: 5 }, (_, i) => (
-                    <li key={i}>
-                      {/* Karo iskeleti gerçek karonun alanlarına oturur (1 Aralık
-                          2026: ≥ 640 yatay karo — logo solda, sembol + ad/katkı
-                          yanında, yüzde ve şerit altta; MarketsOverview.module.css
-                          → "YATAY KARO"). Dow'da adın yerini katkı alır. */}
-                      <div className={overview.tile}>
-                        <Skeleton className={cn(overview.tileLogo, "size-9 rounded-lg")} />
-                        <Skeleton className={cn(overview.tileSymbol, "h-3.5 w-12")} />
-                        <Skeleton className={cn(contribution ? overview.tileNote : overview.tileName, "h-3 w-20")} />
-                        <Skeleton className={cn(overview.tilePct, "h-5 w-16")} />
-                        <Skeleton className={cn(overview.tileLane, "h-[5px] w-full")} />
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-            <div className={overview.moverScale}><Skeleton className="h-3 w-72 max-w-full" /></div>
-          </div>
-        </LoadingFallback>
-      </div>
-      <LoadingFallback label={label}>
-        <div className={styles.detailSkeleton}>
-          <Panel className={styles.breadth}>
-            <div className={styles.breadthOverview}>
-              <div className={styles.heat}>
-                <div className={styles.heatHead}>
-                  <Skeleton className="h-5 w-20" />
-                  <Skeleton className={cn(styles.heatHint, "h-3 w-full max-w-72")} />
-                  <Skeleton className={cn(styles.heatLegend, "h-10")} />
-                </div>
-                <div className={styles.heatGrid}>
-                  {Array.from({ length: HEAT_MAX }, (_, i) => (
-                    <div key={i} className={styles.heatCell} data-heat-level="0">
-                      <Skeleton className="size-[26px] rounded-lg" />
-                      <Skeleton className="h-3 w-7" />
-                      <Skeleton className="h-3 w-8" />
+        <div className={overview.movers} aria-hidden>
+          {[0, 1].map((panel) => (
+            <div key={panel} className={overview.mover}>
+              <div className={overview.moverHead}><Skeleton className="h-5 w-48" /></div>
+              <ul className={overview.tiles}>
+                {Array.from({ length: 5 }, (_, i) => (
+                  <li key={i}>
+                    {/* Karo iskeleti gerçek karonun alanlarına oturur (1 Aralık
+                        2026: ≥ 640 yatay karo — logo solda, sembol + ad/katkı
+                        yanında, yüzde ve şerit altta; MarketsOverview.module.css
+                        → "YATAY KARO"). Dow'da adın yerini katkı alır. */}
+                    <div className={overview.tile}>
+                      <Skeleton className={cn(overview.tileLogo, "size-9 rounded-lg")} />
+                      <Skeleton className={cn(overview.tileSymbol, "h-3.5 w-12")} />
+                      <Skeleton className={cn(contribution ? overview.tileNote : overview.tileName, "h-3 w-20")} />
+                      <Skeleton className={cn(overview.tilePct, "h-5 w-16")} />
+                      <Skeleton className={cn(overview.tileLane, "h-[5px] w-full")} />
                     </div>
-                  ))}
-                </div>
-              </div>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <div className={cn(styles.breadthStamp, styles.stampSkeleton)}>
-              <Skeleton className="h-3 w-80 max-w-full" />
-            </div>
-          </Panel>
-          {/* Satır boyu gerçek tabloyla aynı (pano satırı 62, telefonda 56;
-              ortak parça `BoardTableSkeleton`). 28 Kasım: tablo her
-              genişlikte ilk `FOLD_ROWS` satırla açılıyor; iskelet de o kadar. */}
-          <BoardTableSkeleton rows={rows} />
+          ))}
+          <div className={overview.moverScale}><Skeleton className="h-3 w-72 max-w-full" /></div>
         </div>
-      </LoadingFallback>
+      </div>
+      <Panel className={styles.breadth} aria-hidden>
+        <div className={styles.breadthOverview}>
+          <div className={styles.heat}>
+            <div className={styles.heatHead}>
+              <Skeleton className="h-5 w-20" />
+              <Skeleton className={cn(styles.heatHint, "h-3 w-full max-w-72")} />
+              <Skeleton className={cn(styles.heatLegend, "h-10")} />
+            </div>
+            <div className={styles.heatGrid}>
+              {Array.from({ length: HEAT_MAX }, (_, i) => (
+                <div key={i} className={styles.heatCell} data-heat-level="0" />
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className={cn(styles.breadthStamp, styles.stampSkeleton)}>
+          <Skeleton className="h-3 w-80 max-w-full" />
+        </div>
+      </Panel>
+      {/* Satır boyu gerçek tabloyla aynı (pano satırı 62, telefonda 60;
+          ortak ölçü `BoardTable.module.css`). 28 Kasım: tablo her
+          genişlikte ilk `FOLD_ROWS` satırla açılıyor; iskelet de o kadar. */}
+      <MemberRowsSkeleton rows={rows} />
     </div>
+  );
+}
+
+function MemberRowsSkeleton({ rows }: { rows: number }) {
+  return (
+    <Panel className={cn(table.panel, table.skeleton, "loading-fallback")} aria-busy="true" aria-hidden>
+      <div className={table.skeletonTitle}>
+        <Skeleton className="h-4 w-40" />
+        <Skeleton className="h-3 w-20" />
+      </div>
+      <div className={table.skeletonHead} />
+      <div className={styles.memberWait} style={{ "--rows": rows } as CSSProperties} />
+    </Panel>
   );
 }
 
@@ -911,7 +943,7 @@ function DetailSkeleton({ selector, rows, contribution, label }: {
 /** Piyasa Nabzı iskeleti: başlık + açıklama + kadran dairesi + 5 gösterge. */
 function PulseSkeleton() {
   return (
-    <div className={boardStyles.pulsePanel}>
+    <div className={boardStyles.pulsePanel} aria-hidden>
       <div className="flex min-h-12 items-center justify-between gap-4 px-4 py-3.5 sm:px-5">
         <Skeleton className="h-3 w-32" />
         <Skeleton className="h-2.5 w-24" />
@@ -942,7 +974,7 @@ function PulseSkeleton() {
 /** Sektör/Emtia pano iskeleti: başlık + sütun satırı + N satır + künye. */
 function BoardSkeleton({ rows, groups = 0 }: { rows: number; groups?: number }) {
   return (
-    <div className={boardStyles.board}>
+    <div className={boardStyles.board} aria-hidden>
       <div className="flex min-h-12 items-center justify-between gap-4 px-4 py-3.5 sm:px-5">
         <Skeleton className="h-3 w-40" />
         <Skeleton className="h-2.5 w-16" />

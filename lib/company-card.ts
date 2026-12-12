@@ -6,10 +6,11 @@ import { companySector } from "@/lib/company-sector";
 import { liveMarketCap, type SymbolMeta } from "@/lib/data";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { logoSrc } from "@/lib/logos";
-import { displayBasis, quoteBasis, type MarketStatus } from "@/lib/market-hours";
+import { displayBasis, quoteBasis, isSessionTrade, todayEt, type MarketStatus } from "@/lib/market-hours";
 import type { Quote } from "@/lib/providers/types";
 import { industryLabel } from "@/lib/sectors";
-import { formatMoneyCompact, formatPercent, formatPrice, SIGN_GAP } from "@/lib/utils";
+import { ordinarySharesPerAds } from "@/lib/market-cap";
+import { formatEtDateCompact, formatPercentPlain, formatMoneyCompact, formatPercent, formatPrice, SIGN_GAP } from "@/lib/utils";
 
 /**
  * Şirket kartının kaydı — SUNUCUDA, biçimlenmiş dizelerle.
@@ -55,6 +56,13 @@ function signedMoney(value: number, locale: Locale): string {
   return value > 0 ? `+${SIGN_GAP}${body}` : body;
 }
 
+/** Aynı enstrüman etiketini dizin, hisse başlığı ve balon paylaşır.
+ * ABD fiyatının birimi ADS. Oran fiyatın kendisine uygulanmaz. */
+export function adsUnit(symbol: string, t: Dictionary, locale: Locale) {
+  const ratio = ordinarySharesPerAds(symbol);
+  return ratio === null ? null : t.companyCard.adsUnit.replace("{n}", ratio.toLocaleString(locale));
+}
+
 export function companyCardRecord(
   symbol: string,
   ctx: CompanyCardContext,
@@ -62,9 +70,13 @@ export function companyCardRecord(
 ): CompanyCardRecord {
   const { names, quotes, stale, status, locale, t } = ctx;
   const meta = names[symbol];
-  const quote = quotes?.[symbol];
+  const candidate = quotes?.[symbol];
+  const quote = candidate?.symbol === symbol && Number.isFinite(candidate.price) && candidate.price > 0 ? candidate : null;
+  const inSession = isSessionTrade(quote?.tradedAt, status);
   const card: CompanyCardRecord = { symbol };
 
+  const unit = adsUnit(symbol, t, locale);
+  if (unit) card.unit = unit;
   if (meta?.name) card.name = meta.name;
   /* Depoda logosu olan sembolde adres yazılmıyor: `LogoTile` onu sembolden
      buluyor. Yalnızca uzak adrese düşen sembol adres taşıyor. */
@@ -79,7 +91,7 @@ export function companyCardRecord(
      iki ekranda iki piyasa değeri taşımasın (`/sirketler`, tema ekranı
      aynı fonksiyonu kullanıyor). Yalnızca USD; yabancı para biriminde
      `SymbolMeta.marketCap` zaten null. */
-  const cap = liveMarketCap(meta, quote?.price);
+  const cap = liveMarketCap(meta, inSession && !stale ? quote?.price : null);
   if (cap !== null && cap > 0) card.cap = formatMoneyCompact(cap, locale);
 
   const tone = (changePct: number | null, session: boolean) => {
@@ -92,7 +104,7 @@ export function companyCardRecord(
 
   if (extra.price) {
     const { value, changePct, change, basis, live } = extra.price;
-    if (value !== null) {
+    if (value !== null && Number.isFinite(value) && value > 0) {
       card.price = formatPrice(value, locale, { currency: true });
       if (changePct !== null) card.pct = formatPercent(changePct, locale);
       if (change !== null && change !== undefined) card.amount = signedMoney(change, locale);
@@ -105,8 +117,8 @@ export function companyCardRecord(
        kurulu tek kaynak; yeni bir kural yazılmıyor. */
     const basis = quoteBasis(quote, status);
     card.price = formatPrice(quote.price, locale, { currency: true });
-    if (quote.changePct !== null) card.pct = formatPercent(quote.changePct, locale);
-    if (quote.change !== null) card.amount = signedMoney(quote.change, locale);
+    if (inSession && quote.changePct !== null && Number.isFinite(quote.changePct)) card.pct = formatPercent(quote.changePct, locale);
+    if (inSession && quote.change !== null && Number.isFinite(quote.change)) card.amount = signedMoney(quote.change, locale);
     /* KÜNYE "ŞİMDİ"Yİ DE KANITLIYOR (28 Eylül denetimi): seans kapandıktan
        sonra "Seans İçi" yerine "Seans Kapanışı", yaşlı pakette "Son Fiyat"
        ve yön rengi yok — gerekçe `displayBasis` üzerinde. */
@@ -123,18 +135,26 @@ export function companyCardRecord(
               : shown === "lastPrice"
                 ? t.market.lastPrice
                 : t.companyCard.lastClose;
-    tone(quote.changePct, shown !== "lastClose" && shown !== "lastPrice");
+    if (quote.tradedAt && Number.isFinite(quote.tradedAt.getTime())) {
+      card.date = formatEtDateCompact(todayEt(quote.tradedAt), locale);
+    }
+    if (inSession && quote.prevClose !== null && quote.prevClose > 0 && Number.isFinite(quote.prevClose)) {
+      card.previous = [t.companyCard.previousClose, formatPrice(quote.prevClose, locale, { currency: true })];
+    }
+    tone(quote.changePct, inSession && shown !== "lastClose" && shown !== "lastPrice");
   }
 
   /* Gün aralığı çizgisi — kotasyonun kendi gün barından (açılış öncesinde
      `snapshotToQuote` bu alanları boşaltıyor, yani dünün aralığı bugünün
      fiyatıyla eşleşmez). Fiyat aralığın dışındaysa (seans dışı işlem)
      çizgi basılmıyor: imleç kulvarın dışında bir şey söyleyemez. */
-  if (!extra.price && quote && quote.low !== null && quote.high !== null && quote.high > quote.low) {
+  if (!extra.price && inSession && quote && quote.low !== null && quote.low > 0 && quote.high !== null && Number.isFinite(quote.high) && quote.high > quote.low) {
     const pos = (quote.price - quote.low) / (quote.high - quote.low);
     if (pos >= 0 && pos <= 1) {
       card.range = {
         pos,
+        position: formatPercentPlain(100 * pos, locale, 1),
+        positionLabel: t.companyCard.rangePosition,
         low: formatPrice(quote.low, locale),
         high: formatPrice(quote.high, locale, { currency: true }),
         label: t.companyCard.dayRange,

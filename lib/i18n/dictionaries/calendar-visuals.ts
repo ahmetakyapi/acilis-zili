@@ -39,7 +39,7 @@ export const calendarVisualsTr = {
     /** Hafta gezinmesi (8 Kasım): seçilen haftada kayda değer şirket yok. */
     emptyWeek: "Seçilen haftanın takviminde henüz kayda değer bilanço yok.",
     /** Kayda değer şirketi olmayan haftada tepe cümlesinin devamı. */
-    quietWeek: "Hiçbiri kayda değer büyüklükte değil; günün sayısı o günün tam listesini açar.",
+    quietWeek: "Günü seçerek şirketlerin tam listesine ulaşabilirsin.",
     /** Gün başlığındaki sayının bağlantı etiketi (ekran okuyucu). */
     dayList: "{day} günü açıklayan {count} şirketin listesi",
     /** Hafta adımının ekran okuyucu etiketi. */
@@ -49,10 +49,10 @@ export const calendarVisualsTr = {
     /** Cümle içindeki pencere adları (cümle düzeni). */
     windowBmo: "açılış öncesi",
     windowAmc: "kapanış sonrası",
-    windowOther: "(saati belirsiz)",
+    windowOther: "(diğer saatlerde)",
     /** Katlı "Nasıl Okunur" ayrıntısı (kart turu, 25 Ekim). */
     caption:
-      "Gün başlığındaki kalın şerit o günün bilanço sayısı, haftanın en kalabalık gününe göre; açıklanan günde şeridin yeşil payı beklentiyi aşanlar, kırmızı payı aşamayanlar. Her hücre o gün o pencerede açıklayan kayda değer şirketler, piyasa değeri büyükten küçüğe. Çerçeveli karo, değeri haftanın en büyüğünün dörtte birini geçen şirket. Karonun altındaki dört parçalı şerit son dört çeyrek, eskiden yeniye: dolu yeşil parça EPS beklentisinin aşıldığı, içi boş kırmızı parça aşılmadığı, soluk parça bilinmeyen çeyrek. Logonun köşesindeki işaret bu çeyreğin açıklanan sonucu. Karoya giremeyenlerin en büyüklerinin sembolü hücrede yazılı; +N kartı o günün tam listesini açar.",
+      "Günü seçerek seansları ve şirketleri görebilirsin. Şerit, bilanço sayısını en yoğun günle karşılaştırır. Yeşil, beklentiyi aşanları, kırmızı ise aşamayanları gösterir. Gelir ve hisse başına kâr beklentileri için şirketi seç. Dört parça son dört çeyreği eskiden yeniye sıralar. Logodaki işaret bu çeyreğin sonucudur.",
     howTitle: "Nasıl Okunur",
     /** Tek satırlık künye: kare lejantı. */
     legendBeat: "Aşıldı",
@@ -210,16 +210,16 @@ export const calendarVisualsEn: typeof calendarVisualsTr = {
     leadEarlier: "{count} companies were scheduled to report in the week of {range}",
     leadLater: "{count} reports in the week of {range}",
     emptyWeek: "No notable reports on the selected week's calendar yet.",
-    quietWeek: "None is large enough to be notable; a day's count opens that day's full list.",
+    quietWeek: "Select a day to see the full company list.",
     dayList: "The list of {count} companies reporting on {day}",
     weekNav: "Horizon week",
     peakMany: "; the largest come {day} {window}: {symbols}.",
     peakOne: "; the largest comes {day} {window}: {symbols}.",
     windowBmo: "before the open",
     windowAmc: "after the close",
-    windowOther: "(time not set)",
+    windowOther: "(other times)",
     caption:
-      "The thick bar in each day's header is that day's report count, relative to the week's busiest day; on a day with results, its green share beat estimates and its red share missed. Each cell lists the notable companies reporting in that window that day, largest market cap first. A framed tile is a company worth more than a quarter of the week's largest. The four-part strip under a tile is the last four quarters, oldest first: a solid green segment means EPS beat the estimate, a hollow red one that it missed, a faded one that the quarter is unknown. The badge on the logo's corner is this quarter's reported result. The largest companies without a tile are named in the cell; the +N card opens that day's full list.",
+      "Select a day to see reporting times and companies. Each bar compares the report count with the busiest day. Green shows beats and red shows misses. Select a company for revenue and earnings per share estimates. The four segments show the last four quarters, oldest first. The mark on each logo shows this quarter’s result.",
     howTitle: "How to Read",
     legendBeat: "Beat",
     legendMiss: "Missed",

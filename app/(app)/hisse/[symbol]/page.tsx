@@ -59,7 +59,7 @@ import { StockSummary, metaExtras, summaryFacts } from "./_panels/StockSummary";
 import { StockJsonLd } from "./_panels/StockJsonLd";
 import { EarningsInsight } from "./_panels/StockInsights";
 import { AskMoveSlot } from "./_panels/AskMovePanel";
-import { DekPlaceholder, ValuationDek, contextDek, earningsDek } from "./_panels/ChapterDeks";
+import { ValuationDek, contextDek, earningsDek } from "./_panels/ChapterDeks";
 import { AskStockChip, ClaudeEntryChip } from "@/components/stock/ClaudeEntryChip";
 import { ChipStrip } from "@/components/ui/ChipStrip";
 import depth from "./_panels/depth.module.css";
@@ -628,11 +628,11 @@ export default async function StockPage(
       <section id="stock-fundamentals" className={cn(styles.chapter, styles.fundamentalsChapter)}>
         {/* BAŞLIĞIN ALTINDA VERİ SATIRI (10 Kasım 2026) — üç bölümde de;
             gerekçe ve kaynaklar _panels/ChapterDeks.tsx. Bu satır akışla
-            geliyor, yedeği aynı yükseklikte. */}
+            geliyor. Veri yoksa satır ayrılmıyor. */}
         <ChapterHeading
           title={t.stock.chapterValuation}
           dek={
-            <Suspense fallback={<DekPlaceholder />}>
+            <Suspense fallback={null}>
               <ValuationDek symbol={symbol} locale={locale} t={t} />
             </Suspense>
           }

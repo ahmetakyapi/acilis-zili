@@ -19,7 +19,7 @@ import { getUserSubscriptions, pushPublicKey } from "@/lib/push";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { getStatus, getSymbolNames, getUserWatchlists } from "@/lib/data";
 import { getI18n } from "@/lib/i18n";
-import { getChartBarsMulti, getQuotes } from "@/lib/providers";
+import { getDisplayBarsMulti, getDisplayQuotes } from "@/lib/providers";
 import type { Bar } from "@/lib/providers/types";
 import { feedNotice } from "@/components/stock/quote-session";
 import { watchDistribution, watchReading } from "@/components/watchlist/session";
@@ -66,16 +66,16 @@ export default async function WatchlistPage() {
     ...new Set(lists.flatMap((l) => l.items.map((i) => i.symbol))),
   ];
   /* ALARMLARIN SEMBOLLERİ AYNI İSTEKTE. Alarm favoride olmayan bir hisse
-     için de kurulabiliyor; iki ayrı `getQuotes` iki ayrı anahtar ve iki
+     için de kurulabiliyor; iki ayrı `getDisplayQuotes` iki ayrı anahtar ve iki
      ayrı paket demek — aynı hissenin iki farklı fiyatı yan yana durabilirdi
-     (CLAUDE.md → getQuotes notu). */
+     (CLAUDE.md → getDisplayQuotes notu). */
   const allSymbols = [
     ...new Set([...listSymbols, ...alertData.alerts.map((alert) => alert.symbol)]),
   ];
   const status = await getStatus();
   const [quotesResult, names, fx, dayBars, yearBars] = await Promise.all([
     allSymbols.length > 0
-      ? getQuotes(allSymbols, status)
+      ? getDisplayQuotes(allSymbols, status)
       : Promise.resolve(null),
     getSymbolNames(allSymbols),
     /* LİRA KARŞILIĞI. Takip listesinde adet yok, yani "toplam" bir anlam
@@ -88,8 +88,8 @@ export default async function WatchlistPage() {
        bu sayfa ise dokuz satırda yalnız fiyat ve rozet basıyordu. İki toplu
        istek: günün 5 dakikalık barları (çizgi) ve bir yıllık günlük barlar
        (52 hafta rayı). Yalnız LİSTE sembolleri; alarm sembolü satır değil. */
-    listSymbols.length > 0 ? getChartBarsMulti(listSymbols, "1D", status) : Promise.resolve(NO_BARS),
-    listSymbols.length > 0 ? getChartBarsMulti(listSymbols, "1Y", status) : Promise.resolve(NO_BARS),
+    listSymbols.length > 0 ? getDisplayBarsMulti(listSymbols, "1D", status) : Promise.resolve(NO_BARS),
+    listSymbols.length > 0 ? getDisplayBarsMulti(listSymbols, "1Y", status) : Promise.resolve(NO_BARS),
   ]);
   const usdTry = fx?.ok ? fx.data.buying : null;
 

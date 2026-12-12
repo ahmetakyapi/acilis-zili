@@ -489,9 +489,10 @@ function DaySection({
   const rest = rows.filter(
     (row) => !heroSet.has(row.symbol) && !midSet.has(row.symbol),
   );
-  const bmo = rest.filter((row) => row.hour === "bmo");
-  const amc = rest.filter((row) => row.hour === "amc");
-  const other = rest.filter((row) => row.hour !== "bmo" && row.hour !== "amc");
+  const bmo = rest.filter((row) => laneWindow(row.hour) === "bmo");
+  const dmh = rest.filter((row) => laneWindow(row.hour) === "dmh");
+  const amc = rest.filter((row) => laneWindow(row.hour) === "amc");
+  const other = rest.filter((row) => laneWindow(row.hour) === null);
 
   const badgeOf = (row: EarningsRow) => badges[`${row.symbol}:${row.reportDate}`];
   /* Oy satırı orta kartlarda ALT IZGARANIN BEŞİNCİ SATIRI: satırdaki bir
@@ -536,11 +537,12 @@ function DaySection({
     labels={{ open: t.calendarVisuals.dayList.open, close: t.calendarVisuals.dayList.close }}
     groups={[
       { label: t.earnings.beforeOpen, tone: "pre", list: bmo },
+      { label: t.earnings.duringMarket, tone: "day", list: dmh },
       { label: t.earnings.afterClose, tone: "post", list: amc },
       { label: t.earnings.timeUnknown, tone: "neutral", list: other },
     ].map((group) => ({
       label: group.label,
-      tone: group.tone as "pre" | "post" | "neutral",
+      tone: group.tone as "pre" | "day" | "post" | "neutral",
       symbols: [...group.list].sort(byCapDesc).map((row) => ({
         symbol: row.symbol,
         watched: watchSet.has(row.symbol),

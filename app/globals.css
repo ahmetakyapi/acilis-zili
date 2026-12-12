@@ -1428,8 +1428,8 @@
    aynı, yalnızca boşluk yok. */
 @keyframes page-enter {
   from {
-    opacity: 0.35;
-    transform: translate3d(0, 8px, 0);
+    opacity: 0.82;
+    transform: translate3d(0, 4px, 0);
   }
   to {
     opacity: 1;
@@ -1448,11 +1448,11 @@
    Kök tek bir sarmalsa (okuma sayfaları) kademe o sarmalın kendisinde
    kalır, yani eski tek blok girişinin aynısı. */
 .page-enter > * > * {
-  animation: page-enter 0.36s var(--ease-brand) backwards;
+  animation: page-enter 280ms var(--ease-brand) backwards;
 }
-.page-enter > * > :nth-child(2) { animation-delay: 45ms; }
-.page-enter > * > :nth-child(3) { animation-delay: 90ms; }
-.page-enter > * > :nth-child(n + 4) { animation-delay: 135ms; }
+.page-enter > * > :nth-child(2) { animation-delay: 24ms; }
+.page-enter > * > :nth-child(3) { animation-delay: 48ms; }
+.page-enter > * > :nth-child(n + 4) { animation-delay: 72ms; }
 
 /* GERİ ÇEKİLME (9 Ekim) — gezinme sürerken ESKİ sayfa söner; işaret
    RouteProgress'te. Yalnızca opaklık: `transform` ya da `filter` sayfanın
@@ -1464,8 +1464,8 @@
    sayfa okunur kalıyor (okuyucu fikrini değiştirip başka bir bağlantıya
    basabilir), yalnızca "geride" duruyor. */
 .page-enter[data-leaving] {
-  opacity: 0.5;
-  transition: opacity 280ms var(--ease-brand) 120ms;
+  opacity: 0.78;
+  transition: opacity 200ms var(--ease-brand) 120ms;
 }
 
 /* --------------------------------------------------------------------------
@@ -1535,7 +1535,16 @@ html.theme-switching::view-transition-new(root) {
    durum çubuğunun arkasında kalır, hiç görünmezdi. z-index başlığın (30) ve
    arama paletinin üstünde: gezinme her şeyin önünde olan bir olay.
    -------------------------------------------------------------------------- */
-.route-progress {
+/* 13 Aralık. Rota beklerken ve akış sınırları çözülürken tek bir
+   şerit. Kök :has() kullanmıyoruz. Yalnız bu kardeşin görünürlüğü
+   değişir ve yeni rota devraldığında ikinci şerit çıkmaz. */
+.stream-progress { display:none; }
+.stream-progress:not(.route-progress ~ *):has(~ main :is(.loading-fallback,.loading-surface)) {
+  display:block;
+  animation:stream-arrival 200ms var(--ease-brand) 160ms backwards;
+}
+@keyframes stream-arrival { from { opacity:0; } }
+.route-progress, .stream-progress {
   position: fixed;
   top: env(safe-area-inset-top);
   left: 0;
@@ -1547,7 +1556,7 @@ html.theme-switching::view-transition-new(root) {
   background: var(--primary-wash);
 }
 
-.route-progress::after {
+.route-progress::after, .stream-progress::after {
   content: "";
   position: absolute;
   top: 0;
@@ -1561,7 +1570,7 @@ html.theme-switching::view-transition-new(root) {
     var(--primary),
     transparent
   );
-  animation: route-progress 0.9s var(--ease-brand) infinite;
+  animation: route-progress 1.25s var(--ease-loop) infinite;
 }
 
 @keyframes route-progress {
@@ -1735,20 +1744,8 @@ html.theme-switching::view-transition-new(root) {
   contain: paint;
 }
 
-.skeleton::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, transparent 0%, var(--skeleton-hi) 50%, transparent 100%);
-  translate: -100% 0;
-  animation: skeleton 1.4s var(--ease-loop) infinite;
-}
-
-@keyframes skeleton {
-  to {
-    translate: 100% 0;
-  }
-}
+/* Statik yer tutucu. Eskiden her kutu sonsuz bir animasyon ve
+   ayrı bileşim katmanı taşıyordu. Hareket yalnız ortak şeritte. */
 
 /* --------------------------------------------------------------------------
    Scrollbar
@@ -2606,18 +2603,13 @@ html[data-privacy][lang="en"] [data-money]::after { content:"\2022\2022\2022\202
    Only the result region is masked; navigation and filter controls stay put. */
 .query-transition { position:relative; min-width:0; }
 .query-content,.loading-fallback-content { display:flex; flex-direction:column; gap:20px; min-width:0; }
-.query-transition[data-pending] > .query-content { visibility:hidden; }
+.query-transition[data-pending] > .query-content { opacity:.55; transition:opacity 160ms var(--ease-brand); }
 .loading-surface { position:absolute; inset:0; overflow:clip; border:1px solid var(--line); border-radius:14px; background:var(--surface-solid); }
 .loading-surface-lines { position:absolute; inset:18px; background:repeating-linear-gradient(to bottom,var(--surface-sunken) 0 12px,transparent 12px 28px,var(--primary-tint) 28px 35px,transparent 35px 64px); mask-image:linear-gradient(to right,black 0 38%,transparent 38% 44%,black 44% 68%,transparent 68% 80%,black 80%); }
-.loading-surface-lines::after { content:""; position:absolute; inset:0; background:linear-gradient(100deg,transparent 25%,var(--premium-highlight) 48%,transparent 70%); animation:loading-region-shimmer 1.8s var(--ease-loop) infinite; }
-.loading-surface-status { position:sticky; top:calc(var(--app-bar-h) + 100px); display:flex; justify-content:center; width:100%; padding:24px 0; }
 .loading-mark-compact { width:fit-content; padding:14px 20px; gap:9px; border-radius:14px; box-shadow:var(--premium-shadow); animation:none; }
 .loading-mark-compact .route-loader-mark { width:50px; height:50px; }
 .loading-mark-compact .route-loader-label { font-size:13px; }
 .loading-fallback { position:relative; min-width:0; }
-.loading-fallback-status { position:absolute; inset:0; display:flex; justify-content:center; align-items:flex-start; padding-top:24px; pointer-events:none; }
-.loading-fallback-status > div { position:sticky; top:calc(var(--app-bar-h) + 100px); }
-@keyframes loading-region-shimmer { from { transform:translateX(-100%); } to { transform:translateX(100%); } }
 @media(prefers-reduced-motion:reduce) { .loading-surface-lines::after { animation:none; } }
 
 /* Shared opening rhythm. The audit found directory title tops from 101px
@@ -2992,40 +2984,25 @@ html[data-scroll-behavior="smooth"] { scroll-behavior: smooth; }
 /* --------------------------------------------------------------------------
    Mürekkep açılışı — oturumun ilk yüklemesi (components/ink/InkSplash.tsx)
    -------------------------------------------------------------------------- */
-.ink-splash-layer { display: none; }
-html.ink-splash .ink-splash-layer {
-  position: fixed; inset: 0; z-index: 100;
-  display: grid; place-content: center; justify-items: center; gap: 2px;
-  background: var(--page-bg);
-  /* Emniyet YALNIZCA hidrasyon hiç gelmezse: 2,6 saniyede katman kalkıyor.
-     Hidrasyon geldiyse kararı React veriyor — oynayacaksa `ink-splash-live`
-     emniyeti kapatıyor (sahneyi ortasından kesmesin), oynamayacaksa sınıfı
-     zaten kaldırıyor. Eski 3,8 saniyelik emniyet JavaScript'siz okuyucuyu
-     boş bir zeminde bir saniye fazla bekletiyordu. */
-  animation: ink-splash-safety 0.4s var(--ease-brand-in) var(--ink-safety, 2.6s) both;
+/* Eski güvenlik süresi 2,6 sn, kapanış tavanı 3 sn idi. Hidrasyon
+   gecikse bile artık okuyucunun önünde perde yok. Logonun kilitli
+   genişliğinde zikzak yapmadan tek vuruş ve sesin iki kısa halkası. */
+@media (prefers-reduced-motion:no-preference) {
+  html.ink-splash:not([data-navigating]) .masthead-brand > span:first-child svg {
+    animation:bell-arrival 960ms var(--ease-brand);
+  }
+  html.ink-splash .masthead-brand > span:first-child::before { animation:masthead-ring 980ms var(--ease-brand) 110ms; }
+  html.ink-splash .masthead-brand > span:first-child::after { animation:masthead-ring 1040ms var(--ease-brand) 330ms; }
+  html.ink-splash .masthead-brand > :last-child { animation:word-arrival 480ms var(--ease-brand); }
 }
-/* Sahne oynuyor: kapanışın saati React'te (InkSplash). */
-html.ink-splash-live .ink-splash-layer { animation: none; }
-/* Sayfa kilitlenmiyor, bilinçli: kilit `html` sınıfına bağlı olurdu ve
-   hidrasyon hiç gelmezse sınıf da kalkmazdı. Emniyet katmanı 4 saniyede
-   gizliyor ama kaydırma kilidi sayfada ömür boyu kalırdı. Katman zaten tam
-   ekran ve tekerlekle kapanıyor. */
-html.ink-splash-out .ink-splash-layer {
-  animation: ink-splash-out 0.24s var(--ease-brand-in) both; /* InkSplash → CLOSE_MS */
+@keyframes bell-arrival {
+  from { transform:rotate(-14deg) scale(.88); }
+  26% { transform:rotate(12deg) scale(1.04); }
+  52% { transform:rotate(-6deg); }
+  75% { transform:rotate(3deg); }
+  to { transform:none; }
 }
-.ink-splash-canvas { width: min(78vw, 340px); aspect-ratio: 320 / 230; }
-.ink-splash-name {
-  margin-top: -14px;
-  font-size: 15px; font-weight: 650; letter-spacing: 0.01em;
-  color: var(--text-strong);
-  /* Gecikme sahnenin hızıyla ölçekleniyor: değeri katmana React yazıyor
-     (`--ink-name-delay`), yoksa sahnenin kendi hızındaki an. */
-  animation: ink-splash-name 0.5s var(--ease-brand) var(--ink-name-delay, 1.75s) both;
-}
-/* Bulanıklık yok (10 Ekim): ekosistemin "blur yok" kuralı açılışta da geçerli. */
-@keyframes ink-splash-name { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-@keyframes ink-splash-out { to { opacity: 0; transform: scale(1.015); visibility: hidden; } }
-@keyframes ink-splash-safety { to { opacity: 0; visibility: hidden; } }
+@keyframes word-arrival { from { opacity:.65; transform:translateX(-4px); } }
 
 /* Çip şeridinin yön düğmeleri (components/ui/ChipStrip.tsx). Kenarın
    ortasında, şeridin yüzeyinde yuvarlak bir düğme; beliriş kısa bir

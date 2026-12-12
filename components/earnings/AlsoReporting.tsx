@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
-import { CaretDown, Clock, MoonStars, SunHorizon } from "@phosphor-icons/react/dist/ssr";
+import { CaretDown, Clock, MoonStars, Sun, SunHorizon } from "@phosphor-icons/react/dist/ssr";
 import { LogoTile } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils";
 import { earningsHref } from "@/lib/earnings-company";
@@ -67,12 +67,12 @@ import styles from "./AlsoReporting.module.css";
 
 /** Kapalıyken pencere başına basılan en çok çip. */
 const PREVIEW = 3;
-const WINDOW_ICON = { pre: SunHorizon, post: MoonStars, neutral: Clock } as const;
+const WINDOW_ICON = { pre: SunHorizon, day: Sun, post: MoonStars, neutral: Clock } as const;
 
 
 type ReportingGroup = {
   label: string;
-  tone: "pre" | "post" | "neutral";
+  tone: keyof typeof WINDOW_ICON;
   /** Sembol, takip bayrağı ve (varsa) depodaki logo — çipin ihtiyacı olan her şey. */
   symbols: { symbol: string; watched: boolean; logo?: string | null }[];
 };

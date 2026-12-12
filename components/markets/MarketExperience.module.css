@@ -2,6 +2,9 @@
    2761px at 390px. The header now shares space with three equal index cards. */
 .page { display:flex; flex-direction:column; gap:var(--page-section-gap); min-width:0; }
 .page :global(.panel) { animation:none; }
+/* İlk pakette onlarca ayrı parıltı katmanı gerekmiyor. Yer tutucular
+   sabit kalır, hareket yalnız gerçek verinin çizgisinde. */
+.page :global(.skeleton)::after { content:none; animation:none; }
 /* KAPAK ÜÇ ALAN (23 Eylül). Üstte solda başlık, sağda endeks kartları;
    dipte iki kolonu kaplayan faiz ve oynaklık şeridi (MarketPulse). Sol
    kolon kartlardan uzun kalırsa (dar kapakta açıklama üç satıra kırılınca)
@@ -221,6 +224,17 @@
 
 /* Yükleme kabuğu da gerçek harita ve beşli özetlerle aynı ızgarayı kullanır. */
 .detailSkeleton { display:flex; flex-direction:column; gap:20px; min-width:0; }
+/* BoardTable.module.css ile aynı --row-h. İster 10 ister 499 satır
+   açılsın, görünmeyen satırlar için DOM üretmeden tam boyu ayır. */
+.memberWait {
+  height:calc(var(--rows) * var(--row-h));
+  background:
+    linear-gradient(var(--line-soft) 1px, transparent 1px) 0 0 / 100% var(--row-h),
+    radial-gradient(circle, var(--skeleton-lo) 0 14px, transparent 15px) 16px 0 / 32px var(--row-h) repeat-y,
+    linear-gradient(transparent 40%,var(--skeleton-lo) 40% 60%,transparent 60%) 62px 0 / 25% var(--row-h) repeat-y,
+    linear-gradient(transparent 40%,var(--skeleton-lo) 40% 60%,transparent 60%) right 16px top / 19% var(--row-h) repeat-y;
+}
+.detailSkeleton .heatCell { pointer-events:none; }
 .stampSkeleton { min-height:34px; }
 @media(max-width:767px) {
  .detailSkeleton .heatHint { min-height:36px; }

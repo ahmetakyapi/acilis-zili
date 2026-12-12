@@ -1,0 +1,72 @@
+/* Her hissenin kendi aralığında sıfır ortada. Üç sayı yan yana
+   sıkışırsa tutar adla aynı satıra çıkar, çizim genişler. */
+.comparison { container:comparison / inline-size; min-width:0; display:grid; gap:5px; }
+.noZone { color:var(--text-body); background:var(--surface-sunken); }
+.title { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.title > span, .empty { font-size:var(--text-small); font-weight:600; line-height:1.35; color:var(--text-muted); }
+.units {
+  display:flex; flex:none; position:relative; z-index:2;
+  margin:0; border:0; padding:3px; border-radius:999px; background:var(--surface-sunken);
+}
+.units label { position:relative; cursor:pointer; }
+.units span { display:grid; place-items:center; width:42px; height:30px; border-radius:999px; color:var(--text-body); font-size:var(--text-small); font-weight:600; }
+.units input { position:absolute; inset:0; width:100%; height:100%; appearance:none; cursor:pointer; opacity:0; }
+.units input:focus-visible + span { outline:2px solid var(--line-focus); outline-offset:1px; }
+.units input:checked + span { background:var(--premium-surface); color:var(--primary-ink); box-shadow:inset 0 0 0 1px var(--primary-faint); }
+.delta [data-unit="usd"], .comparison:has(input[value="usd"]:checked) .delta [data-unit="percent"] { display:none; }
+.comparison:has(input[value="usd"]:checked) .delta [data-unit="usd"] { display:inline; }
+
+.rows { display:grid; margin:0; gap:5px; }
+.row {
+  display:grid; min-width:0; align-items:center; align-content:center; min-height:48px;
+  grid-template-columns:minmax(0,1.15fr) minmax(76px,1fr) 5.8rem;
+  grid-template-areas:"name plot delta" "amount plot delta"; gap:2px 12px;
+}
+.row dt { grid-area:name; color:var(--text-muted); font-size:var(--text-tiny); line-height:1.35; font-weight:600; }
+.row dd { margin:0; }
+.values { display:contents; }
+.amount { grid-area:amount; display:flex; flex-wrap:wrap; gap:0 4px; min-width:0; }
+.amount b, .delta b { font-size:var(--text-small); font-weight:600; line-height:1.35; color:var(--text-strong); white-space:nowrap; }
+.delta { grid-area:delta; text-align:right; }
+.delta b { font-size:var(--text-base); font-weight:700; letter-spacing:-.015em; }
+.plot { grid-area:plot; --lane-tone:var(--line); --bar-tone:var(--primary); --bar-h:9px; }
+.row[data-kind="stop"] .plot, .row[data-kind="support"][data-state="beyond"] .plot { --bar-tone:var(--down); }
+.row[data-kind="target"]:not([data-state="beyond"]) .plot { --bar-tone:var(--up); }
+.row[data-kind="zone"] .plot { --bar-tone:var(--brass); }
+.zero { position:absolute; left:50%; top:50%; translate:-50% -50%; width:2px; height:17px; border-radius:999px; background:var(--text-strong); }
+.zero[data-at-price] { width:10px; height:10px; }
+@container comparison (max-width:355px) {
+  .row { grid-template-columns:minmax(0,1fr) 38px 5.8rem; grid-template-areas:"name amount amount" "plot plot delta"; gap:5px 8px; padding-block:3px; }
+  .amount { justify-content:flex-end; }
+  .row[data-kind="zone"] .amount { max-width:100%; }
+  .row .plot { width:100%; }
+}
+@media (pointer:coarse) {
+  .units span { width:44px; height:38px; }
+  .units input { inset-block:-3px; height:44px; }
+}
+
+/* Kartın kaplama bağlantısının üzerinde yalnız birim seçimi ve açık
+   ayrıntı etkileşime girer. Cümle kesilmez, ilk bakışa yük olmaz. */
+.details { position:relative; z-index:2; border-top:1px solid var(--line-soft); }
+.details summary {
+  display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:44px;
+  font-size:var(--text-small); font-weight:600; color:var(--primary-ink); cursor:pointer; list-style:none;
+}
+.details summary::-webkit-details-marker { display:none; }
+.details[open] summary svg { transform:rotate(180deg); }
+.details p { font-size:var(--text-base); color:var(--text-body); line-height:1.55; text-wrap:pretty; overflow-wrap:anywhere; }
+.details p + p { margin-top:8px; font-size:var(--text-small); color:var(--text-muted); }
+.details a { display:inline-flex; align-items:center; gap:6px; min-height:44px; color:var(--primary-ink); font-size:var(--text-small); font-weight:600; }
+@media (hover:hover) {
+  .details summary:hover, .details a:hover { color:var(--primary-hover); }
+  .units input:not(:checked):hover + span { background:var(--primary-tint); }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .units span { transition:background-color 180ms var(--ease-brand), color 180ms var(--ease-brand); }
+  .details summary svg, .details a svg { transition:transform var(--mark) var(--ease-brand); }
+  .details a:hover svg { transform:translate(2px,-2px); }
+}
+@media (forced-colors:active) {
+  .units input:checked + span { outline:2px solid Highlight; outline-offset:-2px; }
+}

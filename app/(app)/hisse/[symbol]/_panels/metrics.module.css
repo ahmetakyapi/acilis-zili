@@ -26,7 +26,7 @@
   .heroes:not([data-n="1"]) { grid-template-columns:repeat(var(--hero-n, 3), minmax(0,1fr)); }
   .heroes[data-n="2"] { --hero-n:2; }
   .heroes[data-n="4"] { --hero-n:4; }
-  .heroes:not([data-n="1"]) > .hero { grid-template-columns:minmax(0,1fr); grid-template-rows:none; align-content:center; align-items:start; padding:14px 14px 12px; }
+  .heroes:not([data-n="1"]) > .hero { grid-template-columns:minmax(0,1fr); grid-template-rows:none; align-content:start; align-items:start; padding:14px 14px 12px; }
   .heroes:not([data-n="1"]) > .hero:first-child { padding-left:0; }
   .heroes:not([data-n="1"]) > .hero:last-child { padding-right:0; }
   .heroes:not([data-n="1"]) > .hero + .hero { border-top:0; border-left:1px solid var(--line-soft); }

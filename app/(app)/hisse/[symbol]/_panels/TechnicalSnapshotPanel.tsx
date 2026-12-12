@@ -1,7 +1,7 @@
 import { DataError, DataStamp, Panel, PanelHeader } from "@/components/ui/primitives";
 import { getStatus } from "@/lib/data";
 import type { Dictionary, Locale } from "@/lib/i18n";
-import { getChartBars, getQuote } from "@/lib/providers";
+import { getDisplayBars, getDisplayQuote } from "@/lib/providers";
 import { computeSnapshot, sessionQuote } from "@/lib/technical";
 import {
   cn,
@@ -29,7 +29,7 @@ const SHORT_MA = 20;
  * pivotlar son TAMAMLANMIŞ seanstan. Listedeki on beş hisse zaten günlük
  * yazılı analizini (`StockTechnicalCard`) taşıyor; burası YORUMSUZ: ne
  * "aşırı alım" ne "al" — yalnızca sayılar ve ölçeğin işaretleri. Barlar
- * Hareketli Ortalamalar paneliyle aynı istek (`getChartBars` "1Y"), yeni
+ * Hareketli Ortalamalar paneliyle aynı istek (`getDisplayBars` "1Y"), yeni
  * sağlayıcı turu yok.
  *
  * BAYAT KOTASYON: fiyat yalnızca taze kotasyondan; önbellekten gelmişse
@@ -39,7 +39,7 @@ export async function TechnicalSnapshotPanel({ symbol, locale, t }: { symbol: st
   const d = t.stockDepth;
   const tt = t.technical;
   const status = await getStatus();
-  const [bars, quote] = await Promise.all([getChartBars(symbol, "1Y", status), getQuote(symbol, status)]);
+  const [bars, quote] = await Promise.all([getDisplayBars(symbol, "1Y", status), getDisplayQuote(symbol, status)]);
   if (!bars.ok || bars.data.length === 0) {
     return (
       <Panel className={styles.panel}>

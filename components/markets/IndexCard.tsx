@@ -108,8 +108,9 @@ const MINI_SPARK = { width: 120, height: 36, strokeWidth: 2 } as const;
  * uydurma eğri yok. Dolgu yok: 30 piksellik kapta alan rengi çizgiyi
  * boğuyordu; yalnız çizgi ve son nokta.
  */
-function miniSpark(entry: CoverIndex, rail: Rail, locale: Locale): ReactNode {
+function miniSpark(entry: CoverIndex, rail: Rail, locale: Locale, loading = false): ReactNode {
   const { quote, points, sparkOk, label, proxy } = entry;
+  if (loading && sparkOk) return <Skeleton className="h-full w-full rounded-md" />;
   if (!quote || !sparkOk || points.length < 2) return undefined;
   return (
     <Sparkline
@@ -146,6 +147,7 @@ export function IndexCover({
   extra,
   rail,
   unavailable = false,
+  loadingCharts = false,
   locale,
   t,
 }: {
@@ -156,6 +158,7 @@ export function IndexCover({
   rail: Rail;
   /** Kotasyon paketi hiç gelmedi: ray yine çalışır, gövde boş durum. */
   unavailable?: boolean;
+  loadingCharts?: boolean;
   locale: Locale;
   t: Dictionary;
 }) {
@@ -166,19 +169,19 @@ export function IndexCover({
     href: tab.href,
     proxy: tab.proxy,
     figure: unavailable ? undefined : switchFigure(tab, locale),
-    spark: unavailable ? undefined : miniSpark(tab, rail, locale),
+    spark: unavailable ? undefined : miniSpark(tab, rail, locale, loadingCharts),
   }));
   return (
     <Panel className={c.cover}>
       <div className={c.coverRail}>
         <IndexSwitch items={items} active={activeKey} label={t.markets.indexSelect} />
       </div>
-      {extra && !unavailable && <FundLink entry={extra} rail={rail} locale={locale} t={t} />}
+      {extra && !unavailable && <FundLink entry={extra} rail={rail} locale={locale} t={t} loading={loadingCharts} />}
       <div className={c.coverBody}>
         {unavailable ? (
           <EmptyState title={t.common.noData} hint={t.common.noDataHint} scene="chart" />
         ) : (
-          <HeroReading entry={hero} rail={rail} locale={locale} t={t} />
+          <HeroReading entry={hero} rail={rail} locale={locale} t={t} loading={loadingCharts && hero.sparkOk} />
         )}
       </div>
     </Panel>
@@ -190,8 +193,8 @@ export function IndexCover({
    mini eğri) — dördüncü endeks aynı dille okunur; ayrımı seçim imi yerine
    oklu başlık ve rayın dışındaki kenarlıklı yüzey yapar ("başka sayfaya
    gider"). */
-function FundLink({ entry, rail, locale, t }: { entry: CoverIndex; rail: Rail; locale: Locale; t: Dictionary }) {
-  const spark = miniSpark(entry, rail, locale);
+function FundLink({ entry, rail, locale, t, loading }: { entry: CoverIndex; rail: Rail; locale: Locale; t: Dictionary; loading: boolean }) {
+  const spark = miniSpark(entry, rail, locale, loading);
   return (
     <Link
       href={entry.href}
@@ -211,7 +214,7 @@ function FundLink({ entry, rail, locale, t }: { entry: CoverIndex; rail: Rail; l
   );
 }
 
-function HeroReading({ entry, rail, locale, t }: { entry: CoverIndex; rail: Rail; locale: Locale; t: Dictionary }) {
+function HeroReading({ entry, rail, locale, t, loading }: { entry: CoverIndex; rail: Rail; locale: Locale; t: Dictionary; loading: boolean }) {
   const { quote, points, sparkOk, label, proxy } = entry;
   const spark = HERO_SPARK;
   const tone = directionOf(quote?.changePct);
@@ -305,7 +308,7 @@ function HeroReading({ entry, rail, locale, t }: { entry: CoverIndex; rail: Rail
   const closePos = range && quote!.prevClose !== null ? at(quote!.prevClose) : null;
 
   return (
-    <div className={c.hero} data-chart={drawSpark || undefined}>
+    <div className={c.hero} data-chart={loading || drawSpark || undefined} data-pending={loading || undefined}>
       <div className={c.reading}>
         {/* FON SAYFASI ADIYLA (29 Kasım): kahraman bütünüyle bağlantıydı ve
             yalnız küçük bir okla fonun sayfasına gittiğini söylüyordu; seçici
@@ -359,6 +362,7 @@ function HeroReading({ entry, rail, locale, t }: { entry: CoverIndex; rail: Rail
         )}
       </div>
 
+      {loading && <div className={cn(c.chartCol, "skeleton")} aria-hidden />}
       {drawSpark && (
         <div className={c.chartCol}>
           <div className={cn(styles.chart, c.chart)}>

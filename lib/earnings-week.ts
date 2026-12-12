@@ -140,8 +140,8 @@ export type WeekCandidate = {
 };
 
 export function laneOf(hour: string | null | undefined): WeekLane {
-  if (hour === "bmo") return "bmo";
-  if (hour === "amc") return "amc";
+  const key = hour?.trim().toLowerCase();
+  if (key === "bmo" || key === "amc") return key;
   return "other";
 }
 

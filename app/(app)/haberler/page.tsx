@@ -28,7 +28,7 @@ import { getStatus } from "@/lib/data";
 import { groupByHour, newsPulse, pulseScope } from "@/lib/feed-visuals";
 import type { Locale } from "@/lib/i18n/config";
 import { isSessionTrade } from "@/lib/market-hours";
-import { getQuotes } from "@/lib/providers";
+import { getDisplayQuotes } from "@/lib/providers";
 import { displayZone, formatInZone, zoneTag } from "@/lib/session-clock";
 
 import { pageMetadata } from "@/lib/page-meta";
@@ -217,7 +217,7 @@ async function NewsList({ symbolFilter, briefing }: { symbolFilter: string | nul
   );
   const pulse = newsPulse(items.map((item) => ({ publishedAt: item.publishedAt, mentions: mentions.get(item.id) ?? [] })));
   const quoted = [...new Set([...mentions.values()].flatMap((list) => list.slice(0, 4)))];
-  const quotes = quoted.length ? await getQuotes(quoted, status).catch(() => null) : null;
+  const quotes = quoted.length ? await getDisplayQuotes(quoted, status).catch(() => null) : null;
   const dayChange: Record<string, number> = {};
   if (quotes?.ok && !quotes.stale) {
     for (const [symbol, quote] of Object.entries(quotes.data)) {

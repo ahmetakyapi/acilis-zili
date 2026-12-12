@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
+import { ArrowUpRight, CaretDown } from "@phosphor-icons/react/dist/ssr";
 import { VerdictPill } from "@/components/ui/VerdictPill";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { LogoTile } from "@/components/ui/primitives";
@@ -7,6 +7,7 @@ import type { Dictionary, Locale } from "@/lib/i18n";
 import type { Quote } from "@/lib/providers/types";
 import type { TechnicalAnalysisRow } from "@/lib/schema";
 import {
+  openPlan,
   planPosition,
   slotLabel,
   stanceChangeLabel,
@@ -21,8 +22,9 @@ import {
   formatPrice,
 } from "@/lib/utils";
 import { changeToneClass, planPositionLabel } from "./card-text";
-import { OpenRange, openRangeOf } from "./OpenRange";
-import { PlanRail } from "./PlanRail";
+import { openWatchText } from "./open-plan";
+import { PlanComparison } from "./PlanComparison";
+import comparison from "./PlanComparison.module.css";
 import styles from "./TechnicalDirectory.module.css";
 import parts from "./TechnicalParts.module.css";
 
@@ -82,15 +84,7 @@ export function TechnicalCard({
   const changePct = quote ? quote.changePct : snapshot.changePct;
   const position = planPosition(price, row.entryLow, row.entryHigh, row.stop);
   const headingId = `technical-${row.symbol}`;
-  const levelProps = {
-    entryLow: row.entryLow,
-    entryHigh: row.entryHigh,
-    stop: row.stop,
-    targets: row.targets,
-    supports: row.supports,
-    resistances: row.resistances,
-  };
-  const openRange = openRangeOf(verdict, price, levelProps);
+  const open = openPlan(verdict, price, row);
   /* Cümle analiz anında yazıldı, fiyat canlı. Fark anlamlıysa raya bir
      halka ve cümlenin künyesine o anın fiyatı giriyor (bkz. `LevelTrack`). */
   const snapshotPrice =
@@ -196,6 +190,11 @@ export function TechnicalCard({
             {planPositionLabel(position, locale, t)}
           </span>
         )}
+        {!position && open && (
+          <span className={cn(parts.plan, comparison.noZone)}>
+            {open.verdict === "hold" ? t.technical.openPlan.noZoneTitle : t.technical.openPlan.noBuy}
+          </span>
+        )}
         </div>
       </div>
 
@@ -206,20 +205,17 @@ export function TechnicalCard({
           Artık durumun adı, destek—fiyat—direnç ekseni ve tek koşul cümlesi
           (gerekçe `OpenRange`). Fiyat yoksa ya da seviye hiç verilmediyse
           eski şerit kalıyor. SAT ve bölgeli kartlar değişmedi. */}
-      <div className={styles.cardPlan} data-verdict={verdict} data-open-range={openRange ? true : undefined}>
-        {openRange ? (
-          <OpenRange {...openRange} locale={locale} t={t} />
-        ) : (
-          <>
+      <div className={styles.cardPlan} data-verdict={verdict}>
             {/* 14 Kasım 2026: üç satırlık plan şeridi (`PlanStrip`: Nereden
                 Alınır / Nerede Satılır / Nerede Vazgeçilir) karttan kalktı;
                 ray planın tek çizimi (23 Eylül kaydı `PlanRail`de) ve aynı
                 seviyeleri fiyat ekseninde taşıyor. Sayıların tamamı detay
                 sayfasının plan panelinde. Gerekçe aşağıda, ölçü şeridinin
                 kaydında. */}
-            <PlanRail verdict={verdict} price={price} snapshotPrice={snapshotPrice} {...levelProps} locale={locale} t={t} />
-          </>
-        )}
+        {/* 13 Aralık: Dar bir eksende etiketleri üst üste yığmak yerine
+            en yakın seviyelerin uzaklıklarını aynı merkezden karşılaştır.
+            Fiyat ve seviye ayrımı korunur. TUT için koşul ayrıntıda. */}
+        <PlanComparison row={row} price={price} verdict={verdict} locale={locale} t={t} />
       </div>
 
       {/* CÜMLENİN ANI CÜMLENİN ÜSTÜNDE (23 Eylül). Gerekçe analiz anını
@@ -262,25 +258,39 @@ export function TechnicalCard({
             )}
           </p>
         )}
-        <p className={styles.cardHeadline} lang={untranslated ? "tr" : locale}>
-          {untranslated && (
-            /* `relative z-[3]`: kartı kaplayan bağlantı katmanının (z-1)
-               üstünde, yoksa fare ipucu hiç açılmıyordu. Aradaki z-2 bir
-               dönem `SpotlightCard`ın ışığıydı; kart düz kaba dönünce ışık
-               gitti, sıra yine doğru. Not kendi dilinde: paragraf
-               `lang="tr"`, not arayüzün dilinde. */
-            <span
-              title={t.technical.langNote}
-              className="relative z-[3] mr-1.5 inline-flex rounded bg-surface-sunken px-1.5 align-[1px] text-nano font-bold text-muted"
-            >
-              {t.technical.originalBadge}
-              <span className="sr-only" lang={locale}>
-                {t.technical.langNote}
+        <details className={comparison.details}>
+          <summary>
+            {t.technicalVisuals.planDetails}
+            <span className="sr-only"> · {row.symbol}</span>
+            <CaretDown size={16} weight="bold" aria-hidden />
+          </summary>
+          <p lang={untranslated ? "tr" : locale}>
+            {untranslated && (
+              /* `relative z-[3]`: kartı kaplayan bağlantı katmanının (z-1)
+                 üstünde, yoksa fare ipucu hiç açılmıyordu. Aradaki z-2 bir
+                 dönem `SpotlightCard`ın ışığıydı; kart düz kaba dönünce ışık
+                 gitti, sıra yine doğru. Not kendi dilinde: paragraf
+                 `lang="tr"`, not arayüzün dilinde. */
+              <span
+                title={t.technical.langNote}
+                className="relative z-[3] mr-1.5 inline-flex rounded bg-surface-sunken px-1.5 align-[1px] text-nano font-bold text-muted"
+              >
+                {t.technical.originalBadge}
+                <span className="sr-only" lang={locale}>
+                  {t.technical.langNote}
+                </span>
               </span>
-            </span>
+            )}
+            {copy.headline}
+          </p>
+          {open?.verdict === "hold" && (open.buy || open.sell) && (
+            <p>{openWatchText(open, (value) => formatPrice(value, locale, { currency: true }), t)}</p>
           )}
-          {copy.headline}
-        </p>
+          <Link href={technicalHref(row.symbol)} prefetch={false}>
+            {t.technical.readAnalysis}
+            <ArrowUpRight size={14} weight="bold" aria-hidden />
+          </Link>
+        </details>
       </div>
 
       {/* ÖLÇÜ ŞERİDİ ÖLÇÜ YOKKEN DE BASILIYOR. Kart bölümleri komşu kartlarla

@@ -1,9 +1,9 @@
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { getStatus, getSymbolNames } from "@/lib/data";
-import { getQuote } from "@/lib/providers";
+import { getDisplayQuote } from "@/lib/providers";
 import { getKeyMetrics } from "@/lib/providers/finnhub";
 import { peerSpread } from "@/lib/peer-spread";
-import { daysBetweenEt } from "@/lib/market-hours";
+import { daysBetweenEt, isSessionTrade } from "@/lib/market-hours";
 import { bandFiyatiKapsiyorMu, formatPercentPlain, peRatioOf } from "@/lib/utils";
 import { sectorPeerValues } from "./peer-spreads";
 
@@ -23,12 +23,9 @@ import { sectorPeerValues } from "./peer-spreads";
  * görünmez bir satır, yani geldiğinde hiçbir şey kaymıyor. Veri yoksa satır
  * boş kalıyor (yüksekliği korunarak) — uydurma cümle basılmıyor.
  */
-const NBSP = " ";
-
-/** Akış yedeği: satırın yerini tutar, okunmaz. */
-export function DekPlaceholder() {
-  return <span aria-hidden>{NBSP}</span>;
-}
+/* 13 Aralık. Önceki yedek tek bir boşlukla her koşulda satır
+   ayırıyordu. Sonuç yoksa DOM boş, varsa geniş ekranda başlıkla
+   aynı satırda. Böylece başlıktan ilk göstergeye tek aralık kalır. */
 
 /**
  * "F/K Sektör Medyanının %28 Üstünde" — değerleme bölümünün tek satırı.
@@ -50,19 +47,19 @@ export async function ValuationDek({ symbol, locale, t }: { symbol: string; loca
   const status = await getStatus();
   const [metrics, quote, names, peers] = await Promise.all([
     getKeyMetrics(symbol),
-    getQuote(symbol, status),
+    getDisplayQuote(symbol, status),
     getSymbolNames([symbol]),
     sectorPeerValues(symbol, status),
   ]);
   const currency = names[symbol]?.currency ?? null;
-  const price = quote.ok ? quote.data.price : null;
+  const price = quote.ok && !quote.stale && isSessionTrade(quote.data.tradedAt, status) ? quote.data.price : null;
   const m = metrics.ok ? metrics.data : null;
-  if (!m || !peers || (currency && currency !== "USD") || !bandFiyatiKapsiyorMu(price, m.low52, m.high52)) {
-    return <DekPlaceholder />;
+  if (!m || !peers || currency !== "USD" || !bandFiyatiKapsiyorMu(price, m.low52, m.high52)) {
+    return null;
   }
   const pe = peRatioOf(price, m.eps);
   const spread = pe !== null ? peerSpread(pe, peers.values.pe) : null;
-  if (pe === null || !spread || !(spread.median > 0)) return <DekPlaceholder />;
+  if (pe === null || !spread || !(spread.median > 0)) return null;
   const diff = ((pe - spread.median) / spread.median) * 100;
   const v = t.stockVisuals;
   const line =

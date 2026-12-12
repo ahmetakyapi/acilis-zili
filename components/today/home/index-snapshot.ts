@@ -1,11 +1,11 @@
 import { type MarketStatus } from "@/lib/market-hours";
-import { getQuotes } from "@/lib/providers";
+import { getDisplayQuotes } from "@/lib/providers";
 import { ALL_MEMBERS, primaryOnly } from "@/db/seed/indices";
 
 /* --------------------------------------------------------------------------
    Endeks evreninin BİR ANLIK GÖRÜNTÜSÜ — iki panel de bundan besleniyor.
 
-   `getQuotes` istek boyunca `cache()`li ve anahtarı sıralanmış sembol dizesi
+   `getDisplayQuotes` istek boyunca `cache()`li ve anahtarı sıralanmış sembol dizesi
    (lib/providers/index.ts → quotesForKey), yani iki panel aynı listeyi
    sorduğunda sağlayıcıya BİR kez gidiliyor. Bu, hız kadar DOĞRULUK meselesi:
    ayrı ayrı çekilseler aynı ekranda aynı hissenin iki farklı yüzdesi
@@ -23,5 +23,5 @@ const MOVER_UNIVERSE = primaryOnly(ALL_MEMBERS);
 
 export async function indexSnapshot(status: MarketStatus) {
   const symbols = MOVER_UNIVERSE.map((member) => member.symbol);
-  return { symbols, result: await getQuotes(symbols, status) };
+  return { symbols, result: await getDisplayQuotes(symbols, status) };
 }

@@ -128,8 +128,12 @@ export default async function EarningsPage(props: PageProps<"/bilancolar">) {
      turunu bu dalda koşuyor; sayfanın kritik yolu (takvim → adlar) da iki
      tur, yani ufuk ilk baytı geciktirmiyor. Karne sağlayıcıdan ve
      beklenmiyor (`EarningsHorizon` → `loadHorizonKarne`). */
-  const [calendar, userSymbols, badges, recent, voteBoard, holidays, week] = await Promise.all([
-    getEarningsBetweenResult(today, rangeEnd),
+  /* Gün kartlarının adları yalnız takvime bağlı. Haftanın kendi adları
+     ya da analizler dönünceye dek ikinci turu bekletme. Analiz şeridi
+     şirket adını kendi kaydından, logosunu yerel depodan alıyor. */
+  const calendarRequest = getEarningsBetweenResult(today, rangeEnd);
+  const [calendar, userSymbols, badges, recent, voteBoard, holidays, week, meta] = await Promise.all([
+    calendarRequest,
     userId ? getUserSymbols(userId) : Promise.resolve([]),
     getAnalysisBadges(null, locale, { from: today, to: rangeEnd }),
     getAnalyses(locale, { limit: RECENT_ANALYSES }),
@@ -139,13 +143,10 @@ export default async function EarningsPage(props: PageProps<"/bilancolar">) {
        `cache()` sarılı ve aşağıdaki `getEarningsWeek` zaten çağırıyor. */
     getHolidays(),
     getEarningsWeek(horizonMonday, locale),
+    calendarRequest.then((result) => getSymbolNames(result.ok ? result.rows.map((row) => row.symbol) : [])),
   ]);
 
   const rows = calendar.ok ? calendar.rows : [];
-  const meta = await getSymbolNames([
-    ...rows.map((r) => r.symbol),
-    ...recent.map((r) => r.symbol),
-  ]);
 
   // Görselde gezilen haftayı, alttaki listenin aralığı değişince de koru.
   const rangeHref = (key: RangeKey) => {
@@ -302,7 +303,7 @@ export default async function EarningsPage(props: PageProps<"/bilancolar">) {
           kaldırıldı, liste bir satır yukarı çıktı. */}
       {/* Analizler geçmiş bilançolara ait, takvim ise ileriye bakıyor:
           son yazılanlar sekmeye tıklanmadan burada görünüyor. */}
-      <RecentAnalysesStrip rows={recent} meta={meta} t={t} locale={locale} />
+      <RecentAnalysesStrip rows={recent} t={t} locale={locale} />
 
       <QueryTransition label={t.common.loading}>
       {!calendar.ok ? (

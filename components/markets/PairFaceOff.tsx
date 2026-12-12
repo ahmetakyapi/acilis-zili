@@ -1,3 +1,4 @@
+import { sessionPrice } from "@/lib/market-cap";
 import type { CSSProperties } from "react";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
@@ -10,7 +11,7 @@ import { shortCompanyName } from "@/lib/seo-titles";
 import { seriesColorOf } from "@/lib/chart-series";
 import { getStatus, getSymbolNames, liveMarketCap } from "@/lib/data";
 import type { Dictionary, Locale } from "@/lib/i18n";
-import { getQuotes } from "@/lib/providers";
+import { getDisplayQuotes } from "@/lib/providers";
 import { industryLabel } from "@/lib/sectors";
 import { cn, directionOf, directionText, formatMoneyCompact, formatPercent, formatPercentPlain } from "@/lib/utils";
 import styles from "./PairFaceOff.module.css";
@@ -24,7 +25,7 @@ import styles from "./PairFaceOff.module.css";
  * Paragraf eskiden tablonun altında ayrı bir paneldeydi ve sayfanın ilk
  * ekranında çiftin NEDEN çift olduğu yazmıyordu.
  *
- * YENİ BİR VERİ TURU YOK. `getSymbolNames` ve `getQuotes` istek içinde
+ * YENİ BİR VERİ TURU YOK. `getSymbolNames` ve `getDisplayQuotes` istek içinde
  * sıralı sembol anahtarıyla önbellekli ve tahta aynı listeyi soruyor; bu
  * bileşen aynı paketi okuyor (CLAUDE.md "Veri dürüstlüğü" 3: şeritteki
  * günlük yüzde ile tablodaki aynı kaynaktan). Piyasa değeri de tablonun
@@ -47,20 +48,21 @@ export async function PairFaceOff({
 }) {
   const symbols = [...pair.symbols];
   const status = await getStatus();
-  const [names, quotesResult] = await Promise.all([getSymbolNames(symbols), getQuotes(symbols, status)]);
+  const [names, quotesResult] = await Promise.all([getSymbolNames(symbols), getDisplayQuotes(symbols, status)]);
   const quotes = quotesResult.ok ? quotesResult.data : {};
 
   const sides = symbols.map((symbol, index) => {
     const meta = names[symbol];
     const quote = quotes[symbol];
+    const price = sessionPrice(quote, status, !quotesResult.ok || quotesResult.stale);
     return {
       symbol,
       label: pair.names[index] ?? symbol,
       name: meta?.name ?? null,
       logoUrl: meta?.logoUrl ?? null,
       industry: industryLabel(meta?.industry, locale),
-      cap: liveMarketCap(meta, quote?.price),
-      changePct: quote?.changePct ?? null,
+      cap: liveMarketCap(meta, price),
+      changePct: price !== null ? quote?.changePct ?? null : null,
       color: seriesColorOf(symbols, symbol),
     };
   });

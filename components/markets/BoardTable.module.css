@@ -389,3 +389,6 @@
   .table tbody tr, .symbol, .sortLink, .sortIcon, .moreButton, .sortSummary, .sortItem { transition:none; }
   .sortLink:active, .moreButton:active, .sortItem:active { scale:none; }
 }
+
+.unit { display:inline-flex; margin-inline-start:6px; padding:0 5px; font-size:12px; line-height:18px; font-weight:700; color:var(--primary-ink); background:var(--primary-wash); border-radius:5px; }
+@media (max-width:480px) { .unit { margin-inline-start:4px; padding:0 2px; font-size:11px; } }

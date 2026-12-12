@@ -3,7 +3,7 @@ import { indexMemberOf } from "@/db/seed/indices";
 import { getStatus, getSymbolNames } from "@/lib/data";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { boundedTtl, candleTtlSeconds, etParts } from "@/lib/market-hours";
-import { getQuotes } from "@/lib/providers";
+import { getDisplayQuotes } from "@/lib/providers";
 import { getPeriodChanges } from "@/lib/providers/alpaca";
 import { getRawMetrics } from "@/lib/providers/finnhub-depth";
 import {
@@ -67,7 +67,7 @@ export async function ScorecardPanel({ symbol, locale, t }: { symbol: string; lo
 
   const universe = [symbol, ...peerRows.map((row) => row.symbol)];
   const [quotes, momentum] = await Promise.all([
-    getQuotes(universe, status),
+    getDisplayQuotes(universe, status),
     getPeriodChanges(
       universe,
       MOMENTUM_SESSIONS,

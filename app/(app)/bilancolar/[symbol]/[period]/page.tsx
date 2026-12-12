@@ -1,3 +1,4 @@
+import { sessionPrice } from "@/lib/market-cap";
 import { Cards } from "@phosphor-icons/react/dist/ssr";
 import { PageShare } from "@/components/article/PageShare";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
@@ -35,7 +36,7 @@ import {
   liveMarketCap,
   getAnalysisLocales,
 } from "@/lib/data";
-import { getQuotes } from "@/lib/providers";
+import { getDisplayQuotes } from "@/lib/providers";
 import { getKeyMetrics } from "@/lib/providers/finnhub";
 import { estimateIsPast } from "@/lib/earnings-report";
 import { storyGuaranteed } from "@/lib/earnings-story";
@@ -189,7 +190,7 @@ export default async function AnalysisDetailPage(
   const [meta, userSymbols, quotes, keyMetrics, peers, nextReport, siblings, extras, consensus] = await Promise.all([
     metaP,
     session?.user?.id ? getUserSymbols(session.user.id) : Promise.resolve([]),
-    getQuotes([symbol], status),
+    getDisplayQuotes([symbol], status),
     getKeyMetrics(symbol),
     metaP.then((names) =>
       getUpcomingEarnings(today, addEtDays(today, 30), 3, {
@@ -314,11 +315,12 @@ export default async function AnalysisDetailPage(
 
      Hisse sayısı ya da kotasyon yoksa kayıttaki sayıya düşülüyor ve künye
      "bilanço günü"ne dönüyor — hangi sayıya baktığı okuyucuya hep yazılı. */
+  const capPrice = sessionPrice(live?.quote, status, live?.stale);
   const liveCap =
-    symbolMeta?.shareOutstanding && live?.quote.price
-      ? liveMarketCap(symbolMeta, live.quote.price)
+    symbolMeta?.shareOutstanding && capPrice !== null
+      ? liveMarketCap(symbolMeta, capPrice)
       : null;
-  const marketCap = liveCap ?? row.marketCap;
+  const marketCap = liveCap ?? (symbolMeta?.currency === "USD" ? row.marketCap : null);
   const marketCapNote =
     liveCap !== null ? t.analysis.asOfToday : t.analysis.asOfReport;
 

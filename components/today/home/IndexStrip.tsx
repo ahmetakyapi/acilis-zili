@@ -6,7 +6,7 @@ import { DataError, Panel, Skeleton } from "@/components/ui/primitives";
 import { getStatus } from "@/lib/data";
 import { INDEX_STRIP } from "@/db/seed/symbols";
 import { type Dictionary, type Locale } from "@/lib/i18n";
-import { getChartBarsMulti } from "@/lib/providers";
+import { getDisplayBarsMulti } from "@/lib/providers";
 import { weekLine, type WeekLine } from "@/lib/index-week";
 
 /* SAYI ENDEKSİN SEVİYESİ DEĞİL, FONUN FİYATI. Nasdaq 100 endeksi 25 binli
@@ -37,7 +37,7 @@ export async function IndexStrip({ locale, t, heading, headingNote }: { locale: 
      hem dört `candles_cache` yazması demekti. */
   const [feed, bars] = await Promise.all([
     loadIndexFeed(status),
-    getChartBarsMulti([...INDEX_STRIP], "1D", status),
+    getDisplayBarsMulti([...INDEX_STRIP], "1D", status),
   ]);
 
   if (!feed.ok) {
@@ -82,7 +82,7 @@ export async function IndexStrip({ locale, t, heading, headingNote }: { locale: 
   const needsWeek = feed.stale || INDEX_STRIP.some((symbol) => feed.quotes[symbol]?.basis === "lastClose");
   const weeks: Record<string, WeekLine> = {};
   if (needsWeek) {
-    const daily = await getChartBarsMulti([...INDEX_STRIP], "1M", status).catch(() => null);
+    const daily = await getDisplayBarsMulti([...INDEX_STRIP], "1M", status).catch(() => null);
     for (const symbol of INDEX_STRIP) {
       const line = weekLine(
         (daily?.[symbol] ?? []).map((bar) => ({ time: bar.time, value: bar.close })),

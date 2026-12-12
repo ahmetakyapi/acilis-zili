@@ -25,7 +25,7 @@
 .card {
   position:fixed; z-index:25; top:0; left:0;
   /* 296 → 260 (23 Eylül, sahibinin isteği: "bir tık daha küçük"). */
-  width:min(272px, calc(100vw - 24px));
+  width:min(328px, calc(100vw - 24px));
   padding:14px;
   border:1px solid var(--line);
   border-radius:var(--radius-xl);
@@ -58,7 +58,7 @@
 .body { display:flex; flex-direction:column; gap:10px; }
 .head { display:flex; align-items:center; gap:10px; }
 .who { display:flex; flex:1; min-width:0; flex-direction:column; gap:2px; }
-.who strong { font-size:15px; font-weight:700; line-height:1.2; letter-spacing:-.02em; color:var(--text-strong); }
+.who strong { font-size:18px; font-weight:700; line-height:1.2; letter-spacing:-.02em; color:var(--text-strong); }
 /* Uzun ad iki satırda kesiliyor ("Taiwan Semiconductor Manufacturing Co
    Ltd"); hap `flex:none` ve adın yanında hep tam boyda kalıyor. */
 .who span {
@@ -68,7 +68,7 @@
 .pill { flex:none; padding:3px 8px; border-radius:var(--radius-sm); font-size:13px; font-weight:650; }
 
 .sector {
-  margin-top:-4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  margin:0; overflow-wrap:anywhere; text-wrap:pretty;
   font-size:13px; font-weight:500; line-height:1.4; color:var(--text-body);
 }
 
@@ -77,16 +77,16 @@
    ve altında tutar. Renk YALNIZCA işaretten ve yalnızca bu seansı anlatan
    değişimde (`data-dir` yoksa nötr). */
 .quote {
-  display:flex; align-items:flex-end; justify-content:space-between; gap:10px;
+  display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:8px;
   padding:10px 12px; border-radius:var(--radius-lg); background:var(--surface-sunken);
 }
 .quoteMain { display:flex; min-width:0; flex-direction:column; gap:2px; }
 .quoteMain small { font-size:13px; font-weight:600; color:var(--text-muted); }
-.quoteMain b { font-size:20px; font-weight:700; line-height:1.1; letter-spacing:-.03em; color:var(--text-strong); white-space:nowrap; }
+.quoteMain b { font-size:23px; font-weight:700; line-height:1.1; letter-spacing:-.03em; color:var(--text-strong); white-space:nowrap; }
 .move { display:flex; flex:none; flex-direction:column; align-items:flex-end; gap:3px; color:var(--text-muted); }
 .move em {
   padding:2px 8px; border-radius:999px; background:var(--line-soft);
-  font-style:normal; font-size:13px; font-weight:700; white-space:nowrap;
+  font-style:normal; font-size:15px; font-weight:700; white-space:nowrap;
 }
 .move small { font-size:13px; font-weight:600; white-space:nowrap; }
 .move[data-dir="up"] { color:var(--up); }
@@ -96,9 +96,16 @@
 
 /* Gün aralığı çizgisi: kulvar en düşükten en yükseğe, imleç fiyatın yeri
    (yön rengi yalnız bu seansı anlatan değişimde, yoksa mürekkep). */
-.range { display:grid; gap:5px; }
-.rangeLabel { font-size:13px; font-weight:600; color:var(--text-muted); }
-.rangeLane { position:relative; height:5px; border-radius:999px; background:var(--line-soft); }
+.range { display:grid; gap:8px; padding:2px 0; }
+.rangeLabel { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:8px; font-size:14px; font-weight:600; color:var(--text-muted); }
+.rangeLane { position:relative; margin-inline:5px; height:7px; border-radius:999px; background:var(--line-soft); }
+.unit { font-weight:600; color:var(--primary-ink); font-size:13px; }
+.rangeLabel b { color:var(--primary-ink); }
+.fill { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,var(--primary-soft),var(--primary)); transform-origin:left; }
+@media (prefers-reduced-motion:no-preference) {
+  .card[data-side]:not([data-swap]) .fill { animation:range-arrive 360ms var(--ease-brand); }
+}
+@keyframes range-arrive { from { transform:scaleX(0); } }
 .rangeLane i {
   position:absolute; top:50%; width:11px; height:11px; border-radius:999px;
   translate:-50% -50%; background:var(--text-strong); box-shadow:0 0 0 2px var(--overlay-surface, var(--surface-solid));
@@ -109,10 +116,18 @@
 
 /* Künyeler: etiket solda, değer sağda, aynı dikey hatta biter. */
 .facts {
-  display:grid; grid-template-columns:auto minmax(0,1fr); align-items:baseline; gap:6px 12px;
+  display:grid; grid-template-columns:auto minmax(0,1fr); align-items:baseline; gap:6px 12px; padding-top:10px; border-top:1px solid var(--line-soft);
 }
 .facts > div { display:contents; }
 .facts dt { font-size:13px; font-weight:600; color:var(--text-muted); }
-.facts dd { min-width:0; text-align:right; font-size:12.5px; font-weight:650; color:var(--text-strong); overflow-wrap:anywhere; }
+.facts dd { min-width:0; text-align:right; font-size:14px; font-weight:650; color:var(--text-strong); overflow-wrap:anywhere; }
 
 .foot { padding-top:8px; border-top:1px solid var(--line-soft); font-size:13px; font-weight:600; line-height:1.45; color:var(--text-muted); }
+
+/* Alçak pencerede fiyat ve aralık öncelikli. Balon etkileşimsiz
+   olduğu için kullanıcıya kaydırılamayan bir pencere bırakmıyoruz. */
+@media (max-height:600px) {
+  .body { gap:6px; }
+  .card { padding:10px 12px; }
+  .sector, .facts { display:none; }
+}

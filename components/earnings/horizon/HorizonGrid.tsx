@@ -1,14 +1,14 @@
 "use client";
 
 import { Suspense, use, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { ArrowDown, ArrowUpRight, Clock, MoonStars, SunHorizon } from "@phosphor-icons/react";
+import { ArrowDown, ArrowUpRight, Clock, MoonStars, Sun, SunHorizon } from "@phosphor-icons/react";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
-import { buttonClass, LogoTile, TimingChip, type TimingTone } from "@/components/ui/primitives";
+import { buttonClass, LogoTile } from "@/components/ui/primitives";
 import { KarneStrip } from "@/components/earnings/KarneStrip";
+import { earningsHref } from "@/lib/earnings-company";
 import { karneSlots, type DayResult, type KarneMark, type KarneSlot, type TileTier } from "@/lib/earnings-horizon";
-import type { WeekLane } from "@/lib/earnings-week";
 import { NO_VALUE } from "@/lib/utils";
-import { selectedTile } from "./selection";
+import { selectedTile, WINDOWS, type ReportWindow, type windowPreview } from "./selection";
 import styles from "./EarningsHorizon.module.css";
 
 /**
@@ -76,7 +76,7 @@ export type HorizonTile = {
   epsActualText: string | null;
   surprise: "beat" | "miss" | "inline" | null;
   whenText: string;
-  lane: WeekLane;
+  lane: ReportWindow;
   laneText: string;
   watched: boolean;
   href: string;
@@ -100,32 +100,22 @@ export type HorizonDay = {
   density: number;
   /** Haftanın en kalabalık günü (`peakDay`): başlıkta "Zirve" rozeti. */
   peak: boolean;
-  /** Geniş ekranda günün karo sütunu (`horizonShape`); 0 = karosuz gün,
-      ince şerit. */
-  columns: number;
-  /** Yarım günde kapanış sonrası penceresinin o güne özgü zili ("Kapanış
-      21:00 TR"; 29 Kasım'a dek "~21:00");
-      öteki günlerde null (eksendeki saat geçerli). */
-  amcNote: string | null;
-  lanes: Record<WeekLane, HorizonTile[]>;
-  /** Hücreye sığmayan şirket sayısı (`capCell`). */
-  more: Record<WeekLane, number>;
+  /** Güne özel kapanış zili, yarım günlerde her iki dilimde de erken. */
+  close: string;
+  closeAlt: string;
+  lanes: Record<ReportWindow, HorizonTile[]>;
+  preview: Record<ReportWindow, ReturnType<typeof windowPreview>>;
   /** "+N" çipinin gittiği yer: o günün tam listesi. */
   moreHref: string;
-  /** Çipin ekran okuyucu etiketi; `{count}` çizimde dolar. */
-  moreLabel: string;
   /** Günün açıklanan sonuçları (`dayResult`): şerit aşan/aşamayan payıyla bölünür. */
   result: DayResult;
   /** Başlıktaki sonuç künyesi ("12 Aştı", "4 Aşamadı"); açıklanan yoksa null. */
   resultText: { beat: string; miss: string; label: string } | null;
-  /** Karoya giremeyenlerin en büyük üçünün sembolü, pencere başına. */
-  names: Record<WeekLane, string[]>;
 };
 
 export type HorizonLane = {
-  key: WeekLane;
+  key: ReportWindow;
   title: string;
-  tone: TimingTone;
   clock: string | null;
   clockAlt: string | null;
 };
@@ -143,22 +133,20 @@ type Labels = {
   beatRecordNone: string;
   beatCount: string;
   noKarne: string;
-  karneLoading: string;
   companyPage: string;
   analysis: string;
   marketClosed: string;
-  emptyLane: string;
   emptyDay: string;
   today: string;
-  hint: string;
   pickDay: string;
   more: string;
-  moreUnit: string;
+  list: string;
   dayList: string;
 };
 
 type Karne = Promise<Record<string, KarneMark[]>>;
 
+const DAY_ID = "bilanco-ufku-gun";
 const READOUT_ID = "bilanco-ufku-ayrinti";
 
 /* HAFTA DEĞİŞİMİNİN YÖNÜ (10 Kasım, görsel kalite turu). Izgara hafta
@@ -173,7 +161,7 @@ const READOUT_ID = "bilanco-ufku-ayrinti";
 let lastMonday: string | null = null;
 /* Pencere ikonu gün listesinin saat karosuyla aynı (`EarningsCalendar` →
    `WHEN_ICON`): telefonda şerit başı çerçeveli çip değil, ikon + ad + zil. */
-const LANE_ICON: Record<WeekLane, typeof Clock> = { bmo: SunHorizon, amc: MoonStars, other: Clock };
+const LANE_ICON: Record<ReportWindow, typeof Clock> = { bmo: SunHorizon, dmh: Sun, amc: MoonStars, other: Clock };
 
 export function HorizonGrid({
   days,
@@ -183,7 +171,6 @@ export function HorizonGrid({
   initialDay,
   labels,
   monday,
-  rows = 1,
 }: {
   /** Ufkun haftası — geçişin yönü bundan (bkz. `lastMonday`). */
   monday?: string;
@@ -194,8 +181,6 @@ export function HorizonGrid({
   /** Telefonda açık gün — cümlenin andığı zirve günü. */
   initialDay: string | null;
   labels: Labels;
-  /** Hücredeki karo sırası (`horizonShape`). */
-  rows?: number;
 }) {
   const [selected, setSelected] = useState<string | null>(initial);
   const [activeDay, setActiveDay] = useState<string | null>(initialDay ?? days[0]?.date ?? null);
@@ -206,10 +191,9 @@ export function HorizonGrid({
     lastMonday = monday;
     if (previous && previous !== monday && gridRef.current) gridRef.current.dataset.from = monday > previous ? "next" : "prev";
   }, [monday]);
-  const all = days.flatMap((day) => [...day.lanes.bmo, ...day.lanes.amc, ...day.lanes.other]);
-  const current = selectedTile(days.find((day) => day.date === activeDay), selected);
-  /* Giriş kademesi haftanın okuma sırasıyla: gün gün, şerit şerit. */
-  const order = new Map(all.map((tile, index) => [tile.symbol, index]));
+  const day = days.find((item) => item.date === activeDay) ?? days[0];
+  const current = selectedTile(day, selected);
+  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
 
   /* TELEFONDA TEK GÜN (25 Ekim). Beş gün alt alta 390'da 2.679 piksel
      tutuyordu (ölçüldü) — kart duvarının yerine gelen görsel kendisi bir
@@ -218,6 +202,7 @@ export function HorizonGrid({
      pikselden geniş ekranda seçici gizli, beş gün yan yana. Gün değişince o günün en büyük
      karosu seçiliyor ki okuma satırı başka günü anlatmasın. */
   const pickDay = (day: HorizonDay) => {
+    if (day.date === activeDay) return;
     setActiveDay(day.date);
     setSelected(selectedTile(day)?.symbol ?? null);
   };
@@ -242,304 +227,202 @@ export function HorizonGrid({
      1 Aralık 2026: sütun hatları aynı mekanizma, ama sunucu her güne EŞİT
      birim veriyor (`balancedShape`; gerekçe `EarningsHorizon.tsx` →
      "DENGELİ GÜNLER"); dikey ölçer yerine kalın yatay şerit (`DayBar`). */
-  const quiet = all.length === 0;
-  const tracks: string[] = quiet ? [] : ["max-content"];
-  const placed = days.map((day) => {
-    if (quiet) {
-      tracks.push("minmax(0, 1fr)");
-      return { start: tracks.length, span: 1 };
-    }
-    tracks.push("var(--hz-gutter)");
-    const start = tracks.length + 1;
-    if (day.columns > 0) for (let index = 0; index < day.columns; index += 1) tracks.push("minmax(0, 1fr)");
-    else tracks.push("var(--hz-spine)");
-    return { start, span: Math.max(1, day.columns) };
-  });
-
-  const countNode = (day: HorizonDay) => {
-    if (day.closed) return <p className={styles.dayCount}>{labels.marketClosed}</p>;
-    /* SAYI KOYU, BİRİM SOLUK (10 Kasım): "307 Şirket" tek ağırlıkta 12
-       pikseldi; sayılar birimleriyle aynı gürültüde okunuyordu. Sayı
-       `day.count`, metnin kalanı sözlükteki kalıptan (sıra dile göre
-       değişebilir). Sayı o günün tam listesine bağlantı: karosuz günde
-       tek çıkış yolu bu. */
-    const parts = day.countText.split(String(day.count)).map((part, index) => (
-      <span key={index}>
-        {index > 0 && <b>{day.count}</b>}
-        {part}
-      </span>
-    ));
-    if (day.count === 0) return <p className={`figure ${styles.dayCount}`}>{parts}</p>;
-    const label = labels.dayList.replace("{day}", day.weekday).replace("{count}", String(day.count));
-    /* 1 Aralık: birimin yanında yön oku — sayfa içi liste aşağı, Haftalık
-       sekme dışarı; bağlantının nereye gittiği çizimde de okunur. */
-    const Arrow = day.moreHref.startsWith("#") ? ArrowDown : ArrowUpRight;
-    const arrow = <Arrow size={12} weight="bold" aria-hidden className={styles.dayCountArrow} />;
-    return day.moreHref.startsWith("#") ? (
-      <a href={day.moreHref} className={`figure ${styles.dayCount}`} aria-label={label}>
-        {parts}
-        {arrow}
-      </a>
-    ) : (
-      <Link href={day.moreHref} prefetch={false} className={`figure ${styles.dayCount}`} aria-label={label}>
-        {parts}
-        {arrow}
-      </Link>
-    );
-  };
-
+  /* Önceki yerleşimlerdeki ölçüm ve kararlar. */
+  /* SAYI KOYU, BİRİM SOLUK (10 Kasım): "307 Şirket" tek ağırlıkta 12
+     pikseldi; sayılar birimleriyle aynı gürültüde okunuyordu. Sayı
+     `day.count`, metnin kalanı sözlükteki kalıptan (sıra dile göre
+     değişebilir). Sayı o günün tam listesine bağlantı: karosuz günde
+     tek çıkış yolu bu. */
+  /* 1 Aralık: birimin yanında yön oku — sayfa içi liste aşağı, Haftalık
+     sekme dışarı; bağlantının nereye gittiği çizimde de okunur. */
+  /* SEÇİCİ HAFTANIN RİTMİ (1 Aralık 2026): gün + numara üstte,
+     günün bilanço sayısı en büyük punto, dipte kalın yatay şerit
+     (sağ kenardaki dikey ölçerin yerine — arayuz.md "Büyüklük
+     KALIN YATAY ŞERİTLE okunur"). Beş kutu yan yana bir çubuk
+     grafiği gibi okunur. */
+  /* Sol eksen yalnız geniş ekranda; her hücrede aynı ad dar ekranda
+     görünür, geniş ekranda ekran okuyucuya kalır. */
+  /* GÜN BAŞLIĞI: solda ölçer, yanında numara + ad (dar sütunda
+     kısa ad) ve rozet (bugün / zirve), altında günün tüm
+     açıklayanlarının sayısı. Başlık kendi genişliğine göre
+     dizilir (kap sorgusu): gün iki birimlik de olabilir, on dört
+     birimlik de. */
+  /* GÜN BAŞLIĞI HAFTANIN RİTMİ (1 Aralık 2026): dikey ölçer
+     yerine başlığın dibinde kalın yatay şerit (12 piksel, satırın
+     kahramanı) ve sayı display puntoda. Sütunlar artık eşit, beş
+     şerit aynı genişlikte kulvarda yan yana: zirve tek bakışta.
+     Açıklanan günde şerit aşan / aşamayan payıyla bölünür ve
+     altında künyesi yazar (renk tek taşıyıcı değil: ▲/▼). */
+  /* Dar başlıkta tam ad yerine kısa ad (CSS kap sorgusu
+     birini gösterir, öteki `display: none`). */
+  /* Rozetler ayrı satırlarda (bugün adın, zirve sayının
+     yanında): ikisi aynı güne düşünce gün adı kırpılmasın. */
+  /* KAROSUZ GÜN. Geniş ekranda şeridin kendisi cevap (başlıktaki
+     sayı bağlantı); bu satır yalnız telefonda ve tablette, gün
+     seçiciden o gün açıldığında: tek satır + günün tam listesi.
+     Sahne yok: panel içi boş durum kuralı. */
+  /* "+N" çipi tek düğüm, iki yerde: karolu hücrede son yuvada;
+     karosuz pencerede telefonda/tablette pencere başlığının
+     sağ ucunda (29 Kasım: tek "+2" için 52 piksellik ayrı bir
+     satır açılıyordu). Geniş ekranda başlık yok, çip yuvada. */
+  /* "+N" ANLAMLI (1 Aralık 2026). Gri "+9" hapı ne saydığını ve
+     nereye gittiğini söylemiyordu. Şimdi sayı + birim ("+9
+     Şirket") + yön oku (sayfa içi liste ↓, Haftalık sekme ↗),
+     etkileşim mavisinde: karolu hücrede karo yuvasını dolduran
+     kart, karosuz pencerede sembol satırının sonunda hap. */
+  /* ŞERİT BAŞI SAAT KAROSU DİLİNDE (29 Kasım, Tur 9):
+     çerçeveli çip + "~16:00" yerine ikon, pencerenin adı
+     ve onu sınırlayan zil ("Açılış 17:30 TR"); gerekçe
+     EarningsHorizon.tsx → "PENCERE SAATİ ZİLLE". */
+  /* Karosu olmayan pencere de "+N"ini basar (24 Kasım):
+     "133 Şirket" yazan günde boş satır kalmasın. */
+  /* KAROSUZ PENCERE (1 Aralık): yalnız "+3" hapı duran
+     hücre ölü görünüyordu. Penceredeki en büyük üç
+     şirketin sembolü + listeye giden "+N" hapı. */
+  /* Boş değer sitenin her yerinde "–" (10 Kasım tutarlılık
+     denetimi; ortalanmış gri "Yok" kalktı). Ekran
+     okuyucu sözcüğü duyar. */
+  /** Hiçbir penceresinde karo da "+N" de olmayan açık gün (takvimde o gün
+     açıklayan yok): pencere satırları yerine tek satır. */
+  /* 87 açıklamalı haftada 30 şirketli pazartesi ile 4 şirketli cuma
+     aynı yüksekliğe zorlanınca üç seans boyunca boş hücreler kaldı.
+     Günün yoğunluğu beş eşit genişlikte okunur, seansları yalnız seçili
+     gün kaplar. Önizlemenin ilk üç logosu piyasa büyüklüğü sırasındadır.
+     Klavye ve dokunma aynı seçimi yapar, okuma şeridi o günü izler. */
+  if (!day) return null;
+  const visible = lanes.filter(({ key }) => day.preview[key].count > 0);
+  const listName = labels.dayList.replace("{day}", day.weekday).replace("{count}", String(day.count));
+  const inPage = day.moreHref.startsWith("#");
+  const Arrow = inPage ? ArrowDown : ArrowUpRight;
+  const listBody = <>{labels.list}<Arrow size={15} weight="bold" aria-hidden /></>;
   return (
-    <>
+    <div className={styles.grid} ref={gridRef}>
       <div className={styles.picker} role="group" aria-label={labels.pickDay}>
-        {days.map((day) => (
-          <button
-            key={day.date}
-            type="button"
-            className={styles.pick}
-            aria-pressed={activeDay === day.date}
-            data-state={day.state}
-            data-peak={day.peak || undefined}
-            onClick={() => pickDay(day)}
-          >
-            {/* SEÇİCİ HAFTANIN RİTMİ (1 Aralık 2026): gün + numara üstte,
-                günün bilanço sayısı en büyük punto, dipte kalın yatay şerit
-                (sağ kenardaki dikey ölçerin yerine — arayuz.md "Büyüklük
-                KALIN YATAY ŞERİTLE okunur"). Beş kutu yan yana bir çubuk
-                grafiği gibi okunur. */}
-            <span className={styles.pickTop}>
-              <span className={styles.pickName}>{day.short}</span>
-              <span className={`figure ${styles.pickNumber}`}>{day.dayNumber}</span>
-            </span>
-            <span className={`figure ${styles.pickCount}`}>{day.closed ? NO_VALUE : day.count}</span>
-            <DayBar day={day} />
-            {day.peak && <span className="sr-only">{labels.peakLabel}</span>}
-            {day.resultText && <span className="sr-only">{day.resultText.label}</span>}
-          </button>
-        ))}
-      </div>
-      <div
-        ref={gridRef}
-        className={styles.grid}
-        data-quiet={quiet || undefined}
-        data-rows={rows}
-        style={{ "--lanes": Math.max(1, lanes.length), "--tracks": tracks.join(" ") } as CSSProperties}
-      >
-        {/* Sol eksen yalnız geniş ekranda; her hücrede aynı ad dar ekranda
-            görünür, geniş ekranda ekran okuyucuya kalır. */}
-        {!quiet && (
-          <div className={styles.axis} aria-hidden>
-            <span />
-            {lanes.map((lane) => (
-              <span key={lane.key} className={styles.axisLane} data-lane={lane.key}>
-                <TimingChip tone={lane.tone} size="sm">
-                  {lane.title}
-                </TimingChip>
-                {lane.clock && (
-                  <span className={styles.axisClock}>
-                    <span className="figure">{lane.clock}</span>
-                    <span className={`figure ${styles.axisClockAlt}`}>{lane.clockAlt}</span>
+        {days.map((item, index) => {
+          const preview = WINDOWS.flatMap((key) => item.lanes[key]).sort((a, b) => b.scale - a.scale).slice(0, 3);
+          const chosen = item.date === day.date;
+          return (
+            <button
+              key={item.date}
+              ref={(button) => { buttons.current[index] = button; }}
+              type="button"
+              className={styles.pick}
+              aria-pressed={chosen}
+              aria-label={[item.weekday, item.dayNumber, item.month, item.closed ? labels.marketClosed : item.countText,
+                item.state === "today" && labels.today, item.peak && labels.peakLabel, item.resultText?.label].filter(Boolean).join(", ")}
+              aria-controls={DAY_ID}
+              data-state={item.state}
+              data-peak={item.peak || undefined}
+              onClick={() => pickDay(item)}
+              onKeyDown={(event) => {
+                const next = event.key === "ArrowRight" ? (index + 1) % days.length
+                  : event.key === "ArrowLeft" ? (index + days.length - 1) % days.length
+                    : event.key === "Home" ? 0
+                      : event.key === "End" ? days.length - 1 : null;
+                if (next === null) return;
+                event.preventDefault();
+                pickDay(days[next]);
+                buttons.current[next]?.focus();
+              }}
+            >
+              <span className={styles.pickTop}>
+                <span className={styles.pickName}>{item.weekday}</span>
+                <span className={styles.pickShort} aria-hidden>{item.short}</span>
+                <span className={`figure ${styles.pickNumber}`}>{item.dayNumber}</span>
+                {item.state === "today" && <span className={styles.pickFlag}>{labels.today}</span>}
+                {item.peak && item.state !== "today" && <span title={labels.peakLabel} className={styles.pickFlag}>{labels.peak}</span>}
+              </span>
+              <span className={styles.pickSummary}>
+                <span className={`figure ${styles.pickCount}`} aria-hidden>{item.closed ? NO_VALUE : item.count}</span>
+                <span className="sr-only">{item.closed ? labels.marketClosed : item.countText}</span>
+                {preview.length > 0 && (
+                  <span className={styles.preview} aria-hidden>
+                    {preview.map((tile) => (
+                      <LogoTile key={tile.symbol} symbol={tile.symbol} logoUrl={tile.logoUrl} size="sm" className={styles.previewLogo} />
+                    ))}
                   </span>
                 )}
               </span>
-            ))}
-          </div>
-        )}
-
-        {days.map((day, dayIndex) => (
-          <section
-            key={day.date}
-            className={styles.day}
-            data-state={day.state}
-            data-columns={day.columns}
-            data-closed={day.closed || undefined}
-            data-peak={day.peak || undefined}
-            data-active={activeDay === day.date || undefined}
-            aria-labelledby={`ufuk-${day.date}`}
-            style={{ "--start": placed[dayIndex].start, "--span": placed[dayIndex].span } as CSSProperties}
-          >
-            {/* GÜN BAŞLIĞI: solda ölçer, yanında numara + ad (dar sütunda
-                kısa ad) ve rozet (bugün / zirve), altında günün tüm
-                açıklayanlarının sayısı. Başlık kendi genişliğine göre
-                dizilir (kap sorgusu): gün iki birimlik de olabilir, on dört
-                birimlik de. */}
-            {/* GÜN BAŞLIĞI HAFTANIN RİTMİ (1 Aralık 2026): dikey ölçer
-                yerine başlığın dibinde kalın yatay şerit (12 piksel, satırın
-                kahramanı) ve sayı display puntoda. Sütunlar artık eşit, beş
-                şerit aynı genişlikte kulvarda yan yana: zirve tek bakışta.
-                Açıklanan günde şerit aşan / aşamayan payıyla bölünür ve
-                altında künyesi yazar (renk tek taşıyıcı değil: ▲/▼). */}
-            <header className={styles.dayHead}>
-              <div className={styles.dayHeadIn}>
-                <DayBar day={day} />
-                {day.resultText && (
-                  <p className={styles.dayResult}>
-                    <span data-dir="beat" aria-hidden>
-                      {"▲ "}
-                      {day.resultText.beat}
-                    </span>
-                    <span data-dir="miss" aria-hidden>
-                      {"▼ "}
-                      {day.resultText.miss}
-                    </span>
-                    <span className="sr-only">{day.resultText.label}</span>
-                  </p>
-                )}
-                <h3 id={`ufuk-${day.date}`} className={styles.dayName}>
-                  <span className={`figure ${styles.dayNumber}`}>{day.dayNumber}</span>
-                  <span className={styles.dayWeekday}>{day.weekday}</span>
-                  {/* Dar başlıkta tam ad yerine kısa ad (CSS kap sorgusu
-                      birini gösterir, öteki `display: none`). */}
-                  <span className={styles.dayShort}>{day.short}</span>
-                </h3>
-                {/* Rozetler ayrı satırlarda (bugün adın, zirve sayının
-                    yanında): ikisi aynı güne düşünce gün adı kırpılmasın. */}
-                {day.state === "today" && <span className={styles.todayTag}>{labels.today}</span>}
-                {day.peak && (
-                  <span className={styles.peakTag} title={labels.peakLabel}>
-                    <span aria-hidden>{labels.peak}</span>
-                    <span className="sr-only">{labels.peakLabel}</span>
-                  </span>
-                )}
-                {countNode(day)}
-              </div>
-            </header>
-            {day.closed ? (
-              <p className={styles.closed}>{labels.marketClosed}</p>
-            ) : day.columns === 0 || isVoid(day) ? (
-              /* KAROSUZ GÜN. Geniş ekranda şeridin kendisi cevap (başlıktaki
-                 sayı bağlantı); bu satır yalnız telefonda ve tablette, gün
-                 seçiciden o gün açıldığında: tek satır + günün tam listesi.
-                 Sahne yok: panel içi boş durum kuralı. */
-              <p className={styles.voidDay}>
-                <span>{labels.emptyDay}</span>
-                {day.count > 0 &&
-                  (day.moreHref.startsWith("#") ? (
-                    <a href={day.moreHref} className={`tap-44 ${styles.voidLink}`}>
-                      {day.countText}
-                      <ArrowUpRight size={12} weight="bold" aria-hidden />
-                    </a>
-                  ) : (
-                    <Link href={day.moreHref} prefetch={false} className={`tap-44 ${styles.voidLink}`}>
-                      {day.countText}
-                      <ArrowUpRight size={12} weight="bold" aria-hidden />
-                    </Link>
-                  ))}
-              </p>
-            ) : (
-              lanes.map((lane) => {
-                const tiles = day.lanes[lane.key];
-                const more = day.more[lane.key];
-                const moreText = labels.more.replace("{count}", String(more));
-                const moreLabel = day.moreLabel.replace("{count}", String(more));
-                /* "+N" çipi tek düğüm, iki yerde: karolu hücrede son yuvada;
-                   karosuz pencerede telefonda/tablette pencere başlığının
-                   sağ ucunda (29 Kasım: tek "+2" için 52 piksellik ayrı bir
-                   satır açılıyordu). Geniş ekranda başlık yok, çip yuvada. */
-                /* "+N" ANLAMLI (1 Aralık 2026). Gri "+9" hapı ne saydığını ve
-                   nereye gittiğini söylemiyordu. Şimdi sayı + birim ("+9
-                   Şirket") + yön oku (sayfa içi liste ↓, Haftalık sekme ↗),
-                   etkileşim mavisinde: karolu hücrede karo yuvasını dolduran
-                   kart, karosuz pencerede sembol satırının sonunda hap. */
-                const Arrow = day.moreHref.startsWith("#") ? ArrowDown : ArrowUpRight;
-                const moreBody = (
-                  <>
-                    <b className="figure">{moreText}</b>
-                    <span className={styles.moreUnit}>{labels.moreUnit}</span>
-                    <Arrow size={12} weight="bold" aria-hidden className={styles.moreArrow} />
-                  </>
-                );
-                const moreChip = (className: string) =>
-                  day.moreHref.startsWith("#") ? (
-                    <a href={day.moreHref} className={`tap-44 ${className}`} aria-label={moreLabel}>
-                      {moreBody}
-                    </a>
-                  ) : (
-                    <Link href={day.moreHref} prefetch={false} className={`tap-44 ${className}`} aria-label={moreLabel}>
-                      {moreBody}
-                    </Link>
-                  );
-                const onlyMore = tiles.length === 0 && more > 0;
-                const names = day.names[lane.key];
-                return (
-                  <div
-                    key={lane.key}
-                    className={styles.lane}
-                    data-lane={lane.key}
-                    data-empty={(tiles.length === 0 && more === 0) || undefined}
-                    data-only-more={onlyMore || undefined}
-                  >
-                    {/* ŞERİT BAŞI SAAT KAROSU DİLİNDE (29 Kasım, Tur 9):
-                        çerçeveli çip + "~16:00" yerine ikon, pencerenin adı
-                        ve onu sınırlayan zil ("Açılış 17:30 TR"); gerekçe
-                        EarningsHorizon.tsx → "PENCERE SAATİ ZİLLE". */}
-                    <p className={styles.laneHead}>
-                      <LaneIcon lane={lane.key} />
-                      <span className={styles.laneTitle}>{lane.title}</span>
-                      {lane.clock && (
-                        <span className={`figure ${styles.laneClock}`}>{lane.key === "amc" && day.amcNote ? day.amcNote : lane.clock}</span>
-                      )}
-                    </p>
-                    {lane.key === "amc" && day.amcNote && tiles.length > 0 && (
-                      <span className={`figure ${styles.laneNote}`}>{day.amcNote}</span>
-                    )}
-                    {/* Karosu olmayan pencere de "+N"ini basar (24 Kasım):
-                        "133 Şirket" yazan günde boş satır kalmasın. */}
-                    {onlyMore ? (
-                      /* KAROSUZ PENCERE (1 Aralık): yalnız "+3" hapı duran
-                         hücre ölü görünüyordu. Penceredeki en büyük üç
-                         şirketin sembolü + listeye giden "+N" hapı. */
-                      <p className={styles.laneRest}>
-                        {names.length > 0 && <span className={styles.laneNames}>{names.join(" \u00b7 ")}</span>}
-                        {moreChip(`${styles.more} ${styles.moreChip}`)}
-                      </p>
-                    ) : tiles.length > 0 ? (
-                      <ul className={styles.tiles}>
-                        {tiles.map((tile, index) => (
+              <DayBar day={item} />
+              {item.resultText && <span className="sr-only">{item.resultText.label}</span>}
+            </button>
+          );
+        })}
+      </div>
+      <section id={DAY_ID} aria-labelledby="ufuk-gun-baslik" className={styles.day}>
+        <header className={styles.dayHead}>
+          <h3 id="ufuk-gun-baslik" aria-live="polite">
+            <time dateTime={day.date}>{day.dayNumber} {day.month} {day.weekday}</time>
+            {day.count > 0 && !day.closed && <span className="figure">{day.countText}</span>}
+          </h3>
+          {day.resultText && (
+            <span className={styles.dayResult}>
+              <span aria-hidden>▲ {day.resultText.beat}</span>
+              <span aria-hidden>▼ {day.resultText.miss}</span>
+              <span className="sr-only">{day.resultText.label}</span>
+            </span>
+          )}
+          {day.count > 0 && !day.closed && (
+            inPage
+              ? <a href={day.moreHref} className={styles.dayList} aria-label={listName}>{listBody}</a>
+              : <Link href={day.moreHref} prefetch={false} className={styles.dayList} aria-label={listName}>{listBody}</Link>
+          )}
+        </header>
+        {day.closed || visible.length === 0 ? (
+          <p className={styles.voidDay}>{day.closed ? labels.marketClosed : labels.emptyDay}</p>
+        ) : (
+          <div key={day.date} className={styles.windows}>
+            {visible.map((lane, index) => {
+              const { key } = lane;
+              const tiles = day.lanes[key];
+              const { count, names, more } = day.preview[key];
+              const clock = key === "amc" ? day.close : lane.clock;
+              const alt = key === "amc" ? day.closeAlt : lane.clockAlt;
+              const remaining = <>{labels.more.replace("{count}", String(more))}<Arrow size={13} weight="bold" aria-hidden /></>;
+              const linkLabel = [lane.title, labels.more.replace("{count}", String(more)), listName].join(", ");
+              return (
+                <section key={key} className={styles.lane} data-lane={key} aria-labelledby={`ufuk-${key}`}>
+                  <h4 id={`ufuk-${key}`} className={styles.laneHead}>
+                    <LaneIcon lane={key} />
+                    <span className={styles.laneTitle}>{lane.title} <b className="figure">{count}</b></span>
+                    {clock && <span className={`figure ${styles.laneClock}`}>{clock} <span>{alt}</span></span>}
+                  </h4>
+                  <div className={styles.laneBody}>
+                    {tiles.length > 0 && (
+                      <ul className={styles.tiles} style={{ "--companies": tiles.length } as CSSProperties}>
+                        {tiles.map((tile, position) => (
                           <Tile
                             key={tile.symbol}
                             tile={tile}
-                            feature={featureOf(tiles, index)}
-                            order={order.get(tile.symbol) ?? 0}
-                            pressed={activeDay === day.date && current?.symbol === tile.symbol}
-                            onSelect={() => {
-                              setActiveDay(day.date);
-                              setSelected(tile.symbol);
-                            }}
+                            order={index * 4 + position}
+                            pressed={current?.symbol === tile.symbol}
+                            onSelect={() => setSelected(tile.symbol)}
                             karne={karne}
                           />
                         ))}
-                        {more > 0 && (
-                          <li className={styles.tileItem} data-more style={{ "--i": order.size } as CSSProperties}>
-                            {moreChip(`${styles.more} ${styles.moreCard}`)}
-                          </li>
-                        )}
                       </ul>
-                    ) : (
-                      /* Boş değer sitenin her yerinde "–" (10 Kasım tutarlılık
-                         denetimi; ortalanmış gri "Yok" kalktı). Ekran
-                         okuyucu sözcüğü duyar. */
-                      <span className={styles.laneEmpty}>
-                        <span aria-hidden>{NO_VALUE}</span>
-                        <span className="sr-only">{labels.emptyLane}</span>
-                      </span>
+                    )}
+                    {(names.length > 0 || more > 0) && (
+                      <div className={styles.remaining}>
+                        {names.map((symbol) => (
+                          <Link key={symbol} href={earningsHref(symbol)} prefetch={false}>{symbol}</Link>
+                        ))}
+                        {more > 0 && (inPage
+                          ? <a href={day.moreHref} className={styles.more} aria-label={linkLabel}>{remaining}</a>
+                          : <Link href={day.moreHref} prefetch={false} className={styles.more} aria-label={linkLabel}>{remaining}</Link>
+                        )}
+                      </div>
                     )}
                   </div>
-                );
-              })
-            )}
-          </section>
-        ))}
-      </div>
-
-      {!quiet && <Readout tile={current} karne={karne} labels={labels} />}
-    </>
+                </section>
+              );
+            })}
+          </div>
+        )}
+      </section>
+      {current && <Readout tile={current} karne={karne} labels={labels} />}
+    </div>
   );
-}
-
-/** Hiçbir penceresinde karo da "+N" de olmayan açık gün (takvimde o gün
-    açıklayan yok): pencere satırları yerine tek satır. */
-function isVoid(day: HorizonDay): boolean {
-  return (["bmo", "amc", "other"] as const).every((lane) => day.lanes[lane].length === 0 && day.more[lane] === 0);
 }
 
 /** Gün şeridi (1 Aralık 2026): kulvar üstünde günün bilanço sayısı / haftanın
@@ -582,7 +465,7 @@ function DayBar({ day }: { day: HorizonDay }) {
   );
 }
 
-function LaneIcon({ lane }: { lane: WeekLane }) {
+function LaneIcon({ lane }: { lane: ReportWindow }) {
   const Icon = LANE_ICON[lane];
   return (
     <span aria-hidden className={styles.laneIcon} data-lane={lane}>
@@ -600,29 +483,22 @@ function LaneIcon({ lane }: { lane: WeekLane }) {
     içindeki haftalık büyükler (`tileTierOf`) öne çıkan kart; tek sayıdaysa
     sonuncusu tam satır (`wide`). Yalnız haftalık büyükler sayılsaydı MSFT'siz
     bir günde (salı: UNH, V) hiç öne çıkan olmuyordu. Masaüstü yok sayar. */
-function featureOf(tiles: HorizonTile[], index: number): "wide" | "feature" | undefined {
-  const featured = Math.max(Math.min(2, tiles.length), tiles.slice(0, 4).filter((tile) => tile.tier === "big").length);
-  if (index >= featured) return undefined;
-  return featured % 2 === 1 && index === featured - 1 ? "wide" : "feature";
-}
-
+/* Tek gün düzeni şirketin adını her genişlikte gösterir. */
 function Tile({
   tile,
-  feature,
   order,
   pressed,
   onSelect,
   karne,
 }: {
   tile: HorizonTile;
-  feature: "wide" | "feature" | undefined;
   order: number;
   pressed: boolean;
   onSelect: () => void;
   karne: Karne;
 }) {
   return (
-    <li className={styles.tileItem} data-tier={tile.tier} data-feature={feature} style={{ "--i": order } as CSSProperties}>
+    <li className={styles.tileItem} data-tier={tile.tier} style={{ "--i": order } as CSSProperties}>
       {/* KARONUN TAMAMI TEK DÜĞME: logo, sembol ve kareler. Yalnız logo
           düğmeyken sembole dokunmak boşa gidiyordu. */}
       <button
@@ -712,93 +588,80 @@ function ReadoutKarne({ karne, symbol, labels }: { karne: Karne; symbol: string;
    Karne cümlesi ("Son 4 çeyreğin 2 tanesinde…") görselde "2/4 Çeyrekte
    Aşıldı" ile aynı şeyi söylüyordu; ekran okuyucuya kalıyor. Telefonda
    üç kısa satır: kim + buton, sayılar, karne. */
-function Readout({ tile, karne, labels }: { tile: HorizonTile | null; karne: Karne; labels: Labels }) {
+function Readout({ tile, karne, labels }: { tile: HorizonTile; karne: Karne; labels: Labels }) {
   return (
-    <div id={READOUT_ID} className={tile ? styles.readout : "sr-only"} aria-live="polite">
-      {tile ? (
-        <>
-          <div className={styles.readoutWho}>
-            <LogoTile symbol={tile.symbol} logoUrl={tile.logoUrl} size="lg" className={styles.readoutLogo} />
-            <div className="min-w-0">
-              <p className={styles.readoutSymbol}>
-                {tile.symbol}
-                <span className={styles.readoutName}>{tile.name}</span>
-              </p>
-              {/* Gün ve pencere tek künye (29 Kasım, Tur 9): pencere çipi
-                  okuma kartında ikinci bir hap katıyordu; karoyu seçen okur
-                  pencereyi zaten şerit başından okudu. */}
-              <p className={styles.readoutWhen}>
-                <span className={styles.readoutDay}>{tile.whenText}</span>
-                <span aria-hidden>{"\u00b7"}</span>
-                <span>{tile.laneText}</span>
-              </p>
-            </div>
+    <div id={READOUT_ID} className={styles.readout} aria-live="polite">
+      <div key={tile.symbol} className={styles.readoutWho}>
+        <LogoTile symbol={tile.symbol} logoUrl={tile.logoUrl} size="lg" className={styles.readoutLogo} />
+        <div className="min-w-0">
+          <p className={styles.readoutSymbol}>
+            {tile.symbol}
+            <span className={styles.readoutName}>{tile.name}</span>
+          </p>
+          {/* Gün ve pencere tek künye (29 Kasım, Tur 9): pencere çipi
+              okuma kartında ikinci bir hap katıyordu; karoyu seçen okur
+              pencereyi zaten şerit başından okudu. */}
+          <p className={styles.readoutWhen}>
+            <span className={styles.readoutDay}>{tile.whenText}</span>
+            <span aria-hidden>{"\u00b7"}</span>
+            <span>{tile.laneText}</span>
+          </p>
+        </div>
+      </div>
+      <dl className={styles.readoutFacts}>
+        {/* EKSİK ÖLÇÜ YER TUTMAZ (10 Kasım): beklentisi olmayan küçük
+            şirkette şerit "Gelir Beklentisi –" basıyordu. Bilinmeyen
+            ölçünün sütunu hiç çizilmez; kalanlar eşit paylaşır. */}
+        {tile.revenueText && (
+          <div>
+            <dt>{labels.revenueEstimate}</dt>
+            <dd className="numeral">{tile.revenueText}</dd>
           </div>
-          <dl className={styles.readoutFacts}>
-            {/* EKSİK ÖLÇÜ YER TUTMAZ (10 Kasım): beklentisi olmayan küçük
-                şirkette şerit "Gelir Beklentisi –" basıyordu. Bilinmeyen
-                ölçünün sütunu hiç çizilmez; kalanlar eşit paylaşır. */}
-            {tile.revenueText && (
-              <div>
-                <dt>{labels.revenueEstimate}</dt>
-                <dd className="numeral">{tile.revenueText}</dd>
-              </div>
-            )}
-            {tile.epsText && (
-              <div>
-                <dt>{labels.epsEstimate}</dt>
-                <dd className="numeral">{tile.epsText}</dd>
-              </div>
-            )}
-            {tile.capText && (
-              <div>
-                <dt>{labels.marketCap}</dt>
-                <dd className="numeral">{tile.capText}</dd>
-              </div>
-            )}
-            {/* Açıklanmışsa gerçekleşen EPS, beklentiye göre yön rengiyle
-                ve glifle (renk tek taşıyıcı değil). */}
-            {tile.epsActualText && (
-              <div>
-                <dt>{labels.reported}</dt>
-                <dd className="numeral" data-dir={tile.surprise ?? undefined}>
-                  {tile.surprise === "beat" ? "▲ " : tile.surprise === "miss" ? "▼ " : ""}
-                  {tile.epsActualText}
-                </dd>
-              </div>
-            )}
-          </dl>
-          <div className={styles.readoutKarne}>
-            <p className={styles.readoutKarneLabel}>{labels.beatRecord}</p>
-            <div className={styles.readoutKarneRow}>
-              <Suspense
-                fallback={
-                  <>
-                    <Squares slots={null} large />
-                    <span className={styles.readoutKarneNote}>{labels.karneLoading}</span>
-                  </>
-                }
-              >
-                <ReadoutKarne karne={karne} symbol={tile.symbol} labels={labels} />
-              </Suspense>
-            </div>
+        )}
+        {tile.epsText && (
+          <div>
+            <dt>{labels.epsEstimate}</dt>
+            <dd className="numeral">{tile.epsText}</dd>
           </div>
-          <div className={styles.readoutLinks}>
-            <Link href={tile.href} prefetch={false} className={buttonClass({ variant: "ghost", size: "sm", className: styles.readoutButton })}>
-              {labels.companyPage}
-              <ArrowUpRight size={13} weight="bold" aria-hidden />
-            </Link>
-            {tile.analysisHref && (
-              <Link href={tile.analysisHref} prefetch={false} className={buttonClass({ variant: "quiet", size: "sm", className: styles.readoutButton })}>
-                {labels.analysis}
-                <ArrowUpRight size={13} weight="bold" aria-hidden />
-              </Link>
-            )}
+        )}
+        {tile.capText && (
+          <div>
+            <dt>{labels.marketCap}</dt>
+            <dd className="numeral">{tile.capText}</dd>
           </div>
-        </>
-      ) : (
-        <p className={styles.readoutHint}>{labels.hint}</p>
-      )}
+        )}
+        {/* Açıklanmışsa gerçekleşen EPS, beklentiye göre yön rengiyle
+            ve glifle (renk tek taşıyıcı değil). */}
+        {tile.epsActualText && (
+          <div>
+            <dt>{labels.reported}</dt>
+            <dd className="numeral" data-dir={tile.surprise ?? undefined}>
+              {tile.surprise === "beat" ? "▲ " : tile.surprise === "miss" ? "▼ " : ""}
+              {tile.epsActualText}
+            </dd>
+          </div>
+        )}
+      </dl>
+      <div className={styles.readoutKarne}>
+        <p className={styles.readoutKarneLabel}>{labels.beatRecord}</p>
+        <div className={styles.readoutKarneRow}>
+          <Suspense fallback={<Squares slots={null} large />}>
+            <ReadoutKarne karne={karne} symbol={tile.symbol} labels={labels} />
+          </Suspense>
+        </div>
+      </div>
+      <div className={styles.readoutLinks}>
+        <Link href={tile.href} prefetch={false} className={buttonClass({ variant: "ghost", size: "sm", className: styles.readoutButton })}>
+          {labels.companyPage}
+          <ArrowUpRight size={13} weight="bold" aria-hidden />
+        </Link>
+        {tile.analysisHref && (
+          <Link href={tile.analysisHref} prefetch={false} className={buttonClass({ variant: "quiet", size: "sm", className: styles.readoutButton })}>
+            {labels.analysis}
+            <ArrowUpRight size={13} weight="bold" aria-hidden />
+          </Link>
+        )}
+      </div>
     </div>
   );
 }

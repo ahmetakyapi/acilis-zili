@@ -5,7 +5,7 @@ import { ALL_MEMBERS, SPX_MEMBERS, primaryOnly } from "@/db/seed/indices";
 import { getStatus } from "@/lib/data";
 import { loadBoardBars } from "@/lib/market-boards";
 import { barDate } from "@/lib/period-returns";
-import { getQuotes } from "@/lib/providers";
+import { getDisplayQuotes } from "@/lib/providers";
 import { getDailyMarketSeries } from "@/lib/providers/daily-markets";
 import { getSeries } from "@/lib/providers/fred";
 import type { Bar, MacroObservation } from "@/lib/providers/types";
@@ -63,7 +63,7 @@ function closesOf(bars: readonly Bar[] | undefined) {
  * görüntülemede çiziliyor ve orada Günün Hareketleri ile teknik panel
  * ALL'ı soruyor (`components/today/home/index-snapshot.ts`): ikinci ~500
  * sembollük paket, ikinci sağlayıcı turu demekti. ALL, S&P'yi kapsıyor;
- * getQuotes sıralı anahtarla tekilleştirdiği için tur artık istek içinde
+ * getDisplayQuotes sıralı anahtarla tekilleştirdiği için tur artık istek içinde
  * tek. Bedel yalnız S&P sekmesinde bir paket fazlası. Sayım sekmenin
  * kuralıyla: değişimi bilinmeyen satır "yatay" sayılmıyor, hiç sayılmıyor.
  *
@@ -84,7 +84,7 @@ function closesOf(bars: readonly Bar[] | undefined) {
 async function breadth(): Promise<{ reading: SentimentReading | null; session: SentimentSnapshot["breadthSession"] }> {
   const status = await getStatus();
   const members = primaryOnly(SPX_MEMBERS);
-  const result = await getQuotes(primaryOnly(ALL_MEMBERS).map((member) => member.symbol), status);
+  const result = await getDisplayQuotes(primaryOnly(ALL_MEMBERS).map((member) => member.symbol), status);
   if (!result.ok || result.stale) return { reading: null, session: null };
   const { advancing, known } = breadthCounts(members.map((member) => member.symbol), result.data, status);
   const reading = breadthReading(advancing, known, members.length, status.sessionDate);
@@ -95,7 +95,7 @@ async function breadth(): Promise<{ reading: SentimentReading | null; session: S
 export const getSentiment = cache(async function getSentiment(): Promise<SentimentSnapshot> {
   const status = await getStatus();
   const [vix, credit, bars, breadthResult] = await Promise.all([
-    getDailyMarketSeries(VIX_SERIES, FEAR_HISTORY),
+    getDailyMarketSeries(VIX_SERIES, FEAR_HISTORY, { screen: true }),
     getSeries(HY_SPREAD, FEAR_HISTORY),
     loadBoardBars(status),
     breadth(),

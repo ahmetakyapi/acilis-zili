@@ -4,7 +4,7 @@ import styles from "../stock.module.css";
 import { DataError, Panel, PanelHeader } from "@/components/ui/primitives";
 import { type Dictionary, type Locale } from "@/lib/i18n";
 import { getRecommendations } from "@/lib/providers/finnhub";
-import { getQuotes } from "@/lib/providers";
+import { getDisplayQuotes } from "@/lib/providers";
 import { getLatestTarget, getStatus } from "@/lib/data";
 import { getConsensusTarget } from "@/lib/analyst-target-data";
 import { analysisHref } from "@/lib/analysis";
@@ -48,7 +48,7 @@ export async function AnalystCard({
       : null;
   /* Potansiyel CANLI fiyata göre — başlıktaki kotasyonla aynı anahtar
      (`[symbol]`), istek içinde tek tur. Kotasyon yoksa yalnızca hedef. */
-  const quote = shown ? await getQuotes([symbol], status) : null;
+  const quote = shown ? await getDisplayQuotes([symbol], status) : null;
   const price = quote?.ok ? quote.data[symbol.toUpperCase()]?.price ?? null : null;
   const upside = shown && price && price > 0 ? ((shown.price - price) / price) * 100 : null;
 
