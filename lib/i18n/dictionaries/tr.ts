@@ -203,10 +203,15 @@ const tr = {
     reportsCount: "{n} Bilanço",
     reportsCountOne: "{n} Bilanço",
     marketLeaders: "Piyasanın Devleri",
+    prevLeaders: "Önceki Şirketleri Göster",
+    nextLeaders: "Sonraki Şirketleri Göster",
+    leadersShort: "Liderler",
+    sectorsShort: "Sektörler",
+    unavailable: "Sıralama için yeterli piyasa değeri yok.",
     leadersByCap: "Piyasa Değerine Göre",
 
-    companyCount: "Dizindeki Şirket",
-    sectorCount: "Sektör Grubu",
+    companyCount: "Şirket",
+    sectorCount: "Sektör",
     scheduledReports: "Takvimdeki Bilanço",
     followedCompanies: "Takip Edilen Şirket",
     analysisDescription: "Gerçekleşen sonuçlar, piyasanın beklentileri ve bir sonraki çeyreğe bakış.",
@@ -1313,7 +1318,7 @@ const tr = {
 
   companies: {
     searchLabel: "Şirket Bul",
-    searchPlaceholder: "Sembol veya şirket adı",
+    searchPlaceholder: "Şirket veya sembol",
     searchSubmit: "Ara",
     searchResults: "“{query}” için {n} şirket",
     clearSearch: "Aramayı Temizle",
@@ -1951,6 +1956,9 @@ const tr = {
   },
 
   stories: {
+    searchSymbol: "Sembol Ara",
+    symbolPlaceholder: "Sembol",
+    clearFilter: "Tüm Yazıları Gör",
     listView: "Liste Görünümü",
     title: "Mercek",
     eyebrow: "Mercek Altında",
@@ -2946,7 +2954,7 @@ const tr = {
   },
   sessionBell: {
     /* Telefonda katlı panel (29 Kasım, Tur 9; SessionBellFold.tsx). */
-    foldHint: "Zilin ne zaman çaldığını ve günün üç seansını kadranda adım adım oynatır.",
+    foldHint: "Seansı seç veya açılış ve kapanış zillerini oynat.",
     foldOpen: "Kadranı Aç",
     foldClose: "Kadranı Kapat",
     title: "Seans Zili",
@@ -2966,17 +2974,18 @@ const tr = {
     /* Gün şeridinde zil rozetlerinin altı: "Açılış 17:30". */
     openShort: "Açılış",
     closeShort: "Kapanış",
-    chipsLabel: "Seanslar: dokun, o seansı oynat",
+    chipsLabel: "Oynatmak için bir seans seç",
     /* Yalnız ince işaretçide görünür (bell.css `.sb-hint`): dokunmatikte
        seans kartları ve not aynı işi görüyor. */
-    dialHint: "Kadranın üzerinde gezin ya da bir saatine dokun: ibre oraya yürür.",
-    note: "Zil günde iki kez çalar: asıl seans açılırken ({open}) ve kapanırken ({close}). Bir seansa dokun, ibre o seansı dolaşsın.",
+    dialHint: "Bir saat seçerek seansı incele.",
+    note: "Asıl seansın açılış zili {open}, kapanış zili {close}.",
     weekend: "hafta sonu",
-    closedNote: "Bugün işlem yok ({name}). Sıradaki açılış: {next}. Kadran o günün seanslarını gösteriyor; bir seansa dokun ya da günü oynat.",
+    closedNote: "Piyasa kapalı ({name}). Sıradaki açılış {next}.",
     previewHeading: "Sıradaki İşlem Günü · {date}",
     previewDay: "{day} Önizlemesi",
-    label:
-      "Seans zili: New York saatini gösteren 24 saatlik kadran ve bir çan. Renkli dilimler günün seansları; asıl seans mavi, ön ve akşam seansı pirinç. İbre asıl seansın başına ve sonuna gelince çan vurulur.",
+    label: "New York saatiyle 24 saatlik seans kadranı",
+    ring: "Zili Çal",
+    dialKeys: "Ok tuşlarıyla 15 dakika ilerle veya geri git. Esc ile şimdiye dön.",
   },
   screening: {
     eyebrow: "Önce Ele, Sonra İncele",

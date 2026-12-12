@@ -1,14 +1,31 @@
 /* 390px baseline: the table began at y697, with no directory search.
    Inline coverage leaves room for a full-universe search in the existing cover. */
-.hero { gap:28px; }
+
 /* Kapsam solda, arama sağda — tek satır. İkisi ayrı bant olduğunda arama
    kendi etiket satırıyla birlikte 90 pikselden fazla yer kaplıyordu. */
-.coverRow { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px 28px; margin-top:20px; }
-.coverage { display:flex; flex-wrap:wrap; gap:8px 24px; }
-.coverage > div { display:flex; align-items:baseline; gap:7px; }
-.coverage dt { order:2; color:var(--text-muted); font-size:13px; }
-.coverage dd { color:var(--text-strong); font-size:22px; font-weight:600; letter-spacing:-.04em; }
-.search { min-width:0; flex:1 1 250px; max-width:330px; }
+/* Kullanıcının 1679 CSS px örneğinde iki uzun sütun 382 px tutuyordu.
+   Başlık ve arama 82 + 14 + 46 = 142 px. Beşli sıralamanın yanında
+   sektörler artık yarım ekranla sınırlı değil. Ortak sayfa çerçevesi
+   yalnız bu dizinde daha sıkı. Genişlik değişince önce ray daralır. */
+header.hero.hero.hero {
+ display:grid; align-items:center; grid-template-columns:minmax(352px,36%) minmax(0,1fr);
+ gap:16px 24px; --heading-page:clamp(30px,2.8vw,42px);
+}
+.intro, .title, .visual, .filters { min-width:0; }
+.intro { display:grid; align-items:center; gap:14px; }
+.identity { display:flex; align-items:center; gap:12px; min-width:0; }
+.skyline { flex:none; width:clamp(80px,7.5vw,110px); height:auto; margin-inline:-8px -6px; }
+.title { flex:1; }
+.title h1 { width:fit-content; font-size:var(--heading-page); line-height:1.1; font-weight:700; letter-spacing:-.046em; margin:0; }
+.coverage { display:flex; align-items:center; gap:4px 12px; margin:6px 0 0; flex-wrap:wrap; }
+.coverage > div { display:flex; align-items:baseline; gap:4px; font-size:14px; line-height:1.25; }
+.coverage > div + div::before { content:""; display:block; width:4px; height:4px; align-self:center; border-radius:50%; margin-right:8px; background:var(--line-strong); }
+.coverage dt { order:2; color:var(--text-body); }
+.coverage dd { color:var(--text-strong); font-weight:650; }
+.search { width:100%; min-width:0; }
+.visual { border-left:1px solid var(--line); padding-inline-start:24px; }
+.filters { grid-column:1 / -1; position:relative; padding-top:14px; border-top:1px solid var(--line-soft); }
+.hero[data-searching] .intro { grid-column:1 / -1; grid-template-columns:minmax(352px,1fr) minmax(300px,40%); gap:24px; }
 .searchField { display:flex; min-width:0; align-items:center; gap:9px; padding:4px 4px 4px 13px; border:1px solid var(--line); border-radius:999px; background:var(--surface-sunken); box-shadow:var(--shadow-well); transition:border-color .2s var(--ease-brand),background .2s var(--ease-brand),box-shadow .2s var(--ease-brand); }
 .searchField:hover { border-color:var(--line-strong); background:var(--surface-solid); }
 .searchField:focus-within { border-color:var(--line-focus); box-shadow:var(--shadow-well), var(--shadow-focus); }
@@ -25,10 +42,11 @@
 .results p { overflow-wrap:anywhere; }
 .results a { display:inline-flex; min-height:44px; align-items:center; color:var(--primary-ink); font-weight:600; }
 @media(max-width:767px) {
- .hero { padding:20px 18px; gap:18px; }
- .coverRow { margin-top:14px; gap:12px 20px; }
- .coverage { gap:6px 20px; }
- .coverage dd { font-size:20px; }
+ .skyline { width:80px; }
+ .identity { gap:8px; }
+ .coverage { gap:4px 8px; }
+ .coverage > div { font-size:13px; }
+ .coverage > div + div::before { margin-right:4px; }
  /* Dar ekranda arama tam genişliğe geçiyor: kapsam satırının yanında
     kalsaydı iki rakamla aynı satırı paylaşıp 120 piksele düşerdi. */
  .search { flex-basis:100%; max-width:none; }
@@ -49,6 +67,28 @@
 
 /* Tek yükleme göstergesi tablonun. Aynı kotasyonu bekleyen kapak,
    CompanyLeaders ile aynı kap genişliğinde dikey yerini ayırır. */
-.reserve { container:directory-reserve / inline-size; }
-.reserve::before { content:""; display:block; height:342px; }
-@container directory-reserve (max-width:531px) { .reserve::before { height:124px; } }
+/* Başlık 38, ara 8, şirket satırı 103 px. */
+.reserve { height:149px; }
+@media(max-width:1099px) {
+ header.hero.hero.hero { grid-template-columns:minmax(328px,36%) minmax(0,1fr); gap:14px 16px; }
+ .visual { padding-inline-start:16px; }
+ .identity { gap:8px; }
+}
+@media(max-width:899px) {
+ header.hero.hero.hero { grid-template-columns:minmax(0,1fr); gap:12px; }
+ .intro, .hero[data-searching] .intro { grid-template-columns:minmax(328px,1fr) minmax(200px,40%); gap:16px; }
+ .visual { border-left:0; padding:0; }
+ .filters { padding-top:10px; }
+}
+@media(max-width:679px) {
+ .intro, .hero[data-searching] .intro { grid-template-columns:minmax(0,1fr); gap:12px; }
+ .skyline { width:76px; }
+ .title h1 { font-size:30px; }
+ .filters { padding-top:8px; }
+}
+@media(max-width:374px) {
+ .skyline { width:58px; }
+ .title h1 { font-size:25px; }
+ .coverage { gap:3px 6px; }
+ .coverage > div + div::before { display:none; }
+}

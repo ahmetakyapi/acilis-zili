@@ -121,3 +121,8 @@
   .tiles[data-filtered] .tile { grid-template-columns: auto minmax(0, 1fr); }
   .tiles[data-filtered] .tile small { grid-column: 2; }
 }
+
+/* Mevcut ikon yuvası ve metin hattı sabit. Şeffaf kenarlar yana taşar. */
+.art { display:grid; place-items:center; width:34px; height:34px; }
+.art img { width:44px; max-width:none; height:auto; }
+@media(max-width:639px) { .art img { width:40px; } }

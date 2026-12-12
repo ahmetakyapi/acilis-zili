@@ -726,6 +726,12 @@
   gap: 0.5rem;
   margin-top: 1.1rem;
 }
+/* Masaüstünde kimliğin 36 + 8 px'ini iki sütun aralığından (2×10)
+   ve indirme bağlantılarının dört yanından (4×6) karşıla. Açıklamanın
+   genişliği, başlık puntosu ve butonların yüksekliği değişmez. */
+@media (min-width:1024px) {
+  .heroActions > a { padding-inline:10px; }
+}
 
 /* PAYLAŞ TELEFONDA 44 PİKSEL SATIR (29 Kasım, Tur 9b). İki indirme
    butonundan sonra "Paylaş" 390'da kendi satırına iniyor; düğme yazının

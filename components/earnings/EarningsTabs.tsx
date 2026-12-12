@@ -1,7 +1,14 @@
+import Image from "next/image";
 import { TabBar, TabItem } from "@/components/ui/primitives";
 import type { Dictionary } from "@/lib/i18n";
 import styles from "@/components/motion/DirectoryExperience.module.css";
 import own from "./EarningsTabs.module.css";
+
+/** Dört sekmenin aynı küçük kimliği. Sayfadaki tek tarih kaynağı seçili
+ * hafta veya ay. Süs çiziminde okunacak tarih ya da ikinci başlık yok. */
+export function EarningsLead() {
+  return <Image src="/art/takvim.webp" width={288} height={216} alt="" unoptimized fetchPriority="low" />;
+}
 
 /**
  * Bilançolar ekranının sekme çubuğu.

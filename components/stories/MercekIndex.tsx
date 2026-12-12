@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { StoryCast, type CastMember } from "@/components/stories/StoryVisual";
+import { MercekLens } from "./MercekEmpty";
 import { ReadingMode } from "./ReadingMode";
 import { StorySignature } from "@/components/stories/StorySignature";
 import type { SignatureBlock } from "@/lib/story-signature";
@@ -49,24 +50,24 @@ import styles from "./MercekIndex.module.css";
  *   başlıkla aynı hatta, tek satır; sığmazsa şerit KAYAR (sarmaz) ve
  *   `ScrollEdges` sağ kenarı soldurur — kaydırma saklanmaz (CLAUDE.md).
  *   Dar ekranda (< 1024) şerit açıklamanın altına iner, yine tek satır.
- * - MERCEK İMİ. Başlığın solunda `lens` mürekkep sahnesi: satırların
+ * - İLK MERCEK İMİ. Başlığın solunda `lens` mürekkep sahnesi: satırların
  *   üstünde gezen büyüteç, bir satırın altını pirinçle çiziyor — bölümün
  *   adının kendisi. Renk temadan (`--text-strong`, `--brass`; mavi yok),
  *   bir kez oynuyor, hareketi azaltana son kare. Telefonda (< 640) basılmaz:
  *   320'de başlığın yanında yer yok ve kapağı uzatmaktan başka iş görmez.
+ *   Yeni minyatür yalnız başlık satırının sağında, kendi izine yükseklik
+ *   dayatmadan telefona da sığıyor. Çiplerin önündeki etiketin yerinde
+ *   artık arşivdeki bütün sembolleri öneren tek alan var.
  *
  * Ölçümler `MercekIndex.module.css` → KAPAK.
  */
 export function MercekMasthead({
   title,
   description,
-  mark,
   filters,
 }: {
   title: string;
   description: string;
-  /** Başlığın solundaki süs (mürekkep sahnesi); `aria-hidden` kendinde. */
-  mark?: ReactNode;
   filters?: ReactNode;
 }) {
   return (
@@ -75,7 +76,7 @@ export function MercekMasthead({
       data-embedded="false"
       data-has-filters={filters ? "true" : "false"}
     >
-      {mark && <div className={styles.mastMark}>{mark}</div>}
+      <div className={styles.mastMark}><MercekLens /></div>
       <div className={cn("page-heading-copy", styles.mastTitle)}>
         <h1>{title}</h1>
       </div>

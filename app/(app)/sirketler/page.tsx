@@ -8,7 +8,7 @@ import { CompanyCards } from "@/components/ui/CompanyCards";
 import { CompanySearch } from "@/components/companies/CompanySearch";
 import companyStyles from "@/components/companies/CompanyDirectory.module.css";
 import table from "@/components/companies/CompanyTable.module.css";
-import { DirectoryHeader } from "@/components/motion/DirectoryHeader";
+import Image from "next/image";
 import { MotionExperience, ScrollProgress } from "@/components/motion/PremiumMotion";
 import { BoardSortHead, BoardSortMenu, BoardTableSkeleton, CompanyCell, MoreBand, MoveFigure, board, phoneSlots, rowStep } from "@/components/markets/BoardTable";
 import { RowFlip, RowTap } from "@/components/markets/RowFlip";
@@ -149,7 +149,7 @@ function SectorChip({
   href: string;
   active: boolean;
   label: string;
-  count: number;
+  count: string;
 }) {
   return (
     <Link
@@ -300,22 +300,29 @@ export default async function CompaniesPage(props: PageProps<"/sirketler">) {
   };
 
   const candidates = directoryCandidates(rows, limit, sort, dir);
-  const market = directoryQuotes(companies, candidates);
+  // Aramada üst sıralamanın ayrı sembollerini isteme. Sonuçlar ilk
+  // ekrana çıkar ve sıralama için eşleşmeyen şirketler yüklenmez.
+  const market = directoryQuotes(query ? matched : companies, candidates);
   // Kapak haftalık barları beklemez. Fiyat güncellenince tablo, sektör
   // payları ve ilk on şirket aynı değerlerle hesaplanır.
-  const cover = market.then(({ companies: priced, quotes, quotesResult, status }) => {
+  const cover = query ? null : market.then(({ companies: priced, quotes, quotesResult, status }) => {
     const leaders = priced.filter(row => row.marketCap !== null && row.marketCap > 0)
       .sort((a, b) => (b.marketCap ?? 0) - (a.marketCap ?? 0)).slice(0, 10);
     return (
       <CoverTabs
+        count={leaders.length}
         labels={{
+          prev: t.directory.prevLeaders,
+          next: t.directory.nextLeaders,
+          leadersShort: t.directory.leadersShort,
+          sectorsShort: t.directory.sectorsShort,
           group: t.toolVisuals.companies.coverTabs,
           leaders: t.directory.marketLeaders,
           leadersMeta: t.directory.leadersByCap,
           sectors: t.toolVisuals.companies.distTitle,
           sectorsMeta: t.toolVisuals.companies.distMeta,
         }}
-        sectors={query ? null : (
+        sectors={totalGroups < 2 ? null : (
           <SectorDistribution
             companies={priced}
             activeKey={activeGroup?.key ?? null}
@@ -330,7 +337,7 @@ export default async function CompaniesPage(props: PageProps<"/sirketler">) {
             kendi panelindeydi; artık tek yeri burası (gerekçe
             `CoverTabs`, `SectorDistribution`). Arama varken sekme yok:
             bir aramanın sonucu dağılım değil, tek tek şirketler. */}
-        <CompanyLeaders leaders={leaders} locale={locale} scrollLabels={{ prev: t.common.scrollPrev, next: t.common.scrollNext }} />
+        <CompanyLeaders leaders={leaders} locale={locale} empty={t.directory.unavailable} />
         {/* Liderlerin şirket kartı ayrı bir anahtarla (`set`): tablo
             satırı aynı sembolü kendi anahtarıyla kaydediyor. İki kart
             artık satırla aynı kotasyon ve değeri kullanıyor. */}
@@ -352,22 +359,33 @@ export default async function CompaniesPage(props: PageProps<"/sirketler">) {
   return (
     <MotionExperience className={styles.page}>
       <ScrollProgress />
-      <DirectoryHeader shareInTitle share={<PageShare compactOnMobile align="right" path="/sirketler" title={t.companies.title} locale={locale} t={t} />} className={companyStyles.hero} title={t.companies.title} description={t.companies.subtitle}
-        visual={
-          <Suspense fallback={<div aria-hidden className={companyStyles.reserve} />}>{cover}</Suspense>
-        }>
-
+      <header className={cn("page-frame", companyStyles.hero)} data-searching={query ? "" : undefined}>
+        <div className={companyStyles.intro}>
+          <div className={companyStyles.identity}>
+            <Image src="/art/sirketler.webp" width={480} height={360} alt="" unoptimized
+              draggable={false} className={companyStyles.skyline} />
+            <div className={companyStyles.title}>
+              <h1>{t.companies.title}</h1>
+              <dl className={companyStyles.coverage}>
+                <div><dt>{t.directory.companyCount}</dt><dd><RollingFigure value={companies.length.toLocaleString(locale)} /></dd></div>
+                <div><dt>{t.directory.sectorCount}</dt><dd><RollingFigure value={String(totalGroups)} delayMs={180} /></dd></div>
+              </dl>
+            </div>
+            <PageShare compactOnMobile align="right" path="/sirketler" title={t.companies.title} locale={locale} t={t} />
+          </div>
         {/* KAPSAM VE ARAMA AYNI SATIRDA. İkisi alt alta iki bant halindeydi
             ve arama kendi etiket satırıyla birlikte 90 pikselden fazla yer
             kaplıyordu. Aynı satırda okunması da doğru: solda dizinin NE
             KADAR olduğu, sağda o dizinin içinde tek bir şirketi bulma yolu. */}
-        <div className={companyStyles.coverRow}>
+
           {/* Kapsam sayıları yüklemede sayaç gibi dönüyor (JS'siz, son hâl
               HTML'de); sektör sayısı şirket sayısının ardından. */}
-          <dl className={companyStyles.coverage}><div><dt>{t.directory.companyCount}</dt><dd><RollingFigure value={companies.length.toLocaleString(locale)} /></dd></div><div><dt>{t.directory.sectorCount}</dt><dd><RollingFigure value={String(totalGroups)} delayMs={180} /></dd></div></dl>
           <CompanySearch action={withLocale("/sirketler", locale)} query={query} sector={activeGroup?.key}
             sort={sort} direction={dir} labels={t.companies} />
         </div>
+        {cover && <div className={companyStyles.visual}>
+          <Suspense fallback={<div aria-hidden className={companyStyles.reserve} />}>{cover}</Suspense>
+        </div>}
         {/* SEKTÖR ŞERİDİ DE KAPAĞIN İÇİNE. Kendi bandında duruyordu ve o
             bant, kapağın sol sütununun altındaki boşlukla birlikte iki ayrı
             ölü alan yapıyordu. Şerit kapağın içine girince hem o boşluk
@@ -376,8 +394,8 @@ export default async function CompaniesPage(props: PageProps<"/sirketler">) {
             daraltırım. */}
         {/* Kategori şeridi — geniş ekranda iki satıra sarar, mobilde kayar
             (kaydırılabilir olduğu sağ kenar solmasından belli olur). */}
-        {shownGroups.length > 0 && (
-          <div className={cn("relative", styles.filters)}>
+        {shownGroups.length > 0 && (!query || shownGroups.length > 1 || activeGroup) && (
+          <div className={companyStyles.filters}>
             <ChipStrip
               activeKey={activeGroup?.key ?? null}
               scrollLabels={{ prev: t.common.scrollPrev, next: t.common.scrollNext }}
@@ -408,7 +426,7 @@ export default async function CompaniesPage(props: PageProps<"/sirketler">) {
                 href={sectorHref(null)}
                 active={!activeGroup}
                 label={t.companies.allSectors}
-                count={matched.length}
+                count={matched.length.toLocaleString(locale)}
               />
               {shownGroups.map((group) => {
                 const active = group.key === activeGroup?.key;
@@ -418,7 +436,7 @@ export default async function CompaniesPage(props: PageProps<"/sirketler">) {
                     href={sectorHref(active ? null : group.key)}
                     active={active}
                     label={sectorGroupLabel(group, locale)}
-                    count={groupCounts.get(group.key) ?? 0}
+                    count={(groupCounts.get(group.key) ?? 0).toLocaleString(locale)}
                   />
                 );
               })}
@@ -426,7 +444,7 @@ export default async function CompaniesPage(props: PageProps<"/sirketler">) {
           </div>
         )}
 
-      </DirectoryHeader>
+      </header>
 
       {/* Tablo AYRI AKIYOR. Eskiden kotasyonlar ve haftalık değişim sayfanın
           gövdesinde arka arkaya bekleniyordu: 514 sembol için altı ardışık
@@ -490,6 +508,7 @@ export default async function CompaniesPage(props: PageProps<"/sirketler">) {
       </QueryTransition>
 
       <GuideHint
+        headerArt="sirketler"
         label={t.guide.contextLabel}
         locale={locale}
         slugs={["degerleme", "piyasa-degeri"]}
@@ -796,11 +815,7 @@ async function CompaniesTable({
             meta={(() => {
               const parts = [
                 quotesResult.ok ? formatEtDateCompact(status.sessionDate, locale) : null,
-                hasMore
-                  ? t.companies.showing
-                      .replace("{n}", String(rows.length))
-                      .replace("{total}", String(total))
-                  : null,
+                // Açılan pay ve kalan satır sayısı devam bandında.
                 quotesResult.ok && quotesResult.stale
                   ? staleMark(t.data.mayBeStale, quotesResult.fetchedAt, locale)
                   : null,
@@ -835,7 +850,7 @@ async function CompaniesTable({
             items={sortItems}
             dir={dir}
             label={t.markets.phoneSort}
-            caption={`${slotLabel[lead]} · ${slotLabel[second]}`}
+            caption={lead === sort ? slotLabel[second] : `${slotLabel[lead]} · ${slotLabel[second]}`}
             ascLabel={t.markets.phoneSortAsc}
             descLabel={t.markets.phoneSortDesc}
           />

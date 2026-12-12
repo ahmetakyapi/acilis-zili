@@ -11,10 +11,11 @@
   color: var(--text-body);
   text-wrap: pretty;
 }
-@media (max-width: 639px) {
-  .hint { display: block; }
+@media (max-width: 639.98px) {
+  .hint { display: flex; align-items: center; gap: 14px; cursor: pointer; }
+  .hint img { width: min(32%, 96px); height: auto; flex: none; }
   /* Açıkken cümle gider: figürün kendi notu aynı şeyi söylüyor. */
   .fold input:checked ~ * .hint { display: none; }
   /* Anahtar panelin dibinde, altında 6 piksel; açıkken figürün altında. */
-  .fold label { margin-bottom: 6px; }
+  .fold input ~ label { margin-bottom: 6px; }
 }

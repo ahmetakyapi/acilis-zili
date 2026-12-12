@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { MotionExperience, ScrollProgress } from "@/components/motion/PremiumMotion";
 import polish from "@/components/motion/UtilityExperience.module.css";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
@@ -61,6 +62,16 @@ export const generateMetadata = pageMetadata({
 
 /** Vurgulu karolar: Claude analizinin iki odağı (Teknik Analiz, Hisse Seçimi). */
 const FEATURED = new Set(["/teknik-analiz", "/hisse-secimi"]);
+
+// Kapakla aynı işareti yalnızca ilgili hedefte kullan. Kalan ikonlar
+// işlemi tarif ediyor, örneğin arama ekranına da gökdelen koymuyoruz.
+const sectionArt: Record<string, string> = {
+  "/sirketler": "sirketler",
+  "/teknik-analiz": "pusula",
+  "/bilancolar": "takvim",
+  "/portfoy": "portfoy",
+  "/mercek": "mercek",
+};
 
 type Entry = {
   href: string;
@@ -154,6 +165,7 @@ export default async function MenuPage() {
           title: group.title,
           entries: group.entries.map(entry => {
             const Icon = entry.icon;
+            const art = sectionArt[entry.href];
             return {
               href: entry.href,
               keywords: foldForSearch([group.title, entry.title, entry.hint, entry.href].join(" "), locale),
@@ -164,8 +176,11 @@ export default async function MenuPage() {
                   data-featured={FEATURED.has(entry.href) || undefined}
                   className={`${polish.menuTile} ${own.tile}`}
                 >
-                  <span className={polish.menuIcon} aria-hidden>
-                    <Icon weight="duotone" size={20} />
+                  <span className={art ? own.art : polish.menuIcon} aria-hidden>
+                    {art ? (
+                      <Image src={`/art/${art}.webp`} alt="" width={44} height={33}
+                        loading="lazy" fetchPriority="low" unoptimized />
+                    ) : <Icon weight="duotone" size={20} />}
                   </span>
                   <span className={polish.menuTileText}>
                     <b>

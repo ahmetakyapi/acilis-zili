@@ -17,6 +17,10 @@ Bu dosya tasarım kararlarının uygulamadaki yerini gösterir. Kararların gere
 
 ## Görsel Kararlar
 
+- Teknik Analiz’de `DistributionView` bütün takip listesini sayfalamasız gösterir. Yüzdelerin dayanağı ortaksa bir kez, farklıysa kendi hissesinde yazılır. Kısa şirket adının tam karşılığı erişilebilir etikette ve bilgi kartında kalır.
+- Koyu temada başlık ve geniş yüzeyler düşük doygunlukta. Renk değişince `tests/theme-contrast.test.ts` ile kart, sabit sütun, seçili alan ve açılır paneli birlikte denetle.
+- `public/art/` çizimlerinin etrafında gerçek veriyi HTML ile göster. `GuideHint` için kapak görselini `headerArt` ile belirt. Seans Zili’nde ortak takvimi, sayfa geçişinde tek `InkLoader` kullan.
+
 - Ana sayfadaki tek eksen `components/today/hero-timeline.ts`. Taralı kısım işlem yapılmayan zamanı, renkli bantlar gerçek seansları gösterir. Uzun bekleme sıkıştırılabilir. Aynı günün işlem saatleri ortak ölçektedir.
 - Mini grafiğin ekseni ve dolgusunu `components/ui/Sparkline.tsx` kurar. Metindeki çubuklarla günün grafiği `components/article/bar-scale.ts` içindeki sıfırı paylaşır. Karşılaştırma için aynı seans ve aynı birim gerekir. Kaybolan veri sıfır getirisi olan bir gözlem sayılmaz.
 - `components/portfolio/allocation.ts` halka paylarını ve merkez sayısını aynı fiyatlı pozisyon kümesinden üretir. Aynı sembolün alımları birleşir. Halkanın seçimi klavyeden ve lejanttan yönetilir.

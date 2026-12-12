@@ -1,9 +1,12 @@
+import type { CSSProperties } from "react";
+import { getHolidays } from "@/lib/data";
 import type { Dictionary, Locale } from "@/lib/i18n";
-import { AFTER_HOURS_MINUTES, SESSION_BOUNDS, etParts, type MarketStatus } from "@/lib/market-hours";
-import { TR_ZONE, displayZone, formatInZone } from "@/lib/session-clock";
+import { etDateTimeToUtc, etParts, type MarketStatus } from "@/lib/market-hours";
+import { TR_ZONE, displayZone, formatInZone, zoneTag } from "@/lib/session-clock";
 import { SessionBellArt } from "./art";
-import type { BellChip } from "./live";
-import { hhmm, segments, type BellDay, type BellText } from "./model";
+import { SessionBellLive } from "./live";
+import { clockOf, countdownOf, liveSessionAt, segmentProgress, segments, type BellText } from "./model";
+import { bellSchedule } from "./schedule";
 import "./bell.css";
 
 /**
@@ -33,7 +36,7 @@ import "./bell.css";
  * bell.css → "TEK KALIN GÜN ŞERİDİ". Kahramandaki `SessionRail` günün
  * özeti, bu panel etkileşimli ayrıntı.
  */
-export function SessionBellFigure({
+export async function SessionBellFigure({
   status,
   nowMs,
   locale,
@@ -58,83 +61,86 @@ export function SessionBellFigure({
 
   /* KAPALI GÜN (hafta sonu, tatil) → ÖNİZLEME (17 Ekim): kadran sıradaki
      işlem gününün seanslarını taşır; kapanışı o günün kapanışı
-     (`nextClose`, yarım gün dahil). Gerekçe model.ts → `BellDay.preview`. */
-  const preview = !status.tradingToday;
-  const close = preview ? etParts(status.nextClose).minutes : status.closeMinutes;
-  const day: BellDay = {
-    tradingToday: status.tradingToday,
-    preview,
-    preOpen: SESSION_BOUNDS.preMarketOpen,
-    open: SESSION_BOUNDS.regularOpen,
-    close,
-    afterClose: close + AFTER_HOURS_MINUTES,
-    trOffset,
-  };
+     (`nextClose`, yarım gün dahil). Gerekçe model.ts → `BellDay.preview`.
+     Artık işlem günü gece seansıyla da başlayabilir. getHolidays, getStatus
+     ile aynı istek önbelleğinden gelir. */
+  const { day, date, windows, early } = bellSchedule(status, locale, await getHolidays());
+  const tags = zoneTag(locale);
   /* Kartlardaki TR saati sıradaki işlem gününün farkıyla: ABD yaz saati
      pazar günü değişiyor ve hafta sonu önizlemesi bugünün farkıyla bir saat
-     kayık basardı. */
-  let chipOffset = trOffset;
-  if (!status.tradingToday) {
-    const [oh, om] = formatInZone(status.nextOpen, TR_ZONE).split(":").map(Number);
-    chipOffset = ((oh * 60 + om - etParts(status.nextOpen).minutes) % 1440 + 1440) % 1440;
-    if (chipOffset > 720) chipOffset -= 1440;
-  }
-  const text: BellText = { sessions: B.sessions, clock: B.clock, toOpen: B.toOpen, toClose: B.toClose, units: B.units };
-  const range = (from: number, to: number, offset: number) => `${hhmm(from + offset)}–${hhmm(to + offset)}`;
-  const chips: BellChip[] = segments(day).map((segment) => ({
-    kind: segment.kind,
-    name: B.sessions[segment.kind],
-    // Saat sırası sitenin kuralı: TR'de büyük satır İstanbul, EN'de New York.
-    /* Birincil satır EKSİZ (10 Kasım akşam): EN'de "04:00–09:30 NY" 20
-       puntoyla akşam seansının etiketinden 9 piksel taşıyordu (1440/1024/390,
-       ölçüldü). TR'de zaten eksizdi; iki dilde kural aynı — büyük satır
-       okuyucunun saati, alttaki öteki dilim ve eki. */
-    tr: locale === "tr" ? range(segment.from, segment.to, chipOffset) : range(segment.from, segment.to, 0),
-    ny: locale === "tr" ? `${range(segment.from, segment.to, 0)} NY` : `${range(segment.from, segment.to, chipOffset)} TR`,
-    from: segment.from,
-    to: segment.to,
-  }));
-
-  const holiday = status.holiday && !status.holiday.earlyCloseEt ? (locale === "tr" ? status.holiday.nameTr : status.holiday.nameEn) : null;
-  const zone = displayZone(locale);
-  const nextOpen = `${new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-US", { timeZone: zone, weekday: "long" }).format(status.nextOpen)} ${formatInZone(status.nextOpen, zone)}`;
-  const closedNote = status.tradingToday ? null : B.closedNote.replace("{name}", holiday ?? B.weekend).replace("{next}", nextOpen);
-  const fmt = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-US", { timeZone: zone, ...options }).format(status.nextOpen);
-  const nextDayName = fmt({ weekday: "long" });
-  const previewHeading = preview ? B.previewHeading.replace("{date}", `${nextDayName} ${fmt({ day: "numeric", month: "long" })}`) : null;
-  // Notta zil saatleri okuyucunun birincil saatiyle (TR'de İstanbul, EN'de New York).
-  const primary = (minutes: number) => hhmm(minutes + (locale === "tr" ? chipOffset : 0));
-  const note = B.note.replace("{open}", primary(day.open)).replace("{close}", primary(day.close));
+     kayık basardı. Canlı saat bugünün farkını korur. */
+  const text: BellText = {
+    sessions: { ...B.sessions, overnight: t.market.overnight, pause: t.market.pause },
+    clock: B.clock, toOpen: B.toOpen, toClose: B.toClose, units: B.units,
+  };
+  const current = liveSessionAt(nowMinutes, day);
+  const active = segments(day).find((segment) => segment.kind === current);
+  const clock = clockOf(nowMinutes, { ...day, trOffset }, text);
+  const [primary, secondary] = clock.split(" · ");
+  const nextOpenMs = status.nextOpen.getTime();
+  const nextCloseMs = status.nextClose.getTime();
+  const dateText = Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-US", {
+    timeZone: displayZone(locale), weekday: "short", day: "numeric", month: "short",
+  }).format(etDateTimeToUtc(date, "12:00"));
+  const heading = day.preview ? B.previewHeading.replace("{date}", dateText) : dateText;
+  const holiday = day.preview && status.holiday && !status.holiday.earlyCloseEt
+    ? (locale === "tr" ? status.holiday.nameTr : status.holiday.nameEn) : null;
 
   return (
-    <SessionBellArt
-      day={day}
-      text={text}
-      labels={{
-        previewing: B.previewing,
-        playingDay: preview ? B.previewDay.replace("{day}", nextDayName) : B.playingDay,
-        back: B.back,
-        play: B.play,
-        playing: B.playing,
-        openBell: B.openBell,
-        closeBell: B.closeBell,
-        openShort: B.openShort,
-        closeShort: B.closeShort,
-        openAt: primary(day.open),
-        closeAt: primary(day.close),
-        note,
-        closedNote,
-        chipsLabel: B.chipsLabel,
-        previewHeading,
-      }}
-      chips={chips}
-      label={B.label}
-      nowMinutes={nowMinutes}
-      nowMs={nowMs}
-      nextOpenMs={status.nextOpen.getTime()}
-      nextCloseMs={status.nextClose.getTime()}
-      stamp={B.stamp}
-      countdown={countdown}
-    />
+    <SessionBellLive config={{
+      day, text, nowMinutes, nowMs, nextOpenMs, nextCloseMs, trOffset, countdown,
+      labels: { open: B.openBell, close: B.closeBell, play: B.play, back: B.back },
+    }}>
+      <SessionBellArt day={day} nowMinutes={nowMinutes} clock={clock}
+        session={text.sessions[current]} labels={B} />
+      <div className="sb-panel">
+        <div className="sb-head">
+          <div className="sb-clock">
+            <span className="sb-badge" data-badge="" data-kind={current}>
+              {text.sessions[current]}
+            </span>
+            <div>
+              <b className="numeral" data-primary="">{primary.split(" ")[0]}</b>
+              <span>{tags.primary}</span>
+              <span data-secondary="">{secondary}</span>
+            </div>
+          </div>
+          <button className="sb-play" type="button" data-action="day">
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M4 2.8v10.4L13 8Z" />
+              <path d="M5 2 1.7 5.4 5 8.8M2 5.4h7.5a4 4 0 1 1 0 8H7" />
+            </svg>
+            <span data-play-label="">{B.play}</span>
+            <i aria-hidden="true" data-progress="" />
+          </button>
+        </div>
+        <div className="sb-summary">
+          <span>{heading}</span>
+          {holiday ? <span>{holiday}</span> : null}
+          {early ? <strong>{t.market.earlyClose}</strong> : null}
+          <span className="sb-mode">{B.previewing}</span>
+          {countdown ? <span data-count="">{countdownOf(nowMs, nowMinutes, day, nextOpenMs, nextCloseMs, text)}</span> : null}
+        </div>
+        <div className="sb-list" role="group" aria-label={B.chipsLabel}>
+          {windows.map(({ key, primary, secondary }) => (
+            <button key={key} type="button" className="sb-slot" data-action={key} data-kind={key}
+              aria-current={current === key ? "time" : undefined}
+              style={active?.kind === key ? { "--p": segmentProgress(nowMinutes, day, active) } as CSSProperties : undefined}>
+              <span className="sb-name">
+                <i aria-hidden="true" />{text.sessions[key]}
+              </span>
+              {/* Birincil satır EKSİZ (10 Kasım akşam): EN'de "04:00–09:30 NY"
+                  20 puntoyla akşam seansının etiketinden 9 piksel taşıyordu.
+                  İki saat artık aynı satırda da durduğundan ikisine de
+                  daha küçük, ayrılmaz dilim eki geliyor. */}
+              <span className="sb-hours">{primary} <small>{tags.primary}</small></span>
+              <span className="sb-hours sb-other">{secondary} <small>{tags.secondary}</small></span>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2 12.5 8 5 12.8Z" /></svg>
+              <i className="sb-elapsed" aria-hidden="true" />
+            </button>
+          ))}
+        </div>
+      </div>
+    </SessionBellLive>
   );
 }

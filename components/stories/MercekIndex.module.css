@@ -46,8 +46,19 @@
    hücrenin ortası harflerin ortasından o kadar aşağıda (CLAUDE.md, display
    başlığın yanındaki metin). +2 piksel: şeridin alt dolgusu (çubuğun yeri,
    6) üsttekinden (2) büyük, çip şeridin ortasından 2 piksel yukarıda. */
-.mastMark { grid-area:mark; align-self:center; display:flex; }
-.mastMark > canvas { width:112px; height:70px; }
+/* Yeni çizim metnin yüksekliğine uyuyor. Kendi boyunu satıra
+   eklemez. Telefon 320: 250 px iç alan, 70 px minyatür ve 12 px
+   aralık sonrası başlığa 168 px kalıyor. WOFF2 ölçümü (34/600,
+   harf sıkıştırması öncesi): Mercek 124, Close-Up 153 px. */
+.mastMark { grid-area:mark; align-self:center; display:flex; align-items:center; width:112px; height:0; }
+.lens { display:block; width:100%; aspect-ratio:4/3; height:auto; flex:none; pointer-events:none; user-select:none; }
+@media (prefers-reduced-motion:no-preference) {
+  .lens { transform-origin:50% 72%; animation:lens-settle var(--draw) var(--ease-brand) both; }
+}
+@keyframes lens-settle {
+  from { transform:translate(-3px,2px) rotate(-5deg); }
+  to { transform:none; }
+}
 .mastTitle { grid-area:title; align-self:center; }
 .masthead.masthead > .mastDesc { grid-area:desc; align-self:start; max-width:60ch; }
 .mastFilters { grid-area:filters; align-self:center; justify-self:stretch; min-width:0; margin-left:16px; translate:0 calc(var(--heading-page) * -.12 + 2px); }
@@ -61,23 +72,48 @@
   .mastFilters { margin:8px 0 0; translate:none; }
 }
 @media(max-width:639px) {
-  .masthead.masthead { grid-template-columns:minmax(0,1fr); grid-template-areas:"title" "desc" "filters"; }
-  .masthead[data-has-filters="false"] { grid-template-areas:"title" "desc"; }
-  .mastMark { display:none; }
+  .masthead.masthead { grid-template-columns:minmax(0,1fr) min(28%,76px); grid-template-areas:"title mark" "desc desc" "filters filters"; column-gap:12px; }
+  .masthead[data-has-filters="false"] { grid-template-areas:"title mark" "desc desc"; }
+  .mastMark { width:100%; translate:0 -4px; }
 }
 
-/* Süzgeç: etiket ve çipler TEK SATIR. Geniş ekranda etiket çiplerin
-   solunda aynı hatta; dar ekranda üstünde küçük künye. Şerit hiçbir
-   genişlikte sarmaz, kayar: `ScrollEdges` taşan kenarı soldurur, ince
-   çubuk da kalır (kaydırma saklanmaz). */
-.filters { display:flex; min-width:0; flex-direction:column; gap:6px; }
-.filtersLabel { flex-shrink:0; font-size:13px; font-weight:600; letter-spacing:.02em; color:var(--text-muted); }
+/* Sabit arama + yatay şirket şeridi. Etiket ayrı bir satır açmaz.
+   Dar düzende 132 px içinde 44 px gönderme hedefi, 10 px iç pay
+   ve 2 px kenardan sonra metne 76 px kalır. Sembol 16/400 ≈ 57 px,
+   yerel öneri oku için kalan 19 px. */
+.filters { display:flex; min-width:0; align-items:center; gap:8px; }
+.search { display:flex; flex:none; align-items:center; width:132px; border:1px solid var(--line); border-radius:12px; background:var(--surface-sunken); }
+.search input { min-width:0; width:100%; padding:0 0 0 10px; min-height:44px; font-size:16px; line-height:1.4; color:var(--text-strong); background:transparent; }
+.search input::placeholder { color:var(--text-muted); }
+.search button { flex:none; display:grid; place-items:center; width:44px; min-height:44px; color:var(--primary-ink); border-radius:10px; cursor:pointer; }
+.search:focus-within { border-color:var(--line-focus); outline:2px solid var(--line-focus); outline-offset:2px; }
+.search input:focus-visible { outline:none; }
+.search button:focus-visible, .chips a:focus-visible { outline:2px solid var(--line-focus); outline-offset:-2px; }
+.chips a[aria-current]:focus-visible { outline-color:var(--on-primary); outline-offset:-4px; }
+@media(hover:hover) {
+  .search button:hover { background:var(--primary-wash); }
+}
 .chips { display:flex; min-width:0; flex-wrap:nowrap; align-items:center; gap:6px; overflow-x:auto; overflow-y:hidden; overscroll-behavior-x:none; scrollbar-width:thin; scrollbar-color:var(--line-strong) transparent; padding-block:2px 6px; }
-.chips > * { flex-shrink:0; }
+.chips > * { flex-shrink:0; scroll-margin-inline:8px; }
+.chips .remove { flex:none; margin-left:5px; }
+@media(max-width:379px) {
+  .chips .selectedCount { display:none; }
+}
+/* 320'de şerit 110 px. GOOGL + kaldırma 88 px tutuyor. En dar
+   görünümde ilk logoyu kaldırıp kayma ipucunu son 16 px'e sıkıştır. */
+@media(max-width:349px) {
+  .chips a[aria-current] .chipLogo { display:none; }
+}
+@media(max-width:399px) {
+  .chips[data-edge="end"]:not(:has(:focus-visible)) { mask-image:linear-gradient(90deg,#000 calc(100% - 16px),transparent); }
+}
 .chips a { min-height:44px; font-size:13px; transition:color 180ms var(--ease-brand),background-color 180ms var(--ease-brand); }
 .chips a:not([aria-current]):hover { background:var(--primary-tint); }
 @media(min-width:1024px) {
-  .filters { flex-direction:row; align-items:center; justify-content:flex-end; gap:12px; }
+  .filters { justify-content:flex-end; gap:12px; }
+  .search { width:148px; }
+  .search input { font-size:14px; min-height:34px; }
+  .search button { width:36px; min-height:34px; }
   .chips a { min-height:32px; }
 }
 /* Logolu çip (1 Aralık 2026; gerekçe page.tsx → StoryFilters): karo
@@ -521,7 +557,7 @@
 .fold { position:relative; display:flex; min-width:0; flex-direction:column; gap:24px; }
 .fold > .foldButton { align-self:flex-start; padding-inline:var(--panel-inset); }
 @media(min-width:640px) {
-  .fold > .foldButton { display:none; }
+  .fold > .foldButton, .fold > .foldInput { display:none; }
 }
 @media(max-width:639px) {
   .foldInput:not(:checked) ~ * [data-phone-fold],
@@ -601,4 +637,22 @@
   .monthHead > label { margin-left:auto; min-width:44px; }
   .monthHead > label > svg { display:none; }
   .monthHead:has(> label) > .monthNote { flex-basis:auto; min-width:0; white-space:normal; }
+}
+
+/* Sonuç yokken odak geri dönüşte. Dizin başlığı tekrar edilmez. */
+.empty { display:flex; min-width:0; align-items:center; flex-wrap:wrap; gap:14px 22px; padding:var(--page-frame-inset); }
+.empty:has(.emptyMark) { max-width:680px; width:100%; margin-inline:auto; }
+.emptyMark { width:104px; flex:none; }
+.emptyCopy { flex:1 1 220px; min-width:0; }
+.emptyCopy :is(h1,h2) { display:flex; align-items:center; gap:9px; font-size:21px; font-weight:600; line-height:1.25; color:var(--text-strong); overflow-wrap:anywhere; }
+.emptyCopy p { margin-top:5px; font-size:15px; line-height:1.5; color:var(--text-body); text-wrap:pretty; }
+.emptyLink { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:8px 14px; color:var(--primary-ink); background:var(--primary-wash); border-radius:12px; font-size:14px; font-weight:600; }
+.emptyLink:focus-visible { outline:2px solid var(--line-focus); outline-offset:3px; }
+@media(hover:hover) {
+  .emptyLink:hover { color:var(--on-primary); background:var(--primary); }
+}
+@media(max-width:639px) {
+  .empty { gap:12px; }
+  .emptyMark { width:72px; }
+  .emptyCopy { flex-basis:calc(100% - 84px); }
 }

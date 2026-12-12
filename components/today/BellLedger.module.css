@@ -38,6 +38,7 @@
 .primary small { margin-left:4px; font-size:13px; font-weight:600; letter-spacing:0; color:var(--text-muted); }
 .alt { font-size:13px; font-weight:500; color:var(--text-muted); white-space:nowrap; }
 .day { font-size:13px; line-height:1.4; color:var(--text-body); white-space:nowrap; }
+.shortDate { display:none; text-decoration:none; }
 /* "Bugün" üç ekranda aynı rozet (takvim, sıradaki açıklama, yaklaşan
    bilançolar): açık mavi zemin, mavi mürekkep. Öteki günler düz metin. */
 .day[data-today] { padding:1px 6px; border-radius:var(--radius-sm); background:var(--primary-tint); color:var(--primary-ink); font-weight:600; }
@@ -66,8 +67,8 @@
    punto, öteki dilim aynı taban çizgisinde. Kutu değil ton (CLAUDE.md). */
 @media (max-width:1023px) {
   .bells { gap:8px; }
-  .cell { gap:6px 8px; padding:10px 12px 11px; border-radius:12px; background:var(--surface-sunken); }
-  .cell + .cell { padding-left:12px; border-left:0; }
+  .cell { gap:3px 6px; padding:8px 10px; border-radius:12px; background:var(--surface-sunken); }
+  .cell + .cell { padding-left:10px; border-left:0; }
   .cell[data-target] { background:var(--primary-tint); }
   /* GÜN ALTTA (3 Ekim). Gün adı karonun sağ üstündeydi; "Bugün"/"Yarın"
      sığıyor ama hafta sonu "5 Ekim Pazartesi" "Kapanış Zili"nin yanına
@@ -85,10 +86,19 @@
   .bells { align-items:stretch; }
   .cell { display:flex; flex-wrap:wrap; align-items:baseline; align-content:start; justify-content:space-between; }
   .kicker { order:1; }
-  .day { order:2; }
+  .day { order:2; min-width:0; max-width:100%; white-space:normal; overflow-wrap:anywhere; text-wrap:balance; }
   .times { order:3; flex:1 0 100%; }
   .day, .day[data-today] { padding:0; background:none; font-size:13px; font-weight:600; line-height:1.4; color:var(--text-muted); }
   .cell[data-target] .day { color:var(--primary-ink); }
   .primary { font-size:18px; }
   .primary small { margin-left:3px; }
+}
+
+/* 320 × 640 EN, cuma kapanışına doğru: sonraki açılış tarihi
+   “Monday, November 16” ikinci karodan 26 px taşıyor, sonu kırpılıyordu.
+   Gün ve ay dar ekranda kısalır. Saatlere ayrılan satır değişmez. */
+@media (max-width:439px) {
+  .fullDate { display:none; }
+  .shortDate { display:inline; }
+  .early { max-width:100%; white-space:normal; }
 }

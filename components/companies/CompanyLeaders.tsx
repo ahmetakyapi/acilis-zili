@@ -1,7 +1,6 @@
 import type { CSSProperties } from "react";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { shortCompanyName } from "@/lib/seo-titles";
-import { ChipStrip } from "@/components/ui/ChipStrip";
 import { LogoTile } from "@/components/ui/primitives";
 import { cardKey } from "@/lib/company-card-key";
 import type { Locale } from "@/lib/i18n";
@@ -16,29 +15,30 @@ type Leader = { symbol: string; name: string; logoUrl: string | null; marketCap:
  * required two interactions to open a company. The ranked shelf now links
  * directly to each company. Ranking still comes from the directory's real
  * market caps; equal logo sizes are navigation, not a size comparison. */
-export function CompanyLeaders({ leaders, locale, scrollLabels }: {
+export function CompanyLeaders({ leaders, locale, empty }: {
   leaders: Leader[];
   locale: Locale;
-  /** Telefon şeridinin yön okları (`ChipStrip`). */
-  scrollLabels: { prev: string; next: string };
+  /** Doğrulanmış tutar yoksa örnek sayı göstermeyiz. */
+  empty: string;
 }) {
   const visible = leaders.slice(0, 10);
-  if (!visible.length) return null;
+  if (!visible.length) return <p className="text-small text-muted">{empty}</p>;
   /* Çubuğun ölçeği listenin BİRİNCİSİ: doğrusal, logaritmik değil (gerekçe
      tablolardaki piyasa değeri çubuğuyla aynı — büyüklüğü çarpıtmamak). */
   const peak = Math.max(...visible.map((item) => item.marketCap ?? 0), 1);
 
   /* Başlık ("Piyasanın Devleri" + künye) 25 Ekim'den beri kapak sekmesinde
      (`CoverTabs`): panelin adı sekmenin kendisi, h2 sekme panelinde. */
-  return <div className={styles.leaders}>
+  return <>
     {/* TELEFONDA TEK SATIR ŞERİT (25 Ekim). İki satırlık 5×2 ızgara 390'da
         256 piksel tutuyordu ve kapağın altındaki dizini (ekranın asıl işi)
         799'a itiyordu. 640'ın altında on karo yana kayan tek satır; sıra,
         karo ve pay çubuğu aynı. Kaydığı kenar solmasından ve yön okundan
         belli (`ChipStrip`). Geniş ekranda ızgara yerinde: şerit orada
         taşmadığı için ok da solma da hiç çıkmıyor. */}
-    <ChipStrip activeKey={null} className={styles.strip} scrollLabels={scrollLabels}>
-    <ol className={styles.choices} data-motion-stagger>
+    {/* 13 Aralık. Yönler artık CoverTabs başlığında. Sonuçlar yatay,
+        JS yokken de kaydırılabilen sıralı tek liste. */}
+    <ol className={styles.choices} data-motion-stagger data-leader-list="">
       {visible.map((item, index) => <li key={item.symbol} style={{ "--i": index } as CSSProperties}>
         <Link href={withLocale(`/hisse/${item.symbol}`, locale)} prefetch={false}
           className={styles.company} data-first={index === 0 || undefined} aria-label={`${item.name} (${item.symbol})${item.marketCap !== null ? ` · ${formatMoneyCompact(item.marketCap, locale)}` : ""}`}
@@ -62,6 +62,5 @@ export function CompanyLeaders({ leaders, locale, scrollLabels }: {
         </Link>
       </li>)}
     </ol>
-    </ChipStrip>
-  </div>;
+  </>;
 }

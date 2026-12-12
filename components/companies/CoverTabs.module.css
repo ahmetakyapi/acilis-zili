@@ -43,14 +43,55 @@
    üst üste koymak VARSAYILAN sekmede kartı uzatırdı. Orada gizli panel
    gerçekten gizli ve uzama okuyucunun kendi seçimiyle geliyor. */
 .panel[data-inactive] { display: none; }
-@container cover (min-width: 460px) {
-  .panels { display: grid; }
-  .panel { grid-area: 1 / 1; min-width: 0; }
-  .panel[data-inactive] { display: block; visibility: hidden; }
+/* 13 Aralık. Sektör paneli artık daha uzun. Pasif paneli ayırınca
+   236 px yüksekliğindeki gizli grafik liderlere boşluk eklemez. */
+.head { flex-wrap:nowrap; align-items:center; gap:10px; min-height:38px; }
+.meta { margin-left:auto; white-space:nowrap; }
+.pager { display:flex; align-items:center; gap:2px; flex:none; margin-left:auto; }
+.meta + .pager { margin-left:0; }
+.pager > span { min-width:68px; color:var(--text-strong); text-align:center; font-size:13px; font-weight:650; white-space:nowrap; }
+.pager > span > span { color:var(--text-muted); font-weight:500; }
+.pager button {
+ position:relative; display:grid; place-items:center; width:34px; height:34px; flex:none;
+ border-radius:50%; background:var(--primary-tint); color:var(--primary-ink); cursor:pointer;
 }
-
-@media (prefers-reduced-motion: no-preference) {
-  .panel[data-enter] { animation: cover-in 260ms var(--ease-brand); }
+.pager button::before { position:absolute; content:""; inset:-5px; }
+.pager button[aria-disabled="true"] { background:var(--surface-sunken); color:var(--text-muted); cursor:default; }
+.pager button:not([aria-disabled="true"]):is(:hover,:focus-visible) { background:var(--primary); color:var(--on-primary); }
+.short { display:none; }
+.rail {
+ --visible:5; overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x mandatory;
+ scrollbar-width:none; margin-top:8px; min-height:103px;
 }
-@keyframes cover-in { from { opacity: 0; translate: 0 6px; } }
-@media (prefers-reduced-motion: reduce) { .tab { transition: none; } }
+.rail::-webkit-scrollbar { display:none; }
+@container cover (max-width:669px) {
+ .rail { --visible:4; }
+ .head .meta { display:none; }
+ .meta + .pager { margin-left:auto; }
+}
+@container cover (max-width:535px) {
+ .rail { --visible:3; }
+ .tab { font-size:15px; }
+ .tabs { gap:14px; }
+}
+@container cover (max-width:459px) {
+ .full { display:none; }
+ .short { display:inline; }
+ .pager > span { min-width:42px; }
+ .pager > span > span { display:none; }
+}
+@container cover (max-width:401px) { .rail { --visible:2; } }
+@container cover (max-width:289px) {
+ .pager > span { position:absolute; height:1px; width:1px; min-width:0; overflow:hidden; clip-path:inset(50%); }
+ .pager { gap:10px; }
+ .tab { font-size:14px; }
+ .tabs { gap:10px; }
+}
+@container cover (max-width:221px) {
+ .rail { --visible:1; }
+ .head { flex-wrap:wrap; }
+}
+@media(prefers-reduced-motion:no-preference) {
+ .pager button { transition:background-color 180ms var(--ease-brand),color 180ms var(--ease-brand); }
+}
+@media(prefers-reduced-motion:reduce) { .tab { transition:none; } }

@@ -1,10 +1,62 @@
-import * as React from "react";
-import { Dots, FaceText, Line, Solid, Wire } from "@/components/iso/react/draw";
-import { bellArt } from "./geometry";
-import { SessionBellLive } from "./live";
-import type { BellDay, BellText } from "./model";
-import type { BellChip, BellLabels } from "./live";
+import Image from "next/image";
+import type { Dictionary } from "@/lib/i18n";
+import { DAY, segments, type BellDay } from "./model";
 
+/** Kadran düz, tepesi 00 NY. 24 eşit çentik tek bir kesik çember.
+ *  Yaylar dakika cinsinden çizilir, önceki akşam başlayan gece yayı
+ *  00:00'da kopmaz. Çanın pikselleri statik, ibre dış halkada dolaşır. */
+export function SessionBellArt({ day, nowMinutes, clock, session, labels }: {
+  day: BellDay;
+  nowMinutes: number;
+  clock: string;
+  session: string;
+  labels: Dictionary["sessionBell"];
+}) {
+  return (
+    <div className="sb-stage" data-closed={day.preview || undefined}>
+      <div className="sb-dial" tabIndex={0} role="slider" data-dial=""
+        aria-label={labels.label} aria-describedby="sb-dial-keys"
+        aria-valuemin={0} aria-valuemax={DAY - 1} aria-valuenow={nowMinutes}
+        aria-valuetext={`${clock} · ${session}`} title={labels.dialHint}>
+        <svg viewBox="0 0 300 300" fill="none" aria-hidden="true">
+          <g transform="rotate(-90 150 150)">
+            <circle cx="150" cy="150" r="132" className="sb-ticks" strokeWidth="5"
+              pathLength={DAY} strokeDasharray="2 58" strokeDashoffset="1" />
+            <circle cx="150" cy="150" r="122" className="sb-track" strokeWidth="8" />
+            {segments(day).map(({ kind, from, to }) => (
+              <circle key={kind} cx="150" cy="150" r="122" data-kind={kind}
+                className="sb-arc" pathLength={DAY} strokeWidth={kind === "regular" ? 11 : kind === "pause" ? 3 : 7}
+                strokeDasharray={`${to - from - 6} ${DAY - to + from + 6}`} strokeDashoffset={-from - 3} />
+            ))}
+            {[day.open, day.close].map((minute) => (
+              <circle key={minute} cx="272" cy="150" r="5.5" className="sb-contact"
+                transform={`rotate(${minute / DAY * 360} 150 150)`} />
+            ))}
+          </g>
+        </svg>
+        <span className="sb-hour" aria-hidden="true">00</span>
+        <span className="sb-hour" aria-hidden="true">06</span>
+        <span className="sb-hour" aria-hidden="true">12 {labels.stamp}</span>
+        <span className="sb-hour" aria-hidden="true">18</span>
+        <i className="sb-needle" data-needle="" aria-hidden="true"
+          style={{ transform: `rotate(${nowMinutes / DAY}turn)` }} />
+      </div>
+      <span className="sr-only" id="sb-dial-keys">{labels.dialKeys}</span>
+      <button type="button" className="sb-bell" data-action="ring" aria-label={labels.ring}>
+        <i className="sb-waves" aria-hidden="true" />
+        <Image src="/art/seans-zili.webp" width={600} height={500} unoptimized loading="lazy"
+          alt="" draggable={false} />
+        <span className="sb-ring-label" aria-hidden="true">{labels.ring}</span>
+      </button>
+      <span className="sb-toast" data-toast="" role="status" />
+    </div>
+  );
+}
+
+/* Önceki izometrik düzenin karar kayıtları. Eski ölçü ve animasyonlar
+   Aralık 2026’daki düz kadranı değil, o dönemki tasarımı anlatır. */
+
+/* art.tsx */
 /**
  * Statik çizim SUNUCUDA (anatomy references/react.md); her öğe prop'unun
  * kökünde kalıcı `key` (büyük sayfada tembel parça uyarısı).
@@ -14,173 +66,50 @@ import type { BellChip, BellLabels } from "./live";
  * çan (askı, gövde) → bobin ve dövücü → ön direk, travers → kablo (zeminde,
  * en önde). Sunucu canlı saati basar; çan dinlenmede.
  */
-export function SessionBellArt({
-  day,
-  text,
-  labels,
-  chips,
-  label,
-  nowMinutes,
-  nowMs,
-  nextOpenMs,
-  nextCloseMs,
-  stamp,
-  countdown,
-}: {
-  day: BellDay;
-  text: BellText;
-  labels: BellLabels;
-  chips: BellChip[];
-  label: string;
-  nowMinutes: number;
-  nowMs: number;
-  nextOpenMs: number;
-  nextCloseMs: number;
-  /** Kadrana kazınmış tek etiket. */
-  stamp: string;
-  /** Canlı geri sayım hapı (live.tsx → `countdown`). */
-  countdown?: boolean;
-}) {
-  const art = bellArt(day);
-  const { plinth, dial, yoke, bell, striker, wire } = art;
-
-  const PLINTH = (
-    <g key="plinth" className="sb-plinth">
-      <path className="iso-halo" d={plinth.halo} />
-      {plinth.feet.map((paths, index) => (
-        <Solid key={index} paths={paths} tone="lo" crease="faint" />
-      ))}
-      <Solid className="sb-slab" paths={plinth.slab} tone="mid" crease="faint" inner={<Line d={plinth.seam} tone="faint" />} />
-      <Line d={plinth.groove} tone="faint" />
-      <Line d={plinth.screwRings} tone="lo" />
-      <Dots points={plinth.screws} size={0.5} tone="mid" />
-      <Solid className="sb-plate" paths={plinth.plate} tone="lo" crease="none" />
-      <Line d={plinth.plateRules} tone="lo" free />
-      <Dots points={plinth.plateScrews} size={0.42} tone="mid" />
-      <path className="iso-halo" d={bell.halo} />
-    </g>
-  );
-
-  const DIAL = (
-    <g key="dial">
-      <Solid className="sb-ring" paths={dial.ringBase} tone="lo" crease="faint" />
-      <Solid className="sb-face" paths={dial.face} tone="mid" crease="faint" />
-      <Line d={dial.bezel} tone="lo" />
-      <Line d={dial.tickRing} tone="faint" />
-      <Line d={dial.ticks.minor} tone="lo" />
-      <Line d={dial.ticks.major} tone="mid" />
-      {dial.wedges.map((wedge) => (
-        <path key={`w-${wedge.kind}`} className="sb-wedge" data-kind={wedge.kind} d={wedge.d} />
-      ))}
-      <Line d={dial.arcTrack} tone="faint" />
-      {dial.arcs.map((arc) => (
-        <path key={arc.kind} className="iso-line sb-arc" data-kind={arc.kind} d={arc.d} />
-      ))}
-      {dial.contacts.map((paths, index) => (
-        <g key={index} className="sb-contact" data-contact={index === 0 ? "open" : "close"}>
-          <Solid paths={paths} tone="mid" crease="none" />
-        </g>
-      ))}
-      {/* KADRAN YAZILARI OKUNACAK BOYDA YA DA HİÇ (14 Kasım 2026). Rakamlar
+/* KADRAN YAZILARI OKUNACAK BOYDA YA DA HİÇ (14 Kasım 2026). Rakamlar
           3,4 ve künye 3,6 birimdi: ekranda 1440'ta 6,2 / 6,6, 1024'te 4,4,
           390'da 3,1 piksel (`olc.mjs` "svg<12"); hiçbir genişlikte
           okunmuyordu. Şimdi 6,8 / 7 birim: sahne 630 piksel ve üstündeyken
           (1440: 12,4 piksel; 768: 12,9) okunur; daha dar sahnede yazı HİÇ
           basılmaz (bell.css → "KADRAN YAZILARI", kap sorgusu). Saatler o
           zaman figürün altındaki seans çiplerinde ve sahnenin
-          `aria-label`inde; kadran çentik ve renkli dilimle kalır. */}
-      <FaceText transform={dial.label} size={7} tone="lo" anchor="middle">
-        {stamp}
-      </FaceText>
-      {/* Dört ana saat — gerekçe geometry.ts → `hours`. */}
-      {dial.hours.map((hour) => (
-        <FaceText key={hour.text} transform={hour.transform} size={6.8} tone="mid" anchor="middle">
-          {hour.text}
-        </FaceText>
-      ))}
-      <Solid paths={dial.terminal} tone="mid" crease="faint" />
-      <Line d={dial.terminalRing} tone="lo" />
-      <Solid className="sb-hub" paths={dial.hub} tone="mid" crease="faint" />
-      {dial.beacon ? (
-        <g className="sb-beacon" aria-hidden="true">
-          <circle cx={dial.beacon[0]} cy={dial.beacon[1]} r={4.2} />
-          <circle cx={dial.beacon[0]} cy={dial.beacon[1]} r={4.2} />
-        </g>
-      ) : null}
-    </g>
-  );
+          `aria-label`inde; kadran çentik ve renkli dilimle kalır. */
+/* Ses halkaları çanın ARKASINDA başlıyor ama halka çandan geniş;
+          önde kalan yarısı direğin önünde değil — FRONT katmanı sonra. */
 
-  const PIN = <Dots key="pin" points={dial.hubPin} size={0.7} tone="hi" />;
+/* geometry.ts */
+/**
+ * Bütün statik yollar, gün başına bir kez: seans yayları ve kontakların yeri
+ * günün takvimine bağlı (yarım günde kapanış erken). Hareket edenler —
+ * ibre, dövücü, çanın titreşimi — dinlenme yerinde kurulur; canlı bileşen
+ * ibreyi yeniden çizer, ötekileri translate ile taşır.
+ */
+/** Çanın kesiti (s: ağızdan taca, r: yarıçap). Eğri düğümler yumuşak işaretli:
+ *  lathe gölgeyi basamaksız çizer (anatomy craft: "staircase" yok). */
+/* Sıradaki zilin yeri — kapalı günde açılış kontağında yanıp sönen im
+         (bell.css `.sb-beacon`). Ekran noktası. */
+/* Saat rakamları (15 Ekim): kadran yalnız çentik ve renkli dilimdi;
+         "hangi saat nerede" sorusunu dışarıdaki seans kartları cevaplıyordu
+         ama kadranın KENDİSİ cevaplamıyordu — "ne anlatıyor" şikâyetinin
+         kökü. Dört ana saat NY ekseninde (00 tepede, model.ts), dilimlerin
+         içinde r=32,5'te: çentik halkasına (39,9) değmiyor, göbekten (3,6)
+         uzak. */
+/* Ses halkaları (17 Ekim): vuruşta çanın belinden dışa yayılan üç iz
+         halka — çanın titremesi ekranda ~1 piksel, vuruşu bunlar okutuyor.
+         Zeminde değil çanın ortası hizasında; yalnız zil anında görünür. */
 
-  const BACK = (
-    <g key="back">
-      <Solid paths={yoke.backFoot} tone="lo" crease="none" />
-      <Dots points={yoke.backScrews} size={0.45} tone="mid" />
-      <Solid className="sb-post" paths={yoke.back} tone="mid" crease="faint" />
-    </g>
-  );
-
-  const BELL = (
-    <g key="bell">
-      <Solid paths={bell.hanger} tone="mid" crease="faint" />
-      {/* Ses halkaları çanın ARKASINDA başlıyor ama halka çandan geniş;
-          önde kalan yarısı direğin önünde değil — FRONT katmanı sonra. */}
-      <g className="sb-waves" aria-hidden="true">
-        {bell.waves.map((d, index) => (
-          <path key={index} d={d} data-wave={index} />
-        ))}
-      </g>
-      <g data-bell="">
-        <Solid className="sb-bell-body" paths={bell.body} tone="hi" crease="faint" lit inner={<><Line d={bell.lip} tone="faint" /><Line d={bell.band} tone="faint" /></>} />
-      </g>
-    </g>
-  );
-
-  const STRIKER = (
-    <g key="striker">
-      <Solid paths={striker.stand} tone="lo" crease="faint" />
-      <Dots points={striker.standScrews} size={0.45} tone="mid" />
-      <g data-plunger="">
-        <Solid paths={striker.rod} tone="mid" crease="none" />
-        <Solid className="sb-head-ball" paths={striker.head} tone="mid" crease="none" />
-      </g>
-      <Solid className="sb-coil" paths={striker.coil} tone="mid" crease="faint" inner={<Line d={striker.coilSeams} tone="faint" />} />
-      <Dots points={striker.coilScrews} size={0.45} tone="mid" />
-    </g>
-  );
-
-  const FRONT = (
-    <g key="front">
-      <Solid paths={yoke.frontFoot} tone="lo" crease="none" />
-      <Dots points={yoke.frontScrews} size={0.45} tone="mid" />
-      <Solid className="sb-post" paths={yoke.front} tone="mid" crease="faint" inner={<Line d={yoke.frontSeam} tone="faint" />} />
-      <Solid className="sb-post" paths={yoke.bar} tone="mid" crease="faint" />
-      <Dots points={yoke.barScrews} size={0.5} tone="mid" />
-      <g data-wire="" className="sb-wire">
-        <Wire from={wire.from} to={wire.to} via={wire.via} tone="lo" />
-      </g>
-    </g>
-  );
-
-  return (
-    <SessionBellLive
-      day={day}
-      text={text}
-      labels={labels}
-      chips={chips}
-      label={label}
-      nowMinutes={nowMinutes}
-      nowMs={nowMs}
-      nextOpenMs={nextOpenMs}
-      nextCloseMs={nextCloseMs}
-      plinth={PLINTH}
-      dial={DIAL}
-      pin={PIN}
-      back={BACK}
-      bell={BELL}
-      striker={STRIKER}
-      front={FRONT}
-      countdown={countdown}
-    />
-  );
-}
+/* view.ts */
+/**
+ * Seans Zili'nin dünyası: x tezgâh boyunca (solda kadran, sağda çan), y
+ * derinlik (+y okuyucuya yakın), z yukarı. Birim ~1 px. Azimut 55.
+ */
+/* Pay 18 → 10 (15 Ekim): makine kutusunda dört yanda 18 piksellik ölü hava
+   taşıyordu ve telefonda zaten küçük olan sahneyi bir kademe daha
+   küçültüyordu. 10 ile figür ~%5 büyüyor; overflow görünür (bell.css),
+   taşma yok (390 ve 1280'de ölçüldü). */
+/**
+ * İbre: ucu sivri, kuyruğu karşı ağırlıklı ince bir levha. Dönme bir ekran
+ * dönüşümüyle yapılamaz (z ekseni çevresinde); açı başına yeniden kurulur,
+ * bu yüzden ağır kit modülleri yerine yalnız `iso` ile burada. Sunucu da
+ * istemci de aynı fonksiyonu çağırır.
+ */

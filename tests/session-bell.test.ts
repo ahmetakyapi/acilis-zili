@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { getMarketStatus, type MarketHoliday } from "../lib/market-hours";
+import { bellSchedule } from "../components/figures/session-bell/schedule";
 import {
   DAY,
   PLUNGE_BACK,
@@ -15,6 +17,9 @@ import {
   ringAt,
   segments,
   sessionAt,
+  liveSessionAt,
+  segmentProgress,
+  tradingMinute,
   strikesBetween,
   sweepAt,
   dayPlan,
@@ -167,4 +172,68 @@ test("dayPlan: gün iki zil çalar; işlem olmayan günde plan yok", () => {
   assert.deepEqual(run(dayPlan(700, normal), normal).bells, ["open", "close"]);
   assert.deepEqual(run(dayPlan(700, half), half).bells, ["open", "close"]);
   assert.deepEqual(dayPlan(700, closed), []);
+});
+
+const holidayCalendar: MarketHoliday[] = [
+  { date: "2026-12-24", nameTr: "Noel Arifesi", nameEn: "Christmas Eve", earlyCloseEt: "13:00" },
+  { date: "2026-12-25", nameTr: "Noel", nameEn: "Christmas", earlyCloseEt: null },
+];
+const at = (iso: string, locale: "tr" | "en" = "tr") =>
+  bellSchedule(getMarketStatus(new Date(iso), holidayCalendar), locale, holidayCalendar);
+
+test("pazar 21 NY'den sonra canlı kadran pazartesiye ait, gece yarısında kesilmez", () => {
+  const { date, day, windows } = at("2026-12-07T02:30:00Z");
+  assert.equal(date, "2026-12-07");
+  assert.equal(day.preview, false);
+  assert.equal(liveSessionAt(1290, day), "overnight");
+  assert.equal(liveSessionAt(1440, day), "overnight");
+  assert.equal(tradingMinute(1290, day), -150);
+  assert.equal(tradingMinute(-150, day), -150);
+  assert.equal(segmentProgress(0, day, segments(day)[0]), 3 / 7);
+  assert.equal(liveSessionAt(240, day), "pre");
+  assert.equal(windows[0].primary, "05:00–12:00");
+  assert.equal(windows[0].secondary, "21:00–04:00");
+  assert.deepEqual(segments(day).map((s) => s.kind), windows.map((w) => w.key));
+  assert.equal(segments(day).reduce((n, s) => n + s.to - s.from, 0), DAY);
+  const plan = dayPlan(1290, day);
+  assert.equal(tradingMinute(plan[1].from, day), -180);
+  assert.deepEqual(run(plan, day).bells, ["open", "close"]);
+  assert.deepEqual(run(sessionPlan(600, segments(day)[0]), day).bells, []);
+});
+
+test("günlük ara yalnız sonraki işlem gününe kadar sürer, hafta sonuna taşmaz", () => {
+  const pause = at("2026-12-08T01:45:00Z", "en");
+  assert.equal(pause.windows.at(-1)?.primary, "20:00–21:00");
+  assert.equal(liveSessionAt(1200, pause.day), "pause");
+  assert.equal(liveSessionAt(1260, pause.day), "overnight");
+  const friday = at("2026-12-12T00:59:00Z");
+  assert.equal(friday.windows.at(-1)?.key, "after");
+  assert.equal(sessionAt(1200, friday.day), "closed");
+  const weekend = at("2026-12-12T01:00:00Z");
+  assert.equal(weekend.date, "2026-12-14");
+  assert.equal(weekend.day.preview, true);
+  assert.equal(liveSessionAt(600, weekend.day), "closed");
+  assert.equal(sessionAt(600, weekend.day), "regular");
+});
+
+test("yarım günde önceki akşamdan doğru kapanış, kısalmış akşam ve Noel tatili", () => {
+  const eve = at("2026-12-24T02:20:00Z");
+  assert.equal(eve.early, true);
+  assert.equal(eve.day.close, 780);
+  assert.equal(eve.windows.at(-1)?.secondary, "13:00–17:00");
+  assert.equal(sessionAt(1020, eve.day), "closed");
+  assert.deepEqual(run(dayPlan(20, eve.day), eve.day).bells, ["open", "close"]);
+  const closedEve = at("2026-12-24T22:01:00Z");
+  assert.equal(closedEve.date, "2026-12-28");
+  assert.equal(liveSessionAt(1021, closedEve.day), "closed");
+  assert.equal(at("2026-12-25T19:00:00Z").day.preview, true);
+});
+
+test("23/5 öncesinde gece çizilmez, yaz saati önizlemesinde sonraki günün farkı kullanılır", () => {
+  const before = at("2026-12-02T17:00:00Z");
+  assert.deepEqual(before.windows.map((w) => w.key), ["pre", "regular", "after"]);
+  const spring = at("2027-03-13T17:00:00Z");
+  assert.equal(spring.day.preview, true);
+  assert.equal(spring.day.trOffset, 420);
+  assert.equal(spring.windows.find((w) => w.key === "regular")?.primary, "16:30–23:00");
 });

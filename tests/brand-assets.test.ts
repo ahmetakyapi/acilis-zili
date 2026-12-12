@@ -42,3 +42,17 @@ test("sekme üç boyutta okunur, maske zili kesmez ve bildirim zemin taşımaz",
   assert.equal(alpha[0], 0);
   assert.equal(alpha[96 * 36 + 48], 255);
 });
+
+test("bölüm çizimleri şeffaftır ve arayüzde kullanılan en boy oranını korur", async () => {
+  const art = {
+    "seans-zili": [600, 500], sirketler: [480, 360], mercek: [480, 360],
+    takvim: [288, 216], portfoy: [288, 216], pusula: [288, 216],
+  };
+  for (const [name, dimensions] of Object.entries(art)) {
+    const file = readFileSync(`public/art/${name}.webp`);
+    const image = await sharp(file).metadata();
+    assert.deepEqual([image.width, image.height], dimensions, name);
+    assert.equal(image.hasAlpha, true, name);
+    assert.ok(file.length < 64 * 1024, name);
+  }
+});

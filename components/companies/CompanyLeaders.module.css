@@ -38,38 +38,45 @@
 /* 13 Aralık. Masaüstünde 5 × 2 minik karo yerine iki sıralı liste.
    Aynı satırda sembol ve büyüklük, altta şirketin adı ve ince ölçek.
    Dar kapta kimliği küçültmek yerine şerit yatay kaymaya devam eder. */
-.leaders { min-width:0; container:leaders / inline-size; }
-.choices { display:grid; grid-template:repeat(5,auto) / repeat(2,minmax(0,1fr)); grid-auto-flow:column; column-gap:24px; margin:10px 0 0; padding:0; list-style:none; }
-.choices > li { min-width:0; }
-.choices > li:not(:first-child,:nth-child(6)) { border-top:1px solid var(--line-soft); }
+/* Tek cetvel, iki görünüm. Sıra, kimlik ve tutar aynı bağlantıdadır.
+   Geniş kapta 5 × 134 px alt sınır. Sığmıyorsa logo veya fiyatı
+   küçültmeden sütun sayısı azalır. Fiyat ölçeği sayfa değişince korunur. */
+.choices { display:grid; grid-auto-flow:column; grid-auto-columns:calc(100% / var(--visible,5)); margin:0; padding:0; list-style:none; }
+.choices > li { min-width:0; scroll-snap-align:start; }
 .company {
-  position:relative; display:grid; align-items:center;
-  grid-template-columns:18px 40px minmax(0,1fr) auto;
-  grid-template-areas:"rank logo symbol cap" "rank logo name name" "rank logo share share";
-  gap:2px 9px; min-height:60px; padding:7px 2px;
-  border-radius:var(--radius-sm); -webkit-tap-highlight-color:transparent;
+ display:grid; position:relative; min-width:0; align-items:center; border-radius:12px;
+ grid-template-columns:38px minmax(0,1fr); gap:2px 8px; padding:9px clamp(7px,1.3cqi,12px);
+ grid-template-areas:"logo symbol" "logo name" "cap cap" "share share";
+ container:leader / inline-size;
+ color:var(--text-strong); -webkit-tap-highlight-color:transparent;
 }
-.rank { grid-area:rank; color:var(--text-muted); font-size:13px; font-weight:600; text-align:right; }
+.choices > li + li { border-left:1px solid var(--line-soft); }
+.rank { position:absolute; right:10px; bottom:21px; font-size:13px; line-height:20px; font-weight:600; color:var(--text-muted); }
+.rank::before { content:"#"; }
 .logo { grid-area:logo; display:flex; }
-.logo > span { width:40px; height:40px; }
-.symbol { grid-area:symbol; font-weight:700; color:var(--text-strong); font-size:16px; line-height:1.2; }
-.name { grid-area:name; color:var(--text-body); font-size:13px; line-height:1.35; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.cap { grid-area:cap; justify-self:end; color:var(--text-strong); font-weight:650; font-size:15px; line-height:1.2; white-space:nowrap; }
-.share { grid-area:share; display:block; height:4px; margin-top:2px; background:var(--line-soft); border-radius:999px; }
-.share > i { display:block; height:100%; border-radius:inherit; background:var(--bar-soft); transform-origin:left; }
-.company[data-first] .share > i { background:var(--primary); }
-.company:focus-visible { outline:2px solid var(--line-focus); outline-offset:1px; }
-.company:is(:hover,:focus-visible) .symbol { color:var(--primary-ink); }
-@media (prefers-reduced-motion:no-preference) {
- .share > i { animation:leader-share var(--draw) var(--ease-brand) calc(var(--i,0) * 24ms) backwards; }
- .company .symbol { transition:color 180ms var(--ease-brand); }
+.logo > span { width:38px; height:38px; flex:none; }
+.symbol { grid-area:symbol; font-size:16px; font-weight:700; line-height:20px; }
+.name { grid-area:name; font-size:13px; line-height:18px; color:var(--text-body); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cap { grid-area:cap; white-space:nowrap; margin-top:7px; line-height:24px; font-size:clamp(17px,12cqi,20px); font-weight:650; letter-spacing:-.03em; }
+.share { grid-area:share; margin-top:5px; height:5px; border-radius:999px; background:var(--line-soft); }
+.share > i { display:block; height:100%; background:var(--bar-soft); border-radius:inherit; transform-origin:left; }
+.company[data-first] .share > i, .company:is(:focus-visible,:hover) .share > i { background:var(--primary); }
+.company:is(:focus-visible,:hover) { background:var(--primary-tint); }
+.company:is(:focus-visible,:hover) .symbol { color:var(--primary-ink); }
+.choices .company:focus-visible { outline-offset:-2px; }
+/* Tutar ile 10. sıranın iki haneli etiketi birbirini örtmesin. */
+@container leader (max-width:128px) {
+ .cap { font-size:16px; }
+ .rank { right:7px; }
+}
+@container cover (max-width:265px) {
+ .company { grid-template-columns:32px minmax(0,1fr); gap:2px 5px; padding-inline:5px; }
+ .logo > span { width:32px; height:32px; }
+ .rank { display:none; }
+ .symbol { font-size:14px; }
+}
+@media(prefers-reduced-motion:no-preference) {
+ .share > i { animation:leader-share var(--draw) var(--ease-brand) calc(var(--i,0) * 24ms) backwards; transition:background-color 180ms var(--ease-brand); }
+ .company { transition:background-color 180ms var(--ease-brand); }
 }
 @keyframes leader-share { from { transform:scaleX(0); } }
-@container leaders (max-width:531px) {
- .strip { overflow-x:auto; overflow-y:hidden; margin:-4px; padding:4px; scrollbar-width:none; overscroll-behavior-x:contain; scroll-snap-type:x proximity; }
- .strip::-webkit-scrollbar { display:none; }
- .choices { display:flex; gap:14px; width:max-content; padding-inline-end:36px; }
- .choices > li:nth-child(n) { width:150px; border:0; scroll-snap-align:start; }
- .company { grid-template-columns:40px minmax(0,1fr) auto; grid-template-areas:"logo symbol rank" "logo cap cap" "name name name" "share share share"; gap:4px 9px; }
- .cap { justify-self:start; }
-}

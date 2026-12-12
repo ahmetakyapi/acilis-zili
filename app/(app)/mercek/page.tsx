@@ -1,4 +1,6 @@
-import { InkCanvas } from "@/components/ink/InkCanvas";
+import { MercekEmpty } from "@/components/stories/MercekEmpty";
+import { MercekSearch } from "@/components/stories/MercekSearch";
+import { withLocale } from "@/lib/i18n/routing";
 import { storySinceEvent } from "@/lib/story-market";
 import { QueryTransition } from "@/components/layout/QueryTransition";
 import { LoadingFallback } from "@/components/ui/LoadingState";
@@ -13,15 +15,13 @@ import {
   MercekMasthead,
 } from "@/components/stories/MercekIndex";
 import mercek from "@/components/stories/MercekIndex.module.css";
-import { cn, isValidSymbol } from "@/lib/utils";
+import { cn, isValidSymbol, plural } from "@/lib/utils";
 import fold from "@/components/ui/FoldToggle.module.css";
-import { CaretDown } from "@phosphor-icons/react/dist/ssr";
+import { CaretDown, X } from "@phosphor-icons/react/dist/ssr";
 import { CompanyCards } from "@/components/ui/CompanyCards";
 import {
-  EmptyState,
   FilterChip,
   LogoTile,
-  Panel,
   Skeleton,
 } from "@/components/ui/primitives";
 import {
@@ -79,7 +79,7 @@ export const generateMetadata = pageMetadata({
  *
  * FİLTRE. Arşiv büyüdükçe "NVDA hakkında ne yazmıştık" sorusu doğuyor.
  * Sembol filtresi URL'de yaşıyor (?sembol=NVDA), sunucuda çözülüyor;
- * rehberdeki konu filtresiyle aynı desen, istemci JS'i yok.
+ * çipler ve arama formu JavaScript kapalıyken de çalışır.
  */
 
 /** "Olaydan bugüne" getirisi hesaplanan farklı sembol sayısı. */
@@ -135,7 +135,7 @@ export default async function StoriesPage(props: PageProps<"/mercek">) {
      sınırının dışında beklenmesi listeyi geciktirmiyor. */
   const tally = await countStoriesBySymbol();
   /* Bir hisse sayfasından doğrudan gelince etkin simge ilk sekize
-     girmeyebilir. Seçimi daima Tümü'nün yanına getir. */
+     girmeyebilir. Seçim Tümü'nün yerinde, kaldırma işaretiyle başta kalır. */
   const chips = [...tally.entries()]
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .filter(([symbol]) => symbol !== symbolFilter)
@@ -148,12 +148,11 @@ export default async function StoriesPage(props: PageProps<"/mercek">) {
       {/* Paylaş yok, süzgeç sağ üstte, solda mercek imi; gerekçe
           `MercekMasthead`. */}
       <MercekMasthead
-        mark={<InkCanvas scene="lens" seed={5} />}
         title={t.stories.title}
         description={t.stories.subtitle}
         filters={
-          chips.length > 1 || symbolFilter ? (
-            <StoryFilters chips={chips} active={symbolFilter} t={t} />
+          chips.length > 0 ? (
+            <StoryFilters chips={chips} active={symbolFilter} t={t} tally={tally} locale={locale} />
           ) : undefined
         }
       />
@@ -256,18 +255,37 @@ function StoryFilters({
   chips,
   active,
   t,
+  tally,
+  locale,
 }: {
+  tally: ReadonlyMap<string, number>;
+  locale: Locale;
   chips: [string, number][];
   active: string | null;
   t: Dictionary;
 }) {
   return (
     <div className={mercek.filters}>
-      <span className={mercek.filtersLabel}>{t.stories.filterLabel}</span>
-      <ScrollEdges className={mercek.chips}>
-        <FilterChip href="/mercek" active={!active}>
-          {t.stories.filterAll}
-        </FilterChip>
+      <MercekSearch
+        action={withLocale("/mercek", locale)}
+        active={active}
+        label={t.stories.searchSymbol}
+        placeholder={t.stories.symbolPlaceholder}
+      >
+        <datalist id="mercek-symbols">
+          {[...tally].filter(([symbol]) => isValidSymbol(symbol))
+            .sort(([a], [b]) => a.localeCompare(b, "en"))
+            .map(([symbol, count]) => (
+              <option
+                key={symbol}
+                value={symbol}
+                label={plural(count, t.stories.symbolPanelCountOne, t.stories.symbolPanelCountMany).replace("{count}", String(count))}
+              />
+            ))}
+        </datalist>
+      </MercekSearch>
+      <ScrollEdges id="mercek-filters" className={mercek.chips} role="group" aria-label={t.stories.filterLabel}>
+        {!active && <FilterChip href="/mercek" active>{t.stories.filterAll}</FilterChip>}
         {chips.map(([symbol, count]) => (
           <FilterChip
             key={symbol}
@@ -288,7 +306,13 @@ function StoryFilters({
                 sayfasının sektör çipinde aynı gerekçeyle kalkan saydamlık.
                 Sayı etiketle aynı renkte; ayrımı aradaki boşluk kuruyor.
                 Soluk ton (`text-muted`) bu zeminde de 4,1'de kalıyordu. */}
-            <span className="numeral ml-1.5">{count}</span>
+            <span className={cn("numeral ml-1.5", symbol === active && mercek.selectedCount)}>{count}</span>
+            {symbol === active && (
+              <>
+                <X size={13} weight="bold" className={mercek.remove} aria-hidden />
+                <span className="sr-only">{t.stories.clearFilter}</span>
+              </>
+            )}
           </FilterChip>
         ))}
       </ScrollEdges>
@@ -323,13 +347,8 @@ async function StoryBoard({
     symbolFilter ? filteredCount ?? 0 : countStories(),
   ]);
 
-  if (rows.length === 0 && !symbolFilter) {
-    return (
-      <Panel>
-        <EmptyState title={t.stories.empty} hint={t.stories.emptyHint} scene="press" />
-      </Panel>
-    );
-  }
+  // Eşleşme yoksa seans, fiyat serisi ve imza sorguları da yok.
+  if (rows.length === 0) return <MercekEmpty t={t} symbol={symbolFilter} />;
 
   /* LİSTE ÇİZİLENDEN TÜRÜYOR, TAVANDAN DEĞİL.
      Burada bir dönem yazıların BÜTÜN sembolleri toplanıp 40'ta kesiliyordu.
@@ -406,68 +425,57 @@ async function StoryBoard({
 
   return (
     <div className="flex flex-col gap-6">
-      {rows.length === 0 ? (
-        <Panel>
-          <EmptyState
-            scene="searching"
-            title={t.stories.emptyFilter}
-            action={
-              <Link
-                href="/mercek"
-                className="text-small font-semibold text-primary"
-              >
-                {t.stories.filterAll}
-              </Link>
-            }
-          />
-        </Panel>
-      ) : (
-        <>
-          {lead && (
-            <LeadStory
-              story={lead}
-              cast={castOf(lead, 3)}
-              signature={signatureOf(lead)}
+      {lead && (
+        <LeadStory
+          story={lead}
+          cast={castOf(lead, 3)}
+          signature={signatureOf(lead)}
+          locale={locale}
+          t={t}
+        />
+      )}
+
+      {/* Şirket kartı — kadro logoları (manşette üç, kartlarda dört).
+          Kotasyonu kart kendisi soruyor, akışla iniyor. */}
+      <Suspense fallback={null}>
+        <CompanyCards
+          symbols={[
+            ...(lead?.symbols ?? []).slice(0, 3),
+            ...rows.slice(1).flatMap((story) =>
+              (story.symbols ?? []).slice(0, (story.symbols ?? []).length === 5 ? 5 : 4),
+            ),
+          ]}
+          names={meta}
+        />
+      </Suspense>
+
+      {rows.length > 1 && (
+        <div className={mercek.fold}>
+          {hiddenOnPhone > 0 && (
+            <input
+              type="checkbox"
+              id="mercek-katla"
+              // "Daha Fazla" yeni sayfa sınırıyla akışı yeniden kurar.
+              // Yeni yazılar telefonda ikinci kez açılmayı beklemesin.
+              defaultChecked={limit > PAGE_STEP}
+              className={cn("sr-only", fold.foldInput, mercek.foldInput)}
+            />
+          )}
+          <section className="flex flex-col" aria-labelledby="mercek-arsiv">
+            {/* Başlık belge ana hattında, gözde değil; gerekçe
+                MercekIndex.module.css → `.archiveHeading` (10 Kasım). */}
+            <h2 id="mercek-arsiv" className="sr-only">
+              {t.stories.archive}
+            </h2>
+            <ArchiveMonths
+              rows={rows.slice(1)}
+              castOf={(story) => castOf(story, 5)}
+              signatureOf={signatureOf}
+              foldAfter={PHONE_FOLD_AFTER}
               locale={locale}
               t={t}
             />
-          )}
-
-          {/* Şirket kartı — kadro logoları (manşette üç, kartlarda dört).
-              Kotasyonu kart kendisi soruyor, akışla iniyor. */}
-          <Suspense fallback={null}>
-            <CompanyCards
-              symbols={[
-                ...(lead?.symbols ?? []).slice(0, 3),
-                ...rows.slice(1).flatMap((story) =>
-                  (story.symbols ?? []).slice(0, (story.symbols ?? []).length === 5 ? 5 : 4),
-                ),
-              ]}
-              names={meta}
-            />
-          </Suspense>
-
-          <div className={mercek.fold}>
-          {hiddenOnPhone > 0 && (
-            <input type="checkbox" id="mercek-katla" className={cn("sr-only", fold.foldInput, mercek.foldInput)} />
-          )}
-          {rows.length > 1 && (
-            <section className="flex flex-col" aria-labelledby="mercek-arsiv">
-              {/* Başlık belge ana hattında, gözde değil; gerekçe
-                  MercekIndex.module.css → `.archiveHeading` (10 Kasım). */}
-              <h2 id="mercek-arsiv" className="sr-only">
-                {t.stories.archive}
-              </h2>
-              <ArchiveMonths
-                rows={rows.slice(1)}
-                castOf={(story) => castOf(story, 5)}
-                signatureOf={signatureOf}
-                foldAfter={PHONE_FOLD_AFTER}
-                locale={locale}
-                t={t}
-              />
-            </section>
-          )}
+          </section>
 
           {hiddenOnPhone > 0 && (
             <label htmlFor="mercek-katla" className={cn(fold.foldButton, mercek.foldButton)}>
@@ -500,18 +508,17 @@ async function StoryBoard({
               </Link>
             </div>
           )}
-          </div>
-
-          {/* EDİTORYAL KÜNYE EN ALTTA. Bir dönem manşetin hemen altında,
-              arşivin üstündeydi ("ne yazılır, nasıl yazılır, ne sıklıkla")
-              ve telefonda okuyucunun yolunu kesiyordu: manşeti bitirip
-              öteki yazılara inmek isteyen göz üç satırlık bir açıklamaya
-              takılıyordu. Ekran düzeni kuralında künyeler ve uyarılar en
-              sonda; burası da öyle. Haberler/Rehber köprüsü onunla
-              birlikte iniyor. */}
-          <IntroLine t={t} />
-        </>
+        </div>
       )}
+
+      {/* EDİTORYAL KÜNYE EN ALTTA. Bir dönem manşetin hemen altında,
+          arşivin üstündeydi ("ne yazılır, nasıl yazılır, ne sıklıkla")
+          ve telefonda okuyucunun yolunu kesiyordu: manşeti bitirip
+          öteki yazılara inmek isteyen göz üç satırlık bir açıklamaya
+          takılıyordu. Ekran düzeni kuralında künyeler ve uyarılar en
+          sonda; burası da öyle. Haberler/Rehber köprüsü onunla
+          birlikte iniyor. */}
+      <IntroLine t={t} />
     </div>
   );
 }
@@ -523,7 +530,7 @@ function BoardSkeleton() {
           satır boyu ilk kart, üç kart. Önce yuvarlak bir hap ve 236'lık
           kutuydu; içerik inince her şey 200+ piksel kayıyordu. */}
       <Skeleton className="h-[420px] w-full rounded-(--radius-feature) lg:h-[500px]" />
-      <Skeleton className="h-7 w-72 rounded-md" />
+      <Skeleton className="h-7 w-72 max-w-full rounded-md" />
       <Skeleton className="h-[220px] w-full rounded-(--radius-panel)" />
       <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
         {Array.from({ length: 3 }).map((_, index) => (

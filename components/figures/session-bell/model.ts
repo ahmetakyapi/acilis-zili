@@ -21,6 +21,10 @@ export type BellDay = {
   open: number;
   close: number;
   afterClose: number;
+  /** 23/5 işlem günü önceki akşamdan başlar. Dakika, işlem gününün
+      gece yarısına göre negatif. Cuma ve tatil arifesinde ara yoktur. */
+  overnightOpen?: number;
+  pauseEnd?: number;
   /** TR saatinin ET'den farkı (dakika; yaz saati geçişlerinde değişir). */
   trOffset: number;
   /**
@@ -38,18 +42,21 @@ export type BellDay = {
 /** Kadranda seans çizelgesi var mı — bugün işlem varsa ya da önizlemede. */
 export const hasSchedule = (day: BellDay) => day.tradingToday || Boolean(day.preview);
 
-export type Segment = { kind: "pre" | "regular" | "after"; from: number; to: number };
+export type Segment = { kind: "overnight" | "pre" | "regular" | "after" | "pause"; from: number; to: number };
 export type SessionKind = Segment["kind"] | "closed";
 export type Strike = { at: number; bell: "open" | "close" };
 
 /** Günün seans yayları. İşlem olmayan günde boş (önizleme hariç): kadranda yay yok, zil çalmaz. */
 export function segments(day: BellDay): Segment[] {
   if (!hasSchedule(day)) return [];
-  return [
+  const spans: Segment[] = [
     { kind: "pre", from: day.preOpen, to: day.open },
     { kind: "regular", from: day.open, to: day.close },
     { kind: "after", from: day.close, to: day.afterClose },
   ];
+  if (day.overnightOpen !== undefined) spans.unshift({ kind: "overnight", from: day.overnightOpen, to: day.preOpen });
+  if (day.pauseEnd !== undefined) spans.push({ kind: "pause", from: day.afterClose, to: day.pauseEnd });
+  return spans;
 }
 
 /** Kadranın açısı (radyan): 00:00 kadranın arkasında (−y), saat yönünde. */
@@ -61,8 +68,19 @@ export function minutesOfAngle(angle: number, snap = 15) {
   return (Math.round(((turn / (Math.PI * 2)) * DAY) / snap) * snap) % DAY;
 }
 
+export function tradingMinute(minutes: number, day: BellDay) {
+  const start = day.overnightOpen ?? 0;
+  return ((minutes - start) % DAY + DAY) % DAY + start;
+}
+
+/** Gece yarısında sıfırlanmayan seans payı, ilk HTML ve oynatıcı için aynı. */
+export function segmentProgress(minutes: number, day: BellDay, segment: Segment) {
+  const share = (tradingMinute(minutes, day) - segment.from) / (segment.to - segment.from);
+  return Math.max(0, Math.min(1, share));
+}
+
 export function sessionAt(minutes: number, day: BellDay): SessionKind {
-  const m = ((minutes % DAY) + DAY) % DAY;
+  const m = tradingMinute(minutes, day);
   return segments(day).find((segment) => m >= segment.from && m < segment.to)?.kind ?? "closed";
 }
 
@@ -158,7 +176,7 @@ function nextBellOf(nowMs: number, minutes: number, day: BellDay, nextOpenMs: nu
   return { bell: regular ? ("close" as const) : ("open" as const), ms: (regular ? nextCloseMs : nextOpenMs) - nowMs };
 }
 
-export function countdownOf(nowMs: number, minutes: number, day: BellDay, nextOpenMs: number, nextCloseMs: number, text: BellText) {
+export function countdownOf(nowMs: number, minutes: number, day: BellDay, nextOpenMs: number, nextCloseMs: number, text: Omit<BellText, "sessions">) {
   const next = nextBellOf(nowMs, minutes, day, nextOpenMs, nextCloseMs);
   return (next.bell === "close" ? text.toClose : text.toOpen).replace("{d}", durationOf(next.ms, text.units));
 }
@@ -204,11 +222,13 @@ function walkLeg(from: number, to: number, max = 4.2): Leg {
 
 /** Bir seansı oynat: başının 20 dk öncesine taşı, sonra sonuna kadar yürü. */
 export function sessionPlan(from: number, segment: Segment): Leg[] {
-  const start = segment.from - LEAD;
+  // Geceden önceki işlem günü bu kadrana ait değil. Ara da doğrudan
+  // kendi sınırından başlar, önceki seansın sonunu tekrar oynatmaz.
+  const start = segment.kind === "overnight" || segment.kind === "pause" ? segment.from : segment.from - LEAD;
   const move = moveLeg(from, start);
   // Taşıma kısa yoldan geldiyse yürüyüş aynı tur değerinden başlar.
   const offset = move.to - start;
-  return [move, walkLeg(segment.from - LEAD + offset, segment.to + offset)];
+  return [move, walkLeg(start + offset, segment.to + offset)];
 }
 
 /** Zil anındaki duraklama (sn): vuruş zarfı 1,2 sn — çanın sesi sönerken
@@ -229,7 +249,7 @@ const BELL_PAUSE = 1.1;
     from == to, strikesBetween boş döner. */
 export function dayPlan(from: number, day: BellDay): Leg[] {
   if (!hasSchedule(day)) return [];
-  const start = day.preOpen - LEAD;
+  const start = day.overnightOpen ?? day.preOpen - LEAD;
   const move = moveLeg(from, start);
   const offset = move.to - start;
   const at = (minutes: number) => minutes + offset;

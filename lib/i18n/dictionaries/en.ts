@@ -169,10 +169,15 @@ const en: typeof tr = {
     reportsCount: "{n} Reports",
     reportsCountOne: "{n} Report",
     marketLeaders: "Market Leaders",
+    prevLeaders: "Show Previous Companies",
+    nextLeaders: "Show Next Companies",
+    leadersShort: "Leaders",
+    sectorsShort: "Sectors",
+    unavailable: "Market caps are unavailable for this ranking.",
     leadersByCap: "By Market Cap",
 
-    companyCount: "Companies in Directory",
-    sectorCount: "Sector Groups",
+    companyCount: "Companies",
+    sectorCount: "Sectors",
     scheduledReports: "Scheduled Reports",
     followedCompanies: "Companies Followed",
     analysisDescription: "Reported results, market expectations and a look at the next quarter.",
@@ -1002,7 +1007,7 @@ const en: typeof tr = {
 
   companies: {
     searchLabel: "Find a Company",
-    searchPlaceholder: "Symbol or company name",
+    searchPlaceholder: "Company or ticker",
     searchSubmit: "Search",
     searchResults: "{n} companies for “{query}”",
     clearSearch: "Clear Search",
@@ -1519,6 +1524,9 @@ const en: typeof tr = {
   },
 
   stories: {
+    searchSymbol: "Find a Ticker",
+    symbolPlaceholder: "Ticker",
+    clearFilter: "See All Stories",
     listView: "List View",
     title: "Close-Up",
     eyebrow: "Close-Up",
@@ -2384,7 +2392,7 @@ const en: typeof tr = {
   },
   sessionBell: {
     /* Folded panel on phones (29 November, round 9; SessionBellFold.tsx). */
-    foldHint: "Plays the day on a dial: when the bell rings and the three sessions, step by step.",
+    foldHint: "Choose a session or replay the opening and closing bells.",
     foldOpen: "Open the Dial",
     foldClose: "Close the Dial",
     title: "Session Bell",
@@ -2403,15 +2411,16 @@ const en: typeof tr = {
     closeBell: "Closing Bell",
     openShort: "Open",
     closeShort: "Close",
-    chipsLabel: "Sessions: tap one to play it",
-    dialHint: "Hover over the dial or click an hour: the hand walks there.",
-    note: "The bell rings twice a day: when the regular session opens at {open} and when it closes at {close}. Tap a session and the hand walks through it.",
+    chipsLabel: "Choose a session to play",
+    dialHint: "Pick a time on the dial to explore the session.",
+    note: "The regular session opens at {open} and closes at {close}.",
     weekend: "weekend",
-    closedNote: "No trading today ({name}). Next open: {next}. The dial shows that day's sessions; tap a session or play the day.",
+    closedNote: "Market closed ({name}). The next opening bell is {next}.",
     previewHeading: "Next Trading Day · {date}",
     previewDay: "{day} Preview",
-    label:
-      "Session bell: a 24-hour dial in New York time and a bell. Coloured slices are the day's sessions; the regular session is blue, pre-market and after hours are brass. The bell is struck when the hand reaches the start and the end of the regular session.",
+    label: "24-hour session dial in New York time",
+    ring: "Ring the Bell",
+    dialKeys: "Use the arrow keys to move 15 minutes. Press Esc to return to now.",
   },
   screening: {
     eyebrow: "Eliminate First, Then Research",

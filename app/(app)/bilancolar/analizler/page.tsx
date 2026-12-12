@@ -31,7 +31,7 @@ import {
   AnalysisSearchScope,
 } from "@/components/earnings/AnalysisSearch";
 import { CompanyCards } from "@/components/ui/CompanyCards";
-import { EarningsTabs } from "@/components/earnings/EarningsTabs";
+import { EarningsLead, EarningsTabs } from "@/components/earnings/EarningsTabs";
 import { FillList } from "@/components/earnings/FillList";
 import { ScoreRing } from "@/components/earnings/ScoreRing";
 import {
@@ -386,6 +386,7 @@ export default async function AnalysesPage(
           Hangi görünümde olunduğunu hemen altındaki sekme çubuğu söylüyor;
           başlık bölümün adı, sekme de görünümün adı. */}
       <DirectoryHeader
+        lead={<EarningsLead />}
         shareInTitle
         share={<PageShare compactOnMobile align="right" path="/bilancolar/analizler" title={t.analysis.symbolPanelTitle} locale={locale} t={t} />}
         title={t.analysis.symbolPanelTitle}
@@ -771,6 +772,7 @@ export default async function AnalysesPage(
       </p>
 
       <GuideHint
+        headerArt="takvim"
         label={t.guide.contextLabel}
         locale={locale}
         slugs={["bilanco", "degerleme"]}

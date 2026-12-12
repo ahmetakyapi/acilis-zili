@@ -38,9 +38,14 @@ export function DirectoryHeader({ title, description, children, visual, control,
      Ölçüm `app/(app)/bilancolar/page.tsx` başlığında. */
   if (tabs || compact) {
     return <header className={`${styles.hero} page-frame ${className}`} data-compact data-tabs={tabs ? "" : undefined} data-has-visual={!!visual}>
-      <div className={`${styles.heroCopy} page-heading-copy`}>
+      <div className={`${styles.heroCopy} page-heading-copy`} data-compact-lead={lead ? "" : undefined}>
         <div className={styles.compactTitle} data-wide-actions={children ? true : undefined}>
-          <h1>{title}</h1>
+          {lead ? (
+            <div className={styles.compactIdentity}>
+              <span className={styles.compactLead}>{lead}</span>
+              <h1>{title}</h1>
+            </div>
+          ) : <h1>{title}</h1>}
           {description && <p className={styles.compactDescription}>{description}</p>}
           {(control || share || children) && <div className={`page-title-actions ${styles.compactActions}`}>
             {control && <div data-header-control>{control}</div>}

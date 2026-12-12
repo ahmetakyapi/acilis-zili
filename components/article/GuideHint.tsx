@@ -1,8 +1,20 @@
+import Image from "next/image";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { GlyphTile } from "@/components/article/GlyphTile";
-import { guideArticle } from "@/content/guide";
+import { guideArticle, type GuideSlug } from "@/content/guide";
 import { cn } from "@/lib/utils";
+
+type GuideArt = "mercek" | "sirketler" | "takvim" | "portfoy" | "pusula";
+
+const artBySlug: Partial<Record<GuideSlug, GuideArt>> = {
+  degerleme: "mercek",
+  "piyasa-degeri": "sirketler",
+  bilanco: "takvim",
+  cesitlendirme: "portfoy",
+  "risk-yonetimi": "portfoy",
+  "teknik-gorusler": "pusula",
+};
 
 /**
  * Ekranın altındaki "bunu anlamak için" şeridi.
@@ -21,6 +33,7 @@ export function GuideHint({
   slugs,
   label,
   locale,
+  headerArt,
   /** "stack" iki kartı alt alta dizer — dar bir yan kolonda `sm:grid-cols-2`
       görüntü genişliğine bakıyor, KAPSAYICI genişliğine değil, ve 340px'lik
       bir kolonda başlıkları üç satıra kırıyordu. */
@@ -32,12 +45,20 @@ export function GuideHint({
   label: string;
   /** Başlık ve açıklama içerikten okunur; hangi dilden okunacağı buradan. */
   locale: string;
+  /** Sayfa kapağında kullanılan görsel şeritte tekrarlanmaz. */
+  headerArt?: GuideArt;
   layout?: "row" | "stack";
   className?: string;
 }) {
-  const articles = slugs
-    .map((slug) => guideArticle(slug, locale))
-    .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
+  const used = new Set([headerArt]);
+  const articles = [...new Set(slugs)].flatMap((slug) => {
+    const article = guideArticle(slug, locale);
+    if (!article) return [];
+    const candidate = artBySlug[article.slug];
+    const art = used.has(candidate) ? undefined : candidate;
+    if (art) used.add(art);
+    return [{ article, art }];
+  });
 
   if (articles.length === 0) return null;
 
@@ -54,7 +75,7 @@ export function GuideHint({
               : "sm:max-w-md",
         )}
       >
-        {articles.map((article) => (
+        {articles.map(({ article, art }) => (
           <Link
             key={article.slug}
             href={`/rehber/${article.slug}`}
@@ -75,7 +96,28 @@ export function GuideHint({
             <span className="row-span-2 grid place-items-center">
               {/* 36 → 44 (10 Kasım, telefon turu): üç harfli işaret 10,08 →
                   12,32 piksel; kart boyu değişmedi (ölçüm GlyphTile.tsx). */}
-              <GlyphTile glyph={article.glyph} size={44} />
+              {art ? (
+                /* 44 px yer korunur. 52 × 39 çizim yanlardaki 12 px
+                   aralığın 4 px'ini kullanır. F/K, EPS, 1R gibi notasyon
+                   alta gelir, yalnız geometrik imler çizimle yer değiştirir. */
+                <span aria-hidden className="flex size-11 flex-col items-center justify-center gap-0.5">
+                  <Image
+                    src={`/art/${art}.webp`}
+                    alt=""
+                    width={art === "mercek" || art === "sirketler" ? 480 : 288}
+                    height={art === "mercek" || art === "sirketler" ? 360 : 216}
+                    loading="lazy"
+                    fetchPriority="low"
+                    draggable={false}
+                    className="h-auto w-13 max-w-none shrink-0"
+                  />
+                  {article.slug !== "cesitlendirme" && article.slug !== "teknik-gorusler" && (
+                    <span className="text-nano leading-none font-bold text-body">{article.glyph}</span>
+                  )}
+                </span>
+              ) : (
+                <GlyphTile glyph={article.glyph} size={44} />
+              )}
             </span>
             <span className="row-span-2 grid grid-rows-subgrid gap-y-0.5">
               <span className="block self-start text-base font-bold text-strong">

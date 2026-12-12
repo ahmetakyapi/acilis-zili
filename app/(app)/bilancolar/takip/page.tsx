@@ -18,7 +18,7 @@ import { CalendarSubscribe } from "@/components/calendar/CalendarSubscribe";
 import { FEED_MAX_SYMBOLS, feedUrls } from "@/lib/calendar-feed";
 import { CompanyCards } from "@/components/ui/CompanyCards";
 import { EarningsCalendar } from "@/components/earnings/EarningsCalendar";
-import { EarningsTabs } from "@/components/earnings/EarningsTabs";
+import { EarningsLead, EarningsTabs } from "@/components/earnings/EarningsTabs";
 import {
   analysisTableLabels,
   toAnalysisRowView,
@@ -87,7 +87,12 @@ export default async function WatchedEarningsPage(
     return (
       <MotionExperience className={styles.page}>
         <ScrollProgress />
-        <DirectoryHeader title={t.analysis.title} description={t.directory.analysisDescription} tabs={<EarningsTabs active="watchlist" t={t} inHeader />} />
+        <DirectoryHeader
+          lead={<EarningsLead />}
+          title={t.analysis.title}
+          description={t.directory.analysisDescription}
+          tabs={<EarningsTabs active="watchlist" t={t} inHeader />}
+        />
         {/* PANELİN BAŞLIĞI VAR (25 Ekim): her panelin h2'si kuralı. Sayfada
             tek `h1` ve bu panel vardı; ekran okuyucunun başlık listesinde
             sekmenin içeriği hiç görünmüyordu. Başlık sekmenin adı, boş
@@ -164,6 +169,7 @@ export default async function WatchedEarningsPage(
           görünümünden biri yarım duruyordu. Üç sayı da sayfada zaten
           hesaplı, yeni sorgu yok. */}
       <DirectoryHeader
+        lead={<EarningsLead />}
         title={t.analysis.title}
         description={t.directory.analysisDescription}
         tabs={<EarningsTabs active="watchlist" t={t} inHeader />}

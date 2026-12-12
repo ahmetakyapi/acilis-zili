@@ -1,12 +1,20 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useMotionPreference } from "@/components/motion/useMotionPreference";
 import type { InkSceneName } from "@/lib/ink/scenes";
-import { BrandWord } from "@/components/brand/BellMark";
-import { InkCanvas } from "./InkCanvas";
+import { BellMark, BrandWord } from "@/components/brand/BellMark";
+import { LOADER_ART, type LoaderArt } from "./loader-art";
 import styles from "./InkLoader.module.css";
+
+/* Kartın kendisini RouteProgress 420 ms'den önce istemiyor. Hedef
+   çizimliyse bu gezinmede sahne motorunu da tuvali de isteme. */
+const InkCanvas = dynamic(() => import("./InkCanvas").then((module) => module.InkCanvas), {
+  ssr: false,
+  loading: () => <BellMark size={44} />,
+});
 
 /**
  * Gezinme beklemesinin kartı — hedefe göre seçilmiş KISA FİLM (31 Ekim).
@@ -56,7 +64,7 @@ export function InkLoader(props: Props) {
 function RouteFilm({ scene, label, phases, brand }: Props) {
   const reduced = useMotionPreference();
   const [longWait, setLongWait] = useState(false);
-  const [act, setAct] = useState<"scene" | "transition" | "ringing">("scene");
+  const art = LOADER_ART[scene];
   const pendingLabel = phases?.[3];
   useEffect(() => {
     if (reduced || !pendingLabel || longWait) return;
@@ -64,39 +72,86 @@ function RouteFilm({ scene, label, phases, brand }: Props) {
     return () => window.clearTimeout(timer);
   }, [reduced, pendingLabel, longWait]);
   const caption = !reduced && longWait && pendingLabel ? pendingLabel : phases?.[0] || label;
-  const showBell = !reduced && act !== "scene";
-
   return (
     <div className={styles.card} role="status" aria-live="polite" aria-atomic="true">
-      <span className={styles.brand} aria-hidden>
-        <Image src="/art/acilis-zili.webp" alt="" width={34} height={34} unoptimized className={styles.icon} />
-        <BrandWord name={brand} />
-      </span>
       <span className={styles.stage} aria-hidden>
-        {(!showBell || act === "transition") && (
-          <span
-            className={styles.scene}
-            data-out={showBell || undefined}
-            onTransitionEnd={(event) => {
-              /* İki tuval yalnızca çapraz sönme boyunca üst üste.
-                 Biten tuvalin tema ve görünürlük dinleyicileri de kalkar. */
-              if (event.propertyName === "opacity" && showBell) setAct("ringing");
-            }}
-          >
-            <InkCanvas scene={scene} seed={13} rate={LOADER_RATE} className={styles.canvas}
-              onDone={() => {
-                if (!reduced && scene !== "ringing") setAct("transition");
-              }}
-            />
-          </span>
-        )}
-        {showBell && (
-          <span key="ringing" className={styles.bell}>
-            <InkCanvas scene="ringing" seed={13} className={styles.canvas} />
-          </span>
-        )}
+        {art ? <Illustration art={art} /> : <ShortFilm scene={scene} reduced={reduced} />}
+      </span>
+      <span className={styles.brand} aria-hidden>
+        <BrandWord name={brand} />
       </span>
       <span className={styles.caption}>{caption}</span>
     </div>
+  );
+}
+
+/* Marka işareti ilk karede hazır. Yalnız hedefin WebP'si düşük öncelikle
+   istenir. Çözülemezse işaret kalır. Resim hareket etmez, ses dalgaları
+   beklemenin sürdüğünü gösterir. Yeni durum anonsu ya da sayaç yok. */
+function Illustration({ art }: { art: LoaderArt }) {
+  const [ready, setReady] = useState(false);
+  const wave = "M31 26Q10 55 31 84M169 26Q190 55 169 84";
+  return (
+    <span className={styles.art} data-ready={ready || undefined}>
+      <svg className={styles.waves} viewBox="0 0 200 110" focusable="false">
+        <path d={wave} />
+        <path d={wave} />
+      </svg>
+      <span className={styles.placeholder}><BellMark size={44} /></span>
+      <Image
+        src={art.src}
+        width={art.width}
+        height={art.height}
+        alt=""
+        className={styles.image}
+        unoptimized
+        loading="eager"
+        decoding="async"
+        fetchPriority="low"
+        onLoad={(event) => setReady(event.currentTarget.naturalWidth > 0)}
+      />
+      {ready && (
+        <svg className={styles.light} viewBox={`0 0 ${art.width} ${art.height}`} focusable="false">
+          {art.highlights.map(([x, y]) => (
+            <g key={x} transform={`translate(${x} ${y})`}>
+              <path d="M0-32Q3-3 25 0Q3 3 0 32Q-3 3-25 0Q-3-3 0-32Z" />
+            </g>
+          ))}
+        </svg>
+      )}
+    </span>
+  );
+}
+
+function ShortFilm({ scene, reduced }: { scene: InkSceneName; reduced: boolean }) {
+  const [act, setAct] = useState<"scene" | "transition" | "ringing">("scene");
+  const showBell = !reduced && act !== "scene";
+  return (
+    <span className={styles.film}>
+      {(!showBell || act === "transition") && (
+        <span
+          className={styles.scene}
+          data-out={showBell || undefined}
+          onTransitionEnd={(event) => {
+            /* İki tuval yalnızca çapraz sönme boyunca üst üste.
+               Biten tuvalin tema ve görünürlük dinleyicileri de kalkar. */
+            if (event.target === event.currentTarget && event.propertyName === "opacity" && showBell) {
+              setAct("ringing");
+            }
+          }}
+        >
+          <InkCanvas scene={scene} seed={13} rate={LOADER_RATE} className={styles.canvas}
+            onDone={() => {
+              if (!reduced && scene !== "ringing") setAct("transition");
+            }}
+          />
+        </span>
+      )}
+      {showBell && (
+        <span key="ringing" className={styles.bell}>
+          <InkCanvas scene="ringing" seed={13} className={styles.canvas} />
+        </span>
+      )}
+    </span>
   );
 }

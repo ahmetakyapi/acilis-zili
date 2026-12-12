@@ -51,12 +51,14 @@ export function BellLedger({
   const readerZone = displayZone(locale);
   const altZone = secondaryZone(locale);
   const tags = zoneTag(locale);
-  const dateFormat = new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-US", {
+  const dateFormat = (length: "long" | "short") => new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-US", {
     timeZone: readerZone,
     day: "numeric",
-    month: "long",
-    weekday: "long",
+    month: length,
+    weekday: length,
   });
+  const fullDate = dateFormat("long");
+  const shortDate = dateFormat("short");
 
   const cells = trading
     ? [
@@ -73,14 +75,15 @@ export function BellLedger({
   /* "Bugün" · "Yarın" · ötesi hafta günüyle tarih ("28 Eylül Pazartesi").
      Paylaşılan `relativeDayLabel` "3 Gün Sonra" da yazabiliyor ama zil için
      o cümle eksik: okuyucu pazartesiyi arıyor, üç günü saymıyor. */
-  function dayOf(at: Date): { label: string; today: boolean } {
+  function dayOf(at: Date) {
     const away = Math.round(
       (Date.parse(`${zoneDateKey(at, readerZone)}T00:00:00Z`) -
         Date.parse(`${todayKey}T00:00:00Z`)) /
         86_400_000,
     );
     return {
-      label: away <= 1 ? relativeDayLabel(away, t.calendar) : dateFormat.format(at),
+      label: away <= 1 ? relativeDayLabel(away, t.calendar) : fullDate.format(at),
+      short: away > 1 ? shortDate.format(at) : null,
       today: away <= 0,
     };
   }
@@ -106,7 +109,14 @@ export function BellLedger({
                   {formatInZone(cell.at, altZone)} {tags.secondary}
                 </span>
               </time>
-              <span className={styles.day} data-today={day.today || undefined}>{day.label}</span>
+              <span className={styles.day} data-today={day.today || undefined}>
+                {day.short ? (
+                  <>
+                    <span className={styles.fullDate}>{day.label}</span>
+                    <abbr className={styles.shortDate} title={day.label}>{day.short}</abbr>
+                  </>
+                ) : day.label}
+              </span>
             </dd>
           </div>
         );

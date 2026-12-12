@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { ReactNode } from "react";
 import { FoldToggle } from "@/components/ui/FoldToggle";
 import styles from "./SessionBellFold.module.css";
@@ -37,7 +38,10 @@ export function SessionBellFold({
     <div className={styles.fold}>
       <FoldToggle id="seans-zili-kadran" hiddenCount={1} more={open} less={close} phone>
         <div>
-          <p className={styles.hint}>{hint}</p>
+          <label className={styles.hint} htmlFor="seans-zili-kadran">
+            <Image src="/art/seans-zili.webp" width={96} height={80} alt="" unoptimized loading="lazy" />
+            <span>{hint}</span>
+          </label>
           <div data-fold>{children}</div>
         </div>
       </FoldToggle>

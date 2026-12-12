@@ -7,7 +7,7 @@ import { GuideHint } from "@/components/article/GuideHint";
 import { ShareButton } from "@/components/article/ShareButton";
 import { DirectoryHeader } from "@/components/motion/DirectoryHeader";
 import { MotionExperience, ScrollProgress } from "@/components/motion/PremiumMotion";
-import { EarningsTabs } from "@/components/earnings/EarningsTabs";
+import { EarningsLead, EarningsTabs } from "@/components/earnings/EarningsTabs";
 import {
   WeekBoard,
   WeekBoardSkeleton,
@@ -177,6 +177,7 @@ export default async function EarningsWeekPage(props: PageProps<"/bilancolar/haf
           sekme bölüm adını taşımaya devam ediyor; yukarıdaki kural bu
           sekmede bilerek bozuldu (dört sayfa aynı `h1`i taşıyordu). */}
       <DirectoryHeader
+        lead={<EarningsLead />}
         title={w.title}
         description={t.earningsWeek.description}
         tabs={<EarningsTabs active="week" t={t} inHeader />}
@@ -265,7 +266,7 @@ export default async function EarningsWeekPage(props: PageProps<"/bilancolar/haf
         <WeekBody monday={monday} range={range} today={today} readerToday={readerToday} locale={locale} t={t} />
       </Suspense>
 
-      <GuideHint label={t.guide.contextLabel} locale={locale} slugs={["bilanco"]} />
+      <GuideHint headerArt="takvim" label={t.guide.contextLabel} locale={locale} slugs={["bilanco"]} />
     </MotionExperience>
   );
 }

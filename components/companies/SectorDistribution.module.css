@@ -71,3 +71,16 @@
 }
 @keyframes dist-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 @media (prefers-reduced-motion: reduce) { .group :is(.count, .ribbon, .value), .legendLink { transition: none; } }
+
+/* Seçilen sekme genişken şerit ve paylar yan yana. Daralan grafikte
+   yüzdeler komşu dilime taşmayacak şekilde sadece lejantta kalır. */
+@container cover (min-width:640px) {
+  .body { grid-template-columns:minmax(0, 2fr) minmax(0, 3fr); align-items:center; gap:4px 20px; margin-top:8px; }
+  .legend { grid-column:2; grid-row:1 / 3; }
+  .legendRow { grid-template-columns:minmax(0,1fr); gap:1px; align-content:center; line-height:1.3; min-height:42px; }
+  .note { grid-column:1; white-space:normal; }
+  .pct { display:none; }
+}
+@container cover (min-width:815px) {
+  .pct:not(.pctWide) { display:flex; }
+}

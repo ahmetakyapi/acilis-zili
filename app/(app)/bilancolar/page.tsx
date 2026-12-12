@@ -12,7 +12,7 @@ import styles from "@/components/motion/DirectoryExperience.module.css";
 import takvim from "./takvim.module.css";
 import { cn } from "@/lib/utils";
 import { EarningsCalendar } from "@/components/earnings/EarningsCalendar";
-import { EarningsTabs } from "@/components/earnings/EarningsTabs";
+import { EarningsLead, EarningsTabs } from "@/components/earnings/EarningsTabs";
 import { RecentAnalysesStrip } from "@/components/earnings/RecentAnalysesStrip";
 import {
   getAnalyses,
@@ -181,6 +181,7 @@ export default async function EarningsPage(props: PageProps<"/bilancolar">) {
           taşıyor; alt başlık bu sekmenin ne gösterdiğini anlatmaya devam
           ediyor. */}
       <DirectoryHeader
+        lead={<EarningsLead />}
         className={takvim.head}
         shareInTitle
         share={<PageShare compactOnMobile align="right" path="/bilancolar" title={t.analysis.title} locale={locale} t={t} />}
@@ -355,6 +356,7 @@ export default async function EarningsPage(props: PageProps<"/bilancolar">) {
       )}
 
       <GuideHint
+        headerArt="takvim"
         label={t.guide.contextLabel}
         locale={locale}
         slugs={["bilanco", "degerleme"]}
