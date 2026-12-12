@@ -6,6 +6,7 @@ import {
   SESSION_BOUNDS,
   etDateTimeToUtc,
   quoteBasis,
+  quotedCloseMinutes,
   type MarketStatus,
   type QuoteBasis,
 } from "@/lib/market-hours";
@@ -73,8 +74,8 @@ export async function loadIndexFeed(status: MarketStatus): Promise<IndexFeed> {
  *
  * Gün `sessionDate` — takvim günü değil (gece yarısından sonra hâlâ dünkü
  * seans anlatılıyor). Kapanış o günün kendi kapanışı; seans günü takvim
- * gününden geride kaldıysa `closeMinutes` bugünü anlatır ve olağan 16:00
- * kullanılır — `quoteBasis` ile aynı kabul. Saat aritmetiği
+ * gününden geride kaldıysa `closeMinutes` bugünü anlatır. Eski 16:00
+ * varsayımı yerine `quoteBasis` ile aynı gerçek kapanış kullanılır. Saat aritmetiği
  * `lib/market-hours.ts`te kalıyor.
  */
 export function sessionDomain(status: MarketStatus): {
@@ -86,10 +87,7 @@ export function sessionDomain(status: MarketStatus): {
   /** Eksenin iki ucu, ET dakikası (04:00 ve uzatılmış seansın sonu). */
   minutes: [number, number];
 } {
-  const close =
-    status.sessionDate === status.etDate
-      ? status.closeMinutes
-      : SESSION_BOUNDS.regularClose;
+  const close = quotedCloseMinutes(status);
   const end = close + (SESSION_BOUNDS.afterHoursClose - SESSION_BOUNDS.regularClose);
   const at = (minutes: number) =>
     Math.round(

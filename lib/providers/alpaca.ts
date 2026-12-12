@@ -1,5 +1,6 @@
+import { clockOf } from "../session-clock";
 import { canonicalSymbol } from "../symbols";
-import { FEED_DELAY_MINUTES, SESSION_BOUNDS, etDateTimeToUtc, etParts, todayEt } from "../market-hours";
+import { FEED_DELAY_MINUTES, SESSION_BOUNDS, etDateTimeToUtc, etParts, quotedCloseMinutes, todayEt, type MarketStatus } from "../market-hours";
 import { type ProviderFail,
   fail,
   ok,
@@ -361,8 +362,9 @@ function referenceClose(
  * +%1,70 — ve site bunu "Son Kapanış +%1,70" diye basıyordu. Cuma'nın
  * gerçek kapanışı 690,49, değişimi −%3,47; aynı sayfadaki Son Seansın
  * Silueti −%3,47 diyordu (CLAUDE.md Veri dürüstlüğü 3: aynı sayı iki
- * yerde). Sitede gece seansı diye bir kavram yok; o işlem fiyat olarak
- * kullanılmıyor, son gün barının kapanışı ve kendi değişimi basılıyor.
+ * yerde). O tarihte sitede gece seansı yoktu. Şimdi 23/5 takvimi var,
+ * fakat sağlayıcının gece işlemi tek başına geçerli bir günlük yüzde
+ * sağlamıyor. Son gün barının kapanışı ve kendi değişimi basılıyor.
  */
 export function isOvernightTrade(tradedAt: Date | null): boolean {
   if (!tradedAt) return false;
@@ -371,28 +373,39 @@ export function isOvernightTrade(tradedAt: Date | null): boolean {
   return weekend || et.minutes < SESSION_BOUNDS.preMarketOpen || et.minutes >= SESSION_BOUNDS.afterHoursClose;
 }
 
-function snapshotToQuote(symbol: string, snap: AlpacaSnapshot): Quote | null {
+function snapshotToQuote(symbol: string, snap: AlpacaSnapshot, status?: MarketStatus): Quote | null {
   const rawTradedAt = snap.latestTrade?.t ? new Date(snap.latestTrade.t) : null;
   /* Gece seansı: fiyat gün barının kapanışı, an o seansın kapanış zili,
      referans bir önceki gün barı — gerekçe `isOvernightTrade`. */
-  const overnight = isOvernightTrade(rawTradedAt) && snap.dailyBar?.c != null && snap.dailyBar.t != null;
-  if (overnight) {
-    const barDay = etParts(new Date(snap.dailyBar!.t)).dateStr;
-    const close = snap.dailyBar!.c;
-    const prev = snap.prevDailyBar?.c ?? null;
+  if (rawTradedAt && !Number.isFinite(rawTradedAt.getTime())) return null;
+  if (isOvernightTrade(rawTradedAt)) {
+    // Eksik gün barında gece işlemini normal seans fiyatı gibi aşağıya
+    // geçirme. Yeni işlem gününe dönen, henüz kapanmamış bar da kullanılamaz.
+    const daily = snap.dailyBar;
+    if (!daily?.t || !Number.isFinite(Date.parse(daily.t)) || !Number.isFinite(daily.c) || daily.c <= 0) return null;
+    const barDay = etParts(new Date(daily.t)).dateStr;
+    if (status && (barDay > status.sessionDate ||
+      (barDay === status.etDate && status.etMinutes < status.closeMinutes))) return null;
+    const close = daily.c;
+    const prior = snap.prevDailyBar;
+    const prev = prior?.t && Number.isFinite(Date.parse(prior.t)) &&
+      etParts(new Date(prior.t)).dateStr < barDay && Number.isFinite(prior.c) && prior.c > 0
+      ? prior.c : null;
+    const lastMinute = (status?.sessionDate === barDay ? quotedCloseMinutes(status) : SESSION_BOUNDS.regularClose) - 1;
     const change = prev !== null ? close - prev : null;
     return {
       symbol,
       price: close,
       change,
       changePct: change !== null && prev ? (change / prev) * 100 : null,
-      open: snap.dailyBar!.o ?? null,
-      high: snap.dailyBar!.h ?? null,
-      low: snap.dailyBar!.l ?? null,
+      open: daily.o ?? null,
+      high: daily.h ?? null,
+      low: daily.l ?? null,
       prevClose: prev,
-      volume: snap.dailyBar!.v ?? null,
-      /* 15:59: kapanış dakikasının içi — 16:00 `quoteBasis`te "after-hours" sayılırdı. */
-      tradedAt: etDateTimeToUtc(barDay, "15:59"),
+      volume: daily.v ?? null,
+      /* Olağan gün 15:59, yarım gün 12:59. Tam zil anı quoteBasis
+         tarafından kapanış sonrası sayılır. */
+      tradedAt: etDateTimeToUtc(barDay, clockOf(lastMinute)),
     };
   }
   const tradedAt = rawTradedAt;
@@ -482,7 +495,7 @@ function batches(symbols: string[]): string[][] {
 export async function getSnapshots(
   symbols: string[],
   revalidate: number,
-  opts: { fresh?: boolean } = {},
+  opts: { fresh?: boolean; status?: MarketStatus } = {},
 ): Promise<ProviderResult<Record<string, Quote>>> {
   if (symbols.length === 0) return ok({}, "alpaca");
 
@@ -491,7 +504,7 @@ export async function getSnapshots(
      lib/providers/symbol-memo.ts). Next'in adres başına önbelleği yerine:
      taze sembol sağlayıcıya gitmez, eksikler tek istekte sorulur, aynı anda
      gelen istek uçuşu paylaşır. Süre eskisi gibi `revalidate`. */
-  const memo = await snapshotMemo.get(unique, revalidate * 1000, fetchSnapshotsNow, { fresh: opts.fresh });
+  const memo = await snapshotMemo.get(unique, revalidate * 1000, batch => fetchSnapshotsNow(batch, opts.status), { fresh: opts.fresh });
   const quotes = memo.data;
   if (Object.keys(quotes).length === 0 || memo.oldestAt === null) {
     return memo.failure ?? fail("alpaca", "empty", "Hiçbir sembol için fiyat dönmedi");
@@ -523,7 +536,7 @@ export function resetAlpacaMemoForTests(): void {
  * karakteri buluyordu. Paketlerden biri düşerse diğerleri yine döner:
  * kısmi sonuç, hiç sonuç olmamasından iyidir. Hiçbiri dönmezse son hata.
  */
-async function fetchSnapshotsNow(unique: string[]): Promise<{ ok: true; data: Record<string, Quote>; at: number; covered: string[] } | { ok: false; failure: ProviderFail }> {
+async function fetchSnapshotsNow(unique: string[], status?: MarketStatus): Promise<{ ok: true; data: Record<string, Quote>; at: number; covered: string[] } | { ok: false; failure: ProviderFail }> {
   const quotes: Record<string, Quote> = {};
   const covered: string[] = [];
   let fetchedAt: Date | undefined;
@@ -556,7 +569,7 @@ async function fetchSnapshotsNow(unique: string[]): Promise<{ ok: true; data: Re
     for (const symbol of batch) {
       const snap = snapshots[symbol];
       if (!snap) continue;
-      const quote = snapshotToQuote(symbol, snap);
+      const quote = snapshotToQuote(symbol, snap, status);
       if (quote) quotes[symbol] = quote;
     }
     /* EN ESKİ paketin damgası (20 Ekim): yaş "en geride kalan ne kadar

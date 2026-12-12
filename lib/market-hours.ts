@@ -40,8 +40,12 @@ export const AFTER_HOURS_MINUTES =
  * açıyor: her işlem gününün seansı ÖNCEKİ takvim gününün 21:00'inde
  * başlıyor ve 04:00'te ön seansa bağlanıyor; 20:00–21:00 arası borsa arası.
  * 21:00 sonrası işlemler borsada SONRAKİ işlem gününe yazılıyor. SEC
- * onayı 10 Nisan 2026; tarih SIP hazırlığına bağlı bir hedef — kayarsa
- * yalnız `OVERNIGHT_FIRST_SESSION` değişir.
+ * onayı 10 Nisan 2026. SIP hazırlığına bağlı hedef tarih artık yürürlükte.
+ * Nasdaq ETA2026-77 ve NYSE Arca RM-26-08 (bölüm II.A) doğrulandı.
+ * Bu saatler NYSE'nin ana tahtası veya her aracı kurum için geçerli değil.
+ * https://www.nasdaqtrader.com/TraderNews.aspx?id=ETA2026-77
+ * https://www.nyse.com/trade/equities/extended-hours-trading
+ * https://www.nyse.com/trade/hours-calendars
  *
  * İKİ AŞAMA. Bu aşama GÖSTERİMİ kuruyor: `MarketStatus.overnightOpen`,
  * seans pencereleri, rozet ve metinler. `session` alanı gece boyunca
@@ -475,12 +479,13 @@ export function getMarketStatus(
         : null;
   const overnightSessionDate =
     overnightDay && hasOvernightSession(overnightDay, holidays) ? overnightDay : null;
-  for (let i = 0, day = dateStr; i < 14; i++, day = addEtDays(day, 1)) {
-    if (!hasOvernightSession(day, holidays)) continue;
-    const opens = overnightOpenOf(day);
-    if (opens.getTime() > now.getTime()) {
+  // Takvim gece yarısında zaten tazeleniyor. Ondan önceki tek yeni
+  // sınır bugünkü 21:00. Önümüzdeki iki haftayı taramak gerekmiyor.
+  if (minutes < OVERNIGHT_OPEN_MINUTES) {
+    const tomorrow = addEtDays(dateStr, 1);
+    if (hasOvernightSession(tomorrow, holidays)) {
+      const opens = overnightOpenOf(tomorrow);
       if (opens < nextTransition) nextTransition = opens;
-      break;
     }
   }
 
@@ -503,6 +508,48 @@ export function getMarketStatus(
     nextTransition,
     overnightOpen: overnightSessionDate !== null,
     overnightSessionDate,
+  };
+}
+
+export type TradingPhase = MarketSession | "overnight" | "pause";
+export type PhaseInfo = { kind: TradingPhase; next: TradingPhase; at: Date; day: string };
+
+/**
+ * Nasdaq ve NYSE Arca işlem saati. Üç tarih ayrıdır. `day` işlem günüdür,
+ * fiyatın doğrulandığı gün `sessionDate`, yerel New York takvimi `etDate`.
+ * `at` gerçek seans sınırıdır. Örneğin pazar 23:00 ET'de sıradaki geçiş
+ * 04:00 ön seans, `nextTransition` ise sayfayı tazeleyen gece yarısıdır.
+ * Tatili yeniden sorgulama. Sıradaki açılış zili işlem gününü zaten bilir.
+ */
+export function marketPhase(status: MarketStatus): PhaseInfo {
+  const day = status.etDate;
+  if (status.overnightSessionDate) {
+    const tradeDay = status.overnightSessionDate;
+    return { kind: "overnight", next: "pre-market", day: tradeDay,
+      at: etDateWithMinutes(tradeDay, SESSION_BOUNDS.preMarketOpen) };
+  }
+  if (status.session === "pre-market") {
+    return { kind: "pre-market", next: "regular", day, at: status.nextOpen };
+  }
+  if (status.session === "regular") {
+    return { kind: "regular", next: "after-hours", day, at: status.nextClose };
+  }
+
+  const nextDay = etParts(status.nextOpen).dateStr;
+  const night = nextDay >= OVERNIGHT_FIRST_SESSION;
+  // Cuma, tam tatil öncesi ve yarım seans sonrası günlük ara vaadi yok.
+  const daily = night && status.tradingToday && nextDay === addEtDays(day, 1)
+    && status.closeMinutes === SESSION_BOUNDS.regularClose;
+  if (status.session === "after-hours") {
+    return { kind: "after-hours", next: daily ? "pause" : "closed", day,
+      at: etDateWithMinutes(day, status.closeMinutes + AFTER_HOURS_MINUTES) };
+  }
+  const pause = daily && status.etMinutes >= SESSION_BOUNDS.afterHoursClose &&
+    status.etMinutes < OVERNIGHT_OPEN_MINUTES;
+  return {
+    kind: pause ? "pause" : "closed", day: pause ? day : nextDay,
+    next: night ? "overnight" : "pre-market",
+    at: night ? overnightOpenOf(nextDay) : etDateWithMinutes(nextDay, SESSION_BOUNDS.preMarketOpen),
   };
 }
 
@@ -620,6 +667,14 @@ export function lastSettledSession(now: Date, holidays: MarketHoliday[]): string
   return settledSessionOf(getMarketStatus(now, holidays), holidays);
 }
 
+/** Fiyatın ait olduğu günün zili. Takvim değişince bugünün erken
+ * kapanışı dün için geçerli değildir. sessionEnd o işlem gününün kendi
+ * akşam kapanışına besleme gecikmesini eklemişti, buradan geri alıyoruz. */
+export function quotedCloseMinutes(status: MarketStatus): number {
+  if (status.sessionDate === status.etDate) return status.closeMinutes;
+  return etParts(status.sessionEnd).minutes - AFTER_HOURS_MINUTES - FEED_DELAY_MINUTES;
+}
+
 /**
  * Bu kotasyon, ekranın anlattığı seansa mı ait?
  *
@@ -631,8 +686,12 @@ export function isSessionTrade(
   tradedAt: Date | null | undefined,
   status: MarketStatus,
 ): boolean {
-  if (!tradedAt) return false;
-  return etParts(tradedAt).dateStr === status.sessionDate;
+  if (!tradedAt || !Number.isFinite(tradedAt.getTime())) return false;
+  // Aynı ET gününde 03:59 veya 21:01 damgası da bulunabilir. Sağlayıcı
+  // yüzdesinin ait olduğu aralık yalnız ön, ana ve akşam seanslarıdır.
+  const trade = etParts(tradedAt);
+  return trade.dateStr === status.sessionDate && trade.minutes >= SESSION_BOUNDS.preMarketOpen &&
+    tradedAt.getTime() < status.sessionEnd.getTime() - FEED_DELAY_MINUTES * 60_000;
 }
 
 /**
@@ -655,9 +714,9 @@ export function isSessionTrade(
  * son işlem hâlâ 09:20'deki bir açılış öncesi işlem olabilir. Kapanış
  * dakikası o günün kendi kapanışı (`closeMinutes`, yarım gün dahil); seans
  * günü takvim gününden geride kaldıysa (gece yarısından sonra dünkü seans)
- * `closeMinutes` bugünü anlatır ve orada olağan 16:00 kullanılır — yarım
- * günün ertesi gecesi 13:00-16:00 arası bir işlem "seans" sayılır, yılda
- * üç gecelik bilinen bir sapma.
+ * `closeMinutes` bugünü anlatır. Önceki 16:00 varsayımı yarım günün
+ * ertesi gecesi 13:00-16:00 arasını ana seans sayıyordu. Şimdi
+ * `quotedCloseMinutes` o günün gerçek sınırını koruyor.
  * İşlem anı YOKSA cevap `lastClose`: iddiasız kayıt bu seansı kanıtlamıyor.
  */
 export type QuoteBasis = "session" | "pre-market" | "after-hours" | "lastClose";
@@ -669,7 +728,7 @@ export function quoteBasis(
   const tradedAt = quote?.tradedAt;
   if (!tradedAt || !isSessionTrade(tradedAt, status)) return "lastClose";
   const minutes = etParts(tradedAt).minutes;
-  const close = status.sessionDate === status.etDate ? status.closeMinutes : SESSION_BOUNDS.regularClose;
+  const close = quotedCloseMinutes(status);
   if (minutes < SESSION_BOUNDS.regularOpen) return "pre-market";
   if (minutes >= close) return "after-hours";
   return "session";

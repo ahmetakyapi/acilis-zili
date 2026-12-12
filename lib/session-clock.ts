@@ -1,6 +1,9 @@
 import {
   AFTER_HOURS_MINUTES,
   ET_ZONE,
+  addEtDays,
+  hasOvernightSession,
+  type MarketHoliday,
   SESSION_BOUNDS,
   etDateTimeToUtc,
   OVERNIGHT_FIRST_SESSION,
@@ -272,6 +275,7 @@ export function sessionWindows(
   dateEt: string,
   locale: Locale,
   closeMinutes: number = SESSION_BOUNDS.regularClose,
+  holidays: MarketHoliday[] = [],
 ): SessionWindow[] {
   const closeEt = clockOf(closeMinutes);
   const afterEnd = clockOf(closeMinutes + AFTER_HOURS_MINUTES);
@@ -282,6 +286,7 @@ export function sessionWindows(
      göre: TR'de 05:00 gece → 12:00 ön → 17:30 ana → 00:00 kapanış sonrası
      → 04:00 ara. Öncesinde gece penceresi işlem görmeyen tek dilim. */
   const overnight = dateEt >= OVERNIGHT_FIRST_SESSION;
+  const previousDay = addEtDays(dateEt, -1);
   const bounds: [SessionKey, string, string, boolean][] = overnight
     ? [
         ["overnight", clockOf(OVERNIGHT_OPEN_MINUTES), preOpen, true],
@@ -297,8 +302,12 @@ export function sessionWindows(
         ["overnight", afterEnd, preOpen, false],
       ];
 
+  // Cuma veya tatil öncesinde 21:00'de yeniden açılacakmış gibi
+  // bir ara çizme. Gece penceresi önceki ET akşamında başlıyor.
+  if (overnight && (closeMinutes !== SESSION_BOUNDS.regularClose ||
+      !hasOvernightSession(addEtDays(dateEt, 1), holidays))) bounds.pop();
   return bounds.map(([key, from, to, traded]) => {
-    const start = timePair(dateEt, from, locale);
+    const start = timePair(key === "overnight" && traded ? previousDay : dateEt, from, locale);
     const end = timePair(dateEt, to, locale);
     return {
       key,

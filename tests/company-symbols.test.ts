@@ -19,7 +19,9 @@ async function withProvider(handler: typeof fetch, run: () => Promise<void>) {
     if (secret === undefined) delete process.env.ALPACA_API_SECRET_KEY; else process.env.ALPACA_API_SECRET_KEY = secret;
   }
 }
-const snapshot = { latestTrade: { p: 200, t: new Date().toISOString() }, prevDailyBar: { c: 190 } };
+// Sembol deneyi bir normal seans işlemi gerektirir. Duvar saatini
+// kullanmak hafta sonu gün barı eksik bir gece kaydı üretiyordu.
+const snapshot = { latestTrade: { p: 200, t: "2026-12-08T16:00:00Z" }, prevDailyBar: { c: 190 } };
 const bar = (c: number) => ({ c, o: c, h: c, l: c, v: 100, t: new Date().toISOString() });
 
 test("Berkshire aliases use the canonical row regardless of database order", () => {
@@ -44,6 +46,18 @@ test("normalizing a Berkshire alias preserves Apple and Amazon in the same snaps
     assert.equal(result.data.AAPL.price, 200);
     assert.equal(result.data["BRK-B"].price, 200);
     assert.equal(result.data.AMZN.price, 200);
+  });
+});
+
+test("kapanışı eksik gece işlemi aynı paketteki geçerli fiyatları düşürmez", async () => {
+  await withProvider(async () => Response.json({
+    AAPL: snapshot,
+    AMZN: { latestTrade: { p: 220, t: "2026-12-09T02:15:00Z" } },
+  }), async () => {
+    const result = await getSnapshots(["AAPL", "AMZN"], 0);
+    assert.ok(result.ok);
+    assert.deepEqual(Object.keys(result.data), ["AAPL"]);
+    assert.equal(result.data.AAPL.price, 200);
   });
 });
 

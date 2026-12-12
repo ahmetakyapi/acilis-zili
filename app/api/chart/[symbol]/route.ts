@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { etParts } from "@/lib/market-hours";
+import { etParts, isSessionTrade } from "@/lib/market-hours";
 import { getStatus, isKnownSymbol } from "@/lib/data";
 import { getChartBars, getQuote } from "@/lib/providers";
 import { isChartRange, type Bar } from "@/lib/providers/types";
@@ -129,10 +129,15 @@ export async function GET(
     );
   }
 
-  const prevClose =
-    quoteResult?.ok && typeof quoteResult.data.prevClose === "number"
-      ? quoteResult.data.prevClose
-      : undefined;
+  // Gece seansında veya veri gecikirken dünün eğrisiyle bugünün
+  // kotasyonunu birleştirme. Fiyat, yüzdesi ve tabanı aynı günün paketi.
+  const last = result.data.at(-1);
+  const lastTrade = last ? new Date(last.time * 1000) : null;
+  const current = range === "1D" ? isSessionTrade(lastTrade, status)
+    : Boolean(lastTrade && etParts(lastTrade).dateStr === status.sessionDate);
+  const quote = current && !result.stale && quoteResult?.ok && !quoteResult.stale &&
+    isSessionTrade(quoteResult.data.tradedAt, status) ? quoteResult : null;
+  const prevClose = quote?.data.prevClose;
 
   return NextResponse.json<ChartResponse>({
     ok: true,
@@ -140,20 +145,17 @@ export async function GET(
     source: result.source,
     stale: Boolean(result.stale),
     fetchedAt: result.fetchedAt.toISOString(),
-    ...(prevClose !== undefined ? { prevClose } : {}),
-    live:
-      status.session !== "closed" &&
-      result.data.length > 0 &&
-      etParts(new Date(result.data[result.data.length - 1].time * 1000)).dateStr === status.sessionDate,
-    ...(quoteResult?.ok
+    ...(prevClose != null && Number.isFinite(prevClose) && prevClose > 0 ? { prevClose } : {}),
+    live: status.session !== "closed" && current,
+    ...(quote
       ? {
           quote: {
-            price: quoteResult.data.price,
-            change: quoteResult.data.change,
-            changePct: quoteResult.data.changePct,
-            tradedAt: quoteResult.data.tradedAt?.toISOString() ?? null,
-            source: quoteResult.source,
-            fetchedAt: quoteResult.fetchedAt.toISOString(),
+            price: quote.data.price,
+            change: quote.data.change,
+            changePct: quote.data.changePct,
+            tradedAt: quote.data.tradedAt?.toISOString() ?? null,
+            source: quote.source,
+            fetchedAt: quote.fetchedAt.toISOString(),
           },
         }
       : {}),

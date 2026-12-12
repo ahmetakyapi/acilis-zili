@@ -503,12 +503,12 @@ async function fetchQuotesCore(
   const unique = [...new Set(symbolList)];
   const ttl = quoteTtlSeconds(status);
 
-  let primary = await alpaca.getSnapshots(unique, ttl, opts.fresh ? { fresh: true } : {});
+  let primary = await alpaca.getSnapshots(unique, ttl, { fresh: opts.fresh, status });
 
   /* PAKET GÜNCEL DEĞİLSE BİR KEZ ÖNBELLEKSİZ TEKRARLANIR — gerekçesi
      `packCurrent` üzerinde. */
   if (primary.ok && !packCurrent(primary, status, ttl)) {
-    const retaze = await alpaca.getSnapshots(unique, ttl, { fresh: true });
+    const retaze = await alpaca.getSnapshots(unique, ttl, { fresh: true, status });
     if (retaze.ok) primary = retaze;
   }
 

@@ -1,4 +1,5 @@
 import test from "node:test";
+import { getMarketStatus, quoteBasis } from "../lib/market-hours";
 import assert from "node:assert/strict";
 import { getSnapshots } from "../lib/providers/alpaca";
 import { resetAlpacaMemoForTests } from "../lib/providers/alpaca";
@@ -138,4 +139,34 @@ test("ölü sembolün değişimi bilinmiyor, fiyatı duruyor", async () => {
   assert.equal(quote.price, 0.42);
   assert.equal(quote.change, null);
   assert.equal(quote.changePct, null);
+});
+
+test("gece işleminde kapanış yoksa veya gün barı ileri sarıldıysa güncel fiyat uydurulmaz", async () => {
+  const status = getMarketStatus(new Date("2026-12-08T02:30:00Z"));
+  for (const dailyBar of [undefined, bar("2026-12-08T05:00:00Z", 1, 2, 1, 2, 2)]) {
+    const result = await withFetch(
+      async () => Response.json({ MRNA: { latestTrade: { p: 99, t: "2026-12-08T02:15:00Z" }, dailyBar } }),
+      () => getSnapshots(["MRNA"], 15, { status }),
+    );
+    assert.equal(result.ok, false);
+  }
+});
+
+test("tatil dönüşünde son yarım gün barı 13.00 ET sonrası işlem sayılmaz", async () => {
+  const status = getMarketStatus(new Date("2026-12-28T02:30:00Z"), [
+    { date: "2026-12-24", earlyCloseEt: "13:00", nameTr: "", nameEn: "" },
+    { date: "2026-12-25", earlyCloseEt: null, nameTr: "", nameEn: "" },
+  ]);
+  const result = await withFetch(
+    async () => Response.json({ MRNA: {
+      latestTrade: { p: 99, t: "2026-12-28T02:15:00Z" },
+      dailyBar: bar("2026-12-24T05:00:00Z", 9, 11, 9, 11, 3000),
+      prevDailyBar: bar("2026-12-23T05:00:00Z", 9, 10, 9, 10, 5000),
+    } }),
+    () => getSnapshots(["MRNA"], 15, { status }),
+  );
+  assert.ok(result.ok);
+  assert.equal(result.data.MRNA.price, 11);
+  assert.equal(result.data.MRNA.changePct, 10);
+  assert.equal(quoteBasis(result.data.MRNA, status), "session");
 });
