@@ -215,7 +215,11 @@ export function ThemeBoard({
       <p className={styles.legend}>
         <span><i className={styles.keyBar} aria-hidden />{t.themes.benchMedian}</span>
         <span>
-          <i className={styles.keyHeat} aria-hidden><i data-l="-4" /><i data-l="-2" /><i data-l="-1" /><i data-l="1" /><i data-l="2" /><i data-l="4" /></i>
+          <i className={styles.keyHeat} aria-hidden>
+            {[-4, -3, -2, -1, 1, 2, 3, 4].map(level => (
+              <i key={level} data-tone={level > 0 ? "up" : "down"} data-level={Math.abs(level)} />
+            ))}
+          </i>
           {t.themes.boardKeyHeat}
         </span>
         <span className={styles.legendNote}>{t.themes.boardNote}</span>

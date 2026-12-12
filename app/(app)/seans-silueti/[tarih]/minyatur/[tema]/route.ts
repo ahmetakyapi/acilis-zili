@@ -1,3 +1,4 @@
+import { THEME_PALETTE } from "@/lib/theme-palette";
 import { parsePosterDate, type DayPoster } from "@/lib/day-poster";
 import { getDayPoster, getPosterArchive, getPosterSkyline } from "@/lib/day-poster-data";
 import { skylineLayout, skylineSvg, type SkyInk } from "@/lib/day-skyline";
@@ -20,13 +21,13 @@ import { clientKey, rateLimit } from "@/lib/rate-limit";
  * CSS değişkenlerini okuyamıyor; kart iki dosyayı da basıp temaya göre birini
  * gösteriyor (`PosterArchive.module.css`). Renkler globals.css'teki
  * `--up`, `--down`, `--flat`, `--line-strong`, `--primary-tint` (su)
- * token'larının iki temadaki değerleri — tek kopya burası.
+ * token'larının iki temadaki değerleri ortak paletten gelir.
  */
 
-const INK: Record<"light" | "dark", SkyInk> = {
-  light: { up: "#0c7350", down: "#c01a3d", flat: "#586a7c", horizon: "rgb(16 32 52 / 0.17)", water: "rgb(13 116 196 / 0.045)" },
-  dark: { up: "#3ddc97", down: "#ff5c7a", flat: "#8497a9", horizon: "rgb(255 255 255 / 0.2)", water: "rgb(53 184 255 / 0.06)" },
-};
+function skyInk(theme: "light" | "dark"): SkyInk {
+  const { up, down, muted, rule, water } = THEME_PALETTE[theme];
+  return { up, down, flat: muted, horizon: rule, water };
+}
 
 /** Geçmiş bir seansın minyatürü değişmiyor: bir gün. */
 const CACHE_SECONDS = 86_400;
@@ -59,7 +60,7 @@ export async function GET(request: Request, context: RouteContext<"/seans-siluet
   const theme = tema === "koyu" ? "dark" : "light";
   const { stocks, districts } = await getPosterSkyline(poster);
   const layout = skylineLayout({ stocks, districts, mode: "mini" });
-  return new Response(skylineSvg(layout, INK[theme]), {
+  return new Response(skylineSvg(layout, skyInk(theme)), {
     headers: {
       "Content-Type": "image/svg+xml; charset=utf-8",
       "Cache-Control": `public, max-age=${CACHE_SECONDS}`,

@@ -1,4 +1,6 @@
 import type { MetadataRoute } from "next";
+import { DEFAULT_THEME } from "@/lib/i18n/config";
+import { THEME_PALETTE } from "@/lib/theme-palette";
 
 /**
  * Web uygulaması künyesi — telefona "ana ekrana ekle" ile kurulduğunda
@@ -18,8 +20,10 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    background_color: "#f7f9fb",
-    theme_color: "#f7f9fb",
+    // Statik kurulum görseli varsayılan temayı, açılan sayfa
+    // generateViewport ile okuyucunun kaydedilmiş seçimini izler.
+    background_color: THEME_PALETTE[DEFAULT_THEME].page,
+    theme_color: THEME_PALETTE[DEFAULT_THEME].page,
     lang: "tr",
     dir: "ltr",
     categories: ["finance", "news", "business"],

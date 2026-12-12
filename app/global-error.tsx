@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { THEME_PALETTE, themeFromCookie } from "@/lib/theme-palette";
 import { reportClientError } from "@/lib/error-report";
 
 /**
@@ -14,9 +15,9 @@ import { reportClientError } from "@/lib/error-report";
  * KOYU TEMA DA BURADA. Bütün renkler yalnızca açık temaya göre sabitti:
  * gece kullanan okuyucu hata anında tam ekran beyaz bir sayfayla
  * karşılaşıyordu — hem rahatsız edici hem ürünün geri kalanıyla ilgisiz.
- * Çerez okunamayacağı için (bu, `<html>`in kendisi) işletim sistemi
- * tercihine bakılıyor: burada `prefers-color-scheme` doğru araç, çünkü
- * ürünün tema durumu zaten kaybolmuş.
+ * Kök düzenin kaybı, tema çerezinin de kaybolduğu anlamına gelmez.
+ * Dil gibi tema da belge çerezinden okunabilir. Önceki sistem tercihi
+ * (`prefers-color-scheme`) çerez okunamazsa yedekte kalır.
  *
  * DİL DE SABİT DEĞİL. Site iki dilli ve en kırılgan anında dilini
  * kaybetmemeli; `navigator.language` burada tek elde kalan ipucu.
@@ -39,18 +40,30 @@ const COPY = {
   },
 } as const;
 
-/* globals.css'teki değerlerin birebir kopyası — yukarıdaki gerekçeyle. */
-const CSS = `
-  :root { color-scheme: light dark; }
-  body { background: #f7f9fb; color: #54677c; }
-  h1 { color: #101c2b; }
-  .digest { color: #586a7c; }
-  @media (prefers-color-scheme: dark) {
-    body { background: #08101a; color: #98abbd; }
-    h1 { color: #eaf1f8; }
-    .digest { color: #8497a9; }
-  }
+// Kök CSS yüklenmese bile seçilen renkler birbirine bağlı kalır.
+const { light, dark } = THEME_PALETTE;
+const colors = (p: typeof light | typeof dark) => `
+  --page-bg:${p.page}; --text-strong:${p.strong}; --text-body:${p.body};
+  --text-muted:${p.muted}; --primary:${p.accent}; --on-primary:${p.onPrimary};
 `;
+const CSS = `
+  :root { color-scheme:light; ${colors(light)} }
+  :root[data-theme="dark"] { color-scheme:dark; ${colors(dark)} }
+  @media (prefers-color-scheme:dark) {
+    :root:not([data-theme]) { color-scheme:dark; ${colors(dark)} }
+  }
+  body { box-sizing:border-box; background:var(--page-bg); color:var(--text-body); }
+  h1 { color:var(--text-strong); }
+  .digest { color:var(--text-muted); overflow-wrap:anywhere; }
+  button { background:var(--primary); color:var(--on-primary); }
+  button:focus-visible { outline:2px solid var(--primary); outline-offset:4px; }
+`;
+
+function preferences() {
+  // Çerez erişimi engellenen bir çerçevede hata ekranı da çökmesin.
+  try { return typeof document === "undefined" ? "" : document.cookie; }
+  catch { return ""; }
+}
 
 export default function GlobalError({
   error,
@@ -66,11 +79,12 @@ export default function GlobalError({
      adresin `/en` öneki (sitenin doğruluk kaynağı), sonra `az-locale`
      çerezi (proxy.ts, httpOnly değil), en son tarayıcı. Sunucuda üçü de
      yok; varsayılan Türkçe — ekran zaten yalnızca istemcide görünüyor. */
+  const cookies = preferences();
   const copy = (() => {
     if (typeof window === "undefined") return COPY.tr;
     const path = window.location.pathname;
     if (path === "/en" || path.startsWith("/en/")) return COPY.en;
-    const cookie = document.cookie.match(/(?:^|;\s*)az-locale=(tr|en)/)?.[1];
+    const cookie = cookies.match(/(?:^|;\s*)az-locale=(tr|en)/)?.[1];
     if (cookie) return cookie === "en" ? COPY.en : COPY.tr;
     return navigator.language?.startsWith("en") ? COPY.en : COPY.tr;
   })();
@@ -84,7 +98,7 @@ export default function GlobalError({
   }, [error]);
 
   return (
-    <html lang={copy.lang}>
+    <html lang={copy.lang} data-theme={themeFromCookie(cookies)}>
       <body
         style={{
           margin: 0,
@@ -122,12 +136,11 @@ export default function GlobalError({
             type="button"
             onClick={() => window.location.reload()}
             style={{
-              height: 40,
+              minHeight: 44,
               padding: "0 18px",
               borderRadius: 9,
               border: "none",
-              background: "#0d74c4",
-              color: "#fff",
+              fontFamily: "inherit",
               fontSize: 13.5,
               fontWeight: 600,
               cursor: "pointer",

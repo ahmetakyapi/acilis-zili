@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { THEME_PALETTE } from "@/lib/theme-palette";
 import { withLocale } from "@/lib/i18n/routing";
 import {
   LOCALES,
@@ -14,6 +15,7 @@ import {
   stopRouteProgress,
 } from "@/components/layout/RouteProgress";
 import { cn } from "@/lib/utils";
+import { createThemeChange } from "./theme-change";
 
 /* --------------------------------------------------------------------------
    Tema ve dil denetimleri — İKİ YERDE, TEK KOD.
@@ -26,8 +28,8 @@ import { cn } from "@/lib/utils";
    çerezi arkada kaydetme, dilde tam sayfa gezinmesi) ayrı ayrı yeniden
    yazmasın.
 
-   TEMANIN TEK DOĞRULUK KAYNAĞI <html data-theme>: anti-FOUC betiği React'ten
-   önce yazar, seçim doğrudan DOM'a yazar, bileşen özniteliği dinleyerek
+   TEMANIN TEK DOĞRULUK KAYNAĞI <html data-theme>: eski anti-FOUC betiğinin
+   işini şimdi kök düzen sunucuda yapar, seçim doğrudan DOM'a yazar, bileşen özniteliği dinleyerek
    çizer. Tercih arka planda çereze kaydedilir — tıklama anında görsel değişir.
    -------------------------------------------------------------------------- */
 
@@ -47,7 +49,10 @@ import { cn } from "@/lib/utils";
  */
 function writePreference(name: string, value: string) {
   const secure = window.location.protocol === "https:" ? "; Secure" : "";
-  document.cookie = `${name}=${value}; Path=/; Max-Age=${60 * 60 * 24 * 365}; SameSite=Lax${secure}`;
+  // Çerezleri engelleyen ortamlarda da tema ve dil seçimi çalışsın.
+  try {
+    document.cookie = `${name}=${value}; Path=/; Max-Age=${60 * 60 * 24 * 365}; SameSite=Lax${secure}`;
+  } catch { /* Seçim bu belge içinde uygulanır. */ }
 }
 
 function subscribeTheme(callback: () => void) {
@@ -60,9 +65,9 @@ function subscribeTheme(callback: () => void) {
 }
 
 function readTheme(): Theme {
-  return document.documentElement.getAttribute("data-theme") === "light"
-    ? "light"
-    : "dark";
+  return document.documentElement.getAttribute("data-theme") === "dark"
+    ? "dark"
+    : "light";
 }
 
 /**
@@ -74,14 +79,12 @@ function readTheme(): Theme {
  * çizilirdi. Değerler `globals.css` içindeki `--page-bg`, kart yüzeyi ve
  * `--primary` ile birebir aynı; orası değişirse burası da değişmeli.
  */
-const THEME_SPECIMEN = {
-  light: { page: "#f7f9fb", card: "#ffffff", ink: "#d7dee6", accent: "#0d74c4" },
-  dark: { page: "#08101a", card: "#161f2c", ink: "#2a3542", accent: "#3cb7fb" },
-} as const;
+const THEME_SPECIMEN = THEME_PALETTE;
 
 /** Sürmekte olan tema geçişi — üst üste tıklamada temizliği yalnızca
     sonuncusu yapsın diye (bkz. `pickTheme`). */
 let activeThemeTransition: ViewTransition | null = null;
+const requestTheme = createThemeChange();
 
 /** Açık/koyu seçimi — `<html data-theme>`i dinler ve ona yazar. */
 export function useThemePreference(initialTheme: Theme) {
@@ -95,21 +98,22 @@ export function useThemePreference(initialTheme: Theme) {
     next: Theme,
     event?: React.MouseEvent<HTMLElement>,
   ) => {
-    if (next === readTheme()) return;
+    const current = readTheme();
     const root = document.documentElement;
     // Görsel değişim tıklama anında, çerez tarayıcıda; sunucu hiç
     // beklenmiyor. Beklersek tema geç dönüyor ve düğme donmuş gibi duruyor.
-    const apply = () => {
+    const apply = requestTheme(current, next, () => {
       root.setAttribute("data-theme", next);
       /* Tarayıcı çubuğu da ürünün temasını izler (`generateViewport`,
          app/layout.tsx). Eylemin sunucu çizimi bu etiketi yan etkiyle
          tazeliyordu; eylem kalkınca (20 Ekim) değer yeni temanın
-         `--page-bg`sinden okunuyor — iki yerde yaşayan renge üçüncü bir
-         kopya eklemeden. */
+         `--page-bg`sinden okunuyordu. Artık aynı rengi sunucunun
+         paletinden al, tema geçerken zorunlu stil hesabı oluşmasın. */
       document
         .querySelector('meta[name="theme-color"]')
-        ?.setAttribute("content", getComputedStyle(root).getPropertyValue("--page-bg").trim());
-    };
+        ?.setAttribute("content", THEME_PALETTE[next].page);
+    });
+    if (!apply) return;
     writePreference(THEME_COOKIE, next);
 
     /* YENİ TEMA TIKLANAN YERDEN YAYILIYOR. İki tema arasında anlık geçiş
@@ -122,7 +126,8 @@ export function useThemePreference(initialTheme: Theme) {
        bu geçişe bağlıyor; başka bir view transition eklenirse etkilenmez.
        Stil: globals.css → "Tema geçişi". */
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!document.startViewTransition || reduce) {
+    if (!document.startViewTransition || reduce || current === next) {
+      activeThemeTransition?.skipTransition();
       apply();
       return;
     }
@@ -132,18 +137,28 @@ export function useThemePreference(initialTheme: Theme) {
       root.style.setProperty("--theme-y", `${box.top + box.height / 2}px`);
     }
     root.classList.add("theme-switching");
-    const transition = document.startViewTransition(apply);
+    let transition: ViewTransition;
+    try {
+      transition = document.startViewTransition(apply);
+    } catch {
+      root.classList.remove("theme-switching");
+      apply();
+      return;
+    }
     activeThemeTransition = transition;
+    // İkinci bir seçimde ilk görüntü hiç hazırlanmayabilir.
+    void transition.ready.catch(() => {});
     /* ÜST ÜSTE İKİ TIKLAMA. Geçiş sürerken öteki temaya basılınca tarayıcı
        ilk geçişi atlıyor ve onun `finished`i hemen çözülüyor. Temizlik
        koşulsuz olsaydı sınıfı İKİNCİ geçiş hâlâ oynarken silerdi ve
        tarayıcının varsayılan çapraz solması araya girerdi. Sınıfı yalnızca
        en son başlayan geçiş kaldırır. */
-    void transition.finished.finally(() => {
+    const done = () => {
       if (activeThemeTransition !== transition) return;
       activeThemeTransition = null;
       root.classList.remove("theme-switching");
-    });
+    };
+    void transition.finished.then(done, done);
   };
 
   return { theme, pickTheme };
@@ -285,18 +300,18 @@ export function ThemeChoice({
           />
           <span
             className="h-[3px] w-full rounded-full"
-            style={{ background: spec.ink }}
+            style={{ background: spec.muted, opacity: .55 }}
           />
           <span
             className="h-[3px] w-[70%] rounded-full"
-            style={{ background: spec.ink }}
+            style={{ background: spec.muted, opacity: .35 }}
           />
         </span>
       </span>
       <span
         className={cn(
           "text-tiny font-semibold",
-          active ? "text-primary" : "text-body",
+          active ? "text-primary-ink" : "text-body",
         )}
       >
         {label}

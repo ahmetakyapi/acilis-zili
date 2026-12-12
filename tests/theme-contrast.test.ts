@@ -1,24 +1,31 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import manifest from "../app/manifest";
+import { createThemeChange } from "../components/layout/theme-change";
+import { DEFAULT_THEME, THEMES } from "../lib/i18n/config";
+import { THEME_PALETTE, themeFromCookie } from "../lib/theme-palette";
 
 // Renklerin sayısal denetimi. Yalnız doğrudan zemin ve token birleşimini
 // ölçer. Başka bir yüzeydeki veya resim üzerindeki metni kapsamaz.
 const css = readFileSync("app/globals.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+const plate = readFileSync("components/iso/iso.css", "utf8");
+const bridge = readFileSync("components/iso/bridge.css", "utf8");
+const fromHex = (hex: string) => hex.slice(1).match(/../g)!.map(c => parseInt(c, 16));
 type RGB = number[];
 function luminance(rgb: RGB) {
   return rgb.map(raw => raw / 255)
     .map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
     .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
 }
-for (const theme of ["light", "dark"]) {
+for (const theme of THEMES) {
   test(`${theme} temada gövde, künye, etkileşim ve yön renkleri`, () => {
     const block = css.split(`:root[data-theme="${theme}"] {`)[1].split("}")[0];
     function color(name: string, bg?: RGB): RGB {
       const value = block.match(new RegExp(`--${name}: ([^;]+);`))?.[1];
       assert.ok(value, name);
       if (value.startsWith("var(")) return color(value.slice(6, -1), bg);
-      if (value.startsWith("#")) return value.slice(1).match(/../g)!.map(c => parseInt(c, 16));
+      if (value.startsWith("#")) return fromHex(value);
       const rgba = value.match(/[\d.]+/g)!.map(Number);
       assert.ok(bg && rgba.length === 4, name);
       return bg.map((channel, i) => channel * (1 - rgba[3]) + rgba[i] * rgba[3]);
@@ -29,6 +36,18 @@ for (const theme of ["light", "dark"]) {
       assert.ok(ratio >= threshold, `${name} ≈ ${ratio.toFixed(2)} / ${threshold}`);
     }
     const page = color("page-bg");
+    const panel = fromHex(THEME_PALETTE[theme].card);
+    const iso = plate.split(theme === "light" ? '.iso[data-theme="light"]{' : ".iso{")[1].split("}")[0];
+    const figure = fromHex(iso.match(/--anatomy-card:(#[a-f\d]+);/i)![1]);
+    for (const name of ["text-body", "text-muted", "text-strong"]) check(name, figure);
+    for (const name of ["up", "down", "primary"]) check(name, figure, 3);
+    const solid = color("surface-solid", page).map(Math.round);
+    assert.deepEqual(color("panel-fixed"), solid);
+    for (const name of ["text-strong", "text-body", "text-muted", "text-soft", "flat", "brass-ink", "primary"]) {
+      check(name, panel);
+      check(name, solid);
+    }
+    for (const name of ["up", "down"]) check(name, color(name + "-wash", panel));
     for (const name of ["text-strong", "text-body", "text-soft", "text-muted"]) {
       check(name, page);
       check(name, color("surface-elevated", page));
@@ -41,3 +60,79 @@ for (const theme of ["light", "dark"]) {
     for (const direction of ["up","down"]) check(direction, color(direction + "-wash", page));
   });
 }
+
+test("şemaların durum renkleri açık temanın yerel kuralında kaybolmaz", () => {
+  const shared = bridge.split(":root.iso[data-theme] {")[1].split("}")[0];
+  for (const [local, global] of [["green", "up"], ["red", "down"], ["blue", "primary"], ["muted", "text-muted"], ["text", "text-body"]]) {
+    assert.ok(shared.includes(`--anatomy-${local}: var(--${global});`));
+  }
+});
+
+const cssNames = {
+  page: "page-bg", card: "premium-surface", accent: "primary", onPrimary: "on-primary",
+  strong: "text-strong", body: "text-body", muted: "text-muted", brass: "brass",
+  up: "up", down: "down", lane: "line-soft", rule: "line-strong", water: "primary-tint",
+} as const;
+
+for (const theme of THEMES) {
+  test(`${theme} için sayfa, maket, grafik ve sunucu çıktısının renkleri eşleşir`, () => {
+    const root = css.split(`:root[data-theme="${theme}"] {`)[1].split("}")[0];
+    // --premium-surface açıkta :root, koyuda ayrı bir blokta tanımlı.
+    const card = [...css.matchAll(/--premium-surface:\s*(#[a-f\d]+);/gi)];
+    assert.equal(card.length, 2);
+    for (const key of Object.keys(cssNames) as (keyof typeof cssNames)[]) {
+      const actual = key === "card" ? card[theme === "light" ? 0 : 1][1]
+        : root.match(new RegExp(`--${cssNames[key]}:\\s*([^;]+);`))?.[1].trim();
+      assert.equal(actual, THEME_PALETTE[theme][key], key);
+    }
+    assert.match(root, /--flat:\s*var\(--text-muted\);/);
+    assert.match(root, new RegExp(`color-scheme: ${theme};`));
+    assert.ok(root.includes(`--chrome: ${THEME_PALETTE[theme].page};`));
+  });
+}
+
+test("kurulu uygulamanın ilk zemini varsayılan sayfa zemini", () => {
+  const pwa = manifest();
+  assert.equal(pwa.theme_color, THEME_PALETTE[DEFAULT_THEME].page);
+  assert.equal(pwa.background_color, pwa.theme_color);
+});
+
+test("kök hata ekranı kayıtlı temayı yalnız geçerli tercihte kullanır", () => {
+  assert.equal(themeFromCookie("az-locale=en; az-theme=dark; a=1"), "dark");
+  assert.equal(themeFromCookie("az-theme=light"), "light");
+  for (const invalid of ["", "az-theme=auto", "az-theme=darkness", "old-az-theme=dark", "name=az-theme=light"]) {
+    assert.equal(themeFromCookie(invalid), undefined);
+  }
+});
+
+test("tema geçişinde ilk kare gelmeden seçim geri alınabilir, yalnız son tercih uygulanır", () => {
+  const request = createThemeChange();
+  const drawn: string[] = [];
+  assert.equal(request("light", "light", () => assert.fail()), null);
+  const old = request("light", "dark", () => drawn.push("eski"));
+  assert.equal(request("light", "dark", () => assert.fail()), null);
+  const undo = request("light", "light", () => drawn.push("açık"));
+  assert.ok(old && undo);
+  undo();
+  old();
+  const last = request("light", "dark", () => drawn.push("koyu"));
+  assert.ok(last);
+  old();
+  last();
+  last();
+  assert.deepEqual(drawn, ["açık", "koyu"]);
+});
+
+test("ısı haritasında açıklama anahtarı karo ile aynı dört rengi artan yoğunlukta kullanır", () => {
+  const styles = readFileSync("components/themes/ThemeBoard.module.css", "utf8");
+  const levels = [...styles.matchAll(/:is\(([^)]+)\)\[data-level="(\d)"\]\s*\{\s*background:\s*([^;]+);/g)];
+  const values = levels.map(([, selector, level, paint]) => {
+    for (const target of [".tile", ".heatCell", ".keyHeat > i"]) {
+      assert.ok(selector.includes(target), `${target}, ${level}. kademe`);
+    }
+    const intensity = paint === "var(--tone)" ? 100 : Number(paint.match(/var\(--tone\)\s*(\d+)%/)?.[1]);
+    return { level: Number(level), intensity };
+  }).sort((a, b) => a.level - b.level);
+  assert.deepEqual(values.map(item => item.level), [1, 2, 3, 4]);
+  values.forEach(({ intensity }, i) => assert.ok(intensity > (values[i - 1]?.intensity ?? 0) && intensity <= 100));
+});

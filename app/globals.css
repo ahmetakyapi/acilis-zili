@@ -348,8 +348,9 @@
   --surface: rgb(255 255 255 / 0.05);
   --surface-elevated: rgb(255 255 255 / 0.12);
   --surface-solid: rgb(255 255 255 / 0.085);
-  /* #070d16 zemini üzerine beyaz %8,5'in bileşkesi. */
-  --panel-fixed: #1d232c;
+  /* #08101a zemin üstünde beyaz %8,5. Sabit sütun ile yanındaki
+     kartın rengini aynı tut. Önceki #1d232c eski zeminden kalmıştı. */
+  --panel-fixed: #1d242d;
   --surface-sunken: rgb(0 0 0 / 0.26);
 
   --text-strong: #e4ecf4;
@@ -376,7 +377,7 @@
   --up-wash: rgb(64 214 153 / 0.13);
   --down: #fa6680;
   --down-wash: rgb(250 102 128 / 0.13);
-  --flat: #8598aa;
+  --flat: var(--text-muted);
 
   /* Kenarlıklar da bir kademe yukarı: yüzeyler açılınca 0,08'lik bir saç
      teli kartın kendi dolgusunun altında kalıyordu, yani kenar çizgisi

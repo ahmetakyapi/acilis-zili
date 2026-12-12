@@ -27,7 +27,7 @@ node node_modules/next/dist/bin/next start --hostname 127.0.0.1 -p 3110
 ```
 
 ```bash
-node .claude/skills/gorsel-tur/sayfalar.mjs 3110 --uc
+node .claude/skills/gorsel-tur/sayfalar.mjs 3110 --uc --temalar
 ```
 
 `.claude/skills/gorsel-tur/sayfalar.mjs` her `page.tsx` dosyasını bulur.
@@ -37,6 +37,14 @@ sınar. `--uc` eksik veri, kısa işlem geçmişi, boş hesap ve farklı içerik
 Beklenmeyen HTTP durumu, eksik ana başlık, geçersiz sayı ve sunucu akış
 hatasında sonuç başarısızdır. İskeletler de sayıldığı için başlık sayısı
 tek başına görünür tekrar kanıtı sayılmaz. Tarama bitince sunucuyu kapat.
+
+`--temalar` her örneği iki kez gönderir. Yanıttaki dil, kök tema ve tek
+`theme-color` etiketinin değeri, o temanın `app/globals.css` içindeki
+zeminiyle eşleşmeli. Gömülü araçlarda özellikle ters tema çerezi gönderir,
+önceliğin adresteki tema seçimine ait olduğunu sınar. `TEMA` gördüğünde
+satırdaki gerçek etiketleri incele. `STİL` sayfanın iki palete ait zemin
+renklerini içeren derlenmiş CSS dosyasına bağlanamadığını gösterir.
+Tarayıcıda etkileşim, yerleşim ve hareketin denetimi ayrı kalır.
 
 Seans sınırları için `tests/trading-phase.test.ts` ve
 `tests/overnight-session.test.ts` içindeki örnekleri kullan. Sonra

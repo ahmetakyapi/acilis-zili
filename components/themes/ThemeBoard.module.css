@@ -323,18 +323,20 @@
 }
 
 /* ---- Isı tonları (karo ve şerit ortak) ----
-   Eşikler `heatOf`: 0 · 0,5 · 1,5 · 3 puan; en koyu kademe globals
-   `--heat-deep-*`. ARA KADEMELER HARİTADAN KOYU (%28 / 46 / 66; haritada
+   Eşikler `heatOf`: 0 · 0,5 · 1,5 · 3 puan.
+   ARA KADEMELER HARİTADAN KOYU (%28 / 46 / 66; haritada
    `--heat-mix-*` = %14 / 30 / 50, koyu temada %12 / 26 / 40): küçük karoda
    haritanın tonu zeminden ayrışmıyordu (10 Kasım, koyu temada şerit tek
-   renk bant gibi). Haritada alan büyük ve üstünde yazı var; burada karo
-   yalnız renk ya da logo. */
-:is(.tile, .heatCell)[data-tone="up"] { --tone:var(--up); --deep:var(--heat-deep-up); }
-:is(.tile, .heatCell)[data-tone="down"] { --tone:var(--down); --deep:var(--heat-deep-down); }
-:is(.tile, .heatCell)[data-level="1"] { background:color-mix(in oklab, var(--tone) 28%, var(--premium-surface)); }
-:is(.tile, .heatCell)[data-level="2"] { background:color-mix(in oklab, var(--tone) 46%, var(--premium-surface)); }
-:is(.tile, .heatCell)[data-level="3"] { background:color-mix(in oklab, var(--tone) 66%, var(--premium-surface)); }
-:is(.tile, .heatCell)[data-level="4"] { background:var(--deep); }
+   renk bant gibi). Haritada alan büyük ve üstünde yazı var. Oradaki
+   `--heat-deep-*` koyu temada %52 / %64, üçüncü kademeden daha soluk.
+   Burada yüzde zaten opak zeminde. Son kademeyi iki temada da tam
+   yön rengiyle çiz, künye de aynı ölçeği kullansın. */
+:is(.tile, .heatCell, .keyHeat > i)[data-tone="up"] { --tone:var(--up); }
+:is(.tile, .heatCell, .keyHeat > i)[data-tone="down"] { --tone:var(--down); }
+:is(.tile, .heatCell, .keyHeat > i)[data-level="1"] { background:color-mix(in oklab, var(--tone) 28%, var(--premium-surface)); }
+:is(.tile, .heatCell, .keyHeat > i)[data-level="2"] { background:color-mix(in oklab, var(--tone) 46%, var(--premium-surface)); }
+:is(.tile, .heatCell, .keyHeat > i)[data-level="3"] { background:color-mix(in oklab, var(--tone) 66%, var(--premium-surface)); }
+:is(.tile, .heatCell, .keyHeat > i)[data-level="4"] { background:var(--tone); }
 .heatCell[data-tone="none"] { background:transparent; box-shadow:inset 0 0 0 1px var(--line); }
 /* Karolar soldan sağa tonlanır; opaklık 0'dan başlamaz. */
 @keyframes cellIn { from { opacity:.25; } }
@@ -361,12 +363,6 @@
 .keyBar { display:block; width:26px; height:10px; border-radius:0 999px 999px 0; background:var(--up); }
 .keyHeat { display:flex; gap:2px; width:52px; height:10px; }
 .keyHeat > i { flex:1; border-radius:2px; }
-.keyHeat > i[data-l="4"] { background:var(--heat-deep-up); }
-.keyHeat > i[data-l="2"] { background:color-mix(in oklab, var(--up) 46%, var(--premium-surface)); }
-.keyHeat > i[data-l="1"] { background:color-mix(in oklab, var(--up) 28%, var(--premium-surface)); }
-.keyHeat > i[data-l="-1"] { background:color-mix(in oklab, var(--down) 28%, var(--premium-surface)); }
-.keyHeat > i[data-l="-2"] { background:color-mix(in oklab, var(--down) 46%, var(--premium-surface)); }
-.keyHeat > i[data-l="-4"] { background:var(--heat-deep-down); }
 
 @media(prefers-reduced-motion:reduce) {
   .hero, .card, .heroName, .cardName, .arrow { transition:none; }

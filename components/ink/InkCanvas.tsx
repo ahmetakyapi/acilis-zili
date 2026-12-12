@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { THEME_PALETTE } from "@/lib/theme-palette";
 import type { InkPalette } from "@/lib/ink/engine";
 import { INK_SCENES, sceneTime, type InkScene, type InkSceneName } from "@/lib/ink/scenes";
 import { cn } from "@/lib/utils";
@@ -209,15 +210,17 @@ export function InkCanvas({
 }
 
 function readPalette(): InkPalette {
-  const css = getComputedStyle(document.documentElement);
-  const v = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback;
+  const root = document.documentElement;
+  const css = getComputedStyle(root);
+  const fallback = THEME_PALETTE[root.dataset.theme === "dark" ? "dark" : "light"];
+  const v = (name: string, value: string) => css.getPropertyValue(name).trim() || value;
   return {
-    ink: v("--text-strong", "#101c2b"),
-    spark: v("--brass", "#8c7200"),
-    paper: v("--page-bg", "#f7f9fb"),
-    up: v("--up", "#0c7350"),
-    down: v("--down", "#c01a3d"),
-    lane: v("--line-soft", "rgb(16 32 52 / 0.06)"),
-    rule: v("--line-strong", "rgb(16 32 52 / 0.17)"),
+    ink: v("--text-strong", fallback.strong),
+    spark: v("--brass", fallback.brass),
+    paper: v("--page-bg", fallback.page),
+    up: v("--up", fallback.up),
+    down: v("--down", fallback.down),
+    lane: v("--line-soft", fallback.lane),
+    rule: v("--line-strong", fallback.rule),
   };
 }

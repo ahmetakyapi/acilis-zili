@@ -5,8 +5,22 @@
  * yükseliş/düşüş tonları olur; kural lambası raporun kalan/geçen rengini
  * taşısın, ikinci bir yeşil icat edilmesin.
  */
-.iso {
-  --anatomy-mono: ui-monospace, "SF Mono", Menlo, monospace;
+/* Kitin .iso[data-theme="light"] seçicisi köprüdeki .iso'yu
+   geçiyordu. İki temada da öncelik burada. 10,5 px künye kendi
+   kartında açıkta 3,24 → 5,73, koyuda 3,64 → 7,43 kontrast veriyor. */
+:root.iso[data-theme] {
+  --anatomy-mono: "Lira Sign", var(--font-body-face), system-ui, sans-serif;
+  --anatomy-text: var(--text-body);
+  --anatomy-muted: var(--text-muted);
+  --anatomy-strong: var(--text-strong);
   --anatomy-green: var(--up);
   --anatomy-red: var(--down);
+  --anatomy-blue: var(--primary);
+  --anatomy-ease: var(--ease-brand);
+}
+
+/* Çizgi tonu bağımsız kalır. Sayılar ve etiketler de kendi
+   metinlerindeki kontrastı korur. */
+.iso .iso-face-text:not([data-tone="hi"]) {
+  fill: var(--text-body);
 }

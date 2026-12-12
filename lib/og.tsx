@@ -1,3 +1,4 @@
+import { THEME_PALETTE } from "@/lib/theme-palette";
 import type { VerdictKey } from "@/lib/analysis";
 import type { Locale } from "@/lib/i18n";
 import { readFile } from "node:fs/promises";
@@ -76,21 +77,22 @@ export const OG_SIZE = { width: 1200, height: 630 } as const;
 export const OG_CONTENT_TYPE = "image/png";
 
 /* ---- Işık paleti (app/globals.css `:root`) ---- */
+const light = THEME_PALETTE.light;
 export const C = {
-  page: "#f7f9fb",
-  surface: "#ffffff",
-  strong: "#101c2b",
-  body: "#54677c",
-  muted: "#75879a",
-  primary: "#0d74c4",
+  page: light.page,
+  surface: light.card,
+  strong: light.strong,
+  body: light.body,
+  muted: light.muted,
+  primary: light.accent,
   primaryDeep: "#0a5a9a",
   primarySoft: "#3a93d6",
   primaryWash: "#e7f1fa",
   primaryTint: "#f2f7fc",
   primaryFaint: "#c4dcf0",
-  up: "#0f8f63",
+  up: light.up,
   upWash: "#e4f4ee",
-  down: "#ce2044",
+  down: light.down,
   downWash: "#fae7eb",
   line: "#e5eaf0",
   lineSoft: "#eef2f6",

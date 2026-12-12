@@ -11,6 +11,7 @@ import { getPrivacy } from "@/lib/privacy-server";
 import { LOCALES } from "@/lib/i18n/config";
 import { ogLocale } from "@/lib/page-meta";
 import { INDEXABLE, SITE_URL } from "@/lib/site";
+import { THEME_PALETTE } from "@/lib/theme-palette";
 import "./globals.css";
 import "@/components/iso/iso.css";
 import "@/components/iso/bridge.css";
@@ -143,6 +144,11 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+/** iPhone ve eski iPad kimlikleri. iPadOS 13+ kendini `Macintosh` diye
+    tanıtıyor ve sunucuda Mac'ten ayrılamıyor; orada koruma globals.css'teki
+    `pointer: coarse` → 16px kuralı. */
+const IOS_UA = /iPhone|iPad|iPod/;
+
 /**
  * Tarayıcı çubuğunun rengi — ÜRÜNÜN temasından, işletim sisteminden değil.
  *
@@ -153,16 +159,9 @@ export async function generateMetadata(): Promise<Metadata> {
  * sayfayı koyu bir tarayıcı çubuğuyla görüyordu: sayfanın üstünde ürünle
  * uyumsuz bir bant. Tersi de oluyordu.
  *
- * Renkler `app/globals.css` içindeki `--page-bg` değerleri; iki yerde
- * yaşadıkları için değiştirilirse ikisi birlikte değişmeli.
+ * `--page-bg` için önce burada ikinci bir kopya vardı. Önizlemeyle
+ * aynı kaynağı kullan, CSS eşliğini test denetliyor.
  */
-const PAGE_BG = { light: "#f7f9fb", dark: "#08101a" } as const;
-
-/** iPhone ve eski iPad kimlikleri. iPadOS 13+ kendini `Macintosh` diye
-    tanıtıyor ve sunucuda Mac'ten ayrılamıyor; orada koruma globals.css'teki
-    `pointer: coarse` → 16px kuralı. */
-const IOS_UA = /iPhone|iPad|iPod/;
-
 export async function generateViewport(): Promise<Viewport> {
   const [theme, ua] = await Promise.all([getTheme(), headers().then((h) => h.get("user-agent") ?? "")]);
   return {
@@ -198,7 +197,7 @@ export async function generateViewport(): Promise<Viewport> {
        ile taban değer taşıyor, yani env 0 döndüğünde tasarımın kendi
        boşluğu korunuyor ve karar geri alınırsa dolgular hazır. */
     viewportFit: "auto",
-    themeColor: PAGE_BG[theme === "dark" ? "dark" : "light"],
+    themeColor: THEME_PALETTE[theme].page,
   };
 }
 
