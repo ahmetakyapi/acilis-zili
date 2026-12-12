@@ -7,6 +7,8 @@ import type { NextFomc } from "@/lib/macro-data";
 import { etDateTimeToUtc } from "@/lib/market-hours";
 import {
   cpiLadder,
+  displayableEvent,
+  visibleCpiSteps,
   ELECTION_DAY_ET,
   eventProbabilities,
   FED_MOVES,
@@ -245,7 +247,9 @@ export function PathPanel({
 }) {
   const p = t.probabilities;
   const target = fomc?.target ?? null;
-  const upcoming = snapshot.fed.filter((m) => m === nextMeeting(snapshot.fed) || (m.strikeAt ?? "") > (nextMeeting(snapshot.fed)?.strikeAt ?? ""));
+  const first = nextMeeting(snapshot.fed);
+  if (!first) return null;
+  const upcoming = snapshot.fed.filter((m) => m === first || (!resolvedOutcome(m) && (m.strikeAt ?? "") > (first.strikeAt ?? "")));
   const steps = ratePath(upcoming, target);
   if (steps.length < 2) return null;
   const anyThin = steps.some((s) => s.liquidity === "thin");
@@ -335,15 +339,14 @@ function Chamber({
 }) {
   const p = t.probabilities;
   const name = p[kind];
-  if (!event || liquidityOf(event) === "hidden") return null;
+  if (!event || !displayableEvent(event)) return null;
   const winner = resolvedOutcome(event);
   if (winner) {
     return (
       <section className={styles.chamber} aria-label={name}>
         <div className={styles.chamberHead}><h3>{name}</h3></div>
-        <div className={styles.result}>
+        <div className={styles.result} data-tone={winner}>
           <b>{p.resolvedWinner.replace("{party}", p.parties[winner as "dem" | "rep"] ?? winner)}</b>
-          <span>{p.resolvedNote}</span>
         </div>
       </section>
     );
@@ -399,7 +402,10 @@ export function ElectionPanel({ snapshot, locale, t }: { snapshot: ProbabilitySn
   const days = readerDayOffset(ELECTION_DAY_ET, null, locale);
   const started = pollsClosed();
   const clocks = clockPair(ELECTION_DAY_ET, FIRST_POLLS_CLOSE_ET, locale);
-  const hasAny = [house, senate].some((e) => e && liquidityOf(e) !== "hidden");
+  const visible = [house, senate].filter((event): event is ProbEvent => !!event && displayableEvent(event));
+  const hasAny = visible.length > 0;
+  const hasOdds = visible.some((event) => !resolvedOutcome(event));
+  const complete = visible.length === 2 && !hasOdds;
   /* "9 Gün Kaldı" kutusu künyeye indi (başlığın sağında). Sandık saati
      seçimden bir gün önce karta çıkar; o güne kadar künyeler panelinde
      (kart ilk ekrana sığsın: 1280×800'de bu satır 30 piksel aşıyordu). */
@@ -411,26 +417,29 @@ export function ElectionPanel({ snapshot, locale, t }: { snapshot: ProbabilitySn
       <div className={styles.body}>
         {hasAny ? (
           <>
-            <ul className={styles.legend} aria-hidden>
-              {PARTIES.map((party) => (
-                <li key={party} data-tone={party}>
+            {hasOdds && (
+              <ul className={styles.legend} aria-hidden>
+                {PARTIES.map((party) => (
+                  <li key={party} data-tone={party}>
+                    <i />
+                    {p.parties[party]}
+                  </li>
+                ))}
+                {/* Çubuktaki çentiğin adı: her çubuğun üstüne ayrı ayrı yazılmıyor. */}
+                <li className={styles.legendMajority}>
                   <i />
-                  {p.parties[party]}
+                  {p.majority}
                 </li>
-              ))}
-              {/* Çubuktaki çentiğin adı: her çubuğun üstüne ayrı ayrı yazılmıyor. */}
-              <li className={styles.legendMajority}>
-                <i />
-                {p.majority}
-              </li>
-            </ul>
+              </ul>
+            )}
             <Chamber event={house} kind="house" takenAt={snapshot.takenAt} locale={locale} t={t} />
             <Chamber event={senate} kind="senate" takenAt={snapshot.takenAt} locale={locale} t={t} />
           </>
         ) : (
           <p className={styles.note}>{p.panelEmpty}</p>
         )}
-        {pollsSoon && (
+        {complete && <p className={styles.note}>{p.resolvedNote}</p>}
+        {hasOdds && pollsSoon && (
           <p className={`${styles.note} ${styles.cardFoot}`}>
             {started ? p.electionAfter : p.electionPolls.replace("{primary}", clocks.primary).replace("{secondary}", clocks.secondary)}
           </p>
@@ -445,7 +454,7 @@ export function ElectionPanel({ snapshot, locale, t }: { snapshot: ProbabilitySn
 export function RecessionPanel({ snapshot, locale, t }: { snapshot: ProbabilitySnapshot; locale: Locale; t: Dictionary }) {
   const p = t.probabilities;
   const recession = snapshot.macro.find((e) => e.kind === "recession");
-  const shown = recession && liquidityOf(recession) !== "hidden" ? recession : null;
+  const shown = recession && displayableEvent(recession) ? recession : null;
   const probs = shown ? eventProbabilities(shown) : null;
   if (!shown || !probs) return null;
   const rows = lineRows(shown, [{ key: "yes", keys: ["yes"] }], locale, snapshot.takenAt);
@@ -507,14 +516,12 @@ function cpiMonth(eventTicker: string, locale: Locale): string | null {
 }
 
 /** Merdivende gösterilen basamaklar: kesinliğe yakın uçlar okunacak bir şey söylemiyor. */
-const LADDER_SHOW = { min: 0.03, max: 0.97 } as const;
-
 export function CpiPanel({ snapshot, locale, t }: { snapshot: ProbabilitySnapshot; locale: Locale; t: Dictionary }) {
   const p = t.probabilities;
   const cpi = snapshot.macro.find((e) => e.kind === "cpi");
   const ladder = cpi ? cpiLadder(cpi) : [];
   const median = ladderMedian(ladder);
-  const steps = ladder.filter((s) => s.above >= LADDER_SHOW.min && s.above <= LADDER_SHOW.max);
+  const steps = visibleCpiSteps(ladder);
   if (!cpi || steps.length < 2) return null;
   const month = cpiMonth(cpi.eventTicker, locale);
   const cpiAt = cpi.strikeAt ? etOf(cpi.strikeAt).date : null;

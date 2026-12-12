@@ -69,12 +69,12 @@ export const generateMetadata = pageMetadata({
 export default async function ProbabilitiesPage() {
   const { locale, t } = await getI18n();
   const p = t.probabilities;
-  const [board, fomc] = await Promise.all([getProbabilityBoard(), getNextFomc().catch(() => null)]);
+  const [board, fomc] = await Promise.all([getProbabilityBoard(true), getNextFomc().catch(() => null)]);
   const snapshot = board?.snapshot ?? null;
   const lead = snapshot ? leadOf(snapshot, locale, t) : null;
   const tiles = snapshot ? stripTiles(snapshot, locale, t) : [];
   const stamp = snapshot ? (
-    <DataStamp labels={t.data} source={p.sourceLabel} at={snapshot.takenAt} locale={locale} note={p.daily} />
+    <DataStamp labels={t.data} source={p.sourceLabel} at={snapshot.takenAt} locale={locale} />
   ) : null;
 
   return (

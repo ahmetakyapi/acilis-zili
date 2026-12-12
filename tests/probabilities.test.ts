@@ -20,6 +20,7 @@ import {
   ratePath,
   resolvedOutcome,
   shouldRefresh,
+  preferLiveSnapshot,
   percentShares,
   wholePercent,
   SNAPSHOT_VERSION,
@@ -328,4 +329,48 @@ test("arc segments keep order, leave gaps and skip invisible slices", () => {
   assert.ok(Math.abs(fed[3].end - 1) < 1e-9);
   assert.ok(fed[2].start > fed[1].end);
   assert.deepEqual(arcSegments([0, 0]), [{ start: 0, end: 0 }, { start: 0, end: 0 }]);
+});
+
+test("pano yalnız daha yeni ve kullanılabilir bir kayda geçer", () => {
+  const now = new Date("2026-10-25T21:00:00Z");
+  const newer = { ...snapshot, takenAt: "2026-10-25T20:00:00Z" };
+  assert.equal(preferLiveSnapshot(snapshot, newer, now), true);
+  assert.equal(preferLiveSnapshot(newer, snapshot, now), false);
+  assert.equal(preferLiveSnapshot(snapshot, { ...newer, fed: [] }, now), false);
+  assert.equal(preferLiveSnapshot(snapshot, { ...newer, congress: [house] }, now), false);
+  assert.equal(preferLiveSnapshot(null, { ...newer, fed: [], congress: [] }, now), false);
+  assert.equal(preferLiveSnapshot(null, { ...newer, takenAt: "2026-10-26T20:00:00Z" }, now), false);
+  assert.equal(preferLiveSnapshot(null, snapshot, new Date("2026-10-27T10:30:00Z")), false);
+  const settled = { ...house, outcomes: house.outcomes.map((o) => ({ ...o, result: o.key === "dem" ? "yes" as const : "no" as const })) };
+  assert.equal(preferLiveSnapshot({ ...snapshot, congress: [settled] }, newer, now), false);
+});
+
+test("kapanmış meclisin sonucunu işlem hacmi ve eksik yanıt değiştiremez", () => {
+  const now = new Date("2026-10-25T21:00:00Z");
+  const settled = { ...house, outcomes: house.outcomes.map((o) => ({
+    ...o, openInterest: 0, result: o.key === "dem" ? "yes" as const : "no" as const,
+  })) };
+  const stored = { ...snapshot, congress: [settled] };
+  assert.equal(leadFacts(stored, now).houseResult, "dem");
+  assert.ok(headlineOdds(stored, now).some((tile) => tile.kind === "house" && tile.resolved));
+  const partial = { ...settled, outcomes: [settled.outcomes[1]] };
+  assert.equal(resolvedOutcome(partial), null);
+  assert.equal(eventProbabilities(partial), null);
+  const other = { ...settled, outcomes: settled.outcomes.map((o) => ({
+    ...o, result: o.key === "rep" ? "yes" as const : "no" as const,
+  })) };
+  for (const chamber of [partial, other, { ...settled, eventTicker: "OTHER" }]) {
+    assert.equal(preferLiveSnapshot(stored, { ...stored, takenAt: now.toISOString(), congress: [chamber] }, now), false);
+  }
+});
+
+test("yakın toplantı ve gösterilebilir TÜFE basamakları kısmi güncellemede kaybolmaz", () => {
+  const now = new Date("2026-10-25T21:00:00Z");
+  const cpi = event("cpi", [outcome("0.1", .6, .61, .6), outcome("0.2", .2, .21, .2)]);
+  const stored = { ...snapshot, macro: [cpi] };
+  const live = { ...stored, takenAt: now.toISOString() };
+  assert.equal(preferLiveSnapshot(stored, { ...live, fed: [fedDec] }, now), false);
+  assert.equal(preferLiveSnapshot(stored, { ...live, macro: [{ ...cpi, outcomes: cpi.outcomes.slice(1) }] }, now), false);
+  const thin = { ...house, outcomes: house.outcomes.map(o => ({ ...o, openInterest: 0 })) };
+  assert.equal(preferLiveSnapshot(stored, { ...live, congress: [thin, senate] }, now), false);
 });

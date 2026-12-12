@@ -167,7 +167,7 @@ div.cardFoot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16p
 .chamberShares > span { display: inline-flex; align-items: center; gap: 5px; }
 .chamberShares b { font-size: var(--text-lead); line-height: 1; font-weight: 700; letter-spacing: -.02em; color: var(--text-strong); }
 .chamberShares [data-trail] b { font-weight: 600; color: var(--text-body); }
-.result { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: var(--radius-lg); background: var(--surface-sunken); }
+.result { border-inline-start: 3px solid var(--tone); display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: var(--radius-lg); background: var(--surface-sunken); }
 .result b { font-size: var(--text-lead); font-weight: 700; color: var(--text-strong); }
 .result span { font-size: var(--text-tiny); color: var(--text-muted); }
 

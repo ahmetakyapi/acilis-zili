@@ -88,14 +88,14 @@ export const probabilitiesTr = {
   electionMetaDays: "3 Kasım · {n} Gün Kaldı",
   electionMetaToday: "3 Kasım · Seçim Günü",
   electionPolls: "İlk sandıklar kapanıyor: {primary} · {secondary}",
-  electionAfter: "Sonuçlar geliyor; kaynak bir meclisi sonuçlandırınca olasılığın yerine sonuç yazılır.",
+  electionAfter: "Kesinleşen sonuçlar ilgili meclisin olasılığının yerini alır.",
   house: "Temsilciler Meclisi",
   senate: "Senato",
   parties: { dem: "Demokratlar", rep: "Cumhuriyetçiler" },
   majority: "Çoğunluk",
   resolved: "Sonuç",
   resolvedWinner: "{party} Kazandı",
-  resolvedNote: "Kaynak bu piyasayı sonuçlandırdı; gösterilen olasılık değil, sonuç.",
+  resolvedNote: "Tahmin piyasası her iki meclis için de sonuç bildirdi.",
   chamberBarLabel: "{chamber}: {list}",
   chamberLineLabel: "{chamber} için son 30 günde parti olasılıkları",
   partyNote:
@@ -135,7 +135,7 @@ export const probabilitiesTr = {
   noteNoBetting:
     "Bu sayfa yalnız fiyattan okunan olasılığı gösterir. İşlem ya da bahis bağlantısı vermez, kimseyi işlem yapmaya yönlendirmez; Türkiye'de bahis siteleri yasaktır ve bu platformlara Türkiye'den erişim engellidir.",
   noteThin: "Az işlem gören piyasalar \"Az İşlem\" künyesiyle gösterilir; çok azsa hiç gösterilmez.",
-  noteDaily: "Olasılıklar günde bir kez alınır; seçim gecesi ve Fed karar saatinde saatte bir.",
+  noteDaily: "Günlük kaydın üzerinden altı saat geçince daha yeni bir veri olup olmadığını kontrol ederiz.",
   disclaimer: "Yatırım Tavsiyesi Değildir.",
 
   /* Makro'nun FOMC kartında ve takvimin FOMC satırında küçük künye. */
@@ -242,14 +242,14 @@ export const probabilitiesEn: typeof probabilitiesTr = {
   electionMetaDays: "November 3 · {n} Days Left",
   electionMetaToday: "November 3 · Election Day",
   electionPolls: "First polls close: {primary} · {secondary}",
-  electionAfter: "Results are coming in; once the source settles a chamber, the result replaces the probability.",
+  electionAfter: "Confirmed results replace the odds for each chamber.",
   house: "House",
   senate: "Senate",
   parties: { dem: "Democrats", rep: "Republicans" },
   majority: "Majority",
   resolved: "Result",
   resolvedWinner: "{party} Won",
-  resolvedNote: "The source has settled this market; what you see is the result, not a probability.",
+  resolvedNote: "The prediction market has settled both chambers.",
   chamberBarLabel: "{chamber}: {list}",
   chamberLineLabel: "Party probabilities for the {chamber} over the last 30 days",
   partyNote:
@@ -286,7 +286,7 @@ export const probabilitiesEn: typeof probabilitiesTr = {
   noteNoBetting:
     "This page only shows the probability read from prices. It carries no trading or betting links and steers no one to trade; betting sites are banned in Türkiye and these platforms are blocked there.",
   noteThin: "Thinly traded markets carry a \"Thin Trading\" tag; if trading is very thin they are not shown.",
-  noteDaily: "Probabilities are taken once a day; hourly on election night and around the Fed's decision.",
+  noteDaily: "We check for newer data once the daily record is six hours old.",
   disclaimer: "Not Investment Advice.",
 
   tagLabel: "Market Pricing",

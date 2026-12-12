@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { checkBearer, cronReadOnlySkip } from "@/lib/api-auth";
 import { isMissingTable, readLatestSnapshot, saveSnapshot } from "@/lib/probability-data";
 import { fetchKalshiSnapshot } from "@/lib/providers/kalshi";
-import { ELECTION_WATCH, fedWatchWindow, nextMeeting, shouldRefresh } from "@/lib/probabilities";
+import { ELECTION_WATCH, fedWatchWindow, nextMeeting, preferLiveSnapshot, shouldRefresh } from "@/lib/probabilities";
 
 /**
  * Olasılıkların anlık görüntüsü (25 Ekim) — `deploy/cron-olasiliklar.sh`
@@ -67,6 +67,11 @@ async function run(force: boolean): Promise<NextResponse> {
     /* Okunamayan kaynak boş kayıt DEĞİL: 503, betik yeniden dener; tabloda
        önceki iyi görüntü kalır. */
     return NextResponse.json({ error: "provider-failed", detail: error instanceof Error ? error.message : String(error) }, { status: 503 });
+  }
+  // Kısmi yanıtta mevcut geçerli panoyu değiştirme. Bir sonraki
+  // zamanlanmış okuma aynı kaydın yaşı üzerinden yeniden deneyecek.
+  if (!preferLiveSnapshot(latest?.snapshot ?? null, snapshot, now)) {
+    return NextResponse.json({ skipped: "incomplete", takenAt: latest?.takenAt.toISOString() ?? null });
   }
   try {
     await saveSnapshot(snapshot);

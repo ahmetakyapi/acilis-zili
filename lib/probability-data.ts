@@ -5,7 +5,7 @@ import { memoShared } from "./shared-memo";
 import { db } from "./db";
 import { probabilitySnapshots } from "./schema";
 import { fetchKalshiSnapshot } from "./providers/kalshi";
-import { isFresh, isSnapshot, type ProbabilitySnapshot } from "./probabilities";
+import { isFresh, isSnapshot, preferLiveSnapshot, type ProbabilitySnapshot } from "./probabilities";
 
 /**
  * Olasılıklar — okuma ve yazma (25 Ekim). Saf mantık `lib/probabilities.ts`.
@@ -83,29 +83,48 @@ export async function saveSnapshot(snapshot: ProbabilitySnapshot): Promise<void>
   });
 }
 
+let liveRequest: Promise<ProbabilitySnapshot> | null = null;
 const loadLive = unstable_cache(
   async function loadLiveProbabilities(): Promise<ProbabilitySnapshot> {
-    return fetchKalshiSnapshot();
+    /* Süresi geçmiş önbellek arka planda tazelenirken de aynı devre
+       kesiciyi kullan. Eşzamanlı ilk okumalar tek sağlayıcı çağrısını paylaşır. */
+    if (Date.now() - liveFailedAt < LIVE_RETRY_AFTER_MS) throw new Error("kalshi: yeniden deneme bekleniyor");
+    liveRequest ??= fetchKalshiSnapshot()
+      .catch((error) => {
+        liveFailedAt = Date.now();
+        throw error;
+      })
+      .finally(() => { liveRequest = null; });
+    return liveRequest;
   },
   /* Sürümlü anahtar (CLAUDE.md): dönen şekil değişirse `-v2`. */
-  ["probability-live-v1"],
+  ["probability-live-v2"],
   { revalidate: LIVE_REVALIDATE_SECONDS },
 );
 
-export const getProbabilityBoard = cache(async function getProbabilityBoard(): Promise<ProbabilityBoard | null> {
+/* Olasılıklar ekranında altı saatten sonra önbellekli kaynağı da dene.
+   Diğer sayfalardaki küçük etiketler bu denemeyi beklemez. Günlük cron
+   ayrı çalışır, okuyucu isteğinde tabloya hiçbir şey yazılmaz. */
+export const getProbabilityBoard = cache(async function getProbabilityBoard(
+  refresh = false,
+): Promise<ProbabilityBoard | null> {
+  let stored: ProbabilityBoard | null = null;
   try {
     const latest = await readLatestSnapshot();
-    if (latest && isFresh(latest.snapshot)) return { snapshot: latest.snapshot, origin: "table" };
+    if (latest && isFresh(latest.snapshot)) {
+      stored = { snapshot: latest.snapshot, origin: "table" };
+      if (!refresh || Date.now() - Date.parse(latest.snapshot.takenAt) < LIVE_REVALIDATE_SECONDS * 1000) return stored;
+    }
   } catch (error) {
     if (!isMissingTable(error)) yutuldu("tablo", error);
   }
-  if (Date.now() - liveFailedAt < LIVE_RETRY_AFTER_MS) return null;
+  if (Date.now() - liveFailedAt < LIVE_RETRY_AFTER_MS) return stored;
   try {
     const live = await loadLive();
-    return isFresh(live) ? { snapshot: live, origin: "live" } : null;
+    if (preferLiveSnapshot(stored?.snapshot ?? null, live)) return { snapshot: live, origin: "live" };
   } catch (error) {
     liveFailedAt = Date.now();
     yutuldu("canlı", error);
-    return null;
   }
+  return stored;
 });

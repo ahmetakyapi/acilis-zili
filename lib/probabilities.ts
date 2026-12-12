@@ -118,14 +118,18 @@ export function normalize(values: Record<string, number | null>): Record<string,
 }
 
 export function eventProbabilities(event: ProbEvent, which: "now" | "prev" = "now"): Record<string, number> | null {
-  if (event.outcomes.length === 1) {
+  // Tek tarafı eksik meclis fiyatı, kalan partiyi %100 yapmamalı.
+  const read = which === "now" ? currentPrice : previousPrice;
+  if (event.kind === "house" || event.kind === "senate") {
+    if (PARTY_ORDER.some((key) => !event.outcomes.some((o) => o.key === key && read(o) !== null))) return null;
+  }
+  if (event.kind === "recession" && event.outcomes.length === 1) {
     /* Tek kontratlı ikili olay (resesyon): "Evet"in fiyatı doğrudan olasılık,
        "Hayır" tümleyeni. Normalize edilecek ikinci fiyat yok. */
     const only = event.outcomes[0];
     const price = which === "now" ? currentPrice(only) : previousPrice(only);
     return price === null ? null : { [only.key]: price, no: 1 - price };
   }
-  const read = which === "now" ? currentPrice : previousPrice;
   return normalize(Object.fromEntries(event.outcomes.map((o) => [o.key, read(o)])));
 }
 
@@ -176,7 +180,7 @@ export function change24h(event: ProbEvent, key: string): number | null {
  * kaynak kapatmadıysa sonuç ilan edilmez.
  */
 export function resolvedOutcome(event: ProbEvent): string | null {
-  if (event.outcomes.length === 1) {
+  if (event.kind === "recession" && event.outcomes.length === 1) {
     const only = event.outcomes[0];
     return only.result === "yes" ? only.key : only.result === "no" ? "no" : null;
   }
@@ -384,7 +388,7 @@ export function leadFacts(snapshot: ProbabilitySnapshot, now: Date = new Date())
     percentShares(order.map((k) => probs[k] ?? 0))[order.indexOf(key)];
   const chamber = (kind: "house" | "senate") => {
     const event = snapshot.congress.find((e) => e.kind === kind);
-    if (!event || liquidityOf(event) === "hidden") return { lead: null, result: null };
+    if (!event || !displayableEvent(event)) return { lead: null, result: null };
     const result = resolvedOutcome(event);
     if (result) return { lead: null, result };
     const probs = eventProbabilities(event);
@@ -572,9 +576,8 @@ export function headlineOdds(snapshot: ProbabilitySnapshot, now: Date = new Date
   }
   for (const kind of ["house", "senate"] as const) {
     const event = snapshot.congress.find((e) => e.kind === kind);
-    if (!event) continue;
+    if (!event || !displayableEvent(event)) continue;
     const eventLiquidity = liquidityOf(event);
-    if (eventLiquidity === "hidden") continue;
     const winner = resolvedOutcome(event);
     if (winner) {
       out.push({ kind, key: winner, share: 100, segments: [{ key: winner, p: 1 }], delta: null, strikeAt: event.strikeAt, resolved: true, thin: false });
@@ -700,5 +703,46 @@ export function isSnapshot(value: unknown): value is ProbabilitySnapshot {
 
 export function isFresh(snapshot: ProbabilitySnapshot, now: Date = new Date()): boolean {
   const at = Date.parse(snapshot.takenAt);
-  return Number.isFinite(at) && now.getTime() - at <= SNAPSHOT_MAX_AGE_MS;
+  return Number.isFinite(at) && at <= now.getTime() && now.getTime() - at <= SNAPSHOT_MAX_AGE_MS;
+}
+
+/** Uçlardaki basamaklar grafikte gösterilmez. Kaynağı karşılaştırırken
+ * de aynı eşikleri kullan, iki noktalı bir merdiven kaybolmasın. */
+export function visibleCpiSteps(steps: LadderStep[]): LadderStep[] {
+  return steps.filter((s) => s.above >= 0.03 && s.above <= 0.97);
+}
+
+export function displayableEvent(event: ProbEvent): boolean {
+  if (event.kind === "cpi") return visibleCpiSteps(cpiLadder(event)).length >= 2;
+  // Kapanan seçimde açık pozisyon sıfıra iner. Kazananın kaynağı sonuç alanı.
+  if (resolvedOutcome(event)) return event.kind === "house" || event.kind === "senate";
+  return liquidityOf(event) !== "hidden" && eventProbabilities(event) !== null;
+}
+
+/** Tek zaman damgası taşıyan pano iki farklı okumadan birleştirilmez.
+ * Kısmi kesinti, güncel bir paneli veya kesinleşen sonucu silmemeli. */
+export function preferLiveSnapshot(
+  stored: ProbabilitySnapshot | null,
+  live: ProbabilitySnapshot,
+  now = new Date(),
+): boolean {
+  if (!isFresh(live, now)) return false;
+  const meeting = nextMeeting(live.fed, now);
+  const events = [...live.congress, ...live.macro];
+  if (!(meeting && displayableEvent(meeting)) && !events.some(displayableEvent)) return false;
+  if (!stored || !isFresh(stored, now)) return true;
+  if (Date.parse(live.takenAt) <= Date.parse(stored.takenAt)) return false;
+  const previous = nextMeeting(stored.fed, now);
+  if (previous && displayableEvent(previous) && (!previous.strikeAt || Date.parse(previous.strikeAt) > now.getTime())) {
+    if (!meeting || !displayableEvent(meeting) || previous.eventTicker !== meeting.eventTicker) return false;
+  }
+  return [...stored.congress, ...stored.macro].every((old) => {
+    if (!displayableEvent(old)) return true;
+    const current = events.find((e) => e.kind === old.kind && e.eventTicker === old.eventTicker);
+    const winner = resolvedOutcome(old);
+    if (winner) return !!current && resolvedOutcome(current) === winner;
+    const end = old.closesAt ?? old.strikeAt;
+    if (end && Date.parse(end) <= now.getTime()) return true;
+    return !!current && displayableEvent(current);
+  });
 }
