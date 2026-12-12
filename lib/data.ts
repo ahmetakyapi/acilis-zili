@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { profileQueue } from "./profile-refresh";
 import { isLocale, type Locale } from "./i18n/config";
 import { saglayiciMetni } from "@/lib/text";
 import { unstable_cache } from "next/cache";
@@ -44,7 +45,7 @@ import {
 import { TR_ZONE, formatInZone, zoneWallTime } from "./session-clock";
 import type { BriefPeriod } from "./brief";
 import { isIsoDay } from "./date-input";
-import { capFromUsdInputs, currentProfileDate, KNOWN_ADS_SYMBOLS, usdMarketCapInputs } from "./market-cap";
+import { capFromUsdInputs, currentProfileDate, usdMarketCapInputs } from "./market-cap";
 import { storedUsdCap } from "./market-cap-sql";
 
 /**
@@ -1259,6 +1260,7 @@ export async function getSymbolNames(
  * sonucu yazmıyor — `loadHolidays` ile aynı gerekçe, veritabanının düştüğü
  * anın boş listesi beş dakika saklanmasın.
  */
+export const SYMBOL_TABLE_TAG = "symbol-table";
 const loadSymbolTable = unstable_cache(
   async function loadSymbolTable() {
     return db
@@ -1286,8 +1288,8 @@ const loadSymbolTable = unstable_cache(
   },
   /* Sürümlü anahtar (20 Ekim): önbellek dağıtımlar arası ortak; seçilen
      sütunlar ya da tipleri değişirse sürüm artar (bkz. CLAUDE.md). */
-  ["symbol-table-v2"],
-  { revalidate: 300 },
+  ["symbol-table-v3"],
+  { revalidate: 300, tags: [SYMBOL_TABLE_TAG] },
 );
 
 /* İSTEK İÇİNDE TEK AYRIŞTIRMA (20 Ekim). `unstable_cache` her çağrıda kaydı
@@ -1581,21 +1583,21 @@ export async function getIndexDriftCandidates(
  *  dilimini tazeler. */
 export async function getStalestSymbols(limit: number): Promise<string[]> {
   try {
+    // Eski upsert ülke ve parayı yazmıyordu. Öncelik eksik ADS ve
+    // endeks kayıtlarında. Geçici bekleyenleri LIMIT öncesinde ayırmak
+    // için yalnız seçim alanlarını al, ekran önbelleğine başvurma.
     const rows = await db
-      .select({ symbol: symbolsTable.symbol })
+      .select({
+        symbol: symbolsTable.symbol,
+        country: symbolsTable.country,
+        currency: symbolsTable.currency,
+        updatedAt: symbolsTable.updatedAt,
+        shareOutstanding: symbolsTable.shareOutstanding,
+        marketCap: symbolsTable.marketCap,
+      })
       .from(symbolsTable)
-      // Eski profil upsert'i para ve ülkeyi güncellemediğinden ADS
-      // sembolleri tohumun varsayılan USD'sini haftalarca koruyabiliyordu.
-      // Aynı bütçede bu kayıtlar önce gelir. Bir kez düzeldikten sonra
-      // yeniden en eski profil sırasına girerler.
-      .orderBy(
-        sql`case when ${inArray(symbolsTable.symbol, KNOWN_ADS_SYMBOLS)}
-          and (${symbolsTable.currency} = 'USD' or ${symbolsTable.currency} is null or ${symbolsTable.country} is null)
-          then 0 else 1 end`,
-        asc(symbolsTable.updatedAt),
-      )
-      .limit(limit);
-    return rows.map((r) => r.symbol);
+      .where(eq(symbolsTable.isIndexProxy, false));
+    return profileQueue(rows, limit);
   } catch (error) {
     yutuldu("getStalestSymbols", error);
     return [];

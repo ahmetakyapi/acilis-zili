@@ -46,3 +46,9 @@
 }
 .searchField button:active { background:var(--primary); color:var(--on-primary); }
 @media(prefers-reduced-motion:reduce) { .searchField button { transition:none; } }
+
+/* Tek yükleme göstergesi tablonun. Aynı kotasyonu bekleyen kapak,
+   CompanyLeaders ile aynı kap genişliğinde dikey yerini ayırır. */
+.reserve { container:directory-reserve / inline-size; }
+.reserve::before { content:""; display:block; height:342px; }
+@container directory-reserve (max-width:531px) { .reserve::before { height:124px; } }

@@ -41,7 +41,7 @@ export function isFinnhubConfigured(): boolean {
 export async function finnhubFetch<T>(
   path: string,
   params: Record<string, string>,
-  opts: { revalidate: number; tags?: string[] },
+  opts: { revalidate: number; tags?: string[]; retries?: number },
 ): Promise<ProviderResult<T>> {
   const key = apiKey();
   if (!key) {
@@ -64,7 +64,7 @@ export async function finnhubFetch<T>(
         noteProviderResponse("finnhub", r);
         return r.ok ? r.json() : null;
       },
-    ));
+    ), { retries: opts.retries });
 
     if (res.status === 429) {
       return fail("finnhub", "rate-limited", "Finnhub istek limiti aşıldı");
@@ -112,11 +112,14 @@ type RawProfile = {
 
 export async function getProfile(
   symbol: string,
+  cron = false,
 ): Promise<ProviderResult<CompanyProfile>> {
   const result = await finnhubFetch<RawProfile>(
     "/stock/profile2",
     { symbol },
-    { revalidate: 86400, tags: [`profile:${symbol}`] },
+    // Cron gerçek yenilemede eski yanıtı alıp aynı sembolü sıranın
+    // başında bırakmasın. İlk 429'da durur, ekranın kuralları değişmez.
+    cron ? { revalidate: 0, retries: 0 } : { revalidate: 86400, tags: [`profile:${symbol}`] },
   );
   if (!result.ok) return result;
 

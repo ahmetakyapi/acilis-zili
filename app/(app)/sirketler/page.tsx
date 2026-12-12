@@ -29,9 +29,10 @@ import { primaryOnly } from "@/db/seed/indices";
 import {
   getCompanies,
   getStatus,
-  liveMarketCap,
   type CompanyRow,
 } from "@/lib/data";
+import { canonicalSymbol } from "@/lib/symbols";
+import { directoryValuations } from "@/lib/market-cap";
 import { adsUnit } from "@/lib/company-card";
 import { isSessionTrade, todayEt } from "@/lib/market-hours";
 import { sessionQuote } from "@/lib/technical";
@@ -225,7 +226,14 @@ export default async function CompaniesPage(props: PageProps<"/sirketler">) {
           yoksa iki harf adın ortasında her şeyle eşleşirdi. */
   const aliased = new Set(query ? aliasSymbols(query) : []);
   const compactQuery = compactName(query);
-  const matched = !query ? companies : companies.filter(company => {
+  // "TSM", Sportsman's adının ortasında da geçer. Tam kod istenmişse
+  // şirketi adı içinde eşleşenlerin piyasa değerinin arkasına itme.
+  // Tek karakterlik arama ise adla gezinmeyi sürdürebilsin.
+  const ticker = canonicalSymbol(query);
+  const exact = ticker.length >= 2 && terms.length === 1
+    ? companies.find(company => canonicalSymbol(company.symbol) === ticker)
+    : undefined;
+  const matched = exact ? [exact] : !query ? companies : companies.filter(company => {
     const name = `${company.symbol} ${company.name}`.toLocaleLowerCase("en-US");
     return (
       terms.every(term => name.includes(term)) ||
@@ -249,7 +257,7 @@ export default async function CompaniesPage(props: PageProps<"/sirketler">) {
   const rows = activeGroup
     ? matched.filter((company) => sectorGroupOf(company.industry).key === activeGroup.key)
     : matched;
-  const leaders = [...companies].filter(company => company.marketCap != null && company.marketCap > 0).sort((a, b) => (b.marketCap ?? 0) - (a.marketCap ?? 0)).slice(0, 10);
+
 
   /* Kaç satır basılacak. Sıralama ya da filtre değişince sayaç başa döner:
      "daha fazla" bir okuma derinliğidir, yeni bir listeye taşınmaz. */
@@ -291,43 +299,62 @@ export default async function CompaniesPage(props: PageProps<"/sirketler">) {
     return `/sirketler?${params.toString()}`;
   };
 
+  const candidates = directoryCandidates(rows, limit, sort, dir);
+  const market = directoryQuotes(companies, candidates);
+  // Kapak haftalık barları beklemez. Fiyat güncellenince tablo, sektör
+  // payları ve ilk on şirket aynı değerlerle hesaplanır.
+  const cover = market.then(({ companies: priced, quotes, quotesResult, status }) => {
+    const leaders = priced.filter(row => row.marketCap !== null && row.marketCap > 0)
+      .sort((a, b) => (b.marketCap ?? 0) - (a.marketCap ?? 0)).slice(0, 10);
+    return (
+      <CoverTabs
+        labels={{
+          group: t.toolVisuals.companies.coverTabs,
+          leaders: t.directory.marketLeaders,
+          leadersMeta: t.directory.leadersByCap,
+          sectors: t.toolVisuals.companies.distTitle,
+          sectorsMeta: t.toolVisuals.companies.distMeta,
+        }}
+        sectors={query ? null : (
+          <SectorDistribution
+            companies={priced}
+            activeKey={activeGroup?.key ?? null}
+            hrefFor={sectorHref}
+            locale={locale}
+            t={t}
+          />
+        )}
+        leaders={<>
+        {/* KAPAĞIN SAĞI İKİ SEKME (25 Ekim, sahibinin isteği): Piyasanın
+            Devleri | Sektör Dağılımı. Dağılım bir süre tablonun altında
+            kendi panelindeydi; artık tek yeri burası (gerekçe
+            `CoverTabs`, `SectorDistribution`). Arama varken sekme yok:
+            bir aramanın sonucu dağılım değil, tek tek şirketler. */}
+        <CompanyLeaders leaders={leaders} locale={locale} scrollLabels={{ prev: t.common.scrollPrev, next: t.common.scrollNext }} />
+        {/* Liderlerin şirket kartı ayrı bir anahtarla (`set`): tablo
+            satırı aynı sembolü kendi anahtarıyla kaydediyor. İki kart
+            artık satırla aynı kotasyon ve değeri kullanıyor. */}
+        <Suspense fallback={null}>
+          <CompanyCards
+            symbols={leaders.map(item => item.symbol)}
+            set="leaders"
+            extras={cardValues(leaders)}
+            quotes={quotesResult.ok ? quotes : null}
+            stale={quotesResult.ok && Boolean(quotesResult.stale)}
+            status={status}
+          />
+        </Suspense>
+      </>}
+      />
+    );
+  });
+
   return (
     <MotionExperience className={styles.page}>
       <ScrollProgress />
       <DirectoryHeader shareInTitle share={<PageShare compactOnMobile align="right" path="/sirketler" title={t.companies.title} locale={locale} t={t} />} className={companyStyles.hero} title={t.companies.title} description={t.companies.subtitle}
         visual={
-          <CoverTabs
-            labels={{
-              group: t.toolVisuals.companies.coverTabs,
-              leaders: t.directory.marketLeaders,
-              leadersMeta: t.directory.leadersByCap,
-              sectors: t.toolVisuals.companies.distTitle,
-              sectorsMeta: t.toolVisuals.companies.distMeta,
-            }}
-            sectors={query ? null : (
-              <SectorDistribution
-                companies={companies}
-                activeKey={activeGroup?.key ?? null}
-                hrefFor={sectorHref}
-                locale={locale}
-                t={t}
-              />
-            )}
-            leaders={<>
-            {/* KAPAĞIN SAĞI İKİ SEKME (25 Ekim, sahibinin isteği): Piyasanın
-                Devleri | Sektör Dağılımı. Dağılım bir süre tablonun altında
-                kendi panelindeydi; artık tek yeri burası (gerekçe
-                `CoverTabs`, `SectorDistribution`). Arama varken sekme yok:
-                bir aramanın sonucu dağılım değil, tek tek şirketler. */}
-            <CompanyLeaders leaders={leaders} locale={locale} scrollLabels={{ prev: t.common.scrollPrev, next: t.common.scrollNext }} />
-            {/* Liderlerin şirket kartı ayrı bir anahtarla (`set`): tablo
-                satırı aynı sembolü kendi paketiyle kaydediyor. Kotasyonu
-                kart kendisi soruyor, akışla iniyor. */}
-            <Suspense fallback={null}>
-              <CompanyCards symbols={leaders.map((item) => item.symbol)} set="leaders" />
-            </Suspense>
-          </>}
-          />
+          <Suspense fallback={<div aria-hidden className={companyStyles.reserve} />}>{cover}</Suspense>
         }>
 
         {/* KAPSAM VE ARAMA AYNI SATIRDA. İkisi alt alta iki bant halindeydi
@@ -437,7 +464,9 @@ export default async function CompaniesPage(props: PageProps<"/sirketler">) {
         fallback={<LoadingFallback label={t.common.loading}><TableSkeleton rows={Math.min(rows.length || 12, limit)} /></LoadingFallback>}
       >
         <CompaniesTable
-          rows={rows}
+          market={market}
+          count={rows.length}
+          weekSymbols={candidates.map(row => row.symbol)}
           query={query}
           clearHref={(() => {
             const params = new URLSearchParams({ sirala: sort, yon: dir });
@@ -478,34 +507,7 @@ export default async function CompaniesPage(props: PageProps<"/sirketler">) {
    bağlı olmadıkları için sıralı beklemenin bir gerekçesi yoktu.
    ========================================================================== */
 
-async function CompaniesTable({
-  rows: unsorted,
-  query,
-  clearHref,
-  limit,
-  moreHref,
-  sort,
-  dir,
-  sortHref,
-  groupLabel,
-  locale,
-  t,
-}: {
-  rows: CompanyRow[];
-  query: string;
-  clearHref: string;
-  /** Kaç satır basılacak — sıralama TAMAMI üzerinde, dilim sonra alınır. */
-  limit: number;
-  moreHref: string;
-  sort: SortKey;
-  dir: SortDir;
-  sortHref: (key: SortKey) => string;
-  /** Panel başlığı — seçili sektörün adı ya da "Tüm Sektörler". */
-  groupLabel: string;
-  locale: Locale;
-  t: Dictionary;
-}) {
-  const status = await getStatus();
+function directoryCandidates(unsorted: CompanyRow[], limit: number, sort: SortKey, dir: SortDir) {
   /* PİYASA DEĞERİ SIRASINDA CANLI VERİ YALNIZCA ADAYLARA (24 Eylül, ölçüldü).
      Tablo 60 satır basıyor ama kotasyon ve haftalık değişim dizinin TAMAMI
      (~1.010 sembol) için çekiliyordu — "en çok düşen" gibi sıralamalar
@@ -536,21 +538,28 @@ async function CompaniesTable({
           .filter((row, index) => index < limit + CAP_CANDIDATE_MARGIN ||
             (row.marketCap === null && row.shareOutstanding !== null))
       : unsorted;
-  const symbols = candidates.map((r) => r.symbol);
+  return candidates;
+}
 
-  const [quotesResult, weekly] = await Promise.all([
-    /* Süre sınırlı (31 Ekim, gerekçe `getQuotesWithin`): sınır dolarsa
-       tablo son bilinen değerle ve künyesiyle hemen gelir. */
-    getQuotesWithin(symbols, status, QUOTE_BUDGET_MS),
-    /* Haftalık değişim toplu bir bar isteğiyle geliyor, günlük barlardan
-       hesaplanıyor ve uzun TTL ile önbellekli. Günün hareketi tek başına
-       gürültü; hafta yönü gösteriyor. */
-    getTableWeek(symbols, status, sort === "hafta"),
-  ]);
+function cardValues(rows: CompanyRow[]) {
+  return Object.fromEntries(rows.map(row => [row.symbol, { marketCap: row.marketCap }]));
+}
+
+async function directoryQuotes(companies: CompanyRow[], candidates: CompanyRow[]) {
+  const status = await getStatus();
+  // Bir sektöre veya tek sembole daraltıldığında da üst sıranın kotasyonu
+  // aynı paketten gelir. Haftalık bar kapsamı genişlemez.
+  const top = [...companies].sort((a, b) => (b.marketCap ?? 0) - (a.marketCap ?? 0)).slice(0, 15);
+  const symbols = [...new Set([...candidates, ...top].map(row => row.symbol))];
+  /* Süre sınırlı (31 Ekim, gerekçe `getQuotesWithin`): sınır dolarsa
+     tablo son bilinen değerle ve künyesiyle hemen gelir. */
+  const quotesResult = await getQuotesWithin(symbols, status, QUOTE_BUDGET_MS);
   // Bir pakette farklı günlerin işlemleri olabilir. Son fiyat kalır,
   // başka seansın yüzdesi ve hacmi bugünkü değerlerle yarışmaz.
   const quotes = quotesResult.ok
-    ? Object.fromEntries(Object.entries(quotesResult.data).map(([symbol, quote]) =>
+    ? Object.fromEntries(Object.entries(quotesResult.data)
+        .filter(([symbol, quote]) => quote.symbol === symbol && Number.isFinite(quote.price) && quote.price > 0)
+        .map(([symbol, quote]) =>
         [symbol, sessionQuote(quote, status)!] as const,
       ))
     : {};
@@ -562,19 +571,49 @@ async function CompaniesTable({
      normal bir günde fark görünmüyor ama MRNA'nın tek seansta üçe katlandığı
      gün ekranda iki farklı fiyattan türemiş iki sayı yan yana duruyordu.
      Kotasyon gelmeyen sembolde önbellekten hesaplanmış değer taban kalır. */
-  const capOf = (row: CompanyRow): number | null => {
-    const q = quotes[row.symbol];
-    const price = quotesResult.ok && !quotesResult.stale && isSessionTrade(q?.tradedAt, status) ? q?.price : null;
-    return price != null
-      ? liveMarketCap(
-          {
-            marketCap: row.storedMarketCap,
-            shareOutstanding: row.shareOutstanding,
-          },
-          price,
-        )
-      : row.marketCap;
-  };
+  const priced = directoryValuations(companies, quotes, status, !quotesResult.ok || Boolean(quotesResult.stale));
+  const bySymbol = new Map(priced.map(row => [row.symbol, row]));
+  return { companies: priced, candidates: candidates.map(row => bySymbol.get(row.symbol)!), quotes, quotesResult, status };
+}
+
+async function CompaniesTable({
+  market,
+  count,
+  weekSymbols,
+  query,
+  clearHref,
+  limit,
+  moreHref,
+  sort,
+  dir,
+  sortHref,
+  groupLabel,
+  locale,
+  t,
+}: {
+  market: ReturnType<typeof directoryQuotes>;
+  count: number;
+  weekSymbols: string[];
+  query: string;
+  clearHref: string;
+  /** Kaç satır basılacak — sıralama TAMAMI üzerinde, dilim sonra alınır. */
+  limit: number;
+  moreHref: string;
+  sort: SortKey;
+  dir: SortDir;
+  sortHref: (key: SortKey) => string;
+  /** Panel başlığı — seçili sektörün adı ya da "Tüm Sektörler". */
+  groupLabel: string;
+  locale: Locale;
+  t: Dictionary;
+}) {
+  const [{ candidates, quotes, quotesResult, status }, weekly] = await Promise.all([
+    market,
+    /* Haftalık değişim toplu bir bar isteğiyle geliyor, günlük barlardan
+       hesaplanıyor ve uzun TTL ile önbellekli. Günün hareketi tek başına
+       gürültü; hafta yönü gösteriyor. */
+    getStatus().then(current => getTableWeek(weekSymbols, current, sort === "hafta")),
+  ]);
   /* PİYASA DEĞERİ BİR DE ÇİZGİ (26 Eylül). "Karşılaştırılan her büyüklük bir
      de çizgi olarak okunur" (CLAUDE.md); sütun yalnızca sayıydı ve "hangisi
      ne kadar büyük" basamak basamak okunuyordu. Ölçek DOĞRUSAL ve listenin
@@ -611,7 +650,7 @@ async function CompaniesTable({
            kotasyonun hacmini kullanıyor — gerekçe aşağıda, hücrede. */
         return quote?.volume ?? null;
       default:
-        return capOf(row) ?? null;
+        return row.marketCap;
     }
   };
 
@@ -632,7 +671,7 @@ async function CompaniesTable({
   const rows = sorted.slice(0, limit);
   /* Toplam ve "daha fazla" DİZİNİN kendisinden: adaylar yalnızca bu
      turun canlı verisini sınırlıyor, listenin boyunu değil. */
-  const total = unsorted.length;
+  const total = count;
   const hasMore = total > rows.length;
   const kotasyonsuz = rows.filter((r) => !quotes[r.symbol]).length;
   /* HACİM SÜTUNU VERİ VARSA (10 Kasım). Açılış öncesinde ve sağlayıcının
@@ -708,6 +747,7 @@ async function CompaniesTable({
         {/* Şirket kartı — görünen satırlar, sayfanın paketiyle. */}
         <CompanyCards
           symbols={rows.map((row) => row.symbol)}
+          extras={cardValues(rows)}
           quotes={quotesResult.ok ? quotes : null}
           stale={quotesResult.ok && Boolean(quotesResult.stale)}
           status={status}
@@ -950,7 +990,7 @@ async function CompaniesTable({
                 {rows.map((company, index) => {
                   const quote = quotes[company.symbol];
                   const week = weekly[company.symbol];
-                  const cap = capOf(company);
+                  const cap = company.marketCap;
                   return (
                     <tr
                       key={company.symbol}

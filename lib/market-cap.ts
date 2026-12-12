@@ -18,8 +18,8 @@ export function ordinarySharesPerAds(symbol: string): number | null {
 export const KNOWN_ADS_SYMBOLS = [...ADS.keys()];
 export const DEPOSITARY_NAME = "(^|[^A-Z])(ADR|ADS|AMERICAN DEPOSITARY|AMERICAN DEPOSITORY)([^A-Z]|$)";
 const depositaryName = new RegExp(DEPOSITARY_NAME, "i");
-// Profil kuyruğu yaklaşık 29 günde dönüyor. İki turu aşmış bir kayıt
-// güncel pay adedine veya piyasa değerine dayanak olamaz.
+// Günlük ve haber nöbetleri profilleri sırayla tazeler. Gerçek yenileme
+// 60 günü aştıysa eski pay adedi veya piyasa değeri kullanılmaz.
 export const PROFILE_CAP_DAYS = 60;
 export function currentProfileDate(stamp: Date | string, now = Date.now()): boolean {
   const at = new Date(stamp).getTime();
@@ -96,4 +96,25 @@ export function capFromUsdInputs(meta: CapInputs | null | undefined, price: numb
 export function sessionPrice(quote: Quote | undefined | null, status: MarketStatus, stale = false): number | null {
   if (stale || !quote?.tradedAt || quote.tradedAt.getTime() > Date.now() || !isSessionTrade(quote.tradedAt, status)) return null;
   return positiveNumber(quote.price);
+}
+
+/** Şirket dizinindeki kapak, sektör payları ve satırlar tek bir fiyat
+ * paketini okur. Taban değer de yalnız doğrulanmış USD girdilerinden gelir.
+ * Başka sembolün, başka günün veya gecikmiş paketin fiyatı tabanı ezemez. */
+export function directoryValuations<T extends CapInputs & { symbol: string; storedMarketCap: number | null }>(
+  companies: readonly T[],
+  quotes: Readonly<Record<string, Quote>>,
+  status: MarketStatus,
+  stale: boolean,
+): T[] {
+  return companies.map(row => {
+    const quote = quotes[row.symbol];
+    const price = quote?.symbol === row.symbol ? sessionPrice(quote, status, stale) : null;
+    if (price === null) return row;
+    const marketCap = capFromUsdInputs({
+      marketCap: row.storedMarketCap,
+      shareOutstanding: row.shareOutstanding,
+    }, price);
+    return { ...row, marketCap };
+  });
 }

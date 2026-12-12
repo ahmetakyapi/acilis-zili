@@ -22,6 +22,8 @@ import { formatEtDateCompact, formatPercentPlain, formatMoneyCompact, formatPerc
 
 /** Yüzeyin kayda eklediği ya da değiştirdiği alanlar. */
 export type CompanyCardExtra = {
+  /** Dizin hesapladıysa kart aynı değeri kullanır. Açık null da korunur. */
+  marketCap?: number | null;
   /**
    * Fiyatı YÜZEY veriyor (teknik fotoğrafın fiyatı gibi) — kotasyon yerine.
    * `basis` o fiyatın künyesi ("Analiz Anında"); verilmezse künye yok.
@@ -91,7 +93,9 @@ export function companyCardRecord(
      iki ekranda iki piyasa değeri taşımasın (`/sirketler`, tema ekranı
      aynı fonksiyonu kullanıyor). Yalnızca USD; yabancı para biriminde
      `SymbolMeta.marketCap` zaten null. */
-  const cap = liveMarketCap(meta, inSession && !stale ? quote?.price : null);
+  const cap = extra.marketCap !== undefined
+    ? extra.marketCap
+    : liveMarketCap(meta, inSession && !stale ? quote?.price : null);
   if (cap !== null && cap > 0) card.cap = formatMoneyCompact(cap, locale);
 
   const tone = (changePct: number | null, session: boolean) => {

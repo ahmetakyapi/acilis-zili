@@ -1,3 +1,9 @@
+import { revalidateTag } from "next/cache";
+import { getStalestSymbols, SYMBOL_TABLE_TAG } from "@/lib/data";
+import { refreshProfiles } from "@/lib/profile-refresh";
+import { refreshCompanyProfile } from "@/lib/providers";
+import { withTimeout } from "@/lib/providers/timeout";
+import { providerSaving } from "@/lib/providers/usage";
 import { NextResponse } from "next/server";
 import { checkBearer, cronReadOnlySkip } from "@/lib/api-auth";
 import { getNewsBriefing } from "@/lib/news-insights";
@@ -56,6 +62,7 @@ export async function GET(request: Request) {
 
 async function run(): Promise<NextResponse> {
   const report: Record<string, number | string> = {};
+  const runDeadline = Date.now() + 270_000;
   try {
     report.news = await syncMarketNews();
   } catch (error) {
@@ -99,5 +106,21 @@ async function run(): Promise<NextResponse> {
     report.briefing = `hata: ${error instanceof Error ? error.message : "?"}`;
   }
   const failed = String(report.news).startsWith("hata") && String(report.translate).startsWith("hata");
+  /* Haber ve özetler önce. Günde üç tur × 18 profil, 2.000 şirketin
+     60 günlük ömrüne sığar. Dolu kota, uzun haber koşusu veya başarısız
+     ana işte bu pay harcanmaz. 280 sn tavanının son 10 sn'si yanıta kalır. */
+  const deadline = Math.min(runDeadline, Date.now() + 35_000);
+  try {
+    if (!failed && deadline - Date.now() > 9_000 && !providerSaving("finnhub")) {
+      const targets = await withTimeout(getStalestSymbols(18), 3_000);
+      const result = await refreshProfiles(targets, deadline, refreshCompanyProfile, { paceMs: 1_050 });
+      if (result.written) revalidateTag(SYMBOL_TABLE_TAG, { expire: 0 });
+      report.profiles = `${result.written} (${result.skipped} atlandı, ${result.attempted - result.written} hata)`;
+    } else {
+      report.profiles = "atlandı";
+    }
+  } catch {
+    report.profiles = "hata: profil yenileme tamamlanamadı";
+  }
   return NextResponse.json(report, { status: failed ? 503 : 200 });
 }

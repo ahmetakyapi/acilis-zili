@@ -25,8 +25,10 @@ import {
   getEarningsSymbolsMissingProfile,
   getIndexDriftCandidates,
   getStalestSymbols,
+  SYMBOL_TABLE_TAG,
 } from "@/lib/data";
-import { getCompanyProfile } from "@/lib/providers";
+import { refreshCompanyProfile } from "@/lib/providers";
+import { refreshProfiles } from "@/lib/profile-refresh";
 import { storedUsdCap } from "@/lib/market-cap-sql";
 import { symbols as symbolsTable } from "@/lib/schema";
 import { ALL_MEMBERS } from "@/db/seed/indices";
@@ -55,9 +57,8 @@ import { INVESTORS_TAG } from "@/lib/investor-data";
  *
  * Yeni dağılım ~84 istek: bilanço takvimi kısaltılmadı (gün gün çekmek bir
  * hata düzeltmesiydi — SNDK böyle kaybolmuştu), kısalan yerler haber ve
- * profil. Profil turu 60'tan 25'e inince evren ~12 günde değil ~29 günde bir
- * tazeleniyor; hisse sayısı ve sektör ancak geri alım/ihraçla değiştiği için
- * bu kabul edilebilir bir yavaşlama.
+ * profil. Profil turu 60'tan 25'e indi. Evren büyüdükçe kalan profilleri
+ * haber nöbetinin sonuna böldük. Bu koşumun süresi ve kotası aynı.
  *
  * Skor kartının sektör ölçüleri (2d') koşum başına 15 istek daha ekliyor:
  * toplam ~99, dakikada 60 sınırıyla yüz saniyelik bütçenin içinde. Adım
@@ -538,14 +539,14 @@ async function run(): Promise<NextResponse> {
      Profil; hisse sayısı, sektör ve logoyu taşır. Piyasa değeri sayfalarda
      canlı fiyat × hisse sayısı olarak hesaplandığı için bu kayıtların gün
      içinde tazelenmesi gerekmez — hisse sayısı ancak geri alım/ihraçla
-     değişir. Günde 25 sembol dönerek ~29 günde tüm evren yenilenir; sayı bir
+     değişir. Hafta içi burada 25 sembollük pay var. Bu sayı bir
      dönem 60'tı ve koşum 120 saniyelik fonksiyon bütçesini aşıyordu, bu
      yüzden kuyruğun sonundaki profiller sessizce hiç çalışmıyordu (gerekçe
      dosyanın başında). Finnhub'ın dakikada 60 istek sınırı da aynı kapıdan
      geçiyor. */
   try {
     /* Sıra: adla seçilen şirketler → yaklaşan bilançoların tanınmayan
-       sembolleri → kalan bütçeyle en uzun süredir güncellenmeyenler. getCompanyProfile
+       sembolleri → kalan bütçeyle en uzun süredir güncellenmeyenler. refreshCompanyProfile
        symbols tablosuna kendisi yazar (insert/update).
 
        Adla seçilenler en başta çünkü onların künyesi EKRANDA KULLANILIYOR:
@@ -563,33 +564,12 @@ async function run(): Promise<NextResponse> {
       ...new Set([...SPOTLIGHT_SYMBOLS, ...upcoming, ...stalest]),
     ].slice(0, PROFILE_REFRESH_LIMIT);
 
-    let refreshed = 0;
-    let skipped = 0;
-    for (const symbol of targets) {
-      if (outOfTime()) {
-        skipped++;
-        continue;
-      }
-      const result = await getCompanyProfile(symbol);
-      if (result.ok) {
-        refreshed++;
-        continue;
-      }
-      /* DAMGA YALNIZCA KALICI HATADA İLERLETİLİR.
-         Eskiden her başarısızlıkta güncelleniyordu ve bu, geçici bir hatayı
-         kalıcı bir karara çeviriyordu: kotaya takılan ya da ağ hatası alan
-         bir sembol "tazelenmiş" sayılıp sıranın en arkasına gidiyor ve
-         evren bir turu tamamlayana kadar (haftalar) bir daha denenmiyordu.
-         Sağlayıcı sembolü tanımıyorsa (`not-found`) tekrar denemenin
-         anlamı yok — orada damga ilerliyor. */
-      if (result.reason === "not-found" || result.reason === "empty") {
-        await db
-          .update(symbolsTable)
-          .set({ updatedAt: new Date() })
-          .where(eq(symbolsTable.symbol, symbol));
-      }
-    }
-    report.profiles = skipped > 0 ? `${refreshed} (${skipped} atlandı)` : refreshed;
+    // Kalıcı hatanın yeniden deneme zamanı artık profil damgasından
+    // ayrı. "Bulunamadı" yanıtı, eski piyasa değerini taze gösteremez.
+    const result = await refreshProfiles(targets, startedAt + BUDGET_MS, refreshCompanyProfile);
+    if (result.written) revalidateTag(SYMBOL_TABLE_TAG, { expire: 0 });
+    report.profiles = result.written === targets.length ? result.written
+      : `${result.written} (${result.skipped} atlandı, ${result.attempted - result.written} hata)`;
   } catch (error) {
     report.profiles = `hata: ${error instanceof Error ? error.message : "?"}`;
   }

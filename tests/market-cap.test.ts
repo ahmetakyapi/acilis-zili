@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { PgDialect } from "drizzle-orm/pg-core";
 import {
-  capFromUsdInputs, currentProfileDate, matchesProfileTicker, ordinarySharesPerAds,
+  capFromUsdInputs, currentProfileDate, directoryValuations, matchesProfileTicker, ordinarySharesPerAds,
   profileUnits, sessionPrice, usdMarketCapInputs,
 } from "../lib/market-cap";
 import { storedUsdCap } from "../lib/market-cap-sql";
@@ -89,4 +89,19 @@ test("Seans fiyatı için paket, işlem günü ve pozitif değer birlikte geçer
   assert.equal(sessionPrice({ ...q, tradedAt: null }, status), null);
   assert.equal(sessionPrice({ ...q, price: -5 }, status), null);
   assert.equal(sessionPrice({ ...q, price: Infinity }, status), null);
+});
+
+test("dizin için tek seans değeri sıralamayı değiştirir, taban kaydı ve kaynağı belirsiz satır korunur", () => {
+  const status = getMarketStatus(new Date("2024-10-01T17:00:00Z"));
+  const q: Quote = { symbol: "TSM", price: 20, tradedAt: new Date("2024-10-01T16:45:00Z"), prevClose: 18, change: 2, changePct: 11.11, open: 19, high: 21, low: 18, volume: 12345 };
+  const rows = [
+    { ...usdMarketCapInputs(tsm), symbol: "TSM", marketCap: 50_000, storedMarketCap: null },
+    { ...usdMarketCapInputs(us), symbol: "TEST", marketCap: 30_000, storedMarketCap: 30_000 },
+  ];
+  const current = directoryValuations(rows, { TSM: q }, status, false);
+  assert.deepEqual(current.map(r => r.marketCap), [20_000, 30_000]);
+  assert.equal(rows[0].marketCap, 50_000);
+  assert.deepEqual(directoryValuations(rows, { TSM: q }, status, true), rows);
+  assert.deepEqual(directoryValuations(rows, { TEST: q }, status, false), rows);
+  assert.deepEqual(directoryValuations(rows, { TSM: { ...q, tradedAt: null } }, status, false), rows);
 });

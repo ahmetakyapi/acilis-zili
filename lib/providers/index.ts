@@ -29,6 +29,7 @@ import {
 import { logoSrc } from "@/lib/logos";
 import { currentProfileDate, positiveNumber } from "@/lib/market-cap";
 import { canonicalSymbol } from "@/lib/symbols";
+import { usableProfile } from "../profile-refresh";
 
 export * as alpaca from "./alpaca";
 export * as finnhub from "./finnhub";
@@ -1277,14 +1278,30 @@ const lastProfileStamp = new Map<string, number>();
 export const getCompanyProfile = cache(async function getCompanyProfile(
   symbol: string,
 ): Promise<ProviderResult<CompanyProfile>> {
-  const live = await finnhub.getProfile(symbol);
+  return loadCompanyProfile(symbol, false);
+});
 
-  if (live.ok && currentProfileDate(live.fetchedAt)) {
+/** Yazma yoluna ekran yedeğini döndürme: hem 429'u hem de eksik
+ * profili saklıyor, cron yanlışlıkla bunları tazelenmiş sayıyordu. */
+export function refreshCompanyProfile(symbol: string) {
+  return loadCompanyProfile(symbol, true);
+}
+
+async function loadCompanyProfile(symbol: string, cron: boolean): Promise<ProviderResult<CompanyProfile>> {
+  const live = await finnhub.getProfile(symbol, cron);
+  if (cron && !live.ok) return live;
+
+  if (live.ok && !live.stale && currentProfileDate(live.fetchedAt)) {
+    // Eksik birimi olan yanıt ekranın adını sağlayabilir, ama eldeki
+    // geçerli pay adedini silmesin veya eski kaydın tarihini ilerletmesin.
+    if (!usableProfile(live.data)) {
+      return cron ? fail("finnhub", "empty", "Profil birimi veya değeri eksik") : live;
+    }
     const profile = live.data;
     const stamp = live.fetchedAt.getTime();
     if (lastProfileStamp.get(profile.symbol) !== stamp) {
       try {
-        await db
+        const saved = await db
           .insert(symbolsTable)
           .values({
             symbol: profile.symbol,
@@ -1318,11 +1335,13 @@ export const getCompanyProfile = cache(async function getCompanyProfile(
             },
             setWhere: sql`${symbolsTable.updatedAt} <= excluded.updated_at or
               (${symbolsTable.country} is null and excluded.country is not null)`,
-          });
+          })
+          .returning({ symbol: symbolsTable.symbol });
+        if (!saved.length && cron) return fail("finnhub", "upstream-error", "Profil daha eski");
         // Yalnız başarılı yazmadan sonra: düşen yazma bir sonrakinde denenir.
         lastProfileStamp.set(profile.symbol, stamp);
       } catch {
-        // yoksay
+        if (cron) return fail("finnhub", "upstream-error", "Profil kaydedilemedi");
       }
     }
     /* Veritabanına KAYNAK adresi yazılıyor (indirme betiği onu okuyor),
@@ -1335,6 +1354,7 @@ export const getCompanyProfile = cache(async function getCompanyProfile(
     );
   }
 
+  if (cron) return fail("finnhub", "empty", "Güncel profil bulunamadı");
   try {
     const [row] = await db
       .select()
@@ -1366,4 +1386,4 @@ export const getCompanyProfile = cache(async function getCompanyProfile(
   }
 
   return live.ok ? fail("finnhub", "empty", `${symbol} için güncel profil bulunamadı`) : live;
-});
+}
