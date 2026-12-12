@@ -1,7 +1,22 @@
-name: Smoke
+name: CI
 
-# Duman testi — derlenmiş uygulamayı başsız Chrome'la gezer (scripts/smoke.mjs).
+# PR'IN TEK KONTROLÜ (12 Aralık 2026; önceki adı "Smoke", smoke.yml).
+# GitHub Actions dakikaları kıt: hesap kotasının %90'ı 12 Aralık'ta doldu.
+# Sahibinin bütün repolarında aynı kural (`.claude/rules/ci-ve-test.md`):
+#   - repo başına tek CI iş akışı, tek iş; şekli kurulum (önbellekli) →
+#     lint/typecheck → birim testleri → build (+ varsa e2e/duman);
+#   - yeni test yeni iş akışı ya da matrix değil, bu dosyaya adım;
+#   - taslak PR'da koşmaz, yalnız belge değişince koşmaz, aynı PR'ın eski
+#     koşusu yenisi gelince iptal edilir.
+# `main`e push'ta KOŞMAZ: orada `deploy.yml` → verify aynı denetimleri
+# zaten kapı olarak koşuyor; duman testi `main`de ikinci kez derlemekti
+# (push başına ~5 dk). Elle tetiklemek için workflow_dispatch.
 #
+# Sıra: lint ve birim testleri build'den ÖNCE (hızlı düşsün); typecheck
+# build'den SONRA — `.next/types` (PageProps, RouteContext) build sırasında
+# üretiliyor (CLAUDE.md → Oturum Başı).
+#
+# DUMAN TESTİ — derlenmiş uygulamayı başsız Chrome'la gezer (scripts/smoke.mjs).
 # SIR YOK, VERİTABANI YOK. Runner'da hiçbir anahtar tanımlı değil: sayfalar
 # "veri alınamadı" durumlarıyla çiziliyor ve sınanan şey tam da o — rota
 # kodları (404 gerçekten 404 mü), hidrasyon/istemci hataları ve 390 ile
@@ -9,8 +24,7 @@ name: Smoke
 # hata saymıyor: veri yokken sözleşmeleri bu. Yazma akışı (kayıt, favori,
 # hesap silme) burada KOŞMAZ; veritabanı ister, elle `SMOKE_ALLOW_WRITES=1`.
 #
-# DAĞITIMI BEKLETMEZ. deploy.yml'den ayrı bir iş akışı: duman testi bir
-# uyarı kanalı, dağıtım kapısı değil — başsız tarayıcının tek bir zaman
+# DAĞITIMI BEKLETMEZ: deploy.yml'den ayrı; başsız tarayıcının tek bir zaman
 # aşımı canlıya çıkışı durdurmamalı.
 #
 # AUTH_SECRET burada sır değil: next-auth üretim kipinde değer istiyor,
@@ -18,8 +32,11 @@ name: Smoke
 
 on:
   pull_request:
-  push:
-    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths-ignore:
+      - "docs/**"
+      - "*.md"
+      - ".claude/**"
   workflow_dispatch: {}
 
 # Token salt okunur ve diske yazılmıyor — gerekçe deploy.yml (15 Ekim).
@@ -27,11 +44,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: smoke-${{ github.ref }}
+  group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
-  smoke:
+  ci:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
@@ -48,7 +66,11 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: python3 -m unittest discover -s tests/deploy
       - run: npm run build
+      - run: npm run typecheck
       - name: Uygulamayı başlat
         run: |
           npx next start -p 3000 > next.log 2>&1 &

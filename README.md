@@ -865,9 +865,9 @@ npm run build:email    # posta bant GIF'i (public/email/hero.gif)
    (olmayan adres gerçekten 404 mü), konsol hatasını ve yatay taşmayı sorar.
    Bir kontrol düşerse çıkış kodu 1. Kayıt → giriş → favori → hesap silme
    akışı veritabanına gerçek hesap yazdığı için yalnızca
-   `SMOKE_ALLOW_WRITES=1` ile koşar. GitHub Actions'ta ayrı bir iş akışı
-   (`.github/workflows/smoke.yml`) her PR'da ve `main`e her push'ta
-   derlenmiş uygulamayı sırsız ve veritabanısız ayağa kaldırıp testi
+   `SMOKE_ALLOW_WRITES=1` ile koşar. GitHub Actions'ta PR'ın tek iş akışı
+   (`.github/workflows/ci.yml`; lint, birim testleri, build ve typecheck'ten
+   sonra) her hazır PR'da derlenmiş uygulamayı sırsız ve veritabanısız ayağa kaldırıp testi
    `SMOKE_DEGRADED_OK=1` ile koşar (veri yokken kendi uçlarımızın 503'ü
    sözleşme, hata değil). Bir uyarı kanalı, dağıtım kapısı değil: deploy'u
    bekletmez.

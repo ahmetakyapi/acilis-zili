@@ -20,6 +20,13 @@ name: Deploy
 on:
   push:
     branches: [main]
+    # Yalnız belge değişince yayın yok (12 Aralık 2026, Actions dakikası
+    # kıt; `.claude/rules/ci-ve-test.md`). `content/` BURADA DEĞİL: oradaki
+    # .md dosyaları rutin kuralları, uygulama okuyor.
+    paths-ignore:
+      - "docs/**"
+      - "*.md"
+      - ".claude/**"
   workflow_dispatch: {}
 
 # Token SALT OKUNUR ve checkout'ta diske YAZILMIYOR (15 Ekim taraması).

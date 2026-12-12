@@ -69,8 +69,8 @@ npm run build:email              # posta bant GIF'i (public/email/hero.gif, elle
 ## Commit ve Yayın
 
 - **Yayın:** `main`e push → `deploy.yml` (build + typecheck + lint + test)
-  → SSH ile VPS'te `deploy/update.sh`. Test düşerse sürüm çıkmaz. Her push yeni sürümdür, belge değişikliği dahil.
-  Duman testi ayrı iş akışı (`smoke.yml`), kapı değil.
+  → SSH ile VPS'te `deploy/update.sh`. Test düşerse sürüm çıkmaz. Her push yeni sürümdür; yalnız `docs/`, kök `.md`, `.claude/` değişirse koşmaz. PR'ın tek kontrolü `ci.yml` (lint, test, build, duman testi; taslakta koşmaz), kapı değil.
+- **Actions dakikası kıt** (12 Aralık 2026): denetimler yerelde geçmeden push yok, düzeltme tek push; yeni test `ci.yml`/verify'a adım (`.claude/rules/ci-ve-test.md`).
 - **`main`e push için onay SORULMAZ** (sahibinin isteği, 28 Ekim 2026: "artık
   oto alabilirsin"): denetimler temizse doğrudan `main`e gönder.
 - Commit öncesi temiz: `build`, sonra `npm run check`; `deploy/` ya da
@@ -162,6 +162,7 @@ dosyayı işe başlamadan OKUR. Kural değişince orada güncellenir.
 | Altyapı | `.claude/rules/altyapi-ve-guvenlik.md` | Depo herkese açık, sır commit'lenmez; migration deploy'da uygulanmaz ("Migrate DB"), veri değiştiren migration sorulur; çerçeveleme, cron, push, e-posta tek kapı |
 | Diller | `.claude/rules/diller.md` | Metin `lib/i18n/dictionaries/{tr,en}.ts`, ikisi birlikte, özellik başına ad alanı; çevirisi eksik içerikte dil listesi |
 | Hareket | `.claude/rules/hareket.md` | Hareket veriyi çizen öğede, bir kez, sunucu son kareyi basar; yalnız kompozitör; yardımcı KATALOĞU (yenisini yazmadan önce bak) |
+| CI ve test | `.claude/rules/ci-ve-test.md` | Önce yerelde; push başına bir koşu; tek PR iş akışı `ci.yml`, yeni test ona adım |
 | Küçük ama kritik | `.claude/rules/kucuk-ama-kritik.md` | `scroll={false}`, katlama yerinde açılır, otomatik bağlantı, W-8BEN %20, iCloud kopyaları |
 
 **Prosedürler skill'lerde** (`.claude/skills/`, çağrılınca yüklenir):
