@@ -1,0 +1,32 @@
+/* Giriş ve çıkış üst katmanda (RouteProgress). Kart ikinci bir kez
+   büyüyüp metni oynatmaz. İkon, tuval ve durum satırı ilk andan yerinde. */
+.card {
+  display:grid; grid-template-columns:minmax(0,1fr); justify-items:center;
+  width:min(238px,calc(100vw - 32px)); gap:6px; padding:16px 18px;
+  border:1px solid var(--line); border-radius:var(--radius-panel);
+  background:var(--overlay-surface); box-shadow:var(--shadow-overlay);
+  color:var(--text-strong); pointer-events:none;
+}
+.brand { display:flex; align-items:center; gap:9px; min-width:0; line-height:1.1; font-size:18px; }
+.icon { flex:none; width:34px; height:34px; border-radius:28%; aspect-ratio:1; }
+.stage { position:relative; display:block; width:min(100%,166px); aspect-ratio:8 / 5; }
+.scene, .bell { position:absolute; inset:0; display:grid; place-items:center; }
+.canvas { display:block; width:100%; height:100%; }
+.bell .canvas { width:auto; height:100%; aspect-ratio:1; }
+.caption {
+  max-width:100%; color:var(--text-body); text-align:center; text-wrap:balance;
+  font-size:var(--text-small); line-height:1.4; font-weight:600; overflow-wrap:anywhere;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .scene { transition:opacity var(--mark) var(--ease-brand); }
+  .scene[data-out] { opacity:0; }
+  .bell { animation:ring-in var(--mark) var(--ease-brand) both; }
+}
+@keyframes ring-in { from { opacity:0; } }
+/* Yatay telefonda ekranın ortasını olabildiğince açık bırak. */
+@media (max-height:440px) {
+  .card { grid-template-columns:96px minmax(0,1fr); width:min(300px,calc(100vw - 24px)); gap:2px 12px; padding:10px 14px; justify-items:start; align-items:center; }
+  .stage { grid-area:1 / 1 / 3 / 2; }
+  .brand { grid-area:1 / 2; gap:7px; font-size:16px; }
+  .caption { grid-area:2 / 2; }
+}

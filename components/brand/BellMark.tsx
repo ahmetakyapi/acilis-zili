@@ -1,7 +1,10 @@
 import { cn } from "@/lib/utils";
 
 /**
- * Marka işareti — mavi degrade karo içinde tören zili.
+ * 13 Aralık. Kobalt karoda porselen gövde, gökyüzü mavisi kuşak ve
+ * pirinç ağız. ImageGen görselinin küçük boy için optik çizimi. Kuşak
+ * fiyata bağlı bir grafik değil, sabit marka çizgisi. Önceki tercihler
+ * ve eski ölçüler aşağıdaki tasarım kaydında.
  *
  * KLASİK TÖREN ZİLİ (24 Eylül). Dört seçenek yan yana çizildi ("Zil İşareti
  * Seçenekleri" artifact'i): bugünkü kubbe, 1 · Klasik Tören Zili, 2 · Çalan
@@ -36,32 +39,25 @@ import { cn } from "@/lib/utils";
  * beyaz: Gece Mavisi seçeneğinde marka mavisindeydi, mavi karoda o renk
  * zemine karışıyor.
  */
-export const BELL_HANGER = { x: 118, y: 40, width: 20, height: 16, rx: 8 };
+// Tuvaldeki karakterin askı ve etek kutuları animasyonun bağlantı
+// noktalarıdır (lib/ink/analysis-film.ts). Marka eğrileri ayrıdır.
+export const BELL_HANGER = { x: 118, y: 36, width: 20, height: 20, rx: 8 };
 export const BELL_BODY_PATH =
-  "M128 58c-27 0-44 20-46 47l-3 37c-1 11-7 18-18 22h134c-11-4-17-11-18-22l-3-37c-2-27-19-47-46-47z";
-export const BELL_LIP = { x: 52, y: 170, width: 152, height: 15, rx: 7.5 };
-export const BELL_CLAPPER = { cx: 128, cy: 206, r: 13 };
+  "M128 49c-34 0-49 21-52 51-3 29-11 45-24 61q76-12 152 0c-13-16-21-32-24-61-3-30-18-51-52-51Z";
+export const BELL_LIP = { x: 44, y: 168, width: 168, height: 17, rx: 8 };
+export const BELL_CLAPPER = { cx: 128, cy: 204, r: 16 };
+export const BELL_VIEWBOX = "12 7 232 232";
 
-/**
- * Karonun görüş kutusu — zil KARONUN TAMAMINA göre yerleşir.
- *
- * Zil `0 0 256 256` içinde çizildi ve karoya `scale(.92)` ile, merkezi
- * (128, 124) noktasına oturtularak basılıyor. Aynı yerleşim bir dönüşüm
- * yerine görüş kutusuyla veriliyor: kenar 256 / 0,92 = 278,26 birim,
- * merkez (128, 124). Böylece svg karonun kendi boyunda çiziliyor ve
- * `icon.svg`, apple ikonu, PWA ikonları ve paylaşım kartları aynı sayıyı
- * okuyor. Zil karonun dikeyde %64'ünü, yatayda %55'ini kaplıyor.
- */
-export const BELL_VIEWBOX = "-11.13 -15.13 278.26 278.26";
-
-/** Zilin dört parçası — dolgu renkleri çağırandan. */
-function BellShape({ ink, lip }: { ink: string; lip: string }) {
+/** Satori svg içinde yalnız yerleşik öğeleri destekler. Yardımcı doğrudan
+ * g döndürür. Sekme karşılığı app/icon.svg. */
+export function bellShape({ ink, lip, ribbon }: { ink: string; lip: string; ribbon: string }) {
   return (
     <g fill={ink}>
-      <rect {...BELL_HANGER} />
+      <path d="M108 57V46a20 20 0 0 1 40 0v11h-12V46a8 8 0 0 0-16 0v11Z" />
       <path d={BELL_BODY_PATH} />
-      <rect {...BELL_LIP} fill={lip} />
-      <circle {...BELL_CLAPPER} />
+      <path d="M56 156c34-28 106-30 125-49l3 15c-21 21-90 21-128 34Z" fill={ribbon} />
+      <path d="M49 170q79-12 158 0a9 9 0 0 1-2 18q-77-11-154 0a9 9 0 0 1-2-18Z" fill={lip} />
+      <circle {...BELL_CLAPPER} fill={lip} />
     </g>
   );
 }
@@ -80,8 +76,8 @@ export function BellMark({
       style={{
         width: size,
         height: size,
-        // Köşe yarıçapı boyutla ölçekleniyor — 27px'te 9px.
-        borderRadius: size / 3,
+        // Köşe yarıçapı sekme ikonuyla aynı oranda.
+        borderRadius: size * (72 / 256),
         background: "var(--mark-gradient)",
         /* İç kenar, oturma gölgesiyle aynı listede: ayrı bir katman
            span'ine gerek yok. */
@@ -89,7 +85,7 @@ export function BellMark({
       }}
     >
       <svg width={size} height={size} viewBox={BELL_VIEWBOX}>
-        <BellShape ink="var(--mark-ink)" lip="var(--mark-lip)" />
+        {bellShape({ ink: "var(--mark-ink)", lip: "var(--mark-lip)", ribbon: "var(--mark-ribbon)" })}
       </svg>
     </span>
   );

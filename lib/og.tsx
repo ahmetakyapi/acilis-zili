@@ -5,10 +5,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { SESSION_BOUNDS } from "@/lib/market-hours";
 import {
-  BELL_BODY_PATH,
-  BELL_CLAPPER,
-  BELL_HANGER,
-  BELL_LIP,
+  bellShape,
   BELL_VIEWBOX,
 } from "@/components/brand/BellMark";
 
@@ -128,10 +125,11 @@ export const BRAND_GRADIENT =
  */
 export const MARK = {
   tile:
-    "linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 50%), linear-gradient(150deg, #5cc4ff 0%, #1f86e0 48%, #0b3f86 100%)",
+    "linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0) 50%), linear-gradient(150deg, #1764ed 0%, #103ab3 48%, #071857 100%)",
   edge: "rgba(255, 255, 255, 0.18)",
   ink: "#ffffff",
-  lip: "#ffffff",
+  lip: "#ffcf69",
+  ribbon: "#38b5ff",
 } as const;
 
 /* ==========================================================================
@@ -175,10 +173,7 @@ export async function ogFonts() {
 function BellGlyph({ size = 56 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox={BELL_VIEWBOX} fill={MARK.ink}>
-      <rect {...BELL_HANGER} />
-      <path d={BELL_BODY_PATH} />
-      <rect {...BELL_LIP} fill={MARK.lip} />
-      <circle {...BELL_CLAPPER} />
+      {bellShape(MARK)}
     </svg>
   );
 }

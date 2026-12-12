@@ -1,6 +1,7 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
+import { svg, defs, bell, viewBox } from "./mark-source.mjs";
 
 /**
  * `app/favicon.ico` üretici — kaynağı `app/icon.svg`.
@@ -41,35 +42,13 @@ const ROOT = path.resolve(import.meta.dirname, "..");
  */
 const PWA_SIZES = [192, 512];
 
-/** Zil geometrisi — components/brand/BellMark.tsx ile birebir aynı. */
-const BELL = `
-    <rect x="118" y="40" width="20" height="16" rx="8"/>
-    <path d="M128 58c-27 0-44 20-46 47l-3 37c-1 11-7 18-18 22h134c-11-4-17-11-18-22l-3-37c-2-27-19-47-46-47z"/>
-    <rect x="52" y="170" width="152" height="15" rx="7.5"/>
-    <circle cx="128" cy="206" r="13"/>`;
-
-/**
- * Maskeli ikon: köşe yuvarlama ve iç kenar YOK, zil güvenli dairenin içinde.
- * Görüş kutusu (128, 124) merkezli, kenar 340 birim: zil karonun %53'ü ve
- * en uzak noktası (ağız çubuğunun köşesi) merkezden 147 piksel — güvenli
- * dairenin yarıçapı 205.
- */
+/** Maskeli ikon ve bildirim rozeti aynı kaynaktan. Çizimi kopyalamak
+ * küçük sekme ve kurulum ikonunun zamanla ayrılmasına yol açmıştı.
+ * 284 birimlik kutuda etek (±88, 65), %80 güvenli dairenin içinde. */
 const MASKABLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <defs>
-    <linearGradient id="tile" x1="12%" y1="0%" x2="88%" y2="100%">
-      <stop offset="0" stop-color="#5cc4ff"/>
-      <stop offset=".48" stop-color="#1f86e0"/>
-      <stop offset="1" stop-color="#0b3f86"/>
-    </linearGradient>
-    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffffff" stop-opacity=".22"/>
-      <stop offset=".5" stop-color="#ffffff" stop-opacity="0"/>
-    </linearGradient>
-  </defs>
+  <defs>${defs}</defs>
   <rect width="512" height="512" fill="url(#tile)"/>
-  <rect width="512" height="512" fill="url(#gloss)"/>
-  <svg width="512" height="512" viewBox="-42 -46 340 340" fill="#ffffff">${BELL}
-  </svg>
+  <svg width="512" height="512" viewBox="-14 -19 284 284" fill="#ffffff">${bell}</svg>
 </svg>`;
 
 /** ICO kapsayıcısı: 6 baytlık başlık + boyut başına 16 baytlık dizin girdisi. */
@@ -99,14 +78,12 @@ function buildIco(images) {
   return Buffer.concat([header, directory, ...images.map((i) => i.data)]);
 }
 
-const svg = await readFile(path.join(ROOT, "app/icon.svg"));
-
 const images = await Promise.all(
   SIZES.map(async (size) => ({
     size,
     // density: sharp SVG'yi vektör olarak ölçekler; küçük boyutta bulanıklaşmasın
     // diye hedef boyutun katında rasterleştirilip indiriliyor.
-    data: await sharp(svg, { density: 384 })
+    data: await sharp(Buffer.from(svg), { density: 384 })
       .resize(size, size, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } })
       .png({ compressionLevel: 9 })
       .toBuffer(),
@@ -126,7 +103,7 @@ console.log(
 await mkdir(path.join(ROOT, "public"), { recursive: true });
 for (const size of PWA_SIZES) {
   const file = `public/icon-${size}.png`;
-  await sharp(svg, { density: 384 })
+  await sharp(Buffer.from(svg), { density: 384 })
     .resize(size, size)
     .png({ compressionLevel: 9 })
     .toFile(path.join(ROOT, file));
@@ -150,7 +127,7 @@ for (const size of PWA_SIZES) {
  * çıkıyordu. 96 piksel = Android'in 24dp rozetinin 4 katı; zil kutuyu
  * kenarlarda ~%10 boşlukla dolduruyor (küçük boyda okunsun).
  */
-const BADGE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="26 28 204 204" width="96" height="96" fill="#ffffff">${BELL}
+const BADGE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" width="96" height="96" fill="#ffffff">${bell.replace(/ fill="#[0-9a-f]+"/gi, "")}
 </svg>`;
 await sharp(Buffer.from(BADGE_SVG), { density: 384 })
   .resize(96, 96)

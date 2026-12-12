@@ -5,7 +5,7 @@
    çizimi taşıyor; zil kutunun ortasında olduğu için yana pay gerekmiyor
    (eski iki sütunlu düzendeki -55'lik sol pay zili başlığın sol hattına
    çekmek içindi). */
-.scene { width:160px; height:100px; margin:-6px 0 2px; }
+.scene { width:80px; height:80px; margin:0 0 14px; border-radius:28%; box-shadow:var(--mark-shadow); }
 .title { font-size:clamp(28px,3vw,38px); line-height:1.13; letter-spacing:-.045em; max-width:22ch; font-weight:600; }
 /* Şerit başlığın altında, formun genişliğinde (sahne 360 × 48). */
 .strip { display:block; width:min(100%, 440px); aspect-ratio:360 / 48; height:auto; margin:8px 0 -6px; }
@@ -50,7 +50,7 @@
   /* TELEFONDA FORM ÖNCE. 390 × 844'te kayıt formunun düğmesi alt sekme
      çubuğunun ARKASINDA kalıyordu (düğmenin dibi 800, çubuk 764; ölçüldü).
      Gün şeridi süs: telefonda kalkıyor, zil küçülüyor (160 → 128). */
-  .scene { width:128px; height:80px; margin:-8px 0 0; } .strip { display:none; } .formCard { margin-top:14px; }
+  .scene { width:54px; height:54px; margin:0 0 10px; } .strip { display:none; } .formCard { margin-top:14px; }
   .features { grid-template-columns:minmax(0, 1fr); } .feature { flex-direction:row; text-align:left; padding:14px 2px; gap:13px; }
   .feature + .feature { border-left:0; border-top:1px solid var(--line); }
 }
@@ -83,11 +83,11 @@
    kendi girişi (`.page-enter`) zaten tonla geliyor; ikisi çarpılsaydı form
    ilk karelerde neredeyse görünmez olurdu. Hata satırı bu kuralın dışında
    (kendi girişi var, `.errorIn`). */
-.formCard h1 { animation:title-rise 760ms var(--ease-brand) 220ms backwards; }
-.formCard form > :not([role="alert"]) { animation:auth-field-rise 480ms var(--ease-brand) 260ms backwards; }
-.formCard form > :nth-child(2) { animation-delay:320ms; }
-.formCard form > :nth-child(3) { animation-delay:380ms; }
-.formCard form > :nth-child(4) { animation-delay:440ms; }
-.formCard form > :nth-child(n + 5) { animation-delay:500ms; }
-@keyframes auth-field-rise { from { transform:translate3d(0, 12px, 0); } }
+.formCard h1 { animation:title-rise 540ms var(--ease-brand) 100ms backwards; }
+.formCard form > :not([role="alert"]) { animation:auth-field-rise 320ms var(--ease-brand) 80ms backwards; }
+.formCard form > :nth-child(2) { animation-delay:120ms; }
+.formCard form > :nth-child(3) { animation-delay:160ms; }
+.formCard form > :nth-child(4) { animation-delay:200ms; }
+.formCard form > :nth-child(n + 5) { animation-delay:240ms; }
+@keyframes auth-field-rise { from { transform:translate3d(0, 4px, 0); } }
 @media(prefers-reduced-motion:reduce) { .title, .formCard h1, .formCard form > * { animation:none; } .inputWrap::after { transition:none; } }

@@ -1,0 +1,22 @@
+.scene {
+  position:relative; isolation:isolate; display:block; pointer-events:none;
+  align-self:center; flex:none; width:clamp(156px,16vw,204px); aspect-ratio:3 / 2;
+}
+.scene img, .scene svg { display:block; width:100%; height:100%; }
+.scene svg {
+  position:absolute; inset:0; stroke:var(--mark-lip); stroke-linecap:round;
+  stroke-width:5; overflow:visible;
+}
+.scene path { opacity:0; transform-origin:402px 224px; }
+.scene[data-compact] { width:clamp(96px,9.5vw,138px); }
+@media(max-width:899px) { .scene:not([data-compact]) { display:none; } }
+@media(max-width:639px) { .scene[data-compact] { width:76px; } }
+@media(prefers-reduced-motion:no-preference) {
+  :is(a:hover,a:focus-visible) .scene path { animation:resonance var(--draw) var(--ease-brand); }
+  :is(a:hover,a:focus-visible) .scene path + path { animation-delay:calc(3 * var(--step)); }
+}
+@keyframes resonance {
+  from { transform:scale(.9); }
+  35% { opacity:1; }
+  to { transform:scale(1.2); opacity:0; }
+}

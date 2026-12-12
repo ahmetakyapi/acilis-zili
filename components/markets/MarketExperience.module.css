@@ -689,3 +689,36 @@
      `scale`; `reducedMotion: "reduce"` altında koşan animasyon 0, dağılım
      kutuları, hareket çubukları ve ray son karede.
    -------------------------------------------------------------------------- */
+
+/* Kök kapakta illüstrasyon seans saatlerine açılır. Endeks alt
+   sayfalarının tarihli özeti mevcut satırının tamamını kullanır. */
+.page .masthead > header:has(.hoursLink) { align-items:center; }
+.page .masthead > header > p:has(.hoursLink) {
+  display:flex; align-items:center; justify-content:space-between;
+  gap:10px 20px; max-width:none; translate:none; padding:0;
+}
+.hoursLink {
+  display:inline-flex; align-items:center; gap:12px; flex:none;
+  min-height:44px; color:var(--primary-ink); font-size:var(--text-base);
+  font-weight:650; text-decoration:none; border-radius:var(--radius-md);
+}
+.hoursLink > span:last-child { display:inline-flex; align-items:center; gap:4px; }
+@media(min-width:1024px) and (max-width:1199px), (max-width:767px) {
+  .hoursLink { flex-direction:column; gap:2px; font-size:var(--text-small); }
+}
+@media(max-width:479px) {
+  .page .masthead > header > p:has(.hoursLink) { gap:8px; }
+  .hoursLink { max-width:104px; text-align:center; }
+  .hoursLink svg:last-child { flex:none; }
+}
+@media(max-width:359px) {
+  .page .masthead > header > p:has(.hoursLink) { flex-wrap:wrap; }
+  .hoursLink { flex-direction:row; gap:10px; max-width:100%; }
+}
+@media(hover:hover) {
+  .hoursLink:hover > span:last-child { text-decoration:underline; text-underline-offset:4px; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .hoursLink > span:last-child svg { transition:transform var(--mark) var(--ease-brand); }
+  .hoursLink:is(:hover,:focus-visible) > span:last-child svg { transform:translate(2px,-2px); }
+}

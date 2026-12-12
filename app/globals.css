@@ -221,17 +221,16 @@
     rgb(255 255 255 / 0) 62%
   );
 
-  /* MARKA İŞARETİ — Klasik Tören Zili: açık maviden gece mavisine inen
-     karo, üstte hafif bir parlaklık, bütünüyle beyaz zil. İki temada AYNI
+  /* MARKA İŞARETİ — Kobalt karo, mavi kuşak, pirinç ağız. İki temada AYNI
      karo: sekme ve ana ekran ikonu temayı bilemiyor, iki işaret bir yerde
      mutlaka yan yana düşerdi (components/brand/BellMark). Yalnızca kenar ve
      gölge temaya uyuyor. */
   /* Durakları ayrı token: SVG `<linearGradient>` CSS degradesini okuyamaz,
      bekleme filmleri (MoveFilm, NewsFilm) durakları buradan alır. */
-  --mark-stop-1: #5cc4ff;
-  --mark-stop-2: #1f86e0;
-  --mark-stop-3: #0b3f86;
-  --mark-gradient: linear-gradient(180deg, rgb(255 255 255 / 0.22) 0%, rgb(255 255 255 / 0) 50%), linear-gradient(150deg, var(--mark-stop-1) 0%, var(--mark-stop-2) 48%, var(--mark-stop-3) 100%);
+  --mark-stop-1: #1764ed;
+  --mark-stop-2: #103ab3;
+  --mark-stop-3: #071857;
+  --mark-gradient: linear-gradient(180deg, rgb(255 255 255 / 0.06) 0%, rgb(255 255 255 / 0) 50%), linear-gradient(150deg, var(--mark-stop-1) 0%, var(--mark-stop-2) 48%, var(--mark-stop-3) 100%);
   --mark-edge: rgb(255 255 255 / 0.18);
   /* PROFİL KAROLARI (26 Eylül) — marka işaretinin dilinde: üstte parlaklık,
      altında çapraz degrade. Marka karosu gibi İKİ TEMADA DA AYNI: kimlik
@@ -247,7 +246,8 @@
   --avatar-ink: linear-gradient(150deg, #5d6b82 0%, #283447 50%, #0a1019 100%);
   --avatar-silver: linear-gradient(150deg, #c8d2de 0%, #8391a4 50%, #3f4c5e 100%);
   --mark-ink: #ffffff;
-  --mark-lip: #ffffff;
+  --mark-lip: #ffcf69;
+  --mark-ribbon: #38b5ff;
 
   /* Manşet mürekkebi — sayfa başlıkları ve geri sayım bu degradeyle yazılır.
      Lacivertten accent maviye; koyu tema karşılığı ters yönde açılır, yoksa
@@ -1631,6 +1631,8 @@ html.theme-switching::view-transition-new(root) {
   opacity: 0;
   transition: opacity 0.12s var(--ease-brand-in);
 }
+/* Dinamik sahne daha indirilmeden ekranın rengi değişmesin. */
+.route-loader:empty { visibility:hidden; }
 .route-loader[data-leaving] {
   animation: none;
   opacity: 0;
@@ -2756,7 +2758,7 @@ header.page-masthead[data-has-aside="true"] > [data-masthead-aside] { grid-area:
    view-box` ile boyuttan bağımsız. */
 /* Yönetim panelinin marka karosu da aynı askıdan sallanır (data-admin-brand,
    app/admin/layout.tsx) — panel sitenin kabuğu dışında ama jest ortak. */
-.masthead-brand svg,[data-admin-brand] svg { transform-box:view-box; transform-origin:128px 50px; }
+.masthead-brand svg,[data-admin-brand] svg { transform-box:view-box; transform-origin:50% 18.54%; }
 /* ÇINLAMA (26 Eylül). Logonun üzerine gelince zil sallanıyordu ama ses
    yoktu; karonun iki yanında bir ses dalgası büyüyüp sönüyor — sitenin
    mürekkep zilinin (yükleme, açılış) başlıktaki karşılığı. Yalnızca
@@ -2989,20 +2991,29 @@ html[data-scroll-behavior="smooth"] { scroll-behavior: smooth; }
    genişliğinde zikzak yapmadan tek vuruş ve sesin iki kısa halkası. */
 @media (prefers-reduced-motion:no-preference) {
   html.ink-splash:not([data-navigating]) .masthead-brand > span:first-child svg {
-    animation:bell-arrival 960ms var(--ease-brand);
+    animation:bell-arrival 880ms ease-in-out;
   }
-  html.ink-splash .masthead-brand > span:first-child::before { animation:masthead-ring 980ms var(--ease-brand) 110ms; }
-  html.ink-splash .masthead-brand > span:first-child::after { animation:masthead-ring 1040ms var(--ease-brand) 330ms; }
+  html.ink-splash .masthead-brand > span:first-child::before { animation:masthead-ring var(--draw) var(--ease-brand) 60ms; }
+  html.ink-splash .masthead-brand > span:first-child::after { animation:masthead-ring var(--draw) var(--ease-brand) 180ms; }
+  /* Karo hareketsiz. Tokmak, vuruşun ardından gövdeye yetişir. */
+  html.ink-splash:not([data-navigating]) .masthead-brand svg circle {
+    animation:clapper-arrival 780ms ease-in-out 60ms;
+  }
   html.ink-splash .masthead-brand > :last-child { animation:word-arrival 480ms var(--ease-brand); }
 }
 @keyframes bell-arrival {
-  from { transform:rotate(-14deg) scale(.88); }
-  26% { transform:rotate(12deg) scale(1.04); }
-  52% { transform:rotate(-6deg); }
-  75% { transform:rotate(3deg); }
+  from { transform:rotate(-8deg); }
+  26% { transform:rotate(7deg); }
+  52% { transform:rotate(-4deg); }
+  75% { transform:rotate(1.5deg); }
   to { transform:none; }
 }
-@keyframes word-arrival { from { opacity:.65; transform:translateX(-4px); } }
+@keyframes clapper-arrival {
+  22% { transform:translateX(15px); }
+  48% { transform:translateX(-10px); }
+  73% { transform:translateX(5px); }
+}
+@keyframes word-arrival { from { opacity:.72; } }
 
 /* Çip şeridinin yön düğmeleri (components/ui/ChipStrip.tsx). Kenarın
    ortasında, şeridin yüzeyinde yuvarlak bir düğme; beliriş kısa bir

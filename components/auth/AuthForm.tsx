@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { Eye, EyeSlash } from "@phosphor-icons/react";
 import { MotionExperience } from "@/components/motion/PremiumMotion";
 import { InkCanvas } from "@/components/ink/InkCanvas";
@@ -139,7 +140,9 @@ export function AuthForm({
         {/* KARŞILAMA: zil iki kez çalıp selam veriyor, yanında pirinç bir
             kalp — hesabın okuyucuya verdiği asıl şey takip listesi
             (lib/ink/scenes.ts → hello). */}
-        <InkCanvas scene="hello" seed={3} className={styles.scene} />
+        {/* Karşılama filmi artık yalnız rota yüklenirken oynar. Form
+            beklemeden görünür, gün şeridi tek hareketli çizimdir. */}
+        <Image src="/art/acilis-zili.webp" width={80} height={80} alt="" unoptimized className={styles.scene} />
         {/* Başlık DEĞİL, künye cümlesi: sayfanın başlığı formun "Giriş
             Yap"ı (h1). Bu satır h2 iken belgede h1'den ÖNCE geliyordu ve
             anahat ters okunuyordu. Sayfa başlıklarının imzasıyla

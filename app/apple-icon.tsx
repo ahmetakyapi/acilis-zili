@@ -1,9 +1,6 @@
 import { ImageResponse } from "next/og";
 import {
-  BELL_BODY_PATH,
-  BELL_CLAPPER,
-  BELL_HANGER,
-  BELL_LIP,
+  bellShape,
 } from "@/components/brand/BellMark";
 import { MARK } from "@/lib/og";
 
@@ -12,10 +9,10 @@ export const contentType = "image/png";
 
 /**
  * Zil karoda bir kademe küçük: görüş kutusu sitedeki işaretin (BELL_VIEWBOX,
- * kenar 278,26) %110'u, merkez yine (128, 124). Zil sitede karonun %64'ü,
- * burada %58'i.
+ * kenar 232) %112'si, merkez yine (128, 123). Zil sitede karonun %84'ü,
+ * burada %75'i.
  */
-const APPLE_VIEWBOX = "-25 -29 306 306";
+const APPLE_VIEWBOX = "-2 -7 260 260";
 
 /**
  * iOS ana ekran ikonu.
@@ -46,10 +43,7 @@ export default function AppleIcon() {
         }}
       >
         <svg width="180" height="180" viewBox={APPLE_VIEWBOX} fill={MARK.ink}>
-          <rect {...BELL_HANGER} />
-          <path d={BELL_BODY_PATH} />
-          <rect {...BELL_LIP} fill={MARK.lip} />
-          <circle {...BELL_CLAPPER} />
+          {bellShape(MARK)}
         </svg>
       </div>
     ),

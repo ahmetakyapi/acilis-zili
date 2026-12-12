@@ -54,7 +54,30 @@
    değil istemci referansı olarak varıyor ve yalnız tesadüfen, yine bir
    istemci bileşenine (`next/script`) geçtiği için çalışıyordu. Düzen artık
    betiği aşağıdaki `InkSplashScript` bileşeniyle basıyor. */
-const INK_SPLASH_SCRIPT = `try{var d=document.documentElement,s=sessionStorage,p=location.pathname;if(p.indexOf("/en/")===0)p=p.slice(3);if(window.self===window.top&&(p+"/").indexOf("/gomulu/")!==0&&!s.getItem("az-ink")&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&!/bot|crawl|spider|slurp|lighthouse|headless|preview/i.test(navigator.userAgent)){s.setItem("az-ink","1");d.classList.add("ink-splash");setTimeout(function(){d.classList.remove("ink-splash")},1600)}}catch(e){}`;
+/* Sınıf yalnız üst çubuktaki ilk vuruşu etkinleştirir. Sekme gizliyken
+   oturum hakkı tüketilmez. İlk etkileşim, sayfadan ayrılma ya da hareket
+   tercihi değişiminde efekt ve geçici dinleyiciler birlikte kalkar.
+   Ayrıştırma anındaki betik pencereye değişken bırakmamalı. */
+const INK_SPLASH_SCRIPT = `(function(){try{
+  var d=document.documentElement,p=location.pathname;
+  if(p.indexOf("/en/")===0)p=p.slice(3);
+  if(window.self!==window.top||(p+"/").indexOf("/gomulu/")===0||document.hidden||
+     d.hasAttribute("data-navigating")||/bot|crawl|spider|slurp|lighthouse|headless|preview/i.test(navigator.userAgent))return;
+  var motion=matchMedia("(prefers-reduced-motion: reduce)");
+  if(motion.matches||sessionStorage.getItem("az-ink"))return;
+  var stop=new AbortController(),opts={passive:true,capture:true,signal:stop.signal};
+  function finish(){
+    d.classList.remove("ink-splash");
+    clearTimeout(timer);
+    stop.abort();
+  }
+  sessionStorage.setItem("az-ink","1");
+  d.classList.add("ink-splash");
+  var timer=setTimeout(finish,1600);
+  ["pointerdown","keydown","wheel","pagehide"].forEach(function(type){window.addEventListener(type,finish,opts)});
+  document.addEventListener("visibilitychange",finish,opts);
+  motion.addEventListener("change",finish,opts);
+}catch(e){}})();`;
 
 /* Sıra önemli: önce işaret, sonra sınıf. `setItem` kota yüzünden fırlatırsa
    sınıf hiç eklenmiyor; tersinde açılış her yüklemede gösterilirdi. */

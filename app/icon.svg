@@ -1,37 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="32" height="32">
-  <!--
-    Sekme ikonu — `components/brand/BellMark` ile BİREBİR aynı çizim.
-    Değişirse ikisi birlikte değişir; kaynak orası.
-
-    KLASİK TÖREN ZİLİ: açık maviden gece mavisine inen karo, üst yarıda
-    hafif bir parlaklık, bütünüyle beyaz zil. Sekme temayı bilmediği için
-    tek işaret; sitenin iki teması da aynı karoyu kullanıyor. Köşe yarıçapı
-    BellMark kuralının aynısı: boyut / 3.
-
-    TÖREN ZİLİ, bildirim zili değil: askı, omuzlu ve eteği açılan kubbe,
-    ağız çubuğu ve ondan kopuk tokmak. Düz kenarlı eski kubbe 16 pikselde
-    bir kutuya dönüşüyordu.
-  -->
+  <!-- Ortak tören zili. 16 pikselde gövdeyi pirinç ağızdan ayıran
+       lacivert boşluk, sağa doğru açılan mavi kuşak ve tokmak okunur.
+       BellMark ve sekme aynı görüş kutusunu kullanır. Maskeli sürümün
+       güvenli payını scripts/build-favicon.mjs ayrıca hesaplar. -->
   <defs>
     <linearGradient id="tile" x1="12%" y1="0%" x2="88%" y2="100%">
-      <stop offset="0" stop-color="#5cc4ff"/>
-      <stop offset=".48" stop-color="#1f86e0"/>
-      <stop offset="1" stop-color="#0b3f86"/>
-    </linearGradient>
-    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffffff" stop-opacity=".22"/>
-      <stop offset=".5" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="0" stop-color="#1764ed"/>
+      <stop offset=".48" stop-color="#103ab3"/>
+      <stop offset="1" stop-color="#071857"/>
     </linearGradient>
   </defs>
-  <rect width="256" height="256" rx="85.33" fill="url(#tile)"/>
-  <rect width="256" height="256" rx="85.33" fill="url(#gloss)"/>
-  <!-- İç kenar: koyu sekme çubuğunda karoyu zeminden ayıran çizgi. -->
-  <rect x="2" y="2" width="252" height="252" rx="83.33" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="4"/>
-  <!-- Görüş kutusu BELL_VIEWBOX: zil karoya %92 ölçekle, (128, 124) merkezli oturur. -->
-  <svg width="256" height="256" viewBox="-11.13 -15.13 278.26 278.26" fill="#ffffff">
-    <rect x="118" y="40" width="20" height="16" rx="8"/>
-    <path d="M128 58c-27 0-44 20-46 47l-3 37c-1 11-7 18-18 22h134c-11-4-17-11-18-22l-3-37c-2-27-19-47-46-47z"/>
-    <rect x="52" y="170" width="152" height="15" rx="7.5"/>
-    <circle cx="128" cy="206" r="13"/>
+  <rect width="256" height="256" rx="72" fill="url(#tile)"/>
+  <rect x="2" y="2" width="252" height="252" rx="70" fill="none" stroke="#ffffff" stroke-opacity=".20" stroke-width="4"/>
+  <svg id="bell" width="256" height="256" viewBox="12 7 232 232" fill="#ffffff">
+    <path d="M108 57V46a20 20 0 0 1 40 0v11h-12V46a8 8 0 0 0-16 0v11Z"/>
+    <path d="M128 49c-34 0-49 21-52 51-3 29-11 45-24 61q76-12 152 0c-13-16-21-32-24-61-3-30-18-51-52-51Z"/>
+    <path d="M56 156c34-28 106-30 125-49l3 15c-21 21-90 21-128 34Z" fill="#38b5ff"/>
+    <path d="M49 170q79-12 158 0a9 9 0 0 1-2 18q-77-11-154 0a9 9 0 0 1-2-18Z" fill="#ffcf69"/>
+    <circle cx="128" cy="204" r="16" fill="#ffcf69"/>
   </svg>
 </svg>

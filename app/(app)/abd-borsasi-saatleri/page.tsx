@@ -1,3 +1,4 @@
+import { OpeningScene } from "@/components/brand/OpeningScene";
 import type { Metadata } from "next";
 import { GuideHint } from "@/components/article/GuideHint";
 import { PageShare } from "@/components/article/PageShare";
@@ -227,6 +228,7 @@ export default async function MarketHoursPage() {
       <SessionRefresh atIso={refreshAt.toISOString()} />
       <BreadcrumbJsonLd locale={locale} items={[{ name: L.title, path: PATH }]} />
       <PageHeader
+        action={<OpeningScene />}
         title={L.title}
         subtitle={covered ? answerSentence(answer, L, locale, active) : L.standardLead}
         share={<PageShare compactOnMobile align="right" path={PATH} title={L.title} locale={locale} t={t} />}

@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useReducedMotion } from "motion/react";
-import { INK_SCENES, type InkSceneName } from "@/lib/ink/scenes";
+import Image from "next/image";
+import { useMotionPreference } from "@/components/motion/useMotionPreference";
+import type { InkSceneName } from "@/lib/ink/scenes";
 import { BrandWord } from "@/components/brand/BellMark";
 import { InkCanvas } from "./InkCanvas";
+import styles from "./InkLoader.module.css";
 
 /**
  * Gezinme beklemesinin kartı — hedefe göre seçilmiş KISA FİLM (31 Ekim).
@@ -31,66 +33,70 @@ import { InkCanvas } from "./InkCanvas";
  * süs, `aria-hidden`.
  */
 const LOADER_RATE = 1.5;
-/** Perde yazılarının başladığı an (ms) — yazı dizisiyle aynı sırada. */
-const PHASE_AT = [0, 1800, 4500, 9000] as const;
-/** Saatin adımı; yazı geçişleri saniyenin altında hassasiyet istemiyor. */
-const TICK_MS = 250;
+/* 13 Aralık: Bir isteğin sunucuda hangi adımda olduğu bilinmiyor.
+   Eski PHASE_AT şeridinden yalnızca uzun bekleme mesajını tutuyoruz.
+   Dört kez/saniye uyanan sayaç yerine bir eşik ve tuvalin gerçek bitişi.
+   Böylece arka plan sekmesinde duran ilk film, süresi doldu sanılıp
+   ikinci filme atlamaz. Rota bittiğinde hiçbir süre beklenmez. */
+const LONG_WAIT_MS = 9000;
 
-export function InkLoader({
-  scene,
-  label,
-  phases,
-  brand,
-}: {
+type Props = {
   scene: InkSceneName;
   label: string;
   phases?: readonly string[];
   brand: string;
-}) {
-  const [elapsed, setElapsed] = useState(0);
-  const reduced = useReducedMotion() ?? false;
+};
 
+export function InkLoader(props: Props) {
+  /* Beklerken başka bir hedef seçilirse önceki sahnenin bitişi
+     yeni filmin başlangıcını atlamamalı. */
+  return <RouteFilm key={props.scene} {...props} />;
+}
+
+function RouteFilm({ scene, label, phases, brand }: Props) {
+  const reduced = useMotionPreference();
+  const [longWait, setLongWait] = useState(false);
+  const [act, setAct] = useState<"scene" | "transition" | "ringing">("scene");
+  const pendingLabel = phases?.[3];
   useEffect(() => {
-    if (reduced) return;
-    const started = performance.now();
-    const timer = window.setInterval(() => setElapsed(performance.now() - started), TICK_MS);
-    return () => window.clearInterval(timer);
-  }, [reduced]);
-
-  const firstActMs = (INK_SCENES[scene].end / LOADER_RATE) * 1000;
-  const act = !reduced && elapsed >= firstActMs && scene !== "ringing" ? 2 : 1;
-  const lines = phases && phases.length > 0 ? phases : [label];
-  let phase = 0;
-  for (let i = 0; i < Math.min(lines.length, PHASE_AT.length); i += 1) if (elapsed >= PHASE_AT[i]!) phase = i;
-  const caption = reduced ? lines[0]! : lines[phase]!;
+    if (reduced || !pendingLabel || longWait) return;
+    const timer = window.setTimeout(() => setLongWait(true), LONG_WAIT_MS);
+    return () => window.clearTimeout(timer);
+  }, [reduced, pendingLabel, longWait]);
+  const caption = !reduced && longWait && pendingLabel ? pendingLabel : phases?.[0] || label;
+  const showBell = !reduced && act !== "scene";
 
   return (
-    <div className="route-loader-card" role="status" aria-live="polite">
-      <span aria-hidden className="route-loader-brand">
+    <div className={styles.card} role="status" aria-live="polite" aria-atomic="true">
+      <span className={styles.brand} aria-hidden>
+        <Image src="/art/acilis-zili.webp" alt="" width={34} height={34} unoptimized className={styles.icon} />
         <BrandWord name={brand} />
       </span>
-      <span className="route-loader-stage" aria-hidden>
-        {/* Perdeler üst üste: biri sönerken öteki beliriyor. `key` perde
-            değişince ikinci sahneyi baştan oynatıyor. */}
-        <span className="route-loader-act" data-out={act === 2 || undefined}>
-          <InkCanvas scene={scene} seed={13} rate={LOADER_RATE} className="route-loader-canvas" />
-        </span>
-        {act === 2 && (
-          <span key="act-2" className="route-loader-act" data-in="">
-            <InkCanvas scene="ringing" seed={13} className="route-loader-canvas" />
+      <span className={styles.stage} aria-hidden>
+        {(!showBell || act === "transition") && (
+          <span
+            className={styles.scene}
+            data-out={showBell || undefined}
+            onTransitionEnd={(event) => {
+              /* İki tuval yalnızca çapraz sönme boyunca üst üste.
+                 Biten tuvalin tema ve görünürlük dinleyicileri de kalkar. */
+              if (event.propertyName === "opacity" && showBell) setAct("ringing");
+            }}
+          >
+            <InkCanvas scene={scene} seed={13} rate={LOADER_RATE} className={styles.canvas}
+              onDone={() => {
+                if (!reduced && scene !== "ringing") setAct("transition");
+              }}
+            />
+          </span>
+        )}
+        {showBell && (
+          <span key="ringing" className={styles.bell}>
+            <InkCanvas scene="ringing" seed={13} className={styles.canvas} />
           </span>
         )}
       </span>
-      <span key={caption} className="route-loader-label">
-        {caption}
-      </span>
-      {lines.length > 1 && (
-        <span aria-hidden className="route-loader-reel">
-          {lines.map((line, index) => (
-            <i key={line} data-on={index <= phase || undefined} data-now={index === phase || undefined} />
-          ))}
-        </span>
-      )}
+      <span className={styles.caption}>{caption}</span>
     </div>
   );
 }

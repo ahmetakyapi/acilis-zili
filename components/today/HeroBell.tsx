@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { InkCanvas } from "@/components/ink/InkCanvas";
+import { useCallback, useEffect, useId, useState, type CSSProperties } from "react";
 import { playBellSound, primeBellSound } from "@/components/sound/bell-sound";
-import { makeHeroTap, type InkSceneName } from "@/lib/ink/scenes";
+import type { InkSceneName } from "@/lib/ink/scenes";
 import { cn } from "@/lib/utils";
 import { BELL_RANG_EVENT } from "./bell-event";
 import { readBellEnergy } from "./bell-energy";
@@ -50,30 +49,40 @@ import styles from "./HeroBell.module.css";
  *   da tuş, ayar açıksa bağlamı açıyor ki zil anı da duyulsun. Ayar
  *   kapalıyken bağlam hiç kurulmuyor (`primeBellSound` önce tercihe bakıyor).
  */
+/* İlk çizimin karar kaydı yukarıda. 44–132 px aralığında yüzün birkaç
+   pikseli vardı. Artık aynı dört sahne tek vektör çizimini paylaşır.
+   Kapanışta üç Z, geçişte sayaca bakan gözler, ana seansta iki vuruş.
+   İlk HTML yüzü taşır. Tuval, boyut gözlemcisi ve her karede yeniden
+   çizim gerekmez. Anahtar yalnız çizimi yeniler, buton odağını korur. */
 export function HeroBell({
   scene,
   label,
   className,
 }: {
   /** Seansa göre açılış sahnesi — page.tsx seçiyor. */
-  scene: InkSceneName;
+  scene: Extract<InkSceneName, "heroSleep" | "heroWait" | "heroRing">;
   label: string;
   className?: string;
 }) {
   /* Basış sayısı ve O BASIŞTAKİ şiddet (0…1; yalnız tamamlanmış seansın
      künyesi yazar). Sahne yalnız bu ikiliden kuruluyor. */
-  const [tap, setTap] = useState({ count: 0, energy: 0 });
-  const taps = tap.count;
-  const tapScene = useMemo(() => (tap.energy > 0 ? makeHeroTap(tap.energy) : undefined), [tap]);
+  const enamel = useId();
+  const [tap, setTap] = useState({ count: 0, energy: 0, scene });
+  /* Aynı açık sekme bir sonraki güne kalabilir. Önceki seansa ait vuruş
+     ertesi gün yeniden oynatılmasın. */
+  if (tap.scene !== scene) setTap({ count: 0, energy: 0, scene });
+  const pose = tap.count ? "heroTap" : scene;
+  const energy = tap.energy;
+  const strike = useCallback((gesture: boolean) => {
+    const amount = readBellEnergy();
+    setTap((current) => ({ count: current.count + 1, energy: amount, scene }));
+    playBellSound({ gesture, energy: amount });
+  }, [scene]);
   useEffect(() => {
-    const ring = () => {
-      const energy = readBellEnergy();
-      setTap((current) => ({ count: current.count + 1, energy }));
-      playBellSound({ gesture: false, energy });
-    };
+    const ring = () => strike(false);
     window.addEventListener(BELL_RANG_EVENT, ring);
     return () => window.removeEventListener(BELL_RANG_EVENT, ring);
-  }, []);
+  }, [strike]);
   useEffect(() => {
     const prime = () => {
       primeBellSound();
@@ -92,20 +101,75 @@ export function HeroBell({
       aria-label={label}
       title={label}
       className={cn(styles.button, className)}
-      onClick={() => {
-        const energy = readBellEnergy();
-        setTap((current) => ({ count: current.count + 1, energy }));
-        playBellSound({ gesture: true, energy });
-      }}
+      onClick={() => strike(true)}
     >
-      <InkCanvas
-        key={taps}
-        scene={taps ? "heroTap" : scene}
-        def={taps ? tapScene : undefined}
-        seed={taps ? 11 + (taps % 5) : 11}
-        delay={taps ? 0 : 0.55}
-        className={styles.canvas}
-      />
+      <svg
+        key={`${pose}:${tap.count}`}
+        className={styles.bell}
+        viewBox="0 0 160 150"
+        aria-hidden="true"
+        focusable="false"
+        data-scene={pose}
+        style={{
+          "--force": 1 + .4 * energy,
+          "--reach": 1 + .15 * energy,
+          "--flare": .9 + (tap.count % 5) * .05,
+        } as CSSProperties}
+      >
+        <defs>
+          <linearGradient id={enamel} x1="18%" y1="0%" x2="73%" y2="100%">
+            <stop stopColor="var(--bell-light)" />
+            <stop offset=".38" stopColor="var(--mark-stop-2)" />
+            <stop offset="1" stopColor="var(--bell-deep)" />
+          </linearGradient>
+        </defs>
+        {/* Ses dalgaları sabit eksende kalır. Gövdeyle birlikte dönmezler. */}
+        {(pose === "heroTap" || pose === "heroRing") && (
+          <g className={styles.waves}>
+            <path d="M25 50q-13 19-4 40M135 50q13 19 4 40" />
+            <path d="M25 50q-13 19-4 40M135 50q13 19 4 40" />
+            {energy >= .5 && <path d="M25 50q-13 19-4 40M135 50q13 19 4 40" />}
+          </g>
+        )}
+        <g className={styles.shell}>
+          <circle className={styles.loop} cx="80" cy="27" r="10" />
+          <g className={styles.clapper}>
+            <circle cx="80" cy="118" r="12" fill="var(--mark-lip)" stroke="var(--brass)" strokeWidth="2" />
+            <path className={styles.glint} d="M74 119q1 4 5 5" />
+          </g>
+          <path
+            className={styles.body}
+            fill={`url(#${enamel})`}
+            d="M80 30c-21 0-34 15-36 37l-1 12c-1 9-5 16-12 22-5 5-2 13 5 13h88c7 0 10-8 5-13-7-6-11-13-12-22l-1-12c-2-22-15-37-36-37Z"
+          />
+          <path className={styles.glint} d="M55 63q3-16 18-21" />
+          <path className={styles.lip} d="M41 105Q80 99 119 105" />
+          <g className={styles.face}>
+            {pose === "heroSleep" ? (
+              <path d="M59 72q6 8 13 0m16 0q6 8 13 0" />
+            ) : (
+              <g className={styles.eyes}>
+                <ellipse cx="66" cy="71" rx="4.5" ry="6" />
+                <ellipse cx="94" cy="71" rx="4.5" ry="6" />
+              </g>
+            )}
+            <path d="M71 85q9 10 18 0" />
+          </g>
+          {(pose === "heroTap" || pose === "heroRing") && (
+            <g className={styles.hits}>
+              <path d="M109 120l3 7m5-8 7 4m-24-3-2 6" />
+              <path d="M51 120l-3 7m-5-8-7 4m24-3 2 6" />
+            </g>
+          )}
+        </g>
+        {pose === "heroSleep" && (
+          <g className={styles.sleep}>
+            <path d="M119 45h8l-8 8h8" />
+            <path d="M128 29h11l-11 11h11" />
+            <path d="M138 9h14l-14 14h14" />
+          </g>
+        )}
+      </svg>
     </button>
   );
 }

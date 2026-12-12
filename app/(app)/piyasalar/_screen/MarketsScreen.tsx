@@ -1,3 +1,6 @@
+import { OpeningScene } from "@/components/brand/OpeningScene";
+import { LocaleLink } from "@/components/layout/LocaleLink";
+import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import { sessionPrice } from "@/lib/market-cap";
 import { PageShare } from "@/components/article/PageShare";
 import { HeroAccent } from "@/components/motion/HeroAccent";
@@ -194,7 +197,7 @@ export async function MarketsScreen({
     <MotionExperience className={styles.page}>
       <ScrollProgress />
       <div className={`${styles.marketHeader} page-frame`}>
-        <HeroAccent />
+        {index && <HeroAccent />}
       <div className={styles.masthead}>
       <SectionMasthead
         share={<PageShare compactOnMobile align="right" path={basePath} title={title} locale={locale} t={t} />}
@@ -209,7 +212,15 @@ export async function MarketsScreen({
           <Suspense fallback={indexSummary({ name: index.name, members: active.members.length, breadth: null, locale })}>
             <IndexSummary index={index} members={active.members} locale={locale} />
           </Suspense>
-        ) : t.markets.subtitle}
+        ) : (
+          <>
+            <span>{t.markets.subtitle}</span>
+            <LocaleLink href="/abd-borsasi-saatleri" className={styles.hoursLink} prefetch={false}>
+              <OpeningScene compact />
+              <span>{t.dayRail.marketHours} <ArrowUpRight aria-hidden size={15} weight="bold" /></span>
+            </LocaleLink>
+          </>
+        )}
       />
       </div>
 

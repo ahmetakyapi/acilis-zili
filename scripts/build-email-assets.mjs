@@ -1,6 +1,7 @@
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
+import { defs, bell, clapper as CLAPPER } from "./mark-source.mjs";
 
 /**
  * E-posta görselleri — `public/email/hero.gif` (15 Ekim; 16 Ekim'de geniş bant).
@@ -54,11 +55,9 @@ const ACTIVE_S = 2.1; // vuruş + dalganın kenara varışı
 const POSTER_MS = 900; // döngü başında, vuruştan önce
 const REST_MS = 2600; // vuruştan sonra, döngü dönmeden
 
-const BELL = `
-    <rect x="118" y="40" width="20" height="16" rx="8"/>
-    <path d="M128 58c-27 0-44 20-46 47l-3 37c-1 11-7 18-18 22h134c-11-4-17-11-18-22l-3-37c-2-27-19-47-46-47z"/>
-    <rect x="52" y="170" width="152" height="15" rx="7.5"/>`;
-const CLAPPER = `<circle cx="128" cy="206" r="13"/>`;
+const BELL = bell.replace(CLAPPER, "");
+// İki tarafa sallanan etek için sekmeden daha geniş görüş kutusu.
+const FILM_BOX = "-6 -11 268 268";
 
 const ease = (x) => 1 - Math.pow(1 - x, 3);
 const mix = (a, b, f) => {
@@ -130,12 +129,7 @@ function frame(t) {
   const y = CY - TILE / 2;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
   <defs>
-    <linearGradient id="tile" x1="12%" y1="0%" x2="88%" y2="100%">
-      <stop offset="0" stop-color="#5cc4ff"/><stop offset=".48" stop-color="#1f86e0"/><stop offset="1" stop-color="#0b3f86"/>
-    </linearGradient>
-    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffffff" stop-opacity=".22"/><stop offset=".5" stop-color="#ffffff" stop-opacity="0"/>
-    </linearGradient>
+    ${defs}
     <radialGradient id="halo" cx="50%" cy="50%" r="50%">
       <stop offset="0" stop-color="#1f86e0" stop-opacity=".32"/><stop offset="1" stop-color="#1f86e0" stop-opacity="0"/>
     </radialGradient>
@@ -146,10 +140,9 @@ function frame(t) {
   ${side(t, -1)}
   ${side(t, 1)}
   <g transform="translate(${x} ${y})">
-    <rect width="${TILE}" height="${TILE}" rx="${TILE / 3}" fill="url(#tile)"/>
-    <rect width="${TILE}" height="${TILE}" rx="${TILE / 3}" fill="url(#gloss)"/>
-    <rect x="1.5" y="1.5" width="${TILE - 3}" height="${TILE - 3}" rx="${TILE / 3 - 1.5}" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="3"/>
-    <svg width="${TILE}" height="${TILE}" viewBox="-11.13 -15.13 278.26 278.26" fill="#ffffff">
+    <rect width="${TILE}" height="${TILE}" rx="${TILE * (72 / 256)}" fill="url(#tile)"/>
+    <rect x="1.5" y="1.5" width="${TILE - 3}" height="${TILE - 3}" rx="${TILE * (72 / 256) - 1.5}" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="3"/>
+    <svg width="${TILE}" height="${TILE}" viewBox="${FILM_BOX}" fill="#ffffff">
       <g transform="rotate(${clap.toFixed(2)} 128 40)">${CLAPPER}</g>
       <g transform="rotate(${swing.toFixed(2)} 128 40)">${BELL}</g>
     </svg>
@@ -262,12 +255,7 @@ async function buildWeekly() {
     const y = WCY - WTILE / 2;
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${WH}" viewBox="0 0 ${W} ${WH}">
   <defs>
-    <linearGradient id="tile" x1="12%" y1="0%" x2="88%" y2="100%">
-      <stop offset="0" stop-color="#5cc4ff"/><stop offset=".48" stop-color="#1f86e0"/><stop offset="1" stop-color="#0b3f86"/>
-    </linearGradient>
-    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffffff" stop-opacity=".22"/><stop offset=".5" stop-color="#ffffff" stop-opacity="0"/>
-    </linearGradient>
+    ${defs}
     <radialGradient id="halo" cx="50%" cy="50%" r="50%">
       <stop offset="0" stop-color="#1f86e0" stop-opacity=".3"/><stop offset="1" stop-color="#1f86e0" stop-opacity="0"/>
     </radialGradient>
@@ -279,10 +267,9 @@ async function buildWeekly() {
   <circle cx="${CX}" cy="${WCY}" r="${WH * 0.5}" fill="url(#halo)"/>
   ${parts.join("\n  ")}
   <g transform="translate(${x} ${y})">
-    <rect width="${WTILE}" height="${WTILE}" rx="${WTILE / 3}" fill="url(#tile)"/>
-    <rect width="${WTILE}" height="${WTILE}" rx="${WTILE / 3}" fill="url(#gloss)"/>
-    <rect x="1.5" y="1.5" width="${WTILE - 3}" height="${WTILE - 3}" rx="${WTILE / 3 - 1.5}" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="3"/>
-    <svg width="${WTILE}" height="${WTILE}" viewBox="-11.13 -15.13 278.26 278.26" fill="#ffffff">
+    <rect width="${WTILE}" height="${WTILE}" rx="${WTILE * (72 / 256)}" fill="url(#tile)"/>
+    <rect x="1.5" y="1.5" width="${WTILE - 3}" height="${WTILE - 3}" rx="${WTILE * (72 / 256) - 1.5}" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="3"/>
+    <svg width="${WTILE}" height="${WTILE}" viewBox="${FILM_BOX}" fill="#ffffff">
       <g transform="rotate(${clap.toFixed(2)} 128 40)">${CLAPPER}</g>
       <g transform="rotate(${swing.toFixed(2)} 128 40)">${BELL}</g>
     </svg>
