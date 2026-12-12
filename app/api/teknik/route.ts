@@ -3,7 +3,7 @@ import { and, eq } from "drizzle-orm";
 import { checkBearer } from "@/lib/api-auth";
 import { db } from "@/lib/db";
 import { technicalAnalyses } from "@/lib/schema";
-import { isTechnicalSlot, isTechnicalSymbol } from "@/lib/technical";
+import { isReadableTechnicalSymbol, isTechnicalSlot } from "@/lib/technical";
 import {
   TECHNICAL_INPUT_SHAPE,
   getTechnicalDetail,
@@ -15,13 +15,14 @@ import {
  * Teknik analiz alım ucu — bülten, mercek ve bilanço köprüsünün dördüncüsü.
  *
  * POST bir işlem gününün bir yayınını TOPLU yazar: `{session_date, slot,
- * items: [...]}`. On iki sembol tek gövdede; doğrulamadan geçemeyen öğe
+ * items: [...]}`. Takip listesindeki semboller tek gövdede; doğrulamadan geçemeyen öğe
  * hata listesinde döner, geçenler yazılır. Şema ve yazma
  * `lib/technical-data.ts`te — bu dosya yalnızca kapı.
  *
  * GET kaydı geri okur: `?symbol=NVDA` son analizi, `&date=&slot=` belirli
- * bir yayını. Alan adları POST öğesiyle aynı; okunan paket düzenlenip geri
- * gönderilebilir (fotoğraf salt okunur, gönderilse de yok sayılır).
+ * bir yayını. Alan adları POST öğesiyle aynı; yalnız hâlâ takip edilen
+ * semboller için kayıt düzenlenip geri gönderilebilir. Arşiv ve fotoğraf
+ * salt okunur (fotoğraf gönderilse de yok sayılır).
  */
 
 function authorized(request: Request) {
@@ -39,7 +40,7 @@ export async function GET(request: Request) {
   const date = url.searchParams.get("date")?.trim() ?? null;
   const slot = url.searchParams.get("slot")?.trim() ?? null;
 
-  if (!isTechnicalSymbol(symbol)) {
+  if (!isReadableTechnicalSymbol(symbol)) {
     return NextResponse.json(
       {
         error: "missing-params",

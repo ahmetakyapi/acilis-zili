@@ -62,6 +62,25 @@ function runtimeGate(): { secTurn: typeof secTurn } {
   return loadFresh(path) as { secTurn: typeof secTurn };
 }
 
+test("SEC kapısı geciken zamanlayıcının ardından istekleri aynı anda salmaz", async () => {
+  const gate = runtimeGate();
+  mock.timers.enable({ apis: ["setTimeout", "Date"], now: 0 });
+  try {
+    const at: number[] = [];
+    const turns = Array.from({ length: 3 }, () => gate.secTurn().then(() => at.push(Date.now())));
+    const flush = () => new Promise<void>((resolve) => setImmediate(resolve));
+    await flush();
+    mock.timers.tick(SEC_MIN_GAP_MS * 3);
+    await flush();
+    assert.deepEqual(at, [0, SEC_MIN_GAP_MS * 3]);
+    mock.timers.tick(SEC_MIN_GAP_MS);
+    await Promise.all(turns);
+    assert.deepEqual(at, [0, SEC_MIN_GAP_MS * 3, SEC_MIN_GAP_MS * 4]);
+  } finally {
+    mock.timers.reset();
+  }
+});
+
 test("SEC: iki çalışma zamanının sırası birlikte hiçbir saniyede 10'a varmaz", async () => {
   /* Sıra çalışma zamanı başına (sayfa ve `/api`) ve 8-K yoklaması ikisinde de
      koşuyor (20 Ekim). İlk sürümün 125 ms'si iki sıra dolunca ~16/sn

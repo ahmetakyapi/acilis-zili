@@ -1858,8 +1858,10 @@ ezberlemez, `symbols[]`ten okur. Premarket nöbeti eksik bilanço tarihlerini
 > `TECHNICAL_CRON` ve sözlükteki `slot*` etiketi birlikte güncellenir —
 > yoksa yeni koşu kendini var olan bir nöbet sanıp onun ÜSTÜNE yazar.
 >
-> **Kodda nöbet ya da sembol listesi değişince canlı prompt da
-> değişir.** 19 Eylül 2026'da üçüncü nöbet koda girdi, panelde çalışan
+> **Nöbet değişince canlı prompt da değişir.** Sembol ekleme ve çıkarma
+> ise `symbols[]` ile sonraki nöbete kendiliğinden yansır. Takipten çıkan
+> sembollerin eski yayınları `/api/teknik` ile okunabilir, yenisi yazılamaz.
+> 19 Eylül 2026'da üçüncü nöbet koda girdi, panelde çalışan
 > prompt eski kaldı ("kapanış yayını YOKTUR") ve `lateday` koşusu
 > başarısız bitti; o gün listeye giren üç hisse ilk analizlerini alamadı.
 

@@ -38,8 +38,8 @@ import { formatPrice, hareketliOrtalama } from "@/lib/utils";
  * Takip edilen semboller — sayfanın ve rutinin TEK listesi.
  *
  * Sıra kullanıcının verdiği sıra; sayfa kartları bu sırayla basıyor. Liste
- * kısa ve adla seçilmiş: yarısı eşiğin çok üstünde (NVDA, GOOGL, META), yarısı
- * `lib/spotlight.ts`teki inşa katmanı adları (NBIS, BE, RKLB, ONDS). Yazma
+ * kısa ve adla seçilmiş: eşiğin çok üstündeki şirketlerle (NVDA, GOOGL, META)
+ * `lib/spotlight.ts`teki inşa katmanı adları (NBIS, BE, RKLB) bir arada. Yazma
  * ucu listede olmayan sembolü REDDEDİYOR — rutin bir adı kendiliğinden
  * ekleyemesin, liste burada büyüsün.
  *
@@ -51,16 +51,8 @@ export const TECHNICAL_SYMBOLS = [
   "MU",
   "SNDK",
   "NVDA",
-  /* AMD ve INTC yarı iletken kümesinin yanına, NVDA'nın hemen ardına
-     giriyor: liste NVDA/MU/MRVL ile AI tarafını zaten anlatıyordu ama
-     yarışın öteki iki adı yoktu. PLTR mega-cap yazılım sırasında, META'nın
-     ardında. Üçü de 18 Eylül 2026'da eklendi; seçim sitenin kendi
-     verisiyle yapıldı (3 aylık / 1 aylık getiri ve hacim sıralaması),
-     gerekçe: AMD 1 ayda +%16,3 ve derin likidite, PLTR 3 ayda +%30,6 ile
-     listedeki en çok takip edilen retail adı, INTC sitenin hacim
-     sıralamasında mega-cap'lerin hemen ardında. */
-  "AMD",
-  "INTC",
+  "DELL",
+  "LLY",
   "SPCX",
   "TSLA",
   /* AAPL 4 Ekim 2026'da, sahibinin isteğiyle eklendi; mega-cap kümesine,
@@ -70,17 +62,32 @@ export const TECHNICAL_SYMBOLS = [
   "AAPL",
   "GOOGL",
   "META",
-  "PLTR",
+  "ANT",
   "NBIS",
   "BE",
   "RKLB",
   "MRVL",
-  "ONDS",
 ] as const;
 
+/* 13 Aralık 2026'da DELL, LLY ve ANT takibe girdi. Takipten çıkan
+   şirketlerin bağlantıları ve eski yayınları okunabilsin, fakat rutin
+   bunlar için yeni analiz yazamasın. Arşiv yalnız okuma kapılarında.
+
+   AMD ve INTC yarı iletken kümesinin yanına, NVDA'nın hemen ardına
+   giriyor: liste NVDA/MU/MRVL ile AI tarafını zaten anlatıyordu ama
+   yarışın öteki iki adı yoktu. PLTR mega-cap yazılım sırasında, META'nın
+   ardında. Üçü de 18 Eylül 2026'da eklendi; seçim sitenin kendi
+   verisiyle yapıldı (3 aylık / 1 aylık getiri ve hacim sıralaması),
+   gerekçe: AMD 1 ayda +%16,3 ve derin likidite, PLTR 3 ayda +%30,6 ile
+   listedeki en çok takip edilen retail adı, INTC sitenin hacim
+   sıralamasında mega-cap'lerin hemen ardında. */
+const ARCHIVED_TECHNICAL_SYMBOLS = ["AMD", "INTC", "PLTR", "ONDS"] as const;
+
 type TechnicalSymbol = (typeof TECHNICAL_SYMBOLS)[number];
+type ArchivedTechnicalSymbol = (typeof ARCHIVED_TECHNICAL_SYMBOLS)[number];
 
 const SYMBOL_SET: ReadonlySet<string> = new Set(TECHNICAL_SYMBOLS);
+const ARCHIVED_SET: ReadonlySet<string> = new Set(ARCHIVED_TECHNICAL_SYMBOLS);
 
 /**
  * Takip listesinde olup HENÜZ YAYINI OLMAYAN semboller.
@@ -104,6 +111,14 @@ export function pendingSymbols(
 
 export function isTechnicalSymbol(value: string): value is TechnicalSymbol {
   return SYMBOL_SET.has(value);
+}
+
+export function isArchivedTechnicalSymbol(value: string): value is ArchivedTechnicalSymbol {
+  return ARCHIVED_SET.has(value);
+}
+
+export function isReadableTechnicalSymbol(value: string): value is TechnicalSymbol | ArchivedTechnicalSymbol {
+  return isTechnicalSymbol(value) || isArchivedTechnicalSymbol(value);
 }
 
 /**

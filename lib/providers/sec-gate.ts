@@ -75,15 +75,31 @@
 export const SEC_MIN_GAP_MS = 275;
 
 let nextSlot = 0;
+let pending = 0;
+let tail = Promise.resolve();
 
 /** Sıradaki boşluğu ayırır ve o ana kadar bekler; `true` döner. `maxWaitMs`
     verilmişse ve sıra ondan uzunsa boşluk ayırmadan hemen `false` döner. */
 export async function secTurn(maxWaitMs?: number): Promise<boolean> {
   const now = Date.now();
-  const slot = Math.max(now, nextSlot);
-  const wait = slot - now;
+  const wait = Math.max(0, nextSlot - now) + pending * SEC_MIN_GAP_MS;
   if (maxWaitMs !== undefined && wait > maxWaitMs) return false;
-  nextSlot = slot + SEC_MIN_GAP_MS;
-  if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
-  return true;
+  /* Yük altında birden çok zamanlayıcı aynı anda uyanabilir. Önceden
+     hesaplanan saat yalnız bütçe tahminidir. Asıl aralığı bir önceki
+     isteğin kapıdan gerçekten geçtiği andan başlat. */
+  pending++;
+  const turn = tail.then(async () => {
+    try {
+      if (maxWaitMs !== undefined && nextSlot > now + maxWaitMs) return false;
+      for (let gap = nextSlot - Date.now(); gap > 0; gap = nextSlot - Date.now()) {
+        await new Promise((resolve) => setTimeout(resolve, gap));
+      }
+      nextSlot = Date.now() + SEC_MIN_GAP_MS;
+      return true;
+    } finally {
+      pending--;
+    }
+  });
+  tail = turn.then(() => {});
+  return turn;
 }

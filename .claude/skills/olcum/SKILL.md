@@ -58,7 +58,7 @@ sembolünü aç.
 |---|---|
 | `/hisse/…` | `NVDA` dolu sayfa · `ZETA` eksik verili küçük şirket (F/K yok, içeriden işlem, analiz ve bilanço yok, katalog dışı; Şirket Analizi kartı raporsuz) · `WMT` Şirket Analizi kartında son Claude raporu (`ai_analysis_requests`, AL 72) · `BE` gün barı yok (boş grafik) · `SNDK` 60 seans · `SPY` fon · `ANT` yeni halka arz, seyrek veri (canlı Anthropic sayfasının benzeri: 8 seans, teknik göstergeler boş, pivot ve son hacim var; analist, bilanço, temettü ve katılım verisi yok; içeriden tek alım + iki satış, alım dengesi tek ay; altı sembollü mercek yazısı) |
 | `/bilancolar/…` | `NVDA` haftanın salısı açıklıyor, iki analiz · `HD` son işlem günü açıkladı, aştı, sıradaki yok · `WMT` kaçırdı, sıradaki 95 gün, saat belirsiz · `TSN` takvimde hiç yok · `PDD` yalnız tahmini tarih · `RKLB` zarar eden · `/bilancolar/HD/3c-2026` zengin analiz okuması (canlı yoğunlukta beş bölüm, ekler, dokuz kaynak; `zengin-analiz.cjs`) |
-| `/teknik-analiz/…` | `AMD` AL (bölge, stop, üç hedef; dün TUT'tan döndü) · `MU` AL, tek seviye · `TSLA` bölgeli TUT · `AAPL` bölgesiz TUT · `NVDA`, `INTC` SAT (plan yok) · `PLTR` yayını hiç yok · `MRVL` yayını bayat (panodan düşer) · `BE` fotoğraf boş · `SNDK` 100/200 günlük ortalama yok · `TSLA` analiz anındaki fiyat kotasyondan %0,6 farklı ("Analiz Anında" satırı). Her sembolde 15 yayınlık geçmiş; `NVDA` ve `AMD`de EN metni var. İşlem gününde önceki günün kapanış yayınında hiç AL yok: açılış öncesi `MOCK_NOW`la pano "AL 0" |
+| `/teknik-analiz/…` | `META` AL (bölge, stop, üç hedef; dün TUT'tan döndü) · `MU` AL, tek seviye · `TSLA` bölgeli TUT · `AAPL` bölgesiz TUT · `NVDA` SAT (plan yok) · `DELL`, `LLY`, `ANT` yayını hiç yok · `AMD`, `INTC`, `PLTR`, `ONDS` arşivde · `MRVL` yayını bayat (panodan düşer) · `BE` fotoğraf boş · `SNDK` 100/200 günlük ortalama yok · `TSLA` analiz anındaki fiyat kotasyondan %0,6 farklı ("Analiz Anında" satırı). Yayımlanmış her sembolde 15 yayınlık geçmiş; `NVDA`, `META` ve `AMD` için EN metni var. İşlem gününde önceki günün kapanış yayınında hiç AL yok: açılış öncesi `MOCK_NOW`la pano "AL 0" |
 | `/claude/…` | `NVDA` üç tam rapor (`claude-rapor.cjs`): Teknik Odak TUT 46 (2 saat önce, seçili; sekiz seviyeli fiyat haritası, iki tetik, dört gerekçe/risk, üç izleme, dokuz kaynaktan beşi atıflı, biri çok uzun başlıklı), Teknik Odak TUT 52 (dün), Hisse Seçimi AL 78 (`?odak=secim`; kategori puanları, biri boş, sekiz ölçü). `?sekme=gecmis` geçmiş listesi. `WMT` yalnız görüş ve puan (hisse sayfası kartı için; gövde yok, raporu açılmaz) |
 | `/sirketler?q=solventum` | `SOLV`, `VLTO`, `KVUE`: piyasa değeri yok ("–" satırı) |
 | `/takvim`, `/takvim/fomc` | tohumdaki TÜFE/FOMC/istihdam + PCE + haftalık başvurular; geçmişte gerçekleşen değer, son başvuru satırı "bekleniyor", saatsiz Fed konuşması (+5 gün), çok uzun adlı olay (+12 gün) |
@@ -113,7 +113,7 @@ Playwright yüklü, kurulum YAPMA.
 
 ```bash
 NODE_PATH=$(npm root -g) node .claude/skills/olcum/olc.mjs \
-  http://localhost:3110 ana=/ hisse=/hisse/NVDA teknik=/teknik-analiz/AMD --ayrinti
+  http://localhost:3110 ana=/ hisse=/hisse/NVDA teknik=/teknik-analiz/META --ayrinti
 ```
 
 Rota × genişlik (`GENISLIKLER`, varsayılan 1440,1024,768,390,360) × tema

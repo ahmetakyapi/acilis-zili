@@ -6,10 +6,11 @@
 
    SENARYOLAR (sembol → durum; listede olmayan sembol karmayla seçilir):
    NVDA  SAT, plan yok; iki gün önce TUT'tan döndü; EN metni var
-   AMD   AL, bölge + stop + üç hedef; dün TUT'tan döndü; EN metni var
+   META  AL, bölge + stop + üç hedef; dün TUT'tan döndü; EN metni var
    MU    AL, TEK seviyeli giriş (alt = üst), tek hedef
    TSLA  bölgeli TUT            AAPL  bölgesiz TUT          INTC  SAT
-   PLTR  yayını HİÇ yok ("ilk yayından sonra" künyesi)
+   DELL, LLY, ANT  yayını HİÇ yok ("ilk yayından sonra" künyesi)
+   AMD, INTC, PLTR, ONDS  arşivde eski yayınlar
    MRVL  yayını bayat (son yayın 8 işlem günü önce: panodan düşer)
    BE    gün barı yok: fotoğraf boş (ortalama, RSI, tepe/dip yok)
    SNDK  60 seans: 100 ve 200 günlük ortalama yok
@@ -21,18 +22,18 @@
          seans içinde o yayın geçmiş şeridinde kalır, hafta sonu hiç yok.
    (28 Kasım 2026, Görsel Tur 5; rapor satırı tablolar.cjs → WMT.) */
 const { hash, uid, et, etToUtc, isTrading, prevTrading, durum } = require("./ortak.cjs");
-const { px, NAMES, TECHNICAL_SYMBOLS, gunlukSimdi } = require("./piyasa.cjs");
+const { px, NAMES, TECHNICAL_SYMBOLS, ARCHIVED_TECHNICAL_SYMBOLS, gunlukSimdi } = require("./piyasa.cjs");
 
 const SLOTS = [["premarket", "08:45"], ["midsession", "12:45"], ["lateday", "14:45"]];
-const PLAN = { NVDA: "sell", AMD: "buy", MU: "buy1", TSLA: "holdZone", AAPL: "hold", INTC: "sell" };
-const HIC_YOK = new Set(["PLTR"]);
+const PLAN = { NVDA: "sell", META: "buy", AMD: "buy", MU: "buy1", TSLA: "holdZone", AAPL: "hold", INTC: "sell" };
+const HIC_YOK = new Set(["DELL", "LLY", "ANT"]);
 const BAYAT = { MRVL: 8 };
 /* Fotoğraf fiyatının kotasyondan oransal sapması (analiz anı ≠ şimdi). */
 const FIYAT_FARKI = { TSLA: -0.006 };
 /* AL'sız yayın: işlem günündeysek önceki işlem gününün kapanış yayını. */
 function alYok() { const d = durum(); return isTrading(d.date) ? { date: prevTrading(d.date), slot: "lateday" } : null; }
 /* Görüş geçmişi, yeniden eskiye; her harf bir yayın (A = AL, T = TUT, S = SAT). */
-const GECMIS = { NVDA: "SSSSSSTTTTTTTTT", AMD: "AAATTTTTTSSSTTT", MU: "AAAAAAAAAAAATTT", TSLA: "TTTTTTTTTAAAAAA", AAPL: "TTTTTTTTTTTTTTT", INTC: "SSSSSSSSSSSSSSS" };
+const GECMIS = { NVDA: "SSSSSSTTTTTTTTT", META: "AAATTTTTTSSSTTT", AMD: "AAATTTTTTSSSTTT", MU: "AAAAAAAAAAAATTT", TSLA: "TTTTTTTTTAAAAAA", AAPL: "TTTTTTTTTTTTTTT", INTC: "SSSSSSSSSSSSSSS" };
 const STANCE = { A: "buy", T: "hold", S: "sell" };
 
 const r2 = (v) => Math.round(v * (Math.abs(v) >= 1 ? 100 : 10000)) / (Math.abs(v) >= 1 ? 100 : 10000);
@@ -80,7 +81,7 @@ function copyOf(symbol, stance, plan, snap, levels) {
     stopNote: levels.stop ? "Son yükselen dibin altı." : null,
     targetsNote: levels.targets.length > 1 ? "Önceki tepe, ardından 52 haftalık zirve." : levels.targets.length === 1 ? "52 haftalık zirve." : null,
   };
-  const en = symbol === "NVDA" || symbol === "AMD" ? {
+  const en = symbol === "NVDA" || symbol === "META" || symbol === "AMD" ? {
     ...tr,
     headline: stance === "buy" ? `${ad} is pressing the $${levels.resistances[0].toFixed(2)} resistance; pullbacks stay healthy down to the entry zone.` : `${ad} stays at SELL: the stock keeps lagging below its 50-day average while the sector rallies.`,
     summary: "Price sits on the wrong side of its short-term averages and volume confirms the move.",
@@ -106,12 +107,12 @@ function editions(n, skipDays = 0) {
 function rows() {
   const out = []; let id = 0;
   const bos = alYok();
-  TECHNICAL_SYMBOLS.forEach((symbol) => {
+  [...TECHNICAL_SYMBOLS, ...ARCHIVED_TECHNICAL_SYMBOLS].forEach((symbol) => {
     if (HIC_YOK.has(symbol)) return;
     const plan = PLAN[symbol] ?? ["hold", "sell", "buy", "holdZone"][Math.floor(hash(symbol + "plan") * 4)];
     const now = plan.startsWith("buy") ? "A" : plan.startsWith("hold") ? "T" : "S";
     const past = GECMIS[symbol] ?? now.repeat(6) + "TAS"[Math.floor(hash(symbol + "g") * 3)].repeat(9);
-    const list = editions(15, BAYAT[symbol] ?? 0);
+    const list = editions(15, ARCHIVED_TECHNICAL_SYMBOLS.includes(symbol) ? 10 : BAYAT[symbol] ?? 0);
     const [price] = px(symbol); const snap = snapshotOf(symbol, list[0].at);
     if (FIYAT_FARKI[symbol]) snap.price = r2(snap.price * (1 + FIYAT_FARKI[symbol]));
     const levels = {

@@ -26,7 +26,13 @@ const CAPS = { ANT: 380000, NVDA: 4380000, AVGO: 1530000, MU: 836000, AMD: 82900
    şirketleri endekste olmasa da sembol tablosunda durur. */
 const MEMBERS = new Map();
 for (const m of oku("db/seed/indices.ts").matchAll(/\{ symbol: "([^"]+)", name: "([^"]+)", sector: "([^"]+)"/g)) if (!MEMBERS.has(m[1])) MEMBERS.set(m[1], { symbol: m[1], name: m[2], sector: m[3] });
-const TECHNICAL_SYMBOLS = ((/TECHNICAL_SYMBOLS = \[([\s\S]*?)\] as const/.exec(oku("lib/technical.ts")) || [0, ""])[1].replace(/\/\*[\s\S]*?\*\//g, "").match(/"[A-Z.]+"/g) || []).map((s) => s.slice(1, -1));
+const technicalSource = oku("lib/technical.ts");
+function technicalSymbols(name) {
+  const body = new RegExp("const " + name + " = \\[([\\s\\S]*?)\\] as const").exec(technicalSource)?.[1] ?? "";
+  return (body.replace(/\/\*[\s\S]*?\*\//g, "").match(/"[A-Z.]+"/g) || []).map((s) => s.slice(1, -1));
+}
+const TECHNICAL_SYMBOLS = technicalSymbols("TECHNICAL_SYMBOLS");
+const ARCHIVED_TECHNICAL_SYMBOLS = technicalSymbols("ARCHIVED_TECHNICAL_SYMBOLS");
 for (const s of [...TECHNICAL_SYMBOLS, ...Object.keys(NAMES)]) {
   if (s !== "ZETA" && s !== "ANT" && !MEMBERS.has(s)) MEMBERS.set(s, { symbol: s, name: NAMES[s] ?? s, sector: TECHNICAL_SYMBOLS.includes(s) ? "Information Technology" : s === "RKLB" ? "Industrials" : "Consumer Discretionary" });
 }
@@ -245,4 +251,4 @@ function yanit(u) {
   return null;
 }
 
-module.exports = { px, NAMES, MEMBERS, TECHNICAL_SYMBOLS, NOCAP, NOBARS, SHORTBARS, capOf, metric, gunluk, gunlukSimdi, yanit, json };
+module.exports = { px, NAMES, MEMBERS, TECHNICAL_SYMBOLS, ARCHIVED_TECHNICAL_SYMBOLS, NOCAP, NOBARS, SHORTBARS, capOf, metric, gunluk, gunlukSimdi, yanit, json };

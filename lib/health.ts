@@ -1,4 +1,4 @@
-import { desc, sql } from "drizzle-orm";
+import { desc, inArray, sql } from "drizzle-orm";
 import { db } from "./db";
 import {
   dailyBriefs,
@@ -18,7 +18,7 @@ import {
   type CronState,
   type RoutineReport,
 } from "./routine-schedule";
-import { isTechnicalSlot } from "./technical";
+import { TECHNICAL_SYMBOLS, isTechnicalSlot } from "./technical";
 import { getErrorCountSince } from "./error-log";
 import { classifyDbError } from "./db-errors";
 import { dbBlock, dbUsage, lastDbObservation, type DbUsage } from "./db-monitor";
@@ -200,6 +200,7 @@ async function loadDetails(now: Date): Promise<HealthDetails> {
           slots: sql<string | null>`string_agg(distinct ${technicalAnalyses.slot}, ',')`,
         })
         .from(technicalAnalyses)
+        .where(inArray(technicalAnalyses.symbol, [...TECHNICAL_SYMBOLS]))
         .groupBy(technicalAnalyses.sessionDate)
         .orderBy(desc(technicalAnalyses.sessionDate))
         .limit(1),

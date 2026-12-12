@@ -68,7 +68,7 @@ import {
   weeklyBriefState,
   type CronState,
 } from "./routine-schedule";
-import { SLOT_RANK, isTechnicalSlot, slotInstant, type TechnicalSlot } from "./technical";
+import { SLOT_RANK, TECHNICAL_SYMBOLS, isTechnicalSlot, slotInstant, type TechnicalSlot } from "./technical";
 import { activeTranslateBackend } from "./translate";
 import { getErrorCountSince } from "./error-log";
 import trDictionary from "./i18n/dictionaries/tr";
@@ -1742,6 +1742,7 @@ export const getHealthChecks = cache(async function getHealthChecks(): Promise<
         wrote: sql<string>`max(greatest(${technicalAnalyses.publishedAt}, ${technicalAnalyses.updatedAt}))`,
       })
       .from(technicalAnalyses)
+      .where(inArray(technicalAnalyses.symbol, [...TECHNICAL_SYMBOLS]))
       .groupBy(technicalAnalyses.sessionDate)
       .orderBy(desc(technicalAnalyses.sessionDate))
       .limit(1),

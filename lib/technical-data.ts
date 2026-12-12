@@ -658,10 +658,15 @@ export const getTechnicalBoard = cache(async function getTechnicalBoard(): Promi
   try {
     const today = todayEt();
     /* SÜREÇ NOTU (4 Aralık 2026 — Neon kotası): ana sayfa ve teknik
-       sayfa her çizimde iki sorgu atıyordu. Anahtar günü taşır (pencere
-       güne bağlı); yeni yayın (`/api/teknik` → tek upsert) `lib/db.ts`
+       sayfa her çizimde iki sorgu atıyordu. Anahtar günü ve takip listesini
+       taşır (pencere güne, sıra ve kapsam listeye bağlı); yeni yayın
+       (`/api/teknik` → tek upsert) `lib/db.ts`
        üzerinden notu düşürür, tavan 30 dk (lib/shared-memo.ts). */
-    return await memoShared(`technical-board:${today}`, { ttlMs: 30 * 60_000, tables: ["technical_analyses"] }, () => loadTechnicalBoard(today));
+    return await memoShared(
+      `technical-board:${today}:${TECHNICAL_SYMBOLS.join(",")}`,
+      { ttlMs: 30 * 60_000, tables: ["technical_analyses"] },
+      () => loadTechnicalBoard(today),
+    );
   } catch (error) {
     yutuldu("getTechnicalBoard", error);
     return [];
@@ -681,7 +686,12 @@ async function loadTechnicalBoard(today: string): Promise<TechnicalBoardEntry[]>
         stance: technicalAnalyses.stance,
       })
       .from(technicalAnalyses)
-      .where(gte(technicalAnalyses.sessionDate, since));
+      .where(
+        and(
+          gte(technicalAnalyses.sessionDate, since),
+          inArray(technicalAnalyses.symbol, [...TECHNICAL_SYMBOLS]),
+        ),
+      );
 
     const bySymbol = new Map<string, EditionRef[]>();
     for (const ref of index) {
