@@ -31,70 +31,65 @@
    ekran aynı. 390×844'te mercek grafiğin ALTINA indi: kapak 686 → 949
    (NVDA) / 1.009 (AMD, on seviye) piksel; çizimin dibi y=718, yani grafik
    yine ilk ekranda, seviyelerin mercekteki okuması katın hemen altında. */
-.top { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:16px 32px; min-width:0; padding:26px var(--cover-pad) 0; }
+/* Kimlik ve fiyatlar içerik genişliğinde aynı grupta. Eski 1fr
+   iki ucu ayırıyordu. Logo 72 → 56, simge 48 → 32, fiyat 48 → 34.
+   Ölçüleri tek tek esnetmeden dar alanda birlikte alt sıraya geçir. */
+.top { display:flex; flex-wrap:wrap; align-items:center; gap:14px 24px; min-width:0; padding:20px var(--cover-pad) 0; }
+.top > [data-kind] { align-self:center; }
 .cell { min-width:0; }
-.thesis { padding:16px var(--cover-pad) 0; }
+.thesis { margin:16px var(--cover-pad) 0; padding-top:14px; border-top:1px solid var(--line-soft); }
+.byline, .stamp { display:flex; flex-wrap:wrap; gap:4px 12px; align-items:center; }
+.byline { margin-bottom:7px; }
+.stamp { font-size:13px; color:var(--text-muted); line-height:1.4; }
+.stamp strong { font-weight:600; color:var(--text-body); }
 .visual { margin-top:20px; padding:20px var(--cover-pad) 22px; border-top:1px solid var(--line); }
 .root > :last-child:not(.visual) { padding-bottom:24px; }
 
 /* ---- 1. satır: kimlik + görüş ---- */
 .identity { display:flex; flex-wrap:wrap; align-items:center; gap:12px 22px; }
-.nameLink { display:flex; max-width:100%; min-width:0; align-items:center; gap:14px; color:inherit; }
-.nameText { display:flex; min-width:0; min-height:72px; flex-direction:column; justify-content:space-between; gap:4px; }
-/* Sembol sayfanın h1'i: 36–48 / 700. Tek satır — sembol kırılmaz. */
-.nameText h1 { display:block; font-size:clamp(36px, 3.4vw, 48px); line-height:.94; font-weight:700; letter-spacing:-.05em; white-space:nowrap; color:var(--text-strong); }
-.company { font-size:15px; font-weight:600; line-height:1.3; letter-spacing:-.01em; color:var(--text-body); text-wrap:balance; transition:color 180ms var(--ease-brand); }
+.nameLink { display:flex; max-width:100%; min-width:0; align-items:center; gap:12px; color:inherit; }
+.nameText { display:flex; min-width:0; flex-direction:column; justify-content:center; gap:4px; }
+/* Sembol sayfanın h1'i: 32 / 700. Tek satır — sembol kırılmaz. */
+.nameText h1 { display:block; font-size:32px; line-height:.94; font-weight:700; letter-spacing:-.05em; white-space:nowrap; color:var(--text-strong); }
+.company { font-size:14px; overflow-wrap:anywhere; font-weight:600; line-height:1.3; letter-spacing:-.01em; color:var(--text-body); text-wrap:balance; transition:color 180ms var(--ease-brand); }
 .go { display:inline-block; flex:none; width:.75em; height:.75em; margin-left:.3em; vertical-align:-.04em; color:var(--text-muted); transition:color 180ms var(--ease-brand), transform var(--mark) var(--ease-brand); }
 .nameLink:is(:hover, :focus-visible) .company { color:var(--primary-ink); }
 .nameLink:is(:hover, :focus-visible) .go { color:var(--primary); transform:translate(2px,-2px); }
 .nameLink:focus-visible { outline:2px solid var(--line-focus); outline-offset:4px; border-radius:12px; }
 .stance { display:flex; flex:none; flex-wrap:wrap; align-items:center; gap:8px 10px; }
-/* Hap kapağın üçüncü ölçeği (sembol, fiyat, görüş): 18/700. */
-.pill { display:inline-flex; align-items:center; padding:8px 16px; border-radius:999px; font-size:18px; font-weight:700; letter-spacing:.07em; line-height:1.1; }
+.pill { display:inline-flex; align-items:center; padding:5px 11px; border-radius:999px; font-size:14px; font-weight:700; letter-spacing:.04em; line-height:1.1; }
 
-/* ---- 1. satır: fiyat ----
-   EN BÜYÜK PUNTO EN ANLAMLI DEĞERE: fiyat 40/600'dü ve sembolden (44–48)
-   küçüktü; artık şirket sayfasının başlık fiyatıyla aynı ölçü (48/700,
-   −0,03em). Değişim ve plan rozeti tabanında. */
-.quote { display:flex; flex-direction:column; align-items:flex-end; justify-content:center; gap:6px; text-align:right; }
-.priceRow { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:flex-end; gap:4px 14px; }
-.price { font-size:clamp(40px, 3.4vw, 48px); line-height:1; font-weight:700; letter-spacing:-.03em; color:var(--text-strong); }
-.priceContext { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:6px 12px; }
+.quote, .reference { display:grid; grid-template-columns:minmax(0,1fr); gap:4px; padding-inline-start:24px; border-inline-start:1px solid var(--line); }
+.priceTime { display:flex; align-items:center; flex-wrap:wrap; gap:2px 8px; }
+.priceTime, .reference time, .caption { color:var(--text-muted); font-size:12px; font-weight:400; line-height:1.35; white-space:normal; }
+.priceTime span { font-weight:600; }
+.priceRow { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; }
+.price, .referencePrice { font-size:34px; line-height:1; font-weight:700; letter-spacing:-.03em; color:var(--text-strong); }
+.referencePrice { font-size:26px; color:var(--text-body); }
+.percent { display:flex; flex-direction:column; font-size:15px; font-weight:700; line-height:1.2; }
+.headline { max-width:92ch; font-size:16px; line-height:1.5; font-weight:600; letter-spacing:-.01em; color:var(--text-strong); text-wrap:pretty; overflow-wrap:anywhere; }
 
-/* ---- 2. satır: gerekçe | okuma ----
-   İki hücre de etiket + cümle; gerekçe kapağın ikinci sesi (19–21/600),
-   okuma gövde ölçüsünde (15). Okumanın tonu (bölgede yükseliş, stop altı
-   ve SAT düşüş, bekleyiş nötr) etiketin üstünde kısa bir şerit — gösterge
-   hücrelerindeki `.signal::before` ile aynı im (28×3). Çerçeveli kutu
-   kalktı: hücrenin kendisi kutu. */
-.label { display:block; font-size:13px; font-weight:600; line-height:1.3; color:var(--text-muted); }
-.headline { max-width:72ch; font-size:clamp(18px, 1.4vw, 21px); line-height:1.45; font-weight:600; letter-spacing:-.02em; color:var(--text-strong); text-wrap:pretty; }
-
-/* ---- Dar düzen: tek kolon ----
-   Hücreler okuma sırasıyla alt alta: kimlik + görüş, fiyat, gerekçe,
-   okuma, plan, yayın şeridi, göstergeler. Dikey çizgiler yataya döner. */
 @media (max-width:1023px) {
-  .root { --cover-pad:24px; }
+  .root { --cover-pad:20px; }
+  .top { gap:12px 16px; }
+  .quote, .reference { padding-inline-start:16px; }
+  .price { font-size:29px; }
 }
-@media (max-width:767px) {
-  .root { --cover-pad:18px; }
-  /* Fiyat kimliğin ALTINA, sola yaslı: 390'da sembol + hap bir satır,
-     fiyat ikinci satır. */
-  .top { grid-template-columns:minmax(0,1fr); padding-top:20px; gap:14px; }
-  /* Kimlik ve hap TEK satırda: sarınca hap adın altına düşüp bir kat daha
-     açıyordu (390, ölçüldü: 46 piksel). Ad daralır, hap daralmaz. */
-  .identity { flex-wrap:nowrap; justify-content:space-between; gap:12px; }
-  .nameLink { flex:1 1 auto; }
-  .quote { align-items:flex-start; text-align:left; }
-  .priceRow, .priceContext { justify-content:flex-start; }
-  .nameText { min-height:56px; }
-  .nameText h1 { font-size:34px; }
-  .company { font-size:15px; }
-  .pill { padding:7px 14px; font-size:17px; }
-  .price { font-size:40px; }
-  .headline { font-size:17px; }
-  .thesis { padding-top:14px; }
-  .visual { margin-top:16px; padding:16px var(--cover-pad) 18px; }
+@media (max-width:899px) {
+  .identity { flex-basis:100%; }
+  .quote { padding:0; border:0; }
+  .nameText h1 { font-size:28px; }
+}
+@media (max-width:639px) {
+  .root { --cover-pad:16px; }
+  .top { padding-top:16px; gap:12px; align-items:flex-start; }
+  .quote, .reference { flex:1 1 124px; }
+  .reference { padding-inline-start:12px; }
+  .priceRow { flex-direction:column; align-items:flex-start; gap:6px; }
+  .price, .referencePrice { font-size:clamp(21px,6vw,26px); }
+  .headline { font-size:15px; }
+  .thesis { margin-top:12px; padding-top:12px; }
+  .visual { margin-top:14px; padding:16px var(--cover-pad) 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .go { transition:color 180ms var(--ease-brand); }

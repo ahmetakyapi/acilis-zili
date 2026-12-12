@@ -24,33 +24,27 @@
      telefonda mercek 312 piksele uzuyor); merceğin dışına taşan satır 0,
      kesilen ad 0, yatay taşma 0. Çizim 1440'ta 1.114 → 914 piksel; 390'da
      188 → 316 (tam genişlik, boyu 260 → 220). */
-.chart { --lens-w:300px; --wedge-w:48px; --plot-h:340px; --lens-h:232px; --lens-tone:color-mix(in srgb, var(--text-strong) 5%, transparent); display:grid; grid-template-columns:minmax(0,1fr); gap:8px 0; min-width:0; margin:0; }
-.chart[data-lens] { grid-template-columns:minmax(0,1fr) var(--wedge-w) var(--lens-w); }
-.plot { position:relative; grid-column:1; grid-row:1; height:var(--plot-h); min-width:0; border-radius:10px; background:
-  linear-gradient(var(--line-soft),var(--line-soft)) 0 0 / 100% 1px no-repeat,
-  linear-gradient(var(--line-soft),var(--line-soft)) 0 100% / 100% 1px no-repeat; }
 
-/* ---- Seviyeler ---- */
-.level { position:absolute; left:0; right:0; height:0; border-top:1px dashed var(--line-strong); }
-.level[data-tone="target"] { border-top:1px solid var(--up); }
-.level[data-tone="sellLevel"] { border-top:1px solid var(--down); }
-.level[data-tone="stop"] { border-top:1.5px solid var(--down); }
-/* Bölge bir aralık, seviye değil: bant. Mavi sitenin etkileşim mavisi DEĞİL
-   burada "alan" tonu (`--primary-wash`); liste kartı rayı ve Tek Harita ile
-   aynı bant dili. */
-.band, .lensBand { position:absolute; left:0; right:0; border-block:1px solid color-mix(in srgb, var(--primary) 45%, transparent); background:var(--primary-wash); }
-/* Mercekte bant kenarsız: kenar çizgileri satırın yazısının ortasından
-   geçiyordu (tek fiyatlı bölgede 4 piksellik bant adı üstünü çizdi). */
-.lensBand { border-block:0; }
-/* Stopun altı: çizginin hemen altında 10 piksellik soluk düşüş şeridi.
-   İlk hâli stopdan çizimin dibine kadar yıkamaydı; yükselen bir hissede
-   (AAPL: altı ay önce 250, stop 344) geçmişin TAMAMI pembeye boyanıyor ve
-   grafik "her yer tehlike" diye okunuyordu (14 Kasım, kendi önizlemem).
-   Şerit yalnız çizginin hangi yanının "plan geçersiz" olduğunu söylüyor. */
-.void, .lensVoid { position:absolute; left:0; right:0; height:10px; background:linear-gradient(color-mix(in srgb, var(--down-wash) 90%, transparent), transparent); }
-/* Merceğe giren bant: kama ve mercekle aynı ton, tek yüzey gibi okunur. */
-.focus { position:absolute; left:0; right:0; background:var(--lens-tone); }
-
+/* Tek fiyat ekseni. Liste satırları fiyatın düşey konumuna bağlı değil.
+   Seçili düzey grafiğin ekseninde tam yerinde kalır. */
+.chart { container: price / inline-size; min-width: 0; margin: 0; }
+.layout { --axis: 70px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px 24px; }
+.layout[data-levels] { grid-template-columns: minmax(0, 1fr) clamp(320px, 28%, 390px); }
+.series { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.readings { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 14px; }
+.readPrice { display: grid; gap: 2px; color: var(--text-muted); font-size: var(--text-tiny); line-height: 1.3; }
+.readPrice b { color: var(--text-strong); font-size: 1.25rem; letter-spacing: -.02em; }
+.averages { display: flex; flex-wrap: wrap; gap: 3px; }
+.averages button { display: grid; gap: 3px; padding: 5px 10px; text-align: left; font-size: var(--text-tiny); line-height: 1.25; border-radius: var(--radius-sm); color: var(--text-muted); min-width: 84px; min-height: 44px; }
+.averages button > span { display: flex; align-items: center; gap: 5px; }
+.averages button > span::before { content: ""; width: 15px; border-top: 1.5px solid currentColor; }
+.averages [data-window="50"] > span::before { border-top-style: dashed; }
+.averages [data-window="200"] > span::before { border-top: 2px dotted; }
+.averages button b { font-size: var(--text-base); font-weight: 600; color: var(--text-body); }
+.averages button[aria-pressed="true"] { background: var(--primary-wash); color: var(--primary-ink); }
+.plot { position: relative; flex: 1; min-height: 310px; margin: 6px var(--axis) 0 4px; isolation: isolate; }
+.tick { display: flex; position: absolute; left: 0; right: 0; height: 1px; background: var(--line-soft); pointer-events: none; }
+.tick > span { position: absolute; left: 100%; width: var(--axis); padding-left: 9px; translate: 0 -50%; color: var(--text-muted); font-size: var(--text-tiny); text-align: right; overflow-wrap: anywhere; }
 /* ---- Çizgiler ---- */
 .svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
 .svg path { fill:none; stroke:var(--text-muted); stroke-width:1.25; stroke-linejoin:round; stroke-linecap:round; vector-effect:non-scaling-stroke; }
@@ -59,91 +53,109 @@
 .svg path[data-window="200"] { stroke-dasharray:1.5 3.5; stroke-width:1.75; }
 .dot { position:absolute; right:-5px; width:10px; height:10px; margin-top:-5px; border:2px solid var(--premium-surface, var(--surface-solid)); border-radius:999px; background:var(--text-strong); box-sizing:border-box; }
 
-/* ---- Kama ---- */
-.wedge { grid-column:2; grid-row:1; width:100%; height:var(--plot-h); overflow:visible; }
-.wedge polygon { fill:var(--lens-tone); }
-/* Büyütme anlamsızsa (< 2 kat, `ZOOM_NOTE_MIN`) bant tonu ve kama yüzeyi
-   çizilmez; yalnız bağlar kalır. */
-.chart:not([data-zoom]) :is(.focus, .wedge polygon, .wedge line[data-edge]) { display:none; }
-.wedge line { stroke:var(--line-strong); stroke-width:1; vector-effect:non-scaling-stroke; }
-.wedge line[data-edge] { stroke:var(--line); }
-.wedge line[data-tone="price"] { stroke:var(--text-strong); stroke-width:1.5; }
-.wedge line[data-tone="target"] { stroke:var(--up); }
-.wedge line:is([data-tone="stop"],[data-tone="sellLevel"]) { stroke:var(--down); }
-.wedge line[data-tone="entry"] { stroke:var(--primary); }
 
-/* ---- Mercek ---- */
-.lens { position:relative; grid-column:3; grid-row:1; height:var(--plot-h); min-width:0; margin:0; padding:0; list-style:none; border-radius:0 10px 10px 0; background:var(--lens-tone); }
-.row { position:absolute; left:0; right:0; top:var(--wide); display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:baseline; gap:12px; height:22px; margin-top:-11px; padding:0 14px 0 16px; line-height:22px; white-space:nowrap; }
-/* Kamadaki bağın merceğin içindeki ucu: satırın soluna 8 piksel. */
-.row::before { content:""; position:absolute; top:50%; left:0; width:8px; border-top:1px solid var(--line-strong); }
-.rowName { min-width:0; overflow:hidden; text-overflow:ellipsis; font-size:14px; font-weight:600; color:var(--text-muted); }
-.rowDistance { font-size:13px; font-weight:400; color:var(--text-muted); }
-.rowValue { min-width:0; font-size:15px; font-weight:700; text-align:right; color:var(--text-strong); }
-.row[data-tone="target"] > .rowName { color:var(--up); }
-.row[data-tone="target"]::before { border-color:var(--up); }
-.row:is([data-tone="stop"],[data-tone="sellLevel"]) > .rowName { color:var(--down); }
-.row:is([data-tone="stop"],[data-tone="sellLevel"])::before { border-color:var(--down); }
-.row[data-tone="entry"] > .rowName { color:var(--primary-ink); }
-.row[data-tone="entry"]::before { border-color:var(--primary); }
-/* Fiyat satırı dolu çip: merceğin tek "şimdi"si. Çipin yazısı sayfa zemininin
-   tonu (`--page-bg`, iki temada opak); `--surface-solid` koyu temada yarı
-   saydam beyaz ve çip beyaz üstüne beyaz basıyordu (14 Kasım). */
-.row[data-tone="price"] { left:8px; right:6px; height:26px; margin-top:-13px; padding:0 8px; border-radius:6px; background:var(--text-strong); line-height:26px; }
-.row[data-tone="price"]::before { left:-8px; border-top:1.5px solid var(--text-strong); }
-.row[data-tone="price"] > .rowName { color:color-mix(in srgb, var(--page-bg) 78%, transparent); }
-.row[data-tone="price"] > .rowValue { color:var(--page-bg); }
-.lensHead { grid-column:2 / 4; grid-row:2; display:flex; justify-content:flex-end; align-items:baseline; gap:8px; margin:0; padding-right:14px; font-size:13px; line-height:16px; color:var(--text-muted); }
-.lensHead > span { font-weight:600; }
-.lensHead > b { font-weight:600; color:var(--text-body); }
+.svg path[data-window] { opacity: 0; }
+.plot[data-show~="20"] path[data-window="20"],
+.plot[data-show~="50"] path[data-window="50"],
+.plot[data-show~="200"] path[data-window="200"] { opacity: 1; }
+.months { position: relative; margin: 0 var(--axis) 0 4px; height: 18px; color: var(--text-muted); font-size: var(--text-tiny); }
+.months > span { position: absolute; top: 0; translate: -50% 0; white-space: nowrap; }
+.caption { margin: 10px 0 0; padding-top: 10px; border-top: 1px solid var(--line-soft); font-size: var(--text-tiny); line-height: 1.4; color: var(--text-muted); }
 
-/* ---- Ay ekseni ve künye ---- */
-.months { position:relative; grid-column:1; grid-row:2; height:16px; font-size:13px; line-height:16px; color:var(--text-muted); }
-.months > span { position:absolute; top:0; padding-left:6px; border-left:1px solid var(--line-strong); white-space:nowrap; }
-.caption { grid-column:1 / -1; grid-row:3; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 16px; padding-top:10px; border-top:1px solid var(--line-soft); font-size:13px; line-height:1.4; color:var(--text-muted); }
-.legend { display:flex; flex-wrap:wrap; gap:2px 14px; color:var(--text-body); }
-.legend > span { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
-.legend > span::before { content:""; width:18px; border-top:1.25px solid var(--text-muted); }
-.legend > span[data-price]::before { border-top:2px solid var(--text-strong); }
-.legend > span[data-window="50"]::before { border-top-style:dashed; }
-.legend > span[data-window="200"]::before { border-top:2px dotted var(--text-muted); }
-.note { min-width:0; text-wrap:pretty; }
+.levels { min-width: 0; padding-left: 20px; border-left: 1px solid var(--line); align-self: start; }
+.head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-height: 36px; color: var(--text-muted); font-size: var(--text-tiny); }
+.head b { color: var(--text-strong); font-size: var(--text-read); }
+.list { margin: 0; padding: 0; list-style: none; }
+.list li { border-top: 1px solid var(--line-soft); }
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.32fr) auto;
+  width: 100%;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding-block: 6px;
+  text-align: left;
+  font-size: var(--text-base);
+  line-height: 1.3;
+  color: var(--text-body);
+  overflow-wrap: anywhere;
+}
+.rowName { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.rowName::before { flex-shrink: 0; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--text-muted); content: ""; }
+.rowValue { color: var(--text-strong); text-align: right; font-weight: 700; }
+.rowDistance { width: 78px; color: var(--text-muted); text-align: right; font-size: var(--text-tiny); }
+.row[data-active] .rowName { color: var(--primary-ink); }
+.row[data-active] .rowName::before { border-color: var(--primary); background: var(--primary); box-shadow: 0 0 0 3px var(--primary-wash); }
+.row[aria-pressed="true"] .rowValue { text-decoration: underline; text-decoration-color: var(--primary); text-underline-offset: 4px; }
+.layout button { cursor: pointer; }
+.layout button:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px; }
+@media (hover: hover) {
+  .averages button:hover { background-color: var(--primary-tint); }
+  .row:hover .rowValue { color: var(--primary-ink); }
+}
+.marker { --marker: var(--primary-ink); position: absolute; inset: 0; pointer-events: none; }
+.marker[data-tone="target"] { --marker: var(--up); }
+.marker:is([data-tone="stop"], [data-tone="sellLevel"]) { --marker: var(--down); }
+.band { position: absolute; inset-inline: 0; background: var(--primary-wash); border-block: 1px solid var(--primary); }
+.guide { position: absolute; inset-inline: 0; color: var(--marker); }
+.guide::before { content: ""; display: block; border-top: 1.5px dashed currentColor; }
+.guide > span { position: absolute; bottom: 3px; left: 0; max-width: 100%; padding: 2px 5px; border-radius: var(--radius-sm); font-size: var(--text-tiny); line-height: 1.25; background: var(--premium-surface); overflow-wrap: anywhere; }
+.guide[data-below] > span { bottom: auto; top: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .guide::before { transform-origin: right; animation: level-draw var(--mark) var(--ease-brand) backwards; }
+  .svg path[data-window] { transition: opacity var(--mark) var(--ease-brand); }
+}
+@keyframes level-draw { from { scale: 0 1; } }
 
 /* ---- Okuma katmanı (istemci) ---- */
 .scrub { position:absolute; inset:0; touch-action:pan-y; cursor:crosshair; }
 .scrub:focus-visible { outline:2px solid var(--line-focus); outline-offset:3px; }
 .scrubLine { position:absolute; top:0; bottom:0; width:0; border-left:1px solid var(--text-muted); pointer-events:none; }
 .scrubDot { position:absolute; width:8px; height:8px; margin:-4px 0 0 -4px; border-radius:999px; background:var(--text-strong); box-shadow:0 0 0 2px var(--premium-surface, var(--surface-solid)); pointer-events:none; }
-.scrubRead { position:absolute; top:6px; display:grid; gap:2px; padding:6px 9px; border:1px solid var(--line); border-radius:10px; background:var(--overlay-surface); font-size:13px; line-height:18px; color:var(--text-body); white-space:nowrap; pointer-events:none; }
-.scrubRead:empty { padding:0; border:0; }
-.average { display:flex; justify-content:space-between; gap:10px; }
-.scrubRead[data-side="end"] { right:6px; }
-.scrubRead[data-side="start"] { left:6px; }
-.scrubRead > b { padding-bottom:2px; font-size:16px; font-weight:700; color:var(--text-strong); }
 
+@container price (max-width: 855px) {
+  .layout[data-levels] { grid-template-columns: minmax(0, 1fr); }
+  .plot { min-height: 260px; }
+  .levels { padding-left: 0; border-left: 0; }
+  .row { min-height: 44px; }
+}
+@container price (max-width: 535px) {
+  .layout { --axis: 57px; }
+  .readings { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .readPrice { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px; }
+  .averages { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .averages button { padding-inline: 4px; min-width: 0; }
+  .averages button b { font-size: var(--text-small); overflow-wrap: anywhere; }
+  .tick > span { padding-left: 5px; font-size: 12px; }
+  .months > span:nth-child(even) { display: none; }
+  .plot { min-height: 210px; }
+  .row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) auto; gap: 4px; }
+  .rowDistance { width: 70px; }
+}
+@media (pointer: coarse) { .row { min-height: 44px; } }
+
+/* Önceki mercek ve telefon yerleşiminin karar kayıtları. */
+/* Bölge bir aralık, seviye değil: bant. Mavi sitenin etkileşim mavisi DEĞİL
+   burada "alan" tonu (`--primary-wash`); liste kartı rayı ve Tek Harita ile
+   aynı bant dili. */
+/* Mercekte bant kenarsız: kenar çizgileri satırın yazısının ortasından
+   geçiyordu (tek fiyatlı bölgede 4 piksellik bant adı üstünü çizdi). */
+/* Stopun altı: çizginin hemen altında 10 piksellik soluk düşüş şeridi.
+   İlk hâli stopdan çizimin dibine kadar yıkamaydı; yükselen bir hissede
+   (AAPL: altı ay önce 250, stop 344) geçmişin TAMAMI pembeye boyanıyor ve
+   grafik "her yer tehlike" diye okunuyordu (14 Kasım, kendi önizlemem).
+   Şerit yalnız çizginin hangi yanının "plan geçersiz" olduğunu söylüyor. */
+/* Merceğe giren bant: kama ve mercekle aynı ton, tek yüzey gibi okunur. */
+/* Büyütme anlamsızsa (< 2 kat, `ZOOM_NOTE_MIN`) bant tonu ve kama yüzeyi
+   çizilmez; yalnız bağlar kalır. */
+/* Fiyat satırı dolu çip: merceğin tek "şimdi"si. Çipin yazısı sayfa zemininin
+   tonu (`--page-bg`, iki temada opak); `--surface-solid` koyu temada yarı
+   saydam beyaz ve çip beyaz üstüne beyaz basıyordu (14 Kasım). */
 /* Orta genişlik: mercek daralır ama bölgenin dört haneli aralığı
    ("1.255,35–1.271,10", 118 piksel) adın yanına sığar. */
-@media (max-width:1023px) {
-  .chart { --lens-w:256px; --wedge-w:36px; }
-  .row { gap:10px; padding:0 10px 0 14px; }
-}
 /* Telefon: tek sütun — çizim, ay ekseni, merceğin başlığı, mercek, künye. */
-@media (max-width:767px) {
-  .chart { --plot-h:220px; }
-  .chart[data-lens] { grid-template-columns:minmax(0,1fr); }
-  .wedge { display:none; }
-  .months { grid-row:2; }
-  .lensHead { grid-column:1; grid-row:3; justify-content:space-between; margin-top:8px; padding:0 2px; }
-  .lens { grid-column:1; grid-row:4; height:var(--lens-h); border-radius:10px; }
-  .caption { grid-row:5; }
-  .row { top:var(--narrow); }
-  .row::before { display:none; }
-  .row[data-tone="price"] { left:6px; }
-  /* Grafikteki bant telefonda sağ kenarında bir çizgiyle de işaretli:
+/* Grafikteki bant telefonda sağ kenarında bir çizgiyle de işaretli:
      kama yok, merceğin neyi büyüttüğünü bu ton ve kenar söylüyor. */
-  .focus { border-right:3px solid var(--line-strong); }
-  .note { flex-basis:100%; }
-}
 /* 360'ta altı ay etiketi birbirine değiyordu (etiket 28 piksel). Dar
    ekranda iki ayda bir. Çizim artık tam genişlikte; yine de 360'ta ölç. */
-@media (max-width:479px) { .months > span:nth-child(even) { display:none; } }

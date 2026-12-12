@@ -908,6 +908,9 @@ const tr = {
      Görüş etiketleri (AL/TUT/SAT) `analysis` bloğundan okunuyor: aynı karar,
      aynı sözlük. Burada yalnızca bu ekranlara özgü olanlar var. */
   technical: {
+    atPublicationComment: "Yayın Anındaki Yorum",
+    sinceAnalysis: "Analizden Bu Yana",
+    zoneDistance: "Alım Bölgesine Uzaklık",
     eyebrow: "Günlük Teknik Görünüm",
     title: "Teknik Analiz",
     /* Tek satır: uzun hâli 1024px kapağın ikinci satırına iki kelime
@@ -2222,8 +2225,8 @@ const tr = {
     hintEarnings: "Bilanço Takvimi ve Beklentiler",
     hintCalendar: "Ekonomik Veri Takvimi",
     hintCompare: "Hisseleri Yan Yana Oku",
-    hintScreening: "Bir Hisseyi Kurallarla Sına",
-    hintScreener: "Temel Ölçülerle Süz ve Sırala",
+    hintScreening: "Hisseyi Kurallarla Sına",
+    hintScreener: "Temel Verilerle Süz",
     hintTechnical: "Günlük Görüş, Destek ve Direnç",
     hintGuide: "Kavram Anlatan Yazılar",
     hintStories: "Piyasada Yaşananların Uzun Anlatımı",
@@ -5112,6 +5115,8 @@ const tr = {
      plan atlası ve detay sayfasındaki senaryo rayı. Cümle şablonları
      `lib/technical-visuals.ts` → `atlasSentence`. */
   technicalVisuals: {
+    chartLevelAction: "Grafikte Göster",
+    chartDaily: "Günlük Kapanış",
     previousStocks: "Önceki Hisseler",
     nextStocks: "Sonraki Hisseler",
     filteredPlans: "{n} Hisse Planı Gösteriliyor",

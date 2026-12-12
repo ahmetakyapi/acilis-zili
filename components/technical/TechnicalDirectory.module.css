@@ -51,23 +51,11 @@
    ayracı ve bir satırda birden fazlası yasak (tasarım kuralı). Renk yalnızca
    sayı sıfırdan büyükken — "0 bölgede" yeşil yazılırsa olmayan bir fırsatı
    varmış gibi gösterir. */
-.headStats { display:flex; align-items:stretch; margin:16px 0 0; padding-top:14px; border-top:1px solid var(--line-soft); }
-
-.headStats > div { display:flex; min-width:0; flex-direction:column-reverse; justify-content:flex-end; gap:3px; padding-inline:20px; border-left:1px solid var(--line-soft); }
-
-.headStats > div:first-child { padding-left:0; border-left:0; }
-
-.headStats dt { font-size:13px; line-height:1.3; font-weight:600; color:var(--text-muted); }
 
 /* 10 Kasım: künye başlık kartına çıktı ve ölçü oldu. Sayı display ölçüsünde
    (700, −0,03em — ortak ölçüler); etiket altında 12/600. Kural aynı: renk
    yalnız sayı sıfırdan büyükken. Telefonda eski tek satırlık künye
    (aşağıda, 767): orada üç ölçü kartı 70 piksel uzatırdı. */
-.headStats dd { margin:0; font-size:28px; line-height:1; font-weight:700; letter-spacing:-.03em; color:var(--text-strong); }
-
-.headStats [data-tone="up"] dd { color:var(--up); }
-
-.headStats [data-tone="down"] dd { color:var(--down); }
 
 @media (min-width:1100px) {
   .boardHeading { flex-direction:row; align-items:center; gap:24px; }
@@ -144,9 +132,7 @@
   .boardToolbar { position:static; display:contents; }
   .filterBar { position:sticky; top:var(--app-bar-h); z-index:15; margin-block:-8px; padding-block:8px; background:var(--page-bg); }
   .filter label { min-height:40px; padding:8px; gap:5px; }
-  .headStats { flex-wrap:wrap; align-items:baseline; row-gap:4px; margin-top:12px; padding-top:10px; }
-  .headStats > div { flex-direction:row; align-items:baseline; gap:6px; padding-inline:10px; border-left-color:var(--line); }
-  .headStats dd { font-size:15px; line-height:1.2; font-weight:600; letter-spacing:-.02em; }
+
 }
 
 /* DOKUNMATİKTE BÖLME 44 PİKSEL — parmak hedefinin alt sınırı; 40 bir
@@ -604,11 +590,9 @@
 
 /* Pano künyesinin şeridi (liste başlık kartı; gerekçe teknik-analiz/page.tsx).
    Şerit üç sayının üstünde, sayıların kendi üst çizgisi kalkıyor. */
-.headGauge { display:grid; gap:10px; margin-top:16px; padding-top:14px; border-top:1px solid var(--line-soft); }
+
 /* `.headGaugeLabel` kuralları 2 Aralık 2026'da silindi: başlık şeridi tek
    satıra indi (TechnicalPulse.module.css → "KOMPAKT KAPAK"). */
-
-.headGauge + .headStats { margin-top:12px; padding-top:0; border-top:0; }
 
 /* PLANA GÖRE FİYAT, OKUNUR (1 Aralık 2026; gerekçe page.tsx). Başlık 13 →
    14/700, payda 12 → 13/600; şerit 8 → 12 (dilim kulvarın tam boyunda,
@@ -616,49 +600,20 @@
    kendi diliminin rengi (10 × 10, uçları şeridinki gibi yuvarlak): renk
    burada sayıyı boyamıyor, şeridin anahtarı oluyor; sayıyı boyama kuralı
    (yalnız sıfırdan büyükken) aynen sürüyor. */
-.headLane { --lane-h:12px; --bar-h:12px; }
-
-.headLane > i { border:0 solid var(--premium-surface); border-inline-width:1px; }
-
-.headStats > div { gap:5px; }
-
-.headStats dt { display:flex; align-items:center; gap:7px; font-size:14px; }
-
-.headGauge + .headStats dt::before { content:""; width:10px; height:10px; flex:none; border-radius:999px; background:var(--line-soft); box-shadow:inset 0 0 0 1px var(--line); }
-
-.headGauge + .headStats [data-key="up"] dt::before { background:var(--up); box-shadow:none; }
-
-.headGauge + .headStats [data-key="near"] dt::before { background:var(--bar-soft); box-shadow:none; }
-
-.headGauge + .headStats [data-key="down"] dt::before { background:var(--down); box-shadow:none; }
-
-.headStats dd { font-size:32px; }
 
 /* Geniş ekranda bölümler arası bir kademe ferah: dağılım kolonu 48'lik
    logolarla uzadı, fark sol kolonun dibinde boş bant olmasın (ölçüm
    TechnicalPulse.module.css → "ÖLÇÜM (1 Aralık 2026)"). */
-@media (min-width: 768px) {
-  .headGauge { gap:12px; margin-top:22px; padding-top:20px; }
-  .headGauge + .headStats { margin-top:16px; }
-}
 
 /* 768–1199: sol kolon 346–560 piksel ve dört ölçü yan yana etiketlerini iki
    satıra kırıyordu ("%1'den / Yakın"). İkiye iki ızgara: etiket tek satır,
    sayılar sütun sütun hizalı. */
-@media (min-width: 768px) and (max-width: 1199px) {
-  .headGauge + .headStats { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); row-gap:14px; }
-  .headGauge + .headStats > div:nth-child(odd) { padding-left:0; border-left:0; }
-  .headGauge + .headStats dt { white-space:nowrap; }
-}
 
 @media (max-width: 767px) {
-  .headStats dt { font-size:13px; gap:5px; }
-  .headGauge + .headStats dt::before { width:8px; height:8px; }
+
   /* Dört ölçü 320 piksele sığmıyor ve sarılan ikinci satır kıl çizgiyle
      başlıyordu ("| Stop Altında"): telefonda da ikiye iki, çizgisiz. */
-  .headGauge + .headStats { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); row-gap:6px; }
-  .headGauge + .headStats > div { justify-content:flex-start; padding-left:0; border-left:0; }
-  .headStats dd { font-size:16px; }
+
 }
 
 .boardTitle { color:var(--text-strong); }
@@ -757,45 +712,14 @@
    Kap (`.planBlock`) kendi enini sorar: < 520'de ölçüler ikiye iki, < 360'ta
    şerit kendi satırına iner (telefon). Hairline artık kabın üstünde, bir kez.
    Ölçüm TechnicalPulse.module.css → "ÖLÇÜM (2 Aralık 2026)". */
-.planBlock { container:plan-block / inline-size; display:grid; gap:12px; margin-top:16px; padding-top:16px; border-top:1px solid var(--line-soft); }
 
-.planBlock > .headGauge { display:grid; grid-template-columns:max-content minmax(48px,1fr) max-content; align-items:center; gap:6px 14px; margin:0; padding:0; border:0; }
-
-.headGaugeTitle { grid-row:1; grid-column:1; color:var(--text-strong); font-size:15px; font-weight:700; line-height:1.3; white-space:nowrap; }
-
-.planBlock .headLane { grid-row:1; grid-column:2; --lane-h:10px; --bar-h:10px; }
-
-.headGaugeCount { grid-row:1; grid-column:3; color:var(--text-muted); font-size:14px; font-weight:600; line-height:1.3; white-space:nowrap; }
-
-.planBlock > .headStats { display:grid; grid-template-columns:repeat(4, max-content); justify-content:space-between; gap:8px 16px; margin:0; padding:0; border:0; }
-
-.planBlock > .headStats > div { flex-direction:row; align-items:baseline; justify-content:flex-start; gap:7px; padding:0; border:0; }
-
-.planBlock > .headStats > div::before { content:""; order:0; align-self:center; width:9px; height:9px; flex:none; border-radius:999px; background:var(--line-soft); box-shadow:inset 0 0 0 1px var(--line); }
-
-.planBlock > .headStats > [data-key="up"]::before { background:var(--up); box-shadow:none; }
-
-.planBlock > .headStats > [data-key="near"]::before { background:var(--bar-soft); box-shadow:none; }
-
-.planBlock > .headStats > [data-key="down"]::before { background:var(--down); box-shadow:none; }
-
-.planBlock > .headStats dd { order:1; font-size:22px; line-height:1; }
-
-.planBlock > .headStats dt { order:2; display:block; font-size:14px; white-space:nowrap; }
-
-.planBlock > .headStats dt::before { display:none; }
-
-@container plan-block (max-width:519px) {
-  .planBlock > .headStats { grid-template-columns:repeat(2, minmax(0, max-content)); justify-content:start; column-gap:28px; }
-}
-
-@container plan-block (max-width:359px) {
-  .planBlock .headLane { grid-row:2; grid-column:1 / -1; }
-  .planBlock > .headStats { grid-template-columns:repeat(2, minmax(0, 1fr)); column-gap:12px; }
-  .planBlock > .headStats dd { font-size:18px; }
-  .planBlock > .headStats dt { font-size:13px; }
-}
-
-@media (max-width:767px) {
-  .planBlock { gap:10px; margin-top:14px; padding-top:12px; }
+/* Künye, filtrelerin satır genişliğini çalmadan başlığın altına iner.
+   SAT açıklaması yalnız ilgili filtre seçildiğinde gerekli. */
+.boardToolbar .boardHeading { flex-direction:column; align-items:flex-start; gap:5px; }
+.boardToolbar .boardTitle { font-size:clamp(24px,2.15vw,30px); }
+.boardToolbar .boardStamp { margin:0; }
+.board:not(:has(input[value="sell"]:checked)) .boardNote { display:none; }
+@media (min-width:768px) {
+  .boardToolbar .boardHeading { flex:1 1 280px; }
+  .boardToolbar .filterBar { flex:none; }
 }

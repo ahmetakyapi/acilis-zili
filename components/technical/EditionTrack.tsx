@@ -1,9 +1,11 @@
 import type { Dictionary, Locale } from "@/lib/i18n";
-import { todayEt } from "@/lib/market-hours";
+import { getHolidays } from "@/lib/data";
+import { getMarketStatus, todayEt } from "@/lib/market-hours";
 import { formatInZone, secondaryZone, zoneTag } from "@/lib/session-clock";
 import {
   SLOT_RANK,
   TECHNICAL_SLOTS,
+  currentSlot as scheduledSlot,
   editionClock,
   isTechnicalSlot,
   slotInstant,
@@ -49,7 +51,7 @@ type TrackNode = {
  * aynı günde kalan ve sıradaki olmayan nöbet (yarım gün, geciken rutin)
  * içi boş ve soluk: iddia yok.
  */
-export function EditionTrack({
+export async function EditionTrack({
   edition,
   next,
   variant,
@@ -68,7 +70,13 @@ export function EditionTrack({
   const day = edition.sessionDate;
   const currentSlot: TechnicalSlot = isTechnicalSlot(edition.slot) ? edition.slot : "premarket";
   const nextDay = next ? todayEt(next.at) : null;
-  const nodes: TrackNode[] = TECHNICAL_SLOTS.map((slot) => {
+  /* Sayfanın zaten okuduğu takvim (React cache). Yarım günde kapanış
+     sonrasına düşen saati planlanmış bir yayın gibi göstermemek için
+     nextEdition ile aynı koşul. Kayıtlı yayın daima korunur. */
+  const holidays = await getHolidays();
+  const nodes: TrackNode[] = TECHNICAL_SLOTS.filter((slot) =>
+    slot === currentSlot || scheduledSlot(getMarketStatus(slotInstant(day, slot), holidays)) === slot,
+  ).map((slot) => {
     const rank = SLOT_RANK[slot] - SLOT_RANK[currentSlot];
     const state: NodeState =
       rank < 0 ? "past" : rank === 0 ? "current" : next && nextDay === day && next.slot === slot ? "next" : "idle";
@@ -81,6 +89,53 @@ export function EditionTrack({
     node.state === "current" ? (variant === "latest" ? copy.latest : copy.current) : node.state === "next" ? copy.next : null;
   const alt = secondaryZone(locale);
   const altTag = zoneTag(locale).secondary;
+
+  if (variant === "latest") {
+    const featured = nodes.filter((node) => node.state === "current" || node.state === "next");
+    const remaining = nodes.filter((node) => node.state === "past" || node.state === "idle");
+    const halfDay = holidays.some((holiday) => holiday.date === day && holiday.earlyCloseEt);
+    return (
+      <section className={styles.schedule} aria-label={copy.label}>
+        <div className={styles.meta}>
+          <time dateTime={day}>{formatEtDateLong(day, locale)}</time>
+          {halfDay && <span>{t.market.earlyClose}</span>}
+          {next && (
+            <span className={styles.countdown}>
+              <NextEditionIn atIso={next.at.toISOString()} template={copy.nextIn} units={t.sessionBell.units} />
+            </span>
+          )}
+        </div>
+        <ol className={styles.pair}>
+          {featured.map((node) => (
+            <li key={node.key} data-state={node.state} aria-current={node.state === "current" ? "step" : undefined}>
+              <div className={styles.state}>
+                <i aria-hidden />
+                {tag(node)}
+                {node.otherDay && <time dateTime={node.otherDay} title={formatEtDateLong(node.otherDay, locale)}>{formatEtDateCompact(node.otherDay, locale)}</time>}
+              </div>
+              <time className={styles.clock} dateTime={node.at.toISOString()}>
+                <strong className="numeral">{editionClock(node.at, locale)}</strong>
+                <span className="numeral">{formatInZone(node.at, alt)} {altTag}</span>
+              </time>
+              <span className={styles.period}>{slotLabel(node.slot, t)}</span>
+            </li>
+          ))}
+        </ol>
+        {remaining.length > 0 && (
+          <ol className={styles.other} aria-label={copy.label}>
+            {remaining.map((node) => (
+              <li key={node.key} data-state={node.state}>
+                <i aria-hidden />
+                <span>{slotLabel(node.slot, t)}</span>
+                <time className="numeral" dateTime={node.at.toISOString()}>{editionClock(node.at, locale)}</time>
+                <span className="numeral">{formatInZone(node.at, alt)} {altTag}</span>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+    );
+  }
 
   return (
     <div className={styles.track} data-variant={variant}>
@@ -112,13 +167,8 @@ export function EditionTrack({
               <span className={styles.dot} aria-hidden />
               <span className={styles.time}>{editionClock(node.at, locale)}</span>
               <span className={styles.slot}>{slotLabel(node.slot, t)}</span>
-              {node.otherDay ? (
-                <span className={styles.alt} data-date>{formatEtDateCompact(node.otherDay, locale)}</span>
-              ) : (
-                <span className={styles.alt}>
-                  {formatInZone(node.at, alt)} {altTag}
-                </span>
-              )}
+              {node.otherDay && <span className={styles.alt} data-date>{formatEtDateCompact(node.otherDay, locale)}</span>}
+              <span className={styles.alt}>{formatInZone(node.at, alt)} {altTag}</span>
               {label && <span className={styles.tag}>{label}</span>}
             </li>
           );

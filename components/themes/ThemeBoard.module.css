@@ -456,3 +456,58 @@
    - Hareket: kapakta 2 `bar-fill` (oran çubuğu, 700 ms), başlığın kendi
      yükselişi; opaklığı 0'dan başlayan 0; hareketi azaltanda çalışan 0.
    -------------------------------------------------------------------------- */
+
+/* Dizinde başlık, medyan ve yayılım önde. Uzun adları kesmek yerine
+   ikinci satıra geçir. Rakamlar yalnız ortak seansı olan temalarda.
+   Çok küçük değişimi 4 piksele büyütmek sıfırdaki çentiği aşıyordu. */
+.board .bar { min-width:0; }
+.coverage { flex:none; color:var(--text-muted); font-size:var(--text-tiny); line-height:1.35; font-weight:600; }
+.hero { container:theme-hero / inline-size; padding:18px 20px 15px; }
+.heroTop { flex-wrap:wrap; gap:5px 9px; }
+.heroTop .coverage { margin-left:auto; }
+.heroTop .arrow { margin-left:0; }
+.hero .heroName { margin-top:10px; overflow:visible; white-space:normal; text-wrap:balance; overflow-wrap:anywhere; font-size:clamp(21px,5cqi,26px); }
+.hero .heroFigureRow { align-items:center; margin:9px 0 13px; gap:6px 10px; }
+.hero .heroFigure { font-size:clamp(30px,7.5cqi,42px); }
+.hero .tally { gap:12px; padding:0; }
+.hero .mosaic { margin:15px 0 12px; gap:5px; }
+.hero .heroFoot { padding-top:11px; gap:6px 10px; }
+.hero .featured { gap:7px; }
+.hero .featuredPct { font-size:var(--text-read); }
+/* Sekiz logo tek satıra zorlanmaz. Geniş karoda yüzdenin kendi
+   yüzeyi kalır. Dar karoda şirketin işareti ve ısı rengi korunur. */
+.hero .mosaic[data-size="l"] {
+  display:grid; flex:none; grid-template-columns:repeat(auto-fit, minmax(86px,1fr)); align-items:stretch;
+}
+.hero .mosaic[data-size="l"] .tile { min-width:0; min-height:68px; height:auto; gap:4px; }
+.hero .mosaic[data-size="l"] .tilePct { font-size:var(--text-tiny); padding-inline:4px; }
+@container theme-hero (max-width:450px) {
+  .hero .mosaic, .hero .mosaic[data-size="l"] { grid-template-columns:repeat(auto-fit,minmax(38px,1fr)); }
+  .hero .mosaic[data-size="l"] .tile { height:46px; min-height:0; }
+  .hero .mosaic[data-size="l"] .tilePct { display:none; }
+  .hero .mosaic[data-size="l"] .tileLogo.tileLogo { width:29px; height:29px; }
+}
+@container theme-hero (max-width:300px) {
+  .heroTop { gap:4px 7px; }
+  .heroTop .coverage { order:1; margin-left:0; }
+  .heroTop .arrow { margin-left:auto; }
+  .hero .heroFigure { font-size:28px; }
+  .hero .tally { gap:8px; }
+}
+.grid .card { gap:10px; padding:14px 16px; }
+.cardHead:not([data-ranked]) { grid-template-columns:minmax(0,1fr) auto; }
+.card .cardName {
+  display:block; white-space:normal; overflow:visible; overflow-wrap:anywhere;
+  font-size:clamp(16px,1.3vw,18px); line-height:1.3; text-wrap:balance;
+}
+.card .heat { height:8px; }
+.card .cardFoot { gap:12px; }
+@media(max-width:639px) {
+  .board .hero { padding:15px 14px 12px; }
+  .grid .card { padding:12px; }
+  .card .cardHead { column-gap:8px; }
+  .card .cardFigure { font-size:18px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .hero:active, .card:active { transform:none; }
+}

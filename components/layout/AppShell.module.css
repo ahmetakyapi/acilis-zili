@@ -64,3 +64,54 @@
     scale: 0.88;
   }
 }
+
+/* Tek etkin sekme. Açılan menüdeki ton sayfa işaretinden bağımsız.
+   İşaretin genişliği değişmez, ölçülen konumlar eskiyle aynı kalır. */
+.masthead:global(.premium-masthead) {
+  background:linear-gradient(180deg, var(--overlay-surface), color-mix(in srgb,var(--primary) 2%,var(--overlay-surface)));
+  border-color:var(--line); box-shadow:0 3px 16px color-mix(in srgb,var(--text-strong) 3%,transparent);
+}
+.masthead :global(.masthead-link) { isolation:isolate; }
+.masthead :global(.masthead-link)::before {
+  content:""; position:absolute; inset:11px 1px; z-index:-1; border-radius:11px;
+  background:var(--surface-sunken); opacity:0; pointer-events:none;
+}
+.masthead :global(.masthead-link)::after { display:none; }
+.masthead :global(.masthead-link):is([aria-current],[data-open],:has(:global(.masthead-mark)))::before {
+  opacity:1; background:var(--primary-wash);
+}
+.masthead :global(.masthead-link) :global(.masthead-mark) {
+  bottom:5px; height:3px; border-radius:3px; background:var(--primary);
+}
+.masthead :global(.masthead-link) > span:first-child { translate:none; }
+.masthead :global(.masthead-link) > svg { translate:none; }
+.masthead :global(.masthead-theme) {
+  width:44px; height:44px; display:none; flex:none; place-items:center;
+  color:var(--text-body); border-radius:12px;
+}
+.masthead :global(.masthead-theme):focus-visible { outline:2px solid var(--line-focus); }
+.masthead :global(.masthead-search) { border-radius:13px; background:var(--surface-sunken); border-color:var(--line-soft); }
+.masthead :global(.masthead-search) :global(.masthead-kbd) { border-radius:6px; background:var(--overlay-surface); }
+@media (min-width:420px) and (max-width:1023px), (min-width:1440px) {
+  .masthead :global(.masthead-theme) { display:inline-grid; }
+}
+/* Dar masaüstü ve klasik kaydırma çubuğu için 7 sekmede
+   28 piksel pay. İşaret ile buton aynı kenar değişkenini kullanır. */
+@media (min-width:1280px) and (max-width:1320px) {
+  .masthead { --masthead-tab-px:0.625rem; }
+}
+@media (min-width:1280px) {
+  .masthead :global(.masthead-search) :global(.masthead-search-icon) { background:none; }
+}
+@media (hover:hover) {
+  .masthead :global(.masthead-theme):hover { color:var(--primary-ink); background:var(--primary-tint); }
+  .masthead :global(.masthead-link):hover::before { opacity:1; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .masthead :global(.masthead-link)::before { transition:opacity 160ms var(--ease-brand); }
+  .masthead :global(.masthead-theme) svg { animation:theme-arrive 320ms var(--ease-brand); }
+}
+@keyframes theme-arrive { from { transform:rotate(-32deg) scale(.78); } }
+@media (forced-colors:active) {
+  .masthead :global(.masthead-link)[aria-current]::before { outline:2px solid Highlight; }
+}

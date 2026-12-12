@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { buildPriceChart, buildPriceLens, CHART_SESSIONS, LENS_PAD, lensLabelSlots } from "../components/technical/price-chart";
+import { buildPriceChart, buildPriceLens, CHART_SESSIONS, LENS_PAD, lensLabelSlots, priceTicks, toggleChartLevel } from "../components/technical/price-chart";
 import type { Bar } from "../lib/providers/types";
 import type { Level } from "../lib/technical";
 
@@ -135,4 +135,43 @@ test("mercek satırları pay içinde kalır ve ayrılır", () => {
   assert.ok(slots.every((slot) => slot >= LENS_PAD - 1e-9 && slot <= 1 - LENS_PAD + 1e-9));
   for (let i = 1; i < 3; i++) assert.ok(slots[i]! - slots[i - 1]! >= 0.1 - 1e-9);
   assert.deepEqual(lensLabelSlots([], 0.1), []);
+});
+
+test("tek eksende sıkışan on seviye için yalnız seçilen referans etkin", () => {
+  const bars = series(254, (i) => i < 175 ? 900 : 900 - (i - 175) * 3.5);
+  const levels = Array.from({ length: 10 }, (_, i): Level => ({ kind: "support", price: 612 + i * .01 }));
+  const model = buildPriceChart(bars, 615.28, levels, true)!;
+  const markers = model.levels;
+  assert.equal(markers.length, 10);
+  assert.ok(markers[0].y - markers[9].y < .001);
+  let active = toggleChartLevel(null, "a");
+  assert.equal(active, "a");
+  active = toggleChartLevel(active, "b");
+  assert.equal(active, "b");
+  assert.equal(toggleChartLevel(active, "b"), null);
+  assert.ok(model.domain.max >= 900);
+  assert.equal(model.closes.at(-1), 615.28);
+});
+
+test("fiyat işaretleri verinin ölçeğinde, ayrık ve okunur kalır", () => {
+  for (const domain of [{ min: 581.1, max: 933.32 }, { min: .011, max: .012 }, { min: 98, max: 104 }]) {
+    const ticks = priceTicks(domain);
+    assert.ok(ticks.length >= 2 && ticks.length <= 6);
+    assert.equal(new Set(ticks.map((tick) => tick.value.toFixed(tick.digits))).size, ticks.length);
+    ticks.forEach(({ y, value }, i) => {
+      assert.ok(y >= 0 && y <= 1);
+      assert.ok(Math.abs(domain.max - y * (domain.max - domain.min) - value) < 1e-9);
+      if (i > 0) assert.ok(ticks[i - 1].y - y >= .19);
+    });
+  }
+  assert.deepEqual(priceTicks({ min: 50, max: 50 }), []);
+});
+
+test("geçersiz fiyat son kapanışı kotasyon olarak etiketlemez, ters bant çizilmez", () => {
+  const bars = series(50, () => 42);
+  const model = buildPriceChart(bars, Number.NaN, [{ kind: "entry", price: 41, high: 39 }], false)!;
+  assert.equal(model.priceY, null);
+  assert.equal(model.closes.at(-1), 42);
+  assert.equal(model.levels.length, 0);
+  assert.equal(model.offScale, 0);
 });

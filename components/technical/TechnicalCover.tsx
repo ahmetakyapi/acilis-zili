@@ -6,10 +6,12 @@ import { RollingFigure } from "@/components/ui/RollingFigure";
 import { VerdictPill } from "@/components/ui/VerdictPill";
 import { verdictLabel, verdictOf, type VerdictKey } from "@/lib/analysis";
 import type { Dictionary, Locale } from "@/lib/i18n";
-import { planPosition, stanceChangeLabel } from "@/lib/technical";
-import { technicalHeadingParts } from "@/lib/seo-titles";
+import { editionClock, planPosition, stanceChangeLabel } from "@/lib/technical";
+import { pctChange } from "@/lib/period-returns";
+import { displayZone, zoneDateKey } from "@/lib/session-clock";
+import { shortCompanyName, technicalHeadingParts } from "@/lib/seo-titles";
 import type { TechnicalAnalysisRow } from "@/lib/schema";
-import { cn, directionOf, directionText, formatPercent, formatPrice, tieFigures } from "@/lib/utils";
+import { cn, directionOf, directionText, formatEtDateCompact, formatEtDateMedium, formatPercent, formatPrice, tieFigures } from "@/lib/utils";
 import type { Bar } from "@/lib/providers/types";
 import { LevelScale } from "./LevelScale";
 import { openRangeOf } from "./OpenRange";
@@ -18,6 +20,29 @@ import { changeToneClass, planPositionLabel } from "./card-text";
 import styles from "./TechnicalDetail.module.css";
 import parts from "./TechnicalParts.module.css";
 import cover from "./TechnicalCover.module.css";
+
+/* Yayın anı, fiyatın alındığı an ve çizelgedeki yayın nöbeti farklı
+   olabilir. Tarih ve saati aynı dilimden oku, gece yarısında bir önceki
+   ABD gününü Türkiye saatiyle yan yana getirme. */
+function Stamp({ at, locale, year = false }: { at: Date; locale: Locale; year?: boolean }) {
+  if (!Number.isFinite(at.getTime())) return null;
+  const day = zoneDateKey(at, displayZone(locale));
+  const date = year ? formatEtDateMedium(day, locale) : formatEtDateCompact(day, locale);
+  return <time dateTime={at.toISOString()}>{date} · {editionClock(at, locale)}</time>;
+}
+
+export function PublicationStamp({ row, locale, t }: {
+  row: TechnicalAnalysisRow;
+  locale: Locale;
+  t: Dictionary;
+}) {
+  return (
+    <p className={cover.stamp}>
+      <strong>{t.technical.atPublicationComment}</strong>
+      <Stamp at={row.publishedAt} locale={locale} year />
+    </p>
+  );
+}
 
 /**
  * Detay sayfasının kapağı — `app/(app)/teknik-analiz/[symbol]/page.tsx`ten taşındı
@@ -74,6 +99,7 @@ export function TechnicalCover({
   changePct,
   priceLabel,
   priceBadge,
+  tradedAt,
   bars = null,
   locale,
   t,
@@ -87,12 +113,18 @@ export function TechnicalCover({
   changePct: number | null;
   priceLabel: string;
   priceBadge: string | null;
+  tradedAt: Date | null;
   /** Günlük barlar (1Y). Yoksa/bayatsa null: grafik basılmaz, ölçek kalır. */
   bars?: readonly Bar[] | null;
   locale: Locale;
   t: Dictionary;
 }) {
   const meta: Record<string, { logoUrl?: string | null }> = { [symbol]: { logoUrl } };
+  const companyName = shortCompanyName(company);
+  const snapshotAt = new Date(row.snapshot.asOf);
+  const analysisPrice = row.snapshot.price;
+  const since = tradedAt && tradedAt > snapshotAt && price !== null && analysisPrice !== null &&
+    Math.abs(analysisPrice - price) >= 0.005 ? pctChange(analysisPrice, price) : null;
   const verdict = verdictOf(row.stance);
   const change = stanceChangeLabel(verdict, previousStance, t);
   const hasEnglish = row.copy.en !== null && row.copy.en !== undefined;
@@ -118,7 +150,7 @@ export function TechnicalCover({
 
   return (
     <header className={cover.root} data-verdict={verdict}>
-      {/* ---- 1. kat: kimlik + görüş | fiyat ---- */}
+      {/* ---- 1. kat: kimlik ve iki ayrı ana ait fiyatlar ---- */}
       <div className={cover.top}>
         {/* KİMLİK BLOĞU HİSSE SAYFASINA GİDİYOR.
             Logo ile ad sayfanın en büyük öğesiydi ve hiçbir yere
@@ -130,13 +162,13 @@ export function TechnicalCover({
             bağlantının DIŞINDA: onlar şirketin kimliği değil yayının
             damgası — ekran okuyucuya bağlantının adı olarak okunmaları da
             yanlış olurdu. */}
-        {/* GÖRÜŞ ADIN SAĞINDA, AYNI SATIRDA. Rozet bir dönem künyenin
+        {/* ÖNCEKİ DÜZENDE GÖRÜŞ ADIN SAĞINDAYDI. Rozet bir dönem künyenin
             altında kendi satırındaydı; telefonda kapak logo, ad, iki
             künye satırı, rozet, başlık cümlesi diye altı kat üst üste
             biniyordu ve okuyucunun ilk sorusu ("bu hissede ne
             görünüyor") dördüncü katta cevaplanıyordu. Ad ile görüş
-            artık aynı satırı paylaşıyor: sol uçta kimlik, sağ uçta
-            tek kelime. */}
+            aynı satırı paylaşıyordu. Bugün görüşün zamanını ayırt etmek
+            için rozet yayın saatiyle birlikte, yorumun başında. */}
         <div className={cn(cover.cell, cover.identity)}>
           <Link href={`/hisse/${symbol}`} className={cover.nameLink} data-morph-stage>
             {/* Teknik kartından gelindiyse logo kartın yerinden buraya uçuyor.
@@ -145,10 +177,10 @@ export function TechnicalCover({
                 satır (44 puntoluk sembol + ad) 75 piksel tutuyordu ve logo
                 ortada küçük bir kare gibi kalıyor, sembol yukarı, ad aşağı
                 kayıyordu; ok sembolün sağ üstünde ayrı bir işaret gibi
-                duruyordu. Logo artık bloğun boyunda (72, `2xl`) ve sembol ile
-                ad onun üst ve alt kenarına oturuyor; ok adın sonunda. */}
+                duruyordu. O dönemde logo 72 piksele çıktı. Sembol 32'ye
+                inince iki satırı yeniden 56 piksel karşılıyor. */}
             <MorphTarget morphKey={`logo:${symbol}`}>
-              <LogoTile symbol={symbol} logoUrl={meta[symbol]?.logoUrl} size="2xl" />
+              <LogoTile symbol={symbol} logoUrl={meta[symbol]?.logoUrl} size="xl" />
             </MorphTarget>
             <div className={cover.nameText}>
               <h1><span className="sr-only">{technicalHeadingParts(company, symbol, locale)[0]}</span>{symbol}<span className="sr-only">{technicalHeadingParts(company, symbol, locale)[1]}</span></h1>
@@ -161,7 +193,7 @@ export function TechnicalCover({
                   YAYIN bilgisi kalıyor; liste kartı da sembol ile adı ayrı
                   satırda basıyor, kapak onunla aynı dile geldi. */}
               <p className={cover.company}>
-                {company ?? symbol}
+                {companyName && companyName.toUpperCase() !== symbol ? companyName : t.technical.title}
                 {/* Dokunmatikte `:hover` yok: bağlantı olduğunu söyleyen tek
                     şey bu ok. 8 Kasım: sembolün yanından adın sonuna indi
                     (yukarıdaki kayıt); ölçüsü yine `em`, adın puntosuyla. */}
@@ -169,18 +201,11 @@ export function TechnicalCover({
               </p>
             </div>
           </Link>
-          <div className={cover.stance}>
-            {/* Etiket yalnızca ekran okuyucuya: gerekçe `.stancePill` yorumunda. */}
-            <span className="sr-only">{t.technical.stanceLabel}</span>
-            <VerdictPill verdict={verdict} label={verdictLabel(verdict, t)} size="custom" className={cover.pill} />
-            {change && <span className={cn(parts.change, changeToneClass(verdict))}>{change}</span>}
-          </div>
         </div>
 
         <div className={cn(cover.cell, cover.quote)}>
           <div className={styles.priceHead}>
-            <span className={styles.priceLabel}>{priceLabel}</span>
-            {priceBadge && <span className={styles.delayBadge}>{priceBadge}</span>}
+            <span className={styles.priceLabel}>{tradedAt && !priceBadge ? t.market.lastPrice : priceLabel}</span>
           </div>
           <div className={cover.priceRow}>
             {/* Kapağın display sayısı yuvarlanarak oturuyor (`RollingFigure`:
@@ -192,35 +217,51 @@ export function TechnicalCover({
               <span className={cn(cover.price, "numeral text-muted")}>{formatPrice(price, locale, { currency: true })}</span>
             )}
             {changePct !== null && (
-              <span className={cn("numeral text-lead font-semibold", directionText(directionOf(changePct)))}>
+              <span className={cn(cover.percent, "numeral", directionText(directionOf(changePct)))}>
+                <span className={cover.caption}>{t.compare.dayChange}</span>
                 {formatPercent(changePct, locale)}
               </span>
             )}
           </div>
-          {/* Analiz anındaki fiyat ancak FARKLIYSA yazılıyor: aynı sayının
-              iki etiketle yan yana durması bilgi değil. */}
-          {(position || (row.snapshot.price !== null && price !== null && Math.abs(row.snapshot.price - price) >= 0.005)) && (
-            <div className={cover.priceContext}>
-              {position && (
-                <span className={parts.plan} data-kind={position.kind}>
-                  {planPositionLabel(position, locale, t)}
-                </span>
-              )}
-              {row.snapshot.price !== null && price !== null && Math.abs(row.snapshot.price - price) >= 0.005 && (
-                <span className={styles.priceNote}>
-                  {t.technical.atAnalysis}: {formatPrice(row.snapshot.price, locale, { currency: true })}
-                </span>
-              )}
-            </div>
-          )}
+          <div className={cover.priceTime}>
+            <Stamp at={tradedAt ?? snapshotAt} locale={locale} />
+            {priceBadge && <span>{priceBadge}</span>}
+          </div>
         </div>
+        {/* Aynı fiyat iki kez yazılmaz. İkinci yüzde dünkü kapanışa
+            değil, açıkça etiketlenmiş olan analiz fiyatına bağlı. */}
+        {since !== null && (
+          <div className={cn(cover.cell, cover.reference)}>
+            <span className={styles.priceLabel}>{t.technical.atAnalysis}</span>
+            <div className={cover.priceRow}>
+              <strong className={cn(cover.referencePrice, "numeral")}>{formatPrice(analysisPrice, locale, { currency: true })}</strong>
+              <span className={cn(cover.percent, "numeral", directionText(directionOf(since)))}>
+                <span className={cover.caption}>{t.technical.sinceAnalysis}</span>
+                {formatPercent(since, locale)}
+              </span>
+            </div>
+            <Stamp at={snapshotAt} locale={locale} />
+          </div>
+        )}
+        {position && (
+          <span className={parts.plan} data-kind={position.kind}>
+            {planPositionLabel(position, locale, t)}
+          </span>
+        )}
       </div>
 
-      {/* ---- 2. kat: görüşün gerekçesi (tek cümle) ---- */}
+      {/* Görüşün tarihi ile son işlemin zamanı farklı olabilir. Hap
+          görüşle birlikte kalır, son fiyatın yönü gibi okunmaz. */}
       <div className={cover.thesis}>
-        {/* Etiket yalnız ekran okuyucuya (14 Kasım): cümle kimliğin hemen
-            altında, görüş hapının yanında başlıyor; "Görüşün Gerekçesi"
-            künyesi görünür hâlde yedinci küçük başlıktı. */}
+        <div className={cover.byline}>
+          <div className={cover.stance}>
+            {/* Etiket yalnızca ekran okuyucuya: gerekçe `.stancePill` yorumunda. */}
+            <span className="sr-only">{t.technical.stanceLabel}</span>
+            <VerdictPill verdict={verdict} label={verdictLabel(verdict, t)} size="custom" className={cover.pill} />
+            {change && <span className={cn(parts.change, changeToneClass(verdict))}>{change}</span>}
+          </div>
+          <PublicationStamp row={row} locale={locale} t={t} />
+        </div>
         <span className="sr-only">{t.technical.thesisLabel}</span>
         <p className={cover.headline} lang={copyLang}>{tieFigures(copy.headline)}</p>
         {locale === "en" && !hasEnglish && (

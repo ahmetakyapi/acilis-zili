@@ -18,7 +18,7 @@ import { LevelList } from "@/components/technical/LevelList";
 import { PlanPanel } from "@/components/technical/PlanPanel";
 import { ScenarioRail } from "@/components/technical/ScenarioRail";
 import { SignalStrip } from "@/components/technical/SignalStrip";
-import { TechnicalCover } from "@/components/technical/TechnicalCover";
+import { PublicationStamp, TechnicalCover } from "@/components/technical/TechnicalCover";
 import { STANCE_GUIDE_SLUG, StanceGuide } from "@/components/technical/StanceGuide";
 import styles from "@/components/technical/TechnicalDetail.module.css";
 import sections from "@/components/technical/TechnicalSections.module.css";
@@ -40,7 +40,7 @@ import {
   technicalHref,
 } from "@/lib/technical";
 import { getTechnicalBoard, getTechnicalDetail } from "@/lib/technical-data";
-import { isSessionTrade } from "@/lib/market-hours";
+import { sessionPrice } from "@/lib/market-cap";
 import { datedPrice, feedNotice } from "@/components/stock/quote-session";
 import {
   cn,
@@ -201,21 +201,24 @@ export default async function TechnicalDetailPage(props: PageProps<"/teknik-anal
   const hasEnglish = row.copy.en !== null && row.copy.en !== undefined;
   const copy = locale === "en" ? (row.copy.en ?? row.copy.tr) : row.copy.tr;
   const copyLang = locale === "en" && !hasEnglish ? "tr" : locale;
-  const quote = quotes.ok ? sessionQuote(quotes.data[symbol] ?? null, status) : null;
+  /* Gecikmeli akıştaki işlem bazen fotoğraftan da eski. Böyle bir
+     fiyatı yayından SONRAKİ hareket gibi gösterme. Güncel kotasyon yoksa
+     fotoğrafın tarihi ve fiyatı birlikte kalır, günlük yüzde taşınmaz. */
+  const candidate = quotes.ok ? quotes.data[symbol] : null;
+  const snapshotAt = Date.parse(row.snapshot.asOf);
+  const quote = quotes.ok && candidate?.symbol === symbol &&
+    sessionPrice(candidate, status, quotes.stale) !== null &&
+    candidate.tradedAt && (!Number.isFinite(snapshotAt) || candidate.tradedAt.getTime() >= snapshotAt)
+    ? candidate : null;
   const price = quote?.price ?? row.snapshot.price;
-  const changePct = quote ? quote.changePct : row.snapshot.changePct;
+  const changePct = status.overnightOpen ? null : quote?.changePct ?? null;
   /* ETİKET TEK YERDE: kapak ve harita aynı adı kullanıyor. Kotasyon yoksa
      fiyat fotoğraftan geliyor ve adı "Analiz Anında"; seans dışında "Son
      Fiyat"; yalnızca açık seansta taze kotasyon "15 Dakika Gecikmeli"
      (eski adıyla "Şu An"; gerekçe `livePriceLabel`de). */
   /* "Şu An" burada da SEMBOL BAŞINA kanıtlanıyor; gerekçesi liste
      sayfasında yazılı. */
-  const live =
-    quote !== null &&
-    status.session === "regular" &&
-    quotes.ok &&
-    !quotes.stale &&
-    isSessionTrade(quote.tradedAt, status);
+  const live = quote !== null && status.session === "regular";
   /* GÜNCEL FİYAT + GECİKME ROZETİ (24 Eylül). Etiket "15 Dakika Gecikmeli"
      idi: okuyucu sayının NE olduğunu değil yalnızca ne kadar geç olduğunu
      okuyordu. Artık ad "Güncel Fiyat", gecikme yanında bir rozet — aynı
@@ -305,6 +308,7 @@ export default async function TechnicalDetailPage(props: PageProps<"/teknik-anal
         changePct={changePct}
         priceLabel={priceLabel}
         priceBadge={priceBadge}
+        tradedAt={quote?.tradedAt ?? null}
         bars={bars}
         locale={locale}
         t={t}
@@ -398,6 +402,7 @@ export default async function TechnicalDetailPage(props: PageProps<"/teknik-anal
         <div id="technical-reading" className={grid.right} data-balance="reading">
           <section className={sections.block}>
             <h2 className={sections.sectionTitle}>{t.technical.summary}</h2>
+            <PublicationStamp row={row} locale={locale} t={t} />
             {/* DEĞERLENDİRME TEK BLOK DEĞİL. Rutin metni tek paragraf olarak
                 yazıyor ve telefonda sonuç on üç satırlık kesintisiz bir
                 duvardı (ölçüldü, 390): okuyucu nerede kaldığını kaybediyor.

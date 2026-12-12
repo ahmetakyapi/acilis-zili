@@ -45,7 +45,8 @@ export type ChangelogNavLabels = {
 /** Panelin genişliği rem cinsinden — MastheadMore.module.css `.panel` ile aynı sayı
     (29 Kasım: 64 → 70; araç rayı sütunların soluna geçti, gerekçe dosya başında.
     1 Aralık 2026: 70 → 76; kırpılan ipuçları sığsın diye, beşinci tur). */
-const PANEL_REM = 76;
+// Yatay araçlar ve dört başlık 62rem içinde. Konum ve CSS aynı ölçüyü alır.
+const PANEL_REM = 62;
 /** Panelin pencere kenarına en az uzaklığı, rem. */
 const EDGE_REM = 1;
 /** Araçlar bandının altındaki sütunlar, sırayla (MORE_GROUPS'tan "tools" dışı). */
@@ -183,7 +184,7 @@ export function MastheadNav({
      genişlik pencereye iner (CSS `min()`). Hesap açılış anında ve pencere
      boyu değişince, efektte değil. `origin`: ölçek girişinin merkezi
      düğmenin hizası — panel düğmeden "açılıyor". */
-  const [place, setPlace] = useState<{ left: number; origin: number } | null>(null);
+  const [place, setPlace] = useState<{ left: number; origin: number; width: number } | null>(null);
   const measurePlace = useCallback(() => {
     const more = moreRef.current;
     if (!more) return;
@@ -194,8 +195,8 @@ export function MastheadNav({
     const edge = EDGE_REM * rem;
     const frame = navRef.current?.parentElement?.getBoundingClientRect();
     const right = Math.min(viewport - edge, frame ? frame.right : viewport - edge);
-    const left = Math.max(edge, Math.min(box.left - edge, right - width));
-    setPlace({ left: left - box.left, origin: box.left + box.width / 2 - left });
+    const left = Math.max(edge, Math.min(box.left + (box.width - width) / 2, right - width));
+    setPlace({ width, left: left - box.left, origin: box.left + box.width / 2 - left });
   }, []);
   const openPanel = () => {
     measurePlace();
@@ -254,22 +255,28 @@ export function MastheadNav({
     };
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
+    /* Kaydırma çubuğunun payını düşen clientWidth hem yerleşimi
+       hem panel enini belirler. Şeritte bir bağlantı taşınınca
+       butonun yeni konumunu, React yerleştirdikten sonra oku. */
+    const frame = requestAnimationFrame(measurePlace);
     window.addEventListener("resize", measurePlace);
     return () => {
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
+      cancelAnimationFrame(frame);
       window.removeEventListener("resize", measurePlace);
     };
-  }, [open, close, measurePlace]);
+  }, [open, close, measurePlace, hidden]);
 
   const rowLinks = () => [...(panelRef.current?.querySelectorAll<HTMLAnchorElement>("a") ?? [])];
 
   function onButtonKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
-    if (event.key === "ArrowDown") {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       openPanel();
       /* Panel bir sonraki karede DOM'da. */
-      requestAnimationFrame(() => rowLinks()[0]?.focus());
+      const fromEnd = event.key === "ArrowUp";
+      requestAnimationFrame(() => rowLinks().at(fromEnd ? -1 : 0)?.focus());
     } else if (event.key === "Escape" && open) {
       event.preventDefault();
       close(true);
@@ -283,7 +290,22 @@ export function MastheadNav({
       event.preventDefault();
       links[(next + links.length) % links.length]?.focus();
     };
-    if (event.key === "ArrowDown") move(index + 1);
+    // Yatay oklar komşu grupta aynı satıra, araçlarda komşu araca.
+    // Dar yerleşimdeki eksik satır, o grubun son bağlantısında sonlanır.
+    if (index >= 0 && (event.key === "ArrowRight" || event.key === "ArrowLeft")) {
+      const step = event.key === "ArrowRight" ? 1 : -1;
+      const group = links[index].closest<HTMLElement>("[data-group]");
+      if (!group) {
+        const tools = links.filter(link => !link.closest("[data-group]"));
+        move((index + tools.length + step) % tools.length);
+      } else {
+        const columns = [...panelRef.current!.querySelectorAll<HTMLElement>("[data-group]")];
+        const column = columns[(columns.indexOf(group) + step + columns.length) % columns.length];
+        const row = [...group.querySelectorAll("a")].indexOf(links[index]);
+        const choices = column.querySelectorAll("a");
+        move(links.indexOf(choices[Math.min(row, choices.length - 1)]));
+      }
+    } else if (event.key === "ArrowDown") move(index + 1);
     else if (event.key === "ArrowUp") move(index - 1);
     else if (event.key === "Home") move(0);
     else if (event.key === "End") move(links.length - 1);
@@ -397,7 +419,7 @@ export function MastheadNav({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -4, scale: 0.97, transition: exitOf(0.16) }}
               transition={{ duration: 0.16, ease: EASE_BRAND_POINTS }}
-              style={{ left: place?.left ?? 0, transformOrigin: `${place?.origin ?? 0}px 0` }}
+              style={{ width: place?.width ?? `${PANEL_REM}rem`, left: place?.left ?? 0, transformOrigin: `${place?.origin ?? 0}px 0` }}
               onKeyDown={onPanelKeyDown}
               className={cn(
                 "masthead-dropdown absolute outline-none top-[calc(100%+0.5rem)] z-40 rounded-2xl border border-line bg-overlay-surface shadow-(--shadow-floating)",
@@ -413,45 +435,19 @@ export function MastheadNav({
                    hairline'ın altında aynı yüzeyde; kart sütunların boyuna
                    gerilir (ölü bant yok). DOM ve klavye sırası aynı. */
                 const tools = rows.filter((row) => row.group === "tools");
-                const [lead, ...rest] = tools;
                 const toolIcon = (href: string) => NAV_ITEMS.find((item) => item.href === href)?.icon;
-                const LeadIcon = lead ? toolIcon(lead.href) : undefined;
                 return (
                   <div className={styles.layout}>
-                    {lead && (
+                    {tools.length > 0 && (
                       <section aria-label={groups.tools} className={styles.rail}>
                         <h3 className="sr-only">{groups.tools}</h3>
-                        <ul className={styles.railList} data-count={tools.length}>
-                          <li className={styles.leadItem}>
-                            <Link
-                              href={withLocale(lead.href, locale)}
-                              prefetch={false}
-                              aria-current={activeRow?.href === lead.href ? "page" : undefined}
-                              onClick={() => setOpenedAt(null)}
-                              className={styles.lead}
-                            >
-                              {LeadIcon && (
-                                <span className={styles.leadIcon} aria-hidden>
-                                  <LeadIcon size={22} weight="fill" />
-                                </span>
-                              )}
-                              {/* İz: aynı ikonun büyük, soluk çizgisi kartın sağ altında
+                        {/* İz: aynı ikonun büyük, soluk çizgisi kartın sağ altında
                                   (1 Aralık 2026, beşinci tur). Kart sütunların boyuna
                                   gerildiğinde açılan alanı karonun kendi biçimi dolduruyor;
                                   yeni veri ya da metin yok. */}
-                              {LeadIcon && (
-                                <span className={styles.leadTrace} aria-hidden>
-                                  <LeadIcon size={112} weight="thin" />
-                                </span>
-                              )}
-                              <span className={styles.leadText}>
-                                <span className={styles.leadName}>{lead.label}</span>
-                                <span className={styles.leadHint}>{lead.hint}</span>
-                              </span>
-                              <ArrowUpRight className={cn("masthead-row-arrow", styles.leadArrow)} size={15} aria-hidden />
-                            </Link>
-                          </li>
-                          {rest.map((row) => {
+                        {/* Eşit ağırlıktaki araçlarda tek bir promosyon simgesi gerekmez. */}
+                        <ul className={styles.railList} data-count={tools.length}>
+                          {tools.map((row) => {
                             const Icon = toolIcon(row.href);
                             const current = activeRow?.href === row.href;
                             return (
@@ -465,13 +461,14 @@ export function MastheadNav({
                                 >
                                   {Icon && (
                                     <span className={styles.toolIcon} aria-hidden>
-                                      <Icon size={17} weight="duotone" />
+                                      <Icon size={21} weight="duotone" />
                                     </span>
                                   )}
                                   <span className="min-w-0 flex-1">
                                     <span className={cn(styles.name, current && styles.nameCurrent)}>{row.label}</span>
                                     <span className={styles.hint}>{row.hint}</span>
                                   </span>
+                                  <ArrowUpRight size={15} aria-hidden className={styles.toolArrow} />
                                 </Link>
                               </li>
                             );
@@ -511,6 +508,7 @@ export function MastheadNav({
                                       prefetch={false}
                                       aria-current={current ? "page" : undefined}
                                       onClick={() => setOpenedAt(null)}
+                                      title={row.hint}
                                       className={cn("masthead-row relative", styles.row)}
                                     >
                                       {/* Karosuz simge (1 Aralık; gerekçe dosya başında). */}
@@ -536,7 +534,7 @@ export function MastheadNav({
                                           <ChangelogBadge latest={changelog.latest} label={changelog.badge} variant="pill" />
                                         )}
                                       </span>
-                                      <span className={styles.hint}>{row.hint}</span>
+                                      <span className="sr-only">{row.hint}</span>
                                       </span>
                                     </Link>
                                   </li>

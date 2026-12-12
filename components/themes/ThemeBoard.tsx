@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { ArrowDown, ArrowUp, ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { LogoTile, Panel, PanelHeader, Skeleton } from "@/components/ui/primitives";
-import { themeDek, themeTitle } from "@/content/themes";
+import { themeTitle } from "@/content/themes";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import type { ThemeBoard as ThemeBoardData, ThemeCard } from "@/lib/theme-board";
 import { boardAxis, heatOf } from "@/lib/theme-view";
@@ -163,11 +163,11 @@ export function ThemeBoard({
   locale: Locale;
   t: Dictionary;
 }) {
-  const inScale = (card: ThemeCard) => basis !== null && card.basis === basis && card.median !== null;
+  const inScale = (card: ThemeCard) => basis !== null && card.basis === basis && card.median !== null && Number.isFinite(card.median);
   const sorted = basis
     ? [...board.cards].sort((a, b) => {
         if (inScale(a) !== inScale(b)) return inScale(a) ? -1 : 1;
-        return (b.median ?? 0) - (a.median ?? 0);
+        return inScale(a) ? b.median! - a.median! : 0;
       })
     : board.cards;
   /* Eksen ortak seans kümesi varken (yedekte `basis` yok: sayısız pano). */
@@ -178,16 +178,22 @@ export function ThemeBoard({
 
   /* Sıra numarası sıralı listedeki yer; kahramanlar ızgaradan çıkınca da
      01 ve son sıra numarasını taşır. */
-  const ranked: Entry[] = sorted.map((card, index) => ({ card, rank: index + 1 }));
-  const heroIdx = basis === null ? [0, 1] : comparable >= 2 ? [0, comparable - 1] : [];
+  /* Seans dışı üye veya yedek veri sıralamaya girmez. Aynı medyan
+     aynı sırayı alır. İki uç eşitse güçlü ve zayıf ayrımı da yok. */
+  const ordered = comparable >= 2 && sorted[0].median !== sorted[comparable - 1].median;
+  const ranked: Entry[] = sorted.map((card) => ({
+    card,
+    rank: ordered && inScale(card) ? sorted.findIndex((other) => other.median === card.median) + 1 : 0,
+  }));
+  const heroIdx = ordered ? [0, comparable - 1] : [];
   const rest = ranked.filter((_, i) => !heroIdx.includes(i));
   const ctx: CardCtx = { axis, inScale, locale, t };
 
   return (
     <Panel className={styles.panel}>
       <PanelHeader
-        title={pre ? t.themes.rankTitlePre : closed ? t.themes.rankTitleClose : t.themes.rankTitle}
-        meta={t.themes.rankMeta}
+        title={!ordered ? t.themes.eyebrow : pre ? t.themes.rankTitlePre : closed ? t.themes.rankTitleClose : t.themes.rankTitle}
+        meta={comparable > 0 ? t.themes.rankMeta : undefined}
       />
       <div
         className={styles.board}
@@ -195,8 +201,8 @@ export function ThemeBoard({
       >
         {heroIdx.length === 2 && (
           <div className={styles.heroes}>
-            <HeroCard ctx={ctx} entry={ranked[heroIdx[0]]} role="lead" placeholder={basis === null} />
-            <HeroCard ctx={ctx} entry={ranked[heroIdx[1]]} role="lag" placeholder={basis === null} />
+            <HeroCard ctx={ctx} entry={ranked[heroIdx[0]]} role="lead" />
+            <HeroCard ctx={ctx} entry={ranked[heroIdx[1]]} role="lag" />
           </div>
         )}
         <ol className={styles.grid}>
@@ -212,7 +218,7 @@ export function ThemeBoard({
         </ol>
       </div>
       {/* Künye panelin İÇİNDE, hairline ile (ekran düzeni 6): iki çizimin okuması. */}
-      <p className={styles.legend}>
+      {comparable > 0 && <p className={styles.legend}>
         <span><i className={styles.keyBar} aria-hidden />{t.themes.benchMedian}</span>
         <span>
           <i className={styles.keyHeat} aria-hidden>
@@ -223,7 +229,7 @@ export function ThemeBoard({
           {t.themes.boardKeyHeat}
         </span>
         <span className={styles.legendNote}>{t.themes.boardNote}</span>
-      </p>
+      </p>}
     </Panel>
   );
 }
@@ -243,7 +249,7 @@ function readCard(card: ThemeCard, { axis, inScale, locale }: CardCtx) {
      yükseliş); seansı tutmayan üye sonda, nötr. */
   const points: Point[] = live ? [...card.points].sort((a, b) => a.change - b.change) : [];
   const missing = live ? card.members.length - points.length : 0;
-  const length = median === null || median === 0 ? 0 : Math.max(Math.abs(median) * axis!.unit, 0.4);
+  const length = median === null || median === 0 ? 0 : Math.abs(median) * axis!.unit;
   const logoOf = (symbol: string) => card.members.find((member) => member.symbol === symbol)?.logoUrl ?? null;
   const pct = (value: number) => formatPercent(value, locale);
   return { live, median, points, missing, length, logoOf, pct };
@@ -308,7 +314,7 @@ function Counts({ card, live, t }: { card: ThemeCard; live: boolean; t: Dictiona
   );
 }
 
-function HeroCard({ ctx, entry, role, placeholder }: { ctx: CardCtx; entry: Entry; role: "lead" | "lag"; placeholder: boolean }) {
+function HeroCard({ ctx, entry, role }: { ctx: CardCtx; entry: Entry; role: "lead" | "lag" }) {
   const { card, rank } = entry;
   const { locale, t } = ctx;
   const { live, median, points, length, logoOf, pct } = readCard(card, ctx);
@@ -338,15 +344,15 @@ function HeroCard({ ctx, entry, role, placeholder }: { ctx: CardCtx; entry: Entr
     >
       <span className={styles.heroTop}>
         <span className={cn("numeral", styles.rank)}>{String(rank).padStart(2, "0")}</span>
-        {placeholder ? (
-          <Skeleton className={styles.kickerGhost} />
-        ) : (
-          <span className={styles.kicker}>{role === "lead" ? t.themes.heroLead : t.themes.heroLag}</span>
-        )}
+        <span className={styles.kicker}>{role === "lead" ? t.themes.heroLead : t.themes.heroLag}</span>
+        <span className={styles.coverage}>
+          {points.length < card.members.length
+            ? t.themes.coverage.replace("{count}", String(points.length)).replace("{total}", String(card.members.length))
+            : t.themes.companies.replace("{count}", String(card.members.length))}
+        </span>
         <ArrowUpRight weight="bold" size={18} className={styles.arrow} aria-hidden />
       </span>
       <b className={styles.heroName}>{themeTitle(card.theme, locale)}</b>
-      <span className={styles.heroDek}>{themeDek(card.theme, locale)}</span>
       <span className={styles.heroFigureRow}>
         <Figure median={median} pct={pct} className={styles.heroFigure} />
         <Counts card={card} live={live} t={t} />
@@ -372,18 +378,16 @@ function HeroCard({ ctx, entry, role, placeholder }: { ctx: CardCtx; entry: Entr
               );
             })}
       </span>
-      <span className={styles.heroFoot}>
-        <span className={styles.label}>{role === "lead" ? t.themes.best : t.themes.worst}</span>
-        {featured ? (
+      {featured && (
+        <span className={styles.heroFoot}>
+          <span className={styles.label}>{role === "lead" ? t.themes.best : t.themes.worst}</span>
           <span className={styles.featured}>
             <LogoTile symbol={featured.symbol} logoUrl={logoOf(featured.symbol)} size="md" card />
             <span className={cn("numeral", styles.featuredSymbol)}>{featured.symbol}</span>
             <b className={cn("numeral", styles.featuredPct, directionText(directionOf(featured.change)))}>{pct(featured.change)}</b>
           </span>
-        ) : (
-          <span className={cn("numeral", styles.featuredPct, "text-muted")}>{NO_VALUE}</span>
-        )}
-      </span>
+        </span>
+      )}
     </Link>
   );
 }
@@ -392,6 +396,12 @@ function GridCard({ ctx, entry, index, wide }: { ctx: CardCtx; entry: Entry; ind
   const { card, rank } = entry;
   const { locale, t } = ctx;
   const { live, median, points, missing, length, pct } = readCard(card, ctx);
+  /* Logo dizisi ısı satırındaki şirketlerle aynı sırada. Seansı
+     doğrulanamayanlar sonda, karşılaştırma yoksa editoryal sıra kalır. */
+  const order = new Map(points.map((point, i) => [point.symbol, i]));
+  const members = live ? [...card.members].sort((a, b) =>
+    (order.get(a.symbol) ?? points.length) - (order.get(b.symbol) ?? points.length),
+  ) : card.members;
 
   return (
     <li className={styles.cell} data-wide={wide || undefined}>
@@ -402,13 +412,14 @@ function GridCard({ ctx, entry, index, wide }: { ctx: CardCtx; entry: Entry; ind
         data-draw
         style={{ "--i": index } as CSSProperties}
       >
-        <span className={styles.cardHead}>
-          <span className={cn("numeral", styles.rank)}>{String(rank).padStart(2, "0")}</span>
+        <span className={styles.cardHead} data-ranked={rank > 0 || undefined}>
+          {rank > 0 && <span className={cn("numeral", styles.rank)}>{String(rank).padStart(2, "0")}</span>}
           <b className={styles.cardName}>{themeTitle(card.theme, locale)}</b>
-          <Figure median={median} pct={pct} className={styles.cardFigure} />
+          {live ? <Figure median={median} pct={pct} className={styles.cardFigure} />
+            : <ArrowUpRight size={17} weight="bold" className={styles.arrow} aria-hidden />}
         </span>
-        <AxisBar median={median} length={length} />
-        <span className={styles.heat} role="img" aria-label={spreadLabel(card, live, t)}>
+        {live && <AxisBar median={median} length={length} />}
+        {live && <span className={styles.heat} role="img" aria-label={spreadLabel(card, live, t)}>
           {points.length === 0 ? (
             <i className={styles.heatLane} />
           ) : (
@@ -431,7 +442,7 @@ function GridCard({ ctx, entry, index, wide }: { ctx: CardCtx; entry: Entry; ind
               ))}
             </>
           )}
-        </span>
+        </span>}
         <span className={styles.cardFoot}>
           {/* SIĞAN KADAR LOGO (1 Aralık 2026, sahibinin sözü: "alan varsa
               logolar böyle kesilmesin ve bir tık daha büyük olsun"). Sunucu
@@ -448,7 +459,7 @@ function GridCard({ ctx, entry, index, wide }: { ctx: CardCtx; entry: Entry; ind
                 ? Array.from({ length: GHOST_LOGOS }, (_, i) => (
                     <Skeleton key={i} className={cn(styles.logo, i === GHOST_LOGOS - 1 && styles.logoLast)} />
                   ))
-                : card.members.map((member, i) => (
+                : members.map((member, i) => (
                     <LogoTile
                       key={member.symbol}
                       symbol={member.symbol}
@@ -465,7 +476,9 @@ function GridCard({ ctx, entry, index, wide }: { ctx: CardCtx; entry: Entry; ind
               ))}
             </span>
           </span>
-          <Counts card={card} live={live} t={t} />
+          {live ? <Counts card={card} live t={t} /> : card.count !== null && (
+            <span className={styles.coverage}>{t.themes.companies.replace("{count}", String(card.count))}</span>
+          )}
         </span>
       </Link>
     </li>

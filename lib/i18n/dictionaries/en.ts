@@ -80,7 +80,7 @@ const en: typeof tr = {
     settings: "Settings",
     search: "Search",
     searchPlaceholder: "Search stocks: symbol or company name",
-    searchTrigger: "Search Symbol or Event",
+    searchTrigger: "Symbol or Event",
     searchPopular: "Popular",
     searchRecent: "Recent Searches",
     searchWritings: "Writing",
@@ -668,6 +668,9 @@ const en: typeof tr = {
   },
 
   technical: {
+    atPublicationComment: "Commentary at Publication",
+    sinceAnalysis: "Since Analysis",
+    zoneDistance: "Distance to Entry Zone",
     eyebrow: "Daily Technical Outlook",
     title: "Technical Analysis",
     description: "Trend, support and resistance, entry zones and stops.",
@@ -1741,8 +1744,8 @@ const en: typeof tr = {
     hintEarnings: "Earnings Calendar and Estimates",
     hintCalendar: "Economic Data Calendar",
     hintCompare: "Read Stocks Side by Side",
-    hintScreening: "Test a Stock Against the Rules",
-    hintScreener: "Filter and Sort by Fundamentals",
+    hintScreening: "Check Stock Criteria",
+    hintScreener: "Filter by Fundamentals",
     hintTechnical: "Daily Stance, Support and Resistance",
     hintGuide: "Market Concepts Explained",
     hintStories: "Long Reads on What Happened",
@@ -4469,6 +4472,8 @@ const en: typeof tr = {
   stockEntry: stockEntryEn,
   /* Teknik analiz görselleri (25 Ekim) — Türkçesinin yanında gerekçe. */
   technicalVisuals: {
+    chartLevelAction: "Show on Chart",
+    chartDaily: "Daily Close",
     previousStocks: "Previous Stocks",
     nextStocks: "Next Stocks",
     filteredPlans: "Showing {n} Stock Plans",

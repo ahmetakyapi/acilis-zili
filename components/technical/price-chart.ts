@@ -50,6 +50,28 @@ export type PriceChartModel = {
   months: { x: number; date: string }[];
 };
 
+/** Sayısal eksendeki işaretler grafiğin kendi fiyat koordinatında.
+ *  Görüntü alanını değiştirmeden 1, 2, 2.5, 5 gibi okunur adım seç.
+ *  Düz seride dahi komşu etiketler yuvarlanınca aynı görünmesin. */
+export function priceTicks({ min, max }: PriceChartModel["domain"]) {
+  const span = max - min;
+  if (!Number.isFinite(span) || span <= 0) return [];
+  const magnitude = 10 ** Math.floor(Math.log10(span / 5));
+  if (!magnitude) return [];
+  const multiple = [1, 2, 2.5, 5, 10].find((n) => n * magnitude >= span / 5) ?? 10;
+  const step = multiple * magnitude;
+  const digits = Math.max(0, Math.min(12, -Math.floor(Math.log10(magnitude)) + (multiple === 2.5 ? 1 : 0)));
+  const start = Math.ceil(min / step);
+  return Array.from({ length: 6 }, (_, i) => (start + i) * step)
+    .filter((value) => value >= 0 && value >= min && value <= max)
+    .map((value) => ({ y: (max - value) / span, value, digits }));
+}
+
+/** Etkin seviye daima tek. Seçili butona yeniden basınca referans kapanır. */
+export function toggleChartLevel(active: string | null, key: string): string | null {
+  return active === key ? null : key;
+}
+
 export function buildPriceChart(
   bars: readonly Bar[],
   price: number | null,
@@ -62,7 +84,8 @@ export function buildPriceChart(
   /* Son nokta KOTASYON: başlıktaki fiyat ile çizginin ucu aynı sayı
      (`veri-ve-onbellek.md` → "aynı sayı iki yerde aynı kaynaktan"; hisse
      sayfasındaki `AveragesChart` ile aynı kural). */
-  if (price !== null && Number.isFinite(price) && price > 0) allCloses[allCloses.length - 1] = price;
+  const hasQuote = price !== null && Number.isFinite(price) && price > 0;
+  if (hasQuote) allCloses[allCloses.length - 1] = price;
   const from = Math.max(0, clean.length - CHART_SESSIONS);
   const closes = allCloses.slice(from);
   const dates = clean.slice(from).map((bar) => barDate(bar));
@@ -73,7 +96,9 @@ export function buildPriceChart(
 
   const reference = closes[closes.length - 1]!;
   const inReach = (value: number) => Math.abs(value - reference) / reference <= LEVEL_REACH;
-  const kept = levels.filter((level) => inReach(level.price) && (level.high === undefined || inReach(level.high)));
+  const valid = levels.filter((level) => Number.isFinite(level.price) && level.price > 0 &&
+    (level.high === undefined || (Number.isFinite(level.high) && level.high >= level.price)));
+  const kept = valid.filter((level) => inReach(level.price) && (level.high === undefined || inReach(level.high)));
 
   let min = Infinity;
   let max = -Infinity;
@@ -110,13 +135,14 @@ export function buildPriceChart(
       y: yOf(level.high !== undefined ? (level.price + level.high) / 2 : level.price),
       ...(level.high !== undefined ? { yTop: yOf(level.high), yBottom: yOf(level.price) } : {}),
     })),
-    offScale: levels.length - kept.length,
-    priceY: price !== null ? yOf(reference) : null,
+    offScale: valid.length - kept.length,
+    priceY: hasQuote ? yOf(reference) : null,
     months,
   };
 }
 
-/* ---- Seviye merceği (26 Kasım 2026) ----
+/* ---- Önceki seviye merceği (26 Kasım 2026, eski ölçüm testleri) ----
+   MU örneği için karşılaştırma hesabı korundu. Ekranda ikinci ölçek yok.
    Grafiğin sağındaki etiket sütunu artık kendi fiyat ölçeği olan bir
    MERCEK: alanı yalnız seviyeler ve son fiyat kurar, grafikteki bant onun
    büyütülmüş hâli olarak sağda okunur. Gerekçe `PriceChart.tsx` başında. */

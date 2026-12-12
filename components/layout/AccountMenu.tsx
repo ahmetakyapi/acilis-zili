@@ -8,6 +8,8 @@ import { AnimatePresence, motion } from "motion/react";
 import { usePathname } from "next/navigation";
 import {
   CaretRight,
+  MoonStars,
+  Sun,
   ChartLineUp,
   Gear,
   Heart,
@@ -163,6 +165,7 @@ export function AccountMenu({
   /* Baş harfler KODDA ve dile göre büyütülüyor: düğme bir süre CSS
      `uppercase` taşıyordu ve tarayıcı Türkçe `i`yi `I` yapıyordu, `İ` değil
      ("ilker" → "IL"). */
+  const themeAction = theme === "dark" ? labels.themeLight : labels.themeDark;
   const initials = (username ?? "")
     .slice(0, 2)
     .toLocaleUpperCase(initialLocale === "tr" ? "tr-TR" : "en-US");
@@ -171,7 +174,18 @@ export function AccountMenu({
     /* Masaüstünde kök başlığın tam boyunu alıyor: panelin `top` değeri
        düğmenin değil başlığın altından ölçülüyor ve panel hairline'ın 8
        piksel altına iniyor — "Daha Fazla" paneliyle aynı üst çizgi. */
-    <div className={cn("relative lg:flex lg:h-full lg:items-center", className)}>
+    <div className={cn("relative flex items-center gap-2 lg:h-full", className)}>
+      {/* Alan varsa doğrudan geçiş. Dar başlıkta iki yazılı seçenek daima
+          hesap panelinde. İkon uygulanacak temayı gösterir. */}
+      <button
+        className="masthead-theme"
+        type="button"
+        title={themeAction}
+        aria-label={`${labels.theme} · ${themeAction}`}
+        onClick={event => pickTheme(theme === "dark" ? "light" : "dark", event)}
+      >
+        {theme === "dark" ? <Sun size={20} weight="duotone" aria-hidden /> : <MoonStars size={20} weight="duotone" aria-hidden />}
+      </button>
       {/* AVATAR, kutu değil. Önce arama düğmesiyle aynı kenarlıklı kareydi ve
           içinde jenerik bir kullanıcı ikonu + aşağı ok duruyordu: üç ayrı
           şekil 44 pikselin içine sıkışıyor, hiçbiri "hesap" demiyordu. */}

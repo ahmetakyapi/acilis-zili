@@ -177,6 +177,15 @@ type SummaryInput = Pick<AtlasInput, "price" | "entryLow" | "entryHigh" | "stop"
 
 const round1 = (value: number) => Math.round(value * 10) / 10;
 
+/** Sayının açtığı şirketler ile özet aynı yuvarlama ve önceliği kullanır.
+ * Durdurma seviyesi bölgeye çok yakınken de önce ihlal sayılır. */
+export function planBucket(row: SummaryInput) {
+  const position = planPosition(row.price, row.entryLow, row.entryHigh, row.stop);
+  if (!position || row.price === null) return null;
+  if (position.kind === "inZone" || position.kind === "belowStop") return position.kind;
+  return round1(position.pct) < NEAR_ZONE_PCT ? "near" : "away";
+}
+
 /**
  * Fiyatın planlara göre dağılımı. Pano araç çubuğundaki üç sayı ve atlasın
  * cümlesi BU fonksiyondan: aynı fiyat (canlı, yoksa fotoğraf), aynı
@@ -186,13 +195,11 @@ const round1 = (value: number) => Math.round(value * 10) / 10;
 export function atlasSummary(rows: readonly SummaryInput[]): AtlasSummary {
   const summary: AtlasSummary = { plans: 0, inZone: 0, near: 0, nearStop: 0, belowStop: 0 };
   for (const row of rows) {
-    const position = planPosition(row.price, row.entryLow, row.entryHigh, row.stop);
-    if (!position || row.price === null) continue;
+    const bucket = planBucket(row);
+    if (!bucket || row.price === null) continue;
     summary.plans += 1;
-    if (position.kind === "inZone") summary.inZone += 1;
-    else if (position.kind === "belowStop") summary.belowStop += 1;
-    else if (round1(position.pct) < NEAR_ZONE_PCT) summary.near += 1;
-    if (position.kind !== "belowStop" && row.stop !== null && row.price > 0) {
+    if (bucket !== "away") summary[bucket] += 1;
+    if (bucket !== "belowStop" && row.stop !== null && row.price > 0) {
       if (round1(((row.price - row.stop) / row.price) * 100) < NEAR_STOP_PCT) summary.nearStop += 1;
     }
   }

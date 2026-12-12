@@ -8,6 +8,7 @@ import sections from "@/components/technical/TechnicalSections.module.css";
 import pulseStyles from "@/components/technical/TechnicalPulse.module.css";
 import { EditionTrack } from "@/components/technical/EditionTrack";
 import { PlanAtlas } from "@/components/technical/PlanAtlas";
+import { PlanGroups } from "@/components/technical/PlanGroups";
 import { TechnicalBoard } from "@/components/technical/TechnicalBoard";
 import { TechnicalCard } from "@/components/technical/TechnicalCard";
 import { STANCE_GUIDE_SLUG, StanceGuide } from "@/components/technical/StanceGuide";
@@ -23,6 +24,7 @@ import { getDisplayQuotes } from "@/lib/providers";
 import { displayZone, formatInZone } from "@/lib/session-clock";
 import {
   TECHNICAL_SYMBOLS,
+  technicalHref,
   editionTime,
   livePriceLabel,
   sessionQuote,
@@ -33,7 +35,7 @@ import {
   slotLabel,
 } from "@/lib/technical";
 import { getPublishedSymbols, getTechnicalBoard } from "@/lib/technical-data";
-import { atlasSummary } from "@/lib/technical-visuals";
+import { atlasSummary, planBucket } from "@/lib/technical-visuals";
 import { plural } from "@/lib/utils";
 
 
@@ -144,15 +146,20 @@ export default async function TechnicalPage() {
      araç çubuğunun üç sayısı ile plan atlasının cümlesi artık AYNI
      fonksiyondan, aynı fiyatla; ikisi ayrı döngülerde yaşasaydı bir gün
      aynı ekranda iki farklı "yakın" sayısı dururdu. */
-  const summary = atlasSummary(
-    board.map(({ row }) => ({
-      price: quoteMap[row.symbol]?.price ?? row.snapshot.price,
-      entryLow: row.entryLow,
-      entryHigh: row.entryHigh,
-      stop: row.stop,
-    })),
-  );
-  const proximity = { inZone: summary.inZone, near: summary.near, belowStop: summary.belowStop };
+  const grouped: Record<
+    NonNullable<ReturnType<typeof planBucket>>, { href: string; symbol: string; name: string; logo: string | null }[]
+  > = { inZone: [], near: [], belowStop: [], away: [] };
+  const planRows = board.map(({ row }) => ({
+    symbol: row.symbol, price: quoteMap[row.symbol]?.price ?? row.snapshot.price,
+    entryLow: row.entryLow, entryHigh: row.entryHigh, stop: row.stop,
+  }));
+  const summary = atlasSummary(planRows);
+  for (const row of planRows) {
+    const key = planBucket(row);
+    if (!key) continue;
+    const company = meta[row.symbol];
+    grouped[key].push({ href: technicalHref(row.symbol), symbol: row.symbol, name: company?.name ?? row.symbol, logo: company?.logoUrl ?? null });
+  }
 
   /* Program cümlesi o günün tarihiyle: New York karşılığı yaz saatiyle
      kayıyor, künye yalnızca sonda bir kez yazılıyor.
@@ -177,7 +184,7 @@ export default async function TechnicalPage() {
         share={<PageShare compactOnMobile align="right" path="/teknik-analiz" title={t.technical.title} locale={locale} t={t} />}
         className={pulseStyles.directoryHeader}
         title={t.technical.title}
-        description={t.technical.description}
+        description={!latest ? t.technical.description : undefined}
         visual={
           latest ? (
             <TechnicalPulse
@@ -240,47 +247,17 @@ export default async function TechnicalPage() {
             (`summary`); ölçüm TechnicalDirectory.module.css → "KOMPAKT
             KAPAK". */}
         {board.length > 0 && latest && (
-        <div className={styles.planBlock}>
-        {/* Alım planı olmayan yayında üç bağlamsız sıfır yerine
-            yayın durumunu söyle. Destek ve direnç planları altta sürer. */}
-        {summary.plans > 0 ? (
-          <>
-          <div className={styles.headGauge}>
-            <b className={styles.headGaugeTitle}>{t.technical.proximityLabel}</b>
-            <span className={`numeral ${styles.headGaugeCount}`}>{t.technicalVisuals.plansCount.replace("{n}", String(summary.plans))}</span>
-            <span className={`value-lane ${styles.headLane}`} data-draw aria-hidden>
-              {proximity.inZone > 0 && (
-                <i className="value-bar bar-fill" data-tone="up" style={{ left: 0, width: `${(proximity.inZone / summary.plans) * 100}%` }} />
-              )}
-              {proximity.near > 0 && (
-                <i className="value-bar bar-fill" style={{ left: `${(proximity.inZone / summary.plans) * 100}%`, width: `${(proximity.near / summary.plans) * 100}%` }} />
-              )}
-              {proximity.belowStop > 0 && (
-                <i className="value-bar bar-fill" data-tone="down" style={{ right: 0, width: `${(proximity.belowStop / summary.plans) * 100}%` }} />
-              )}
-            </span>
-          </div>
-          <dl className={styles.headStats} aria-label={t.technical.proximityLabel}>
-            <div data-tone={proximity.inZone > 0 ? "up" : undefined} data-key="up">
-              <dt>{t.technical.proximityInZone}</dt>
-              <dd className="numeral">{proximity.inZone}</dd>
-            </div>
-            <div data-key="near">
-              <dt>{t.technical.proximityNear}</dt>
-              <dd className="numeral">{proximity.near}</dd>
-            </div>
-            <div data-tone={proximity.belowStop > 0 ? "down" : undefined} data-key="down">
-              <dt>{t.technical.proximityBelowStop}</dt>
-              <dd className="numeral">{proximity.belowStop}</dd>
-            </div>
-            <div data-key="away">
-                <dt>{t.feedVisuals.technicalCover.proximityAway}</dt>
-                <dd className="numeral">{Math.max(0, summary.plans - proximity.inZone - proximity.near - proximity.belowStop)}</dd>
-            </div>
-          </dl>
-          </>
-        ) : <p className="text-small text-body">{t.technicalVisuals.noPlan}</p>}
-        </div>
+          <PlanGroups
+            title={t.technical.zoneDistance}
+            template={t.technicalVisuals.plansCount}
+            empty={t.technicalVisuals.noPlan}
+            groups={[
+              { key: "inZone", label: t.technical.proximityInZone, companies: grouped.inZone },
+              { key: "near", label: t.technical.proximityNear, companies: grouped.near },
+              { key: "away", label: t.feedVisuals.technicalCover.proximityAway, companies: grouped.away },
+              { key: "belowStop", label: t.technical.proximityBelowStop, companies: grouped.belowStop },
+            ]}
+          />
         )}
       </DirectoryHeader>
 
@@ -318,7 +295,7 @@ export default async function TechnicalPage() {
               <p className={styles.boardStamp}>
                 {sharedLabel && (
                   <span className={styles.stampPrice}>
-                    {t.technicalVisuals.priceBasis}: <b>{sharedLabel}</b>
+                    <b>{sharedLabel}</b>
                   </span>
                 )}
                 <span className={styles.stampEdition}>

@@ -11,6 +11,7 @@ import {
   atlasGeometry,
   atlasSentence,
   atlasSummary,
+  planBucket,
   domainFraction,
   figuresIn,
   scenarioPath,
@@ -207,4 +208,11 @@ test("spreadLabels: çakışan etiketler aralanır, uzaktakiler yerinde kalır",
   const unsorted = spreadLabels([0.9, 0.1, 0.11], 0.1, 0, 1);
   assert.equal(unsorted[0], 0.9);
   assert.ok(unsorted[2]! - unsorted[1]! >= 0.1 - 1e-9);
+});
+
+test("bölgeye uzaklık seçimi atlasla aynı hisseleri ve yuvarlamayı kullanır", () => {
+  const rows = [null, 99, 100.94, 100.99, 110, 89].map(price => ({ price, entryLow: 98, entryHigh: 100, stop: 90 }));
+  assert.deepEqual(rows.map(planBucket), [null, "inZone", "near", "away", "away", "belowStop"]);
+  assert.equal(atlasSummary(rows).plans, rows.filter(row => planBucket(row)).length);
+  assert.equal(planBucket({ price: 99, entryLow: null, entryHigh: null, stop: null }), null);
 });
