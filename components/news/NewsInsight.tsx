@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { Sparkle } from "@phosphor-icons/react";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { LogoTile, Panel, PanelHeader, Skeleton } from "@/components/ui/primitives";
@@ -85,6 +85,7 @@ export function NewsBriefingCard({ locale, labels }: { locale: Locale; labels: L
      Alt alta iki gündem sayfayı bir ekran uzatırdı; sekme aynı yeri
      kullanıyor. Haftalık gündem yalnız sekmeye basılınca istenir. */
   const [scope, setScope] = useState<"day" | "week">("day");
+  const panelId = useId();
   return (
     <Panel className={base.card}>
       <PanelHeader
@@ -96,9 +97,21 @@ export function NewsBriefingCard({ locale, labels }: { locale: Locale; labels: L
                 key={key}
                 type="button"
                 role="tab"
+                id={`${panelId}-${key}`}
+                aria-controls={panelId}
                 aria-selected={scope === key}
+                tabIndex={scope === key ? 0 : -1}
                 className={styles.scopeTab}
                 onClick={() => setScope(key)}
+                onKeyDown={(event) => {
+                  /* Ok tuşları odağı taşır. Yeni kapsamın notu ancak
+                     Enter, boşluk veya dokunmayla istenir. */
+                  const next = event.key === "Home" ? "day" : event.key === "End" ? "week"
+                    : event.key === "ArrowLeft" || event.key === "ArrowRight" ? (key === "day" ? "week" : "day") : null;
+                  if (!next) return;
+                  event.preventDefault();
+                  document.getElementById(`${panelId}-${next}`)?.focus();
+                }}
               >
                 {key === "day" ? labels.tabDay : labels.tabWeek}
               </button>
@@ -106,16 +119,16 @@ export function NewsBriefingCard({ locale, labels }: { locale: Locale; labels: L
           </div>
         }
       />
-      <BriefingBody key={scope} scope={scope} locale={locale} labels={labels} />
+      <BriefingBody key={scope} panelId={panelId} scope={scope} locale={locale} labels={labels} />
     </Panel>
   );
 }
 
-function BriefingBody({ scope, locale, labels }: { scope: "day" | "week"; locale: Locale; labels: Labels }) {
+function BriefingBody({ scope, locale, labels, panelId }: { scope: "day" | "week"; locale: Locale; labels: Labels; panelId: string }) {
   const { ref, state } = useInsight<HTMLDivElement>(`/api/ai/haber-notu?tur=gundem${scope === "week" ? "&kapsam=hafta" : ""}`);
   const briefing = state.insight?.kind === "briefing" ? state.insight : null;
   return (
-    <div ref={ref} className={styles.briefingBody} aria-busy={state.status === "loading" || state.status === "idle"}>
+    <div ref={ref} id={panelId} role="tabpanel" aria-labelledby={`${panelId}-${scope}`} tabIndex={0} className={styles.briefingBody} aria-busy={state.status === "loading" || state.status === "idle"}>
       {briefing ? (
         <>
           <p className={styles.window}>{(scope === "week" ? labels.weekWindow : labels.briefingWindow).replace("{n}", String(briefing.considered))}</p>

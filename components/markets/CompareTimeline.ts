@@ -39,6 +39,34 @@ export function compareTimeline(series: readonly CompareSeries[]) {
   return { days, lines };
 }
 
+/** Eksik barın üzerinden çizgi geçmez. İki boşluğun arasında ya da serinin
+ * ucunda tek başına kalan gerçek bar da kaybolmamalı. SVG'de yalnız M
+ * çizilmez, yuvarlak uçlu sıfır uzunlukta bir parça ise tam o noktayı basar. */
+export function compareLinePath(
+  days: readonly number[],
+  values: ReadonlyMap<number, number>,
+  width: number,
+  yAt: (value: number) => number,
+): string {
+  const first = days[0];
+  const span = days[days.length - 1] - first;
+  if (days.length < 2 || span <= 0) return "";
+  let path = "";
+  let open = false;
+  for (const [i, day] of days.entries()) {
+    const value = values.get(day);
+    if (value === undefined) {
+      open = false;
+      continue;
+    }
+    const x = ((day - first) / span) * width;
+    path += `${open ? "L" : "M"}${x.toFixed(2)},${yAt(value).toFixed(2)}`;
+    if (!open && !values.has(days[i + 1])) path += "h0";
+    open = true;
+  }
+  return path;
+}
+
 /** Seri başına iki doğrusal tarama yerine aynı zaman ekseninde tek arama. */
 export function nearestBarIndex(days: readonly number[], day: number): number {
   let left = 0;

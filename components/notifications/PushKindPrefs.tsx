@@ -70,7 +70,8 @@ export function PushKindPrefs({
           title={title}
           hint={hint}
           checked={prefs[kind]}
-          disabled={locked || saving}
+          disabled={locked}
+          saving={saving}
           onChange={(checked) => toggle(kind, checked)}
         />
       ))}

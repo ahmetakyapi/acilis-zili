@@ -20,13 +20,16 @@
 /* CSS modülü yalın öznitelik seçicisi kabul etmiyor; tonlar `.scope`
    altında (sayfa kabı, makro/takvim künyesi de bu sınıfı taşır). */
 .scope [data-tone] { --tone: var(--share-rest); }
-.scope [data-tone="cut50"] { --tone: var(--fed-cut-50); }
+/* Aynı beş Fed rengi, mevcut temanın mürekkebine doğru. Kartta en
+   düşük kontrast açıkta 2,32 → 3,33, koyuda 2,73 → 3,98. Çizgi,
+   gösterge ve lejant aynı tonu alır. */
+.scope [data-tone="cut50"] { --tone: color-mix(in srgb, var(--fed-cut-50) 80%, var(--text-strong)); }
 .scope [data-tone="cut25"],
-.scope [data-tone="cut"] { --tone: var(--fed-cut); }
-.scope [data-tone="hold"] { --tone: var(--fed-hold); }
+.scope [data-tone="cut"] { --tone: color-mix(in srgb, var(--fed-cut) 80%, var(--text-strong)); }
+.scope [data-tone="hold"] { --tone: color-mix(in srgb, var(--fed-hold) 80%, var(--text-strong)); }
 .scope [data-tone="hike25"],
-.scope [data-tone="hike"] { --tone: var(--fed-hike); }
-.scope [data-tone="hike50"] { --tone: var(--fed-hike-50); }
+.scope [data-tone="hike"] { --tone: color-mix(in srgb, var(--fed-hike) 80%, var(--text-strong)); }
+.scope [data-tone="hike50"] { --tone: color-mix(in srgb, var(--fed-hike-50) 80%, var(--text-strong)); }
 .scope [data-tone="dem"] { --tone: var(--party-dem); }
 .scope [data-tone="rep"] { --tone: var(--party-rep); }
 .scope [data-tone="yes"] { --tone: var(--odds-yes); }
@@ -244,10 +247,12 @@ div.cardFoot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16p
 .pathKey > i { display: inline-block; width: 14px; height: 8px; border-radius: 2px; background: color-mix(in srgb, var(--fed-hold) 30%, transparent); }
 .pathKey > b { font-weight: 600; color: var(--text-strong); }
 .pathGrid { position: relative; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
-.pathCol { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; padding: 0 2px; border-radius: var(--radius-sm); outline: none; }
+.pathCol { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; padding: 0 2px; border-radius: var(--radius-sm); outline: none; }
 .pathCol:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px; }
-.pathCol[data-thin] .pathStep,
-.pathCol[data-thin] .pathDot { opacity: .5; }
+/* Sığ piyasada rakam da yarı saydamlaşıyordu. İşaretin kesik
+   kenarı verinin niteliğini gösterir, sayı okunaklı kalır. */
+.pathCol[data-thin] .pathStep { outline: 1px dashed var(--text-muted); outline-offset: -1px; background: var(--surface-sunken); }
+.pathCol[data-thin] .pathDot { border-style: dashed; }
 .pathPlot { position: relative; width: 100%; height: var(--plot-h); }
 .pathDot { position: absolute; left: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--premium-surface); border: 2px solid var(--text-strong); }
 .pathCol[data-today] .pathDot { background: var(--text-strong); }
@@ -259,11 +264,21 @@ div.cardFoot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16p
 .pathStep[data-empty] { visibility: hidden; }
 .pathDate { font-size: var(--text-tiny); color: var(--text-body); white-space: nowrap; }
 .pathCol[data-today] .pathDate { font-weight: 600; color: var(--text-strong); }
-.pathTip { position: absolute; bottom: calc(100% - var(--plot-h) + 8px); z-index: 2; display: none; min-width: 168px; padding: 10px 12px; border-radius: var(--radius-md); background: var(--overlay-surface); box-shadow: var(--shadow-floating); font-size: var(--text-tiny); color: var(--text-body); }
-.pathCol:nth-child(-n + 4) .pathTip { left: 0; }
-.pathCol:nth-child(n + 5) .pathTip { right: 0; }
-.pathCol:hover .pathTip,
-.pathCol:focus-visible .pathTip { display: block; }
+/* Vade sayısı değişebilir. Önceki sabit dördüncü sütun eşiğiyle
+   üç vadede sağ uçtaki 168 px ipucu dar karttan taşıyordu. Çıpa
+   grafiğin gerçek yüzdesi, iki sınır da grafik kabının kenarı. */
+.pathTip {
+  --tip: min(204px, 100%); position: absolute; width: var(--tip);
+  left: clamp(0px, calc(var(--anchor) - var(--tip) / 2), calc(100% - var(--tip)));
+  bottom: calc(100% - var(--plot-h) + 8px); z-index: 2; display: none; pointer-events: none;
+  padding: 10px 12px; border-radius: var(--radius-md); background: var(--overlay-surface);
+  box-shadow: var(--shadow-floating); font-size: var(--text-tiny); color: var(--text-body);
+}
+.pathCol:focus .pathTip { display: block; }
+@media (hover:hover) {
+  .pathCol:hover .pathTip { display: block; }
+  .pathGrid:has(.pathCol:hover) .pathCol:not(:hover) .pathTip { display: none; }
+}
 .pathTip dl { display: grid; grid-template-columns: auto auto; gap: 3px 12px; margin: 0; }
 .pathTip dt { color: var(--text-muted); }
 .pathTip dd { margin: 0; text-align: right; font-weight: 600; color: var(--text-strong); }

@@ -64,6 +64,7 @@
 .segment:hover { background: color-mix(in srgb, var(--primary-soft) 45%, transparent); }
 .segment:focus-visible { outline: 2px solid var(--line-focus); outline-offset: -2px; }
 .segment[data-active] { background: var(--primary); color: var(--on-primary); }
+.segment[data-active]:focus-visible { outline-color: var(--on-primary); }
 .segment { container-type: inline-size; }
 /* Ad yalnız sığdığında: dar parçada sayı kalır, ad künyede. */
 @container (max-width: 150px) { .segmentName { display: none; } }
@@ -120,6 +121,7 @@
   transition: background-color 180ms var(--ease-brand), color 180ms var(--ease-brand);
 }
 .viewButton:hover { color: var(--text-strong); }
+.viewButton:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 1px; }
 .viewButton[aria-current] { background: var(--surface-solid); color: var(--primary-ink); }
 /* Görünmez genişletme: 38 piksellik düğme, 44 piksellik dokunma alanı. */
 .viewButton { position: relative; }

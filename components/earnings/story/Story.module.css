@@ -78,7 +78,7 @@
 .move { display:grid; grid-template-columns:4.75rem minmax(0,1fr) 4.25rem; align-items:center; gap:10px; font-size:13px; }
 .moveDate { color:var(--text-muted); white-space:nowrap; }
 .move[data-own] .moveDate { font-weight:700; color:var(--text-strong); }
-.guide { position:absolute; top:-4px; height:13px; z-index:1; margin-left:-.5px; border-left:1px dashed var(--text-muted); opacity:.6; }
+.guide { position:absolute; top:-4px; height:13px; z-index:1; margin-left:-.5px; border-left:1px dashed var(--text-muted); }
 .moveValue { justify-self:end; font-weight:700; }
 .move[data-own] .moveValue { font-size:var(--text-small); }
 

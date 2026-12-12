@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { canUseGameShortcut } from "./game-shortcuts";
 import { ArrowClockwise, ArrowDown, ArrowUp, Check, ShareNetwork, Trophy, X } from "@phosphor-icons/react/dist/ssr";
 import { Button, LogoTile, Panel, PanelHeader } from "@/components/ui/primitives";
 import type { Locale } from "@/lib/i18n/config";
@@ -146,8 +147,7 @@ export function BiggerGame({ pool, labels, locale, shareUrl, seed }: { pool: Big
   /* ↑ / ↓ cevap, Enter yeniden. Yazı alanında ya da değiştiriciyle dokunulmaz. */
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
-      if ((event.target as HTMLElement | null)?.closest("input, textarea, select, [contenteditable='true']")) return;
+      if (!canUseGameShortcut(event) || event.shiftKey) return;
       if (phase === "ask" && event.key === "ArrowUp") {
         event.preventDefault();
         answer("bigger");
@@ -184,7 +184,7 @@ export function BiggerGame({ pool, labels, locale, shareUrl, seed }: { pool: Big
   const ratio = Math.max(known.marketCap, challenger.marketCap) / Math.min(known.marketCap, challenger.marketCap);
 
   return (
-    <div className={styles.game}>
+    <div className={styles.game} data-tahta-kok>
       <p aria-live="polite" className="sr-only">{announce}</p>
 
       {/* ---- Skor şeridi ---- */}
@@ -319,8 +319,8 @@ function Card({
           <b aria-label={labels.games.hidden} className={cn(styles.value, styles.hiddenValue)}>?</b>
         )}
         {/* Büyüklük çizgide — iki kartın kulvarı aynı ölçekte (büyüğe göre). */}
-        <span aria-hidden className={styles.lane}>
-          {scaled && <span className={styles.fill} style={{ width: `${Math.max(2, (value / max) * 100)}%` }} />}
+        <span aria-hidden className={cn("value-lane", styles.lane)} data-draw>
+          {scaled && <span className="value-bar bar-fill" data-end="end" style={{ left: 0, width: `${(value / max) * 100}%` }} />}
         </span>
       </div>
     </section>

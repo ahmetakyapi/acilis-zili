@@ -12,7 +12,9 @@
 .body { position:relative; display:grid; grid-template-columns:repeat(var(--n), minmax(0,1fr)); min-width:0; }
 .lines { position:absolute; left:0; top:var(--plot-top); width:100%; height:var(--plot-h); overflow:visible; pointer-events:none; }
 .nowLine { fill:none; stroke:var(--primary); stroke-width:2; stroke-linejoin:round; stroke-linecap:round; }
-.ghostLine { fill:none; stroke:var(--text-muted); stroke-width:1.5; stroke-dasharray:4 4; stroke-opacity:.6; }
+/* Kesik çizgi önceki eğriyi ayırır. Ek saydamlık açık yüzeyde kontrastı
+   5,93:1'den 2,56:1'e düşürüyordu, anahtardaki örnekle aynı ton. */
+.ghostLine { fill:none; stroke:var(--text-muted); stroke-width:1.5; stroke-dasharray:4 4; }
 
 /* Sütun: odaklanabilir grup (hover'ın klavye karşılığı). Dokunmatikte
    dokunuş odak veriyor ve okuma açılıyor; çerçeve yalnız klavyede. */

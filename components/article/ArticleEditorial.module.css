@@ -356,7 +356,7 @@
       translate 0.5s var(--ease-brand);
   }
   .prose [data-block="shift"][data-stepped] [data-part="delta"] { transition-delay: 0.16s; }
-  .prose [data-block="shift"][data-armed][data-phase="before"] :is([data-side="to"], [data-part="delta"]) {
+  .prose [data-block="shift"][data-armed][data-phase="before"]:not(:focus-within) :is([data-side="to"], [data-part="delta"]) {
     opacity: 0;
     translate: 0 8px;
   }
@@ -776,7 +776,7 @@
   .prose > [data-block="table"]:not([data-cols="1"], [data-cols="2"]) td:first-child::before {
     content: counter(prose-row, decimal-leading-zero);
     flex: none;
-    color: var(--primary);
+    color: var(--primary-ink);
     font-size: 13px;
     font-weight: 700;
     letter-spacing: 0.02em;

@@ -151,7 +151,7 @@ export function PuzzleRecord({
       </dl>
       <figure className={styles.dist}>
         <figcaption className="sr-only">{labels.distribution}</figcaption>
-        <ol className={cn(played === 0 && styles.idle)}>
+        <ol>
           {Array.from({ length: MAX_GUESSES }, (_, i) => {
             const count = value.distribution[i] ?? 0;
             const isToday = todaySlot === i + 1;

@@ -22,9 +22,10 @@
     pointer-events:auto;
     /* Kapağı okurken ray soluk: henüz bölüme girilmedi, ekranda kapakla
        yarışmasın. İlk bölüme girince tam tona çıkar. */
-    opacity:.55; transition:opacity .4s var(--ease-brand);
   }
-  .rail[data-started="true"] { opacity:1; }
+  /* Tüm rayı soldurmak 13 px bölüm numarası ve odak halkasını da
+     solduruyordu. Yalnız dekoratif kulvar düşük tonda kalsın. */
+  .rail:not([data-started="true"]):not(:focus-within) .track { opacity:.55; }
 }
 
 .label {
@@ -42,13 +43,13 @@
   transition:color 180ms var(--ease-brand);
 }
 .number {
-  font-family:var(--font-mono); font-size:13px; line-height:1; font-weight:600;
+  font-size:13px; line-height:1; font-weight:700;
 }
 /* Kulvar ince, dolgu 3 piksel (sitenin grafik dili: kulvar `--line-soft`
    üstünde şerit). Dolgu `scaleX` ile: genişlik animasyonu yeniden düzen
    tetikler, transform kompozitörde kalır. */
 .track {
-  position:relative; width:calc(var(--w, 1) * 100%); height:3px; border-radius:999px; background:var(--line); overflow:hidden;
+  position:relative; width:calc(var(--w, 1) * 100%); height:3px; border-radius:999px; background:var(--line); overflow:hidden; transition:opacity 180ms var(--ease-brand);
 }
 .fill {
   position:absolute; inset:0; border-radius:inherit; background:var(--primary);
@@ -84,7 +85,7 @@
 }
 
 @media (prefers-reduced-motion:reduce) {
-  .rail, .list a { transition:none; }
+  .track, .list a { transition:none; }
 }
 @media (forced-colors:active) {
   .fill { background:Highlight; }

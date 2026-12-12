@@ -15,9 +15,16 @@
    yanında ~120 piksel kalıyor ve adlar "Bristol ..." diye kesiliyordu
    (390'da ölçüldü). En az 20rem, ekranın iki kenar payı kadar dar. */
 .popup { position:absolute; left:0; min-width:min(20rem, calc(100vw - 2.5rem)); width:100%; top:calc(100% + .375rem); z-index:20; overflow:hidden; border:1px solid var(--line); border-radius:var(--radius-lg); background:var(--overlay-surface); box-shadow:var(--shadow-floating); }
+/* Dar panelde liste iki butonu da kapsar, panelin dışına çıkmaz. */
+@media (max-width: 639.98px), (min-width: 1024px) and (max-width: 1199.98px) {
+  .form { position:relative; --input-h:2.75rem; }
+  .combo { position:static; }
+  .input { height:var(--input-h); }
+  .popup { top:calc(var(--input-h) + .375rem); min-width:0; }
+}
 /* Boş kutudaki listenin başlığı: "İpuçlarına Uyan 14 Şirket". */
 .popupHead { margin:0; padding:.5rem .875rem .375rem; border-bottom:1px solid var(--line-soft); color:var(--text-muted); font-size:var(--text-tiny); font-weight:700; }
-.listbox { max-height:22rem; margin:0; padding:.375rem; overflow-y:auto; list-style:none; }
+.listbox { max-height:min(22rem,45dvh); margin:0; padding:.375rem; overflow-y:auto; overscroll-behavior:contain; list-style:none; }
 /* Uymayan aday: seçilebilir, bir ton sönük (süzgeç yardım, yasak değil). */
 .option[data-fit="no"] .optionSymbol, .option[data-fit="no"] .optionName { color:var(--text-muted); }
 .option[data-fit="no"] > :first-child { opacity:.55; }
@@ -34,7 +41,7 @@
 .remaining:hover .remainingLink { color:var(--primary-hover); }
 .remaining:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; border-radius:var(--radius-sm); }
 .option { display:flex; align-items:center; gap:.625rem; min-height:44px; padding:.25rem .5rem; border-radius:var(--radius-md); cursor:pointer; }
-.optionActive { background:var(--primary-tint); }
+.optionActive { background:var(--primary-tint); outline:2px solid var(--primary-ink); outline-offset:-2px; }
 .optionSymbol { flex:none; font-family:var(--font-mono); font-size:var(--text-base); font-weight:600; color:var(--text-strong); }
 .optionName { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--text-base); color:var(--text-body); }
 @media (prefers-reduced-motion: no-preference) {

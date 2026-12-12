@@ -601,6 +601,9 @@ export function PriceChart({
       periodTone === "up" ? up : periodTone === "down" ? down : flat;
     const text = cssVar("--text-muted");
     const grid = cssVar("--chart-grid");
+    // Saydam yüzey tonundan çizgi görünür. İmleç halkası iki temada da
+    // opak panel zeminiyle çizgiyi keser.
+    const markerBorder = cssVar("--premium-surface");
 
     const intlLocale = locale === "tr" ? "tr-TR" : "en-US";
     /* Eksen biçimlendiricileri — barlar gösterim dilimine kaydırıldığı için
@@ -816,7 +819,7 @@ export function PriceChart({
         lastValueVisible: false,
         lastPriceAnimation: pulse,
         crosshairMarkerRadius: 5,
-        crosshairMarkerBorderColor: cssVar("--surface"),
+        crosshairMarkerBorderColor: markerBorder,
         autoscaleInfoProvider: (original: () => AutoscaleInfo | null) => {
           const info = original();
           if (!info?.priceRange) return info;
@@ -851,7 +854,7 @@ export function PriceChart({
         lastValueVisible: false,
         lastPriceAnimation: pulse,
         crosshairMarkerRadius: 5,
-        crosshairMarkerBorderColor: cssVar("--surface"),
+        crosshairMarkerBorderColor: markerBorder,
         crosshairMarkerBackgroundColor: line,
       });
       series.setData(
@@ -1853,7 +1856,8 @@ export function PriceChart({
 /** "#2f6b41" → "rgba(47,107,65,a)" — alan dolgusu için. */
 function lineToRgba(hex: string, alpha: number): string {
   const match = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex.trim());
-  if (!match) return `rgba(29,90,140,${alpha})`;
+  // Renk bir gün rgb() gibi başka biçimde tanımlanırsa alan aynı tonda kalır.
+  if (!match) return hex ? `color-mix(in srgb, ${hex} ${alpha * 100}%, transparent)` : "transparent";
   const [, r, g, b] = match;
   return `rgba(${parseInt(r, 16)},${parseInt(g, 16)},${parseInt(b, 16)},${alpha})`;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import {
   Check,
   LinkSimple,
@@ -73,6 +73,10 @@ export function ShareButton({
 }) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [manual, setManual] = useState(false);
+  const panelId = useId();
+  const panel = useRef<HTMLDivElement>(null);
+  const manualLink = useRef<HTMLInputElement>(null);
   /* ODAK TETİKLEYİCİYE GERİ DÖNER. Panel kapanınca odak hiçbir yere
      konmuyordu: Escape'e basan ya da bir paylaşım bağlantısı seçen
      klavye kullanıcısı `<body>`de kalıyor ve Tab'a devam ettiğinde
@@ -94,6 +98,7 @@ export function ShareButton({
 
   useEffect(() => {
     if (!open) return;
+    panel.current?.querySelector("a")?.focus({ preventScroll: true });
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") kapat();
     };
@@ -101,30 +106,45 @@ export function ShareButton({
     return () => window.removeEventListener("keydown", onKey);
   }, [open, kapat]);
 
+  useEffect(() => {
+    if (!manual) return;
+    manualLink.current?.focus();
+    manualLink.current?.select();
+  }, [manual]);
+
   const copy = useCallback(async () => {
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
+      setManual(false);
       return;
     } catch {
       /* Pano API'si yalnızca güvenli bağlamda ve izin verildiğinde çalışıyor;
          reddedildiğinde okuyucuya sessizce hiçbir şey olmamış gibi
          görünmesin diye eski yol deneniyor. */
     }
+    /* execCommand hata fırlatmadan false dönebilir. İki yol da
+       reddedilirse "Kopyalandı" yerine seçilebilir adresi sun. */
+    if (!panel.current) return;
+    const area = document.createElement("textarea");
+    const focused = document.activeElement;
+    let success = false;
     try {
-      const area = document.createElement("textarea");
       area.value = url;
       area.setAttribute("readonly", "");
       area.style.position = "fixed";
       area.style.opacity = "0";
-      document.body.appendChild(area);
+      panel.current.appendChild(area);
       area.select();
-      document.execCommand("copy");
-      document.body.removeChild(area);
-      setCopied(true);
+      success = document.execCommand("copy");
     } catch {
-      /* İkisi de olmadıysa yapacak bir şey yok — adres zaten çubukta. */
+      success = false;
+    } finally {
+      area.remove();
+      if (focused instanceof HTMLElement) focused.focus({ preventScroll: true });
     }
+    setCopied(success);
+    setManual(!success);
   }, [url]);
 
   const onClick = useCallback(async () => {
@@ -142,6 +162,7 @@ export function ShareButton({
         if (error instanceof Error && error.name === "AbortError") return;
       }
     }
+    setManual(false);
     setOpen(true);
   }, [open, title, url]);
 
@@ -168,12 +189,18 @@ export function ShareButton({
   ] as const;
 
   return (
-    <div className={cn("relative", compactOnMobile && "share-responsive", className)}>
+    <div
+      className={cn("relative", compactOnMobile && "share-responsive", className)}
+      onBlur={(event) => {
+        if (open && event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+    >
       <button
         ref={triggerRef}
         type="button"
         onClick={onClick}
         aria-expanded={open}
+        aria-controls={open ? panelId : undefined}
         aria-haspopup="dialog"
         aria-label={compact || compactOnMobile ? (copied ? labels.copied : labels.action) : undefined}
         title={compact ? labels.action : undefined}
@@ -206,6 +233,8 @@ export function ShareButton({
             className="fixed inset-0 z-10 cursor-default"
           />
           <div
+            id={panelId}
+            ref={panel}
             role="dialog"
             aria-label={labels.title}
             className={cn(align === "left" ? "left-0" : "right-0", "absolute top-[calc(100%+8px)] z-20 w-[236px] overflow-hidden rounded-xl border border-line bg-overlay-surface shadow-(--shadow-floating)")}
@@ -223,7 +252,7 @@ export function ShareButton({
                     target="_blank"
                     rel="noreferrer noopener"
                     onClick={kapat}
-                    className="flex min-h-10 items-center gap-2.5 rounded-md px-2 text-base font-semibold text-strong transition-colors hover:bg-surface"
+                    className="flex min-h-11 items-center gap-2.5 rounded-md px-2 text-base font-semibold text-strong transition-colors hover:bg-surface focus-visible:bg-primary-tint"
                   >
                     <span
                       aria-hidden
@@ -238,7 +267,7 @@ export function ShareButton({
               <button
                 type="button"
                 onClick={() => void copy()}
-                className="flex min-h-10 items-center gap-2.5 rounded-md px-2 text-left text-base font-semibold text-strong transition-colors hover:bg-surface"
+                className="flex min-h-11 items-center gap-2.5 rounded-md px-2 text-left text-base font-semibold text-strong transition-colors hover:bg-surface focus-visible:bg-primary-tint"
               >
                 <span
                   aria-hidden
@@ -255,8 +284,18 @@ export function ShareButton({
                     <LinkSimple weight="bold" size={14} />
                   )}
                 </span>
-                {copied ? labels.copied : labels.copyLink}
+                <span aria-live="polite">{copied ? labels.copied : labels.copyLink}</span>
               </button>
+              {manual && (
+                <input
+                  ref={manualLink}
+                  readOnly
+                  aria-label={labels.copyLink}
+                  value={url}
+                  onFocus={(event) => event.currentTarget.select()}
+                  className="min-h-11 min-w-0 rounded-md border border-line bg-surface-sunken px-2 text-small text-strong"
+                />
+              )}
             </div>
           </div>
         </>

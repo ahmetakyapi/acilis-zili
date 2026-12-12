@@ -81,7 +81,7 @@ export function EmailSettings({
           title={title}
           hint={hint}
           checked={prefs[kind]}
-          disabled={saving}
+          saving={saving}
           onChange={(checked) => toggle(kind, checked)}
         />
       ))}

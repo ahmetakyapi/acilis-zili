@@ -104,7 +104,7 @@ export function AnalysisBadge({
       >
         <ScoreMeter score={badge.score} verdict={verdict} className="size-[18px]" />
         <span className="tracking-[0.02em]">{label}</span>
-        <span className="figure font-semibold opacity-75">{badge.score}</span>
+        <span className="figure font-semibold">{badge.score}</span>
       </span>
       <span
         className={cn(

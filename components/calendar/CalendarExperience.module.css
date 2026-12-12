@@ -456,7 +456,7 @@ a.cell[aria-current="true"] .cellNum strong { color:var(--primary-ink); }
 .value[data-dir="above"] .valueKey[data-mark="dot"] { background:var(--up); }
 .value[data-dir="below"] .valueKey[data-mark="dot"] { background:var(--down); }
 .valueKey[data-mark="zero"] { width:2px; height:12px; border-radius:1px; background:var(--text-strong); }
-.valueKey[data-mark="notch"] { width:3px; height:9px; border-radius:2px; background:var(--text-muted); opacity:.7; }
+.valueKey[data-mark="notch"] { width:3px; height:9px; border-radius:2px; background:var(--text-muted); }
 .valueLine { margin-top:0; }
 /* Künye: yön renkli, glifle ve sözle; renk tek taşıyıcı değil. */
 .verdict { display:inline-flex; align-self:flex-start; align-items:baseline; gap:5px; font-size:14px; font-weight:700; line-height:18px; color:var(--text-body); }

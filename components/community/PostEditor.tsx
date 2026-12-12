@@ -2,6 +2,7 @@
 
 import { useActionState, useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import { flushSync } from "react-dom";
 import {
   ArrowUpRight,
   Check,
@@ -42,7 +43,7 @@ type Labels = Dictionary["community"]["editor"];
 type TemplateLabels = Dictionary["community"]["templates"];
 
 const FIELD =
-  "w-full rounded-(--radius-md) border border-line bg-page px-3 py-2 text-sm leading-relaxed text-strong outline-none transition-colors focus:border-line-focus aria-invalid:border-down";
+  "w-full rounded-(--radius-md) border border-line bg-page px-3 py-2 text-sm leading-relaxed text-strong transition-colors focus:border-line-focus aria-invalid:border-down";
 
 const IDLE: PostActionState = { status: "idle", at: 0 };
 /** Kayıt şemasının alt sınırları (lib/user-posts.ts: başlık 10, giriş 20,
@@ -108,6 +109,7 @@ export function PostEditor({
   const [chosen, setChosen] = useState<PostTemplateKey | "blank" | null>(template?.key ?? null);
   const [view, setView] = useState<"write" | "preview">("write");
   const [hint, setHint] = useState<string | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
   const bodyRef = useRef<HTMLTextAreaElement>(null);
   const previewRef = useRef<HTMLDivElement>(null);
   const imlec = useImlec();
@@ -116,15 +118,25 @@ export function PostEditor({
   /* Taban: kaydedilmiş hâl ya da DOKUNULMAMIŞ şablon. Şablonla açılıp hiç
      yazmadan çıkan okuyucuya "kaydedilmemiş değişiklik" sorulmaz. */
   const [taban, setTaban] = useState(suan);
+  const [submitted, setSubmitted] = useState(suan);
   /* Başarılı kayıt TABANI taşır; "status ok kaldı diye kirlilik sonsuza
      dek kapalı" tuzağına düşülmez (15 Ekim incelemesi). */
   const [acked, setAcked] = useState(0);
-  if (state.status === "ok" && state.at !== acked) {
+  if (state.at !== acked) {
     setAcked(state.at);
-    setTaban(suan);
+    /* Yanıt gelene kadar yazılanlar henüz sunucuda yok. Yalnızca
+       Kaydet'e basıldığında gönderilen sürüm kaydedilmiş sayılır. */
+    if (state.status === "ok") setTaban(submitted);
+    if (state.status === "error" && state.field) setView("write");
   }
+  useEffect(() => {
+    if (state.status !== "error" || !state.field) return;
+    const field = formRef.current?.elements.namedItem(state.field);
+    if (field instanceof HTMLElement) field.focus();
+  }, [state]);
   const kirli = suan !== taban;
-  useCikisKorumasi(kirli && (post !== null || body.trim().length > 0));
+  const hasText = [title, dek, symbols, body].some((value) => value.trim().length > 0);
+  useCikisKorumasi(kirli && (post !== null || hasText));
 
   /* `ilk` SABİT NESNE: useOnizleme "metin sunucununki mi" kararını nesne
      KİMLİĞİYLE veriyor; her render'da yeni nesne kurmak setState döngüsüne
@@ -142,7 +154,6 @@ export function PostEditor({
       key === "blank"
         ? { title: "", dek: "", symbols: "", body: "" }
         : POST_TEMPLATES.find((item) => item.key === key)!.content[locale];
-    const hasText = [title, dek, body].some((value) => value.trim().length > 0);
     /* Dokunulmamış şablonun üstüne yazmak sormaz; okuyucunun metni sorar. */
     if (hasText && kirli && !window.confirm(labels.templateConfirm)) return;
     setTitle(next.title);
@@ -211,7 +222,23 @@ export function PostEditor({
           : labels.previewFresh;
 
   return (
-    <form action={action} className="flex flex-col gap-5">
+    <form
+      ref={formRef}
+      action={action}
+      className="flex flex-col gap-5"
+      onSubmit={(event) => {
+        if (saving) {
+          event.preventDefault();
+          return;
+        }
+        setSubmitted(suan);
+      }}
+      onInvalidCapture={() => {
+        /* Telefonda önizleme açıkken zorunlu alan gizli. Tarayıcının
+           ilk hataya odaklanabilmesi için bu olayda görünür olmalı. */
+        if (view === "preview") flushSync(() => setView("write"));
+      }}
+    >
       {post && <input type="hidden" name="id" value={post.id} />}
 
       {/* Seçim şeridi (ekran sırası 2): yazının üç adımı. Panel değil,

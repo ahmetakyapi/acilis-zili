@@ -30,11 +30,9 @@
   padding: 0.3rem;
   border-radius: 1rem;
   background: var(--surface-sunken);
-  /* Opaklık da geçişte (14 Ekim): geçmiş gün hover'da 0,62→1'e TEK karede
-     atlıyordu — beş günlük duvarda çok görünür bir sıçrama. */
-  transition:
-    background-color var(--default-transition-duration) var(--ease-brand),
-    opacity var(--default-transition-duration) var(--ease-brand);
+  /* 14 Ekim'de geçmiş günün 0,62→1 sıçraması geçişle yumuşatılmıştı.
+     Dokunmatikte hover yok. Artık yalnız zemin ton değiştirir. */
+  transition: background-color var(--default-transition-duration) var(--ease-brand);
 }
 
 .day[data-state="today"] {
@@ -42,15 +40,19 @@
   box-shadow: inset 0 0 0 1px var(--primary-faint);
 }
 
-/* Geçmiş günler sönük ama okunur: haftanın içinde "hangisi hâlâ önde"
-   sorusu tek bakışta. Üstüne gelinince tam tona dönüyor. */
+/* Geçmiş günleri tarih ve zemin ayırır. Şirket, seans ve rakamları
+   soluklaştırmak, özellikle koyu temada küçük yazıyı okunmaz kılıyor. */
 .day[data-state="past"] {
-  opacity: 0.62;
+  background: color-mix(in srgb, var(--surface-sunken) 55%, transparent);
+}
+
+.day[data-state="past"] :is(.dayNumber, .dayName) {
+  color: var(--text-muted);
 }
 
 @media (hover: hover) {
   .day[data-state="past"]:hover {
-    opacity: 1;
+    background: var(--surface-sunken);
   }
 }
 

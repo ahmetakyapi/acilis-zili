@@ -33,7 +33,12 @@ export function CorrelationHeat({
   idle: string;
   caption: string;
 }) {
-  const [active, setActive] = useState<HeatCell | null>(null);
+  const [hovered, setHovered] = useState<HeatCell | null>(null);
+  const [focused, setFocused] = useState<HeatCell | null>(null);
+  // İmleç ayrılınca klavye odağındaki çifte dön. Veri yenilenmişse eski
+  // hücrenin metnini taşımadan aynı çiftin güncel değerini göster.
+  const pair = hovered ?? focused;
+  const active = pair && cells.flat().find(cell => cell.a === pair.a && cell.b === pair.b);
   const n = symbols.length;
   return (
     <figure className={styles.heat} style={{ "--n": n } as CSSProperties}>
@@ -56,10 +61,11 @@ export function CorrelationHeat({
                   data-negative={cell.value < 0 || undefined}
                   data-active={active === cell || undefined}
                   style={{ "--heat": heatOf(cell.value).toFixed(3) } as CSSProperties}
-                  onPointerEnter={() => setActive(cell)}
-                  onPointerLeave={() => setActive((current) => (current === cell ? null : current))}
-                  onFocus={() => setActive(cell)}
-                  onBlur={() => setActive((current) => (current === cell ? null : current))}
+                  onPointerEnter={event => { if (event.pointerType === "mouse") setHovered(cell); }}
+                  onPointerLeave={() => setHovered(null)}
+                  onPointerDown={event => { if (event.pointerType === "touch") event.currentTarget.focus({ preventScroll: true }); }}
+                  onFocus={() => { setHovered(null); setFocused(cell); }}
+                  onBlur={() => setFocused(null)}
                 >
                   {cell.text}
                 </span>

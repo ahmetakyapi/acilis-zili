@@ -1186,11 +1186,11 @@ a.chip:hover {
   cursor: default;
 }
 
-/* Eksi korelasyon: kesikli kenar — ikinci bir renk tonu yargı gibi okunurdu. */
+/* Eksi korelasyon: kesikli kenar — ikinci bir renk tonu yargı gibi okunurdu.
+   Dolgu korunur. −0,8 ile +0,8 aynı yoğunlukta olmalı (heatOf). */
 .heatCell[data-negative] {
-  background: transparent;
   box-shadow: inset 0 0 0 1.5px var(--line-strong);
-  outline: 1px dashed var(--text-muted);
+  outline: 1px dashed var(--text-strong);
   outline-offset: -4px;
 }
 

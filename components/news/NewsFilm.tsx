@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { EASE_BRAND } from "@/lib/motion";
+import { useMotionPreference } from "@/components/motion/useMotionPreference";
 import styles from "./NewsFilm.module.css";
 
 /**
@@ -77,18 +78,6 @@ const HEAD_Y = P.y + 24;
 
 const vars = (v: Record<string, string | number>) => v as CSSProperties;
 
-function useReducedMotion() {
-  const [reduce, setReduce] = useState(false);
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setReduce(media.matches);
-    sync();
-    media.addEventListener("change", sync);
-    return () => media.removeEventListener("change", sync);
-  }, []);
-  return reduce;
-}
-
 export function NewsFilm({ kind, scenes, sceneLabel }: { kind: "briefing" | "explainer"; scenes: readonly string[]; sceneLabel: string }) {
   const [scene, setScene] = useState(0);
   const total = scenes.length;
@@ -156,7 +145,7 @@ export function NewsFilm({ kind, scenes, sceneLabel }: { kind: "briefing" | "exp
    oynamaz, son noktada durur. */
 function Traveler({ path, className, children }: { path: [number, number, number][]; className?: string; children: ReactNode }) {
   const ref = useRef<SVGGElement>(null);
-  const reduce = useReducedMotion();
+  const reduce = useMotionPreference();
   useEffect(() => {
     const el = ref.current;
     if (!el || reduce || typeof el.animate !== "function") return;

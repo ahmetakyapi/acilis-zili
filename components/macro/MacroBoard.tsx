@@ -402,7 +402,11 @@ const MIN_BAR = 1;
 function HistoryChart({ series, labels, play }: { series: BoardSeries; labels: BoardLabels; play: boolean }) {
   const points = series.points;
   const last = points.length - 1;
-  const [index, setIndex] = useState(last);
+  /* Aynı seri yenilenince son gözlem ileri gidebilir veya geçmiş
+     kısalabilir. Sabit indis eski ayda kalır ya da dizinin dışına taşar. */
+  const [picked, setPicked] = useState<number | null>(null);
+  const selected = picked === null ? -1 : points.findIndex((point) => point.t === picked);
+  const index = selected < 0 ? last : selected;
   /* Okuyucu grafiği okuyor mu (imleç içeride ya da kaydırıcı oynadı). */
   const [engaged, setEngaged] = useState(false);
   const gradient = useId();
@@ -425,12 +429,13 @@ function HistoryChart({ series, labels, play }: { series: BoardSeries; labels: B
   const pct = (value: number, total: number) => `${(value / total) * 100}%`;
 
   const pick = (clientX: number, bounds: DOMRect) => {
+    if (bounds.width <= 0) return;
     const target = scale.invert((clientX - bounds.left) / bounds.width);
     let nearest = 0;
     for (let i = 1; i < points.length; i++) {
       if (Math.abs(points[i].t - target) < Math.abs(points[nearest].t - target)) nearest = i;
     }
-    setIndex(nearest);
+    setPicked(points[nearest].t);
   };
 
   return (
@@ -448,13 +453,22 @@ function HistoryChart({ series, labels, play }: { series: BoardSeries; labels: B
         ))}
         <div
           className={styles.canvas}
+          onPointerUp={(event) => {
+            /* Dikey kaydırma iptal olayıyla biter. Gerçek dokunuşta
+               seçilen gözlemi kaydırıcıyla da okunabilir bırak. */
+            if (event.pointerType !== "touch" || !event.isPrimary) return;
+            setEngaged(true);
+            pick(event.clientX, event.currentTarget.getBoundingClientRect());
+          }}
           onPointerMove={(event) => {
             /* Dokunmatikte grafik sayfayı kaydırır; okuma alttaki kaydırıcıdan. */
             if (event.pointerType === "touch") return;
             setEngaged(true);
             pick(event.clientX, event.currentTarget.getBoundingClientRect());
           }}
-          onPointerLeave={() => { setIndex(last); setEngaged(false); }}
+          onPointerLeave={(event) => {
+            if (event.pointerType !== "touch") { setPicked(null); setEngaged(false); }
+          }}
         >
           {series.threshold && (
             <span className={`${styles.thresholdTag} numeral`} style={{ top: pct(y(series.threshold.value), CHART_H) }}>
@@ -535,7 +549,10 @@ function HistoryChart({ series, labels, play }: { series: BoardSeries; labels: B
           max={last}
           step="1"
           value={index}
-          onChange={(event) => { setEngaged(true); setIndex(Number(event.target.value)); }}
+          onChange={(event) => { setEngaged(true); setPicked(points[Number(event.target.value)].t); }}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") { setPicked(null); setEngaged(false); }
+          }}
           aria-valuetext={`${current.date}: ${formatMacroValue(current.value, series.format)}`}
         />
       </label>

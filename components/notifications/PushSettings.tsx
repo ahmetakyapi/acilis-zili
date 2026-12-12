@@ -285,7 +285,7 @@ export function PushSettings({
           title={labels.earningsPref}
           hint={labels.earningsPrefHint}
           checked={earningsOn}
-          disabled={savingPref}
+          saving={savingPref}
           onChange={toggleEarnings}
         />
       )}

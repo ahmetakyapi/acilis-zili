@@ -34,11 +34,11 @@
    Seansı" 78; aynı saatler hemen altındaki tabloda. */
 .band { display:grid; gap:3px; padding:4px 20px 16px; }
 .seg { min-width:0; }
-.segBar { display:block; height:8px; border-radius:999px; background:var(--bar-soft); }
+.segBar { display:block; height:8px; border:1px solid var(--primary); border-radius:999px; background:var(--bar-soft); }
 .seg[data-key="regular"] .segBar { background:var(--primary); }
 /* 23x5 gece seansı (28 Kasım): kenar seanslardan da açık — işlem var ama
    endeks ve kapanış orada oluşmuyor; büyüklük yine bandın eniyle okunuyor. */
-.seg[data-key="overnight"] .segBar { background:var(--bar-soft); opacity:.5; }
+.seg[data-key="overnight"] .segBar { background:var(--primary-wash); }
 /* Pencereler baştan sona açılır. Çerçeve şu anki seansı gösterir,
    uzunluk her zaman tam seans süresidir (geçen süre izlenimi yok). */
 .seg[data-current] .segBar { outline:2px solid var(--text-strong); outline-offset:2px; opacity:1; }

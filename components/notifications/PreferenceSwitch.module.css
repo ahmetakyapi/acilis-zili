@@ -7,6 +7,8 @@
 .control:checked::before { transform:translateX(18px); }
 .row:has(:disabled), .control:disabled { cursor:not-allowed; }
 .control:disabled { opacity:.55; }
+.row:has([aria-busy="true"]), .control[aria-busy="true"] { cursor:progress; }
+.control:focus-visible { outline:2px solid var(--line-focus); outline-offset:3px; }
 @media (prefers-reduced-motion:no-preference) {
   .control { transition:background-color var(--mark) var(--ease-brand); }
   .control::before { transition:transform var(--mark) var(--ease-brand); }

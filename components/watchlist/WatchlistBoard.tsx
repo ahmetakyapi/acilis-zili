@@ -29,7 +29,7 @@ import {
   setWatchlistNote,
 } from "@/app/actions/watchlist";
 import { ChangePill, LogoTile, Button } from "@/components/ui/primitives";
-import type { SearchHit } from "@/app/api/search/route";
+import { compareSearch, type CompareResponse } from "@/components/markets/compare-search";
 import type { Locale } from "@/lib/i18n/config";
 import { compareHref, MAX_COMPARE_SYMBOLS } from "@/lib/compare";
 import { cn, formatEtDateCompact, formatPercent, formatPrice, NO_VALUE } from "@/lib/utils";
@@ -532,7 +532,8 @@ function ListPanel({
   const endComparison = () => {
     setPicked([]);
     setMode("view");
-    requestAnimationFrame(() => compareTriggerRef.current?.focus({ preventScroll: true }));
+    // Uzun listede Escape odağı ekran dışında bırakmasın.
+    requestAnimationFrame(() => compareTriggerRef.current?.focus());
   };
   const compareTriggerRef = useRef<HTMLButtonElement>(null);
   /* DÜZENLE KİPİ (25 Ekim). Sıralama okları, not, çıkarma ve listenin
@@ -657,10 +658,11 @@ function ListPanel({
             className={visualStyles.compareTrigger}
             aria-label={comparing ? labels.cancel : labels.compare}
             aria-expanded={comparing}
+            aria-controls={comparing ? `karsilastir-${list.id}` : undefined}
             title={comparing ? labels.cancel : labels.compare}
             onClick={() => comparing ? endComparison() : setMode("compare")}
           >
-            <ArrowsLeftRight weight="bold" size={18} aria-hidden />
+            {comparing ? <X weight="bold" size={18} aria-hidden /> : <ArrowsLeftRight weight="bold" size={18} aria-hidden />}
             <span>{comparing ? labels.cancel : labels.compare}</span>
           </button>
         )}
@@ -686,7 +688,7 @@ function ListPanel({
 
       {/* Ekleme kutusu listenin başında durur; eklenen sembol sona yazılır. */}
       {comparing ? (
-        <div className={visualStyles.compareTray}>
+        <div id={`karsilastir-${list.id}`} className={visualStyles.compareTray}>
           <button type="button" aria-label={labels.cancel} onClick={endComparison}>
             <X size={17} weight="bold" aria-hidden />
           </button>
@@ -1298,10 +1300,7 @@ function AddSymbolRow({
      bakmadık" ayrı şeyler, istek düşünce sağlayıcı hatası "böyle bir sembol
      yok" diye yazılıyordu, ve ayrı bir `durum` state'i efekt gövdesinde
      yazılamıyor (`react-hooks/set-state-in-effect`). */
-  const [sonuc, setSonuc] = useState<{ term: string; hits: SearchHit[] } | null>(
-    null,
-  );
-  const [hataliTerim, setHataliTerim] = useState<string | null>(null);
+  const [sonuc, setSonuc] = useState<CompareResponse | null>(null);
   const [busy, setBusy] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   /** "Bu sembol listede zaten var" — sonuç listesinin yerinde görünür. */
@@ -1312,7 +1311,6 @@ function AddSymbolRow({
     setOpen(false);
     setQuery("");
     setSonuc(null);
-    setHataliTerim(null);
     setBusy(false);
     setNotice(null);
     /* ODAK "SEMBOL EKLE" DÜĞMESİNE DÖNER. Kutu kapanınca odak hiçbir yere
@@ -1335,15 +1333,11 @@ function AddSymbolRow({
         const res = await fetch(`/api/search?q=${encodeURIComponent(term)}`, {
           signal: controller.signal,
         });
-        if (!res.ok) {
-          setHataliTerim(term);
-          return;
-        }
-        const data = (await res.json()) as { hits: SearchHit[] };
-        setSonuc({ term, hits: data.hits ?? [] });
-      } catch (error) {
+        const data = res.ok ? await res.json() : null;
+        if (!controller.signal.aborted) setSonuc({ term, hits: data?.hits ?? null });
+      } catch {
         /* İptal hata değil — her tuş vuruşu bir öncekini iptal ediyor. */
-        if ((error as Error)?.name !== "AbortError") setHataliTerim(term);
+        if (!controller.signal.aborted) setSonuc({ term, hits: null });
       }
     }, 200);
     return () => {
@@ -1415,15 +1409,9 @@ function AddSymbolRow({
   }
 
   const aranan = query.trim();
-  /* Sonucu hangi terim için tuttuğumuz belli; "aranıyor" onun yokluğu. */
-  const durum: "bos" | "araniyor" | "hazir" | "hata" = !aranan
-    ? "bos"
-    : hataliTerim === aranan
-      ? "hata"
-      : sonuc?.term === aranan
-        ? "hazir"
-        : "araniyor";
-  const shownHits = aranan ? (sonuc?.hits ?? []).slice(0, 6) : [];
+  // Yeni yanıta kadar eski sonuç Enter ile eklenemez. Listeye zaten
+  // eklenmiş sembolleri süzmüyoruz, eylem bunlar için uyarı veriyor.
+  const { state, hits: shownHits } = compareSearch(aranan, sonuc, []);
 
   return (
     <div className="border-b border-line-soft px-4 py-3 sm:px-5">
@@ -1432,8 +1420,12 @@ function AddSymbolRow({
         <input
           ref={inputRef}
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setNotice(null);
+          }}
           onKeyDown={(event) => {
+            if (event.nativeEvent.isComposing) return;
             if (event.key === "Escape") reset();
             if (event.key === "Enter") {
               event.preventDefault();
@@ -1442,7 +1434,7 @@ function AddSymbolRow({
                  var olmayan bir satır kalıcı olarak "—" fiyatla duruyordu ve
                  kullanıcı onu silmekten başka bir şey yapamıyordu. */
               const pick = shownHits[0]?.symbol;
-              if (pick) void add(pick);
+              if (pick && !busy) void add(pick);
             }
           }}
           placeholder={labels.symbolPlaceholder}
@@ -1460,7 +1452,7 @@ function AddSymbolRow({
              `aria-disabled` ile durumu koruyor. */
           readOnly={busy}
           aria-disabled={busy}
-          className="h-10 flex-1 bg-transparent text-base text-strong outline-none placeholder:text-muted sm:text-sm"
+          className="h-10 min-w-0 flex-1 rounded-(--radius-sm) bg-transparent text-base text-strong placeholder:text-muted sm:text-sm"
           autoComplete="off"
           spellCheck={false}
         />
@@ -1500,9 +1492,9 @@ function AddSymbolRow({
                   }
                   void add(hit.symbol);
                 }}
-                className="flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-primary-wash aria-disabled:opacity-50"
+                className="flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-primary-wash focus-visible:-outline-offset-2 aria-disabled:opacity-50"
               >
-                <span className="numeral flex h-6 w-14 shrink-0 items-center justify-center rounded bg-primary-tint text-xs font-semibold text-primary">
+                <span className="numeral flex h-6 w-14 shrink-0 items-center justify-center rounded bg-primary-tint text-xs font-semibold text-primary-ink">
                   {hit.symbol}
                 </span>
                 <span className="min-w-0 flex-1 truncate text-sm text-body">
@@ -1514,10 +1506,10 @@ function AddSymbolRow({
           ))}
         </ul>
       ) : query.trim() ? (
-        <p className="mt-2 px-1 text-xs text-muted">
-          {durum === "araniyor"
+        <p role="status" className="mt-2 px-1 text-xs text-muted">
+          {state === "loading"
             ? labels.searching
-            : durum === "hata"
+            : state === "error"
               ? labels.searchFailed
               : labels.noResults}
         </p>

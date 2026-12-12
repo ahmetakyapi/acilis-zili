@@ -31,8 +31,10 @@
   font-size:var(--text-small); font-weight:600; line-height:1.2;
 }
 .railButton:hover { color:var(--text-strong); }
-.railActive, .railActive:hover { color:var(--on-primary); }
-.railPill { position:absolute; inset:0; border-radius:inherit; background:var(--primary); }
+/* Metin ve zemini aynı anda değiştir. Seçim imi iki buton arasında
+   kayarken beyaz harfler açık yüzeyde, koyu harfler mavide kalmasın. */
+.railActive, .railActive:hover { background:var(--primary); color:var(--on-primary); }
+.railPill { position:absolute; inset:3px; border:1px solid color-mix(in srgb,var(--on-primary) 48%,transparent); border-radius:calc(var(--radius-md) - 3px); pointer-events:none; }
 .railLabel, .railCount { position:relative; overflow-wrap:anywhere; }
 .railCount { font-size:var(--text-read); font-weight:700; }
 .share { grid-column:1/-1; --lane-tone:var(--line-strong); --bar-tone:var(--primary); }
@@ -49,8 +51,8 @@
   .rail:not(:has(> :nth-child(4))) .railButton { grid-template-columns:1fr; gap:4px; }
   .rail:not(:has(> :nth-child(4))) .share { margin-top:4px; }
 }
-@media (prefers-reduced-motion:no-preference) {
-  .railButton { transition:color 180ms var(--ease-brand); }
+@media (forced-colors:active) {
+  .railActive { outline:2px solid Highlight; outline-offset:-3px; }
 }
 
 /* Süzme: kap `data-filter`, satır ve gün bölümü `data-group` (InboxFilter.tsx). */

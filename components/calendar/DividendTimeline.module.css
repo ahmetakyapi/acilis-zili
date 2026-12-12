@@ -229,8 +229,11 @@
   font-weight: 400;
 }
 
-.cell[data-outside] {
-  opacity: 0.4;
+/* Pencere dışı, veri sorgulanan boş bir günden ayrı görünür. Tarihin
+   kendisini soluklaştırmadan boş hücreyi kesikli kenarla ayır. */
+.cell[data-outside][data-empty] {
+  outline: 1px dashed var(--line-strong);
+  outline-offset: -1px;
 }
 
 .cell[data-today] {

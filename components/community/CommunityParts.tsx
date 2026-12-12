@@ -214,7 +214,7 @@ export function PostCard({
             <Link
               href={`/topluluk/${post.slug}`}
               lang={post.locale}
-              className="transition-colors after:absolute after:inset-0 after:rounded-(--radius-md) group-hover:text-primary"
+              className="transition-colors after:absolute after:inset-0 after:rounded-(--radius-md) group-hover:text-primary-ink focus-visible:text-primary-ink"
             >
               {post.title}
             </Link>

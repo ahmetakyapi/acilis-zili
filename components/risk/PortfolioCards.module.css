@@ -1,7 +1,7 @@
 /* Risk Masası — portföy kartları (25 Ekim, kart düzeni). Renk anlamı
    RiskDesk.module.css başındaki notla aynı: ton üçlüsü `data-tone`dan
    (`--tone`, `--tone-soft`, `--tone-wash`; tanımı `.desk [data-tone]`),
-   nötr büyüklük `--primary-soft`, sayılar metin renginde. Derinlik tonla;
+   nötr büyüklük `--chart-a`, sayılar metin renginde. Derinlik tonla;
    gölge, cam, degrade yok. Kulvar ve yay kalınlığı `--lane-h`. */
 
 /* ------------------------------------------------------------ özet kartları */
@@ -88,7 +88,7 @@
   stroke: var(--line-soft);
 }
 .arcFill {
-  stroke: var(--primary-soft);
+  stroke: var(--chart-a);
   animation: draw 0.8s var(--ease-brand) both;
 }
 .arcTick {
@@ -96,7 +96,7 @@
   stroke-width: 1.5;
 }
 .arcEnd {
-  fill: var(--primary-soft);
+  fill: var(--chart-a);
   stroke: var(--premium-surface);
   stroke-width: 2;
 }
@@ -124,7 +124,7 @@
   stroke: var(--line-soft);
 }
 .ringFill {
-  stroke: var(--primary-soft);
+  stroke: var(--chart-a);
   animation: draw 0.8s var(--ease-brand) both;
 }
 .ringRest {
@@ -155,7 +155,7 @@
   content: "";
 }
 .sectorLegend li[data-lead]::before {
-  background: var(--primary-soft);
+  background: var(--chart-a);
 }
 /* Ad tek satır: telefonda (170 piksellik kart) "Sınıflandırılmamış"
    hecenin ortasından bölünüyordu (ölçüldü, 390). Tam ad `title`da. */
@@ -303,7 +303,7 @@
   padding: 16px 14px 14px;
   border-radius: var(--radius-lg, 12px);
   border: 1px solid var(--line);
-  background: var(--surface-solid);
+  background: var(--premium-surface);
   transition: border-color var(--default-transition-duration) var(--ease-brand);
 }
 .card::before {
@@ -386,7 +386,7 @@
   position: absolute;
   inset: 0 auto 0 0;
   border-radius: 999px;
-  background: var(--primary-soft);
+  background: var(--chart-a);
 }
 
 .cardFigure {
@@ -472,7 +472,7 @@
 }
 .trailLine {
   fill: none;
-  stroke: var(--primary-soft);
+  stroke: var(--chart-a);
   stroke-width: 2;
   stroke-linejoin: round;
   stroke-linecap: round;
@@ -489,8 +489,8 @@
   width: 8px;
   height: 8px;
   border-radius: 999px;
-  background: var(--primary-soft);
-  box-shadow: 0 0 0 2px var(--surface-solid);
+  background: var(--chart-a);
+  box-shadow: 0 0 0 2px var(--premium-surface);
   transform: translate(50%, -50%);
 }
 .trailLabels {
@@ -565,7 +565,7 @@
   inset-block: 0;
   left: 0;
   border-radius: 999px;
-  background: var(--primary-soft);
+  background: var(--chart-a);
 }
 .meterFill[data-dir="up"] {
   background: var(--up);
@@ -583,7 +583,7 @@
   background: var(--line-strong);
 }
 .toneFill {
-  --bar-tone: var(--tone-soft, var(--primary-soft));
+  --bar-tone: var(--tone-soft, var(--chart-a));
 }
 
 /* Uyarılar: kutu değil, saç teliyle ayrılmış ikonlu satırlar (31 Ekim).

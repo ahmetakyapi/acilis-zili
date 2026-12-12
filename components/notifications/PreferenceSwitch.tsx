@@ -4,12 +4,13 @@ import styles from "./PreferenceSwitch.module.css";
 /** Hesap genelindeki üç tercih grubunun ortak anahtarı. Gerçek onay
  *  kutusunu korur. Başlık kısa erişilebilir ad, ipucu ise açıklamadır. */
 export function PreferenceSwitch({
-  title, hint, checked, disabled, onChange, divided = false,
+  title, hint, checked, saving, disabled = false, onChange, divided = false,
 }: {
   title: string;
   hint: string;
   checked: boolean;
-  disabled: boolean;
+  saving: boolean;
+  disabled?: boolean;
   onChange: (checked: boolean) => void;
   divided?: boolean;
 }) {
@@ -27,7 +28,13 @@ export function PreferenceSwitch({
         aria-describedby={`${id}-hint`}
         checked={checked}
         disabled={disabled}
-        onChange={(event) => onChange(event.target.checked)}
+        /* Kayıt sürerken yerel disabled odağı düşürür. Kilit yalnızca
+           kalıcı engelde, geçici bekleme ise erişilebilir durumla. */
+        aria-busy={saving || undefined}
+        aria-disabled={saving || undefined}
+        onChange={(event) => {
+          if (!saving && !disabled) onChange(event.target.checked);
+        }}
         className={styles.control}
       />
     </label>

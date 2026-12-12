@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { comparableSeries, compareTimeline, nearestBarIndex } from "../components/markets/CompareTimeline";
+import { comparableSeries, compareLinePath, compareTimeline, nearestBarIndex } from "../components/markets/CompareTimeline";
 import { barKeyIndex, canPlotVolume } from "../components/stock/chart-reading";
 import { periodChangePct } from "../lib/compare";
 
@@ -20,6 +20,14 @@ test("ortak tarih ekseni hafta sonunu ve sembolde eksik günü fiyatlandırmaz",
   assert.equal(t.lines[2].values.get(t.days[0]), undefined);
   assert.equal(t.lines[2].values.get(t.days[2]), 0);
   assert.deepEqual(t.lines.map((line) => line.last), [a, b, c].map(periodChangePct));
+});
+
+test("eksik gün çizgiyle doldurulmaz, uçlarda ve arada tek kalan gerçek fiyat görünür", () => {
+  const days = [1, 2, 3, 4, 5, 8, 9, 10];
+  const values = new Map([[1, 0], [3, -2], [5, 3], [8, 4], [10, 0]]);
+  assert.equal(compareLinePath(days, values, 90, value => 10 - value),
+    "M0.00,10.00h0M20.00,12.00h0M40.00,7.00L70.00,6.00M90.00,10.00h0");
+  assert.equal(compareLinePath([], values, 90, value => value), "");
 });
 
 test("hatalı taban, yinelenen gün ve eksik zamanlı serinin getirisi çizilmez", () => {

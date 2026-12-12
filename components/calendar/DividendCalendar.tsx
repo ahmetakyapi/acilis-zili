@@ -240,7 +240,7 @@ function DividendStrip({
                 {count > 0 && <span className={`figure ${styles.cellCount}`}>{count}</span>}
                 {count > 0 && (
                   <span className={styles.cellLane}>
-                    <span className={`bar-fill ${styles.cellFill}`} style={{ "--ratio": Math.max(0.06, count / maxCount) } as CSSProperties} />
+                    <span className={`bar-fill ${styles.cellFill}`} style={{ "--ratio": count / maxCount } as CSSProperties} />
                   </span>
                 )}
               </>

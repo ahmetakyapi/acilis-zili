@@ -11,7 +11,7 @@ import {
 import type { CompareSeries } from "@/lib/compare";
 import { barKeyIndex } from "@/components/stock/chart-reading";
 import { duoTicks } from "@/lib/duo-chart";
-import { compareTimeline, nearestBarIndex } from "./CompareTimeline";
+import { compareLinePath, compareTimeline, nearestBarIndex } from "./CompareTimeline";
 import styles from "./CompareChart.module.css";
 
 /**
@@ -150,23 +150,8 @@ export function CompareChart({
   const paths = useMemo(() => {
     const yAt = (value: number) =>
       PAD_Y + (1 - (value - geometry.min) / geometry.span) * (HEIGHT - PAD_Y * 2);
-    return lines.map(({ values }) => {
-      let open = false;
-      let path = "";
-      for (const day of days) {
-        const value = values.get(day);
-        if (value === undefined) {
-          // Diğer serinin barı varken bu seri eksikse arayı çizgiyle doldurma.
-          open = false;
-          continue;
-        }
-        const x = ((day - first) / span) * WIDTH;
-        path += `${open ? "L" : "M"}${x.toFixed(2)},${yAt(value).toFixed(2)}`;
-        open = true;
-      }
-      return path;
-    });
-  }, [lines, days, first, span, geometry]);
+    return lines.map(({ values }) => compareLinePath(days, values, WIDTH, yAt));
+  }, [lines, days, geometry]);
 
   if (days.length < 2) return null;
 
@@ -235,6 +220,7 @@ export function CompareChart({
           tabIndex={0}
           role="group"
           aria-label={title}
+          aria-keyshortcuts="ArrowLeft ArrowRight Home End Escape"
           onPointerMove={(event) => updateFromClientX(event.clientX)}
           onPointerDown={(event) => updateFromClientX(event.clientX)}
           onPointerLeave={(event) => { if (event.pointerType !== "touch") clearReading(); }}
@@ -395,7 +381,7 @@ export function CompareChart({
           <span>{date.format(days[days.length - 1] * 86400000)}</span>
         </div>
       </div>
-      <p role="status" className="sr-only">
+      <p role="status" aria-atomic="true" className="sr-only">
         {reading && [reading.date, ...reading.values.map((row) => `${row.symbol} ${formatPercent(row.value, locale)}`)].join(", ")}
       </p>
 

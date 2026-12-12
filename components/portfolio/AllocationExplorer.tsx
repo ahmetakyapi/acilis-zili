@@ -22,8 +22,8 @@ export function AllocationExplorer({ slices, center, radius, empty }: {
   empty: string;
 }) {
   const [picked, setPicked] = useState<string | null>(null);
-  const [hover, setHover] = useState<string | null>(null);
-  const active = slices.find(slice => slice.key === (hover ?? picked));
+  const [preview, setPreview] = useState<string | null>(null);
+  const active = slices.find(slice => slice.key === (preview ?? picked));
   return (
     <div className={styles.allocationBody} data-draw="">
       <div className={styles.ring}>
@@ -46,20 +46,21 @@ export function AllocationExplorer({ slices, center, radius, empty }: {
           ))}
         </svg>
         <div className={styles.ringCenter}>
-          {active && <span className="sr-only">{center}</span>}
-          {active ? (
+          {/* Toplam yerinde kalır. Her önizleme sonunda RollingFigure yeniden başlamaz. */}
+          <span className={active ? "sr-only" : "contents"}>{center}</span>
+          {active && (
             <div aria-hidden className={styles.sliceReadout}>
               <strong className="numeral">{active.value}</strong>
               <span>{active.label}</span>
             </div>
-          ) : center}
+          )}
         </div>
       </div>
       {slices.length === 0 ? (
         <p className={styles.allocationEmpty}>{empty}</p>
       ) : (
         <ul className={styles.legend} onKeyDown={event => {
-          if (event.key === "Escape") { setHover(null); setPicked(null); }
+          if (event.key === "Escape") { setPreview(null); setPicked(null); }
         }}>
           {slices.map(slice => (
             <li key={slice.key}>
@@ -67,10 +68,12 @@ export function AllocationExplorer({ slices, center, radius, empty }: {
                 type="button"
                 aria-pressed={picked === slice.key}
                 data-active={active === slice || undefined}
-                onPointerEnter={event => { if (event.pointerType === "mouse") setHover(slice.key); }}
-                onPointerLeave={() => setHover(null)}
+                onPointerEnter={event => { if (event.pointerType === "mouse") setPreview(slice.key); }}
+                onPointerLeave={() => setPreview(null)}
+                onFocus={event => { if (event.currentTarget.matches(":focus-visible")) setPreview(slice.key); }}
+                onBlur={() => setPreview(null)}
                 onClick={() => {
-                  setHover(null);
+                  setPreview(null);
                   setPicked(current => current === slice.key ? null : slice.key);
                 }}
               >

@@ -235,7 +235,7 @@ export function RatePath({
               className={styles.pathCol}
               data-thin={step.liquidity === "thin" || undefined}
               tabIndex={0}
-              aria-label={`${date}: ${labels.expected} ${format(value)}; ${labels.step.replace("{n}", bp(step.moveBps))}; ${sides}${step.liquidity === "thin" ? `; ${labels.thin}` : ""}`}
+              aria-label={[`${date}, ${labels.expected} ${format(value)}`, labels.step.replace("{n}", bp(step.moveBps)), `${labels.cumulative} ${bp(step.cumulativeBps)}`, sides, step.liquidity === "thin" && labels.thin].filter(Boolean).join(", ")}
             >
               <div className={styles.pathPlot}>
                 <span className={styles.pathDot} style={{ top: `${yOf(value)}%` }} />
@@ -247,7 +247,7 @@ export function RatePath({
                 <span className={styles.pathUnit}>{labels.bps.replace("{n}", "").trim()}</span>
               </span>
               <span className={styles.pathDate}>{date}</span>
-              <div className={styles.pathTip} aria-hidden>
+              <div className={styles.pathTip} aria-hidden style={{ "--anchor": `${((i + 1.5) / cols) * 100}%` } as CSSProperties}>
                 <p>{date}</p>
                 <dl>
                   <dt>{labels.expected}</dt>

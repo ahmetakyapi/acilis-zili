@@ -1,7 +1,8 @@
 /* Risk Masası (25 Ekim). Renk anlamı tek üçlü: rejim ve puan tonları görüş
    üçlüsünden (yeşil / pirinç / kırmızı, globals.css → --verdict-*); yön
    renkleri (--up / --down) yalnız artış ve azalış; nötr veri çizimi
-   markanın yumuşak mavisi (--primary-soft), sayılar metin renginde.
+   grafik mavisi (--chart-a), sayılar metin renginde. Açık temada
+   --line-soft üstündeki çizim kontrastı 2,95:1 → 4,33:1.
    Derinlik tonla: panel → sunken. Gölge, cam, ışıma yok. Kulvar 5 px.
    `tabular-nums` yok (Schibsted Grotesk virgülü rakam genişliğine çekiyor). */
 
@@ -217,7 +218,7 @@
 }
 .sparkLine {
   fill: none;
-  stroke: var(--primary-soft);
+  stroke: var(--chart-a);
   stroke-width: 2;
   stroke-linejoin: round;
   stroke-linecap: round;
@@ -647,8 +648,7 @@
 }
 .forecastBand .rangeSpan {
   top: 5px;
-  background: var(--primary-soft);
-  opacity: 0.6;
+  background: var(--chart-a);
 }
 .forecastBand .rangeZero {
   top: 0;
@@ -1226,7 +1226,7 @@
   stroke: var(--line-soft);
 }
 .hitFill {
-  stroke: var(--primary-soft);
+  stroke: var(--chart-a);
 }
 .hitBase {
   stroke: var(--text-strong);

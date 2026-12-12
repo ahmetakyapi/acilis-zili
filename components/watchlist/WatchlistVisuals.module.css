@@ -135,8 +135,8 @@
 /* Seçili semboller ve eylem uzun listede aynı yerde kalır. Başlıktaki
    karşılaştırma butonu dar ekranda yalnız simgeyle açılır. */
 .compareTrigger, .compareTray button, .compareTray a, .compareCheck { display:inline-flex; justify-content:center; align-items:center; min-width:44px; min-height:44px; border-radius:10px; cursor:pointer; }
-.compareTrigger { margin-block:-6px; gap:6px; padding-inline:10px; font-weight:600; color:var(--primary-ink); font-size:14px; }
-.compareTrigger:hover, .compareTray button:hover { background:var(--primary-wash); }
+.compareTrigger { margin-block:-6px; gap:6px; padding-inline:10px; font-weight:600; color:var(--primary-ink); font-size:14px; scroll-margin-top:calc(var(--app-bar-h) + 12px); }
+.compareTrigger:hover, .compareTrigger[aria-expanded="true"], .compareTray button:hover { background:var(--primary-wash); }
 @media (max-width:639.98px) { .compareTrigger span { display:none; } }
 .compareTray { display:flex; gap:8px; align-items:center; position:sticky; top:var(--app-bar-h,0px); z-index:2; padding:6px 12px 6px 4px; border-bottom:1px solid var(--line-soft); background:var(--panel-fixed); }
 .compareTray > span { flex:1; min-width:0; display:flex; gap:2px 10px; flex-wrap:wrap; font-size:14px; font-weight:600; color:var(--text-strong); overflow-wrap:anywhere; }
@@ -144,5 +144,7 @@
 .compareTray a { padding-inline:12px; font-size:14px; font-weight:600; background:var(--primary); color:var(--on-primary); }
 .compareTray a:hover { background:var(--primary-hover); }
 .compareCheck { margin-left:-6px; }
-.compareCheck input { width:19px; height:19px; accent-color:var(--primary); cursor:pointer; }
+.compareCheck input { width:19px; height:19px; accent-color:var(--primary); cursor:pointer; scroll-margin-top:calc(var(--app-bar-h) + 80px); }
+.compareCheck:has(input:enabled):hover { background:var(--primary-wash); }
+.compareCheck input:focus-visible { outline-offset:4px; }
 .compareCheck input:disabled { cursor:not-allowed; }

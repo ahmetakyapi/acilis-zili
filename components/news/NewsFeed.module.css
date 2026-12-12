@@ -45,7 +45,7 @@
 .company:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px; }
 .companyHead { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .companyId { display: grid; min-width: 0; }
-.companySymbol { font-family: var(--font-mono); font-size: 14px; font-weight: 700; color: var(--text-strong); }
+.companySymbol { font-size: 14px; font-weight: 700; color: var(--text-strong); }
 .companyName { font-size: 13px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .companyFoot { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin-top: auto; }
 .companyCount { font-size: 15px; font-weight: 700; color: var(--text-strong); white-space: nowrap; }
@@ -113,7 +113,7 @@
   display: inline-flex; align-items: baseline; gap: 5px; padding: 2px 6px; border-radius: var(--radius-xs, 6px);
   background: var(--surface-sunken); font-size: 13px;
 }
-.symName { font-family: var(--font-mono); font-weight: 700; color: var(--text-soft); }
+.symName { font-weight: 700; color: var(--text-soft); }
 .sym .figure { font-size: 13px; }
 
 @media (prefers-reduced-motion: reduce) {

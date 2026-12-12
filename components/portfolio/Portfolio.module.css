@@ -1113,11 +1113,11 @@
 
 .journeyDot[data-kind="cost"] {
   border: 2px solid var(--text-muted);
-  background: var(--surface-solid);
+  background: var(--premium-surface);
 }
 
 .journeyDot[data-kind="price"] {
-  border: 2px solid var(--surface-solid);
+  border: 2px solid var(--premium-surface);
   background: var(--text-strong);
   box-shadow: 0 0 0 1px var(--line-strong);
 }

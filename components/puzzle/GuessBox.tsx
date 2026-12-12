@@ -72,6 +72,7 @@ export function GuessBox({
   const [picked, setPicked] = useState<PoolOption | null>(null);
   const [hint, setHint] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
 
   const fits = useMemo(() => new Set(candidates.map((option) => option.symbol)), [candidates]);
   const matches = useMemo(() => {
@@ -154,7 +155,22 @@ export function GuessBox({
   const browsing = !foldForSearch(query, locale) && !picked;
   const remaining = candidates.filter((option) => !guessed.has(option.symbol)).length;
   const listOpen = open && matches.length > 0;
-  const activeId = listOpen ? `bulmaca-secenek-${matches[Math.min(active, matches.length - 1)]?.symbol}` : undefined;
+  /* İpucu ya da tahmin yanıtı listeyi kısaltırsa klavye, vurgu ve
+     ekran okuyucu hâlâ aynı şirketi işaret etmeli. */
+  const selectedIndex = Math.min(active, matches.length - 1);
+  const activeId = listOpen ? `bulmaca-secenek-${matches[selectedIndex].symbol}` : undefined;
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list || !activeId) return;
+    const option = document.getElementById(activeId);
+    if (!option || !list.contains(option)) return;
+    /* On iki satırın tamamı sığmaz. Yalnız listeyi kaydır, tahtayı
+       imlecin altından çekecek bir sayfa kaydırması yapma. */
+    const view = list.getBoundingClientRect();
+    const row = option.getBoundingClientRect();
+    if (row.top < view.top) list.scrollTop -= view.top - row.top;
+    else if (row.bottom > view.bottom) list.scrollTop += row.bottom - view.bottom;
+  }, [activeId, selectedIndex]);
 
   return (
     <form
@@ -195,18 +211,21 @@ export function GuessBox({
           onClick={() => setOpen(true)}
           onBlur={() => setOpen(false)}
           onKeyDown={(event) => {
+            if (event.nativeEvent.isComposing) return;
             if (event.key === "ArrowDown" && matches.length > 0) {
               event.preventDefault();
               setOpen(true);
-              setActive((value) => (value + 1) % matches.length);
+              setActive(listOpen ? (selectedIndex + 1) % matches.length : 0);
             } else if (event.key === "ArrowUp" && matches.length > 0) {
               event.preventDefault();
               setOpen(true);
-              setActive((value) => (value - 1 + matches.length) % matches.length);
+              setActive(listOpen ? (selectedIndex - 1 + matches.length) % matches.length : matches.length - 1);
             } else if (event.key === "Enter" && listOpen) {
               event.preventDefault();
-              choose(matches[Math.min(active, matches.length - 1)]);
-            } else if (event.key === "Escape") {
+              choose(matches[selectedIndex]);
+            } else if (event.key === "Escape" && listOpen) {
+              event.preventDefault();
+              event.stopPropagation();
               setOpen(false);
             }
           }}
@@ -217,7 +236,7 @@ export function GuessBox({
               {fill(labels.candidatesHead, { n: remaining })}
             </p>
           )}
-          <ul id="bulmaca-secenekler" role="listbox" aria-label={browsing ? fill(labels.candidatesHead, { n: remaining }) : labels.inputLabel} className={styles.listbox}>
+          <ul ref={listRef} id="bulmaca-secenekler" role="listbox" aria-label={browsing ? fill(labels.candidatesHead, { n: remaining }) : labels.inputLabel} className={styles.listbox}>
             {matches.map((option, index) => {
               const fit = fits.has(option.symbol);
               return (
@@ -225,11 +244,11 @@ export function GuessBox({
                   key={option.symbol}
                   id={`bulmaca-secenek-${option.symbol}`}
                   role="option"
-                  aria-selected={index === active}
-                  className={cn(styles.option, index === active && styles.optionActive)}
+                  aria-selected={index === selectedIndex}
+                  className={cn(styles.option, index === selectedIndex && styles.optionActive)}
                   data-fit={fit ? undefined : "no"}
                   onMouseDown={(event) => event.preventDefault()}
-                  onMouseEnter={() => setActive(index)}
+                  onMouseMove={() => setActive(index)}
                   onClick={() => choose(option)}
                 >
                   <LogoTile symbol={option.symbol} logoUrl={option.logoUrl} size="sm" />
@@ -256,7 +275,14 @@ export function GuessBox({
         <button
           type="button"
           className={styles.remaining}
+          aria-controls="bulmaca-secenekler"
+          aria-expanded={listOpen && browsing}
+          disabled={disabled && !pending}
           onClick={() => {
+            setPicked(null);
+            setQuery("");
+            setActive(0);
+            setHint(null);
             inputRef.current?.focus();
             setOpen(true);
           }}
@@ -270,7 +296,7 @@ export function GuessBox({
               büyüklük (`--bar-soft`), yön değil. Çizim `data-draw` kapısıyla
               bir kez, değişince yeniden (`key`). */}
           <span aria-hidden className={cn("value-lane", styles.pool)} data-draw>
-            <i key={remaining} className="value-bar bar-fill" data-end="end" style={{ left: 0, width: `${Math.max(2, (remaining / options.length) * 100)}%` } as CSSProperties} />
+            <i key={remaining} className="value-bar bar-fill" data-end="end" style={{ left: 0, width: `${(remaining / options.length) * 100}%` } as CSSProperties} />
           </span>
           <span className={styles.remainingLink}>{labels.candidatesShow}</span>
         </button>

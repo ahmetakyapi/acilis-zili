@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { canUseGameShortcut } from "./game-shortcuts";
 import { useRouter } from "next/navigation";
 import { Cards, LockSimple } from "@phosphor-icons/react/dist/ssr";
 import { Button, Panel, PanelHeader } from "@/components/ui/primitives";
@@ -290,10 +291,8 @@ export function StockPuzzle({ initial, options, labels, locale, shareUrl, archiv
   useEffect(() => {
     if (finished) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
-      const target = event.target as HTMLElement | null;
-      const typing = target?.closest("input, textarea, select, [contenteditable='true']");
-      if (typing) return;
+      if (!canUseGameShortcut(event)) return;
+      const target = event.target;
       if ((event.key === "j" || event.key === "J") && jokerReady) {
         event.preventDefault();
         void submitRef.current(JOKER);

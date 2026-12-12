@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 import { MagnifyingGlass, Plus, X } from "@phosphor-icons/react";
 import type { SearchHit } from "@/app/api/search/route";
 import { startRouteProgress } from "@/components/layout/RouteProgress";
 import { useCompareOptional } from "@/components/markets/CompareLive";
+import { compareSearch, type CompareResponse } from "./compare-search";
 import { compareHref } from "@/lib/compare";
 import { cn } from "@/lib/utils";
 
@@ -79,23 +80,26 @@ export function CompareAdd({
      yalnızca zamanlayıcı/ağ callback'inde" diyor. Bilgi zaten elimizde:
      sonucu HANGİ TERİM için tuttuğumuzu saklarsak, "aranıyor" bunun
      yokluğundan çıkıyor. */
-  const [sonuc, setSonuc] = useState<{ term: string; hits: SearchHit[] } | null>(
-    null,
-  );
-  const [hataliTerim, setHataliTerim] = useState<string | null>(null);
+  const [sonuc, setSonuc] = useState<CompareResponse | null>(null);
+  const listId = useId();
+  const addRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const term = query.trim();
 
   const reset = useCallback(() => {
     setOpen(false);
     setQuery("");
     setSonuc(null);
-    setHataliTerim(null);
   }, []);
+
+  function cancel() {
+    reset();
+    window.requestAnimationFrame(() => addRef.current?.focus());
+  }
 
   // Debounce'lu arama — setState yalnızca zamanlayıcı/ağ callback'inde.
   useEffect(() => {
     if (!open) return;
-    const term = query.trim();
     if (!term) return;
     const controller = new AbortController();
     const id = window.setTimeout(async () => {
@@ -103,23 +107,20 @@ export function CompareAdd({
         const res = await fetch(`/api/search?q=${encodeURIComponent(term)}`, {
           signal: controller.signal,
         });
-        if (!res.ok) {
-          setHataliTerim(term);
-          return;
-        }
+        if (!res.ok) throw new Error("search");
         const data = (await res.json()) as { hits?: SearchHit[] };
-        setSonuc({ term, hits: data.hits ?? [] });
-      } catch (error) {
+        if (!controller.signal.aborted) setSonuc({ term, hits: data.hits ?? [] });
+      } catch {
         /* İPTAL HATA DEĞİL. Her tuş vuruşu bir öncekini iptal ediyor;
            onu "hata" saymak yazarken kutuyu kırmızıya boyardı. */
-        if ((error as Error)?.name !== "AbortError") setHataliTerim(term);
+        if (!controller.signal.aborted) setSonuc({ term, hits: null });
       }
     }, 200);
     return () => {
       controller.abort();
       window.clearTimeout(id);
     };
-  }, [query, open]);
+  }, [term, open]);
 
   const pick = useCallback(
     (symbol: string) => {
@@ -145,6 +146,7 @@ export function CompareAdd({
   if (!open) {
     return (
       <button
+        ref={addRef}
         type="button"
         onClick={() => {
           setOpen(true);
@@ -158,38 +160,47 @@ export function CompareAdd({
     );
   }
 
-  const term = query.trim();
   /* Sonucu hangi terim için tuttuğumuz belli; "aranıyor" onun yokluğu. */
-  const durum: "bos" | "araniyor" | "hazir" | "hata" = !term
-    ? "bos"
-    : hataliTerim === term
-      ? "hata"
-      : sonuc?.term === term
-        ? "hazir"
-        : "araniyor";
   /* Zaten seçili olan sembol sonuçlarda GÖRÜNMEZ: tıklanınca aynı listeyi
      üreteceği için hiçbir şey olmuyormuş gibi görünürdü. */
-  const shown = (sonuc?.hits ?? [])
-    .filter((hit) => !symbols.includes(hit.symbol))
-    .slice(0, 6);
+  const { state, hits: shown } = compareSearch(term, sonuc, symbols);
+
+  function navigate(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.nativeEvent.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      cancel();
+      return;
+    }
+    if (event.target === inputRef.current && event.key === "Enter") {
+      event.preventDefault();
+      /* Yalnızca listeden seçilen eklenir — yazılan metin sembol
+         sayılmaz; olmayan bir sembol tabloya "—" olarak girerdi. */
+      if (shown[0]) pick(shown[0].symbol);
+      return;
+    }
+    if (!shown.length || (event.key !== "ArrowUp" && event.key !== "ArrowDown")) return;
+    const options = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>("li button"));
+    const index = event.target instanceof HTMLButtonElement ? options.indexOf(event.target) : -1;
+    if (index === -1 && event.target !== inputRef.current) return;
+    event.preventDefault();
+    const next = index + (event.key === "ArrowUp" ? -1 : 1);
+    if (next < 0) inputRef.current?.focus();
+    else options[next]?.focus();
+  }
 
   return (
-    <div className={cn("relative", wide && "w-full")}>
-      <div className="flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface px-3 sm:min-h-9">
+    <div className={cn("relative", wide && "w-full")} onKeyDown={navigate}>
+      <div className="flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface px-3 focus-within:border-(--line-focus) focus-within:shadow-(--shadow-focus) sm:min-h-9">
         <MagnifyingGlass weight="duotone" size={14} className="shrink-0 text-muted" />
         <input
           ref={inputRef}
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Escape") reset();
-            if (event.key === "Enter") {
-              event.preventDefault();
-              /* Yalnızca listeden seçilen eklenir — yazılan metin sembol
-                 sayılmaz; olmayan bir sembol tabloya "—" olarak girerdi. */
-              if (shown[0]) pick(shown[0].symbol);
-            }
+          onChange={(event) => {
+            if (event.target.value.trim() !== term) setSonuc(null);
+            setQuery(event.target.value);
           }}
+          aria-controls={term ? listId : undefined}
           placeholder={labels.placeholder}
           /* YER TUTUCU ERİŞİLEBİLİR AD DEĞİL. Kutunun görünen tek açıklaması
              `placeholder`dı ve o, yazmaya başlayınca KAYBOLUYOR; ekran
@@ -217,7 +228,7 @@ export function CompareAdd({
         />
         <button
           type="button"
-          onClick={reset}
+          onClick={cancel}
           aria-label={labels.cancel}
           className="tap-44 -mr-1 flex size-7 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:text-strong"
         >
@@ -235,8 +246,10 @@ export function CompareAdd({
             da OPAK; `--surface-elevated` saydam ve altındaki grafik
             sonuçların içinden okunuyordu. */
         <ul
+          id={listId}
+          aria-busy={state === "loading"}
           className={cn(
-            "absolute inset-x-0 top-[calc(100%+6px)] z-20 overflow-hidden rounded-(--radius-md) border border-line bg-overlay-surface",
+            "absolute inset-x-0 top-[calc(100%+6px)] z-20 max-h-[50dvh] overflow-y-auto overscroll-contain rounded-(--radius-md) border border-line bg-overlay-surface shadow-(--shadow-floating)",
             /* Geniş kutuda liste de kutu kadar: kahraman bloğunda 256
                piksellik bir liste, altında durduğu alanın yarısı kadardı. */
             !wide && "sm:left-0 sm:right-auto sm:w-64",
@@ -244,11 +257,9 @@ export function CompareAdd({
         >
           {shown.length === 0 ? (
             <li className="px-3 py-2.5 text-small text-muted">
-              {durum === "araniyor"
-                ? labels.searching
-                : durum === "hata"
-                  ? labels.searchFailed
-                  : labels.noResults}
+              <span role="status">
+                {state === "loading" ? labels.searching : state === "error" ? labels.searchFailed : labels.noResults}
+              </span>
             </li>
           ) : (
             shown.map((hit) => (
@@ -256,16 +267,16 @@ export function CompareAdd({
                 <button
                   type="button"
                   onClick={() => pick(hit.symbol)}
-                  className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left transition-colors hover:bg-primary-wash"
+                  className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left transition-colors hover:bg-primary-wash focus-visible:bg-primary-wash focus-visible:-outline-offset-2"
                 >
                   {/* Rozet satırın yüksekliğini o belirliyor: `h-5` ile
                       satır 10+20+10 = 40 piksel kalıyordu. `h-6` onu 44'e
                       çıkarıyor ve aynı listeyi kuran kardeşiyle hizalıyor
                       (WatchlistBoard, `h-6 w-14`). Burada `.tap-44`
-                      ÇALIŞMAZ: kapsayıcı liste `overflow-hidden` taşıyor
+                      ÇALIŞMAZ: kapsayıcı liste kaydırma alanı taşıyor
                       (ortak yuvarlak köşe onu gerektiriyor) ve sözde öğeyle
                       yapılan genişletme kırpılır. */}
-                  <span className="numeral flex h-6 w-12 shrink-0 items-center justify-center rounded bg-primary-tint text-tiny font-semibold text-primary">
+                  <span className="numeral flex h-6 min-w-12 shrink-0 items-center justify-center rounded bg-primary-tint px-1 text-tiny font-semibold text-primary-ink">
                     {hit.symbol}
                   </span>
                   <span className="min-w-0 flex-1 truncate text-small text-body">

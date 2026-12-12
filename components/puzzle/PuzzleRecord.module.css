@@ -62,7 +62,6 @@
 .dist li[data-today] .count, .dist li[data-today] .key { color:var(--up); }
 .dist li[data-today] .key { text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:2px; }
 .key { font-size:var(--text-nano); font-weight:600; line-height:1; color:var(--text-muted); }
-.idle .key { opacity:.7; }
 
 /* Telefon: başlık, hücreler, grafik alt alta; grafik tam genişlik.
    Medya sorgusu, kap sorgusu değil: kap sorgusu kabın KENDİSİNİ

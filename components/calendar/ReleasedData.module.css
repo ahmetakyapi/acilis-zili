@@ -51,7 +51,7 @@
 .figure[data-dir="above"] .key[data-mark="dot"] { background: var(--up); }
 .figure[data-dir="below"] .key[data-mark="dot"] { background: var(--down); }
 .key[data-mark="zero"] { width: 2px; height: 12px; border-radius: 1px; background: var(--text-strong); }
-.key[data-mark="notch"] { width: 3px; height: 9px; border-radius: 2px; background: var(--text-muted); opacity: .7; }
+.key[data-mark="notch"] { width: 3px; height: 9px; border-radius: 2px; background: var(--text-muted); }
 
 /* ---- Sapma çizgisi ----
    Ray 24 piksel: ortada 5 piksellik kulvar (`--line-soft`), beklenti 18
@@ -72,7 +72,7 @@
 .line[data-dir="below"] { --bar-tone: var(--down); }
 .rail { --notch-out: -3px; }
 .rail > .axis { position: absolute; inset: 9.5px 0 auto; }
-.previous { position: absolute; top: 7px; width: 3px; height: 10px; margin-left: -1.5px; border-radius: 2px; background: var(--text-muted); opacity: .7; }
+.previous { position: absolute; top: 7px; width: 3px; height: 10px; margin-left: -1.5px; border-radius: 2px; background: var(--text-muted); box-shadow: 0 0 0 1px var(--premium-surface); }
 
 /* KÜÇÜK HÂL (6 Kasım, inceleme; `DeviationLine compact`): bülten kartının
    "Günün Verileri" karosu. Ray 24 → 14 piksel, işaretler orantılı ve hepsi
