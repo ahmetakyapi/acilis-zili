@@ -21,13 +21,13 @@ import { getHolidays, getStatus, getSymbolNames } from "@/lib/data";
 import { getI18n } from "@/lib/i18n";
 import { pageMetadata } from "@/lib/page-meta";
 import { getDisplayQuotes } from "@/lib/providers";
+import { sessionPrice } from "@/lib/market-cap";
 import { displayZone, formatInZone } from "@/lib/session-clock";
 import {
   TECHNICAL_SYMBOLS,
   technicalHref,
   editionTime,
   livePriceLabel,
-  sessionQuote,
   newestEdition,
   nextEdition,
   pendingSymbols,
@@ -76,10 +76,14 @@ export default async function TechnicalPage() {
     getPublishedSymbols(),
   ]);
   const notice = feedNotice(status, locale, t);
+  /* Pano, kartlar ve özet aynı kotasyonu kabul eder. Tarih veya
+     sembol uyuşmuyorsa yalnız yayımlanan analiz fotoğrafı kalır. */
   const quoteMap = quotes.ok
-    ? Object.fromEntries(Object.entries(quotes.data).map(([symbol, quote]) =>
-        [symbol, sessionQuote(quote, status)!] as const,
-      ))
+    ? Object.fromEntries(Object.entries(quotes.data)
+        .filter(([symbol, quote]) => quote?.symbol === symbol && sessionPrice(quote, status, quotes.stale) !== null)
+        .map(([symbol, quote]) => [
+          symbol, status.overnightOpen ? { ...quote, changePct: null, change: null, prevClose: null } : quote,
+        ] as const))
     : {};
   /* "Şu An" mı "Son Fiyat" mı — kural `livePriceLabel` üzerinde ve kartla
      dağılım balonu AYNI fonksiyonu soruyor. Kotasyonu olmayan kart

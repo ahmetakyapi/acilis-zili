@@ -46,7 +46,8 @@ export function BoardSortMenu({
   dir: "asc" | "desc";
   /** "Sırala" */
   label: string;
-  /** Satırın sağ sütunundaki iki sayının adı ("Değişim · Fiyat"). */
+  /** Satırın ikinci ölçüsü. İlk ölçü sıralama butonunda görünmüyorsa
+      (ör. ada göre sıralama) ikisinin adı beraber gelir. */
   caption?: string;
   ascLabel: string;
   descLabel: string;

@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { compareLevels, stanceSlices } from "../components/technical/directory-data";
+import { compareLevels, sharedPriceBasis, stanceSlices, technicalCompanyName } from "../components/technical/directory-data";
+
+test("teknik listede profil eksikse şirket adı korunur, sembol iki kez yazılmaz", () => {
+  assert.equal(technicalCompanyName("ANT", null), "Anthropic");
+  assert.equal(technicalCompanyName("DELL", "DELL"), "Dell Technologies");
+  assert.equal(technicalCompanyName("LLY", "Lilly (Eli)"), "Eli Lilly");
+  assert.equal(technicalCompanyName("NVDA", "NVIDIA Corporation"), "NVIDIA Corporation");
+  assert.equal(technicalCompanyName("MU", "MU"), "");
+});
 
 const levels = {
   entryLow: 95, entryHigh: 98, stop: 85,
@@ -79,4 +87,17 @@ test("alım planının ilk hedefi geçilince uzaklık aşağıyı gösterir", ()
   assert.equal(target.value, 110);
   assert.equal(target.pct, -12);
   assert.equal(compareLevels("buy", 110, levels)[0].state, "at");
+});
+
+test("görüş dağılımı ortak fiyat zamanını yalnız aynı dayanağa ait değişimlerde gösterir", () => {
+  const quote = { price: { changePct: 1.2, basis: "Son Fiyat · 11 Ara" } };
+  const earlier = { price: { changePct: 0, basis: "Son Fiyat · 10 Ara" } };
+  const pending = { price: { changePct: null, basis: "Analiz Anında" } };
+  const all = Array(16).fill(quote);
+  assert.equal(sharedPriceBasis(all), quote.price.basis);
+  assert.equal(sharedPriceBasis([...all, pending]), quote.price.basis);
+  assert.equal(sharedPriceBasis([pending, {}]), null);
+  assert.equal(sharedPriceBasis([quote, earlier]), null);
+  assert.equal(sharedPriceBasis([quote, { price: { changePct: 0 } }]), null);
+  assert.equal(sharedPriceBasis([{ price: { changePct: 0 } }, quote]), null);
 });

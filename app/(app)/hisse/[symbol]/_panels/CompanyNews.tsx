@@ -42,7 +42,7 @@ export async function CompanyNews({
     </Panel>
   );
   if (!result.ok) {
-    return frame(<EmptyState title={t.common.noData} hint={t.common.noDataHint} />);
+    return frame(<EmptyState compact title={t.common.noData} hint={t.common.noDataHint} />);
   }
 
   if (result.data.length === 0) return null;

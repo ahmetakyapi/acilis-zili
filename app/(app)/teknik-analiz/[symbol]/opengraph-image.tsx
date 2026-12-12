@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { verdictLabel, verdictOf } from "@/lib/analysis";
 import { DEFAULT_LOCALE, getDictionary } from "@/lib/i18n";
 import { OG_CONTENT_TYPE, OG_SIZE, clip, ogFonts, sectionOg } from "@/lib/og";
-import { isTechnicalSymbol, slotLabel } from "@/lib/technical";
+import { isArchivedTechnicalSymbol, isReadableTechnicalSymbol, slotLabel } from "@/lib/technical";
 import { getTechnicalDetail } from "@/lib/technical-data";
 import { formatEtDateCompact } from "@/lib/utils";
 
@@ -34,14 +34,16 @@ export default async function TechnicalOgImage({
 }) {
   const { symbol: raw } = await params;
   const symbol = raw.toUpperCase();
-  if (!isTechnicalSymbol(symbol)) return new Response(null, { status: 404 });
+  if (!isReadableTechnicalSymbol(symbol)) return new Response(null, { status: 404 });
   const t = getDictionary(DEFAULT_LOCALE);
   const detail = await getTechnicalDetail(symbol);
   const row = detail?.row ?? null;
+  const archived = isArchivedTechnicalSymbol(symbol);
+  if (archived && !row) return new Response(null, { status: 404 });
 
   return new ImageResponse(
     sectionOg({
-      eyebrow: t.technical.title,
+      eyebrow: archived ? t.technical.archiveLabel : t.technical.title,
       title: symbol,
       dek: row ? clip(row.copy.tr.headline, 150) : t.technical.description,
       leadVerdict: row ? verdictOf(row.stance) : undefined,

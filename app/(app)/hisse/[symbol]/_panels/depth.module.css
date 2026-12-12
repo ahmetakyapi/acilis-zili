@@ -612,6 +612,18 @@
   /* Tutar hapın hemen yanında (24 Kasım, denetim: sağa yaslı tutarla hap
      arasında 1440'ta ~330 piksel ölü boşluk vardı). */
   ul.tradeGrid > li > a > :nth-child(4) { justify-self:start; }
+
+  /* AAPL örneğinde tek yatırımcı, iki Kongre işlemi. 1440'ta tek kayıt
+     için de ikinci sütun ayrılıyordu. Artık iki kısa liste aynı satırı
+     paylaşır (1320 - 2 kenar = 2 × 659 px). Daha uzun işlem listesi
+     kendi iki sütununu korur. Tek kayıtta boş ikinci sütun açılmaz. */
+  ul.holderGrid:has(> li:only-child),
+  ul.tradeGrid:has(> li:only-child),
+  .investorPair ul.tradeGrid { grid-template-columns:auto minmax(0,1fr) max-content max-content; }
+  .investorPair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .investorPair > :first-child, .investorPair > :last-child { grid-column:1 / -1; }
+  .investorPair .trades { min-width:0; border-left:1px solid var(--line-soft); }
+  .investorPair ul.tradeGrid > li:nth-child(even) { padding-inline-start:0; }
 }
 
 /* BANT VE GEÇMİŞ RAPORLAR figürü (12 Ekim, `ExpectedMoveFigure`) 10 Kasım

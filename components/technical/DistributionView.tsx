@@ -1,7 +1,6 @@
 "use client";
 
-import { CaretLeft, CaretRight, X } from "@phosphor-icons/react";
-import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import type { SliceKey, stanceSlices } from "./directory-data";
 import styles from "./Distribution.module.css";
 
@@ -12,8 +11,7 @@ type Labels = {
   filter: string;
   all: string;
   tracked: string;
-  previous: string;
-  next: string;
+  basis: string | null;
   filtered: string;
   filteredOne: string;
 };
@@ -44,8 +42,7 @@ export function DistributionView({ slices, rows, labels }: {
 }) {
   const active = useSyncExternalStore(subscribe, selection, () => "all");
   const selected = slices.find((slice) => slice.key === active);
-  const visible = selected ? rows.filter((row) => row.key === selected.key) : rows;
-  const count = visible.filter((row) => row.key !== "pending").length;
+  const count = selected?.count ?? rows.filter((row) => row.key !== "pending").length;
   const apply = (key: SliceKey | "all") => {
     const value = active === key ? "all" : key;
     document.querySelector<HTMLInputElement>(selector + `[value="${value}"]`)?.click();
@@ -54,87 +51,53 @@ export function DistributionView({ slices, rows, labels }: {
     <div className={styles.distribution}>
       <div className={styles.heading}>
         <h2 id="technical-distribution" className="text-base">{labels.title}</h2>
+        {labels.basis && <span>{labels.basis}</span>}
+      </div>
+      <div className={styles.summary} role="group" aria-label={labels.filter}>
         <button
           type="button"
           className={styles.reset}
           aria-pressed={!selected}
-          aria-controls="technical-plans"
+          aria-label={`${labels.all} · ${rows.length} ${labels.tracked}`}
+          aria-controls="technical-stocks technical-plans"
           onClick={() => apply("all")}
         >
-          {selected && <X size={13} weight="bold" aria-hidden />}
+          <span className={styles.dial} data-draw aria-hidden>
+            <svg viewBox="0 0 120 120" fill="none">
+              {slices.map((slice) => slice.arc && (
+                <path key={slice.key} d={slice.arc} data-slice={slice.key}
+                  data-selected={selected ? selected.key === slice.key : undefined}
+                  data-motion-draw="arc" pathLength="1" strokeDasharray="1" />
+              ))}
+            </svg>
+            <b className="numeral">{rows.length}</b>
+          </span>
           {labels.all}
         </button>
-      </div>
-      <div className={styles.summary}>
-        <div className={styles.dial} data-draw aria-hidden>
-          <svg viewBox="0 0 120 120" fill="none">
-            {slices.map((slice) => slice.arc && (
-              <path key={slice.key} d={slice.arc} data-slice={slice.key}
-                data-selected={selected ? selected.key === slice.key : undefined}
-                data-motion-draw="arc" pathLength="1" strokeDasharray="1" />
-            ))}
-          </svg>
-          <div>
-            <b className="numeral">{selected ? selected.count : rows.length}</b>
-            <span>{selected ? selected.label : labels.tracked}</span>
-          </div>
-        </div>
-        <div role="group" aria-label={labels.filter} className={styles.legend}>
-          {slices.filter((slice) => slice.key !== "pending" || slice.count > 0).map((slice) => (
-            <button key={slice.key} type="button" data-slice={slice.key}
-              disabled={slice.count === 0 || slice.key === "pending"}
-              aria-pressed={selected?.key === slice.key}
-              aria-controls="technical-plans"
-              onClick={() => apply(slice.key)}>
-              <i aria-hidden />
-              <span>{slice.label}</span>
-              <b className="numeral">{slice.count}</b>
-              <span className="numeral">{slice.percent}</span>
-            </button>
-          ))}
-        </div>
+        {slices.filter((slice) => slice.key !== "pending" || slice.count > 0).map((slice) => (
+          <button key={slice.key} type="button" data-slice={slice.key}
+            disabled={slice.count === 0 || slice.key === "pending"}
+            aria-pressed={selected?.key === slice.key}
+            aria-controls="technical-stocks technical-plans"
+            onClick={() => apply(slice.key)}>
+            <span>{slice.label}</span>
+            <b className="numeral">{slice.count}</b>
+            <span className="numeral">{slice.percent}</span>
+          </button>
+        ))}
       </div>
       <span className="sr-only" role="status">
         {(count === 1 ? labels.filteredOne : labels.filtered).replace("{n}", String(count))}
       </span>
-      <CompanyPages key={active} rows={visible} labels={labels} />
-    </div>
-  );
-}
-
-/* Üç satırlık sayfa: bütün şirketler sunucu çıktısında bağlantı olarak
-   durur. Parmakla kaydırma, oklar ve Tab aynı kaydırma alanını kullanır. */
-function CompanyPages({ rows, labels }: { rows: DistributionRow[]; labels: Labels }) {
-  const [page, setPage] = useState(0);
-  const rail = useRef<HTMLDivElement>(null);
-  const size = 3;
-  const pages = Math.ceil(rows.length / size);
-  const move = (delta: number) => {
-    const node = rail.current;
-    if (node) node.scrollTo({ left: (page + delta) * node.clientWidth });
-  };
-  return (
-    <div className={styles.companies}>
-      <div className={styles.rail} ref={rail} onScroll={({ currentTarget: node }) => {
-        if (node.clientWidth) setPage(Math.min(pages - 1, Math.max(0, Math.round(node.scrollLeft / node.clientWidth))));
-      }}>
-        {Array.from({ length: pages }, (_, index) => (
-          <ul key={index} className={styles.page}>
-            {rows.slice(index * size, (index + 1) * size).map(({ symbol, content }) => <li key={symbol}>{content}</li>)}
-          </ul>
+      {/* Önceki üçlü sayfalarda 16. şirketi görmek için beş kez ilerlemek
+          gerekiyordu. Tek listede Tab sırası yayındaki sırayı izler.
+          Filtre yalnız aşağıdaki planları daraltır. Dağılımda eşleşeni
+          işaretleyerek diğer şirketler ve sol kolonla denge korunur. */}
+      <ul id="technical-stocks" aria-labelledby="technical-distribution" className={styles.companies}>
+        {rows.map(({ symbol, key, content }) => (
+          <li key={symbol} data-match={selected?.key === key || undefined}>{content}</li>
         ))}
-      </div>
-      {pages > 1 && (
-        <div className={styles.navigation}>
-          <button type="button" aria-label={labels.previous} aria-disabled={page === 0} onClick={() => page > 0 && move(-1)}>
-            <CaretLeft size={16} weight="bold" aria-hidden />
-          </button>
-          <span className="numeral" aria-live="polite" aria-atomic="true">{page + 1} / {pages}</span>
-          <button type="button" aria-label={labels.next} aria-disabled={page + 1 >= pages} onClick={() => page + 1 < pages && move(1)}>
-            <CaretRight size={16} weight="bold" aria-hidden />
-          </button>
-        </div>
-      )}
+      </ul>
     </div>
   );
 }

@@ -577,9 +577,6 @@ async function ScreenerTable({
           meta={(() => {
             const parts = [
               presetNote,
-              hasMore
-                ? L.showing.replace("{n}", String(shown.length)).replace("{total}", String(total))
-                : null,
               quotesResult.ok && quotesResult.stale
                 ? staleMark(t.data.mayBeStale, quotesResult.fetchedAt, locale)
                 : null,
@@ -643,7 +640,7 @@ async function ScreenerTable({
               items={(["fk", "buyume", "marj", "roe", "borc", "cap"] as SortKey[]).map((key) => ({ key, label: sortLabels[key], href: sortHref(key), active: sort === key }))}
               dir={dir}
               label={t.markets.phoneSort}
-              caption={view !== "kart" ? `${sortLabels[sort]} · ${sortLabels[sort === "cap" ? "fk" : "cap"]}` : undefined}
+              caption={view !== "kart" ? sortLabels[sort === "cap" ? "fk" : "cap"] : undefined}
               ascLabel={t.markets.phoneSortAsc}
               descLabel={t.markets.phoneSortDesc}
             />

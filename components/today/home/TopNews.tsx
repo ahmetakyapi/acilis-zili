@@ -69,7 +69,7 @@ export async function TopNews({ locale, t }: { locale: Locale; t: Dictionary }) 
   const pool = wide.slice(0, TOP_NEWS_POOL);
 
   if (pool.length === 0) {
-    return <EmptyState title={t.news.empty} />;
+    return <EmptyState compact title={t.news.empty} />;
   }
 
   /* Yer tutucu görseller GENİŞ havuz üzerinden: yedekler de oradan geliyor

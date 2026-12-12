@@ -99,7 +99,7 @@ export function MembersTable({
   if (rows.length === 0) {
     return (
       <Panel>
-        <EmptyState title={t.common.noData} />
+        <EmptyState compact title={t.common.noData} />
       </Panel>
     );
   }
@@ -360,7 +360,7 @@ export function MembersTable({
         items={sortItems}
         dir={dir}
         label={t.markets.phoneSort}
-        caption={`${slotLabel[lead]} · ${slotLabel[second]}`}
+        caption={lead === sort ? slotLabel[second] : `${slotLabel[lead]} · ${slotLabel[second]}`}
         ascLabel={t.markets.phoneSortAsc}
         descLabel={t.markets.phoneSortDesc}
       />

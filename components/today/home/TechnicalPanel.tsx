@@ -1,5 +1,6 @@
 import { Panel, PanelHeader, PanelLink } from "@/components/ui/primitives";
 import { getHolidays, getSymbolNames } from "@/lib/data";
+import { technicalCompanyName } from "@/components/technical/directory-data";
 import { todayEt } from "@/lib/market-hours";
 import type { CSSProperties } from "react";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
@@ -53,7 +54,7 @@ export async function TechnicalPanel({ locale, t }: { locale: Locale; t: Diction
   // Adı yalnızca balona saklamıyoruz. Künye servisi yanıt vermezse de
   // sembolün altında aynı sembolü tekrarlamak yerine yerel adı kullan.
   function companyName(symbol: string) {
-    for (const raw of [meta[symbol]?.name, indexMemberOf(symbol)?.name, ALL_SYMBOL_SEEDS.find((row) => row.symbol === symbol)?.name]) {
+    for (const raw of [technicalCompanyName(symbol, meta[symbol]?.name), indexMemberOf(symbol)?.name, ALL_SYMBOL_SEEDS.find((row) => row.symbol === symbol)?.name]) {
       const name = shortCompanyName(raw);
       if (name && name.toUpperCase() !== symbol) return name;
     }

@@ -49,8 +49,8 @@
    karosunda. Yüzeyler düz `--premium-surface`, ayrımı sayfa zemini ile
    kenar çizgisi kuruyor. Kalan tek degrade Mercek bloğunun kayıtlı
    yüzeyi (page.tsx → StoriesSpotlight). */
-.hero { position:relative; isolation:isolate; padding:20px 24px; border:1px solid var(--line); border-radius:var(--radius-feature); background:var(--premium-surface); scroll-margin-top:160px; }
-.heroTopline { display:flex; justify-content:space-between; align-items:center; gap:16px; padding-bottom:14px; border-bottom:1px solid var(--line-soft); }
+.hero { position:relative; isolation:isolate; padding:16px 24px; border:1px solid var(--line); border-radius:var(--radius-feature); background:var(--premium-surface); scroll-margin-top:160px; }
+.heroTopline { display:flex; justify-content:space-between; align-items:center; gap:16px; padding-bottom:10px; border-bottom:1px solid var(--line-soft); }
 /* GAZETE KÜNYESİ: solda tarih, sağda saat (gerekçe page.tsx). Üst şerit
    saatle birlikte büyümüştü — saat 30 puntoyken yanındaki 11 punto onu bir
    dipnot gibi gösteriyordu; tarih 12 punto, yarım kalın, koyu mürekkep.
@@ -77,7 +77,7 @@
    ibaretti, saatlerine yer yoktu. Deste 2×2 kartta kalıyor, yalnızca her
    kart daralıyor (1440'ta ~310'dan ~235 piksele); fiyat ve yüzde tek
    satıra sığıyor, kıvılcım çizgisi kısalıyor. */
-.heroMain { display:grid; grid-template-columns:minmax(0,1.22fr) minmax(0,.88fr); align-items:stretch; gap:28px; padding-top:18px; padding-bottom:0; }
+.heroMain { display:grid; grid-template-columns:minmax(0,1.16fr) minmax(0,1fr); align-items:stretch; gap:24px; padding-top:14px; padding-bottom:0; }
 /* KOPYA KOLONU İKİ UCUNDAN SABİTLENİYOR (22 Eylül).
    `align-self:center` kolonu ortalıyordu ve boşluk iki banda bölünüyordu:
    1440'ta rozetin üstünde 45, tarih satırının altında 46 piksel (1280'de
@@ -130,7 +130,7 @@
    ayrı özellik, üstteki imler için kullanılan `translate` ile birleşir.
    Opaklık 0'dan başlamıyor: maske yalnızca alt %40'ı örtüyor, yani ilk
    karede başlığın üstü zaten boyalı (LCP beklemiyor). */
-.headline { max-width:22ch; font-size:clamp(30px,10.75cqi,68px); font-weight:600; line-height:1.08; letter-spacing:-.05em; color:var(--text-strong); text-wrap:balance; animation:headline-in 560ms var(--ease-brand) both; }
+.headline { max-width:22ch; font-size:clamp(26px,9.1cqi,52px); font-weight:600; line-height:1.08; letter-spacing:-.05em; color:var(--text-strong); text-wrap:balance; animation:headline-in 560ms var(--ease-brand) both; }
 @keyframes headline-in {
   from { transform:translateY(.28em); clip-path:inset(-.3em -.1em 40% -.1em); }
   to { transform:none; clip-path:inset(-.3em -.1em -.3em -.1em); }
@@ -160,7 +160,7 @@
    sahneyi kutusuna oranını koruyarak sığdırıyor, sıfıra inince hiç
    görünmüyor. */
 .countdownRow { display:flex; align-items:center; gap:clamp(6px,2.5cqi,22px); min-width:0; }
-.countdownRow .countdown { flex:none; }
+.countdownRow .countdown { flex:1; justify-content:space-between; }
 /* Sayaç sıfıra varınca zili GİZLEYEN kural kalktı (14 Ekim). Rakamların
    yanında ayrı bir zil (BellLoader) çalıyor ve bu sahne `visibility` ile
    tek karede yok oluyordu; artık zil anında çalan şey bu zilin kendisi
@@ -175,7 +175,7 @@
 .heroTopRow { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; min-width:0; margin-bottom:10px; }
 .heroTopRow .heroSession { margin-bottom:0; }
 .heroBell {
-  --bell:clamp(64px,14cqi,104px);
+  --bell:clamp(44px,10cqi,72px);
   flex:none; height:var(--bell); aspect-ratio:160 / 150;
   margin-top:calc(var(--bell) * -.2);
 }
@@ -210,11 +210,11 @@
 @media (min-width:1024px) {
   @container hero-copy (min-width:440px) {
     .heroTopRow:lang(tr):not([data-long]) { align-items:flex-start; }
-    .heroTopRow:lang(tr):not([data-long]) .heroBell { --bell:max(64px, min(132px, 17cqi, (100cqi - 7.7 * min(10.75cqi, 68px) - 24px) * .9375)); margin-top:-8px; margin-bottom:calc(28px - var(--bell)); }
+    .heroTopRow:lang(tr):not([data-long]) .heroBell { --bell:max(64px, min(92px, 14cqi, (100cqi - 7.7 * min(9.1cqi, 52px) - 24px) * .9375)); margin-top:-8px; margin-bottom:calc(28px - var(--bell)); }
   }
-  @container hero-copy (min-width:720px) {
+  @container hero-copy (min-width:515px) {
     .heroTopRow:lang(tr)[data-long] { align-items:flex-start; }
-    .heroTopRow:lang(tr)[data-long] .heroBell { --bell:max(64px, min(132px, 17cqi, (100cqi - 8.8 * min(10.75cqi, 68px) - 24px) * .9375)); margin-top:-8px; margin-bottom:calc(28px - var(--bell)); }
+    .heroTopRow:lang(tr)[data-long] .heroBell { --bell:max(64px, min(92px, 14cqi, (100cqi - 8.8 * min(9.1cqi, 52px) - 24px) * .9375)); margin-top:-8px; margin-bottom:calc(28px - var(--bell)); }
   }
 }
 /* Ölçüm (22 Eylül, TR, başsız Chrome, `.tmp-sep22b-home-hero-after.mjs`):
@@ -246,7 +246,7 @@
 /* Alt ızgara bütün çubukları aynı eksene koyar. Kimlik ve fiyatın
    genişliğini en uzun satır belirler, kalan alan yalnız çizime gider. */
 .indexRanking { display:grid; flex:1 1 auto; grid-template-columns:auto minmax(0,1fr) auto; grid-auto-rows:1fr; column-gap:clamp(8px,1.2vw,16px); }
-.indexRank { display:grid; grid-column:1/-1; grid-template-columns:subgrid; align-items:center; min-height:56px; border-radius:var(--radius-sm); }
+.indexRank { display:grid; grid-column:1/-1; grid-template-columns:subgrid; align-items:center; min-height:49px; border-radius:var(--radius-sm); }
 .indexRank + .indexRank { border-top:1px solid var(--line-soft); }
 .indexRank > span:not([data-lane]) { display:grid; font-size:var(--text-small); line-height:1.35; }
 .indexRank > span:first-child { color:var(--text-strong); }
@@ -271,7 +271,7 @@
 /* Kart bir bağlantı: üzerine gelince yalnızca kenar rengi değişiyor
    (sitenin tek hover dili, `.panel-hover`). İki piksellik kalkma ve renkli
    gölge kaldırıldı — kartlar yerinde duruyor, sayı oynamıyor. */
-.indexCard { min-width:0; min-height:118px; height:100%; overflow:hidden; position:relative; padding:12px 14px 10px; border:1px solid var(--line); border-radius:12px; background:var(--premium-surface); transition:border-color 250ms var(--ease-brand), background-color 250ms var(--ease-brand), scale 120ms var(--ease-brand); }
+.indexCard { min-width:0; min-height:99px; height:100%; overflow:hidden; position:relative; padding:9px 12px 8px; border:1px solid var(--line); border-radius:12px; background:var(--premium-surface); transition:border-color 250ms var(--ease-brand), background-color 250ms var(--ease-brand), scale 120ms var(--ease-brand); }
 /* KIVILCIM ÇİZGİSİ YOKSA TABAN YÜKSEKLİK DE YOK.
    `min-height` çizginin yerini ayırmak için var. Çizgi artık kotasyon bu
    seansa ait değilse hiç çizilmiyor (gerekçesi `IndexStrip` içinde) ve o
@@ -284,9 +284,9 @@
    ise orada her zaman duruyordu. */
 .indexCard:not(:has(.indexSpark)) { min-height:0; }
 .indexIdentity { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:3px 8px; }
-.indexSkeleton { width:100%; height:118px; border-radius:14px; }
-.indexQuote { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 9px; margin-top:8px; }
-.indexValue { margin-top:8px; font-size:26px; font-weight:700; line-height:1.15; letter-spacing:-.03em; color:var(--text-strong); }
+.indexSkeleton { width:100%; height:99px; border-radius:14px; }
+.indexQuote { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 9px; margin-top:4px; }
+.indexValue { margin-top:8px; font-size:23px; font-weight:700; line-height:1.15; letter-spacing:-.03em; color:var(--text-strong); }
 .indexQuote .indexValue { margin:0; }
 /* DEĞİŞEN SAYI BİR KEZ YANAR (canlı tazeleme, `IndexLive`). Zemin yön
    renginin soluk tonundan şeffafa 600 ms'de, marka eğrisiyle; azaltılmış
@@ -306,7 +306,7 @@
    (ekran görüntüsüyle bildirildi). `flex-basis:100%` onu her genişlikte
    alta alıyor. */
 .indexBasis { flex-basis:100%; color:var(--text-muted); font-size:var(--text-tiny); font-weight:600; line-height:1.3; }
-.indexSpark { margin-top:10px; height:32px; width:100%; }
+.indexSpark { margin-top:6px; height:26px; width:100%; }
 /* KIVILCIM SAHNESİ (10 Kasım) — gerekçe IndexLive.tsx → SessionStage.
    Kap `.indexSpark`in ölçüsünü taşıyor (boy kuralları aynen geçerli), SVG
    onu dolduruyor. Bant çukur tonda, iki kenarı zil çentiği (1 piksel,
@@ -361,7 +361,7 @@
   .indexLive { flex:1 1 auto; }
   .indexLive > .indexGrid { flex:1 1 auto; grid-auto-rows:1fr; }
   .indexCard { display:flex; flex-direction:column; }
-  .indexCard > .indexSpark, .indexWeek, .indexWeek > .indexSpark { flex:1 1 32px; height:auto; min-height:32px; max-height:64px; }
+  .indexCard > .indexSpark, .indexWeek, .indexWeek > .indexSpark { flex:1 1 26px; height:auto; min-height:26px; max-height:58px; }
   .indexWeek { display:flex; flex-direction:column; max-height:none; }
 }
 /* Beş seans yedeği: çizgi ve altında künyesi ("5 Seans −%1,24"). */
@@ -386,10 +386,10 @@
 /* BÖLÜM BAŞLIĞI TEK BASAMAK (10 Kasım, ekranlar arası denetim). Sayfada
    altı ayrı h2 ölçüsü vardı (14 / 16 / 19 / 25 / 32 / 40): "Sektörler ve
    Temalar" 40/700, "Bugünün Akışı" ve "Öne Çıkan Haberler" 25/600 — üç
-   bölüm başlığı iki ölçekte. Şimdi üçü de `clamp(25px,2.8vw,36px)` / 600
+   bölüm başlığı iki ölçekte. Şimdi üçü de `clamp(23px,2.4vw,31px)` / 600
    (şirket sayfasının `.chapter` kuralı); panel başlığı 16/700
    (`PanelHeader`), küçük kart başlığı 14/700. 1440'ta 36, 390'da 25. */
-.sectionHeading h2 { font-size:clamp(25px,2.8vw,36px); font-weight:600; letter-spacing:-.035em; line-height:1.1; color:var(--text-strong); }
+.sectionHeading h2 { font-size:clamp(23px,2.4vw,31px); font-weight:600; letter-spacing:-.035em; line-height:1.1; color:var(--text-strong); }
 .sectionHeading p { font-size:var(--text-base); line-height:1.6; color:var(--text-body); }
 .flowPanel .sectionHeading { gap:4px; }
 .flowPanel .sectionHeading p { font-size:var(--text-small); }
@@ -410,7 +410,7 @@
 /* Yatay pay token (1 Aralık 2026, globals.css → "PANEL İÇ PAYI"): 26 → 20,
    bülten metni öteki panellerin hattında (1440'ta x=87 → 81). */
 .brief > section { padding:26px calc(var(--panel-inset) - 1px); border-color:var(--primary-faint); border-radius:var(--radius-panel); background:var(--premium-surface); }
-.brief h2 { font-size:clamp(25px, 2.2vw, 33px); line-height:1.16; letter-spacing:-.035em; max-width:30ch; }
+.brief h2 { font-size:clamp(23px, 2.1vw, 30px); line-height:1.16; letter-spacing:-.035em; max-width:30ch; }
 
 /* ---- Mercek ---- */
 /* Öne çıkan Mercek düz yüzeyde; ayrımı mavi kenarlık taşıyor, köşe
@@ -435,7 +435,7 @@
    Mercek'in mavi kenarlı yüzeyi (bir dönem degrade) kalktı; bloğu ayıran
    artık manşetin boyu ve rakam karoları. */
 .storySpotlight { min-width:0; border-top:1px solid var(--line); }
-.storySpotlight h3 { color:var(--text-strong); font-size:clamp(26px, 2.3vw, 33px); font-weight:600; line-height:1.13; }
+.storySpotlight h3 { color:var(--text-strong); font-size:clamp(24px, 2.1vw, 30px); font-weight:600; line-height:1.13; }
 /* Manşet bağlantısı zeminde: eksi kenar boşluğu + 12 dolgu, hover tonu
    yuvarlak köşeli bir yüzey olarak okunur; içerik bölümün hattında. */
 .storySpotlight > a { margin-inline:-12px; padding:8px 12px 22px; border-radius:var(--radius-panel); }
@@ -444,7 +444,7 @@
    başlığın ALTINDAYDI (28 Eylül); üç açık bölüm aynı kalıba geçti: çizgi
    bölümü bir önceki panelden ayırır, başlık kendi içeriğine yapışık. */
 .sectionHead { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:22px 0 2px; border-top:1px solid var(--line); }
-.sectionTitle { color:var(--text-strong); font-size:clamp(25px,2.8vw,36px); font-weight:600; letter-spacing:-.035em; line-height:1.1; }
+.sectionTitle { color:var(--text-strong); font-size:clamp(23px,2.4vw,31px); font-weight:600; letter-spacing:-.035em; line-height:1.1; }
 /* Kolon içi kutusuz bölüm (Mercek, analizler, Haftaya Bakış): üstte
    hairline, `PanelHeader` (yan dolgusuz), içerik zeminde. */
 .open { --week-pad:0px; min-width:0; border-top:1px solid var(--line); }
@@ -839,22 +839,22 @@
      10 KASIM GECESİ: kural kalktı (sıra DOM'da, page.tsx); dünya artık
      hareketlerin ve favorilerin ardında, bugünün parçasında. */
   .page { gap:18px; }
-  .hero { padding:18px; overflow:hidden; }
+  .hero { padding:14px 18px; overflow:hidden; }
   /* KIRILABİLİR SATIR. 390'da künye ile saat tek satır (13 piksel pay);
      360'ta 17 piksel eksik ve `nowrap` künye saatin altına giriyordu.
      Sarınca saat kendi satırına, sağa iner — üst üste binmez. */
   .heroTopline { flex-wrap:wrap; gap:6px 10px; align-items:center; padding-bottom:12px; }
 
-  .heroMain { gap:16px; padding-top:14px; }
-  .indexDeck { padding:12px 0 0; }
+  .heroMain { gap:12px; padding-top:10px; }
+  .indexDeck { padding:8px 0 0; }
   .indexHeading { margin-bottom:8px; }
   .indexLive { row-gap:8px; }
   .indexQuote { gap:2px 5px; margin-top:6px; }
   .indexQuote > p:nth-child(2) { font-size:var(--text-tiny); }
-  .indexCard { min-height:106px; padding:10px; }
-  .indexSkeleton { height:106px; border-radius:12px; }
-  .indexValue { font-size:22px; }
-  .indexSpark { height:27px; margin-top:8px; }
+  .indexCard { min-height:90px; padding:8px; }
+  .indexSkeleton { height:90px; border-radius:12px; }
+  .indexValue { font-size:20px; }
+  .indexSpark { height:23px; margin-top:5px; }
   /* TELEFONDA DA ZİL BAŞLIĞIN SAĞINA ASILI (10 Kasım, ikinci tur). Zil
      çipin satırında 64 piksel boyla kendi satırını açıyordu: 390'da çip
      295'te, başlık 323'te; üst şerit ile çip arasında 43 piksel hava.
@@ -875,8 +875,9 @@
   }
   .hero + .flowPanel { margin-top:-6px; }
   .flowPanel { padding:16px 14px 0; }
-  .dashboard { gap:24px; }
-  .dashboard > [data-col] { gap:20px; }
+  /* Mobilde kolonlar display:contents. Kart aralığını gerçek üst
+     ızgara belirler, diğer sayfaların bölüm aralığıyla aynı tut. */
+  .dashboard { gap:var(--page-section-gap); }
   /* 16 (11 Kasım): kart telefonda ~8 piksel kısalır, satırlar 8 piksel genişler (özet kartının telefon boyu turu, BriefBody). */
   .brief > section { padding:16px calc(var(--panel-inset) - 1px); }
   .storySpotlight > .storyLead { padding:6px 12px 18px; }
@@ -1002,8 +1003,12 @@
 .phaseNext { color:var(--text-body); font-size:var(--text-small); font-weight:500; }
 .phaseNext time { white-space:nowrap; color:var(--primary-ink); font-weight:650; }
 .phaseLink:is(:hover,:focus-visible) .phaseNext { color:var(--primary-ink); }
+/* Kısa seans ve geçiş aynı satıra sığıyorsa ayırma. Uzun etiketler
+   kendi grubu içinde sarılır, rakamlarla zil aynı sıraya itilmez. */
 @container hero-copy (width < 420px) {
-  .phaseLink { align-items:flex-start; flex-direction:column; }
+  .phaseLink { gap:3px 6px; }
+  .phaseNext { column-gap:5px; }
+  .heroTopRow { gap:6px; margin-bottom:7px; }
 }
 @media (prefers-reduced-motion:no-preference) {
   .phaseNext > span[aria-hidden] { animation:phase-arrow var(--draw) var(--ease-brand) backwards; }

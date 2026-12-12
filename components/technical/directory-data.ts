@@ -1,6 +1,32 @@
 import type { VerdictKey } from "@/lib/analysis";
 import { openPlan, type OpenSide } from "@/lib/technical";
 
+/* Yeni kapsama giren şirketin profili ilk yayına yetişmeyebilir.
+   Kimlikten fiyat, görüş veya piyasa değeri çıkarılmaz. */
+const companyNames = new Map([
+  ["ANT", "Anthropic"], ["DELL", "Dell Technologies"], ["LLY", "Eli Lilly"],
+  ["NVDA", "NVIDIA"], ["META", "Meta Platforms"],
+]);
+
+export function technicalCompanyName(symbol: string, name?: string | null): string {
+  const label = name?.trim();
+  if (symbol === "LLY" && /^Lilly \(Eli\)/i.test(label ?? "")) return "Eli Lilly";
+  if (label && label.toUpperCase() !== symbol) return label;
+  return companyNames.get(symbol) ?? "";
+}
+
+/** Ortak damga yalnız değişim yüzdelerinin tamamı aynı değeri taşıyorsa
+ * yazılır. Eksik fiyat (bekleyen) ile sıfır değişim farklı durumlardır. */
+export function sharedPriceBasis(entries: readonly { price?: { changePct: number | null; basis?: string } }[]) {
+  let common: string | null = null;
+  for (const { price } of entries) {
+    if (price?.changePct == null) continue;
+    if (!price.basis || (common && common !== price.basis)) return null;
+    common = price.basis;
+  }
+  return common;
+}
+
 export type SliceKey = VerdictKey | "pending";
 
 /** Payda yalnızca görüş yazılmış hisselerle sınırlı değil. Bekleyen

@@ -5,16 +5,16 @@ import { THEME_COOKIE, isTheme, type Theme } from "./i18n/config";
  * ortak kopya. Asıl palet globals.css, eşleşme testi theme-contrast.test.ts. */
 export const THEME_PALETTE = {
   light: {
-    page: "#f2f6fb", card: "#ffffff", accent: "#0b69b8", onPrimary: "#ffffff",
-    strong: "#101c2b", body: "#3a5067", muted: "#52667a", brass: "#8c7200",
-    up: "#0c7350", down: "#c01a3d", lane: "rgb(16 32 52 / 0.06)",
-    rule: "rgb(16 32 52 / 0.17)", water: "rgb(13 116 196 / 0.045)",
+    page: "#f3f3f4", card: "#ffffff", accent: "#2453c6", onPrimary: "#ffffff",
+    strong: "#15161a", body: "#464850", muted: "#5f626c", brass: "#8c7200",
+    up: "#0c7048", down: "#c21f3a", lane: "rgb(10 10 11 / 0.055)",
+    rule: "rgb(10 10 11 / 0.15)", water: "rgb(36 83 198 / 0.045)",
   },
   dark: {
-    page: "#08101a", card: "#111b29", accent: "#3cb7fb", onPrimary: "#06121f",
-    strong: "#e4ecf4", body: "#afc1d4", muted: "#92a6bb", brass: "#dcc057",
-    up: "#40d699", down: "#fa6680", lane: "rgb(255 255 255 / 0.065)",
-    rule: "rgb(255 255 255 / 0.2)", water: "rgb(60 183 251 / 0.06)",
+    page: "#0b0b0c", card: "#19191c", accent: "#a4b4d8", onPrimary: "#0a0a0b",
+    strong: "#e7e7eb", body: "#bcbcc5", muted: "#a1a1ad", brass: "#dcc057",
+    up: "#68cda3", down: "#ff8193", lane: "rgb(255 255 255 / 0.055)",
+    rule: "rgb(255 255 255 / 0.16)", water: "rgb(164 180 216 / 0.055)",
   },
 } as const satisfies Record<Theme, Record<string, string>>;
 

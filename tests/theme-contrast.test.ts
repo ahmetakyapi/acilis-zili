@@ -52,6 +52,16 @@ for (const theme of THEMES) {
       check(name, page);
       check(name, color("surface-elevated", page));
     }
+    if (theme === "dark") {
+      for (const surface of [panel, solid, color("overlay-surface")]) {
+        check("primary-ink", color("primary-wash", surface));
+        check("text-muted", color("primary-tint", surface));
+        check("line-focus", surface, 3);
+        check("chart-a", surface, 3);
+        check("display-stop-3", surface);
+        for (const direction of ["up","down"]) check(direction, color(direction + "-wash", surface));
+      }
+    }
     check("primary", page);
     check("primary-ink", color("primary-wash", page));
     check("on-primary", color("primary"));

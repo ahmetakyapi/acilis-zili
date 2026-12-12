@@ -739,7 +739,7 @@ async function IndexDetail({
           genişlik paneli (seçici — 29 Kasım'dan beri kapakta — + tek ölçer + medyan), sağda iki karo
           rayı; ikisi aynı hatta biter (ölçüm MarketsOverview.module.css →
           "ÖLÇÜM"). Isı haritası tam genişlikte altlarında. */}
-      <div className={overview.detail} data-solo={!hasMovers || undefined}>
+      <div className={overview.detail} data-solo={!gainers.length || !losers.length || undefined}>
         <BreadthPanel
           tab={tab}
           breadth={withChange.length > 0 ? { advancing, flat, declining } : null}
@@ -776,7 +776,9 @@ async function IndexDetail({
               contributionLabel={t.markets.contribution}
               locale={locale}
               t={t}
-              meta={moverMeta(losers.length)}
+              /* İki ray aynı güne ve kümeye ait. İkinci seçki farklı
+                 büyüklükteyse sayısını, eski veri varsa uyarıyı koru. */
+              meta={losers.length !== gainers.length || stale ? moverMeta(losers.length) : undefined}
             />
             <p className={overview.moverScale}>
               <i aria-hidden />
@@ -886,7 +888,10 @@ function DetailSkeleton({ selector, rows, contribution }: {
         <div className={overview.movers} aria-hidden>
           {[0, 1].map((panel) => (
             <div key={panel} className={overview.mover}>
-              <div className={overview.moverHead}><Skeleton className="h-5 w-48" /></div>
+              <div className={overview.moverHead}>
+                <Skeleton className="h-5 w-48 max-w-full" />
+                {panel === 0 && <div className={overview.moverMeta}><Skeleton className="h-5 w-36" /></div>}
+              </div>
               <ul className={overview.tiles}>
                 {Array.from({ length: 5 }, (_, i) => (
                   <li key={i}>
@@ -896,9 +901,9 @@ function DetailSkeleton({ selector, rows, contribution }: {
                         → "YATAY KARO"). Dow'da adın yerini katkı alır. */}
                     <div className={overview.tile}>
                       <Skeleton className={cn(overview.tileLogo, "size-9 rounded-lg")} />
-                      <Skeleton className={cn(overview.tileSymbol, "h-3.5 w-12")} />
-                      <Skeleton className={cn(contribution ? overview.tileNote : overview.tileName, "h-3 w-20")} />
-                      <Skeleton className={cn(overview.tilePct, "h-5 w-16")} />
+                      <Skeleton className={cn(overview.tileSymbol, "h-[18px] w-12 max-w-full")} />
+                      <Skeleton className={cn(contribution ? overview.tileNote : overview.tileName, "h-4 w-20 max-w-full")} />
+                      <Skeleton className={cn(overview.tilePct, "h-4 w-16 max-w-full sm:h-[21px] lg:h-[23px]")} />
                       <Skeleton className={cn(overview.tileLane, "h-[5px] w-full")} />
                     </div>
                   </li>
@@ -906,7 +911,7 @@ function DetailSkeleton({ selector, rows, contribution }: {
               </ul>
             </div>
           ))}
-          <div className={overview.moverScale}><Skeleton className="h-3 w-72 max-w-full" /></div>
+          <div className={overview.moverScale}><Skeleton className="h-5 w-72 max-w-full" /></div>
         </div>
       </div>
       <Panel className={styles.breadth} aria-hidden>
@@ -996,12 +1001,12 @@ function BoardSkeleton({ rows, groups = 0 }: { rows: number; groups?: number }) 
         <Skeleton className="h-2 w-10" />
         <Skeleton className="h-2 w-10" />
       </div>
-      <div className="flex flex-col">
+      <div className="flex flex-1 flex-col">
         {Array.from({ length: groups }).map((_, i) => (
           <div key={`g-${i}`} className="px-4 pb-1.5 pt-3 sm:px-5"><Skeleton className="h-2 w-16" /></div>
         ))}
         {Array.from({ length: rows }).map((_, i) => (
-          <div key={i} className="flex items-center gap-6 border-t border-line-soft px-4 py-3 first:border-t-0 sm:px-5">
+          <div key={i} className="flex grow items-center gap-6 border-t border-line-soft px-4 py-3 first:border-t-0 sm:px-5">
             <div className="flex min-w-0 flex-1 flex-col gap-1.5">
               <Skeleton className="h-3 w-32" />
               <Skeleton className="h-2 w-12" />

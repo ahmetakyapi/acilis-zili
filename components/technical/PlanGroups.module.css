@@ -26,6 +26,22 @@
 .list a { display:flex; min-height:44px; gap:7px; align-items:center; padding-inline:4px 7px; color:var(--text-strong); font-size:var(--text-base); font-weight:700; border-radius:var(--radius-sm); }
 .list a small { color:var(--text-body); overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:var(--text-small); font-weight:500; line-height:1.4; }
 .list a > span:last-child { color:var(--primary-ink); }
+/* Dokuz şirket üç uzun satıra yayıldığında dağılımın altında boşluk
+   kalıyordu. Tek şirkette adını koru, çoklu seçimde logoları hizala. */
+.list:has(> li:nth-child(2)) {
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(84px,1fr)); gap:2px 4px;
+}
+.list li:not(:only-child) a { gap:5px; min-height:36px; padding-inline:2px; font-size:var(--text-small); }
+.list li:not(:only-child) a > :first-child { width:22px; height:22px; }
+.list li:not(:only-child) a > :last-child { display:none; }
+@media (pointer:coarse) {
+  .list li:not(:only-child) a { min-height:44px; }
+}
+@container plan-groups (max-width:364px) {
+  .list:has(> li:nth-child(2)) { grid-template-columns:repeat(auto-fill,minmax(55px,1fr)); gap:0 4px; }
+  .list li:not(:only-child) a { justify-content:center; min-height:44px; color:var(--primary-ink); }
+  .list li:not(:only-child) a > :first-child { display:none; }
+}
 @container plan-groups (max-width:495px) {
   .groups { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .groups button { grid-template-columns:auto 1fr; align-items:center; padding:7px 8px; gap:5px 7px; }

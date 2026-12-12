@@ -176,7 +176,8 @@
    dip satır yok; şirket satırı "logo | ad | ölçüler" sıkı (değer 19), sayaç
    bir kademe küçük. Ölçüm dosya sonunda değil, commit mesajında.
    ========================================================================== */
-.feature { gap:10px; padding:14px 16px; }
+.feature { gap:7px; padding:12px 14px; }
+.spot .feature[data-multi] .who { padding-top:7px; }
 /* Zaman satırı yalnız çok şirketli kartta yatay (künye + kaynak sağda);
    tek şirketli kartta zaman sütunu dikey, kaynak sayacın altında. */
 .feature[data-multi] .when { flex-direction:row; flex-wrap:wrap; align-items:baseline; gap:4px 14px; }
@@ -189,8 +190,8 @@
 .meta > a svg { transition:transform 200ms var(--ease-brand); }
 .meta > a:hover svg { transform:translate(2px,-2px); }
 @media (pointer:coarse) { .meta > a { min-height:44px; } }
-.who { gap:6px; padding-top:10px; }
-.facts { gap:10px; padding-top:10px; }
+.who { gap:6px; padding-top:7px; }
+.facts { gap:8px; padding-top:7px; }
 .memberRows > li { padding:8px 0; gap:6px 12px; }
 .memberText b { font-size:15px; }
 .memberRows.memberRows.memberRows > li > dl dt { font-size:13px; }

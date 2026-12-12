@@ -48,8 +48,9 @@ export function InvestorsPanel({ data, locale, t }: { data: StockInvestors; loca
   const peak = Math.max(0, ...holders.filter((h) => !h.exited).map((h) => h.weight));
   /** Geniş ekrandaki iki sütunun satır sayısı. */
   const holderRows = Math.max(1, Math.ceil(holders.length / 2));
+  const paired = holders.length === 1 && data.trades.length > 0 && data.trades.length <= 2;
   return (
-    <Panel>
+    <Panel className={paired ? depth.investorPair : undefined}>
       <PanelHeader title={ti.panelTitle} action={<PanelLink href="/yatirimcilar">{ti.panelAll}</PanelLink>} />
       {holders.length > 0 && (
         <div style={{ "--fold-inset": FOLD_INSET } as CSSProperties}>
@@ -120,7 +121,7 @@ export function InvestorsPanel({ data, locale, t }: { data: StockInvestors; loca
         </div>
       )}
       {data.trades.length > 0 && (
-        <div className={styles.holderTrades}>
+        <div className={cn(styles.holderTrades, depth.trades)}>
           <h3 className={styles.holderTradesTitle}>{ti.panelCongress}</h3>
           <ul className={depth.tradeGrid}>
             {data.trades.map((trade) => {

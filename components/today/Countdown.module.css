@@ -30,8 +30,8 @@
    82 piksel; kahramanın boyu değişmiyor (476: sağdaki deste belirliyor,
    sol kolonun payı 68 → 51 piksel). 1280'de 20cqi 130 (tavanın altında,
    kolonla birlikte), 1024 ve altı aynı. Ölçüm dosyanın sonunda. */
-.countdown { display:flex; flex-wrap:nowrap; align-items:baseline; gap:0 .2em; font-size:clamp(48px,20cqi,136px); font-weight:600; line-height:.86; letter-spacing:-.055em; color:var(--text-strong); }
-.countdown[data-days="true"] { font-size:clamp(38px,16cqi,110px); }
+.countdown { display:flex; flex-wrap:nowrap; align-items:baseline; gap:0 .2em; font-size:clamp(42px,17cqi,104px); font-weight:600; line-height:.86; letter-spacing:-.055em; color:var(--text-strong); }
+.countdown[data-days="true"] { font-size:clamp(34px,13.4cqi,84px); }
 /* GÜNLÜ SAYAÇ DAR KOLONDA TAŞIYORDU (25 Ekim, son inceleme). Dört grup ve
    TR birimleri ("gün", "sa", "dk", "sn") 16cqi'de kolonun ~%103'ü: 390'da
    "sn" içerik kutusundan 9, 320'de 18 (38'lik taban devrede), 768'de 8
@@ -41,7 +41,7 @@
    TR/EN, 320–1440): en dar pay 320'de 1 piksel, 390'da 15; 1440'ta
    punto aynı (tavan 110). */
 @container hero-copy (max-width:600px) {
-  .countdown[data-days="true"] { font-size:clamp(34px,14.6cqi,110px); }
+  .countdown[data-days="true"] { font-size:clamp(31px,13cqi,78px); }
 }
 .group { display:inline-flex; align-items:baseline; gap:.06em; min-width:0; }
 /* Satır yüksekliği .86 yazı kutusunun altında; pencere duran rakamın

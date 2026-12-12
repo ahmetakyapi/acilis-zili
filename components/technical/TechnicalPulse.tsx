@@ -1,6 +1,7 @@
 import { datedPrice } from "@/components/stock/quote-session";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
-import { ArrowUpRight, ArrowsClockwise } from "@phosphor-icons/react/dist/ssr";
+import { ArrowsClockwise } from "@phosphor-icons/react/dist/ssr";
+import { shortCompanyName } from "@/lib/seo-titles";
 import { cardKey } from "@/lib/company-card-key";
 import { CompanyCards } from "@/components/ui/CompanyCards";
 import { LogoTile } from "@/components/ui/primitives";
@@ -14,7 +15,7 @@ import type { ProviderResult, Quote } from "@/lib/providers/types";
 import { editionTime, livePriceLabel, slotLabel, stanceChangeLabel, technicalHref } from "@/lib/technical";
 import type { TechnicalBoardEntry } from "@/lib/technical-data";
 import { cn, formatEtDateCompact, formatPercent, plural } from "@/lib/utils";
-import { stanceSlices, type SliceKey } from "./directory-data";
+import { sharedPriceBasis, stanceSlices, technicalCompanyName, type SliceKey } from "./directory-data";
 import { DistributionView, type DistributionRow } from "./DistributionView";
 import distribution from "./Distribution.module.css";
 import { changeToneClass } from "./card-text";
@@ -164,10 +165,15 @@ export function TechnicalPulse({
     ]),
   ]);
 
+  // Aynı zamanı on altı kez yazma. Farklı gün veya yayın anı varsa
+  // ortak damga yanıltıcı olacağından yüzdeler kendi dayanağını taşır.
+  const commonBasis = filterable ? sharedPriceBasis(Object.values(cardExtras)) : null;
+
   function companyRow(symbol: string, key: SliceKey): DistributionRow {
     const price = cardExtras[symbol].price;
     const move = price?.changePct ?? null;
     const company = meta[symbol];
+    const name = technicalCompanyName(symbol, company?.name);
     const changed = changedFull.get(symbol);
     const label = key === "pending" ? t.technical.pendingLabel : verdictLabel(key, t);
     const title = key === "pending" ? symbol : t.technicalVisuals.jumpToPlan.replace("{symbol}", symbol);
@@ -179,25 +185,21 @@ export function TechnicalPulse({
           href={technicalHref(symbol)}
           prefetch={false}
           className={distribution.company}
-          aria-label={[title, company?.name, changed ?? label, pct, pct && price?.basis].filter(Boolean).join(" · ")}
+          aria-label={[title, name, changed ?? label, pct, pct && price?.basis].filter(Boolean).join(" · ")}
           data-cc={cardKey(symbol, CARD_SET)}
         >
-          <LogoTile symbol={symbol} logoUrl={company?.logoUrl ?? null} size="md" />
           <span className={distribution.identity}>
+            <LogoTile symbol={symbol} logoUrl={company?.logoUrl ?? null} size="md" />
             <span>
-              <b>{symbol}</b>
-              {key === "pending" ? <span>{label}</span> : <VerdictPill verdict={key} label={label} size="xs" />}
-              {changed && <ArrowsClockwise size={15} weight="bold" aria-hidden className="text-primary-ink" />}
+              <b>{symbol}{changed && <ArrowsClockwise size={14} weight="bold" aria-hidden className="text-primary-ink" />}</b>
+              {name && <span>{shortCompanyName(name) || name}</span>}
             </span>
-            {company?.name && <span title={company.name}>{company.name}</span>}
           </span>
-          {pct && (
-            <span className={distribution.move}>
-              <b className="numeral" data-tone={move === null || move === 0 ? undefined : move > 0 ? "up" : "down"}>{pct}</b>
-              <span>{price?.basis}</span>
-            </span>
-          )}
-          <ArrowUpRight aria-hidden size={15} weight="bold" />
+          <span className={distribution.reading}>
+            {key === "pending" ? <span>{label}</span> : <VerdictPill verdict={key} label={label} size="custom" className={distribution.verdict} />}
+            {pct && <b className="numeral" data-tone={move === null || move === 0 ? undefined : move > 0 ? "up" : "down"}>{pct}</b>}
+          </span>
+          {pct && !commonBasis && <span className={distribution.basis}>{price?.basis}</span>}
         </Link>
       ),
     };
@@ -245,8 +247,7 @@ export function TechnicalPulse({
             filter: t.technical.filterLabel,
             all: t.technical.filterAll,
             tracked: t.technical.trackedLabel,
-            previous: t.technicalVisuals.previousStocks,
-            next: t.technicalVisuals.nextStocks,
+            basis: commonBasis,
             filtered: t.technicalVisuals.filteredPlans,
             filteredOne: t.technicalVisuals.filteredPlansOne,
           }}

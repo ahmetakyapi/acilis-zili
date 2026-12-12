@@ -118,7 +118,7 @@ export function BreadthPanel({
 
       <div className={styles.gaugeWrap}>
         {loading ? (
-          <Skeleton className={styles.gaugeSkeleton} />
+          <Skeleton className={cn(styles.gauge, styles.gaugeSkeleton)} />
         ) : share === null ? (
           <p className={styles.gaugeEmpty}>{t.common.noData}</p>
         ) : (
@@ -154,7 +154,16 @@ export function BreadthPanel({
         )}
       </div>
 
-      {counts.length > 0 && (
+      {/* 1200 px üstü CSS hesabı: sayaçlar ve medyan açıklaması yokken
+          sol 260, sağ 322 px. Aynı ölçer + sayaç satırı + iki açıklama
+          satırıyla sol 334, sağ 336 px. */}
+      {loading ? (
+        <div className={styles.gaugeCounts} aria-hidden>
+          <Skeleton className="h-5 w-1/4" />
+          <Skeleton className="h-5 w-1/4" />
+          <Skeleton className="h-5 w-1/4" />
+        </div>
+      ) : counts.length > 0 && (
         <dl className={styles.gaugeCounts}>
           {counts.map((count) => (
             <div key={count.key} data-tone={count.key}>
@@ -170,7 +179,11 @@ export function BreadthPanel({
           satır kartta OLMAYAN okumayı taşır: tipik hisse ne yaptı. */}
       <div className={styles.medianRow}>
         {loading ? (
-          <Skeleton className="h-5 w-full" />
+          <>
+            <Skeleton className="my-2 h-3.5 w-full" />
+            <Skeleton className="my-1 h-2.5 w-full" />
+            <Skeleton className="my-1 h-2.5 w-4/5" />
+          </>
         ) : median !== null ? (
           <>
             <p className={styles.medianLine}>

@@ -234,7 +234,7 @@ export function ThemeTable({
         items={(["cap", "day", "price", "company"] as SortKey[]).map((key) => ({ key, label: slotLabel[key], active: sort.key === key }))}
         dir={sort.dir}
         label={labels.phoneSort}
-        caption={[lead, second].map((key) => (key === "day" ? labels.dayShort : slotLabel[key])).join(" · ")}
+        caption={(lead === sort.key ? [second] : [lead, second]).map((key) => (key === "day" ? labels.dayShort : slotLabel[key])).join(" · ")}
         ascLabel={labels.sortAsc}
         descLabel={labels.sortDesc}
         onSelect={(key) => toggle(key as SortKey)}

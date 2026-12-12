@@ -88,7 +88,9 @@ export function PanelHeader({
         /* Plaka başlık daha kısa: küçük bir etiketin çevresinde 16 piksel
            dolgu, kutuyu başlığın kendisinden büyük gösteriyor. Etiket 9
            Ekim'den beri 14 piksel (`text-read`) — 11'de okunmuyordu. */
-        tone === "plate" ? "py-3.5" : "py-4",
+        /* Tek satırlı panelin başlığı 44 px altına inmez. Meta ve
+           aksiyonlar beraber sığmıyorsa önce grup, sonra içi kırılır. */
+        "min-h-11 py-3",
         className,
       )}
     >
@@ -116,9 +118,9 @@ export function PanelHeader({
           ("30 Eylül Çarşamba · ~23:00 TR" Beklenen Hareket'te) başlıktan
           kopuk duruyordu. `ml-auto` tek satırda hiçbir şeyi değiştirmiyor. */}
       {(meta || action) && (
-        <div className={cn("flex items-center gap-3", action && "ml-auto")}>
+        <div className={cn("flex min-w-0 max-w-full flex-wrap items-center gap-x-3 gap-y-1", action && "ml-auto justify-end")}>
           {meta && (
-            <span className="whitespace-nowrap text-xs text-muted">{meta}</span>
+            <span className="min-w-0 text-pretty wrap-anywhere text-xs text-muted">{meta}</span>
           )}
           {action}
         </div>

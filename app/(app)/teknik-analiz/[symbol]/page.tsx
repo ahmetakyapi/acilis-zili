@@ -23,7 +23,8 @@ import { STANCE_GUIDE_SLUG, StanceGuide } from "@/components/technical/StanceGui
 import styles from "@/components/technical/TechnicalDetail.module.css";
 import sections from "@/components/technical/TechnicalSections.module.css";
 import grid from "@/components/technical/AnalysisGrid.module.css";
-import { DataStamp, EmptyState, Panel } from "@/components/ui/primitives";
+import { ChangePill, DataStamp, LogoTile, Panel } from "@/components/ui/primitives";
+import { technicalCompanyName } from "@/components/technical/directory-data";
 import { verdictLabel, verdictOf, } from "@/lib/analysis";
 import { getHolidays, getStatus, getSymbolNames } from "@/lib/data";
 import { getDictionary, getI18n, type Locale } from "@/lib/i18n";
@@ -34,7 +35,9 @@ import { getChartBars, getDisplayQuotes } from "@/lib/providers";
 import { absoluteUrl, pageAlternates } from "@/lib/site";
 import {
   TECHNICAL_SYMBOLS,
-  isTechnicalSymbol,
+  isArchivedTechnicalSymbol,
+  isReadableTechnicalSymbol,
+  livePriceLabel,
   sessionQuote,
   nextEdition,
   technicalHref,
@@ -45,9 +48,16 @@ import { datedPrice, feedNotice } from "@/components/stock/quote-session";
 import {
   cn,
   formatEtDateCompact,
+  formatPrice,
   proseParagraphs,
   tieFigures,
 } from "@/lib/utils";
+
+/* Eski bağlantıda şirketin adı ve logosu kalır. Arşiv için bugünün
+   grafiği veya kotasyonu eski yayının planına bağlanmaz. */
+function symbolsForNames(symbol: string) {
+  return isArchivedTechnicalSymbol(symbol) ? [...TECHNICAL_SYMBOLS, symbol] : [...TECHNICAL_SYMBOLS];
+}
 
 export async function generateMetadata(
   props: PageProps<"/teknik-analiz/[symbol]">,
@@ -55,7 +65,7 @@ export async function generateMetadata(
   const { symbol } = await props.params;
   const { locale } = await getI18n();
   const upper = symbol.toUpperCase();
-  if (!isTechnicalSymbol(upper)) return missingMetadata(locale);
+  if (!isReadableTechnicalSymbol(upper)) return missingMetadata(locale);
   const detail = await getTechnicalDetail(upper);
   const copy = detail
     ? locale === "en"
@@ -69,7 +79,7 @@ export async function generateMetadata(
      başlık yalnız "NVDA Teknik Analiz" diyordu. Ad sayfanın gövdesiyle aynı
      istek içi önbellekten (`getSymbolNames`, aynı liste = aynı anahtar);
      tüzel ek ("Corporation", "Inc.") başlıkta yer tutmasın diye kırpılır. */
-  const names = await getSymbolNames([...TECHNICAL_SYMBOLS]);
+  const names = await getSymbolNames(symbolsForNames(upper));
   /* 14 Kasım (ikinci tur): kırpma `lib/seo-titles.ts` → `shortCompanyName`e
      çıktı; `h1` (TechnicalCover) ve JSON-LD başlığı aynı kaynağı okur. */
   return {
@@ -78,7 +88,7 @@ export async function generateMetadata(
        motoruna "başlık var, içerik yok" bir sayfa ilan ediliyordu; o hâlde
        dizine girmiyor, bağlantıları izleniyor. */
     description: copy ? metaDescription(copy.headline) : t.technical.noAnalysisHint,
-    ...(detail ? {} : { robots: { index: false, follow: true } }),
+    ...(detail && !isArchivedTechnicalSymbol(upper) ? {} : { robots: { index: false, follow: true } }),
     openGraph: detail
       ? articleOpenGraph(locale, {
           modifiedTime: new Date(detail.row.updatedAt).toISOString(),
@@ -107,11 +117,12 @@ export async function generateMetadata(
 export default async function TechnicalDetailPage(props: PageProps<"/teknik-analiz/[symbol]">) {
   const { symbol: raw } = await props.params;
   const symbol = raw.toUpperCase();
-  if (!isTechnicalSymbol(symbol)) notFound();
+  if (!isReadableTechnicalSymbol(symbol)) notFound();
 
   const { locale, t } = await getI18n();
   const status = await getStatus();
-  const notice = feedNotice(status, locale, t);
+  const archived = isArchivedTechnicalSymbol(symbol);
+  const notice = archived ? null : feedNotice(status, locale, t);
   /* Kotasyon listenin TAMAMIYLA isteniyor, tek sembolle değil: istek içi
      önbellek anahtarı sıralanmış sembol dizesi (bkz. `getDisplayQuotes`) ve liste
      sayfasıyla aynı anahtar aynı sayıyı verir. */
@@ -121,7 +132,7 @@ export default async function TechnicalDetailPage(props: PageProps<"/teknik-anal
        çıkış kartları on bir şirketi daha basıyor ve `getSymbolNames` de
        anahtarı sıralanmış sembol dizesi olan bir istek-içi önbellek — tek
        sembol sormak ikinci bir sorgu açardı (bkz. kotasyon yorumu). */
-    getSymbolNames([...TECHNICAL_SYMBOLS]),
+    getSymbolNames(symbolsForNames(symbol)),
     getDisplayQuotes([...TECHNICAL_SYMBOLS], status),
     getHolidays(),
     getTechnicalBoard(),
@@ -129,7 +140,7 @@ export default async function TechnicalDetailPage(props: PageProps<"/teknik-anal
        ve "Teknik Fotoğraf" panellerinin çağırdığı AYNI istek ("1Y" günlük
        barlar; 200 günlük ortalamaya yeter): yeni sağlayıcı çağrısı yok,
        `fetch` önbelleği ortak. */
-    getChartBars(symbol, "1Y", status),
+    archived ? null : getChartBars(symbol, "1Y", status),
   ]);
   /* BAYAT SERİ ÇİZİLMEZ. Sağlayıcı düşünce `getChartBars` veritabanındaki
      son barlara düşer ve bunu `stale` ile söyler (`cachedBarsUsable`: beş
@@ -137,8 +148,8 @@ export default async function TechnicalDetailPage(props: PageProps<"/teknik-anal
      olmak zorunda ve seviyeler bugünün yayını; günlerce eski bir çizginin
      üstünde bugünün desteği yanlış bir resim olurdu. O hâlde grafik yer
      bırakmaz, kapakta eski etiketli ölçek kalır (`TechnicalCover`). */
-  const bars = barsResult.ok && !barsResult.stale && barsResult.data.length > 0 ? barsResult.data : null;
-  const company = meta[symbol]?.name ?? symbol;
+  const bars = barsResult?.ok && !barsResult.stale && barsResult.data.length > 0 ? barsResult.data : null;
+  const company = technicalCompanyName(symbol, meta[symbol]?.name) || symbol;
 
   /* ÇIKIŞ KARTLARI. Sıra `TECHNICAL_SYMBOLS`in sırası — liste sayfası da
      onu kullanıyor, iki ekran aynı dizilimi gösteriyor. Görüş panodan
@@ -149,7 +160,7 @@ export default async function TechnicalDetailPage(props: PageProps<"/teknik-anal
     (other) => other !== symbol,
   ).map((other) => ({
     symbol: other,
-    name: meta[other]?.name ?? null,
+    name: technicalCompanyName(other, meta[other]?.name) || null,
     logoUrl: meta[other]?.logoUrl ?? null,
     verdict: stanceOf.get(other) ?? null,
     changePct: quotes.ok && !quotes.stale && !status.overnightOpen
@@ -180,11 +191,32 @@ export default async function TechnicalDetailPage(props: PageProps<"/teknik-anal
      yayın yok" diyor; paylaşılacak bir şey yok, düğme de yok. */
 
   if (!detail) {
+    if (archived) notFound();
+    const current = quotes.ok ? quotes.data[symbol] : null;
+    const value = quotes.ok && current?.symbol === symbol ? sessionPrice(current, status, quotes.stale) : null;
     return (
       <MotionExperience className={directory.page}>
         {breadcrumb}
-        <Panel>
-          <EmptyState title={t.technical.noAnalysis} hint={t.technical.noAnalysisHint} titleAs="h1" scene="chart" />
+        <Panel className="flex flex-wrap items-center justify-between gap-4 p-4 sm:p-6">
+          <div className="min-w-0">
+            <Link href={`/hisse/${symbol}`} className="inline-flex max-w-full items-center gap-3" prefetch={false}>
+              <LogoTile symbol={symbol} logoUrl={meta[symbol]?.logoUrl} size="lg" />
+              <div>
+                <h1 className="text-2xl font-bold text-strong">{symbol}</h1>
+                {company !== symbol && <span className="text-sm text-body">{company} ↗</span>}
+              </div>
+            </Link>
+            <p className="mt-3 text-sm text-body">{t.technical.noAnalysis}</p>
+          </div>
+          {current && value !== null && (
+            <div className="sm:text-right">
+              <span className="text-small text-muted">{datedPrice(current, status, locale, livePriceLabel(current, quotes, status, t) ?? t.market.lastPrice)}</span>
+              <div className="mt-1 flex flex-wrap items-center gap-2">
+                <b className="numeral text-2xl text-strong">{formatPrice(value, locale, { currency: true })}</b>
+                {!status.overnightOpen && current.changePct != null && <ChangePill changePct={current.changePct} locale={locale} />}
+              </div>
+            </div>
+          )}
         </Panel>
         {/* Yayın yokken Claude'un görüşü sayfanın tek okuması olabilir: boş durumun hemen altında. */}
         <ClaudeCta symbol={symbol} locale={locale} focus="technical" />
@@ -204,7 +236,7 @@ export default async function TechnicalDetailPage(props: PageProps<"/teknik-anal
   /* Gecikmeli akıştaki işlem bazen fotoğraftan da eski. Böyle bir
      fiyatı yayından SONRAKİ hareket gibi gösterme. Güncel kotasyon yoksa
      fotoğrafın tarihi ve fiyatı birlikte kalır, günlük yüzde taşınmaz. */
-  const candidate = quotes.ok ? quotes.data[symbol] : null;
+  const candidate = !archived && quotes.ok ? quotes.data[symbol] : null;
   const snapshotAt = Date.parse(row.snapshot.asOf);
   const quote = quotes.ok && candidate?.symbol === symbol &&
     sessionPrice(candidate, status, quotes.stale) !== null &&
@@ -229,7 +261,7 @@ export default async function TechnicalDetailPage(props: PageProps<"/teknik-anal
       ? t.technical.currentPrice
       : datedPrice(quote, status, locale, t.market.lastPrice);
   const priceBadge = live ? (quote?.realtime ? t.technical.nowRealtime : t.technical.now) : null;
-  const next = nextEdition(new Date(), holidays);
+  const next = archived ? null : nextEdition(new Date(), holidays);
   const sectionItems = [
     { id: "technical-plan", label: t.technicalVisuals.planTitle },
     { id: "technical-levels", label: t.technicalVisuals.levelsTitle },
@@ -297,6 +329,12 @@ export default async function TechnicalDetailPage(props: PageProps<"/teknik-anal
         </span>
       </div>
 
+      {archived && (
+        <p className="rounded-xl border border-line bg-surface-sunken px-4 py-3 text-sm text-body">
+          <strong className="text-strong">{t.technical.archiveLabel}</strong>{" · "}
+          {t.technical.archiveNote.replace("{date}", formatEtDateCompact(row.sessionDate, locale))}
+        </p>
+      )}
       {notice && <p className="text-small text-muted">{notice}</p>}
       <TechnicalCover
         symbol={symbol}

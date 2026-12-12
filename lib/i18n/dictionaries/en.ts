@@ -826,6 +826,8 @@ const en: typeof tr = {
     notListed: "This Stock Is Not on the Technical List",
     notListedHint: "The {n} stocks with a technical analysis every trading day:",
     noAnalysis: "No Analysis for This Stock Yet",
+    archiveLabel: "Technical Analysis Archive",
+    archiveNote: "This stock is no longer tracked. Prices and levels are from the {date} edition.",
     noAnalysisHint: "This stock's analysis is published every trading day before the open and during the session.",
     distribution: "Stance Breakdown",
     stockCount: "{n} Stocks",
@@ -4474,8 +4476,6 @@ const en: typeof tr = {
   technicalVisuals: {
     chartLevelAction: "Show on Chart",
     chartDaily: "Daily Close",
-    previousStocks: "Previous Stocks",
-    nextStocks: "Next Stocks",
     filteredPlans: "Showing {n} Stock Plans",
     filteredPlansOne: "Showing {n} Stock Plan",
     distanceFromPrice: "Distance From Price",

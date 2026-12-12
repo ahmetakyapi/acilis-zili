@@ -912,3 +912,31 @@
   margin-top:14px; padding-top:14px; border-color:var(--line-soft);
 }
 .directoryHeader:global(.page-frame) > :global(.page-heading-copy) { justify-content:flex-start; }
+
+/* Üçlü sayfa yerine tek bakışta takip listesi. Şirketlere en az 570 px
+   ayrıldığında dört sütun oluşur. Saatlere ve planlara da pay bırak. */
+@media (min-width:1120px) {
+  .directoryHeader.directoryHeader:global(.page-frame)[data-has-visual="true"] {
+    grid-template-columns:minmax(390px, 2fr) minmax(0, 3fr);
+    gap:18px;
+  }
+  .directoryHeader.directoryHeader[data-has-visual="true"] > :last-child { padding-left:18px; }
+  .directoryHeader:global(.page-frame)[data-has-visual="true"] > :global(.page-heading-copy) { justify-content:space-between; }
+  .directoryHeader .pulse[data-variant="directory"] > div:first-child { flex:1 0 auto; }
+}
+@media (min-width:768px) and (max-width:1119px) {
+  .directoryHeader.directoryHeader:global(.page-frame)[data-has-visual="true"] { grid-template-columns:minmax(0,1fr); gap:16px; }
+  /* Orta genişlikte tarih ile bölgeler aynı hizada, liste altta
+     tam genişlikte. Saatleri dar bir yarım sütuna hapsetme. */
+  .directoryHeader:global(.page-frame)[data-has-visual="true"] > :global(.page-heading-copy) {
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:20px; align-content:start;
+  }
+  .directoryHeader:global(.page-frame) [data-title-share],
+  .directoryHeader:global(.page-frame) > :global(.page-heading-copy) > p { grid-column:1/-1; }
+  .directoryHeader:global(.page-frame) > :global(.page-heading-copy) > :is(.editionTrack,section) {
+    margin-block:10px 0; padding-top:12px; align-content:start;
+  }
+  .directoryHeader.directoryHeader[data-has-visual="true"] > :last-child {
+    border-left:0; padding-left:0; border-top:1px solid var(--line); padding-top:16px;
+  }
+}

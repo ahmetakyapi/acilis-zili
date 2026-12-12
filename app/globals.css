@@ -39,9 +39,11 @@
 
 :root,
 :root[data-theme="light"] {
-  --page-bg: #f2f6fb;
-  --surface: rgb(16 32 52 / 0.028);
-  --surface-elevated: rgb(16 32 52 / 0.07);
+  /* Zemin ve panel nötr. Mavi metin bir işlem veya seçim bildirir.
+     Uzun başlıklarda lacivertten maviye dar bir ton aralığı yeterli. */
+  --page-bg: #f3f3f4;
+  --surface: rgb(10 10 11 / 0.026);
+  --surface-elevated: rgb(10 10 11 / 0.06);
   /* Kart dolgusu gündüzde solid beyaz — saydamlık zeminde kayboluyor. */
   --surface-solid: #ffffff;
   /* Yatay kayan tablolarda SABİT sütunun zemini. `--surface-solid` koyu
@@ -49,21 +51,21 @@
      etiketin içinden okunuyordu; bu token panelin gerçek bileşke rengi,
      yani opak. Emsal: `--bar` da aynı sebeple ayrı tutuluyor. */
   --panel-fixed: #ffffff;
-  --surface-sunken: rgb(16 32 52 / 0.045);
+  --surface-sunken: #f6f6f7;
 
-  --text-strong: #101c2b;
+  --text-strong: #15161a;
   /* Açıklama ile künye aynı tondaydı. Gövde bir basamak koyulaşır,
      başlık ile uzun okuma metni kendi tonlarını korur. İki temanın
      ölçümü ve yön zeminleri tests/theme-contrast.test.ts içinde. */
-  --text-body: #3a5067;
-  --text-soft: #54677c;
+  --text-body: #464850;
+  --text-soft: #595d67;
   /* #75879a idi ve sayfa zemininde 3,50:1, yükseltilmiş yüzeyde 3,06:1
      veriyordu — WCAG AA'nın 4,5 eşiğinin altında. Bu token 10-13px metinlerde
      kullanılıyor (`.plate` künyeleri, veri damgaları, mobil alt çubuğun pasif
      sekmeleri, tablo başlıkları); hiçbiri "büyük metin" istisnasına girmiyor.
      Önceki düzeltme (#586a7c) iki zeminde de geçiyordu: 5,28 ve 4,62. Koyu tema zaten 5,94'tü,
      dokunulmadı. */
-  --text-muted: #52667a;
+  --text-muted: #5f626c;
   /* UZUN OKUMA MÜREKKEBİ — yalnızca mercek ve rehber gövdesi (ArticleEditorial).
      Gövde `--text-body` ile basılıyordu: #54677c sayfa zemininde 5,51:1.
      AA'yı geçiyor ama 18 piksellik, sayfalarca süren bir metinde gri ve
@@ -71,16 +73,16 @@
      fazla soluk. #2a3a4d aynı mavi-gri ailede ve 10,99:1. Başlık tonu
      (`--text-strong`, #101c2b) değil: gövde başlıkla aynı siyahlıkta
      basılınca ara başlıklar sayfadan kopmuyordu. */
-  --text-prose: #2a3a4d;
+  --text-prose: #30333b;
 
   /* Etkileşim / seçili / link. Açık zeminde bir basamak koyu. */
-  --primary: #0b69b8;
-  --primary-hover: #0a5a9a;
-  --primary-deep: #0a5a9a;
-  --primary-soft: #3a93d6;
-  --primary-faint: rgb(13 116 196 / 0.22);
-  --primary-wash: rgb(13 116 196 / 0.1);
-  --primary-tint: rgb(13 116 196 / 0.045);
+  --primary: #2453c6;
+  --primary-hover: #1b43a9;
+  --primary-deep: #1b43a9;
+  --primary-soft: #5480cd;
+  --primary-faint: rgb(36 83 198 / 0.2);
+  --primary-wash: rgb(36 83 198 / 0.085);
+  --primary-tint: rgb(36 83 198 / 0.045);
   /* WASH ÜZERİNE BASILAN METİN — bir basamak daha koyu.
      İlk mavi (#0d74c4) doğrudan `--primary-wash` üzerine yazıldığında AÇIK TEMADA
      kontrast 4,14:1 (sayfa zemini) ve 4,25:1 (yüzey) ölçülüyor; AA normal
@@ -89,7 +91,7 @@
      Ton aynı (206°), yalnızca parlaklık %4 düşük: 4,86:1 (sayfa) ve
      5,00:1 (yüzey). Koyu temada `--primary` zaten 6,91:1 veriyor, orada
      değişen bir şey yok. */
-  --primary-ink: #095eaa;
+  --primary-ink: #1d47b0;
   /* Accent üzerine basılan metin. */
   --on-primary: #ffffff;
 
@@ -98,10 +100,10 @@
      sayfa zemininden koyu. Eski değerler wash üzerinde 3,35 ve 4,34
      veriyordu. Yeniler 4,69 ve 4,90; ton aynı, yalnızca bir basamak koyu.
      Koyu temada ikisi de zaten geçiyordu (11,02 ve 6,55), dokunulmadı. */
-  --up: #0c7350;
-  --up-wash: rgb(12 115 80 / 0.12);
-  --down: #c01a3d;
-  --down-wash: rgb(192 26 61 / 0.1);
+  --up: #0c7048;
+  --up-wash: rgb(12 112 72 / 0.10);
+  --down: #c21f3a;
+  --down-wash: rgb(194 31 58 / 0.09);
   --flat: var(--text-muted);
 
   /* Gün Şeridinin ekseni ve bağ çizgileri.
@@ -113,10 +115,10 @@
   --rail-track: rgb(16 32 52 / 0.09);
   --rail-link: rgb(16 32 52 / 0.22);
 
-  --line: rgb(16 32 52 / 0.1);
-  --line-soft: rgb(16 32 52 / 0.06);
-  --line-strong: rgb(16 32 52 / 0.17);
-  --line-focus: #0d74c4;
+  --line: rgb(10 10 11 / 0.09);
+  --line-soft: rgb(10 10 11 / 0.055);
+  --line-strong: rgb(10 10 11 / 0.15);
+  --line-focus: #2453c6;
 
   /* GRAFİK çubukları — surface-elevated ile karıştırma. Bu ayrı token bir
      hata düzeltmesiydi: gece temasında çubuklar 1.35:1'e düşüp kayboluyordu. */
@@ -170,8 +172,8 @@
   --impact-low: #aab6c4;
 
   /* Sticky chrome */
-  --chrome: #f2f6fb;
-  --chrome-border: rgb(16 32 52 / 0.1);
+  --chrome: #f3f3f4;
+  --chrome-border: rgb(10 10 11 / 0.08);
 
   /* Katman üstü — yalnızca ⌘K paleti ve diyaloglar. Saydam yüzey burada
      okunmaz, o yüzden tek solid yüzey ve tek gölge bu katmanda yaşıyor. */
@@ -253,21 +255,21 @@
      Lacivertten accent maviye; koyu tema karşılığı ters yönde açılır, yoksa
      koyu zeminde okunmaz. Açık uç %100'e değil %92'ye çekildi: en soluk ton
      harfin son pikseline denk gelince kelime sonu sönük görünüyordu. */
-  --display-stop-1: #0a2140;
-  --display-stop-2: #0e4a8f;
-  --display-stop-3: #167ac6;
+  --display-stop-1: #161b27;
+  --display-stop-2: #23314a;
+  --display-stop-3: #30559c;
   --display-gradient: linear-gradient(
     112deg,
     var(--display-stop-1) 0%,
     var(--display-stop-2) 44%,
-    #1272c9 76%,
+    #2b4271 76%,
     var(--display-stop-3) 100%
   );
 
   /* Küçük puntoda (13–16px) aynı aile, iki durak: lacivert → accent mavi.
      Açık uç kasten #1e6fbe'de duruyor — daha açığı 14px yarı kalın metinde
      AA kontrastının altına düşüyor. */
-  --display-gradient-tight: linear-gradient(100deg, #0a2547 0%, #1e6fbe 100%);
+  --display-gradient-tight: linear-gradient(100deg, #161b27 0%, #30466c 100%);
 
   /* Başlıktaki sekme etiketleri — aynı lacivert → mavi aile, ama ortasında
      açık bir ışık bandı var ve degrade 260% genişliğinde: dururken yalnızca
@@ -276,8 +278,8 @@
      bir kademe açık başlıyor ki seçili sekme hâlâ seçilsin. Işık bandının
      en açık tonu (#2a86d8) 14 piksel yarı kalın metinde 3,9:1 — ve yalnızca
      geçiş anında görünüyor. */
-  --nav-gradient: linear-gradient(100deg, #24374e 0%, #1a64ae 38%, #2a86d8 50%, #1a64ae 62%, #24374e 100%);
-  --nav-gradient-active: linear-gradient(100deg, #071c38 0%, #1a64ae 38%, #2a86d8 50%, #1a64ae 62%, #071c38 100%);
+  --nav-gradient: linear-gradient(100deg, #464850 0%, #464850 38%, #212d45 50%, #464850 62%, #464850 100%);
+  --nav-gradient-active: linear-gradient(100deg, #18274a 0%, #244ba5 100%);
 
   /* Marka karosunun oturma gölgesi — rozet hissi buradan geliyor. */
   --mark-shadow: 0 1px 2px rgb(13 92 182 / 0.22), 0 4px 10px rgb(13 92 182 / 0.16);
@@ -335,7 +337,11 @@
        · kenar çizgileri 0,11 → 0,10 (kart sınırları daha az "çizgili").
      Ölçüldü (panel #111b29 / kart bileşkesi): gövde 7,34 / 5,80, muted
      5,83 / 4,61, kırmızı 6,00 / 4,75, mavi 7,72 / 6,11 — hepsi AA. */
-  --page-bg: #08101a;
+  /* 13 Aralık. Geniş alanlarda grafite yakın gece tonu, başlıklarda
+     düşük doygunluk. Etkileşim mavisi ile veri serisi ayrı kalır.
+     Sabit sütun zemini, sayfa üstünde --surface-solid bileşkesidir.
+     Sayfa dışında çizim yapan theme-palette.ts de aynı renkleri alır. */
+  --page-bg: #0b0b0c;
   /* YÜZEY RAMPASI AÇILDI. Üç basamak birbirinden 0,01 alfa uzaktaydı ve
      #070d16 zeminde hepsi aynı renge iniyordu: panel #10151e, üstündeki kart
      #121820 — aralarındaki kontrast 1,03:1, yani kart görünmüyordu, yalnızca
@@ -350,33 +356,33 @@
   --surface-solid: rgb(255 255 255 / 0.085);
   /* #08101a zemin üstünde beyaz %8,5. Sabit sütun ile yanındaki
      kartın rengini aynı tut. Önceki #1d232c eski zeminden kalmıştı. */
-  --panel-fixed: #1d242d;
-  --surface-sunken: rgb(0 0 0 / 0.26);
+  --panel-fixed: #202021;
+  --surface-sunken: #222226;
 
-  --text-strong: #e4ecf4;
-  --text-body: #afc1d4;
-  --text-soft: #98abbd;
+  --text-strong: #e7e7eb;
+  --text-body: #bcbcc5;
+  --text-soft: #adadb9;
   /* 11px'de AA — daha soluk yapma. */
-  --text-muted: #92a6bb;
+  --text-muted: #a1a1ad;
   /* Uzun okuma mürekkebi: gövde tonu (#94a7ba) #070d16 zeminde 7,88:1,
      bu ton 11,19:1 — açık temadaki #2a3a4d'nin (10,99:1) karşılığı. */
-  --text-prose: #b9c7d5;
+  --text-prose: #c9c9d0;
 
-  --primary: #3cb7fb;
-  --primary-hover: #80d0fb;
-  --primary-deep: #80d0fb;
-  --primary-soft: #6cc8fb;
-  --primary-faint: rgb(60 183 251 / 0.22);
-  --primary-wash: rgb(60 183 251 / 0.14);
-  --primary-tint: rgb(60 183 251 / 0.06);
+  --primary: #a4b4d8;
+  --primary-hover: #bdc9e4;
+  --primary-deep: #bdc9e4;
+  --primary-soft: #aebfdf;
+  --primary-faint: rgb(164 180 216 / 0.18);
+  --primary-wash: rgb(164 180 216 / 0.105);
+  --primary-tint: rgb(164 180 216 / 0.055);
   /* Koyu temada wash üzerinde kontrast zaten 6,91:1 — ayrı bir ton gerekmiyor. */
   --primary-ink: var(--primary);
-  --on-primary: #06121f;
+  --on-primary: #0a0a0b;
 
-  --up: #40d699;
-  --up-wash: rgb(64 214 153 / 0.13);
-  --down: #fa6680;
-  --down-wash: rgb(250 102 128 / 0.13);
+  --up: #68cda3;
+  --up-wash: rgb(104 205 163 / 0.11);
+  --down: #ff8193;
+  --down-wash: rgb(255 129 147 / 0.11);
   --flat: var(--text-muted);
 
   /* Kenarlıklar da bir kademe yukarı: yüzeyler açılınca 0,08'lik bir saç
@@ -388,10 +394,10 @@
   --rail-track: rgb(0 0 0 / 0.24);
   --rail-link: rgb(255 255 255 / 0.26);
 
-  --line: rgb(255 255 255 / 0.10);
-  --line-soft: rgb(255 255 255 / 0.065);
-  --line-strong: rgb(255 255 255 / 0.2);
-  --line-focus: #3cb7fb;
+  --line: rgb(255 255 255 / 0.09);
+  --line-soft: rgb(255 255 255 / 0.055);
+  --line-strong: rgb(255 255 255 / 0.16);
+  --line-focus: #aebfdf;
 
   --bar: rgb(255 255 255 / 0.2);
 
@@ -407,11 +413,11 @@
      neredeyse siyah bir zeminde çizgi olarak parlıyor. Bu iki değer aynı
      altı kontrolden koyu zeminle (#0b111c) geçti: protan/tritan ΔE
      22,7 / 20,9, normal görüş 24,0. */
-  --chart-a: #2f92d2;
+  --chart-a: #639acb;
   /* 31 Ekim: ikinci seri pirinçten altın sarısına geçti (--brass ile aynı
      karar); ΔE ölçümleri eski #b3822a içindi, yeniden ölçülmeli. */
   --chart-b: #c4a42f;
-  --chart-a-fill: rgb(47 146 210 / 0.18);
+  --chart-a-fill: rgb(99 154 203 / 0.13);
   /* Koyu zeminde açıklık bir kademe yukarı — aynı gerekçe, aynı aile. */
   --chart-c: #9b8cf0;
   --chart-d: #3faea6;
@@ -420,12 +426,12 @@
   --impact-med: #93a3b8;
   --impact-low: #4c5d72;
 
-  --chrome: #08101a;
+  --chrome: #0b0b0c;
   --chrome-border: rgb(255 255 255 / 0.08);
 
   /* Mockup burada beyaz bir scrim çiziyor; koyu temada arka planı diyalogdan
      DAHA parlak yapıyor. Karartma yönü korundu — bilinçli sapma. */
-  --overlay-surface: #122236;
+  --overlay-surface: #242428;
   --scrim: rgb(2 6 12 / 0.6);
   /* Koyuda gölge zor okunur; derinliği her basamağın ÜST KENARINDAKİ ışık
      çizgisi taşır (ışık yukarıdan düşer) ve %4'lük beyaz halka kenarı gece
@@ -448,26 +454,26 @@
 
   --page-glow: radial-gradient(
     90% 55% at 18% -8%,
-    #13263c 0%,
-    rgb(19 38 60 / 0) 60%
+    #171719 0%,
+    rgb(23 23 25 / 0) 60%
   );
 
   /* Karo aynı; koyu köşesi (#0b3f86) zemine yaklaştığı için iç kenar bir
      kademe açık. */
   --mark-edge: rgb(255 255 255 / 0.24);
 
-  --display-stop-1: #edf3f9;
-  --display-stop-2: #b6e2ff;
-  --display-stop-3: #3cb7fb;
+  --display-stop-1: #e7e7eb;
+  --display-stop-2: #dcdde4;
+  --display-stop-3: #c6cad5;
   --display-gradient: linear-gradient(
     112deg,
     var(--display-stop-1) 0%,
     var(--display-stop-2) 44%,
-    #74caff 76%,
+    #d2d3da 76%,
     var(--display-stop-3) 100%
   );
 
-  --display-gradient-tight: linear-gradient(100deg, #eef5fc 0%, #58c4ff 100%);
+  --display-gradient-tight: linear-gradient(100deg, #e7e7eb 0%, #d5d6dd 100%);
 
   /* KOYU GEZİNME SAKİN MÜREKKEPLE (31 Ekim, sahibinin itirazı: "menü kısmı
      dark temada hiç hoş durmuyor"). Degrade 14 piksellik etikete
@@ -477,8 +483,8 @@
      (#b9c6d4, muted'dan bir kademe parlak), üzerine gelince açık bir ışık
      bandı geçiyor; seçili sekme beyaz, altında mavi işaret. Açık temanın
      lacivert→mavi degradesi (24 Eylül isteği) aynen kalıyor. */
-  --nav-gradient: linear-gradient(100deg, #b9c6d4 0%, #b9c6d4 38%, #eef3f8 50%, #b9c6d4 62%, #b9c6d4 100%);
-  --nav-gradient-active: linear-gradient(100deg, #eef3f8 0%, #eef3f8 38%, #9fd8fc 50%, #eef3f8 62%, #eef3f8 100%);
+  --nav-gradient: linear-gradient(100deg, #bcbcc5 0%, #bcbcc5 38%, #d9d9e1 50%, #bcbcc5 62%, #bcbcc5 100%);
+  --nav-gradient-active: linear-gradient(100deg, #e7e7eb 0%, #d8dbe4 100%);
 
   --mark-shadow: 0 1px 2px rgb(0 0 0 / 0.5), 0 4px 12px rgb(0 0 0 / 0.35);
 
@@ -489,10 +495,10 @@
   /* Rampa gece temasında TERS yönde açılır: koyu zeminde öne çıkan ton
      parlak olandır, en büyük pay onu alır. Otomatik çevirme değil, kendi
      basamakları — en koyu uç zeminde 2,8:1. */
-  --share-1: #9adcff;
-  --share-2: #35b8ff;
-  --share-3: #1d87c4;
-  --share-4: #135f8c;
+  --share-1: #afcce6;
+  --share-2: #80add8;
+  --share-3: #4f83ae;
+  --share-4: #345777;
   --share-rest: #8497a9;
 
   /* Olasılıklar — koyu zeminin kendi basamakları (otomatik çevirme değil);
@@ -597,8 +603,8 @@
   --verdict-sell-soft: color-mix(in srgb, var(--down) 42%, var(--premium-surface));
 }
 :root[data-theme="dark"] {
-  --premium-surface: #111b29;
-  --premium-highlight: rgb(183 213 245 / .07);
+  --premium-surface: #19191c;
+  --premium-highlight: rgb(255 255 255 / .045);
   --premium-shadow: 0 0 #0000;
   --premium-shadow-hover: 0 0 #0000;
 }

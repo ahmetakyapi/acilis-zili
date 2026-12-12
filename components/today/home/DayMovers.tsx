@@ -143,6 +143,7 @@ export async function DayMovers({ locale, t }: { locale: Locale; t: Dictionary }
           <DataError message={t.data.failed} hint={t.data.failedHint} />
         ) : (
           <EmptyState
+            compact
             title={extended ? t.today.moversEmpty : t.today.dayMoversEmpty}
             hint={note}
           />

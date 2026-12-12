@@ -344,6 +344,11 @@
  .chapter .upcomingActions { grid-column:1; grid-row:4; }
 }
 .upcomingActions { display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; margin-top:12px; }
+/* Tek beklentide boş hücre bırakma. 1440'ta sağdaki kullanılabilir
+   genişlik 600 px iken tek ölçü 294 px'e sıkışıyordu. Telefonun
+   250 px'lik satırında uzun birim gelirse tutar bütün olarak alta iner. */
+.chapter .upcomingPanel > dl > div:only-child { grid-column:1 / -1; display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; }
+.chapter .upcomingPanel > dl > div:only-child dd { align-self:baseline; margin-left:auto; }
 
 /* Fundamentals: four independent readings, two compact editorial rows.
    Previous three-column layout stretched every card to the analyst panel
@@ -368,7 +373,14 @@
    kaydırıyor ve hizalanmamış gibi okunuyordu. Ortak taban ikisini aynı
    boya getiriyor (tepeler aynı hatta); kartlardan biri gerçekten uzunsa
    (hedef fiyat satırı ~80 piksel) kolonlar belirgin biçimde ayrışır. */
-@media(min-width:768px) { .fundamentalsCol > :last-child { min-height:240px; } }
+/* Taban yalnız iki sayısal okuma varken geçerli. Örnek ASML'de oran
+   gelmediğinde sağda 57 px başlık + 32 px satır + 51 px katlama + 14 px
+   alt pay/kenar ≈ 154 px. 240 tabanı 86 px boş zemin ayırıyordu. Artanı
+   üstteki bir yıllık grafik kullanır. Hata satırı da kendi boyunda kalır. */
+@media(min-width:768px) {
+ .fundamentalsCol > .analystPanel:has(.analystOverview),
+ .fundamentalsCol > .compliancePanel:has(.complianceRatios) { min-height:240px; }
+}
 .cardIcon { color:var(--primary); opacity:.8; }
 .metricsPanel { background:var(--premium-surface,var(--surface-solid)); }
 .metricsBody { flex:initial; padding:0 var(--inset) 16px; }

@@ -1095,6 +1095,8 @@ const tr = {
     notListed: "Bu Hisse Teknik Analiz Listesinde Yok",
     notListedHint: "Teknik analizi her işlem günü yayımlanan {n} hisse:",
     noAnalysis: "Bu Hisse için Henüz Analiz Yok",
+    archiveLabel: "Teknik Analiz Arşivi",
+    archiveNote: "Bu hisse artık takip listesinde yok. Fiyat ve seviyeler {date} tarihli yayına aittir.",
     noAnalysisHint: "Bu hissenin analizi her işlem günü açılıştan önce ve seans içinde yayımlanır.",
     distribution: "Görüş Dağılımı",
     stockCount: "{n} Hisse",
@@ -5117,8 +5119,6 @@ const tr = {
   technicalVisuals: {
     chartLevelAction: "Grafikte Göster",
     chartDaily: "Günlük Kapanış",
-    previousStocks: "Önceki Hisseler",
-    nextStocks: "Sonraki Hisseler",
     filteredPlans: "{n} Hisse Planı Gösteriliyor",
     filteredPlansOne: "{n} Hisse Planı Gösteriliyor",
     distanceFromPrice: "Fiyata Uzaklık",

@@ -239,6 +239,19 @@
  .switchProxy { display:none; }
  .switchSpark { width:calc(100% - 8px); height:18px; }
 }
+/* Kartın içi 360 px ekranda 72 px'e düşüyor. Daha dar telefonda
+   üç adı da eksiltmeden iki satırda ortala. */
+@media(max-width:379px) {
+ .switchName { font-size:13px; }
+ .switchItem { padding-inline:2px; }
+ /* 320 px'te her seçeneğin içinde 62 px kalır. Yön işareti zaten
+    sayının parçası. Tekrarlayan üçgenin yerini ikinci haneye bırak. */
+ .switchFigure > :global(.numeral) { padding-inline:3px; }
+ .switchFigure > :global(.numeral) > [aria-hidden] { display:none; }
+}
+@media(max-width:349px) {
+ .switchName { display:grid; align-items:center; min-height:2.4em; white-space:normal; text-wrap:balance; }
+}
 
 /* ---- Seans ekseni (1 Aralık 2026; karar kaydı `IndexCard.tsx` → "SEANS
    EKSENİ") ----

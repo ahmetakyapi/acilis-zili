@@ -34,14 +34,20 @@
 .maReading > ul > li { display:inline-flex; align-items:center; gap:6px; color:var(--text-body); font-size:13px; font-weight:600; }
 .maStage { display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:12px; min-height:0; flex:1 1 auto; }
 .maStage > .maPlot { min-width:0; }
-.maEnds { position:relative; min-width:7.6rem; margin:0; padding:0; list-style:none; }
-.maEnds > li { position:absolute; left:0; right:0; display:flex; align-items:center; gap:6px; translate:0 -50%; color:var(--text-muted); font-size:13px; line-height:1.2; white-space:nowrap; }
+/* Etiketlerin kendi genişliği sağ sütunu belirler. Mutlak konumda
+   121,6 px ayrılıyordu. Örnek 200G + 780.000,68 $ ve çizgi Schibsted
+   13 px ile en az 139 px. Aynı ızgara hücresinde göreli konum, çizgi
+   ucunun yüzdesini de sütun ölçüsünü de korur. LABEL_GAP %16, satır
+   15,6 px: 84 px tabanda merkezler 13,44 px aralıklıydı, 100'de 16. */
+.maStage:has(.maEnds > li + li) { min-height:100px; }
+.maEnds { display:grid; min-width:7.6rem; margin:0; padding:0; list-style:none; }
+.maEnds > li { position:relative; grid-area:1 / 1; align-self:start; display:flex; align-items:center; gap:6px; translate:0 -50%; color:var(--text-muted); font-size:13px; line-height:1.2; white-space:nowrap; }
 .maEnds > li::before { content:""; flex:none; width:14px; border-top:2px solid var(--text-muted); }
 .maEnds > li[data-window="100"]::before { border-top-style:dashed; }
 .maEnds > li[data-window="200"]::before { border-top-style:dotted; }
 .maEnds b { color:var(--text-body); font-weight:600; }
-.maEnds .numeral { margin-left:auto; color:var(--text-strong); font-weight:600; }
-@media (max-width:767px) { .maPlot { min-height:96px; flex:none; height:96px; } .maStage { flex:none; } }
+.maEnds > li > span { margin-left:auto; color:var(--text-strong); font-weight:600; }
+@media (max-width:767px) { .maPlot { min-height:100px; flex:none; height:100px; } .maStage { flex:none; } }
 @media (max-width:479px) { .maPlot { height:112px; } }
 
 /* ---------- Beklenen Hareket: geçmiş satırlarının kulvarı ----------
