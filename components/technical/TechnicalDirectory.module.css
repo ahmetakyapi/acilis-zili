@@ -252,7 +252,7 @@
    her kartın tepesinde renkli şerit kalıplaşmış bir kart süsü ve TUT'u
    maviye bağlayınca "mavi etkileşimdir" kuralını (tema dosyası) bozuyordu.
    Yarıçap panel tokenı. */
-.card { position:relative; isolation:isolate; display:grid; grid-template-rows:subgrid; grid-row:span 4; min-width:0; padding:20px 20px 18px; border:1px solid var(--line); border-radius:var(--radius-panel); background:var(--premium-surface); box-shadow:none; transition:border-color var(--default-transition-duration) var(--ease-brand); }
+.card { position:relative; isolation:isolate; display:grid; grid-template-rows:subgrid; grid-row:span 4; min-width:0; padding:16px 17px 12px; border:1px solid var(--line); border-radius:var(--radius-panel); background:var(--premium-surface); box-shadow:none; transition:border-color var(--default-transition-duration) var(--ease-brand); }
 
 /* Kart bir bağlantı (başlıktaki `::after` kaplaması), hover'ı bu yüzden
    var — ve yalnızca kenarlık tonu. */
@@ -346,7 +346,7 @@
    tek sütun düzeni kaldı. */
 @media (max-width:639px) {
   .cell { display:block; }
-  .card { display:flex; flex-direction:column; gap:14px; }
+  .card { display:flex; flex-direction:column; gap:12px; }
 }
 
 .card:has(.cardLink:focus-visible) { outline:2px solid var(--line-focus); outline-offset:3px; }
@@ -357,7 +357,7 @@
 
 .cardLink:focus-visible { outline:none; }
 
-.cardHead { display:flex; align-items:center; gap:12px; min-width:0; padding-bottom:12px; border-bottom:1px solid var(--line-soft); }
+.cardHead { display:flex; align-items:center; gap:10px; min-width:0; padding-bottom:10px; border-bottom:1px solid var(--line-soft); }
 
 /* AD SÜTUNUNUN TABANI VAR. 320 pikselde görüş rozetinin yanına değişim
    etiketi de gelince ("HOLD" + "Turned Hold") rozet grubu 153 piksele
@@ -657,7 +657,7 @@
    başlığını taşır. İki düğme bütün kartlarda aynı hatta başlar.
    Son tekil kartta kapanan paragraf kendine boş bir kolon ayırmasın
    diye ayrıntı solda, grafik sağda (yukarıdaki iki yatay düzen). */
-@media (min-width:640px) { .cardPlan[data-verdict] { align-self:start; } }
+@media (min-width:640px) { .cardPlan[data-verdict] { align-self:stretch; align-content:stretch; } }
 .card:has(:is(summary, label):active) { scale:none; }
 
 /* ---- Görsel Tur 9 (29 Kasım 2026): telefon ----

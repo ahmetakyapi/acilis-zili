@@ -113,8 +113,10 @@ export function fitTitle(
  * önce sayfanın `generateMetadata`ında satır içi yazılıydı).
  */
 export function shortCompanyName(name: string | null | undefined): string {
-  return (name ?? "")
-    .replace(/,?\s+(Corporation|Corp\.?|Incorporated|Inc\.?|Holdings?|Technologies|Technology|Group|Company|Co\.?|Ltd\.?|PLC|plc|N\.?V\.?|S\.?A\.?)$/g, "")
+  // "and Company" ve "& Co." tek ek. Bağlacı bırakmak kısa kartta
+  // "Eli Lilly and" gibi yarım bir ad gösteriyordu.
+  return (name ?? "").trim()
+    .replace(/,?\s+(Corporation|Corp\.?|Incorporated|Inc\.?|Holdings?|Technologies|Technology|Group|(?:(?:and|And|&)\s+)?(?:Company|Co\.?)|PBC|Ltd\.?|PLC|plc|N\.?V\.?|S\.?A\.?)$/g, "")
     .replace(/,?\s+(Corporation|Corp\.?|Inc\.?|Holdings?)$/g, "")
     .trim();
 }

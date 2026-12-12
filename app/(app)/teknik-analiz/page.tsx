@@ -320,15 +320,16 @@ export default async function TechnicalPage() {
                 <legend>{t.technical.filterLabel}</legend>
                 {segments.map((key, index) => (
                   <span key={key} className="contents">
-                    {/* Radyonun iki etiketi var (bu çip ve başlıktaki dağılım
-                        satırı); açık ad olmadan ekran okuyucu ikisini birleştirip
-                        "SAT 2 SAT 2" diyordu. */}
+                    {/* Önceden dağılım ile aynı radyoya iki etiket bağlıydı
+                        ve açık ad olmadan ekran okuyucu "SAT 2 SAT 2" diyordu.
+                        Artık bu radyolar yalnız plan listesini süzüyor. */}
                     <input
                       type="radio"
                       name="technical-stance"
                       id={stanceFilterId(key)}
                       value={key}
                       data-i={index}
+                      aria-controls="technical-plans"
                       defaultChecked={key === "all"}
                       aria-label={`${key === "all" ? t.technical.filterAll : verdictLabel(key, t)} ${key === "all" ? board.length : counts[key]}`}
                     />

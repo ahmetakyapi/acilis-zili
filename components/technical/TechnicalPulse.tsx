@@ -12,10 +12,12 @@ import type { SymbolMeta } from "@/lib/data";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import type { MarketStatus } from "@/lib/market-hours";
 import type { ProviderResult, Quote } from "@/lib/providers/types";
-import { editionTime, livePriceLabel, slotLabel, stanceChangeLabel, technicalHref } from "@/lib/technical";
+import { displayZone, zoneDateKey } from "@/lib/session-clock";
+import { editionClock, editionTime, livePriceLabel, slotLabel, stanceChangeLabel, technicalHref, type TechnicalSnapshot } from "@/lib/technical";
 import type { TechnicalBoardEntry } from "@/lib/technical-data";
-import { cn, formatEtDateCompact, formatPercent, plural } from "@/lib/utils";
+import { cn, formatEtDateCompact, formatPercent, formatPrice, plural } from "@/lib/utils";
 import { sharedPriceBasis, stanceSlices, technicalCompanyName, type SliceKey } from "./directory-data";
+import { distributionRange } from "./DistributionFilter";
 import { DistributionView, type DistributionRow } from "./DistributionView";
 import distribution from "./Distribution.module.css";
 import { changeToneClass } from "./card-text";
@@ -30,7 +32,7 @@ const CARD_SET = "pulse";
     (TechnicalPulse.module.css → "KOMPAKT KAPAK"). */
 /* 13 Aralık: 4–12 sütun yerine ad ve fiyat kaynağıyla birlikte şirket satırı. */
 
-/** Pano süzgecinin radyo kimliği. Başlıktaki seçim aynı radyo grubuna bağlıdır. */
+/** Yalnız Hisse Planları süzgecinin radyo kimliği. */
 export function stanceFilterId(verdict: VerdictKey | "all"): string {
   return `technical-filter-${verdict}`;
 }
@@ -43,8 +45,8 @@ export function stanceFilterId(verdict: VerdictKey | "all"): string {
  * hangi grupta olduğunu söylemiyordu; burada her satır o görüşteki hisselerin
  * logolarını taşıyor ve logo hissenin analizine götürüyor.
  *
- * Satırın görüş etiketi aşağıdaki süzgecin radyosuna bağlı bir `<label>`:
- * basınca liste o görüşe süzülüyor, JavaScript gerekmiyor.
+ * Başlığın kendi seçimi bekleyenleri de kapsar. Planların radyo grubu
+ * yalnız yayımlanmış analizler içindir ve JavaScript gerektirmez.
  */
 export function TechnicalPulse({
   board,
@@ -80,7 +82,7 @@ export function TechnicalPulse({
    */
   quotes?: { pack: ProviderResult<Record<string, Quote>>; status: MarketStatus };
   /** `directory`: liste sayfasının başlık görseli — kendi başlığı var ve
-      görüş etiketi süzgecin radyosuna bağlı. `panel`: ana sayfa paneli —
+      kendi süzgeci var. `panel`: ana sayfa paneli —
       başlığı panelin kendisi taşıyor, süzgeç yok, etiket düz metin. */
   variant?: "directory" | "panel";
 }) {
@@ -165,27 +167,39 @@ export function TechnicalPulse({
     ]),
   ]);
 
-  // Aynı zamanı on altı kez yazma. Farklı gün veya yayın anı varsa
+  // Aynı zamanı her hissede yazma. Farklı gün veya yayın anı varsa
   // ortak damga yanıltıcı olacağından yüzdeler kendi dayanağını taşır.
   const commonBasis = filterable ? sharedPriceBasis(Object.values(cardExtras)) : null;
 
-  function companyRow(symbol: string, key: SliceKey): DistributionRow {
+  function companyRow(symbol: string, key: SliceKey, snapshot?: TechnicalSnapshot): DistributionRow {
     const price = cardExtras[symbol].price;
     const move = price?.changePct ?? null;
     const company = meta[symbol];
     const name = technicalCompanyName(symbol, company?.name);
     const changed = changedFull.get(symbol);
     const label = key === "pending" ? t.technical.pendingLabel : verdictLabel(key, t);
-    const title = key === "pending" ? symbol : t.technicalVisuals.jumpToPlan.replace("{symbol}", symbol);
     const pct = move !== null ? formatPercent(move, locale) : null;
+    const value = price?.value ?? null;
+    const dollars = value !== null && Number.isFinite(value) && value > 0
+      ? formatPrice(value, locale, { currency: true }) : null;
+    const quote = pack?.ok ? pack.data[symbol] : undefined;
+    /* Kışın 16.00 NY, ertesi gün 00.00 TR. Tarihi ve saati aynı
+       dilimden çıkar. Fotoğraf saatini son işlem saati gibi yazma. */
+    const at = quote ? quote.tradedAt : snapshot?.asOf ? new Date(snapshot.asOf) : null;
+    const source = quote && quotes ? livePriceLabel(quote, quotes.pack, quotes.status, t) : t.technical.atAnalysis;
+    const stamp = !dollars && !pct ? null
+      : at && Number.isFinite(at.getTime())
+        ? `${source} · ${formatEtDateCompact(zoneDateKey(at, displayZone(locale)), locale)} · ${editionClock(at, locale)}`
+        : price?.basis ?? null;
+    const range = snapshot ? distributionRange(value, snapshot) : null;
     return {
-      symbol, key,
+      symbol, key, stamp,
       content: (
         <Link
           href={technicalHref(symbol)}
           prefetch={false}
           className={distribution.company}
-          aria-label={[title, name, changed ?? label, pct, pct && price?.basis].filter(Boolean).join(" · ")}
+          aria-label={[symbol, name, changed ?? label, dollars, pct, stamp].filter(Boolean).join(" · ")}
           data-cc={cardKey(symbol, CARD_SET)}
         >
           <span className={distribution.identity}>
@@ -197,9 +211,22 @@ export function TechnicalPulse({
           </span>
           <span className={distribution.reading}>
             {key === "pending" ? <span>{label}</span> : <VerdictPill verdict={key} label={label} size="custom" className={distribution.verdict} />}
+            {dollars && <strong className={cn(distribution.price, "numeral")}>{dollars}</strong>}
             {pct && <b className="numeral" data-tone={move === null || move === 0 ? undefined : move > 0 ? "up" : "down"}>{pct}</b>}
           </span>
           {pct && !commonBasis && <span className={distribution.basis}>{price?.basis}</span>}
+          {stamp && <span className={distribution.stamp}>{stamp}</span>}
+          {range && (
+            <span className={cn(distribution.range, "numeral")}>
+              <span>{t.technical.range52}</span>
+              <span>{formatPrice(range.low, locale, { currency: true })}</span>
+              <span className="value-lane" data-draw aria-hidden>
+                <i className="value-bar bar-fill" data-tone="flat" style={{ left: 0, width: `${range.percent}%` }} />
+                <i className="value-notch" style={{ left: `${range.percent}%` }} />
+              </span>
+              <span>{formatPrice(range.high, locale, { currency: true })}</span>
+            </span>
+          )}
         </Link>
       ),
     };
@@ -230,7 +257,7 @@ export function TechnicalPulse({
 
       {/* 13 Aralık: sayı, yüzdelik pay ve filtre aynı sırada. Şirket
           seviyesine inince sembolün yanında tam ad ve yüzdelik değişimin
-          dayanağı okunur. Pano ve başlıkta tek radyo seçimi geçerli. */}
+          dayanağı okunur. Seçim yalnız bu listedeki şirketleri süzer. */}
       {filterable && (
         <DistributionView
           slices={stanceSlices(counts).map((slice) => ({
@@ -239,7 +266,7 @@ export function TechnicalPulse({
             percent: sharePercent.format(slice.share),
           }))}
           rows={[
-            ...board.map(({ row }) => companyRow(row.symbol, verdictOf(row.stance))),
+            ...board.map(({ row }) => companyRow(row.symbol, verdictOf(row.stance), row.snapshot)),
             ...pending.map((symbol) => companyRow(symbol, "pending")),
           ]}
           labels={{
@@ -248,8 +275,8 @@ export function TechnicalPulse({
             all: t.technical.filterAll,
             tracked: t.technical.trackedLabel,
             basis: commonBasis,
-            filtered: t.technicalVisuals.filteredPlans,
-            filteredOne: t.technicalVisuals.filteredPlansOne,
+            filtered: t.technical.stockCount,
+            filteredOne: t.technical.stockCountOne,
           }}
         />
       )}

@@ -3,7 +3,7 @@
 .distribution { display:grid; gap:9px; min-width:0; container:distribution / inline-size; }
 @media (min-width:1120px) {
   .distribution { grid-template-rows:auto auto 1fr; }
-  .companies { grid-auto-rows:1fr; }
+  .companies:not([data-layout]) { grid-auto-rows:1fr; }
 }
 .heading { display:flex; align-items:baseline; flex-wrap:wrap; justify-content:space-between; gap:2px 12px; }
 .heading h2 { margin:0; font-size:var(--text-read); font-weight:700; color:var(--text-strong); }
@@ -14,10 +14,12 @@
   border:1px solid var(--line-soft); border-radius:var(--radius-md); min-height:48px; font-size:var(--text-small);
   color:var(--text-body); font-weight:600; line-height:1.25;
 }
-.summary button[data-slice] > span:first-child { color:var(--slice); font-weight:700; overflow-wrap:anywhere; }
+.summary button[data-slice] > span:first-child { color:var(--slice); font-weight:700; white-space:nowrap; }
 .summary button[data-slice] > span:last-child { color:var(--text-muted); white-space:nowrap; }
 .summary button:disabled { --slice:var(--text-muted); color:var(--text-muted); cursor:default; opacity:1; }
 .summary button[aria-pressed="true"] { background:var(--primary-wash); border-color:var(--primary); color:var(--primary-ink); }
+.summary button:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+.summary button:not(:disabled) { cursor:pointer; }
 .summary b { font-size:18px; color:var(--text-strong); font-weight:700; line-height:1; }
 .reset { color:var(--primary-ink); }
 .dial { position:relative; display:grid; place-items:center; width:40px; height:40px; }
@@ -25,9 +27,9 @@
 .dial path { stroke:var(--slice); stroke-width:15; }
 .dial path[data-selected="false"] { stroke:color-mix(in srgb, var(--slice) 32%, var(--premium-surface)); }
 .dial b { font-size:var(--text-base); }
-.distribution [data-slice="buy"], .reading b[data-tone="up"] { --slice:var(--up); }
+.distribution [data-slice="buy"] { --slice:var(--up); }
 .distribution [data-slice="hold"] { --slice:var(--brass-ink); }
-.distribution [data-slice="sell"], .reading b[data-tone="down"] { --slice:var(--down); }
+.distribution [data-slice="sell"] { --slice:var(--down); }
 .distribution [data-slice="pending"] { --slice:var(--text-muted); }
 
 /* Sembol ile kısa ad bir bütün. Hemen altında görüş ve değişim aynı
@@ -38,12 +40,7 @@
   display:grid; align-content:center; min-height:100%; min-width:0; gap:6px; padding:9px clamp(7px,5.4cqi,13px);
   color:var(--text-strong); border-radius:var(--radius-sm);
 }
-.companies [data-match] .company {
-  background:var(--primary-tint);
-  box-shadow:inset 0 0 0 1px var(--primary-faint);
-}
-.companies [data-match] .identity b { color:var(--primary-ink); }
-.company:focus-visible { outline-offset:-2px; }
+.company:focus-visible { outline:2px solid var(--primary); outline-offset:-2px; }
 .identity { display:grid; grid-template-columns:auto minmax(0,1fr); gap:8px; align-items:center; }
 .identity b { display:flex; align-items:center; gap:4px; font-size:16px; line-height:1.16; font-weight:700; }
 .identity > span:last-child > span {
@@ -52,7 +49,10 @@
 }
 .reading { display:flex; align-items:center; justify-content:space-between; min-height:22px; gap:4px; flex-wrap:wrap; color:var(--text-muted); font-size:var(--text-small); }
 .verdict { gap:2px; font-size:var(--text-small); min-height:22px; padding:2px 5px; }
-.reading b { color:var(--slice,var(--text-strong)); font-size:15px; line-height:1.25; white-space:nowrap; }
+.reading b { color:var(--text-strong); font-size:15px; line-height:1.25; white-space:nowrap; }
+.reading b[data-tone="up"] { color:var(--up); }
+.reading b[data-tone="down"] { color:var(--down); }
+.price, .stamp, .range { display:none; }
 /* On beş şirket, geniş ekranda üç sütun ve beş satır. Görüş ve
    günlük değişim kimliğin sağında aynı eksende okunur. Farklı
    seansların tarihleri her zaman kendi satırında kalır. */
@@ -87,7 +87,7 @@
   .summary .dial b { font-size:var(--text-small); }
   .dial { width:34px; height:34px; }
 }
-@container distribution (max-width:305px) {
+@container distribution (max-width:323px) {
   .company { padding-inline:2px; }
   .identity { gap:5px; }
   .identity b { font-size:var(--text-base); }
@@ -108,11 +108,76 @@
 @container stock (max-width:163px) {
   .verdict > svg { display:none; }
 }
+/* Schibsted Grotesk, 16/700: GOOGL 59 px; 15/700: + %12,34 69 px.
+   Sembol, yön ve fiyat hareketi dar hücrede birbirine değmesin.
+   Değişim imi gerektiğinde logonun sağ alt köşesine geçer. */
+@container stock (max-width:214px) {
+  .identity { position:relative; gap:5px; }
+  .identity > :first-child { width:26px; height:26px; }
+  .identity b svg { position:absolute; left:14px; bottom:-2px; border-radius:50%; background:var(--premium-surface); }
+}
+/* Seçili grup ana listeyi kısaltır. 1–3 şirkette tam enli satırlar,
+   4–8 şirkette iki sütun, daha kalabalık grupta sık görünüm. Üst kapak
+   yanındaki takvime gerilse bile kartlar kendi içeriği boyunda kalır. */
+.companies[data-layout] { align-content:start; gap:8px; }
+.companies[data-layout="rows"] { grid-template-columns:minmax(0,1fr); }
+.companies[data-layout="pairs"] { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.companies[data-layout] li { border:0; }
+.companies[data-layout] .company {
+  border:1px solid var(--line-soft); border-top:3px solid var(--slice);
+  border-radius:var(--radius-md); background:var(--surface);
+  padding:12px clamp(8px,3.5cqi,16px); gap:7px 10px;
+}
+.companies[data-layout] .reading { display:flex; flex-direction:row; align-items:center; gap:4px 9px; }
+.companies[data-layout] .price {
+  display:block; font-size:18px; line-height:1.2; font-weight:700; letter-spacing:-.03em;
+  color:var(--text-strong); white-space:nowrap;
+}
+.companies[data-layout] .basis { display:none; }
+.companies[data-layout]:not([data-shared]) .stamp {
+  display:block; grid-column:1/-1; font-size:var(--text-small); line-height:1.35; color:var(--text-muted);
+}
+.companies[data-layout="rows"] .range {
+  display:grid; grid-column:1/-1; grid-template-columns:max-content max-content minmax(0,1fr) max-content;
+  align-items:center; gap:6px 12px; padding-top:8px; border-top:1px solid var(--line-soft);
+  font-size:var(--text-small); font-weight:600; line-height:1.3; color:var(--text-body);
+}
+.range > :first-child { color:var(--text-muted); font-weight:400; }
+@container stock (min-width:460px) {
+  .companies[data-layout] .identity b { font-size:18px; }
+  .companies[data-layout] .reading { gap:12px; }
+  .companies[data-layout] .price { font-size:21px; }
+}
+@container stock (max-width:459px) {
+  .companies[data-layout] .company { grid-template-columns:minmax(0,1fr) auto; align-items:center; }
+  .companies[data-layout] .reading { display:contents; }
+  .companies[data-layout] .reading > :first-child { justify-self:end; }
+  .companies[data-layout] .reading > b { justify-self:end; }
+  .companies[data-layout] .range { grid-template-columns:max-content minmax(0,1fr) max-content; }
+  .range > :first-child { grid-column:1/-1; }
+}
+@container stock (max-width:232px) {
+  /* Lejant ve seçili grubun şeridi görüşü taşır. Küçük hücrede aynı
+     görüşü tekrarlayıp fiyata ayrılan satırı sıkıştırma. */
+  .companies[data-layout] .company { padding:9px 6px; column-gap:4px; }
+  .companies[data-layout] .identity, .companies[data-layout] .reading { grid-column:1/-1; }
+  .companies[data-layout] .reading { display:flex; gap:3px; }
+  .companies[data-layout] .reading > :first-child { display:none; }
+  .companies[data-layout] .price { font-size:15px; }
+  .companies[data-layout] .reading > b { font-size:var(--text-small); }
+}
+@container distribution (max-width:500px) {
+  .companies[data-layout="pairs"] { gap:6px; }
+}
+@container distribution (max-width:323px) {
+  .companies[data-layout="pairs"], .companies[data-layout="grid"] { grid-template-columns:minmax(0,1fr); }
+}
 @media (hover:hover) {
-  .summary button:not(:disabled):hover, .company:hover { background:var(--primary-tint); }
+  .summary button[aria-pressed="false"]:not(:disabled):hover, .company:hover,
+  .companies[data-layout] .company:hover { background:var(--primary-tint); }
   .company:hover .identity b { color:var(--primary-ink); }
 }
-.company[data-card-open] { background:var(--primary-wash); }
+.companies .company[data-card-open] { background:var(--primary-wash); }
 @media (prefers-reduced-motion:no-preference) {
   .summary button, .company { transition:background-color 180ms var(--ease-brand), border-color 180ms var(--ease-brand); }
 }

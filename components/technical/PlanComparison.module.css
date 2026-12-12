@@ -1,6 +1,6 @@
 /* Her hissenin kendi aralığında sıfır ortada. Üç sayı yan yana
    sıkışırsa tutar adla aynı satıra çıkar, çizim genişler. */
-.comparison { container:comparison / inline-size; min-width:0; display:grid; gap:5px; }
+.comparison { container:comparison / inline-size; grid-template-rows:auto 1fr; min-width:0; display:grid; gap:5px; }
 .noZone { color:var(--text-body); background:var(--surface-sunken); }
 .title { display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .title > span, .empty { font-size:var(--text-small); font-weight:600; line-height:1.35; color:var(--text-muted); }
@@ -16,11 +16,12 @@
 .delta [data-unit="usd"], .comparison:has(input[value="usd"]:checked) .delta [data-unit="percent"] { display:none; }
 .comparison:has(input[value="usd"]:checked) .delta [data-unit="usd"] { display:inline; }
 
-.rows { display:grid; margin:0; gap:5px; }
+.rows { display:grid; grid-auto-rows:1fr; margin:0; gap:0; padding:3px 12px; border-radius:var(--radius-md); background:var(--surface-sunken); }
+.row + .row { border-top:1px solid var(--line-soft); }
 .row {
-  display:grid; min-width:0; align-items:center; align-content:center; min-height:48px;
+  display:grid; min-width:0; align-items:center; align-content:center; min-height:50px; padding-block:5px;
   grid-template-columns:minmax(0,1.15fr) minmax(76px,1fr) 5.8rem;
-  grid-template-areas:"name plot delta" "amount plot delta"; gap:2px 12px;
+  grid-template-areas:"name plot delta" "amount plot delta"; gap:1px 8px;
 }
 .row dt { grid-area:name; color:var(--text-muted); font-size:var(--text-tiny); line-height:1.35; font-weight:600; }
 .row dd { margin:0; }
@@ -29,14 +30,16 @@
 .amount b, .delta b { font-size:var(--text-small); font-weight:600; line-height:1.35; color:var(--text-strong); white-space:nowrap; }
 .delta { grid-area:delta; text-align:right; }
 .delta b { font-size:var(--text-base); font-weight:700; letter-spacing:-.015em; }
-.plot { grid-area:plot; --lane-tone:var(--line); --bar-tone:var(--primary); --bar-h:9px; }
+.plot { grid-area:plot; --lane-tone:color-mix(in srgb,var(--bar-tone) 10%,var(--line-soft)); --bar-tone:var(--primary); --bar-h:8px; }
 .row[data-kind="stop"] .plot, .row[data-kind="support"][data-state="beyond"] .plot { --bar-tone:var(--down); }
 .row[data-kind="target"]:not([data-state="beyond"]) .plot { --bar-tone:var(--up); }
 .row[data-kind="zone"] .plot { --bar-tone:var(--brass); }
-.zero { position:absolute; left:50%; top:50%; translate:-50% -50%; width:2px; height:17px; border-radius:999px; background:var(--text-strong); }
-.zero[data-at-price] { width:10px; height:10px; }
-@container comparison (max-width:355px) {
-  .row { grid-template-columns:minmax(0,1fr) 38px 5.8rem; grid-template-areas:"name amount amount" "plot plot delta"; gap:5px 8px; padding-block:3px; }
+.plot > i[data-end]::after { content:""; position:absolute; inset-inline-end:0; top:50%; translate:50% -50%; width:8px; height:8px; background:var(--bar-tone); border-radius:50%; box-shadow:0 0 0 2px var(--surface-sunken); }
+.plot > i[data-end="start"]::after { inset-inline:0 auto; translate:-50% -50%; }
+.zero { position:absolute; left:50%; top:50%; translate:-50% -50%; width:2px; height:16px; border-radius:999px; background:var(--text-strong); }
+.zero[data-at-price] { width:10px; height:10px; box-shadow:0 0 0 3px var(--primary-faint); }
+@container comparison (max-width:385px) {
+  .row { grid-template-columns:minmax(0,1fr) 38px 5.8rem; grid-template-areas:"name amount amount" "plot plot delta"; gap:5px 8px; padding-block:6px; }
   .amount { justify-content:flex-end; }
   .row[data-kind="zone"] .amount { max-width:100%; }
   .row .plot { width:100%; }

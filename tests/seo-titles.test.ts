@@ -246,6 +246,11 @@ test("şirket adının kısa hâli: tüzel ek düşer, ad kalır", () => {
   assert.equal(shortCompanyName("Advanced Micro Devices Inc"), "Advanced Micro Devices");
   assert.equal(shortCompanyName("Palantir Technologies Inc"), "Palantir Technologies");
   assert.equal(shortCompanyName("Apple Inc"), "Apple");
+  assert.equal(shortCompanyName("Eli Lilly and Company"), "Eli Lilly");
+  assert.equal(shortCompanyName("  Eli Lilly and Co. "), "Eli Lilly");
+  assert.equal(shortCompanyName("Anthropic, PBC"), "Anthropic");
+  assert.equal(shortCompanyName("JPMorgan Chase & Co."), "JPMorgan Chase");
+  assert.equal(shortCompanyName("Johnson & Johnson"), "Johnson & Johnson");
   assert.equal(shortCompanyName(null), "");
   assert.equal(shortCompanyName("Intel"), "Intel");
 });
