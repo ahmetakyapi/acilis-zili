@@ -8,6 +8,11 @@ description: Görsel/yerleşim değişikliğini tarayıcıda SAYIYLA doğrular �
 Kural: görsel değişiklik ekran görüntüsüyle değil sayıyla doğrulanır;
 ölçüm karar yorumuna yazılır (`.claude/rules/arayuz.md` → Düzen).
 
+Tarayıcı açılması yasak olduğunda `.claude/skills/gorsel-tur/SKILL.md`
+içindeki **Tarayıcısız Sunucu Taraması** adımlarını kullan. Yerel sunucuyu
+yalnız döngü adresine bağla. Geometri ve istemci hareketini HTTP çıktısından
+doğrulanmış sayma.
+
 ## 1. Veri
 
 Bulut oturumunda `.env.local` yoktur, veritabanı ve sağlayıcılar boştur.
@@ -58,6 +63,7 @@ sembolünü aç.
 | `/sirketler?q=solventum` | `SOLV`, `VLTO`, `KVUE`: piyasa değeri yok ("–" satırı) |
 | `/takvim`, `/takvim/fomc` | tohumdaki TÜFE/FOMC/istihdam + PCE + haftalık başvurular; geçmişte gerçekleşen değer, son başvuru satırı "bekleniyor", saatsiz Fed konuşması (+5 gün), çok uzun adlı olay (+12 gün) |
 | `/bilancolar` | hafta sonuysa gelecek hafta, değilse bu hafta; günde 4–126 dolgu şirketi (canlıdaki yoğunluk) |
+| Topluluk ve yönetim | `ornek-yazi` yayımlanmış, `bekleyen-yazi` incelemede. Üye kayıt günleri ve bülten arşivi de aynı sahte veritabanından okunur. |
 | `/bildirimler` (oturumlu; `OTURUM=1`) | `deniz_yatirim`: dokuz bildirim, beş gün; bugün üç okunmamış (fiyat alarmı gerekçeli ve gerekçesiz, yüzde alarmı düşüş), tek ve sekiz sembollü bilanço hatırlatması, yazı onayı (çok uzun başlık) ve reddi, logosuz `ZETA`. `OTURUM=bos` → `bos_kutu`: boş durum |
 | Sahip oturumu (`OTURUM=1` + sunucuda `MOCK_ADMIN=1`) | `deniz_yatirim` site sahibi (`role = admin`): `/portfoy/analiz`te Claude Danışman ve Danışmanla Konuş, `/hisse/…`te sahipte Bu Hisseye Sor (30 soru, danışman yanıtı). Claude uçları sahte anahtarla düşer: akışlı yanıtı sayfa içinde `fetch` sarmalıyla ver (SSE `event: step` / `event: result`, lib/ai-progress.ts); `page.route` gövdeyi tek seferde verdiği için bekleme adımlarını gösteremez |
 | `/mercek` (manşet; `?sembol=` manşeti değiştirir) | süzgeçsiz `softbank-turbin`: beş şirket, notlu dört adımlı akış (bant) · `QQQ` iki şirket, notsuz akış + çubuk (çubuk seçilmeli, çizim gömük sütunda) · `TSM` iki şirket + öncesi-sonrası · `AMD` tek şirket + grafik · `BRK.B` tek şirket + dört rakam. İmza blokları `substring(... from kalıp)` sütunlarıyla iner (`sorgu.cjs`) |

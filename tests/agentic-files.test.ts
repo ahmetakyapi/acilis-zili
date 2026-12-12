@@ -19,7 +19,7 @@ const skillFiles = readdirSync(path.join(ROOT, ".claude/skills"))
 const agentFiles = existsSync(path.join(ROOT, ".claude/agents"))
   ? readdirSync(path.join(ROOT, ".claude/agents")).filter((f) => f.endsWith(".md")).map((f) => `.claude/agents/${f}`)
   : [];
-const docs = ["CLAUDE.md", ...ruleFiles, ...skillFiles, ...agentFiles];
+const docs = ["CLAUDE.md", ".claude/MEMORY.md", ...ruleFiles, ...skillFiles, ...agentFiles];
 
 /** Ters tırnak içindeki depo yolları: bilinen kök dizinle başlayan, joker ve yer tutucu içermeyenler. */
 function referencedPaths(text: string): string[] {
@@ -38,6 +38,11 @@ function referencedPaths(text: string): string[] {
 test("CLAUDE.md 200 satırın altında (Claude Code önerisi; uzun dosya uyumu düşürür)", () => {
   const lines = read("CLAUDE.md").split("\n").length;
   assert.ok(lines <= 200, `CLAUDE.md ${lines} satır; yalnız belirli dizinlere ait kuralı .claude/rules/'a, prosedürü skill'e taşı`);
+});
+
+test("görsel tur ve proje belleği ana haritadan bulunur", () => {
+  assert.ok(read("CLAUDE.md").includes(".claude/MEMORY.md"));
+  assert.ok(read(".claude/skills/gorsel-tur/SKILL.md").includes("sayfalar.mjs"));
 });
 
 for (const doc of docs) {

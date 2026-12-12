@@ -47,6 +47,7 @@ paths:
 | İhtiyaç | Yardımcı | Not |
 |---|---|---|
 | Mini grafik çizgisi çizilsin | `.spark-line` / `.spark-area` / `.spark-dot` (globals.css) | Kırpmayla açılır; kesik çizgi DEĞİL (ölçek tuzağı yorumda) |
+| Yazıdaki olayların zaman çizgisi | `.oku-timeline` ve `data-draw` (`components/article/ArticleBody.tsx`) | Son olaydan sonra çizgi yok. Metin sabit kalır |
 | Şerit/çubuk dolsun | `.bar-fill` | `scaleX`, kaynak solda |
 | Değerin çubuğu (kulvar 5, dolgu 8, çentik 2) | `.value-lane` / `.value-bar` / `.value-notch` (globals.css → "DEĞER ÇUBUĞU") | `class="value-bar bar-fill"` + `data-draw`; ton `data-tone` ya da `--bar-tone`, yuvarlak uç `data-end`; modülde yalnız yer ve değişken, kopya kural yazılmaz |
 | Puan halkası | `.ring-fill` + `--ring-circumference` | `components/earnings/ScoreRing.tsx` |

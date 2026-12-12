@@ -207,6 +207,16 @@ function kur() {
       const at = new Date(Date.now() - mins * 60e3).toISOString();
       return { id: uid(9, i), user_id: uid(8, 0), kind, title, body, url, created_at: at, read_at: read ? at : null };
     }),
+    /* Okur, yazar ve moderatör aynı yazının kendi görünümlerini açar. */
+    user_posts: ["published", "pending"].map((status, i) => ({
+      id: uid(5, i), user_id: uid(8, 0), username: "deniz_yatirim",
+      slug: i ? "bekleyen-yazi" : "ornek-yazi", locale: "tr", status,
+      title: i ? "Yeni Bilançoyu Okurken" : "Bir Seansın Anatomisi",
+      dek: "Endeksin içinde farklı yönlerde hareket eden sektörler.",
+      body_md: STORY_BODY, symbols: JSON.stringify(["NVDA", "AMD"]),
+      created_at: NOW_ISO, updated_at: NOW_ISO, submitted_at: NOW_ISO,
+      published_at: i ? null : NOW_ISO, review_note: null,
+    })),
     daily_briefs: ["daily", "weekly"].map((period, i) => ({ id: uid(1, i), brief_date: isGunu(-1), locale: "tr", period, headline: period === "daily" ? "Petrol %4 Düştü, Nvidia Huang Soruşturmasıyla Geriledi" : "TÜFE Haftası: Enflasyon Verisi ve CoreWeave Bilançosu Bekleniyor", body_md: BRIEF_BODY, generated_by: "claude", generated_at: NOW_ISO })),
     stories: STORY_SEED.map(([slug, title, dek, off, syms], i) => ({ id: uid(2, i), slug, locale: "tr", title, dek, body_md: STORY_BODIES[slug] ?? STORY_BODY, event_date: day(off), symbols: JSON.stringify(syms), sources: "[]", read_minutes: String(6 - (i % 3)), generated_by: "claude", published_at: NOW_ISO, updated_at: NOW_ISO })),
     daily_charts: [{ chart_date: isGunu(-1), locale: "tr", title: "Çip Hisseleri Uçarken Nvidia Ters Yönde Geriledi", chart_md: "::: bar Teknoloji Hisseleri, Günlük Değişim %\nCoherent | +16,79\nMonolithic Power Systems | +16,60\nAdvanced Micro Devices | +13,26\nMicron Technology | +11,90\nApplied Materials | +11,37\nKLA | +9,82\nLam Research | +8,41\nNvidia | -4,27\n:::", body_md: "Yarı iletken endeksi günü %6 yükselişle kapattı; Nvidia ise yönetim soruşturması haberiyle ayrıştı.", updated_at: NOW_ISO }],

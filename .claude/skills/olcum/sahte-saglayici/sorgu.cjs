@@ -13,6 +13,7 @@
    `exists`) "bilinmiyor" sayılır ve satırı ELEMEZ; `MOCK_SQL_LOG` günlüğünde
    `[?]` ile işaretlenir. Bilinmeyen tablo boş döner. Yazma sorguları yutulur. */
 const fs = require("fs");
+const { et } = require("./ortak.cjs");
 const { veri } = require("./tablolar.cjs");
 
 const TOKEN = /\s+|"((?:[^"]|"")*)"|'((?:[^']|'')*)'|\$(\d+)|::(?:double precision|timestamp with(?:out)? time zone|[a-z_0-9]+)(?:\[\])?|<=|>=|<>|!=|@>|->>|->|\|\||[=<>(),.*+\-\/;]|[A-Za-z_][A-Za-z_0-9]*|\d+(?:\.\d+)?|./gy;
@@ -137,6 +138,15 @@ function select(sql, params, note) {
   let list = c.select; const distinct = is(list[0], "w", "distinct"); if (distinct) list = list.slice(1);
   const items = splitTop(list).map((toks) => {
     const plain = toks.filter((t) => t.k !== "cast");
+    // Yönetimde üye tarihi, bülten başına tek dil ve yayın kaydı.
+    if (table === "users" && is(plain[0], "w", "to_char") && plain.some(t => is(t, "id", "created_at")))
+      return { col: "created_at", localDay: true };
+    if (table === "daily_briefs" && plain.some(t => t.k === "w" && ["string_agg", "array_agg", "max"].includes(t.v))) {
+      const col = plain.find(t => t.k === "id" && t.v !== table);
+      if (col) return { col: col.v };
+    }
+    if (table === "user_posts" && is(plain[0], "id", "users") && is(plain[2], "id", "id"))
+      return { col: "user_id" };
     if (plain.length === 1 && plain[0].k === "id") return { col: plain[0].v };
     if (plain.length === 3 && plain[0].k === "id" && is(plain[1], "p", ".") && plain[2].k === "id") return { col: plain[2].v };
     if (is(plain[0], "w", "count")) return { count: true };
@@ -168,6 +178,7 @@ function select(sql, params, note) {
   let out;
   const walk = (raw, path) => { let v = typeof raw === "string" ? (() => { try { return JSON.parse(raw); } catch { return null; } })() : raw; for (const k of path) v = v && typeof v === "object" ? v[k] : null; return v === undefined || v === null ? null : typeof v === "object" ? JSON.stringify(v) : String(v); };
   const cell = (row, it) => {
+    if (it.localDay) return et(new Date(row[it.col])).date;
     if (it.regex) { const m = it.regex.exec(String(row[it.col] ?? "")); return m ? (m[1] ?? m[0]) : null; }
     return it.col ? (row[it.col] === undefined ? null : it.path ? walk(row[it.col], it.path) : row[it.col]) : null;
   };

@@ -26,7 +26,7 @@ yazılır. Bir kural değişince satırı güncelle, yanına yenisini ekleme.
 | Alan kuralları (dosyaya dokununca yüklenir) | `.claude/rules/*.md` (aşağıda özet) |
 | Prosedürler: ön kontrol, ölçüm, görsel tur, ajan dağıtımı, yayın | `.claude/skills/*/SKILL.md` |
 | Proje ajanları (ortak brif tanımında) | `.claude/agents/*.md` |
-| Eski tasarım devri ve denetim kayıtları (kural DEĞİL) | `docs/arsiv/` |
+| Tasarım belleği ve eski denetimler (kural DEĞİL) | `.claude/MEMORY.md` · `docs/arsiv/` |
 
 ## Oturum Başı
 

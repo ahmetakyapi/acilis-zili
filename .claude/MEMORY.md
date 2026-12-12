@@ -1,0 +1,18 @@
+# Açılış Zili Tasarım Belleği
+
+Bu dosya tasarım kararlarının uygulamadaki yerini gösterir. Kararların gerekçeleri bileşenlerde, çalışma kuralları `CLAUDE.md` ve alan dosyalarında kalır.
+
+## Hangi Saati Gösteriyoruz?
+
+- `lib/market-hours.ts` içindeki `marketPhase`, Nasdaq ve NYSE Arca için işlem gününü, mevcut evreyi, sonraki evreyi ve onun gerçek başlangıç anını verir. Ana zil hep normal seansın açılışına veya kapanışına sayar. `nextTransition` sayfa tazelemesini de kapsar. New York gece yarısında bu iki hedef farklı olabilir.
+- Gece işlemleri sonraki işlem gününe yazılır. Fiyat kaydının doğrulandığı gün `sessionDate`, New York takvimi `etDate`. Bir piyasanın açık olması o saatin fiyatının geldiği anlamına gelmez. `quoteBasis` ve `isSessionTrade` fiyatı kendi işlem anıyla eşleştirir. Gecenin son kapanıştan ayrımı `components/stock/quote-session.ts` içinde.
+- Türkiye ve New York saati `lib/session-clock.ts` üzerinden hesaplanır. Her günün tatil ve erken kapanış kaydı farklı olabilir. `sessionWindows` çağrısında o günün kapanışı ile tatil listesini birlikte ver. Aranın gösterimi için takip eden işlem günü de önemlidir.
+- Gece, ara, hafta sonu, tatil ve yaz saati örnekleri `tests/trading-phase.test.ts` içinde. Kaynaklar [Nasdaq duyurusu](https://www.nasdaqtrader.com/TraderNews.aspx?id=ETA2026-77), [NYSE Arca işlem saatleri](https://www.nyse.com/trade/equities/extended-hours-trading) ve [tatil takvimi](https://www.nyse.com/trade/hours-calendars).
+
+## Görsel Kararlar
+
+- Ana sayfadaki tek eksen `components/today/hero-timeline.ts`. Taralı kısım işlem yapılmayan zamanı, renkli bantlar gerçek seansları gösterir. Uzun bekleme sıkıştırılabilir. Aynı günün işlem saatleri ortak ölçektedir.
+- Mini grafiğin ekseni ve dolgusunu `components/ui/Sparkline.tsx` kurar. Metindeki çubuklarla günün grafiği `components/article/bar-scale.ts` içindeki sıfırı paylaşır. Karşılaştırma için aynı seans ve aynı birim gerekir. Kaybolan veri sıfır getirisi olan bir gözlem sayılmaz.
+- `components/portfolio/allocation.ts` halka paylarını ve merkez sayısını aynı fiyatlı pozisyon kümesinden üretir. Aynı sembolün alımları birleşir. Halkanın seçimi klavyeden ve lejanttan yönetilir.
+- İki temanın metin ve yön zeminleri `tests/theme-contrast.test.ts` ile sayısal olarak sınanır. Çizim yardımcıları `.claude/rules/hareket.md` kataloğundadır. Ortak çizim kapısı `components/motion/DrawGate.tsx` akışla eklenen öğeleri de izler.
+- Tarayıcı kullanılamayan ortamda `.claude/skills/gorsel-tur/SKILL.md` içindeki sunucu taraması sayfa bazında çalışır. Oturumlu ekranlar için yalnız yerel sahte sağlayıcı kullanılır. Bu yöntemle ölçülemeyen taşma, odak akışı ve gerçek hareket ayrı raporlanır.

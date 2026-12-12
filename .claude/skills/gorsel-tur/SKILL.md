@@ -9,6 +9,52 @@ description: Bir ya da birkaç ekranı tasarımcı gözüyle baştan sona elden 
 `.claude/rules/hareket.md`. Tek ekranlık küçük düzeltme tur değildir:
 doğrudan `olcum`.
 
+## Tarayıcısız Sunucu Taraması
+
+Tarayıcı açılması yasaksa ekranı açan adımları atla. Alan kurallarını,
+bileşen yorumlarındaki ölçümleri ve testleri kullan. Üretim derlemesinden
+sonra yerelde iki ayrı kabukta aşağıdaki komutları çalıştır. İlk kabuktaki
+sahte sağlayıcı dış istekleri engeller. Portu kendi başlattığın sunucuya
+ayır. İkinci komut yerel örnek üyeyle giriş yapar.
+
+```bash
+MOCK_NOW=2026-11-13T18:00:00Z MOCK_ADMIN=1 AUTH_TRUST_HOST=true AUTH_SECRET=mock \
+RESEND_API_KEY=mock EMAIL_FROM=mock@example.com ANTHROPIC_API_KEY=mock \
+DATABASE_URL="postgres://u:p@ep-x.mockdb.test/db" FINNHUB_API_KEY=mock \
+ALPACA_API_KEY_ID=mock ALPACA_API_SECRET_KEY=mock \
+NODE_OPTIONS="--require $PWD/.claude/skills/olcum/sahte-saglayici.cjs" \
+node node_modules/next/dist/bin/next start --hostname 127.0.0.1 -p 3110
+```
+
+```bash
+node .claude/skills/gorsel-tur/sayfalar.mjs 3110 --uc
+```
+
+`.claude/skills/gorsel-tur/sayfalar.mjs` her `page.tsx` dosyasını bulur.
+Okur ekranlarında iki dili, yönetim ve gömülü araçlarda varsayılan dili
+sınar. `--uc` eksik veri, kısa işlem geçmişi, boş hesap ve farklı içerik
+örneklerini ekler. Yeni dinamik rotada örnek tanımsızsa tarama durur.
+Beklenmeyen HTTP durumu, eksik ana başlık, geçersiz sayı ve sunucu akış
+hatasında sonuç başarısızdır. İskeletler de sayıldığı için başlık sayısı
+tek başına görünür tekrar kanıtı sayılmaz. Tarama bitince sunucuyu kapat.
+
+Seans sınırları için `tests/trading-phase.test.ts` ve
+`tests/overnight-session.test.ts` içindeki örnekleri kullan. Sonra
+diğer yerel Next sunucuları kapalıyken aşağıdaki turu çalıştır.
+Python 3.9+ ve saat dilimi verisi gerekir.
+
+```bash
+python3 .claude/skills/gorsel-tur/seanslar.py
+```
+
+`.claude/skills/gorsel-tur/seanslar.py` her örnek için sahte saatte yerel
+sunucu açıp kapatır. Ana sayfa ile saatler ekranının Türkçe ve İngilizce
+çıktısında geçiş anını ve duvar saatlerini, gömülü sayaçta zil tarihini
+denetler. Saati değiştirince sahte sağlayıcı yerel Next önbelleğini
+yeniler. Tüm sayfa taramasıyla aynı anda çalıştırma. Sonuçta hangi
+davranışın sunucu yanıtından, hangisinin önceki ölçümlerden geldiğini ve
+ekranda açık kalan noktaları bildir.
+
 ## 1. Önce Bak (kod okumadan)
 
 Bulut oturumunda yerel sayfalar veri basmaz; ekranın gerçek hâli canlı
