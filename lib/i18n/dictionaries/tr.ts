@@ -218,6 +218,7 @@ const tr = {
   },
 
   dayFlow: {
+    previewDay: "Sıradaki İşlem Günü",
     /* Sonuç bildiriminin (8-K / 2.02) künyesi: "SEC Bildirimi · 23:02 TR". */
     secFiling: "SEC Bildirimi",
     marketDay: "Piyasa Günü",
@@ -490,6 +491,10 @@ const tr = {
        fazla ikisi giriyor. Başlık bunu söylemiyordu. */
     topNewsNote: "Son {n} Haberden Seçildi",
     weekAhead: "Haftaya Bakış",
+    weekReport: "1 Bilanço",
+    weekReports: "{count} Bilanço",
+    weekEventsMissing: "Ekonomik takvim alınamadı.",
+    weekReportsMissing: "Bilanço takvimi alınamadı.",
     weekAheadEmpty: "Önümüzdeki hafta için planlanmış önemli veri yok.",
     /* OKUNAMAYAN TAKVİM BOŞ TAKVİM DEĞİL (14 Ekim). Bilanço ve haftaya
        bakış panelleri veritabanı düştüğünde "bilanço açıklaması yok" ve
@@ -4223,6 +4228,12 @@ const tr = {
      ızgarası ve haftanın tam takvimi. Görsel ve eski sayfanın metinleri
      `earningsExtra.week`te kalıyor. */
   earningsWeek: {
+    weekTotal: "Tüm Şirketler",
+    weekSessions: "Seansa Göre Filtrele",
+    weekSelectionOne: "Paylaşım Seçkisi · 1 Şirket",
+    weekSelection: "Paylaşım Seçkisi · {count} Şirket",
+    weekDayList: "{date} için tam listeyi aç",
+    weekOther: "Diğer Saatler",
     tab: "Haftalık",
     /* PageHeader açıklaması — cümle. */
     description:

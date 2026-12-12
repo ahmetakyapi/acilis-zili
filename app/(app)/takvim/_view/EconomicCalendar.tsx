@@ -504,13 +504,14 @@ export async function EconomicCalendar({
     const times = event.eventTimeEt ? timePair(event.eventDate, event.eventTimeEt, locale) : null;
     const explainer = eventExplainer(event.slug, locale);
     const high = event.importance === "high";
+    const measured = [event.actual, event.forecast, event.previous].filter(hasActual).length;
     /* Sapma yalnız AÇIKLANMIŞ ve düz sayılı satırda (`releaseDeviation`:
        "3.75-4.00" gibi aralıkta ya da gerçekleşen yokken çizgi yok). */
     const deviation = hasValues
       ? releaseDeviation(event.actual, event.forecast, event.previous, { span: spans.get(seriesKey(event.slug)) })
       : null;
     return (
-      <li key={event.id} className={styles.event} data-impact={event.importance}>
+      <li key={event.id} className={styles.event} data-impact={event.importance} data-measures={measured || undefined}>
         {/* SAAT BİR KARO. Satırın solunda çıplak iki satır metin duruyordu
             ve satırların hiçbir görsel çapası yoktu. Bu ekranın anlattığı
             şey bir PROGRAM ve programın çapası saattir — bilanço takviminde
@@ -518,7 +519,7 @@ export async function EconomicCalendar({
         <span className={styles.time} data-high={high || undefined}>
           {times ? (
             <>
-              <span className="numeral">{times.primary}</span>
+              <span className="numeral">{times.primary} <small>{tags.primary}</small></span>
               {/* KARONUN İÇİNDE KÜNYE TONU YETMİYOR. Karo koyu temada %12
                   beyaz zemin taşıyor: `--text-muted` orada 10 pikselde
                   4,09'a iniyor (ölçüldü, gereken 4,5). Gövde tonu karoyu
@@ -589,9 +590,11 @@ export async function EconomicCalendar({
                 download
                 rel="nofollow"
                 className={cn(styles.addCal, "tap-44")}
+                aria-label={`${t.earnings.addToCalendar} · ${name}`}
+                title={t.earnings.addToCalendar}
               >
-                <CalendarPlus weight="duotone" size={14} aria-hidden />
-                {t.earnings.addToCalendar}
+                <CalendarPlus weight="duotone" size={18} aria-hidden />
+                <span>{t.earnings.addToCalendar}</span>
               </a>
             )}
           </span>
@@ -612,7 +615,7 @@ export async function EconomicCalendar({
             haftanın işsizlik başvurusu yan yana kıyaslanabilir. Çizgi
             yalnız açıklanmış, düz sayılı satırda; "250K" gibi ekli metinde
             ya da açıklanmamış satırda yalnız sayılar. */}
-        {[event.actual, event.forecast, event.previous].some(hasActual) && (
+        {measured > 0 && (
           <div className={styles.values} data-line={deviation ? "true" : undefined}>
             <span className={styles.valueSlots}>
               <ValueSlot kind="actual" label={t.calendar.actual} value={event.actual} unit={event.unit} locale={locale} mark={legendMark("actual", deviation)} direction={deviation?.direction} />
@@ -695,7 +698,9 @@ export async function EconomicCalendar({
             başlığı: uzun bir günde tarih kaydırırken ekranda kalıyor.
             Panel `overflow: clip` taşıyor — `hidden` onu kaydırma kabı yapıp
             yapışkanlığı öldürürdü (bkz. modül). */}
-        <div className={styles.groupHead}>
+        {/* Gün görünümünde tek kayıt için tarih panel başlığında zaten var.
+            Uzun listelerde ve tatil günlerinde sabit başlık korunur. */}
+        <div className={view === "day" && !item.next && !holiday && item.events.length === 1 ? "sr-only" : styles.groupHead}>
           <h3 id={`gun-${item.date}-baslik`}>{formatEtDateLong(item.date, locale)}</h3>
           {/* Uzaklık rozeti: takvimde asıl soru "ne zaman"; "30 Eylül"ün kaç
               gün sonra olduğu ancak kafadan hesaplanıyordu. */}
@@ -712,7 +717,7 @@ export async function EconomicCalendar({
               {locale === "tr" ? holiday.nameTr : holiday.nameEn}
             </span>
           )}
-          <span className={styles.groupCount}>
+          {item.events.length > 1 && <span className={styles.groupCount}>
             {countLabel(item.events.length)}
             {highCount > 0 && (
               <>
@@ -720,7 +725,7 @@ export async function EconomicCalendar({
                 <strong>{highCount}</strong> {t.calendar.highImpactShort}
               </>
             )}
-          </span>
+          </span>}
         </div>
         <ul className={styles.events}>{item.events.map(renderEvent)}</ul>
       </section>
@@ -774,7 +779,7 @@ export async function EconomicCalendar({
   );
 
   return (
-    <MotionExperience className={styles.page}>
+    <MotionExperience className={cn(styles.page, styles.economic)}>
       <ScrollProgress />
       {/* KÖŞE MOTİFİ (`HeroAccent`) YOK (6 Kasım). Kapağın sağ üstünde iki
           yay sıradaki açıklama kartının köşesinden geçiyordu (sahibinin
@@ -794,7 +799,7 @@ export async function EconomicCalendar({
               </h1>
               <div className={cn("page-title-actions", styles.shareTitle)}>{share("/takvim", t.calendar.title)}</div>
             </div>
-            <p>{t.calendar.subtitle}</p>
+            <span className="sr-only">{t.calendar.subtitle}</span>
           </div>
           {monthItems.length > 0 && (
             <MonthReleases
@@ -925,9 +930,9 @@ export async function EconomicCalendar({
                         {impactLabel[level]}
                       </span>
                     ))}
+                    <span className={styles.legendTimes}>{t.calendar.timesNote}</span>
                   </p>
                   <p>{t.calendar.impactNote}</p>
-                  <p>{t.calendar.timesNote}</p>
                   {/* TAKVİM ABONELİĞİ KÜNYEDE (14 Kasım 2026). "Takvime
                       Ekle" yalnız yüksek etkili satırlarda ve tek olay
                       indiriyor; abonelik bütün takvimi okurun Google/Apple
@@ -965,7 +970,7 @@ export async function EconomicCalendar({
             items={monthItems}
             monthName={monthName}
             highTotal={monthHigh.length}
-              highLeft={monthHighLeft}
+            highLeft={monthHighLeft}
             constrained={false}
             placement="board"
             locale={locale}

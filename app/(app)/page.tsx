@@ -168,18 +168,17 @@ export default async function TodayPage() {
         pause: t.market.pauseShort,
       }[timeline.nightKind]
     : undefined;
-  const flowHeadingOf = (title: string, note: string) => (
+  const flowHeadingOf = (title: string) => (
     <div className={styles.sectionHeading}>
       <h2>{title}</h2>
-      <p>{note}</p>
     </div>
   );
-  const flowHeading = flowHeadingOf(t.today.todayFlow, t.today.experienceFlowNote);
+  const flowHeading = flowHeadingOf(t.today.todayFlow);
   /* Okla açılan başka günün başlıkları da sunucuda, aynı kalıpta çizilir;
      istemci yalnız hangisinin görüneceğini seçer (DayFlow → `headings`). */
   const flowHeadings = {
-    past: flowHeadingOf(t.today.pastFlow, t.today.pastFlowNote),
-    future: flowHeadingOf(t.today.futureFlow, t.today.futureFlowNote),
+    past: flowHeadingOf(t.today.pastFlow),
+    future: flowHeadingOf(t.today.futureFlow),
   };
   const sessionState =
     status.session === "regular"
@@ -262,22 +261,20 @@ export default async function TodayPage() {
             hangi günün sayacına baktığını ekranın hiçbir yerinde
             okuyamıyordu. Slogan gitti, yerine tarih geldi: geniş ekranda
             "24 Eylül Perşembe", dar ekranda "24 Eyl Per", saatin yanında. */}
-        <div className={styles.heroTopline}>
-          <div className={styles.toplineLead}>
-            <p className={styles.dateline}>
-              <time dateTime={new Date(nowMs).toISOString()} className={styles.dateLong}>{dateFormat.format(new Date(nowMs))}</time>
-              <time dateTime={new Date(nowMs).toISOString()} className={styles.dateShort}>
-                <span>{weekdayFormat.format(new Date(nowMs))}</span>
-                <span>{dayMonthFormat.format(new Date(nowMs))}</span>
-              </time>
-            </p>
-            {/* ZİL SAATLERİ TARİHİN YANINDA — gerekçe BellLedger.module.css. */}
-            <BellLedger locale={locale} t={t} status={status} nowMs={nowMs} className={styles.toplineBells} />
-          </div>
-          <LiveClock locale={locale} initialNowMs={nowMs} />
-        </div>
         <div className={styles.heroMain}>
           <div className={styles.heroCopy} data-motion-intro>
+            {/* Tarih ve çift saat aynı kolonda. İki zilin künyesi artık
+                tüm ekranlarda tek yerde, seans şeridinin hemen altında. */}
+            <div className={styles.heroTopline}>
+              <p className={styles.dateline}>
+                <time dateTime={new Date(nowMs).toISOString()} className={styles.dateLong}>{dateFormat.format(new Date(nowMs))}</time>
+                <time dateTime={new Date(nowMs).toISOString()} className={styles.dateShort}>
+                  <span>{weekdayFormat.format(new Date(nowMs))}</span>
+                  <span>{dayMonthFormat.format(new Date(nowMs))}</span>
+                </time>
+              </p>
+              <LiveClock locale={locale} initialNowMs={nowMs} />
+            </div>
             {/* SEANS ÇİPİ: nokta seansı renkle de söylüyor — asıl seansta yeşil
                 halkalı, uzatılmış seansta mavi, kapalıyken gri. */}
             {/* ZİL ÇİPİN SATIRINDA, HER GENİŞLİKTE (10 Ekim). Geniş kolonda
@@ -290,7 +287,7 @@ export default async function TodayPage() {
             {/* `data-long`: seans içinde başlık uzun ("Kapanış Ziline Kalan");
                 zilin boyu başlığın bıraktığı yerden (28 Kasım, gerekçe
                 TodayExperience.module.css → "BOYU BAŞLIĞIN BIRAKTIĞI YERDEN"). */}
-            <div className={styles.heroTopRow} data-long={trading || undefined}>
+            <div className={styles.heroTopRow}>
               {/* SON SEANS KAROSU KAHRAMANDAN ÇIKTI (25 Ekim, sahibinin
                   itirazı: "kötü gözüküyor, görsel bütünlüğü bozuyor"). Çipin
                   altındaki karo geri sayımı aşağı itiyor ve kahramanın tek
@@ -310,8 +307,8 @@ export default async function TodayPage() {
               {/* Zil bir düğme: tıklanınca çalıyor ("Zili Çal", 14 Ekim) —
                   gerekçe HeroBell.tsx. Açılış sahnesi yine seanstan. */}
               <HeroBell scene={heroScene} label={t.today.ringBell} className={styles.heroBell} />
+              <h1 className={styles.headline}>{countdownLabel}</h1>
             </div>
-            <h1 className={styles.headline}>{countdownLabel}</h1>
             {/* Rakam satırı ile zil şeridi TEK blok; rozet ve başlık tepede.
                 Zil künyesi 24 Eylül'den beri üst şeritte, tarihin yanında
                 (BellLedger.module.css). Ölçüm ve gerekçe
@@ -325,6 +322,7 @@ export default async function TodayPage() {
                   units={{ d: t.today.countdownDays, h: t.today.countdownHours, m: t.today.countdownMinutes, s: t.today.countdownSeconds }}
                   unitsShort={{ d: t.today.unitD, h: t.today.unitH, m: t.today.unitM, s: t.today.unitS }}
                   label={countdownLabel}
+                  expandedUnits
                   className={styles.countdown}
                   ring
                 />
@@ -505,8 +503,17 @@ export default async function TodayPage() {
       >
         <div className={textureStyles.bandHead}>
           <h2 id="sektor-ve-tema-baslik">{t.today.textureTitle}</h2>
-          <p>{t.today.textureNote}</p>
         </div>
+        <fieldset className={textureStyles.picker} aria-labelledby="sektor-ve-tema-baslik">
+          <label>
+            <input type="radio" name="market-view" value="sectors" defaultChecked />
+            <span>{t.today.sectorsHeading}</span>
+          </label>
+          <label>
+            <input type="radio" name="market-view" value="themes" />
+            <span>{t.today.themesHeading}</span>
+          </label>
+        </fieldset>
         <Suspense fallback={<SectorRibbonSkeleton locale={locale} t={t} />}>
           <SectorRibbon locale={locale} t={t} />
         </Suspense>
@@ -777,7 +784,7 @@ export default async function TodayPage() {
             title={t.today.weekAhead}
             tone="title"
             className="!px-0"
-            action={<PanelLink href="/takvim">{t.common.showAll}</PanelLink>}
+            action={<PanelLink href="/takvim">{t.nav.calendar}</PanelLink>}
           />
           <Suspense fallback={<ListSkeleton rows={3} />}>
             <WeekAhead locale={locale} t={t} />

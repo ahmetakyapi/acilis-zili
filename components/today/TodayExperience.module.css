@@ -50,7 +50,7 @@
    kenar çizgisi kuruyor. Kalan tek degrade Mercek bloğunun kayıtlı
    yüzeyi (page.tsx → StoriesSpotlight). */
 .hero { position:relative; isolation:isolate; padding:16px 24px; border:1px solid var(--line); border-radius:var(--radius-feature); background:var(--premium-surface); scroll-margin-top:160px; }
-.heroTopline { display:flex; justify-content:space-between; align-items:center; gap:16px; padding-bottom:10px; border-bottom:1px solid var(--line-soft); }
+.heroTopline { display:flex; justify-content:space-between; align-items:center; gap:10px; min-height:44px; padding-bottom:8px; border-bottom:1px solid var(--line-soft); }
 /* GAZETE KÜNYESİ: solda tarih, sağda saat (gerekçe page.tsx). Üst şerit
    saatle birlikte büyümüştü — saat 30 puntoyken yanındaki 11 punto onu bir
    dipnot gibi gösteriyordu; tarih 12 punto, yarım kalın, koyu mürekkep.
@@ -64,20 +64,19 @@
    basamağa çıktı (15/650, −.02em): satır artık iki ölçek (15 okuma, 12
    künye), taban çizgisi ortak (`.toplineLead` → baseline). Ölçüm: tarih
    12 → 15 piksel, satır boyu 67 → 67 (saat kadranı belirliyor). */
-.dateLong { font-size:15px; font-weight:600; letter-spacing:-.02em; }
+.dateLong { font-size:16px; font-weight:600; letter-spacing:-.02em; }
 .dateShort { display:none; }
 /* Tarih ve zil künyesi solda tek grup; ayraç kıl çizgi. Grup dar ekranda
    sarıyor: zil saatleri tarihin altına iniyor, saat sağda kalıyor. */
-.toplineLead { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 22px; min-width:0; }
-.toplineBells { padding-left:22px; border-left:1px solid var(--line-soft); }
+
 /* Kopya kolonundaki ikinci künye yalnızca tablette (gerekçe page.tsx). */
-.copyBells { display:none !important; }
+.countdownBlock .copyBells { margin-top:9px; }
 /* SAYAÇ KOLONU GENİŞ, DESTE DAR (24 Eylül). Oran .94 / 1.06'ydı ve zil
    şeridi 1440'ta ~570 piksele sıkışıyordu: olay rozetleri numaradan
    ibaretti, saatlerine yer yoktu. Deste 2×2 kartta kalıyor, yalnızca her
    kart daralıyor (1440'ta ~310'dan ~235 piksele); fiyat ve yüzde tek
    satıra sığıyor, kıvılcım çizgisi kısalıyor. */
-.heroMain { display:grid; grid-template-columns:minmax(0,1.16fr) minmax(0,1fr); align-items:stretch; gap:24px; padding-top:14px; padding-bottom:0; }
+.heroMain { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:stretch; gap:20px; }
 /* KOPYA KOLONU İKİ UCUNDAN SABİTLENİYOR (22 Eylül).
    `align-self:center` kolonu ortalıyordu ve boşluk iki banda bölünüyordu:
    1440'ta rozetin üstünde 45, tarih satırının altında 46 piksel (1280'de
@@ -130,7 +129,7 @@
    ayrı özellik, üstteki imler için kullanılan `translate` ile birleşir.
    Opaklık 0'dan başlamıyor: maske yalnızca alt %40'ı örtüyor, yani ilk
    karede başlığın üstü zaten boyalı (LCP beklemiyor). */
-.headline { max-width:22ch; font-size:clamp(26px,9.1cqi,52px); font-weight:600; line-height:1.08; letter-spacing:-.05em; color:var(--text-strong); text-wrap:balance; animation:headline-in 560ms var(--ease-brand) both; }
+.headline { grid-area:title; font-size:clamp(22px,6.6cqi,34px); font-weight:600; line-height:1.08; letter-spacing:-.05em; color:var(--text-strong); text-wrap:balance; animation:headline-in 560ms var(--ease-brand) both; }
 @keyframes headline-in {
   from { transform:translateY(.28em); clip-path:inset(-.3em -.1em 40% -.1em); }
   to { transform:none; clip-path:inset(-.3em -.1em -.3em -.1em); }
@@ -150,7 +149,7 @@
    birleştirmesinin kuralına göre (her seçici bir kırılımda bir kez) ölü
    kural silindi, değer her genişlikte 10 (28 Eylül; önce/sonra hesaplanmış
    stiller altı genişlikte karşılaştırıldı, fark yok). */
-.countdownBlock { align-self:stretch; display:flex; flex-direction:column; min-width:0; padding-top:10px; }
+.countdownBlock { align-self:stretch; display:flex; flex-direction:column; min-width:0; padding-top:8px; }
 .countdownBlock .countdownRow { margin-block:auto; }
 /* RAKAM VE ZİL (9 Ekim). Rakamlar `20cqi` ile kolonla birlikte büyüyor ve
    her genişlikte sağlarında kolonun ~%20'si boş kalıyordu (ölçüldü:
@@ -160,7 +159,7 @@
    sahneyi kutusuna oranını koruyarak sığdırıyor, sıfıra inince hiç
    görünmüyor. */
 .countdownRow { display:flex; align-items:center; gap:clamp(6px,2.5cqi,22px); min-width:0; }
-.countdownRow .countdown { flex:1; justify-content:space-between; }
+.countdownRow .countdown { flex:1; }
 /* Sayaç sıfıra varınca zili GİZLEYEN kural kalktı (14 Ekim). Rakamların
    yanında ayrı bir zil (BellLoader) çalıyor ve bu sahne `visibility` ile
    tek karede yok oluyordu; artık zil anında çalan şey bu zilin kendisi
@@ -172,12 +171,12 @@
    o başlık satırı neredeyse dolduruyor. Artık zilin dibi satırın dibinde
    bitiyor; yalnızca boyunun beşte biri yukarı, üst dolguya taşıyor (daha
    fazlası uyku "z"lerini üstteki ayırıcı çizgiye değdiriyordu). */
-.heroTopRow { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; min-width:0; margin-bottom:10px; }
+.heroTopRow { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"status bell" "title bell"; gap:4px 10px; align-items:center; margin-top:9px; }
+.heroTopRow .phaseLink { grid-area:status; justify-self:start; }
 .heroTopRow .heroSession { margin-bottom:0; }
 .heroBell {
-  --bell:clamp(44px,10cqi,72px);
-  flex:none; height:var(--bell); aspect-ratio:160 / 150;
-  margin-top:calc(var(--bell) * -.2);
+  grid-area:bell; height:clamp(44px,11cqi,68px); aspect-ratio:160 / 150;
+
 }
 /* ZİL BAŞLIĞIN SAĞINA ASILI (29 Ekim, sahibinin isteği: "üstten daha az
    boşluk, sol ve sağ aynı hizada"). Zil çipin satırında 104 piksel boyla
@@ -207,16 +206,12 @@
    kolonun başlıktan artanı (`100cqi − em × başlık puntosu − 24`, en ve
    boy oranı 160/150). Artan yer zile yetmiyorsa (uzun başlıkta kap 720'nin,
    kısa başlıkta 440'ın altında) zil eskisi gibi kendi satırında. */
-@media (min-width:1024px) {
-  @container hero-copy (min-width:440px) {
-    .heroTopRow:lang(tr):not([data-long]) { align-items:flex-start; }
-    .heroTopRow:lang(tr):not([data-long]) .heroBell { --bell:max(64px, min(92px, 14cqi, (100cqi - 7.7 * min(9.1cqi, 52px) - 24px) * .9375)); margin-top:-8px; margin-bottom:calc(28px - var(--bell)); }
-  }
-  @container hero-copy (min-width:515px) {
-    .heroTopRow:lang(tr)[data-long] { align-items:flex-start; }
-    .heroTopRow:lang(tr)[data-long] .heroBell { --bell:max(64px, min(92px, 14cqi, (100cqi - 8.8 * min(9.1cqi, 52px) - 24px) * .9375)); margin-top:-8px; margin-bottom:calc(28px - var(--bell)); }
-  }
+/* Artık zil ayrı bir sütunda. Uzun başlık ve durum bağlantısı birbirinin
+   yerini tüketmez, tarihle saatler de her genişlikte aynı yerde okunur. */
+@container hero-copy (max-width:420px) {
+  .heroTopRow { grid-template-areas:"status status" "title bell"; }
 }
+
 /* Ölçüm (22 Eylül, TR, başsız Chrome, `.tmp-sep22b-home-hero-after.mjs`):
    - 1440 / 1280: kahraman 436 (değişmedi). Rozet 199 = "Endeksler" 199
      (önce 244); künyenin son satırı 508 = veri damgası 508 (önce 462).
@@ -231,10 +226,10 @@
      320'de kolonu tam dolduruyor (246 / 246), taşma yok. */
 
 /* ---- Endeks destesi ---- */
-.indexDeck { min-width:0; padding-left:24px; border-left:1px solid var(--line); }
-.indexHeading { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; column-gap:10px; min-height:44px; margin-bottom:10px; font-size:var(--text-tiny); font-weight:600; color:var(--text-muted); }
-.indexHeading h2 { color:var(--text-strong); font-size:var(--text-read); font-weight:700; }
-.indexHeading > div:first-child { min-width:0; text-wrap:pretty; }
+.indexDeck { min-width:0; padding-left:20px; border-left:1px solid var(--line); }
+.indexHeading { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; column-gap:10px; min-height:35px; padding-bottom:8px; border-bottom:1px solid var(--line-soft); margin-bottom:10px; font-size:var(--text-tiny); font-weight:600; color:var(--text-muted); }
+.indexHeading h2 { color:var(--text-strong); font-size:17px; font-weight:700; }
+.indexHeading > div:first-child { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px; min-width:0; text-wrap:pretty; }
 /* Dört fonun gün içi şekli / ortak ölçekte getirisi. Tek başlık, aynı
    damga. Anahtarın iki 44 px hedefi yanında künye dar ekranda sarılabilir. */
 .indexModes { position:relative; display:flex; isolation:isolate; background:var(--surface-sunken); box-shadow:var(--shadow-well); border-radius:999px; }
@@ -379,7 +374,7 @@
    dünya paneli (18) aynı satırda iki ayrı köşe taşıyordu. Şimdi kahraman
    `--radius-feature` (22, sayfanın tek imza yüzeyi), geri kalan her panel
    `--radius-panel` (18); içteki kartlar 12 (endeks kartı, analiz kartı, zil karosu). */
-.flowPanel { padding:18px 24px 0; border:1px solid var(--line); border-radius:var(--radius-panel); background:var(--premium-surface); scroll-margin-top:150px; }
+.flowPanel { padding:14px 24px 0; border:1px solid var(--line); border-radius:var(--radius-panel); background:var(--premium-surface); scroll-margin-top:150px; }
 .flowHeader { padding-bottom:14px; border-bottom:1px solid var(--line-soft); }
 .flowSkeleton { padding-bottom:16px; }
 .sectionHeading { display:flex; flex-direction:column; gap:5px; }
@@ -392,7 +387,7 @@
 .sectionHeading h2 { font-size:clamp(23px,2.4vw,31px); font-weight:600; letter-spacing:-.035em; line-height:1.1; color:var(--text-strong); }
 .sectionHeading p { font-size:var(--text-base); line-height:1.6; color:var(--text-body); }
 .flowPanel .sectionHeading { gap:4px; }
-.flowPanel .sectionHeading p { font-size:var(--text-small); }
+.flowPanel .sectionHeading h2 { font-size:clamp(21px,2vw,25px); line-height:1.15; }
 
 /* ---- Pano ---- */
 .dashboard { display:grid; grid-template-columns:minmax(0,1fr) 350px; gap:24px; }
@@ -409,8 +404,8 @@
 .brief { min-width:0; scroll-margin-top:150px; }
 /* Yatay pay token (1 Aralık 2026, globals.css → "PANEL İÇ PAYI"): 26 → 20,
    bülten metni öteki panellerin hattında (1440'ta x=87 → 81). */
-.brief > section { padding:26px calc(var(--panel-inset) - 1px); border-color:var(--primary-faint); border-radius:var(--radius-panel); background:var(--premium-surface); }
-.brief h2 { font-size:clamp(23px, 2.1vw, 30px); line-height:1.16; letter-spacing:-.035em; max-width:30ch; }
+.brief > section { padding:20px calc(var(--panel-inset) - 1px); border-color:var(--primary-faint); border-radius:var(--radius-panel); background:var(--premium-surface); }
+.brief h2 { font-size:clamp(25px,2.45vw,36px); line-height:1.14; letter-spacing:-.036em; max-width:39ch; text-wrap:balance; overflow-wrap:anywhere; }
 
 /* ---- Mercek ---- */
 /* Öne çıkan Mercek düz yüzeyde; ayrımı mavi kenarlık taşıyor, köşe
@@ -654,7 +649,7 @@
   /* Üst şerit iki satır: tarih ve saat yan yana, zil künyesi altta tam
      genişlikte (gerekçe BellLedger.module.css). Grup kendi kutusunu
      bırakıyor ki tarih ile künye şeridin ayrı satırlarına düşebilsin. */
-  .heroTopline { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"date clock" "bells bells"; row-gap:14px; align-items:end; }
+
   /* TARİH VE SAAT SİMETRİK (30 Eylül, sahibinin isteği: "üstteki sayıları,
      tarihi ve saati daha iyi hale getir"). Solda 12 puntoluk "30 Eyl Çar",
      sağda 20 puntoluk saat duruyordu: aynı şeridin iki ucu iki ayrı ölçekte
@@ -667,10 +662,7 @@
   .dateShort > span:last-child { font-size:20px; font-weight:600; line-height:1.08; letter-spacing:-.03em; color:var(--text-strong); }
   /* Tablette saat 28 punto (kadranın boyu, LiveClock.module.css); tarih de. */
   @media (min-width:768px) { .dateShort > span:last-child { font-size:28px; } }
-  .toplineLead { display:contents; }
-  .dateline { grid-area:date; }
-  .heroTopline > :last-child { grid-area:clock; }
-  .toplineBells { grid-area:bells; padding:0; border-left:0; }
+
   .dashboard { grid-template-columns:minmax(0,1fr); }
   .dashboard > [data-col] { display:contents; }
   /* SIRA ARTIK DOM'DA, `order` İLE DEĞİL (10 Kasım gecesi). Aşağıdaki
@@ -748,9 +740,7 @@
    ARDINDA durmak zorunda; öncesinde kalırsa `.indexDeck { padding-left:0 }`
    kazanıyor. */
 @media (min-width:768px) and (max-width:1023px) {
-  .copyBells { display:grid !important; margin-top:16px; }
-  .toplineBells { display:none !important; }
-  .heroTopline { grid-template-areas:"date clock"; }
+
   .heroMain { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:24px; }
   .heroCopy { align-self:stretch; }
   .indexDeck { padding:0 0 0 24px; border-top:0; border-left:1px solid var(--line); }
@@ -845,7 +835,7 @@
      Sarınca saat kendi satırına, sağa iner — üst üste binmez. */
   .heroTopline { flex-wrap:wrap; gap:6px 10px; align-items:center; padding-bottom:12px; }
 
-  .heroMain { gap:12px; padding-top:10px; }
+  .heroMain { gap:12px; }
   .indexDeck { padding:8px 0 0; }
   .indexHeading { margin-bottom:8px; }
   .indexLive { row-gap:8px; }
@@ -869,10 +859,7 @@
      başlık "Kapanış Ziline Kalan" (8,7 em) 390'da ~301 piksel ve zilin
      298'de başlayan kutusunun altına giriyordu; o hâlde zil kendi
      satırında (İngilizcedeki gibi). */
-  @container hero-copy (min-width:280px) {
-    .heroTopRow:lang(tr):not([data-long]) { align-items:flex-start; }
-    .heroTopRow:lang(tr):not([data-long]) .heroBell { --bell:clamp(44px,16.5cqi,52px); margin-top:-4px; margin-bottom:calc(22px - var(--bell)); }
-  }
+
   .hero + .flowPanel { margin-top:-6px; }
   .flowPanel { padding:16px 14px 0; }
   /* Mobilde kolonlar display:contents. Kart aralığını gerçek üst
@@ -1008,7 +995,7 @@
 @container hero-copy (width < 420px) {
   .phaseLink { gap:3px 6px; }
   .phaseNext { column-gap:5px; }
-  .heroTopRow { gap:6px; margin-bottom:7px; }
+  .heroTopRow { gap:6px; }
 }
 @media (prefers-reduced-motion:no-preference) {
   .phaseNext > span[aria-hidden] { animation:phase-arrow var(--draw) var(--ease-brand) backwards; }

@@ -1,9 +1,7 @@
 import type { CSSProperties } from "react";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
-import { RollingFigure } from "@/components/ui/RollingFigure";
 import {
   LogoTile,
-  Skeleton,
   TimingChip,
   type LogoTileSize,
   type TimingTone,
@@ -15,7 +13,6 @@ import {
   epsSurprise,
   splitLane,
   tileTier,
-  WEEK_DAYS,
   type ScheduleRow,
   type TileTier,
   type WeekDay,
@@ -28,7 +25,7 @@ import styles from "./WeekBoard.module.css";
 import { earningsHref } from "@/lib/earnings-company";
 
 /**
- * Beş günlük takvim duvarı ve kahramandaki yoğunluk nabzı.
+ * Paylaşım görselleri için seçilen şirketlerin beş günlük takvim duvarı.
  *
  * ŞERİTLER GÜNLER ARASINDA AYNI HATTA. İlk sürümde her gün kendi kartıydı
  * ve şeritler içeriğe göre akıyordu: salı açılış öncesi boşsa çarşambanın
@@ -455,216 +452,5 @@ function Tile({
         </span>
       </Link>
     </li>
-  );
-}
-
-/* ---------------------------------------------------------------------------
-   Kahramanın görseli — haftanın nabzı
-   --------------------------------------------------------------------------- */
-
-/**
- * Beş sütunluk yoğunluk grafiği: her gün, açılış öncesi ve kapanış sonrası
- * iki katman halinde, en kalabalık güne göre ölçekli.
- *
- * ÖLÇÜLER BURADA, PANELDE DEĞİL. Panonun altında dört kutuluk bir ölçü
- * şeridi vardı (şirket, açılış öncesi, kapanış sonrası, en yoğun gün) ve
- * aynı dört sayı artık bu grafiğin kendisi: toplam büyük puntoyla, şerit
- * sayıları lejantta, en yoğun gün sütununun üstünde. Aynı sayının iki
- * yerde durması yerine bir kez ve bir şekille.
- *
- * Sütunlar yüklemede sıfırdan büyüyor (CSS, kahraman ilk ekranda ve
- * `MotionExperience` ilk ekrandaki öğeye dokunmuyor); hareketi azaltan
- * okuyucu son hâli görüyor.
- */
-export function WeekPulse({
-  days,
-  picked,
-  locale,
-  t,
-}: {
-  days: WeekDay[];
-  picked: number;
-  locale: Locale;
-  t: Dictionary;
-}) {
-  const w = t.earningsExtra.week;
-  const counts = days.map(countOf);
-  const peak = Math.max(0, ...counts);
-  /* En yoğun gün yalnızca bir gün öne çıkıyorsa işaretleniyor: eşitlikte
-     "Salı" demek, Perşembe'yi de aynı sayıyla saklamak olurdu. */
-  const busiest =
-    peak > 0 && counts.filter((count) => count === peak).length === 1 ? counts.indexOf(peak) : -1;
-  const bmo = days.reduce((sum, day) => sum + day.bmo.length, 0);
-  const amc = days.reduce((sum, day) => sum + day.amc.length, 0);
-  const other = days.reduce((sum, day) => sum + day.other.length, 0);
-  const scale = Math.max(1, peak);
-
-  return (
-    <div className={styles.pulse}>
-      <div className={styles.pulseTop}>
-        {/* Panel başlığının kalıbı (`PanelHeader` ile aynı sınıflar, 25 Ekim):
-            nabız kapaktan kendi paneline indi ve başlığı yandaki panellerle
-            aynı kademede. */}
-        <h2 className={`${styles.pulseTitle} display-ink display-ink-tight w-fit text-lead font-bold tracking-[-0.015em]`}>{w.pulseTitle}</h2>
-        <p className={styles.pulseTotal}>
-          <RollingFigure value={String(picked)} className={styles.pulseNumber} />
-          <span>{w.statCompanies}</span>
-        </p>
-      </div>
-
-      <ol className={styles.pulseBars} data-draw>
-        {days.map((day, index) => {
-          const label = dayLabel(day.date, locale);
-          const total = counts[index];
-          return (
-            <li
-              key={day.date}
-              className={styles.pulseDay}
-              data-peak={index === busiest || undefined}
-              style={{ "--i": index } as CSSProperties}
-            >
-              <span aria-hidden className={`figure ${styles.pulseCount}`}>{day.closed ? "" : total}</span>
-              <span className={styles.pulseColumn} aria-hidden>
-                <span
-                  className={styles.pulseStack}
-                  style={{ "--h": total / scale } as CSSProperties}
-                >
-                  {day.amc.length > 0 && (
-                    <span className={styles.segPost} style={{ flexGrow: day.amc.length }} />
-                  )}
-                  {day.other.length > 0 && (
-                    <span className={styles.segOther} style={{ flexGrow: day.other.length }} />
-                  )}
-                  {day.bmo.length > 0 && (
-                    <span className={styles.segPre} style={{ flexGrow: day.bmo.length }} />
-                  )}
-                </span>
-              </span>
-              <span className={styles.pulseLabel}>
-                {total > 0 && !day.closed ? (
-                  <a
-                    href={`#week-day-${day.date}`}
-                    aria-label={`${label.weekday} · ${w.countCompanies.replace("{count}", String(total))}`}
-                  >
-                    {label.short}
-                  </a>
-                ) : (
-                  <>
-                    <span className="sr-only">
-                      {label.weekday} · {day.closed ? w.marketClosed : w.countCompanies.replace("{count}", "0")}
-                    </span>
-                    <span aria-hidden>{label.short}</span>
-                  </>
-                )}
-              </span>
-            </li>
-          );
-        })}
-      </ol>
-
-      <dl className={styles.pulseLegend}>
-        <div>
-          <dt>
-            <span className={styles.keyPre} aria-hidden />
-            {w.statBeforeOpen}
-          </dt>
-          <dd className="figure">{bmo}</dd>
-        </div>
-        <div>
-          <dt>
-            <span className={styles.keyPost} aria-hidden />
-            {w.statAfterClose}
-          </dt>
-          <dd className="figure">{amc}</dd>
-        </div>
-        {other > 0 && (
-          <div>
-            <dt>
-              <span className={styles.keyOther} aria-hidden />
-              {w.otherTime}
-            </dt>
-            <dd className="figure">{other}</dd>
-          </div>
-        )}
-        {busiest >= 0 && (
-          <div>
-            <dt>{w.statBusiest}</dt>
-            <dd>{dayLabel(days[busiest].date, locale).weekday}</dd>
-          </div>
-        )}
-      </dl>
-    </div>
-  );
-}
-
-/**
- * Nabzın yedeği — gerçek bileşenin AYNI kutuları, metinler görünmez.
- *
- * İlk yedek yalnızca yaklaşık iskelet kutuları çiziyordu ve gerçek nabızdan
- * 50 piksel kısaydı: veri inince kapak uzuyor, altındaki sekme çubuğu ve
- * hafta şeridi aşağı itiliyordu (1280'de CLS 0,14, ölçüldü). Artık aynı
- * sınıflar ve aynı satırlar basılıyor; yalnızca içerik `invisible`.
- */
-export function WeekPulseSkeleton({ t }: { t: Dictionary }) {
-  const w = t.earningsExtra.week;
-  return (
-    <div className={styles.pulse} aria-hidden>
-      <div className={styles.pulseTop}>
-        <p className={`${styles.pulseTitle} display-ink display-ink-tight w-fit text-lead font-bold tracking-[-0.015em]`}>{w.pulseTitle}</p>
-        <p className={styles.pulseTotal}>
-          <span className={`invisible ${styles.pulseNumber}`}>0</span>
-          <span>{w.statCompanies}</span>
-        </p>
-      </div>
-      <div className={styles.pulseBars}>
-        {Array.from({ length: WEEK_DAYS }, (_, index) => (
-          <div key={index} className={styles.pulseDay}>
-            <span className={styles.pulseCount} />
-            <span className={styles.pulseColumn} />
-            <span className={`invisible ${styles.pulseLabel}`}>0</span>
-          </div>
-        ))}
-      </div>
-      {/* Telefonda lejant iki satıra sarıyor ("En Yoğun Gün" alta iniyor);
-          yedek de orada iki satır. */}
-      <div className={styles.pulseLegend}>
-        <Skeleton className="h-5 w-3/4" />
-        <Skeleton className="h-5 w-1/3 sm:hidden" />
-      </div>
-    </div>
-  );
-}
-
-/** Panonun yedeği — beş sütun, gerçek duvarla aynı ızgara. */
-export function WeekBoardSkeleton() {
-  const ROWS = 2;
-  return (
-    <div className={styles.board} aria-hidden style={{ "--lanes": ROWS } as CSSProperties}>
-      <div className={styles.axis}>
-        <span className={styles.axisHead} />
-        {Array.from({ length: ROWS }, (_, index) => (
-          <span key={index} className={styles.axisLane}>
-            <Skeleton className="h-5 w-24" />
-          </span>
-        ))}
-      </div>
-      {Array.from({ length: WEEK_DAYS }, (_, index) => (
-        <div key={index} className={styles.day}>
-          {/* Başlığın ızgara alanları gerçek başlığınkiler: yedek aynı
-              yükseklikte durur, veri inince şeritler kaymaz. */}
-          <div className={styles.dayHead}>
-            <Skeleton className="h-8 w-9 [grid-area:number]" />
-            <Skeleton className="h-4 w-20 [grid-area:title]" />
-            <Skeleton className="h-3 w-12 [grid-area:month]" />
-            <span className={styles.density} />
-          </div>
-          {Array.from({ length: ROWS }, (_, lane) => (
-            <div key={lane} className={styles.lane}>
-              <Skeleton className="h-11 w-full" />
-            </div>
-          ))}
-        </div>
-      ))}
-    </div>
   );
 }

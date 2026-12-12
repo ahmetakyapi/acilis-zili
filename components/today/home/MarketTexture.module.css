@@ -48,13 +48,13 @@
    aynı satır hatlarında ama ayrı iki liste olarak okunsun. */
 /* Yatay pay token (1 Aralık 2026, "PANEL İÇ PAYI"): 24 → 20, metin
    panellerin hattında (1440'ta x=85 → 81). */
-.band { display:grid; grid-template-columns:minmax(0,1fr); gap:22px; padding:24px calc(var(--panel-inset) - 1px) 18px; }
+.band { display:grid; grid-template-columns:minmax(0,1fr); gap:14px; padding:16px calc(var(--panel-inset) - 1px) 12px; }
 @media (min-width:640px) {
-  .band { grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:32px; row-gap:24px; }
+  .band { grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:18px; row-gap:12px; }
   .bandHead, .extremes, .stampRow { grid-column:1 / -1; }
 }
-@media (min-width:1024px) { .band { column-gap:40px; } }
-@media (min-width:1280px) { .band { column-gap:56px; } }
+@media (min-width:1024px) { .band { column-gap:22px; } }
+@media (min-width:1280px) { .band { column-gap:28px; } }
 /* AÇIKLAMA BAŞLIĞIN TABAN ÇİZGİSİNDE (10 Ekim, sahibinin isteği:
    "başlıkların yanındaki alt başlıkları daha güzel hizala"). Satır taban
    çizgisine hizalıydı ama açıklama 4,8 piksel AŞAĞIDA duruyordu (1440,
@@ -66,7 +66,7 @@
    açıklaması tek birim gibi okunuyor, aradaki boşluk "kopmuş" durmuyor. */
 /* Punto bölüm başlığı basamağı (TodayExperience.module.css → "BÖLÜM
    BAŞLIĞI TEK BASAMAK"): 40/700 → clamp(25,2.8vw,36)/600. */
-.bandHead { --head:clamp(25px,2.8vw,36px); display:flex; flex-direction:column; gap:6px; }
+.bandHead { --head:clamp(23px,2.1vw,29px); padding-bottom:10px; border-bottom:1px solid var(--line-soft); display:flex; flex-direction:column; gap:6px; }
 @media (min-width:768px) {
   .bandHead { flex-direction:row; flex-wrap:wrap; align-items:baseline; gap:4px 18px; }
   .bandHead p { translate:0 calc(var(--head) * -.12); padding-left:18px; border-left:1px solid var(--line-strong); }
@@ -77,13 +77,13 @@
 /* `.themesPart` yalnız Suspense sınırının kabı: çocukları bant ızgarasına
    iner (MarketTexture.tsx → ThemeFrame). */
 .themesPart { display:contents; }
-.part { display:flex; flex-direction:column; gap:10px; min-width:0; }
+.part { display:flex; flex-direction:column; gap:8px; min-width:0; }
 /* Telefonda temalar sektörlerin altında, ince çizgiyle ayrı. */
 @media (max-width:639px) { .partThemes { padding-top:20px; border-top:1px solid var(--line); } }
 
 /* BÖLÜM BAŞI: üstte ad ve bağlantı, altında künye + genişlik (10 Kasım;
    gerekçe MarketTexture.tsx → PartHead). */
-.partHead { --head:var(--text-title); display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:baseline; gap:3px 14px; }
+.partHead { --head:18px; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:baseline; gap:3px 14px; }
 /* Bağlantı başlığın gerçek taban çizgisinde (gerekçe `.bandHead`, aynı
    0,12em). */
 .partHead > :not(h3):not(p) { translate:0 calc(var(--head) * -.12); }
@@ -197,7 +197,7 @@
    · ŞERİT `value-lane` (5) + `value-bar` (8 → burada 10, karonun
      kahramanı yüzde; şerit ikinci okuma), yükselen soldan, düşen sağdan. */
 .partSectors { flex:1; }
-.tiles { display:grid; flex:1; grid-template-columns:repeat(3,minmax(0,1fr)); grid-auto-rows:minmax(0,1fr); gap:10px; margin:2px 0 0; padding:0; list-style:none; }
+.tiles { display:grid; flex:1; grid-template-columns:repeat(3,minmax(0,1fr)); grid-auto-rows:minmax(0,1fr); gap:7px; margin:2px 0 0; padding:0; list-style:none; }
 .tiles > li { display:flex; min-width:0; }
 .gaugeCell { align-items:center; justify-content:center; padding:12px 8px; border-radius:14px; box-shadow:inset 0 0 0 1px var(--line-soft); }
 .tile {
@@ -226,7 +226,7 @@ a.tile:active { transform:scale(.992); }
 .tileIcon { display:inline-grid; flex:none; place-items:center; width:34px; height:34px; border-radius:10px; background:var(--surface); box-shadow:inset 0 0 0 1px var(--line-soft); color:var(--tone); }
 .tile[data-tone="flat"] .tileIcon { color:var(--text-body); }
 .tileId { display:grid; gap:2px; min-width:0; }
-.tileName { min-width:0; color:var(--text-strong); font-size:15px; font-weight:700; letter-spacing:-.01em; line-height:1.2; text-wrap:balance; transition:color 180ms var(--ease-brand); }
+.tileName { min-width:0; overflow-wrap:anywhere; hyphens:auto; color:var(--text-strong); font-size:15px; font-weight:700; letter-spacing:-.01em; line-height:1.2; text-wrap:balance; transition:color 180ms var(--ease-brand); }
 .tileSym { color:var(--text-muted); font-size:13px; font-weight:700; letter-spacing:.05em; line-height:1.2; }
 .tileFoot { display:grid; gap:9px; margin-top:auto; min-width:0; }
 .tilePct { color:var(--tone); font-size:24px; font-weight:700; letter-spacing:-.03em; line-height:1.05; white-space:nowrap; }
@@ -281,7 +281,7 @@ a.tile:active { transform:scale(.992); }
 /* 28 KASIM: kartlar tema kolonunun İÇİNDE, alt alta (sektörlerin yanında;
    gerekçe MarketTexture.tsx → ThemeFrame). Telefonda yine yan yana iki
    yarım kart (aşağıda, "TELEFON: İKİ YARIM KART"). */
-.extremes { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; min-width:0; }
+.extremes { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; min-width:0; }
 .extreme {
   position:relative; display:flex; flex-direction:column; gap:14px; min-width:0;
   padding:19px 20px 18px; border-radius:16px; background:var(--surface-sunken); color:inherit;
@@ -354,7 +354,7 @@ a.extreme:active { transform:scale(.992); }
 /* YÜKSELEN / DÜŞEN ŞERİDİ: 12 piksel, parçalar üye sayısıyla orantılı,
    arada 3 piksel; dış uçlar yuvarlak. Gerekçe MarketTexture.tsx. */
 .split { display:grid; gap:7px; min-width:0; margin-top:auto; }
-.splitBar { display:flex; gap:3px; height:12px; }
+.splitBar { display:flex; gap:2px; height:7px; }
 .splitBar i { min-width:6px; flex-basis:0; border-radius:2px; background:var(--flat); }
 .splitBar i:first-child { border-top-left-radius:999px; border-bottom-left-radius:999px; }
 .splitBar i:last-child { border-top-right-radius:999px; border-bottom-right-radius:999px; }
@@ -541,15 +541,94 @@ a.extreme:active { transform:scale(.992); }
    karoda "Temel Tüketim", "İsteğe Bağlı Tüketim" iki-üç satıra kırılıyor,
    "Gayrimenkul" karodan taşıyordu. Izgara 3 × 4 kalır; karo boyunu tema
    kolonu belirler, o kolon aşağıda kısaldı. */
-@media (min-width:1280px) {
-  .tile { gap:8px; padding:13px 13px 12px; }
-  .tilePct { font-size:23px; }
+/* Sayacın rakamı ve medyanı aynı satırda. Tüm karoların yüksekliğini
+   artık yarım dairenin yüksekliği belirlemiyor. Sektör ve tema yüzdeleri
+   ayrı ölçekte kaldığından aralarında yalnızca başlıklar boyunca hizalama var. */
+@media (min-width:640px) {
+  .gaugeCell { padding:6px; }
+  .gaugeCell .gaugeRow { gap:4px; }
+  .gaugeCell .gauge { width:72px; height:auto; aspect-ratio:112 / 60; }
+  .gaugeCell .gauge b { font-size:19px; }
+  .gaugeCell .gauge b small { font-size:13px; }
+  .gaugeCell .gaugeMedian b { font-size:18px; }
+  .tile { gap:6px; padding:10px; border-radius:12px; }
+  .tileTop { flex-direction:row; align-items:center; gap:7px; }
+  .tileIcon { width:28px; height:28px; border-radius:8px; }
+  .tileFoot { gap:6px; }
+  .tileName { font-size:14px; }
+  .tilePct { font-size:20px; }
+  .tileLane { --bar-h:6px; }
+  .tile::before { display:none; }
+  .extreme { gap:8px; padding:12px 13px 10px; border-radius:12px; }
+  .extreme::after { left:13px; right:13px; height:2px; }
+  .extremeTitle { font-size:18px; }
+  .members { grid-template-columns:repeat(auto-fit,minmax(96px,1fr)); }
+  .member { display:grid; grid-template-columns:auto minmax(0,1fr); gap:0 6px; align-items:center; }
+  .memberLogo { margin:0; grid-row:span 2; }
+  .memberLogo > span { width:32px; height:32px; border-radius:8px; }
+  .memberSym, .memberPct { font-size:13px; }
+  .others { gap:4px; margin-top:0; }
+  .otherTile { gap:1px; min-height:44px; padding:6px 8px; border-radius:9px; }
+  .otherName { font-size:13px; }
+}
+@media (min-width:640px) and (max-width:1023px) {
+  .tileTop { flex-direction:column; align-items:flex-start; }
+  .tile { padding:8px; }
+  .tileName { font-size:13px; overflow-wrap:anywhere; }
+  .tilePct { font-size:17px; }
+  .otherTile { flex-direction:column; justify-content:center; text-align:center; }
 }
 @media (min-width:1024px) {
-  .extreme { gap:10px; padding:15px 16px 14px; }
-  .extreme::after { left:16px; right:16px; }
-  .extremeTitle { font-size:19px; }
-  .memberLogo { margin-bottom:4px; }
-  .others { gap:6px; margin-top:2px; }
-  .otherTile { gap:1px; min-height:44px; padding:6px 12px; }
+  .split { grid-template-columns:minmax(0,1fr) auto; gap:12px; }
+  .splitLegend { gap:10px; }
+  .splitLong { display:none; }
+  .splitIcon { display:inline-block; }
+  .splitLegend > span { display:flex; align-items:center; gap:3px; }
+  .partThemes { justify-content:space-between; }
+}
+@media (min-width:1280px) {
+  .gaugeCell .gaugeRow { flex-direction:row; gap:8px; }
+  .gaugeCell .gaugeMedianLabel { max-width:10ch; }
+  .tileFoot { grid-template-columns:auto minmax(0,1fr); align-items:center; gap:10px; }
+}
+
+/* İki sütunu taşıyamayan ekranda aynı yerde geçiş. :has olmayan
+   tarayıcıda ikisi de açık kalır, JavaScript veya iki ayrı veri ağacı yok. */
+.picker { display:none; }
+@supports selector(:has(*)) {
+  @media (max-width:639px) {
+    .band { gap:10px; }
+    .bandHead { border-bottom:0; padding-bottom:0; }
+    .picker { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px; border:0; margin:0; padding:3px; border-radius:12px; background:var(--surface-sunken); }
+    .picker label { position:relative; }
+    .picker input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+    .picker span { display:grid; place-items:center; min-height:44px; font-weight:600; font-size:14px; border-radius:10px; color:var(--text-body); }
+    .picker :checked + span { background:var(--premium-surface); color:var(--primary-ink); box-shadow:inset 0 0 0 1px var(--line); }
+    .picker :focus-visible + span { outline:2px solid var(--line-focus); }
+    .picker:has([value="sectors"]:checked) ~ .themesPart .partThemes,
+    .picker:has([value="themes"]:checked) ~ .partSectors { display:none; }
+    .partThemes { padding-top:0; border-top:0; }
+    .partHead h3 { display:none; }
+    .partHead { gap:8px; align-items:center; }
+    .partMeta { grid-column:1; grid-row:1; }
+    .partLink { grid-column:2; grid-row:1; }
+    .partHead .partLink { translate:none; }
+    .tile { padding:8px; gap:5px; }
+    .tile::before { display:none; }
+    .tileTop { gap:4px; }
+    .tileFoot { gap:5px; }
+    .tileLane { --bar-h:5px; }
+    .gaugeCell .gaugeRow { gap:4px; }
+    .gaugeCell .gauge { width:62px; }
+  }
+  @media (max-width:379px) {
+    .tiles { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+    .tileIcon { display:none; }
+    .tileName { text-wrap:pretty; }
+    .gaugeCell .gauge { width:55px; }
+    .gaugeCell .gaugeMedian { display:flex; flex-wrap:wrap; justify-content:center; gap:2px 5px; }
+  }
+}
+@media (min-width:1024px) and (max-width:1179px) {
+  .tileTop:lang(en) { flex-direction:column; align-items:start; }
 }

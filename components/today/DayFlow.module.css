@@ -29,11 +29,13 @@
    "yazılar okunmuyor" dediği yer burası. Şerit rozetleri dışında hiçbir metin
    12'nin altına inmiyor; sayı ne kadar önemliyse o kadar büyük. */
 
-.flow { min-width:0; padding-bottom:16px; }
+.flow { container: day-flow / inline-size; min-width:0; padding-bottom:8px; }
 
 /* ---- Künye şeridi ---- */
-.toolbar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:10px 24px; padding-bottom:12px; margin-bottom:6px; border-bottom:1px solid var(--line-soft); color:var(--text-body); font-size:14px; }
+.toolbar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px 14px; padding-bottom:8px; border-bottom:1px solid var(--line-soft); color:var(--text-body); font-size:14px; }
 .heading { min-width:0; }
+.heading p { display:none; }
+.todayNote { color:var(--text-muted); font-size:13px; font-weight:500; line-height:1.4; }
 /* Başlık ve karne hapı (gerekçe DayFlow.tsx → "GÜNÜN KARNESİ"). Hap
    h2'nin SATIRINDA, açıklama altta tam genişlikte: başlık düğümü sayfadan
    hazır geliyor (h2 + p), `display:contents` ile ikisi bu ızgaraya iniyor.
@@ -80,7 +82,7 @@
    Kasım ölçümü); o genişlikte düşer, tarih ve oklar kalır. */
 /* 379 → 419 (28 Kasım, canlı ölçüm): gerçek tarih etiketiyle 390'da "NY"
    künyesi 3,6 piksel taşıyordu; saat dilimi zaten okunun yanındaki saatte. */
-@media (max-width:419px) { .date small { display:none; } }
+@media (max-width:419px) { .date > svg:not(.spinner) { display:none; } }
 .dayShort { display:none; }
 .todayButton { display:inline-flex; align-items:center; gap:6px; min-height:30px; margin:0 3px 0 6px; padding:0 12px; border-radius:10px; background:var(--primary-tint); color:var(--primary-ink); font-size:13px; font-weight:600; cursor:pointer; transition:background-color 180ms var(--ease-brand); }
 .todayButton:hover { background:var(--primary-wash); }
@@ -101,7 +103,7 @@
 .connection[data-state="error"] > span:not(.connectionDot) { display:inline; }
 .connection button { display:flex; align-items:center; gap:6px; min-height:30px; padding:5px 8px; border-radius:9px; border:1px solid transparent; color:var(--text-body); font-size:13px; cursor:pointer; transition:border-color 180ms var(--ease-brand), background-color 180ms var(--ease-brand); }
 .connection button:hover:not(:disabled) { border-color:var(--line-strong); background:var(--surface); }
-.connection button > span { display:none; }
+.checkedValue { white-space:nowrap; }
 .connectionDot { width:6px; height:6px; flex-shrink:0; border-radius:50%; background:var(--up); box-shadow:0 0 0 3px var(--up-wash); }
 .connection[data-state="error"] .connectionDot { background:var(--text-muted); box-shadow:none; }
 .spinner { animation:flow-spin 1.2s linear infinite; }
@@ -334,9 +336,8 @@
    −0,015em); sessiz günde akış bir panel şeridi, başlığı da o ölçüde.
    Bölüm basamağı (36/600) olaylı günde aynen. */
 .flow[data-quiet] .toolbar { align-items:center; padding-bottom:0; margin-bottom:0; border-bottom:0; }
-.flow[data-quiet] .headingRow h2 { font-size:16px; font-weight:700; letter-spacing:-.015em; line-height:1.25; }
 .flow[data-quiet] .headingRow p:not(.summary) { color:var(--text-muted); font-size:13px; }
-.flow[data-quiet] .empty { gap:12px; margin-top:14px; padding:10px 14px; border-radius:12px; background:var(--surface-sunken); }
+.flow[data-quiet] .empty { gap:10px; margin-top:8px; padding:9px 12px; border-radius:12px; background:var(--surface-sunken); }
 .flow[data-quiet] .empty > span { width:28px; height:28px; border-radius:9px; }
 .flow[data-quiet] .empty > div { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px; min-width:0; }
 .flow[data-quiet] .empty h3 { font-size:15px; font-weight:700; }
@@ -351,15 +352,26 @@
    14 Kasım: kendi cetveli (5 piksellik oluk, numaralı noktalar) ve üç olay
    satırı kalktı; önizleme artık günün ekseninin kendisi (`FlowAxis`).
    İki kat: başlık + tek cümle, eksen; dipte künye ve günü açan buton. */
-.preview { margin-top:4px; padding-top:12px; }
-.previewHead { display:flex; gap:14px; align-items:flex-start; }
-.previewIcon { display:grid; place-items:center; flex:none; width:38px; height:38px; border-radius:12px; background:var(--primary-tint); color:var(--primary); }
-.previewHead h3 { color:var(--text-strong); font-size:16px; line-height:1.4; font-weight:600; }
-.previewHead p { margin-top:3px; color:var(--text-body); font-size:14px; line-height:1.6; }
-.previewFoot { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; margin-top:12px; color:var(--text-muted); font-size:13px; line-height:1.5; }
-.previewFoot > span { display:flex; flex-wrap:wrap; gap:4px 12px; }
-.previewFoot b { color:var(--text-body); font-weight:600; }
-.previewOpen { display:inline-flex; align-items:center; gap:6px; min-height:36px; padding:0 14px; border-radius:10px; background:var(--primary-tint); color:var(--primary-ink); font-size:14px; font-weight:600; cursor:pointer; transition:background-color 180ms var(--ease-brand); }
+/* Takvim günü her zaman NY, olay saatindeki gün değişimi ise satırda.
+   Tek olaya genişlik yetiyorsa tarih, kayıt ve gün bağlantısı yan yana. */
+.hiddenToday, .previewHidden { color:var(--text-muted); font-size:13px; line-height:1.5; }
+.hiddenToday { margin:8px 0 0; }
+.preview { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"date action" "events events"; align-items:center; gap:2px 16px; padding-top:10px; }
+.previewDate { grid-area:date; display:grid; gap:3px; min-width:0; color:var(--text-strong); font-size:15px; font-weight:650; line-height:1.35; }
+.previewDate > span { display:flex; align-items:center; gap:6px; color:var(--primary-ink); font-size:13px; }
+.previewEvents { grid-area:events; min-width:0; }
+.previewHidden { grid-column:1 / -1; }
+.previewOpen { grid-area:action; display:inline-flex; justify-content:center; align-items:center; gap:6px; min-height:36px; padding:0 12px; border-radius:10px; background:var(--primary-tint); color:var(--primary-ink); font-size:14px; font-weight:600; cursor:pointer; transition:background-color 180ms var(--ease-brand); }
+@container day-flow (min-width:900px) {
+  .preview[data-single] { grid-template-columns:minmax(190px,max-content) minmax(0,1fr) auto; grid-template-areas:"date events action"; column-gap:22px; padding-top:3px; }
+  .preview[data-single] .previewDate { border-right:1px solid var(--line-soft); padding-right:22px; }
+}
+@container day-flow (max-width:490px) {
+  .preview { grid-template-columns:minmax(0,1fr); grid-template-areas:"date" "events" "action"; }
+  .previewDate { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px; }
+  .previewDate > span { align-self:center; }
+  .previewHidden { margin-top:6px; }
+}
 .previewOpen:hover { background:var(--primary-wash); }
 /* SATIRLAR KAYARAK GİRMİYOR (10 Kasım, ikinci tur). Önizleme satırları
    opaklık 0 + 6 piksel kaymayla, 70 ms arayla geliyordu: "her öğede
@@ -389,7 +401,7 @@
 @media (max-width:767px) {
   /* DOKUNMA HEDEFLERİ MOBİLDE 44 (WCAG 2.5.8); masaüstünde ölçü değişmiyor,
      fare için 32-36 yeterli. */
-  .toolbar { gap:12px; padding-bottom:12px; }
+  .toolbar { gap:8px; padding-bottom:8px; }
   /* TELEFONDA BAŞLIK İKİ KAT (10 Kasım, telefon turu). Dört kattı: başlık,
      açıklama cümlesi, karne hapı, gün seçici (ölçüldü 390: ilk olaya kadar
      ~150 piksel). Açıklama ("Veriler, bilançolar ve seansın dönüm
@@ -403,11 +415,11 @@
   .headingRow > .summary > span:first-child { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   /* Saat tek satır: 360'ta "20:18 TR" iki satıra kırılıyordu (ölçüldü). */
   .connection { flex:none; white-space:nowrap; }
-  .toolbarMeta { flex:1 1 100%; flex-wrap:nowrap; justify-content:space-between; gap:8px; }
+  .toolbarMeta { flex:1 1 100%; flex-wrap:wrap; justify-content:space-between; gap:0 4px; }
   /* Telefonda oklar 44'lük dokunma hedefi; tarih kısalırsa kırpılmaz, gün adı
      ile ay tek satırda kalır (390'da ölçüldü). */
   .dayArrow { width:44px; height:44px; }
-  .date { padding:0 2px; }
+  .date { padding:0 2px; gap:4px; }
   .dayLong { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   .dayShort { display:inline; }
   .todayButton { min-height:44px; }
@@ -488,5 +500,8 @@
   .headingRow > .summary > .summaryBar { display:none; }
   /* Saat tek satırda kalınca (yukarıda) tarihe 83 piksel kalıyor ve "NY"
      ileri okuna değiyordu; saatin önündeki saat simgesi düşer (20 piksel). */
-  .connection button > svg { display:none; }
+  .connection button { justify-content:center; min-width:44px; }
+  .connection { padding-left:4px; }
+  .connection .checkedValue, .todayButton > svg { display:none; }
+  .todayButton { margin-left:0; padding:0 6px; }
 }

@@ -1,19 +1,17 @@
 import type { Metadata } from "next";
 import { cache, Suspense, type CSSProperties } from "react";
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, DownloadSimple } from "@phosphor-icons/react/dist/ssr";
+import { ArrowLeft, ArrowRight, CaretDown, DownloadSimple } from "@phosphor-icons/react/dist/ssr";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { GuideHint } from "@/components/article/GuideHint";
 import { ShareButton } from "@/components/article/ShareButton";
 import { DirectoryHeader } from "@/components/motion/DirectoryHeader";
 import { MotionExperience, ScrollProgress } from "@/components/motion/PremiumMotion";
 import { EarningsLead, EarningsTabs } from "@/components/earnings/EarningsTabs";
-import {
-  WeekBoard,
-  WeekBoardSkeleton,
-  WeekPulse,
-  WeekPulseSkeleton,
-} from "@/components/earnings/week/WeekBoard";
+import { WeekBoard } from "@/components/earnings/week/WeekBoard";
+import { WeekOverview } from "@/components/earnings/week/WeekOverview";
+import { weekOverview } from "@/components/earnings/week/week-overview";
+import overview from "@/components/earnings/week/WeekOverview.module.css";
 import styles from "@/components/motion/DirectoryExperience.module.css";
 import board from "@/components/earnings/week/WeekBoard.module.css";
 import { WeekSchedule } from "@/components/earnings/week/WeekSchedule";
@@ -25,6 +23,7 @@ import {
   EmptyState,
   Panel,
   PanelHeader,
+  Skeleton,
 } from "@/components/ui/primitives";
 import { auth } from "@/auth";
 import { getAnalysisBadges, getUserSymbols } from "@/lib/data";
@@ -179,7 +178,6 @@ export default async function EarningsWeekPage(props: PageProps<"/bilancolar/haf
       <DirectoryHeader
         lead={<EarningsLead />}
         title={w.title}
-        description={t.earningsWeek.description}
         tabs={<EarningsTabs active="week" t={t} inHeader />}
       >
         {/* EYLEMLER KAHRAMANDA. Görseller sayfanın en altındaydı ve indirme
@@ -214,37 +212,35 @@ export default async function EarningsWeekPage(props: PageProps<"/bilancolar/haf
       {/* ---- Seçim şeridi: hangi hafta, öteki haftalar ----
           Bağlantılar `scroll={false}`: hafta değiştiren okuyucu sayfanın
           başına fırlamasın (CLAUDE.md, sayfa içi süzgeç kuralı). */}
-      <div className={board.strip}>
-        <p className={board.range}>{range}</p>
-        <nav aria-label={w.navLabel} className={board.stripActions}>
-          <Link href={weekHref(addEtDays(monday, -7))} scroll={false} className={board.navLink}>
-            <ArrowLeft size={14} weight="bold" aria-hidden />
-            {w.prevWeek}
-          </Link>
-          {monday !== thisMonday && (
-            <Link href={weekHref(thisMonday)} scroll={false} className={board.navLink}>
-              {w.thisWeek}
+      <Panel className={overview.frame} aria-labelledby="week-range">
+        <header className={overview.heading}>
+          <h2 id="week-range">{range}</h2>
+          <nav aria-label={w.navLabel} className={overview.nav}>
+            <Link href={weekHref(addEtDays(monday, -7))} scroll={false} aria-label={w.prevWeek}>
+              <ArrowLeft size={17} weight="bold" aria-hidden />
+              <span>{w.prevWeek}</span>
             </Link>
-          )}
-          <Link href={weekHref(addEtDays(monday, 7))} scroll={false} className={board.navLink}>
-            {w.nextWeek}
-            <ArrowRight size={14} weight="bold" aria-hidden />
-          </Link>
-        </nav>
-      </div>
+            {monday !== thisMonday && (
+              <Link href={weekHref(thisMonday)} scroll={false}>{w.thisWeek}</Link>
+            )}
+            <Link href={weekHref(addEtDays(monday, 7))} scroll={false} aria-label={w.nextWeek}>
+              <span>{w.nextWeek}</span>
+              <ArrowRight size={17} weight="bold" aria-hidden />
+            </Link>
+          </nav>
+        </header>
+        {/* Hafta değiştiğinde eski sayıları yeni tarih altında göstermemek
+            için sınır haftayla değişir. Takvim oturumu veya analiz
+            rozetlerini beklemez. */}
+        <Suspense key={monday} fallback={<Skeleton className={overview.skeleton} />}>
+          <OverviewBody monday={monday} locale={locale} t={t} today={readerToday} />
+        </Suspense>
+      </Panel>
 
-      {/* NABIZ KAPAKTAN ÇIKTI (25 Ekim). Kapağın sağ kolonundaydı; telefonda
-          kolon başlığın altına iniyor, kapak 602 piksel ve sekme çubuğu
-          y=703'te kalıyordu (390). Artık hafta şeridinin altında kendi
-          panelinde — seçilen haftanın ana görseli, panonun hemen önünde.
-          Panelin başlığı nabzın kendi `h2`si ("Günlere Göre") ve büyük
-          toplamı; geniş ekranda başlık ve lejant solda, sütunlar sağda
-          (`.pulsePanel`). İndirme eylemleri kapakta kaldı: bu sekmenin işi
-          paylaşılacak çıktı. */}
-      <Suspense fallback={<Panel className={board.pulsePanel}><WeekPulseSkeleton t={t} /></Panel>}>
-        <PulsePanelBody monday={monday} locale={locale} t={t} />
-      </Suspense>
-
+      {/* 25 Ekim'de 390 px'de 602 px olan kapaktaki Günlere Göre
+          grafiği ayrı panele taşınmıştı. Artık tarih, seans ve logolar
+          yukarıdaki tek yüzeyde. Pano yalnızca paylaşım görselleri için
+          seçilmiş şirketleri içerdiğinden ayrı bir katlamada kalır. */}
       {/* YEDEK BİR EKRAN BOYU YER TUTUYOR (25 Ekim, ikinci tur). Kapak
           kompakt banda inince yedeğin altındaki rehber ipucu ve alt bilgi
           ilk ekrana girdi; gerçek gövde (pano + gün gün tam takvim) her
@@ -252,13 +248,13 @@ export default async function EarningsWeekPage(props: PageProps<"/bilancolar/haf
           1920×1080'de CLS 0,17 (ölçüldü). Yer tutucu bir ekran boyu;
           gövde ondan kısa kalmıyor. */}
       <Suspense
+        key={`schedule-${monday}`}
         fallback={
           <div className={board.bodyFallback}>
-            <Panel>
-              <PanelHeader title={t.earningsWeek.anticipatedTitle} meta={t.earningsWeek.anticipatedMeta} />
-              <div className={board.boardPanel}>
-                <WeekBoardSkeleton />
-              </div>
+            <Skeleton className="h-14" />
+            <Panel className="mt-5">
+              <PanelHeader title={t.earningsWeek.scheduleTitle} />
+              <Skeleton className="h-96" />
             </Panel>
           </div>
         }
@@ -271,14 +267,24 @@ export default async function EarningsWeekPage(props: PageProps<"/bilancolar/haf
   );
 }
 
-async function PulsePanelBody({ monday, locale, t }: { monday: string; locale: Locale; t: Dictionary }) {
+async function OverviewBody({ monday, locale, t, today }: {
+  monday: string; locale: Locale; t: Dictionary; today: string;
+}) {
   const week = await loadWeek(monday, locale);
-  // Okuma hatasını alttaki pano bildirir. Bu durumda sıfır dağılım çizme.
-  if (week.failed) return null;
+  const w = t.earningsExtra.week;
+  const e = t.earningsWeek;
+  // Okuma hatasının ve boş haftanın mesajı bir kez, aşağıda gösterilir.
+  if (week.failed || !week.total) return null;
   return (
-    <Panel className={board.pulsePanel}>
-      <WeekPulse days={week.days} picked={week.picked} locale={locale} t={t} />
-    </Panel>
+    <WeekOverview
+      today={today}
+      data={weekOverview(week.schedule, locale)}
+      labels={{
+        all: e.weekTotal, bmo: w.beforeOpen, amc: w.afterClose, other: e.weekOther,
+        sessions: e.weekSessions, list: e.weekDayList,
+        peak: t.calendarVisuals.horizon.peak, closed: w.marketClosed,
+      }}
+    />
   );
 }
 
@@ -346,13 +352,14 @@ async function WeekBody({
         <CompanyCards symbols={allSymbols} names={week.meta} />
       </Suspense>
 
-      <Panel>
-        <PanelHeader title={e.anticipatedTitle} meta={e.anticipatedMeta} />
-        {week.picked === 0 ? (
-          <EmptyState title={w.empty} hint={w.emptyHint} scene="chart" />
-        ) : (
-          <>
-            <div className={board.boardPanel}>
+      {week.picked > 0 ? (
+        <Panel>
+          <details className={overview.selection}>
+            <summary>
+              <h2>{week.picked === 1 ? e.weekSelectionOne : e.weekSelection.replace("{count}", String(week.picked))}</h2>
+              <CaretDown size={17} weight="bold" aria-hidden />
+            </summary>
+            <div className={`${board.boardPanel} ${overview.selectionBody}`}>
               <WeekBoard
                 days={week.days}
                 badges={badges}
@@ -362,24 +369,17 @@ async function WeekBody({
                 today={readerToday}
               />
             </div>
-
-            {/* ---- Künyeler: panelin içinde, hairline ile ----
-                Ölçüt ilk cümle: "en çok beklenen" iddiası ancak neye göre
-                olduğu söylenince dürüst. */}
             <div className={board.notes}>
-              <p>
-                {e.noteCriterion} {e.noteTiers}
-              </p>
-              <p>
-                {w.countOf
-                  .replace("{count}", String(week.picked))
-                  .replace("{total}", String(week.total))}{" "}
-                {w.noteSelection.replace("{max}", String(WEEK_MAX_NAMES))}
-              </p>
+              <p>{w.noteSelection.replace("{max}", String(WEEK_MAX_NAMES))}</p>
+              <p>{e.noteTiers}</p>
             </div>
-          </>
-        )}
-      </Panel>
+          </details>
+        </Panel>
+      ) : week.total === 0 && (
+        <Panel>
+          <EmptyState title={w.empty} hint={w.emptyHint} scene="chart" />
+        </Panel>
+      )}
 
       {week.total > 0 && (
         <Panel>
@@ -408,7 +408,7 @@ async function WeekBody({
 
       {week.picked > 0 && (
         <Panel>
-          <PanelHeader title={w.imagesTitle} />
+          <PanelHeader title={w.imagesTitle} meta={w.countCompanies.replace("{count}", String(week.picked))} />
           <div
             className={board.images}
             style={{ "--image-columns": imageColumns } as CSSProperties}

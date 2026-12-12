@@ -55,7 +55,7 @@ export function BellLedger({
     timeZone: readerZone,
     day: "numeric",
     month: length,
-    weekday: length,
+    weekday: length === "long" ? length : undefined,
   });
   const fullDate = dateFormat("long");
   const shortDate = dateFormat("short");

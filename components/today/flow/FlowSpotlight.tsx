@@ -87,12 +87,14 @@ export function FlowSpotlight({ events, lead, leadEvent, labels, locale, nowMs, 
       )}
     </p>
   );
-  const hasFacts = Boolean(single) || leadEvent.kind === "event";
+  const hasFacts = single
+    ? Boolean(single.eps || single.epsEstimate || single.revenue || single.revenueEstimate || (capLabel && single.marketCap))
+    : leadEvent.kind === "event" && Boolean(leadEvent.actual || leadEvent.forecast || leadEvent.previous);
   const capOf = (member: FlowMember) => (capLabel && member.marketCap ? [{ key: "cap", name: capLabel, value: formatMoneyCompact(member.marketCap, locale) }] : []);
   return (
     <div className={styles.frame}>
     <div className={styles.spot} data-spot data-others={others.length}>
-      <article className={styles.feature} data-spot-feature data-kind={leadEvent.kind} data-multi={members.length > 1 || undefined} aria-label={`${labels.axis.lead[leadKind]}: ${leadEvent.title}`}>
+      <article className={styles.feature} data-spot-feature data-no-facts={!hasFacts || undefined} data-kind={leadEvent.kind} data-multi={members.length > 1 || undefined} aria-label={`${labels.axis.lead[leadKind]}: ${leadEvent.title}`}>
         <div className={styles.when}>
           <span className={styles.label} data-kind={leadKind}>{labels.axis.lead[leadKind]}</span>
           {lead.kind === "next" ? (

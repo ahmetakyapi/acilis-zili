@@ -184,6 +184,7 @@ const en: typeof tr = {
   },
 
   dayFlow: {
+    previewDay: "Next Trading Day",
     /* Sonuç bildiriminin (8-K / 2.02) künyesi: "SEC Bildirimi · 23:02 TR". */
     secFiling: "SEC Filing",
     marketDay: "Market Day",
@@ -379,6 +380,10 @@ const en: typeof tr = {
     topNews: "Top Stories",
     topNewsNote: "picked from the last {n} stories",
     weekAhead: "The Week Ahead",
+    weekReport: "1 Earnings Report",
+    weekReports: "{count} Earnings Reports",
+    weekEventsMissing: "Economic calendar unavailable.",
+    weekReportsMissing: "Earnings calendar unavailable.",
     weekAheadEmpty: "No major releases scheduled for the coming week.",
     calendarFailedHint: "The calendar can't be read right now; this is not an empty calendar. Try again shortly.",
     worldMarkets: "World Markets",
@@ -3613,6 +3618,12 @@ const en: typeof tr = {
   },
 
   earningsWeek: {
+    weekTotal: "All Companies",
+    weekSessions: "Filter by Session",
+    weekSelectionOne: "Shareable Highlights · 1 Company",
+    weekSelection: "Shareable Highlights · {count} Companies",
+    weekDayList: "See all companies for {date}",
+    weekOther: "Other Times",
     tab: "Weekly",
     description:
       "One week, Monday to Friday: the biggest reports at a glance, then the full calendar day by day. Times in New York time.",

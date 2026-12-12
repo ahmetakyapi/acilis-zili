@@ -48,6 +48,7 @@
 }
 
 .dayTitle {
+  scroll-margin-top: calc(var(--app-bar-h) + 16px);
   color: var(--text-strong);
   font-size: var(--text-lead);
   font-weight: 700;

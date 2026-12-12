@@ -75,7 +75,9 @@ export function NextRelease({
     ? timePair(event.eventDate, event.eventTimeEt, locale)
     : null;
   const title = locale === "tr" ? event.titleTr : event.titleEn;
-  const explainer = eventExplainer(event.slug, locale);
+  // releaseHref yalnızca görünür kayda gün çapası verir. Aynı olayın
+  // açıklaması gündemdeyse kapakta ikinci kez yer tutmasın.
+  const explainer = inPage ? null : eventExplainer(event.slug, locale);
   const c = t.calendar;
   const values = [
     { label: c.forecast, value: formatEventValue(event.forecast, event.unit, locale) },

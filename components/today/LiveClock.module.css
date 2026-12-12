@@ -11,7 +11,7 @@
    ekrana "şu an saat kaç, açılışa ne kaldı" diye geliyor — iki sayı da
    aynı ağırlıkta olmalı. Kadran 52, birincil saat 30, ikincil 13. */
 .clock { display:flex; align-items:center; gap:13px; flex-shrink:0; }
-.dial { width:52px; height:52px; fill:none; stroke:var(--primary-faint); stroke-width:1; }
+.dial { width:34px; height:34px; fill:none; stroke:var(--primary-faint); stroke-width:1; }
 .ticks { stroke:var(--text-muted); opacity:.6; }
 .hour { stroke:var(--text-strong); stroke-width:2.2; stroke-linecap:round; }
 .minute { stroke:var(--primary); stroke-width:1.7; stroke-linecap:round; }
@@ -27,7 +27,7 @@
    "19:22 TR · 12:22 NY". Punto farkı duruyor, birincil olan büyük. */
 .readings { display:flex; align-items:baseline; gap:12px; }
 .primary,.secondary { display:flex; align-items:baseline; gap:7px; }
-.primary time { font-size:30px; line-height:1.08; letter-spacing:-.04em; color:var(--text-strong); font-weight:600; }
+.primary time { font-size:22px; line-height:1.08; letter-spacing:-.04em; color:var(--text-strong); font-weight:600; }
 .primary > span,.secondary { font-size:13px; color:var(--text-muted); font-weight:500; }
 .secondary time { font-size:14px; }
 /* Mobilde yalnızca boşluk ve kadran küçülüyor; PUNTO KÜÇÜLMÜYOR.
@@ -73,4 +73,4 @@
 }
 /* Tablette kadran duruyor (52): iki satırlık okuma onun boyunda kalsın diye
    birincil saat 28 punto (14 + 3 + 30 ≈ 47 piksel). */
-@media(min-width:768px) and (max-width:1023px) { .primary time { font-size:28px; } }
+@media(min-width:768px) and (max-width:1023px) { .primary time { font-size:20px; } }

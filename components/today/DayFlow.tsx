@@ -15,7 +15,9 @@ import { withLocale } from "@/lib/i18n/routing";
 import { onFlowSelect, publishFlow } from "./day-flow-store";
 import { FlowFigures } from "./FlowFigures";
 import { FlowAxis } from "./flow/FlowAxis";
-import { FlowSpotlight, spotlightFits } from "./flow/FlowSpotlight";
+import { FlowSpotlight, SPOTLIGHT_MAX_EVENTS, spotlightFits } from "./flow/FlowSpotlight";
+import { FlowRows } from "./flow/FlowRows";
+import { nextFlowPreview } from "./flow/row-time";
 import styles from "./DayFlow.module.css";
 
 type Props = {
@@ -348,6 +350,7 @@ function DayFlow({ initial, locale, labels, railLabels, heading, otherHeadings, 
   const shown = view ?? snapshot;
   const viewingToday = !view;
   const events = shown.events;
+  const nextPreview = viewingToday ? nextFlowPreview(shown, preview) : null;
   const nowEt = new Intl.DateTimeFormat("en-GB", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(nowMs));
   /* Başka günün "şimdi"si: geçmiş gün bitmiştir (bütün satırlar geçmiş),
      gelecek gün başlamamıştır (hiçbiri geçmiş değil). */
@@ -380,12 +383,16 @@ function DayFlow({ initial, locale, labels, railLabels, heading, otherHeadings, 
      beklentiler iki kez yazılıyordu); bir bayrağa ya da yan karta basınca
      açılır. Dört ve üstü olayda eski düzen. */
   const spotlight = spotlightFits(events, leadEvent);
+  // Canlı günün sayacı kalır. Diğer seyrek günlerde sıra, önizlemeyle
+  // aynı kalır ve seçilen kaydın ikinci kez bir eksende çizilmesi gerekmez.
+  const rowsOnly = events.length <= SPOTLIGHT_MAX_EVENTS && (!viewingToday || !spotlight);
+  const detailKey = (id: string) => `${detailId}-${id.replace(/[^a-zA-Z0-9_-]/g, "_")}`;
   /* OTOMATİK AÇIK SATIR SIRADAKİ OLAY: okuyucunun sorusu "şimdi ne olacak".
      Gün başlamadıysa ilk olay, gün bittiyse son olay (günün son cevabı). */
   const autoId = events.length === 0 ? null
     : (dividerAt === null ? events[0] : events[Math.min(dividerAt, events.length - 1)])!.id;
   const openId = allClosed ? null
-    : selectedId && events.some((event) => event.id === selectedId) ? selectedId : spotlight ? null : autoId;
+    : selectedId && events.some((event) => event.id === selectedId) ? selectedId : spotlight || rowsOnly ? null : autoId;
   const primary = (minutes: number) => clockOf(minutes + shown.offsets.primary);
   const timeOf = (event: FlowEvent) => event.timeEt ? `${event.approx ? "~" : ""}${primary(minutesOf(event.timeEt))}` : labels.timeUnknown;
   const checked = new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-GB", { timeZone: displayZone(locale), hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(snapshot.asOf));
@@ -396,8 +403,9 @@ function DayFlow({ initial, locale, labels, railLabels, heading, otherHeadings, 
      uzun adın ilk üç harfinden: Node ile tarayıcının ICU sürümleri en-GB
      kısa biçimini farklı basıyor ve /en'de hidrasyon uyuşmazlığı çıktı
      (21 Ekim, duman testinde ölçüldü); uzun biçim iki tarafta aynı. */
-  const labelDate = dayState.phase === "loading" && dayState.date ? dayState.date : shown.dateEt;
-  const parts = partsOf(labelDate);
+  // Yükleme yanıtını dönen simge verir. Künye veriler değişene kadar
+  // gösterdiği güne aittir, böylece bir günün bilançosu öbürüne yazılmaz.
+  const parts = partsOf(shown.dateEt);
   const dayLabel = parts.map((part) => part.value).join("");
   const dayLabelShort = parts.map((part) => part.type === "weekday" || part.type === "month" ? part.value.slice(0, 3) : part.value).join("").replace(/,/g, "");
   const loadingDay = dayState.phase === "loading";
@@ -418,7 +426,7 @@ function DayFlow({ initial, locale, labels, railLabels, heading, otherHeadings, 
       setDayState({ phase: "idle", date: null });
       return;
     }
-    const held = dayCache.current.get(date);
+    const held = date === nextPreview?.dateEt ? nextPreview : dayCache.current.get(date);
     if (held) {
       setView(held);
       setDayState({ phase: "idle", date: null });
@@ -516,7 +524,7 @@ function DayFlow({ initial, locale, labels, railLabels, heading, otherHeadings, 
      tek cümleydi. O hâlde başlık panel ölçüsüne iner, açıklama ve kıl çizgi
      düşer, boş durum başlığın altında tek satır olur (DayFlow.module.css →
      "SESSİZ GÜN"). Eksenli boş işlem günü ve önizlemeli gün eskisi gibi. */
-  const quiet = viewingToday && events.length === 0 && !shown.tradingDay && !(preview && preview.events.length > 0) && dayState.phase !== "error";
+  const quiet = !events.length && !nextPreview && dayState.phase !== "error";
 
   return <div ref={ref} className={styles.flow} data-day-flow data-quiet={quiet || undefined}>
     {/* BAŞLIK VE KÜNYE TEK SATIR (24 Eylül). Bölümün başlığı ayrı bir
@@ -534,7 +542,8 @@ function DayFlow({ initial, locale, labels, railLabels, heading, otherHeadings, 
       {heading && (
         <div className={styles.headingRow}>
           <div className={styles.heading}>{viewingToday || !otherHeadings ? heading : shown.dateEt < shown.today ? otherHeadings.past : otherHeadings.future}</div>
-          {events.length > 0 && <DaySummary events={events} nowMs={nowMs} labels={labels} />}
+          {events.length > 1 && <DaySummary events={events} nowMs={nowMs} labels={labels} />}
+          {nextPreview && <span className={styles.todayNote}>{shown.hiddenEarnings > 0 ? labels.emptyMajorTitle : labels.emptyTitle}</span>}
         </div>
       )}
       <div className={styles.toolbarMeta}>
@@ -553,7 +562,7 @@ function DayFlow({ initial, locale, labels, railLabels, heading, otherHeadings, 
       {viewingToday && dayState.phase !== "error" ? <div className={styles.connection} data-state={connection}>
         {connection === "checking" ? <CircleNotch className={styles.spinner} size={14} /> : <span className={styles.connectionDot} />}
         <span>{connection === "error" ? labels.offline : labels.auto}</span>
-        <button onClick={() => refresh.current()} disabled={connection === "checking"} aria-label={connection === "error" ? labels.retry : `${labels.checked}: ${checked} ${snapshot.tags.primary}`} title={labels.liveNote}><Clock size={15} /><span>{labels.checked}</span>{checked} {snapshot.tags.primary}</button>
+        <button onClick={() => refresh.current()} disabled={connection === "checking"} aria-label={connection === "error" ? labels.retry : `${labels.checked}: ${checked} ${snapshot.tags.primary}`} title={labels.liveNote}><Clock size={15} /><span className={styles.checkedValue}>{checked} {snapshot.tags.primary}</span></button>
       </div> : <button type="button" className={styles.todayButton} onClick={() => goTo(null)}>{labels.backToToday}<ArrowRight size={13} weight="bold" aria-hidden /></button>}
       </div>
     </div>
@@ -592,7 +601,9 @@ function DayFlow({ initial, locale, labels, railLabels, heading, otherHeadings, 
           "şirketlerin isminin yazdığı fontu hiç beğenmedim"). Telefonda künye
           üstte tam satır, altında kimlik solda, sayı sağda. Yerleşim
           DayFlow.module.css → "SIRADAKİ BLOĞU". */}
-      {leadEvent && spotlight ? (
+      {rowsOnly ? (
+        <FlowRows day={shown} labels={labels} locale={locale} nowMs={nowMs} onPick={pickFromSpotlight} openId={openId} detailId={detailKey} />
+      ) : leadEvent && spotlight ? (
         <FlowSpotlight
           events={events}
           lead={lead}
@@ -661,7 +672,7 @@ function DayFlow({ initial, locale, labels, railLabels, heading, otherHeadings, 
           ) : null}
         </button>
       )}
-      <FlowAxis
+      {(!(rowsOnly || spotlight) || openId) && <FlowAxis
         events={events}
         domain={axisDomain(shown.closeMinutes, shown.tradingDay)}
         offsets={shown.offsets}
@@ -675,8 +686,8 @@ function DayFlow({ initial, locale, labels, railLabels, heading, otherHeadings, 
         leadId={viewingToday && "id" in lead ? lead.id : null}
         onPick={toggle}
         steady={autoTour && viewingToday}
-        spotlit={spotlight}
-        detailId={(id) => `${detailId}-${id.replace(/[^a-zA-Z0-9_-]/g, "_")}`}
+        spotlit={spotlight || rowsOnly}
+        detailId={detailKey}
         renderDetail={(event) => {
           const status = displayFlowStatus(event, nowMs);
           const deviation = event.kind === "event" && event.actual ? event.deviation : undefined;
@@ -734,12 +745,20 @@ function DayFlow({ initial, locale, labels, railLabels, heading, otherHeadings, 
             </>}
           </>;
         }}
-      />
-    </> : viewingToday && preview && preview.events.length > 0 ? (
+      />}
+    </> : nextPreview ? (
       /* Bugün boş (ya da yalnız eşik altı bilanço var): sıradaki işlem
          gününün önizlemesi. Eşik altı bilanço cümlesi önizlemenin girişinde
          (14 Kasım; gerekçe RailSection). */
-      <DayPreview preview={preview} hiddenToday={shown.hiddenEarnings} locale={locale} labels={labels} railLabels={railLabels} nowMs={nowMs} onOpen={(id) => { goTo(preview.dateEt); if (id) setSelection({ kind: "picked", id, tour: false }); }} />
+      <DayPreview preview={nextPreview} hiddenToday={shown.hiddenEarnings} locale={locale} labels={labels} railLabels={railLabels} nowMs={nowMs} onOpen={(id) => {
+        goTo(nextPreview.dateEt);
+        if (id) setSelection({ kind: "picked", id, tour: false });
+        // Önizleme kaybolunca klavye odağı sayfanın başına dönmesin.
+        window.requestAnimationFrame(() => {
+          const selected = id && ref.current?.querySelector<HTMLButtonElement>(`[data-event-id="${CSS.escape(id)}"] > button`);
+          (selected || ref.current?.querySelector<HTMLButtonElement>(`.${styles.todayButton}`))?.focus({ preventScroll: true });
+        });
+      }} />
     ) : <>
       {/* BOŞ GÜN DE EKSENİNİ ÇİZER (14 Kasım). Boş durum bir ikon ve iki
           satır yazıydı; 1440'ta panelin sağ yarısı boş kalıyordu. İşlem
@@ -752,12 +771,10 @@ function DayFlow({ initial, locale, labels, railLabels, heading, otherHeadings, 
           <h3>{labels.emptyMajorTitle}</h3><p>{(viewingToday ? labels.emptyMajorHint : labels.emptyMajorDayHint).replace("{count}", String(shown.hiddenEarnings))}{" "}<Link href={withLocale("/bilancolar", locale)} prefetch={false} className={styles.emptyLink}>{labels.emptyMajorLink}<ArrowUpRight size={12} weight="bold" aria-hidden /></Link></p>
         </> : <><h3>{viewingToday ? labels.emptyTitle : labels.emptyDayTitle}</h3><p>{viewingToday ? labels.emptyHint : labels.emptyDayHint}</p></>}
       </div></div>
-      {shown.tradingDay && (
-        <FlowAxis events={[]} domain={axisDomain(shown.closeMinutes, true)} offsets={shown.offsets} tags={shown.tags} labels={labels} railLabels={railLabels} nowMs={nowMs} nowMinutes={viewingToday ? now : null} elapsedMinutes={now} onPick={() => {}} />
-      )}
+      {/* Seans saatleri artık sayacın altında. Boş olay eksenine gerek yok. */}
     </>}
     </div>
-    {viewingToday && snapshot.sourceDelayed && <p className={styles.sourceDelay}>{labels.sourceDelayed}</p>}
+    {(shown.sourceDelayed || nextPreview?.sourceDelayed) && <p className={styles.sourceDelay}>{labels.sourceDelayed}</p>}
     <span className="sr-only" role="status" aria-live="polite">{announcement}</span>
   </div>;
 }
@@ -781,44 +798,47 @@ function DayPreview({ preview, hiddenToday = 0, locale, labels, railLabels, nowM
   const events = preview.events;
   const day = new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-GB", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
     .format(new Date(preview.dateEt + "T12:00:00Z"));
+  // Seyrek günde olay ve saati aynı satırda. Dört ve üzeri olayda
+  // karşılaştırılacak bir akış oluşur, eksen burada anlamlıdır.
   return (
-    <div className={styles.preview}>
-      <div className={styles.previewHead}>
-        <span className={styles.previewIcon} aria-hidden="true"><CalendarBlank size={22} weight="duotone" /></span>
-        <div>
-          {/* Bugün eşiğin altında bilanço varsa "açıklama yok" denmez
-              (aynı sayfadaki bilanço paneliyle çelişirdi): başlık "Büyük Bir
-              Açıklama Yok", cümle kaç şirketin açıkladığını ve takvimi verir. */}
-          <h3>{hiddenToday > 0 ? labels.emptyMajorTitle : labels.emptyTitle}</h3>
-          <p>
-            {hiddenToday > 0 && <>{labels.emptyMajorHint.replace("{count}", String(hiddenToday))}{" "}<Link href={withLocale("/bilancolar", locale)} prefetch={false} className={styles.emptyLink}>{labels.emptyMajorLink}<ArrowUpRight size={12} weight="bold" aria-hidden /></Link>{" "}</>}
-            {/* Tek olayda tekil cümle (14 Kasım 2026): EN "1 events on the flow" yazıyordu. */}
-            {(events.length === 1 ? labels.previewLeadOne : labels.previewLead).replace("{day}", day).replace("{n}", String(events.length))}
-          </p>
+    <>
+      {/* Bugün eşiğin altında bilanço varsa "açıklama yok" denmez.
+          Başlıkta "Büyük Bir Açıklama Yok", burada sayı ve takvim. */}
+      {hiddenToday > 0 && <p className={styles.hiddenToday}>
+        {labels.emptyMajorHint.replace("{count}", String(hiddenToday))}{" "}
+        <Link href={withLocale("/bilancolar", locale)} prefetch={false} className={styles.emptyLink}>{labels.emptyMajorLink}<ArrowUpRight size={12} weight="bold" aria-hidden /></Link>
+      </p>}
+      <section className={styles.preview} data-flow-preview={preview.dateEt} data-single={events.length === 1 || undefined}>
+        <h3 className={styles.previewDate}>
+          <span><CalendarBlank size={15} weight="bold" aria-hidden />{labels.previewDay}</span>
+          <time dateTime={preview.dateEt}>{day} NY</time>
+        </h3>
+        {/* Tek olayda EN "1 events" olmasın diye artık sayı cümlesi yok. */}
+        <div className={styles.previewEvents}>
+          {events.length <= SPOTLIGHT_MAX_EVENTS ? (
+            <FlowRows day={preview} labels={labels} locale={locale} nowMs={nowMs} onPick={onOpen} />
+          ) : (
+            <FlowAxis
+              events={events}
+              domain={axisDomain(preview.closeMinutes, preview.tradingDay)}
+              offsets={preview.offsets}
+              tags={preview.tags}
+              labels={labels}
+              railLabels={railLabels}
+              nowMs={nowMs}
+              nowMinutes={null}
+              elapsedMinutes={-1}
+              onPick={onOpen}
+              pickHint={labels.axis.openDay}
+            />
+          )}
         </div>
-      </div>
-      <FlowAxis
-        events={events}
-        domain={axisDomain(preview.closeMinutes, preview.tradingDay)}
-        offsets={preview.offsets}
-        tags={preview.tags}
-        labels={labels}
-        railLabels={railLabels}
-        nowMs={nowMs}
-        nowMinutes={null}
-        elapsedMinutes={-1}
-        onPick={(id) => onOpen(id)}
-        pickHint={labels.axis.openDay}
-      />
-      <div className={styles.previewFoot}>
-        <span>
-          {preview.hiddenEarnings > 0 && <span>{labels.previewHidden.replace("{count}", String(preview.hiddenEarnings))}</span>}
-        </span>
         <button type="button" className={styles.previewOpen} onClick={() => onOpen()}>
           {labels.previewOpen}<ArrowRight size={13} weight="bold" aria-hidden />
         </button>
-      </div>
-    </div>
+        {preview.hiddenEarnings > 0 && <p className={styles.previewHidden}>{labels.previewHidden.replace("{count}", String(preview.hiddenEarnings))}</p>}
+      </section>
+    </>
   );
 }
 

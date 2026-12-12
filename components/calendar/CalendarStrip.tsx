@@ -2,8 +2,8 @@ import styles from "@/components/calendar/CalendarExperience.module.css";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import type { MarketHoliday } from "@/lib/market-hours";
 import type { EconomicEventRow } from "@/lib/schema";
-import { timePair } from "@/lib/session-clock";
-import { cn, etDateParts } from "@/lib/utils";
+import { timePair, zoneTag } from "@/lib/session-clock";
+import { cn, etDateParts, formatEtDateLong } from "@/lib/utils";
 import { byImportance } from "@/components/calendar/lookahead";
 import type { CSSProperties } from "react";
 
@@ -37,7 +37,7 @@ import type { CSSProperties } from "react";
 
 /** Kulvarın yuva sayısı: en çok dört olay, fazlası "+N". */
 const LANE_SLOTS = 4;
-/** Hafta hücresinin yazdığı olay sayısı; fazlası "+N". */
+/** Hafta hücresinin ipucunda en önemli üç olay. */
 const LIST_ROWS = 3;
 /** Pazartesi başlayan hafta: 2024-01-01 bir Pazartesi. */
 const MONDAY_ANCHOR = "2024-01-01";
@@ -108,12 +108,29 @@ function Lane({ events, order }: { events: EconomicEventRow[]; order: number }) 
   );
 }
 
+/** Eşit sütunlarda toplam genişlik en yoğun güne, her parça o etki
+ *  düzeyindeki açıklama sayısına orantılı. Boş gün ölçü çizmez. Şeritteki
+ *  sıralama gündem listesini sıralamaz, kaynak saatleri değişmez. */
+function WeekLoad({ events, peak, order }: { events: EconomicEventRow[]; peak: number; order: number }) {
+  const counts = new Map<string, number>();
+  for (const { importance } of events) counts.set(importance, (counts.get(importance) ?? 0) + 1);
+  return (
+    <span className={styles.weekLoad} aria-hidden style={{ width: `${100 * events.length / peak}%`, "--i": order } as CSSProperties}>
+      {Array.from(counts, ([impact, count]) => (
+        <span key={impact} className={`bar-fill ${styles.laneSlot}`} data-impact={impact} style={{ flexGrow: count }} />
+      ))}
+    </span>
+  );
+}
+
 export function CalendarStrip({ view, dates, byDay, holidays, today, locale, t }: StripProps) {
   const intlLocale = locale === "tr" ? "tr-TR" : "en-US";
   const weekdayShort = new Intl.DateTimeFormat(intlLocale, { weekday: "short", timeZone: "UTC" });
   const countLabel = (count: number) =>
     `${count} ${count === 1 ? t.calendar.eventOne : t.calendar.eventMany}`;
 
+  const peak = Math.max(1, ...dates.map((date) => byDay.get(date)?.length ?? 0));
+  const primaryTag = zoneTag(locale).primary;
   function cell(date: string, index: number) {
     const events = byDay.get(date) ?? [];
     const count = events.length;
@@ -133,10 +150,10 @@ export function CalendarStrip({ view, dates, byDay, holidays, today, locale, t }
 
     /* Hafta sonu ve tatil kulvar çizmez: orada açıklama olmaması bir ölçü
        değil (gündemdeki karar). Tatil adıyla duruyor, hafta sonu boş. */
-    const lane = !weekend && !holiday ? <Lane events={events} order={index} /> : null;
+    const lane = view === "month" && count > 0 ? <Lane events={events} order={index} /> : null;
     const note = count ? (
       <>
-        <span className={styles.cellCount}>{countLabel(count)}</span>
+        <span className={styles.cellCount}>{count}<span> {count === 1 ? t.calendar.eventOne : t.calendar.eventMany}</span></span>
         {/* Yarım günün olayları varsa da erken kapanış söylenir (24 Kasım). */}
         {holidayLabel && !weekend && <span className={styles.cellNote}>{holidayLabel}</span>}
       </>
@@ -149,8 +166,19 @@ export function CalendarStrip({ view, dates, byDay, holidays, today, locale, t }
        gün dar bir sırt, olaylı gün kalan genişliği alıyor; genişleyen
        hücre o günün en çok üç olayını saatiyle ve önem şeridiyle yazıyor,
        fazlası "+N". Telefonda hücre ~40 piksel: liste gizli, kulvar var. */
-    const listed = view === "week" ? byImportance(events).slice(0, LIST_ROWS) : [];
-    const listExtra = view === "week" ? count - listed.length : 0;
+    // Haftada adlar alttaki olay satırında bir kez okunur. Saat ve
+    // başlıklar hücrenin ipucunda da kalır, hacim tüm kayıtları sayar.
+    const sorted = view === "week" ? byImportance(events) : [];
+    const tooltip = [holidayName, ...sorted.slice(0, LIST_ROWS).map((event) => {
+      const when = event.eventTimeEt ? `${timePair(event.eventDate, event.eventTimeEt, locale).primary} ${primaryTag} · ` : "";
+      return when + (locale === "tr" ? event.titleTr : event.titleEn);
+    })].filter(Boolean).join("\n");
+    const label = [formatEtDateLong(date, locale), isToday && t.calendar.today, holidayLabel, holidayName, countLabel(count),
+      ...(["high", "medium", "low"] as const).map((level) => {
+        const n = events.filter((event) => event.importance === level).length;
+        const name = level === "high" ? t.calendar.impactHigh : level === "medium" ? t.calendar.impactMedium : t.calendar.impactLow;
+        return n && `${name} ${n}`;
+      })].filter(Boolean).join(", ");
 
     const contents = (
       <>
@@ -165,20 +193,7 @@ export function CalendarStrip({ view, dates, byDay, holidays, today, locale, t }
           {showMonth ? <span>{month}</span> : <span className="sr-only">{month}</span>}
           {view === "month" && isToday && <span className="sr-only">{t.calendar.today}</span>}
         </span>
-        {listed.length > 0 && (
-          <span className={styles.cellList}>
-            {listed.map((event) => (
-              <span key={event.id} className={styles.cellItem} data-high={event.importance === "high" || undefined}>
-                <i aria-hidden className={`bar-fill ${styles.laneSlot}`} data-impact={event.importance} />
-                {event.eventTimeEt && (
-                  <span className={cn(styles.cellTime, "numeral")}>{timePair(event.eventDate, event.eventTimeEt, locale).primary}</span>
-                )}
-                <span className={styles.cellName}>{locale === "tr" ? event.titleTr : event.titleEn}</span>
-              </span>
-            ))}
-            {listExtra > 0 && <span className={styles.cellMore}>+{listExtra}</span>}
-          </span>
-        )}
+        {sorted.length > 0 && <WeekLoad events={sorted} peak={peak} order={index} />}
         {(lane || note) && (
           <span className={styles.cellFoot}>
             {lane}
@@ -195,10 +210,11 @@ export function CalendarStrip({ view, dates, byDay, holidays, today, locale, t }
       "data-today": isToday || undefined,
       "data-holiday": holiday ? (holiday.earlyCloseEt ? "early" : "closed") : undefined,
       "data-empty": count === 0 || undefined,
-      title: holidayName ?? undefined,
+      title: tooltip || undefined,
       /* Olaylı günün payı: bir olay 2, iki olay 3, üç ve üstü 4 birim
-         (yalnız hafta, ≥768; CSS `.strip`). */
-      style: count ? ({ "--w": Math.min(count, LIST_ROWS) + 1 } as CSSProperties) : undefined,
+         (yalnız hafta, ≥768; CSS `.strip`). Yeni ölçüde yalnız çubuğun
+         uzunluğu değişir, dolu hücreler eşit genişlikte kalır. */
+      "aria-label": count ? label : undefined,
     };
 
     return count ? (

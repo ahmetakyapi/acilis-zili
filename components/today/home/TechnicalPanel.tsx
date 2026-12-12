@@ -248,17 +248,19 @@ export function TechnicalPanelView({
             <Link href={technicalHref(item.symbol)} prefetch={false} className={styles.row}
               aria-label={[item.symbol, item.name, item.changed ?? label, change, item.status].filter(Boolean).join(" · ")}
               title={item.status ?? undefined}>
-              <LogoTile symbol={item.symbol} logoUrl={item.logoUrl} size="lg" />
+              <LogoTile symbol={item.symbol} logoUrl={item.logoUrl} size="md" />
               <span className={styles.identity}>
                 <b>{item.symbol}</b>
                 {item.name && <span>{item.name}</span>}
               </span>
-              <span className={cn("numeral", styles.change)} data-tone={tone}>{change}</span>
-              {(item.changed || note) && (
-                <span className={styles.signal} data-alert={item.alert || undefined}>
-                  {[item.changed, note].filter(Boolean).join(" · ")}
-                </span>
-              )}
+              <span className={styles.readings}>
+                <span className={cn("numeral", styles.change)} data-tone={tone}>{change}</span>
+                {(item.changed || note) && (
+                  <span className={styles.signal} data-alert={item.alert || undefined}>
+                    {[item.changed, note].filter(Boolean).join(" · ")}
+                  </span>
+                )}
+              </span>
             </Link>
           </li>
         );

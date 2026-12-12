@@ -1,39 +1,41 @@
-import { DataError, EmptyState } from "@/components/ui/primitives";
-import { getEventsBetweenResult } from "@/lib/data";
-import { addEtDays, etDateTimeToUtc, todayEt } from "@/lib/market-hours";
-import { displayZone, readerDayOffset, timePair, zoneDateKey, zoneTag } from "@/lib/session-clock";
-import { type Dictionary, type Locale } from "@/lib/i18n";
-import type { EconomicEventRow } from "@/lib/schema";
+import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
+import { LocaleLink as Link } from "@/components/layout/LocaleLink";
+import { DataError, EmptyState, LogoTile } from "@/components/ui/primitives";
+import { getEarningsBetweenResult, getEventsBetweenResult } from "@/lib/data";
+import { addEtDays, todayEt } from "@/lib/market-hours";
+import { readerDayOffset, timePair, zoneTag } from "@/lib/session-clock";
+import type { Dictionary, Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { weekAheadDays } from "./week-ahead";
 import styles from "./WeekAhead.module.css";
 
-/* Sağ kolonun yedek kapasitesi — gerekçe `WeekAheadList` içinde. */
-const WEEK_AHEAD_BASE = 3;
-const WEEK_AHEAD_MAX = 6;
-
-/**
- * Haftaya bakış — önümüzdeki 7 günün yüksek ve orta önemli olayları.
- */
 export async function WeekAhead({ locale, t }: { locale: Locale; t: Dictionary }) {
-  const today = todayEt();
-  const result = await getEventsBetweenResult(addEtDays(today, 1), addEtDays(today, 7));
-  /* Okunamayan hafta boş bir hafta değil — gerekçe EarningsToday'de. */
-  if (!result.ok) {
-    return <DataError className="py-6" message={t.data.failed} hint={t.today.calendarFailedHint} />;
-  }
-  const events = result.rows.filter((event) => event.importance !== "low");
-
-  if (events.length === 0) {
+  const now = new Date();
+  const today = todayEt(now);
+  const from = addEtDays(today, 1);
+  const to = addEtDays(today, 7);
+  // İki takvim aynı yedi ET gününü paralel, önbellekli okur. Birinin
+  // kesintisi ötekinin satırlarını veya takvim bağlantısını düşürmez.
+  const [events, earnings] = await Promise.all([
+    getEventsBetweenResult(from, to),
+    getEarningsBetweenResult(from, to),
+  ]);
+  const { days, missingEvents, missingReports } = weekAheadDays(events, earnings, locale);
+  if (!days.length) {
+    if (missingEvents || missingReports) {
+      return <DataError className="py-6" message={t.data.failed} hint={t.today.calendarFailedHint} />;
+    }
     return <EmptyState compact title={t.today.weekAheadEmpty} />;
   }
-
-  return <WeekAheadList events={events.slice(0, WEEK_AHEAD_MAX)} locale={locale} t={t} />;
+  return (
+    <>
+      <WeekAheadList days={days} now={now} locale={locale} t={t} />
+      {(missingEvents || missingReports) && (
+        <p className={styles.missing}>{missingEvents ? t.today.weekEventsMissing : t.today.weekReportsMissing}</p>
+      )}
+    </>
+  );
 }
-
-type WeekAheadEvent = Pick<
-  EconomicEventRow,
-  "id" | "eventDate" | "eventTimeEt" | "titleTr" | "titleEn" | "importance"
->;
 
 /**
  * HAFTANIN ZAMAN ÇİZELGESİ (8 Kasım, sahibinin isteği: "çok daha görsel,
@@ -74,93 +76,90 @@ type WeekAheadEvent = Pick<
  * 44 piksel ve tarihi iki KISA satıra bilerek bölüyor (gün adı, numara),
  * sorun böylece her genişlikte tek düzenle çözüldü — `order` takası kalktı.
  *
- * ÜÇ SATIR TABAN, ALTIYA KADAR YEDEK — sağ kolonun doldurma kapasitesi.
+ * İLK SÜRÜMDE ÜÇ SATIR TABAN, ALTIYA KADAR YEDEK — sağ kolonun doldurma kapasitesi.
  * Kapasite bir dönem YALNIZCA favoriler listesindeydi ve o liste giriş
  * yapmamış okuyucuda hiç yok: ölçüldü, 1024–1100 pikselde sağ kolon 114 ile
  * 244 piksel kısa kalıyordu ve açılacak tek bir satır bile bulunmuyordu.
  * Haftaya bakış her okuyucuda var ve zaten kırpılmış bir liste.
  */
-export function WeekAheadList({
-  events,
-  locale,
-  t,
-  now,
+// Artık bir gün tek yaprak. Tek ekonomik açıklama olsa bile bilançoları
+// olan öteki günler görünür. Dolgu yalnız aynı günün ek olaylarını açar.
+function WeekAheadList({
+  days, locale, t, now,
 }: {
-  events: readonly WeekAheadEvent[];
+  days: ReturnType<typeof weekAheadDays>["days"];
   locale: Locale;
   t: Dictionary;
-  /** Göreli günün ("Bugün", "Yarın") anı; varsayılan şimdi. */
-  now?: Date;
+  now: Date;
 }) {
   const tags = zoneTag(locale);
-  const zone = displayZone(locale);
   const tag = locale === "en" ? "en-US" : "tr-TR";
   const weekday = new Intl.DateTimeFormat(tag, { weekday: "short", timeZone: "UTC" });
   const full = new Intl.DateTimeFormat(tag, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
-  const at = now ?? new Date();
-  /* Kısaltmanın noktası karoda gürültü ("Sal." / "Kas."). */
-  const short = (format: Intl.DateTimeFormat, date: Date) => format.format(date).replace(/\.$/, "");
-
-  const rows = events.map((event) => ({
-    event,
-    /* Okuyucunun günü — saatli olayda ET anının o dilimdeki günü. */
-    day: event.eventTimeEt
-      ? zoneDateKey(etDateTimeToUtc(event.eventDate, event.eventTimeEt), zone)
-      : event.eventDate,
-  }));
+  const sevenDays = addEtDays(todayEt(now), 6);
 
   return (
     <ul className={styles.list}>
-      {rows.map(({ event, day }, index) => {
-        const times = event.eventTimeEt
-          ? timePair(event.eventDate, event.eventTimeEt, locale)
-          : null;
-        const continues = index > 0 && rows[index - 1]!.day === day;
+      {days.map(({ date: day, events, reports, preview }) => {
         const date = new Date(`${day}T12:00:00Z`);
-        const offset = readerDayOffset(event.eventDate, event.eventTimeEt, locale, at);
+        const offset = readerDayOffset(day, null, locale, now);
         const relative = offset === 0 ? t.calendar.today : offset === 1 ? t.calendar.tomorrow : null;
-        const high = event.importance === "high";
-        const level = `${t.calendar.impact}: ${high ? t.calendar.impactHigh : t.calendar.impactMedium}`;
+        const reportLabel = reports === 1 ? t.today.weekReport : t.today.weekReports.replace("{count}", String(reports));
+        const firstHigh = events.findIndex((event) => event.importance === "high");
+        const name = full.format(date);
+        // Hafta görünümü bugünden 6 gün sonrasına dek. Yedinci günün
+        // bağlantısı ay görünümüne gider ki hedef çapa gerçekten bulunsun.
+        const view = day > sevenDays ? "?aralik=ay" : "";
         return (
-          <li
-            key={event.id}
-            data-fill={index >= WEEK_AHEAD_BASE ? "" : undefined}
-            hidden={index >= WEEK_AHEAD_BASE}
-            suppressHydrationWarning
-            data-continues={continues || undefined}
-            data-high={high || undefined}
-            className={styles.row}
-          >
-            <span className={styles.day}>
-              <time dateTime={day} className={styles.tile} data-near={relative ? "" : undefined}>
-                <span aria-hidden className={styles.tileWeekday}>{relative ?? short(weekday, date)}</span>
-                <span aria-hidden className={cn("numeral", styles.tileNumber)}>{date.getUTCDate()}</span>
-                <span className="sr-only">{relative ? `${relative}, ${full.format(date)}` : full.format(date)}</span>
-              </time>
-            </span>
-            <span className={styles.time}>
-              {times ? (
-                <>
-                  <span className="numeral">{times.primary}</span>
-                  <span className={styles.zone}>{tags.primary}</span>
-                </>
-              ) : (
-                /* "–" DEĞİL, SÖZ (29 Kasım, Tur 9). Saat sütununda tek tire
-                   okuyucuya "veri eksik" diyordu; olayın saati eksik değil,
-                   henüz açıklanmamış (Fed konuşması, ilan saati belli
-                   olmayan veri). İki satırlık küçük künye: sütun en geniş
-                   saatin ("15:30 TR") eninde kalıyor, öteki satırların adı
-                   daralmıyor (ölçüm WeekAhead.module.css → `.noTime`). */
-                <span className={styles.noTime}>{t.today.weekNoTime}</span>
+          <li key={day} className={styles.row}>
+            <time dateTime={day} className={styles.tile} data-near={relative ? "" : undefined}>
+              <span aria-hidden className={styles.tileWeekday}>{relative ?? weekday.format(date).replace(/\.$/, "")}</span>
+              <span aria-hidden className={cn("numeral", styles.tileNumber)}>{date.getUTCDate()}</span>
+              <span className="sr-only">{relative ? `${relative}, ${name}` : name}</span>
+            </time>
+            <div className={styles.agenda}>
+              {events.map((event, index) => {
+                const times = event.eventTimeEt ? timePair(event.eventDate, event.eventTimeEt, locale) : null;
+                const high = event.importance === "high";
+                const level = `${t.calendar.impact}: ${high ? t.calendar.impactHigh : t.calendar.impactMedium}`;
+                // Yüksek etkili olayları ve her gün en az bir açıklamayı
+                // baştan göster. Saat sırasını yedek açıldığında da koru.
+                const extra = !high && (firstHigh >= 0 || index > 0);
+                const calendar = event.eventDate > sevenDays ? "?g=month" : "";
+                return (
+                  <div key={event.id} hidden={extra} data-fill={extra ? "" : undefined} suppressHydrationWarning>
+                    <Link href={`/takvim${calendar}#gun-${event.eventDate}`} prefetch={false}
+                      className={styles.event} data-high={high || undefined}>
+                      <span className={styles.time}>
+                        {times ? (
+                          <>
+                            <span className="numeral">{times.primary}</span>
+                            <span className={styles.zone}>{tags.primary}</span>
+                          </>
+                        ) : <span className={styles.noTime}>{t.today.weekNoTime}</span>}
+                      </span>
+                      <span className={styles.title}>{locale === "tr" ? event.titleTr : event.titleEn}</span>
+                      <span className={styles.impact} data-level={high ? "high" : "medium"} title={level}>
+                        <i aria-hidden /><i aria-hidden /><i aria-hidden />
+                        <span className="sr-only">{level}</span>
+                      </span>
+                    </Link>
+                  </div>
+                );
+              })}
+              {reports > 0 && (
+                <Link href={`/bilancolar${view}#earnings-day-${day}`} prefetch={false} className={styles.reports}
+                  aria-label={`${name} · ${reportLabel} · ${preview.map(({ symbol }) => symbol).join(", ")}`}>
+                  <span className={styles.logos} aria-hidden>
+                    {preview.map(({ symbol, logo }) => (
+                      <span title={symbol} key={symbol}><LogoTile symbol={symbol} logoUrl={logo} size="md" /></span>
+                    ))}
+                  </span>
+                  <span className={styles.count}>{reportLabel}</span>
+                  <ArrowRight size={15} weight="bold" aria-hidden />
+                </Link>
               )}
-            </span>
-            <span className={styles.title}>{locale === "tr" ? event.titleTr : event.titleEn}</span>
-            <span className={styles.impact} data-level={high ? "high" : "medium"} title={level}>
-              <i aria-hidden />
-              <i aria-hidden />
-              <i aria-hidden />
-              <span className="sr-only">{level}</span>
-            </span>
+            </div>
           </li>
         );
       })}

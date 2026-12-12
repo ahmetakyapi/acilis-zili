@@ -26,8 +26,8 @@
 
 /* Kap çerçevede: `@container` kuralı kabın KENDİSİNE değil çocuklarına
    uygulanır (ilk denemede düzen 1440'ta yığılı kaldı, ölçüldü). */
-.frame { container-type:inline-size; margin-top:16px; min-width:0; }
-.spot { display:grid; gap:12px; min-width:0; }
+.frame { container-type:inline-size; margin-top:8px; min-width:0; }
+.spot { display:grid; gap:8px; min-width:0; }
 .feature { display:grid; min-width:0; grid-template-columns:minmax(0,1fr); grid-template-areas:"when" "who" "facts"; gap:14px; padding:16px; border-radius:var(--radius-panel); background:var(--surface-sunken); color:var(--text-body); }
 
 /* ---- Zaman: künye + kalan süre (panelin en büyük puntosu) ---- */
@@ -130,6 +130,7 @@
    boşluk esnetilmez, ölçü sütunu doldurur. */
 @container (min-width:760px) {
   .spot[data-others="0"] .feature { grid-template-columns:auto minmax(0,.85fr) minmax(0,1.5fr); grid-template-areas:"when who facts"; column-gap:28px; align-items:stretch; }
+  .spot[data-others="0"] .feature[data-no-facts]:not([data-multi]) { grid-template-columns:auto minmax(0,1fr); grid-template-areas:"when who"; }
   .spot[data-others="0"] .who, .spot[data-others="0"] .facts { padding-top:0; padding-left:28px; border-top:0; border-left:1px solid var(--line); justify-content:center; }
   .spot[data-others="0"] .when { justify-content:center; min-width:150px; }
 }

@@ -43,10 +43,13 @@ export function Countdown({
   unitsShort,
   label,
   className,
+  expandedUnits = false,
   ring = false,
 }: {
   /** Sayaç sıfırlandığında yanında zil çalsın mı — yalnızca kahramanda. */
   ring?: boolean;
+  /** Ana sayfada birimi rakamın altında tam adıyla göster. */
+  expandedUnits?: boolean;
   targetIso: string;
   initialNowMs: number;
   /** Ekran okuyucunun duyduğu tam ad: "Saat". */
@@ -135,6 +138,7 @@ export function Countdown({
       aria-live="off"
       data-days={values[0] > 0}
       data-phase={phase}
+      data-expanded={expandedUnits || undefined}
       className={[styles.countdown, className].filter(Boolean).join(" ")}
     >
       {values.map((value, index) => index === 0 && value === 0 ? null : (
@@ -147,7 +151,7 @@ export function Countdown({
                 <RollingDigit key={place} digit={digit} />
               ))}
           </span>
-          <span className={styles.suffix} aria-hidden="true">{shorts[index]}</span>
+          <span className={styles.suffix} aria-hidden="true">{expandedUnits ? names[index] : shorts[index]}</span>
           <span className="sr-only">{names[index]}</span>
         </span>
       ))}

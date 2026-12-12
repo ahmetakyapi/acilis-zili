@@ -1,0 +1,35 @@
+.rows { container: flow-rows / inline-size; display:grid; min-width:0; list-style:none; margin:0; padding:0; }
+.rows li + li { border-top:1px solid var(--line-soft); }
+.row {
+  display:grid; width:100%; min-width:0; align-items:center;
+  grid-template-columns:auto minmax(0,1fr) auto auto auto;
+  grid-template-areas:"logo identity metric time arrow"; gap:6px 16px;
+  min-height:56px; padding:10px 0; border-radius:var(--radius-sm); cursor:pointer;
+  text-align:left; font-size:var(--text-small); line-height:1.35; color:var(--text-muted);
+}
+.mark { grid-area:logo; display:flex; align-items:center; justify-content:center; min-width:36px; min-height:36px; color:var(--primary-ink); }
+.mark > svg { box-sizing:content-box; padding:8px; background:var(--primary-tint); border-radius:11px; }
+.mark > :not(:first-child) { margin-left:-10px; outline:2px solid var(--premium-surface); }
+.identity, .metric, .time { display:grid; gap:3px; min-width:0; overflow-wrap:anywhere; }
+.identity { grid-area:identity; }
+.identity strong { font-size:16px; font-weight:650; line-height:1.25; color:var(--text-strong); transition:color 180ms; }
+.metric { grid-area:metric; text-align:right; }
+.time { grid-area:time; min-width:126px; text-align:right; }
+.time b, .metric b { font-size:15px; color:var(--text-strong); font-weight:650; }
+.row > svg { grid-area:arrow; color:var(--primary-ink); }
+.row[aria-expanded=true] > svg { transform:rotate(180deg); }
+.row:is(:hover,:focus-visible,[aria-expanded=true]) .identity strong { color:var(--primary-ink); }
+@container flow-rows (max-width:650px) {
+  .row { grid-template-columns:auto minmax(0,1fr) auto auto; grid-template-areas:"logo identity time arrow"; column-gap:10px; }
+  .metric { display:none; }
+  .time { min-width:0; max-width:124px; }
+}
+@container flow-rows (max-width:445px) {
+  .row { grid-template-columns:auto minmax(0,1fr) auto; grid-template-areas:"logo identity arrow" "time time time"; row-gap:8px; }
+  .time { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px; max-width:none; text-align:left; }
+  .time > * { white-space:nowrap; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .row > svg { transition:transform var(--mark) var(--ease-brand); }
+  .row:not([aria-expanded]):hover > svg { transform:translateX(3px); }
+}

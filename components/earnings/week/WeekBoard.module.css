@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Haftalık Bilanço Takvimi — takvim duvarı, kahraman nabzı, görseller.
+   Haftalık Bilanço Takvimi — paylaşım duvarı ve görseller.
 
    Derinlik gölgeyle değil TON FARKIYLA: gün sütunu `--surface-sunken`,
    üstüne gelinen satır `--premium-surface`, bugün `--primary-tint`.
@@ -658,63 +658,6 @@
   }
 }
 
-/* ---- Hafta seçimi ---- */
-.strip {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 1rem;
-}
-
-.range {
-  color: var(--text-strong);
-  font-size: clamp(1.15rem, 2.4vw, 1.5rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.stripActions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.navLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  min-height: 44px;
-  padding-inline: 0.85rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface-solid);
-  color: var(--text-body);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  transition:
-    border-color var(--default-transition-duration) var(--ease-brand),
-    color var(--default-transition-duration) var(--ease-brand);
-}
-
-.navLink:hover {
-  border-color: var(--primary-faint);
-  color: var(--primary-ink);
-}
-
-.navLink > svg {
-  transition: transform 0.25s var(--ease-brand);
-}
-
-.navLink:hover > svg:first-child:not(:last-child) {
-  transform: translateX(-2px);
-}
-
-.navLink:hover > svg:last-child:not(:first-child) {
-  transform: translateX(2px);
-}
-
 /* Haftalık gövdenin yedeği bir ekran boyu (gerekçe hafta/page.tsx). */
 .bodyFallback { min-height: 100vh; }
 
@@ -724,7 +667,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
-  margin-top: 1.1rem;
+  margin-top: 0;
 }
 /* Masaüstünde kimliğin 36 + 8 px'ini iki sütun aralığından (2×10)
    ve indirme bağlantılarının dört yanından (4×6) karşıla. Açıklamanın
@@ -746,235 +689,6 @@
     min-height: 44px;
     margin-block: 0;
   }
-}
-
-/* ---- Nabız paneli (25 Ekim) ----
-   Nabız kapaktan hafta şeridinin altına, kendi paneline indi (gerekçe
-   sayfada). Telefonda kapaktaki düzen aynen; 768 ve üstünde panel tam
-   genişlik olduğu için beş sütunu 1200 piksele yaymak yerine başlık ve
-   lejant solda üst üste, sütunlar sağda. */
-.pulsePanel {
-  padding: 1rem;
-}
-
-@media (min-width: 768px) {
-  .pulsePanel {
-    padding: 1.25rem;
-  }
-
-  .pulsePanel .pulse {
-    display: grid;
-    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-    gap: 0.9rem 2.5rem;
-  }
-
-  .pulsePanel .pulseTop {
-    grid-column: 1;
-    grid-row: 1;
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .pulsePanel .pulseBars {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-  }
-
-  .pulsePanel .pulseLegend {
-    grid-column: 1;
-    grid-row: 2;
-    flex-direction: column;
-    align-self: end;
-  }
-}
-
-/* ---- Nabız ---- */
-.pulse {
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-  min-width: 0;
-}
-
-.pulseTop {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
-/* Başlığın tonu ve puntosu PanelHeader'ın sınıflarından (WeekBoard.tsx). */
-.pulseTitle {
-  min-width: 0;
-}
-
-.pulseTotal {
-  display: flex;
-  align-items: baseline;
-  gap: 0.4rem;
-  color: var(--text-muted);
-  font-size: var(--text-small);
-  font-weight: 600;
-}
-
-.pulseNumber {
-  color: var(--text-strong);
-  font-size: clamp(2.2rem, 4vw, 2.9rem);
-  font-weight: 600;
-  letter-spacing: -0.05em;
-}
-
-.pulseBars {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 0.6rem;
-}
-
-.pulseDay {
-  position: relative;
-  display: grid;
-  grid-template-rows: 1.2rem 7.5rem auto;
-  gap: 0.35rem;
-  min-width: 0;
-  text-align: center;
-}
-
-.pulseCount {
-  align-self: end;
-  color: var(--text-body);
-  font-size: var(--text-small);
-  font-weight: 600;
-}
-
-.pulseDay[data-peak] .pulseCount {
-  color: var(--primary-ink);
-  font-weight: 700;
-}
-
-/* İNCE SÜTUN (31 Ekim, görsel denetim): sütunlar günün tüm genişliğini
-   dolu lacivert bloklarla kaplıyordu; CLAUDE.md'nin "grafik dili ince"
-   kuralına (kulvar üstünde ince şerit) aykırıydı. Artık ortada 16 px'lik
-   bir kulvar, yığın onun içinde; sayı ve gün adı aynı hizada. */
-.pulseColumn {
-  display: flex;
-  align-items: flex-end;
-  justify-self: center;
-  width: 16px;
-  border-radius: 999px;
-  background: var(--line-soft);
-}
-
-.pulseStack {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  width: 100%;
-  height: calc(var(--h) * 100%);
-  overflow: hidden;
-  border-radius: 999px;
-  transform-origin: center bottom;
-}
-
-.segPre,
-.segPost,
-.segOther {
-  flex-basis: 0;
-  min-height: 3px;
-}
-
-.segPre {
-  background: var(--share-3);
-}
-
-.segPost {
-  background: var(--share-1);
-}
-
-.segOther,
-.keyOther {
-  background: var(--share-rest);
-}
-
-.pulseLabel {
-  color: var(--text-muted);
-  font-size: var(--text-tiny);
-  font-weight: 600;
-}
-
-/* Gün adını ve sütunu tek, büyük bağlantı alanı olarak kullan. */
-.pulseLabel a { color: var(--primary-ink); }
-.pulseLabel a::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: var(--radius-md);
-}
-.pulseLabel a:focus-visible::after { outline: 2px solid var(--line-focus); }
-.pulseDay:has(a:is(:hover, :focus-visible)) .pulseColumn {
-  outline: 2px solid var(--primary);
-  outline-offset: 3px;
-}
-
-.pulseDay[data-peak] .pulseLabel {
-  color: var(--text-strong);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  @keyframes week-grow-y {
-    from {
-      transform: scaleY(0);
-    }
-  }
-
-  .pulseStack {
-    animation: week-grow-y var(--draw) var(--ease-brand) both;
-    animation-delay: calc(var(--i, 0) * var(--step));
-  }
-}
-
-.pulseLegend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.4rem;
-  padding-top: 0.8rem;
-  border-top: 1px solid var(--line-soft);
-}
-
-.pulseLegend > div {
-  display: flex;
-  align-items: baseline;
-  gap: 0.45rem;
-}
-
-.pulseLegend dt {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  color: var(--text-muted);
-  font-size: var(--text-tiny);
-}
-
-.pulseLegend dd {
-  color: var(--text-strong);
-  font-size: var(--text-small);
-  font-weight: 700;
-}
-
-.keyPre,
-.keyOther,
-.keyPost {
-  width: 0.6rem;
-  height: 0.6rem;
-  border-radius: 3px;
-}
-
-.keyPre {
-  background: var(--share-3);
-}
-
-.keyPost {
-  background: var(--share-1);
 }
 
 /* ---- Görseller ----
@@ -1078,16 +792,11 @@
    komşu dosyaların kalıbı (EarningsCalendar, AnalysisExperience). Renk
    geçişleri kalıyor — hareket değil. */
 @media (prefers-reduced-motion: reduce) {
-  .tile,
-  .navLink > svg {
+  .tile {
     transition: none;
   }
 
   .tile:active {
-    transform: none;
-  }
-
-  .navLink:hover > svg {
     transform: none;
   }
 }

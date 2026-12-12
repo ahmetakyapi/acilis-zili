@@ -18,6 +18,14 @@
    ========================================================================== */
 
 .page { display:flex; flex-direction:column; gap:var(--page-section-gap); }
+/* Piyasa günü, filtreler ve sıradaki açıklama ilk ekranda birlikte.
+   Temettü kapağının kendi görsel yüksekliği ve yazı ölçeği korunur. */
+.economic { gap:14px; }
+.economic .hero:global(.page-frame):global(.page-frame) { --heading-page:clamp(26px, 3vw, 34px); gap:10px 18px; padding-block:12px; }
+.economic .heroMain, .economic .heroSide { gap:8px; }
+.economic .hero h1 { max-width:none; }
+.economic .keyHead h2 { font-size:16px; line-height:1.25; }
+.economic .board { gap:14px; }
 
 /* --- Kapak ---------------------------------------------------------------- */
 .hero { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,440px); gap:32px; }
@@ -141,8 +149,8 @@
    arası 12 piksel; künye ile ana satır arası aynı ritim. Sayı mavi DEĞİL
    (veri rengi kuralı): geri sayım ve değerler `--text-strong`, mavi
    yalnızca tarih karosunda — karo bir bağlantının parçası. */
-.next { display:flex; flex-direction:column; gap:12px; padding:16px 18px; border:1px solid var(--primary-faint); border-radius:var(--radius-panel); background:var(--primary-tint); color:inherit; text-decoration:none; transition-property:background-color,border-color; }
-.nextTop { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.next { display:flex; flex-direction:column; gap:8px; padding:12px 14px; border:1px solid var(--primary-faint); border-radius:var(--radius-panel); background:var(--primary-tint); color:inherit; text-decoration:none; transition-property:background-color,border-color; }
+.nextTop { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 8px; }
 .nextMain { display:grid; grid-template-columns:60px minmax(0,1fr); align-items:center; gap:16px; }
 .nextBadge { display:flex; flex-direction:column; align-items:center; gap:4px; padding-right:16px; border-right:1px solid var(--primary-faint); color:var(--primary-ink); }
 .nextBadge strong { font-size:36px; font-weight:600; letter-spacing:-.04em; line-height:1; }
@@ -155,7 +163,7 @@
 /* Kartın zemini zaten `--primary-tint`; "Bugün" hapı aynı tonda kaybolurdu. */
 .nextPill[data-today] { background:var(--primary-wash); color:var(--primary-ink); }
 .nextWhy { font-size:13px; line-height:1.6; color:var(--text-soft); }
-.nextFoot { display:flex; flex-wrap:wrap; align-items:flex-end; gap:10px 28px; padding-top:12px; border-top:1px solid var(--primary-faint); }
+.nextFoot { display:flex; flex-wrap:wrap; align-items:flex-end; gap:8px 20px; padding-top:8px; border-top:1px solid var(--primary-faint); }
 .nextCount, .nextValue { display:flex; min-width:0; flex-direction:column; gap:5px; }
 .nextFootLabel { font-size:13px; font-weight:600; line-height:14px; color:var(--text-muted); white-space:nowrap; }
 .nextValue strong { font-size:16px; font-weight:700; line-height:22px; color:var(--text-strong); }
@@ -191,7 +199,7 @@
    Tailwind yardımcısı `utilities` katmanında — özgüllük yarışı yok. */
 .calendar { overflow:clip; }
 
-.panelHead { border-bottom:1px solid var(--line-soft); }
+.panelHead { border-bottom:1px solid var(--line-soft); padding-block:7px; }
 /* Aralık başlığı panelin adı: 14 piksellik panel başlığı altındaki 15
    piksellik gün başlıklarından küçük kalıyordu, hiyerarşi ters okunuyordu. */
 .panelHead h2 { font-size:17px; letter-spacing:-.02em; }
@@ -213,7 +221,7 @@
 /* --- Şerit (hafta) --------------------------------------------------------- */
 /* İş günü 2 birim, hafta sonu 1 birim: hafta sonu açıklama taşımıyor.
    320'de iş günü ~40, hafta sonu ~20 piksel — gizli kaydırma yok. */
-.strip { display:flex; gap:6px; padding:14px 20px; border-bottom:1px solid var(--line-soft); }
+.strip { display:flex; gap:6px; padding:10px var(--page-frame-inset); border-bottom:1px solid var(--line-soft); }
 .cell { position:relative; display:flex; flex:2 1 0; min-width:0; min-height:84px; flex-direction:column; gap:6px; padding:10px 12px; border:1px solid var(--line-soft); border-radius:var(--radius-lg); color:inherit; text-decoration:none; transition-property:border-color,background-color; }
 a.cell { border-color:var(--line); background:var(--surface); }
 .cell[data-weekend] { flex:1 1 0; border-color:transparent; padding-inline:8px; }
@@ -264,10 +272,26 @@ a.cell { border-color:var(--line); background:var(--surface); }
      yarım gün tonlu, olaylıysa sayının altında "Erken Kapanış". */
   .strip:not(.month) .cell[data-empty][data-holiday] { flex-basis:104px; }
   .strip:not(.month) .cell[data-empty][data-holiday] .cellNote { white-space:normal; text-wrap:balance; }
-  .strip:not(.month) .cell:not([data-empty]) { flex:var(--w, 2) 1 0; }
-  /* Olay adları her satırda önem şeridini taşıyor; ayrı kulvar tekrar. */
-  .strip:not(.month) .cell:not([data-empty]) .lane { display:none; }
+  /* Olaylar başlık yerine uzunlukla karşılaştırılıyor. Dolu günler aynı
+     genişliği alır, boş günler yine yalnızca tarihleri kadar yer tutar. */
+  .strip:not(.month) .cell { min-height:60px; padding-block:8px; gap:5px; }
+  .strip:not(.month) .cell:not([data-empty]) {
+    flex:1 1 0; display:grid; grid-template-columns:auto minmax(0,1fr) auto;
+    grid-template-areas:"number name count" "level level level"; align-items:center;
+    gap:8px 6px; padding-inline:10px; container: week-date / inline-size;
+  }
+  .strip:not(.month) .cell:not([data-empty]) .cellNum { grid-area:number; }
+  .strip:not(.month) .cell:not([data-empty]) .cellNum strong { font-size:20px; }
+  .strip:not(.month) .cell:not([data-empty]) .cellTop { grid-area:name; justify-content:flex-start; gap:8px; }
+  .strip:not(.month) .cell:not([data-empty]) .cellFoot { display:contents; }
+  .strip:not(.month) .cell:not([data-empty]) .cellCount { grid-area:count; font-weight:600; }
+  .strip:not(.month) .cell:not([data-empty]) .cellNote { grid-column:1 / -1; white-space:normal; }
+  .strip:not(.month) .cell[data-empty] { justify-content:center; }
+  @container week-date (max-width:175px) { .cellToday { display:none; } }
+  @container week-date (max-width:120px) { .cellCount > span { display:none; } }
 }
+.weekLoad { display:flex; grid-area:level; height:5px; border-radius:999px; overflow:hidden; }
+.weekLoad .laneSlot { flex-basis:0; min-width:0; border-radius:0; animation-delay:calc(var(--i,0) * var(--step)); }
 /* Seçili gün (DayPicker): kutu mavi çerçeve ve ton alıyor. */
 a.cell[aria-current="true"] { border-color:var(--primary); background:var(--primary-tint); box-shadow:inset 0 0 0 1px var(--primary); }
 a.cell[aria-current="true"] .cellNum strong { color:var(--primary-ink); }
@@ -316,29 +340,16 @@ a.cell[aria-current="true"] .cellNum strong { color:var(--primary-ink); }
 .lane .laneSlot:nth-child(4) { --s:3; }
 /* Günün olayları (yalnız hafta, ≥768): satır başına önem şeridi + saat +
    tek satır ad; ad sığmazsa üç nokta (tam ad hemen alttaki gündemde). */
-.cellList { display:flex; min-width:0; flex-direction:column; gap:4px; }
-.cellItem { display:grid; grid-template-columns:14px auto minmax(0,1fr); align-items:center; gap:8px; font-size:14px; line-height:18px; color:var(--text-body); }
-.cellItem .laneSlot { width:14px; }
 /* Önem şeridi soldan çiziliyor: masaüstünde ayrı kulvar yok (yukarıda),
    şeridin çizimi bu imlerde (globals `.bar-fill` sınıfı, 700 ms = `--draw`);
    gün içi sıra `--step` (üç satır 80 ms). Şerit `data-draw` taşıyor. */
-.cellItem:nth-child(2) .laneSlot { animation-delay:var(--step); }
-.cellItem:nth-child(3) .laneSlot { animation-delay:calc(var(--step) * 2); }
-.cellTime { font-size:13px; font-weight:600; color:var(--text-soft); }
-.cellName { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.cellItem[data-high] .cellName { font-weight:600; color:var(--text-strong); }
-.cellMore { padding-left:22px; font-size:13px; font-weight:600; line-height:16px; color:var(--text-muted); }
 /* DAR HÜCRE (768'de beş olaylı günde hücre ~95 piksel, ölçüldü: ad
    "Eki…", "S" diye kesiliyordu). Hücre kendi enini soruyor: 190 pikselin
    altında saat düşer, ad iki satıra kırılır (eski "günün öne çıkanı"
    ölçüsü). Saat hemen alttaki gündemde. */
-.strip:not(.month) .cell:not([data-empty]) { container-type:inline-size; }
-@container (max-width:190px) {
-  .cellItem { grid-template-columns:14px minmax(0,1fr); align-items:start; font-size:13px; line-height:16px; }
-  .cellItem .laneSlot { margin-top:6px; }
-  .cellTime { display:none; }
-  .cellName { display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2; white-space:normal; }
-}
+
+/* Ad ve saat artık hücrenin ipucunda. Doluluk çubukları haftada her
+   kayıt için aynı ölçeği kullanır, dar ekranda yalnız künye kısalır. */
 
 /* --- Şerit (ay) ------------------------------------------------------------ */
 /* Pazartesi başlayan yedi sütun, hafta sonu dar. Başlık satırı ızgaranın
@@ -381,7 +392,7 @@ a.cell[aria-current="true"] .cellNum strong { color:var(--primary-ink); }
 /* Yapışkan başlık OPAK zemin ister: `--surface-solid` koyu temada %8,5
    beyaz ve altından geçen satırlar görünürdü; `--premium-surface` iki
    temada da tam opak. */
-.groupHead { position:sticky; top:var(--app-bar-h); z-index:2; display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; min-height:48px; padding:10px 20px; border-bottom:1px solid var(--line-soft); background:var(--premium-surface); }
+.groupHead { position:sticky; top:var(--app-bar-h); z-index:2; display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; min-height:40px; padding:7px var(--page-frame-inset); border-bottom:1px solid var(--line-soft); background:var(--premium-surface); }
 .group[data-today] .groupHead { background:linear-gradient(var(--primary-tint),var(--primary-tint)),var(--premium-surface); }
 .group:target .groupHead { box-shadow:inset 3px 0 var(--primary); }
 .groupHead h3 { font-size:15px; font-weight:700; line-height:1.3; letter-spacing:-.02em; color:var(--text-strong); }
@@ -393,12 +404,18 @@ a.cell[aria-current="true"] .cellNum strong { color:var(--primary-ink); }
 .groupCount strong { font-weight:600; color:var(--text-strong); }
 
 .events > li + li { border-top:1px solid var(--line-soft); }
-.event { display:grid; grid-template-columns:76px minmax(0,1fr); align-items:start; gap:16px; padding:16px 20px; }
+.event { display:grid; grid-template-columns:92px minmax(0,1fr); align-items:center; gap:10px 14px; padding:12px var(--page-frame-inset); }
 /* Değer sütunu 264 → 300 (6 Kasım): üç sayının altına sapma çizgisi ve
    künye ("▲ Beklentinin 110 Bin Üstünde") geldi; künye 13 puntoda ~205
    piksel, çizginin iki uç adı ve orta künyesi 300'de rahat ayrışıyor.
    Önem sütunu (20 + 14 aralık) kalktı, başlık sütunu net 2 piksel kazandı. */
-.agenda[data-values] .event { grid-template-columns:76px minmax(0,1fr) 300px; }
+.agenda[data-values] .event[data-measures] { grid-template-columns:92px minmax(0,1fr) 300px; }
+.time small { font-size:12px; font-weight:600; }
+.time > .timeUnknown { overflow-wrap:anywhere; }
+.event[data-measures="1"] .valueSlots { grid-template-columns:minmax(0,1fr); }
+.event[data-measures="2"] .valueSlots { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.event .value[data-empty] { display:none; }
+.event .value > span:last-child { overflow-wrap:anywhere; }
 .time { display:flex; min-height:52px; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:8px 4px; border-radius:var(--radius-lg); background:var(--surface-elevated); text-align:center; }
 .time[data-high] { background:var(--primary-wash); }
 .time > span:first-child { font-size:18px; font-weight:700; line-height:1.1; color:var(--text-strong); }
@@ -426,8 +443,13 @@ a.cell[aria-current="true"] .cellNum strong { color:var(--primary-ink); }
 .impactBars { display:inline-flex; }
 .impactTag[data-impact="high"] { background:var(--surface-sunken); box-shadow:none; color:var(--text-strong); }
 .impactTag[data-impact="low"] { color:var(--text-muted); }
-.explainer { max-width:68ch; margin-top:4px; font-size:13px; line-height:1.6; color:var(--text-muted); }
-.statusLine { display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; margin-top:8px; }
+.explainer { max-width:74ch; margin-top:2px; font-size:13px; line-height:1.45; color:var(--text-muted); }
+.statusLine { display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; margin-top:5px; }
+.statusLine:has(> .status:only-child[data-scheduled]) { display:none; }
+.statusLine:has(> .addCal) .status[data-scheduled] { display:none; }
+.quiet[data-picker][hidden] { display:none; }
+.quiet[data-picker] .quietAction { min-height:44px; }
+.quiet[data-picker] { padding-block:0; }
 .status { display:inline-flex; align-items:center; gap:6px; font-size:13px; line-height:16px; color:var(--text-muted); }
 .status::before { content:""; width:5px; height:5px; border-radius:50%; background:currentColor; }
 .status[data-published] { color:var(--primary-ink); }
@@ -465,7 +487,7 @@ a.cell[aria-current="true"] .cellNum strong { color:var(--primary-ink); }
 .verdictGlyph { font-size:max(.78em, 12px); }
 
 /* Sessiz satır: ardışık boş iş günleri tek satır, 44 piksel. */
-.quiet { display:flex; min-height:44px; flex-wrap:wrap; align-items:center; gap:4px 6px; margin:0; padding:12px 20px; font-size:13px; line-height:1.5; color:var(--text-muted); }
+.quiet { display:flex; min-height:38px; flex-wrap:wrap; align-items:center; gap:4px 6px; margin:0; padding:8px var(--page-frame-inset); font-size:13px; line-height:1.5; color:var(--text-muted); }
 .quiet[data-holiday] { background:var(--surface-sunken); }
 .holidayTag { font-weight:600; color:var(--text-soft); }
 .quietAction { margin-left:auto; font-size:13px; font-weight:600; color:var(--primary-ink); text-decoration:none; }
@@ -475,7 +497,8 @@ a.cell[aria-current="true"] .cellNum strong { color:var(--primary-ink); }
    ekran düzeni 6). Kapakta dördüncü satır olarak duruyordu; saatin hangi
    dilimde olduğu zaten her saat karosunun alt satırında yazıyor. */
 .foot { display:flex; flex-direction:column; gap:6px; margin:0; padding:14px 20px; border-top:1px solid var(--line-soft); font-size:13px; line-height:1.5; color:var(--text-muted); }
-.foot > p { margin:0; max-width:80ch; }
+.foot > p { margin:0; }
+.legendTimes { font-weight:400; color:var(--text-muted); }
 /* Lejant: kulvarla aynı 5 piksellik şerit, önem adıyla. */
 .legend { display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; font-weight:600; color:var(--text-soft); }
 .legendItem { display:inline-flex; align-items:center; gap:7px; }
@@ -534,9 +557,9 @@ a.cell[aria-current="true"] .cellNum strong { color:var(--primary-ink); }
   .agenda:not([data-values]) .events > li:last-child:nth-child(odd) { grid-column:1 / -1; }
   /* Yalnız eylem taşıyan satırda (durum + "Takvime Ekle" ya da Fed
      olasılığı): tek başına "Planlandı" sağ uçta asılı bir künye olurdu. */
-  .agenda:not([data-values]) .events > li:only-child .body:has(> .statusLine > :nth-child(2)) { display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:32px; align-items:start; }
-  .agenda:not([data-values]) .events > li:only-child .body:has(> .statusLine > :nth-child(2)) > :not(.statusLine) { grid-column:1; }
-  .agenda:not([data-values]) .events > li:only-child .body:has(> .statusLine > :nth-child(2)) > .statusLine { grid-column:2; grid-row:1 / span 2; justify-content:flex-end; margin-top:0; min-height:21px; }
+  .event .body:has(> .statusLine > :nth-child(2)) { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,142px); column-gap:16px; align-items:start; }
+  .event .body:has(> .statusLine > :nth-child(2)) > :not(.statusLine) { grid-column:1; }
+  .event .body:has(> .statusLine > :nth-child(2)) > .statusLine { grid-column:2; grid-row:1 / span 2; justify-content:flex-end; margin-top:0; min-height:21px; }
 }
 
 .page :is(a,button):focus-visible { outline:2px solid var(--line-focus); outline-offset:3px; }
@@ -591,18 +614,18 @@ a.cell[aria-current="true"] .cellNum strong { color:var(--primary-ink); }
   .panelHead > div { display:contents; }
   .headSeg { display:inline-flex; order:1; margin-left:auto; }
   .panelHead .chips { order:2; flex-basis:100%; }
-  .next { gap:10px; padding:14px; }
+  .next { gap:8px; padding:11px 12px; }
   .nextMain { grid-template-columns:52px minmax(0,1fr); gap:14px; }
   .nextBadge { padding-right:14px; }
   .nextBadge strong { font-size:30px; }
   .nextTitle { font-size:16px; }
-  .nextFoot { padding-top:10px; }
+  .nextFoot { padding-top:8px; gap:8px 16px; }
   .countPart strong { font-size:20px; }
   /* Geri sayım kendi satırında, değerler altında yan yana: 390'da üçü bir
      satıra sığmıyordu; "Beklenti" geri sayımın yanında, "Önceki" tek
      başına üçüncü satırda kalıyordu (ölçüldü). Kart yine 293 piksel, ama
      iki değer aynı hatta. */
-  .nextCount { flex-basis:100%; }
+  .nextCount:has(~ .nextValue ~ .nextValue) { flex-basis:100%; }
 
   .panelHead h2 { font-size:16px; }
   .chip { min-height:44px; padding:0 10px; }
@@ -620,7 +643,11 @@ a.cell[aria-current="true"] .cellNum strong { color:var(--primary-ink); }
   .cellNum strong { font-size:20px; }
   .cell[data-weekend] .cellNum strong { font-size:15px; }
   .cellFoot { justify-content:center; }
-  .cellCount, .cellNote, .cellList { display:none; }
+  .cellCount, .cellNote { display:none; }
+  .strip:not(.month) .cellFoot { display:none; }
+  .weekLoad { align-self:flex-start; margin-top:2px; }
+  .month .lane { max-width:100%; flex-wrap:wrap; justify-content:center; }
+  .month .laneMore { font-size:12px; margin-left:0; }
   .lane { max-width:none; }
   /* 390'da iş günü hücresi ~42 piksel: dört parça 4×8 + 3×2 = 38. */
   .lane .laneSlot { width:8px; }
@@ -632,7 +659,7 @@ a.cell[aria-current="true"] .cellNum strong { color:var(--primary-ink); }
      gün düz sütun, olay olduğunu altındaki önem noktaları söylüyor, bugün
      mavi rakam ve üst çizgi, seçili gün tek bir mavi ton. Hafta sonu dar
      ve soluk (iş günü 2 / hafta sonu 1 birim kararı yerinde). */
-  .strip:not(.month) { gap:2px; padding:10px 12px; }
+  .strip:not(.month) { gap:2px; padding:6px 10px; }
   .strip:not(.month) .cell, .strip:not(.month) a.cell { min-height:60px; border-color:transparent; border-radius:12px; background:none; box-shadow:none; }
   .strip:not(.month) a.cell[aria-current="true"] { background:var(--primary-tint); box-shadow:none; }
   .strip:not(.month) .cell[data-weekend] .cellTop, .strip:not(.month) .cell[data-weekend] .cellNum strong { color:var(--text-soft); }
@@ -652,7 +679,14 @@ a.cell[aria-current="true"] .cellNum strong { color:var(--primary-ink); }
      hiç yer tutmuyor. Yüksek etkinin sol hattı ve noktaları yerinde. */
   /* Geçmiş açıklamanın sonucu henüz gelmediyse bu da bilgidir. */
   .status[data-scheduled] { display:none; }
-  .statusLine:has(> .status:only-child[data-scheduled]) { display:none; }
+  .panelHead { padding-block:6px; }
+  .event[data-impact="high"] .body { display:grid; grid-template-columns:minmax(0,1fr) 44px; gap:2px 6px; }
+  .event[data-impact="high"] .titleRow { grid-column:1; }
+  .event[data-impact="high"] .explainer { grid-column:1 / -1; }
+  .event[data-impact="high"] .statusLine { display:contents; }
+  .event[data-impact="high"] .addCal { grid-area:1 / 2; width:44px; height:44px; justify-content:center; border-radius:var(--radius-lg); background:var(--primary-tint); }
+  .addCal > span { display:none; }
+  .statusLine > :not(.addCal) { grid-column:1 / -1; }
 
   .monthHead, .monthHead[data-weekend] { padding:0 0 4px; font-size:13px; text-align:center; }
   .month .cell, .month .cell[data-weekend] { min-height:46px; padding:6px 2px; }
@@ -661,8 +695,8 @@ a.cell[aria-current="true"] .cellNum strong { color:var(--primary-ink); }
   .month .cellNum span { font-size:13px; line-height:1.1; }
   .month .cell[data-weekend] .cellNum strong { font-size:14px; }
 
-  .groupHead { min-height:44px; padding:10px 16px; }
-  .event, .agenda[data-values] .event { grid-template-columns:58px minmax(0,1fr); gap:12px; padding:14px 16px; }
+  .groupHead { min-height:40px; padding:7px 12px; }
+  .event, .agenda[data-values] .event[data-measures] { grid-template-columns:72px minmax(0,1fr); gap:7px 9px; padding:11px 12px; align-items:start; }
   .time { min-height:48px; }
   .time > span:first-child { font-size:16px; }
   /* Değerler metnin sol hattında, tam genişlik (çizgi dar sütunda
@@ -737,7 +771,7 @@ a.cell[aria-current="true"] .cellNum strong { color:var(--primary-ink); }
 
 @media (prefers-reduced-motion:reduce) {
   .next, .cell, .chip { transition:none; }
-  .lane .laneSlot[data-impact], .cellItem .laneSlot[data-impact] { animation:none; }
+  .lane .laneSlot[data-impact], .weekLoad .laneSlot[data-impact] { animation:none; }
   .keyLine { transition:none; }
 }
 
@@ -750,8 +784,8 @@ a.cell[aria-current="true"] .cellNum strong { color:var(--primary-ink); }
    almaz (bu dosyanın kendi kuralı, "Hover yalnızca TON"). */
 .event { position:relative; }
 .event[data-impact="high"]::before { content:""; position:absolute; left:0; top:14px; bottom:14px; width:3px; border-radius:0 3px 3px 0; background:var(--primary); }
-.time { min-height:58px; }
-.time > span:first-child { font-size:20px; }
+.time { min-height:52px; }
+.time > span:first-child { font-size:18px; }
 .time > span:nth-child(2) { font-size:13px; }
 
 /* Telefonda saat zeminsiz ve bir kademe küçük (gerekçe yukarıda, "Olay
