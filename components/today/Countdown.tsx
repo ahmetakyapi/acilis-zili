@@ -11,8 +11,7 @@ const RING_MS = 4_000;
 
 type Units = { d: string; h: string; m: string; s: string };
 
-function split(targetMs: number, nowMs: number) {
-  const total = Math.max(0, Math.floor((targetMs - nowMs) / 1000));
+function split(total: number) {
   return [
     Math.floor(total / 86400),
     Math.floor((total % 86400) / 3600),
@@ -83,8 +82,9 @@ export function Countdown({
     };
   }, []);
 
-  const values = split(targetMs, nowMs);
+  // Son saniye dolmadan 00 görünmesin. Vuruşla ekran aynı anı izler.
   const remaining = Math.max(0, Math.ceil((targetMs - nowMs) / 1000));
+  const values = split(remaining);
 
   /* ZİL ANI. Sitenin adı bu an ve sayaç ona saniye saniye sayıyordu, ama
      sıfıra varınca hiçbir şey olmuyordu: rakamlar "00" olup sayfa

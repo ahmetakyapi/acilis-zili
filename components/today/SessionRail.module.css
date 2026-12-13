@@ -183,3 +183,8 @@
   .rail[data-extended] .bellLabel:first-child { transform:translateX(-100%); }
   .rail[data-extended] .bellLabel:nth-child(2) { transform:translateX(-60%); }
 }
+
+/* 320 px ekranda iki saat arasında yalnız 2 px kalıyordu. */
+@container (width < 285px) {
+  .rail[data-extended] .bellLabel:first-child { transform:translateX(-115%); }
+}

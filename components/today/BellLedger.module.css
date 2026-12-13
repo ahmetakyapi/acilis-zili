@@ -75,7 +75,11 @@
   .cell { padding-inline:7px; }
   .times { gap:2px 6px; }
 }
+/* “Tomorrow” yalnız sağ kutuda alt satıra geçtiğinde iki saatin
+   tabanı şaşıyordu. İki saat de aynı satırda kalır. */
+@container hero-copy (max-width:365px) {
+  .cell { display:grid; grid-template-rows:subgrid; grid-row:span 3; gap:1px; }
+}
 @container hero-copy (max-width:300px) {
   .times { flex-direction:column; }
-  .cell { display:grid; grid-template-rows:subgrid; grid-row:span 3; gap:1px; }
 }

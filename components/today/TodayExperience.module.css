@@ -171,11 +171,15 @@
    o başlık satırı neredeyse dolduruyor. Artık zilin dibi satırın dibinde
    bitiyor; yalnızca boyunun beşte biri yukarı, üst dolguya taşıyor (daha
    fazlası uyku "z"lerini üstteki ayırıcı çizgiye değdiriyordu). */
-.heroTopRow { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"status bell" "title bell"; gap:4px 10px; align-items:center; margin-top:9px; }
+.heroTopRow { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"title bell" "status bell"; gap:5px 10px; align-items:center; margin-top:9px; }
 .heroTopRow .phaseLink { grid-area:status; justify-self:start; }
+@container hero-copy (width > 365px) {
+  .heroTopRow .headline { align-self:end; }
+  .heroTopRow .phaseLink { align-self:start; }
+}
 .heroTopRow .heroSession { margin-bottom:0; }
 .heroBell {
-  grid-area:bell; height:clamp(44px,11cqi,68px); aspect-ratio:160 / 150;
+  grid-area:bell; height:clamp(60px,18cqi,88px); aspect-ratio:160 / 150;
 
 }
 /* ZİL BAŞLIĞIN SAĞINA ASILI (29 Ekim, sahibinin isteği: "üstten daha az
@@ -209,7 +213,13 @@
 /* Artık zil ayrı bir sütunda. Uzun başlık ve durum bağlantısı birbirinin
    yerini tüketmez, tarihle saatler de her genişlikte aynı yerde okunur. */
 @container hero-copy (max-width:420px) {
+  .heroTopRow { column-gap:6px; }
+  .heroTopRow .headline { font-size:clamp(21px,7.3cqi,29px); }
+}
+@container hero-copy (max-width:365px) {
   .heroTopRow { grid-template-areas:"status status" "title bell"; }
+  .heroTopRow .heroBell { height:clamp(52px,18cqi,64px); }
+  .heroTopRow .headline { font-size:clamp(20px,8.1cqi,28px); }
 }
 
 /* Ölçüm (22 Eylül, TR, başsız Chrome, `.tmp-sep22b-home-hero-after.mjs`):

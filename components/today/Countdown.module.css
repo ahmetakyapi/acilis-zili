@@ -148,8 +148,33 @@
 
 /* Gömülü sürümün kısa birimlerini koru. Ana sayfada sürelerin her biri
    eşit pay alır, gün devreden çıktığında boş sütun kalmaz. */
-.countdown[data-expanded] { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:0; font-size:clamp(40px,12cqi,66px); padding-block:9px; border-radius:var(--radius-md); background:var(--surface-sunken); }
-.countdown[data-expanded][data-days="true"] { font-size:clamp(32px,11.4cqi,62px); }
-.countdown[data-expanded] .group { flex-direction:column; align-items:center; gap:4px; }
-.countdown[data-expanded] .group + .group { border-inline-start:1px solid var(--line); }
-.countdown[data-expanded] .suffix { font-size:13px; line-height:1.2; }
+/* Gri kutunun içinde 390 px ekranda 40 px olan rakamlar yerine
+   tüm genişlikte tek saat. Noktalar ayrı sütun tüketmez. Konumları
+   sabit olduğu için rakamın animasyonu etiketi ve ayırıcıyı oynatmaz. */
+.countdown[data-expanded] {
+  display:grid;
+  grid-auto-flow:column;
+  grid-auto-columns:minmax(0,1fr);
+  align-items:start;
+  gap:0;
+  font-size:clamp(40px,18cqi,88px);
+  font-weight:600;
+  letter-spacing:-.065em;
+  padding-block:6px 9px;
+}
+.countdown[data-expanded][data-days="true"] { font-size:clamp(32px,13.6cqi,76px); }
+.countdown[data-expanded] .group { position:relative; flex-direction:column; align-items:center; gap:5px; }
+.countdown[data-expanded] .group + .group::before {
+  content:"";
+  position:absolute;
+  left:0;
+  top:.29em;
+  width:.085em;
+  aspect-ratio:1;
+  transform:translateX(-50%);
+  border-radius:50%;
+  color:color-mix(in srgb,var(--primary-ink) 36%,var(--line));
+  background:currentColor;
+  box-shadow:0 .28em currentColor;
+}
+.countdown[data-expanded] .suffix { font-size:clamp(13px,2.6cqi,15px); line-height:1.2; }
