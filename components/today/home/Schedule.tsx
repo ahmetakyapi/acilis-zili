@@ -1,7 +1,7 @@
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { DataError, EmptyState, LogoTile } from "@/components/ui/primitives";
-import { getEarningsBetweenResult, getEventsBetweenResult } from "@/lib/data";
+import { getEarningsBetweenResult, getEventsBetweenResult, getSymbolNames } from "@/lib/data";
 import { addEtDays, todayEt } from "@/lib/market-hours";
 import { readerDayOffset, timePair, zoneTag } from "@/lib/session-clock";
 import type { Dictionary, Locale } from "@/lib/i18n";
@@ -20,7 +20,10 @@ export async function WeekAhead({ locale, t }: { locale: Locale; t: Dictionary }
     getEventsBetweenResult(from, to),
     getEarningsBetweenResult(from, to),
   ]);
-  const { days, missingEvents, missingReports } = weekAheadDays(events, earnings, locale);
+  // Tek önbellek okuması bütün haftayı besler. Profil eksikliği
+  // takvimdeki şirketi veya günlük toplamı düşürmez.
+  const profiles = earnings.ok ? await getSymbolNames(earnings.rows.map((row) => row.symbol)) : {};
+  const { days, missingEvents, missingReports } = weekAheadDays(events, earnings, locale, profiles);
   if (!days.length) {
     if (missingEvents || missingReports) {
       return <DataError className="py-6" message={t.data.failed} hint={t.today.calendarFailedHint} />;
@@ -105,6 +108,8 @@ function WeekAheadList({
         const offset = readerDayOffset(day, null, locale, now);
         const relative = offset === 0 ? t.calendar.today : offset === 1 ? t.calendar.tomorrow : null;
         const reportLabel = reports === 1 ? t.today.weekReport : t.today.weekReports.replace("{count}", String(reports));
+        const count = (reports === 1 ? t.directory.reportsCountOne : t.directory.reportsCount).replace("{n}", String(reports));
+        const companies = preview.map(({ symbol, name }) => name ? `${name} (${symbol})` : symbol);
         const firstHigh = events.findIndex((event) => event.importance === "high");
         const name = full.format(date);
         // Hafta görünümü bugünden 6 gün sonrasına dek. Yedinci günün
@@ -149,13 +154,19 @@ function WeekAheadList({
               })}
               {reports > 0 && (
                 <Link href={`/bilancolar${view}#earnings-day-${day}`} prefetch={false} className={styles.reports}
-                  aria-label={`${name} · ${reportLabel} · ${preview.map(({ symbol }) => symbol).join(", ")}`}>
-                  <span className={styles.logos} aria-hidden>
-                    {preview.map(({ symbol, logo }) => (
-                      <span title={symbol} key={symbol}><LogoTile symbol={symbol} logoUrl={logo} size="md" /></span>
+                  aria-label={`${name} · ${reportLabel} · ${companies.join(", ")}`}>
+                  <span className={styles.companies} aria-hidden>
+                    {preview.map(({ symbol, logo, name: company }, index) => (
+                      <span className={styles.company} title={companies[index]} key={symbol}>
+                        <LogoTile symbol={symbol} logoUrl={logo} size="md" />
+                        <span className={styles.identity}>
+                          <b>{company || symbol}</b>
+                          {company && <span>{symbol}</span>}
+                        </span>
+                      </span>
                     ))}
                   </span>
-                  <span className={styles.count}>{reportLabel}</span>
+                  <span className={styles.count}>{count}</span>
                   <ArrowRight size={15} weight="bold" aria-hidden />
                 </Link>
               )}

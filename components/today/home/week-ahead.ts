@@ -1,4 +1,6 @@
 import { indexMemberOf, isSecondaryShareClass } from "@/db/seed/indices";
+import type { SymbolMeta } from "@/lib/data";
+import { shortCompanyName } from "@/lib/seo-titles";
 import type { Locale } from "@/lib/i18n/config";
 import { listLogoSrc } from "@/lib/logos";
 import { etDateTimeToUtc } from "@/lib/market-hours";
@@ -9,11 +11,15 @@ import { isSpotlight } from "@/lib/spotlight";
 type WindowRead<T> = { ok: true; rows: readonly T[] } | { ok: false };
 type WeekEvent = Pick<EconomicEventRow, "id" | "eventDate" | "eventTimeEt" | "titleTr" | "titleEn" | "importance">;
 type WeekReport = Pick<EarningsRow, "symbol" | "reportDate">;
+type WeekProfiles = Readonly<Record<string, Pick<SymbolMeta, "name" | "marketCap">>>;
 type Day = { events: WeekEvent[]; symbols: Set<string> };
 
 /** Saatli olayın okuyucudaki günü değişebilir. Bilançoda sağlayıcının
  * verdiği açıklama günü var, saati tahmin ederek yarına taşımıyoruz. */
-export function weekAheadDays(events: WindowRead<WeekEvent>, earnings: WindowRead<WeekReport>, locale: Locale) {
+export function weekAheadDays(
+  events: WindowRead<WeekEvent>, earnings: WindowRead<WeekReport>, locale: Locale,
+  profiles: WeekProfiles = {},
+) {
   const zone = displayZone(locale);
   const byDate = new Map<string, Day>();
   function group(day: string) {
@@ -40,19 +46,26 @@ export function weekAheadDays(events: WindowRead<WeekEvent>, earnings: WindowRea
   }
 
   const days = Array.from(byDate, ([date, { events, symbols }]) => {
-    // Ek şirket sorgusu yok. Yalnız yerel logolar, önce takipteki ve
-    // endeksteki adlar. Görseli olmayanlar da şirket sayısına dahildir.
+    // Harf sırası yoğun bir günde MU gibi büyük şirketleri gizliyordu.
+    // Takvimle aynı öncelik, profil yoksa endeks ve yerel logo.
+    // Üç şirket gösterilse de toplam her zaman günün tamamını kapsar.
     const preview = [...symbols].map((symbol) => ({
       symbol,
       logo: listLogoSrc(symbol),
       followed: isSpotlight(symbol),
-      member: !!indexMemberOf(symbol),
+      member: indexMemberOf(symbol),
+      cap: profiles[symbol]?.marketCap ?? 0,
     })).sort((a, b) =>
-      Number(!!b.logo) - Number(!!a.logo) ||
       Number(b.followed) - Number(a.followed) ||
-      Number(b.member) - Number(a.member) ||
+      b.cap - a.cap ||
+      Number(!!b.member) - Number(!!a.member) ||
+      Number(!!b.logo) - Number(!!a.logo) ||
       a.symbol.localeCompare(b.symbol),
-    ).slice(0, 3);
+    ).slice(0, 3).map(({ symbol, logo, member }) => {
+      const name = [profiles[symbol]?.name, member?.name].map(shortCompanyName)
+        .find((value) => value && value.toUpperCase() !== symbol);
+      return { symbol, logo, name };
+    });
     return { date, events, reports: symbols.size, preview };
   }).sort((a, b) => a.date.localeCompare(b.date));
   return { days, missingEvents: !events.ok, missingReports: !earnings.ok };

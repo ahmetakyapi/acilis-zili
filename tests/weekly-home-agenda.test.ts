@@ -60,3 +60,26 @@ test("logo vitrini üç şirketle sınırlı, şirket sayısı tüm günü içer
   assert.equal(day.preview.length, 3);
   assert.ok(day.preview.every((item) => item.logo?.startsWith("/logos/")));
 });
+
+test("günün büyük şirketi alfabetik sıralama yüzünden kaybolmaz, toplam aynıdır", () => {
+  const rows = ["ACN", "CTAS", "FDS", "MU"].map((symbol) => ({ symbol, reportDate: "2026-12-17" }));
+  const { days: [day] } = weekAheadDays({ ok: true, rows: [] }, { ok: true, rows }, "tr", {
+    MU: { name: "Micron Technology, Inc.", marketCap: 500 },
+    ACN: { name: "Accenture plc", marketCap: 100 },
+    FDS: { name: "FactSet", marketCap: 20 },
+    CTAS: { name: "Cintas Corporation", marketCap: 90 },
+  });
+  assert.equal(day.reports, 4);
+  assert.deepEqual(day.preview.map(({ name, symbol }) => [symbol, name]), [
+    ["MU", "Micron Technology"], ["ACN", "Accenture"], ["CTAS", "Cintas"],
+  ]);
+});
+
+test("profil yoksa yerel ad kullanılır, adı bilinmeyen sembol yinelenmez", () => {
+  const rows = ["ORCL", "UNKNOWN"].map((symbol) => ({ symbol, reportDate: "2026-12-14" }));
+  const { days: [day] } = weekAheadDays({ ok: true, rows: [] }, { ok: true, rows }, "en", {
+    ORCL: { name: "ORCL", marketCap: null },
+    UNKNOWN: { name: "UNKNOWN", marketCap: null },
+  });
+  assert.deepEqual(day.preview.map((row) => row.name), ["Oracle", undefined]);
+});
