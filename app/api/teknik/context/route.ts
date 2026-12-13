@@ -23,7 +23,7 @@ import {
  *
  * Rutin bu ucu çeker ve üç soruyu cevaplar:
  *   1. Şu an hangi analizin sırası — açılış öncesi mi, seans içi mi, hiç mi?
- *   2. On iki hissenin göstergeleri ne diyor?
+ *   2. Aktif takip listesindeki hisselerin göstergeleri ne diyor?
  *   3. Bir önceki analizde ne demiştim?
  *
  * GÖSTERGELER BURADA HESAPLANIYOR, rutin yalnızca okuyor. Talimatı

@@ -10,14 +10,14 @@ import {
 } from "../lib/technical";
 
 const retained = [
-  "MU", "SNDK", "NVDA", "SPCX", "TSLA", "AAPL",
-  "GOOGL", "META", "NBIS", "BE", "RKLB", "MRVL",
+  "MU", "SNDK", "NVDA", "AMD", "INTC", "SPCX", "TSLA", "AAPL",
+  "GOOGL", "META", "PLTR", "NBIS", "BE", "RKLB", "ONDS", "MRVL",
 ];
-const additions = ["DELL", "LLY", "ANT"];
-const archived = ["AMD", "INTC", "PLTR", "ONDS"];
+const additions = ["DELL", "LLY", "ANT", "SOFI"];
 
-test("Teknik takip listesi yeni üç şirket ve korunan on iki şirketi birer kez içerir", () => {
+test("Teknik takip listesi yeni ve önceden izlenen şirketleri birer kez içerir", () => {
   assert.deepEqual([...TECHNICAL_SYMBOLS].sort(), [...retained, ...additions].sort());
+  assert.equal(TECHNICAL_SYMBOLS[19], "SOFI");
   for (const symbol of TECHNICAL_SYMBOLS) {
     assert.equal(isTechnicalSymbol(symbol), true);
     assert.equal(isReadableTechnicalSymbol(symbol), true);
@@ -25,10 +25,10 @@ test("Teknik takip listesi yeni üç şirket ve korunan on iki şirketi birer ke
   }
 });
 
-test("Eski teknik bağlantılar okunur, arşiv ve liste dışı şirketler yazılamaz", () => {
-  for (const symbol of archived) {
-    assert.equal(isTechnicalSymbol(symbol), false);
-    assert.equal(isArchivedTechnicalSymbol(symbol), true);
+test("Önceki dört şirketin bağlantıları değişmez ve yeni analiz kabul edilir", () => {
+  for (const symbol of ["AMD", "INTC", "PLTR", "ONDS"]) {
+    assert.equal(isTechnicalSymbol(symbol), true);
+    assert.equal(isArchivedTechnicalSymbol(symbol), false);
     assert.equal(isReadableTechnicalSymbol(symbol), true);
     assert.equal(technicalHref(symbol), `/teknik-analiz/${symbol.toLowerCase()}`);
   }
@@ -36,9 +36,9 @@ test("Eski teknik bağlantılar okunur, arşiv ve liste dışı şirketler yazı
   assert.equal(isTechnicalSymbol("GOOG"), false);
 });
 
-test("Arşivdeki yayınlar yeni şirketleri yayımlanmış saydırmaz", () => {
-  const published = [...retained, ...archived];
-  assert.deepEqual(pendingSymbols(published), additions);
-  assert.deepEqual(pendingSymbols([...published, "LLY"]), ["DELL", "ANT"]);
-  assert.deepEqual(pendingSymbols([...published, ...additions]), []);
+test("İlk yayını bekleyenler takip sırasını korur", () => {
+  assert.deepEqual(pendingSymbols(retained), additions);
+  assert.deepEqual(pendingSymbols([...retained, "LLY"]), ["DELL", "ANT", "SOFI"]);
+  assert.deepEqual(pendingSymbols(TECHNICAL_SYMBOLS.slice(0, -1)), ["SOFI"]);
+  assert.deepEqual(pendingSymbols([...retained, ...additions]), []);
 });

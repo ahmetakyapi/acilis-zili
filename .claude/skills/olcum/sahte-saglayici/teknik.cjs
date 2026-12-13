@@ -9,8 +9,8 @@
    META  AL, bölge + stop + üç hedef; dün TUT'tan döndü; EN metni var
    MU    AL, TEK seviyeli giriş (alt = üst), tek hedef
    TSLA  bölgeli TUT            AAPL  bölgesiz TUT          INTC  SAT
-   DELL, LLY, ANT  yayını HİÇ yok ("ilk yayından sonra" künyesi)
-   AMD, INTC, PLTR, ONDS  arşivde eski yayınlar
+   DELL, LLY, ANT, SOFI  yayını HİÇ yok ("ilk yayından sonra" künyesi)
+   AMD, INTC, PLTR, ONDS  önceki ve yeni yayınlarıyla aktif
    MRVL  yayını bayat (son yayın 8 işlem günü önce: panodan düşer)
    BE    gün barı yok: fotoğraf boş (ortalama, RSI, tepe/dip yok)
    SNDK  60 seans: 100 ve 200 günlük ortalama yok
@@ -26,7 +26,7 @@ const { px, NAMES, TECHNICAL_SYMBOLS, ARCHIVED_TECHNICAL_SYMBOLS, gunlukSimdi } 
 
 const SLOTS = [["premarket", "08:45"], ["midsession", "12:45"], ["lateday", "14:45"]];
 const PLAN = { NVDA: "sell", META: "buy", AMD: "buy", MU: "buy1", TSLA: "holdZone", AAPL: "hold", INTC: "sell" };
-const HIC_YOK = new Set(["DELL", "LLY", "ANT"]);
+const HIC_YOK = new Set(["DELL", "LLY", "ANT", "SOFI"]);
 const BAYAT = { MRVL: 8 };
 /* Fotoğraf fiyatının kotasyondan oransal sapması (analiz anı ≠ şimdi). */
 const FIYAT_FARKI = { TSLA: -0.006 };

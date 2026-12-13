@@ -51,6 +51,8 @@ export const TECHNICAL_SYMBOLS = [
   "MU",
   "SNDK",
   "NVDA",
+  "AMD",
+  "INTC",
   "DELL",
   "LLY",
   "SPCX",
@@ -62,14 +64,18 @@ export const TECHNICAL_SYMBOLS = [
   "AAPL",
   "GOOGL",
   "META",
+  "PLTR",
   "ANT",
   "NBIS",
   "BE",
   "RKLB",
+  "ONDS",
   "MRVL",
+  "SOFI",
 ] as const;
 
-/* 13 Aralık 2026'da DELL, LLY ve ANT takibe girdi. Takipten çıkan
+/* 13 Aralık 2026'da DELL, LLY, ANT ve SOFI takibe girdi. AMD, INTC,
+   PLTR ve ONDS aktif listede kaldı. İleride takipten çıkan
    şirketlerin bağlantıları ve eski yayınları okunabilsin, fakat rutin
    bunlar için yeni analiz yazamasın. Arşiv yalnız okuma kapılarında.
 
@@ -81,7 +87,7 @@ export const TECHNICAL_SYMBOLS = [
    gerekçe: AMD 1 ayda +%16,3 ve derin likidite, PLTR 3 ayda +%30,6 ile
    listedeki en çok takip edilen retail adı, INTC sitenin hacim
    sıralamasında mega-cap'lerin hemen ardında. */
-const ARCHIVED_TECHNICAL_SYMBOLS = ["AMD", "INTC", "PLTR", "ONDS"] as const;
+const ARCHIVED_TECHNICAL_SYMBOLS = [] as const;
 
 type TechnicalSymbol = (typeof TECHNICAL_SYMBOLS)[number];
 type ArchivedTechnicalSymbol = (typeof ARCHIVED_TECHNICAL_SYMBOLS)[number];

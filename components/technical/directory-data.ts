@@ -5,7 +5,7 @@ import { openPlan, type OpenSide } from "@/lib/technical";
    Kimlikten fiyat, görüş veya piyasa değeri çıkarılmaz. */
 const companyNames = new Map([
   ["ANT", "Anthropic"], ["DELL", "Dell Technologies"], ["LLY", "Eli Lilly"],
-  ["NVDA", "NVIDIA"], ["META", "Meta Platforms"],
+  ["SOFI", "SoFi Technologies"], ["NVDA", "NVIDIA"], ["META", "Meta Platforms"],
 ]);
 
 export function technicalCompanyName(symbol: string, name?: string | null): string {

@@ -3,6 +3,7 @@ import test from "node:test";
 import { compareLevels, sharedPriceBasis, stanceSlices, technicalCompanyName } from "../components/technical/directory-data";
 
 test("teknik listede profil eksikse şirket adı korunur, sembol iki kez yazılmaz", () => {
+  assert.equal(technicalCompanyName("SOFI", null), "SoFi Technologies");
   assert.equal(technicalCompanyName("ANT", null), "Anthropic");
   assert.equal(technicalCompanyName("DELL", "DELL"), "Dell Technologies");
   assert.equal(technicalCompanyName("LLY", "Lilly (Eli)"), "Eli Lilly");
