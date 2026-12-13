@@ -443,6 +443,7 @@ export function EarningsHorizon({
         </p>
         <details className={styles.how}>
           <summary>{h.howTitle}</summary>
+          <p>{t.earnings.subtitleLong}</p>
           <p>{h.caption}</p>
           <p>{w.noteSelection.replace("{max}", String(WEEK_MAX_NAMES))}</p>
         </details>

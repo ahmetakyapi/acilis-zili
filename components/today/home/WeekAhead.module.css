@@ -56,9 +56,9 @@
 @container schedule (max-width:335px) {
   .row { gap:9px; }
   .reports { gap:7px; }
-  .logos { gap:0; }
-  .logos > span + span { margin-left:-6px; }
-  .logos > span { border-radius:var(--radius-md); outline:1px solid var(--premium-surface); }
+  /* 320 EN: eski −6 px bindirme harf yedeklerini tek bir sözcüğe
+     dönüştürüyordu. Üç 26 px logo ve iki 3 px ara toplam 84 px. */
+  .logos { gap:3px; }
   .count { font-size:var(--text-small); }
 }
 @container schedule (max-width:280px) {

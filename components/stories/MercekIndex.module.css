@@ -74,7 +74,9 @@
 @media(max-width:639px) {
   .masthead.masthead { grid-template-columns:minmax(0,1fr) min(28%,76px); grid-template-areas:"title mark" "desc desc" "filters filters"; column-gap:12px; }
   .masthead[data-has-filters="false"] { grid-template-areas:"title mark" "desc desc"; }
-  .mastMark { width:100%; translate:0 -4px; }
+  .masthead[data-has-filters="true"] { grid-template-areas:"title mark" "filters filters"; row-gap:2px; }
+  .masthead[data-has-filters="true"] > .mastDesc { display:none; }
+  .mastMark { width:100%; translate:0; }
 }
 
 /* Sabit arama + yatay şirket şeridi. Etiket ayrı bir satır açmaz.

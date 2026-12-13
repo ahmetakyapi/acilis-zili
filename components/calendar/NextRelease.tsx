@@ -101,6 +101,7 @@ export function NextRelease({
           <strong className={styles.nextTitle}>{title}</strong>
           <span className={styles.nextMeta}>
             {weekday}
+            {!times && <><span aria-hidden> · </span>{t.earnings.timeUnknown}</>}
             {times && (
               <>
                 <span aria-hidden> · </span>
@@ -117,13 +118,16 @@ export function NextRelease({
         </span>
       </span>
       {explainer && <span className={styles.nextWhy}>{explainer}</span>}
-      <span className={styles.nextFoot}>
+      {/* 390 ve 1500 px önizlemede saatsiz kayıt "Kalan Süre" başlığı
+          altında ayrıca 49 px tutuyordu. Zaman belirsizliği artık günün
+          yanında, yalnız gerçek saat veya ölçüler alt satırı açar. */}
+      {(times || values.length > 0) && <span className={styles.nextFoot}>
         {/* Geri sayım kart bağlantısının ADINA girmesin: saniyede bir
             değişen metin bağlantının erişilebilir adını da değiştirirdi.
             Aynı bilgi künye satırındaki göreli gün rozetinde. */}
-        <span className={styles.nextCount} aria-hidden={times ? true : undefined}>
-          <span className={styles.nextFootLabel}>{c.countdown}</span>
-          {times && event.eventTimeEt ? (
+        {times && event.eventTimeEt && (
+          <span className={styles.nextCount} aria-hidden>
+            <span className={styles.nextFootLabel}>{c.countdown}</span>
             <span>
               <ReleaseCountdown
                 targetIso={etDateTimeToUtc(event.eventDate, event.eventTimeEt).toISOString()}
@@ -132,17 +136,15 @@ export function NextRelease({
                 dueLabel={t.dayFlow.awaiting}
               />
             </span>
-          ) : (
-            <span className={styles.countDue}>{t.earnings.timeUnknown}</span>
-          )}
-        </span>
+          </span>
+        )}
         {values.map((slot) => (
           <span key={slot.label} className={styles.nextValue}>
             <span className={styles.nextFootLabel}>{slot.label}</span>
             <strong className="numeral">{slot.value}</strong>
           </span>
         ))}
-      </span>
+      </span>}
     </>
   );
 

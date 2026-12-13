@@ -685,10 +685,32 @@
    telefonda: eksi pay sıfır, kutu 44 — dokunma alanı kutunun kendisi.
    Öteki sayfalardaki ShareButton (mercek, rehber, teknik) değişmedi. */
 @media (max-width: 639px) {
+  /* 390 px örnekte zemin 320 px, Paylaş tek başına ikinci satırdaydı.
+     Ortak simgeli sürüm için 44 px ayır, kalan iki butonda uzun EN
+     başlıkları kendi içinde kır. Üç eylem aynı sırada kalır. */
+  .heroActions {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr)) 44px;
+    width:100%;
+    gap:4px;
+  }
+  .heroActions > a {
+    min-width:0;
+    min-height:44px;
+    padding:5px 4px;
+    gap:5px;
+    text-align:center;
+    white-space:normal;
+    line-height:1.2;
+  }
+  .heroActions > a svg { flex:none; }
   .heroShare > button {
     min-height: 44px;
     margin-block: 0;
   }
+}
+@media (max-width:359px) {
+  .heroActions > a svg { display:none; }
 }
 
 /* ---- Görseller ----

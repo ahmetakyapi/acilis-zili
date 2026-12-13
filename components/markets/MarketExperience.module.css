@@ -706,9 +706,10 @@
 @media(min-width:1024px) and (max-width:1199px), (max-width:767px) {
   .hoursLink { flex-direction:column; gap:2px; font-size:var(--text-small); }
 }
-@media(max-width:479px) {
+@media(max-width:639px) {
+  .page .masthead > header > p:has(.hoursLink) > span { display:none; }
   .page .masthead > header > p:has(.hoursLink) { gap:8px; }
-  .hoursLink { max-width:104px; text-align:center; }
+  .hoursLink { flex-direction:row; gap:10px; }
   .hoursLink svg:last-child { flex:none; }
 }
 @media(max-width:359px) {

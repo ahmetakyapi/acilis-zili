@@ -459,6 +459,12 @@ export async function EconomicCalendar({
       rank: order.indexOf(index),
     };
   });
+  // 1500 px kapakta üç satırın biri sağdaki kartla aynı olaydı.
+  // Yalnızca eşleşen ilk sırayı ayır, takvimden ayrı okunan mobil ay
+  // listesi eksiksiz kalsın. Tek kayıtlı ayı da boş bir kutuya çevirme.
+  const coverItems = next && monthItems.length > 1 && monthItems[nextIndex]?.event.id === next.id
+    ? monthItems.filter((item) => item.event.id !== next.id).map((item) => ({ ...item, rank: item.rank - 1 }))
+    : monthItems;
   const monthName = new Intl.DateTimeFormat(intlLocale, { month: "long", timeZone: "UTC" }).format(
     new Date(`${monthStart}T12:00:00Z`),
   );
@@ -801,9 +807,9 @@ export async function EconomicCalendar({
             </div>
             <span className="sr-only">{t.calendar.subtitle}</span>
           </div>
-          {monthItems.length > 0 && (
+          {coverItems.length > 0 && (
             <MonthReleases
-              items={monthItems}
+              items={coverItems}
               monthName={monthName}
               highTotal={monthHigh.length}
               highLeft={monthHighLeft}

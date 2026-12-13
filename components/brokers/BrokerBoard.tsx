@@ -607,8 +607,9 @@ function Yearly({
                   .replace("{custody}", entry.custody === null ? Y.custodyNone : usd(entry.custody))}
               </span>
               <BrokerMark id={entry.id} name={entry.name} size="sm" />
-              <span aria-hidden className={styles.barName}>
-                {entry.name}
+              <span aria-hidden className={styles.barInfo}>
+                <span className={styles.barName}>{entry.name}</span>
+                {custodyNote && <span className={styles.barNote}>{custodyNote}</span>}
               </span>
               <span aria-hidden className={cn("numeral", styles.barValue)}>
                 {usd(entry.total, entry.total >= 100 ? 0 : 2)}
@@ -617,11 +618,6 @@ function Yearly({
                 <span className={styles.barA} style={{ "--a": a } as React.CSSProperties} />
                 <span className={styles.barB} style={{ "--a": a, "--b": b } as React.CSSProperties} />
               </span>
-              {custodyNote && (
-                <span aria-hidden className={styles.barNote}>
-                  {custodyNote}
-                </span>
-              )}
             </li>
           );
         })}

@@ -392,7 +392,7 @@ const tr = {
     /* Teknik panelin rayda kümeyi tek satırda tutan "+N" karosunun künyesi (TechnicalPanel). */
     technicalMore: "{n} Hisse Daha Göster",
     technicalLess: "Daha Az Göster",
-    themeExtremesMeta: "En Güçlü ve En Zayıf Tema · Üye Medyanı",
+    themeExtremesMeta: "Üye Medyanı",
     /* Uç kartların altındaki kalan temaların başlığı (MarketTexture → OtherThemes, 29 Kasım). */
     otherThemes: "Diğer Temalar",
     experienceFlowNote: "Veriler, bilançolar ve seansın dönüm noktaları.",
@@ -1783,7 +1783,7 @@ const tr = {
     fearHigh: "Gergin",
     fearPanic: "Panik",
     title: "Piyasalar",
-    subtitle: "Endeksler, piyasa genişliği ve gün içi hareket: piyasanın nabzı",
+    subtitle: "Endeksler ve Gün İçi Hareketler",
     yields: "ABD Tahvil Faizleri",
     yieldY2: "2 Yıllık",
     yieldY5: "5 Yıllık",
@@ -1971,7 +1971,7 @@ const tr = {
        öğretti.") kapağın dar kolonunda ikinci satıra yalnızca iki kelime
        bırakıyordu — öksüz satır, boşluk gibi okunuyor. Cümle üç soruyu iki
        kelimeye indirip aynı şeyi söylüyor. */
-    subtitle: "Olayın arkasındaki mekanizmayı anlatan uzun yazılar.",
+    subtitle: "Piyasa Gündeminde Derinlemesine Analizler",
     latest: "Son Yazı",
     archive: "Önceki Yazılar",
     /* Sayaç `companies.showing`den ödünç alınıyordu ve "25 şirketin 24

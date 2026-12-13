@@ -435,7 +435,11 @@ function GridCard({ ctx, entry, index, wide }: { ctx: CardCtx; entry: Entry; ind
           {live ? <Figure median={median} pct={pct} className={styles.cardFigure} />
             : <ArrowUpRight size={17} weight="bold" className={styles.arrow} aria-hidden />}
         </span>
-        {live && <AxisBar median={median} length={length} />}
+        {/* Sıralı görünümde ortak ekseni iki uç kart zaten çiziyor.
+            Küçük kartta medyan sayısı ve sıra durur. Hemen altındaki
+            tek şerit, üzerine gelince üyenin değerini gösteren harita.
+            Uç kartları olmayan eşitlikte eksen burada korunur. */}
+        {live && rank === 0 && <AxisBar median={median} length={length} />}
         {live && <span className={styles.heat} role="img" aria-label={spreadLabel(card, live, t)}>
           {points.length === 0 ? (
             <i className={styles.heatLane} />

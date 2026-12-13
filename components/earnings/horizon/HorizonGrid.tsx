@@ -351,9 +351,13 @@ export function HorizonGrid({
       </div>
       <section id={DAY_ID} aria-labelledby="ufuk-gun-baslik" className={styles.day}>
         <header className={styles.dayHead}>
-          <h3 id="ufuk-gun-baslik" aria-live="polite">
+          {/* Degradeli metin maskesi Chromium'da kırpılan duyuruyu da
+              boyuyor, gün adıyla sayının üst üste gelmesini önle. */}
+          <h3 id="ufuk-gun-baslik" aria-live="polite" data-ink="plain">
             <time dateTime={day.date}>{day.dayNumber} {day.month} {day.weekday}</time>
-            {day.count > 0 && !day.closed && <span className="figure">{day.countText}</span>}
+            {/* 1500 px'de gün seçicinin hemen altında aynı şirket sayısı
+                tekrarlanıyordu. Seçim değişirken canlı duyuruda kalır. */}
+            {day.count > 0 && !day.closed && <span className="sr-only">{day.countText}</span>}
           </h3>
           {day.resultText && (
             <span className={styles.dayResult}>

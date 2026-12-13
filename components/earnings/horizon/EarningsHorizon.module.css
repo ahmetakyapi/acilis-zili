@@ -139,7 +139,6 @@
 .day { margin: 8px var(--horizon-pad) 0; }
 .dayHead { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; min-height: 48px; }
 .dayHead h3 { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; margin: 0; font-size: var(--text-read); font-weight: 700; }
-.dayHead h3 span { color: var(--text-muted); font-size: var(--text-base); font-weight: 500; }
 .dayResult { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--text-small); font-weight: 600; }
 .dayResult > span:first-child { color: var(--up); }
 .dayResult > span:nth-child(2) { color: var(--down); }
@@ -246,7 +245,6 @@
   .picker { gap: 4px; }
   .dayHead { gap: 0 8px; }
   .dayHead h3 { gap: 2px 6px; }
-  .dayHead h3 span { display: none; }
   .dayHead h3, .dayList { font-size: var(--text-base); }
   .dayResult { order: 1; width: 100%; padding-bottom: 8px; }
   .laneIcon { font-size: 19px; }

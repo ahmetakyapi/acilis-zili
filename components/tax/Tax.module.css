@@ -27,11 +27,23 @@
 .pathIcon { display:grid; place-items:center; width:44px; height:44px; border-radius:12px; background:var(--primary-tint); color:var(--primary-ink); }
 .pathTitle { display:block; font-size:16px; font-weight:600; line-height:1.25; letter-spacing:-.01em; }
 .pathHint { display:block; margin-top:3px; font-size:13px; line-height:1.4; color:var(--text-muted); }
-.pathArrow { box-sizing:content-box; padding:7px; border-radius:999px; background:var(--surface-elevated); color:var(--primary-ink); transition:transform 200ms var(--ease-brand), background-color 180ms var(--ease-brand), color 180ms var(--ease-brand); }
+.pathArrow { box-sizing:content-box; padding:7px; border-radius:999px; color:var(--primary-ink); transition:transform var(--mark) var(--ease-brand), background-color 180ms var(--ease-brand), color 180ms var(--ease-brand); }
 .path:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }
 @media (hover:hover) and (pointer:fine) {
   .path:hover { background:var(--surface-sunken); }
   .path:hover .pathArrow { transform:translateX(3px); background:var(--primary); color:var(--on-primary); }
+}
+/* 390 px'te üç kısayol 257 px tutuyordu. Metne kalan 190 px,
+   "Ne Zaman Beyan Ederim?" için gereken 195 px ve İngilizce
+   temettü notu için gereken 218 px'in altındaydı. Kompakt satır
+   320 px'lik kapta metne 240 px ayırır. */
+@media (max-width:767px) {
+  .paths { gap:0; }
+  .paths > li + li { border-top:1px solid var(--line-soft); }
+  .path { grid-template-columns:34px minmax(0,1fr) 18px; gap:10px; padding:9px 4px; min-height:60px; border-radius:var(--radius-sm); background:transparent; }
+  .pathIcon { width:34px; height:34px; border-radius:var(--radius-md); }
+  .pathArrow { padding:0; }
+  .pathHint { margin-top:1px; }
 }
 
 /* ---------- Hesaplayıcı ---------- */
@@ -848,7 +860,9 @@ select.cell[data-side="sell"] { color:var(--brass-ink); }
 /* Sağdaki birim ("Adet"): alanın içinde, rakamla aynı taban çizgisinde. */
 .affixSuffix { position:absolute; right:12px; top:0; bottom:0; display:flex; align-items:center; pointer-events:none; font-size:14px; font-weight:600; color:var(--text-muted); }
 .affix[data-suffix] > .input { padding-right:56px; }
-.input::placeholder { color:var(--text-muted); opacity:.7; }
+/* --panel-fixed üstünde %70 opaklık açık temada 3,15:1, koyuda
+   4,04:1 idi. Tarih seçicisiyle aynı ton 6,09:1 ve 6,70:1. */
+.input::placeholder { color:var(--text-muted); opacity:1; }
 
 /* Klavye ipucu yalnız fareli geniş ekranda (dokunmatikte Enter yok). */
 .kbdHint { margin-left:auto; }

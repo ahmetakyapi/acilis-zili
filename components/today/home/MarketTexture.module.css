@@ -223,7 +223,9 @@ a.tile:active { transform:scale(.992); }
 }
 /* Kimlik satırı: simge karosu + (ad üstte, sembol altında). */
 .tileTop { display:flex; align-items:center; gap:10px; min-width:0; }
-.tileIcon { display:inline-grid; flex:none; place-items:center; width:34px; height:34px; border-radius:10px; background:var(--surface); box-shadow:inset 0 0 0 1px var(--line-soft); color:var(--tone); }
+/* Sektörün zemini yönü zaten taşıyor. İçindeki simge için ikinci
+   bir çerçeveye gerek yok, simge ve yanında ad aynı yüzeyde. */
+.tileIcon { display:inline-grid; flex:none; place-items:center; width:34px; height:34px; color:var(--tone); }
 .tile[data-tone="flat"] .tileIcon { color:var(--text-body); }
 .tileId { display:grid; gap:2px; min-width:0; }
 .tileName { min-width:0; overflow-wrap:anywhere; hyphens:auto; color:var(--text-strong); font-size:15px; font-weight:700; letter-spacing:-.01em; line-height:1.2; text-wrap:balance; transition:color 180ms var(--ease-brand); }
@@ -419,6 +421,11 @@ a.extreme:active { transform:scale(.992); }
    Dokunma hedefi kartın tamamı (154 × ~215). */
 @media (max-width:639px) {
   .extremes { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; grid-template-rows:repeat(5,auto); }
+  /* EN 320: 120 px karoda iki 12 px iç pay ve 8 px aralıktan
+     sonra ad + oran için 88 px kalıyor. Electric Vehicles ve
+     yüzdesini tabletteki gibi ayrı satırlara al, adı kesme. */
+  .otherTile { flex-direction:column; align-items:flex-start; justify-content:center; gap:3px; padding-inline:10px; }
+  .otherName { max-width:100%; overflow-wrap:anywhere; }
   /* CANLI ÖLÇÜM (28 Kasım): iki basamaklı yüzde ("+%16,0") 390'da üye
      hücresinden 2 piksel taşıyordu (sahte veride tek basamaklıydı). Yan
      dolgu 12 → 10, üye aralığı 4 → 2: hücre ~40 → ~43 piksel. */

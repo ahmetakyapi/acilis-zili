@@ -186,7 +186,8 @@ export default async function EarningsPage(props: PageProps<"/bilancolar">) {
         shareInTitle
         share={<PageShare compactOnMobile align="right" path="/bilancolar" title={t.analysis.title} locale={locale} t={t} />}
         title={t.analysis.title}
-        description={t.earnings.subtitleLong}
+        /* 390 px'de iki satır olan sıralama notu ufkun "Nasıl Okunur"
+           alanında. Hafta, ay, sekme ve paylaşım burada kalır. */
         /* ANAHTAR BAŞLIĞIN SAĞ ÜSTÜNDE. Açıklamanın altında kendi satırında
            duruyordu; ekranın tek denetimi ve ekran düzeni kuralı onu üst
            künyenin sağına koyuyor. Telefonda başlık kartı 68 piksel

@@ -190,6 +190,7 @@ export default async function EarningsWeekPage(props: PageProps<"/bilancolar/haf
               key={image.kind}
               href={withLocale(imagePath(image.kind, monday), locale)}
               download={downloadName(monday, image.size)}
+              aria-label={`${w.download} · ${image.kind === "yatay" ? w.downloadLandscape : w.downloadPortrait}`}
               className={buttonClass({
                 variant: image.kind === "yatay" ? "primary" : "ghost",
                 size: "md",
@@ -200,6 +201,7 @@ export default async function EarningsWeekPage(props: PageProps<"/bilancolar/haf
             </a>
           ))}
           <ShareButton
+            compactOnMobile
             url={absoluteUrl(pagePath(monday, true), locale)}
             title={`${w.title} · ${range}`}
             labels={{ ...t.share, title: w.shareTitle }}

@@ -489,8 +489,8 @@
 }
 @container theme-hero (max-width:300px) {
   .heroTop { gap:4px 7px; }
-  .heroTop .coverage { order:1; margin-left:0; }
-  .heroTop .arrow { margin-left:auto; }
+  /* 390 px'de 290 px iç genişlikte ok, tema ile şirket sayısının
+     arasına giriyordu. Dar kapta da son öğe bağlantı oku olsun. */
   .hero .heroFigure { font-size:28px; }
   .hero .tally { gap:8px; }
 }
