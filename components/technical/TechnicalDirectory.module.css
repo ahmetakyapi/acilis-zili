@@ -420,6 +420,11 @@
    hizası ve bölüm aralıkları kayboldu. İç eşik 370 (kart 410). */
 @container tquote (max-width: 369px) {
   .quoteGrid { grid-template-areas:"label plan" "price price"; }
+  /* Ortak fiyat künyesi karttan çıkınca rozet boş satırda tek başına
+     sağda kalıyordu. Dar kartta fiyatı önce, etiketi hemen ardından oku. */
+  .quoteGrid:not(:has(.cardQuoteLabel)) {
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 10px;
+  }
 }
 
 .cardQuoteLabel { color:var(--text-muted); font-size:13px; font-weight:400; }
@@ -532,6 +537,10 @@
 .card[data-verdict="buy"]::before { background:var(--verdict-buy); }
 
 .card[data-verdict="sell"]::before { background:var(--verdict-sell); }
+
+/* Koyu temada her satırın üstündeki ikinci renk çizgisi baskın
+   kalıyordu. Görüş, yön oku ve metniyle rozetin içinde okunuyor. */
+:global(html[data-theme="dark"]) .card::before { content:none; }
 
 @keyframes card-accent { from { transform:scaleX(0); } }
 
@@ -679,7 +688,6 @@
       kuralı (`.cell:not([data-verdict])`) değişmedi; buradaki seçici yalnız
       eşleşen görüşü açıyor. */
 .stampPrice b { font-weight:600; color:var(--text-body); }
-.stampPrice + .stampEdition { padding-left:12px; border-left:1px solid var(--line); }
 .foldHost { min-width:0; }
 /* Kutusuz başlık ve künyeler kartların metin hattında — 1 Aralık 2026'dan
    beri her genişlikte (globals.css → "PANEL İÇ PAYI"; 1440'ta x=60 → 81). */
@@ -688,7 +696,7 @@
 .stanceHost > section > p { padding-inline:var(--panel-inset, 17px); }
 @media (max-width:639px) {
   .boardStamp:has(.stampPrice) { display:flex; }
-  .boardStamp .stampEdition, .boardStamp .boardNote { display:none; }
+  .boardStamp .boardNote { display:none; }
   .foldHost { --fold-inset:var(--panel-inset, 17px); }
   .board:has(input[value="buy"]:checked) .cell[data-fold][data-verdict="buy"],
   .board:has(input[value="hold"]:checked) .cell[data-fold][data-verdict="hold"],
@@ -722,4 +730,8 @@
 @media (min-width:768px) {
   .boardToolbar .boardHeading { flex:1 1 280px; }
   .boardToolbar .filterBar { flex:none; }
+}
+
+@media (max-width:639px) {
+  .boardToolbar .boardHeading { flex-direction:row; align-items:baseline; justify-content:space-between; flex-wrap:wrap; }
 }

@@ -43,10 +43,11 @@ for (const theme of THEMES) {
     for (const name of ["up", "down", "primary"]) check(name, figure, 3);
     const solid = color("surface-solid", page).map(Math.round);
     assert.deepEqual(color("panel-fixed"), solid);
-    for (const name of ["text-strong", "text-body", "text-muted", "text-soft", "flat", "brass-ink", "primary"]) {
+    for (const name of ["text-strong", "text-body", "text-muted", "text-soft", "flat", "brass-ink", "hold-ink", "primary"]) {
       check(name, panel);
       check(name, solid);
     }
+    check("hold-ink", color("hold-wash", panel));
     for (const name of ["up", "down"]) check(name, color(name + "-wash", panel));
     for (const name of ["text-strong", "text-body", "text-soft", "text-muted"]) {
       check(name, page);
@@ -54,10 +55,13 @@ for (const theme of THEMES) {
     }
     if (theme === "dark") {
       for (const surface of [panel, solid, color("overlay-surface")]) {
+        check("hold-ink", color("hold-wash", surface));
         check("primary-ink", color("primary-wash", surface));
         check("text-muted", color("primary-tint", surface));
         check("line-focus", surface, 3);
-        check("chart-a", surface, 3);
+        for (const series of ["chart-a", "chart-b", "chart-c", "chart-d", "party-dem", "party-rep", "odds-yes"]) {
+          check(series, surface, 3);
+        }
         check("display-stop-3", surface);
         for (const direction of ["up","down"]) check(direction, color(direction + "-wash", surface));
       }

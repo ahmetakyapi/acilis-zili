@@ -16,9 +16,13 @@ test("hiçbir görüş mavi değil", () => {
   }
 });
 
-test("üçlü: AL yeşil ailesi, TUT pirinç, SAT kırmızı ailesi", () => {
+test("AL ve SAT yön renklerinde, TUT temaya göre ayrı bir tonda", () => {
   assert.match(verdictPillClass("buy"), /up/);
-  assert.match(verdictPillClass("hold"), /brass/);
+  assert.equal(verdictPillClass("hold"), "bg-hold-wash text-hold-ink");
+  assert.equal(verdictTextClass("hold"), "text-hold-ink");
+  const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+  assert.match(css, /--hold: var\(--brass\)/);
+  assert.match(css, /:root\[data-theme="dark"\] \{[^}]+--hold: #[0-9a-f]{6};/);
   assert.match(verdictPillClass("sell"), /down/);
   assert.equal(verdictStroke("hold"), "var(--verdict-hold)");
 });
@@ -28,7 +32,7 @@ test("üçlü: AL yeşil ailesi, TUT pirinç, SAT kırmızı ailesi", () => {
 test("çizim tonu globals.css'teki --verdict-* token'ından", () => {
   const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
   assert.match(css, /--verdict-buy:\s*color-mix\(in srgb, var\(--up\)/);
-  assert.match(css, /--verdict-hold:\s*color-mix\(in srgb, var\(--brass\)/);
+  assert.match(css, /--verdict-hold:\s*color-mix\(in srgb, var\(--hold\)/);
   assert.match(css, /--verdict-sell:\s*color-mix\(in srgb, var\(--down\)/);
   for (const v of VERDICTS) assert.equal(VERDICT_INK[v], `var(--verdict-${v})`);
 });

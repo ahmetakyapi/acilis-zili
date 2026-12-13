@@ -32,11 +32,10 @@ import {
   nextEdition,
   pendingSymbols,
   slotInstant,
-  slotLabel,
 } from "@/lib/technical";
 import { getPublishedSymbols, getTechnicalBoard } from "@/lib/technical-data";
 import { atlasSummary, planBucket } from "@/lib/technical-visuals";
-import { plural } from "@/lib/utils";
+import { formatEtDateCompact, plural } from "@/lib/utils";
 
 
 export const generateMetadata = pageMetadata({
@@ -215,9 +214,13 @@ export default async function TechnicalPage() {
             kendisinde çizili. Gerekçe ve ölçüm `EditionTrack`te. */}
         {notice && <p className="text-small text-muted">{notice}</p>}
         {latest && (
-          <div className={pulseStyles.editionTrack}>
+          <details name="technical-overview" className={pulseStyles.disclosure}>
+            <summary>
+              <span>{t.technical.latestEdition}</span>
+              <b className="numeral">{formatEtDateCompact(latest.sessionDate, locale)} · {editionTime(latest.sessionDate, latest.slot, locale)}</b>
+            </summary>
             <EditionTrack edition={latest} next={next} variant="latest" locale={locale} t={t} />
-          </div>
+          </details>
         )}
         {/* PANO KÜNYESİ BAŞLIK KARTINDA, ÜÇ ÖLÇÜ (10 Kasım). Üç sayı "Hisse
             Planları" başlığının yanında 15 piksellik bir satırdı; başlık
@@ -250,18 +253,25 @@ export default async function TechnicalPage() {
             başlığıyla aynı kalıp: ad, şerit, sayı. Sayılar ve kural aynı
             (`summary`); ölçüm TechnicalDirectory.module.css → "KOMPAKT
             KAPAK". */}
-        {board.length > 0 && latest && (
-          <PlanGroups
-            title={t.technical.zoneDistance}
-            template={t.technicalVisuals.plansCount}
-            empty={t.technicalVisuals.noPlan}
-            groups={[
-              { key: "inZone", label: t.technical.proximityInZone, companies: grouped.inZone },
-              { key: "near", label: t.technical.proximityNear, companies: grouped.near },
-              { key: "away", label: t.feedVisuals.technicalCover.proximityAway, companies: grouped.away },
-              { key: "belowStop", label: t.technical.proximityBelowStop, companies: grouped.belowStop },
-            ]}
-          />
+        {/* İlk görünümde her şirketin adı ve görüşü planında bulunuyor.
+            Dağılım, saatler ve alım bölgesi ayrı ayrı açılabilir. */}
+        {latest && summary.plans > 0 && (
+          <details name="technical-overview" className={pulseStyles.disclosure}>
+            <summary>
+              <span>{t.technical.zoneDistance}</span>
+              <b>{t.technicalVisuals.plansCount.replace("{n}", String(summary.plans))}</b>
+            </summary>
+            <PlanGroups
+              title={t.technical.zoneDistance}
+              empty={t.technicalVisuals.noPlan}
+              groups={[
+                { key: "inZone", label: t.technical.proximityInZone, companies: grouped.inZone },
+                { key: "near", label: t.technical.proximityNear, companies: grouped.near },
+                { key: "away", label: t.feedVisuals.technicalCover.proximityAway, companies: grouped.away },
+                { key: "belowStop", label: t.technical.proximityBelowStop, companies: grouped.belowStop },
+              ]}
+            />
+          </details>
         )}
       </DirectoryHeader>
 
@@ -302,10 +312,6 @@ export default async function TechnicalPage() {
                     <b>{sharedLabel}</b>
                   </span>
                 )}
-                <span className={styles.stampEdition}>
-                  {t.technical.latestEdition}:{" "}
-                  <b className="numeral">{slotLabel(latest.slot, t)}{"\u00A0· "}{editionTime(latest.sessionDate, latest.slot, locale)}</b>
-                </span>
                 {counts.sell > 0 && <span className={styles.boardNote}>{t.technical.openPlan.whySell}</span>}
               </p>
             </div>
@@ -335,7 +341,7 @@ export default async function TechnicalPage() {
                     />
                     <label htmlFor={stanceFilterId(key)}>
                       {key === "all" ? t.technical.filterAll : verdictLabel(key, t)}
-                      <b className="numeral">{key === "all" ? board.length : counts[key]}</b>
+                      {key === "all" && <b className="numeral">{board.length}</b>}
                     </label>
                   </span>
                 ))}

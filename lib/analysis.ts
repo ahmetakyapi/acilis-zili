@@ -38,25 +38,26 @@ export function verdictLabel(verdict: VerdictKey, t: Dictionary): string {
  * GÖRÜŞ RENKLERİ — tek üçlü, her ekranda aynı (25 Ekim, site geneli renk kararı;
  * sahibi: "renkli olabilir ekranlar, hep renksiz de olmasın; dengesini tutturalım").
  *
- * AL yeşil ailesi, TUT PİRİNÇ (`--brass` ailesi), SAT kırmızı ailesi. TUT mavi
+ * AL yeşil ailesi, TUT açıkta pirinç ve koyuda leylak, SAT kırmızı ailesi. TUT mavi
  * boyanıyordu: mavi sitede etkileşimin rengi, TUT'u tıklanır bir öğe gibi
  * okutuyordu; pirinç "bekle" diyen sıcak bir ara ton ve sitede zaten "dikkat"
- * anlamında. Rozet, halka, şerit ve dağılım hep bu üçlüden; çizimdeki yumuşak
+ * anlamında. Koyu yüzeyde ise çok sayıda sarı rozet uyarı gibi okunuyordu.
+ * Rozet, halka, şerit ve dağılım hep bu üçlüden; çizimdeki yumuşak
  * tonlar `VERDICT_INK`. Bilanço, teknik ve Claude ekranları aynı fonksiyonları
  * çağırıyor, yani renk tek yerden döner.
  */
-const VERDICT_TEXT: Record<VerdictKey, string> = { buy: "text-up", hold: "text-brass-ink", sell: "text-down" };
+const VERDICT_TEXT: Record<VerdictKey, string> = { buy: "text-up", hold: "text-hold-ink", sell: "text-down" };
 export function verdictTextClass(verdict: VerdictKey): string {
   return VERDICT_TEXT[verdict];
 }
 
 /**
- * Rozet zemini — aynı üçlü, yıkanmış hâli. TUT `--brass-ink` (`--brass` değil):
+ * Rozet zemini — aynı üçlü, yıkanmış hâli. TUT `--hold-ink`:
  * mürekkep kendi yıkaması üstünde iki temada AA'yı geçen ton bu çift için var.
  */
 const VERDICT_PILL: Record<VerdictKey, string> = {
   buy: "bg-up-wash text-up",
-  hold: "bg-brass-wash text-brass-ink",
+  hold: "bg-hold-wash text-hold-ink",
   sell: "bg-down-wash text-down",
 };
 export function verdictPillClass(verdict: VerdictKey): string {

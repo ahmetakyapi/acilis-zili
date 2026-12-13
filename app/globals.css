@@ -143,6 +143,9 @@
      Tonu topluca koyulaştırmak `bg-brass` dolgularını da kaydırırdı, oysa
      sorun yalnızca METİNDE. Bu değer aynı wash üstünde 4,88, beyazda 5,64. */
   --brass-ink: #7a6300;
+  --hold: var(--brass);
+  --hold-ink: var(--brass-ink);
+  --hold-wash: var(--brass-wash);
 
   /* Grafik serileri — yönetim panelindeki iki seri (görüntüleme, ziyaretçi).
      Arayüz renklerinden AYRI tutuluyor çünkü ölçütleri farklı: bir grafik
@@ -341,9 +344,10 @@
      düşük doygunluk. Etkileşim mavisi ile veri serisi ayrı kalır.
      Sabit sütun zemini, sayfa üstünde --surface-solid bileşkesidir.
      Sayfa dışında çizim yapan theme-palette.ts de aynı renkleri alır. */
-  /* Lenar'ın nötr yüzey sırasını koru. Sayfada kömür grisi, göstergede
-     gümüş mavisi, TUT ve zil ayrıntılarında mat pirinç. */
-  --page-bg: #101113;
+  /* Lenar'ın nötr yüzey sırasını koru. Geniş alanlar gece tonunda,
+     etkileşim gümüş mavisi. Pirinç zil ve uyarılarda kalır. Aynı görüşün
+     her satırda sarı uyarı gibi görünmemesi için TUT ayrı bir ton alır. */
+  --page-bg: #0d1117;
   /* YÜZEY RAMPASI AÇILDI. Üç basamak birbirinden 0,01 alfa uzaktaydı ve
      #070d16 zeminde hepsi aynı renge iniyordu: panel #10151e, üstündeki kart
      #121820 — aralarındaki kontrast 1,03:1, yani kart görünmüyordu, yalnızca
@@ -358,33 +362,33 @@
   --surface-solid: rgb(255 255 255 / 0.085);
   /* #08101a zemin üstünde beyaz %8,5. Sabit sütun ile yanındaki
      kartın rengini aynı tut. Önceki #1d232c eski zeminden kalmıştı. */
-  --panel-fixed: #242527;
-  --surface-sunken: #23252a;
+  --panel-fixed: #22252b;
+  --surface-sunken: #1e2631;
 
-  --text-strong: #eeeef0;
-  --text-body: #c3c4cc;
-  --text-soft: #adadb9;
+  --text-strong: #e9edf4;
+  --text-body: #c2cbd7;
+  --text-soft: #adb7c5;
   /* 11px'de AA — daha soluk yapma. */
-  --text-muted: #a8abb6;
+  --text-muted: #a3aebe;
   /* Uzun okuma mürekkebi: gövde tonu (#94a7ba) #070d16 zeminde 7,88:1,
      bu ton 11,19:1 — açık temadaki #2a3a4d'nin (10,99:1) karşılığı. */
-  --text-prose: #c9c9d0;
+  --text-prose: #c9d1dd;
 
-  --primary: #b0bdd9;
+  --primary: #b6c4d7;
   --primary-hover: #c8d2e7;
   --primary-deep: #c8d2e7;
   --primary-soft: #aebfdf;
-  --primary-faint: rgb(176 189 217 / 0.18);
-  --primary-wash: rgb(176 189 217 / 0.105);
-  --primary-tint: rgb(176 189 217 / 0.055);
+  --primary-faint: rgb(182 196 215 / 0.18);
+  --primary-wash: rgb(182 196 215 / 0.105);
+  --primary-tint: rgb(182 196 215 / 0.055);
   /* Koyu temada wash üzerinde kontrast zaten 6,91:1 — ayrı bir ton gerekmiyor. */
   --primary-ink: var(--primary);
   --on-primary: #0a0a0b;
 
-  --up: #77cba9;
-  --up-wash: rgb(119 203 169 / 0.11);
-  --down: #f58d99;
-  --down-wash: rgb(245 141 153 / 0.11);
+  --up: #60c7a1;
+  --up-wash: rgb(96 199 161 / 0.11);
+  --down: #f28790;
+  --down-wash: rgb(242 135 144 / 0.11);
   --flat: var(--text-muted);
 
   /* Kenarlıklar da bir kademe yukarı: yüzeyler açılınca 0,08'lik bir saç
@@ -408,6 +412,9 @@
   --brass-wash: rgb(214 185 121 / 0.14);
   /* Koyu temada yön ters: metin zeminden AÇIK olmalı. */
   --brass-ink: #e6cc93;
+  --hold: #aea4d6;
+  --hold-ink: #c5bce9;
+  --hold-wash: rgb(174 164 214 / 0.11);
 
   /* Koyu temanın grafik serileri AYRI SEÇİLDİ, açık temanın çevrilmişi
      değil. Arayüzün koyu tema mavisi (#35b8ff) grafik işareti olarak fazla
@@ -415,25 +422,25 @@
      neredeyse siyah bir zeminde çizgi olarak parlıyor. Bu iki değer aynı
      altı kontrolden koyu zeminle (#0b111c) geçti: protan/tritan ΔE
      22,7 / 20,9, normal görüş 24,0. */
-  --chart-a: #639acb;
+  --chart-a: #83a6c5;
   /* 31 Ekim: ikinci seri pirinçten altın sarısına geçti (--brass ile aynı
      karar); ΔE ölçümleri eski #b3822a içindi, yeniden ölçülmeli. */
-  --chart-b: #c4a42f;
-  --chart-a-fill: rgb(99 154 203 / 0.13);
+  --chart-b: #cda963;
+  --chart-a-fill: rgb(131 166 197 / 0.13);
   /* Koyu zeminde açıklık bir kademe yukarı — aynı gerekçe, aynı aile. */
-  --chart-c: #9b8cf0;
-  --chart-d: #3faea6;
+  --chart-c: #ae9ed9;
+  --chart-d: #60b6b1;
 
   --impact-high: #e8eef7;
   --impact-med: #93a3b8;
   --impact-low: #4c5d72;
 
-  --chrome: #101113;
+  --chrome: #0d1117;
   --chrome-border: rgb(255 255 255 / 0.08);
 
   /* Mockup burada beyaz bir scrim çiziyor; koyu temada arka planı diyalogdan
      DAHA parlak yapıyor. Karartma yönü korundu — bilinçli sapma. */
-  --overlay-surface: #282a2f;
+  --overlay-surface: #202936;
   --scrim: rgb(2 6 12 / 0.6);
   /* Koyuda gölge zor okunur; derinliği her basamağın ÜST KENARINDAKİ ışık
      çizgisi taşır (ışık yukarıdan düşer) ve %4'lük beyaz halka kenarı gece
@@ -456,7 +463,7 @@
 
   --page-glow: radial-gradient(
     90% 55% at 18% -8%,
-    #212328 0%,
+    #1c1e23 0%,
     rgb(23 23 25 / 0) 60%
   );
 
@@ -464,7 +471,7 @@
      kademe açık. */
   --mark-edge: rgb(255 255 255 / 0.24);
 
-  --display-stop-1: #eeeef0;
+  --display-stop-1: #e9edf4;
   --display-stop-2: #e0e1e6;
   --display-stop-3: #c0cadb;
   --display-gradient: linear-gradient(
@@ -475,7 +482,7 @@
     var(--display-stop-3) 100%
   );
 
-  --display-gradient-tight: linear-gradient(100deg, #eeeef0 0%, #c9d0dd 100%);
+  --display-gradient-tight: linear-gradient(100deg, #e9edf4 0%, #c9d0dd 100%);
 
   /* KOYU GEZİNME SAKİN MÜREKKEPLE (31 Ekim, sahibinin itirazı: "menü kısmı
      dark temada hiç hoş durmuyor"). Degrade 14 piksellik etikete
@@ -485,8 +492,8 @@
      (#b9c6d4, muted'dan bir kademe parlak), üzerine gelince açık bir ışık
      bandı geçiyor; seçili sekme beyaz, altında mavi işaret. Açık temanın
      lacivert→mavi degradesi (24 Eylül isteği) aynen kalıyor. */
-  --nav-gradient: linear-gradient(100deg, #c3c4cc 0%, #c3c4cc 38%, #d9d9e1 50%, #c3c4cc 62%, #c3c4cc 100%);
-  --nav-gradient-active: linear-gradient(100deg, #eeeef0 0%, #d8dbe4 100%);
+  --nav-gradient: linear-gradient(100deg, #c2cbd7 0%, #c2cbd7 38%, #d9d9e1 50%, #c2cbd7 62%, #c2cbd7 100%);
+  --nav-gradient-active: linear-gradient(100deg, #e9edf4 0%, #d8dbe4 100%);
 
   --mark-shadow: 0 1px 2px rgb(0 0 0 / 0.5), 0 4px 12px rgb(0 0 0 / 0.35);
 
@@ -497,24 +504,24 @@
   /* Rampa gece temasında TERS yönde açılır: koyu zeminde öne çıkan ton
      parlak olandır, en büyük pay onu alır. Otomatik çevirme değil, kendi
      basamakları — en koyu uç zeminde 2,8:1. */
-  --share-1: #afcce6;
-  --share-2: #80add8;
-  --share-3: #4f83ae;
-  --share-4: #345777;
+  --share-1: #b2c9de;
+  --share-2: var(--chart-a);
+  --share-3: #6084a2;
+  --share-4: #425e78;
   --share-rest: #8497a9;
 
   /* Olasılıklar — koyu zeminin kendi basamakları (otomatik çevirme değil);
      doğrulayıcıda açıklık bandı 0,48–0,67, komşu dilimler renk körlüğünde
      ΔE ≥ 15,3. Cumhuriyetçi tonu `--down` pembesinden ayrı: daha turuncu
      ve daha koyu (ΔE 12,9; ikisi bu sayfada aynı çizimde hiç durmuyor). */
-  --fed-cut-50: #a37ad9;
-  --fed-cut: #7646b4;
-  --fed-hold: #4497dc;
-  --fed-hike: #bb8a30;
+  --fed-cut-50: #ae91d4;
+  --fed-cut: #75549e;
+  --fed-hold: var(--chart-a);
+  --fed-hike: #c1964d;
   --fed-hike-50: #8a5a0c;
-  --party-dem: #6f87ee;
-  --party-rep: #d0612a;
-  --odds-yes: #4497dc;
+  --party-dem: #869ddd;
+  --party-rep: #d47c55;
+  --odds-yes: var(--chart-a);
 
   color-scheme: dark;
 }
@@ -584,11 +591,11 @@
 :root[data-theme="light"] { --bar-soft: color-mix(in srgb, var(--primary) 50%, transparent); }
 :root[data-theme="dark"] { --bar-soft: color-mix(in srgb, var(--primary) 45%, transparent); }
 /* GÖRÜŞ ÇİZİM TONLARI — tek kaynak (25 Ekim, site geneli renk kararı).
-   AL yeşil, TUT pirinç, SAT kırmızı; halka, şerit, dağılım dilimi, kart üst
+   AL yeşil, TUT açıkta pirinç ve koyuda leylak, SAT kırmızı; halka, şerit, dağılım dilimi, kart üst
    çizgisi bu üç değişkenden. Yön renginin kendisi değil, kart zeminiyle
    (opak `--premium-surface`) karışmış hâli: görüş "+%2,1"in doygun
    yeşiliyle yan yana bir fiyat hareketi gibi okunmasın. Metin ve rozet
-   tonu ayrı (`text-up` / `text-brass-ink` / `text-down`, `verdictTextClass`).
+   tonu ayrı (`text-up` / `text-hold-ink` / `text-down`, `verdictTextClass`).
    TS tarafı aynı değişkenleri okur (`VERDICT_INK`, lib/analysis.ts);
    analist kovaları da (`BUCKET_INK`). Yüzde elle yazılmaz.
 
@@ -599,13 +606,13 @@
    açık, adı ve sayısı yanında yazılı (açık 1,92/2,13, koyu 2,77/1,97). */
 :root {
   --verdict-buy: color-mix(in srgb, var(--up) 74%, var(--premium-surface));
-  --verdict-hold: color-mix(in srgb, var(--brass) 85%, var(--premium-surface));
+  --verdict-hold: color-mix(in srgb, var(--hold) 85%, var(--premium-surface));
   --verdict-sell: color-mix(in srgb, var(--down) 74%, var(--premium-surface));
   --verdict-buy-soft: color-mix(in srgb, var(--up) 42%, var(--premium-surface));
   --verdict-sell-soft: color-mix(in srgb, var(--down) 42%, var(--premium-surface));
 }
 :root[data-theme="dark"] {
-  --premium-surface: #1b1c20;
+  --premium-surface: #161c25;
   --premium-highlight: rgb(255 255 255 / .045);
   --premium-shadow: 0 0 #0000;
   --premium-shadow-hover: 0 0 #0000;
@@ -636,10 +643,10 @@
 }
 :root[data-theme="dark"] {
   --heat-mix-1: 12%;
-  --heat-mix-2: 26%;
-  --heat-mix-3: 40%;
-  --heat-deep-up: color-mix(in oklab, var(--up) 52%, var(--premium-surface));
-  --heat-deep-down: color-mix(in oklab, var(--down) 64%, var(--premium-surface));
+  --heat-mix-2: 22%;
+  --heat-mix-3: 34%;
+  --heat-deep-up: color-mix(in oklab, var(--up) 45%, var(--premium-surface));
+  --heat-deep-down: color-mix(in oklab, var(--down) 54%, var(--premium-surface));
   --heat-deep-ink: var(--text-strong);
 }
 
@@ -684,6 +691,8 @@
   --color-brass: var(--brass);
   --color-brass-bright: var(--brass-bright);
   --color-brass-ink: var(--brass-ink);
+  --color-hold-ink: var(--hold-ink);
+  --color-hold-wash: var(--hold-wash);
   --color-brass-wash: var(--brass-wash);
 
   --color-panel-fixed: var(--panel-fixed);

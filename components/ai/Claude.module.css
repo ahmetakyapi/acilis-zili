@@ -38,7 +38,7 @@
    lib/analysis.ts): AL yeşil, TUT PİRİNÇ (maviydi; mavi etkileşim), SAT kırmızı. */
 [data-verdict="buy"] .focusVerdict b { color:var(--up); }
 [data-verdict="sell"] .focusVerdict b { color:var(--down); }
-[data-verdict="hold"] .focusVerdict b { color:var(--brass-ink); }
+[data-verdict="hold"] .focusVerdict b { color:var(--hold-ink); }
 
 /* ---- Rapor sekmesi ---- */
 .reportWrap { display:grid; gap:16px; min-width:0; }
@@ -126,7 +126,7 @@
 .latest b { font-weight:700; color:var(--text-strong); }
 .latest[data-verdict="buy"] b { color:var(--up); }
 .latest[data-verdict="sell"] b { color:var(--down); }
-.latest[data-verdict="hold"] b { color:var(--brass-ink); }
+.latest[data-verdict="hold"] b { color:var(--hold-ink); }
 .latest small { font-size:13px; font-weight:400; color:var(--text-muted); }
 
 /* Çıkış: önce soru ve seçenekler yukarı kaçar, sonra durum ve hak; düğmenin
@@ -172,7 +172,7 @@
 .historyVerdict { font-size:16px; font-weight:700; letter-spacing:-.03em; color:var(--text-strong); }
 [data-verdict="buy"] > .historyVerdict { color:var(--up); }
 [data-verdict="sell"] > .historyVerdict { color:var(--down); }
-[data-verdict="hold"] > .historyVerdict { color:var(--brass-ink); }
+[data-verdict="hold"] > .historyVerdict { color:var(--hold-ink); }
 [data-verdict="insufficient"] > .historyVerdict { color:var(--text-muted); }
 .historyAuthor { display:flex; align-items:center; gap:7px; min-width:0; font-size:14px; font-weight:600; color:var(--text-body); }
 .historyAuthor > span:last-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:12em; }
@@ -247,7 +247,7 @@
 .companyVerdict { font-size:18px; font-weight:700; letter-spacing:-.03em; color:var(--text-strong); }
 .companyCard[data-verdict="buy"] .companyVerdict { color:var(--up); }
 .companyCard[data-verdict="sell"] .companyVerdict { color:var(--down); }
-.companyCard[data-verdict="hold"] .companyVerdict { color:var(--brass-ink); }
+.companyCard[data-verdict="hold"] .companyVerdict { color:var(--hold-ink); }
 .companyHint { font-size:15px; line-height:1.55; color:var(--text-body); }
 /* KART GERİLİNCE DÜĞME DİPTE (28 Kasım 2026, Görsel Tur 5; gerekçe
    ClaudeCta.tsx → ClaudeCompanyCard). `display:grid` iken gerilen kartta
@@ -377,7 +377,7 @@ a.tlRow:focus-visible { outline:2px solid var(--line-focus); outline-offset:-2px
 .tlVerdict b { font-size:15px; font-weight:700; letter-spacing:-.02em; line-height:1.15; color:var(--text-strong); overflow-wrap:anywhere; }
 [data-verdict="buy"] .tlVerdict b { color:var(--up); }
 [data-verdict="sell"] .tlVerdict b { color:var(--down); }
-[data-verdict="hold"] .tlVerdict b { color:var(--brass-ink); }
+[data-verdict="hold"] .tlVerdict b { color:var(--hold-ink); }
 [data-verdict="insufficient"] .tlVerdict b { color:var(--text-muted); }
 .tlRingEmpty { flex:none; width:36px; height:36px; border-radius:50%; border:2px solid var(--line); box-sizing:border-box; }
 .tlBy { display:flex; align-items:center; gap:8px; min-width:0; font-size:12.5px; font-weight:600; color:var(--text-body); }

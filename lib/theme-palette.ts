@@ -11,10 +11,10 @@ export const THEME_PALETTE = {
     rule: "rgb(10 10 11 / 0.15)", water: "rgb(36 83 198 / 0.045)",
   },
   dark: {
-    page: "#101113", card: "#1b1c20", accent: "#b0bdd9", onPrimary: "#0a0a0b",
-    strong: "#eeeef0", body: "#c3c4cc", muted: "#a8abb6", brass: "#d6b979",
-    up: "#77cba9", down: "#f58d99", lane: "rgb(255 255 255 / 0.055)",
-    rule: "rgb(255 255 255 / 0.16)", water: "rgb(176 189 217 / 0.055)",
+    page: "#0d1117", card: "#161c25", accent: "#b6c4d7", onPrimary: "#0a0a0b",
+    strong: "#e9edf4", body: "#c2cbd7", muted: "#a3aebe", brass: "#d6b979",
+    up: "#60c7a1", down: "#f28790", lane: "rgb(255 255 255 / 0.055)",
+    rule: "rgb(255 255 255 / 0.16)", water: "rgb(182 196 215 / 0.055)",
   },
 } as const satisfies Record<Theme, Record<string, string>>;
 

@@ -615,7 +615,7 @@
 }
 .alerts li[data-tag="up"] svg, .alerts li[data-tag="buy"] svg, .alerts li[data-flag="up"] svg { color: var(--up); }
 .alerts li[data-tag="down"] svg, .alerts li[data-tag="sell"] svg, .alerts li[data-flag="down"] svg { color: var(--down); }
-.alerts li[data-tag="hold"] svg { color: var(--brass-ink); }
+.alerts li[data-tag="hold"] svg { color: var(--hold-ink); }
 
 /* Görüşler kartın dibinde, iki eşit sütun: komşu kartların hapları aynı
    hatta ve aynı genişlikte (gerekçe PortfolioCards.tsx). */

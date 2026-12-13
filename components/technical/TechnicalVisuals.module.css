@@ -50,7 +50,7 @@
 .groupHead { display:grid; grid-template-columns:var(--cols); column-gap:var(--gap); align-items:end; row-gap:2px; padding:0 8px 6px; border-bottom:1px solid var(--line-soft); }
 .groupTitle { grid-column:1 / -1; display:flex; align-items:baseline; gap:6px; font-size:14px; font-weight:700; letter-spacing:.06em; color:var(--text-strong); }
 .groupTitle[data-verdict="buy"] { color:var(--up); }
-.groupTitle[data-verdict="hold"] { color:var(--brass-ink); }
+.groupTitle[data-verdict="hold"] { color:var(--hold-ink); }
 .groupTitle[data-verdict="sell"] { color:var(--down); }
 .groupTitle b { font-weight:600; letter-spacing:0; color:var(--text-muted); }
 .axisNames { grid-column:2; position:relative; height:15px; font-size:13px; line-height:15px; color:var(--text-muted); }

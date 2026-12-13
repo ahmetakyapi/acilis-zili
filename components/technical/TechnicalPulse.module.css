@@ -75,7 +75,7 @@
 
 .pulseSlice[data-verdict="buy"] .pulseTip b { color:var(--up); }
 
-.pulseSlice[data-verdict="hold"] .pulseTip b { color:var(--brass-ink); }
+.pulseSlice[data-verdict="hold"] .pulseTip b { color:var(--hold-ink); }
 
 .pulseSlice[data-verdict="sell"] .pulseTip b { color:var(--down); }
 
@@ -908,35 +908,40 @@
 .directoryHeader:global(.page-frame) > :global(.page-heading-copy) [data-title-share] h1 {
   font-size:clamp(30px,3.1vw,44px); line-height:1.12; letter-spacing:-.045em;
 }
-.directoryHeader:global(.page-frame) > :global(.page-heading-copy) > .editionTrack {
-  margin-top:14px; padding-top:14px; border-color:var(--line-soft);
-}
-.directoryHeader:global(.page-frame) > :global(.page-heading-copy) { justify-content:flex-start; }
-
 /* Üçlü sayfa yerine tek bakışta takip listesi. Şirketlere en az 570 px
    ayrıldığında dört sütun oluşur. Saatlere ve planlara da pay bırak. */
-@media (min-width:1120px) {
-  .directoryHeader.directoryHeader:global(.page-frame)[data-has-visual="true"] {
-    grid-template-columns:minmax(390px, 2fr) minmax(0, 3fr);
-    gap:18px;
-  }
-  .directoryHeader.directoryHeader[data-has-visual="true"] > :last-child { padding-left:18px; }
-  .directoryHeader:global(.page-frame)[data-has-visual="true"] > :global(.page-heading-copy) { justify-content:space-between; }
-  .directoryHeader .pulse[data-variant="directory"] > div:first-child { flex:1 0 auto; }
+/* Telefonun ilk ekranını planlara bırak. Saat ve bölge yalnız seçimle
+   açılır. Sağdaki liste açıldığında iki sütunun altına tam enle iner. */
+.directoryHeader:global(.page-frame)[data-has-visual="true"] > :global(.page-heading-copy) {
+  justify-content:flex-start; gap:0; min-width:0;
 }
-@media (min-width:768px) and (max-width:1119px) {
-  .directoryHeader.directoryHeader:global(.page-frame)[data-has-visual="true"] { grid-template-columns:minmax(0,1fr); gap:16px; }
-  /* Orta genişlikte tarih ile bölgeler aynı hizada, liste altta
-     tam genişlikte. Saatleri dar bir yarım sütuna hapsetme. */
-  .directoryHeader:global(.page-frame)[data-has-visual="true"] > :global(.page-heading-copy) {
-    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:20px; align-content:start;
+.directoryHeader:global(.page-frame) [data-title-share] { margin-bottom:10px; }
+.disclosure { border-top:1px solid var(--line-soft); min-width:0; }
+.disclosure summary {
+  display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:10px;
+  min-height:44px; padding:6px 2px; cursor:pointer; list-style:none;
+  font-size:var(--text-base); line-height:1.35; font-weight:600; color:var(--text-body);
+}
+.disclosure summary::-webkit-details-marker { display:none; }
+.disclosure summary b { color:var(--text-strong); font-weight:600; }
+.disclosure summary::after {
+  content:""; width:7px; height:7px; margin:-3px 4px 0 1px; border-right:1.5px solid; border-bottom:1.5px solid;
+  transform:rotate(45deg); color:var(--text-muted);
+}
+.disclosure[open] summary::after { transform:rotate(225deg); margin-top:3px; }
+.disclosure[open] summary, .disclosure summary:hover { color:var(--primary-ink); }
+.disclosure[open] summary b { visibility:hidden; }
+.disclosure[open] > section { margin:0 0 10px; }
+@media (min-width:900px) {
+  .directoryHeader.directoryHeader:global(.page-frame)[data-has-visual="true"] {
+    display:grid; grid-template-columns:minmax(356px, 2fr) minmax(0,3fr); gap:16px 24px; align-items:center;
   }
-  .directoryHeader:global(.page-frame) [data-title-share],
-  .directoryHeader:global(.page-frame) > :global(.page-heading-copy) > p { grid-column:1/-1; }
-  .directoryHeader:global(.page-frame) > :global(.page-heading-copy) > :is(.editionTrack,section) {
-    margin-block:10px 0; padding-top:12px; align-content:start;
-  }
+  .directoryHeader.directoryHeader[data-has-visual="true"] > :last-child,
+  .directoryHeader .pulse[data-variant="directory"] { display:contents; }
+}
+@media (max-width:899px) {
+  .directoryHeader.directoryHeader:global(.page-frame)[data-has-visual="true"] { grid-template-columns:minmax(0,1fr); gap:0; }
   .directoryHeader.directoryHeader[data-has-visual="true"] > :last-child {
-    border-left:0; padding-left:0; border-top:1px solid var(--line); padding-top:16px;
+    padding:8px 0 0; border-left:0; border-top:1px solid var(--line-soft);
   }
 }

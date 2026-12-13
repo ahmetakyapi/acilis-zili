@@ -1,9 +1,6 @@
 /* Sayı ve şirket listesi tek seçim. Dört çubuk da aynı plan sayısını
    baz alır. Boş grupta varsayılan bir uzunluk veya tıklama yok. */
-.section { container:plan-groups / inline-size; display:grid; gap:10px; padding-top:16px; margin-top:16px; border-top:1px solid var(--line-soft); }
-.top { display:flex; flex-wrap:wrap; gap:4px 12px; justify-content:space-between; align-items:baseline; }
-.top h2 { margin:0; font-size:var(--text-read); font-weight:700; color:var(--text-strong); }
-.top > span { font-size:var(--text-small); color:var(--text-muted); font-weight:600; }
+.section { container:plan-groups / inline-size; display:grid; gap:10px; padding:4px 0 12px; }
 .groups { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
 .groups button {
   --tone:var(--text-muted);

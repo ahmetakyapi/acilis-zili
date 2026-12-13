@@ -14,8 +14,8 @@ type Group = {
 
 /** Görüş ile bölge birbirinden bağımsız. Buradaki seçimin sonucu hemen
  * altında açılır. Kart süzgecini sessizce değiştirmez. */
-export function PlanGroups({ title, template, empty, groups }: {
-  title: string; template: string; empty: string; groups: Group[];
+export function PlanGroups({ title, empty, groups }: {
+  title: string; empty: string; groups: Group[];
 }) {
   const [key, setKey] = useState<Group["key"] | null>(null);
   const id = useId();
@@ -23,7 +23,6 @@ export function PlanGroups({ title, template, empty, groups }: {
   const total = groups.reduce((n,g) => n + g.companies.length, 0);
   if (!selected) return <p className="text-small text-muted">{empty}</p>;
   return <section className={styles.section} aria-label={title}>
-    <div className={styles.top}><h2>{title}</h2><span>{template.replace("{n}", String(total))}</span></div>
     <div className={styles.groups} role="group" aria-label={title}>
       {groups.map((group) => <button key={group.key} type="button" data-bucket={group.key}
         aria-pressed={group === selected} aria-controls={id} disabled={!group.companies.length}

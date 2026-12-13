@@ -71,6 +71,11 @@
   background:linear-gradient(180deg, var(--overlay-surface), color-mix(in srgb,var(--primary) 2%,var(--overlay-surface)));
   border-color:var(--line); box-shadow:0 3px 16px color-mix(in srgb,var(--text-strong) 3%,transparent);
 }
+/* Gezinme sabit bir yüzey. En açık grafit katman yalnız açılır menüde. */
+:global(html[data-theme="dark"]) .masthead:global(.premium-masthead) {
+  background:linear-gradient(180deg,var(--premium-surface),color-mix(in srgb,var(--premium-surface) 72%,var(--page-bg)));
+  border-color:var(--line); box-shadow:none;
+}
 .masthead :global(.masthead-link) { isolation:isolate; }
 .masthead :global(.masthead-link)::before {
   content:""; position:absolute; inset:11px 1px; z-index:-1; border-radius:11px;

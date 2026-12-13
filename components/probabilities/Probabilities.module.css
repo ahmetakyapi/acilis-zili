@@ -392,7 +392,13 @@ div.cardFoot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16p
   .coverStrip li:nth-child(2n) { border-left: 1px solid var(--line-soft); }
 }
 /* Rozet tek satır: 1440da "24 Saatte / Değişmedi" diye ikiye bölünüyordu (kolon 140, rozet 150 piksel). */
-.coverStrip .tileDelta { white-space: nowrap; }
+@media (min-width:1200px) { .coverStrip .tileDelta { white-space:nowrap; } }
+.coverStrip .tileMeta { min-width:0; }
+.coverStrip .tileDelta { max-width:100%; }
+@media (max-width:359px) {
+  .coverStrip .tile { padding-inline:4px; }
+  .coverStrip .gauge { width:min(100%,112px); }
+}
 @media (min-width: 900px) { .coverStrip .tile { padding-inline: 8px; column-gap: 12px; } .coverStrip .gauge { width: 124px; } }
 
 /* Katlama anahtarı telefonda 44 piksel hedef (önce 18; 390'da ölçüldü).

@@ -24,15 +24,15 @@
 /* ---- Üç sayı + kalın şerit ---- */
 .tally { display:grid; gap:7px; }
 .counts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:0; }
+.counts[data-pending] { grid-template-columns:repeat(3,minmax(0,1fr)) minmax(max-content,1fr); }
 .counts > div { display:grid; gap:2px; min-width:0; }
 .counts dt { color:var(--text-muted); font-size:14px; font-weight:700; letter-spacing:.03em; line-height:1.3; }
 .counts > [data-verdict="buy"] dt { color:var(--up); }
-.counts > [data-verdict="hold"] dt { color:var(--brass-ink); }
+.counts > [data-verdict="hold"] dt { color:var(--hold-ink); }
 .counts > [data-verdict="sell"] dt { color:var(--down); }
-/* Display sayı: 700, −0,03em (ortak ölçü). Pay sayının taban çizgisinde,
-   künye puntosunda. */
-.counts dd { display:flex; align-items:baseline; gap:6px; margin:0; color:var(--text-strong); font-size:24px; font-weight:700; letter-spacing:-.03em; line-height:1.05; }
-.counts dd small { color:var(--text-muted); font-size:14px; font-weight:600; letter-spacing:0; }
+/* Display sayı: 700, −0,03em (ortak ölçü). */
+.counts dd { margin:0; color:var(--text-strong); font-size:24px; font-weight:700; letter-spacing:-.03em; line-height:1.05; }
+.counts [data-verdict="pending"] dd { color:var(--text-muted); }
 /* Boş görüş yerinde durur ama susar: sütun hizası bozulmaz, "AL 0" okunur. */
 .counts > [data-empty] dt, .counts > [data-empty] dd { color:var(--text-muted); }
 /* Şerit 12 piksel: panelin kahraman çizimi (kural: satırın kahramanıysa
@@ -45,7 +45,7 @@
 
 /* ---- Görüş kümeleri ---- */
 .group { display:grid; gap:4px; padding-top:9px; border-top:1px solid var(--line-soft); }
-.groupHead { display:flex; align-items:center; justify-content:space-between; gap:10px; color:var(--text-muted); font-size:14px; font-weight:600; }
+.groupHead { display:flex; align-items:center; }
 .pending { display:flex; align-items:center; gap:10px; min-width:0; padding-top:9px; border-top:1px solid var(--line-soft); }
 .pendingSymbols { min-width:0; color:var(--text-muted); font-family:var(--font-mono); font-size:14px; font-weight:600; line-height:1.4; overflow-wrap:anywhere; }
 .pendingTag { flex:none; display:inline-flex; align-items:center; height:22px; padding-inline:8px; border-radius:999px; background:var(--surface-sunken); color:var(--text-muted); font-size:14px; font-weight:600; }
@@ -79,14 +79,12 @@
   .more summary:hover { text-decoration:underline; }
 }
 @media (prefers-reduced-motion:no-preference) {
-  .row > :first-child, .more svg { transition:transform 220ms var(--ease-brand); }
-  .row:is(:hover,:focus-visible) > :first-child { transform:translateY(-1px) scale(1.05); }
+  .more svg { transition:transform var(--mark) var(--ease-brand); }
 }
 @container technical-home (max-width:280px) {
   .row { grid-template-columns:auto minmax(0,1fr) fit-content(53%); column-gap:6px; }
   .identity b, .change { font-size:16px; }
   .counts { gap:4px; }
-  .counts dd { flex-wrap:wrap; gap:2px 4px; font-size:24px; }
 }
 .note { margin:0; color:var(--text-muted); font-size:13px; line-height:1.45; }
 
@@ -101,6 +99,5 @@
 @container technical-home (min-width:640px) {
   .rows { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .rows li:nth-child(2) { border-top:0; }
-  .counts { grid-template-columns:repeat(3,minmax(0,160px)); }
   .editions { grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:32px; }
 }

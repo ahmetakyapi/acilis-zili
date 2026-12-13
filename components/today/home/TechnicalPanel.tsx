@@ -204,8 +204,17 @@ export function TechnicalPanelView({
   latest: string | null;
   next: string | null;
 }) {
-  const total = groups.reduce((sum, group) => sum + group.items.length, 0) + pending.length;
+  // Şeritteki gri payın da adı ve sayısı olmalı. Örneğin 15 hissede
+  // yalnız 11 yayın varken kalan dört şirket bir görüşe ait değildir.
+  const tallies = groups.map(({ verdict, items }) => ({
+    key: String(verdict), label: verdictLabel(verdict, t), count: items.length,
+  }));
+  if (pending.length) tallies.push({ key: "pending", label: t.technical.pendingLabel, count: pending.length });
+  const total = tallies.reduce((sum, group) => sum + group.count, 0);
   const share = new Intl.NumberFormat(locale === "tr" ? "tr-TR" : "en-US", { style: "percent", maximumFractionDigits: 0 });
+  const distribution = tallies.map(({ count, label }) => total
+    ? `${label} ${count} (${share.format(count / total)})`
+    : `${label} ${count}`);
   const stockCount = (n: number) => (n === 1 ? t.technical.stockCountOne : t.technical.stockCount).replace("{n}", String(n));
   /* Önceki ölçüler ve kararlar (13 Aralık düzeni aşağıda). SÜTUN SAYISI SUNUCUDA, SATIRLAR DENGELİ: rayda satıra en çok 6 hücre
      sığar; 7 hisse 6 + 1 değil 4 + 3, 9 hisse 5 + 4 dizilir (sarkan tek
@@ -295,26 +304,23 @@ export function TechnicalPanelView({
         action={<PanelLink href="/teknik-analiz">{t.common.showAll}</PanelLink>}
       />
       <div className={styles.body}>
-        {/* ÜÇ SAYI + ŞERİT: "kaç hisse hangi görüşte" tek bakışta. */}
-        <div className={styles.tally} role="img" aria-label={`${t.technical.distribution}: ${groups.map((group) => `${verdictLabel(group.verdict, t)} ${group.items.length}`).join(", ")}`}>
-          <dl className={styles.counts} aria-hidden="true">
-            {groups.map((group) => (
-              <div key={group.verdict} data-verdict={group.verdict} data-empty={group.items.length === 0 || undefined}>
-                <dt>{verdictLabel(group.verdict, t)}</dt>
-                <dd className="numeral">
-                  {group.items.length}
-                  {group.items.length > 0 && total > 0 && <small>{share.format(group.items.length / total)}</small>}
-                </dd>
+        {/* Sayı üstte bir kez, oran şeritte. Tam oranı erişilebilir
+            açıklamada ve imleç altında koru. */}
+        <div className={styles.tally} role="img" aria-label={`${t.technical.distribution}: ${distribution.join(", ")}`}>
+          <dl className={styles.counts} data-pending={pending.length > 0 || undefined} aria-hidden="true">
+            {tallies.map(({ key, label, count }, index) => (
+              <div key={key} data-verdict={key} data-empty={count === 0 || undefined} title={distribution[index]}>
+                <dt>{label}</dt>
+                <dd className="numeral">{count}</dd>
               </div>
             ))}
           </dl>
           <span className={styles.strip} data-draw aria-hidden="true">
-            {groups.map((group, index) =>
-              group.items.length > 0 ? (
-                <i key={group.verdict} className="bar-fill" data-verdict={group.verdict} style={{ flexGrow: group.items.length, "--i": index } as CSSProperties} />
+            {tallies.map(({ key, count }, index) =>
+              count > 0 ? (
+                <i key={key} className="bar-fill" data-verdict={key} style={{ flexGrow: count, "--i": index } as CSSProperties} />
               ) : null,
             )}
-            {pending.length > 0 && <i className="bar-fill" data-verdict="pending" style={{ flexGrow: pending.length, "--i": 3 } as CSSProperties} />}
           </span>
         </div>
 
@@ -322,7 +328,6 @@ export function TechnicalPanelView({
           <section key={group.verdict} className={styles.group} aria-label={`${verdictLabel(group.verdict, t)} · ${stockCount(group.items.length)}`}>
             <p className={styles.groupHead}>
               <VerdictPill verdict={group.verdict} label={verdictLabel(group.verdict, t)} size="sm" />
-              <span className="numeral">{stockCount(group.items.length)}</span>
             </p>
             {cells(group.items, verdictLabel(group.verdict, t))}
           </section>
