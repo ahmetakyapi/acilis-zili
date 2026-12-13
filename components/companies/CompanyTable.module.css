@@ -58,17 +58,24 @@
 }
 @media(min-width:640px) {
   .compareBar { display:none; }
+  /* Haftalık doluyken uzun şirket adı bütün tabloya alt sınır koymasın.
+     Ad kalan yere sığar, tam adı bağlantıda kalır. 13 Aralık, 60 satır
+     ve iki tema, 768/1024/1440 ekranlarda kap taşması 14/8/8 → 0 px. */
+  .table th[scope="row"] > a { contain:inline-size; }
 }
 /* ---- 640–1023: KAYMAYAN ORTA TABLO (10 Kasım gece, son tur). Önce kap
    kayıyordu (768'de içerik 1015 > kap 718). Sektör ve Hacim 1024+;
-   640–767'de Haftalık da düşer. Sayı sütunları içeriği kadar. ---- */
+   640–767'de Haftalık da düşüyordu. Sayı sütunları içeriği kadar. ---- */
 @media(min-width:640px) and (max-width:1023px) {
   .table :is(.volume, .volumeHead) { display:none; }
   .table :is(.changeCell, .changeHead, .priceCell, .priceHead, .weekCell, .weekHead, .capCell, .capHead) { width:1%; }
   .panel .table { --cell-pad:8px; --name-max:130px; --day-lane:48px; --week-lane:32px; }
 }
 @media(min-width:640px) and (max-width:767px) {
-  .table :is(.weekCell, .weekHead) { display:none; }
+  /* 13 Aralık: Haftalık'a göre sıralayıp telefonu çevirince seçili
+     ölçü kayboluyordu. Sıra numarası yerine haftalık değişim sığar.
+     640'ta 590 px kapta beş sütun, taşma 10 → 0 px. */
+  .panel .table { --rank-display:none; --company-start:20px; --cell-pad:6px; --day-lane:32px; --week-lane:28px; }
 }
 @media(min-width:768px) and (max-width:1023px) {
   .panel .table { --cell-pad:10px; --name-max:120px; --day-lane:56px; --week-lane:32px; }

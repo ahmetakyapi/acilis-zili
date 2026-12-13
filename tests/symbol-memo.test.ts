@@ -41,6 +41,47 @@ test("farklı kombinasyonlar önbelleği paylaşır: yalnız eksik sembol sorulu
   assert.equal(b.oldestAt, 1_000_000);
 });
 
+test("haftalık değişimde eski ve yeni paketler kendi ömürleri boyunca birlikte döner", async () => {
+  const t = setup();
+  const hour = 60 * 60_000;
+  const read = (symbols: string[]) => t.memo.get(symbols, hour, t.fetcher, { now: t.now });
+  await read(["AAPL", "NVDA"]);
+  t.tick(hour - 1);
+  const mixed = await read(["AAPL", "NVDA", "ANT"]);
+  assert.deepEqual(t.calls, [["AAPL", "NVDA"], ["ANT"]]);
+  assert.deepEqual(mixed.data, { AAPL: 4, NVDA: 4, ANT: 3 });
+  assert.equal(mixed.oldestAt, 1_000_000);
+
+  // Süre dolunca yalnız eski paket tazelenir. Sağlayıcı düşerse
+  // bir saatlik satırlar yedek olarak dönmez.
+  t.tick(1);
+  t.setNext(() => ({ ok: false, failure: "429" }));
+  const expired = await read(["AAPL", "NVDA", "ANT"]);
+  assert.deepEqual(t.calls[2], ["AAPL", "NVDA"]);
+  assert.deepEqual(expired.data, { ANT: 3 });
+  assert.equal(expired.failure, "429");
+});
+
+test("yeni seansın uzun süresi önceki seansın dolmuş kaydını canlandırmaz", async () => {
+  const t = setup();
+  await t.memo.get(["AAPL"], TTL, t.fetcher, { now: t.now });
+  t.tick(STALE_MAX_MS);
+  const updated = await t.memo.get(["AAPL"], 60 * 60_000, t.fetcher, { now: t.now });
+  assert.equal(t.calls.length, 2);
+  assert.equal(updated.oldestAt, t.now());
+});
+
+test("uzun ömürlü kayıtta zorunlu yenileme başarısızsa yedeğin yaş sınırı değişmez", async () => {
+  const t = setup();
+  const hour = 60 * 60_000;
+  await t.memo.get(["AAPL"], hour, t.fetcher, { now: t.now });
+  t.tick(STALE_MAX_MS);
+  t.setNext(() => ({ ok: false, failure: "429" }));
+  const forced = await t.memo.get(["AAPL"], hour, t.fetcher, { now: t.now, fresh: true });
+  assert.equal(forced.failure, "429");
+  assert.deepEqual(forced.data, {});
+});
+
 test("süresi dolan sembol yeniden sorulur; dönmeyen sembol de bir süre 'yok' olarak tutulur", async () => {
   const t = setup();
   await t.memo.get(["MU", "ZZZZ"], TTL, t.fetcher, { now: t.now });

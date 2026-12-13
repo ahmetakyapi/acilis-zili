@@ -71,7 +71,7 @@ export class RequestBudget {
 /** `at`: sağlayıcının damgası (pakete yazılan yaş); `storedAt`: bizde
     saklandığı an (süre ve eskilik buradan — sağlayıcının saati ya da Next
     önbelleğinden gelmiş eski bir `Date` kaydı erken düşürmesin). */
-type Entry<V> = { value: V | null; at: number; storedAt: number };
+type Entry<V> = { value: V | null; at: number; storedAt: number; ttlMs: number };
 
 /** `covered`: yanıtı GERÇEKTEN gelen semboller (düşen paketin sembolleri yok); verilmezse istenenlerin hepsi. */
 export type FetchOutcome<V, F> = { ok: true; data: Record<string, V>; at: number; covered?: readonly string[] } | { ok: false; failure: F };
@@ -95,12 +95,16 @@ export class SymbolMemo<V, F> {
     opts: { fresh?: boolean; now?: () => number } = {},
   ): Promise<MemoResult<V, F>> {
     const now = opts.now ?? Date.now;
+    // Seans sınırında kısaltılan ömür sonra uzamasın. Yeni istek daha
+    // sık güncelleme istiyorsa onun daha kısa süresi de geçerli.
+    const isFresh = (entry: Entry<V>, at: number) =>
+      !opts.fresh && at - entry.storedAt < Math.min(ttlMs, entry.ttlMs);
     const start = now();
     const waits: Promise<void>[] = [];
     const missing: string[] = [];
     for (const symbol of new Set(symbols)) {
       const entry = this.entries.get(symbol);
-      if (!opts.fresh && entry && start - entry.storedAt < (entry.value === null ? Math.min(ttlMs, NEGATIVE_TTL_MS) : ttlMs)) continue;
+      if (entry && isFresh(entry, start)) continue;
       const flying = this.inflight.get(symbol);
       if (flying) waits.push(flying);
       else missing.push(symbol);
@@ -123,7 +127,10 @@ export class SymbolMemo<V, F> {
               const value = outcome.data[symbol] ?? null;
               const held = this.entries.get(symbol);
               if (value === null && held && held.value !== null) continue;
-              this.entries.set(symbol, { value, at: outcome.at, storedAt });
+              this.entries.set(symbol, {
+                value, at: outcome.at, storedAt,
+                ttlMs: value === null ? Math.min(ttlMs, NEGATIVE_TTL_MS) : ttlMs,
+              });
             }
             this.prune(now());
           } else failure = outcome.failure;
@@ -145,7 +152,11 @@ export class SymbolMemo<V, F> {
     let oldestAt: number | null = null;
     for (const symbol of new Set(symbols)) {
       const entry = this.entries.get(symbol);
-      if (!entry || end - entry.storedAt >= STALE_MAX_MS || entry.value === null) continue;
+      if (!entry || entry.value === null) continue;
+      // On dakika yalnız yedek verinin sınırı. Hafta sonu bir saat taze
+      // kalan haftalık değişimler 10–60. dakikalarda yeniden sorulmuyor
+      // ama burada eleniyordu (13 Aralık, Şirketler'de 60 satırdan 1'i dolu).
+      if (!isFresh(entry, end) && end - entry.storedAt >= STALE_MAX_MS) continue;
       data[symbol] = entry.value;
       if (oldestAt === null || entry.at < oldestAt) oldestAt = entry.at;
     }
