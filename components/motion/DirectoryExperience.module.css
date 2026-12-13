@@ -193,31 +193,6 @@
 .hero.hero.hero.hero[data-compact] { grid-template-columns:minmax(0,1fr); gap:6px 28px; padding:16px 24px 0; }
 .hero.hero.hero.hero[data-compact][data-has-visual="true"] { grid-template-columns:minmax(0,1fr) minmax(0,auto); align-items:center; }
 .compactTitle { display:grid; grid-template-columns:auto minmax(0,1fr) auto; grid-template-areas:"title desc actions"; align-items:center; gap:4px 20px; min-width:0; }
-/* Sekmeli kapakta kimlik denetimlerden yer almaz. 390 px ekranda içerik
-   390 − 2×(18 + 17) = 320 px. İngilizce haftalık başlık Schibsted Bold
-   28 px ölçümünde tek başına 330 px. Alan daraldığında başlık eski
-   ızgarasında kalır. Sağda ayrı bir özet varsa eşik kalan sütuna aittir. */
-.heroCopy[data-compact-lead] { container:compact-heading / inline-size; }
-.compactIdentity { display:contents; }
-.compactLead { display:none; }
-@container compact-heading (min-width: 400px) {
-  .compactIdentity { grid-area:title; display:flex; align-items:center; min-width:0; }
-  .compactLead { display:block; flex:none; width:36px; margin-right:8px; }
-  .compactLead > img { display:block; width:100%; height:auto; }
-}
-/* Haftalık'ın indirme grubu 640 itibarıyla başlığın yanına çıkar.
-   Görselli kapakta tek kalan sütunda da denetimler öncelikli. */
-@media (min-width:640px) {
-  @container compact-heading (max-width: 839px) {
-    .compactTitle[data-wide-actions] .compactLead { display:none; }
-  }
-  @container compact-heading (max-width: 539px) {
-    .compactLead { display:none; }
-  }
-}
-@media (min-width:1024px) {
-  .hero[data-has-visual="false"] [data-compact-lead] .compactTitle { column-gap:10px; }
-}
 /* Kompakt bant (sekmeli bölümler) başlığı ölçüye yaklaştı (31 Ekim, görsel denetim: 36 px
    öteki sayfaların 56'sının yanında başka bir sitenin başlığı gibiydi). Bandın tek satır kuralı
    için tam ölçü değil, bir kademe aşağısı. */
@@ -235,7 +210,7 @@
 .hero.hero.hero.hero[data-compact]:not([data-tabs]) { padding-bottom:16px; }
 .compactFoot { grid-column:1 / -1; min-width:0; margin-top:6px; padding-top:12px; border-top:1px solid var(--line-soft); }
 /* Görselli kapakta (Analizler) başlık ile açıklama alt alta: sağda görsel var. */
-.hero[data-has-visual="true"] .compactTitle { grid-template-columns:auto minmax(0,1fr); grid-template-areas:"title actions" "desc desc"; }
+.hero[data-has-visual="true"] .heroCopy:not([data-compact-lead]) .compactTitle { grid-template-columns:auto minmax(0,1fr); grid-template-areas:"title actions" "desc desc"; }
 @media(max-width:1023px) {
  .compactTitle { grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"title actions" "desc desc"; }
  .hero.hero.hero.hero[data-compact][data-has-visual="true"] { grid-template-columns:minmax(0,1fr); }
@@ -260,14 +235,44 @@
  .compactTitle[data-wide-actions] { grid-template-columns:minmax(0,1fr); grid-template-areas:"title" "desc" "actions"; }
  .compactTitle[data-wide-actions] > .compactActions { justify-content:flex-start; margin-top:6px; }
 }
-/* Başlık ve Hafta/Ay denetimi 360 px ekranda tek satırı aşıyor.
-   Denetimleri daraltmadan kendi satırına indir. */
-@container compact-heading (min-width:318px) and (max-width:399px) {
-  .compactTitle:has([data-header-control]) { column-gap:6px; }
+/* Minyatür başlıkla açıklamanın ortak yüksekliğini kullanır. Dar
+   sütunda açıklama tam ene iner. Takvimde 390 px'de 320 px iç alan
+   vardı ve 360'ta eylemler zaten alt satıra geçiyordu. İki genişlikte
+   de hafta/ay anahtarını başlıktan ayır, paylaşımı sağda koru. */
+.heroCopy[data-compact-lead] { container:compact-heading / inline-size; }
+.compactLead { grid-area:art; align-self:center; }
+[data-compact-lead] .compactTitle {
+  grid-template-columns:auto minmax(0,1fr) auto;
+  grid-template-areas:"art title actions" "art desc actions";
+  column-gap:clamp(8px,1vw,16px);
+  align-items:center;
 }
-@container compact-heading (max-width:317px) {
-  .compactTitle:has([data-header-control]) {
-    grid-template-columns:minmax(0,1fr); grid-template-areas:"title" "desc" "actions";
+.compactTitle:has(.compactDescription) h1 { align-self:end; }
+.compactTitle .compactDescription { align-self:start; }
+[data-compact-lead] .compactTitle:not(:has(.compactDescription)) {
+  grid-template-areas:"art title actions";
+}
+@container compact-heading (max-width: 559px) {
+  [data-compact-lead] .compactTitle:has(.compactDescription) {
+    grid-template-areas:"art title actions" "desc desc desc";
   }
-  .compactTitle:has([data-header-control]) .compactActions { justify-content:space-between; }
+  .compactTitle:has(.compactDescription) h1 { align-self:center; }
+  [data-compact-lead] .compactTitle:has([data-header-control]) {
+    grid-template-areas:"art title actions" "art control control";
+    row-gap:0;
+  }
+  [data-compact-lead] .compactTitle:has([data-header-control]) .compactActions { display:contents; }
+  .compactTitle [data-header-control] { grid-area:control; justify-self:start; }
+  [data-compact-lead] .compactTitle:has([data-header-control]) .compactActions > :not([data-header-control]) { grid-area:actions; }
+}
+@container compact-heading (max-width: 799px) {
+  [data-compact-lead] .compactTitle[data-wide-actions] {
+    grid-template-columns:auto minmax(0,1fr);
+    grid-template-areas:"art title" "desc desc" "actions actions";
+  }
+  .compactTitle[data-wide-actions] > .compactActions { justify-content:flex-start; }
+}
+[data-compact-lead] .compactTitle h1 { overflow-wrap:normal; }
+@container compact-heading (max-width: 359px) {
+  .hero[data-compact] .compactTitle h1 { font-size:clamp(21px,8.25cqi,28px); }
 }

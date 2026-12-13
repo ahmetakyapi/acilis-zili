@@ -97,3 +97,9 @@
   .band { margin-block:6px 0; padding:14px 0 0; border-top:1px solid var(--line); border-radius:0; background:none; }
   .ends { display:none; }
 }
+
+/* Unemployment Rate'in yanındaki ok, ikinci sözcükle alt satıra geçer. */
+@media (max-width:349px) {
+  .head h3 { display:block; }
+  .head .arrow { display:inline; margin-left:4px; vertical-align:middle; }
+}

@@ -42,7 +42,8 @@ export default async function TechnicalOgImage({
   if (archived && !row) return new Response(null, { status: 404 });
 
   return new ImageResponse(
-    sectionOg({
+    await sectionOg({
+      section: "/teknik-analiz",
       eyebrow: archived ? t.technical.archiveLabel : t.technical.title,
       title: symbol,
       dek: row ? clip(row.copy.tr.headline, 150) : t.technical.description,

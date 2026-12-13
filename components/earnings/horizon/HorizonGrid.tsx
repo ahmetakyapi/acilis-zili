@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, use, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { Suspense, use, useLayoutEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUpRight, Clock, MoonStars, Sun, SunHorizon } from "@phosphor-icons/react";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { buttonClass, LogoTile } from "@/components/ui/primitives";
@@ -140,6 +140,7 @@ type Labels = {
   today: string;
   pickDay: string;
   more: string;
+  moreUnit: string;
   list: string;
   dayList: string;
 };
@@ -195,16 +196,17 @@ export function HorizonGrid({
   const current = selectedTile(day, selected);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
 
+  /* Önceki yerleşimlerin karar ve ölçümleri (13 Aralık değişikliği aşağıda). */
   /* TELEFONDA TEK GÜN (25 Ekim). Beş gün alt alta 390'da 2.679 piksel
      tutuyordu (ölçüldü) — kart duvarının yerine gelen görsel kendisi bir
      duvar olmuştu. Telefonda haftanın şekli gün seçicide (gün başına sayı
      ve yoğunluk çizgisi) ve altında seçili günün iki penceresi; 1180
      pikselden geniş ekranda seçici gizli, beş gün yan yana. Gün değişince o günün en büyük
      karosu seçiliyor ki okuma satırı başka günü anlatmasın. */
-  const pickDay = (day: HorizonDay) => {
-    if (day.date === activeDay) return;
-    setActiveDay(day.date);
-    setSelected(selectedTile(day)?.symbol ?? null);
+  const pickDay = (item: HorizonDay, tile?: HorizonTile) => {
+    if (item.date === activeDay && !tile) return;
+    setActiveDay(item.date);
+    setSelected((tile ?? selectedTile(item))?.symbol ?? null);
   };
 
   /* IZGARA VERİNİN ŞEKLİNDE (10 Kasım 2026, sahibinin sözü: "boş günler
@@ -291,19 +293,30 @@ export function HorizonGrid({
      Klavye ve dokunma aynı seçimi yapar, okuma şeridi o günü izler. */
   if (!day) return null;
   const visible = lanes.filter(({ key }) => day.preview[key].count > 0);
-  const listName = labels.dayList.replace("{day}", day.weekday).replace("{count}", String(day.count));
-  const inPage = day.moreHref.startsWith("#");
-  const Arrow = inPage ? ArrowDown : ArrowUpRight;
-  const listBody = <>{labels.list}<Arrow size={15} weight="bold" aria-hidden /></>;
+  /* 13 Aralık: Beş gün aynı anda açık. Üstteki seçim yalnız alttaki
+     seans dökümünü ve okuma bandını değiştirir. Her sütunun kendi
+     bağlantısı tam gün listesine gider. Seçili şirketi tarih + sembolle
+     eşleştir, iki ayrı güne aynı sembol gelse de tek seçim kalsın. */
   return (
     <div className={styles.grid} ref={gridRef}>
       <div className={styles.picker} role="group" aria-label={labels.pickDay}>
         {days.map((item, index) => {
-          const preview = WINDOWS.flatMap((key) => item.lanes[key]).sort((a, b) => b.scale - a.scale).slice(0, 3);
+          const preview = WINDOWS.flatMap((key) => item.lanes[key]).sort((a, b) => b.scale - a.scale);
           const chosen = item.date === day.date;
+          const names = preview.length || item.closed ? [] : WINDOWS.flatMap((key) => item.preview[key].names).slice(0, 2);
+          const remaining = item.count - preview.length - names.length;
+          const listName = labels.dayList.replace("{day}", item.weekday).replace("{count}", String(item.count));
+          const inPage = item.moreHref.startsWith("#");
+          const Arrow = inPage ? ArrowDown : ArrowUpRight;
+          const listBody = <>
+            {remaining > 0
+              ? <span>{labels.more.replace("{count}", String(remaining))}<span className={styles.moreUnit}> {labels.moreUnit}</span></span>
+              : <span className={styles.listLabel}>{labels.list}</span>}
+            <Arrow size={14} weight="bold" aria-hidden />
+          </>;
           return (
+            <div className={styles.column} key={item.date}>
             <button
-              key={item.date}
               ref={(button) => { buttons.current[index] = button; }}
               type="button"
               className={styles.pick}
@@ -335,17 +348,27 @@ export function HorizonGrid({
               <span className={styles.pickSummary}>
                 <span className={`figure ${styles.pickCount}`} aria-hidden>{item.closed ? NO_VALUE : item.count}</span>
                 <span className="sr-only">{item.closed ? labels.marketClosed : item.countText}</span>
-                {preview.length > 0 && (
-                  <span className={styles.preview} aria-hidden>
-                    {preview.map((tile) => (
-                      <LogoTile key={tile.symbol} symbol={tile.symbol} logoUrl={tile.logoUrl} size="sm" className={styles.previewLogo} />
-                    ))}
-                  </span>
-                )}
               </span>
               <DayBar day={item} />
               {item.resultText && <span className="sr-only">{item.resultText.label}</span>}
             </button>
+            {preview.length > 0 && (
+              <ul className={styles.tiles}>
+                {preview.map((tile) => (
+                  <Tile key={tile.symbol} tile={tile}
+                    pressed={chosen && current?.symbol === tile.symbol}
+                    onSelect={() => pickDay(item, tile)}
+                    karne={karne} />
+                ))}
+              </ul>
+            )}
+            {names.map((symbol) => (
+              <Link key={symbol} href={earningsHref(symbol)} prefetch={false} className={styles.ticker}>{symbol}</Link>
+            ))}
+            {item.count > 0 && !item.closed && (inPage
+              ? <a href={item.moreHref} className={styles.dayList} aria-label={listName}>{listBody}</a>
+              : <Link href={item.moreHref} prefetch={false} className={styles.dayList} aria-label={listName}>{listBody}</Link>)}
+            </div>
           );
         })}
       </div>
@@ -366,59 +389,20 @@ export function HorizonGrid({
               <span className="sr-only">{day.resultText.label}</span>
             </span>
           )}
-          {day.count > 0 && !day.closed && (
-            inPage
-              ? <a href={day.moreHref} className={styles.dayList} aria-label={listName}>{listBody}</a>
-              : <Link href={day.moreHref} prefetch={false} className={styles.dayList} aria-label={listName}>{listBody}</Link>
-          )}
         </header>
         {day.closed || visible.length === 0 ? (
           <p className={styles.voidDay}>{day.closed ? labels.marketClosed : labels.emptyDay}</p>
         ) : (
           <div key={day.date} className={styles.windows}>
-            {visible.map((lane, index) => {
-              const { key } = lane;
-              const tiles = day.lanes[key];
-              const { count, names, more } = day.preview[key];
-              const clock = key === "amc" ? day.close : lane.clock;
-              const alt = key === "amc" ? day.closeAlt : lane.clockAlt;
-              const remaining = <>{labels.more.replace("{count}", String(more))}<Arrow size={13} weight="bold" aria-hidden /></>;
-              const linkLabel = [lane.title, labels.more.replace("{count}", String(more)), listName].join(", ");
+            {visible.map(({ key, title, clock, clockAlt }) => {
+              const time = key === "amc" ? day.close : clock;
+              const alt = key === "amc" ? day.closeAlt : clockAlt;
               return (
-                <section key={key} className={styles.lane} data-lane={key} aria-labelledby={`ufuk-${key}`}>
-                  <h4 id={`ufuk-${key}`} className={styles.laneHead}>
-                    <LaneIcon lane={key} />
-                    <span className={styles.laneTitle}>{lane.title} <b className="figure">{count}</b></span>
-                    {clock && <span className={`figure ${styles.laneClock}`}>{clock} <span>{alt}</span></span>}
-                  </h4>
-                  <div className={styles.laneBody}>
-                    {tiles.length > 0 && (
-                      <ul className={styles.tiles} style={{ "--companies": tiles.length } as CSSProperties}>
-                        {tiles.map((tile, position) => (
-                          <Tile
-                            key={tile.symbol}
-                            tile={tile}
-                            order={index * 4 + position}
-                            pressed={current?.symbol === tile.symbol}
-                            onSelect={() => setSelected(tile.symbol)}
-                            karne={karne}
-                          />
-                        ))}
-                      </ul>
-                    )}
-                    {(names.length > 0 || more > 0) && (
-                      <div className={styles.remaining}>
-                        {names.map((symbol) => (
-                          <Link key={symbol} href={earningsHref(symbol)} prefetch={false}>{symbol}</Link>
-                        ))}
-                        {more > 0 && (inPage
-                          ? <a href={day.moreHref} className={styles.more} aria-label={linkLabel}>{remaining}</a>
-                          : <Link href={day.moreHref} prefetch={false} className={styles.more} aria-label={linkLabel}>{remaining}</Link>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                </section>
+                <div key={key} className={styles.lane}>
+                  <LaneIcon lane={key} />
+                  <span>{title} <b className="figure">{day.preview[key].count}</b></span>
+                  {time && <span className={`figure ${styles.laneClock}`}>{time} <span>{alt}</span></span>}
+                </div>
               );
             })}
           </div>
@@ -490,19 +474,17 @@ function LaneIcon({ lane }: { lane: ReportWindow }) {
 /* Tek gün düzeni şirketin adını her genişlikte gösterir. */
 function Tile({
   tile,
-  order,
   pressed,
   onSelect,
   karne,
 }: {
   tile: HorizonTile;
-  order: number;
   pressed: boolean;
   onSelect: () => void;
   karne: Karne;
 }) {
   return (
-    <li className={styles.tileItem} data-tier={tile.tier} style={{ "--i": order } as CSSProperties}>
+    <li className={styles.tileItem} data-tier={tile.tier}>
       {/* KARONUN TAMAMI TEK DÜĞME: logo, sembol ve kareler. Yalnız logo
           düğmeyken sembole dokunmak boşa gidiyordu. */}
       <button
@@ -537,7 +519,10 @@ function Tile({
             alta); telefonda kartın sağ kolonu. Ad ve değer yalnız öne
             çıkan kartta görünür. */}
         <span aria-hidden className={styles.tileText}>
-          <span className={styles.tileSymbol}>{tile.symbol}</span>
+          <span className={styles.tileSymbol}>
+            {tile.symbol}
+            <span className={styles.timing} title={tile.laneText}><LaneIcon lane={tile.lane} /></span>
+          </span>
           <span className={styles.tileName}>{tile.name}</span>
           <span className={styles.tileFoot}>
             <Suspense fallback={<Squares slots={null} />}>

@@ -39,9 +39,11 @@
   .summary b { font-size:21px; }
   .meter { width:86%; }
 }
-@container overview (max-width:294px) {
-  .summary { grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-flow:row; }
-  .summary button { grid-template-columns:1fr auto; min-height:44px; justify-items:start; padding:6px 8px; }
+/* Saat ikonuyla seçili Bekliyor 365'te 4 px taşıyordu (13 Aralık).
+   Dört seçenek varsa iki satır, bekleyen yoksa üç görüş tek satır. */
+@container overview (max-width:315px) {
+  .summary:has([data-slice="pending"]) { grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-flow:row; }
+  .summary:has([data-slice="pending"]) button { grid-template-columns:1fr auto; min-height:44px; justify-items:start; padding:6px 8px; }
   .meter { width:100%; margin-top:0; }
 }
 .distribution [data-slice="buy"] { --slice:var(--verdict-buy); }

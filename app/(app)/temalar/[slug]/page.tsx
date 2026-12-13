@@ -44,7 +44,7 @@ import { compareHref, MAX_COMPARE_SYMBOLS } from "@/lib/compare";
 import { getStatus, getSymbolNames } from "@/lib/data";
 import { getI18n, type Dictionary, type Locale } from "@/lib/i18n";
 import { logoSrc } from "@/lib/logos";
-import { metaDescription, missingMetadata } from "@/lib/page-meta";
+import { metaDescription, missingMetadata, sectionPreview } from "@/lib/page-meta";
 import { getDisplayQuotes } from "@/lib/providers";
 import { pageAlternates } from "@/lib/site";
 import { sameSessionMoves, themePhase } from "@/lib/theme-stats";
@@ -111,6 +111,7 @@ export async function generateMetadata(props: PageProps<"/temalar/[slug]">) {
   return {
     title: locale === "en" ? `${title} Stocks` : `${title} Hisseleri`,
     description: metaDescription(themeDek(theme, locale)),
+    ...sectionPreview("/temalar", locale, title),
     alternates: pageAlternates(`/temalar/${theme.slug}`, locale),
   };
 }
@@ -188,6 +189,7 @@ export default async function ThemePage(props: PageProps<"/temalar/[slug]">) {
         {t.themes.backToList}
       </Link>
       <DirectoryHeader
+        section="/temalar"
         title={title}
         description={themeDek(theme, locale)}
         share={<PageShare path={`/temalar/${theme.slug}`} title={`${title} · ${t.themes.eyebrow}`} locale={locale} t={t} />}

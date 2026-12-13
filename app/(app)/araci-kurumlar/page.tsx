@@ -62,11 +62,11 @@ export default async function BrokersPage() {
     <MotionExperience className={polish.page}>
       <ScrollProgress />
       <RevealFoldAnchor />
-      <PageHeader
+      <PageHeader section="/araci-kurumlar"
         className={styles.masthead}
         title={L.title}
         subtitle={L.subtitle}
-        share={<PageShare path="/araci-kurumlar" title={L.title} locale={locale} t={t} />}
+        share={<PageShare compactOnMobile align="right" path="/araci-kurumlar" title={L.title} locale={locale} t={t} />}
       />
 
       <BrokerLinePanel brokers={BROKERS} locale={locale} t={t} />

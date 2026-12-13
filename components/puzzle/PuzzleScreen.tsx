@@ -109,7 +109,7 @@ export function PuzzleScreenView({
         locale={locale}
         items={archive ? [{ name: L.title, path: "/bulmaca" }, { name: L.archiveLink, path: "/bulmaca/arsiv" }, { name: title, path }] : [{ name: L.title, path }]}
       />
-      <PageHeader
+      <PageHeader section="/bulmaca"
         embedded
         className={styles.head}
         title={title}

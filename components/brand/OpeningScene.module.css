@@ -8,9 +8,9 @@
   stroke-width:5; overflow:visible;
 }
 .scene path { opacity:0; transform-origin:402px 224px; }
-.scene[data-compact] { width:clamp(96px,9.5vw,138px); }
+.scene[data-compact] { width:var(--section-art-width); }
 @media(max-width:899px) { .scene:not([data-compact]) { display:none; } }
-@media(max-width:639px) { .scene[data-compact] { width:76px; } }
+
 @media(prefers-reduced-motion:no-preference) {
   :is(a:hover,a:focus-visible) .scene path { animation:resonance var(--draw) var(--ease-brand); }
   :is(a:hover,a:focus-visible) .scene path + path { animation-delay:calc(3 * var(--step)); }

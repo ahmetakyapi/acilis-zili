@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import sharp from "sharp";
-import { LOADER_ART } from "../components/ink/loader-art";
+import { SECTION_ART } from "../components/brand/section-art";
+import { LOADER_ART, loaderArt } from "../components/ink/loader-art";
 import { sceneForPath } from "../lib/ink/route-scenes";
 
-test("bekleme çizimi iki dilde de hedefe aittir, diğer hedefler kısa filmi korur", () => {
+test("bölüm adresi verilmeyen beklemede sahnenin eski çizimi veya filmi korunur", () => {
   const art = (path: string | null) => LOADER_ART[sceneForPath(path)]?.src;
   assert.equal(art(null), "/art/seans-zili.webp");
   for (const prefix of ["", "/en"]) {
@@ -33,4 +34,14 @@ test("WebP ölçüsü SVG ile eşleşir ve ışık saydam zemine düşmez", asyn
       assert.ok(alpha[y * width + x] >= 200, `${art.src} (${x}, ${y})`);
     }
   }
+});
+
+test("yükleme ve bölüm başlığı alt sayfalarda ve iki dilde aynı görseli seçer", () => {
+  for (const [route, file] of Object.entries(SECTION_ART)) {
+    for (const path of [route, "/en" + route, route + "/detay"]) {
+      assert.equal(loaderArt(sceneForPath(path), path)?.src, `/art/${file}.webp`, path);
+    }
+  }
+  assert.equal(loaderArt("hello", "/ayarlar"), undefined);
+  assert.equal(loaderArt("intro", "/temalarim"), LOADER_ART.intro);
 });

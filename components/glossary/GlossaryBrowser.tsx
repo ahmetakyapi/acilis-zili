@@ -654,7 +654,7 @@ function CategorySection({
     >
       <SectionHead group={group} countLabel={countLabel} />
       <button type="button" onClick={onOpen} className={styles.sectionOpen}>
-        {openLabel}
+        <span>{openLabel}</span>
         <ArrowRight aria-hidden size={13} weight="bold" />
       </button>
       {/* Kartlar görünüme girdikçe kademeli geliyor (`MotionExperience`,

@@ -8,7 +8,7 @@ import { CompanyCards } from "@/components/ui/CompanyCards";
 import { CompanySearch } from "@/components/companies/CompanySearch";
 import companyStyles from "@/components/companies/CompanyDirectory.module.css";
 import table from "@/components/companies/CompanyTable.module.css";
-import Image from "next/image";
+import { SectionArt } from "@/components/brand/SectionArt";
 import { MotionExperience, ScrollProgress } from "@/components/motion/PremiumMotion";
 import { BoardSortHead, BoardSortMenu, BoardTableSkeleton, CompanyCell, MoreBand, MoveFigure, board, phoneSlots, rowStep } from "@/components/markets/BoardTable";
 import { RowFlip, RowTap } from "@/components/markets/RowFlip";
@@ -362,8 +362,7 @@ export default async function CompaniesPage(props: PageProps<"/sirketler">) {
       <header className={cn("page-frame", companyStyles.hero)} data-searching={query ? "" : undefined}>
         <div className={companyStyles.intro}>
           <div className={companyStyles.identity}>
-            <Image src="/art/sirketler.webp" width={480} height={360} alt="" unoptimized
-              draggable={false} className={companyStyles.skyline} />
+            <SectionArt section="/sirketler" />
             <div className={companyStyles.title}>
               <h1>{t.companies.title}</h1>
               <dl className={companyStyles.coverage}>

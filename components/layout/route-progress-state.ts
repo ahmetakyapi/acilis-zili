@@ -28,10 +28,11 @@ export type RouteProgressState = {
   inline: boolean;
   /** Beklemede oynayacak sahne; hedef yoksa açılış sahnesi. */
   scene: InkSceneName;
+  pathname?: string;
 };
 
 /** Başlatmanın hedefe dair bildiği; `null` = hedefsiz (geri tuşu, dil değişimi). */
-export type RouteProgressTarget = { query: boolean; inline: boolean; scene: InkSceneName } | null;
+export type RouteProgressTarget = Omit<RouteProgressState, "run" | "seq"> | null;
 
 export type RouteProgressEvent = { type: "start"; target: RouteProgressTarget } | { type: "stop" };
 
@@ -51,7 +52,9 @@ export function reduceRouteProgress(state: RouteProgressState, event: RouteProgr
   // revealed the old result between clicks (measured at ~140ms).
   if (state.run !== 0 && state.query && query && state.inline === inline) return state;
   const seq = state.seq + 1;
-  return { run: seq, seq, query, inline, scene: target?.scene ?? "intro" };
+  return { run: seq, seq, query, inline, scene: target?.scene ?? "intro",
+    ...(target?.pathname && { pathname: target.pathname }),
+  };
 }
 
 /**

@@ -534,6 +534,7 @@ const en: typeof tr = {
     empty: "No earnings reports in this range",
     tabCalendar: "Calendar",
     tabAnalyses: "Analyses",
+    tabWatchlistShort: "Watchlist",
     tabWatchlist: "My Watchlist",
     beforeOpenShort: "Pre-Market",
     afterCloseShort: "After Close",

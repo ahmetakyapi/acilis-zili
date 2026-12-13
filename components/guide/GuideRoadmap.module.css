@@ -179,6 +179,8 @@
 /* Sayaç tek satır: istemcide "18/49 Yazı Okundu"ya dönünce iki satıra
    kırılıp kapağı uzatıyordu (390'da CLS 0,036). Daralan başlık. */
 .actionMeta > :global(.numeral) { flex-shrink:0; white-space:nowrap; }
-.actionTitle { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text-body); }
+/* Yazı adı mobilde tek kelimeye düşmesin, sayaç kendi satırına geçsin. */
+.actionMeta { flex-wrap:wrap; row-gap:4px; }
+.actionTitle { min-width:0; text-wrap:pretty; color:var(--text-body); }
 .allDone { display:inline-flex; align-items:center; gap:5px; min-width:0; color:var(--text-strong); }
 .allDone > svg { color:var(--primary-soft); }

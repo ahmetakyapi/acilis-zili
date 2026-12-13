@@ -1,3 +1,4 @@
+import { SectionTitle } from "@/components/brand/SectionArt";
 import { GuideFinder } from "./GuideFinder";
 import { foldForSearch } from "@/lib/search-fold";
 import { PageShare } from "@/components/article/PageShare";
@@ -149,7 +150,9 @@ export default async function GuidePage(props: PageProps<"/rehber">) {
       <header className={`page-masthead ${guideStyles.hero}`} data-embedded="false">
         <div className={guideStyles.heroTop}>
           <div className={`page-heading-copy page-title-row ${guideStyles.heroTitle}`}>
-            <h1>{t.guide.title}</h1>
+            <SectionTitle section="/rehber">
+              <h1>{t.guide.title}</h1>
+            </SectionTitle>
             <div className="page-title-actions">
               <GuideFinder
                 entries={all.map((article) => {

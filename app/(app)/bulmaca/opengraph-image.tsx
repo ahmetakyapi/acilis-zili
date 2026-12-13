@@ -22,7 +22,8 @@ export default async function PuzzleOgImage() {
     timeZone: PUZZLE_ZONE,
   }).format(new Date(`${day}T12:00:00Z`));
   return new ImageResponse(
-    sectionOg({
+    await sectionOg({
+      section: "/bulmaca",
       eyebrow: "Günlük Bulmaca",
       title: `Hisseyi Bil #${puzzleNumber(day)}`,
       dek: `${date}. Grafiğin siluetinden, sektöründen ve piyasa değerinden günün hissesini altı tahminde bul.`,

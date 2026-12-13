@@ -3,6 +3,7 @@ import { QueryTransition } from "@/components/layout/QueryTransition";
 import { redirect } from "next/navigation";
 import { GuideHint } from "@/components/article/GuideHint";
 import { auth } from "@/auth";
+import { isSecondaryShareClass } from "@/db/seed/indices";
 import { DataError, EmptyState, Panel, PanelHeader, Segment, SegmentItem } from "@/components/ui/primitives";
 import { DirectoryHeader } from "@/components/motion/DirectoryHeader";
 import { MotionExperience, ScrollProgress } from "@/components/motion/PremiumMotion";
@@ -12,7 +13,7 @@ import styles from "@/components/motion/DirectoryExperience.module.css";
 import takvim from "./takvim.module.css";
 import { cn } from "@/lib/utils";
 import { EarningsCalendar } from "@/components/earnings/EarningsCalendar";
-import { EarningsLead, EarningsTabs } from "@/components/earnings/EarningsTabs";
+import { EarningsTabs } from "@/components/earnings/EarningsTabs";
 import { RecentAnalysesStrip } from "@/components/earnings/RecentAnalysesStrip";
 import {
   getAnalyses,
@@ -98,8 +99,10 @@ export default async function EarningsPage(props: PageProps<"/bilancolar">) {
   /* UFKUN HAFTASI ADRESTEN (8 Kasım, sahibinin isteği: "hafta hafta
      gezebilelim"). `?hafta=` Haftalık sekmeyle aynı parametre ve aynı
      ayrıştırıcı; sınır dışındaki tarih (`HORIZON_NAV_WEEKS`) varsayılana
-     düşer. Liste ve oylama bugünden ileriye bakmaya devam ediyor — gezinme
-     yalnız ufku değiştirir. */
+     düşer. İlk sürümde yalnız ufuk değişiyor, altındaki liste ve oylama
+     bugünden başlıyordu. 13 Aralık'ta beş gün birden açılınca listenin
+     de gezilen haftaya ait olması gerekiyor, yoksa okur aşağı kaydırınca
+     başka bir haftaya düşüyor. */
   const thisMonday = currentWeekStart(today);
   const askedWeek = typeof search.hafta === "string" ? parseWeekParam(search.hafta) : null;
   const horizonMonday =
@@ -117,7 +120,10 @@ export default async function EarningsPage(props: PageProps<"/bilancolar">) {
      `getAnalyses`i ancak sayfa gövdesi döndükten sonra başlıyordu (şerit
      kendi verisini çeken bir sunucu bileşeniydi). Neon'a her tur ~120 ms;
      kritik yol üç turdan bire indi. Adlar önbellekli tablodan, tek listeyle. */
-  const rangeEnd = addEtDays(today, RANGES[range]);
+  // Hafta sonu ufuk gelecek pazartesiye geçer. Bugünün ve pazarın
+  // açıklamalarını kaybetmeden önümüzdeki beş iş gününün tamamını al.
+  const rangeStart = horizonMonday === thisMonday && today < thisMonday ? today : horizonMonday;
+  const rangeEnd = addEtDays(rangeStart, RANGES[range]);
   /* OY TAHTASI AYNI TURDA (24 Ekim). Okurun oyları ve dağılımlar takvimin
      satırlarını beklemiyor: oy satırı kendi rapor tarihini taşıyor, aralık
      yetiyor (`getVoteBoard`). Yalnız oturum açıkken; kartta oy düğmesi
@@ -131,13 +137,13 @@ export default async function EarningsPage(props: PageProps<"/bilancolar">) {
   /* Gün kartlarının adları yalnız takvime bağlı. Haftanın kendi adları
      ya da analizler dönünceye dek ikinci turu bekletme. Analiz şeridi
      şirket adını kendi kaydından, logosunu yerel depodan alıyor. */
-  const calendarRequest = getEarningsBetweenResult(today, rangeEnd);
+  const calendarRequest = getEarningsBetweenResult(rangeStart, rangeEnd);
   const [calendar, userSymbols, badges, recent, voteBoard, holidays, week, meta] = await Promise.all([
     calendarRequest,
     userId ? getUserSymbols(userId) : Promise.resolve([]),
-    getAnalysisBadges(null, locale, { from: today, to: rangeEnd }),
+    getAnalysisBadges(null, locale, { from: rangeStart, to: rangeEnd }),
     getAnalyses(locale, { limit: RECENT_ANALYSES }),
-    userId ? getVoteBoard(userId, today, rangeEnd) : Promise.resolve(null),
+    userId ? getVoteBoard(userId, rangeStart, rangeEnd) : Promise.resolve(null),
     /* TATİLLER HERKESE (10 Kasım): baş kartın seans şeridi kapanış zilini o
        günün kapanışından yazıyor (yarım gün). Yeni tur değil: `getHolidays`
        `cache()` sarılı ve aşağıdaki `getEarningsWeek` zaten çağırıyor. */
@@ -146,7 +152,9 @@ export default async function EarningsPage(props: PageProps<"/bilancolar">) {
     calendarRequest.then((result) => getSymbolNames(result.ok ? result.rows.map((row) => row.symbol) : [])),
   ]);
 
-  const rows = calendar.ok ? calendar.rows : [];
+  // Gün bağlantısı ve hedefi aynı şirketleri sayar. Ufukta ikinci pay
+  // sınıfı (GOOG, BRK.A…) elendiği için günlük listede de aynı süzgeç var.
+  const rows = calendar.ok ? calendar.rows.filter((row) => !isSecondaryShareClass(row.symbol)) : [];
 
   // Görselde gezilen haftayı, alttaki listenin aralığı değişince de koru.
   const rangeHref = (key: RangeKey) => {
@@ -181,7 +189,7 @@ export default async function EarningsPage(props: PageProps<"/bilancolar">) {
           taşıyor; alt başlık bu sekmenin ne gösterdiğini anlatmaya devam
           ediyor. */}
       <DirectoryHeader
-        lead={<EarningsLead />}
+        section="/bilancolar"
         className={takvim.head}
         shareInTitle
         share={<PageShare compactOnMobile align="right" path="/bilancolar" title={t.analysis.title} locale={locale} t={t} />}
@@ -295,17 +303,8 @@ export default async function EarningsPage(props: PageProps<"/bilancolar">) {
           veriyor. Haftalık görünümde ufkun gün başlıkları aynı sayıyı
           taşıdığı için orada basılmıyor. */}
       {range === "ay" && rows.length > 0 && (
-        <EarningsActivity rows={rows} from={today} to={rangeEnd} locale={locale} t={t} />
+        <EarningsActivity rows={rows} from={rangeStart} to={rangeEnd} locale={locale} t={t} />
       )}
-
-      {/* HAFTALIK ARTIK KENDİ SEKMESİ (29 Eylül). Burada tek satırlık bir
-          "Haftalık Takvim Görseli" bağlantısı vardı; haftalık sayfa o zaman
-          sekme değil, takvimin paylaşılacak bir çıktısıydı. Sekme çubuğu
-          artık aynı yere gidiyor ve bağlantı ikinci bir kapı olarak kalırdı:
-          kaldırıldı, liste bir satır yukarı çıktı. */}
-      {/* Analizler geçmiş bilançolara ait, takvim ise ileriye bakıyor:
-          son yazılanlar sekmeye tıklanmadan burada görünüyor. */}
-      <RecentAnalysesStrip rows={recent} t={t} locale={locale} />
 
       <QueryTransition label={t.common.loading}>
       {!calendar.ok ? (
@@ -356,8 +355,18 @@ export default async function EarningsPage(props: PageProps<"/bilancolar">) {
         </div>
       )}
 
+      {/* HAFTALIK ARTIK KENDİ SEKMESİ (29 Eylül). Burada tek satırlık bir
+          "Haftalık Takvim Görseli" bağlantısı vardı; haftalık sayfa o zaman
+          sekme değil, takvimin paylaşılacak bir çıktısıydı. Sekme çubuğu
+          artık aynı yere gidiyor ve bağlantı ikinci bir kapı olarak kalırdı:
+          kaldırıldı, liste bir satır yukarı çıktı. */}
+      {/* Son yazılanlar sekmeye tıklanmadan görünür. Ufukla günlerin
+          arasında olunca 390 px'de ilk gün 1.689 px'e itiliyordu. Takvim
+          tek akış, geçmiş bilançoların analizleri listenin sonunda. */}
+      <RecentAnalysesStrip rows={recent} t={t} locale={locale} />
+
       <GuideHint
-        headerArt="takvim"
+        headerArt="bilancolar"
         label={t.guide.contextLabel}
         locale={locale}
         slugs={["bilanco", "degerleme"]}

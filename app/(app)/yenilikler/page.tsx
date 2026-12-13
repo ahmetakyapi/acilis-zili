@@ -112,7 +112,7 @@ export default async function ChangelogPage(props: PageProps<"/yenilikler">) {
       <ScrollProgress />
       <MarkChangelogSeen latest={LATEST_CHANGE_DATE} />
       <RevealHashTarget />
-      <PageHeader
+      <PageHeader section="/yenilikler"
         className={styles.masthead}
         title={L.title}
         subtitle={L.subtitle}

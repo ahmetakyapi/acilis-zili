@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://aciliszili.com"><img src="https://aciliszili.com/opengraph-image" alt="Açılış Zili: ABD borsaları için Türkçe günlük takip platformu" width="100%"></a>
+<a href="https://aciliszili.com"><img src="docs/acilis-zili.png" alt="Açılış Zili · Zil Çalmadan Önce Bugünü Gör" width="100%"></a>
 
 # Açılış Zili · Opening Bell
 
@@ -78,14 +78,14 @@ Sekiz konu başlığı var ve her biri ayrı bir soruya cevap veriyor.
 
 | | Soru | Nerede |
 |---|---|---|
-| 📈 | **Piyasa bugün nerede?** Endeksler (S&P 500, Nasdaq 100, Dow, Russell 2000), açılışa geri sayım ve seans şeridi, günün en çok yükselen ve düşenleri, piyasa genişliği ve bileşenlerin ısı haritası, tahvil faizleri ve getiri eğrisi, VIX, dünya piyasaları. Bileşenleri ekranda açık duran bir Piyasa Nabzı, on bir SPDR fonuyla sektör performansı, emtia ve kripto fonları. | `/` · `/piyasalar` |
-| 🏢 | **Bu şirket nasıl gidiyor?** Gün içinden beş yıla grafik (alan ya da mum; USD, TL ya da Reel TL), profil, değerleme ve risk ölçüleri, sektör yüzdelikli skor kartı, 52 hafta bandı, analist dağılımı ve aydan aya değişimi, içeriden işlemler, bilanço öncesi beklenen hareket, temettü, haberler, geçmiş bilanço sürprizleri. 1.000'i aşkın şirket sektör şeridiyle ve sıralanabilir bir dizinde; iki ile dört hisse **aynı ölçekte** yan yana, yirmi hazır çift ve on tematik liste. | `/sirketler` · `/hisse/NVDA` · `/karsilastir` · `/temalar` |
-| 🧾 | **Kim ne zaman bilanço açıklıyor?** Açılış öncesi mi kapanış sonrası mı, analist EPS ve gelir beklentisi ne, gerçekleşen ne çıktı. Takvim `.ics` olarak kendi takvimine eklenebiliyor, haftası paylaşılabilir bir görsel olarak iniyor. Açıklanan çeyrekler için skorlu uzun analizler, başında "30 Saniyede" özeti, segment ve KPI verisi. | `/bilancolar` · `/bilancolar/hafta` |
-| 🎯 | **Teknik olarak nereden alınır, nerede vazgeçilir?** Takip listesindeki hisselerin (`lib/technical.ts` → `TECHNICAL_SYMBOLS`) her işlem günü üç kez yenilenen analizi: görüş (Al/Tut/Sat), alım bölgesi, hedefler, stop, destek ve direnç, senaryolar. Listede olmayan hisselerde yorumsuz bir teknik fotoğraf. | `/teknik-analiz` |
-| 🧭 | **Ünlü yatırımcılar ne alıp satıyor?** Buffett, Burry, Ackman, Cathie Wood, Dalio ve on bir ismin SEC 13F bildirimlerinden portföyü, bu çeyrek yeni aldıkları, artırdıkları, azalttıkları ve tamamen sattıkları (adet farkıyla, bölünme ayıklanarak); Nancy Pelosi'nin Kongre işlem bildirimleri tutar aralığıyla. Hisse sayfasında "bu hisseyi kim tutuyor". | `/yatirimcilar` |
-| 🏛️ | **Ekonomi ne diyor?** CPI, FOMC, istihdam, PCE; takvimde saatleriyle, beklenti ve gerçekleşenle. On bir FRED serisi, sonraki FOMC kararı, halka arz ve temettü takvimi. | `/makro` · `/takvim` |
-| 📰 | **Bugün ne konuşuluyor, neden?** Siteden çıkmadan okunan haber akışı, her gün yazılan bülten, olayın **mekanizmasını** anlatan Mercek yazıları, her işlem günü tek grafikle anlatan Günün Grafiği, borsayı sıfırdan öğreten sıralı bir rehber ve yüz elli terimlik bir sözlük. | `/haberler` · `/bulten` · `/mercek` · `/gunun-grafigi` · `/rehber` · `/sozluk` |
-| 🇹🇷 | **Türkiye'den yatırım yapınca lirada ne kaldı?** TCMB kuruyla TL ve (EVDS anahtarı varsa) enflasyondan arındırılmış Reel TL getirisi; yurt dışı hisse vergisi hesaplayıcısı (satış kazancı, Yİ-ÜFE endekslemesi, temettü ve stopaj mahsubu) ve TL maliyetli portföy. | `/vergi` · `/portfoy` |
+| <img src="public/art/acilis-zili-wall-street.webp" alt="" width="84"> | **Piyasa bugün nerede?** Endeksler (S&P 500, Nasdaq 100, Dow, Russell 2000), açılışa geri sayım ve seans şeridi, günün en çok yükselen ve düşenleri, piyasa genişliği ve bileşenlerin ısı haritası, tahvil faizleri ve getiri eğrisi, VIX, dünya piyasaları. Bileşenleri ekranda açık duran bir Piyasa Nabzı, on bir SPDR fonuyla sektör performansı, emtia ve kripto fonları. | `/` · `/piyasalar` |
+| <img src="public/art/sirketler.webp" alt="" width="84"> | **Bu şirket nasıl gidiyor?** Gün içinden beş yıla grafik (alan ya da mum; USD, TL ya da Reel TL), profil, değerleme ve risk ölçüleri, sektör yüzdelikli skor kartı, 52 hafta bandı, analist dağılımı ve aydan aya değişimi, içeriden işlemler, bilanço öncesi beklenen hareket, temettü, haberler, geçmiş bilanço sürprizleri. 1.000'i aşkın şirket sektör şeridiyle ve sıralanabilir bir dizinde; iki ile dört hisse **aynı ölçekte** yan yana, yirmi hazır çift ve on tematik liste. | `/sirketler` · `/hisse/NVDA` · `/karsilastir` · `/temalar` |
+| <img src="public/art/bilancolar.webp" alt="" width="84"> | **Kim ne zaman bilanço açıklıyor?** Açılış öncesi mi kapanış sonrası mı, analist EPS ve gelir beklentisi ne, gerçekleşen ne çıktı. Takvim `.ics` olarak kendi takvimine eklenebiliyor, haftası paylaşılabilir bir görsel olarak iniyor. Açıklanan çeyrekler için skorlu uzun analizler, başında "30 Saniyede" özeti, segment ve KPI verisi. | `/bilancolar` · `/bilancolar/hafta` |
+| <img src="public/art/teknik-analiz.webp" alt="" width="84"> | **Teknik olarak nereden alınır, nerede vazgeçilir?** Takip listesindeki hisselerin (`lib/technical.ts` → `TECHNICAL_SYMBOLS`) her işlem günü üç kez yenilenen analizi: görüş (Al/Tut/Sat), alım bölgesi, hedefler, stop, destek ve direnç, senaryolar. Listede olmayan hisselerde yorumsuz bir teknik fotoğraf. | `/teknik-analiz` |
+| <img src="public/art/yatirimcilar.webp" alt="" width="84"> | **Ünlü yatırımcılar ne alıp satıyor?** Buffett, Burry, Ackman, Cathie Wood, Dalio ve on bir ismin SEC 13F bildirimlerinden portföyü, bu çeyrek yeni aldıkları, artırdıkları, azalttıkları ve tamamen sattıkları (adet farkıyla, bölünme ayıklanarak); Nancy Pelosi'nin Kongre işlem bildirimleri tutar aralığıyla. Hisse sayfasında "bu hisseyi kim tutuyor". | `/yatirimcilar` |
+| <img src="public/art/makro.webp" alt="" width="84"> | **Ekonomi ne diyor?** CPI, FOMC, istihdam, PCE; takvimde saatleriyle, beklenti ve gerçekleşenle. On bir FRED serisi, sonraki FOMC kararı, halka arz ve temettü takvimi. | `/makro` · `/takvim` |
+| <img src="public/art/haberler.webp" alt="" width="84"> | **Bugün ne konuşuluyor, neden?** Siteden çıkmadan okunan haber akışı, her gün yazılan bülten, olayın **mekanizmasını** anlatan Mercek yazıları, her işlem günü tek grafikle anlatan Günün Grafiği, borsayı sıfırdan öğreten sıralı bir rehber ve yüz elli terimlik bir sözlük. | `/haberler` · `/bulten` · `/mercek` · `/gunun-grafigi` · `/rehber` · `/sozluk` |
+| <img src="public/art/vergi.webp" alt="" width="84"> | **Türkiye'den yatırım yapınca lirada ne kaldı?** TCMB kuruyla TL ve (EVDS anahtarı varsa) enflasyondan arındırılmış Reel TL getirisi; yurt dışı hisse vergisi hesaplayıcısı (satış kazancı, Yİ-ÜFE endekslemesi, temettü ve stopaj mahsubu) ve TL maliyetli portföy. | `/vergi` · `/portfoy` |
 
 Bir de kişisel taraf var: çoklu takip listeleri, renkli etiketler, ana sayfada
 kendi listenin özeti, yalnızca senin izlediklerinin bilanço takvimi,
@@ -492,6 +492,16 @@ oku, düzenle, geri gönder" olduğu için okunan paket ekleri de taşıyor.
 
 ## Görsel Dil
 
+Bölümün minyatürü sayfa başlığında, menüde, yükleme ekranında ve paylaşım
+kartında aynı [görsel kaydından](components/brand/section-art.ts) gelir.
+Ana sayfada zile dokunarak çalabilirsin. Süre bitince aynı zil çalar.
+Geri sayımda gün, saat, dakika ve saniye canlı metin olarak güncellenir.
+
+[Yeni bir görsel üretmek için ImageGen adımlarını](.claude/skills/imagegen/SKILL.md)
+ve [üretim metinlerini](docs/gorsel-kaynaklar.md) kullan. README kapağı
+`npx tsx .claude/skills/imagegen/readme.ts` ile yenilenir. Paylaşım kartları
+1200 × 630 PNG olarak üretilir.
+
 - **Derinlik tonla kurulur, gölgeyle değil.** Kartlar zeminden saydamlık ve
   tek hairline ile ayrılır; glass ve blur yok.
 - **Hardcoded renk yok.** Her renk bir CSS değişkeni; açık ve koyu tema aynı
@@ -629,7 +639,7 @@ etkin görünür.
 
 | Rota | Soru |
 |---|---|
-| `/bilancolar` | Kim ne zaman açıklıyor: hafta/ay, açılış öncesi ve kapanış sonrası |
+| `/bilancolar` | Haftanın Bilanço Ufku beş işlem gününü yan yana gösterir. Günü seçerek seansları, logoya dokunarak şirketi inceleyebilir ve aşağı kaydırarak tüm listeye ulaşabilirsin. |
 | `/bilancolar/analizler` | Okunmuş çeyrekler: skor, görüş, hedef fiyat |
 | `/bilancolar/takip` | Benim izlediklerimin bilançoları |
 | `/bilancolar/hafta` | Haftalık sekme (`?hafta=YYYY-MM-DD`): En Çok Beklenenler ızgarası (günler × açılış öncesi/kapanış sonrası, karo boyu piyasa değeri), altında gün gün tam takvim — beklenti, gerçekleşen EPS ve sapma; paylaşım görselleri |
@@ -643,7 +653,7 @@ Başlıkta Piyasalar'dan hemen sonra; mobilde Menü'den.
 
 | Rota | Soru |
 |---|---|
-| `/teknik-analiz` | Takip listesindeki hisseler (`TECHNICAL_SYMBOLS`) bugün teknik olarak nerede: görüş halkası, plan şeridi, risk/getiri rayı |
+| `/teknik-analiz` | Takip listesindeki hisseler (`TECHNICAL_SYMBOLS`), adetli Al, Tut ve Sat filtreleri, plan şeridi ve risk/getiri rayı |
 | `/teknik-analiz/[symbol]` | Nereden alınır, nerede satılır, nerede vazgeçilir: plan, fiyat haritası, gösterge panelleri, senaryolar, görüş geçmişi |
 
 ### Okuma
@@ -696,6 +706,7 @@ yazıları kim yazıyor; gömme kodları da burada)
 | `/seans-silueti/[tarih]/kart` | Günün paylaşılabilir kartı (1200×630; `?bicim=dikey` 1080×1350; `/seans-silueti/bugun/kart`). `/api` altında değil, çünkü `robots.txt` onu engelliyor ve kart botları ona uyuyor |
 | `/bilancolar/hafta/gorsel` | Haftalık bilanço takviminin görseli (`?boyut=yatay\|dikey&hafta=`) |
 | `/seans-silueti/[tarih]/gorsel` · `/seans-silueti/[tarih]/minyatur/[tema]` | Günün Posteri'nin paylaşım görseli (1200×630; `?bicim=dikey` 1080×1350) ve arşiv kartının metinsiz SVG minyatürü (`/acik`, `/koyu`) |
+| `/paylasim/[dil]/[bolum]` | Bölüm ve sekme önizlemeleri. Örneğin [Temalar](https://aciliszili.com/paylasim/tr/temalar.png) ve [Earnings](https://aciliszili.com/paylasim/en/bilancolar.png) |
 | `/gunun-grafigi/[tarih]/gorsel` | Günün Grafiği'nin paylaşım görseli (`?boyut=yatay\|dikey`) |
 | `/bilancolar/[symbol]/[period]/hikaye/gorsel` | Analiz hikâyesinin kart görselleri (dikey ve yatay) |
 | `/feed.xml` · `/yenilikler/feed.xml` | Mercek ve bülten RSS akışı; Yenilikler'in ayrı akışı |

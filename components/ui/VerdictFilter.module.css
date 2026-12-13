@@ -1,0 +1,66 @@
+/* EŞİT BÖLMELİ SÜZGEÇ, KAYAN BAŞPARMAK (23 Eylül). Bölmeler içerik
+   genişliğinde yüzüyordu: 390'da `space-between` aralarına 26 piksellik
+   delikler açıyordu, 320'de dört etiket 284 piksellik kaba sığmayıp "SAT"
+   tek başına ikinci satıra düşüyordu (fieldset 91 piksel, ölçüldü). Artık
+   eşit sütunlu bir ızgara; seçimi gösteren kutu tek bir `::before` ve
+   radyonun sırasını (`data-i`) `:has()` ile okuyup kayıyor. JavaScript
+   yok, hidrasyondan önce de çalışıyor.
+   Köşe yarıçapları iç içe: dış `--radius-lg`, iç ondan dolgu (4) kadar
+   küçük — aynı merkezli iki eğri. */
+.filter { --i:0; position:relative; container:stance / inline-size; width:100%; flex:0 1 420px; min-width:0; display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:3px; margin:0; padding:4px; border:0; border-radius:var(--radius-lg); background:var(--surface-sunken); }
+
+.filter::before { content:""; position:absolute; top:4px; bottom:4px; left:4px; width:calc((100% - 17px) / 4); border:1px solid var(--primary-faint); border-radius:calc(var(--radius-lg) - 4px); background:var(--premium-surface); transform:translateX(calc(var(--i) * (100% + 3px))); transition:transform 240ms var(--ease-brand); }
+
+.filter:has(input[data-i="1"]:checked) { --i:1; }
+
+.filter:has(input[data-i="2"]:checked) { --i:2; }
+
+.filter:has(input[data-i="3"]:checked) { --i:3; }
+
+.filter legend { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+.filter input { position:absolute; opacity:0; pointer-events:none; }
+
+/* Dokunmatikte 44 (24 Kasım, telefon denetimi: çip 40'tı). */
+.filter label { position:relative; z-index:1; display:flex; align-items:center; justify-content:center; gap:5px; min-height:36px; padding:7px 4px; border-radius:calc(var(--radius-lg) - 4px); font-size:14px; font-weight:600; white-space:nowrap; color:var(--text-body); cursor:pointer; transition:color 180ms var(--ease-brand); }
+
+.filter label b { font-weight:600; letter-spacing:-.02em; color:var(--text-muted); }
+
+.filter input:enabled + label:hover { color:var(--text-strong); }
+.filter input:disabled + label { cursor:default; color:var(--text-muted); }
+
+.filter input:checked + label { color:var(--primary-ink); }
+
+/* SEÇİLİ SAYI AĞIRLIKLA AYRILIYOR, SAYDAMLIKLA DEĞİL. `opacity:.7` ile
+   `--primary-ink` beyaz başparmak üstünde #5596c8'e iniyordu: 13 piksellik
+   metinde 3,19:1, AA'nın altı (koyu temada 4,50, sınırda; ölçüldü). Tam
+   ton ve bir kademe ince ağırlık: etiketten ayrışıyor, kontrast düşmüyor. */
+.filter input:checked + label b { color:var(--primary-ink); font-weight:600; }
+
+.filter input:focus-visible + label { outline:2px solid var(--line-focus); outline-offset:2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .filter::before { transition:none; }
+}
+
+/* DOKUNMATİKTE BÖLME 44 PİKSEL — parmak hedefinin alt sınırı; 40 bir
+   kademe altındaydı. Süzgeç 52, yapışık bant dolgusuyla 68 piksel (390,
+   ölçüldü) — masaüstünde yapışan bütün çubuk 69. */
+@media (pointer: coarse), (max-width:767px) {
+  .filter label { min-height:44px; }
+}
+
+@container stance (max-width:396px) {
+  .filter label { font-size:13px; gap:3px; padding-inline:0; }
+}
+/* 13 Aralık 2026, TR ve EN. Önce 390'da üç görüşün de adedi
+   gizliydi. Dört ikon ve adetle her bölme 84 × 44 px. 360'ta
+   "HOLD 200" 1,4 px taşıyordu, sayıyı alta almak 52 px'lik bandın
+   boyunu değiştirmeden 320'de bile tek satırda dört seçenek tutuyor. */
+@container stance (max-width:340px) {
+  .filter label { display:grid; grid-template-columns:auto auto; gap:1px 3px; padding-block:4px; line-height:1.2; }
+  .filter label b { grid-column:1 / -1; text-align:center; font-size:15px; }
+}
+@media (forced-colors:active) {
+  .filter input:checked + label { outline:2px solid Highlight; outline-offset:-2px; }
+}

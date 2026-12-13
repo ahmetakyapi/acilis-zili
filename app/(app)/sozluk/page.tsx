@@ -1,3 +1,4 @@
+import { SectionTitle } from "@/components/brand/SectionArt";
 import { PageShare } from "@/components/article/PageShare";
 import { ArrowRight, Sparkle } from "@phosphor-icons/react/dist/ssr";
 import { MotionExperience } from "@/components/motion/PremiumMotion";
@@ -168,7 +169,9 @@ export default async function GlossaryIndexPage() {
              (ikisi birlikte kapatılınca sustu, ölçüldü). */
           <div key="hero" className={`${styles.heroCopy} page-heading-copy`}>
             <div className="page-title-row">
-              <h1 className="display-ink">{t.glossary.title}</h1>
+              <SectionTitle section="/sozluk">
+                <h1 className="display-ink">{t.glossary.title}</h1>
+              </SectionTitle>
               <div className="page-title-actions"><PageShare compactOnMobile align="right" path="/sozluk" title={t.glossary.title} locale={locale} t={t} /></div>
             </div>
             <p>{t.glossary.subtitle}</p>

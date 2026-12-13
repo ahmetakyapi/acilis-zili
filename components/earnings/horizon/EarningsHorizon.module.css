@@ -83,7 +83,7 @@
    özgü yerleşim kalır. */
 
 /* Etkileşim ve veri aynı çizimde. Beş eşit kulvar karşılaştırılır,
-   ayrıntıyı yalnız seçili gün kaplar. Gün ile şirketin seçim rengi
+   her birinde o günün şirketleri yer alır. Gün ile şirketin seçim rengi
    ortaktır. Kutular yerine saat hizası ve yatay ayraçlar kullanılır. */
 .grid {
   --horizon-pad: calc(var(--panel-inset, 21px) - 1px);
@@ -95,8 +95,10 @@
   gap: 6px;
   margin-inline: var(--horizon-pad);
 }
+.column { container: day / inline-size; display: flex; flex-direction: column; min-width: 0; }
 .pick {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   min-width: 0;
   padding: 12px 14px 16px;
@@ -114,9 +116,6 @@
 .pick[data-state="today"] :is(.pickName, .pickShort, .pickFlag) { color: var(--primary-ink); }
 .pickSummary { justify-content: space-between; }
 .pickCount { font-size: clamp(1.625rem, 2.15vw, 2.125rem); letter-spacing: -.035em; font-weight: 700; line-height: 1.12; }
-.preview { display: flex; align-items: center; }
-.preview .previewLogo { border-radius: 50%; box-shadow: 0 0 0 2px var(--premium-surface); }
-.previewLogo + .previewLogo { margin-left: -4px; }
 .pick[data-state="past"]:not([aria-pressed="true"]) :is(.pickName, .pickCount, .pickShort) { color: var(--text-muted); }
 .pick[aria-pressed="true"] { color: var(--primary-ink); background-color: var(--primary-wash); }
 .pick[aria-pressed="true"] .dayBar { --bar-tone: var(--primary); }
@@ -125,8 +124,6 @@
 .pick[data-state="past"]:not([aria-pressed="true"]) .dayBar { --bar-tone: var(--line-strong); }
 .legendBar { display: inline-block; width: 28px; flex-shrink: 0; }
 @container picker (max-width: 172px) { .pickFlag { display: none; } }
-@container picker (max-width: 142px) { .previewLogo:nth-child(3) { display: none; } }
-@container picker (max-width: 120px) { .preview { display: none; } }
 @container picker (max-width: 108px) {
   .pickShort { display: block; }
   .pickName { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -136,142 +133,108 @@
   .pickTop { flex-direction: column; align-items: flex-start; gap: 2px; }
 }
 
-.day { margin: 8px var(--horizon-pad) 0; }
-.dayHead { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; min-height: 48px; }
-.dayHead h3 { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; margin: 0; font-size: var(--text-read); font-weight: 700; }
-.dayResult { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--text-small); font-weight: 600; }
-.dayResult > span:first-child { color: var(--up); }
-.dayResult > span:nth-child(2) { color: var(--down); }
-.dayList, .more {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  min-height: 44px;
-  font-size: var(--text-base);
-  font-weight: 600;
-  color: var(--primary-ink);
-}
-.dayList { margin-left: auto; }
-.voidDay { margin: 0; padding-block: 12px 20px; color: var(--text-muted); font-size: var(--text-base); }
-.windows { border-bottom: 1px solid var(--line-soft); }
-.lane {
-  display: grid;
-  grid-template-columns: minmax(214px, 19%) minmax(0, 1fr);
-  gap: 16px;
-  align-items: center;
-  padding-block: 8px;
-  border-top: 1px solid var(--line-soft);
-}
-.laneHead { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2px 9px; margin: 0; line-height: 1.3; }
-.laneIcon { grid-row: 1 / span 2; display: inline-grid; place-items: center; font-size: 23px; color: var(--text-muted); }
-.laneIcon[data-lane="bmo"], .laneIcon[data-lane="dmh"] { color: var(--brass-ink); }
-.laneIcon[data-lane="amc"] { color: var(--text-strong); }
-.laneTitle { font-size: var(--text-base); color: var(--text-strong); font-weight: 650; }
-.laneTitle b { margin-inline-start: 4px; font-weight: 600; color: var(--text-muted); }
-.laneClock { grid-column: 2; display: flex; flex-wrap: wrap; gap: 2px 8px; font-size: var(--text-tiny); color: var(--text-body); font-weight: 500; }
-.laneClock span { color: var(--text-muted); }
-.laneBody { display: flex; align-items: center; min-width: 0; gap: 10px; }
-.tiles {
-  display: grid;
-  grid-template-columns: repeat(var(--companies), minmax(0, 1fr));
-  gap: 6px;
-  flex: 1 1 0;
-  min-width: 0;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-.tileItem { min-width: 0; container: company / inline-size; }
+/* 13 Aralık: aynı basamakta en çok iki şirket. Liste bağlantısı beş
+   sütunda aynı dip çizgisinde kalır. Telefondaki 56 piksel genişliğe
+   ad yerine sembol + karne, geniş ekrana şirket adı ve değer sığar. */
+.tiles { display: grid; gap: 4px; padding: 0; margin: 6px 0 0; list-style: none; }
+.tileItem { min-width: 0; }
 .tile {
   display: flex;
   align-items: center;
   width: 100%;
-  min-height: 64px;
-  gap: 12px;
-  padding: 9px 12px;
+  min-height: 72px;
+  gap: 10px;
+  padding: 8px 12px;
   text-align: left;
   border-radius: var(--radius-lg);
   transition: background-color .18s var(--ease-brand);
 }
-.tileText { flex: 1; display: grid; gap: 2px; min-width: 0; }
-.tileSymbol { font-size: var(--text-read); font-weight: 700; letter-spacing: -.015em; line-height: 1.2; }
+.tileText { flex: 1; display: grid; grid-template-columns: minmax(0,1fr); gap: 2px; min-width: 0; }
+.tileSymbol { display: flex; align-items: center; gap: 6px; font-size: var(--text-read); font-weight: 700; line-height: 1.2; }
 .tileName { font-size: var(--text-small); line-height: 1.3; color: var(--text-body); }
-.tileName, .tileSymbol, .tileCap { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tileName, .tileCap { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.timing { display: inline-flex; }
 .tileCap { font-weight: 600; color: var(--text-body); font-size: var(--text-small); }
-.tileFoot { display: flex; align-items: center; gap: 8px; margin-top: 3px; }
-.tileFoot .squares { width: 62px; flex-shrink: 0; }
-.tile[aria-pressed="true"] { background: var(--primary-tint); box-shadow: inset 3px 0 var(--primary); }
+.tileFoot { display: flex; align-items: center; gap: 8px; margin-top: 2px; min-height: 14px; }
+.tileFoot .squares { width: 54px; flex-shrink: 0; }
+.tile[aria-pressed="true"] { background: var(--primary-tint); box-shadow: inset 0 0 0 1px var(--primary); }
 .tile[aria-pressed="true"] .tileSymbol { color: var(--primary-ink); }
-.remaining { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 15px; color: var(--text-body); font-size: var(--text-base); font-weight: 600; }
-.remaining a { display: inline-flex; justify-content: center; align-items: center; min-height: 44px; min-width: 44px; }
-.remaining .more { gap: 3px; }
-@container company (max-width: 225px) {
+.dayList, .ticker {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding-inline: 12px;
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--primary-ink);
+}
+.dayList { margin-top: auto; }
+.ticker { color: var(--text-body); overflow-wrap: anywhere; }
+@container day (max-width: 239px) {
   .tile { gap: 8px; padding: 8px; }
   .tile .logo { width: 36px; height: 36px; }
   .tileCap { display: none; }
 }
-@container company (max-width: 145px) {
-  .tile { gap: 6px; padding-inline: 7px; }
-  .tile .logo { width: 30px; height: 30px; }
-  .tileFoot .squares { width: min(55px, 100%); }
+@container day (max-width: 159px) {
+  .tile { padding-inline: 6px; min-height: 62px; }
+  .tileName, .moreUnit { display: none; }
+  .tileFoot { min-height: 8px; }
 }
-@container company (min-width: 330px) {
-  .tileText { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 14px; }
-  .tileFoot { grid-column: 2; grid-row: 1 / 3; flex-direction: column-reverse; align-items: flex-end; gap: 6px; margin: 0; }
-}
-@media (hover: hover) {
-  .pick:not([aria-pressed="true"]):hover, .tile:not([aria-pressed="true"]):hover { background: var(--surface); }
-  .dayList:hover, .remaining a:hover { text-decoration: underline; text-underline-offset: 4px; }
+@container day (max-width: 127px) {
+  .tile { flex-direction: column; text-align: center; padding: 8px 2px; gap: 5px; }
+  .tile .logo { width: 32px; height: 32px; }
+  .tileText { width: 100%; }
+  .tileSymbol, .tileFoot, .dayList, .ticker { justify-content: center; }
+  .tileSymbol { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--text-small); }
+  .tileFoot .squares { width: min(46px, 100%); }
+  .timing, .listLabel { display: none; }
+  .dayList, .ticker { padding-inline: 0; gap: 1px; font-size: var(--text-small); }
 }
 .grid :is(button, a):focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-@media (max-width: 1199px) {
-  .lane { grid-template-columns: minmax(0, 1fr); gap: 5px; }
-  .laneHead { grid-template-columns: auto minmax(0, auto) 1fr; }
-  .laneIcon { grid-row: auto; }
-  .laneClock { grid-column: auto; justify-self: end; }
+@media (hover: hover) {
+  .pick:not([aria-pressed="true"]):hover, .tile:not([aria-pressed="true"]):hover { background: var(--surface); }
+  .grid a:hover { text-decoration: underline; text-underline-offset: 4px; }
 }
+
+.day { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 24px; padding-block: 12px 4px; margin-inline: var(--horizon-pad); border-top: 1px solid var(--line-soft); }
+.dayHead { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
+.dayHead h3 { margin: 0; font-size: var(--text-read); font-weight: 700; }
+.dayResult { display: flex; gap: 10px; font-size: var(--text-small); font-weight: 600; }
+.dayResult > span:first-child { color: var(--up); }
+.dayResult > span:nth-child(2) { color: var(--down); }
+.voidDay { margin: 0; color: var(--text-muted); font-size: var(--text-base); }
+.windows { display: flex; flex-wrap: wrap; gap: 10px 24px; }
+.lane { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 2px 6px; font-size: var(--text-small); line-height: 1.3; font-weight: 600; }
+.lane b { margin-left: 3px; font-weight: 700; }
+.laneIcon { display: inline-grid; place-items: center; font-size: 16px; color: var(--text-muted); }
+.laneIcon[data-lane="bmo"], .laneIcon[data-lane="dmh"] { color: var(--brass-ink); }
+.laneIcon[data-lane="amc"] { color: var(--text-strong); }
+.laneClock { grid-column: 2; display: flex; flex-wrap: wrap; gap: 2px 6px; font-size: var(--text-tiny); color: var(--text-body); font-weight: 400; }
+.laneClock span { color: var(--text-muted); }
 @media (max-width: 959px) {
-  .laneBody { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .remaining { gap: 0 14px; }
   .pick { padding-inline: 8px; }
+  .windows { gap: 8px 12px; }
+  .laneClock span { display: none; }
 }
 @media (max-width: 720px) {
-  .tiles { grid-template-columns: repeat(min(2, var(--companies)), minmax(0, 1fr)); }
-  .tileItem:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .pick { padding: 9px 5px 12px; gap: 4px; }
   .pickCount { font-size: 1.25rem; }
   .pickTop { font-size: var(--text-small); }
   .dayBar { --bar-h: 8px; }
   .picker { gap: 4px; }
-  .dayHead { gap: 0 8px; }
-  .dayHead h3 { gap: 2px 6px; }
-  .dayHead h3, .dayList { font-size: var(--text-base); }
-  .dayResult { order: 1; width: 100%; padding-bottom: 8px; }
-  .laneIcon { font-size: 19px; }
-  .laneHead { column-gap: 6px; }
-  .laneClock span { display: none; }
+  .windows { width: 100%; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  .dayHead h3 { font-size: var(--text-base); }
+  .lane { align-content: start; column-gap: 4px; }
 }
 @media (max-width: 399px) {
-  .laneHead { grid-template-columns: auto minmax(0, 1fr); }
-  .laneIcon { grid-row: 1 / span 2; }
-  .laneClock { grid-column: 2; justify-self: start; }
-  .laneClock span { display: inline; }
   .picker { gap: 2px; }
   .pick { padding-inline: 4px; }
 }
 @media (max-width: 345px) {
-  .tiles { grid-template-columns: minmax(0, 1fr); }
   .pickCount { font-size: var(--text-lead); }
+  .windows { grid-template-columns: minmax(0,1fr); }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .pick[aria-pressed="true"] .previewLogo { animation: preview-in .24s var(--ease-brand) both; }
-  .pick[aria-pressed="true"] .previewLogo:nth-child(2) { animation-delay: 40ms; }
-  .pick[aria-pressed="true"] .previewLogo:nth-child(3) { animation-delay: 80ms; }
-  .tileItem { animation: company-in .21s var(--ease-brand) backwards; animation-delay: calc(var(--i) * 18ms); }
-  .readoutWho { animation: company-in .18s var(--ease-brand) backwards; }
-}
-@keyframes preview-in { from { translate: 0 3px; opacity: .4; } }
-@keyframes company-in { from { opacity: 0; translate: 0 4px; } }
 
 /* ---- Okuma şeridi ----
    Seçili kartın ayrıntısı. Geniş ekranda TEK SATIR (kim · sayılar · karne ·

@@ -68,7 +68,7 @@ Use case: premium editorial 3D miniature designed to be crystal clear at 64px in
 Use case: premium editorial 3D miniature designed to be crystal clear at 64px in a bilingual stock market product. One single collectible object cut out on a fully transparent background. A sophisticated color family of lustrous rich COBALT BLUE ceramic enamel, ivory white porcelain and thin satin brass GOLD details. Soft studio product lighting from upper left, real depth, bright highlights, beveled edges. No human, watermark, charts, logo, numerals, writing or visible text, no letters or numbers of any kind, no background, no floor, no cast shadow outside the model. 4:3 landscape aspect ratio. Silhouette centered within a 7 percent safety margin and large in frame. A substantial, simple silhouette. Focus on a single premium miniature briefcase for an investment portfolio. A compact standing rigid cobalt enamel executive briefcase, sturdy curved dark blue handle attached by two polished brass hinges, ivory pinstripe piping along flap, single statement satin brass rectangular clasp. At its lower right, one small tidy stack of three plain GOLD coins that partially overlaps the briefcase. No markings, no patterns on coins, absolutely no currency symbols, just the clean gold edges. Three-quarter front view slightly turned to show a little of the right side and top. Balanced luxurious product composition, no scenery.
 ```
 
-### Teknik Analiz
+### Hisse Seçimi
 
 [pusula.webp](../public/art/pusula.webp) · 288 × 216 px
 
@@ -82,4 +82,99 @@ Use case: premium editorial 3D miniature designed to be crystal clear at 64px in
 
 ```text
 Use case: editorial illustration. Create an original exceptionally refined wide panoramic 3:1 landscape illustration for a Turkish financial magazine's feature on economic stories, designed to sit as a narrow illustrated footer inside an article card. An architectural engraved line print of Lower Manhattan stretching across the canvas from lower left to right, a few ivory sails on the river, the Brooklyn Bridge in the foreground with exquisitely fine cables and a cluster of sculptural skyscrapers slightly right of center. In the sky behind the center-right towers a single flat round muted golden sunrise partially obscured by rooftops. Sparse horizontal hand-engraved ripples at the bottom. Authentic banknote etching with restrained hatchwork and generous negative space, contemporary editorial screenprint, ink in dusty steel blue, navy and pale cornflower blue with touches of brass, limited spot colors, high contrast so the lit outlines and darker areas read well over a black or white page. Distinct foreground and background. Isolated cutout against a completely TRANSPARENT background including all sky and much of water, no rectangular background, wispy engraved edges taper away gracefully to transparency on left and right, no surrounding frame. Keep skyline low and horizontally elongated. No text, no numbers, no typography, no letters, no logos, no charts, no financial symbols, no interface, no mockup, no people.
+```
+
+## Bölüm Minyatürleri
+
+Her minyatür için aşağıdaki ortak metnin sonuna ilgili nesnenin tarifi eklenir.
+ImageGen saydam arka planla çalışır. [Üretim adımları](../.claude/skills/imagegen/SKILL.md)
+480 × 360 WebP çıktısını ve iki dildeki görünümünü denetler.
+
+```text
+Use case: stylized-concept. Create one premium 3D editorial miniature as an isolated transparent cutout for Açılış Zili, a Turkish financial markets website. A collectible, crafted from deep cobalt blue enamel, vivid sapphire glass, ivory porcelain and restrained satin brass gold, intricate bevels and softbox glints from upper left. Designed to be iconic and instantly recognizable at just 90px. Calm three-quarter product perspective, slightly from above. Compact wide silhouette, landscape 4:3 image, all edges in frame, 6 percent safety margin. No writing, letters, numbers, logos, symbols of currencies, arrows, humans, or watermark. No backdrop, no ground plane, no shadows outside the model. Genuine alpha transparency.
+```
+
+### [temalar.webp](../public/art/temalar.webp)
+
+A fan of three large thick rounded square porcelain tiles standing upright overlapping horizontally in a shallow navy and gold display tray. A raised gold microchip relief on a cobalt tile in the center foreground, a sculpted blue leaf on an ivory tile on the left, a simple white cloud relief on an azure tile on the right. Each emblem visible, bold and simple. One cohesive sculpture representing thematic investment collections.
+
+### [teknik-analiz.webp](../public/art/teknik-analiz.webp)
+
+Four sculptural stock candlesticks of varying heights with slim wicks on a low elliptical brushed brass and cobalt base. The candlesticks are primarily deep blue, one is warm gold. A single substantial polished brass technical drawing compass with its legs open, leaning over the right end of the candlesticks, feet touching the base. Clean confident silhouette, legible at thumbnail size. No grids or chart background.
+
+### [bilancolar.webp](../public/art/bilancolar.webp)
+
+An elegant upright financial report folder with an ivory porcelain front sheet held at the top by a wide golden clip. On the sheet, a simple relief chart of three unequal vertical cobalt bars with no axis. A tidy small stack of three gleaming blank gold coins in the right foreground, slightly overlapping the lower right. A single freestanding model of an earnings report.
+
+### [olasiliklar.webp](../public/art/olasiliklar.webp)
+
+A single pair of elegant translucent sapphire-blue dice resting together on a low oval porcelain plinth with a slim gold edge. Distinct beveled edges, ivory inset circular pips on each face, thin gold detail. A calm mathematical study of probability, no casino or gaming paraphernalia.
+
+### [makro.webp](../public/art/makro.webp)
+
+A beautiful small globe with glossy sapphire oceans, ivory continent reliefs and a thin brass tilted meridian ring in a dark blue pedestal. At its lower left a small group of three staggered cylindrical satin gold stacks. One cohesive object, suggesting global economics.
+
+### [haberler.webp](../public/art/haberler.webp)
+
+An iconic compact folded daily newspaper with rolled edge on the left. Ivory paper with a single cobalt horizontal masthead bar, one gold framed blue rectangular photograph panel, and a few embossed navy horizontal bars instead of words. One object folded in half, crisp and legible, no actual print.
+
+### [rehber.webp](../public/art/rehber.webp)
+
+A beautiful open handbook with broad ivory pages curling slightly at the edges, thick royal blue leather cover below them, one single golden bookmark ribbon draped from the central gutter towards the viewer. A few short raised pale blue lines on the pages suggest text without any actual text. Book is the only object.
+
+### [karsilastir.webp](../public/art/karsilastir.webp)
+
+A balanced classic set of scales with a deep cobalt column, a horizontal gold crossbar, two equal brass dishes suspended from short fine chains. A single upright sapphire cube on the left and one ivory sphere of equal size on the right. Compact composition on an oval midnight blue plinth with a slim brass edge, bold silhouette.
+
+### [vergi.webp](../public/art/vergi.webp)
+
+A compact elegant handheld calculator with a beveled sapphire enamel body, a blank dark glass display, a simple grid of ivory square keys without markings and one contrasting gold key. Behind it, a short curl of ivory receipt paper, clean edges, no print. Single integrated object.
+
+### [bulmaca.webp](../public/art/bulmaca.webp)
+
+Two beautifully thick interlocking jigsaw pieces, deep cobalt blue enamel and warm ivory, the round necks interlocked. A narrow satin gold rim around the pieces. Shown tilted slightly towards the viewer as an unmistakable puzzle, no additional objects.
+
+### [tarama.webp](../public/art/tarama.webp)
+
+One freestanding brass and cobalt optical telescope, short wide tube with a big glass lens and brass ring at the left, on a compact three-legged brass tripod on an oval ivory and navy plinth. The barrel points slightly up toward the viewer, clean silhouette. No scenery.
+
+### [topluluk.webp](../public/art/topluluk.webp)
+
+Two overlapping chunky sculptural speech bubbles, a large rich cobalt speech balloon on the left and a slightly smaller ivory speech balloon in front on the right with three tiny raised golden dots. Both tail tips point downwards in opposite directions, no base.
+
+### [bulten.webp](../public/art/bulten.webp)
+
+A broad open upright dark blue envelope, edged with a fine line of gold. A single ivory letter with short embossed blue lines peeks out. The emblem sealing the front fold is a round golden disc embossed with a small bell. Clear thick silhouette. No pen.
+
+### [gunun-grafigi.webp](../public/art/gunun-grafigi.webp)
+
+An elegant freestanding small desk easel holding a thick ivory porcelain chart panel in rich cobalt enamel frame. A single bold angular blue line meandering up and down ends in a gold dot on the right. No axis, numbers or labels. A very simple stylized graph that cannot be mistaken for real data.
+
+### [favoriler.webp](../public/art/favoriler.webp)
+
+A thick satin gold five pointed star set into the front of a small dark blue bookmark ribbon with a chunky notched lower edge. The bookmark leans slightly right against a stack of two small ivory list cards with dark blue edges. One cohesive composition and simple silhouette.
+
+### [yatirimcilar.webp](../public/art/yatirimcilar.webp)
+
+A striking stylized stock-market bull cast in satin gold, standing calmly and powerfully on a low oval cobalt pedestal with one ivory edge. Strong broad lowered head, two short curving horns, solid sculpture like a collectible desk ornament. Entire silhouette, left-facing three-quarter view.
+
+### [araci-kurumlar.webp](../public/art/araci-kurumlar.webp)
+
+A compact old-fashioned bank vault, cobalt blue enameled thick rounded square case standing upright, ivory circular reinforced door, bold brass ship wheel on the door, small elegant hinges. Three-quarter view of a single iconic object.
+
+### [sozluk.webp](../public/art/sozluk.webp)
+
+Three stout upright reference books side by side in a tight cluster. Bound in lapis, ivory and sky blue with thin gilt bands along their spines. One leaning slightly against the others. A dark blue page marker descends from the ivory volume. Exquisite tactile book edges. No letters.
+
+### [yenilikler.webp](../public/art/yenilikler.webp)
+
+An elegant small vintage handheld announcement megaphone pointing diagonally up to the right, with a large flared ivory horn, slim bright gold rim, cobalt body and short navy handle. An iconic single object. No motion marks.
+
+## Geri Sayım
+
+[Ana sayfadaki etkileşimli zil](../public/art/geri-sayim.webp) · 480 × 360.
+Vuruş, ses ve geri sayım arayüz tarafından yönetilir.
+
+```text
+Use case: stylized-concept. Create one premium 3D editorial miniature as an isolated transparent cutout for Açılış Zili, a Turkish financial markets website. A collectible, crafted from deep cobalt blue enamel, vivid sapphire glass, ivory porcelain and restrained satin brass gold, intricate bevels and softbox glints from upper left. Designed to be iconic and instantly recognizable at just 90px. Calm three-quarter product perspective, slightly from above. Compact wide silhouette, landscape 4:3 image, all edges in frame, 6 percent safety margin. No writing, letters, numbers, logos, symbols of currencies, arrows, humans, or watermark. No backdrop, no ground plane, no shadows outside the model. Genuine alpha transparency. A single, front-facing, freestanding hanging stock exchange bell, upright and perfectly centered, not tilted. A bold and beautifully shaped hanging bell with a wide flared lip, a glossy deep royal cobalt enamel outer bell dome, sculpted ivory highlight reflected down one side, a thin decorative gilded line near the crown and thick polished warm golden brass rim visible around the wide bottom opening. A clearly visible rounded shiny golden ball clapper hangs just below the center of the opening. Stout small upright gold hanging loop on top. Slightly low viewpoint to see a little of the gold underside. The shape is classic, broad and symmetrical. No stand, arch, wires, ornaments, ribbon, symbols, clock, hands or face. No characters. Clean transparent space around the object. A refined iconic desk-size miniature for a real-time opening bell countdown display. Clear silhouette with bright edges even against deep black.
 ```

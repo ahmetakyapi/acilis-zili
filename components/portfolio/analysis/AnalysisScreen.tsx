@@ -148,7 +148,7 @@ async function AnalysisHeader({ t, footer }: { t: Dictionary; footer?: ReactNode
      çevirir (lib/privacy.ts). Kompakt bantta ikon düğme. */
   const privacy = await getPrivacy();
   return (
-    <DirectoryHeader title={A.title} description={t.portfolioAnalysisVisuals.board.description} compact footer={footer}>
+    <DirectoryHeader section="/portfoy" title={A.title} description={t.portfolioAnalysisVisuals.board.description} compact footer={footer}>
       <PrivacyToggle
         initial={privacy}
         compact

@@ -34,6 +34,26 @@ export function verdictLabel(verdict: VerdictKey, t: Dictionary): string {
       : t.analysis.verdictHold;
 }
 
+export type VerdictChoice = "all" | VerdictKey;
+
+/** Sayılar seçili görüşten ve kart katlamasından önceki listeye ait.
+ * Bekleyen şirketin planı yok, aynı şirketin iki bilançosu ise iki rapor. */
+export function verdictCounts(verdicts: readonly VerdictKey[]): Record<VerdictChoice, number> {
+  const counts = { all: verdicts.length, buy: 0, hold: 0, sell: 0 };
+  for (const key of verdicts) counts[key]++;
+  return counts;
+}
+
+export function verdictFilterLabels(t: Dictionary) {
+  return {
+    legend: t.technical.filterLabel,
+    all: t.analysis.filterAll,
+    buy: verdictLabel("buy", t),
+    hold: verdictLabel("hold", t),
+    sell: verdictLabel("sell", t),
+  };
+}
+
 /**
  * GÖRÜŞ RENKLERİ — tek üçlü, her ekranda aynı (25 Ekim, site geneli renk kararı;
  * sahibi: "renkli olabilir ekranlar, hep renksiz de olmasın; dengesini tutturalım").
@@ -371,6 +391,7 @@ export function analysisTableLabels(t: Dictionary) {
     resultCountOne: t.analysis.resultCountOne,
     resultCountMany: t.analysis.resultCountMany,
     verdictLabel: t.analysis.verdictLabel,
+    verdictFilter: verdictFilterLabels(t),
     viewLabel: t.analysisVisuals.list.view,
     viewCards: t.analysisVisuals.list.cards,
     viewRows: t.analysisVisuals.list.rows,

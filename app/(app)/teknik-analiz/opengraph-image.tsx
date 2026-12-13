@@ -10,7 +10,8 @@ export const alt = "Teknik Analiz · Açılış Zili";
    kendi görseli yoktu, detay da ondan miras alıyordu. */
 export default async function SectionOgImage() {
   return new ImageResponse(
-    sectionOg({
+    await sectionOg({
+      section: "/teknik-analiz",
       eyebrow: "Günlük Teknik Görünüm",
       title: "Teknik Analiz",
       /* SAYI LİSTEDEN OKUNUYOR, ELLE YAZILMIYOR. Kart "On iki hisse" diyordu

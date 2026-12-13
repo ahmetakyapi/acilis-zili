@@ -6,7 +6,7 @@ import Image from "next/image";
 import { useMotionPreference } from "@/components/motion/useMotionPreference";
 import type { InkSceneName } from "@/lib/ink/scenes";
 import { BellMark, BrandWord } from "@/components/brand/BellMark";
-import { LOADER_ART, type LoaderArt } from "./loader-art";
+import { loaderArt, type LoaderArt } from "./loader-art";
 import styles from "./InkLoader.module.css";
 
 /* Kartın kendisini RouteProgress 420 ms'den önce istemiyor. Hedef
@@ -50,6 +50,7 @@ const LONG_WAIT_MS = 9000;
 
 type Props = {
   scene: InkSceneName;
+  pathname?: string;
   label: string;
   phases?: readonly string[];
   brand: string;
@@ -58,13 +59,13 @@ type Props = {
 export function InkLoader(props: Props) {
   /* Beklerken başka bir hedef seçilirse önceki sahnenin bitişi
      yeni filmin başlangıcını atlamamalı. */
-  return <RouteFilm key={props.scene} {...props} />;
+  return <RouteFilm key={props.pathname ?? props.scene} {...props} />;
 }
 
-function RouteFilm({ scene, label, phases, brand }: Props) {
+function RouteFilm({ scene, pathname, label, phases, brand }: Props) {
   const reduced = useMotionPreference();
   const [longWait, setLongWait] = useState(false);
-  const art = LOADER_ART[scene];
+  const art = loaderArt(scene, pathname);
   const pendingLabel = phases?.[3];
   useEffect(() => {
     if (reduced || !pendingLabel || longWait) return;
@@ -110,7 +111,7 @@ function Illustration({ art }: { art: LoaderArt }) {
         fetchPriority="low"
         onLoad={(event) => setReady(event.currentTarget.naturalWidth > 0)}
       />
-      {ready && (
+      {ready && art.highlights.length > 0 && (
         <svg className={styles.light} viewBox={`0 0 ${art.width} ${art.height}`} focusable="false">
           {art.highlights.map(([x, y]) => (
             <g key={x} transform={`translate(${x} ${y})`}>

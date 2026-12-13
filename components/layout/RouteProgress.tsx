@@ -90,7 +90,7 @@ export function startRouteProgress(href?: string) {
     const rect = region.getBoundingClientRect();
     return rect.top < window.innerHeight - 160 && rect.bottom > 180;
   });
-  dispatch({ type: "start", target: { query, inline, scene: sceneForPath(target.pathname) } });
+  dispatch({ type: "start", target: { query, inline, scene: sceneForPath(target.pathname), pathname: target.pathname } });
 }
 
 export function stopRouteProgress() {
@@ -279,11 +279,11 @@ export function RouteProgress({ label, phases, brand }: { label: string; phases?
      Durdurma artık anlık görüntünün tamamını sıfırladığı için (8 Kasım)
      biten koşunun satır içi işareti ve sahnesi ÖNCEKİ görüntüden okunuyor:
      sönen kart son kareye kadar kendi sahnesini oynar, "intro"ya atlamaz. */
-  const [exit, setExit] = useState<{ run: number; card: boolean; scene: InkSceneName } | null>(null);
+  const [exit, setExit] = useState<{ run: number; card: boolean; scene: InkSceneName; pathname?: string } | null>(null);
   const [last, setLast] = useState(snap);
   if (snap.run !== last.run) {
     setLast(snap);
-    if (snap.run === 0) setExit({ run: last.run, card: slowRun === last.run && !last.inline, scene: last.scene });
+    if (snap.run === 0) setExit({ run: last.run, card: slowRun === last.run && !last.inline, scene: last.scene, pathname: last.pathname });
     else if (exit) setExit(null);
   }
   const scene = running ? snap.scene : (exit?.scene ?? snap.scene);
@@ -311,7 +311,7 @@ export function RouteProgress({ label, phases, brand }: { label: string; phases?
           (filtre, grafik) küçük zil olarak kaldı: dar bir panelin içinde
           sahne, bekleyişin kendisinden büyük bir olay olurdu. */}
       {(running ? slow && !snap.inline : exit?.card) && (
-        <div className="route-loader" data-leaving={leaving}><InkLoader scene={scene} label={label} phases={phases} brand={brand} /></div>
+        <div className="route-loader" data-leaving={leaving}><InkLoader pathname={running ? snap.pathname : exit?.pathname} scene={scene} label={label} phases={phases} brand={brand} /></div>
       )}
     </>
   );

@@ -1,5 +1,5 @@
 import { PageShare } from "@/components/article/PageShare";
-import { VerdictPill } from "@/components/ui/VerdictPill";
+import { VerdictIcon, VerdictPill } from "@/components/ui/VerdictPill";
 import { Suspense, type CSSProperties } from "react";
 import { QueryTransition } from "@/components/layout/QueryTransition";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
@@ -31,7 +31,7 @@ import {
   AnalysisSearchScope,
 } from "@/components/earnings/AnalysisSearch";
 import { CompanyCards } from "@/components/ui/CompanyCards";
-import { EarningsLead, EarningsTabs } from "@/components/earnings/EarningsTabs";
+import { EarningsTabs } from "@/components/earnings/EarningsTabs";
 import { FillList } from "@/components/earnings/FillList";
 import { ScoreRing } from "@/components/earnings/ScoreRing";
 import {
@@ -386,7 +386,7 @@ export default async function AnalysesPage(
           Hangi görünümde olunduğunu hemen altındaki sekme çubuğu söylüyor;
           başlık bölümün adı, sekme de görünümün adı. */}
       <DirectoryHeader
-        lead={<EarningsLead />}
+        section="/bilancolar"
         shareInTitle
         share={<PageShare compactOnMobile align="right" path="/bilancolar/analizler" title={t.analysis.symbolPanelTitle} locale={locale} t={t} />}
         title={t.analysis.symbolPanelTitle}
@@ -402,7 +402,10 @@ export default async function AnalysesPage(
               {distribution.map(({ key, count }) => (
                 <div key={key}>
                   {/* Görüş renkli (25 Ekim son düzeltme) — gerekçe `verdictTextClass`. */}
-                  <span className={verdictTextClass(key)}>{verdictLabel(key, t)}</span>
+                  <span className={cn("inline-flex items-center gap-1", verdictTextClass(key))}>
+                    <VerdictIcon verdict={key} />
+                    {verdictLabel(key, t)}
+                  </span>
                   <b className="numeral">{count}</b>
                   <span className={analysisStyles.distributionTrack} aria-hidden>
                     <i data-verdict={key} style={{ width: `${rows.length ? count / rows.length * 100 : 0}%` }} />
@@ -772,7 +775,7 @@ export default async function AnalysesPage(
       </p>
 
       <GuideHint
-        headerArt="takvim"
+        headerArt="bilancolar"
         label={t.guide.contextLabel}
         locale={locale}
         slugs={["bilanco", "degerleme"]}

@@ -56,7 +56,7 @@ import { ledgerWindow } from "@/lib/brief-ledger";
 /** Kapak: sayı sayfasında künye (`label`), arşivde sayfa başlığı (`title`). */
 function Masthead(props: { title?: string; label?: string; subtitle?: string; action?: React.ReactNode }) {
   const { title, label, ...rest } = props;
-  return label ? <SectionLabelHeader label={label} {...rest} /> : <PageHeader title={title ?? ""} {...rest} />;
+  return label ? <SectionLabelHeader label={label} {...rest} /> : <PageHeader section="/bulten" title={title ?? ""} {...rest} />;
 }
 
 export function BriefArchiveView({

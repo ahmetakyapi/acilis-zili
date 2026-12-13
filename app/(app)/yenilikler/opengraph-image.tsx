@@ -26,7 +26,8 @@ export default async function ChangelogOgImage() {
     count("duzeltme") > 0 ? `${count("duzeltme")} Düzeltme` : null,
   ].filter((chip): chip is string => chip !== null);
   return new ImageResponse(
-    sectionOg({
+    await sectionOg({
+      section: "/yenilikler",
       eyebrow: "Yenilikler",
       title: clip(latest.title, 44),
       dek: clip(`${date}. ${latest.summary}`, 120),

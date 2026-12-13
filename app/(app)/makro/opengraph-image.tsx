@@ -7,7 +7,8 @@ export const alt = "Makro · Açılış Zili";
 
 export default async function SectionOgImage() {
   return new ImageResponse(
-    sectionOg({
+    await sectionOg({
+      section: "/makro",
       eyebrow: "Ekonomi",
       title: "Makro",
       dek: "Enflasyon, istihdam ve faiz: ABD ekonomisinin ana göstergeleri.",

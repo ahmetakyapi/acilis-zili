@@ -36,6 +36,12 @@ import { verdictPillClass, verdictStroke, type VerdictKey } from "@/lib/analysis
 
 const ICON = { buy: ArrowUpRight, hold: ArrowRight, sell: ArrowDownRight } as const;
 
+/** Filtre ve dağılım etiketleri, görüş hapıyla aynı yönü gösterir. */
+export function VerdictIcon({ verdict, className }: { verdict: VerdictKey; className?: string }) {
+  const Icon = ICON[verdict];
+  return <Icon aria-hidden weight="bold" className={cn("size-[1.1em] shrink-0", className)} />;
+}
+
 const SIZE = {
   xs: "h-6 gap-1 px-2 text-nano",
   sm: "h-7 gap-1.5 px-2.5 text-tiny",
@@ -89,7 +95,6 @@ export function VerdictPill({
   size?: VerdictPillSize;
   className?: string;
 }) {
-  const Icon = ICON[verdict];
   const hasScore = typeof score === "number";
   return (
     <span
@@ -103,7 +108,7 @@ export function VerdictPill({
       {hasScore ? (
         <ScoreMeter score={score} verdict={verdict} />
       ) : (
-        <Icon aria-hidden weight="bold" className="size-[1.1em] shrink-0" />
+        <VerdictIcon verdict={verdict} />
       )}
       <span className="text-center tracking-[0.03em]" style={{ minWidth: LABEL_SLOT[TR_LABELS.has(label) ? "tr" : "en"] }}>
         {label}

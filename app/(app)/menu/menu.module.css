@@ -124,5 +124,5 @@
 
 /* Mevcut ikon yuvası ve metin hattı sabit. Şeffaf kenarlar yana taşar. */
 .art { display:grid; place-items:center; width:34px; height:34px; }
-.art img { width:44px; max-width:none; height:auto; }
-@media(max-width:639px) { .art img { width:40px; } }
+.art img { width:52px; max-width:none; height:auto; }
+@media(max-width:639px) { .art img { width:48px; } }

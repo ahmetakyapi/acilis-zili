@@ -4,10 +4,11 @@ import Image from "next/image";
 import { ArrowLeft, ArrowRight, CaretDown, DownloadSimple } from "@phosphor-icons/react/dist/ssr";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { GuideHint } from "@/components/article/GuideHint";
+import { SectionArt } from "@/components/brand/SectionArt";
 import { ShareButton } from "@/components/article/ShareButton";
 import { DirectoryHeader } from "@/components/motion/DirectoryHeader";
 import { MotionExperience, ScrollProgress } from "@/components/motion/PremiumMotion";
-import { EarningsLead, EarningsTabs } from "@/components/earnings/EarningsTabs";
+import { EarningsTabs } from "@/components/earnings/EarningsTabs";
 import { WeekBoard } from "@/components/earnings/week/WeekBoard";
 import { WeekOverview } from "@/components/earnings/week/WeekOverview";
 import { weekOverview } from "@/components/earnings/week/week-overview";
@@ -176,7 +177,7 @@ export default async function EarningsWeekPage(props: PageProps<"/bilancolar/haf
           sekme bölüm adını taşımaya devam ediyor; yukarıdaki kural bu
           sekmede bilerek bozuldu (dört sayfa aynı `h1`i taşıyordu). */}
       <DirectoryHeader
-        lead={<EarningsLead />}
+        section="/bilancolar"
         title={w.title}
         tabs={<EarningsTabs active="week" t={t} inHeader />}
       >
@@ -201,6 +202,7 @@ export default async function EarningsWeekPage(props: PageProps<"/bilancolar/haf
             </a>
           ))}
           <ShareButton
+            preview={<span className="w-16 shrink-0 [&_img]:w-full"><SectionArt section="/bilancolar" /></span>}
             compactOnMobile
             url={absoluteUrl(pagePath(monday, true), locale)}
             title={`${w.title} · ${range}`}
@@ -264,7 +266,7 @@ export default async function EarningsWeekPage(props: PageProps<"/bilancolar/haf
         <WeekBody monday={monday} range={range} today={today} readerToday={readerToday} locale={locale} t={t} />
       </Suspense>
 
-      <GuideHint headerArt="takvim" label={t.guide.contextLabel} locale={locale} slugs={["bilanco"]} />
+      <GuideHint headerArt="bilancolar" label={t.guide.contextLabel} locale={locale} slugs={["bilanco"]} />
     </MotionExperience>
   );
 }

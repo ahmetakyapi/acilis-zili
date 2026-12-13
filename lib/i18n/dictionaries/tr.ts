@@ -718,6 +718,7 @@ const tr = {
        aynı konunun üç görünümü, ayrı sayfalar değil. */
     tabCalendar: "Takvim",
     tabAnalyses: "Analizler",
+    tabWatchlistShort: "Takip",
     tabWatchlist: "Takip Ettiklerim",
     /* Dar sütunlarda tam etiket komşu hücreye taşıyor. */
     beforeOpenShort: "Açılış Öncesi",

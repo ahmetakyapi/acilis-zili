@@ -1,3 +1,5 @@
+import { isSection, type Section } from "@/components/brand/section-art";
+import type { Locale } from "./i18n/config";
 import { SITE_URL } from "./site";
 
 /**
@@ -40,4 +42,26 @@ export function ogImageSuffix(routeDir: string): string {
 export function ogImageUrl(routeDir: string, path: string): string {
   const suffix = ogImageSuffix(routeDir);
   return `${SITE_URL}${path}/opengraph-image${suffix ? `-${suffix}` : ""}`;
+}
+
+/** Özelleştirilmiş Türkçe kartları (ör. günün bulmacası) Next'in kendi
+ * dosya adresinde bırak. Diğerlerinde dil açıkça URL'de olmalı. */
+const FILE_CARDS = new Set<Section>([
+  "/bilancolar", "/bulmaca", "/haberler", "/makro", "/mercek", "/piyasalar",
+  "/rehber", "/sirketler", "/takvim", "/teknik-analiz", "/yatirimcilar", "/yenilikler",
+]);
+
+export const TAB_CARDS = {
+  "/bilancolar/analizler": "bilanco-analizleri",
+  "/bilancolar/takip": "bilanco-takip",
+  "/takvim?tur=temettu": "temettu-takvimi",
+} as const;
+
+export function sectionCardUrl(path: string, locale: Locale): string | null {
+  if (Object.hasOwn(TAB_CARDS, path)) {
+    return `${SITE_URL}/paylasim/${locale}/${TAB_CARDS[path as keyof typeof TAB_CARDS]}.png`;
+  }
+  if (path === "/" && locale === "en") return `${SITE_URL}/paylasim/en/anasayfa.png`;
+  if (!isSection(path) || (locale === "tr" && FILE_CARDS.has(path))) return null;
+  return `${SITE_URL}/paylasim/${locale}${path}.png`;
 }

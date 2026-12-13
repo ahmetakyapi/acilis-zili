@@ -11,7 +11,8 @@ export const alt = "Ünlü Yatırımcılar Ne Tutuyor · Açılış Zili";
    kartı miras alıyor. */
 export default async function SectionOgImage() {
   return new ImageResponse(
-    sectionOg({
+    await sectionOg({
+      section: "/yatirimcilar",
       eyebrow: "SEC 13F · Kongre Bildirimleri",
       title: "Ünlü Yatırımcılar Ne Tutuyor",
       dek: `Buffett'tan Pelosi'ye ${INVESTORS.length} ünlü yatırımcının portföyü, bu çeyrek aldıkları ve sattıkları.`,

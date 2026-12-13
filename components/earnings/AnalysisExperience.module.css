@@ -51,7 +51,9 @@
    yazınca ilk sonuç satırı 791'deydi, ilk ekranın (765) altında. Sıralama
    bir-iki sonuçlu listede bir şey değiştirmiyor; kutu boşalınca döner. */
 @media (max-width: 639px) {
-  .workspace[data-searching] [data-table-toolbar] { display: none; }
+  /* Aranan raporların görüşlerini daraltmak veya seçimi kaldırmak için
+     yalnızca sonuç sayılarını taşıyan görüş süzgeci yerinde kalır. */
+  .workspace[data-searching] [data-table-toolbar] > :not(fieldset) { display: none; }
 }
 
 /* ---- Öne çıkan kart ----

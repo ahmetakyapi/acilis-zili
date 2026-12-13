@@ -1,11 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import {
   Check,
   LinkSimple,
   LinkedinLogo,
-  Share,
+  ShareNetwork,
   WhatsappLogo,
   XLogo,
 } from "@phosphor-icons/react/dist/ssr";
@@ -51,6 +51,7 @@ export function ShareButton({
   url,
   title,
   labels,
+  preview,
   className,
   align = "right",
   compact = false,
@@ -61,9 +62,10 @@ export function ShareButton({
   /** Paylaşım metnindeki başlık — yazının kendi manşeti. */
   title: string;
   labels: ShareLabels;
+  preview?: React.ReactNode;
   className?: string;
   /** Masaüstü panelinin hangi kenara yaslanacağı. Düğme kapağın SOLUNDA
-      duruyorsa (`PageShare`) panel sola açılır; sağa yaslı açılsa 236
+      duruyorsa (`PageShare`) panel sola açılır; sağa yaslı açılsa 284
       piksellik kutu ekranın sol kenarından taşardı. */
   align?: "left" | "right";
   /** Yalnızca simge (32 piksel, dokunma hedefi 44): hisse başlığında
@@ -95,6 +97,35 @@ export function ShareButton({
     const timer = window.setTimeout(() => setCopied(false), COPIED_MS);
     return () => window.clearTimeout(timer);
   }, [copied]);
+
+  // Kartlardaki overflow ve katman sırası menüyü kesebiliyor. Paneli
+  // tarayıcının üst katmanına taşı, butonun görünen tarafına sığdır.
+  useLayoutEffect(() => {
+    const menu = panel.current;
+    const trigger = triggerRef.current;
+    if (!open || !menu || !trigger || !menu.showPopover) return;
+    menu.showPopover();
+    const position = () => {
+      const box = trigger.getBoundingClientRect();
+      const x = align === "left" ? box.left : box.right - menu.offsetWidth;
+      const below = box.bottom + 8;
+      const above = box.top - menu.offsetHeight - 8;
+      const y = below + menu.offsetHeight > innerHeight - 12 && above >= 12 ? above : below;
+      menu.style.left = Math.max(12, Math.min(x, innerWidth - menu.offsetWidth - 12)) + "px";
+      menu.style.top = Math.max(12, Math.min(y, innerHeight - menu.offsetHeight - 12)) + "px";
+    };
+    position();
+    const observer = new ResizeObserver(position);
+    observer.observe(menu);
+    window.addEventListener("resize", position);
+    window.addEventListener("scroll", position, true);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", position);
+      window.removeEventListener("scroll", position, true);
+      if (menu.matches(":popover-open")) menu.hidePopover();
+    };
+  }, [open, align]);
 
   useEffect(() => {
     if (!open) return;
@@ -170,18 +201,21 @@ export function ShareButton({
   const targets = [
     {
       key: "x",
+      tone: "bg-surface-sunken text-strong",
       href: `https://x.com/intent/post?url=${encoded}&text=${encodeURIComponent(title)}`,
       icon: XLogo,
       label: labels.onX,
     },
     {
       key: "linkedin",
+      tone: "bg-primary-wash text-primary-ink",
       href: `https://www.linkedin.com/sharing/share-offsite/?url=${encoded}`,
       icon: LinkedinLogo,
       label: labels.onLinkedIn,
     },
     {
       key: "whatsapp",
+      tone: "bg-up-wash text-up",
       href: `https://wa.me/?text=${encodeURIComponent(`${title} ${url}`)}`,
       icon: WhatsappLogo,
       label: labels.onWhatsApp,
@@ -218,9 +252,9 @@ export function ShareButton({
         )}
       >
         {copied ? (
-          <Check weight="bold" size={13} aria-hidden className="check-pop" />
+          <Check weight="bold" size={19} aria-hidden className="check-pop" />
         ) : (
-          <Share weight={compact ? "duotone" : "bold"} size={compact ? 17 : 13} aria-hidden />
+          <ShareNetwork weight="duotone" size={19} aria-hidden />
         )}
         {!compact && <span className="share-label">{copied ? labels.copied : labels.action}</span>}
       </button>
@@ -236,12 +270,20 @@ export function ShareButton({
             id={panelId}
             ref={panel}
             role="dialog"
+            popover="manual"
             aria-label={labels.title}
-            className={cn(align === "left" ? "left-0" : "right-0", "absolute top-[calc(100%+8px)] z-20 w-[236px] overflow-hidden rounded-xl border border-line bg-overlay-surface shadow-(--shadow-floating)")}
+            className={cn(
+              align === "left" ? "left-0" : "right-0",
+              "absolute top-[calc(100%+8px)] z-20 m-0 max-h-[calc(100dvh-24px)] w-[min(284px,100vw-24px)] overflow-y-auto rounded-xl border border-line bg-overlay-surface p-0 shadow-(--shadow-floating) [&:popover-open]:fixed [&:popover-open]:inset-auto",
+            )}
           >
-            <p className="plate border-b border-line-soft px-4 py-2.5 text-nano">
-              {labels.title}
-            </p>
+            <div className="flex items-center gap-2 border-b border-line-soft px-4 py-3">
+              {preview}
+              <div className="min-w-0 text-left">
+                <p className="plate text-nano">{labels.title}</p>
+                <p className="mt-1 text-small leading-snug font-bold text-strong [overflow-wrap:anywhere]">{title}</p>
+              </div>
+            </div>
             <div className="flex flex-col p-2">
               {targets.map((target) => {
                 const Icon = target.icon;
@@ -256,9 +298,9 @@ export function ShareButton({
                   >
                     <span
                       aria-hidden
-                      className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary-wash text-primary-ink"
+                      className={cn("flex size-8 shrink-0 items-center justify-center rounded-lg", target.tone)}
                     >
-                      <Icon weight="bold" size={14} />
+                      <Icon weight="regular" size={19} />
                     </span>
                     {target.label}
                   </a>
@@ -272,16 +314,16 @@ export function ShareButton({
                 <span
                   aria-hidden
                   className={cn(
-                    "flex size-7 shrink-0 items-center justify-center rounded-md",
+                    "flex size-8 shrink-0 items-center justify-center rounded-lg",
                     copied
                       ? "bg-up-wash text-up"
                       : "bg-primary-wash text-primary-ink",
                   )}
                 >
                   {copied ? (
-                    <Check weight="bold" size={14} className="check-pop" />
+                    <Check weight="bold" size={19} className="check-pop" />
                   ) : (
-                    <LinkSimple weight="bold" size={14} />
+                    <LinkSimple weight="bold" size={19} />
                   )}
                 </span>
                 <span aria-live="polite">{copied ? labels.copied : labels.copyLink}</span>

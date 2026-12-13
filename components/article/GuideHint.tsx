@@ -5,12 +5,12 @@ import { GlyphTile } from "@/components/article/GlyphTile";
 import { guideArticle, type GuideSlug } from "@/content/guide";
 import { cn } from "@/lib/utils";
 
-type GuideArt = "mercek" | "sirketler" | "takvim" | "portfoy" | "pusula";
+type GuideArt = "mercek" | "sirketler" | "bilancolar" | "portfoy" | "pusula";
 
 const artBySlug: Partial<Record<GuideSlug, GuideArt>> = {
   degerleme: "mercek",
   "piyasa-degeri": "sirketler",
-  bilanco: "takvim",
+  bilanco: "bilancolar",
   cesitlendirme: "portfoy",
   "risk-yonetimi": "portfoy",
   "teknik-gorusler": "pusula",
@@ -104,8 +104,8 @@ export function GuideHint({
                   <Image
                     src={`/art/${art}.webp`}
                     alt=""
-                    width={art === "mercek" || art === "sirketler" ? 480 : 288}
-                    height={art === "mercek" || art === "sirketler" ? 360 : 216}
+                    width={art === "mercek" || art === "sirketler" || art === "bilancolar" ? 480 : 288}
+                    height={art === "mercek" || art === "sirketler" || art === "bilancolar" ? 360 : 216}
                     loading="lazy"
                     fetchPriority="low"
                     draggable={false}

@@ -58,7 +58,7 @@ export default async function DailyChartIndexPage() {
   return (
     <MotionExperience className={polish.page}>
       <ScrollProgress />
-      <PageHeader
+      <PageHeader section="/gunun-grafigi"
         title={d.title}
         subtitle={d.subtitle}
         share={latest ? <PageShare path="/gunun-grafigi" title={d.title} locale={locale} t={t} compactOnMobile align="right" /> : undefined}

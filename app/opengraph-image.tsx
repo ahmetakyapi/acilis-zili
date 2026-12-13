@@ -7,6 +7,7 @@ import {
   OgDek,
   OgFrame,
   OgTitle,
+  ogArt,
   ogFonts,
 } from "@/lib/og";
 import { SESSION_BOUNDS, todayEt } from "@/lib/market-hours";
@@ -35,48 +36,11 @@ const at = (minutes: number) => ((minutes - RAIL_START) / RAIL_SPAN) * 100;
 const OPEN_AT = at(SESSION_BOUNDS.regularOpen);
 const CLOSE_AT = at(SESSION_BOUNDS.regularClose);
 
-/** Sayaç karosu — sitedeki geri sayımın rakamı, kart ölçüsünde. */
-function DigitTile({ digit, accent }: { digit: string; accent?: boolean }) {
-  return (
-    <div
-      style={{
-        position: "relative",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        width: 86,
-        height: 118,
-        borderRadius: 20,
-        background: accent ? C.primaryWash : C.primaryTint,
-        border: `1px solid ${accent ? C.primaryFaint : C.line}`,
-        color: accent ? C.primary : C.strong,
-        fontSize: 96,
-        fontWeight: 700,
-        letterSpacing: "-0.05em",
-      }}
-    >
-      {digit}
-      {/* Sayaç çizgisi: karonun ortasından geçen ince yarık. */}
-      <div
-        style={{
-          position: "absolute",
-          left: 0,
-          right: 0,
-          top: 58,
-          height: 2,
-          background: C.surface,
-          opacity: 0.9,
-        }}
-      />
-    </div>
-  );
-}
-
 /**
  * Ana sayfanın paylaşım kartı (26 Eylül).
  *
- * GERİ SAYIM DİLİ, GERİ SAYIM DEĞİL. Kartın sağında açılış saati sitedeki
- * sayacın rakam karolarıyla duruyor. KALAN SÜRE bilerek basılmıyor:
+ * Açılış saati seans rayında, sağında Piyasalar minyatürü durur.
+ * KALAN SÜRE bilerek basılmıyor:
  * paylaşım kartları WhatsApp ve X tarafından günlerce önbellekte tutuluyor
  * ve donmuş bir "2g 3sa" yanlış bir sayı olurdu ("uydurma kesinlik yok").
  * Açılış saati ise her gün doğru; kart o günün tarihiyle hesaplıyor ve
@@ -92,7 +56,6 @@ export default async function OpenGraphImage() {
   const close = timePair(day, clockOf(SESSION_BOUNDS.regularClose), "tr");
   const railStart = timePair(day, clockOf(SESSION_BOUNDS.preMarketOpen), "tr");
   const railEnd = timePair(day, clockOf(SESSION_BOUNDS.afterHoursClose), "tr");
-  const [h1, h2, , m1, m2] = open.primary.split("");
 
   const marker = (left: number, label: string, time: string) => (
     <div
@@ -188,36 +151,12 @@ export default async function OpenGraphImage() {
           <div style={{ display: "flex", flexDirection: "column", gap: 18, width: 540 }}>
             <OgTitle size={62}>Zil Çalmadan Önce Bugünü Gör</OgTitle>
             <OgDek>
-              Takvim, bilançolar, haberler ve takip listen; Türkiye saatiyle
+              Takvim, bilançolar, haberler ve takip listen Türkiye saatiyle
               tek ekranda.
             </OgDek>
           </div>
 
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 12 }}>
-            <span style={{ fontSize: 21, fontWeight: 700, color: C.primary }}>
-              Açılış Zili
-            </span>
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <DigitTile digit={h1} />
-              <DigitTile digit={h2} />
-              <span
-                style={{
-                  display: "flex",
-                  fontSize: 72,
-                  fontWeight: 700,
-                  color: C.primaryFaint,
-                  margin: "0 2px",
-                }}
-              >
-                :
-              </span>
-              <DigitTile digit={m1} accent />
-              <DigitTile digit={m2} accent />
-            </div>
-            <span style={{ fontSize: 19, color: C.muted }}>
-              New York {open.secondary} · Kapanış Zili {close.primary} TR
-            </span>
-          </div>
+          {await ogArt("/piyasalar", 390)}
         </div>
       </OgFrame>
     ),

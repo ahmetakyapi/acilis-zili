@@ -95,7 +95,7 @@ export async function PortfolioScreen({ userId, preset = null, openAdd = false }
     <MotionExperience className={directory.page}>
       <ScrollProgress />
       <PortfolioWorkbench labels={L} locale={locale} today={today} minDate={TCMB_MIN_DATE} maxPositions={MAX_POSITIONS} sales={sales.available ? t.portfolioSales : null} bulk={t.portfolioBulk} preset={presetPick} openAdd={openAdd}>
-        <DirectoryHeader
+        <DirectoryHeader section="/portfoy"
           title={L.title}
           description={L.subtitle}
           visual={

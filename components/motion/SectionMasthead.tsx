@@ -1,3 +1,5 @@
+import { SectionTitle } from "@/components/brand/SectionArt";
+import type { Section } from "@/components/brand/section-art";
 import type { ReactNode } from "react";
 import { HeroAccent } from "./HeroAccent";
 import styles from "./EditorialExperience.module.css";
@@ -11,9 +13,10 @@ import styles from "./EditorialExperience.module.css";
  * ilk ekrana bir şerit kadar daha içerik giriyor. Dar ekranda ızgara tek
  * kolona iner ve denetim yine başlığın altına geçer.
  */
-export function SectionMasthead({ title, description, aside, share, embedded = false }: {
+export function SectionMasthead({ section, title, description, aside, share, embedded = false }: {
   /* `description` düğüm de olabilir (14 Kasım): endeks sayfasının ilk
      cümlesi kotasyonları bekleyen, kendi Suspense sınırındaki özet. */
+  section?: Section;
   title: string; description: ReactNode; aside?: ReactNode; share?: ReactNode; embedded?: boolean;
 }) {
   return <header className={`${styles.masthead} page-masthead`} data-embedded={embedded} data-has-aside={!!aside}>
@@ -21,7 +24,7 @@ export function SectionMasthead({ title, description, aside, share, embedded = f
         rakam sütununun arkasından geçiyordu (tasarım denetimi). */}
     {!embedded && !aside && <HeroAccent />}
     <div className="page-heading-copy page-title-row">
-      <h1>{title}</h1>
+      <SectionTitle section={section}><h1>{title}</h1></SectionTitle>
       {share && <div className="page-title-actions">{share}</div>}
     </div>
     <p className={styles.mastheadDescription}>{description}</p>

@@ -612,7 +612,9 @@ function DaySection({
           >
             {away === 0
               ? t.calendar.today
-              : away < 0
+              : away < -1
+                ? t.calendarVisuals.companyPage.lastDaysAgo.replace("{n}", String(-away))
+                : away === -1
                 ? t.calendarVisuals.companyPage.lastYesterday
                 : away === 1
                 ? t.calendar.tomorrow
@@ -734,19 +736,19 @@ function DaySection({
                     (`WhenTile`, gerekçe orada). */}
                 <WhenTile hour={row.hour} bells={bells} locale={locale} t={t} />
                 {badge && <AnalysisBadge badge={badge} t={t} />}
-                <AddToCalendar
+                {away >= 0 && <AddToCalendar
                   symbol={row.symbol}
                   date={row.reportDate}
                   label={t.earnings.addToCalendar}
                   compact
                   className={cn("ml-auto sm:hidden", styles.heroCalCompact)}
-                />
-                <AddToCalendar
+                />}
+                {away >= 0 && <AddToCalendar
                   symbol={row.symbol}
                   date={row.reportDate}
                   label={t.earnings.addToCalendar}
                   className={cn("hidden sm:inline-flex", styles.heroCal)}
-                />
+                />}
               </div>
               {/* ÖLÇÜ IZGARASI: etiket üstte, sayı altta; manşet bir basamak
                   büyük ama üç sayının TABAN ÇİZGİSİ aynı hatta (alt ızgara,
@@ -903,13 +905,13 @@ function DaySection({
                       seçiyor (kap sorgusu, `.miniWhen`). Ekran okuyucu her
                       genişlikte tam adı duyar. */}
                   <WhenTile hour={row.hour} bells={bells} locale={locale} t={t} />
-                  <AddToCalendar
+                  {away >= 0 && <AddToCalendar
                     symbol={row.symbol}
                     date={row.reportDate}
                     label={t.earnings.addToCalendar}
                     compact
                     className="mb-0 ml-auto -mr-1 sm:ml-auto sm:-mr-1"
-                  />
+                  />}
                 </div>
                 {/* Her sayı kendi etiketiyle: dar kartta "1,84 Mr" tek
                     başına gelir mi kâr mı belli olmuyordu.

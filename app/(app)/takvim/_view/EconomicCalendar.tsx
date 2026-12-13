@@ -1,3 +1,4 @@
+import { SectionTitle } from "@/components/brand/SectionArt";
 import type { ReactNode } from "react";
 import { QueryTransition } from "@/components/layout/QueryTransition";
 import { MotionExperience, ScrollProgress } from "@/components/motion/PremiumMotion";
@@ -800,9 +801,11 @@ export async function EconomicCalendar({
         <div className={styles.heroMain}>
           <div className="page-heading-copy">
             <div className="page-title-row">
-              <h1 className="display-ink w-fit text-heading font-bold tracking-[-0.03em] sm:text-display">
-                {t.calendar.title}
-              </h1>
+              <SectionTitle section="/takvim">
+                <h1 className="display-ink w-fit text-heading font-bold tracking-[-0.03em] sm:text-display">
+                  {t.calendar.title}
+                </h1>
+              </SectionTitle>
               <div className={cn("page-title-actions", styles.shareTitle)}>{share("/takvim", t.calendar.title)}</div>
             </div>
             <span className="sr-only">{t.calendar.subtitle}</span>

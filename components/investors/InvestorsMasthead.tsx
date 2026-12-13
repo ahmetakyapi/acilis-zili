@@ -38,7 +38,7 @@ export function InvestorsMasthead({
     <section className={cn("page-frame", styles.masthead)}>
       <div className={styles.mastGrid} data-board={hasBoard || undefined}>
         <div className={styles.mastCopy}>
-          <PageHeader embedded title={t.title} subtitle={t.subtitle} />
+          <PageHeader section="/yatirimcilar" embedded title={t.title} subtitle={t.subtitle} />
           {/* Künye başlığın ALTINDA (üst künye yok, 9 Ekim): hangi çeyreğin
               portföyleri ve en son ne zaman bildirildi. */}
           {(period || overview?.latestFiled) && (

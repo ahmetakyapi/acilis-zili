@@ -1,11 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { VerdictFilter } from "@/components/ui/VerdictFilter";
 import { ScoreMeter } from "@/components/ui/VerdictPill";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { MagnifyingGlass, Rows, SquaresFour, X } from "@phosphor-icons/react/dist/ssr";
 import {
   foldForSearch,
+  verdictCounts,
+  type VerdictChoice,
+  type verdictFilterLabels,
   verdictPillClass,
   verdictTextClass,
   type AnalysisRowView,
@@ -73,6 +77,7 @@ type AnalysisTableLabels = {
   resultCountMany: string;
   /* Kart görünümü (25 Ekim görsel zirve). */
   verdictLabel: string;
+  verdictFilter: ReturnType<typeof verdictFilterLabels>;
   viewLabel: string;
   viewCards: string;
   viewRows: string;
@@ -187,9 +192,9 @@ export function AnalysisTable({
      sekmesi) kutu eskisi gibi tablonun üstünde. */
   const shared = useAnalysisSearch();
   const query = shared ? shared.query : ownQuery;
-  const filtered = shared ? shared.filtered : ownFiltered;
+  const filtered = ownFiltered || shared?.filtered === true;
 
-  const visible = useMemo(() => {
+  const matches = useMemo(() => {
     const needle = foldForSearch(query.trim());
     if (!needle) return rows;
     /* Boşlukla ayrılmış her parça ayrı aranıyor: "sandisk 4ç" da bulsun. */
@@ -197,6 +202,13 @@ export function AnalysisTable({
     return rows.filter((row) => parts.every((part) => row.search.includes(part)));
   }, [rows, query]);
 
+  /* Kapak sektör/dönem listesini, bu süzgeç o listedeki arama
+     eşleşmelerini sayar. Seçilen görüşte son eşleşme de kalmadıysa
+     Tümü'ne dön, arama silinince eski görüş kendiliğinden seçilmesin. */
+  const [choice, setChoice] = useState<VerdictChoice>("all");
+  const counts = verdictCounts(matches.map((row) => row.verdict));
+  if (choice !== "all" && !counts[choice]) setChoice("all");
+  const visible = choice === "all" ? matches : matches.filter((row) => row.verdict === choice);
   const searching = query.trim().length > 0;
 
   /* Sonuç künyesi dışarıdaki kutunun yanında; sayıyı tablo bildiriyor. */
@@ -230,7 +242,7 @@ export function AnalysisTable({
             bırakıyor: segment kendiliğinden alt satıra iniyor. `basis-full`
             eklemek de aynı sonucu verirdi ama `flex-1` dururken sonuç
             utility sırasına bağlı kalırdı. */}
-        <label className="relative flex w-full min-w-0 items-center sm:w-auto sm:max-w-xs sm:flex-1">
+        <label className="relative flex w-full min-w-0 items-center sm:w-auto sm:min-w-56 sm:max-w-xs sm:flex-1">
           <MagnifyingGlass
             weight="duotone"
             size={15}
@@ -273,20 +285,31 @@ export function AnalysisTable({
         )}
         </>}
 
-        {/* 320'de TR üç düğme (Tarihe/Skora/Tepkiye Göre) 305 piksel tutuyordu
-            ve 284'lük kaba sığmıyordu; son düğme ekran kenarında 3 piksel
-            kesiliyordu. 360 altında düğme dolgusu 16'dan 12'ye: 281 piksel,
-            tek satır, 44 piksel yükseklik korunuyor (ölçüldü). */}
-        {toolbar && <div className="min-w-0 max-w-full sm:ml-auto max-[359px]:[&_a]:px-3">{toolbar}</div>}
-        <div role="group" aria-label={labels.viewLabel} className={cn(cardStyles.toggle, !toolbar && "ml-auto")}>
-          <button type="button" aria-pressed={view === "cards"} onClick={() => setView("cards")}>
-            <SquaresFour size={15} weight="duotone" aria-hidden />
-            {labels.viewCards}
-          </button>
-          <button type="button" aria-pressed={view === "rows"} onClick={() => setView("rows")}>
-            <Rows size={15} weight="duotone" aria-hidden />
-            {labels.viewRows}
-          </button>
+        <VerdictFilter
+          area="analysis"
+          labels={labels.verdictFilter}
+          counts={counts}
+          selection={{ value: choice, onChange: (key) => {
+            setFiltered(true);
+            setChoice(key);
+          } }}
+        />
+        <div className="flex min-w-0 flex-wrap items-center gap-2.5 sm:ml-auto">
+          {/* 320'de TR üç düğme (Tarihe/Skora/Tepkiye Göre) 305 piksel tutuyordu
+              ve 284'lük kaba sığmıyordu; son düğme ekran kenarında 3 piksel
+              kesiliyordu. 360 altında düğme dolgusu 16'dan 12'ye: 281 piksel,
+              tek satır, 44 piksel yükseklik korunuyor (ölçüldü). */}
+          {toolbar && <div className="min-w-0 max-w-full max-[359px]:[&_a]:px-3">{toolbar}</div>}
+          <div role="group" aria-label={labels.viewLabel} className={cardStyles.toggle}>
+            <button type="button" aria-pressed={view === "cards"} onClick={() => setView("cards")}>
+              <SquaresFour size={15} weight="duotone" aria-hidden />
+              {labels.viewCards}
+            </button>
+            <button type="button" aria-pressed={view === "rows"} onClick={() => setView("rows")}>
+              <Rows size={15} weight="duotone" aria-hidden />
+              {labels.viewRows}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -410,7 +433,7 @@ export function AnalysisTable({
                 {labels.searchEmpty.replace("{query}", query.trim())}
               </p>
             ) : (
-              visible.map((row, index) => (
+              visible.map((row) => (
                 /* SATIR BİR BAĞLANTI DEĞİL, İÇİNDE BAĞLANTI TAŞIYOR.
                    Önce `<Link role="row">` yazılıydı ve `role="row"`
                    elemanın kendi `link` rolünü TAMAMEN eziyordu: ekran
@@ -437,7 +460,7 @@ export function AnalysisTable({
                   className={cn(
                     "relative flex items-center gap-4 border-b border-line-soft px-4 py-3.5 transition-colors last:border-b-0 hover:bg-surface-elevated focus-within:bg-primary-tint focus-within:[box-shadow:inset_3px_0_var(--primary)] sm:px-5",
                     styles.row,
-                    highlightFirst && !searching && index === 0 && "bg-primary-tint",
+                    highlightFirst && !searching && row.key === rows[0].key && "bg-primary-tint",
                     filtered && "filter-settle",
                   )}
                 >
@@ -462,7 +485,7 @@ export function AnalysisTable({
                       <span
                         className={cn(
                           "text-base font-bold",
-                          highlightFirst && !searching && index === 0
+                          highlightFirst && !searching && row.key === rows[0].key
                             ? "text-primary"
                             : "text-strong",
                         )}

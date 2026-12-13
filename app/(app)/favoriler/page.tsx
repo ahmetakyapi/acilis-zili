@@ -205,7 +205,7 @@ export default async function WatchlistPage() {
   return (
     <MotionExperience className={`${polish.page} ${polish.watchlist}`}>
       <ScrollProgress />
-      <PageHeader title={t.watchlist.title} subtitle={t.watchlist.subtitle} />
+      <PageHeader section="/favoriler" title={t.watchlist.title} subtitle={t.watchlist.subtitle} />
 
       {/* Bant yalnızca aynı seansın hisselerini ölçer. Kapsama girmeyenler
           yataymış gibi görünmesin diye sayımın paydası ayrıca gösterilir. */}

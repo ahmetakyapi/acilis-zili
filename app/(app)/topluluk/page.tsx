@@ -108,7 +108,7 @@ export default async function CommunityPage(props: PageProps<"/topluluk">) {
   return (
     <MotionExperience className={polish.page}>
       <ScrollProgress />
-      <SectionMasthead
+      <SectionMasthead section="/topluluk"
         title={L.feed.title}
         description={L.feed.subtitle}
         aside={

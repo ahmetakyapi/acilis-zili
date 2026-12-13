@@ -10,8 +10,8 @@
 /* ---- Görüş süzgeci ----
    JavaScript YOK: dört radyo düğmesi ve `:has()`. Adres değişmiyor; sığ
    adres güncellemesinin uçuştaki gezinmeyi öldürdüğü tuzağa (CLAUDE.md,
-   "İstemci ile sunucu sınırı") hiç girilmiyor. Başlıktaki görüş satırları
-   da aynı radyolara `for` ile bağlı etiketler: satıra basmak süzüyor. */
+   "İstemci ile sunucu sınırı") hiç girilmiyor. Başlıktaki görüş dağılımı
+   bekleyenleri de kapsadığı için artık kendi süzgecini kullanıyor. */
 .board { display:flex; flex-direction:column; gap:18px; min-width:0; }
 
 /* ---- Araç çubuğu: başlık, pano künyesi, süzgeç ----
@@ -63,51 +63,6 @@
 
 .filterBar { min-width:0; }
 
-/* EŞİT BÖLMELİ SÜZGEÇ, KAYAN BAŞPARMAK (23 Eylül). Bölmeler içerik
-   genişliğinde yüzüyordu: 390'da `space-between` aralarına 26 piksellik
-   delikler açıyordu, 320'de dört etiket 284 piksellik kaba sığmayıp "SAT"
-   tek başına ikinci satıra düşüyordu (fieldset 91 piksel, ölçüldü). Artık
-   eşit sütunlu bir ızgara; seçimi gösteren kutu tek bir `::before` ve
-   radyonun sırasını (`data-i`) `:has()` ile okuyup kayıyor. JavaScript
-   yok, hidrasyondan önce de çalışıyor.
-   Köşe yarıçapları iç içe: dış `--radius-lg`, iç ondan dolgu (4) kadar
-   küçük — aynı merkezli iki eğri. */
-.filter { --i:0; position:relative; display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:3px; margin:0; padding:4px; border:0; border-radius:var(--radius-lg); background:var(--surface-sunken); }
-
-.filter::before { content:""; position:absolute; top:4px; bottom:4px; left:4px; width:calc((100% - 8px - (var(--n, 4) - 1) * 3px) / var(--n, 4)); border:1px solid var(--primary-faint); border-radius:calc(var(--radius-lg) - 4px); background:var(--premium-surface); transform:translateX(calc(var(--i) * (100% + 3px))); transition:transform 240ms var(--ease-brand); }
-
-.filter:has(input[data-i="1"]:checked) { --i:1; }
-
-.filter:has(input[data-i="2"]:checked) { --i:2; }
-
-.filter:has(input[data-i="3"]:checked) { --i:3; }
-
-.filter legend { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
-
-.filter input { position:absolute; opacity:0; pointer-events:none; }
-
-/* Dokunmatikte 44 (24 Kasım, telefon denetimi: çip 40'tı). */
-.filter label { position:relative; z-index:1; display:flex; align-items:center; justify-content:center; gap:6px; min-height:36px; padding:7px 12px; border-radius:calc(var(--radius-lg) - 4px); font-size:14px; font-weight:600; white-space:nowrap; color:var(--text-body); cursor:pointer; transition:color 180ms var(--ease-brand); }
-@media (pointer:coarse) { .filter label { min-height:44px; } }
-
-.filter label b { font-weight:600; letter-spacing:-.02em; color:var(--text-muted); }
-
-.filter label:hover { color:var(--text-strong); }
-
-.filter input:checked + label { color:var(--primary-ink); }
-
-/* SEÇİLİ SAYI AĞIRLIKLA AYRILIYOR, SAYDAMLIKLA DEĞİL. `opacity:.7` ile
-   `--primary-ink` beyaz başparmak üstünde #5596c8'e iniyordu: 13 piksellik
-   metinde 3,19:1, AA'nın altı (koyu temada 4,50, sınırda; ölçüldü). Tam
-   ton ve bir kademe ince ağırlık: etiketten ayrışıyor, kontrast düşmüyor. */
-.filter input:checked + label b { color:var(--primary-ink); font-weight:600; }
-
-.filter input:focus-visible + label { outline:2px solid var(--line-focus); outline-offset:2px; }
-
-@media (prefers-reduced-motion: reduce) {
-  .filter::before { transition:none; }
-}
-
 /* TELEFONDA YALNIZCA SÜZGEÇ YAPIŞIYOR. Başlık, künye ve süzgeç birlikte
    yapışsa 390'da ekranın 150 pikseli giderdi; çubuk `display:contents` ile
    çözülüyor, üç çocuk panonun akışına iniyor ve yapışan yalnızca süzgeç
@@ -131,15 +86,6 @@
   .boardTitle { font-size:25px; }
   .boardToolbar { position:static; display:contents; }
   .filterBar { position:sticky; top:var(--app-bar-h); z-index:15; margin-block:-8px; padding-block:8px; background:var(--page-bg); }
-  .filter label { min-height:40px; padding:8px; gap:5px; }
-
-}
-
-/* DOKUNMATİKTE BÖLME 44 PİKSEL — parmak hedefinin alt sınırı; 40 bir
-   kademe altındaydı. Süzgeç 52, yapışık bant dolgusuyla 68 piksel (390,
-   ölçüldü) — masaüstünde yapışan bütün çubuk 69. */
-@media (pointer: coarse) {
-  .filter label { min-height:44px; }
 }
 
 .board:has(input[value="buy"]:checked) .cell:not([data-verdict="buy"]),
@@ -728,8 +674,8 @@
 .boardToolbar .boardStamp { margin:0; }
 .board:not(:has(input[value="sell"]:checked)) .boardNote { display:none; }
 @media (min-width:768px) {
-  .boardToolbar .boardHeading { flex:1 1 280px; }
-  .boardToolbar .filterBar { flex:none; }
+  .boardToolbar .boardHeading { flex:1 1 230px; }
+  .boardToolbar .filterBar { flex:none; width:420px; }
 }
 
 @media (max-width:639px) {

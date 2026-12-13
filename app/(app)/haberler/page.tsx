@@ -99,7 +99,7 @@ export default async function NewsPage(props: PageProps<"/haberler">) {
           İkisi kapağa girince bir şerit kalkıyor; yükseklik artmıyor.
           (9 Ekim 2026: üst künye bütün kapaklardan kalktı, boş satırın yer
           tutucusu da onunla — `PageHeader` yorumu.) */}
-      <PageHeader
+      <PageHeader section="/haberler"
         share={<PageShare compactOnMobile align="right" path="/haberler" title={t.news.title} locale={locale} t={t} />}
         title={t.news.title}
         subtitle={t.news.subtitle}

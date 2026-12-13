@@ -1,0 +1,31 @@
+.identity {
+  display:flex;
+  align-items:center;
+  gap:clamp(8px, 1vw, 16px);
+  min-width:0;
+}
+.identity > :not(img) { min-width:0; }
+.art {
+  display:block;
+  flex:none;
+  width:var(--section-art-width);
+  height:auto;
+  pointer-events:none;
+  user-select:none;
+}
+
+/* 390 px'te Makro başlığı “Göstergele / r”, 360'ta “Rehb / er”
+   oluyordu. En uzun kelimenin payını önce ayır, gerektiğinde minyatür
+   esnesin. İçeriği belli bölüm adları URL gibi harften bölünmez. */
+.identity .art { flex:0 1 var(--section-art-width); min-width:52px; }
+:global(.page-heading-copy) .identity.identity > h1 {
+  min-width:min-content;
+  overflow-wrap:normal;
+  word-break:normal;
+}
+@media (max-width:639px) {
+  :global(.page-heading-copy) .identity.identity > h1 {
+    font-size:clamp(21px,6.85vw,30px);
+  }
+  .identity { gap:6px; }
+}

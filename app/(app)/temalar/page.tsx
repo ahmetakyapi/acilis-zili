@@ -106,6 +106,7 @@ export default async function ThemesIndexPage() {
     <MotionExperience className={polish.page}>
       <BreadcrumbJsonLd locale={locale} items={[{ name: t.themes.title, path: "/temalar" }]} />
       <DirectoryHeader
+        section="/temalar"
         compact
         title={t.themes.title}
         description={t.themes.subtitle}

@@ -6,7 +6,7 @@ import { analysisHref } from "@/lib/analysis";
 import type { AnalysisBadge } from "@/lib/data";
 import { earningsHref } from "@/lib/earnings-company";
 import type { KarneMark } from "@/lib/earnings-horizon";
-import { balancedShape, dayResult, horizonLead, horizonWhen, peakCell, peakDay, shapeSlots, tileScale, tileTierOf } from "@/lib/earnings-horizon";
+import { dayResult, horizonLead, horizonWhen, peakCell, peakDay, tileScale, tileTierOf } from "@/lib/earnings-horizon";
 import { loadHorizonKarne } from "@/lib/earnings-horizon-data";
 import { currentWeekStart, dayLabel, epsSurprise, laneOf, WEEK_MAX_NAMES, weekRangeLabel, type ScheduleRow, type WeekLane } from "@/lib/earnings-week";
 import type { EarningsWeek } from "@/lib/earnings-week-data";
@@ -79,8 +79,8 @@ export function EarningsHorizon({
   today: string;
   readerToday: string;
   /** Aynı sayfadaki listenin kapsadığı günler: "+N" çipi o günün
-      bölümüne (`#earnings-day-…`) iner; listede olmayan gün (haftanın
-      geçmiş günleri) Haftalık sekmenin gün gün takvimine gider. */
+      bölümüne (`#earnings-day-…`) iner. Liste alınamazsa Haftalık
+      sekmenin gün gün takvimine gider. */
   listedDays?: ReadonlySet<string>;
   watchSet: ReadonlySet<string>;
   /** `SEMBOL:TARİH` → yayımlanmış analiz. */
@@ -222,17 +222,11 @@ export function EarningsHorizon({
      başlığındaki kalın yatay şeritte ve büyük sayıda. Karosuz gün ince
      şerit değil, öteki günlerle aynı sütun: pencerelerinde o günün
      açıklayanlarının sembolleri yazılı (`names`), "+N" kartı listeye iner. */
-  const shape = balancedShape(
-    sourceDays.map((day) => {
-      if (day.closed || day.bmo.length + day.amc.length + day.other.length === 0) return { bmo: 0, amc: 0, other: 0 };
-      /* 1 Aralık: dengeli şekilde ihtiyaç YALNIZ karo sayısı. Çip de
+  /* 1 Aralık: dengeli şekilde ihtiyaç YALNIZ karo sayısı. Çip de
          sayıldığında üç karolu tek bir hücre (+N ile dört yuva) bütün
          haftayı iki sıraya çıkarıyor, ikinci sıralarda yalnız "+N" kartı
          duruyordu (1440: panel 595 → 755). Şimdi sığmayan hücrede son
          karonun yerini "+N" kartı alır (`cut`). */
-      return { bmo: day.bmo.length, amc: day.amc.length, other: day.other.length };
-    }),
-  );
   const peakDate = peakDay(week.schedule);
   /* Şerit adları ve saatleri ilk açık günden: ABD saat değişimi pazar günü,
      bir iş haftasının saatleri beş günde aynı (WeekBoard'un kuralı). Tek
@@ -253,20 +247,18 @@ export function EarningsHorizon({
   const bells = t.calendarVisuals.dayList;
   const bellText = (pattern: string, time: string) => `${pattern.replace("{time}", time)} ${tags.primary}`;
   const openBell = timePair(open.date, clockOf(SESSION_BOUNDS.regularOpen), locale);
-  const days: HorizonDay[] = sourceDays.map((day, dayIndex) => {
-    const columns = shape.columns[dayIndex];
+  const days: HorizonDay[] = sourceDays.map((day) => {
     const full = day.closed ? null : fullLanes(day.date);
-    /* Seans satırında +N artık logo yuvası tutmuyor. Haftalık seçim ve
-       karne bütçesi aynı kalsın diye “other” sonradan ikiye ayrılır. */
-    const cap = (rows: ScheduleRow[], lane: WeekLane) =>
-      rows.slice(0, shapeSlots(columns, shape.rows, lane)).map(tile);
-    const other = cap(day.other, "other");
-    const lanesShown = {
-      bmo: cap(day.bmo, "bmo"),
-      dmh: other.filter((tile) => tile.lane === "dmh"),
-      amc: cap(day.amc, "amc"),
-      other: other.filter((tile) => tile.lane === "other"),
-    };
+    /* BEŞ GÜN BİRLİKTE (13 Aralık). Pencere başına ayrı karo sıraları
+       seyrek haftada boşluk bırakıyordu. Sonraki sürümde tek güne inince
+       de öteki dört günün ayrıntısı görünmüyordu. Bu yüzden her gün
+       piyasa değeri en yüksek iki logolu şirketle açılır. Seans dökümü
+       ve günün sayacı bu iki örnekle sınırlanmaz, tüm takvimden gelir.
+       Sağlayıcıdan yalnız ekrandaki şirketlerin karnesi istenir. */
+    const leaders = day.closed ? [] : [...day.bmo, ...day.amc, ...day.other]
+      .sort((a, b) => (b.marketCap ?? 0) - (a.marketCap ?? 0)).slice(0, 2).map(tile);
+    const lanesShown: HorizonDay["lanes"] = { bmo: [], dmh: [], amc: [], other: [] };
+    for (const company of leaders) lanesShown[company.lane].push(company);
     const label = dayLabel(day.date, locale);
     const parts = etDateParts(day.date, locale);
     const total = totals.get(day.date) ?? 0;
@@ -307,10 +299,10 @@ export function EarningsHorizon({
       close: bellText(bells.bellClose, day.amcClock.primary),
       closeAlt: `${day.amcClock.secondary} ${tags.secondary}`,
       lanes: lanesShown,
-      /* Liste yalnız bugünden ileriyi kapsıyor; gezilen başka haftanın
-         "+N"i Haftalık sekmede AYNI haftaya gider. */
+      /* Gezilen haftanın listesi de aynı sayfada. Yedek bağlantı ancak
+         o günün listesi yüklenemeyince Haftalık sekmeye geçer. */
       moreHref:
-        week.monday === thisMonday && listedDays?.has(day.date)
+        listedDays?.has(day.date)
           ? `#earnings-day-${day.date}`
           : `/bilancolar/hafta${week.monday === thisMonday ? "" : `?hafta=${week.monday}`}#week-schedule-${day.date}`,
     };
@@ -393,6 +385,7 @@ export function EarningsHorizon({
           today: t.calendar.today,
           pickDay: h.pickDay,
           more: h.more,
+          moreUnit: h.moreUnit,
           list: t.common.showAll,
           dayList: h.dayList,
         }}

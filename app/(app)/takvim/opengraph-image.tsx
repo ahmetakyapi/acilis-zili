@@ -7,7 +7,8 @@ export const alt = "Ekonomik Takvim · Açılış Zili";
 
 export default async function SectionOgImage() {
   return new ImageResponse(
-    sectionOg({
+    await sectionOg({
+      section: "/takvim",
       eyebrow: "Makro Veri",
       title: "Ekonomik Takvim",
       dek: "ABD makro veri açıklamaları ve Fed toplantıları, Türkiye saatiyle.",

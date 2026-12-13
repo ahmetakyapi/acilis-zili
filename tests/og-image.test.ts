@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 
-import { ogImageSuffix, ogImageUrl } from "../lib/og-image";
+import { SECTION_ART } from "../components/brand/section-art";
+import { NAV_ITEMS } from "../components/layout/nav-items";
+import { ogImageSuffix, ogImageUrl, sectionCardUrl } from "../lib/og-image";
 import { SITE_URL } from "../lib/site";
 
 /**
@@ -45,4 +47,21 @@ test("ek yalnız rota grubu ya da paralel rota varsa, altı karakter", () => {
   assert.match(ogImageSuffix("/(app)/mercek/[slug]"), /^[0-9a-z]{1,6}$/);
   assert.notEqual(ogImageSuffix("/(app)/mercek/[slug]"), ogImageSuffix("/(app)/rehber/[slug]"));
   assert.equal(ogImageUrl("/mercek/[slug]", "/mercek/x"), `${SITE_URL}/mercek/x/opengraph-image`);
+});
+
+test("her bölümün kendi dilinde bir kartı var, mevcut Türkçe kartlar korunuyor", () => {
+  for (const path of Object.keys(SECTION_ART)) {
+    const item = NAV_ITEMS.find((entry) => entry.href === path);
+    assert.ok(item?.hint, path);
+    assert.equal(sectionCardUrl(path, "en"), `${SITE_URL}/paylasim/en${path}.png`);
+    const own = existsSync(`app/(app)${path}/opengraph-image.tsx`);
+    assert.equal(sectionCardUrl(path, "tr"), own ? null : `${SITE_URL}/paylasim/tr${path}.png`);
+  }
+  assert.equal(sectionCardUrl("/bilancolar/analizler", "tr"), `${SITE_URL}/paylasim/tr/bilanco-analizleri.png`);
+  assert.equal(sectionCardUrl("/takvim?tur=temettu", "en"), `${SITE_URL}/paylasim/en/temettu-takvimi.png`);
+  assert.equal(sectionCardUrl("/", "tr"), null);
+  assert.equal(sectionCardUrl("/", "en"), `${SITE_URL}/paylasim/en/anasayfa.png`);
+  for (const path of ["/mercek/yazi", "/bilancolar/hafta", "/ayarlar", "__proto__", "/../temalar"]) {
+    assert.equal(sectionCardUrl(path, "en"), null);
+  }
 });

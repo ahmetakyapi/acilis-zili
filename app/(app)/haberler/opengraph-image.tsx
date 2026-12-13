@@ -7,7 +7,8 @@ export const alt = "Haberler · Açılış Zili";
 
 export default async function SectionOgImage() {
   return new ImageResponse(
-    sectionOg({
+    await sectionOg({
+      section: "/haberler",
       eyebrow: "Akış",
       title: "Haberler",
       dek: "ABD piyasalarından haberler, Türkçe künyeleriyle.",

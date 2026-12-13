@@ -7,7 +7,8 @@ export const alt = "Rehber · Açılış Zili";
 
 export default async function SectionOgImage() {
   return new ImageResponse(
-    sectionOg({
+    await sectionOg({
+      section: "/rehber",
       eyebrow: "Müfredat",
       title: "Rehber",
       dek: "Borsayı anlatan yazılar: kavramdan stratejiye, kolaydan zora.",

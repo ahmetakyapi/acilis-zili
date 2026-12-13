@@ -32,11 +32,6 @@ const CARD_SET = "pulse";
     (TechnicalPulse.module.css → "KOMPAKT KAPAK"). */
 /* 13 Aralık: 4–12 sütun yerine ad ve fiyat kaynağıyla birlikte şirket satırı. */
 
-/** Yalnız Hisse Planları süzgecinin radyo kimliği. */
-export function stanceFilterId(verdict: VerdictKey | "all"): string {
-  return `technical-filter-${verdict}`;
-}
-
 /**
  * Başlığın görseli — takip listesinin görüşe göre dağılımı.
  *

@@ -7,7 +7,8 @@ export const alt = "Mercek · Açılış Zili";
 
 export default async function SectionOgImage() {
   return new ImageResponse(
-    sectionOg({
+    await sectionOg({
+      section: "/mercek",
       eyebrow: "Uzun Okuma",
       title: "Mercek",
       dek: "Piyasada yaşananların uzun anlatımı: olayın arkasındaki mekanizma.",

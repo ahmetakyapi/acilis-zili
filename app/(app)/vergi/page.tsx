@@ -82,6 +82,7 @@ export default async function TaxPage() {
           yüzüyordu (sahibinin ekran görüntüsü). Görselli kapaklardaki gibi
           (/temalar/[slug]) açıklamanın altında, sola yaslı. */}
       <DirectoryHeader
+        section="/vergi"
         share={<PageShare path="/vergi" title={L.title} locale={locale} t={t} />}
         title={L.title}
         description={L.subtitle}

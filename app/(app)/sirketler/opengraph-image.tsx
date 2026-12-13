@@ -7,7 +7,8 @@ export const alt = "Şirketler · Açılış Zili";
 
 export default async function SectionOgImage() {
   return new ImageResponse(
-    sectionOg({
+    await sectionOg({
+      section: "/sirketler",
       eyebrow: "Dizin",
       title: "Şirketler",
       dek: "ABD borsalarında işlem gören şirketler: sektör, fiyat ve piyasa değeri.",

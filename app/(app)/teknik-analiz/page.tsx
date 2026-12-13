@@ -13,10 +13,11 @@ import { TechnicalBoard } from "@/components/technical/TechnicalBoard";
 import { TechnicalCard } from "@/components/technical/TechnicalCard";
 import { STANCE_GUIDE_SLUG, StanceGuide } from "@/components/technical/StanceGuide";
 import { datedPrice, feedNotice } from "@/components/stock/quote-session";
-import { TechnicalPulse, stanceFilterId } from "@/components/technical/TechnicalPulse";
+import { TechnicalPulse } from "@/components/technical/TechnicalPulse";
 import { DataStamp, EmptyState, Panel } from "@/components/ui/primitives";
 import { FoldToggle } from "@/components/ui/FoldToggle";
-import { verdictLabel, verdictOf, type VerdictKey } from "@/lib/analysis";
+import { VerdictFilter } from "@/components/ui/VerdictFilter";
+import { verdictCounts, verdictFilterLabels, verdictOf } from "@/lib/analysis";
 import { getHolidays, getStatus, getSymbolNames } from "@/lib/data";
 import { getI18n } from "@/lib/i18n";
 import { pageMetadata } from "@/lib/page-meta";
@@ -133,9 +134,7 @@ export default async function TechnicalPage() {
      oradaydı. */
   const awaiting = [...pending, ...lapsed];
 
-  const counts: Record<VerdictKey, number> = { buy: 0, hold: 0, sell: 0 };
-  for (const { row } of board) counts[verdictOf(row.stance)] += 1;
-  const segments = (["all", "buy", "hold", "sell"] as const).filter((key) => key === "all" || counts[key] > 0);
+  const counts = verdictCounts(board.map(({ row }) => verdictOf(row.stance)));
 
   /* PANO KÜNYESİ: FİYAT PLANA GÖRE NEREDE (23 Eylül). Plan panosunda
      okuyucunun ilk sorusu "hangisi şimdi alınabilir" ve cevabı on beş
@@ -183,6 +182,7 @@ export default async function TechnicalPage() {
     <MotionExperience className={directory.page}>
       <ScrollProgress />
       <DirectoryHeader
+        section="/teknik-analiz"
         shareInTitle
         share={<PageShare compactOnMobile align="right" path="/teknik-analiz" title={t.technical.title} locale={locale} t={t} />}
         className={pulseStyles.directoryHeader}
@@ -322,30 +322,12 @@ export default async function TechnicalPage() {
                   düşüyordu. Bölmeler artık eşit sütunlar; seçimi gösteren
                   kutu (kartın yüzey tonunda) radyonun sırasını (`data-i`)
                   CSS'ten okuyup kayıyor, JavaScript gerekmiyor. */}
-              <fieldset className={styles.filter} style={{ "--n": segments.length } as React.CSSProperties}>
-                <legend>{t.technical.filterLabel}</legend>
-                {segments.map((key, index) => (
-                  <span key={key} className="contents">
-                    {/* Önceden dağılım ile aynı radyoya iki etiket bağlıydı
-                        ve açık ad olmadan ekran okuyucu "SAT 2 SAT 2" diyordu.
-                        Artık bu radyolar yalnız plan listesini süzüyor. */}
-                    <input
-                      type="radio"
-                      name="technical-stance"
-                      id={stanceFilterId(key)}
-                      value={key}
-                      data-i={index}
-                      aria-controls="technical-plans"
-                      defaultChecked={key === "all"}
-                      aria-label={`${key === "all" ? t.technical.filterAll : verdictLabel(key, t)} ${key === "all" ? board.length : counts[key]}`}
-                    />
-                    <label htmlFor={stanceFilterId(key)}>
-                      {key === "all" ? t.technical.filterAll : verdictLabel(key, t)}
-                      {key === "all" && <b className="numeral">{board.length}</b>}
-                    </label>
-                  </span>
-                ))}
-              </fieldset>
+              <VerdictFilter
+                area="technical"
+                controls="technical-plans"
+                counts={counts}
+                labels={verdictFilterLabels(t)}
+              />
             </div>
           </div>
 

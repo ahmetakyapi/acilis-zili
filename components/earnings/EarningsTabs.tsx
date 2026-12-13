@@ -1,14 +1,7 @@
-import Image from "next/image";
 import { TabBar, TabItem } from "@/components/ui/primitives";
 import type { Dictionary } from "@/lib/i18n";
 import styles from "@/components/motion/DirectoryExperience.module.css";
 import own from "./EarningsTabs.module.css";
-
-/** Dört sekmenin aynı küçük kimliği. Sayfadaki tek tarih kaynağı seçili
- * hafta veya ay. Süs çiziminde okunacak tarih ya da ikinci başlık yok. */
-export function EarningsLead() {
-  return <Image src="/art/takvim.webp" width={288} height={216} alt="" unoptimized fetchPriority="low" />;
-}
 
 /**
  * Bilançolar ekranının sekme çubuğu.
@@ -23,7 +16,7 @@ export function EarningsLead() {
  * istedi ve sayfa artık bir görünüm: en büyükler ızgarası ve haftanın tam
  * takvimi. Takvim sekmesi BUGÜNDEN ileri kayan bir pencere, haftalık sekme
  * pazartesi–cuma sabit bir hafta (geçen günlerin gerçekleşenleriyle).
- * Telefonda 390'da dört sekme sığıyor, 360'ta çubuk kayıyor (`TabBar`);
+ * 360'ta kayan son sekmede artık kısa ad kullanılıyor. Önceki çubuk için
  * ölçü `app/(app)/bilancolar/hafta/page.tsx` başında.
  *
  * Çubuk paylaşılan bir layout'ta DEĞİL, dört sayfanın her biri kendi basıyor:
@@ -70,7 +63,12 @@ export function EarningsTabs({
           active={tab.key === active}
           underlineId="earnings-tabs"
         >
-          {tab.label}
+          {tab.key === "watchlist" ? (
+            <>
+              <span className={own.full}>{tab.label}</span>
+              <span className={own.short}>{t.earnings.tabWatchlistShort}</span>
+            </>
+          ) : tab.label}
         </TabItem>
       ))}
     </TabBar>

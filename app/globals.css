@@ -3159,6 +3159,12 @@ html[data-scroll-behavior="smooth"] { scroll-behavior: smooth; }
 }
 
 /* Sayfa eylemi başlığın sağında kalır; mobilde 44px ikon hedefi. */
+/* Ölçü 13 Aralık. 1440'ta Bilançolar simgesi 36, Şirketler 108 px,
+   390'da ilki gizli, ikincisi 76 px idi. Kapaklarda aynı alan ayrılır. */
+:root { --section-art-width:clamp(100px,10vw,144px); }
+@media(max-width:639px) {
+  :root { --section-art-width:clamp(72px,23vw,96px); }
+}
 .page-title-row { width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px; min-width:0; }
 .page-heading-copy:has(> .page-title-row) { width:100%; }
 .page-title-row > h1 { min-width:0; }
@@ -3169,7 +3175,7 @@ html[data-scroll-behavior="smooth"] { scroll-behavior: smooth; }
 @media(max-width:639px) {
  .share-responsive > button { width:44px; min-height:44px; margin:0; padding:0; justify-content:center; }
  .share-responsive .share-label { display:none; }
- .share-responsive > button > svg { width:17px; height:17px; }
+ .share-responsive > button > svg { width:19px; height:19px; }
 }
 
 /* --------------------------------------------------------------------------

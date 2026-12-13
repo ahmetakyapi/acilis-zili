@@ -45,7 +45,7 @@ export function PosterArchive({ locale, t }: { locale: Locale; t: Dictionary }) 
   return (
     <MotionExperience className={polish.page}>
       <ScrollProgress />
-      <PageHeader className={dayStyles.band} title={t.daySignature.poster.title} subtitle={t.daySignature.archive.subtitle} />
+      <PageHeader section="/seans-silueti" className={dayStyles.band} title={t.daySignature.poster.title} subtitle={t.daySignature.archive.subtitle} />
       <Suspense fallback={<ArchiveSkeleton />}>
         <ArchiveBody locale={locale} t={t} />
       </Suspense>

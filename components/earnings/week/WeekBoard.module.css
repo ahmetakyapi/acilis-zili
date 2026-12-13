@@ -864,3 +864,9 @@
 @media (max-width: 1099px) {
   .lane[data-lane="other"] { grid-column: 1 / -1; }
 }
+
+/* Tek satıra sığmayan tam gün adını kesmeden mevcut kısa adı kullan. */
+@media (max-width:359px) {
+  .dayNameFull { display:none; }
+  .dayNameShort { display:inline; }
+}

@@ -48,7 +48,7 @@ export function DayPosterView({
   return (
     <MotionExperience className={polish.page}>
       <ScrollProgress />
-      <PageHeader
+      <PageHeader section="/seans-silueti"
         className={cn(styles.masthead, styles.band)}
         title={L.title}
         subtitle={L.subtitle.replace("{date}", dateLong)}

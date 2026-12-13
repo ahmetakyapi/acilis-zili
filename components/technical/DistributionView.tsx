@@ -1,6 +1,7 @@
 "use client";
 
-import { CaretDown } from "@phosphor-icons/react";
+import { CaretDown, Clock } from "@phosphor-icons/react";
+import { VerdictIcon } from "@/components/ui/VerdictPill";
 import { useState, type ReactNode } from "react";
 import type { SliceKey, stanceSlices } from "./directory-data";
 import { distributionSelection } from "./DistributionFilter";
@@ -41,7 +42,7 @@ export function DistributionView({ slices, rows, labels }: {
             aria-controls="technical-stocks"
             aria-label={`${labels.all} · ${rows.length} ${labels.tracked}`}
             onClick={() => setChoice(expanded && !filtered ? null : "all")}>
-            {filtered ? labels.all : (rows.length === 1 ? labels.filteredOne : labels.filtered).replace("{n}", String(rows.length))}
+            {filtered ? `${labels.all} ${rows.length}` : (rows.length === 1 ? labels.filteredOne : labels.filtered).replace("{n}", String(rows.length))}
             <CaretDown size={14} weight="bold" aria-hidden />
           </button>
         </div>
@@ -54,7 +55,10 @@ export function DistributionView({ slices, rows, labels }: {
               aria-expanded={active === slice.key}
               aria-controls="technical-stocks"
               onClick={() => setChoice(active === slice.key ? null : slice.key)}>
-              <span>{slice.label}</span>
+              <span className="inline-flex items-center gap-1">
+                {slice.key === "pending" ? <Clock size="1.1em" weight="bold" aria-hidden /> : <VerdictIcon verdict={slice.key} />}
+                {slice.label}
+              </span>
               <b className="numeral">{slice.count}</b>
               <span className="sr-only">{slice.percent}</span>
               <span className={styles.meter} aria-hidden><i style={{ width: `${slice.share * 100}%` }} /></span>

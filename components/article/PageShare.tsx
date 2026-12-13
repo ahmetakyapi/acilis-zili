@@ -1,3 +1,5 @@
+import { sectionForPath, sectionImage } from "@/components/brand/section-art";
+import Image from "next/image";
 import { ShareButton } from "@/components/article/ShareButton";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { absoluteUrl } from "@/lib/site";
@@ -42,8 +44,12 @@ export function PageShare({
   compactOnMobile?: boolean;
   align?: "left" | "right";
 }) {
+  const section = sectionForPath(path);
   return (
     <ShareButton
+      preview={section ? (
+        <Image {...sectionImage(section)} alt="" unoptimized className="h-auto w-16 shrink-0" />
+      ) : undefined}
       url={absoluteUrl(path, locale)}
       title={title}
       labels={{ ...t.share, title: t.share.pageTitle }}

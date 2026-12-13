@@ -1,3 +1,5 @@
+import { sectionForPath, sectionImage } from "@/components/brand/section-art";
+import { stripLocale } from "@/lib/i18n/routing";
 import type { InkSceneName } from "@/lib/ink/scenes";
 
 export type LoaderArt = {
@@ -37,3 +39,13 @@ export const LOADER_ART: Partial<Record<InkSceneName, LoaderArt>> = {
     highlights: [[138, 156], [474, 256]],
   },
 };
+
+/** Örneğin Teknik Analiz ve Piyasalar aynı filmle açılırdı. Bölümün
+ * kendi çizimi varsa öncelik onda, diğer yollarda eski film korunur. */
+export function loaderArt(scene: InkSceneName, pathname?: string): LoaderArt | undefined {
+  const fallback = LOADER_ART[scene];
+  const section = pathname && sectionForPath(stripLocale(pathname));
+  if (!section) return fallback;
+  const image = sectionImage(section);
+  return fallback?.src === image.src ? fallback : { ...image, highlights: [] };
+}

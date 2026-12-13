@@ -1,3 +1,5 @@
+import { SectionTitle } from "@/components/brand/SectionArt";
+import type { Section } from "@/components/brand/section-art";
 import { Clock, MoonStars, SunHorizon } from "@phosphor-icons/react/dist/ssr";
 import { logoSrc } from "@/lib/logos";
 import { InkCanvas } from "@/components/ink/InkCanvas";
@@ -177,6 +179,7 @@ export function PanelLink({
  * varsa başlığın ALTINA, açıklamanın yanına iner.
  */
 export function PageHeader({
+  section,
   title,
   subtitle,
   share,
@@ -185,6 +188,7 @@ export function PageHeader({
   className,
   embedded = false,
 }: {
+  section?: Section;
   title: string;
   subtitle?: string;
   /** Paylaşım başlık satırının sağında durur. */
@@ -208,9 +212,11 @@ export function PageHeader({
     >
       <div className={cn("min-w-0 page-heading-copy", share && "flex-1")}>
         <div className={share ? "page-title-row" : undefined}>
-          <h1 className="display-ink w-fit text-heading font-bold tracking-[-0.03em] sm:text-display">
-            {title}
-          </h1>
+          <SectionTitle section={section}>
+            <h1 className="display-ink w-fit text-heading font-bold tracking-[-0.03em] sm:text-display">
+              {title}
+            </h1>
+          </SectionTitle>
           {share && <div className="page-title-actions">{share}</div>}
         </div>
         {subtitle && (

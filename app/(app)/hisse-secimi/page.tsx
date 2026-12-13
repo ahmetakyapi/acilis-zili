@@ -71,6 +71,7 @@ export default async function ScreeningPage(props: PageProps<"/hisse-secimi">) {
     <MotionExperience className={directory.page}>
       <ScrollProgress />
       <DirectoryHeader
+        section="/hisse-secimi"
         shareInTitle
         share={<PageShare compactOnMobile align="right" path="/hisse-secimi" title={S.title} locale={locale} t={t} />}
         title={S.title}

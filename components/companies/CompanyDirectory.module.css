@@ -14,8 +14,9 @@ header.hero.hero.hero {
 .intro, .title, .visual, .filters { min-width:0; }
 .intro { display:grid; align-items:center; gap:14px; }
 .identity { display:flex; align-items:center; gap:12px; min-width:0; }
-.skyline { flex:none; width:clamp(80px,7.5vw,110px); height:auto; margin-inline:-8px -6px; }
-.title { flex:1; }
+/* 900 px genişlikte İngilizce başlık butona 6 px taşıyordu. */
+.identity > img { margin-inline:-8px -6px; flex-shrink:1; min-width:52px; }
+.title { flex:1; min-width:min-content; }
 .title h1 { width:fit-content; font-size:var(--heading-page); line-height:1.1; font-weight:700; letter-spacing:-.046em; margin:0; }
 .coverage { display:flex; align-items:center; gap:4px 12px; margin:6px 0 0; flex-wrap:wrap; }
 .coverage > div { display:flex; align-items:baseline; gap:4px; font-size:14px; line-height:1.25; }
@@ -42,7 +43,6 @@ header.hero.hero.hero {
 .results p { overflow-wrap:anywhere; }
 .results a { display:inline-flex; min-height:44px; align-items:center; color:var(--primary-ink); font-weight:600; }
 @media(max-width:767px) {
- .skyline { width:80px; }
  .identity { gap:8px; }
  .coverage { gap:4px 8px; }
  .coverage > div { font-size:13px; }
@@ -82,12 +82,10 @@ header.hero.hero.hero {
 }
 @media(max-width:679px) {
  .intro, .hero[data-searching] .intro { grid-template-columns:minmax(0,1fr); gap:12px; }
- .skyline { width:76px; }
  .title h1 { font-size:30px; }
  .filters { padding-top:8px; }
 }
 @media(max-width:374px) {
- .skyline { width:58px; }
  .title h1 { font-size:25px; }
  .coverage { gap:3px 6px; }
  .coverage > div + div::before { display:none; }

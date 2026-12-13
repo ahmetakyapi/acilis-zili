@@ -1,3 +1,5 @@
+import { SectionArt, SectionTitle } from "@/components/brand/SectionArt";
+import type { Section } from "@/components/brand/section-art";
 import { HeroAccent } from "./HeroAccent";
 import type { ReactNode } from "react";
 import styles from "./DirectoryExperience.module.css";
@@ -8,7 +10,8 @@ import styles from "./DirectoryExperience.module.css";
  * takviminin Hafta/Ay anahtarı bir dönem açıklamanın altında kendi
  * satırındaydı ve telefonda başlık kartını 24 + 44 piksel uzatıyordu;
  * ekran düzeni kuralı (CLAUDE.md) denetimi başlığın sağına koyuyor. */
-export function DirectoryHeader({ title, description, children, visual, control, share, shareInTitle = false, lead, byline, tabs, compact = false, footer, className = "" }: {
+export function DirectoryHeader({ section, title, description, children, visual, control, share, shareInTitle = false, lead, byline, tabs, compact = false, footer, className = "" }: {
+  section?: Section;
   title: string; description?: string; children?: ReactNode; visual?: ReactNode; control?: ReactNode;
   /** Başlığın SOLUNDA duran kimlik (şirket logosu). Başlığa ait olduğu için
    *  ayrı bir kimlik şeridi açmaz; o şerit kapağı 60+ piksel uzatıyordu. */
@@ -38,14 +41,10 @@ export function DirectoryHeader({ title, description, children, visual, control,
      Ölçüm `app/(app)/bilancolar/page.tsx` başlığında. */
   if (tabs || compact) {
     return <header className={`${styles.hero} page-frame ${className}`} data-compact data-tabs={tabs ? "" : undefined} data-has-visual={!!visual}>
-      <div className={`${styles.heroCopy} page-heading-copy`} data-compact-lead={lead ? "" : undefined}>
+      <div className={`${styles.heroCopy} page-heading-copy`} data-compact-lead={section ? "" : undefined}>
         <div className={styles.compactTitle} data-wide-actions={children ? true : undefined}>
-          {lead ? (
-            <div className={styles.compactIdentity}>
-              <span className={styles.compactLead}>{lead}</span>
-              <h1>{title}</h1>
-            </div>
-          ) : <h1>{title}</h1>}
+          {section && <span className={styles.compactLead}><SectionArt section={section} /></span>}
+          <h1>{title}</h1>
           {description && <p className={styles.compactDescription}>{description}</p>}
           {(control || share || children) && <div className={`page-title-actions ${styles.compactActions}`}>
             {control && <div data-header-control>{control}</div>}
@@ -76,7 +75,7 @@ export function DirectoryHeader({ title, description, children, visual, control,
             {byline && <p className={styles.byline}>{byline}</p>}
           </div>
         ) : (
-          <h1>{title}</h1>
+          <SectionTitle section={section}><h1>{title}</h1></SectionTitle>
         )}
         {(control || (shareInTitle && share)) && <div className="page-title-actions">
           {control && <div data-header-control>{control}</div>}

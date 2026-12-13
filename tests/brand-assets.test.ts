@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import sharp from "sharp";
+import { SECTION_ART, isSection, sectionImage } from "../components/brand/section-art";
 import { BELL_BODY_PATH, BELL_CLAPPER, BELL_VIEWBOX } from "../components/brand/BellMark";
 
 test("sekme ve başlık aynı zil gövdesini, görüş kutusunu ve tokmağı kullanır", () => {
@@ -44,15 +45,22 @@ test("sekme üç boyutta okunur, maske zili kesmez ve bildirim zemin taşımaz",
 });
 
 test("bölüm çizimleri şeffaftır ve arayüzde kullanılan en boy oranını korur", async () => {
-  const art = {
-    "seans-zili": [600, 500], sirketler: [480, 360], mercek: [480, 360],
-    takvim: [288, 216], portfoy: [288, 216], pusula: [288, 216],
-  };
-  for (const [name, dimensions] of Object.entries(art)) {
-    const file = readFileSync(`public/art/${name}.webp`);
+  const sections = Object.keys(SECTION_ART).filter(isSection);
+  assert.equal(sections.length, new Set(Object.values(SECTION_ART)).size);
+  for (const name of sections) {
+    const { src, width, height } = sectionImage(name);
+    const file = readFileSync(`public${src}`);
+    const dimensions = [width, height];
     const image = await sharp(file).metadata();
     assert.deepEqual([image.width, image.height], dimensions, name);
     assert.equal(image.hasAlpha, true, name);
     assert.ok(file.length < 64 * 1024, name);
   }
+});
+
+test("geri sayım zili ve README kapağı hedef boyutlarda üretilir", async () => {
+  const bell = await sharp("public/art/geri-sayim.webp").metadata();
+  assert.deepEqual([bell.width, bell.height, bell.hasAlpha], [480, 360, true]);
+  const cover = await sharp("docs/acilis-zili.png").metadata();
+  assert.deepEqual([cover.width, cover.height, cover.format], [1200, 630, "png"]);
 });

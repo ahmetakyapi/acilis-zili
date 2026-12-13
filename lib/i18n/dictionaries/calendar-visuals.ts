@@ -39,7 +39,7 @@ export const calendarVisualsTr = {
     /** Hafta gezinmesi (8 Kasım): seçilen haftada kayda değer şirket yok. */
     emptyWeek: "Seçilen haftanın takviminde henüz kayda değer bilanço yok.",
     /** Kayda değer şirketi olmayan haftada tepe cümlesinin devamı. */
-    quietWeek: "Günü seçerek şirketlerin tam listesine ulaşabilirsin.",
+    quietWeek: "Günlerin altında tüm şirketleri görebilirsin.",
     /** Gün başlığındaki sayının bağlantı etiketi (ekran okuyucu). */
     dayList: "{day} günü açıklayan {count} şirketin listesi",
     /** Hafta adımının ekran okuyucu etiketi. */
@@ -52,7 +52,7 @@ export const calendarVisualsTr = {
     windowOther: "(diğer saatlerde)",
     /** Katlı "Nasıl Okunur" ayrıntısı (kart turu, 25 Ekim). */
     caption:
-      "Günü seçerek seansları ve şirketleri görebilirsin. Şerit, bilanço sayısını en yoğun günle karşılaştırır. Yeşil, beklentiyi aşanları, kırmızı ise aşamayanları gösterir. Gelir ve hisse başına kâr beklentileri için şirketi seç. Dört parça son dört çeyreği eskiden yeniye sıralar. Logodaki işaret bu çeyreğin sonucudur.",
+      "Her sütun bir günü gösterir. Seanslar için günü, tam liste için sütunun altındaki oku seç. Şerit, bilanço sayısını en yoğun günle karşılaştırır. Yeşil, beklentiyi aşanları, kırmızı ise aşamayanları gösterir. Gelir ve hisse başına kâr beklentileri için şirketi seç. Dört parça son dört çeyreği eskiden yeniye sıralar. Logodaki işaret bu çeyreğin sonucudur.",
     howTitle: "Nasıl Okunur",
     /** Tek satırlık künye: kare lejantı. */
     legendBeat: "Aşıldı",
@@ -210,7 +210,7 @@ export const calendarVisualsEn: typeof calendarVisualsTr = {
     leadEarlier: "{count} companies were scheduled to report in the week of {range}",
     leadLater: "{count} reports in the week of {range}",
     emptyWeek: "No notable reports on the selected week's calendar yet.",
-    quietWeek: "Select a day to see the full company list.",
+    quietWeek: "Scroll down for the full list of companies.",
     dayList: "The list of {count} companies reporting on {day}",
     weekNav: "Horizon week",
     peakMany: "; the largest come {day} {window}: {symbols}.",
@@ -219,7 +219,7 @@ export const calendarVisualsEn: typeof calendarVisualsTr = {
     windowAmc: "after the close",
     windowOther: "(other times)",
     caption:
-      "Select a day to see reporting times and companies. Each bar compares the report count with the busiest day. Green shows beats and red shows misses. Select a company for revenue and earnings per share estimates. The four segments show the last four quarters, oldest first. The mark on each logo shows this quarter’s result.",
+      "Each column shows one day. Select a day for reporting times or the arrow below it for the full list. Each bar compares the report count with the busiest day. Green shows beats and red shows misses. Select a company for revenue and earnings per share estimates. The four segments show the last four quarters, oldest first. The mark on each logo shows this quarter’s result.",
     howTitle: "How to Read",
     legendBeat: "Beat",
     legendMiss: "Missed",

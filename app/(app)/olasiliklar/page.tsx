@@ -91,6 +91,7 @@ export default async function ProbabilitiesPage() {
           199 (kadranlarla), kadranların dibi 379 → 275, üç kartın tepesi
           429 → 358; 390'da kartların tepesi 681 → 662. Yatay taşma 0. */}
       <DirectoryHeader
+        section="/olasiliklar"
         compact
         title={p.title}
         description={p.subtitle}

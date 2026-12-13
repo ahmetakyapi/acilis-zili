@@ -1,3 +1,4 @@
+import { SectionTitle } from "@/components/brand/SectionArt";
 import { PageShare } from "@/components/article/PageShare";
 import { Suspense } from "react";
 import { MotionExperience, ScrollProgress } from "@/components/motion/PremiumMotion";
@@ -147,9 +148,11 @@ export default async function CalendarPage(
           <div className={styles.heroMain}>
             <div className="page-heading-copy">
               <div className="page-title-row">
-                <h1 className="display-ink w-fit text-heading font-bold tracking-[-0.03em] sm:text-display">
-                  {t.marketExtras.dividendTitle}
-                </h1>
+                <SectionTitle section="/takvim">
+                  <h1 className="display-ink w-fit text-heading font-bold tracking-[-0.03em] sm:text-display">
+                    {t.marketExtras.dividendTitle}
+                  </h1>
+                </SectionTitle>
                 <div className={cn("page-title-actions", styles.shareTitle)}>{share("/takvim?tur=temettu", t.marketExtras.dividendTitle)}</div>
               </div>
               <p>{t.marketExtras.dividendSubtitle}</p>

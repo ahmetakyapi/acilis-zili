@@ -7,3 +7,16 @@
 @media (max-width: 639.98px) {
   nav.tabs a { padding-inline: 8px; }
 }
+
+/* 360 px ekranda son sekmenin sonu görünmüyordu. Dört başlık birlikte
+   görünür, daha büyük yazı ayarında ScrollEdges hâlâ çalışır. */
+.short { display:none; }
+@media (max-width:419px) {
+  .full { display:none; }
+  .short { display:inline; }
+  nav.tabs ul { justify-content:space-between; }
+  nav.tabs a { padding-inline:4px; font-size:13px; }
+}
+@media (max-width:349px) {
+  nav.tabs a { padding-inline:2px; font-size:12px; }
+}

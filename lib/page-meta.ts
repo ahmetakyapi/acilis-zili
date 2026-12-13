@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getDictionary, getLocale, INTL_LOCALE, type Locale } from "./i18n";
 import { LOCALES } from "./i18n/config";
+import { sectionCardUrl } from "./og-image";
 import { fitTitle } from "./seo-titles";
 import { pageAlternates } from "./site";
 
@@ -117,8 +118,26 @@ export function pageMetadata({
       title: absoluteTitle ? { absolute: copy.title } : fittedTitle(copy.title, locale),
       description: copy.description,
       alternates: pageAlternates(path, locale),
+      ...sectionPreview(path, locale, copy.title),
       ...(robots ? { robots } : {}),
     };
+  };
+}
+
+/** Dinamik başlıklı tema sayfaları da dizinin iki dilli kartını kullanır. */
+export function sectionPreview(path: string, locale: Locale, alt: string): Metadata {
+  const url = sectionCardUrl(path, locale);
+  if (!url) return {};
+  const images = [{ url, type: "image/png", width: 1200, height: 630, alt }];
+  return {
+    openGraph: {
+      type: "website",
+      siteName: getDictionary(locale).brand.name,
+      locale: ogLocale(locale),
+      alternateLocale: LOCALES.filter((other) => other !== locale).map(ogLocale),
+      images,
+    },
+    twitter: { card: "summary_large_image", images },
   };
 }
 

@@ -24,7 +24,7 @@ yazılır. Bir kural değişince satırı güncelle, yanına yenisini ekleme.
 | Sunucu, deploy, geri dönüş | `docs/deploy-vps.md`, `deploy/update.sh` |
 | Video/kısa film (MP4: tanıtım, reklam, sosyal medya) — `cinecode` skill'i | `docs/film-kimligi.md` |
 | Alan kuralları (dosyaya dokununca yüklenir) | `.claude/rules/*.md` (aşağıda özet) |
-| Prosedürler: ön kontrol, ölçüm, görsel tur, ajan dağıtımı, yayın | `.claude/skills/*/SKILL.md` |
+| Prosedürler: ön kontrol, ölçüm, görsel tur, çizim (`imagegen`), ajan dağıtımı, yayın | `.claude/skills/*/SKILL.md` |
 | Proje ajanları (ortak brif tanımında) | `.claude/agents/*.md` |
 | Tasarım belleği ve eski denetimler (kural DEĞİL) | `.claude/MEMORY.md` · `docs/arsiv/` |
 

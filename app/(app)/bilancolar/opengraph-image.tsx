@@ -7,7 +7,8 @@ export const alt = "Bilançolar · Açılış Zili";
 
 export default async function SectionOgImage() {
   return new ImageResponse(
-    sectionOg({
+    await sectionOg({
+      section: "/bilancolar",
       eyebrow: "Takvim ve Analiz",
       title: "Bilançolar",
       dek: "Şirketlerin finansal sonuç tarihleri ve okunmuş çeyrek analizleri.",

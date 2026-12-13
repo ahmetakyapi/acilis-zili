@@ -214,7 +214,7 @@ export default async function ComparePage(props: PageProps<"/karsilastir">) {
               başlık, bir yönerge cümlesi ve kutu — 1440'ta 148 piksel.
               Seçili hâlde aralık denetimi aynı köşede; iki hâl aynı yerde
               "burada ayarla" diyor. Hazır setler bir panel yukarı çıkıyor. */}
-          <PageHeader
+          <PageHeader section="/karsilastir"
             title={t.compare.title}
             subtitle={t.compare.subtitle}
             action={
@@ -787,7 +787,7 @@ export async function CompareBoard({
           basılıyordu ve Türkçe ekranda "1M · 3M · 6M · YTD" yazıyordu, oysa
           hisse sayfasının aynı denetimi yıllardır "1A · 3A · 6A · YBB"
           diyor — aynı ürün, iki dil. */}
-      <PageHeader
+      <PageHeader section="/karsilastir"
         title={heading?.title ?? t.compare.title}
         subtitle={heading?.subtitle ?? t.compare.subtitle}
         /* PAYLAŞ (30 Eylül). Adres sunucudan: semboller ve para birimi

@@ -18,7 +18,7 @@ import { CalendarSubscribe } from "@/components/calendar/CalendarSubscribe";
 import { FEED_MAX_SYMBOLS, feedUrls } from "@/lib/calendar-feed";
 import { CompanyCards } from "@/components/ui/CompanyCards";
 import { EarningsCalendar } from "@/components/earnings/EarningsCalendar";
-import { EarningsLead, EarningsTabs } from "@/components/earnings/EarningsTabs";
+import { EarningsTabs } from "@/components/earnings/EarningsTabs";
 import {
   analysisTableLabels,
   toAnalysisRowView,
@@ -88,7 +88,7 @@ export default async function WatchedEarningsPage(
       <MotionExperience className={styles.page}>
         <ScrollProgress />
         <DirectoryHeader
-          lead={<EarningsLead />}
+          section="/bilancolar"
           title={t.analysis.title}
           description={t.directory.analysisDescription}
           tabs={<EarningsTabs active="watchlist" t={t} inHeader />}
@@ -169,7 +169,7 @@ export default async function WatchedEarningsPage(
           görünümünden biri yarım duruyordu. Üç sayı da sayfada zaten
           hesaplı, yeni sorgu yok. */}
       <DirectoryHeader
-        lead={<EarningsLead />}
+        section="/bilancolar"
         title={t.analysis.title}
         description={t.directory.analysisDescription}
         tabs={<EarningsTabs active="watchlist" t={t} inHeader />}

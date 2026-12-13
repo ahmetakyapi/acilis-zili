@@ -280,7 +280,7 @@ export default async function ScreenerPage(props: PageProps<"/tarama">) {
           `.claude/rules/arayuz.md` → Ekran Düzeni 1); örnek cümleler kutunun
           altında, aynı sütunda. Başlığın altından tablo paneline 208 → 76
           piksel. Telefonda kutu başlığın altına tam genişlikte iner. */}
-      <PageHeader
+      <PageHeader section="/tarama"
         title={L.title}
         subtitle={L.subtitle}
         action={

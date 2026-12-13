@@ -1,6 +1,9 @@
 import { THEME_PALETTE } from "@/lib/theme-palette";
 import type { VerdictKey } from "@/lib/analysis";
 import type { Locale } from "@/lib/i18n";
+import { createElement } from "react";
+import sharp from "sharp";
+import { sectionImage, type Section } from "@/components/brand/section-art";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { SESSION_BOUNDS } from "@/lib/market-hours";
@@ -23,6 +26,9 @@ import {
  * - Birden fazla çocuğu olan her düğümde `display` açıkça yazılmalı.
  * - `gap` çalışır, `grid` çalışmaz; her şey flex.
  * - Font gömülü olmalı; sistem fontuna düşerse marka tipografisi kaybolur.
+ *
+ * Bölüm kartlarında dil artık adreste (/paylasim/[dil]/[bolum]).
+ * Aşağıdaki dosya tabanlı adres kısıtı ayrıntı kartları için sürüyor.
  *
  * BİLİNEN SINIR — İNGİLİZCE PAYLAŞIM KARTI. Kart metinleri artık sözlükten
  * geliyor ve istek `/en/...` altından gelirse İngilizce çiziliyor. Ama
@@ -186,7 +192,7 @@ function BellGlyph({ size = 56 }: { size?: number }) {
    dile göre büyütme notu (Türkçede `i`nin büyüğü `İ`) artık gereksiz. */
 
 /** Marka kilidi — karo + ad. Her kartın sol üstünde aynı yerde. */
-export function BrandLock({ label }: { label?: string }) {
+export function BrandLock({ label, brand = "Açılış Zili" }: { label?: string; brand?: string }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
       <div
@@ -210,7 +216,7 @@ export function BrandLock({ label }: { label?: string }) {
             color: C.strong,
           }}
         >
-          Açılış Zili
+          {brand}
         </span>
         {label && (
           <span
@@ -332,12 +338,14 @@ export function Chip({
  * üstteki büyük ölçüyü (skor halkası, fiyat, sembol) taşır.
  */
 export function OgFrame({
+  brand,
   eyebrow,
   children,
   accent,
   footer,
   rail,
 }: {
+  brand?: string;
   eyebrow?: string;
   children: React.ReactNode;
   accent?: React.ReactNode;
@@ -379,7 +387,7 @@ export function OgFrame({
             justifyContent: "space-between",
           }}
         >
-          <BrandLock label={eyebrow} />
+          <BrandLock label={eyebrow} brand={brand} />
           {accent}
         </div>
 
@@ -459,6 +467,18 @@ export function clip(text: string, max: number) {
    Bölüm kartı — tek şablon, her bölüm kendi metnini verir
    ========================================================================== */
 
+/** Satori WebP okuyamıyor. Dosya yolu yalnız bölüm kaydından gelir.
+ * Yerel PNG verisini gömünce kartı üretmek için siteye ağ isteği gitmez. */
+export async function ogArt(section: Section, width: number) {
+  const image = sectionImage(section);
+  const png = await sharp(join(process.cwd(), "public", image.src))
+    .resize({ width, withoutEnlargement: true }).png().toBuffer();
+  return createElement("img", {
+    src: `data:image/png;base64,${png.toString("base64")}`,
+    width, height: Math.round(width * image.height / image.width), alt: "",
+  });
+}
+
 /**
  * Piyasalar, Takvim, Şirketler gibi liste ekranlarının kartı.
  *
@@ -467,13 +487,17 @@ export function clip(text: string, max: number) {
  * çipleri değişiyor. Her bölüm için ayrı bir tasarım yapmak, aynı sitenin
  * kartlarını birbirine yabancılaştırırdı.
  */
-export function sectionOg({
+export async function sectionOg({
+  section,
+  brand,
   eyebrow,
   title,
   dek,
   chips,
   leadVerdict,
 }: {
+  section: Section;
+  brand?: string;
   eyebrow: string;
   title: string;
   dek: string;
@@ -484,20 +508,26 @@ export function sectionOg({
   return (
     <OgFrame
       eyebrow={eyebrow}
+      brand={brand}
       footer={
         chips && chips.length > 0 ? (
-          <>
+          <div style={{ display: "flex", gap: 12 }}>
             {chips.map((c, i) => (
               <Chip key={c} tone={i === 0 ? (leadVerdict ?? "primary") : "neutral"}>
                 {c}
               </Chip>
             ))}
-          </>
+          </div>
         ) : undefined
       }
     >
-      <OgTitle size={title.length > 24 ? 60 : 72}>{title}</OgTitle>
-      <OgDek>{dek}</OgDek>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 16, width: 650 }}>
+          <OgTitle size={title.length > 24 ? 48 : title.length > 16 ? 58 : 68}>{title}</OgTitle>
+          <OgDek>{dek}</OgDek>
+        </div>
+        {await ogArt(section, 330)}
+      </div>
     </OgFrame>
   );
 }
