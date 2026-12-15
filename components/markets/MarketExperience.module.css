@@ -702,24 +702,51 @@
   min-height:44px; color:var(--primary-ink); font-size:var(--text-base);
   font-weight:650; text-decoration:none; border-radius:var(--radius-md);
 }
-.hoursLink > span:last-child { display:inline-flex; align-items:center; gap:4px; }
-@media(min-width:1024px) and (max-width:1199px), (max-width:767px) {
+.hoursText { display:grid; gap:2px; min-width:0; }
+.hoursTitle { display:inline-flex; align-items:center; gap:4px; }
+.hoursHint { display:none; }
+@media(min-width:1024px) and (max-width:1199px) {
   .hoursLink { flex-direction:column; gap:2px; font-size:var(--text-small); }
 }
-@media(max-width:639px) {
-  .page .masthead > header > p:has(.hoursLink) > span { display:none; }
-  .page .masthead > header > p:has(.hoursLink) { gap:8px; }
-  .hoursLink { flex-direction:row; gap:10px; }
-  .hoursLink svg:last-child { flex:none; }
+/* TELEFON KAPAĞI (15 Aralık; sahibinin sözü: "bu header'ı da
+   iyileştir"). Telefon ve tablet (≤ 1023). Önce: 44 puntoluk başlığın altında 160 piksellik
+   illüstrasyon ve yanında boşlukta yüzen tek satır bağlantı; alt yazı
+   gizliydi, sayfanın ne olduğu söylenmiyordu, bağlantı bir kart gibi
+   değil başıboş bir söz gibi duruyordu. Şimdi: başlık ve paylaş aynı
+   satırda, altında alt yazı; saat bağlantısı tam genişlikte çukur tonda
+   bir giriş kartı — solda minyatür, ortada ad ve ne içerdiği, sağda ok
+   (kart dili `.extreme`/`.tile` ile aynı: ton, yarıçap 14, gölge yok). */
+@media(max-width:1023px) {
+  .page .masthead > header > p:has(.hoursLink) > span:first-child {
+    color:var(--text-body); font-size:var(--text-read); line-height:1.45;
+  }
+  .hoursLink {
+    display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:12px;
+    width:min(100%, 380px); min-height:64px; padding:6px 14px 6px 8px; border-radius:14px;
+    background:var(--surface-sunken); color:var(--text-strong);
+    transition:background-color 180ms var(--ease-brand);
+  }
+  .hoursLink > span:first-child { width:84px; }
+  .hoursTitle { justify-content:space-between; color:var(--primary-ink); font-size:15px; font-weight:700; letter-spacing:-.01em; }
+  .hoursHint { display:block; color:var(--text-muted); font-size:13px; font-weight:600; line-height:1.35; }
+  .hoursLink:active { transform:scale(.992); }
 }
-@media(max-width:359px) {
-  .page .masthead > header > p:has(.hoursLink) { flex-wrap:wrap; }
-  .hoursLink { flex-direction:row; gap:10px; max-width:100%; }
+/* Tablette (640–1023) kart alt yazının sağında; telefonda alt yazının
+   altında, tam genişlikte. */
+@media(max-width:639px) {
+  .page .masthead > header > p:has(.hoursLink) {
+    display:grid; grid-template-columns:minmax(0,1fr); gap:12px;
+  }
+  .hoursLink { width:100%; }
 }
 @media(hover:hover) {
-  .hoursLink:hover > span:last-child { text-decoration:underline; text-underline-offset:4px; }
+  .hoursLink:hover .hoursTitle { text-decoration:underline; text-underline-offset:4px; }
+}
+@media(hover:hover) and (max-width:1023px) {
+  .hoursLink:hover { background:color-mix(in oklab, var(--primary) 6%, var(--surface-sunken)); }
+  .hoursLink:hover .hoursTitle { text-decoration:none; }
 }
 @media(prefers-reduced-motion:no-preference) {
-  .hoursLink > span:last-child svg { transition:transform var(--mark) var(--ease-brand); }
-  .hoursLink:is(:hover,:focus-visible) > span:last-child svg { transform:translate(2px,-2px); }
+  .hoursTitle svg { transition:transform var(--mark) var(--ease-brand); }
+  .hoursLink:is(:hover,:focus-visible) .hoursTitle svg { transform:translate(2px,-2px); }
 }

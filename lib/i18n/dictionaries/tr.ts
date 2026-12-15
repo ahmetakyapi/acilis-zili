@@ -358,6 +358,8 @@ const tr = {
        iki ucundaki saatler onun nerede başlayıp bittiğini söylüyordu ama
        bandın kendisinin ne olduğunu söyleyen bir şey yoktu. */
     marketHours: "Piyasa Saatleri",
+    /* Piyasalar kapağındaki saat kartının ikinci satırı (telefon, 15 Aralık). */
+    marketHoursHint: "Seans Saatleri ve Tatiller",
     noEvents: "Bugün planlanmış veri açıklaması yok",
   },
 

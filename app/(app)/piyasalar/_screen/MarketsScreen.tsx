@@ -217,7 +217,10 @@ export async function MarketsScreen({
             <span>{t.markets.subtitle}</span>
             <LocaleLink href="/abd-borsasi-saatleri" className={styles.hoursLink} prefetch={false}>
               <OpeningScene compact />
-              <span>{t.dayRail.marketHours} <ArrowUpRight aria-hidden size={15} weight="bold" /></span>
+              <span className={styles.hoursText}>
+                <span className={styles.hoursTitle}>{t.dayRail.marketHours} <ArrowUpRight aria-hidden size={15} weight="bold" /></span>
+                <span className={styles.hoursHint}>{t.dayRail.marketHoursHint}</span>
+              </span>
             </LocaleLink>
           </>
         )}

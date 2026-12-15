@@ -293,6 +293,7 @@ const en: typeof tr = {
     preOpen: "Pre-Market Opens",
     afterClose: "After Hours Ends",
     marketHours: "Market Hours",
+    marketHoursHint: "Sessions and Holidays",
     noEvents: "No scheduled releases today",
   },
 
