@@ -381,7 +381,6 @@ a.extreme:active { transform:scale(.992); }
 .others { display:grid; gap:8px; min-width:0; margin-top:6px; }
 .othersHead { color:var(--text-muted); font-size:13px; font-weight:600; line-height:1.4; }
 .otherGrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:0; padding:0; list-style:none; }
-@media (min-width:640px) and (max-width:1023px) { .others .otherGrid > li[data-fold]:nth-child(n+7) { display:none; } }
 /* Üç-dört sütunda karo ~140 piksel: ad ile yüzde yan yana sığmıyor,
    "Elektrik ve Nükleer" üç satıra kırılıyordu (1440, bakıldı). Orada
    yüzde adın ALTINDA. */
@@ -591,7 +590,8 @@ a.extreme:active { transform:scale(.992); }
   .splitLong { display:none; }
   .splitIcon { display:inline-block; }
   .splitLegend > span { display:flex; align-items:center; gap:3px; }
-  .partThemes { justify-content:space-between; }
+  /* Kolon esnetilmez (15 Aralık): uç kartları ile "Diğer Temalar" arasına
+     boşluk dağıtan `space-between` kalktı; kolonlar artık kendi boyunda. */
 }
 @media (min-width:1280px) {
   .gaugeCell .gaugeRow { flex-direction:row; gap:8px; }
@@ -599,9 +599,82 @@ a.extreme:active { transform:scale(.992); }
   .tileFoot { grid-template-columns:auto minmax(0,1fr); align-items:center; gap:10px; }
 }
 
-/* İki uç sektörün künyesi yalnız telefonda (MarketTexture.tsx →
-   `sectorPicks`); 640+ on bir karonun tamamı görünür. */
-.tiles > .pickLabel { display:none; }
+/* ==========================================================================
+   İKİ UÇ, HER GENİŞLİKTE (15 Aralık, ikinci istek; sahibinin sözü, 1440
+   ekran görüntüsüyle: "çok geniş ve kötü durmuyor mu, daha görsel ve daha
+   minimal olsun; basarsa tümünü görsün ama default daha küçük olsun").
+   Masaüstünde on bir karo 3 × 4 ızgarada ve sekiz tema karosu iki satırda
+   bandı 550 piksele çıkarıyordu. Varsayılan artık telefondaki düzen:
+   ölçer + medyan + genişlik tek satırda, altında en çok yükselen iki ve
+   en çok düşen iki (MarketTexture.tsx → `sectorPicks`); kalan yedi fon
+   `data-fold` ile katlı. "Tümünü Göster" (FoldToggle onay kutusu, JS yok)
+   on bir karonun tamamını sıralı ızgarada açar (640+ üç sütun).
+   ========================================================================== */
+.sectorFold, .sectorFold > div { display:flex; flex-direction:column; min-width:0; }
+.sectorFold > div > label { align-self:flex-start; }
+.tiles { flex:none; grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:auto; gap:6px 8px; }
+.tiles > .gaugeCell { grid-column:1 / -1; grid-row:1; padding:8px 12px; margin-bottom:4px; justify-content:flex-start; }
+.tiles > .gaugeCell .gaugeRow { flex-direction:row; justify-content:flex-start; gap:14px; text-align:left; width:auto; }
+.tiles > .gaugeCell .gauge { width:80px; height:auto; aspect-ratio:112 / 60; }
+.tiles > .gaugeCell .gauge path { stroke-width:7.5; }
+.tiles > .gaugeCell .gauge b { font-size:19px; }
+.tiles > .gaugeCell .gaugeCopy { justify-items:start; gap:3px; }
+.tiles > .gaugeCell .gaugeMedian { display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 8px; }
+.tiles > .gaugeCell .gaugeMedianLabel { max-width:none; }
+.tiles > .gaugeCell .gaugeMedian b { font-size:20px; }
+.tiles > .gaugeCell .breadth { display:block; font-size:13px; }
+.tiles > .pickLabel { display:flex; align-items:center; gap:4px; grid-row:2; min-width:0; font-size:12px; font-weight:700; letter-spacing:.01em; line-height:1.3; }
+.pickLabel[data-side="up"] { grid-column:1; color:var(--up); }
+.pickLabel[data-side="down"] { grid-column:2; color:var(--down); }
+.tiles > li[data-pick="up1"] { grid-column:1; grid-row:3; }
+.tiles > li[data-pick="up2"] { grid-column:1; grid-row:4; }
+.tiles > li[data-pick="down1"] { grid-column:2; grid-row:3; }
+.tiles > li[data-pick="down2"] { grid-column:2; grid-row:4; }
+/* Açık: sıralı tam ızgara, uç künyeleri yok. */
+.sectorFold input:checked ~ .tiles > .pickLabel { display:none; }
+.sectorFold input:checked ~ .tiles > li[data-pick] { grid-column:auto; grid-row:auto; }
+@media (min-width:640px) {
+  .sectorFold input:checked ~ .tiles { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+/* Diğer temalar her genişlikte yön tonlu (sektör karolarıyla aynı dil). */
+.otherTile { --tone:var(--flat); background:color-mix(in oklab, var(--tone) 9%, var(--surface-sunken)); }
+.otherTile[data-tone="up"] { --tone:var(--up); }
+.otherTile[data-tone="down"] { --tone:var(--down); }
+/* UÇ TEMA KARTLARI YAN YANA, HER GENİŞLİKTE (aynı istek). 640+ kartlar
+   alt alta ve tam genişlikteydi: beş-sekiz logoluk satırla iki kart tema
+   kolonunu ~250 piksel tutuyor, sektör kolonu iki uca inince kolonlar
+   dengesiz kalıyordu. Telefonun "iki yarım kart" düzeni (aşağıda, gerekçesi
+   orada: ortak `subgrid` satırları) burada da, daha sıkı: künye ile medyan
+   hapı aynı satırda, ad, üç üye (logo + sembol/yüzde yan yana), şerit ile
+   sayılar aynı satırda. Özgüllük `.extremes` önekiyle 640/1024
+   kurallarını aşar. */
+@media (min-width:640px) {
+  .extremes { grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(4,auto); gap:10px; }
+  .extremes .extreme { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:subgrid; grid-row:span 4; gap:0 8px; padding:12px 14px 11px; }
+  .extremes .extreme::after { left:14px; right:14px; }
+  .extremes .extremeHead, .extremes .extremeId { display:contents; }
+  .extremes .extremeTop { grid-column:1; grid-row:1; align-self:center; }
+  .extremes .extremeArrow { display:none; }
+  .extremes .extremeFigure { grid-column:2; grid-row:1; align-self:center; justify-self:end; }
+  .extremes .extremeTitle { grid-column:1 / -1; grid-row:2; margin-top:4px; font-size:16px; line-height:1.25; }
+  .extremes .members { grid-column:1 / -1; grid-row:3; grid-template-columns:repeat(3,minmax(0,1fr)); column-gap:6px; margin-top:10px; }
+  .extremes .members > :nth-child(n+4) { display:none; }
+  .extremes .split { grid-column:1 / -1; grid-row:4; grid-template-columns:minmax(0,1fr) auto; align-items:center; column-gap:10px; margin-top:10px; }
+  .extremes .splitLegend { gap:8px; }
+  .extremes .splitLong { display:none; }
+  .extremes .splitIcon { display:inline-block; }
+  .extremes .splitLegend > span { display:flex; align-items:center; gap:3px; }
+  .extremes .extremeEmpty { display:flex; }
+}
+/* 640–1279: yarım kart 200–300 piksel; logo + sembol/yüzde yan yana
+   sığmıyor, üyeler birbirine biniyordu (1024, ölçüldü). Telefondaki gibi
+   logo üstte, yüzde altında, sembol yok. */
+@media (min-width:640px) and (max-width:1279px) {
+  .extremes .member { display:flex; flex-direction:column; align-items:flex-start; gap:2px; }
+  .extremes .memberLogo { margin:0 0 3px; }
+  .extremes .memberLogo > span { width:32px; height:32px; }
+  .extremes .memberSym { display:none; }
+}
 
 /* ==========================================================================
    TELEFON: ALT ALTA, KOMPAKT (15 Aralık; sahibinin sözü: "sektörler ve
@@ -622,26 +695,6 @@ a.extreme:active { transform:scale(.992); }
   .partHead { --head:17px; align-items:baseline; }
   .partMeta { font-size:12px; }
 
-  .tiles { grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:auto; gap:6px 8px; }
-  .tiles > li:not(.gaugeCell):not(.pickLabel):not([data-pick]) { display:none; }
-  .gaugeCell { grid-column:1 / -1; grid-row:1; padding:8px 12px; margin-bottom:4px; }
-  .gaugeCell .gaugeRow { flex-direction:row; justify-content:flex-start; gap:14px; text-align:left; }
-  .gaugeCell .gauge { width:76px; height:auto; aspect-ratio:112 / 60; }
-  .gaugeCell .gauge path { stroke-width:7.5; }
-  .gaugeCell .gauge b { font-size:19px; }
-  .gaugeCell .gaugeCopy { justify-items:start; gap:3px; }
-  .gaugeCell .gaugeMedian { display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 8px; }
-  .gaugeCell .gaugeMedian b { font-size:20px; }
-  .gaugeCell .breadth { display:block; font-size:13px; }
-
-  .tiles > .pickLabel { display:flex; align-items:center; gap:4px; grid-row:2; min-width:0; font-size:12px; font-weight:700; letter-spacing:.01em; line-height:1.3; }
-  .pickLabel[data-side="up"] { grid-column:1; color:var(--up); }
-  .pickLabel[data-side="down"] { grid-column:2; color:var(--down); }
-  .tiles > li[data-pick="up1"] { grid-column:1; grid-row:3; }
-  .tiles > li[data-pick="up2"] { grid-column:1; grid-row:4; }
-  .tiles > li[data-pick="down1"] { grid-column:2; grid-row:3; }
-  .tiles > li[data-pick="down2"] { grid-column:2; grid-row:4; }
-
   .tile { gap:8px; padding:10px 11px 11px; border-radius:12px; }
   .tile::before { display:none; }
   .tileTop { flex-direction:row; align-items:center; gap:6px; }
@@ -657,19 +710,15 @@ a.extreme:active { transform:scale(.992); }
   .otherGrid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
   .otherGrid > li { display:flex; min-width:0; }
   .otherTile {
-    --tone:var(--flat);
     flex:1; flex-direction:row; align-items:center; justify-content:space-between; gap:6px;
     min-height:40px; height:auto; padding:7px 10px; border-radius:10px;
-    background:color-mix(in oklab, var(--tone) 9%, var(--surface-sunken));
   }
-  .otherTile[data-tone="up"] { --tone:var(--up); }
-  .otherTile[data-tone="down"] { --tone:var(--down); }
   .otherName { font-size:13px; text-wrap:pretty; }
   .otherPct { font-size:13px; }
 }
 @media (max-width:379px) {
   .tileIcon { display:none; }
-  .gaugeCell .gauge { width:64px; }
+  .tiles > .gaugeCell .gauge { width:64px; }
   /* 320'de yarım karo 128 piksel: "Elektrikli Araçlar" yüzdenin yanında
      harf harf kırılıyordu (WebKit, ölçüldü). Yüzde adın altına iner. */
   .otherTile { flex-direction:column; align-items:flex-start; justify-content:center; gap:1px; }
@@ -678,7 +727,12 @@ a.extreme:active { transform:scale(.992); }
    Chromium ve WebKit): bant 390'da tek sekme 696 → iki bölüm birlikte
    907–926; 360: 758 → 925; 440 koyu: 655 → 873; 320: 758 → 977.
    1440: 550 (değişmedi, uç künyeleri gizli). Yatay taşma 0, banttan
-   taşan öğe 0, 32'den alçak bağlantı 0. */
+   taşan öğe 0, 32'den alçak bağlantı 0.
+   İKİNCİ TUR (aynı gün, masaüstü "çok geniş, daha minimal" isteği; WebKit):
+   varsayılan iki uç + yarım kart + dört tema, 1440: 550 → 486; 1280: 514;
+   1024: 589 → 519; 768: 627 → 582; 390: 970; 320: 1021. "Tümünü Göster"
+   açık: 1440'ta 639 (11 sektör üç sütun), 390'da 1311 (iki sütun).
+   Üye çakışması 1024'te 3 → 0 (dikey üye). Taşma her genişlikte 0. */
 @media (min-width:1024px) and (max-width:1179px) {
   .tileTop:lang(en) { flex-direction:column; align-items:start; }
 }

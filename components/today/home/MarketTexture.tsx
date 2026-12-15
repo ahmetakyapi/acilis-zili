@@ -287,7 +287,17 @@ function SectorTiles({ tiles, gauge, locale, t }: { tiles: readonly SectorTile[]
   const values = tiles.filter((tile) => tile.bar && tile.value !== null).map((tile) => Math.abs(tile.value!));
   const span = Math.max(SECTOR_SCALE_FLOOR, ...values);
   const picks = sectorPicks(tiles);
+  /* VARSAYILAN İKİ UÇ, BASINCA HEPSİ (15 Aralık; sahibinin sözü, masaüstü
+     ekran görüntüsüyle: "çok geniş ve kötü durmuyor mu, daha görsel ve
+     daha minimal olsun; basarsa tümünü görsün ama default daha küçük
+     olsun"). Telefondaki iki uç düzeni her genişlikte varsayılan; uç
+     dışındaki fonlar `data-fold` ile katlı, "Tümünü Göster" on bir
+     karonun tamamını sıralı ızgarada açar (CSS → "İKİ UÇ, HER
+     GENİŞLİKTE"). JS yok: FoldToggle onay kutusu. */
+  const folded = tiles.filter((_, index) => !picks.slot.has(index)).length;
   return (
+    <div className={styles.sectorFold}>
+    <FoldToggle id="sektor-karolari" hiddenCount={folded} more={t.compact.showAll} less={t.compact.showLess} narrow={false}>
     <ol className={styles.tiles} data-draw>
       <li className={styles.gaugeCell} aria-hidden={gauge ? undefined : true}>
         {gauge}
@@ -308,7 +318,7 @@ function SectorTiles({ tiles, gauge, locale, t }: { tiles: readonly SectorTile[]
         const Icon = SECTOR_ICONS[tile.symbol];
         const width = ranked && tile.value !== 0 ? Math.max(3, (Math.abs(tile.value!) / span) * 100) : 0;
         return (
-          <li key={tile.symbol} data-pick={picks.slot.get(index)}>
+          <li key={tile.symbol} data-pick={picks.slot.get(index)} data-fold={picks.slot.has(index) ? undefined : ""}>
             <Link
               href={`/hisse/${tile.symbol}`}
               prefetch={false}
@@ -353,6 +363,8 @@ function SectorTiles({ tiles, gauge, locale, t }: { tiles: readonly SectorTile[]
         );
       })}
     </ol>
+    </FoldToggle>
+    </div>
   );
 }
 
@@ -727,8 +739,9 @@ function ThemeFrame({
 /* TELEFONDA AÇIK KALAN DİĞER TEMA (29 Kasım). Dört karo (iki satır)
    açık, kalanı yerinde açılan katlamada; tablet ve geniş ekranda hepsi
    açık (sektör kolonu `SectorFill` ile tema kolonunun boyuna uzuyor). */
-/* Telefonda karolar yön tonlu ve ince (15 Aralık, CSS → "TELEFON: ALT
-   ALTA, KOMPAKT"); altı denendi, bant 390'da 46 piksel uzadı. */
+/* Karolar yön tonlu ve ince (15 Aralık, CSS → "TELEFON: ALT ALTA,
+   KOMPAKT"); altı denendi, bant 390'da 46 piksel uzadı. Katlama artık her
+   genişlikte (masaüstünde dört sütunun bir satırı açık). */
 const OTHER_THEMES_PHONE = 4;
 
 /**
@@ -746,7 +759,7 @@ function OtherThemes({ rows, locale, t }: { rows: readonly RankRow[]; locale: Lo
   return (
     <div className={styles.others}>
       <h4 className={styles.othersHead}>{t.today.otherThemes}</h4>
-      <FoldToggle id="diger-temalar" hiddenCount={hidden} more={t.compact.showAll} less={t.compact.showLess} phone>
+      <FoldToggle id="diger-temalar" hiddenCount={hidden} more={t.compact.showAll} less={t.compact.showLess} narrow={false}>
         <ol className={styles.otherGrid}>
           {rows.map((row, index) => {
             const sign = row.value === null || !row.bar ? "flat" : directionOf(row.value);
