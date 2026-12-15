@@ -16,15 +16,20 @@ import { positiveNumber } from "./market-cap";
  *
  * ŞİMDİ üç katman:
  * 1. Zamanlanmış iş (`/api/cron/fiyatlar`; deploy/cron-fiyatlar.sh her
- *    dakika koşar ve ucu 14 saniye arayla dört kez çağırır) sembol
- *    tablosunun TAMAMINI (~1.030 sembol) önbelleksiz sorar, belleği
+ *    dakika koşar ve ucu 14 saniye arayla dört kez çağırır) ÇEKİRDEK
+ *    EVRENİ (`pickWarmSymbols`: endeks fonları + dolar hacmine göre en
+ *    likit hisseler, toplam `WARM_LIMIT`) önbelleksiz sorar, belleği
  *    doldurur ve `quotes_cache`e yazar. Sıklık kotasyon ömrünü izler
  *    (`quoteTtlSeconds`, `warmDue`): normal seansta 15 saniye, ön seans ve
  *    kapanış sonrasında dakika, piyasa kapalıyken 15 dakika. Bedel SABİT ve
- *    kullanıcı sayısından bağımsız: 200'lük paketlerle 6 anlık görüntü + 6
- *    gerçek zamanlı IEX barı isteği, normal seansta dakikada ~48 —
- *    Alpaca'nın dakikalık 200 hakkının %24'ü (ortak bütçe 150,
- *    symbol-memo.ts); seans dışında dakikada 6 ya da daha az.
+ *    kullanıcı sayısından bağımsız: 200'lük paketlerle 4 anlık görüntü + 4
+ *    gerçek zamanlı IEX barı isteği, normal seansta dakikada ~32 —
+ *    Alpaca'nın dakikalık 200 hakkının %16'sı (ortak bütçe 150,
+ *    symbol-memo.ts); seans dışında dakikada 4 ya da daha az.
+ *    İLK SÜRÜM tablonun TAMAMINI ısıtıyordu: canlıda tablo ~2.100 sembol
+ *    çıktı ve tur başına 11 + 9 paketle dakikada ~80 istek ölçüldü
+ *    (15 Aralık, 16:50–17:32 UTC). Uzun kuyruk (az işlem gören, nadiren
+ *    açılan) eskisi gibi ilk istendiğinde, sembol başına bellekle çekilir.
  * 2. Sayfa önce belleğe bakar; iş ömür dolmadan tazelediği sürece sayfa
  *    sağlayıcıya gitmez. Ömür 15 saniyede KALDI: 60 saniyeyken sahibinin
  *    "endeksler güncellenmiyor" şikâyeti gelmişti (market-hours.ts).
@@ -38,8 +43,34 @@ import { positiveNumber } from "./market-cap";
  * veriyor, kayan bir pencere. Üstelik normal seansta fiyat gerçek zamanlı
  * IEX barıyla düzeltiliyor (index.ts → overlayRealtime). 15 dakikalık
  * önbellek fiyatı 30 dakikaya kadar geride bırakırdı; 15 saniyelik
- * tazeleme kotanın dörtte birine sığıyor.
+ * tazeleme kotanın altıda birine sığıyor.
  */
+
+/** Isıtılan en çok sembol: 200'lük dört paket. */
+export const WARM_LIMIT = 800;
+
+export type WarmCandidate = {
+  symbol: string;
+  isIndexProxy: boolean | null;
+  volume: number | null;
+  cachedPrice: number | null;
+};
+
+/**
+ * Çekirdek evren: önce endeks fonları (ana sayfa, piyasalar, sektörler),
+ * sonra son bilinen dolar hacmi (`volume × price`, quotes_cache) en büyük
+ * hisseler. Hacim para biriminden bağımsız (ABD kotasyonu) ve okurun
+ * baktığı hisselerin iyi bir vekili; piyasa değeri yabancı ADS'lerde
+ * yerel para birimiyle saklandığı için sıralamaya uygun değil.
+ */
+export function pickWarmSymbols(rows: readonly WarmCandidate[], limit = WARM_LIMIT): string[] {
+  const dollars = (row: WarmCandidate) =>
+    row.volume !== null && row.cachedPrice !== null && Number.isFinite(row.volume * row.cachedPrice) ? row.volume * row.cachedPrice : -1;
+  return [...rows]
+    .sort((a, b) => Number(Boolean(b.isIndexProxy)) - Number(Boolean(a.isIndexProxy)) || dollars(b) - dollars(a) || a.symbol.localeCompare(b.symbol))
+    .slice(0, limit)
+    .map((row) => row.symbol);
+}
 
 /** İki ısıtma arası en az — kotasyon ömrünün (15 / 60 / 900 sn) biraz altı, çağrı kaymasına pay. */
 export const WARM_REGULAR_GAP_MS = 12_000;

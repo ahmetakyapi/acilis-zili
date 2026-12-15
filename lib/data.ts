@@ -8,6 +8,7 @@ import { canonicalPeriod, periodVariants, pickAnalysisRow } from "./analysis";
 import { db } from "./db";
 import { isDbUnavailable } from "./db-errors";
 import { memoShared } from "./shared-memo";
+import { pickWarmSymbols } from "./quote-warm";
 import { logoSrc } from "./logos";
 import { indexMemberOf } from "../db/seed/indices";
 import {
@@ -1261,12 +1262,11 @@ export async function getSymbolNames(
  * anın boş listesi beş dakika saklanmasın.
  */
 /**
- * Isıtma işinin evreni: sembol tablosunun tamamı (gerekçe lib/quote-warm.ts).
- * Tablo beş dakikalık önbellekte; yeni eklenen sembol en geç o kadar sonra
- * ısıtmaya girer.
+ * Isıtma işinin evreni: sembol tablosundan çekirdek (`pickWarmSymbols`,
+ * gerekçe lib/quote-warm.ts). Tablo beş dakikalık önbellekte.
  */
 export async function getWarmSymbols(): Promise<string[]> {
-  return (await symbolTable()).map((row) => row.symbol);
+  return pickWarmSymbols(await symbolTable());
 }
 
 export const SYMBOL_TABLE_TAG = "symbol-table";

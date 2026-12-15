@@ -194,9 +194,9 @@ async function safeText(res: Response): Promise<string> {
  * GEÇERSİZ SEMBOL BİR SAAT HATIRLANIR (15 Aralık 2026, fiyat ısıtma —
  * lib/quote-warm.ts). Alpaca tanımadığı tek sembol için bütün paketi 400
  * ile reddediyor; aşağıdaki döngü sembolü çıkarıp paketi yeniden soruyor.
- * Isıtma sembol tablosunun tamamını 15 saniyede bir sorunca bu ayıklama
- * her turda baştan yapılıyordu. Canlıda ilk iki buçuk dakikada dakikada
- * ~80 istek ölçüldü, beklenen ~48'di. Ayıklanan sembol artık bir saat
+ * Isıtma aynı evreni 15 saniyede bir sorunca bu ayıklama her turda baştan
+ * yapılırdı. (Canlıda ölçülen dakikada ~80 isteğin asıl sebebi bu değil,
+ * evrenin boyutuydu: lib/quote-warm.ts → `WARM_LIMIT`.) Ayıklanan sembol artık bir saat
  * pakete konmuyor; yeni listelenen bir hisse en geç bir saat sonra
  * yeniden denenir. Süreç belleğinde (symbol-memo.ts ile aynı gerekçe).
  */

@@ -7,6 +7,7 @@ import {
   WARM_REGULAR_GAP_MS,
   candleCutoff,
   dbQuotePack,
+  pickWarmSymbols,
   warmDue,
   type CachedQuoteRow,
 } from "../lib/quote-warm";
@@ -81,4 +82,17 @@ test("bellek kapsama sorusu istek atmaz, taze ve uçuştakini sayar", async () =
   assert.equal(memo.covers(["A", "C"], 15_000, clock + 1_000), false);
   assert.equal(memo.covers(["A"], 15_000, clock + 15_000), false);
   assert.equal(calls, 1);
+});
+
+test("çekirdek evren: önce endeks fonları, sonra dolar hacmi; sınırı aşmaz", () => {
+  const rows = [
+    { symbol: "TINY", isIndexProxy: false, volume: 1_000, cachedPrice: 2 },
+    { symbol: "NVDA", isIndexProxy: false, volume: 200_000_000, cachedPrice: 180 },
+    { symbol: "SPY", isIndexProxy: true, volume: 1, cachedPrice: 1 },
+    { symbol: "NOQ", isIndexProxy: null, volume: null, cachedPrice: null },
+    { symbol: "MU", isIndexProxy: false, volume: 30_000_000, cachedPrice: 250 },
+  ];
+  assert.deepEqual(pickWarmSymbols(rows, 3), ["SPY", "NVDA", "MU"]);
+  assert.deepEqual(pickWarmSymbols(rows).at(-1), "NOQ");
+  assert.equal(pickWarmSymbols(Array.from({ length: 2100 }, (_, i) => ({ symbol: `S${i}`, isIndexProxy: false, volume: i, cachedPrice: 1 }))).length, 800);
 });
