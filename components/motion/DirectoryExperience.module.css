@@ -252,14 +252,23 @@
 [data-compact-lead] .compactTitle:not(:has(.compactDescription)) {
   grid-template-areas:"art title actions";
 }
+/* TELEFON KAPAĞI (15 Aralık; sahibinin sözü, Bilançolar ekran
+   görüntüsüyle: "bu header'ı da iyileştir"). 390'da minyatür 90 × 67 ve
+   iki satır boyunca soldaydı; Hafta/Ay anahtarı başlığın altında,
+   minyatürün yanında sıkışık bir ikinci kolonda duruyor, kart boşluklu
+   ve dengesiz okunuyordu (minyatürün altı boş). Artık minyatür 60 piksel
+   ve yalnız başlık satırında (başlığın simgesi gibi), anahtar kartın sol
+   kenarından başlayan kendi satırında — Piyasalar kapağıyla aynı dil:
+   başlık + paylaş üstte, denetim altta. */
 @container compact-heading (max-width: 559px) {
+  [data-compact-lead] .compactLead { --section-art-width:60px; }
   [data-compact-lead] .compactTitle:has(.compactDescription) {
     grid-template-areas:"art title actions" "desc desc desc";
   }
   .compactTitle:has(.compactDescription) h1 { align-self:center; }
   [data-compact-lead] .compactTitle:has([data-header-control]) {
-    grid-template-areas:"art title actions" "art control control";
-    row-gap:0;
+    grid-template-areas:"art title actions" "control control control";
+    row-gap:10px;
   }
   [data-compact-lead] .compactTitle:has([data-header-control]) .compactActions { display:contents; }
   .compactTitle [data-header-control] { grid-area:control; justify-self:start; }
