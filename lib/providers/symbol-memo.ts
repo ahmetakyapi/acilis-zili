@@ -168,6 +168,20 @@ export class SymbolMemo<V, F> {
     for (const [symbol, entry] of this.entries) if (now - entry.storedAt >= PRUNE_AGE_MS) this.entries.delete(symbol);
   }
 
+  /**
+   * Bütün semboller bellekte TAZE mi (ya da uçuşta mı) — istek atmadan.
+   * Kotasyon zinciri (lib/providers/index.ts → fetchQuotesCore) bellek
+   * soğukken önce veritabanına bakıyor; bu soru o kararı veriyor.
+   */
+  covers(symbols: readonly string[], ttlMs: number, at: number = Date.now()): boolean {
+    for (const symbol of new Set(symbols)) {
+      if (this.inflight.has(symbol)) continue;
+      const entry = this.entries.get(symbol);
+      if (!entry || at - entry.storedAt >= Math.min(ttlMs, entry.ttlMs)) return false;
+    }
+    return true;
+  }
+
   /** Testler için. */
   size(): number {
     return this.entries.size;

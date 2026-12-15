@@ -73,6 +73,14 @@ LINES=(
 	# dolduran büyük sağlayıcı yanıtları (100 KB üstü); Claude notları küçük
 	# ve yukarıdaki 31 günlük kuralla kalıyor.
 	"55 4 * * * /usr/bin/find $APP_ROOT/shared/fetch-cache -type f -size +100k -mtime +1 -delete"
+	# Fiyat ısıtma (15 Aralık 2026 — gerekçe lib/quote-warm.ts). Her dakika;
+	# betik ucu 14 saniye arayla dört kez çağırır, sıklığı seansa göre uç
+	# seçer. Sayfalar fiyatı bellekten/veritabanından okur, sağlayıcıya giden
+	# istek kullanıcı sayısından bağımsız.
+	"* * * * * /bin/bash $APP_ROOT/current/deploy/cron-fiyatlar.sh"
+	# Önbellek tablosu temizliği (15 Aralık 2026): 30 gündür tazelenmeyen
+	# grafik barı satırları. Yedekten (03:17) sonra, budamalarla aynı saatte.
+	"25 4 * * * /bin/bash $APP_ROOT/current/deploy/cron-temizlik.sh"
 )
 # EMEKLİ SATIRLAR — saati değişen iş eski satırıyla kalmasın. Ekleme
 # yalnız eksik satırı yazıyordu; pazartesi özeti pazara taşınınca (17 Ekim)

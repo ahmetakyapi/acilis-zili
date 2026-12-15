@@ -550,6 +550,11 @@ export async function getSnapshots(
 
 const snapshotMemo = new SymbolMemo<Quote, ProviderFail>();
 
+/** Anlık görüntüler bellekte taze mi — istek atmadan (gerekçe `SymbolMemo.covers`). */
+export function snapshotsWarm(symbols: string[], revalidate: number): boolean {
+  return snapshotMemo.covers(symbols.map(canonicalSymbol), revalidate * 1000);
+}
+
 /** Testler için: bellek önbellekleri ve bütçe sıfırlanır (süreç başına tek durum). */
 export function resetAlpacaMemoForTests(): void {
   snapshotMemo.clear();

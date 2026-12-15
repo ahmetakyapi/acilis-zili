@@ -1260,6 +1260,15 @@ export async function getSymbolNames(
  * sonucu yazmıyor — `loadHolidays` ile aynı gerekçe, veritabanının düştüğü
  * anın boş listesi beş dakika saklanmasın.
  */
+/**
+ * Isıtma işinin evreni: sembol tablosunun tamamı (gerekçe lib/quote-warm.ts).
+ * Tablo beş dakikalık önbellekte; yeni eklenen sembol en geç o kadar sonra
+ * ısıtmaya girer.
+ */
+export async function getWarmSymbols(): Promise<string[]> {
+  return (await symbolTable()).map((row) => row.symbol);
+}
+
 export const SYMBOL_TABLE_TAG = "symbol-table";
 const loadSymbolTable = unstable_cache(
   async function loadSymbolTable() {

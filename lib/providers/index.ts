@@ -30,6 +30,7 @@ import { logoSrc } from "@/lib/logos";
 import { currentProfileDate, positiveNumber } from "@/lib/market-cap";
 import { canonicalSymbol } from "@/lib/symbols";
 import { usableProfile } from "../profile-refresh";
+import { dbQuotePack } from "../quote-warm";
 
 export * as alpaca from "./alpaca";
 export * as finnhub from "./finnhub";
@@ -85,8 +86,9 @@ const QUOTE_WRITE_BATCH = 500;
  * aşağıda: 3,2 saniyelik yanıtın yarısı). `after()` iki derdi birden
  * çözüyor — yazma yanıtı bekletmiyor, süreç de onu bitirmeden kapanmıyor
  * (`next start` kapanırken bekleyen `after` işlerini tamamlıyor). Aynı
- * istekte `quotes_cache`i geri okuyan yok: tek okuyan `quotesFromCache`,
- * o da yalnız sağlayıcı düştüğünde, yani hiçbir şey yazılmamışken.
+ * istekte `quotes_cache`i geri okuyan yok: `quotesFromCache` yalnız
+ * sağlayıcı düştüğünde, yani hiçbir şey yazılmamışken; `quotesFromDbFresh`
+ * (15 Aralık) bellek soğukken, isteğin başında — yazmadan önce.
  * Paketler de artık paralel; birbirlerinin satırına dokunmuyorlar.
  */
 /**
@@ -122,7 +124,17 @@ const lastPersisted = new Map<string, number>();
 const QUOTE_PERSIST_MIN_MS = 30 * 60_000;
 const lastPersistedAt = new Map<string, number>();
 
-async function persistQuotes(quotes: Quote[], source: "alpaca" | "finnhub" = "alpaca"): Promise<void> {
+/**
+ * `force` (15 Aralık, ısıtma işi — gerekçe lib/quote-warm.ts): 30 dakikalık
+ * bekleme ve "değişmeyen satır" atlaması uygulanmaz, `updated_at` çekimin
+ * anı (`at`) olur. Veritabanı katmanı satırı bu damgayla "taze" sayıyor;
+ * kapalı piyasada işlem anı değişmese de damga her ısıtmada yenilenmeli.
+ */
+async function persistQuotes(
+  quotes: Quote[],
+  source: "alpaca" | "finnhub" = "alpaca",
+  opts: { force?: boolean; at?: Date } = {},
+): Promise<void> {
   if (quotes.length === 0) return;
 
   const nowMs = Date.now();
@@ -131,6 +143,7 @@ async function persistQuotes(quotes: Quote[], source: "alpaca" | "finnhub" = "al
     /* Damgasız kayıt daha önce tablonun boş kalmaması için yazılıyordu.
        Aynı fiyat piyasa değeri hesabına da girdiği için artık gün şart. */
     if (!stamp || stamp > nowMs || !positiveNumber(q.price)) return false;
+    if (opts.force) return true;
     const last = lastPersisted.get(q.symbol);
     if (last && stamp <= last) return false;
     // Yeni seansın ilk işlemi önceki seansın 30 dakikalık beklemesine takılmaz.
@@ -139,7 +152,7 @@ async function persistQuotes(quotes: Quote[], source: "alpaca" | "finnhub" = "al
   });
   if (fresh.length === 0) return;
 
-  const now = new Date();
+  const now = opts.at && opts.at.getTime() <= nowMs ? opts.at : new Date();
   const rows = fresh.map((q) => ({
     symbol: q.symbol,
     price: q.price,
@@ -181,8 +194,11 @@ async function persistQuotes(quotes: Quote[], source: "alpaca" | "finnhub" = "al
               source: sql`excluded.source`,
               updatedAt: sql`excluded.updated_at`,
             },
-            // Eşzamanlı isteklerin yavaş olanı daha yeni fiyatı geri alamaz.
-            setWhere: sql`${quotesCache.tradedAt} is null or ${quotesCache.tradedAt} < excluded.traded_at`,
+            /* Eşzamanlı isteklerin yavaş olanı daha yeni fiyatı geri alamaz.
+               EŞİT damga yazılır (15 Aralık): aynı işlem anı aynı veridir ve
+               ısıtma işinin yenilediği `updated_at` veritabanı katmanının
+               tazelik ölçüsü (lib/quote-warm.ts). */
+            setWhere: sql`${quotesCache.tradedAt} is null or ${quotesCache.tradedAt} <= excluded.traded_at`,
           }),
       ),
     );
@@ -261,6 +277,30 @@ async function quotesFromCache(
     return { quotes: result, oldest };
   } catch {
     return { quotes: {}, oldest: null };
+  }
+}
+
+/**
+ * Veritabanı katmanı — satırlar ısıtma işinin yazdığı yaşta tazeyse paket
+ * (kurallar `dbQuotePack`, lib/quote-warm.ts). Paket aynı tazelik
+ * kuralından (`packCurrent`) da geçer: önceki seansın satırı "taze" yazılmış
+ * olsa bile bugünün paketi sayılmaz. Hata ya da eksikte null.
+ */
+async function quotesFromDbFresh(
+  symbolList: string[],
+  status: MarketStatus,
+  ttl: number,
+): Promise<ProviderOk<Record<string, Quote>> | null> {
+  try {
+    const rows = await db.select().from(quotesCache).where(inArray(quotesCache.symbol, symbolList));
+    const pack = dbQuotePack(rows, symbolList, Date.now(), ttl * 1000);
+    if (!pack) return null;
+    const total = Object.keys(pack.quotes).length;
+    const source = pack.live === 0 ? "alpaca" : pack.live === total ? "alpaca-live" : "alpaca-mixed";
+    const result = ok(pack.quotes, source, { fetchedAt: pack.oldest });
+    return result.ok && packCurrent(result, status, ttl) ? result : null;
+  } catch {
+    return null;
   }
 }
 
@@ -510,12 +550,21 @@ async function fetchQuotes(
 async function fetchQuotesCore(
   symbolList: string[],
   status: MarketStatus,
-  opts: { fresh?: boolean } = {},
+  opts: { fresh?: boolean; warm?: boolean } = {},
 ): Promise<ProviderResult<Record<string, Quote>>> {
   if (symbolList.length === 0) return ok({}, "alpaca");
 
   const unique = [...new Set(symbolList)];
   const ttl = quoteTtlSeconds(status);
+
+  /* BELLEK SOĞUKSA ÖNCE VERİTABANI (15 Aralık — gerekçe lib/quote-warm.ts).
+     Isıtma işi sembol tablosunu dakikada bir yazıyor; deploy'dan sonraki
+     ilk dakikada bellek boşken sayfa sağlayıcıya değil buraya düşer.
+     Önbelleksiz istek (yazma katmanı, ısıtmanın kendisi) buradan geçmez. */
+  if (!opts.fresh && !alpaca.snapshotsWarm(unique, ttl)) {
+    const stored = await quotesFromDbFresh(unique, status, ttl);
+    if (stored) return stored;
+  }
 
   let primary = await alpaca.getSnapshots(unique, ttl, { fresh: opts.fresh, status });
 
@@ -553,13 +602,14 @@ async function fetchQuotesCore(
        sokuyordu. Önbelleksiz tekrardan sonra bile seansa ait olmayan bir
        paket artık kendini eski ilan ediyor ve künye onu öyle basıyor. */
     const guncel = packCurrent(primary, status, ttl);
+    const persistOpts = opts.warm ? { force: true, at: primary.fetchedAt } : {};
 
     /* MELEZ: güncel pakette fiyat gerçek zamanlıya çekiliyor (gerekçe ve
        ölçüm `overlayRealtime` üzerinde). Önbelleğe yazılan da bu hâl. */
     if (guncel) {
       const { quotes, live } = await overlayRealtime(primary, status, ttl, opts.fresh);
       if (live > 0) {
-        await persistLater(() => persistQuotes(Object.values(quotes)));
+        await persistLater(() => persistQuotes(Object.values(quotes), "alpaca", persistOpts));
         const source = live === Object.keys(quotes).length ? "alpaca-live" : "alpaca-mixed";
         return ok(quotes, source, { fetchedAt: newestTrade(quotes) ?? enYeni ?? undefined });
       }
@@ -572,7 +622,7 @@ async function fetchQuotesCore(
        oradaki yaşı sıfırlamak olurdu. */
     if (guncel) {
       const rows = Object.values(primary.data);
-      await persistLater(() => persistQuotes(rows));
+      await persistLater(() => persistQuotes(rows, "alpaca", persistOpts));
     }
 
     if (!enYeni) return guncel ? primary : { ...primary, stale: true };
@@ -733,6 +783,18 @@ export async function getLiveQuotes(
   status: MarketStatus,
 ): Promise<ProviderResult<Record<string, Quote>>> {
   return fetchQuotes([...new Set(symbolList)], status, { fresh: true });
+}
+
+/**
+ * ISITMA — zamanlanmış işin tek girişi (`/api/cron/fiyatlar`; gerekçe
+ * lib/quote-warm.ts). Önbelleksiz sorar, belleği doldurur ve güncel paketi
+ * bekleme süresine takılmadan, çekim anıyla veritabanına yazar.
+ */
+export async function warmQuotes(
+  symbolList: string[],
+  status: MarketStatus,
+): Promise<ProviderResult<Record<string, Quote>>> {
+  return fetchQuotesCore([...new Set(symbolList)], status, { fresh: true, warm: true });
 }
 
 /**
