@@ -178,9 +178,15 @@
   .heroTopRow .phaseLink { align-self:start; }
 }
 .heroTopRow .heroSession { margin-bottom:0; }
+/* ZİLİN ENİ AÇIKÇA YAZILI (15 Aralık, iPhone Safari, 440 genişlik).
+   Yalnız boy ve `aspect-ratio` verildiğinde Safari `auto` sütunun enini
+   orandan değil içerikten (`width:100%` SVG → varsayılan 300 piksel)
+   alıyordu: zil sütunu ~290 piksele açılıp zil onun soluna yaslanıyor,
+   başlık ve çip ~70 piksellik sütunda kelime kelime kırılıyordu
+   ("Açılış / Ziline / Kalan", ekran görüntüsü). Chromium oranı kullandığı
+   için ölçüm betiğinde görünmüyordu. En, boyun formülü × 160/150. */
 .heroBell {
-  grid-area:bell; height:clamp(60px,18cqi,88px); aspect-ratio:160 / 150;
-
+  grid-area:bell; height:clamp(60px,18cqi,88px); width:clamp(64px,19.2cqi,93.87px); aspect-ratio:160 / 150;
 }
 /* ZİL BAŞLIĞIN SAĞINA ASILI (29 Ekim, sahibinin isteği: "üstten daha az
    boşluk, sol ve sağ aynı hizada"). Zil çipin satırında 104 piksel boyla
@@ -218,7 +224,7 @@
 }
 @container hero-copy (max-width:365px) {
   .heroTopRow { grid-template-areas:"status status" "title bell"; }
-  .heroTopRow .heroBell { height:clamp(52px,18cqi,64px); }
+  .heroTopRow .heroBell { height:clamp(52px,18cqi,64px); width:clamp(55.47px,19.2cqi,68.27px); }
   .heroTopRow .headline { font-size:clamp(20px,8.1cqi,28px); }
 }
 
