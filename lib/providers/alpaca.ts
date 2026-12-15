@@ -190,16 +190,42 @@ async function safeText(res: Response): Promise<string> {
  * never retried here (429 is retried once inside `alpacaFetch`, rate-limit.ts). The retry budget prevents malformed lists flooding
  * the provider. Known share-class aliases are normalized before this point.
  */
+/**
+ * GEÇERSİZ SEMBOL BİR SAAT HATIRLANIR (15 Aralık 2026, fiyat ısıtma —
+ * lib/quote-warm.ts). Alpaca tanımadığı tek sembol için bütün paketi 400
+ * ile reddediyor; aşağıdaki döngü sembolü çıkarıp paketi yeniden soruyor.
+ * Isıtma sembol tablosunun tamamını 15 saniyede bir sorunca bu ayıklama
+ * her turda baştan yapılıyordu. Canlıda ilk iki buçuk dakikada dakikada
+ * ~80 istek ölçüldü, beklenen ~48'di. Ayıklanan sembol artık bir saat
+ * pakete konmuyor; yeni listelenen bir hisse en geç bir saat sonra
+ * yeniden denenir. Süreç belleğinde (symbol-memo.ts ile aynı gerekçe).
+ */
+const INVALID_SYMBOL_TTL_MS = 60 * 60_000;
+const invalidSymbols = new Map<string, number>();
+
+function knownInvalid(symbol: string, now: number): boolean {
+  const until = invalidSymbols.get(symbol);
+  if (until === undefined) return false;
+  if (until > now) return true;
+  invalidSymbols.delete(symbol);
+  return false;
+}
+
 async function symbolBatchRequest<T>(
   path: string,
   params: Record<string, string>,
   opts: FetchOpts,
 ): Promise<{ result: ProviderResult<T>; symbols: string }> {
-  let symbols = params.symbols.split(",");
-  let result = await alpacaFetch<T>(path, params, opts);
+  const asked = params.symbols.split(",");
+  let symbols = asked.filter((symbol) => !knownInvalid(symbol, Date.now()));
+  if (!symbols.length) {
+    return { result: fail("alpaca", "empty", "Paketteki semboller geçersiz") as ProviderResult<T>, symbols: "" };
+  }
+  let result = await alpacaFetch<T>(path, symbols.length === asked.length ? params : { ...params, symbols: symbols.join(",") }, opts);
   for (let retry = 0; retry < 8 && !result.ok; retry++) {
     const invalid = /^Alpaca 400:.*invalid symbol: ([A-Za-z0-9./_-]+)/.exec(result.message)?.[1];
     if (!invalid || !symbols.includes(invalid)) break;
+    invalidSymbols.set(invalid, Date.now() + INVALID_SYMBOL_TTL_MS);
     symbols = symbols.filter(symbol => symbol !== invalid);
     if (!symbols.length) break;
     result = await alpacaFetch<T>(path, { ...params, symbols: symbols.join(",") }, opts);
@@ -562,6 +588,7 @@ export function resetAlpacaMemoForTests(): void {
   barsMemos.clear();
   changeMemos.clear();
   alpacaBudget.clear();
+  invalidSymbols.clear();
 }
 
 /**

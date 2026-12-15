@@ -85,6 +85,12 @@ test("a newly rejected identifier does not poison the remaining quote batch", as
     const result = await getSnapshots(["AAPL", "BAD-X", "AMZN"], 0);
     assert.ok(result.ok); assert.deepEqual(Object.keys(result.data), ["AAPL", "AMZN"]);
     assert.deepEqual(requests, ["AAPL,BAD-X,AMZN", "AAPL,AMZN"]);
+    // Ayıklanan sembol bir saat pakete girmez: ısıtma her turda ayıklamayı
+    // baştan yapıp fazladan istek atmasın (lib/providers/alpaca.ts).
+    requests.length = 0;
+    const again = await getSnapshots(["AAPL", "BAD-X", "AMZN"], 0, { fresh: true });
+    assert.ok(again.ok);
+    assert.deepEqual(requests, ["AAPL,AMZN"]);
   });
 });
 
