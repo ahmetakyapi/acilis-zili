@@ -599,43 +599,86 @@ a.extreme:active { transform:scale(.992); }
   .tileFoot { grid-template-columns:auto minmax(0,1fr); align-items:center; gap:10px; }
 }
 
-/* İki sütunu taşıyamayan ekranda aynı yerde geçiş. :has olmayan
-   tarayıcıda ikisi de açık kalır, JavaScript veya iki ayrı veri ağacı yok. */
-.picker { display:none; }
-@supports selector(:has(*)) {
-  @media (max-width:639px) {
-    .band { gap:10px; }
-    .bandHead { border-bottom:0; padding-bottom:0; }
-    .picker { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px; border:0; margin:0; padding:3px; border-radius:12px; background:var(--surface-sunken); }
-    .picker label { position:relative; }
-    .picker input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
-    .picker span { display:grid; place-items:center; min-height:44px; font-weight:600; font-size:14px; border-radius:10px; color:var(--text-body); }
-    .picker :checked + span { background:var(--premium-surface); color:var(--primary-ink); box-shadow:inset 0 0 0 1px var(--line); }
-    .picker :focus-visible + span { outline:2px solid var(--line-focus); }
-    .picker:has([value="sectors"]:checked) ~ .themesPart .partThemes,
-    .picker:has([value="themes"]:checked) ~ .partSectors { display:none; }
-    .partThemes { padding-top:0; border-top:0; }
-    .partHead h3 { display:none; }
-    .partHead { gap:8px; align-items:center; }
-    .partMeta { grid-column:1; grid-row:1; }
-    .partLink { grid-column:2; grid-row:1; }
-    .partHead .partLink { translate:none; }
-    .tile { padding:8px; gap:5px; }
-    .tile::before { display:none; }
-    .tileTop { gap:4px; }
-    .tileFoot { gap:5px; }
-    .tileLane { --bar-h:5px; }
-    .gaugeCell .gaugeRow { gap:4px; }
-    .gaugeCell .gauge { width:62px; }
+/* İki uç sektörün künyesi yalnız telefonda (MarketTexture.tsx →
+   `sectorPicks`); 640+ on bir karonun tamamı görünür. */
+.tiles > .pickLabel { display:none; }
+
+/* ==========================================================================
+   TELEFON: ALT ALTA, KOMPAKT (15 Aralık; sahibinin sözü: "sektörler ve
+   temalar ayrı tablar olmasın, alt alta gözüksün ama çok daha kompakt
+   olsun; sektörlerde en çok düşen 2 ve en çok çıkan 2 yazsın, ikisi de
+   daha görsel olsun"). Önceki düzen: radyo sekmesi, altında 3 × 4 sektör
+   karosu YA DA iki uç tema kartı + dört karo.
+   · Sektörler: ölçer + medyan + genişlik tek yatay satırda; altında iki
+     sütun — solda en çok yükselen iki, sağda en çok düşen iki fon. Karo
+     yön tonunda: simge + ad üstte, iri yüzde ve kalın şerit altta.
+   · Temalar: iki uç kart (logolar) yerinde; diğer temalar iki sütunda
+     yön tonlu ince karolar (ad + medyan aynı satırda), dördü açık,
+     kalanı katlamada. Akan çip denendi: satırlar düzensiz kırıldı.
+   ========================================================================== */
+@media (max-width:639px) {
+  .band { gap:14px; }
+  .bandHead { border-bottom:0; padding-bottom:0; }
+  .partHead { --head:17px; align-items:baseline; }
+  .partMeta { font-size:12px; }
+
+  .tiles { grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:auto; gap:6px 8px; }
+  .tiles > li:not(.gaugeCell):not(.pickLabel):not([data-pick]) { display:none; }
+  .gaugeCell { grid-column:1 / -1; grid-row:1; padding:8px 12px; margin-bottom:4px; }
+  .gaugeCell .gaugeRow { flex-direction:row; justify-content:flex-start; gap:14px; text-align:left; }
+  .gaugeCell .gauge { width:76px; height:auto; aspect-ratio:112 / 60; }
+  .gaugeCell .gauge path { stroke-width:7.5; }
+  .gaugeCell .gauge b { font-size:19px; }
+  .gaugeCell .gaugeCopy { justify-items:start; gap:3px; }
+  .gaugeCell .gaugeMedian { display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 8px; }
+  .gaugeCell .gaugeMedian b { font-size:20px; }
+  .gaugeCell .breadth { display:block; font-size:13px; }
+
+  .tiles > .pickLabel { display:flex; align-items:center; gap:4px; grid-row:2; min-width:0; font-size:12px; font-weight:700; letter-spacing:.01em; line-height:1.3; }
+  .pickLabel[data-side="up"] { grid-column:1; color:var(--up); }
+  .pickLabel[data-side="down"] { grid-column:2; color:var(--down); }
+  .tiles > li[data-pick="up1"] { grid-column:1; grid-row:3; }
+  .tiles > li[data-pick="up2"] { grid-column:1; grid-row:4; }
+  .tiles > li[data-pick="down1"] { grid-column:2; grid-row:3; }
+  .tiles > li[data-pick="down2"] { grid-column:2; grid-row:4; }
+
+  .tile { gap:8px; padding:10px 11px 11px; border-radius:12px; }
+  .tile::before { display:none; }
+  .tileTop { flex-direction:row; align-items:center; gap:6px; }
+  .tileIcon { width:auto; height:auto; }
+  .tileIcon svg { width:16px; height:16px; }
+  .tileName { font-size:13px; line-height:1.2; text-wrap:pretty; }
+  .tileFoot { gap:6px; }
+  .tilePct { font-size:20px; }
+  .tileLane { --bar-h:8px; --lane-h:5px; }
+
+  .partThemes { padding-top:14px; border-top:1px solid var(--line-soft); }
+  .others { gap:6px; margin-top:2px; }
+  .otherGrid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+  .otherGrid > li { display:flex; min-width:0; }
+  .otherTile {
+    --tone:var(--flat);
+    flex:1; flex-direction:row; align-items:center; justify-content:space-between; gap:6px;
+    min-height:40px; height:auto; padding:7px 10px; border-radius:10px;
+    background:color-mix(in oklab, var(--tone) 9%, var(--surface-sunken));
   }
-  @media (max-width:379px) {
-    .tiles { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
-    .tileIcon { display:none; }
-    .tileName { text-wrap:pretty; }
-    .gaugeCell .gauge { width:55px; }
-    .gaugeCell .gaugeMedian { display:flex; flex-wrap:wrap; justify-content:center; gap:2px 5px; }
-  }
+  .otherTile[data-tone="up"] { --tone:var(--up); }
+  .otherTile[data-tone="down"] { --tone:var(--down); }
+  .otherName { font-size:13px; text-wrap:pretty; }
+  .otherPct { font-size:13px; }
 }
+@media (max-width:379px) {
+  .tileIcon { display:none; }
+  .gaugeCell .gauge { width:64px; }
+  /* 320'de yarım karo 128 piksel: "Elektrikli Araçlar" yüzdenin yanında
+     harf harf kırılıyordu (WebKit, ölçüldü). Yüzde adın altına iner. */
+  .otherTile { flex-direction:column; align-items:flex-start; justify-content:center; gap:1px; }
+}
+/* ÖLÇÜM 15 ARALIK (gerçek sayfa + sahte sağlayıcı, reduced-motion,
+   Chromium ve WebKit): bant 390'da tek sekme 696 → iki bölüm birlikte
+   907–926; 360: 758 → 925; 440 koyu: 655 → 873; 320: 758 → 977.
+   1440: 550 (değişmedi, uç künyeleri gizli). Yatay taşma 0, banttan
+   taşan öğe 0, 32'den alçak bağlantı 0. */
 @media (min-width:1024px) and (max-width:1179px) {
   .tileTop:lang(en) { flex-direction:column; align-items:start; }
 }

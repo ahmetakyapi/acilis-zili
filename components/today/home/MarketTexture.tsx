@@ -209,6 +209,7 @@ export function SectorRibbonView({ entries, locale, t }: { entries: readonly Sec
           ) : null
         }
         locale={locale}
+        t={t}
       />
     </SectorFrame>
   );
@@ -259,21 +260,55 @@ export type SectorTile = { symbol: string; name: string; value: number | null; b
  * Son kapanıştaki fon (`bar: false`, `note`): çubuksuz, yıkamasız, yüzdesi
  * soluk ve künyeli — başka günün hareketi bugünün cetveline konmaz.
  */
-function SectorTiles({ tiles, gauge, locale }: { tiles: readonly SectorTile[]; gauge: React.ReactNode; locale: Locale }) {
+/* TELEFONDA İKİ UÇ (15 Aralık, sahibinin isteği: "sektörler ve temalar
+   ayrı sekme olmasın, alt alta görünsün ama çok daha kompakt olsun;
+   sektörlerde en çok düşen 2 ve en çok çıkan 2 yazsın"). On bir karo
+   telefonda 4 satır × 3 sütun tutuyordu ve temalar ayrı bir sekmedeydi.
+   Sunucu yine on bir karoyu basar (640+ ızgara değişmedi); telefonda
+   yalnız iki uç görünür: solda en çok yükselen iki, sağda en çok düşen
+   iki (en kötüsü üstte). Seçim yalnız bu seansın cetvelindeki fonlardan
+   (`bar`); son kapanıştaki fon uca girmez. Uçta yön tersse söz
+   "En Güçlü / En Zayıf"a döner: hepsi ekside bir günde "En Çok Yükselen"
+   altında kırmızı bir yüzde yalan olurdu. Tam liste "Sektör Tablosu"nda. */
+function sectorPicks(tiles: readonly SectorTile[]) {
+  const ranked = tiles.map((tile, index) => ({ tile, index })).filter(({ tile }) => tile.bar && tile.value !== null);
+  const pool = ranked.length > 0 ? ranked : tiles.map((tile, index) => ({ tile, index }));
+  const up = pool.slice(0, 2);
+  const down = pool.slice(Math.max(up.length, pool.length - 2)).reverse();
+  const slot = new Map<number, string>();
+  up.forEach(({ index }, i) => slot.set(index, `up${i + 1}`));
+  down.forEach(({ index }, i) => slot.set(index, `down${i + 1}`));
+  const rising = up.length > 0 && up.every(({ tile }) => (tile.value ?? 1) > 0);
+  const falling = down.length > 0 && down.every(({ tile }) => (tile.value ?? -1) < 0);
+  return { slot, rising, falling, hasDown: down.length > 0 };
+}
+
+function SectorTiles({ tiles, gauge, locale, t }: { tiles: readonly SectorTile[]; gauge: React.ReactNode; locale: Locale; t: Dictionary }) {
   const values = tiles.filter((tile) => tile.bar && tile.value !== null).map((tile) => Math.abs(tile.value!));
   const span = Math.max(SECTOR_SCALE_FLOOR, ...values);
+  const picks = sectorPicks(tiles);
   return (
     <ol className={styles.tiles} data-draw>
       <li className={styles.gaugeCell} aria-hidden={gauge ? undefined : true}>
         {gauge}
       </li>
+      <li className={styles.pickLabel} data-side="up" aria-hidden>
+        <ArrowUp weight="bold" size={12} />
+        {picks.rising ? t.today.sectorsTopUp : t.today.sectorsStrongest}
+      </li>
+      {picks.hasDown && (
+        <li className={styles.pickLabel} data-side="down" aria-hidden>
+          <ArrowDown weight="bold" size={12} />
+          {picks.falling ? t.today.sectorsTopDown : t.today.sectorsWeakest}
+        </li>
+      )}
       {tiles.map((tile, index) => {
         const ranked = tile.bar && tile.value !== null;
         const tone = tile.value === null ? "flat" : directionOf(tile.value);
         const Icon = SECTOR_ICONS[tile.symbol];
         const width = ranked && tile.value !== 0 ? Math.max(3, (Math.abs(tile.value!) / span) * 100) : 0;
         return (
-          <li key={tile.symbol}>
+          <li key={tile.symbol} data-pick={picks.slot.get(index)}>
             <Link
               href={`/hisse/${tile.symbol}`}
               prefetch={false}
@@ -456,6 +491,7 @@ export function SectorRibbonSkeleton({ locale, t }: { locale: Locale; t: Diction
         }))}
         gauge={null}
         locale={locale}
+        t={t}
       />
     </SectorFrame>
   );
@@ -691,6 +727,8 @@ function ThemeFrame({
 /* TELEFONDA AÇIK KALAN DİĞER TEMA (29 Kasım). Dört karo (iki satır)
    açık, kalanı yerinde açılan katlamada; tablet ve geniş ekranda hepsi
    açık (sektör kolonu `SectorFill` ile tema kolonunun boyuna uzuyor). */
+/* Telefonda karolar yön tonlu ve ince (15 Aralık, CSS → "TELEFON: ALT
+   ALTA, KOMPAKT"); altı denendi, bant 390'da 46 piksel uzadı. */
 const OTHER_THEMES_PHONE = 4;
 
 /**
@@ -714,7 +752,7 @@ function OtherThemes({ rows, locale, t }: { rows: readonly RankRow[]; locale: Lo
             const sign = row.value === null || !row.bar ? "flat" : directionOf(row.value);
             return (
               <li key={row.key} data-fold={index >= OTHER_THEMES_PHONE ? "" : undefined}>
-                <Link href={row.href} prefetch={false} className={styles.otherTile}>
+                <Link href={row.href} prefetch={false} className={styles.otherTile} data-tone={sign}>
                   <span className={styles.otherName}>{row.name}</span>
                   <b className={cn("numeral", styles.otherPct, row.bar && row.value !== null ? directionText(sign) : "text-muted")}>
                     {row.bar && row.value !== null ? formatPercent(row.value, locale) : NO_VALUE}

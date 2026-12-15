@@ -561,6 +561,13 @@ const tr = {
        sayısı, başlığın yanında bölünmüş bir çubukla. Künye, cümle değil. */
     sectorsBreadth: "{up} Yükselen · {down} Düşen",
     sectorsMedian: "Sektör Medyanı",
+    /* Telefonda sektörlerin iki ucu (MarketTexture → SectorTiles, 15 Aralık).
+       Uçta yön tersse (hepsi ekside bir günde "en çok yükselen" de düşüyor)
+       söz Güçlü/Zayıf'a döner. */
+    sectorsTopUp: "En Çok Yükselen",
+    sectorsTopDown: "En Çok Düşen",
+    sectorsStrongest: "En Güçlü",
+    sectorsWeakest: "En Zayıf",
     sectorsBreadthLabel: "On bir sektörün {up} tanesi yükseliyor, {down} tanesi düşüyor",
     themesHeading: "Temalar",
     strongestTheme: "En Güçlü Tema",

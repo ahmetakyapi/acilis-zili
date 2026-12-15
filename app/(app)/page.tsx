@@ -504,16 +504,11 @@ export default async function TodayPage() {
         <div className={textureStyles.bandHead}>
           <h2 id="sektor-ve-tema-baslik">{t.today.textureTitle}</h2>
         </div>
-        <fieldset className={textureStyles.picker} aria-labelledby="sektor-ve-tema-baslik">
-          <label>
-            <input type="radio" name="market-view" value="sectors" defaultChecked />
-            <span>{t.today.sectorsHeading}</span>
-          </label>
-          <label>
-            <input type="radio" name="market-view" value="themes" />
-            <span>{t.today.themesHeading}</span>
-          </label>
-        </fieldset>
+        {/* SEKME YOK (15 Aralık, sahibinin isteği: "ayrı tab olmasın, alt
+            alta gözüksün ama çok daha kompakt"). Telefonda sektörler ile
+            temalar bir radyo seçicisiyle aynı yerde değişiyordu; artık
+            alt alta, kompakt (MarketTexture.module.css → "TELEFON: ALT
+            ALTA, KOMPAKT"). */}
         <Suspense fallback={<SectorRibbonSkeleton locale={locale} t={t} />}>
           <SectorRibbon locale={locale} t={t} />
         </Suspense>
