@@ -35,7 +35,6 @@
 .tile.tile { transition-duration:180ms; }
 .tile.tile:active { scale:.992; }
 .tile.tile b { font-size:15px; font-weight:700; }
-.tile.tile b > span[class*="menuLive"] { font-size:13px; }
 .tile.tile > span[aria-hidden] { transition-duration:180ms; }
 .tile.tile > svg { transition-duration:180ms, 200ms; }
 @media (prefers-reduced-motion:reduce) { .tile.tile:active { scale:none; } }
@@ -122,7 +121,25 @@
   .tiles[data-filtered] .tile small { grid-column: 2; }
 }
 
-/* Mevcut ikon yuvası ve metin hattı sabit. Şeffaf kenarlar yana taşar. */
-.art { display:grid; place-items:center; width:34px; height:34px; }
-.art img { width:52px; max-width:none; height:auto; }
-@media(max-width:639px) { .art img { width:48px; } }
+/* MİNYATÜR KENDİ YUVASINDA (15 Aralık; sahibinin sözü, telefon ekran
+   görüntüsüyle: "hep kaymış bunlar"). Yuva 34 × 34 iken resim 52 (telefonda
+   48) piksel basılıp iki yana taşıyordu: 30 karonun 26'sında minyatür
+   başlığın ilk harfine 6–8 piksel biniyordu ("Teknik Analiz", "Hisse
+   Seçimi" — WebKit ve Chromium, her genişlikte ölçüldü). Artık yuvanın eni
+   resmin eni (48, telefonda 40), boyu resmin oranından; başlıkla arası
+   ızgaranın 10 piksellik aralığı. */
+.tile.tile > span.art[aria-hidden] { display:block; width:48px; height:auto; }
+.art img { display:block; width:100%; height:auto; }
+@media(max-width:639px) {
+  .tile.tile > span.art[aria-hidden] { width:38px; height:auto; }
+  .tile.tile { column-gap:8px; padding-right:10px; }
+  /* Ortak ölçü: küçük kart başlığı 14/700 (arayuz.md). 15'te 390'da yedi
+     başlık iki satıra kırılıyordu. */
+  .tile.tile b { font-size:14px; }
+}
+/* Bulmaca numarası başlığın altında kendi satırında, ana fontta: mono
+   künye (`--font-mono`, yeni kullanım açılmaz) "Bil"in yanında satırı
+   kırıyordu ("Hisseyi / Bil Bulmaca #53"). */
+.tile.tile b > span[class*="menuLive"] {
+  display:block; margin:2px 0 0; font-family:inherit; font-size:12px; font-weight:600; letter-spacing:0;
+}
