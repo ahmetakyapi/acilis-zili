@@ -1,6 +1,6 @@
 import { verdictTextClass, type VerdictKey } from "@/lib/analysis";
 import type { Dictionary, Locale } from "@/lib/i18n";
-import type { PlanPosition, PlanReading } from "@/lib/technical";
+import type { PlanReading } from "@/lib/technical";
 import { formatPercentPlain, formatPrice } from "@/lib/utils";
 import { openWatchText, openWhyText } from "./open-plan";
 
@@ -14,20 +14,6 @@ import { openWatchText, openWhyText } from "./open-plan";
  *  TUT mavi değil pirinç; gerekçe `verdictTextClass`, lib/analysis.ts). */
 export function changeToneClass(verdict: VerdictKey): string {
   return verdictTextClass(verdict);
-}
-
-/** Plan konumunun etiketi; uzaklık işaretsiz, yönü cümle söylüyor. */
-export function planPositionLabel(position: PlanPosition, locale: Locale, t: Dictionary): string {
-  switch (position.kind) {
-    case "inZone":
-      return t.technical.planInZone;
-    case "belowStop":
-      return t.technical.planBelowStop;
-    case "above":
-      return t.technical.planAbove.replace("{n}", formatPercentPlain(position.pct, locale, 1));
-    case "below":
-      return t.technical.planBelow.replace("{n}", formatPercentPlain(position.pct, locale, 1));
-  }
 }
 
 /**

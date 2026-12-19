@@ -99,8 +99,12 @@ export function GuideHint({
               {art ? (
                 /* 44 px yer korunur. 52 × 39 çizim yanlardaki 12 px
                    aralığın 4 px'ini kullanır. F/K, EPS, 1R gibi notasyon
-                   alta gelir, yalnız geometrik imler çizimle yer değiştirir. */
-                <span aria-hidden className="flex size-11 flex-col items-center justify-center gap-0.5">
+                   alta gelir, yalnız geometrik imler çizimle yer değiştirir.
+                   Kutu çizim kadar geniş (52) ve iki yandan −4 px payla
+                   44'lük yerde duruyor (19 Aralık 2026): görsel 44'lük
+                   kutudan 4'er piksel taşıyordu, ölçüm "taşma" sayıyordu;
+                   görünüm ve ızgara sütunu aynı. */
+                <span aria-hidden className="-mx-1 flex h-11 w-13 flex-col items-center justify-center gap-0.5">
                   <Image
                     src={`/art/${art}.webp`}
                     alt=""

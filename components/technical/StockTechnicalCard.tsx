@@ -10,14 +10,15 @@ import {
   editionClock,
   isTechnicalSymbol,
   nextEdition,
-  planPosition,
   slotLabel,
   stanceChangeLabel,
   technicalHref,
 } from "@/lib/technical";
 import { getTechnicalDetail } from "@/lib/technical-data";
 import { cn, formatEtDateCompact } from "@/lib/utils";
-import { changeToneClass, planPositionLabel } from "./card-text";
+import { planFacts } from "@/lib/technical-plan-status";
+import { changeToneClass } from "./card-text";
+import { PlanSituation, PlanStatusPill } from "./PlanState";
 import styles from "./StockTechnicalCard.module.css";
 import parts from "./TechnicalParts.module.css";
 
@@ -77,7 +78,13 @@ export async function StockTechnicalCard({
      Gerekçenin tamamı `nextEdition` üzerinde. */
   const next = nextEdition(new Date(), holidays);
   const price = quote.ok ? quote.data.price : row.snapshot.price;
-  const position = planPosition(price, row.entryLow, row.entryHigh, row.stop);
+  /* DURUM, CÜMLE VE ŞERİT (19 Aralık 2026, Mobil Tur 3; sahibinin sözü:
+     "durumunu hiç anlatmıyor"). Liste kartıyla aynı hesap (`planFacts`) ve
+     aynı bileşen: hisse sayfasında da plan bir cümleyle, stop–bölge–fiyat–
+     hedefi tek ölçekte gösteren şeritle ve risk/getiriyle okunur. Kartın
+     "özetler, anlatmaz" kuralı korunuyor: senaryo, gösterge ve geçmiş yine
+     analiz sayfasında. */
+  const facts = planFacts(verdict, price, row);
 
   return (
     <section className={styles.stockCard} data-verdict={verdict}>
@@ -108,12 +115,10 @@ export async function StockTechnicalCard({
         {change && (
           <span className={cn(parts.change, changeToneClass(verdict))}>{change}</span>
         )}
-        {position && (
-          <span className={parts.plan} data-kind={position.kind}>
-            {planPositionLabel(position, locale, t)}
-          </span>
-        )}
+        <PlanStatusPill kind={facts.kind} t={t} className={parts.planSlot} />
       </div>
+
+      <PlanSituation facts={facts} locale={locale} t={t} className={styles.stockCardSituation} />
 
       <p className={styles.stockCardHeadline} lang={copyLang}>
         {copy.headline}

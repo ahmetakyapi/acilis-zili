@@ -79,10 +79,12 @@
    güncel sayı (ui/RollingFigure'ün 24 Ekim kararı, "GÖRSEL RAKAMLAR DOM
    METNİ DEĞİL"); `textContent` "443" yerine "43" okuyor. */
 .digitOut::before { content:attr(data-c); }
-/* Tek canlı vurgu saniye: değişen tek grup o. */
-.group:last-child .digit { color:var(--primary); }
+/* Tek canlı vurgu saniye: değişen tek grup o. Seçici birimin adıyla
+   (19 Aralık 2026): kahramanda saniye yalnız son saatte basılıyor ve
+   `:last-child` saniyesiz sayaçta dakikayı maviye boyuyordu. */
+.group[data-unit="s"] .digit { color:var(--primary); }
 .suffix { font-size:max(12px,.19em); font-weight:600; letter-spacing:0; color:var(--text-muted); }
-.group:last-child .suffix { color:var(--primary-ink); }
+.group[data-unit="s"] .suffix { color:var(--primary-ink); }
 /* AÇILIŞTA KURULUR (8 Ekim). Sayaç sayfanın imzası ama yüklemede hiçbir
    şey yapmıyordu: başlık maskeden yükselirken rakamlar olduğu yerde
    duruyordu. Artık her basamak penceresinin içinde alttan gelip yaylı
@@ -106,7 +108,7 @@
 /* SON ON SANİYE — saniye rakamı her tikte bir kalp gibi atıyor: yaylı
    giriş, bir tık büyüyüp oturma. Sayaç "yaklaşıyor" demeye başlıyor.
    Gerekçe Countdown.tsx → "ZİL ANI". */
-.countdown[data-phase="final"] .group:last-child .digitIn { animation:digit-beat 520ms var(--ease-spring) both; }
+.countdown[data-phase="final"] .group[data-unit="s"] .digitIn { animation:digit-beat 520ms var(--ease-spring) both; }
 /* GİDEN RAKAM ATIŞA KENETLİ (25 Ekim). Yukarıdaki "tam yol, aynı eğri"
    kuralı son on saniyede bozuluyordu: gelen rakam 520 ms `--ease-spring`
    ile yolun %55'inde varıyor, giden ise 420 ms `--ease-spring-soft` ile
@@ -117,7 +119,7 @@
    Giden artık aynı süre, eğri ve anahtar karelerle yürüyor (eğri her
    anahtar kare aralığına ayrı uygulanıyor, yani %0–55 iki tarafta aynı
    ilerleme): aralık her karede ≥ +0,125em (gelen rakamın 1,1 büyümesi payın bir kısmını yiyor; aynı ölçüm). */
-.countdown[data-phase="final"] .group:last-child .digitOut { animation:digit-out-beat 520ms var(--ease-spring) both; }
+.countdown[data-phase="final"] .group[data-unit="s"] .digitOut { animation:digit-out-beat 520ms var(--ease-spring) both; }
 @keyframes digit-beat {
   from { transform:translateY(120%) scale(1); }
   55% { transform:translateY(0) scale(1.1); }
@@ -136,7 +138,7 @@
    yukarıda): faz dönerken rakamlar tek karede boyanıp sönmesin. */
 .countdown[data-phase="rang"] .digit { color:var(--brass-ink); }
 @media (prefers-reduced-motion:reduce) {
-  .digitIn, .digitBoot, .countdown[data-phase="final"] .group:last-child .digitIn { animation:none; }
+  .digitIn, .digitBoot, .countdown[data-phase="final"] .group[data-unit="s"] .digitIn { animation:none; }
   .digitOut { display:none; }
 }
 /* Kap sorgusu desteklemeyen tarayıcıda `cqi` küçük görünüme çözülür ve
@@ -162,7 +164,13 @@
   letter-spacing:-.065em;
   padding-block:6px 9px;
 }
-.countdown[data-expanded][data-days="true"] { font-size:clamp(32px,13.6cqi,76px); }
+/* PUNTO GRUP SAYISINDAN (19 Aralık 2026). Eskiden `data-days`: gün varsa
+   dört grup. Kahramanın saniyesi yalnız son saatte (countdown-units.ts),
+   yani gün varken üç grup, gün yokken iki: punto grup sayısına bağlı.
+   Dört grup (gömülü sayaç) eski ölçüsünde; iki grupta rakam bir kademe
+   büyüyor ama tavan 96 — başlığın üstüne çıkmasın. */
+.countdown[data-expanded][data-groups="4"] { font-size:clamp(32px,13.6cqi,76px); }
+.countdown[data-expanded][data-groups="2"] { font-size:clamp(44px,20cqi,96px); }
 .countdown[data-expanded] .group { position:relative; flex-direction:column; align-items:center; gap:5px; }
 .countdown[data-expanded] .group + .group::before {
   content:"";

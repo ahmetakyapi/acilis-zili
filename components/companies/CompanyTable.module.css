@@ -52,10 +52,71 @@
    yerinde). 10 Kasım gece, son tur: telefonda tablo kompakt liste
    (BoardTable.module.css → "TELEFON: KOMPAKT LİSTE"); hücrenin yeri
    ızgaradan, kopya ve kaydırma kalktı. Hacim üstteyse iri yazılır. ---- */
+.phoneHead, .phoneDate { display:none; }
+/* ---- TELEFON LİSTESİ (<640; 19 Aralık 2026, mobil tur 3; sahibinin sözü:
+   "hissenin fiyatı, değeri falan da yazmalı… bu halleri çok zayıf
+   tabloların"; karar kaydı page.tsx → "TELEFON LİSTESİ").
+   Satır dört sütunlu ızgara, iki kat:
+     [sıra] [logo · sembol / ad] [fiyat / piyasa değeri] [gün / hafta]
+   Sayı sütunlarının genişliği SABİT (`--c-val`, `--c-move`): her satır
+   kendi ızgarası, sütun içerikten alınsaydı satırdan satıra kayardı. En
+   geniş beklenen metne göre ölçüldü (Schibsted 15/600: "7.000,00" 61,
+   "+%12,34" 59; 14/500 "845 Mr $" 57). Ortak parçanın kompakt liste
+   kuralları (BoardTable.module.css → "TELEFON") `data-slot`a bağlı; bu
+   tablonun hücreleri yuva taşımaz, yerleşim burada ve ortak kurallardan
+   özgül (`.panel .table > tbody > tr …`, 0,2,2+). Masaüstü kuralları
+   değişmedi. Sıralanan ölçü 600 + güçlü mürekkep, ötekiler 500: satırda
+   sembolden (700) sonra tek yarı kalın öğe. ---- */
 @media(max-width:639px) {
   .phoneQuiet { display:none; }
-  .table [data-slot="a"].volume { color:var(--text-strong); font-size:16px; font-weight:600; }
-  .table [data-slot="b"].volume { color:var(--text-body); font-size:14px; font-weight:500; }
+  .panel { --c-rank:22px; --c-val:62px; --c-move:60px; --c-gap:12px; }
+  .panel .table > tbody > tr,
+  .phoneHead { display:grid; grid-template-columns:var(--c-rank) minmax(0,1fr) var(--c-val) var(--c-move); column-gap:var(--c-gap); padding:0 var(--edge-pad,16px) 0 6px; }
+  .panel .table > tbody > tr { grid-template-rows:auto auto; row-gap:2px; align-items:center; }
+  /* Sıra: logonun solunda, sessiz; iki katı kaplar. */
+  .panel .table > tbody > tr > .rankCell { display:block; grid-column:1; grid-row:1 / 3; align-self:center; width:auto; padding:0; color:var(--text-muted); font-size:13px; text-align:right; }
+  .panel .table > tbody > tr > th { grid-column:2; grid-row:1 / 3; }
+  .panel .table > tbody > tr > th > a { gap:10px; padding:9px 0 9px 4px; }
+  /* Sayı hücreleri: üst kat fiyat / gün, alt kat değer / hafta; sağa yaslı. */
+  .panel .table > tbody > tr > :is(.priceCell, .capCell, .changeCell, .weekCell) { display:block; width:auto; min-width:0; max-width:none; padding:0; text-align:right; background:none; }
+  .panel .table > tbody > tr > .priceCell { grid-column:3; grid-row:1; align-self:end; }
+  .panel .table > tbody > tr > .capCell { grid-column:3; grid-row:2; align-self:start; }
+  .panel .table > tbody > tr > .changeCell { grid-column:4; grid-row:1; align-self:end; }
+  .panel .table > tbody > tr > .weekCell { grid-column:4; grid-row:2; align-self:start; }
+  .panel .table > tbody > tr > .priceCell { color:var(--text-strong); font-size:15px; font-weight:500; line-height:20px; letter-spacing:-.01em; }
+  .panel .table > tbody > tr > .capCell { color:var(--text-body); font-size:14px; font-weight:500; line-height:18px; letter-spacing:0; }
+  /* Fiyatın gün künyesi telefonda günlük yüzdenin yerinde (`.phoneDate`). */
+  .panel .table > tbody > tr > .priceCell > small { display:none; }
+  /* Yüzdeler: çubuk yok (iki sütunlu satırda yer yok; büyüklüğü renk ve
+     sayı söyler), yalnız yön renginde sayı. */
+  .panel .table > tbody > tr > :is(.changeCell, .weekCell) > span { display:block; }
+  .panel .table > tbody > tr > :is(.changeCell, .weekCell) > span > span:first-child { display:none; }
+  .panel .table > tbody > tr > :is(.changeCell, .weekCell) > span > span:last-child { display:inline; min-width:0; padding:0; margin:0; background:none; letter-spacing:0; }
+  .panel .table > tbody > tr > .changeCell > span > span:last-child { font-size:15px; font-weight:500; line-height:20px; }
+  .panel .table > tbody > tr > .weekCell > span > span:last-child { font-size:14px; font-weight:500; line-height:18px; }
+  .panel .table > tbody > tr > .changeCell[data-prior] > span:not(.phoneDate) { display:none; }
+  .panel .table > tbody > tr > .changeCell > .phoneDate { display:inline; color:var(--text-muted); font-size:13px; line-height:20px; }
+  /* Sıralanan ölçü öne çıkar: 600 ve güçlü mürekkep (yön rengi korunur). */
+  .panel .table > tbody > tr > .priceCell[data-sorted],
+  .panel .table > tbody > tr > .capCell[data-sorted] { color:var(--text-strong); font-weight:600; }
+  .panel .table > tbody > tr > :is(.changeCell, .weekCell)[data-sorted] > span > span:last-child { font-weight:600; }
+  .panel .table > tbody > tr > .capCell:is([data-sorted]) { font-size:15px; line-height:20px; }
+  /* Sütun adları: satırın ızgarasıyla aynı hatta, iki kat. */
+  .phoneHead { align-items:end; padding-block:8px 6px; border-bottom:1px solid var(--line-soft); color:var(--text-muted); font-size:13px; line-height:16px; }
+  .phoneHead > span { text-align:right; }
+  .phoneHead > span:first-child { grid-column:3; }
+  .phoneHead > span:last-child { grid-column:4; }
+}
+@media(max-width:379px) {
+  /* 360: kanal 292; sayılar bir basamak küçülür, ad sütunu ~92 kalır. */
+  .panel { --c-rank:20px; --c-val:57px; --c-move:55px; --c-gap:8px; }
+  .panel .table { --logo:28px; }
+  .panel .table > tbody > tr > th > a { gap:8px; }
+  .panel .table > tbody > tr > .priceCell,
+  .panel .table > tbody > tr > .changeCell > span > span:last-child,
+  .panel .table > tbody > tr > .capCell:is([data-sorted]) { font-size:14px; }
+  .panel .table > tbody > tr > .capCell,
+  .panel .table > tbody > tr > .weekCell > span > span:last-child { font-size:13px; }
 }
 @media(min-width:640px) {
   .compareBar { display:none; }

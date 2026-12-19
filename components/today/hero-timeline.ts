@@ -172,3 +172,16 @@ export function railPosition(segments: RailSegment[], nightShare: number, second
   }
   return Math.min(1, x);
 }
+
+/**
+ * Telefonda şerit yalnız SEANS GÜNÜNDE (19 Aralık 2026, sahibinin sözü:
+ * "karşılama ekranı çok karmaşık… anlaşılabilir, rahat bir şekilde
+ * olmalı"). Hafta sonu ve tatilde şeridin sol beşte biri iki günü taralı
+ * bir kesite sıkıştırıyor ve "Cmt 04:00 … 04:00 TR" uçlarıyla okunmuyordu;
+ * o gün sorulan tek şey "ne zaman açılıyor", onu sayaç ve zil cümlesi
+ * söylüyor. Hafta içi gece (bekleme ≤ 30 saat) ve gece seansı şeridi tutar:
+ * sıradaki seans bugün ya da yarın sabah. Masaüstünde şerit her zaman var.
+ */
+export function railOnPhone(timeline: Pick<HeroTimeline, "nightKind">): boolean {
+  return timeline.nightKind !== "weekend" && timeline.nightKind !== "holiday";
+}

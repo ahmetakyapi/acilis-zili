@@ -16,8 +16,6 @@ export const stockVisualsTr = {
   medianTag: "Medyan {v}",
   /** Ekran okuyucu: kulvarın tamamı tek cümlede. */
   peerAria: "{metric} {v}; sektör medyanı {m}, {n} şirketle karşılaştırıldı, {pos}.",
-  peerNote:
-    "Kulvar aynı GICS sektöründeki {n} şirketin %5 ile %95 dilimi arası: koyu çentik sektör medyanı (üstünde değeriyle yazılı), çubuk medyandan şirketin değerine uzanır. Hisse Skor Kartı'yla aynı kaynak; sektör verisi olmayan ölçüde kulvar yok. Konum not değildir: yüksek ya da düşük olmak tek başına iyi ya da kötü demek değil.",
 
   /* ---- Analist Görüşleri Nasıl Değişti ---- */
   shiftDown: "Al tarafının payı {m} ayda {d} puan azaldı: %{a}\u00a0→\u00a0%{b}.",
@@ -94,8 +92,6 @@ export const stockVisualsEn: typeof stockVisualsTr = {
   peerBelow: "Below {p}% of Sector",
   medianTag: "Median {v}",
   peerAria: "{metric} {v}; sector median {m}, compared with {n} companies, {pos}.",
-  peerNote:
-    "The lane spans the 5th to 95th percentile of {n} companies in the same GICS sector: the dark notch is the sector median (its value written above) and the bar runs from it to the company's value. Same source as the Stock Scorecard; measures without sector data get no lane. Position is not a grade: being high or low is not good or bad on its own.",
 
   shiftDown: "The buy-side share fell {d} points in {m} months: {a}%\u00a0→\u00a0{b}%.",
   shiftUp: "The buy-side share rose {d} points in {m} months: {a}%\u00a0→\u00a0{b}%.",

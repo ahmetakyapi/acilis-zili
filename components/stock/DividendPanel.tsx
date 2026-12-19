@@ -6,7 +6,6 @@ import { getDictionary, type Locale } from "@/lib/i18n";
 import { todayEt } from "@/lib/market-hours";
 import {
   formatEtDateCompact,
-  formatEtDateLong,
   formatEtDateMedium,
   formatPercentPlain,
   formatPrice,
@@ -16,6 +15,7 @@ import {
 import styles from "@/components/calendar/Dividends.module.css";
 import { rateDigits } from "./rate-digits";
 import yr from "./DividendYears.module.css";
+import facts from "./DividendFacts.module.css";
 
 /**
  * Hisse sayfasının temettü paneli — sunucu bileşeni.
@@ -94,36 +94,53 @@ export async function DividendPanel({
   const yearRows = [...years.entries()].sort(([a], [b]) => b - a);
   const peak = Math.max(...yearRows.map(([, entry]) => entry.total), Number.EPSILON);
   const recent = [...past].reverse().slice(0, wide ? RECENT_ROWS_WIDE : RECENT_ROWS);
+  const lastPaid = past.reduce<(typeof past)[number] | null>((best, item) => (!best || item.exDate > best.exDate ? item : best), null);
   const freq = frequencyLabel(result.frequency, t);
 
   return (
     <Panel className={cn(styles.panel, wide && styles.panelWide)}>
       <PanelHeader title={x.panelTitle} meta={freq ?? undefined} />
         <>
-          {next && (
-            <div className={styles.nextStrip}>
-              <div>
-                <span className={styles.stripLabel}>{x.nextExDate}</span>
-                <strong>{formatEtDateLong(next.exDate, locale)}</strong>
-              </div>
-              {result.nextLastBuy && (
-                <div>
-                  <span className={styles.stripLabel}>{x.lastBuy}</span>
-                  <strong>{formatEtDateLong(result.nextLastBuy, locale)}</strong>
-                </div>
-              )}
-              <div>
-                <span className={styles.stripLabel}>{x.amount}</span>
-                <strong className="numeral">{money(next.rate)}</strong>
-              </div>
-              {next.payableDate && (
-                <div>
-                  <span className={styles.stripLabel}>{x.payableLong}</span>
-                  <strong className="numeral">{formatEtDateCompact(next.payableDate, locale)}</strong>
-                </div>
+          {/* ÜÇ SAYI ÖNCE (19 Aralık 2026, mobil turu 3; brif: "verim, son ödeme
+              ve sıradaki tarih"). Önce yalnız açıklanmış bir sonraki ödeme
+              varsa dört kutulu şerit basılıyordu; verim "Son Ödemeler"
+              başlığının yanında, son ödeme listenin içindeydi. Şimdi her
+              temettü ödeyen hissede aynı üç kutu: verim, son ödeme (tutar +
+              tarih), sıradaki (hak kesim günü + tutar; yoksa "Açıklanmadı").
+              Son alım günü sıradakinin altında, çünkü T+1'de asıl soru o. */}
+          <dl className={facts.facts}>
+            <div>
+              <dt>{t.stockHero.dividendYield}</dt>
+              <dd className="numeral">
+                {result.yieldPct !== null ? `~${formatPercentPlain(result.yieldPct, locale, 1)}` : <span className={facts.none}>–</span>}
+              </dd>
+            </div>
+            <div>
+              <dt>{t.stockHero.dividendLast}</dt>
+              {lastPaid ? (
+                <>
+                  <dd className="numeral">{money(lastPaid.rate)}</dd>
+                  <dd className={cn("numeral", facts.sub)}>{formatEtDateMedium(lastPaid.exDate, locale)}</dd>
+                </>
+              ) : (
+                <dd className={facts.none}>–</dd>
               )}
             </div>
-          )}
+            <div>
+              <dt>{t.stockHero.dividendNext}</dt>
+              {next ? (
+                <>
+                  <dd className="numeral">{formatEtDateMedium(next.exDate, locale)}</dd>
+                  <dd className={cn("numeral", facts.sub)}>
+                    {money(next.rate)}
+                    {result.nextLastBuy && <> · {x.lastBuy} {formatEtDateCompact(result.nextLastBuy, locale)}</>}
+                  </dd>
+                </>
+              ) : (
+                <dd className={facts.none}>{t.stockHero.dividendNextUnknown}</dd>
+              )}
+            </div>
+          </dl>
 
           {/* GÖVDE SARMALI — dar panelde `display:contents` (düzen eskisi
               gibi), `wide`da iki sütunluk ızgara. */}
@@ -161,11 +178,6 @@ export async function DividendPanel({
                   onların başlığında okunuyor. */}
               <div className={styles.recentHead}>
                 <h3>{x.recentPayments}</h3>
-                {result.yieldPct !== null && (
-                  <span className={styles.recentYield}>
-                    {x.yieldEstimate} <b className="numeral">~{formatPercentPlain(result.yieldPct, locale, 1)}</b>
-                  </span>
-                )}
               </div>
               <ul>
                 {recent.map((item) => (
@@ -180,11 +192,6 @@ export async function DividendPanel({
           )}
           </div>
 
-          {result.yieldPct !== null && recent.length === 0 && (
-            <p className={styles.yieldLine}>
-              {x.yieldEstimate} <b className="numeral">~{formatPercentPlain(result.yieldPct, locale, 1)}</b>
-            </p>
-          )}
         </>
       <div className={styles.notes}>
         <p>
@@ -198,13 +205,9 @@ export async function DividendPanel({
         {/* YÖNTEM KATLAMADA (30 Eylül, "daha kompakt"). T+1 kuralı ve getiri
             yöntemi iki uzun paragraftı; stopaj cümlesi (okuyucunun cebine
             dokunan tek bilgi) açıkta kalıyor, ikisi katlamada. */}
-        {(next || result.yieldPct !== null) && (
-          <details className={styles.how}>
-            <summary>{x.howTitle}</summary>
-            {next && <p>{x.t1Rule}</p>}
-            {result.yieldPct !== null && <p>{x.yieldMethod}</p>}
-          </details>
-        )}
+        {/* "NASIL OKUNUR" KALKTI (19 Aralık 2026, ORTAK kural). T+1 kuralının
+            özü sıradaki ödemenin "Son Alım" satırında; verim yöntemi kutunun
+            adında ("~" yaklaşık değer). */}
       </div>
       <DataStamp labels={t.data} source={x.dividendSource} at={result.fetchedAt} locale={locale} className={styles.stamp} />
     </Panel>

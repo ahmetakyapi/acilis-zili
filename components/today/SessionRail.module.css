@@ -188,3 +188,15 @@
 @container (width < 285px) {
   .rail[data-extended] .bellLabel:first-child { transform:translateX(-115%); }
 }
+
+/* TELEFONDA SADE ŞERİT (19 Aralık 2026, sahibinin sözü: "anlaşılmıyor").
+   390'da şeridin altında saat cetveli, olay çentikleri, "Cmt 04:00 · 04:00
+   TR" uçları ve şimdi ile zil arasındaki çerçeve vardı: okurun çözmesi
+   gereken beş işaret. Kalan üç şey: iki zilin adı ve saati (üstte), seans
+   bantları ve "şimdi" noktası. Hafta sonu ve tatilde şerit telefonda hiç
+   basılmıyor (hero-timeline.ts → `railOnPhone`). */
+@media (max-width:767px) {
+  .hour, .tick, .remaining { display:none; }
+  .lane { display:none; }
+  .axis { height:24px; }
+}

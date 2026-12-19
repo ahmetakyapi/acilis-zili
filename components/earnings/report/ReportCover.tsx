@@ -10,7 +10,8 @@ import { toggleSymbolFavoriteForm } from "@/app/actions/watchlist";
 import type { AnalysisIndexRow, SymbolMeta } from "@/lib/data";
 import type { Quote } from "@/lib/providers/types";
 import type { Dictionary, Locale } from "@/lib/i18n";
-import { analysisHref, type VerdictKey } from "@/lib/analysis";
+import { analysisHref, verdictLabel, type VerdictKey } from "@/lib/analysis";
+import { VerdictPill } from "@/components/ui/VerdictPill";
 import { analysisHeading } from "@/lib/seo-titles";
 import type { EarningsAnalysisRow } from "@/lib/schema";
 import {
@@ -29,8 +30,6 @@ import {
 import { FactRail } from "./FactRail";
 import { VerdictStrip } from "./VerdictStrip";
 import { PLATE_LABEL, type Upside } from "./shared";
-import { ExpectationLine } from "./ExpectationLine";
-import { expectationReading } from "@/lib/analysis-visuals";
 
 /**
  * KAPAK ETİKETİ: AD ÜSTTE, AYRINTI ALTTA (30 Eylül, sahibinin ekran
@@ -103,6 +102,7 @@ export function ReportCover({
   epsTtm,
   pegRatio,
   netMarginPct,
+  statusLine,
 }: {
   row: EarningsAnalysisRow;
   symbol: string;
@@ -133,6 +133,8 @@ export function ReportCover({
   epsTtm: number | null;
   pegRatio: number | null;
   netMarginPct: number | null;
+  /** Açılıştaki durum cümlesi — sayfada kodla kurulur (`reportStatusLine`). */
+  statusLine: string | null;
 }) {
   return (
     <>
@@ -197,7 +199,7 @@ export function ReportCover({
               piksel boşluk bırakıyordu; kart üç gevşek şeride bölünüyordu.
               Çipler bu raporun künyesi — şirket adının altında, ait oldukları
               yerde. Kart artık iki bant: solda kimlik + künye, sağda "şu an". */}
-          <div className="flex min-w-0 flex-col gap-3.5">
+          <div className={cn(styles.coverIdentityMain, "flex min-w-0 flex-col gap-3.5")}>
             {/* KİMLİĞİN TAMAMI HİSSE SAYFASINA GİDİYOR.
                 Bağlantı yalnızca sembol ÇİPİNDEYDİ: logo ve şirket adı —
                 blokta gözün ilk gittiği iki öğe — tıklanınca hiçbir şey
@@ -211,7 +213,7 @@ export function ReportCover({
                 silindi). */}
             <Link
               href={`/hisse/${symbol}`}
-              className="group flex min-w-0 items-start gap-3 sm:gap-4"
+              className={cn(styles.coverIdentityLink, "group flex min-w-0 items-start gap-3 sm:gap-4")}
               data-morph-stage
             >
               {/* Telefonda 44 piksel: 56'lık karo kimlik satırını görüş
@@ -256,12 +258,21 @@ export function ReportCover({
                       ikinci kez söylüyordu ve ölçü rayını 900 piksellik
                       ekranda sabit şeridin arkasına itiyordu. Bant gitti,
                       dönem kimliğin künyesi oldu. */}
-                  {/* Telefonda künye çubuğu dönemi hemen üstte yazıyor
-                      ("Adobe · 3Ç FY2026") ve çip ikinci bir satır açıp
-                      görüş şeridini aşağı itiyordu. */}
-                  <span className="rounded-md border border-line px-2 py-[3px] text-tiny font-semibold text-body max-sm:hidden">
+                  {/* Telefonda bir dönem gizliydi (künye çubuğu dönemi
+                      yazıyordu). 19 Aralık 2026'dan (Mobil Tur 3) beri
+                      telefon kırıntısı yalnız "Bilançolar › Şirket": dönem
+                      açılışta tek yerde, burada. Ağırlık 500 (künye). */}
+                  <span className="rounded-md border border-line px-2 py-[3px] text-tiny font-medium text-body">
                     {row.periodLabel}
                   </span>
+                  {/* GÖRÜŞ HAPI YALNIZ TELEFONDA (19 Aralık 2026, Mobil Tur
+                      3). Açılış artık kimlik → durum cümlesi → dört ölçü;
+                      skor halkası 390'da 739'dan 875'e, ilk ekranın altına
+                      indi (24 Eylül'deki "telefonda görüş önde" kararı).
+                      Görüş ilk ekranda bu hapla kalıyor; halka, gerekçe ve
+                      hedef hemen aşağıda. Geniş ekranda halka zaten ilk
+                      ekranda, hap tekrar olurdu. */}
+                  <VerdictPill verdict={verdict} label={verdictLabel(verdict, t)} score={row.score} size="xs" className="sm:hidden" />
                 </div>
                 {/* 12 → 13 piksel, 400 (19 Aralık, Mobil Tur): sektör künyesi
                     sayfanın en küçük okunan metniydi ve iki satıra sarıyordu;
@@ -421,6 +432,20 @@ export function ReportCover({
           )}
         </div>
 
+        {/* DURUM CÜMLESİ (19 Aralık 2026, Mobil Tur 3; sahibinin isteği:
+            "karşılama ekranı daha iyi olmalı", ortak brif: "durumu anlatan
+            veriden üretilmiş kısa cümle çıplak rakamdan iyidir"). Kimliğin
+            hemen altında çeyreğin ne olduğunu tek cümle söyler; sayıyı
+            değil yönü ve çelişkiyi ("…; ama hisse ilk tepkide geriledi").
+            28 Kasım'da kalkan tepe cümlesi aynı üç yüzdeyi üçüncü kez
+            yazıyordu; bu cümle sayı taşımaz, sayılar hemen altındaki
+            ölçülerde. Kodla kurulur (`lib/report-opening.ts`). */}
+        {statusLine && (
+          <p className={cn(styles.coverStatus, "max-w-[44em] text-read leading-snug text-strong [text-wrap:pretty]")} lang={locale}>
+            {statusLine}
+          </p>
+        )}
+
         {/* Tepedeki veri cümlesi ve mini çeyrek grafiği 28 Kasım'da (Tur 4)
             kalktı; gerekçe sayfa dosyasında ("TEPEDEKİ VERİ CÜMLESİ",
             "KAPAKTAKİ MİNİ ÇEYREK GRAFİĞİ"). */}
@@ -428,51 +453,39 @@ export function ReportCover({
         {/* İlk kapakta dönem büyük bir manşetti; kullanıcı geri bildirimiyle
             görsel ağırlık çeyreğin sonuçlarına geçti. Etiketler ve notlar
             doğrudan analiz kaydından gelir; şirkete özgü ölçü tanımları
-            (ürün geliri, düzeltilmiş kâr vb.) genelleştirilmez. */}
+            (ürün geliri, düzeltilmiş kâr vb.) genelleştirilmez.
+            DÖRT ÖLÇÜ (19 Aralık 2026, Mobil Tur 3): kayıtta dört ve üstü
+            ölçü varsa kapak dördünü 2×2 basar (geniş ekranda tek satır);
+            fazlası Rakamlar'da. Üç ölçüde ikisi: tek kalan kart ızgarada
+            delik açardı.
+            BEKLENTİ ÇİZGİSİ KALKTI (aynı gün). Değer ile beklenti arasındaki
+            kısa şerit ortak ölçeği olmayan, rayın ortasında asılı bir
+            çubuktu (ORCL HBK: 1,89 → 2,04, rayın orta üçte biri) ve altında
+            iki satırlık lejant taşıyordu. Aynı iki sayı künyede yazılı
+            ("Beklenti 1,89 $ · %7,9 Aştı"), yön künyenin renginde. */}
         {coverMetrics.length > 0 && (
           <div className={styles.coverResults} data-has-trend={false} data-has-metrics>
-            {coverMetrics.length > 0 && (
-              /* BEKLENTİ ÇİZGİSİ dördüncü satır (25 Ekim): künyede açık bir
-                 beklenti sayısı varsa değer ile beklenti ortak eksende
-                 (`ExpectationLine`). Satır ızgarası `subgrid`; dört satır
-                 yalnızca en az bir ölçüde çizgi varsa açılıyor. */
-              <dl
-                data-motion-stagger
-                className={styles.coverLeadFacts}
-                data-rows={coverMetrics.some((metric) => expectationReading(metric.value, metric.note)) ? 4 : 3}
-              >
-                {coverMetrics.map((metric) => (
+            <dl data-motion-stagger className={styles.coverLeadFacts} data-count={coverMetrics.length}>
+              {coverMetrics.map((metric) => {
+                const label = coverLabel(metric.label, locale);
+                return (
                   <div key={metric.label}>
-                    {(() => {
-                      const label = coverLabel(metric.label, locale);
-                      return (
-                        <dt>
-                          {tieFigures(label.main)}
-                          {label.sub && <small className={styles.coverLabelSub}>{tieFigures(label.sub)}</small>}
-                        </dt>
-                      );
-                    })()}
+                    <dt>
+                      {tieFigures(label.main)}
+                      {label.sub && <small className={styles.coverLabelSub}>{tieFigures(label.sub)}</small>}
+                    </dt>
                     <dd className="figure">{tieCurrency(metric.value)}</dd>
-                    {metric.note && (
+                    {metric.note ? (
                       <dd className={styles.coverMetricNote}>
                         <MetricNote note={metric.note} tone={metric.tone} locale={locale} />
                       </dd>
+                    ) : (
+                      <dd aria-hidden className={styles.coverMetricNote} />
                     )}
-                    {(() => {
-                      const reading = expectationReading(metric.value, metric.note);
-                      return reading ? (
-                        <dd className={styles.coverExpectation}>
-                          <ExpectationLine
-                            reading={reading}
-                            labels={{ expected: t.analysisVisuals.expected, actual: t.analysisVisuals.actual }}
-                          />
-                        </dd>
-                      ) : null;
-                    })()}
                   </div>
-                ))}
-              </dl>
-            )}
+                );
+              })}
+            </dl>
           </div>
         )}
 

@@ -70,7 +70,7 @@
 .segment[data-tone="down"] { background: var(--down); }
 .segment[data-tone="primary"] { background: var(--primary); }
 /* Opaklık değil karışım: azaltılmış harekette ortak kural opaklığı 1'e
-   eziyor (TechnicalPulse.module.css `.pulseSlice` notu; aynı tuzak). */
+   eziyor (eski TechnicalPulse.module.css (19 Aralık 2026’da silindi, git geçmişinde) `.pulseSlice` notu; aynı tuzak). */
 .segment[data-tone="flat"] { background: color-mix(in srgb, var(--text-muted) 55%, transparent); }
 
 .void {

@@ -1,6 +1,7 @@
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import { formatPercent, formatPrice } from "@/lib/utils";
+import { formatMoneyCompact, formatPercent, formatPrice } from "@/lib/utils";
+import { baseBars } from "./stock-lines";
 import { epsSurprise, formatEpsSurprise, type PastQuarter } from "./past-quarters";
 import styles from "./EpsTrack.module.css";
 
@@ -103,6 +104,14 @@ export function EpsTrack({
     ? pctSurprises.reduce((sum, item) => sum + item.value, 0) / pctSurprises.length
     : null;
   const latest = [...quarters].reverse().find((row) => row.epsActual !== null) ?? null;
+  const revenueValues = quarters.map((row) => row.revenueActual);
+  /* Gelir sırası çeyreklerin en az dörtte üçünde gelir varsa (tablo sütunuyla
+     aynı eşik, PastEarnings → `mostly`): yarısı boş bir sıra boş taban
+     çizgilerinden ibaret görünüyordu (sahte NVDA, 4 çeyreğin 2'si). */
+  const revenue =
+    revenueValues.filter((v) => v !== null && v > 0).length >= Math.max(2, Math.ceil(quarters.length * 0.75))
+      ? baseBars(revenueValues)
+      : null;
 
   return (
     <div className={styles.wrap}>
@@ -132,11 +141,10 @@ export function EpsTrack({
       </dl>
     </aside>
     <figure className={styles.track} aria-label={summary}>
-      {/* Lejant künyedir: iki işaretin adı, cümle değil. */}
-      <figcaption className={styles.legend}>
-        <span><i aria-hidden className={styles.legendEstimate} />{t.calendar.forecast}</span>
-        <span><i aria-hidden className={styles.legendActual} />{t.calendar.actual}</span>
-      </figcaption>
+      {/* LEJANT KALKTI (19 Aralık 2026, mobil turu 3; ORTAK kural: lejant
+          satırı yok, görsel kendini anlatır). Her sütunun üstünde gerçekleşen
+          EPS ve beklenti farkı yazılı; kesikli çerçeve beklentinin yeri,
+          değeri çerçevenin kendi etiketinde. */}
       {/* SIFIR ÇİZGİSİ yalnızca aralık sıfırı geçiyorsa (zarardan kâra ya
           da tersi). Her sütunun çizim alanı onu kendi içinde çiziyor;
           sütunlar arasında boşluk olmadığı için tek bir çizgi gibi okunuyor. */}
@@ -193,6 +201,40 @@ export function EpsTrack({
           );
         })}
       </ol>
+      {revenue && (
+        /* GELİR DE ÇEYREK ÇEYREK (19 Aralık 2026, brif: "çeyrek başına gelir
+           ve EPS, beklenti farkı; tabana oturan çubuklar"). Gelir yalnız
+           tablodaydı ve tablo katlıydı. EPS sütunlarıyla aynı ızgarada ince
+           bir sıra: tabandan değere çubuk (ölçek en büyük çeyrek,
+           `baseBars`), üstünde değer ve beklenti farkı. */
+        <div className={styles.revenue}>
+          <p className={styles.revenueLabel}>{t.stockHero.revenue}</p>
+          <ol className={styles.revenueColumns} style={{ gridTemplateColumns: `repeat(${quarters.length}, minmax(0, 1fr))` }}>
+            {quarters.map((row, i) => {
+              const h = revenue[i];
+              const gap =
+                row.revenueActual !== null && row.revenueEstimate !== null && row.revenueEstimate > 0
+                  ? ((row.revenueActual - row.revenueEstimate) / row.revenueEstimate) * 100
+                  : null;
+              return (
+                <li key={row.key}>
+                  {row.revenueActual !== null && (
+                    <span className={cn("numeral", styles.revenueValue)}>
+                      {formatMoneyCompact(row.revenueActual, locale, typeof currency === "string" ? currency : null)}
+                      {gap !== null && (
+                        <small data-tone={gap > 0 ? "up" : gap < 0 ? "down" : undefined}>{formatPercent(gap, locale, 1)}</small>
+                      )}
+                    </span>
+                  )}
+                  <span aria-hidden className={styles.revenuePlot}>
+                    {h !== null && h !== undefined && <i style={{ height: `${h}%` }} data-motion-draw="bar" />}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      )}
     </figure>
     </div>
   );

@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  expectationReading,
   expectedFromNote,
   parseMoneyFigure,
   reactionRatio,
@@ -41,30 +40,6 @@ test("beklenti yalnız açık sayıdan okunur", () => {
   assert.equal(expectedFromNote("Beklentinin %1 Üzerinde"), null);
   assert.equal(expectedFromNote(null), null);
 });
-
-test("beklenti karnesi: META gelir aştı, HBK kaldı", () => {
-  const revenue = expectationReading("64,60 Mr $", "Beklenti 63,4 Mr $ · %1,9 Aştı");
-  assert.ok(revenue);
-  assert.equal(revenue.outcome, "beat");
-  assert.ok(Math.abs(revenue.diffPct - 1.89) < 0.01);
-  assert.ok(revenue.actualAt > revenue.expectedAt);
-  assert.ok(revenue.expectedAt > 0 && revenue.actualAt < 1);
-
-  const eps = expectationReading("3,83 $", "Beklenti 5,46 $ · %29,9 Altında");
-  assert.ok(eps);
-  assert.equal(eps.outcome, "miss");
-  assert.ok(eps.actualAt < eps.expectedAt);
-});
-
-test("beklenti karnesi: uyumlu ve okunamayan", () => {
-  const same = expectationReading("12,87 Mr $", "Beklenti 12,87 Mr $ · Uyumlu ✓");
-  assert.equal(same?.outcome, "inline");
-  /* Eşit değerde eksen yine açılıyor, işaretler ortada. */
-  assert.ok(same && same.expectedAt > 0.3 && same.expectedAt < 0.7);
-  assert.equal(expectationReading("%20,1", "Beklenti 5,46 $"), null);
-  assert.equal(expectationReading("3,83 $", "▲ %80 Yıllık"), null);
-});
-
 
 test("madde başı yalnız kalıp varsa ayrılır", () => {
   assert.deepEqual(

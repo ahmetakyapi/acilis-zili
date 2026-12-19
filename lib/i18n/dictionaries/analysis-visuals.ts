@@ -1,6 +1,6 @@
 /**
  * `analysisVisuals` ad alanı — bilanço karnesinin görsel turu (25 Ekim):
- * tepe cümlesi, beklenti çizgisi, güçlü yön / risk kartı, okuma dizini,
+ * tepe cümlesi, güçlü yön / risk kartı, okuma dizini,
  * kaynak kartları ve analiz listesinin kart görünümü. Ayrı dosyada:
  * birleştirmede iki büyük sözlükte çakışma alanı küçük kalsın.
  *
@@ -9,8 +9,6 @@
  */
 
 export const analysisVisualsTr = {
-  expected: "Beklenti",
-  actual: "Gerçekleşen",
   balanceTitle: "Güçlü Yönler ve Riskler",
   balanceCount: "{strengths} Güçlü Yön · {risks} Risk",
   ceoTopics: "Çağrıda Öne Çıkanlar",
@@ -19,6 +17,15 @@ export const analysisVisualsTr = {
   pointsMore: "{n} Madde Daha",
   sourcesMore: "{n} Kaynak Daha",
   foldLess: "Daha Az Göster",
+  /* Mobil Tur 3 (19 Aralık 2026): açılıştaki durum cümlesi (kodla kurulur,
+     `lib/report-opening.ts` → `reportStatusLine`). Parçalar küçük harfle başlar; cümleyi
+     kuran işlev ilk harfi büyütür. */
+  opening: {
+    eps: { up: "kâr beklentiyi aştı", down: "kâr beklentinin altında kaldı", flat: "kâr beklentiye denk geldi" },
+    revenue: { fast: "gelir hızla büyüyor", up: "gelir büyüyor", flat: "gelir yatay seyrediyor", down: "gelir geriliyor" },
+    reaction: { up: "hisse ilk tepkide yükseldi", down: "hisse ilk tepkide geriledi", flat: "hisse ilk tepkide yatay kaldı" },
+    but: "ama",
+  },
   list: {
     view: "Görünüm",
     cards: "Kart",
@@ -34,8 +41,6 @@ export const analysisVisualsTr = {
 };
 
 export const analysisVisualsEn: typeof analysisVisualsTr = {
-  expected: "Estimate",
-  actual: "Actual",
   balanceTitle: "Strengths and Risks",
   balanceCount: "{strengths} Strengths · {risks} Risks",
   ceoTopics: "Highlighted on the Call",
@@ -43,6 +48,12 @@ export const analysisVisualsEn: typeof analysisVisualsTr = {
   pointsMore: "{n} More",
   sourcesMore: "{n} More Sources",
   foldLess: "Show Less",
+  opening: {
+    eps: { up: "earnings beat estimates", down: "earnings missed estimates", flat: "earnings matched estimates" },
+    revenue: { fast: "revenue is growing fast", up: "revenue is growing", flat: "revenue is flat", down: "revenue is shrinking" },
+    reaction: { up: "the stock rose on the first reaction", down: "the stock fell on the first reaction", flat: "the stock was flat on the first reaction" },
+    but: "but",
+  },
   list: {
     view: "View",
     cards: "Cards",

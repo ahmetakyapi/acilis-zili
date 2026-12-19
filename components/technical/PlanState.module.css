@@ -1,0 +1,44 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (400 gövde, 500 etiket).
+   Planın durumu: hap, cümle, tek ölçekli fiyat şeridi, risk/getiri.
+   Gerekçe PlanState.tsx başında (19 Aralık 2026, Mobil Tur 3). */
+
+/* ---- Durum hapı ----
+   Ton anlamdan (`planStatusTone`): planın lehine yükseliş yeşili, aleyhine
+   düşüş kırmızısı, uzaklık nötr mavi zemin, alım yok sönük. Var olan konum
+   rozetinin (`TechnicalParts.module.css` → `.plan`) renkleri. */
+.pill { display:inline-flex; align-items:center; flex:none; padding:3px 9px; border-radius:var(--radius-sm); font-size:var(--text-small); font-weight:500; line-height:1.35; white-space:nowrap; }
+.pill[data-tone="up"] { background:var(--up-wash); color:var(--up); }
+.pill[data-tone="down"] { background:var(--down-wash); color:var(--down); }
+.pill[data-tone="flat"] { background:var(--primary-wash); color:var(--text-strong); }
+.pill[data-tone="muted"] { background:var(--surface-sunken); color:var(--text-muted); }
+
+/* ---- Kartın plan bölümü ---- */
+.situation { display:grid; gap:14px; min-width:0; }
+.sentence { margin:0; font-size:var(--text-base); line-height:1.5; color:var(--text-body); text-wrap:pretty; }
+
+/* ŞERİT: kulvar 5 piksel (`--line-soft`), bölge 10 piksellik yeşil dilim,
+   çentikler 2 piksel, fiyat 12 piksellik mavi nokta (mavi = fiyatın
+   kendisi, sayfanın geri kalanıyla aynı). Etiketler doğrudan altta: kutu
+   yeri ve genişliği `placeLabels`ten, hepsi tek ızgara hücresinde üst üste
+   durur, kap en uzun etiket kadar boylanır (mutlak konum yok, kesilme yok). */
+.band { position:relative; min-width:0; padding-top:20px; }
+.axis { position:relative; height:16px; }
+.lane { position:absolute; inset-inline:0; top:50%; height:5px; translate:0 -50%; border-radius:999px; background:var(--line-soft); }
+.zone { position:absolute; top:50%; height:10px; margin-top:-5px; border-radius:999px; background:color-mix(in srgb, var(--up) 42%, transparent); }
+.tick { position:absolute; top:0; bottom:0; width:2px; translate:-50% 0; border-radius:999px; background:var(--line-strong); }
+.tick[data-kind="stop"], .tick[data-kind="support"][data-state="beyond"] { background:var(--down); }
+.tick[data-kind="target"], .tick[data-kind="resistance"][data-state="beyond"] { background:var(--up); }
+.price { position:absolute; top:50%; z-index:1; width:12px; height:12px; translate:-50% -50%; border-radius:50%; background:var(--primary); box-shadow:0 0 0 2px var(--surface); }
+.priceTag { position:absolute; bottom:calc(100% + 2px); translate:-50% 0; font-size:var(--text-tiny); font-weight:500; line-height:1.2; color:var(--primary-ink); white-space:nowrap; }
+
+.labels { display:grid; margin-top:8px; }
+.label { grid-area:1 / 1; display:grid; align-content:start; gap:1px; min-width:0; text-align:center; }
+.labelName { font-size:var(--text-tiny); font-weight:500; line-height:1.3; color:var(--text-muted); }
+.labelValue { font-size:var(--text-tiny); font-weight:400; line-height:1.3; color:var(--text-strong); overflow-wrap:anywhere; }
+.label[data-kind="stop"] .labelName { color:var(--down); }
+.label[data-kind="target"] .labelName, .label[data-kind="zone"] .labelName { color:var(--up); }
+
+/* ---- Risk / getiri: tek satır künye ---- */
+.ratio { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 8px; margin:0; font-size:var(--text-small); line-height:1.4; color:var(--text-muted); }
+.ratio b { font-size:var(--text-base); font-weight:500; color:var(--text-strong); }
+.ratioAnchor::before { content:"·"; margin-inline-end:8px; }

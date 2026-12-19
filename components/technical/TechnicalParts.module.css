@@ -20,23 +20,16 @@
 
 .change { display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border:1px solid currentColor; border-radius:var(--radius-sm); font-size:13px; font-weight:600; white-space:nowrap; }
 
-.quoteGrid > .plan { grid-area:plan; align-self:center; }
-
-/* Plan konumu: fiyatın alım planına göre yeri, tek kısa etiket. Ton
-   anlamdan: bölgede yükseliş, stop altında düşüş, dışında nötr. */
-.plan { display:inline-flex; align-self:flex-start; align-items:center; gap:6px; padding:3px 10px; border-radius:var(--radius-sm); font-size:13px; font-weight:600; letter-spacing:.01em; }
-
-/* Konum rozeti (25 Ekim): "Bölgenin %2,3 Üstünde" bir uzaklık; zemini
-   markanın yumuşak mavisi, yazısı mürekkep — doygun etkileşim mavisi sayı
-   metninde yok (rozet düğme gibi okunuyordu). Bölgede olmak alım bölgesinin
-   yeşilinde (bölge her ekranda aynı yeşil), stopun altı yön kırmızısında. */
-.plan[data-kind="inZone"] { background:var(--up-wash); color:var(--up); }
-
-.plan[data-kind="above"], .plan[data-kind="below"] { background:var(--primary-wash); color:var(--text-strong); }
-
-.plan[data-kind="belowStop"] { background:var(--down-wash); color:var(--down); }
-
-.quoteGrid > .plan { padding:3px 8px; font-size:13px; }
+/* Durum hapının YERİ (19 Aralık 2026, birleştirme incelemesi). Görünüm
+   tek kaynakta: `PlanState.module.css` → `.pill` (500, 3px 9px). Burada
+   eski konum rozetinin `.plan` kuralı da görünüm taşıyordu (600, 3px 10px);
+   iki modülün eşit özgüllükteki kuralları paket yükleme sırasına göre
+   kazanıyor, hap sayfadan sayfaya 500 ya da 600 çıkıyordu (600'de satırda
+   700'lük sembolle ikinci kalın öğe). Artık bu sınıf yalnız yerleşim. Eski
+   `.plan[data-kind]` tonları hiçbir tüketicide kalmadı, silindi: kapak ve
+   portföy de aynı hapı (`PlanStatusPill`) basıyor. */
+.planSlot { align-self:flex-start; }
+.quoteGrid > .planSlot { grid-area:plan; align-self:center; }
 
 .stancePill { display:inline-flex; align-items:center; padding:9px 22px; border-radius:999px; font-size:clamp(19px,1.7vw,22px); font-weight:600; letter-spacing:.07em; line-height:1.1; }
 

@@ -6,7 +6,8 @@ import { RollingFigure } from "@/components/ui/RollingFigure";
 import { VerdictPill } from "@/components/ui/VerdictPill";
 import { verdictLabel, verdictOf, type VerdictKey } from "@/lib/analysis";
 import type { Dictionary, Locale } from "@/lib/i18n";
-import { editionClock, planPosition, stanceChangeLabel } from "@/lib/technical";
+import { editionClock, stanceChangeLabel } from "@/lib/technical";
+import { planFacts } from "@/lib/technical-plan-status";
 import { pctChange } from "@/lib/period-returns";
 import { displayZone, zoneDateKey } from "@/lib/session-clock";
 import { shortCompanyName, technicalHeadingParts } from "@/lib/seo-titles";
@@ -16,7 +17,8 @@ import type { Bar } from "@/lib/providers/types";
 import { LevelScale } from "./LevelScale";
 import { openRangeOf } from "./OpenRange";
 import { PriceChart } from "./PriceChart";
-import { changeToneClass, planPositionLabel } from "./card-text";
+import { changeToneClass } from "./card-text";
+import { PlanStatusPill } from "./PlanState";
 import styles from "./TechnicalDetail.module.css";
 import parts from "./TechnicalParts.module.css";
 import cover from "./TechnicalCover.module.css";
@@ -130,7 +132,9 @@ export function TechnicalCover({
   const hasEnglish = row.copy.en !== null && row.copy.en !== undefined;
   const copy = locale === "en" ? (row.copy.en ?? row.copy.tr) : row.copy.tr;
   const copyLang = locale === "en" && !hasEnglish ? "tr" : locale;
-  const position = planPosition(price, row.entryLow, row.entryHigh, row.stop);
+  /* Durum etiketi Teknik Analiz listesi, kartlar ve atlasla AYNI hesaptan
+     (`planFacts`, 19 Aralık 2026): aynı hisse her yerde aynı adı taşır. */
+  const planKind = planFacts(verdict, price, row).kind;
   const openRange = openRangeOf(verdict, price, row);
   const levelProps = {
     entryLow: row.entryLow,
@@ -243,10 +247,8 @@ export function TechnicalCover({
             <Stamp at={snapshotAt} locale={locale} />
           </div>
         )}
-        {position && (
-          <span className={parts.plan} data-kind={position.kind}>
-            {planPositionLabel(position, locale, t)}
-          </span>
+        {planKind !== "noBuy" && planKind !== "noData" && (
+          <PlanStatusPill kind={planKind} t={t} className={parts.planSlot} />
         )}
       </div>
 

@@ -40,3 +40,12 @@
 @media (max-width: 1279px) { .skeleton { height: 745px; } }
 @media (max-width: 1023px) { .skeleton { height: 1060px; } }
 @media (max-width: 639px) { .skeleton { height: 1300px; } }
+
+/* İKİ AYRI PANELİN YEDEKLERİ (19 Aralık 2026, mobil turu 3; gerekçe
+   AskMovePanel.tsx → "İKİYE AYRILDI"). Ölçüler sahte NVDA/WMT'de gerçek
+   panelin boyu (Son 5 Seans 390'da 436–459, ≥768'de 345; Bu Hisseye Sor
+   390'da 486–522, 768'de 324–368, ≥1024 iki kolonda 368–431). */
+.weekSkeleton { width: 100%; height: 459px; border-radius: 22px; }
+.askSkeleton { width: 100%; height: 500px; border-radius: 22px; }
+@media (min-width: 768px) { .weekSkeleton { height: 345px; } .askSkeleton { height: 340px; } }
+@media (min-width: 1024px) { .askSkeleton { height: 400px; } }

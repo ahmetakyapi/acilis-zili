@@ -15,7 +15,6 @@ import { cn, formatCompact, formatPercentPlain, formatPrice, formatVolume, NO_VA
 import { sectorPeerValues } from "./peer-spreads";
 import { PeerStrip } from "./PeerStrip";
 import mx from "./metrics.module.css";
-import depth from "./depth.module.css";
 
 /** Kulvar alan ölçü: kartta yazan SAYI (biçimlenmeden önce) ve biçimleyicisi. */
 type PeerCell = { metric: PeerMetric; value: number | null; format: (v: number) => string };
@@ -446,12 +445,10 @@ export async function MetricsCard({
           Okunur"u ile aynı kalıp). Açık paragraf 1440'ta kartı 70 piksel
           uzatıyor ve aynı ızgara satırındaki Hareketli Ortalamalar'ın
           altında boşluk açıyordu (ölçüldü, 25 Ekim). */}
-      {sectorPeers && cells.some((c) => c.spread) && (
-        <details className={depth.how}>
-          <summary>{t.stockDepth.howRead}</summary>
-          <p>{t.stockVisuals.peerNote.replace("{n}", String(sectorPeers.companies))}</p>
-        </details>
-      )}
+      {/* KALKTI (19 Aralık 2026, mobil turu 3; ORTAK kural: "Nasıl Okunur"
+          kutusu yok). Kulvar kendi etiketleriyle okunuyor ("Medyan %20,3",
+          "Sektörün %95'inden Düşük"); yöntem notu ekran okuyucu adında
+          (`peerAria`). */}
       {/* Para birimi başlıktaki dolar fiyatından farklıysa sebebi yazılır —
           yoksa okuyucu iki sayıyı yan yana koyup birini yanlış sanıyor. */}
       {homeCurrency && (

@@ -9,6 +9,7 @@ import {
   type SentimentKey,
 } from "@/lib/sentiment";
 import { getSentiment } from "@/lib/sentiment-data";
+import { clampPulse, pulseReading, pulseTone, type PulseSide } from "@/lib/home-visuals";
 import { NO_VALUE } from "@/lib/utils";
 import styles from "./HomePulse.module.css";
 
@@ -34,12 +35,12 @@ import styles from "./HomePulse.module.css";
  *   1. OKUMA TEK HİZALI BLOK: yay solda (puan yayın içinde, panelin en büyük
  *      puntosu), sağında bandın adı ve tek cümlelik anlamı. Blok içerik
  *      genişliğinin tamamını kullanır; ölü alan yok.
- *   2. GÖSTERGELER KALIN ŞERİTLE: ad ve puan aynı satırda, altında panelin
- *      eninde değer çubuğu (`value-lane` / `value-bar`): 50 çentiğinden puana
- *      doğru açılır, korku sola kırmızı, iştah sağa yeşil (ölçeğin anlamı iki
- *      yönlü — gerekçe SentimentPulse → ScoreTrack). Nokta yok ("nokta nokta
- *      ne anlatıyor" — `.claude/rules/arayuz.md`). Açıklama çubuğun altında
- *      tam satır.
+ *   2. GÖSTERGELER ORTAK EKSENDE (19 Aralık 2026'da değişti): tek Korku —
+ *      İştah ekseni, her göstergede imin içinde puan, adın karşısında taraf.
+ *      14 Kasım'daki "50 çentiğinden açılan çubuk" kalktı; gerekçe aşağıda,
+ *      listenin üstündeki yorumda. Bu bir "nokta bulutu" değil: satır başına
+ *      tek im, sayıyı taşıyan, ekseni başlıkta adlandırılmış (sahibinin bu
+ *      turdaki önerisi: "Korku ◄──●──► İştah ekseni, noktanın yeri").
  * Ölçüm HomePulse.module.css başında.
  */
 export async function HomePulse({ locale, t }: { locale: Locale; t: Dictionary }) {
@@ -91,7 +92,8 @@ export function HomePulseView({
   }
   const overall = snapshot.overall;
   const rounded = overall !== null ? Math.round(overall) : null;
-  const band = overall !== null ? sentimentBand(overall) : null;
+  /* Bant da yazılan sayıdan: 54,6 yayda "55" yazıp "Nötr" demesin. */
+  const band = rounded !== null ? sentimentBand(rounded) : null;
   const bandNames: Record<BandKey, string> = {
     extremeFear: x.bandExtremeFear, fear: x.bandFear, neutral: x.bandNeutral, greed: x.bandGreed, extremeGreed: x.bandExtremeGreed,
   };
@@ -113,9 +115,11 @@ export function HomePulseView({
     rounded !== null && band
       ? x.gaugeAria.replace("{score}", String(rounded)).replace("{band}", bandNames[band.key])
       : x.pulseInsufficient;
+  const P = t.homeVisuals.pulse;
+  const sideNames: Record<PulseSide, string> = { fear: P.sideFear, neutral: P.sideNeutral, appetite: P.sideAppetite };
   return (
     /* Panel bir KAP: tablette (768–1279, tam genişlik) okuma solda,
-       göstergeler sağda iki sütun (HomePulse.module.css → "GENİŞ KAP"). */
+       göstergeler sağda (HomePulse.module.css → "GENİŞ KAP"). */
     <Panel className={styles.panel}>
       {header}
       <div className={styles.body}>
@@ -142,36 +146,73 @@ export function HomePulseView({
               {marker && <circle cx={marker.x} cy={marker.y} r={ARC.stroke / 2 + 3} className={`spark-dot ${styles.marker}`} />}
             </svg>
             <strong className="numeral" aria-hidden="true">{rounded ?? NO_VALUE}</strong>
+            {/* YAYIN UÇLARINDA 0 VE 100 (19 Aralık 2026, telefon turu 3).
+                Ölçek "0 Korku · 100 İştah" künyesiyle okunuyordu: sahibi
+                puanın neyin üzerinden olduğunu sordu. Uçlar artık sayının
+                kendisini taşıyor; künye satırı kalktı. */}
+            <span className={styles.arcEnds} aria-hidden="true">
+              <span>0</span>
+              <span>{SCORE_MAX}</span>
+            </span>
           </div>
           <div className={styles.verdict}>
             <b data-tone={band?.tone ?? "flat"}>{band ? bandNames[band.key] : x.pulseInsufficientShort}</b>
             {band && <p>{bandNotes[band.key]}</p>}
-            <small>{x.pulseScale}</small>
           </div>
         </div>
-        <ul className={styles.list} data-draw>
-          {snapshot.readings.map((reading, index) => {
-            const score = Math.min(SCORE_MAX, Math.max(0, reading.score));
-            const up = score >= SCORE_MAX / 2;
-            const span = Math.abs(score - SCORE_MAX / 2);
-            return (
-              <li key={reading.key} title={hints[reading.key]}>
-                <span className={styles.name}>{names[reading.key]}</span>
-                <b className="numeral" data-tone={up ? "up" : "down"}>{Math.round(reading.score)}</b>
-                <span className={`value-lane ${styles.lane}`} aria-hidden="true">
-                  <i
-                    className="value-bar bar-fill"
-                    data-tone={up ? "up" : "down"}
-                    data-end={up ? "end" : "start"}
-                    style={{ [up ? "left" : "right"]: "50%", width: `${Math.max(span, 1.5)}%`, "--i": index } as CSSProperties}
-                  />
-                  <i className="value-notch" data-quiet style={{ left: "50%" }} />
-                </span>
-                <small>{hints[reading.key]}</small>
-              </li>
-            );
-          })}
-        </ul>
+        {/* KORKU ◄ ● ► İŞTAH (19 Aralık 2026, telefon turu 3; sahibinin
+            sözü: "buradaki yazılar anlaşılabilir değil"). Eski satır ad +
+            renkli puan + 50'den açılan yarım çubuktu; üç soru cevapsızdı:
+            "VIX 100" puan mı VIX'in kendisi mi, renk neye göre (54 yeşil,
+            42 kırmızı), ortadan başlayan çubuk ne. Şimdi:
+            - Listenin tepesinde TEK eksen: solda Korku, sağda İştah, ortada
+              50. Lejant cümlesi yok; uçların adı ve yerleşim anlatıyor.
+            - Her göstergede aynı eksende yuvarlak im ve imin İÇİNDE puan:
+              sayı bir konumdur, VIX seviyesi değil (ham değer /piyasalar
+              ayrıntısında, kendi birimiyle).
+            - Adın karşısında tarafın adı ("İştah Tarafında"); renk tarafın
+              rengi ve kuralı yaydaki bantlarla aynı (lib/home-visuals.ts →
+              `pulseSide`; 45 altı korku, 55 ve üstü iştah, arası ortada).
+            - Kulvarın sol yarısı korku, sağ yarısı iştah tonunda.
+            Açıklama cümlesi görünmez (ekran okuyucu ve `title`). */}
+        <div className={styles.readings}>
+          <div className={styles.axis} aria-hidden="true">
+            <span data-tone="down">{P.axisFear}</span>
+            <span className={styles.axisMid}>{SCORE_MAX / 2}</span>
+            <span data-tone="up">{P.axisAppetite}</span>
+          </div>
+          <ul className={styles.list} data-draw>
+            {snapshot.readings.map((reading, index) => {
+              /* İmdeki sayı ile tarafın adı aynı yuvarlanmış puandan
+                 (`pulseReading`): 54,6 "55" yazıp "Ortada" demesin. */
+              const score = clampPulse(reading.score);
+              const { shown, side } = pulseReading(score);
+              const tone = pulseTone(side);
+              return (
+                <li key={reading.key} title={hints[reading.key]}>
+                  <span className={styles.sr}>
+                    {P.readingAria
+                      .replace("{name}", names[reading.key])
+                      .replace("{score}", String(shown))
+                      .replace("{side}", sideNames[side])}
+                  </span>
+                  <span className={styles.name} aria-hidden="true">{names[reading.key]}</span>
+                  <span className={styles.side} data-tone={tone} aria-hidden="true">{sideNames[side]}</span>
+                  <span
+                    className={styles.track}
+                    aria-hidden="true"
+                    style={{ "--s": score, "--i": index } as CSSProperties}
+                  >
+                    <i className={styles.knob} data-tone={tone}>
+                      <span className="numeral">{shown}</span>
+                    </i>
+                  </span>
+                  <small className={styles.sr}>{hints[reading.key]}</small>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       </div>
     </Panel>
   );

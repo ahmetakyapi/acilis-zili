@@ -8,7 +8,7 @@ import styles from "@/components/earnings/EarningsReport.module.css";
 import { formatGuidanceRange, guidanceEnds } from "@/lib/earnings-report";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import type { EarningsAnalysisRow } from "@/lib/schema";
-import { cn, formatMoneyCompact, formatPercentPlain, formatPrice } from "@/lib/utils";
+import { cn, formatMoneyCompact, formatPrice } from "@/lib/utils";
 
 type Highlight = NonNullable<EarningsAnalysisRow["highlights"]>[number];
 
@@ -121,13 +121,6 @@ export function ReportFigures({
                   }
                   legendRange={t.analysis.legendRange}
                   legendConsensus={t.analysis.legendConsensus}
-                  axisNote={t.analysis.guidanceAxis}
-                  howToRead={t.analysis.howToRead}
-                  /* Eksen ucu bir ORAN, fiyat değil: tek ondalık yeter ve
-                     işaret yazılmıyor (künye zaten "±" diyor). */
-                  formatPercent={(value) =>
-                    formatPercentPlain(value, locale, value < 10 ? 1 : 0)
-                  }
                   verdictLabels={{
                     above: t.analysis.guidanceAbove,
                     below: t.analysis.guidanceBelow,

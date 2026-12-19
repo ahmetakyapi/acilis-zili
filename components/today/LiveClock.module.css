@@ -74,3 +74,14 @@
 /* Tablette kadran duruyor (52): iki satırlık okuma onun boyunda kalsın diye
    birincil saat 28 punto (14 + 3 + 30 ≈ 47 piksel). */
 @media(min-width:768px) and (max-width:1023px) { .primary time { font-size:20px; } }
+
+/* TELEFONDA YALNIZ NY (19 Aralık 2026, karşılama sadeleşmesi — gerekçe
+   TodayExperience.module.css → "TELEFONDA TEK MESAJ"). 20 puntoluk TR saati
+   telefonun durum çubuğundaki saatin aynısıydı; kalan tek bilgi piyasanın
+   saati: tarih satırının sağında 13 punto "09:16 NY". İngilizcede aynı
+   kural öteki dilimi (TR) bırakır. */
+@media(max-width:767px) {
+  .primary > * { display:none; }
+  .readings { display:flex; align-items:baseline; gap:4px; }
+  .secondary time, .secondary > span { font-size:13px; font-weight:500; line-height:1.4; }
+}

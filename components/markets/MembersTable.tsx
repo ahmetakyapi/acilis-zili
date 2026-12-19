@@ -9,6 +9,7 @@ import type { Dictionary, Locale } from "@/lib/i18n";
 import { quoteBasis, type MarketStatus } from "@/lib/market-hours";
 import { DAY_LANE_SPAN, WEEK_LANE_SPAN, capShares, laneModeOf, laneOver, laneSpan, rangeShare } from "@/lib/market-scales";
 import type { Quote } from "@/lib/providers/types";
+import { phoneSortPills, SORT_PILL_LABEL } from "@/lib/company-list";
 import { sectorLabel } from "@/lib/sectors";
 import {
   cn,
@@ -17,7 +18,8 @@ import {
   formatPrice,
   NO_VALUE,
 } from "@/lib/utils";
-import { BoardSortHead, BoardSortMenu, CompanyCell, MoreBand, MoveFigure, RangeFigure, board, phoneSlots, rowStep } from "./BoardTable";
+import { LocaleLink as Link } from "@/components/layout/LocaleLink";
+import { BoardSortHead, CompanyCell, MoreBand, MoveFigure, RangeFigure, board, rowStep } from "./BoardTable";
 import {
   INDEX_TABS,
   PAGE_STEP,
@@ -49,6 +51,13 @@ function sortHref(
   const depth = limit > PAGE_STEP ? `&adet=${limit}` : "";
   /* 14 Kasım: sekme yolda (`/piyasalar/sp-500`), sorguda değil; kök `base`. */
   return `${base}?sirala=${key}&yon=${nextDir}${depth}`;
+}
+
+/** Yönü sabit sıralama adresi — telefonun hapları ("Artanlar" hep azalan
+    değişim, "Düşenler" hep artan); başlık bağlantısı gibi yön çevirmez. */
+function fixedHref(key: SortKey, dir: SortDir, limit: number, base: string) {
+  const depth = limit > PAGE_STEP ? `&adet=${limit}` : "";
+  return `${base}?sirala=${key}&yon=${dir}${depth}`;
 }
 
 /* SIRALAMA BAŞLIĞI ve KULVAR ortak parçada (10 Kasım, gece):
@@ -240,29 +249,27 @@ export function MembersTable({
 
   const fresh = sorted.filter((row) => !cards.skip.has(row.member.symbol));
 
-  /* TELEFONDA KOMPAKT LİSTE (10 Kasım gece, son tur; sahibinin sözü: "öyle
-     listeleri KAYDIRMADAN kullanalım, KOMPAKT olsun, YETERLİ bilgi
-     gözüksün"). Satırın sağında iki sayı: üstte okurun SIRALADIĞI ölçü,
-     altında ikincisi (`phoneSlots`, BoardTable.tsx). Ada ya da değişime
-     göre dizili listede günlük yüzde + fiyat; fiyat, piyasa değeri,
-     haftalık ya da katkıya göre diziliyse o ölçü üstte, günlük yüzde
-     altında — neye göre sıraladıysa onu görür. */
-  const lead: SortKey = sort === "ad" ? "degisim" : sort === "hafta" && !showWeek ? "degisim" : sort === "katki" && !showContribution ? "degisim" : sort;
-  const second: SortKey = lead === "degisim" ? "fiyat" : "degisim";
-  const slot = phoneSlots(lead, second);
-  const slotLabel: Record<SortKey, string> = {
-    degisim: t.companies.change,
-    fiyat: `${t.companies.price} ($)`,
-    hafta: t.companies.weekChange,
-    cap: t.market.marketCap,
-    katki: t.markets.contribution,
-    ad: t.companies.company,
-  };
-  const sortItems = (["degisim", "fiyat", ...(showWeek ? ["hafta"] : []), "cap", ...(showContribution ? ["katki"] : []), "ad"] as SortKey[]).map((key) => ({
-    key,
-    label: slotLabel[key].replace(" ($)", ""),
-    href: sortHref(key, sort, dir, limit, basePath),
-    active: sort === key,
+  /* TELEFONDA DÖRT DEĞER, GÖRÜNÜR SIRALAMA (19 Aralık 2026, mobil tur 3;
+     sahibinin sözü: "ne olduğu ne anlattığı hiç belli olmuyor. Alanı daha
+     iyi doldur, piyasa değerlerini de yaz, hatta günlük ve haftalık
+     değerleri de yazabilir; artanlar düşenler gibi de sıralatabiliriz").
+     Önce satırın sağında yalnız iki sayı vardı (sıralanan ölçü + ikincisi,
+     `phoneSlots`) ve günlük yüzdenin solunda 36 piksellik bir çubuk; hafta
+     ve piyasa değeri telefonda gizliydi, sıralama "Sırala: Değişim ▾"
+     menüsünün arkasındaydı. Şimdi satırda dört değer iki hizalı sütunda
+     (Fiyat / Piyasa Değeri · Gün / Hafta; düzen MembersTable.module.css →
+     "TELEFON: DÖRT DEĞER"), çubuk telefonda yok (36 piksellik kolda ±%1'lik
+     gün 3–6 piksellik kırıntıydı; büyüklüğü renk ve sayı söylüyor), sıralama
+     menü yerine dört görünür hap (`SortPills`). Haplar aynı `?sirala=`
+     adreslerini açar; masaüstünde başlık satırı aynı işi görür. */
+  /* Hapların kuralı, sırası ve etiketleri Şirketler diziniyle TEK
+     kaynaktan (`phoneSortPills`, lib/company-list.ts; 19 Aralık 2026
+     birleştirme incelemesi). */
+  const pills: SortPill[] = phoneSortPills(sort, dir, showWeek).map((pill) => ({
+    key: pill.id,
+    label: t.markets[SORT_PILL_LABEL[pill.id]],
+    href: fixedHref(pill.sort, pill.dir, limit, basePath),
+    active: pill.active,
   }));
   const shownShare = (sorted.length / ordered.length) * 100;
   /* KATLAMA HER GENİŞLİKTE (28 Kasım 2026; gerekçe index-shared.ts →
@@ -309,7 +316,14 @@ export function MembersTable({
            başlık "102 şirketin 60 tanesi" diyordu — ekranda 10 satır vardı.
            Katlıyken sayıyı katlama anahtarı ("50 Şirket Daha") söylüyor,
            açılınca dipteki devamı bandı ("102 şirketin 60 tanesi"). */
+        /* ENDEKS VE ÜYE SAYISI BAŞLIĞIN YANINDA (19 Aralık 2026, mobil tur
+           3; sahibinin sözü: "ne olduğu ne anlattığı hiç belli olmuyor"):
+           "Endeks Bileşenleri" tek başına hangi listenin açıldığını
+           söylemiyordu. */
         meta={[
+          t.markets.breadthScope
+            .replace("{name}", INDEX_TABS.find((entry) => entry.key === tab)?.label ?? "")
+            .replace("{n}", String(ordered.length)),
           sessionNote,
           hasMore && folded === 0
             ? t.companies.showing
@@ -355,15 +369,20 @@ export function MembersTable({
           ötesi katlı geliyor ve JS'siz anahtar açıyor (FoldToggle `phone`);
           640'tan itibaren katlama yok.
           28 Kasım 2026: her genişlikte ilk on (`FOLD_ROWS`, index-shared.ts). */}
-      {/* Telefonda başlık satırının yerinde sıralama şeridi (640+ yok). */}
-      <BoardSortMenu
-        items={sortItems}
-        dir={dir}
-        label={t.markets.phoneSort}
-        caption={lead === sort ? slotLabel[second] : `${slotLabel[lead]} · ${slotLabel[second]}`}
-        ascLabel={t.markets.phoneSortAsc}
-        descLabel={t.markets.phoneSortDesc}
-      />
+      {/* Telefonda başlık satırının yerinde: sıralama hapları ve satırın
+          iki değer sütununun adı (640+ yok; orada tablo başlığı var). */}
+      <SortPills items={pills} label={t.markets.sortPillsLabel} />
+      <div className={styles.phoneHead} aria-hidden>
+        <span>{t.companies.company}</span>
+        <span>
+          <span data-on={sort === "fiyat" || undefined}>{t.companies.price}</span>
+          <span data-on={sort === "cap" || undefined}>{t.market.marketCap}</span>
+        </span>
+        <span>
+          <span data-on={sort === "degisim" || undefined}>{t.markets.phoneDay}</span>
+          {showWeek && <span data-on={sort === "hafta" || undefined}>{t.markets.phoneWeek}</span>}
+        </span>
+      </div>
       <FoldToggle
         id="members-fold"
         narrow={false}
@@ -556,14 +575,14 @@ export function MembersTable({
                       üstünde 8 piksellik dolu çubuk (`ZeroBar`); gerekçe
                       yukarıda, "PANO SATIRI". */}
                   {showSector && <td className={cn(board.tag, styles.sector)}>{sectorLabel(row.member.sector, locale) ?? ""}</td>}
-                  <td className={styles.changeCell} data-sorted={sort === "degisim" || undefined} data-slot={slot("degisim")}>
+                  <td className={styles.changeCell} data-sorted={sort === "degisim" || undefined}>
                     <MoveFigure value={quote ? change : null} span={daySpan} locale={locale} />
                   </td>
-                  <td className={cn("numeral", board.price, styles.priceCell, !quote && board.none)} data-sorted={sort === "fiyat" || undefined} data-slot={slot("fiyat")}>
+                  <td className={cn("numeral", board.price, styles.priceCell, !quote && board.none)} data-sorted={sort === "fiyat" || undefined} data-empty={!quote || undefined}>
                     {quote ? formatPrice(quote.price, locale) : NO_VALUE}
                   </td>
                   {showWeek && (
-                    <td className={styles.weekCell} data-sorted={sort === "hafta" || undefined} data-slot={slot("hafta")}>
+                    <td className={styles.weekCell} data-sorted={sort === "hafta" || undefined}>
                       <MoveFigure value={row.week} weight="week" span={weekSpan} locale={locale} />
                     </td>
                   )}
@@ -576,9 +595,9 @@ export function MembersTable({
                       )}
                     </td>
                   )}
-                  <td className={styles.capCell} data-sorted={sort === "cap" || undefined} data-slot={slot("cap")}>
+                  <td className={styles.capCell} data-sorted={sort === "cap" || undefined}>
                     <span className={styles.cap} data-share={shareOf ? "" : undefined}>
-                      <span className={cn("numeral", board.strong, !row.marketCap && board.none)}>
+                      <span className={cn("numeral", board.strong, !row.marketCap && board.none)} data-empty={!row.marketCap || undefined}>
                         {row.marketCap ? formatMoneyCompact(row.marketCap, locale) : NO_VALUE}
                       </span>
                       {shareOf && (
@@ -591,7 +610,7 @@ export function MembersTable({
                     </span>
                   </td>
                   {showContribution && (
-                    <td className={cn("numeral", styles.contribution)} data-sorted={sort === "katki" || undefined} data-slot={slot("katki")}>
+                    <td className={cn("numeral", styles.contribution)} data-sorted={sort === "katki" || undefined}>
                       {row.contribution !== null
                         ? approxPoints(row.contribution, locale)
                         : NO_VALUE}
@@ -637,7 +656,7 @@ export function MembersTable({
           listenin GERÇEK ölçeği, `laneSpan`), haftalığın tanımı (5 işlem
           günü, takvim haftası değil) ve payın resmî ağırlık OLMADIĞI. Sütun
           yoksa cümlesi de yok; taşan çubuk yoksa kesik cümlesi de. */}
-      <p className={cn(board.note, lead !== "degisim" && lead !== "hafta" && board.phoneQuiet)}>
+      <p className={cn(board.note, styles.phoneHide)}>
         {(showWeek
           ? t.markets.laneScaleNote.replace("{week}", `±${formatPercentPlain(weekSpan, locale, 0)}`)
           : t.markets.laneScaleNote.replace(/,[^,]*\{week\}/, "")
@@ -647,9 +666,42 @@ export function MembersTable({
         {shareOf && ` ${t.markets.capShareNote}`}
       </p>
       {showContribution && (
-        <p className={board.note}>{t.markets.contributionHint}</p>
+        <p className={cn(board.note, styles.phoneHide)}>{t.markets.contributionHint}</p>
       )}
       {footer && <div className={styles.stamp}>{footer}</div>}
     </Panel>
+  );
+}
+
+type SortPill = { key: string; label: string; href: string; active: boolean };
+
+/**
+ * Telefonun sıralama hapları (19 Aralık 2026, mobil tur 3).
+ *
+ * Neden menü değil: "Sırala: Değişim ▾" listeyi neye göre dizebileceğini
+ * saklıyordu; sahibi "artanlar düşenler gibi sıralatabiliriz" dedi. Dört
+ * seçenek ızgarada her an görünür (390 ve 360'ta 2 × 2, 440+ tek sıra;
+ * "Piyasa Değeri" tek sırada 360'a sığmıyordu). Her hap gerçek bağlantı:
+ * JS'siz çalışır, klavyede Tab ile gezilir, Enter ile açılır; seçili olan
+ * `aria-current`. `data-sort-link`: `RowFlip` satır konumlarını basışta
+ * kaydeder, liste yeni sırasına kayar. 640+ hiç görünmez (başlık satırı var).
+ */
+function SortPills({ items, label }: { items: SortPill[]; label: string }) {
+  return (
+    <div className={styles.pills} role="group" aria-label={label} data-count={items.length}>
+      {items.map((item) => (
+        <Link
+          key={item.key}
+          href={item.href}
+          scroll={false}
+          prefetch={false}
+          className={styles.pill}
+          aria-current={item.active ? "true" : undefined}
+          data-sort-link
+        >
+          {item.label}
+        </Link>
+      ))}
+    </div>
   );
 }

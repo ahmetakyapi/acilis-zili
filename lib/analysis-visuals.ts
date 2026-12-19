@@ -58,46 +58,6 @@ export function expectedFromNote(note: string | null | undefined): { text: strin
   return value === null ? null : { text: match[1].trim(), value };
 }
 
-export type ExpectationReading = {
-  actual: number;
-  expected: number;
-  /** Gerçekleşenin beklentiden sapması, yüzde. */
-  diffPct: number;
-  outcome: "beat" | "miss" | "inline";
-  /** 0-1 arası konumlar — ortak eksende beklenti çentiği ve gerçekleşen nokta. */
-  expectedAt: number;
-  actualAt: number;
-};
-
-/** Yuvarlamanın altında kalan fark "uyumlu" sayılır (rutinin "Uyumlu ✓" künyesi). */
-const INLINE_PCT = 0.05;
-/** Eksen iki işaretin farkının bu katı kadar dışarı açılır — işaretler kenara yapışmasın. */
-const AXIS_PAD = 0.75;
-/** Fark çok küçükse eksen en az bu oran kadar (beklentinin yüzdesi) açılır. */
-const MIN_SPAN_RATIO = 0.01;
-
-/**
- * Bir öncü ölçünün beklenti karnesi. Değer ve beklenti AYNI kalıpta
- * okunamıyorsa ya da beklenti sıfır/eksiyse `null`: bölünecek bir taban
- * yok, çizgi yalan söylerdi.
- */
-export function expectationReading(
-  value: string | null | undefined,
-  note: string | null | undefined,
-): ExpectationReading | null {
-  const actual = parseMoneyFigure(value);
-  const expected = expectedFromNote(note);
-  if (actual === null || expected === null || expected.value <= 0) return null;
-  const diffPct = ((actual - expected.value) / expected.value) * 100;
-  const outcome = Math.abs(diffPct) < INLINE_PCT ? "inline" : diffPct > 0 ? "beat" : "miss";
-  const gap = Math.abs(actual - expected.value);
-  const span = Math.max(gap, Math.abs(expected.value) * MIN_SPAN_RATIO);
-  const lo = Math.min(actual, expected.value) - span * AXIS_PAD;
-  const hi = Math.max(actual, expected.value) + span * AXIS_PAD;
-  const at = (v: number) => (v - lo) / (hi - lo);
-  return { actual, expected: expected.value, diffPct, outcome, expectedAt: at(expected.value), actualAt: at(actual) };
-}
-
 /* ---------------------------------------------------------------------------
    Madde başlığı
 

@@ -4,6 +4,7 @@ import { PlayOnView } from "@/components/motion/PlayOnView";
 import { type Dictionary, type Locale } from "@/lib/i18n";
 import { cn, formatPercentPlain, formatPrice } from "@/lib/utils";
 import type { week52Band } from "./shared";
+import { bandDistance, week52Line } from "@/components/stock/stock-lines";
 
 type Band = NonNullable<ReturnType<typeof week52Band>>;
 
@@ -57,10 +58,12 @@ export function Week52Band({
 }) {
   /* Dipten ve zirveden uzaklık — yalnız eksen çizildiğinde (dolar cinsinden
      fiyat banda aitse); ADR'de fiyat ile uçlar farklı para biriminde. */
-  const distance =
-    band.onRail && price !== null && band.low > 0 && band.high > 0
-      ? { fromLow: ((price - band.low) / band.low) * 100, fromHigh: ((band.high - price) / band.high) * 100 }
-      : null;
+  const distance = band.onRail ? bandDistance(price, band.low, band.high) : null;
+  /* TEK CÜMLE (19 Aralık 2026, mobil turu 3; brif: "Tepeye %x uzakta").
+     Uçların altında iki ayrı uzaklık etiketi vardı ("Dibin %67 Üstünde" /
+     "Zirvenin %23 Altında"); göz iki köşeyi okuyup birleştiriyordu. Şimdi
+     şeridin altında tek cümle (`week52Line`), uçlarda yalnız değerler. */
+  const line = week52Line(distance, t.stockHero, locale);
   const drawn = band.onRail && price !== null && band.position !== null;
   return (
     <PlayOnView className={cn(styles.band52, className)}>
@@ -95,29 +98,14 @@ export function Week52Band({
           <div data-end="low">
             <dt className={distance ? "sr-only" : undefined}>{t.chart.periodLow}</dt>
             <dd className="numeral">{formatPrice(band.low, locale, { currency: band.para })}</dd>
-            {distance && (
-              <dd className={cn("numeral", styles.bandDistance)}>
-                {/* Yuvarlanınca %0 olan uzaklık "Dibin %0 Üstünde" diye değil
-                    adıyla yazılır (29 Kasım 2026; canlı AAPL "Zirvenin %0 Altında"). */}
-                {Math.round(distance.fromLow) === 0
-                  ? t.stock.bandAtLow
-                  : t.stock.bandFromLow.replace("{value}", formatPercentPlain(distance.fromLow, locale, 0))}
-              </dd>
-            )}
           </div>
           <div data-end="high">
             <dt className={distance ? "sr-only" : undefined}>{t.chart.periodHigh}</dt>
             <dd className="numeral">{formatPrice(band.high, locale, { currency: band.para })}</dd>
-            {distance && (
-              <dd className={cn("numeral", styles.bandDistance)}>
-                {Math.round(distance.fromHigh) === 0
-                  ? t.stock.bandAtHigh
-                  : t.stock.bandFromHigh.replace("{value}", formatPercentPlain(distance.fromHigh, locale, 0))}
-              </dd>
-            )}
           </div>
         </dl>
       </div>
+      {line && <p className={styles.bandLine}>{line}</p>}
     </PlayOnView>
   );
 }

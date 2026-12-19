@@ -64,14 +64,7 @@ export const macroVisualTr = {
   gaugeSahmBelow: "{threshold} eşiğinin altında; kural tetiklenmedi.",
   gaugeSahmAbove: "{threshold} eşiğini aştı; kural tetiklendi.",
   /* ---- Sektör ısı matrisi ---- */
-  sectorLead:
-    "Son bir ayda öne çıkan {best} {bestValue}, en çok geride kalan {worst} {worstValue}; {total} sektörün {up} tanesi artıda.",
-  heatNote:
-    "Hücrenin rengi yönü, koyuluğu büyüklüğü söyler. Her dönem kendi ölçeğinde: en koyu renk, lejantın altında o dönem için yazılan hareket ve üstü.",
   /** Lejantın altındaki yazılı ölçek: "En Koyu Renk 1G ±%3 · 1A ±%20". 29 Kasım (Tur 9b): "Tam Ton" jargon bulundu, sahibinin onayıyla düz dile çevrildi. */
-  heatScale: "En Koyu Renk",
-  heatLegendDown: "Düşüş",
-  heatLegendUp: "Yükseliş",
   /* ---- FOMC takvim şeridinin anahtarı ---- */
   fomcToday: "Bugün",
   fomcWeekend: "Hafta Sonu",
@@ -121,13 +114,6 @@ export const macroVisualEn: typeof macroVisualTr = {
   gaugeCurveInverted: "The 10-year yield is {spread} points below the 3-month; the curve is inverted.",
   gaugeSahmBelow: "Below the {threshold} threshold; the rule has not triggered.",
   gaugeSahmAbove: "Above the {threshold} threshold; the rule has triggered.",
-  sectorLead:
-    "Over the past month {best} led at {bestValue} and {worst} lagged most at {worstValue}; {up} of {total} sectors are up.",
-  heatNote:
-    "A cell's color gives the direction and its depth the size. Each period has its own scale: the darkest color is the move written for that period under the legend, or more.",
-  heatScale: "Darkest Color",
-  heatLegendDown: "Fall",
-  heatLegendUp: "Rise",
   fomcToday: "Today",
   fomcWeekend: "Weekend",
   fomcMeeting: "Decision Day",

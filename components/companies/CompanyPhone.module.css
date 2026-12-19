@@ -1,0 +1,86 @@
+/* --------------------------------------------------------------------------
+   Şirketler — telefon açılışı (19 Aralık 2026, mobil tur 3; sahibinin sözü:
+   "piyasa değerleri sıralaması ve ilk karşılama ekranı çok kötü olmuş").
+   Karar kaydı app/(app)/sirketler/page.tsx → "TELEFON AÇILIŞI"; ölçüm
+   components/companies/CompanyTable.module.css → "ÖLÇÜM 5".
+
+   < 640: başlık + tek cümle, altında arama ile sektör seçici AYNI satırda;
+   kapaktaki Liderler/Sektörler karoları ve saran çipler basılmaz. Liste
+   sıralama haplarıyla açılır. 640+ bu modülün öğeleri görünmez; masaüstü
+   kapağı eskisi gibi.
+   -------------------------------------------------------------------------- */
+
+/* Açılış cümlesi: "Takip edilen 533 şirket, piyasa değerine göre". */
+.lede { display:none; margin:4px 0 0; color:var(--text-body); font-size:14px; line-height:1.35; text-wrap:pretty; }
+.lede strong { color:var(--text-strong); font-weight:500; }
+
+/* Arama + sektör: 640+ satır kabı yok sayılır (`display:contents`), arama
+   kapak ızgarasındaki yerinde kalır. */
+.searchRow { display:contents; }
+.sectorMenu { display:none; }
+
+@media(max-width:639px) {
+  .lede { display:block; }
+  .searchRow { display:flex; align-items:center; gap:8px; min-width:0; }
+  /* Arama kalan yeri alır; sektör butonu içeriği kadar ve büzülmez (önce
+     büzülüp "S…" diye kesiliyordu, 390/360 ölçüldü). */
+  .searchRow > form { flex:1 1 0; min-width:0; }
+  .sectorMenu { position:relative; display:block; flex:0 0 auto; }
+  /* Telefonda gönder butonu yok: klavyenin "Ara" tuşu gönderir
+     (`enterKeyHint="search"`), büyüteç alanın ne olduğunu söyler. Yanına
+     sektör butonu gelince 40 piksellik buton yer tutucuyu "Şirket veya
+     sem…" diye kesiyordu (390 ölçüldü). */
+  .searchRow > form button[type="submit"] { display:none; }
+}
+
+/* ---- Sektör seçici: arama alanıyla aynı kuyu tonu ve boyu (44) ---- */
+.sectorSummary { display:flex; align-items:center; gap:6px; min-height:44px; padding:0 12px 0 14px; border:1px solid var(--line); border-radius:999px; background:var(--surface-sunken); box-shadow:var(--shadow-well); color:var(--text-strong); font-size:14px; font-weight:500; cursor:pointer; list-style:none; transition:border-color .18s var(--ease-brand), background-color .18s var(--ease-brand); }
+.sectorSummary::-webkit-details-marker { display:none; }
+.sectorSummary:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }
+.sectorValue { overflow:hidden; min-width:0; text-overflow:ellipsis; white-space:nowrap; }
+.sectorCaret { flex:none; color:var(--text-muted); transition:rotate .18s var(--ease-brand); }
+.sectorSummary[data-active] { border-color:var(--primary-faint); background:var(--primary-tint); color:var(--primary-ink); }
+.sectorSummary[data-active] .sectorCaret { color:var(--primary-ink); }
+.sectorMenu[open] .sectorSummary { border-color:var(--line-strong); }
+.sectorMenu[open] .sectorCaret { rotate:180deg; color:var(--primary-ink); }
+/* Liste sağa yaslı açılır (buton satırın sağında); en uzun ad sarar. */
+.sectorList { position:absolute; top:calc(100% + 6px); right:0; z-index:20; display:flex; flex-direction:column; width:min(280px, calc(100vw - 32px)); max-height:min(60vh, 460px); overflow-y:auto; margin:0; padding:6px; border:1px solid var(--line); border-radius:12px; background:var(--panel-fixed); box-shadow:var(--shadow-floating); list-style:none; overscroll-behavior:contain; }
+.sectorItem { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; padding:0 12px; border-radius:8px; color:var(--text-strong); font-size:15px; transition:background-color .18s var(--ease-brand); }
+.sectorItemLabel { min-width:0; text-wrap:pretty; }
+.sectorItemCount { display:inline-flex; flex:none; align-items:center; gap:6px; color:var(--text-muted); font-size:14px; }
+.sectorItem[data-active] { background:var(--primary-tint); color:var(--primary-ink); font-weight:500; }
+.sectorItem[data-active] .sectorItemCount { color:var(--primary-ink); }
+@media(hover:hover) and (pointer:fine) {
+  .sectorSummary:hover { border-color:var(--line-strong); }
+  .sectorItem:hover { background:var(--primary-tint); }
+}
+
+/* ---- Sıralama hapları: kuyu içinde dört bölüm, seçili bölüm kalkık
+   (`--shadow-raised`, gölge merdiveninin "rayın içindeki hap" basamağı).
+   Bölümler içerik kadar başlar, kalan genişliği paylaşır: telefon genişliği
+   dolar, hiçbiri kesilmez (390'da 14 piksel; 380 altında 13 ve dar dolgu —
+   ölçüm CompanyTable.module.css → "ÖLÇÜM 5"). 640+ basılmaz: orada sütun
+   başlıkları sıralar. ---- */
+.pillBar { display:none; }
+@media(max-width:639px) {
+  .pillBar { display:block; padding:10px var(--edge-pad,16px) 8px; border-bottom:1px solid var(--line-soft); }
+}
+.pills { display:flex; gap:2px; padding:2px; border-radius:999px; background:var(--surface-sunken); box-shadow:var(--shadow-well); }
+.pill { display:flex; flex:1 1 auto; align-items:center; justify-content:center; min-height:44px; padding:0 8px; border-radius:999px; color:var(--text-body); font-size:14px; font-weight:500; white-space:nowrap; transition:background-color .18s var(--ease-brand), color .18s var(--ease-brand), scale .12s var(--ease-brand); }
+.pill[aria-current] { background:var(--surface-solid); box-shadow:var(--shadow-raised); color:var(--primary-ink); }
+.pill:active { scale:.97; }
+.pill:focus-visible { outline:2px solid var(--line-focus); outline-offset:-2px; }
+@media(hover:hover) and (pointer:fine) { .pill:not([aria-current]):hover { color:var(--text-strong); } }
+/* 390'da 8'lik dolguyla "Haftalık" kuyunun kenarından 3 piksel taşıyordu
+   (ölçüldü); 420 altında dolgu 5. */
+@media(max-width:419px) {
+  .pill { padding:0 5px; }
+}
+@media(max-width:379px) {
+  .pill { padding:0 4px; font-size:13px; }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .sectorSummary, .sectorCaret, .sectorItem, .pill { transition:none; }
+  .pill:active { scale:none; }
+}

@@ -1,5 +1,7 @@
 import { UsersThree } from "@phosphor-icons/react/dist/ssr";
 import { BUCKET_INK } from "./analyst-tones";
+import tg from "./targets.module.css";
+import { targetLine, targetScale } from "@/components/stock/stock-lines";
 import styles from "../stock.module.css";
 import { DataError, Panel, PanelHeader } from "@/components/ui/primitives";
 import { type Dictionary, type Locale } from "@/lib/i18n";
@@ -238,26 +240,66 @@ export async function AnalystCard({
           künye analizi ve tarihini söylüyor, analize bağlanıyor. Potansiyel
           yönü renkte ve işarette; bir hüküm değil, hedefle fiyat arasındaki
           fark. */}
-      {shown && (
-        <div className={styles.analystTarget}>
-          <div className={styles.analystTargetLine}>
-            <span className={styles.analystTargetLabel}>{t.analystTarget.label}</span>
-            <strong className="numeral">{formatPrice(shown.price, locale, { currency: true })}</strong>
-            {upside !== null && (
-              <span className={cn("numeral", styles.analystTargetUpside, directionText(directionOf(upside)))}>
-                {formatPercent(upside, locale)}
-                <small>{t.analystTarget.upside}</small>
-              </span>
+      {/* ANALİST HEDEFLERİ TEK ÖLÇEKTE (19 Aralık 2026, mobil turu 3; brif:
+          "fiyat, ortalama, en düşük ve en yüksek hedef tek ölçekte;
+          potansiyel yüzdesi"). Önce ortalama hedef + yüzde bir satırda, aralık
+          altında "Aralık: 80 $ – 130 $" metniydi: okur dört sayıyı kafasında
+          yerleştiriyordu. Şimdi kulvar en düşükten en yüksek hedefe dolu,
+          ortalama çentikle ve adıyla üstte, fiyat 52 hafta şeridindeki imle
+          altta; yön cümlesi `targetLine`, ölçek `targetScale` (saf, testli).
+          Renk yalnız yüzdenin işaretinden; hüküm değil, hedefle fiyat farkı. */}
+      {shown && (() => {
+        const scale = targetScale({ price, mean: shown.price, low: consensus?.low ?? null, high: consensus?.high ?? null });
+        const pin = (p: number) => ({ left: `${p}%`, translate: `-${p}% 0` });
+        return (
+          <section className={tg.targets} aria-label={t.stockHero.targetsTitle}>
+            <div className={tg.head}>
+              <h3>{t.stockHero.targetsTitle}</h3>
+              {upside !== null && (
+                <span className={cn("numeral", tg.potential, directionText(directionOf(upside)))}>
+                  <small>{t.stockHero.targetPotential}</small> {formatPercent(upside, locale, 1)}
+                </span>
+              )}
+            </div>
+            {scale && <p className={tg.line}>{targetLine(scale.upside, t.stockHero, locale)}</p>}
+            {scale ? (
+              <div className={tg.scale}>
+                <span className={tg.tagRow}>
+                  <span className={cn("numeral", tg.tag)} style={pin(scale.mean)}>
+                    {t.stockHero.targetMean} <b>{formatPrice(shown.price, locale, { currency: true })}</b>
+                  </span>
+                </span>
+                <span aria-hidden className={tg.lane}>
+                  {scale.low !== null && scale.high !== null && (
+                    <i className={tg.range} style={{ left: `${scale.low}%`, width: `${scale.high - scale.low}%` }} />
+                  )}
+                  <i className={tg.mean} style={{ left: `${scale.mean}%` }} />
+                  <i className={tg.price} style={{ left: `${scale.price}%` }} />
+                </span>
+                <span className={tg.tagRow}>
+                  <span className={cn("numeral", tg.tag, tg.priceTag)} style={pin(scale.price)}>
+                    {t.stockHero.targetPrice} <b>{formatPrice(price, locale, { currency: true })}</b>
+                  </span>
+                </span>
+                {consensus?.low != null && consensus.high != null && (
+                  <dl className={tg.ends}>
+                    <div>
+                      <dt>{t.stockHero.targetLow}</dt>
+                      <dd className="numeral">{formatPrice(consensus.low, locale, { currency: true })}</dd>
+                    </div>
+                    <div>
+                      <dt>{t.stockHero.targetHigh}</dt>
+                      <dd className="numeral">{formatPrice(consensus.high, locale, { currency: true })}</dd>
+                    </div>
+                  </dl>
+                )}
+              </div>
+            ) : (
+              <p className={cn("numeral", tg.line)}>
+                {t.stockHero.targetMean} <b>{formatPrice(shown.price, locale, { currency: true })}</b>
+              </p>
             )}
-          </div>
-          {/* Aralık yalnızca kaynak verdiyse: en düşük ve en yüksek hedef. */}
-          {consensus?.low != null && consensus.high != null && (
-            <p className={cn("numeral", styles.analystTargetMeta)}>
-              {t.analystTarget.range}: {formatPrice(consensus.low, locale, { currency: true })} –{" "}
-              {formatPrice(consensus.high, locale, { currency: true })}
-            </p>
-          )}
-          <p className={styles.analystTargetMeta}>
+          <p className={tg.meta}>
             {shown.analystCount ? <>{t.analystTarget.analysts.replace("{n}", String(shown.analystCount))} · </> : null}
             {consensus ? (
               /* Kaynak künyede ve tıklanabilir: sayı bir sağlayıcıdan değil,
@@ -277,8 +319,9 @@ export async function AnalystCard({
               </Link>
             ) : null}
           </p>
-        </div>
-      )}
+          </section>
+        );
+      })()}
       <details className={styles.analystExplanation}>
         <summary>
           <span className={styles.analystSummaryLabel}>{t.stock.analystReading}</span>

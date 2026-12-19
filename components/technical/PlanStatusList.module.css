@@ -1,0 +1,33 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (700 yalnız sembol,
+   500 etiket, 400 ad). Açılış listesi: gerekçe PlanStatusList.tsx.
+
+   HİZA: satır üç sütun (logo | sembol + ad | durum hapı); hap kendi
+   sütununda, ad kısalır (design-tokens → Hizalama Kuralı). Satır 44 piksel:
+   dokunma hedefi ve göz için tek ritim. Geniş kapta iki sütun (çok sütunlu
+   akış: 15 satır 8 + 7 dizilir, ızgara deliği oluşmaz). */
+.host { container:plan-status / inline-size; display:grid; gap:6px; min-width:0; }
+.title { margin:0; font-size:var(--text-small); font-weight:500; line-height:1.4; color:var(--text-muted); }
+
+.list { margin:0; padding:0; list-style:none; }
+.list > li { break-inside:avoid; border-top:1px solid var(--line-soft); }
+.list > li:first-child { border-top:0; }
+
+.row { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:10px; min-height:44px; padding-block:4px; color:inherit; text-decoration:none; -webkit-tap-highlight-color:transparent; }
+.row:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; border-radius:var(--radius-sm); }
+.id { display:flex; align-items:baseline; gap:8px; min-width:0; }
+.id b { flex:none; font-size:var(--text-base); font-weight:700; letter-spacing:-.01em; color:var(--text-strong); }
+.name { overflow:hidden; min-width:0; font-size:var(--text-small); font-weight:400; color:var(--text-muted); white-space:nowrap; text-overflow:ellipsis; }
+
+@media (hover:hover) {
+  .row { transition:color 160ms var(--ease-brand); }
+  .row:hover .id b { color:var(--primary-ink); }
+}
+
+@container plan-status (min-width:520px) {
+  .list { columns:2; column-gap:28px; }
+  /* Sütun başındaki satır kıl çizgiyle başlamaz. */
+  .list > li { border-top:0; border-bottom:1px solid var(--line-soft); }
+  /* İki sütunda ad ~50 piksele kısalıp "Micron …" oluyordu (1440, ölçüldü):
+     yarım ad okunmuyor, sembol ve logo kimliği zaten taşıyor. */
+  .name { display:none; }
+}

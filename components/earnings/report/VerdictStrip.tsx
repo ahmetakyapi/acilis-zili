@@ -1,11 +1,14 @@
 import { ScoreRing } from "@/components/earnings/ScoreRing";
-import { ClampedHeadline } from "@/components/earnings/ClampedHeadline";
 import styles from "@/components/earnings/EarningsReport.module.css";
 import { verdictLabel, verdictTextClass, type VerdictKey } from "@/lib/analysis";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import type { EarningsAnalysisRow } from "@/lib/schema";
 import { cn, formatPercentPlain, SIGN_GAP } from "@/lib/utils";
 import { PLATE_LABEL, type Upside } from "./shared";
+import { SentenceFold } from "./SentenceFold";
+
+/** Telefonda görünen gerekçenin bütçesi: 390'da 3-5 satır, tam cümle. */
+const HEADLINE_BUDGET = 170;
 
 /**
  * Genel Görüş şeridi — skor, karar, iki cümlelik gerekçe ve analist hedefi
@@ -19,6 +22,10 @@ import { PLATE_LABEL, type Upside } from "./shared";
  * karar, sağda hedef; gerekçe dört satıra kırpılıp "Devamını Oku" ile
  * açılıyor. Geniş ekranda sonuçlar yine önde (CSS `order`), orada ilk
  * ekrana ikisi de sığıyor.
+ * DEĞİŞTİ (19 Aralık 2026, Mobil Tur 3): telefonda şerit artık ölçülerin
+ * ve "şu an"ın altında (sıra EarningsReport.module.css → "AÇILIŞ"); görüş
+ * ilk ekranda kimlik satırındaki hapla. Gerekçe dört satırla değil tam
+ * cümleyle katlanıyor (aşağıda, `SentenceFold`).
  *
  * Potansiyelin hangi fiyattan ölçüldüğü artık rozetin altında yazılı ve
  * fiyat hedefin üstündeyse rozet "Hedefin Üzerinde" diyor — gerekçe sayfa
@@ -75,13 +82,25 @@ export function VerdictStrip({
           sonunda yerini kaybediyor. Sınır modülde (`.verdictHeadline`);
           76ch bir dönem yetmedi — Schibsted'in "0"ı geniş olduğu için 709
           piksele, 93 karaktere çözülüyordu. */}
-      <ClampedHeadline
-        text={row.headline}
-        lang={row.locale}
-        className={styles.verdictHeadline}
-        moreLabel={t.analysis.readMore}
-        lessLabel={t.analysis.readLess}
-      />
+      {/* CÜMLEDEN KATLAMA (19 Aralık 2026, Mobil Tur 3). Telefonda gerekçe
+          dört satırda `line-clamp` ile kesiliyordu ve kesik çoğu zaman bir
+          sayının arkasına düşüyordu ("…%1,6…"; sahibinin sözü "bu niye
+          14'te kesilmiş"). Görünen kısım artık tam cümleler, kalanı
+          "Devamını Oku" ile yerinde; geniş ekranda metin tam
+          (`SentenceFold`, `phoneOnly`). İstemci bileşeni `ClampedHeadline`
+          bu yüzden kalktı: ölçüm ve yükseklik animasyonu gerekmiyor. */}
+      <div className={styles.headlineBlock}>
+        <SentenceFold
+          id="report-verdict-more"
+          paragraphs={[row.headline]}
+          budget={HEADLINE_BUDGET}
+          phoneOnly
+          lang={row.locale}
+          moreLabel={t.analysis.readMore}
+          lessLabel={t.analysis.readLess}
+          paragraphClassName={styles.verdictHeadline}
+        />
+      </div>
       {targetText !== null && (
         /* Analist hedefi bir ara BEYAZ bir kutuya alınmıştı: serbest akışta
            şeridin sağ ucunda yetim duruyordu, kutu ona yüzey veriyordu. Ama

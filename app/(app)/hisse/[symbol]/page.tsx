@@ -58,10 +58,8 @@ import { InvestorsPanel } from "./_panels/InvestorsPanel";
 import { StockSummary, metaExtras, summaryFacts } from "./_panels/StockSummary";
 import { StockJsonLd } from "./_panels/StockJsonLd";
 import { EarningsInsight } from "./_panels/StockInsights";
-import { AskMoveSlot } from "./_panels/AskMovePanel";
+import { AskSlot, WeekMoveSlot } from "./_panels/AskMovePanel";
 import { ValuationDek, contextDek, earningsDek } from "./_panels/ChapterDeks";
-import { AskStockChip, ClaudeEntryChip } from "@/components/stock/ClaudeEntryChip";
-import { ChipStrip } from "@/components/ui/ChipStrip";
 import depth from "./_panels/depth.module.css";
 import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 import { PairLinks } from "@/components/markets/PairFaceOff";
@@ -426,16 +424,10 @@ export default async function StockPage(
             araştırma bağlantısı Claude çipiyle aynı
             haba indi (stock.module.css → "GÖRSEL TUR 7"). */}
         <div className={styles.researchLinks}>
-          {/* Teknik kapsam dışındaki hissede sağ kolonun kartı Şirket Analizi
-              (ClaudeCompanyCard): raporu da, "Raporu Aç" birincil butonunu da
-              o taşıyor; şeritteki çip aynı raporu ikinci kez açardı (sahte
-              WMT, 1440: iki "Aç" 500 piksel arayla). Çip yalnız teknik kartlı
-              hissede, orada kartın butonu yeni analize gidiyor. */}
-          {isTechnicalSymbol(symbol) && (
-            <Suspense fallback={null}>
-              <ClaudeEntryChip symbol={symbol} locale={locale} className={styles.entryChip} reportOnly />
-            </Suspense>
-          )}
+          {/* CLAUDE ÇİPİ KÜNYEDEN ÇIKTI (19 Aralık 2026, mobil turu 3; sahibinin
+              sözü: "Claude analizi direkt gözümüze sokulmasın"). Rapor ve yeni
+              analiz Değerleme'nin sonundaki Şirket Analizi kartında; şeritte
+              yalnız araştırma bağlantısı kalıyor. */}
           {researchLink}
         </div>
       </StockBreadcrumb>
@@ -475,34 +467,14 @@ export default async function StockPage(
             öbür yanda değil, tam üstünde — dayanak düştüğü için kopya her
             genişlikte kalktı. Aralığa bağlı YÜZDE grafikte kaldı; o başka
             bir sayı (seçili aralığın getirisi) ve gerekçesi orada yazılı. */}
-          <Suspense fallback={<HeaderSkeleton chip band />}>
-            <StockHeader
-              symbol={symbol}
-              locale={locale}
-              t={t}
-              /* TELEFONDA TEK SATIR ŞERİT (25 Ekim UX turu): Claude çipi,
-                 araştırma bağlantısı ve soru çapası yan yana kayar; şerit
-                 yüksekliği tek çipinki, aralık düğmeleri ilk ekranda kalıyor
-                 (ölçüm stock.module.css → "KISA YOL ŞERİDİ"). Claude başta:
-                 Şirket Analizi paneli telefonda y=6.277'deydi. */
-              /* TELEFONDA TEK KISA YOL (29 Kasım 2026, Görsel Tur 9; sahibinin
-                 telefon görüntüsü, canlı ANT): dört ikon + Claude hapı + araştırma
-                 + soru çapası şeridi taşırıyordu, son hap "Bil…" diye kesik
-                 görünüyordu. 640'ın altında şeridin YALNIZ İLK çocuğu kalıyor
-                 (Claude çipi; yoksa araştırma bağlantısı) — tek birincil Claude
-                 girişi (Tur 8). Bilançolar'a giden yol bölüm gezgininde, soru
-                 paneli de sayfada kendi başlığıyla. Kural stock.module.css →
-                 "KISA YOL TELEFONDA TEK". */
-              chip={
-                <div className={styles.identityChip}>
-                  <ChipStrip activeKey={null} className={cn("scroll-x", styles.entryStrip)}>
-                    <ClaudeEntryChip symbol={symbol} locale={locale} className={styles.entryChip} />
-                    {researchLink}
-                    <AskStockChip locale={locale} className={styles.entryAsk} />
-                  </ChipStrip>
-                </div>
-              }
-            />
+          {/* KISA YOL ŞERİDİ KAHRAMANDAN ÇIKTI (19 Aralık 2026, mobil turu 3).
+              Telefonda kimliğin altında Claude çipi + araştırma + soru çapası
+              şeridi vardı (25 Ekim, 29 Kasım kararları); sahibinin sözü
+              "Claude analizi direkt gözümüze sokulmasın". Yerine fiyatın
+              altında karşılama künyesi (StockHeader → "KARŞILAMA KÜNYESİ"):
+              haftalık değişim, piyasa değeri, sektör ve durum cümlesi. */}
+          <Suspense fallback={<HeaderSkeleton band />}>
+            <StockHeader symbol={symbol} locale={locale} t={t} />
           </Suspense>
           {/* ÖLÇÜLMÜŞ YÜKSEKLİK. Yedek 300 (mobil) / 430 piksel ayırıyordu
               ama grafik bölümü 636–637 piksel kaplıyor: sayfanın EN
@@ -555,20 +527,29 @@ export default async function StockPage(
           {/* YEDEK KARTIN BOYUNDA (24 Eylül). `null` idi: kapsamdaki
               sembollerde kart akışla gelip kolonu 179-201 piksel uzatıyor,
               kolon da grafiği geriyordu — NVDA'da 1440'ta CLS 0,027. Kart
-              yalnızca kapsamdaki sembolde basıldığı için yedek de öyle. */}
-          <Suspense
-            fallback={
-              <Skeleton className={isTechnicalSymbol(symbol) ? styles.technicalSkeleton : styles.claudeCardSkeleton} />
-            }
-          >
-            {/* Yazılı teknik analizi olmayan hissede aynı yerde Şirket Analizi
-                kartı (Claude; 11 Ekim, sahibinin isteği). */}
-            {isTechnicalSymbol(symbol)
-              ? <StockTechnicalCard symbol={symbol} locale={locale} t={t} />
-              : <ClaudeCompanyCard symbol={symbol} locale={locale} />}
-          </Suspense>
+              yalnızca kapsamdaki sembolde basıldığı için yedek de öyle.
+              ŞİRKET ANALİZİ KARTI BURADAN İNDİ (19 Aralık 2026, mobil turu 3).
+              Yazılı teknik analizi olmayan hissede bu yerde Claude kartı vardı
+              (11 Ekim); telefonda grafiğin hemen altında "Claude Raporunu Aç"
+              birincil butonu duruyordu. Kart Değerleme'nin sonunda, Bu Hisseye
+              Sor'un yanında; kapsam dışındaki hissede kolon yalnız profil
+              (`data-solo`, "PROFİL TEK BAŞINA"). */}
+          {isTechnicalSymbol(symbol) && (
+            <Suspense fallback={<Skeleton className={styles.technicalSkeleton} />}>
+              <StockTechnicalCard symbol={symbol} locale={locale} t={t} />
+            </Suspense>
+          )}
         </div>
       </div>
+
+
+      {/* SON 5 SEANS KARŞILAMANIN HEMEN ARDINDA (19 Aralık 2026, mobil turu 3).
+          17 Ekim'den beri "Bu Hafta Neden Hareket Etti" ve 24 Ekim'den beri
+          "Bu Hisseye Sor" özetin ardında tek panelin iki kolonuydu. Bölüm
+          sırası "önemli olan üstte": fiyat → haftanın seansları → şirketin
+          kim olduğu → ölçüler. Soru paneli Değerleme'nin sonuna indi
+          (gerekçe _panels/AskMovePanel.tsx → "İKİYE AYRILDI"). */}
+      <WeekMoveSlot symbol={symbol} locale={locale} t={t} />
 
       {/* ŞİRKET ÖZETİ İLK EKRANIN HEMEN ALTINDA (28 Eylül, sahibinin
           isteği). Önce Gündem bölümünün başındaydı, sonra Değerleme'nin
@@ -582,13 +563,6 @@ export default async function StockPage(
         <StockSummary symbol={symbol} locale={locale} t={t} />
       </Suspense>
 
-      {/* BU HAFTA NEDEN HAREKET ETTİ (17 Ekim, sahibinin isteği) ve BU
-          HİSSEYE SOR (24 Ekim) şirketi tanıtan özetin hemen ardında: okur önce
-          "ne iş yapıyor", sonra "bu hafta ne oldu", sonra aklına takılanı
-          soruyor. İkisi alt alta iki tam genişlik paneldi (1280'de ~900
-          piksel); 25 Ekim'den beri TEK panelin iki kolonu, haftanın
-          sayıları sunucuda. Gerekçe ve ölçüm _panels/AskMovePanel.tsx. */}
-      <AskMoveSlot symbol={symbol} locale={locale} t={t} />
 
       {/* ÜNLÜ YATIRIMCILAR BURADAN GÜNDEM'E İNDİ (28 Eylül, sahibinin
           isteği: "burası çok üstte olmuş"). Özetin hemen altında 423–851
@@ -773,24 +747,24 @@ export default async function StockPage(
       </div>
       {/* CLAUDE PANELİ değerleme bölümünün SONUNDA, iki odak birden (11 Ekim,
           sahibinin isteği: "analizi isterse şirket detaydan da yapabilmeli").
-          Bölüm şirketin ölçülerini okutuyor; ikinci görüş onların ardından.
-          Yedek yok: hak ve rapor yoksa panel hiç basılmıyor, iskelet zıplatır. */}
-      {/* DEĞİŞTİ (29 Kasım 2026, sahibinin onayı: "kalksın ve sadeleşsin").
-          Teknik kapsam dışındaki hissede (sahte ANT, ZETA, WMT) "Şirket
-          Analizi" sayfada İKİ kez duruyordu: kapaktaki kart
-          (ClaudeCompanyCard, 11 Ekim kararı) ve burada bant; aynı başlık,
-          aynı eylem, telefonda ~2.400 piksel arayla. Bant artık yalnız teknik
-          kartlı hissede: orada kapağın kartı teknik görüş ve bandın işi
-          (iki odağın raporları, yeni analiz) başka. Kapsam dışında tek giriş
-          kapağın kartı (raporun özeti + tek birincil buton). Sayım raporda
-          ve aşağıdaki teknik fotoğraf panelinin notunda. */}
-      {isTechnicalSymbol(symbol) && (
+          29 Kasım 2026'da bant yalnız teknik kartlı hisseye kalmıştı (kapsam
+          dışında giriş kapaktaki karttı).
+          DEĞİŞTİ (19 Aralık 2026, mobil turu 3; sahibinin sözü: "Claude analizi
+          direkt gözümüze sokulmasın"): Claude'un BÜTÜN girişleri burada, tek
+          sakin satırda — solda Bu Hisseye Sor, sağda Şirket Analizi. Teknik
+          kartlı hissede bant (ikincil buton; ekranın tek birincil butonu
+          teknik kartınki, 28 Kasım 2026 kararı), kapsam dışında kapaktan
+          inen kart (raporun özeti + "Raporu Aç"). Okur önce ölçüleri görür,
+          sonra ikinci görüşü ister. Yedek yok: hak ve rapor yoksa kart hiç
+          basılmıyor. */}
+      <div className={styles.claudeRow}>
+        <AskSlot symbol={symbol} locale={locale} t={t} />
         <Suspense fallback={null}>
-          {/* Bandın butonu ikincil: ekranın tek birincil butonu teknik kartın
-              Claude butonu (28 Kasım 2026, Görsel Tur 4; gerekçe AskStock.tsx). */}
-          <ClaudeCta symbol={symbol} locale={locale} focus="both" actionVariant="ghost" />
+          {isTechnicalSymbol(symbol)
+            ? <ClaudeCta symbol={symbol} locale={locale} focus="both" actionVariant="ghost" />
+            : <ClaudeCompanyCard symbol={symbol} locale={locale} />}
         </Suspense>
-      )}
+      </div>
 
         </ScrollStage>
       </section>

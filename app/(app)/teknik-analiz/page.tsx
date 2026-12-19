@@ -5,15 +5,12 @@ import { MotionExperience, ScrollProgress } from "@/components/motion/PremiumMot
 import directory from "@/components/motion/DirectoryExperience.module.css";
 import styles from "@/components/technical/TechnicalDirectory.module.css";
 import sections from "@/components/technical/TechnicalSections.module.css";
-import pulseStyles from "@/components/technical/TechnicalPulse.module.css";
-import { EditionTrack } from "@/components/technical/EditionTrack";
 import { PlanAtlas } from "@/components/technical/PlanAtlas";
-import { PlanGroups } from "@/components/technical/PlanGroups";
+import { PlanStatusList, type PlanStatusItem } from "@/components/technical/PlanStatusList";
 import { TechnicalBoard } from "@/components/technical/TechnicalBoard";
 import { TechnicalCard } from "@/components/technical/TechnicalCard";
 import { STANCE_GUIDE_SLUG, StanceGuide } from "@/components/technical/StanceGuide";
 import { datedPrice, feedNotice } from "@/components/stock/quote-session";
-import { TechnicalPulse } from "@/components/technical/TechnicalPulse";
 import { DataStamp, EmptyState, Panel } from "@/components/ui/primitives";
 import { FoldToggle } from "@/components/ui/FoldToggle";
 import { VerdictFilter } from "@/components/ui/VerdictFilter";
@@ -26,7 +23,7 @@ import { sessionPrice } from "@/lib/market-cap";
 import { displayZone, formatInZone } from "@/lib/session-clock";
 import {
   TECHNICAL_SYMBOLS,
-  technicalHref,
+  editionClock,
   editionTime,
   livePriceLabel,
   newestEdition,
@@ -35,7 +32,8 @@ import {
   slotInstant,
 } from "@/lib/technical";
 import { getPublishedSymbols, getTechnicalBoard } from "@/lib/technical-data";
-import { atlasSummary, planBucket } from "@/lib/technical-visuals";
+import { atlasSummary } from "@/lib/technical-visuals";
+import { planFacts, sortByStatus } from "@/lib/technical-plan-status";
 import { formatEtDateCompact, plural } from "@/lib/utils";
 
 
@@ -129,10 +127,6 @@ export default async function TechnicalPage() {
   const lapsed = TECHNICAL_SYMBOLS.filter(
     (symbol) => published.has(symbol) && !onBoard.has(symbol),
   );
-  /* Dial her iki hâli de sayıyor: ikisinde de bugünün kartı yok ve
-     "Bekliyor" ikisi için de doğru. Ayrım künyede, çünkü yanlış cümle
-     oradaydı. */
-  const awaiting = [...pending, ...lapsed];
 
   const counts = verdictCounts(board.map(({ row }) => verdictOf(row.stance)));
 
@@ -147,21 +141,24 @@ export default async function TechnicalPage() {
   /* 25 Ekim: hesap `atlasSummary`e taşındı (lib/technical-visuals.ts) —
      araç çubuğunun üç sayısı ile plan atlasının cümlesi artık AYNI
      fonksiyondan, aynı fiyatla; ikisi ayrı döngülerde yaşasaydı bir gün
-     aynı ekranda iki farklı "yakın" sayısı dururdu. */
-  const grouped: Record<
-    NonNullable<ReturnType<typeof planBucket>>, { href: string; symbol: string; name: string; logo: string | null }[]
-  > = { inZone: [], near: [], belowStop: [], away: [] };
-  const planRows = board.map(({ row }) => ({
-    symbol: row.symbol, price: quoteMap[row.symbol]?.price ?? row.snapshot.price,
-    entryLow: row.entryLow, entryHigh: row.entryHigh, stop: row.stop,
-  }));
-  const summary = atlasSummary(planRows);
-  for (const row of planRows) {
-    const key = planBucket(row);
-    if (!key) continue;
-    const company = meta[row.symbol];
-    grouped[key].push({ href: technicalHref(row.symbol), symbol: row.symbol, name: company?.name ?? row.symbol, logo: company?.logoUrl ?? null });
-  }
+     aynı ekranda iki farklı "yakın" sayısı dururdu.
+     19 Aralık 2026 (birleştirme incelemesi): atlas cümlesi de açılış
+     listesi ve kartlarla AYNI durumdan sayılır — her satırın
+     `planFacts(...).kind`ı bir kez hesaplanıp hem listeye hem özete gider.
+     Önceki `planBucket` kendi önceliğini kuruyordu; aynı hisse listede
+     "Stopa Yakın", cümlede hem "bölgeye yakın" hem "stopa yakın" sayılıyordu. */
+  const planKinds = board.map(({ row }) =>
+    planFacts(verdictOf(row.stance), quoteMap[row.symbol]?.price ?? row.snapshot.price, row).kind);
+  const summary = atlasSummary(planKinds);
+  /* AÇILIŞ LİSTESİ (19 Aralık 2026, Mobil Tur 3): her hissenin planı tek
+     etiketle, kartla AYNI fiyat ve AYNI fonksiyon (`planFacts`). Gerekçe
+     `PlanStatusList` başında. */
+  const statusItems: PlanStatusItem[] = sortByStatus(board.map(({ row }, index) => ({
+    symbol: row.symbol,
+    name: meta[row.symbol]?.name ?? row.symbol,
+    logoUrl: meta[row.symbol]?.logoUrl ?? null,
+    kind: planKinds[index]!,
+  })));
 
   /* Program cümlesi o günün tarihiyle: New York karşılığı yaz saatiyle
      kayıyor, künye yalnızca sonda bir kez yazılıyor.
@@ -185,93 +182,36 @@ export default async function TechnicalPage() {
         section="/teknik-analiz"
         shareInTitle
         share={<PageShare compactOnMobile align="right" path="/teknik-analiz" title={t.technical.title} locale={locale} t={t} />}
-        className={pulseStyles.directoryHeader}
         title={t.technical.title}
-        description={!latest ? t.technical.description : undefined}
-        visual={
-          latest ? (
-            <TechnicalPulse
-              locale={locale}
-              board={board}
-              pending={awaiting}
-              meta={meta}
-              /* BALONUN FİYATI KARTIN FİYATI: aynı paket, aynı etiket
-                 kuralı, yeni kotasyon turu yok. */
-              quotes={{ pack: quotes.ok ? { ...quotes, data: quoteMap } : quotes, status }}
-              t={t}
-            />
-          ) : undefined
-        }
+        /* AÇILIŞ TEK CÜMLEYLE NE OLDUĞUNU SÖYLER (19 Aralık 2026, Mobil Tur 3;
+           sahibinin sözü: "ilk açılırken ne yaptığı anlaşılmıyor"). Açıklama
+           yalnız yayın yokken basılıyordu; artık her zaman. */
+        description={t.planStatus.purpose}
+        visual={latest && statusItems.length > 0 ? <PlanStatusList items={statusItems} t={t} /> : undefined}
       >
-        {/* YAYIN KÜNYESİ BİR ŞERİT (8 Kasım, sahibinin isteği: "daha görsel,
-            alanı daha iyi kullanacak şekilde"). Burada üç düz künye vardı:
-            "Son Yayın", "Sıradaki Yayın" (kalan süreyle) ve program cümlesi.
-            Kayıtlı dersleri şeride taşındı: tarih ve saat bölünmez
-            (`white-space:nowrap`; eskiden `KUNYE_SEP` ayracı ve telefonda kısa
-            tarih bunu çözüyordu — şeritte ayraç yok, saat kendi satırında),
-            kalan süre kendi yerinde (başlık satırının sağı). Program cümlesi
-            dipnotta, artık her genişlikte (`.footSchedule`): üç saat şeridin
-            kendisinde çizili. Gerekçe ve ölçüm `EditionTrack`te. */}
+        {/* KAPAK SADELEŞTİ (19 Aralık 2026, Mobil Tur 3; sahibinin sözü:
+            "şirketler gözükmüyor… çok daha iyi karşılama ekranları"). Burada
+            iki açılır satır ("Son Yayın" → yayın şeridi, "Alım Bölgesine
+            Uzaklık" → dört gruplu logo kümesi) ve görsel sütununda görüş
+            dağılımı (AL/TUT/SAT/Bekliyor sayıları) vardı: 390'da ilk şirket
+            y≈550'de, kartın içinde başlıyordu. Yayın künyesi tek satıra
+            indi (tarih, saat, sıradaki yayın); grupların yerini her hisseyi
+            durum etiketiyle sayan liste aldı (görsel sütunu); dağılım
+            sayıları süzgeç haplarında zaten yazılı. Eski kayıtlar
+            (8 Kasım yayın şeridi, 10 Kasım–2 Aralık pano künyesi) git
+            geçmişinde; programın üç saati dipnotta (`.footSchedule`). */}
         {notice && <p className="text-small text-muted">{notice}</p>}
         {latest && (
-          <details name="technical-overview" className={pulseStyles.disclosure}>
-            <summary>
-              <span>{t.technical.latestEdition}</span>
-              <b className="numeral">{formatEtDateCompact(latest.sessionDate, locale)} · {editionTime(latest.sessionDate, latest.slot, locale)}</b>
-            </summary>
-            <EditionTrack edition={latest} next={next} variant="latest" locale={locale} t={t} />
-          </details>
-        )}
-        {/* PANO KÜNYESİ BAŞLIK KARTINDA, ÜÇ ÖLÇÜ (10 Kasım). Üç sayı "Hisse
-            Planları" başlığının yanında 15 piksellik bir satırdı; başlık
-            kartında ise yayın şeridinin altı boştu (sağdaki dağılım daha
-            uzun: 1440'ta 89, 1024'te 106 piksel, ölçüldü). Sayfanın ilk
-            sorusu ("hangisi şimdi alınabilir") artık ilk ekranda ve display
-            puntoyla; boşluk esnetilmedi, dolduruldu (1440: 89 → 9 piksel).
-            Telefonda tek satırlık künye olarak kalıyor (CSS `.headStats`):
-            orada başlık kartı zaten 491 piksel. Hesap ve "yakın" kuralı
-            aşağıda, `summary`de; aynı sayılar atlas cümlesinde. */}
-        {/* 14 Kasım 2026 (görsel tur): üç sayı bağlamsız duruyordu ("4 Bölgede"
-            neyin dördü?). Üstüne ad ve payda ("Plana Göre Fiyat · 7 Alım
-            Planı"), altına aynı üç sayının kalın şeridi geldi: yedi planın
-            kaçı bölgede (yükseliş), kaçı yakın (nötr), kaçı stopun altında
-            (düşüş). Sayılar ve kural aynı (`summary`); yeni veri yok. */}
-        {/* 1 Aralık 2026 (sahibinin sözü: "net anlaşılabilir olmalı"): şerit
-            ne anlattığını söylemiyordu — dört planın dördü bölgeden uzakken
-            boş gri bir kulvardı ve üç "0" neyin sıfırı olduğunu yalnız
-            etiketiyle söylüyordu. Şimdi şerit DÖRT DİLİMLİ ve dilimler
-            sayıların anahtarı: her sayının önünde kendi diliminin rengi
-            (bölgede yükseliş, yakın nötr, stop altı düşüş, uzak kulvar
-            tonu). Dördüncü sayı "Bölgeden Uzak" = plan − üçü (`summary`ten
-            türer, yeni veri yok); toplam başlıktaki "n Alım Planı". Şerit
-            8 → 12 piksel (satırın kahramanı, arayuz.md → kalın şerit). */}
-        {/* 2 Aralık 2026 (sahibinin sözü: "daha kompakt, daha iyi hale
-            getirelim"): ad, şerit ve payda TEK SATIR ("Plana Göre Fiyat ▬▬▬
-            4 Alım Planı"), dört ölçü altında tek satır ("● 0 Bölgede"). İkisi
-            bir kabın (`.planBlock`) içinde: dar kolonda ölçüler ikiye ikiye
-            iner, telefonda şerit kendi satırına. Sağdaki "Görüş Dağılımı"
-            başlığıyla aynı kalıp: ad, şerit, sayı. Sayılar ve kural aynı
-            (`summary`); ölçüm TechnicalDirectory.module.css → "KOMPAKT
-            KAPAK". */}
-        {/* İlk görünümde her şirketin adı ve görüşü planında bulunuyor.
-            Dağılım, saatler ve alım bölgesi ayrı ayrı açılabilir. */}
-        {latest && summary.plans > 0 && (
-          <details name="technical-overview" className={pulseStyles.disclosure}>
-            <summary>
-              <span>{t.technical.zoneDistance}</span>
-              <b>{t.technicalVisuals.plansCount.replace("{n}", String(summary.plans))}</b>
-            </summary>
-            <PlanGroups
-              title={t.technical.zoneDistance}
-              empty={t.technicalVisuals.noPlan}
-              groups={[
-                { key: "inZone", label: t.technical.proximityInZone, companies: grouped.inZone },
-                { key: "near", label: t.technical.proximityNear, companies: grouped.near },
-                { key: "away", label: t.feedVisuals.technicalCover.proximityAway, companies: grouped.away },
-                { key: "belowStop", label: t.technical.proximityBelowStop, companies: grouped.belowStop },
-              ]}
-            />
-          </details>
+          <p className={styles.editionLine}>
+            <span className="numeral">
+              {t.planStatus.edition
+                .replace("{date}", formatEtDateCompact(latest.sessionDate, locale))
+                .replace("{time}", editionTime(latest.sessionDate, latest.slot, locale))}
+            </span>
+            {next && (
+              <span className="numeral">{t.planStatus.next.replace("{time}", editionClock(next.at, locale))}</span>
+            )}
+          </p>
         )}
       </DirectoryHeader>
 

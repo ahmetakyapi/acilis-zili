@@ -1,0 +1,29 @@
+/* ANALİST HEDEFLERİ ÖLÇEĞİ (19 Aralık 2026, mobil turu 3; gerekçe
+   AnalystCard.tsx → "ANALİST HEDEFLERİ TEK ÖLÇEKTE"). Sitenin şerit dili:
+   kulvar `--line-soft` 5 piksel, hedef aralığı opak büyüklük tonu
+   (`--bar-soft`), ortalama 2 piksellik çentik, fiyat 52 hafta şeridindeki
+   koyu im. Etiketler konumlarına sabitlenir ve `translate: -p%` ile kutunun
+   içinde kalır (uçta taşmaz). */
+.targets { display: flex; min-width: 0; flex-direction: column; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-soft); }
+.head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.head h3 { margin: 0; color: var(--text-strong); font-size: 14px; font-weight: 600; }
+.potential { font-size: var(--text-base); font-weight: 600; white-space: nowrap; }
+.potential small { color: var(--text-muted); font-size: var(--text-small); font-weight: 500; }
+.line { margin: 0; color: var(--text-body); font-size: var(--text-small); line-height: 1.45; }
+.line b { color: var(--text-strong); font-weight: 500; }
+.scale { display: flex; min-width: 0; flex-direction: column; gap: 6px; margin-top: 2px; }
+.tagRow { position: relative; display: block; height: 18px; }
+.tag { position: absolute; top: 0; color: var(--text-muted); font-size: var(--text-small); line-height: 18px; white-space: nowrap; }
+.tag b { color: var(--text-strong); font-weight: 500; }
+.lane { position: relative; display: block; height: 5px; border-radius: 999px; background: var(--line-soft); }
+.range { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: var(--bar-soft); }
+.mean { position: absolute; top: -5px; bottom: -5px; width: 2px; translate: -1px 0; border-radius: 1px; background: var(--text-strong); }
+.price { position: absolute; top: 50%; width: 13px; height: 13px; translate: -50% -50%; border: 2.5px solid var(--premium-surface, var(--surface-solid)); border-radius: 50%; background: var(--text-strong); box-sizing: border-box; }
+.ends { display: flex; justify-content: space-between; gap: 12px; margin: 2px 0 0; }
+.ends > div { display: flex; flex-direction: column; gap: 1px; }
+.ends > div:last-child { align-items: flex-end; }
+.ends dt { color: var(--text-muted); font-size: var(--text-small); font-weight: 500; }
+.ends dd { margin: 0; color: var(--text-strong); font-size: var(--text-base); font-weight: 500; }
+.meta { margin: 2px 0 0; color: var(--text-muted); font-size: var(--text-small); line-height: 1.45; }
+.meta a { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 2px; }
+.meta a:hover { color: var(--primary-ink); }

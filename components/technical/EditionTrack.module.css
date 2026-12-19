@@ -81,7 +81,7 @@
    14/600, başlık 14/700. Detay kapağı (`current`) eski ölçüsünde: orada
    kolon dar ve yanında fiyat var. Telefonda (< 480) yalnız saat 14/600 →
    15/700: dört düğüm ~80 piksel ve nöbet adı 12,5'te "Açılış / Öncesi"
-   diye kırılıp kapağı ilk ekranda 30 piksel uzatıyordu (390, ölçüldü). Ölçüm TechnicalPulse.module.css → "ÖLÇÜM (1 Aralık 2026)". */
+   diye kırılıp kapağı ilk ekranda 30 piksel uzatıyordu (390, ölçüldü). Ölçüm eski TechnicalPulse.module.css (19 Aralık 2026’da silindi, git geçmişinde) → "ÖLÇÜM (1 Aralık 2026)". */
 .track[data-variant="latest"] { gap:14px; }
 .track[data-variant="latest"] .head { font-size:15px; }
 .track[data-variant="latest"] .day { font-size:14px; }
@@ -114,7 +114,7 @@
    Hap yalnız düğüm sığdırınca rayda: şerit bir kap ve < 440'ta (düğüm
    < 110; 768'de kolon ~346) hap eski yerinde, düğümün dibinde kalıyor —
    rayda dursa komşu düğümün noktasını örterdi. Detay kapağı (`current`)
-   değişmedi. Ölçüm TechnicalPulse.module.css → "ÖLÇÜM (2 Aralık 2026)". */
+   değişmedi. Ölçüm eski TechnicalPulse.module.css (19 Aralık 2026’da silindi, git geçmişinde) → "ÖLÇÜM (2 Aralık 2026)". */
 .track[data-variant="latest"] { container:edition-track / inline-size; gap:10px; }
 @media (min-width: 480px) {
   .track[data-variant="latest"] .node { gap:1px; padding-top:26px; }

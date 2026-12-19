@@ -54,30 +54,45 @@ async function getWeekMove(symbol: string): Promise<WeekMove | null> {
   }
 }
 
-async function AskMovePanel({ symbol, locale, t }: { symbol: string; locale: Locale; t: Dictionary }) {
+/* İKİYE AYRILDI (19 Aralık 2026, mobil turu 3). 25 Ekim'den beri soru ve
+   haftanın hareketi TEK panelin iki kolonuydu ve özetin hemen altında
+   duruyordu. Sahibinin sözü: "Claude analizi direkt gözümüze sokulmasın";
+   Son 5 Seans fiyatın kendi bağlamı (karşılamadaki haftalık değişimin
+   ayrıntısı), soru ise sayfayı okuduktan sonra akla takılan. Haftanın
+   hareketi yukarıda kaldı (`WeekMoveSlot`), soru Değerleme'nin sonuna,
+   Şirket Analizi kartının yanına indi (`AskSlot`, page.tsx). İki panel
+   aynı kabuğu (`styles.panel` + `single`) kullanıyor. */
+async function WeekMovePanel({ symbol, locale, t }: { symbol: string; locale: Locale; t: Dictionary }) {
   const configured = insightsConfigured();
   const [week, automated] = await Promise.all([getWeekMove(symbol), automatedReader()]);
-  if (!configured && !week) return null;
+  if (!week) return null;
   return (
-    <Panel data-askmove="" className={cn(styles.panel, (!configured || !week) && styles.single)}>
-      {configured && (
-        <div className={styles.col}>
-          <AskStockPanel symbol={symbol} locale={locale} t={t} />
-        </div>
-      )}
-      {week && (
-        <div className={styles.col}>
-          <WeekMoveCard week={week} noteEnabled={configured && !automated} locale={locale} labels={t.stockInsight} copy={t.stockWeek} />
-        </div>
-      )}
+    <Panel data-askmove="" className={cn(styles.panel, styles.single)}>
+      <div className={styles.col}>
+        <WeekMoveCard week={week} noteEnabled={configured && !automated} locale={locale} labels={t.stockInsight} copy={t.stockWeek} hero={t.stockHero} />
+      </div>
     </Panel>
   );
 }
 
-export function AskMoveSlot({ symbol, locale, t }: { symbol: string; locale: Locale; t: Dictionary }) {
+export function WeekMoveSlot({ symbol, locale, t }: { symbol: string; locale: Locale; t: Dictionary }) {
   return (
-    <Suspense fallback={<Skeleton className={styles.skeleton} />}>
-      <AskMovePanel symbol={symbol} locale={locale} t={t} />
+    <Suspense fallback={<Skeleton className={styles.weekSkeleton} />}>
+      <WeekMovePanel symbol={symbol} locale={locale} t={t} />
+    </Suspense>
+  );
+}
+
+/** Bu Hisseye Sor — yapılandırılmamışsa hiç basılmaz (yedek de yok). */
+export function AskSlot({ symbol, locale, t }: { symbol: string; locale: Locale; t: Dictionary }) {
+  if (!insightsConfigured()) return null;
+  return (
+    <Suspense fallback={<Skeleton className={styles.askSkeleton} />}>
+      <Panel data-askmove="" className={cn(styles.panel, styles.single)}>
+        <div className={styles.col}>
+          <AskStockPanel symbol={symbol} locale={locale} t={t} />
+        </div>
+      </Panel>
     </Suspense>
   );
 }

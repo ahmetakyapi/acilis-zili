@@ -2,7 +2,6 @@ import {
   ChartFooter,
   type FooterStat,
 } from "@/components/earnings/ChartFooter";
-import { CaretDown } from "@phosphor-icons/react/dist/ssr";
 import { cn, titleCaseLabel } from "@/lib/utils";
 import styles from "@/components/earnings/EarningsReport.module.css";
 
@@ -146,12 +145,9 @@ export function GuidanceRanges({
   title,
   legendRange,
   legendConsensus,
-  axisNote,
-  howToRead,
   verdictLabels,
   formatRange,
   formatEnds,
-  formatPercent,
   footer = [],
   locale,
   className,
@@ -160,15 +156,6 @@ export function GuidanceRanges({
   title: string;
   legendRange: string;
   legendConsensus: string;
-  /* Yokluk açıklaması SATIR SATIR DEĞİL, bir kez lejantta: kayıtların
-     çoğunda beklenti yok ve satır başına bir cümle yazmak kartın yarısını
-     aynı ifadeyle dolduruyordu. Açıklamanın tamamı `axisNote` içinde. */
-  /** "Çubuklar orta noktaya göre ölçekli · eksen ±{value}" */
-  axisNote: string;
-  /** Açıklamayı saran açılır satırın adı: "Grafik Nasıl Okunur". */
-  howToRead: string;
-  /** Eksen ucundaki yüzdeyi okuyucunun dilinde yazar. */
-  formatPercent: (value: number) => string;
   verdictLabels: GuidanceVerdictLabels;
   /** Aralığın TAMAMINI biçimlendirir — birim iki kez yazılmasın diye tek
       çağrı: "10,3 – 10,8 Mr $", "%83 – %85". */
@@ -496,34 +483,12 @@ export function GuidanceRanges({
         })}
       </ul>
 
-      {/* EKSEN YAZILIYOR. Çubuğun uzunluğu kart içinde GÖRECELİ: en geniş
-          bant ekseni belirliyor ve öteki bantlar ona göre kısalıyor. Bu satır
-          olmadan uzun bir çubuk "geniş aralık" diye okunuyordu, oysa yalnızca
-          "bu karttaki en geniş bant" demek. Ucundaki yüzde, çubukları mutlak
-          olarak da okunur kılıyor. */}
-      {axis > 0 && (
-        /* Ölçü sınırı: kart tam genişlikte olduğunda bu açıklama satır
-           başına 104 karaktere çıkıyordu (ölçüldü). Metin kartın altında
-           tek blok hâlinde duruyor, kısıtlayacak bir komşusu yok.
-           KATLANIR (24 Eylül). Altı satırlık bu paragraf (1440'ta 99
-           piksel, telefonda sekiz satır) kartın boyunu sürüyordu ve kart
-           boyu yan taraftaki gelir grafiğini 920 piksele geriyordu —
-           sütunları eninden uzun bir grafik. Açıklama bir kez okunacak bir
-           şey; adı görünür, metni bir dokunuş ötede. */
-        <details className={cn(styles.axisNote, "-mt-1 text-tiny text-muted")}>
-          <summary className="min-h-11 sm:min-h-0">
-            {howToRead}
-            <CaretDown aria-hidden size={12} weight="bold" />
-          </summary>
-          {/* `step-in` evin açılır-içerik girişi (globals.css): paragraf
-              tek karede beliriyordu. Global sınıf, modül keyframe'i değil —
-              CSS modülü keyframe adını yerelleştirirdi. */}
-          <p className="step-in mt-1.5 max-w-[62ch]">
-            {axisNote.replace("{value}", formatPercent(axis * 100))}
-          </p>
-        </details>
-      )}
-
+      {/* "GRAFİK NASIL OKUNUR" KALKTI (19 Aralık 2026, Mobil Tur 3; ortak
+          brif: "Nasıl Okunur kutuları yerine doğrudan etiketle okunur düzen").
+          Katlı açıklama eksenin göreli olduğunu ("orta noktaya göre ölçekli ·
+          eksen ±%X") anlatıyordu; şeridin iki ucu zaten gerçek sayısıyla
+          yazılı (aşağıda "UÇLARA GERÇEK SAYILAR"), beklenti üçgeni
+          lejantta. Okurun çözmesi gereken bir yüzde ekseni kalmadı. */}
       <ChartFooter stats={footer} locale={locale} />
     </section>
   );

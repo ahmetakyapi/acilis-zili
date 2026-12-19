@@ -22,81 +22,84 @@
      1440 kolon dipleri sol 5514 / sağ 5536 → 22 (≤ 40)
      yatay taşma 0, kutusundan taşan / kırpılan karo öğesi 0
      (1440/1024/768/390/360, TR ve EN). */
-.panel { min-width: 0; }
-.grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  padding: 2px 16px 16px;
-}
-@media (min-width: 640px) { .grid { padding-inline: 20px; } }
-.grid > li { display: flex; min-width: 0; }
-.grid > li[data-lead] { grid-column: 1 / -1; }
+/* BEŞİNCİ TUR (19 Aralık 2026, telefon turu 3): KAROLAR BÖLGELİ KOMPAKT
+   LİSTEYE DÖNDÜ (gerekçe WorldStrip.tsx → "BEŞİNCİ TUR"). Yukarıdaki
+   dördüncü turun ölçümü tarihçe; güncel ölçüm aşağıda, kod yanında.
 
-.tile {
-  --tone-wash: transparent;
-  position: relative;
+   Satır [bayrak 28 | ad / endeks | değer hapı]; hap sabit en az genişlikte
+   ve sağa yaslı, beş satırda aynı sütunda (hizalama kuralı). Bölge başlığı
+   13/500 soluk; satırlar arası hairline, gruplar arası 14 piksel.
+   Hap zemini yönün wash'ı, doygunluk `--heat` (0,35–1); `--heat` 0 olan hap
+   (son kapanış, yatay) ve "Veri Yok" nötr çökük tonda.
+   Ölçüm (sahte sağlayıcı, iki tema): panel 390'da 508 → 526 (beş satır
+   + iki bölge başlığı; karo ızgarası 2+2+1 idi), satır 52; hap sağ kenarı
+   beş satırda aynı. olc.mjs 1440/1024/390/360: yatay taşma 0, kırpık 0. */
+.panel { min-width: 0; }
+.groups { display: grid; align-content: start; gap: 14px; padding: 0 16px 14px; }
+@media (min-width: 640px) { .groups { padding-inline: 20px; } }
+.group { display: grid; min-width: 0; }
+.region {
+  margin: 0; padding-bottom: 4px;
+  color: var(--text-muted); font-size: var(--text-small); font-weight: 500; line-height: 1.3;
+}
+.list { display: grid; margin: 0; padding: 0; list-style: none; }
+.list > li { min-width: 0; border-top: 1px solid var(--line-soft); }
+
+.row {
+  --row-out: 8px;
   display: grid;
-  flex: 1;
-  grid-template-columns: 28px minmax(0, 1fr);
-  grid-template-rows: auto auto 1fr;
-  grid-template-areas: "flag name" "meta meta" "value value";
+  grid-template-columns: 28px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 4px 10px;
-  min-width: 0;
-  padding: 10px 12px 12px;
+  column-gap: 12px;
+  min-height: 52px;
+  margin-inline: calc(var(--row-out) * -1);
+  padding: 8px var(--row-out);
   border-radius: var(--radius-sm);
+  transition: background-color 180ms var(--ease-brand);
+}
+.flag {
+  display: grid; place-items: center; width: 28px; height: 28px;
+  border-radius: 7px; background: var(--surface-sunken);
+  font-size: 17px; line-height: 1;
+}
+.who { display: grid; gap: 1px; min-width: 0; }
+.name { min-width: 0; overflow: hidden; color: var(--text-strong); font-size: var(--text-base); font-weight: 600; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+.meta { display: flex; flex-wrap: wrap; gap: 0 8px; min-width: 0; color: var(--text-muted); font-size: var(--text-small); font-weight: 400; line-height: 1.35; }
+.note { font-weight: 500; }
+
+/* Değer hapı: tek kalın öğe (600), yön üçgeni + işaretsiz yüzde; sabit en
+   az genişlik sütunu hizalar. */
+.pill {
+  --tone-wash: transparent;
+  --tone-ink: var(--text-body);
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  min-width: 84px; height: 30px; padding-inline: 10px;
+  border-radius: 999px;
   background:
     linear-gradient(color-mix(in srgb, var(--tone-wash) calc(var(--heat, 0) * 100%), transparent) 0 0),
     var(--surface-sunken);
-  transition: box-shadow 180ms var(--ease-brand);
+  color: var(--tone-ink);
+  font-size: var(--text-base); font-weight: 600; letter-spacing: -0.01em; line-height: 1; white-space: nowrap;
 }
-.tile[data-tone="up"] { --tone-wash: var(--up-wash); }
-.tile[data-tone="down"] { --tone-wash: var(--down-wash); }
-/* Lider karo tek satır: değer sağda, adla aynı hatta. */
-.grid > li[data-lead] .tile {
-  grid-template-columns: 28px minmax(0, 1fr) auto;
-  grid-template-rows: auto auto;
-  grid-template-areas: "flag name value" "flag meta value";
-  row-gap: 0;
-  padding-block: 10px;
-}
-.grid > li[data-lead] .value { justify-items: end; text-align: right; }
+.pill[data-tone="up"] { --tone-wash: var(--up-wash); --tone-ink: var(--up); }
+.pill[data-tone="down"] { --tone-wash: var(--down-wash); --tone-ink: var(--down); }
+.pill[data-state="lastClose"], .pill[data-state="missing"] { color: var(--text-muted); }
+.pill[data-state="missing"] { font-weight: 500; }
+.tri { font-size: max(0.72em, 13px); line-height: 1; }
 
-.flag {
-  grid-area: flag;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 7px;
-  background: var(--surface);
-  font-size: 17px;
-  line-height: 1;
-}
-.name { grid-area: name; min-width: 0; color: var(--text-strong); font-size: var(--text-read); font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; overflow-wrap: anywhere; }
-.meta { grid-area: meta; min-width: 0; display: flex; flex-wrap: wrap; gap: 0 6px; color: var(--text-muted); font-size: var(--text-tiny); line-height: 1.4; }
-/* Fon sembolü ana fontta (sahibinin 1 Aralık kararı; 19 Aralık 2026'da mono kalktı). */
-.symbol { font-weight: 600; letter-spacing: 0.01em; }
-.value { grid-area: value; align-self: end; display: grid; gap: 2px; min-width: 0; margin-top: 6px; }
-.grid > li[data-lead] .value { align-self: center; margin-top: 0; }
-.pct { font-size: 22px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.05; white-space: nowrap; }
-.pct[data-quiet] { color: var(--text-muted); }
-.note { color: var(--text-muted); font-size: var(--text-tiny); font-weight: 600; line-height: 1.3; }
-
-/* Geri bildirim tonla ve kenarla (hareket.md: hover'da kaldırma yok). */
+/* Geri bildirim tonla (hareket.md: hover'da kaldırma yok). */
 @media (hover: hover) and (pointer: fine) {
-  .tile:hover { box-shadow: inset 0 0 0 1px var(--line-strong); }
+  .row:hover { background: var(--primary-tint); }
 }
-.tile:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px; }
-.tile:active { scale: 0.992; }
-@media (prefers-reduced-motion: reduce) { .tile { transition: none; } .tile:active { scale: none; } }
+.row:focus-visible { outline: 2px solid var(--line-focus); outline-offset: -2px; }
+.row:active { background: var(--primary-tint); }
+@media (prefers-reduced-motion: reduce) { .row { transition: none; } }
 
 /* TABLET ÇİFTİ (768–1279): panel Hareketler'in boyuna gerili (PanelPair
-   `.fill` sütun flex'i). Izgara aradaki payı alır, karolar satırları eşit
-   paylaşır (lider karo içeriği kadar); karonun içinde ad üstte, değer
-   dipte (`align-content: space-between`). Pay panel araları değil karonun
-   kendisi. */
+   `.fill` sütun flex'i). Gruplar aradaki payı satır sayılarıyla orantılı
+   alır (`--n`), satırlar eşit uzar; pay panel araları değil satırların kendisi. */
 @media (min-width: 768px) and (max-width: 1279px) {
-  .grid { flex: 1; grid-template-rows: auto; grid-auto-rows: 1fr; }
+  .groups { flex: 1; display: flex; flex-direction: column; }
+  .group { display: flex; flex: var(--n, 1) 1 auto; flex-direction: column; }
+  .list { flex: 1; grid-auto-rows: 1fr; }
 }

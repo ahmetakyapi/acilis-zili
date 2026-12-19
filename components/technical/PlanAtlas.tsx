@@ -2,10 +2,10 @@ import { verdictLabel, verdictOf, type VerdictKey } from "@/lib/analysis";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import type { Quote } from "@/lib/providers/types";
 import type { TechnicalAnalysisRow } from "@/lib/schema";
-import { formatRange, planPosition, riskReward, technicalHref } from "@/lib/technical";
+import { formatRange, technicalHref } from "@/lib/technical";
+import { planFacts, planStatusTone } from "@/lib/technical-plan-status";
 import { atlasGeometry, atlasSentence, domainFraction, type AtlasSummary } from "@/lib/technical-visuals";
 import { formatPercent, formatPercentPlain, formatPrice } from "@/lib/utils";
-import { planPositionLabel } from "./card-text";
 import { PlanAtlasView, type AtlasGroup, type AtlasRowView } from "./PlanAtlasView";
 
 type PlanAtlasItem = {
@@ -31,8 +31,8 @@ const GROUP_ORDER: readonly VerdictKey[] = ["buy", "hold", "sell"];
  * gerekçe `PlanAtlasView`).
  *
  * VERİ KARTLA AYNI KAYNAKTAN. Fiyat kartın fiyatı (canlı kotasyon, yoksa
- * analiz anı), konum kartın `planPosition`ı, tepedeki cümle pano araç
- * çubuğunun sayılarıyla aynı `atlasSummary`den. Kotasyonu olmayan satırın
+ * analiz anı), durum kartın ve açılış listesinin `planFacts`ı, tepedeki
+ * cümle aynı durumları sayan `atlasSummary`den. Kotasyonu olmayan satırın
  * çubuğu içi boş (yalnız kenar) ve künyesi "Analiz Anında": eski bir fiyat seans
  * içi gibi basılmıyor (CLAUDE.md, veri dürüstlüğü 4).
  *
@@ -71,60 +71,65 @@ export function PlanAtlas({
       /* Plansız TUT satırı grubun ekseninde (stop → hedef) çizilemez; seviye
          ölçeğiyle çizmek aynı eksende başka bir şey göstermek olurdu. */
       const geometry = verdict !== "sell" && drawn?.scale === "levels" ? null : drawn;
-      const position = planPosition(price, row.entryLow, row.entryHigh, row.stop);
+      /* DURUM KARTLA VE AÇILIŞ LİSTESİYLE AYNI HESAPTAN (19 Aralık 2026,
+         birleştirme incelemesi): satırın etiketi ve tonu `planFacts`in
+         `kind`ı; eski `planPosition` + `planPositionLabel` ikilisi aynı
+         hisseye listeden farklı bir ad veriyordu ("Bölgenin %0,6 Altında"
+         ↔ "Stopa Yakın"). */
+      const facts = planFacts(verdict, price, row);
+      const planned = facts.kind !== "noBuy" && facts.kind !== "noData";
+      const statusTone = planStatusTone(facts.kind);
+      const tone: AtlasRowView["distanceTone"] = statusTone === "up" || statusTone === "down" ? statusTone : undefined;
 
       /* Sağ sütun: fiyatın ölçeğin referansına göre yeri, işaretli. Plan
-         ölçeğinde referans alım bölgesi (kart rozetinin sayısı), seviye
-         ölçeğinde 1'deki seviye. */
+         ölçeğinde referans alım bölgesi (kart cümlesinin sayısı), seviye
+         ölçeğinde 1'deki seviye. Renk durumun tonundan. */
       let distance = "";
       let distanceTone: AtlasRowView["distanceTone"];
-      if (geometry?.scale === "plan" && position) {
-        if (position.kind === "inZone") {
-          distance = v.inZone;
-          distanceTone = "up";
-        } else if (position.kind === "belowStop") {
-          distance = v.belowStop;
-          distanceTone = "down";
-        } else {
-          distance = formatPercent(position.kind === "above" ? position.pct : -position.pct, locale, 1);
-        }
+      if (geometry?.scale === "plan" && planned && facts.side !== null) {
+        distanceTone = tone;
+        if (facts.kind === "belowStop") distance = v.belowStop;
+        else if (facts.kind === "nearStop" && facts.side === "inZone") distance = t.planStatus.label.nearStop;
+        else if (facts.side === "inZone") distance = v.inZone;
+        else distance = formatPercent(facts.side === "above" ? facts.zonePct ?? 0 : -(facts.zonePct ?? 0), locale, 1);
       } else if (geometry && price !== null) {
         distance = formatPercent(((price - geometry.unit) / geometry.unit) * 100, locale, 1);
       }
 
       /* Ayrıntı satırları — kartın üç hücresinin sayıları, aynı biçimle. */
-      const facts: AtlasRowView["facts"] = [];
+      const lines: AtlasRowView["facts"] = [];
       if (geometry?.scale === "plan" && row.entryLow !== null && row.entryHigh !== null) {
-        facts.push({ label: t.technical.entryZone, value: formatRange(row.entryLow, row.entryHigh, locale) });
+        lines.push({ label: t.technical.entryZone, value: formatRange(row.entryLow, row.entryHigh, locale) });
         const targets = [...row.targets].sort((a, b) => a - b);
         targets.forEach((target, index) =>
-          facts.push({ label: t.technical.target.replace("{n}", String(index + 1)), value: money(target), tone: "up" }),
+          lines.push({ label: t.technical.target.replace("{n}", String(index + 1)), value: money(target), tone: "up" }),
         );
         if (row.stop !== null) {
-          facts.push({ label: t.technical.stop, value: money(row.stop), tone: "down" });
+          lines.push({ label: t.technical.stop, value: money(row.stop), tone: "down" });
           if (price !== null && price > row.stop) {
-            facts.push({ label: v.distanceStop, value: formatPercentPlain(((price - row.stop) / price) * 100, locale, 1) });
+            lines.push({ label: v.distanceStop, value: formatPercentPlain(((price - row.stop) / price) * 100, locale, 1) });
           }
         }
-        const rr = riskReward(row.entryHigh, row.stop, row.targets);
-        if (rr) {
-          facts.push({
+        /* Risk/getiri kartla aynı kaynaktan: plan bozulmuşken ya da hedef
+           geçilmişken yazılmaz (`planFacts` → `ratio: null`). */
+        if (facts.ratio !== null) {
+          lines.push({
             label: t.technical.riskReward,
-            value: t.technical.riskRewardValue.replace("{n}", formatPrice(rr.ratio, locale, { digits: 1 })),
+            value: t.technical.riskRewardValue.replace("{n}", formatPrice(facts.ratio, locale, { digits: 1 })),
           });
         }
       } else if (geometry && price !== null) {
-        facts.push({
+        lines.push({
           label: verdict === "sell" ? v.axisSell : t.technical.planNearestResistance,
           value: money(geometry.unit),
           tone: verdict === "sell" ? "down" : undefined,
         });
-        facts.push({ label: t.technical.planNearestSupport, value: money(geometry.base) });
-        facts.push({
+        lines.push({ label: t.technical.planNearestSupport, value: money(geometry.base) });
+        lines.push({
           label: verdict === "sell" ? v.distanceSell : t.technical.planToResistance,
           value: formatPercentPlain(((geometry.unit - price) / price) * 100, locale, 1),
         });
-        facts.push({ label: v.distanceSupport, value: formatPercentPlain(((price - geometry.base) / price) * 100, locale, 1) });
+        lines.push({ label: v.distanceSupport, value: formatPercentPlain(((price - geometry.base) / price) * 100, locale, 1) });
       }
 
       return {
@@ -137,10 +142,10 @@ export function PlanAtlas({
         fromSnapshot,
         priceText: formatPrice(price, locale, { currency: true }),
         priceLabel: fromSnapshot ? t.technical.atAnalysis : priceLabel,
-        positionText: position ? planPositionLabel(position, locale, t) : null,
+        positionText: planned && facts.price !== null ? t.planStatus.label[facts.kind] : null,
         distance,
         distanceTone,
-        facts,
+        facts: lines,
         /* OKUMA PANELİ GEREKÇEYİ DE TAŞIYOR (10 Kasım). Panel yalnız
            sayılardı ve 1440'ta 372 piksel tutuyordu, yanındaki 16 satırlık
            çizim 650: altında ~280 piksel boş kalıyordu (ölçüldü). Kartın

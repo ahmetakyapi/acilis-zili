@@ -6,7 +6,8 @@ import { Skeleton } from "@/components/ui/primitives";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/config";
 import type { InsightText, MoveInsight } from "@/lib/stock-insights";
-import { cn, formatPercent } from "@/lib/utils";
+import { cn, formatPercent, formatPrice } from "@/lib/utils";
+import { sessionHalfWidths } from "./stock-lines";
 import { LOUD_VOLUME_RATIO, rangePosition, weekDigest, type RangePoint } from "@/lib/week-digest";
 import { loudestSession, type WeekMove } from "./week-move";
 import styles from "./WeekMove.module.css";
@@ -66,6 +67,7 @@ export function WeekMoveCard({
   locale,
   labels,
   copy,
+  hero,
 }: {
   week: WeekMove;
   /** Claude anahtarı var mı (sunucuda `insightsConfigured`). Yoksa not alanı hiç yok. */
@@ -73,6 +75,8 @@ export function WeekMoveCard({
   locale: Locale;
   labels: Labels;
   copy: WeekLabels;
+  /** Son 5 Seans başlığı ve sütun adları (19 Aralık 2026). */
+  hero: Dictionary["stockHero"];
 }) {
   const { symbol } = week;
   const titleId = useId();
@@ -155,10 +159,13 @@ export function WeekMoveCard({
      yüzde ve gürültülü seansta hacim katı. Ölçek haftanın en sert seansı;
      S&P 500'ün aynı günkü değişimi şeridin üstünde çentik. Satırlar kutunun
      tam genişliğini kullanır; not yokken de kart sayılarıyla doludur. */
-  const market = week.marketSessions?.length === week.sessions.length ? week.marketSessions : null;
-  const peak = Math.max(...week.sessions.map((s) => Math.abs(s.changePct)), ...(market ?? []).map((s) => Math.abs(s.changePct)), 0.5);
-  /* Sıfır kulvarın ortasında; yarım kulvar = haftanın en sert seansı. */
-  const half = (value: number) => (Math.abs(value) / peak) * 50;
+  /* DEĞİŞTİ (19 Aralık 2026, mobil turu 3; sahibinin sözü: "anlaşılabilir
+     değil"). S&P 500 çentiği ve altındaki "| S&P 500" lejantı kalktı: aynı
+     şeritte iki ayrı ölçünün imi okurun çözmesi gereken bir çizimdi; piyasa
+     karşılaştırması büyük sayının altında yazılı ("S&P 500 +%1,63 · Piyasanın
+     0,05 Puan Üstünde"). Satır artık gün · KAPANIŞ · sıfır çizgisine oturan
+     şerit · değişim. Ölçek yalnız hissenin beş seansı (`sessionHalfWidths`). */
+  const halves = sessionHalfWidths(week.sessions.map((s) => s.changePct));
   const stockTone = tone(week.changePct);
   const loudest = loudestSession(week.sessions);
   const gap = week.marketPct !== null ? week.changePct - week.marketPct : null;
@@ -174,7 +181,7 @@ export function WeekMoveCard({
     <section ref={ref} className={styles.card} aria-labelledby={titleId} aria-busy={state.status === "loading" || state.status === "idle"}>
       <div className={styles.head}>
         <h2 id={titleId} className={styles.title}>
-          {labels.moveTitle}
+          {hero.sessionsTitle}
         </h2>
         {state.explained ? (
           <span className={styles.badge} data-explained={state.explained}>
@@ -184,7 +191,7 @@ export function WeekMoveCard({
           <Sparkle className={styles.icon} size={17} weight="duotone" aria-hidden />
         ) : null}
       </div>
-      <p className={styles.window}>{labels.window.replace("{range}", rangeLabel(week.from, week.to, locale))}</p>
+      <p className={styles.window}>{rangeLabel(week.from, week.to, locale)}</p>
 
       <div className={styles.figure}>
         <div className={styles.lead}>
@@ -214,10 +221,13 @@ export function WeekMoveCard({
             {week.sessions.map((session, i) => {
               const dayTone = tone(session.changePct);
               const loud = (session.volumeRatio ?? 0) >= LOUD_VOLUME;
-              const marketDay = market?.[i]?.changePct;
               return (
                 <li key={session.date} data-loudest={i === loudest || undefined}>
                   <span className={styles.dayName}>{weekday(session.date, locale)}</span>
+                  <span className={cn("numeral", styles.dayClose)}>
+                    <span className="sr-only">{hero.sessionClose} </span>
+                    {formatPrice(session.close, locale, { currency: true })}
+                  </span>
                   <span className={cn("value-lane", styles.lane)} data-draw="" aria-hidden>
                     {dayTone !== "flat" && (
                       <i
@@ -226,15 +236,12 @@ export function WeekMoveCard({
                         data-end={dayTone === "up" ? "end" : "start"}
                         style={
                           dayTone === "up"
-                            ? { left: "50%", width: `${half(session.changePct)}%` }
-                            : { right: "50%", width: `${half(session.changePct)}%` }
+                            ? { left: "50%", width: `${halves[i]}%` }
+                            : { right: "50%", width: `${halves[i]}%` }
                         }
                       />
                     )}
                     <i className="value-notch" data-quiet="" style={{ left: "50%" }} />
-                    {marketDay !== undefined && (
-                      <i className={cn("value-notch", styles.marketNotch)} style={{ left: `${50 + Math.sign(marketDay) * half(marketDay)}%` }} />
-                    )}
                   </span>
                   <span className={cn("numeral", styles.dayValue)} data-tone={dayTone}>
                     {formatPercent(session.changePct, locale, 1)}
@@ -259,19 +266,13 @@ export function WeekMoveCard({
               );
             })}
           </ol>
-          {market && (
-            <p className={styles.legend} aria-hidden>
-              <i />
-              S&amp;P 500
-            </p>
-          )}
         </figure>
       </div>
 
       {/* Claude anahtarı yoksa not alanı yok; kartı haftanın okuması doldurur. */}
       {!noteEnabled && (
         <div className={styles.note} data-state="failed">
-          <WeekDigestView week={week} locale={locale} copy={copy.digest} />
+          <WeekDigestView week={week} locale={locale} copy={copy.digest} summary={hero.weekDetail} />
         </div>
       )}
       {noteEnabled && (
@@ -305,7 +306,7 @@ export function WeekMoveCard({
             </>
           ) : state.status === "failed" ? (
             <>
-              <WeekDigestView week={week} locale={locale} copy={copy.digest} />
+              <WeekDigestView week={week} locale={locale} copy={copy.digest} summary={hero.weekDetail} />
               <p className={styles.failed}>{copy.dataOnly}</p>
             </>
           ) : (
@@ -346,7 +347,10 @@ type DigestLabels = WeekLabels["digest"];
  * kutusu hiç basılmaz. Gün satırları zaten S&P çentiğini taşıyor; buradaki
  * sayılar o satırların özeti, yeni veri değil.
  */
-function WeekDigestView({ week, locale, copy }: { week: WeekMove; locale: Locale; copy: DigestLabels }) {
+/* HAFTANIN OKUMASI AÇILIR AYRINTIDA (19 Aralık 2026, mobil turu 3). Kartın
+   altında aralık şeridi + üç kutu her zaman açıktı ve telefonda kartı ~430
+   piksel uzatıyordu; satırlar haftayı zaten anlatıyor. Ayrıntı isteyen açar. */
+function WeekDigestView({ week, locale, copy, summary }: { week: WeekMove; locale: Locale; copy: DigestLabels; summary: string }) {
   const digest = weekDigest(week);
   const { range, loudest, volume, market } = digest;
   if (!range && !loudest && !volume && !market) return null;
@@ -360,8 +364,12 @@ function WeekDigestView({ week, locale, copy }: { week: WeekMove; locale: Locale
     lane = { zero, from: Math.min(zero, end), width: Math.abs(end - zero), tone: tone(range.close) };
   }
   return (
+    <details className={styles.digestFold}>
+      <summary>
+        {summary}
+        <span aria-hidden className={styles.plus}>+</span>
+      </summary>
     <div className={styles.digest}>
-      <p className={styles.digestTitle}>{copy.title}</p>
       {range && lane && (
         <div className={styles.range}>
           <p className={styles.rangeHead}>
@@ -422,5 +430,6 @@ function WeekDigestView({ week, locale, copy }: { week: WeekMove; locale: Locale
         )}
       </dl>
     </div>
+    </details>
   );
 }

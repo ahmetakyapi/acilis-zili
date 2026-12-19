@@ -11,6 +11,7 @@ import { getStatus } from "@/lib/data";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { SECTOR_ETFS, loadBoardQuotes } from "@/lib/market-boards";
 import { quoteBasis } from "@/lib/market-hours";
+import { breadthVerdict, pickLabel, themeEndLabel, type PickLabel, type Tone } from "@/lib/market-texture";
 import { loadThemeBoard, type ThemeCard } from "@/lib/theme-board";
 import { cn, directionOf, directionText, formatPercent, NO_VALUE } from "@/lib/utils";
 import styles from "./MarketTexture.module.css";
@@ -171,6 +172,12 @@ export function SectorRibbonView({ entries, locale, t }: { entries: readonly Sec
      "11/11"i yineliyordu. Yerine bandın asıl sayısı: on bir fonun ortadaki
      değişimi (aynı `counted` kümesi, yeni veri yok); genişlik sözü altında
      künye. */
+  /* TEK SATIR HÜKÜM (19 Aralık 2026; sahibinin sözü: "daha görsel ve daha
+     anlaşılabilir olmalı"). Ölçer "10/11" diyordu ama okur bunun ne demek
+     olduğunu kendisi çıkarıyordu. Ölçerin yanındaki ilk satır artık günün
+     sözü: "Geniş Tabanlı Yükseliş", "Karışık Seyir"… (eşikler
+     lib/market-texture.ts → breadthVerdict). Medyan ve sayım altında. */
+  const verdict = breadthVerdict(risers, fallers, counted.length);
   const values = counted.map((tile) => tile.value!).sort((a, b) => a - b);
   const median =
     values.length === 0
@@ -198,6 +205,14 @@ export function SectorRibbonView({ entries, locale, t }: { entries: readonly Sec
               total={counted.length}
               label={t.today.sectorsBreadthLabel.replace("{up}", String(risers)).replace("{down}", String(fallers))}
             >
+              <span className={styles.gaugeVerdict} data-tone={verdict.tone}>
+                {verdict.tone === "up" ? (
+                  <ArrowUp weight="bold" size={13} aria-hidden />
+                ) : verdict.tone === "down" ? (
+                  <ArrowDown weight="bold" size={13} aria-hidden />
+                ) : null}
+                {t.today.sectorsVerdict[verdict.verdict]}
+              </span>
               {median !== null && (
                 <span className={styles.gaugeMedian}>
                   <span className={styles.gaugeMedianLabel}>{t.today.sectorsMedian}</span>
@@ -259,6 +274,13 @@ export type SectorTile = { symbol: string; name: string; value: number | null; b
  *
  * Son kapanıştaki fon (`bar: false`, `note`): çubuksuz, yıkamasız, yüzdesi
  * soluk ve künyeli — başka günün hareketi bugünün cetveline konmaz.
+ *
+ * DEĞİŞTİ (19 Aralık 2026; sahibinin sözü: "daha görsel ve daha
+ * anlaşılabilir olmalı"): karo artık SATIR — simge, ad, yüzde; yön şeridi
+ * ve karodaki çubuk kalktı, büyüklüğü on bir hücrelik ısı şeridi okutuyor
+ * (aşağıda, `stripCell`). Telefonda ad üstte, yüzde altında. Ölçü CSS →
+ * "TEK BAKIŞTA OKUNAN BANT". Şerit verisi (`tileLane`) DOM'da duruyor,
+ * CSS gizliyor: geri dönüş tek kural.
  */
 /* TELEFONDA İKİ UÇ (15 Aralık, sahibinin isteği: "sektörler ve temalar
    ayrı sekme olmasın, alt alta görünsün ama çok daha kompakt olsun;
@@ -278,9 +300,37 @@ function sectorPicks(tiles: readonly SectorTile[]) {
   const slot = new Map<number, string>();
   up.forEach(({ index }, i) => slot.set(index, `up${i + 1}`));
   down.forEach(({ index }, i) => slot.set(index, `down${i + 1}`));
-  const rising = up.length > 0 && up.every(({ tile }) => (tile.value ?? 1) > 0);
-  const falling = down.length > 0 && down.every(({ tile }) => (tile.value ?? -1) < 0);
-  return { slot, rising, falling, hasDown: down.length > 0 };
+  /* SÖZ, OK VE RENK DEĞERİN İŞARETİNDEN (19 Aralık 2026). 15 Aralık'ta
+     yalnız "hepsi aynı yönde mi" soruluyordu ve ters durumda söz "En
+     Zayıf"a dönüyordu ama ok ve renk hep kırmızı kalıyordu: hepsinin
+     yükseldiği günde "↓ En Zayıf" altında yeşil +%0,13 (sahibinin ekran
+     görüntüsü). Artık hepsi artıdaysa sağ uç "↑ En Az Yükselen" ve yeşil,
+     hepsi ekside sol uç "↓ En Az Düşen" ve kırmızı; karışıksa söz nötr ve
+     oksuz (lib/market-texture.ts → pickLabel). Değeri olmayan (yedek) uç
+     nötr. */
+  const known = (list: typeof up) => list.flatMap(({ tile }) => (tile.value === null ? [] : [tile.value]));
+  return {
+    slot,
+    up: pickLabel("up", known(up)),
+    down: pickLabel("down", known(down)),
+    hasDown: down.length > 0,
+  };
+}
+
+const PICK_TEXT: Record<PickLabel, (t: Dictionary) => string> = {
+  topUp: (t) => t.today.sectorsTopUp,
+  leastDown: (t) => t.today.sectorsLeastDown,
+  strongest: (t) => t.today.sectorsStrongest,
+  topDown: (t) => t.today.sectorsTopDown,
+  leastUp: (t) => t.today.sectorsLeastUp,
+  weakest: (t) => t.today.sectorsWeakest,
+};
+
+/** Uç başlığının oku: yalnız ton bir yön söylüyorsa. */
+function ToneArrow({ tone }: { tone: Tone }) {
+  if (tone === "up") return <ArrowUp weight="bold" size={12} aria-hidden />;
+  if (tone === "down") return <ArrowDown weight="bold" size={12} aria-hidden />;
+  return null;
 }
 
 function SectorTiles({ tiles, gauge, locale, t }: { tiles: readonly SectorTile[]; gauge: React.ReactNode; locale: Locale; t: Dictionary }) {
@@ -295,6 +345,12 @@ function SectorTiles({ tiles, gauge, locale, t }: { tiles: readonly SectorTile[]
      karonun tamamını sıralı ızgarada açar (CSS → "İKİ UÇ, HER
      GENİŞLİKTE"). JS yok: FoldToggle onay kutusu. */
   const folded = tiles.filter((_, index) => !picks.slot.has(index)).length;
+  const stripLabel = tiles.some((tile) => tile.value !== null)
+    ? t.today.sectorsStripLabel.replace(
+        "{list}",
+        tiles.map((tile) => `${tile.name} ${tile.value === null ? NO_VALUE : formatPercent(tile.value, locale)}`).join(", "),
+      )
+    : undefined;
   return (
     <div className={styles.sectorFold}>
     <FoldToggle id="sektor-karolari" hiddenCount={folded} more={t.compact.showAll} less={t.compact.showLess} narrow={false}>
@@ -302,14 +358,46 @@ function SectorTiles({ tiles, gauge, locale, t }: { tiles: readonly SectorTile[]
       <li className={styles.gaugeCell} aria-hidden={gauge ? undefined : true}>
         {gauge}
       </li>
-      <li className={styles.pickLabel} data-side="up" aria-hidden>
-        <ArrowUp weight="bold" size={12} />
-        {picks.rising ? t.today.sectorsTopUp : t.today.sectorsStrongest}
+      {/* ISI ŞERİDİ (19 Aralık 2026; sahibinin sözü: "daha görsel ve daha
+          anlaşılabilir"). Telefonda yalnız iki uç görünüyordu, ortadaki
+          yedi fonun nerede durduğu "Tümünü Göster"in arkasındaydı. Şerit
+          on bir sektörü tek satırda, en güçlüden en zayıfa sıralı basar:
+          her hücre simge + yön rengi, ton hareketin büyüklüğüyle koyulaşır
+          (`sectorHeat`, karolarla aynı adımlar); artıdan eksiye geçilen
+          yerde hücreler arası boşluk açılır, gün kaç fonun yükseldiğini
+          rengin bittiği yerde söyler. Dokunma hedefi değil (hücre 30
+          piksel): ayrıntı altındaki uç satırlarında ve tam listede. */}
+      <li className={styles.stripCell} aria-hidden={stripLabel ? undefined : true}>
+        <span className={styles.strip} role={stripLabel ? "img" : undefined} aria-label={stripLabel}>
+          {tiles.map((tile, index) => {
+            const ranked = tile.bar && tile.value !== null;
+            const tone = ranked ? directionOf(tile.value) : "flat";
+            const Icon = SECTOR_ICONS[tile.symbol];
+            const previous = index > 0 ? tiles[index - 1] : null;
+            const cross = ranked && tone === "down" && previous !== null && previous.bar && (previous.value ?? 0) >= 0;
+            return (
+              <span
+                key={tile.symbol}
+                className={styles.stripSeg}
+                data-tone={tone}
+                data-level={ranked && tile.value !== 0 ? sectorHeat(tile.value!) : 0}
+                data-cross={cross ? "" : undefined}
+                aria-hidden
+              >
+                {Icon ? <Icon weight="duotone" size={15} /> : null}
+              </span>
+            );
+          })}
+        </span>
+      </li>
+      <li className={styles.pickLabel} data-side="up" data-tone={picks.up.tone} aria-hidden>
+        <ToneArrow tone={picks.up.tone} />
+        {PICK_TEXT[picks.up.label](t)}
       </li>
       {picks.hasDown && (
-        <li className={styles.pickLabel} data-side="down" aria-hidden>
-          <ArrowDown weight="bold" size={12} />
-          {picks.falling ? t.today.sectorsTopDown : t.today.sectorsWeakest}
+        <li className={styles.pickLabel} data-side="down" data-tone={picks.down.tone} aria-hidden>
+          <ToneArrow tone={picks.down.tone} />
+          {PICK_TEXT[picks.down.label](t)}
         </li>
       )}
       {tiles.map((tile, index) => {
@@ -630,17 +718,21 @@ export async function ThemeSpotlight({ locale, t }: { locale: Locale; t: Diction
             names={names}
             status={status}
           />
+          {/* Kart başlığı medyanın işaretinden (19 Aralık 2026): bütün
+              temalar artıdayken "En Zayıf Tema" altında yeşil ▲ +%0,24
+              duruyordu; şimdi "En Az Yükselen Tema" (lib/market-texture.ts
+              → themeEndLabel). */}
           <ExtremeCard
             card={top ?? null}
             members={topMembers}
-            label={t.today.strongestTheme}
+            label={THEME_END_TEXT[themeEndLabel("top", top?.median ?? null)](t)}
             locale={locale}
             t={t}
           />
           <ExtremeCard
             card={bottom ?? null}
             members={bottomMembers}
-            label={t.today.weakestTheme}
+            label={THEME_END_TEXT[themeEndLabel("bottom", bottom?.median ?? null)](t)}
             locale={locale}
             t={t}
           />
@@ -664,6 +756,13 @@ export async function ThemeSpotlight({ locale, t }: { locale: Locale; t: Diction
     />
   );
 }
+
+const THEME_END_TEXT: Record<ReturnType<typeof themeEndLabel>, (t: Dictionary) => string> = {
+  strongest: (t) => t.today.strongestTheme,
+  leastDown: (t) => t.today.leastDownTheme,
+  weakest: (t) => t.today.weakestTheme,
+  leastUp: (t) => t.today.leastUpTheme,
+};
 
 type ExtremeMember = { symbol: string; logoUrl: string | null; change: number | null };
 

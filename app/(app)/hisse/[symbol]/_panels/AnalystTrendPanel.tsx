@@ -215,10 +215,8 @@ export async function AnalystTrendPanel({ symbol, locale, t }: { symbol: string;
         </details>
         {/* Yöntem notu katlamada (30 Eylül, "daha kompakt"); kotasyon notu
             bu hisseye özgü, açıkta kalıyor. */}
-        <details className={styles.how}>
-          <summary>{d.howRead}</summary>
-          <p>{d.atNote}</p>
-        </details>
+        {/* "Nasıl Okunur" KALKTI (19 Aralık 2026, mobil turu 3; ORTAK kural).
+            Yığılı sütunlar ve fark sütunu adlarıyla okunuyor. */}
         {/* Analist kartındaki kotasyon notunun eşi: TSM'de dağılım Tayvan
             kotasyonunu izleyen analistlerden. */}
         {listing && listing !== symbol.toUpperCase() && (

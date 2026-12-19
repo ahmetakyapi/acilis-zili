@@ -95,19 +95,21 @@ header.hero.hero.hero {
  .coverage > div + div::before { display:none; }
 }
 
-/* ---- Telefon çipleri (19 Aralık 2026, mobil tur; gerekçe page.tsx →
-   "TELEFONDA ŞERİT DEĞİL"). < 640 kayan şerit gizli, saran çipler ve
-   katlama anahtarı görünür; ≥ 640 tersi. Anahtar çiplerin ardında aynı
-   hatta, çip biçiminde (kenarlıksız, mavi metin): "+10 Sektör Daha".
-   FoldToggle'ın kabı (`> div`) burada sarar; liste `display:contents` ile
-   çipleri doğrudan o kaba bırakır. Anahtarın ortak 12,5 piksellik yazısı
-   burada 14'e çıkar (künye/etiket ≥ 13). ---- */
-.phoneChips { display:none; grid-column:1 / -1; flex-wrap:wrap; align-items:center; gap:8px 6px; padding-top:12px; border-top:1px solid var(--line-soft); }
-.phoneChips > div { display:flex; flex:1 1 100%; flex-wrap:wrap; align-items:center; gap:8px 6px; }
-.phoneChips ul { display:contents; margin:0; padding:0; list-style:none; }
-.phoneChips li { display:flex; }
-.phoneChips label { min-height:44px; padding-inline:10px; border-radius:999px; font-size:14px; }
+/* ---- Telefon açılışı (19 Aralık 2026, mobil tur 3; gerekçe page.tsx →
+   "TELEFON AÇILIŞI"). < 640: kapsam sayıları yerine tek cümle
+   (CompanyPhone.module.css → `.lede`), kapak karoları (Liderler /
+   Sektörler) ve sektör çip şeridi basılmaz; sektör süzgeci aramanın
+   yanında (`SectorMenu`). Minyatür 64 piksele iner, başlık 26. Önceki
+   saran çipler ve katlama (aynı günün tur 2'si) kalktı. ---- */
 @media(max-width:639px) {
- .filters { display:none; }
- .phoneChips { display:flex; }
+ /* Kapak bir katman üstte: sektör seçicinin açılır listesi alttaki tablo
+    panelinin ALTINDA kalıyordu (390 ekran görüntüsü). */
+ header.hero.hero.hero { position:relative; z-index:5; gap:12px; --section-art-width:60px; }
+ .intro, .hero[data-searching] .intro { gap:12px; }
+ .identity > img { margin-inline:-6px -2px; min-width:44px; }
+ .title h1 { font-size:26px; }
+ .coverage, .visual, .filters { display:none; }
+}
+@media(max-width:374px) {
+ .title h1 { font-size:24px; }
 }

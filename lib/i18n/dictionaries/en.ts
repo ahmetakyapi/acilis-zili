@@ -10,6 +10,8 @@ import { stockPuzzleEn } from "./stock-puzzle";
 import { askStockEn, stockWeekEn, watchlistTodayEn } from "./page-claude";
 import { daySignatureEn } from "./day-signature";
 import { sessionAgeEn } from "./session-age";
+import { planStatusEn } from "./technical-plan-status";
+import { companyListEn } from "./company-list";
 import { earningsSeasonEn } from "./earnings-season";
 import { dailyChartEn } from "./daily-chart";
 import { probabilitiesEn } from "./probabilities";
@@ -24,9 +26,11 @@ import { brandFilmEn } from "./brand-film";
 import { homeDeskEn } from "./home-desk";
 import { macroVisualEn } from "./macro-visual";
 import { stockVisualsEn } from "./stock-visuals";
+import { stockHeroEn } from "./stock-hero";
 import { calendarVisualsEn } from "./calendar-visuals";
 import { personalVisualsEn } from "./personal-visuals";
 import { analysisVisualsEn } from "./analysis-visuals";
+import { homeVisualsEn } from "./home-visuals";
 import { brokerCardsEn } from "./broker-cards";
 import { feedVisualsEn } from "./feed-visuals";
 import { toolVisualsEn } from "./tool-visuals";
@@ -305,6 +309,8 @@ const en: typeof tr = {
     weekNoTime: "Time TBA",
     countdownOpen: "Until the Opening Bell",
     countdownClose: "Until the Closing Bell",
+    /* Phone bell sentence under the countdown (components/today/BellLine). */
+    bellRings: "Rings {day} at {time}",
     tabRangOpen: "The Opening Bell Rang",
     tabUnits: { day: "d", hour: "h", minute: "min" },
     tabToOpen: "Opens in {d}",
@@ -418,10 +424,22 @@ const en: typeof tr = {
     sectorsTopDown: "Top Losers",
     sectorsStrongest: "Strongest",
     sectorsWeakest: "Weakest",
+    sectorsLeastUp: "Smallest Gains",
+    sectorsLeastDown: "Smallest Losses",
+    sectorsVerdict: {
+      broadUp: "Broad-Based Rally",
+      leanUp: "Mostly Higher",
+      mixed: "Mixed Session",
+      leanDown: "Mostly Lower",
+      broadDown: "Broad-Based Selloff",
+    },
+    sectorsStripLabel: "Sectors from strongest to weakest: {list}",
     sectorsBreadthLabel: "{up} of eleven sectors are rising, {down} are falling",
     themesHeading: "Themes",
     strongestTheme: "Strongest Theme",
     weakestTheme: "Weakest Theme",
+    leastUpTheme: "Smallest Gain Theme",
+    leastDownTheme: "Smallest Loss Theme",
     membersUp: "Members Up",
     membersDown: "Members Down",
   },
@@ -620,8 +638,6 @@ const en: typeof tr = {
     guidanceTitleFallback: "Next Quarter Guidance",
     legendRange: "Guidance Range",
     legendConsensus: "Market Expectation",
-    guidanceAxis:
-      "The blue band is the company's low-high range; its length shows how much room the company left itself. The black triangle and the line beneath it mark where the market expected, and the notch in the band is the range's midpoint. The triangle appears only where a market expectation is known. When the company gave a single number rather than a range and no market expectation is known, that row gets no band at all: there is no length to measure and no position to compare. Axis is ±{value} around the midpoint.",
     guidanceAbove: "Expectation Above the Range",
     guidanceBelow: "Expectation Below the Range",
     guidanceInline: "In Line with Expectations",
@@ -653,7 +669,6 @@ const en: typeof tr = {
     peAtToday: "At Today's Price",
     newerAnalysis: "Newer Analysis",
     guidanceTitleReported: "{period} Guidance (Reported)",
-    howToRead: "How to Read the Chart",
     readMore: "Read More",
     readLess: "Show Less",
     missingQuarter: "Missing Quarter",
@@ -691,7 +706,6 @@ const en: typeof tr = {
   technical: {
     atPublicationComment: "Commentary at Publication",
     sinceAnalysis: "Since Analysis",
-    zoneDistance: "Distance to Entry Zone",
     eyebrow: "Daily Technical Outlook",
     title: "Technical Analysis",
     description: "Trend, support and resistance, entry zones and stops.",
@@ -854,7 +868,6 @@ const en: typeof tr = {
     stockCount: "{n} Stocks",
     stockCountOne: "{n} Stock",
     trackedLabel: "Following",
-    distributionNote: "Latest stance on each of the {n} stocks we follow.",
     boardTitle: "Stock Plans",
     pendingLabel: "Pending",
     pendingNoteOne:
@@ -867,13 +880,8 @@ const en: typeof tr = {
       "{symbols} have had no new edition in the last five days; their cards return when they are published again.",
     foldMore: "{n} More Stocks",
     foldLess: "Show Less",
-    changesLabel: "Stance Changes",
     filterLabel: "Filter by Stance",
     filterAll: "All",
-    planInZone: "In the Entry Zone",
-    planAbove: "{n} Above the Zone",
-    planBelow: "{n} Below the Zone",
-    planBelowStop: "Below the Stop",
     sellLevel: "Sell Level {n}",
     planEntry: "Where to Buy",
     planTargets: "Where to Sell",
@@ -963,14 +971,10 @@ const en: typeof tr = {
     priceMap: "Price Map",
     thesisLabel: "The View in Brief",
     sectionsLabel: "Analysis Sections",
-    pulseAwaiting: "No current analysis has been published yet.",
     pendingCount: "{n} Pending",
     earlierEdition: "Earlier Edition",
     planToResistance: "To Resistance",
     proximityLabel: "Price Against the Plan",
-    proximityInZone: "In Zone",
-    proximityNear: "Within 1%",
-    proximityBelowStop: "Below Stop",
     stanceGuide: {
       detailTitle: "What Does {stance} Mean?",
       boardTitle: "What Do BUY, HOLD and SELL Mean?",
@@ -1033,8 +1037,6 @@ const en: typeof tr = {
     subtitle: "Tracked companies: sector, market cap and volume",
     sector: "Sector",
     allSectors: "All Sectors",
-    moreSectors: "{n} More Sectors",
-    lessSectors: "Fewer Sectors",
     company: "Company",
     name: "Company Name",
     price: "Price",
@@ -1067,8 +1069,6 @@ const en: typeof tr = {
     capAbove: "{rank}. {symbol} · {value} Ahead",
     capBelow: "{rank}. {symbol} · {value} Behind",
     capLens: "Zoom ×{n}",
-    bandFromLow: "{value} Above the Low",
-    bandFromHigh: "{value} Below the High",
     bandAtLow: "At the 52-Week Low",
     bandAtHigh: "At the 52-Week High",
     chapterValuation: "Valuation",
@@ -1088,8 +1088,6 @@ const en: typeof tr = {
     movingAverageShort: "{n}D",
     currentQuote: "Latest Price",
     analystReading: "12-Month Recommendation Mix",
-    movingAveragesNote:
-      "Average close over the last 50, 100 and 200 trading days. Above the average, buyers led that stretch; below it, sellers did. The percentage next to it is the gap.",
     movingAveragesShort:
       "Not enough history for an average; we have {n} trading days.",
     metricsMismatch:
@@ -1449,6 +1447,15 @@ const en: typeof tr = {
     phoneSort: "Sort",
     phoneSortDesc: "High to low",
     phoneSortAsc: "Low to high",
+    /* 19 Aralık 2026, mobil tur 3: Endeks Bileşenleri'nin telefon hapları
+       ve değer sütunlarının adı (MembersTable.tsx → `SortPills`). */
+    sortPillsLabel: "Sort",
+    sortRising: "Gainers",
+    sortFalling: "Losers",
+    sortWeek: "Weekly",
+    sortCap: "Market Cap",
+    phoneDay: "Day",
+    phoneWeek: "Week",
     asOf: "List Composition",
     distributionCaption: "Daily Move Distribution",
     distributionAria: "Distribution of daily moves across {n} companies; median {median}.",
@@ -1980,6 +1987,11 @@ const en: typeof tr = {
     boardsLabel: "Market-Wide",
     sectorsTitle: "Sector Performance",
     sectorsMeta: "11 SPDR Sector Funds",
+    /* 19 Aralık 2026, mobil tur 3: sektör matrisinin tek satırlık özeti
+       (EtfBoards.tsx → `sectorBreadthLine`); uzun lider cümlesinin yerine. */
+    sectorsUp: "{up} of {total} sectors rose over the past month.",
+    sectorsUpAll: "All {total} sectors rose over the past month.",
+    sectorsUpNone: "None of the {total} sectors rose over the past month.",
     sectorColumn: "Sector",
     colDay: "1D",
     colDayLong: "Daily Change",
@@ -1991,8 +2003,6 @@ const en: typeof tr = {
     colQuarterLong: "Past 3 Months",
     colYtd: "YTD",
     colYtdLong: "Year to Date",
-    sectorsProxyNote:
-      "Sectors are represented by SPDR sector funds: each fund holds that sector's S&P 500 companies by market value and caps single-company weights. A fund's return is not identical to the sector itself.",
     dayNote:
       "1D is this session's change; for a fund that hasn't traded this session the percentage describes the last close and is marked Last Close.",
     periodNote:
@@ -2005,10 +2015,6 @@ const en: typeof tr = {
     fundColumn: "Fund",
     priceColumn: "Fund Price ($)",
     etfLabel: "{name} ETF",
-    commoditiesNote:
-      "Prices are the fund's, not the commodity's: GLD's price is not the price of an ounce of gold. Percentages show the fund's move. USO and UNG hold futures; roll costs can make them drift from spot over longer periods.",
-    cryptoNote:
-      "Crypto trades 24/7 but the funds only during exchange hours: the weekend's move shows up all at once at Monday's open.",
 
     pulseTitle: "Market Pulse",
     pulseScale: "0 Fear · 100 Appetite",
@@ -2057,7 +2063,6 @@ const en: typeof tr = {
     pulseHowTo: "How to Read It",
     trendColumn: "YTD Trend",
     barScale: "Bar End",
-    barOver: "Cut Tip: The Move Is Larger",
 
     weekEnding: "Week Ending {date}",
     sahmBelow: "Below Threshold",
@@ -2096,7 +2101,6 @@ const en: typeof tr = {
     perShare: "Per Share",
     special: "Special Dividend",
     payable: "Pays",
-    payableLong: "Payment Date",
     yieldEstimate: "Annual Yield Estimate",
     freqMonthly: "Monthly Payer",
     freqQuarterly: "Quarterly Payer",
@@ -2114,7 +2118,6 @@ const en: typeof tr = {
     dividendSource: "Alpaca Corporate Actions",
     panelTitle: "Dividends",
     panelNone: "No cash dividends in the past three years.",
-    nextExDate: "Next Ex-Date",
     amount: "Amount",
     partialYear: "Partial Year",
     payments: "{n} Payments",
@@ -2789,8 +2792,6 @@ const en: typeof tr = {
     atChangeShort: "Chg",
     atTotal: "Total",
     atBuyShare: "Buy Side",
-    atNote:
-      "Net change in the monthly distribution: a rise in a bucket can come from an analyst changing their rating or a new one joining. Individual rating changes and price targets are not in the source.",
 
     scTitle: "Stock Scorecard",
     scPeers: "{n} Companies",
@@ -4511,7 +4512,6 @@ const en: typeof tr = {
     chartDaily: "Daily Close",
     filteredPlans: "Showing {n} Stock Plans",
     filteredPlansOne: "Showing {n} Stock Plan",
-    distanceFromPrice: "Distance From Price",
     planDetails: "Plan Details",
     jumpToPlan: "View the {symbol} Plan",
     atlasTitle: "{n} Stocks, One Map",
@@ -4570,7 +4570,6 @@ const en: typeof tr = {
     stanceStripSteady: "{stance} on All of the Last {n} Publishing Days",
     historyDetail: "Plan by Edition",
     planTitle: "Plan",
-    plansCount: "{n} Entry Plans",
     macdGap: "Gap to Signal",
   },
   /* Bültenin Kayıt Defteri bandı (25 Ekim görsel zirve) — metin ayrı dosyada. */
@@ -4581,6 +4580,7 @@ const en: typeof tr = {
   macroVisual: macroVisualEn,
   /* Hisse sayfası ve kural kontrolünün görsel katmanı (25 Ekim) — metin ayrı dosyada. */
   stockVisuals: stockVisualsEn,
+  stockHero: stockHeroEn,
   /* Takvim görselleri (25 Ekim görsel turu) — metin ayrı dosyada. */
   calendarVisuals: calendarVisualsEn,
   /* Kişisel ekranların görsel turu (25 Ekim) — metin ayrı dosyada. */
@@ -4589,6 +4589,8 @@ const en: typeof tr = {
   probabilities: probabilitiesEn,
   /* Bilanço karnesinin görsel turu (25 Ekim) — metin ayrı dosyada. */
   analysisVisuals: analysisVisualsEn,
+  /* Ana sayfa telefon turu 3 (19 Aralık 2026) — metin ayrı dosyada. */
+  homeVisuals: homeVisualsEn,
   /* Aracı kurum kartları ve yan yana karşılaştırma (25 Ekim görsel turu) — metin ayrı dosyada. */
   brokerCards: brokerCardsEn,
   /* Öğrenme ve hesap araçlarının görsel turu (25 Ekim) — metin ayrı dosyalarda. */
@@ -4610,6 +4612,10 @@ const en: typeof tr = {
   stockWeek: stockWeekEn,
   /* Geçmiş seansı anlatan ana sayfa panellerinin künyesi (28 Ekim) — metin ayrı dosyada. */
   sessionAge: sessionAgeEn,
+  /* Teknik planın durumu: açılış listesi, kart cümlesi, fiyat şeridi (19 Aralık 2026) — metin ayrı dosyada. */
+  planStatus: planStatusEn,
+  /* Şirketler sayfasının telefon açılışı ve liste satırı (19 Aralık 2026) — metin ayrı dosyada. */
+  companyList: companyListEn,
   portfolioWeekly: portfolioWeeklyEn,
   portfolioAdvisor: portfolioAdvisorEn,
   portfolioAsk: portfolioAskEn,

@@ -11,12 +11,12 @@ import {
   atlasGeometry,
   atlasSentence,
   atlasSummary,
-  planBucket,
   domainFraction,
   figuresIn,
   scenarioPath,
   type AtlasSentenceCopy,
 } from "../lib/technical-visuals";
+import { planFacts, type PlanInput } from "../lib/technical-plan-status";
 
 /* Sayılar 25 Ekim'deki canlı kayıttan (MU, BE, AAPL). */
 const MU = {
@@ -88,18 +88,34 @@ const copy: AtlasSentenceCopy = {
   belowMany: "{n} tanesi stopun altında",
 };
 
-test("özet: bölgede, yakın (yuvarlanmış yüzdeyle), stopa yakın, stop altı", () => {
-  const plan = { entryLow: 100, entryHigh: 102, stop: 95 };
-  const summary = atlasSummary([
-    { ...plan, price: 101 }, // bölgede, stopa %5,9
-    { ...plan, price: 103.03 }, // %1,0 üstte: rozet "%1,0" yazar → yakın DEĞİL
-    { ...plan, price: 103 }, // %0,98 → yuvarlanınca %1,0 → yakın değil
-    { ...plan, price: 102.9 }, // %0,9 → yakın
-    { ...plan, price: 97 }, // bölgenin altında %3, stopa %2,1 → stopa yakın
-    { ...plan, price: 90 }, // stop altı
-    { entryLow: null, entryHigh: null, stop: null, price: 50 }, // plansız: sayılmaz
-  ]);
-  assert.deepEqual(summary, { plans: 6, inZone: 1, near: 1, nearStop: 1, belowStop: 1 });
+test("özet: her plan listedeki etiketiyle (planFacts) tek kovada sayılır", () => {
+  const plan: PlanInput = { entryLow: 100, entryHigh: 102, stop: 95, targets: [120], supports: [], resistances: [] };
+  const kind = (price: number | null, row: PlanInput = plan, verdict: "buy" | "hold" | "sell" = "buy") =>
+    planFacts(verdict, price, row).kind;
+  const kinds = [
+    kind(101), // bölgede, stopa %5,9
+    kind(103.03), // %1,0 üstte: rozet "%1,0" yazar → yakın DEĞİL
+    kind(103), // %0,98 → yuvarlanınca %1,0 → yakın değil
+    kind(102.9), // %0,9 → yakın
+    kind(97), // bölgenin %3 altında, stopa %2,1 → stopa yakın
+    kind(90), // stop altı
+    kind(50, { ...plan, entryLow: null, entryHigh: null, stop: null }), // plansız: sayılmaz
+  ];
+  assert.deepEqual(atlasSummary(kinds), { plans: 6, inZone: 1, near: 1, nearStop: 1, belowStop: 1 });
+});
+
+test("özet: inceleme senaryoları — liste ile cümle aynı hisseyi iki kez saymaz", () => {
+  /* Bölgenin %0,6 altında, stop fiyatın %2,5 altında: listede "Stopa Yakın";
+     cümle onu "bölgeye yakın" diye ikinci kez saymaz. */
+  const zone: PlanInput = { entryLow: 100, entryHigh: 102, stop: 96.9, targets: [120], supports: [], resistances: [] };
+  const price = 99.4;
+  assert.equal(planFacts("buy", price, zone).kind, "nearStop");
+  assert.deepEqual(atlasSummary([planFacts("buy", price, zone).kind]), { plans: 1, inZone: 0, near: 0, nearStop: 1, belowStop: 0 });
+  /* SAT satırında bölge alanları dolu olsa da alım planı sayılmaz. */
+  assert.equal(planFacts("sell", 101, zone).kind, "noBuy");
+  assert.equal(atlasSummary([planFacts("sell", 101, zone).kind]).plans, 0);
+  /* Fiyat yoksa paydaya girmez. */
+  assert.equal(atlasSummary([planFacts("buy", null, zone).kind]).plans, 0);
 });
 
 test("cümle: sıfırlar doğru kalıba düşer, plan yoksa cümle yok", () => {
@@ -210,9 +226,3 @@ test("spreadLabels: çakışan etiketler aralanır, uzaktakiler yerinde kalır",
   assert.ok(unsorted[2]! - unsorted[1]! >= 0.1 - 1e-9);
 });
 
-test("bölgeye uzaklık seçimi atlasla aynı hisseleri ve yuvarlamayı kullanır", () => {
-  const rows = [null, 99, 100.94, 100.99, 110, 89].map(price => ({ price, entryLow: 98, entryHigh: 100, stop: 90 }));
-  assert.deepEqual(rows.map(planBucket), [null, "inZone", "near", "away", "away", "belowStop"]);
-  assert.equal(atlasSummary(rows).plans, rows.filter(row => planBucket(row)).length);
-  assert.equal(planBucket({ price: 99, entryLow: null, entryHigh: null, stop: null }), null);
-});

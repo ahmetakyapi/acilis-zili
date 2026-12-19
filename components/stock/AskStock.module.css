@@ -121,3 +121,13 @@
 .starters > li > :is(a, button) { border: 0; border-radius: 10px; background: transparent; padding-inline: 4px 8px; }
 .starters > li > :is(a, button):hover:not(:disabled) { background: var(--surface-sunken); }
 .starters > li > :is(a, button) > span:first-child { width: 24px; background: transparent; color: var(--brass-ink); }
+
+/* SAKİN GİRİŞ VE SORU HAPLARI (19 Aralık 2026, mobil turu 3; gerekçe
+   AskStock.tsx → "SAKİN GİRİŞ"). Başlık 15/600, tek cümle 13; haplar
+   sitenin sohbet hapı (Chat.module.css → `.suggestion`), sarar, en çok dört. */
+.welcomeCalm { display: flex; min-width: 0; flex-direction: column; gap: 3px; }
+.welcomeCalm .welcomeTitle { font-size: var(--text-read, 15px); }
+.stage:has(> .welcomeCalm) { justify-content: flex-start; gap: 12px; }
+.pills > li:nth-child(n + 5):not([data-fill-open]) { display: none; }
+.pills > li > a { text-decoration: none; }
+.pills > li > :is(a, button) { padding-block: 8px; border-radius: 18px; line-height: 1.35; }

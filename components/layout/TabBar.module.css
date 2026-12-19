@@ -1,0 +1,107 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (pasif alt sekme 600, 11 Ekim istisnası).
+   MOBİL ALT SEKME ÇUBUĞU (19 Aralık 2026, telefon turu 3; sahibinin sözü:
+   "alttaki footerdaki logolar falan da daha görsel, daha iyi olmalı").
+
+   Önceki hâl (globals.css → "Alt sekme çubuğu", 29 Kasım): ince duotone
+   ikonlar, seçili sekmede 56×28 açık mavi wash hap + mavi dolu ikon.
+   Koyu temada wash (`--primary-wash`, %10,5) zeminden zor seçiliyordu ve
+   dört ikon "çizgi taslak" gibi okunuyordu. Şimdi:
+   - SEÇİLİ SEKME MARKA KAROSUNDA: ikonun arkasında 52×30 hap, zemini
+     `--mark-gradient` (logonun mavi degradesi; iki temada aynı, degrade
+     kuralının "marka karosu" yeri), ince `--mark-edge` iç kenarı ve
+     `--mark-shadow`; ikon dolu ağırlıkta `--mark-ink` (beyaz). Etiket
+     `--primary-ink`.
+   - SEÇİLİ OLMAYAN SAKİN AMA OKUNUR: çizgi (regular) ağırlık, gövde
+     rengi; 22 piksel (21'den: ince çizgi 390'da silik kalıyordu).
+   - GEÇİŞ: karo ölçekle ve opaklıkla gelir (`--ease-brand`, 240/320 ms;
+     yalnız kompozitör). Sekme değişince eski karo söner, yenisi açılır.
+     Hareketi azaltan son kareyi görür.
+   - DOKUNMA: sekmenin tamamı bağlantı, 56 piksel boy (≥ 44); basınca karo
+     ve etiket 0,94'e çöker (eski davranış).
+   - GÜVENLİ ALAN: alt dolgu `max(env(safe-area-inset-bottom), 12px)`,
+     yatay dolgu `SAFE_X_12` (AppShell.tsx); bu modül yalnız sekmenin içi.
+   Ölçüm (sahte sağlayıcı, 390, iki tema, hareket azaltılmış; /piyasalar):
+   sekme 91,5×56,4 → 92×59 (≥ 44), çubuk 69 → 72 (karo 30 piksel,
+   eski hap 28'di). olc.mjs 390/360: < 44 hedef 0, yatay taşma 0, kırpık 0
+   (/, /piyasalar, /bilancolar, /menu). */
+
+.bar { -webkit-tap-highlight-color: transparent; }
+
+.link {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 56px;
+  padding: 6px 4px 4px;
+  color: var(--text-body);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 30px;
+  border-radius: 999px;
+  isolation: isolate;
+  transition: scale 160ms var(--ease-brand), background-color 180ms var(--ease-brand);
+}
+/* Karo ayrı katmanda: degrade `background-image` geçiş yapamaz, katman
+   opaklık ve ölçekle gelir. */
+.tile::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--mark-gradient);
+  box-shadow: inset 0 0 0 1px var(--mark-edge), var(--mark-shadow);
+  opacity: 0;
+  transform: scale(0.86);
+  transition: opacity 240ms var(--ease-brand), transform 320ms var(--ease-brand);
+  content: "";
+}
+.link[aria-current="page"] .tile::before { opacity: 1; transform: none; }
+
+.icon { display: block; color: currentColor; transition: color 200ms var(--ease-brand); }
+.link[aria-current="page"] .icon { color: var(--mark-ink); }
+
+.label {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--text-small);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 200ms var(--ease-brand), scale 160ms var(--ease-brand);
+}
+.link[aria-current="page"] .label { color: var(--primary-ink); }
+
+@media (hover: hover) and (pointer: fine) {
+  .link:not([aria-current="page"]):hover .tile { background-color: var(--primary-tint); }
+}
+.link:active .tile, .link:active .label { scale: 0.94; }
+.link:focus-visible { outline: 2px solid var(--line-focus); outline-offset: -4px; border-radius: 14px; }
+
+/* Yatay telefon (≤ 520 boy): çubuk sıkışır, eski `.tab-bar` kuralının
+   aynısı (globals.css; çubuk 59 piksel, `--app-bar-h` onu izliyor). */
+@media (orientation: landscape) and (max-height: 520px) {
+  .bar { padding-bottom: max(env(safe-area-inset-bottom), 6px); }
+  .link { gap: 3px; min-height: 48px; padding-top: 5px; padding-bottom: 3px; }
+  .tile { height: 28px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile, .tile::before, .icon, .label { transition: none; }
+  .link:active .tile, .link:active .label { scale: none; }
+}
+
+@media (forced-colors: active) {
+  .link[aria-current="page"] .tile { outline: 2px solid CanvasText; }
+}

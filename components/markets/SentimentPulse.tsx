@@ -325,7 +325,7 @@ export function SentimentPulseView({
                     tarafında olduğu — tam sürümdeki rayın aynısı. */}
                 <span className={cn(styles.pulseChipScore, compact.score)}>
                   <ScoreTrack score={reading.score} className={cn(styles.chipTrack, compact.track)} />
-                  <b className="numeral" data-side={reading.score >= SCORE_MAX / 2 ? "up" : "down"}>
+                  <b className="numeral" data-side={Math.round(reading.score) >= SCORE_MAX / 2 ? "up" : "down"}>
                     {Math.round(reading.score)}
                   </b>
                 </span>
@@ -372,7 +372,7 @@ export function SentimentPulseView({
                     {componentName(reading.key, t)}
                     <small>{componentHint(reading.key, t)}</small>
                   </span>
-                  <b className="numeral" data-side={reading.score >= SCORE_MAX / 2 ? "up" : "down"}>{score}</b>
+                  <b className="numeral" data-side={Math.round(reading.score) >= SCORE_MAX / 2 ? "up" : "down"}>{score}</b>
                 </div>
                 {/* Puan rayı: 0 solda (korku), 100 sağda (iştah). Çubuk bir
                     büyüklük, renk yalnızca yarının hangi tarafında olduğu. */}

@@ -92,6 +92,32 @@ export const calendarVisualsTr = {
     dayAll: "Günün Tam Listesi",
     closedShort: "Tatil",
   },
+  /* Telefonun haftalık ajandası (19 Aralık 2026, mobil tur 3;
+     `components/earnings/agenda/`): gün şeridi + seçili günün listesi. */
+  agenda: {
+    weekNav: "Hafta seçimi",
+    days: "Haftanın günleri",
+    /** Tepe cümlesinin devamı (`agendaLead`). */
+    /** Uzak haftanın cümle başı: başlık zaten hafta aralığı, aralık tekrar yazılmaz. */
+    leadLater: "Seçilen haftada {count} bilanço var",
+    leadEarlier: "Seçilen haftanın takviminde {count} bilanço vardı",
+    busiest: "; en yoğun gün {day}",
+    watched: "; takip ettiğin {count} şirket de aralarında",
+    emptyWeek: "Bu haftanın takviminde henüz bilanço yok.",
+    /** Gün karosunun ekran okuyucu etiketi. */
+    dayLabel: "{weekday} {day} {month}",
+    emptyDay: "Bu Gün Bilanço Yok",
+    closedDay: "Piyasa Kapalı: {name}",
+    /** Satır listesinin sütun künyesi (bir kez, gün başlığının altında). */
+    colCompany: "Şirket",
+    colFigures: "Piyasa Değeri · EPS",
+    reportedEps: "Gerçekleşen EPS",
+    estimateEps: "EPS Beklentisi",
+    watching: "Takipte",
+    moreCompact: "{count} Şirket Daha",
+    lessCompact: "Daha Az Göster",
+    nextDay: "Sonraki Gün",
+  },
   /* Seans şeridi (10 Kasım, görsel kalite turu): bilanço kartında günün üç
      penceresi ve iki zil — `components/earnings/SessionLane.tsx`. */
   sessionLane: {
@@ -253,6 +279,26 @@ export const calendarVisualsEn: typeof calendarVisualsTr = {
     legendResult: "Reported: Beat and Missed",
     dayAll: "Full List for the Day",
     closedShort: "Holiday",
+  },
+  agenda: {
+    weekNav: "Choose week",
+    days: "Days of the week",
+    leadLater: "{count} reports in the selected week",
+    leadEarlier: "{count} companies were scheduled to report in the selected week",
+    busiest: "; the busiest day is {day}",
+    watched: "; {count} you follow are among them",
+    emptyWeek: "No earnings on this week's calendar yet.",
+    dayLabel: "{weekday} {month} {day}",
+    emptyDay: "No Reports This Day",
+    closedDay: "Market Closed: {name}",
+    colCompany: "Company",
+    colFigures: "Market Cap · EPS",
+    reportedEps: "Reported EPS",
+    estimateEps: "EPS Estimate",
+    watching: "Following",
+    moreCompact: "{count} More Companies",
+    lessCompact: "Show Less",
+    nextDay: "Next Day",
   },
   sessionLane: {
     open: "Open",

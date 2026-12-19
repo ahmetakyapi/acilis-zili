@@ -9,6 +9,7 @@ import { DirectoryHeader } from "@/components/motion/DirectoryHeader";
 import { MotionExperience, ScrollProgress } from "@/components/motion/PremiumMotion";
 import { EarningsActivity } from "@/components/earnings/EarningsActivity";
 import { EarningsHorizon } from "@/components/earnings/horizon/EarningsHorizon";
+import { WeekAgenda } from "@/components/earnings/agenda/WeekAgenda";
 import styles from "@/components/motion/DirectoryExperience.module.css";
 import takvim from "./takvim.module.css";
 import { cn } from "@/lib/utils";
@@ -126,7 +127,7 @@ export default async function EarningsPage(props: PageProps<"/bilancolar">) {
   const rangeEnd = addEtDays(rangeStart, RANGES[range]);
   /* OY TAHTASI AYNI TURDA (24 Ekim). Okurun oyları ve dağılımlar takvimin
      satırlarını beklemiyor: oy satırı kendi rapor tarihini taşıyor, aralık
-     yetiyor (`getVoteBoard`). Yalnız oturum açıkken; kartta oy düğmesi
+     yetiyor (`getVoteBoard`). Yalnız oturum açıkken; kartta oy butonu
      üyeye özel. Tablo yoksa `available: false` ve kartlar eski hâliyle. */
   const userId = session?.user?.id ?? null;
   /* UFKUN HAFTASI AYNI TURDA (25 Ekim). Haftalık sekmenin okuması
@@ -285,13 +286,38 @@ export default async function EarningsPage(props: PageProps<"/bilancolar">) {
           `components/earnings/horizon/EarningsHorizon.tsx`). Kart listesi
           ve oylama ızgaranın altında, değişmeden. Sekme çubuğu yine
           başlığın hemen altında. */}
-      <EarningsHorizon
+      {/* TELEFONDA HAFTALIK AJANDA (19 Aralık 2026, mobil tur 3; sahibinin
+          sözü: "bir bakışta haftayı anlayamıyoruz, kayınca deneyim kötü").
+          < 768'de ufuk ızgarası ve gün gün liste yerine tek akış: gün şeridi
+          + seçili günün tam listesi (gerekçe `WeekAgenda.tsx`). Geniş
+          ekranda ufuk ve liste değişmedi; ikisi CSS ile ayrılır
+          (`takvim.module.css` → `.wide`, `.phone`). Ajanda haftanın tam
+          takvimini zaten okunan `week`ten alır, yeni sorgu yok.
+          Ölçüldü (sahte veri, 19 Aralık hafta sonu → 21–25 Aralık, TR,
+          açık/koyu): sayfa boyu 390'da 8042 → 2859, 360'ta 2895; kapak
+          114 → 102; gün şeridi y=319, beş karo ilk ekranda (390'da 64,
+          360'ta 58 piksel, karoda taşma 0); yatay taşma 0; 1440 aynı
+          (4263, ufuk + liste). */}
+      <div className={takvim.wide}>
+        <EarningsHorizon
+          week={week}
+          today={today}
+          readerToday={readerToday}
+          watchSet={new Set(userSymbols)}
+          badges={badges}
+          listedDays={new Set(rows.map((row) => row.reportDate))}
+          extraQuery={range === "ay" ? "aralik=ay" : ""}
+          locale={locale}
+          t={t}
+        />
+      </div>
+      <WeekAgenda
+        className={takvim.phone}
         week={week}
         today={today}
         readerToday={readerToday}
         watchSet={new Set(userSymbols)}
         badges={badges}
-        listedDays={new Set(rows.map((row) => row.reportDate))}
         extraQuery={range === "ay" ? "aralik=ay" : ""}
         locale={locale}
         t={t}
@@ -316,11 +342,15 @@ export default async function EarningsPage(props: PageProps<"/bilancolar">) {
           de basılır (inceleme bulgusu, 19 Aralık): kapaktaki anahtar
           telefonda gizli; boş ya da hatalı bir haftada aralığı değiştirecek
           başka denetim kalmıyordu. */}
-      <div className={takvim.listHead}>
+      {/* Ajandalı telefonda haftalık liste ajandanın kendisi: anahtar ve
+          liste yalnız "Ay" seçiliyken (19 Aralık 2026, mobil tur 3). Hafta
+          görünümünde anahtar listenin sonundaki satırda kalır. */}
+      <div className={takvim.listHead} data-range={range}>
         <span>{t.earnings.rangeLabel}</span>
         {anahtar}
       </div>
 
+      <div className={takvim.list} data-range={range}>
       <QueryTransition label={t.common.loading}>
       {!calendar.ok ? (
         <Panel>
@@ -346,6 +376,7 @@ export default async function EarningsPage(props: PageProps<"/bilancolar">) {
       )}
 
       </QueryTransition>
+      </div>
 
       {/* ARALIK ANAHTARI LİSTENİN ALTINDA DA. Haftalık listeyi sonuna kadar
           okuyan okuyucunun bir sonraki adımı aylık görünüm ama anahtar

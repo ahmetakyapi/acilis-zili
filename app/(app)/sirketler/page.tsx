@@ -6,11 +6,13 @@ import { Suspense } from "react";
 import { CompanyLeaders } from "@/components/companies/CompanyLeaders";
 import { CompanyCards } from "@/components/ui/CompanyCards";
 import { CompanySearch } from "@/components/companies/CompanySearch";
+import { SectorMenu } from "@/components/companies/SectorMenu";
+import phone from "@/components/companies/CompanyPhone.module.css";
 import companyStyles from "@/components/companies/CompanyDirectory.module.css";
 import table from "@/components/companies/CompanyTable.module.css";
 import { SectionArt } from "@/components/brand/SectionArt";
 import { MotionExperience, ScrollProgress } from "@/components/motion/PremiumMotion";
-import { BoardSortHead, BoardSortMenu, BoardTableSkeleton, CompanyCell, MoreBand, MoveFigure, board, phoneSlots, rowStep } from "@/components/markets/BoardTable";
+import { BoardSortHead, BoardTableSkeleton, CompanyCell, MoreBand, MoveFigure, board, rowStep } from "@/components/markets/BoardTable";
 import { RowFlip, RowTap } from "@/components/markets/RowFlip";
 import { SectorDistribution } from "@/components/companies/SectorDistribution";
 import { CoverTabs } from "@/components/companies/CoverTabs";
@@ -59,10 +61,10 @@ import {
 } from "@/lib/utils";
 
 import { ChipStrip } from "@/components/ui/ChipStrip";
-import { FoldToggle } from "@/components/ui/FoldToggle";
 import { pageMetadata } from "@/lib/page-meta";
 import { ScrollEdges } from "@/components/ui/ScrollEdges";
 import { aliasSymbols } from "@/db/seed/aliases";
+import { directoryLede, phoneSortPills, SORT_PILL_LABEL, splitCount } from "@/lib/company-list";
 
 /* Paylaşım künyesi. Sayfa kendi başlığını vermediğinde Next kökteki
    varsayılanı miras alıyor ve her bölüm linki aynı metinle
@@ -191,10 +193,6 @@ function SectorChip({
    Buradaki `SortHead`in karar yorumları (üç hâlli sıralama imi, `aria-sort`,
    `scroll={false}`, telefonda 44 piksellik hedef) onunla birlikte taşındı. */
 
-/** Telefonda katlanmadan görünen sektör çipi sayısı ("Tüm Sektörler" hariç);
-    390'da iki-üç satır (ölçüm CompanyDirectory.module.css → "Telefon çipleri"). */
-const PHONE_CHIPS = 4;
-
 /** Boşluk ve noktalamasız eşleşmenin en kısa sorgusu. */
 const COMPACT_MIN = 3;
 
@@ -278,9 +276,9 @@ export default async function CompaniesPage(props: PageProps<"/sirketler">) {
       ? Math.min(Math.ceil(requested / PAGE_STEP) * PAGE_STEP, rows.length)
       : PAGE_STEP;
 
-  const sortHref = (key: SortKey) => {
-    // Aynı kolona tekrar tıklanınca yön değişir; yeni kolonda desc başlar.
-    const nextDir: SortDir = sort === key && dir === "desc" ? "asc" : "desc";
+  /* Yönü açık sıralama adresi: telefondaki haplar ("Düşenler" = değişim,
+     artan) başlıktaki gibi yön çevirmez, hep aynı yere gider. */
+  const sortHrefTo = (key: SortKey, nextDir: SortDir) => {
     const params = new URLSearchParams({ sirala: key, yon: nextDir });
     if (activeGroup) params.set("sektor", activeGroup.key);
     if (query) params.set("q", query);
@@ -289,6 +287,8 @@ export default async function CompaniesPage(props: PageProps<"/sirketler">) {
     if (limit > PAGE_STEP) params.set("adet", String(limit));
     return `/sirketler?${params.toString()}`;
   };
+  // Aynı kolona tekrar tıklanınca yön değişir; yeni kolonda desc başlar.
+  const sortHref = (key: SortKey) => sortHrefTo(key, sort === key && dir === "desc" ? "asc" : "desc");
 
   const sectorHref = (value: string | null) => {
     const params = new URLSearchParams({ sirala: sort, yon: dir });
@@ -374,6 +374,28 @@ export default async function CompaniesPage(props: PageProps<"/sirketler">) {
             <SectionArt section="/sirketler" />
             <div className={companyStyles.title}>
               <h1>{t.companies.title}</h1>
+              {/* TELEFON AÇILIŞI (19 Aralık 2026, mobil tur 3; sahibinin sözü:
+                  "ilk karşılama ekranı çok kötü olmuş"). 390'da liste ancak
+                  735. pikselde başlıyordu: üstünde başlık + iki sayı, arama,
+                  Liderler/Sektörler karoları (166) ve saran üç satır çip
+                  (~150). Telefonda artık başlığın altında TEK CÜMLE ne
+                  olduğunu söyler (kaç şirket, hangi küme, neye göre dizili;
+                  `directoryLede`, lib/company-list.ts), arama ile sektör
+                  seçici aynı satırda, karolar ve çipler basılmaz; liste ilk
+                  ekranda başlar (ölçüm CompanyTable.module.css → "ÖLÇÜM 5").
+                  640+ kapsam sayıları ve kapak eskisi gibi. */}
+              {(() => {
+                const [before, after] = splitCount(directoryLede({
+                  count: rows.length,
+                  group: activeGroup ? sectorGroupLabel(activeGroup, locale) : null,
+                  query, sort, dir,
+                }, t.companyList));
+                return (
+                  <p className={phone.lede}>
+                    {before}<strong><RollingFigure value={rows.length.toLocaleString(locale)} /></strong>{after}
+                  </p>
+                );
+              })()}
               <dl className={companyStyles.coverage}>
                 <div><dt>{t.directory.companyCount}</dt><dd><RollingFigure value={companies.length.toLocaleString(locale)} /></dd></div>
                 <div><dt>{t.directory.sectorCount}</dt><dd><RollingFigure value={String(totalGroups)} delayMs={180} /></dd></div>
@@ -388,8 +410,29 @@ export default async function CompaniesPage(props: PageProps<"/sirketler">) {
 
           {/* Kapsam sayıları yüklemede sayaç gibi dönüyor (JS'siz, son hâl
               HTML'de); sektör sayısı şirket sayısının ardından. */}
-          <CompanySearch action={withLocale("/sirketler", locale)} query={query} sector={activeGroup?.key}
-            sort={sort} direction={dir} labels={t.companies} />
+          <div className={phone.searchRow}>
+            <CompanySearch action={withLocale("/sirketler", locale)} query={query} sector={activeGroup?.key}
+              sort={sort} direction={dir} labels={t.companies} />
+            {/* Telefonda sektör süzgeci aramanın yanında tek buton (gerekçe
+                `SectorMenu`); 640+ aşağıdaki çip şeridi. Aramada tek grup
+                kaldıysa şerit gibi o da basılmaz. */}
+            {shownGroups.length > 0 && (!query || shownGroups.length > 1 || activeGroup) && (
+              <SectorMenu
+                label={t.companyList.sectorButton}
+                menuLabel={t.companyList.sectorMenu}
+                items={[
+                  { key: "hepsi", label: t.companies.allSectors, count: matched.length.toLocaleString(locale), href: sectorHref(null), active: !activeGroup },
+                  ...shownGroups.map((group) => ({
+                    key: group.key,
+                    label: sectorGroupLabel(group, locale),
+                    count: (groupCounts.get(group.key) ?? 0).toLocaleString(locale),
+                    href: sectorHref(group.key),
+                    active: group.key === activeGroup?.key,
+                  })),
+                ]}
+              />
+            )}
+          </div>
         </div>
         {cover && <div className={companyStyles.visual}>
           <Suspense fallback={<div aria-hidden className={companyStyles.reserve} />}>{cover}</Suspense>
@@ -451,54 +494,9 @@ export default async function CompaniesPage(props: PageProps<"/sirketler">) {
             </ChipStrip>
           </div>
         )}
-        {/* TELEFONDA ŞERİT DEĞİL, SARAN ÇİPLER + KATLAMA (19 Aralık 2026,
-            mobil tur; sahibinin sözü: "bazı kelimeler kesiliyor gibi…
-            görmek istediklerini daha kolay görebilsinler"). 390'da kayan
-            şerit iki çip ve üçüncünün yarısını ("Ya…") gösteriyor, kalan on
-            iki sektör ekran dışında ve sağdaki yön butonunun altında
-            kalıyordu. Telefonda çipler sarar: "Tüm Sektörler" + ilk
-            `PHONE_CHIPS` sektör açık, kalanı yerinde açılan katlamada
-            (`FoldToggle phone`, JS'siz); seçili sektör hiç katlanmaz. Aynı
-            bağlantılar ≥ 640'ta şeritte; iki kopyadan yalnız biri
-            görünür (öteki `display:none`, yardımcı teknolojiye de yok). */}
-        {shownGroups.length > 0 && (!query || shownGroups.length > 1 || activeGroup) && (() => {
-          const folded = shownGroups.filter((group, index) => index >= PHONE_CHIPS && group.key !== activeGroup?.key).length;
-          return (
-            <div className={companyStyles.phoneChips}>
-              <FoldToggle
-                id="sector-chips-fold"
-                phone
-                hiddenCount={folded}
-                more={t.companies.moreSectors.replace("{n}", String(folded))}
-                less={t.companies.lessSectors}
-              >
-                <ul>
-                  <li>
-                    <SectorChip
-                      href={sectorHref(null)}
-                      active={!activeGroup}
-                      label={t.companies.allSectors}
-                      count={matched.length.toLocaleString(locale)}
-                    />
-                  </li>
-                  {shownGroups.map((group, index) => {
-                    const active = group.key === activeGroup?.key;
-                    return (
-                      <li key={group.key} data-fold={index >= PHONE_CHIPS && !active ? "" : undefined}>
-                        <SectorChip
-                          href={sectorHref(active ? null : group.key)}
-                          active={active}
-                          label={sectorGroupLabel(group, locale)}
-                          count={(groupCounts.get(group.key) ?? 0).toLocaleString(locale)}
-                        />
-                      </li>
-                    );
-                  })}
-                </ul>
-              </FoldToggle>
-            </div>
-          );
-        })()}
+        {/* TARİHÇE: telefonda saran çipler + katlama (19 Aralık 2026, mobil
+            tur 2) aynı gün tur 3'te `SectorMenu`ye geçti; çipler 390'da üç
+            satır tutup listeyi ilk ekrandan itiyordu. */}
 
       </header>
 
@@ -552,6 +550,7 @@ export default async function CompaniesPage(props: PageProps<"/sirketler">) {
           sort={sort}
           dir={dir}
           sortHref={sortHref}
+          sortHrefTo={sortHrefTo}
           groupLabel={
             activeGroup
               ? sectorGroupLabel(activeGroup, locale)
@@ -662,6 +661,7 @@ async function CompaniesTable({
   sort,
   dir,
   sortHref,
+  sortHrefTo,
   groupLabel,
   locale,
   t,
@@ -677,6 +677,8 @@ async function CompaniesTable({
   sort: SortKey;
   dir: SortDir;
   sortHref: (key: SortKey) => string;
+  /** Yönü açık adres — telefon hapları. */
+  sortHrefTo: (key: SortKey, dir: SortDir) => string;
   /** Panel başlığı — seçili sektörün adı ya da "Tüm Sektörler". */
   groupLabel: string;
   locale: Locale;
@@ -774,29 +776,18 @@ async function CompaniesTable({
     const week = weekly[row.symbol];
     return (change != null && laneOver(change, daySpan)) || (week != null && laneOver(week, weekSpan));
   });
-  /* TELEFONDA KOMPAKT LİSTE (10 Kasım gece, son tur; sahibinin sözü:
-     "listeleri KAYDIRMADAN kullanalım, KOMPAKT olsun"). Satırın sağında iki
-     sayı: üstte okurun sıraladığı ölçü (varsayılan piyasa değeri), altında
-     günlük yüzde; değişime göre diziliyse yüzde + fiyat (`phoneSlots`,
-     components/markets/BoardTable.tsx). Aynı gece öğlen kurulan "piyasa
-     değeri telefonda fiyatın ÖNÜNDE, sütun iki kez basılır" çözümü
-     (`capPhone`) bu yüzden kalktı: listede hücrenin yeri ızgaradan. */
-  const lead: SortKey = sort === "hacim" && !showVolume ? "degisim" : sort;
-  const second: SortKey = lead === "degisim" ? "fiyat" : "degisim";
-  const slot = phoneSlots(lead, second);
-  const slotLabel: Record<SortKey, string> = {
-    degisim: t.companies.change,
-    fiyat: t.companyCard.usdPrice,
-    hafta: t.companies.weekChange,
-    cap: t.market.marketCap,
-    hacim: t.market.volume,
-  };
-  const sortItems = (["cap", "degisim", "fiyat", "hafta", ...(showVolume ? ["hacim"] : [])] as SortKey[]).map((key) => ({
-    key,
-    label: slotLabel[key],
-    href: sortHref(key),
-    active: sort === key,
-  }));
+  /* TELEFON LİSTESİ (19 Aralık 2026, mobil tur 3; sahibinin sözü: "hissenin
+     fiyatı, değeri falan da yazmalı… bu halleri çok zayıf tabloların").
+     Önceki kompakt satır (10 Kasım gece, ortak `phoneSlots`) sağda yalnız
+     İKİ sayı gösteriyordu: sıralanan ölçü + günlük yüzde; piyasa değerine
+     göre dizili listede fiyat hiç yoktu. Bu sayfada telefon satırı artık
+     iki hizalı sütun: Fiyat / Piyasa Değeri ve Gün / Hafta, solda sıra +
+     logo + sembol + ad (CompanyTable.module.css → "TELEFON LİSTESİ";
+     Piyasalar'daki Endeks Bileşenleri'yle aynı dil, kod ayrı). Hücreler
+     `data-slot` TAŞIMAZ: ortak parçanın iki yuvalı kuralı bu tabloya
+     uygulanmaz, öteki tablolar (Endeks, Tarama, Temalar) etkilenmez.
+     Sıralama başlık satırı yerine görünür haplar (`phoneSortPills`). */
+  const pills = phoneSortPills(sort, dir, showWeek);
   const compareHref =
     rows.length >= 2
       ? `/karsilastir?semboller=${rows.slice(0, 4).map((row) => row.symbol).join(",")}`
@@ -844,6 +835,10 @@ async function CompaniesTable({
             sayaç); bu tablo o dilin dışında kalmıştı. */}
         {(rows.length > 0 || query) && (
           <PanelHeader
+            /* Telefonda başlık açılış cümlesinde ("Teknoloji sektöründe 59
+               şirket…"); burada ikinci kez yazılmaz. Paket bayatsa başlık
+               kalır: bayatlık işareti künyesinde. */
+            className={cn(!(quotesResult.ok && quotesResult.stale) && "max-sm:hidden")}
             title={groupLabel}
             /* Sıralı listenin ilk dördü karşılaştırmaya gidiyor: liste
                sabit değil, o anki sıralamadan ve sektör süzgecinden
@@ -900,16 +895,34 @@ async function CompaniesTable({
             hint={query ? t.companies.searchEmptyHint : t.companies.emptyHint} />
         ) : (
           <>
-          {/* Telefonda başlık satırının yerinde sıralama şeridi (640+ yok);
-              kabın DIŞINDA — açılır menü kabın taşma kırpmasına girmesin. */}
-          <BoardSortMenu
-            items={sortItems}
-            dir={dir}
-            label={t.markets.phoneSort}
-            caption={lead === sort ? slotLabel[second] : `${slotLabel[lead]} · ${slotLabel[second]}`}
-            ascLabel={t.markets.phoneSortAsc}
-            descLabel={t.markets.phoneSortDesc}
-          />
+          {/* Telefonda başlık satırının yerinde görünür sıralama hapları
+              (640+ yok). `data-sort-link`: `RowFlip` satır konumlarını bu
+              basışta da kaydeder. */}
+          <nav className={phone.pillBar} aria-label={t.markets.sortPillsLabel}>
+            <div className={phone.pills}>
+              {pills.map((pill) => (
+                <Link
+                  key={pill.id}
+                  href={sortHrefTo(pill.sort, pill.dir)}
+                  scroll={false}
+                  className={phone.pill}
+                  aria-current={pill.active ? "true" : undefined}
+                  data-sort-link
+                >
+                  {t.markets[SORT_PILL_LABEL[pill.id]]}
+                </Link>
+              ))}
+            </div>
+          </nav>
+          {/* Sütunların iki katlı adı, satırın ızgarasıyla aynı hatta:
+              Fiyat / Piyasa Değeri, Gün / Hafta (yalnız telefonda; ekran
+              okuyucu tablonun kendi başlıklarını duyar). Etiketler
+              Piyasalar'daki Endeks Bileşenleri'yle AYNI anahtarlardan
+              (19 Aralık 2026; önce burada "Değer", orada "Piyasa Değeri"). */}
+          <div className={table.phoneHead} aria-hidden>
+            <span>{t.companies.price}<br />{t.market.marketCap}</span>
+            <span>{t.markets.phoneDay}{showWeek && <><br />{t.markets.phoneWeek}</>}</span>
+          </div>
           <ScrollEdges
             className={cn(board.scroller, "scroll-x focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--line-focus)")}
             tabIndex={0}
@@ -1074,7 +1087,7 @@ async function CompaniesTable({
                     >
                       {/* Sıra numarası logoyla aynı hatta, sağa yaslı:
                           "9" ile "10" aynı sağ kenarda. */}
-                      <td className={cn("numeral", board.rank)}>{index + 1}</td>
+                      <td className={cn("numeral", board.rank, table.rankCell)}>{index + 1}</td>
                       {/* Bağlantı hücreyi dolduruyor: satıra dokunmak bu
                           sayfanın ana eylemi ama bağlantı yalnızca logo
                           yüksekliği kadardı (34px) ve hücre dolgusunun
@@ -1088,8 +1101,15 @@ async function CompaniesTable({
                       </td>
                       {/* Yön bir de çizgi: sıfır ortada, ölçek sabit
                           (`ZeroBar`; gerekçe lib/market-scales.ts). */}
-                      <td className={table.changeCell} data-sorted={sort === "degisim" || undefined} data-slot={slot("degisim")}>
+                      {/* Fiyat başka bir günün işlemiyse günlük yüzde yok ("–");
+                          telefonda o yerde fiyatın GÜNÜ yazar (fiyat hücresinin
+                          alt satırı telefon ızgarasında yer bulmuyor), okur
+                          fiyatı bugünkü sanmasın. */}
+                      <td className={table.changeCell} data-sorted={sort === "degisim" || undefined}
+                        data-prior={quote?.tradedAt && !isSessionTrade(quote.tradedAt, status) ? "" : undefined}>
                         <MoveFigure value={quote ? quote.changePct : null} span={daySpan} locale={locale} />
+                        {quote?.tradedAt && !isSessionTrade(quote.tradedAt, status) &&
+                          <span className={table.phoneDate}>{formatEtDateCompact(todayEt(quote.tradedAt), locale)}</span>}
                       </td>
                       {/* Fiyat satırın ÇAPASI: değişim, hafta, piyasa değeri
                           ve hacim hep ona göre okunuyor. Diğerleriyle aynı
@@ -1098,7 +1118,7 @@ async function CompaniesTable({
                           ölçüldü: `.price` 700 yazıyordu, `.table tbody td`
                           özgüllükle 400 basıyordu; ortak parçada genel hücre
                           kuralı `:where()` içinde, tuzak kapandı.) */}
-                      <td className={cn("numeral", board.price, table.priceCell, !quote && board.none)} data-sorted={sort === "fiyat" || undefined} data-slot={slot("fiyat")}>
+                      <td className={cn("numeral", board.price, table.priceCell, !quote && board.none)} data-sorted={sort === "fiyat" || undefined}>
                         {quote ? formatPrice(quote.price, locale) : NO_VALUE}
                         {quote?.tradedAt && !isSessionTrade(quote.tradedAt, status) &&
                           <small className="block text-small font-medium text-muted">{formatEtDateCompact(todayEt(quote.tradedAt), locale)}</small>}
@@ -1107,7 +1127,7 @@ async function CompaniesTable({
                           haftalık birimsiz sayıydı; iki yön yan yana aynı
                           dilde okunsun. Ölçek ayrı (hafta geniş oynar),
                           sabiti lib/market-scales.ts'te. */}
-                      {showWeek && <td className={table.weekCell} data-sorted={sort === "hafta" || undefined} data-slot={slot("hafta")}>
+                      {showWeek && <td className={table.weekCell} data-sorted={sort === "hafta" || undefined}>
                         <MoveFigure value={week ?? null} weight="week" span={weekSpan} locale={locale} />
                       </td>}
                       {/* Piyasa değeri telefonda da kendi sütununda. Bir
@@ -1118,11 +1138,11 @@ async function CompaniesTable({
                           sütunda ikisi de kendi başlığının altında duruyor
                           (10 Kasım gecesi telefonda kaydırmanın arkasına
                           düştü; aynı gece Fiyat'ın ÖNÜNE alındı — başlıkta). */}
-                      <td className={cn("numeral", board.strong, table.capCell, !cap && board.none)} data-sorted={sort === "cap" || undefined} data-slot={slot("cap")}>
+                      <td className={cn("numeral", board.strong, table.capCell, !cap && board.none)} data-sorted={sort === "cap" || undefined}>
                         {cap ? formatMoneyCompact(cap, locale) : NO_VALUE}
                       </td>
                       {showVolume && (
-                        <td className={cn("numeral", table.volume)} data-sorted={sort === "hacim" || undefined} data-slot={slot("hacim")}>
+                        <td className={cn("numeral", table.volume)} data-sorted={sort === "hacim" || undefined}>
                           {/* HACİM YALNIZCA CANLI KOTASYONDAN. Buraya bir
                               önbellek yedeği (`?? company.volume`) konmuştu ve
                               o değer `quotes_cache`ten geliyor: kotasyonu
@@ -1179,12 +1199,10 @@ async function CompaniesTable({
         {/* KÜNYE: şeritlerin ölçeği (gece turundan beri listenin gerçek
             ölçeği) ve haftalığın tanımı — Endeks Bileşenleri'ndeki
             cümlelerin aynısı (aynı fonksiyon, aynı söz). */}
-        {/* Telefonda çubuk yalnız sıralanan harekette (BoardTable.module.css
-            → "ÇUBUK YALNIZ SIRALANAN HAREKETTE"); piyasa değeri, fiyat ya da
-            hacim sırasında listede çubuk yok, ölçeğini anlatan künye de
-            telefonda düşer (19 Aralık 2026). */}
+        {/* Telefonda listede çubuk yok (19 Aralık 2026, tur 3: iki hizalı
+            sayı sütunu); ölçeğini anlatan künye de telefonda düşer. */}
         {rows.length > 0 && (
-          <p className={cn(board.note, lead !== "degisim" && lead !== "hafta" && table.phoneQuiet)}>
+          <p className={cn(board.note, table.phoneQuiet)}>
             {t.markets.laneScaleNote
               .replace("{day}", `±${formatPercentPlain(daySpan, locale, 0)}`)
               .replace("{week}", `±${formatPercentPlain(weekSpan, locale, 0)}`)}

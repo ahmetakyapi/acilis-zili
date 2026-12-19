@@ -202,3 +202,29 @@
   .asideFacts dt { white-space:nowrap; color:var(--text-muted); }
   .wrap > .track { padding-left:16px; }
 }
+
+/* LEJANTSIZ İZ + GELİR SIRASI (19 Aralık 2026, mobil turu 3; gerekçe
+   EpsTrack.tsx → "LEJANT KALKTI", "GELİR DE ÇEYREK ÇEYREK"). İz artık sabit
+   boyda değil: EPS sütunlarının çizim alanı lejant satırının yerini de alıp
+   eski boyunu korur (232 − 22 lejant ≈ 206; telefonda 196 − 22 ≈ 170),
+   gelir sırası onun altında kendi boyunda. */
+.track { height: auto; grid-template-rows: none; }
+.track > .columns { height: 200px; }
+@media (max-width: 639px) { .track > .columns { height: 166px; } }
+.revenue { display: flex; min-width: 0; flex-direction: column; gap: 4px; padding-top: 8px; border-top: 1px solid var(--line-soft); }
+.revenueLabel { margin: 0; color: var(--text-muted); font-size: var(--text-small); font-weight: 500; }
+.revenueColumns { display: grid; column-gap: 6px; margin: 0; padding: 0; list-style: none; }
+.revenueColumns > li { display: flex; min-width: 0; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; }
+.revenueValue { display: flex; flex-direction: column; align-items: center; color: var(--text-body); font-size: var(--text-small); font-weight: 500; line-height: 1.2; white-space: nowrap; }
+.revenueValue small { color: var(--text-muted); font-size: var(--text-small); font-weight: 500; }
+.revenueValue small[data-tone="up"] { color: var(--up); }
+.revenueValue small[data-tone="down"] { color: var(--down); }
+.revenuePlot { position: relative; display: flex; width: min(100%, 28px); height: 36px; align-items: flex-end; border-bottom: 1px solid var(--line-strong); }
+.revenuePlot > i { display: block; width: 100%; border-radius: 4px 4px 0 0; background: var(--bar-soft); transform-origin: bottom; }
+@media (max-width: 639px) {
+  /* Altı ve daha çok çeyrekte telefonda sütun ~40 pikselin altına iniyor ve
+     "35,1 Mr $" sığmıyor: değer yalnız SON çeyrekte yazılır, çubuklar
+     eğilimi taşır. */
+  .revenueColumns:has(> li:nth-child(6)) > li:not(:last-child) .revenueValue { visibility: hidden; }
+  .revenueColumns:has(> li:nth-child(6)) > li:last-child .revenueValue { align-items: flex-end; }
+}

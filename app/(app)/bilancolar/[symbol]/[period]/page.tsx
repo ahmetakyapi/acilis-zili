@@ -39,6 +39,7 @@ import {
 import { getDisplayQuotes } from "@/lib/providers";
 import { getKeyMetrics } from "@/lib/providers/finnhub";
 import { estimateIsPast } from "@/lib/earnings-report";
+import { reportStatusLine } from "@/lib/report-opening";
 import { storyGuaranteed } from "@/lib/earnings-story";
 import { getAnalysisExtras } from "@/lib/earnings-extras";
 import { getConsensusTarget } from "@/lib/analyst-target-data";
@@ -65,6 +66,7 @@ import {
   sectorGroupOf,
 } from "@/lib/sectors";
 import {
+  cn,
   formatEtDateCompact,
   formatEtDateLong,
   formatPercent,
@@ -511,14 +513,26 @@ export default async function AnalysisDetailPage(
      Bu ölçüler aşağıdaki ızgaradan taşınır, iki yerde tekrar edilmez.
      Mini grafik yalnızca gerçekleşen gelirleri içerir; öngörüleri gerçek
      sonuç gibi göstermemek için projected öğeler burada yer almaz. */
-  const coverMetrics = (row.highlights ?? []).slice(0, 2);
+  /* DÖRT ÖLÇÜ (19 Aralık 2026, Mobil Tur 3): kapak, kayıtta dört ve üstü
+     ölçü varsa ilk dördünü basar (telefonda 2×2, geniş ekranda tek satır);
+     üç ölçüde yine ikisi, çünkü tek kalan kart ızgarada delik açar. Kapağa
+     çıkan ölçü Rakamlar'da tekrar edilmez. Tepki kartı ilk ikiden sonra
+     elenir (aşağıda, `repeatsReaction`). */
   /* TEPKİ KARTI KAPAKTA ZATEN VAR (28 Kasım, Tur 3). Rutin "Hisse Tepkisi"
      kartını metrik listesine de yazıyor; aynı yüzde kapağın "Bilanço Günü
      Kapanışı" satırında büyük punto ve yön hapıyla duruyor (`reactionPct`,
      aynı kayıt). Kayıtta tepki yüzdesi varsa metrik ızgarası o kartı
      ikinci kez basmaz (canlı Dell 3Ç FY2027: "▲ %1,0" iki yerde). */
   const repeatsReaction = (label: string) => row.reactionPct !== null && /tepki|reaction/i.test(label);
-  const detailMetrics = (row.highlights ?? []).slice(2).filter((metric) => !repeatsReaction(metric.label));
+  const metricPool = (row.highlights ?? []).filter((metric, index) => index < 2 || !repeatsReaction(metric.label));
+  const coverMetrics = metricPool.slice(0, metricPool.length >= 4 ? 4 : 2);
+  const detailMetrics = metricPool.slice(coverMetrics.length);
+  /* Açılışın durum cümlesi — gerekçe `lib/report-opening.ts`. */
+  const statusLine = reportStatusLine(
+    { epsSurprisePct: row.epsSurprisePct, revenueYoyPct: row.revenueYoyPct, reactionPct: row.reactionPct },
+    t.analysisVisuals.opening,
+    locale,
+  );
   /* KAPAKTAKİ MİNİ ÇEYREK GRAFİĞİ KALKTI (28 Kasım, Tur 4; denetim #2):
      aynı beş çeyrek (27,01 → 54,94) "Rakamlar"daki Çeyreklik Gelir
      panelinde aynı değerlerle, öngörü sütunu ve büyüme hapıyla çiziliyor.
@@ -638,16 +652,22 @@ export default async function AnalysisDetailPage(
 
       {/* ---- Künye ----
           PAYLAŞ KIRINTININ SAĞINDA (30 Eylül) — teknik analiz sayfasının
-          kalıbı: kırıntı ve paylaş tek satır, sığmayınca paylaş alta iner.
-          Telefonda iki satıra iniyor ve iki satırın `.tap-44` alanları
-          üst üste biniyordu: satır adımı 22 piksel, alanlar 44 — kırıntının
-          hedefi 25 piksele düşüyor, alt yarısına dokunan Hikâye Kartları'na
-          gidiyordu (25 Ekim, elementFromPoint ile ölçüldü). `gap-y-7` adımı
-          46'ya çıkarıyor; 640 üstünde `.tap-44` kapalı, aralık eski hâlinde. */}
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-7 sm:gap-y-1">
+          kalıbı: kırıntı ve paylaş tek satır.
+          TELEFONDA TEK SATIR, İKON BUTONLAR (19 Aralık 2026, Mobil Tur 3;
+          sahibinin sözü: "Hikâye Kartları, Paylaş falan çok yer kaplıyor").
+          390'da künye üç satırdı (kırıntı iki satıra sarıyor, altında
+          "Hikâye Kartları · Paylaş" ayrı bir satır; 360'ta 104 piksel) ve
+          kapak ilk ekranın altına itiliyordu. Telefonda kırıntı yalnız
+          "Bilançolar › Şirket": sektör halkası ve dönem kapakta zaten yazılı
+          (dönem çipi, kimlik satırı). Hikâye Kartları ve Paylaş sağda 44
+          piksellik ikon butonları; adları `aria-label`da. 640 ve üstünde
+          eski görünüm: tam kırıntı, ikon + yazı. Eski `gap-y-7` (iki satırın
+          `.tap-44` alanları üst üste biniyordu, 25 Ekim) artık gerekmiyor:
+          telefonda satır sarmıyor. */}
+      <div className="flex min-w-0 items-center justify-between gap-x-3 sm:flex-wrap sm:gap-x-4 sm:gap-y-1">
       <nav
         aria-label={t.common.breadcrumb}
-        className="flex flex-wrap items-center gap-2 text-small text-muted"
+        className="flex min-w-0 flex-wrap items-center gap-x-2 text-small text-muted"
       >
         <Link
           href="/bilancolar/analizler"
@@ -658,34 +678,36 @@ export default async function AnalysisDetailPage(
         <span aria-hidden>›</span>
         <Link
           href={`/bilancolar/analizler?filtre=${group.key}`}
-          className="tap-44 -my-2 inline-flex min-h-8 items-center py-2 hover:text-primary"
+          className="tap-44 -my-2 inline-flex min-h-8 items-center py-2 hover:text-primary max-sm:hidden"
         >
           {sectorGroupLabel(group, locale)}
         </Link>
-        <span aria-hidden>›</span>
+        <span aria-hidden className="max-sm:hidden">›</span>
         {/* ŞİRKET ADI ŞİRKETİN BİLANÇO SAYFASINA GİDER (25 Ekim). Canlı
             taramada 15 şirket bilanço sayfasına (`/bilancolar/axp` …)
             sitenin hiçbir sayfasından bağlantı yoktu, 171'ine yalnız hisse
             sayfasından; analiz, o sayfanın doğal üst halkası. */}
-        <span className="font-semibold text-strong">
+        <span className="min-w-0 font-semibold text-strong">
           <Link href={earningsHref(symbol)} className="tap-44 transition-colors hover:text-primary">
             {row.company}
-          </Link>{" "}
-          · {row.periodLabel}
+          </Link>
+          <span className="max-sm:hidden"> · {row.periodLabel}</span>
         </span>
       </nav>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+      <div className="flex shrink-0 items-center gap-x-1 sm:gap-x-4">
         {/* HİKÂYE KARTLARI (24 Ekim) — çeyreğin paylaşılabilir kart hâli.
             Bağlantı yalnız en az üç kartı bu sayfanın elindeki alanlarla
             GARANTİ eden analizde (`storyGuaranteed`): hikâye sayfası üçten az
-            kartta 404 veriyor, bağlantı oraya hiç götürmemeli. */}
+            kartta 404 veriyor, bağlantı oraya hiç götürmemeli.
+            Telefonda 44 piksellik ikon, yazı `sr-only` (19 Aralık 2026). */}
         {storyGuaranteed(row) && (
           <Link
             href={`${analysisHref(symbol, period)}/hikaye`}
-            className="tap-44 -my-2 inline-flex min-h-8 items-center gap-1.5 py-2 text-small font-semibold text-primary hover:text-primary-hover"
+            title={t.earningsSeason.story.link}
+            className={cn(styles.coverBarAction, "inline-flex items-center gap-1.5 text-small font-semibold text-primary transition-colors hover:text-primary-hover sm:-my-2 sm:min-h-8 sm:py-2")}
           >
-            <Cards size={15} weight="duotone" aria-hidden />
-            {t.earningsSeason.story.link}
+            <Cards size={19} weight="duotone" aria-hidden className="sm:size-[15px]" />
+            <span className="max-sm:sr-only">{t.earningsSeason.story.link}</span>
           </Link>
         )}
         <PageShare
@@ -694,6 +716,8 @@ export default async function AnalysisDetailPage(
           locale={row.locale as Locale}
           t={t}
           align="right"
+          compactOnMobile
+          className={styles.coverBarShare}
         />
       </div>
       </div>
@@ -728,6 +752,7 @@ export default async function AnalysisDetailPage(
         epsTtm={epsTtm}
         pegRatio={pegRatio}
         netMarginPct={netMarginPct}
+        statusLine={statusLine}
       />
 
       <ReportTakeaways takeaways={extras?.takeaways ?? []} lang={row.locale} t={t} linker={linker} />

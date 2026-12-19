@@ -314,3 +314,89 @@
    sıralamanın ilk üç satırında (`data-lead`), ötekilerde renk sayıda ve
    çubukta. Şirketler dizini ortak kuralla kalır. */
 .panel .table tbody tr:not([data-lead]) [data-big] { background:none; }
+
+/* --------------------------------------------------------------------------
+   TELEFON: DÖRT DEĞER (19 Aralık 2026, mobil tur 3; sahibinin sözü: "ne
+   olduğu ne anlattığı hiç belli olmuyor. Alanı daha iyi doldur, piyasa
+   değerlerini de yaz, hatta günlük ve haftalık değerleri de yazabilir;
+   artanlar düşenler gibi de sıralatabiliriz"). Karar MembersTable.tsx →
+   "TELEFONDA DÖRT DEĞER, GÖRÜNÜR SIRALAMA", `SortPills`.
+
+   Ortak liste düzeni (BoardTable.module.css → "TELEFON: KOMPAKT LİSTE")
+   satırı [kimlik | üst sayı / alt sayı] diye kuruyor; bu tablo onu
+   özgüllükle (`.panel .table`, modüller arası sıra garanti değil) üç
+   sütuna açar: [kimlik | Fiyat / Piyasa Değeri | Gün / Hafta]. İki değer
+   sütunu SABİT genişlikte (`--col-a`, `--col-b`): her satır kendi ızgarası,
+   `auto` sütun satırdan satıra başka genişlik alır ve hiza kaybolurdu.
+   Rakamlar tabular değil (tests/no-tabular-nums.test.ts); hiza sütunun sağ
+   kenarından. Ortak modüle dokunulmadı: Şirketler, Tarama ve Temalar
+   listesi aynı kaldı.
+   -------------------------------------------------------------------------- */
+.pills, .phoneHead { display:none; }
+@media(max-width:639px) {
+  .phoneHide { display:none; }
+  .panel { --col-a:72px; --col-b:64px; }
+
+  /* Haplar: oyuk ray + yükselen seçili hap (`Segment` dili, primitives.tsx).
+     2 × 2 ızgara: dört etiket tek sırada 360'a sığmıyor ("Piyasa Değeri"
+     ~92 piksel), yatay kayan şeritte de son hap yarım görünürdü. */
+  .pills { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; margin:2px 16px 12px; padding:4px; border-radius:14px; background:var(--surface-elevated); box-shadow:var(--shadow-well); }
+  .pills[data-count="3"] { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .pill { display:flex; align-items:center; justify-content:center; min-width:0; min-height:44px; padding:0 8px; border-radius:10px; color:var(--text-body); font-size:var(--text-base); font-weight:500; white-space:nowrap; transition:background-color .18s var(--ease-brand), color .18s var(--ease-brand), scale .12s var(--ease-brand); }
+  .pill[aria-current] { background:var(--primary); color:var(--on-primary); font-weight:600; box-shadow:var(--shadow-raised); }
+  .pill:focus-visible { outline:2px solid var(--line-focus); outline-offset:1px; }
+  .pill:active { scale:.97; }
+
+  /* Değer sütunlarının adı: başlık satırının yerinde, aynı batık bant.
+     Satırla AYNI ızgara; iki katlı ad satırın iki katlı değerinin üstünde.
+     Sıralanan ölçünün adı mavi (seçim bir etkileşim durumu). Orta sütun
+     en az `--col-a`, adı genişse ("Piyasa Değeri" ~92 piksel) sola doğru
+     büyür: sağ kenarı satırlardakiyle aynı pikselde kalır (sağ sütun
+     sabit), "Şirket" sütunu daralır. */
+  .phoneHead { display:grid; grid-template-columns:minmax(0,1fr) minmax(var(--col-a),max-content) calc(var(--col-b) + 16px); column-gap:10px; align-items:end; min-height:44px; padding:6px 0 6px 16px; background:var(--surface-sunken); box-shadow:inset 0 -1px var(--line), inset 0 1px var(--line); color:var(--text-muted); font-size:13px; font-weight:500; line-height:16px; }
+  .phoneHead > :first-child { align-self:start; }
+  .phoneHead > :not(:first-child) { display:flex; flex-direction:column; align-items:flex-end; white-space:nowrap; }
+  .phoneHead > :last-child { padding-right:16px; }
+  .phoneHead [data-on] { color:var(--primary-ink); }
+
+  /* Satır: kimlik + iki hizalı değer sütunu. */
+  .panel .table > tbody > tr { grid-template-columns:minmax(0,1fr) var(--col-a) calc(var(--col-b) + var(--edge-pad)); grid-template-rows:auto auto; align-content:center; column-gap:10px; row-gap:2px; }
+  .panel .table > tbody > tr > :is(.priceCell, .capCell, .changeCell, .weekCell) { display:block; width:auto; min-width:0; max-width:none; padding:0; text-align:right; background:none; }
+  .panel .table > tbody > tr > .priceCell { grid-column:2; grid-row:1; align-self:end; color:var(--text-strong); font-size:15px; font-weight:500; line-height:20px; letter-spacing:-.01em; }
+  .panel .table > tbody > tr > .capCell { grid-column:2; grid-row:2; align-self:start; }
+  .panel .table > tbody > tr > .changeCell { grid-column:3; grid-row:1; align-self:end; padding-right:var(--edge-pad); }
+  .panel .table > tbody > tr > .weekCell { grid-column:3; grid-row:2; align-self:start; padding-right:var(--edge-pad); }
+  .panel .table > tbody > tr > .priceCell[data-empty] { color:var(--text-muted); font-weight:400; }
+
+  /* Piyasa değeri ikinci katta: 13/400 gövde mürekkebi (pay yazısı yok). */
+  .panel .table .capCell .cap > :first-child { color:var(--text-body); font-size:13px; font-weight:400; line-height:18px; letter-spacing:0; }
+  .panel .table .capCell .cap > [data-empty] { color:var(--text-muted); }
+
+  /* Değişim: çubuk yok, yalnız işaretli sayı (renk yönü söyler). Günlük
+     15/600 satırın değer vurgusu; haftalık 13/500. Boş hücrenin boş
+     `<span>`i ızgarada satır açmasın diye kutu esnek. */
+  .panel .table :is(.changeCell, .weekCell) > span { display:flex; justify-content:flex-end; gap:0; }
+  .panel .table :is(.changeCell, .weekCell) > span > [aria-hidden] { display:none; }
+  .panel .table :is(.changeCell, .weekCell) .numeral { min-width:0; padding:0; margin:0; background:none; letter-spacing:-.01em; }
+  .panel .table .changeCell .numeral { font-size:15px; font-weight:600; line-height:20px; }
+  .panel .table .weekCell .numeral { font-size:13px; font-weight:500; line-height:18px; letter-spacing:0; }
+
+  /* Gizli: sektör, gün aralığı, Dow katkısı (masaüstünde yerinde). */
+  .panel .table > tbody > tr > :is(.sector, .rangeCell, .contribution) { display:none; }
+}
+/* 440–639 (büyük telefon, yatay telefonun dar ucu): dört hap tek sırada. */
+@media(min-width:440px) and (max-width:639px) {
+  .pills, .pills[data-count="3"] { display:flex; }
+  .pill { flex:1 1 auto; padding-inline:12px; }
+}
+@media(prefers-reduced-motion:reduce) { .pill { transition:none; } }
+/* ÖLÇÜM — 19 Aralık 2026 (gerçek sayfa + sahte sağlayıcı, seans içi
+   `MOCK_NOW=2026-11-13T18:00:00Z`; Nasdaq 100, S&P 500, Dow; iki tema).
+   - 390: hap 154 × 44 (dört hap, 2 × 2); 360: 139 × 44. Etiket kesilmiyor.
+   - Değer sütunlarının sağ kenarı TEK piksel (görünen on satırın onunda):
+     390 Fiyat ve Piyasa Değeri 281, Gün ve Hafta 355; 360'ta 251 / 325.
+   - Kap kayması 0, sayfada yatay taşma 0, < 13 piksel metin 0, kırpılan
+     metin 0 (390 ve 360, iki tema; `olc.mjs` + panel betiği). Panel 390'da
+     982, 360'ta 997 piksel (ilk on satır katlı).
+   - Klavye: Tab haptan hapa, Enter adresi açar (`?sirala=degisim&yon=asc`),
+     seçili hap `aria-current`; odak yerinde kalır, kaydırma konumu korunur. */

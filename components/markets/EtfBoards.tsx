@@ -1,8 +1,7 @@
-import { CaretDown, CaretUp, CaretUpDown, ClockCounterClockwise, Info } from "@phosphor-icons/react/dist/ssr";
+import { CaretDown, CaretUp, CaretUpDown, ClockCounterClockwise } from "@phosphor-icons/react/dist/ssr";
 import { AnchorSettle } from "@/components/layout/AnchorSettle";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
-import { ZeroBar } from "@/components/markets/BoardTable";
-import { robustPeak } from "@/components/markets/index-shared";
+import { sectorBreadthLine } from "@/components/markets/board-summary";
 import { DataStamp, EmptyState, Panel, PanelHeader } from "@/components/ui/primitives";
 import { ScrollEdges } from "@/components/ui/ScrollEdges";
 import { Sparkline } from "@/components/ui/Sparkline";
@@ -25,20 +24,21 @@ import {
   formatEtDateCompact,
   formatEtDateMedium,
   formatPercent,
-  formatPercentPlain,
   formatPrice,
   NO_VALUE,
 } from "@/lib/utils";
 import { heatCeiling, heatShare, sectorLeaders } from "@/lib/macro-visual";
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties } from "react";
 import styles from "./MarketBoards.module.css";
 
 /**
  * Fon panoları — Sektör Performansı ve Emtia (/piyasalar).
  *
  * İki panel aynı iskeleti paylaşıyor: sabit etiket sütunu, sağda yüzde
- * sütunları, her yüzdenin altında ölçek çubuğu (CLAUDE.md: karşılaştırılan
- * her büyüklük bir de çizgi olarak okunur). Sektörler sıralanabiliyor;
+ * sütunları. Sektörde yüzde ısı karosunun içinde; emtiada 19 Aralık 2026'dan
+ * beri çubuksuz sayı, satırın çizimi YBB seyri (gerekçe `ReturnCell`).
+ * Lejant, ölçek satırları ve "Nasıl Okunur" aynı gün kalktı (gerekçe
+ * sektör panosunda, "MATRİS KENDİ BAŞINA OKUNUR"). Sektörler sıralanabiliyor;
  * emtia iki gruplu ve sırası sabit (grup içinde sıralama anlam taşımıyor,
  * gruplar arası da karşılaştırma bir iddia olurdu).
  *
@@ -175,16 +175,24 @@ function BasisMark({ label }: { label: string }) {
   );
 }
 
+/* DÖNEM GETİRİSİ: SAYI, ÇUBUK YOK (19 Aralık 2026, mobil tur 3; sahibinin
+   sözü: "Burası da aynı şekilde", Emtia). Her yüzdenin altında sıfırı
+   ortada, sütunun kendi tavanına göre ölçeklenen bir çubuk vardı
+   (`ZeroBar`, 14 Kasım "KALIN ÇUBUK, DAYANIKLI ÖLÇEK"); çubuğun ucunun ne
+   demek olduğunu tablonun altındaki "Çubuğun Sonu 1G ±%2 · 1A ±%15 · YBB
+   ±%50 · Ucu Kesik Çubuk…" satırı anlatıyordu. Okur önce satırı çözüp sonra
+   çubuğa dönüyordu; 390'da 1G çubuklarının çoğu 3–8 piksellik kırıntıydı.
+   Sekiz fonluk bir listede yön (renk + işaret) ve büyüklük (sayı) zaten
+   doğrudan okunuyor; çubuk ve ölçek satırı kalktı. Masaüstünde satırın
+   çizimi YBB seyri (`TrendLine`). */
 function ReturnCell({
   value,
-  peak,
   locale,
   lastClose = false,
   lastCloseLabel,
   phoneHidden = false,
 }: {
   value: number | null;
-  peak: number;
   locale: Locale;
   lastClose?: boolean;
   lastCloseLabel?: string;
@@ -194,21 +202,10 @@ function ReturnCell({
   const tone = directionOf(value);
   return (
     <td className={styles.valueCell} data-phone-hide={phoneHidden || undefined}>
-      <span className={cn("numeral font-semibold", lastClose ? "text-body" : directionText(tone))}>
+      <span className={cn("numeral", styles.returnValue, lastClose ? "text-body" : directionText(tone))}>
         {lastClose && lastCloseLabel && <BasisMark label={lastCloseLabel} />}
         {formatPercent(value, locale)}
       </span>
-      {/* Değer yoksa çubuk yok: sıfır uzunluk "hareket yok" demek olurdu. */}
-      {/* 14 Kasım 2026 (görsel tur): KALIN ÇUBUK, DAYANIKLI ÖLÇEK. Çubuk 72
-          piksel tavanlı 5 piksellik ince şeritti (`ScaleBar`) ve ölçek
-          sütunun EN BÜYÜĞÜYDÜ: yılbaşından +%110 yapan tek fon (ham petrol)
-          YBB sütununda ötekileri 3–10 piksellik noktalara indiriyordu
-          (canlı, 1440). Şimdi bileşen tablosunun çubuğu (`ZeroBar`: kulvar
-          5, dolgu 8, sıfır ortada, hücrenin eni kadar) ve ölçek sütunun
-          en büyük İKİNCİSİNİN yuvarlak tavanı (`robustPeak` +
-          `heatCeiling`); aşan satır kola dayanıp ucunda kesik taşır, tavan
-          panelde yazılı ("Tam Çubuk"). */}
-      {value !== null && !lastClose && <ZeroBar value={value} span={peak} className={styles.returnLane} />}
     </td>
   );
 }
@@ -262,16 +259,6 @@ function HeatCell({
   );
 }
 
-/** Lejant karoları: iki uçta tam koyuluk, ortada boş (yön yok). */
-const LEGEND_STEPS = [
-  { tone: "down", share: 1 },
-  { tone: "down", share: 0.5 },
-  { tone: "flat", share: 0 },
-  { tone: "up", share: 0.5 },
-  { tone: "up", share: 1 },
-] as const;
-
-/** "Nasıl Okunur" katlaması — Piyasa Nabzı'nın kalıbı (`.howTo`). */
 /** YBB çizgisinin kutusu (viewBox birimi); seyreltme de buna göre. */
 const TREND_WIDTH = 120;
 
@@ -305,19 +292,6 @@ function TrendLine({
       showLastDot
       className={styles.trend}
     />
-  );
-}
-
-function HowTo({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <details className={styles.howTo}>
-      <summary>
-        <Info size={15} weight="bold" aria-hidden />
-        {label}
-        <CaretDown size={13} weight="bold" aria-hidden className={styles.howToCaret} />
-      </summary>
-      <div className={styles.howToBody}>{children}</div>
-    </details>
   );
 }
 
@@ -423,15 +397,17 @@ export function SectorPerformanceView({
     if (vb === null) return -1;
     return dir === "asc" ? va - vb : vb - va;
   });
-  /* Tam ton sütunun yuvarlak tavanı; lejant aynı sayıyı yazıyor
-     ("1G ±%3 · 1A ±%20"), okur koyuluğu sayıya bağlayabilsin. */
+  /* Tam ton sütunun yuvarlak tavanı. 19 Aralık 2026'ya dek lejant bu
+     sayıyı yazıyordu ("En Koyu Renk 1G ±%3 · 1A ±%20"); karo kendi
+     sayısını taşıdığı için koyuluk okumayı artık ölçek satırı olmadan
+     destekliyor (gerekçe aşağıda, "MATRİS KENDİ BAŞINA OKUNUR"). */
   const raw = peaks(rows, SECTOR_COLUMNS);
   const peak = Object.fromEntries(SECTOR_COLUMNS.map((key) => [key, heatCeiling(raw[key])])) as Record<ColumnKey, number>;
-  /* MATRİSİN CÜMLESİ: son bir ayın (1A sütunu) en iyisi, en kötüsü ve
-     artıdakilerin sayısı; şablon + veri (`sectorLeaders`, testli). Dönem
+  /* MATRİSİN CÜMLESİ: son bir ayda (1A sütunu) kaç sektör yükseldi; tek
+     kısa satır (`sectorBreadthLine`, testli; sayım `sectorLeaders`). Dönem
      barlardan, künyesi panelin dibinde ("{tarih} kapanışına kadar"). */
   const leaders = sectorLeaders(rows.map((row) => ({ name: row.name, value: row.returns.m1 })));
-  const v = t.macroVisual;
+  const breadth = sectorBreadthLine(leaders, { some: x.sectorsUp, all: x.sectorsUpAll, none: x.sectorsUpNone });
   const nextDir = (key: SectorSort): SortDir => (sort === key && dir === "desc" ? "asc" : "desc");
 
   /* TELEFONDA ÜÇ DÖNEM (10 Kasım gece, son tur; sahibinin sözü: "tablolar
@@ -467,7 +443,6 @@ export function SectorPerformanceView({
     </th>
   );
   const basis = basisKey(rows, t);
-  const scales = SECTOR_COLUMNS.filter((key) => rows.some((row) => comparable(row, key) !== null));
 
   return (
     <Panel id="sektor-performansi" className={styles.board}>
@@ -480,30 +455,21 @@ export function SectorPerformanceView({
         <EmptyState compact title={t.common.noData} hint={t.common.noDataHint} />
       ) : (
         <>
-          <div className={styles.heatHead}>
-            {leaders && (
-              <p className={styles.heatLead}>
-                {v.sectorLead
-                  .replace("{best}", leaders.best.name)
-                  .replace("{bestValue}", formatPercent(leaders.best.value, locale))
-                  .replace("{worst}", leaders.worst.name)
-                  .replace("{worstValue}", formatPercent(leaders.worst.value, locale))
-                  .replace("{total}", String(leaders.total))
-                  .replace("{up}", String(leaders.up))}
-              </p>
-            )}
-            <div className={styles.heatKey}>
-              <p className={styles.heatLegend} aria-hidden>
-                <span>{v.heatLegendDown}</span>
-                {LEGEND_STEPS.map((step, i) => (
-                  <i key={i} className={styles.heat} data-tone={step.tone} style={{ "--heat": step.share } as CSSProperties} />
-                ))}
-                <span>{v.heatLegendUp}</span>
-              </p>
-              {scales.length > 0 && <p className={cn("numeral", styles.heatScale)}>
-                <span>{v.heatScale}</span>{" "}
-                {scales.map((key) => `${labels[key].short} ±${formatPercentPlain(peak[key], locale, 0)}`).join(" · ")}
-              </p>}
+          {/* MATRİS KENDİ BAŞINA OKUNUR (19 Aralık 2026, mobil tur 3; sahibinin
+              sözü: "karmaşık olmuş, uzun açıklamalar okumayı azaltıyor").
+              Matrisin üstünde iki satırlık lider cümlesi, "Düşüş ■■□■■
+              Yükseliş" lejantı ve "En Koyu Renk 1G ±%3 · …" ölçek satırı
+              vardı (390'da ~150 piksel, matrisin ilk satırı ikinci ekrana
+              iniyordu); altında dört paragraflık "Nasıl Okunur". Karo zaten
+              işaretli sayıyı taşıyor (yeşil +, kırmızı −; renk körü okur
+              işaretten alır), koyuluk yalnız göz için ikinci kodlama: lejant
+              ve ölçek satırı kalktı. Yazıda kalan tek kısa cümle (kaç sektör
+              yükseldi) ve son kapanış imi — imin anlamı başka hiçbir yerde
+              yazmıyor (veri dürüstlüğü 4). Yöntem paragrafları ve fon vekili
+              notu rehberde (`GuideHint` → "sektor-rotasyonu", "etf"). */}
+          {(breadth || basis) && (
+            <div className={styles.boardLead}>
+              {breadth && <p className={styles.boardLeadLine}>{breadth}</p>}
               {basis && (
                 <p className={styles.basisKey}>
                   <ClockCounterClockwise size={12} weight="bold" aria-hidden />
@@ -511,7 +477,7 @@ export function SectorPerformanceView({
                 </p>
               )}
             </div>
-          </div>
+          )}
           {/* Sabit etiket sütunu + kaydırma (CLAUDE.md "Kaydırma saklanmaz"):
               beş yüzde sütunu 390 pikselde sığmıyor. Tablo `table-fixed` ile
               kaba zorlanmıyor, tabana genişlik veriliyor ve kap kayıyor.
@@ -558,19 +524,6 @@ export function SectorPerformanceView({
               </tbody>
             </table>
           </ScrollEdges>
-          {/* YÖNTEM KATLI (14 Kasım 2026, görsel tur). Dört künye paragrafı
-              matrisin altında açık duruyordu: 1440'ta ~150 piksellik bir
-              metin duvarı (y≈880–1030), matrisin kendisinin dörtte biri.
-              Nabız panelinin 10 Kasım kararıyla aynı kalıp: "Nasıl Okunur"
-              katlaması (yerli `<details>`, JS'siz, yerinde açılır).
-              Metinlerin hiçbiri silinmedi; rengin anlamı lejantta zaten
-              görünür. */}
-          <HowTo label={x.pulseHowTo}>
-            <p>{v.heatNote}</p>
-            <p>{x.sectorsProxyNote}</p>
-            <p>{x.dayNote}</p>
-            <p>{x.periodNote}</p>
-          </HowTo>
         </>
       )}
       <BoardStamp quotes={quotes} lastDate={lastDate} locale={locale} t={t} />
@@ -616,16 +569,7 @@ export function CommodityBoardView({
   const all = [...commodities.rows, ...crypto.rows];
   const quoteDay = commodities.quoteDay ?? crypto.quoteDay;
   const basis = basisKey(all, t);
-  const scales = COMMODITY_COLUMNS.filter((key) => all.some((row) => comparable(row, key) !== null));
   const hasData = all.some((row) => row.quote || row.returns.lastDate);
-  /* Ölçek İKİ GRUBUN TOPLAMINDAN: kripto fonları emtianın birkaç katı
-     oynuyor ve grup başına ölçek, IBIT'in %6'sını GLD'nin %1'iyle aynı
-     uzunlukta çizerdi. Tek ölçekte kripto satırları doğal olarak uzun.
-     14 Kasım: sütunun en büyüğü değil en büyük İKİNCİSİNİN yuvarlak tavanı
-     (gerekçe `ReturnCell`). */
-  const peak = Object.fromEntries(
-    COMMODITY_COLUMNS.map((key) => [key, heatCeiling(Math.max(robustPeak(all.map((row) => comparable(row, key))), Number.EPSILON))]),
-  ) as Record<ColumnKey, number>;
   const labels: Record<ColumnKey, { short: string; long: string }> = {
     g1: { short: x.colDay, long: x.colDayLong },
     h1: { short: x.colWeek, long: x.colWeekLong },
@@ -658,7 +602,7 @@ export function CommodityBoardView({
           {/* Fiyat çubuksuz: farklı fonların fiyatları karşılaştırılabilir
               bir ölçü değil (CompareScale yorumu). */}
           <td className={styles.valueCell}>
-            <span className="numeral font-semibold text-strong">
+            <span className={cn("numeral text-strong", styles.returnValue)}>
               {row.quote ? formatPrice(row.quote.price, locale) : NO_VALUE}
             </span>
           </td>
@@ -666,7 +610,6 @@ export function CommodityBoardView({
             <ReturnCell
               key={key}
               value={valueOf(row, key)}
-              peak={peak[key]}
               locale={locale}
               lastClose={key === "g1" && (row.lastClose || row.stale)}
               lastCloseLabel={row.lastClose ? t.market.lastClose : t.market.lastPrice}
@@ -716,7 +659,12 @@ export function CommodityBoardView({
               <thead>
                 <tr>
                   <th scope="col" className={styles.labelHead}>{x.fundColumn}</th>
-                  <th scope="col" className={styles.valueHead}>{x.priceColumn}</th>
+                  {/* Telefonda kısa ad ("Fiyat ($)"): "Fon Fiyatı ($)" 360'ta üç satıra
+                      kırılıp başlık bandını 76 piksele çıkarıyordu (19 Aralık 2026). */}
+                  <th scope="col" className={styles.valueHead}>
+                    <span className={styles.wideOnly}>{x.priceColumn}</span>
+                    <span className={styles.phoneOnly} aria-hidden>{t.companies.price} ($)</span>
+                  </th>
                   {COMMODITY_COLUMNS.map((key) => (
                     <th key={key} scope="col" className={styles.valueHead} data-phone-hide={!PHONE_COMMODITY_COLUMNS.includes(key) || undefined}>
                       {labels[key].short}
@@ -730,27 +678,19 @@ export function CommodityBoardView({
               {group(x.cryptoGroup, crypto.rows)}
             </table>
           </ScrollEdges>
-          {/* Görünür kalan: çubuğun ölçeği ve (varsa) son kapanış imi —
-              çizimi okumak için gereken iki şey. Yöntem paragrafları
-              katlı (gerekçe sektör panosunda, "YÖNTEM KATLI"). */}
-          <div className={styles.scaleKey}>
-            {scales.length > 0 && <p className={cn("numeral", styles.heatScale)}>
-              <span>{x.barScale}</span>{" "}
-              {scales.map((key) => `${labels[key].short} ±${formatPercentPlain(peak[key], locale, 0)}`).join(" · ")}
-              {all.some((row) => COMMODITY_COLUMNS.some((key) => Math.abs(comparable(row, key) ?? 0) > peak[key])) && ` · ${x.barOver}`}
-            </p>}
-            {basis && (
+          {/* Görünür kalan yalnız son kapanış imi (varsa): imin anlamı başka
+              yerde yazmıyor. Çubuk ölçeği satırı çubukla birlikte kalktı,
+              yöntem paragrafları ("Nasıl Okunur") da — fonun ne olduğu
+              satırın adında ("Altın ETF · GLD"), okuma rehberi `GuideHint`te
+              (gerekçe `ReturnCell` ve sektör panosu, 19 Aralık 2026). */}
+          {basis && (
+            <div className={styles.scaleKey}>
               <p className={styles.basisKey}>
                 <ClockCounterClockwise size={12} weight="bold" aria-hidden />
                 {basis}
               </p>
-            )}
-          </div>
-          <HowTo label={x.pulseHowTo}>
-            <p>{x.commoditiesNote}</p>
-            <p>{x.cryptoNote}</p>
-            <p>{x.dayNote}</p>
-          </HowTo>
+            </div>
+          )}
         </>
       )}
       <BoardStamp

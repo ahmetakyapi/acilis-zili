@@ -2226,79 +2226,15 @@ html[data-privacy][lang="en"] [data-money]::after { content:"\2022\2022\2022\202
     padding-top: calc(env(safe-area-inset-top) + 7px);
     padding-bottom: 7px;
   }
-  .tab-bar {
-    padding-bottom: max(env(safe-area-inset-bottom), 6px);
-  }
-  .tab-bar a {
-    gap: 5px;
-    padding-top: 7px;
-    padding-bottom: 5px;
-  }
-  /* Hap da 3 piksel yukarı (bağlantının üst dolgusu 10 → 7). */
-  .tab-bar a[aria-current="page"]::before { top: 3.5px; }
 }
 
-/* --------------------------------------------------------------------------
-   Alt sekme çubuğu — seçili sekme kendini gösteriyor
-
-   Seçili sekme yalnızca renk değiştiriyordu: dört gri ikonun biri mavi.
-   Telefonda başparmağın altında kalan bir şey için bu, dokunuşun
-   kaydedildiğini söylemeye yetmiyor. Şimdi seçilen ikon dolu çiziliyor,
-   yerine küçük bir zıplamayla oturuyor ve tepesinde 18 piksellik bir
-   işaret çizgisi ortadan açılıyor. İkisi de sekme SEÇİLDİĞİ an bir kez
-   oynuyor — sayfa içinde gezinirken tekrar etmiyor, çünkü sınıf ancak
-   `aria-current` değişince yeniden eşleşiyor.
-   -------------------------------------------------------------------------- */
-.tab-bar a { position:relative; }
-/* ETİKET VURUCU, TEK FONTLA (11 Ekim, sahibinin isteği: "fontu beğenmedim,
-   vurucu olsun"). Etiketler 12 piksel, 400 ağırlık, +0,03em açık aralık ve
-   soluk griydi: telefonda ince, dağınık, sistem yazısı gibi okunuyordu.
-   Yeni bir aile eklenmedi (CLAUDE.md → tek font): Schibsted'in kendi kalın
-   ucu. 12,5 piksel, 640 ağırlık, hafif sıkı aralık, gövde rengi; seçili
-   sekme 820'ye ve mavi rengine akar — aile değişken olduğu için ağırlık
-   geçişi kayarak oynuyor, sıçramıyor. Dokununca sekme bir an içeri basılır. */
-/* 19 ARALIK 2026 (mobil tur — kabuk; sahibinin sözü: "fontları, bazı
-   kalın detayları iyileştirelim … header, footer, menüler"). Etiket 12,5
-   piksel metin tabanının (13) altındaydı ve seçili sekme 700'e çıkıp
-   çubuktaki tek ağır öğe oluyordu. Şimdi 13 piksel; seçili sekme de 600:
-   seçimi hap, dolu ikon ve mavi anlatıyor, ağırlık sıçraması değil (genişlik
-   oynamıyor, etiket yerinde kalıyor). Pasif etiketin 600'ü 11 Ekim kararı
-   ("vurucu olsun") — dokunulmadı. Aralık −0,012 → −0,005em: 13 pikselde
-   sıkı aralık harfleri birbirine yapıştırıyordu. Ölçüm: AppShell.tsx alt
-   çubuk notu. */
-.tab-bar a > span {
-  font-size:13px; line-height:1.15; font-weight:600; letter-spacing:-.005em;
-}
-.tab-bar a[aria-current="page"] > span { letter-spacing:-.005em; }
-.tab-bar a:active > .tab-icon, .tab-bar a:active > span { scale:.94; }
-.tab-bar a > .tab-icon, .tab-bar a > span { transition:scale 160ms var(--ease-brand), font-weight 240ms var(--ease-brand), color 200ms var(--ease-brand); }
-/* SEÇİLİ SEKME HAPLA (29 Kasım, Tur 9; sahibinin telefon görüntüleri:
-   başlık ve alt menü her ekranda görünüyor). Seçim çubuğun tepesindeki
-   18×3 piksellik çizgiydi: 390'da 80 piksellik çubuğun kenarında, ikondan
-   12 piksel uzakta, başparmağın altında kalıyordu; "neredeyim" sorusunun
-   cevabı tek bakışta yalnız renkten okunuyordu. Şimdi ikonun arkasında
-   56×28 tonlu hap (mavi aile, `--primary-wash`; renk etkileşim anlamında),
-   ortadan açılıyor (aynı `tab-mark`, `scaleX`). Ağırlıklar ortak ölçüye
-   indi: 640/820 → 600/700 (ara basamak yok, arayuz.md → Ortak ölçüler).
-   Çubuk 80 → 69 piksel (bağlantı 10/7/4 dolgu + taban 12, AppShell.tsx);
-   390×844'te sabit katmanlar 149 → 138, içerik alanı 695 → 706.
-   Ölçüm (390/360, iki tema, hareket azaltılmış): çubuk 79,4 → 69,4,
-   sekme dokunma alanı 91,5×62,4 → 91,5×56,4 (360'ta 84×56,4). */
-.tab-bar a > .tab-icon { position:relative; }
-.tab-bar a[aria-current="page"]::before {
-  content:""; position:absolute; top:6.5px; left:50%; width:56px; height:28px;
-  margin-left:-28px; border-radius:999px; background:var(--primary-wash);
-  animation:tab-mark 320ms var(--ease-brand) both;
-}
-.tab-bar a[aria-current="page"] .tab-icon { animation:tab-hop 520ms var(--ease-brand) both; }
-@keyframes tab-mark { from { transform:scaleX(0); } to { transform:none; } }
-@keyframes tab-hop {
-  0% { transform:translateY(0) scale(1); }
-  /* 17 Ekim: yay eğrisi ve %12 büyüme kalktı — sekme çubuğu sayfa düzeyi
-     öğe, her gezinmede oynuyor (CLAUDE.md: yay yalnız tek küçük geri bildirimde). */
-  40% { transform:translateY(-2px); }
-  100% { transform:none; }
-}
+/* ALT SEKME ÇUBUĞU kendi modülünde (`components/layout/TabBar.module.css`,
+   19 Aralık 2026, telefon turu 3). Burada duran `.tab-bar` / `.tab-icon`
+   kuralları (seçili sekme hapı `tab-mark`, ikon zıplaması `tab-hop`, yatay
+   telefondaki sıkı dolgu, hareket azaltma istisnaları) sınıf AppShell'den
+   kalkınca hiçbir öğeye uygulanmıyordu; birleştirme incelemesinde silindi.
+   Kararların geçmişi (11 Ekim etiket, 17 Ekim yay eğrisi, 29 Kasım hap)
+   git geçmişinde ve TabBar.module.css'in kendi notlarında. */
 
 /* --------------------------------------------------------------------------
    Kopyalandı onayı — işaret zıplayarak geliyor
@@ -2335,11 +2271,7 @@ html[data-privacy][lang="en"] [data-money]::after { content:"\2022\2022\2022\202
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tab-bar a[aria-current="page"]::before,
-  .tab-bar a[aria-current="page"] .tab-icon,
   .check-pop { animation:none; }
-  .tab-bar a > .tab-icon, .tab-bar a > span { transition:none; }
-  .tab-bar a:active > .tab-icon, .tab-bar a:active > span { scale:none; }
   details::details-content { transition:none; }
 }
 

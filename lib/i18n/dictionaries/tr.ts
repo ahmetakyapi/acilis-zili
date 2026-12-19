@@ -9,6 +9,8 @@ import { stockPuzzleTr } from "./stock-puzzle";
 import { askStockTr, stockWeekTr, watchlistTodayTr } from "./page-claude";
 import { daySignatureTr } from "./day-signature";
 import { sessionAgeTr } from "./session-age";
+import { planStatusTr } from "./technical-plan-status";
+import { companyListTr } from "./company-list";
 import { earningsSeasonTr } from "./earnings-season";
 import { dailyChartTr } from "./daily-chart";
 import { probabilitiesTr } from "./probabilities";
@@ -23,9 +25,11 @@ import { brandFilmTr } from "./brand-film";
 import { homeDeskTr } from "./home-desk";
 import { macroVisualTr } from "./macro-visual";
 import { stockVisualsTr } from "./stock-visuals";
+import { stockHeroTr } from "./stock-hero";
 import { calendarVisualsTr } from "./calendar-visuals";
 import { personalVisualsTr } from "./personal-visuals";
 import { analysisVisualsTr } from "./analysis-visuals";
+import { homeVisualsTr } from "./home-visuals";
 import { brokerCardsTr } from "./broker-cards";
 import { feedVisualsTr } from "./feed-visuals";
 import { toolVisualsTr } from "./tool-visuals";
@@ -374,6 +378,9 @@ const tr = {
     weekNoTime: "Saat Belirsiz",
     countdownOpen: "Açılış Ziline Kalan",
     countdownClose: "Kapanış Ziline Kalan",
+    /* Telefonda sayacın altındaki zil cümlesi (components/today/BellLine,
+       19 Aralık 2026). {suffix} saatin okunuşuna uyan ek: 17:30'da, 23:00'te. */
+    bellRings: "{day} {time}'{suffix} Çalıyor",
     /* Gizli sekmenin başlığı, hedef geçtiğinde (components/today/TabCountdown). */
     tabRangOpen: "Açılış Zili Çaldı",
     /* Sekme başlığında birimler açık yazılır (17 Ekim, sahibinin isteği:
@@ -573,10 +580,28 @@ const tr = {
     sectorsTopDown: "En Çok Düşen",
     sectorsStrongest: "En Güçlü",
     sectorsWeakest: "En Zayıf",
+    /* Uçtaki değerler aynı yöndeyse söz o yönü adlandırır (19 Aralık 2026;
+       sahibinin ekran görüntüsü: hepsi artıdayken "En Zayıf" altında yeşil
+       +%0,13). Karar lib/market-texture.ts → pickLabel. */
+    sectorsLeastUp: "En Az Yükselen",
+    sectorsLeastDown: "En Az Düşen",
+    /* Ölçerin yanındaki tek satır hüküm (lib/market-texture.ts → breadthVerdict). */
+    sectorsVerdict: {
+      broadUp: "Geniş Tabanlı Yükseliş",
+      leanUp: "Yükseliş Ağırlıklı",
+      mixed: "Karışık Seyir",
+      leanDown: "Düşüş Ağırlıklı",
+      broadDown: "Geniş Tabanlı Düşüş",
+    },
+    /* Isı şeridinin ekran okuyucu adı: on bir sektör en güçlüden en zayıfa. */
+    sectorsStripLabel: "Sektörler en güçlüden en zayıfa: {list}",
     sectorsBreadthLabel: "On bir sektörün {up} tanesi yükseliyor, {down} tanesi düşüyor",
     themesHeading: "Temalar",
     strongestTheme: "En Güçlü Tema",
     weakestTheme: "En Zayıf Tema",
+    /* Medyan işareti uçla çelişince (lib/market-texture.ts → themeEndLabel). */
+    leastUpTheme: "En Az Yükselen Tema",
+    leastDownTheme: "En Az Düşen Tema",
     /* Uç tema kartının yükselen / düşen şeridi (MarketTexture → ExtremeCard). */
     membersUp: "Üye Yükseliyor",
     membersDown: "Üye Düşüyor",
@@ -844,8 +869,6 @@ const tr = {
        yalnızca grafiği zaten çözmüş birine bir şey söylüyordu. Okuyucunun
        sorduğu soru "mavi ne, siyah ne" idi ve cevabı hiçbir yerde yazmıyordu.
        Cümle olduğu için Title Case kapsamı dışında. */
-    guidanceAxis:
-      "Mavi şerit şirketin verdiği alt-üst aralık; uzunluğu şirketin kendine bıraktığı payı gösterir. Siyah üçgen ve altındaki çizgi piyasanın beklediği yeri işaretler, şeridin ortasındaki çentik ise aralığın orta noktasıdır. Üçgen yalnızca piyasa beklentisi bilinen satırlarda çıkar. Şirket aralık değil tek bir sayı verdiyse ve piyasa beklentisi de bilinmiyorsa o satırda şerit hiç çizilmez; ölçülecek bir uzunluk da, karşılaştırılacak bir konum da yoktur. Eksen orta noktaya göre ±{value}.",
     /* Öngörü satırındaki renkli yargı. Kayıtta `evaluation` yoksa bandın
        iki ucu ile piyasa beklentisi karşılaştırılıp buradan seçilir. */
     guidanceAbove: "Beklenti Aralığın Üstünde",
@@ -900,7 +923,6 @@ const tr = {
     peAtToday: "Bugünkü Fiyatla",
     newerAnalysis: "Daha Yeni Analiz",
     guidanceTitleReported: "{period} Öngörüsü (Açıklandı)",
-    howToRead: "Grafik Nasıl Okunur",
     readMore: "Devamını Oku",
     readLess: "Daha Az Göster",
     missingQuarter: "Eksik Çeyrek",
@@ -942,7 +964,6 @@ const tr = {
   technical: {
     atPublicationComment: "Yayın Anındaki Yorum",
     sinceAnalysis: "Analizden Bu Yana",
-    zoneDistance: "Alım Bölgesine Uzaklık",
     eyebrow: "Günlük Teknik Görünüm",
     title: "Teknik Analiz",
     /* Tek satır: uzun hâli 1024px kapağın ikinci satırına iki kelime
@@ -966,7 +987,7 @@ const tr = {
       next: "Sıradaki",
       nextIn: "Sıradaki Yayına {d}",
     },
-    /* Kapaktaki hücrelerin yüzdesi — kural `TechnicalPulse` → "KAPAĞIN SAĞ KOLONU". */
+    /* Kapaktaki hücrelerin yüzdesi — kural eski `TechnicalPulse` → "KAPAĞIN SAĞ KOLONU" (git geçmişinde). */
     pulseChangeNote: "Yüzdeler günün değişimi: seans sürerken anlık fiyattan, değilse son yayın anından.",
     /* Ana sayfa panelinde hissenin bugünkü durumu (24 Kasım;
        lib/technical-status.ts). Künye: Title Case; `{pct}` uzaklık. */
@@ -1134,7 +1155,6 @@ const tr = {
     stockCount: "{n} Hisse",
     stockCountOne: "{n} Hisse",
     trackedLabel: "Takipte",
-    distributionNote: "Takip edilen {n} hissenin son analizdeki görüşü.",
     boardTitle: "Hisse Planları",
     /* BEKLEYEN SEMBOL — listeye yeni girmiş, ilk yayını henüz yok. */
     pendingLabel: "Bekliyor",
@@ -1156,13 +1176,8 @@ const tr = {
     /* Telefonda kart katlaması (29 Kasım 2026, Görsel Tur 9 — gerekçe teknik-analiz/page.tsx). */
     foldMore: "{n} Hisse Daha",
     foldLess: "Daha Az Göster",
-    changesLabel: "Görüşü Değişenler",
     filterLabel: "Görüşe Göre Süz",
     filterAll: "Tümü",
-    planInZone: "Alım Bölgesinde",
-    planAbove: "Bölgenin {n} Üstünde",
-    planBelow: "Bölgenin {n} Altında",
-    planBelowStop: "Stopun Altında",
     sellLevel: "Satış Seviyesi {n}",
     /* ---- Plan: üç soru, üç hücre ---- */
     planEntry: "Nereden Alınır",
@@ -1271,7 +1286,6 @@ const tr = {
     thesisLabel: "Görüşün Gerekçesi",
     sectionsLabel: "Analiz Bölümleri",
     // Dağılım logosunun bilgi kartı, yayını bekleyen sembolde.
-    pulseAwaiting: "Güncel analiz henüz yayımlanmadı.",
     /* ---- Hisse Planları, 23 Eylül ----
        Telefonda dağılımın logo satırları gizli; bekleyen sayısı başlık
        künyesine iniyor ki hiçbir yerde kaybolmasın. */
@@ -1282,9 +1296,6 @@ const tr = {
     planToResistance: "Dirence",
     /* Pano künyesi: kaç kart bölgede, bölgeye %1'den yakın, stopun altında. */
     proximityLabel: "Plana Göre Fiyat",
-    proximityInZone: "Bölgede",
-    proximityNear: "%1'den Yakın",
-    proximityBelowStop: "Stop Altında",
     /* ---- Görüşler ne demek ----
        Görüş kartta tek kelime (AL/TUT/SAT) ve okuyucu onu bir emir gibi
        okuyordu: "şimdi hepsini al", "şimdi hepsini sat". Rutinin tanımı
@@ -1355,8 +1366,6 @@ const tr = {
     subtitle: "Takip edilen şirketler: sektör, piyasa değeri ve hacim",
     sector: "Sektör",
     allSectors: "Tüm Sektörler",
-    moreSectors: "{n} Sektör Daha",
-    lessSectors: "Daha Az Sektör",
     company: "Şirket",
     name: "Şirket Adı",
     price: "Fiyat",
@@ -1398,8 +1407,6 @@ const tr = {
     capAbove: "{rank}. {symbol} · {value} Önde",
     capBelow: "{rank}. {symbol} · {value} Geride",
     capLens: "{n} Kat Büyütülmüş",
-    bandFromLow: "Dibin {value} Üstünde",
-    bandFromHigh: "Zirvenin {value} Altında",
     bandAtLow: "Yılın Dibinde",
     bandAtHigh: "Yılın Zirvesinde",
     /* BÖLÜM ADI = SEKME ADI (23 Eylül). Sekmeler "Anahtar Metrikler" ve
@@ -1425,8 +1432,6 @@ const tr = {
     movingAverageShort: "{n}G",
     currentQuote: "Son Fiyat",
     analystReading: "12 Aylık Tavsiye Dağılımı",
-    movingAveragesNote:
-      "Son 50, 100 ve 200 işlem gününün kapanış ortalaması. Fiyat ortalamanın üstündeyse o dönemde alan taraf önde, altındaysa satan taraf; yanındaki yüzde aradaki farkı gösterir.",
     movingAveragesShort:
       "Ortalama için yeterli geçmiş yok; elimizde {n} işlem günü var.",
     /* Sağlayıcı başka bir menkul kıymetin rakamlarını gönderdiğinde.
@@ -1870,6 +1875,15 @@ const tr = {
     phoneSort: "Sırala",
     phoneSortDesc: "Büyükten küçüğe",
     phoneSortAsc: "Küçükten büyüğe",
+    /* 19 Aralık 2026, mobil tur 3: Endeks Bileşenleri'nin telefon hapları
+       ve değer sütunlarının adı (MembersTable.tsx → `SortPills`). */
+    sortPillsLabel: "Sıralama",
+    sortRising: "Artanlar",
+    sortFalling: "Düşenler",
+    sortWeek: "Haftalık",
+    sortCap: "Piyasa Değeri",
+    phoneDay: "Gün",
+    phoneWeek: "Hafta",
     asOf: "Liste Kompozisyonu",
     /* 10 Kasım, görsel tur: dağılım çizimi, hareket ölçeği, açılış imi. */
     distributionCaption: "Günlük Değişim Dağılımı",
@@ -2507,6 +2521,11 @@ const tr = {
     /* ---- Sektör ve emtia panoları ---- */
     sectorsTitle: "Sektör Performansı",
     sectorsMeta: "11 SPDR Sektör Fonu",
+    /* 19 Aralık 2026, mobil tur 3: sektör matrisinin tek satırlık özeti
+       (EtfBoards.tsx → `sectorBreadthLine`); uzun lider cümlesinin yerine. */
+    sectorsUp: "Son bir ayda {total} sektörün {up} tanesi yükseldi.",
+    sectorsUpAll: "Son bir ayda {total} sektörün hepsi yükseldi.",
+    sectorsUpNone: "Son bir ayda {total} sektörün hiçbiri yükselmedi.",
     sectorColumn: "Sektör",
     colDay: "1G",
     colDayLong: "Günlük Değişim",
@@ -2518,8 +2537,6 @@ const tr = {
     colQuarterLong: "Son 3 Ay",
     colYtd: "YBB",
     colYtdLong: "Yılbaşından Beri",
-    sectorsProxyNote:
-      "Sektörler SPDR sektör fonlarıyla temsil ediliyor: her fon, o sektördeki S&P 500 şirketlerini piyasa değeriyle tutar ve tek şirketin ağırlığına tavan uygular. Fonun getirisi sektörün kendisiyle birebir aynı değildir.",
     dayNote:
       "1G bu seansın değişimidir; bu seansta işlem görmemiş bir fonda yüzde son kapanışı anlatır ve Son Kapanış işaretiyle yazılır.",
     periodNote:
@@ -2532,10 +2549,6 @@ const tr = {
     fundColumn: "Fon",
     priceColumn: "Fon Fiyatı ($)",
     etfLabel: "{name} ETF",
-    commoditiesNote:
-      "Fiyatlar emtianın değil fonun fiyatıdır: GLD'nin fiyatı bir ons altının fiyatı değildir. Yüzdeler fonun hareketini gösterir. USO ve UNG vadeli kontrat tutar; vade yenileme maliyeti yüzünden uzun dönemde spot fiyattan ayrışabilir.",
-    cryptoNote:
-      "Kripto 7/24 işlem görür, fonlar yalnızca borsa saatlerinde: hafta sonunun hareketi pazartesi açılışında topluca yansır.",
 
     /* ---- Piyasa Nabzı ---- */
     pulseTitle: "Piyasa Nabzı",
@@ -2589,7 +2602,6 @@ const tr = {
        29 Kasım (Tur 9b): "Tam Çubuk" jargon bulundu; çubuğun sonu = o dönemin
        yazılan hareketi, ucu kesik çubuk = hareket ölçekten büyük. */
     barScale: "Çubuğun Sonu",
-    barOver: "Ucu Kesik Çubuk: Hareket Daha Büyük",
 
     /* ---- Makro ikinci halka ---- */
     weekEnding: "{date} ile Biten Hafta",
@@ -2631,7 +2643,6 @@ const tr = {
     perShare: "Hisse Başı",
     special: "Özel Temettü",
     payable: "Ödeme",
-    payableLong: "Ödeme Tarihi",
     yieldEstimate: "Yıllık Getiri Tahmini",
     freqMonthly: "Aylık Ödeme",
     freqQuarterly: "Çeyreklik Ödeme",
@@ -2649,7 +2660,6 @@ const tr = {
     dividendSource: "Alpaca Kurumsal İşlemler",
     panelTitle: "Temettü",
     panelNone: "Son üç yılda nakit temettü ödemesi yok.",
-    nextExDate: "Sıradaki Hak Kesim",
     amount: "Tutar",
     partialYear: "Kısmi Yıl",
     payments: "{n} Ödeme",
@@ -3379,8 +3389,6 @@ const tr = {
     atChangeShort: "Fark",
     atTotal: "Toplam",
     atBuyShare: "Al Tarafı",
-    atNote:
-      "Aylık dağılımın net değişimi: bir kovadaki artış not değiştiren ya da yeni katılan analistten gelebilir. Tek tek not ve hedef fiyat kaynakta yok.",
 
     scTitle: "Hisse Skor Kartı",
     scPeers: "{n} Şirket",
@@ -5166,7 +5174,6 @@ const tr = {
     chartDaily: "Günlük Kapanış",
     filteredPlans: "{n} Hisse Planı Gösteriliyor",
     filteredPlansOne: "{n} Hisse Planı Gösteriliyor",
-    distanceFromPrice: "Fiyata Uzaklık",
     planDetails: "Planın Ayrıntıları",
     jumpToPlan: "{symbol} Planına Git",
     atlasTitle: "{n} Hisse, Tek Harita",
@@ -5225,7 +5232,6 @@ const tr = {
     stanceStripSteady: "Son {n} Yayın Gününde Hep {stance}",
     historyDetail: "Yayınlara Göre Plan",
     planTitle: "Plan",
-    plansCount: "{n} Alım Planı",
     macdGap: "Sinyale Fark",
   },
   /* Bültenin Kayıt Defteri bandı (25 Ekim görsel zirve) — metin ayrı dosyada. */
@@ -5237,6 +5243,7 @@ const tr = {
   macroVisual: macroVisualTr,
   /* Hisse sayfası ve kural kontrolünün görsel katmanı (25 Ekim) — metin ayrı dosyada. */
   stockVisuals: stockVisualsTr,
+  stockHero: stockHeroTr,
   /* Takvim görselleri (25 Ekim görsel turu) — metin ayrı dosyada. */
   calendarVisuals: calendarVisualsTr,
   /* Kişisel ekranların görsel turu (25 Ekim) — metin ayrı dosyada. */
@@ -5245,6 +5252,8 @@ const tr = {
   probabilities: probabilitiesTr,
   /* Bilanço karnesinin görsel turu (25 Ekim) — metin ayrı dosyada. */
   analysisVisuals: analysisVisualsTr,
+  /* Ana sayfa telefon turu 3 (19 Aralık 2026) — metin ayrı dosyada. */
+  homeVisuals: homeVisualsTr,
   /* Aracı kurum kartları ve yan yana karşılaştırma (25 Ekim görsel turu) — metin ayrı dosyada. */
   brokerCards: brokerCardsTr,
   /* Öğrenme ve hesap araçlarının görsel turu (25 Ekim) — metin ayrı dosyalarda. */
@@ -5266,6 +5275,10 @@ const tr = {
   stockWeek: stockWeekTr,
   /* Geçmiş seansı anlatan ana sayfa panellerinin künyesi (28 Ekim) — metin ayrı dosyada. */
   sessionAge: sessionAgeTr,
+  /* Teknik planın durumu: açılış listesi, kart cümlesi, fiyat şeridi (19 Aralık 2026) — metin ayrı dosyada. */
+  planStatus: planStatusTr,
+  /* Şirketler sayfasının telefon açılışı ve liste satırı (19 Aralık 2026) — metin ayrı dosyada. */
+  companyList: companyListTr,
   portfolioWeekly: portfolioWeeklyTr,
   portfolioAdvisor: portfolioAdvisorTr,
   portfolioAsk: portfolioAskTr,

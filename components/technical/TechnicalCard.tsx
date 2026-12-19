@@ -8,7 +8,6 @@ import type { Quote } from "@/lib/providers/types";
 import type { TechnicalAnalysisRow } from "@/lib/schema";
 import {
   openPlan,
-  planPosition,
   slotLabel,
   stanceChangeLabel,
   technicalHref,
@@ -21,10 +20,11 @@ import {
   formatPercent,
   formatPrice,
 } from "@/lib/utils";
-import { changeToneClass, planPositionLabel } from "./card-text";
+import { planFacts } from "@/lib/technical-plan-status";
+import { changeToneClass } from "./card-text";
 import { openWatchText } from "./open-plan";
-import { PlanComparison } from "./PlanComparison";
 import comparison from "./PlanComparison.module.css";
+import { PlanSituation, PlanStatusPill } from "./PlanState";
 import styles from "./TechnicalDirectory.module.css";
 import parts from "./TechnicalParts.module.css";
 
@@ -82,7 +82,9 @@ export function TechnicalCard({
   const { snapshot } = row;
   const price = quote?.price ?? snapshot.price;
   const changePct = quote ? quote.changePct : snapshot.changePct;
-  const position = planPosition(price, row.entryLow, row.entryHigh, row.stop);
+  /* DURUM TEK HESAPTAN (19 Aralık 2026, Mobil Tur 3): rozet, cümle ve
+     şerit `planFacts`ten; açılış listesi aynı fonksiyonu soruyor. */
+  const facts = planFacts(verdict, price, row);
   const headingId = `technical-${row.symbol}`;
   const open = openPlan(verdict, price, row);
   /* Cümle analiz anında yazıldı, fiyat canlı. Fark anlamlıysa raya bir
@@ -92,6 +94,30 @@ export function TechnicalCard({
     (Math.abs(price - snapshot.price) / snapshot.price) * 100 >= SNAPSHOT_MOVE_PCT
       ? snapshot.price
       : null;
+
+  /* Planın gerekçe cümlesi: Alım Yok kartında görünür, ötekilerde
+     "Planın Ayrıntıları" katlamasında (aşağıda). */
+  const headline = (
+    <p lang={untranslated ? "tr" : locale}>
+      {untranslated && (
+        /* `relative z-[3]`: kartı kaplayan bağlantı katmanının (z-1)
+           üstünde, yoksa fare ipucu hiç açılmıyordu. Aradaki z-2 bir
+           dönem `SpotlightCard`ın ışığıydı; kart düz kaba dönünce ışık
+           gitti, sıra yine doğru. Not kendi dilinde: paragraf
+           `lang="tr"`, not arayüzün dilinde. */
+        <span
+          title={t.technical.langNote}
+          className="relative z-[3] mr-1.5 inline-flex rounded bg-surface-sunken px-1.5 align-[1px] text-nano font-semibold text-muted"
+        >
+          {t.technical.originalBadge}
+          <span className="sr-only" lang={locale}>
+            {t.technical.langNote}
+          </span>
+        </span>
+      )}
+      {copy.headline}
+    </p>
+  );
 
   /* ÜÇ ÖLÇÜ, ÜÇ KELİME DEĞİL (23 Eylül). Göstergeler "Trend Yukarı · RSI 61
      · Hacim 1,1×" diye üç çipti ve iki çipin önündeki gri nokta hiçbir hâl
@@ -185,16 +211,9 @@ export function TechnicalCard({
             </span>
           )}
         </div>
-        {position && (
-          <span className={parts.plan} data-kind={position.kind}>
-            {planPositionLabel(position, locale, t)}
-          </span>
-        )}
-        {!position && open && (
-          <span className={cn(parts.plan, comparison.noZone)}>
-            {open.verdict === "hold" ? t.technical.openPlan.noZoneTitle : t.technical.openPlan.noBuy}
-          </span>
-        )}
+        {/* Konum rozeti ("Bölgenin %2,0 Üstünde") ve "Alım Yok" hapı yerine
+            açılış listesiyle AYNI durum etiketi; yüzde artık cümlede. */}
+        <PlanStatusPill kind={facts.kind} t={t} className={parts.planSlot} />
         </div>
       </div>
 
@@ -215,7 +234,14 @@ export function TechnicalCard({
         {/* 13 Aralık: Dar bir eksende etiketleri üst üste yığmak yerine
             en yakın seviyelerin uzaklıklarını aynı merkezden karşılaştır.
             Fiyat ve seviye ayrımı korunur. TUT için koşul ayrıntıda. */}
-        <PlanComparison row={row} price={price} verdict={verdict} locale={locale} t={t} />
+        {/* DEĞİŞTİ (19 Aralık 2026, Mobil Tur 3; sahibinin sözü: "durumunu
+            hiç anlatmıyor, böyle bir deneyim kabul edilemez"). Merkezden
+            açılan üç uzaklık çubuğu (`PlanComparison`) her satırda ayrı
+            ölçekteydi; stopla bölge, bölgeyle hedef arasındaki ilişki
+            okunmuyordu. Şimdi kodla kurulan durum cümlesi, stop–bölge–fiyat–
+            hedefi tek ölçekte gösteren şerit ve risk/getiri (`PlanSituation`,
+            gerekçe PlanState.tsx). */}
+        <PlanSituation facts={facts} locale={locale} t={t} />
       </div>
 
       {/* CÜMLENİN ANI CÜMLENİN ÜSTÜNDE (23 Eylül). Gerekçe analiz anını
@@ -258,31 +284,22 @@ export function TechnicalCard({
             )}
           </p>
         )}
+        {/* ALIM YOK KARTINDA NEDEN GÖRÜNÜR (19 Aralık 2026, Mobil Tur 3).
+            Planın kendi gerekçesi (rutinin başlık cümlesi) katlamanın
+            arkasındaydı; "Alım Yok" diyen kart nedenini söylemiyordu. */}
+        {facts.kind === "noBuy" && (
+          <div className={styles.noBuyWhy}>
+            <p className={styles.noBuyWhyLabel}>{t.planStatus.whyNoBuy}</p>
+            {headline}
+          </div>
+        )}
         <details className={comparison.details}>
           <summary>
             {t.technicalVisuals.planDetails}
             <span className="sr-only"> · {row.symbol}</span>
             <CaretDown size={16} weight="bold" aria-hidden />
           </summary>
-          <p lang={untranslated ? "tr" : locale}>
-            {untranslated && (
-              /* `relative z-[3]`: kartı kaplayan bağlantı katmanının (z-1)
-                 üstünde, yoksa fare ipucu hiç açılmıyordu. Aradaki z-2 bir
-                 dönem `SpotlightCard`ın ışığıydı; kart düz kaba dönünce ışık
-                 gitti, sıra yine doğru. Not kendi dilinde: paragraf
-                 `lang="tr"`, not arayüzün dilinde. */
-              <span
-                title={t.technical.langNote}
-                className="relative z-[3] mr-1.5 inline-flex rounded bg-surface-sunken px-1.5 align-[1px] text-nano font-semibold text-muted"
-              >
-                {t.technical.originalBadge}
-                <span className="sr-only" lang={locale}>
-                  {t.technical.langNote}
-                </span>
-              </span>
-            )}
-            {copy.headline}
-          </p>
+          {facts.kind !== "noBuy" && headline}
           {open?.verdict === "hold" && (open.buy || open.sell) && (
             <p>{openWatchText(open, (value) => formatPrice(value, locale, { currency: true }), t)}</p>
           )}

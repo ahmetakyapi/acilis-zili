@@ -17,7 +17,8 @@ import type { Bar } from "@/lib/providers/types";
  * (`to`) bununla aynıysa basılıyor — iki ayrı haftayı yan yana anlatmasın.
  */
 
-export type WeekStep = { date: string; changePct: number; volumeRatio: number | null };
+/** `close`: seansın kapanışı (Son 5 Seans satırında yazılır; 19 Aralık 2026). */
+export type WeekStep = { date: string; close: number; changePct: number; volumeRatio: number | null };
 
 export type WeekMove = {
   symbol: string;
@@ -57,6 +58,7 @@ export function weekMoveFromBars(symbol: string, bars: Bar[] | null, spy: Bar[] 
     marketPct: spyWindow && spyBase > 0 ? ((spyWindow[WINDOW_CLOSES - 1]!.close - spyBase) / spyBase) * 100 : null,
     sessions: window.slice(1).map((bar, i) => ({
       date: barDate(bar),
+      close: bar.close,
       changePct: step(bar, window[i]!),
       volumeRatio: avgVolume > 0 ? bar.volume / avgVolume : null,
     })),

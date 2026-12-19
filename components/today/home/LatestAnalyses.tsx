@@ -10,7 +10,7 @@ import { getAnalyses, getSymbolNames } from "@/lib/data";
 import { type Dictionary, type Locale } from "@/lib/i18n";
 import { analysisHref, verdictLabel, verdictOf, } from "@/lib/analysis";
 import { cn, formatEtDateCompact, formatPercentPlain } from "@/lib/utils";
-import { robustScale } from "@/lib/analysis-visuals";
+import { figureTone } from "@/lib/home-visuals";
 import rowStyles from "./LatestAnalyses.module.css";
 
 /* Sol kolonun yedek kapasitesi — gerekçe `LatestAnalyses` içinde. */
@@ -82,65 +82,37 @@ type AnalysisListRow = Pick<
   | "reactionPct"
 >;
 
-/* SÜTUN BAŞINA TEK EKSEN, SIFIR VERİNİN YERİNDE (1 Aralık 2026, sahibinin
-   sözü: "burası da çok daha iyi ve görsel olmalı… daha net okunabilmeli bu
-   alanlar"). Eski `MetricStrip` sıfırı her ölçüde kulvarın ORTASINA
-   koyuyordu: gelir ve HBK sürprizi neredeyse hep artı olduğu için kulvarın
-   sol yarısı boş kalıyor, değer 64 piksellik yarıya sıkışıyor ve %0,2 /
-   %6 gibi değerler 1–4 piksellik NOKTAYA düşüyordu (sahte veri, 1440: 48
-   şeridin en kısası 1,3 piksel, üçü 4 pikselin altında). Şimdi her sütunun
-   ekseni listenin kendi verisinden: eksi taraf eksi değerlerin, artı taraf
-   artı değerlerin uca dayanıklı ölçeği (`robustScale`, %85'lik dilim),
-   ikisi de sütunun TÜMÜNÜN ölçeğiyle tavanlı — yoksa tek bir aykırı
-   (HBK'da −%71,4) eksi tarafı 75'e çekiyor, artı değerlerin çoğu
-   kulvarın beşte birine sıkışıyordu (ölçüldü: sıfır %80'deydi, tavanla
-   %62). Eksi değer yoksa sıfır kulvarın SOL ucunda, hepsi eksiyse SAĞ ucunda;
-   ikisi de varsa sıfır oranında bir yerde ve orada sönük sıfır çentiği
-   durur. Ölçek doğrusal ve sütunda ortak: aynı sütundaki iki çubuk
-   birbirine dürüstçe kıyaslanır. Çubuk en az 3 piksel (sıfıra dayalı düz
-   uç + yuvarlak dış uç: nokta değil kısa bir saplama okunur); sıfır değer
-   çubuk basmaz. Ölçeği aşan değer uçta durur, gerçeği sayı söyler. */
-type Axis = { neg: number; pos: number };
-
-function axisOf(values: readonly (number | null | undefined)[]): Axis {
-  const nums = values.filter((v): v is number => typeof v === "number" && Number.isFinite(v));
-  const neg = nums.filter((v) => v < 0);
-  const pos = nums.filter((v) => v > 0);
-  const cap = robustScale(nums);
-  return {
-    neg: neg.length > 0 ? Math.min(cap, robustScale(neg)) : 0,
-    pos: pos.length > 0 || neg.length === 0 ? Math.min(cap, robustScale(pos)) : 0,
-  };
-}
-
-function AxisBar({ value, axis, className }: { value: number; axis: Axis; className?: string }) {
-  const span = axis.neg + axis.pos;
-  const zero = (axis.neg / span) * 100;
-  const side = value < 0 ? axis.neg : axis.pos;
-  const share = (Math.min(Math.abs(value), side) / span) * 100;
-  const width = `max(3px, ${share.toFixed(2)}%)`;
+/* ÇUBUK YERİNE HAP (19 Aralık 2026, telefon turu 3; sahibinin sözü:
+   "daha görsel, daha anlaşılabilir, daha iyi olmalı; havada duruyormuş gibi
+   hissettirmesin"). 1 Aralık'tan beri her ölçü sütunu kendi ekseninde bir
+   çubuk çiziyordu (`AxisBar`: sıfır verinin yerinde, %85'lik dilimle
+   tavanlı ölçek). Telefonda bu üç kusur bıraktı: (1) çubukların ortak
+   tabanı yoktu, kulvar kartın içinde serbest duruyordu; (2) tavanı aşan
+   %366 kulvarı doldururken %3,9'luk HBK sürprizi kulvarın ortasındaki
+   sıfırdan açılıyordu, iki satır iki ayrı cetvel gibi okunuyordu; (3)
+   eksenin nerede başladığı yazmıyordu. Aynı satırda yıllık büyüme, sürpriz
+   ve fiyat tepkisi üç farklı büyüklük; ortak cetvele oturamazlar
+   (arayuz.md: "karşılaştırılamayan ölçüde çubuk HİÇ basılmaz"). Şimdi her
+   ölçü kendi etiketiyle NET BİR HAP: yön üçgeni + işaretsiz yüzde, zemin
+   yönün wash'ı, rengi YAZILAN sayıdan (lib/home-visuals.ts → `figureTone`,
+   "%0,0" boyanmaz). Hap sabit en az genişlikte, sütunda sağa yaslı. */
+function FigurePill({
+  value,
+  digits,
+  locale,
+  className,
+}: {
+  value: number;
+  digits: number;
+  locale: Locale;
+  className?: string;
+}) {
+  const tone = figureTone(value, digits);
   return (
-    <span aria-hidden data-draw className={cn("value-lane", className)}>
-      {value !== 0 && (
-        <i
-          className="value-bar bar-fill"
-          data-tone={value > 0 ? "up" : "down"}
-          data-end={value > 0 ? "end" : "start"}
-          style={value > 0 ? { left: `${zero}%`, width } : { right: `${100 - zero}%`, width }}
-        />
-      )}
-      {axis.neg > 0 && axis.pos > 0 && <i className="value-notch" data-quiet style={{ left: `${zero}%` }} />}
-    </span>
-  );
-}
-
-/** "▲ %44,1" — yön üçgeni sayıdan küçük, rengi yönden; sıfır nötr. */
-function Signed({ value, digits, locale, className }: { value: number; digits: number; locale: Locale; className?: string }) {
-  return (
-    <b className={cn("numeral", rowStyles.signed, value > 0 ? "text-up" : value < 0 ? "text-down" : "text-muted", className)}>
-      {value !== 0 && <span aria-hidden className={rowStyles.tri}>{value > 0 ? "▲" : "▼"}</span>}
+    <span className={cn("numeral", rowStyles.fig, className)} data-tone={tone}>
+      {tone !== "flat" && <span aria-hidden className={rowStyles.tri}>{tone === "up" ? "\u25B2" : "\u25BC"}</span>}
       {formatPercentPlain(value, locale, digits)}
-    </b>
+    </span>
   );
 }
 
@@ -156,19 +128,11 @@ export function LatestAnalysesView({
   locale: Locale;
   t: Dictionary;
 }) {
-  /* Öne çıkan kartın üç ölçüsü listenin ortak ekseninde — kartın şeridi
-     aşağıdaki satırların büyüklüğüyle aynı dilde okunsun (eksen yukarıda,
-     "SÜTUN BAŞINA TEK EKSEN"). */
-  const axes = {
-    revenue: axisOf(analyses.map((row) => row.revenueYoyPct)),
-    eps: axisOf(analyses.map((row) => row.epsSurprisePct)),
-    reaction: axisOf(analyses.map((row) => row.reactionPct)),
-  };
   const L = t.analysisVisuals.list;
   const figuresOf = (row: AnalysisListRow) => [
-    { key: "revenue", label: L.revenue, value: row.revenueYoyPct, digits: 0, axis: axes.revenue },
-    { key: "eps", label: L.eps, value: row.epsSurprisePct, digits: 1, axis: axes.eps },
-    { key: "reaction", label: L.reaction, value: row.reactionPct, digits: 1, axis: axes.reaction },
+    { key: "revenue", label: L.revenue, value: row.revenueYoyPct, digits: 0 },
+    { key: "eps", label: L.eps, value: row.epsSurprisePct, digits: 1 },
+    { key: "reaction", label: L.reaction, value: row.reactionPct, digits: 1 },
   ] as const;
 
   return (
@@ -217,7 +181,9 @@ export function LatestAnalysesView({
                sözlükte yalnız HBK için karşılığı var (`dayFlow.beat`),
                üç sütundan birinde bağlam, ikisinde boşluk dengesiz
                duruyordu; bağlamı ortak eksen veriyor (şerit aşağıdaki
-               satırlarla aynı ölçekte). */
+               satırlarla aynı ölçekte).
+               19 ARALIK 2026: şerit yerine hap, özet iki satır (gerekçe
+               yukarıda, `FigurePill`). */
             const figures = figuresOf(row).filter(
               (figure): figure is (typeof figure) & { value: number } => figure.value !== null,
             );
@@ -251,8 +217,7 @@ export function LatestAnalysesView({
                           <div key={figure.key}>
                             <dt>{figure.label}</dt>
                             <dd>
-                              <Signed value={figure.value} digits={figure.digits} locale={locale} className={rowStyles.hero} />
-                              <AxisBar value={figure.value} axis={figure.axis} className={rowStyles.heroLane} />
+                              <FigurePill value={figure.value} digits={figure.digits} locale={locale} className={rowStyles.hero} />
                             </dd>
                           </div>
                         ))}
@@ -319,17 +284,16 @@ export function LatestAnalysesView({
                     (kap sorgusu; gerekçe ve ölçüm LatestAnalyses.module.css).
                     1 ARALIK: `MetricStrip` (5 piksellik kulvarda 1 piksele
                     düşen dolgu) yerine kalın değer çubuğu (`value-bar`, 8)
-                    ve 15 piksellik sayı (700). */}
+                    ve 15 piksellik sayı (700).
+                    19 ARALIK 2026: çubuk yerine hap (`FigurePill`); sütun
+                    hizası aynı, hap sütunda sağa yaslı. */}
                 <span className={rowStyles.metrics}>
                   {figuresOf(row).map((figure) => (
                     <span key={figure.key} className={rowStyles.metric} data-key={figure.key}>
                       {figure.value !== null && (
                         <>
-                          <span className={rowStyles.metricHead}>
-                            <span className={rowStyles.metricLabel}>{figure.label}</span>
-                            <Signed value={figure.value} digits={figure.digits} locale={locale} />
-                          </span>
-                          <AxisBar value={figure.value} axis={figure.axis} className={rowStyles.lane} />
+                          <span className={rowStyles.metricLabel}>{figure.label}</span>
+                          <FigurePill value={figure.value} digits={figure.digits} locale={locale} />
                         </>
                       )}
                     </span>

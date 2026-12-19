@@ -16,6 +16,7 @@ import type { MoreGroup } from "./nav-items";
 import { RouteProgress } from "./RouteProgress";
 import { NAV_ITEMS, isActive } from "./nav-items";
 import shell from "./AppShell.module.css";
+import tabs from "./TabBar.module.css";
 
 /** Alt çubukta "Piyasa" sekmesini yakan ekranlar. */
 const MARKET_FAMILY = ["/hisse", "/sirketler", "/teknik-analiz", "/temalar", "/karsilastir", "/makro", "/yatirimcilar"] as const;
@@ -150,7 +151,7 @@ export function AppShell({
   const bottomItems = NAV_ITEMS.filter((item) => item.inBottomBar).map((item) => ({
     key: item.href,
     href: item.href,
-    icon: item.icon,
+    icon: item.tabIcon ?? item.icon,
     text: labels.navShort[item.href] ?? labels.nav[item.href],
   }));
 
@@ -410,11 +411,18 @@ export function AppShell({
              (cover'a dönülürse) büyük olan kazanır. */
           /* 29 Kasım (Tur 9): taban 16 → 12. Etiketin altında yine 16
              piksel nefes var (bağlantının 4'lük alt dolgusu + 12); çubuk 80
-             → 69 piksel (ölçüm `.tab-bar` notunda, globals.css). */
-          "tab-bar chrome fixed inset-x-0 bottom-0 z-30 flex justify-between border-t pb-[max(env(safe-area-inset-bottom),12px)] lg:hidden",
+             → 69 piksel. */
+          /* 19 ARALIK 2026 (telefon turu 3): çubuğun görünümü kendi
+             modülünde (`TabBar.module.css`; gerekçe ve ölçüm orada).
+             globals.css'teki eski `.tab-bar` kuralları sınıf kalkınca
+             ölmüştü, birleştirme incelemesinde silindi; yatay telefondaki
+             sıkı dolgu modüle taşındı. */
+          "chrome fixed inset-x-0 bottom-0 z-30 flex justify-between border-t pb-[max(env(safe-area-inset-bottom),12px)] lg:hidden",
+          tabs.bar,
           SAFE_X_12,
         )}
         aria-label={labels.bottomNav}
+        data-tab-bar
       >
         {bottomItems.map((item) => {
           const active = item.key === activeBottomKey;
@@ -432,33 +440,29 @@ export function AppShell({
                  başladığında (tıklamadan 100-300 ms önce) — geçiş yine anlık. */
               prefetchOnIntent
               aria-current={active ? "page" : undefined}
-              /* Etiket vurgusu `.tab-bar a > span` (globals.css → "Alt sekme çubuğu"):
-                 ağırlık ve renk orada; burada yalnız yerleşim. */
-              className={cn(
-                /* 10 üst, 7 aralık, 4 alt (29 Kasım, Tur 9; eskiden 12 / 5 /
-                   10): seçili sekmenin 28'lik hapı ikonun 3,5 piksel üstüne
-                   ve altına taşıyor, aralık hapın altında 4 piksel bırakıyor.
-                   Dokunma alanı 56 piksel (≥ 44). */
-                "flex flex-1 flex-col items-center gap-[7px] px-1 pb-1 pt-2.5 transition-colors",
-                active ? "text-primary" : "text-body",
-              )}
+              /* Yerleşim, renk ve ağırlık `TabBar.module.css`te. Dokunma
+                 alanı sekmenin tamamı: 56 piksel boy (≥ 44). */
+              className={tabs.link}
             >
-              {/* Seçili sekmenin ikonu küçük bir zıplamayla geliyor ve
-                  arkasında tonlu bir hap açılıyor (29 Kasım'a dek tepede
-                  18 piksellik çizgi) — gerekçe globals.css → "Alt sekme
-                  çubuğu". */}
-              <Icon weight={active ? "fill" : "duotone"} size={21} className="tab-icon" />
-              <span className="truncate">{item.text}</span>
+              {/* SEÇİLİ SEKME MARKA KAROSUNDA (19 Aralık 2026, telefon turu
+                  3). İkonun arkasında `--mark-gradient`li hap (logonun mavi
+                  degradesi, iki temada aynı) ve içinde dolu, beyaz ikon;
+                  seçili olmayan sekme çizgi ağırlıkta, gövde renginde.
+                  Eskiden seçili sekme açık mavi wash hap + mavi dolu ikondu;
+                  koyu temada wash neredeyse görünmüyordu. */}
+              <span className={tabs.tile} aria-hidden="true">
+                <Icon weight={active ? "fill" : "regular"} size={22} className={tabs.icon} />
+              </span>
+              <span className={tabs.label}>{item.text}</span>
               {/* Menü sekmesinde okunmamış yenilik noktası (25 Ekim): mobilde
-                  Yenilikler yalnız /menu'den açılıyor. İkon `a`nın doğrudan
-                  çocuğu kalıyor (globals.css → `.tab-bar a > .tab-icon`);
-                  nokta bağlantıya göre mutlak, ikonun sağ üst köşesinde. */}
+                  Yenilikler yalnız /menu'den açılıyor. Nokta bağlantıya
+                  göre mutlak, ikon karosunun (`tabs.tile`) sağ üst köşesinde. */}
               {item.href === "/menu" && (
                 <ChangelogBadge
                   latest={labels.changelog.latest}
                   label={labels.changelog.badgeLabel}
                   variant="dot"
-                  className="left-[calc(50%+9px)] top-[8px]"
+                  className="left-[calc(50%+12px)] top-[6px]"
                 />
               )}
             </Link>

@@ -2,13 +2,15 @@ import { Money } from "@/components/portfolio/Money";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import { VerdictPill } from "@/components/ui/VerdictPill";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
-import { changeToneClass, planPositionLabel } from "@/components/technical/card-text";
+import { changeToneClass } from "@/components/technical/card-text";
+import { PlanStatusPill } from "@/components/technical/PlanState";
 import { PlanStrip } from "@/components/technical/PlanStrip";
 import technical from "@/components/technical/TechnicalParts.module.css";
 import { LogoTile, Panel, PanelHeader } from "@/components/ui/primitives";
 import { verdictLabel, verdictOf, } from "@/lib/analysis";
 import type { Dictionary, Locale } from "@/lib/i18n";
-import { planPosition, slotLabel, stanceChangeLabel, technicalHref } from "@/lib/technical";
+import { slotLabel, stanceChangeLabel, technicalHref } from "@/lib/technical";
+import { planFacts } from "@/lib/technical-plan-status";
 import { getTechnicalBoard } from "@/lib/technical-data";
 import { cn, formatEtDateCompact, formatPercent, formatPercentPlain, formatPrice, NO_VALUE } from "@/lib/utils";
 
@@ -110,7 +112,8 @@ export async function PortfolioTechnical({
           const verdict = verdictOf(row.stance);
           const change = stanceChangeLabel(verdict, previousStance, t);
           const price = holding.price;
-          const position = planPosition(price, row.entryLow, row.entryHigh, row.stop);
+          /* Etiket Teknik Analiz sayfasıyla AYNI hesaptan (`planFacts`). */
+          const plan = planFacts(verdict, price, row);
 
           /* İlk satış seviyesi: fiyatın ÜSTÜNDEKİ ilk hedef; SAT'ta hedef
              yoksa direnç — PlanStrip'in "Tepkide Satış" hücresiyle aynı
@@ -141,10 +144,8 @@ export async function PortfolioTechnical({
                 </div>
               </div>
 
-              {position && (
-                <span className={technical.plan} data-kind={position.kind}>
-                  {planPositionLabel(position, locale, t)}
-                </span>
+              {plan.kind !== "noBuy" && plan.kind !== "noData" && (
+                <PlanStatusPill kind={plan.kind} t={t} className={technical.planSlot} />
               )}
 
               <PlanStrip
@@ -193,8 +194,8 @@ export async function PortfolioTechnical({
                 </div>
                 <div>
                   <dt>{P.toStop}</dt>
-                  <dd className="numeral" data-tone={toStop !== null || position?.kind === "belowStop" ? "down" : undefined}>
-                    {toStop !== null ? pct(toStop) : position?.kind === "belowStop" ? P.belowStop : EMPTY}
+                  <dd className="numeral" data-tone={toStop !== null || plan.kind === "belowStop" ? "down" : undefined}>
+                    {toStop !== null ? pct(toStop) : plan.kind === "belowStop" ? P.belowStop : EMPTY}
                   </dd>
                 </div>
               </dl>

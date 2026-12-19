@@ -184,21 +184,6 @@
 .heatTable tbody tr:focus-within .heat { box-shadow:inset 0 0 0 1.5px var(--line-strong); }
 @media(hover:hover) { .heatTable tbody tr:hover .heat { box-shadow:inset 0 0 0 1.5px var(--line-strong); } }
 
-/* Cümle ve lejant: tablonun üstünde, panelin iç kenarında. */
-.heatHead { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 20px; padding:2px 16px 12px; }
-@media(min-width:640px) { .heatHead { padding-inline:20px; } }
-.heatLead { flex:1 1 320px; max-width:68ch; font-size:var(--text-base); line-height:1.5; font-weight:550; color:var(--text-strong); text-wrap:pretty; }
-/* Lejant ve YAZILI ölçek (25 Ekim son düzeltme): koyuluk sütun başına,
-   tam tonun hangi yüzde olduğu karoların altında sütun sütun yazıyor. */
-.heatKey { display:flex; flex-direction:column; align-items:flex-end; gap:4px; }
-.heatScale { font-size:var(--text-tiny); line-height:1.35; color:var(--text-muted); white-space:nowrap; }
-.heatScale > span { font-weight:600; }
-@media(max-width:639px) { .heatKey { align-items:flex-start; } .heatScale { white-space:normal; } }
-.heatLegend { display:flex; align-items:center; gap:3px; font-size:var(--text-tiny); font-weight:600; color:var(--text-muted); }
-.heatLegend > span:first-child { margin-right:5px; }
-.heatLegend > span:last-child { margin-left:5px; }
-.heatLegend .heat { display:inline-block; width:16px; min-height:12px; height:12px; padding:0; border-radius:3px; }
-.heatLegend .heat[data-tone="flat"] { box-shadow:inset 0 0 0 1px var(--line); }
 /* Telefonda (390, ölçüldü): beş sütun 352 piksellik panele sığmıyor; etiket
    sütunu 132'den 100'e, karo dolgusu 9'dan 5'e: kaydırma 125'ten
    daha az pikselde kalıyor ve ilk ekranda dört dönem okunuyor. Sabit
@@ -230,7 +215,6 @@
 .heat > :not(.heatFill) { position:relative; }
 .heatFill { position:absolute; inset:0; border-radius:inherit; background:color-mix(in oklab, var(--heat-color) calc(var(--heat, 0) * 38% + 4%), transparent); transform-origin:left center; }
 .heat[data-basis] > .heatFill { background:var(--surface-sunken); }
-.heatLegend .heat { background:color-mix(in oklab, var(--heat-color) calc(var(--heat, 0) * 38% + 4%), transparent); }
 
 /* ---- Emtia: iki katlı etiket, YBB çizgisi ----
    Önce (1440, canlı): emtia tablosu sektör matrisinden ~200 piksel kısa,
@@ -380,14 +364,9 @@
   .pulseFull .pulseRowHead b { grid-column:3; grid-row:1 / 3; align-self:center; min-width:3ch; font-size:26px; letter-spacing:-.03em; }
 }
 
-/* ---- Emtia: kalın sıfır ortalı çubuk (BoardTable `ZeroBar`) ---- */
-.returnLane { margin-top:8px; margin-left:auto; --lane-w:100%; min-width:56px; max-width:120px; }
+/* ---- Emtia: değer sütunu tabanı (çubuk 19 Aralık 2026'da kalktı) ---- */
 @media(min-width:640px) { .tableCompact .valueCell { min-width:76px; } }
-/* Telefonda taban yok: 360'ta dört sütun kaba sığmalı (ilk ölçüm: 76 + 56
-   tabanıyla içerik kaptan 14 piksel taşıyordu). */
-@media(max-width:639px) { .returnLane { min-width:44px; } }
 .scaleKey { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 16px; padding:10px 16px; border-top:1px solid var(--line-soft); }
-.scaleKey .heatScale { white-space:normal; }
 @media(min-width:640px) { .scaleKey { padding-inline:20px; } }
 
 /* ---- Yan yana iki pano: dipleri aynı hatta. Künye paragrafları katlamaya
@@ -402,13 +381,6 @@
   .boards > .board > .scaleKey + .howTo { margin-top:0; }
 }
 
-/* ---- Sektör panosu: cümle üstte, lejant ve yazılı ölçek altında tek satır.
-   Kolon daralınca (1,1 : 1) lejant sağa yaslı bloğuyla cümlenin altına
-   düşüp ortada asılı kalıyordu (1440, ölçüldü: x=201). ---- */
-.heatHead { flex-direction:column; align-items:stretch; gap:8px; }
-.heatLead { flex:none; max-width:72ch; }
-.heatKey { flex-direction:row; flex-wrap:wrap; align-items:center; gap:4px 18px; }
-.heatScale { white-space:normal; }
 
 /* ---- Telefonda sektör adı SÖZCÜK ORTASINDAN bölünmez. Etiket kolonu
    `width:1%` + `overflow-wrap:anywhere` ile en dar hâline çöküyor (karolar
@@ -441,3 +413,57 @@
      üç ad bölünüyordu). Kaplar 0 / 0 / 0 (360 EN dahil; ilk ölçümlerde
      emtia 14, sektör EN 15 piksel taşıyordu).
    - Panel başlıkları: 16/700, düz mürekkep (önce degrade). */
+
+/* ==========================================================================
+   19 Aralık 2026 — mobil tur 3 (sahibinin sözü: Sektör Performansı
+   "karmaşık olmuş, uzun açıklamalar okumayı azaltıyor"; Emtia "burası da
+   aynı şekilde"). Karar kayıtları EtfBoards.tsx → "MATRİS KENDİ BAŞINA
+   OKUNUR", `ReturnCell`; components/markets/board-summary.ts.
+   Kalkan: lider cümlesi, renk lejantı, "En Koyu Renk" ve "Çubuğun Sonu"
+   ölçek satırları, iki "Nasıl Okunur" katlaması, emtia çubukları. Ölçüm
+   dosyanın sonunda.
+   ========================================================================== */
+
+/* Tek kısa cümle + (varsa) son kapanış imi, tablonun üstünde panelin metin
+   hattında (16 / 640+ 20). Cümle gövde mürekkebi 14/400: başlık değil,
+   matrisin altyazısı. */
+.boardLead { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 16px; padding:0 16px 12px; }
+@media(min-width:640px) { .boardLead { padding-inline:20px; } }
+.boardLeadLine { color:var(--text-body); font-size:var(--text-base); line-height:1.45; text-wrap:pretty; }
+
+/* Emtia yüzdesi çubuksuz: sayı satırın tek okuması, fiyatla aynı punto
+   (15/600; fiyat da aynı sınıfla), sağa yaslı. Sütun tabanı yok; değerler sütunun sağ kenarında
+   alt alta aynı hatta biter. */
+.returnValue { display:block; font-size:15px; font-weight:600; line-height:20px; letter-spacing:-.01em; }
+@media(min-width:640px) { .tableCompact .valueCell { min-width:0; } }
+
+/* Yan yana iki pano (1200+): "Nasıl Okunur" kalkınca dibe itilecek öğe
+   damga. Kısa panoda fark damganın ÜSTÜNE düşer, iki damga aynı hatta. */
+@media(min-width:1200px) {
+  .boards > .board > .stamp { margin-top:auto; }
+  .boards > .board > .scaleKey { margin-top:auto; }
+  .boards > .board > .scaleKey + .stamp { margin-top:0; }
+}
+/* Telefonda emtia dört sütunu 360'a sığar: değer 14 punto, hücre yan payı
+   9 → 6, fiyat başlığı kısa. Ölçüm dosyanın sonunda. */
+.phoneOnly { display:none; }
+@media(max-width:639px) {
+  .wideOnly { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  .phoneOnly { display:inline; }
+  .tableCompact th, .tableCompact td { padding-inline:6px; }
+  .tableCompact .returnValue { font-size:14px; line-height:19px; }
+  .tableCompact thead th { white-space:nowrap; }
+}
+
+/* ÖLÇÜM — 19 Aralık 2026 (gerçek sayfa + sahte sağlayıcı, seans içi; iki
+   tema). Önce = c69c4cb, aynı sahte veri; görüntüler ajanın scratchpad'inde.
+   - Sektör (390): matrisin üstünde iki satırlık cümle + lejant + iki
+     satırlık ölçek (~150 piksel) → tek satırlık cümle (~40 piksel); dipte
+     "Nasıl Okunur" katlaması yok. Panel 390'da 816, 360'ta 850 piksel.
+   - Emtia (360): önce 1A sütunu kabın dışında, kap kayıyordu (15 punto
+     yüzdeyle ilk denemede de); şimdi Fon · Fiyat ($) · 1G · 1A sığıyor,
+     kap 0. Fiyat başlığı 3 satır → 1 satır. Sütunların sağ kenarı tek
+     piksel (390: 211 / 280 / 355; 360: 192 / 256 / 325).
+   - 1440 ve 1280 (yan yana): iki panonun dibi ve damgası aynı pikselde
+     (1440: 3417 / 3417, damga 3350 / 3350).
+   - Yatay taşma 0, < 13 piksel metin 0, kırpılan metin 0 (390, 360, 1440). */

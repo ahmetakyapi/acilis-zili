@@ -85,3 +85,14 @@ table.emWide td.emLaneCell { width:100%; padding-inline:14px; }
 table.emWide tr.emDivider > th { padding:14px 0 4px; color:var(--text-muted); font-size:13px; font-weight:600; text-align:left; }
 table.emWide tr.emDivider + tr > * { border-top:0; }
 
+
+/* ORTALAMA SATIRLARI (19 Aralık 2026, mobil turu 3; gerekçe MovingAverages.tsx
+   → "SATIR SATIR YER VE UZAKLIK"). Ad · taraf · uzaklık hapı üç hizalı sütun;
+   hap `max-content` sütunda (sabit genişlikte sıkışmasın, arayuz.md). */
+.maReading > p { font-size: var(--text-base); font-weight: 500; color: var(--text-body); }
+.maReading > ul.maRows { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr) max-content; gap: 0 12px; }
+.maReading > ul.maRows > li { display: contents; }
+.maReading > ul.maRows > li > * { display: flex; min-height: 34px; align-items: center; border-top: 1px solid var(--line-soft); }
+.maRows > li > :first-child { color: var(--text-body); font-size: var(--text-small); font-weight: 500; }
+.maSide { color: var(--text-muted); font-size: var(--text-small); font-weight: 500; }
+.maRows > li > :last-child { justify-content: flex-end; }

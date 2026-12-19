@@ -38,3 +38,30 @@
     color: var(--text-body);
   }
 }
+
+/* TELEFONDA AJANDA, GENİŞ EKRANDA UFUK + LİSTE (19 Aralık 2026, mobil tur
+   3; gerekçe page.tsx → "TELEFONDA HAFTALIK AJANDA" ve
+   `components/earnings/agenda/WeekAgenda.tsx`). Sarmalayıcı geniş ekranda
+   `display: contents`: sayfanın bölüm aralığı ve paneller eskisi gibi. */
+.wide, .list { display: contents; }
+@media (max-width: 767.98px) {
+  .wide { display: none; }
+  .list[data-range="hafta"] { display: none; }
+  .listHead[data-range="hafta"] { display: none; }
+}
+@media (min-width: 768px) { .phone.phone { display: none; } }
+
+/* KAPAK DAHA KISA (aynı tur; sahibinin sözü: "sayfa başlığı daha az yer
+   kaplasın, içerik ilk ekranda başlasın"). Telefonda minyatür 60 → 40,
+   başlık 28 → 22, üst pay 12 → 8; sekmeler aynı. Ölçüm page.tsx →
+   "TELEFONDA HAFTALIK AJANDA". */
+@media (max-width: 639.98px) {
+  .head.head.head.head.head[data-compact] { padding-top: 8px; }
+  .head [data-compact-lead] > div > span:first-child { --section-art-width: 40px; }
+  .head.head.head [data-compact-lead] h1 { font-size: 22px; }
+}
+@media (max-width: 639.98px) {
+  /* Anahtar telefonda kapakta gizli (yukarıda); onun boş ızgara satırı ve
+     10 piksellik aralığı da kalksın. */
+  .head.head [data-compact-lead] > div { grid-template-areas: "art title actions"; row-gap: 0; }
+}

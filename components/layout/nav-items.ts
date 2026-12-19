@@ -1,4 +1,5 @@
 import {
+  Aperture,
   Bank,
   Bell,
   ChatsCircle,
@@ -9,7 +10,9 @@ import {
   BookOpen,
   Buildings,
   CalendarBlank,
+  ChartLine,
   ChartLineUp,
+  DotsNine,
   EnvelopeSimple,
   Funnel,
   FunnelSimple,
@@ -21,6 +24,7 @@ import {
   TextAa,
   Newspaper,
   FileText,
+  Invoice,
   Percent,
   Palette,
   PuzzlePiece,
@@ -83,6 +87,18 @@ type NavItem = {
   icon: typeof Bell;
   /** Mobil alt çubukta görünsün mü — orada yalnızca dört yer var. */
   inBottomBar: boolean;
+  /**
+   * Alt çubuğun kendi ikonu (19 Aralık 2026, telefon turu 3; sahibinin
+   * sözü: "alttaki footerdaki logolar daha görsel, daha iyi olmalı").
+   * Çubukta ikon 22 piksel ve seçiliyken marka karosunun içinde dolu
+   * çiziliyor; menü ve masthead ikonları (`icon`) değişmesin diye ayrı
+   * alan. Seçim: Piyasa eksenli çizgi grafik (ok değil: dolu ağırlıkta ok
+   * tek başına bir yön imi gibi okunuyordu), Bilanço gelir tablosu
+   * (`Invoice`: satırlı rapor), Mercek objektif (`Aperture`: adın kendisi),
+   * Menü dokuz nokta (bütün bölümler; `ListDashes` bir liste satırına
+   * benziyordu).
+   */
+  tabIcon?: typeof Bell;
   /** Alt çubukta kısaltılmış etiket kullanılır (Piyasalar → Piyasa). */
   shortLabel?: (t: Dictionary) => string;
   /**
@@ -217,6 +233,7 @@ export const NAV_ITEMS: NavItem[] = [
     label: (t) => t.nav.markets,
     icon: TrendUp,
     inBottomBar: true,
+    tabIcon: ChartLine,
     shortLabel: (t) => t.nav.marketsShort,
     strip: { rank: 1 },
     menu: "market",
@@ -278,6 +295,7 @@ export const NAV_ITEMS: NavItem[] = [
     label: (t) => t.nav.earnings,
     icon: FileText,
     inBottomBar: true,
+    tabIcon: Invoice,
     shortLabel: (t) => t.nav.earningsShort,
     strip: { rank: 2 },
     menu: "market",
@@ -300,6 +318,7 @@ export const NAV_ITEMS: NavItem[] = [
     label: (t) => t.nav.stories,
     icon: Scroll,
     inBottomBar: true,
+    tabIcon: Aperture,
     strip: { rank: 3 },
     menu: "learn",
     hint: (t) => t.menu.hintStories,
@@ -523,6 +542,7 @@ export const NAV_ITEMS: NavItem[] = [
     label: (t) => t.nav.menu,
     icon: ListDashes,
     inBottomBar: true,
+    tabIcon: DotsNine,
   },
 ];
 

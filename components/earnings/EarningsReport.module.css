@@ -133,10 +133,8 @@
   justify-items: start;
 }
 
-/* Beklenti çizgisi dördüncü satır (25 Ekim) — gerekçe ReportCover. */
-.coverLeadFacts[data-rows="4"] { grid-template-rows: auto auto auto auto; }
-.coverLeadFacts[data-rows="4"] > div { grid-row: span 4; }
-.coverLeadFacts > div > dd.coverExpectation { margin: 0; width: 100%; font-size: 1rem; letter-spacing: normal; line-height: 1.3; }
+/* Beklenti çizgisi (25 Ekim, dördüncü satır) 19 Aralık 2026'da kalktı —
+   gerekçe ReportCover ("BEKLENTİ ÇİZGİSİ KALKTI"). */
 
 /* İki ölçü arasındaki saç teli ARALIĞIN ORTASINDA, ikinci ölçünün
    dolgusunda değil: dolgu ikinci sayıyı ızgara çizgisinden 24 piksel
@@ -311,11 +309,6 @@
      400, mürekkep tonu vurguyu taşıyor. */
   font-weight: 400;
   text-wrap: pretty;
-}
-
-/* Düğme yalnızca telefonda — gerekçe ClampedHeadline. */
-.headlineToggle {
-  display: none;
 }
 
 .verdictTarget {
@@ -588,35 +581,8 @@
   white-space: normal;
 }
 
-.axisNote > summary {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  width: fit-content;
-  cursor: pointer;
-  list-style: none;
-  font-weight: 600;
-  color: var(--text-body);
-}
-
-.axisNote > summary::-webkit-details-marker {
-  display: none;
-}
-
-/* Ok geçişli döner (14 Ekim): tek karede takla atıyordu. */
-.axisNote > summary svg {
-  transition: rotate var(--default-transition-duration) var(--ease-brand);
-}
-
-.axisNote > summary:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-  border-radius: 4px;
-}
-
-.axisNote[open] > summary svg {
-  rotate: 180deg;
-}
+/* `.axisNote` ("Grafik Nasıl Okunur" açılır satırı) 19 Aralık 2026'da kalktı
+   (Mobil Tur 3) — gerekçe GuidanceRanges. */
 
 .chartFooter {
   padding-top: 1.2rem;
@@ -1143,7 +1109,10 @@
 /* ---- Telefon: görüş önde ----
    Kimlik → görüş (halka, karar, hedef) → gerekçe (dört satır) → sonuçlar
    → ölçüler. Halka 56, karar 24, logo 44 piksel; hedef 19 piksel. Ölçüldü:
-   390×844'te halkanın üstü 789'dan ≤320'ye, 320'de ≤360'a. */
+   390×844'te halkanın üstü 789'dan ≤320'ye, 320'de ≤360'a.
+   DEĞİŞTİ (19 Aralık 2026, Mobil Tur 3): açılış sırası dosyanın sonunda
+   ("AÇILIŞ"): kimlik → durum cümlesi → ölçüler → şu an → künye → görüş.
+   Görüş ilk ekranda kimlik satırındaki hapla (ReportCover). */
 @media (max-width: 639px) {
   .cover {
     gap: 1rem;
@@ -1194,31 +1163,13 @@
     font-size: var(--text-title);
   }
 
-  .verdictHeadline:not([data-expanded]) {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 4;
-    line-clamp: 4;
-    overflow: hidden;
-  }
-
-  .headlineToggle {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    margin-bottom: -0.5rem;
-  }
-
-  .headlineToggle:focus-visible {
-    outline: 2px solid var(--primary);
-    outline-offset: 2px;
-    border-radius: 4px;
-  }
+  /* Gerekçenin `line-clamp: 4` kırpması ve `.headlineToggle` butonu
+     19 Aralık 2026'da (Mobil Tur 3) kalktı: kesik sayının arkasına
+     düşüyordu; katlama artık cümle sınırında (`SentenceFold`). */
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .readoutLine,
-  .axisNote > summary svg {
+  .readoutLine {
     transition: none;
   }
 }
@@ -1425,15 +1376,6 @@
   .chartHead + .readout { margin-top: -0.875rem; }
 }
 
-/* "GRAFİK NASIL OKUNUR" İLE KÜNYE ARASI: katlanan özetin dokunma hedefi
-   44 piksel (telefonda) ve altındaki panel aralığı (24) üst üste biniyor,
-   iki hairline arasında ~45 piksel boşluk kalıyordu. Görünen metin yerinde
-   kalır, hedef küçülmez; yalnız alt pay künyenin üst aralığına binmez. */
-.axisNote { margin-bottom: -0.75rem; }
-@media (max-width: 639px) {
-  .axisNote { margin-top: -0.5rem; }
-}
-
 /* BÖLÜM ÇUBUĞU TELEFONDA "DEVAMI VAR" DER. 390'da şerit 342 piksel, beş
    sekme 520; kesim tam iki sekmenin ARASINA düşüyordu ("Özet ve
    Değerlendirme" 358'de bitiyor, "İleriye Bakış" 361'de başlıyor, kenar
@@ -1544,4 +1486,80 @@
 }
 @media (max-width: 379px) {
   .reportNav.reportNav[data-stuck] > :first-child { display: none; }
+}
+
+/* ==========================================================================
+   AÇILIŞ (19 Aralık 2026, Mobil Tur 3). Gerekçeler ReportCover ve sayfada.
+   ========================================================================== */
+
+/* Dört ölçü: 1100 ve altında 2×2. İkinci sıranın üstünde saç teli; satır
+   başındaki ölçünün sol çizgisi (`div + div::before`) yok, çünkü solunda
+   ölçü yok. 1101 ve üstünde tek satır, dört sütun; değer bir kademe küçük
+   (49 piksellik değer 1440'ta 260 piksellik sütuna sığmıyordu). */
+.coverLeadFacts[data-count="4"] > div:nth-child(n + 3) {
+  padding-top: 14px;
+  border-top: 1px solid var(--line-soft);
+}
+.coverLeadFacts[data-count="4"] > div:nth-child(3)::before { content: none; }
+.coverLeadFacts[data-count="4"] > div:nth-child(4)::before { top: 14px; }
+@media (min-width: 1101px) {
+  .coverLeadFacts[data-count="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .coverLeadFacts[data-count="4"] > div:nth-child(n + 3) { padding-top: 0; border-top: 0; }
+  .coverLeadFacts[data-count="4"] > div:nth-child(3)::before { content: ""; }
+  .coverLeadFacts[data-count="4"] > div:nth-child(4)::before { top: 0; }
+  .coverLeadFacts[data-count="4"] dd:not(.coverMetricNote) { font-size: clamp(28px, 2.6vw, 38px); }
+}
+
+/* TELEFONDA AÇILIŞ SIRASI: kimlik → durum cümlesi → ölçüler → şu an →
+   künye (tarih, sonraki bilanço) → görüş. Kimlik bandının iki kabı
+   telefonda `display: contents`: çocukları kapağın sütun akışına katılıyor
+   ve `order` ile diziliyor; geniş ekranda iki sütunlu kimlik bandı aynen.
+   Önce: 390'da ölçülerin üstü ~470 pikseldeydi (künye üç satır, kimlik, iki
+   künye satırı ve 36 piksellik "Son Kapanış" fiyatı önde), görüş halkası
+   ilk ekranın dibinde. */
+@media (max-width: 639px) {
+  .coverIdentity,
+  .coverIdentityMain { display: contents; }
+  .coverIdentityLink { order: 1; }
+  .coverStatus { order: 2; }
+  .coverResults { order: 3; }
+  .coverLive { order: 4; }
+  .coverMeta { order: 5; }
+  .cover > .assessment { order: 6; }
+
+  /* "Şu an" tek satırlık bağlam: etiket, fiyat ve değişim yan yana; en
+     büyük punto ölçülerde kalır (arayuz.md: "en büyük punto sonuca gider"). */
+  .liveReading {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 10px;
+    row-gap: 2px;
+  }
+  .liveReading > span:last-child { gap: 8px; }
+  .liveValue { font-size: 24px; }
+  .coverLive { gap: 0.5rem; padding-top: 12px; }
+
+  /* Ölçü kutusu kartın tamamını kullanır; iç pay künyeyle aynı ritimde. */
+  .coverResults { padding: 16px 14px; }
+}
+
+/* KÜNYENİN İKON BUTONLARI (telefonda): üst çubuğun arama ve hesap
+   butonlarıyla aynı dil — 44 piksellik yuvarlak, saç teli kenarlık, yüzey
+   zemini. Çıplak 19 piksellik ikon kırıntının yanında sayfa öğesi gibi
+   değil süs gibi duruyordu. 640 ve üstünde ikon + yazı, kenarlıksız. */
+@media (max-width: 639px) {
+  .coverBarAction,
+  .coverBarShare > button {
+    display: inline-flex;
+    width: 44px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface-solid);
+    color: var(--text-body);
+  }
+  .coverBarAction > svg { width: 19px; height: 19px; }
 }

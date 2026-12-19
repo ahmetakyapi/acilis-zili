@@ -7,7 +7,8 @@ import { getDisplayQuotes } from "@/lib/providers";
 import { WORLD_MARKETS } from "@/db/seed/symbols";
 import { type Dictionary, type Locale } from "@/lib/i18n";
 import { sharedLaneScale, WORLD_LANE_FLOOR } from "@/lib/home-figures";
-import { cn, directionOf, directionText, formatPercent } from "@/lib/utils";
+import { figureTone, groupWorldByRegion, worldValueState, type WorldRegion } from "@/lib/home-visuals";
+import { cn, formatPercent, formatPercentPlain } from "@/lib/utils";
 import tiles from "./WorldTiles.module.css";
 import pair from "./PanelPair.module.css";
 
@@ -67,17 +68,22 @@ export async function WorldStrip({ locale, t }: { locale: Locale; t: Dictionary 
   );
   const allLastClose = shown.every((market) => bases[market.symbol] === "lastClose");
 
+  /* DEĞERİ GELMEYEN ÜLKE DE SATIRDA (19 Aralık 2026, telefon turu 3).
+     Eskiden kotasyonu dönmeyen fon listeden düşüyordu; ızgara da bu yüzden
+     bir gün beş, bir gün üç karo basıyordu. Liste sabit (`WORLD_MARKETS`):
+     değeri olmayan satır yerinde kalır, değer hücresinde sakin "Veri Yok"
+     (lib/home-visuals.ts → `worldValueState`). */
   return (
     <WorldStripView
       locale={locale}
       t={t}
-      rows={shown.map((market) => ({
+      rows={WORLD_MARKETS.map((market) => ({
         symbol: market.symbol,
         flag: market.flag,
         name: locale === "tr" ? market.nameTr : market.nameEn,
         tracks: locale === "tr" ? market.tracksTr : market.tracksEn,
         index: locale === "tr" ? market.indexTr : market.indexEn,
-        changePct: result.data[market.symbol].changePct ?? null,
+        changePct: result.data[market.symbol]?.changePct ?? null,
         lastClose: bases[market.symbol] === "lastClose",
       }))}
       allLastClose={allLastClose}
@@ -160,8 +166,24 @@ type WorldRow = {
  *   karolar satırları eşit paylaşır; dipnot ile liste arasındaki 84
  *   piksellik ölü pay karoların içine dağıldı. Rayda (≥1280) ve telefonda
  *   karo içeriği kadar.
- * Eksen (`LaneAxis`) kalktı: çubuk yoksa eksen de yok. Ölçüm
- * WorldTiles.module.css başında.
+ * Eksen (`LaneAxis`) kalktı: çubuk yoksa eksen de yok.
+ *
+ * BEŞİNCİ TUR (19 Aralık 2026, telefon turu 3 — bölgeli kompakt liste;
+ * sahibinin sözü: "daha görsel, daha anlaşılabilir olmalı"). Karolar
+ * büyüktü ve birbirini tekrarlıyordu; "EWJ Nikkei" künyesi fon kodu ile
+ * endeks adını yan yana koyup ikisini karıştırıyordu; kotasyonu gelmeyen
+ * ülke ızgaradan düşüyordu, karolar boş görünüyordu. Şimdi:
+ * - Bölge grupları: Avrupa (Türkiye başta, Almanya), Asya (Japonya, Güney
+ *   Kore, Çin); bölge adı kısa başlık (lib/home-visuals.ts →
+ *   `groupWorldByRegion`).
+ * - Satır: bayrak karosu · ülke adı, altında YALNIZ yerel endeksin adı ·
+ *   sağda sabit genişlikli değer hapı. Fon kodu ekran okuyucuda ve
+ *   ayrıntı sayfasında; dipnot fon olduğunu söylüyor.
+ * - Değer HER satırda: hap yön renginde, zemin doygunluğu |yüzde| / ortak
+ *   ölçek (dördüncü turun ısı kuralı karodan hapa geçti). Değer yoksa aynı
+ *   hap sakin "Veri Yok"; son kapanıştaki ülkenin hapı boyanmaz, endeks
+ *   adının yanında "Son Kapanış".
+ * Ölçüm WorldTiles.module.css başında.
  */
 function WorldStripView({
   locale,
@@ -180,60 +202,79 @@ function WorldStripView({
   fetchedAt?: Date | string | null;
   stale?: boolean;
 }) {
-  /** Bu karo ortak ölçekte mi: karışık günde son kapanıştaki ülke değil. */
+  const W = t.homeVisuals.world;
+  const regionNames: Record<WorldRegion, string> = { europe: W.regionEurope, asia: W.regionAsia, other: W.regionOther };
+  /** Bu satır ortak ölçekte mi: karışık günde son kapanıştaki ülke değil. */
   const onScale = (row: WorldRow) => row.changePct !== null && (allLastClose || !row.lastClose);
   const scale = sharedLaneScale(
     rows.map((row) => (onScale(row) ? row.changePct : null)),
     WORLD_LANE_FLOOR,
   );
   return (
-    /* Tablette Hareketler'le çift: künye dibe yaslı, ızgara arada uzar
+    /* Tablette Hareketler'le çift: künye dibe yaslı, liste arada uzar
        (gerekçe PanelPair.module.css, WorldTiles.module.css). */
     <Panel className={cn(pair.fill, tiles.panel)}>
       <PanelHeader title={t.today.worldMarkets} tone="title" />
-      <ul className={tiles.grid} data-world-grid>
-        {rows.map((market, index) => {
-          const drawn = onScale(market);
-          const tone = directionOf(market.changePct);
-          const value = formatPercent(market.changePct, locale);
-          /* Doygunluk: %30 taban (en sakin karo da yönünü söylesin), üstü
-             büyüklükle; ölçek dışı ve yatay karo boyanmaz. */
-          const heat =
-            drawn && market.changePct !== null && tone !== "flat"
-              ? 0.3 + 0.7 * Math.min(1, Math.abs(market.changePct) / scale)
-              : 0;
-          return (
-            <li key={market.symbol} data-lead={index === 0 || undefined}>
-              <Link
-                href={`/hisse/${market.symbol}`}
-                aria-label={`${t.homeDesk.rowAria
-                  .replace("{name}", market.name)
-                  .replace("{symbol}", market.symbol)
-                  .replace("{value}", market.lastClose ? `${value} (${t.market.lastClose})` : value)}. ${market.tracks}`}
-                className={tiles.tile}
-                data-tone={heat > 0 ? tone : undefined}
-                style={{ "--heat": heat.toFixed(2) } as CSSProperties}
-              >
-                <span aria-hidden className={tiles.flag}>{market.flag}</span>
-                <span aria-hidden className={tiles.name}>{market.name}</span>
-                <span aria-hidden className={tiles.meta}>
-                  <span className={tiles.symbol}>{market.symbol}</span>
-                  <span>{market.index}</span>
-                </span>
-                <span aria-hidden className={tiles.value}>
-                  <span
-                    className={cn("numeral", tiles.pct, tone === "flat" ? "text-muted" : directionText(tone))}
-                    data-quiet={!drawn || undefined}
-                  >
-                    {value}
-                  </span>
-                  {!drawn && market.changePct !== null && <span className={tiles.note}>{t.market.lastClose}</span>}
-                </span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+      <div className={tiles.groups} data-world-grid>
+        {groupWorldByRegion(rows).map((group) => (
+          <section
+            key={group.region}
+            className={tiles.group}
+            aria-label={regionNames[group.region]}
+            style={{ "--n": group.rows.length } as CSSProperties}
+          >
+            <h3 className={tiles.region} data-ink="plain">{regionNames[group.region]}</h3>
+            <ul className={tiles.list}>
+              {group.rows.map((market) => {
+                const state = worldValueState(market.changePct, market.lastClose && !allLastClose);
+                const drawn = state !== "missing" && onScale(market);
+                const tone = figureTone(market.changePct, 2);
+                const value = state === "missing" ? t.common.noData : formatPercent(market.changePct, locale);
+                /* Doygunluk: %35 taban (en sakin hap da yönünü söylesin),
+                   üstü büyüklükle, ölçek BÜTÜN satırlarda tek
+                   (`sharedLaneScale`); ölçek dışı ve yatay hap boyanmaz. */
+                const heat =
+                  drawn && market.changePct !== null && tone !== "flat"
+                    ? 0.35 + 0.65 * Math.min(1, Math.abs(market.changePct) / scale)
+                    : 0;
+                return (
+                  <li key={market.symbol}>
+                    <Link
+                      href={`/hisse/${market.symbol}`}
+                      aria-label={`${t.homeDesk.rowAria
+                        .replace("{name}", market.name)
+                        .replace("{symbol}", market.symbol)
+                        .replace("{value}", state === "lastClose" ? `${value} (${t.market.lastClose})` : value)}. ${market.tracks}`}
+                      className={tiles.row}
+                    >
+                      <span aria-hidden className={tiles.flag}>{market.flag}</span>
+                      <span aria-hidden className={tiles.who}>
+                        <span className={tiles.name}>{market.name}</span>
+                        <span className={tiles.meta}>
+                          {market.index}
+                          {state === "lastClose" && <span className={tiles.note}>{t.market.lastClose}</span>}
+                        </span>
+                      </span>
+                      <span
+                        aria-hidden
+                        className={cn("numeral", tiles.pill)}
+                        data-tone={heat > 0 ? tone : undefined}
+                        data-state={state}
+                        style={{ "--heat": heat.toFixed(2) } as CSSProperties}
+                      >
+                        {state !== "missing" && tone !== "flat" && (
+                          <span className={tiles.tri}>{tone === "up" ? "\u25B2" : "\u25BC"}</span>
+                        )}
+                        {state === "missing" ? value : formatPercentPlain(market.changePct, locale, 2)}
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
+      </div>
       {/* DAMGA BURADA DA VAR. Künye fonun neyi vekil ettiğini söylüyordu ama
           yüzdelerin yaşını söyleyen hiçbir şey yoktu; panel tam da bayat
           veriyi büyük puntoyla göstermenin yasak olduğu yerdi. */}

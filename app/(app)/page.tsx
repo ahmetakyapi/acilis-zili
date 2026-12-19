@@ -9,12 +9,13 @@ import { SkylineStrip, SkylineStripSkeleton } from "@/components/today/home/Skyl
 import { SessionBellFigure } from "@/components/figures/session-bell/figure";
 import { SessionBellFold } from "@/components/today/home/SessionBellFold";
 import { BellLedger } from "@/components/today/BellLedger";
+import { BellLine } from "@/components/today/BellLine";
 import { SessionRefresh } from "@/components/today/SessionRefresh";
 import { LiveClock } from "@/components/today/LiveClock";
 import { SessionRail } from "@/components/today/SessionRail";
 import { phaseCaption } from "@/components/today/phase-caption";
 import { LocaleLink } from "@/components/layout/LocaleLink";
-import { heroTimeline } from "@/components/today/hero-timeline";
+import { heroTimeline, railOnPhone } from "@/components/today/hero-timeline";
 import { Panel, PanelHeader, PanelLink, Skeleton, PanelSkeleton } from "@/components/ui/primitives";
 import { getStatus } from "@/lib/data";
 import { displayZone, formatInZone, nextZoneMidnight, zoneTag } from "@/lib/session-clock";
@@ -325,6 +326,10 @@ export default async function TodayPage() {
                   expandedUnits
                   className={styles.countdown}
                   ring
+                  /* Saniye yalnız son saatte (19 Aralık 2026): iki gün kala
+                     saniyede bir kıpırdayan rakam gözü yoruyordu —
+                     gerekçe countdown-units.ts. */
+                  secondsWithin={3600}
                 />
                 {/* Sekme arka plandayken aynı hedef sekme başlığında
                     (gerekçe TabCountdown'da). Hiçbir şey çizmez. */}
@@ -336,31 +341,35 @@ export default async function TodayPage() {
                   brand={t.brand.name}
                 />
               </div>
-              <SessionRail
-                segments={timeline.segments}
-                nightShare={timeline.nightShare}
-                openAt={timeline.openAt}
-                closeAt={timeline.closeAt}
-                sessionStart={timeline.sessionStart}
-                day={timeline.day}
-                live={phase.kind !== "closed" && phase.kind !== "pause"}
-                target={timeline.target}
-                initialNowMs={nowMs}
-                zone={readerZone}
-                labels={{
-                  name: t.dayRail.marketHours,
-                  bands: { overnight: t.market.nightShort, pre: t.chart.sessionPre, regular: t.chart.sessionRegular, after: t.chart.sessionAfter },
-                  night: nightName,
-                  open: `${t.dayRail.openShort} ${railTime(timeline.openAt)}`,
-                  close: `${t.dayRail.closeShort} ${railTime(timeline.closeAt)}`,
-                  selectEvent: t.dayFlow.selectEvent,
-                  start: timeline.nightShare > 0
-                    ? `${weekdayShort.format(new Date(railFirst * 1000))} ${railTime(railFirst)}`
-                    : railTime(railFirst),
-                  boundary: railTime(timeline.sessionStart),
-                  end: `${railTime(railLast)} ${tags.primary}`,
-                }}
-              />
+              {/* Telefonda şerit yalnız seans gününde (`railOnPhone`,
+                  hero-timeline.ts); masaüstünde her zaman. */}
+              <div className={styles.railSlot} data-off-day={!railOnPhone(timeline) || undefined}>
+                <SessionRail
+                  segments={timeline.segments}
+                  nightShare={timeline.nightShare}
+                  openAt={timeline.openAt}
+                  closeAt={timeline.closeAt}
+                  sessionStart={timeline.sessionStart}
+                  day={timeline.day}
+                  live={phase.kind !== "closed" && phase.kind !== "pause"}
+                  target={timeline.target}
+                  initialNowMs={nowMs}
+                  zone={readerZone}
+                  labels={{
+                    name: t.dayRail.marketHours,
+                    bands: { overnight: t.market.nightShort, pre: t.chart.sessionPre, regular: t.chart.sessionRegular, after: t.chart.sessionAfter },
+                    night: nightName,
+                    open: `${t.dayRail.openShort} ${railTime(timeline.openAt)}`,
+                    close: `${t.dayRail.closeShort} ${railTime(timeline.closeAt)}`,
+                    selectEvent: t.dayFlow.selectEvent,
+                    start: timeline.nightShare > 0
+                      ? `${weekdayShort.format(new Date(railFirst * 1000))} ${railTime(railFirst)}`
+                      : railTime(railFirst),
+                    boundary: railTime(timeline.sessionStart),
+                    end: `${railTime(railLast)} ${tags.primary}`,
+                  }}
+                />
+              </div>
               {/* TABLETTE KÜNYE BURADA. 768–1023'te kolon endeks destesinin
                   boyuna gerili ve sayacın altında zaten boş hava var; künyeyi
                   üst şeride koymak kahramanı 509'dan 571 piksele uzatıyordu
@@ -368,6 +377,10 @@ export default async function TodayPage() {
                   YALNIZCA biri görünüyor (`display:none` — ekran okuyucu da
                   bir kez duyuyor). */}
               <BellLedger locale={locale} t={t} status={status} nowMs={nowMs} className={styles.copyBells} />
+              {/* TELEFONDA TEK CÜMLE (19 Aralık 2026): iki karolu künyenin
+                  yerine "Pazartesi 17:30'da Çalıyor". İkisinden yalnız biri
+                  görünür — gerekçe BellLine.tsx. */}
+              <BellLine locale={locale} t={t} status={status} nowMs={nowMs} className={styles.bellLine} />
             </div>
           </div>
           <section className={styles.indexDeck} aria-labelledby="hero-indices">

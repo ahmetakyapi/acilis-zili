@@ -1,0 +1,42 @@
+/* KARŞILAMA KÜNYESİ (19 Aralık 2026, mobil turu 3). Fiyatın altında tek ince
+   satır (haftalık değişim · piyasa değeri · sektör) ve kodla kurulan durum
+   cümlesi. Gerekçe StockHeader.tsx → "KARŞILAMA KÜNYESİ".
+   Ağırlık: satırda tek vurgu haptır (ChangePill); değer 500, etiket 400. */
+.facts { display: flex; min-width: 0; flex-direction: column; gap: 6px; margin-top: 10px; }
+/* Haftalık değişim kendi satırında: telefonda piyasa değeri ve sektörle aynı
+   satıra sığmıyor, sektör "· İletişim Hizmetleri" diye tek başına alt satıra
+   düşüyordu (390, ölçüldü). İnce satır TEK satır kalır; uzun sektör adı üç
+   noktayla kısalır (adın tamamı Şirket Profili ve Şirket Özeti'nde). */
+.week { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--text-body); font-size: var(--text-base); font-weight: 500; }
+.meta {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-base);
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.meta:empty { display: none; }
+.meta > * + *::before { content: "·"; margin-inline: 8px; color: var(--text-soft); }
+.item { flex: none; }
+.sector { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.value { color: var(--text-strong); font-weight: 500; }
+.status { margin: 0; color: var(--text-body); font-size: var(--text-base); line-height: 1.45; text-wrap: pretty; }
+/* İskelet ölçülmüş boyda (19 Aralık 2026, sahte META/WMT, TR ve EN): blok
+   üst payla 85 piksel (≥480), telefonda cümle iki satır, 105. */
+.factsSkeleton { height: 75px; width: min(100%, 420px); margin-top: 10px; border-radius: 8px; }
+@media (max-width: 479px) {
+  .factsSkeleton { height: 95px; }
+}
+
+/* ŞİRKET TANITIMI: ilk cümle + "Devamını Oku" (gerekçe ProfileCard.tsx →
+   "KISA GİRİŞ, DEVAMI AÇILIR"). Özet satırı paragraf gibi akar; açılınca
+   bağlantı gizlenir, kalan metin aynı paragraf ritminde gelir. */
+.aboutFold > summary { display: block; cursor: pointer; list-style: none; }
+.aboutFold > summary::-webkit-details-marker { display: none; }
+.aboutFold > summary:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px; border-radius: 6px; }
+.aboutMore { color: var(--primary-ink); font-weight: 500; white-space: nowrap; }
+.aboutFold[open] .aboutMore { display: none; }
+.aboutFold > p { margin: 4px 0 0; }

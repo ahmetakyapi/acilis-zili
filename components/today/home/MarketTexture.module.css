@@ -339,7 +339,15 @@ a.extreme:active { transform:scale(.992); }
    satır sıfır boyda ve kap `overflow:hidden`: sığmayan üye basılmaz,
    bindirme ve "+N" çipi yok. Hücre: 36 piksellik logo, sembol, yüzde. */
 .members { display:grid; grid-template-columns:repeat(auto-fill,minmax(66px,1fr)); grid-template-rows:auto; grid-auto-rows:0; column-gap:6px; overflow:hidden; min-width:0; }
-.member { display:flex; flex-direction:column; align-items:flex-start; gap:2px; min-width:0; }
+/* Logo ve altındaki yüzde AYNI SÜTUNDA ORTALI (19 Aralık 2026; sahibinin
+   sözü: "şirketlerin altındaki yüzdeler de kaymasın"). Hücre sola yaslıydı:
+   32 piksellik logo hücrenin solunda, 40–46 piksellik yüzde de solda
+   başlıyordu ve iki merkez arasında 3–4,3 piksel fark kalıyordu (390,
+   ölçüldü); yüzdenin eni değiştikçe kayıyor gibi görünüyordu. Hücreler
+   eşit sütun (`repeat(3, 1fr)`), logo ve yüzde sütunun ortasında: fark
+   ≤ 0,5 piksel. `tabular-nums` bilerek YOK — globals.css "TABULAR FİGÜR
+   DE KALKTI": Schibsted'de virgülü de rakam eninde basıyor ("+%7 , 8"). */
+.member { display:flex; flex-direction:column; align-items:center; gap:2px; min-width:0; text-align:center; }
 .memberLogo { display:inline-flex; margin-bottom:5px; }
 /* Karo `lg` (44, `rounded-lg`) olarak basılıyor; boyu ve köşesi burada.
    Seçici `> span` ki Tailwind'in tek sınıflık `size-11`ini özgüllükle
@@ -352,7 +360,7 @@ a.extreme:active { transform:scale(.992); }
    12/600 gövde tonundaydı; şimdi Schibsted 13/700, güçlü ton, hafif açık
    harf aralığı — logonun altında okunan ikinci kimlik. */
 .memberSym { color:var(--text-strong); font-size:14px; font-weight:700; letter-spacing:.02em; line-height:1.3; }
-.memberPct { font-size:15px; font-weight:600; letter-spacing:-.02em; line-height:1.3; white-space:nowrap; }
+.memberPct { font-size:15px; font-weight:600; letter-spacing:-.02em; line-height:1.3; white-space:nowrap; text-align:center; }
 
 /* YÜKSELEN / DÜŞEN ŞERİDİ: 12 piksel, parçalar üye sayısıyla orantılı,
    arada 3 piksel; dış uçlar yuvarlak. Gerekçe MarketTexture.tsx. */
@@ -624,13 +632,19 @@ a.extreme:active { transform:scale(.992); }
 .tiles > .gaugeCell .gaugeMedianLabel { max-width:none; }
 .tiles > .gaugeCell .gaugeMedian b { font-size:20px; }
 .tiles > .gaugeCell .breadth { display:block; font-size:13px; }
-.tiles > .pickLabel { display:flex; align-items:center; gap:4px; grid-row:2; min-width:0; font-size:13px; font-weight:600; letter-spacing:.01em; line-height:1.3; }
-.pickLabel[data-side="up"] { grid-column:1; color:var(--up); }
-.pickLabel[data-side="down"] { grid-column:2; color:var(--down); }
-.tiles > li[data-pick="up1"] { grid-column:1; grid-row:3; }
-.tiles > li[data-pick="up2"] { grid-column:1; grid-row:4; }
-.tiles > li[data-pick="down1"] { grid-column:2; grid-row:3; }
-.tiles > li[data-pick="down2"] { grid-column:2; grid-row:4; }
+/* Satırlar (19 Aralık 2026): 1 ölçer, 2 ısı şeridi, 3 uç başlıkları,
+   4–5 uçlar. Başlığın rengi YÖNDEN değil uçtaki değerlerin işaretinden
+   (`data-tone`; karar lib/market-texture.ts → pickLabel): hepsi artıdayken
+   sağ uç "↑ En Az Yükselen" yeşil, karışıkta oksuz gövde tonu. */
+.tiles > .pickLabel { display:flex; align-items:center; gap:4px; grid-row:3; min-width:0; font-size:13px; font-weight:500; letter-spacing:.01em; line-height:1.3; color:var(--text-body); }
+.pickLabel[data-side="up"] { grid-column:1; }
+.pickLabel[data-side="down"] { grid-column:2; }
+.pickLabel[data-tone="up"] { color:var(--up); }
+.pickLabel[data-tone="down"] { color:var(--down); }
+.tiles > li[data-pick="up1"] { grid-column:1; grid-row:4; }
+.tiles > li[data-pick="up2"] { grid-column:1; grid-row:5; }
+.tiles > li[data-pick="down1"] { grid-column:2; grid-row:4; }
+.tiles > li[data-pick="down2"] { grid-column:2; grid-row:5; }
 /* Açık: sıralı tam ızgara, uç künyeleri yok. */
 .sectorFold input:checked ~ .tiles > .pickLabel { display:none; }
 .sectorFold input:checked ~ .tiles > li[data-pick] { grid-column:auto; grid-row:auto; }
@@ -671,7 +685,7 @@ a.extreme:active { transform:scale(.992); }
    sığmıyor, üyeler birbirine biniyordu (1024, ölçüldü). Telefondaki gibi
    logo üstte, yüzde altında, sembol yok. */
 @media (min-width:640px) and (max-width:1279px) {
-  .extremes .member { display:flex; flex-direction:column; align-items:flex-start; gap:2px; }
+  .extremes .member { display:flex; flex-direction:column; align-items:center; gap:2px; }
   .extremes .memberLogo { margin:0 0 3px; }
   .extremes .memberLogo > span { width:32px; height:32px; }
   .extremes .memberSym { display:none; }
@@ -737,4 +751,94 @@ a.extreme:active { transform:scale(.992); }
    Üye çakışması 1024'te 3 → 0 (dikey üye). Taşma her genişlikte 0. */
 @media (min-width:1024px) and (max-width:1179px) {
   .tileTop:lang(en) { flex-direction:column; align-items:start; }
+}
+
+/* ==========================================================================
+   TEK BAKIŞTA OKUNAN BANT (19 Aralık 2026; sahibinin sözü, 390 ekran
+   görüntüsüyle: "burası da daha görsel ve daha anlaşılabilir olmalı;
+   şirketlerin altındaki yüzdeler de kaymasın"). Gerekçe MarketTexture.tsx
+   (`SectorRibbonView` hüküm satırı, `SectorTiles` ısı şeridi, `sectorPicks`
+   sözü) ve lib/market-texture.ts.
+   · HÜKÜM: ölçerin yanındaki ilk satır "Geniş Tabanlı Yükseliş" (15/600),
+     medyan altında 20 → 18 (satırın tek iri sayısı o kalsın).
+   · ISI ŞERİDİ: on bir hücre tek satırda, sıralı; zemin yön renginin
+     büyüklüğe göre %18 / %32 / %46 / %62 karışımı (karolardaki %3–11
+     yıkama şerit boyunda ayrışmıyordu). Artıdan eksiye geçişte 6 piksel
+     boşluk. Masaüstünde de var: sektör kolonu "Tümünü Göster"e basmadan
+     on bir fonu gösteriyor.
+   · TELEFONDA UÇLAR SATIR: 2 × 2 büyük karo (ad, 20 punto yüzde, 8
+     piksellik çubuk) her biri ~76 piksel tutuyordu ve dört kez aynı
+     kalıptı. Çubuğun işini şerit yapıyor; satır = simge + ad + yüzde,
+     ≥ 44 piksel. Açılınca on bir satır iki sütunda.
+   ========================================================================== */
+.gaugeVerdict { display:inline-flex; align-items:center; gap:5px; min-width:0; color:var(--text-strong); font-size:15px; font-weight:600; letter-spacing:-.01em; line-height:1.25; }
+.gaugeVerdict[data-tone="up"] svg { color:var(--up); }
+.gaugeVerdict[data-tone="down"] svg { color:var(--down); }
+.tiles > .gaugeCell .gaugeMedian b { font-size:18px; }
+.tiles > .gaugeCell .gaugeMedianLabel { font-weight:500; }
+
+.tiles > .stripCell { display:block; grid-column:1 / -1; grid-row:2; margin-bottom:6px; }
+.strip { display:flex; gap:3px; height:34px; }
+.stripSeg {
+  --tone:var(--flat); --wash:0%;
+  display:grid; flex:1 1 0; place-items:center; min-width:0; border-radius:6px;
+  background:color-mix(in oklab, var(--tone) var(--wash), var(--surface-sunken));
+  color:var(--text-muted);
+}
+.stripSeg:first-child { border-radius:10px 6px 6px 10px; }
+.stripSeg:last-child { border-radius:6px 10px 10px 6px; }
+.stripSeg[data-tone="up"] { --tone:var(--up); color:var(--text-strong); }
+.stripSeg[data-tone="down"] { --tone:var(--down); color:var(--text-strong); }
+/* Simge zemine gömülmesin: açık temada koyu, koyu temada açık mürekkep
+   (ilk denemede yön renginde simge %32'lik yön zemininde, yüzey tonundaki
+   simge de %50–70'lik hücrede kayboluyordu; iki temada bakıldı). Koyu
+   hücre %62'de durur ki güçlü mürekkep okunsun. */
+.stripSeg svg { opacity:.78; }
+.stripSeg[data-level="1"] { --wash:18%; }
+.stripSeg[data-level="2"] { --wash:32%; }
+.stripSeg[data-level="3"] { --wash:46%; }
+.stripSeg[data-level="4"] { --wash:62%; }
+.stripSeg[data-cross] { margin-left:6px; }
+.stripSeg svg { flex:none; }
+.stripSeg[data-level="3"] svg, .stripSeg[data-level="4"] svg { opacity:.92; }
+@media (min-width:640px) {
+  .strip { height:30px; }
+}
+
+/* UÇ SATIRI, HER GENİŞLİKTE: simge | ad | yüzde tek hatta, çubuk yok
+   (çubuğun işini şerit yapıyor). Masaüstünde 2 × 2 karo ~80 piksel
+   tutuyordu; şerit ve hüküm eklenince sektör kolonu tema kolonundan 180
+   piksel uzun bitti (1440, ölçüldü). Satır 44 piksel. */
+.tile {
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; align-content:center; gap:2px 8px;
+  min-height:44px; padding:8px 12px; border-radius:10px;
+}
+.tile::before { display:none; }
+.tileTop, .tileFoot { display:contents; }
+.tileId { display:block; min-width:0; }
+.tileIcon { width:auto; height:auto; }
+.tileIcon svg { width:16px; height:16px; }
+.tileSym { display:none; }
+.tileName { font-size:14px; line-height:1.25; overflow-wrap:normal; hyphens:manual; }
+.tilePct { font-size:16px; text-align:right; }
+.tile[data-quiet] .tilePct { font-size:14px; }
+.tileLane { display:none; }
+.tileNote { grid-column:2 / -1; text-align:right; }
+@media (min-width:640px) and (max-width:1023px) {
+  .tileName { font-size:13px; }
+  .tilePct { font-size:15px; }
+}
+/* Telefonda yarım sütun 175 piksel: ad ile yüzde yan yana sığmıyor
+   ("Gayrime-nkul" kırılıyordu, 390 ölçüldü). Ad üstte, yüzde altında,
+   simge iki satırın solunda. */
+@media (max-width:639px) {
+  .tiles { gap:6px 8px; }
+  .tile { grid-template-columns:auto minmax(0,1fr); gap:1px 8px; padding:8px 10px; }
+  /* 380 altındaki eski gizleme (karo dönemi) geçersiz: satırda yer var. */
+  .tileIcon { display:inline-grid; grid-row:span 2; }
+  .tileIcon svg { width:15px; height:15px; }
+  .tileName { font-size:13px; line-height:1.2; }
+  .tilePct { grid-column:2; font-size:15px; line-height:1.2; text-align:left; }
+  .tile[data-quiet] .tilePct { font-size:13px; }
+  .tileNote { grid-column:2; text-align:left; }
 }

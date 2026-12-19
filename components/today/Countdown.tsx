@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { BELL_RANG_EVENT, bellTransition } from "./bell-event";
+import { COUNTDOWN_UNITS, countdownUnits, splitRemaining } from "./countdown-units";
 import styles from "./Countdown.module.css";
 
 /** Son kaç saniye "geri sayım" gibi atıyor. */
@@ -11,17 +12,10 @@ const RING_MS = 4_000;
 
 type Units = { d: string; h: string; m: string; s: string };
 
-function split(total: number) {
-  return [
-    Math.floor(total / 86400),
-    Math.floor((total % 86400) / 3600),
-    Math.floor((total % 3600) / 60),
-    total % 60,
-  ];
-}
-
 /**
- * Geri sayım kahramanın ana okuması; saniye her zaman görünür.
+ * Geri sayım kahramanın ana okuması. Gömülü sayaçta saniye her zaman
+ * görünür; kahramanda (`secondsWithin`) yalnız son saatte — 19 Aralık
+ * 2026, gerekçe countdown-units.ts.
  * Başlangıçta dört sabit sütundu. Artık tam gün kalmadığında gün grubu hiç
  * basılmaz; kalan üç birim satırı birlikte kullanır.
  * Önceki üç birimli görünüm gün varken saniyeyi gizlediği için dakikada bir
@@ -44,7 +38,12 @@ export function Countdown({
   className,
   expandedUnits = false,
   ring = false,
+  secondsWithin,
 }: {
+  /** Saniye yalnız kalan bu kadar saniyenin altına inince görünür; gün
+   *  varken birimler Gün · Saat · Dakika. Yalnız kahraman verir — gerekçe
+   *  countdown-units.ts. Verilmezse saniye her zaman görünür. */
+  secondsWithin?: number;
   /** Sayaç sıfırlandığında yanında zil çalsın mı — yalnızca kahramanda. */
   ring?: boolean;
   /** Ana sayfada birimi rakamın altında tam adıyla göster. */
@@ -84,7 +83,8 @@ export function Countdown({
 
   // Son saniye dolmadan 00 görünmesin. Vuruşla ekran aynı anı izler.
   const remaining = Math.max(0, Math.ceil((targetMs - nowMs) / 1000));
-  const values = split(remaining);
+  const values = splitRemaining(remaining);
+  const shown = countdownUnits(remaining, secondsWithin);
 
   /* ZİL ANI. Sitenin adı bu an ve sayaç ona saniye saniye sayıyordu, ama
      sıfıra varınca hiçbir şey olmuyordu: rakamlar "00" olup sayfa
@@ -128,31 +128,34 @@ export function Countdown({
     : remaining > 0 && remaining <= FINAL_SECONDS
       ? "final"
       : undefined;
-  const names = [units.d, units.h, units.m, units.s];
-  const shorts = [unitsShort.d, unitsShort.h, unitsShort.m, unitsShort.s];
 
   return (
     <div
       role="timer"
       aria-label={label}
       aria-live="off"
-      data-days={values[0] > 0}
+      data-days={values.d > 0}
+      data-groups={shown.length}
       data-phase={phase}
       data-expanded={expandedUnits || undefined}
       className={[styles.countdown, className].filter(Boolean).join(" ")}
     >
-      {values.map((value, index) => index === 0 && value === 0 ? null : (
-        <span className={styles.group} key={names[index]}>
+      {/* Anahtar birimin kendisi: saat birimi düşüp saniye gelince (son
+          saat) kalan grupların rakam yuvası yerinde kalır, yeniden doğmaz.
+          `data-unit` saniyenin mavisini ve son on saniyenin atışını taşır
+          (eskiden `:last-child`; saniyesiz sayaçta son grup dakika). */}
+      {COUNTDOWN_UNITS.filter((unit) => shown.includes(unit)).map((unit) => (
+        <span className={styles.group} key={unit} data-unit={unit}>
           <span className={styles.numberWindow}>
-            {String(value)
+            {String(values[unit])
               .padStart(2, "0")
               .split("")
               .map((digit, place) => (
                 <RollingDigit key={place} digit={digit} />
               ))}
           </span>
-          <span className={styles.suffix} aria-hidden="true">{expandedUnits ? names[index] : shorts[index]}</span>
-          <span className="sr-only">{names[index]}</span>
+          <span className={styles.suffix} aria-hidden="true">{expandedUnits ? units[unit] : unitsShort[unit]}</span>
+          <span className="sr-only">{units[unit]}</span>
         </span>
       ))}
     </div>

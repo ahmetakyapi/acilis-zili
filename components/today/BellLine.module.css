@@ -1,0 +1,17 @@
+/* ZİL CÜMLESİ (19 Aralık 2026; gerekçe BellLine.tsx).
+   Tek blok, marka tonunda zemin: eskiden iki karodan biri (sayılan zil)
+   `--primary-tint` taşıyordu; artık tek karo ve o ton onun. Kutu değil ton
+   (CLAUDE.md "Derinlik tonla"): kenarlık ve gölge yok.
+   Punto merdiveni üç basamak: cümle 16/500 (saat 600, satırdaki tek kalın
+   öğe), NY saati ve öteki zil 13/500. */
+.line { display:grid; gap:4px; min-width:0; padding:10px 12px; border-radius:12px; background:var(--primary-tint); }
+/* Cümle solda, NY saati sağa yaslı ve sabit sütunda: cümle uzarsa (EN,
+   "Tomorrow") sarar, NY saati yerinde kalır (hizalama kuralı). */
+.main { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:baseline; column-gap:10px; margin:0; }
+.when { min-width:0; font-size:16px; font-weight:500; line-height:1.3; letter-spacing:-.01em; color:var(--text-body); text-wrap:balance; }
+.when strong { font-weight:600; color:var(--text-strong); }
+.alt { font-size:var(--text-tiny); font-weight:500; white-space:nowrap; color:var(--text-muted); }
+.sub { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 6px; margin:0; font-size:var(--text-tiny); font-weight:500; line-height:1.4; color:var(--text-muted); }
+.sub time { color:var(--text-body); white-space:nowrap; }
+.early { justify-self:start; padding:1px 6px; border-radius:var(--radius-sm); background:var(--primary-wash); color:var(--primary-ink); font-size:var(--text-nano); font-weight:500; white-space:nowrap; }
+.main .early { grid-column:1; grid-row:2; margin-top:2px; }

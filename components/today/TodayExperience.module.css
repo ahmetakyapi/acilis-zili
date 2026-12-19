@@ -1008,7 +1008,10 @@
    görünmez pay dikeyde 44'e açılır, satır yüksekliği değişmez. */
 @media (pointer:coarse) { .phaseLink::after { content:""; position:absolute; inset:-10px 0; } }
 .phaseNext { color:var(--text-body); font-size:var(--text-small); font-weight:500; }
-.phaseNext time { white-space:nowrap; color:var(--primary-ink); font-weight:650; }
+/* 650 → 500 (19 Aralık 2026): ara basamak yasak (arayuz.md "Ortak
+   ölçüler") ve satırın tek kalın öğesi durum hapı; saati mavi mürekkep
+   zaten ayırıyor. */
+.phaseNext time { white-space:nowrap; color:var(--primary-ink); font-weight:500; }
 .phaseLink:is(:hover,:focus-visible) .phaseNext { color:var(--primary-ink); }
 /* Kısa seans ve geçiş aynı satıra sığıyorsa ayırma. Uzun etiketler
    kendi grubu içinde sarılır, rakamlarla zil aynı sıraya itilmez. */
@@ -1021,3 +1024,55 @@
   .phaseNext > span[aria-hidden] { animation:phase-arrow var(--draw) var(--ease-brand) backwards; }
 }
 @keyframes phase-arrow { from { opacity:0; transform:translateX(-5px); } }
+
+/* ---- TELEFONDA TEK MESAJ (19 Aralık 2026) ----
+   Sahibinin sözü, 390 ekran görüntüsüyle: "Karşılama ekranı çok karmaşık;
+   daha görsel, daha güzel, net okunabilir, anlaşılabilir, rahat bir şekilde
+   olmalı." Kartta yukarıdan aşağı yedi katman vardı: iki satırlı tarih ve
+   çift saat (telefonun kendi saatinin tekrarı), durum hapı, başlık ve zil,
+   saniyesi her saniye dönen dört kutulu sayaç, dört etiketli seans şeridi
+   (taralı kesit, cetvel), iki zil karosu. Telefonda artık tek okuma:
+
+     Cumartesi 19 Aralık                          09:16 NY   ← tek ince satır
+     Açılış Ziline Kalan                              [zil]
+     02 Gün  00 Saat  13 Dakika                              ← saniye son saatte
+     (seans şeridi — yalnız seans günü, sade)
+     Pazartesi 17:30'da Çalıyor              09:30 NY       ← BellLine
+     Kapanış Zili 00:00 TR
+     ● Hafta Sonu → Gece Seansı Pzt 05:00 TR                 ← künye, en altta
+
+   Sıra DOM'u değiştirmeden ızgara alanlarıyla kuruluyor: `.heroTopRow` ve
+   `.countdownBlock` telefonda `display:contents`, çocukları kopya kolonunun
+   ızgarasına iniyor. Masaüstü ve tablet (≥ 768) bayt bayt aynı düzende;
+   yalnız sayaç her genişlikte saniyesiz (countdown-units.ts).
+   Ölçüm (sahte sağlayıcı, TR, 390; önce → sonra, kahraman / kopya kolonu):
+   hafta sonu 784/398 → 679/293, açılış öncesi 797/411 → 743/357, seans
+   içi 778/411 → 724/357, cuma kapanış sonrası 784/398 → 677/293. 1440'ta
+   hafta sonu 441 → 452 (saniyesiz üç grup 76 yerine 88 punto; seans
+   içinde zaten üç gruptu, 460 değişmedi). olc.mjs 1440/390/360 × açık/koyu
+   × TR/EN, dört durumda: yatay taşma 0, kırpık 0, < 12 px 0, konsol 0. */
+.heroCopy .bellLine { display:none; }
+@media (max-width:767px) {
+  .heroCopy {
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-rows:none;
+    grid-template-areas:"top top" "title bell" "count count" "rail rail" "bells bells" "status status";
+    column-gap:10px;
+    align-items:center;
+  }
+  .heroTopRow, .countdownBlock { display:contents; }
+  /* Üst şerit tek ince satır: solda gün ve tarih, sağda yalnız NY saati
+     (TR saati telefonun durum çubuğunda zaten var; LiveClock.module.css). */
+  .heroTopline { grid-area:top; flex-wrap:nowrap; min-height:0; padding-bottom:0; border-bottom:0; }
+  .dateShort { flex-direction:row; flex-wrap:wrap; gap:0 5px; }
+  .dateShort > span:first-child, .dateShort > span:last-child { font-size:var(--text-small); font-weight:500; line-height:1.4; letter-spacing:0; color:var(--text-muted); }
+  .heroTopRow .headline { grid-area:title; align-self:center; margin-top:8px; }
+  .heroTopRow .heroBell { grid-area:bell; margin-top:8px; }
+  .countdownBlock .countdownRow { grid-area:count; margin:8px 0 0; }
+  .railSlot { grid-area:rail; }
+  .railSlot[data-off-day] { display:none; }
+  .heroCopy .bellLine { grid-area:bells; display:grid; margin-top:12px; }
+  .countdownBlock .copyBells { display:none; }
+  /* Durum hapı ve gece seansı notu künye: en altta, küçük ve ikincil. */
+  .heroTopRow .phaseLink { grid-area:status; align-self:start; justify-self:start; margin-top:12px; }
+}

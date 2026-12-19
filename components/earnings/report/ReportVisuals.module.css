@@ -7,103 +7,9 @@
 /* Tepe cümlesi (`.lede`) 28 Kasım'da (Tur 4) kapaktan kalktı; gerekçe
    bilanço dönem sayfasında, "TEPEDEKİ VERİ CÜMLESİ". */
 
-/* ---- Beklenti çizgisi ---- */
-.expectation {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  width: 100%;
-  max-width: 260px;
-  margin-top: 4px;
-}
+/* Beklenti çizgisi (`.expectation*`), `.cardMeta` ve `.balanceCount`
+   19 Aralık 2026'da silindi: bileşenleri kalkmıştı (git geçmişinde). */
 
-.expectationTrack {
-  position: relative;
-  display: block;
-  height: 14px;
-}
-
-.expectationTrack::before {
-  position: absolute;
-  inset-inline: 0;
-  top: 50%;
-  height: 4px;
-  translate: 0 -50%;
-  border-radius: 999px;
-  background: var(--line-soft);
-  content: "";
-}
-
-.expectationNotch {
-  position: absolute;
-  top: 0;
-  left: var(--e);
-  width: 2px;
-  height: 14px;
-  translate: -50% 0;
-  border-radius: 1px;
-  background: var(--text-body);
-}
-
-.expectationDot {
-  position: absolute;
-  inset: 0;
-  transform: translateX(var(--a));
-}
-
-.expectationDot::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 0;
-  width: 10px;
-  height: 10px;
-  translate: -50% -50%;
-  border: 2px solid var(--surface-solid);
-  border-radius: 999px;
-  background: var(--text-strong);
-  box-sizing: content-box;
-}
-
-.expectationLegend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 10px;
-  white-space: nowrap;
-  font-size: var(--text-nano);
-  font-weight: 400;
-  color: var(--text-muted);
-}
-
-.expectationLegend > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.expectationLegend > [data-key="expected"]::before {
-  width: 2px;
-  height: 9px;
-  border-radius: 1px;
-  background: var(--text-body);
-  content: "";
-}
-
-.expectationLegend > [data-key="actual"]::before {
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background: var(--text-strong);
-  content: "";
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  /* Çubuğun ve noktanın başlangıcı ile hızı aynı. Noktanın taşıyıcısı
-     kulvar kadar geniş, yüzdeyle kayma yeniden yerleşim tetiklemez. */
-  .expectationDot { animation: dot-travel var(--draw) var(--ease-brand) backwards; }
-}
-
-@keyframes dot-travel { from { transform: translateX(var(--e)); } }
 
 /* ---- Ortak kart başlığı ---- */
 .cardHead {
@@ -133,13 +39,6 @@
   border-radius: var(--radius-sm);
   background: var(--surface-elevated);
   color: var(--text-strong);
-}
-
-.cardMeta {
-  margin-left: auto;
-  font-size: var(--text-tiny);
-  font-weight: 600;
-  color: var(--text-muted);
 }
 
 /* ---- Güçlü yönler / riskler ---- */
@@ -205,13 +104,6 @@
 .balanceColumn[data-kind="risk"] .balanceGlyph {
   background: var(--surface-elevated);
   border-color: transparent;
-}
-
-.balanceCount {
-  margin-left: auto;
-  font-size: var(--text-tiny);
-  font-weight: 700;
-  color: var(--text-muted);
 }
 
 .balanceList {
@@ -389,21 +281,23 @@ a.source:hover { border-color: var(--line-strong); background: var(--surface-ele
   flex-direction: column;
 }
 
+/* KAYNAK ADI KESİLMEZ, SARAR (19 Aralık 2026, Mobil Tur 3): tek satır +
+   "…" canlı MU sayfasında 390'da "Micron 1Ç FY27 Kazanç Çağrısı Dökümü
+   (StockA…" basıyordu; iki kaynak yalnız parantezdeki adla ayrılıyordu ve
+   o kısım kesilen kısımdı. Ad ve alan adı artık sarıyor. */
 .sourceText > b {
-  overflow: hidden;
   font-size: var(--text-small);
   font-weight: 600;
+  line-height: 1.35;
   color: var(--text-strong);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
 }
 
 .sourceText > span {
-  overflow: hidden;
   font-size: var(--text-nano);
   color: var(--text-muted);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 a.source > svg:last-child { flex: none; color: var(--primary-ink); }
@@ -412,18 +306,26 @@ a.source > svg:last-child { flex: none; color: var(--primary-ink); }
    TUR 3 (28 Kasım 2026) — yoğunluk. Gerekçeler TSX'te yanlarında.
    ========================================================================== */
 
-/* DETAYLI DEĞERLENDİRME: bölüm gövdesi dört satır, anahtarla tam metin
-   (`ReportReading.tsx` → "KATLI GÖVDE"). Kutu `relative`: gizli onay
-   kutusu düğmenin hizasında (`.foldInput` kuralı, FoldToggle.module.css). */
-.sectionFold { position: relative; min-width: 0; }
+/* CÜMLEDEN KATLAMA (19 Aralık 2026, Mobil Tur 3; `SentenceFold.tsx`).
+   DEĞİŞTİ: bölüm gövdesi `-webkit-line-clamp: 4` ile, özetin destek
+   paragrafları yükseklik sınırı + solan maskeyle kırpılıyordu. Kesik satırın
+   bittiği yere, çoğu zaman bir sayının arkasına düşüyordu ("%1,6…"; canlı
+   ORCL 2Ç FY2027, 390'da beş bölümün beşi de cümle ortasında "…" ile
+   bitiyordu). Görünen kısım artık tam cümleler; kalan cümleler gizli ve
+   anahtarla aynı paragrafta açılıyor. Kutu `relative`: gizli onay kutusu
+   butonun hizasında (`.foldInput` kuralı, FoldToggle.module.css). */
+.sentenceFold { position: relative; min-width: 0; }
 .sectionFoldInput { bottom: 0; left: 0; }
-.sectionFoldBody {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
-  overflow: hidden;
+.sentenceFold:not([data-phone-only]) > .sentenceFoldInput:not(:checked) ~ .sentenceFoldRest,
+.sentenceFold:not([data-phone-only]) > .sentenceFoldInput:not(:checked) ~ p .sentenceFoldRest { display: none; }
+@media (max-width: 639px) {
+  .sentenceFold[data-phone-only] > .sentenceFoldInput:not(:checked) ~ .sentenceFoldRest,
+  .sentenceFold[data-phone-only] > .sentenceFoldInput:not(:checked) ~ p .sentenceFoldRest { display: none; }
 }
-.sectionFoldInput:checked ~ .sectionFoldBody { display: block; -webkit-line-clamp: unset; overflow: visible; }
+@media (min-width: 640px) {
+  .sentenceFold[data-phone-only] > .sectionFoldButton,
+  .sentenceFold[data-phone-only] > .sentenceFoldInput { display: none; }
+}
 .sectionFoldButton {
   display: inline-flex;
   min-height: 44px;
@@ -444,25 +346,6 @@ a.source > svg:last-child { flex: none; color: var(--primary-ink); }
 .sectionFoldInput:focus-visible ~ .sectionFoldButton { outline: 2px solid var(--line-focus); outline-offset: 2px; border-radius: 8px; }
 @media (hover: hover) and (pointer: fine) { .sectionFoldButton:hover { color: var(--primary-hover); } }
 @media (prefers-reduced-motion: reduce) { .sectionFoldButton, .sectionFoldIcon { transition: none; } .sectionFoldButton:active { scale: none; } }
-
-/* ÖZETİN DESTEK PARAGRAFLARI: yalnız telefonda katlı (`ReportReading.tsx`
-   → "TELEFONDA DESTEK KATLI"). Birden çok paragraf satır sınırıyla
-   kesilemiyor; yükseklik sınırı + alt kenarda solan maske (maske yalnız
-   saydamlığı okur; renk değil). 640 ve üstünde kap görünmez bir sarıcı. */
-.restFold { position: relative; min-width: 0; }
-@media (min-width: 640px) {
-  .restFold > .sectionFoldInput, .restFoldButton { display: none; }
-}
-@media (max-width: 639px) {
-  .restFold > .sectionFoldInput:not(:checked) ~ .restFoldBody {
-    max-height: calc(1rem * 1.8 * 5);
-    overflow: hidden;
-    mask-image: linear-gradient(to bottom, var(--text-strong) 55%, transparent);
-  }
-}
-/* Geniş ekranda sarıcı ızgarada yer tutmaz: destek sütunu `summaryProse`
-   ızgarasının hücresi kalır (EarningsReport.module.css). */
-@media (min-width: 640px) { .restFold { display: contents; } }
 
 /* GÜÇLÜ YÖN / RİSK: telefonda ilk üç madde (`OutlookCards.tsx`). Anahtar
    `FoldToggle` (telefon kipi); gizleme burada, `data-fold` ile DEĞİL: onun

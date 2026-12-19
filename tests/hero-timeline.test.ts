@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { NIGHT_SHARE, heroTimeline, railPosition } from "../components/today/hero-timeline";
+import { NIGHT_SHARE, heroTimeline, railOnPhone, railPosition } from "../components/today/hero-timeline";
 import { etDateTimeToUtc, getMarketStatus } from "../lib/market-hours";
 
 /* Kahramanın tek zaman çizelgesi (components/today/hero-timeline.ts):
@@ -94,4 +94,14 @@ test("hafta sonu ve işlem gören gece ayrı, gece ve ön seans aynı eksende", 
   const pause = build(monday, "20:30");
   assert.equal(pause.nightKind, "pause");
   assert.equal(pause.nightShare, 1 / 24);
+});
+
+/* Telefonda şerit yalnız seans gününde (19 Aralık 2026, railOnPhone). */
+test("telefon şeridi: hafta sonu ve tatilde yok, hafta içi gecede ve seansta var", () => {
+  const of = (iso: string) => { const { status, ms } = at(iso); return railOnPhone(heroTimeline(status, ms)); };
+  assert.equal(of("2026-11-14T15:00:00Z"), false); // cumartesi
+  assert.equal(of("2026-11-13T18:00:00Z"), true); // seans içi
+  assert.equal(of("2026-11-13T13:00:00Z"), true); // açılış öncesi
+  assert.equal(of("2026-11-12T22:30:00Z"), true); // perşembe kapanış sonrası, sıradaki seans yarın
+  assert.equal(railOnPhone({ nightKind: "holiday" }), false);
 });

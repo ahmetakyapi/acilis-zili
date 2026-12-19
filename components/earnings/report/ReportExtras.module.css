@@ -306,3 +306,24 @@
   .kpis[data-count="5"] > .kpi { grid-column: span 2; }
   .kpis[data-count="5"] > .kpi:nth-child(-n + 2) { grid-column: span 3; }
 }
+
+/* TELEFONDA KART DEĞİL LİSTE (19 Aralık 2026, Mobil Tur 3). Üç madde 390'da
+   üç çukur karttı ve her kartın üstünde numara kendi satırını tutuyordu
+   (~130 piksel kart, panel içinde kart içinde kart). Telefonda numara
+   solda kendi sütununda, maddeler saç teliyle ayrılmış düz satırlar; aynı
+   üç cümle ~110 piksel daha kısa. 900 ve üstünde kart ızgarası aynen. */
+@media (max-width: 899px) {
+  .takeaways { gap: 0; }
+  .takeaway {
+    display: grid;
+    grid-template-columns: 1.25rem minmax(0, 1fr);
+    gap: 0 0.5rem;
+    padding: 0.85rem 0;
+    border-radius: 0;
+    background: none;
+  }
+  .takeaway + .takeaway { border-top: 1px solid var(--line-soft); }
+  .takeaway:first-child { padding-top: 0.25rem; }
+  .takeaway:last-child { padding-bottom: 0; }
+  .takeawayIndex { padding-top: 0.3rem; line-height: 1.2; }
+}

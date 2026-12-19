@@ -3,7 +3,7 @@
    ve fiyatın geometrisi; yeni bir iddia üretmiyor. */
 import type { VerdictKey } from "@/lib/analysis";
 import type { Locale } from "@/lib/i18n";
-import { planPosition } from "@/lib/technical";
+import type { PlanStatusKind } from "@/lib/technical-plan-status";
 
 /* --------------------------------------------------------------------------
    Plan atlası — /teknik-analiz tepesindeki "16 Hisse, Tek Harita" (25 Ekim).
@@ -26,9 +26,9 @@ import { planPosition } from "@/lib/technical";
  *  arasında (25 Ekim, canlı kayıt) — 1,6 hepsini kırpmadan alıyor. */
 export const ATLAS_DOMAIN = { min: -0.2, max: 1.6 } as const;
 /** "Bölgeye yakın" eşiği — pano künyesiyle AYNI sayı ve aynı yuvarlama. */
-const NEAR_ZONE_PCT = 1;
+export const NEAR_ZONE_PCT = 1;
 /** "Stopa yakın" eşiği: fiyatın stopa uzaklığı fiyatın %3'ünden az. */
-const NEAR_STOP_PCT = 3;
+export const NEAR_STOP_PCT = 3;
 /** İki seviye bu oranda yakınsa aynı çentik sayılır (ikinci kez çizilmez). */
 const SAME_LEVEL = 0.002;
 
@@ -163,45 +163,39 @@ export function atlasGeometry(input: AtlasInput): AtlasGeometry | null {
 }
 
 export type AtlasSummary = {
-  /** Alım bölgesi olan plan sayısı (cümlenin paydası). */
+  /** Alım bölgesi ve fiyatı olan plan sayısı (cümlenin paydası). */
   plans: number;
   inZone: number;
-  /** Bölgenin dışında ama %1'den yakın. */
+  /** "Bölgeye Yakın" etiketi taşıyan planlar (bölgenin dışında, %1'den yakın). */
   near: number;
-  /** Stopun üstünde, stopa %3'ten yakın. */
+  /** "Stopa Yakın" etiketi taşıyan planlar. */
   nearStop: number;
   belowStop: number;
 };
 
-type SummaryInput = Pick<AtlasInput, "price" | "entryLow" | "entryHigh" | "stop">;
-
-const round1 = (value: number) => Math.round(value * 10) / 10;
-
-/** Sayının açtığı şirketler ile özet aynı yuvarlama ve önceliği kullanır.
- * Durdurma seviyesi bölgeye çok yakınken de önce ihlal sayılır. */
-export function planBucket(row: SummaryInput) {
-  const position = planPosition(row.price, row.entryLow, row.entryHigh, row.stop);
-  if (!position || row.price === null) return null;
-  if (position.kind === "inZone" || position.kind === "belowStop") return position.kind;
-  return round1(position.pct) < NEAR_ZONE_PCT ? "near" : "away";
-}
-
 /**
- * Fiyatın planlara göre dağılımı. Pano araç çubuğundaki üç sayı ve atlasın
- * cümlesi BU fonksiyondan: aynı fiyat (canlı, yoksa fotoğraf), aynı
- * `planPosition`, "yakın" kararı kart rozetinin YAZDIĞI yuvarlanmış yüzdeyle
- * — rozet "%1,0" derken cümle onu "%1'den yakın" saymasın.
+ * Fiyatın planlara göre dağılımı — atlasın tepesindeki cümle BU sayılardan.
+ *
+ * TEK MANTIK (19 Aralık 2026, birleştirme incelemesi 1. bulgu). Özet eskiden
+ * kendi kovasını kuruyordu (`planBucket`: bölgede / %1'den yakın / uzak / stop
+ * altı, stopa yakınlık ayrı sayım). Açılış listesi ve kartlar ise
+ * `planFacts`in önceliğiyle okuyordu: bölgenin %0,6 altında ve stopa %2,5
+ * yakın bir hisse listede tek etiketle "Stopa Yakın" iken cümle onu hem
+ * "bölgeye yakın" hem "stopa yakın" sayıyordu; SAT satırı alım planı gibi
+ * sayılıyordu. Artık girdi her satırın `planFacts(...).kind`ı: her hisse tek
+ * kovada, listedeki etiketiyle aynı yerde sayılır. "Alım Yok" (SAT, bölgesiz
+ * TUT) ve "Veri Yok" paydaya girmez; hedefe yakın / hedefe ulaştı / bölgenin
+ * uzağı paydada kalır ama cümlenin parçalarına girmez.
  */
-export function atlasSummary(rows: readonly SummaryInput[]): AtlasSummary {
+export function atlasSummary(kinds: readonly PlanStatusKind[]): AtlasSummary {
   const summary: AtlasSummary = { plans: 0, inZone: 0, near: 0, nearStop: 0, belowStop: 0 };
-  for (const row of rows) {
-    const bucket = planBucket(row);
-    if (!bucket || row.price === null) continue;
+  for (const kind of kinds) {
+    if (kind === "noBuy" || kind === "noData") continue;
     summary.plans += 1;
-    if (bucket !== "away") summary[bucket] += 1;
-    if (bucket !== "belowStop" && row.stop !== null && row.price > 0) {
-      if (round1(((row.price - row.stop) / row.price) * 100) < NEAR_STOP_PCT) summary.nearStop += 1;
-    }
+    if (kind === "inZone") summary.inZone += 1;
+    else if (kind === "nearZone") summary.near += 1;
+    else if (kind === "nearStop") summary.nearStop += 1;
+    else if (kind === "belowStop") summary.belowStop += 1;
   }
   return summary;
 }
@@ -321,7 +315,7 @@ const LOGOS_PER_ROW = 8;
 /**
  * Logo ızgarasının sütun sayısı — satırlar EŞİT dolsun: 11 → 6 (6 + 5),
  * 16 → 8 (8 + 8), 5 → 5. Serbest sarmada son satıra tek logo düşüyordu
- * (1440'ta 11 logoluk SAT satırı 10 + 1; gerekçe `TechnicalPulse`).
+ * (1440'ta 11 logoluk SAT satırı 10 + 1; gerekçe eski `TechnicalPulse`, git geçmişinde).
  */
 export function balancedColumns(count: number, max = LOGOS_PER_ROW): number {
   if (!Number.isFinite(count) || count <= 1) return 1;

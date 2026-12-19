@@ -1,4 +1,5 @@
 import { adsUnit } from "@/lib/company-card";
+import { usdMarketCapInputs } from "@/lib/market-cap";
 import { LogoImage } from "@/components/ui/LogoImage";
 import { logoSrc } from "@/lib/logos";
 import { MorphTarget } from "@/components/motion/Morph";
@@ -6,7 +7,7 @@ import Image from "next/image";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { and, eq } from "drizzle-orm";
 import { auth } from "@/auth";
-import { ArrowLeft, Heart, Stack, ChartLineUp, BellSimpleRinging, Briefcase } from "@phosphor-icons/react/dist/ssr";
+import { ArrowLeft, Heart, ChartLineUp, BellSimpleRinging, Briefcase } from "@phosphor-icons/react/dist/ssr";
 import { PageShare } from "@/components/article/PageShare";
 import { preloadClaudeEntry } from "@/components/stock/ClaudeEntryChip";
 import styles from "../stock.module.css";
@@ -20,7 +21,7 @@ import { HeaderReadout } from "@/components/stock/ChartReadingContext";
 import { ChangePill, DataStamp, Skeleton, TimingChip } from "@/components/ui/primitives";
 import { db } from "@/lib/db";
 import { watchlistItems, watchlists } from "@/lib/schema";
-import { getStatus, getSymbolNames } from "@/lib/data";
+import { getStatus, getSymbolNames, liveMarketCap } from "@/lib/data";
 import { type Dictionary, type Locale } from "@/lib/i18n";
 import { getCompanyProfile, getDisplayQuote } from "@/lib/providers";
 import { getKeyMetrics } from "@/lib/providers/finnhub";
@@ -31,7 +32,11 @@ import { fundMetaOf } from "@/db/seed/symbols";
 import { datedPrice, feedNotice } from "@/components/stock/quote-session";
 import { isSessionTrade, quoteBasis } from "@/lib/market-hours";
 import { sessionQuote } from "@/lib/technical";
-import { cn, formatPrice } from "@/lib/utils";
+import { cn, formatMoneyCompact, formatPrice } from "@/lib/utils";
+import { completedDailyBars } from "@/lib/stock-insights";
+import { weekMoveFromBars } from "@/components/stock/week-move";
+import { heroStatusLine } from "@/components/stock/stock-lines";
+import hero from "./hero.module.css";
 
 export function StockBreadcrumb({ symbol, t, children }: { symbol: string; t: Dictionary; children?: React.ReactNode }) {
   return (
@@ -104,13 +109,10 @@ export async function StockHeader({
   symbol,
   locale,
   t,
-  chip,
 }: {
   symbol: string;
   locale: Locale;
   t: Dictionary;
-  /** Telefonda sektör satırının altındaki araştırma bağlantısı. */
-  chip?: React.ReactNode;
 }) {
   /* Künye şeridindeki Claude çipinin sorguları kotasyonla aynı anda
      (gerekçe ClaudeEntryChip.tsx → `preloadClaudeEntry`). */
@@ -130,7 +132,15 @@ export async function StockHeader({
       ? Promise.all([isOnWatchlist(userId, symbol), getUserAlerts(userId), getUserPercentAlerts(userId)])
       : null;
   });
-  const [quoteResult, profileResult, session, metricsForBand, names, member] = await Promise.all([
+  /* HAFTALIK DEĞİŞİM (19 Aralık 2026, sahibinin isteği: "haftalık değişimi
+     de gösterebiliriz"). Son beş TAMAMLANMIŞ seansın kapanıştan kapanışa
+     değişimi — Son 5 Seans panelinin hesabıyla aynı (`weekMoveFromBars`,
+     aynı istek-içi bar çağrıları; yeni sağlayıcı turu yok). Bar yoksa ya da
+     bayatsa satır basılmaz: yüzde seansını kanıtlamalı. */
+  const weekP = Promise.all([completedDailyBars(symbol), completedDailyBars("SPY")])
+    .then(([bars, spy]) => weekMoveFromBars(symbol, bars, spy))
+    .catch(() => null);
+  const [quoteResult, profileResult, session, metricsForBand, names, member, week] = await Promise.all([
     getDisplayQuote(symbol, status),
     getCompanyProfile(symbol),
     sessionP,
@@ -139,6 +149,7 @@ export async function StockHeader({
     getKeyMetrics(symbol),
     getSymbolNames([symbol]),
     memberP,
+    weekP,
   ]);
   const band = week52Band(
     metricsForBand.ok ? metricsForBand.data : null,
@@ -224,6 +235,68 @@ export async function StockHeader({
       </p>
     ) : null;
 
+  /* KARŞILAMA KÜNYESİ (19 Aralık 2026, mobil turu 3; sahibinin sözü:
+     "hissenin fiyatı, değeri falan da yazmalı ... çok daha karmaşıklıktan
+     uzak, daha anlaşılabilir"). Fiyatın altında TEK İNCE SATIR: haftalık
+     değişim, piyasa değeri ve sektör; altında veriden kodla kurulan kısa bir
+     durum cümlesi (`heroStatusLine`). Claude çipi ve araştırma şeridi
+     kahramandan çıktı: analiz aşağıda kendi kartında (page.tsx).
+     Piyasa değeri Şirket Profili kartıyla AYNI kuraldan (`liveMarketCap`,
+     yalnız seans içi fiyatla canlı; yoksa kayıtlı değer). Fonda yok: sepetin
+     piyasa değeri yok, sektörü künyesinde.
+     SEKTÖR AYNI KAYNAKTAN (eski künye notu buraya taşındı). Künye
+     sağlayıcının serbest metinli alanını yazıyordu, otuz piksel aşağıdaki
+     profil paneli ise GICS sınıflandırmasını: /hisse/CSCO'da künye
+     "İletişim", panel "Bilgi Teknolojileri" diyordu. Tercih sırası
+     panelinkiyle birebir (`companySector`). BORSA ADI KÜNYEDE YOK: 390
+     pikselde sektörü kırpıyordu ve Şirket Profili kartında kendi satırında
+     zaten var. */
+  const livePrice =
+    quoteResult.ok && !quoteResult.stale && isSessionTrade(quoteResult.data.tradedAt, status) ? quoteResult.data.price : null;
+  /* Yedek Şirket Profili kartındakiyle aynı: sembol tablosunda yoksa (yeni
+     halka arz, sahte ANT) bayat olmayan profilin dolar girdileri. */
+  const marketCap = fund
+    ? null
+    : liveMarketCap(names[symbol], livePrice) ??
+      liveMarketCap(profileResult.ok && !profileResult.stale ? usdMarketCapInputs(profileResult.data) : null, livePrice);
+  /* CÜMLE TEKRAR ETMEZ (19 Aralık 2026, birleştirme incelemesi). Haftalık
+     yüzde hemen üstteki "5 Seans" hapında, 52 haftalık uzaklık hemen alttaki
+     şeridin cümlesinde (`Week52Band` → `week52Line`) yazılı. Cümle artık
+     yalnız piyasaya göre farkı söylüyor (`weekInPill`); 52 haftalık konum
+     hiç verilmiyor: rayda olan bant onu kendi cümlesiyle yazıyor, rayda
+     olmayan bant (yerel para birimli ADR) dolar fiyatla kıyaslanamaz. */
+  const statusLine = heroStatusLine(
+    {
+      weekPct: week?.changePct ?? null,
+      marketWeekPct: week?.marketPct ?? null,
+      fromHighPct: null,
+      fromLowPct: null,
+    },
+    t.stockHero,
+    locale,
+    { weekInPill: Boolean(week) },
+  );
+  const facts =
+    !fund && (week || marketCap !== null || kunyeSektor || statusLine) ? (
+      <div className={hero.facts}>
+        {week && (
+          <p className={hero.week}>
+            <span>{t.stockHero.week}</span>
+            <ChangePill changePct={week.changePct} locale={locale} size="sm" />
+          </p>
+        )}
+        <p className={hero.meta}>
+          {marketCap !== null && (
+            <span className={hero.item}>
+              {t.market.marketCap} <span className={cn("numeral", hero.value)}>{formatMoneyCompact(marketCap, locale)}</span>
+            </span>
+          )}
+          {kunyeSektor && <span className={hero.sector}>{kunyeSektor}</span>}
+        </p>
+        {statusLine && <p className={hero.status}>{statusLine}</p>}
+      </div>
+    ) : null;
+
   return (
     <header className={styles.stockHeader}>
       {/* `data-morph-stage`: logo uçarak gelirken ad ve künye bekliyor,
@@ -261,19 +334,6 @@ export async function StockHeader({
           <p className={styles.identitySub}>
             <span className={cn("numeral", styles.symbol)}>{symbol}</span>
             {unit && <span className="text-small font-semibold text-primary-ink">{unit}</span>}
-            {kunyeSektor && (
-              /* SEKTÖR AYNI KAYNAKTAN. Burası sağlayıcının serbest metinli
-                 alanını yazıyordu, otuz piksel aşağıdaki profil paneli ise
-                 GICS sınıflandırmasını: /hisse/CSCO'da künye "İletişim",
-                 panel "Bilgi Teknolojileri" diyordu. Tercih sırası
-                 panelinkiyle birebir: GICS varsa o, yoksa sağlayıcının alanı.
-                 BORSA ADI KÜNYEDE YOK: 390 pikselde sektörü kırpıyordu ve
-                 Şirket Profili kartında kendi satırında zaten var. */
-              <span className={styles.sector}>
-                <Stack size={14} weight="duotone" aria-hidden />
-                {kunyeSektor}
-              </span>
-            )}
           </p>
           {fund && (
             <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-tiny leading-tight text-muted">
@@ -387,7 +447,6 @@ export async function StockHeader({
               compact
             />
           </div>
-          {chip}
         </div>
       </div>
 
@@ -431,6 +490,7 @@ export async function StockHeader({
               />
             }
           />
+          {facts}
           {band && (
             <Week52Band
               band={band}
@@ -470,11 +530,9 @@ export async function StockHeader({
  * içerik değiştikçe onunla birlikte kayıyor.
  */
 export function HeaderSkeleton({
-  chip = false,
   band = false,
   fund = false,
 }: {
-  chip?: boolean;
   /** Fonun künye satırı ("S&P 500 · S&P 500 endeksi · ABD"): kimliğin
       üçüncü satırı, 17 piksel (10 Kasım; yedek iki satırdı ve fon
       sayfasında başlık akışla 17 piksel uzuyordu — ölçüldü, SPY 1440:
@@ -497,7 +555,6 @@ export function HeaderSkeleton({
         </div>
         <div className={styles.identityTools}>
           <Skeleton className={styles.identityMetaSkeleton} />
-          {chip && <Skeleton className={cn("h-[30px] min-w-0 flex-1 md:hidden")} />}
         </div>
       </div>
       {/* FİYAT BLOĞU GERÇEĞİN ÖLÇÜLERİYLE (24 Eylül). Yedek 64 + 30 + 28
@@ -517,6 +574,8 @@ export function HeaderSkeleton({
           <Skeleton className={styles.sessionSkeleton} />
         </div>
         <Skeleton className={cn("mt-2 w-48", styles.stampSkeleton)} />
+        {/* Karşılama künyesinin yeri (19 Aralık 2026): ince satır + cümle. */}
+        {!fund && <Skeleton className={hero.factsSkeleton} />}
         {band && <Skeleton className={cn(styles.headerBand, styles.bandSkeleton)} />}
       </div>
     </header>

@@ -149,3 +149,23 @@
   .summary, .loadingIcon { animation: none !important; }
   .plus { transition: none; }
 }
+
+/* SON 5 SEANS (19 Aralık 2026, mobil turu 3; gerekçe WeekMoveCard.tsx).
+   Satır: gün · kapanış · sıfır çizgisine oturan şerit · değişim · hacim.
+   Dar kapta (< 420) hacim sütunu düşer: 360'ta beş sütun şeridi 48 pikselin
+   altına sıkıştırıyordu; yüksek hacim bilgisi "Haftanın Ayrıntısı"nda. */
+.days > li { grid-template-columns: 2.4rem 4.9rem minmax(56px, 1fr) 3.6rem 3.2rem; }
+.dayClose { font-size: 14px; font-weight: 500; color: var(--text-strong); white-space: nowrap; text-align: right; }
+@container (max-width: 419px) {
+  .days > li { grid-template-columns: 2.2rem 4.6rem minmax(48px, 1fr) 3.4rem; column-gap: 8px; }
+  .days .volume { display: none; }
+}
+.digestFold { border-top: 1px solid var(--line-soft); }
+.digestFold > summary {
+  display: flex; min-height: 44px; align-items: center; justify-content: space-between; gap: 8px;
+  cursor: pointer; list-style: none; font-size: var(--text-small); font-weight: 600; color: var(--primary-ink);
+}
+.digestFold > summary::-webkit-details-marker { display: none; }
+.digestFold > summary:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px; border-radius: 6px; }
+.digestFold[open] .plus { transform: rotate(45deg); }
+.digestFold > .digest { padding-bottom: 4px; }

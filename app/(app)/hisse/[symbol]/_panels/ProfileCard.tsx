@@ -14,6 +14,8 @@ import { describeSymbol } from "@/db/seed/descriptions";
 import { cn, formatMoneyCompact, formatEtDateMedium, formatPercentPlain, NO_VALUE, safeExternalUrl } from "@/lib/utils";
 import { week52Band } from "./shared";
 import { Week52Band } from "./Week52Band";
+import { splitIntro } from "@/components/stock/stock-lines";
+import hero from "./hero.module.css";
 
 /* MERDİVEN YEDİ SÜTUN (29 Kasım 2026, Görsel Tur 7; sahibinin sözü: "burayı
    da bir tık daha iyileştirebiliriz"). On iki sütun + altında on iki logo
@@ -477,11 +479,24 @@ export async function ProfileCard({
         </div>
       )}
       {/* Şirket ne iş yapar — sektör satırından önce düz cümleyle anlatılır */}
-      {about && (
-        <p className={styles.about}>
-          {about}
-        </p>
-      )}
+      {/* KISA GİRİŞ, DEVAMI AÇILIR (19 Aralık 2026, mobil turu 3; brif: "Şirket
+          Özeti ... kısa giriş, devamı açılır"). Telefonda dört-beş satırlık
+          paragraf profil kartını uzatıyordu; ilk cümle görünür, kalanı yerinde
+          açılır (`splitIntro`, saf ve testli). Tek cümlelik tanıtım bölünmez. */}
+      {about && (() => {
+        const intro = splitIntro(about);
+        return intro.rest ? (
+          <details className={cn(styles.about, hero.aboutFold)}>
+            <summary>
+              <span>{intro.lead}</span>{" "}
+              <span className={hero.aboutMore}>{t.stockHero.readMore}</span>
+            </summary>
+            <p>{intro.rest}</p>
+          </details>
+        ) : (
+          <p className={styles.about}>{about}</p>
+        );
+      })()}
       {/* Satırlar artan yere yayılır: kart grafiğin boyuna gerildiğinde
           altta ölü boşluk yerine nefes alan bir liste kalıyor. İçerik
           kartı zaten dolduruyorsa `justify-between`in etkisi olmuyor. */}

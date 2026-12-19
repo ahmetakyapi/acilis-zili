@@ -1,4 +1,11 @@
 /* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
+/* ÖLÜ SINIFLAR SİLİNDİ (19 Aralık 2026, mobil tur 3 birleştirme incelemesi).
+   Hiçbir bileşende geçmeyen `identityChip`, `entryStrip`/`entryChip`/
+   `entryAsk`, `analystTarget*`, `sector`, `fact`, `capTrack`,
+   `bandDistance`, `claudeCardSkeleton`, `.breadcrumb > .numeral` kuralları
+   ve yalnız onların kullandığı `rank-grow`/`fact-rise` kareleri kalktı.
+   Yakınlarında kalan tarihli yorumlar o kararların kaydıdır; kuralların
+   kendisi git geçmişinde. */
 .page {
   display: flex;
   min-width: 0;
@@ -18,13 +25,8 @@
    390×844'te aralık düğmeleri 791'de bitiyor, alt sekme çubuğu 764'te
    başlıyordu. Aynı bağlantı artık sektör satırının altında 28 piksellik
    bir çip (dokunma alanı `tap-44` ile 44); künyedeki kopya gizli. */
-.identityChip { display:none; }
 @media(max-width:767px) {
  .researchLinks { display:none; }
- .identityChip { display:flex; margin-top:6px; }
- .identityChip a[data-research] { display:inline-flex; min-height:28px; align-items:center; gap:6px; padding:0 10px; border:1px solid var(--primary-faint); border-radius:999px; background:var(--primary-tint); color:var(--primary-ink); font-size:13px; }
- .identityChip strong { color:var(--text-strong); font-weight:600; }
- .identityChip svg { flex-shrink:0; }
 }
 @media(prefers-reduced-motion:reduce) { .researchLinks a[data-research] { transition:none; } }
 .backLink { display:inline-flex; align-items:center; gap:8px; color:var(--text-muted); font-size:13px; font-weight:600; transition:color .18s var(--ease-brand); }
@@ -51,7 +53,6 @@
 .companyLogo { display:block; width:66px; height:66px; flex-shrink:0; overflow:hidden; border-radius:16px; background:var(--on-primary); }
 .symbol { color:var(--primary); font-size:13px; font-weight:700; letter-spacing:0; }
 .companyName { color:var(--text-strong); font-size:clamp(24px,2.4vw,36px); line-height:1.13; font-weight:600; letter-spacing:-.055em; text-wrap:balance; }
-.sector { margin-top:7px; color:var(--text-muted); font-size:13px; font-weight:500; }
 .priceBlock { width:100%; }
 .priceLine { display:flex; flex-wrap:wrap; align-items:baseline; gap:12px 18px; }
 .livePrice { color:var(--text-strong); font-size:clamp(40px,4.9vw,72px); line-height:1; letter-spacing:-.055em; }
@@ -229,7 +230,6 @@
 .companyOverview .companyLogo { width:48px; height:48px; border-radius:12px; }
 .companyOverview .companyName { font-size:clamp(23px,2.1vw,30px); }
 .companyOverview .livePrice { font-size:clamp(36px,3.3vw,48px); }
-.companyOverview .sector { margin-top:4px; }
 /* Kolon artık iki kart taşıyabiliyor (teknik analiz + profil); aralık
    ızgaranınkiyle aynı. Tek kart kaldığında `gap` hiçbir şey yapmıyor. */
 .profileColumn { display:flex; min-width:0; flex-direction:column; gap:20px; }
@@ -430,15 +430,6 @@
    altında kıl çizgiyle ayrılmış tek satır: etiket solda, fiyat ve potansiyel
    sağda aynı taban çizgisinde; künye altında. Kutu değil, satır — kart
    içinde yeni bir yüzey açılmıyor (CLAUDE.md ekran düzeni 6). */
-.analystTarget { margin-top:12px; padding-top:10px; border-top:1px solid var(--line-soft); }
-.analystTargetLine { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px; }
-.analystTargetLabel { margin-right:auto; font-size:13px; font-weight:600; color:var(--text-strong); }
-.analystTargetLine strong { font-size:17px; font-weight:600; letter-spacing:-.02em; color:var(--text-strong); }
-.analystTargetUpside { display:inline-flex; align-items:baseline; gap:4px; font-size:14px; font-weight:600; }
-.analystTargetUpside small { font-size:13px; font-weight:600; color:var(--text-muted); }
-.analystTargetMeta { margin-top:4px; font-size:13px; line-height:1.45; color:var(--text-muted); }
-.analystTargetMeta a { color:var(--primary-ink); }
-.analystTargetMeta a:hover { color:var(--primary-hover); }
 .analystExplanation { margin-top:10px; border-top:1px solid var(--line-soft); }
 .analystExplanation summary { display:flex; justify-content:space-between; align-items:center; gap:10px; min-height:32px; list-style:none; cursor:pointer; font-size:13px; color:var(--text-muted); }
 .analystExplanation summary::-webkit-details-marker { display:none; }
@@ -616,23 +607,27 @@
    motion): 1100 ve üstünde ve telefonda 278, 768–1099 arasında 233–255
    piksel. Eski değerler (179/201) düğmeden önce de kartın 207'sinin altında
    kalıyordu. */
-.technicalSkeleton { width:100%; height:278px; border-radius:22px; }
-@media(min-width:768px) and (max-width:1099px) { .technicalSkeleton { height:255px; } }
+/* TEKNİK KART YEDEĞİ YENİ KARTIN BOYUNDA (19 Aralık 2026). Kart (Teknik
+   Analiz ajanının `PlanState` kartı) artık 376–510 piksel; yedek 278/255
+   kalmıştı ve akış gelince sağ kolon/telefonda sayfa 200+ piksel itiliyordu.
+   Ölçüm sahte META, NVDA, TSLA, AAPL, MU: 360–390'da 477–510, 768–1099'da
+   376–410, 1440'ta 421–455. Yedek her aralığın ortası; en büyük kayma
+   telefonda 24, tablette 24, masaüstünde 19 piksel (masaüstünde kolon
+   grafiğin boyuna gerildiği için kayma kolonun içinde kalıyor). */
+.technicalSkeleton { width:100%; height:486px; border-radius:22px; }
+@media(min-width:768px) and (max-width:1099px) { .technicalSkeleton { height:393px; } }
+@media(min-width:1100px) { .technicalSkeleton { height:438px; } }
 /* Şirket Analizi kartının yedeği (teknik analizi olmayan hisse). Ölçüldü
    (WMT, JPM): 390 ve 1100'de 199, 768–1099 ile 1280 ve üstünde 182 piksel.
    28 Kasım 2026 (Görsel Tur 5): kart iki odak satırını taşıyor (gerekçe
    ClaudeCta.tsx). Raporsuz kart ölçüldü (sahte ZETA): 390 ve 360'ta 288,
    768–1099'da 267; ≥1100'de kart kolonun kalanını doldurduğu için yedek
    doğal boyu (267) tutar, satırı grafik kuruyor. */
-.claudeCardSkeleton { width:100%; height:288px; border-radius:22px; }
-@media(min-width:768px) { .claudeCardSkeleton { height:267px; } }
 
 /* 320 GENİŞLİKTE ÇİZİM SEKME ÇUBUĞUNUN ÜSTÜNDE BİTSİN (24 Eylül). 320×640'ta
    çizimin dibi 564-613'te, alt sekme çubuğu 560'ta başlıyordu. Çip tek
    satırda kalıyor (iki satıra kırılıyordu), çizim 120 piksele iniyor. */
-.identityChip a[data-research] { flex:none; white-space:nowrap; }
 @media(max-width:359px) {
- .identityChip a[data-research] { padding:0 8px; font-size:13px; }
  .companyOverview .chartPanel { --price-chart-height:120px; padding-top:12px; }
  .companyOverview .stockHeader { gap:8px; }
  /* 19 punto: "Taiwan Semiconductor Manufacturing Co Ltd" 21'de üç satırdı. */
@@ -739,16 +734,6 @@
   overflow-wrap:anywhere;
   text-wrap:balance;
 }
-.companyOverview .sector {
-  display:flex;
-  align-items:center;
-  gap:6px;
-  margin-top:10px;
-  color:var(--text-body);
-  font-size:13px;
-  line-height:1.4;
-}
-.sector > svg { flex:none; color:var(--primary-ink); }
 .companyOverview .priceBlock { position:relative; padding-top:18px; border-top:1px solid var(--line-soft); }
 .companyOverview .priceBlock::before {
   content:"";
@@ -797,8 +782,6 @@
   .companyOverview .companyLogo { width:72px; height:72px; border-radius:19px; }
   .companyOverview .companyName { font-size:32px; }
   .companyOverview .stockHeader { gap:18px; }
-  .companyOverview .sector { margin-top:8px; }
-  .identityChip { margin-top:10px; }
   .identityNameSkeleton { height:35px; }
 }
 @media(max-width:479px) {
@@ -815,7 +798,6 @@
   .companyOverview .identity { gap:11px; }
   .companyOverview .companyLogo { width:56px; height:56px; border-radius:15px; }
   .companyOverview .companyName { font-size:25px; }
-  .companyOverview .sector { font-size:13px; }
   .companyFallback { font-size:18px; }
   /* Şeritte araştırma çipi de tek satır: sarması şeridi iki satıra çıkarırdı (25 Ekim). */
 }
@@ -836,7 +818,6 @@
 .backLink > svg { transition:translate .18s var(--ease-brand); }
 .backLink:hover { border-color:var(--primary-faint); color:var(--primary-ink); }
 .backLink:hover > svg { translate:-3px 0; }
-.breadcrumb > .numeral { padding:3px 8px; border-radius:7px; background:var(--surface-sunken); letter-spacing:0; }
 .researchLinks a[data-research] { min-height:40px; border-radius:999px; padding:0 6px 0 16px; font-size:13px; }
 .researchLinks a[data-research] > svg { box-sizing:content-box; padding:6px; border-radius:50%; background:var(--primary); color:var(--on-primary); transition:translate .18s var(--ease-brand); }
 .researchLinks a[data-research]:hover > svg { translate:2px -2px; }
@@ -874,13 +855,8 @@
 /* PROFİL — KÜNYE IZGARASI (gerekçe ProfileCard'da). İki sütun, hücre
    ayraçları yalnızca İÇ kenarlarda: sütun arası dikey kıl çizgi, satır
    arası yatay; dış çerçeve yok. */
-.fact { display:flex; min-width:0; flex-direction:column; gap:4px; padding:9px 14px 9px 0; border-top:1px solid var(--line-soft); }
-.fact:nth-child(even) { padding:9px 0 9px 16px; border-left:1px solid var(--line-soft); }
-.fact:last-child:nth-child(odd) { grid-column:1 / -1; }
 /* Etiket 12,5 piksel GÖVDE tonunda, soluk değil: 26 Eylül'deki "okunamıyor"
    bildiriminin kuralı (yukarıdaki OKUNUR PROFİL) ızgarada da geçerli. */
-.fact > dd { color:var(--text-strong); font-size:15px; font-weight:600; line-height:1.35; letter-spacing:-.01em; overflow-wrap:anywhere; }
-.fact > dd a { min-height:0; }
 .companyOverview .about { padding-bottom:10px; border-bottom:0; }
 
 /* PROFİL — 52 HAFTA. Başlıkta konum rozeti, rayın altında iki uç. */
@@ -902,17 +878,7 @@
   .companyOverview .priceChange > span:first-child { animation:change-rise 620ms var(--ease-brand) 380ms backwards; }
   .companyOverview .priceChange > span:last-child { animation:change-rise 620ms var(--ease-brand) 460ms backwards; }
 }
-@media(prefers-reduced-motion:no-preference) and (min-width:1100px) {
-  .companyOverview .fact { animation:fact-rise 560ms var(--ease-brand) backwards; }
-  .companyOverview .fact:nth-child(2) { animation-delay:60ms; }
-  .companyOverview .fact:nth-child(3) { animation-delay:120ms; }
-  .companyOverview .fact:nth-child(4) { animation-delay:180ms; }
-  .companyOverview .fact:nth-child(5) { animation-delay:240ms; }
-  .companyOverview .fact:nth-child(n+6) { animation-delay:300ms; }
-}
 @keyframes change-rise { from { transform:translate3d(0,8px,0); } }
-@keyframes rank-grow { from { transform:scaleX(0); } }
-@keyframes fact-rise { from { transform:translate3d(0,6px,0); } }
 
 @media(max-width:767px) {
   .companyOverview .companyLogo { width:60px; height:60px; border-radius:16px; }
@@ -931,7 +897,6 @@
   .companyOverview .livePrice, .companyOverview .priceChange { font-size:36px; }
   .companyOverview .companyName { font-size:24px; }
   .companyOverview .companyLogo { width:50px; height:50px; }
-  .fact, .fact:nth-child(even) { padding-inline:0; border-left:0; }
 }
 
 /* PROFİL TEK BAŞINA (gerekçe page.tsx → `data-solo`). Yalnızca iki kolonlu
@@ -942,7 +907,6 @@
    kendi yoğunluğu. Yedek (`chartSkeleton`) aynı değişkeni okuyor. */
 @media(min-width:1100px) {
   .companyOverview[data-solo] .chartPanel { --price-chart-height:clamp(180px,calc(100svh - 580px),220px); }
-  .companyOverview[data-solo] .fact { padding-block:15px; }
   .companyOverview[data-solo] .about { padding-bottom:14px; }
   .companyOverview[data-solo] .profileBand { padding-top:16px; }
 }
@@ -998,8 +962,6 @@
 .capNote { color:var(--text-muted); font-size:13px; font-weight:500; line-height:1.35; }
 .capRankCell { padding-left:16px; border-left:1px solid var(--line-soft); }
 .capScale { display:flex; flex-direction:column; gap:6px; }
-.capTrack { position:relative; display:block; height:5px; border-radius:3px; background:var(--rail-track); overflow:hidden; }
-.capTrack > i { position:absolute; inset-block:0; left:0; border-radius:3px; background:var(--primary); transform-origin:left center; }
 .capEnds { display:flex; justify-content:space-between; gap:12px; color:var(--text-body); font-size:13px; font-weight:600; }
 .capSelf { display:inline-flex; align-items:center; gap:6px; color:var(--primary-ink); }
 .capSelf::before { content:""; width:8px; height:8px; border-radius:999px; background:var(--primary); }
@@ -1012,10 +974,6 @@
    kıl çizgi kalktı (karolar zaten ayrık), bant karoların altında aynı
    aralıkla başlıyor. */
 .companyOverview .about, .about { padding-bottom:14px; border-bottom:0; }
-
-@media(prefers-reduced-motion:no-preference) and (min-width:1100px) {
-  .companyOverview .capTrack > i { animation:rank-grow 1100ms var(--ease-brand) 300ms backwards; }
-}
 /* Karo satırın boyuna gerildiğinde (komşusu iki satırlık bir değer
    taşıyorsa) içerik ortada toplu kalıyor; etiket üstte, değer dipte
    kopmuyor. */
@@ -1129,8 +1087,6 @@
 /* 52 HAFTA: uçların altında uzaklık, uçla aynı hizada. Seçici `.bandEnds dd`
    (değer, güçlü ton) kadar özgül olmalı, yoksa künye değer gibi basılıyor. */
 .bandEnds > div { flex-wrap:wrap; column-gap:6px; row-gap:1px; }
-.bandEnds .bandDistance { flex-basis:100%; color:var(--text-muted); font-size:13px; font-weight:600; }
-.bandEnds > div:last-child .bandDistance { text-align:right; }
 
 @media(max-width:639px) {
   .capLadder { height:52px; }
@@ -1173,17 +1129,12 @@
    Dikey 8 piksel iç boşluk + eksi dış boşluk: şerit `overflow-y:hidden`
    (globals.css `.scroll-x`) ve çiplerin 44 piksellik dokunma alanı (`tap-44`)
    kesilmesin, ama satırın yüksekliği tek çipinki kalsın (önce 28, şimdi 30). */
-.entryStrip { display:flex; align-items:center; gap:8px; padding-block:7px; margin-block:-7px; }
-.identityChip :global(.chip-strip) { width:100%; }
-.identityChip .entryChip, .identityChip .entryAsk { min-height:28px; }
 /* GENİŞ EKRAN: künye satırında araştırma bağlantısının solunda; o 40'lık bir
    hap, kısa yollar 36 — ikincil oldukları boydan da okunuyor. */
-.researchLinks .entryChip, .researchLinks .entryAsk { min-height:36px; }
 /* 1100'ün altında soru çapası künyede yok: ölçüldü, 768'de "NVDA"dan
    Claude çipine 93 piksel boşluk var, çapa aralığıyla 126 istiyor — satır
    ikiye bölünürdü. 1100'de ve 1280'de tek satır (künye 40 piksel, önceki
    boyu). Claude ve araştırma her genişlikte kalıyor. */
-@media(min-width:768px) and (max-width:1099px) { .researchLinks .entryAsk { display:none; } }
 
 /* EYLEM DAİRELERİNİN DOKUNMA ALANI 44×44 (25 Ekim UX turu). Telefonda favori,
    alarm, portföy ve paylaş 30×30; `tap-44` (globals.css) alanı yalnız DİKEYDE
@@ -1238,7 +1189,6 @@
 .companyOverview .companyName { font-size:clamp(22px,1.95vw,28px); line-height:1.1; letter-spacing:-.04em; font-weight:600; }
 .identitySub { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; margin-top:5px; }
 .identitySub .symbol { display:inline-flex; align-items:center; min-height:22px; padding:1px 7px; border-radius:6px; background:var(--primary-wash); color:var(--primary-ink); font-size:13px; font-weight:700; letter-spacing:0; }
-.companyOverview .identitySub .sector { display:inline-flex; margin:0; }
 .companyOverview .identityMeta { margin:0; }
 .companyOverview .identityMeta > :last-child:not(.symbol) { margin-left:0; }
 /* Eylemler HER GENİŞLİKTE yalnız ikon (34'lük daire; telefonda önceki
@@ -1271,7 +1221,6 @@
   .companyOverview .companyLogo { width:48px; height:48px; border-radius:13px; }
   .companyOverview .companyName { font-size:24px; }
   .identityTools { justify-content:space-between; }
-  .identityTools > .identityChip { flex:1; min-width:0; margin-top:0; }
   .identityTools > .identityMeta { flex:none; }
 }
 @media(max-width:479px) {
@@ -1408,9 +1357,6 @@
 .bandBody[data-drawn] .bandEnds dd { grid-row:1; margin:0; white-space:nowrap; }
 .bandBody[data-drawn] [data-end="low"] > dd { grid-column:1; }
 .bandBody[data-drawn] [data-end="high"] > dd { grid-column:3; text-align:right; }
-.bandBody[data-drawn] [data-end="low"] > .bandDistance { grid-row:2; grid-column:1 / span 2; }
-.bandBody[data-drawn] [data-end="high"] > .bandDistance { grid-row:2; grid-column:2 / span 2; text-align:right; }
-.bandEnds .bandDistance { font-weight:500; }
 .bandAxis { position:relative; grid-row:1; grid-column:2; height:16px; }
 .bandLane, .bandFill { position:absolute; inset-inline:0; top:50%; height:5px; translate:0 -50%; border-radius:999px; }
 .bandLane { background:var(--line-soft); }
@@ -1430,9 +1376,6 @@
    üste binerdi (ölçüldü, 1280 EN). Dar bantta alt alta iniyorlar. */
 .band52 { container-type:inline-size; }
 .bandHead > * { white-space:nowrap; }
-@container (max-width:249px) {
-  .bandBody[data-drawn] [data-end="high"] > .bandDistance { grid-row:3; }
-}
 
 /* Başlıkta: kutu yok, solunda dikey kıl çizgi; alt kenarı damgayla aynı hat.
    ≥1400 sol sütun içeriği kadar (yığın ~450), eksen kalanı alır (en çok
@@ -1503,8 +1446,6 @@
   .companyOverview .headerBand .bandFill { animation:band-fill 600ms var(--ease-brand) 240ms backwards; }
 }
 @media(prefers-reduced-motion:no-preference) and (min-width:1100px) {
-  .companyOverview .fact { animation:none; }
-  .companyOverview .capTrack > i { animation-duration:600ms; animation-delay:300ms; }
   .companyOverview .capLadderRun > i { animation-duration:450ms; animation-delay:calc(120ms + var(--i, 0) * 30ms); }
 }
 
@@ -1679,13 +1620,12 @@
    dış bağlantı oku). Dönem etiketi güçlü, öncesi künye tonunda. Dokunma
    alanı `tap-44` ile 44. Ekranın birincil eylemi sağ kolonun mavi
    butonu olarak kalıyor (11 Ekim kararı; rengine dokunulmadı). */
-.researchLinks a[data-research], .identityChip a[data-research] { min-height:36px; gap:6px; padding:0 11px 0 12px; border:1px solid var(--line); border-radius:999px; background:var(--surface-sunken); color:var(--text-muted); font-size:13px; font-weight:600; transition:background-color .18s var(--ease-brand), border-color .18s var(--ease-brand), color .18s var(--ease-brand); }
-.researchLinks a[data-research]:hover, .identityChip a[data-research]:hover { border-color:var(--primary-faint); background:var(--primary-tint); color:var(--primary-ink); }
-.researchLinks a[data-research] > svg, .identityChip a[data-research] > svg { box-sizing:border-box; padding:0; border-radius:0; background:none; color:var(--text-muted); transition:translate .2s var(--ease-brand); }
-.researchLinks a[data-research]:hover > svg, .identityChip a[data-research]:hover > svg { translate:2px -2px; color:var(--primary-ink); }
-.researchLinks a[data-research] strong, .identityChip a[data-research] strong { color:var(--text-strong); font-weight:600; }
-.identityChip a[data-research] { min-height:28px; }
-@media(prefers-reduced-motion:reduce) { .researchLinks a[data-research] > svg, .identityChip a[data-research] > svg { transition:none; } }
+.researchLinks a[data-research] { min-height:36px; gap:6px; padding:0 11px 0 12px; border:1px solid var(--line); border-radius:999px; background:var(--surface-sunken); color:var(--text-muted); font-size:13px; font-weight:600; transition:background-color .18s var(--ease-brand), border-color .18s var(--ease-brand), color .18s var(--ease-brand); }
+.researchLinks a[data-research]:hover { border-color:var(--primary-faint); background:var(--primary-tint); color:var(--primary-ink); }
+.researchLinks a[data-research] > svg { box-sizing:border-box; padding:0; border-radius:0; background:none; color:var(--text-muted); transition:translate .2s var(--ease-brand); }
+.researchLinks a[data-research]:hover > svg { translate:2px -2px; color:var(--primary-ink); }
+.researchLinks a[data-research] strong { color:var(--text-strong); font-weight:600; }
+@media(prefers-reduced-motion:reduce) { .researchLinks a[data-research] > svg { transition:none; } }
 
 /* FİYATIN YANINDAKİ YIĞIN NEFES ALIR. Değişim hapı ile "Önceki Kapanış"
    satırı arası 4 pikseldi ve 46 puntoluk fiyatın yanında iki satır üst
@@ -1720,12 +1660,6 @@
    çocuğu kalıyor (Claude çipi; o yoksa araştırma bağlantısı) ve şerit
    kaymıyor: 390'da 4 ikon (30 + 14 aralık) + Claude çipi sığıyor.
    Gerekçe ve önceki "KISA YOL ŞERİDİ" kararı yukarıda (25 Ekim). */
-@media (max-width:639px) {
-  .identityChip .entryStrip > :not(:first-child) { display:none; }
-  .identityChip .entryStrip { overflow:visible; }
-  .identityTools > .identityChip { justify-content:flex-end; }
-  .identityChip :global(.chip-strip) { width:auto; }
-}
 
 /* İÇ PAY TEK (29 Kasım 2026, sahibinin sözü: "hepsi aynı padding'le olmalı,
    tutarlı olmalılar"). Telefonda grafik paneli 14 piksel iç payla
@@ -1847,3 +1781,42 @@
 .chapter > :global(.chapter-heading) > p:empty,
 .fundamentalsChapter > :global(.chapter-heading) > p:not(:has(> span)) { display:none; }
 .chapterNav + .chapter.fundamentalsChapter { padding-top:0; }
+
+/* ==========================================================================
+   MOBİL TURU 3 (19 Aralık 2026) — karşılama ve Claude satırı
+   ========================================================================== */
+/* EYLEMLER 44 PİKSEL (brif: kompakt ikonlu butonlar, en az 44 px).
+   Telefonda kimliğin altındaki satır artık yalnız eylemlerin (Claude/araştırma
+   şeridi kahramandan çıktı, page.tsx): butonlar görünür olarak 44, aynı
+   gömülü ray (≥640'taki `--shadow-well` dili) telefonda da var; `::after`
+   büyütmesine gerek kalmadı. ≥640'ta ray başlığın sağında, buton 40. */
+@media (max-width: 639px) {
+  .companyOverview .identityTools { justify-content: flex-start; }
+  .companyOverview .identityTools .identityMeta { gap: 2px; padding: 2px; border-radius: 999px; background: var(--surface-sunken); box-shadow: var(--shadow-well); }
+  .companyOverview .identityMeta :is(button, a) { width: 44px; height: 44px; border-radius: 50%; background: transparent; color: var(--text-muted); }
+  .companyOverview .identityMeta :is(button, a)[aria-pressed="true"] { background: var(--primary-wash); color: var(--primary-ink); }
+  .companyOverview .identityMeta :is(button, a)::after { content: none; }
+  .companyOverview .identityMetaSkeleton { width: 188px; height: 48px; }
+}
+@media (min-width: 640px) {
+  .companyOverview .identityMeta :is(button, a) { width: 40px; height: 40px; }
+  .companyOverview .identityMeta :is(button, a)[data-labeled] { width: 40px; }
+  .companyOverview .identityMetaSkeleton { width: 172px; height: 46px; }
+}
+
+/* CLAUDE SATIRI: Bu Hisseye Sor + Şirket Analizi (gerekçe page.tsx →
+   "CLAUDE PANELİ ... DEĞİŞTİ (19 Aralık 2026)"). Tek kart gelirse (soru
+   yapılandırılmamış ya da analiz kartı yok) `auto-fit` boş izi kapatır,
+   kalan kart tam genişlik olur. */
+.claudeRow { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--page-section-gap, 16px); align-items: start; margin-top: var(--page-section-gap, 16px); }
+.claudeRow:empty { display: none; }
+@media (min-width: 1024px) {
+  /* Kolonlar üstteki derinlik ızgarasıyla aynı oranda (depth.module.css
+     → `.grid`: 1,08fr / 1fr): iki satırın orta oluğu aynı hatta. */
+  .claudeRow { grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); }
+  .claudeRow:has(> :nth-child(2)) { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); }
+}
+
+/* 52 HAFTA TEK CÜMLE (19 Aralık 2026; gerekçe Week52Band.tsx). */
+.bandLine { margin: 6px 0 0; color: var(--text-body); font-size: var(--text-small); line-height: 1.4; }
+

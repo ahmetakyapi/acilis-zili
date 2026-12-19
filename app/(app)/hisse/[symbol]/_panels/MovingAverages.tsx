@@ -6,7 +6,8 @@ import { getDisplayBars, getDisplayQuote } from "@/lib/providers";
 import { hareketliOrtalama } from "@/lib/utils";
 import { AveragesChart } from "./AveragesChart";
 import craft from "./craft.module.css";
-import depth from "./depth.module.css";
+import { averageRows, averagesSentence } from "@/components/stock/stock-lines";
+import { cn } from "@/lib/utils";
 
 /**
  * Hareketli ortalamalar — 50, 100 ve 200 günlük.
@@ -86,29 +87,10 @@ export async function MovingAverages({
      neresinde) + üç fark hapı, altında bir yıllık yol ve ortalamaların
      değeri çizginin ucunda (AveragesChart). 52 haftalık bant kapakta
      (Week52Band), burada tekrarlanmıyor. */
-  const rows = satirlar
-    .map(({ pencere, deger }) => ({
-      pencere,
-      /* Fark yalnızca İKİSİ de varken; ortalama yoksa kıyaslanacak bir şey yok. */
-      fark: deger !== null && price !== null && deger > 0 ? ((price - deger) / deger) * 100 : null,
-    }))
-    .filter((r): r is { pencere: (typeof pencereler)[number]; fark: number } => r.fark !== null);
-  const v = t.stockVisuals;
-  const days = (list: typeof rows) =>
-    list.map((r) => String(r.pencere)).join(v.maJoin);
-  const up = rows.filter((r) => r.fark >= 0);
-  const down = rows.filter((r) => r.fark < 0);
-  const reading =
-    rows.length === 3 && down.length === 0
-      ? v.maAboveAll
-      : rows.length === 3 && up.length === 0
-        ? v.maBelowAll
-        : [
-            up.length > 0 ? v.maAbove.replace("{list}", days(up)) : null,
-            down.length > 0 ? (up.length > 0 ? v.maBelow : v.maBelowLead).replace("{list}", days(down)) : null,
-          ]
-            .filter(Boolean)
-            .join(v.maSep) + ".";
+  /* Cümle ve taraf kararı saf fonksiyonda (19 Aralık 2026, testli:
+     components/stock/stock-lines.ts → `averageRows`, `averagesSentence`). */
+  const rows = averageRows(price, satirlar.map(({ pencere, deger }) => ({ window: pencere, value: deger })));
+  const reading = averagesSentence(rows, t.stockVisuals);
   return (
     /* ÜST DOLGU YOK. Başlığın kendi `py-4` alt dolgusu (16px) buradaki
        `py-3` (12) ve satırın `py-2` (8) ile üst üste biniyordu: başlık
@@ -119,14 +101,22 @@ export async function MovingAverages({
     <div className={styles.averagesBody}>
       {/* OKUMA: tek cümle + üç fark hapı (29 Kasım 2026; gerekçe yukarıda).
           Hap `ChangePill`: yön rengi ve oku sitenin her yerindeki dil. */}
+      {/* SATIR SATIR YER VE UZAKLIK (19 Aralık 2026, mobil turu 3; brif:
+          "fiyatın her ortalamaya göre üstünde ya da altında olması ve
+          uzaklığı"). Haplar yan yana akıyordu ve "▼ %0,02"nin neye göre
+          olduğu yazmıyordu; artık her ortalama bir satır: ad · taraf · uzaklık
+          hapı, sütunlar hizalı. Değer çizginin ucunda (AveragesChart). */}
       {rows.length > 0 && (
         <div className={craft.maReading}>
-          <p>{reading}</p>
-          <ul>
+          {reading && <p>{reading}</p>}
+          <ul className={craft.maRows}>
             {rows.map((r) => (
-              <li key={r.pencere}>
-                <span>{t.stock.movingAverageShort.replace("{n}", String(r.pencere))}</span>
-                <ChangePill changePct={r.fark} locale={locale} size="sm" />
+              <li key={r.window}>
+                <span>{t.stockHero.maDays.replace("{n}", String(r.window))}</span>
+                <span className={cn(craft.maSide)} data-side={r.side}>
+                  {r.side === "above" ? t.stockHero.maAbove : t.stockHero.maBelow}
+                </span>
+                <ChangePill changePct={r.distance} locale={locale} size="sm" />
               </li>
             ))}
           </ul>
@@ -137,13 +127,9 @@ export async function MovingAverages({
           AveragesChart.tsx). Fon dalında kart tek başına; orada da aynı
           çizim, doğal tabanında. Ortalamaların değerleri çizginin ucunda. */}
       <AveragesChart bars={barsResult.data} price={price} locale={locale} t={t} />
-      {/* Açıklama paragrafı katlamada (Temel Göstergeler ve Analist eğilimi
-          panelleriyle aynı kalıp): her açılışta okunması gereken bir cümle
-          değil, bir kez öğrenilen okuma kuralı. */}
-      <details className={depth.how}>
-        <summary>{t.stockDepth.howRead}</summary>
-        <p>{t.stock.movingAveragesNote}</p>
-      </details>
+      {/* "NASIL OKUNUR" KALKTI (19 Aralık 2026, mobil turu 3; ORTAK kural:
+          görsel kendini anlatır, okuma kutusu yok). Satırlar taraf ve
+          uzaklığı adıyla söylüyor. */}
     </div>
   );
 }

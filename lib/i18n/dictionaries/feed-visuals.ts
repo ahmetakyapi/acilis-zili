@@ -51,7 +51,6 @@ export const feedVisualsTr = {
       (`atlasSummary`: plan − bölgede − yakın − stop altı). Şeridin boş
       kalan kulvarı artık adıyla okunuyor. */
   technicalCover: {
-    proximityAway: "Bölgeden Uzak",
   },
   inbox: {
     today: "Bugün",
@@ -94,7 +93,6 @@ export const feedVisualsEn: typeof feedVisualsTr = {
     symbolsLabel: "Stocks mentioned in the post",
   },
   technicalCover: {
-    proximityAway: "Away From Zone",
   },
   inbox: {
     today: "Today",

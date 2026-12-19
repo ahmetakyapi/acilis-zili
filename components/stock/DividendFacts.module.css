@@ -1,0 +1,13 @@
+/* TEMETTÜNÜN ÜÇ SAYISI (19 Aralık 2026, mobil turu 3; gerekçe DividendPanel.tsx
+   → "ÜÇ SAYI ÖNCE"). Üç eşit kutu, sayılar aynı hatta; telefonda da üç sütun
+   (360'ta kutu ~96 piksel: "~%2,4", "0,26 $", "12 Mar" sığıyor). */
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 0; padding: 2px 16px 14px; }
+@media (min-width: 640px) { .facts { padding-inline: 20px; } }
+.facts > div { display: flex; min-width: 0; flex-direction: column; gap: 2px; padding-inline: 12px; }
+.facts > div:first-child { padding-left: 0; }
+.facts > div + div { border-left: 1px solid var(--line-soft); }
+.facts dt { color: var(--text-muted); font-size: var(--text-small); font-weight: 500; }
+.facts dd { margin: 0; color: var(--text-strong); font-size: var(--text-lead); font-weight: 600; line-height: 1.25; }
+.facts dd.sub { color: var(--text-muted); font-size: var(--text-small); font-weight: 400; line-height: 1.35; }
+.facts .none { color: var(--text-muted); font-size: var(--text-base); font-weight: 400; }
+@media (max-width: 379px) { .facts > div { padding-inline: 8px; } .facts dd { font-size: var(--text-base); } }

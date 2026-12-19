@@ -1,4 +1,4 @@
-import { Article, CaretDown, Scales } from "@phosphor-icons/react/dist/ssr";
+import { Article, Scales } from "@phosphor-icons/react/dist/ssr";
 import { Panel } from "@/components/ui/primitives";
 import { ChapterHeading } from "@/components/ui/ChapterHeading";
 import { RichText } from "@/components/earnings/RichText";
@@ -9,12 +9,14 @@ import type { Dictionary } from "@/lib/i18n";
 import type { EarningsAnalysisRow } from "@/lib/schema";
 import { cn } from "@/lib/utils";
 import { PanelHead } from "./PanelHead";
-import visuals from "./ReportVisuals.module.css";
+import { SentenceFold } from "./SentenceFold";
 
-/** Bu uzunluğun altındaki bölüm gövdesi katlanmaz: dört satıra zaten sığar. */
-/* 520 (28 Kasım, inceleme): 1440'ta bölüm sütunu satırda ~120 harf; 4 satırlık
-   kesik ~480 harfe kadar metnin tamamını gösteriyor, 360'ta anahtar boşa çıkıyordu. */
-const FOLD_MIN_CHARS = 520;
+/* Görünür kısmın karakter bütçesi (19 Aralık 2026, Mobil Tur 3): tam
+   cümlelerle doldurulur, bütçenin 1,35 katına kadar olan gövde hiç katlanmaz
+   (`foldAtSentence`). Bölüm 240: 390'da 4-6 satır, eski dört satırlık kesiğe
+   yakın; özetin destek paragrafı 200 (girişin altında ikinci blok). */
+const SECTION_BUDGET = 240;
+const SUMMARY_REST_BUDGET = 200;
 
 /** Okuma bölümü — özet ve detaylı değerlendirme; sayfa dosyasından taşındı. */
 export function ReportReading({
@@ -79,39 +81,26 @@ export function ReportReading({
                 </p>
               )}
               {/* TELEFONDA DESTEK KATLI (28 Kasım, Tur 3): giriş kendi
-                  başına özetin cevabı; altındaki iki destek paragrafı 390'da
-                  ~800 piksel. Telefonda ilk satırları görünür, gerisi aynı
-                  anahtarla açılır; 640 ve üstünde hiç katlanmaz (geniş
-                  ekranda destek girişin yanında, sayfayı uzatmıyor). */}
-              {/* KISA DESTEK KATLANMAZ (28 Kasım, inceleme): maske ve
-                  anahtar her destekte açılıyordu; iki satırlık paragrafın son
-                  satırı soluyor, "Devamını Oku" hiçbir şey açmıyordu. Eşik
-                  bölümlerdekiyle aynı ölçü (`FOLD_MIN_CHARS`). */}
-              {row.summary.length > 1 && row.summary.slice(1).join(" ").length <= FOLD_MIN_CHARS && (
-                <div className={styles.summaryRest}>
-                  {row.summary.slice(1).map((paragraph, index) => (
-                    <p key={index} className="[text-wrap:pretty]">
-                      <RichText text={paragraph} linker={linker} />
-                    </p>
-                  ))}
-                </div>
-              )}
-              {row.summary.length > 1 && row.summary.slice(1).join(" ").length > FOLD_MIN_CHARS && (
-                <div className={visuals.restFold}>
-                  <input type="checkbox" id="report-summary-more" className={cn("sr-only", visuals.sectionFoldInput)} />
-                  <div className={cn(styles.summaryRest, visuals.restFoldBody)}>
-                    {row.summary.slice(1).map((paragraph, index) => (
-                      <p key={index} className="[text-wrap:pretty]">
-                        <RichText text={paragraph} linker={linker} />
-                      </p>
-                    ))}
-                  </div>
-                  <label htmlFor="report-summary-more" className={cn(visuals.sectionFoldButton, visuals.restFoldButton)}>
-                    <span className={visuals.sectionFoldMore}>{t.analysis.readMore}</span>
-                    <span className={visuals.sectionFoldLess}>{t.analysis.readLess}</span>
-                    <CaretDown size={14} weight="bold" aria-hidden className={visuals.sectionFoldIcon} />
-                  </label>
-                </div>
+                  başına özetin cevabı; altındaki destek paragrafları 390'da
+                  ~800 piksel. 640 ve üstünde hiç katlanmaz (geniş ekranda
+                  destek girişin yanında, sayfayı uzatmıyor).
+                  CÜMLEDEN KATLANIR (19 Aralık 2026, Mobil Tur 3): eskiden
+                  yükseklik sınırı + solan maskeydi ve son görünen satır
+                  cümlenin ortasında soluyordu ("…sayfanın gerçek yoğunluğunu
+                  taklit"). Artık ilk tam cümleler görünür, kalanı anahtarla;
+                  kısa destek katlanmaz (`SentenceFold`). */}
+              {row.summary.length > 1 && (
+                <SentenceFold
+                  id="report-summary-more"
+                  paragraphs={row.summary.slice(1)}
+                  budget={SUMMARY_REST_BUDGET}
+                  phoneOnly
+                  render={(text) => <RichText text={text} linker={linker} />}
+                  moreLabel={t.analysis.readMore}
+                  lessLabel={t.analysis.readLess}
+                  className={styles.summaryRest}
+                  paragraphClassName="[text-wrap:pretty]"
+                />
               )}
             </div>
           </Panel>
@@ -174,34 +163,22 @@ export function ReportReading({
                     </h3>
                     {/* KATLI GÖVDE (28 Kasım, Tur 3; sahibinin sözü: "bazı
                         ekranlarda çok bilgi yoğunluğu var, kullanımı
-                        zorlaştırıyor"). Beş bölüm telefonda ~4.000, 1440'ta
-                        ~1.300 piksel düz metindi; başlıklar ve ilk dört satır
-                        artık görünür, gerisi bölümün kendi anahtarıyla açılır.
-                        Metin sunucuda TAM basılı (arama motoru ve ekran
-                        okuyucu bütününü okur); JS'siz onay kutusu
-                        (`FoldToggle` gerekçesi), açılış bastığın yerde
-                        (`ExpandInPlace`, label[for]). Kısa bölüm katlanmaz. */}
-                    {section.body.length > FOLD_MIN_CHARS ? (
-                      <div className={visuals.sectionFold}>
-                        <input
-                          type="checkbox"
-                          id={`report-section-${index + 1}-more`}
-                          className={cn("sr-only", visuals.sectionFoldInput)}
-                        />
-                        <p className={cn(visuals.sectionFoldBody, "text-base leading-[22px] text-body [text-wrap:pretty]")}>
-                          <RichText text={section.body} linker={linker} />
-                        </p>
-                        <label htmlFor={`report-section-${index + 1}-more`} className={visuals.sectionFoldButton}>
-                          <span className={visuals.sectionFoldMore}>{t.analysis.readMore}</span>
-                          <span className={visuals.sectionFoldLess}>{t.analysis.readLess}</span>
-                          <CaretDown size={14} weight="bold" aria-hidden className={visuals.sectionFoldIcon} />
-                        </label>
-                      </div>
-                    ) : (
-                      <p className="text-base leading-[22px] text-body [text-wrap:pretty]">
-                        <RichText text={section.body} linker={linker} />
-                      </p>
-                    )}
+                        zorlaştırıyor"). Başlık ve ilk cümleler görünür, gerisi
+                        bölümün kendi anahtarıyla açılır. Metin sunucuda TAM
+                        basılı; JS'siz onay kutusu, açılış bastığın yerde.
+                        CÜMLE SINIRINDA (19 Aralık 2026, Mobil Tur 3): dört
+                        satırlık `line-clamp` metni "…%1,6…" gibi bir sayının
+                        arkasında kesiyordu; görünen kısım artık tam cümleler
+                        (`SentenceFold`, bütçe `SECTION_BUDGET`). */}
+                    <SentenceFold
+                      id={`report-section-${index + 1}-more`}
+                      paragraphs={[section.body]}
+                      budget={SECTION_BUDGET}
+                      render={(text) => <RichText text={text} linker={linker} />}
+                      moreLabel={t.analysis.readMore}
+                      lessLabel={t.analysis.readLess}
+                      paragraphClassName="text-base leading-[22px] text-body [text-wrap:pretty]"
+                    />
                   </section>
                 ))}
               </div>

@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
-import { ArrowRight, ArrowUpRight, NotePencil, Sparkle } from "@phosphor-icons/react";
+import { ArrowUpRight, NotePencil, Sparkle } from "@phosphor-icons/react";
 import { AdvisorAnswer } from "@/components/ai/chat/AdvisorAnswer";
 import { AnswerText } from "@/components/ai/chat/AnswerText";
 import { ChatComposer, ChatNotice, ChatThread, FollowUps, SuggestionChips, type ChatMessage } from "@/components/ai/chat/Chat";
@@ -152,6 +152,7 @@ export function AskStock({
   limit,
   suggestions,
   owner = false,
+  intro,
 }: {
   symbol: string;
   /** Karşılamadaki kısa şirket adı ("Micron Technology"); yoksa sembol. */
@@ -164,6 +165,8 @@ export function AskStock({
   suggestions: Suggestion[];
   /** Site sahibinin oturumu: danışman yolu (sunucu da `getAdmin` ile karar verir; bu yalnız metin ve bağlam uzunluğu). */
   owner?: boolean;
+  /** Sakin giriş cümlesi (19 Aralık 2026, `stockHero.askIntro`); yoksa eski karşılama metni. */
+  intro?: string;
 }) {
   const titleId = useId();
   const searchParams = useSearchParams();
@@ -332,14 +335,16 @@ export function AskStock({
       window.removeEventListener("resize", schedule);
     };
   }, [chatting, signedIn, starters.length]);
-  const kickers = starters.map((item) => labels.topics[item.topic]);
+  /* SAKİN GİRİŞ (19 Aralık 2026, mobil turu 3; brif: "sakin giriş; hazır
+     soru hapları"). Karşılama 40 piksellik pirinç ikon karosu + 17 puntoluk
+     iki satır başlık + üç satırlık açıklamaydı; altında kategori künyeli,
+     oklu soru kartları. Şimdi tek kısa başlık + tek cümle, sorular sitenin
+     sohbet hapları (`chat.suggestion`): okur önce soruları görür. Giriş
+     gerektiği bilgisi butonun kendisinde ("Giriş Yap ve Sor"). */
   const welcome = (
-    <div className={styles.welcome}>
-      <span className={styles.welcomeMark} aria-hidden>
-        <Sparkle size={18} weight="duotone" />
-      </span>
+    <div className={styles.welcomeCalm}>
       <p className={styles.welcomeTitle}>{labels.welcomeTitle.replace("{name}", name)}</p>
-      <p className={styles.welcomeText}>{signedIn ? (owner ? labels.ownerWelcome : labels.welcome) : labels.signedOut}</p>
+      <p className={styles.welcomeText}>{owner && signedIn ? labels.ownerWelcome : intro ?? (signedIn ? labels.welcome : labels.signedOut)}</p>
     </div>
   );
 
@@ -368,18 +373,12 @@ export function AskStock({
                 kartı (Chat.module.css → `.card`), bileşen düğme bastığı için
                 sınıfıyla. */}
             {starters.length > 0 && (
-              <ul className={cn(chat.cards, styles.starters)} aria-label={labels.startersLabel}>
-                {starters.map((item, index) => (
+              <ul className={cn(chat.suggestions, styles.pills)} aria-label={labels.startersLabel}>
+                {starters.map((item) => (
                   <li key={item.text}>
-                    <Link href={signInHref(symbol, item.text)} className={chat.card} rel="nofollow">
-                      <span className={chat.cardIcon} aria-hidden>
-                        <Sparkle size={14} weight="fill" />
-                      </span>
-                      <span className={chat.cardText}>
-                        <span className={chat.cardKicker}>{kickers[index]}</span>
-                        <span className={chat.cardQuestion}>{item.text}</span>
-                      </span>
-                      <ArrowRight size={15} weight="bold" className={chat.cardArrow} aria-hidden />
+                    <Link href={signInHref(symbol, item.text)} className={chat.suggestion} rel="nofollow">
+                      <Sparkle size={13} weight="fill" aria-hidden />
+                      {item.text}
                     </Link>
                   </li>
                 ))}
@@ -421,11 +420,9 @@ export function AskStock({
               {welcome}
               <SuggestionChips
                 items={starters.map((item) => item.text)}
-                kickers={kickers}
-                variant="card"
                 label={labels.startersLabel}
                 disabled={outOfQuota}
-                className={styles.starters}
+                className={styles.pills}
                 onPick={(text) => void ask(text, starters.find((item) => item.text === text)?.topic ?? null)}
               />
             </div>
