@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import { DividendPanel } from "@/components/stock/DividendPanel";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { notFound } from "next/navigation";
+import { getCompanyProfile, getDisplayQuote } from "@/lib/providers";
+import { isMissingSymbol } from "@/lib/missing-symbol";
 import { SymbolAnalyses } from "@/components/earnings/SymbolAnalyses";
 import { analysisHref } from "@/lib/analysis";
 import { withLocale } from "@/lib/i18n/routing";
@@ -354,6 +356,19 @@ export default async function StockPage(
     allowed.then((ok) => (ok ? getStockInvestors(symbol) : null)),
   ]);
   if (!companyAllowed) return throttled;
+  /* OLMAYAN HİSSE GERÇEK 404 (19 Aralık 2026). Biçimi geçerli ama hiçbir
+     kaynakta karşılığı olmayan sembol (THYAO gibi ABD dışı ya da uydurma)
+     boş bir şirket sayfası açıyordu: başlıkta sembol, grafik "veri yok",
+     paneller iskelet. Yalnız TANINMAYAN sembolde sorulur (tanınan sembol
+     tablodan geliyor, ek istek yok) ve karar ancak İKİ kaynak da "yok"
+     dediğinde verilir: profil `not-found`, fiyat `not-found` ya da `empty` (fiyatı 0 dönen yedek kaynak). Kota, ağ ya
+     da önbellek hatası 404'e çevrilmez; gerekçe not-found.tsx'te (geçerli
+     hisse kotalı bir günde dizinden düşmesin). İki çağrı da istek içinde
+     önbellekli; aşağıdaki paneller aynı yanıtı okuyor. */
+  if (!(await isKnownSymbol(symbol))) {
+    const [profile, quote] = await Promise.all([getCompanyProfile(symbol), getDisplayQuote(symbol, status)]);
+    if (isMissingSymbol(profile, quote)) notFound();
+  }
   const expectedMoveDue =
     nextReport !== null && daysBetweenEt(status.etDate, nextReport.date) <= EXPECTED_MOVE_HORIZON_DAYS;
   const companyName = names[symbol]?.name ?? symbol;

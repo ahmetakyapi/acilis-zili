@@ -171,8 +171,8 @@ function finnhub(path, q) {
   if (sym === "ANT" && path === "/stock/insider-sentiment") return { data: [{ symbol: sym, year: 2026, month: 11, change: -6_075_300, mspr: -94 }], symbol: sym };
   if (sym === "ANT" && path === "/stock/recommendation") return [];
   switch (path) {
-    case "/stock/profile2": { const cap = capOf(sym); return { name: NAMES[sym] ?? MEMBERS.get(sym)?.name ?? `${sym} Holdings Incorporated`, ticker: sym, exchange: "NASDAQ NMS - GLOBAL MARKET", finnhubIndustry: sym === "ZETA" ? "Software" : sym === "ANT" ? "Technology" : "Semiconductors", logo: "", country: "US", currency: "USD", marketCapitalization: cap === null ? 0 : cap / 1e6, shareOutstanding: cap === null ? 0 : cap / 1e6 / px(sym)[0], ipo: sym === "ZETA" ? "2021-06-10" : sym === "ANT" ? "2026-11-18" : "1999-01-22", weburl: sym === "ZETA" ? "https://zetaglobal.com/" : sym === "ANT" ? "https://www.anthropic.com/" : "https://www.nvidia.com/" }; }
-    case "/quote": { const [p, pc] = px(sym); return { c: p, d: p - pc, dp: ((p - pc) / pc) * 100, h: p * 1.01, l: p * 0.99, o: pc, pc, t: Math.floor(durum().tradeAt.getTime() / 1000) }; }
+    case "/stock/profile2": { if (sym.startsWith("YOKX")) return {}; const cap = capOf(sym); return { name: NAMES[sym] ?? MEMBERS.get(sym)?.name ?? `${sym} Holdings Incorporated`, ticker: sym, exchange: "NASDAQ NMS - GLOBAL MARKET", finnhubIndustry: sym === "ZETA" ? "Software" : sym === "ANT" ? "Technology" : "Semiconductors", logo: "", country: "US", currency: "USD", marketCapitalization: cap === null ? 0 : cap / 1e6, shareOutstanding: cap === null ? 0 : cap / 1e6 / px(sym)[0], ipo: sym === "ZETA" ? "2021-06-10" : sym === "ANT" ? "2026-11-18" : "1999-01-22", weburl: sym === "ZETA" ? "https://zetaglobal.com/" : sym === "ANT" ? "https://www.anthropic.com/" : "https://www.nvidia.com/" }; }
+    case "/quote": { if (sym.startsWith("YOKX")) return { c: 0, d: null, dp: null, h: 0, l: 0, o: 0, pc: 0, t: 0 }; const [p, pc] = px(sym); return { c: p, d: p - pc, dp: ((p - pc) / pc) * 100, h: p * 1.01, l: p * 0.99, o: pc, pc, t: Math.floor(durum().tradeAt.getTime() / 1000) }; }
     case "/stock/metric": return { metric: metric(sym), series: { annual: {}, quarterly: {} } };
     case "/stock/recommendation": return sym === "ZETA" ? [] : [0, 1, 2, 3].map((i) => ({ symbol: sym, period: new Date(Date.UTC(Number(day(0).slice(0, 4)), Number(day(0).slice(5, 7)) - 1 - i, 1)).toISOString().slice(0, 10), strongBuy: 25 - (i > 1 ? 1 : 0), buy: 41 - (i > 1 ? 1 : 0), hold: i > 1 ? 4 : 2, sell: 1, strongSell: 0 }));
     case "/stock/earnings": return q4(SURPRISES[sym] ?? SURPRISE_DEFAULT, sym);
@@ -199,7 +199,8 @@ function finnhub(path, q) {
 }
 function alpaca(u) {
   const q = u.searchParams; const p = u.pathname;
-  const syms = (q.get("symbols") || q.get("symbol") || "").split(",").filter(Boolean);
+  /* "YOKX" ile başlayan sembol hiçbir kaynakta yok: olmayan hisse sayfasının 404 yolunu sınar (19 Aralık 2026). */
+  const syms = (q.get("symbols") || q.get("symbol") || "").split(",").filter((s) => s && !s.startsWith("YOKX"));
   if (p.includes("/corporate-actions")) {
     const mk = (d, rate) => ({ id: d, symbol: "NVDA", ex_date: d, record_date: d, payable_date: d, rate, special: false, foreign: false });
     const divs = [mk("2026-09-10", 0.25), mk("2026-06-04", 0.25), mk("2026-03-11", 0.01), mk("2025-12-04", 0.01), mk("2025-09-11", 0.01), mk("2025-06-11", 0.01), mk("2025-03-12", 0.01), mk("2024-12-05", 0.01), mk("2024-09-12", 0.01), mk("2024-06-11", 0.01), mk("2024-03-05", 0.04), mk("2023-12-05", 0.04), mk("2023-09-06", 0.04), mk("2023-06-07", 0.04), mk("2023-03-07", 0.04)];
