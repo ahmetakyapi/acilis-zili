@@ -43,21 +43,33 @@
    küçültmeden sütun sayısı azalır. Fiyat ölçeği sayfa değişince korunur. */
 .choices { display:grid; grid-auto-flow:column; grid-auto-columns:calc(100% / var(--visible,5)); margin:0; padding:0; list-style:none; }
 .choices > li { min-width:0; scroll-snap-align:start; }
+/* 19 Aralık 2026 (mobil tur; sahibinin sözü: "bazı kelimeler kesiliyor
+   gibi… karmaşık olmasın"). Önce 390'da karo "AAPL Apple 4,94 T $ #1"
+   tek yığındı: sıra numarası (`#1`) tutarın sağına, aynı hatta asılıydı
+   ve ad tek satırda kesiliyordu ("Stanley Black & Dec…", "ON
+   Semiconduct…"; sahte veride 2 karo). Şimdi okuma sırası üç kat:
+   kimlik (logo + sembol + ad, ad gerekirse iki satıra sarar) → tutar
+   (karonun tek büyük sayısı, 600) → pay çubuğu; sıra numarası sembolün
+   hizasında, sağ üst köşede sessiz künye. Ad satırı iki satırlık yer
+   ayırır (34 piksel): adı tek ve iki satır olan komşu karolarda tutar
+   aynı hatta durur (önce `1fr` boşluk denendi; şerit tek ızgara satırı
+   olduğu için ekran dışındaki üç satırlık bir ad görünen karoların
+   hepsine boşluk açıyordu). */
 .company {
- display:grid; position:relative; min-width:0; align-items:center; border-radius:12px;
- grid-template-columns:38px minmax(0,1fr); gap:2px 8px; padding:9px clamp(7px,1.3cqi,12px);
+ display:grid; position:relative; min-width:0; height:100%; align-items:center; border-radius:12px;
+ grid-template-columns:38px minmax(0,1fr); grid-template-rows:auto minmax(34px,auto) auto auto; align-content:start; gap:2px 8px; padding:9px clamp(7px,1.3cqi,12px);
  grid-template-areas:"logo symbol" "logo name" "cap cap" "share share";
  container:leader / inline-size;
  color:var(--text-strong); -webkit-tap-highlight-color:transparent;
 }
 .choices > li + li { border-left:1px solid var(--line-soft); }
-.rank { position:absolute; right:10px; bottom:21px; font-size:13px; line-height:20px; font-weight:600; color:var(--text-muted); }
+.rank { position:absolute; top:9px; right:clamp(7px,1.3cqi,12px); font-size:13px; line-height:20px; font-weight:500; color:var(--text-muted); }
 .rank::before { content:"#"; }
-.logo { grid-area:logo; display:flex; }
+.logo { grid-area:logo; display:flex; align-self:start; margin-top:2px; }
 .logo > span { width:38px; height:38px; flex:none; }
-.symbol { grid-area:symbol; font-size:16px; font-weight:700; line-height:20px; }
-.name { grid-area:name; font-size:13px; line-height:18px; color:var(--text-body); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.cap { grid-area:cap; white-space:nowrap; margin-top:7px; line-height:24px; font-size:clamp(17px,12cqi,20px); font-weight:650; letter-spacing:-.03em; }
+.symbol { grid-area:symbol; align-self:end; padding-right:28px; font-size:16px; font-weight:700; line-height:20px; }
+.name { grid-area:name; align-self:start; font-size:13px; line-height:17px; color:var(--text-body); text-wrap:pretty; overflow-wrap:break-word; }
+.cap { grid-area:cap; white-space:nowrap; margin-top:8px; line-height:24px; font-size:clamp(17px,12cqi,20px); font-weight:600; letter-spacing:-.02em; color:var(--text-strong); }
 .share { grid-area:share; margin-top:5px; height:5px; border-radius:999px; background:var(--line-soft); }
 .share > i { display:block; height:100%; background:var(--bar-soft); border-radius:inherit; transform-origin:left; }
 .company[data-first] .share > i, .company:is(:focus-visible,:hover) .share > i { background:var(--primary); }
@@ -67,7 +79,6 @@
 /* Tutar ile 10. sıranın iki haneli etiketi birbirini örtmesin. */
 @container leader (max-width:128px) {
  .cap { font-size:16px; }
- .rank { right:7px; }
 }
 @container cover (max-width:265px) {
  .company { grid-template-columns:32px minmax(0,1fr); gap:2px 5px; padding-inline:5px; }

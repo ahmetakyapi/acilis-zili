@@ -202,3 +202,10 @@
    yok; bant 945, satırlar 1296), panel 517 piksel; NVDA/HD/RKLB iki
    sütunlu düzen değişmedi (15 / 15 / 10). Tepkisiz satırda "–" (HD 1Ç,
    4Ç), künyede tepki cümlesi yalnız tepki sütunu varken. */
+
+/* AĞIRLIK DİSİPLİNİ (19 Aralık 2026, mobil tur; gerekçe
+   `CompanyEarnings.module.css` sonu). Defter satırında üç kalın öğe vardı
+   (dönem 700, gerçekleşen 700, sürpriz 700) ve dört satır art arda kalın
+   küme oluyordu. Dönem ve gerçekleşen 600, sürpriz ve tepki 600; halka
+   sayısı 600 (sayfanın tek 700'ü üstteki "Kalan Gün"). */
+.fact dd, .moveTitle, .moveLabel b, .periodName, .actual, .surprise, .reactionValue, .scoreLabel, .ringValue { font-weight:600; }

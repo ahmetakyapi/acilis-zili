@@ -303,11 +303,11 @@ export function AnalysisTable({
           <div role="group" aria-label={labels.viewLabel} className={cardStyles.toggle}>
             <button type="button" aria-pressed={view === "cards"} onClick={() => setView("cards")}>
               <SquaresFour size={15} weight="duotone" aria-hidden />
-              {labels.viewCards}
+              <span className={cardStyles.toggleText}>{labels.viewCards}</span>
             </button>
             <button type="button" aria-pressed={view === "rows"} onClick={() => setView("rows")}>
               <Rows size={15} weight="duotone" aria-hidden />
-              {labels.viewRows}
+              <span className={cardStyles.toggleText}>{labels.viewRows}</span>
             </button>
           </div>
         </div>

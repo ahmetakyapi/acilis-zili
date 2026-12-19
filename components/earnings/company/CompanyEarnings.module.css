@@ -423,3 +423,34 @@
    genişlik (önce sol sütun 720, sağ 743 ve cümle boşlukta). 1100–1279
    (eski düzen): WMT çizgi dibi 715 = sağ sütun dibi 715. 390 ve 360: taşma
    0, < 12 metin 0, < 44 hedef 0, kutudan taşan 0 (olc.mjs). */
+
+/* ==========================================================================
+   AĞIRLIK DİSİPLİNİ VE MOBİL TUR (19 Aralık 2026; sahibinin sözü:
+   "fontları, bazı kalın detayları iyileştirelim; gerçekten göz yoran…").
+   ÖNCE (390, NVDA, sahte veri): sayfada 26 öğe 700 ağırlıkta; künye
+   şeridinde sembol mono fontta ("NVDA" geniş aralıklı; sahibinin 1 Aralık
+   kararı: sembol ana fontta 700), değerler 13,5/700; iki dev sayı yan yana
+   (yaprak günü 60/700 + "3 Gün" 64/700); "Hisse Sayfası" 12 piksel; tarih
+   yoksa 390'da yaprak + metin yan yana ve metin 170 piksellik sütunda altı
+   satır.
+   SONRA: tek kahraman sayı ("3 Gün", 700); yaprak günü, beklenti ve karne
+   değerleri, künye değerleri 600; sembol ana fontta 17/700; tarih yoksa
+   telefonda yaprak düşer, metin tam genişlik; en küçük metin 13.
+   ========================================================================== */
+.identitySymbol { font-family:inherit; font-size:17px; letter-spacing:-.01em; }
+.identityFacts dd { font-weight:600; }
+.stockLink { font-size:var(--text-small); }
+.leafDay { font-weight:600; }
+.leafBand { font-weight:600; }
+.expectValue, .karneValue { font-weight:600; }
+.karneValue > span { font-weight:500; }
+.expectChange b, .reactionNote b, .heroNext b, .noneLast b { font-weight:600; }
+.thresholdSide { font-size:var(--text-small); font-weight:600; }
+/* 12,5 → 13 (metin tabanı): yaprağın gün adı ve döngü şeridinin uçları. */
+.leafWeekday, .cycleEnds { font-size:var(--text-small); }
+.storyTitle, .guideLabel, .guideTitle, .guideCta, .outcomePill { font-weight:600; }
+@media (max-width:639px) {
+  .identityFacts dd { font-size:15px; }
+  .none .leaf { display:none; }
+  .none { gap:0; }
+}

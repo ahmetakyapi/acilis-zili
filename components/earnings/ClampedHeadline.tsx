@@ -84,7 +84,7 @@ export function ClampedHeadline({
           type="button"
           aria-expanded={expanded}
           aria-controls={id}
-          className={cn(styles.headlineToggle, "text-small font-bold text-primary-ink")}
+          className={cn(styles.headlineToggle, "text-small font-semibold text-primary-ink")}
           onClick={() => {
             from.current = ref.current?.getBoundingClientRect().height ?? null;
             setExpanded((value) => !value);

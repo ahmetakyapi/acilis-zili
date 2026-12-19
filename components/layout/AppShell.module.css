@@ -96,6 +96,16 @@
 }
 .masthead :global(.masthead-theme):focus-visible { outline:2px solid var(--line-focus); }
 .masthead :global(.masthead-search) { border-radius:13px; background:var(--surface-sunken); border-color:var(--line-soft); }
+/* YALNIZ İKON OLDUĞUNDA HESAPLA EŞ (19 Aralık 2026, mobil tur — kabuk).
+   1280 altında arama bir alan değil, tek büyüteçli bir düğme; ama alanın
+   gömük karesi (13 yarıçap, `--surface-sunken`) olarak kalıyordu ve
+   yanındaki yuvarlak hesap düğmesiyle 390'da iki ayrı biçim yan yana
+   duruyordu: sağ üst köşede bir kare, bir daire. 23 Eylül kararı ("eşleşen
+   bir çift", globals.css → "ARAMA VE HESAP") ikisini aynı yüzeyde ve tam
+   yuvarlak istiyor; alan hâli (≥ 1280) gömük kalıyor. */
+@media (max-width:1279.98px) {
+  .masthead :global(.masthead-search) { border-radius:999px; background:var(--premium-surface); border-color:var(--line); }
+}
 .masthead :global(.masthead-search) :global(.masthead-kbd) { border-radius:6px; background:var(--overlay-surface); }
 @media (min-width:420px) and (max-width:1023px), (min-width:1440px) {
   .masthead :global(.masthead-theme) { display:inline-grid; }

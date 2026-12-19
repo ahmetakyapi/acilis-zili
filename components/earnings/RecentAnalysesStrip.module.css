@@ -168,3 +168,8 @@
   .chip::before { animation: verdict-in .36s var(--ease-brand) backwards; animation-delay: calc(var(--i, 0) * 30ms); transform-origin: left; }
 }
 @keyframes verdict-in { from { scale: 0 1; } }
+
+/* Ağırlık disiplini (19 Aralık 2026, mobil tur): tepki değeri 800/700 →
+   600 (sayfada 800 tek bu öğeydi). Başlık panel h2 ölçüsünde kalır
+   (`PanelHeader` 17/700, ortak; değişirse orada). */
+.reactionHead b { font-weight: 600; }

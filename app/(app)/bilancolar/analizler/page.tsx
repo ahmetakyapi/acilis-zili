@@ -565,19 +565,19 @@ export default async function AnalysesPage(
                       href={sortHref("tarih")}
                       active={sort === "tarih"}
                     >
-                      {t.analysis.sortDate}
+                      <span className="max-sm:hidden">{t.analysis.sortDate}</span><span className="sm:hidden">{t.analysis.sortDateShort}</span>
                     </SegmentItem>
                     <SegmentItem
                       href={sortHref("skor")}
                       active={sort === "skor"}
                     >
-                      {t.analysis.sortScore}
+                      <span className="max-sm:hidden">{t.analysis.sortScore}</span><span className="sm:hidden">{t.analysis.sortScoreShort}</span>
                     </SegmentItem>
                     <SegmentItem
                       href={sortHref("tepki")}
                       active={sort === "tepki"}
                     >
-                      {t.analysis.sortReaction}
+                      <span className="max-sm:hidden">{t.analysis.sortReaction}</span><span className="sm:hidden">{t.analysis.sortReactionShort}</span>
                     </SegmentItem>
                   </Segment>
                 }

@@ -87,6 +87,10 @@ export const calendarVisualsTr = {
     resultLabel: "Açıklayanlardan {beat} şirket beklentiyi aştı, {miss} şirket aşamadı.",
     legendDay: "Günün Bilanço Sayısı",
     legendResult: "Açıklananlar: Aşan ve Aşamayan",
+    /* Mobil tur (19 Aralık 2026): telefonda seçili günün altındaki tam
+       liste bağlantısı ve gün seçicide tatilin kısa adı ("–" yerine). */
+    dayAll: "Günün Tam Listesi",
+    closedShort: "Tatil",
   },
   /* Seans şeridi (10 Kasım, görsel kalite turu): bilanço kartında günün üç
      penceresi ve iki zil — `components/earnings/SessionLane.tsx`. */
@@ -247,6 +251,8 @@ export const calendarVisualsEn: typeof calendarVisualsTr = {
     resultLabel: "Of the companies that reported, {beat} beat estimates and {miss} missed.",
     legendDay: "Reports per Day",
     legendResult: "Reported: Beat and Missed",
+    dayAll: "Full List for the Day",
+    closedShort: "Holiday",
   },
   sessionLane: {
     open: "Open",

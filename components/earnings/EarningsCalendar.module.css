@@ -387,3 +387,29 @@
    Yatay taşma 0, kutudan yatay taşan 0, kırpılan 0, < 12 piksel metin 0;
    390/360'ta < 44 hedef 0 (çip sıra aralığı 8 iken 8 çip düşmüştü);
    `reducedMotion` altında çalışan animasyon 0. */
+
+/* ==========================================================================
+   MOBİL TUR (19 Aralık 2026; sahibinin sözü: "bazı kelimeler kesiliyor
+   gibi… fontlar, kalın detaylar, göz yoran her şey").
+   ÖNCE (390, sahte veri, 16 Kasım haftası): baş satırda kimlik ile saat
+   karosu yan yana; ad sütunu ~75 piksele kalıyor ve "CoreWea…",
+   "SharonAI…", "TransDigm G…", "NVIDIA C…" kesiliyordu (günde 4–10 ad).
+   Kartta dört kalın öğe yan yana (sembol 700, pencere 700, üç değer 700,
+   etiketler 600).
+   SONRA (< 640): kimlik tam satır (ad iki satıra kadar sarar, kesilmez),
+   saat karosu ve takvim düğmesi altında tek satır (pencere solda, düğme
+   sağda); ağırlık: sembol 700 (sahibinin 1 Aralık kararı), pencere adı
+   600, etiket 500, değerler 600 (öndeki değer boyuyla öne çıkar, 22).
+   ========================================================================== */
+@media(max-width:639px) {
+  .heroCard { grid-template-columns:minmax(0,1fr); gap:12px; }
+  .heroName { overflow:visible; white-space:normal; text-overflow:clip; line-height:1.35; }
+  .heroWhen { justify-content:space-between; gap:8px; }
+  .whenName { font-weight:600; }
+  .heroFigures dt, .miniDl dt, .miniDl > [data-lead] dt { font-weight:500; color:var(--text-body); }
+  .heroFigures dd, .miniDl dd { font-weight:600; letter-spacing:-.01em; }
+  .heroFigures [data-lead] dd, .miniDl > [data-lead] dd { letter-spacing:-.02em; }
+  .miniGrid > .miniCard { grid-template-columns:minmax(0,1fr); }
+  .miniWhen { justify-self:start; }
+  .miniCard .companyName { overflow:visible; white-space:normal; text-overflow:clip; }
+}

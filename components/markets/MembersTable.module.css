@@ -67,9 +67,12 @@
 @media(max-width:639px) {
   .cap, .cap[data-share] { display:block; }
   .cap > :nth-child(2) { display:none; }
-  .table [data-slot="a"] .cap > :first-child { font-size:16px; font-weight:700; line-height:21px; }
-  .table [data-slot="b"] .cap > :first-child { color:var(--text-body); font-size:15px; line-height:18px; }
-  .table [data-slot="a"].contribution { color:var(--text-strong); font-size:16px; font-weight:700; }
+  /* 19 Aralık 2026 (mobil tur): ortak listenin ağırlık merdiveni — üst
+     yuva 16/600, alt yuva 14/500 (gerekçe BoardTable.module.css →
+     "AĞIRLIK"). */
+  .table [data-slot="a"] .cap > :first-child { font-size:16px; font-weight:600; line-height:21px; }
+  .table [data-slot="b"] .cap > :first-child { color:var(--text-body); font-size:14px; font-weight:500; line-height:18px; }
+  .table [data-slot="a"].contribution { color:var(--text-strong); font-size:16px; font-weight:600; }
 }
 
 /* ---- 640–1023: KAYMAYAN ORTA TABLO (10 Kasım gece, son tur). Önce kap

@@ -460,7 +460,7 @@ export function MarketTicker({
             )}
           >
             {segment.caption && (
-              <span className="shrink-0 text-tiny font-semibold text-muted">
+              <span className="shrink-0 text-tiny font-medium text-muted">
                 {segment.caption}
               </span>
             )}
@@ -475,7 +475,10 @@ export function MarketTicker({
               >
                 {/* 1 Aralık 2026: değer `text-strong` (eskiden `text-body`):
                     künye ile sayı aynı griye yakındı, bant tek tonda bir
-                    metin satırı gibi okunuyordu. Hiyerarşi künye < sayı. */}
+                    metin satırı gibi okunuyordu. Hiyerarşi künye < sayı.
+                    19 Aralık 2026 (ağırlık disiplini): öğe başına TEK kalın,
+                    sayı (600); künye ve değişim 500 — değişimi renk taşıyor.
+                    Önce şeritteki 12 metnin 12'si de 600'dü. */}
                 {item.id ? (
                   <Link href={`/hisse/${item.id}`} prefetch={false} className={styles.fund} aria-label={item.label} title={item.label}>
                     <span>{item.label}</span>
@@ -486,7 +489,7 @@ export function MarketTicker({
                 {segment.showChange && item.change && (
                   <span
                     className={cn(
-                      "numeral font-semibold",
+                      "numeral font-medium",
                       item.id && styles.move,
                       item.changePct === null || item.changePct === 0
                         ? "text-muted"

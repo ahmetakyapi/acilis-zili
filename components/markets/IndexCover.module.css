@@ -66,7 +66,7 @@
 /* Seçim imi — radyo dili: boş halka "seçilebilir", dolu mavi "seçili". */
 .switchMark { flex:none; width:14px; height:14px; border-radius:50%; background:var(--premium-surface); box-shadow:inset 0 0 0 1.5px var(--text-muted); transition:box-shadow 180ms var(--ease-brand); }
 .switchItem[data-shown] .switchMark { box-shadow:inset 0 0 0 4.5px var(--primary); }
-.switchName { overflow:hidden; color:var(--text-strong); font-size:15px; font-weight:700; letter-spacing:-.02em; line-height:1.2; white-space:nowrap; text-overflow:ellipsis; transition:color 180ms var(--ease-brand); }
+.switchName { overflow:hidden; color:var(--text-strong); font-size:15px; font-weight:600; letter-spacing:-.02em; line-height:1.2; white-space:nowrap; text-overflow:ellipsis; transition:color 180ms var(--ease-brand); }
 .switchItem[data-shown] .switchName { color:var(--primary-ink); }
 .switchProxy { flex:none; color:var(--text-muted); font-size:13px; font-weight:600; letter-spacing:.02em; line-height:1.2; }
 @media(hover:hover) and (pointer:fine) {
@@ -110,7 +110,7 @@
    + ok 118, fiyat + hap 122 piksel 294 piksellik kartta ok fiyata yapışıyordu;
    sembol fonun sayfasında ve `aria-label`da. */
 .fundHead { grid-area:head; display:inline-flex; align-items:center; gap:6px; min-width:0; }
-.fundName { color:var(--text-strong); font-size:15px; font-weight:700; letter-spacing:-.02em; white-space:nowrap; }
+.fundName { color:var(--text-strong); font-size:15px; font-weight:600; letter-spacing:-.02em; white-space:nowrap; }
 .fundProxy { color:var(--text-muted); font-size:13px; font-weight:600; letter-spacing:.02em; }
 .fundFigure { grid-area:figure; display:inline-flex; align-items:center; gap:8px; }
 .fundSpark { grid-area:spark; display:block; justify-self:center; width:100%; max-width:120px; height:28px; }
@@ -141,8 +141,11 @@
    değere". */
 .price { color:var(--text-strong); font-size:44px; font-weight:700; line-height:1; letter-spacing:-.03em; }
 .price[data-quiet] { font-size:var(--text-lead); color:var(--text-muted); }
-.change { display:inline-flex; align-items:center; gap:10px; font-size:15px; font-weight:700; letter-spacing:-.01em; white-space:nowrap; }
-.pill { padding:3px 9px; font-size:14px; }
+.change { display:inline-flex; align-items:center; gap:10px; font-size:15px; font-weight:500; letter-spacing:-.01em; white-space:nowrap; }
+/* 19 Aralık 2026 (mobil tur — "kalın detaylar"): yüzde hapı 600, mutlak
+   değişim 500; ikisi 700'dü ve 44/700'lük fiyatın yanında üç kalın sayı
+   yan yana duruyordu. Kahramanın tek kalın sayısı fiyat. */
+.pill { padding:3px 9px; font-size:14px; font-weight:600; }
 .cover .range { display:grid; flex-basis:100%; grid-template-columns:auto auto minmax(0,1fr) auto; gap:10px; margin:2px 0 0; }
 .rangeLabel { color:var(--text-body); font-weight:600; }
 .chartCol { display:flex; flex-direction:column; min-width:0; }
@@ -166,6 +169,16 @@
 .probeRead b { font-size:var(--text-small); color:var(--text-strong); }
 /* Okunan seviye, sabit kapanış künyesiyle üst üste gelmez. */
 .probe:has(.probeMarks) ~ .base { visibility:hidden; }
+/* FON SAYFASI BAĞLANTISI TELEFONDA KAHRAMANIN DİBİNDE (19 Aralık 2026,
+   mobil tur). Fiyatın üstünde soluk "QQQ Fon Sayfası ↗" künyesi duruyordu:
+   ne olduğu (fiyatın kaynağı mı, bir başlık mı, bağlantı mı) okunmuyordu
+   ve okuma sırasını fiyattan önce kesiyordu. Telefonda okuma artık fiyat →
+   yüzde → eğri → gün aralığı, en sonda mavi, 44 piksellik bir bağlantı
+   satırı; ≥ 768'de okuma kolonunun tepesinde, sırası aynı. */
+@media(max-width:767px) {
+ .fundPage { order:4; margin:2px 0 -6px; color:var(--primary-ink); font-size:14px; }
+ .fundPage > span:first-child { color:inherit; }
+}
 @media(max-width:767px) {
  /* Telefonda gün aralığının künye adı düşer (yer); okuma tek satır. */
  .rangeLabel { display:none; }
@@ -227,6 +240,14 @@
 @media(max-width:1199px) {
  .switchItem, .switchItem:not([data-spark]) { grid-template-columns:minmax(0,1fr); grid-template-areas:"head" "figure" "spark"; }
  .switchSpark { width:100%; height:22px; margin-top:2px; }
+}
+/* TELEFON SEÇENEK KARTI (19 Aralık 2026, mobil tur). 390'da üç kart
+   ~100 piksel; içinde "▲ +%1,29" hapı kenarlara değiyordu (ok + işaret +
+   yüzde, 13/700). Telefonda hapın oku düşer (yönü işaret ve renk
+   söylüyor; 380'in altında zaten düşüyordu), yazı 14/600. */
+@media(max-width:639px) {
+ .switchFigure > :global(.numeral) { padding-inline:6px; font-size:14px; font-weight:600; }
+ .switchFigure > :global(.numeral) > [aria-hidden] { display:none; }
 }
 @media(max-width:639px) {
  .switchItem { justify-items:center; gap:5px; min-height:52px; padding:9px 4px 8px; text-align:center; }

@@ -306,6 +306,21 @@ export default async function EarningsPage(props: PageProps<"/bilancolar">) {
         <EarningsActivity rows={rows} from={rangeStart} to={rangeEnd} locale={locale} t={t} />
       )}
 
+      {/* ARALIK ANAHTARI TELEFONDA LİSTENİN BAŞINDA (19 Aralık 2026, mobil
+          tur). 390'da başlık kartında "Hafta / Ay" hapı ile hemen altındaki
+          "Takvim · Haftalık · Analizler · Takip" sekmeleri iki ayrı gezinme
+          dili gibi üst üste duruyordu; üstelik anahtar ufku değil yalnız
+          aşağıdaki listeyi yönetiyor. Telefonda kapakta yalnız sekmeler
+          (`takvim.module.css`), anahtar yönettiği listenin tepesinde,
+          künyesiyle. 640 ve üstünde kapaktaki yeri değişmedi. Liste boşken
+          de basılır (inceleme bulgusu, 19 Aralık): kapaktaki anahtar
+          telefonda gizli; boş ya da hatalı bir haftada aralığı değiştirecek
+          başka denetim kalmıyordu. */}
+      <div className={takvim.listHead}>
+        <span>{t.earnings.rangeLabel}</span>
+        {anahtar}
+      </div>
+
       <QueryTransition label={t.common.loading}>
       {!calendar.ok ? (
         <Panel>

@@ -7,7 +7,6 @@ import { buttonClass, LogoTile } from "@/components/ui/primitives";
 import { KarneStrip } from "@/components/earnings/KarneStrip";
 import { earningsHref } from "@/lib/earnings-company";
 import { karneSlots, type DayResult, type KarneMark, type KarneSlot, type TileTier } from "@/lib/earnings-horizon";
-import { NO_VALUE } from "@/lib/utils";
 import { selectedTile, WINDOWS, type ReportWindow, type windowPreview } from "./selection";
 import styles from "./EarningsHorizon.module.css";
 
@@ -143,6 +142,8 @@ type Labels = {
   moreUnit: string;
   list: string;
   dayList: string;
+  dayAll: string;
+  closedShort: string;
 };
 
 type Karne = Promise<Record<string, KarneMark[]>>;
@@ -293,6 +294,14 @@ export function HorizonGrid({
      Klavye ve dokunma aynı seçimi yapar, okuma şeridi o günü izler. */
   if (!day) return null;
   const visible = lanes.filter(({ key }) => day.preview[key].count > 0);
+  const dayTiles = WINDOWS.flatMap((key) => day.lanes[key]).sort((a, b) => b.scale - a.scale);
+  const dayInPage = day.moreHref.startsWith("#");
+  const DayArrow = dayInPage ? ArrowDown : ArrowUpRight;
+  const dayAllBody = <>
+    <span>{labels.dayAll}</span>
+    <span className={`figure ${styles.dayAllCount}`}>{day.countText}</span>
+    <DayArrow size={14} weight="bold" aria-hidden />
+  </>;
   /* 13 Aralık: Beş gün aynı anda açık. Üstteki seçim yalnız alttaki
      seans dökümünü ve okuma bandını değiştirir. Her sütunun kendi
      bağlantısı tam gün listesine gider. Seçili şirketi tarih + sembolle
@@ -346,7 +355,10 @@ export function HorizonGrid({
                 {item.peak && item.state !== "today" && <span title={labels.peakLabel} className={styles.pickFlag}>{labels.peak}</span>}
               </span>
               <span className={styles.pickSummary}>
-                <span className={`figure ${styles.pickCount}`} aria-hidden>{item.closed ? NO_VALUE : item.count}</span>
+                {/* Tatil "–" değil, sözle (19 Aralık): tek tire boş veri gibi okunuyordu. */}
+                {item.closed
+                  ? <span className={styles.pickClosed} aria-hidden>{labels.closedShort}</span>
+                  : <span className={`figure ${styles.pickCount}`} aria-hidden>{item.count}</span>}
                 <span className="sr-only">{item.closed ? labels.marketClosed : item.countText}</span>
               </span>
               <DayBar day={item} />
@@ -400,13 +412,37 @@ export function HorizonGrid({
               return (
                 <div key={key} className={styles.lane}>
                   <LaneIcon lane={key} />
-                  <span>{title} <b className="figure">{day.preview[key].count}</b></span>
+                  <span className={styles.laneName}>{title}</span>
+                  <b className={`figure ${styles.laneCount}`}>{day.preview[key].count}</b>
                   {time && <span className={`figure ${styles.laneClock}`}>{time} <span>{alt}</span></span>}
                 </div>
               );
             })}
           </div>
         )}
+        {/* TELEFONDA SEÇİLİ GÜNÜN ŞİRKETLERİ (19 Aralık 2026, mobil tur;
+            sahibinin sözü: "karmaşık olmasın, görmek istediklerini daha
+            kolay görebilsinler"). 390'da beş sütunun her birine ~66
+            piksellik karo, logosuz günde yalnız harf ("EPAC", "MLEC"),
+            altında boş karne noktaları ve "+21↓ +4↓ ↓" ok satırı düşüyordu:
+            kırık ve çözülmesi gereken bir çizim. < 768'de gün sütunları
+            yalnız SEÇİCİ (gün, sayı, yoğunluk şeridi); seçili günün en büyük
+            iki şirketi burada tam genişlikte satır (logo · sembol · ad ·
+            karne · piyasa değeri), altında günün tam listesine tek bağlantı.
+            Geniş ekranda sütunlardaki karolar aynen; bu blok gizli. */}
+        {!day.closed && dayTiles.length > 0 && (
+          <ul className={styles.dayTiles}>
+            {dayTiles.map((tile) => (
+              <Tile key={tile.symbol} tile={tile}
+                pressed={current?.symbol === tile.symbol}
+                onSelect={() => setSelected(tile.symbol)}
+                karne={karne} />
+            ))}
+          </ul>
+        )}
+        {day.count > 0 && !day.closed && (dayInPage
+          ? <a href={day.moreHref} className={styles.dayAll}>{dayAllBody}</a>
+          : <Link href={day.moreHref} prefetch={false} className={styles.dayAll}>{dayAllBody}</Link>)}
       </section>
       {current && <Readout tile={current} karne={karne} labels={labels} />}
     </div>

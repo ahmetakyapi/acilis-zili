@@ -153,7 +153,8 @@ export async function SiteFooter() {
           <div className={styles.follow} data-bare={digest ? undefined : true}>
             {digest ? (
               <div className={styles.followText}>
-                <p className="text-read font-bold text-strong">{t.footer.digestTitle}</p>
+                {/* 700 → 600 (19 Aralık 2026): öbek başlığı, kahraman değil. */}
+                <p className="text-read font-semibold text-strong">{t.footer.digestTitle}</p>
                 <p className="text-small leading-[19px] text-muted">{t.footer.digestHint}</p>
               </div>
             ) : null}

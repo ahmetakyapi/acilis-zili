@@ -65,11 +65,21 @@ export function ChartFooter({
                üç ölçü 390'da ~210 piksel tutuyordu. Künye rayının telefon
                kalıbı (`FactRail`): solda ad, sağda değer, tek satır; etiket
                yine kırpılmaz, değer sağa yaslı. */
+            /* KÜNYE DEĞERİN ALTINDA (19 Aralık 2026, Mobil Tur; sahibinin
+               isteği "bazı kelimeler kesiliyor gibi"). Telefon satırında
+               etiket, değer ve künye yan yanaydı: "Yıllık Gelir Büyümesi
+               Öngörüsü" iki satıra kırılıyor, `truncate` onu 360'ta
+               kesiyor, künye değere yapışıyordu ("%75 %61'den", aralık 6
+               piksel). Artık iki sütunlu küçük bir ızgara: solda etiket,
+               sağda değer; künye İKİNCİ satırda, iki sütunu kaplayıp sağa
+               yaslı. Künye değerin sütununu genişletmediği için etiket
+               390'da tek satır kalıyor (`dd` `contents`: değer ve künye
+               ızgaranın hücreleri). Satırlar `dl`nin ayraçlarıyla ayrık. */
             stats.length >= 3 &&
-              "py-2 first:pt-0 last:pb-0 max-sm:flex max-sm:items-baseline max-sm:justify-between max-sm:gap-3 sm:py-0",
+              "py-2.5 first:pt-0 last:pb-0 max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:items-baseline max-sm:gap-x-4 max-sm:gap-y-0.5 sm:py-0",
           )}
         >
-          <dt className="min-w-0 truncate text-tiny font-medium text-muted">
+          <dt className="min-w-0 text-small text-body [text-wrap:pretty]">
             {stat.label}
           </dt>
           {/* Değerin KENDİSİ tona boyanıyor, karnedeki gibi: "▲ %372"
@@ -82,8 +92,11 @@ export function ChartFooter({
               değer tonu ne olursa olsun koyu. */}
           <dd
             className={cn(
-              "numeral mt-px flex flex-wrap items-baseline gap-x-1.5 text-read font-bold",
-              stats.length >= 3 && "max-sm:shrink-0 max-sm:justify-end max-sm:text-right",
+              /* Geniş ekranda da künye değerin ALTINDA (19 Aralık): yan yana
+                 sığan künye değerin yanında, sığmayan altında duruyordu ve
+                 üç sütun üç ayrı düzende okunuyordu. */
+              "numeral mt-px flex flex-col items-start gap-0.5 text-read font-semibold",
+              stats.length >= 3 && "max-sm:contents",
               SIGNED_VALUE.test(stat.value) && stat.tone === "up"
                 ? "text-up"
                 : SIGNED_VALUE.test(stat.value) && stat.tone === "down"
@@ -93,9 +106,14 @@ export function ChartFooter({
           >
             {/* Birim sayıdan kopmuyor: 1024'te "26,58–26,63 Mr" satır
                 sonunda kalıp "$" alt satıra tek başına iniyordu. */}
-            <span>{tieFigures(stat.value)}</span>
+            <span className={cn(stats.length >= 3 && "max-sm:text-right")}>{tieFigures(stat.value)}</span>
             {stat.note && (
-              <span className="text-tiny font-semibold text-muted">
+              <span
+                className={cn(
+                  "text-tiny font-normal tracking-normal text-muted",
+                  stats.length >= 3 && "max-sm:col-span-2 max-sm:justify-self-end max-sm:text-right",
+                )}
+              >
                 {titleCaseLabel(stat.note, locale)}
               </span>
             )}

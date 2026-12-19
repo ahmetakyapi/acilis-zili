@@ -282,20 +282,56 @@
   .table .companyLink:focus-visible { outline:none; }
   .table > tbody > tr:has(.companyLink:focus-visible) { outline:2px solid var(--line-focus); outline-offset:-2px; }
   .symbol { font-size:16px; line-height:20px; }
-  .name { max-width:none; font-size:14px; line-height:17px; }
+  /* AD KESİLMEZ, SARAR (19 Aralık 2026, mobil tur; sahibinin sözü: "bazı
+     kelimeler kesiliyor gibi"). Telefonda ad tek satırda üç noktayla
+     kesiliyordu ("Space Exploration Te…", "Advanced Micro Devi…"; 390'da
+     sahte veride 10 ad). Liste satırında adın tam hâli başka hiçbir yerde
+     yazmıyor; artık en çok iki-üç satıra sarar, kelime ortasından
+     bölünmez (`text-wrap:pretty`). Satır `min-height` ile büyür, kısa adlı
+     satırlar 60'ta kalır. */
+  .name { max-width:none; overflow:visible; font-size:14px; line-height:18px; white-space:normal; text-overflow:clip; text-wrap:pretty; }
+  .table .companyLink { padding-block:9px; }
   /* Çocuk zinciri (0,2,2): tablo modüllerinin `width:1%` sütun kuralları
      (0,2,0) ızgara öğesinde hücreyi 14 piksele indiriyordu (ölçüldü). */
   .table > tbody > tr > [data-slot] { display:block; grid-column:2; width:auto; min-width:0; max-width:none; padding-right:var(--edge-pad); text-align:right; background:none; }
   .table > tbody > tr > [data-slot="a"] { grid-row:1; align-self:end; }
   .table > tbody > tr > [data-slot="b"] { grid-row:2; align-self:start; }
-  /* Üstteki sayı iri, alttaki ikinci; ikisi de satırın sağ kenarında. */
-  .table [data-slot="a"]:is(.price, .strong) { font-size:16px; font-weight:700; line-height:21px; }
-  .table [data-slot="b"]:is(.price, .strong, .quiet) { color:var(--text-body); font-size:15px; font-weight:600; line-height:18px; }
-  .table [data-slot="b"] .pct { min-width:0; padding:0; margin:0; font-size:15px; font-weight:600; line-height:18px; background:none; }
-  .table [data-slot] .move { grid-template-columns:var(--phone-lane) auto; gap:14px; }
-  .table [data-slot] .move > .lane, .table [data-slot] .moveNote { order:0; }
-  .table [data-slot] .move[data-weight="week"] .pct { font-size:15px; }
-  .table [data-slot="a"] .move[data-weight="week"] .pct { font-size:16px; font-weight:700; }
+  /* Üstteki sayı iri, alttaki ikinci; ikisi de satırın sağ kenarında.
+     AĞIRLIK (19 Aralık 2026, mobil tur; sahibinin sözü: "bazı kalın
+     detayları iyileştirelim, göz yoran"): satırın TEK kalın öğesi sembol
+     (700, sahibinin 1 Aralık kararı). Sıralanan değer 16/600 güçlü
+     mürekkep, ikinci değer 14/500 — önce üstte 700, altta 600'dü ve 60
+     satırlık listede sağ kolon iki kat kalın bir sütun gibi okunuyordu. */
+  .table [data-slot="a"]:is(.price, .strong) { font-size:16px; font-weight:600; line-height:21px; letter-spacing:-.01em; }
+  .table [data-slot="b"]:is(.price, .strong, .quiet) { color:var(--text-body); font-size:14px; font-weight:500; line-height:18px; }
+  .table [data-slot="a"] .pct { font-size:16px; font-weight:600; letter-spacing:-.01em; }
+  .table [data-slot="b"] .pct { min-width:0; padding:0; margin:0; font-size:14px; font-weight:500; line-height:18px; letter-spacing:0; background:none; }
+  /* ÇUBUK YALNIZ SIRALANAN HAREKETTE (19 Aralık 2026, mobil tur). Kalın
+     çubuk (arayuz.md → "kompakt liste satırı… kalın çubuk") sıralanan
+     ölçünün çizgisi; piyasa değerine göre dizili listede günlük yüzdenin
+     yanındaki 48 piksellik kulvar ±%1'lik bir günde 4–6 piksellik bir
+     kırıntı çiziyor ve "anlam taşımıyor" diye okunuyordu (canlı 390,
+     Şirketler). Çubuk artık yalnız üst yuvada (okur hareketi sıraladıysa:
+     Endeks Bileşenleri'nin varsayılanı, Şirketler'de "Değişim"/"Haftalık");
+     alt yuvada yüzde tek başına, sağa yaslı. */
+  .table [data-slot] .move { grid-template-columns:auto; gap:0; }
+  .table [data-slot] .move > .lane, .table [data-slot] .moveNote { display:none; }
+  /* SON KAPANIŞ ALT YUVADA DA SÖYLENİR (19 Aralık, inceleme bulgusu): yüzde
+     önceki seansa aitse kesikli kulvar onu işaretliyordu; kulvar alt yuvada
+     düşünce dünkü yüzde bugünkü hareket gibi okunuyordu. Alt yuvada notun
+     kendisi yazılır (13, soluk), çizgi yok. */
+  .table [data-slot="b"] .moveNote { display:flex; order:2; justify-content:flex-end; }
+  .table [data-slot="b"] .moveNote > span { display:inline; font-size:13px; line-height:16px; }
+  .table [data-slot="b"] .moveNote > i { display:none; }
+  /* Çubuğun ölçeğini anlatan künye, çubuk çizilmeyen sırada telefonda susar. */
+  .phoneQuiet { display:none; }
+  /* Kulvar 48 → 36, ara 14 → 10: harekete göre dizili listede ad sütunu
+     22 piksel genişler (390'da üç satıra sarılan ad 9 → ölçüm raporda). */
+  .table [data-slot="a"] .move { grid-template-columns:min(var(--phone-lane), 36px) auto; gap:10px; }
+  .table [data-slot="a"] .move > .lane, .table [data-slot="a"] .moveNote { display:flex; order:0; }
+  .table [data-slot="a"] .move > .lane { display:block; }
+  .table [data-slot] .move[data-weight="week"] .pct { font-size:14px; }
+  .table [data-slot="a"] .move[data-weight="week"] .pct { font-size:16px; font-weight:600; }
   /* Satır imi: sol kenarda 3 piksel mavi (sıra numarası telefonda yok). */
   .table tbody tr:is(:focus-within) { box-shadow:inset 3px 0 var(--primary); }
   .table tbody tr:focus-within .company { box-shadow:none; background:none; }

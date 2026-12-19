@@ -21,10 +21,10 @@ export function CeoStrip({ row, t }: { row: EarningsAnalysisRow; t: Dictionary }
             <section className={cn(styles.ceoQuote, "relative p-4 sm:p-5")}>
               <div className="relative flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-6">
                 <div className="flex shrink-0 flex-col gap-px lg:w-44">
-                  <span className={cn(PLATE_LABEL, "text-primary")}>
+                  <span className={cn(PLATE_LABEL, "text-muted")}>
                     {t.analysis.ceoMessage}
                   </span>
-                  <span className="text-read font-bold tracking-[-0.02em] text-strong">
+                  <span className="text-read font-semibold tracking-[-0.01em] text-strong">
                     {row.ceoQuote.name}
                   </span>
                   <span className="text-tiny text-muted">
@@ -60,7 +60,7 @@ export function CeoStrip({ row, t }: { row: EarningsAnalysisRow; t: Dictionary }
                     {row.ceoQuote.topics.map((topic) => (
                       <li
                         key={topic}
-                        className="rounded-md bg-surface-sunken px-3 py-2 text-tiny font-semibold leading-[15px] text-strong"
+                        className="rounded-md bg-surface-sunken px-3 py-2 text-tiny font-medium leading-[17px] text-strong"
                       >
                         {titleCaseLabel(topic, row.locale)}
                       </li>

@@ -183,7 +183,7 @@ export function ReportCover({
               "flex min-h-11 flex-wrap items-center gap-x-2 rounded-lg border border-primary-faint bg-primary-tint px-3.5 py-2 text-small font-semibold text-primary-ink transition-colors hover:border-primary",
             )}
           >
-            <span className="font-bold">{t.analysis.newerAnalysis}:</span>
+            <span className="font-semibold">{t.analysis.newerAnalysis}:</span>
             <span>
               {newerAnalysis.periodLabel} · {formatEtDateCompact(newerAnalysis.reportDate, locale)}
             </span>
@@ -236,7 +236,7 @@ export function ReportCover({
                       dört satır tutuyordu; 24 karakterden uzun adlar bir
                       kademe küçük ve dengeli sarıyor. */}
                   <h1
-                    className={cn(styles.companyTitle, "w-fit text-heading font-bold tracking-[-0.035em]")}
+                    className={cn(styles.companyTitle, "w-fit text-heading font-semibold tracking-[-0.035em]")}
                     data-long={row.company.length > LONG_NAME_CHARS || undefined}
                   >
                     {row.company}
@@ -246,7 +246,7 @@ export function ReportCover({
                         başlığın METNİNE giriyor (kapak ölçüleri aynı). */}
                     <span className="sr-only">{analysisHeading(row.company, row.periodLabel, locale).slice(row.company.length)}</span>
                   </h1>
-                  <span className="rounded-md border border-primary-faint bg-primary-wash px-2 py-[3px] text-tiny font-bold text-primary-ink transition-colors group-hover:bg-primary-tint">
+                  <span className="rounded-md border border-primary-faint bg-primary-wash px-2 py-[3px] text-tiny font-semibold text-primary-ink transition-colors group-hover:bg-primary-tint">
                     {symbol}
                     {row.exchange ? ` · ${row.exchange}` : ""}
                   </span>
@@ -259,43 +259,51 @@ export function ReportCover({
                   {/* Telefonda künye çubuğu dönemi hemen üstte yazıyor
                       ("Adobe · 3Ç FY2026") ve çip ikinci bir satır açıp
                       görüş şeridini aşağı itiyordu. */}
-                  <span className="rounded-md border border-line px-2 py-[3px] text-tiny font-bold text-body max-sm:hidden">
+                  <span className="rounded-md border border-line px-2 py-[3px] text-tiny font-semibold text-body max-sm:hidden">
                     {row.periodLabel}
                   </span>
                 </div>
+                {/* 12 → 13 piksel, 400 (19 Aralık, Mobil Tur): sektör künyesi
+                    sayfanın en küçük okunan metniydi ve iki satıra sarıyordu;
+                    künye tabanı 13. */}
                 {row.sector && (
-                  <p className="text-xs font-medium text-muted">{row.sector}</p>
+                  <p className="text-small leading-snug text-muted [text-wrap:pretty]">{row.sector}</p>
                 )}
               </div>
             </Link>
 
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 sm:gap-1.5">
-
-              {/* Bu künye bir süre dolu siyah bir kutuydu. Sayfadaki en koyu
-                  yüzey oydu ve gözü ilk oraya çekiyordu — oysa taşıdığı bilgi
-                  bir tarih, sayfanın en önemli şeyi değil. Komşusuyla aynı
-                  aileye alındı: ikisi de kenarlıklı çip, biri nötr (olmuş
-                  olan), öteki accent (olacak olan). */}
-              {/* DAR EKRANDA KUTU DEĞİL KÜNYE.
-                  İki rozet telefonda alt alta, her biri satırın neredeyse
-                  tamamını kaplayan birer kutu olarak duruyordu; üstelik
-                  birincisi künye çubuğunun ("Bilançolar › Yarı İletken ›
-                  NVIDIA · 2Ç FY2027") zaten söylediğini tekrar ediyordu.
-                  Telefonda ikisi de çerçevesiz künye metni — bilgi duruyor,
-                  kutular gidiyor. Geniş ekranda yer var, rozetler orada. */}
-              <span className="inline-flex items-center gap-1.5 text-nano font-bold leading-tight text-body sm:min-h-7 sm:rounded-md sm:border sm:border-line sm:bg-surface-solid sm:px-2.5">
-                <CalendarBlank weight="duotone" size={12} className="text-muted" />
-                {formatEtDateLong(row.reportDate, locale)}
-              </span>
+            {/* KÜNYE İKİ SAKİN SATIR (19 Aralık 2026, Mobil Tur; sahibinin
+                isteği "karmaşık olmasın, görmek istediklerini kolay
+                görsünler"). Telefonda tarih ve "Sonraki Bilanço: 1Ç FY27 ·
+                ~Mart 2027" iki kalın (700) satırdı ve ikincisi baştan sona
+                mavi: etiket, dönem ve tarih tek renk, tek ağırlık, tek blok.
+                Şimdi her satır etiket + değer: etiket künye tonunda (400),
+                değer mürekkepte (500); mavi yalnız takvim düğmesinde
+                (etkileşim). Geniş ekranda eski çip görünümü duruyor, ağırlık
+                aynı kuralla 500.
+                Önceki kararlar korunuyor: tarih bir süre dolu siyah bir
+                kutuydu ve sayfanın en koyu yüzeyi olarak gözü ilk oraya
+                çekiyordu (kenarlıklı çipe indi); telefonda iki rozet satırı
+                kaplayan kutulardı ve künye çubuğunu tekrar ediyordu
+                (telefonda çerçevesiz künye metni). Sonraki bilanço çipi
+                geniş ekranda accent kenarlığını taşır, metni artık mavi
+                değil (`.coverMetaNext`). */}
+            <div className={styles.coverMeta}>
+              <p className={styles.coverMetaChip}>
+                <CalendarBlank weight="duotone" size={14} className="shrink-0 text-muted" aria-hidden />
+                <span className="font-medium text-body">{formatEtDateLong(row.reportDate, locale)}</span>
+              </p>
               {/* Sonraki bilanço: dönem adı yalnızca o dönem henüz
                   açıklanmadıysa; tarih takvimden, gerekçe yukarıda
                   (`nextPeriodReported`). Takvimde tarih varsa yanında
                   takvime ekleme düğmesi. */}
               {nextReportText && (
-                <span className="inline-flex items-center gap-1 text-nano font-bold leading-tight text-primary-ink sm:min-h-7 sm:rounded-md sm:border sm:border-primary-faint sm:bg-primary-wash sm:pl-2.5 sm:pr-1">
-                  {t.analysis.nextEarnings}:{" "}
-                  {!nextPeriodReported && row.nextPeriodLabel ? `${row.nextPeriodLabel} · ` : ""}
-                  {nextReportText}
+                <p className={cn(styles.coverMetaChip, styles.coverMetaNext)}>
+                  <span className="text-muted">{t.analysis.nextEarnings}</span>
+                  <span className="font-medium text-strong">
+                    {!nextPeriodReported && row.nextPeriodLabel ? `${row.nextPeriodLabel} · ` : ""}
+                    {nextReportText}
+                  </span>
                   {nextReport && (
                     <AddToCalendar
                       symbol={symbol}
@@ -305,14 +313,13 @@ export function ReportCover({
                       className="-my-2"
                     />
                   )}
-                </span>
+                </p>
               )}
               {langNote && (
-                <span className="inline-flex min-h-7 items-center rounded-md bg-surface-elevated px-2.5 text-nano font-semibold text-muted">
+                <p className="inline-flex min-h-7 w-fit items-center rounded-md bg-surface-elevated px-2.5 text-nano font-medium text-muted">
                   {langNote}
-                </span>
+                </p>
               )}
-
             </div>
           </div>
 
@@ -349,17 +356,19 @@ export function ReportCover({
                   (etiket, fiyat, değişim yan yana); geniş ekranda kimlik
                   bandının sağ yarısını dolduran eski manşet olarak kalıyor. */}
               <div className={styles.liveReading}>
-                <span className={cn(PLATE_LABEL, "text-primary")}>
+                {/* Etiket mavi ve kalındı ("Şu An"): mavi etkileşim rengi, bu
+                    bir künye (19 Aralık, Mobil Tur). */}
+                <span className={cn(PLATE_LABEL, "text-muted")}>
                   {priceLabel}
                 </span>
                 <span className="flex flex-wrap items-baseline gap-x-2.5 sm:mt-1.5 sm:justify-end">
-                  <span className={cn(styles.liveValue, "figure font-bold leading-none tracking-[-0.04em] text-strong")}>
+                  <span className={cn(styles.liveValue, "figure font-semibold leading-none tracking-[-0.035em] text-strong")}>
                     {liveText}
                   </span>
                   {/* Değişim bilinmiyorsa yön rengi de yok: tire nötr basılır. */}
                   <span
                     className={cn(
-                      "figure text-small font-bold sm:text-read",
+                      "figure text-small font-medium sm:text-read",
                       live.quote.changePct === null
                         ? "text-muted"
                         : live.quote.changePct >= 0
@@ -376,11 +385,11 @@ export function ReportCover({
                    oysa bu satır sayfanın ana sorusuna ("bilanço günden bugüne
                    ne oldu") doğrudan cevap veriyor. Etiket 12px gövde
                    mürekkebine, oran 13px'e çıktı. */
-                <p className="mt-1 text-tiny text-body sm:mt-2 sm:text-small">
+                <p className="mt-1.5 text-small text-muted sm:mt-2">
                   {t.analysis.sinceReport}{" "}
                   <span
                     className={cn(
-                      "figure text-small font-bold sm:text-base",
+                      "figure text-small font-semibold sm:text-base",
                       sinceReportPct >= 0 ? "text-up" : "text-down",
                     )}
                   >
@@ -397,7 +406,7 @@ export function ReportCover({
                   <button
                     type="submit"
                     className={cn(
-                      "inline-flex min-h-7 items-center gap-1.5 rounded-md border px-2.5 text-nano font-bold transition-colors",
+                      "inline-flex min-h-7 items-center gap-1.5 rounded-md border px-2.5 text-nano font-medium transition-colors",
                       watched
                         ? "border-primary-faint bg-primary-wash text-primary-ink"
                         : "border-line bg-surface-solid text-body hover:border-line-strong hover:text-strong",
@@ -516,12 +525,12 @@ export function ReportCover({
                 <span className={cn(PLATE_LABEL, "text-body")}>
                   {t.analysis.closePrice}
                 </span>
-                <span className="shrink-0 text-nano font-medium text-muted">
+                <span className="shrink-0 text-nano text-muted">
                   {formatEtDateCompact(row.reportDate, locale)}
                 </span>
               </p>
               <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                <span className="figure text-subdisplay font-bold leading-none tracking-[-0.04em] text-strong sm:text-display">
+                <span className="figure text-subdisplay font-semibold leading-none tracking-[-0.035em] text-strong sm:text-display">
                   {closeText}
                 </span>
                 {row.reactionPct !== null && (
@@ -530,7 +539,7 @@ export function ReportCover({
                      yaptı" sorusunun cevabı o. */
                   <span
                     className={cn(
-                      "figure inline-flex items-baseline gap-1 rounded-lg px-2.5 py-1 text-read font-bold leading-none",
+                      "figure inline-flex items-baseline gap-1 rounded-lg px-2.5 py-1 text-read font-semibold leading-none",
                       row.reactionPct >= 0
                         ? "bg-up-wash text-up"
                         : "bg-down-wash text-down",
@@ -542,7 +551,7 @@ export function ReportCover({
                   </span>
                 )}
                 {row.reactionPct !== null && (
-                  <span className="text-tiny text-muted">
+                  <span className="text-small text-muted">
                     {t.analysis.reactionNote}
                   </span>
                 )}

@@ -203,3 +203,32 @@
 .toggle button[aria-pressed="true"] { background: var(--surface-solid); color: var(--text-strong); border-color: var(--line); }
 
 @media (pointer: coarse) { .toggle button { min-height: 44px; } }
+
+/* ==========================================================================
+   MOBİL TUR (19 Aralık 2026; sahibinin sözü: "bazı kelimeler kesiliyor
+   gibi… kalın detaylar"). ÖNCE (390, sahte veri, 19 kart): kimlik satırı
+   "AST SpaceMobile · 3Ç …", "Applied Optoelectroni…" diye kesiliyordu (19
+   kartın 9'u); sağdaki "Genel Görüş" künyesi ad sütunundan 70 piksel
+   alıyordu. Ölçü bloğunda etiket 600 + değer 700, görüş 700: kartta altı
+   kalın öğe.
+   SONRA: ad ve dönem sarar (kesilmez); telefonda görüş künyesi ekran
+   okuyucuya kalır (halka + "AL/TUT/SAT" kendini söyler); etiket 500,
+   değer ve görüş 600; çeyreğin cümlesi üç satır.
+   ========================================================================== */
+.company { white-space: normal; text-overflow: clip; line-height: 1.4; }
+.verdictText > span { font-weight: 500; }
+.verdictText > b { font-weight: 600; letter-spacing: -0.01em; }
+.metric dt { font-weight: 500; }
+.metricValue { font-weight: 600; }
+.teaser { -webkit-line-clamp: 3; }
+@media (max-width: 639px) {
+  .head { align-items: flex-start; }
+  .verdictText > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .symbol { font-size: var(--text-read); }
+}
+/* Telefonda Kart/Liste anahtarı yalnız ikon (ad ekran okuyucuda); sıralama
+   düğmeleri kısa adla (`sortDateShort`…): iki denetim tek satır (19 Aralık;
+   önce 390'da iki satır: 320 + 157 piksel). */
+@media (max-width: 639px) {
+  .toggleText { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}

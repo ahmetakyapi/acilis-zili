@@ -57,12 +57,12 @@ export function MoverPanel({
         </h2>
         {meta && <span className={cn("numeral", styles.moverMeta)}>{meta}</span>}
         {rows.length >= 2 && (
-          <PanelLink href={`/karsilastir?semboller=${rows.slice(0, 4).map((row) => row.member.symbol).join(",")}`}>
+          <PanelLink className={styles.moverCompare} href={`/karsilastir?semboller=${rows.slice(0, 4).map((row) => row.member.symbol).join(",")}`}>
             {rows.length < 4 ? t.compare.title : t.compare.compareFirstFour}
           </PanelLink>
         )}
       </div>
-      <ul className={styles.tiles} data-motion-stagger>
+      <ul className={styles.tiles} data-motion-stagger data-count={rows.length}>
         {rows.map((row) => {
           const changePct = row.quote?.changePct ?? 0;
           const width = (Math.abs(changePct) / scaleMax) * 100;

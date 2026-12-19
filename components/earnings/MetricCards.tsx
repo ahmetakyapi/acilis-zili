@@ -75,8 +75,12 @@ export function MetricCards({
           {metric.note && (
             /* Bağlam satırı KIRILMAZ: "▲ Yıllık %372 · Beklenti Üstü" iki
                satıra düşünce kartlar farklı yükseklikte kalıyor ve ızgara
-               tırtıklı görünüyordu. Sığmazsa kesilir. */
-            <p className={cn(styles.metricNote, "text-small font-bold")}>
+               tırtıklı görünüyordu. Sığmazsa kesilir.
+               TELEFONDA PARÇALAR ALT ALTA (19 Aralık 2026, Mobil Tur):
+               telefonda kartlar tek sütunlu bir liste ve künye değerin
+               SAĞINDA, her parça kendi satırında (`data-note-part`,
+               EarningsReport.module.css → `.metricGrid` telefon bloğu). */
+            <p className={cn(styles.metricNote, "text-small font-medium")}>
               <MetricNote note={metric.note} tone={metric.tone} locale={locale} />
             </p>
           )}
@@ -102,6 +106,10 @@ export function MetricCards({
  * söylemiyor. Ok yoksa satır kaydın tonunda — orada renk ile işaret
  * çelişemiyor. Kapaktaki iki öncü ölçü de aynı bileşenden geçiyor.
  */
+/** Yön söyleyen künye kelimeleri (iki dil). */
+const DIRECTION_WORD =
+  /(aştı|kaldı|artış|azalış|düşüş|daralma|genişleme|revize|yükseliş|geriledi|üzerinde|altında|beat|miss|above|below|growth|decline|contraction|expansion|raised|cut)/i;
+
 export function MetricNote({
   note,
   tone,
@@ -116,6 +124,14 @@ export function MetricNote({
       sayı metni mavi olmaz (mavi bağlantı/düğme); sayı ya metin ya yön rengi. */
   neutralClass?: string;
 }) {
+  /* RENK YALNIZ YÖNDE (19 Aralık 2026, Mobil Tur; sahibinin isteği "göz
+     yoran her şey"). Uyumlu tonda satırın TAMAMI yeşil/kırmızı basılıyordu:
+     "▲ %245 Yıllık · Gelirin %63'ü" iki parçası da yeşil ve kalın; ikinci
+     parça bir pay, yön değil. Artık renk yalnız yönü söyleyen parçada:
+     oklu parça varsa yalnız o; oksuz satırda yön KELİMESİ taşıyan parça
+     ("%1,6 Aştı", "Yıllık 5,3 Puan Daralma"), o da yoksa ilk parça. Kalan
+     parçalar ("Beklenti 34,89 Mr $", "1Ç Öngörü %71") nötr künye. Çelişki
+     kuralı (aşağıda) aynen duruyor. */
   const parts = titleCaseLabel(note, locale)
     .split(/\s+·\s+/)
     .map((part) => tieFigures(part.trim()))
@@ -126,13 +142,15 @@ export function MetricNote({
   /* `data-note-part` / `data-note-sep`: kapak telefonda parçaları alt
      alta basıyor, ayracı gizliyor (EarningsReport.module.css). Kart
      görünümü değişmiyor. */
+  const worded = parts.findIndex((part) => DIRECTION_WORD.test(part));
+  const toneIndex = worded >= 0 ? worded : 0;
   if (signedIndex < 0)
     return (
-      <span className={toneClass}>
+      <span className={neutralClass}>
         {parts.map((part, index) => (
           <Fragment key={index}>
             {index > 0 && <span data-note-sep> · </span>}
-            <span data-note-part>{part}</span>
+            <span data-note-part className={index === toneIndex ? toneClass : undefined}>{part}</span>
           </Fragment>
         ))}
       </span>
@@ -144,16 +162,16 @@ export function MetricNote({
     <>
       {parts.map((part, index) => (
         <Fragment key={index}>
-          {index > 0 && !conflict && <span data-note-sep className={toneKey ? toneClass : neutralClass}> · </span>}
+          {index > 0 && !conflict && <span data-note-sep className={neutralClass}> · </span>}
           {index > 0 && conflict && <span data-note-sep> </span>}
           {index === signedIndex ? (
             <span data-note-part className={sign === "up" ? "text-up" : "text-down"}>{part}</span>
           ) : conflict ? (
-            <span data-note-part className="inline-block rounded-xs bg-surface-elevated px-1.5 font-semibold text-body">
+            <span data-note-part className="inline-block rounded-xs bg-surface-elevated px-1.5 text-body">
               {part}
             </span>
           ) : (
-            <span data-note-part className={toneKey ? toneClass : neutralClass}>{part}</span>
+            <span data-note-part className={neutralClass}>{part}</span>
           )}
         </Fragment>
       ))}

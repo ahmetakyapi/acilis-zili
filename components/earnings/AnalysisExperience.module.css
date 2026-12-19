@@ -406,3 +406,17 @@
   /* Filtre değişimindeki genişlik geçişi de hareket (14 Ekim). */
   .distributionTrack i { transition: none; }
 }
+
+/* MOBİL TUR (19 Aralık 2026). Yaklaşan Bilançolar'da şirket adı sembolün
+   yanında tek satıra kesiliyordu ("Bank of America Corpora…", canlı 390);
+   telefonda panel kendi boyunda (`contain: size` yalnız ≥ 1024), ad
+   sembolün ardından sarar. Künye ve "Takvime Git" 12 → 13 piksel (metin
+   tabanı); sembol 700 → 600 değil: sembol ana fontta 700 (sahibinin
+   1 Aralık kararı). */
+@media (max-width: 1023px) {
+  .upcomingName { display: block; line-height: 1.35; }
+  .upcomingName > b { margin-right: 6px; }
+  .upcomingName > span:not(:global(.sr-only)) { overflow: visible; white-space: normal; text-overflow: clip; }
+  .upcomingName > svg { display: inline; vertical-align: -2px; margin-left: 4px; }
+}
+.sideHeader :is(p, a) { font-size: var(--text-small); }

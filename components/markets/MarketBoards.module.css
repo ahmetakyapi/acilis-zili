@@ -5,6 +5,13 @@
    satır; bu üç panel ondan bağımsız bir blok olarak sayfanın dibine
    iniyor. Yüzey, kenarlık ve yarıçap aynı tokenlardan (`--premium-surface`,
    `--line`), gölge yok (derinlik tonla).
+
+   AĞIRLIK MERDİVENİ (19 Aralık 2026, mobil tur; sahibinin sözü: "fontları,
+   bazı kalın detayları iyileştirelim… göz yoran"): pano içi 650/700 ara
+   basamakları 600'e indi — satır adı, grup künyesi, gösterge puanı, sektör
+   hücresi (11 × 3 hücrelik ızgarada 33 kalın sayı yan yana duruyordu),
+   "Nasıl Okunur" anahtarı 500. Panonun tek kalın sayısı kadranın okuması
+   (40/700).
    -------------------------------------------------------------------------- */
 
 /* Nabız tam genişlik; altında sektörler ile emtia. Geniş ekranda yan
@@ -57,7 +64,7 @@
   .table tbody tr:has(.labelLink):hover { background:var(--primary-tint); }
   .table tbody tr:has(.labelLink):hover > :first-child { background:color-mix(in srgb, var(--primary) 5%, var(--premium-surface)); }
 }
-.labelName { font-size:var(--text-base); font-weight:650; line-height:1.3; color:var(--text-strong); transition:color .2s var(--ease-brand); }
+.labelName { font-size:var(--text-base); font-weight:600; line-height:1.3; color:var(--text-strong); transition:color .2s var(--ease-brand); }
 .labelSymbol { font-size:var(--text-tiny); color:var(--text-muted); }
 .valueCell { text-align:right; white-space:nowrap; }
 .valueCell > span:first-child { display:block; }
@@ -72,7 +79,7 @@
 .sortLink:hover, .sortLink[data-active] { color:var(--primary); }
 .groupRow th { padding-top:12px; padding-bottom:6px; text-align:left; }
 .table tbody:not(:first-of-type) .groupRow { border-top:1px solid var(--line); }
-.groupLabel { font-size:var(--text-nano); font-weight:650; color:var(--text-muted); }
+.groupLabel { font-size:var(--text-nano); font-weight:600; color:var(--text-muted); }
 
 /* ---- Künyeler ve damga: panelin İÇİNDE, saç teliyle ayrılmış düz
    paragraflar (ekran düzeni 6. madde) ---- */
@@ -94,14 +101,14 @@
 .gaugeReading strong { font-size:40px; line-height:1; font-weight:700; letter-spacing:-.04em; color:var(--text-strong); }
 .gaugeCompact + .gaugeReading { margin-top:-26px; }
 .gaugeCompact + .gaugeReading strong { font-size:30px; }
-.gaugeReading span { font-size:var(--text-small); font-weight:650; color:var(--text-body); }
+.gaugeReading span { font-size:var(--text-small); font-weight:600; color:var(--text-body); }
 .gaugeCaption { margin-top:4px; font-size:var(--text-tiny); color:var(--text-muted); text-align:center; }
 .pulseList { display:grid; grid-template-columns:minmax(0,1fr); gap:0; }
 @media(min-width:640px) { .pulseList { grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:24px; } }
 .pulseList > li { display:flex; flex-direction:column; gap:6px; padding-block:10px; border-top:1px solid var(--line-soft); min-width:0; }
 .pulseRowHead { display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
-.pulseName { font-size:var(--text-base); font-weight:650; color:var(--text-strong); }
-.pulseRowHead b { font-size:20px; font-weight:700; letter-spacing:-.03em; color:var(--text-strong); }
+.pulseName { font-size:var(--text-base); font-weight:600; color:var(--text-strong); }
+.pulseRowHead b { font-size:20px; font-weight:600; letter-spacing:-.03em; color:var(--text-strong); }
 /* 50 ORTA ÇİZGİSİ İKİ SÜRÜMDE DE (14 Ekim). Çizgi yalnız kompakt rayda
    (`.chipTrack::after`) vardı; /piyasalar'daki tam sürüm çıplaktı ve
    dolgunun yönü/rengi neye göre döndüğü okunmuyordu — aynı gösterge iki
@@ -124,7 +131,7 @@
 .pulseChipScore { display:flex; align-items:center; gap:14px; }
 /* Orta çizgi artık `.scoreTrack`ın kendisinde (yukarıda); bu yalnız ölçü. */
 .chipTrack { width:120px; height:6px; }
-.pulseChipScore b { min-width:2.2ch; font-size:22px; font-weight:700; line-height:1; letter-spacing:-.03em; text-align:right; color:var(--down); }
+.pulseChipScore b { min-width:2.2ch; font-size:22px; font-weight:600; line-height:1; letter-spacing:-.03em; text-align:right; color:var(--down); }
 .pulseChipScore b[data-side="up"] { color:var(--up); }
 /* Telefonda puan adın satırında, açıklama altta tam genişlikte: ray ayrı
    satıra indiğinde panel 525'ten 704 piksele uzuyordu (390, ölçüldü). */
@@ -167,7 +174,7 @@
 .heatTable td.heatCell { padding:0 0 0 3px; text-align:right; white-space:nowrap; vertical-align:middle; }
 .heatTable tr > td.heatCell:last-child { padding-right:16px; }
 @media(min-width:640px) { .heatTable tr > td.heatCell:last-child { padding-right:20px; } }
-.heat { --heat-color:var(--line-strong); display:flex; align-items:center; justify-content:flex-end; min-height:40px; padding:0 9px; border-radius:8px; background:color-mix(in oklab, var(--heat-color) calc(var(--heat, 0) * 38% + 4%), transparent); font-weight:700; color:var(--text-strong); transition:box-shadow .16s var(--ease-brand); }
+.heat { --heat-color:var(--line-strong); display:flex; align-items:center; justify-content:flex-end; min-height:40px; padding:0 9px; border-radius:8px; background:color-mix(in oklab, var(--heat-color) calc(var(--heat, 0) * 38% + 4%), transparent); font-weight:600; color:var(--text-strong); transition:box-shadow .16s var(--ease-brand); }
 .heat[data-tone="up"] { --heat-color:var(--up); }
 .heat[data-tone="down"] { --heat-color:var(--down); }
 .heat:not([data-tone]) { background:transparent; color:var(--text-muted); }
@@ -270,7 +277,7 @@
 /* ---- Nabız: durum satırı ve "Nasıl Okunur" ---- */
 .pulseMissing { padding:0 16px 12px; color:var(--text-muted); font-size:var(--text-tiny); line-height:1.5; }
 .howTo { border-top:1px solid var(--line-soft); }
-.howTo > summary { display:flex; align-items:center; gap:8px; min-height:44px; padding-inline:16px; color:var(--text-body); font-size:var(--text-base); font-weight:650; cursor:pointer; list-style:none; transition:color .18s var(--ease-brand); }
+.howTo > summary { display:flex; align-items:center; gap:8px; min-height:44px; padding-inline:16px; color:var(--text-body); font-size:var(--text-base); font-weight:500; cursor:pointer; list-style:none; transition:color .18s var(--ease-brand); }
 .howTo > summary::-webkit-details-marker { display:none; }
 .howTo > summary > svg:first-child { color:var(--primary-ink); }
 .howToCaret { color:var(--text-muted); transition:transform .22s var(--ease-brand); }

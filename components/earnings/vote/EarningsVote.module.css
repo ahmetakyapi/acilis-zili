@@ -157,3 +157,7 @@
   .seg { height:30px; padding:0 11px; border:1px solid var(--line); }
   .seg[aria-pressed="true"] { border-color:var(--primary-faint); background:var(--primary-wash); box-shadow:none; }
 }
+
+/* Ağırlık disiplini (19 Aralık 2026, mobil tur): seçenek adı, çağrı ve
+   seçili segment 700 → 600; sonuç 700 → 600. */
+.optionLabel, .optionCta, .outcome, .seg[aria-pressed="true"] { font-weight: 600; }

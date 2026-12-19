@@ -706,6 +706,10 @@ const tr = {
     spotlight: "Öne Çıkanlar",
     addToCalendar: "Takvime Ekle",
     alsoReporting: "Diğer Açıklayanlar",
+    /* Kartı olmayan günde liste günün tamamı: "Diğer" yanlış (19 Aralık). */
+    reportingAll: "Açıklayanlar",
+    /* Telefonda listenin başındaki aralık anahtarının künyesi (19 Aralık). */
+    rangeLabel: "Liste Aralığı",
     /* Türkçede sayıdan sonra çoğul eki gelmez, iki değer de aynı; ayrım
        İngilizce için — "1 companies" yazıyordu. Desen `eventOne/eventMany`
        çiftinden geliyor, o zaten bu iş için vardı ama dört yere
@@ -747,7 +751,7 @@ const tr = {
     /* Bölüm adı = sekme adı (gerekçe `stock.chapterValuation` üstünde).
        "Detaylı Değerlendirme" sekmesi "Özet" panelinde açılıyordu. */
     chapterFigures: "Rakamlar",
-    chapterReading: "Özet ve Değerlendirme",
+    chapterReading: "Değerlendirme",
     listTitle: "Son Bilanço Analizleri",
     filteredReports: "Listelenen Raporlarda Görüş Dağılımı",
     /* Paylaşım kartının üst künyesi — kart sabit Türkçe basıyordu. */
@@ -804,6 +808,11 @@ const tr = {
     sortDate: "Tarihe Göre",
     sortScore: "Skora Göre",
     sortReaction: "Tepkiye Göre",
+    /* Telefonda kısa ama tam adlar (19 Aralık, mobil tur): üç düğme ve
+       Kart/Liste anahtarı tek satıra sığsın. */
+    sortDateShort: "Tarih",
+    sortScoreShort: "Skor",
+    sortReactionShort: "Tepki",
     filterAll: "Tümü",
     filterThisWeek: "Bu Hafta",
     filterWatchlist: "Takip Ettiklerim",
@@ -1343,6 +1352,8 @@ const tr = {
     subtitle: "Takip edilen şirketler: sektör, piyasa değeri ve hacim",
     sector: "Sektör",
     allSectors: "Tüm Sektörler",
+    moreSectors: "{n} Sektör Daha",
+    lessSectors: "Daha Az Sektör",
     company: "Şirket",
     name: "Şirket Adı",
     price: "Fiyat",

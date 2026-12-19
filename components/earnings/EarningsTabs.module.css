@@ -15,7 +15,8 @@
   .full { display:none; }
   .short { display:inline; }
   nav.tabs ul { justify-content:space-between; }
-  nav.tabs a { padding-inline:4px; font-size:13px; }
+  /* En az 44 piksel en (19 Aralık): "Takip" 40×44 ölçülüyordu (`olc.mjs`). */
+  nav.tabs a { min-width:44px; justify-content:center; padding-inline:4px; font-size:13px; }
 }
 @media (max-width:349px) {
   nav.tabs a { padding-inline:2px; font-size:12px; }

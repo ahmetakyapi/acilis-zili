@@ -758,23 +758,44 @@ export default async function AnalysisDetailPage(
               <LogoTile symbol={symbol} logoUrl={symbolMeta?.logoUrl} size="sm" />
             </span>
             <span className="flex min-w-0 flex-col leading-[1.15]">
-              <span className="truncate text-read font-extrabold tracking-[-0.01em] text-strong">{symbol}</span>
-              <span className="truncate text-nano font-semibold text-muted max-md:hidden">{shortPeriod}</span>
+              {/* 800 → 600 (19 Aralık 2026, Mobil Tur; ağırlık disiplini:
+                  800/900 yok). Sembol hâlâ çubuğun en koyu öğesi. */}
+              <span className="truncate text-read font-semibold tracking-[-0.01em] text-strong">{symbol}</span>
+              <span className="truncate text-nano font-medium text-muted max-md:hidden">{shortPeriod}</span>
             </span>
-            <VerdictPill verdict={verdict} label={verdictLabel(verdict, t)} score={row.score} size="xs" />
+            {/* Telefonda hap yok: 112 piksellik kimlik bütçesinde sembolü
+                0 piksele eziyordu (19 Aralık 2026, Mobil Tur). */}
+            <span className="flex max-sm:hidden">
+              <VerdictPill verdict={verdict} label={verdictLabel(verdict, t)} score={row.score} size="xs" />
+            </span>
             {liveText && (
-              <span className="figure shrink-0 text-read font-bold text-strong max-lg:hidden">
+              <span className="figure shrink-0 text-read font-semibold text-strong max-lg:hidden">
                 {liveText}
               </span>
             )}
           </>
         }
+        /* TELEFONDA ÜÇ SEKME, HEPSİ GÖRÜNÜR (19 Aralık 2026, Mobil Tur;
+           sahibinin sözü "bazı kelimeler kesiliyor gibi"). Beş sekme 390'da
+           403 piksel metin istiyordu, şerit 342: "İleriye Bakış" "İl…" diye
+           solarak kesiliyordu (kenar solması 48 pikselle bile son sekme
+           yarımdı). < 768'de "Genel Bakış" (kapak, çubuğun hemen üstünde ve
+           sayfanın başı) ile "Kaynaklar" (İleriye Bakış'ın hemen altı)
+           gizli; kalan üç bölüm adı tam: "Rakamlar · Değerlendirme ·
+           İleriye Bakış" metni 224 piksel, şerit 342 (390) / 312 (360) —
+           yapışık değilken hepsi sığıyor. Yapışınca kimlik 127 piksel alır
+           ve şerit yine kenar solmasıyla kayar, etkin sekme ortalanır
+           (SectionNav). Bölüm adı da kısaldı: "Özet ve Değerlendirme" →
+           "Değerlendirme" (bölüm başlığıyla aynı anahtar, ChapterHeading
+           kuralı). */
         items={[
-          { id: "report-overview", label: t.analysis.reportOverview },
+          { id: "report-overview", label: t.analysis.reportOverview, className: styles.navPhoneHidden },
           { id: "report-figures", label: t.analysis.chapterFigures },
           { id: "report-reading", label: t.analysis.chapterReading },
           { id: "report-outlook", label: t.analysis.reportOutlook },
-          ...(sources.length > 0 ? [{ id: "report-sources", label: t.analysis.sourcesLabel }] : []),
+          ...(sources.length > 0
+            ? [{ id: "report-sources", label: t.analysis.sourcesLabel, className: styles.navPhoneHidden }]
+            : []),
         ]}
       />
 

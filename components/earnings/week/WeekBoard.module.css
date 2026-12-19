@@ -870,3 +870,10 @@
   .dayNameFull { display:none; }
   .dayNameShort { display:inline; }
 }
+
+/* MOBİL TUR (19 Aralık 2026): en büyükler karosunda ad 390'da kesiliyordu
+   ("NVIDIA Corporat…", 90 piksellik sütunda 119 piksel); telefonda iki
+   satıra sarar, kelime ortasından kırılmaz. */
+@media (max-width: 639px) {
+  .tileName { overflow: visible; white-space: normal; text-overflow: clip; line-height: 1.3; }
+}

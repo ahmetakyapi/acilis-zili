@@ -34,7 +34,12 @@
    geçişi 180 ms ve ok 200 ms (220 idi), ok (2,-2). */
 .tile.tile { transition-duration:180ms; }
 .tile.tile:active { scale:.992; }
-.tile.tile b { font-size:15px; font-weight:700; }
+/* 700 → 600 (19 Aralık 2026, mobil tur — kabuk; sahibinin sözü: "bazı
+   kalın detayları iyileştirelim"): 30 karo başlığı 700'de bir kalın
+   duvar gibi okunuyordu. Ağırlık disiplininde kart başlığı 600; karoyu
+   ikon ve boşluk ayırıyor. Grup başlığı da 700 → 600 (aşağıda). */
+.tile.tile b { font-size:15px; font-weight:600; }
+.groupTitle.groupTitle { font-weight:600; }
 .tile.tile > span[aria-hidden] { transition-duration:180ms; }
 .tile.tile > svg { transition-duration:180ms, 200ms; }
 @media (prefers-reduced-motion:reduce) { .tile.tile:active { scale:none; } }
@@ -133,7 +138,7 @@
 @media(max-width:639px) {
   .tile.tile > span.art[aria-hidden] { width:38px; height:auto; }
   .tile.tile { column-gap:8px; padding-right:10px; }
-  /* Ortak ölçü: küçük kart başlığı 14/700 (arayuz.md). 15'te 390'da yedi
+  /* Ortak ölçü: küçük kart başlığı 14 (19 Aralık 2026: 600). 15'te 390'da yedi
      başlık iki satıra kırılıyordu. */
   .tile.tile b { font-size:14px; }
 }
@@ -141,5 +146,11 @@
    künye (`--font-mono`, yeni kullanım açılmaz) "Bil"in yanında satırı
    kırıyordu ("Hisseyi / Bil Bulmaca #53"). */
 .tile.tile b > span[class*="menuLive"] {
-  display:block; margin:2px 0 0; font-family:inherit; font-size:12px; font-weight:600; letter-spacing:0;
+  /* 12/600 → 13/500 (19 Aralık 2026): metin tabanı ve künye ağırlığı. */
+  display:block; margin:2px 0 0; font-family:inherit; font-size:13px; font-weight:500; letter-spacing:0;
 }
+
+/* GÖRÜNÜM BLOĞU (19 Aralık 2026; gerekçe page.tsx). Gruplar arası ritim
+   `.menuGroups`un 26 pikseli; blok sayfa ızgarasının aralığında
+   (`--page-section-gap`, 18/24) durduğu için farkı kendi üst payıyla alır. */
+.appearance { margin-top:max(0px, calc(26px - var(--page-section-gap))); }

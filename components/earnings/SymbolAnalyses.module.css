@@ -63,3 +63,7 @@
   .row:hover .arrow { translate: 3px 0; color: var(--primary-ink); }
 }
 @media (prefers-reduced-motion: reduce) { .row, .arrow { transition: none; } }
+
+/* Ağırlık disiplini (19 Aralık 2026, mobil tur): satırda dönem 700 + tepki
+   700 iki kalın öğe; dönem 600, tepki 600. */
+.period, .reactionHead b, .reactionInline b { font-weight: 600; }

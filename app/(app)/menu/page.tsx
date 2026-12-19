@@ -24,7 +24,8 @@ import { foldForSearch } from "@/lib/search-fold";
 import { MenuDirectory } from "./MenuDirectory";
 import { Panel, ButtonLink } from "@/components/ui/primitives";
 import own from "./menu.module.css";
-import { getI18n, type Dictionary } from "@/lib/i18n";
+import { getI18n, getTheme, type Dictionary } from "@/lib/i18n";
+import { PreferenceSettings } from "@/components/layout/preference-controls";
 import { MORE_GROUPS, NAV_ITEMS, gatedVisible, menuGroupOf, type MoreGroup } from "@/components/layout/nav-items";
 import { hasRiskMenu } from "@/lib/risk/store";
 import { puzzleDayKey, puzzleNumber } from "@/lib/stock-puzzle";
@@ -86,6 +87,7 @@ const GROUP_TITLE = {
 
 export default async function MenuPage() {
   const { t, locale } = await getI18n();
+  const theme = await getTheme();
   const session = await auth();
   const username = session?.user?.name ?? null;
   const avatar = session?.user?.id ? await getUserAvatar(session.user.id) : null;
@@ -219,7 +221,7 @@ export default async function MenuPage() {
           </span>
           )}
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-read font-bold text-strong">
+            <span className="block truncate text-read font-semibold text-strong">
               {username ?? t.menu.guestTitle}
             </span>
             <span className="mt-0.5 block text-small leading-snug text-muted">
@@ -243,6 +245,32 @@ export default async function MenuPage() {
           )}
         </Panel>
       </MenuDirectory>
+
+      {/* GÖRÜNÜM BLOĞU (19 Aralık 2026, mobil tur — kabuk; sahibinin tercihi:
+          telefonda başlıkta yalnız logo ve hesap, dil ile tema menünün
+          İÇİNDE). Tema ve dil telefonda yalnız başlıktaki hesap dairesinin
+          açılır panelindeydi; Menü sekmesine "ayarlar burada olur" diye gelen
+          okur onları bulamıyordu. Aynı iki denetim (`PreferenceSettings`,
+          /ayarlar'ın Görünüm paneli) dizinin sonunda, grup başlığı diliyle.
+          Aramada süzülen bir dizin değil, sabit bir blok: arama sürerken
+          de yerinde. */}
+      <section aria-labelledby="menu-gorunum" className={own.appearance}>
+        <h2 id="menu-gorunum" className={`${polish.menuGroupTitle} ${own.groupTitle}`}>
+          {t.settings.appearance}
+        </h2>
+        <Panel className="p-4 sm:p-5">
+          <PreferenceSettings
+            initialTheme={theme}
+            initialLocale={locale}
+            labels={{
+              theme: t.settings.theme,
+              themeLight: t.settings.themeLight,
+              themeDark: t.settings.themeDark,
+              language: t.settings.language,
+            }}
+          />
+        </Panel>
+      </section>
 
       {/* GitHub bandı burada YOK — sayfanın hemen altındaki alt bilgi zaten
           aynı bandı taşıyor ve iki kez göstermek gereksiz tekrar oluyordu. */}

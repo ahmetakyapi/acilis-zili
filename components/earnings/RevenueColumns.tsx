@@ -103,8 +103,11 @@ const MAX_BAR_WIDTH = 78;
  */
 const GRID_SHAPE = "gap-1.5 pr-2 sm:gap-2 sm:pr-3";
 
-/** Öngörü sütununun komşusundan aldığı nefes — margin değil dolgu, gerekçe altta. */
-const PROJECTED_INSET = "pl-1.5 sm:pl-3";
+/** Öngörü sütununun komşusundan aldığı nefes — margin değil dolgu, gerekçe altta.
+    TELEFONDA YOK (19 Aralık 2026, Mobil Tur): 390'da hücre ~45 piksel ve 6
+    piksellik nefes "1Ç27Ö" etiketini 39 piksele sıkıştırıyordu (etiket 40);
+    öngörü sütununu türü olarak kesikli çerçeve ve mavi zaten ayırıyor. */
+const PROJECTED_INSET = "sm:pl-3";
 
 /** Eksik çeyrek kırılmasının sütun genişliği. */
 const GAP_TRACK = "12px";
@@ -206,7 +209,7 @@ export function RevenueColumns({
       )}
     >
       <div className={cn(styles.chartHead, "flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5")}>
-        <h2 className="text-read font-bold text-strong">{title}</h2>
+        <h2 className="text-read font-semibold text-strong">{title}</h2>
         <div className="flex items-center gap-3 text-tiny text-muted">
           <span className="flex items-center gap-1.5">
             <span
@@ -326,8 +329,16 @@ export function RevenueColumns({
                            genişliğine sıkışıyor ve nowrap metin taşıp
                            ızgarayı bozuyordu. Sabit yükseklik sütun
                            hizasını koruyor. */
-                        "numeral absolute bottom-0 left-1/2 -translate-x-1/2 whitespace-nowrap text-center text-base font-bold",
-                        bar.projected ? "text-primary" : "text-strong",
+                        /* TEK VURGU (19 Aralık 2026, Mobil Tur): altı sütunun
+                           altısı da 14/700 basılıyordu, bir sırada altı kalın
+                           sayı. Son gerçekleşen çeyrek 600 ve mürekkepte;
+                           ötekiler 500 gövde tonunda, öngörü mavide. */
+                        "numeral absolute bottom-0 left-1/2 -translate-x-1/2 whitespace-nowrap text-center text-small sm:text-base",
+                        bar.projected
+                          ? "font-medium text-primary"
+                          : index === latestActual
+                            ? "font-semibold text-strong"
+                            : "font-medium text-body",
                       )}
                     >
                       {bar.projected
@@ -364,7 +375,7 @@ export function RevenueColumns({
                     }}
                   />
                 </div>
-                <p id={readoutId} className={cn(styles.readoutLine, "text-tiny font-semibold text-body")}>
+                <p id={readoutId} className={cn(styles.readoutLine, "text-tiny font-medium text-body")}>
                   {readoutOf(bar, index)}
                 </p>
               </li>
@@ -409,7 +420,7 @@ export function RevenueColumns({
                 gereksiz yere daha da daraltırdı. */}
             <span
               className={cn(
-                "block text-center text-small font-semibold leading-[1.25]",
+                "block whitespace-nowrap text-center text-small font-medium leading-[1.25] tracking-[-0.01em]",
                 bar.projected ? "text-primary" : "text-muted",
               )}
             >
@@ -446,16 +457,24 @@ export function RevenueColumns({
                        piksel taşıyordu (çip 44, sütun 41,5); harf aralığı
                        yetmedi. ≤ 379'da ONDALIKSIZ yazılır ("+%24"); tam
                        değer ekran okuyucuda ve geniş ekranda. */
-                    "numeral whitespace-nowrap rounded-xs px-1 text-nano font-bold leading-[18px] max-sm:px-0 max-sm:tracking-[-0.03em]",
+                    /* TELEFONDA HAP DEĞİL, RENKLİ RAKAM (19 Aralık 2026,
+                       Mobil Tur): altı dolgulu hap 390'da birbirine 4,6
+                       piksel kalıyor ("+%7,2+%14,9+%33,3" tek şerit gibi
+                       okunuyordu), 360'ta ondalıksız sürüm devreye
+                       giriyordu. Telefonda dolgu ve çerçeve yok, ondalık
+                       yok ("+%33"): sütun başına ~30 piksel, aralar ≥ 12.
+                       Tam değer okuma satırında ve ekran okuyucuda. Geniş
+                       ekranda hap yerinde. */
+                    "numeral whitespace-nowrap rounded-xs text-nano font-medium leading-[18px] sm:px-1",
                     bar.projected
-                      ? "border border-dashed border-primary text-primary"
+                      ? "text-primary sm:border sm:border-dashed sm:border-primary"
                       : change >= 0
-                        ? "bg-up-wash text-up"
-                        : "bg-down-wash text-down",
+                        ? "text-up sm:bg-up-wash"
+                        : "text-down sm:bg-down-wash",
                   )}
                 >
-                  <span className="max-[379px]:hidden">{formatPercent(change, locale, GROWTH_DIGITS)}</span>
-                  <span className="hidden max-[379px]:inline" aria-hidden>{formatPercent(change, locale, 0)}</span>
+                  <span className="max-sm:hidden">{formatPercent(change, locale, GROWTH_DIGITS)}</span>
+                  <span className="sm:hidden" aria-hidden>{formatPercent(change, locale, Math.abs(change) < 1 ? 1 : 0)}</span>
                 </span>
               )}
             </li>

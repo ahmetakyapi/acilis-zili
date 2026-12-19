@@ -215,7 +215,7 @@ export function GuidanceRanges({
       )}
     >
       <div className={cn(styles.chartHead, "flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5")}>
-        <h2 className="text-read font-bold text-strong">{title}</h2>
+        <h2 className="text-read font-semibold text-strong">{title}</h2>
         <div className="flex items-center gap-3 text-tiny text-muted">
           {/* LEJANT İŞARETLERİ BARDAKİLERİN AYNISI. Mavi olan bir ARALIK —
               iki ucu olan yatay bir şerit; kısa bir hap onu bir nokta gibi
@@ -286,10 +286,13 @@ export function GuidanceRanges({
           return (
             <li key={`${row.label}-${index}`} className={cn(styles.guidanceRow, "flex flex-col gap-1")}>
               <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-                <span className="text-base font-bold text-strong">
+                {/* SATIRDA TEK KALIN (19 Aralık 2026, Mobil Tur): ad 700,
+                    değer 700, yargı 700 — her öngörü satırı üç kalın öğe
+                    taşıyordu. Ad 500, değer 600, yargı 500 ve renkli. */}
+                <span className="text-base font-medium text-strong">
                   {row.label}
                 </span>
-                <span className="numeral whitespace-nowrap text-read font-bold text-strong">
+                <span className="numeral whitespace-nowrap text-read font-semibold text-strong">
                   {formatRange(lo, hi, row.unit)}
                 </span>
               </div>
@@ -463,19 +466,24 @@ export function GuidanceRanges({
                   boyuyordu; okuyucu neyin değerlendirme olduğunu ayırt
                   edemiyordu. */}
               {(note || evaluation) && (
-                <p className="flex flex-wrap items-baseline gap-x-1.5 text-tiny">
+                /* Telefonda bağlam ve yargı ALT ALTA (19 Aralık): yan yana
+                   sarınca yargı satırın ortasından kırılıyor, bağlamla
+                   yargının sınırı okunmuyordu. */
+                <p className="flex flex-col gap-0.5 text-tiny sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-2">
                   {/* Nötr bağlam kayıttan geliyor ("Orta nokta 6,825");
                       yanındaki yargıyla aynı imla — Title Case. */}
                   {note && <span className="text-muted">{titleCaseLabel(note, locale)}</span>}
                   {evaluation && (
                     <span
                       className={cn(
-                        "font-bold",
+                        "font-medium",
                         tone === "up"
                           ? "text-up"
                           : tone === "down"
                             ? "text-down"
-                            : "text-primary",
+                            : /* Yönsüz yargı ("Yatay Seyir") mavi basılıyordu;
+                                 mavi etkileşim rengi (19 Aralık). */
+                              "text-body",
                       )}
                     >
                       {evaluation}

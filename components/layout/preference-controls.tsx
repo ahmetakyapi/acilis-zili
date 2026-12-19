@@ -243,7 +243,7 @@ export function LocaleSegment({
                40×44). Masaüstünde eski ölçü. */
             "min-h-11 min-w-11 px-3 text-tiny uppercase transition-colors sm:min-h-8 sm:min-w-0",
             locale === current
-              ? "bg-primary font-bold text-on-primary"
+              ? "bg-primary font-semibold text-on-primary"
               : "text-muted hover:text-strong",
           )}
         >

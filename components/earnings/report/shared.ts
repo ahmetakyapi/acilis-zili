@@ -18,8 +18,13 @@
  * ile `.plate`in 0.6875rem'i aynı şey değil); çağrı yerleri üstüne kendi
  * puntosunu yazıyor. Sadeleştirmek isteyen önce o farkı ölçsün.
  */
+/* AĞIRLIK 500 (19 Aralık 2026, Mobil Tur; sahibinin isteği "kalın
+   detayları iyileştirelim, göz yoran her şey"). Etiket 700'dü ve kapakta
+   kalın değer + kalın yüzde + kalın etiket aynı satırda üç kalın öğe
+   yapıyordu (390, AVGO: kapakta ≥ 700 ağırlıklı 94 metin öğesi). Etiket
+   artık künye ağırlığında; vurgu sayıda kalıyor. */
 export const PLATE_LABEL =
-  "text-nano font-bold leading-none tracking-[0.02em]";
+  "text-nano font-medium leading-tight tracking-[0.02em]";
 
 /** Hedefe uzaklık ve hangi fiyattan ölçüldüğü. */
 export type Upside = { pct: number; basis: "today" | "report" };

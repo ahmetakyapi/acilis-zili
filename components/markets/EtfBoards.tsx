@@ -194,7 +194,7 @@ function ReturnCell({
   const tone = directionOf(value);
   return (
     <td className={styles.valueCell} data-phone-hide={phoneHidden || undefined}>
-      <span className={cn("numeral font-bold", lastClose ? "text-body" : directionText(tone))}>
+      <span className={cn("numeral font-semibold", lastClose ? "text-body" : directionText(tone))}>
         {lastClose && lastCloseLabel && <BasisMark label={lastCloseLabel} />}
         {formatPercent(value, locale)}
       </span>

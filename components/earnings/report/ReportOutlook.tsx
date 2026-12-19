@@ -61,10 +61,13 @@ export function ReportOutlook({
         footer={
           nextReportText ? (
             <p className="flex flex-wrap items-center gap-x-2 text-small">
-              <span className="font-bold text-strong" lang={locale}>
+              {/* Etiket künye, değer mürekkep (19 Aralık 2026, Mobil Tur):
+                  kalın etiket + kalın mavi değer aynı satırda iki vurguydu;
+                  mavi etkileşim rengi, yalnız takvim düğmesinde. */}
+              <span className="text-body" lang={locale}>
                 {t.analysis.nextEarnings}
               </span>
-              <span className="numeral font-semibold text-primary-ink">
+              <span className="numeral font-semibold text-strong">
                 {!nextPeriodReported && row.nextPeriodLabel ? `${row.nextPeriodLabel} · ` : ""}
                 {nextReportText}
               </span>

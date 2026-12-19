@@ -20,7 +20,9 @@
   margin-block: -11px;
   color: var(--text-muted);
   font-size: var(--text-lead);
-  font-weight: 700;
+  /* 700 → 600 (19 Aralık 2026, mobil tur — "kalın detaylar"): sekme bir
+     seçim, başlık değil; seçili olanı mürekkep tonu ve alt çizgi söylüyor. */
+  font-weight: 600;
   letter-spacing: -.015em;
   line-height: 1.375;
   cursor: pointer;
@@ -49,7 +51,7 @@
 .meta { margin-left:auto; white-space:nowrap; }
 .pager { display:flex; align-items:center; gap:2px; flex:none; margin-left:auto; }
 .meta + .pager { margin-left:0; }
-.pager > span { min-width:68px; color:var(--text-strong); text-align:center; font-size:13px; font-weight:650; white-space:nowrap; }
+.pager > span { min-width:68px; color:var(--text-strong); text-align:center; font-size:13px; font-weight:600; white-space:nowrap; }
 .pager > span > span { color:var(--text-muted); font-weight:500; }
 .pager button {
  position:relative; display:grid; place-items:center; width:34px; height:34px; flex:none;
@@ -74,12 +76,17 @@
  .tab { font-size:15px; }
  .tabs { gap:14px; }
 }
+/* SAYFA SAYACI TOPLAMIYLA (19 Aralık 2026, mobil tur). 390'da sayaç
+   yalnız "1–2" yazıyordu: neyin birinden ikisine olduğu (on şirketin ilk
+   ikisi) okunmuyordu. Toplam ("/ 10") artık dar panelde de kalır; 300
+   pikselin altında (360'ta panel 290) sayacın alt sınırı kalkar ve
+   "1–2 / 10" kendi eninde durur (sekmeler + sayaç 284 piksel). */
 @container cover (max-width:459px) {
  .full { display:none; }
  .short { display:inline; }
- .pager > span { min-width:42px; }
- .pager > span > span { display:none; }
+ .pager > span { min-width:62px; }
 }
+@container cover (max-width:299px) { .pager > span { min-width:0; padding-inline:4px; } }
 @container cover (max-width:401px) { .rail { --visible:2; } }
 @container cover (max-width:289px) {
  .pager > span { position:absolute; height:1px; width:1px; min-width:0; overflow:hidden; clip-path:inset(50%); }

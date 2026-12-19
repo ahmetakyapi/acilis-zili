@@ -375,7 +375,12 @@ export function AppShell({
              temizlemesi yeter — şerit artık orada basılmıyor, 128px'lik
              eski dolgu sayfanın dibinde ölü boşluk bırakıyordu. */
           CONTENT_FRAME,
-          "pb-24 pt-10 lg:pb-20",
+          /* 19 Aralık 2026 (mobil tur — kabuk): `pb-24` (96) sabitti, çubuk
+             ise güvenli alanla büyüyor (57 + max(env, 12) + 1 = 70). Ölçüldü
+             390/360: alt bilginin dibi ile çubuğun tepesi arası 26 piksel;
+             güvenli alan açılan cihazda (cover) bu pay sıfıra iniyordu. Dolgu
+             artık çubuğun formülünü izliyor: her cihazda 32 (8'lik ritim). */
+          "pb-[calc(max(env(safe-area-inset-bottom),12px)+90px)] pt-10 lg:pb-20",
           CONTENT_GUTTER,
           /* Telefonda dizin her ekranda gizli (SiteFooter.tsx, 29 Kasım);
              burada yalnız Menü ekranının geniş hâli. Seçici artık sütunların

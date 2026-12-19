@@ -49,8 +49,6 @@ const HERO_COUNT = 2;
    2 Mr $ (canlıda RBRK 23 Mr $ kart; USA, BOX, CRDO logosuz/küçük → karo). */
 const MID_COUNT = 4;
 const MID_MIN_CAP = 2e9;
-/** Seyrek günde katlanmadan basılan en çok sembol (gerekçe `DaySection`). */
-const SPARSE_INLINE_MAX = 24;
 /** Görünür şirketi bu kadar ya da daha az olan gün satır düzeninde (gerekçe `DaySection`). */
 const ROW_MODE_MAX = 3;
 
@@ -531,8 +529,10 @@ function DaySection({
   const byCapDesc = (x: EarningsRow, y: EarningsRow) => (meta[y.symbol]?.marketCap ?? 0) - (meta[x.symbol]?.marketCap ?? 0);
   const also = (
     <AlsoReporting
-    label={t.earnings.alsoReporting}
-    inline={sparse && rest.length <= SPARSE_INLINE_MAX}
+    /* Kartsız günde liste günün tamamı: başlık "Diğer" demez, pencereler
+       iki sıra açık başlar (19 Aralık; gerekçe `AlsoReporting` → PREVIEW). */
+    label={sparse ? t.earnings.reportingAll : t.earnings.alsoReporting}
+    inline={sparse}
     total={rest.length}
     labels={{ open: t.calendarVisuals.dayList.open, close: t.calendarVisuals.dayList.close }}
     groups={[
@@ -1056,10 +1056,10 @@ function DaySection({
           katmana giren şirketi olmayan günde (cumartesi: tek küçük şirket)
           gün başlığının altında yalnız kapalı bir "Diğer Açıklayanlar (1)"
           katlaması kalıyor, bölüm boş görünüyordu. O günün bütün içeriği bu
-          liste: `SPARSE_INLINE_MAX` sembole kadar katlanmadan, başlığın
-          hemen altında tek satır çip olarak basılır. Daha kalabalık seyrek
-          günde (profili gelmemiş onlarca sembol) katlama kalır — HTML yükü
-          gerekçesi `AlsoReporting` başında. */}
+          liste, başlığın hemen altında. DEĞİŞTİ (19 Aralık 2026): 24 sembole
+          kadar bütün çipler açıktı (`SPARSE_INLINE_MAX`, kalktı) ve 390'da
+          çip duvarı oluyordu; şimdi pencere başına iki sıra açık, fazlası
+          katlamada (`AlsoReporting` → `PREVIEW_INLINE`). */}
       {mid.length === 0 && also}
     </section>
   );

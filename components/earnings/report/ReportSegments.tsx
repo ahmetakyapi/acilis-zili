@@ -82,27 +82,19 @@ export function ReportSegments({
             <ul className={styles.segments} lang={lang}>
               {rows.map((segment) => (
                 <li key={segment.name} className={styles.segment}>
+                  {/* ÜÇ KAT, HER GENİŞLİKTE AYNI (19 Aralık 2026, Mobil Tur):
+                      ad + tutar · pay çubuğu · pay ve değişim. Tutar, pay ve
+                      değişim adın altında tek satıra diziliyordu ("26,5 Mr $
+                      Pay %74,9 ▲ %140,0 Yıllık"): üç sayı yan yana, ilki
+                      kalın, aralar sıkışık. Tutar artık adın hizasında
+                      sağda (tek vurgu, 600); pay ve değişim çubuğun altında
+                      künye tonunda. Uzun ad sarar, tutar sağda kalır. */}
                   <div className={styles.segmentHead}>
                     <span className={styles.segmentName}>
                       {titleCaseLabel(segment.name, lang)}
                     </span>
-                    <span className={styles.segmentFigures} lang={locale}>
-                      <span className={cn("figure", styles.segmentMoney)}>
-                        {formatMoneyCompact(segment.revenue, locale)}
-                      </span>
-                      <span className="figure">
-                        {x.share} {formatPercentPlain(segment.share * 100, locale, 1)}
-                      </span>
-                      {segment.yoyPct !== null && segment.yoyPct !== undefined && (
-                        <span
-                          className={cn(
-                            "figure font-semibold",
-                            segment.yoyPct >= 0 ? "text-up" : "text-down",
-                          )}
-                        >
-                          {yoyText(segment.yoyPct, locale)} {x.yearly}
-                        </span>
-                      )}
+                    <span className={cn("figure", styles.segmentMoney)} lang={locale}>
+                      {formatMoneyCompact(segment.revenue, locale)}
                     </span>
                   </div>
                   {/* Çubuk sayının kopyası: pay yanında metin olarak yazılı. */}
@@ -122,6 +114,21 @@ export function ReportSegments({
                       style={{ width: `${segment.share * 100}%` }}
                     />
                   </div>
+                  <p className={styles.segmentFigures} lang={locale}>
+                    <span className="figure">
+                      {x.share} {formatPercentPlain(segment.share * 100, locale, 1)}
+                    </span>
+                    {segment.yoyPct !== null && segment.yoyPct !== undefined && (
+                      <span
+                        className={cn(
+                          "figure font-medium",
+                          segment.yoyPct >= 0 ? "text-up" : "text-down",
+                        )}
+                      >
+                        {yoyText(segment.yoyPct, locale)} {x.yearly}
+                      </span>
+                    )}
+                  </p>
                   {segment.note && <p className={styles.segmentNote}>{segment.note}</p>}
                 </li>
               ))}

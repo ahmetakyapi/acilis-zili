@@ -302,7 +302,7 @@ export function ThemeTable({
       </FoldToggle>
       {/* KÜNYE: şeridin gerçek ölçeği; taşan varsa kesik ucun anlamı; son
           kapanış satırı varsa (telefonda yazısı yok) onun cümlesi. */}
-      <p className={board.note}>
+      <p className={cn(board.note, lead !== "day" && board.phoneQuiet)}>
         {labels.scaleNote.replace("{day}", `±${formatPercentPlain(span, locale, 0)}`)}
         {anyOver && ` ${labels.overNote}`}
         {anyStale && <span className={styles.staleNote}>{` ${labels.lastCloseNote}`}</span>}

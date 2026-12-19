@@ -179,7 +179,9 @@
   background: var(--premium-surface);
   color: var(--text-strong);
   font-size: var(--text-base);
-  font-weight: 600;
+  /* 600 → 500 (19 Aralık 2026): ikincil eylem; birincil butonun (600)
+     yanında ikinci bir kalın öğe olmasın. */
+  font-weight: 500;
   transition: border-color 180ms var(--ease-brand), background-color 180ms var(--ease-brand), color 180ms var(--ease-brand);
 }
 
@@ -269,7 +271,10 @@
   gap: 0.5rem;
   color: var(--text-strong);
   font-size: var(--text-base);
-  font-weight: 700;
+  /* 700 → 600 (19 Aralık 2026, mobil tur — kabuk): ağırlık disiplininde
+     bölüm başlığı 600; dört sütun başlığı ve marka adı aynı hatta 700'de
+     art arda kalın bir şerit kuruyordu. */
+  font-weight: 600;
 }
 
 .head > svg {

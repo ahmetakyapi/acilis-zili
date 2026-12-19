@@ -388,6 +388,8 @@ export function EarningsHorizon({
           moreUnit: h.moreUnit,
           list: t.common.showAll,
           dayList: h.dayList,
+          dayAll: h.dayAll,
+          closedShort: h.closedShort,
         }}
       />
       {/* KÜNYE TEK SATIR + KATLI AYRINTI (25 Ekim, kart turu). Burada iki

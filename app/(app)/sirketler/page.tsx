@@ -59,6 +59,7 @@ import {
 } from "@/lib/utils";
 
 import { ChipStrip } from "@/components/ui/ChipStrip";
+import { FoldToggle } from "@/components/ui/FoldToggle";
 import { pageMetadata } from "@/lib/page-meta";
 import { ScrollEdges } from "@/components/ui/ScrollEdges";
 import { aliasSymbols } from "@/db/seed/aliases";
@@ -157,7 +158,11 @@ function SectorChip({
       scroll={false}
       aria-current={active ? "true" : undefined}
       className={cn(
-        "inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 sm:min-h-[34px] text-small font-semibold transition-colors",
+        /* Ağırlık 600 → 500, sayı 700 → 600 (19 Aralık 2026, mobil tur —
+           "kalın detaylar"): on beş çiplik kümede her çipte iki kalın öğe
+           vardı; seçili çipi dolgu söylüyor, kalınlık değil. Telefonda yazı
+           13 → 14. */
+        "inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 sm:min-h-[34px] text-base sm:text-small font-medium transition-colors",
         active
           ? "border-transparent bg-primary text-on-primary"
           : "border-line bg-surface text-body hover:border-line-strong hover:text-strong",
@@ -166,7 +171,7 @@ function SectorChip({
       {label}
       <span
         className={cn(
-          "numeral text-tiny font-bold",
+          "numeral text-tiny font-semibold",
           /* SAYI TAM BEYAZ. Saydamlık (/70) mavi zemin üstünde kontrastı
              3,2'ye düşürüyordu; WCAG AA küçük punto için 4,5 istiyor ve
              kalın olması bunu değiştirmiyor (eşik 18,66px'ten büyük
@@ -185,6 +190,10 @@ function SectorChip({
    components/markets/BoardTable.tsx — Endeks Bileşenleri'yle aynı bileşen.
    Buradaki `SortHead`in karar yorumları (üç hâlli sıralama imi, `aria-sort`,
    `scroll={false}`, telefonda 44 piksellik hedef) onunla birlikte taşındı. */
+
+/** Telefonda katlanmadan görünen sektör çipi sayısı ("Tüm Sektörler" hariç);
+    390'da iki-üç satır (ölçüm CompanyDirectory.module.css → "Telefon çipleri"). */
+const PHONE_CHIPS = 4;
 
 /** Boşluk ve noktalamasız eşleşmenin en kısa sorgusu. */
 const COMPACT_MIN = 3;
@@ -442,6 +451,54 @@ export default async function CompaniesPage(props: PageProps<"/sirketler">) {
             </ChipStrip>
           </div>
         )}
+        {/* TELEFONDA ŞERİT DEĞİL, SARAN ÇİPLER + KATLAMA (19 Aralık 2026,
+            mobil tur; sahibinin sözü: "bazı kelimeler kesiliyor gibi…
+            görmek istediklerini daha kolay görebilsinler"). 390'da kayan
+            şerit iki çip ve üçüncünün yarısını ("Ya…") gösteriyor, kalan on
+            iki sektör ekran dışında ve sağdaki yön butonunun altında
+            kalıyordu. Telefonda çipler sarar: "Tüm Sektörler" + ilk
+            `PHONE_CHIPS` sektör açık, kalanı yerinde açılan katlamada
+            (`FoldToggle phone`, JS'siz); seçili sektör hiç katlanmaz. Aynı
+            bağlantılar ≥ 640'ta şeritte; iki kopyadan yalnız biri
+            görünür (öteki `display:none`, yardımcı teknolojiye de yok). */}
+        {shownGroups.length > 0 && (!query || shownGroups.length > 1 || activeGroup) && (() => {
+          const folded = shownGroups.filter((group, index) => index >= PHONE_CHIPS && group.key !== activeGroup?.key).length;
+          return (
+            <div className={companyStyles.phoneChips}>
+              <FoldToggle
+                id="sector-chips-fold"
+                phone
+                hiddenCount={folded}
+                more={t.companies.moreSectors.replace("{n}", String(folded))}
+                less={t.companies.lessSectors}
+              >
+                <ul>
+                  <li>
+                    <SectorChip
+                      href={sectorHref(null)}
+                      active={!activeGroup}
+                      label={t.companies.allSectors}
+                      count={matched.length.toLocaleString(locale)}
+                    />
+                  </li>
+                  {shownGroups.map((group, index) => {
+                    const active = group.key === activeGroup?.key;
+                    return (
+                      <li key={group.key} data-fold={index >= PHONE_CHIPS && !active ? "" : undefined}>
+                        <SectorChip
+                          href={sectorHref(active ? null : group.key)}
+                          active={active}
+                          label={sectorGroupLabel(group, locale)}
+                          count={(groupCounts.get(group.key) ?? 0).toLocaleString(locale)}
+                        />
+                      </li>
+                    );
+                  })}
+                </ul>
+              </FoldToggle>
+            </div>
+          );
+        })()}
 
       </header>
 
@@ -1122,8 +1179,12 @@ async function CompaniesTable({
         {/* KÜNYE: şeritlerin ölçeği (gece turundan beri listenin gerçek
             ölçeği) ve haftalığın tanımı — Endeks Bileşenleri'ndeki
             cümlelerin aynısı (aynı fonksiyon, aynı söz). */}
+        {/* Telefonda çubuk yalnız sıralanan harekette (BoardTable.module.css
+            → "ÇUBUK YALNIZ SIRALANAN HAREKETTE"); piyasa değeri, fiyat ya da
+            hacim sırasında listede çubuk yok, ölçeğini anlatan künye de
+            telefonda düşer (19 Aralık 2026). */}
         {rows.length > 0 && (
-          <p className={board.note}>
+          <p className={cn(board.note, lead !== "degisim" && lead !== "hafta" && table.phoneQuiet)}>
             {t.markets.laneScaleNote
               .replace("{day}", `±${formatPercentPlain(daySpan, locale, 0)}`)
               .replace("{week}", `±${formatPercentPlain(weekSpan, locale, 0)}`)}

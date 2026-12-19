@@ -67,8 +67,12 @@ header.hero.hero.hero {
 
 /* Tek yükleme göstergesi tablonun. Aynı kotasyonu bekleyen kapak,
    CompanyLeaders ile aynı kap genişliğinde dikey yerini ayırır. */
-/* Başlık 38, ara 8, şirket satırı 103 px. */
-.reserve { height:149px; }
+/* Başlık 38, ara 8, şirket satırı 103 px.
+   19 Aralık 2026 (mobil tur): karoda ad artık sarar ve iki satırlık yer
+   ayırır (CompanyLeaders.module.css); kapak ölçüldü 1440/1024/768'de 183,
+   390'da 166 piksel (sahte veri, on lider). Yer tutucu aynı boyda. */
+.reserve { height:183px; }
+@media(max-width:639px) { .reserve { height:166px; } }
 @media(max-width:1099px) {
  header.hero.hero.hero { grid-template-columns:minmax(328px,36%) minmax(0,1fr); gap:14px 16px; }
  .visual { padding-inline-start:16px; }
@@ -89,4 +93,21 @@ header.hero.hero.hero {
  .title h1 { font-size:25px; }
  .coverage { gap:3px 6px; }
  .coverage > div + div::before { display:none; }
+}
+
+/* ---- Telefon çipleri (19 Aralık 2026, mobil tur; gerekçe page.tsx →
+   "TELEFONDA ŞERİT DEĞİL"). < 640 kayan şerit gizli, saran çipler ve
+   katlama anahtarı görünür; ≥ 640 tersi. Anahtar çiplerin ardında aynı
+   hatta, çip biçiminde (kenarlıksız, mavi metin): "+10 Sektör Daha".
+   FoldToggle'ın kabı (`> div`) burada sarar; liste `display:contents` ile
+   çipleri doğrudan o kaba bırakır. Anahtarın ortak 12,5 piksellik yazısı
+   burada 14'e çıkar (künye/etiket ≥ 13). ---- */
+.phoneChips { display:none; grid-column:1 / -1; flex-wrap:wrap; align-items:center; gap:8px 6px; padding-top:12px; border-top:1px solid var(--line-soft); }
+.phoneChips > div { display:flex; flex:1 1 100%; flex-wrap:wrap; align-items:center; gap:8px 6px; }
+.phoneChips ul { display:contents; margin:0; padding:0; list-style:none; }
+.phoneChips li { display:flex; }
+.phoneChips label { min-height:44px; padding-inline:10px; border-radius:999px; font-size:14px; }
+@media(max-width:639px) {
+ .filters { display:none; }
+ .phoneChips { display:flex; }
 }

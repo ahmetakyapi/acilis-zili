@@ -413,3 +413,13 @@
   .time { flex-direction: column; align-items: flex-start; gap: 3px; }
   .clock { flex-direction: row; line-height: 1.3; }
 }
+
+/* MOBİL TUR (19 Aralık 2026). Haftanın takvimi satırında şirket adı tek
+   satıra kesiliyordu ("The J. M. Smucker Com…", "Paramount Skydance C…",
+   390, sahte veri); telefonda ad sarar. Ağırlık: saat 700 → 600, etiket
+   600 → 500, sürpriz 700 → 600 (satırda tek kalın öğe sembol). */
+@media (max-width: 767px) {
+  .name { overflow: visible; white-space: normal; text-overflow: clip; }
+}
+.clock, .surprise { font-weight: 600; }
+.label { font-weight: 500; }

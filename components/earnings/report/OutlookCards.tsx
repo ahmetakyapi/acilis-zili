@@ -6,7 +6,6 @@ import type { AutoLinker } from "@/lib/autolink";
 import { splitPoint } from "@/lib/analysis-visuals";
 import { splitLeadingDate } from "@/lib/earnings-report";
 import { FoldToggle } from "@/components/ui/FoldToggle";
-import { cn } from "@/lib/utils";
 import styles from "./ReportVisuals.module.css";
 
 /**
@@ -55,11 +54,11 @@ export function OutlookBalance({
           <h2 id="report-balance" className="text-read">
             {title}
           </h2>
-          <span className={styles.cardMeta}>
-            {labels.count
-              .replace("{strengths}", String(strengths.length))
-              .replace("{risks}", String(risks.length))}
-          </span>
+          {/* BAŞLIK SAYACI KALKTI (19 Aralık 2026, Mobil Tur): aynı iki sayı
+              üç kez yazılıydı — başlıkta "5 Güçlü Yön · 5 Risk", her
+              sütunun başında "5", katlamada "2 Madde Daha". arayuz.md
+              "Yoğunluk": katlıyken başlık sayacı yazılmaz, sayıyı anahtar
+              söyler. Sütun sayaçları da kalktı (aşağıda). */}
         </header>
         <div className={styles.balanceGrid} data-columns={columns.length} lang={lang}>
           {columns.map(({ key, title: columnTitle, points, Icon }) => (
@@ -69,7 +68,6 @@ export function OutlookBalance({
                   <Icon weight="duotone" size={18} />
                 </span>
                 <h3 className="text-base">{columnTitle}</h3>
-                <span className={cn(styles.balanceCount, "numeral")}>{points.length}</span>
               </div>
               {/* TELEFONDA İLK ÜÇ MADDE (28 Kasım, Tur 3): altı güçlü yön
                   ve altı risk 390'da ~900 piksel alt alta liste oluyordu.
@@ -150,7 +148,6 @@ export function UpcomingTrack({
           <h2 id="report-upcoming" className="text-read">
             {title}
           </h2>
-          <span className={cn(styles.cardMeta, "numeral")}>{points.length}</span>
         </header>
         {points.length > 0 && (
           <ol

@@ -152,9 +152,9 @@
 }
 
 .coverLeadFacts dt {
-  font-size: 0.8rem;
-  color: var(--text-muted);
-  font-weight: 600;
+  font-size: 0.8125rem;
+  color: var(--text-body);
+  font-weight: 500;
 }
 
 .coverLeadFacts dd:not(.coverMetricNote) {
@@ -173,20 +173,60 @@
 
 /* Etiketin ayrıntısı (parantez, GAAP) kendi satırında, küçük (gerekçe
    ReportCover → `coverLabel`). */
+/* Künye tabanı 13 (19 Aralık 2026, Mobil Tur): alt etiket ve not 12
+   pikseldi, not 600. Not artık 500 ve rengi yalnız yön parçasında
+   (`MetricNote`). */
 .coverLabelSub {
   display: block;
   margin-top: 1px;
-  font-size: 0.75rem;
-  font-weight: 500;
+  font-size: 0.8125rem;
+  font-weight: 400;
   color: var(--text-muted);
 }
 
 .coverMetricNote {
   margin-top: 0;
   text-wrap: pretty;
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 1.55;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* ---- Kapak künyesi: tarih ve sonraki bilanço (19 Aralık 2026) ----
+   Gerekçe ReportCover ("KÜNYE İKİ SAKİN SATIR"). Telefonda iki çerçevesiz
+   satır, alt alta; 640 ve üstünde yan yana iki çip (eski görünüm). */
+.coverMeta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  font-size: var(--text-small);
+  line-height: 1.4;
+}
+.coverMetaChip {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  min-height: 1.75rem;
+}
+@media (min-width: 640px) {
+  .coverMeta {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .coverMetaChip {
+    padding-inline: 0.625rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm, 0.375rem);
+    background: var(--surface-solid);
+  }
+  .coverMetaNext {
+    padding-right: 0.25rem;
+    border-color: var(--primary-faint);
+    background: var(--primary-wash);
+  }
 }
 
 /* Kapaktaki mini çeyrek grafiği ve kuralları (eksik çeyrek boşluğu, `--bar`
@@ -266,7 +306,10 @@
   line-height: 1.75;
   letter-spacing: -0.025em;
   color: var(--text-strong);
-  font-weight: 600;
+  /* 600 → 400 (19 Aralık 2026, Mobil Tur): dört-beş satırlık gerekçe
+     paragrafı yarı kalındı; kapakta en uzun metin en ağır metindi. Gövde
+     400, mürekkep tonu vurguyu taşıyor. */
+  font-weight: 400;
   text-wrap: pretty;
 }
 
@@ -371,10 +414,11 @@
 }
 
 .metricLabel {
-  color: var(--text-muted);
-  font-size: 0.8rem;
-  line-height: 1.5;
-  font-weight: 600;
+  color: var(--text-body);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  font-weight: 500;
+  text-wrap: pretty;
 }
 
 .metricValue {
@@ -391,7 +435,7 @@
   align-self: end;
   text-wrap: pretty;
   line-height: 1.5;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
 }
 
 .metricGrid[data-count="6"] {
@@ -429,10 +473,12 @@
    bölüm (`ChapterHeading`), panel (bu ölçü: grafikler, Özet, Detaylı
    Değerlendirme, üç madde kartı, yaklaşan bilançolar) ve etiket
    (`.plate`: Genel Görüş). */
+/* 700 → 600 (19 Aralık 2026, Mobil Tur; ağırlık disiplini: kart ve
+   bölüm başlığı 600, 700 yalnız ekranın tek kahramanı). */
 .chartHead h2,
 .panelHead h2 {
   font-size: var(--text-title);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.3;
   letter-spacing: -0.025em;
 }
@@ -994,10 +1040,6 @@
     line-height: 1.35;
   }
 
-  .coverMetricNote {
-    font-size: 0.75rem;
-    line-height: 1.5;
-  }
   .coverMetricNote [data-note-sep] { display: none; }
   .coverMetricNote [data-note-part] { display: block; }
 
@@ -1062,18 +1104,10 @@
     gap: 0.35rem;
   }
 
-  .metricLabel {
-    font-size: 0.75rem;
-  }
-
   .metricValue,
   .metricGrid[data-count="6"] .metricItem:nth-child(-n + 2) .metricValue {
     font-size: clamp(1.6rem, 6vw, 2.5rem);
     padding-top: 1rem;
-  }
-
-  .metricNote {
-    font-size: 0.75rem;
   }
 
   .ceoQuote {
@@ -1412,4 +1446,102 @@
   .reportNav a { padding-inline: 0.6rem; }
   .reportNav > div[data-edge="end"] { mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent 100%); }
   .reportNav > div[data-edge="both"] { mask-image: linear-gradient(90deg, transparent 0, #000 28px, #000 calc(100% - 48px), transparent 100%); }
+}
+
+/* ==========================================================================
+   MOBİL TUR (19 Aralık 2026) — sahibinin isteği: "bilanço detay ekranını
+   iyileştirelim; daha güzel ve kolay okunabilsin, bazı kelimeler kesiliyor
+   gibi … fontları, bazı kalın detayları iyileştirelim". Ölçümler gerçek
+   sayfa + sahte sağlayıcı, `/bilancolar/avgo/4c-fy2026` (canlı Broadcom
+   4Ç FY2026 metinleri) ve `/bilancolar/hd/3c-2026`, 390 ve 360.
+   ========================================================================== */
+
+/* RAKAMLAR TELEFONDA LİSTE. İki sütunlu kartlarda kart ~170 piksel kalıyor,
+   "Yapay Zekâ Yarı İletken Geliri" 12 piksellik etiketle iki satıra
+   kırılıyor, üçüncü kart tek başına tam genişliğe yayılıyordu; kart içleri
+   üst üste bindirilmiş üç farklı boydaydı. Artık tek kutu, saç teliyle
+   ayrılmış satırlar: üstte etiket tek satır, altında solda sayı (28), sağda
+   künye parçaları alt alta (`data-note-part`). Sayılar aynı sol hatta. */
+@media (max-width: 639px) {
+  .metricGrid,
+  .metricGrid[data-count] {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 0 1rem;
+    border: 1px solid var(--line);
+    border-radius: 1.1rem;
+    background: var(--premium-surface, var(--surface-solid));
+  }
+  .metricGrid[data-count] .metricItem {
+    display: block;
+    grid-column: auto;
+  }
+  .metricGrid[data-count] .metricItem + .metricItem {
+    border-top: 1px solid var(--line-soft);
+  }
+  .metricGrid[data-count] .metricCard {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    grid-row: auto;
+    align-items: end;
+    column-gap: 1rem;
+    row-gap: 0.4rem;
+    padding: 1rem 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+  .metricGrid[data-count] .metricTop { grid-column: 1 / -1; }
+  .metricGrid[data-count] .metricItem .metricValue {
+    grid-column: 1;
+    grid-row: 2;
+    padding-top: 0;
+    font-size: 1.75rem;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+  .metricGrid[data-count] .metricNote {
+    grid-column: 2;
+    grid-row: 2;
+    margin-left: 0;
+    text-align: right;
+    line-height: 1.4;
+  }
+  .metricNote [data-note-sep] { display: none; }
+  .metricNote [data-note-part] { display: block; }
+}
+
+/* BÖLÜM ÇUBUĞU OKUNUR PUNTODA. Ortak çubuk sekmeyi 12/600 basıyor; burada
+   13/500, seçili sekme 600 (ağırlık disiplini). */
+.reportNav a {
+  font-size: var(--text-small);
+  font-weight: 500;
+}
+.reportNav a[aria-current="location"] { font-weight: 600; }
+
+/* Telefonda gizlenen iki sekme (gerekçe sayfanın `items` notunda). Ortak
+   `.navLink` katmansız ve `display: inline-flex` taşıyor; Tailwind
+   `max-md:hidden` onu ezemiyor, seçici bu yüzden burada. */
+@media (max-width: 767px) {
+  .reportNav .navPhoneHidden { display: none; }
+  /* Üç sekme şeridi doldurur (bölümlü denetim gibi); yapışınca sığmazsa
+     büzülmez, kayar. */
+  .reportNav a { flex: 1 0 auto; }
+}
+/* YAPIŞIK ÇUBUKTA DA ÜÇ SEKME TAM (19 Aralık 2026, Mobil Tur, ikinci tur).
+   Yapışınca kimlik 112 piksel alıyordu ama içine görüş hapı da girince
+   sembol 0 piksele ezilip "." gibi kalıyor, şerit 230 (390) / 200 (360)
+   piksele düşüp "Değerlendirme"yi kesiyordu (gereken 287). Telefonda
+   kimlik yalnız sembol (hap kapakta zaten büyük duruyor, page.tsx), sekme
+   iç boşluğu 8 piksel. Ölçüm: 390'da üç sekme 275 piksel, şerit 286 —
+   kaymadan sığıyor. 360'ta şerit 256 kalıyor (19 piksel eksik); orada
+   (< 380) yapışık kimlik tümden kalkıyor, şerit 312: kimlik güzellik,
+   kesilen sekme adı kural ihlali. En dar sekme 73 piksel (dokunma ≥ 44). */
+@media (max-width: 639px) {
+  .reportNav a { padding-inline: 0.5rem; }
+}
+@media (max-width: 379px) {
+  .reportNav.reportNav[data-stuck] > :first-child { display: none; }
 }

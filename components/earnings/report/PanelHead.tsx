@@ -31,7 +31,7 @@ export function PanelHead({
       >
         <Icon weight="duotone" size={15} />
       </span>
-      <h2 id={id} className="whitespace-nowrap text-read font-bold tracking-[-0.01em] text-strong">
+      <h2 id={id} className="whitespace-nowrap text-read font-semibold tracking-[-0.01em] text-strong">
         {title}
       </h2>
       {meta && (

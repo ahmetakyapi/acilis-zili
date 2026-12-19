@@ -108,7 +108,12 @@ export function PanelHeader({
            mürekkebe çevirmek denendi ve aynı gün geri alındı: 24 Eylül'de
            sahibi "başlıkların hepsi mavi degrade tonumuzda olsun" demişti
            ve tur yerleşik kararı geri almaz (`gorsel-tur` § 2). */
-        <h2 className="display-ink display-ink-tight w-fit min-w-0 text-balance wrap-anywhere text-lead font-bold tracking-[-0.015em]">
+        /* 700 → 600 (19 Aralık 2026, mobil tur — kabuk; sahibinin sözü:
+           "bazı kalın detayları iyileştirelim"). Ağırlık disiplini: kart ve
+           bölüm başlığı 600, 700 yalnız ekranın tek kahraman sayısında.
+           Bir ekranda 6–9 panel başlığı 700'de art arda kalın satır
+           kümesi kuruyordu; başlığı degrade ve 17 piksel zaten ayırıyor. */
+        <h2 className="display-ink display-ink-tight w-fit min-w-0 text-balance wrap-anywhere text-lead font-semibold tracking-[-0.015em]">
           {title}
         </h2>
       )}
@@ -327,8 +332,11 @@ export function ChangePill({
     <span
       className={cn(
         /* TEK ÖLÇÜ (10 Kasım, tutarlılık denetimi): değişim hapı ekranlarda
-           600/700 ağırlık ve 6/8 dolguyla dört ayrı biçimdeydi. */
-        "numeral inline-flex items-center gap-1 whitespace-nowrap rounded-full font-bold",
+           600/700 ağırlık ve 6/8 dolguyla dört ayrı biçimdeydi.
+           700 → 600 (19 Aralık 2026, mobil tur — kabuk): hap hemen hep
+           kalın bir fiyatın yanında duruyor; ikisi birden 700 olunca satırda
+           iki kalın öğe yarışıyordu. Yönü renk ve ok taşıyor. */
+        "numeral inline-flex items-center gap-1 whitespace-nowrap rounded-full font-semibold",
         directionWash(direction),
         size === "sm" ? "px-2 py-0.5 text-tiny" : "px-2 py-0.5 text-xs",
         className,
@@ -489,7 +497,9 @@ export function TabItem({
           "-mb-px inline-flex min-h-11 items-center whitespace-nowrap border-b-2 px-3.5 text-base transition-colors sm:px-[18px]",
           kayan && "relative",
           active
-            ? cn("font-bold text-primary", kayan ? "border-transparent" : "border-primary")
+            /* Seçili 700 → 600 (19 Aralık 2026): renk ve alt çizgi seçimi
+               söylüyor; kalınlık sıçraması sekmeyi genişletiyordu. */
+            ? cn("font-semibold text-primary", kayan ? "border-transparent" : "border-primary")
             : "border-transparent font-medium text-body hover:text-strong",
         )}
       >

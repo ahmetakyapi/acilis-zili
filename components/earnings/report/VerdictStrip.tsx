@@ -55,13 +55,13 @@ export function VerdictStrip({
             (`.plate`): bölüm başlığı, panel başlığı, etiket. 11 piksellik
             başlık genel `main h2` degradesini alıyordu (globals.css,
             `data-ink` notu); `.plate` o kuralın dışında. */}
-        <h2 id="report-verdict" className="plate text-body">
+        <h2 id="report-verdict" className="plate text-nano text-body">
           {t.analysis.verdictLabel}
         </h2>
         <span
           className={cn(
             styles.verdictWord,
-            "text-subdisplay font-bold leading-none tracking-[-0.03em]",
+            "text-subdisplay font-semibold leading-none tracking-[-0.02em]",
             verdictTextClass(verdict),
           )}
         >
@@ -102,15 +102,15 @@ export function VerdictStrip({
                 )
               : t.analysis.analystTarget}
           </span>
-          <span className={cn(styles.targetValue, "figure font-bold leading-none tracking-[-0.035em] text-strong")}>
+          <span className={cn(styles.targetValue, "figure font-semibold leading-none tracking-[-0.03em] text-strong")}>
             {targetText}
           </span>
-          <span className="text-nano font-medium text-muted">{t.analysis.asOfReport}</span>
+          <span className="text-nano text-muted">{t.analysis.asOfReport}</span>
           {upside !== null && (
             <span className="flex flex-col items-start gap-1">
               <span
                 className={cn(
-                  "figure inline-flex items-baseline gap-1 rounded-md px-1.5 py-[2px] text-tiny font-bold",
+                  "figure inline-flex items-baseline gap-1 rounded-md px-2 py-[3px] text-tiny font-semibold",
                   upside.pct >= 0
                     ? "bg-up-wash text-up"
                     : "bg-down-wash text-down",
@@ -124,7 +124,7 @@ export function VerdictStrip({
                 {formatPercentPlain(upside.pct, locale, 1)}{" "}
                 {upside.pct >= 0 ? t.analysis.upsidePotential : t.analysis.aboveTarget}
               </span>
-              <span className="text-nano font-medium text-muted">
+              <span className="text-nano text-muted">
                 {upside.basis === "today"
                   ? t.analysis.upsideFromToday
                   : t.analysis.upsideFromReport}

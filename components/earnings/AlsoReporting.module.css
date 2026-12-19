@@ -86,3 +86,20 @@
   .inner > .windows { order:2; flex-basis:100%; }
 }
 @media(prefers-reduced-motion:reduce) { .chip,.caret { transition:none; } }
+
+/* ÇİP IZGARASI (19 Aralık 2026, mobil tur; gerekçe AlsoReporting.tsx →
+   `PREVIEW`). 520 pikselden dar bölümde (telefon, kart ızgarasının dar
+   hücresi) çipler eşit hücreli ızgara: 390'da dört sütun, 360'ta dört
+   (en az 72). Çip hücreyi doldurur, sembol solda; "+N" ızgaranın son
+   hücresinde soluk bir sayı. Ağırlık: başlık 600, pencere adı 500, çip
+   500 (önce 700 / 600 / 600 — art arda kalın satır kümesi). */
+.label { font-weight:600; }
+.windowHead { font-weight:500; color:var(--text-body); }
+.windowHead b { font-weight:600; color:var(--text-strong); }
+.chip { font-weight:500; color:var(--text-strong); }
+@container (width < 520px) {
+  .chips { display:grid; grid-template-columns:repeat(auto-fill, minmax(72px, 1fr)); gap:8px; align-self:stretch; }
+  .chip { justify-content:flex-start; min-width:0; height:36px; padding-inline:10px; }
+  .chip[data-logo] { padding-left:6px; }
+  .more { display:inline-flex; align-items:center; height:36px; padding-inline:10px; }
+}

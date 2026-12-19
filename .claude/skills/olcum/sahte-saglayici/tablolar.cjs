@@ -183,10 +183,13 @@ function kur() {
   // Zengin analiz okuması (canlı Dell yoğunluğu): /bilancolar/HD/3c-2026 — zengin-analiz.cjs.
   const zen = require("./zengin-analiz.cjs")(last, NOW_ISO, s);
   earnings_analyses.push(zen.row);
+  // Uzun künyeli okuma (canlı Broadcom yoğunluğu): /bilancolar/AVGO/4c-fy2026 — avgo-analiz.cjs.
+  const avgo = require("./avgo-analiz.cjs")(zen.row);
+  earnings_analyses.push(avgo.row);
 
   return {
     symbols, symbol_metrics, earnings_calendar, earnings_analyses,
-    earnings_analysis_extras: [zen.extras],
+    earnings_analysis_extras: [zen.extras, avgo.extras],
     portfolio_positions: PORTFOLIO_SEED.map(([symbol, qty, ratio, ago], i) => ({ id: uid(5, i), user_id: uid(8, 0), symbol, quantity: String(qty), cost_usd: (px(symbol)[0] * ratio).toFixed(4), bought_at: day(-ago), note: null, created_at: NOW_ISO })),
     market_holidays: HOLIDAYS,
     economic_events: economicEvents(now),

@@ -50,7 +50,7 @@ export function ReportClosing({
       >
         {peers.length > 0 && (
           <Panel className="px-4 py-4 sm:px-5">
-            <h2 className="mb-3 flex items-center gap-2.5 text-title font-bold text-strong">
+            <h2 className="mb-3 flex items-center gap-2.5 text-title font-semibold text-strong">
               <span
                 aria-hidden
                 className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary-wash text-primary-ink"
@@ -89,7 +89,11 @@ export function ReportClosing({
                   <span className="shrink-0 text-small font-bold text-strong">
                     {peer.symbol}
                   </span>
-                  <span className="min-w-0 flex-1 truncate text-xs text-body">
+                  {/* AD KESİLMEZ, SARAR (19 Aralık 2026, Mobil Tur): 12
+                      piksellik ad `truncate` ile "SolarWindow Technologi…"
+                      oluyordu; tam ad satırda başka yerde yazılı değil.
+                      13 piksel ve iki satıra kadar sarar. */}
+                  <span className="min-w-0 flex-1 text-small leading-snug text-body [text-wrap:pretty]">
                     {peer.name ?? ""}
                   </span>
                   <span className="numeral shrink-0 text-tiny text-muted">

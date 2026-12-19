@@ -53,8 +53,9 @@
    (BoardTable.module.css → "TELEFON: KOMPAKT LİSTE"); hücrenin yeri
    ızgaradan, kopya ve kaydırma kalktı. Hacim üstteyse iri yazılır. ---- */
 @media(max-width:639px) {
-  .table [data-slot="a"].volume { color:var(--text-strong); font-size:16px; font-weight:700; }
-  .table [data-slot="b"].volume { color:var(--text-body); font-size:15px; font-weight:600; }
+  .phoneQuiet { display:none; }
+  .table [data-slot="a"].volume { color:var(--text-strong); font-size:16px; font-weight:600; }
+  .table [data-slot="b"].volume { color:var(--text-body); font-size:14px; font-weight:500; }
 }
 @media(min-width:640px) {
   .compareBar { display:none; }

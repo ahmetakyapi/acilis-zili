@@ -810,6 +810,14 @@
      13 → 14, 14 → 15); 12 piksellik taban kuralı korunuyor (en küçük metin
      artık 13). Kök ölçek (16 → 17) denenmedi: rem aralıklarını da şişirip
      sayfaları %1–3 uzatıyor, px metni yine kaçırıyordu. */
+  /* `text-xs` TAİLWİND'İN 12'SİYDİ (19 Aralık 2026, mobil tur — kabuk;
+     sahibinin sözü: "gerçekten göz yoran … her şeyi iyileştirmeye
+     odaklanalım"). 1 Aralık'ta ölçek 13'e çıkarken Tailwind'in kendi
+     `text-xs`i (0,75rem) unutulmuştu: 54 çağrı yerinde (panel başlığı
+     künyesi `PanelHeader meta`, "Tümünü Gör" bağlantısı, alan ipuçları,
+     değişim hapının orta boyu) metin hâlâ 12 pikseldi. Taban artık her
+     yerde 13; satır yüksekliği Tailwind'in oranından (1/0,75). */
+  --text-xs: 0.8125rem;        /* 13    — Tailwind adı, tabana eşit */
   --text-nano: 0.8125rem;      /* 13    — mikro etiket, rozet */
   --text-tiny: 0.8125rem;      /* 13    — künye satırı, veri damgası */
   --text-small: 0.8125rem;     /* 13    — ikincil metin, çip */
@@ -1304,10 +1312,15 @@
      gibi okunmalı: kalın, sıkışık ve soluk 11 piksel koyu temada lekeye
      dönüyordu. Renk `--text-soft` — `muted`un bir tık üstü, ikincil metin.
      Panel başlığı olarak kullanılan künye (`h2.plate`) 14 piksel alır. */
+  /* 12 → 13 piksel, 600 → 500 (19 Aralık 2026, mobil tur — kabuk).
+     Çıplak `.plate` (29 çağrı yeri) metin tabanının altında kalan son
+     yerdi; ağırlık disiplininde künye 500: başlık değil, başlığın altındaki
+     sessiz bilgi. Ton (`--text-soft`) ve boyut ayrımı taşıyor, kalınlık
+     değil. `text-*` ve `font-*` yazan çağrı yeri yine kazanır (katman). */
   .plate {
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0;
+    font-size: var(--text-small);
+    font-weight: 500;
+    letter-spacing: 0.005em;
     color: var(--text-soft);
   }
 
@@ -1713,8 +1726,9 @@ html.theme-switching::view-transition-new(root) {
 .route-loader-reel i[data-now] { background: var(--primary); }
 
 .route-loader-label {
-  font-size: 12.5px;
-  font-weight: 600;
+  /* 12,5/600 → 13/500 (19 Aralık 2026): metin tabanı ve künye ağırlığı. */
+  font-size: 13px;
+  font-weight: 500;
   letter-spacing: 0.02em;
   color: var(--text-body);
 }
@@ -2243,10 +2257,19 @@ html[data-privacy][lang="en"] [data-money]::after { content:"\2022\2022\2022\202
    ucu. 12,5 piksel, 640 ağırlık, hafif sıkı aralık, gövde rengi; seçili
    sekme 820'ye ve mavi rengine akar — aile değişken olduğu için ağırlık
    geçişi kayarak oynuyor, sıçramıyor. Dokununca sekme bir an içeri basılır. */
+/* 19 ARALIK 2026 (mobil tur — kabuk; sahibinin sözü: "fontları, bazı
+   kalın detayları iyileştirelim … header, footer, menüler"). Etiket 12,5
+   piksel metin tabanının (13) altındaydı ve seçili sekme 700'e çıkıp
+   çubuktaki tek ağır öğe oluyordu. Şimdi 13 piksel; seçili sekme de 600:
+   seçimi hap, dolu ikon ve mavi anlatıyor, ağırlık sıçraması değil (genişlik
+   oynamıyor, etiket yerinde kalıyor). Pasif etiketin 600'ü 11 Ekim kararı
+   ("vurucu olsun") — dokunulmadı. Aralık −0,012 → −0,005em: 13 pikselde
+   sıkı aralık harfleri birbirine yapıştırıyordu. Ölçüm: AppShell.tsx alt
+   çubuk notu. */
 .tab-bar a > span {
-  font-size:12.5px; line-height:1.15; font-weight:600; letter-spacing:-.012em;
+  font-size:13px; line-height:1.15; font-weight:600; letter-spacing:-.005em;
 }
-.tab-bar a[aria-current="page"] > span { font-weight:700; letter-spacing:-.02em; }
+.tab-bar a[aria-current="page"] > span { letter-spacing:-.005em; }
 .tab-bar a:active > .tab-icon, .tab-bar a:active > span { scale:.94; }
 .tab-bar a > .tab-icon, .tab-bar a > span { transition:scale 160ms var(--ease-brand), font-weight 240ms var(--ease-brand), color 200ms var(--ease-brand); }
 /* SEÇİLİ SEKME HAPLA (29 Kasım, Tur 9; sahibinin telefon görüntüleri:
@@ -2604,7 +2627,11 @@ html[data-privacy][lang="en"] [data-money]::after { content:"\2022\2022\2022\202
    Yeni çizim bu üçünü okur: `--draw` veri çizimi, `--mark` küçük imin
    belirişi, `--step` kademe adımı (toplamı ~400 ms'yi aşmaz). */
 :root { --draw:700ms; --mark:200ms; --step:40ms; }
-.page-heading h1 { font-size:var(--heading-page); line-height:1.12; font-weight:600; letter-spacing:-.045em; }
+/* HARF ARALIĞI −0,045 → −0,035em (19 Aralık 2026, mobil tur — kabuk): 34
+   pikselde harfler birbirine değiyordu ("Piyasalar"da a-l-a), göz kelimeyi
+   blok değil leke olarak okuyordu. −0,035 `--text-hero`nun aralığı: büyük
+   puntoda sıkı, ama harfler ayrık. */
+.page-heading h1 { font-size:var(--heading-page); line-height:1.12; font-weight:600; letter-spacing:-.035em; }
 .page-heading > div > p:last-child { max-width:64ch; font-size:15px; line-height:1.7; }
 @media(max-width:767px) { :root { --heading-page:34px; } }
 
@@ -2718,7 +2745,7 @@ header.page-masthead[data-has-aside="true"] > [data-masthead-aside] { grid-area:
    admin/editor-parts.tsx): künye değil, gezinme. */
 .page-heading-copy.page-heading-copy > .page-backlink { display:flex; align-items:center; gap:8px; margin:0 0 8px; min-height:20px; font-size:15px; line-height:20px; font-weight:600; letter-spacing:0; color:var(--primary-ink); }
 .page-heading-copy > p:not(.page-backlink) { text-wrap:pretty; overflow-wrap:anywhere; }
-.page-heading-copy.page-heading-copy h1 { text-wrap:balance; overflow-wrap:anywhere; margin:0; font-size:var(--heading-page); line-height:1.12; letter-spacing:-.045em; font-weight:600; max-width:none; }
+.page-heading-copy.page-heading-copy h1 { text-wrap:balance; overflow-wrap:anywhere; margin:0; font-size:var(--heading-page); line-height:1.12; letter-spacing:-.035em; font-weight:600; max-width:none; }
 .page-heading-copy.page-heading-copy > p:not(.page-backlink),
 .page-masthead.page-masthead > p { margin:10px 0 0; max-width:64ch; font-size:15px; line-height:1.65; color:var(--text-body); }
 .page-masthead.page-masthead > p { margin-top:0; }
@@ -3118,7 +3145,8 @@ html[data-scroll-behavior="smooth"] { scroll-behavior: smooth; }
    seçili satırın solunda mavi bir hat ve sağında açılan bir ok. Arama
    sürerken giriş kutusunun altında gezinme göstergesinin ışığı akıyor.
    Eşleşen kısım soluk mavi bir vurgu. */
-.palette-group { display:flex; align-items:center; gap:6px; font-size:13px; font-weight:700; color:var(--text-body); }
+/* 700 → 600 (19 Aralık 2026): grup başlığı bir bölüm başlığı, ağırlık disiplininde 600. */
+.palette-group { display:flex; align-items:center; gap:6px; font-size:13px; font-weight:600; color:var(--text-body); }
 .palette-row { animation:palette-row-in 260ms var(--ease-brand) backwards; }
 @keyframes palette-row-in { from { opacity:0; transform:translate3d(0, 6px, 0); } }
 .palette-option { position:relative; transition:background-color .15s var(--ease-brand); }

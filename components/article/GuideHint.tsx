@@ -120,7 +120,7 @@ export function GuideHint({
               )}
             </span>
             <span className="row-span-2 grid grid-rows-subgrid gap-y-0.5">
-              <span className="block self-start text-base font-bold text-strong">
+              <span className="block self-start text-base font-semibold text-strong">
                 {article.title}
               </span>
               {/* İKİ SATIR — tek satır değil.

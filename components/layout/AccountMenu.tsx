@@ -297,7 +297,7 @@ export function AccountMenu({
               </span>
               )}
               <span className="relative min-w-0 flex-1">
-                <span className="block truncate text-read font-bold tracking-[-0.01em] text-strong">
+                <span className="block truncate text-read font-semibold tracking-[-0.01em] text-strong">
                   {signedIn ? (username ?? labels.account) : labels.guest}
                 </span>
                 <span className="mt-0.5 block text-tiny leading-[16px] text-muted">
@@ -343,7 +343,13 @@ export function AccountMenu({
                   )}
                 </>
               ) : (
-                <div className="flex flex-col gap-1.5 px-1 pb-1">
+                /* ÜST PAY (19 Aralık 2026, mobil tur — kabuk): misafirde
+                   birincil düğme kimlik bölgesinin saç teline 2 piksel
+                   mesafeyle yapışıyordu (390 ekran görüntüsü); üye
+                   satırları kendi dolgusunu taşıdığı için yalnız bu dal.
+                   Kayıt Ol 40 → 44 piksel (dokunma hedefi), ağırlık 600 →
+                   500: birincil eylemin yanında ikinci kalın öğe olmasın. */
+                <div className="flex flex-col gap-2 px-1 pb-1 pt-3">
                   {/* Giriş TEK birincil eylem. İki eşit ağırlıklı düğme
                       konduğunda hangisine basılacağı kararı okuyucuya
                       kalıyordu; kayıt olmak isteyen ikinci satırı zaten
@@ -358,7 +364,7 @@ export function AccountMenu({
                   </ButtonLink>
                   <Link
                     href={withLocale("/kayit", initialLocale)}
-                    className="flex min-h-10 items-center justify-center rounded-md border border-line text-small font-semibold text-body transition-colors hover:border-line-strong hover:text-strong"
+                    className="flex min-h-11 items-center justify-center rounded-md border border-line text-small font-medium text-body transition-colors hover:border-line-strong hover:text-strong"
                   >
                     {labels.signUp}
                   </Link>
@@ -427,7 +433,8 @@ function MenuRow({
       >
         <Icon weight="duotone" size={16} />
       </span>
-      <span className="flex-1 text-base font-semibold text-strong">
+      {/* 600 → 500 (19 Aralık 2026): liste satırı etiketi; ağırlık disiplini. */}
+      <span className="flex-1 text-base font-medium text-strong">
         {label}
       </span>
       <CaretRight

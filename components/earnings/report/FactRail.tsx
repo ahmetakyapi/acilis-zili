@@ -68,16 +68,21 @@ export function FactRail({ facts }: { facts: (Fact | false | null)[] }) {
         >
           {/* Etiket ve künye 10px'ti ve okunmuyordu — ray zaten sakin bir
               katman, bir de puntoyu kısınca fısıltıya dönüşüyordu. */}
-          <dt className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-            <span className={cn(PLATE_LABEL, "text-tiny text-muted")}>
+          <dt className="flex min-w-0 flex-col items-start gap-y-0.5">
+            <span className={cn(PLATE_LABEL, "text-tiny text-body")}>
               {fact.label}
             </span>
-            {/* Künye PARANTEZ İÇİNDE. Etiketin yanında çıplak dururken ikisi
-                tek bir uzun etiket gibi okunuyordu ("PİYASA DEĞERİ bugün");
-                parantez, ölçünün adı ile o ölçünün koşulunu ayırıyor. */}
+            {/* Künye PARANTEZ İÇİNDEYDİ: etiketin yanında çıplak dururken
+                ikisi tek bir uzun etiket gibi okunuyordu ("PİYASA DEĞERİ
+                bugün"). PARANTEZ KALKTI (19 Aralık 2026, Mobil Tur): künye
+                her düzende artık etiketin ALTINDA kendi satırında (telefon ve
+                tablette sütun, ≥ 1101'de sayının altında); ayrımı satır
+                yapıyor. 390'da "F/K (Bugünkü Fiyatla · 11,72 $ · Son 12
+                Ay)" parantezleriyle iki satıra kırılıp yarım parantez
+                bırakıyordu. Künye 400, etiket 500: tek satırda tek vurgu. */}
             {fact.note && (
-              <span className="shrink-0 text-tiny font-medium text-muted">
-                ({fact.note})
+              <span className="text-tiny text-muted [text-wrap:pretty]">
+                {fact.note}
               </span>
             )}
           </dt>
@@ -85,7 +90,7 @@ export function FactRail({ facts }: { facts: (Fact | false | null)[] }) {
             className={cn(
               /* Satır düzeninde sayı sağ uçta ve bir punto küçük; ızgarada
                  eski yerinde ve eski boyunda. */
-              "figure shrink-0 text-lead font-bold leading-none tracking-[-0.03em] sm:mt-auto sm:pt-1.5 sm:text-title",
+              "figure shrink-0 text-lead font-semibold leading-none tracking-[-0.02em] sm:mt-auto sm:pt-1.5 sm:text-title",
               fact.tone === "up" && "text-up",
               fact.tone === "down" && "text-down",
               !fact.tone && "text-strong",

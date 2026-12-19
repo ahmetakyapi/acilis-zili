@@ -637,7 +637,7 @@ export function MembersTable({
           listenin GERÇEK ölçeği, `laneSpan`), haftalığın tanımı (5 işlem
           günü, takvim haftası değil) ve payın resmî ağırlık OLMADIĞI. Sütun
           yoksa cümlesi de yok; taşan çubuk yoksa kesik cümlesi de. */}
-      <p className={board.note}>
+      <p className={cn(board.note, lead !== "degisim" && lead !== "hafta" && board.phoneQuiet)}>
         {(showWeek
           ? t.markets.laneScaleNote.replace("{week}", `±${formatPercentPlain(weekSpan, locale, 0)}`)
           : t.markets.laneScaleNote.replace(/,[^,]*\{week\}/, "")

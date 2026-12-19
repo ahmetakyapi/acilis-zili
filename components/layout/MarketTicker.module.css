@@ -91,7 +91,7 @@
 .sessionSlot:empty { display: none; }
 .fund {
   color: var(--text-body);
-  font-weight: 600;
+  font-weight: 500;
   border-radius: var(--radius-xs);
   transition: color 180ms var(--ease-brand);
 }

@@ -65,8 +65,17 @@ import styles from "./AlsoReporting.module.css";
    yüksek, 44 geniş, `tap-44`; sıralar arası 12 — eski açık satırda 14).
    -------------------------------------------------------------------------- */
 
-/** Kapalıyken pencere başına basılan en çok çip. */
+/** Kapalıyken pencere başına basılan en çok çip.
+    ÇİP DUVARI KATLANIR (19 Aralık 2026, mobil tur). Kartsız günde (`inline`)
+    pencerenin bütün çipleri açık basılıyordu: canlıda 21 Aralık "Saati
+    Belirsiz 21" 390'da beş sıra düzensiz çip, ardından aynı günün öteki
+    penceresi. Şimdi her pencere iki sıra (telefonda dört sütunlu ızgarada sekiz
+    hücre: yedi çip + "+N"), fazlası "Tümünü Aç" ile yerinde; kartlı günde
+    tek sıra (üç çip + "+N"). Tek fazlalık "+1" yazılmaz, çipin kendisi basılır.
+    Çipler eşit hücreli ızgarada: semboller aynı x'te başlar, göz sütun
+    sütun tarar (eski düzensiz çip satırı her sırada başka hizadaydı). */
 const PREVIEW = 3;
+const PREVIEW_INLINE = 7;
 const WINDOW_ICON = { pre: SunHorizon, day: Sun, post: MoonStars, neutral: Clock } as const;
 
 
@@ -90,9 +99,9 @@ export function AlsoReporting({
   /**
    * SEYREK GÜN (10 Kasım, görsel kalite turu): günün görünür katmanında
    * hiç kart yoksa bu liste günün TAMAMI; kapalı bir katlama bölümü boş
-   * gösteriyordu. `inline` iken anahtar yok, bütün çipler açık basılır.
-   * Çağıran sembol sayısını sınırlıyor (`SPARSE_INLINE_MAX`), yani
-   * yukarıdaki HTML yükü gerekçesi bozulmuyor.
+   * gösteriyordu. `inline` iken pencere başına iki sıra (`PREVIEW_INLINE`)
+   * açık başlar, fazlası anahtarla (19 Aralık; önce bütün çipler açıktı ve
+   * `SPARSE_INLINE_MAX` sembole kadar düzensiz bir çip duvarı oluyordu).
    */
   inline?: boolean;
   labels: { open: string; close: string };
@@ -102,8 +111,11 @@ export function AlsoReporting({
   if (total === 0) return null;
 
   const filled = groups.filter((group) => group.symbols.length > 0);
-  const expanded = inline || open;
-  const foldable = !inline && filled.some((group) => group.symbols.length > PREVIEW);
+  const limit = inline ? PREVIEW_INLINE : PREVIEW;
+  const expanded = open;
+  /* Tek fazlalık "+1" hücresi yerine çipin kendisi (aynı yer). */
+  const cut = (count: number) => (count > limit + 1 ? limit : count);
+  const foldable = filled.some((group) => cut(group.symbols.length) < group.symbols.length);
 
   return (
     /* `display: contents`: karo kart ızgarasının DOĞRUDAN hücresi olur;
@@ -116,7 +128,7 @@ export function AlsoReporting({
         <ul className={styles.windows}>
           {filled.map((group) => {
             const Icon = WINDOW_ICON[group.tone];
-            const shown = expanded ? group.symbols : group.symbols.slice(0, PREVIEW);
+            const shown = expanded ? group.symbols : group.symbols.slice(0, cut(group.symbols.length));
             const more = group.symbols.length - shown.length;
             return (
               <li key={group.label} className={styles.window}>
@@ -141,7 +153,7 @@ export function AlsoReporting({
                       {item.symbol}
                     </Link>
                   ))}
-                  {more > 0 && <span className={cn("figure", styles.more)}>+{more}</span>}
+                  {more > 0 && <span className={cn("figure", styles.more)} aria-hidden>+{more}</span>}
                 </span>
               </li>
             );
