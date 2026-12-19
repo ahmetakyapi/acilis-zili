@@ -7,6 +7,10 @@ description: Birden çok bağımsız işi paralel alt ajanlara worktree izolasyo
 
 ## 1. Böl
 
+Aynı anda en çok üç uygulayıcı ajan (derleyenler için § 5'teki dört tavanı
+ayrıca geçerli): daha fazlası birleştirmeyi ve incelemeyi ana oturumun
+kaldıramayacağı boya çıkarır.
+
 İşleri DOSYA kümesine göre grupla; iki ajan aynı dosyaya dokunmasın. Ortak
 dosya varsa (sözlükler `lib/i18n/dictionaries/{tr,en}.ts`, `lib/content-write.ts`)
 ya sıraya koy ya da sahibini tek ajana ver. Belgeler (`docs/`, README) ayrı
@@ -60,7 +64,11 @@ kullanıcıya söyle.
 ## 4. Ajan Çıktısına Güven
 
 Rapor iddiadır; birleştirmeden sonra birleşik hâli bir kez daha ölç ve test
-et. Raporda "kapsam dışı bıraktım" denen tek satırlık bağlantıları
+et. Denetim çıktısı (check özeti, ölçüm tablosu) olmadan "bitti" diyen ajan
+geri gönderilir, çünkü çıktısız rapor doğrulanamaz. Büyük turda commit'ten
+önce birleşik diff'i taze bağlamlı `kod-inceleyici` ajanına `REVIEW.md` ile
+inceletir; yazan ajan kendi işini onaylamaz. Geçerli bulgu düzeltilir,
+kalanı gerekçesiyle rapora girer; tek tur. Raporda "kapsam dışı bıraktım" denen tek satırlık bağlantıları
 (ör. sayfanın yeni prop'u geçirmesi) sen tamamla.
 
 Ardından `yayin` skill'i.

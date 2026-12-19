@@ -288,6 +288,37 @@ Sıra öncelikli değil, hepsinin bilinçli olarak beklediği yerler.
 
 ---
 
+## Öneriler — Site İçi Claude Ölçümü (19 Aralık 2026)
+
+Taahhüt değil, öneri; sırası ve yapılıp yapılmayacağı sahibinin kararı.
+Kaynak: yapay zekâ ile piyasa sinyali rehberi (`piyasa-sinyali` skill'i).
+Ortak fikir: model okur ve puanlar, sitede gösterilen her "başarı" sayısı
+ölçülmüş ve bir tabanla karşılaştırılmış olur.
+
+- [ ] **Not başına sürüm damgası.** Her yapay zekâ notunun altında küçük
+      künye: model sürümü, istem sürümü (önbellek anahtar sürümüyle aynı),
+      üretim saati. İstem değişince eski notların "eski sürüm" olduğu görünür.
+- [ ] **Kanıt alıntısı.** Bilanço ve haber notlarında yorumun dayandığı
+      cümle birebir alıntı olarak açılır; kod alıntıyı kaynakta bulamazsa
+      not basılmaz (sayı denetiminin metin hali, `lib/ai-grounding.ts`).
+- [ ] **Sahibin planında kalibrasyon tablosu.** Kişisel Plan ve danışman
+      görüşleri (yalnız sahip) kayda geçer; 20 iş günü sonra sonuç
+      işlenir; beyan edilen güven grubuna göre gerçek isabet tablosu
+      (`/admin/ai`). Büyüklük ölçülen isabetten okunur, beyan edilenden değil.
+- [ ] **Taban karşılaştırması.** Haber duygu puanı ya da tarama sonucu bir
+      gün "işe yarıyor" diye gösterilecekse yanında üç taban: yazı tura,
+      al-ve-tut, iyi/kötü kelime sayımı; sitede ham isabet değil taban
+      üstündeki fark ve örneklem boyu yazar.
+- [ ] **Belirsiz vaka işareti.** Aynı not birkaç kez üretildiğinde yön
+      bölünüyorsa (biri olumlu biri olumsuz) not "belirsiz" diye
+      işaretlenir ya da hiç basılmaz; tekrar güven artırmak için değil,
+      belirsizi bulmak için.
+- [ ] **Kesim tarihi uyarısı.** Geçmiş haberle yapılan her geriye dönük
+      deneme, modelin eğitim kesiminden sonraki dönemle sınırlanır; öncesi
+      raporda "alıştırma" diye ayrılır.
+
+---
+
 ## Bilinçli olarak yapılmayanlar
 
 Bunlar eksik değil, **karar**. Yeniden gündeme gelirse gerekçesiyle birlikte

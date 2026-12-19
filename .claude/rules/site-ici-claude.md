@@ -87,3 +87,16 @@ Rutinlerden ayrı, sunucunun kendi Claude çağrıları. Anahtar
   üyeye tavsiye istemez. Seçim saf modüllerde ve testli:
   `lib/stock-question-suggest.ts`, `lib/portfolio-question-suggest.ts`.
   Sözlüğe sabit soru listesi konmaz.
+- **Puan, sinyal ve "isabet" (19 Aralık 2026; yöntem `piyasa-sinyali`
+  skill'i).** Model okur ve sabit ölçekte puanlar; büyüklüğü, seviyeyi ve
+  her hesabı sunucu kodu yapar, çünkü kendinden emin bir paragraf sayı
+  değildir. Puanlı/yorumlu çıktı kanıtını taşır: girdide geçen sayı ya da
+  metinden birebir alıntı; kod alıntıyı kaynakta arar, bulamazsa çıktı
+  basılmaz. Ölçek, istem ve model sürümü sabittir; biri değişince eski
+  sonuçlar yeni sinyali kapsamaz (önbellek anahtar sürümü de artar). Modelin
+  beyan ettiği güven ("%90 eminim") yalnız etikettir, sayı olarak
+  gösterilmez. Sitede bir sinyalin başarısı ancak örneklem boyu ve en iyi
+  basit tabana (yazı tura, al-ve-tut, kelime sayımı) göre farkla birlikte
+  yazılır; ham isabet tek başına basılmaz. Geçmiş haberle yapılan deneme
+  modelin eğitim kesiminden öncesine düşüyorsa sonuç ezber olabilir, kanıt
+  sayılmaz.
