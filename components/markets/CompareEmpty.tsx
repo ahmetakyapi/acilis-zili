@@ -96,7 +96,7 @@ export async function CompareEmpty({
             >
               <div className="flex items-start gap-2.5">
                 <div className="min-w-0 flex-1">
-                  <p className="text-base font-bold leading-tight text-strong">
+                  <p className="text-base font-semibold leading-tight text-strong">
                     {t.compare[preset.labelKey]}
                   </p>
                   <p className="mt-1.5 text-tiny leading-relaxed text-muted">
@@ -191,7 +191,7 @@ export async function CompareEmpty({
                 key={title}
                 className="flex flex-col gap-1.5 px-4 py-4 sm:px-5"
               >
-                <p className="text-base font-bold leading-tight text-strong">
+                <p className="text-base font-semibold leading-tight text-strong">
                   {title}
                 </p>
                 <p className="text-tiny leading-relaxed text-muted">{text}</p>

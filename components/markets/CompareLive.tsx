@@ -802,7 +802,7 @@ export function CompareStrip({
                 ) : (
                   <span
                     className={cn(
-                      "numeral text-[1.625rem] font-bold leading-none tracking-[-0.03em] sm:text-[1.875rem]",
+                      "numeral text-[1.625rem] font-semibold leading-none tracking-[-0.03em] sm:text-[1.875rem]",
                       directionText(directionOf(pct)),
                     )}
                   >
@@ -830,7 +830,10 @@ export function CompareStrip({
                 )}
               </div>
 
-              <div className="flex items-center justify-between gap-2 border-t border-line-soft pt-3">
+              {/* SARAR, TAŞMAZ (19 Aralık 2026, Mobil Tur 2): 360'ta iki kart
+                  yan yana ~150 piksel; "Bugün" + hap 3–4 piksel taşıyordu
+                  (ölçüldü, AAPL/MSFT). Sığmazsa hap alt satıra iner. */}
+              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-line-soft pt-3">
                 <span className="text-tiny text-muted">{labels.dayShort}</span>
                 {row.changePct !== null ? (
                   <ChangePill changePct={row.changePct} locale={locale} size="sm" />
@@ -874,7 +877,7 @@ export function CompareChartPanel({ labels }: { labels: CompareLabels }) {
           grafiğin, şeridin ve tablodaki dönem getirisinin birimini
           değiştiriyor ve ilk dokunduğu şey bu panel. */}
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <h2 className="display-ink display-ink-tight w-fit text-read font-bold">
+        <h2 className="display-ink display-ink-tight w-fit text-read font-semibold">
           {labels.chartTitle}
         </h2>
         <CompareCurrencyControl labels={labels} />

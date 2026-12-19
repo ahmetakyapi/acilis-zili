@@ -190,7 +190,7 @@ export default async function ProfilePage(props: PageProps<"/uye/[username]">) {
         />
         <div className="flex min-w-0 flex-col gap-1.5 pt-0.5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-lg font-bold tracking-tight text-strong">{profile.username}</span>
+            <span className="text-lg font-semibold tracking-tight text-strong">{profile.username}</span>
             {badges.map((badge) => (
               <Badge key={badge.kind}>
                 {badge.kind === "early"
@@ -254,7 +254,7 @@ export default async function ProfilePage(props: PageProps<"/uye/[username]">) {
                           {label}
                         </span>
                         <span
-                          className={`numeral text-2xl font-bold tracking-tight ${directionText(directionOf(value))}`}
+                          className={`numeral text-2xl font-semibold tracking-tight ${directionText(directionOf(value))}`}
                         >
                           {formatPercent(value, locale, 1)}
                         </span>
@@ -311,7 +311,7 @@ export default async function ProfilePage(props: PageProps<"/uye/[username]">) {
                       >
                         <Link
                           href={`/hisse/${weight.symbol}`}
-                          className="-my-1.5 inline-flex min-h-11 items-center truncate py-1.5 font-mono text-xs font-semibold text-body transition-colors hover:text-strong sm:-my-0 sm:min-h-0 sm:py-0"
+                          className="-my-1.5 inline-flex min-h-11 items-center truncate py-1.5 numeral text-xs font-semibold text-body transition-colors hover:text-strong sm:-my-0 sm:min-h-0 sm:py-0"
                         >
                           {weight.symbol}
                         </Link>
@@ -368,7 +368,7 @@ export default async function ProfilePage(props: PageProps<"/uye/[username]">) {
               <ul className="divide-y divide-line-soft px-4 sm:px-5">
                 {posts.map((post) => (
                   <li key={post.id} className="py-3">
-                    <Link href={`/topluluk/${post.slug}`} className="group flex flex-col gap-0.5">
+                    <Link href={`/topluluk/${post.slug}`} className="group flex min-h-11 flex-col justify-center gap-0.5">
                       <span className="text-base font-semibold text-strong transition-colors group-hover:text-primary">
                         {post.title}
                       </span>
@@ -405,7 +405,7 @@ export default async function ProfilePage(props: PageProps<"/uye/[username]">) {
                       href={`/claude/${encodeURIComponent(report.symbol)}?sekme=rapor&rapor=${report.id}`}
                       className="grid min-h-11 grid-cols-[64px_minmax(0,1fr)_auto] items-center gap-3 py-2.5 transition-colors hover:text-primary"
                     >
-                      <span className="font-mono text-sm font-bold text-strong">{report.symbol}</span>
+                      <span className="numeral text-sm font-bold text-strong">{report.symbol}</span>
                       <span className="min-w-0 truncate text-small text-muted">
                         {report.horizon === "medium" ? t.aiAnalysis.focus.selection : t.aiAnalysis.focus.technical}
                         {" · "}
@@ -416,7 +416,7 @@ export default async function ProfilePage(props: PageProps<"/uye/[username]">) {
                           Yetersiz" bir görüş değil: pirince düşüyordu, artık sönük. */}
                       <span
                         className={cn(
-                          "text-small font-bold",
+                          "text-small font-semibold",
                           report.verdict === "insufficient" ? "text-muted" : verdictTextClass(report.verdict),
                         )}
                       >
@@ -452,7 +452,7 @@ export default async function ProfilePage(props: PageProps<"/uye/[username]">) {
                         <li key={item.id}>
                           <Link
                             href={`/hisse/${item.symbol}`}
-                            className="inline-flex min-h-11 items-center rounded-full border border-line bg-surface-sunken px-3 font-mono text-xs font-semibold text-body transition-colors hover:border-line-focus hover:text-strong sm:min-h-8 sm:px-2.5"
+                            className="inline-flex min-h-11 items-center rounded-full border border-line bg-surface-sunken px-3 numeral text-xs font-semibold text-body transition-colors hover:border-line-focus hover:text-strong sm:min-h-8 sm:px-2.5"
                           >
                             {item.symbol}
                           </Link>

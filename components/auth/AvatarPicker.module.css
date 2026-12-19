@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* Profil karosu seçici. Üç katman: önizleme, renk şeridi, ikon ızgarası.
    Karolar 56 pikselden başlıyor ve kabın genişliğine göre sütun sayısı
    değişiyor. Seçili karonun çevresinde marka halkası ve köşesinde onay
@@ -11,7 +12,7 @@
 @keyframes avatar-land { from { scale:.82; rotate:-6deg; opacity:.4; } }
 
 .group { display:flex; flex-direction:column; gap:10px; min-width:0; border:0; padding:0; margin:0; }
-.legend { padding:0; margin-bottom:10px; font-size:var(--text-small); font-weight:700; color:var(--text-strong); }
+.legend { padding:0; margin-bottom:10px; font-size:var(--text-small); font-weight:600; color:var(--text-strong); }
 
 .swatches { display:flex; flex-wrap:wrap; gap:10px; }
 .swatch { display:grid; place-items:center; width:36px; height:36px; border-radius:999px; color:var(--mark-ink); cursor:pointer; box-shadow:inset 0 0 0 1px var(--mark-edge); transition:translate .2s var(--ease-brand), scale .15s var(--ease-brand), box-shadow .2s var(--ease-brand); }

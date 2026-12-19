@@ -57,7 +57,7 @@ export function StoryCard({
           <h3
             lang={story.locale}
             data-ink="plain"
-            className="text-lead font-bold leading-[1.2] tracking-[-0.025em] text-strong"
+            className="text-lead font-semibold leading-[1.2] tracking-[-0.025em] text-strong"
           >
             <span className="ink-line">{story.title}</span>
           </h3>

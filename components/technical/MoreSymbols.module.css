@@ -31,3 +31,11 @@
   .item:not(:nth-child(3n)) { margin-right:28px; }
 }
 @media (prefers-reduced-motion: reduce) { .row:active { scale:none; } }
+
+/* AD SARAR, KESİLMEZ (19 Aralık 2026, Mobil Tur 2; sahibinin sözü: "bazı
+   kelimeler kesiliyor gibi"). 390'da on dokuz satırın beşinde ad üç noktayla
+   bitiyordu ("Advanced Micro Devi…", "Bloom Energy Corpor…"); tam ad satırın
+   başka yerinde yok. Telefonda ad iki satıra sarar, satır 52 → en çok ~66. */
+@media (max-width:639px) {
+  .identity span { white-space:normal; text-overflow:clip; text-wrap:balance; }
+}

@@ -53,7 +53,7 @@ export function BrokerFold({
           id={headingId}
           className={
             level === 2
-              ? cn("display-ink display-ink-tight w-fit text-lead font-bold tracking-[-0.015em]", styles.foldTitle)
+              ? cn("display-ink display-ink-tight w-fit text-lead font-semibold tracking-[-0.015em]", styles.foldTitle)
               : styles.foldTitleSm
           }
         >

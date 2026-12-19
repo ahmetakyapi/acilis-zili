@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* Payda tüm takip listesidir. Bekleyen şirketi ne görüş ne de sıfır
    getiri gibi göster. Filtre değişince çubukların ölçeği de değişmez. */
 /* İlk ekranda dağılım, kullanıcı bir görüşü açınca şirketleri.
@@ -11,7 +12,7 @@
   .overview { padding-left:24px; border-left:1px solid var(--line); }
 }
 .heading { display:flex; align-items:center; justify-content:space-between; gap:4px 10px; flex-wrap:wrap; }
-.heading h2 { margin:0; font-size:var(--text-read); font-weight:700; color:var(--text-strong); }
+.heading h2 { margin:0; font-size:var(--text-read); font-weight:600; color:var(--text-strong); }
 .source, .basis { font-size:var(--text-small); line-height:1.35; color:var(--text-muted); }
 .source { margin:0 0 8px; }
 .reset { display:inline-flex; align-items:center; gap:6px; color:var(--primary-ink); font-size:var(--text-base); font-weight:600; min-height:44px; }
@@ -25,13 +26,13 @@
   font-size:var(--text-base); font-weight:600; line-height:1.25;
   border-radius:var(--radius-md); color:var(--text-body);
 }
-.summary b { font-size:23px; color:var(--text-strong); line-height:1.1; }
+.summary b { font-size:23px; font-weight:600; color:var(--text-strong); line-height:1.1; }
 .summary button:disabled { color:var(--text-muted); cursor:default; }
 .summary button:disabled b { color:inherit; }
 /* Görüşün rengini yalnız oranda kullan. Seçim dolgu ve başlığın
    ağırlığıyla ayrılır, klavye odağı kendi dış çizgisini korur. */
 .summary button[aria-expanded="true"] { background:var(--primary-wash); color:var(--text-strong); box-shadow:inset 0 0 0 1px var(--line); }
-.summary button[aria-expanded="true"] > span:first-child { font-weight:700; }
+.summary button[aria-expanded="true"] > span:first-child { font-weight:600; }
 .meter { display:block; grid-column:1/-1; width:100%; height:4px; margin-top:3px; background:var(--line); border-radius:4px; }
 .meter i { display:block; height:100%; background:var(--slice); border-radius:inherit; }
 @container overview (max-width:505px) {
@@ -137,7 +138,7 @@
 }
 .companies[data-layout] .reading { display:flex; flex-direction:row; align-items:center; gap:4px 9px; }
 .companies[data-layout] .price {
-  display:block; font-size:18px; line-height:1.2; font-weight:700; letter-spacing:-.03em;
+  display:block; font-size:18px; line-height:1.2; font-weight:600; letter-spacing:-.03em;
   color:var(--text-strong); white-space:nowrap;
 }
 /* Görüş seçiliyken aynı rozeti her satırda yineleme. Bağlantının

@@ -190,7 +190,7 @@ function Stats({ block, locale }: { block: Extract<Block, { kind: "stats" }>; lo
               <p
                 data-part="value"
                 className={cn(
-                  "tote min-w-0 flex-1 [overflow-wrap:anywhere]",
+                  "tote min-w-0 flex-1 font-semibold [overflow-wrap:anywhere]",
                   tone === "up" ? "text-up" : tone === "down" ? "text-down" : "text-strong",
                 )}
               >
@@ -278,7 +278,7 @@ function Side({
     <span className="flex min-w-0 flex-1 flex-col">
       <span
         className={cn(
-          "tote truncate text-lead leading-none tracking-[-0.02em] text-strong",
+          "tote truncate font-semibold text-lead leading-none tracking-[-0.02em] text-strong",
           className,
         )}
       >

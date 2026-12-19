@@ -2445,7 +2445,7 @@ const en: typeof tr = {
     title: "Stock Screening",
     description: "Measure the rules that make a stock worth researching with the data we have: size, growth, profitability, health, price strength and ownership.",
     pickLabel: "Pick a Stock",
-    pickPlaceholder: "Symbol or company: MU, Nvidia…",
+    pickPlaceholder: "E.g. MU or Nvidia",
     picker: {
       listLabel: "Suggested Stocks", searching: "Searching",
       noResults: "No stock matches this search.",

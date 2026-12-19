@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* Alımına göre komisyon panosu: üç kart (25 Ekim, kurum logoları turu).
    Gerekçe BrokerBoard.tsx. Renk: kurum rengi yalnız İŞARETTE (`--brand`,
    değeri lib/broker-brand.ts'teki kayıttan `style` ile geliyor); metin
@@ -49,7 +50,7 @@
 .title {
   margin: 0;
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.25;
   letter-spacing: -0.01em;
   color: var(--text-strong);
@@ -63,7 +64,7 @@
   background: var(--surface-elevated);
   color: var(--text-muted);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* ------------------------------------------------------------ kaydırıcı */
@@ -175,7 +176,7 @@
   background: var(--surface-elevated);
   color: var(--text-body);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
 }
 .step[data-first] .medal { background: var(--text-strong); color: var(--premium-surface); }
@@ -185,12 +186,12 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   min-height: 2.5em;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   line-height: 1.25;
   color: var(--text-strong);
 }
-.stepFee { margin-top: 4px; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; color: var(--text-strong); }
+.stepFee { margin-top: 4px; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; color: var(--text-strong); }
 .step[data-first] .stepFee { font-size: 20px; }
 /* Dar karoda (telefon, ~90 piksel) rozet logonun üstüne biniyordu: logo
    rozetin altına iner (390'da ölçüldü). */
@@ -218,7 +219,7 @@
 }
 .restRank { font-size: 13px; color: var(--text-muted); text-align: right; }
 .restName { padding-block: 3px; line-height: 1.3; overflow-wrap: anywhere; text-wrap: balance; font-weight: 600; color: var(--text-strong); }
-.restFee { display: inline-flex; align-items: baseline; gap: 6px; font-weight: 700; color: var(--text-strong); }
+.restFee { display: inline-flex; align-items: baseline; gap: 6px; font-weight: 600; color: var(--text-strong); }
 .restFee small { font-size: 13px; font-weight: 400; color: var(--text-muted); }
 
 /* ------------------------------------------------------------ b. eğriler */
@@ -268,7 +269,7 @@
 }
 .tip[data-side="right"] { transform: translateX(10px); }
 .tip[data-side="left"] { transform: translateX(calc(-100% - 10px)); }
-.tip b { font-size: 12.5px; color: var(--text-strong); }
+.tip b { font-size: 13px; color: var(--text-strong); }
 .tipRow { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; align-items: center; gap: 6px; }
 .tipRow > span:last-child { color: var(--text-strong); font-weight: 600; }
 .tipSwatch { width: 8px; height: 8px; border-radius: 2px; background: var(--brand); }
@@ -280,7 +281,7 @@
    (bir kazanan seçilmiyor), anlamı başlığın yanında. */
 .strip { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid var(--line-soft); }
 .stripHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
-.stripTitle { font-size: 12.5px; font-weight: 700; color: var(--text-strong); }
+.stripTitle { font-size: 13px; font-weight: 600; color: var(--text-strong); }
 .stripKey { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-muted); }
 .stripKeySwatch {
   width: 18px;
@@ -374,7 +375,7 @@
   padding: 0 12px;
   border-radius: 999px;
   color: var(--text-body);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   position: relative;
@@ -403,7 +404,7 @@
 .barRow > :nth-child(2) { grid-area: mark; }
 .barInfo { grid-area: info; display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 8px; overflow-wrap: anywhere; }
 .barName { font-size: 14px; font-weight: 600; color: var(--text-strong); }
-.barValue { grid-area: value; font-size: 13.5px; font-weight: 700; color: var(--text-strong); }
+.barValue { grid-area: value; font-size: 13.5px; font-weight: 600; color: var(--text-strong); }
 .barTrack {
   grid-area: track;
   position: relative;

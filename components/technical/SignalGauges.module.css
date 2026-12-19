@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* Kapaktaki gösterge çizimleri — gerekçe `SignalGauges.tsx` başında.
    Grafik dili sitenin dili: kulvar `--line-soft` üstünde 5 piksellik şerit,
    çentik `--line-strong`, fiyat/değer koyu mürekkep nokta. Renk yalnız
@@ -19,7 +20,7 @@
 
 .volume { display:flex; align-items:flex-end; gap:8px; min-width:0; }
 .volume .linear { flex:1; }
-.volume b { padding-bottom:3px; font-size:14px; font-weight:700; line-height:1; color:var(--text-strong); white-space:nowrap; }
+.volume b { padding-bottom:3px; font-size:14px; font-weight:600; line-height:1; color:var(--text-strong); white-space:nowrap; }
 
 .rsi { display:block; width:84px; height:auto; overflow:visible; }
 .rsiLane, .rsiZone, .rsiValue { fill:none; stroke-width:6; }
@@ -30,7 +31,7 @@
 .rsiValue[data-tone="up"] { stroke:var(--up); }
 .rsiValue[data-tone="down"] { stroke:var(--down); }
 .rsiDot { fill:var(--text-strong); stroke:var(--premium-surface); stroke-width:2; }
-.rsiText { font-size:17px; font-weight:700; letter-spacing:-.02em; fill:var(--text-strong); }
+.rsiText { font-size:17px; font-weight:600; letter-spacing:-.02em; fill:var(--text-strong); }
 
 /* Giriş — bir kez; şerit/yay önce, nokta en son. 10 Kasım: süreler
    800/900/320 ms idi, merdivene bağlandı (`--draw`, `--mark`). */

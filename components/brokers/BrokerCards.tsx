@@ -340,7 +340,7 @@ export function BrokerCards({
 
       {shown.length >= 2 && (
         <section id="yan-yana" tabIndex={-1} aria-labelledby="yan-yana-h" className={styles.compare}>
-          <h3 id="yan-yana-h" className="mb-2 text-read font-bold text-strong">
+          <h3 id="yan-yana-h" className="mb-2 text-read font-semibold text-strong">
             {labels.compare.title}
           </h3>
           <div role="group" aria-label={labels.compare.region} className={styles.cmpGrid}

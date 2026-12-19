@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* TEKNİK ANALİZ — GÖSTERGE PANELLERİ (`IndicatorPanels`: RSI kadranı,
    hacim, pivot merdiveni, 52 hafta bandı). Bölünme gerekçesi
    `TechnicalParts.module.css` başında. */
@@ -16,11 +17,11 @@
 
 .indicatorHead { display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:6px 12px; }
 
-.indicatorTitle { display:flex; align-items:center; gap:7px; font-size:14px; font-weight:700; letter-spacing:.01em; color:var(--primary-ink); }
+.indicatorTitle { display:flex; align-items:center; gap:7px; font-size:14px; font-weight:600; letter-spacing:.01em; color:var(--primary-ink); }
 
 .indicatorTitle svg { flex:none; opacity:.8; }
 
-.indicatorTag { margin-left:auto; font-size:13px; font-weight:700; text-align:right; }
+.indicatorTag { margin-left:auto; font-size:13px; font-weight:500; text-align:right; }
 
 .bigFigure { font-size:26px; line-height:1.1; font-weight:600; letter-spacing:-.04em; color:var(--text-strong); }
 
@@ -89,12 +90,12 @@
    anlatıyor ve kutunun dibinde duruyor, bu satır ÖLÇÜYÜ anlatıyor ve
    okuyucunun sayıya bakmadan önce görmesi gerekiyor. `pretty` sarması son
    satırda tek kelime bırakmıyor. */
-.indicatorLead { margin:-2px 0 2px; font-size:12.5px; line-height:1.55; color:var(--text-body); text-wrap:pretty; }
+.indicatorLead { margin:-2px 0 2px; font-size:13px; line-height:1.55; color:var(--text-body); text-wrap:pretty; }
 
 /* Pivot satırında kısaltma ve adı: kalın kısaltma, yanında sessiz ad. */
 .pivotLabel { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 7px; }
 
-.pivotLabel b { font-weight:700; letter-spacing:.01em; color:var(--text-strong); }
+.pivotLabel b { font-weight:600; letter-spacing:.01em; color:var(--text-strong); }
 
 .pivotLabel span { font-size:var(--text-nano); font-weight:600; color:var(--text-muted); }
 
@@ -141,7 +142,7 @@
 
 .pivotRail > b[data-out] { background:var(--premium-surface); box-shadow:inset 0 0 0 2px var(--text-strong); }
 
-.pivotTicks { position:relative; height:14px; margin-inline:8px; font-size:13px; font-weight:700; line-height:14px; letter-spacing:.02em; color:var(--text-muted); }
+.pivotTicks { position:relative; height:14px; margin-inline:8px; font-size:13px; font-weight:500; line-height:14px; letter-spacing:.02em; color:var(--text-muted); }
 
 .pivotTicks > span { position:absolute; transform:translateX(-50%); }
 
@@ -211,7 +212,7 @@
 
 .rsiDial { flex:none; width:100%; max-width:280px; margin-inline:auto; }
 
-.rsiValue { font-size:36px; font-weight:700; letter-spacing:-.03em; }
+.rsiValue { font-size:36px; font-weight:600; letter-spacing:-.03em; }
 
 .rsiZones { grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px; padding-top:12px; border-top:1px solid var(--line-soft); }
 
@@ -219,6 +220,6 @@
 
 .volumeRatio { margin-top:0; padding-top:0; gap:10px; }
 
-.volumeRatio .bigFigure { font-weight:700; letter-spacing:-.03em; }
+.volumeRatio .bigFigure { font-weight:600; letter-spacing:-.03em; }
 
 .volumeRatio + .rows { margin-top:2px; }

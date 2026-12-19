@@ -1,0 +1,45 @@
+/* KVKK TELEFONDA TABLO DEĞİL, OKUNUR LİSTE (19 Aralık 2026, mobil tur 2;
+   sahibinin sözü: "tablolar sağa sola kaymasın", arayuz.md → "Tablo
+   telefonda YATAY KAYMAZ"). Ölçüm, 390 açık tema: on tablonun onu da kendi
+   kabında 10 px kayıyordu (kap 314, içerik 324; 360'ta 40 px), başlık
+   satırı 11,7 px, hücre 14/18 sıkışık. < 640'ta her satır bir kayıt:
+   ilk hücre kaydın adı (15/600), ötekiler kendi sütun adıyla (`data-label`,
+   13/500 künye) altında 15/400 değer. Başlık satırı görünmez ama ekran
+   okuyucuda kalır. Editoryal görünümün kart kalıbının (ArticleEditorial
+   .module.css) yasal metne sade hâli: kart zemini yok, satırlar hairline. */
+@media (max-width: 639.98px) {
+  .body [data-block="table"] { overflow: visible; }
+  .body [data-block="table"] table { display: block; min-width: 0; font-size: 15px; }
+  .body [data-block="table"] thead {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap;
+  }
+  .body [data-block="table"] thead th { padding: 0; }
+  .body [data-block="table"] tbody { display: block; }
+  .body [data-block="table"] tr { display: grid; gap: 10px; padding: 14px var(--panel-inset, 17px); }
+  .body [data-block="table"] td { display: block; padding: 0; line-height: 1.5; font-size: 15px; }
+  .body [data-block="table"] td:first-child { font-size: 15px; font-weight: 600; line-height: 1.4; }
+  .body [data-block="table"] td + td::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.35;
+  }
+  /* Boş başlıklı anahtar-değer tablosunda (ilk tablo) etiket satırı boş
+     kalmasın: `content: ""` yine bir satır açar. */
+  .body [data-block="table"] td[data-label=""]::before { display: none; }
+  /* İki sütunlu tabloda (ad → örnek) sütun adı her kayıtta "Örnek" diye
+     yinelenmez (künye bir kez kuralı); değer adın hemen altında okunur. */
+  .body [data-block="table"][data-cols="2"] td + td::before { display: none; }
+  .body [data-block="table"][data-cols="2"] tr { gap: 4px; }
+  /* Hücredeki bağlantı (ör. "GitHub üzerinden") 16–19 px yüksekti; satır
+     içinde kalır ama dokunma payı 44'e çıkar, satır aralığı bozulmaz. */
+  .body [data-block="table"] td a { display: inline-block; padding-block: 12px; margin-block: -12px; }
+}
+
+/* Satır içi kod 0,9em ile telefonda 11,7 px kalıyordu (yol, tarih, dil
+   kodu örnekleri); 13 px tabanının altına inmez. */
+.body code { font-size: max(13px, 0.9em); }

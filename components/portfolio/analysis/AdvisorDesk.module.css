@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* Kişisel danışman (11 Kasım). Öne çıkan tek yüzey: mavi ince kenar ve
    `premium-surface` (sayfanın "Claude" yüzeyi; gölge yok). Eylem
    karolarında tür rengi tepedeki 3 piksellik şeritte (arayüz kuralı: durum
@@ -13,27 +14,30 @@
 
 .head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
 .titleRow { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
-.title { display:inline-flex; align-items:center; gap:8px; color:var(--text-strong); font-size:clamp(20px, 2vw, 24px); font-weight:700; letter-spacing:-.025em; }
+.title { display:inline-flex; align-items:center; gap:8px; color:var(--text-strong); font-size:clamp(20px, 2vw, 24px); font-weight:600; letter-spacing:-.025em; }
 .spark { color:var(--primary); flex:none; }
-.badge { display:inline-flex; align-items:center; height:22px; padding:0 9px; border-radius:999px; background:var(--primary-tint); color:var(--primary-ink); font-size:var(--text-nano); font-weight:700; white-space:nowrap; }
+.badge { display:inline-flex; align-items:center; height:22px; padding:0 9px; border-radius:999px; background:var(--primary-tint); color:var(--primary-ink); font-size:var(--text-nano); font-weight:600; white-space:nowrap; }
 
 .tabs { display:inline-flex; gap:2px; padding:3px; border-radius:999px; background:var(--surface-sunken); box-shadow:var(--shadow-well); }
-.tab { min-height:36px; padding:0 16px; border-radius:999px; color:var(--text-muted); font-size:var(--text-small); font-weight:600; transition:background-color 180ms var(--ease-brand), color 180ms var(--ease-brand); }
+.tab { min-height:36px; padding:0 16px; border-radius:999px; color:var(--text-muted); font-size:var(--text-small); font-weight:500; transition:background-color 180ms var(--ease-brand), color 180ms var(--ease-brand); }
 .tab:hover { color:var(--text-strong); }
 .tab[aria-selected="true"] { background:var(--surface-solid); color:var(--text-strong); box-shadow:var(--shadow-raised); }
 .tab:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }
 .tab:active { scale:.97; }
+/* Telefonda sekme 44 (19 Aralık 2026, mobil tur 2): 36 piksellik sekme parmak
+   hedefinin altındaydı (390, olc.mjs: Günlük 76×36, Aylık 63×36). */
+@media (max-width:639px) { .tab { min-height:44px; } }
 
-.meta { margin-top:-8px; color:var(--text-muted); font-size:var(--text-tiny); font-weight:600; }
+.meta { margin-top:-8px; color:var(--text-muted); font-size:var(--text-tiny); font-weight:500; }
 .loading { display:flex; flex-direction:column; gap:10px; color:var(--text-muted); font-size:var(--text-small); }
 .unavailable { color:var(--text-muted); font-size:var(--text-small); }
 
 .report { display:flex; flex-direction:column; gap:22px; }
 .lead { display:flex; flex-direction:column; gap:10px; max-width:72ch; }
-.headline { color:var(--text-strong); font-size:clamp(20px, 2.3vw, 27px); font-weight:700; letter-spacing:-.03em; line-height:1.2; text-wrap:balance; }
+.headline { color:var(--text-strong); font-size:clamp(20px, 2.3vw, 27px); font-weight:600; letter-spacing:-.03em; line-height:1.2; text-wrap:balance; }
 .summary { color:var(--text-body); font-size:var(--text-read); line-height:1.65; }
 
-.sectionTitle { display:inline-flex; align-items:center; gap:6px; margin-bottom:10px; color:var(--text-strong); font-size:15px; font-weight:700; }
+.sectionTitle { display:inline-flex; align-items:center; gap:6px; margin-bottom:10px; color:var(--text-strong); font-size:15px; font-weight:600; }
 
 /* Eylem karoları: dar kapta alt alta, ≥ 720'de iki sütun. */
 .actions { display:grid; gap:10px; container-type:inline-size; }
@@ -52,17 +56,17 @@
 .action[data-kind="add"] { --kind:var(--up); --kind-ink:var(--up); }
 .action[data-kind="diversify"] { --kind:var(--primary); --kind-ink:var(--primary-ink); }
 .actionHead { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
-.rank { display:inline-grid; place-items:center; width:22px; height:22px; border-radius:999px; background:var(--surface-sunken); color:var(--text-muted); font-size:var(--text-nano); font-weight:700; }
-.kind { display:inline-flex; align-items:center; gap:5px; height:22px; padding:0 8px; border-radius:999px; background:var(--surface-sunken); color:var(--kind-ink, var(--text-body)); font-size:var(--text-nano); font-weight:700; }
+.rank { display:inline-grid; place-items:center; width:22px; height:22px; border-radius:999px; background:var(--surface-sunken); color:var(--text-muted); font-size:var(--text-nano); font-weight:600; }
+.kind { display:inline-flex; align-items:center; gap:5px; height:22px; padding:0 8px; border-radius:999px; background:var(--surface-sunken); color:var(--kind-ink, var(--text-body)); font-size:var(--text-nano); font-weight:600; }
 .symbol { color:var(--text-strong); font-size:var(--text-small); font-weight:700; }
 .symbol:hover { color:var(--primary); }
-.actionTitle { color:var(--text-strong); font-size:15px; font-weight:700; line-height:1.3; }
+.actionTitle { color:var(--text-strong); font-size:15px; font-weight:600; line-height:1.3; }
 .actionDetail { color:var(--text-body); font-size:var(--text-small); line-height:1.6; }
 /* Eylemin seviyesi (2 Aralık 2026): sunucunun listesinden seçilen etiket;
    karonun dibinde, etiket çipi ölçüsünde (22 / 12 / 600, dolgu 8). */
 .actionLevel { display:inline-flex; align-self:flex-start; align-items:baseline; gap:6px; min-height:22px; margin-top:8px; padding:3px 8px; border-radius:999px; background:var(--surface-sunken); font-size:var(--text-tiny); }
 .actionLevel span { color:var(--text-muted); font-weight:600; }
-.actionLevel b { color:var(--text-strong); font-weight:700; white-space:nowrap; }
+.actionLevel b { color:var(--text-strong); font-weight:600; white-space:nowrap; }
 
 .split { display:grid; gap:14px; }
 @media (min-width:720px) { .split { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } }
@@ -70,7 +74,7 @@
 .risks .sectionTitle { color:var(--down); }
 .risks ul { display:flex; flex-direction:column; gap:10px; }
 .risks li { display:flex; flex-direction:column; gap:2px; font-size:var(--text-small); line-height:1.55; color:var(--text-body); }
-.risks b { color:var(--text-strong); font-weight:700; }
+.risks b { color:var(--text-strong); font-weight:600; }
 .outlook p { color:var(--text-body); font-size:var(--text-small); line-height:1.65; }
 
 /* Aylık karne */
@@ -78,15 +82,15 @@
 .monthly .sectionTitle { margin-bottom:0; }
 .versus { display:flex; flex-wrap:wrap; gap:10px; }
 .versus > div { display:flex; flex-direction:column; gap:6px; min-width:128px; padding:10px 12px; border-radius:10px; background:var(--surface-solid); }
-.versus dt { color:var(--text-muted); font-size:var(--text-nano); font-weight:600; }
+.versus dt { color:var(--text-muted); font-size:var(--text-nano); font-weight:500; }
 .contribGrid { display:grid; gap:14px; }
 @media (min-width:720px) { .contribGrid { grid-template-columns:repeat(2, minmax(0,1fr)); } }
-.contribGrid h4 { margin-bottom:6px; color:var(--text-muted); font-size:var(--text-nano); font-weight:700; }
+.contribGrid h4 { margin-bottom:6px; color:var(--text-muted); font-size:var(--text-nano); font-weight:600; }
 .contribGrid ul { display:flex; flex-direction:column; gap:8px; }
 .contrib { display:grid; grid-template-columns:52px minmax(0,1fr) max-content; align-items:center; gap:10px; }
 .contribSymbol { color:var(--text-strong); font-size:var(--text-small); font-weight:700; }
 .contribLane { position:relative; display:block; }
-.contrib b { font-size:var(--text-tiny); font-weight:700; white-space:nowrap; }
+.contrib b { font-size:var(--text-tiny); font-weight:600; white-space:nowrap; }
 
 .disclosure { padding-top:12px; border-top:1px solid var(--line-soft); color:var(--text-muted); font-size:var(--text-tiny); line-height:1.55; }
 
@@ -100,7 +104,7 @@
 .chatMeasures { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
 .chatMeasures li { display:inline-flex; align-items:baseline; gap:6px; padding:5px 10px; border-radius:999px; background:var(--surface-sunken); font-size:var(--text-tiny); }
 .chatMeasures span { color:var(--text-muted); font-weight:600; }
-.chatMeasures b { color:var(--text-strong); font-weight:700; }
+.chatMeasures b { color:var(--text-strong); font-weight:600; }
 .chatMeasures li[data-tone="up"] b { color:var(--up); }
 .chatMeasures li[data-tone="down"] b { color:var(--down); }
 
@@ -112,7 +116,7 @@
    ızgarası: telefonda yatay kaymaz (arayüz kuralı). Satır: sembol · tutar ·
    adet · sonraki ağırlık; kademede adet ile seviye alt satıra kırılabilir. */
 .plan { margin-top:12px; border-radius:12px; background:var(--surface-sunken); font-size:var(--text-small); }
-.plan summary { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 8px; min-height:44px; padding:12px 14px; cursor:pointer; color:var(--text-strong); font-weight:700; list-style:none; }
+.plan summary { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 8px; min-height:44px; padding:12px 14px; cursor:pointer; color:var(--text-strong); font-weight:600; list-style:none; }
 .plan summary::-webkit-details-marker { display:none; }
 .plan summary::after { content:"+"; margin-left:auto; color:var(--text-muted); font-weight:600; }
 .plan[open] summary::after { content:"−"; }
@@ -121,11 +125,11 @@
 /* Satırlar 560 pikselde durur (ölçüldü, 1440'ta: sütun 1fr iken tutar ile adet
    arasında ~800 piksel boşluk kalıyordu; göz satırı izleyemiyordu). */
 .planBody > section { max-width:560px; }
-.planBody h5 { margin-bottom:6px; color:var(--text-muted); font-size:var(--text-nano); font-weight:700; }
+.planBody h5 { margin-bottom:6px; color:var(--text-muted); font-size:var(--text-nano); font-weight:600; }
 .planRows { display:flex; flex-direction:column; gap:4px; }
 .planRows li { display:grid; grid-template-columns:52px minmax(0,1fr) max-content max-content; align-items:baseline; gap:10px; padding:6px 0; border-top:1px solid var(--line-soft); }
 .planRows li:first-child { border-top:0; }
-.planRows b, .planStagedHead b { color:var(--text-strong); font-weight:700; }
+.planRows b, .planStagedHead b { color:var(--text-strong); font-weight:600; }
 .planMuted { color:var(--text-muted); font-size:var(--text-tiny); }
 .planWeight { min-width:44px; color:var(--text-body); text-align:right; }
 .planAfter { margin-top:4px; color:var(--text-muted); font-size:var(--text-tiny); }

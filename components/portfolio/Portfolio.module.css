@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* ==========================================================================
    Portföy — halka, toplam şeridi, sektör şeridi, pozisyon ekleme paneli.
 
@@ -10,7 +11,7 @@
 .visualTitle {
   color: var(--primary-ink);
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.4;
 }
 
@@ -89,7 +90,7 @@
 .sliceReadout strong {
   color: var(--text-strong);
   font-size: clamp(16px, 1.5vw, 22px);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .ringCenter {
@@ -101,7 +102,7 @@
   justify-content: center;
   color: var(--text-muted);
   font-size: var(--text-nano);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .ringNumber {
@@ -132,7 +133,7 @@
 }
 
 .legend button[data-active] .legendLabel { color: var(--primary-ink); }
-.legend button[data-active] .legendPct { color: var(--text-strong); font-weight: 700; }
+.legend button[data-active] .legendPct { color: var(--text-strong); font-weight: 600; }
 .legend button[aria-pressed="true"] .swatch { outline: 1px solid currentColor; outline-offset: 2px; }
 @media (pointer: coarse), (max-width: 639px) {
   .legend button { min-height: 44px; }
@@ -153,7 +154,7 @@
   background: var(--surface-sunken);
   color: var(--text-body);
   font-size: var(--text-nano);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
 
@@ -223,6 +224,14 @@
   align-items: center;
   gap: 0.5rem;
   margin-top: 1.1rem;
+}
+/* 360'TA BİRİNCİL EYLEM TAM SATIR (19 Aralık 2026, mobil tur 2). 390'da üç
+   buton tek satıra sığıyor (HeroMoreActions: telefonda üç nokta düşer);
+   360'ta satır 290 piksel, 147 + 50 + 92 sığmıyor ve "Diğer" ikinci
+   satıra tek başına iniyordu. 380'in altında Pozisyon Ekle tam genişlik,
+   göz ve Diğer altında yan yana. */
+@media (max-width: 379px) {
+  .heroActions > :first-child { flex: 1 0 100%; }
 }
 
 /* "Diğer" menüsü (HeroMoreActions). Kapak `isolation:isolate` taşıyor ama
@@ -309,7 +318,7 @@
 .breakdownTitle {
   color: var(--text-muted);
   font-size: var(--text-tiny);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* Display sayı 700 / −0,03em (ortak ölçüler; 600 / −0,05em idi). */
@@ -348,7 +357,7 @@
 .todayTotal b {
   color: var(--text-strong);
   font-size: 1.15rem;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.02em;
   white-space: nowrap;
 }
@@ -356,7 +365,7 @@
 .todayTl {
   color: var(--text-muted);
   font-size: var(--text-tiny);
-  font-weight: 600;
+  font-weight: 500;
   white-space: nowrap;
 }
 
@@ -424,8 +433,8 @@
   border-radius: 999px;
   background: var(--surface-sunken);
   color: var(--primary-ink);
-  font-size: 0.8rem;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .basisBody {
@@ -439,7 +448,7 @@
 
 .basisValue {
   font-size: clamp(1.05rem, 4.6vw, 1.75rem);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.03em;
   line-height: 1.1;
   white-space: nowrap;
@@ -449,7 +458,7 @@
   padding: 2px 8px;
   border-radius: var(--radius-sm);
   font-size: var(--text-tiny);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .basisPct[data-tone="up"] {
@@ -586,7 +595,7 @@
   margin: 0;
   color: var(--text-strong);
   font-size: var(--text-read);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.02em;
   white-space: nowrap;
 }
@@ -608,7 +617,7 @@
 
 .receiptTotal .receiptLabel {
   color: var(--text-strong);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .receiptTotal dd {
@@ -838,7 +847,7 @@
 .sectorPct {
   color: var(--text-strong);
   font-size: var(--text-small);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* Çubuklar görünüme girerken uzuyor — kaydırma güdümlü (JS yok). */
@@ -1033,8 +1042,8 @@
 .posWeightPct {
   position: relative;
   color: var(--text-strong);
-  font-size: 0.75rem;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
 
@@ -1049,14 +1058,14 @@
 .posLabel {
   color: var(--text-muted);
   font-size: var(--text-nano);
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0.01em;
 }
 
 .posValueUsd {
   color: var(--text-strong);
   font-size: clamp(1.6rem, 7vw, 2rem);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.04em;
   line-height: 1.08;
   white-space: nowrap;
@@ -1065,7 +1074,7 @@
 .posValueTl {
   color: var(--text-muted);
   font-size: var(--text-small);
-  font-weight: 600;
+  font-weight: 500;
   white-space: nowrap;
 }
 
@@ -1151,7 +1160,7 @@
 
 .journeyEnds b {
   color: var(--text-strong);
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -1181,7 +1190,7 @@
 .posReturnValue {
   color: var(--text-strong);
   font-size: clamp(1rem, 4.4vw, 1.2rem);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.025em;
   white-space: nowrap;
 }
@@ -1205,7 +1214,7 @@
 .posReturnPct {
   flex: none;
   font-size: var(--text-tiny);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* Getiri çubuğu: listedeki en büyük mutlak yüzde tam boy (iki para birimi
@@ -1253,7 +1262,7 @@
 .posFacts dt {
   color: var(--text-muted);
   font-size: var(--text-nano);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .posFacts dd {
@@ -1343,7 +1352,7 @@
   padding-inline: 0.75rem;
   border: 1px solid var(--line);
   font-size: var(--text-small);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-body);
 }
 
@@ -1467,7 +1476,7 @@
 
 .techMine dt {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.3;
   color: var(--text-muted);
 }
@@ -1495,7 +1504,7 @@
    künye — bir punto küçük. Hücre ızgarası iki satırlık (dt + dd) olduğu
    için üçüncü satır kendiliğinden altta. */
 .techMine dd.techPnl {
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -1607,7 +1616,7 @@
   gap: 0.4rem;
   color: var(--text-muted);
   font-size: var(--text-tiny);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .sortActions {
@@ -1685,7 +1694,7 @@
 
 /* Pozisyonun günlük değişimi — değerin altında, künye boyunda; renk yalnızca
    yön (gerekçe lib/portfolio.ts → "Günlük değişim"). */
-.posDay { display:block; margin-top:2px; font-size:var(--text-tiny); font-weight:600; color:var(--text-muted); }
+.posDay { display:block; margin-top:2px; font-size:var(--text-tiny); font-weight:500; color:var(--text-muted); }
 .posDay[data-tone="up"] { color:var(--up); }
 .posDay[data-tone="down"] { color:var(--down); }
 

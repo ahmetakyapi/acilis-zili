@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* "Hangi seans" künyesi — gerekçe SessionAgeTag.tsx. Derinlik tonla
    (`surface-sunken`), renk yok: yön rengi yüzdeye, mavi bağlantıya ait. */
 .tag {
@@ -9,7 +10,7 @@
   background: var(--surface-sunken);
   color: var(--text-strong);
   font-size: var(--text-small);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.35;
   white-space: nowrap;
 }

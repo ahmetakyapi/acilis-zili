@@ -288,7 +288,10 @@ const tr = {
     eps: "Hisse Başına Kâr",
     // Bilanço satırının ölçüleri: açıklanmadan önce beklenti, sonra sürpriz.
     revenueEstimate: "Gelir Beklentisi",
-    epsEstimate: "Hisse Başına Kâr Beklentisi",
+    /* Kısa ad (19 Aralık 2026, mobil tur 2): 390'da iki sütunlu künyede
+       "Hisse Başına Kâr / Beklentisi" iki satıra sarıyordu; HBK sitenin
+       yerleşik kısaltması ("HBK Sürprizi"). */
+    epsEstimate: "HBK Beklentisi",
     surprise: "Beklentiye Göre",
     beat: "Beklentiyi Aştı",
     miss: "Beklentinin Altında",
@@ -3018,7 +3021,8 @@ const tr = {
     title: "Hisse Seçimi",
     description: "Bir hisseyi incelemeye değer kılan kuralları elimizdeki verilerle ölç: büyüklük, büyüme, kârlılık, sağlık, fiyat gücü ve sahiplik.",
     pickLabel: "Hisse Seç",
-    pickPlaceholder: "Sembol ya da şirket adı: MU, Nvidia…",
+    /* 19 Aralık 2026 (mobil tur 2): eski metin 390'da "…MU, Nvi" diye kesiliyordu. */
+    pickPlaceholder: "Örn. MU ya da Nvidia",
     /** Sembol alanının öneri listesi (components/screening/SymbolPicker.tsx). */
     picker: {
       listLabel: "Önerilen Hisseler", searching: "Aranıyor",
@@ -5219,7 +5223,7 @@ const tr = {
     stanceStripLabel: "Son {n} yayın gününde görüş",
     stanceStripSince: "{date} Tarihinden Beri {stance}",
     stanceStripSteady: "Son {n} Yayın Gününde Hep {stance}",
-    historyDetail: "Yayın Yayın Plan",
+    historyDetail: "Yayınlara Göre Plan",
     planTitle: "Plan",
     plansCount: "{n} Alım Planı",
     macdGap: "Sinyale Fark",

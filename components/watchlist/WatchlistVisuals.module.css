@@ -1,16 +1,17 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* /favoriler görsel katmanı (25 Ekim): seans dağılımı, anahtar ve satır
    görselleri. Renk yalnız token'dan; çizginin rengi yönden (Sparkline),
    ray nötr (RangeTrack). */
 
 .pulse { display:grid; gap:12px 24px; align-items:center; min-width:0; }
 .distribution { min-width:0; display:grid; gap:10px; }
-.byline { display:flex; justify-content:space-between; gap:8px; color:var(--text-muted); font-size:13px; font-weight:600; }
+.byline { display:flex; justify-content:space-between; gap:8px; color:var(--text-muted); font-size:13px; font-weight:500; }
 .counts { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px; }
 .counts div { display:flex; flex-direction:column-reverse; gap:4px; }
 .counts div:nth-child(2) { align-items:center; }
 .counts div:last-child { align-items:flex-end; }
 .counts dt, .lead > span { font-size:13px; line-height:1.35; color:var(--text-body); }
-.counts dd { font-size:clamp(24px,3vw,32px); font-weight:700; line-height:1; letter-spacing:-.025em; }
+.counts dd { font-size:clamp(24px,3vw,32px); font-weight:600; line-height:1; letter-spacing:-.025em; }
 .pulse { --positive:var(--up); --negative:var(--down); }
 .pulse[data-neutral] { --positive:var(--text-strong); --negative:var(--text-body); }
 .pulse [data-tone="up"] { color:var(--positive); }

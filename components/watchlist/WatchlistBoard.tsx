@@ -166,7 +166,7 @@ export function WatchlistBoard({
             <span className="mb-3">
               <InkCanvas scene="heroSleep" seed={5} className="h-[104px] w-[111px]" />
             </span>
-            <h2 className="text-read font-bold tracking-[-0.01em] text-strong">
+            <h2 className="text-read font-semibold tracking-[-0.01em] text-strong">
               {labels.emptyAll}
             </h2>
             <p className="max-w-sm text-sm leading-relaxed text-body">
@@ -249,7 +249,7 @@ function RenameListForm({
           autoFocus
           maxLength={40}
           defaultValue={list.name}
-          className="h-11 rounded-(--radius-md) border border-line bg-surface-elevated px-3.5 text-sm text-strong outline-none transition-colors placeholder:text-muted focus:border-line-focus"
+          className="h-11 rounded-(--radius-md) border border-line bg-surface-elevated px-3.5 text-[16px] text-strong sm:text-sm outline-none transition-colors placeholder:text-muted focus:border-line-focus"
         />
       </label>
       <fieldset className="flex items-center gap-1.5 pb-2">
@@ -352,7 +352,7 @@ function NewListForm({ labels }: { labels: BoardLabels }) {
             autoFocus
             maxLength={40}
             placeholder={labels.listNamePlaceholder}
-            className="h-11 rounded-(--radius-md) border border-line bg-surface-elevated px-3.5 text-sm text-strong outline-none transition-colors placeholder:text-muted focus:border-line-focus"
+            className="h-11 rounded-(--radius-md) border border-line bg-surface-elevated px-3.5 text-[16px] text-strong sm:text-sm outline-none transition-colors placeholder:text-muted focus:border-line-focus"
           />
         </label>
         <fieldset className="flex items-center gap-1.5 pb-2">
@@ -453,7 +453,7 @@ function DeleteListConfirm({
       className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-line-soft bg-down-wash px-4 py-3 sm:px-5"
     >
       <div className="min-w-0 flex-1 basis-56">
-        <p id={questionId} className="text-read font-bold tracking-[-0.01em] text-strong [overflow-wrap:anywhere]">
+        <p id={questionId} className="text-read font-semibold tracking-[-0.01em] text-strong [overflow-wrap:anywhere]">
           {labels.deleteListQuestion.replace("{name}", list.name)}
         </p>
         <p id={hintId} className="mt-0.5 text-small text-body">
@@ -587,7 +587,7 @@ function ListPanel({
         />
       ) : (
       <div className="flex items-center justify-between gap-3 border-b border-line-soft px-4 py-3 sm:px-5">
-        <h2 className="flex min-w-0 flex-1 items-center gap-2.5 text-read font-bold tracking-[-0.01em] text-strong">
+        <h2 className="flex min-w-0 flex-1 items-center gap-2.5 text-read font-semibold tracking-[-0.01em] text-strong">
           <span
             aria-hidden
             className={cn(
@@ -1030,7 +1030,9 @@ function SortableRows({
                         kesiliyordu (ölçüldü). */}
                     <span
                       className={cn(
-                        "min-w-0 truncate text-xs text-soft sm:w-[clamp(180px,26%,300px)] sm:flex-none",
+                        /* Telefonda ad sarar, kesilmez (19 Aralık 2026, mobil tur 2): kimlik
+                           sütunu dikey, adın tam hâli satırda başka yerde yok. */
+                        "min-w-0 text-xs text-soft [text-wrap:pretty] sm:w-[clamp(180px,26%,300px)] sm:flex-none sm:truncate",
                         editing && "max-sm:line-clamp-2 max-sm:whitespace-normal",
                       )}
                     >
@@ -1452,7 +1454,7 @@ function AddSymbolRow({
              `aria-disabled` ile durumu koruyor. */
           readOnly={busy}
           aria-disabled={busy}
-          className="h-10 min-w-0 flex-1 rounded-(--radius-sm) bg-transparent text-base text-strong placeholder:text-muted sm:text-sm"
+          className="h-11 min-w-0 flex-1 rounded-(--radius-sm) bg-transparent text-[16px] text-strong placeholder:text-muted sm:h-10 sm:text-sm"
           autoComplete="off"
           spellCheck={false}
         />
@@ -1460,7 +1462,7 @@ function AddSymbolRow({
           type="button"
           onClick={reset}
           aria-label={labels.cancel}
-          className="flex size-8 shrink-0 items-center justify-center rounded-(--radius-sm) text-muted transition-colors hover:bg-surface hover:text-strong"
+          className="flex size-11 shrink-0 items-center justify-center rounded-(--radius-sm) text-muted transition-colors hover:bg-surface hover:text-strong sm:size-8"
         >
           <X size={15} />
         </button>
@@ -1497,7 +1499,7 @@ function AddSymbolRow({
                 <span className="numeral flex h-6 w-14 shrink-0 items-center justify-center rounded bg-primary-tint text-xs font-semibold text-primary-ink">
                   {hit.symbol}
                 </span>
-                <span className="min-w-0 flex-1 truncate text-sm text-body">
+                <span className="min-w-0 flex-1 text-sm text-body [text-wrap:pretty]">
                   {hit.name}
                 </span>
                 <Plus weight="bold" size={14} className="shrink-0 text-muted" />

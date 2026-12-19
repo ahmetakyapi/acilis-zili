@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* DÜNYA PİYASALARI — BAYRAKLI KAROLAR (28 Kasım, Görsel Tur 4; gerekçe
    WorldStrip.tsx → WorldStripView, "DÖRDÜNCÜ TUR").
 
@@ -75,10 +76,11 @@
 }
 .name { grid-area: name; min-width: 0; color: var(--text-strong); font-size: var(--text-read); font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; overflow-wrap: anywhere; }
 .meta { grid-area: meta; min-width: 0; display: flex; flex-wrap: wrap; gap: 0 6px; color: var(--text-muted); font-size: var(--text-tiny); line-height: 1.4; }
-.symbol { font-family: var(--font-mono); font-weight: 600; letter-spacing: 0.01em; }
+/* Fon sembolü ana fontta (sahibinin 1 Aralık kararı; 19 Aralık 2026'da mono kalktı). */
+.symbol { font-weight: 600; letter-spacing: 0.01em; }
 .value { grid-area: value; align-self: end; display: grid; gap: 2px; min-width: 0; margin-top: 6px; }
 .grid > li[data-lead] .value { align-self: center; margin-top: 0; }
-.pct { font-size: 22px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; white-space: nowrap; }
+.pct { font-size: 22px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.05; white-space: nowrap; }
 .pct[data-quiet] { color: var(--text-muted); }
 .note { color: var(--text-muted); font-size: var(--text-tiny); font-weight: 600; line-height: 1.3; }
 

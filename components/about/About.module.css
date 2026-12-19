@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* ==========================================================================
    Hakkında — güven sayfası
 
@@ -27,7 +28,7 @@
 .clockTimes > div { display:flex; min-width:0; flex-direction:column; }
 .clockTimes > div + div { padding-left:16px; border-left:1px solid var(--line); }
 .clockTimes dt { font-size:13px; font-weight:400; color:var(--text-muted); }
-.clockTimes dd:not(.clockSecondary) { margin-top:2px; font-size:clamp(34px,4vw,46px); line-height:1.05; letter-spacing:-.03em; font-weight:700; color:var(--text-strong); }
+.clockTimes dd:not(.clockSecondary) { margin-top:2px; font-size:clamp(34px,4vw,46px); line-height:1.05; letter-spacing:-.03em; font-weight:600; color:var(--text-strong); }
 .clockSecondary { margin-top:2px; font-size:13px; color:var(--text-muted); }
 /* 10 Kasım 2026: şerit ortak ölçüde (12 piksel/6 → 5 piksel/999, kulvar
    `--line-soft`); çizim `--draw` + `--step` (önce 900 ms + 120 ms kademe:
@@ -160,9 +161,11 @@
 .filmCopy > p:first-child { color:var(--text-strong); font-weight:400; }
 .filmNote { font-size:var(--text-read) !important; }
 .filmCredits { margin-top:4px; padding-top:14px; border-top:1px solid var(--line-soft); }
-.filmCredits h3 { font-size:var(--text-read); font-weight:700; color:var(--text-strong); }
+.filmCredits h3 { font-size:var(--text-read); font-weight:600; color:var(--text-strong); }
 .filmCredits ul { display:flex; flex-direction:column; gap:6px; margin-top:8px; font-size:14px; line-height:1.5; color:var(--text-muted); }
-.filmCredits a { color:inherit; text-decoration:underline; text-decoration-color:var(--line-soft); text-underline-offset:3px; }
+/* Lisans bağlantısı ("CC0") 28 × 18 px'ti (19 Aralık 2026); görünüm aynı,
+   dokunma payı dikeyde 44'e açılır. */
+.filmCredits a { display:inline-block; padding:13px 8px; margin:-13px -8px; color:inherit; text-decoration:underline; text-decoration-color:var(--line-soft); text-underline-offset:3px; }
 .filmCredits a:hover { color:var(--primary); text-decoration-color:currentColor; }
 .filmRole { font-weight:600; color:var(--text-body); }
 @media(min-width:640px) {

@@ -207,7 +207,7 @@ export function PostCard({
         <div className="flex flex-col gap-2">
           <h3
             className={cn(
-              "font-bold tracking-tight text-strong [overflow-wrap:anywhere] [text-wrap:balance]",
+              "font-semibold tracking-tight text-strong [overflow-wrap:anywhere] [text-wrap:balance]",
               lead ? "text-2xl leading-tight sm:text-[1.75rem]" : "text-lg leading-snug",
             )}
           >
@@ -370,7 +370,7 @@ export function WriteGuide({ labels, withTemplates }: { labels: GuideLabels; wit
       <StepStrip steps={labels.steps} label={labels.stepsLabel} />
       {withTemplates && (
         <div className="flex flex-col gap-3 border-t border-line-soft px-4 pb-4 pt-4 sm:px-5">
-          <h3 className="text-sm font-bold text-strong">{labels.templatesTitle}</h3>
+          <h3 className="text-sm font-semibold text-strong">{labels.templatesTitle}</h3>
           <TemplateTiles templates={labels.templates} size="compact" />
         </div>
       )}
@@ -406,7 +406,7 @@ export function FeedBand({
           {figures.map((figure) => (
             <div key={figure.label} className="flex min-w-0 flex-col gap-0.5">
               <dt className="text-tiny font-semibold text-muted">{figure.label}</dt>
-              <dd className="numeral text-lg font-bold leading-tight text-strong">{figure.value}</dd>
+              <dd className="numeral text-lg font-semibold leading-tight text-strong">{figure.value}</dd>
             </div>
           ))}
         </dl>
@@ -511,7 +511,7 @@ export function AuthorCard({
           className="size-12 shrink-0 rounded-full text-sm"
         />
         <div className="min-w-0 flex-1">
-          <h2 className="text-base font-bold text-strong [overflow-wrap:anywhere]">{username}</h2>
+          <h2 className="text-base font-semibold text-strong [overflow-wrap:anywhere]">{username}</h2>
           {facts.length > 0 && <p className="numeral text-small text-muted">{facts.join(" · ")}</p>}
         </div>
         <Link

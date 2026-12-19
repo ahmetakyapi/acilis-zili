@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* Kayıt Defteri — gerekçe BriefLedger.tsx ve lib/brief-ledger.ts.
 
    Derinlik tonla: bant `.panel` zemininde, kartlar `--surface` ile bir ton
@@ -60,7 +61,7 @@
 .title {
   width: fit-content;
   font-size: var(--text-title);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
 .session,
@@ -146,7 +147,7 @@
 }
 .heroFigure {
   font-size: clamp(1.75rem, 1.2vw + 1rem, 2.25rem);
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: -0.035em;
   line-height: 1.1;
 }
@@ -227,7 +228,7 @@
 .row .rowLane::after { content: none; }
 .rowValue {
   font-size: var(--text-base);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.02em;
   text-align: right;
   white-space: nowrap;
@@ -334,7 +335,7 @@
 .cellHolidayText {
   color: var(--text-muted);
   font-size: var(--text-tiny);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* -------------------------------------------------------------- Ölçüler -- */
@@ -416,7 +417,7 @@
 .metricValue {
   color: var(--text-strong);
   font-size: var(--text-read);
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
 .metricDelta {
@@ -424,7 +425,7 @@
   padding: 2px 8px;
   border-radius: 999px;
   font-size: var(--text-nano);
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -491,7 +492,7 @@
 }
 .stockValue {
   font-size: var(--text-base);
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -727,7 +728,7 @@
 /* En büyük punto sonuca (1 Aralık 2026: 20–24 → 22–28). */
 .miniValue {
   font-size: clamp(1.375rem, 1.95vw, 1.75rem);
-  font-weight:700;
+  font-weight:600;
   line-height: 1;
   letter-spacing: -0.03em;
   white-space: nowrap;
@@ -851,7 +852,7 @@
 .figValue {
   color: var(--text-strong);
   font-size: 1.25rem;
-  font-weight:700;
+  font-weight:600;
   line-height: 1.1;
   letter-spacing: -0.02em;
   white-space: nowrap;

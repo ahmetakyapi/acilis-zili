@@ -121,7 +121,7 @@ export async function UpcomingEarnings({
               <dt className="text-nano text-muted">
                 {t.earnings.epsEstimate}
               </dt>
-              <dd className="numeral self-start text-[20px] leading-tight font-bold tracking-[-0.03em] text-strong">
+              <dd className="numeral self-start text-[20px] leading-tight font-semibold tracking-[-0.03em] text-strong">
                 {formatPrice(next.epsEstimate, locale, { currency: paraOpt })}
               </dd>
             </div>
@@ -131,7 +131,7 @@ export async function UpcomingEarnings({
               <dt className="text-nano text-muted">
                 {t.earnings.revenueEstimate}
               </dt>
-              <dd className="numeral self-start text-[20px] leading-tight font-bold tracking-[-0.03em] text-strong">
+              <dd className="numeral self-start text-[20px] leading-tight font-semibold tracking-[-0.03em] text-strong">
                 {formatMoneyCompact(
                   next.revenueEstimate,
                   locale,

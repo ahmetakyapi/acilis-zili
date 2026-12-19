@@ -143,7 +143,7 @@ export function CongressBody({
           listesinin tamamı isteyene (13F'in tam tablosuyla aynı karar). */}
       <details className={cn("panel", styles.tablePanel, styles.tableFold)}>
         <summary className={styles.tableSummary}>
-          <h2 className="display-ink display-ink-tight w-fit text-lead font-bold tracking-[-0.015em]">
+          <h2 className="display-ink display-ink-tight w-fit text-lead font-semibold tracking-[-0.015em]">
             {t.tradesTitle} · <span className="numeral">{detail.trades.length}</span>
           </h2>
           <CaretDown size={16} weight="bold" className={styles.tableSummaryIcon} aria-hidden />

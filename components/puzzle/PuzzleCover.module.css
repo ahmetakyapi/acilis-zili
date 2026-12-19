@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* Bitmiş bulmaca — gerekçe PuzzleCover.tsx. Derinlik tonla; degrade,
    gölge, cam yok. Yeşil yalnız "bildin" (skor, ızgaranın tutan kareleri).
    SAYILARDA `tabular-nums` YOK (virgülü rakam genişliğine çekiyor). */
@@ -12,12 +13,12 @@
 
 .identity { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:.75rem; }
 .names { min-width:0; }
-.name { margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--text-title); font-weight:700; line-height:1.2; color:var(--text-strong); }
+.name { margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--text-title); font-weight:600; line-height:1.2; color:var(--text-strong); }
 .symbolLine { display:flex; flex-wrap:wrap; align-items:center; gap:.25rem .5rem; margin:.125rem 0 0; }
 .symbol { font-family:var(--font-mono); font-size:var(--text-small); color:var(--text-muted); }
 
 .score { position:relative; display:flex; flex-direction:column; align-items:flex-end; text-align:right; }
-.scoreValue { font-size:var(--text-display); font-weight:700; line-height:1; letter-spacing:-.01em; color:var(--text-strong); }
+.scoreValue { font-size:var(--text-display); font-weight:600; line-height:1; letter-spacing:-.01em; color:var(--text-strong); }
 .score[data-won] .scoreValue { color:var(--up); }
 .scoreLabel { margin-top:.25rem; font-size:var(--text-tiny); font-weight:600; color:var(--text-muted); white-space:nowrap; }
 /* Kahraman zilinin vuruşu (heroTap, kutusu 160×150) skorun solunda,
@@ -32,10 +33,10 @@
 .logo { display:inline-flex; flex:none; }
 
 /* Seri ateşi: pirinç (sıcak; kazanmanın yeşilinden ayrı bir işaret). */
-.streakBadge { display:inline-flex; align-items:center; gap:.25rem; padding:0 .5rem; border-radius:999px; background:var(--brass-wash); color:var(--brass-ink); font-size:var(--text-tiny); font-weight:700; line-height:1.6; white-space:nowrap; }
+.streakBadge { display:inline-flex; align-items:center; gap:.25rem; padding:0 .5rem; border-radius:999px; background:var(--brass-wash); color:var(--brass-ink); font-size:var(--text-tiny); font-weight:600; line-height:1.6; white-space:nowrap; }
 
 /* "Saf Bilgi" rozeti: yeşil, kazanmanın rengi. */
-.pureBadge { display:inline-flex; align-items:center; gap:.25rem; padding:0 .5rem; border-radius:999px; background:var(--up-wash); color:var(--up); font-size:var(--text-tiny); font-weight:700; line-height:1.6; }
+.pureBadge { display:inline-flex; align-items:center; gap:.25rem; padding:0 .5rem; border-radius:999px; background:var(--up-wash); color:var(--up); font-size:var(--text-tiny); font-weight:600; line-height:1.6; }
 
 /* ---- Sonuç: tahmin kutusunun yerinde ---- */
 .result { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:.5rem 1rem; padding-bottom:.5rem; margin-bottom:.5rem; border-bottom:1px solid var(--line-soft); }
@@ -63,7 +64,7 @@
 .ringIcon { position:relative; }
 .nextText { display:flex; flex-direction:column; min-width:0; line-height:1.25; }
 .nextLabel { font-size:var(--text-tiny); font-weight:600; white-space:nowrap; }
-.nextTime { font-size:var(--text-read); font-weight:700; color:var(--text-strong); white-space:nowrap; }
+.nextTime { font-size:var(--text-read); font-weight:600; color:var(--text-strong); white-space:nowrap; }
 
 /* ---- Giriş: kimlik belirir, kareler okuma sırasıyla dolar ----
    Kare başına 18 ms (24 kare 430 ms'de biter; kademe bütçesi < 500 ms).

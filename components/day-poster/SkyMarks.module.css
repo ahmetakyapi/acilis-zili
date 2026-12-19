@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* Siluetin çizimi — gerekçe SkyMarks.tsx. Renk yalnız token'dan: yön
    renkleri binada ve yüzdede, mavi aile gökte, suda ve ufukta (sahne
    dili), logo plakası `--logo-plate`. Gölge yok; derinlik ton ve
@@ -76,7 +77,7 @@
   letter-spacing: -0.01em;
 }
 .value {
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
 .value.up { fill: var(--up); }
@@ -84,7 +85,7 @@
 .value.flat { fill: var(--flat); }
 .initials {
   fill: var(--text-muted);
-  font-weight: 700;
+  font-weight: 600;
 }
 .label[data-off] { opacity: 0.2; }
 /* Telefonda değer etiketinin altında kalan çatı etiketi: sönük değil, yok
@@ -104,7 +105,7 @@
 }
 .pinNumber {
   fill: var(--page-bg);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
 .label[data-on] .pinDisc { fill: var(--primary); }

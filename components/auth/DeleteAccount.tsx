@@ -112,7 +112,7 @@ export function DeleteAccount({
           autoCapitalize="none"
           spellCheck={false}
           required
-          className="h-10 rounded-(--radius-md) border border-line bg-page px-3 text-sm text-strong outline-none focus:border-line-focus"
+          className="h-11 rounded-(--radius-md) border border-line bg-page px-3 text-[16px] text-strong sm:h-10 sm:text-sm outline-none focus:border-line-focus"
         />
       </label>
 
@@ -125,7 +125,7 @@ export function DeleteAccount({
           type="password"
           autoComplete="current-password"
           required
-          className="h-10 rounded-(--radius-md) border border-line bg-page px-3 text-sm text-strong outline-none focus:border-line-focus"
+          className="h-11 rounded-(--radius-md) border border-line bg-page px-3 text-[16px] text-strong sm:h-10 sm:text-sm outline-none focus:border-line-focus"
         />
       </label>
 

@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* Portföyüne Sor (PortfolioAsk.tsx). Dil "Bu Hisseye Sor"dan
    (components/stock/AskStock.module.css): derinlik tonla — metin alanı
    sayfa zemininde ve kuyuda (`--shadow-well`), yanıt `--surface-sunken`,
@@ -12,13 +13,13 @@
 
 /* Etiket ÜSTTE (görünür), placeholder cümle. */
 .form { display: flex; flex-direction: column; gap: 6px; }
-.label { font-size: var(--text-small); font-weight: 700; color: var(--text-strong); }
+.label { font-size: var(--text-small); font-weight: 600; color: var(--text-strong); }
 .field { display: flex; gap: 8px; align-items: stretch; }
 .input {
   flex: 1; min-width: 0; min-height: 64px; resize: vertical; max-height: 180px;
   padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--page-bg);
   box-shadow: var(--shadow-well);
-  font: inherit; font-size: var(--text-read); line-height: 1.45; color: var(--text-strong);
+  font: inherit; font-size: 16px; line-height: 1.45; color: var(--text-strong); /* 16: iOS odakta yakınlaştırmasın (19 Aralık 2026) */
   transition: border-color .18s var(--ease-brand), box-shadow .18s var(--ease-brand);
 }
 .input::placeholder { color: var(--text-muted); }
@@ -36,11 +37,13 @@
   font-size: var(--text-small); line-height: 1.3; color: var(--text-body); text-align: left; cursor: pointer; white-space: nowrap;
   transition: background-color .18s var(--ease-brand), color .18s var(--ease-brand);
 }
+/* Telefonda kayan şerit yerine alt alta liste (19 Aralık 2026, mobil tur 2).
+   Kayan şeritte ikinci soru 390'da "Sor…" diye yarım görünüyordu ve uzun
+   soru tek satırda yatay kaydırmadan okunamıyordu (brif: "son öğeyi yarım
+   göstermez"). Her soru kendi satırında sarar, tamamı okunur; satır 44. */
 @media (max-width: 639px) {
-  .chips { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; }
-  .chips::-webkit-scrollbar { display: none; }
-  .chips > li { flex: none; }
-  .chip { min-height: 44px; }
+  .chips { flex-direction: column; align-items: stretch; gap: 6px; }
+  .chip { width: 100%; min-height: 44px; padding: 10px 14px; border-radius: var(--radius-md); white-space: normal; line-height: 1.4; text-wrap: pretty; }
 }
 .chip:hover:not(:disabled) { background: var(--primary-tint); color: var(--text-strong); }
 .chip:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px; }
@@ -51,7 +54,7 @@
 .exchange {
   display: flex; min-width: 0; flex-direction: column; gap: 8px; padding: 14px 16px 16px; border-radius: var(--radius-lg); background: var(--surface-sunken);
 }
-.kicker { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: var(--text-small); font-weight: 700; color: var(--text-muted); }
+.kicker { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: var(--text-small); font-weight: 600; color: var(--text-muted); }
 .mark { color: var(--brass); }
 .asked { margin: -4px 0 4px; font-size: var(--text-read); font-weight: 600; color: var(--text-strong); overflow-wrap: anywhere; }
 .answerHead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -60,7 +63,7 @@
 .fallback { color: var(--text-body); }
 .partial { margin: 0; font-size: var(--text-small); line-height: 1.45; color: var(--text-muted); }
 
-.loading { display: inline-flex; align-items: center; gap: 7px; margin: 0; font-size: var(--text-small); font-weight: 600; color: var(--text-muted); }
+.loading { display: inline-flex; align-items: center; gap: 7px; margin: 0; font-size: var(--text-small); font-weight: 500; color: var(--text-muted); }
 .loadingIcon { color: var(--brass); }
 .line { height: 12px; border-radius: 999px; }
 
@@ -70,9 +73,9 @@
 .measures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
 @media (min-width: 640px) { .measures { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .measure { display: grid; grid-template-rows: auto 1fr auto; min-width: 0; gap: 2px; padding: 9px 11px 10px; border-radius: var(--radius-md); background: var(--surface); }
-.measureScope { font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: .02em; color: var(--text-muted); overflow-wrap: anywhere; }
+.measureScope { font-size: 13px; font-weight: 500; letter-spacing: .02em; color: var(--text-muted); overflow-wrap: anywhere; }
 .measureLabel { font-size: var(--text-small); font-weight: 600; line-height: 1.3; color: var(--text-body); overflow-wrap: anywhere; }
-.measureValue { margin-top: 2px; font-size: var(--text-read); font-weight: 700; letter-spacing: -.01em; color: var(--text-strong); overflow-wrap: anywhere; }
+.measureValue { margin-top: 2px; font-size: var(--text-read); font-weight: 600; letter-spacing: -.01em; color: var(--text-strong); overflow-wrap: anywhere; }
 .up { color: var(--up); }
 .down { color: var(--down); }
 .measureSkeleton { height: 64px; border-radius: var(--radius-md); }
@@ -82,7 +85,8 @@
 /* Boş durum: henüz soru yokken yanıtın dayanabileceği veri. */
 .preview { display: flex; flex-direction: column; gap: 6px; }
 .previewList { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.previewItem { padding: 2px 8px; border-radius: 999px; font-size: var(--text-small); line-height: 18px; font-weight: 600; background: var(--surface-sunken); color: var(--text-body); }
+/* 600 → 500 (19 Aralık 2026, mobil tur 2): sekiz kalın hap art arda bir küme gibi okunuyordu. */
+.previewItem { padding: 2px 8px; border-radius: 999px; font-size: var(--text-small); line-height: 18px; font-weight: 500; background: var(--surface-sunken); color: var(--text-body); }
 
 /* Künye panelin içinde, hairline ile (ekran düzeni 6). */
 .disclosure { margin: 0; padding: 12px 16px 14px; border-top: 1px solid var(--line-soft); font-size: var(--text-small); line-height: 1.45; color: var(--text-muted); }

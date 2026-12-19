@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* KENAR OKUMA RAYI — gerekçe ReadingRail.tsx başında.
 
    `.lane` yazının kabına (`.layout`, position:relative) mutlak konumla
@@ -43,7 +44,7 @@
   transition:color 180ms var(--ease-brand);
 }
 .number {
-  font-size:13px; line-height:1; font-weight:700;
+  font-size:13px; line-height:1; font-weight:600;
 }
 /* Kulvar ince, dolgu 3 piksel (sitenin grafik dili: kulvar `--line-soft`
    üstünde şerit). Dolgu `scaleX` ile: genişlik animasyonu yeniden düzen
@@ -60,7 +61,7 @@
 .list li[data-state="current"] a { color:var(--primary-ink); }
 .list li[data-state="current"] .track { background:var(--primary-wash); }
 /* Okunan bölümün numarası bir adım öne çıkar — tek küçük öğe, yay yok. */
-.list li[data-state="current"] .number { font-weight:700; }
+.list li[data-state="current"] .number { font-weight:600; }
 
 @media (hover:hover) and (pointer:fine) {
   .list a:hover { color:var(--primary-ink); }

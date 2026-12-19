@@ -273,7 +273,7 @@ export function TechnicalCard({
                  `lang="tr"`, not arayüzün dilinde. */
               <span
                 title={t.technical.langNote}
-                className="relative z-[3] mr-1.5 inline-flex rounded bg-surface-sunken px-1.5 align-[1px] text-nano font-bold text-muted"
+                className="relative z-[3] mr-1.5 inline-flex rounded bg-surface-sunken px-1.5 align-[1px] text-nano font-semibold text-muted"
               >
                 {t.technical.originalBadge}
                 <span className="sr-only" lang={locale}>

@@ -56,7 +56,7 @@ export function PushKindPrefs({
 
   return (
     <fieldset className="flex flex-col gap-3 border-t border-line-soft pt-3" disabled={locked || undefined}>
-      <legend className="float-left mb-0.5 w-full text-sm font-bold text-strong">{labels.title}</legend>
+      <legend className="float-left mb-0.5 w-full text-sm font-semibold text-strong">{labels.title}</legend>
       {locked && (
         <p className="flex items-start gap-2 text-small leading-relaxed text-body">
           <WarningCircle weight="duotone" size={16} className="mt-0.5 shrink-0 text-muted" />

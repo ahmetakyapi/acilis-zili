@@ -211,7 +211,7 @@ async function ArchiveBoard({
                 ve paylaş satırı manşetin üstündeydi; artık altında, mercek
                 kapağındaki künye satırıyla aynı yerde. Haftalık kaydın
                 kurgu satırı bilerek manşetten önce kalıyor (aşağıdaki not). */}
-            <Headline lang={brief.locale} className="text-title font-bold leading-tight tracking-[-0.03em] text-strong sm:text-heading">
+            <Headline lang={brief.locale} className="text-title font-semibold leading-tight tracking-[-0.03em] text-strong sm:text-heading">
               {brief.headline}
             </Headline>
             <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -235,7 +235,7 @@ async function ArchiveBoard({
                   : formatEtDateLong(brief.briefDate, locale)}
               </span>
               {brief.briefDate === currentAnchor && (
-                <span className="rounded-full bg-primary px-2 py-0.5 text-nano font-bold text-on-primary">
+                <span className="rounded-full bg-primary px-2 py-0.5 text-nano font-semibold text-on-primary">
                   {(period === "weekly"
                     ? t.brief.thisWeek
                     : t.brief.today
@@ -329,7 +329,7 @@ async function ArchiveBoard({
            geçince kolon sırası zaten sabit. */}
       <Panel className={`${polish.archive} order-1 lg:order-2`}>
         <div className="px-4 py-4 sm:px-5">
-          <h2 className="display-ink display-ink-tight w-fit text-read font-bold">
+          <h2 className="display-ink display-ink-tight w-fit text-read font-semibold">
             {t.brief.archiveTitle}
           </h2>
         </div>
@@ -384,7 +384,7 @@ async function ArchiveBoard({
                         : formatEtDateLong(row.briefDate, locale)}
                     </span>
                     {row.briefDate === currentAnchor && (
-                      <span className="font-bold">
+                      <span className="font-semibold">
                         ·{" "}
                         {period === "weekly" ? t.brief.thisWeek : t.brief.today}
                       </span>

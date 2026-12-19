@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* ANA SAYFANIN YAN KOLON ŞERİTLERİ — Dünya Piyasaları ve Günün Hareketleri
    (6 Kasım görsel tur, 8 Kasım ikinci tur; gerekçe WorldStrip.tsx →
    WorldStripView, DayMovers.tsx → DayMoversView, HomeLane.tsx).
@@ -141,7 +142,7 @@
    satırda soluk (`data-quiet`). */
 .pct {
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 22px;
   letter-spacing: -0.025em;
   white-space: nowrap;

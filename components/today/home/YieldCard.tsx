@@ -139,7 +139,7 @@ export async function YieldCard({ locale, t }: { locale: Locale; t: Dictionary }
           {values.map((value, index) => (
             <div key={value.key} className={cn("px-4 py-3.5", index > 0 && "border-l border-line")}>
               <p className="plate text-nano">{value.label}</p>
-              <PercentReading value={value.latest} locale={locale} className="tote mt-1 block text-lg" signClassName="mx-0.5 text-xs text-muted" />
+              <PercentReading value={value.latest} locale={locale} className="tote mt-1 block text-lg font-semibold" signClassName="mx-0.5 text-xs text-muted" />
             </div>
           ))}
         </div>
@@ -185,7 +185,7 @@ export async function YieldCard({ locale, t }: { locale: Locale; t: Dictionary }
             </span>
           </div>
           <div className="flex flex-col items-end gap-1 text-right">
-            <span className="tote text-lead leading-none">
+            <span className="tote text-lead leading-none font-semibold">
               {formatPrice(vixLevel, locale, { digits: 2 })}
             </span>
             {(vixDate || (vixDelta !== null && vixDelta !== 0)) && (

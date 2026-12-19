@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* Posterin etiketli kulvarları — gerekçe PosterLanes.tsx.
 
    Dar kap (< 440): [sıra | ad … değer] üstte, şerit altında tam en.
@@ -63,7 +64,7 @@
 .value {
   grid-area: value;
   font-size: var(--text-base);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.02em;
   text-align: right;
   white-space: nowrap;

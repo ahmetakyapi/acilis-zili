@@ -707,7 +707,7 @@ async function ScreenerTable({
                      göre diziliyse F/K (`phoneSlots`, BoardTable.tsx). */
                   const slot = phoneSlots(sort, sort === "cap" ? "fk" : "cap");
                   const debt = m.debtToEquity !== null && m.debtToEquity >= 0 ? m.debtToEquity : null;
-                  const none = <span className={board.none}>{NO_VALUE}</span>;
+                  const none = <span className={cn(board.none, tbl.none)}>{NO_VALUE}</span>;
                   return (
                     <tr key={row.symbol} data-row={row.symbol} data-draw style={rowStep(index)}>
                       <td className={cn("numeral", board.rank)}>{index + 1}</td>
@@ -746,7 +746,7 @@ async function ScreenerTable({
             </table>
           </ScrollEdges>
           )}
-          <p className={board.note}>{t.toolVisuals.screener.laneLegend}</p>
+          <p className={cn(board.note, tbl.laneNote)}>{t.toolVisuals.screener.laneLegend}</p>
           </>
         )}
 

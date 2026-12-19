@@ -78,7 +78,11 @@ export function HeroMoreActions({ label, children }: { label: string; children: 
         }}
         className={buttonClass({ variant: "ghost", size: "md" })}
       >
-        <DotsThree size={16} weight="bold" aria-hidden />
+        {/* Telefonda üç nokta düşer (19 Aralık 2026, mobil tur 2): "Diğer"
+            390'da ikinci satıra tek başına iniyordu (147 + 50 + 114 piksel,
+            satır 320). İkonsuz ~92 piksel; üç buton tek satırda. Etiket ve
+            ok işareti menüyü zaten söylüyor. */}
+        <DotsThree size={16} weight="bold" aria-hidden className="max-sm:hidden" />
         {label}
         <CaretDown
           size={12}

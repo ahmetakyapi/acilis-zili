@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* ANA SAYFA TEKNİK PANELİ (14 Kasım, görsel tur) — gerekçe
    TechnicalPanel.tsx → `TechnicalPanelView`.
 
@@ -26,12 +27,12 @@
 .counts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:0; }
 .counts[data-pending] { grid-template-columns:repeat(3,minmax(0,1fr)) minmax(max-content,1fr); }
 .counts > div { display:grid; gap:2px; min-width:0; }
-.counts dt { color:var(--text-muted); font-size:14px; font-weight:700; letter-spacing:.03em; line-height:1.3; }
+.counts dt { color:var(--text-muted); font-size:14px; font-weight:600; letter-spacing:.03em; line-height:1.3; }
 .counts > [data-verdict="buy"] dt { color:var(--up); }
 .counts > [data-verdict="hold"] dt { color:var(--hold-ink); }
 .counts > [data-verdict="sell"] dt { color:var(--down); }
 /* Display sayı: 700, −0,03em (ortak ölçü). */
-.counts dd { margin:0; color:var(--text-strong); font-size:24px; font-weight:700; letter-spacing:-.03em; line-height:1.05; }
+.counts dd { margin:0; color:var(--text-strong); font-size:24px; font-weight:600; letter-spacing:-.03em; line-height:1.05; }
 .counts [data-verdict="pending"] dd { color:var(--text-muted); }
 /* Boş görüş yerinde durur ama susar: sütun hizası bozulmaz, "AL 0" okunur. */
 .counts > [data-empty] dt, .counts > [data-empty] dd { color:var(--text-muted); }
@@ -47,7 +48,8 @@
 .group { display:grid; gap:4px; padding-top:9px; border-top:1px solid var(--line-soft); }
 .groupHead { display:flex; align-items:center; }
 .pending { display:flex; align-items:center; gap:10px; min-width:0; padding-top:9px; border-top:1px solid var(--line-soft); }
-.pendingSymbols { min-width:0; color:var(--text-muted); font-family:var(--font-mono); font-size:14px; font-weight:600; line-height:1.4; overflow-wrap:anywhere; }
+/* Sembol ana fontta (sahibinin 1 Aralık kararı; mono kalıntısı 19 Aralık 2026'da kalktı). */
+.pendingSymbols { min-width:0; color:var(--text-muted); font-size:15px; font-weight:600; line-height:1.4; overflow-wrap:anywhere; }
 .pendingTag { flex:none; display:inline-flex; align-items:center; height:22px; padding-inline:8px; border-radius:999px; background:var(--surface-sunken); color:var(--text-muted); font-size:14px; font-weight:600; }
 /* Hücre en az 50 piksel en (rayda satır başına 6: altışar hisselik küme
    tek satır, sarkan tek logo yok): "GOOGL" (mono 12/600 ≈ 36) ve iki
@@ -62,6 +64,9 @@
 .rows li + li, .more { border-top:1px solid var(--line-soft); }
 .identity { display:grid; min-width:0; gap:2px; font-size:14px; line-height:1.3; color:var(--text-body); overflow-wrap:anywhere; }
 .identity b, .change { font-size:16px; line-height:1.2; font-weight:700; letter-spacing:-.02em; color:var(--text-strong); }
+/* Satırda tek kalın öğe (19 Aralık 2026, mobil tur 2): sembol 700 kalır,
+   değişim 600'e iner — 390'da satırda iki 700 vardı. */
+.change { font-weight:600; }
 .change { color:var(--text-muted); white-space:nowrap; }
 .change[data-tone="up"] { color:var(--up); }
 .change[data-tone="down"] { color:var(--down); }

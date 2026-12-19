@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* İpucu ızgarası — gerekçe ClueBoard.tsx. Derinlik tonla
    (`surface-sunken`), gölge/cam/degrade yok (kart sırtındaki tarama bir
    doku, renk geçişi değil). Kulvar 5 px (`--lane-h`).
@@ -28,9 +29,9 @@
   .head { align-items:flex-start; }
   .label { white-space:normal; overflow-wrap:break-word; }
 }
-.value { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; font-size:var(--text-read); font-weight:700; line-height:1.2; color:var(--text-strong); overflow-wrap:break-word; }
+.value { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; font-size:var(--text-read); font-weight:600; line-height:1.2; color:var(--text-strong); overflow-wrap:break-word; }
 /* Baş harf: klavye tuşu. Derinlik tonla: alt kenar bir ton koyu. */
-.keycap { display:inline-grid; place-items:center; align-self:flex-start; min-width:1.75rem; height:1.75rem; padding:0 .375rem; border-radius:var(--radius-sm); background:var(--premium-surface); border:1px solid var(--line); border-bottom-width:3px; border-bottom-color:var(--line-strong); font-size:var(--text-lead); font-weight:700; line-height:1; color:var(--text-strong); }
+.keycap { display:inline-grid; place-items:center; align-self:flex-start; min-width:1.75rem; height:1.75rem; padding:0 .375rem; border-radius:var(--radius-sm); background:var(--premium-surface); border:1px solid var(--line); border-bottom-width:3px; border-bottom-color:var(--line-strong); font-size:var(--text-lead); font-weight:600; line-height:1; color:var(--text-strong); }
 .up { color:var(--up); }
 .down { color:var(--down); }
 
@@ -59,7 +60,7 @@
 /* Harf kutuları: sembolün kalıbı, Wordle'ın boş satırı gibi. */
 .letters { display:flex; flex-wrap:wrap; align-items:flex-end; gap:3px; margin-top:auto; }
 .letterBox { width:.75rem; height:.875rem; border-radius:3px; border:1.5px solid var(--line-strong); background:var(--premium-surface); }
-.letterMark { font-size:var(--text-tiny); font-weight:700; line-height:1; color:var(--text-muted); }
+.letterMark { font-size:var(--text-tiny); font-weight:600; line-height:1; color:var(--text-muted); }
 
 /* Kilitli karo: kart sırtı. Sitenin ince taralı dokusu (135°, 1 piksel
    çizgi, 7 piksel aralık) zemin tonunun üstünde; kilit, ad ve açılacağı
@@ -68,7 +69,7 @@
 .locked { background:repeating-linear-gradient(135deg, var(--line) 0 1px, transparent 1px 7px), var(--surface-sunken); }
 .locked .badge { background:var(--surface-sunken); color:var(--text-muted); outline:1px solid var(--line); }
 .locked .label { color:var(--text-body); }
-.lockLine { align-self:flex-start; margin-top:auto; padding:0 .375rem; border-radius:999px; background:var(--surface-sunken); font-size:var(--text-tiny); font-weight:700; line-height:1.5; color:var(--text-muted); }
+.lockLine { align-self:flex-start; margin-top:auto; padding:0 .375rem; border-radius:999px; background:var(--surface-sunken); font-size:var(--text-tiny); font-weight:600; line-height:1.5; color:var(--text-muted); }
 .next { background:repeating-linear-gradient(135deg, var(--primary-faint) 0 1px, transparent 1px 7px), var(--primary-tint); }
 .next .badge { background:var(--primary-tint); color:var(--primary-ink); outline:1px solid var(--primary-faint); }
 .next .lockLine { background:var(--primary-tint); color:var(--primary-ink); }

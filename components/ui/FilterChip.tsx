@@ -37,7 +37,7 @@ export function FilterChip({
     >
       {label}
       {count !== undefined && (
-        <span className={cn("numeral text-tiny font-bold", active ? "text-on-primary" : "text-muted")}>
+        <span className={cn("numeral text-tiny font-medium", active ? "text-on-primary" : "text-muted")}>
           {count}
         </span>
       )}

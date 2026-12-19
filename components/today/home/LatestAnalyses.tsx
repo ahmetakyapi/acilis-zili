@@ -292,12 +292,14 @@ export function LatestAnalysesView({
                 <LogoTile symbol={row.symbol} logoUrl={logo} size="lg" className={rowStyles.rowLogo} />
                 <span className={rowStyles.who}>
                   <span className={rowStyles.name}>{row.company}</span>
+                  {/* Künye sarar, kesilmez (19 Aralık 2026, mobil tur 2): 390'da
+                      "RKLB · 3Ç 2026 · 12 K…" kırpılıyordu. Ayraç noktası öğenin
+                      `::before`'unda; satır başına düşen nokta kabın taşma
+                      payında gizli kalır (LatestAnalyses.module.css → `.meta`). */}
                   <span className={rowStyles.meta}>
-                    <span className={rowStyles.symbol}>{row.symbol}</span>
-                    <span aria-hidden className={rowStyles.dot}>·</span>
-                    {row.periodLabel}
-                    <span aria-hidden className={rowStyles.dot}>·</span>
-                    {formatEtDateCompact(row.reportDate, locale)}
+                    <span className={cn(rowStyles.metaItem, rowStyles.symbol)}>{row.symbol}</span>
+                    <span className={rowStyles.metaItem}>{row.periodLabel}</span>
+                    <span className={rowStyles.metaItem}>{formatEtDateCompact(row.reportDate, locale)}</span>
                   </span>
                 </span>
                 {/* İLK TEPKİ SATIRDA DA (31 Ekim, sahibinin isteği: "çok daha

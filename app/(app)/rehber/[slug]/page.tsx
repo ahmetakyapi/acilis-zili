@@ -295,7 +295,7 @@ export default async function GuideArticlePage(
         <section className="flex flex-col gap-3">
           {/* Başlık metnin hattında (kartın iç payı kadar içeride); kartlar
               kapakla aynı kenarda. */}
-          <h2 className="display-ink display-ink-tight ml-(--read-inset) w-fit text-read font-bold">
+          <h2 className="display-ink display-ink-tight ml-(--read-inset) w-fit text-read font-semibold">
             {t.guide.related}
           </h2>
           {/* Bağlantılardaki min-w-0: içerideki `truncate` nowrap demek, o da
@@ -314,7 +314,7 @@ export default async function GuideArticlePage(
                 <Panel className="panel-hover flex h-full items-center gap-3 p-4">
                   <GlyphTile glyph={entry.glyph} size={40} />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-base font-bold text-strong">
+                    <span className="block text-base font-semibold text-strong">
                       {entry.title}
                     </span>
                     <span className="mt-0.5 block truncate text-small text-muted">
@@ -411,7 +411,7 @@ function CurriculumStep({
         )}
         <span className={`min-w-0 flex-1 ${next ? "order-first" : ""}`}>
           <span className="plate text-nano">{label}</span>
-          <span className="mt-1 block truncate text-base font-bold text-strong">
+          <span className="mt-1 block truncate text-base font-semibold text-strong">
             {article.title}
           </span>
           <span className="numeral mt-0.5 block text-tiny text-muted">{meta}</span>

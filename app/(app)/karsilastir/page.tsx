@@ -918,7 +918,15 @@ export async function CompareBoard({
           {/* Etiket sütunu telefonda da panel iç payında (29 Kasım, Görsel Tur 9;
               "hepsi aynı padding'le"): sol dolgu 10 → 16, metin 29 → 35
               (390); sütun 104'te kaldı, sığma hesabı değişmedi. */}
-          <div className="w-full pr-4 sm:pr-5">
+          {/* ETİKET ÜSTTE, DEĞERLER ALTTA (19 Aralık 2026, Mobil Tur 2; arayuz.md
+              "tablo telefonda yatay kaymaz", ek brif "etiket iki satıra sarıyorsa
+              düzen yanlıştır"). 640'ın altında 104 piksellik etiket sütunu
+              "Günlük / Değişim", "Piyasa / Değeri", "Net Kâr Marjı / Son 12 Ay"
+              diye iki-üç satıra sarıyordu ve dört sembolde 360'ta tablo 30
+              piksel kayıyordu. Telefonda etiket kendi satırında tam genişlikte,
+              değerler altında sembol sütunlarına yayılıyor; etiket sütunu yok,
+              sütun başına ~80 piksel. 640 ve üstü değişmedi. */}
+          <div className="w-full px-4 sm:pl-0 sm:pr-5">
           <table
             className="w-full table-fixed text-sm"
             /* TABAN GENİŞLİK: `table-fixed` tek başına taşmayı ÇÖZMÜYOR,
@@ -927,14 +935,16 @@ export async function CompareBoard({
                "4,43 T $" gibi bölünemez bir değer hücresinden taşıp komşu
                sayının üstüne biniyordu — kaydırma yerine ÇAKIŞMA. Taban
                genişlik verilince tablo kabından geniş kalabiliyor ve
-               kaydırma geri geliyor: sabit etiket sütunu ve "devamı var"
-               işareti zaten bunun için duruyor.
-               Sayılar ölçüldü: etiket sütunu 104, bir sayı sütununun
+               kaydırma geri geliyor: "devamı var" işareti bunun için duruyor.
+               TELEFONDA ETİKET SÜTUNU YOK (19 Aralık 2026, Mobil Tur 2):
+               etiket her satırın üstünde kendi satırında, taban genişlik
+               yalnız sayı sütunları (`symbols.length * 58`); 4 sembolde 360'ta
+               kayma 0. Geniş ekranda: etiket sütunu 104, bir sayı sütununun
                sığdığı en dar ölçü 58 (12 puntoda "+ %39,35" 46 piksel +
                8 dolgu + 4 ayrım). 390 pikselde dört sembolde toplam tam
                336 ve kaba tam oturuyor; 360'ta 30, 320'de 70 piksel
                kayıyor. */
-            style={{ minWidth: `${104 + symbols.length * 58}px` }}
+            style={{ minWidth: `${symbols.length * 58}px` }}
           >
             <thead>
               <tr className="border-b border-line-soft text-left text-nano text-muted">
@@ -946,9 +956,9 @@ export async function CompareBoard({
                      zemini (`--panel-fixed`) geniş ekranda panelin
                      zemininden bir ton ayrı duruyor ve tablonun solunda
                      sebepsiz bir şerit bırakıyordu. */
-                  className="sticky left-0 z-10 w-[104px] bg-(--panel-fixed) pl-4 pr-2 py-2.5 font-normal sm:static sm:z-auto sm:w-[168px] sm:bg-transparent sm:px-4 md:px-5"
+                  className="w-0 overflow-hidden p-0 font-normal sm:w-[168px] sm:px-4 sm:py-2.5 md:px-5"
                 >
-                  {t.compare.metric}
+                  <span className="sr-only sm:not-sr-only">{t.compare.metric}</span>
                 </th>
                 {symbols.map((symbol) => (
                   <th
@@ -993,7 +1003,7 @@ export async function CompareBoard({
                     <th
                       scope="colgroup"
                       colSpan={symbols.length + 1}
-                      className="bg-surface px-4 py-1.5 text-left md:px-5"
+                      className="bg-surface px-0 py-1.5 text-left sm:px-4 md:px-5"
                     >
                       <span className="plate sticky left-0 text-nano">
                         {group.label}
@@ -1001,22 +1011,30 @@ export async function CompareBoard({
                     </th>
                   </tr>
                   {group.rows.map((row) => (
+                    <Fragment key={row.key}>
+                    <tr className={cn("border-b-0 sm:hidden", group.key === "company" && "hidden")} aria-hidden>
+                      <td colSpan={symbols.length + 1} className="pt-3 pb-0 text-left text-small text-muted">
+                        {row.label}
+                        {row.caption && <span className="text-muted"> · {row.caption}</span>}
+                      </td>
+                    </tr>
                     <tr
-                      key={row.key}
                       className={cn(
                         group.key === "company" && "hidden sm:table-row",
                       )}
                     >
                       <th
                         scope="row"
-                        className="sticky left-0 z-10 bg-(--panel-fixed) pl-4 pr-2 py-2.5 text-left text-small font-normal text-muted sm:static sm:z-auto sm:bg-transparent sm:px-4 md:px-5"
+                        className="w-0 overflow-hidden p-0 text-left text-small font-normal text-muted sm:w-auto sm:px-4 sm:py-2.5 md:px-5"
                       >
-                        {row.label}
-                        {row.caption && (
-                          <span className="block text-nano leading-tight text-muted">
-                            {row.caption}
-                          </span>
-                        )}
+                        <span className="sr-only sm:not-sr-only">
+                          {row.label}
+                          {row.caption && (
+                            <span className="block text-nano leading-tight text-muted">
+                              {row.caption}
+                            </span>
+                          )}
+                        </span>
                       </th>
                       {symbols.map((symbol, index) => (
                         <td
@@ -1050,6 +1068,7 @@ export async function CompareBoard({
                         </td>
                       ))}
                     </tr>
+                    </Fragment>
                   ))}
                 </Fragment>
               ))}

@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* Sayı ve şirket listesi tek seçim. Dört çubuk da aynı plan sayısını
    baz alır. Boş grupta varsayılan bir uzunluk veya tıklama yok. */
 .section { container:plan-groups / inline-size; display:grid; gap:10px; padding:4px 0 12px; }
@@ -13,14 +14,14 @@
 .groups button[data-bucket="near"] { --tone:var(--primary); }
 .groups button:disabled { cursor:default; color:var(--text-muted); }
 .groups button[aria-pressed="true"] { background:color-mix(in srgb,var(--tone) 6%,var(--premium-surface)); border-color:color-mix(in srgb,var(--tone) 32%,transparent); }
-.groups b { font-size:26px; line-height:1; font-weight:700; color:var(--text-strong); }
+.groups b { font-size:26px; line-height:1; font-weight:600; color:var(--text-strong); }
 .groups [aria-pressed="true"] b { color:var(--tone); }
 .groups :disabled b { color:var(--text-muted); }
 .groups i { display:block; height:5px; width:100%; margin-top:3px; background:var(--line-soft); border-radius:8px; }
 .groups i span { display:block; height:100%; border-radius:inherit; background:var(--tone); transform-origin:left; }
 .list { list-style:none; display:flex; flex-wrap:wrap; gap:4px 8px; margin:0; padding:0; }
 .list li { min-width:0; }
-.list a { display:flex; min-height:44px; gap:7px; align-items:center; padding-inline:4px 7px; color:var(--text-strong); font-size:var(--text-base); font-weight:700; border-radius:var(--radius-sm); }
+.list a { display:flex; min-height:44px; gap:7px; align-items:center; padding-inline:4px 7px; color:var(--text-strong); font-size:var(--text-base); font-weight:600; border-radius:var(--radius-sm); }
 .list a small { color:var(--text-body); overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:var(--text-small); font-weight:500; line-height:1.4; }
 .list a > span:last-child { color:var(--primary-ink); }
 /* Dokuz şirket üç uzun satıra yayıldığında dağılımın altında boşluk

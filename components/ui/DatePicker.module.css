@@ -22,9 +22,11 @@
 .root[data-size="cell"] .field:focus-within, .root[data-size="cell"] .field[data-open] { border-color:var(--line-focus); background:var(--panel-fixed); }
 .root[data-size="cell"] .field[data-invalid] { border-color:var(--brass); }
 
-.input { flex:1 1 auto; min-width:0; width:100%; height:100%; padding:0 0 0 12px; border:0; background:transparent; color:var(--text-strong); font-size:var(--dp-field-font, 15px); font-weight:500; letter-spacing:.01em; outline:none; }
+.input { flex:1 1 auto; min-width:0; width:100%; height:100%; padding:0 0 0 12px; border:0; background:transparent; color:var(--text-strong); font-size:var(--dp-field-font, 16px); font-weight:500; letter-spacing:.01em; outline:none; }
 .input::placeholder { color:var(--text-muted); font-weight:400; letter-spacing:.04em; }
 .root[data-size="cell"] .input { padding-left:8px; font-size:14px; }
+/* Dokunmatikte 16 (19 Aralık 2026, inceleme bulgusu): iOS 16 pikselin altındaki alana odaklanınca sayfayı yakınlaştırıyor. */
+@media (pointer: coarse) { .root[data-size="cell"] .input { font-size:16px; } }
 
 .weekday { flex:none; padding:0 2px 0 6px; font-size:13px; font-weight:600; color:var(--text-muted); pointer-events:none; }
 

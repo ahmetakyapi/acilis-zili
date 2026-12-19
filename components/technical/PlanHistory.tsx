@@ -106,7 +106,7 @@ export function PlanHistory({
                   </td>
                   <td data-cell="stance">
                     <VerdictPill verdict={stance} label={verdictLabel(stance, t)} size="xs" />
-                    {turned && <span className={cn("ml-2 text-tiny font-bold", changeToneClass(stance))}>{turned}</span>}
+                    {turned && <span className={cn("ml-2 text-tiny font-semibold", changeToneClass(stance))}>{turned}</span>}
                   </td>
                   {/* PLANSIZ YAYIN TEK CÜMLE (10 Kasım). SAT görüşünde bölge de
                       stop da yok; satır "–", "–" ve boş bir kulvar basıyordu.

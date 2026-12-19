@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* Son seansın silueti — gerekçe SkylineStrip.tsx. Sahne (gök, su,
    binalar, etiketler, ipucu) posterle ortak: SkyScene.module.css ve
    SkyMarks.module.css. Burada yalnız başlık, cümle ve yer tutucu.
@@ -48,7 +49,7 @@
   /* Panel başlığı ölçüsü (`PanelHeader`): 19/750 → 16/700 (10 Kasım,
      ekranlar arası denetim — sayfada tek başına duran ara basamaktı). */
   font-size: var(--text-lead);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.015em;
   line-height: 1.2;
 }
@@ -109,7 +110,7 @@
 }
 .figureValue {
   font-size: 1.5rem;
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: -0.035em;
   line-height: 1.05;
   white-space: nowrap;
@@ -145,7 +146,7 @@
   justify-content: space-between;
   gap: 2px 12px;
   font-size: var(--text-nano);
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -158,7 +159,7 @@
   margin-top: -10px;
   color: var(--primary);
   font-size: var(--text-small);
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
 }
 .open svg { transition: translate 0.2s var(--ease-brand); }
@@ -182,7 +183,7 @@
 @container (min-width: 1080px) {
   .story { flex: 1 1 24rem; padding-left: 14px; border-left: 1px solid var(--line-strong); }
 }
-.storyTitle { color: var(--text-strong); font-weight:700; }
+.storyTitle { color: var(--text-strong); font-weight:600; }
 .storyTitle::after { content: ": "; }
 
 /* Yer tutucu: başlık + cümle ve sahnenin ölçüsü. Sahnenin yüksekliği

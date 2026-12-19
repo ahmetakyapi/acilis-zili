@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* ==========================================================================
    Ekonomik takvim — kapak, pano (takvim paneli + halka arz), şerit, gündem.
 
@@ -100,13 +101,13 @@
    tek hat. */
 .keyLine { display:grid; grid-template-columns:36px minmax(0,1fr) auto; align-items:center; gap:12px; padding:5px 4px; border-radius:var(--radius-lg); color:inherit; text-decoration:none; transition-property:background-color; }
 .keyDate { display:flex; flex-direction:column; align-items:center; gap:2px; }
-.keyDate strong { font-size:17px; font-weight:700; line-height:18px; letter-spacing:-.03em; color:var(--text-strong); }
+.keyDate strong { font-size:17px; font-weight:600; line-height:18px; letter-spacing:-.03em; color:var(--text-strong); }
 .keyDate span { font-size:13px; font-weight:600; line-height:14px; color:var(--text-muted); }
 .keyBody { display:flex; min-width:0; flex-direction:column; gap:2px; }
 .keyTitle { min-width:0; overflow:hidden; font-size:15px; font-weight:600; line-height:19px; color:var(--text-strong); text-overflow:ellipsis; white-space:nowrap; }
 .keyMeta { display:flex; flex:none; align-items:center; gap:6px; font-size:13px; line-height:16px; color:var(--text-soft); white-space:nowrap; }
 .keyStatus { font-size:13px; font-weight:600; line-height:16px; color:var(--text-soft); text-align:right; white-space:nowrap; }
-.keyStatus strong { font-size:15px; font-weight:700; color:var(--text-strong); }
+.keyStatus strong { font-size:15px; font-weight:600; color:var(--text-strong); }
 /* GELECEK SATIRIN UZAKLIĞI BİR HAP (6 Kasım): "4 Gün Sonra" düz künyeydi
    ve geçmiş satırın "Geçti"siyle aynı tonda duruyordu; gündemin göreli gün
    rozetiyle (`.rel`) aynı malzeme, satırın "ne zaman" cevabı seçiliyor. */
@@ -157,21 +158,33 @@
 .nextBadge span { font-size:13px; font-weight:600; }
 .nextBody { display:flex; min-width:0; flex-direction:column; align-items:flex-start; gap:4px; }
 .nextLabel { font-size:13px; font-weight:600; line-height:16px; color:var(--text-muted); }
-.nextTitle { display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2; font-size:17px; font-weight:700; line-height:1.3; letter-spacing:-.02em; color:var(--text-strong); }
+.nextTitle { display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2; font-size:17px; font-weight:600; line-height:1.3; letter-spacing:-.02em; color:var(--text-strong); }
 .nextMeta { font-size:13px; line-height:18px; color:var(--text-soft); }
-.nextPill { flex:none; padding:1px 8px; border-radius:999px; background:var(--surface-sunken); font-size:13px; font-weight:700; line-height:16px; color:var(--text-soft); white-space:nowrap; }
+.nextPill { flex:none; padding:1px 8px; border-radius:999px; background:var(--surface-sunken); font-size:13px; font-weight:600; line-height:16px; color:var(--text-soft); white-space:nowrap; }
 /* Kartın zemini zaten `--primary-tint`; "Bugün" hapı aynı tonda kaybolurdu. */
 .nextPill[data-today] { background:var(--primary-wash); color:var(--primary-ink); }
 .nextWhy { font-size:13px; line-height:1.6; color:var(--text-soft); }
+/* KESİLEN OLAY ADI YOK (19 Aralık 2026, mobil tur 2). 390'da "Fed
+   Başkanı'nın Konuşması; Soru-Cevap, Basın Toplantısı…" iki satırda,
+   ayın önemli verileri listesinde "Fed Başkanı'nın Konuş…", "Çekirdek PCE,
+   Fed'in …" tek satırda kırpılıyordu. Telefonda ad tam okunur: kart
+   başlığı kırpılmaz, liste satırı sarar (geniş kutuda tek hat ve kırpma
+   sürüyor: orada satır, kolonun dolgusuyla sayılıyor). */
+@media (max-width:639.98px) {
+  .nextTitle { display:block; -webkit-line-clamp:unset; overflow:visible; text-wrap:balance; }
+}
+@container (max-width:559.98px) {
+  .keyTitle { overflow:visible; white-space:normal; text-overflow:clip; text-wrap:balance; }
+}
 .nextFoot { display:flex; flex-wrap:wrap; align-items:flex-end; gap:8px 20px; padding-top:8px; border-top:1px solid var(--primary-faint); }
 .nextCount, .nextValue { display:flex; min-width:0; flex-direction:column; gap:5px; }
 .nextFootLabel { font-size:13px; font-weight:600; line-height:14px; color:var(--text-muted); white-space:nowrap; }
-.nextValue strong { font-size:16px; font-weight:700; line-height:22px; color:var(--text-strong); }
+.nextValue strong { font-size:16px; font-weight:600; line-height:22px; color:var(--text-strong); }
 /* Geri sayım: rakam iri, birim küçük ve soluk — ana sayfanın sayacıyla
    aynı tipografik karar ("17 sa 59 dk"), bir kademe küçük. */
 .count { display:inline-flex; flex-wrap:wrap; align-items:baseline; gap:2px 9px; }
 .countPart { display:inline-flex; align-items:baseline; gap:3px; }
-.countPart strong { font-size:22px; font-weight:700; line-height:22px; letter-spacing:-.03em; color:var(--text-strong); }
+.countPart strong { font-size:22px; font-weight:600; line-height:22px; letter-spacing:-.03em; color:var(--text-strong); }
 .countPart > span { font-size:13px; font-weight:600; color:var(--text-muted); }
 .countDue { font-size:15px; font-weight:600; line-height:22px; color:var(--text-strong); }
 
@@ -296,7 +309,7 @@ a.cell { border-color:var(--line); background:var(--surface); }
 a.cell[aria-current="true"] { border-color:var(--primary); background:var(--primary-tint); box-shadow:inset 0 0 0 1px var(--primary); }
 a.cell[aria-current="true"] .cellNum strong { color:var(--primary-ink); }
 .cellTop { display:flex; align-items:baseline; justify-content:space-between; gap:4px; font-size:13px; font-weight:600; line-height:14px; color:var(--text-muted); }
-.cellToday { font-size:13px; font-weight:700; color:var(--primary-ink); }
+.cellToday { font-size:13px; font-weight:600; color:var(--primary-ink); }
 .cellNum { display:flex; align-items:baseline; gap:4px; }
 .cellNum strong { font-size:24px; font-weight:600; letter-spacing:-.04em; line-height:1; color:var(--text-strong); }
 .cellNum span { font-size:13px; font-weight:600; color:var(--text-muted); }
@@ -395,8 +408,8 @@ a.cell[aria-current="true"] .cellNum strong { color:var(--primary-ink); }
 .groupHead { position:sticky; top:var(--app-bar-h); z-index:2; display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; min-height:40px; padding:7px var(--page-frame-inset); border-bottom:1px solid var(--line-soft); background:var(--premium-surface); }
 .group[data-today] .groupHead { background:linear-gradient(var(--primary-tint),var(--primary-tint)),var(--premium-surface); }
 .group:target .groupHead { box-shadow:inset 3px 0 var(--primary); }
-.groupHead h3 { font-size:15px; font-weight:700; line-height:1.3; letter-spacing:-.02em; color:var(--text-strong); }
-.rel { padding:1px 8px; border-radius:999px; background:var(--surface-sunken); font-size:13px; font-weight:700; line-height:16px; color:var(--text-soft); white-space:nowrap; }
+.groupHead h3 { font-size:15px; font-weight:600; line-height:1.3; letter-spacing:-.02em; color:var(--text-strong); }
+.rel { padding:1px 8px; border-radius:999px; background:var(--surface-sunken); font-size:13px; font-weight:600; line-height:16px; color:var(--text-soft); white-space:nowrap; }
 .rel[data-today] { background:var(--primary-wash); color:var(--primary-ink); }
 .groupTag { font-size:13px; font-weight:600; color:var(--primary-ink); }
 .groupTag[data-holiday] { color:var(--text-soft); }
@@ -410,7 +423,7 @@ a.cell[aria-current="true"] .cellNum strong { color:var(--primary-ink); }
    piksel, çizginin iki uç adı ve orta künyesi 300'de rahat ayrışıyor.
    Önem sütunu (20 + 14 aralık) kalktı, başlık sütunu net 2 piksel kazandı. */
 .agenda[data-values] .event[data-measures] { grid-template-columns:92px minmax(0,1fr) 300px; }
-.time small { font-size:12px; font-weight:600; }
+.time small { font-size:13px; font-weight:500; } /* 12 → 13 (19 Aralık 2026, mobil tur 2) */
 .time > .timeUnknown { overflow-wrap:anywhere; }
 .event[data-measures="1"] .valueSlots { grid-template-columns:minmax(0,1fr); }
 .event[data-measures="2"] .valueSlots { grid-template-columns:repeat(2,minmax(0,1fr)); }
@@ -418,7 +431,7 @@ a.cell[aria-current="true"] .cellNum strong { color:var(--primary-ink); }
 .event .value > span:last-child { overflow-wrap:anywhere; }
 .time { display:flex; min-height:52px; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:8px 4px; border-radius:var(--radius-lg); background:var(--surface-elevated); text-align:center; }
 .time[data-high] { background:var(--primary-wash); }
-.time > span:first-child { font-size:18px; font-weight:700; line-height:1.1; color:var(--text-strong); }
+.time > span:first-child { font-size:18px; font-weight:600; line-height:1.1; color:var(--text-strong); }
 .time[data-high] > span:first-child { color:var(--primary-ink); }
 .time > span:nth-child(2) { font-size:13px; line-height:1.2; color:var(--text-body); white-space:nowrap; }
 .time > .timeUnknown { font-size:13px; font-weight:600; line-height:1.25; color:var(--text-body); }
@@ -468,7 +481,7 @@ a.cell[aria-current="true"] .cellNum strong { color:var(--primary-ink); }
 .value { display:flex; min-width:0; flex-direction:column; align-items:flex-start; gap:3px; }
 .valueLabel { display:flex; align-items:center; gap:6px; font-size:13px; font-weight:600; line-height:14px; color:var(--text-muted); white-space:nowrap; }
 .value > span:last-child { font-size:16px; line-height:20px; color:var(--text-soft); text-wrap:balance; }
-.value[data-kind="actual"] > span:last-child { font-size:17px; font-weight:700; letter-spacing:-.01em; color:var(--text-strong); }
+.value[data-kind="actual"] > span:last-child { font-size:17px; font-weight:600; letter-spacing:-.01em; color:var(--text-strong); }
 .value[data-kind="actual"] .valueLabel { color:var(--text-body); }
 /* Lejant işaretleri — çizgidekilerle aynı biçim ve ton (ReleasedData.module.css → `.key`). */
 .valueKey { display:inline-block; flex:none; }
@@ -481,7 +494,7 @@ a.cell[aria-current="true"] .cellNum strong { color:var(--primary-ink); }
 .valueKey[data-mark="notch"] { width:3px; height:9px; border-radius:2px; background:var(--text-muted); }
 .valueLine { margin-top:0; }
 /* Künye: yön renkli, glifle ve sözle; renk tek taşıyıcı değil. */
-.verdict { display:inline-flex; align-self:flex-start; align-items:baseline; gap:5px; font-size:14px; font-weight:700; line-height:18px; color:var(--text-body); }
+.verdict { display:inline-flex; align-self:flex-start; align-items:baseline; gap:5px; font-size:14px; font-weight:600; line-height:18px; color:var(--text-body); }
 .verdict[data-dir="above"] { color:var(--up); }
 .verdict[data-dir="below"] { color:var(--down); }
 .verdictGlyph { font-size:max(.78em, 12px); }
@@ -523,7 +536,7 @@ a.cell[aria-current="true"] .cellNum strong { color:var(--primary-ink); }
 .aheadWeek { display:flex; min-width:0; flex-direction:column; gap:2px; font-size:14px; font-weight:600; line-height:18px; color:var(--text-strong); }
 .aheadWeekNote { font-size:13px; font-weight:400; line-height:16px; color:var(--text-muted); }
 .aheadWeek .weekVolume { display:none; }
-.aheadRow[data-current] .aheadWeekNote { font-weight:700; color:var(--primary-ink); }
+.aheadRow[data-current] .aheadWeekNote { font-weight:600; color:var(--primary-ink); }
 .aheadDay { display:flex; min-width:0; flex-direction:column; gap:6px; }
 .aheadNum { font-size:13px; font-weight:600; line-height:14px; color:var(--text-soft); }
 .aheadDay[data-today] .aheadNum { color:var(--primary-ink); }
@@ -647,7 +660,7 @@ a.cell[aria-current="true"] .cellNum strong { color:var(--primary-ink); }
   .strip:not(.month) .cellFoot { display:none; }
   .weekLoad { align-self:flex-start; margin-top:2px; }
   .month .lane { max-width:100%; flex-wrap:wrap; justify-content:center; }
-  .month .laneMore { font-size:12px; margin-left:0; }
+  .month .laneMore { font-size:13px; margin-left:0; } /* 12 → 13 (19 Aralık 2026) */
   .lane { max-width:none; }
   /* 390'da iş günü hücresi ~42 piksel: dört parça 4×8 + 3×2 = 38. */
   .lane .laneSlot { width:8px; }

@@ -7,6 +7,7 @@ import { getI18n } from "@/lib/i18n";
 import { formatEtDateLong } from "@/lib/utils";
 import { pageMetadata } from "@/lib/page-meta";
 import { CONTACT_EMAIL } from "@/lib/site";
+import styles from "./kvkk.module.css";
 
 /**
  * KVKK aydınlatma metni ve sorumluluk reddi.
@@ -49,17 +50,21 @@ export default async function PrivacyPage() {
 
       <hr className="border-t border-line" aria-hidden />
 
-      <ArticleBody markdown={privacyMd(locale)} locale={locale} />
+      <div className={styles.body}>
+        <ArticleBody markdown={privacyMd(locale)} locale={locale} />
+      </div>
 
       <hr className="mt-4 border-t border-line" aria-hidden />
 
       <section className="flex flex-col gap-7">
         <header className="flex flex-col gap-3">
-          <h2 className="display-ink w-fit text-heading font-bold leading-[1.14] tracking-[-0.035em] sm:text-subdisplay">
+          <h2 className="display-ink w-fit text-heading font-semibold leading-[1.14] tracking-[-0.035em] sm:text-subdisplay">
             {t.legal.disclaimerTitle}
           </h2>
         </header>
-        <ArticleBody markdown={disclaimerMd(locale)} locale={locale} />
+        <div className={styles.body}>
+          <ArticleBody markdown={disclaimerMd(locale)} locale={locale} />
+        </div>
       </section>
 
       {/* İki bağlantı 18 piksellik metin kutularıydı — dokunma hedefi

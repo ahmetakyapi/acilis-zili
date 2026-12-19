@@ -35,7 +35,7 @@ export function GlyphTile({
     <span
       aria-hidden
       className={cn(
-        "flex shrink-0 items-center justify-center font-bold tracking-[-0.02em]",
+        "flex shrink-0 items-center justify-center font-semibold tracking-[-0.02em]",
         className,
       )}
       style={{

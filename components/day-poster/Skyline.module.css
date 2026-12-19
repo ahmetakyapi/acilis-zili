@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* Günün Silueti — posterin büyük sahnesinin kabı. Sahnenin kendisi
    (gök, su, binalar, ipucu, düzenler) SkyScene.module.css ve
    SkyMarks.module.css'te, ana sayfanın şeridiyle ortak; burada yalnız
@@ -21,7 +22,7 @@
   color: var(--primary);
   font: inherit;
   font-size: var(--text-base);
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   transition: border-color 180ms var(--ease-brand), background-color 180ms var(--ease-brand);
 }
@@ -42,14 +43,14 @@
 .groupRow th {
   padding-top: 14px;
   color: var(--text-strong);
-  font-weight: 700;
+  font-weight: 600;
   border-bottom: 1px solid var(--line-soft);
 }
 .num,
 .table .num { text-align: right; white-space: nowrap; font-weight: 600; }
 .tableLink { display: inline-flex; gap: 8px; align-items: baseline; min-height: 28px; color: inherit; }
 .tableLink:hover .tableSymbol { color: var(--primary); }
-.tableSymbol { color: var(--text-strong); font-weight: 700; font-family: var(--font-mono); font-size: var(--text-nano); }
+.tableSymbol { color: var(--text-strong); font-weight: 700; font-size: var(--text-nano); } /* sembol ana fontta: sahibinin 1 Aralık kararı */
 .tableName { color: var(--text-body); }
 
 @media (prefers-reduced-motion: reduce) {

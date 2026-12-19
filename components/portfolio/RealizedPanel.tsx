@@ -47,11 +47,11 @@ export function RealizedPanel({
             {data.years.map((year) => (
               <div key={year.year} className="grid grid-rows-[auto_1fr_auto] gap-1 rounded-lg border border-line bg-surface-sunken px-3.5 py-3">
                 <p className="flex items-baseline justify-between gap-2">
-                  <span className="text-small font-bold text-strong">{S.yearTitle.replace("{year}", year.year)}</span>
+                  <span className="text-small font-semibold text-strong">{S.yearTitle.replace("{year}", year.year)}</span>
                   <span className="numeral text-tiny text-muted">{S.yearCount.replace("{n}", String(year.count))}</span>
                 </p>
                 <p className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-                  <span className={cn("numeral text-lead font-bold", directionText(directionOf(year.pnlUsd)))}><Money>{usd(year.pnlUsd, true)}</Money></span>
+                  <span className={cn("numeral text-lead font-semibold", directionText(directionOf(year.pnlUsd)))}><Money>{usd(year.pnlUsd, true)}</Money></span>
                   <span className={cn("numeral text-read font-semibold", year.pnlTl === null ? "text-muted" : directionText(directionOf(year.pnlTl)))}>
                     {year.pnlTl === null ? S.rateMissing : <Money>{formatLira(year.pnlTl, locale, 2, true)}</Money>}
                   </span>
@@ -118,7 +118,7 @@ function Result({
   return (
     <div className="min-w-0">
       <p className="text-nano text-muted">{label}</p>
-      <p className={cn("numeral text-read font-bold", tone === null ? "text-muted" : directionText(directionOf(tone)))}>{money ? <Money>{value}</Money> : value}</p>
+      <p className={cn("numeral text-read font-semibold", tone === null ? "text-muted" : directionText(directionOf(tone)))}>{money ? <Money>{value}</Money> : value}</p>
       <p className="numeral text-tiny text-muted">{pct === null ? NO_VALUE : formatPercent(pct, locale)}</p>
     </div>
   );

@@ -59,7 +59,11 @@ a.row:active { scale:.992; }
   .row { grid-template-columns:32px minmax(0,1fr) auto auto; gap:10px; margin-inline:-8px; padding:8px; }
   .logo.logo { width:32px; height:32px; }
   .symbol { font-size:15px; line-height:19px; }
-  .name { font-size:14px; line-height:17px; }
+  /* AD SARAR, KESİLMEZ (19 Aralık 2026, Mobil Tur 2; sahibinin sözü: "bazı
+     kelimeler kesiliyor gibi"). 390'da kimlik sütunu 137 piksel: "Advanced
+     Micro …" ve "ON Semiconductor" üç noktayla kesiliyordu ve tam ad satırın
+     başka yerinde yoktu. Telefonda ad iki satıra sarar (satır 60 → ~74). */
+  .name { font-size:14px; line-height:17px; white-space:normal; text-overflow:clip; text-wrap:balance; }
   .cap > b { font-size:15px; }
 }
 @media(prefers-reduced-motion:reduce) { .row, .symbol { transition:none; } a.row:active { scale:none; } }

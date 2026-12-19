@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* HİSSE SAYFASININ GÖRSEL KATMANI (25 Ekim, görsel zirve turu).
    Temel Göstergeler'in sektör kulvarı, analist dağılımının yığılı sütunları
    ve ünlü yatırımcıların portföy payı. Ayrı dosya: stock.module.css ve
@@ -34,7 +35,7 @@
 .shareStrip > i { display:block; min-width:2px; flex-basis:0; }
 .shareValue { color:var(--text-body); font-size:15px; font-weight:600; letter-spacing:-.02em; text-align:right; }
 .shareTotal { color:var(--text-muted); font-size:13px; text-align:right; white-space:nowrap; }
-.shareRows > li[data-last] .shareValue { color:var(--text-strong); font-weight:700; }
+.shareRows > li[data-last] .shareValue { color:var(--text-strong); font-weight:600; }
 .shareRows > li[data-last] .shareMonth b { color:var(--text-strong); }
 @media (max-width:639px) {
   .shareRows > li { grid-template-columns:3.2rem minmax(0,1fr) 2.6rem; }
@@ -65,7 +66,7 @@
 .bucketLane > i[data-side="up"] { left:50%; transform-origin:left center; }
 .bucketLane > i[data-side="down"] { right:50%; transform-origin:right center; }
 .bucketRow em { color:var(--text-muted); font-size:14px; font-style:normal; font-weight:600; }
-.bucketRow[data-changed] em { color:var(--text-strong); font-weight:700; }
+.bucketRow[data-changed] em { color:var(--text-strong); font-weight:600; }
 .shiftSentence { color:var(--text-strong); font-size:15px; font-weight:600; line-height:1.5; }
 
 /* ---------- Ünlü yatırımcılar: portföy payı şeridi ---------- */

@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* ==========================================================================
    Okuma çizimi (Mercek ve Rehber) — ArticleBody `variant="editorial"`
 
@@ -224,7 +225,7 @@
 .prose > [data-block="bars"] > div { gap: 14px; }
 .prose [data-block="bars"] [data-part="row"] > div { font-size: 15px; line-height: 1.4; }
 .prose [data-block="bars"] [data-part="name"] { color: var(--text-prose); }
-.prose [data-block="bars"] [data-part="value"] { font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
+.prose [data-block="bars"] [data-part="value"] { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
 /* 12 px kalınlık dolguya ait. Ortak 5 px kulvar sıfırda da okunur. */
 .prose [data-block="bars"] [data-part="track"] { --bar-h: 12px; --notch-out: 5px; margin-block: 4px; }
 @media (min-width: 640px) {
@@ -290,7 +291,7 @@
 .prose [data-block="shift"] [data-part="delta"] {
   padding: 6px 12px;
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* Akış — halkalar kart kalıyor: sıra bilgisini kutu-ok ilişkisi taşıyor. */
@@ -778,7 +779,7 @@
     flex: none;
     color: var(--primary-ink);
     font-size: 13px;
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: 0.02em;
   }
   .prose > [data-block="table"]:not([data-cols="1"], [data-cols="2"]) td + td {

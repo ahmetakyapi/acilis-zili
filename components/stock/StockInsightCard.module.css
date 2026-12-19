@@ -1,3 +1,4 @@
+/* AĞIRLIK (19 Aralık 2026, Mobil Tur 2; arayuz.md ağırlık kuralı): 700 yalnız kahraman sayı (.heroValue); başlık, değer ve haplar 600, künye/açıklama/lejant 500. */
 /* Hisse sayfasının Claude notu (StockInsightCard.tsx). Ton yüzey, gölge
    yok; renk yalnız işaretten (değişim hapı) ve açıklama rozetinde pirinç. */
 /* Panel başlığı kendi yatay dolgusunu taşıyor (px-4 / sm:px-5); gövde aynı
@@ -8,7 +9,7 @@
 .icon { color: var(--brass); }
 .badge {
   display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; white-space: nowrap;
-  font-size: var(--text-small); font-weight: 700; background: var(--surface-sunken); color: var(--text-muted);
+  font-size: var(--text-small); font-weight: 500; background: var(--surface-sunken); color: var(--text-muted);
 }
 .badge[data-explained="news"], .badge[data-explained="mixed"] { background: var(--brass-wash); color: var(--brass-ink); }
 .badge[data-explained="market"] { background: var(--primary-tint); color: var(--primary-ink); }
@@ -24,9 +25,9 @@
 .point { display: flex; gap: 10px; align-items: flex-start; }
 .pointIndex {
   display: grid; place-items: center; flex: none; width: 22px; height: 22px; margin-top: 1px; border-radius: 7px;
-  background: var(--surface-sunken); color: var(--brass-ink); font-family: var(--font-mono); font-size: 13px; font-weight: 700;
+  background: var(--surface-sunken); color: var(--brass-ink); font-family: var(--font-mono); font-size: 13px; font-weight: 500;
 }
-.pointTitle { margin: 0; font-size: var(--text-read); font-weight: 700; color: var(--text-strong); }
+.pointTitle { margin: 0; font-size: var(--text-read); font-weight: 600; color: var(--text-strong); }
 .pointDetail { margin: 2px 0 0; font-size: var(--text-read); line-height: 1.55; color: var(--text-body); }
 .source {
   display: inline-flex; align-items: center; gap: 3px; margin-top: 4px; font-size: var(--text-small); font-weight: 600;
@@ -81,7 +82,7 @@
    (CLAUDE.md "grafik dili ince"). Renk yalnız işaretten. */
 .figure { display: grid; gap: 14px 28px; padding: 14px 16px 16px; border-radius: var(--radius-lg); background: var(--surface-sunken); }
 @media (min-width: 900px) { .figure { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: start; } }
-.caption { margin: 0 0 10px; font-size: var(--text-small); font-weight: 700; color: var(--text-muted); }
+.caption { margin: 0 0 10px; font-size: var(--text-small); font-weight: 500; color: var(--text-muted); }
 
 /* ---- Hareket figürü (17 Ekim, ikinci sürüm; gerekçe StockInsightCard.tsx
    → MoveFigure). Yüzey ton, çizgiler ince: hisse 2,5, S&P 1,5 kesik,
@@ -94,13 +95,13 @@
 .heroValue[data-tone="up"] { color: var(--up); }
 .heroValue[data-tone="down"] { color: var(--down); }
 .heroSub { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 4px 0 0; font-size: var(--text-base); color: var(--text-muted); animation: si-rise .2s var(--ease-brand) both; animation-delay: 120ms; }
-.heroSub b { font-weight: 700; color: var(--text-strong); }
+.heroSub b { font-weight: 600; color: var(--text-strong); }
 .heroSub b[data-tone="up"] { color: var(--up); }
 .heroSub b[data-tone="down"] { color: var(--down); }
-.gap { padding: 3px 9px; border-radius: 999px; font-size: var(--text-small); font-weight: 700; background: var(--surface); color: var(--text-body); }
+.gap { padding: 3px 9px; border-radius: 999px; font-size: var(--text-small); font-weight: 600; background: var(--surface); color: var(--text-body); }
 .gap[data-tone="up"] { background: var(--up-wash); color: var(--up); }
 .gap[data-tone="down"] { background: var(--down-wash); color: var(--down); }
-.legend { display: flex; gap: 14px; margin: 0; padding: 0; list-style: none; font-size: var(--text-small); font-weight: 700; color: var(--text-muted); }
+.legend { display: flex; gap: 14px; margin: 0; padding: 0; list-style: none; font-size: var(--text-small); font-weight: 500; color: var(--text-muted); }
 .legend li { display: inline-flex; align-items: center; gap: 6px; }
 .legend li::before { content: ""; width: 16px; height: 0; border-top: 2.5px solid var(--text-strong); border-radius: 2px; }
 .legend li[data-tone="up"]::before { border-top-color: var(--up); }
@@ -138,10 +139,10 @@
 /* Gün şeridi: her seans kendi noktasının altında, aynı x. */
 .days { position: relative; height: 78px; margin-top: 2px; border-top: 1px solid var(--line-soft); }
 .day { position: absolute; top: 0; display: grid; justify-items: center; gap: 2px; width: 64px; margin-left: -32px; padding-top: 6px; }
-.dayValue { font-size: 13px; font-weight: 700; white-space: nowrap; color: var(--text-muted); }
+.dayValue { font-size: 13px; font-weight: 500; white-space: nowrap; color: var(--text-muted); }
 .dayValue[data-tone="up"] { color: var(--up); }
 .dayValue[data-tone="down"] { color: var(--down); }
-.dayValue[data-biggest] { padding: 1px 6px; border-radius: 999px; font-weight: 700; background: var(--surface); }
+.dayValue[data-biggest] { padding: 1px 6px; border-radius: 999px; font-weight: 600; background: var(--surface); }
 .dayLane { position: relative; width: 5px; height: 22px; border-radius: 3px; background: var(--line-soft); }
 .dayLane::after { content: ""; position: absolute; left: -4px; right: -4px; top: 50%; height: 1px; background: var(--line-strong); }
 .dayBar { position: absolute; left: 0; right: 0; border-radius: 3px; background: var(--text-muted); }
@@ -150,7 +151,7 @@
 .dayBar[data-tone="up"] { background: var(--up); }
 .dayBar[data-tone="down"] { background: var(--down); }
 .dayLabel { font-size: 13px; font-weight: 600; color: var(--text-body); }
-.volume { font-size: 13px; font-weight: 700; color: var(--brass-ink); white-space: nowrap; }
+.volume { font-size: 13px; font-weight: 500; color: var(--brass-ink); white-space: nowrap; }
 @media (max-width: 420px) { .day { width: 52px; margin-left: -26px; } .dayValue { font-size: 13px; } }
 
 .figure[data-kind="earnings"] { grid-template-columns: none; }
@@ -158,7 +159,7 @@
    Şerit gün şeridinin diliyle (5 piksel, sıfır çizgisi --line-strong). */
 .previewTiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
 .previewTile { display: grid; gap: 4px; padding: 10px 12px; border-radius: var(--radius-md, 10px); background: var(--surface); animation: si-rise .2s var(--ease-brand) both; animation-delay: calc(var(--i, 0) * 60ms + 60ms); }
-.previewValue { font-size: 20px; line-height: 1.1; font-weight: 700; letter-spacing: -.02em; color: var(--text-strong); white-space: nowrap; }
+.previewValue { font-size: 20px; line-height: 1.1; font-weight: 600; letter-spacing: -.02em; color: var(--text-strong); white-space: nowrap; }
 .previewValue[data-tone="up"] { color: var(--up); }
 .previewValue[data-tone="down"] { color: var(--down); }
 .quarterRow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
@@ -169,8 +170,8 @@
 @media (min-width: 900px) { .figure[data-kind="earnings"] { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); } }
 .metric { margin: 0; display: grid; gap: 8px; }
 .metricHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
-.metricLabel { font-size: var(--text-read); font-weight: 700; color: var(--text-strong); }
-.verdict { padding: 3px 9px; border-radius: 999px; font-size: var(--text-small); font-weight: 700; background: var(--surface); color: var(--text-muted); }
+.metricLabel { font-size: var(--text-read); font-weight: 600; color: var(--text-strong); }
+.verdict { padding: 3px 9px; border-radius: 999px; font-size: var(--text-small); font-weight: 600; background: var(--surface); color: var(--text-muted); }
 .verdict[data-verdict="beat"] { background: var(--up-wash); color: var(--up); }
 .verdict[data-verdict="miss"] { background: var(--down-wash); color: var(--down); }
 .metricRow { display: grid; grid-template-columns: 84px minmax(0, 1fr) 76px; align-items: center; gap: 10px; }
@@ -182,7 +183,7 @@
 .metricBar[data-kind="beat"] { --bar-tone: var(--up); }
 .metricBar[data-kind="miss"] { --bar-tone: var(--down); }
 .metricBar[data-kind="inline"] { --bar-tone: var(--text-body); }
-.metricValue { font-size: var(--text-base); font-weight: 700; text-align: right; white-space: nowrap; color: var(--text-strong); }
+.metricValue { font-size: var(--text-base); font-weight: 600; text-align: right; white-space: nowrap; color: var(--text-strong); }
 
 /* ---- Giriş hareketi ----
    Not gelince çubuklar marka eğrisiyle büyür, metin ve maddeler sırayla

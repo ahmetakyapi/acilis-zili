@@ -1343,7 +1343,7 @@ export function PriceChart({
                   ayrı bir satırdaydı; şimdi aynı panelde. Öteki aralıklarda
                   (1H, 1Y, 5Y…) iki sayı FARKLI ve yüzde burada kalıyor. */}
               {range !== "1D" && (
-                <span className={cn("numeral text-lg font-bold", styles.periodPct, toneText)}>
+                <span className={cn("numeral text-lg font-semibold", styles.periodPct, toneText)}>
                   {formatPercent(shownChangePct, locale)}
                 </span>
               )}

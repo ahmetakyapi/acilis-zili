@@ -6,8 +6,10 @@ import { changePasswordAction, type ChangePasswordState } from "@/app/actions/au
 import { Button } from "@/components/ui/primitives";
 import type { Dictionary } from "@/lib/i18n";
 
+/* Telefonda alan 16 piksel ve 44 yüksek (19 Aralık 2026, mobil tur 2): 14
+   piksellik alanda iOS odakta sayfayı yakınlaştırıyordu; masaüstünde 14/40. */
 const FIELD =
-  "h-10 rounded-(--radius-md) border border-line bg-page px-3 text-sm text-strong outline-none focus:border-line-focus aria-invalid:border-down";
+  "h-11 rounded-(--radius-md) border border-line bg-page px-3 text-[16px] sm:h-10 sm:text-sm text-strong outline-none focus:border-line-focus aria-invalid:border-down";
 
 /**
  * Şifre değiştirme — Ayarlar → Hesap. Hesap silmeyle aynı kalıp: ilk tık
@@ -89,7 +91,7 @@ export function ChangePassword({ labels }: { labels: Dictionary["passwordChange"
           onClick={(event) => {
             if (pending) event.preventDefault();
           }}
-          className="aria-disabled:opacity-45"
+          className="aria-disabled:opacity-45 max-sm:h-11 max-sm:px-5 max-sm:text-sm"
         >
           {pending ? labels.saving : labels.submit}
         </Button>
@@ -97,6 +99,7 @@ export function ChangePassword({ labels }: { labels: Dictionary["passwordChange"
           type="button"
           variant="ghost"
           size="sm"
+          className="max-sm:h-11 max-sm:px-5 max-sm:text-sm"
           onClick={() => {
             setOpen(false);
             requestAnimationFrame(() => triggerRef.current?.focus());

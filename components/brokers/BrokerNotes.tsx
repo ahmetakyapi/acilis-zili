@@ -39,7 +39,7 @@ export function BrokerNotes({ t, locale }: { t: Dictionary; locale: Locale }) {
       <dl className="grid gap-x-8 gap-y-3 lg:grid-cols-2">
         {L.outside.map((item) => (
           <div key={item.term} className="max-w-3xl">
-            <dt className="text-sm font-bold text-strong">{item.term}</dt>
+            <dt className="text-sm font-semibold text-strong">{item.term}</dt>
             <dd className="mt-0.5 text-sm leading-relaxed text-body">{item.body}</dd>
           </div>
         ))}
@@ -119,7 +119,7 @@ export function BrokerSources({
             aria-label={broker.name}
             className="min-w-0 scroll-mt-28"
           >
-            <h3 className="text-sm font-bold text-strong">{broker.name}</h3>
+            <h3 className="text-sm font-semibold text-strong">{broker.name}</h3>
             <ol className="mt-1.5 flex flex-col gap-1.5">
               {Object.values(broker.sources).map((source, index) => (
                 <li

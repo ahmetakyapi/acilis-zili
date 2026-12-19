@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* ==========================================================================
    Rehberin yol haritası — kapağın içindeki dört durak (25 Ekim, ikinci tur).
    Gerekçe GuideRoadmap.tsx başında.
@@ -59,8 +60,8 @@
 
 .names { display:flex; flex-direction:column; gap:2px; min-width:0; }
 .chapterNo { display:flex; align-items:center; gap:6px; min-height:16px; font-size:13px; font-weight:600; line-height:16px; color:var(--text-muted); }
-.now { padding:0 6px; border-radius:999px; background:var(--ch-wash); font-size:13px; font-weight:700; color:var(--text-strong); }
-.chapterName { font-size:17px; font-weight:700; line-height:1.2; letter-spacing:-.02em; color:var(--text-strong); text-wrap:balance; }
+.now { padding:0 6px; border-radius:999px; background:var(--ch-wash); font-size:13px; font-weight:600; color:var(--text-strong); }
+.chapterName { font-size:17px; font-weight:600; line-height:1.2; letter-spacing:-.02em; color:var(--text-strong); text-wrap:balance; }
 
 /* Künye ve şerit kartın DİBİNE yaslı: iki satıra kırılan bölüm adı ("Makro
    ve Merkez Bankası", 1280'de) yalnız kendi kartının künyesini aşağı
@@ -78,7 +79,7 @@
 .strip { display:grid; flex:1; grid-template-columns:repeat(var(--n, 1), minmax(0, 1fr)); gap:2px; min-width:0; }
 .strip > i { height:var(--lane); border-radius:999px; background:var(--ch-line); transition:background-color 180ms var(--ease-brand); }
 .strip > i[data-read] { background:var(--ch); }
-.count { min-width:34px; text-align:right; font-size:13px; font-weight:700; color:var(--text-strong); }
+.count { min-width:34px; text-align:right; font-size:13px; font-weight:600; color:var(--text-strong); }
 
 .note { font-size:13px; line-height:1.5; color:var(--text-muted); }
 
@@ -167,7 +168,7 @@
   min-height:48px; padding:0 18px 0 20px; border-radius:999px;
   background:linear-gradient(120deg, color-mix(in srgb, var(--mark-stop-2) 60%, var(--mark-stop-3)) 0%, var(--mark-stop-3) 100%);
   box-shadow:inset 0 0 0 1px var(--mark-edge);
-  color:var(--mark-ink); font-size:15px; font-weight:700; letter-spacing:-.01em; white-space:nowrap; text-decoration:none;
+  color:var(--mark-ink); font-size:15px; font-weight:600; letter-spacing:-.01em; white-space:nowrap; text-decoration:none;
   transition-property:filter,scale; transition-duration:180ms; transition-timing-function:var(--ease-brand);
 }
 .cta > svg { flex-shrink:0; transition:transform 200ms var(--ease-brand); }

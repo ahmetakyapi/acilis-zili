@@ -645,13 +645,13 @@ function FigureList({
                    bastığı için ölçünün birimiyle burada. */
                 <span
                   className={cn(
-                    "numeral inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-tiny font-bold",
+                    "numeral inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-tiny font-semibold",
                     directionWash(figure.verdictDir),
                     styles.figPill,
                   )}
                 >
                   {figure.verdictDir !== "flat" && (
-                    <span aria-hidden className="text-[max(0.85em,12px)] leading-none">
+                    <span aria-hidden className="text-[max(0.85em,13px)] leading-none">
                       {figure.verdictDir === "up" ? "▲" : "▼"}
                     </span>
                   )}

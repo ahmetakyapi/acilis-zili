@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* TEKNİK ANALİZ — LİSTE SAYFASI (`/teknik-analiz`: araç çubuğu, süzgeç,
    kart ızgarası) ve plan kartı (`TechnicalCard`). Bölünme gerekçesi
    `TechnicalParts.module.css` başında. */
@@ -346,7 +347,7 @@
    eziliyordu; 23 Eylül'de buraya katlandı. Yarıçap tokenlı: `--radius-sm`
    (hap, değişim rozeti, plan rozeti aynı ölçekte). Görüşü kartta taşıyan
    tek işaret yine bu hap — renkli üst kenar reddedildi (bkz. `.card`). */
-.stance { display:inline-flex; align-items:center; padding:6px 12px; border-radius:999px; font-size:15px; font-weight:700; letter-spacing:.06em; line-height:1.15; }
+.stance { display:inline-flex; align-items:center; padding:6px 12px; border-radius:999px; font-size:15px; font-weight:600; letter-spacing:.06em; line-height:1.15; }
 
 /* Fiyat satırı: etiket ve plana göre yer aynı satırda, sayı altında büyük. */
 .cardQuote { container:tquote / inline-size; min-width:0; }
@@ -509,7 +510,7 @@
 
 .card .cardCompany { font-size:14px; color:var(--text-body); }
 
-.card .cardQuoteLabel { font-size:12.5px; font-weight:600; color:var(--text-body); }
+.card .cardQuoteLabel { font-size:13px; font-weight:600; color:var(--text-body); }
 
 .card .cardPrice strong { font-size:28px; }
 

@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* "Hisseyi Bil" tahtası (24 Ekim; 25 Ekim'de iki kez yeniden kuruldu,
    ikincisi tek ekran için — gerekçe StockPuzzle.tsx başında). Parçaların
    kendi stilleri kendi dosyalarında: PuzzleChart, ClueBoard, GuessList,
@@ -68,7 +69,7 @@
   .tab[aria-pressed="true"] { background:var(--primary); color:var(--on-primary); }
   .tabMeta { font-weight:500; }
   .tab[aria-pressed="true"] .tabNew { background:var(--premium-surface); color:var(--primary-ink); }
-  .tabNew { padding:0 .375rem; border-radius:999px; background:var(--brass-wash); color:var(--brass-ink); font-size:var(--text-tiny); font-weight:700; line-height:1.5; }
+  .tabNew { padding:0 .375rem; border-radius:999px; background:var(--brass-wash); color:var(--brass-ink); font-size:var(--text-tiny); font-weight:600; line-height:1.5; }
   .guesses[data-gizli], .clues[data-gizli] { display:none; }
 }
 @media (min-width: 1024px) {

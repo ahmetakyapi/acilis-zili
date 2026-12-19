@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* Günün Posteri sayfası (/seans-silueti) — gerekçe PosterArchive.tsx.
    Derinlik tonla, gölge ve cam yok; her geçiş `--ease-brand`. Renk yalnız
    işaretten (`directionText`): veri panelinde mavi sayı yok. */
@@ -61,8 +62,8 @@
 .card:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px; }
 
 .cardHead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; }
-.cardDate { color: var(--text-strong); font-size: var(--text-base); font-weight: 700; line-height: 1.3; }
-.cardAnchor { display: inline-flex; align-items: baseline; gap: 6px; font-size: var(--text-small); font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+.cardDate { color: var(--text-strong); font-size: var(--text-base); font-weight: 600; line-height: 1.3; }
+.cardAnchor { display: inline-flex; align-items: baseline; gap: 6px; font-size: var(--text-small); font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; }
 .cardAnchorName { color: var(--text-muted); font-weight: 600; letter-spacing: 0; }
 
 .cardBreadth { display: grid; gap: 6px; }
@@ -81,12 +82,12 @@
 :global(:root[data-theme="dark"]) .cardScene .sceneLight { display: none; }
 /* Günün kısa başlığı ("Geniş Satış") — kartın ilk okunan sözü. Degrade
    yok: kart bir veri kartı, degrade yalnız posterin kendi başlığında. */
-.cardStory { color: var(--text-strong); font-size: var(--text-title); font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
+.cardStory { color: var(--text-strong); font-size: var(--text-title); font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; }
 
 .cardFoot { display: grid; gap: 3px; padding-top: 10px; border-top: 1px solid var(--line-soft); font-size: var(--text-tiny); line-height: 1.35; }
 .cardFoot > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-strong); font-weight: 600; }
 .footLabel { display: inline-block; min-width: 4.75rem; color: var(--text-muted); }
-.footValue { font-weight: 700; }
+.footValue { font-weight: 600; }
 
 /* TELEFONDA İKİ SÜTUN, KÜÇÜK KART (25 Ekim, son inceleme). Tek sütunda
    29 kart ~470'er piksel tutuyordu ve /seans-silueti 390'da 14.600 piksele
@@ -100,6 +101,11 @@
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .card { gap: 8px; padding: 10px 10px 12px; border-radius: var(--radius-md); }
   .cardHead { flex-direction: column; align-items: flex-start; gap: 0; }
+  /* 360'ta iki sütunlu kartta "Nasdaq 100 −%1,28" tek satıra sığmıyor,
+     3–9 px kartın dışına taşıyordu (19 Aralık 2026); ad ile değer ayrı
+     satıra sarabilir, değer kendi içinde bölünmez. */
+  .cardAnchor { flex-wrap: wrap; column-gap: 6px; white-space: normal; }
+  .cardAnchor > * { white-space: nowrap; }
   .cardDate { font-size: var(--text-small); }
   .cardStory { font-size: var(--text-base); line-height: 1.25; }
   .counts,

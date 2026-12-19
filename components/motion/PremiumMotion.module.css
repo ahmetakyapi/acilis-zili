@@ -260,7 +260,7 @@
     min-height: 44px;
     gap: 0.4rem;
     padding-inline: 0.8rem;
-    font-size: 0.75rem;
+    font-size: var(--text-small); /* 13 — künye tabanı (19 Aralık 2026, Mobil Tur 2) */
   }
 }
 

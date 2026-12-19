@@ -106,7 +106,7 @@ export function AvatarPicker({
           className={styles.previewTile}
         />
         <div className="min-w-0">
-          <p className="truncate text-read font-bold tracking-[-0.01em] text-strong">{username}</p>
+          <p className="truncate text-read font-semibold tracking-[-0.01em] text-strong">{username}</p>
           <p className="mt-0.5 text-small text-muted">
             {picked.icon ? labels.names[picked.icon] : labels.initials} · {labels.colors[picked.color]}
           </p>

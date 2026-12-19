@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* Görüş şeridi (14 Kasım 2026). Gerekçe ve ölçüm `StanceHistory.tsx`.
    Kalın yatay şerit dili: dilim 14 piksel (satırın kahramanı), uçlar
    yuvarlak, boş nöbet kulvar tonunda (`--line-soft`). Renk görüşün tonu. */
@@ -5,7 +6,7 @@
 .headline { font-size:clamp(18px, 1.5vw, 21px); line-height:1.3; font-weight:600; letter-spacing:-.02em; color:var(--text-strong); }
 .strip { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:6px; min-width:0; }
 .day { display:grid; gap:6px; min-width:0; }
-.turn { min-height:16px; font-size:13px; line-height:16px; font-weight:700; letter-spacing:.04em; white-space:nowrap; }
+.turn { min-height:16px; font-size:13px; line-height:16px; font-weight:600; letter-spacing:.04em; white-space:nowrap; }
 .turn[data-verdict="buy"] { color:var(--verdict-buy); }
 .turn[data-verdict="hold"] { color:var(--verdict-hold); }
 .turn[data-verdict="sell"] { color:var(--verdict-sell); }

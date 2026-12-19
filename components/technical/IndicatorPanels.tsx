@@ -424,10 +424,10 @@ function RangePanel({
           )}
           <div className="flex justify-between text-tiny text-muted">
             <span>
-              {t.technical.range52Low} <b className="numeral text-body">{formatPrice(low52, locale, { currency: true })}</b>
+              {t.technical.range52Low} <b className="numeral font-semibold text-body">{formatPrice(low52, locale, { currency: true })}</b>
             </span>
             <span>
-              {t.technical.range52High} <b className="numeral text-body">{formatPrice(high52, locale, { currency: true })}</b>
+              {t.technical.range52High} <b className="numeral font-semibold text-body">{formatPrice(high52, locale, { currency: true })}</b>
             </span>
           </div>
         </div>

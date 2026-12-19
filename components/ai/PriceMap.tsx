@@ -1,4 +1,5 @@
 import { CaretDown } from "@phosphor-icons/react/dist/ssr";
+import type { CSSProperties } from "react";
 import type { SavedAnalysis } from "@/lib/ai-analysis";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { formatPercent, formatPrice } from "@/lib/utils";
@@ -88,6 +89,18 @@ export function PriceMap({ result, t, locale }: { result: SavedAnalysis; t: Dict
     for (const at of [nowAt - step, nowAt + step]) if (key.size < KEY_ROWS && labelled[at]) key.add(labelled[at].key);
   }
   const extra = labelled.length - key.size;
+  /* TELEFONDA EKSENDE YALNIZ AÇIK SATIRLAR (19 Aralık 2026, Mobil Tur 2).
+     220 piksellik grafiğin sağ ekseninde sekiz-dokuz fiyat 15 piksel
+     aralıkla üst üste diziliyordu (sahte NVDA: dokuz etiket, "Şu An"ın noktası
+     komşu etikete değiyordu); aynı fiyatlar hemen altta merdivende de var.
+     Telefonda eksende merdivenin açık satırları kalıyor (en çok beş) ve
+     çarpışma payı yalnız onlar arasında yeniden kuruluyor (`--key-top`);
+     katlı satırların fiyatı merdivende. 640 ve üstü değişmedi. */
+  const keyed = labelled.filter(l => key.has(l.key)).map(l => ({ key: l.key, y: yPct(l.value) }));
+  for (let i = 1; i < keyed.length; i++) keyed[i].y = Math.max(keyed[i].y, keyed[i - 1].y + LABEL_GAP * 1.4);
+  const keyOver = (keyed.at(-1)?.y ?? 0) - 100;
+  if (keyOver > 0) for (let i = keyed.length - 1; i >= 0; i--) keyed[i].y = Math.max(0, keyed[i].y - keyOver);
+  const keyTop = new Map(keyed.map(l => [l.key, l.y]));
   const foldId = `ai-levels-${result.generatedAt.replace(/\D/g, "")}`;
 
   return <div className={styles.mapGrid}>
@@ -101,7 +114,7 @@ export function PriceMap({ result, t, locale }: { result: SavedAnalysis; t: Dict
         </svg>
         <span className={styles.nowDot} style={{ top: `${yPct(price)}%`, background: stroke, color: stroke }} aria-hidden />
         <div className={styles.chartLabels} aria-hidden>
-          {labelled.map((level, i) => <span key={level.key} className={styles.chartLabel} data-tone={level.key === "now" ? "now" : level.tone} style={{ top: `${level.y}%`, animationDelay: `${600 + i * 50}ms` }}>
+          {labelled.map((level, i) => <span key={level.key} className={styles.chartLabel} data-tone={level.key === "now" ? "now" : level.tone} data-extra={key.has(level.key) ? undefined : ""} style={{ top: `${level.y}%`, "--key-top": `${keyTop.get(level.key) ?? level.y}%`, animationDelay: `${600 + i * 50}ms` } as CSSProperties}>
             {formatPrice(level.value, locale, { currency: true })}
           </span>)}
         </div>

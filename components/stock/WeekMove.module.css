@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* Bu Hafta Neden Hareket Etti, kompakt (WeekMoveCard.tsx). Ton yüzey,
    gölge yok; renk yalnız yönden (--up/--down) ve açıklama rozetinde
    pirinç. Mavi sayı yok (CLAUDE.md "Renk anlam taşır"). Kap sorgusu:
@@ -6,7 +7,7 @@
 .card { container-type: inline-size; display: flex; min-width: 0; flex-direction: column; gap: 10px; }
 .head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 28px; }
 /* 10 Kasım: 13/750 → 14/700, küçük kart başlığı basamağı (gerekçe AskStock.module.css). */
-.title { margin: 0; font-size: var(--text-read); font-weight: 700; letter-spacing: -.01em; color: var(--text-strong); }
+.title { margin: 0; font-size: var(--text-read); font-weight: 600; letter-spacing: -.01em; color: var(--text-strong); }
 .icon { flex: none; color: var(--brass); }
 .badge {
   flex: none; padding: 2px 8px; border-radius: 999px; white-space: nowrap; line-height: 18px;
@@ -25,12 +26,12 @@
 .figure { display: grid; gap: 10px 24px; padding: 12px 14px 10px; border-radius: var(--radius-lg); background: var(--surface-sunken); }
 @container (min-width: 560px) { .figure { grid-template-columns: auto minmax(0, 1fr); align-items: center; } }
 .lead { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
-.caption { margin: 0; font-size: var(--text-small); font-weight: 700; color: var(--text-muted); }
-.big { margin: 0; font-size: 34px; line-height: 1.05; font-weight: 700; letter-spacing: -.04em; color: var(--text-strong); white-space: nowrap; }
+.caption { margin: 0; font-size: var(--text-small); font-weight: 500; color: var(--text-muted); }
+.big { margin: 0; font-size: 34px; line-height: 1.05; font-weight: 600; letter-spacing: -.04em; color: var(--text-strong); white-space: nowrap; }
 .big[data-tone="up"] { color: var(--up); }
 .big[data-tone="down"] { color: var(--down); }
 .market { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 4px 0 0; font-size: var(--text-small); color: var(--text-muted); }
-.market b { font-weight: 700; color: var(--text-strong); }
+.market b { font-weight: 600; color: var(--text-strong); }
 .market b[data-tone="up"] { color: var(--up); }
 .market b[data-tone="down"] { color: var(--down); }
 .gap { padding: 2px 8px; border-radius: 999px; font-size: var(--text-small); line-height: 18px; font-weight: 600; background: var(--surface); color: var(--text-body); white-space: nowrap; }
@@ -52,10 +53,10 @@
 .lane { --bar-h: 12px; --notch-out: 5px; min-width: 0; }
 .marketNotch { --notch-tone: var(--text-muted); }
 .dayName { font-size: 13px; font-weight: 600; color: var(--text-body); }
-.dayValue { font-size: 14px; font-weight: 700; white-space: nowrap; text-align: right; color: var(--text-muted); }
+.dayValue { font-size: 14px; font-weight: 600; white-space: nowrap; text-align: right; color: var(--text-muted); }
 .dayValue[data-tone="up"] { color: var(--up); }
 .dayValue[data-tone="down"] { color: var(--down); }
-.volume { display: inline-flex; align-items: center; justify-content: flex-end; gap: 3px; font-size: 13px; font-weight: 700; color: var(--brass-ink); white-space: nowrap; }
+.volume { display: inline-flex; align-items: center; justify-content: flex-end; gap: 3px; font-size: 13px; font-weight: 500; color: var(--brass-ink); white-space: nowrap; }
 .legend { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin: 0; font-size: 13px; font-weight: 600; color: var(--text-muted); }
 .legend i { width: 2px; height: 12px; border-radius: 1px; background: var(--text-muted); }
 @container (max-width: 359px) { .days > li { grid-template-columns: 2.2rem minmax(48px, 1fr) 3.4rem 2.9rem; column-gap: 8px; } }
@@ -77,14 +78,14 @@
 .points { border-top: 1px solid var(--line-soft); }
 .points summary {
   display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; list-style: none; cursor: pointer;
-  font-size: var(--text-small); font-weight: 700; color: var(--text-body);
+  font-size: var(--text-small); font-weight: 600; color: var(--text-body);
 }
 .points summary::-webkit-details-marker { display: none; }
 .points summary:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px; border-radius: 6px; }
 .plus { color: var(--primary); font-size: 17px; line-height: 1; transition: transform .18s var(--ease-brand); }
 .points[open] .plus { transform: rotate(45deg); }
 .points ol { display: grid; gap: 10px; margin: 2px 0 6px; padding: 0; list-style: none; }
-.pointTitle { margin: 0; font-size: var(--text-read); font-weight: 700; color: var(--text-strong); }
+.pointTitle { margin: 0; font-size: var(--text-read); font-weight: 600; color: var(--text-strong); }
 .pointDetail { margin: 2px 0 0; font-size: var(--text-read); line-height: 1.5; color: var(--text-body); }
 .source { display: inline-flex; align-items: center; gap: 3px; margin-top: 3px; font-size: var(--text-small); font-weight: 600; color: var(--text-muted); transition: color .18s var(--ease-brand); }
 .source:hover { color: var(--primary); }
@@ -100,21 +101,21 @@
    HATTA biter (ızgara satırı, değer satırı sabit 26). Dar kapta satır
    (aşağıda). */
 .digest { display: flex; flex-direction: column; gap: 12px; padding: 2px 2px 0; }
-.digestTitle { margin: 0; font-size: var(--text-small); font-weight: 700; color: var(--text-muted); }
+.digestTitle { margin: 0; font-size: var(--text-small); font-weight: 600; color: var(--text-muted); }
 .range { display: flex; flex-direction: column; gap: 8px; }
 .rangeHead, .rangeEnds { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; margin: 0; font-size: var(--text-small); color: var(--text-muted); }
 .rangeHead > span:first-child { font-weight: 600; color: var(--text-body); }
-.near { font-weight: 700; color: var(--text-body); }
+.near { font-weight: 600; color: var(--text-body); }
 .near[data-near="low"] { color: var(--down); }
 .near[data-near="high"] { color: var(--up); }
 /* Aralık şeridi ikincil: dolgu 8 (gün satırları kahraman, 12). */
 .rangeLane { --notch-out: 5px; margin: 4px 0; }
-.rangeEnds b { font-weight: 700; color: var(--text-strong); }
+.rangeEnds b { font-weight: 600; color: var(--text-strong); }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px 20px; margin: 2px 0 0; }
 .tile { display: grid; grid-template-rows: auto 26px auto; align-content: start; row-gap: 2px; min-width: 0; padding-top: 10px; border-top: 1px solid var(--line-soft); }
 .tile dt { font-size: var(--text-small); font-weight: 600; color: var(--text-muted); }
 .tile dd { margin: 0; min-width: 0; }
-.tileValue { display: flex; align-items: baseline; gap: 6px; font-size: 20px; line-height: 26px; font-weight: 700; letter-spacing: -.03em; color: var(--text-strong); white-space: nowrap; }
+.tileValue { display: flex; align-items: baseline; gap: 6px; font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -.03em; color: var(--text-strong); white-space: nowrap; }
 .tileValue[data-tone="up"] { color: var(--up); }
 .tileValue[data-tone="down"] { color: var(--down); }
 .tileDay { font-size: var(--text-small); font-weight: 600; letter-spacing: 0; color: var(--text-muted); }

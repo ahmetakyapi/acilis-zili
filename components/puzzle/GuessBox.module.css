@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* Tahmin kutusu ve öneri listesi — gerekçe GuessBox.tsx. */
 
 .form { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:.5rem; }
@@ -23,7 +24,7 @@
   .popup { top:calc(var(--input-h) + .375rem); min-width:0; }
 }
 /* Boş kutudaki listenin başlığı: "İpuçlarına Uyan 14 Şirket". */
-.popupHead { margin:0; padding:.5rem .875rem .375rem; border-bottom:1px solid var(--line-soft); color:var(--text-muted); font-size:var(--text-tiny); font-weight:700; }
+.popupHead { margin:0; padding:.5rem .875rem .375rem; border-bottom:1px solid var(--line-soft); color:var(--text-muted); font-size:var(--text-tiny); font-weight:600; }
 .listbox { max-height:min(22rem,45dvh); margin:0; padding:.375rem; overflow-y:auto; overscroll-behavior:contain; list-style:none; }
 /* Uymayan aday: seçilebilir, bir ton sönük (süzgeç yardım, yasak değil). */
 .option[data-fit="no"] .optionSymbol, .option[data-fit="no"] .optionName { color:var(--text-muted); }

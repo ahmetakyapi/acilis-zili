@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* Oyun şeridi — gerekçe GameNav.tsx. Sitenin ray + hap dili (`Segment`):
    ray `surface-elevated`, seçili hap marka mavisi (etkileşim rengi).
    Derinlik tonla; gölge yok. 44 px dokunma hedefi. */
@@ -18,7 +19,7 @@
 .arrow:hover { background:var(--primary-tint); color:var(--primary-ink); }
 .arrowOff, .arrowOff:hover { background:transparent; color:var(--text-muted); opacity:.4; }
 .day { display:inline-flex; align-items:baseline; gap:.4375rem; padding:0 .375rem; font-size:var(--text-small); color:var(--text-muted); white-space:nowrap; }
-.day b { color:var(--text-strong); font-size:var(--text-read); font-weight:700; }
+.day b { color:var(--text-strong); font-size:var(--text-read); font-weight:600; }
 
 /* Telefonda iki şerit ayrı satır: sekmeler tam genişlikte, eşit; gün okları
    altında sağda. Dokunma hedefi 44. */

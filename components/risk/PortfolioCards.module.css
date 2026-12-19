@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* Risk Masası — portföy kartları (25 Ekim, kart düzeni). Renk anlamı
    RiskDesk.module.css başındaki notla aynı: ton üçlüsü `data-tone`dan
    (`--tone`, `--tone-soft`, `--tone-wash`; tanımı `.desk [data-tone]`),
@@ -37,7 +38,7 @@
 }
 .tileTitle {
   font-size: var(--text-small);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-muted);
 }
 .tileBody {
@@ -51,7 +52,7 @@
 }
 .tileValue {
   font-size: var(--text-heading);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.025em;
   line-height: 1.1;
   color: var(--text-strong);
@@ -158,7 +159,14 @@
   background: var(--chart-a);
 }
 /* Ad tek satır: telefonda (170 piksellik kart) "Sınıflandırılmamış"
-   hecenin ortasından bölünüyordu (ölçüldü, 390). Tam ad `title`da. */
+   hecenin ortasından bölünüyordu (ölçüldü, 390). Tam ad `title`da.
+   19 Aralık 2026 (mobil tur 2): üç noktayla da kesiliyordu ("Bilgi
+   Teknol…", "Sınıflandırıl…"); telefonda sektör kartı iki sütunu birden
+   kaplıyor, ad tam sığıyor (aşağıda `.tileSector`). Ortalamalar kartı da
+   tam genişlik: üç kart iki sütunda bir boş hücre bırakıyordu. */
+@media (max-width: 639px) {
+  .tileSector { grid-column: 1 / -1; }
+}
 .sectorLegend li > span {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -168,7 +176,7 @@
   color: var(--text-body);
 }
 .sectorLegend b {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-strong);
 }
 
@@ -188,7 +196,7 @@
   color: var(--text-muted);
 }
 .belowRow b {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-strong);
   text-align: right;
 }
@@ -238,8 +246,8 @@
 }
 .pTicks > span {
   position: absolute;
-  font-size: 10px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 500;
   line-height: 1;
   color: var(--text-muted);
 }
@@ -248,12 +256,15 @@
 }
 /* Değer işaretin üstünde: dilim, yanındaki büyük oynaklık sayısıyla
    karışmasın (ölçek dilimi gösteriyor, yüzdeyi değil). */
+/* 10 → 13 (19 Aralık 2026, mobil tur 2): okunan metin 12'nin altına inmez;
+   ölçek işaretleri ve iz etiketleri de aynı tabana çıktı (olc.mjs 390:
+   < 12 piksel 36 → ölçüm raporda). */
 .pValue {
   position: absolute;
   bottom: calc(100% + 2px);
   transform: translateX(-50%);
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
   line-height: 1;
   color: var(--text-strong);
   white-space: nowrap;
@@ -362,15 +373,15 @@
   gap: 3px;
 }
 .cardWeight small {
-  font-size: 10px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 500;
   line-height: 1;
   color: var(--text-muted);
   white-space: nowrap;
 }
 .cardWeight b {
   font-size: var(--text-read);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.1;
   color: var(--text-strong);
 }
@@ -399,7 +410,7 @@
 }
 .cardValue {
   font-size: var(--text-heading);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.025em;
   line-height: 1.05;
   color: var(--text-strong);
@@ -419,7 +430,7 @@
   padding: 0 10px;
   border-radius: 999px;
   font-size: var(--text-nano);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-strong);
   background: var(--tone-wash, var(--surface-sunken));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone, var(--line)) 32%, transparent);
@@ -446,7 +457,7 @@
   padding-top: 10px;
   border-top: 1px solid var(--line-soft);
   font-size: var(--text-nano);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-muted);
 }
 
@@ -503,8 +514,8 @@
   align-items: center;
   gap: 4px;
   transform: translateY(-50%);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
   line-height: 1;
   color: var(--text-muted);
 }
@@ -545,7 +556,7 @@
   gap: 6px;
   margin: 0;
   font-size: var(--text-base);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.2;
   color: var(--text-strong);
   white-space: nowrap;

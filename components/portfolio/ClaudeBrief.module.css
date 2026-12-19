@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* Claude · Bugün (11 Kasım) — ana sayfa portföy kartının Claude bölümü.
    Tek öne çıkan yüzey (`premium-surface`, ince mavi kenar). 28 Kasım: karo
    ızgarası kalktı (pozisyon listesinin tekrarıydı); bölüm metin, çip ve tek
@@ -10,10 +11,10 @@
   container-type:inline-size;
 }
 .head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 12px; }
-.title { display:inline-flex; align-items:center; gap:7px; color:var(--text-strong); font-size:15px; font-weight:700; }
+.title { display:inline-flex; align-items:center; gap:7px; color:var(--text-strong); font-size:15px; font-weight:600; }
 .spark { color:var(--primary); }
-.meta { display:inline-flex; align-items:center; gap:8px; color:var(--text-muted); font-size:var(--text-nano); font-weight:600; }
-.badge { display:inline-flex; align-items:center; height:20px; padding:0 8px; border-radius:999px; background:var(--primary-tint); color:var(--primary-ink); font-weight:700; }
+.meta { display:inline-flex; align-items:center; gap:8px; color:var(--text-muted); font-size:var(--text-nano); font-weight:500; }
+.badge { display:inline-flex; align-items:center; height:20px; padding:0 8px; border-radius:999px; background:var(--primary-tint); color:var(--primary-ink); font-weight:600; }
 
 /* GENİŞ KAPTA METİN DAR, EYLEM SATIRI TEK (28 Kasım). İki sütun denendi
    (metin solda, çipler + buton 300'lük sağ sütunda): çipler birer satıra
@@ -28,7 +29,7 @@
    söylüyor, çip başına bir satır bölümü 390'da ~170 piksel uzatıyordu.
    Bilanço çipleri kalır (başka yerde yazmıyor, masaya gider). */
 @container (max-width:479px) { .chips > .themes { display:none; } }
-.headline { color:var(--text-strong); font-size:clamp(16px, 4.2cqi, 19px); font-weight:700; letter-spacing:-.02em; line-height:1.28; text-wrap:balance; }
+.headline { color:var(--text-strong); font-size:clamp(16px, 4.2cqi, 19px); font-weight:600; letter-spacing:-.02em; line-height:1.28; text-wrap:balance; }
 .summary {
   display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2;
   color:var(--text-body); font-size:var(--text-small); line-height:1.55;
@@ -54,7 +55,7 @@
 }
 .deskChip:hover { background:var(--primary-tint); }
 .deskChip svg { color:var(--primary); }
-.deskChip b { font-weight:700; }
+.deskChip b { font-weight:600; }
 .deskChip > b:first-of-type { color:var(--text-strong); }
 
 /* TEK BİRİNCİL BUTON (28 Kasım): bölümün eylemi taramanın tamamı; sahipte

@@ -241,14 +241,14 @@ export function BriefSwitch({
                 degradeyi başlığın içindeki satır içi kutuya taşıyor ve
                 `box-decoration-break: clone` her satıra kendi degradesini
                 veriyor (globals.css). */}
-            <h2 data-ink="lines" className="max-w-[34ch] text-balance text-heading font-bold leading-[1.16] tracking-[-0.03em] text-strong sm:text-subdisplay">
+            <h2 data-ink="lines" className="max-w-[34ch] text-balance text-heading font-semibold leading-[1.16] tracking-[-0.03em] text-strong sm:text-subdisplay">
               <span className="ink-line">{brief.headline}</span>
             </h2>
             {/* KÜNYE MANŞETİN ALTINDA: kaydın günü, dönem rozeti, imza. */}
             <p className={styles.byline}>
               <span className="numeral text-body">{brief.dateLabel}</span>
               {brief.current && (
-                <span className="rounded-full bg-primary px-2 py-0.5 text-tiny font-bold text-on-primary">
+                <span className="rounded-full bg-primary px-2 py-0.5 text-tiny font-semibold text-on-primary">
                   {labels.currentBadge[period]}
                 </span>
               )}

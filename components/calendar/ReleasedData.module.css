@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* Son Açıklanan Veriler (ReleasedData.tsx) ve kartın Claude notu
    (ReleaseNote.tsx). Derinlik ton: kart `--surface-sunken`, gölge yok.
    Çizim beklentiyi sıfır alan sapma çizgisi (25 Ekim); renk yalnız yön
@@ -24,7 +25,7 @@
 .card { display: flex; min-width: 0; flex-direction: column; gap: 10px; padding: 14px 16px 16px; border-radius: var(--radius-lg); background: var(--surface-sunken); }
 .cardHead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .when { font-size: 13px; font-weight: 600; line-height: 16px; color: var(--text-muted); white-space: nowrap; }
-.title { margin: -4px 0 0; font-size: 16px; line-height: 1.3; font-weight: 700; letter-spacing: -.01em; color: var(--text-strong); text-wrap: balance; }
+.title { margin: -4px 0 0; font-size: 16px; line-height: 1.3; font-weight: 600; letter-spacing: -.01em; color: var(--text-strong); text-wrap: balance; }
 
 /* ÜÇ DEĞER YAN YANA. Satır satırken (etiket · çubuk · değer) üç satır
    ve üç çubuktu; çubuklar artık çizginin içinde, değerler yan yana tek
@@ -39,7 +40,7 @@
 .figure { display: flex; flex: 1 1 auto; min-width: 0; max-width: 100%; flex-direction: column; gap: 2px; }
 .figureLabel { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; line-height: 16px; color: var(--text-muted); white-space: nowrap; }
 .figureValue { margin: 0; font-size: 15px; line-height: 20px; overflow-wrap: anywhere; color: var(--text-soft); }
-.figure[data-kind="actual"] .figureValue { font-size: 17px; font-weight: 700; color: var(--text-strong); }
+.figure[data-kind="actual"] .figureValue { font-size: 17px; font-weight: 600; color: var(--text-strong); }
 .figure[data-kind="actual"] .figureLabel { color: var(--text-body); }
 
 /* Lejant işaretleri — çizgidekilerle aynı biçim ve ton. Biçim değerin
@@ -92,15 +93,15 @@
 
 /* Künye: yön renkli, sözle ve glifle; ikincil (öncekine göre) sessiz. */
 .verdictLine { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0; }
-.verdict { display: inline-flex; align-items: baseline; gap: 5px; font-size: 15px; font-weight: 700; line-height: 18px; color: var(--text-body); }
+.verdict { display: inline-flex; align-items: baseline; gap: 5px; font-size: 15px; font-weight: 600; line-height: 18px; color: var(--text-body); }
 .verdict[data-dir="above"] { color: var(--up); }
 .verdict[data-dir="below"] { color: var(--down); }
-.glyph { font-size: max(.78em, 12px); }
+.glyph { font-size: max(.78em, 13px); }
 .verdictSecondary { font-size: 13px; font-weight: 600; line-height: 16px; color: var(--text-muted); }
 
 /* Düz sayı olmayan değerlerde (aralık) eski rozet. */
 .verdictPill {
-  align-self: flex-start; padding: 3px 9px; border-radius: 999px; font-size: 13px; font-weight: 700; line-height: 16px;
+  align-self: flex-start; padding: 3px 9px; border-radius: 999px; font-size: 13px; font-weight: 600; line-height: 16px;
   background: var(--surface); color: var(--text-body);
 }
 
@@ -112,7 +113,7 @@
 .note[data-failed] { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; border: 0; clip-path: inset(50%); }
 .noteSummary { margin: 0; font-size: var(--text-read); line-height: 1.55; color: var(--text-strong); text-wrap: pretty; }
 .noteContext { margin: 0; font-size: var(--text-read); line-height: 1.55; color: var(--text-body); text-wrap: pretty; }
-.noteLabel { display: block; margin-bottom: 2px; font-size: 13px; font-weight: 700; line-height: 16px; color: var(--brass-ink); }
+.noteLabel { display: block; margin-bottom: 2px; font-size: 13px; font-weight: 600; line-height: 16px; color: var(--brass-ink); }
 /* 10 KASIM 2026'DA KALKTI: not opaklık 0'dan 6 piksel kayarak, 550 ms'de
    ve iki kademede giriyordu (`rn-rise`). Metin soluklaşıp kayarak girmez
    (`.claude/rules/hareket.md`); not iskeletin yerine oturur (boyu ölçülü,

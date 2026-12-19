@@ -99,7 +99,7 @@ export function VerdictPill({
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full font-bold leading-none ring-1 ring-current/20 ring-inset",
+        "inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full font-semibold leading-none ring-1 ring-current/20 ring-inset",
         SIZE[size],
         verdictPillClass(verdict),
         className,

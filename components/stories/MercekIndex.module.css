@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* Mercek dizini (18 Ekim). Gerekçeler MercekIndex.tsx'te, ölçümler burada.
    Derinlik tonla: kart `--premium-surface`, kadro zemini `--surface-sunken`;
    gölge, cam, ışıma yok. Her geçiş `--ease-brand`. */
@@ -155,7 +156,7 @@
   font-size:clamp(28px,3vw,42px);
   line-height:1.1;
   letter-spacing:-.04em;
-  font-weight:700;
+  font-weight:600;
   color:var(--text-strong);
   text-wrap:balance;
 }
@@ -333,11 +334,11 @@
   display:flex; align-items:center; justify-content:center;
   width:32px; height:32px;
   background:var(--surface-elevated);
-  font-size:13px; font-weight:700; color:var(--text-muted);
+  font-size:13px; font-weight:600; color:var(--text-muted);
 }
 .reading { display:flex; min-width:0; flex-direction:column; align-items:flex-end; gap:3px; text-align:right; }
 .readingCaption { font-size:13px; line-height:1.35; font-weight:400; color:var(--text-muted); }
-.readingValue { font-size:19px; line-height:1.1; font-weight:700; letter-spacing:-.03em; }
+.readingValue { font-size:19px; line-height:1.1; font-weight:600; letter-spacing:-.03em; }
 
 /* İMZA ŞERİDİ (24 Ekim). Şerit yazının imza bloğunu taşıyınca tek çocuk,
    tam genişlik; yüksekliği minyatürün sabit kutusundan (StorySignature).
@@ -354,7 +355,7 @@
   min-width:32px; height:32px; padding:0 6px;
   border-radius:var(--radius-md);
   background:var(--surface-sunken);
-  font-size:13px; font-weight:700; color:var(--text-body);
+  font-size:13px; font-weight:600; color:var(--text-body);
 }
 .footCast { display:flex; min-width:0; align-items:center; gap:12px; }
 /* Birincil şirket: logo 32 + sembol 13/700 + rakam 15/700, iki satır
@@ -362,7 +363,7 @@
 .footReading { display:flex; min-width:0; flex-direction:column; gap:0; }
 .footSymbol { overflow:hidden; font-size:14px; line-height:16px; font-weight:700; color:var(--text-strong); text-overflow:ellipsis; white-space:nowrap; }
 .footClose { font-weight:400; color:var(--text-muted); }
-.footValue { font-size:15px; line-height:18px; font-weight:700; letter-spacing:-.02em; white-space:nowrap; }
+.footValue { font-size:15px; line-height:18px; font-weight:600; letter-spacing:-.02em; white-space:nowrap; }
 
 /* Şeridi olmayan kartta (şirketsiz yazı) eylem yine üçüncü izde. */
 .card > .cardBody { grid-row:1; }
@@ -370,7 +371,7 @@
 .card > .cardFoot { grid-row:3; align-self:end; }
 .cardBody { display:flex; flex:1; flex-direction:column; padding:22px 20px 0; }
 .cardMeta { display:flex; margin-top:10px; flex-wrap:wrap; align-items:baseline; gap:4px 8px; font-size:13px; color:var(--text-muted); }
-.cardTitle { font-size:21px; line-height:1.22; font-weight:700; letter-spacing:-.025em; color:var(--text-strong); text-wrap:balance; }
+.cardTitle { font-size:21px; line-height:1.22; font-weight:600; letter-spacing:-.025em; color:var(--text-strong); text-wrap:balance; }
 .cardDek { margin-top:10px; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; font-size:15px; line-height:1.62; color:var(--text-body); }
 .cardFoot {
   display:flex; align-items:center; justify-content:space-between; gap:12px;

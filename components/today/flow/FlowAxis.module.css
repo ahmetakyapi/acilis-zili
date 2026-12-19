@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* GÜNÜN EKSENİ — gerekçe `FlowAxis.tsx` başında (14 Kasım 2026).
 
    TEK DOM, İKİ DÜZEN. Taban kurallar DAR düzeni çizer (telefon, tablet:
@@ -113,7 +114,7 @@
 .marker[data-logo][data-cap="sm"] { --m:28px; }
 .marker[data-logo][data-cap="lg"] { --m:36px; }
 .markerLogo { width:var(--m); height:var(--m); border-radius:9px; }
-.marker > small { position:absolute; top:-7px; right:-10px; min-width:18px; padding:0 4px; border-radius:999px; background:var(--text-strong); color:var(--premium-surface); font-size:13px; font-weight:700; line-height:16px; text-align:center; }
+.marker > small { position:absolute; top:-7px; right:-10px; min-width:18px; padding:0 4px; border-radius:999px; background:var(--text-strong); color:var(--premium-surface); font-size:13px; font-weight:600; line-height:16px; text-align:center; }
 .badge { position:absolute; right:-5px; bottom:-5px; display:grid; place-items:center; width:15px; height:15px; border:2px solid var(--premium-surface); border-radius:50%; background:var(--flat); color:var(--on-primary); }
 .badge[data-dir="above"] { background:var(--up); }
 .badge[data-dir="below"] { background:var(--down); }
@@ -122,7 +123,7 @@
 .item[data-past]:not([data-lead]) .marker:not([data-logo]):not([data-imp="high"]) { color:var(--text-muted); }
 
 .when { grid-column:2; grid-row:1; display:flex; align-items:baseline; gap:4px; padding-left:4px; color:var(--text-strong); white-space:nowrap; }
-.when > b { font-size:15px; font-weight:700; line-height:18px; letter-spacing:-.02em; }
+.when > b { font-size:15px; font-weight:600; line-height:18px; letter-spacing:-.02em; }
 .when > small { color:var(--text-muted); font-size:13px; font-weight:500; }
 .when > .noTime { font-size:13px; font-weight:600; letter-spacing:0; color:var(--text-body); }
 .figure { display:none; }
@@ -151,7 +152,7 @@
 .value { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 6px; min-width:0; }
 .value > b { white-space:nowrap; }
 .value > small { color:var(--text-muted); font-size:13px; }
-.value > b { color:var(--text-strong); font-size:16px; font-weight:700; line-height:22px; letter-spacing:-.03em; }
+.value > b { color:var(--text-strong); font-size:16px; font-weight:600; line-height:22px; letter-spacing:-.03em; }
 .value[data-pending] > b { color:var(--text-soft); font-size:15px; font-weight:600; }
 /* SAPMA HAPI: renk yalnız yön, hep okla ve sözle birlikte (yüksek çıkmanın
    iyi mi kötü mü olduğu veriye göre değişir; renk yargı değil yön söyler). */
@@ -185,8 +186,8 @@
 .bellText > b { color:var(--text-body); font-weight:600; }
 .bellText > span { color:var(--text-body); font-weight:600; }
 .bellRow > .bellText::before { content:""; position:absolute; left:calc(var(--rail) / 2 - 8px); top:15px; width:16px; height:2px; border-radius:1px; background:var(--text-strong); }
-.nowText { flex:1; align-items:center; padding-right:10px; color:var(--primary-ink); font-weight:700; }
-.nowText > b { font-weight:700; }
+.nowText { flex:1; align-items:center; padding-right:10px; color:var(--primary-ink); font-weight:600; }
+.nowText > b { font-weight:600; }
 .nowText::before { content:""; position:absolute; left:calc(var(--rail) / 2 - 5px); top:11px; z-index:1; width:10px; height:10px; border-radius:50%; background:var(--primary); outline:4px solid var(--primary-wash); }
 .nowText::after { content:""; flex:1; height:1px; background:var(--primary-faint); }
 .events > .nowRow::before { background:var(--line-strong); }
@@ -236,7 +237,7 @@
   /* 1 Aralık 2026: "şimdi" çizgisi 1 → 2 piksel, opaklık .55 → .8 ve oluğun
      içine kadar iner; nokta 10 → 14 (dış halka panel zemini). */
   .now::before { content:""; position:absolute; left:var(--now); top:22px; width:2px; height:calc(var(--track-y) - 22px + var(--tk) / 2); margin-left:-1px; border-radius:1px; background:var(--primary); opacity:.8; }
-  .now > b { display:block; position:absolute; left:clamp(42px, var(--now), calc(100% - 42px)); top:0; padding:0 8px; border-radius:999px; background:var(--primary); color:var(--on-primary); font-size:13px; font-weight:700; line-height:22px; white-space:nowrap; translate:-50% 0; }
+  .now > b { display:block; position:absolute; left:clamp(42px, var(--now), calc(100% - 42px)); top:0; padding:0 8px; border-radius:999px; background:var(--primary); color:var(--on-primary); font-size:13px; font-weight:600; line-height:22px; white-space:nowrap; translate:-50% 0; }
   .now > i { top:calc(var(--track-y) + var(--tk) / 2); width:16px; height:16px; box-shadow:0 0 0 3px var(--premium-surface); }
   .scale { inset:calc(var(--track-y) + var(--tk) + 16px) 0 auto; height:18px; font-size:14px; line-height:18px; }
   .bandName { color:var(--text-body); font-weight:600; }
@@ -273,7 +274,7 @@
   .when { grid-column:2; grid-row:1; padding-left:0; min-width:0; }
   .when > b { font-size:16px; line-height:20px; }
   /* Sonuç bayrağın saat satırında: değer, yönü renginde. */
-  .figure { display:block; min-width:0; margin-left:6px; overflow:hidden; color:var(--text-body); font-size:13px; font-weight:700; text-overflow:ellipsis; }
+  .figure { display:block; min-width:0; margin-left:6px; overflow:hidden; color:var(--text-body); font-size:13px; font-weight:500; text-overflow:ellipsis; }
   .figure[data-dir="above"] { color:var(--up); }
   .figure[data-dir="below"] { color:var(--down); }
   .title { grid-column:2; grid-row:2; margin-top:0; padding-left:0; overflow:hidden; font-size:15px; line-height:20px; text-overflow:ellipsis; white-space:nowrap; }
@@ -338,7 +339,7 @@
   .detail[data-dir="due"] { border-top-color:var(--primary); }
   .item[data-open] { background:none; }
   .detailHead { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 20px; margin-bottom:8px; }
-  .detailHead > strong { display:block; color:var(--text-strong); font-size:20px; font-weight:700; line-height:26px; letter-spacing:-.02em; }
+  .detailHead > strong { display:block; color:var(--text-strong); font-size:20px; font-weight:600; line-height:26px; letter-spacing:-.02em; }
   .detailHead > p { margin:0; }
   .detailHead > p > span:first-child { display:inline; }
 }

@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* Künye şeridinin kısa yolları — gerekçe ClaudeEntryChip.tsx.
    İKİNCİL GÖRÜNÜM: dolgu mavi değil, zeminden bir ton aşağı (`surface-sunken`)
    ve ince çizgi; ekranın birincil eylemi mavi düğme olarak tam kartta kalıyor.
@@ -36,7 +37,7 @@
 .horizon { color: var(--text-muted); }
 @media (max-width: 479px) { .horizon, .horizonDot { display: none; } }
 .dot { color: var(--text-muted); }
-.verdict { color: var(--text-strong); font-weight: 700; letter-spacing: .01em; }
+.verdict { color: var(--text-strong); font-weight: 600; letter-spacing: .01em; }
 .chip[data-verdict="buy"] .verdict { color: var(--up); }
 .chip[data-verdict="sell"] .verdict { color: var(--down); }
 /* TUT pirinç (site geneli görüş üçlüsü, `verdictTextClass`); metin tonu `-ink`. */

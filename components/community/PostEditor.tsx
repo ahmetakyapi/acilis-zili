@@ -42,8 +42,10 @@ import styles from "./PostEditor.module.css";
 type Labels = Dictionary["community"]["editor"];
 type TemplateLabels = Dictionary["community"]["templates"];
 
+/* Telefonda alan 16 piksel ve 44 yüksek (19 Aralık 2026, mobil tur 2): 14
+   piksellik alanda iOS odakta sayfayı yakınlaştırıyordu; masaüstünde 14/40. */
 const FIELD =
-  "w-full rounded-(--radius-md) border border-line bg-page px-3 py-2 text-sm leading-relaxed text-strong transition-colors focus:border-line-focus aria-invalid:border-down";
+  "min-h-11 w-full rounded-(--radius-md) border border-line bg-page px-3 py-2 text-[16px] leading-relaxed sm:min-h-0 sm:text-sm text-strong transition-colors focus:border-line-focus aria-invalid:border-down";
 
 const IDLE: PostActionState = { status: "idle", at: 0 };
 /** Kayıt şemasının alt sınırları (lib/user-posts.ts: başlık 10, giriş 20,
@@ -266,7 +268,7 @@ export function PostEditor({
                 <span
                   aria-hidden
                   className={cn(
-                    "numeral grid size-5 shrink-0 place-items-center rounded-full text-micro font-bold",
+                    "numeral grid size-5 shrink-0 place-items-center rounded-full text-nano font-semibold",
                     done ? "bg-up/15 text-up" : active ? "bg-surface-sunken text-strong" : "bg-surface-sunken text-muted",
                   )}
                 >
@@ -367,7 +369,7 @@ export function PostEditor({
                 required
                 aria-invalid={fieldError("title")}
                 placeholder={labels.titlePlaceholder}
-                className={cn(FIELD, "text-base font-semibold")}
+                className={cn(FIELD, "font-semibold sm:text-base")}
               />
             </label>
 
@@ -445,7 +447,7 @@ export function PostEditor({
                 spellCheck={false}
                 aria-invalid={fieldError("body")}
                 placeholder={labels.bodyPlaceholder}
-                className={cn(FIELD, "min-h-[420px] font-mono text-[14px] leading-relaxed")}
+                className={cn(FIELD, "min-h-[420px] font-mono text-[16px] leading-relaxed sm:text-[14px]")}
               />
               <span id="topluluk-govde-ipucu" className="flex flex-col gap-0.5 text-tiny leading-relaxed text-muted">
                 <span className="font-mono">{labels.markdownHint}</span>

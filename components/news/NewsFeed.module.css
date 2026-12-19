@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* HABERLER — görsel katman (25 Ekim). Gerekçe NewsFeedParts.tsx.
    Derinlik tonla (surface-sunken kart, panelin içinde); cam, gölge, ışıma
    yok. Renk: yüzde yönü (up/down), etkileşimde mavi ton; sayım çubuğu
@@ -46,9 +47,12 @@
 .companyHead { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .companyId { display: grid; min-width: 0; }
 .companySymbol { font-size: 14px; font-weight: 700; color: var(--text-strong); }
-.companyName { font-size: 13px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Ad iki satıra sarar, kesilmez (19 Aralık 2026, mobil tur 2): 390'da
+   "NVIDIA Corp…", "Stanley Black…" kırpılıyordu. Kartlar ızgara satırında
+   eşit boyda kalır (`height: 100%`, ayak `margin-top: auto`). */
+.companyName { font-size: 13px; line-height: 1.3; color: var(--text-muted); overflow-wrap: break-word; text-wrap: balance; }
 .companyFoot { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin-top: auto; }
-.companyCount { font-size: 15px; font-weight: 700; color: var(--text-strong); white-space: nowrap; }
+.companyCount { font-size: 15px; font-weight: 600; color: var(--text-strong); white-space: nowrap; }
 /* Sayım kulvarı — 5 px şerit (site geneli kulvar ölçüsü). */
 .countLane { display: block; height: var(--lane-h, 5px); border-radius: 999px; background: var(--line-soft); overflow: hidden; }
 .countBar {
@@ -68,8 +72,8 @@
 }
 
 /* Yön rozeti — ok + işaretsiz yüzde. */
-.figure { display: inline-flex; align-items: baseline; gap: 3px; font-size: 13px; font-weight: 700; white-space: nowrap; }
-.arrow { font-size: max(.78em, 12px); line-height: 1; }
+.figure { display: inline-flex; align-items: baseline; gap: 3px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.arrow { font-size: max(.78em, 13px); line-height: 1; }
 
 /* ---- Zaman çizgisi: saat durakları ---- */
 .timeline { display: flex; flex-direction: column; min-width: 0; }
@@ -83,7 +87,7 @@
   display: flex; align-items: baseline; gap: 10px; padding: 18px 2px 4px;
   border-bottom: 1px solid var(--line);
 }
-.hourClock { font-size: var(--text-title, 20px); line-height: 1.1; font-weight: 700; letter-spacing: -.02em; color: var(--text-strong); }
+.hourClock { font-size: var(--text-title, 20px); line-height: 1.1; font-weight: 600; letter-spacing: -.02em; color: var(--text-strong); }
 .hourClock[data-range] { font-size: var(--text-lead); }
 .hourTo { color: var(--text-muted); font-weight: 600; }
 .hourDay { font-size: var(--text-small); font-weight: 600; color: var(--text-body); }
@@ -144,7 +148,7 @@
   border-radius:var(--radius-sm);
   font-size:var(--text-nano); font-weight:600; color:var(--text-body);
 }
-.stopDay { margin-right:6px; color:var(--text-muted); }
+.stopDay { margin-right:6px; color:var(--text-muted); font-weight:600; }
 .stop > span:last-child { width:44px; justify-self:end; --lane-h:3px; --bar-h:5px; }
 .stop:focus-visible { outline:2px solid var(--line-focus); outline-offset:-2px; }
 .stop:is(:hover,:focus-visible) { --bar-tone:var(--primary); color:var(--primary-ink); }

@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* ==========================================================================
    Sözlük — dizin ve terim sayfası
 
@@ -272,7 +273,7 @@
 /* Ad ve kısaltma: kısaltma sarılırsa adın altına iner. */
 .cardName { display:flex; min-width:0; flex-wrap:wrap; align-items:center; gap:4px 8px; font-size:16px; line-height:1.28; font-weight:600; letter-spacing:-.02em; color:var(--text-strong); overflow-wrap:anywhere; transition:color 180ms var(--ease-brand); }
 .cardName > span:first-child { text-wrap:balance; }
-.cardAbbr { flex-shrink:0; padding:1px 7px; border-radius:6px; background:var(--primary-tint); box-shadow:inset 0 0 0 1px var(--line-soft); font-size:13px; line-height:1.55; font-weight:700; letter-spacing:.02em; color:var(--primary-ink); }
+.cardAbbr { flex-shrink:0; padding:1px 7px; border-radius:6px; background:var(--primary-tint); box-shadow:inset 0 0 0 1px var(--line-soft); font-size:13px; line-height:1.55; font-weight:600; letter-spacing:.02em; color:var(--primary-ink); }
 /* Tavan DÖRT satır; kırpılan kart tam cümlesini `title`da taşıyor
    (GlossaryBrowser, ölçerek). Üç satırda 1440'ta 43, 1280'de 64 kart
    "…" ile bitiyordu (ölçüldü); kartın tamamı zaten pencereyi açıyor ama
@@ -478,13 +479,13 @@
 .peek { display:grid; gap:16px; padding-bottom:20px; }
 .peekHead { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:14px; }
 .peekTitle { display:grid; min-width:0; gap:6px; }
-.peekTitle h2 { font-size:clamp(26px,6vw,32px); font-weight:700; line-height:1.08; letter-spacing:-.03em; overflow-wrap:anywhere; }
+.peekTitle h2 { font-size:clamp(26px,6vw,32px); font-weight:600; line-height:1.08; letter-spacing:-.03em; overflow-wrap:anywhere; }
 .peekEyebrow { display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:600; color:var(--primary-ink); }
 .peekMark { display:grid; width:84px; height:84px; place-items:center; padding:10px; border-radius:18px; background:var(--primary-tint); box-shadow:inset 0 0 0 1px var(--line-soft); }
 .peekMark .mark { width:100%; }
 .peekLede { font-size:18px; font-weight:400; line-height:1.5; letter-spacing:-.012em; color:var(--text-strong); text-wrap:pretty; }
 .peekRest { font-size:15px; }
-.peekLabel { margin-bottom:6px; font-size:13px; font-weight:700; letter-spacing:.01em; color:var(--primary-ink); }
+.peekLabel { margin-bottom:6px; font-size:13px; font-weight:600; letter-spacing:.01em; color:var(--primary-ink); }
 .peekRelated ul { display:flex; flex-wrap:wrap; gap:8px; }
 .peekChip { display:inline-flex; min-height:40px; align-items:center; gap:8px; padding:0 14px; border:1px solid var(--line); border-radius:999px; background:var(--premium-surface); font-size:13.5px; font-weight:600; color:var(--text-strong); transition:border-color 250ms var(--ease-brand), background-color 180ms var(--ease-brand), scale 200ms var(--ease-brand); }
 .peekChip:active { scale:.97; }
@@ -542,14 +543,14 @@
 .cardFormula { display:flex; min-width:0; align-items:center; padding:9px 12px; border-radius:12px; background:var(--primary-tint); box-shadow:inset 0 0 0 1px var(--primary-wash); transition:background-color 180ms var(--ease-brand); }
 @media(hover:hover) and (pointer:fine) { .card:hover .cardFormula { background:var(--premium-surface); } }
 .formula { display:inline-flex; min-width:0; max-width:100%; align-items:center; gap:10px; color:var(--text-strong); }
-.formula[data-size="card"] { font-size:12.5px; line-height:1.3; font-weight:600; }
-.formulaLhs { display:inline-flex; flex-shrink:0; align-items:center; gap:8px; font-weight:700; letter-spacing:.01em; }
+.formula[data-size="card"] { font-size:13px; line-height:1.3; font-weight:600; }
+.formulaLhs { display:inline-flex; flex-shrink:0; align-items:center; gap:8px; font-weight:600; letter-spacing:.01em; }
 .formulaEq { font-weight:400; color:var(--text-muted); }
 .fraction { display:inline-grid; min-width:0; justify-items:center; gap:3px; text-align:center; }
 .fractionTerm { min-width:0; overflow-wrap:anywhere; text-wrap:balance; }
 .fractionBar { display:block; width:100%; height:1.5px; border-radius:1px; background:var(--text-strong); }
 .formulaInline { display:inline-flex; min-width:0; flex-wrap:wrap; align-items:center; gap:4px 8px; }
-.formulaOp { display:inline-grid; flex-shrink:0; place-items:center; width:20px; height:20px; border-radius:999px; background:var(--premium-surface); box-shadow:inset 0 0 0 1px var(--line); font-weight:700; color:var(--text-body); }
+.formulaOp { display:inline-grid; flex-shrink:0; place-items:center; width:20px; height:20px; border-radius:999px; background:var(--premium-surface); box-shadow:inset 0 0 0 1px var(--line); font-weight:600; color:var(--text-body); }
 .formulaPercent { flex-shrink:0; padding:1px 6px; border-radius:6px; box-shadow:inset 0 0 0 1px var(--line); font-size:13px; font-weight:600; white-space:nowrap; color:var(--text-muted); }
 /* Levha: kısaltma üstte iri, eşitlik altında. Kap genişliğine göre punto. */
 .formula[data-size="plate"] { flex-direction:column; gap:12px; font-size:clamp(15px,1.5vw,18px); line-height:1.3; font-weight:600; text-align:center; letter-spacing:-.01em; }

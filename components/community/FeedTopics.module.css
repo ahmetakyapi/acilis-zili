@@ -1,7 +1,8 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* Sembol başına yazı sayısı, tüm akışa göre. Aynı yazının birden
    fazla hissesi olabilir. Seçenekler bu yüzden bağımsız çubuklardır. */
 .topics { display:flex; flex-direction:column; gap:7px; margin-bottom:2px; }
-.label { font-size:var(--text-tiny); font-weight:600; color:var(--text-muted); }
+.label { font-size:var(--text-tiny); font-weight:500; color:var(--text-muted); }
 .list {
   display:grid; gap:6px;
   grid-template-columns:repeat(auto-fit,minmax(min(100%,126px),1fr));
@@ -15,7 +16,7 @@
 .item[aria-current] { background:var(--primary-wash); color:var(--primary-ink); border-color:var(--primary-faint); --bar-tone:var(--primary); }
 .title { display:flex; align-items:center; min-height:24px; gap:5px; font-size:var(--text-small); font-weight:600; line-height:1.2; }
 .title strong { min-width:0; font-weight:600; overflow-wrap:anywhere; }
-.title > b { margin-left:auto; font-weight:700; }
+.title > b { margin-left:auto; font-weight:600; }
 @media (prefers-reduced-motion:no-preference) {
   .item { transition:border-color var(--mark) var(--ease-brand),color var(--mark) var(--ease-brand); }
 }

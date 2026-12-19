@@ -322,7 +322,7 @@ export default async function AboutPage() {
           </div>
         </div>
         <div className={cn(BODY, "border-t border-line-soft pt-5")}>
-          <h3 className="flex items-center gap-2 text-read font-bold text-strong">
+          <h3 className="flex items-center gap-2 text-read font-semibold text-strong">
             <ShieldCheck aria-hidden size={20} weight="duotone" className="text-primary" />
             {a.privacyTitle}
           </h3>
@@ -413,7 +413,7 @@ export default async function AboutPage() {
             ve panelin sağ 460 pikseli 330 piksel boyunca boştu (1440). */}
         <div className={cn(BODY, styles.split, "border-t border-line-soft pt-5")}>
           <div className="flex min-w-0 flex-col gap-4">
-            <h3 className="text-read font-bold text-strong">{a.stampTitle}</h3>
+            <h3 className="text-read font-semibold text-strong">{a.stampTitle}</h3>
             {a.stampBody.map((paragraph) => (
               <p key={paragraph} className={PROSE}>
                 {paragraph}
@@ -421,7 +421,7 @@ export default async function AboutPage() {
             ))}
           </div>
           <div className="flex min-w-0 flex-col gap-4">
-            <h3 className="text-read font-bold text-strong">{a.timeTitle}</h3>
+            <h3 className="text-read font-semibold text-strong">{a.timeTitle}</h3>
             <p className={PROSE}>{a.timeBody}</p>
           </div>
         </div>
@@ -465,7 +465,7 @@ export default async function AboutPage() {
           </ol>
         </FlowReveal>
         <div className={cn(BODY, "border-t border-line-soft pt-5")}>
-          <h3 className="text-read font-bold text-strong">{a.rhythmTitle}</h3>
+          <h3 className="text-read font-semibold text-strong">{a.rhythmTitle}</h3>
           <dl className={styles.rhythm} data-motion-stagger>
             {a.rhythm.map((item) => (
               <div key={item.what}>
@@ -488,7 +488,7 @@ export default async function AboutPage() {
           <div className="grid gap-6 lg:grid-cols-2">
             {embeds.map((embed) => (
               <div key={embed.id} className="flex min-w-0 flex-col gap-3">
-                <h3 className="text-read font-bold text-strong">{embed.name}</h3>
+                <h3 className="text-read font-semibold text-strong">{embed.name}</h3>
                 {/* Sahne kolonu doldurur (10 Kasım 2026): kısa parçanın altında
                     1440'ta 284 piksel boş kalıyor, iki kod satırı ayrı hatta
                     duruyordu. Parça sahnenin ortasında, kodlar aynı hatta. */}

@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* TEMEL GÖSTERGELER, İKİ KADEME (29 Kasım 2026, Görsel Tur 7) — gerekçe
    MetricsCard.tsx → "İKİ KADEME". Ayrı dosya: stock.module.css'in
    `.metricsList` katmanları (eski ızgaranın hücre kuralları) bu yapıya
@@ -17,7 +18,7 @@
 .hero { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); grid-template-rows:auto auto; column-gap:16px; align-items:end; min-width:0; padding:12px 0; }
 .hero + .hero { border-top:1px solid var(--line-soft); }
 .heroLabel { grid-column:1; color:var(--text-body); font-size:13px; font-weight:600; line-height:1.4; }
-.heroValue { grid-column:1; color:var(--text-strong); font-size:28px; font-weight:700; line-height:1.1; letter-spacing:-.03em; white-space:nowrap; }
+.heroValue { grid-column:1; color:var(--text-strong); font-size:28px; font-weight:600; line-height:1.1; letter-spacing:-.03em; white-space:nowrap; }
 .heroNote { color:var(--text-muted); font-size:13px; line-height:1.35; }
 .hero > :last-child:not(.heroValue) { grid-column:2; grid-row:1 / span 2; align-self:end; }
 /* Geniş kapta (≥ 520) üçü yan yana sütun: ad, değer, şerit, künye alt

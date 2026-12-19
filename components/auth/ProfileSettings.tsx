@@ -8,8 +8,10 @@ import { Button } from "@/components/ui/primitives";
 import { BIO_MAX, type ProfileSettings as Settings } from "@/lib/profiles";
 import type { Dictionary } from "@/lib/i18n";
 
+/* Telefonda alan 16 piksel ve 44 yüksek (19 Aralık 2026, mobil tur 2): 14
+   piksellik alanda iOS odakta sayfayı yakınlaştırıyordu; masaüstünde 14/40. */
 const FIELD =
-  "rounded-(--radius-md) border border-line bg-page px-3 py-2 text-sm leading-relaxed text-strong outline-none focus:border-line-focus";
+  "rounded-(--radius-md) border border-line bg-page px-3 py-2 text-[16px] leading-relaxed sm:text-sm text-strong outline-none focus:border-line-focus";
 
 /**
  * Ayarlar → Herkese Açık Profil. Form DENETİMLİ: React 19 form eylemi hata
@@ -59,7 +61,7 @@ export function ProfileSettings({
         name={name}
         checked={checked}
         onChange={(event) => onChange(event.target.checked)}
-        className="mt-0.5 size-4 shrink-0 accent-primary"
+        className="mt-0.5 size-5 shrink-0 accent-primary sm:size-4"
       />
       <span className="flex flex-col gap-0.5">
         <span className="text-sm font-semibold text-strong">{label}</span>
@@ -137,7 +139,7 @@ export function ProfileSettings({
           onClick={(event) => {
             if (pending) event.preventDefault();
           }}
-          className="aria-disabled:opacity-45"
+          className="aria-disabled:opacity-45 max-sm:h-11 max-sm:px-5 max-sm:text-sm"
         >
           {pending ? labels.saving : labels.submit}
         </Button>

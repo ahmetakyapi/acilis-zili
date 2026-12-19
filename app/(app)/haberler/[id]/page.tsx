@@ -206,7 +206,7 @@ export default async function NewsDetailPage(
             (gerekçe liste sayfasında). */}
         <h1
           lang={locale === "tr" && !useTr ? "en" : undefined}
-          className="mt-2 text-heading font-bold leading-snug tracking-[-0.03em] text-strong sm:text-subdisplay"
+          className="mt-2 text-heading font-semibold leading-snug tracking-[-0.03em] text-strong sm:text-subdisplay"
         >
           {headline}
         </h1>

@@ -86,9 +86,10 @@ function renderInline(text: string, keyPrefix: string, refs?: readonly LedgerRef
          kalın bir giriş ibaresiyle açılıyor ve bu ibare işlevi gereği bir
          alt başlık. Ama paragrafın İÇİNDE, aynı satırda devam ediyor:
          puntosu büyütülseydi ilk satırın taban çizgisi bozulur, metin
-         basamaklı görünürdü. Ayrım bu yüzden 700 ağırlıkla kuruluyor;
+         basamaklı görünürdü. Ayrım bu yüzden ağırlıkla kuruluyor (600, gövde
+         400; 19 Aralık 2026'ya dek 700 — arayuz.md ağırlık kuralı);
          gövde de bir basamak büyüdüğü için ibare zaten daha iri. */
-      <strong key={`${keyPrefix}-${i}`} className="font-bold text-strong">
+      <strong key={`${keyPrefix}-${i}`} className="font-semibold text-strong">
         {linkRefs(part.slice(2, -2), `${keyPrefix}-${i}`, refs)}
       </strong>
     ) : (
@@ -226,7 +227,7 @@ function BriefLines({
               className={cn(
                 size === "page" && "scroll-mt-24",
                 phoneClass(index),
-                "display-ink display-ink-tight w-fit font-bold tracking-[-0.02em] text-strong",
+                "display-ink display-ink-tight w-fit font-semibold tracking-[-0.02em] text-strong",
                 // İlk başlık üstten boşluk almaz; sonrakiler bölümleri ayırır.
                 index > 0 && (size === "page" ? "mt-3" : "mt-1.5"),
                 /* Kartta gövde 14, başlık 16. Sayfada gövde 18 punto ve
@@ -243,7 +244,7 @@ function BriefLines({
         if (trimmed.startsWith("- ")) {
           return (
             <p key={index} className={cn(phoneClass(index), "flex gap-2.5 text-body", text)}>
-              <span className="numeral shrink-0 font-bold text-primary">
+              <span className="numeral shrink-0 font-semibold text-primary">
                 {String(bulletNumberOf.get(index) ?? startNumber).padStart(2, "0")}
               </span>
               <span>{renderInline(trimmed.slice(2), String(index), refs)}</span>

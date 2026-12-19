@@ -74,7 +74,7 @@ function PortfolioInvite({ t }: { t: Dictionary }) {
   return (
     <Panel className={styles.panel}>
       <div className={styles.head}>
-        <h2 className="display-ink display-ink-tight w-fit text-lead font-bold tracking-[-0.015em]">{L.portfolioSummary}</h2>
+        <h2 className="display-ink display-ink-tight w-fit text-lead font-semibold tracking-[-0.015em]">{L.portfolioSummary}</h2>
       </div>
       <div className={styles.invite}>
         {/* Boş hâlin çizimi: dağılım şeridinin kulvarı, dolacak yer. */}
@@ -163,7 +163,7 @@ function PortfolioSummary({
           ikon (görünür 36, hedef 44): dar rayda etiketli düğme başlığı iki
           satıra bölüyordu. */}
       <div className={styles.head}>
-        <h2 className="display-ink display-ink-tight w-fit text-lead font-bold tracking-[-0.015em]">{L.portfolioSummary}</h2>
+        <h2 className="display-ink display-ink-tight w-fit text-lead font-semibold tracking-[-0.015em]">{L.portfolioSummary}</h2>
         <div className={styles.headActions}>
           <PrivacyToggle
             initial={privacy}

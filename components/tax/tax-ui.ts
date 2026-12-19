@@ -6,7 +6,7 @@
  * aktarılan bir değer sunucu bileşenine dize olarak değil istemci
  * referansı olarak gelir (CLAUDE.md "İstemci ile sunucu sınırı").
  */
-export const PANEL_TITLE = "display-ink display-ink-tight w-fit text-heading font-bold tracking-[-0.02em]";
+export const PANEL_TITLE = "display-ink display-ink-tight w-fit text-heading font-semibold tracking-[-0.02em]";
 
 /**
  * Hesaplayıcının satır biçimi. Burada, çünkü iki istemci modülü paylaşıyor:

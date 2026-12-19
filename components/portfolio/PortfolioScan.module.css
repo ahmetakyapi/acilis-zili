@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* Günlük portföy taraması (10 Kasım). Derinlik tonla (`surface-sunken`
    karolar), gölge yok; renk yalnız yönde (up/down) ve teknik görüşte.
    Ölçüler ortak kural setinden (`.claude/rules/arayuz.md` → "Ortak
@@ -16,25 +17,25 @@
 /* ---- Baş: başlık + özet solda, portföyün nabzı sağda ---- */
 .lead { display:grid; gap:14px; container-type:inline-size; }
 @container (min-width:620px) { .lead { grid-template-columns:minmax(0,1fr) auto; column-gap:28px; align-items:start; } }
-.headline { color:var(--text-strong); font-size:clamp(19px, 2vw, 23px); font-weight:700; letter-spacing:-.025em; line-height:1.22; text-wrap:balance; }
+.headline { color:var(--text-strong); font-size:clamp(19px, 2vw, 23px); font-weight:600; letter-spacing:-.025em; line-height:1.22; text-wrap:balance; }
 .summary { margin-top:8px; max-width:68ch; color:var(--text-body); font-size:var(--text-read); line-height:1.65; }
 .pulse { display:flex; flex-wrap:wrap; gap:10px; }
 .pulse > div { display:flex; flex-direction:column; gap:6px; min-width:132px; padding:11px 12px; border-radius:12px; background:var(--surface-sunken); }
-.pulse dt { color:var(--text-muted); font-size:var(--text-nano); font-weight:600; }
+.pulse dt { color:var(--text-muted); font-size:var(--text-nano); font-weight:500; }
 
 /* ---- Tema karoları ---- */
 .themes { display:grid; gap:10px; }
 @media (min-width:640px) { .themes { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 .theme { display:flex; flex-direction:column; gap:6px; padding:14px; border-radius:12px; background:var(--surface-sunken); }
-.themeKind { display:inline-flex; align-items:center; gap:6px; color:var(--primary-ink); font-size:var(--text-nano); font-weight:700; }
+.themeKind { display:inline-flex; align-items:center; gap:6px; color:var(--primary-ink); font-size:var(--text-nano); font-weight:600; }
 .theme[data-kind="risk"] .themeKind { color:var(--down); }
-.themeTitle { color:var(--text-strong); font-size:15px; font-weight:700; line-height:1.3; }
+.themeTitle { color:var(--text-strong); font-size:15px; font-weight:600; line-height:1.3; }
 .themeDetail { color:var(--text-body); font-size:var(--text-small); line-height:1.6; }
 
 /* ---- Pozisyonlar ---- */
-.sectionTitle, .planHead h3 { color:var(--text-strong); font-size:15px; font-weight:700; }
+.sectionTitle, .planHead h3 { color:var(--text-strong); font-size:15px; font-weight:600; }
 .planHead { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; }
-.planBadge { display:inline-flex; align-items:center; height:20px; padding:0 8px; border-radius:999px; background:var(--primary-tint); color:var(--primary-ink); font-size:var(--text-nano); font-weight:700; }
+.planBadge { display:inline-flex; align-items:center; height:20px; padding:0 8px; border-radius:999px; background:var(--primary-tint); color:var(--primary-ink); font-size:var(--text-nano); font-weight:600; }
 /* Sütun başlığı yalnız geniş kapta (satır içi etiketler orada gizli). */
 .colHead { display:none; }
 .positions { display:flex; flex-direction:column; gap:8px; margin-top:10px; container-type:inline-size; }
@@ -52,14 +53,14 @@
 .name { overflow:hidden; color:var(--text-muted); font-size:var(--text-tiny); white-space:nowrap; text-overflow:ellipsis; }
 .five { grid-area:five; display:flex; min-width:0; align-items:center; gap:10px; }
 .fiveLane { position:relative; display:block; flex:1 1 auto; min-width:0; }
-.fiveValue { flex:none; min-width:52px; font-size:var(--text-small); font-weight:700; text-align:right; white-space:nowrap; }
+.fiveValue { flex:none; min-width:52px; font-size:var(--text-small); font-weight:600; text-align:right; white-space:nowrap; }
 .fiveZero { position:absolute; top:-3px; bottom:-3px; left:50%; width:1px; background:var(--line-strong); }
 .metric { display:flex; flex-direction:column; align-items:flex-start; gap:1px; font-size:var(--text-small); white-space:nowrap; }
 .metricDay { grid-area:day; }
 .metricMonth { grid-area:month; }
 .metricCost { grid-area:cost; }
-.metricLabel { color:var(--text-muted); font-size:var(--text-nano); font-weight:600; }
-.metric b { font-weight:700; }
+.metricLabel { color:var(--text-muted); font-size:var(--text-nano); font-weight:500; }
+.metric b { font-weight:600; }
 
 /* Geniş kap (≥ 700): tek satır, sütun başlığı bir kez. */
 @container (min-width:700px) {
@@ -70,7 +71,7 @@
 @media (min-width:900px) {
   .colHead {
     display:grid; grid-template-columns:minmax(0,1.2fr) minmax(170px,1.1fr) repeat(3, 84px); column-gap:14px;
-    margin-top:10px; padding:0 14px; color:var(--text-muted); font-size:var(--text-nano); font-weight:600; text-align:right;
+    margin-top:10px; padding:0 14px; color:var(--text-muted); font-size:var(--text-nano); font-weight:500; text-align:right;
   }
   .colHead > span:nth-child(2) { text-align:center; }
 }
@@ -88,8 +89,8 @@
 /* Kişisel plan: tonlu iç yüzey, sol kenarda mavi şerit (yalnız sahibin). */
 .plan { display:flex; flex-direction:column; gap:8px; padding:11px 12px; border-left:3px solid var(--primary); border-radius:8px; background:var(--surface-solid); }
 .planRow { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
-.level { display:inline-flex; gap:5px; height:22px; align-items:center; padding:0 8px; border-radius:999px; background:var(--surface-sunken); color:var(--text-muted); font-size:var(--text-nano); font-weight:600; }
-.level b { color:var(--text-strong); font-size:var(--text-tiny); font-weight:700; }
+.level { display:inline-flex; gap:5px; height:22px; align-items:center; padding:0 8px; border-radius:999px; background:var(--surface-sunken); color:var(--text-muted); font-size:var(--text-nano); font-weight:500; }
+.level b { color:var(--text-strong); font-size:var(--text-tiny); font-weight:600; }
 .level[data-kind="tp"] b { color:var(--up); }
 .level[data-kind="sl"] b { color:var(--down); }
 .planText { color:var(--text-strong); font-size:var(--text-small); line-height:1.6; }

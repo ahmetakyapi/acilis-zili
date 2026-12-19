@@ -133,7 +133,7 @@ export default async function CommunityPage(props: PageProps<"/topluluk">) {
             <EmptyState scene="press" title={L.feed.emptyTitle} hint={L.feed.emptyHint} className="py-8" />
             <div className="flex flex-col gap-3 border-t border-line-soft px-4 pb-5 pt-4 sm:px-5">
               <div>
-                <h3 className="text-sm font-bold text-strong">{V.starters.title}</h3>
+                <h3 className="text-sm font-semibold text-strong">{V.starters.title}</h3>
                 <p className="mt-0.5 text-small leading-relaxed text-muted">{V.starters.hint}</p>
               </div>
               <TemplateTiles templates={L.templates} size="large" />

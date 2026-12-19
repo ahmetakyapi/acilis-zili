@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* TEKNİK ANALİZ — BLOK VE BÖLÜM BAŞLIKLARI (detay sayfası, liste sayfası,
    görüş rehberi, fiyat haritası, plan geçmişi). Bölünme gerekçesi
    `TechnicalParts.module.css` başında. */
@@ -7,7 +8,7 @@
    16/700 (aynı sayfadaki "Şirket Analizi" paneli zaten 16 idi, altındaki
    paneller 19). Panelin DIŞINDA duran bölüm başlığı ("Göstergeler")
    bölüm ölçüsünü alır: `.sectionLead`. */
-.sectionTitle { font-size:16px; font-weight:700; letter-spacing:-.02em; color:var(--text-strong); }
+.sectionTitle { font-size:16px; font-weight:600; letter-spacing:-.02em; color:var(--text-strong); }
 
 .sectionTitle.sectionLead { font-size:clamp(25px,2.8vw,36px); line-height:1.1; font-weight:600; letter-spacing:-.035em; }
 

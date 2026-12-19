@@ -470,7 +470,7 @@ function PositionsTable({
   return (
     <details className={cn("panel", styles.tablePanel, styles.tableFold)}>
       <summary className={styles.tableSummary}>
-        <h2 className="display-ink display-ink-tight w-fit text-lead font-bold tracking-[-0.015em]">{t.tableShow.replace("{count}", String(positions.length))}</h2>
+        <h2 className="display-ink display-ink-tight w-fit text-lead font-semibold tracking-[-0.015em]">{t.tableShow.replace("{count}", String(positions.length))}</h2>
         <CaretDown size={16} weight="bold" className={styles.tableSummaryIcon} aria-hidden />
       </summary>
       <div className={styles.tableScroll}>

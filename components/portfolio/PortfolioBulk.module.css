@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* ==========================================================================
    Toplu güncelleme penceresi (3 Aralık 2026) — Workbench.module.css'in
    alan, bölümlü seçici ve plan kartı dilini kullanır; burada yalnız bu
@@ -26,7 +27,7 @@
 .manualHead, .manualRow { display: grid; align-items: center; gap: 6px; }
 .manualHead[data-cols="2"], .manualRow[data-cols="2"] { grid-template-columns: minmax(4.5rem, 1fr) minmax(0, 1.2fr) minmax(0, 1.2fr) 44px; }
 .manualHead[data-cols="3"], .manualRow[data-cols="3"] { grid-template-columns: minmax(4.5rem, 1fr) minmax(0, 1.1fr) minmax(0, 1.25fr) minmax(0, 1.1fr) 44px; }
-.manualHead { font-size: var(--text-small); font-weight: 600; color: var(--text-muted); }
+.manualHead { font-size: var(--text-small); font-weight: 500; color: var(--text-muted); }
 .manualHead span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .manualHead::after { content: ""; }
 .manualSymbol, .manualNumber { height: 44px; min-width: 0; padding: 0 10px; font-size: 15px; }
@@ -40,7 +41,7 @@
 .addRow { display: inline-flex; align-self: flex-start; align-items: center; gap: 6px; min-height: 44px; margin-left: 0; padding: 0 12px; }
 
 /* ---- Okunanlar ---- */
-.readTitle { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 15px; font-weight: 700; color: var(--text-strong); }
+.readTitle { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 15px; font-weight: 600; color: var(--text-strong); }
 .readList { display: flex; flex-wrap: wrap; gap: 6px; }
 .readItem { display: inline-flex; align-items: baseline; gap: 8px; min-height: 30px; padding: 4px 10px; border-radius: 10px; background: var(--surface-sunken); }
 .failList { display: flex; flex-direction: column; gap: 4px; font-size: var(--text-small); line-height: 1.45; color: var(--text-body); }
@@ -70,7 +71,7 @@
 /* Durum etiketi NÖTR: ton zemin + ikon; yön rengi ve etkileşim mavisi yok. */
 .status {
   display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 999px;
-  background: var(--panel-fixed); font-size: 12px; font-weight: 600; color: var(--text-body); white-space: nowrap;
+  background: var(--panel-fixed); font-size: 13px; font-weight: 600; color: var(--text-body); white-space: nowrap;
 }
 .status svg { color: var(--text-muted); }
 .status[data-status="remove"] { color: var(--brass); }
@@ -78,7 +79,7 @@
 
 .change { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding-left: 34px; font-size: 14px; }
 .before { color: var(--text-muted); }
-.after { font-weight: 700; color: var(--text-strong); }
+.after { font-weight: 600; color: var(--text-strong); }
 .arrow { color: var(--text-muted); }
 .totalLine { display: flex; flex-wrap: wrap; gap: 2px 8px; padding-left: 34px; font-size: var(--text-small); color: var(--text-muted); }
 

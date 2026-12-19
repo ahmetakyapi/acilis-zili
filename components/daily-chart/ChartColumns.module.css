@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* GRAFİĞİN KÜÇÜK RESMİ — dikey sütunlar (28 Kasım, Görsel Tur 4; gerekçe
    ChartColumns.tsx).
 
@@ -91,7 +92,7 @@ a.col:active { scale: 0.992; }
   translate: -50% -100%;
   color: var(--text-strong);
   font-size: var(--text-tiny);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.2;
   white-space: nowrap;
@@ -118,7 +119,7 @@ a.col:active { scale: 0.992; }
 }
 
 .subject { margin: 6px 0 0; color: var(--text-body); font-size: var(--text-tiny); font-weight: 600; line-height: 1.4; }
-.subject > span { margin-right: 6px; font-weight: 700; }
+.subject > span { margin-right: 6px; font-weight: 600; }
 .subject > span[data-dir="up"] { color: var(--up); }
 .subject > span[data-dir="down"] { color: var(--down); }
 

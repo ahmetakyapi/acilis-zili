@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* Portföy Analizi (24 Ekim) — components/portfolio/analysis/AnalysisScreen.tsx.
    Derinlik tonla (surface-sunken), gölge yok. Grafik dili ince: kulvar
    --line-soft, şerit 5 piksel, gösterge çentiği --line-strong. Renk yalnız
@@ -92,7 +93,7 @@
   list-style: none;
   color: var(--text-muted);
   font-size: var(--text-small);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .legend li {
@@ -207,7 +208,7 @@
 .sectorShare {
   color: var(--text-strong);
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.02em;
   white-space: nowrap;
 }
@@ -215,7 +216,7 @@
 .sectorBench {
   color: var(--text-muted);
   font-size: var(--text-small);
-  font-weight: 600;
+  font-weight: 500;
   white-space: nowrap;
 }
 
@@ -423,7 +424,7 @@
 .metricAside {
   color: var(--text-muted);
   font-size: var(--text-small);
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -431,7 +432,7 @@
   margin: 0;
   color: var(--text-strong);
   font-size: clamp(1.15rem, 4.4vw, 1.6rem);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.03em;
   line-height: 1.1;
   white-space: nowrap;
@@ -536,7 +537,7 @@
   margin: 0 0 4px;
   color: var(--text-muted);
   font-size: var(--text-small);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .pairList {
@@ -568,7 +569,7 @@
 .pairValue {
   color: var(--text-strong);
   font-size: var(--text-read);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .pairRow > :last-child {
@@ -612,7 +613,7 @@
 .weekShare {
   color: var(--text-strong);
   font-size: var(--text-read);
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -655,7 +656,7 @@ a.chip:hover {
 
 .chip b {
   font-family: var(--font-mono);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-strong);
 }
 
@@ -699,7 +700,7 @@ a.chip:hover {
   margin: 0;
   color: var(--text-strong);
   font-size: var(--text-read);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .gapRow {
@@ -713,7 +714,7 @@ a.chip:hover {
   margin: 0;
   color: var(--text-muted);
   font-size: var(--text-tiny);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .gap .chip {
@@ -739,7 +740,7 @@ a.chip:hover {
   margin: 0 6px 0 0;
   color: var(--text-muted);
   font-size: var(--text-small);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* ---- Claude okuması ---- */
@@ -843,7 +844,7 @@ a.chip:hover {
 
 .fact b {
   color: var(--text-strong);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .factIcon {
@@ -942,7 +943,7 @@ a.chip:hover {
 .duoValue {
   color: var(--text-strong);
   font-size: var(--text-tiny);
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -1041,7 +1042,7 @@ a.chip:hover {
   flex: none;
   color: var(--text-strong);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .posId small {
@@ -1062,7 +1063,7 @@ a.chip:hover {
 .posShare {
   color: var(--text-strong);
   font-size: var(--text-small);
-  font-weight: 700;
+  font-weight: 600;
   text-align: right;
   white-space: nowrap;
 }
@@ -1151,7 +1152,7 @@ a.chip:hover {
   color: var(--text-body);
   font-family: var(--font-mono);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -1180,7 +1181,7 @@ a.chip:hover {
   background: color-mix(in srgb, var(--primary-soft) calc(var(--heat) * var(--heat-cap)), transparent);
   color: var(--text-strong);
   font-size: var(--text-tiny);
-  font-weight: 700;
+  font-weight: 600;
   outline: 0;
   transition: box-shadow 0.18s var(--ease-brand);
   cursor: default;
@@ -1210,12 +1211,12 @@ a.chip:hover {
 
 .heatRead b {
   color: var(--text-strong);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .heatRead .numeral {
   color: var(--text-strong);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* ---- Senaryo kartları ---- */
@@ -1284,7 +1285,7 @@ a.chip:hover {
 .scenarioAfter {
   color: var(--text-strong);
   font-size: clamp(1.1rem, 3.6vw, 1.35rem);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
 
@@ -1301,6 +1302,6 @@ a.chip:hover {
   margin: 0;
   color: var(--text-muted);
   font-size: var(--text-tiny);
-  font-weight: 600;
+  font-weight: 500;
 }
 

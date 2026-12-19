@@ -599,7 +599,7 @@ async function ThemeTimeline({
 function TimelineSkeleton({ title }: { title: string }) {
   return (
     <Panel aria-busy className="flex flex-col gap-3 px-4 py-4 sm:px-5">
-      <h2 className="display-ink display-ink-tight w-fit text-read font-bold">{title}</h2>
+      <h2 className="display-ink display-ink-tight w-fit text-read font-semibold">{title}</h2>
       <Skeleton className="h-6 w-3/4" />
       <Skeleton className="h-[200px] w-full" />
       <Skeleton className="h-4 w-1/2" />

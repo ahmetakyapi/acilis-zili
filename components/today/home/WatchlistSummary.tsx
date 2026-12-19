@@ -70,7 +70,7 @@ export async function WatchlistSummary({ locale, t }: { locale: Locale; t: Dicti
     return (
       <Panel className="flex items-center justify-between gap-4 px-4 py-3 sm:px-5">
         <div className="min-w-0 flex-1">
-          <h2 className="display-ink display-ink-tight w-fit text-read font-bold">{t.today.watchlistSignedOutTitle}</h2>
+          <h2 className="display-ink display-ink-tight w-fit text-read font-semibold">{t.today.watchlistSignedOutTitle}</h2>
           <p className="mt-1 text-small leading-[1.3] text-body">{t.today.watchlistSignedOutHint}</p>
         </div>
         <ButtonLink href="/giris" variant="primary" className="shrink-0">
@@ -142,7 +142,7 @@ export async function WatchlistSummary({ locale, t }: { locale: Locale; t: Dicti
           kalmıştı ve aynı panel veriye göre iki farklı başlık tipografisi
           basıyordu. */}
       <div className="mb-1 flex items-baseline justify-between gap-3">
-        <h2 className="display-ink display-ink-tight w-fit text-lead font-bold tracking-[-0.015em] min-w-0 truncate">{t.today.watchlistSummary}</h2>
+        <h2 className="display-ink display-ink-tight w-fit text-lead font-semibold tracking-[-0.015em] min-w-0 truncate">{t.today.watchlistSummary}</h2>
         <PanelLink href="/favoriler">{t.common.showAll}</PanelLink>
       </div>
       <AlertHits alerts={alerts} t={t} />

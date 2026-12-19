@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* TEKNİK ANALİZ — SİNYAL ŞERİDİ (`SignalStrip`). Bölünme gerekçesi
    `TechnicalParts.module.css` başında. */
 
@@ -25,7 +26,7 @@
 
 .signal[data-tone="primary"] { --signal-tone:var(--primary); }
 
-.signal dt { font-size:13px; font-weight:700; letter-spacing:0; color:var(--text-muted); }
+.signal dt { font-size:13px; font-weight:500; letter-spacing:0; color:var(--text-muted); }
 
 .signal dd { margin:0; }
 
@@ -36,7 +37,7 @@
 
 .signalDetail { align-self:start; text-wrap:pretty; font-size:13px; line-height:1.45; color:var(--text-muted); }
 
-.signal strong { display:block; font-size:19px; line-height:1.15; font-weight:700; letter-spacing:-.03em; color:var(--text-strong); }
+.signal strong { display:block; font-size:19px; line-height:1.15; font-weight:600; letter-spacing:-.03em; color:var(--text-strong); }
 
 /* ---- Kırılımlar ---- */
 @media (max-width: 1023px) {

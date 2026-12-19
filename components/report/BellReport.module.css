@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* ZİL RAPORU — karne düzeni (25 Ekim; ilk sürüm 15 Ekim).
 
    ESKİ DÜZEN: her bölüm TEK büyük sayı + bir cümle ve `min-height:
@@ -43,7 +44,7 @@
 
 .name {
   font-size: var(--text-title);
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--text-strong);
   overflow-wrap: anywhere;
@@ -123,7 +124,7 @@
 
 .figureUnit {
   font-size: 0.5em;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--text-muted);
 }
@@ -231,7 +232,7 @@
 .pairValue {
   margin-top: auto;
   font-size: var(--text-heading);
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.03em;
   white-space: nowrap;
@@ -283,7 +284,7 @@
   justify-content: space-between;
   gap: 8px;
   font-size: var(--text-read);
-  font-weight: 700;
+  font-weight: 600;
   /* Sayı gövde ailesinde, tnum'suz (globals.css "Sayısal okumalar"):
      Schibsted'in tnum'u virgülü rakam genişliğine çekip "−%0,8"i
      "− % 0 , 8" diye mono gibi yazıyordu. */
@@ -347,7 +348,7 @@
 
 .ratioValue {
   font-size: var(--text-heading);
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.03em;
   color: var(--text-strong);
@@ -428,7 +429,7 @@
 
 .stepTitle {
   font-size: var(--text-read);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-strong);
 }
 

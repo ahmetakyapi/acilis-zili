@@ -506,8 +506,11 @@ export function WeeklyFlow({
                     Number(week.start.slice(8))
                   )}
                 </span>
-                {newMonth && (
-                  <span className={styles.weekMonth} aria-hidden>
+                {/* Telefonda yalnız son altı hafta görünür (Changelog.module.css
+                    → "SON ALTI HAFTA"); pencerenin ilk sütunu ay başı değilse
+                    ay adı yalnız telefonda orada da basılır. */}
+                {(newMonth || index === weeks.length - 6) && (
+                  <span className={styles.weekMonth} data-phone-only={newMonth ? undefined : ""} aria-hidden>
                     {monthName.format(new Date(`${week.start}T12:00:00Z`))}
                   </span>
                 )}

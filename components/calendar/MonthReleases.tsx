@@ -179,7 +179,7 @@ export function MonthReleases({
     >
       <div className={styles.keyHead}>
         {/* Panel başlığının kalıbı (`PanelHeader`): 16 piksel, sıkı degrade. */}
-        <h2 id={headingId} className="display-ink display-ink-tight w-fit text-lead font-bold tracking-[-0.015em]">
+        <h2 id={headingId} className="display-ink display-ink-tight w-fit text-lead font-semibold tracking-[-0.015em]">
           {c.title}
         </h2>
         <span className={styles.keyTag}>

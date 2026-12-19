@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* Rehber sayfasının kabı. Müfredat şeridinin karo stilleri 25 Ekim'de
    kalktı: şeridin yerini yol haritası aldı (GuideRoadmap.module.css).
    Aynı gün ikinci turda "Nereden Başlamalı" paneli kapağa katlandı ve
@@ -48,7 +49,7 @@
 /* 10 Kasım 2026: bölüm başlığı ve numarası ortak basamakta
    (`.claude/rules/arayuz.md` → Ortak ölçüler): sabit 25 (telefonda 21) →
    clamp(25px,2.8vw,36px); 1440'ta 36, 390'da 25. Ağırlık başlıkta 600. */
-.topicNo, .topicSticky > .topicRow > .topicNo { flex-shrink:0; font-size:clamp(25px,2.8vw,36px); font-weight:700; line-height:1; letter-spacing:-.03em; color:var(--ch); translate:0 calc(1em * -.12); }
+.topicNo, .topicSticky > .topicRow > .topicNo { flex-shrink:0; font-size:clamp(25px,2.8vw,36px); font-weight:600; line-height:1; letter-spacing:-.03em; color:var(--ch); translate:0 calc(1em * -.12); }
 .guide [data-guide-topic] h2 { font-size:clamp(25px,2.8vw,36px); font-weight:600; }
 .guide [data-guide-topic] { min-width:0; }
 
@@ -121,11 +122,11 @@
 .pips { display:inline-flex; align-items:center; gap:2px; }
 .pips > i { width:6px; height:6px; border-radius:50%; background:color-mix(in srgb, var(--ch) 28%, transparent); }
 .pips > i[data-on] { background:var(--ch); }
-.levelTag { display:inline-flex; flex-shrink:0; align-items:center; gap:6px; padding:3px 9px; border:1px solid color-mix(in srgb, var(--ch) 30%, transparent); border-radius:999px; background:color-mix(in srgb, var(--ch) 7%, transparent); font-size:13px; font-weight:700; letter-spacing:.01em; color:var(--text-strong); }
+.levelTag { display:inline-flex; flex-shrink:0; align-items:center; gap:6px; padding:3px 9px; border:1px solid color-mix(in srgb, var(--ch) 30%, transparent); border-radius:999px; background:color-mix(in srgb, var(--ch) 7%, transparent); font-size:13px; font-weight:600; letter-spacing:.01em; color:var(--text-strong); }
 
 /* ---- Telefon satırları: numara pulu ve onları bağlayan çizgi tonda ---- */
 .rowRail::before { content:""; position:absolute; top:-14px; bottom:-14px; left:50%; width:1px; background:color-mix(in srgb, var(--ch) 35%, transparent); }
-.rowNo { display:grid; place-items:center; width:26px; height:26px; border-radius:50%; background:color-mix(in srgb, var(--ch) 16%, var(--surface-solid)); font-size:13px; font-weight:700; line-height:1; color:var(--text-strong); }
+.rowNo { display:grid; place-items:center; width:26px; height:26px; border-radius:50%; background:color-mix(in srgb, var(--ch) 16%, var(--surface-solid)); font-size:13px; font-weight:600; line-height:1; color:var(--text-strong); }
 
 @media(max-width:639px) {
  .guide.guide { gap:20px; }

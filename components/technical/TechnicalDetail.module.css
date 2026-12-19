@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* TEKNİK ANALİZ — DETAY SAYFASI (`/teknik-analiz/[symbol]`: bölüm
    gezgini, okuma metni, senaryolar) ve kapağın fiyat künyesi
    (`TechnicalCover`). Bölünme gerekçesi `TechnicalParts.module.css`
@@ -52,7 +53,7 @@
 
 .scenario[data-tone="down"] { --scenario-tone:var(--down); }
 
-.scenario h3 { display:flex; align-items:center; gap:6px; font-size:13.5px; font-weight:700; letter-spacing:.01em; }
+.scenario h3 { display:flex; align-items:center; gap:6px; font-size:13.5px; font-weight:600; letter-spacing:.01em; }
 
 .scenario h3 svg { flex:none; }
 
@@ -84,6 +85,11 @@
    yapışan çubuğun arkasında artık opak bir bant var (PremiumMotion →
    `.sectionNav::before`). Dinlenme hâlinde zemin sayfanın kendisi. */
 .sectionNav { border-radius:12px; background:var(--page-bg); }
+/* SEKME 13 PİKSEL (19 Aralık 2026, Mobil Tur 2). Ortak SectionNav telefonda
+   12 piksel basıyordu (PremiumMotion.module.css, 0.75rem; ortak dosya, yama
+   raporda); künye/etiket tabanı 13 (arayuz.md). Ölçüm 390 META: navText
+   12 → 13, yedi sekme. Şerit zaten kayıyor; ilk dört sekme tam görünüyor. */
+@media (max-width:767px) { .sectionNav a { font-size:13px; } }
 
 @media(max-width:767px) {
  .indicatorSummary { padding:14px; }
@@ -93,7 +99,7 @@
 
 .volumeContext { display:flex; flex-direction:column; gap:8px; margin-top:2px; padding:14px 0 0; border-top:1px solid var(--line-soft); }
 
-.volumeContext h3 { display:flex; align-items:center; gap:8px; color:var(--primary-ink); font-size:14px; font-weight:700; }
+.volumeContext h3 { display:flex; align-items:center; gap:8px; color:var(--primary-ink); font-size:14px; font-weight:600; }
 
 .volumeContext .prose { font-size:15px; line-height:1.65; }
 
@@ -102,7 +108,7 @@
    satırında aynı rozet satırın mavisini alıyor. */
 .priceHead { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; }
 
-.priceLabel { font-size:13px; font-weight:700; letter-spacing:.02em; color:var(--text-muted); }
+.priceLabel { font-size:13px; font-weight:500; letter-spacing:.02em; color:var(--text-muted); }
 
 .delayBadge { display:inline-flex; align-items:center; gap:5px; padding:2px 8px; border:1px solid var(--line); border-radius:999px; background:var(--surface-elevated); font-size:13px; font-weight:600; line-height:1.45; letter-spacing:.01em; color:var(--text-muted); white-space:nowrap; }
 

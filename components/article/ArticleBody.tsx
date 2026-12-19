@@ -435,7 +435,7 @@ export function ArticleBody({
                 key={key}
                 id={ids[index] ?? undefined}
                 data-block="heading"
-                className="display-ink display-ink-tight mt-3 w-fit text-title font-bold tracking-[-0.03em] sm:text-heading"
+                className="display-ink display-ink-tight mt-3 w-fit text-title font-semibold tracking-[-0.03em] sm:text-heading"
               >
                 <LegacyAnchor id={legacyIds[index]} />
                 {block.text}
@@ -445,7 +445,7 @@ export function ArticleBody({
                 key={key}
                 id={ids[index] ?? undefined}
                 data-block="heading"
-                className="mt-1 text-lead font-bold tracking-[-0.02em] text-strong"
+                className="mt-1 text-lead font-semibold tracking-[-0.02em] text-strong"
               >
                 <LegacyAnchor id={legacyIds[index]} />
                 {block.text}
@@ -493,7 +493,7 @@ export function ArticleBody({
                       className={cn(
                         "shrink-0 select-none",
                         block.ordered
-                          ? "numeral pt-px text-base font-bold text-primary"
+                          ? "numeral pt-px text-base font-semibold text-primary"
                           : "pt-[10px]",
                       )}
                     >
@@ -560,7 +560,7 @@ export function ArticleBody({
                       {block.head.map((cell, cellIndex) => (
                         <th
                           key={cellIndex}
-                          className="px-2.5 py-2 text-nano font-bold text-muted sm:px-4 sm:py-2.5 sm:text-tiny"
+                          className="px-2.5 py-2 text-nano font-semibold text-muted sm:px-4 sm:py-2.5 sm:text-tiny"
                         >
                           {/* Başlık satırı Title Case (CLAUDE.md): rutin
                               "Neden önemli" diye yazıyordu. */}
@@ -676,7 +676,7 @@ export function ArticleBody({
                           )}
                         </span>
                         <span data-part="body" className={cn("min-w-0", !last && "pb-4")}>
-                          <span data-part="when" className="numeral block text-small font-bold text-primary">
+                          <span data-part="when" className="numeral block text-small font-semibold text-primary">
                             {item.when}
                           </span>
                           <span data-part="text" className="mt-1 block text-read leading-[24px] text-body">
@@ -871,7 +871,7 @@ export function ArticleBody({
                             <span aria-hidden data-part="rail" className="relative flex w-7 shrink-0 justify-center">
                               <span
                                 data-part="num"
-                                className="numeral relative z-10 mt-3 flex size-7 items-center justify-center rounded-full border border-primary-faint bg-surface text-nano font-bold text-primary-ink"
+                                className="numeral relative z-10 mt-3 flex size-7 items-center justify-center rounded-full border border-primary-faint bg-surface text-nano font-semibold text-primary-ink"
                               >
                                 {String(itemIndex + 1).padStart(2, "0")}
                               </span>
@@ -886,7 +886,7 @@ export function ArticleBody({
                                 !last && "mb-2",
                               )}
                             >
-                              <span data-part="name" className="text-base font-bold leading-tight text-strong">
+                              <span data-part="name" className="text-base font-semibold leading-tight text-strong">
                                 {item.name}
                               </span>
                               {item.note && (
@@ -925,10 +925,10 @@ export function ArticleBody({
                         </li>
                       )}
                       <li data-part="step" className="flex min-w-0 flex-col rounded-(--radius-lg) border border-line bg-surface px-3.5 py-3 sm:flex-1">
-                        <span className="numeral text-nano font-bold text-primary">
+                        <span className="numeral text-nano font-semibold text-primary">
                           {String(itemIndex + 1).padStart(2, "0")}
                         </span>
-                        <span data-part="name" className="mt-1 text-base font-bold leading-tight text-strong">
+                        <span data-part="name" className="mt-1 text-base font-semibold leading-tight text-strong">
                           {item.name}
                         </span>
                         {item.note && (
@@ -983,7 +983,7 @@ export function ArticleBody({
                     <span
                       data-part="delta"
                       className={cn(
-                        "numeral w-fit shrink-0 rounded-full px-2.5 py-1 text-small font-bold sm:ml-auto",
+                        "numeral w-fit shrink-0 rounded-full px-2.5 py-1 text-small font-semibold sm:ml-auto",
                         tone === "down"
                           ? "bg-down-wash text-down"
                           : tone === "up"
@@ -1014,7 +1014,7 @@ export function ArticleBody({
                   data-block="chart-placeholder"
                   className="m-0 flex flex-col gap-2 rounded-(--radius-lg) border border-dashed border-line-strong bg-surface-sunken px-4 py-6 text-center"
                 >
-                  <span className="numeral text-base font-bold text-strong">
+                  <span className="numeral text-base font-semibold text-strong">
                     {block.symbol} · {block.range}
                   </span>
                   <span className="text-small text-muted">
@@ -1071,7 +1071,7 @@ export function ArticleBody({
                 <p
                   data-part="label"
                   className={cn(
-                    "text-nano font-bold tracking-[0.02em]",
+                    "text-nano font-semibold tracking-[0.02em]",
                     tone.kicker,
                   )}
                 >
@@ -1093,7 +1093,7 @@ export function ArticleBody({
                         )}
                       >
                         {line.term && (
-                          <dt data-part="term" className="shrink-0 text-nano font-bold leading-[18px] tracking-[0.02em] text-muted sm:w-[136px] sm:pt-[3px]">
+                          <dt data-part="term" className="shrink-0 text-nano font-semibold leading-[18px] tracking-[0.02em] text-muted sm:w-[136px] sm:pt-[3px]">
                             {line.term}
                           </dt>
                         )}

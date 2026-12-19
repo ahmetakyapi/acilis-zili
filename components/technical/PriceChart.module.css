@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* Teknik analiz kapağının fiyat grafiği (14 Kasım 2026). Gerekçe
    `PriceChart.tsx` başında. ORTAK ÖLÇÜLER (.claude/rules/arayuz.md): grafik
    çizgisi 2 piksel, metin tabanı 12, ağırlıklar 400/600/700, renk yalnız
@@ -33,7 +34,7 @@
 .series { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .readings { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 14px; }
 .readPrice { display: grid; gap: 2px; color: var(--text-muted); font-size: var(--text-tiny); line-height: 1.3; }
-.readPrice b { color: var(--text-strong); font-size: 1.25rem; letter-spacing: -.02em; }
+.readPrice b { color: var(--text-strong); font-weight: 600; font-size: 1.25rem; letter-spacing: -.02em; }
 .averages { display: flex; flex-wrap: wrap; gap: 3px; }
 .averages button { display: grid; gap: 3px; padding: 5px 10px; text-align: left; font-size: var(--text-tiny); line-height: 1.25; border-radius: var(--radius-sm); color: var(--text-muted); min-width: 84px; min-height: 44px; }
 .averages button > span { display: flex; align-items: center; gap: 5px; }
@@ -64,7 +65,7 @@
 
 .levels { min-width: 0; padding-left: 20px; border-left: 1px solid var(--line); align-self: start; }
 .head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-height: 36px; color: var(--text-muted); font-size: var(--text-tiny); }
-.head b { color: var(--text-strong); font-size: var(--text-read); }
+.head b { color: var(--text-strong); font-weight: 600; font-size: var(--text-read); }
 .list { margin: 0; padding: 0; list-style: none; }
 .list li { border-top: 1px solid var(--line-soft); }
 .row {
@@ -83,7 +84,7 @@
 }
 .rowName { display: flex; align-items: center; gap: 8px; font-weight: 600; }
 .rowName::before { flex-shrink: 0; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--text-muted); content: ""; }
-.rowValue { color: var(--text-strong); text-align: right; font-weight: 700; }
+.rowValue { color: var(--text-strong); text-align: right; font-weight: 600; }
 .rowDistance { width: 78px; color: var(--text-muted); text-align: right; font-size: var(--text-tiny); }
 .row[data-active] .rowName { color: var(--primary-ink); }
 .row[data-active] .rowName::before { border-color: var(--primary); background: var(--primary); box-shadow: 0 0 0 3px var(--primary-wash); }

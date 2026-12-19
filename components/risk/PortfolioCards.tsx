@@ -9,6 +9,7 @@ import { fill, num, pct, rounded, signedPct, type Loc } from "@/lib/risk/format"
 import { MA_WINDOWS, POSITION_VOL_PCTILE, type MaWindow } from "@/lib/risk/thresholds";
 import type { RuleTone } from "@/lib/risk/rules";
 import { sectorLabel } from "@/lib/sectors";
+import { cn } from "@/lib/utils";
 import desk from "./RiskDesk.module.css";
 import styles from "./PortfolioCards.module.css";
 
@@ -214,7 +215,7 @@ export function SummaryCards({ exposure, t, locale }: Common & { exposure: Expos
           {fill(T.volLabel, { p: num(volP, locale, 0) })} · {t.exposure.atr} {pct(exposure.atrPct?.value, locale, 2)}
         </p>
       </div>
-      <div className={styles.tile}>
+      <div className={cn(styles.tile, styles.tileSector)}>
         <h3 className={styles.tileTitle}>{T.belowTitle}</h3>
         <div className={styles.belowBars}>
           {MA_WINDOWS.map((w) => {
@@ -240,7 +241,7 @@ export function SummaryCards({ exposure, t, locale }: Common & { exposure: Expos
             : fill(T.covered, { v: pct(exposure.below[200].covered, locale, 0) })}
         </p>
       </div>
-      <div className={styles.tile}>
+      <div className={cn(styles.tile, styles.tileSector)}>
         <h3 className={styles.tileTitle}>{T.sectorTitle}</h3>
         <div className={styles.tileBody}>
           <p className={styles.tileValue}>{top ? pct(top.weight, locale) : num(null, locale)}</p>

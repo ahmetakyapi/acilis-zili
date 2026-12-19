@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* Teknik analiz detay kapağı — DÖRT SATIRLIK DEFTER (10 Kasım 2026).
    Kurgu ve gerekçe `TechnicalCover.tsx` başında. Bu dosya yalnız kapağın
    YERLEŞİMİ; hap, plan rozeti, ölçek, plan kartları ve gösterge bakışı kendi
@@ -5,8 +6,8 @@
    `LevelScale.module.css`).
 
    ORTAK ÖLÇÜLER (.claude/rules/arayuz.md): öne çıkan tek yüzey
-   `--radius-feature`; display sayı 700 / −0,03em; ağırlıklar 400/600/700;
-   metin tabanı 12; görüş tepedeki 3 piksellik şeritte; derinlik tonla,
+   `--radius-feature`; display sayı 700 / −0,03em (yalnız fiyat ve sembol; 19 Aralık 2026);
+   metin tabanı 13; görüş tepedeki 3 piksellik şeritte; derinlik tonla,
    gölge ve ışıma yok. */
 .root { position:relative; isolation:isolate; display:grid; min-width:0; border:1px solid var(--line); border-color:var(--edge-top, var(--line)) var(--edge-side, var(--line)) var(--edge-bottom, var(--line)); border-radius:var(--radius-feature); background:var(--premium-surface); --cover-pad:28px; --cover-tone:var(--line-strong); }
 /* Görüş rengi tepede 3 piksel — liste kartının şeridiyle aynı dil ve aynı
@@ -57,16 +58,16 @@
 .nameLink:is(:hover, :focus-visible) .go { color:var(--primary); transform:translate(2px,-2px); }
 .nameLink:focus-visible { outline:2px solid var(--line-focus); outline-offset:4px; border-radius:12px; }
 .stance { display:flex; flex:none; flex-wrap:wrap; align-items:center; gap:8px 10px; }
-.pill { display:inline-flex; align-items:center; padding:5px 11px; border-radius:999px; font-size:14px; font-weight:700; letter-spacing:.04em; line-height:1.1; }
+.pill { display:inline-flex; align-items:center; padding:5px 11px; border-radius:999px; font-size:14px; font-weight:600; letter-spacing:.04em; line-height:1.1; }
 
 .quote, .reference { display:grid; grid-template-columns:minmax(0,1fr); gap:4px; padding-inline-start:24px; border-inline-start:1px solid var(--line); }
 .priceTime { display:flex; align-items:center; flex-wrap:wrap; gap:2px 8px; }
-.priceTime, .reference time, .caption { color:var(--text-muted); font-size:12px; font-weight:400; line-height:1.35; white-space:normal; }
+.priceTime, .reference time, .caption { color:var(--text-muted); font-size:13px; font-weight:400; line-height:1.35; white-space:normal; }
 .priceTime span { font-weight:600; }
 .priceRow { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; }
 .price, .referencePrice { font-size:34px; line-height:1; font-weight:700; letter-spacing:-.03em; color:var(--text-strong); }
 .referencePrice { font-size:26px; color:var(--text-body); }
-.percent { display:flex; flex-direction:column; font-size:15px; font-weight:700; line-height:1.2; }
+.percent { display:flex; flex-direction:column; font-size:15px; font-weight:600; line-height:1.2; }
 .headline { max-width:92ch; font-size:16px; line-height:1.5; font-weight:600; letter-spacing:-.01em; color:var(--text-strong); text-wrap:pretty; overflow-wrap:anywhere; }
 
 @media (max-width:1023px) {

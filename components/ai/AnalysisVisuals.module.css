@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* Bütün çizimler `[data-inview]` altında oynar (InView); hareketi azaltana son kare.
    Rakamlarda `tabular-nums` YOK: Schibsted'de virgülü rakam genişliğine çekiyor
    ("229 , 33 $"); `.figure` yalnız harf aralığı verir (globals.css). */
@@ -11,7 +12,7 @@
 .track { position:relative; display:block; height:5px; border-radius:999px; background:var(--line-soft); overflow:hidden; }
 .trackFill { position:absolute; inset:0 auto 0 0; border-radius:inherit; background:var(--text-strong); transform-origin:left; scale:0 1; }
 [data-inview] .trackFill { animation:grow-x 900ms var(--ease-brand) calc(120ms + var(--i,0) * 90ms) forwards; }
-.cardNote { font-size:12.5px; color:var(--text-body); }
+.cardNote { font-size:13px; color:var(--text-body); }
 @keyframes grow-x { to { scale:1 1; } }
 
 /* ---- Senaryo ekseni ---- */
@@ -22,7 +23,7 @@
 .axisBear { left:0; width:calc(var(--at) * 100%); background:var(--down-wash); transform-origin:right; box-shadow:inset 3px 0 0 var(--down); }
 .axisBull { right:0; width:calc((1 - var(--at)) * 100%); background:var(--up-wash); transform-origin:left; box-shadow:inset -3px 0 0 var(--up); }
 .axisNow { position:absolute; top:50%; left:calc(var(--at) * 100%); width:16px; height:16px; margin:-8px 0 0 -8px; border-radius:50%; background:var(--text-strong); box-shadow:0 0 0 4px var(--surface-sunken); }
-.axisNow > span { position:absolute; bottom:calc(100% + 8px); left:50%; translate:-50% 0; white-space:nowrap; font-size:12.5px; font-weight:700; color:var(--text-strong); }
+.axisNow > span { position:absolute; bottom:calc(100% + 8px); left:50%; translate:-50% 0; white-space:nowrap; font-size:13px; font-weight:600; color:var(--text-strong); }
 /* Gizleme yalnız betikle (25 Ekim): `scale:0` / `opacity:0` tabandaydı ve
    JS kapalıyken `InView` hiç `data-inview` vermediği için eksen boş
    kalıyordu (Teknik'in senaryo rayı da bu sınıfları kullanıyor). Taban hâl
@@ -34,7 +35,7 @@
   [data-inview] .axisNow { animation:now-in 520ms var(--ease-spring-soft) 700ms forwards; }
 }
 @keyframes now-in { from { opacity:0; scale:.4; } to { opacity:1; scale:1; } }
-.axisEnds { display:flex; justify-content:space-between; gap:16px; font-size:12.5px; color:var(--text-muted); }
+.axisEnds { display:flex; justify-content:space-between; gap:16px; font-size:13px; color:var(--text-muted); }
 .axisEnds > span { display:grid; gap:2px; }
 .axisEnds > span:last-child { text-align:right; }
 .axisEnds b { font-size:15px; font-weight:600; }
@@ -54,7 +55,7 @@
 [data-inview] .needle { animation:needle 1100ms var(--ease-brand) 200ms forwards; }
 @keyframes needle { to { rotate:var(--deg); } }
 .dialValue { display:block; margin-top:4px; text-align:center; font-size:22px; font-weight:600; letter-spacing:-.03em; color:var(--text-strong); }
-.dial figcaption { font-size:12.5px; color:var(--text-muted); }
+.dial figcaption { font-size:13px; color:var(--text-muted); }
 .dial figcaption b { color:var(--text-strong); font-weight:600; }
 
 /* ---- Trend kontrolü ---- */
@@ -68,7 +69,7 @@ li[data-tone="down"] .trendMark { background:var(--down-wash); color:var(--down)
 .trendState { font-weight:600; }
 li[data-tone="up"] .trendState { color:var(--up); }
 li[data-tone="down"] .trendState { color:var(--down); }
-.trendGap { color:var(--text-muted); font-size:12.5px; min-width:52px; text-align:right; }
+.trendGap { color:var(--text-muted); font-size:13px; min-width:52px; text-align:right; }
 
 /* ---- Getiri çubukları: sıfır çizgisi ortada ---- */
 .returns { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; padding:16px; border-radius:16px; background:var(--premium-surface); border:1px solid var(--line); }
@@ -96,7 +97,7 @@ li[data-tone="down"] .returnPlot > span { top:50%; background:var(--down); trans
   .scoreCards li { grid-template-rows:none; grid-row:auto; grid-template-columns:minmax(0,1fr) auto; gap:6px 12px; align-items:baseline; padding:13px 0 14px; border:0; border-radius:0; background:none; }
   .scoreCards li + li { border-top:1px solid var(--line-soft); }
   .scoreCards .cardLabel { grid-column:1; grid-row:1; color:var(--text-strong); font-size:15px; }
-  .scoreCards .cardValue { grid-column:2; grid-row:1 / span 2; align-self:center; font-size:26px; font-weight:700; letter-spacing:-.03em; }
+  .scoreCards .cardValue { grid-column:2; grid-row:1 / span 2; align-self:center; font-size:26px; font-weight:600; letter-spacing:-.03em; }
   .scoreCards .cardValue small { font-size:13px; }
   .scoreCards .cardNote { grid-column:1; grid-row:2; font-size:13px; color:var(--text-muted); }
   .scoreCards .track { grid-column:1 / -1; grid-row:3; margin-top:4px; }
@@ -113,7 +114,7 @@ li[data-tone="down"] .returnPlot > span { top:50%; background:var(--down); trans
 .categories li { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1.6fr) 36px; gap:14px; align-items:center; }
 .catName { font-size:15px; font-weight:600; color:var(--text-strong); }
 .catName small { margin-left:6px; font-size:13px; font-weight:400; color:var(--text-muted); }
-.catScore { text-align:right; font-size:16px; font-weight:700; color:var(--text-strong); }
+.catScore { text-align:right; font-size:16px; font-weight:600; color:var(--text-strong); }
 .metrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
 .metrics > div { display:grid; gap:6px; padding:14px 16px; border-radius:14px; background:var(--surface-sunken); opacity:0; translate:0 8px; }
 [data-inview].metrics > div { animation:metric-in 520ms var(--ease-brand) calc(var(--i,0) * 60ms) forwards; }
@@ -133,7 +134,7 @@ li[data-tone="down"] .returnPlot > span { top:50%; background:var(--down); trans
   .metrics > div { display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:12px 0; border-radius:0; background:none; }
   .metrics > div + div { border-top:1px solid var(--line-soft); }
   .metrics dt { font-size:14px; color:var(--text-body); }
-  .metrics dd { font-size:16px; font-weight:700; }
+  .metrics dd { font-size:16px; font-weight:600; }
 }
 @media (prefers-reduced-motion: reduce) { .metrics > div { opacity:1 !important; translate:0 0 !important; animation:none !important; } }
 /* SENARYO HESABI HÜCRELERİ (14 Kasım 2026, ikinci tur). Üç eşit hücre; uçtaki

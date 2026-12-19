@@ -171,7 +171,7 @@ export function BrokerTable({
             {brokers.map((broker) => (
               <tr key={broker.id} id={`tarife-${broker.id}`}>
                 <th scope="row" className={cn(sticky, "px-4 py-3 text-left align-top font-normal sm:px-5")}>
-                  <span className="block text-small font-bold text-strong">{broker.name}</span>
+                  <span className="block text-small font-semibold text-strong">{broker.name}</span>
                   {broker.channel && <span className="block text-tiny text-muted">{pick(broker.channel)}</span>}
                   {!broker.domestic && <span className="block text-tiny text-muted">{L.foreign}</span>}
                 </th>

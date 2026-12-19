@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* /vergi — YURT DIŞI HİSSE VERGİSİ (28 Eylül, baştan kurgu).
 
    Eski ekran beş panelden oluşan bir formdu: yıl ve kur günü seçimi, altı
@@ -67,7 +68,7 @@
 .calcTitle { grid-area:title; }
 .tabs { grid-area:tabs; display:grid; grid-template-columns:1fr 1fr; }
 .yearControl { grid-area:year; display:flex; align-items:center; gap:10px; }
-.yearLabel { display:none; font-size:13px; font-weight:600; color:var(--text-muted); }
+.yearLabel { display:none; font-size:13px; font-weight:500; color:var(--text-muted); }
 @media (min-width:640px) { .calcHead { padding-top:20px; } .yearLabel { display:inline; } }
 @media (min-width:900px) {
   .calcHead { grid-template-columns:auto auto minmax(0,1fr) auto; grid-template-areas:"title tabs . year"; column-gap:24px; }
@@ -145,10 +146,10 @@
 .step[data-done="true"]::after { scale:1 1; }
 .step:last-child::before, .step:last-child::after { display:none; }
 .step[data-done="true"] .node svg { animation:need-tick 420ms var(--ease-spring) both; }
-.node { position:absolute; left:0; top:0; display:grid; place-items:center; width:28px; height:28px; border-radius:999px; border:1.5px solid var(--line-strong); background:var(--panel-fixed); color:var(--text-body); font-size:13px; font-weight:700; transition:background-color 180ms var(--ease-brand), border-color 250ms var(--ease-brand), color 180ms var(--ease-brand); }
+.node { position:absolute; left:0; top:0; display:grid; place-items:center; width:28px; height:28px; border-radius:999px; border:1.5px solid var(--line-strong); background:var(--panel-fixed); color:var(--text-body); font-size:13px; font-weight:600; transition:background-color 180ms var(--ease-brand), border-color 250ms var(--ease-brand), color 180ms var(--ease-brand); }
 .step[data-done="true"] .node { border-color:var(--primary); background:var(--primary); color:var(--on-primary); }
 .step:not([data-done="true"]):focus-within .node { background:var(--primary-tint); color:var(--primary-ink); border-color:var(--primary); }
-.stepTitle { margin:2px 0 14px; font-size:17px; font-weight:700; line-height:1.3; letter-spacing:-.01em; color:var(--text-strong); }
+.stepTitle { margin:2px 0 14px; font-size:17px; font-weight:600; line-height:1.3; letter-spacing:-.01em; color:var(--text-strong); }
 
 /* ALANLAR — portföy penceresinin ailesi: 46 piksel, `--radius-md`, etiket
    üstte 13 punto, hata altta. Tek fark zemin: gri dolgulu dört-altı alan
@@ -163,7 +164,9 @@
    sonra `.tmp-vergi.mjs`, raporda). Dokunmatikte 46 kalıyor (başparmak
    hedefi ≥ 44, iOS'ta 16 puntonun altı odakta yakınlaştırıyor). Tarih
    seçici aynı yüksekliği kendi değişkeninden okuyor (`--dp-field-h`). */
-.fields, .row { --field-h:46px; --dp-field-h:var(--field-h); }
+/* Tarih alanı dokunmatikte 16 (19 Aralık 2026, mobil tur 2): DatePicker'ın
+   varsayılanı 15, iOS odakta sayfayı yakınlaştırıyordu (390, iki alan). */
+.fields, .row { --field-h:46px; --dp-field-h:var(--field-h); --dp-field-font:16px; }
 @media (min-width:640px) and (hover:hover) and (pointer:fine) {
   .fields, .row { --field-h:40px; --dp-field-font:14.5px; }
   .fields { gap:14px 12px; }
@@ -209,7 +212,7 @@
 /* Kur çipi: tarih seçilince kendi satırında belirir. Anahtarı kur günü;
    gün değişince yeniden doğar ve yeniden girer (TaxCalculator → RateChip). */
 .chip { display:inline-flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin-top:12px; padding:7px 12px; border-radius:999px; background:var(--primary-tint); border:1px solid var(--primary-faint); font-size:13px; line-height:1.3; color:var(--text-body); animation:chip-in var(--mark) var(--ease-brand) both; }
-.chip strong { font-weight:700; color:var(--text-strong); }
+.chip strong { font-weight:600; color:var(--text-strong); }
 .chip[data-state="missing"] { background:var(--down-wash); border-color:transparent; color:var(--down); }
 .chip[data-state="loading"] { background:transparent; border-style:dashed; border-color:var(--line-strong); color:var(--text-muted); animation:chip-in var(--mark) var(--ease-brand) both, chip-wait 1.2s var(--ease-loop) 420ms infinite alternate; }
 /* 10 Kasım 2026: yalnız beliriş (`--mark`). Önce 6 piksel kayma + 0,97 ölçek,
@@ -307,7 +310,7 @@
 @media (min-width:640px) { .import { padding:24px; } }
 .importLoading { height:132px; margin-top:14px; border-radius:18px; background:var(--surface-sunken); animation:chip-wait 1.2s var(--ease-loop) infinite alternate; }
 .importState { display:flex; flex-direction:column; gap:14px; }
-.importTitle { margin:0; font-size:clamp(19px, 4.4vw, 22px); font-weight:700; line-height:1.2; letter-spacing:-.02em; color:var(--text-strong); }
+.importTitle { margin:0; font-size:clamp(19px, 4.4vw, 22px); font-weight:600; line-height:1.2; letter-spacing:-.02em; color:var(--text-strong); }
 .importBody { margin:0; max-width:68ch; font-size:14px; line-height:1.6; color:var(--text-body); }
 .importMeta { display:flex; min-width:0; align-items:center; gap:8px; margin:0 0 8px; font-size:13px; line-height:1.4; color:var(--text-muted); }
 
@@ -321,14 +324,14 @@
 .review { display:flex; flex-direction:column; gap:18px; }
 .reviewHead { display:grid; gap:16px 28px; }
 @media (min-width:768px) { .reviewHead { grid-template-columns:minmax(0,1fr) auto; align-items:end; } }
-.broker { flex-shrink:0; padding:2px 9px; border-radius:999px; background:var(--primary-tint); font-size:13px; font-weight:700; color:var(--primary-ink); }
+.broker { flex-shrink:0; padding:2px 9px; border-radius:999px; background:var(--primary-tint); font-size:13px; font-weight:600; color:var(--primary-ink); }
 .broker[data-known="false"] { background:var(--brass-wash); color:var(--brass-ink); }
 
 /* Üç sayı büyük puntoda: okunan işlem, temettü, atlanan. Sayılar alttan
    yükselerek giriyordu; 10 Kasım'da kalktı (sayı metindir, kaymaz). */
 .tally { display:flex; gap:28px; margin:0; }
 .tally > div { display:flex; flex-direction:column-reverse; gap:4px; }
-.tally dt { font-size:13px; font-weight:600; color:var(--text-muted); }
+.tally dt { font-size:13px; font-weight:500; color:var(--text-muted); }
 .tally dd { margin:0; font-size:clamp(30px, 7vw, 40px); font-weight:600; line-height:1; letter-spacing:-.03em; color:var(--text-strong); }
 .tally > [data-muted] dd { color:var(--text-muted); }
 
@@ -356,12 +359,12 @@
    satır olabilir ve onay düğmesi tablonun dibinde kaybolmasın. Sabit hücrenin
    zemini `--panel-fixed`, yani opak: kayan sayılar etiketin altına giriyor. */
 .previewBlock { display:flex; flex-direction:column; gap:8px; }
-.previewTitle { display:flex; align-items:baseline; gap:8px; margin:0; font-size:15px; font-weight:700; color:var(--text-strong); }
-.previewTitle > span { font-size:13px; font-weight:600; color:var(--text-muted); }
+.previewTitle { display:flex; align-items:baseline; gap:8px; margin:0; font-size:15px; font-weight:600; color:var(--text-strong); }
+.previewTitle > span { font-size:13px; font-weight:500; color:var(--text-muted); }
 .previewScroll { max-height:min(60vh, 540px); overflow:auto; border:1px solid var(--line-soft); border-radius:12px; background:var(--panel-fixed); }
 .preview { width:100%; min-width:780px; border-collapse:separate; border-spacing:0; font-size:14px; }
 .previewNarrow { min-width:560px; }
-.preview thead th { position:sticky; top:0; z-index:2; padding:10px 8px; border-bottom:1px solid var(--line-soft); background:var(--panel-fixed); text-align:left; font-size:13px; font-weight:600; white-space:nowrap; color:var(--text-muted); }
+.preview thead th { position:sticky; top:0; z-index:2; padding:10px 8px; border-bottom:1px solid var(--line-soft); background:var(--panel-fixed); text-align:left; font-size:13px; font-weight:500; white-space:nowrap; color:var(--text-muted); }
 .preview thead th.stick { z-index:3; }
 .preview tbody > tr > * { padding:5px 8px; border-top:1px solid var(--line-soft); vertical-align:middle; }
 .preview tbody > tr:first-child > * { border-top:0; }
@@ -374,7 +377,7 @@
 .cell { height:36px; min-width:0; border:1px solid transparent; border-radius:8px; background:var(--surface); padding:0 8px; font-size:14px; color:var(--text-strong); outline:none; transition:border-color 250ms var(--ease-brand), background-color 180ms var(--ease-brand), opacity 180ms var(--ease-brand); }
 .cell:focus { border-color:var(--line-focus); background:var(--panel-fixed); }
 .cell[aria-invalid="true"], .cell[data-ambiguous] { border-color:var(--brass); }
-select.cell { padding-right:4px; font-weight:700; }
+select.cell { padding-right:4px; font-weight:600; }
 select.cell[data-side="buy"] { color:var(--primary-ink); }
 select.cell[data-side="sell"] { color:var(--brass-ink); }
 .preview tr[data-off] .cell, .preview tr[data-off] .flag, .preview tr[data-off] .flagOk { opacity:.45; }
@@ -383,7 +386,7 @@ select.cell[data-side="sell"] { color:var(--brass-ink); }
    YOK: kırmızı bu sayfada zarar demek. */
 .flag { display:inline-flex; align-items:center; min-height:22px; padding:0 8px; border-radius:999px; background:var(--surface-elevated); font-size:13px; font-weight:600; white-space:nowrap; color:var(--text-body); }
 .flag[data-block] { background:var(--brass-wash); color:var(--brass-ink); }
-.flagOk { display:inline-flex; align-items:center; gap:4px; font-size:13px; font-weight:600; color:var(--text-muted); }
+.flagOk { display:inline-flex; align-items:center; gap:4px; font-size:13px; font-weight:500; color:var(--text-muted); }
 .flagOk svg { color:var(--primary); }
 .legend { display:flex; flex-direction:column; gap:6px; margin:0; padding:0; list-style:none; font-size:13px; line-height:1.5; color:var(--text-body); }
 .legend li { display:flex; align-items:baseline; gap:8px; }
@@ -403,7 +406,7 @@ select.cell[data-side="sell"] { color:var(--brass-ink); }
 .resultInner { display:flex; flex-direction:column; gap:18px; padding:18px var(--panel-inset) 20px; }
 @media (min-width:640px) { .resultInner { padding-block:20px 22px; } }
 
-.verdict { display:inline-flex; align-items:center; gap:8px; width:fit-content; min-height:36px; padding:0 14px 0 10px; border-radius:999px; font-size:15px; font-weight:700; animation:verdict-in 520ms var(--ease-spring-soft) both; }
+.verdict { display:inline-flex; align-items:center; gap:8px; width:fit-content; min-height:36px; padding:0 14px 0 10px; border-radius:999px; font-size:15px; font-weight:600; animation:verdict-in 520ms var(--ease-spring-soft) both; }
 .verdict[data-need="yes"] { background:var(--primary); color:var(--on-primary); }
 .verdict[data-need="no"] { background:var(--surface-elevated); color:var(--text-strong); }
 .verdict[data-need="wait"] { background:transparent; border:1px dashed var(--line-strong); color:var(--text-muted); font-weight:600; }
@@ -434,7 +437,7 @@ select.cell[data-side="sell"] { color:var(--brass-ink); }
 .filled { display:flex; flex-direction:column; gap:22px; animation:result-in var(--mark) var(--ease-brand) both; }
 @keyframes result-in { from { opacity:.4; } }
 
-.figureLabel { font-size:13px; font-weight:600; color:var(--text-muted); }
+.figureLabel { font-size:13px; font-weight:500; color:var(--text-muted); }
 .big { display:block; margin-top:6px; font-size:clamp(36px, 9vw, 52px); font-weight:700; line-height:1; letter-spacing:-.03em; white-space:nowrap; }
 .mid { font-size:clamp(20px, 4.6vw, 24px); font-weight:600; line-height:1.15; letter-spacing:-.025em; color:var(--text-strong); white-space:nowrap; }
 .between { margin:0 .35em; font-size:15px; font-weight:400; letter-spacing:0; color:var(--text-muted); }
@@ -446,7 +449,7 @@ select.cell[data-side="sell"] { color:var(--brass-ink); }
 /* Vergi aralığı: dolu kısım alt uç, soluk kısım alt uçtan üst uca. */
 .range { margin-top:14px; }
 .rangeTrack { position:relative; height:5px; border-radius:3px; background:var(--line-soft); }
-.rangeKey { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 12px; margin-top:8px; font-size:13px; font-weight:600; color:var(--text-muted); }
+.rangeKey { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 12px; margin-top:8px; font-size:13px; font-weight:500; color:var(--text-muted); }
 .rangeKey span { display:inline-flex; align-items:center; gap:6px; }
 .rangeKey i { display:inline-block; width:12px; height:6px; border-radius:2px; }
 .rangeKey i[data-tone="proceeds"] { background:var(--primary-soft); }
@@ -454,16 +457,16 @@ select.cell[data-side="sell"] { color:var(--brass-ink); }
 
 /* Hesabın dayanağı: künye ızgarası. Değer üstte, bülten günü altında. */
 .basis { padding-top:18px; border-top:1px solid var(--line-soft); }
-.basisTitle { margin:0 0 12px; font-size:15px; font-weight:700; color:var(--text-strong); }
+.basisTitle { margin:0 0 12px; font-size:15px; font-weight:600; color:var(--text-strong); }
 .basisList { display:grid; grid-template-columns:repeat(auto-fit, minmax(128px, 1fr)); gap:14px 20px; margin:0; }
-.basisList dt { font-size:13px; font-weight:600; color:var(--text-muted); }
+.basisList dt { font-size:13px; font-weight:500; color:var(--text-muted); }
 .basisList dd { display:flex; flex-direction:column; gap:2px; margin:3px 0 0; font-size:15px; font-weight:600; color:var(--text-strong); }
 .basisNote { font-size:13px; font-weight:400; color:var(--text-muted); }
 
 /* Şelale: dört çubuk aynı TL ölçeğinde. Çubuk tam genişlikte bir öğe;
    konumu ve boyu yalnızca `transform` ile verilir, yani değer değişince
    yerleşim hesaplanmadan kayar (--from ve --span 0-1 arası oran). */
-.flowTitle { margin:0 0 12px; font-size:15px; font-weight:700; color:var(--text-strong); }
+.flowTitle { margin:0 0 12px; font-size:15px; font-weight:600; color:var(--text-strong); }
 .flow { display:flex; flex-direction:column; gap:14px; margin:0; padding:0; list-style:none; }
 .flowName { font-size:14px; font-weight:600; color:var(--text-strong); }
 .flowValue { font-size:15px; font-weight:600; color:var(--text-strong); white-space:nowrap; }
@@ -512,7 +515,7 @@ select.cell[data-side="sell"] { color:var(--brass-ink); }
 .mile[data-done="true"] .mileDot { border-color:var(--primary-soft); background:var(--primary-soft); }
 .mileName { display:block; font-size:15px; font-weight:600; line-height:1.3; color:var(--text-strong); }
 .mileDate { display:block; margin-top:2px; font-size:13px; line-height:1.4; color:var(--text-muted); }
-.todayPin { font-size:13px; font-weight:700; color:var(--text-strong); }
+.todayPin { font-size:13px; font-weight:600; color:var(--text-strong); }
 
 /* Telefonda dikey: ray solda, "Bugün" sırasına göre bir satır. */
 @media (max-width:767px) {
@@ -542,7 +545,7 @@ select.cell[data-side="sell"] { color:var(--brass-ink); }
 .whereCard { display:grid; grid-template-columns:36px minmax(0,1fr); gap:14px; align-self:start; padding:16px; border-radius:16px; background:var(--surface-sunken); }
 @media (min-width:640px) { .whereCard { padding:18px 20px; } }
 .whereCard .subTitle { margin-top:7px; }
-.subTitle { margin:0 0 10px; font-size:15px; font-weight:700; color:var(--text-strong); }
+.subTitle { margin:0 0 10px; font-size:15px; font-weight:600; color:var(--text-strong); }
 .checklist { display:grid; gap:0; margin:0; padding:0; list-style:none; }
 @media (min-width:560px) { .checklist { grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:24px; } }
 /* Satırın kendi sınıfı. `.check` adı bir dönem burada da kullanılıyordu ve
@@ -555,6 +558,10 @@ select.cell[data-side="sell"] { color:var(--brass-ink); }
 .inlineLink { position:relative; display:inline-flex; align-items:center; gap:4px; min-height:32px; font-size:13px; font-weight:600; color:var(--primary-ink); transition:color 180ms var(--ease-brand); }
 .inlineLink::after { content:""; position:absolute; inset:-6px 0; }
 .inlineLink:hover { color:var(--primary-hover); }
+/* Telefonda görünür satır 44 (19 Aralık 2026, mobil tur 2): alt alta iki
+   bağlantının `::after` alanları çakışıyor, üsttekinin alt yarısına dokunan
+   alttakini açıyordu (olc.mjs 390: "Hazır Beyan Sistemi" 139×32). */
+@media (max-width:639px) { .inlineLink:not(.emptyHow) { min-height:44px; } .inlineLink:not(.emptyHow)::after { content:none; } }
 
 /* ---------- Nasıl hesaplanır (TaxHow, 29 Eylül; 18 Ekim yeniden) ----------
    Solda simgeli dikey ray, sağda çalışılmış örnek. Eski altı sütunluk yatay
@@ -578,7 +585,7 @@ select.cell[data-side="sell"] { color:var(--brass-ink); }
    (mavi etkileşim değil, anlatımın kimliği: hesaplayıcının adım düğümleriyle
    aynı aile). Numara örnek kartındaki satır numaralarıyla eşleşiyor. */
 .howNode { position:absolute; left:0; top:0; display:grid; place-items:center; width:40px; height:40px; border-radius:12px; background:var(--primary-tint); box-shadow:inset 0 0 0 1px var(--primary-faint); color:var(--primary-ink); }
-.howNum { position:absolute; right:-6px; bottom:-6px; display:grid; place-items:center; min-width:20px; height:20px; padding:0 5px; border-radius:999px; background:var(--panel-fixed); box-shadow:inset 0 0 0 1px var(--line); font-size:13px; font-weight:700; line-height:1; color:var(--text-strong); }
+.howNum { position:absolute; right:-6px; bottom:-6px; display:grid; place-items:center; min-width:20px; height:20px; padding:0 5px; border-radius:999px; background:var(--panel-fixed); box-shadow:inset 0 0 0 1px var(--line); font-size:13px; font-weight:600; line-height:1; color:var(--text-strong); }
 /* Başlık 40 piksellik karonun ortasında: 15 × 1,3 = 19,5 piksellik satır,
    (40 − 19,5) / 2 ≈ 10. */
 .howTitle { width:fit-content; max-width:100%; margin:10px 0 4px; font-size:15px; font-weight:600; line-height:1.3; letter-spacing:-.01em; color:var(--text-strong); }
@@ -634,7 +641,7 @@ select.cell[data-side="sell"] { color:var(--brass-ink); }
   }
 }
 .exampleHead { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px; }
-.exampleTitle { margin:0; font-size:17px; font-weight:700; line-height:1.3; letter-spacing:-.015em; color:var(--text-strong); }
+.exampleTitle { margin:0; font-size:17px; font-weight:600; line-height:1.3; letter-spacing:-.015em; color:var(--text-strong); }
 /* "Varsayımsal" rozeti nötr: pirinç bu sayfada endeksleme demek, mavi eylem. */
 .exampleTag { display:inline-flex; align-items:center; min-height:24px; padding:0 10px; border-radius:999px; background:var(--panel-fixed); box-shadow:inset 0 0 0 1px var(--line); font-size:13px; font-weight:600; color:var(--text-body); }
 .exampleLead { margin:8px 0 0; max-width:60ch; font-size:13px; line-height:1.55; color:var(--text-muted); }
@@ -642,7 +649,7 @@ select.cell[data-side="sell"] { color:var(--brass-ink); }
 .exampleRow { display:grid; grid-template-columns:24px minmax(0,1fr) auto; align-items:baseline; gap:3px 10px; padding:5px 0; }
 .exampleRow[data-first] { margin-top:4px; padding-top:10px; border-top:1px solid var(--line-soft); }
 .exampleRow > .track, .exampleRow > .flowNote { grid-column:2 / -1; }
-.exampleStep { display:grid; place-items:center; align-self:center; width:22px; height:22px; border-radius:999px; background:var(--panel-fixed); box-shadow:inset 0 0 0 1px var(--line); font-size:13px; font-weight:700; line-height:1; color:var(--text-strong); }
+.exampleStep { display:grid; place-items:center; align-self:center; width:22px; height:22px; border-radius:999px; background:var(--panel-fixed); box-shadow:inset 0 0 0 1px var(--line); font-size:13px; font-weight:600; line-height:1; color:var(--text-strong); }
 .exampleStep:empty { visibility:hidden; }
 .exampleRow[data-strong] .flowValue { font-size:18px; letter-spacing:-.02em; }
 .exampleFoot { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-top:14px; padding-top:14px; border-top:1px solid var(--line-soft); }
@@ -672,11 +679,11 @@ select.cell[data-side="sell"] { color:var(--brass-ink); }
 .stairs { display:grid; grid-template-columns:repeat(var(--n, 5), minmax(0,1fr)); gap:0 4px; margin:0; padding:0; list-style:none; }
 .stair { display:flex; min-width:0; flex-direction:column; }
 .stairPlot { display:flex; flex-direction:column; justify-content:flex-end; height:150px; border-bottom:1px solid var(--line-strong); }
-.stairRate { margin:0 0 6px 2px; font-size:15px; font-weight:700; line-height:20px; letter-spacing:-.01em; color:var(--text-body); }
+.stairRate { margin:0 0 6px 2px; font-size:15px; font-weight:600; line-height:20px; letter-spacing:-.01em; color:var(--text-body); }
 .stairBlock { display:block; height:calc(var(--h, 1) * (100% - 26px)); border-top:5px solid var(--line-strong); border-radius:4px 4px 0 0; background:var(--line-soft); }
 .stair[data-sample] .stairRate { color:var(--text-strong); }
 .stair[data-sample] .stairBlock { border-top-color:var(--primary); background:var(--primary-wash); }
-.stairAxis { padding:6px 0 0 2px; font-size:13px; font-weight:600; line-height:1.3; white-space:nowrap; color:var(--text-muted); }
+.stairAxis { padding:6px 0 0 2px; font-size:13px; font-weight:500; line-height:1.3; white-space:nowrap; color:var(--text-muted); }
 .stairShort { display:none; }
 /* KISA EKSEN dar kapta. Ölçüldü (18 Ekim, TR): en uzun tam etiket
    "5.300.000 ₺" 68 piksel; 1280'de kap 551 / sütun 107, 1024'te 439 / 85 —
@@ -685,7 +692,7 @@ select.cell[data-side="sell"] { color:var(--brass-ink); }
    kısa etiket 11 puntoda 43 piksel. Eşik 400: sütun ≥ 77 piksel. */
 @container stairs (max-width:399px) { .stairFull { display:none; } .stairShort { display:inline; } }
 @container stairs (max-width:279px) { .stairAxis { font-size:13px; padding-left:0; } .stairRate { font-size:14px; } }
-.stairsKey { display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:12px; font-size:13px; font-weight:600; color:var(--text-muted); }
+.stairsKey { display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:12px; font-size:13px; font-weight:500; color:var(--text-muted); }
 .stairsKey span { display:inline-flex; align-items:center; gap:6px; }
 .stairsKey i { display:inline-block; width:12px; height:6px; border-radius:2px; background:var(--line-strong); }
 .stairsKey i[data-tone="sample"] { background:var(--primary); }
@@ -693,7 +700,7 @@ select.cell[data-side="sell"] { color:var(--brass-ink); }
 /* Örnek matrah: tek çukur ton (çalışılmış örnekle aynı aile). */
 .sample { margin-top:20px; padding:16px; border-radius:16px; background:var(--surface-sunken); container:sample / inline-size; }
 @media (min-width:640px) { .sample { padding:18px 20px; } }
-.sampleTitle { margin:0; font-size:15px; font-weight:700; line-height:1.3; letter-spacing:-.01em; color:var(--text-strong); }
+.sampleTitle { margin:0; font-size:15px; font-weight:600; line-height:1.3; letter-spacing:-.01em; color:var(--text-strong); }
 .sampleLead { margin:4px 0 0; max-width:62ch; font-size:13px; line-height:1.55; color:var(--text-muted); }
 .slices { display:flex; flex-direction:column; margin:12px 0 0; padding:0; list-style:none; }
 /* Dar kapta üç sütun sığmıyor: "600.000 ₺ × %27" ikinci satıra iniyor. */
@@ -702,7 +709,7 @@ select.cell[data-side="sell"] { color:var(--brass-ink); }
 .sliceRate { font-weight:600; color:var(--text-body); }
 .sliceAmount { grid-column:1 / -1; grid-row:2; font-size:13px; color:var(--text-muted); white-space:nowrap; }
 .sliceTax { font-weight:600; color:var(--text-strong); text-align:right; white-space:nowrap; }
-.slices li[data-total] .sliceRate, .slices li[data-total] .sliceTax { font-weight:700; color:var(--text-strong); }
+.slices li[data-total] .sliceRate, .slices li[data-total] .sliceTax { font-weight:600; color:var(--text-strong); }
 /* 10 Kasım 2026: dar kapta (iki sütun) toplam satırının boş orta hücresi
    tutarı ikinci satıra, sol sütuna itiyordu (390: "232.500₺" öteki
    tutarlardan 12 piksel içeride ve bir satır aşağıda). Dar kapta hücre
@@ -714,7 +721,7 @@ select.cell[data-side="sell"] { color:var(--brass-ink); }
   .sliceAmount { grid-column:auto; grid-row:auto; font-size:14px; text-align:right; }
 }
 .rates { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px 20px; margin:14px 0 12px; padding-top:14px; border-top:1px solid var(--line-soft); }
-.rates dt, .facts dt { font-size:13px; font-weight:600; line-height:1.3; color:var(--text-muted); }
+.rates dt, .facts dt { font-size:13px; font-weight:500; line-height:1.3; color:var(--text-muted); }
 .rates dd, .facts dd { margin:3px 0 0; font-size:22px; font-weight:600; line-height:1.1; letter-spacing:-.025em; color:var(--text-strong); white-space:nowrap; }
 .rateHint { display:block; margin-top:6px; font-size:13px; line-height:1.45; color:var(--text-muted); }
 .factTrack { display:block; height:5px; margin-top:8px; border-radius:3px; background:var(--line-soft); overflow:hidden; }
@@ -773,7 +780,7 @@ select.cell[data-side="sell"] { color:var(--brass-ink); }
    alanının hairline ritmi. */
 .brackets { display:grid; gap:8px; padding-top:18px; margin-top:18px; border-top:1px solid var(--line-soft); }
 .bracketTable { width:100%; border-collapse:separate; border-spacing:0; font-size:13.5px; }
-.bracketTable thead th { padding:0 10px 6px; text-align:right; font-size:13px; font-weight:600; color:var(--text-muted); }
+.bracketTable thead th { padding:0 10px 6px; text-align:right; font-size:13px; font-weight:500; color:var(--text-muted); }
 .bracketTable thead th:first-child { padding-left:12px; text-align:left; }
 .bracketTable tbody th, .bracketTable tbody td { padding:9px 10px; border-top:1px solid var(--line-soft); text-align:right; color:var(--text-muted); white-space:nowrap; }
 .bracketTable tbody th { padding-left:12px; text-align:left; font-weight:600; }
@@ -781,16 +788,16 @@ select.cell[data-side="sell"] { color:var(--brass-ink); }
 .bracketTable tbody tr[data-current] > * { background:var(--primary-tint); }
 .bracketTable tbody tr[data-current] th { box-shadow:inset 3px 0 var(--primary); border-radius:8px 0 0 8px; }
 .bracketTable tbody tr[data-current] td:last-child { border-radius:0 8px 8px 0; }
-.bracketTable tbody tr[data-current] td:nth-child(2) { color:var(--primary-ink); font-weight:700; }
+.bracketTable tbody tr[data-current] td:nth-child(2) { color:var(--primary-ink); font-weight:600; }
 .bracketYours {
   display:inline-block; margin-left:8px; padding:1px 7px; border-radius:999px;
-  background:var(--primary-wash); color:var(--primary-ink); font-size:13px; font-weight:700; vertical-align:1px;
+  background:var(--primary-wash); color:var(--primary-ink); font-size:13px; font-weight:600; vertical-align:1px;
 }
 /* DAR EKRANDA SABİT SÜTUNLAR (320'de ölçüldü: "Bu Dilimden" sütunu kabın
    dışına taşıp kesiliyordu). Aralık sütunu iki satıra sarabiliyor, sayılar
    bölünmüyor; oran dar, dilim vergisi sağda tam okunuyor. */
 @media (max-width: 519px) {
-  .bracketTable { table-layout:fixed; font-size:12.5px; }
+  .bracketTable { table-layout:fixed; font-size:13px; }
   .bracketTable thead th:nth-child(1) { width:50%; }
   .bracketTable thead th:nth-child(2) { width:17%; }
   .bracketTable thead th:nth-child(3) { width:33%; white-space:normal; }
@@ -808,7 +815,7 @@ select.cell[data-side="sell"] { color:var(--brass-ink); }
 .flowMap { padding:14px 14px 16px; border-radius:16px; background:var(--surface); }
 .flowMapHead { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 16px; margin-bottom:16px; }
 .flowMapHead .basisTitle { margin:0; }
-.flowMeter { display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:600; color:var(--text-muted); }
+.flowMeter { display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:500; color:var(--text-muted); }
 .flowMeterBars { display:inline-flex; gap:3px; }
 .flowMeterBars i { width:16px; height:5px; border-radius:999px; background:var(--line); transition:background-color 180ms var(--ease-brand); }
 .flowMeterBars i[data-on] { background:var(--primary); }
@@ -837,16 +844,16 @@ select.cell[data-side="sell"] { color:var(--brass-ink); }
 .flowNode[data-state="done"] .flowDot svg { animation:need-tick 420ms var(--ease-spring) both; }
 @keyframes need-tick { from { transform:scale(.4); opacity:0; } }
 .flowCopy { display:flex; flex-direction:column; gap:2px; min-width:0; }
-.fmTitle { font-size:14.5px; font-weight:700; line-height:1.3; letter-spacing:-.005em; color:var(--text-strong); }
+.fmTitle { font-size:14.5px; font-weight:600; line-height:1.3; letter-spacing:-.005em; color:var(--text-strong); }
 .flowHint { font-size:13px; line-height:1.4; color:var(--text-muted); }
 .flowNode[data-state="outcome"] .fmTitle { color:var(--text-body); }
-.flowState { font-size:13px; font-weight:600; color:var(--text-muted); white-space:nowrap; }
+.flowState { font-size:13px; font-weight:500; color:var(--text-muted); white-space:nowrap; }
 .flowNode[data-state="done"] .flowState { color:var(--primary-ink); }
 .flowNode[data-state="active"] .flowState { color:var(--text-body); }
 /* Girdi ile sonucun arasında künye: "Sonuç". Rayın sağında, iki düğüm
    arasındaki boşlukta (düğümün ızgarası bozulmasın diye mutlak konumlu). */
 .flowNode[data-kind="input"]:nth-child(3) { padding-bottom:38px; }
-.flowDivider { position:absolute; left:50px; right:0; top:-26px; display:flex; align-items:center; gap:10px; font-size:13px; line-height:14px; font-weight:700; letter-spacing:.02em; color:var(--text-muted); }
+.flowDivider { position:absolute; left:50px; right:0; top:-26px; display:flex; align-items:center; gap:10px; font-size:13px; line-height:14px; font-weight:600; letter-spacing:.02em; color:var(--text-muted); }
 .flowDivider::after { content:""; flex:1; height:1px; background:var(--line-soft); }
 /* Giriş animasyonu yok (10 Kasım 2026): düğümler opaklık 0'dan 6 piksel
    kayarak geliyordu (500 ms + 70 ms kademe), ilk ekranda. Rayın hareketi
@@ -884,7 +891,7 @@ select.cell[data-side="sell"] { color:var(--brass-ink); }
 .comboList:popover-open { position:fixed; inset:auto; top:var(--cb-top); left:var(--cb-left); width:var(--cb-width); max-height:var(--cb-max-h, 288px); color:inherit; }
 .comboOption { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:baseline; gap:10px; min-height:40px; padding:9px 10px; border-radius:8px; cursor:pointer; }
 .comboOption[data-active] { background:var(--primary-tint); }
-.comboSymbol { font-family:var(--font-mono); font-size:14px; font-weight:700; color:var(--text-strong); }
+.comboSymbol { font-size:14px; font-weight:700; color:var(--text-strong); }
 .comboName { overflow:hidden; font-size:14px; white-space:nowrap; text-overflow:ellipsis; color:var(--text-muted); }
 
 .ladderNext { font-size:13px; font-weight:600; color:var(--text-body); }
@@ -928,7 +935,7 @@ select.cell[data-side="sell"] { color:var(--brass-ink); }
 .wfLink { position:absolute; z-index:1; bottom:calc(var(--level, 0) * 100%); left:calc((var(--a) + .5) * 100cqw / var(--n, 5) + var(--half)); width:calc((var(--b) - var(--a)) * 100cqw / var(--n, 5) - var(--half) * 2); border-top:1px dashed var(--text-muted); pointer-events:none; transition:bottom 700ms var(--ease-brand); }
 .wfAxis { display:grid; grid-template-columns:repeat(var(--n, 5), minmax(0,1fr)); margin:8px 0 0; padding:0; list-style:none; }
 .wfAxis li { display:flex; justify-content:center; }
-.wfNum { display:grid; place-items:center; width:20px; height:20px; border-radius:999px; background:var(--panel-fixed); box-shadow:inset 0 0 0 1px var(--line); font-size:13px; font-weight:700; line-height:1; color:var(--text-strong); transition:box-shadow 180ms var(--ease-brand); }
+.wfNum { display:grid; place-items:center; width:20px; height:20px; border-radius:999px; background:var(--panel-fixed); box-shadow:inset 0 0 0 1px var(--line); font-size:13px; font-weight:600; line-height:1; color:var(--text-strong); transition:box-shadow 180ms var(--ease-brand); }
 .wfAxis li[data-on] .wfNum, .wfRow[data-on] .wfNum { box-shadow:inset 0 0 0 1.5px var(--primary-soft); }
 .wfList { display:flex; flex-direction:column; margin:14px 0 0; padding:0; list-style:none; }
 .wfRow { display:grid; grid-template-columns:20px 10px minmax(0,1fr) auto; align-items:center; gap:2px 10px; padding:8px 0; border-top:1px solid var(--line-soft); transition:opacity 180ms var(--ease-brand); }
@@ -951,12 +958,12 @@ select.cell[data-side="sell"] { color:var(--brass-ink); }
 .band { display:grid; gap:10px; margin-bottom:10px; }
 .bandGrid { display:grid; column-gap:3px; }
 .bandSlice, .bandMerged { display:grid; grid-template-rows:16px var(--lane-h, 5px) 16px; row-gap:7px; min-width:0; }
-.bandRate { align-self:end; font-size:13px; font-weight:700; line-height:1; white-space:nowrap; color:var(--text-strong); }
-.bandTax { font-size:13px; font-weight:600; line-height:1; white-space:nowrap; color:var(--text-muted); }
+.bandRate { align-self:end; font-size:13px; font-weight:600; line-height:1; white-space:nowrap; color:var(--text-strong); }
+.bandTax { font-size:13px; font-weight:500; line-height:1; white-space:nowrap; color:var(--text-muted); }
 .bandSlice:not([data-labeled]) .bandRate, .bandSlice:not([data-labeled]) .bandTax { visibility:hidden; }
 .bandMerged { z-index:1; pointer-events:none; }
-.bandMerged b { grid-row:1; align-self:end; font-size:13px; font-weight:700; line-height:1; white-space:nowrap; color:var(--text-strong); }
-.bandMergedTax { grid-row:3; font-size:13px; font-weight:600; line-height:1; white-space:nowrap; color:var(--text-muted); }
+.bandMerged b { grid-row:1; align-self:end; font-size:13px; font-weight:600; line-height:1; white-space:nowrap; color:var(--text-strong); }
+.bandMergedTax { grid-row:3; font-size:13px; font-weight:500; line-height:1; white-space:nowrap; color:var(--text-muted); }
 /* Şerit kulvar dilinde (5 piksel): dolu kısım dilimin tonu, kalanı kulvar.
    Ton yumuşak mavide oranla yoğunlaşıyor; iğne matrahın yeri (metin rengi). */
 .bandStrip { position:relative; border-radius:3px; background:var(--line-soft); }
@@ -967,7 +974,7 @@ select.cell[data-side="sell"] { color:var(--brass-ink); }
 
 /* ---- Takvimin ay ölçeği ---- */
 .mscale { margin-top:32px; padding-top:18px; border-top:1px solid var(--line-soft); }
-.msTitle { margin:0 0 6px; font-size:13px; font-weight:600; color:var(--text-muted); }
+.msTitle { margin:0 0 6px; font-size:13px; font-weight:500; color:var(--text-muted); }
 .msLane { position:relative; height:var(--lane-h, 5px); margin-top:20px; border-radius:3px; background:var(--line-soft); }
 .msPassed { position:absolute; inset:0; border-radius:3px; background:var(--primary-faint); transform-origin:0 50%; transform:scaleX(var(--at, 0)); transition:transform 900ms var(--ease-brand); }
 @starting-style { .msPassed { transform:scaleX(0); } }
@@ -977,9 +984,9 @@ select.cell[data-side="sell"] { color:var(--brass-ink); }
 .msTick { position:absolute; top:-5px; bottom:-5px; left:calc(var(--at) * 100%); width:3px; margin-left:-3px; border-radius:2px; background:var(--text-strong); }
 .msNow { position:absolute; top:50%; left:calc(var(--at) * 100%); width:11px; height:11px; margin:-5.5px 0 0 -5.5px; border-radius:999px; background:var(--panel-fixed); box-shadow:inset 0 0 0 3px var(--text-strong); }
 .msAxis { display:grid; grid-template-columns:repeat(var(--n, 19), minmax(0,1fr)); margin:6px 0 0; padding:0; list-style:none; }
-.msAxis li { display:flex; flex-direction:column; gap:3px; min-width:0; padding:4px 0 0 3px; border-left:1px solid var(--line-soft); font-size:13px; font-weight:600; line-height:1; color:var(--text-muted); }
+.msAxis li { display:flex; flex-direction:column; gap:3px; min-width:0; padding:4px 0 0 3px; border-left:1px solid var(--line-soft); font-size:13px; font-weight:500; line-height:1; color:var(--text-muted); }
 .msAxis li[data-jan] { border-left-color:var(--line-strong); }
-.msAxis li b { font-size:13px; font-weight:700; color:var(--text-strong); }
+.msAxis li b { font-size:13px; font-weight:600; color:var(--text-strong); }
 .msKey { display:flex; flex-wrap:wrap; gap:6px 16px; margin:12px 0 0; font-size:13px; font-weight:600; color:var(--text-body); }
 .msKey span { display:inline-flex; align-items:center; gap:7px; }
 .msKey i { display:inline-block; flex-shrink:0; }
@@ -1005,7 +1012,7 @@ select.cell[data-side="sell"] { color:var(--brass-ink); }
    Beyan Sınırı" iki satıra kırılıp sayısını komşularından 18 piksel aşağı
    itiyordu; künye üstte, sayı hücrenin dibinde. */
 .coverFacts > div { display:flex; min-width:0; flex-direction:column; justify-content:space-between; }
-.coverFacts dt { font-size:13px; font-weight:600; line-height:1.35; color:var(--text-muted); }
+.coverFacts dt { font-size:13px; font-weight:500; line-height:1.35; color:var(--text-muted); }
 /* Taşınan sınırın notu künyenin ikinci satırı (6 Kasım, inceleme; TaxCover). */
 .coverNote { display:block; font-weight:400; }
 .coverFacts dd { margin:4px 0 0; font-size:20px; font-weight:600; line-height:1.15; letter-spacing:-.02em; white-space:nowrap; color:var(--text-strong); }
@@ -1024,7 +1031,7 @@ select.cell[data-side="sell"] { color:var(--brass-ink); }
 .ribbonGrid { display:grid; gap:20px; }
 @container (min-width:520px) { .ribbonGrid { grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:28px; } }
 .ribbonGroup { min-width:0; margin:0; }
-.ribbonTitle { margin:0 0 12px; font-size:15px; font-weight:700; line-height:1.3; color:var(--text-strong); }
+.ribbonTitle { margin:0 0 12px; font-size:15px; font-weight:600; line-height:1.3; color:var(--text-strong); }
 .ribbonLanes { display:flex; flex-direction:column; gap:12px; margin:0; padding:0; list-style:none; }
 .ribbonLane { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:baseline; gap:2px 12px; }
 .ribbonName { display:flex; min-width:0; flex-direction:column; font-size:14px; font-weight:600; line-height:1.3; color:var(--text-strong); }
@@ -1105,8 +1112,8 @@ select.cell[data-side="sell"] { color:var(--brass-ink); }
 .mbButton:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }
 .mbArrow { display:grid; flex-shrink:0; place-items:center; width:40px; height:40px; border-radius:999px; background:var(--primary); color:var(--on-primary); box-shadow:var(--shadow-button); }
 .mbCopy { display:flex; min-width:0; flex-direction:column; gap:2px; }
-.mbLabel { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; font-size:13px; font-weight:600; line-height:1.3; color:var(--text-muted); }
-.mbVerdict { display:inline-flex; align-items:center; height:20px; padding:0 8px; border-radius:999px; background:var(--surface-elevated); font-size:13px; font-weight:700; white-space:nowrap; color:var(--text-strong); }
+.mbLabel { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; font-size:13px; font-weight:500; line-height:1.3; color:var(--text-muted); }
+.mbVerdict { display:inline-flex; align-items:center; height:20px; padding:0 8px; border-radius:999px; background:var(--surface-elevated); font-size:13px; font-weight:600; white-space:nowrap; color:var(--text-strong); }
 .mbVerdict[data-need="yes"] { background:var(--primary-tint); color:var(--primary-ink); }
 .mbCopy b { font-size:19px; font-weight:600; line-height:1.15; letter-spacing:-.02em; white-space:nowrap; color:var(--text-strong); }
 /* Vergi aralığı iki tutar (6 Kasım, inceleme): bir punto küçük ve tirenin

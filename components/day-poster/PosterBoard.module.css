@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* Posterin panosu — gerekçe PosterBoard.tsx.
    Derinlik tonla; gölge, cam yok. Degrade yalnız günün kısa başlığında
    (`.display-ink`, izinli "kısa display başlık"). Renk yalnız yönden.
@@ -38,7 +39,7 @@
 .storyTitle {
   width: fit-content;
   font-size: var(--title);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.04;
   letter-spacing: -0.045em;
   white-space: nowrap;
@@ -75,11 +76,11 @@
 .anchorName {
   color: var(--text-strong);
   font-size: var(--text-small);
-  font-weight: 700;
+  font-weight: 600;
 }
 .anchorValue {
   font-size: clamp(2rem, 1.5rem + 1.3vw, 2.75rem);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
   letter-spacing: -0.045em;
   white-space: nowrap;
@@ -143,7 +144,7 @@
   margin: 0;
   color: var(--text-strong);
   font-size: var(--text-title);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
 .hint {
@@ -215,7 +216,7 @@
 .figValue {
   margin-top: 4px;
   font-size: var(--text-heading);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.1;
   letter-spacing: -0.03em;
   white-space: nowrap;
@@ -227,7 +228,7 @@
 .figName { margin-top: 4px; color: var(--text-strong); font-size: var(--text-base); font-weight: 600; line-height: 1.3; }
 .indexList { display: grid; gap: 3px; margin-top: 6px; font-size: var(--text-small); }
 .indexRow { display: flex; justify-content: space-between; gap: 12px; color: var(--text-strong); font-weight: 600; }
-.indexRow > span:last-child { font-weight: 700; white-space: nowrap; }
+.indexRow > span:last-child { font-weight: 600; white-space: nowrap; }
 
 .share {
   display: flex;
@@ -245,8 +246,12 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  /* Tek kelimelik "Yatay"/"Dikey" 33–35 px genişlikteydi (19 Aralık 2026,
+     390'da ölçüldü); dokunma alanı 44 × 44 tabanına çıkar. */
+  min-width: 44px;
+  justify-content: center;
   color: var(--primary);
-  font-weight: 700;
+  font-weight: 600;
 }
 @media (min-width: 640px) {
   .share a { min-height: 32px; }

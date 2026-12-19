@@ -287,8 +287,9 @@ export default async function MarketHoursPage() {
           title={L.overnightTitle}
           action={
             <span className="flex flex-wrap gap-3 text-small font-semibold text-primary-ink">
-              <a className="hover:underline" href="https://www.nasdaqtrader.com/TraderNews.aspx?id=ETA2026-77">Nasdaq</a>
-              <a className="hover:underline" href="https://www.nyse.com/trade/equities/extended-hours-trading">NYSE Arca</a>
+              {/* Kaynak bağlantıları 20 px yüksekti (19 Aralık 2026, 390); telefonda 44. */}
+              <a className="inline-flex min-h-11 items-center hover:underline sm:min-h-0" href="https://www.nasdaqtrader.com/TraderNews.aspx?id=ETA2026-77">Nasdaq</a>
+              <a className="inline-flex min-h-11 items-center hover:underline sm:min-h-0" href="https://www.nyse.com/trade/equities/extended-hours-trading">NYSE Arca</a>
             </span>
           }
         />

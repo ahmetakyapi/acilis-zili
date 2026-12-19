@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* Siluetin sahnesi — gerekçe SkyScene.tsx; çizim SkyMarks.module.css,
    yerleşim lib/day-skyline.ts.
    Sahne bir PENCERE: yuvarlak köşeli tek bir tablo, üstü gök, altı su.
@@ -205,7 +206,7 @@
 .districtName {
   color: var(--text-strong);
   font-size: var(--text-nano);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.25;
   text-wrap: balance;
   /* "Communication Services" telefonda 86 birimlik mahalleye tek kelime
@@ -219,7 +220,7 @@
 }
 .districtValue {
   font-size: var(--text-nano);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.3;
 }
 
@@ -265,7 +266,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.tipValue { margin-left: auto; font-size: var(--text-title); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; white-space: nowrap; }
+.tipValue { margin-left: auto; font-size: var(--text-title); font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; white-space: nowrap; }
 .tipMeta { color: var(--text-muted); font-size: var(--text-nano); line-height: 1.35; }
 .tipLink {
   display: inline-flex;
@@ -273,7 +274,7 @@
   min-height: 44px;
   color: var(--primary);
   font-size: var(--text-small);
-  font-weight: 700;
+  font-weight: 600;
 }
 @keyframes tip-in { from { opacity: 0; } }
 
@@ -292,7 +293,7 @@
   stroke: var(--premium-surface);
   stroke-width: 3px;
   stroke-linejoin: round;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.01em;
 }
 .tagSymbol { fill: var(--text-strong); }
@@ -360,13 +361,13 @@
   place-items: center;
   color: var(--text-muted);
   font-size: var(--text-nano);
-  font-weight: 700;
+  font-weight: 600;
 }
 .readoutId { grid-area: id; display: grid; min-width: 0; }
 .readoutValue {
   grid-area: value;
   font-size: var(--text-title);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.03em;
   line-height: 1.1;
   white-space: nowrap;
@@ -402,7 +403,7 @@
   padding-inline: 12px;
   color: var(--primary);
   font-size: var(--text-small);
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -438,7 +439,7 @@
 .highlightsTitle {
   color: var(--text-strong);
   font-size: var(--text-base);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.3;
 }
 .chips {
@@ -496,7 +497,7 @@
   box-shadow: 0 0 0 1.5px var(--surface-sunken);
   color: var(--page-bg);
   font-size: var(--text-nano);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
   letter-spacing: -0.02em;
 }
@@ -530,7 +531,7 @@
 .chipValue {
   flex: none;
   font-size: var(--text-base);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.2;
   white-space: nowrap;

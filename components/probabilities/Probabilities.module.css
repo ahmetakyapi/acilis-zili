@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* Olasılıklar (25 Ekim; görsel tur aynı gün). Gerekçeler bileşenlerde;
    burada ölçüler. Derinlik tonla, gölge/cam/ışıma yok, her geçiş
    `--ease-brand`.
@@ -62,7 +63,7 @@
 .tile:hover { border-color: var(--primary-faint); background: color-mix(in srgb, var(--premium-surface) 94%, var(--primary)); }
 .tile:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px; }
 .tileLabel { grid-area: label; min-width: 0; font-size: var(--text-small); font-weight: 600; line-height: 1.35; color: var(--text-body); }
-.tileWord { grid-area: word; display: inline-flex; align-items: center; gap: 6px; min-width: 0; font-size: var(--text-read); font-weight: 700; line-height: 1.25; color: var(--text-strong); }
+.tileWord { grid-area: word; display: inline-flex; align-items: center; gap: 6px; min-width: 0; font-size: var(--text-read); font-weight: 600; line-height: 1.25; color: var(--text-strong); }
 .tileWord > i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; background: var(--tone); flex: none; }
 .tileMeta { grid-area: meta; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 6px; min-height: 22px; }
 /* 24 saat rozeti: ton farkı (çökük zemin), metin mürekkepte; ok işareti söyler. */
@@ -85,7 +86,7 @@
 .gaugeSvg { display: block; width: 100%; height: auto; aspect-ratio: 100 / 59; overflow: visible; }
 .gaugeFigure {
   position: absolute; left: 50%; bottom: -2px; transform: translateX(-50%);
-  font-size: 28px; line-height: 1; font-weight: 700; letter-spacing: -.03em; color: var(--text-strong); white-space: nowrap;
+  font-size: 28px; line-height: 1; font-weight: 600; letter-spacing: -.03em; color: var(--text-strong); white-space: nowrap;
 }
 .gaugeFigure[data-resolved] { bottom: 4px; font-size: var(--text-small); letter-spacing: 0; }
 @media (min-width: 900px) { .gauge { width: 136px; } .gaugeFigure { font-size: 30px; } }
@@ -155,20 +156,20 @@ div.cardFoot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16p
 .chips li { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; padding: 2px 7px 2px 6px; border-radius: 999px; background: var(--surface-sunken); font-size: var(--text-tiny); line-height: 1.2; color: var(--text-muted); white-space: nowrap; }
 .chips li > b { font-weight: 600; color: var(--text-body); }
 .chips li[data-lead] { background: color-mix(in srgb, var(--tone) 16%, transparent); color: var(--text-strong); font-weight: 600; }
-.chips li[data-lead] > b { font-weight: 700; color: var(--text-strong); }
+.chips li[data-lead] > b { font-weight: 600; color: var(--text-strong); }
 .chips i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: var(--tone); flex: none; }
 
 /* Meclis satırı: ad ve iki pay aynı hatta, altında çubuk ve küçük çizgi. */
 .chamber { display: flex; flex-direction: column; gap: 6px; }
 .chamber + .chamber { padding-top: 10px; border-top: 1px solid var(--line-soft); }
 .chamberHead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.chamberHead h3 { margin: 0; font-size: var(--text-small); font-weight: 700; color: var(--text-strong); }
+.chamberHead h3 { margin: 0; font-size: var(--text-small); font-weight: 600; color: var(--text-strong); }
 .chamberShares { display: inline-flex; align-items: baseline; gap: 14px; }
 .chamberShares > span { display: inline-flex; align-items: center; gap: 5px; }
-.chamberShares b { font-size: var(--text-lead); line-height: 1; font-weight: 700; letter-spacing: -.02em; color: var(--text-strong); }
+.chamberShares b { font-size: var(--text-lead); line-height: 1; font-weight: 600; letter-spacing: -.02em; color: var(--text-strong); }
 .chamberShares [data-trail] b { font-weight: 600; color: var(--text-body); }
 .result { border-inline-start: 3px solid var(--tone); display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: var(--radius-lg); background: var(--surface-sunken); }
-.result b { font-size: var(--text-lead); font-weight: 700; color: var(--text-strong); }
+.result b { font-size: var(--text-lead); font-weight: 600; color: var(--text-strong); }
 .result span { font-size: var(--text-tiny); color: var(--text-muted); }
 
 /* ------------------------------------------------------------ ÇİZGİ
@@ -221,14 +222,14 @@ div.cardFoot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16p
    aylık 2020 resesyonu 350 piksellik şeritte 1,8 piksele düşüyordu. */
 .history { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid var(--line-soft); }
 .historyHead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; }
-.historyHead h3 { margin: 0; font-size: var(--text-small); font-weight: 700; color: var(--text-strong); }
+.historyHead h3 { margin: 0; font-size: var(--text-small); font-weight: 600; color: var(--text-strong); }
 .historyHead > span { font-size: var(--text-tiny); color: var(--text-muted); }
 .historyTrack { position: relative; height: 18px; margin-top: 16px; border-radius: 4px; background: var(--surface-sunken); }
 .historySpan { position: absolute; top: 0; bottom: 0; min-width: 3px; border-radius: 3px; background: var(--share-rest); }
 .historyNow { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--text-strong); opacity: .55; }
 .historyNext { position: absolute; top: 0; bottom: 0; border: 1.5px dashed var(--tone); border-radius: 4px; background: color-mix(in srgb, var(--tone) 22%, transparent); }
 .historyNextLabel { position: absolute; right: 0; bottom: calc(100% + 3px); font-size: var(--text-tiny); line-height: 1.2; color: var(--text-muted); white-space: nowrap; }
-.historyNextLabel b { font-weight: 700; color: var(--text-strong); }
+.historyNextLabel b { font-weight: 600; color: var(--text-strong); }
 .historyAxis { position: relative; height: 16px; font-size: var(--text-nano); color: var(--text-muted); }
 .historyAxis > span { position: absolute; top: 0; transform: translateX(-50%); }
 .historyAxis > span:first-child { transform: none; }
@@ -256,10 +257,10 @@ div.cardFoot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16p
 .pathPlot { position: relative; width: 100%; height: var(--plot-h); }
 .pathDot { position: absolute; left: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--premium-surface); border: 2px solid var(--text-strong); }
 .pathCol[data-today] .pathDot { background: var(--text-strong); }
-.pathValue { position: absolute; left: 50%; transform: translate(-50%, calc(-100% - 8px)); font-size: var(--text-tiny); line-height: 1.2; font-weight: 700; color: var(--text-strong); white-space: nowrap; }
+.pathValue { position: absolute; left: 50%; transform: translate(-50%, calc(-100% - 8px)); font-size: var(--text-tiny); line-height: 1.2; font-weight: 600; color: var(--text-strong); white-space: nowrap; }
 .pathStep { display: inline-flex; align-items: center; gap: 3px; min-height: 22px; padding: 2px 7px; border-radius: 999px; background: color-mix(in srgb, var(--tone) 15%, transparent); font-size: var(--text-tiny); line-height: 1.2; color: var(--text-strong); white-space: nowrap; }
 .pathStep > svg { color: var(--tone); flex: none; }
-.pathStep > b { font-weight: 700; }
+.pathStep > b { font-weight: 600; }
 .pathUnit { color: var(--text-muted); }
 .pathStep[data-empty] { visibility: hidden; }
 .pathDate { font-size: var(--text-tiny); color: var(--text-body); white-space: nowrap; }
@@ -315,7 +316,7 @@ div.cardFoot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16p
 /* Renk kartı biraz geniş: beş çip 1440'ta tek satıra sığsın (kart 224 → ölçüm commit'te). */
 @media (min-width: 1024px) { .explain { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.3fr); } }
 .explain > li { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 4px; padding: 12px 14px; border-radius: var(--radius-lg); background: var(--surface-sunken); }
-.explain h3 { margin: 4px 0 0; font-size: var(--text-read); font-weight: 700; line-height: 1.3; color: var(--text-strong); }
+.explain h3 { margin: 4px 0 0; font-size: var(--text-read); font-weight: 600; line-height: 1.3; color: var(--text-strong); }
 .explain p { margin: 0; font-size: var(--text-tiny); line-height: 1.5; color: var(--text-body); }
 .explainIcon { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; background: var(--primary-wash); color: var(--primary-ink); }
 /* Telefonda (640 altı) kartlar alt alta: ikon başlığın yanına çıkar, her
@@ -328,7 +329,7 @@ div.cardFoot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16p
 }
 /* Fiyat → olasılık: kontrat fiyatı, ok, kulvarda %63 dolu şerit, yüzde. */
 .priceViz { display: flex; align-items: center; gap: 6px; min-height: 26px; font-size: var(--text-small); color: var(--text-muted); }
-.priceViz > b { font-weight: 700; color: var(--text-strong); white-space: nowrap; }
+.priceViz > b { font-weight: 600; color: var(--text-strong); white-space: nowrap; }
 .priceLane { flex: 1; min-width: 40px; }
 .colorChips { display: flex; flex-wrap: wrap; gap: 3px; margin: 2px 0 0; padding: 0; list-style: none; }
 .colorChips li { display: inline-flex; align-items: center; gap: 4px; padding: 1px 5px 1px 4px; border-radius: 999px; background: var(--premium-surface); font-size: var(--text-nano); line-height: 1.5; color: var(--text-body); }

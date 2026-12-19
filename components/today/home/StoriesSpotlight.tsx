@@ -172,7 +172,7 @@ function StoriesSpotlightView({
                 mürekkepteydi çünkü degrade kutu boyunca yayılıp ikinci
                 satırı başka tonda başlatıyordu; `data-ink="lines"` her
                 satıra kendi degradesini veriyor (globals.css). */}
-            <h3 data-ink="lines" className="text-heading font-bold leading-[1.14] tracking-[-0.03em] text-strong sm:text-subdisplay">
+            <h3 data-ink="lines" className="text-heading font-semibold leading-[1.14] tracking-[-0.03em] text-strong sm:text-subdisplay">
               <span className="ink-line">{lead.title}</span>
             </h3>
             <p className="numeral mt-2.5 flex flex-wrap items-baseline gap-x-1.5 gap-y-1 text-tiny text-muted">
@@ -240,7 +240,9 @@ function StoriesSpotlightView({
                     )}
                   </span>}
                   <span className="min-w-0">
-                    <span className="numeral block truncate text-small font-bold tracking-[0.02em] text-strong">
+                    {/* Semboller sarar, kesilmez (19 Aralık 2026, mobil tur 2):
+                        390'da beş sembol "SFTBY · GEV · NVD…" diye kırpılıyordu. */}
+                    <span className="numeral block text-small font-bold tracking-[0.02em] text-balance text-strong">
                       {leadSymbols.join(" · ")}
                     </span>
                     {leadSymbols.length === 1 && castMeta[leadSymbols[0]]?.name && (
@@ -377,7 +379,7 @@ function ReadingDoors({ t }: { t: Dictionary }) {
           <Panel className="panel-hover flex h-full items-start gap-3.5 p-4 sm:p-5">
             <GlyphTile glyph={entry.glyph} size={44} />
             <span className="min-w-0">
-              <span className="display-ink display-ink-tight block w-fit text-read font-bold">
+              <span className="display-ink display-ink-tight block w-fit text-read font-semibold">
                 {entry.title}
               </span>
               <span className="mt-1 block text-small leading-[19px] text-body">

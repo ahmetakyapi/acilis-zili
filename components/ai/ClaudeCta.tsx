@@ -217,7 +217,7 @@ export async function ClaudeCompanyCard({ symbol, locale }: { symbol: string; lo
   return <section className={styles.companyCard} data-verdict={latest?.verdict}>
     <div className={styles.companyHead}>
       {/* `text-read`: büyük başlığın üst im kaydırması (globals.css) bu kartta gerekmiyor. */}
-      <h2 className="text-read font-bold">{t.cta.title}</h2>
+      <h2 className="text-read font-semibold">{t.cta.title}</h2>
       <span className={styles.companyTool}>{t.cta.tool}</span>
     </div>
     {latest ? <div className={styles.companyLatest}>

@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* ==========================================================================
    Rehberdeki Yerin — yazı sonundaki bölüm şeridi (25 Ekim). Gerekçe
    GuideArticleProgress.tsx başında.
@@ -17,7 +18,7 @@
 .head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 16px; }
 .titleRow { display:inline-flex; align-items:center; gap:10px; min-width:0; }
 .icon { display:grid; place-items:center; flex-shrink:0; width:32px; height:32px; border-radius:10px; background:color-mix(in srgb, var(--ch, var(--primary-soft)) 16%, transparent); color:var(--ch, var(--primary-soft)); }
-.title { font-size:17px; font-weight:700; letter-spacing:-.02em; color:var(--text-strong); }
+.title { font-size:17px; font-weight:600; letter-spacing:-.02em; color:var(--text-strong); }
 .position { font-size:13px; font-weight:600; color:var(--text-muted); }
 .chapter { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; font-size:14px; color:var(--text-body); }
 .readNote { display:inline-flex; align-items:center; gap:4px; font-size:13px; font-weight:600; color:var(--text-strong); }
@@ -41,7 +42,7 @@ a.segment:focus-visible { outline:2px solid var(--line-focus); outline-offset:-2
 .legend i { display:inline-block; width:14px; height:var(--lane-h, 5px); border-radius:999px; background:var(--ch-line); }
 .legend i[data-state="read"] { background:var(--ch-read); }
 .legend i[data-state="current"] { height:calc(var(--lane-h, 5px) * 2); background:var(--ch, var(--text-strong)); }
-.legend b { font-weight:700; color:var(--text-strong); }
+.legend b { font-weight:600; color:var(--text-strong); }
 
 /* Sahneli giriş: şerit görünüme girerken dilimler soldan sağa dolar.
    Panel yazının dibinde, yani yükleme anına bağlı bir animasyon okuyucu

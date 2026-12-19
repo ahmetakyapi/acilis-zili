@@ -98,7 +98,7 @@ export async function SymbolStories({
   return (
     <section className="min-w-0">
       <div className={cn("flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-line pb-3", styles.head)}>
-        <h2 className="display-ink display-ink-tight w-fit text-read font-bold">
+        <h2 className="display-ink display-ink-tight w-fit text-read font-semibold">
           {t.stories.symbolPanelTitle}
         </h2>
         {/* SAYAÇ VE BAĞLANTI YALNIZCA GÖSTERİLENDEN FAZLASI VARSA. Yazısı

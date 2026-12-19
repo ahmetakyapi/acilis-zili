@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* Seviye defteri (14 Kasım 2026). Gerekçe ve ölçüm `LevelList.tsx`.
    Dört sütun TEK ızgarada (subgrid): ad | uzaklık çubuğu | fiyat | uzaklık.
    Sayı sütunları `max-content`: en uzun fiyat sütunu belirler, bütün
@@ -10,15 +11,15 @@
 .row:is([data-kind="stop"],[data-kind="sellLevel"]) .name { color:var(--down); }
 .row[data-kind="entry"] .name { color:var(--primary-ink); }
 .lane { min-width:0; }
-.value { font-size:15px; line-height:1.3; font-weight:700; letter-spacing:-.01em; color:var(--text-strong); text-align:right; white-space:nowrap; }
+.value { font-size:15px; line-height:1.3; font-weight:600; letter-spacing:-.01em; color:var(--text-strong); text-align:right; white-space:nowrap; }
 .away { min-width:54px; font-size:14px; line-height:1.3; color:var(--text-muted); text-align:right; white-space:nowrap; }
 /* Güncel fiyat: defterin "şimdi" satırı. Koyu zemin değil, ton: çukur yüzey
    ve koyu ad; öteki satırlardan kıl çizgiyle değil zeminle ayrılır. */
 .row[data-kind="price"] { margin-inline:-10px; padding-inline:10px; border-top-color:transparent; border-radius:10px; background:var(--surface-sunken); }
 .row[data-kind="price"] + .row { border-top-color:transparent; }
-.row[data-kind="price"] .name { color:var(--text-strong); font-weight:700; }
+.row[data-kind="price"] .name { color:var(--text-strong); font-weight:600; }
 .badge { padding:1px 7px; border-radius:999px; background:var(--primary-tint); font-size:13px; font-weight:600; color:var(--primary-ink); }
-.crossed { padding:1px 7px; border-radius:999px; font-size:13px; line-height:16px; font-weight:700; }
+.crossed { padding:1px 7px; border-radius:999px; font-size:13px; line-height:16px; font-weight:600; }
 .crossed[data-state="passed"] { background:var(--up-wash); color:var(--up); }
 .crossed[data-state="broken"] { background:var(--down-wash); color:var(--down); }
 /* DAR KAP: çubuk satırın ALTINA iner (14 Kasım 2026, ikinci tur). Dört

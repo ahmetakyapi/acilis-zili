@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* ==========================================================================
    Portföy iş masası — pencere, form, içe aktarma, bildirim.
 
@@ -40,7 +41,7 @@
   border-bottom: 1px solid var(--line-soft);
 }
 .grabber { grid-column: 1 / -1; justify-self: center; width: 40px; height: 4px; border-radius: 99px; background: var(--line-strong); }
-.sheetTitle { font-size: 18px; font-weight: 700; letter-spacing: -0.015em; color: var(--text-strong); }
+.sheetTitle { font-size: 18px; font-weight: 600; letter-spacing: -0.015em; color: var(--text-strong); }
 .iconButton { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -8px; border-radius: 12px; color: var(--text-muted); cursor: pointer; transition: background-color .2s var(--ease-brand), color .2s var(--ease-brand); }
 .iconButton:hover { background: var(--surface-sunken); color: var(--text-strong); }
 .iconButton:focus-visible { outline: 2px solid var(--line-focus); outline-offset: -2px; }
@@ -145,7 +146,7 @@
 }
 .pickedText { display: flex; min-width: 0; flex-direction: column; gap: 1px; }
 .pickedLine { display: flex; align-items: center; gap: 6px; }
-.pickedSymbol { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; color: var(--text-strong); }
+.pickedSymbol { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; color: var(--text-strong); }
 .pickedCheck { flex: none; width: 18px; height: 18px; padding: 2.5px; border-radius: 99px; background: var(--up-wash); color: var(--up); }
 .pickedName { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--text-small); color: var(--text-muted); }
 
@@ -167,7 +168,7 @@
 .moneyField[data-invalid] { border-color: var(--down); }
 .moneyPrefix { padding: 0 4px 0 14px; font-size: 18px; font-weight: 600; color: var(--text-muted); }
 .moneyInput::placeholder { color: var(--text-muted); font-weight: 500; }
-.moneyInput { flex: 1 1 auto; min-width: 0; height: 100%; padding-right: 14px; border: 0; background: transparent; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; color: var(--text-strong); outline: none; }
+.moneyInput { flex: 1 1 auto; min-width: 0; height: 100%; padding-right: 14px; border: 0; background: transparent; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; color: var(--text-strong); outline: none; }
 
 /* Öneri satırı yalnızca hisse seçilince yer tutuyor: seçimden önce 40
    piksellik boş yuva fiyatla "Not Ekle" arasında ~64 piksellik bir delik
@@ -182,8 +183,8 @@
 }
 .offerIcon { flex: none; color: var(--primary-ink); }
 .offerText { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; min-width: 0; flex: 1 1 auto; font-size: var(--text-small); color: var(--text-body); }
-.offerText strong { font-weight: 700; color: var(--text-strong); }
-.offerUse { flex: none; display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 0 12px; border-radius: 8px; font-size: 14px; font-weight: 700; color: var(--on-primary); background: var(--primary); cursor: pointer; transition: background-color .2s var(--ease-brand), scale .15s var(--ease-brand); }
+.offerText strong { font-weight: 600; color: var(--text-strong); }
+.offerUse { flex: none; display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 0 12px; border-radius: 8px; font-size: 14px; font-weight: 600; color: var(--on-primary); background: var(--primary); cursor: pointer; transition: background-color .2s var(--ease-brand), scale .15s var(--ease-brand); }
 .offerUse:hover { background: var(--primary-hover); }
 .offerUse:active { scale: .97; }
 .offerUse:disabled { background: transparent; color: var(--primary-ink); cursor: default; }
@@ -192,8 +193,8 @@
 .summaryInner { display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: 14px; background: var(--surface-sunken); }
 .summaryRow { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .summaryLabel { font-size: var(--text-small); color: var(--text-muted); }
-.summaryValue { font-size: 20px; font-weight: 800; letter-spacing: -0.015em; color: var(--text-strong); }
-.summaryValueSoft { font-size: 15px; font-weight: 700; color: var(--text-body); }
+.summaryValue { font-size: 20px; font-weight: 700; letter-spacing: -0.015em; color: var(--text-strong); }
+.summaryValueSoft { font-size: 15px; font-weight: 600; color: var(--text-body); }
 .summaryNote { font-size: var(--text-small); line-height: 1.4; color: var(--text-muted); }
 
 .linkButton {
@@ -239,7 +240,7 @@
 .choice:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px; }
 .choiceIcon { grid-row: 1 / span 2; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--panel-fixed); color: var(--primary-ink); }
 .choicePrimary .choiceIcon { background: var(--primary); color: var(--on-primary); }
-.choiceTitle { font-size: 15px; font-weight: 700; color: var(--text-strong); }
+.choiceTitle { font-size: 15px; font-weight: 600; color: var(--text-strong); }
 .choiceBody { font-size: var(--text-small); line-height: 1.45; color: var(--text-muted); }
 @media (prefers-reduced-motion: reduce) { .choice, .choice:hover { transition: none; translate: none; } }
 
@@ -258,7 +259,7 @@
 }
 .toastError { border-color: var(--down); }
 .toastText { flex: 1 1 auto; min-width: 0; font-size: var(--text-small); font-weight: 600; color: var(--text-strong); }
-.toastAction { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 10px; font-size: 14px; font-weight: 700; color: var(--primary-ink); cursor: pointer; transition: background-color .2s var(--ease-brand); }
+.toastAction { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 10px; font-size: 14px; font-weight: 600; color: var(--primary-ink); cursor: pointer; transition: background-color .2s var(--ease-brand); }
 .toastAction:hover { background: var(--primary-tint); }
 .toastClose { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; color: var(--text-muted); cursor: pointer; }
 .toastClose:hover { background: var(--surface-sunken); color: var(--text-strong); }
@@ -277,37 +278,37 @@
 .drop:focus-within { outline: 2px solid var(--line-focus); outline-offset: 2px; }
 .dropIcon { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 4px; border-radius: 16px; background: var(--panel-fixed); color: var(--primary-ink); }
 .drop[data-dragging] .dropIcon { background: var(--primary); color: var(--on-primary); }
-.dropTitle { font-size: 17px; font-weight: 700; color: var(--text-strong); }
+.dropTitle { font-size: 17px; font-weight: 600; color: var(--text-strong); }
 .dropBody { max-width: 26rem; font-size: var(--text-small); color: var(--text-muted); }
 .privacy, .privacyInline { display: flex; align-items: center; gap: 8px; font-size: var(--text-small); font-weight: 600; color: var(--text-body); }
 .privacy { justify-content: center; }
 .privacy svg, .privacyInline svg { flex: none; color: var(--up); }
 .supported { padding-top: 12px; border-top: 1px solid var(--line-soft); font-size: var(--text-small); line-height: 1.5; color: var(--text-muted); }
-.supportedTitle { margin-bottom: 4px; font-weight: 700; color: var(--text-body); }
+.supportedTitle { margin-bottom: 4px; font-weight: 600; color: var(--text-body); }
 .supported ul { display: flex; flex-direction: column; gap: 2px; padding-left: 1.1rem; list-style: disc; }
 .importError { display: flex; gap: 10px; padding: 12px 14px; border-radius: 14px; background: var(--down-wash); font-size: var(--text-small); line-height: 1.45; color: var(--text-body); }
 .importError svg { flex: none; color: var(--down); margin-top: 1px; }
-.importErrorTitle { font-weight: 700; color: var(--text-strong); }
+.importErrorTitle { font-weight: 600; color: var(--text-strong); }
 
 .readingCard { display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 220px; justify-content: center; padding: 24px 16px; border-radius: 18px; background: var(--surface-sunken); text-align: center; }
 .readingIcon { color: var(--primary-ink); }
-.readingTitle { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: 16px; font-weight: 700; color: var(--text-strong); }
+.readingTitle { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: 16px; font-weight: 600; color: var(--text-strong); }
 .readingMeta { font-size: var(--text-small); color: var(--text-muted); }
 .progress { display: block; width: min(16rem, 80%); height: 4px; margin-top: 6px; border-radius: 99px; background: var(--line-soft); overflow: hidden; }
 .progressFill { display: block; height: 100%; background: var(--primary); transform-origin: left; transition: transform .3s var(--ease-brand); }
 
 .reviewHead { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
-.brokerBadge { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 12px; border-radius: 99px; background: var(--up-wash); font-size: 14px; font-weight: 700; color: var(--up); }
+.brokerBadge { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 12px; border-radius: 99px; background: var(--up-wash); font-size: 14px; font-weight: 600; color: var(--up); }
 .brokerBadge[data-unknown] { background: var(--surface-sunken); color: var(--brass); }
 .importHint { font-size: var(--text-small); line-height: 1.45; color: var(--text-muted); }
 .reviewSection { display: flex; flex-direction: column; gap: 10px; }
 .reviewTitleRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-.reviewTitle { font-size: 15px; font-weight: 700; color: var(--text-strong); }
+.reviewTitle { font-size: 15px; font-weight: 600; color: var(--text-strong); }
 
 .tradeScroll { max-height: 18rem; overflow: auto; border-radius: 14px; background: var(--surface-sunken); overscroll-behavior: contain; }
 .tradeScroll:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px; }
 .tradeTable { width: 100%; min-width: 30rem; border-collapse: collapse; font-size: 14px; }
-.tradeTable th { position: sticky; top: 0; z-index: 1; padding: 10px 10px; background: var(--surface-sunken); text-align: left; font-size: 13px; font-weight: 600; color: var(--text-muted); border-bottom: 1px solid var(--line-soft); }
+.tradeTable th { position: sticky; top: 0; z-index: 1; padding: 10px 10px; background: var(--surface-sunken); text-align: left; font-size: 13px; font-weight: 500; color: var(--text-muted); border-bottom: 1px solid var(--line-soft); }
 .tradeTable td { padding: 8px 10px; border-bottom: 1px solid var(--line-soft); vertical-align: middle; color: var(--text-body); }
 .tradeTable tr:last-child td { border-bottom: 0; }
 .tradeTable tr[data-selected] td { background: var(--panel-fixed); }
@@ -328,7 +329,7 @@
 .planMain { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; }
 .planText { display: flex; min-width: 0; flex-direction: column; }
 .planRight { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
-.status { padding: 2px 9px; border-radius: 99px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.status { padding: 2px 9px; border-radius: 99px; font-size: 13px; font-weight: 600; white-space: nowrap; }
 .status[data-tone="ok"] { background: var(--up-wash); color: var(--up); }
 .status[data-tone="warn"] { background: var(--panel-fixed); color: var(--brass); }
 .status[data-tone="muted"] { background: var(--panel-fixed); color: var(--text-muted); }
@@ -339,4 +340,4 @@
 .conflict .segmentItem[aria-checked="true"] { color: var(--on-primary); }
 
 .method { display: flex; flex-direction: column; gap: 6px; padding-top: 14px; border-top: 1px solid var(--line-soft); font-size: var(--text-small); line-height: 1.5; color: var(--text-muted); }
-.methodTitle { font-weight: 700; color: var(--text-body); }
+.methodTitle { font-weight: 600; color: var(--text-body); }

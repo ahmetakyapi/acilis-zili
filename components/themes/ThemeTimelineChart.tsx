@@ -110,7 +110,7 @@ export function ThemeTimelineChart({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <h2 className="display-ink display-ink-tight w-fit text-read font-bold">{title}</h2>
+        <h2 className="display-ink display-ink-tight w-fit text-read font-semibold">{title}</h2>
         <span
           className={cn("transition-opacity", navigating && "pointer-events-none opacity-50")}
           aria-busy={navigating || undefined}

@@ -71,7 +71,7 @@
    dört çubuğun uzunluğundan okunuyor. Geniş ekranda kutular yerinde. */
 .recentHead { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 12px; }
 .recentYield { font-size:var(--text-tiny); color:var(--text-muted); }
-.recentYield b { color:var(--text-strong); font-weight:700; }
+.recentYield b { color:var(--text-strong); font-weight:600; }
 .how > summary { display:flex; min-height:32px; align-items:center; gap:6px; color:var(--primary-ink); font-size:var(--text-tiny); font-weight:600; list-style:none; cursor:pointer; }
 .how > summary::-webkit-details-marker { display:none; }
 .how > summary::after { width:6px; height:6px; margin-top:-3px; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor; transform:rotate(45deg); transition:transform .2s var(--ease-brand); content:""; }

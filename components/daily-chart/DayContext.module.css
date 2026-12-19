@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* Günün bağlamı — gerekçe DayContext.tsx.
    Kartlar ton farkıyla (`--surface-sunken`), çerçevesiz ve gölgesiz.
    Izgara: 390'da tek sütun, 768'de iki; ızgara satırı kartları eşit gerer,
@@ -10,7 +11,7 @@
 @media (min-width: 1200px) { .grid[data-three] { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr); } }
 
 .card { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 16px; border-radius: var(--radius-lg); background: var(--surface-sunken); }
-.cardTitle { font-size: var(--text-base); font-weight: 700; line-height: 1.3; color: var(--text-strong); }
+.cardTitle { font-size: var(--text-base); font-weight: 600; line-height: 1.3; color: var(--text-strong); }
 
 .headLink { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: var(--text-small); font-weight: 600; color: var(--primary-ink); transition: color 180ms var(--ease-brand); }
 .headLink:hover { color: var(--primary); }
@@ -23,7 +24,7 @@
 .breadthFigures { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
 .breadthSide { display: flex; align-items: baseline; gap: 8px; }
 .breadthRight { justify-content: flex-end; }
-.breadthNumber { font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem); font-weight: 700; line-height: 1; letter-spacing: -0.03em; }
+.breadthNumber { font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem); font-weight: 600; line-height: 1; letter-spacing: -0.03em; }
 .breadthWord { font-size: var(--text-small); font-weight: 600; color: var(--text-muted); }
 .strip { --line-soft: var(--line); }
 .flat { font-size: var(--text-tiny); color: var(--text-muted); }
@@ -44,7 +45,7 @@
 .moverName { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
 .moverSymbol { font-family: var(--font-mono); font-size: var(--text-small); font-weight: 600; color: var(--text-strong); }
 .moverCompany { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-tiny); color: var(--text-muted); }
-.moverValue { font-size: var(--text-base); font-weight: 700; white-space: nowrap; }
+.moverValue { font-size: var(--text-base); font-weight: 600; white-space: nowrap; }
 
 /* Takvim. */
 .events { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }

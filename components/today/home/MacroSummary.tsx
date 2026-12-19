@@ -72,7 +72,7 @@ export async function MacroSummary({ locale, t }: { locale: Locale; t: Dictionar
         {/* Tam boy başlık — yan kolonun tamamı gibi (26 Eylül'e kadar plaka). Gerekçe PanelHeader'da;
             bu panel kendi başlığını elden yazıyor (ölçü ızgarası bir
             `PanelHeader` düzeni değil), o yüzden sınıf burada tekrarlanıyor. */}
-        <h2 className="display-ink display-ink-tight w-fit text-lead font-bold tracking-[-0.015em]">
+        <h2 className="display-ink display-ink-tight w-fit text-lead font-semibold tracking-[-0.015em]">
           {t.today.macroSummary}
         </h2>
         <PanelLink href="/makro">{t.common.showAll}</PanelLink>
@@ -116,7 +116,7 @@ export async function MacroSummary({ locale, t }: { locale: Locale; t: Dictionar
               <p className="truncate text-tiny text-muted">
                 {locale === "tr" ? row.titleTr : row.titleEn}
               </p>
-              <p className="tote mt-0.5 text-title">
+              <p className="tote mt-0.5 text-title font-semibold">
                 {latest !== null ? show(latest) : NO_VALUE}
               </p>
               {/* DÖNEM KÜNYESİ. Sayı 23 puntoyla basılıyor ama hangi aya ait

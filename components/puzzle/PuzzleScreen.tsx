@@ -151,7 +151,7 @@ export function PuzzleScreenView({
       <Panel>
         <details className={styles.how}>
           <summary className={styles.howSummary}>
-            <h2 className="display-ink display-ink-tight w-fit text-lead font-bold tracking-[-0.015em]">{L.howTitle}</h2>
+            <h2 className="display-ink display-ink-tight w-fit text-lead font-semibold tracking-[-0.015em]">{L.howTitle}</h2>
             <CaretDown aria-hidden size={14} weight="bold" className={styles.howCaret} />
           </summary>
           <ul className={styles.rules}>

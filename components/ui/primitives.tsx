@@ -346,7 +346,7 @@ export function ChangePill({
         /* OK GLİFİ 12'NİN ALTINA İNMEZ (10 Kasım, telefon turu): 0,85em
            12 piksellik hapta 10,2 pikseldi (ölçüldü 390; /makro 9,6,
            haberler 9,36 aynı gün aynı tabana çekildi). */
-        <span aria-hidden className="text-[max(0.85em,12px)] leading-none">
+        <span aria-hidden className="text-[max(0.85em,13px)] leading-none">
           {direction === "up" ? "▲" : "▼"}
         </span>
       )}

@@ -1,3 +1,4 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* Seri şeridi — gerekçe PuzzleRecord.tsx. Zemin `surface-sunken` (ton),
    kutu ve gölge yok. Dağılım çubukları yumuşak mavi, bugünün sütunu yeşil.
    SAYILARDA `tabular-nums` YOK (virgülü rakam genişliğine çekiyor).
@@ -21,7 +22,7 @@
   background:var(--surface-sunken);
 }
 @media (min-width: 640px) { .record { padding-inline:1.25rem; } }
-.title { grid-area:title; margin:0; font-size:var(--text-read); font-weight:700; line-height:1.3; color:var(--text-strong); }
+.title { grid-area:title; margin:0; font-size:var(--text-read); font-weight:600; line-height:1.3; color:var(--text-strong); }
 
 /* Altı hücre 3 × 2. Hücre tek satır: simge, sayı, ad (`dt` içerik
    olarak açılır, sıra `order` ile: simge, sayı, ad). */
@@ -30,7 +31,7 @@
 .stats dt { display:contents; }
 .glyph { flex:none; order:0; color:var(--text-muted); }
 .label { order:2; min-width:0; overflow:hidden; font-size:var(--text-tiny); line-height:1.2; color:var(--text-muted); white-space:nowrap; text-overflow:ellipsis; }
-.stats dd { order:1; flex:none; margin:0; font-size:var(--text-lead); font-weight:700; line-height:1; color:var(--text-strong); }
+.stats dd { order:1; flex:none; margin:0; font-size:var(--text-lead); font-weight:600; line-height:1; color:var(--text-strong); }
 /* Arşiv ve "Saf Bilgi" sayaçları seriye girmiyor: rengi sessiz. */
 .stats div[data-extra] dd { color:var(--text-body); }
 
@@ -39,7 +40,7 @@
    dolu ve pirinç (bitiş kartındaki seri ateşiyle aynı işaret). */
 .hero { grid-area:hero; justify-self:end; align-self:center; display:inline-flex; align-items:baseline; gap:.3125rem; margin:0; }
 .heroGlyph { align-self:center; color:var(--text-muted); }
-.heroValue { font-size:var(--text-heading); font-weight:700; letter-spacing:-.03em; line-height:1; color:var(--text-strong); }
+.heroValue { font-size:var(--text-heading); font-weight:600; letter-spacing:-.03em; line-height:1; color:var(--text-strong); }
 .heroLabel { font-size:var(--text-tiny); font-weight:600; line-height:1.2; color:var(--text-muted); white-space:nowrap; }
 .hero[data-hot] .heroGlyph { color:var(--brass); }
 .hero[data-hot] .heroValue { color:var(--brass-ink); }
@@ -57,7 +58,7 @@
    1440'ta "height" geçişi saydı). Sayı artık çubuğun İÇİNDE değil,
    sütunda çubuğun tepesinin hizasında: ölçeklenen çubuk onu ezmiyor. */
 .bar { position:absolute; inset:0; border-radius:3px; background:var(--primary-soft); transform:scaleY(var(--v, 0)); transform-origin:bottom; }
-.count { position:absolute; bottom:calc(var(--v, 0) * 100%); left:50%; transform:translate(-50%, -1px); font-size:var(--text-nano); font-weight:700; line-height:1; color:var(--text-body); }
+.count { position:absolute; bottom:calc(var(--v, 0) * 100%); left:50%; transform:translate(-50%, -1px); font-size:var(--text-nano); font-weight:600; line-height:1; color:var(--text-body); }
 .dist li[data-today] .bar { background:var(--up); }
 .dist li[data-today] .count, .dist li[data-today] .key { color:var(--up); }
 .dist li[data-today] .key { text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:2px; }

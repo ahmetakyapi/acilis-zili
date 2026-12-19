@@ -103,7 +103,7 @@ export function ScoreRing({
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span
-          className="figure font-bold leading-none text-strong"
+          className={cn("figure leading-none text-strong", size >= 96 ? "font-bold" : "font-semibold")}
           /* "/ 100" KALKTI (31 Ekim, sahibinin isteği: "81 yazsak da anlamlı").
              Halkanın kendisi 100 üzerinden dolan bir ölçü; sayının altına
              paydayı yazmak aynı şeyi ikinci kez söylüyordu. Payda yokken

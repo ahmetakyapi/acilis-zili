@@ -15,13 +15,15 @@ export const homeEarningsTr = {
   inFlowAria: "{list}: saati ve beklentisiyle Bugünün Akışı'nda",
   /* Liste kırpıldığında başlığın anahtarı sayıyı söyler (28 Kasım, Görsel
      Tur 5): katlıyken başlık sayacı yazılmaz (`.claude/rules/arayuz.md` →
-     "Yoğunluk ve tekrar"). {total} günün toplam şirket sayısı. */
-  showAllCount: "Tümünü Gör ({total})",
+     "Yoğunluk ve tekrar"). {total} günün toplam şirket sayısı.
+     19 Aralık 2026 (mobil tur 2): "Tümünü Gör (10)" 390'da başlığın yanına
+     sığmayıp kendi satırına iniyordu; kısa biçim başlıkla aynı hatta. */
+  showAllCount: "Tümü ({total})",
 };
 
 export const homeEarningsEn: typeof homeEarningsTr = {
   marketCap: "Market Cap",
   inFlow: "With Times and Estimates in Today's Flow",
   inFlowAria: "{list}: with times and estimates in Today's Flow",
-  showAllCount: "See All ({total})",
+  showAllCount: "All ({total})",
 };
