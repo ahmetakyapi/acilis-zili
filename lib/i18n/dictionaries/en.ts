@@ -28,6 +28,7 @@ import { macroVisualEn } from "./macro-visual";
 import { stockVisualsEn } from "./stock-visuals";
 import { stockHeroEn } from "./stock-hero";
 import { calendarVisualsEn } from "./calendar-visuals";
+import { earningsMonthEn } from "./earnings-month";
 import { personalVisualsEn } from "./personal-visuals";
 import { analysisVisualsEn } from "./analysis-visuals";
 import { homeVisualsEn } from "./home-visuals";
@@ -3676,6 +3677,9 @@ const en: typeof tr = {
     analysis: "Analysis",
     moreTiles: "+{count} More",
     lessTiles: "Show Less",
+    /* "Diğer N Şirket" açılırı (21 Aralık 2026) — künye, Title Case. */
+    otherCompaniesOne: "{count} Other Company",
+    otherCompaniesMany: "{count} Other Companies",
     dayEmpty: "No earnings on the calendar this day.",
     errorTitle: "Calendar Unavailable",
     errorHint: "The earnings calendar can't be read right now; this is not an empty week. Try again shortly.",
@@ -4605,6 +4609,8 @@ const en: typeof tr = {
   stockHero: stockHeroEn,
   /* Takvim görselleri (25 Ekim görsel turu) — metin ayrı dosyada. */
   calendarVisuals: calendarVisualsEn,
+  /* Bilançolar takviminin Ay ızgarası (21 Aralık 2026) — metin ayrı dosyada. */
+  earningsMonth: earningsMonthEn,
   /* Kişisel ekranların görsel turu (25 Ekim) — metin ayrı dosyada. */
   personalVisuals: personalVisualsEn,
   /* Olasılıklar (25 Ekim) — metin ayrı dosyada. */

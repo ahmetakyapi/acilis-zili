@@ -1,40 +1,44 @@
-import type { CSSProperties } from "react";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
-import { AlsoReporting } from "@/components/earnings/AlsoReporting";
 import { AnalysisBadge } from "@/components/earnings/AnalysisBadge";
 import { timingOf } from "@/components/earnings/EarningsCalendar";
+import { reportWindow } from "@/components/earnings/horizon/selection";
 import { LogoTile, TimingChip } from "@/components/ui/primitives";
 import type { AnalysisBadge as AnalysisBadgeData } from "@/lib/data";
-import {
-  epsSurprise,
-  laneOf,
-  type ScheduleDay,
-  type ScheduleRow,
-} from "@/lib/earnings-week";
+import { epsSurprise, laneOf, type ScheduleDay, type ScheduleRow } from "@/lib/earnings-week";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { SESSION_BOUNDS } from "@/lib/market-hours";
 import { clockOf, timePair, zoneTag } from "@/lib/session-clock";
 import { cn, formatEtDateLong, formatMoneyCompact, formatPercent, formatPrice, NO_VALUE } from "@/lib/utils";
-import styles from "./WeekSchedule.module.css";
 import { earningsHref } from "@/lib/earnings-company";
 import { listLogoSrc } from "@/lib/logos";
+import { splitDayRows } from "./day-split";
+import { OtherCompanies } from "./OtherCompanies";
+import styles from "./WeekSchedule.module.css";
 
 /**
- * Haftanın Takvimi — `/bilancolar/hafta` sekmesinin ikinci paneli.
+ * Haftanın Takvimi — `/bilancolar/hafta` sekmesinin gün gün tablosu.
  *
  * TAKVİM SEKMESİNİ TEKRAR ETMİYOR, TAMAMLIYOR. `/bilancolar` bugünden ileri
- * kayan bir pencere ve kart dili konuşuyor (günün devleri tam satır, sonraki
- * altı mini kart); geçmiş günü hiç göstermiyor. Bu panel sabit bir
+ * kayan bir pencere; geçmiş günü göstermiyor. Bu panel sabit bir
  * pazartesi–cuma ve TABLO dili: satırlar aynı sütunlarda, yani beş günün
  * EPS beklentisi aynı hatta okunuyor. Haftanın geçmiş günlerinde gerçekleşen
- * EPS ve beklentiden sapma da burada — takvim sekmesinin ileriye bakan
- * listesinde yeri yok. Sütun yalnızca haftada en az bir gerçekleşen varsa
- * açılıyor; gelecek bir haftada boş bir sütun olurdu.
+ * EPS ve beklentiden sapma da burada. Sütun yalnızca haftada en az bir
+ * gerçekleşen varsa açılıyor; gelecek bir haftada boş bir sütun olurdu.
  *
- * TELEFONDA SATIR İKİ KAT, KAYDIRMA YOK. Altı sütun 358 piksele sığmıyor
- * ve CLAUDE.md sığmayan tabloyu kaba zorlamayı yasaklıyor; burada kaydırma
- * yerine satırın kendisi kırılıyor: üstte şirket ve saat, altta etiketli
- * ölçüler. Etiketler geniş ekranda başlık satırına çıkıyor ve hücrelerde
+ * YENİDEN KURULUM (21 Aralık 2026, sahibinin sözleri: "Cok karisik ve hic
+ * gorsel durmuyo iyilestirmemiz gerek bu kabul edilemez", "aylik da
+ * haftalik da falan hepsi tekrar kurgulanmali"). Gün iki kat
+ * (`splitDayRows`, day-split.ts): ≥ 1 Mr $ olanlar ortak şirket satırı
+ * kalıbında (logo · sembol/ad · pencere · EPS · gelir · değer), kalanlar
+ * tek "Diğer N Şirket" açılırında sade satır (`OtherCompanies`). Pencere
+ * pencere sembol çip kümeleri (`AlsoReporting`) ve piyasa değeri çizgisi
+ * kalktı; değer metin (ufukla aynı dil). Saati belirsiz bilançoda pencere
+ * etiketi basılmıyor ("Saati Belirsiz" bilgi taşımıyor).
+ *
+ * TELEFONDA KAYDIRMA YOK (arayuz.md). Altı sütun 358 piksele sığmıyor;
+ * satırın kendisi kırılıyor: üst satırda solda kimlik, sağda TEK değer
+ * (gelir beklentisi, yoksa piyasa değeri), alt satırda pencere ve EPS.
+ * Geniş ekranda (≥ 900) etiketler başlık satırına çıkıyor ve hücrelerde
  * yalnızca ekran okuyucuya kalıyor.
  *
  * Satır şirket sayfasına gider (`data-cc` ile şirket kartı); analiz rozeti
@@ -58,9 +62,9 @@ export function WeekSchedule({
   t: Dictionary;
 }) {
   const e = t.earningsWeek;
-  const hasActuals = schedule.some((day) => day.listed.some((row) => row.epsActual !== null));
-  /* Piyasa değeri çizgisi listenin en büyüğüne göre — mozaikle aynı ölçek. */
-  const peak = Math.max(0, ...schedule.flatMap((day) => day.listed.map((row) => row.marketCap ?? 0)));
+  const hasActuals = schedule.some((day) =>
+    [...day.listed, ...day.rest.bmo, ...day.rest.amc, ...day.rest.other].some((row) => row.epsActual !== null),
+  );
 
   return (
     <div className={styles.schedule} data-actuals={hasActuals || undefined}>
@@ -77,7 +81,6 @@ export function WeekSchedule({
         <DayBlock
           key={day.date}
           day={day}
-          peak={peak}
           hasActuals={hasActuals}
           badges={badges}
           watchSet={watchSet}
@@ -93,7 +96,6 @@ export function WeekSchedule({
 
 function DayBlock({
   day,
-  peak,
   hasActuals,
   badges,
   watchSet,
@@ -103,7 +105,6 @@ function DayBlock({
   t,
 }: {
   day: ScheduleDay;
-  peak: number;
   hasActuals: boolean;
   badges: Record<string, AnalysisBadgeData>;
   watchSet: ReadonlySet<string>;
@@ -114,38 +115,50 @@ function DayBlock({
 }) {
   const e = t.earningsWeek;
   const w = t.earningsExtra.week;
+  const h = t.calendarVisuals.horizon;
   const state = day.date === readerToday ? "today" : day.date < readerToday ? "past" : "ahead";
-  const restTotal = day.rest.bmo.length + day.rest.amc.length + day.rest.other.length;
   const headingId = `week-schedule-${day.date}`;
+  const { main, others } = splitDayRows([...day.listed, ...day.rest.bmo, ...day.rest.amc, ...day.rest.other]);
+  const total = Math.max(day.total, main.length + others.length);
+  const countWord = total === 1 ? h.dayCountOne : h.dayCountMany;
+  const [before, after = ""] = countWord.split("{count}");
+  const otherLabel = (others.length === 1 ? e.otherCompaniesOne : e.otherCompaniesMany).replace(
+    "{count}",
+    String(others.length),
+  );
 
   return (
     <section className={styles.day} aria-labelledby={headingId} data-state={state}>
       <header className={styles.dayHead}>
         {/* Gün başlığı h3: panelin h2'si "Haftanın Takvimi". Tarihin
             tamamı ve gün adı başlıkta ("28 Eylül Pazartesi"), takvim
-            sekmesinin gün başlığıyla aynı biçim. */}
+            sekmesinin gün başlığıyla aynı biçim. Sayı ufkun diliyle
+            ("23 Bilanço"). */}
         <h3 id={headingId} className={styles.dayTitle}>
           {formatEtDateLong(day.date, locale)}
         </h3>
         {state === "today" && <span className={styles.todayTag}>{t.calendar.today}</span>}
-        <span className={`figure ${styles.dayCount}`}>
-          {w.countCompanies.replace("{count}", String(day.total))}
-        </span>
+        {!day.closed && total > 0 && (
+          <span className={styles.dayCount}>
+            {before}
+            <b className="figure">{total}</b>
+            {after}
+          </span>
+        )}
       </header>
 
       {day.closed ? (
         <p className={styles.dayEmpty}>{w.marketClosed}</p>
-      ) : day.total === 0 ? (
+      ) : total === 0 ? (
         <p className={styles.dayEmpty}>{e.dayEmpty}</p>
       ) : (
-        day.listed.length > 0 && (
+        <>
           <ol className={styles.rows}>
-            {day.listed.map((row) => (
+            {main.map((row) => (
               <Row
                 key={row.symbol}
                 row={row}
                 day={day}
-                peak={peak}
                 hasActuals={hasActuals}
                 badge={badges[`${row.symbol}:${row.reportDate}`]}
                 watched={watchSet.has(row.symbol)}
@@ -155,30 +168,18 @@ function DayBlock({
               />
             ))}
           </ol>
-        )
+          <OtherCompanies
+            label={otherLabel}
+            rows={others.map((row) => ({
+              symbol: row.symbol,
+              name: row.name && row.name !== row.symbol ? row.name : null,
+              logoUrl: listLogoSrc(row.symbol),
+              capText: row.marketCap !== null ? formatMoneyCompact(row.marketCap, locale) : null,
+              href: earningsHref(row.symbol),
+            }))}
+          />
+        </>
       )}
-
-      {/* Kalanlar açılana kadar ÇİZİLMİYOR (gerekçe `AlsoReporting`). */}
-      <AlsoReporting
-        label={t.earnings.alsoReporting}
-        total={restTotal}
-        /* Tur 9 (29 Kasım): anahtarın adı da (önce yalnız ok basılıyordu)
-           ve depoda logosu olan çipte logo; gerekçe `AlsoReporting` başında. */
-        labels={{ open: t.calendarVisuals.dayList.open, close: t.calendarVisuals.dayList.close }}
-        groups={[
-          { label: t.earnings.beforeOpen, tone: "pre" as const, list: day.rest.bmo },
-          { label: t.earnings.afterClose, tone: "post" as const, list: day.rest.amc },
-          { label: t.earnings.timeUnknown, tone: "neutral" as const, list: day.rest.other },
-        ].map((group) => ({
-          label: group.label,
-          tone: group.tone,
-          symbols: group.list.map((row) => ({
-            symbol: row.symbol,
-            watched: watchSet.has(row.symbol),
-            ...(listLogoSrc(row.symbol) ? { logo: listLogoSrc(row.symbol) } : {}),
-          })),
-        }))}
-      />
     </section>
   );
 }
@@ -186,7 +187,6 @@ function DayBlock({
 function Row({
   row,
   day,
-  peak,
   hasActuals,
   badge,
   watched,
@@ -196,7 +196,6 @@ function Row({
 }: {
   row: ScheduleRow;
   day: ScheduleDay;
-  peak: number;
   hasActuals: boolean;
   badge: AnalysisBadgeData | undefined;
   watched: boolean;
@@ -205,14 +204,16 @@ function Row({
   t: Dictionary;
 }) {
   const e = t.earningsWeek;
-  const timing = timingOf(row.hour, t);
+  /* SAATİ BELİRSİZSE ETİKET YOK (21 Aralık 2026, sahibinin "gereksiz
+     detaylar" sözü): "Saati Belirsiz" çipi bilgi taşımıyordu. Seans içi
+     (dmh) bilinen bir pencere, çipi kalır. */
+  const known = reportWindow(row.hour) !== "other";
+  const timing = known ? timingOf(row.hour, t) : null;
   const lane = laneOf(row.hour);
   /* ZİL SAATİ, TİLDESİZ (29 Kasım, Tur 9; sahibinin sözü: "Burası bana
-     çok karmaşık geliyor"). Satırda "~00:00 ~16:00 NY" duruyordu: iki
-     tildeli saat, biri açılış öncesinin TİPİK saati. Gün listesinin saat
-     karosu (`WhenTile`) ve ufkun şerit başıyla aynı dil: pencereyi
-     sınırlayan zil sözle ("Kapanış 00:00 TR"); öteki saat dilimi künyesi
-     kalktı (tek saat, okurun saati). Bilançonun dakikası yazılmıyor (veri dürüstlüğü 1). */
+     çok karmaşık geliyor"). Pencereyi sınırlayan zil sözle ("Kapanış
+     00:00 TR"); tek saat, okurun saati. Bilançonun dakikası yazılmıyor
+     (veri dürüstlüğü 1). */
   const bell =
     lane === "bmo"
       ? { word: t.calendarVisuals.dayList.bellOpen, pair: timePair(day.date, clockOf(SESSION_BOUNDS.regularOpen), locale) }
@@ -229,10 +230,11 @@ function Row({
   const revenue =
     row.revenueEstimate !== null ? formatMoneyCompact(row.revenueEstimate, locale, row.currency) : null;
   const cap = row.marketCap !== null ? formatMoneyCompact(row.marketCap, locale) : null;
-  const ratio = row.marketCap !== null && peak > 0 ? row.marketCap / peak : 0;
+  /* Telefonda sağdaki tek değer: gelir beklentisi, yoksa piyasa değeri. */
+  const lead = revenue ? "revenue" : "cap";
 
   return (
-    <li className={styles.row} data-sched-row>
+    <li className={styles.row} data-sched-row data-lead={lead}>
       <Link
         /* Şirketin bilanço sayfası (24 Ekim) — gerekçe EarningsCalendar. */
         href={earningsHref(row.symbol)}
@@ -242,7 +244,9 @@ function Row({
         data-cc={row.symbol}
       />
       <span className={styles.company}>
-        <LogoTile symbol={row.symbol} logoUrl={row.logoUrl} size="sm" />
+        {/* Liste yuvası: depodaki logo, yoksa sakin harf karosu (ufukla
+            aynı, gerekçe `listLogoSrc`). */}
+        <LogoTile symbol={row.symbol} logoUrl={listLogoSrc(row.symbol)} size="md" className={styles.logo} />
         <span className={styles.companyText}>
           <span className={styles.symbol}>
             {watched && (
@@ -252,41 +256,32 @@ function Row({
             )}
             {row.symbol}
           </span>
-          {row.name && <span className={styles.name}>{row.name}</span>}
+          {row.name && row.name !== row.symbol && <span className={styles.name}>{row.name}</span>}
         </span>
       </span>
 
-      <span className={styles.time}>
-        <TimingChip tone={timing.tone} size="sm">
-          {timing.short}
-        </TimingChip>
-        {/* SAAT "~" İLE: sağlayıcı yalnızca pencereyi veriyor (CLAUDE.md
-            "Veri dürüstlüğü" 1). Birincil saat okuyucunun dilinde. */}
-        {bell && (
-          <span className={styles.clock}>
-            <span className="figure">
+      {/* Geniş ekranda `display: contents` (her biri kendi sütununda);
+          telefonda ikinci satır: pencere · EPS · gerçekleşen. */}
+      <span className={styles.meta}>
+        <span className={styles.time}>
+          {timing && (
+            <TimingChip tone={timing.tone} size="sm">
+              {timing.short}
+            </TimingChip>
+          )}
+          {bell && (
+            <span className={cn("figure", styles.clock)}>
               {bell.word.replace("{time}", bell.pair.primary)} {zoneTag(locale).primary}
             </span>
-          </span>
-        )}
-      </span>
-
-      {/* Ölçü sayısı CSS'e (10 Kasım, ikinci tur): telefonda dört ölçü
-          `auto-fit` ile 3 + 1 diziliyor, "Değer" tek başına ikinci sıraya
-          düşüyordu (390, canlı ekran). Dört ölçü 2 × 2, üç ölçü tek sıra. */}
-      {/* BOŞ GERÇEKLEŞEN TELEFONDA BASILMIYOR (29 Kasım, Tur 9b; sahibinin
-          onayı: "kalksın ve sadeleşsin"). Haftada tek bir açıklanmış şirket
-          varsa her satıra "Gerçekleşen" ölçüsü giriyordu; açıklamamış
-          satırların hepsinde "Gerçekleşen –" ya da "Gerçekleşen Bekleniyor"
-          tekrar ediyordu (390, sahte veri: 9 Kasım'ın 132 satırının
-          tamamında). Telefonda (< 900, etiketli kat) boş hücre gizli ve satır
-          üç ölçüye iner; geniş ekranda sütun tablonun parçası, "–" orada
-          başlığın altında hizalı bir boşluk olarak kalıyor. */}
-      <span className={styles.figs} data-figs={hasActuals && actual ? 4 : 3}>
-        <span className={styles.fig}>
+          )}
+        </span>
+        <span className={styles.fig} data-empty={eps ? undefined : ""}>
           <span className={styles.label}>{e.epsShort}</span>
           <span className={cn("figure", styles.value, !eps && styles.none)}>{eps ?? NO_VALUE}</span>
         </span>
+        {/* BOŞ GERÇEKLEŞEN TELEFONDA BASILMIYOR (29 Kasım, Tur 9b; sahibinin
+            onayı: "kalksın ve sadeleşsin"). Geniş ekranda sütun tablonun
+            parçası, "–" başlığın altında hizalı bir boşluk. */}
         {hasActuals && (
           <span className={styles.fig} data-empty={actual ? undefined : ""}>
             <span className={styles.label}>{e.actualShort}</span>
@@ -294,7 +289,11 @@ function Row({
               <span className={styles.actual}>
                 <span className={cn("figure", styles.value)}>{actual}</span>
                 {surprise && (
-                  <span className={cn("figure", styles.surprise)} data-dir={surprise.direction}>
+                  <span
+                    className={cn("figure", styles.surprise)}
+                    data-dir={surprise.direction}
+                    title={e[surprise.direction]}
+                  >
                     {surprise.ratio === null ? (
                       e[surprise.direction]
                     ) : (
@@ -313,21 +312,15 @@ function Row({
             )}
           </span>
         )}
-        <span className={styles.fig}>
-          <span className={styles.label}>{e.revenueShort}</span>
-          <span className={cn("figure", styles.value, !revenue && styles.none)}>{revenue ?? NO_VALUE}</span>
-        </span>
-        <span className={styles.fig}>
-          <span className={styles.label}>{e.capShort}</span>
-          <span className={cn("figure", styles.value, !cap && styles.none)}>{cap ?? NO_VALUE}</span>
-          {/* Büyüklük bir de uzunluk (CLAUDE.md "karşılaştırılan her büyüklük
-              bir de çizgi"); en az 3 piksel, gerekçe mozaikteki `Tile`. */}
-          {cap && (
-            <span className={styles.bar} aria-hidden>
-              <span style={{ "--ratio": ratio } as CSSProperties} />
-            </span>
-          )}
-        </span>
+      </span>
+
+      <span className={cn(styles.fig, styles.revenue)}>
+        <span className={styles.label}>{e.colRevenue}</span>
+        <span className={cn("figure", styles.value, !revenue && styles.none)}>{revenue ?? NO_VALUE}</span>
+      </span>
+      <span className={cn(styles.fig, styles.cap)}>
+        <span className={styles.label}>{e.colCap}</span>
+        <span className={cn("figure", styles.value, !cap && styles.none)}>{cap ?? NO_VALUE}</span>
       </span>
 
       <span className={styles.analysis}>

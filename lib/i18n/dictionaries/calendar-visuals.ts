@@ -30,68 +30,30 @@ export const calendarVisualsTr = {
   },
   horizon: {
     title: "Haftanın Bilanço Ufku",
-    /** Başlığın sağındaki künye: "26–30 Ekim". */
+    /* Haftanın tepe cümlesi kalıpları: telefonun ajandası da okuyor
+       (`WeekAgenda` → `agendaLead`). */
     leadThis: "Bu hafta {count} bilanço var",
     leadNext: "Gelecek hafta {count} bilanço var",
     leadPast: "Geçen haftanın takviminde {count} bilanço vardı",
-    leadEarlier: "{range} haftasının takviminde {count} bilanço vardı",
-    leadLater: "{range} haftasında {count} bilanço var",
-    /** Hafta gezinmesi (8 Kasım): seçilen haftada kayda değer şirket yok. */
-    emptyWeek: "Seçilen haftanın takviminde henüz kayda değer bilanço yok.",
-    /** Kayda değer şirketi olmayan haftada tepe cümlesinin devamı. */
-    quietWeek: "Günlerin altında tüm şirketleri görebilirsin.",
-    /** Gün başlığındaki sayının bağlantı etiketi (ekran okuyucu). */
-    dayList: "{day} günü açıklayan {count} şirketin listesi",
+    /** Hafta gezinmesi (8 Kasım): seçilen haftada bilanço yok. */
+    emptyWeek: "Seçilen haftanın takviminde henüz bilanço yok.",
     /** Hafta adımının ekran okuyucu etiketi. */
     weekNav: "Ufkun haftası",
-    peakMany: "; en büyükleri {day} {window}: {symbols}.",
-    peakOne: "; en büyüğü {day} {window}: {symbols}.",
-    /** Cümle içindeki pencere adları (cümle düzeni). */
-    windowBmo: "açılış öncesi",
-    windowAmc: "kapanış sonrası",
-    windowOther: "(diğer saatlerde)",
-    /** Katlı "Nasıl Okunur" ayrıntısı (kart turu, 25 Ekim). */
-    caption:
-      "Her sütun bir günü gösterir. Seanslar için günü, tam liste için sütunun altındaki oku seç. Şerit, bilanço sayısını en yoğun günle karşılaştırır. Yeşil, beklentiyi aşanları, kırmızı ise aşamayanları gösterir. Gelir ve hisse başına kâr beklentileri için şirketi seç. Dört parça son dört çeyreği eskiden yeniye sıralar. Logodaki işaret bu çeyreğin sonucudur.",
-    howTitle: "Nasıl Okunur",
-    /** Tek satırlık künye: kare lejantı. */
-    legendBeat: "Aşıldı",
-    legendMiss: "Aşılmadı",
-    legendNone: "Veri Yok",
-    legendNote: "Son dört çeyrek, eskiden yeniye",
-    /** En kalabalık günün rozeti ve ekran okuyucu açıklaması. */
+    /** En kalabalık günün rozeti (Haftalık sekme okuyor). */
     peak: "Zirve",
-    peakLabel: "Haftanın zirvesi: en çok bilançonun açıklandığı gün",
     countCompanies: "{count} Şirket",
     marketClosed: "Piyasa Kapalı",
-    emptyLane: "Yok",
-    /** Kayda değer şirketi olmayan günün tek satırlık boş durumu. */
-    emptyDay: "Kayda Değer Bilanço Yok",
-    marketCap: "Piyasa Değeri",
-    companyPage: "Bilanço Sayfası",
-    analysis: "Analizi Oku",
-    /** Seçili karonun ekran okuyucu etiketi. */
-    tileLabel: "{symbol}, {name}, {day} {window}",
-    pickDay: "Gün seçimi",
-    readoutHint: "Bir karonun üstüne gel ya da dokun; gelir ve EPS beklentisi burada.",
-    karneLoading: "Karne yükleniyor",
-    noKarne: "Karne için yeterli çeyrek yok",
-    /** Hücreye sığmayanların çipi ve ekran okuyucu etiketi. */
-    more: "+{count}",
-    moreLabel: "{day} listesinde {count} şirket daha",
-    /* Ufuk turu (1 Aralık 2026): "+N" kartının birimi, gün şeridinin
-       açıklanan sonucu ve iki çizimli lejant. */
-    moreUnit: "Şirket",
-    resultBeat: "{count} Aştı",
-    resultMiss: "{count} Aşamadı",
-    resultLabel: "Açıklayanlardan {beat} şirket beklentiyi aştı, {miss} şirket aşamadı.",
-    legendDay: "Günün Bilanço Sayısı",
-    legendResult: "Açıklananlar: Aşan ve Aşamayan",
-    /* Mobil tur (19 Aralık 2026): telefonda seçili günün altındaki tam
-       liste bağlantısı ve gün seçicide tatilin kısa adı ("–" yerine). */
-    dayAll: "Günün Tam Listesi",
+    /* Yeniden kurulum (21 Aralık 2026): gün kartının sayısı (sayı kalın,
+       kelime normal), sütun altındaki bağlantı ve sade günlerin sözü. */
+    dayCountOne: "{count} Bilanço",
+    dayCountMany: "{count} Bilanço",
+    moreCompanies: "+{count} Şirket Daha",
+    /** Hiç bilanço olmayan iş günü. */
+    emptyDay: "Bilanço Yok",
+    /** Tam tatil gününün kısa adı. */
     closedShort: "Tatil",
   },
+
   /* Telefonun haftalık ajandası (19 Aralık 2026, mobil tur 3;
      `components/earnings/agenda/`): gün şeridi + seçili günün listesi. */
   agenda: {
@@ -193,12 +155,17 @@ export const calendarVisualsTr = {
     largest: "En Büyükleri",
     open: "Tümünü Aç",
     close: "Kapat",
-    /* Tur 4 (28 Kasım): kart dibindeki şeridin anlamı, sayfada bir kez. */
-    capLegend: "Kartın dibindeki çubuk piyasa değeri; günün en büyük şirketine göre.",
     /* Tur 9 (29 Kasım): saat karosunun ikinci satırı; pencerenin zili ve
        saati ("~00:00 TR" ve nokta izi yerine sözle). */
     bellOpen: "Açılış {time}",
     bellClose: "Kapanış {time}",
+    /* Gün gün liste baştan kurgu (21 Aralık 2026): gün başlığının sayacı
+       ve katlamanın adı ("Diğer 42 Şirket"). Kart altı şerit ve anlamını
+       söyleyen künye (`capLegend`) aynı gün kalktı. */
+    reportOne: "{n} Bilanço",
+    reportMany: "{n} Bilanço",
+    othersOne: "Diğer {n} Şirket",
+    othersMany: "Diğer {n} Şirket",
   },
   dividends: {
     highlights: "Öne Çıkanlar",
@@ -237,49 +204,18 @@ export const calendarVisualsEn: typeof calendarVisualsTr = {
     leadThis: "{count} reports this week",
     leadNext: "{count} reports next week",
     leadPast: "{count} companies were scheduled to report last week",
-    leadEarlier: "{count} companies were scheduled to report in the week of {range}",
-    leadLater: "{count} reports in the week of {range}",
-    emptyWeek: "No notable reports on the selected week's calendar yet.",
-    quietWeek: "Scroll down for the full list of companies.",
-    dayList: "The list of {count} companies reporting on {day}",
+    emptyWeek: "No reports on the selected week's calendar yet.",
     weekNav: "Horizon week",
-    peakMany: "; the largest come {day} {window}: {symbols}.",
-    peakOne: "; the largest comes {day} {window}: {symbols}.",
-    windowBmo: "before the open",
-    windowAmc: "after the close",
-    windowOther: "(other times)",
-    caption:
-      "Each column shows one day. Select a day for reporting times or the arrow below it for the full list. Each bar compares the report count with the busiest day. Green shows beats and red shows misses. Select a company for revenue and earnings per share estimates. The four segments show the last four quarters, oldest first. The mark on each logo shows this quarter’s result.",
-    howTitle: "How to Read",
-    legendBeat: "Beat",
-    legendMiss: "Missed",
-    legendNone: "No Data",
-    legendNote: "Last four quarters, oldest first",
     peak: "Peak",
-    peakLabel: "The week's peak: the day with the most reports",
     countCompanies: "{count} Companies",
     marketClosed: "Market Closed",
-    emptyLane: "None",
-    emptyDay: "No Notable Reports",
-    marketCap: "Market Cap",
-    companyPage: "Earnings Page",
-    analysis: "Read the Analysis",
-    tileLabel: "{symbol}, {name}, {day} {window}",
-    pickDay: "Choose a day",
-    readoutHint: "Hover or tap a tile to see its revenue and EPS estimates here.",
-    karneLoading: "Loading track record",
-    noKarne: "Not enough quarters for a track record",
-    more: "+{count}",
-    moreLabel: "{count} more companies in the {day} list",
-    moreUnit: "More",
-    resultBeat: "{count} Beat",
-    resultMiss: "{count} Missed",
-    resultLabel: "Of the companies that reported, {beat} beat estimates and {miss} missed.",
-    legendDay: "Reports per Day",
-    legendResult: "Reported: Beat and Missed",
-    dayAll: "Full List for the Day",
+    dayCountOne: "{count} Report",
+    dayCountMany: "{count} Reports",
+    moreCompanies: "+{count} More Companies",
+    emptyDay: "No Reports",
     closedShort: "Holiday",
   },
+
   agenda: {
     weekNav: "Choose week",
     days: "Days of the week",
@@ -361,9 +297,12 @@ export const calendarVisualsEn: typeof calendarVisualsTr = {
     largest: "Largest",
     open: "Show All",
     close: "Close",
-    capLegend: "The bar at the foot of each card is market cap, relative to the day's largest company.",
     bellOpen: "Open {time}",
     bellClose: "Close {time}",
+    reportOne: "{n} Report",
+    reportMany: "{n} Reports",
+    othersOne: "{n} Other Company",
+    othersMany: "{n} Other Companies",
   },
   dividends: {
     highlights: "Highlights",

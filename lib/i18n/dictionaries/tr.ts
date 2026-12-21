@@ -27,6 +27,7 @@ import { macroVisualTr } from "./macro-visual";
 import { stockVisualsTr } from "./stock-visuals";
 import { stockHeroTr } from "./stock-hero";
 import { calendarVisualsTr } from "./calendar-visuals";
+import { earningsMonthTr } from "./earnings-month";
 import { personalVisualsTr } from "./personal-visuals";
 import { analysisVisualsTr } from "./analysis-visuals";
 import { homeVisualsTr } from "./home-visuals";
@@ -4310,6 +4311,9 @@ const tr = {
     /* Şeridin "+N" katlaması (18 Ekim) — künye, Title Case. */
     moreTiles: "+{count} Şirket Daha",
     lessTiles: "Daha Az",
+    /* "Diğer N Şirket" açılırı (21 Aralık 2026) — künye, Title Case. */
+    otherCompaniesOne: "Diğer {count} Şirket",
+    otherCompaniesMany: "Diğer {count} Şirket",
     /* Boş ve hata durumları — başlık Title Case, gövde cümle. */
     dayEmpty: "Bu gün takvimde bilanço yok.",
     errorTitle: "Takvim Alınamadı",
@@ -5272,6 +5276,8 @@ const tr = {
   stockHero: stockHeroTr,
   /* Takvim görselleri (25 Ekim görsel turu) — metin ayrı dosyada. */
   calendarVisuals: calendarVisualsTr,
+  /* Bilançolar takviminin Ay ızgarası (21 Aralık 2026) — metin ayrı dosyada. */
+  earningsMonth: earningsMonthTr,
   /* Kişisel ekranların görsel turu (25 Ekim) — metin ayrı dosyada. */
   personalVisuals: personalVisualsTr,
   /* Olasılıklar (25 Ekim) — metin ayrı dosyada. */

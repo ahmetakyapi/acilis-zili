@@ -31,10 +31,8 @@ export const analysisVisualsTr = {
     cards: "Kart",
     rows: "Liste",
     reaction: "İlk Tepki",
-    scale: "Şeritler her ölçüde listenin ortak ölçeğinde: Gelir ±%{revenue} · HBK ±%{eps} · Tepki ±%{n}",
     revenue: "Gelir (Yıllık)",
     eps: "HBK Sürprizi",
-    noReaction: "Tepki yazılmadı",
     more: "Daha Fazla Göster",
     shown: "{shown} / {total}",
     leadRevenue: "Gelir",
@@ -45,6 +43,22 @@ export const analysisVisualsTr = {
     yoyLabel: "Geçen Yılın Aynı Çeyreğine Göre",
     yoyShort: "Yıllık",
     reactionNote: "Bilanço Sonrası Fiyat Hareketi",
+    /* Analizler sekmesinin yeniden kurgusu (21 Aralık 2026): kartın ve
+       satırın sonuç rozeti, kapaktaki sonuç dağılımı, tablonun sütunu. */
+    outcome: { beat: "Aştı", miss: "Kaçırdı", inline: "Beklentide" },
+    colOutcome: "Sonuç",
+    overviewTitle: "Beklentiye Göre Sonuçlar",
+  },
+  /* Takip Ettiklerim sekmesinin kabuğu (21 Aralık 2026). Başlıklar Title
+     Case, ipuçları cümle. */
+  watch: {
+    upcomingTitle: "Yaklaşan Bilançolar",
+    analysesTitle: "Son Analizler",
+    signedOutTitle: "Takip Ettiğin Şirketlerin Bilançoları Tek Yerde",
+    emptyTitle: "Henüz Şirket Takip Etmiyorsun",
+    hint: "Takip ettiğin şirketlerin bilanço günleri ve analizleri bu sekmede toplanır.",
+    browse: "Şirketlere Göz At",
+    noUpcoming: "Bu aralıkta takip ettiğin şirketlerden bilanço açıklayan yok.",
   },
 };
 
@@ -67,10 +81,8 @@ export const analysisVisualsEn: typeof analysisVisualsTr = {
     cards: "Cards",
     rows: "List",
     reaction: "First Reaction",
-    scale: "Each strip shares the list's scale: Revenue ±{revenue}% · EPS ±{eps}% · Reaction ±{n}%",
     revenue: "Revenue (YoY)",
     eps: "EPS Surprise",
-    noReaction: "No reaction recorded",
     more: "Show More",
     shown: "{shown} of {total}",
     leadRevenue: "Revenue",
@@ -81,5 +93,17 @@ export const analysisVisualsEn: typeof analysisVisualsTr = {
     yoyLabel: "vs. Same Quarter Last Year",
     yoyShort: "Year Over Year",
     reactionNote: "Post-Earnings Price Move",
+    outcome: { beat: "Beat", miss: "Missed", inline: "In Line" },
+    colOutcome: "Result",
+    overviewTitle: "Results vs. Estimates",
+  },
+  watch: {
+    upcomingTitle: "Upcoming Earnings",
+    analysesTitle: "Latest Analyses",
+    signedOutTitle: "Earnings for the Companies You Follow, in One Place",
+    emptyTitle: "You Are Not Following Any Companies Yet",
+    hint: "Report dates and analyses for the companies you follow are collected in this tab.",
+    browse: "Browse Companies",
+    noUpcoming: "None of the companies you follow report in this range.",
   },
 };

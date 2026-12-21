@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import { DEVIATION_REACH, deviationSpans, formatDeviation, releaseDeviation, roundedDiff, seriesKey } from "../lib/release-deviation";
-import { horizonLead, horizonWhen, KARNE_CONCURRENCY, karneMarks, peakCell, runKarneRound, tileScale, type KarneFetch } from "../lib/earnings-horizon";
+import { horizonWhen, KARNE_CONCURRENCY, karneMarks, runKarneRound, type KarneFetch } from "../lib/earnings-horizon";
 import { buyWindowPassed, dividendHighlights, firstBuyableDay, orderDayRows } from "../lib/dividend-groups";
 import { calendarVisualsEn, calendarVisualsTr } from "../lib/i18n/dictionaries/calendar-visuals";
 
@@ -79,59 +79,6 @@ test("karne: son dört eşli çeyrek, eskiden yeniye; tek çeyrek karne değil",
   assert.deepEqual(karneMarks(rows), ["beat", "beat", "miss", "miss"]);
   assert.deepEqual(karneMarks([rows[0]]), []);
   assert.deepEqual(karneMarks([]), []);
-});
-
-test("karo: alan piyasa değeriyle orantılı", () => {
-  assert.equal(tileScale(4e12, 4e12), 1);
-  assert.equal(tileScale(1e12, 4e12), 0.5);
-  assert.equal(tileScale(null, 4e12), 0);
-  assert.equal(tileScale(5e12, 4e12), 1);
-  assert.equal(tileScale(1e9, 0), 0);
-});
-
-const ROWS = [
-  { symbol: "KO", reportDate: "2026-10-27", hour: "bmo", marketCap: 300e9 },
-  { symbol: "V", reportDate: "2026-10-27", hour: "amc", marketCap: 700e9 },
-  { symbol: "MSFT", reportDate: "2026-10-28", hour: "amc", marketCap: 3.9e12 },
-  { symbol: "GOOGL", reportDate: "2026-10-28", hour: "amc", marketCap: 3.4e12 },
-  { symbol: "META", reportDate: "2026-10-28", hour: "amc", marketCap: 1.8e12 },
-  { symbol: "NOW", reportDate: "2026-10-28", hour: "amc", marketCap: 200e9 },
-  { symbol: "AAPL", reportDate: "2026-10-29", hour: "amc", marketCap: 4.2e12 },
-  { symbol: "XYZ", reportDate: "2026-10-29", hour: "bmo", marketCap: null },
-];
-
-test("zirve hücresi: toplam piyasa değeri en yüksek gün × pencere", () => {
-  const peak = peakCell(ROWS)!;
-  assert.equal(peak.date, "2026-10-28");
-  assert.equal(peak.lane, "amc");
-  assert.deepEqual(peak.symbols, ["MSFT", "GOOGL", "META"]);
-  assert.equal(peakCell([{ symbol: "A", reportDate: "2026-10-27", hour: null, marketCap: null }]), null);
-});
-
-test("tepe cümlesi: şablon + veri, iki dil", () => {
-  const listTr = (items: string[]) => new Intl.ListFormat("tr-TR", { type: "conjunction" }).format(items);
-  const listEn = (items: string[]) => new Intl.ListFormat("en-US", { type: "conjunction" }).format(items);
-  const peak = peakCell(ROWS);
-  assert.equal(
-    horizonLead({ count: 963, when: "this", peak, weekday: "Çarşamba", words: calendarVisualsTr.horizon, listFormat: listTr, formatCount: (n) => n.toLocaleString("tr-TR") }),
-    "Bu hafta 963 bilanço var; en büyükleri Çarşamba kapanış sonrası: MSFT, GOOGL ve META.",
-  );
-  assert.equal(
-    horizonLead({ count: 34, when: "next", peak: { date: "2026-10-27", lane: "bmo", symbols: ["KO"] }, weekday: "Tuesday", words: calendarVisualsEn.horizon, listFormat: listEn, formatCount: String }),
-    "34 reports next week; the largest comes Tuesday before the open: KO.",
-  );
-  assert.equal(
-    horizonLead({ count: 1200, when: "this", peak: null, weekday: null, words: calendarVisualsTr.horizon, listFormat: listTr, formatCount: (n) => n.toLocaleString("tr-TR") }),
-    "Bu hafta 1.200 bilanço var.",
-  );
-  assert.equal(
-    horizonLead({ count: 1120, when: "past", peak: null, weekday: null, words: calendarVisualsTr.horizon, listFormat: listTr, formatCount: (n) => n.toLocaleString("tr-TR") }),
-    "Geçen haftanın takviminde 1.120 bilanço vardı.",
-  );
-  assert.equal(
-    horizonLead({ count: 40, when: "later", range: "23–27 Kasım", peak: null, weekday: null, words: calendarVisualsTr.horizon, listFormat: listTr, formatCount: String }),
-    "23–27 Kasım haftasında 40 bilanço var.",
-  );
 });
 
 test("ufkun haftası bugüne göre: bu, gelecek, geçen, uzak", () => {

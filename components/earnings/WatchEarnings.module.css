@@ -1,0 +1,68 @@
+/* ==========================================================================
+   Takip Ettiklerim sekmesinin kabuğu (`app/(app)/bilancolar/takip/page.tsx`,
+   `WatchEmpty.tsx`). 21 Aralık 2026, bilanço sayfasının ortak görsel dili:
+   tek panel, `--panel-inset` hattı, 8'in katı boşluklar, tek font.
+   Gün listesi (`EarningsCalendar`) kendi bileşeninde; burada yalnız kabuk.
+   ========================================================================== */
+
+/* Bölüm: başlık + içerik. Başlık ortak bölüm ölçüsünde (600), kutusuz
+   başlık kutulu panelin metin hattından başlar (`--panel-inset`). */
+.section { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.sectionHead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; padding-inline: var(--panel-inset); }
+.sectionTitle { margin: 0; font-size: 21px; font-weight: 600; line-height: 1.25; letter-spacing: -.03em; }
+/* Analiz listesinin başlığı tablonun denetim şeridinde: kendi satırında,
+   aynı metin hattından (kutulu kartların içindeki metinle hizalı). */
+.section [data-table-toolbar] > h2 { flex: 1 1 100%; padding-inline: var(--panel-inset); }
+.sectionMeta { font-size: var(--text-small); color: var(--text-muted); }
+
+/* ---- Boş durum ----
+   Masaüstünde çizim solda, metin sağda; telefonda alt alta, ortada. */
+.empty {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  padding: 32px var(--panel-inset);
+}
+.emptyArt {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding-right: 8px;
+}
+/* Üç karo üst üste biniyor (−12): bir "liste" izlenimi, sıra logo boyuyla
+   değil konumla. Karonun çevresindeki zemin halkası binişi ayırıyor. */
+.emptyLogo { display: flex; border-radius: 12px; outline: 3px solid var(--premium-surface); }
+.emptyLogo + .emptyLogo { margin-left: -12px; }
+.emptyStar {
+  position: absolute;
+  right: 0;
+  bottom: -6px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--on-primary);
+  outline: 3px solid var(--premium-surface);
+}
+.emptyCopy { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.emptyTitle { margin: 0; font-size: var(--text-lead); font-weight: 600; line-height: 1.3; color: var(--text-strong); text-wrap: balance; }
+.emptyHint { margin: 0; max-width: 56ch; font-size: var(--text-base); line-height: 1.5; color: var(--text-body); text-wrap: pretty; }
+.emptyActions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
+/* Karolar bir kez soldan sırayla yerine oturur (40 ms kademe, toplam
+   ~280 ms): "liste doluyor" der. Yalnız transform; hareketi azaltana son
+   kare. Opaklık 0'dan başlamaz. */
+@media (prefers-reduced-motion: no-preference) {
+  .emptyLogo { animation: watch-tile 240ms var(--ease-brand) backwards; animation-delay: calc(var(--i, 0) * var(--step, 40ms)); }
+  .emptyStar { animation: watch-tile 240ms var(--ease-brand) backwards; animation-delay: 160ms; }
+}
+@keyframes watch-tile { from { transform: translateX(-8px) scale(.92); } }
+
+@media (max-width: 639px) {
+  .empty { flex-direction: column; gap: 20px; padding-block: 28px; text-align: center; }
+  .emptyCopy { align-items: center; }
+  .emptyActions { justify-content: center; }
+}

@@ -7,8 +7,8 @@ import { isSecondaryShareClass } from "@/db/seed/indices";
 import { DataError, EmptyState, Panel, PanelHeader, Segment, SegmentItem } from "@/components/ui/primitives";
 import { DirectoryHeader } from "@/components/motion/DirectoryHeader";
 import { MotionExperience, ScrollProgress } from "@/components/motion/PremiumMotion";
-import { EarningsActivity } from "@/components/earnings/EarningsActivity";
 import { EarningsHorizon } from "@/components/earnings/horizon/EarningsHorizon";
+import { EarningsMonth } from "@/components/earnings/month/EarningsMonth";
 import { WeekAgenda } from "@/components/earnings/agenda/WeekAgenda";
 import styles from "@/components/motion/DirectoryExperience.module.css";
 import takvim from "./takvim.module.css";
@@ -60,10 +60,11 @@ export const generateMetadata = pageMetadata({
 /**
  * Bilançolar · Takvim sekmesi.
  *
- * Ekranın kendisi mockup 4d'den beri değişmedi; katman mantığı artık
- * `components/earnings/EarningsCalendar.tsx` içinde ve takip sekmesiyle
- * paylaşılıyor. Buraya eklenen tek şey sekme çubuğu ve satırlara düşen
- * analiz rozetleri.
+ * Kapak (sekmeler + Hafta/Ay anahtarı), görünümün ana görseli (Hafta:
+ * ufuk / telefon ajandası, Ay: ay ızgarası; gerekçe aşağıda "GÖRÜNÜME GÖRE
+ * TEK ANA GÖRSEL") ve gün gün liste. Liste mantığı
+ * `components/earnings/EarningsCalendar.tsx` içinde, takip sekmesiyle
+ * paylaşılıyor.
  */
 
 /** Hafta/Ay segmenti — mockup'taki iki seçenek. */
@@ -133,8 +134,10 @@ export default async function EarningsPage(props: PageProps<"/bilancolar">) {
   /* UFKUN HAFTASI AYNI TURDA (25 Ekim). Haftalık sekmenin okuması
      (`getEarningsWeek`: takvim + tatiller, ardından adlar) kendi iki
      turunu bu dalda koşuyor; sayfanın kritik yolu (takvim → adlar) da iki
-     tur, yani ufuk ilk baytı geciktirmiyor. Karne sağlayıcıdan ve
-     beklenmiyor (`EarningsHorizon` → `loadHorizonKarne`). */
+     tur, yani ufuk ilk baytı geciktirmiyor. Ufuk 21 Aralık 2026'dan beri
+     karne istemiyor (sağlayıcı çağrısı yok; gerekçe `EarningsHorizon.tsx`).
+     Ufuk ve telefon ajandası yalnız "Hafta"da çizildiği için (aşağıda)
+     "Ay"da bu okuma hiç yapılmıyor (21 Aralık 2026). */
   /* Gün kartlarının adları yalnız takvime bağlı. Haftanın kendi adları
      ya da analizler dönünceye dek ikinci turu bekletme. Analiz şeridi
      şirket adını kendi kaydından, logosunu yerel depodan alıyor. */
@@ -147,9 +150,10 @@ export default async function EarningsPage(props: PageProps<"/bilancolar">) {
     userId ? getVoteBoard(userId, rangeStart, rangeEnd) : Promise.resolve(null),
     /* TATİLLER HERKESE (10 Kasım): baş kartın seans şeridi kapanış zilini o
        günün kapanışından yazıyor (yarım gün). Yeni tur değil: `getHolidays`
-       `cache()` sarılı ve aşağıdaki `getEarningsWeek` zaten çağırıyor. */
+       `cache()` sarılı; Hafta görünümünde `getEarningsWeek` de aynısını
+       çağırıyor. Ay ızgarası tatil hücresini buradan tarar. */
     getHolidays(),
-    getEarningsWeek(horizonMonday, locale),
+    range === "hafta" ? getEarningsWeek(horizonMonday, locale) : Promise.resolve(null),
     calendarRequest.then((result) => getSymbolNames(result.ok ? result.rows.map((row) => row.symbol) : [])),
   ]);
 
@@ -165,8 +169,11 @@ export default async function EarningsPage(props: PageProps<"/bilancolar">) {
     return params.size ? `/bilancolar?${params}` : "/bilancolar";
   };
 
-  /* Aralık anahtarı İKİ YERDE ve aynı düğüm iki kez çiziliyor — markup
-     kopyalanmıyor. Sayfanın altındaki gerekçe aşağıda. */
+  /* ARALIK ANAHTARI TEK YERDE: kapağın sağında (telefonda kapağın kendi
+     satırında). 21 Aralık 2026'ya dek listenin başında (telefon) ve
+     sonunda da çiziliyordu; üç ayrı denetim sahibinin "gereksiz detaylar"
+     sözüne giriyordu. `SegmentItem` `scroll={false}` taşır: aralık
+     değişince sayfa başa fırlamaz. */
   const anahtar = (
     <Segment>
       {(["hafta", "ay"] as const).map((key) => (
@@ -178,8 +185,8 @@ export default async function EarningsPage(props: PageProps<"/bilancolar">) {
   );
 
   return (
-    /* ≥1600'DE BÖLÜM ARALIĞI 16 (25 Ekim, doğrulama turu): gerekçe ve
-       ölçüm aşağıdaki "SEKME ÇUBUĞU KAPAĞIN İÇİNDE" yorumunda. */
+    /* ≥1600'DE BÖLÜM ARALIĞI 16 (25 Ekim, doğrulama turu): 1920×1080'de
+       listenin ilk gün başlığı ilk ekranın dışındaydı; aralık 24 → 16. */
     <MotionExperience className={cn(styles.page, "min-[100rem]:[--page-section-gap:16px]")}>
       <ScrollProgress />
       {/* BAŞLIK BÖLÜMÜN ADI, SEKME GÖRÜNÜMÜN ADI. Burada "Bilanço Takvimi"
@@ -195,8 +202,6 @@ export default async function EarningsPage(props: PageProps<"/bilancolar">) {
         shareInTitle
         share={<PageShare compactOnMobile align="right" path="/bilancolar" title={t.analysis.title} locale={locale} t={t} />}
         title={t.analysis.title}
-        /* 390 px'de iki satır olan sıralama notu ufkun "Nasıl Okunur"
-           alanında. Hafta, ay, sekme ve paylaşım burada kalır. */
         /* ANAHTAR BAŞLIĞIN SAĞ ÜSTÜNDE. Açıklamanın altında kendi satırında
            duruyordu; ekranın tek denetimi ve ekran düzeni kuralı onu üst
            künyenin sağına koyuyor. Telefonda başlık kartı 68 piksel
@@ -205,150 +210,62 @@ export default async function EarningsPage(props: PageProps<"/bilancolar">) {
         tabs={<EarningsTabs active="calendar" t={t} inHeader />}
       />
 
-      {/* SEKME ÇUBUĞU KAPAĞIN İÇİNDE (25 Ekim, ikinci tur). Kapakla sekme
-          kartı tek kompakt bantta birleşti (`DirectoryHeader` → `tabs`) ve
-          ufuk sıkılaştı (gerekçe `EarningsHorizon.module.css` başında).
-          Ölçüldü (TR/EN, açık/koyu): kapak + sekme 156 + 24 + 60 → 114
-          piksellik bant; ufuk ızgarası 1280×800'de 457–1150 → 312–746,
-          1440×900'de 460–1011 → 317–751 (iki pencere beş gün ilk ekranda);
-          390'da ızgara 603 → 488. 1920×1080'de takvim listesinin üst kenarı
-          y=1034 (ilk ekranın alt sınırı piyasa şeridiyle 1043).
+      {/* SEKME ÇUBUĞU KAPAĞIN İÇİNDE (25 Ekim). Kapak, sekmeler ve Hafta/Ay
+          anahtarı tek kompakt bant (`DirectoryHeader` → `tabs`, `control`);
+          görünümler arası geçiş ilk ekranda kalır. 25 Ekim–29 Kasım arası
+          ufuk ve gün listesi ölçüm günlükleri (1280/1440/1920 ilk ekran,
+          390 mobil, kompakt tur) artık var olmayan düzenlere ait; git
+          geçmişinde. Geçerli gerekçeler bileşenlerinin başında.
 
-          ≥1600 SIKILAŞTIRMASI (25 Ekim, doğrulama turu). 1920×1080'de ilk
-          gün başlığı ("26 Ekim Pazartesi") TR 1048–1090, EN 1066–1108 —
-          ilk ekranın dışında. Bölüm aralığı 24 → 16, analiz şeridi 74 → 62,
-          okuma satırının karnesi iki sütun ve künye tek tavansız satır
-          (`EarningsHorizon.module.css` sonu). Ölçüldü (TR/EN, açık/koyu):
-          başlık 979–1021, 22 piksel payla ilk ekranda. 1440 ve 1280 aynı
-          (şerit 971 / 966, ufuk tamamı ilk ekranda), 390 değişmedi.
-
-          MOBİL TURU (25 Ekim, sahibinin iPhone ekranları). Telefonda
-          kapak açıklaması tek satır ve anahtar dar (`takvim.module.css`),
-          tepe cümlesi kısa ("Bu hafta 963 bilanço var; …", iki satır),
-          gün seçici karoları 88 → 62 piksel, okuma şeridi sıkı
-          (`EarningsHorizon.module.css`). Ölçüldü (TR/EN, açık/koyu, ilk
-          ekran 390×844'te 765): kapak 85–245 → 85–220; cümle üç satır →
-          iki (390: 319–392 → 294–339); Açılış Öncesi 491–605 → 417–532,
-          Kapanış Sonrası 605–720 → 532–647; 360×780'de Kapanış Sonrası
-          605–794 → 529–717 (ilk karo sırası ilk ekranda). Masaüstü
-          değişmedi. Yatay taşma 0, CLS 0.
-
-          KART TURU (25 Ekim, üçüncü tur; gerekçe
-          `EarningsHorizon.module.css` başında). Ufuk paneli (TR/EN,
-          açık/koyu, üst–alt kenar): 1280×800'de 231–942 → 231–820 ve
-          okuma şeridi 756–852 → 709–761 (ilk ekranın sınırı 763: şerit
-          artık tam görünüyor); 1440×900'de 236–947 → 236–843, künye dahil
-          tamamı ilk ekranda; 768'de 597 → 473; 390'da 976 → 729 (EN 764).
-          Satırlar 155 / 155 / 68 → 143 / 143 / 49 (1280), 152 / 152 / 49
-          (1440); yatay taşma 0, CLS 0.
-
-          TAŞMA TURU (31 Ekim; gerekçe `HorizonGrid.tsx` başında ve
-          `RecentAnalysesStrip.module.css`). Ölçüldü (TR, açık/koyu, 1440):
-          eksen 104 → 127 piksel (`max-content`), hap taşması 23 → 0;
-          kartlar 50×68 + 104×44 iki biçim → tek biçim 49×71; ufuk paneli
-          468 → 509 (saati belirsiz satırı 52 → 87). Analiz şeridi: kayan
-          1010'luk kap (içerik 1991, SNDK yarım) → 1270'lik ızgarada dört
-          tam çip; 1024'te üç, 390'da kaydırma. 390/1024/1440'ta yatay
-          taşma ve kutudan taşan öğe 0.
-
-          KOMPAKT TUR (29 Kasım, sahibinin sözü, canlı 1440: "çok karışık
-          duruyor; logosuz şirketlere çok yer vermeyelim; daha görselliğe
-          önem vermemiz lazım; böyle kompakt durması da önemli"). Ufukta ve
-          gün listesinde kart/karo yalnız logolu (listede de büyük)
-          şirkete; "+N" küçük hap; oy tek satır segment. Gerekçeler
-          `EarningsHorizon.tsx`, `EarningsCalendar.tsx`, `EarningsVote.tsx`.
-          Ölçüldü (sahte veri, hafta sonu, oturumlu, TR): sayfa boyu 1440'ta
-          5055 → 4059, 1024'te 6549 → 5373, 768'de 7353 → 6162, 390'da
-          9870 → 8445, 360'ta 10153 → 8904; ufuk ızgarası 1440'ta 535 → 388.
-
-          TELEFONDA TEK BAKIŞ (29 Kasım, Tur 9; sahibinin sözü, 390 ekran
-          görüntüsüyle: "Burası bana çok karmaşık geliyor"). Gün listesinde
-          saat karosu (çip + nokta izi + "~00:00 TR" yerine), telefonda mini
-          kart da baş satır düzeninde, "Diğer Açıklayanlar" pencere başına
-          tek satır, oy hafif segment, kart iç payı panellerle aynı (16).
-          Gerekçeler `EarningsCalendar.tsx` ("SAAT KAROSU", "ÖLÇÜLER TEK
-          LİSTE"), `AlsoReporting.tsx`, `EarningsVote.module.css`; ölçüm
-          `EarningsCalendar.module.css` sonunda (390'da 8445 → 8389).
-
-          Önceki tur: SEKME ÇUBUĞU BAŞLIĞIN HEMEN ALTINDA. Kapak yoğunluk
-          grafiğini ve öne çıkanları da taşıyordu: telefonda 735 piksel ve
-          sekme çubuğu y=836'da, yani dört görünüm arasındaki geçiş ilk
-          ekranda hiç görünmüyordu (1280'de 462). İkisi kapaktan çıkıp
-          sekmenin altına, kendi `PanelHeader`lı panellerine indi; kapak
-          yalnız başlık, tek denetim ve açıklama. Ölçüldü (TR, açık/koyu):
-          390'da kapak 199, sekme 836 → 300; 1280'de sekme 462 → 265. */}
-
-      {/* HAFTANIN BİLANÇO UFKU SEKMENİN ALTINDA (25 Ekim). Burada iki
-          panel vardı: takvim yoğunluğu (gün başına bilanço sayısı) ve
-          "Takvimde Öne Çıkanlar" (en büyük üç şirket). İkisi tek görselde:
-          günler × pencere ızgarası, karo alanı piyasa değeri, gün başlığında
-          günün tüm açıklayanlarının sayısı ve yoğunluk çizgisi (gerekçe
-          `components/earnings/horizon/EarningsHorizon.tsx`). Kart listesi
-          ve oylama ızgaranın altında, değişmeden. Sekme çubuğu yine
-          başlığın hemen altında. */}
-      {/* TELEFONDA HAFTALIK AJANDA (19 Aralık 2026, mobil tur 3; sahibinin
-          sözü: "bir bakışta haftayı anlayamıyoruz, kayınca deneyim kötü").
-          < 768'de ufuk ızgarası ve gün gün liste yerine tek akış: gün şeridi
-          + seçili günün tam listesi (gerekçe `WeekAgenda.tsx`). Geniş
-          ekranda ufuk ve liste değişmedi; ikisi CSS ile ayrılır
-          (`takvim.module.css` → `.wide`, `.phone`). Ajanda haftanın tam
-          takvimini zaten okunan `week`ten alır, yeni sorgu yok.
-          Ölçüldü (sahte veri, 19 Aralık hafta sonu → 21–25 Aralık, TR,
-          açık/koyu): sayfa boyu 390'da 8042 → 2859, 360'ta 2895; kapak
-          114 → 102; gün şeridi y=319, beş karo ilk ekranda (390'da 64,
-          360'ta 58 piksel, karoda taşma 0); yatay taşma 0; 1440 aynı
-          (4263, ufuk + liste). */}
-      <div className={takvim.wide}>
-        <EarningsHorizon
-          week={week}
-          today={today}
+          GÖRÜNÜME GÖRE TEK ANA GÖRSEL (21 Aralık 2026, sahibinin sözü:
+          "Buralar falan da cok kotu aylik da haftalik da falan hepsi tekrar
+          kurgulanmali"):
+            - Hafta: geniş ekranda Haftanın Bilanço Ufku
+              (`components/earnings/horizon/`), < 768'de telefon ajandası
+              (`WeekAgenda`, 19 Aralık 2026 mobil tur 3: "bir bakışta haftayı
+              anlayamıyoruz"); ajanda haftanın listesinin kendisi olduğundan
+              telefonda gün listesi gizli (`takvim.module.css`).
+            - Ay: ufuk ve ajanda BASILMAZ; yerine her genişlikte Ayın Bilanço
+              Takvimi ızgarası (`components/earnings/month/`), altında gün
+              gün liste. Takvim Yoğunluğu çubukları (`EarningsActivity`,
+              hafta toplamı) kalktı: hangi GÜNÜN kalabalık olduğunu ve o gün
+              kimin açıkladığını söylemiyordu. */}
+      {range === "hafta" && week && (
+        <>
+          <div className={takvim.wide}>
+            <EarningsHorizon
+              week={week}
+              today={today}
+              readerToday={readerToday}
+              listedDays={new Set(rows.map((row) => row.reportDate))}
+              locale={locale}
+              t={t}
+            />
+          </div>
+          <WeekAgenda
+            className={takvim.phone}
+            week={week}
+            today={today}
+            readerToday={readerToday}
+            watchSet={new Set(userSymbols)}
+            badges={badges}
+            locale={locale}
+            t={t}
+          />
+        </>
+      )}
+      {range === "ay" && rows.length > 0 && (
+        <EarningsMonth
+          rows={rows}
+          meta={meta}
+          holidays={holidays}
+          from={rangeStart}
+          to={rangeEnd}
           readerToday={readerToday}
-          watchSet={new Set(userSymbols)}
-          badges={badges}
-          listedDays={new Set(rows.map((row) => row.reportDate))}
-          extraQuery={range === "ay" ? "aralik=ay" : ""}
           locale={locale}
           t={t}
         />
-      </div>
-      <WeekAgenda
-        className={takvim.phone}
-        week={week}
-        today={today}
-        readerToday={readerToday}
-        watchSet={new Set(userSymbols)}
-        badges={badges}
-        extraQuery={range === "ay" ? "aralik=ay" : ""}
-        locale={locale}
-        t={t}
-      />
-
-      {/* AYLIK GÖRÜNÜMDE YOĞUNLUK ŞERİDİ KALIYOR. Ufuk bir iş haftası;
-          "Ay" seçen okuyucunun sorusu dört haftanın hangisinin kalabalık
-          olduğu ve o cevabı yalnız haftalara toplanmış yoğunluk grafiği
-          veriyor. Haftalık görünümde ufkun gün başlıkları aynı sayıyı
-          taşıdığı için orada basılmıyor. */}
-      {range === "ay" && rows.length > 0 && (
-        <EarningsActivity rows={rows} from={rangeStart} to={rangeEnd} locale={locale} t={t} />
       )}
-
-      {/* ARALIK ANAHTARI TELEFONDA LİSTENİN BAŞINDA (19 Aralık 2026, mobil
-          tur). 390'da başlık kartında "Hafta / Ay" hapı ile hemen altındaki
-          "Takvim · Haftalık · Analizler · Takip" sekmeleri iki ayrı gezinme
-          dili gibi üst üste duruyordu; üstelik anahtar ufku değil yalnız
-          aşağıdaki listeyi yönetiyor. Telefonda kapakta yalnız sekmeler
-          (`takvim.module.css`), anahtar yönettiği listenin tepesinde,
-          künyesiyle. 640 ve üstünde kapaktaki yeri değişmedi. Liste boşken
-          de basılır (inceleme bulgusu, 19 Aralık): kapaktaki anahtar
-          telefonda gizli; boş ya da hatalı bir haftada aralığı değiştirecek
-          başka denetim kalmıyordu. */}
-      {/* Ajandalı telefonda haftalık liste ajandanın kendisi: anahtar ve
-          liste yalnız "Ay" seçiliyken (19 Aralık 2026, mobil tur 3). Hafta
-          görünümünde anahtar listenin sonundaki satırda kalır. */}
-      <div className={takvim.listHead} data-range={range}>
-        <span>{t.earnings.rangeLabel}</span>
-        {anahtar}
-      </div>
 
       <div className={takvim.list} data-range={range}>
       <QueryTransition label={t.common.loading}>
@@ -377,29 +294,6 @@ export default async function EarningsPage(props: PageProps<"/bilancolar">) {
 
       </QueryTransition>
       </div>
-
-      {/* ARALIK ANAHTARI LİSTENİN ALTINDA DA. Haftalık listeyi sonuna kadar
-          okuyan okuyucunun bir sonraki adımı aylık görünüm ama anahtar
-          sayfanın en üstündeydi: devam etmek için ekranlarca yukarı
-          kaydırmak gerekiyordu. Aynı düğüm burada da çiziliyor.
-
-          Anahtar `scroll={false}` taşıyor (SegmentItem'ın kendi kararı), yani
-          aralık değişince sayfa başa fırlamıyor: haftalık listenin sonundaki
-          okuyucu aylık listede aşağı yukarı aynı tarihte kalıyor ve
-          devamı altında açılıyor.
-
-          Yalnızca liste DOLUYKEN çiziliyor — boş bir sayfada iki anahtar
-          arasında sekiz piksel kalırdı. */}
-      {rows.length > 0 && (
-        <div className={cn("flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line pt-4", takvim.listEnd)}>
-          <p className="text-small text-muted">
-            {range === "hafta"
-              ? t.earnings.endOfWeekList
-              : t.earnings.endOfMonthList}
-          </p>
-          {anahtar}
-        </div>
-      )}
 
       {/* HAFTALIK ARTIK KENDİ SEKMESİ (29 Eylül). Burada tek satırlık bir
           "Haftalık Takvim Görseli" bağlantısı vardı; haftalık sayfa o zaman

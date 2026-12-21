@@ -131,40 +131,7 @@
    summaries use existing directory/calendar data, without another request. */
 .sectorPreview { margin-top:20px; padding-top:12px; border-top:1px solid var(--line-soft); }
 .sectorPreview > p { font-size:13px; font-weight:600; color:var(--text-muted); margin-bottom:9px; }
-/* BİLANÇO TAKVİMİNİN ÖZETİ — sekme çubuğunun altında iki panel (25 Ekim).
-   Yoğunluk grafiği ve öne çıkanlar kapağın içindeydi; telefonda kapak 735
-   piksel, sekme çubuğu y=836 (ilk ekranın altı). Geniş ekranda iki panel
-   kapağın eski oranıyla yan yana (1,15 : 1), telefonda alt alta.
-   Yoğunluk paneli esnek sütun ve izleri `flex:1`: ızgara satırı iki paneli
-   eşit gerdiğinde boşluk panelin dibinde kalmıyor, çubuklar uzuyor
-   (CLAUDE.md, "boşluk esnetilmez, doldurulur" — burada dolduran grafiğin
-   kendisi). Taban iz yüksekliği 44 piksel, telefonda olduğu gibi. */
-.activityPanel { display:flex; flex-direction:column; }
-.earningsActivity { display:flex; flex:1 1 auto; flex-direction:column; min-height:0; padding:0 16px 16px; }
-.earningsActivity > .activityBars { flex:1 1 auto; }
-.earningsActivity .activityTrack { flex:1 1 auto; min-height:44px; height:auto; }
-@media(min-width:640px) { .earningsActivity { padding:0 20px 20px; } }
-/* Çubuk sütunları: üstte sayı, ortada çubuk, altta gün. Sütunlar eşit ve
-   aralarında 6 piksel; etiketler çubukla aynı eksende ortalı. */
-.activityBars { display:flex; align-items:stretch; gap:6px; margin-top:10px; }
-.activityBars > li { display:flex; flex:1 1 0; min-width:0; }
-.activityBars > li > :is(a,span) { display:flex; flex:1; flex-direction:column; align-items:stretch; gap:4px; min-width:0; border-radius:var(--radius-sm); color:inherit; text-decoration:none; }
-.activityCount { height:14px; font-size:13px; font-weight:650; line-height:14px; text-align:center; color:var(--text-soft); }
-.activityTrack { display:flex; align-items:flex-end; height:44px; border-bottom:1px solid var(--line); }
-/* Yalnız `transition-property` süre 0'a düşüyordu: hover rengi tek karede
-   basılıyordu (14 Ekim). Yalnız renk — reduce bloğu gerekmez. */
-.activityTrack i { width:100%; background:var(--primary-faint); border-radius:3px 3px 0 0; transition:background-color var(--default-transition-duration) var(--ease-brand); }
-.activityDay { display:flex; flex-direction:column; align-items:center; gap:1px; font-size:13px; line-height:1.25; color:var(--text-muted); white-space:nowrap; text-align:center; }
-.activityDay b { font-size:13px; font-weight:650; color:var(--text-body); }
-.activityBars[data-weekly] .activityDay { white-space:normal; font-size:13px; }
-.activityBars [data-peak] .activityTrack i { background:var(--primary); }
-.activityBars [data-peak] :is(.activityCount,.activityDay b) { color:var(--primary-ink); }
-.activityBars [data-empty] .activityDay { opacity:.7; }
-@media(hover:hover) { .activityBars a:hover .activityTrack i { background:var(--primary-soft); } .activityBars [data-peak] a:hover .activityTrack i { background:var(--primary); } }
-.activityBars a:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }
-.activityPeak { display:flex; align-items:center; flex-wrap:wrap; gap:4px 10px; padding-top:8px; font-size:13px; color:var(--text-muted); }
-.activityPeak strong { font-weight:600; color:var(--primary-ink); }
-.activityPeak > :last-child { margin-left:auto; color:var(--primary-ink); }
+/* Bilanço takviminin yoğunluk çubukları 21 Aralık 2026'da kalktı (yerini Ay ızgarası aldı, `components/earnings/month/`); stilleri burada değil. */
 
 /* 22 September: the sticky heading's translucent sunken fill let scrolling
    company names show THROUGH it (confirmed at scrollY 450/600/800). Paint

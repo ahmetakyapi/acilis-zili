@@ -4,7 +4,7 @@ import { releaseHref } from "../components/calendar/lookahead";
 import { reportWindow } from "../components/earnings/company/report-window";
 import { activeSession, holidayReturn, sessionRows, transitionClocks } from "../components/calendar/session-band";
 import { laneOf } from "../lib/earnings-week";
-import { dayLeaders, openingDay, selectedTile, windowPreview } from "../components/earnings/horizon/selection";
+import { dayTop, reportWindow as horizonWindow } from "../components/earnings/horizon/selection";
 import { etDateTimeToUtc, getMarketStatus, marketPhase } from "../lib/market-hours";
 import { MARKET_HOLIDAYS } from "../db/seed/holidays";
 
@@ -41,30 +41,6 @@ test("Türkiye'de gece yarısı geçen akşam seansı kendi işlem gününde kal
   assert.deepEqual(session("2026-12-14", "16:00"), { key: "after", date: "2026-12-14" });
   assert.deepEqual(session("2026-12-14", "20:01"), { key: "pause", date: "2026-12-14" });
   assert.equal(session("2026-12-24", "21:00"), null);
-});
-
-const monday = {
-  date: "2026-12-14", closed: false, count: 4,
-  lanes: { bmo: [{ symbol: "A", scale: 0.3 }], amc: [{ symbol: "B", scale: 0.8 }], other: [] },
-};
-const tuesday = { date: "2026-12-15", closed: false, count: 3, lanes: { bmo: [], amc: [], other: [] } };
-const wednesday = { ...monday, date: "2026-12-16", lanes: { bmo: [{ symbol: "C", scale: 1 }], amc: [], other: [] } };
-
-test("karosu olmayan gün önceki günün şirketini göstermez", () => {
-  assert.equal(selectedTile(monday)?.symbol, "B");
-  assert.equal(selectedTile(monday, "A")?.symbol, "A");
-  assert.equal(selectedTile(tuesday, "A"), null);
-  assert.equal(selectedTile(wednesday, "A")?.symbol, "C");
-  assert.equal(selectedTile({ ...monday, closed: true }), null);
-});
-
-test("ufuk görünür en yakın güne açılır, geçmişte görünür zirve önceliklidir", () => {
-  const days = [monday, tuesday, wednesday];
-  assert.equal(openingDay(days, tuesday.date)?.date, wednesday.date);
-  assert.equal(openingDay(days, "2026-12-17", wednesday.date)?.date, wednesday.date);
-  assert.equal(openingDay(days, "2026-12-17", tuesday.date)?.date, monday.date);
-  assert.equal(openingDay([tuesday], monday.date)?.date, tuesday.date);
-  assert.equal(openingDay([], monday.date), null);
 });
 
 test("rapor gününde gelen sıfır EPS ve yalnız gelir de açıklanmış sonuçtur", () => {
@@ -119,30 +95,24 @@ test("geçiş tarihi yaz saatinde ve New York gece yarısında doğru kalır", (
   assert.deepEqual(transitionClocks(phase.at).tr, { date: "2027-03-15", time: "11:00" });
 });
 
-test("haftalık önizleme seans içini ayırır, görünen sembolleri yeniden saymaz", () => {
-  const rows = [
-    { symbol: "A", marketCap: 5, hour: " AMC " },
-    { symbol: "B", marketCap: null, hour: "amc" },
-    { symbol: "C", marketCap: 2, hour: "amc" },
-    { symbol: "D", marketCap: 3, hour: "amc" },
-    { symbol: "E", marketCap: 4, hour: " DMH " },
-    { symbol: "F", marketCap: 1, hour: null },
-  ];
-  assert.equal(laneOf(rows[0].hour), "amc");
-  assert.deepEqual(windowPreview(rows, "amc", [rows[0]]), { count: 4, names: ["D", "C"], more: 1 });
-  assert.deepEqual(windowPreview(rows, "dmh", []), { count: 1, names: ["E"], more: 0 });
-  assert.deepEqual(windowPreview(rows, "other", []), { count: 1, names: ["F"], more: 0 });
+test("ufkun penceresi seans içini ayırır, bilinmeyen saati belirsiz sayar", () => {
+  assert.equal(laneOf(" AMC "), "amc");
+  assert.equal(horizonWindow(" AMC "), "amc");
+  assert.equal(horizonWindow(" DMH "), "dmh");
+  assert.equal(laneOf(" DMH "), "other");
+  assert.equal(horizonWindow(null), "other");
+  assert.equal(horizonWindow("time-not-supplied"), "other");
 });
 
-test("gün sütunu önce logolu şirketlerle, yetmezse logosuz en büyükle dolar", () => {
+test("gün sütunu günün tüm açıklayanlarından piyasa değeri en büyük üçü alır", () => {
   const row = (symbol: string, marketCap: number | null) => ({ symbol, marketCap });
-  const logos = new Set(["L1", "L2", "L3"]);
-  const hasLogo = (item: { symbol: string }) => logos.has(item.symbol);
-  // Haftalık seçimde logolu iki şirket varsa ikisi, büyükten küçüğe.
-  assert.deepEqual(dayLeaders([row("L2", 5), row("L1", 9), row("X", 99)], [], hasLogo).map((r) => r.symbol), ["L1", "L2"]);
-  // Logolu yoksa günün tüm takviminden logolu en büyük, kalan yuva logosuzla.
-  assert.deepEqual(dayLeaders([row("X", 3)], [row("X", 3), row("L3", 1), row("Y", 7)], hasLogo).map((r) => r.symbol), ["Y", "L3"]);
-  // Hiç logo yoksa logosuzların en büyükleri; değeri bilinmeyen sona.
-  assert.deepEqual(dayLeaders([], [row("A", null), row("B", 2), row("C", 4)], hasLogo).map((r) => r.symbol), ["C", "B"]);
-  assert.deepEqual(dayLeaders([], [], hasLogo), []);
+  // Logolu küçük fonlar (EBF, ARKR) büyük şirketlerin önüne geçmez.
+  const day = [row("EBF", 0.5e9), row("ARKR", 0.2e9), row("AAPL", 4e12), row("MSFT", 3.9e12), row("NOW", 2e11), row("X", null)];
+  assert.deepEqual(dayTop(day).map((r) => r.symbol), ["AAPL", "MSFT", "NOW"]);
+  // Değeri bilinmeyen sona; eşitlikte sembol sırası; aynı sembol bir kez.
+  assert.deepEqual(dayTop([row("B", null), row("A", null), row("C", 5), row("C", 5)]).map((r) => r.symbol), ["C", "A", "B"]);
+  assert.deepEqual(dayTop([row("A", 1), row("B", 2)], 1).map((r) => r.symbol), ["B"]);
+  assert.deepEqual(dayTop([]), []);
+  // Yoğun gün (60+): yine üç satır.
+  assert.equal(dayTop(Array.from({ length: 64 }, (_, i) => row(`S${i}`, i * 1e9))).length, 3);
 });

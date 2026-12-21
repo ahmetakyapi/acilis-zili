@@ -11,6 +11,13 @@ import styles from "./AlsoReporting.module.css";
 /* --------------------------------------------------------------------------
    "Ayrıca bugün açıklayanlar" — açılana kadar ÇİZİLMEYEN sembol kalabalığı.
 
+   21 Aralık 2026'dan beri YALNIZ haftalık sekme (`week/WeekSchedule.tsx`)
+   kullanıyor. Takvim sekmesinin gün gün listesi çip kümelerini bıraktı
+   (sahibinin sözü: "Buralar falan da cok kotu … hepsi tekrar
+   kurgulanmali"); kalanlar orada `DayMore` açılırında logolu sade satır.
+   Aşağıdaki "kart ızgarasının son karosu" anlatısı o eski takvim düzenine
+   ait; karo ızgara dışında düz bölüm olarak çalışmaya devam ediyor.
+
    Bu blok bir `<details>` idi: kapalı görünüyor ama içindeki her çip tam
    hâliyle sunucuda çiziliyor, HTML'e yazılıyor ve tarayıcıya gönderiliyordu.
    Ölçüm: haftalık görünümde 1.354 gizli çip, 1,13 MB HTML ve 3.523 DOM

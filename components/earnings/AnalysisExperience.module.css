@@ -1,422 +1,62 @@
-/* Kapak kompakt bandın sağ sütunu (25 Ekim, ikinci tur): aralıklar ve
-   sayı puntosu bandın boyuna göre; 1280'de kapak 197 → ölçüm sayfada. */
-.overview { display: grid; gap: 8px; }
-.overviewHeading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px 18px; color: var(--text-muted); font-size: 13px; }
-.overviewHeading a { color: var(--primary-ink); font-weight: 600; padding-block: 4px; }
-.distribution { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-.distribution > div { display: grid; gap: 5px; font-size: 13px; font-weight: 600; }
-.distribution b { color: var(--text-strong); font-size: 26px; line-height: 1; letter-spacing: -.05em; font-weight: 600; }
-.distributionTrack { height: var(--lane-h, 5px); overflow: hidden; border-radius: 999px; background: var(--rail-track); }
-/* Kapak görseli KARDEŞLERİ GİBİ kendini çiziyor (14 Ekim): takvim
-   sekmesinin yoğunluk çubukları ve hafta nabzı yüklemede kademeyle
-   büyürken bu üç çubuk tek karede basılıyordu; filtre değişince genişlik
-   de sıçrıyordu. Büyüme soldan, 90 ms kademeli; genişlik değişimi geçişli. */
-/* Görüş rengi (25 Ekim son düzeltme, site geneli renk kararı): görüş
-   turunda üç çubuk mürekkep tonuna çekilmişti; sahibi ekranların renksiz
-   kalmasını istemedi. Çubuk görüşün çizim tonunu taşır (`--verdict-*`,
-   globals.css) — doygun yön yeşili değil, kart zeminiyle karışık hâli,
-   teknik ve Analizlerim dağılımıyla aynı. Ad ve adet yanında yazılı. */
-.distributionTrack i[data-verdict="buy"] { background: var(--verdict-buy); }
-.distributionTrack i[data-verdict="hold"] { background: var(--verdict-hold); }
-.distributionTrack i[data-verdict="sell"] { background: var(--verdict-sell); }
-.distributionTrack i { display: block; height: 100%; border-radius: inherit; background: var(--verdict-hold); transform-origin: left center; transition: width 300ms var(--ease-brand); }
-@media (prefers-reduced-motion: no-preference) {
-  .distributionTrack i { animation: dist-grow 700ms var(--ease-brand) backwards; }
-  .distribution > div:nth-child(2) .distributionTrack i { animation-delay: 90ms; }
-  .distribution > div:nth-child(3) .distributionTrack i { animation-delay: 180ms; }
-}
-@keyframes dist-grow { from { scale: 0 1; } }
+/* ==========================================================================
+   Analizler sekmesi (`app/(app)/bilancolar/analizler/page.tsx`).
 
-/* ---- Üst sıra: öne çıkan kart + yan paneller ----
-   İKİ KOLON 1024'TE BAŞLIYOR (eskiden 1101). 1024-1100 arasında kart tek
-   başına 976 piksel genişliğe yayılıyor, metin 556 piksellik sütunda
-   kalıyor ve sağında ~400 piksel boş ton duruyordu; yaklaşan paneli ise
-   2430 piksellik arşivin ALTINA, y=3268'e düşüyordu.
-   ÜÇÜNCÜ KOLON (haftanın analizleri) 1280'DE. 1101-1279 arasında üç kolon
-   kartı ~480 piksele sıkıştırıyordu. */
-.workspace { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: 24px 18px; align-items: stretch; }
-@media (min-width: 1280px) {
-  .workspace[data-has-week="true"] { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr) minmax(0, 1fr); }
-}
-.workspace[data-has-feature="false"] { grid-template-columns: minmax(0, 1fr); }
-.featureGrid { display: contents; }
-/* ARARKEN YALNIZ ARŞİV (25 Ekim). Arama kutusu sekmenin altına çıktı
-   (`AnalysisSearch.tsx`); yazarken öne çıkan kart, haftanın paneli ve
-   yaklaşanlar katlanıyor, sonuç listesi kutunun hemen altına geliyor.
-   Üçü de geniş ekranda ilk satırı paylaşıyor; biri kalırsa (`contain:
-   size` ile) sıfır boylu bir kutu ya da arşivi iten bir satır bırakırdı,
-   o yüzden üçü birlikte. Kutu boşalınca yerlerine döner. */
-.workspace[data-searching] :is(.featureGrid, .upcoming) { display: none; }
-/* Telefonda sıralama satırı da (56 piksel) aranırken katlanıyor: "nvda"
-   yazınca ilk sonuç satırı 791'deydi, ilk ekranın (765) altında. Sıralama
-   bir-iki sonuçlu listede bir şey değiştirmiyor; kutu boşalınca döner. */
+   YENİDEN KURGU (21 Aralık 2026; sahibinin sözü: "çok karışık ve hiç
+   görsel durmuyor… gereksiz boşluklar gereksiz detaylar var"). Öne çıkan
+   kart, haftanın analizleri ve yaklaşan bilançolar panelleri kalktı (gerekçe
+   sayfanın başında); onların ızgarası, `contain: size` dolgusu, takvim
+   yaprağı ve öne çıkan kartın kuralları bu dosyadan da gitti (git
+   geçmişinde). Kalan: kapağın sonuç dağılımı ve tek listenin çerçevesi.
+   ========================================================================== */
+
+/* ---- Kapağın sağ sütunu: beklentiye göre sonuç ----
+   Tek kalın şerit (8 piksel: satırın kahramanı, arayuz.md "büyüklük kalın
+   yatay şeritle") ve altında üç sayı. Renk anlam: aştı `--up`, kaçırdı
+   `--down`, eşit nötr. Bölümler arası 2 piksellik zemin aralığı şeridi
+   parçalara ayırıyor; sayı sırası şeritle aynı (soldan sağa). */
+.overview { display: grid; gap: 12px; min-width: 0; }
+.overviewHeading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; font-size: var(--text-small); color: var(--text-muted); }
+.overviewHeading a { color: var(--primary-ink); font-weight: 600; padding-block: 4px; }
+
+.outcomeBar { display: block; height: 8px; overflow: hidden; border-radius: 999px; background: var(--rail-track); }
+.outcomeBar > span { display: flex; gap: 2px; height: 100%; }
+.outcomeBar i { display: block; flex-basis: 0; min-width: 4px; height: 100%; background: var(--flat); }
+.outcomeBar i[data-outcome="beat"] { background: var(--up); }
+.outcomeBar i[data-outcome="miss"] { background: var(--down); }
+.outcomeBar i[data-outcome="inline"] { background: var(--line-strong); }
+
+.outcomeCounts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; }
+.outcomeCounts > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+/* Ad önce, sayı altında; adın önündeki nokta şeritteki rengi taşır (çizimle
+   sayının eşleşmesi; ayrı lejant kutusu değil). */
+.outcomeCounts dt { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-small); font-weight: 500; color: var(--text-body); white-space: nowrap; }
+.outcomeCounts dt::before { flex: none; width: 8px; height: 8px; border-radius: 999px; background: var(--line-strong); content: ""; }
+.outcomeCounts [data-outcome="beat"] dt::before { background: var(--up); }
+.outcomeCounts [data-outcome="miss"] dt::before { background: var(--down); }
+.outcomeCounts dd { margin: 0; font-size: 26px; font-weight: 600; line-height: 1.1; letter-spacing: -.04em; color: var(--text-strong); }
+
+/* ---- Liste ---- */
+.workspace { display: flex; flex-direction: column; min-width: 0; }
+/* Telefonda sıralama satırı (56 piksel) aranırken katlanıyor: "nvda"
+   yazınca ilk sonuç ilk ekranın altına düşüyordu. Sıralama bir-iki sonuçlu
+   listede bir şey değiştirmiyor; kutu boşalınca döner. Sonuç sayılarını
+   taşıyan görüş süzgeci yerinde kalır. */
 @media (max-width: 639px) {
-  /* Aranan raporların görüşlerini daraltmak veya seçimi kaldırmak için
-     yalnızca sonuç sayılarını taşıyan görüş süzgeci yerinde kalır. */
   .workspace[data-searching] [data-table-toolbar] > :not(fieldset) { display: none; }
 }
 
-/* ---- Öne çıkan kart ----
-   Derinlik TONLA: radyal süs ve gölge kalktı (sitenin kart kuralı). Büyük
-   bağlantı kartlarının ortak hover kuralı /teknik-analiz kartlarıyla aynı:
-   kalkma yok, gölge değişimi yok; kenar `--primary-faint`e döner, ok bir
-   adım kayar. Ad altı çizilir, hap dolar — hangi yüzeyin bağlantı olduğunu
-   hareket değil ton söylüyor.
-
-   Ölçü (ADBE): 1440'ta 439 → 343, 1024'te 338 piksel. Kazancın 72'si
-   "Analizi Oku" satırı (hap tarih satırına çıktı). Manşet 4 satırdan 3'e
-   indi ama skor sütunu kalktığı için 556 yerine 660 piksel genişlikte;
-   kaybolan metin bir satırdan az. 4 satır denendi: kart 368'e çıkıyor ve
-   yan panelde 1366/1280'de 30 piksel ölü bant bırakıyordu. */
-.feature {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    "meta meta"
-    "identity verdict"
-    "headline headline"
-    "figures figures";
-  gap: 16px 20px;
-  align-content: start;
-  min-width: 0;
-  padding: 24px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-feature);
-  background: var(--premium-surface);
-  transition: border-color var(--default-transition-duration) var(--ease-brand);
-}
-.feature:has(.featureLink:focus-visible) { outline: 2px solid var(--line-focus); outline-offset: 3px; }
-
-.featureMeta { grid-area: meta; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; min-height: 32px; }
-.featureDate { font-size: 13px; color: var(--text-muted); }
-.featureRead { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding-inline: 14px 12px; border-radius: 999px; background: var(--primary-wash); color: var(--primary-ink); font-size: 14px; font-weight: 600; white-space: nowrap; transition: background-color var(--default-transition-duration) var(--ease-brand), color var(--default-transition-duration) var(--ease-brand); }
-.featureRead svg { transition: transform var(--default-transition-duration) var(--ease-brand); }
-
-.featureIdentity { grid-area: identity; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; min-width: 0; }
-.featureCompany { font-size: clamp(26px, 2.3vw, 34px); font-weight: 600; line-height: 1.1; letter-spacing: -.045em; overflow-wrap: anywhere; }
-/* DEGRADE MÜREKKEP BU BAŞLIKTA YOK. `main h2` degradeyi `background-clip:
-   text` ile boyuyor ve Chrome o maskeye çocukların ALT ÇİZGİSİNİ de katıyor:
-   bağlantının saydam alt çizgisi degradenin rengiyle görünür kalıyordu
-   (ölçüldü, `text-decoration-color: transparent` iken ekranda koyu çizgi).
-   Bağlantı taşıyan başlık düz renk alır. */
-.feature .featureCompany { background-image: none; color: var(--text-strong); -webkit-text-fill-color: var(--text-strong); }
-.featureLink { color: var(--text-strong); -webkit-text-fill-color: var(--text-strong); text-decoration-line: underline; text-decoration-color: transparent; text-decoration-thickness: 2px; text-underline-offset: 5px; transition: text-decoration-color var(--default-transition-duration) var(--ease-brand); }
-.featureLink::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
-/* Odak halkası KARTIN çevresinde; bağlantının kendi halkası kapanıyor
-   (dizin sayfasının `.page a:focus-visible` kuralını geçmesi için iki sınıf). */
-.feature .featureLink:focus-visible { outline: none; }
-.featureMetaLine { margin-top: 6px; overflow-wrap: anywhere; font-size: 13px; line-height: 1.5; color: var(--text-muted); }
-.featurePeriod { font-size: 14px; font-weight: 600; color: var(--primary-ink); white-space: nowrap; }
-.featureSector { color: var(--text-muted); }
-
-.featureVerdict { grid-area: verdict; display: flex; align-items: center; gap: 12px; min-width: 0; }
-.featureVerdictText { display: grid; gap: 4px; min-width: 0; }
-.featureVerdictText > span { font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--text-muted); }
-.featureVerdictText > b { font-size: 18px; font-weight: 700; line-height: 1.1; }
-
-.featureHeadline { grid-area: headline; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; max-width: 72ch; font-size: 15px; line-height: 1.65; color: var(--text-body); text-wrap: pretty; }
-/* Üç satırlık yer her zaman ayrılıyor (geniş ekranda): yan panelin
-   doldurma hesabı kartın boyuna bağlı ve kart boyu özetin uzunluğuna
-   bağlı kalırsa kısa özetli analizde panelin dibinde bant açılıyordu
-   (ölçüldü, Enerji süzgeci: 1440'ta 35, 1280'de 31 piksel). İki satırlık
-   özet kartın İÇİNDE ~25 piksel hava bırakıyor; hava kartta, delik
-   panelde değil. */
-@media (min-width: 1024px) {
-  .featureHeadline { min-height: calc(1.65em * 3); }
-}
-
-.featureFigures { grid-area: figures; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 18px; padding-top: 16px; border-top: 1px solid var(--line); }
-.featureFigures > div { display: grid; grid-template-rows: subgrid; grid-row: span 2; gap: 8px; min-width: 0; }
-.featureFigures > div + div { padding-left: 18px; border-left: 1px solid var(--line-soft); }
-.featureFigures dt { font-size: 13px; line-height: 1.5; color: var(--text-muted); }
-.featureFigures dd { font-size: clamp(24px, 2vw, 30px); font-weight: 600; line-height: 1.1; letter-spacing: -.04em; overflow-wrap: anywhere; }
-
-@media (hover: hover) {
-  .feature:hover { border-color: var(--primary-faint); }
-  .feature:hover .featureLink { color: var(--primary-hover); }
-  .feature:hover .featureRead { background: var(--primary); color: var(--on-primary); }
-  .feature:hover .featureRead svg { transform: translate(2px, -2px); }
-}
-/* Klavyeyle gelen okuyucu da aynı durumu görüyor: kartın görünen
-   eylemi ("Analizi Oku") ve adın alt çizgisi odakta da dolu. */
-.feature:has(.featureLink:focus-visible) .featureRead { background: var(--primary); color: var(--on-primary); }
-.feature:has(.featureLink:focus-visible) .featureLink { text-decoration-color: color-mix(in srgb, var(--primary) 70%, transparent); }
-
-
-/* ---- Yan paneller: yaklaşan bilançolar, haftanın analizleri ----
-   Panel dolgusuz; başlık (PanelHeader) kendi dolgusunu taşıyor, satırlar
-   panelin kenarından kenarına uzanıyor ki vurgu tonu kenara kadar boyansın. */
-.upcoming, .weekPanel { display: flex; flex-direction: column; min-width: 0; }
-.upcoming { container: upcoming / inline-size; }
-.weekPanel { display: none; }
-@media (min-width: 1280px) {
-  .weekPanel { display: flex; }
-}
-/* KÜNYE HER GENİŞLİKTE İKİNCİ SATIRDA, bağlantı onun sağ ucunda. Tek satıra
-   sığdığı yerde (1440) başlık 54, sığmadığı yerde (1366 ve altı) 74 piksel
-   oluyordu ve listeye kalan yer genişliğe göre 20 piksel oynuyordu: aynı
-   kart boyunda 1440'ta 6, 1366'da 5 satır, 1366'da 30 piksel ölü bant.
-   Başlık artık her yerde 74; kalan yer yalnızca kartın boyuna bağlı. */
-.sideHeader > div:last-child { flex: 1 1 100%; flex-wrap: wrap; justify-content: space-between; row-gap: 4px; }
-/* 320'de künye (~190) ile bağlantı (~80) 256 piksellik başlığa sığmıyor ve
-   grup kırılmadığı için bağlantının oku panelin kırpılan kenarında
-   kayboluyordu. Grup kırılıyor; bağlantı bir alt satıra bütün hâlde iniyor. */
-.rows { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
-/* Ayraç GÖRÜNEN satırlar arasında: taban artık seçim sırasından geldiği
-   için gizli bir yedek listenin başında durabiliyor (bugün COST) ve `* + *`
-   ilk görünen satıra başıboş bir üst çizgi çiziyordu. */
-.rows > :not([hidden]) ~ :not([hidden]) { border-top: 1px solid var(--line-soft); }
-/* BOŞ DURUM BİR SATIR, BOŞLUKTA YÜZEN YAZI DEĞİL (10 Kasım): 340 piksellik
-   panelde tek gri cümle duruyordu. Satır listenin kendi kalıbında: kesik
-   çizgili boş takvim yaprağı ("o gün yok" — tekrar yaprağının dili) ve
-   yanında cümle. */
-.upcomingEmpty { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 20px 16px; font-size: 14px; line-height: 1.45; color: var(--text-body); }
-.upcomingEmpty::before { content: ""; flex: none; width: 36px; height: 40px; border: 1px dashed var(--line-strong); border-radius: var(--radius-sm); }
-
-/* Satır: tarih karosu · logo · ad · HBK · takvim; ikinci satırda zaman.
-   HBK ADIN HİZASINDA, zaman satırı ad ile HBK'nın altına birlikte yayılıyor.
-   Beş sütunlu tek hat 1024'te (panel 342 piksel) metne 104 piksel
-   bırakıyordu; "2 Gün Sonra · Kap. Sonrası" (~150) kırılıp satırları
-   uzatıyordu ve ölçüldü: panele 4 satır sığıyor, altta 23 piksel ölü bant
-   kalıyordu. Şimdi zaman satırı 184 piksel alıyor, kırılmıyor, 5 satır
-   sığıyor (2 piksel artık).
-   52 piksellik aralık haftanın analizleriyle aynı: 1280 üstünde iki panel
-   yan yana durduğunda satır çizgileri aynı hatta düşüyor. */
-.upcomingRow {
-  position: relative;
-  display: grid;
-  /* BEKLENTİ İKİNCİ SATIRDA (10 Kasım): ad ile aynı satırdayken "HBK 1,35 $"
-     ada 306 piksellik panelde ~60 piksel bırakıyor, adlar "Cisco Sys…",
-     "Applied …" diye kırpılıyordu. Ad artık satırın tamamını alır; beklenti
-     zaman satırının sağ ucunda, takvim düğmesinin yanında. */
-  grid-template-columns: 36px 22px minmax(0, 1fr) auto 32px;
-  grid-template-areas:
-    "date logo name name cal"
-    "date logo when eps cal";
-  align-content: center;
-  align-items: center;
-  gap: 2px 10px;
-  min-height: 52px;
-  padding: 6px 20px;
-}
-.weekRow { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 20px; }
-/* Hover geçişli (14 Ekim): tint TEK karede basılıyordu; aynı ekrandaki
-   arşiv satırları ve sitenin öteki listeleri eğriyle döner. */
-.upcomingRow, .weekRow { transition: background-color var(--default-transition-duration) var(--ease-brand); }
-@media (hover: hover) {
-  .upcomingRow:hover, .weekRow:hover { background: var(--primary-tint); }
-}
-/* TAKVİM YAPRAĞI (30 Ekim). Tarih iki satırlık çıplak metindi ("2 / Kas");
-   sahibinin itirazı "daha görsel". Yaprak: üstte ay şeridi, ortada gün,
-   dipte yakınlık çizgisi (`--near`, sayfa hesaplıyor). 40 piksel: satırın
-   52'lik hattı (haftanın analizleriyle aynı çizgi) bozulmuyor. Derinlik
-   tonla — şerit `primary-wash`, gölge yok. */
-.dateTile {
-  grid-area: date;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  width: 36px;
-  height: 40px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface-solid);
-  text-align: center;
-  line-height: 1;
-}
-.dateTile > span {
-  padding: 2px 0 1px;
-  background: var(--primary-wash);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: .02em;
-  color: var(--primary-ink);
-}
-.dateTile b { flex: 1; display: grid; place-items: center; font-size: 15px; font-weight: 700; letter-spacing: -.02em; color: var(--text-strong); }
-.dateTile::after {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: calc(var(--near, 0) * 100%);
-  height: 3px;
-  border-radius: 0 3px 0 0;
-  background: var(--primary);
-  content: "";
-}
-.dateTile[data-today] { border-color: var(--primary); }
-.dateTile[data-today] > span { background: var(--primary); color: var(--on-primary); }
-@media (prefers-reduced-motion: no-preference) {
-  .dateTile::after { animation: near-in 700ms var(--ease-brand) backwards; animation-delay: 160ms; transform-origin: left; }
-}
-@keyframes near-in { from { scale: 0 1; } }
-/* Tekrar eden tarih soluk ama OKUNUR: %40'ta ~1,8:1 kontrastla "13 Eki"
-   neredeyse boş görünüyordu. %60 (~2,6:1) "aynı gün" diyor, kaybolmuyor. */
-.upcomingRow[data-repeat] .dateTile { border-style: dashed; background: transparent; }
-.upcomingRow[data-repeat] .dateTile > span { background: transparent; }
-.upcomingRow[data-repeat] .dateTile :is(b, span) { color: color-mix(in srgb, var(--text-muted) 60%, transparent); }
-.upcomingRow[data-repeat] .dateTile::after { display: none; }
-.upcomingLogo { grid-area: logo; }
-.upcomingCal { grid-area: cal; justify-self: end; }
-.upcomingName { grid-area: name; display: flex; align-items: baseline; gap: 6px; min-width: 0; }
-.upcomingName > b { flex-shrink: 0; font-size: 15px; font-weight: 700; color: var(--text-strong); }
-.upcomingName > span:not(:global(.sr-only)) { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; color: var(--text-muted); }
-.upcomingName > svg { flex-shrink: 0; align-self: center; color: var(--primary-ink); }
-.upcomingWhen { grid-area: when; min-width: 0; font-size: 13px; line-height: 1.35; color: var(--text-body); }
-/* DAR PANELDE UZAK GÜN DÜŞER. 1280'de üçüncü kolon açıkken panel 306
-   piksel ve "22 Gün Sonra · Açılış Öncesi" (~170) metin sütununa (panel −
-   168) sığmayıp iki satıra kırılıyordu; satır 52'den 68'e çıkıyordu. Seans
-   satırın asıl bilgisi, uzak göreli gün ise tarih karosunun tekrarı — dar
-   kolonda o gidiyor. 1024'te panel 342: sığıyor, kalıyor. */
-@container upcoming (max-width: 339.98px) {
-  .upcomingWhen [data-optional] { display: none; }
-  /* Beklenti zaman satırına inince (10 Kasım) 306 piksellik panelde "2 Gün
-     Sonra · Kap. Sonrası" + "HBK 1,35 $" sığmadı ve zaman iki satıra kırıldı
-     (canlıda görüldü). Dar panelde seansı bilinen satırda göreli gün düşer:
-     gün zaten takvim yaprağında yazılı, seans satırın asıl bilgisi. */
-  .upcomingWhen [data-paired] { display: none; }
-}
-/* 320'de (panel 288) metne logoyla 128 piksel kalıyordu ve "2 Gün Sonra ·
-   Kap. Sonrası" (~150) noktadan kırılıyordu. Logo süs: sembol zaten yazılı.
-   Logosuz 160 piksel — sığıyor. 360'ta (panel 328) logo kalıyor, metne 168. */
-@container upcoming (max-width: 299.98px) {
-  .upcomingRow {
-    grid-template-columns: 36px minmax(0, 1fr) auto 32px;
-    grid-template-areas:
-      "date name name cal"
-      "date when eps cal";
-  }
-  .upcomingLogo { display: none; }
-}
-.upcomingWhen [data-today] { display: inline-block; padding: 0 7px; border-radius: 999px; background: var(--primary-wash); color: var(--primary-ink); font-weight: 600; }
-.upcomingEps { grid-area: eps; white-space: nowrap; font-size: 13px; color: var(--text-muted); }
-.upcomingEps > span { font-weight: 600; }
-
-/* GERİLEN PANEL, SIĞDIĞI KADAR SATIR. `contain: size` paneli ızgara
-   satırının boyunu belirleyenler arasından çıkarıyor: satırın boyunu kart
-   veriyor, panel ona geriliyor, liste taşanı kesiyor ve FillList sığan
-   yedekleri açıyor. Sonuç: iki kolon HER ZAMAN aynı hatta biter.
-   ZORUNLU KAPSAM: yalnızca öne çıkan kart VARKEN. Kart yoksa (filtre boş
-   döndü) boyu verecek komşu yok; `contain: size` paneli sıfır yüksekliğe
-   indirirdi. Izgara bir gün `align-items: start`a dönerse aynı çöküş olur —
-   gerilme bu kuralın ön koşulu. */
-@media (min-width: 1024px) {
-  .workspace[data-has-feature="true"] :is(.upcoming, .weekPanel) { contain: size; }
-  .workspace[data-has-feature="true"] .rows { overflow: hidden; }
-}
-
-.archive { display: flex; grid-column: 1 / -1; flex-direction: column; min-width: 0; gap: 16px; padding-top: 12px; scroll-margin-top: 100px; }
-/* BAŞLIK DENETİMLERLE AYNI SATIRDA (10 Kasım). Önce (1440): başlık + çipler
-   y=722, sağa yaslı sıralama/görünüm y=781 (solunda ~850 piksel boş), ölçek
-   notu y=822, kartlar y=850 — başlıktan karta 128 piksel, üç satır. Sonra:
-   başlık + sıralama/görünüm tek satır, altında çipler solda ölçek notu
-   sağda: başlıktan karta 93 piksel, iki satır (1440 ve 1024 aynı). Başlık
-   kendi eninde, denetimler sağa itilir; telefonda başlık kendi satırında. */
+.archive { display: flex; flex-direction: column; min-width: 0; gap: 16px; scroll-margin-top: 100px; }
+/* BAŞLIK DENETİMLERLE AYNI SATIRDA (10 Kasım): başlık kendi eninde,
+   sıralama ve görünüm sağa itilir; telefonda başlık kendi satırında. */
 .archive [data-table-toolbar] > h2 { flex: none; margin-right: auto; }
-.archive > div:first-child { padding-block: 8px; }
-.archive h2 { font-size: 21px; line-height: 1.25; letter-spacing: -.035em; }
+/* Bölüm başlığı ortak ölçüde, 600 (arayuz.md "Ortak ölçüler"; 700 ve
+   degrade mürekkep "kalın detaylar" turunda gözü yoruyordu). */
+/* Metni kutulu kartların içindeki metinle aynı hattan başlar
+   (`--panel-inset`; sahibinin 29 Kasım isteği, arayuz.md). */
+.archiveTitle { margin: 0; padding-inline-start: var(--panel-inset); font-size: 21px; font-weight: 600; line-height: 1.25; letter-spacing: -.03em; }
 .archive :global(.panel) { border-radius: var(--radius-panel); }
-/* Başlık tonu ve odak vurgusu AnalysisTable'ın kendisine taşındı
-   (14 Ekim): `.archive` kapsamında kalınca takip sekmesindeki aynı tablo
-   bu iki kuralı almıyordu. */
 
-/* Tek kolon: kart, arşiv, sonra yaklaşanlar. Arşiv sayfanın asıl işi;
-   takvim bir dokunuş ötede. Burada `contain` yok, liste taban beş satırda.
-   SIRA DOM'DA, `order` İLE DEĞİL. Panel CSS `order` ile arşivin altına
-   iniyordu ama DOM'da kartın hemen ardındaydı: klavyeyle gelen okuyucu
-   karttan ~3300 piksel aşağıdaki panele atlıyor, on bir durağı gezip
-   filtre çiplerine geri çıkıyordu (390'da Tab sırası ölçüldü; WCAG
-   2.4.3). Panel artık DOM'da arşivin ardında; geniş ekranda aşağıdaki
-   açık yerleşim onu yine sağ üste koyuyor. */
-@media (max-width: 1023px) {
-  .workspace, .workspace[data-has-week="true"] { display: flex; flex-direction: column; }
-}
-@media (min-width: 1024px) {
-  /* Açık yerleşimli öğe önce yerleşiyor: kart ve haftanın paneli ilk
-     satırın öteki kolonlarını otomatik dolduruyor, arşiv (1 / -1) ikinci
-     satıra iniyor. `-2 / -1` iki ve üç kolonlu ızgarada da son kolon. */
-  .workspace[data-has-feature="true"] .upcoming { grid-row: 1; grid-column: -2 / -1; }
-  /* Kart yokken (süzgeç boş döndü) panel tam genişliğe yayılıyordu: ad
-     solda, beklenti ve takvim düğmesi ~1100 piksel sağda (1440'ta panel
-     1320 piksel, ölçüldü). Aynı iki kolon: arşiv solda, panel sağda
-     kendi boyunda. */
-  .workspace[data-has-feature="false"] { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); }
-  .workspace[data-has-feature="false"] .archive { grid-column: 1; grid-row: 1; }
-  .workspace[data-has-feature="false"] .upcoming { grid-column: 2; grid-row: 1; align-self: start; }
-}
-@media (max-width: 639px) {
-  .upcomingRow, .weekRow { padding-inline: 16px; }
-  .upcomingEmpty { padding-inline: 16px; }
-}
-
-/* Telefon: halka kimlik satırından ölçü ızgarasının ilk gözüne iner ve
-   üç ölçüyle 2 × 2 bir tablo kurar. Ayrı bir skor satırı (eskiden 64 piksel
-   + iki satıra kırılan etiketler, "Yıllık Gelir / Büyümesi") kalktı. Halka
-   DOM'da tek; yeri ızgara alanıyla değişiyor. Kart 390'da 473 → 379, 320'de
-   489 → 418 piksel; 390'da kartın dibi 963'ten 870'e çıktı (900 piksellik
-   ekran). EN tarih satırı 390'da hapla sığmıyor (202 + 122 > 312) ve hap
-   alt satıra iniyor: kart 403. */
 @media (max-width: 767px) {
-  .overview { gap: 10px; }
-  .distribution { gap: 18px; }
-  .distribution b { font-size: 26px; }
-  .feature {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-areas:
-      "meta meta"
-      "identity identity"
-      "headline headline"
-      "verdict f1"
-      "f2 f3";
-    gap: 12px 14px;
-    padding: 20px;
-    border-radius: var(--radius-panel);
-  }
-  .featureRead { height: 32px; padding-inline: 12px 10px; font-size: 13px; }
-  .featureHeadline { font-size: 15px; line-height: 1.6; }
-  .featureFigures { display: contents; }
-  .featureFigures > div:nth-child(1) { grid-area: f1; }
-  .featureFigures > div:nth-child(2) { grid-area: f2; }
-  .featureFigures > div:nth-child(3) { grid-area: f3; }
-  .featureVerdict, .featureFigures > div { padding-top: 12px; border-top: 1px solid var(--line); }
-  /* Sayı gözün DİBİNE yaslı: 320'de EN etiketleri iki satıra iniyor
-     ("Post-Earnings / Reaction") ve üste yaslı sayılar aynı sırada iki
-     farklı hatta duruyordu. */
-  .featureFigures > div { grid-template-rows: 1fr auto; grid-row: auto; gap: 4px; }
-  .featureFigures > div + div { padding-left: 0; border-left: 0; }
-  .featureFigures > div:nth-child(odd) { padding-left: 14px; border-left: 1px solid var(--line-soft); }
-  /* İlk ölçü hücresi karar hücresiyle (77 piksel) aynı satırda: `1fr`
-     etiket satırı geriliyor ve etiket sayısından ~23 piksel uzakta
-     kalıyordu, öteki hücrelerde 4. Etiket sayının üstüne iniyor. */
-  .featureFigures > div:nth-child(1) { grid-template-rows: auto auto; align-content: end; }
-  .featureVerdict { gap: 10px; }
-  .featureFigures dt { font-size: 13px; }
-  .featureFigures dd { font-size: clamp(20px, 5.6vw, 26px); }
+  .outcomeCounts { gap: 12px; }
+  .outcomeCounts dd { font-size: 24px; }
 }
-@media (max-width: 359px) {
-  .upcomingEps { display: none; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .feature, .featureRead, .featureRead svg, .featureLink { transition: none; }
-  .feature:hover .featureRead svg { transform: none; }
-  /* Filtre değişimindeki genişlik geçişi de hareket (14 Ekim). */
-  .distributionTrack i { transition: none; }
-}
-
-/* MOBİL TUR (19 Aralık 2026). Yaklaşan Bilançolar'da şirket adı sembolün
-   yanında tek satıra kesiliyordu ("Bank of America Corpora…", canlı 390);
-   telefonda panel kendi boyunda (`contain: size` yalnız ≥ 1024), ad
-   sembolün ardından sarar. Künye ve "Takvime Git" 12 → 13 piksel (metin
-   tabanı); sembol 700 → 600 değil: sembol ana fontta 700 (sahibinin
-   1 Aralık kararı). */
-@media (max-width: 1023px) {
-  .upcomingName { display: block; line-height: 1.35; }
-  .upcomingName > b { margin-right: 6px; }
-  .upcomingName > span:not(:global(.sr-only)) { overflow: visible; white-space: normal; text-overflow: clip; }
-  .upcomingName > svg { display: inline; vertical-align: -2px; margin-left: 4px; }
-}
-.sideHeader :is(p, a) { font-size: var(--text-small); }

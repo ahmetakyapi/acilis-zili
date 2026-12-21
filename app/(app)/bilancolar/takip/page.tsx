@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { DirectoryHeader } from "@/components/motion/DirectoryHeader";
 import { MotionExperience, ScrollProgress } from "@/components/motion/PremiumMotion";
 import styles from "@/components/motion/DirectoryExperience.module.css";
@@ -9,11 +8,12 @@ import {
   DataError,
   EmptyState,
   Panel,
-  PanelHeader,
   Segment,
   SegmentItem,
 } from "@/components/ui/primitives";
 import { AnalysisTable } from "@/components/earnings/AnalysisTable";
+import { WatchEmpty } from "@/components/earnings/WatchEmpty";
+import watchStyles from "@/components/earnings/WatchEarnings.module.css";
 import { CalendarSubscribe } from "@/components/calendar/CalendarSubscribe";
 import { FEED_MAX_SYMBOLS, feedUrls } from "@/lib/calendar-feed";
 import { CompanyCards } from "@/components/ui/CompanyCards";
@@ -59,9 +59,14 @@ export const generateMetadata = pageMetadata({
  * Bilançolar · Takip Ettiklerim sekmesi.
  *
  * Takvimin ve analizlerin favori listesine daraltılmış hâli — iki sekmeyi
- * ayrı ayrı filtrelemek yerine tek ekran. Sıra bilinçli: önce YAYIMLANMIŞ
- * analizler, sonra takvim. Takip edilen bir şirketin bilançosu okunduysa
- * okuyucunun aradığı şey odur; takvim zaten ileriye bakıyor.
+ * ayrı ayrı filtrelemek yerine tek ekran.
+ *
+ * SIRA DEĞİŞTİ (21 Aralık 2026, bilanço sayfasının yeniden kurgusu): önce
+ * YAKLAŞAN bilançolar, sonra yayımlanmış analizler. Sekme Takvim'in
+ * yanında duruyor ve okur buraya "takip ettiklerimden kim, ne zaman
+ * açıklıyor?" diye geliyor; geçmiş analizler Analizler sekmesinde de
+ * "Takip" süzgeciyle var. Önceki sıra (analizler önde) aynı gerekçenin
+ * tersiydi: "takvim zaten ileriye bakıyor".
  *
  * Giriş yapmamış okuyucu yönlendirilmiyor, çünkü bu bir sekme: çubuğa
  * tıklayan kişinin sayfadan atılması gezinmeyi kırıyor. Sekme açılıyor ve
@@ -82,6 +87,7 @@ export default async function WatchedEarningsPage(
   const now = new Date();
   const today = todayEt(now);
   const readerToday = zoneDateKey(now, displayZone(locale));
+  const W = t.analysisVisuals.watch;
 
   if (!session?.user?.id) {
     return (
@@ -93,27 +99,23 @@ export default async function WatchedEarningsPage(
           description={t.directory.analysisDescription}
           tabs={<EarningsTabs active="watchlist" t={t} inHeader />}
         />
-        {/* PANELİN BAŞLIĞI VAR (25 Ekim): her panelin h2'si kuralı. Sayfada
-            tek `h1` ve bu panel vardı; ekran okuyucunun başlık listesinde
-            sekmenin içeriği hiç görünmüyordu. Başlık sekmenin adı, boş
-            durum cümlesi altında. */}
-        <Panel>
-          <PanelHeader title={t.earnings.tabWatchlist} />
-          <EmptyState
-            scene="hello"
-            title={t.analysis.signedOut}
-            hint={t.analysis.signedOutHint}
-            action={
-              <ButtonLink
-                href="/giris?devam=/bilancolar/takip"
-                variant="primary"
-                size="sm"
-              >
+        {/* BOŞ DURUM TEK CÜMLE + YOL (21 Aralık 2026). Panelin h2'si
+            (25 Ekim kuralı) artık boş durumun kendi başlığı; sekmenin ne
+            yaptığını söylüyor, giriş ve Şirketler'e iki yol veriyor. */}
+        <WatchEmpty
+          title={W.signedOutTitle}
+          hint={W.hint}
+          actions={
+            <>
+              <ButtonLink href="/giris?devam=/bilancolar/takip" variant="primary" size="sm">
                 {t.nav.signIn}
               </ButtonLink>
-            }
-          />
-        </Panel>
+              <ButtonLink href="/sirketler" size="sm">
+                {W.browse}
+              </ButtonLink>
+            </>
+          }
+        />
       </MotionExperience>
     );
   }
@@ -235,67 +237,29 @@ export default async function WatchedEarningsPage(
       </DirectoryHeader>
 
       {userSymbols.length === 0 ? (
-        <Panel>
-          <PanelHeader title={t.earnings.tabWatchlist} />
-          <EmptyState
-            scene="hello"
-            title={t.earnings.emptyWatchlist}
-            hint={t.analysis.emptyWatchlistHint}
-            action={
-              <Link
-                href="/favoriler"
-                /* `tap-44`: telefonda 64 × 15 piksellik hedefti (Tur 9, olc.mjs). */
-                className="tap-44 text-small font-semibold text-primary"
-              >
-                {t.nav.watchlist} →
-              </Link>
-            }
-          />
-        </Panel>
+        <WatchEmpty
+          title={W.emptyTitle}
+          hint={W.hint}
+          actions={
+            <ButtonLink href="/sirketler" variant="primary" size="sm">
+              {W.browse}
+            </ButtonLink>
+          }
+        />
       ) : (
         <>
-          <section className="flex flex-col gap-3">
-            <h2 className="display-ink display-ink-tight w-fit text-base font-bold">
-              {t.analysis.watchlistAnalyses}
-            </h2>
-            {analyses.length === 0 ? (
-              <Panel>
-                <EmptyState
-                  title={t.analysis.emptyWatchlist}
-                  hint={t.analysis.emptyWatchlistHint}
-                />
-              </Panel>
-            ) : (
-              <>
-                <AnalysisTable
-                  rows={analysisRows}
-                  labels={analysisTableLabels(t)}
-                />
-                {/* Tablo her satırda `data-cc` basıyor; kaydı Analizler
-                    sekmesi bırakıyordu, bu sekme bırakmıyordu ve aynı tablo
-                    burada kart açmıyordu (28 Eylül denetimi). Kotasyonu kart
-                    kendisi soruyor, akışla iniyor. */}
-                <Suspense fallback={null}>
-                  <CompanyCards symbols={analysisRows.map((row) => row.symbol)} />
-                </Suspense>
-              </>
-            )}
-          </section>
-
-          <section className="flex flex-col gap-4">
-            <h2 className="display-ink display-ink-tight w-fit text-base font-bold">
-              {t.analysis.watchlistCalendar}
-            </h2>
+          <section className={watchStyles.section}>
+            <div className={watchStyles.sectionHead}>
+              <h2 className={watchStyles.sectionTitle}>{W.upcomingTitle}</h2>
+            </div>
             {!calendar.ok ? (
               <Panel>
                 <DataError message={t.earningsWeek.errorTitle} hint={t.common.noDataHint} />
               </Panel>
             ) : rows.length === 0 ? (
+              /* Panel içi tek satırlık boşluk: sahne yok (arayuz.md). */
               <Panel>
-                <EmptyState
-                  title={t.earnings.emptyWatchlist}
-                  hint={t.earnings.emptyWatchlistHint}
-                />
+                <EmptyState compact title={W.noUpcoming} />
               </Panel>
             ) : (
               <EarningsCalendar
@@ -328,6 +292,26 @@ export default async function WatchedEarningsPage(
               }
             />
           </section>
+
+          {/* Analiz yoksa bölüm HİÇ basılmıyor: "henüz analiz yok" kutusu
+              her takip listesinde, her gün aynı vaadi tekrarlıyordu; yaklaşan
+              bilanço açıklanınca analizi bu listeye kendiliğinden düşer. */}
+          {analyses.length > 0 && (
+            <section className={watchStyles.section}>
+              <AnalysisTable
+                rows={analysisRows}
+                labels={analysisTableLabels(t)}
+                heading={<h2 className={watchStyles.sectionTitle}>{W.analysesTitle}</h2>}
+              />
+              {/* Tablo her satırda `data-cc` basıyor; kaydı Analizler
+                  sekmesi bırakıyordu, bu sekme bırakmıyordu ve aynı tablo
+                  burada kart açmıyordu (28 Eylül denetimi). Kotasyonu kart
+                  kendisi soruyor, akışla iniyor. */}
+              <Suspense fallback={null}>
+                <CompanyCards symbols={analysisRows.map((row) => row.symbol)} />
+              </Suspense>
+            </section>
+          )}
         </>
       )}
     </MotionExperience>
