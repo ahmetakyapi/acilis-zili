@@ -12,7 +12,14 @@
  * - gün yokken  → Saat · Dakika            ("05 Saat 13 Dakika")
  * - son pencere → Dakika · Saniye          ("59 Dakika 12 Saniye")
  * Pencere bir saatse son saatte saat birimi zaten 0'dır; sıfır birim
- * basılmaz. Son on saniyenin atışı ve sıfırdaki zil saniyeyi istediği için
+ * basılmaz.
+ *
+ * 21 Aralık 2026: kahramanın penceresi 24 saat (page.tsx). Sahibinin sözü,
+ * aynı gün "02 : 08" ekranıyla: "Geri sayımı da iyileştirelim, çok eksik
+ * hissettiriyor." İki grup kolonun ortasında seyrek duruyor, sayaç donuk
+ * görünüyordu. Gün içinde artık Saat · Dakika · Saniye; günler kala
+ * (hafta sonu, tatil) 19 Aralık kararı geçerli: Gün · Saat · Dakika,
+ * saniye yok. Son on saniyenin atışı ve sıfırdaki zil saniyeyi istediği için
  * pencere 10 saniyeden kısa verilmemeli.
  *
  * `secondsWithin` yoksa eski davranış: gün yalnız > 0 iken, saat · dakika ·

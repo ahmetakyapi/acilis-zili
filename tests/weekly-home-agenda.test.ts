@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { weekAheadDays } from "../components/today/home/week-ahead";
+import { WEEK_PREVIEW_SHOWN, weekAheadDays } from "../components/today/home/week-ahead";
 
 const event = {
   id: "claims", eventDate: "2026-12-17", eventTimeEt: "08:30",
@@ -53,12 +53,15 @@ test("kısmi kesinti diğer takvimi korur, düşük etkili veri ve boş hafta ay
   assert.deepEqual(weekAheadDays(missing, missing, "en"), { days: [], missingEvents: true, missingReports: true });
 });
 
-test("logo vitrini üç şirketle sınırlı, şirket sayısı tüm günü içerir", () => {
+test("logo vitrini altı şirketle sınırlı (üçü açık, üçü yedek), şirket sayısı tüm günü içerir", () => {
   const rows = ["UNKNOWN", "NVDA", "MSFT", "AAPL", "TSLA"].map((symbol) => ({ symbol, reportDate: "2026-12-16" }));
   const { days: [day] } = weekAheadDays({ ok: true, rows: [] }, { ok: true, rows }, "en");
   assert.equal(day.reports, 5);
-  assert.equal(day.preview.length, 3);
-  assert.ok(day.preview.every((item) => item.logo?.startsWith("/logos/")));
+  assert.equal(day.preview.length, 5);
+  assert.ok(day.preview.slice(0, WEEK_PREVIEW_SHOWN).every((item) => item.logo?.startsWith("/logos/")));
+  assert.equal(day.preview.at(-1)?.symbol, "UNKNOWN");
+  const many = ["A", "B", "C", "D", "E", "F", "G", "H"].map((symbol) => ({ symbol, reportDate: "2026-12-16" }));
+  assert.equal(weekAheadDays({ ok: true, rows: [] }, { ok: true, rows: many }, "en").days[0].preview.length, 6);
 });
 
 test("günün büyük şirketi alfabetik sıralama yüzünden kaybolmaz, toplam aynıdır", () => {
@@ -71,7 +74,7 @@ test("günün büyük şirketi alfabetik sıralama yüzünden kaybolmaz, toplam 
   });
   assert.equal(day.reports, 4);
   assert.deepEqual(day.preview.map(({ name, symbol }) => [symbol, name]), [
-    ["MU", "Micron Technology"], ["ACN", "Accenture"], ["CTAS", "Cintas"],
+    ["MU", "Micron Technology"], ["ACN", "Accenture"], ["CTAS", "Cintas"], ["FDS", "FactSet"],
   ]);
 });
 

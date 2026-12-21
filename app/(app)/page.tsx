@@ -326,10 +326,13 @@ export default async function TodayPage() {
                   expandedUnits
                   className={styles.countdown}
                   ring
-                  /* Saniye yalnız son saatte (19 Aralık 2026): iki gün kala
-                     saniyede bir kıpırdayan rakam gözü yoruyordu —
-                     gerekçe countdown-units.ts. */
-                  secondsWithin={3600}
+                  /* Saniye son 24 saatte (21 Aralık 2026; önce yalnız son
+                     saatte, 19 Aralık). "02 : 08" iki rakam grubu kolonda
+                     seyrek duruyor, sahibinin sözüyle "çok eksik
+                     hissettiriyor"du; gün içinde Saat · Dakika · Saniye,
+                     günler kala Gün · Saat · Dakika — gerekçe
+                     countdown-units.ts. */
+                  secondsWithin={86_400}
                 />
                 {/* Sekme arka plandayken aynı hedef sekme başlığında
                     (gerekçe TabCountdown'da). Hiçbir şey çizmez. */}

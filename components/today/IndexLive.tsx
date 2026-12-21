@@ -222,6 +222,23 @@ export function IndexLive({
   const scale = Math.max(WORLD_LANE_FLOOR, ...(ranking ?? []).map((row) => Math.abs(row.change)));
   const ranked = ranking !== null && comparing;
 
+  /* KÜNYE BAŞLIK SATIRINDA (21 Aralık 2026, sahibinin sözü: "kartın
+     altındaki Alpaca falan şeyleri de başlığın en sağına geçsin, alan
+     kazanırız"). Damga kartların altında kendi satırını tutuyordu; şimdi
+     başlık satırında, görünüm anahtarının solunda, sağa yaslı. Telefonda
+     başlığın altına iner (TodayExperience.module.css → `.indexStamp`).
+     Başlıksız kullanımda yeri eskisi gibi destenin altı. */
+  const stamp = (
+    <DataStamp
+      labels={labels.data}
+      source={feed.source}
+      at={feed.fetchedAt}
+      stale={feed.stale}
+      locale={locale}
+      className={heading ? styles.indexStamp : undefined}
+    />
+  );
+
   return (
     <div className={cn("flex flex-col gap-2.5", styles.indexLive)}>
       {heading && (
@@ -236,6 +253,7 @@ export function IndexLive({
                 sonraki sözle başlatır. */}
             <span>{[headingNote, shared].filter(Boolean).join(" \u00b7\u00a0")}</span>
           </div>
+          {stamp}
           {ranking && (
             <div
               className={styles.indexModes}
@@ -312,13 +330,7 @@ export function IndexLive({
           })}
         </div>
       )}
-      <DataStamp
-        labels={labels.data}
-        source={feed.source}
-        at={feed.fetchedAt}
-        stale={feed.stale}
-        locale={locale}
-      />
+      {!heading && stamp}
     </div>
   );
 }

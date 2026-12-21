@@ -6,7 +6,7 @@ import { addEtDays, todayEt } from "@/lib/market-hours";
 import { readerDayOffset, timePair, zoneTag } from "@/lib/session-clock";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import { weekAheadDays } from "./week-ahead";
+import { WEEK_PREVIEW_SHOWN, weekAheadDays } from "./week-ahead";
 import styles from "./WeekAhead.module.css";
 
 export async function WeekAhead({ locale, t }: { locale: Locale; t: Dictionary }) {
@@ -156,7 +156,7 @@ function WeekAheadList({
                 <Link href={`/bilancolar${view}#earnings-day-${day}`} prefetch={false} className={styles.reports}
                   aria-label={`${name} · ${reportLabel} · ${companies.join(", ")}`}>
                   <span className={styles.companies} aria-hidden>
-                    {preview.map(({ symbol, logo, name: company }, index) => (
+                    {preview.slice(0, WEEK_PREVIEW_SHOWN).map(({ symbol, logo, name: company }, index) => (
                       <span className={styles.company} title={companies[index]} key={symbol}>
                         <LogoTile symbol={symbol} logoUrl={logo} size="md" />
                         <span className={styles.identity}>
@@ -168,6 +168,22 @@ function WeekAheadList({
                   </span>
                   <span className={styles.count}>{count}</span>
                   <ArrowRight size={15} weight="bold" aria-hidden />
+                  {/* Yedek ikinci satır (gerekçe week-ahead.ts → "ÜÇ AÇIK +
+                      ÜÇ YEDEK"): `hidden` + `data-fill`, `FillColumn` sığarsa
+                      açar. `hidden`ı React değil doldurucu değiştirir. */}
+                  {preview.length > WEEK_PREVIEW_SHOWN && (
+                    <span className={cn(styles.companies, styles.companiesMore)} aria-hidden data-fill="" hidden suppressHydrationWarning>
+                      {preview.slice(WEEK_PREVIEW_SHOWN).map(({ symbol, logo, name: company }, index) => (
+                        <span className={styles.company} title={companies[WEEK_PREVIEW_SHOWN + index]} key={symbol}>
+                          <LogoTile symbol={symbol} logoUrl={logo} size="md" />
+                          <span className={styles.identity}>
+                            <b>{company || symbol}</b>
+                            {company && <span>{symbol}</span>}
+                          </span>
+                        </span>
+                      ))}
+                    </span>
+                  )}
                 </Link>
               )}
             </div>

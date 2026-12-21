@@ -6,10 +6,11 @@ import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import { ScoreRing } from "@/components/earnings/ScoreRing";
 import { PanelHeader, PanelLink, LogoTile } from "@/components/ui/primitives";
-import { getAnalyses, getSymbolNames } from "@/lib/data";
+import { getAnalyses, getAnalysisRevenueEstimate, getSymbolNames } from "@/lib/data";
+import { leadEps, leadRevenue, type LeadFigure } from "@/lib/analysis-lead";
 import { type Dictionary, type Locale } from "@/lib/i18n";
 import { analysisHref, verdictLabel, verdictOf, } from "@/lib/analysis";
-import { cn, formatEtDateCompact, formatPercentPlain } from "@/lib/utils";
+import { cn, formatCompact, formatEtDateCompact, formatPercent, formatPercentPlain, formatPrice, MONEY_GAP } from "@/lib/utils";
 import { figureTone } from "@/lib/home-visuals";
 import rowStyles from "./LatestAnalyses.module.css";
 
@@ -53,12 +54,16 @@ export async function LatestAnalyses({
 
   if (analyses.length === 0) return null;
 
-  const meta = await getSymbolNames([
-    ...new Set(analyses.map((row) => row.symbol)),
+  /* Öne çıkan kartın gelir beklentisi takvimden (gerekçe
+     `getAnalysisRevenueEstimate`); logolarla aynı turda. */
+  const [meta, leadRevenueEstimate] = await Promise.all([
+    getSymbolNames([...new Set(analyses.map((row) => row.symbol))]),
+    getAnalysisRevenueEstimate(analyses[0].symbol, analyses[0].reportDate),
   ]);
   return (
     <LatestAnalysesView
       analyses={analyses}
+      leadRevenueEstimate={leadRevenueEstimate}
       logos={Object.fromEntries(Object.entries(meta).map(([symbol, row]) => [symbol, row?.logoUrl ?? null]))}
       locale={locale}
       t={t}
@@ -75,6 +80,8 @@ type AnalysisListRow = Pick<
   | "reportDate"
   | "headline"
   | "locale"
+  | "revenue"
+  | "eps"
   | "verdict"
   | "score"
   | "revenueYoyPct"
@@ -116,14 +123,82 @@ function FigurePill({
   );
 }
 
+type LeadCell = {
+  key: string;
+  label: string;
+  value: string | null;
+  pct: number | null;
+  digits: number;
+  pctLabel: string | null;
+  sub: string;
+};
+
+/** Öne çıkan kartın üç sütunu — tutar, sapma ve alt satır (saf). */
+function buildLeadFigures(
+  row: AnalysisListRow,
+  revenueEstimate: number | null,
+  locale: Locale,
+  t: Dictionary,
+): LeadCell[] {
+  const L = t.analysisVisuals.list;
+  const money = (value: number) => `${formatCompact(value, locale)}${MONEY_GAP}$`;
+  const eps = (value: number) => formatPrice(value, locale, { currency: true });
+  const cells: LeadCell[] = [];
+  const revenue: LeadFigure = leadRevenue(row, revenueEstimate);
+  if (revenue.actual !== null || revenue.pct !== null) {
+    const yoy = row.revenueYoyPct !== null ? L.yoy.replace("{value}", formatPercent(row.revenueYoyPct, locale, 0)) : null;
+    cells.push({
+      key: "revenue",
+      label: L.leadRevenue,
+      value: revenue.actual !== null ? money(revenue.actual) : null,
+      pct: revenue.pct,
+      digits: revenue.basis === "yoy" ? 0 : 1,
+      pctLabel: revenue.basis === "estimate" ? L.surpriseLabel : revenue.basis === "yoy" ? L.yoyLabel : null,
+      sub:
+        revenue.basis === "estimate" && revenue.estimate !== null
+          ? [L.estimate.replace("{value}", money(revenue.estimate)), yoy].filter(Boolean).join(" \u00b7\u00a0")
+          : revenue.basis === "yoy"
+            ? L.yoyLabel
+            : "",
+    });
+  }
+  const epsFigure = leadEps(row);
+  if (epsFigure.actual !== null || epsFigure.pct !== null) {
+    cells.push({
+      key: "eps",
+      label: L.leadEps,
+      value: epsFigure.actual !== null ? eps(epsFigure.actual) : null,
+      pct: epsFigure.pct,
+      digits: 1,
+      pctLabel: epsFigure.pct !== null ? L.surpriseLabel : null,
+      sub: epsFigure.estimate !== null ? L.estimate.replace("{value}", eps(epsFigure.estimate)) : L.surpriseLabel,
+    });
+  }
+  if (row.reactionPct !== null) {
+    cells.push({
+      key: "reaction",
+      label: L.reaction,
+      value: null,
+      pct: row.reactionPct,
+      digits: 1,
+      pctLabel: null,
+      sub: L.reactionNote,
+    });
+  }
+  return cells;
+}
+
 /** Son analizlerin saf görünümü — veri `LatestAnalyses`te (`olcum` skill'i). */
 export function LatestAnalysesView({
   analyses,
   logos,
+  leadRevenueEstimate = null,
   locale,
   t,
 }: {
   analyses: readonly AnalysisListRow[];
+  /** Öne çıkan analizin gelir beklentisi (takvimden); yoksa `null`. */
+  leadRevenueEstimate?: number | null;
   logos: Record<string, string | null | undefined>;
   locale: Locale;
   t: Dictionary;
@@ -184,9 +259,16 @@ export function LatestAnalysesView({
                satırlarla aynı ölçekte).
                19 ARALIK 2026: şerit yerine hap, özet iki satır (gerekçe
                yukarıda, `FigurePill`). */
-            const figures = figuresOf(row).filter(
-              (figure): figure is (typeof figure) & { value: number } => figure.value !== null,
-            );
+            /* TUTAR + BEKLENTİ + YÜZDE (21 Aralık 2026, sahibinin sözü:
+               "gelir değeri, beklenti falan da yazsın, yanında yüzdesel
+               değeri yazsın"). Kart yalnız üç yüzde taşıyordu; "▲ %366"nın
+               hangi tutar, "▲ %3,9"un hangi beklentiye göre olduğu metne
+               inmeden okunmuyordu. Şimdi her sütun: etiket → TUTAR ve
+               yanında sapma hapı → altında beklenti. Gelirin beklentisi
+               takvimden; yoksa hap yıllık büyümeye döner ve alt satır bunu
+               söyler (lib/analysis-lead.ts). Tepkinin tutarı yok: hap ve
+               neyin hareketi olduğu. */
+            const leadFigures = buildLeadFigures(row, leadRevenueEstimate, locale, t);
             return (
               <li key={`${row.symbol}-${row.period}`}>
                 <Link href={analysisHref(row.symbol, row.period)} prefetch={false} className={rowStyles.leadLink} data-verdict={verdict}>
@@ -211,14 +293,24 @@ export function LatestAnalysesView({
                         <b data-verdict={verdict}>{verdictLabel(verdict, t)}</b>
                       </span>
                     </div>
-                    {figures.length > 0 && (
-                      <dl className={rowStyles.figures} style={{ "--cols": figures.length } as React.CSSProperties}>
-                        {figures.map((figure) => (
+                    {leadFigures.length > 0 && (
+                      <dl className={rowStyles.figures} style={{ "--cols": leadFigures.length } as React.CSSProperties}>
+                        {leadFigures.map((figure) => (
                           <div key={figure.key}>
                             <dt>{figure.label}</dt>
-                            <dd>
-                              <FigurePill value={figure.value} digits={figure.digits} locale={locale} className={rowStyles.hero} />
+                            <dd className={rowStyles.leadMain}>
+                              {figure.value && <span className={cn("numeral", rowStyles.leadValue)}>{figure.value}</span>}
+                              {figure.pct !== null && (
+                                <FigurePill
+                                  value={figure.pct}
+                                  digits={figure.digits}
+                                  locale={locale}
+                                  className={figure.value ? undefined : rowStyles.hero}
+                                />
+                              )}
+                              {figure.pctLabel && <span className="sr-only">{figure.pctLabel}</span>}
                             </dd>
+                            <dd className={rowStyles.leadSub}>{figure.sub}</dd>
                           </div>
                         ))}
                       </dl>

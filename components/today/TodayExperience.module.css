@@ -247,6 +247,17 @@
 .indexHeading { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; column-gap:10px; min-height:35px; padding-bottom:8px; border-bottom:1px solid var(--line-soft); margin-bottom:10px; font-size:var(--text-tiny); font-weight:600; color:var(--text-muted); }
 .indexHeading h2 { color:var(--text-strong); font-size:17px; font-weight:600; }
 .indexHeading > div:first-child { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px; min-width:0; text-wrap:pretty; }
+/* KÜNYE BAŞLIKTA (21 Aralık 2026, sahibinin isteği — gerekçe IndexLive →
+   "KÜNYE BAŞLIK SATIRINDA"). Üç sütun: başlık + açıklama | künye | anahtar.
+   Künye sağa yaslı ve en çok ~14 em: uzun hâli ("… Güncellendi · 15 Dakika
+   Gecikmeli") iki satıra sarılır, başlığın payını yemez. Telefonda başlık
+   satırına sığmıyor (deste 358 piksel); orada başlığın altında tam satır. */
+.indexLive > .indexHeading { grid-template-columns:minmax(0,1fr) auto auto; }
+.indexStamp { justify-content:flex-end; max-width:14.5em; font-weight:500; line-height:1.35; text-align:right; }
+@media (max-width:639px) {
+  .indexLive > .indexHeading { grid-template-columns:minmax(0,1fr) auto; row-gap:4px; }
+  .indexStamp { grid-column:1 / -1; grid-row:2; justify-content:flex-start; max-width:none; text-align:left; }
+}
 /* Dört fonun gün içi şekli / ortak ölçekte getirisi. Tek başlık, aynı
    damga. Anahtarın iki 44 px hedefi yanında künye dar ekranda sarılabilir. */
 .indexModes { position:relative; display:flex; isolation:isolate; background:var(--surface-sunken); box-shadow:var(--shadow-well); border-radius:999px; }

@@ -1980,6 +1980,57 @@ function dedupeAnalyses<T extends { symbol: string; period: string; locale: stri
   return [...byKey.values()].slice(0, limit);
 }
 
+/**
+ * Bir analizin GELİR BEKLENTİSİ (21 Aralık 2026, sahibinin isteği: ana
+ * sayfadaki öne çıkan analiz kartında "gelir değeri, beklenti de yazsın,
+ * yanında yüzdesel değeri yazsın").
+ *
+ * Analiz kaydı gelirin beklentisini AYRI ALAN olarak tutmuyor (HBK'nınki
+ * gerçekleşen ve sapmadan geri çözülüyor — `recordedEstimate`). Gelir
+ * beklentisi takvim satırından: aynı sembol, rapor günü ±3 gün, güncel
+ * satır (`guncelBilanco`). Sağlayıcı konsensüsü rapordan sonra da
+ * güncellenebildiği için analiz metnindeki yüzdeden bir onda bir sapabilir;
+ * kart künyesi beklentinin kaynağını söylemiyor ama sayı tek kaynaktan
+ * (takvim) geliyor ve gerçekleşen tutar analiz kaydından.
+ * Okunamazsa `null`: kart beklentisiz, yıllık büyümeyle çizilir.
+ */
+export async function getAnalysisRevenueEstimate(
+  symbol: string,
+  reportDate: string,
+): Promise<number | null> {
+  try {
+    const at = Date.parse(`${reportDate}T12:00:00Z`);
+    if (!Number.isFinite(at)) return null;
+    const day = (offset: number) => new Date(at + offset * 86_400_000).toISOString().slice(0, 10);
+    const rows = await memoShared(
+      `analysis-revenue-estimate:${symbol}:${reportDate}`,
+      { ttlMs: CALENDAR_MEMO_MS, tables: ["earnings_calendar"] },
+      () =>
+        db
+          .select({ reportDate: earningsCalendar.reportDate, revenueEstimate: earningsCalendar.revenueEstimate })
+          .from(earningsCalendar)
+          .where(
+            and(
+              eq(earningsCalendar.symbol, symbol),
+              gte(earningsCalendar.reportDate, day(-3)),
+              lte(earningsCalendar.reportDate, day(3)),
+              guncelBilanco,
+            ),
+          ),
+    );
+    const nearest = [...rows]
+      .filter((row) => row.revenueEstimate !== null && Number.isFinite(row.revenueEstimate))
+      .sort(
+        (a, b) =>
+          Math.abs(Date.parse(`${a.reportDate}T12:00:00Z`) - at) - Math.abs(Date.parse(`${b.reportDate}T12:00:00Z`) - at),
+      )[0];
+    return nearest?.revenueEstimate ?? null;
+  } catch (error) {
+    yutuldu("getAnalysisRevenueEstimate", error);
+    return null;
+  }
+}
+
 export type AnalysisSort = "tarih" | "skor" | "tepki";
 
 export async function getAnalyses(

@@ -147,34 +147,8 @@
    ortalı. Ölçer 160 → 132 (≥ 640) / 84 (telefon); halka yine 6 piksel
    (çizgi = 6 × 112 / genişlik). Medyan 32 → 22 (telefon 15); telefonda
    genişlik sözü kalkar, yay ve "5/11" aynı şeyi söylüyor. */
-.gaugeCell .gaugeRow { flex-direction:column; justify-content:center; gap:10px; width:100%; padding:0; text-align:center; }
-.gaugeCell .gauge { width:120px; height:65px; }
-.gaugeCell .gauge path { stroke-width:5.6; }
-.gaugeCell .gauge b { font-size:28px; }
-.gaugeCell .gauge b small { font-size:15px; }
-.gaugeCell .gaugeCopy { justify-items:center; gap:4px; }
-.gaugeCell .gaugeMedian b { font-size:22px; }
 /* Genişlik sözü ("10 Yükselen · 1 Düşen") hücrede yok: yay ve "10/11"
    aynı sayıyı söylüyor; ekran okuyucu adı (`aria-label`) yerinde. */
-.gaugeCell .breadth { display:none; }
-@media (max-width:1279px) {
-  /* 768'de hücre içi 84 piksel: ölçer hücreye göre küçülür (olc.mjs,
-     1 Aralık: 96'lık ölçer 6 piksel taşıyordu). */
-  .gaugeCell .gauge { width:min(96px, 100%); height:auto; aspect-ratio:112 / 60; }
-  .gaugeCell .gauge path { stroke-width:7; }
-  .gaugeCell .gauge b { font-size:22px; }
-  .gaugeCell .gauge b small { font-size:13px; }
-  .gaugeCell .gaugeMedian b { font-size:17px; }
-}
-@media (max-width:639px) {
-  .gaugeCell .gaugeRow { gap:6px; }
-  .gaugeCell .gauge { width:min(84px, 100%); height:auto; aspect-ratio:112 / 60; }
-  .gaugeCell .gauge path { stroke-width:8; }
-  .gaugeCell .gauge b { font-size:20px; }
-  .gaugeCell .gauge b small { font-size:13px; }
-  .gaugeCell .gaugeMedianLabel { font-size:13px; line-height:1.15; }
-  .gaugeCell .gaugeMedian b { font-size:15px; }
-}
 .partMeta { grid-column:1 / -1; display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 12px; margin:0; color:var(--text-muted); font-size:13px; line-height:1.5; }
 .partLink { justify-self:end; }
 .breadth { color:var(--text-body); font-size:13px; font-weight:600; white-space:nowrap; }
@@ -198,74 +172,12 @@
    · ŞERİT `value-lane` (5) + `value-bar` (8 → burada 10, karonun
      kahramanı yüzde; şerit ikinci okuma), yükselen soldan, düşen sağdan. */
 .partSectors { flex:1; }
-.tiles { display:grid; flex:1; grid-template-columns:repeat(3,minmax(0,1fr)); grid-auto-rows:minmax(0,1fr); gap:7px; margin:2px 0 0; padding:0; list-style:none; }
-.tiles > li { display:flex; min-width:0; }
-.gaugeCell { align-items:center; justify-content:center; padding:12px 8px; border-radius:14px; box-shadow:inset 0 0 0 1px var(--line-soft); }
-.tile {
-  --tone:var(--flat); --wash:0%;
-  position:relative; display:flex; flex:1; flex-direction:column; gap:10px; min-width:0;
-  padding:15px 14px 14px; overflow:hidden; border-radius:14px; color:inherit;
-  background:color-mix(in oklab, var(--tone) var(--wash), var(--surface-sunken));
-  transition:background-color 180ms var(--ease-brand);
-}
-.tile::before { content:""; position:absolute; top:0; left:14px; right:14px; height:3px; border-radius:0 0 3px 3px; background:var(--tone); }
-.tile[data-tone="up"] { --tone:var(--up); }
-.tile[data-tone="down"] { --tone:var(--down); }
-.tile[data-level="1"] { --wash:3%; }
-.tile[data-level="2"] { --wash:5%; }
-.tile[data-level="3"] { --wash:8%; }
-.tile[data-level="4"] { --wash:11%; }
-.tile[data-quiet]::before { opacity:.45; }
-.tile:focus-visible { outline:2px solid var(--line-focus); outline-offset:1px; }
-a.tile:active { transform:scale(.992); }
-@media (hover:hover) and (pointer:fine) {
-  .tile:hover { background:color-mix(in oklab, var(--primary) 7%, var(--surface-sunken)); }
-  .tile:hover .tileName { color:var(--primary-ink); }
-}
 /* Kimlik satırı: simge karosu + (ad üstte, sembol altında). */
-.tileTop { display:flex; align-items:center; gap:10px; min-width:0; }
 /* Sektörün zemini yönü zaten taşıyor. İçindeki simge için ikinci
    bir çerçeveye gerek yok, simge ve yanında ad aynı yüzeyde. */
-.tileIcon { display:inline-grid; flex:none; place-items:center; width:34px; height:34px; color:var(--tone); }
-.tile[data-tone="flat"] .tileIcon { color:var(--text-body); }
-.tileId { display:grid; gap:2px; min-width:0; }
-.tileName { min-width:0; overflow-wrap:anywhere; hyphens:auto; color:var(--text-strong); font-size:15px; font-weight:600; letter-spacing:-.01em; line-height:1.2; text-wrap:balance; transition:color 180ms var(--ease-brand); }
-.tileSym { color:var(--text-muted); font-size:13px; font-weight:700; letter-spacing:.05em; line-height:1.2; }
-.tileFoot { display:grid; gap:9px; margin-top:auto; min-width:0; }
-.tilePct { color:var(--tone); font-size:24px; font-weight:600; letter-spacing:-.03em; line-height:1.05; white-space:nowrap; }
-.tile[data-tone="flat"] .tilePct { color:var(--text-muted); }
-.tile[data-quiet] .tilePct { opacity:.72; font-size:20px; }
-.tileLane { --lane-tone:color-mix(in oklab, var(--tone) 14%, var(--line-soft)); --bar-h:10px; --bar-tone:var(--tone); }
-.tileLane .value-bar { animation-delay:calc(var(--i) * 30ms); }
-.tileNote { color:var(--text-muted); font-size:13px; font-weight:600; line-height:1.2; }
 /* 1024 ALTI KOMPAKT KARO (640–1023 iki kolonlu bantta sektör kolonu 300–
    460, telefonda tam genişlik 358): üç sütun, simge sembolün yerine
    tek başına üstte, ad altında 12–13/700, yüzde 17–19. */
-@media (max-width:1279px) {
-  .tile { gap:7px; padding:13px 11px 11px; }
-  .tile::before { left:11px; right:11px; }
-  .tileTop { flex-direction:column; align-items:flex-start; gap:7px; }
-  .tileIcon { width:28px; height:28px; border-radius:8px; }
-  .tileIcon svg { width:16px; height:16px; }
-  .tileSym { display:none; }
-  .tileName { font-size:14px; }
-  .tilePct { font-size:19px; }
-  .tile[data-quiet] .tilePct { font-size:16px; }
-  .tileFoot { gap:7px; }
-  .tileLane { --bar-h:8px; }
-}
-@media (max-width:639px) {
-  .tiles { gap:8px; }
-  .tile { padding:12px 10px 10px; border-radius:12px; }
-  .tile::before { left:10px; right:10px; }
-  .tileIcon { width:26px; height:26px; }
-  .tileIcon svg { width:15px; height:15px; }
-  .tileName { font-size:13px; }
-  .tilePct { font-size:17px; }
-  .tile[data-quiet] .tilePct { font-size:15px; }
-  .tileLane { --lane-h:4px; }
-  .gaugeCell { padding:8px 4px; border-radius:12px; }
-}
 
 .ribbonError { padding:26px 0; color:var(--text-muted); font-size:var(--text-small); text-align:center; }
 .stampRow { display:flex; justify-content:flex-end; min-width:0; }
@@ -389,24 +301,10 @@ a.extreme:active { transform:scale(.992); }
    sekizinci "Tüm Temalar"da); telefonda iki sütun, dört açık + katlama. */
 .others { display:grid; gap:8px; min-width:0; margin-top:6px; }
 .othersHead { color:var(--text-muted); font-size:13px; font-weight:600; line-height:1.4; }
-.otherGrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:0; padding:0; list-style:none; }
 /* Üç-dört sütunda karo ~140 piksel: ad ile yüzde yan yana sığmıyor,
    "Elektrik ve Nükleer" üç satıra kırılıyordu (1440, bakıldı). Orada
    yüzde adın ALTINDA. */
-@media (min-width:1024px) {
-  .otherGrid { grid-template-columns:repeat(3,minmax(0,1fr)); }
-  .otherTile { flex-direction:column; align-items:flex-start; justify-content:center; gap:2px; padding:8px 12px; text-align:left; }
-}
 @media (min-width:1280px) { .otherGrid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
-.otherTile { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:44px; height:100%; padding:7px 12px; border-radius:12px; background:var(--surface-sunken); color:inherit; transition:background-color 180ms var(--ease-brand); }
-.otherTile:focus-visible { outline:2px solid var(--line-focus); outline-offset:1px; }
-.otherTile:active { transform:scale(.992); }
-@media (hover:hover) and (pointer:fine) {
-  .otherTile:hover { background:color-mix(in oklab, var(--primary) 5%, var(--surface-sunken)); }
-  .otherTile:hover .otherName { color:var(--primary-ink); }
-}
-.otherName { min-width:0; color:var(--text-strong); font-size:14px; font-weight:600; line-height:1.25; text-wrap:balance; transition:color 180ms var(--ease-brand); }
-.otherPct { flex:none; font-size:15px; font-weight:600; letter-spacing:-.02em; line-height:1.2; white-space:nowrap; }
 
 /* Yedek, gerçek kartın boyunda (ölçüm dosyanın sonunda). */
 .extremeSkeleton { height:176px; border-radius:16px; }
@@ -432,8 +330,6 @@ a.extreme:active { transform:scale(.992); }
   /* EN 320: 120 px karoda iki 12 px iç pay ve 8 px aralıktan
      sonra ad + oran için 88 px kalıyor. Electric Vehicles ve
      yüzdesini tabletteki gibi ayrı satırlara al, adı kesme. */
-  .otherTile { flex-direction:column; align-items:flex-start; justify-content:center; gap:3px; padding-inline:10px; }
-  .otherName { max-width:100%; overflow-wrap:anywhere; }
   /* CANLI ÖLÇÜM (28 Kasım): iki basamaklı yüzde ("+%16,0") 390'da üye
      hücresinden 2 piksel taşıyordu (sahte veride tek basamaklıydı). Yan
      dolgu 12 → 10, üye aralığı 4 → 2: hücre ~40 → ~43 piksel. */
@@ -467,8 +363,8 @@ a.extreme:active { transform:scale(.992); }
 }
 
 @media (prefers-reduced-motion:reduce) {
-  .tile, .tileName, .extreme, .extremeArrow, .otherTile, .otherName { transition:none; }
-  .extreme:hover .extremeArrow, a.extreme:active, a.tile:active, .otherTile:active { transform:none; }
+  .extreme, .extremeArrow { transition:none; }
+  .extreme:hover .extremeArrow, a.extreme:active { transform:none; }
 }
 
 /* ÖLÇÜM 10 KASIM 2026 (gerçek sayfa + sahte sağlayıcı, reduced-motion;
@@ -560,20 +456,6 @@ a.extreme:active { transform:scale(.992); }
    artık yarım dairenin yüksekliği belirlemiyor. Sektör ve tema yüzdeleri
    ayrı ölçekte kaldığından aralarında yalnızca başlıklar boyunca hizalama var. */
 @media (min-width:640px) {
-  .gaugeCell { padding:6px; }
-  .gaugeCell .gaugeRow { gap:4px; }
-  .gaugeCell .gauge { width:72px; height:auto; aspect-ratio:112 / 60; }
-  .gaugeCell .gauge b { font-size:19px; }
-  .gaugeCell .gauge b small { font-size:13px; }
-  .gaugeCell .gaugeMedian b { font-size:18px; }
-  .tile { gap:6px; padding:10px; border-radius:12px; }
-  .tileTop { flex-direction:row; align-items:center; gap:7px; }
-  .tileIcon { width:28px; height:28px; border-radius:8px; }
-  .tileFoot { gap:6px; }
-  .tileName { font-size:14px; }
-  .tilePct { font-size:20px; }
-  .tileLane { --bar-h:6px; }
-  .tile::before { display:none; }
   .extreme { gap:8px; padding:12px 13px 10px; border-radius:12px; }
   .extreme::after { left:13px; right:13px; height:2px; }
   .extremeTitle { font-size:18px; }
@@ -583,15 +465,6 @@ a.extreme:active { transform:scale(.992); }
   .memberLogo > span { width:32px; height:32px; border-radius:8px; }
   .memberSym, .memberPct { font-size:13px; }
   .others { gap:4px; margin-top:0; }
-  .otherTile { gap:1px; min-height:44px; padding:6px 8px; border-radius:9px; }
-  .otherName { font-size:13px; }
-}
-@media (min-width:640px) and (max-width:1023px) {
-  .tileTop { flex-direction:column; align-items:flex-start; }
-  .tile { padding:8px; }
-  .tileName { font-size:13px; overflow-wrap:anywhere; }
-  .tilePct { font-size:17px; }
-  .otherTile { flex-direction:column; justify-content:center; text-align:center; }
 }
 @media (min-width:1024px) {
   .split { grid-template-columns:minmax(0,1fr) auto; gap:12px; }
@@ -601,11 +474,6 @@ a.extreme:active { transform:scale(.992); }
   .splitLegend > span { display:flex; align-items:center; gap:3px; }
   /* Kolon esnetilmez (15 Aralık): uç kartları ile "Diğer Temalar" arasına
      boşluk dağıtan `space-between` kalktı; kolonlar artık kendi boyunda. */
-}
-@media (min-width:1280px) {
-  .gaugeCell .gaugeRow { flex-direction:row; gap:8px; }
-  .gaugeCell .gaugeMedianLabel { max-width:10ch; }
-  .tileFoot { grid-template-columns:auto minmax(0,1fr); align-items:center; gap:10px; }
 }
 
 /* ==========================================================================
@@ -619,42 +487,12 @@ a.extreme:active { transform:scale(.992); }
    `data-fold` ile katlı. "Tümünü Göster" (FoldToggle onay kutusu, JS yok)
    on bir karonun tamamını sıralı ızgarada açar (640+ üç sütun).
    ========================================================================== */
-.sectorFold, .sectorFold > div { display:flex; flex-direction:column; min-width:0; }
-.sectorFold > div > label { align-self:flex-start; }
-.tiles { flex:none; grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:auto; gap:6px 8px; }
-.tiles > .gaugeCell { grid-column:1 / -1; grid-row:1; padding:8px 12px; margin-bottom:4px; justify-content:flex-start; }
-.tiles > .gaugeCell .gaugeRow { flex-direction:row; justify-content:flex-start; gap:14px; text-align:left; width:auto; }
-.tiles > .gaugeCell .gauge { width:80px; height:auto; aspect-ratio:112 / 60; }
-.tiles > .gaugeCell .gauge path { stroke-width:7.5; }
-.tiles > .gaugeCell .gauge b { font-size:19px; }
-.tiles > .gaugeCell .gaugeCopy { justify-items:start; gap:3px; }
-.tiles > .gaugeCell .gaugeMedian { display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 8px; }
-.tiles > .gaugeCell .gaugeMedianLabel { max-width:none; }
-.tiles > .gaugeCell .gaugeMedian b { font-size:20px; }
-.tiles > .gaugeCell .breadth { display:block; font-size:13px; }
 /* Satırlar (19 Aralık 2026): 1 ölçer, 2 ısı şeridi, 3 uç başlıkları,
    4–5 uçlar. Başlığın rengi YÖNDEN değil uçtaki değerlerin işaretinden
    (`data-tone`; karar lib/market-texture.ts → pickLabel): hepsi artıdayken
    sağ uç "↑ En Az Yükselen" yeşil, karışıkta oksuz gövde tonu. */
-.tiles > .pickLabel { display:flex; align-items:center; gap:4px; grid-row:3; min-width:0; font-size:13px; font-weight:500; letter-spacing:.01em; line-height:1.3; color:var(--text-body); }
-.pickLabel[data-side="up"] { grid-column:1; }
-.pickLabel[data-side="down"] { grid-column:2; }
-.pickLabel[data-tone="up"] { color:var(--up); }
-.pickLabel[data-tone="down"] { color:var(--down); }
-.tiles > li[data-pick="up1"] { grid-column:1; grid-row:4; }
-.tiles > li[data-pick="up2"] { grid-column:1; grid-row:5; }
-.tiles > li[data-pick="down1"] { grid-column:2; grid-row:4; }
-.tiles > li[data-pick="down2"] { grid-column:2; grid-row:5; }
 /* Açık: sıralı tam ızgara, uç künyeleri yok. */
-.sectorFold input:checked ~ .tiles > .pickLabel { display:none; }
-.sectorFold input:checked ~ .tiles > li[data-pick] { grid-column:auto; grid-row:auto; }
-@media (min-width:640px) {
-  .sectorFold input:checked ~ .tiles { grid-template-columns:repeat(3,minmax(0,1fr)); }
-}
 /* Diğer temalar her genişlikte yön tonlu (sektör karolarıyla aynı dil). */
-.otherTile { --tone:var(--flat); background:color-mix(in oklab, var(--tone) 9%, var(--surface-sunken)); }
-.otherTile[data-tone="up"] { --tone:var(--up); }
-.otherTile[data-tone="down"] { --tone:var(--down); }
 /* UÇ TEMA KARTLARI YAN YANA, HER GENİŞLİKTE (aynı istek). 640+ kartlar
    alt alta ve tam genişlikteydi: beş-sekiz logoluk satırla iki kart tema
    kolonunu ~250 piksel tutuyor, sektör kolonu iki uca inince kolonlar
@@ -711,33 +549,9 @@ a.extreme:active { transform:scale(.992); }
   /* 12 → 13 px (19 Aralık 2026, mobil tur 2): okunan metin tabanı 13. */
   .partMeta { font-size:13px; line-height:1.4; }
 
-  .tile { gap:8px; padding:10px 11px 11px; border-radius:12px; }
-  .tile::before { display:none; }
-  .tileTop { flex-direction:row; align-items:center; gap:6px; }
-  .tileIcon { width:auto; height:auto; }
-  .tileIcon svg { width:16px; height:16px; }
-  .tileName { font-size:13px; line-height:1.2; text-wrap:pretty; }
-  .tileFoot { gap:6px; }
-  .tilePct { font-size:20px; }
-  .tileLane { --bar-h:8px; --lane-h:5px; }
 
   .partThemes { padding-top:14px; border-top:1px solid var(--line-soft); }
   .others { gap:6px; margin-top:2px; }
-  .otherGrid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
-  .otherGrid > li { display:flex; min-width:0; }
-  .otherTile {
-    flex:1; flex-direction:row; align-items:center; justify-content:space-between; gap:6px;
-    min-height:40px; height:auto; padding:7px 10px; border-radius:10px;
-  }
-  .otherName { font-size:13px; text-wrap:pretty; }
-  .otherPct { font-size:13px; }
-}
-@media (max-width:379px) {
-  .tileIcon { display:none; }
-  .tiles > .gaugeCell .gauge { width:64px; }
-  /* 320'de yarım karo 128 piksel: "Elektrikli Araçlar" yüzdenin yanında
-     harf harf kırılıyordu (WebKit, ölçüldü). Yüzde adın altına iner. */
-  .otherTile { flex-direction:column; align-items:flex-start; justify-content:center; gap:1px; }
 }
 /* ÖLÇÜM 15 ARALIK (gerçek sayfa + sahte sağlayıcı, reduced-motion,
    Chromium ve WebKit): bant 390'da tek sekme 696 → iki bölüm birlikte
@@ -749,9 +563,6 @@ a.extreme:active { transform:scale(.992); }
    1024: 589 → 519; 768: 627 → 582; 390: 970; 320: 1021. "Tümünü Göster"
    açık: 1440'ta 639 (11 sektör üç sütun), 390'da 1311 (iki sütun).
    Üye çakışması 1024'te 3 → 0 (dikey üye). Taşma her genişlikte 0. */
-@media (min-width:1024px) and (max-width:1179px) {
-  .tileTop:lang(en) { flex-direction:column; align-items:start; }
-}
 
 /* ==========================================================================
    TEK BAKIŞTA OKUNAN BANT (19 Aralık 2026; sahibinin sözü, 390 ekran
@@ -774,71 +585,144 @@ a.extreme:active { transform:scale(.992); }
 .gaugeVerdict { display:inline-flex; align-items:center; gap:5px; min-width:0; color:var(--text-strong); font-size:15px; font-weight:600; letter-spacing:-.01em; line-height:1.25; }
 .gaugeVerdict[data-tone="up"] svg { color:var(--up); }
 .gaugeVerdict[data-tone="down"] svg { color:var(--down); }
-.tiles > .gaugeCell .gaugeMedian b { font-size:18px; }
-.tiles > .gaugeCell .gaugeMedianLabel { font-weight:500; }
 
-.tiles > .stripCell { display:block; grid-column:1 / -1; grid-row:2; margin-bottom:6px; }
-.strip { display:flex; gap:3px; height:34px; }
-.stripSeg {
-  --tone:var(--flat); --wash:0%;
-  display:grid; flex:1 1 0; place-items:center; min-width:0; border-radius:6px;
-  background:color-mix(in oklab, var(--tone) var(--wash), var(--surface-sunken));
-  color:var(--text-muted);
-}
-.stripSeg:first-child { border-radius:10px 6px 6px 10px; }
-.stripSeg:last-child { border-radius:6px 10px 10px 6px; }
-.stripSeg[data-tone="up"] { --tone:var(--up); color:var(--text-strong); }
-.stripSeg[data-tone="down"] { --tone:var(--down); color:var(--text-strong); }
 /* Simge zemine gömülmesin: açık temada koyu, koyu temada açık mürekkep
    (ilk denemede yön renginde simge %32'lik yön zemininde, yüzey tonundaki
    simge de %50–70'lik hücrede kayboluyordu; iki temada bakıldı). Koyu
    hücre %62'de durur ki güçlü mürekkep okunsun. */
-.stripSeg svg { opacity:.78; }
-.stripSeg[data-level="1"] { --wash:18%; }
-.stripSeg[data-level="2"] { --wash:32%; }
-.stripSeg[data-level="3"] { --wash:46%; }
-.stripSeg[data-level="4"] { --wash:62%; }
-.stripSeg[data-cross] { margin-left:6px; }
-.stripSeg svg { flex:none; }
-.stripSeg[data-level="3"] svg, .stripSeg[data-level="4"] svg { opacity:.92; }
-@media (min-width:640px) {
-  .strip { height:30px; }
-}
 
 /* UÇ SATIRI, HER GENİŞLİKTE: simge | ad | yüzde tek hatta, çubuk yok
    (çubuğun işini şerit yapıyor). Masaüstünde 2 × 2 karo ~80 piksel
    tutuyordu; şerit ve hüküm eklenince sektör kolonu tema kolonundan 180
    piksel uzun bitti (1440, ölçüldü). Satır 44 piksel. */
-.tile {
-  display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; align-content:center; gap:2px 8px;
-  min-height:44px; padding:8px 12px; border-radius:10px;
-}
-.tile::before { display:none; }
-.tileTop, .tileFoot { display:contents; }
-.tileId { display:block; min-width:0; }
-.tileIcon { width:auto; height:auto; }
-.tileIcon svg { width:16px; height:16px; }
-.tileSym { display:none; }
-.tileName { font-size:14px; line-height:1.25; overflow-wrap:normal; hyphens:manual; }
-.tilePct { font-size:16px; text-align:right; }
-.tile[data-quiet] .tilePct { font-size:14px; }
-.tileLane { display:none; }
-.tileNote { grid-column:2 / -1; text-align:right; }
-@media (min-width:640px) and (max-width:1023px) {
-  .tileName { font-size:13px; }
-  .tilePct { font-size:15px; }
-}
 /* Telefonda yarım sütun 175 piksel: ad ile yüzde yan yana sığmıyor
    ("Gayrime-nkul" kırılıyordu, 390 ölçüldü). Ad üstte, yüzde altında,
    simge iki satırın solunda. */
+
+/* ==========================================================================
+   21 ARALIK 2026 — SEKTÖR ÇUBUKLARI, TEMA KAROLARI, KÜNYE BAŞLIKTA
+   Sahibinin sözü (ekran görüntüsüyle): "Sektörler kısmı da daha
+   anlaşılabilir yapılır bence… temalar kısmı da daha görsel olmalı, biraz
+   kesilmiş bu alttan… kartın altındaki Alpaca falan şeyleri de başlığın en
+   sağına geçsin, alan kazanırız". Simgeli ısı şeridi, iki uç karosu ve
+   "Diğer Temalar"ın düz karoları bu tarihte kalktı (kuralları silindi);
+   gerekçe MarketTexture.tsx → `SectorTiles`, `OtherThemes`.
+   ========================================================================== */
+
+/* ---- Sektörler: ölçer satırı + on bir çubuk ---- */
+.sectorBody { display:flex; flex-direction:column; gap:6px; min-width:0; }
+.gaugeLine { padding:2px 0 10px; border-bottom:1px solid var(--line-soft); }
+.gaugeLine .gaugeRow { gap:18px; padding:0; }
+.gaugeLine .gauge { width:104px; height:56px; }
+.gaugeLine .gauge path { stroke-width:6.5; }
+.gaugeLine .gauge b { font-size:24px; }
+.gaugeLine .gauge b small { font-size:14px; }
+.gaugeLine .gaugeCopy { gap:4px; }
+.gaugeLine .gaugeMedian { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 8px; }
+.gaugeLine .gaugeMedianLabel { font-weight:500; }
+.gaugeLine .gaugeMedian b { font-size:20px; }
+.gaugeLine .breadth { font-size:13px; font-weight:500; }
+
+.bars { display:grid; gap:1px; margin:0; padding:0; list-style:none; }
+.bars > li { min-width:0; }
+/* Artıdan eksiye geçilen yerde ince bir ara: gün kaç fonun yükseldiğini
+   listenin ortasında da söyler. */
+.bars > li[data-cross] { margin-top:5px; padding-top:5px; border-top:1px dashed var(--line-soft); }
+.barRow {
+  --tone:var(--flat);
+  display:grid; grid-template-columns:20px minmax(0,13em) minmax(0,1fr) 4.6em; align-items:center; gap:10px;
+  min-height:32px; padding:3px 8px; border-radius:9px; color:inherit;
+  transition:background-color 180ms var(--ease-brand);
+}
+.barRow[data-tone="up"] { --tone:var(--up); }
+.barRow[data-tone="down"] { --tone:var(--down); }
+.barRow:focus-visible { outline:2px solid var(--line-focus); outline-offset:1px; }
+@media (hover:hover) and (pointer:fine) {
+  .barRow:hover { background:color-mix(in oklab, var(--primary) 6%, var(--surface-sunken)); }
+  .barRow:hover .barName { color:var(--primary-ink); }
+}
+.barIcon { display:inline-grid; place-items:center; color:var(--tone); }
+.barRow[data-tone="flat"] .barIcon { color:var(--text-muted); }
+.barName { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 6px; min-width:0; color:var(--text-strong); font-size:14px; font-weight:500; line-height:1.25; transition:color 180ms var(--ease-brand); }
+.barName small { color:var(--text-muted); font-size:13px; font-weight:500; }
+.barLane { --lane-h:6px; --bar-h:10px; --notch-out:5px; }
+.barLane .value-bar { animation-delay:calc(var(--i) * 30ms); }
+.barPct { color:var(--tone); font-size:15px; font-weight:600; letter-spacing:-.02em; text-align:right; white-space:nowrap; }
+.barRow[data-tone="flat"] .barPct { color:var(--text-muted); }
+.barRow[data-quiet] .barPct { opacity:.72; }
+@media (max-width:1279px) {
+  .barRow { grid-template-columns:18px minmax(0,1fr) minmax(0,38%) 4.4em; gap:8px; }
+}
 @media (max-width:639px) {
-  .tiles { gap:6px 8px; }
-  .tile { grid-template-columns:auto minmax(0,1fr); gap:1px 8px; padding:8px 10px; }
-  /* 380 altındaki eski gizleme (karo dönemi) geçersiz: satırda yer var. */
-  .tileIcon { display:inline-grid; grid-row:span 2; }
-  .tileIcon svg { width:15px; height:15px; }
-  .tileName { font-size:13px; line-height:1.2; }
-  .tilePct { grid-column:2; font-size:15px; line-height:1.2; text-align:left; }
-  .tile[data-quiet] .tilePct { font-size:13px; }
-  .tileNote { grid-column:2; text-align:left; }
+  .gaugeLine { padding-bottom:8px; }
+  .gaugeLine .gauge { width:88px; height:47px; }
+  .gaugeLine .gauge b { font-size:20px; }
+  .barRow { min-height:36px; padding-inline:4px; }
+  .barName { font-size:13px; }
+  .barPct { font-size:14px; }
+  /* Katlıyken iki uç arasında artı/eksi ayracı anlamsız: ara çizgi açıkken. */
+  .sectorBody input:not(:checked) ~ .bars > li[data-cross] { margin-top:0; padding-top:0; border-top:0; }
+}
+
+/* ---- Diğer temalar: tonlu karo + üye şeridi ---- */
+.themeTiles { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:0; padding:0; list-style:none; }
+@media (min-width:1024px) { .themeTiles { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media (min-width:1280px) { .themeTiles { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+.themeTiles > li { display:flex; min-width:0; }
+.themeTile {
+  --tone:var(--flat); --wash:0%;
+  display:flex; flex:1; flex-direction:column; gap:6px; min-width:0; min-height:44px;
+  padding:10px 12px 11px; border-radius:12px; color:inherit;
+  background:color-mix(in oklab, var(--tone) var(--wash), var(--surface-sunken));
+  transition:background-color 180ms var(--ease-brand);
+}
+.themeTile[data-tone="up"] { --tone:var(--up); }
+.themeTile[data-tone="down"] { --tone:var(--down); }
+.themeTile[data-level="1"] { --wash:4%; }
+.themeTile[data-level="2"] { --wash:7%; }
+.themeTile[data-level="3"] { --wash:10%; }
+.themeTile[data-level="4"] { --wash:13%; }
+.themeTile:focus-visible { outline:2px solid var(--line-focus); outline-offset:1px; }
+@media (hover:hover) and (pointer:fine) {
+  .themeTile:hover { background:color-mix(in oklab, var(--primary) 7%, var(--surface-sunken)); }
+  .themeTile:hover .themeTileName { color:var(--primary-ink); }
+}
+.themeTileName {
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden;
+  min-width:0; color:var(--text-strong); font-size:14px; font-weight:600; line-height:1.25; text-wrap:balance;
+  transition:color 180ms var(--ease-brand);
+}
+.themeTilePct { margin-top:auto; color:var(--tone); font-size:17px; font-weight:600; letter-spacing:-.02em; line-height:1.1; white-space:nowrap; }
+.themeTile[data-tone="flat"] .themeTilePct { color:var(--text-muted); }
+.themeTileSplit { display:flex; align-items:center; gap:8px; min-width:0; }
+.themeTileBar { display:flex; flex:1; gap:2px; height:5px; min-width:0; overflow:hidden; border-radius:999px; }
+.themeTileBar > i { display:block; min-width:3px; height:100%; border-radius:999px; }
+.themeTileBar > i[data-part="up"] { background:var(--up); }
+.themeTileBar > i[data-part="down"] { background:var(--down); }
+.themeTileBar > i[data-part="flat"] { background:var(--line-strong); }
+.themeTileCount { display:inline-flex; gap:2px; font-size:13px; font-weight:500; line-height:1; white-space:nowrap; }
+.themeTileSlash { color:var(--text-muted); }
+@media (max-width:639px) {
+  .others input:not(:checked) ~ .themeTiles > li[data-phone-fold] { display:none; }
+  .themeTile { padding:9px 10px 10px; }
+  .themeTileName { font-size:13px; }
+  .themeTilePct { font-size:15px; }
+}
+
+/* ---- Künye başlığın sağında (≥ 768) ----
+   Damga tema parçasının (tek Suspense sınırı) içinde basılıyor; bant
+   başlığı ise sayfada. Damga yerinden taşınmak yerine bandın sağ üst
+   köşesine, başlık satırının hizasına konumlanıyor: başlık satırının sağı
+   her genişlikte boş ("Sektörler ve Temalar" 1440'ta ~300 piksel, satır
+   ~1300). Telefonda başlık dar, damga eski yerinde: bandın dibinde. */
+@media (min-width:768px) {
+  .band { position:relative; }
+  .stampRow {
+    position:absolute; top:16px; right:calc(var(--panel-inset) - 1px);
+    display:flex; align-items:center; height:calc(clamp(23px,2.1vw,29px) * 1.1);
+    max-width:calc(100% - 26em);
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .barRow, .barName, .themeTile, .themeTileName { transition:none; }
 }

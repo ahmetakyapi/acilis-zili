@@ -93,14 +93,14 @@
   container-type: inline-size;
   display: grid;
   grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
-  grid-template-rows: auto auto;
-  row-gap: 10px;
+  grid-template-rows: auto auto auto;
+  row-gap: 8px;
   margin: 0;
   padding: 18px 0 20px;
   border-radius: 14px;
   background: var(--surface-sunken);
 }
-.figures > div { display: grid; grid-row: span 2; grid-template-rows: subgrid; min-width: 0; padding-inline: 20px; }
+.figures > div { display: grid; grid-row: span 3; grid-template-rows: subgrid; min-width: 0; padding-inline: 20px; }
 .figures > div + div { border-left: 1px solid var(--line); }
 .figures dt {
   overflow: hidden; color: var(--text-muted); font-size: var(--text-small); font-weight: 600;
@@ -110,6 +110,14 @@
 /* Kartın hapı büyük: sayı kap genişliğine göre (1440'ta tavan 26), hap
    hücrenin tabanına oturur — kulvar yok, "havada" duran çizim yok. */
 .hero { height: 40px; padding-inline: 14px; font-size: clamp(17px, 5.4cqi, 26px); letter-spacing: -0.02em; }
+/* TUTAR + HAP + BEKLENTİ (21 Aralık 2026; gerekçe LatestAnalyses.tsx →
+   "TUTAR + BEKLENTİ + YÜZDE"). Tutar sütunun kahramanı (600, −0,03em,
+   kap genişliğine göre); hap yanında, sapmayı söyler; beklenti altta
+   künye tonunda. Üç sütunun üç satırı ortak ızgarada (`subgrid`): etiket,
+   tutar ve beklenti hatları sütunlar arasında aynı. */
+.leadMain { flex-wrap: wrap; gap: 6px 10px; min-width: 0; }
+.leadValue { color: var(--text-strong); font-size: clamp(18px, 5.2cqi, 26px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; white-space: nowrap; }
+.leadSub { overflow-wrap: anywhere; color: var(--text-muted); font-size: var(--text-small); font-weight: 500; line-height: 1.35; }
 
 /* Özet İKİ satır (19 Aralık 2026; sahibinin sözü "özet 2 satırla sınırlı
    ve okunur olsun"): tamamı "Analizi Oku"nun arkasında. */
@@ -285,6 +293,12 @@
   .figures > div + div { border-left: 0; border-top: 1px solid var(--line); }
   .figures dt { white-space: normal; font-size: var(--text-base); font-weight: 500; color: var(--text-body); }
   .figures dd { justify-content: flex-end; }
+  /* Telefonda satır: solda etiket ve altında beklenti, sağda tutar + hap. */
+  .figures > div { grid-template-rows: auto auto; row-gap: 2px; }
+  .figures dt { grid-column: 1; grid-row: 1; }
+  .leadSub { grid-column: 1; grid-row: 2; }
+  .leadMain { grid-column: 2; grid-row: 1 / span 2; flex-wrap: nowrap; }
+  .leadValue { font-size: 17px; }
   .hero { min-width: 96px; height: 34px; font-size: 17px; }
   .excerpt { max-width: none; font-size: var(--text-base); line-height: 1.55; }
 }
