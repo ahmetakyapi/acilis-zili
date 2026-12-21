@@ -1,27 +1,31 @@
 /* ==========================================================================
    Haftanın Takvimi — gün gün tablo (gerekçe WeekSchedule.tsx).
 
-   Geniş ekranda tek ızgara: başlık satırı ve her satır AYNI sütun
-   şablonunu kullanıyor (`--cols`), yani beş günün sayıları aynı hatta.
-   Telefonda satır iki kat: şirket + saat, altında etiketli ölçüler.
+   YENİDEN KURULUM (21 Aralık 2026, sahibinin sözleri: "Cok karisik ve hic
+   gorsel durmuyo iyilestirmemiz gerek bu kabul edilemez"; bilanco-brif
+   ortak görsel dili). Şirket satırı bütün sekmelerde aynı kalıp: 32
+   piksellik logo, sembol 15/700, altında kısa ad (muted, tek satır), sağda
+   değer 15/600. Satır 56 piksel (logo 32 + dolgu 2 × 12). Piyasa değeri
+   çizgisi, gün başlığının kalın üst çizgisi ve "Diğer Açıklayanlar" çip
+   kümeleri kalktı; eski ölçümler (Tur 5, Tur 9, 19 Aralık mobil turu)
+   git geçmişinde.
+
+   Geniş ekranda (≥ 900) tek ızgara: başlık satırı ve her satır AYNI sütun
+   şablonunu kullanıyor (`--cols`), beş günün sayıları aynı hatta. Saat
+   sütununda çip üstte, zil altında (yan yana 37 piksel taşıyordu, Tur 9).
+   Telefonda başlık satırı yok, satır iki kat; yatay kaydırma yok.
    Derinlik ton farkıyla; renk yalnızca token.
    ========================================================================== */
 
 .schedule {
-  --cols: minmax(0, 1.7fr) 9.75rem 6.5rem 7rem 7.5rem 6.75rem;
+  --cols: minmax(0, 1.6fr) 10rem 7rem 8rem 7rem 6.75rem;
   display: flex;
   flex-direction: column;
-  padding: 0 1rem 0.75rem;
+  padding: 0 calc(var(--panel-inset, 21px) - 1px) 16px;
 }
 
 .schedule[data-actuals] {
-  --cols: minmax(0, 1.6fr) 9.75rem 6.5rem 8.5rem 7rem 7.5rem 6.75rem;
-}
-
-@media (min-width: 768px) {
-  .schedule {
-    padding: 0 1.25rem 1rem;
-  }
+  --cols: minmax(0, 1.5fr) 10rem 7rem 8.5rem 8rem 7rem 6.75rem;
 }
 
 /* Başlık satırı yalnızca geniş ekranda; hücrelerin kendi etiketi ekran
@@ -34,34 +38,40 @@
   text-align: right;
 }
 
+/* ---- Gün başlığı: tarih · Bugün · "23 Bilanço" ---- */
 .day + .day {
-  margin-top: 0.35rem;
+  margin-top: 8px;
 }
 
 .dayHead {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 0.6rem;
-  padding: 0.9rem 0 0.55rem;
-  border-top: 2px solid var(--line-strong);
+  align-items: center;
+  gap: 4px 8px;
+  padding: 16px 0 8px;
+  border-top: 1px solid var(--line);
+}
+
+.day:first-of-type .dayHead {
+  border-top: 0;
+  padding-top: 8px;
 }
 
 .dayTitle {
   scroll-margin-top: calc(var(--app-bar-h) + 16px);
   color: var(--text-strong);
-  font-size: var(--text-lead);
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-size: var(--text-read);
+  font-weight: 600;
+  line-height: 1.3;
 }
 
 .day[data-state="past"] .dayTitle {
   color: var(--text-body);
 }
 
+/* 22 / 12 / 600, yan dolgu 8: sayfadaki bütün "Bugün" rozetleri aynı
+   (10 Kasım tutarlılık denetimi). */
 .todayTag {
-  /* 22 / 12 / 600, yan dolgu 8: sayfadaki bütün "Bugün" rozetleri aynı
-     (10 Kasım tutarlılık denetimi; 20 piksel ve 650 idi). */
   padding: 0 8px;
   border-radius: 999px;
   background: var(--primary);
@@ -71,15 +81,21 @@
   line-height: 22px;
 }
 
+/* Ufkun sayacıyla aynı: sayı 700, kelime normal. */
 .dayCount {
   margin-left: auto;
-  color: var(--text-muted);
+  color: var(--text-body);
   font-size: var(--text-small);
-  font-weight: 600;
+  white-space: nowrap;
+}
+.dayCount b {
+  color: var(--text-strong);
+  font-size: var(--text-read);
+  font-weight: 700;
 }
 
 .dayEmpty {
-  padding: 0.35rem 0 0.9rem;
+  padding: 0 0 12px;
   color: var(--text-muted);
   font-size: var(--text-small);
 }
@@ -89,30 +105,29 @@
   flex-direction: column;
 }
 
-/* ---- Satır ---- */
+/* ---- Şirket satırı ---- */
 .row {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas:
-    "company time"
-    "figs figs";
+    "company lead"
+    "meta meta"
+    "analysis analysis";
   align-items: center;
-  /* Telefonda satır ~96 piksel: iki kat, arada 6 piksel. İlk sürüm 10
-     piksel aralık ve 11 piksel dolguyla 105'ti (390, ölçüldü); on iki
-     satırlık bir günde fark bir ekranın dörtte biri. */
-  gap: 0.375rem 0.75rem;
-  padding: 0.55rem 0.5rem 0.6rem;
-  margin-inline: -0.5rem;
-  border-radius: 0.75rem;
-  transition: background-color 0.25s var(--ease-brand);
+  gap: 4px 12px;
+  min-height: 56px;
+  padding: 12px 8px;
+  margin-inline: -8px;
+  border-radius: var(--radius-md);
+  transition: background-color 0.18s var(--ease-brand);
 }
 
 .row + .row::before {
   position: absolute;
   top: 0;
-  right: 0.5rem;
-  left: 0.5rem;
+  right: 8px;
+  left: 8px;
   height: 1px;
   background: var(--line-soft);
   content: "";
@@ -120,11 +135,11 @@
 
 @media (hover: hover) {
   .row:hover {
-    background: var(--premium-surface);
+    background: var(--surface-sunken);
   }
 
   .row:hover .symbol {
-    color: var(--primary);
+    color: var(--primary-ink);
   }
 }
 
@@ -143,13 +158,25 @@
   grid-area: company;
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 12px;
   min-width: 0;
 }
 
+.logo {
+  flex: none;
+}
+/* HARF KAROSU SAKİN (ufukla aynı, gerekçe EarningsHorizon.module.css):
+   logosuz şirkette karo nötr; mavi zemin bağlantı sanılıyordu. */
+.logo[aria-hidden],
+.otherLogo[aria-hidden] {
+  background: var(--surface-solid);
+  box-shadow: inset 0 0 0 1px var(--line-soft);
+  color: var(--text-body);
+}
+
 .companyText {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  gap: 1px;
   min-width: 0;
 }
 
@@ -159,7 +186,8 @@
   font-weight: 700;
   line-height: 1.25;
   letter-spacing: -0.01em;
-  transition: color 0.25s var(--ease-brand);
+  white-space: nowrap;
+  transition: color 0.18s var(--ease-brand);
 }
 
 .star {
@@ -173,57 +201,60 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--text-muted);
-  font-size: var(--text-tiny);
-  line-height: 1.35;
+  font-size: var(--text-small);
+  line-height: 1.3;
+}
+
+/* Telefonda ikinci kat: pencere · EPS · gerçekleşen, logonun sağındaki
+   metin hattından (32 + 12). */
+.meta {
+  grid-area: meta;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-width: 0;
+  padding-left: 44px;
 }
 
 .time {
-  grid-area: time;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 3px;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+.time:empty {
+  display: none;
 }
 
 .clock {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.35rem;
-  color: var(--text-strong);
+  color: var(--text-body);
   font-size: var(--text-small);
-  font-weight: 700;
+  font-weight: 500;
   white-space: nowrap;
 }
 
-
-/* Telefonda ölçüler ikinci katta, eşit sütunlarda: EPS, (gerçekleşen),
-   gelir, değer. Sütunlar satırdan satıra aynı hizada. */
-.figs {
-  grid-area: figs;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr));
-  gap: 0.25rem 0.5rem;
-  padding-left: calc(26px + 0.6rem);
-}
-
 .fig {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
   min-width: 0;
 }
 
 .label {
   color: var(--text-muted);
-  font-size: var(--text-nano);
-  font-weight: 600;
+  font-size: var(--text-tiny);
+  font-weight: 500;
+  white-space: nowrap;
 }
 
 .value {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--text-body);
+  color: var(--text-strong);
   font-size: var(--text-small);
   font-weight: 600;
 }
@@ -234,16 +265,16 @@
 }
 
 .actual {
-  display: flex;
+  display: inline-flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0 0.35rem;
+  gap: 0 6px;
 }
 
 .surprise {
   color: var(--text-muted);
   font-size: var(--text-tiny);
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -255,86 +286,94 @@
   color: var(--down);
 }
 
-.bar {
-  display: block;
-  height: 3px;
-  margin-top: 3px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: var(--line-soft);
+/* Sağdaki tek değer (telefon): etiket üstte küçük, değer altta 15/600. */
+.revenue,
+.cap {
+  display: none;
 }
 
-/* Büyüklüğün dolgusu `--bar-soft` (10 Kasım, ikinci tur): doygun etkileşim
-   mavisi (`--primary`) veri çiziminde durmaz (globals.css, "--bar-soft");
-   ufkun ve takvim kartlarının şeritleriyle aynı ton. Kalınlık 2 → 3. */
-.bar > span {
-  display: block;
-  width: max(3px, calc(var(--ratio) * 100%));
-  height: 100%;
-  border-radius: inherit;
-  background: var(--bar-soft);
+.row[data-lead="revenue"] .revenue,
+.row[data-lead="cap"] .cap {
+  grid-area: lead;
+  display: grid;
+  justify-items: end;
+  gap: 1px;
+  text-align: right;
+}
+
+.revenue .value,
+.cap .value {
+  font-size: var(--text-read);
 }
 
 /* Analiz rozeti satır bağlantısının ÜSTÜNDE (`AnalysisBadge` kendi
-   `z-10`unu taşıyor). Telefonda şirket satırının altına, saatin altına
-   değil: yalnızca rozet olan satırda yer kaplıyor. */
+   `z-10`unu taşıyor); telefonda yalnız rozet olan satırda yer kaplıyor. */
 .analysis {
-  grid-column: 1 / -1;
+  grid-area: analysis;
   display: flex;
   justify-content: flex-start;
-  padding-left: calc(26px + 0.6rem);
+  padding-left: 44px;
 }
 
 .analysis:empty {
   display: none;
 }
 
+@media (max-width: 899px) {
+  /* Boş EPS ve boş gerçekleşen telefonda yazılmaz: "EPS –" tekrarı bilgi
+     taşımıyordu (Tur 9b kararı, EPS'ye genişledi). */
+  .fig[data-empty] {
+    display: none;
+  }
+}
+
 @media (min-width: 900px) {
   .head {
     display: grid;
     grid-template-columns: var(--cols);
-    column-gap: 1rem;
-    padding: 0 0 0.6rem;
+    column-gap: 16px;
+    padding: 8px 0;
     color: var(--text-muted);
     font-size: var(--text-tiny);
-    font-weight: 600;
+    font-weight: 500;
   }
 
   .row {
     grid-template-columns: var(--cols);
     grid-template-areas: none;
-    column-gap: 1rem;
-    padding-block: 0.5rem;
+    column-gap: 16px;
   }
 
-  .company,
-  .time {
+  .company {
     grid-area: auto;
   }
 
-  .time {
-    flex-direction: row;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .clock {
-    flex-direction: column;
-    gap: 0;
-    line-height: 1.2;
-  }
-
-  .figs {
+  .meta {
     display: contents;
   }
 
-  .fig {
+  .time {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+
+  .time:empty {
+    display: block;
+  }
+
+  .fig,
+  .row[data-lead] .revenue,
+  .row[data-lead] .cap {
+    grid-area: auto;
+    display: flex;
+    flex-direction: column;
     align-items: flex-end;
     text-align: right;
   }
 
-  .fig .bar {
-    width: 100%;
+  .value {
+    font-size: var(--text-read);
   }
 
   .actual {
@@ -355,71 +394,149 @@
 
   .analysis,
   .analysis:empty {
+    grid-area: auto;
     display: flex;
-    grid-column: auto;
     justify-content: flex-end;
     padding-left: 0;
   }
 }
 
-/* TELEFONDA ÖLÇÜLER (10 Kasım 2026, ikinci tur). `auto-fit, minmax(4.5rem,
-   1fr)` 390'da üç sütun kuruyor, dördüncü ölçü ("Değer") tek başına ikinci
-   sıraya düşüyordu; gerçekleşeni olan günlerin her satırında sağda iki boş
-   hücre. Dört ölçü 2 × 2 (EPS | Gerçekleşen, Gelir | Değer: beklenti ile
-   gerçekleşen yan yana), üç ölçü tek sıra; 520'den itibaren dördü tek
-   sıra. Sütunlar satırdan satıra aynı hatta. */
-@media (max-width: 899px) {
-  /* Boş gerçekleşen hücresi telefonda yok (gerekçe WeekSchedule.tsx → `figs`). */
-  .fig[data-empty] { display: none; }
-  .figs[data-figs="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .figs[data-figs="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  /* Büyüklük şeridi yarım genişlikteki hücrenin tamamına yayılmasın. */
-  .fig .bar { max-width: 5.5rem; }
-}
-@media (min-width: 520px) and (max-width: 899px) {
-  .figs[data-figs="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* ==========================================================================
+   "Diğer N Şirket" (OtherCompanies.tsx): tek açılır, sade satırlar.
+   Düğme satırların metin hattında; açılan liste iki sütun (≥ 720), logo 26.
+   ========================================================================== */
+.others {
+  margin-top: 4px;
 }
 
-/* SAAT SÜTUNU (28 Kasım, Tur 5). 9,75rem'lik sütunda zaman çipi ("Açılış
-   Öncesi", ~112) + iki katlı saat (~58) 178 piksel istiyor; saat hücresinden
-   17–22 piksel taşıyordu (olc.mjs taşan↔ 21, 1440 ve 1024). ≥1180'de şirket
-   sütunu bolca geniş: saat sütunu 11,25rem, taşma 0. 900–1179'da şirket
-   sütunu ~100 piksele iniyor, orada genişletmek adı keserdi; taşma komşu
-   EPS hücresinin boş sol payına düşüyor (çakışma yok), kayıt düşüldü. */
-@media (min-width: 1180px) {
-  .schedule { --cols: minmax(0, 1.7fr) 11.25rem 6.5rem 7rem 7.5rem 6.75rem; }
-  .schedule[data-actuals] { --cols: minmax(0, 1.6fr) 11.25rem 6.5rem 8.5rem 7rem 7.5rem 6.75rem; }
-}
-/* 900–1179 SAAT ALT ALTA (29 Kasım, Tur 9). Yukarıdaki kayıt taşmayı kabul
-   etmişti; `olc.mjs` 1024'te hâlâ 19 öğe sayıyordu (17–22 piksel). Bu
-   aralıkta çip üstte, iki saat altında tek satırda: en geniş öğe çip
-   (~112), 9,75rem'lik (156) sütuna sığar. ≥1180 düzeni değişmedi. */
-@media (min-width: 900px) and (max-width: 1179px) {
-  .time { flex-direction: column; align-items: flex-start; gap: 3px; }
-  .clock { flex-direction: row; gap: 0.35rem; line-height: 1.3; }
-}
-/* "Diğer Açıklayanlar" bölümü panelin içinde: yatay iç payı ve kenarı yok,
-   metni satırların metniyle aynı x'te (Tur 9; AlsoReporting.module.css). */
-.day { --tile-pad-x: 0px; --tile-bw: 0px; --tile-gap: 14px; }
-
-/* ZİL SAATİ (29 Kasım, Tur 9 — gerekçe WeekSchedule.tsx → `bell`). Tek
-   satır "Kapanış 00:00 TR", 600 gövde rengi; öteki dilim künyesi kalktı.
-   ≥ 900'de çip üstte, zil altında (yukarıdaki 900–1179 kuralı artık her
-   geniş ekranda): yan yana çip (~100) + zil (~110) 11,25rem'lik (180)
-   sütundan 37 piksel taşıyordu (olc.mjs, 1440, taşan↔ 21 → 0). */
-.clock { font-weight: 600; color: var(--text-body); }
-@media (max-width: 899px) { .clock { font-size: var(--text-tiny); } }
-@media (min-width: 1180px) {
-  .time { flex-direction: column; align-items: flex-start; gap: 3px; }
-  .clock { flex-direction: row; line-height: 1.3; }
+.othersToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 8px;
+  margin-inline: -8px;
+  border-radius: var(--radius-md);
+  color: var(--primary-ink);
+  font-size: var(--text-small);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.18s var(--ease-brand);
 }
 
-/* MOBİL TUR (19 Aralık 2026). Haftanın takvimi satırında şirket adı tek
-   satıra kesiliyordu ("The J. M. Smucker Com…", "Paramount Skydance C…",
-   390, sahte veri); telefonda ad sarar. Ağırlık: saat 700 → 600, etiket
-   600 → 500, sürpriz 700 → 600 (satırda tek kalın öğe sembol). */
-@media (max-width: 767px) {
-  .name { overflow: visible; white-space: normal; text-overflow: clip; }
+.othersToggle:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
 }
-.clock, .surprise { font-weight: 600; }
-.label { font-weight: 500; }
+
+@media (hover: hover) {
+  .othersToggle:hover {
+    background: var(--primary-wash);
+  }
+}
+
+.othersCaret {
+  flex: none;
+}
+
+.othersToggle[aria-expanded="true"] .othersCaret {
+  transform: rotate(180deg);
+}
+
+.othersList {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0 24px;
+  padding: 4px 0 8px;
+}
+
+@media (min-width: 720px) {
+  .othersList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.othersList[hidden] {
+  display: none;
+}
+
+.otherRow {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 8px;
+  margin-inline: -8px;
+  border-radius: var(--radius-md);
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 0.18s var(--ease-brand);
+}
+
+.otherRow:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  .otherRow:hover {
+    background: var(--surface-sunken);
+  }
+
+  .otherRow:hover .otherSymbol {
+    color: var(--primary-ink);
+  }
+}
+
+.otherId {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.otherSymbol {
+  flex: none;
+  color: var(--text-strong);
+  font-size: var(--text-base);
+  font-weight: 700;
+  transition: color 0.18s var(--ease-brand);
+}
+
+.otherName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-muted);
+  font-size: var(--text-small);
+}
+
+.otherCap {
+  color: var(--text-body);
+  font-size: var(--text-small);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.otherCap[data-empty] {
+  color: var(--text-muted);
+}
+
+/* Açılış: saydamlık + 4 piksel (hareket.md, açılır), 220 ms. */
+@media (prefers-reduced-motion: no-preference) {
+  .othersCaret {
+    transition: transform 0.2s var(--ease-brand);
+  }
+
+  .othersList:not([hidden]) {
+    animation: othersIn 0.22s var(--ease-brand) both;
+  }
+}
+
+@keyframes othersIn {
+  from {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+}

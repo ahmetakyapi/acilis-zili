@@ -3676,6 +3676,9 @@ const en: typeof tr = {
     analysis: "Analysis",
     moreTiles: "+{count} More",
     lessTiles: "Show Less",
+    /* "Diğer N Şirket" açılırı (21 Aralık 2026) — künye, Title Case. */
+    otherCompaniesOne: "{count} Other Company",
+    otherCompaniesMany: "{count} Other Companies",
     dayEmpty: "No earnings on the calendar this day.",
     errorTitle: "Calendar Unavailable",
     errorHint: "The earnings calendar can't be read right now; this is not an empty week. Try again shortly.",
