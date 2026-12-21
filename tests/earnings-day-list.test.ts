@@ -44,3 +44,17 @@ test("gün rozeti yalnız bugün, yarın ve dün", () => {
   assert.equal(dayBadge(2), null);
   assert.equal(dayBadge(-4), null);
 });
+
+test("beklentisi olmayan büyük fon tam satıra girmez; yalnız fon günü tam satırsız", () => {
+  const rows = [
+    { symbol: "FND", marketCap: 2e9, hasEstimate: false },
+    { symbol: "CO", marketCap: 1.5e9, hasEstimate: true },
+  ];
+  assert.deepEqual(splitDay(rows).featured.map((r) => r.symbol), ["CO"]);
+  const funds = [
+    { symbol: "A", marketCap: 5e8, hasEstimate: false },
+    { symbol: "B", marketCap: 4e8, hasEstimate: false },
+  ];
+  assert.equal(splitDay(funds).featured.length, 0);
+  assert.equal(splitDay(funds).rest.length, 2);
+});

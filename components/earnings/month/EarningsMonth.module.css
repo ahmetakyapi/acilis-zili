@@ -127,6 +127,7 @@
   font-weight: 700;
   color: var(--text-strong);
 }
+.cap { margin-left: 6px; font-weight: 500; color: var(--text-muted); }
 
 a.cellBody:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px; }
 @media (hover: hover) {
@@ -154,9 +155,12 @@ a.cellBody:focus-visible { outline: 2px solid var(--line-focus); outline-offset:
 @container earnings-month (max-width: 520px) {
   .weekdays, .grid { gap: 4px; }
   .cellBody, .cell[data-kind="out"] { min-height: 76px; padding: 6px; gap: 4px; }
-  .day { font-size: var(--text-small); }
+  /* Telefonda gün numarası ile bilanço sayısı iki çıplak sayı olarak alt
+     alta duruyordu (21 Aralık 2026, canlı 390): tarih küçük ve soluk,
+     sayı büyük ve kalın; hangisinin ne olduğu ağırlıktan okunur. */
+  .day { font-size: 12px; font-weight: 500; color: var(--text-muted); }
   .word { display: none; }
-  .count > b { font-size: var(--text-base); }
+  .count > b { font-size: var(--text-lead); font-weight: 700; }
   .logos > :not(:first-child) { display: none; }
   .holiday { font-size: var(--text-xs); }
 }

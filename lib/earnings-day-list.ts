@@ -31,6 +31,10 @@ export type DayListInput = {
   marketCap: number | null;
   /** Değer şartı olmadan tam satıra aday (spotlight ya da takip edilen). */
   pinned?: boolean;
+  /** EPS ya da gelir beklentisi var mı. `false` ise tam satıra girmez
+      (21 Aralık 2026, canlı inceleme: kapalı uçlu fonların satırı üç tire
+      basıyordu, "ne bekleniyor" sorusuna cevabı yok). Verilmezse var sayılır. */
+  hasEstimate?: boolean;
 };
 
 /** Piyasa değerine göre azalan; bilinmeyen sonda, eşitlikte sembol. */
@@ -43,8 +47,13 @@ export function byCapDesc<T extends DayListInput>(a: T, b: T): number {
 
 export function splitDay<T extends DayListInput>(rows: readonly T[]): { featured: T[]; rest: T[] } {
   const sorted = [...rows].sort(byCapDesc);
-  const eligible = sorted.filter((row) => row.pinned || (row.marketCap ?? 0) >= FEATURED_MIN_CAP);
-  const featured = (eligible.length > 0 ? eligible : sorted).slice(0, eligible.length > 0 ? FEATURED_MAX : SPARSE_FEATURED);
+  const hasEstimate = (row: T) => row.hasEstimate !== false;
+  const eligible = sorted.filter(
+    (row) => row.pinned || ((row.marketCap ?? 0) >= FEATURED_MIN_CAP && hasEstimate(row)),
+  );
+  /* Büyük şirketsiz günde yedek de beklentisi olanlardan; hiçbiri yoksa
+     (yalnız fonlar) tam satır yok, gün sade satırlarla çizilir. */
+  const featured = eligible.length > 0 ? eligible.slice(0, FEATURED_MAX) : sorted.filter(hasEstimate).slice(0, SPARSE_FEATURED);
   const chosen = new Set(featured);
   return { featured, rest: sorted.filter((row) => !chosen.has(row)) };
 }

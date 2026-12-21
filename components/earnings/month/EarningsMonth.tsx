@@ -4,6 +4,7 @@ import { buildMonthGrid, type MonthCell } from "@/lib/earnings-month";
 import type { SymbolMeta } from "@/lib/data";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { listLogoSrc } from "@/lib/logos";
+import { formatMoneyCompact } from "@/lib/utils";
 import type { MarketHoliday } from "@/lib/market-hours";
 import type { EarningsRow } from "@/lib/schema";
 import styles from "./EarningsMonth.module.css";
@@ -109,12 +110,26 @@ export function EarningsMonth({
                       <span className={styles.word}>{cell.count === 1 ? m.wordOne : m.wordMany}</span>
                     </span>
                     <span className={styles.leaders} aria-hidden>
-                      <span className={styles.logos}>
-                        {cell.top.map((entry) => (
-                          <LogoTile key={entry.symbol} symbol={entry.symbol} logoUrl={listLogoSrc(entry.symbol)} size="sm" className={styles.logo} />
-                        ))}
+                      {/* YALNIZ GERÇEK LOGO (21 Aralık 2026, canlı inceleme):
+                          logosu olmayanın harf karosu hücrede "HT PD DP"
+                          gibi çip kalabalığı yapıyordu. Logosu olan en
+                          büyükler üst üste; günün en büyüğü sembol ve
+                          piyasa değeriyle yazılı. */}
+                      {cell.top.some((entry) => listLogoSrc(entry.symbol)) && (
+                        <span className={styles.logos}>
+                          {cell.top
+                            .filter((entry) => listLogoSrc(entry.symbol))
+                            .map((entry) => (
+                              <LogoTile key={entry.symbol} symbol={entry.symbol} logoUrl={listLogoSrc(entry.symbol)} size="sm" className={styles.logo} />
+                            ))}
+                        </span>
+                      )}
+                      <span className={styles.symbol}>
+                        {cell.top[0]?.symbol}
+                        {cell.top[0]?.marketCap ? (
+                          <span className={styles.cap}>{formatMoneyCompact(cell.top[0].marketCap, locale)}</span>
+                        ) : null}
                       </span>
-                      <span className={styles.symbol}>{cell.top[0]?.symbol}</span>
                     </span>
                   </>
                 ) : null}

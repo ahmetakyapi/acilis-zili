@@ -151,3 +151,4 @@
 @media (prefers-reduced-motion:reduce) {
   .day > *, .row, .moreToggle, .moreCaret, .moreBody, .moreSymbol { transition:none; }
 }
+.plainList { padding-top:4px; }

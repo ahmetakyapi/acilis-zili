@@ -93,8 +93,18 @@ export function DayMore({
         <div id={regionId} className={styles.moreBody} inert={!open}>
           <div className={styles.moreClip}>
             <ul className={styles.moreList}>
-              {items.map((item) => (
-                <li key={item.symbol}>
+              {items.map((item) => <MoreRow key={item.symbol} item={item} watchedLabel={watchedLabel} />)}
+            </ul>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function MoreRow({ item, watchedLabel }: { item: DayMoreItem; watchedLabel: string }) {
+  return (
+                <li>
                   <Link href={earningsHref(item.symbol)} prefetch={false} className={styles.moreRow}>
                     <LogoTile symbol={item.symbol} logoUrl={item.logo ?? null} size="sm" />
                     <span className={styles.moreWho}>
@@ -111,11 +121,14 @@ export function DayMore({
                     </span>
                   </Link>
                 </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      )}
-    </div>
+  );
+}
+
+/** Açılırsız sade satırlar: tam satırı olmayan günün ilk şirketleri. */
+export function DayPlainRows({ items, watchedLabel }: { items: DayMoreItem[]; watchedLabel: string }) {
+  return (
+    <ul className={cn(styles.moreList, styles.plainList)}>
+      {items.map((item) => <MoreRow key={item.symbol} item={item} watchedLabel={watchedLabel} />)}
+    </ul>
   );
 }

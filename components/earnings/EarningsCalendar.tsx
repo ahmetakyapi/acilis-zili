@@ -5,7 +5,7 @@ import { CompanyCards } from "@/components/ui/CompanyCards";
 import { type TimingTone, LogoTile, Panel } from "@/components/ui/primitives";
 import { AnalysisBadge } from "@/components/earnings/AnalysisBadge";
 import { AddToCalendar } from "@/components/earnings/AddToCalendar";
-import { DayMore } from "@/components/earnings/DayMore";
+import { DayMore, DayPlainRows } from "@/components/earnings/DayMore";
 import { EarningsVote } from "@/components/earnings/vote/EarningsVote";
 import type { AnalysisBadge as AnalysisBadgeData, SymbolMeta } from "@/lib/data";
 import { earningsHref } from "@/lib/earnings-company";
@@ -109,7 +109,7 @@ function rowVote(row: EarningsRow, vote: CalendarProps["vote"]): VoteView | null
 }
 
 /** Günün listeye girdisi: satır + seçimin ihtiyacı olan alanlar. */
-type DayItem = { row: EarningsRow; symbol: string; marketCap: number | null; pinned: boolean };
+type DayItem = { row: EarningsRow; symbol: string; marketCap: number | null; pinned: boolean; hasEstimate: boolean };
 
 function dayItems(rows: EarningsRow[], meta: Record<string, SymbolMeta>, watchSet: ReadonlySet<string>): DayItem[] {
   return rows.map((row) => ({
@@ -121,10 +121,13 @@ function dayItems(rows: EarningsRow[], meta: Record<string, SymbolMeta>, watchSe
        değer şartı olmadan tam satır alır; takip edilen küçük şirket
        katlamada kaybolmasın. */
     pinned: isSpotlight(row.symbol) || watchSet.has(row.symbol),
+    hasEstimate: row.epsEstimate !== null || row.revenueEstimate !== null,
   }));
 }
 
 const EMPTY_SET: ReadonlySet<string> = new Set();
+/** Tam satırı olmayan günde doğrudan basılan sade satır sayısı. */
+const PLAIN_LEAD = 4;
 
 export function EarningsCalendar({
   rows,
@@ -357,24 +360,37 @@ function DaySection({
             />
           ))}
         </ul>
-        {rest.length > 0 && (
-          <DayMore
-            label={plural(rest.length, words.othersOne, words.othersMany).replace("{n}", String(rest.length))}
-            watchedLabel={t.dayRail.watchedNote}
-            items={rest.map(({ row, marketCap }) => {
-              const logo = listLogoSrc(row.symbol);
-              return {
-                symbol: row.symbol,
-                name: meta[row.symbol]?.name ?? "",
-                cap: marketCap ? formatMoneyCompact(marketCap, locale) : null,
-                /* Yalnız logosu olanda alan var: yüzlerce sembollü günde
-                   `logo: null` yükü taşınmasın (gerekçe `DayMore`). */
-                ...(logo ? { logo } : {}),
-                ...(watchSet.has(row.symbol) ? { watched: true } : {}),
-              };
-            })}
-          />
-        )}
+        {(() => {
+          const items = rest.map(({ row, marketCap }) => {
+            const logo = listLogoSrc(row.symbol);
+            return {
+              symbol: row.symbol,
+              name: meta[row.symbol]?.name ?? "",
+              cap: marketCap ? formatMoneyCompact(marketCap, locale) : null,
+              /* Yalnız logosu olanda alan var: yüzlerce sembollü günde
+                 `logo: null` yükü taşınmasın (gerekçe `DayMore`). */
+              ...(logo ? { logo } : {}),
+              ...(watchSet.has(row.symbol) ? { watched: true } : {}),
+            };
+          });
+          /* TAM SATIRSIZ GÜN (21 Aralık 2026, canlı inceleme): günün
+             hepsi beklentisiz fonsa ilk birkaçı doğrudan sade satır, kalanı
+             açılırda. Gün tek bir "Diğer N Şirket" düğmesine inmesin. */
+          const plain = featured.length === 0 ? items.slice(0, PLAIN_LEAD) : [];
+          const folded = items.slice(plain.length);
+          return (
+            <>
+              {plain.length > 0 && <DayPlainRows items={plain} watchedLabel={t.dayRail.watchedNote} />}
+              {folded.length > 0 && (
+                <DayMore
+                  label={plural(folded.length, words.othersOne, words.othersMany).replace("{n}", String(folded.length))}
+                  watchedLabel={t.dayRail.watchedNote}
+                  items={folded}
+                />
+              )}
+            </>
+          );
+        })()}
       </div>
     </Panel>
   );
