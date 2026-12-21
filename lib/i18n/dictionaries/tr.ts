@@ -4311,6 +4311,9 @@ const tr = {
     /* Şeridin "+N" katlaması (18 Ekim) — künye, Title Case. */
     moreTiles: "+{count} Şirket Daha",
     lessTiles: "Daha Az",
+    /* "Diğer N Şirket" açılırı (21 Aralık 2026) — künye, Title Case. */
+    otherCompaniesOne: "Diğer {count} Şirket",
+    otherCompaniesMany: "Diğer {count} Şirket",
     /* Boş ve hata durumları — başlık Title Case, gövde cümle. */
     dayEmpty: "Bu gün takvimde bilanço yok.",
     errorTitle: "Takvim Alınamadı",

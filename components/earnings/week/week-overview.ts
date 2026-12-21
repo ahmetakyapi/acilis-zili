@@ -1,24 +1,31 @@
+import { reportWindow, dayTop, type ReportWindow } from "@/components/earnings/horizon/selection";
+import { earningsHref } from "@/lib/earnings-company";
 import { dayLabel, laneOf, type ScheduleDay, type ScheduleRow, type WeekLane } from "@/lib/earnings-week";
 import type { Locale } from "@/lib/i18n/config";
 import { listLogoSrc } from "@/lib/logos";
+import { formatMoneyCompact } from "@/lib/utils";
 
 type Scope = "all" | WeekLane;
 const scopes: Scope[] = ["all", "bmo", "amc", "other"];
 
 /** Rakamların kaynağı görsele seçilen şirketler değil, açılır listenin
- * satırları da dahil tam takvim. Yalnızca üç tanıtıcı logo ve sembol
- * istemciye iner. Sıralamada takvimin önce takip, sonra büyüklük kuralı
- * korunur. Logosu olmayan şirketler de sayılır ve listede kalır. */
-function preview(rows: ScheduleRow[]) {
-  const ranked = [...rows].sort((a, b) =>
-    Number(b.spotlight) - Number(a.spotlight) ||
-    (b.marketCap ?? 0) - (a.marketCap ?? 0) ||
-    a.symbol.localeCompare(b.symbol),
-  );
-  const logos = ranked.map(({ symbol, name }) => ({ symbol, name, src: listLogoSrc(symbol) }));
-  // Günün vitrini gerçek logolara öncelik verir. Kapsam ve sıralama tam
-  // listede sabit kalır, tanıtım alanında boş yuva oluşturulmaz.
-  return [...logos.filter((row) => row.src), ...logos.filter((row) => !row.src)].slice(0, 3);
+ * satırları da dahil tam takvim. Yalnızca günün en büyük üç şirketi
+ * istemciye iner. Logosu olmayan şirketler de sayılır ve listede kalır.
+ *
+ * SIRA PİYASA DEĞERİ (21 Aralık 2026, sahibinin sözü: "Cok karisik ve hic
+ * gorsel durmuyo iyilestirmemiz gerek bu kabul edilemez"). Eski vitrin
+ * önce takip/spotlight, sonra LOGOLU şirketleri öne alıyordu; logolu küçük
+ * fonlar günün başına geçiyordu. Artık ufukla aynı kural (`dayTop`,
+ * horizon/selection.ts): büyükten küçüğe, logo sırayı değiştirmez. */
+function preview(rows: ScheduleRow[], locale: Locale) {
+  return dayTop(rows).map((row) => ({
+    symbol: row.symbol,
+    name: row.name && row.name !== row.symbol ? row.name : null,
+    src: listLogoSrc(row.symbol),
+    cap: row.marketCap !== null ? formatMoneyCompact(row.marketCap, locale) : null,
+    window: reportWindow(row.hour) as ReportWindow,
+    href: earningsHref(row.symbol),
+  }));
 }
 
 export function weekOverview(schedule: ScheduleDay[], locale: Locale) {
@@ -38,16 +45,15 @@ export function weekOverview(schedule: ScheduleDay[], locale: Locale) {
         unique[lane].add(row.symbol);
       }
     }
-    const segment = (rows: ScheduleRow[]) => ({ count: rows.length, logos: preview(rows) });
+    const segment = (rows: ScheduleRow[]) => ({ count: rows.length, top: preview(rows, locale) });
     return {
       date, closed: !!closed, label: dayLabel(date, locale),
       all: segment(all), bmo: segment(sessions.bmo), amc: segment(sessions.amc), other: segment(sessions.other),
     };
   });
-  const filters = scopes.map((key) => ({
-    key, count: unique[key].size, peak: Math.max(0, ...days.map((day) => day[key].count)),
-  }));
+  const filters = scopes.map((key) => ({ key, count: unique[key].size }));
   return { days, filters };
 }
 
 export type WeekOverviewData = ReturnType<typeof weekOverview>;
+export type WeekOverviewCompany = WeekOverviewData["days"][number]["all"]["top"][number];

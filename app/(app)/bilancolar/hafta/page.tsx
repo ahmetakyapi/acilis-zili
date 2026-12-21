@@ -31,7 +31,6 @@ import { getAnalysisBadges, getUserSymbols } from "@/lib/data";
 import {
   currentWeekStart,
   parseWeekParam,
-  SCHEDULE_DAY_MAX,
   weekRangeLabel,
   WEEK_DAYS,
   WEEK_MAX_NAMES,
@@ -67,6 +66,14 @@ import { absoluteUrl, pageAlternates } from "@/lib/site";
  * paylaşılacak bir çıktı: `/bilancolar` takvim sekmesinden bağlanıyor,
  * burada da sekme çubuğu Takvim'i etkin gösteriyor — okuyucu hangi
  * bölümde olduğunu kaybetmiyor, çubuk da dördüncü bir sekmeye sıkışmıyor.
+ *
+ * YENİDEN KURULUM (21 Aralık 2026, sahibinin sözü: "Cok karisik ve hic
+ * gorsel durmuyo iyilestirmemiz gerek bu kabul edilemez"). Sekmenin işi
+ * haftayı tek bakışta özetlemek ve paylaşılabilir seçkiyi vermek: tepe
+ * paneli Takvim sekmesinin ufkuyla aynı gün kartları (`WeekOverview`),
+ * gün gün takvimde büyükler ortak şirket satırı, kalanlar tek "Diğer N
+ * Şirket" açılırı (`WeekSchedule`); takvimin altındaki iki açıklama
+ * paragrafı kalktı. Seçki ve paylaşım görselleri aynen duruyor.
  *
  * Sayfa ile iki görsel AYNI veriyi okuyor (`getEarningsWeek`): görselde
  * görünen her şirket sayfada da var; sayfa görselin kırptığı "+N"leri de
@@ -277,16 +284,21 @@ async function OverviewBody({ monday, locale, t, today }: {
   const week = await loadWeek(monday, locale);
   const w = t.earningsExtra.week;
   const e = t.earningsWeek;
+  const h = t.calendarVisuals.horizon;
   // Okuma hatasının ve boş haftanın mesajı bir kez, aşağıda gösterilir.
   if (week.failed || !week.total) return null;
   return (
     <WeekOverview
       today={today}
+      monday={monday}
       data={weekOverview(week.schedule, locale)}
       labels={{
         all: e.weekTotal, bmo: w.beforeOpen, amc: w.afterClose, other: e.weekOther,
         sessions: e.weekSessions, list: e.weekDayList,
-        peak: t.calendarVisuals.horizon.peak, closed: w.marketClosed,
+        closed: h.marketClosed, closedShort: h.closedShort, empty: h.emptyDay,
+        today: t.calendar.today, dayCountOne: h.dayCountOne, dayCountMany: h.dayCountMany,
+        more: h.moreCompanies,
+        windows: { bmo: w.beforeOpen, dmh: t.earnings.duringMarket, amc: w.afterClose },
       }}
     />
   );
@@ -345,7 +357,6 @@ async function WeekBody({
   const ratio = (size: "landscape" | "portrait") =>
     WEEK_OG_SIZES[size].width / WEEK_OG_SIZES[size].height;
   const imageColumns = `minmax(0, ${ratio("landscape")}fr) minmax(0, ${ratio("portrait")}fr)`;
-  const hasActuals = week.schedule.some((day) => day.listed.some((row) => row.epsActual !== null));
 
   return (
     <>
@@ -400,13 +411,11 @@ async function WeekBody({
             locale={locale}
             t={t}
           />
-          <div className={board.notes}>
-            <p>
-              {e.noteSchedule.replace("{max}", String(SCHEDULE_DAY_MAX))}
-              {hasActuals && <> {e.noteSurprise}</>}
-            </p>
-            <p>{w.noteTimes}</p>
-          </div>
+          {/* AÇIKLAMA PARAGRAFLARI KALKTI (21 Aralık 2026, sahibinin sözü:
+              "gereksiz detaylar var"; bilanco-brif: lejantsız anlaşılır
+              ekran). Kuralı ("1 Mr $ üstü adıyla, kalanı açılırda") ve
+              saatin anlamı ("Kapanış 00:00 TR") satırın kendisi söylüyor;
+              sapma yüzdesi rengi ve `title`ıyla. */}
         </Panel>
       )}
 
