@@ -1,13 +1,25 @@
-/* Analiz karne kartları (25 Ekim görsel zirve). Derinlik tonla; renk yalnız
-   tepki ve beklenti karnesinin işaretinde. Giriş bir kez, kartlar 28 ms
-   arayla yalnız opaklık + 6 piksel; hareketi azaltana son kare. */
+/* ==========================================================================
+   Analiz kartları (AnalysisCardGrid.tsx).
+
+   YENİDEN KURGU (21 Aralık 2026; sahibinin sözü: "çok karışık ve hiç
+   görsel durmuyor… gereksiz boşluklar gereksiz detaylar var"; gerekçe
+   bileşenin başında). Bilanço sayfasının ortak görsel dili: nötr kart,
+   logo + sembol/ad kimliği, sağda tek renkli öğe (sonuç rozeti), ölçüler
+   ince çizgiyle ayrılmış satırlar (gri iç kutu kalktı: kart içinde kart).
+   Boşluklar 8'in katları; kart dolgusu 16, bölümler arası 12.
+
+   Kartın girişi (soluklaş-ve-kay) kalktı: hareket.md "metin kaymaz";
+   hareket yalnız veriyi çizen şeritte (`MetricStrip`, `data-draw`).
+   ========================================================================== */
 
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-
 @media (min-width: 640px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1100px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
@@ -16,165 +28,97 @@
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
   padding: 16px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-panel);
   background: var(--surface-solid);
-  transition: border-color 160ms, background-color 160ms;
+  transition: border-color 180ms var(--ease-brand), background-color 180ms var(--ease-brand);
 }
-
-/* GÖRÜŞÜN ÜST ŞERİDİ (30 Ekim) — teknik analiz kartlarının dili: kartın
-   tepesinde görüşün yumuşak tonu (`--verdict-*`). Liste bir bakışta
-   AL/TUT/SAT dağılımı olarak taranıyor; halka ve kelime ayrıntıyı veriyor. */
-.card::before {
+/* Sonucun 3 piksellik tepe şeridi (sitenin kart dili: durum kartın
+   tepesinde). Rozetle aynı anlam, uzaktan taranırken liste bir "aştı /
+   kaçırdı" dizisi olarak okunuyor; sonuç bilinmiyorsa şerit yok. */
+.card[data-outcome]::before {
   position: absolute;
   top: -1px;
-  inset-inline: 22px;
+  inset-inline: 16px;
   height: 3px;
   border-radius: 0 0 3px 3px;
-  background: var(--verdict-hold);
+  background: var(--line-strong);
   content: "";
 }
-.card[data-verdict="buy"]::before { background: var(--verdict-buy); }
-.card[data-verdict="sell"]::before { background: var(--verdict-sell); }
-
-.card:hover { border-color: var(--line-strong); }
-.card:focus-within { border-color: var(--line-focus); background: var(--surface-elevated); }
-
-@media (prefers-reduced-motion: no-preference) {
-  .card { animation: card-in 420ms var(--ease-brand) backwards; animation-delay: calc(var(--i) * 28ms); }
+.card[data-outcome="beat"]::before { background: var(--up); }
+.card[data-outcome="miss"]::before { background: var(--down); }
+@media (hover: hover) {
+  .card:hover { border-color: var(--line-strong); background: var(--surface-elevated); }
 }
+.card:focus-within { border-color: var(--line-focus); }
 
-@keyframes card-in { from { opacity: 0; translate: 0 6px; } }
-
-.head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.identity {
+/* Kimlik: logo 32 · sembol/ad · rozet. */
+.head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.identity { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 2px; }
+.symbol { margin: 0; font-size: var(--text-read); font-weight: 700; line-height: 1.2; color: var(--text-strong); }
+/* Ad tek satırda kırpılır, DÖNEM KIRPILMAZ: hangi çeyreğin okunduğu
+   satırın temel bilgisi (19 Aralık mobil turda "3Ç …" kesiliyordu). Ad
+   kendi kutusunda kırpılıyor, dönem yanında kendi eninde. */
+.company {
   display: flex;
   min-width: 0;
-  flex: 1;
-  flex-direction: column;
+  font-size: var(--text-tiny);
+  line-height: 1.35;
+  color: var(--text-muted);
+  white-space: nowrap;
 }
-
-.symbol {
-  font-weight: 700;
-  color: var(--text-strong);
-}
+.name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.period { flex: none; }
 
 /* Bağlantı kartın tamamını kaplıyor; adı kısa ("META · 3Ç 2026 analizini aç"). */
-.link::after {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  border-radius: inherit;
-  content: "";
-}
-
+.link { color: inherit; }
+.link::after { position: absolute; inset: 0; z-index: 1; border-radius: inherit; content: ""; }
 .link:focus-visible { outline: none; }
 .link:focus-visible::after { outline: 2px solid var(--line-focus); outline-offset: 2px; }
 
-.company {
-  overflow: hidden;
-  font-size: var(--text-tiny);
-  color: var(--text-muted);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.verdict {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 8px;
-}
-
-.verdictText {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.15;
-}
-
-.verdictText > span {
-  font-size: var(--text-nano);
-  font-weight: 600;
-  color: var(--text-muted);
-}
-
-.verdictText > b {
-  /* Renk burada YOK: görüş üçlüsü sınıfla gelir (`verdictTextClass`);
-     katmansız modül kuralı Tailwind sınıfını ezerdi. */
-  font-size: var(--text-read);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-/* Çeyreğin cümlesi: iki satır, fazlası kesilir — tamamı analizde. */
-.teaser {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-  font-size: var(--text-small);
-  line-height: 1.5;
-  color: var(--text-body);
-  text-wrap: pretty;
-}
-
-.muted {
-  font-size: var(--text-tiny);
-  color: var(--text-muted);
-}
-
-/* Üç ölçü tek kutuda, satırları aynı ızgarada: etiket · şerit · değer.
-   Değer sütunu en uzun değere göre (max-content) — hiçbir değer şeride
-   binmez, satırların şeritleri aynı başlangıçtan çizilir. */
-.metrics {
+/* Ölçüler: etiket · gerçekleşen · sapma; altında not ve şerit. Etiket
+   sütunu sabit dar (HBK / Gelir), değer sütunu esnek, sapma kendi eninde:
+   satırlar kartlar arasında aynı hizada okunuyor. */
+.figures { display: grid; margin: 0; border-top: 1px solid var(--line-soft); }
+.figure {
   display: grid;
-  grid-template-columns: max-content minmax(0, 1fr) max-content;
-  gap: 9px 12px;
-  margin: 0;
-  padding: 12px 14px;
-  border-radius: var(--radius-md);
-  background: var(--surface-sunken);
+  grid-template-columns: 48px minmax(0, 1fr) max-content;
+  grid-template-areas:
+    "label actual pct"
+    ".     note   note"
+    ".     lane   lane";
+  align-items: baseline;
+  column-gap: 8px;
+  padding-block: 10px;
 }
+.figure + .figure { border-top: 1px solid var(--line-soft); }
+.figure dt { grid-area: label; font-size: var(--text-tiny); font-weight: 500; color: var(--text-muted); }
+.figure dd { margin: 0; min-width: 0; }
+.actual { grid-area: actual; font-size: var(--text-read); font-weight: 600; letter-spacing: -0.01em; color: var(--text-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pct { grid-area: pct; font-size: var(--text-small); font-weight: 600; white-space: nowrap; }
+.figure .note { grid-area: note; margin-top: 2px; font-size: var(--text-tiny); color: var(--text-muted); overflow-wrap: anywhere; }
+.figure .lane { grid-area: lane; display: grid; margin-top: 8px; }
 
-.metric { display: contents; }
-
-.metric dt {
-  align-self: center;
-  font-size: var(--text-tiny);
-  font-weight: 600;
-  color: var(--text-body);
-}
-
-.metric dd {
-  display: contents;
-  margin: 0;
-}
-
-.metricValue {
-  justify-self: end;
-  font-size: var(--text-small);
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-
-
-.date {
+/* Dip: görüş hapı · gün · ilk tepki. Sığmazsa tepki alt satıra iner,
+   hiçbir öğe kesilmez (390'da EN uzun dip ~300 piksel, kart içi 324). */
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
   margin-top: auto;
-  padding-top: 10px;
+  padding-top: 12px;
   border-top: 1px solid var(--line-soft);
   font-size: var(--text-tiny);
   color: var(--text-muted);
 }
+.date { min-width: 0; white-space: nowrap; }
+.reaction { display: inline-flex; align-items: baseline; gap: 6px; margin-left: auto; white-space: nowrap; }
+.reaction b { font-size: var(--text-small); font-weight: 600; }
 
-/* Görünüm seçici */
+/* Görünüm seçici (AnalysisTable) */
 .toggle {
   display: inline-flex;
   padding: 3px;
@@ -196,7 +140,7 @@
   font-size: var(--text-small);
   font-weight: 600;
   color: var(--text-body);
-  transition: background-color 160ms, color 160ms;
+  transition: background-color 180ms var(--ease-brand), color 180ms var(--ease-brand);
 }
 
 .toggle button:hover { color: var(--text-strong); }
@@ -204,31 +148,13 @@
 
 @media (pointer: coarse) { .toggle button { min-height: 44px; } }
 
-/* ==========================================================================
-   MOBİL TUR (19 Aralık 2026; sahibinin sözü: "bazı kelimeler kesiliyor
-   gibi… kalın detaylar"). ÖNCE (390, sahte veri, 19 kart): kimlik satırı
-   "AST SpaceMobile · 3Ç …", "Applied Optoelectroni…" diye kesiliyordu (19
-   kartın 9'u); sağdaki "Genel Görüş" künyesi ad sütunundan 70 piksel
-   alıyordu. Ölçü bloğunda etiket 600 + değer 700, görüş 700: kartta altı
-   kalın öğe.
-   SONRA: ad ve dönem sarar (kesilmez); telefonda görüş künyesi ekran
-   okuyucuya kalır (halka + "AL/TUT/SAT" kendini söyler); etiket 500,
-   değer ve görüş 600; çeyreğin cümlesi üç satır.
-   ========================================================================== */
-.company { white-space: normal; text-overflow: clip; line-height: 1.4; }
-.verdictText > span { font-weight: 500; }
-.verdictText > b { font-weight: 600; letter-spacing: -0.01em; }
-.metric dt { font-weight: 500; }
-.metricValue { font-weight: 600; }
-.teaser { -webkit-line-clamp: 3; }
-@media (max-width: 639px) {
-  .head { align-items: flex-start; }
-  .verdictText > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .symbol { font-size: var(--text-read); }
-}
 /* Telefonda Kart/Liste anahtarı yalnız ikon (ad ekran okuyucuda); sıralama
    düğmeleri kısa adla (`sortDateShort`…): iki denetim tek satır (19 Aralık;
    önce 390'da iki satır: 320 + 157 piksel). */
 @media (max-width: 639px) {
   .toggleText { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card, .toggle button { transition: none; }
 }

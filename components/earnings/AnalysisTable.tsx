@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { VerdictFilter } from "@/components/ui/VerdictFilter";
-import { ScoreMeter } from "@/components/ui/VerdictPill";
+import { VerdictPill } from "@/components/ui/VerdictPill";
+import { OutcomeBadge } from "./OutcomeBadge";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { MagnifyingGlass, Rows, SquaresFour, X } from "@phosphor-icons/react/dist/ssr";
 import {
@@ -10,12 +11,10 @@ import {
   verdictCounts,
   type VerdictChoice,
   type verdictFilterLabels,
-  verdictPillClass,
-  verdictTextClass,
   type AnalysisRowView,
   type CellTone,
 } from "@/lib/analysis";
-import { reactionScale, robustScale } from "@/lib/analysis-visuals";
+import { robustScale } from "@/lib/analysis-visuals";
 import { AnalysisCardGrid } from "./AnalysisCardGrid";
 import cardStyles from "./AnalysisCardGrid.module.css";
 import { setView, subscribeView, viewServerSnapshot, viewSnapshot } from "./analysis-view-store";
@@ -66,8 +65,8 @@ type AnalysisTableLabels = {
   colReaction: string;
   colScore: string;
   colVerdict: string;
-  colCard: string;
-  cardLink: string;
+  /** Beklentiye göre sonuç sütunu (21 Aralık 2026). */
+  colOutcome: string;
   searchPlaceholder: string;
   /** "{query}" yer tutucusu taşır. */
   searchEmpty: string;
@@ -75,8 +74,7 @@ type AnalysisTableLabels = {
   /** "{count}" yer tutucusu taşır. */
   resultCountOne: string;
   resultCountMany: string;
-  /* Kart görünümü (25 Ekim görsel zirve). */
-  verdictLabel: string;
+  /* Kart görünümü (25 Ekim görsel zirve; 21 Aralık 2026 yeniden kurgu). */
   verdictFilter: ReturnType<typeof verdictFilterLabels>;
   viewLabel: string;
   viewCards: string;
@@ -84,10 +82,9 @@ type AnalysisTableLabels = {
   reactionLabel: string;
   revenueLabel: string;
   epsLabel: string;
-  noReaction: string;
+  epsShort: string;
+  revenueShort: string;
   more: string;
-  /** "{n}" yer tutucusu — ortak tepki ölçeği. */
-  scale: string;
   /** "{shown}" ve "{total}" yer tutucuları. */
   shown: string;
 };
@@ -121,9 +118,12 @@ const COLS = {
   revenue: "w-28 shrink-0 text-right",
   eps: "w-[124px] shrink-0 text-right",
   reaction: "w-[86px] shrink-0 text-right",
-  score: "w-[78px] shrink-0 text-center",
-  verdict: "w-14 shrink-0 text-center",
-  card: "hidden w-[70px] shrink-0 text-right sm:block",
+  /* GÖRÜŞ TEK HAP, SONUÇ KENDİ SÜTUNUNDA (21 Aralık 2026). Puan hapı ve
+     "AL" yazısı iki sütunda aynı görüşü söylüyordu, "Analiz →" sütunu da
+     satırın zaten bağlantı olduğunu üçüncü kez: ikisi tek `VerdictPill`e
+     indi, açılan yer okurun asıl sorusuna — beklentiye göre sonuç rozeti. */
+  score: "w-[108px] shrink-0 flex justify-center",
+  outcome: "w-[124px] shrink-0 flex justify-end",
 } as const;
 
 function toneClass(tone: CellTone): string {
@@ -167,15 +167,16 @@ export function AnalysisTable({
   const [limit, setLimit] = useState(CARD_PAGE);
   /* Ölçek arananlardan değil BÜTÜN listeden: yazdıkça şeritler boy
      değiştirmesin. */
-  const scale = useMemo(() => reactionScale(rows.map((row) => row.reactionPct)), [rows]);
   /* Gelir ve HBK de kendi ortak ölçeğinde (30 Ekim): kartın üç ölçüsü aynı
      şerit diliyle okunuyor; ölçekler ayrı çünkü büyüklükleri ayrı (yıllık
      gelir %378'e çıkabiliyor, tepki ±%30'da kalıyor). */
   /* Gelir ve HBK'de uç değere dayanıklı ölçek: tek bir %378 bütün listenin
      şeridini nokta boyuna indiriyordu (30 Ekim, ölçüldü). Aşan değer ucta
      durur ve kart işaretler. */
-  const revenueScale = useMemo(() => robustScale(rows.map((row) => row.revenueYoyPct)), [rows]);
-  const epsScale = useMemo(() => robustScale(rows.map((row) => row.epsSurprisePct)), [rows]);
+  /* 21 Aralık 2026: iki şerit de BEKLENTİYE göre sapmayı çiziyor (gelirde
+     yıllık büyüme değil); ortak ölçek künyesi kalktı (lejantsız ekran). */
+  const revenueScale = useMemo(() => robustScale(rows.map((row) => row.revenueFigure?.pct ?? null)), [rows]);
+  const epsScale = useMemo(() => robustScale(rows.map((row) => row.epsFigure?.pct ?? null)), [rows]);
   /* Okuyucu süzgeci kullandı mı — satırların yerine oturma animasyonu
      yalnızca o andan sonra (globals.css → .filter-settle). İlk tuşta kalan
      satırlar bir kez oturuyor; sonraki tuşlarda yalnızca YENİDEN beliren
@@ -216,15 +217,6 @@ export function AnalysisTable({
   useEffect(() => {
     setSharedCount?.(visible.length);
   }, [setSharedCount, visible.length]);
-
-  const scaleNote = (
-    <p className="text-tiny text-muted">
-      {labels.scale
-        .replace("{n}", String(scale))
-        .replace("{revenue}", String(revenueScale))
-        .replace("{eps}", String(epsScale))}
-    </p>
-  );
 
   return (
     <div className="flex flex-col gap-3">
@@ -313,12 +305,7 @@ export function AnalysisTable({
         </div>
       </div>
 
-      {filters && (
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-          {filters}
-          {view === "cards" && visible.length > 0 && scaleNote}
-        </div>
-      )}
+      {filters}
 
       {view === "cards" ? (
         visible.length === 0 ? (
@@ -327,17 +314,13 @@ export function AnalysisTable({
           </p>
         ) : (
           <>
-          {!filters && scaleNote}
           <AnalysisCardGrid
             rows={searching ? visible : visible.slice(0, limit)}
             labels={{
-              verdictLabel: labels.verdictLabel,
               reactionLabel: labels.reactionLabel,
-              revenueLabel: labels.revenueLabel,
-              epsLabel: labels.epsLabel,
-              noReaction: labels.noReaction,
+              epsShort: labels.epsShort,
+              revenueShort: labels.revenueShort,
             }}
-            scale={scale}
             revenueScale={revenueScale}
             epsScale={epsScale}
             filtered={filtered}
@@ -418,13 +401,10 @@ export function AnalysisTable({
                 {labels.colReaction}
               </span>
               <span role="columnheader" className={cn(COLS.score, styles.cScore)}>
-                {labels.colScore}
-              </span>
-              <span role="columnheader" className={cn(COLS.verdict, styles.cVerdict)}>
                 {labels.colVerdict}
               </span>
-              <span role="columnheader" className={cn(COLS.card, styles.cCard)}>
-                {labels.colCard}
+              <span role="columnheader" className={cn(COLS.outcome, styles.cOutcome)}>
+                {labels.colOutcome}
               </span>
             </div>
 
@@ -557,40 +537,13 @@ export function AnalysisTable({
                   >
                     {row.reaction}
                   </span>
-                  <span role="cell" className={cn(COLS.score, styles.cScore, "flex justify-center")}>
-                    <span
-                      className={cn(
-                        /* Görüş renkli (25 Ekim son düzeltme) — gerekçe `verdictTextClass`.
-                           Mini halka (30 Ekim): skor bir yayın uzunluğu, görüş
-                           haplarıyla aynı çizim (VerdictPill → ScoreMeter). */
-                        "numeral inline-flex items-center gap-1.5 rounded-full px-2 py-[3.5px] text-small font-bold ring-1 ring-current/20 ring-inset",
-                        verdictPillClass(row.verdict),
-                      )}
-                    >
-                      <ScoreMeter score={row.score} verdict={row.verdict} />
-                      {row.score}
-                    </span>
+                  <span role="cell" className={cn(COLS.score, styles.cScore)}>
+                    <VerdictPill verdict={row.verdict} label={row.verdictText} score={row.score} size="xs" />
                   </span>
-                  <span
-                    role="cell"
-                    className={cn(
-                      COLS.verdict,
-                      styles.cVerdict,
-                      "text-base font-bold",
-                      verdictTextClass(row.verdict),
+                  <span role="cell" className={cn(COLS.outcome, styles.cOutcome)}>
+                    {row.outcome && row.outcomeText && (
+                      <OutcomeBadge outcome={row.outcome} label={row.outcomeText} />
                     )}
-                  >
-                    {row.verdictText}
-                  </span>
-                  <span
-                    role="cell"
-                    className={cn(
-                      COLS.card,
-                      styles.cCard,
-                      "text-small font-semibold text-primary",
-                    )}
-                  >
-                    {labels.cardLink}
                   </span>
                 </div>
               ))

@@ -1,8 +1,11 @@
 import type { AnalysisIndexRow, SymbolMeta } from "@/lib/data";
 import type { Dictionary, Locale } from "@/lib/i18n";
+import { readOutcome, type AnalysisOutcome } from "@/lib/analysis-outcome";
+import type { LeadFigure } from "@/lib/analysis-lead";
 import {
   formatCompact,
   formatEtDateCompact,
+  formatMoneyCompact,
   formatPercent,
   formatPercentPlain,
   formatPrice,
@@ -249,12 +252,19 @@ export type AnalysisRowView = {
   /** "▼ %30" / "▲ %7,8" — kartın üç ölçüsü aynı işaret diliyle (30 Ekim). */
   epsSurpriseText: string | null;
   /**
-   * Çeyreğin tek cümlesi ("30 Saniyede"nin ilk maddesi) — kart görünümü
-   * sayıların NE ANLATTIĞINI söylesin diye. Ek tablosu yoksa `null`.
+   * BEKLENTİYE GÖRE SONUÇ (21 Aralık 2026; gerekçe `lib/analysis-outcome.ts`).
+   * Kartın ve satırın rozeti; bilinmiyorsa `null`, rozet basılmaz.
+   * Çeyreğin cümlesi (`teaser`) aynı gün karttan kalktı: kart artık "aştı
+   * mı" sorusunu sayıyla yanıtlıyor, hikâye analizin kendisinde.
    */
-  teaser?: string | null;
-  /** Ek yazıldığı dil; Türkçe kartta İngilizce madde `lang` alır. */
-  teaserLocale?: string;
+  outcome: AnalysisOutcome | null;
+  outcomeText: string | null;
+  /** Kartın iki ölçüsü: gerçekleşen, beklenti, sapma. */
+  epsFigure: FigureView | null;
+  revenueFigure: FigureView | null;
+  /** Rapor günü ("18 Ara") ve bilinen pencere; saat belirsizse `null`. */
+  dateText: string;
+  timingText: string | null;
   /** Aramanın taradığı alan — küçültülmüş sembol + şirket + dönem. */
   search: string;
   /**
@@ -266,6 +276,40 @@ export type AnalysisRowView = {
    */
   linkLabel: string;
 };
+
+/** Kartın bir ölçüsü, biçimli: "2,37 $" · "Beklenti 2,10 $" · "+%12,8". */
+export type FigureView = {
+  actual: string;
+  /** "Beklenti 2,10 $" — beklenti yoksa yıllık büyüme ("Yıllık +%8") ya da `null`. */
+  note: string | null;
+  /** Sapma yüzdesi (beklentiye göre) — yoksa `null`; şerit ve renk bundan. */
+  pct: number | null;
+  pctText: string | null;
+};
+
+function figureView(
+  figure: LeadFigure,
+  format: (value: number) => string,
+  t: Dictionary,
+  locale: Locale,
+): FigureView | null {
+  if (figure.actual === null) return null;
+  const L = t.analysisVisuals.list;
+  const pctText = figure.pct !== null ? formatPercent(figure.pct, locale, 1) : null;
+  return {
+    actual: format(figure.actual),
+    note:
+      figure.basis === "estimate" && figure.estimate !== null
+        ? L.estimate.replace("{value}", format(figure.estimate))
+        : figure.basis === "yoy" && pctText
+          ? L.yoy.replace("{value}", pctText)
+          : null,
+    /* Yıllık büyüme sapma değil: şeridi ve rengi yalnız beklentiye göre
+       sapma taşır, yoksa "▲ %366" bir sürpriz gibi okunurdu. */
+    pct: figure.basis === "estimate" ? figure.pct : null,
+    pctText: figure.basis === "estimate" ? pctText : null,
+  };
+}
 
 function toneOf(value: number | null | undefined): CellTone {
   if (value === null || value === undefined || Number.isNaN(value)) return "muted";
@@ -308,7 +352,11 @@ export function toAnalysisRowView(
   locale: Locale,
   t: Dictionary,
 ): AnalysisRowView {
-  const timing = timingLabel(row.timing, t) ?? t.earnings.timeUnknown;
+  /* SAAT BELİRSİZSE YAZILMAZ (21 Aralık 2026, bilanço brifi: "Saat
+     Belirsiz" bilgi taşımıyor). Tablo da kart da yalnız günü basar. */
+  const timing = timingLabel(row.timing, t);
+  const read = readOutcome(row);
+  const L = t.analysisVisuals.list;
 
   const revenueTone = toneOf(row.revenueYoyPct);
   const revenue =
@@ -341,7 +389,15 @@ export function toAnalysisRowView(
     company: row.company,
     periodLabel: row.periodLabel,
     logoUrl: meta?.logoUrl ?? null,
-    reported: `${formatEtDateCompact(row.reportDate, locale)} · ${timing}`,
+    reported: timing
+      ? `${formatEtDateCompact(row.reportDate, locale)} · ${timing}`
+      : formatEtDateCompact(row.reportDate, locale),
+    dateText: formatEtDateCompact(row.reportDate, locale),
+    timingText: timing,
+    outcome: read.outcome,
+    outcomeText: read.outcome ? L.outcome[read.outcome] : null,
+    epsFigure: figureView(read.eps, (value) => formatPrice(value, locale, { currency: true }), t, locale),
+    revenueFigure: figureView(read.revenue, (value) => formatMoneyCompact(value, locale), t, locale),
     revenue,
     revenueTone,
     eps,
@@ -383,14 +439,12 @@ export function analysisTableLabels(t: Dictionary) {
     colReaction: t.analysis.colReaction,
     colScore: t.analysis.colScore,
     colVerdict: t.analysis.colVerdict,
-    colCard: t.analysis.colCard,
-    cardLink: t.analysis.analysisLink,
+    colOutcome: t.analysisVisuals.list.colOutcome,
     searchPlaceholder: t.analysis.searchPlaceholder,
     searchEmpty: t.analysis.searchEmpty,
     searchClear: t.analysis.searchClear,
     resultCountOne: t.analysis.resultCountOne,
     resultCountMany: t.analysis.resultCountMany,
-    verdictLabel: t.analysis.verdictLabel,
     verdictFilter: verdictFilterLabels(t),
     viewLabel: t.analysisVisuals.list.view,
     viewCards: t.analysisVisuals.list.cards,
@@ -398,9 +452,9 @@ export function analysisTableLabels(t: Dictionary) {
     reactionLabel: t.analysisVisuals.list.reaction,
     revenueLabel: t.analysisVisuals.list.revenue,
     epsLabel: t.analysisVisuals.list.eps,
-    noReaction: t.analysisVisuals.list.noReaction,
+    epsShort: t.analysisVisuals.list.leadEps,
+    revenueShort: t.analysisVisuals.list.leadRevenue,
     more: t.analysisVisuals.list.more,
-    scale: t.analysisVisuals.list.scale,
     shown: t.analysisVisuals.list.shown,
   };
 }

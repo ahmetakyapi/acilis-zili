@@ -1,175 +1,81 @@
 /* ==========================================================================
    Son Yazılan Analizler (RecentAnalysesStrip.tsx).
 
-   TAM KARTLAR, KESİK YOK (31 Ekim, sahibinin sözü: "bazı yerler taşmış,
-   böyle kabul edilemez"). Şerit geniş ekranda da yatay kayıyordu: 1440'ta
-   kap 1010 piksel, içerik 1991; dördüncü çipten sonra beşincisi (SNDK)
-   kabın kenarında yarım kalıyor ve solma maskesi onu "Tümünü Gör"ün dibine
-   bastırıyordu. Masaüstünde kaydırma bir işaret değil kusur gibi okundu.
+   YENİDEN KURGU (21 Aralık 2026; gerekçe bileşenin başında). Tek panel,
+   öğeler arasında ince dikey çizgi; öğe Analizler listesinin satır kalıbı:
 
-   Şimdi:
-     - Başlık ile "Tümünü Gör" üstte tek satır (`PanelHeader` dili), çipler
-       altında kabın TAM genişliğinde.
-     - ≥640'ta çipler eşit sütunlu bir ızgara; sütun sayısı kabın kendi
-       genişliğinden (kap sorgusu), sığmayan çip `display: none` (odak
-       sırasından da çıkıyor) — kalanı "Tümünü Gör"de. Boşluk esnetilmez,
-       doldurulur: sütunlar `1fr`, son çip kenara kadar.
-     - Telefonda (<640) kaydırma kalıyor: orada yatay kaydırma alışılmış ve
-       `ScrollEdges` sağ kenarı soldurarak "devamı var" diyor.
+     [logo 32]  SEMBOL            [Aştı]
+                Şirket adı
+                3Ç 2026            İlk Tepki ▲ %4,2
 
-   Sütun tabanı ölçüldü (1440, en uzun çip): TR 250 ("AMZN SAT 47 3Ç
-   2026"), EN 258 ("ABBV HOLD 63 Q3 2026") → yuva 262, aralık 10. Eşikler
-   n·262 + (n−1)·10: 534 / 806 / 1078 / 1350. Sonuç: 1440'ta dört tam çip
-   (her biri ~311), 1024'te üç, 768'de iki; son çipin sağ kenarı kabın
-   içinde (ölçüm `.tmp-horizon.mjs`, `lastRight ≤ 0`).
+   TAM ÖĞE, KESİK YOK (31 Ekim kararı, sahibinin sözü: "bazı yerler taşmış,
+   böyle kabul edilemez"). ≥ 640'ta öğeler eşit sütunlu ızgara; sütun sayısı
+   kabın kendi genişliğinden (kap sorgusu), sığmayan öğe `display: none`
+   (odak sırasından da çıkıyor) — kalanı "Tümünü Gör"de. Öğe tabanı 232
+   piksel: dolgu 40 + logo 32 + aralıklar 24 + en uzun rozet (EN "Missed")
+   ~72 = 168, sembol/ada en az 64 kalır (ad kırpılır, sembol sığar).
+   Aralık 0, ayrımı çizgi taşıyor. Eşikler n·232: 464 / 696 / 928 / 1160.
+   Telefonda (<640) yatay kaydırma kalıyor.
    ========================================================================== */
 
-.strip {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 14px 16px 16px;
-  /* Panel yarıçapı ortak token (10 Kasım tutarlılık denetimi; 16 pikseldi). */
-  border-radius: var(--radius-panel, var(--radius-xl, 1rem));
-  /* KENAR NÖTR (10 Kasım, görsel kalite turu). Şerit `--primary-soft`
-     karışımı mavi bir kenarla çevriliydi ("belirginlik kenarlıktan",
-     `RecentAnalysesStrip.tsx`). İki şey değişti: içindeki çipler 31 Ekim'de
-     tepe şeritli mini karta dönüştü ve asıl vurguyu artık onlar taşıyor;
-     mavi ise sitede etkileşim rengi — tıklanmayan bir dış kap mavi çerçeve
-     taşıyınca seçili/odaklı bir alan gibi okunuyordu. Kap panellerle aynı
-     kenarı alıyor (üstten ışıklı `--edge-*`), ayrımı zemin tonu taşıyor. */
-  border: 1px solid var(--line);
-  border-color: var(--edge-top, var(--line)) var(--edge-side, var(--line)) var(--edge-bottom, var(--line));
-  background: var(--premium-surface);
-}
-/* Yatay pay token (1 Aralık 2026, globals.css → "PANEL İÇ PAYI"). */
-@media (min-width: 640px) { .strip { padding: 14px calc(var(--panel-inset) - 1px) 16px; } }
+.strip { display: flex; flex-direction: column; min-width: 0; }
+.rail { container: rail / inline-size; min-width: 0; border-top: 1px solid var(--line-soft); }
 
-.head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
-/* PanelHeader ölçüsü (10 Kasım tutarlılık denetimi): 14/700 idi, sayfanın
-   öteki panel başlıkları 16/700/-0,24 piksel. */
-.title { margin: 0; font-size: var(--text-lead); font-weight: 700; letter-spacing: -0.015em; text-wrap: balance; }
-.all {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  gap: 4px;
-  margin-block: -8px;
-  font-size: var(--text-tiny);
-  font-weight: 600;
-  white-space: nowrap;
-  color: var(--primary);
-  transition: color .2s var(--ease-brand);
-}
-@media (hover: hover) { .all:hover { color: var(--primary-hover); } }
+/* Telefon: kayan tek satır; öğe ekranın ~%80'i, bir sonrakinin ucu görünür. */
+.list { display: flex; margin: 0; padding: 0; overflow-x: auto; list-style: none; }
+.item { display: flex; flex-shrink: 0; width: min(272px, calc(100vw - 72px)); min-width: 0; }
+.item + .item { border-left: 1px solid var(--line-soft); }
 
-.rail { container: rail / inline-size; min-width: 0; }
-
-/* Telefon: kayan tek satır. */
-.list {
-  display: flex;
-  gap: 10px;
-  margin: 0 -16px;
-  padding: 0 16px;
-  overflow-x: auto;
-  list-style: none;
-}
-.item { display: flex; flex-shrink: 0; min-width: 0; }
-
-/* Mini kart (31 Ekim; gerekçe RecentAnalysesStrip.tsx). Nötr zemin,
-   tepede görüşün 3 piksellik şeridi; kimlik üstte, görüş hapı ve ilk
-   tepki dipte. Telefonda kayan kart 260 piksel. */
-.chip {
-  position: relative;
+.tile {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto 1fr auto;
-  gap: 10px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "logo names badge"
+    "logo meta  meta";
+  align-items: center;
+  gap: 4px 12px;
   width: 100%;
   min-width: 0;
-  padding: 12px 14px 12px;
-  border-radius: var(--radius-lg, 12px);
-  border: 1px solid var(--line);
-  background: var(--surface-solid);
-  transition: border-color .2s var(--ease-brand), background-color .2s var(--ease-brand);
+  padding: 12px 16px 14px;
+  color: inherit;
+  transition: background-color 180ms var(--ease-brand);
 }
-.chip::before { content: ""; position: absolute; top: -1px; inset-inline: 14px; height: 3px; border-radius: 0 0 3px 3px; background: var(--verdict-hold); }
-.chip[data-verdict="buy"]::before { background: var(--verdict-buy); }
-.chip[data-verdict="sell"]::before { background: var(--verdict-sell); }
-@media (hover: hover) { .chip:hover { border-color: var(--line-strong); } }
-.chip:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-.item { width: 260px; }
-.identity { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.names { display: grid; min-width: 0; line-height: 1.2; }
+@media (min-width: 640px) { .tile { padding-inline: calc(var(--panel-inset) - 1px); } }
+.tile > :first-child { grid-area: logo; align-self: start; }
+@media (hover: hover) { .tile:hover { background: var(--primary-tint); } }
+.tile:focus-visible { outline: 2px solid var(--line-focus); outline-offset: -2px; }
+
+.names { grid-area: names; display: grid; min-width: 0; line-height: 1.25; }
 .symbol { font-size: var(--text-read); font-weight: 700; color: var(--text-strong); white-space: nowrap; }
 .company { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-tiny); color: var(--text-muted); }
-.period { align-self: flex-start; margin-left: auto; padding-left: 4px; font-size: var(--text-tiny); color: var(--text-muted); white-space: nowrap; }
-.foot { display: flex; align-items: center; gap: 12px; min-width: 0; padding-top: 10px; border-top: 1px solid var(--line-soft); }
-.reaction { display: grid; flex: 1; gap: 5px; min-width: 0; }
-.reactionHead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: var(--text-nano); font-weight: 600; color: var(--text-muted); white-space: nowrap; }
-.reactionHead b { font-size: var(--text-tiny); font-weight: 800; }
-.noReaction { flex: 1; text-align: right; font-size: var(--text-nano); color: var(--text-muted); }
+.badge { grid-area: badge; align-self: start; }
+.meta { grid-area: meta; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 8px; min-width: 0; font-size: var(--text-tiny); color: var(--text-muted); }
+.period { white-space: nowrap; }
+.reaction { white-space: nowrap; }
+.reaction b { font-weight: 600; }
 
 @media (min-width: 640px) {
-  .list {
-    display: grid;
-    grid-template-columns: repeat(var(--n, 1), minmax(0, 1fr));
-    margin: 0;
-    padding: 0;
-    overflow: visible;
-  }
+  .list { display: grid; grid-template-columns: repeat(var(--n, 1), minmax(0, 1fr)); overflow: visible; }
   .item { display: none; width: auto; }
   .item:nth-child(-n + 1) { display: flex; }
 }
-@container rail (min-width: 534px) {
+@container rail (min-width: 464px) {
   .list { --n: 2; }
   .item:nth-child(-n + 2) { display: flex; }
 }
-@container rail (min-width: 806px) {
+@container rail (min-width: 696px) {
   .list { --n: 3; }
   .item:nth-child(-n + 3) { display: flex; }
 }
-@container rail (min-width: 1078px) {
+@container rail (min-width: 928px) {
   .list { --n: 4; }
   .item:nth-child(-n + 4) { display: flex; }
 }
-@container rail (min-width: 1350px) {
+@container rail (min-width: 1160px) {
   .list { --n: 5; }
   .item:nth-child(-n + 5) { display: flex; }
 }
 
-/* Tur 5 (28 Kasım): EN'de 390'da "First Reaction ▼ 8.0%" çipten 1–2,3
-   piksel taşıyordu (olc.mjs taşan↔ 12). Sayı ağırlığı ölçek dışıydı (800
-   → ortak 700) ve aralık 8 → 6; ikisi birlikte satır sığar. */
-.reactionHead { gap: 6px; }
-.reactionHead b { font-weight: 700; }
-
-/* Başlık artık yalnız fareyle üzerine gelince okunmuyor. İki satırdan
-   uzunsa bağlantının adı yine tam, dip ölçüleri aynı hizada. */
-.headline {
-  display: -webkit-box;
-  align-self: start;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow-wrap: anywhere;
-  font-size: var(--text-base);
-  line-height: 1.4;
-  font-weight: 600;
-  color: var(--text-strong);
+@media (prefers-reduced-motion: reduce) {
+  .tile { transition: none; }
 }
-.flat { height: 5px; border-radius: 9px; background: var(--line-soft); }
-.flat::after { content: ""; display: block; height: 7px; width: 2px; margin: -1px auto; background: var(--flat); }
-.reactionHead { flex-wrap: wrap; gap: 0 6px; }
-.item { width: min(282px, calc(100vw - 64px)); }
-@media (min-width: 640px) { .item { width: auto; } }
-@media (hover: hover) { .chip:hover .headline { color: var(--primary-ink); } }
-@media (prefers-reduced-motion: no-preference) {
-  .chip::before { animation: verdict-in .36s var(--ease-brand) backwards; animation-delay: calc(var(--i, 0) * 30ms); transform-origin: left; }
-}
-@keyframes verdict-in { from { scale: 0 1; } }
-
-/* Ağırlık disiplini (19 Aralık 2026, mobil tur): tepki değeri 800/700 →
-   600 (sayfada 800 tek bu öğeydi). Başlık panel h2 ölçüsünde kalır
-   (`PanelHeader` 17/700, ortak; değişirse orada). */
-.reactionHead b { font-weight: 600; }
