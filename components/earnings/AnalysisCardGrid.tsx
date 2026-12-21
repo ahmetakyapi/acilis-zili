@@ -1,50 +1,56 @@
 import type { CSSProperties } from "react";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { LogoTile } from "@/components/ui/primitives";
-import { ScoreRing } from "@/components/earnings/ScoreRing";
+import { VerdictPill } from "@/components/ui/VerdictPill";
 import { MetricStrip } from "@/components/earnings/MetricStrip";
-import { verdictTextClass, type AnalysisRowView } from "@/lib/analysis";
+import { OutcomeBadge } from "@/components/earnings/OutcomeBadge";
+import type { AnalysisRowView, FigureView } from "@/lib/analysis";
 import { cn } from "@/lib/utils";
 import styles from "./AnalysisCardGrid.module.css";
 
 type AnalysisCardLabels = {
-  verdictLabel: string;
   reactionLabel: string;
-  revenueLabel: string;
-  epsLabel: string;
-  noReaction: string;
+  epsShort: string;
+  revenueShort: string;
 };
 
 /**
- * ANALİZ KARNE KARTLARI (25 Ekim görsel zirve) — `/bilancolar/analizler`
- * ve takip sekmesinin kart görünümü.
+ * ANALİZ KARTLARI — `/bilancolar/analizler` ve takip sekmesinin kart
+ * görünümü.
  *
- * Tablo dokuz sütunluk bir sayı dizisiydi ve telefonda 860 piksel enindeydi:
- * gelir, HBK, tepki ve skor ekranın dışında kalıyordu. Kart aynı satırı bir
- * bakışta okutuyor: skor halkası ve görüş (mürekkep tonunda — görüş bir
- * fiyat yönü değil), tepki şeridi, beklenti karnesi.
+ * YENİDEN KURGU (21 Aralık 2026; sahibinin sözü: "çok karışık ve hiç görsel
+ * durmuyor… gereksiz detaylar var"). Okurun bu listeye sorduğu tek soru
+ * "hangi şirketin bilançosu nasıl geldi, beklentiyi aştı mı?". Kart artık
+ * o sırayla okunuyor:
  *
- * TEPKİ ŞERİDİ ORTAK ÖLÇEKTE. Sıfır ortada; artı sağa yeşil, eksi sola
- * kırmızı. Ölçek listenin en büyük mutlak tepkisini kapsayan yuvarlak adım
- * (`reactionScale`), yani %1,8 ile %18 farklı boyda. Tepki yazılmadıysa
- * şerit yok, "Tepki yazılmadı".
+ *   1. Kimlik: logo, sembol, ad ve dönem; sağda SONUÇ ROZETİ (Aştı /
+ *      Kaçırdı / Beklentide — kural `lib/analysis-outcome.ts`).
+ *   2. İki ölçü, gerçekleşen ve beklenti birlikte: "HBK 2,37 $ · Beklenti
+ *      2,10 $ · +%12,9"; altında sapmanın sıfırı ortada şeridi (listenin
+ *      ortak ölçeğinde, yani kartlar arası da karşılaştırılıyor).
+ *   3. Dip: analizin görüşü (AL/TUT/SAT hapı, süzgeç bunu süzüyor), rapor
+ *      günü ve bilinen penceresi, varsa kapanış sonrası ilk tepki.
  *
- * Kartın tamamı tıklanır (bağlantı şirket adında, `::after` yüzeyi
- * kaplıyor) — tablo satırıyla aynı kalıp, aynı erişilebilir ad.
+ * Kalkanlar ve nedenleri: çeyreğin cümlesi (hikâye analizin kendisinde;
+ * kart "aştı mı"yı sayıyla söylüyor), "Genel Görüş" künyesi ve 44 piksellik
+ * skor halkası (hap aynı bilgiyi skoruyla taşıyor), ölçülerin gri iç kutusu
+ * (kart içinde kart; ayrım artık ince çizgide), ortak ölçek künyesi
+ * (lejantsız anlaşılmalı). Gelir şeridi yıllık büyümeyi değil BEKLENTİYE
+ * göre sapmayı çiziyor; beklenti yoksa şerit yok, notta yıllık büyüme.
+ *
+ * Kartın tamamı tıklanır (bağlantı sembolde, `::after` yüzeyi kaplıyor) —
+ * tablo satırıyla aynı erişilebilir ad.
  */
 export function AnalysisCardGrid({
   rows,
   labels,
-  scale,
   revenueScale,
   epsScale,
   filtered,
 }: {
   rows: AnalysisRowView[];
   labels: AnalysisCardLabels;
-  /** Ortak tepki ölçeği, yüzde. */
-  scale: number;
-  /** Gelir ve HBK sürprizinin ortak ölçekleri, yüzde. */
+  /** Gelir ve HBK sapmasının ortak ölçekleri, yüzde. */
   revenueScale: number;
   epsScale: number;
   /** Okuyucu süzgeci kullandı mı — kalan kartlar bir kez oturur. */
@@ -53,36 +59,21 @@ export function AnalysisCardGrid({
   return (
     <ol className={styles.grid}>
       {rows.map((row, index) => {
-        /* ÜÇ ÖLÇÜ, TEK DİL (30 Ekim). Tepki gri bir kutuda şeritli, gelir ve
-           HBK altında çıplak iki sayıydı ve işaretleri farklıydı ("▲ %36"
-           ile "+%8,0"); göz neyin önemli olduğunu seçemiyordu. Artık üçü
-           alt alta aynı satır: etiket · sıfırı ortada şerit · işaretli
-           değer. Her ölçünün ölçeği listede ortak (künyede yazılı), yani
-           kartlar arası karşılaştırma da çizgiyle okunuyor. Sıra çeyreğin
-           hikâyesi: ne açıklandı (gelir), beklentiye göre (HBK), piyasa ne
-           dedi (tepki). */
-        const metrics = [
-          row.revenueYoyPct !== null && row.revenueYoyText
-            ? { key: "revenue", label: labels.revenueLabel, value: row.revenueYoyPct, text: row.revenueYoyText, scale: revenueScale }
-            : null,
-          row.epsSurprisePct !== null && row.epsSurpriseText
-            ? { key: "eps", label: labels.epsLabel, value: row.epsSurprisePct, text: row.epsSurpriseText, scale: epsScale }
-            : null,
-          row.reactionPct !== null
-            ? { key: "reaction", label: labels.reactionLabel, value: row.reactionPct, text: row.reaction, scale }
-            : null,
-        ].filter((metric) => metric !== null);
+        const figures = [
+          row.epsFigure ? { key: "eps", label: labels.epsShort, figure: row.epsFigure, scale: epsScale } : null,
+          row.revenueFigure ? { key: "revenue", label: labels.revenueShort, figure: row.revenueFigure, scale: revenueScale } : null,
+        ].filter((item) => item !== null);
         return (
           <li
             key={row.key}
             className={cn(styles.card, filtered && "filter-settle")}
             style={{ "--i": Math.min(index, 12) } as CSSProperties}
-            data-verdict={row.verdict}
+            data-outcome={row.outcome ?? undefined}
           >
             <div className={styles.head}>
-              <LogoTile symbol={row.symbol} logoUrl={row.logoUrl} size="sm" />
+              <LogoTile symbol={row.symbol} logoUrl={row.logoUrl} size="md" />
               <div className={styles.identity}>
-                <h3 className={cn(styles.symbol, "text-base")} data-ink="plain">
+                <h3 className={styles.symbol} data-ink="plain">
                   <Link
                     href={row.href}
                     prefetch={false}
@@ -94,48 +85,68 @@ export function AnalysisCardGrid({
                   </Link>
                 </h3>
                 <span className={styles.company}>
-                  {row.company} · {row.periodLabel}
+                  <span className={styles.name}>{row.company}</span>
+                  <span aria-hidden>&nbsp;·&nbsp;</span>
+                  <span className={styles.period}>{row.periodLabel}</span>
                 </span>
               </div>
-              <div className={styles.verdict}>
-                <ScoreRing score={row.score} verdict={row.verdict} size={44} />
-                <span className={styles.verdictText}>
-                  <span>{labels.verdictLabel}</span>
-                  <b className={verdictTextClass(row.verdict)}>{row.verdictText}</b>
-                </span>
-              </div>
+              {row.outcome && row.outcomeText && (
+                <OutcomeBadge outcome={row.outcome} label={row.outcomeText} />
+              )}
             </div>
 
-            {/* ÇEYREĞİN CÜMLESİ — sayılar ne anlatıyor. Yoksa kart sayılarla
-                başlıyor; boş bir yer tutucu basılmıyor. */}
-            {row.teaser && (
-              <p lang={row.teaserLocale} className={styles.teaser}>
-                {row.teaser}
-              </p>
-            )}
-
-            {metrics.length > 0 ? (
-              <dl className={styles.metrics}>
-                {metrics.map((metric) => (
-                  <div key={metric.key} className={styles.metric}>
-                    <dt>{metric.label}</dt>
-                    <dd>
-                      <MetricStrip value={metric.value} scale={metric.scale} />
-                      <span className={cn("numeral", styles.metricValue, metric.value >= 0 ? "text-up" : "text-down")}>
-                        {metric.text}
-                      </span>
-                    </dd>
-                  </div>
+            {figures.length > 0 && (
+              <dl className={styles.figures}>
+                {figures.map(({ key, label, figure, scale }) => (
+                  <Figure key={key} label={label} figure={figure} scale={scale} />
                 ))}
               </dl>
-            ) : (
-              <p className={styles.muted}>{labels.noReaction}</p>
             )}
 
-            <p className={styles.date}>{row.reported}</p>
+            <div className={styles.foot}>
+              <VerdictPill verdict={row.verdict} label={row.verdictText} score={row.score} size="xs" />
+              <span className={styles.date}>
+                {row.dateText}
+                {row.timingText && (
+                  <>
+                    <span aria-hidden> · </span>
+                    {row.timingText}
+                  </>
+                )}
+              </span>
+              {row.reactionPct !== null && (
+                <span className={styles.reaction}>
+                  <span>{labels.reactionLabel}</span>
+                  <b className={cn("numeral", row.reactionTone === "up" ? "text-up" : row.reactionTone === "down" ? "text-down" : "text-body")}>
+                    {row.reaction}
+                  </b>
+                </span>
+              )}
+            </div>
           </li>
         );
       })}
     </ol>
+  );
+}
+
+function Figure({ label, figure, scale }: { label: string; figure: FigureView; scale: number }) {
+  const tone = figure.pct === null ? null : figure.pct > 0 ? "up" : figure.pct < 0 ? "down" : null;
+  return (
+    <div className={styles.figure}>
+      <dt>{label}</dt>
+      <dd className={styles.actual}>{figure.actual}</dd>
+      {figure.pctText && (
+        <dd className={cn("numeral", styles.pct, tone === "up" ? "text-up" : tone === "down" ? "text-down" : "text-body")}>
+          {figure.pctText}
+        </dd>
+      )}
+      {figure.note && <dd className={styles.note}>{figure.note}</dd>}
+      {figure.pct !== null && (
+        <dd className={styles.lane}>
+          <MetricStrip value={figure.pct} scale={scale} />
+        </dd>
+      )}
+    </div>
   );
 }
