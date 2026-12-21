@@ -6,7 +6,7 @@ import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import { ScoreRing } from "@/components/earnings/ScoreRing";
 import { PanelHeader, PanelLink, LogoTile } from "@/components/ui/primitives";
-import { getAnalyses, getAnalysisRevenueEstimate, getSymbolNames } from "@/lib/data";
+import { getAnalyses, getSymbolNames } from "@/lib/data";
 import { leadEps, leadRevenue, type LeadFigure } from "@/lib/analysis-lead";
 import { type Dictionary, type Locale } from "@/lib/i18n";
 import { analysisHref, verdictLabel, verdictOf, } from "@/lib/analysis";
@@ -54,16 +54,18 @@ export async function LatestAnalyses({
 
   if (analyses.length === 0) return null;
 
-  /* Öne çıkan kartın gelir beklentisi takvimden (gerekçe
-     `getAnalysisRevenueEstimate`); logolarla aynı turda. */
-  const [meta, leadRevenueEstimate] = await Promise.all([
-    getSymbolNames([...new Set(analyses.map((row) => row.symbol))]),
-    getAnalysisRevenueEstimate(analyses[0].symbol, analyses[0].reportDate),
-  ]);
+  /* GELİR BEKLENTİSİ TAKVİMDEN ALINMIYOR (21 Aralık 2026, canlıda
+     bakıldı). Aynı gün takvim satırının beklentisiyle çizildi: MU kartı
+     "63,6 Mr $ ▼ %0,4 · Beklenti 63,8 Mr $" diyordu, hemen altındaki analiz
+     metni "beklentinin %2,3 üzerinde". Sağlayıcının konsensüsü analizin
+     kullandığından başka bir an ya da tanım; aynı kartta iki ters yön.
+     Kayıt gelir beklentisini tutmuyor (HBK'nınki sapmadan çözülüyor), o
+     yüzden gelir yıllık büyümeyle çiziliyor. Kayda alan eklenirse
+     `leadRevenueEstimate` oradan beslenir. */
+  const meta = await getSymbolNames([...new Set(analyses.map((row) => row.symbol))]);
   return (
     <LatestAnalysesView
       analyses={analyses}
-      leadRevenueEstimate={leadRevenueEstimate}
       logos={Object.fromEntries(Object.entries(meta).map(([symbol, row]) => [symbol, row?.logoUrl ?? null]))}
       locale={locale}
       t={t}
