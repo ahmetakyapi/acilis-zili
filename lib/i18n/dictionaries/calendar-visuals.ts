@@ -155,12 +155,17 @@ export const calendarVisualsTr = {
     largest: "En Büyükleri",
     open: "Tümünü Aç",
     close: "Kapat",
-    /* Tur 4 (28 Kasım): kart dibindeki şeridin anlamı, sayfada bir kez. */
-    capLegend: "Kartın dibindeki çubuk piyasa değeri; günün en büyük şirketine göre.",
     /* Tur 9 (29 Kasım): saat karosunun ikinci satırı; pencerenin zili ve
        saati ("~00:00 TR" ve nokta izi yerine sözle). */
     bellOpen: "Açılış {time}",
     bellClose: "Kapanış {time}",
+    /* Gün gün liste baştan kurgu (21 Aralık 2026): gün başlığının sayacı
+       ve katlamanın adı ("Diğer 42 Şirket"). Kart altı şerit ve anlamını
+       söyleyen künye (`capLegend`) aynı gün kalktı. */
+    reportOne: "{n} Bilanço",
+    reportMany: "{n} Bilanço",
+    othersOne: "Diğer {n} Şirket",
+    othersMany: "Diğer {n} Şirket",
   },
   dividends: {
     highlights: "Öne Çıkanlar",
@@ -292,9 +297,12 @@ export const calendarVisualsEn: typeof calendarVisualsTr = {
     largest: "Largest",
     open: "Show All",
     close: "Close",
-    capLegend: "The bar at the foot of each card is market cap, relative to the day's largest company.",
     bellOpen: "Open {time}",
     bellClose: "Close {time}",
+    reportOne: "{n} Report",
+    reportMany: "{n} Reports",
+    othersOne: "{n} Other Company",
+    othersMany: "{n} Other Companies",
   },
   dividends: {
     highlights: "Highlights",
