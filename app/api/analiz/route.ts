@@ -149,6 +149,10 @@ const BodySchema = z.object({
 
   revenue: z.number().nullish(),
   revenue_yoy_pct: z.number().nullish(),
+  /* Gelirin piyasa beklentisi, HAM dolar (21 Aralık 2026; gerekçe
+     `lib/schema.ts`). Pozitif olmak zorunda; gerçekleşen gelirin yarısı ile
+     iki katı dışındaki değeri kart zaten göstermiyor (`revenueSurprisePct`). */
+  revenue_estimate: z.number().positive().nullish(),
   eps: z.number().nullish(),
   eps_surprise_pct: z.number().nullish(),
 
@@ -294,6 +298,7 @@ export async function GET(request: Request) {
     analyst_count: row.analystCount,
     revenue: row.revenue,
     revenue_yoy_pct: row.revenueYoyPct,
+    revenue_estimate: row.revenueEstimate,
     eps: row.eps,
     eps_surprise_pct: row.epsSurprisePct,
     eps_ttm: row.epsTtm,
@@ -346,7 +351,7 @@ export async function POST(request: Request) {
           summary: "['p1','p2','p3'] — 1-6 paragraf",
           analysis: "[{title, body}] — 1-12 bölüm",
           "sayısal alanlar":
-            "price, reaction_pct, market_cap, return_1y_pct, target_price, upside_pct, analyst_count, revenue, revenue_yoy_pct, eps, eps_surprise_pct — HAM sayı",
+            "price, reaction_pct, market_cap, return_1y_pct, target_price, upside_pct, analyst_count, revenue, revenue_yoy_pct, revenue_estimate, eps, eps_surprise_pct — HAM sayı",
           "değerleme girdileri":
             "eps_ttm (F/K bölen) · growth_pct + growth_basis (PEG bölen; ikisi birlikte verilir) — oran DEĞİL, bölen",
           strengths_risks_upcoming: "['madde', ...] en fazla 6",
@@ -415,6 +420,7 @@ export async function POST(request: Request) {
     analystCount: parsed.analyst_count ?? null,
     revenue: parsed.revenue ?? null,
     revenueYoyPct: parsed.revenue_yoy_pct ?? null,
+    revenueEstimate: parsed.revenue_estimate ?? null,
     eps: parsed.eps ?? null,
     epsSurprisePct: parsed.eps_surprise_pct ?? null,
     epsTtm: parsed.eps_ttm ?? null,

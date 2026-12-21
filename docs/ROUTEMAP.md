@@ -27,7 +27,7 @@ GitHub Actions → "Migrate DB" iş akışı, `check` modu (salt okunur).
 |---|---|
 | Sayfa rotası | 90 `page.tsx` (13'ü `/admin`; açık sayfalar `/en` önekiyle ikinci bir adreste daha) |
 | API ucu | 61 `route.ts` `app/api` altında (+ `app/` içinde paylaşım görselleri, RSS ve `llms.txt`) |
-| Veritabanı tablosu | 61 · 49 migration (0000–0048 üretimde uygulandı, 0045–0046: 14 Kasım, 0047 `portfolio_split_marks`: 24 Kasım, 0048 `page_views` dizini: 28 Kasım) |
+| Veritabanı tablosu | 61 · 50 migration (0000–0049 üretimde uygulandı, 0045–0046: 14 Kasım, 0047 `portfolio_split_marks`: 24 Kasım, 0048 `page_views` dizini: 28 Kasım, 0049 analiz `revenue_estimate`: 21 Aralık) |
 | Sağlayıcı | Alpaca · Finnhub · FRED · TCMB · TCMB EVDS (isteğe bağlı) · SEC EDGAR (13F, Form 4) · OpenFIGI · House Clerk · Federal Reserve · Kalshi · Cboe · ABD Hazinesi · ARK / Global X ETF dosyaları · GİB (`lib/providers/`) |
 | Ortam değişkeni | 36 (`.env.example`; Telegram'ın dördü 4 Aralık 2026'da kalktı) |
 | Zamanlanmış iş | 10 uç `app/api/cron/*`: günlük senkron, alarmlar, bilanço hatırlatması, haberler + çeviri, pazar özeti postası, olasılıklar, risk, Günün Grafiği yedeği, cuma portföy özeti, bölünme düzeltmesi (Telegram 4 Aralık 2026'da kalktı). Saatleri tek yerde: `deploy/cron-install.sh` |

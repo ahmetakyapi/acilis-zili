@@ -1171,6 +1171,10 @@ export const earningsAnalyses = pgTable(
 
     revenue: doublePrecision("revenue"),
     revenueYoyPct: doublePrecision("revenue_yoy_pct"),
+    /** Gelirin piyasa beklentisi, dolar (21 Aralık 2026). Analizin metniyle
+     *  aynı konsensüs; takvim sağlayıcısınınki başka an ve tanım olabildiği
+     *  için ondan alınmaz. Boşsa kart gelirde yıllık büyümeyi gösterir. */
+    revenueEstimate: doublePrecision("revenue_estimate"),
     eps: doublePrecision("eps"),
     /** Açıklanan EPS'in piyasa beklentisinden sapması, yüzde. */
     epsSurprisePct: doublePrecision("eps_surprise_pct"),

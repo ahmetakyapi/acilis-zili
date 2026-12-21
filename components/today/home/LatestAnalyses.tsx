@@ -54,14 +54,11 @@ export async function LatestAnalyses({
 
   if (analyses.length === 0) return null;
 
-  /* GELİR BEKLENTİSİ TAKVİMDEN ALINMIYOR (21 Aralık 2026, canlıda
-     bakıldı). Aynı gün takvim satırının beklentisiyle çizildi: MU kartı
-     "63,6 Mr $ ▼ %0,4 · Beklenti 63,8 Mr $" diyordu, hemen altındaki analiz
-     metni "beklentinin %2,3 üzerinde". Sağlayıcının konsensüsü analizin
-     kullandığından başka bir an ya da tanım; aynı kartta iki ters yön.
-     Kayıt gelir beklentisini tutmuyor (HBK'nınki sapmadan çözülüyor), o
-     yüzden gelir yıllık büyümeyle çiziliyor. Kayda alan eklenirse
-     `leadRevenueEstimate` oradan beslenir. */
+  /* GELİR BEKLENTİSİ KAYITTAN (21 Aralık 2026). Takvim sağlayıcısının
+     beklentisi denendi ve MU kartında analiz metniyle ters yön gösterdi
+     ("▼ %0,4" ↔ "beklentinin %2,3 üzerinde"): başka an, başka tanım.
+     Artık analiz rutini `revenue_estimate` yazıyor; boş kayıtta kart
+     gelirde yıllık büyümeyi gösterir (`leadRevenue`). */
   const meta = await getSymbolNames([...new Set(analyses.map((row) => row.symbol))]);
   return (
     <LatestAnalysesView
@@ -87,6 +84,7 @@ type AnalysisListRow = Pick<
   | "verdict"
   | "score"
   | "revenueYoyPct"
+  | "revenueEstimate"
   | "epsSurprisePct"
   | "reactionPct"
 >;
@@ -138,7 +136,6 @@ type LeadCell = {
 /** Öne çıkan kartın üç sütunu — tutar, sapma ve alt satır (saf). */
 function buildLeadFigures(
   row: AnalysisListRow,
-  revenueEstimate: number | null,
   locale: Locale,
   t: Dictionary,
 ): LeadCell[] {
@@ -146,7 +143,7 @@ function buildLeadFigures(
   const money = (value: number) => `${formatCompact(value, locale)}${MONEY_GAP}$`;
   const eps = (value: number) => formatPrice(value, locale, { currency: true });
   const cells: LeadCell[] = [];
-  const revenue: LeadFigure = leadRevenue(row, revenueEstimate);
+  const revenue: LeadFigure = leadRevenue(row, row.revenueEstimate);
   if (revenue.actual !== null || revenue.pct !== null) {
     const yoy = row.revenueYoyPct !== null ? L.yoy.replace("{value}", formatPercent(row.revenueYoyPct, locale, 0)) : null;
     cells.push({
@@ -194,13 +191,10 @@ function buildLeadFigures(
 export function LatestAnalysesView({
   analyses,
   logos,
-  leadRevenueEstimate = null,
   locale,
   t,
 }: {
   analyses: readonly AnalysisListRow[];
-  /** Öne çıkan analizin gelir beklentisi (takvimden); yoksa `null`. */
-  leadRevenueEstimate?: number | null;
   logos: Record<string, string | null | undefined>;
   locale: Locale;
   t: Dictionary;
@@ -270,7 +264,7 @@ export function LatestAnalysesView({
                takvimden; yoksa hap yıllık büyümeye döner ve alt satır bunu
                söyler (lib/analysis-lead.ts). Tepkinin tutarı yok: hap ve
                neyin hareketi olduğu. */
-            const leadFigures = buildLeadFigures(row, leadRevenueEstimate, locale, t);
+            const leadFigures = buildLeadFigures(row, locale, t);
             return (
               <li key={`${row.symbol}-${row.period}`}>
                 <Link href={analysisHref(row.symbol, row.period)} prefetch={false} className={rowStyles.leadLink} data-verdict={verdict}>

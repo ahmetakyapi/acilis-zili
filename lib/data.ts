@@ -1929,6 +1929,7 @@ export type AnalysisIndexRow = Pick<
   | "headline"
   | "revenue"
   | "revenueYoyPct"
+  | "revenueEstimate"
   | "eps"
   | "epsSurprisePct"
   | "reactionPct"
@@ -1949,6 +1950,7 @@ const ANALYSIS_INDEX_COLUMNS = {
   headline: earningsAnalyses.headline,
   revenue: earningsAnalyses.revenue,
   revenueYoyPct: earningsAnalyses.revenueYoyPct,
+  revenueEstimate: earningsAnalyses.revenueEstimate,
   eps: earningsAnalyses.eps,
   epsSurprisePct: earningsAnalyses.epsSurprisePct,
   reactionPct: earningsAnalyses.reactionPct,

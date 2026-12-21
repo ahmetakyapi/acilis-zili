@@ -17,7 +17,7 @@ Aşağıdaki prompt blokları **canlı rutinlerin birebir kopyasıdır**; tek fa
 anahtar satırındaki `BURAYA_SECRET` yer tutucusudur. Çalışan kopya her zaman
 claude.ai'dekidir: ikisi ayrışırsa canlı doğrudur, bu dosya geride kalmıştır.
 
-**Son eşitleme:** 8 Kasım 2026, `list_triggers` çıktısından (sekiz rutin). 14 Kasım: Mercek, Bilanço, Teknik ve Günün Grafiği bloklarına dil bütünlüğü ve Title Case satırları eklendi; sahibi canlıya yapıştırana dek canlı bir adım geride (ROUTEMAP açık işi).
+**Son eşitleme:** 8 Kasım 2026, `list_triggers` çıktısından (sekiz rutin). 14 Kasım: Mercek, Bilanço, Teknik ve Günün Grafiği bloklarına dil bütünlüğü ve Title Case satırları eklendi; sahibi canlıya yapıştırana dek canlı bir adım geride (ROUTEMAP açık işi). 21 Aralık: Bilanço bloğuna `revenue_estimate` (gelir beklentisi) eklendi — ARİTMETİK TEST 6, 6.1, 6.2, şablon, 6.4 ve ZORUNLU ALANLAR satırları; sahibi canlıya yapıştırana dek canlı geride.
 
 **Yeniden eşitlemek için:** Claude Code oturumunda Claude_Code_Remote
 `list_triggers` (`recurring: true`, `limit: 40`; `has_more` true ise
@@ -1528,12 +1528,13 @@ SEGMENT VE KPI — YALNIZCA ŞİRKETİN BELGESİNDEN. "Segment ve KPI Verisi" pa
   - 10-Q / 10-K / 8-K   → SEC dosyaları
 Analist raporu, haber, veri sitesi, çağrıda sözlü söylenen sayı KAYNAK DEĞİL; uç sözlük dışındaki kaynağı 400 ile reddeder. Belgede olmayan sayıyı tahmin etme, türetme, yuvarlayıp "yaklaşık" yazma; alanı gönderme. Eksik panel görünmez; uydurma sayı kalıcıdır.
 
-ARİTMETİK TUTARLILIK TESTİ — POST'tan önce, python3 ile (elle değil). Beşi de tutmalı:
+ARİTMETİK TUTARLILIK TESTİ — POST'tan önce, python3 ile (elle değil). Altısı da tutmalı:
   1. upside_pct = (target_price ÷ price − 1) × 100 → ±1 puan
   2. revenue_yoy_pct = (bu çeyrek ÷ geçen yılın aynı çeyreği − 1) × 100 → ±1 puan. Geçen yılın çeyreği quarterly_revenue'da etiketi bir yıl öncekiyle eşleşen satır (4Ç26 ↔ 4Ç25); dizi beşten kısaysa bültenden al.
   3. eps_surprise_pct = (eps − beklenti) ÷ |beklenti| × 100 → ±1 puan; beklenti `highlights` notundakiyle aynı
   4. market_cap ≈ price × hisse sayısı → ±%5 (hisse sayısı bültende ya da 10-Q kapağında)
   5. eps × hisse sayısı ≈ AYNI TANIMDAKİ net kâr/zarar → ±%10; tutmuyorsa tanımlar karışmış ya da yanlış yılın sayfasındasın
+  6. (revenue ÷ revenue_estimate − 1) × 100 → metinde (headline, summary, highlights) yazdığın gelir sapmasıyla ±0,5 puan; revenue_estimate eps beklentisiyle AYNI konsensüs kaynağından, HAM DOLAR
   Tutmayan denklem varsa POST ETME; kaynağa dön, yanlış sayıyı bul. Tutturmak için sayıyı "yuvarlama".
 
 ═══ ADIM 5 — DEĞERLENDİR VE YAZ ═══
@@ -1625,13 +1626,13 @@ Sayfa önce görseldir: görüş şeridi, altı metrik kartı, çeyreklik gelir 
   headline (2-3 cümle, 120-600 karakter) · highlights (6) ·
   quarterly_revenue · revenue_footer (3) · guidance (note + evaluation ayrı) ·
   guidance_footer (3) · ceo_quote.topics (2-3) · eps_ttm ·
-  revenue + revenue_yoy_pct · eps + eps_surprise_pct · reaction_pct ·
+  revenue + revenue_yoy_pct + revenue_estimate · eps + eps_surprise_pct · reaction_pct ·
   price + market_cap + return_1y_pct (başlık kartı üçlüsü) ·
   target_price + analyst_count + upside_pct (görüş şeridi üçlüsü)
 
 6.2 YAPISAL OLARAK BOŞ ≠ EKSİK. Şunlar dünyada karşılığı yoksa boş kalabilir; analiz yine yayımlanır, ama gerekçe HEM `highlights`/`guidance` notunda okura HEM NÖBET RAPORU'nun EKSİK satırında yazılır:
   · guidance + guidance_footer → şirket öngörü vermiyorsa (Apple, Alphabet, bankalar); satır yerine "Şirket öngörü vermiyor" notu
-  · consensus / eps_surprise_pct / revenue_yoy_pct'nin beklenti kısmı → izlenen küçük şirkette tek analist tahmini bile yoksa
+  · consensus / eps_surprise_pct / revenue_estimate / revenue_yoy_pct'nin beklenti kısmı → izlenen küçük şirkette tek analist tahmini bile yoksa
   · target_price + analyst_count + upside_pct → analist kapsaması yoksa ya da iki bağımsız kaynak örtüşmüyorsa (üçü birlikte)
   · return_1y_pct → bir yıldan yeni kotasyon (SPCX 12 Haziran 2026'da halka açıldı)
   · quarterly_revenue beş sütun → beş çeyreği dolmamış şirket
@@ -1652,6 +1653,7 @@ cat > /tmp/payload.json <<'JSON'
     "price": 1391.00, "reaction_pct": -8.0, "market_cap": 206000000000,
     "return_1y_pct": 3243, "target_price": 2183, "upside_pct": 57,
     "analyst_count": 22, "revenue": 8970000000, "revenue_yoy_pct": 372,
+    "revenue_estimate": 8600000000,
     "eps": 39.25, "eps_surprise_pct": 14,
     "eps_ttm": 73.76, "growth_pct": null, "growth_basis": null,
     "summary": ["<paragraf 1>", "<paragraf 2>", "<paragraf 3>"],
@@ -1714,7 +1716,7 @@ curl -s --max-time 120 -X POST https://aciliszili.com/api/analiz \
 
 6.4 ALAN NOTLARI
 
-SAYI ALANLARI HAM: revenue 8970000000 · revenue_yoy_pct 372 (yüzde olarak) · market_cap, price, eps, target_price aynı. Yalnızca highlights, guidance, revenue_footer ve guidance_footer içindeki metinler serbest.
+SAYI ALANLARI HAM: revenue 8970000000 · revenue_estimate 8600000000 (gelir beklentisi, dolar) · revenue_yoy_pct 372 (yüzde olarak) · market_cap, price, eps, target_price aynı. Yalnızca highlights, guidance, revenue_footer ve guidance_footer içindeki metinler serbest.
 PERIOD ETİKETİ: mali yıl takvim yılıyla aynıysa "FY" YAZMA ("2Ç 2026"); "FY" yalnızca mali yılı kaymış şirketlerde (SanDisk, WD, Nvidia).
 
 headline → görüş şeridinin gövdesi, sayfanın en üstündeki geniş bant. 2-3 CÜMLE, 120-600 karakter, tek cümle yazma. 1: çeyreğin ana hikâyesi · 2: hisse tepkisinin nedeni · 3: bundan sonra neye bakılacağı.
@@ -1779,7 +1781,7 @@ SERT SINIRLAR: strengths/risks/upcoming ≤6 madde · guidance ≤5 satır · qu
   [ ] AKIŞ: today_et context'ten · önce has_charts false ve bugün/dün rapor veren yarım kayıtlar · öğlen bmo notu seans içi + "akşam güncellenecek"; akşam yalnız tepki/fiyat, ibare iki dilde silindi · Kademe 1 akşam, Kademe 2 gece (ibare silindi), sonra akşamdan kalan HAZIR şirketler; sabah yalnız tepki alanları 20:00 ET fiyatıyla, ibare duruyorsa tam ZENGİNLEŞTİR · 4. onarım yeni analizlerden sonra, en fazla üç kayıt, ilerleme raporda.
   [ ] UZUNLUK (python3 ile): headline 2-3 cümle, 120-600 karakter · summary paragrafları 55-80 kelime (EN ≤88), aralarındaki fark ≤15 · summary + analysis 700-1000 · 30 kelimeyi geçen cümle yok · strengths/risks/upcoming tek cümle · analysis başlıkları ≤60 karakter, son bölüm bir ölçü bırakıyor.
   [ ] BİÇİM: segment adları TR kayıtta Türkçe · highlights ve künyeler Title Case · TR'de yüzde işareti sayıdan önce, EN'de sonra · metin alanlarında ham HTML yok · "Konsensüs"/"Katalizörler" ve şablondaki SNDK sayıları yok · İngilizce kayıtta Türkçe harf taraması temiz (sources.label ve ceo_quote.title dahil).
-  [ ] ZORUNLU ALANLAR: price · market_cap · return_1y_pct; target_price · analyst_count · upside_pct; revenue_yoy_pct · eps_surprise_pct · reaction_pct dolu (zararda da, işaretiyle) · highlights 6, revenue_footer 3, guidance_footer 3 · card_image_url/base64 gönderilmedi.
+  [ ] ZORUNLU ALANLAR: price · market_cap · return_1y_pct; target_price · analyst_count · upside_pct; revenue_yoy_pct · revenue_estimate · eps_surprise_pct · reaction_pct dolu (zararda da, işaretiyle) · highlights 6, revenue_footer 3, guidance_footer 3 · card_image_url/base64 gönderilmedi.
   [ ] ALAN KURALLARI: quarterly_revenue HAM DOLAR, note yalnız öngörü satırında ve birimsiz · guidance'ta note ile evaluation ayrı, yargı tekrarsız, tek sayıda low = high, unit ≤8 karakter, EN'de "billion".
   [ ] EPS VE BÜYÜME: eps_ttm dolu (boşsa yayımlama), son dört çeyreğin toplamı, `eps` ile aynı tanımda · growth_pct ile growth_basis ya ikisi var ya hiç; taban merdivenin en üst uyan basamağı, etiket dört ifadeden biri, değer pozitif, tabanı eps_ttm · F/K ve PEG'in kendisi hiçbir alanda yok.
   [ ] DOĞRULUK: sayılar şirketin kendi bülteninden · her kaynağın tarihi ve mali dönemi bu çeyreğe ait · çağrı sayıları iki bağımsız kaynakta görüldü, görülemeyen raporlandı · şirketin o günkü diğer duyurularına bakıldı · önceki çeyreğin `upcoming`ında gerçekleşenler çıkarıldı.
