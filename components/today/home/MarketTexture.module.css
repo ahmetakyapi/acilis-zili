@@ -702,6 +702,17 @@ a.extreme:active { transform:scale(.992); }
 .themeTileBar > i[data-part="flat"] { background:var(--line-strong); }
 .themeTileCount { display:inline-flex; gap:2px; font-size:13px; font-weight:500; line-height:1; white-space:nowrap; }
 .themeTileSlash { color:var(--text-muted); }
+/* KAROLAR KOLONU DOLDURUYOR (21 Aralık 2026, canlıda 1440'ta bakıldı).
+   Sektörler artık çubuk listesi ve tema kolonundan uzun; "Diğer Temalar"
+   sekiz karoyla iki satırda bitiyor ve altında ~110 piksel boşluk
+   kalıyordu (bandın sağ altı "havada"). Diğer tema yok, karo eklenemez:
+   kalan yükseklik karo satırlarına eşit dağılıyor (ad üstte, yüzde ve
+   şerit dipte; `margin-top:auto`). Telefonda tek kolon, gerek yok. */
+@media (min-width:640px) {
+  .partThemes > .others { flex:1; grid-template-rows:auto 1fr; }
+  .others > div { display:flex; flex-direction:column; }
+  .others .themeTiles { flex:1; grid-auto-rows:1fr; }
+}
 @media (max-width:639px) {
   .others input:not(:checked) ~ .themeTiles > li[data-phone-fold] { display:none; }
   .themeTile { padding:9px 10px 10px; }

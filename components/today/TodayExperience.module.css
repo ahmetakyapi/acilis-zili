@@ -254,6 +254,14 @@
    satırına sığmıyor (deste 358 piksel); orada başlığın altında tam satır. */
 .indexLive > .indexHeading { grid-template-columns:minmax(0,1fr) auto auto; }
 .indexStamp { justify-content:flex-end; max-width:14.5em; font-weight:500; line-height:1.35; text-align:right; }
+/* SÜTUN, NOKTASIZ (21 Aralık 2026, canlıda bakıldı). 14,5 em'de künye üç
+   satıra sarılıyor, ikinci ve üçüncü satır "· 15:48 Güncellendi" gibi
+   noktayla başlıyordu. Geniş ekranda parçalar alt alta, sağa yaslı;
+   ayraç noktaları yalnız tek satırda anlamlı, burada gizli. */
+@media (min-width:640px) {
+  .indexStamp { flex-direction:column; align-items:flex-end; row-gap:0; }
+  .indexStamp [aria-hidden] { display:none; }
+}
 @media (max-width:639px) {
   .indexLive > .indexHeading { grid-template-columns:minmax(0,1fr) auto; row-gap:4px; }
   .indexStamp { grid-column:1 / -1; grid-row:2; justify-content:flex-start; max-width:none; text-align:left; }
