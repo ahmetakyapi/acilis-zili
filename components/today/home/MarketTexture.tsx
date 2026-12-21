@@ -11,7 +11,7 @@ import { getStatus } from "@/lib/data";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { SECTOR_ETFS, loadBoardQuotes } from "@/lib/market-boards";
 import { quoteBasis } from "@/lib/market-hours";
-import { breadthVerdict, pickLabel, themeEndLabel, type PickLabel, type Tone } from "@/lib/market-texture";
+import { breadthVerdict, pickLabel, themeEndLabel } from "@/lib/market-texture";
 import { loadThemeBoard, type ThemeCard } from "@/lib/theme-board";
 import { cn, directionOf, directionText, formatPercent, NO_VALUE } from "@/lib/utils";
 import styles from "./MarketTexture.module.css";
@@ -317,33 +317,22 @@ function sectorPicks(tiles: readonly SectorTile[]) {
   };
 }
 
-const PICK_TEXT: Record<PickLabel, (t: Dictionary) => string> = {
-  topUp: (t) => t.today.sectorsTopUp,
-  leastDown: (t) => t.today.sectorsLeastDown,
-  strongest: (t) => t.today.sectorsStrongest,
-  topDown: (t) => t.today.sectorsTopDown,
-  leastUp: (t) => t.today.sectorsLeastUp,
-  weakest: (t) => t.today.sectorsWeakest,
-};
-
-/** Uç başlığının oku: yalnız ton bir yön söylüyorsa. */
-function ToneArrow({ tone }: { tone: Tone }) {
-  if (tone === "up") return <ArrowUp weight="bold" size={12} aria-hidden />;
-  if (tone === "down") return <ArrowDown weight="bold" size={12} aria-hidden />;
-  return null;
-}
-
 function SectorTiles({ tiles, gauge, locale, t }: { tiles: readonly SectorTile[]; gauge: React.ReactNode; locale: Locale; t: Dictionary }) {
   const values = tiles.filter((tile) => tile.bar && tile.value !== null).map((tile) => Math.abs(tile.value!));
   const span = Math.max(SECTOR_SCALE_FLOOR, ...values);
   const picks = sectorPicks(tiles);
-  /* VARSAYILAN İKİ UÇ, BASINCA HEPSİ (15 Aralık; sahibinin sözü, masaüstü
-     ekran görüntüsüyle: "çok geniş ve kötü durmuyor mu, daha görsel ve
-     daha minimal olsun; basarsa tümünü görsün ama default daha küçük
-     olsun"). Telefondaki iki uç düzeni her genişlikte varsayılan; uç
-     dışındaki fonlar `data-fold` ile katlı, "Tümünü Göster" on bir
-     karonun tamamını sıralı ızgarada açar (CSS → "İKİ UÇ, HER
-     GENİŞLİKTE"). JS yok: FoldToggle onay kutusu. */
+  /* AYRIŞAN ÇUBUK LİSTESİ (21 Aralık 2026; sahibinin sözü, ekran
+     görüntüsüyle: "Sektörler kısmı da daha anlaşılabilir yapılır bence").
+     Önceki düzen bir ölçer, on bir simgelik adsız bir ısı şeridi ve iki uç
+     karoydu: hangi simgenin hangi sektör olduğu okunmuyordu, ortadaki yedi
+     fon "Tümünü Göster"in arkasındaydı. Şimdi on bir fonun hepsi kendi
+     satırında, en güçlüden en zayıfa: simge, ad, ORTADA SIFIR ÇİZGİSİ olan
+     kulvar (artı sağa, eksi sola büyür) ve yüzde. Gün kaç fonun yükseldiğini
+     çubukların sıfırın hangi yanında durduğu söylüyor; ölçek ortak
+     (`span`, tabanı SECTOR_SCALE_FLOOR). Son kapanıştaki fon çubuksuz ve
+     künyeli kalır (başka günün hareketi bugünün cetveline konmaz).
+     Telefonda yalnız iki uç açık (en çok yükselen iki, en çok düşen iki;
+     15 Aralık isteği), ortadakiler `phone` katlamada. */
   const folded = tiles.filter((_, index) => !picks.slot.has(index)).length;
   const stripLabel = tiles.some((tile) => tile.value !== null)
     ? t.today.sectorsStripLabel.replace(
@@ -352,111 +341,65 @@ function SectorTiles({ tiles, gauge, locale, t }: { tiles: readonly SectorTile[]
       )
     : undefined;
   return (
-    <div className={styles.sectorFold}>
-    <FoldToggle id="sektor-karolari" hiddenCount={folded} more={t.compact.showAll} less={t.compact.showLess} narrow={false}>
-    <ol className={styles.tiles} data-draw>
-      <li className={styles.gaugeCell} aria-hidden={gauge ? undefined : true}>
-        {gauge}
-      </li>
-      {/* ISI ŞERİDİ (19 Aralık 2026; sahibinin sözü: "daha görsel ve daha
-          anlaşılabilir"). Telefonda yalnız iki uç görünüyordu, ortadaki
-          yedi fonun nerede durduğu "Tümünü Göster"in arkasındaydı. Şerit
-          on bir sektörü tek satırda, en güçlüden en zayıfa sıralı basar:
-          her hücre simge + yön rengi, ton hareketin büyüklüğüyle koyulaşır
-          (`sectorHeat`, karolarla aynı adımlar); artıdan eksiye geçilen
-          yerde hücreler arası boşluk açılır, gün kaç fonun yükseldiğini
-          rengin bittiği yerde söyler. Dokunma hedefi değil (hücre 30
-          piksel): ayrıntı altındaki uç satırlarında ve tam listede. */}
-      <li className={styles.stripCell} aria-hidden={stripLabel ? undefined : true}>
-        <span className={styles.strip} role={stripLabel ? "img" : undefined} aria-label={stripLabel}>
+    <div className={styles.sectorBody}>
+      {gauge ? <div className={styles.gaugeLine}>{gauge}</div> : null}
+      <FoldToggle id="sektor-satirlari" hiddenCount={folded} more={t.compact.showAll} less={t.compact.showLess} phone>
+        <ol className={styles.bars} data-draw aria-label={stripLabel}>
           {tiles.map((tile, index) => {
             const ranked = tile.bar && tile.value !== null;
-            const tone = ranked ? directionOf(tile.value) : "flat";
+            const tone = tile.value === null ? "flat" : directionOf(tile.value);
             const Icon = SECTOR_ICONS[tile.symbol];
-            const previous = index > 0 ? tiles[index - 1] : null;
-            const cross = ranked && tone === "down" && previous !== null && previous.bar && (previous.value ?? 0) >= 0;
+            const half = ranked && tile.value !== 0 ? Math.max(2, (Math.abs(tile.value!) / span) * 50) : 0;
+            const crossing =
+              index > 0 && ranked && tone === "down" && tiles[index - 1].bar && (tiles[index - 1].value ?? 0) >= 0;
             return (
-              <span
+              <li
                 key={tile.symbol}
-                className={styles.stripSeg}
-                data-tone={tone}
-                data-level={ranked && tile.value !== 0 ? sectorHeat(tile.value!) : 0}
-                data-cross={cross ? "" : undefined}
-                aria-hidden
+                data-fold={picks.slot.has(index) ? undefined : ""}
+                data-cross={crossing ? "" : undefined}
               >
-                {Icon ? <Icon weight="duotone" size={15} /> : null}
-              </span>
-            );
-          })}
-        </span>
-      </li>
-      <li className={styles.pickLabel} data-side="up" data-tone={picks.up.tone} aria-hidden>
-        <ToneArrow tone={picks.up.tone} />
-        {PICK_TEXT[picks.up.label](t)}
-      </li>
-      {picks.hasDown && (
-        <li className={styles.pickLabel} data-side="down" data-tone={picks.down.tone} aria-hidden>
-          <ToneArrow tone={picks.down.tone} />
-          {PICK_TEXT[picks.down.label](t)}
-        </li>
-      )}
-      {tiles.map((tile, index) => {
-        const ranked = tile.bar && tile.value !== null;
-        const tone = tile.value === null ? "flat" : directionOf(tile.value);
-        const Icon = SECTOR_ICONS[tile.symbol];
-        const width = ranked && tile.value !== 0 ? Math.max(3, (Math.abs(tile.value!) / span) * 100) : 0;
-        return (
-          <li key={tile.symbol} data-pick={picks.slot.get(index)} data-fold={picks.slot.has(index) ? undefined : ""}>
-            <Link
-              href={`/hisse/${tile.symbol}`}
-              prefetch={false}
-              className={styles.tile}
-              data-tone={ranked || tile.note ? tone : "flat"}
-              data-level={ranked && tile.value !== 0 ? sectorHeat(tile.value!) : 0}
-              data-quiet={tile.note ? "" : undefined}
-            >
-              <span className={styles.tileTop}>
-                <span className={styles.tileIcon} aria-hidden>
-                  {Icon ? <Icon weight="duotone" size={18} /> : null}
-                </span>
-                <span className={styles.tileId}>
-                  <span className={styles.tileName}>{tile.name}</span>
-                  <span className={styles.tileSym}>{tile.symbol}</span>
-                </span>
-              </span>
-              <span className={styles.tileFoot}>
-                <b className={cn("numeral", styles.tilePct)}>
-                  {tile.value === null ? NO_VALUE : formatPercent(tile.value, locale)}
-                </b>
-                {tile.note ? (
-                  <span className={styles.tileNote}>{tile.note}</span>
-                ) : (
-                  <span className={cn("value-lane", styles.tileLane)} aria-hidden>
-                    {width > 0 && (
+                <Link
+                  href={`/hisse/${tile.symbol}`}
+                  prefetch={false}
+                  className={styles.barRow}
+                  data-tone={ranked || tile.note ? tone : "flat"}
+                  data-quiet={tile.note ? "" : undefined}
+                >
+                  <span className={styles.barIcon} aria-hidden>
+                    {Icon ? <Icon weight="duotone" size={16} /> : null}
+                  </span>
+                  <span className={styles.barName}>
+                    {tile.name}
+                    {tile.note ? <small>{tile.note}</small> : null}
+                  </span>
+                  <span className={cn("value-lane", styles.barLane)} aria-hidden>
+                    {half > 0 && (
                       <i
                         className="value-bar bar-fill"
+                        data-tone={tone}
                         data-end={tone === "down" ? "start" : "end"}
                         style={{
-                          ...(tone === "down" ? { right: 0 } : { left: 0 }),
-                          width: `${width}%`,
+                          ...(tone === "down" ? { right: "50%" } : { left: "50%" }),
+                          width: `${half}%`,
                           ...({ "--i": index } as CSSProperties),
                         }}
                       />
                     )}
+                    <i className="value-notch" data-quiet style={{ left: "50%" }} />
                   </span>
-                )}
-              </span>
-            </Link>
-          </li>
-        );
-      })}
-    </ol>
-    </FoldToggle>
+                  <b className={cn("numeral", styles.barPct)}>
+                    {tile.value === null ? NO_VALUE : formatPercent(tile.value, locale)}
+                  </b>
+                </Link>
+              </li>
+            );
+          })}
+        </ol>
+      </FoldToggle>
     </div>
   );
 }
 
-/** "4 Yükselen · 7 Düşen": sayılar yön renginde, kalanı künye. */
 function Breadth({ t, up, down, label }: { t: Dictionary; up: number; down: number; label?: string }) {
   return (
     <span className={styles.breadth} role={label ? "img" : undefined} aria-label={label}>
@@ -602,7 +545,7 @@ export function SectorRibbonSkeleton({ locale, t }: { locale: Locale; t: Diction
    ========================================================================== */
 
 /** Diğer temalar karosunun satırı (eski `RankBars` satırının kalan alanları). */
-type RankRow = { key: string; href: string; name: string; value: number | null; bar: boolean };
+type RankRow = { key: string; href: string; name: string; value: number | null; bar: boolean; up: number | null; down: number | null; total: number };
 
 /* UÇ KARTININ ÜYELERİ (10 Kasım). Kartta logolar yan yana, altlarında bir
    şey yoktu ve hangi üyenin temayı taşıdığı okunmuyordu; dağılımı çentik
@@ -637,6 +580,9 @@ function themeRows(cards: readonly ThemeCard[], basis: "session" | "lastClose" |
     name: themeTitle(card.theme, locale),
     value: inScale(card) ? card.median : null,
     bar: inScale(card),
+    up: card.up,
+    down: card.down,
+    total: card.points.length,
   }));
 }
 
@@ -842,33 +788,69 @@ function ThemeFrame({
    KOMPAKT"); altı denendi, bant 390'da 46 piksel uzadı. Katlama artık her
    genişlikte (masaüstünde dört sütunun bir satırı açık). */
 const OTHER_THEMES_PHONE = 4;
+/* MASAÜSTÜNDE İKİ SATIR (21 Aralık 2026, sahibinin sözü: "temalar kısmı da
+   daha görsel olmalı, biraz kesilmiş bu alttan"). Dört sütunda tek satır
+   karo (yalnız ad ve yüzde) sektör listesinin yanında kısa kalıyor, kolon
+   erken bitip "kesik" duruyordu. Artık iki satır, sekiz karo; her karoda
+   medyanın tonu (ısı adımı sektörlerle aynı, `sectorHeat`) ve üyelerin
+   yükselen/düşen şeridi (uç kartlarla aynı dil). Kalanı katlı. */
+const OTHER_THEMES_WIDE = 8;
 
-/**
- * Uç kartların dışındaki temalar, sıralı KARO ızgarası (29 Kasım, Tur 9).
- * Biçim bilinçli olarak satır + çubuk değil: aynı bantta sektörler o
- * kalıbı taşıyor ve "aynı kalıp bir bölümde yinelenmez" (arayuz.md →
- * Yoğunluk ve tekrar). Karo: ad ve medyan tek hatta, yön yalnız sayının
- * renginde; zemin nötr çukur ton (satır vurgu zemini yok). Sıra
- * `/temalar`ın aynı hesabından (`themeRows`); bu seansı anlatmayan tema
- * sonda, yüzdesiz ("–"), tıpkı sıralamadaki gibi. Karonun tamamı tema
- * sayfasına gider (≥ 44 piksel).
- */
 function OtherThemes({ rows, locale, t }: { rows: readonly RankRow[]; locale: Locale; t: Dictionary }) {
-  const hidden = Math.max(0, rows.length - OTHER_THEMES_PHONE);
+  const hidden = Math.max(0, rows.length - OTHER_THEMES_WIDE);
+  /* Telefonda dört karo açık; ancak anahtar basılıyorsa (masaüstünde de
+     katlı karo varsa) — yoksa telefonda gizlenen karoya ulaşılamazdı. */
+  const phoneFold = hidden > 0;
   return (
     <div className={styles.others}>
       <h4 className={styles.othersHead}>{t.today.otherThemes}</h4>
       <FoldToggle id="diger-temalar" hiddenCount={hidden} more={t.compact.showAll} less={t.compact.showLess} narrow={false}>
-        <ol className={styles.otherGrid}>
+        <ol className={styles.themeTiles}>
           {rows.map((row, index) => {
-            const sign = row.value === null || !row.bar ? "flat" : directionOf(row.value);
+            const known = row.bar && row.value !== null;
+            const sign = known ? directionOf(row.value) : "flat";
+            const up = row.up ?? 0;
+            const down = row.down ?? 0;
+            const flat = Math.max(0, row.total - up - down);
+            const split = row.up !== null && row.total > 0;
             return (
-              <li key={row.key} data-fold={index >= OTHER_THEMES_PHONE ? "" : undefined}>
-                <Link href={row.href} prefetch={false} className={styles.otherTile} data-tone={sign}>
-                  <span className={styles.otherName}>{row.name}</span>
-                  <b className={cn("numeral", styles.otherPct, row.bar && row.value !== null ? directionText(sign) : "text-muted")}>
-                    {row.bar && row.value !== null ? formatPercent(row.value, locale) : NO_VALUE}
+              <li
+                key={row.key}
+                data-fold={index >= OTHER_THEMES_WIDE ? "" : undefined}
+                data-phone-fold={phoneFold && index >= OTHER_THEMES_PHONE && index < OTHER_THEMES_WIDE ? "" : undefined}
+              >
+                <Link
+                  href={row.href}
+                  prefetch={false}
+                  className={styles.themeTile}
+                  data-tone={sign}
+                  data-level={known && row.value !== 0 ? sectorHeat(row.value!) : 0}
+                >
+                  <span className={styles.themeTileName}>{row.name}</span>
+                  <b className={cn("numeral", styles.themeTilePct)}>
+                    {known ? formatPercent(row.value!, locale) : NO_VALUE}
                   </b>
+                  {split && (
+                    <span
+                      className={styles.themeTileSplit}
+                      role="img"
+                      aria-label={t.themes.spreadLabel
+                        .replace("{count}", String(row.total))
+                        .replace("{up}", String(up))
+                        .replace("{down}", String(down))}
+                    >
+                      <span className={styles.themeTileBar} aria-hidden>
+                        {up > 0 && <i data-part="up" style={{ flexGrow: up }} />}
+                        {flat > 0 && <i data-part="flat" style={{ flexGrow: flat }} />}
+                        {down > 0 && <i data-part="down" style={{ flexGrow: down }} />}
+                      </span>
+                      <span className={cn("numeral", styles.themeTileCount)} aria-hidden>
+                        <span className="text-up">{up}</span>
+                        <span className={styles.themeTileSlash}>/</span>
+                        <span className="text-down">{down}</span>
+                      </span>
+                    </span>
+                  )}
                 </Link>
               </li>
             );

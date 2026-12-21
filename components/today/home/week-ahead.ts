@@ -14,6 +14,16 @@ type WeekReport = Pick<EarningsRow, "symbol" | "reportDate">;
 type WeekProfiles = Readonly<Record<string, Pick<SymbolMeta, "name" | "marketCap">>>;
 type Day = { events: WeekEvent[]; symbols: Set<string> };
 
+/* ÜÇ AÇIK + ÜÇ YEDEK ŞİRKET (21 Aralık 2026, sahibinin ekranı: Haftaya
+   Bakış'ın altı "havada duruyor gibi"). Sol kolonun dibi sağdan ~105 piksel
+   kısa kalıyordu (canlı, 1440) ve `FillColumn`ın solda açacak satırı
+   kalmamıştı: yalnız yedi analiz var, yedeklerin hepsi açık. Gün satırı
+   artık altı şirket taşıyor; ilk üçü görünür, sonraki üçü ikinci satırda
+   `data-fill` yedeği (Schedule.tsx). Gün başına ~50 piksellik bir yedek,
+   haftada dört-beş aday. */
+export const WEEK_PREVIEW_SHOWN = 3;
+const WEEK_PREVIEW_MAX = 6;
+
 /** Saatli olayın okuyucudaki günü değişebilir. Bilançoda sağlayıcının
  * verdiği açıklama günü var, saati tahmin ederek yarına taşımıyoruz. */
 export function weekAheadDays(
@@ -61,7 +71,7 @@ export function weekAheadDays(
       Number(!!b.member) - Number(!!a.member) ||
       Number(!!b.logo) - Number(!!a.logo) ||
       a.symbol.localeCompare(b.symbol),
-    ).slice(0, 3).map(({ symbol, logo, member }) => {
+    ).slice(0, WEEK_PREVIEW_MAX).map(({ symbol, logo, member }) => {
       const name = [profiles[symbol]?.name, member?.name].map(shortCompanyName)
         .find((value) => value && value.toUpperCase() !== symbol);
       return { symbol, logo, name };

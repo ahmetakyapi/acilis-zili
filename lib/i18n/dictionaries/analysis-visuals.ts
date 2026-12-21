@@ -37,6 +37,13 @@ export const analysisVisualsTr = {
     noReaction: "Tepki yazılmadı",
     more: "Daha Fazla Göster",
     shown: "{shown} / {total}",
+    leadRevenue: "Gelir",
+    leadEps: "HBK",
+    estimate: "Beklenti {value}",
+    yoy: "Yıllık {value}",
+    surpriseLabel: "Beklentiye Göre",
+    yoyLabel: "Geçen Yılın Aynı Çeyreğine Göre",
+    reactionNote: "Bilanço Sonrası Fiyat Hareketi",
   },
 };
 
@@ -65,5 +72,12 @@ export const analysisVisualsEn: typeof analysisVisualsTr = {
     noReaction: "No reaction recorded",
     more: "Show More",
     shown: "{shown} of {total}",
+    leadRevenue: "Revenue",
+    leadEps: "EPS",
+    estimate: "Est. {value}",
+    yoy: "YoY {value}",
+    surpriseLabel: "vs. Estimate",
+    yoyLabel: "vs. Same Quarter Last Year",
+    reactionNote: "Post-Earnings Price Move",
   },
 };
