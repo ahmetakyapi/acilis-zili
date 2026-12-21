@@ -9,13 +9,13 @@ import styles from "./KarneStrip.module.css";
  * onun büyüğü, bilanço sayfasında dört kart + "4/4". Parça biçimi ve renk
  * kuralı artık TEK yerde; ekranlar yalnız boy seçer.
  *
- * Kural (gerekçeleri `EarningsHorizon.module.css` → "KARNE BİR ŞERİT",
- * "AŞILMADI KIRMIZI"): eskiden yeniye, soldan sağa. Aşıldı `--up` DOLU;
+ * Kural (gerekçeleri ufkun eski CSS'inde, "KARNE BİR ŞERİT" ve "AŞILMADI
+ * KIRMIZI"; ufuk 21 Aralık 2026'da karnesiz yeniden kuruldu, metin git
+ * geçmişinde `EarningsHorizon.module.css`): eskiden yeniye, soldan sağa. Aşıldı `--up` DOLU;
  * aşılmadı `--down` İÇİ BOŞ (renk tek taşıyıcı değil, biçim de ayırır);
  * beklentiye denk `--line-strong` dolu; bilinmeyen çeyrek kulvar rengi
  * (`--line-soft`), yani parça "boş". Parça sayısı çağıranın verdiği kadar:
- * hizalı satırlarda çağıran eksikleri `"none"` ile başa doldurur
- * (`karneSlots`, `lib/earnings-horizon.ts`).
+ * hizalı satırlarda çağıran eksikleri `"none"` ile başa doldurur.
  *
  * Çizim süs olarak işaretli (`aria-hidden`): yanında her zaman yazılı bir
  * karşılığı durur ("3/4 Çeyrekte Aşıldı", karo etiketi). Hareket: şerit

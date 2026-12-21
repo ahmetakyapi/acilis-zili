@@ -78,7 +78,7 @@ export function RecentAnalysesStrip({
          değişmiyordu — ölçüldü) 3.5 → 2 (25 Ekim, doğrulama turu): şerit
          74 → 62; gerekçe
          ve ölçüm `components/earnings/horizon/EarningsHorizon.module.css`
-         sonunda. */
+         sonundaydı (21 Aralık 2026 yeniden kurulumuyla git geçmişinde). */
       /* BAŞLIK ÜSTTE, ÇİPLER TAM GENİŞLİKTE (31 Ekim): başlık solda, çipler
          ortada kayan şerit ve "Tümünü Gör" sağdaydı; son çip yarım kesilip
          bağlantının dibine yapışıyordu. Gerekçe ve ölçüm

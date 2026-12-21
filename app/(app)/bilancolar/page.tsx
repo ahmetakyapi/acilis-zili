@@ -133,8 +133,8 @@ export default async function EarningsPage(props: PageProps<"/bilancolar">) {
   /* UFKUN HAFTASI AYNI TURDA (25 Ekim). Haftalık sekmenin okuması
      (`getEarningsWeek`: takvim + tatiller, ardından adlar) kendi iki
      turunu bu dalda koşuyor; sayfanın kritik yolu (takvim → adlar) da iki
-     tur, yani ufuk ilk baytı geciktirmiyor. Karne sağlayıcıdan ve
-     beklenmiyor (`EarningsHorizon` → `loadHorizonKarne`). */
+     tur, yani ufuk ilk baytı geciktirmiyor. Ufuk 21 Aralık 2026'dan beri
+     karne istemiyor (sağlayıcı çağrısı yok; gerekçe `EarningsHorizon.tsx`). */
   /* Gün kartlarının adları yalnız takvime bağlı. Haftanın kendi adları
      ya da analizler dönünceye dek ikinci turu bekletme. Analiz şeridi
      şirket adını kendi kaydından, logosunu yerel depodan alıyor. */
@@ -281,8 +281,8 @@ export default async function EarningsPage(props: PageProps<"/bilancolar">) {
       {/* HAFTANIN BİLANÇO UFKU SEKMENİN ALTINDA (25 Ekim). Burada iki
           panel vardı: takvim yoğunluğu (gün başına bilanço sayısı) ve
           "Takvimde Öne Çıkanlar" (en büyük üç şirket). İkisi tek görselde:
-          günler × pencere ızgarası, karo alanı piyasa değeri, gün başlığında
-          günün tüm açıklayanlarının sayısı ve yoğunluk çizgisi (gerekçe
+          21 Aralık 2026'dan beri beş gün kartı, her günde bilanço sayısı ve
+          piyasa değeri en büyük üç şirket (gerekçe
           `components/earnings/horizon/EarningsHorizon.tsx`). Kart listesi
           ve oylama ızgaranın altında, değişmeden. Sekme çubuğu yine
           başlığın hemen altında. */}
@@ -303,8 +303,6 @@ export default async function EarningsPage(props: PageProps<"/bilancolar">) {
           week={week}
           today={today}
           readerToday={readerToday}
-          watchSet={new Set(userSymbols)}
-          badges={badges}
           listedDays={new Set(rows.map((row) => row.reportDate))}
           extraQuery={range === "ay" ? "aralik=ay" : ""}
           locale={locale}
