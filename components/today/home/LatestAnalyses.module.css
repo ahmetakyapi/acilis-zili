@@ -296,7 +296,7 @@
   /* Telefonda satır: solda etiket ve altında beklenti, sağda tutar + hap. */
   .figures > div { grid-template-rows: auto auto; row-gap: 2px; }
   .figures dt { grid-column: 1; grid-row: 1; }
-  .leadSub { grid-column: 1; grid-row: 2; }
+  .leadSub { grid-column: 1; grid-row: 2; justify-content: flex-start; }
   .leadMain { grid-column: 2; grid-row: 1 / span 2; flex-wrap: nowrap; }
   .leadValue { font-size: 17px; }
   .hero { min-width: 96px; height: 34px; font-size: 17px; }
