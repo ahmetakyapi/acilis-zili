@@ -319,10 +319,7 @@ export default async function CompaniesPage(props: PageProps<"/sirketler">) {
       .sort((a, b) => (b.marketCap ?? 0) - (a.marketCap ?? 0)).slice(0, 10);
     return (
       <CoverTabs
-        count={leaders.length}
         labels={{
-          prev: t.directory.prevLeaders,
-          next: t.directory.nextLeaders,
           leadersShort: t.directory.leadersShort,
           sectorsShort: t.directory.sectorsShort,
           group: t.toolVisuals.companies.coverTabs,
@@ -346,7 +343,13 @@ export default async function CompaniesPage(props: PageProps<"/sirketler">) {
             kendi panelindeydi; artık tek yeri burası (gerekçe
             `CoverTabs`, `SectorDistribution`). Arama varken sekme yok:
             bir aramanın sonucu dağılım değil, tek tek şirketler. */}
-        <CompanyLeaders leaders={leaders} locale={locale} empty={t.directory.unavailable} />
+        {/* Günlük değişim hapı (21 Aralık 2026) tablonun kullandığı aynı
+            seans kotasyonundan; kotasyon yoksa hap basılmaz. */}
+        <CompanyLeaders
+          leaders={leaders.map(row => ({ ...row, changePct: quotes[row.symbol]?.changePct ?? null }))}
+          locale={locale}
+          empty={t.directory.unavailable}
+        />
         {/* Liderlerin şirket kartı ayrı bir anahtarla (`set`): tablo
             satırı aynı sembolü kendi anahtarıyla kaydediyor. İki kart
             artık satırla aynı kotasyon ve değeri kullanıyor. */}

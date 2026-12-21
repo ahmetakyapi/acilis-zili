@@ -1,93 +1,115 @@
-/* Önceki yerleşimin ölçümleri */
-/* Ten direct destinations, two stable rows. The old 182px shelf plus
-   90px selected reading made the hero 355.8px high on desktop. */
-/* İlk on şirket düz yüzeyde (24 Eylül): köşe yıkaması, logonun altındaki
-   gölge ve hover'da 3 piksel kalkan logo 23 Eylül'ün tonla-derinlik
-   taramasından kaçmıştı (gerekçe UtilityExperience.module.css başındaki not). Hover yalnızca kenarlık tonu. */
-/* ---- Premium raf (26 Eylül) ----
-   Sembol ve değer okunur puntoya çıktı (10 → 12 / 11), birinci şirket
-   hafif bir marka yıkamasıyla öne çıkıyor ve her karonun dibinde birinciye
-   oranla bir pay çubuğu var.
-   10 Kasım (ortak ölçüler): hover'da karo ve logo 2 piksel KALKMIYOR
-   ("hover'da kaldırma yok" — hareket.md; 24 Eylül'ün düz yüzey kararının
-   kaçağıydı), cevap ton + kenar. Pay çubuğu 3 → 5 piksel, dolgu sitenin
-   büyüklük tonu `--bar-soft`. */
-/* Klavye odağı da fareyle aynı kart tonunu ve sembol vurgusunu alır.
-   Basılı durum yalnız tonla verilir; logo uçuşunun geometrisi değişmez. */
-/* ---- Kapak girişi (9 Ekim) ----
-   Raf kapağın parçası ve ilk ekranda: MotionExperience ilk ekrandaki öğeye
-   bilinçli olarak dokunmuyor (yüklemede sönme olmasın), giriş bu yüzden
-   CSS'te ve yüklemede bir kez. Karolar sıraya göre (`--i`) aşağıdan bir
-   dalga hâlinde, pay çubuğu karo oturduktan sonra soldan açılıyor — çubuk
-   kendisi `data-motion-draw` taşıdığı için kırpma kabında (`.share`).
-   Hepsi `backwards`: bitince geride dönüşüm kalmıyor.
-   10 Kasım (hareket merdiveni): karoların "soluklaş-kay-büyü" dalgası
-   KALKTI — opaklık 0'dan başlayan açılış ve kart girişi kural dışı
-   (hareket.md: hareket veriyi çizen öğede). Çizen öğe pay çubuğu: o kalıyor,
-   süre `--draw`, kademe `--step`in yarısı (10 karo, toplam 180 ms). Önce:
-   son çubuk 1.455 ms'de bitiyordu (ölçüldü); şimdi 880. */
-/* Kapak sekmesi değişince (`CoverTabs`) telefonda panel `display:none`dan
-   dönüyor ve CSS girişi baştan oynardı; giriş yalnız yüklemede. */
-/* ---- Telefonda tek satır şerit (25 Ekim) ----
-   Gerekçe CompanyLeaders.tsx. Kap yana kayıyor, dikeyde kırpıyor: giriş
-   animasyonu karoyu 16 piksel aşağıdan getiriyor ve `overflow-x:auto` tek
-   başına dikey kaydırma da açardı. 3 piksellik iç pay odak halkası
-   (`outline-offset:3px`) kırpılmasın diye; eksi pay hizayı korur. Sağdaki
-   40 piksel son karonun yön okunun altında kalmaması için. Karo 76 piksel:
-   390'da dört karo ve beşincinin yarısı görünüyor, devamı okunuyor. */
-/* 13 Aralık. Masaüstünde 5 × 2 minik karo yerine iki sıralı liste.
-   Aynı satırda sembol ve büyüklük, altta şirketin adı ve ince ölçek.
-   Dar kapta kimliği küçültmek yerine şerit yatay kaymaya devam eder. */
-/* Tek cetvel, iki görünüm. Sıra, kimlik ve tutar aynı bağlantıdadır.
-   Geniş kapta 5 × 134 px alt sınır. Sığmıyorsa logo veya fiyatı
-   küçültmeden sütun sayısı azalır. Fiyat ölçeği sayfa değişince korunur. */
-.choices { display:grid; grid-auto-flow:column; grid-auto-columns:calc(100% / var(--visible,5)); margin:0; padding:0; list-style:none; }
-.choices > li { min-width:0; scroll-snap-align:start; }
-/* 19 Aralık 2026 (mobil tur; sahibinin sözü: "bazı kelimeler kesiliyor
-   gibi… karmaşık olmasın"). Önce 390'da karo "AAPL Apple 4,94 T $ #1"
-   tek yığındı: sıra numarası (`#1`) tutarın sağına, aynı hatta asılıydı
-   ve ad tek satırda kesiliyordu ("Stanley Black & Dec…", "ON
-   Semiconduct…"; sahte veride 2 karo). Şimdi okuma sırası üç kat:
-   kimlik (logo + sembol + ad, ad gerekirse iki satıra sarar) → tutar
-   (karonun tek büyük sayısı, 600) → pay çubuğu; sıra numarası sembolün
-   hizasında, sağ üst köşede sessiz künye. Ad satırı iki satırlık yer
-   ayırır (34 piksel): adı tek ve iki satır olan komşu karolarda tutar
-   aynı hatta durur (önce `1fr` boşluk denendi; şerit tek ızgara satırı
-   olduğu için ekran dışındaki üç satırlık bir ad görünen karoların
-   hepsine boşluk açıyordu). */
+/* Piyasanın Devleri levhası — gerekçe CompanyLeaders.tsx.
+   Önceki yerleşimlerin kısa geçmişi (karar kaydı):
+   - 24 Eylül: ilk on şirket düz yüzeyde; hover yalnız ton.
+   - 26 Eylül: premium raf; karonun dibinde birinciye oranla pay çubuğu,
+     birinci şirket öne çıkar.
+   - 9 Ekim / 10 Kasım: giriş yalnız çizen öğede (pay çubuğu soldan dolar);
+     karo dalgası kalktı (hareket.md), hover'da kalkma yok.
+   - 25 Ekim – 19 Aralık: tek satırlık yatay ray, beşerli sayfalama.
+   - 21 Aralık 2026 (sahibinin sözü: "Burayi da 10 sirket gozukecek sekile
+     getirelim ona uygun bir tasarim premium bir tasarim olsun"): ray ve
+     sayfalama kalktı, on şirket tek levhada. Telefonda (< 640) kapağın
+     sağı hiç basılmıyor (CompanyDirectory.module.css → `.visual`), levha
+     yalnız ≥ 640'ta; eşikler ekran değil PANEL genişliğine bağlı
+     (`cover` kapsayıcısı, CoverTabs.module.css).
+
+   GENİŞ PANEL (≥ 620): 5 × 2 karo. Karo üç kat: kimlik (logo + sembol,
+   sağda günlük değişim hapı) → tutar (karonun tek büyük sayısı) → kalın
+   pay şeridi. Sıra logonun köşesinde rozet. Yükseklik hesabı: karo
+   8 + 20 + 24 + 7 + 5 + 8 = 72, iki sıra + 1 ara çizgi = 145; başlık 38 +
+   8 = 191 (önce 183: ray tek sıra beş karo, ad satırı iki satır payıyla).
+   Solda başlık + kapsam + arama ≈ 142; fark 49 piksel, beş şirket daha
+   için. Yer tutucu `.reserve` aynı boyda (tahmin; ölçüm ana oturumda). */
+.choices {
+ display:grid; grid-template-columns:repeat(5,minmax(0,1fr));
+ margin:0; padding:0; list-style:none;
+}
+.choices > li { min-width:0; }
+.choices > li:not(:nth-child(5n+1)) { border-left:1px solid var(--line-soft); }
+.choices > li:nth-child(n+6) { border-top:1px solid var(--line-soft); }
+
 .company {
- display:grid; position:relative; min-width:0; height:100%; align-items:center; border-radius:12px;
- grid-template-columns:38px minmax(0,1fr); grid-template-rows:auto minmax(34px,auto) auto auto; align-content:start; gap:2px 8px; padding:9px clamp(7px,1.3cqi,12px);
- grid-template-areas:"logo symbol" "logo name" "cap cap" "share share";
+ position:relative; display:grid; min-width:0; height:100%; border-radius:12px;
+ grid-template-columns:32px minmax(0,1fr) auto;
+ grid-template-rows:20px 24px auto;
+ grid-template-areas:"logo symbol change" "logo cap cap" "share share share";
+ align-items:center; gap:0 9px; padding:8px clamp(8px,1.1cqi,12px);
  container:leader / inline-size;
  color:var(--text-strong); -webkit-tap-highlight-color:transparent;
 }
-.choices > li + li { border-left:1px solid var(--line-soft); }
-.rank { position:absolute; top:9px; right:clamp(7px,1.3cqi,12px); font-size:13px; line-height:20px; font-weight:500; color:var(--text-muted); }
-.rank::before { content:"#"; }
-.logo { grid-area:logo; display:flex; align-self:start; margin-top:2px; }
-.logo > span { width:38px; height:38px; flex:none; }
-.symbol { grid-area:symbol; align-self:end; padding-right:28px; font-size:16px; font-weight:700; line-height:20px; }
-.name { grid-area:name; align-self:start; font-size:13px; line-height:17px; color:var(--text-body); text-wrap:pretty; overflow-wrap:break-word; }
-.cap { grid-area:cap; white-space:nowrap; margin-top:8px; line-height:24px; font-size:clamp(17px,12cqi,20px); font-weight:600; letter-spacing:-.02em; color:var(--text-strong); }
-.share { grid-area:share; margin-top:5px; height:5px; border-radius:999px; background:var(--line-soft); }
-.share > i { display:block; height:100%; background:var(--bar-soft); border-radius:inherit; transform-origin:left; }
-.company[data-first] .share > i, .company:is(:focus-visible,:hover) .share > i { background:var(--primary); }
+.logo { grid-area:logo; position:relative; display:flex; align-self:center; }
+.logo > span:first-child { width:32px; height:32px; flex:none; }
+/* Sıra rozeti: logonun sağ altında, kapak zeminiyle (`--premium-surface`)
+   2 piksellik oyukla logodan ayrılıyor. Lider rozeti dolu marka mavisi. */
+.rank {
+ position:absolute; right:-7px; bottom:-6px; min-width:20px; height:20px; padding:0 4px;
+ display:grid; place-items:center; border-radius:999px;
+ border:2px solid var(--premium-surface); background:var(--surface-sunken);
+ color:var(--text-strong); font-size:13px; line-height:1; font-weight:600;
+}
+.company[data-first] .rank { background:var(--primary); color:var(--on-primary); }
+.symbol {
+ grid-area:symbol; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+ font-size:15px; line-height:20px; font-weight:700; letter-spacing:-.01em;
+}
+/* Günlük değişim hapı: yön rengi + yıkama; veri yoksa hiç basılmaz. */
+.change {
+ grid-area:change; justify-self:end; height:20px; padding:0 6px; border-radius:999px;
+ font-size:13px; line-height:20px; font-weight:500; white-space:nowrap;
+ color:var(--flat); background:var(--surface-sunken);
+}
+.change[data-tone="up"] { color:var(--up); background:var(--up-wash); }
+.change[data-tone="down"] { color:var(--down); background:var(--down-wash); }
+.cap {
+ grid-area:cap; min-width:0; white-space:nowrap; line-height:24px;
+ font-size:clamp(16px,12cqi,19px); font-weight:600; letter-spacing:-.02em;
+ color:var(--text-strong);
+}
+/* Kalın pay şeridi: ortak "DEĞER ÇUBUĞU" (kulvar 5, dolgu 8). Modül
+   yalnız yer ve değişken verir. */
+.share { grid-area:share; margin-top:7px; height:5px; }
+.share > i { transform-origin:left center; }
+.company[data-first] .share,
+.company:is(:focus-visible,:hover) .share { --bar-tone:var(--primary); }
 .company:is(:focus-visible,:hover) { background:var(--primary-tint); }
 .company:is(:focus-visible,:hover) .symbol { color:var(--primary-ink); }
 .choices .company:focus-visible { outline-offset:-2px; }
-/* Tutar ile 10. sıranın iki haneli etiketi birbirini örtmesin. */
-@container leader (max-width:128px) {
- .cap { font-size:16px; }
+.company:active { background:var(--primary-tint); }
+
+/* Dar karoda hap tutara yer bırakır: 150 pikselin altında sembol + hap
+   aynı satıra sığmıyor (GOOGL 15/700 ≈ 52 + "+%2,52" ≈ 46 + logo 41). */
+@container leader (max-width:149px) { .change { display:none; } }
+
+/* DAR PANEL (< 620; 640–1099 ekran arası kapak sağ sütunu ~460–610):
+   iki sütunlu sıralama listesi, 1–5 solda, 6–10 sağda (sütun akışı:
+   sıralama yukarıdan aşağı okunur). Satır: logo (rozetli) · sembol ·
+   kalın şerit · tutar. Hap burada yok; şerit satırın ortasında büyüklüğü
+   taşıyor. Satır 36 piksel; liste 5 × 36 + 4 = 184. */
+@container cover (max-width:619px) {
+ .choices { grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(5,auto); grid-auto-flow:column; column-gap:20px; }
+ .choices > li:not(:nth-child(5n+1)) { border-left:0; border-top:1px solid var(--line-soft); }
+ .choices > li:nth-child(n+6) { border-left:0; }
+ .choices > li:nth-child(6) { border-top:0; }
+ .company {
+  grid-template-columns:26px minmax(44px,auto) minmax(20px,1fr) auto;
+  grid-template-rows:26px; grid-template-areas:"logo symbol share cap";
+  gap:0 10px; padding:5px 6px;
+ }
+ .logo > span:first-child { width:26px; height:26px; }
+ .rank { right:-6px; bottom:-5px; }
+ .change { display:none; }
+ .share { margin-top:0; }
+ .cap { font-size:15px; line-height:20px; text-align:right; }
 }
-@container cover (max-width:265px) {
- .company { grid-template-columns:32px minmax(0,1fr); gap:2px 5px; padding-inline:5px; }
- .logo > span { width:32px; height:32px; }
- .rank { display:none; }
- .symbol { font-size:14px; }
+@container cover (max-width:359px) {
+ .choices { grid-template-columns:minmax(0,1fr); grid-template-rows:none; grid-auto-flow:row; }
+ .choices > li:nth-child(6) { border-top:1px solid var(--line-soft); }
 }
+
+/* Giriş: yalnız çizen öğe (pay şeridi) soldan dolar, karo kımıldamaz
+   (hareket.md). Kademe 20 ms × 10 = 180 ms; azaltılmış harekette yok. */
 @media(prefers-reduced-motion:no-preference) {
- .share > i { animation:leader-share var(--draw) var(--ease-brand) calc(var(--i,0) * 24ms) backwards; transition:background-color 180ms var(--ease-brand); }
+ .share > i { animation:leader-share var(--draw) var(--ease-brand) calc(var(--i,0) * 20ms) backwards; transition:background-color 180ms var(--ease-brand); }
  .company { transition:background-color 180ms var(--ease-brand); }
 }
 @keyframes leader-share { from { transform:scaleX(0); } }

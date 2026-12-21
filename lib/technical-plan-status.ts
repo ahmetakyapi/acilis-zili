@@ -415,3 +415,88 @@ export function planBandLayout(facts: PlanFacts): BandLayout | null {
     price: facts.price === null ? null : pos(facts.price),
   };
 }
+
+/* --------------------------------------------------------------------------
+   Uzaklık karoları — kartın ve açılış panosunun sayıları
+   -------------------------------------------------------------------------- */
+
+/* CÜMLE YERİNE SAYI (21 Aralık 2026; sahibinin sözü, Hisse Planları ekran
+   görüntüsüyle: "kartlari da gorsel hale getirelim ve sayilari falan daha
+   okunakli hale getirelim"). Liste kartında fiyat 28 piksel yazılıyken
+   hemen altındaki cümle aynı fiyatı ve aynı bölgeyi bir kez daha yazıyordu
+   ("Fiyat 792,55 $, alım bölgesinin (776,25–794,50 $) içinde; hedefe %4,4,
+   stopa %6,9 uzaklıkta."). Cümlenin yeni bilgisi yalnız iki yüzdeydi; şimdi
+   o yüzdeler kendi etiketiyle büyük yazılır, cümle ekran okuyucuya kalır.
+   Hesap yine `planFacts`ten, yön kelimesi yine konumdan (işaret kuralı). */
+
+export type DistanceKey =
+  | "toTarget"
+  | "toStop"
+  | "toZone"
+  | "belowStop"
+  | "pastTarget"
+  | "toNextTarget"
+  | "toSupport"
+  | "belowSupport"
+  | "toResistance"
+  | "aboveResistance"
+  | "toSellLevel"
+  | "aboveSellLevel";
+
+export type PlanDistance = { key: DistanceKey; pct: number; tone: PlanStatusTone };
+
+function openDistance(side: OpenSide, verdict: VerdictKey): PlanDistance | null {
+  if (side.pct === null) return null;
+  const beyond = side.state === "beyond";
+  if (side.kind === "support") return { key: beyond ? "belowSupport" : "toSupport", pct: side.pct, tone: beyond ? "down" : "flat" };
+  if (side.kind === "target" && verdict === "sell") return { key: beyond ? "aboveSellLevel" : "toSellLevel", pct: side.pct, tone: "flat" };
+  if (side.kind === "target") return { key: beyond ? "pastTarget" : "toTarget", pct: side.pct, tone: "up" };
+  return { key: beyond ? "aboveResistance" : "toResistance", pct: side.pct, tone: beyond ? "up" : "flat" };
+}
+
+/**
+ * Planın uzaklıkları, okunma sırasıyla: alım planında hedef sonra stop;
+ * plan bozulduysa stopun altı; hedef geçildiyse geçilen hedef ve sıradaki;
+ * alım planı yoksa iki taraf (destek, satış tarafı). Fiyat yoksa boş.
+ */
+export function planDistances(facts: PlanFacts): PlanDistance[] {
+  if (facts.price === null) return [];
+  const out: PlanDistance[] = [];
+  if (facts.kind === "noBuy") {
+    for (const side of [facts.open?.buy ?? null, facts.open?.sell ?? null]) {
+      const item = side ? openDistance(side, facts.verdict) : null;
+      if (item) out.push(item);
+    }
+    return out;
+  }
+  if (facts.kind === "belowStop" && facts.stop !== null) {
+    out.push({ key: "belowStop", pct: ((facts.stop - facts.price) / facts.stop) * 100, tone: "down" });
+    if (facts.zonePct !== null) out.push({ key: "toZone", pct: facts.zonePct, tone: "flat" });
+    return out;
+  }
+  if (facts.kind === "targetHit" && facts.passedPct !== null) {
+    out.push({ key: "pastTarget", pct: facts.passedPct, tone: "up" });
+    if (facts.targetPct !== null) out.push({ key: "toNextTarget", pct: facts.targetPct, tone: "up" });
+    if (facts.stopPct !== null) out.push({ key: "toStop", pct: facts.stopPct, tone: "down" });
+    return out;
+  }
+  if (facts.targetPct !== null) out.push({ key: "toTarget", pct: facts.targetPct, tone: "up" });
+  if (facts.stopPct !== null) out.push({ key: "toStop", pct: facts.stopPct, tone: "down" });
+  return out;
+}
+
+/**
+ * Açılış panosunun satırında tek sayı: durum etiketinin yanında en çok şey
+ * söyleyen uzaklık. Bölgeye göre etiketlerde (yakın, üstünde, altında)
+ * bölgenin yakın ucuna uzaklık; stop uyarısında stopa; ötekilerde listenin
+ * ilki. Alım planı yoksa fiyata en yakın taraf.
+ */
+export function leadDistance(facts: PlanFacts): PlanDistance | null {
+  if ((facts.kind === "nearZone" || facts.kind === "aboveZone" || facts.kind === "belowZone") && facts.zonePct !== null) {
+    return { key: "toZone", pct: facts.zonePct, tone: "flat" };
+  }
+  const all = planDistances(facts);
+  if (facts.kind === "nearStop") return all.find((item) => item.key === "toStop") ?? all[0] ?? null;
+  if (facts.kind === "noBuy") return [...all].sort((a, b) => a.pct - b.pct)[0] ?? null;
+  return all[0] ?? null;
+}

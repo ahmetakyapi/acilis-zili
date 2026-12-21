@@ -71,7 +71,15 @@ header.hero.hero.hero {
    19 Aralık 2026 (mobil tur): karoda ad artık sarar ve iki satırlık yer
    ayırır (CompanyLeaders.module.css); kapak ölçüldü 1440/1024/768'de 183,
    390'da 166 piksel (sahte veri, on lider). Yer tutucu aynı boyda. */
-.reserve { height:183px; }
+/* 21 Aralık 2026: on şirket tek levhada (5 × 2 karo; hesap
+   CompanyLeaders.module.css başında) → 38 + 8 + 145 = 191 piksel. Dar
+   panelde (< 620, iki sütunlu liste) 38 + 8 + 184 = 230; tahmin, ölçüm
+   ana oturumda. */
+.reserve { height:191px; }
+/* Eşik levhanınkiyle aynı panel genişliği: yer tutucu `.visual`ı
+   kapsayıcı yapıp ona bakıyor (levhanın kendi kapsayıcısı `cover`). */
+.visual { container:reserve / inline-size; }
+@container reserve (max-width:619px) { .reserve { height:230px; } }
 @media(max-width:639px) { .reserve { height:166px; } }
 @media(max-width:1099px) {
  header.hero.hero.hero { grid-template-columns:minmax(328px,36%) minmax(0,1fr); gap:14px 16px; }

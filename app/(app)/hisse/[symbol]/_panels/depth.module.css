@@ -245,6 +245,11 @@
 }
 
 /* Şirket özeti. */
+/* 21 Aralık 2026: Şirket Özeti paneli kalktı; künyesi profil kartının içinde
+   (StockSummary.tsx → `CompanyFacts`, stiller cover.module.css → "ŞİRKET
+   KÜNYESİ PROFİLDE"). Aşağıdaki `.summary*` kuralları artık hiçbir öğeye
+   uygulanmıyor; karar kaydı olarak duruyor (logo aralığı, hover, telefon
+   satırı kararları yeni bloğa taşındı). Temizlik ana oturumun kararı. */
 /* ---- Şirket özeti: künye ızgarası ----
    Hücreler hairline ile ayrılıyor, kutu değil. Sütun sayısı panelin kendi
    genişliğinden (`auto-fit`, 220 taban): temettünün yanında 2×2 (190 tabanda

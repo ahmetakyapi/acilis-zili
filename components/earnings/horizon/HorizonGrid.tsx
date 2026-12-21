@@ -5,7 +5,6 @@ import { ArrowDown, ArrowUpRight, Clock, MoonStars, Sun, SunHorizon } from "@pho
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { buttonClass, LogoTile } from "@/components/ui/primitives";
 import { KarneStrip } from "@/components/earnings/KarneStrip";
-import { earningsHref } from "@/lib/earnings-company";
 import { karneSlots, type DayResult, type KarneMark, type KarneSlot, type TileTier } from "@/lib/earnings-horizon";
 import { selectedTile, WINDOWS, type ReportWindow, type windowPreview } from "./selection";
 import styles from "./EarningsHorizon.module.css";
@@ -70,6 +69,9 @@ export type HorizonTile = {
   /** Büyük şirket çerçeveli karo (`tileTierOf`); boy herkes için aynı. */
   tier: TileTier;
   capText: string | null;
+  /** Piyasa değeri / çizilen en büyük şirketin değeri (doğrusal, 0…1);
+      satırın kalın ölçek şeridi. Değer bilinmiyorsa null (şerit yok). */
+  capShare: number | null;
   revenueText: string | null;
   epsText: string | null;
   epsActualText: string | null;
@@ -77,6 +79,8 @@ export type HorizonTile = {
   whenText: string;
   lane: ReportWindow;
   laneText: string;
+  /** Pencereyi sınırlayan zil ("Kapanış 00:00 TR"); saati belirsizde null. */
+  clockText: string | null;
   watched: boolean;
   href: string;
   analysisHref: string | null;
@@ -308,12 +312,18 @@ export function HorizonGrid({
      eşleştir, iki ayrı güne aynı sembol gelse de tek seçim kalsın. */
   return (
     <div className={styles.grid} ref={gridRef}>
-      <div className={styles.picker} role="group" aria-label={labels.pickDay}>
+      {/* TATİL DAR (21 Aralık 2026, sahibinin sözü: "gereksiz boşluklar").
+          Tam tatil günü beş eşit sütundan biriydi: 1440'ta ~330 piksellik
+          boş alan, içinde yalnız "Tatil". Şimdi kapalı gün içerik kadar dar
+          (taralı şerit, en az 64 piksel, açık günün ~üçte biri), açık
+          günler kalan genişliği paylaşır. */}
+      <div className={styles.picker} role="group" aria-label={labels.pickDay}
+        style={{ gridTemplateColumns: days.map((item) => item.closed ? "minmax(64px, .35fr)" : "minmax(0, 1fr)").join(" ") }}>
         {days.map((item, index) => {
           const preview = WINDOWS.flatMap((key) => item.lanes[key]).sort((a, b) => b.scale - a.scale);
           const chosen = item.date === day.date;
-          const names = preview.length || item.closed ? [] : WINDOWS.flatMap((key) => item.preview[key].names).slice(0, 2);
-          const remaining = item.count - preview.length - names.length;
+          const remaining = item.count - preview.length;
+          const laneCounts = WINDOWS.filter((key) => item.preview[key].count > 0);
           const listName = labels.dayList.replace("{day}", item.weekday).replace("{count}", String(item.count));
           const inPage = item.moreHref.startsWith("#");
           const Arrow = inPage ? ArrowDown : ArrowUpRight;
@@ -324,7 +334,7 @@ export function HorizonGrid({
             <Arrow size={14} weight="bold" aria-hidden />
           </>;
           return (
-            <div className={styles.column} key={item.date}>
+            <div className={styles.column} key={item.date} data-closed={item.closed || undefined}>
             <button
               ref={(button) => { buttons.current[index] = button; }}
               type="button"
@@ -332,7 +342,7 @@ export function HorizonGrid({
               aria-pressed={chosen}
               aria-label={[item.weekday, item.dayNumber, item.month, item.closed ? labels.marketClosed : item.countText,
                 item.state === "today" && labels.today, item.peak && labels.peakLabel, item.resultText?.label].filter(Boolean).join(", ")}
-              aria-controls={DAY_ID}
+              aria-controls={`${DAY_ID} ${READOUT_ID}`}
               data-state={item.state}
               data-peak={item.peak || undefined}
               onClick={() => pickDay(item)}
@@ -354,14 +364,37 @@ export function HorizonGrid({
                 {item.state === "today" && <span className={styles.pickFlag}>{labels.today}</span>}
                 {item.peak && item.state !== "today" && <span title={labels.peakLabel} className={styles.pickFlag}>{labels.peak}</span>}
               </span>
-              <span className={styles.pickSummary}>
-                {/* Tatil "–" değil, sözle (19 Aralık): tek tire boş veri gibi okunuyordu. */}
-                {item.closed
-                  ? <span className={styles.pickClosed} aria-hidden>{labels.closedShort}</span>
-                  : <span className={`figure ${styles.pickCount}`} aria-hidden>{item.count}</span>}
-                <span className="sr-only">{item.closed ? labels.marketClosed : item.countText}</span>
-              </span>
-              <DayBar day={item} />
+              {/* SAYI VE ŞERİT TEK OKUMA (21 Aralık 2026): büyük sayı ve
+                  altındaki ayrı çubuk iki katmandı; şimdi aynı satırda, sayı
+                  şeridin başında. Altında seans dökümü (ikon + sayı) ve
+                  açıklanan günde ▲/▼: gün özeti şeridinin bilgisi sütuna
+                  geldi, panelin altında ayrı bir katman kalmadı. */}
+              {item.closed ? (
+                <span className={styles.pickClosed}>{labels.closedShort}</span>
+              ) : (
+                <>
+                  <span className={styles.pickSummary}>
+                    <span className={`figure ${styles.pickCount}`} aria-hidden>{item.count}</span>
+                    <DayBar day={item} />
+                  </span>
+                  {(laneCounts.length > 0 || item.resultText) && (
+                    <span className={styles.pickLanes} aria-hidden>
+                      {laneCounts.map((key) => (
+                        <span key={key} className={styles.pickLane} title={lanes.find((lane) => lane.key === key)?.title}>
+                          <LaneIcon lane={key} />
+                          <span className="figure">{item.preview[key].count}</span>
+                        </span>
+                      ))}
+                      {item.resultText && (
+                        <span className={styles.pickResult}>
+                          <span data-dir="beat">▲ {item.result.beat}</span>
+                          <span data-dir="miss">▼ {item.result.miss}</span>
+                        </span>
+                      )}
+                    </span>
+                  )}
+                </>
+              )}
               {item.resultText && <span className="sr-only">{item.resultText.label}</span>}
             </button>
             {preview.length > 0 && (
@@ -374,9 +407,6 @@ export function HorizonGrid({
                 ))}
               </ul>
             )}
-            {names.map((symbol) => (
-              <Link key={symbol} href={earningsHref(symbol)} prefetch={false} className={styles.ticker}>{symbol}</Link>
-            ))}
             {item.count > 0 && !item.closed && (inPage
               ? <a href={item.moreHref} className={styles.dayList} aria-label={listName}>{listBody}</a>
               : <Link href={item.moreHref} prefetch={false} className={styles.dayList} aria-label={listName}>{listBody}</Link>)}
@@ -489,7 +519,7 @@ function DayBar({ day }: { day: HorizonDay }) {
   );
 }
 
-function LaneIcon({ lane }: { lane: ReportWindow }) {
+export function LaneIcon({ lane }: { lane: ReportWindow }) {
   const Icon = LANE_ICON[lane];
   return (
     <span aria-hidden className={styles.laneIcon} data-lane={lane}>
@@ -551,21 +581,32 @@ function Tile({
             </span>
           )}
         </span>
-        {/* Masaüstünde `display: contents` (karo, sembol, kareler alt
-            alta); telefonda kartın sağ kolonu. Ad ve değer yalnız öne
-            çıkan kartta görünür. */}
+        {/* TEK SATIR KALIBI (21 Aralık 2026, sahibinin sözü: "çok daha
+            görsel olsun"). Her sütunda, logolu ya da harf karolu, aynı
+            üç satır: sembol + seans ikonu ve sağda karne; şirket adı;
+            piyasa değerinin kalın ölçek şeridi ve yanında değeri. Şerit
+            haftada çizilen en büyük şirkete göre doğrusal (`capShare`):
+            en önemli şirket şeridinden okunur. Değeri bilinmeyen şirkette
+            şerit ve değer basılmaz (boş kulvar değil). */}
         <span aria-hidden className={styles.tileText}>
           <span className={styles.tileSymbol}>
-            {tile.symbol}
+            <span className={styles.tileTicker}>{tile.symbol}</span>
             <span className={styles.timing} title={tile.laneText}><LaneIcon lane={tile.lane} /></span>
-          </span>
-          <span className={styles.tileName}>{tile.name}</span>
-          <span className={styles.tileFoot}>
             <Suspense fallback={<Squares slots={null} />}>
               <TileSquares karne={karne} symbol={tile.symbol} />
             </Suspense>
-            {tile.capText && <span className={`figure ${styles.tileCap}`}>{tile.capText}</span>}
           </span>
+          <span className={styles.tileName}>{tile.name}</span>
+          {tile.capText && (
+            <span className={styles.tileFoot}>
+              {tile.capShare !== null && (
+                <span className={`value-lane ${styles.capLane}`} data-draw>
+                  <i className="value-bar bar-fill" style={{ left: 0, width: `max(6px, ${tile.capShare * 100}%)` }} />
+                </span>
+              )}
+              <span className={`figure ${styles.tileCap}`}>{tile.capText}</span>
+            </span>
+          )}
         </span>
       </button>
     </li>
@@ -630,6 +671,10 @@ function Readout({ tile, karne, labels }: { tile: HorizonTile; karne: Karne; lab
             <span className={styles.readoutDay}>{tile.whenText}</span>
             <span aria-hidden>{"\u00b7"}</span>
             <span>{tile.laneText}</span>
+            {tile.clockText && <>
+              <span aria-hidden>{"\u00b7"}</span>
+              <span className="figure">{tile.clockText}</span>
+            </>}
           </p>
         </div>
       </div>

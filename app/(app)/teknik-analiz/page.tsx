@@ -147,8 +147,9 @@ export default async function TechnicalPage() {
      `planFacts(...).kind`ı bir kez hesaplanıp hem listeye hem özete gider.
      Önceki `planBucket` kendi önceliğini kuruyordu; aynı hisse listede
      "Stopa Yakın", cümlede hem "bölgeye yakın" hem "stopa yakın" sayılıyordu. */
-  const planKinds = board.map(({ row }) =>
-    planFacts(verdictOf(row.stance), quoteMap[row.symbol]?.price ?? row.snapshot.price, row).kind);
+  const planFactsList = board.map(({ row }) =>
+    planFacts(verdictOf(row.stance), quoteMap[row.symbol]?.price ?? row.snapshot.price, row));
+  const planKinds = planFactsList.map((facts) => facts.kind);
   const summary = atlasSummary(planKinds);
   /* AÇILIŞ LİSTESİ (19 Aralık 2026, Mobil Tur 3): her hissenin planı tek
      etiketle, kartla AYNI fiyat ve AYNI fonksiyon (`planFacts`). Gerekçe
@@ -158,6 +159,11 @@ export default async function TechnicalPage() {
     name: meta[row.symbol]?.name ?? row.symbol,
     logoUrl: meta[row.symbol]?.logoUrl ?? null,
     kind: planKinds[index]!,
+    /* 21 Aralık 2026: pano fiyatı, değişimi, görüşü ve şeridi de çiziyor —
+       kartla aynı fiyat ve aynı `planFacts` (yukarıda bir kez hesaplandı);
+       değişim kartın kuralıyla: kotasyon varsa kotasyonun, yoksa fotoğrafın. */
+    facts: planFactsList[index]!,
+    changePct: quoteMap[row.symbol] ? quoteMap[row.symbol]!.changePct ?? null : row.snapshot.changePct ?? null,
   })));
 
   /* Program cümlesi o günün tarihiyle: New York karşılığı yaz saatiyle
@@ -178,42 +184,54 @@ export default async function TechnicalPage() {
   return (
     <MotionExperience className={directory.page}>
       <ScrollProgress />
+      {/* KAPAK BANT, PANO ALTINDA (21 Aralık 2026; sahibinin sözü, 1440
+          ekran görüntüsüyle: "ustte teknik analiz ve saginda aciklamasi
+          olsun planlarin durumu altinda olsun ... cok daha gorsel ele
+          alalim bu hali cok zayif"). Kapak iki yarıydı: solda büyük başlık,
+          çizim, açıklama ve yayın satırı (altı ~330 piksel boş), sağda
+          yalnız logo + sembol + hap taşıyan iki sütunlu liste. Şimdi
+          Temalar/Bilançolar'ın kompakt bandı (`compact`): çizim, başlık,
+          sağında açıklama ve Paylaş tek satırda; bandın alt satırında tam
+          genişlikte Planların Durumu panosu (`footer`) — her hissenin
+          fiyatı, günlük değişimi, görüşü, plan şeridi ve durumu. Yayın
+          künyesi panonun başlık satırının sağına indi.
+          Önceki kayıt (KAPAK SADELEŞTİ, 19 Aralık 2026, Mobil Tur 3;
+          sahibinin sözü: "şirketler gözükmüyor… çok daha iyi karşılama
+          ekranları"): iki açılır satır ve görüş dağılımı kalkmış, yayın
+          künyesi tek satıra inmiş, grupların yerini her hisseyi durum
+          etiketiyle sayan liste almıştı; o liste bu panoya büyüdü. Eski
+          kayıtlar (8 Kasım yayın şeridi, 10 Kasım–2 Aralık pano künyesi)
+          git geçmişinde; programın üç saati dipnotta (`.footSchedule`). */}
       <DirectoryHeader
         section="/teknik-analiz"
-        shareInTitle
+        compact
         share={<PageShare compactOnMobile align="right" path="/teknik-analiz" title={t.technical.title} locale={locale} t={t} />}
         title={t.technical.title}
         /* AÇILIŞ TEK CÜMLEYLE NE OLDUĞUNU SÖYLER (19 Aralık 2026, Mobil Tur 3;
            sahibinin sözü: "ilk açılırken ne yaptığı anlaşılmıyor"). Açıklama
            yalnız yayın yokken basılıyordu; artık her zaman. */
         description={t.planStatus.purpose}
-        visual={latest && statusItems.length > 0 ? <PlanStatusList items={statusItems} t={t} /> : undefined}
-      >
-        {/* KAPAK SADELEŞTİ (19 Aralık 2026, Mobil Tur 3; sahibinin sözü:
-            "şirketler gözükmüyor… çok daha iyi karşılama ekranları"). Burada
-            iki açılır satır ("Son Yayın" → yayın şeridi, "Alım Bölgesine
-            Uzaklık" → dört gruplu logo kümesi) ve görsel sütununda görüş
-            dağılımı (AL/TUT/SAT/Bekliyor sayıları) vardı: 390'da ilk şirket
-            y≈550'de, kartın içinde başlıyordu. Yayın künyesi tek satıra
-            indi (tarih, saat, sıradaki yayın); grupların yerini her hisseyi
-            durum etiketiyle sayan liste aldı (görsel sütunu); dağılım
-            sayıları süzgeç haplarında zaten yazılı. Eski kayıtlar
-            (8 Kasım yayın şeridi, 10 Kasım–2 Aralık pano künyesi) git
-            geçmişinde; programın üç saati dipnotta (`.footSchedule`). */}
-        {notice && <p className="text-small text-muted">{notice}</p>}
-        {latest && (
-          <p className={styles.editionLine}>
-            <span className="numeral">
-              {t.planStatus.edition
-                .replace("{date}", formatEtDateCompact(latest.sessionDate, locale))
-                .replace("{time}", editionTime(latest.sessionDate, latest.slot, locale))}
-            </span>
-            {next && (
-              <span className="numeral">{t.planStatus.next.replace("{time}", editionClock(next.at, locale))}</span>
-            )}
-          </p>
-        )}
-      </DirectoryHeader>
+        footer={latest && statusItems.length > 0 ? (
+          <PlanStatusList
+            items={statusItems}
+            locale={locale}
+            t={t}
+            notice={notice ? <p className="text-small text-muted">{notice}</p> : undefined}
+            aside={
+              <p className={styles.editionLine}>
+                <span className="numeral">
+                  {t.planStatus.edition
+                    .replace("{date}", formatEtDateCompact(latest.sessionDate, locale))
+                    .replace("{time}", editionTime(latest.sessionDate, latest.slot, locale))}
+                </span>
+                {next && (
+                  <span className="numeral">{t.planStatus.next.replace("{time}", editionClock(next.at, locale))}</span>
+                )}
+              </p>
+            }
+          />
+        ) : notice ? <p className="text-small text-muted">{notice}</p> : undefined}
+      />
 
       {board.length === 0 || !latest ? (
         <Panel>

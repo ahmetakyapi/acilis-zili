@@ -30,3 +30,55 @@
 .metaItem > dt { color:var(--text-muted); font-size:13px; font-weight:600; white-space:nowrap; }
 .metaItem > dd { min-width:0; margin:0; color:var(--text-strong); font-size:14px; font-weight:600; line-height:1.35; overflow-wrap:anywhere; }
 .metaItem > dd a { min-height:0; }
+
+/* ŞİRKET KÜNYESİ PROFİLDE (21 Aralık 2026; gerekçe StockSummary.tsx →
+   `CompanyFacts`). Eski tam genişlik paneli kalktı; künye profil kartının
+   boş alt yarısında bir karo mozaiği: üstte bilgi karoları (endeks çipleri,
+   alt sektör, sonraki bilanço), altta tam genişlikte "aynı alt sektör"
+   şeridi (sayı solda, logolar sağda). Karo zemini tonla (`--surface-sunken`),
+   kenarlık ve gölge yok; iki temada token. Sütun sayısı kartın kendi
+   genişliğinden (`auto-fit`, 150 taban): 1440'ta profil kartında üç karo
+   yan yana, telefonda iki (tek kalan son karo satırı kaplar). Canlıda
+   ölçülmedi — ana oturum 1440/390 ekran görüntüsüyle bakacak. */
+.facts { display:flex; min-width:0; flex-direction:column; gap:8px; margin-top:14px; }
+.factTiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr)); gap:8px; margin:0; }
+.factTile, .peerBand { min-width:0; border-radius:14px; background:var(--surface-sunken); }
+.factTile { display:flex; flex-direction:column; gap:4px; padding:10px 12px 11px; }
+.factTile > dt { display:flex; min-width:0; align-items:center; gap:7px; color:var(--text-muted); font-size:12.5px; font-weight:600; line-height:1.2; }
+.factIcon { display:grid; flex:none; width:24px; height:24px; place-items:center; border-radius:8px; background:var(--primary-wash); color:var(--primary-ink); }
+.factValue { min-width:0; margin:0; color:var(--text-strong); font-size:15px; font-weight:600; line-height:1.3; letter-spacing:-.01em; overflow-wrap:anywhere; text-wrap:balance; }
+.factMeta { margin:0; color:var(--text-muted); font-size:12.5px; font-weight:500; line-height:1.3; }
+.factLink { color:inherit; text-decoration:underline; text-decoration-color:var(--primary-faint); text-decoration-thickness:1.5px; text-underline-offset:4px; transition:color .18s var(--ease-brand); }
+.factLink:hover { color:var(--primary-ink); }
+.indexChips { display:flex; flex-wrap:wrap; gap:4px; }
+.indexChip { display:inline-flex; align-items:center; padding:1px 8px; border:1px solid var(--line); border-radius:999px; background:var(--surface-solid); font-size:13px; font-weight:600; white-space:nowrap; }
+
+/* Aynı alt sektör: sayı ve logolar tek satır; sığmazsa logolar alta sarar. */
+.peerBand { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 14px; padding:10px 12px; }
+.peerHead { display:flex; min-width:0; align-items:center; gap:9px; margin:0; }
+.peerText { display:flex; min-width:0; flex-direction:column; gap:1px; }
+.peerLabel { color:var(--text-muted); font-size:12.5px; font-weight:600; line-height:1.2; }
+.peerCount { color:var(--text-strong); font-size:15px; font-weight:600; line-height:1.25; white-space:nowrap; }
+.peerLogos { display:flex; flex-wrap:wrap; gap:6px; }
+/* Hover'da kaldırma yok (.claude/rules/hareket.md): ince halka, basışta çökme. */
+.peerLogos > a { border-radius:10px; box-shadow:0 0 0 2px transparent; transition:box-shadow .18s var(--ease-brand), scale .18s var(--ease-brand); }
+@media(hover:hover) and (pointer:fine) { .peerLogos > a:hover { box-shadow:0 0 0 2px var(--primary-faint); } }
+.peerLogos > a:active { scale:.97; }
+
+/* TEKNİK KARTLI SEMBOL: sağ kolonda profilin altında teknik kart da var ve
+   kolon grafikten uzamasın — karolar sıkı, logolar altıda kesilir. */
+.facts[data-compact] { gap:6px; margin-top:12px; }
+.facts[data-compact] .factTile { padding:8px 10px 9px; }
+.facts[data-compact] .peerBand { padding:8px 10px; }
+.facts[data-compact] .peerLogos > a:nth-child(n + 7) { display:none; }
+
+/* TELEFON: iki sütun karo, tek kalan son karo satırı kaplar; logolar sarar.
+   Yatay adım 46 (14 Kasım 2026 kararı, `.tap-44` alanları bitişmesin). */
+@media(max-width:639px) {
+  .factTiles { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .factTile:last-child:nth-child(odd) { grid-column:1 / -1; }
+  .peerLogos { column-gap:14px; row-gap:8px; }
+}
+@media(max-width:359px) {
+  .factTiles { grid-template-columns:minmax(0,1fr); }
+}

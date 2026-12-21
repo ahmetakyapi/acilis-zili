@@ -19,82 +19,114 @@
    öğeden düşüyor ve 44 piksellik karo 27'ye iniyordu. Aralık üst ızgarada,
    satırın yan dolgusu da ilk izin genişliğine katılı (`--pad`); son iz
    `max-content` olduğu için dolguyu kendiliğinden kapsıyor. */
-/* `--week-pad` (14 Kasım): ana sayfada Haftaya Bakış kutusuz bölüm, satır
-   sayfa zemininde ve yan dolgusuz (`--week-pad:0`, TodayExperience.module.css
-   → `.open`); değişken verilmezse panel dolgusu (16 / 20). */
-/* Birincil satır artık tüm gün. Karo 44 px sabit kalır. Ekonomik
-   açıklamalar, logo satırıyla aynı metin hattında tek sütunu paylaşır. */
+/* PANELE OTURDU (21 Aralık 2026, sahibinin sözü: "Butasi da hava
+   duruyormus gibi duruyor ayrica bilanco butonlari anlasilir degil ve
+   tasarimdan uzak olmus"). 14 Kasım'dan beri Haftaya Bakış kutusuz bölümdü
+   (`--week-pad:0`, satırlar sayfa zemininde); liste altı şirkete ve yedek
+   satıra büyüyünce kutusuzluk "zeminde yüzen ızgara"ya döndü. Artık `Panel`
+   + `PanelHeader` (page.tsx); satır dolgusu panelin metin hattı
+   (`--panel-inset` − kenar 1), başlıkla aynı x. `--week-pad` verilirse
+   (eski kutusuz kullanım) o kazanır.
+   GÜN SATIRI: solda gün karosu, sağda gündem — önce ekonomik olaylar (saat
+   / ad / önem), altta günün bilançoları çukur bir TEPSİDE. Tepsi bilançoyu
+   olaydan tonla ayırıyor (derinlik tonla, gölge yok) ve bütün tepsi tek
+   bağlantı; sağındaki "Tümünü Gör [6] →" butonu eylemi ve günün toplamını
+   açıkça söylüyor. Şirket çipi tek satır: güçlü sembol + kırpılan ad
+   (gerekçe Schedule.tsx → Company). Satır boyu artık ad uzunluğuna bağlı
+   değil: çip 26 piksel, tepsi 42, iki satırlı ad yok. */
 .list {
-  --pad: var(--week-pad, 16px);
-  list-style:none; margin:0; padding:0;
+  --pad: var(--week-pad, calc(var(--panel-inset) - 1px));
+  list-style:none; margin:0; padding:0 0 4px;
   container: schedule / inline-size;
 }
-@media (min-width: 640px) { .list { --pad:var(--week-pad, 20px); } }
 .row {
-  display:grid; grid-template-columns:44px minmax(0,1fr); align-items:start;
-  gap:12px; border-top:1px solid var(--line); padding:9px var(--pad);
+  display:grid; grid-template-columns:48px minmax(0,1fr); align-items:start;
+  gap:14px; border-top:1px solid var(--line); padding:12px var(--pad);
 }
-.agenda { min-width:0; display:grid; align-content:center; }
-.event, .reports {
-  display:grid; min-height:44px; gap:8px; align-items:center;
-  padding-block:3px; border-radius:var(--radius-sm);
+.agenda { min-width:0; display:grid; gap:6px; align-content:center; min-height:50px; }
+.event {
+  display:grid; grid-template-columns:66px minmax(0,1fr) auto; min-height:36px;
+  gap:8px; align-items:center; padding-block:2px; border-radius:var(--radius-sm);
 }
-.event { grid-template-columns:66px minmax(0,1fr) auto; }
-/* Bilanço sayısı günün tamamına, ad ve sembol hemen yanındaki logoya
-   aittir. Gün değişirken hem logoların hem toplamların hizası sabit. */
-.reports { grid-template-columns:minmax(0,1fr) auto auto; gap:10px; color:var(--text-body); }
-.count { justify-self:end; text-align:right; font-size:var(--text-base); font-weight:600; line-height:1.3; }
-.reports > svg { color:var(--primary-ink); }
-.companies { min-width:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
-.company { min-width:0; display:flex; align-items:center; gap:9px; }
+/* Bilanço tepsisi: şirketler solda, eylem butonu sağda; yedek satır
+   şirketlerin altında aynı sütunda. */
+.reports {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center;
+  gap:8px 14px; padding:8px 8px 8px 10px; border-radius:var(--radius-md);
+  background:var(--surface-sunken); color:var(--text-body);
+  transition:background-color 180ms var(--ease-brand);
+}
+.companies { min-width:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px 14px; }
+.company { min-width:0; display:flex; align-items:center; gap:8px; }
+/* Logosuz şirketin sakin yuvası: çukur tepside açık zemin, ince kenar,
+   soluk ikon (kenarlık yalnız yer tutucularda — arayuz.md). */
+.blank {
+  flex:none; display:grid; place-items:center; width:26px; height:26px;
+  border:1px solid var(--line); border-radius:var(--radius-sm);
+  background:var(--surface-solid); color:var(--text-muted);
+}
+.identity { min-width:0; display:flex; align-items:baseline; gap:6px; line-height:1.3; }
+.identity b {
+  flex:none; color:var(--text-strong); font-size:var(--text-base);
+  font-weight:700; letter-spacing:-.01em;
+}
+.identity > span {
+  min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  color:var(--text-muted); font-size:var(--text-small); font-weight:400;
+}
+/* Eylem butonu: tepsinin üstünde açık zeminli hap, etkileşim mavisi
+   (renk anlamı: mavi = eylem); sayı kabarcıkta. */
+.more {
+  display:inline-flex; align-items:center; gap:6px; min-height:32px;
+  padding:0 10px 0 12px; border:1px solid var(--line); border-radius:999px;
+  background:var(--surface-solid); color:var(--primary-ink);
+  font-size:var(--text-small); font-weight:600; line-height:1; white-space:nowrap;
+  transition:border-color 180ms var(--ease-brand);
+}
+.moreCount {
+  display:inline-grid; place-items:center; min-width:22px; height:20px; padding:0 6px;
+  border-radius:999px; background:var(--primary-wash); color:var(--primary-ink);
+  font-size:var(--text-tiny); font-weight:600;
+}
 /* Yedek şirket satırı (21 Aralık 2026): ilk satırın altında, aynı üç
-   sütunda; sayı ve ok ilk satırda kalır. Sınıfın `display:grid`i UA'nın
+   sütunda; buton ilk satırda kalır. Sınıfın `display:grid`i UA'nın
    `[hidden]`ını ezer, o yüzden gizlilik burada açıkça yazılı. Dar kapta
    (< 660) yedek hiç açılmaz: orada sütun ve doldurma yok. */
-.companiesMore { grid-column:1; grid-row:2; padding-top:6px; }
+.companiesMore { grid-column:1; grid-row:2; }
 .companiesMore[hidden] { display:none; }
-@container schedule (max-width:659px) { .companiesMore { display:none; } }
-.identity { min-width:0; display:grid; line-height:1.25; gap:2px; }
-/* İkinci satırı yalnız uzun şirket adı gerektirdiğinde aç. Sembol
-   kendi satırında kalır, dar ekranda toplamı dışarı itmez. */
-.identity b {
-  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2;
-  overflow:hidden; overflow-wrap:anywhere; text-wrap:pretty;
-  color:var(--text-strong); font-size:var(--text-base); line-height:1.2; font-weight:600;
-}
-.identity > span { color:var(--text-muted); font-size:var(--text-small); font-weight:500; overflow-wrap:anywhere; }
-@container schedule (min-width:660px) {
-  .reports { grid-template-columns:minmax(0,1fr) 102px auto; }
-}
 @container schedule (max-width:659px) {
+  .companiesMore { display:none; }
   .companies { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .company:nth-child(n+3) { display:none; }
 }
+/* Telefon (390'da kap ~356, gündem ~276): buton şirketlerin altına iner
+   ve sağa yaslanır; iki şirket yan yana, sembol üstte ad altta (ada ~95
+   piksel kalıyor, tek satırda sembolün yanında 40'a düşüyordu). */
 @container schedule (max-width:489px) {
-  .companies { grid-template-columns:minmax(0,1fr); }
-  .company:nth-child(n+2) { display:none; }
-  .count { font-size:var(--text-small); }
+  .row { grid-template-columns:44px minmax(0,1fr); gap:12px; }
+  .reports { grid-template-columns:minmax(0,1fr); padding:8px; }
+  .more { justify-self:end; min-height:30px; }
+  .identity { display:grid; gap:0; }
 }
-.missing { padding:5px var(--week-pad,16px); color:var(--text-muted); font-size:var(--text-small); }
+.missing { padding:8px calc(var(--panel-inset) - 1px) 12px; color:var(--text-muted); font-size:var(--text-small); }
 .event:focus-visible, .reports:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }
 @media (hover:hover) {
-  .reports:hover .count, .event:hover .title { color:var(--primary-ink); text-decoration:underline; text-underline-offset:3px; }
+  .event:hover .title { color:var(--primary-ink); text-decoration:underline; text-underline-offset:3px; }
+  .reports:hover { background:var(--premium-surface); }
+  .reports:hover .more { border-color:var(--primary-faint); }
 }
 @media (prefers-reduced-motion:no-preference) {
-  .reports > svg { transition:transform var(--mark) var(--ease-brand); }
-  .reports:hover > svg { transform:translateX(3px); }
+  .more > svg { transition:transform var(--mark) var(--ease-brand); }
+  .reports:hover .more > svg { transform:translateX(3px); }
 }
 @container schedule (max-width:335px) {
-  .row { gap:9px; }
-  .reports { gap:7px; }
+  .row { grid-template-columns:40px minmax(0,1fr); gap:9px; }
+  .companies { gap:8px; }
   .company { gap:6px; }
-  .company > :first-child { width:28px; height:28px; }
-  .identity b { font-size:var(--text-small); }
-}
-@container schedule (max-width:295px) {
-  .count { width:min-content; }
 }
 @container schedule (max-width:280px) {
+  .companies { grid-template-columns:minmax(0,1fr); }
+  .company:nth-child(n+2) { display:none; }
   .event { grid-template-columns:minmax(0,1fr) auto; gap:2px 7px; }
   .event .title { grid-row:2; grid-column:1/-1; }
   .event .noTime { white-space:nowrap; }
@@ -103,7 +135,7 @@
 /* ---- Gün karosu ---- */
 .tile {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
-  width: 44px; height: 46px; border-radius: var(--radius-md);
+  width: 100%; height: 50px; border-radius: var(--radius-md);
   background: var(--surface-sunken); color: var(--text-body);
 }
 .tileWeekday { font-size: var(--text-tiny); font-weight:600; line-height: 1.1; color: var(--text-muted); white-space: nowrap; }

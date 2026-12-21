@@ -74,6 +74,25 @@ export const planStatusTr = {
   },
   /* Alım Yok kartında planın kendi gerekçesi görünür durur. */
   whyNoBuy: "Neden Alım Yok",
+  /* 21 Aralık 2026: gerekçe her kartta görünür (alım planı olan kartta da). */
+  reason: "Planın Gerekçesi",
+  /* Uzaklık karolarının etiketleri (`planDistances`); değer altında "%4,4". */
+  distance: {
+    toTarget: "Hedefe",
+    toStop: "Stopa",
+    toZone: "Bölgeye",
+    belowStop: "Stopun Altında",
+    pastTarget: "Hedefin Üstünde",
+    toNextTarget: "Sıradaki Hedefe",
+    toSupport: "Desteğe",
+    belowSupport: "Desteğin Altında",
+    toResistance: "Dirence",
+    aboveResistance: "Direncin Üstünde",
+    toSellLevel: "Tepki Seviyesine",
+    aboveSellLevel: "Tepkinin Üstünde",
+  },
+  /* Açılış panosu: sütun künyeleri ve görüş sayımı. */
+  boardCount: "{n} Hisse",
 };
 
 export const planStatusEn: typeof planStatusTr = {
@@ -137,4 +156,20 @@ export const planStatusEn: typeof planStatusTr = {
     target: "Target",
   },
   whyNoBuy: "Why No Entry",
+  reason: "Why This Plan",
+  distance: {
+    toTarget: "To Target",
+    toStop: "To Stop",
+    toZone: "To Zone",
+    belowStop: "Below Stop",
+    pastTarget: "Past Target",
+    toNextTarget: "To Next Target",
+    toSupport: "To Support",
+    belowSupport: "Below Support",
+    toResistance: "To Resistance",
+    aboveResistance: "Above Resistance",
+    toSellLevel: "To Rebound Level",
+    aboveSellLevel: "Above Rebound",
+  },
+  boardCount: "{n} Stocks",
 };

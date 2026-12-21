@@ -4,7 +4,7 @@ import { releaseHref } from "../components/calendar/lookahead";
 import { reportWindow } from "../components/earnings/company/report-window";
 import { activeSession, holidayReturn, sessionRows, transitionClocks } from "../components/calendar/session-band";
 import { laneOf } from "../lib/earnings-week";
-import { openingDay, selectedTile, windowPreview } from "../components/earnings/horizon/selection";
+import { dayLeaders, openingDay, selectedTile, windowPreview } from "../components/earnings/horizon/selection";
 import { etDateTimeToUtc, getMarketStatus, marketPhase } from "../lib/market-hours";
 import { MARKET_HOLIDAYS } from "../db/seed/holidays";
 
@@ -132,4 +132,17 @@ test("haftalık önizleme seans içini ayırır, görünen sembolleri yeniden sa
   assert.deepEqual(windowPreview(rows, "amc", [rows[0]]), { count: 4, names: ["D", "C"], more: 1 });
   assert.deepEqual(windowPreview(rows, "dmh", []), { count: 1, names: ["E"], more: 0 });
   assert.deepEqual(windowPreview(rows, "other", []), { count: 1, names: ["F"], more: 0 });
+});
+
+test("gün sütunu önce logolu şirketlerle, yetmezse logosuz en büyükle dolar", () => {
+  const row = (symbol: string, marketCap: number | null) => ({ symbol, marketCap });
+  const logos = new Set(["L1", "L2", "L3"]);
+  const hasLogo = (item: { symbol: string }) => logos.has(item.symbol);
+  // Haftalık seçimde logolu iki şirket varsa ikisi, büyükten küçüğe.
+  assert.deepEqual(dayLeaders([row("L2", 5), row("L1", 9), row("X", 99)], [], hasLogo).map((r) => r.symbol), ["L1", "L2"]);
+  // Logolu yoksa günün tüm takviminden logolu en büyük, kalan yuva logosuzla.
+  assert.deepEqual(dayLeaders([row("X", 3)], [row("X", 3), row("L3", 1), row("Y", 7)], hasLogo).map((r) => r.symbol), ["Y", "L3"]);
+  // Hiç logo yoksa logosuzların en büyükleri; değeri bilinmeyen sona.
+  assert.deepEqual(dayLeaders([], [row("A", null), row("B", 2), row("C", 4)], hasLogo).map((r) => r.symbol), ["C", "B"]);
+  assert.deepEqual(dayLeaders([], [], hasLogo), []);
 });
