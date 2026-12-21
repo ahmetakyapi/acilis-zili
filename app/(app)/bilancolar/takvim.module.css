@@ -1,5 +1,5 @@
-/* Bilançolar · Takvim kapağı, yalnız telefonda (25 Ekim, mobil turu —
-   gerekçe ve ölçüm `page.tsx` → "MOBİL TURU"). Kompakt bandın kendisi
+/* Bilançolar · Takvim kapağı, yalnız telefonda (25 Ekim, mobil turu;
+   ölçüm günlüğü 21 Aralık 2026'da page.tsx'ten çıktı, git geçmişinde). Kompakt bandın kendisi
    `DirectoryExperience.module.css`te; burada yalnız bu sekmenin kapağı
    sıkılaşıyor, öteki dizinler değişmiyor. Özgüllük bandın
    `.hero.hero.hero.hero[data-compact]` kuralını aşmak için. */
@@ -16,52 +16,29 @@
   .head [data-header-control] a { padding-inline: 12px; }
 }
 
-/* LİSTE SONU SATIRI telefonda kutulu panellerin metin hattında (29 Kasım,
-   Tur 9; sahibinin sözü: "Hepsi aynı padding'le olmalı"): kutusuz bölümün
-   yatay iç payı `--panel-inset` (17). Saç teli tam genişlikte kalır. */
-@media (max-width: 639.98px) { .listEnd { padding-inline: var(--panel-inset, 17px); } }
-
-/* KAPAKTA YALNIZ SEKMELER (19 Aralık 2026, mobil tur; gerekçe page.tsx →
-   "ARALIK ANAHTARI TELEFONDA LİSTENİN BAŞINDA"). Anahtar telefonda
-   listenin başındaki satıra iner; kapak bir kontrol satırı kısalır. */
-.listHead { display: none; }
-@media (max-width: 639.98px) {
-  .head [data-header-control] { display: none; }
-  .listHead {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding-inline: var(--panel-inset, 17px);
-    font-size: var(--text-base);
-    font-weight: 500;
-    color: var(--text-body);
-  }
-}
+/* ANAHTAR TELEFONDA DA KAPAKTA (21 Aralık 2026, bilanço brifi: "kapaktaki
+   Hafta/Ay anahtarı ana denetim"). 19 Aralık'ta telefonda kapaktan
+   gizlenip listenin başındaki `.listHead` satırına inmişti; liste sonunda
+   bir kopyası daha vardı. Üç denetim tek oldu: kapak düzeni
+   `DirectoryExperience.module.css` → telefonda anahtar kendi satırında
+   ("control" alanı). */
 
 /* TELEFONDA AJANDA, GENİŞ EKRANDA UFUK + LİSTE (19 Aralık 2026, mobil tur
-   3; gerekçe page.tsx → "TELEFONDA HAFTALIK AJANDA" ve
-   `components/earnings/agenda/WeekAgenda.tsx`). Sarmalayıcı geniş ekranda
+   3; yalnız Hafta görünümünde: gerekçe page.tsx → "GÖRÜNÜME GÖRE TEK ANA
+   GÖRSEL" ve `components/earnings/agenda/WeekAgenda.tsx`). Sarmalayıcı geniş ekranda
    `display: contents`: sayfanın bölüm aralığı ve paneller eskisi gibi. */
 .wide, .list { display: contents; }
 @media (max-width: 767.98px) {
   .wide { display: none; }
   .list[data-range="hafta"] { display: none; }
-  .listHead[data-range="hafta"] { display: none; }
 }
 @media (min-width: 768px) { .phone.phone { display: none; } }
 
 /* KAPAK DAHA KISA (aynı tur; sahibinin sözü: "sayfa başlığı daha az yer
    kaplasın, içerik ilk ekranda başlasın"). Telefonda minyatür 60 → 40,
-   başlık 28 → 22, üst pay 12 → 8; sekmeler aynı. Ölçüm page.tsx →
-   "TELEFONDA HAFTALIK AJANDA". */
+   başlık 28 → 22, üst pay 12 → 8; sekmeler aynı. */
 @media (max-width: 639.98px) {
   .head.head.head.head.head[data-compact] { padding-top: 8px; }
   .head [data-compact-lead] > div > span:first-child { --section-art-width: 40px; }
   .head.head.head [data-compact-lead] h1 { font-size: 22px; }
-}
-@media (max-width: 639.98px) {
-  /* Anahtar telefonda kapakta gizli (yukarıda); onun boş ızgara satırı ve
-     10 piksellik aralığı da kalksın. */
-  .head.head [data-compact-lead] > div { grid-template-areas: "art title actions"; row-gap: 0; }
 }
