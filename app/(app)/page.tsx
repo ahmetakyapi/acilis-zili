@@ -787,20 +787,22 @@ export default async function TodayPage() {
              Bakış"ta. Telefonda 173 piksel (390), rayda 121–241 piksel
              kısalıyor. */}
         {/* KUTUSUZ (14 Kasım, görsel tur): üç satırlık kısa liste, kutu
-            içeriğinden ağırdı. Üstte hairline, panel başlığı ölçüsünde
-            başlık, satırlar sayfa zemininde (gerekçe
-            TodayExperience.module.css → "ÜÇ KAT"). */}
-        <section data-home-section="week" className={styles.open}>
+            içeriğinden ağırdı (gerekçe TodayExperience.module.css → "ÜÇ KAT").
+            21 ARALIK 2026: YENİDEN PANEL (sahibinin sözü: "Butasi da hava
+            duruyormus gibi duruyor"). Liste gün başına altı şirkete ve
+            yedek satıra büyüdü; kutusuz hâli zeminde yüzen bir ızgaraydı.
+            Artık bir veri aracı (gün + bilanço tepsisi + önem), "ÜÇ KAT"ın
+            2. katında; gerekçe WeekAhead.module.css → "PANELE OTURDU". */}
+        <Panel data-home-section="week">
           <PanelHeader
             title={t.today.weekAhead}
             tone="title"
-            className="!px-0"
             action={<PanelLink href="/takvim">{t.nav.calendar}</PanelLink>}
           />
           <Suspense fallback={<ListSkeleton rows={3} />}>
             <WeekAhead locale={locale} t={t} />
           </Suspense>
-        </section>
+        </Panel>
       </div>
 
       {/* ================= Sağ kolon, alt parça: ARKA PLAN =================

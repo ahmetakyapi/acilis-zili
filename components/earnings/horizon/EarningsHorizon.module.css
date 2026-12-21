@@ -149,47 +149,52 @@
   border-radius: var(--radius-lg);
   transition: background-color .18s var(--ease-brand);
 }
-.tileText { flex: 1; display: grid; grid-template-columns: minmax(0,1fr); gap: 2px; min-width: 0; }
-.tileSymbol { display: flex; align-items: center; gap: 6px; font-size: var(--text-read); font-weight: 700; line-height: 1.2; }
+/* SATIR KALIBI (21 Aralık 2026): sembol · seans ikonu · karne (sağda) /
+   ad / piyasa değeri şeridi + değer. Logolu ve harf karolu şirket aynı. */
+.tileText { flex: 1; display: grid; grid-template-columns: minmax(0,1fr); gap: 3px; min-width: 0; }
+.tileSymbol { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: var(--text-read); font-weight: 700; line-height: 1.2; }
+.tileTicker { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tileSymbol .squares { width: 44px; flex-shrink: 0; margin-left: auto; }
 .tileName { font-size: var(--text-small); line-height: 1.3; color: var(--text-body); }
-.tileName, .tileCap { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.timing { display: inline-flex; }
-.tileCap { font-weight: 600; color: var(--text-body); font-size: var(--text-small); }
-.tileFoot { display: flex; align-items: center; gap: 8px; margin-top: 2px; min-height: 14px; }
-.tileFoot .squares { width: 54px; flex-shrink: 0; }
+.tileName { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.timing { display: inline-flex; flex-shrink: 0; }
+.tileFoot { display: flex; align-items: center; gap: 8px; min-width: 0; margin-top: 2px; }
+/* Ölçek şeridi: kulvar 5, çubuk 8 (ortak `value-lane` / `value-bar`);
+   büyüklük tonu, yön değil. */
+.capLane { flex: 1; min-width: 24px; }
+.tileCap { flex-shrink: 0; font-size: var(--text-small); font-weight: 600; color: var(--text-strong); white-space: nowrap; }
 .tile[aria-pressed="true"] { background: var(--primary-tint); box-shadow: inset 0 0 0 1px var(--primary); }
 .tile[aria-pressed="true"] .tileSymbol { color: var(--primary-ink); }
-.dayList, .ticker {
+.tile[aria-pressed="true"] .capLane { --bar-tone: var(--primary); }
+.dayList {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  min-height: 44px;
+  min-height: 40px;
   padding-inline: 12px;
   font-size: var(--text-base);
   font-weight: 600;
   color: var(--primary-ink);
 }
 .dayList { margin-top: auto; }
-.ticker { color: var(--text-body); overflow-wrap: anywhere; }
-@container day (max-width: 239px) {
+@container day (max-width: 219px) {
   .tile { gap: 8px; padding: 8px; }
-  .tile .logo { width: 36px; height: 36px; }
-  .tileCap { display: none; }
+  .tile .logo { width: 32px; height: 32px; }
+  .tileSymbol .squares { width: 36px; }
+  .timing { display: none; }
 }
 @container day (max-width: 159px) {
   .tile { padding-inline: 6px; min-height: 62px; }
-  .tileName, .moreUnit { display: none; }
-  .tileFoot { min-height: 8px; }
+  .tileName, .capLane, .moreUnit { display: none; }
 }
 @container day (max-width: 127px) {
   .tile { flex-direction: column; text-align: center; padding: 8px 2px; gap: 5px; }
-  .tile .logo { width: 32px; height: 32px; }
-  .tileText { width: 100%; }
-  .tileSymbol, .tileFoot, .dayList, .ticker { justify-content: center; }
-  .tileSymbol { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--text-small); }
-  .tileFoot .squares { width: min(46px, 100%); }
-  .timing, .listLabel { display: none; }
-  .dayList, .ticker { padding-inline: 0; gap: 1px; font-size: var(--text-small); }
+  .tileText { width: 100%; justify-items: center; }
+  .tileSymbol { flex-direction: column; gap: 4px; font-size: var(--text-small); }
+  .tileSymbol .squares { margin-left: 0; }
+  .tileFoot, .dayList { justify-content: center; }
+  .listLabel { display: none; }
+  .dayList { padding-inline: 0; gap: 1px; font-size: var(--text-small); }
 }
 .grid :is(button, a):focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 @media (hover: hover) {
@@ -938,12 +943,11 @@ a.weekStep:focus-visible { outline: 2px solid var(--primary); outline-offset: 2p
   /* Satır: logo 40 · sembol + tam ad (iki satıra sarar) · sağda karne ve değer. */
   .dayTiles .tile { min-height: 64px; padding: 10px 12px; gap: 12px; }
   .dayTiles .tile .logo { width: 40px; height: 40px; }
-  .dayTiles .tileText { grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 2px; align-items: center; }
-  .dayTiles .tileSymbol { grid-column: 1; font-size: var(--text-read); font-weight: 600; }
-  .dayTiles .tileName { grid-column: 1; overflow: visible; white-space: normal; text-overflow: clip; font-size: var(--text-small); color: var(--text-body); }
-  .dayTiles .tileFoot { grid-column: 2; grid-row: 1 / span 2; flex-direction: column; align-items: flex-end; gap: 6px; margin: 0; }
-  .dayTiles .tileCap { display: block; overflow: visible; font-weight: 500; }
-  .dayTiles .timing { display: none; }
+  /* 21 Aralık 2026: telefondaki satır da masaüstüyle aynı kalıp
+     (sembol · karne / ad / ölçek şeridi + değer); ayrı iki sütunlu
+     yerleşim kalktı. Yalnız boy ve sembol ağırlığı burada. */
+  .dayTiles .tileSymbol { font-weight: 600; }
+  .dayTiles .tileSymbol .squares { width: 56px; }
   .dayAll {
     display: flex;
     align-items: center;
@@ -998,3 +1002,46 @@ a.weekStep:focus-visible { outline: 2px solid var(--primary); outline-offset: 2p
   .readoutKarne { padding-inline: 0; }
   .readoutLinks { padding-inline: 0; }
 }
+
+/* ==========================================================================
+   ÜÇ KATMAN (21 Aralık 2026, sahibinin sözü: "gereksiz boşluklar gereksiz
+   detaylar var, alanları daha iyi kullansın ve çok daha görsel olsun").
+   ÖNCE (canlı 21–25 Aralık, 1440, açık; sahibinin ekran görüntüsü): tepe
+   cümlesi + beş eşit sütun (tatil cuma ~330 piksellik boş alan) + gün
+   özeti şeridi ("21 Ara Pazartesi · Kapanış Sonrası 2 · Saati Belirsiz
+   21") + okuma bandı + lejant şeridi; logosuz günde çıplak "EPAC", "MLEC".
+   SONRA: sütunlar (sayı ve şerit tek satırda, altında seans ikonları ve
+   ▲/▼; tatil dar taralı şerit; her gün aynı satır kalıbı) → okuma bandı
+   (zil saati künyede) → tek satır lejant. Gün özeti şeridi yalnız
+   telefonda (orada sütunlar yalnız seçici). Görsel ölçüm bu ortamda
+   yapılamadı (Chrome yok); ana oturum canlıda bakacak.
+   ========================================================================== */
+.pick { gap: 6px; padding: 10px 12px 12px; align-content: start; }
+.pickSummary { justify-content: flex-start; gap: 10px; }
+.pickSummary .dayBar { flex: 1 1 0; width: auto; min-width: 16px; margin-top: 0; }
+.pickCount { font-size: clamp(1.5rem, 2vw, 1.875rem); }
+.pickLanes { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; min-width: 0; font-size: var(--text-small); font-weight: 500; line-height: 1.4; color: var(--text-body); }
+.pickLane { display: inline-flex; align-items: center; gap: 4px; }
+.pickLane .laneIcon { font-size: 14px; }
+.pickResult { display: inline-flex; gap: 8px; margin-left: auto; font-weight: 600; }
+.pickResult [data-dir="beat"] { color: var(--up); }
+.pickResult [data-dir="miss"] { color: var(--down); }
+.pick[aria-pressed="true"] .pickLanes { color: var(--text-strong); }
+/* Tatil: içerik kadar dar sütun, boyu sütunların boyu, taralı zemin. */
+.column[data-closed] .pick {
+  flex: 1;
+  background: repeating-linear-gradient(135deg, var(--line-soft) 0 1px, transparent 1px 7px);
+}
+.column[data-closed] .pickClosed { line-height: 1.3; }
+/* Gün özeti şeridi geniş ekranda yok: bilgisi sütunda. */
+@media (min-width: 768px) {
+  .day { display: none; }
+}
+@media (max-width: 767px) {
+  .pickLanes { display: none; }
+  .pickSummary { flex-direction: column; align-items: stretch; gap: 4px; }
+  .pickSummary .dayBar { width: 100%; }
+  .legendLane { display: none; }
+  .column[data-closed] .pick { flex: 0 0 auto; }
+}
+.legendLane .laneIcon { font-size: 14px; }

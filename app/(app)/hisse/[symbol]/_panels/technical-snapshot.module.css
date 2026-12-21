@@ -1,0 +1,151 @@
+/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
+/* TEKNİK GÖRÜNÜM — karolar ve seviye şeridi (21 Aralık 2026; sahibinin sözü:
+   "çok daha görsel olsun, alanları daha iyi kullansın"). Gerekçe
+   `TechnicalSnapshotPanel.tsx` başında. Panel yüzeyi, gövde payı, başlık,
+   eksik notu, katlama ve damga `depth.module.css`ten (paylaşılan, burada
+   kopyası yok). Çubuklar ortak `value-lane` / `value-bar` / `value-notch`
+   sınıflarıyla; bu modül yalnız YER ve değişken veriyor.
+   ÖLÇÜLMEDİ: bulut oturumunda tarayıcı yok; düzen flex/grid + kap sorgusu
+   ile sabit genişlik tahmini olmadan kuruldu, 390/1440 ekran görüntüsü ana
+   oturumda alınacak. */
+
+/* ---- Karolar ----
+   Kap sorgusu: panel derinlik ızgarasında yarım (≈ 600) ya da tam (≈ 1240)
+   genişlikte, telefonda ≈ 350. Varsayılan 2 × 2; kap ≥ 720'de dört karo tek
+   satırda. Karo sayısı 1–3 ise (seyrek geçmiş) aynı ızgara, boşluk yok:
+   tek karo tam genişlik. */
+.tilesWrap { container-type:inline-size; min-width:0; }
+.tiles {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-rows:auto; grid-auto-rows:auto;
+  gap:10px; margin:0;
+}
+.tiles[data-count="1"] { grid-template-columns:minmax(0,1fr); }
+@container (min-width:720px) {
+  .tiles[data-count="4"] { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .tiles[data-count="3"] { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+
+/* DÖRT SATIR, ALT IZGARA: etiket, çizim, değer + kelime, künye. Bir
+   karonun künyesi iki satıra sarınca komşunun değeri kaymasın (SignalStrip
+   ile aynı karar). Satır arası karonun İÇİNDEKİ aralık. */
+.tile {
+  position:relative; display:grid; grid-row:span 4; grid-template-rows:subgrid; row-gap:6px;
+  min-width:0; padding:13px 14px 12px; border-radius:calc(var(--radius-panel) - 6px);
+  background:var(--surface-sunken); --tile-tone:var(--line-strong);
+}
+/* Durum tepedeki 3 piksellik şeritte (bilanço/teknik/risk kartlarının dili). */
+.tile::before { content:""; position:absolute; top:0; left:14px; width:28px; height:3px; border-radius:0 0 3px 3px; background:var(--tile-tone); }
+.tile[data-tone="up"] { --tile-tone:var(--up); }
+.tile[data-tone="down"] { --tile-tone:var(--down); }
+.tile[data-tone="primary"] { --tile-tone:var(--primary); }
+.tile dt { min-width:0; color:var(--text-muted); font-size:13px; font-weight:500; line-height:1.3; }
+.tile dd { min-width:0; margin:0; }
+
+/* Çizim hücresi dibe yaslı: yay (≈ 44) ile şeritler (≈ 30) farklı boyda ama
+   değerler aynı hatta başlıyor. */
+.tileVisual { display:flex; align-items:flex-end; min-height:30px; }
+
+.tileValue { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 8px; }
+.tileValue strong { color:var(--text-strong); font-size:clamp(20px,2vw,24px); font-weight:600; line-height:1.1; letter-spacing:-.03em; white-space:nowrap; }
+.tileValue > span { color:var(--text-strong); font-size:13px; font-weight:600; line-height:1.3; }
+.tileValue > span[data-tone="up"] { color:var(--up); }
+.tileValue > span[data-tone="down"] { color:var(--down); }
+.tileValue > span[data-tone="primary"] { color:var(--primary-ink); }
+
+.tileDetail { display:flex; flex-direction:column; gap:1px; color:var(--text-muted); font-size:13px; line-height:1.45; text-wrap:pretty; }
+.tileDetail:empty { display:none; }
+
+/* Şerit ölçeği: kulvar dipte, eşik/sıfır etiketi çentiğin üstünde. */
+.meter { position:relative; flex:1; min-width:0; height:30px; margin-inline:4px; }
+.meter > :global(.value-lane) { position:absolute; right:0; bottom:7px; left:0; }
+.meterTick { position:absolute; top:0; color:var(--text-muted); font-size:13px; font-weight:500; line-height:1; white-space:nowrap; translate:-50% 0; }
+
+/* RSI yarım ay ölçer: halka 6 piksel (ölçekten bağımsız), dilim ucu düz. */
+.arc { display:block; width:min(100%,112px); height:auto; overflow:visible; }
+.arcLane, .arcZone, .arcValue { fill:none; stroke-width:6px; vector-effect:non-scaling-stroke; }
+.arcLane { stroke:var(--line-soft); }
+.arcZone[data-zone="oversold"] { stroke:color-mix(in srgb, var(--up) 30%, transparent); }
+.arcZone[data-zone="overbought"] { stroke:color-mix(in srgb, var(--down) 30%, transparent); }
+.arcValue { stroke:var(--text-strong); stroke-dasharray:1; }
+.arcValue[data-tone="up"] { stroke:var(--up); }
+.arcValue[data-tone="down"] { stroke:var(--down); }
+.arcDot { fill:var(--text-strong); stroke:var(--surface-sunken); stroke-width:2.5px; vector-effect:non-scaling-stroke; }
+.arcMark { fill:var(--text-muted); font-size:11px; font-weight:500; }
+
+/* ---- 50/200 kesişmesi: ikonlu tek satır ---- */
+.cross { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin-top:12px; color:var(--text-strong); font-size:13px; font-weight:600; line-height:1.4; }
+.crossIcon { flex:none; width:22px; height:22px; padding:3px; border-radius:7px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.cross[data-kind="golden"] .crossIcon { color:var(--up); background:color-mix(in srgb, var(--up) 14%, transparent); }
+.cross[data-kind="death"] .crossIcon { color:var(--down); background:color-mix(in srgb, var(--down) 14%, transparent); }
+.crossText { min-width:0; }
+.crossWhen { color:var(--text-muted); font-weight:500; }
+
+/* ---- Seviye şeridi ---- */
+.levels { margin-top:14px; padding-top:12px; border-top:1px solid var(--line-soft); }
+.levelsHead { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 12px; }
+.levelsHead h3 { color:var(--text-strong); font-size:14px; font-weight:600; line-height:1.3; }
+.place { color:var(--text-body); font-size:13px; font-weight:500; line-height:1.4; }
+
+.scaleWrap { container-type:inline-size; min-width:0; }
+.scale { position:relative; margin-top:10px; }
+
+/* Fiyat künyesi imin tepesinde; kenara yakınsa o kenara yaslı. */
+.priceRow { position:relative; height:26px; }
+.priceTag {
+  position:absolute; bottom:0; display:inline-flex; align-items:center; gap:6px;
+  translate:-50% 0; white-space:nowrap;
+}
+.priceTag[data-align="start"] { translate:-10px 0; }
+.priceTag[data-align="end"] { translate:calc(-100% + 10px) 0; }
+.priceTag small { color:var(--text-muted); font-size:13px; font-weight:500; }
+.priceTag b { color:var(--text-strong); font-size:15px; font-weight:600; letter-spacing:-.01em; }
+
+/* Kulvar bu şeridin kahramanı: 12 piksel (arayuz.md: satırın kahramanı
+   12–14). Destek ve direnç kuşakları kulvarın içinde soluk yön tonunda. */
+.track { position:relative; height:30px; }
+.track > .lane { position:absolute; top:9px; right:0; left:0; --lane-h:12px; overflow:visible; }
+.zone { position:absolute; top:0; bottom:0; }
+.zone[data-zone="support"] { border-radius:999px 0 0 999px; background:color-mix(in srgb, var(--up) 32%, transparent); }
+.zone[data-zone="resistance"] { border-radius:0 999px 999px 0; background:color-mix(in srgb, var(--down) 32%, transparent); }
+.track > .lane > :global(.value-notch) { --notch-out:5px; }
+/* ± ATR bandı kulvarın arkasında gri gölge: "sıradan bir günün salınımı". */
+.band { position:absolute; top:3px; bottom:3px; border-radius:7px; background:color-mix(in srgb, var(--text-strong) 11%, transparent); }
+/* Fiyat imi: koyu dik çizgi, künyesine kadar uzanır. */
+.priceMark { position:absolute; top:-6px; bottom:0; width:3px; margin-left:-1.5px; border-radius:2px; background:var(--text-strong); box-shadow:0 0 0 2px var(--premium-surface,var(--surface-solid)); }
+
+/* Pivot etiketleri çentiklerin altında; yakın olanlar itilmiş (`spreadLabels`). */
+.labels { position:relative; height:38px; margin-top:2px; }
+.label { position:absolute; top:0; display:flex; flex-direction:column; align-items:center; gap:2px; translate:-50% 0; white-space:nowrap; }
+.label small { font-size:13px; font-weight:500; line-height:1.2; }
+.label[data-side="support"] small { color:var(--up); }
+.label[data-side="resistance"] small { color:var(--down); }
+.label[data-side="pivot"] small { color:var(--text-body); }
+.label b { color:var(--text-strong); font-size:13px; font-weight:600; line-height:1.2; }
+.longName { display:none; }
+.key { margin-top:6px; color:var(--text-muted); font-size:13px; line-height:1.4; }
+@container (min-width:560px) {
+  .longName { display:inline; }
+  .shortName { display:none; }
+  .key { display:none; }
+}
+
+/* ATR satırı: gölgenin anahtarı ve oranı. */
+.atr {
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:4px 10px;
+  margin-top:10px; padding-top:10px; border-top:1px solid var(--line-soft);
+}
+.atrSwatch { width:18px; height:10px; border-radius:4px; background:color-mix(in srgb, var(--text-strong) 11%, transparent); }
+.atrLabel { grid-column:2; color:var(--text-strong); font-size:13px; font-weight:600; line-height:1.35; }
+.atr:not([data-band]) .atrLabel { grid-column:1 / 3; }
+.atrValue { display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:baseline; gap:2px 8px; text-align:right; }
+.atrValue b { color:var(--text-strong); font-size:15px; font-weight:600; }
+.atrValue span { color:var(--text-muted); font-size:13px; }
+.atrHint { grid-column:1 / -1; color:var(--text-muted); font-size:13px; line-height:1.5; }
+
+/* Giriş: fiyat imi çubuklardan sonra oturur, bir kez; hareketi azaltana son kare. */
+.priceMark { animation:ts-mark var(--mark) var(--ease-brand) 300ms both; }
+@keyframes ts-mark { from { opacity:.35; } }
+@media (prefers-reduced-motion: reduce) {
+  .priceMark { animation:none; }
+}

@@ -207,8 +207,6 @@ const tr = {
     reportsCount: "{n} Bilanço",
     reportsCountOne: "{n} Bilanço",
     marketLeaders: "Piyasanın Devleri",
-    prevLeaders: "Önceki Şirketleri Göster",
-    nextLeaders: "Sonraki Şirketleri Göster",
     leadersShort: "Liderler",
     sectorsShort: "Sektörler",
     unavailable: "Sıralama için yeterli piyasa değeri yok.",
@@ -505,6 +503,9 @@ const tr = {
     weekAhead: "Haftaya Bakış",
     weekReport: "1 Bilanço",
     weekReports: "{count} Bilanço",
+    /* Gün satırındaki eylem (21 Aralık 2026): "6 Bilanço →" anlaşılmıyordu;
+       site genelindeki "Tümünü Gör" deyimi + sayı kabarcığı. */
+    weekAll: "Tümünü Gör",
     weekEventsMissing: "Ekonomik takvim alınamadı.",
     weekReportsMissing: "Bilanço takvimi alınamadı.",
     weekAheadEmpty: "Önümüzdeki hafta için planlanmış önemli veri yok.",
@@ -3433,8 +3434,24 @@ const tr = {
     tsSparseList: { ma20: "20 günlük ortalama", rsi: "RSI", macd: "MACD", atr: "ATR", avgVolume: "ortalama hacim" },
     tsCrossGolden: "50 Günlük Ortalama 200 Günlüğün Üstüne Geçti",
     tsCrossDeath: "50 Günlük Ortalama 200 Günlüğün Altına İndi",
+    /* Teknik Görünüm yeniden çizimi (21 Aralık 2026; sahibinin sözü: "çok daha görsel olsun"). Gerekçe TechnicalSnapshotPanel.tsx. */
+    tsGauges: "Gösterge Özeti",
+    tsPrice: "Fiyat",
+    tsPivotShort: { s2: "S2", s1: "S1", p: "P", r1: "R1", r2: "R2" },
+    tsPivotKey: "S Destek · P Denge Noktası · R Direnç",
+    tsPlace: {
+      below: "Fiyat {level} Altında",
+      above: "Fiyat {level} Üstünde",
+      at: "Fiyat {level} Seviyesinde",
+      between: "Fiyat {low} ile {high} Arasında",
+    },
+    tsPlaceOf: { s2: "2. Desteğin", s1: "1. Desteğin", p: "Denge Noktasının", r1: "1. Direncin", r2: "2. Direncin" },
+    tsMaRef: "Ortalama {value}",
+    tsMacdDetail: "MACD {macd} · Sinyal {signal}",
+    tsVolumeDetail: "Son {last} · Ort. {avg}",
+    tsAtrHint: "Şeritteki gri bant fiyatın bir günlük olağan salınımı (± ATR).",
     tsNote:
-      "Göstergeler son tamamlanmış seansın kapanışından hesaplanır ve yorum içermez; aynı hesap Teknik Analiz sayfasındaki hisselerde de kullanılıyor. 50, 100 ve 200 günlük ortalamalar Değerleme bölümündeki panelde.",
+      "Göstergeler son tamamlanmış seansın kapanışından hesaplanır; aynı hesap Teknik Analiz sayfasındaki hisselerde de kullanılıyor. RSI'da 70'in üstü aşırı alım, 30'un altı aşırı satım bölgesi sayılır; bu adlar ölçeğin işaretidir, al ya da sat önerisi değildir. Pivotlar önceki seansın en yüksek, en düşük ve kapanışından hesaplanır: S destek, R direnç adayı, P denge noktası. 50, 100 ve 200 günlük ortalamalar Değerleme bölümündeki panelde.",
 
     sumTitle: "Şirket Özeti",
     sumNextApprox: "{clock} · {window}",
@@ -4313,7 +4330,6 @@ const tr = {
   companyCard: {
     adsUnit: "1 ADS = {n} Yerel Hisse",
     usdPrice: "Fiyat ($)",
-    rangePosition: "Konum",
     previousClose: "Önceki Kapanış",
     sector: "Sektör",
     marketCap: "Piyasa Değeri",
@@ -4326,6 +4342,16 @@ const tr = {
     portfolioShare: "Portföydeki Pay",
     quarterMove: "Bu Çeyrek",
     dayRange: "Gün İçi Aralık",
+    /* Aralığın uçları ve fiyatın bölgesi (21 Aralık 2026) — gerekçe lib/day-range.ts. */
+    rangeLow: "En Düşük",
+    rangeHigh: "En Yüksek",
+    rangeZone: {
+      atHigh: "Günün Zirvesinde",
+      nearHigh: "Günün Zirvesine Yakın",
+      middle: "Günün Ortasında",
+      nearLow: "Günün Dibine Yakın",
+      atLow: "Günün Dibinde",
+    },
   },
   ark: {
     title: "ARK'ın Son İşlemleri",

@@ -1,12 +1,12 @@
 import { DataError, Panel, PanelHeader } from "@/components/ui/primitives";
 import { KarneStrip } from "@/components/earnings/KarneStrip";
-import { openingDay, reportWindow, selectedTile, WINDOWS, windowPreview, type ReportWindow } from "./selection";
+import { dayLeaders, openingDay, reportWindow, selectedTile, WINDOWS, windowPreview, type ReportWindow } from "./selection";
 import { HorizonWeekNav } from "./HorizonWeekNav";
 import { analysisHref } from "@/lib/analysis";
 import type { AnalysisBadge } from "@/lib/data";
 import { earningsHref } from "@/lib/earnings-company";
 import type { KarneMark } from "@/lib/earnings-horizon";
-import { dayResult, horizonLead, horizonWhen, peakCell, peakDay, tileScale, tileTierOf } from "@/lib/earnings-horizon";
+import { dayResult, peakCell, peakDay, tileScale, tileTierOf } from "@/lib/earnings-horizon";
 import { loadHorizonKarne } from "@/lib/earnings-horizon-data";
 import { currentWeekStart, dayLabel, epsSurprise, laneOf, WEEK_MAX_NAMES, weekRangeLabel, type ScheduleRow, type WeekLane } from "@/lib/earnings-week";
 import type { EarningsWeek } from "@/lib/earnings-week-data";
@@ -15,7 +15,7 @@ import { SESSION_BOUNDS } from "@/lib/market-hours";
 import { clockOf, timePair, zoneTag } from "@/lib/session-clock";
 import { etDateParts, formatMoneyCompact, formatPrice } from "@/lib/utils";
 import { listLogoSrc } from "@/lib/logos";
-import { HorizonGrid, type HorizonDay, type HorizonLane, type HorizonTile } from "./HorizonGrid";
+import { HorizonGrid, LaneIcon, type HorizonDay, type HorizonLane, type HorizonTile } from "./HorizonGrid";
 import styles from "./EarningsHorizon.module.css";
 
 /**
@@ -126,7 +126,7 @@ export function EarningsHorizon({
   const totals = new Map(week.schedule.map((day) => [day.date, day.total]));
   const peakTotal = Math.max(1, ...week.schedule.map((day) => day.total));
 
-  const tile = (row: ScheduleRow): HorizonTile => {
+  const tile = (row: ScheduleRow, closeClock: string): HorizonTile => {
     const lane = reportWindow(row.hour);
     const label = dayLabel(row.reportDate, locale);
     const currency = row.currency || true;
@@ -147,8 +147,13 @@ export function EarningsHorizon({
       epsActualText: row.epsActual !== null ? formatPrice(row.epsActual, locale, { currency }) : null,
       surprise: surprise?.direction ?? null,
       whenText: `${label.weekday} ${label.day}`,
+      capShare: row.marketCap !== null && drawnMax > 0 ? Math.min(1, row.marketCap / drawnMax) : null,
       lane,
       laneText: laneTitle[lane],
+      /* Pencereyi sınırlayan zil okuma bandında (gün özeti şeridi kalktı,
+         21 Aralık): açılış öncesi → açılış, kapanış sonrası → o günün
+         kapanışı (yarım gün kendi saatiyle). */
+      clockText: lane === "bmo" ? openBellText : lane === "amc" ? closeClock : null,
       watched: watchSet.has(row.symbol),
       href: earningsHref(row.symbol),
       analysisHref: badge ? analysisHref(badge.symbol, badge.period) : null,
@@ -170,9 +175,8 @@ export function EarningsHorizon({
      şirketlerden (`week.days`), ama pencerenin "+N"i artık o penceredeki
      TÜM şirketlerden (`week.schedule`: adla listelenen + kalanlar) sayılır;
      karosu olmayan pencere de "+N" çipini basar. Seçilmiş şirketi hiç
-     olmayan açık güne piyasa değeri en büyük `FALLBACK_TILES` şirket karo
-     olarak girer. */
-  const FALLBACK_TILES = 2;
+     olmayan açık güne piyasa değeri en büyük iki şirket karo olarak girer
+     (`DAY_LEADERS`, selection.ts). */
   /* KARO YALNIZ LOGOLU ŞİRKETE (29 Kasım, sahibinin sözü, canlı 1440:
      "çok karışık duruyor; logosuz şirketlere çok yer vermeyelim; daha
      görselliğe önem vermemiz lazım; böyle kompakt durması da önemli").
@@ -182,7 +186,11 @@ export function EarningsHorizon({
      (`listLogoSrc`, liste yuvasının tek kaynağı); logosuzlar pencerenin
      "+N" çipine sayılır (çip zaten penceredeki TÜM şirketleri sayıyor,
      aşağıda). Kayda değer seçimi değişmedi (`getEarningsWeek`, Haftalık
-     sekmeyle ortak); yalnız ÇİZİM süzülüyor. */
+     sekmeyle ortak); yalnız ÇİZİM süzülüyor.
+     21 Aralık 2026: logolu şirket yetmeyen günde boş yuva logosuz en
+     büyükle dolar, aynı satır kalıbında (`dayLeaders`); çıplak sembol
+     satırı (salı "EPAC", çarşamba "MLEC") sahibinin ekranında boş ve
+     anlaşılmaz duruyordu. Logolu şirket hâlâ önce gelir. */
   const hasLogo = (row: ScheduleRow) => listLogoSrc(row.symbol) !== null;
   const scheduleByDate = new Map(week.schedule.map((day) => [day.date, day]));
   const fullLanes = (date: string): Record<WeekLane, ScheduleRow[]> => {
@@ -193,17 +201,18 @@ export function EarningsHorizon({
     for (const lane of ["bmo", "amc", "other"] as const) lanesOf[lane].push(...entry.rest[lane]);
     return lanesOf;
   };
-  const sourceDays = week.days.map((day) => {
-    if (day.closed) return day;
-    const logoed = { ...day, bmo: day.bmo.filter(hasLogo), amc: day.amc.filter(hasLogo), other: day.other.filter(hasLogo) };
-    if (logoed.bmo.length + logoed.amc.length + logoed.other.length > 0) return logoed;
+  /* 21 Aralık 2026: sütunun şirketleri `dayLeaders` ile (gerekçe
+     selection.ts). Logolu şirket yoksa logosuz en büyükler aynı satır
+     kalıbında çizilir; çıplak sembol satırı kalktı. */
+  const leaderRows = new Map(week.days.map((day) => {
+    if (day.closed) return [day.date, [] as ScheduleRow[]];
     const full = fullLanes(day.date);
-    const top = [...full.bmo, ...full.amc, ...full.other]
-      .filter((row) => row.marketCap !== null && hasLogo(row))
-      .sort((a, b) => (b.marketCap ?? 0) - (a.marketCap ?? 0))
-      .slice(0, FALLBACK_TILES);
-    return { ...day, bmo: top.filter((row) => laneOf(row.hour) === "bmo"), amc: top.filter((row) => laneOf(row.hour) === "amc"), other: top.filter((row) => laneOf(row.hour) === "other") };
-  });
+    return [day.date, dayLeaders([...day.bmo, ...day.amc, ...day.other], [...full.bmo, ...full.amc, ...full.other], hasLogo)];
+  }));
+  /* Piyasa değeri ölçeği çizilen satırların en büyüğüne göre, DOĞRUSAL:
+     çubuk büyüklüktür (arayuz.md), karekök ölçek (`tileScale`) yalnız
+     seçim sırası için. */
+  const drawnMax = Math.max(0, ...[...leaderRows.values()].flat().map((row) => row.marketCap ?? 0));
   /* "+N" ÇİPİ KENDİ YUVASINDA, KÜÇÜK (29 Kasım). Çip hücrenin yuva
      tavanına sayılmıyordu: üç karolu hücrede dördüncü yuvaya düşüp alt
      satıra kırılıyor ve satırı iki karo boyuna çıkarıyordu (canlı, salı
@@ -247,7 +256,8 @@ export function EarningsHorizon({
   const bells = t.calendarVisuals.dayList;
   const bellText = (pattern: string, time: string) => `${pattern.replace("{time}", time)} ${tags.primary}`;
   const openBell = timePair(open.date, clockOf(SESSION_BOUNDS.regularOpen), locale);
-  const days: HorizonDay[] = sourceDays.map((day) => {
+  const openBellText = bellText(bells.bellOpen, openBell.primary);
+  const days: HorizonDay[] = week.days.map((day) => {
     const full = day.closed ? null : fullLanes(day.date);
     /* BEŞ GÜN BİRLİKTE (13 Aralık). Pencere başına ayrı karo sıraları
        seyrek haftada boşluk bırakıyordu. Sonraki sürümde tek güne inince
@@ -255,8 +265,8 @@ export function EarningsHorizon({
        piyasa değeri en yüksek iki logolu şirketle açılır. Seans dökümü
        ve günün sayacı bu iki örnekle sınırlanmaz, tüm takvimden gelir.
        Sağlayıcıdan yalnız ekrandaki şirketlerin karnesi istenir. */
-    const leaders = day.closed ? [] : [...day.bmo, ...day.amc, ...day.other]
-      .sort((a, b) => (b.marketCap ?? 0) - (a.marketCap ?? 0)).slice(0, 2).map(tile);
+    const closeClock = bellText(bells.bellClose, day.amcClock.primary);
+    const leaders = (leaderRows.get(day.date) ?? []).map((row) => tile(row, closeClock));
     const lanesShown: HorizonDay["lanes"] = { bmo: [], dmh: [], amc: [], other: [] };
     for (const company of leaders) lanesShown[company.lane].push(company);
     const label = dayLabel(day.date, locale);
@@ -296,7 +306,7 @@ export function EarningsHorizon({
       peak: day.date === peakDate && day.closed === null,
       /* Günün gerçek kapanışı her iki saat diliminde de aynı işlem
          gününden gelir. Yarım günde haftanın normal zilini kullanma. */
-      close: bellText(bells.bellClose, day.amcClock.primary),
+      close: closeClock,
       closeAlt: `${day.amcClock.secondary} ${tags.secondary}`,
       lanes: lanesShown,
       /* Gezilen haftanın listesi de aynı sayfada. Yedek bağlantı ancak
@@ -325,18 +335,6 @@ export function EarningsHorizon({
     });
 
   const peak = peakCell(picked);
-  const listFormat = new Intl.ListFormat(locale === "tr" ? "tr-TR" : "en-US", { type: "conjunction" });
-  const numberFormat = new Intl.NumberFormat(locale === "tr" ? "tr-TR" : "en-US");
-  const lead = horizonLead({
-    count: week.total,
-    when: horizonWhen(week.monday, thisMonday, today),
-    range,
-    peak,
-    weekday: peak ? dayLabel(peak.date, locale).weekday : null,
-    words: h,
-    listFormat: (items) => listFormat.format(items),
-    formatCount: (value) => numberFormat.format(value),
-  });
   /* AÇILIŞTA BUGÜN (27 Ekim, sahibinin isteği: "ilk açılırken o gün
      hangileri varsa o gözüksün"). Açık gün haftanın zirvesiydi: salı
      sabahı telefon çarşambayı açıyor, bugün açıklayanlar bir dokunuş
@@ -350,11 +348,16 @@ export function EarningsHorizon({
      gelemiyor ve sağlayıcı kotası (Finnhub) boşa harcanmasın. */
   const karne = karneOverride ?? loadHorizonKarne(days.flatMap((day) => WINDOWS.flatMap((key) => day.lanes[key].map((tile) => tile.symbol))));
 
-  const quiet = week.picked === 0;
   return (
     <Panel className={styles.panel} data-motion-reveal>
       <PanelHeader title={h.title} action={nav} />
-      <p className={styles.lead}>{week.total === 0 ? h.emptyWeek : quiet ? `${lead} ${h.quietWeek}` : lead}</p>
+      {/* TEPE CÜMLESİ YALNIZ BOŞ HAFTADA (21 Aralık 2026, sahibinin sözü:
+          "gereksiz detaylar var"). "Bu hafta 33 bilanço var. Günlerin
+          altında tüm şirketleri görebilirsin." sütunların zaten çizdiği
+          sayıyı ve bağlantıyı yineliyordu; zirve günü sütunda rozetle
+          okunuyor. Cümle (`horizonLead`) yalnız ekranda başka söz kalmayan
+          boş haftada. */}
+      {week.total === 0 && <p className={styles.lead}>{h.emptyWeek}</p>}
       {/* `key` hafta: gezinmede seçim durumu (karo, telefonun açık günü)
           önceki haftadan taşınmasın; yeni hafta kısa bir girişle oturur. */}
       <HorizonGrid
@@ -392,36 +395,24 @@ export function EarningsHorizon({
           closedShort: h.closedShort,
         }}
       />
-      {/* KÜNYE TEK SATIR + KATLI AYRINTI (25 Ekim, kart turu). Burada iki
-          uzun paragraf vardı (büyük karo kuralı, seçim kuralı): 1440'ta 77,
-          390'da 171 piksel ve ızgaranın asıl lejantı (kareler) cümlenin
-          ortasında kalıyordu. Şimdi kare lejantı görsel olarak tek satırda;
-          iki paragraf "Nasıl Okunur" katlamasında (`<details>`, JS'siz;
-          açılınca `ExpandInPlace` bastığın yerde uzatıyor). */}
-      {/* LEJANT İKİ ÇİZİM, İKİ ÖBEK (1 Aralık 2026). Ufukta artık iki
-          çizim var: gün başlığının kalın şeridi (günün bilanço sayısı,
-          açıklanan günde aşan/aşamayan payı) ve karonun dört parçalı
-          karnesi. Öbekler dikey saç teliyle ayrılır; örnekler panelin
-          çiziminin kendisi (aynı sınıflar), lejant ayrı bir dil uydurmaz. */}
+      {/* KÜNYE TEK SATIR + KATLI AYRINTI (25 Ekim, kart turu): lejant
+          görsel olarak tek satırda, uzun paragraflar "Nasıl Okunur"
+          katlamasında (`<details>`, JS'siz). */}
+      {/* LEJANT ÇİZİMİN KENDİSİ (21 Aralık 2026). "Günün Bilanço Sayısı"
+          örneği kalktı: sayı artık şeridin hemen yanında, şerit kendini
+          anlatıyor. Sütun başlığındaki seans ikonları (gün özeti şeridinin
+          yerine geldi) burada bir kez adlandırılır; karne anahtarı aynı
+          satırda, "Son dört çeyrek" notu katlamaya indi. */}
       {days.some((day) => WINDOWS.some((key) => day.lanes[key].length)) && (
       <div className={styles.foot}>
         <p className={styles.legend}>
-          <span className={styles.legendItem}>
-            <span aria-hidden className={`value-lane ${styles.legendBar}`}>
-              <i className="value-bar" style={{ left: 0, width: "100%" }} />
+          {lanes.map((lane) => (
+            <span key={lane.key} className={`${styles.legendItem} ${styles.legendLane}`}>
+              <LaneIcon lane={lane.key} />
+              {lane.title}
             </span>
-            {h.legendDay}
-          </span>
-          {days.some((day) => day.result.reported > 0) && (
-            <span className={styles.legendItem}>
-              <span aria-hidden className={`value-lane ${styles.legendBar}`}>
-                <i className="value-bar" data-tone="up" style={{ left: 0, width: "calc(55% - 1px)" }} />
-                <i className="value-bar" data-tone="down" style={{ left: "calc(55% + 1px)", width: "calc(45% - 1px)" }} />
-              </span>
-              {h.legendResult}
-            </span>
-          )}
-          <span aria-hidden className={styles.legendRule} />
+          ))}
+          {lanes.length > 0 && <span aria-hidden className={`${styles.legendRule} ${styles.legendLane}`} />}
           <span className={styles.legendItem}>
             <KarneStrip marks={["beat"]} size="key" />
             {h.legendBeat}
@@ -434,12 +425,11 @@ export function EarningsHorizon({
             <KarneStrip marks={["none"]} size="key" />
             {h.legendNone}
           </span>
-          <span className={styles.legendNote}>{h.legendNote}</span>
         </p>
         <details className={styles.how}>
           <summary>{h.howTitle}</summary>
+          <p>{h.caption} {h.legendNote}.</p>
           <p>{t.earnings.subtitleLong}</p>
-          <p>{h.caption}</p>
           <p>{w.noteSelection.replace("{max}", String(WEEK_MAX_NAMES))}</p>
         </details>
       </div>

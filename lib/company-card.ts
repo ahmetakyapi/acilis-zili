@@ -3,6 +3,7 @@ import "server-only";
 import type { CompanyCardRecord } from "@/components/ui/CompanyCard";
 import { indexMemberOf } from "@/db/seed/indices";
 import { companySector } from "@/lib/company-sector";
+import { dayRangeZone, rangePosition } from "@/lib/day-range";
 import { liveMarketCap, type SymbolMeta } from "@/lib/data";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { logoSrc } from "@/lib/logos";
@@ -10,7 +11,7 @@ import { displayBasis, quoteBasis, isSessionTrade, todayEt, type MarketStatus } 
 import type { Quote } from "@/lib/providers/types";
 import { industryLabel } from "@/lib/sectors";
 import { ordinarySharesPerAds } from "@/lib/market-cap";
-import { formatEtDateCompact, formatPercentPlain, formatMoneyCompact, formatPercent, formatPrice, SIGN_GAP } from "@/lib/utils";
+import { formatEtDateCompact, formatMoneyCompact, formatPercent, formatPrice, SIGN_GAP } from "@/lib/utils";
 
 /**
  * Şirket kartının kaydı — SUNUCUDA, biçimlenmiş dizelerle.
@@ -151,18 +152,26 @@ export function companyCardRecord(
   /* Gün aralığı çizgisi — kotasyonun kendi gün barından (açılış öncesinde
      `snapshotToQuote` bu alanları boşaltıyor, yani dünün aralığı bugünün
      fiyatıyla eşleşmez). Fiyat aralığın dışındaysa (seans dışı işlem)
-     çizgi basılmıyor: imleç kulvarın dışında bir şey söyleyemez. */
+     çizgi basılmıyor: imleç kulvarın dışında bir şey söyleyemez.
+     21 Aralık 2026 (sahibinin sözü: "konum kismi mesela anlasilir degil"):
+     "Konum %84,3" yerine bölge sözü (`dayRangeZone`), iki uç adıyla ve
+     birimiyle, fiyat imin üstünde; önceki kapanış aralığın içindeyse
+     kulvarda ince çentik. */
   if (!extra.price && inSession && quote && quote.low !== null && quote.low > 0 && quote.high !== null && Number.isFinite(quote.high) && quote.high > quote.low) {
-    const pos = (quote.price - quote.low) / (quote.high - quote.low);
-    if (pos >= 0 && pos <= 1) {
+    const pos = rangePosition(quote.price, quote.low, quote.high);
+    if (pos !== null) {
       card.range = {
         pos,
-        position: formatPercentPlain(100 * pos, locale, 1),
-        positionLabel: t.companyCard.rangePosition,
-        low: formatPrice(quote.low, locale),
+        zone: t.companyCard.rangeZone[dayRangeZone(pos)],
+        price: card.price ?? formatPrice(quote.price, locale, { currency: true }),
+        low: formatPrice(quote.low, locale, { currency: true }),
         high: formatPrice(quote.high, locale, { currency: true }),
+        lowLabel: t.companyCard.rangeLow,
+        highLabel: t.companyCard.rangeHigh,
         label: t.companyCard.dayRange,
       };
+      const prev = card.previous ? rangePosition(quote.prevClose, quote.low, quote.high) : null;
+      if (prev !== null) card.range.prev = prev;
     }
   }
 

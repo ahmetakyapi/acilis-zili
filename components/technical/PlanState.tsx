@@ -1,9 +1,11 @@
 import type { Dictionary, Locale } from "@/lib/i18n";
 import {
   planBandLayout,
+  planDistances,
   planSentence,
   planStatusTone,
   type BandMark,
+  type PlanDistance,
   type PlanFacts,
   type PlanFormat,
   type PlanStatusKind,
@@ -49,18 +51,48 @@ export function PlanStatusPill({ kind, t, className }: { kind: PlanStatusKind; t
   );
 }
 
-/** Kartın plan bölümü: cümle, şerit, risk/getiri. */
-export function PlanSituation({ facts, locale, t, className }: {
+/** Kartın plan bölümü: cümle, şerit, risk/getiri.
+ *
+ *  `variant="card"` (liste kartı, 21 Aralık 2026): cümle yalnız ekran
+ *  okuyucuya kalır, görünen yerinde uzaklık karoları (`DistanceTiles`) ve
+ *  risk/getiri karosu durur. Gerekçe `lib/technical-plan-status.ts` →
+ *  "Uzaklık karoları". Hisse sayfasının kartı (`StockTechnicalCard`)
+ *  varsayılanla, cümleli kalır: orada fiyat büyük yazılmıyor. */
+export function PlanSituation({ facts, locale, t, className, variant = "full" }: {
   facts: PlanFacts;
   locale: Locale;
   t: Dictionary;
   className?: string;
+  variant?: "full" | "card";
 }) {
   const sentence = planSentence(facts, t.planStatus.sentence, planFormat(locale));
   const layout = planBandLayout(facts);
   const ratio = facts.ratio !== null
     ? t.technical.riskRewardValue.replace("{n}", new Intl.NumberFormat(locale === "tr" ? "tr-TR" : "en-US", { maximumFractionDigits: 1, minimumFractionDigits: 1 }).format(facts.ratio))
     : null;
+  if (variant === "card") {
+    const distances = planDistances(facts);
+    return (
+      <div className={cn(styles.situation, styles.situationCard, className)} data-kind={facts.kind}>
+        <p className="sr-only">{sentence}</p>
+        {layout && <PlanBand facts={facts} layout={layout} locale={locale} t={t} />}
+        {(distances.length > 0 || ratio) && (
+          <dl className={styles.tiles}>
+            {distances.slice(0, ratio ? 2 : 3).map((item) => (
+              <DistanceTile key={item.key} item={item} locale={locale} t={t} />
+            ))}
+            {ratio && (
+              <div className={styles.tile} data-tone="ratio" title={t.technical.riskAnchorLabel}>
+                <dt>{t.technical.riskReward}</dt>
+                <dd className="numeral">{ratio}</dd>
+              </div>
+            )}
+          </dl>
+        )}
+        {!layout && distances.length === 0 && !ratio && <p className={styles.sentence}>{sentence}</p>}
+      </div>
+    );
+  }
   return (
     <div className={cn(styles.situation, className)} data-kind={facts.kind}>
       <p className={styles.sentence}>{sentence}</p>
@@ -73,6 +105,67 @@ export function PlanSituation({ facts, locale, t, className }: {
         </p>
       )}
     </div>
+  );
+}
+
+/** Uzaklık karosu: etiket üstte, yüzde altında büyük; ton anlamdan. */
+export function DistanceTile({ item, locale, t }: { item: PlanDistance; locale: Locale; t: Dictionary }) {
+  return (
+    <div className={styles.tile} data-tone={item.tone}>
+      <dt>{t.planStatus.distance[item.key]}</dt>
+      <dd className="numeral">{formatPercentPlain(item.pct, locale, 1)}</dd>
+    </div>
+  );
+}
+
+/**
+ * Mini plan şeridi — açılış panosunun satırı (21 Aralık 2026). Etiketsiz:
+ * kulvar, stoptan bölgeye risk payı, bölge, bölgeden hedefe getiri payı,
+ * çentikler ve fiyat noktası. Sayılar satırın kendisinde yazılı; şerit
+ * `aria-hidden`.
+ */
+export function PlanMiniBand({ facts, className }: { facts: PlanFacts; className?: string }) {
+  const layout = planBandLayout(facts);
+  if (!layout) return <span className={cn(styles.mini, className)} data-empty aria-hidden />;
+  return (
+    <span className={cn(styles.mini, className)} aria-hidden>
+      <BandTrack layout={layout} />
+    </span>
+  );
+}
+
+const pct = (value: number) => `${(Math.min(Math.max(value, 0), 1) * 100).toFixed(2)}%`;
+
+/** Şeridin çizimi (kulvar, paylar, bölge, çentikler, fiyat) — kart ve mini şerit ortak. */
+function BandTrack({ layout }: { layout: NonNullable<ReturnType<typeof planBandLayout>> }) {
+  const find = (kind: BandMark["kind"]) => layout.marks.find((mark) => mark.kind === kind);
+  const zone = find("zone");
+  const stop = find("stop");
+  const target = find("target");
+  const support = find("support");
+  const resistance = find("resistance");
+  const segment = (from: number, to: number) => ({ left: pct(Math.min(from, to)), width: pct(Math.abs(to - from)) });
+  return (
+    <>
+      <span className={styles.lane} />
+      {/* RİSK VE GETİRİ PAYI KULVARIN ÜSTÜNDE (21 Aralık 2026): stoptan
+          bölgenin dibine düşüş tonunda, bölgenin tepesinden hedefe yükseliş
+          tonunda. Planın geometrisi (ne kadar risk, ne kadar getiri) tek
+          bakışta uzunluk olarak okunur; R/G sayısı karoda. */}
+      {zone && stop && <span className={styles.risk} style={segment(stop.at, zone.from ?? zone.at)} />}
+      {zone && target && <span className={styles.reward} style={segment(zone.to ?? zone.at, target.at)} />}
+      {support && resistance && <span className={styles.range} style={segment(support.at, resistance.at)} />}
+      {zone && (
+        <span
+          className={cn(styles.zone, "bar-fill")}
+          style={{ left: pct(zone.from ?? zone.at), width: pct(Math.max((zone.to ?? zone.at) - (zone.from ?? zone.at), 0.015)) }}
+        />
+      )}
+      {layout.marks.filter((mark) => mark.kind !== "zone").map((mark) => (
+        <span key={mark.kind} className={styles.tick} data-kind={mark.kind} data-state={mark.side?.state} style={{ left: pct(mark.at) }} />
+      ))}
+      {layout.price !== null && <span className={cn(styles.price, "spark-dot")} style={{ left: pct(layout.price) }} />}
+    </>
   );
 }
 
@@ -99,28 +192,13 @@ function PlanBand({ facts, layout, locale, t }: {
   locale: Locale;
   t: Dictionary;
 }) {
-  const pct = (value: number) => `${(value * 100).toFixed(2)}%`;
   const priceTag = layout.price === null ? null : Math.min(Math.max(layout.price, 0.07), 0.93);
   return (
     <div className={styles.band} aria-hidden>
       <div className={styles.axis}>
-        <span className={styles.lane} />
-        {layout.marks.map((mark) =>
-          mark.kind === "zone" ? (
-            <span
-              key={mark.kind}
-              className={cn(styles.zone, "bar-fill")}
-              style={{ left: pct(mark.from ?? mark.at), width: pct(Math.max((mark.to ?? mark.at) - (mark.from ?? mark.at), 0.012)) }}
-            />
-          ) : (
-            <span key={mark.kind} className={styles.tick} data-kind={mark.kind} data-state={mark.side?.state} style={{ left: pct(mark.at) }} />
-          ),
-        )}
-        {layout.price !== null && priceTag !== null && (
-          <>
-            <span className={styles.priceTag} style={{ left: pct(priceTag) }}>{t.planStatus.band.price}</span>
-            <span className={cn(styles.price, "spark-dot")} style={{ left: pct(layout.price) }} />
-          </>
+        <BandTrack layout={layout} />
+        {priceTag !== null && (
+          <span className={styles.priceTag} style={{ left: pct(priceTag) }}>{t.planStatus.band.price}</span>
         )}
       </div>
       <div className={styles.labels}>

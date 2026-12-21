@@ -1,7 +1,8 @@
-import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
+import { ArrowRight, Buildings } from "@phosphor-icons/react/dist/ssr";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { DataError, EmptyState, LogoTile } from "@/components/ui/primitives";
 import { getEarningsBetweenResult, getEventsBetweenResult, getSymbolNames } from "@/lib/data";
+import { logoSrc } from "@/lib/logos";
 import { addEtDays, todayEt } from "@/lib/market-hours";
 import { readerDayOffset, timePair, zoneTag } from "@/lib/session-clock";
 import type { Dictionary, Locale } from "@/lib/i18n";
@@ -108,7 +109,6 @@ function WeekAheadList({
         const offset = readerDayOffset(day, null, locale, now);
         const relative = offset === 0 ? t.calendar.today : offset === 1 ? t.calendar.tomorrow : null;
         const reportLabel = reports === 1 ? t.today.weekReport : t.today.weekReports.replace("{count}", String(reports));
-        const count = (reports === 1 ? t.directory.reportsCountOne : t.directory.reportsCount).replace("{n}", String(reports));
         const companies = preview.map(({ symbol, name }) => name ? `${name} (${symbol})` : symbol);
         const firstHigh = events.findIndex((event) => event.importance === "high");
         const name = full.format(date);
@@ -156,31 +156,29 @@ function WeekAheadList({
                 <Link href={`/bilancolar${view}#earnings-day-${day}`} prefetch={false} className={styles.reports}
                   aria-label={`${name} · ${reportLabel} · ${companies.join(", ")}`}>
                   <span className={styles.companies} aria-hidden>
-                    {preview.slice(0, WEEK_PREVIEW_SHOWN).map(({ symbol, logo, name: company }, index) => (
-                      <span className={styles.company} title={companies[index]} key={symbol}>
-                        <LogoTile symbol={symbol} logoUrl={logo} size="md" />
-                        <span className={styles.identity}>
-                          <b>{company || symbol}</b>
-                          {company && <span>{symbol}</span>}
-                        </span>
-                      </span>
+                    {preview.slice(0, WEEK_PREVIEW_SHOWN).map((item, index) => (
+                      <Company key={item.symbol} {...item} title={companies[index]} />
                     ))}
                   </span>
-                  <span className={styles.count}>{count}</span>
-                  <ArrowRight size={15} weight="bold" aria-hidden />
+                  {/* "N BİLANÇO →" YERİNE BUTON (21 Aralık 2026, sahibinin
+                      sözü: "bilanco butonlari anlasilir degil ve tasarimdan
+                      uzak olmus"). Satır sonundaki çıplak sayı + ok ne
+                      olduğunu söylemiyordu; artık sitenin "Tümünü Gör"
+                      deyimi ve yanında günün toplamı kabarcıkta. Hedef aynı
+                      (`/bilancolar…#earnings-day-…`), bütün tepsi tıklanır,
+                      buton yalnız görünür eylem. */}
+                  <span className={styles.more} aria-hidden title={reportLabel}>
+                    <span>{t.today.weekAll}</span>
+                    <span className={cn("numeral", styles.moreCount)}>{reports}</span>
+                    <ArrowRight size={13} weight="bold" />
+                  </span>
                   {/* Yedek ikinci satır (gerekçe week-ahead.ts → "ÜÇ AÇIK +
                       ÜÇ YEDEK"): `hidden` + `data-fill`, `FillColumn` sığarsa
                       açar. `hidden`ı React değil doldurucu değiştirir. */}
                   {preview.length > WEEK_PREVIEW_SHOWN && (
                     <span className={cn(styles.companies, styles.companiesMore)} aria-hidden data-fill="" hidden suppressHydrationWarning>
-                      {preview.slice(WEEK_PREVIEW_SHOWN).map(({ symbol, logo, name: company }, index) => (
-                        <span className={styles.company} title={companies[WEEK_PREVIEW_SHOWN + index]} key={symbol}>
-                          <LogoTile symbol={symbol} logoUrl={logo} size="md" />
-                          <span className={styles.identity}>
-                            <b>{company || symbol}</b>
-                            {company && <span>{symbol}</span>}
-                          </span>
-                        </span>
+                      {preview.slice(WEEK_PREVIEW_SHOWN).map((item, index) => (
+                        <Company key={item.symbol} {...item} title={companies[WEEK_PREVIEW_SHOWN + index]} />
                       ))}
                     </span>
                   )}
@@ -191,5 +189,30 @@ function WeekAheadList({
         );
       })}
     </ul>
+  );
+}
+
+/* ŞİRKET ÇİPİ (21 Aralık 2026, sahibinin sözü: "hava duruyormus gibi duruyor").
+   Ad iki satıra sarıyor ("Eaton Vance Tax-Advantaged Global Dividend
+   Income Fund"), sembol adın altında soluk kalıyordu: satır boyu gün başına
+   değişiyor, göz sembolü bulamıyordu. Artık sembol önde ve güçlü (700,
+   kural: şirket sembolü 700), ad yanında TEK satırda kırpılır; tam ad
+   `title`da ve bağlantının `aria-label`ında.
+   SAKİN YER TUTUCU: logo yoksa `LogoTile` iki harfli mavi karo basıyordu;
+   bir günde altı mavi "EP/EF/JH" karosu logoların önüne geçen en yüksek
+   sesli öğeydi. Logo kaynağı (`logoSrc`, LogoTile'ın kendi kararı) yoksa
+   çukur zeminde ince kenarlı, soluk bina ikonlu bir yuva; görsel düşerse
+   LogoTile'ın yedeği aynen kalır. */
+function Company({ symbol, logo, name, title }: { symbol: string; logo: string | null; name?: string; title: string }) {
+  const source = logo ?? logoSrc(symbol, null);
+  return (
+    <span className={styles.company} title={title}>
+      {source ? <LogoTile symbol={symbol} logoUrl={source} size="sm" />
+        : <span className={styles.blank}><Buildings size={14} weight="regular" /></span>}
+      <span className={styles.identity}>
+        <b>{symbol}</b>
+        {name && <span>{name}</span>}
+      </span>
+    </span>
   );
 }

@@ -402,7 +402,7 @@
 .cardPlan { display:grid; gap:12px; align-content:start; }
 
 /* CÜMLE VE ANI. Künye cümlenin başında (gerekçe TechnicalCard'da). */
-.cardThesis { display:flex; min-width:0; flex-direction:column; gap:5px; }
+.cardThesis { display:flex; min-width:0; flex-direction:column; gap:8px; }
 
 .thesisStamp { display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 12px; font-size:13px; line-height:1.35; font-weight:400; color:var(--text-muted); }
 
@@ -689,11 +689,20 @@
 .noBuyWhy { display:grid; gap:2px; min-width:0; }
 .noBuyWhy p { margin:0; font-size:var(--text-base); line-height:1.5; color:var(--text-body); text-wrap:pretty; }
 .noBuyWhy .noBuyWhyLabel { font-size:var(--text-small); font-weight:500; color:var(--text-muted); }
+/* 21 Aralık 2026: gerekçe her kartta (TechnicalCard → "GEREKÇE HER
+   KARTTA"); katlama satırın dibine iner ki komşu kartların "Planın
+   Ayrıntıları" satırı aynı hatta dursun (satır `subgrid` ile paylaşılıyor,
+   `.cardThesis` onun boyunca gerilir). */
+.noBuyWhy p.cardHeadline { font-size:var(--text-base); line-height:1.55; }
+.thesisFold { margin-top:auto; }
 
 /* YAYIN KÜNYESİ TEK SATIR (19 Aralık 2026, Mobil Tur 3): "Son Yayın 18 Ara ·
    22:45 TR   Sıradaki 16:45 TR". Parçalar bölünmez; ayraç nokta değil boşluk
    ve ton: 360'ta ikinci parça alt satıra inince nokta satır başında asılı
    kalıyordu (ekran görüntüsü). */
-.editionLine { display:flex; flex-wrap:wrap; gap:2px 16px; margin:14px 0 0; padding-top:12px; border-top:1px solid var(--line-soft); font-size:var(--text-base); font-weight:500; line-height:1.45; color:var(--text-body); }
+/* 21 Aralık 2026: künye kapağın sol sütunundan Planların Durumu panosunun
+   başlık satırının sağına indi (gerekçe page.tsx → "KAPAK BANT"); üstündeki
+   kıl çizgi ve 14 piksellik pay orada sol sütunu ayırıyordu, burada yok. */
+.editionLine { display:flex; flex-wrap:wrap; gap:2px 16px; margin:0; font-size:var(--text-base); font-weight:500; line-height:1.45; color:var(--text-body); }
 .editionLine > span { white-space:nowrap; }
 .editionLine > span + span { color:var(--text-muted); }

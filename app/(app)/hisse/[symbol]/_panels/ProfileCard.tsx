@@ -16,6 +16,8 @@ import { week52Band } from "./shared";
 import { Week52Band } from "./Week52Band";
 import { splitIntro } from "@/components/stock/stock-lines";
 import hero from "./hero.module.css";
+import { CompanyFacts } from "./StockSummary";
+import { isTechnicalSymbol } from "@/lib/technical";
 
 /* MERDİVEN YEDİ SÜTUN (29 Kasım 2026, Görsel Tur 7; sahibinin sözü: "burayı
    da bir tık daha iyileştirebiliriz"). On iki sütun + altında on iki logo
@@ -76,6 +78,10 @@ export async function ProfileCard({
       <>
         <PanelHeader title={t.stock.profile} />
         <DataError message={t.data.failed} hint={t.data.failedHint} />
+        {/* Künye yerel okumalardan; sağlayıcı düşse de basılır. */}
+        <div className={styles.profileBody}>
+          <CompanyFacts symbol={symbol} locale={locale} t={t} compact={isTechnicalSymbol(symbol)} />
+        </div>
       </>
     );
   }
@@ -246,7 +252,9 @@ export async function ProfileCard({
        bilançoyu zaten taşıyor; profil aynı üç bilgiyi ikinci kez basıyordu
        (sahibinin ekran görüntüsü: iki panelde "Yarı İletkenler", iki
        panelde "30 Eylül"). Profil artık yalnızca özette OLMAYANI taşıyor:
-       ülke, borsa, halka arz, web sitesi. */
+       ülke, borsa, halka arz, web sitesi.
+       21 Aralık 2026: Şirket Özeti paneli kalktı, künyesi bu kartın İÇİNDE
+       (`CompanyFacts`, düz künyenin altında); kural aynı — aynı bilgi tek yerde. */
     /* ÜLKE — sağlayıcı ISO-2 kodu veriyor ("US", "TW", "NL") ve çeviri
        `Intl.DisplayNames` ile yapılıyor: yeni bir ülke sözlüğü kurmaya gerek
        yok, kural tarayıcının ve Node'un kendisinde. Satır ADR'lerde asıl
@@ -538,6 +546,19 @@ export async function ProfileCard({
             </a>,
           )}
       </dl>
+      {/* ŞİRKET KÜNYESİ KARTIN İÇİNDE (21 Aralık 2026; gerekçe StockSummary.tsx →
+          `CompanyFacts`). Kartın alt yarısı boş kalıyordu (ALAB, 1440, sahibinin
+          ekran görüntüsü) ve tam genişlikteki Şirket Özeti paneli 1900 piksellik
+          şeritte üç seyrek sütundu. Sıra satırı endeksi zaten adıyla söylüyorsa
+          o endeks çiplerden düşer (`namedIndex`). Teknik kartlı sembolde sağ
+          kolon zaten uzun; blok sıkı kalır (`compact`). */}
+      <CompanyFacts
+        symbol={symbol}
+        locale={locale}
+        t={t}
+        namedIndex={rankInfo && rankPool ? rankPool.name : null}
+        compact={isTechnicalSymbol(symbol)}
+      />
       {/* 52 HAFTA BANDI PROFİLİN SONUNDA (24 Eylül). Anahtar Metrikler'de
           ayrı bir bloktu; profil kartı ise grafiğin yanında içeriğinden
           erken bitiyordu (1440'ta AAPL 141, ASTS 251, TSM 295 piksel

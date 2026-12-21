@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import { LogoTile } from "@/components/ui/primitives";
@@ -90,8 +90,22 @@ export type CompanyCardRecord = {
    * düşükten en yükseğe kulvar, fiyatın yeri bir imleç (`pos` 0–1). Gün
    * aralığı bir "a – b" metin satırıydı; fiyatın aralığın neresinde
    * kapandığı okunmuyordu.
+   * 21 Aralık 2026 (sahibinin sözü: "konum kismi mesela anlasilir degil"):
+   * "Konum %84,3" yerine bölge sözü (`zone`, lib/day-range.ts), uçlar
+   * adıyla ve birimiyle, fiyat imin üstünde; `prev` önceki kapanışın
+   * aralıktaki yeri (yalnız aralığın içindeyse).
    */
-  range?: { pos: number; low: string; high: string; label: string; position: string; positionLabel: string };
+  range?: {
+    pos: number;
+    prev?: number;
+    zone: string;
+    price: string;
+    low: string;
+    high: string;
+    lowLabel: string;
+    highLabel: string;
+    label: string;
+  };
   /** Alt künye — yayın damgası ya da bir cümle. */
   foot?: string;
 };
@@ -439,9 +453,14 @@ function CompanyCardView({ card, labels }: { card: CompanyCardRecord; labels: Co
   /* DÜZEN (28 Eylül, "bir tık daha güzel"): kimlik → fiyat → künye. Kart
      dört eşit satırlık bir tabloydu; uzun sektör adı ("Bilgi Teknolojileri ·
      Yarı İletkenler") sağa yaslı iki satıra kırılıyor, fiyat da künyelerle
-     aynı ağırlıkta kalıyordu. Sektör artık kimliğin altında soluk tek satır,
-     fiyat kendi tonlu alanında büyük ve değişim yön renginde bir hap. */
+     aynı ağırlıkta kalıyordu. Sektör kimliğin altında soluk satır, fiyat
+     kendi tonlu alanında büyük ve değişim yön renginde bir hap.
+     21 Aralık 2026 (sahibinin sözü: "cok daha guzel hale getirelim bu
+     karti"): sektör TEK satıra kırpılıyor (iki satırlık sektör kartın en
+     uzun metniydi ve fiyatı aşağı itiyordu); kalınlık merdiveni tek
+     kahramana iniyor (fiyat 700, gerisi 600/500). */
   const facts = card.previous || card.cap !== undefined || !!card.facts?.length;
+  const range = card.range;
   return (
     <div className={styles.body}>
       <div className={styles.head}>
@@ -452,12 +471,16 @@ function CompanyCardView({ card, labels }: { card: CompanyCardRecord; labels: Co
         </span>
         {card.badge && <span className={cn(styles.pill, card.badge.tone)}>{card.badge.text}</span>}
       </div>
-      {card.unit && <p className={styles.unit}>{card.unit}</p>}
-      {card.sector !== undefined && (
-        <p className={styles.sector}>
-          <span className="sr-only">{labels.sector}: </span>
-          {card.sector}
-        </p>
+      {(card.unit || card.sector !== undefined) && (
+        <div className={styles.meta}>
+          {card.sector !== undefined && (
+            <p className={styles.sector}>
+              <span className="sr-only">{labels.sector}: </span>
+              {card.sector}
+            </p>
+          )}
+          {card.unit && <p className={styles.unit}>{card.unit}</p>}
+        </div>
       )}
 
       {card.price !== undefined && (
@@ -477,26 +500,52 @@ function CompanyCardView({ card, labels }: { card: CompanyCardRecord; labels: Co
         </div>
       )}
 
-      {card.range && (
+      {range && (
+        /* GÜN İÇİ ARALIK (21 Aralık 2026). Degrade dolgu kalktı (veri
+           panelinde degrade yok, arayuz.md); ortak değer çubuğu: kulvar en
+           düşükten en yükseğe, en düşükten fiyata uzanan dolu çubuk
+           (büyüklük tonu — yön rengi değişim hapında), ucunda yön renkli
+           im ve imin ÜSTÜNDE fiyat. Fiyat etiketi `--pos` kadar sola
+           kaydırılıyor: uçtayken de kulvarın içinde kalıyor, sabit
+           genişlik tahmini yok. Önceki kapanış ince çentik; ne olduğunu
+           künyedeki aynı imli satır söylüyor. */
         <div className={styles.range}>
-          <span className={styles.rangeLabel}>
-            {card.range.label}
-            <b className="numeral">{card.range.positionLabel} {card.range.position}</b>
-          </span>
-          <span className={styles.rangeLane} aria-hidden>
-            <span className={styles.fill} style={{ width: `${card.range.pos * 100}%` }} />
-            <i style={{ left: `${Math.min(100, Math.max(0, card.range.pos * 100))}%` }} data-dir={card.dir} />
-          </span>
-          <span className={cn("numeral", styles.rangeEnds)}>
-            <span>{card.range.low}</span>
-            <span>{card.range.high}</span>
-          </span>
+          <div className={styles.rangeHead}>
+            <span>{range.label}</span>
+            <b>{range.zone}</b>
+          </div>
+          <div className={styles.track} style={{ "--pos": range.pos } as CSSProperties} aria-hidden>
+            <span className={cn("numeral", styles.flag)}>{range.price}</span>
+            <span className={cn("value-lane", styles.lane)}>
+              <i className={cn("value-bar bar-fill", styles.bar)} style={{ left: 0, width: `${range.pos * 100}%` }} />
+              {range.prev !== undefined && <i className={cn("value-notch", styles.prev)} style={{ left: `${range.prev * 100}%` }} />}
+              <i className={styles.dot} data-dir={card.dir} />
+            </span>
+          </div>
+          <div className={styles.ends}>
+            <span>
+              <small>{range.lowLabel}</small>
+              <b className="numeral">{range.low}</b>
+            </span>
+            <span>
+              <small>{range.highLabel}</small>
+              <b className="numeral">{range.high}</b>
+            </span>
+          </div>
         </div>
       )}
 
       {facts && (
         <dl className={styles.facts}>
-          {card.previous && <div><dt>{card.previous[0]}</dt><dd className="numeral">{card.previous[1]}</dd></div>}
+          {card.previous && (
+            <div>
+              <dt>
+                {range?.prev !== undefined && <i className={styles.notchKey} aria-hidden />}
+                {card.previous[0]}
+              </dt>
+              <dd className="numeral">{card.previous[1]}</dd>
+            </div>
+          )}
           {card.cap !== undefined && (
             <div>
               <dt>{labels.marketCap}</dt>

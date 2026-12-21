@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  leadDistance,
   planBandLayout,
+  planDistances,
   planFacts,
   placeLabels,
   planSentence,
@@ -173,4 +175,42 @@ test("bölgedeyken stopa yakın: stop bölgenin yarısından yakınsa uyarı ön
   assert.equal(planFacts("buy", 100, { ...wide, entryHigh: 120, stop: 95 }).kind, "inZone");
   // Tek seviyeli bölgede kural tetiklenmez.
   assert.equal(planFacts("buy", 100, { ...wide, entryHigh: 100, stop: 99.9 }).kind, "inZone");
+});
+
+/* Uzaklık karoları (21 Aralık 2026): kartın cümlesinin yerine geçen sayılar
+   cümleyle AYNI uzaklıklar; yön kelimesi konumdan, değer işaretsiz. */
+test("uzaklık karoları: alım planında hedef sonra stop, ton anlamdan", () => {
+  const facts = planFacts("buy", 182, plan);
+  const items = planDistances(facts);
+  assert.deepEqual(items.map((item) => [item.key, item.tone]), [["toTarget", "up"], ["toStop", "down"]]);
+  assert.ok(Math.abs(items[0]!.pct - facts.targetPct!) < 1e-9);
+  assert.ok(items.every((item) => item.pct >= 0), "değerler işaretsiz");
+  /* Bölgenin üstünde: panonun tek sayısı bölgeye uzaklık. */
+  assert.equal(leadDistance(facts)?.key, "toZone");
+  assert.ok(Math.abs(leadDistance(facts)!.pct - facts.zonePct!) < 1e-9);
+  /* Bölgede: tek sayı hedefe uzaklık. */
+  assert.equal(leadDistance(planFacts("buy", 178, plan))?.key, "toTarget");
+});
+
+test("uzaklık karoları: plan bozuldu, hedef geçildi, fiyat yok", () => {
+  const broken = planDistances(planFacts("buy", 165, plan));
+  assert.equal(broken[0]!.key, "belowStop");
+  assert.ok(Math.abs(broken[0]!.pct - (5 / 170) * 100) < 1e-9, "taban stopun kendisi");
+  const hit = planDistances(planFacts("buy", 200, plan));
+  assert.deepEqual(hit.map((item) => item.key), ["pastTarget", "toNextTarget", "toStop"]);
+  assert.deepEqual(planDistances(planFacts("buy", null, plan)), []);
+  assert.equal(leadDistance(planFacts("buy", null, plan)), null);
+});
+
+test("uzaklık karoları: Alım Yok iki tarafı yazar, pano en yakını seçer", () => {
+  const sell = planFacts("sell", 182, { ...plan, targets: [190] });
+  const items = planDistances(sell);
+  assert.ok(items.length >= 1 && items.length <= 2);
+  assert.ok(items.every((item) => !["toTarget", "toStop"].includes(item.key)));
+  const lead = leadDistance(sell)!;
+  assert.equal(lead.pct, Math.min(...items.map((item) => item.pct)));
+  /* Her anahtarın iki dilde etiketi var. */
+  for (const item of [...items, ...planDistances(planFacts("buy", 200, plan)), ...planDistances(planFacts("buy", 165, plan))]) {
+    assert.ok(tr.planStatus.distance[item.key] && en.planStatus.distance[item.key]);
+  }
 });

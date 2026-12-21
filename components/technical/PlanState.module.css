@@ -20,23 +20,58 @@
    çentikler 2 piksel, fiyat 12 piksellik mavi nokta (mavi = fiyatın
    kendisi, sayfanın geri kalanıyla aynı). Etiketler doğrudan altta: kutu
    yeri ve genişliği `placeLabels`ten, hepsi tek ızgara hücresinde üst üste
-   durur, kap en uzun etiket kadar boylanır (mutlak konum yok, kesilme yok). */
-.band { position:relative; min-width:0; padding-top:20px; }
-.axis { position:relative; height:16px; }
-.lane { position:absolute; inset-inline:0; top:50%; height:5px; translate:0 -50%; border-radius:999px; background:var(--line-soft); }
-.zone { position:absolute; top:50%; height:10px; margin-top:-5px; border-radius:999px; background:color-mix(in srgb, var(--up) 42%, transparent); }
-.tick { position:absolute; top:0; bottom:0; width:2px; translate:-50% 0; border-radius:999px; background:var(--line-strong); }
+   durur, kap en uzun etiket kadar boylanır (mutlak konum yok, kesilme yok).
+
+   KALINLAŞTI (21 Aralık 2026; sahibinin sözü, Hisse Planları ekran
+   görüntüsüyle: "sayilari falan daha okunakli hale getirelim gorsel bir
+   zirve olsun"). Kulvar 5 → 8, bölge 10 → 14, çentik 2 → 3 × 24, fiyat
+   noktası 12 → 16; stoptan bölgeye risk payı ve bölgeden hedefe getiri
+   payı kulvarın üstünde kendi tonunda (`.risk`, `.reward`; bölgesiz
+   görüşte destekle direnç arası `.range`). Etiket 13/500 → 13/600 renkli,
+   değer 13/400 → 15/600 `--text-strong`: soluk küçük sayılar planın en
+   önemli verisiydi. Dolgular opak (yüzeyle karışım; arayuz.md "dolgu
+   opak"). Hisse sayfasının kartı aynı şeridi okur. */
+.band { position:relative; min-width:0; padding-top:22px; }
+.axis { position:relative; height:24px; }
+.lane { position:absolute; inset-inline:0; top:50%; height:8px; translate:0 -50%; border-radius:999px; background:var(--line-soft); }
+.risk, .reward, .range { position:absolute; top:50%; height:8px; translate:0 -50%; }
+.risk { background:color-mix(in srgb, var(--down) 34%, var(--surface)); border-radius:999px 0 0 999px; }
+.reward { background:color-mix(in srgb, var(--up) 34%, var(--surface)); border-radius:0 999px 999px 0; }
+.range { background:color-mix(in srgb, var(--text-muted) 26%, var(--surface)); border-radius:999px; }
+.zone { position:absolute; top:50%; height:14px; margin-top:-7px; border-radius:999px; background:color-mix(in srgb, var(--up) 72%, var(--surface)); }
+.tick { position:absolute; top:0; bottom:0; width:3px; translate:-50% 0; border-radius:999px; background:var(--line-strong); }
 .tick[data-kind="stop"], .tick[data-kind="support"][data-state="beyond"] { background:var(--down); }
 .tick[data-kind="target"], .tick[data-kind="resistance"][data-state="beyond"] { background:var(--up); }
-.price { position:absolute; top:50%; z-index:1; width:12px; height:12px; translate:-50% -50%; border-radius:50%; background:var(--primary); box-shadow:0 0 0 2px var(--surface); }
-.priceTag { position:absolute; bottom:calc(100% + 2px); translate:-50% 0; font-size:var(--text-tiny); font-weight:500; line-height:1.2; color:var(--primary-ink); white-space:nowrap; }
+.price { position:absolute; top:50%; z-index:1; width:16px; height:16px; translate:-50% -50%; border-radius:50%; background:var(--primary); box-shadow:0 0 0 3px var(--surface); }
+.priceTag { position:absolute; bottom:calc(100% + 2px); translate:-50% 0; font-size:var(--text-small); font-weight:600; line-height:1.2; color:var(--primary-ink); white-space:nowrap; }
 
 .labels { display:grid; margin-top:8px; }
-.label { grid-area:1 / 1; display:grid; align-content:start; gap:1px; min-width:0; text-align:center; }
-.labelName { font-size:var(--text-tiny); font-weight:500; line-height:1.3; color:var(--text-muted); }
-.labelValue { font-size:var(--text-tiny); font-weight:400; line-height:1.3; color:var(--text-strong); overflow-wrap:anywhere; }
+.label { grid-area:1 / 1; display:grid; align-content:start; gap:2px; min-width:0; text-align:center; }
+.labelName { font-size:var(--text-small); font-weight:600; line-height:1.3; color:var(--text-body); }
+.labelValue { font-size:15px; font-weight:600; line-height:1.3; letter-spacing:-.01em; color:var(--text-strong); overflow-wrap:anywhere; }
 .label[data-kind="stop"] .labelName { color:var(--down); }
 .label[data-kind="target"] .labelName, .label[data-kind="zone"] .labelName { color:var(--up); }
+
+/* ---- Liste kartı: uzaklık karoları (21 Aralık 2026) ----
+   Cümlenin yerine (gerekçe `lib/technical-plan-status.ts` → "Uzaklık
+   karoları"): eşit sütunlu iki-üç karo, etiket 13/500 üstte, yüzde 19/600
+   altta, renk anlamdan (hedef yeşil, stop kırmızı, nötr ve R/G
+   `--text-strong`). Karo zemini gömülü ton, kenar yok. */
+.situationCard { gap:12px; }
+.tiles { display:grid; grid-auto-columns:minmax(0,1fr); grid-auto-flow:column; gap:8px; margin:0; }
+.tile { display:grid; gap:2px; min-width:0; margin:0; padding:8px 10px 9px; border-radius:var(--radius-lg); background:var(--surface-sunken); }
+.tile dt { overflow:hidden; font-size:var(--text-small); font-weight:500; line-height:1.3; color:var(--text-muted); white-space:nowrap; text-overflow:ellipsis; }
+.tile dd { margin:0; font-size:19px; font-weight:600; line-height:1.15; letter-spacing:-.02em; color:var(--text-strong); white-space:nowrap; }
+.tile[data-tone="up"] dd { color:var(--up); }
+.tile[data-tone="down"] dd { color:var(--down); }
+
+/* ---- Açılış panosunun mini şeridi ----
+   Kart şeridinin çizimi, etiketsiz ve kısa: kulvar 8, bölge 12, çentik 3 ×
+   18, fiyat 12. Seviye yoksa yalnız kulvar (satır boyu sabit kalsın). */
+.mini { position:relative; display:block; height:18px; min-width:0; }
+.mini .zone { height:12px; margin-top:-6px; }
+.mini .price { width:12px; height:12px; box-shadow:0 0 0 2px var(--surface); }
+.mini[data-empty]::before { content:""; position:absolute; inset-inline:0; top:50%; height:8px; translate:0 -50%; border-radius:999px; background:var(--line-soft); }
 
 /* ---- Risk / getiri: tek satır künye ---- */
 .ratio { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 8px; margin:0; font-size:var(--text-small); line-height:1.4; color:var(--text-muted); }

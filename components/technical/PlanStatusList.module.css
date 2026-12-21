@@ -1,33 +1,51 @@
 /* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (700 yalnız sembol,
-   500 etiket, 400 ad). Açılış listesi: gerekçe PlanStatusList.tsx.
+   600 fiyat ve uzaklık, 500 etiket, 400 künye). Açılış panosu: gerekçe
+   PlanStatusList.tsx.
 
-   HİZA: satır üç sütun (logo | sembol + ad | durum hapı); hap kendi
-   sütununda, ad kısalır (design-tokens → Hizalama Kuralı). Satır 44 piksel:
-   dokunma hedefi ve göz için tek ritim. Geniş kapta iki sütun (çok sütunlu
-   akış: 15 satır 8 + 7 dizilir, ızgara deliği oluşmaz). */
-.host { container:plan-status / inline-size; display:grid; gap:6px; min-width:0; }
-.title { margin:0; font-size:var(--text-small); font-weight:500; line-height:1.4; color:var(--text-muted); }
+   21 Aralık 2026: iki sütunlu satır listesi karo ızgarasına döndü (kapağın
+   alt satırı, tam genişlik). KARO İSKELETİ — üç satır, her karoda aynı:
+     "logo id    quote"   kimlik + görüş hapı | fiyat + değişim hapı
+     "band band  band"    stop–bölge–hedef mini şeridi, fiyat noktası
+     "foot foot  foot"    durum etiketi | en anlamlı uzaklık
+   Izgara `auto-fill` 236 piksellik tabanla: 1440'ta (kapak içi ~1290)
+   beş, 1024'te dört, 768'de üç sütun; 390'da tek sütun (taban `min(100%)`
+   ile kabı aşmaz, yatay kayma yok). Karo zemini gömülü ton, kenarı kıl
+   çizgi; gölge yok (arayuz.md → derinlik tonla). */
+.host { display:grid; gap:12px; min-width:0; }
 
-.list { margin:0; padding:0; list-style:none; }
-.list > li { break-inside:avoid; border-top:1px solid var(--line-soft); }
-.list > li:first-child { border-top:0; }
+.head { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 20px; min-width:0; }
+.title { display:flex; align-items:baseline; gap:10px; margin:0; font-size:var(--text-lead); font-weight:600; line-height:1.3; color:var(--text-strong); }
+.count { font-size:var(--text-small); font-weight:500; color:var(--text-muted); }
 
-.row { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:10px; min-height:44px; padding-block:4px; color:inherit; text-decoration:none; -webkit-tap-highlight-color:transparent; }
-.row:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; border-radius:var(--radius-sm); }
-.id { display:flex; align-items:baseline; gap:8px; min-width:0; }
-.id b { flex:none; font-size:var(--text-base); font-weight:700; letter-spacing:-.01em; color:var(--text-strong); }
-.name { overflow:hidden; min-width:0; font-size:var(--text-small); font-weight:400; color:var(--text-muted); white-space:nowrap; text-overflow:ellipsis; }
+.list { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 236px), 1fr)); gap:10px; margin:0; padding:0; list-style:none; }
+.list > li { min-width:0; }
+
+.tile {
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto;
+  grid-template-areas:"logo id quote" "band band band" "foot foot foot";
+  align-items:center; gap:10px 10px; height:100%; min-width:0; padding:12px 12px 11px;
+  border:1px solid var(--line-soft); border-radius:var(--radius-lg); background:var(--surface-sunken);
+  color:inherit; text-decoration:none; -webkit-tap-highlight-color:transparent;
+}
+.tile:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }
+.logo { grid-area:logo; }
+
+.id { grid-area:id; display:grid; justify-items:start; gap:4px; min-width:0; }
+.id b { font-size:var(--text-read); font-weight:700; line-height:1.1; letter-spacing:-.01em; color:var(--text-strong); }
+
+.quote { grid-area:quote; display:grid; justify-items:end; gap:4px; min-width:0; }
+.quote b { font-size:var(--text-read); font-weight:600; line-height:1.1; letter-spacing:-.02em; color:var(--text-strong); white-space:nowrap; }
+
+.band { grid-area:band; }
+
+.foot { grid-area:foot; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 8px; min-width:0; }
+.lead { display:inline-flex; align-items:baseline; gap:5px; white-space:nowrap; font-size:var(--text-small); font-weight:500; color:var(--text-muted); }
+.lead b { font-size:var(--text-base); font-weight:600; color:var(--text-strong); }
+.lead[data-tone="up"] b { color:var(--up); }
+.lead[data-tone="down"] b { color:var(--down); }
 
 @media (hover:hover) {
-  .row { transition:color 160ms var(--ease-brand); }
-  .row:hover .id b { color:var(--primary-ink); }
-}
-
-@container plan-status (min-width:520px) {
-  .list { columns:2; column-gap:28px; }
-  /* Sütun başındaki satır kıl çizgiyle başlamaz. */
-  .list > li { border-top:0; border-bottom:1px solid var(--line-soft); }
-  /* İki sütunda ad ~50 piksele kısalıp "Micron …" oluyordu (1440, ölçüldü):
-     yarım ad okunmuyor, sembol ve logo kimliği zaten taşıyor. */
-  .name { display:none; }
+  .tile { transition:border-color 160ms var(--ease-brand); }
+  .tile:hover { border-color:var(--primary-faint); }
+  .tile:hover .id b { color:var(--primary-ink); }
 }

@@ -51,3 +51,36 @@ export function openingDay<D extends Day>(days: D[], today: string, peak?: strin
     candidates.find((day) => day.date === peak) ??
     candidates[0] ?? open.find((day) => day.date >= today) ?? open[0] ?? null;
 }
+
+/** Gün sütununda kaç şirket satırı çizilir (karne sağlayıcı kotası bu
+ *  tavanla sınırlı: beş gün × iki şirket). */
+export const DAY_LEADERS = 2;
+
+/** GÜNÜN ÖNDEKİLERİ (21 Aralık 2026, sahibinin sözü: "gereksiz boşluklar…
+ *  alanları daha iyi kullansın ve çok daha görsel olsun"). Önce haftalık
+ *  seçimin logolu şirketleri, yoksa günün tüm takviminden logolu en
+ *  büyükler (29 Kasım: "logosuz şirketlere çok yer vermeyelim"). Logolu
+ *  şirket yetmeyince kalan yuva logosuzların en büyüğüyle dolar: salı ve
+ *  çarşamba sütununda yalnız çıplak "EPAC", "MLEC" sembolü duruyordu. Logosuz
+ *  satır da aynı kalıpta (harf karosu, ad, piyasa değeri). Sıra piyasa
+ *  değerine göre; değeri bilinmeyen sona. */
+export function dayLeaders<R extends { symbol: string; marketCap: number | null }>(
+  notable: readonly R[],
+  full: readonly R[],
+  hasLogo: (row: R) => boolean,
+  limit = DAY_LEADERS,
+): R[] {
+  const byCap = (a: R, b: R) => (b.marketCap ?? -1) - (a.marketCap ?? -1);
+  const logoed = notable.filter(hasLogo);
+  const first = (logoed.length ? logoed : full.filter((row) => row.marketCap !== null && hasLogo(row))).slice().sort(byCap);
+  const out: R[] = [];
+  const seen = new Set<string>();
+  const add = (row: R) => {
+    if (out.length >= limit || seen.has(row.symbol)) return;
+    seen.add(row.symbol);
+    out.push(row);
+  };
+  first.forEach(add);
+  [...notable, ...full].sort(byCap).forEach(add);
+  return out.sort(byCap);
+}

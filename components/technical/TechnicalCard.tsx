@@ -1,7 +1,7 @@
 import { ArrowUpRight, CaretDown } from "@phosphor-icons/react/dist/ssr";
 import { VerdictPill } from "@/components/ui/VerdictPill";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
-import { LogoTile } from "@/components/ui/primitives";
+import { ChangePill, LogoTile } from "@/components/ui/primitives";
 import { verdictLabel, verdictOf, type VerdictKey } from "@/lib/analysis";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import type { Quote } from "@/lib/providers/types";
@@ -14,10 +14,7 @@ import {
 } from "@/lib/technical";
 import {
   cn,
-  directionOf,
-  directionText,
   formatEtDateCompact,
-  formatPercent,
   formatPrice,
 } from "@/lib/utils";
 import { planFacts } from "@/lib/technical-plan-status";
@@ -95,10 +92,11 @@ export function TechnicalCard({
       ? snapshot.price
       : null;
 
-  /* Planın gerekçe cümlesi: Alım Yok kartında görünür, ötekilerde
-     "Planın Ayrıntıları" katlamasında (aşağıda). */
+  /* Planın gerekçe cümlesi: 21 Aralık 2026'dan beri her kartta görünür
+     (aşağıda, "GEREKÇE HER KARTTA"); katlamada yalnız bölgesiz TUT'un
+     izleme cümlesi ve analiz bağlantısı kaldı. */
   const headline = (
-    <p lang={untranslated ? "tr" : locale}>
+    <p lang={untranslated ? "tr" : locale} className={styles.cardHeadline}>
       {untranslated && (
         /* `relative z-[3]`: kartı kaplayan bağlantı katmanının (z-1)
            üstünde, yoksa fare ipucu hiç açılmıyordu. Aradaki z-2 bir
@@ -205,11 +203,10 @@ export function TechnicalCard({
         )}
         <div className={styles.cardPrice}>
           <strong className="numeral">{formatPrice(price, locale, { currency: true })}</strong>
-          {changePct !== null && (
-            <span className={cn("numeral text-base font-semibold", directionText(directionOf(changePct)))}>
-              {formatPercent(changePct, locale)}
-            </span>
-          )}
+          {/* Değişim ortak hapla (21 Aralık 2026): açılış panosundaki
+              satırla aynı çizim; renkli düz yüzde fiyatın yanında soluk
+              kalıyordu (ekran görüntüsü). */}
+          {changePct !== null && <ChangePill changePct={changePct} locale={locale} />}
         </div>
         {/* Konum rozeti ("Bölgenin %2,0 Üstünde") ve "Alım Yok" hapı yerine
             açılış listesiyle AYNI durum etiketi; yüzde artık cümlede. */}
@@ -241,7 +238,12 @@ export function TechnicalCard({
             okunmuyordu. Şimdi kodla kurulan durum cümlesi, stop–bölge–fiyat–
             hedefi tek ölçekte gösteren şerit ve risk/getiri (`PlanSituation`,
             gerekçe PlanState.tsx). */}
-        <PlanSituation facts={facts} locale={locale} t={t} />
+        {/* CÜMLE KARODA (21 Aralık 2026; sahibinin sözü: "sayilari falan
+            daha okunakli hale getirelim"). Fiyat hemen üstte 28 piksel
+            yazılıyken cümle aynı fiyatı ve bölgeyi yineliyordu; görünen
+            yerinde artık kalın şerit ve uzaklık karoları, cümle ekran
+            okuyucuda (`variant="card"`, gerekçe PlanState.tsx). */}
+        <PlanSituation facts={facts} locale={locale} t={t} variant="card" />
       </div>
 
       {/* CÜMLENİN ANI CÜMLENİN ÜSTÜNDE (23 Eylül). Gerekçe analiz anını
@@ -287,19 +289,23 @@ export function TechnicalCard({
         {/* ALIM YOK KARTINDA NEDEN GÖRÜNÜR (19 Aralık 2026, Mobil Tur 3).
             Planın kendi gerekçesi (rutinin başlık cümlesi) katlamanın
             arkasındaydı; "Alım Yok" diyen kart nedenini söylemiyordu. */}
-        {facts.kind === "noBuy" && (
-          <div className={styles.noBuyWhy}>
-            <p className={styles.noBuyWhyLabel}>{t.planStatus.whyNoBuy}</p>
-            {headline}
-          </div>
-        )}
-        <details className={comparison.details}>
+        {/* GEREKÇE HER KARTTA (21 Aralık 2026; sahibinin sözü: "Mu karti
+            da eksik olmus"). Yalnız Alım Yok kartı gerekçesini açık
+            taşıyordu; yan yana duran TUT kartının (MU) alt satırı boş
+            kalıyor, ızgaranın ritmi kırılıyordu. Künye görüşe göre: "Neden
+            Alım Yok" ya da "Planın Gerekçesi"; cümle üç-beş satırda kırpılır
+            (`.cardHeadline`), tamamı detay sayfasında. Katlama satırın
+            dibine oturur (`.thesisFold`), komşu kartlarla aynı hatta. */}
+        <div className={styles.noBuyWhy}>
+          <p className={styles.noBuyWhyLabel}>{facts.kind === "noBuy" ? t.planStatus.whyNoBuy : t.planStatus.reason}</p>
+          {headline}
+        </div>
+        <details className={cn(comparison.details, styles.thesisFold)}>
           <summary>
             {t.technicalVisuals.planDetails}
             <span className="sr-only"> · {row.symbol}</span>
             <CaretDown size={16} weight="bold" aria-hidden />
           </summary>
-          {facts.kind !== "noBuy" && headline}
           {open?.verdict === "hold" && (open.buy || open.sell) && (
             <p>{openWatchText(open, (value) => formatPrice(value, locale, { currency: true }), t)}</p>
           )}

@@ -57,7 +57,7 @@ import { ScorecardPanel } from "./_panels/ScorecardPanel";
 import { TechnicalSnapshotPanel } from "./_panels/TechnicalSnapshotPanel";
 import { ClaudeCompanyCard, ClaudeCta } from "@/components/ai/ClaudeCta";
 import { InvestorsPanel } from "./_panels/InvestorsPanel";
-import { StockSummary, metaExtras, summaryFacts } from "./_panels/StockSummary";
+import { metaExtras, summaryFacts } from "./_panels/StockSummary";
 import { StockJsonLd } from "./_panels/StockJsonLd";
 import { EarningsInsight } from "./_panels/StockInsights";
 import { AskSlot, WeekMoveSlot } from "./_panels/AskMovePanel";
@@ -532,7 +532,10 @@ export default async function StockPage(
               fallback={
                 <>
                   <PanelHeader title={t.stock.profile} />
-                  <ListSkeleton rows={10} />
+                  {/* 10 → 13 satır (21 Aralık 2026): Şirket Özeti künyesi
+                      kartın içine girdi (üç karo + logo satırı); yedek
+                      kartın yeni boyuna yaklaşsın. Canlıda ölçülmedi. */}
+                  <ListSkeleton rows={13} />
                 </>
               }
             >
@@ -574,9 +577,11 @@ export default async function StockPage(
           ardında, tam genişlikte: künye beş sütun (endeks, sektör, alt
           sektör, sonraki bilanço, aynı alt sektör). Yerel okumalar,
           sağlayıcıya gitmiyor. */}
-      <Suspense fallback={<Skeleton className="h-[180px] w-full rounded-[20px]" />}>
-        <StockSummary symbol={symbol} locale={locale} t={t} />
-      </Suspense>
+      {/* ŞİRKET ÖZETİ PANELİ KALKTI (21 Aralık 2026; sahibinin sözü: "gereksiz
+          bosluklar ... alanlari daha iyi kullansin"). Künyesi (endeks, alt
+          sektör, sonraki bilanço, aynı alt sektör + logolar) profil kartının
+          içinde, kartın boş alt yarısında (ProfileCard → `CompanyFacts`).
+          Sıra artık: kapak → Son 5 Seans → bölüm menüsü. */}
 
 
       {/* ÜNLÜ YATIRIMCILAR BURADAN GÜNDEM'E İNDİ (28 Eylül, sahibinin
