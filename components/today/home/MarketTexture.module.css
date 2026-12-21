@@ -182,6 +182,9 @@
 .ribbonError { padding:26px 0; color:var(--text-muted); font-size:var(--text-small); text-align:center; }
 .stampRow { display:flex; justify-content:flex-end; min-width:0; }
 .stamp { justify-content:flex-end; }
+/* Telefonda damga çoğu zaman susuyor (`DataStamp quiet`); kabı da çözülür
+   ki bandın dibinde boş bir aralık kalmasın (22 Aralık 2026). */
+@media (max-width:639px) { .stampRow { display:contents; } }
 .stampNote { color:var(--text-muted); font-size:var(--text-tiny); text-align:right; }
 /* Damga tek satır: 1280'de ve 390'da 17 piksel ölçüldü. */
 .stampSkeleton { width:180px; height:17px; border-radius:4px; }
@@ -338,7 +341,7 @@ a.extreme:active { transform:scale(.992); }
   .extremeHead, .extremeId { display:contents; }
   .extremeTop { grid-row:1; align-items:flex-start; justify-content:space-between; }
   .extremeFigure { grid-row:2; justify-self:start; margin-top:8px; }
-  .extremeTitle { grid-row:3; margin-top:3px; font-size:15px; line-height:1.25; letter-spacing:-.015em; }
+  .extremeTitle { grid-row:3; margin-top:8px; font-size:15px; line-height:1.25; letter-spacing:-.015em; }
   .members { grid-row:4; grid-template-columns:repeat(3,minmax(0,1fr)); column-gap:2px; margin-top:11px; }
   .memberLogo { margin-bottom:3px; }
   .memberLogo > span { width:32px; height:32px; }
@@ -657,7 +660,9 @@ a.extreme:active { transform:scale(.992); }
   .gaugeLine { padding-bottom:8px; }
   .gaugeLine .gauge { width:88px; height:47px; }
   .gaugeLine .gauge b { font-size:20px; }
-  .barRow { min-height:36px; padding-inline:4px; }
+  .barRow { min-height:36px; padding-inline:0; }
+  /* 360'ta "Gayrimenkul" kulvarın altına giriyordu (22 Aralık 2026). */
+  @media (max-width:399px) { .barRow { grid-template-columns:18px minmax(0,1fr) minmax(0,32%) 4.4em; } }
   .barName { font-size:13px; }
   .barPct { font-size:14px; }
   /* Katlıyken iki uç arasında artı/eksi ayracı anlamsız: ara çizgi açıkken. */

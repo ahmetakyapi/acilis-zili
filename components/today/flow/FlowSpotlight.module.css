@@ -165,6 +165,14 @@
   .cardHead { grid-template-columns:auto minmax(0,1fr); }
   .cardTime { grid-column:2; flex-direction:row; align-items:baseline; text-align:left; }
   .cardTime small { max-width:none; }
+  /* SAAT VE DURUM AYNI HATTA (22 Aralık 2026). Saat adın altında (logonun
+     sağında), durum ("Sonuç Bekleniyor") bir sonraki satırda kartın sol
+     kenarındaydı: iki satır iki ayrı hattan başlıyordu (440, ölçüldü 95 /
+     51). Durum artık saatin satırında, sağa yaslı. Sığmayacağı iki hâlde
+     (üç logo, "Saat Belirtilmedi") kendi satırında kalır, yine sağda. */
+  .card { padding-inline:14px; }
+  .card > .state { align-self:flex-end; }
+  .cardHead:not(:has(.cardTime[data-unknown], .cardLogos > :nth-child(3))) + .state { margin-top:calc(-12px - 1.4em); }
 }
 
 

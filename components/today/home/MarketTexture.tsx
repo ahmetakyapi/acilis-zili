@@ -189,7 +189,8 @@ export function SectorRibbonView({ entries, locale, t }: { entries: readonly Sec
   return (
     <SectorFrame
       t={t}
-      meta={allLastClose ? `${x.sectorsMeta} · ${t.market.lastClose}` : `${x.sectorsMeta} · ${t.today.sectorsWeight}`}
+      meta={allLastClose ? x.sectorsMeta : `${x.sectorsMeta} · ${t.today.sectorsWeight}`}
+      state={allLastClose ? t.market.lastClose : undefined}
     >
       {/* KARO IZGARASI (1 Aralık 2026, sahibinin sözü: "burayı daha iyi
           yapalım … sektörler kısmı da çok daha görsel olsun"). Ölçer
@@ -473,20 +474,30 @@ function SectorGauge({
 function PartHead({
   title,
   meta,
+  state,
   breadth,
   link,
 }: {
   title: string;
+  /** Yöntem künyesi ("Üye Medyanı") — telefonda gizli. */
   meta: string;
+  /** Yüzdenin seansı ("Son Kapanış") — her genişlikte yazar. */
+  state?: string;
   breadth?: React.ReactNode;
   link: React.ReactNode;
 }) {
+  /* TELEFONDA YALNIZ SEANS (22 Aralık 2026, sahibinin sözü: "daha az
+     açıklama olmalı bence mobilde"): fonun adı ve ağırlık yöntemi < 640'ta
+     düşer, hangi seansın sayısı olduğu kalır. */
   return (
     <div className={styles.partHead}>
       <h3 data-rise>{title}</h3>
       {link}
-      <p className={styles.partMeta}>
-        <span>{meta}</span>
+      <p className={cn(styles.partMeta, !state && !breadth && "max-sm:hidden")}>
+        <span>
+          <span className="max-sm:hidden">{meta}{state && " \u00b7\u00a0"}</span>
+          {state}
+        </span>
         {breadth}
       </p>
     </div>
@@ -496,11 +507,13 @@ function PartHead({
 function SectorFrame({
   t,
   meta,
+  state,
   breadth,
   children,
 }: {
   t: Dictionary;
   meta: string;
+  state?: string;
   breadth?: React.ReactNode;
   children: React.ReactNode;
 }) {
@@ -509,6 +522,7 @@ function SectorFrame({
       <PartHead
         title={t.today.sectorsHeading}
         meta={meta}
+        state={state}
         breadth={breadth}
         link={
           <PanelLink href="/piyasalar#sektor-performansi" className={styles.partLink}>
@@ -639,12 +653,13 @@ export async function ThemeSpotlight({ locale, t }: { locale: Locale; t: Diction
          iki satıra iniyordu. Yüzdenin hangi seansı anlattığı (veri
          dürüstlüğü 4) artık bandın künyesinde bir kez: son kapanışta ve
          açılış öncesinde künyenin sonuna eklenir. */
-      meta={
+      meta={t.today.themeExtremesMeta}
+      state={
         !session || board.phase === "lastClose"
-          ? `${t.today.themeExtremesMeta} · ${t.market.lastClose}`
+          ? t.market.lastClose
           : board.phase === "pre-market"
-            ? `${t.today.themeExtremesMeta} · ${t.market.preMarket}`
-            : t.today.themeExtremesMeta
+            ? t.market.preMarket
+            : undefined
       }
       /* GENİŞLİK KÜNYESİ KALKTI (29 Kasım, Tur 9; sahibinin sözü: "bunlar
          dışında diğerleri az gözüküyor, oraya biraz daha detay ekleyelim").
@@ -686,7 +701,7 @@ export async function ThemeSpotlight({ locale, t }: { locale: Locale; t: Diction
       }
       stamp={
         oldest ? (
-          <DataStamp
+          <DataStamp quiet
             labels={t.data}
             source={oldest.source}
             at={oldest.fetchedAt}
@@ -732,12 +747,14 @@ function extremeMembers(card: ThemeCard | null, end: "top" | "bottom"): ExtremeM
 
 function ThemeFrame({
   meta,
+  state,
   extremes,
   rest,
   stamp,
   t,
 }: {
   meta: string;
+  state?: string;
   extremes: React.ReactNode;
   /** Uçların dışındaki temalar (`OtherThemes`); yedekte yok. */
   rest?: React.ReactNode;
@@ -767,6 +784,7 @@ function ThemeFrame({
         <PartHead
           title={t.today.themesHeading}
           meta={meta}
+          state={state}
           link={
             <PanelLink href="/temalar" className={styles.partLink}>
               {t.today.themesLink}

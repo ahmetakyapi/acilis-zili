@@ -79,7 +79,7 @@ export function FlowSpotlight({ events, lead, leadEvent, labels, locale, nowMs, 
      sağında olabilir"). Kartın dibinde tam genişlikte bir satırdı. */
   const meta = (
     <p className={styles.meta}>
-      <span>{labels.source}: {leadEvent.source}</span>
+      <span className="max-sm:hidden">{labels.source}: {leadEvent.source}</span>
       {single ? (
         <Link href={single.href} prefetch={false}>{single.status === "analyzed" ? labels.readAnalysis : labels.viewCompany}<ArrowUpRight size={13} weight="bold" aria-hidden /></Link>
       ) : (

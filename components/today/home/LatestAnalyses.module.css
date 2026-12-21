@@ -153,9 +153,8 @@
 .tri { font-size: max(13px, 0.62em); line-height: 1; }
 
 /* ---- Satırlar ----
-   Dar kap (telefon): kimlik + hap bir hatta, altında İKİ ölçü kendi
-   etiketiyle (HBK sürprizi, ilk tepki — çeyreğin olay anı; yıllık gelir
-   kartta ve ayrıntıda). Geniş kap: tek hat, ölçüler sütunda, adlar
+   Dar kap (telefon): satır bir kart, üç ölçü kendi etiketiyle (22 Aralık;
+   aşağıda "TELEFONDA HER ANALİZ BİR KART"). Geniş kap: tek hat, ölçüler sütunda, adlar
    başlık satırında. */
 .row {
   display: grid;
@@ -204,13 +203,8 @@
 .metaItem::before { content: "·" / ""; position: absolute; left: 4px; opacity: 0.7; }
 .pill { grid-area: pill; }
 
-.metrics { grid-area: metrics; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 12px; }
-/* Dar kapta hücre iki hat: etiket üstte, altında hap (19 Aralık 2026;
-   önce sayı + kalın şerit). "Etiket … sayı" tek hatta denendi: 360'ta
-   "%155,5" komşu hücrenin "İlk Tepki" etiketine biniyordu (önizleme,
-   ölçüldü). */
+.metrics { grid-area: metrics; }
 .metric { display: grid; justify-items: start; align-content: start; gap: 6px; min-width: 0; }
-.metric[data-key="revenue"] { display: none; }
 .metricLabel { max-width: 100%; overflow: hidden; color: var(--text-muted); font-size: var(--text-small); font-weight: 500; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Başlık satırı: satırla aynı ızgara hattı (ad esner, ölçüler sabit, hap
@@ -229,7 +223,7 @@
    başlık hücrelerinin sağ kenarı 592 / 744 / 896 = her satırın değer
    hücreleri (fark 0), "Görüş" 916–1006 = hap 916–1006; 1280'de tek
    sütun (İlk Tepki) 756 = 756; başlık satırı 38 piksel; 390'da başlık yok.
-   1 ARALIK: telefonda etiket görünür (başlık satırı yok, satır iki ölçüyü
+   1 ARALIK: telefonda etiket görünür (başlık satırı yok, kart ölçülerini
    kendi adıyla taşır). */
 @container (min-width: 520px) {
   .colHead { display: flex; }
@@ -251,6 +245,47 @@
   .colHead .metric:not([data-key="reaction"]) { display: block; }
 }
 
+/* ---- TELEFONDA HER ANALİZ BİR KART (22 Aralık 2026) ----
+   Sahibinin sözü, iPhone ekran görüntüsüyle (440): "Bunlar da eksik
+   hissettiriyor, karmaşık, kaymış, böyle kabul edilemez." Öne çıkan kart
+   yüzeydeydi, altındaki iki satır (Oracle, Costco) sayfa zemininde, iki
+   ölçülü ve sağı boştu: aynı listenin üyeleri iki ayrı şey gibi okunuyordu.
+   Artık her satır aynı yüzeyde (kenar, zemin, yarıçap) bir kart: üstte
+   kimlik + görüş hapı, altta çukur bantta kartın ÜÇ ölçüsü eşit sütunda
+   (gelir, HBK sürprizi, ilk tepki), hairline'la bölünmüş. Sayı hapsız:
+   bant zaten çukur tonda, içinde ikinci bir zemin gerekmiyor. */
+.phoneOnly { display: none !important; }
+@container (max-width: 519.98px) {
+  .phoneOnly { display: block !important; }
+  .list > li { border: 0; }
+  .list > li + li { margin-top: 10px; }
+  .leadLink { margin-bottom: 0; }
+  .row {
+    row-gap: 14px; margin-inline: 0; padding: 16px;
+    border: 1px solid var(--line); border-radius: var(--radius-feature);
+    background: var(--premium-surface);
+  }
+  .row .rowLogo { align-self: center; }
+  .row { grid-template-areas: "logo who pill" "metrics metrics metrics"; column-gap: 12px; }
+  .row .metrics {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 12px 0; border-radius: 14px; background: var(--surface-sunken);
+  }
+  .row .metric { gap: 5px; padding-inline: 14px 8px; }
+  .row .metric + .metric { border-left: 1px solid var(--line); }
+  .row .fig {
+    display: inline-flex !important; justify-content: flex-start; min-width: 0; height: auto; padding: 0;
+    background: none; font-size: 16px; letter-spacing: -0.02em; line-height: 1.2;
+  }
+}
+/* Dar telefon (≤ 390): logo bir kademe küçük, hapın halkası düşer (puan
+   yanında yazılı); künye "ORCL · 2Ç FY2027 · 14 Ara" tek satıra yer açar. */
+@container (max-width: 379.98px) {
+  .row .rowLogo { width: 38px; height: 38px; }
+  .row .pill > svg { display: none; }
+  .row .metric { padding-inline: 11px 4px; }
+}
+
 /* Satırın oku: üzerine gelince hap yerinde kalır, ad mavileşir (sitenin
    satır dili: ton, kaldırma yok). */
 @media (hover: hover) and (pointer: fine) {
@@ -269,10 +304,19 @@
   .list { --row-out: 8px; }
   .list > li:nth-child(n+4) { display: none; }
 }
+/* KARTLAR ÖTEKİ PANELLERLE AYNI ENDE (22 Aralık 2026). Kart bölümün metin
+   hattından (35) başlıyordu, yani içindeki yazı 52'de: 390'da beklenti
+   satırına 76 piksel kalıyor, "Beklenti 62,2 Mr $" sarıyordu. Kartın KENARI
+   artık panellerin kenarında (18), yazısı metin hattında. 555:
+   bu payla liste kabı ekran − 36, yani 519; bir üstü geniş satır düzenine
+   (kap ≥ 520) düşerdi ve o düzen payını kaptan alır. */
+@media (max-width: 555px) {
+  .list { margin-inline: calc(var(--panel-inset) * -1); padding-inline: 0; }
+}
 @media (max-width: 639px) {
   .lead {
     grid-template-areas: "identity identity" "score score" "figures figures" "excerpt excerpt" "cta cta";
-    gap: 18px; padding: 22px 16px 18px;
+    gap: 18px; padding: 22px calc(var(--panel-inset) - 1px) 18px;
   }
   .lead::before { inset-inline: 16px; }
   .identity { gap: 14px; }
@@ -287,20 +331,32 @@
      hap sağda, üç hap aynı sağ sütunda (hizalama kuralı). */
   .figures > div {
     grid-row: auto; grid-template-rows: none;
-    grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 14px;
-    padding: 10px 14px 10px 16px;
+    grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 10px;
+    padding: 10px 14px;
   }
   .figures > div + div { border-left: 0; border-top: 1px solid var(--line); }
   .figures dt { white-space: normal; font-size: var(--text-base); font-weight: 500; color: var(--text-body); }
-  .figures dd { justify-content: flex-end; }
   /* Telefonda satır: solda etiket ve altında beklenti, sağda tutar + hap. */
   .figures > div { grid-template-rows: auto auto; row-gap: 2px; }
   .figures dt { grid-column: 1; grid-row: 1; }
-  .leadSub { grid-column: 1; grid-row: 2; justify-content: flex-start; }
-  .leadMain { grid-column: 2; grid-row: 1 / span 2; flex-wrap: nowrap; }
+  /* KAYMANIN NEDENİ (22 Aralık 2026, sahibinin iPhone'u, 440). Alt satır
+     `.figures dd { justify-content:flex-end }` ile sağa itiliyordu; buradaki
+     `.leadSub { flex-start }` tek sınıf olduğu için ona yeniliyordu (0,1,0
+     < 0,1,1). 21 Aralık'ta 500 genişlikte bakıldı ve gelir satırı sardığı
+     için solda görünüyordu; kısa satırlar (HBK, İlk Tepki) sütunun sağına
+     kayıktı. Kural artık yalnız değerin hücresinde. */
+  .leadSub { grid-column: 1; grid-row: 2; overflow-wrap: break-word; }
+  .leadMain { grid-column: 2; grid-row: 1 / span 2; flex-wrap: nowrap; justify-content: flex-end; }
   .leadValue { font-size: 17px; }
-  .hero { min-width: 96px; height: 34px; font-size: 17px; }
-  .excerpt { max-width: none; font-size: var(--text-base); line-height: 1.55; }
+  /* Üç hap aynı boyda: İlk Tepki'ninki 96 × 34, ötekiler 76 × 28 idi. */
+  .figures .fig { min-width: 80px; height: 30px; padding-inline: 10px; font-size: var(--text-base); letter-spacing: 0; }
+  .figures > div { min-height: 60px; }
+  .wideOnly { display: none !important; }
+  .leadSub .phoneOnly { display: inline !important; }
+  /* Açıklaması gizli satırda etiket iki satırın ortasında. */
+  .figures > div:not(:has(.leadSub:not(.wideOnly))) dt { grid-row: 1 / span 2; }
+  /* Özet kırpılmaz: yalnız ilk cümle, tam (lib/first-sentence.ts). */
+  .excerpt { display: block; max-width: none; font-size: var(--text-base); line-height: 1.55; }
 }
 
 @media (prefers-reduced-motion: reduce) {

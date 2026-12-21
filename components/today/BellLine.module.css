@@ -14,4 +14,3 @@
 .sub { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 6px; margin:0; font-size:var(--text-tiny); font-weight:500; line-height:1.4; color:var(--text-muted); }
 .sub time { color:var(--text-body); white-space:nowrap; }
 .early { justify-self:start; padding:1px 6px; border-radius:var(--radius-sm); background:var(--primary-wash); color:var(--primary-ink); font-size:var(--text-nano); font-weight:500; white-space:nowrap; }
-.main .early { grid-column:1; grid-row:2; margin-top:2px; }

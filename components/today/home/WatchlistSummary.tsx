@@ -166,7 +166,7 @@ export async function WatchlistSummary({ locale, t }: { locale: Locale; t: Dicti
           {insightsConfigured() && userSymbols.length >= WATCH_TODAY_MIN_COVERED && (
             <WatchlistToday locale={locale} labels={t.watchlistToday} variant="compact" />
           )}
-          <DataStamp
+          <DataStamp quiet
             labels={t.data}
             source={result.source}
             at={result.fetchedAt}

@@ -101,7 +101,7 @@ export async function YieldCard({ locale, t }: { locale: Locale; t: Dictionary }
         action={<PanelLink href="/makro">{t.common.showAll}</PanelLink>}
       />
       {curve && caption ? (
-        <div className="border-t border-line px-3 pb-3 pt-1 sm:px-4">
+        <div className="border-t border-line px-4 pb-3 pt-1">
           <YieldCurve
             compact
             curve={curve}
@@ -145,8 +145,10 @@ export async function YieldCard({ locale, t }: { locale: Locale; t: Dictionary }
         </div>
       )}
 
+      {/* Eğri çizildiyse gözlem günü efsanesinde ("Son · 22 Ara"): telefonda
+          ikinci kez yazılmaz (22 Aralık 2026). Eğri yoksa satır kalır. */}
       {observedAt && (
-        <p className="border-t border-line-soft px-4 py-2 text-tiny text-muted sm:px-5">
+        <p className={cn("border-t border-line-soft px-4 py-2 text-tiny text-muted sm:px-5", curve && caption && "max-sm:hidden")}>
           {[...new Set(values.filter(value => value.date).map(value => `${value.source} · ${formatEtDateCompact(value.date!, locale)}`))].join(" / ")}
         </p>
       )}
@@ -199,7 +201,7 @@ export async function YieldCard({ locale, t }: { locale: Locale; t: Dictionary }
                     ancak ikisi birden yedeğe düşünce tekrarlanır. */}
                 {vixDate && vixResult.ok && (
                   <span className="numeral text-tiny text-muted">
-                    {vixResult.ok && dailySourceLabel(vixResult.source)} · {formatEtDateCompact(vixDate, locale)}
+                    <span className="max-sm:hidden">{dailySourceLabel(vixResult.source)} · </span>{formatEtDateCompact(vixDate, locale)}
                   </span>
                 )}
                 {vixDelta !== null && vixDelta !== 0 && (

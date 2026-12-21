@@ -1,3 +1,4 @@
+import { SymbolRun } from "@/components/today/home/SymbolRun";
 import { withLocale } from "@/lib/i18n/routing";
 import styles from "@/components/today/TodayExperience.module.css";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
@@ -243,7 +244,7 @@ function StoriesSpotlightView({
                     {/* Semboller sarar, kesilmez (19 Aralık 2026, mobil tur 2):
                         390'da beş sembol "SFTBY · GEV · NVD…" diye kırpılıyordu. */}
                     <span className="numeral block text-small font-bold tracking-[0.02em] text-balance text-strong">
-                      {leadSymbols.join(" · ")}
+                      <SymbolRun symbols={leadSymbols} />
                     </span>
                     {leadSymbols.length === 1 && castMeta[leadSymbols[0]]?.name && (
                       <span className="block truncate text-tiny text-muted">

@@ -113,6 +113,10 @@
   .reading { padding-top:10px; }
 }
 
+/* Telefonda iç pay başlığın metin hattı (22 Aralık 2026; TechnicalPanel ile
+   aynı düzeltme: içerik başlığın 4 piksel sağındaydı). */
+@media (max-width:639px) { .body { padding-inline:calc(var(--panel-inset) - 1px); } }
+
 @media (prefers-reduced-motion: reduce) {
   .knob { animation:none; }
 }

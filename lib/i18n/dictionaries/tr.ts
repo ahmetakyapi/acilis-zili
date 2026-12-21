@@ -538,7 +538,7 @@ const tr = {
        değil, bilinen bir sayı. */
     sourceLine:
       "Fiyat: Alpaca konsolide veri akışı · Profil ve bilanço: Finnhub · Makro: FRED",
-    sourceNote: "Endeksler ETF üzerinden izlenir · seans içinde fiyat gerçek zamanlı (IEX), hacim ve seans dışı 15 dakika gecikmeli",
+    sourceNote: "Endeksler ve ülke borsaları ABD'deki fonlarla izlenir · seans içinde fiyat gerçek zamanlı (IEX); az işlem gören semboller, hacim ve seans dışı 15 dakika gecikmeli",
     // Kahramanın zil künyesi: hangi zile sayıldığı ve bir sonraki zil.
     bellOpen: "Açılış Zili",
     bellClose: "Kapanış Zili",
@@ -2422,7 +2422,7 @@ const tr = {
     ],
     stampTitle: "Kaynak ve Saat Damgası",
     stampBody: [
-      "Her veri kartının altında kaynağın adı ve verinin çekildiği saat yazıyor. Seans içinde fiyat gerçek zamanlı (IEX), az işlem gören sembollerde ve seans dışında 15 dakika gecikmeli; damga hangisi olduğunu söylüyor. Kayıt dünden kaldıysa tarih de yazılıyor; bayat olabilecek bir kayıt ayrıca işaretleniyor.",
+      "Her veri kartının altında kaynağın adı ve verinin çekildiği saat yazıyor; ana sayfanın telefon görünümünde bu bilgi sayfanın en altında tek notta toplanıyor. Seans içinde fiyat gerçek zamanlı (IEX), az işlem gören sembollerde ve seans dışında 15 dakika gecikmeli; damga hangisi olduğunu söylüyor. Kayıt dünden kaldıysa tarih de yazılıyor; bayat olabilecek bir kayıt ayrıca işaretleniyor.",
       "Bir yüzde hangi seansı anlattığını kanıtlamıyorsa \"bugün\" diye gösterilmiyor. Bir ölçü dürüstçe gösterilemiyorsa hiç gösterilmiyor: kart boş kalıyor ya da ölçü kaldırılıyor.",
     ],
     timeTitle: "Saat Türkiye Saatiyle",

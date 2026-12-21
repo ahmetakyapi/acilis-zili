@@ -318,7 +318,7 @@ export function EarningsTodayView({
               <span className="numeral block text-base font-bold leading-tight text-strong">
                 {row.symbol}
               </span>
-              <span className="block truncate text-tiny leading-tight text-muted">
+              <span className="block truncate text-tiny leading-tight text-muted max-sm:line-clamp-2 max-sm:whitespace-normal">
                 {row.name}
               </span>
             </span>
