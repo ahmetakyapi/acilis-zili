@@ -10,7 +10,8 @@ import { getAnalyses, getSymbolNames } from "@/lib/data";
 import { leadEps, leadRevenue, type LeadFigure } from "@/lib/analysis-lead";
 import { type Dictionary, type Locale } from "@/lib/i18n";
 import { analysisHref, verdictLabel, verdictOf, } from "@/lib/analysis";
-import { cn, formatCompact, formatEtDateCompact, formatPercent, formatPercentPlain, formatPrice, MONEY_GAP } from "@/lib/utils";
+import { splitFirstSentence } from "@/lib/first-sentence";
+import { cn, formatCompact, formatEtDateCompact, formatPercent, formatPercentPlain, formatPrice, MONEY_GAP, NO_VALUE } from "@/lib/utils";
 import { figureTone } from "@/lib/home-visuals";
 import rowStyles from "./LatestAnalyses.module.css";
 
@@ -131,6 +132,12 @@ type LeadCell = {
   digits: number;
   pctLabel: string | null;
   sub: string;
+  /** Alt satırın telefondaki kısa hâli ("Yıllık"). */
+  subShort?: string;
+  /** Alt satırın yalnız geniş ekranda yazan eki ("· Yıllık +%366"). */
+  subMore?: string;
+  /** Alt satır yalnız açıklama ("Bilanço Sonrası Fiyat Hareketi"): telefonda gizli. */
+  subQuiet?: boolean;
 };
 
 /** Öne çıkan kartın üç sütunu — tutar, sapma ve alt satır (saf). */
@@ -140,7 +147,7 @@ function buildLeadFigures(
   t: Dictionary,
 ): LeadCell[] {
   const L = t.analysisVisuals.list;
-  const money = (value: number) => `${formatCompact(value, locale)}${MONEY_GAP}$`;
+  const money = (value: number) => `${formatCompact(value, locale).replaceAll(" ", "\u00a0")}${MONEY_GAP}$`;
   const eps = (value: number) => formatPrice(value, locale, { currency: true });
   const cells: LeadCell[] = [];
   const revenue: LeadFigure = leadRevenue(row, row.revenueEstimate);
@@ -155,10 +162,12 @@ function buildLeadFigures(
       pctLabel: revenue.basis === "estimate" ? L.surpriseLabel : revenue.basis === "yoy" ? L.yoyLabel : null,
       sub:
         revenue.basis === "estimate" && revenue.estimate !== null
-          ? [L.estimate.replace("{value}", money(revenue.estimate)), yoy].filter(Boolean).join(" \u00b7\u00a0")
+          ? L.estimate.replace("{value}", money(revenue.estimate))
           : revenue.basis === "yoy"
             ? L.yoyLabel
             : "",
+      subShort: revenue.basis === "yoy" ? L.yoyShort : undefined,
+      subMore: revenue.basis === "estimate" && revenue.estimate !== null && yoy ? ` \u00b7\u00a0${yoy}` : undefined,
     });
   }
   const epsFigure = leadEps(row);
@@ -182,6 +191,7 @@ function buildLeadFigures(
       digits: 1,
       pctLabel: null,
       sub: L.reactionNote,
+      subQuiet: true,
     });
   }
   return cells;
@@ -228,7 +238,8 @@ export function LatestAnalysesView({
           okuyucuda kalır. Başlık satırı süs: `aria-hidden` (adlar hücrede
           `sr-only`). Kaç sütunun göründüğüne yine panelin eni karar verir
           (kap sorgusu). 1 ARALIK: dar kapta (telefon) başlık yok, satır
-          iki ölçüyü kendi etiketiyle taşır (module.css → "TELEFONDA"). */}
+          bir kart ve üç ölçüyü kendi etiketiyle taşır (22 Aralık; module.css
+          → "TELEFONDA HER ANALİZ BİR KART"). */}
       <ul className={cn("divide-y divide-line-soft", rowStyles.list)}>
         {analyses.map((row, index) => {
           const verdict = verdictOf(row.verdict);
@@ -265,6 +276,7 @@ export function LatestAnalysesView({
                söyler (lib/analysis-lead.ts). Tepkinin tutarı yok: hap ve
                neyin hareketi olduğu. */
             const leadFigures = buildLeadFigures(row, locale, t);
+            const [lede, rest] = splitFirstSentence(row.headline);
             return (
               <li key={`${row.symbol}-${row.period}`}>
                 <Link href={analysisHref(row.symbol, row.period)} prefetch={false} className={rowStyles.leadLink} data-verdict={verdict}>
@@ -306,12 +318,22 @@ export function LatestAnalysesView({
                               )}
                               {figure.pctLabel && <span className="sr-only">{figure.pctLabel}</span>}
                             </dd>
-                            <dd className={rowStyles.leadSub}>{figure.sub}</dd>
+                            <dd className={cn(rowStyles.leadSub, figure.subQuiet && rowStyles.wideOnly)}>
+                              <span>
+                                {figure.subShort
+                                  ? <><span className={rowStyles.wideOnly}>{figure.sub}</span><span className={rowStyles.phoneOnly}>{figure.subShort}</span></>
+                                  : figure.sub}
+                                {figure.subMore && <span className={rowStyles.wideOnly}>{figure.subMore}</span>}
+                              </span>
+                            </dd>
                           </div>
                         ))}
                       </dl>
                     )}
-                    <p lang={row.locale} className={rowStyles.excerpt}>{row.headline}</p>
+                    <p lang={row.locale} className={rowStyles.excerpt}>
+                      {lede}
+                      {rest && <span className={rowStyles.wideOnly}> {rest}</span>}
+                    </p>
                     <span className={rowStyles.cta}>{t.dayFlow.readAnalysis}<ArrowUpRight size={15} weight="bold" /></span>
                   </SpotlightCard>
                 </Link>
@@ -378,12 +400,12 @@ export function LatestAnalysesView({
                 <span className={rowStyles.metrics}>
                   {figuresOf(row).map((figure) => (
                     <span key={figure.key} className={rowStyles.metric} data-key={figure.key}>
-                      {figure.value !== null && (
-                        <>
-                          <span className={rowStyles.metricLabel}>{figure.label}</span>
-                          <FigurePill value={figure.value} digits={figure.digits} locale={locale} />
-                        </>
-                      )}
+                      {/* Değeri olmayan ölçü geniş listede boş hücre, telefonun
+                          kartında "–": üç sütun her kartta yerinde kalır. */}
+                      <span className={cn(rowStyles.metricLabel, figure.value === null && rowStyles.phoneOnly)}>{figure.label}</span>
+                      {figure.value !== null
+                        ? <FigurePill value={figure.value} digits={figure.digits} locale={locale} />
+                        : <span className={cn(rowStyles.fig, rowStyles.phoneOnly)}>{NO_VALUE}</span>}
                     </span>
                   ))}
                 </span>

@@ -99,14 +99,22 @@
   .companies { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .company:nth-child(n+3) { display:none; }
 }
-/* Telefon (390'da kap ~356, gündem ~276): buton şirketlerin altına iner
-   ve sağa yaslanır; iki şirket yan yana, sembol üstte ad altta (ada ~95
-   piksel kalıyor, tek satırda sembolün yanında 40'a düşüyordu). */
+/* TELEFON: ALT ALTA, SON SATIR EYLEM (22 Aralık 2026, sahibinin iPhone'u,
+   440: "karmaşık, kaymış"). İki şirket yan yanayken ada ~95 piksel
+   kalıyordu ("Enerpac Tool Gr…", "Eaton Vance Se…") ve "Tümünü Gör" hapı
+   tepsinin sağ dibinde tek başına yüzüyordu. Şimdi şirketler alt alta,
+   sembol ve ad tek satırda tam genişlikte; eylem tepsinin son satırı:
+   hairline'la ayrık, solda söz, sağda sayı ve ok, hap yok. */
 @container schedule (max-width:489px) {
   .row { grid-template-columns:44px minmax(0,1fr); gap:12px; }
-  .reports { grid-template-columns:minmax(0,1fr); padding:8px; }
-  .more { justify-self:end; min-height:30px; }
-  .identity { display:grid; gap:0; }
+  .reports { grid-template-columns:minmax(0,1fr); gap:10px; padding:10px 12px 0; }
+  .companies { grid-template-columns:minmax(0,1fr); }
+  .identity { gap:8px; }
+  .more {
+    justify-content:flex-start; min-height:40px; padding:0; border:0; border-radius:0;
+    border-top:1px solid var(--line); background:none;
+  }
+  .more > :first-child { margin-right:auto; }
 }
 .missing { padding:8px calc(var(--panel-inset) - 1px) 12px; color:var(--text-muted); font-size:var(--text-small); }
 .event:focus-visible, .reports:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }
@@ -125,8 +133,6 @@
   .company { gap:6px; }
 }
 @container schedule (max-width:280px) {
-  .companies { grid-template-columns:minmax(0,1fr); }
-  .company:nth-child(n+2) { display:none; }
   .event { grid-template-columns:minmax(0,1fr) auto; gap:2px 7px; }
   .event .title { grid-row:2; grid-column:1/-1; }
   .event .noTime { white-space:nowrap; }

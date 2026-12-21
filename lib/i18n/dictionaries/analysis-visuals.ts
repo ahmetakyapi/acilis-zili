@@ -43,6 +43,7 @@ export const analysisVisualsTr = {
     yoy: "Yıllık {value}",
     surpriseLabel: "Beklentiye Göre",
     yoyLabel: "Geçen Yılın Aynı Çeyreğine Göre",
+    yoyShort: "Yıllık",
     reactionNote: "Bilanço Sonrası Fiyat Hareketi",
   },
 };
@@ -78,6 +79,7 @@ export const analysisVisualsEn: typeof analysisVisualsTr = {
     yoy: "YoY {value}",
     surpriseLabel: "vs. Estimate",
     yoyLabel: "vs. Same Quarter Last Year",
+    yoyShort: "Year Over Year",
     reactionNote: "Post-Earnings Price Move",
   },
 };
