@@ -2,6 +2,7 @@ import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import {
   DataError,
   DataStamp,
+  quietStamp,
   EmptyState,
   Panel,
   PanelHeader,
@@ -360,9 +361,13 @@ function DayMoversView({
           sayıların NE ZAMAN alındığını söylemiyordu. Yan kolondaki
           komşularının (endeksler, favoriler) hepsinde damga vardı; en hızlı
           bayatlayan sayıları basan panelde yoktu. */}
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-line-soft px-4 py-2 sm:px-5">
-        <p className="text-tiny text-muted">{note}</p>
-        <DataStamp
+      {/* TELEFONDA KÜNYE SUSAR (22 Aralık 2026, sahibinin sözü: "daha az
+          açıklama olmalı bence mobilde"): hangi seansın hareketi olduğunu
+          panelin başlığı söylüyor; satır yalnız damganın söyleyecek sözü
+          varsa (bayat veri, IEX atfı) kalır — `quietStamp`. */}
+      <div className={cn("flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-line-soft px-4 py-2 sm:px-5", quietStamp({ source, stale }) && "max-sm:hidden")}>
+        <p className="text-tiny text-muted max-sm:hidden">{note}</p>
+        <DataStamp quiet
           labels={t.data}
           source={source}
           at={fetchedAt}

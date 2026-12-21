@@ -621,7 +621,7 @@ function FigureList({
     <div className={styles.figs} data-alone={alone || undefined}>
       <p className={styles.figsHead}>
         <span>{D.figuresLabel}</span>
-        {trailShown && <span>{D.trailNote.replace("{n}", String(trailLength))}</span>}
+        {trailShown && <span className="max-sm:hidden">{D.trailNote.replace("{n}", String(trailLength))}</span>}
       </p>
       <ul
         className={styles.figGrid}

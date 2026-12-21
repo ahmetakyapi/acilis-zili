@@ -235,6 +235,7 @@ export function IndexLive({
       at={feed.fetchedAt}
       stale={feed.stale}
       locale={locale}
+      quiet
       className={heading ? styles.indexStamp : undefined}
     />
   );
@@ -251,7 +252,14 @@ export function IndexLive({
                 ("… Fonlar · Bugün ·", canlı 390/360). Noktadan sonra bölünmez
                 boşluk: kırılım yalnız noktanın önünde, nokta yeni satırı
                 sonraki sözle başlatır. */}
-            <span>{[headingNote, shared].filter(Boolean).join(" \u00b7\u00a0")}</span>
+            {/* TELEFONDA YALNIZ SEANS (22 Aralık 2026): fon açıklaması < 640'ta
+                gizli — sembol (QQQ, SPY) her kartta yazılı, açıklama sayfanın
+                dibindeki tek notta. Kalan söz yüzdenin hangi seansı
+                anlattığı ("Seans Kapanışı"); o düşmez. */}
+            <span>
+              {headingNote && <span className="max-sm:hidden">{headingNote}{shared && " \u00b7\u00a0"}</span>}
+              {shared}
+            </span>
           </div>
           {stamp}
           {ranking && (

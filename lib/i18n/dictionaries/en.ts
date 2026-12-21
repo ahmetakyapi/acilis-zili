@@ -403,7 +403,7 @@ const en: typeof tr = {
     todayFlow: "Today's Flow",
     sourceLine:
       "Prices: Alpaca consolidated tape · Profiles and earnings: Finnhub · Macro: FRED",
-    sourceNote: "Indices tracked via ETFs · real-time IEX prices in session, volume and extended hours delayed 15 min",
+    sourceNote: "Indices and country markets tracked via US-listed funds · real-time IEX prices in session; thinly traded symbols, volume and extended hours delayed 15 min",
     bellOpen: "Opening Bell",
     bellClose: "Closing Bell",
     nextOpen: "Next Open",
@@ -1894,7 +1894,7 @@ const en: typeof tr = {
     ],
     stampTitle: "Source and Time Stamps",
     stampBody: [
-      "Under every data card you will find the source name and the time the data was fetched. In session prices are real-time (IEX); thinly traded symbols and extended hours are 15 minutes delayed, and the stamp says which. If a record is from yesterday the date is written out; a record that may be stale is flagged.",
+      "Under every data card you will find the source name and the time the data was fetched; on phones the home page gathers this in a single note at the bottom. In session prices are real-time (IEX); thinly traded symbols and extended hours are 15 minutes delayed, and the stamp says which. If a record is from yesterday the date is written out; a record that may be stale is flagged.",
       "A percentage that cannot prove which session it describes is not shown as \"today\". A measure that cannot be shown honestly is not shown at all: the card stays empty or the measure is removed.",
     ],
     timeTitle: "Times in Turkish Time",

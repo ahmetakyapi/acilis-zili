@@ -263,8 +263,11 @@
   .indexStamp [aria-hidden] { display:none; }
 }
 @media (max-width:639px) {
-  .indexLive > .indexHeading { grid-template-columns:minmax(0,1fr) auto; row-gap:4px; }
-  .indexStamp { grid-column:1 / -1; grid-row:2; justify-content:flex-start; max-width:none; text-align:left; }
+  /* 22 Aralık 2026: damga telefonda susuyor (`DataStamp quiet`); kalan tek
+     hâl (bayat uyarısı, IEX atfı) başlığın altında, anahtarın solunda. */
+  .indexLive > .indexHeading { grid-template-columns:minmax(0,1fr) auto; grid-template-rows:1fr auto; row-gap:0; }
+  .indexStamp { grid-column:1; grid-row:2; justify-content:flex-start; max-width:none; text-align:left; }
+  .indexModes { grid-column:2; grid-row:1 / span 2; }
 }
 /* Dört fonun gün içi şekli / ortak ölçekte getirisi. Tek başlık, aynı
    damga. Anahtarın iki 44 px hedefi yanında künye dar ekranda sarılabilir. */
@@ -1056,9 +1059,9 @@
      Açılış Ziline Kalan                              [zil]
      02 Gün  00 Saat  13 Dakika                              ← saniye son saatte
      (seans şeridi — yalnız seans günü, sade)
-     Pazartesi 17:30'da Çalıyor              09:30 NY       ← BellLine
-     Kapanış Zili 00:00 TR
-     ● Hafta Sonu → Gece Seansı Pzt 05:00 TR                 ← künye, en altta
+     Pazartesi 17:30'da Çalıyor              09:30 NY       ← BellLine, yalnız
+                                                              şerit yokken
+   (Durum hapı 22 Aralık'tan beri başlığın altında, tek başına.)
 
    Sıra DOM'u değiştirmeden ızgara alanlarıyla kuruluyor: `.heroTopRow` ve
    `.countdownBlock` telefonda `display:contents`, çocukları kopya kolonunun
@@ -1075,7 +1078,7 @@
   .heroCopy {
     grid-template-columns:minmax(0,1fr) auto;
     grid-template-rows:none;
-    grid-template-areas:"top top" "title bell" "count count" "rail rail" "bells bells" "status status";
+    grid-template-areas:"top top" "title bell" "status bell" "count count" "rail rail" "bells bells";
     column-gap:10px;
     align-items:center;
   }
@@ -1092,6 +1095,13 @@
   .railSlot[data-off-day] { display:none; }
   .heroCopy .bellLine { grid-area:bells; display:grid; margin-top:12px; }
   .countdownBlock .copyBells { display:none; }
-  /* Durum hapı ve gece seansı notu künye: en altta, küçük ve ikincil. */
-  .heroTopRow .phaseLink { grid-area:status; align-self:start; justify-self:start; margin-top:12px; }
+  /* DURUM HAPI BAŞLIĞIN ALTINDA, TEK BAŞINA (22 Aralık 2026, sahibinin
+     sözü: "Mobilde buralar karmaşık… daha az açıklama olmalı"). Kartın
+     dibinde "● Kapanış Sonrası → Borsa Arası 04:00 TR" ayrı bir satırdı;
+     sıradaki ara geçiş telefonda gizli (dokununca açılan /abd-borsasi-
+     saatleri hepsini yazıyor). Hap başlıkla birlikte zilin iki satırını
+     paylaşıyor, kendi satırını açmıyor. */
+  .heroTopRow .headline { align-self:end; }
+  .heroTopRow .phaseLink { grid-area:status; align-self:start; justify-self:start; margin-top:6px; }
+  .phaseNext { display:none; }
 }

@@ -1,3 +1,4 @@
+import { SymbolRun } from "@/components/today/home/SymbolRun";
 import { Panel, PanelHeader, PanelLink } from "@/components/ui/primitives";
 import { getHolidays, getSymbolNames } from "@/lib/data";
 import { technicalCompanyName } from "@/components/technical/directory-data";
@@ -338,7 +339,7 @@ export function TechnicalPanelView({
         {pending.length > 0 && (
           <p className={styles.pending}>
             <span className={styles.pendingTag}>{t.technical.pendingLabel}</span>
-            <span className={styles.pendingSymbols}>{pending.map((item) => item.symbol).join(" · ")}</span>
+            <span className={styles.pendingSymbols}><SymbolRun symbols={pending.map((item) => item.symbol)} /></span>
           </p>
         )}
 
@@ -354,15 +355,17 @@ export function TechnicalPanelView({
                 <dd className="numeral">{latest}</dd>
               </div>
             )}
+            {/* Telefonda yalnız son yayın (22 Aralık 2026): elindeki görüşün
+                yaşı kalır, takvimi ve yöntem notu düşer. */}
             {next && (
-              <div>
+              <div className={styles.wideOnly}>
                 <dt>{t.technical.nextEdition}</dt>
                 <dd className="numeral">{next}</dd>
               </div>
             )}
           </dl>
         )}
-        {groups.some((group) => group.items.length > 0) && <p className={styles.note}>{t.technical.statusNote}</p>}
+        {groups.some((group) => group.items.length > 0) && <p className={cn(styles.note, styles.wideOnly)}>{t.technical.statusNote}</p>}
       </div>
     </Panel>
   );

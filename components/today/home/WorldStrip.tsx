@@ -1,6 +1,6 @@
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import type { CSSProperties } from "react";
-import { DataError, DataStamp, Panel, PanelHeader } from "@/components/ui/primitives";
+import { DataError, DataStamp, Panel, PanelHeader, quietStamp } from "@/components/ui/primitives";
 import { getStatus } from "@/lib/data";
 import { quoteBasis } from "@/lib/market-hours";
 import { getDisplayQuotes } from "@/lib/providers";
@@ -278,11 +278,16 @@ function WorldStripView({
       {/* DAMGA BURADA DA VAR. Künye fonun neyi vekil ettiğini söylüyordu ama
           yüzdelerin yaşını söyleyen hiçbir şey yoktu; panel tam da bayat
           veriyi büyük puntoyla göstermenin yasak olduğu yerdi. */}
-      <div className={cn("border-t border-line-soft px-4 py-3 sm:px-5", pair.foot)}>
-        <p className="text-tiny leading-relaxed text-muted">
+      {/* TELEFONDA (22 Aralık 2026, sahibinin sözü: "daha az açıklama olmalı
+          bence mobilde"): üç satırlık fon açıklaması gizli, ülkelerin fonla
+          izlendiği sayfanın dibindeki tek notta (`today.sourceNote`). Bu
+          seansta hiç işlem yoksa kısa söz kalır: "Son Kapanış". */}
+      <div className={cn("border-t border-line-soft px-4 py-3 sm:px-5", !allLastClose && quietStamp({ source, stale }) && "max-sm:hidden", pair.foot)}>
+        {allLastClose && <p className="text-tiny text-muted sm:hidden">{t.market.lastClose}</p>}
+        <p className="text-tiny leading-relaxed text-muted max-sm:hidden">
           {allLastClose ? t.today.worldLastCloseHint : t.today.worldMarketsHint}
         </p>
-        <DataStamp
+        <DataStamp quiet
           labels={t.data}
           source={source}
           at={fetchedAt}
