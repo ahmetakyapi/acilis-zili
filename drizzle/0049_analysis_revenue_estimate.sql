@@ -1,0 +1,1 @@
+ALTER TABLE "earnings_analyses" ADD COLUMN "revenue_estimate" double precision;

@@ -344,6 +344,13 @@
       "when": 1795830731549,
       "tag": "0048_page_views_route_visitor_idx",
       "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1797860907633,
+      "tag": "0049_analysis_revenue_estimate",
+      "breakpoints": true
     }
   ]
 }
