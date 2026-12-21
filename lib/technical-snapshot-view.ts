@@ -50,7 +50,10 @@ export function pivotScale(
   const liveAtr = livePrice !== null && atr !== null && Number.isFinite(atr) && atr > 0 ? atr : null;
   const values = raw.map((level) => level.value);
   if (livePrice !== null) values.push(livePrice);
-  if (liveAtr !== null && livePrice !== null) values.push(livePrice - liveAtr, livePrice + liveAtr);
+  /* ATR BANDI EKSENİ GENİŞLETMEZ (21 Aralık 2026, canlı ALAB ölçümü). Bant
+     ekseni ±21 $ uzatınca beş pivot şeridin orta üçte birine sıkışıyor,
+     `spreadLabels` etiketleri çentiklerinden 180 piksele kadar uzağa itiyordu
+     ("2. Destek" fiyatın solunda okunuyordu). Bant eksene kırpılır. */
   const lo = Math.min(...values);
   const hi = Math.max(...values);
   const span = hi - lo || Math.abs(hi) * 0.02 || 1;
@@ -71,7 +74,12 @@ export function pivotScale(
         ? { value: livePrice, at: priceAt }
         : null,
     band:
-      liveAtr !== null && livePrice !== null ? { from: at(livePrice - liveAtr), to: at(livePrice + liveAtr) } : null,
+      liveAtr !== null && livePrice !== null
+        ? {
+            from: Math.max(SCALE_PAD, at(livePrice - liveAtr)),
+            to: Math.min(1 - SCALE_PAD, at(livePrice + liveAtr)),
+          }
+        : null,
     supportZone: { from: Math.min(byKey("s2"), byKey("p")), to: Math.max(byKey("s2"), byKey("p")) },
     resistanceZone: { from: Math.min(byKey("p"), byKey("r2")), to: Math.max(byKey("p"), byKey("r2")) },
   };

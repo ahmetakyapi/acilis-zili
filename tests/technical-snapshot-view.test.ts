@@ -5,7 +5,7 @@ import { centeredSpan, gapLimit, macdLimit, pivotScale, pricePlace } from "../li
 /* Sahibinin ekran görüntüsündeki sayılar (21 Aralık 2026): fiyat S2'nin altında. */
 const PIVOTS = { s2: 221.13, s1: 230.87, p: 237.44, r1: 247.18, r2: 253.75 };
 
-test("pivotScale: eksen fiyatı ve ATR bandını kapsar, sıra korunur", () => {
+test("pivotScale: eksen fiyatı kapsar, ATR bandı eksene kırpılır, etiket çentiğinde kalır", () => {
   const scale = pivotScale(PIVOTS, 219.8, 21.1);
   assert.ok(scale);
   const ats = scale.levels.map((level) => level.at);
@@ -15,8 +15,11 @@ test("pivotScale: eksen fiyatı ve ATR bandını kapsar, sıra korunur", () => {
   assert.ok(scale.band);
   assert.ok(scale.band.from >= 0 && scale.band.to <= 1);
   assert.ok(Math.abs(scale.band.from - 0.06) < 1e-9, "bandın alt ucu eksenin başı");
-  assert.ok(scale.band.from < scale.price.at && scale.price.at < scale.band.to);
+  assert.ok(scale.band.from <= scale.price.at && scale.price.at < scale.band.to);
   assert.ok(scale.supportZone.to === scale.resistanceZone.from, "kuşaklar P'de birleşir");
+  for (const level of scale.levels) {
+    assert.ok(Math.abs(level.labelAt - level.at) < 0.05, `${level.key} etiketi çentiğinden kopmaz`);
+  }
 });
 
 test("pivotScale: etiketler en az aralıkla itilir ve kutuda kalır", () => {
