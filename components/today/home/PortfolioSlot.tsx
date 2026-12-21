@@ -368,7 +368,7 @@ function PortfolioSummary({
 
       <div className={styles.foot}>
         {quotes ? (
-          <DataStamp labels={t.data} source={quotes.source} at={quotes.fetchedAt} stale={quotes.stale} locale={locale} />
+          <DataStamp quiet labels={t.data} source={quotes.source} at={quotes.fetchedAt} stale={quotes.stale} locale={locale} />
         ) : (
           <span />
         )}

@@ -14,13 +14,19 @@ import styles from "./BellLine.module.css";
  * — altı ayrı bilgi) üst üste duruyordu. Burada tek cümle kalıyor:
  *
  *   Pazartesi 17:30'da Çalıyor              09:30 NY
- *   Kapanış Zili 00:00
  *
- * Birinci satır sayacın saydığı zil (TR saati ana, NY ikincil ve sağda),
- * ikinci satır öteki zil — seans içinde sonraki açılış. Masaüstü ve
+ * Sayacın saydığı zil: TR saati ana, NY ikincil ve sağda. Masaüstü ve
  * tablette iki karolu `BellLedger` yerinde; ikisinden yalnız biri görünür
  * (`display:none`, ekran okuyucu da bir kez duyar — TodayExperience.module.css
  * → "TELEFONDA TEK MESAJ").
+ *
+ * 22 ARALIK 2026, SADELEŞTİ (sahibinin sözü, 440 ekran görüntüsüyle:
+ * "Mobilde buralar karmaşık… daha az açıklama olmalı"). Seans gününde
+ * şeridin üstünde "Açılış 17:30 · Kapanış 00:00" zaten yazıyor; hemen
+ * altındaki karo aynı iki saati bir kez daha, NY karşılığıyla söylüyordu.
+ * Artık şerit görünüyorsa (`railShown`) karo hiç basılmaz. Şerit yokken
+ * (hafta sonu, tatil) tek satır kalır: ne zaman çalıyor. İkinci satır yalnız
+ * ERKEN KAPANIŞ gününde ve şerit olsa da: saat farklı, okur kaçırmamalı.
  *
  * Sunucu bileşeni: dakikada bir bile değişen bir şey yok; okuyucunun gece
  * yarısında "Bugün / Yarın" sayfa tazelenmesiyle kayar (page.tsx →
@@ -31,12 +37,15 @@ export function BellLine({
   t,
   status,
   nowMs,
+  railShown,
   className,
 }: {
   locale: Locale;
   t: Dictionary;
   status: MarketStatus;
   nowMs: number;
+  /** Telefonda seans şeridi basılıyor mu (`railOnPhone`). */
+  railShown: boolean;
   className?: string;
 }) {
   const trading = status.session === "regular";
@@ -44,17 +53,17 @@ export function BellLine({
   const altZone = secondaryZone(locale);
   const tags = zoneTag(locale);
   const target = trading ? status.nextClose : status.nextOpen;
-  const other = trading ? status.nextOpen : status.nextClose;
+  const early = etParts(status.nextClose).minutes !== SESSION_BOUNDS.regularClose;
+  if (railShown && !early) return null;
   const weekdayLong = new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-US", { timeZone: zone, weekday: "long" });
-  const weekdayShort = new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-US", { timeZone: zone, weekday: "short" });
 
   /* "Bugün" · "Yarın" · ötesi hafta günü. Okuyucu pazartesiyi arıyor,
      "3 Gün Sonra"yı değil (BellLedger → dayOf ile aynı gerekçe). */
-  function dayOf(at: Date, long: boolean) {
+  function dayOf(at: Date) {
     const away = bellDaysAway(at, nowMs, zone);
     if (away <= 0) return t.calendar.today;
     if (away === 1) return t.calendar.tomorrow;
-    return (long ? weekdayLong : weekdayShort).format(at);
+    return weekdayLong.format(at);
   }
 
   const time = formatInZone(target, zone);
@@ -62,33 +71,32 @@ export function BellLine({
      09:30"); Türkçe ek saatin okunuşundan (bell-line.ts → trLocative). Saat
      ayrı kalın öğe: satırdaki tek 600. */
   const [before, after] = t.today.bellRings
-    .replace("{day}", dayOf(target, true))
+    .replace("{day}", dayOf(target))
     .replace("{suffix}", trLocative(time))
     .split("{time}");
-  const otherEarly = !trading && etParts(other).minutes !== SESSION_BOUNDS.regularClose;
-  const targetEarly = trading && etParts(target).minutes !== SESSION_BOUNDS.regularClose;
 
   return (
     <div className={[styles.line, className].filter(Boolean).join(" ")} role="group" aria-label={t.today.bellsLabel}>
-      <p className={styles.main}>
-        <time dateTime={target.toISOString()} className={styles.when}>
-          {before}
-          <strong className="numeral">{time}</strong>
-          {after}
-        </time>
-        {targetEarly && <span className={styles.early}>{t.market.earlyClose}</span>}
-        <span className={`numeral ${styles.alt}`}>
-          {formatInZone(target, altZone)} {tags.secondary}
-        </span>
-      </p>
-      <p className={styles.sub}>
-        <span>{trading ? t.today.nextOpen : t.today.bellClose}</span>
-        <time dateTime={other.toISOString()} className="numeral">
-          {trading ? `${dayOf(other, false)} ` : ""}
-          {formatInZone(other, zone)} {tags.primary}
-        </time>
-        {otherEarly && <span className={styles.early}>{t.market.earlyClose}</span>}
-      </p>
+      {!railShown && (
+        <p className={styles.main}>
+          <time dateTime={target.toISOString()} className={styles.when}>
+            {before}
+            <strong className="numeral">{time}</strong>
+            {after}
+          </time>
+          <span className={`numeral ${styles.alt}`}>
+            {formatInZone(target, altZone)} {tags.secondary}
+          </span>
+        </p>
+      )}
+      {early && (
+        <p className={styles.sub}>
+          <span className={styles.early}>{t.market.earlyClose}</span>
+          <time dateTime={status.nextClose.toISOString()} className="numeral">
+            {t.today.bellClose} {formatInZone(status.nextClose, zone)} {tags.primary}
+          </time>
+        </p>
+      )}
     </div>
   );
 }

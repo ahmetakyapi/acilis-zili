@@ -383,7 +383,7 @@ export default async function TodayPage() {
               {/* TELEFONDA TEK CÜMLE (19 Aralık 2026): iki karolu künyenin
                   yerine "Pazartesi 17:30'da Çalıyor". İkisinden yalnız biri
                   görünür — gerekçe BellLine.tsx. */}
-              <BellLine locale={locale} t={t} status={status} nowMs={nowMs} className={styles.bellLine} />
+              <BellLine locale={locale} t={t} status={status} nowMs={nowMs} railShown={railOnPhone(timeline)} className={styles.bellLine} />
             </div>
           </div>
           <section className={styles.indexDeck} aria-labelledby="hero-indices">
@@ -394,7 +394,7 @@ export default async function TodayPage() {
             <Suspense
               fallback={
                 <>
-                  <div className={styles.indexHeading}><div>{indexHeading}<span>{t.today.experienceIndexNote}</span></div></div>
+                  <div className={styles.indexHeading}><div>{indexHeading}<span className="max-sm:hidden">{t.today.experienceIndexNote}</span></div></div>
                   <IndexSkeleton />
                 </>
               }
@@ -955,11 +955,15 @@ export default async function TodayPage() {
       <FillColumn />
 
       {/* ---- Kaynak künyesi ---- */}
-      <footer data-home-section="sources" className={cn(styles.wideRow, "flex flex-wrap justify-between gap-x-6 gap-y-1 pt-2 text-tiny text-muted")}>
+      <footer data-home-section="sources" className={cn(styles.wideRow, "flex flex-wrap justify-between gap-x-6 gap-y-1 pt-2 text-tiny text-muted max-sm:px-(--panel-inset)")}>
         {/* Ayraç sonraki söze bağlı (28 Kasım, Görsel Tur 5): 390'da satır
             "Finnhub ·" diye noktadan sonra kırılıyordu. Noktadan sonra
             bölünmez boşluk; kırılım noktanın önünde. */}
-        <span>{t.today.sourceLine.replaceAll(" · ", " \u00b7\u00a0")}</span>
+        {/* Telefonda yalnız ikinci cümle (22 Aralık 2026): sağlayıcı satırı
+            hemen altındaki site alt bilgisinde de yazıyor. Panellerin
+            damgası telefonda susuyor (`DataStamp quiet`), gecikme bilgisinin
+            yeri burası. */}
+        <span className="max-sm:hidden">{t.today.sourceLine.replaceAll(" · ", " \u00b7\u00a0")}</span>
         <span>{t.today.sourceNote.replaceAll(" · ", " \u00b7\u00a0")}</span>
       </footer>
     </div>

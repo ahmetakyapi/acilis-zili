@@ -672,6 +672,11 @@ const DELAYED_PROVIDERS = new Set(["alpaca"]);
    düzeyi damga 18 → 35; liste raporda. Yeni bir sayfa düzeyi damga da
    aynı sınıfı alır. 1 Aralık 2026: `max-sm:` öneki kalktı — pay her
    genişlikte (masaüstünde 21; gerekçe globals.css → "PANEL İÇ PAYI"). */
+/** Sessiz damganın telefonda söyleyecek sözü yok mu (kabını da gizlemek için). */
+export function quietStamp({ source, stale }: { source: string; stale?: boolean }): boolean {
+  return !stale && source !== "alpaca-live" && source !== "alpaca-mixed";
+}
+
 export function DataStamp({
   source,
   at,
@@ -679,6 +684,7 @@ export function DataStamp({
   locale,
   labels,
   note,
+  quiet = false,
   className,
 }: {
   source: string;
@@ -688,6 +694,8 @@ export function DataStamp({
   /** Sözlüğün `data` bloğu — çağıran sunucu bileşeni onu zaten okuyor. */
   labels: DataStampLabels;
   note?: string;
+  /** Telefonda susan damga (ana sayfa) — gerekçe aşağıda, "TELEFONDA SESSİZ". */
+  quiet?: boolean;
   className?: string;
 }) {
   /* Damga saati OKUYUCUNUN BİRİNCİL SAATİYLE basılır — sunucu UTC'de koşsa
@@ -751,20 +759,33 @@ export function DataStamp({
         ? labels.sourceSeed
         : source);
 
+  /* TELEFONDA SESSİZ (22 Aralık 2026, sahibinin sözü: "Mobilde buralar
+     karmaşık, Alpaca 15 dk gecikmeli kısımları falan da göz yoruyor, daha
+     az açıklama olmalı"). Ana sayfada aynı künye altı panelde yineleniyordu.
+     `quiet` damga < 640'ta kaynak, saat ve gecikmeyi basmaz; bilgi sayfanın
+     dibinde bir kez duruyor (`today.sourceNote`). İki şey SUSMAZ: bayat
+     veri uyarısı (Veri dürüstlüğü) ve IEX fiyatının atfı ("IEX Real-Time
+     Price", IEX'in gösterim koşulu: fiyatın yanında). İkisi de yoksa damga
+     telefonda hiç yer tutmaz. */
+  const live = source === "alpaca-live" || source === "alpaca-mixed";
+  const hush = quiet ? "max-sm:hidden" : undefined;
+
   return (
     <p
       className={cn(
         "flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-tiny text-muted",
+        quiet && quietStamp({ source, stale }) && "max-sm:hidden",
         className,
       )}
     >
-      <span>{sourceLabel}</span>
+      {quiet && live && <span className="sm:hidden">IEX Real-Time Price</span>}
+      <span className={hush}>{sourceLabel}</span>
       {/* AYRAÇ ÖĞESİNE BAĞLI (28 Kasım, Tur 5): nokta ayrı bir flex öğesiydi,
           360'ta satır "… Güncellendi ·" diye noktada bitip sıradaki öğe alt
           satıra iniyordu. Her nokta kendinden sonraki öğeyle tek kutu; satır
           noktanın ÖNÜNDE kırılır. */}
       {time && (
-        <span className="inline-flex items-center gap-x-1.5">
+        <span className={cn("inline-flex items-center gap-x-1.5", hush)}>
           <span aria-hidden>·</span>
           {/* Cümle TEK PARÇA: sözcük sırası sözlükten geliyor. Parça parça
               birleştirilince İngilizcede "5:05 PM updated" çıkıyordu. */}
@@ -776,20 +797,20 @@ export function DataStamp({
         </span>
       )}
       {delayed && (
-        <span className="inline-flex items-center gap-x-1.5">
+        <span className={cn("inline-flex items-center gap-x-1.5", hush)}>
           <span aria-hidden>·</span>
           <span>{labels.delayed}</span>
         </span>
       )}
       {source === "alpaca-mixed" && (
-        <span className="inline-flex items-center gap-x-1.5">
+        <span className={cn("inline-flex items-center gap-x-1.5", hush)}>
           <span aria-hidden>·</span>
           <span>{labels.partlyDelayed}</span>
         </span>
       )}
       {stale && (
         <span className="inline-flex items-center gap-x-1.5">
-          <span aria-hidden>·</span>
+          <span aria-hidden className={live ? undefined : hush}>·</span>
           {/* `--impact-med` ZEMİN rengi (takvimdeki önem noktaları) ve metin
               olarak kullanılınca eşiğin altında kalıyor: 11 pikselde ölçüldü,
               3,99–4,21 — gereken 4,5. Pirinç tonunun METİN karşılığı zaten
@@ -798,7 +819,7 @@ export function DataStamp({
         </span>
       )}
       {note && (
-        <span className="inline-flex items-center gap-x-1.5">
+        <span className={cn("inline-flex items-center gap-x-1.5", hush)}>
           <span aria-hidden>·</span>
           <span>{note}</span>
         </span>

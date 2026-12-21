@@ -620,7 +620,7 @@
 .miniHead {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 2px 12px;
 }

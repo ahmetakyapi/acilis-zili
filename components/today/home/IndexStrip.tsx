@@ -43,7 +43,7 @@ export async function IndexStrip({ locale, t, heading, headingNote }: { locale: 
   if (!feed.ok) {
     return (
       <>
-        {heading && <div className={styles.indexHeading}><div>{heading}<span>{headingNote}</span></div></div>}
+        {heading && <div className={styles.indexHeading}><div>{heading}<span className="max-sm:hidden">{headingNote}</span></div></div>}
         <Panel>
           <DataError message={t.data.failed} hint={t.data.failedHint} />
         </Panel>

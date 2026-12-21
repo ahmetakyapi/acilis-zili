@@ -92,6 +92,13 @@
   .counts { gap:4px; }
 }
 .note { margin:0; color:var(--text-muted); font-size:13px; line-height:1.45; }
+/* TELEFON (22 Aralık 2026): açıklama satırları gizli; iç pay panel
+   başlığının metin hattı (`--panel-inset` − kenar 1) — 20 yazılıydı ve
+   içerik başlığın 4 piksel sağından başlıyordu (440, ölçüldü: 35 / 39). */
+@media (max-width:639px) {
+  .wideOnly { display:none !important; }
+  .body { padding-inline:calc(var(--panel-inset) - 1px); }
+}
 
 /* ---- Yayın künyesi ---- */
 .editions { display:grid; gap:4px; margin:0; padding-top:9px; border-top:1px solid var(--line-soft); font-size:13px; line-height:1.45; }

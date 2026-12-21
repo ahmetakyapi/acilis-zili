@@ -41,6 +41,7 @@ export const analysisVisualsTr = {
     yoy: "Yıllık {value}",
     surpriseLabel: "Beklentiye Göre",
     yoyLabel: "Geçen Yılın Aynı Çeyreğine Göre",
+    yoyShort: "Yıllık",
     reactionNote: "Bilanço Sonrası Fiyat Hareketi",
     /* Analizler sekmesinin yeniden kurgusu (21 Aralık 2026): kartın ve
        satırın sonuç rozeti, kapaktaki sonuç dağılımı, tablonun sütunu. */
@@ -90,6 +91,7 @@ export const analysisVisualsEn: typeof analysisVisualsTr = {
     yoy: "YoY {value}",
     surpriseLabel: "vs. Estimate",
     yoyLabel: "vs. Same Quarter Last Year",
+    yoyShort: "Year Over Year",
     reactionNote: "Post-Earnings Price Move",
     outcome: { beat: "Beat", miss: "Missed", inline: "In Line" },
     colOutcome: "Result",

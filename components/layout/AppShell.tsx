@@ -390,8 +390,12 @@ export function AppShell({
           barePath === "/menu" && "[&_[data-footer-dir]]:hidden",
           /* Ana sayfa kaynak satırını kendi dibinde basıyor (aynı anahtar,
              `today.sourceLine`); alt bilgideki kopyası orada gizli
-             (1 Aralık 2026, SiteFooter.tsx → "VERİ KAYNAKLARI"). */
-          barePath === "/" && "[&_[data-footer-sources]]:hidden",
+             (1 Aralık 2026, SiteFooter.tsx → "VERİ KAYNAKLARI"). 22 Aralık:
+             telefonda tersi — sayfanın dibinde yalnız gecikme notu, kaynak
+             satırı alt bilgide. `!`: modüldeki `.sources{display:flex}`
+             katmansız olduğu için kural hiç işlemiyordu (iki kopya
+             görünüyordu, ölçüldü). */
+          barePath === "/" && "sm:[&_[data-footer-sources]]:hidden!",
         )}
       >
         {footer}

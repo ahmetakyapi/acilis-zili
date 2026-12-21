@@ -168,7 +168,7 @@ export async function MacroSummary({ locale, t }: { locale: Locale; t: Dictionar
       </div>
       {/* Künyedeki sayı gerçekten basılan en uzun çizgi (tavan MACRO_TRAIL). */}
       {trailLength > 1 && (
-        <p className="mt-3 border-t border-line-soft pt-2 text-tiny text-muted">
+        <p className="mt-3 border-t border-line-soft pt-2 text-tiny text-muted max-sm:hidden">
           {t.macroVisual.sparkNote.replace("{n}", String(trailLength))}
         </p>
       )}
