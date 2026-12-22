@@ -471,18 +471,24 @@
      kademe açık. */
   --mark-edge: rgb(255 255 255 / 0.24);
 
-  --display-stop-1: #e9edf4;
-  --display-stop-2: #e0e1e6;
-  --display-stop-3: #c0cadb;
+  /* KOYU BAŞLIKLAR BELİRGİN (22 Aralık 2026, sahibinin sözü: "dark
+     modeda ana sayfa basliklari cok belirgin degil"). Degrade beyazdan
+     gri-maviye (#c0cadb) iniyordu: zemine yakın, soluk ve açık temadaki
+     mavi vurgunun koyu karşılığı yoktu. Şimdi saf beyazdan açık marka
+     mavisine (#9fc0ff) açılıyor; en soluk uç da koyu panel zemininde
+     AA'nın çok üstünde (~9:1), vurgu açık temadaki gibi sona düşüyor. */
+  --display-stop-1: #ffffff;
+  --display-stop-2: #f4f7fc;
+  --display-stop-3: #9fc0ff;
   --display-gradient: linear-gradient(
     112deg,
     var(--display-stop-1) 0%,
     var(--display-stop-2) 44%,
-    #d1d5dd 76%,
+    #cfdcf7 76%,
     var(--display-stop-3) 100%
   );
 
-  --display-gradient-tight: linear-gradient(100deg, #e9edf4 0%, #c9d0dd 100%);
+  --display-gradient-tight: linear-gradient(100deg, #ffffff 0%, #b9cffa 100%);
 
   /* KOYU GEZİNME SAKİN MÜREKKEPLE (31 Ekim, sahibinin itirazı: "menü kısmı
      dark temada hiç hoş durmuyor"). Degrade 14 piksellik etikete
