@@ -184,10 +184,21 @@
    (iki kahraman aynı hatta biter). Eski mozaik kararları (1 Aralık
    `auto-fill` 44'lük kare karo, az üyeli tek sıra, `--n*` dengeli sıralar)
    bu tarihte kalktı. */
+/* DENGELİ IZGARA (22 Aralık 2026): `auto-fill` ve gerilen satırlar kalktı;
+   son satırda tek karo kalıyor, az üyeli kahramanda karolar komşusunun
+   boyuna uzuyordu. Sütun sayısı `balancedColumns` (lib/theme-view.ts),
+   kahraman genişliğine göre `--c2…--c5`ten biri (karo ≥ 116, aralık 6:
+   2 → 238, 3 → 360, 4 → 482, 5 → 604 piksel). Karo boyu sabit 52. */
+.chipsBox { container:chips / inline-size; display:block; width:100%; min-width:0; margin-top:16px; }
 .chips {
-  display:grid; flex:1 1 auto; grid-template-columns:repeat(auto-fill, minmax(116px, 1fr)); grid-auto-rows:minmax(48px, auto);
-  align-content:stretch; gap:6px; margin-top:16px;
+  --cols:var(--c2, 2);
+  display:grid; grid-template-columns:repeat(var(--cols), minmax(0, 1fr)); grid-auto-rows:52px;
+  align-content:start; gap:6px;
 }
+@container chips (width < 238px) { .chips { --cols:1; } }
+@container chips (360px <= width < 482px) { .chips { --cols:var(--c3, 3); } }
+@container chips (482px <= width < 604px) { .chips { --cols:var(--c4, 4); } }
+@container chips (width >= 604px) { .chips { --cols:var(--c5, 5); } }
 .chip {
   position:relative; display:flex; align-items:center; gap:9px; min-width:0; padding:7px 10px 7px 8px; border-radius:10px;
   background:var(--surface-sunken); box-shadow:inset 0 0 0 1px var(--line); font-style:normal;
@@ -204,7 +215,7 @@
 .chip[data-tone="none"] .chipPct { color:var(--text-muted); }
 /* Medyanı olmayan (yedek) kartta yüzde satırı yer tutar ama boş: "–" duvarı yok. */
 .chipPct[data-hidden] { visibility:hidden; }
-.chipGhost { min-height:48px; border-radius:10px; }
+.chipGhost { min-height:52px; border-radius:10px; }
 /* Büyük sayının künyesi sayının hemen yanında (22 Aralık 2026): başlığın sağ
    ucundaki tekil "Üye Medyanı" sayıyla eşleşmiyordu. */
 .figureWithTag { display:inline-flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; min-width:0; }
@@ -228,7 +239,8 @@
 /* Karo şeridi: tek satır, kartın bütün genişliği (22 Aralık 2026'dan beri
    sayım başta; önce sayım sağda `flex:none`, şerit kalan genişlikteydi).
    Genişliği içeriğe bağlı değil, kapsayıcı sorgusu döngüye girmez. Karo
-   dikey: logo üstte, altında sembol ve yüzde; 58 × 76 (< 1024'te 54 × 72),
+   dikey: logo üstte, altında sembol ve yüzde; 62 × 76 (< 1024'te 58 × 72;
+   22 Aralık 2026'da 58/54'ten büyüdü: +%16,75 gibi yüzdeler kenara dayanıyordu),
    aralık 6 / 5. Kaç karo sığdığını aşağıdaki kademeler söyler; kademe
    desteklenmeyen tarayıcıda taşan karolar `overflow` ile kesilir. */
 .logos { container:logos / inline-size; display:block; width:100%; min-width:0; height:76px; margin-top:auto; overflow:hidden; }
@@ -236,12 +248,12 @@
    torunlarını; `space-between` bu yüzden içteki sırada. */
 .logoRow { display:flex; align-items:stretch; gap:6px; width:100%; height:100%; }
 /* "+N" hapı da aynı karo: üye dizisinin devamı olarak okunur. */
-.logo.logo { flex:none; flex-direction:column; justify-content:center; gap:3px; width:58px; height:100%; padding:6px 3px; text-align:center; }
+.logo.logo { flex:none; flex-direction:column; justify-content:center; gap:3px; width:62px; height:100%; padding:6px 5px; text-align:center; }
 .logo .chipLogo.chipLogo { width:26px; height:26px; }
 .logo .chipText { align-items:center; gap:1px; max-width:100%; }
 .logo .chipPct { font-size:13px; }
 .more {
-  display:none; flex:none; align-items:center; justify-content:center; width:58px; height:100%; border-radius:10px;
+  display:none; flex:none; align-items:center; justify-content:center; width:62px; height:100%; border-radius:10px;
   background:var(--surface-sunken); box-shadow:inset 0 0 0 1px var(--line); color:var(--text-strong); font-size:14px; font-weight:600; letter-spacing:-.02em;
 }
 /* Eski 38 × 38 logo karosu kuralı (22 Aralık 2026) SİLİNDİ: yukarıdaki 58'lik
@@ -250,70 +262,71 @@
 
 /* ---- KARO KADEMELERİ (1 Aralık 2026; 22 Aralık 2026 yüzdeli karoya göre
    yeniden üretildi) ----
-   Kademe k: şeride k karo sığıyor (k × 58 + (k − 1) × 6 ≤ genişlik). O
+   Kademe k: şeride k karo sığıyor (k × 62 + (k − 1) × 6 ≤ genişlik). O
    kademede ilk k − 1 karo + k'nın "+N"i (`data-t="k"`, N = üye − (k − 1));
    tema k ya da daha az üyeliyse hap hiç basılmamıştır ve k'ıncı karo son
    üyedir (`logoLast`), gizlenmez. Kademe sayısı ThemeBoard.tsx →
    `LOGO_TIERS` ile aynı (24; 1440'ta tek kalan geniş kartın şeridi ~1.120
-   piksel = 17 karo; en kalabalık tema 21 üye). < 1024'te karo 54 / aralık
+   piksel = 17 karo; en kalabalık tema 21 üye). < 1024'te karo 58 / aralık
    5: aynı kurallar o ölçüyle. Kurallar elle değil üretilerek yazıldı; eşik
-   = 64k − 6 (≥ 1024) ve 59k − 5 (< 1024). Hesap: 390'da kart içi ~300
+   = 68k − 6 (≥ 1024) ve 63k − 5 (< 1024). Hesap: 390'da kart içi ~300
    piksel → 5 yuva (4 karo + "+N"); 1440'ta yarım kart ~430 → 6 yuva. */
 @media(min-width:1024px) {
-  @container logos (width < 122px) { .logo:nth-child(n+2), .logo:nth-child(1):not(.logoLast) { display:none; } .more[data-t="1"] { display:inline-flex; } .logoRow:has(> .more[data-t="1"]) { justify-content:space-between; } }
-  @container logos (122px <= width < 186px) { .logo:nth-child(n+3), .logo:nth-child(2):not(.logoLast) { display:none; } .more[data-t="2"] { display:inline-flex; } .logoRow:has(> .more[data-t="2"]) { justify-content:space-between; } }
-  @container logos (186px <= width < 250px) { .logo:nth-child(n+4), .logo:nth-child(3):not(.logoLast) { display:none; } .more[data-t="3"] { display:inline-flex; } .logoRow:has(> .more[data-t="3"]) { justify-content:space-between; } }
-  @container logos (250px <= width < 314px) { .logo:nth-child(n+5), .logo:nth-child(4):not(.logoLast) { display:none; } .more[data-t="4"] { display:inline-flex; } .logoRow:has(> .more[data-t="4"]) { justify-content:space-between; } }
-  @container logos (314px <= width < 378px) { .logo:nth-child(n+6), .logo:nth-child(5):not(.logoLast) { display:none; } .more[data-t="5"] { display:inline-flex; } .logoRow:has(> .more[data-t="5"]) { justify-content:space-between; } }
-  @container logos (378px <= width < 442px) { .logo:nth-child(n+7), .logo:nth-child(6):not(.logoLast) { display:none; } .more[data-t="6"] { display:inline-flex; } .logoRow:has(> .more[data-t="6"]) { justify-content:space-between; } }
-  @container logos (442px <= width < 506px) { .logo:nth-child(n+8), .logo:nth-child(7):not(.logoLast) { display:none; } .more[data-t="7"] { display:inline-flex; } .logoRow:has(> .more[data-t="7"]) { justify-content:space-between; } }
-  @container logos (506px <= width < 570px) { .logo:nth-child(n+9), .logo:nth-child(8):not(.logoLast) { display:none; } .more[data-t="8"] { display:inline-flex; } .logoRow:has(> .more[data-t="8"]) { justify-content:space-between; } }
-  @container logos (570px <= width < 634px) { .logo:nth-child(n+10), .logo:nth-child(9):not(.logoLast) { display:none; } .more[data-t="9"] { display:inline-flex; } .logoRow:has(> .more[data-t="9"]) { justify-content:space-between; } }
-  @container logos (634px <= width < 698px) { .logo:nth-child(n+11), .logo:nth-child(10):not(.logoLast) { display:none; } .more[data-t="10"] { display:inline-flex; } .logoRow:has(> .more[data-t="10"]) { justify-content:space-between; } }
-  @container logos (698px <= width < 762px) { .logo:nth-child(n+12), .logo:nth-child(11):not(.logoLast) { display:none; } .more[data-t="11"] { display:inline-flex; } .logoRow:has(> .more[data-t="11"]) { justify-content:space-between; } }
-  @container logos (762px <= width < 826px) { .logo:nth-child(n+13), .logo:nth-child(12):not(.logoLast) { display:none; } .more[data-t="12"] { display:inline-flex; } .logoRow:has(> .more[data-t="12"]) { justify-content:space-between; } }
-  @container logos (826px <= width < 890px) { .logo:nth-child(n+14), .logo:nth-child(13):not(.logoLast) { display:none; } .more[data-t="13"] { display:inline-flex; } .logoRow:has(> .more[data-t="13"]) { justify-content:space-between; } }
-  @container logos (890px <= width < 954px) { .logo:nth-child(n+15), .logo:nth-child(14):not(.logoLast) { display:none; } .more[data-t="14"] { display:inline-flex; } .logoRow:has(> .more[data-t="14"]) { justify-content:space-between; } }
-  @container logos (954px <= width < 1018px) { .logo:nth-child(n+16), .logo:nth-child(15):not(.logoLast) { display:none; } .more[data-t="15"] { display:inline-flex; } .logoRow:has(> .more[data-t="15"]) { justify-content:space-between; } }
-  @container logos (1018px <= width < 1082px) { .logo:nth-child(n+17), .logo:nth-child(16):not(.logoLast) { display:none; } .more[data-t="16"] { display:inline-flex; } .logoRow:has(> .more[data-t="16"]) { justify-content:space-between; } }
-  @container logos (1082px <= width < 1146px) { .logo:nth-child(n+18), .logo:nth-child(17):not(.logoLast) { display:none; } .more[data-t="17"] { display:inline-flex; } .logoRow:has(> .more[data-t="17"]) { justify-content:space-between; } }
-  @container logos (1146px <= width < 1210px) { .logo:nth-child(n+19), .logo:nth-child(18):not(.logoLast) { display:none; } .more[data-t="18"] { display:inline-flex; } .logoRow:has(> .more[data-t="18"]) { justify-content:space-between; } }
-  @container logos (1210px <= width < 1274px) { .logo:nth-child(n+20), .logo:nth-child(19):not(.logoLast) { display:none; } .more[data-t="19"] { display:inline-flex; } .logoRow:has(> .more[data-t="19"]) { justify-content:space-between; } }
-  @container logos (1274px <= width < 1338px) { .logo:nth-child(n+21), .logo:nth-child(20):not(.logoLast) { display:none; } .more[data-t="20"] { display:inline-flex; } .logoRow:has(> .more[data-t="20"]) { justify-content:space-between; } }
-  @container logos (1338px <= width < 1402px) { .logo:nth-child(n+22), .logo:nth-child(21):not(.logoLast) { display:none; } .more[data-t="21"] { display:inline-flex; } .logoRow:has(> .more[data-t="21"]) { justify-content:space-between; } }
-  @container logos (1402px <= width < 1466px) { .logo:nth-child(n+23), .logo:nth-child(22):not(.logoLast) { display:none; } .more[data-t="22"] { display:inline-flex; } .logoRow:has(> .more[data-t="22"]) { justify-content:space-between; } }
-  @container logos (1466px <= width < 1530px) { .logo:nth-child(n+24), .logo:nth-child(23):not(.logoLast) { display:none; } .more[data-t="23"] { display:inline-flex; } .logoRow:has(> .more[data-t="23"]) { justify-content:space-between; } }
-  @container logos (width >= 1530px) { .logo:nth-child(n+25), .logo:nth-child(24):not(.logoLast) { display:none; } .more[data-t="24"] { display:inline-flex; } .logoRow:has(> .more[data-t="24"]) { justify-content:space-between; } }
+  @container logos (width < 130px) { .logo:nth-child(n+2), .logo:nth-child(1):not(.logoLast) { display:none; } .more[data-t="1"] { display:inline-flex; } .logoRow:has(> .more[data-t="1"]) { justify-content:space-between; } }
+  @container logos (130px <= width < 198px) { .logo:nth-child(n+3), .logo:nth-child(2):not(.logoLast) { display:none; } .more[data-t="2"] { display:inline-flex; } .logoRow:has(> .more[data-t="2"]) { justify-content:space-between; } }
+  @container logos (198px <= width < 266px) { .logo:nth-child(n+4), .logo:nth-child(3):not(.logoLast) { display:none; } .more[data-t="3"] { display:inline-flex; } .logoRow:has(> .more[data-t="3"]) { justify-content:space-between; } }
+  @container logos (266px <= width < 334px) { .logo:nth-child(n+5), .logo:nth-child(4):not(.logoLast) { display:none; } .more[data-t="4"] { display:inline-flex; } .logoRow:has(> .more[data-t="4"]) { justify-content:space-between; } }
+  @container logos (334px <= width < 402px) { .logo:nth-child(n+6), .logo:nth-child(5):not(.logoLast) { display:none; } .more[data-t="5"] { display:inline-flex; } .logoRow:has(> .more[data-t="5"]) { justify-content:space-between; } }
+  @container logos (402px <= width < 470px) { .logo:nth-child(n+7), .logo:nth-child(6):not(.logoLast) { display:none; } .more[data-t="6"] { display:inline-flex; } .logoRow:has(> .more[data-t="6"]) { justify-content:space-between; } }
+  @container logos (470px <= width < 538px) { .logo:nth-child(n+8), .logo:nth-child(7):not(.logoLast) { display:none; } .more[data-t="7"] { display:inline-flex; } .logoRow:has(> .more[data-t="7"]) { justify-content:space-between; } }
+  @container logos (538px <= width < 606px) { .logo:nth-child(n+9), .logo:nth-child(8):not(.logoLast) { display:none; } .more[data-t="8"] { display:inline-flex; } .logoRow:has(> .more[data-t="8"]) { justify-content:space-between; } }
+  @container logos (606px <= width < 674px) { .logo:nth-child(n+10), .logo:nth-child(9):not(.logoLast) { display:none; } .more[data-t="9"] { display:inline-flex; } .logoRow:has(> .more[data-t="9"]) { justify-content:space-between; } }
+  @container logos (674px <= width < 742px) { .logo:nth-child(n+11), .logo:nth-child(10):not(.logoLast) { display:none; } .more[data-t="10"] { display:inline-flex; } .logoRow:has(> .more[data-t="10"]) { justify-content:space-between; } }
+  @container logos (742px <= width < 810px) { .logo:nth-child(n+12), .logo:nth-child(11):not(.logoLast) { display:none; } .more[data-t="11"] { display:inline-flex; } .logoRow:has(> .more[data-t="11"]) { justify-content:space-between; } }
+  @container logos (810px <= width < 878px) { .logo:nth-child(n+13), .logo:nth-child(12):not(.logoLast) { display:none; } .more[data-t="12"] { display:inline-flex; } .logoRow:has(> .more[data-t="12"]) { justify-content:space-between; } }
+  @container logos (878px <= width < 946px) { .logo:nth-child(n+14), .logo:nth-child(13):not(.logoLast) { display:none; } .more[data-t="13"] { display:inline-flex; } .logoRow:has(> .more[data-t="13"]) { justify-content:space-between; } }
+  @container logos (946px <= width < 1014px) { .logo:nth-child(n+15), .logo:nth-child(14):not(.logoLast) { display:none; } .more[data-t="14"] { display:inline-flex; } .logoRow:has(> .more[data-t="14"]) { justify-content:space-between; } }
+  @container logos (1014px <= width < 1082px) { .logo:nth-child(n+16), .logo:nth-child(15):not(.logoLast) { display:none; } .more[data-t="15"] { display:inline-flex; } .logoRow:has(> .more[data-t="15"]) { justify-content:space-between; } }
+  @container logos (1082px <= width < 1150px) { .logo:nth-child(n+17), .logo:nth-child(16):not(.logoLast) { display:none; } .more[data-t="16"] { display:inline-flex; } .logoRow:has(> .more[data-t="16"]) { justify-content:space-between; } }
+  @container logos (1150px <= width < 1218px) { .logo:nth-child(n+18), .logo:nth-child(17):not(.logoLast) { display:none; } .more[data-t="17"] { display:inline-flex; } .logoRow:has(> .more[data-t="17"]) { justify-content:space-between; } }
+  @container logos (1218px <= width < 1286px) { .logo:nth-child(n+19), .logo:nth-child(18):not(.logoLast) { display:none; } .more[data-t="18"] { display:inline-flex; } .logoRow:has(> .more[data-t="18"]) { justify-content:space-between; } }
+  @container logos (1286px <= width < 1354px) { .logo:nth-child(n+20), .logo:nth-child(19):not(.logoLast) { display:none; } .more[data-t="19"] { display:inline-flex; } .logoRow:has(> .more[data-t="19"]) { justify-content:space-between; } }
+  @container logos (1354px <= width < 1422px) { .logo:nth-child(n+21), .logo:nth-child(20):not(.logoLast) { display:none; } .more[data-t="20"] { display:inline-flex; } .logoRow:has(> .more[data-t="20"]) { justify-content:space-between; } }
+  @container logos (1422px <= width < 1490px) { .logo:nth-child(n+22), .logo:nth-child(21):not(.logoLast) { display:none; } .more[data-t="21"] { display:inline-flex; } .logoRow:has(> .more[data-t="21"]) { justify-content:space-between; } }
+  @container logos (1490px <= width < 1558px) { .logo:nth-child(n+23), .logo:nth-child(22):not(.logoLast) { display:none; } .more[data-t="22"] { display:inline-flex; } .logoRow:has(> .more[data-t="22"]) { justify-content:space-between; } }
+  @container logos (1558px <= width < 1626px) { .logo:nth-child(n+24), .logo:nth-child(23):not(.logoLast) { display:none; } .more[data-t="23"] { display:inline-flex; } .logoRow:has(> .more[data-t="23"]) { justify-content:space-between; } }
+  @container logos (width >= 1626px) { .logo:nth-child(n+25), .logo:nth-child(24):not(.logoLast) { display:none; } .more[data-t="24"] { display:inline-flex; } .logoRow:has(> .more[data-t="24"]) { justify-content:space-between; } }
 }
 @media(max-width:1023px) {
   .logos { height:72px; }
   .logoRow { gap:5px; }
-  .logo.logo, .more { width:54px; }
+  .logo.logo, .more { width:58px; }
+  .logo.logo { padding:6px 4px; }
   .logo .chipPct { font-size:12px; letter-spacing:-.02em; }
-  @container logos (width < 113px) { .logo:nth-child(n+2), .logo:nth-child(1):not(.logoLast) { display:none; } .more[data-t="1"] { display:inline-flex; } .logoRow:has(> .more[data-t="1"]) { justify-content:space-between; } }
-  @container logos (113px <= width < 172px) { .logo:nth-child(n+3), .logo:nth-child(2):not(.logoLast) { display:none; } .more[data-t="2"] { display:inline-flex; } .logoRow:has(> .more[data-t="2"]) { justify-content:space-between; } }
-  @container logos (172px <= width < 231px) { .logo:nth-child(n+4), .logo:nth-child(3):not(.logoLast) { display:none; } .more[data-t="3"] { display:inline-flex; } .logoRow:has(> .more[data-t="3"]) { justify-content:space-between; } }
-  @container logos (231px <= width < 290px) { .logo:nth-child(n+5), .logo:nth-child(4):not(.logoLast) { display:none; } .more[data-t="4"] { display:inline-flex; } .logoRow:has(> .more[data-t="4"]) { justify-content:space-between; } }
-  @container logos (290px <= width < 349px) { .logo:nth-child(n+6), .logo:nth-child(5):not(.logoLast) { display:none; } .more[data-t="5"] { display:inline-flex; } .logoRow:has(> .more[data-t="5"]) { justify-content:space-between; } }
-  @container logos (349px <= width < 408px) { .logo:nth-child(n+7), .logo:nth-child(6):not(.logoLast) { display:none; } .more[data-t="6"] { display:inline-flex; } .logoRow:has(> .more[data-t="6"]) { justify-content:space-between; } }
-  @container logos (408px <= width < 467px) { .logo:nth-child(n+8), .logo:nth-child(7):not(.logoLast) { display:none; } .more[data-t="7"] { display:inline-flex; } .logoRow:has(> .more[data-t="7"]) { justify-content:space-between; } }
-  @container logos (467px <= width < 526px) { .logo:nth-child(n+9), .logo:nth-child(8):not(.logoLast) { display:none; } .more[data-t="8"] { display:inline-flex; } .logoRow:has(> .more[data-t="8"]) { justify-content:space-between; } }
-  @container logos (526px <= width < 585px) { .logo:nth-child(n+10), .logo:nth-child(9):not(.logoLast) { display:none; } .more[data-t="9"] { display:inline-flex; } .logoRow:has(> .more[data-t="9"]) { justify-content:space-between; } }
-  @container logos (585px <= width < 644px) { .logo:nth-child(n+11), .logo:nth-child(10):not(.logoLast) { display:none; } .more[data-t="10"] { display:inline-flex; } .logoRow:has(> .more[data-t="10"]) { justify-content:space-between; } }
-  @container logos (644px <= width < 703px) { .logo:nth-child(n+12), .logo:nth-child(11):not(.logoLast) { display:none; } .more[data-t="11"] { display:inline-flex; } .logoRow:has(> .more[data-t="11"]) { justify-content:space-between; } }
-  @container logos (703px <= width < 762px) { .logo:nth-child(n+13), .logo:nth-child(12):not(.logoLast) { display:none; } .more[data-t="12"] { display:inline-flex; } .logoRow:has(> .more[data-t="12"]) { justify-content:space-between; } }
-  @container logos (762px <= width < 821px) { .logo:nth-child(n+14), .logo:nth-child(13):not(.logoLast) { display:none; } .more[data-t="13"] { display:inline-flex; } .logoRow:has(> .more[data-t="13"]) { justify-content:space-between; } }
-  @container logos (821px <= width < 880px) { .logo:nth-child(n+15), .logo:nth-child(14):not(.logoLast) { display:none; } .more[data-t="14"] { display:inline-flex; } .logoRow:has(> .more[data-t="14"]) { justify-content:space-between; } }
-  @container logos (880px <= width < 939px) { .logo:nth-child(n+16), .logo:nth-child(15):not(.logoLast) { display:none; } .more[data-t="15"] { display:inline-flex; } .logoRow:has(> .more[data-t="15"]) { justify-content:space-between; } }
-  @container logos (939px <= width < 998px) { .logo:nth-child(n+17), .logo:nth-child(16):not(.logoLast) { display:none; } .more[data-t="16"] { display:inline-flex; } .logoRow:has(> .more[data-t="16"]) { justify-content:space-between; } }
-  @container logos (998px <= width < 1057px) { .logo:nth-child(n+18), .logo:nth-child(17):not(.logoLast) { display:none; } .more[data-t="17"] { display:inline-flex; } .logoRow:has(> .more[data-t="17"]) { justify-content:space-between; } }
-  @container logos (1057px <= width < 1116px) { .logo:nth-child(n+19), .logo:nth-child(18):not(.logoLast) { display:none; } .more[data-t="18"] { display:inline-flex; } .logoRow:has(> .more[data-t="18"]) { justify-content:space-between; } }
-  @container logos (1116px <= width < 1175px) { .logo:nth-child(n+20), .logo:nth-child(19):not(.logoLast) { display:none; } .more[data-t="19"] { display:inline-flex; } .logoRow:has(> .more[data-t="19"]) { justify-content:space-between; } }
-  @container logos (1175px <= width < 1234px) { .logo:nth-child(n+21), .logo:nth-child(20):not(.logoLast) { display:none; } .more[data-t="20"] { display:inline-flex; } .logoRow:has(> .more[data-t="20"]) { justify-content:space-between; } }
-  @container logos (1234px <= width < 1293px) { .logo:nth-child(n+22), .logo:nth-child(21):not(.logoLast) { display:none; } .more[data-t="21"] { display:inline-flex; } .logoRow:has(> .more[data-t="21"]) { justify-content:space-between; } }
-  @container logos (1293px <= width < 1352px) { .logo:nth-child(n+23), .logo:nth-child(22):not(.logoLast) { display:none; } .more[data-t="22"] { display:inline-flex; } .logoRow:has(> .more[data-t="22"]) { justify-content:space-between; } }
-  @container logos (1352px <= width < 1411px) { .logo:nth-child(n+24), .logo:nth-child(23):not(.logoLast) { display:none; } .more[data-t="23"] { display:inline-flex; } .logoRow:has(> .more[data-t="23"]) { justify-content:space-between; } }
-  @container logos (width >= 1411px) { .logo:nth-child(n+25), .logo:nth-child(24):not(.logoLast) { display:none; } .more[data-t="24"] { display:inline-flex; } .logoRow:has(> .more[data-t="24"]) { justify-content:space-between; } }
+  @container logos (width < 121px) { .logo:nth-child(n+2), .logo:nth-child(1):not(.logoLast) { display:none; } .more[data-t="1"] { display:inline-flex; } .logoRow:has(> .more[data-t="1"]) { justify-content:space-between; } }
+  @container logos (121px <= width < 184px) { .logo:nth-child(n+3), .logo:nth-child(2):not(.logoLast) { display:none; } .more[data-t="2"] { display:inline-flex; } .logoRow:has(> .more[data-t="2"]) { justify-content:space-between; } }
+  @container logos (184px <= width < 247px) { .logo:nth-child(n+4), .logo:nth-child(3):not(.logoLast) { display:none; } .more[data-t="3"] { display:inline-flex; } .logoRow:has(> .more[data-t="3"]) { justify-content:space-between; } }
+  @container logos (247px <= width < 310px) { .logo:nth-child(n+5), .logo:nth-child(4):not(.logoLast) { display:none; } .more[data-t="4"] { display:inline-flex; } .logoRow:has(> .more[data-t="4"]) { justify-content:space-between; } }
+  @container logos (310px <= width < 373px) { .logo:nth-child(n+6), .logo:nth-child(5):not(.logoLast) { display:none; } .more[data-t="5"] { display:inline-flex; } .logoRow:has(> .more[data-t="5"]) { justify-content:space-between; } }
+  @container logos (373px <= width < 436px) { .logo:nth-child(n+7), .logo:nth-child(6):not(.logoLast) { display:none; } .more[data-t="6"] { display:inline-flex; } .logoRow:has(> .more[data-t="6"]) { justify-content:space-between; } }
+  @container logos (436px <= width < 499px) { .logo:nth-child(n+8), .logo:nth-child(7):not(.logoLast) { display:none; } .more[data-t="7"] { display:inline-flex; } .logoRow:has(> .more[data-t="7"]) { justify-content:space-between; } }
+  @container logos (499px <= width < 562px) { .logo:nth-child(n+9), .logo:nth-child(8):not(.logoLast) { display:none; } .more[data-t="8"] { display:inline-flex; } .logoRow:has(> .more[data-t="8"]) { justify-content:space-between; } }
+  @container logos (562px <= width < 625px) { .logo:nth-child(n+10), .logo:nth-child(9):not(.logoLast) { display:none; } .more[data-t="9"] { display:inline-flex; } .logoRow:has(> .more[data-t="9"]) { justify-content:space-between; } }
+  @container logos (625px <= width < 688px) { .logo:nth-child(n+11), .logo:nth-child(10):not(.logoLast) { display:none; } .more[data-t="10"] { display:inline-flex; } .logoRow:has(> .more[data-t="10"]) { justify-content:space-between; } }
+  @container logos (688px <= width < 751px) { .logo:nth-child(n+12), .logo:nth-child(11):not(.logoLast) { display:none; } .more[data-t="11"] { display:inline-flex; } .logoRow:has(> .more[data-t="11"]) { justify-content:space-between; } }
+  @container logos (751px <= width < 814px) { .logo:nth-child(n+13), .logo:nth-child(12):not(.logoLast) { display:none; } .more[data-t="12"] { display:inline-flex; } .logoRow:has(> .more[data-t="12"]) { justify-content:space-between; } }
+  @container logos (814px <= width < 877px) { .logo:nth-child(n+14), .logo:nth-child(13):not(.logoLast) { display:none; } .more[data-t="13"] { display:inline-flex; } .logoRow:has(> .more[data-t="13"]) { justify-content:space-between; } }
+  @container logos (877px <= width < 940px) { .logo:nth-child(n+15), .logo:nth-child(14):not(.logoLast) { display:none; } .more[data-t="14"] { display:inline-flex; } .logoRow:has(> .more[data-t="14"]) { justify-content:space-between; } }
+  @container logos (940px <= width < 1003px) { .logo:nth-child(n+16), .logo:nth-child(15):not(.logoLast) { display:none; } .more[data-t="15"] { display:inline-flex; } .logoRow:has(> .more[data-t="15"]) { justify-content:space-between; } }
+  @container logos (1003px <= width < 1066px) { .logo:nth-child(n+17), .logo:nth-child(16):not(.logoLast) { display:none; } .more[data-t="16"] { display:inline-flex; } .logoRow:has(> .more[data-t="16"]) { justify-content:space-between; } }
+  @container logos (1066px <= width < 1129px) { .logo:nth-child(n+18), .logo:nth-child(17):not(.logoLast) { display:none; } .more[data-t="17"] { display:inline-flex; } .logoRow:has(> .more[data-t="17"]) { justify-content:space-between; } }
+  @container logos (1129px <= width < 1192px) { .logo:nth-child(n+19), .logo:nth-child(18):not(.logoLast) { display:none; } .more[data-t="18"] { display:inline-flex; } .logoRow:has(> .more[data-t="18"]) { justify-content:space-between; } }
+  @container logos (1192px <= width < 1255px) { .logo:nth-child(n+20), .logo:nth-child(19):not(.logoLast) { display:none; } .more[data-t="19"] { display:inline-flex; } .logoRow:has(> .more[data-t="19"]) { justify-content:space-between; } }
+  @container logos (1255px <= width < 1318px) { .logo:nth-child(n+21), .logo:nth-child(20):not(.logoLast) { display:none; } .more[data-t="20"] { display:inline-flex; } .logoRow:has(> .more[data-t="20"]) { justify-content:space-between; } }
+  @container logos (1318px <= width < 1381px) { .logo:nth-child(n+22), .logo:nth-child(21):not(.logoLast) { display:none; } .more[data-t="21"] { display:inline-flex; } .logoRow:has(> .more[data-t="21"]) { justify-content:space-between; } }
+  @container logos (1381px <= width < 1444px) { .logo:nth-child(n+23), .logo:nth-child(22):not(.logoLast) { display:none; } .more[data-t="22"] { display:inline-flex; } .logoRow:has(> .more[data-t="22"]) { justify-content:space-between; } }
+  @container logos (1444px <= width < 1507px) { .logo:nth-child(n+24), .logo:nth-child(23):not(.logoLast) { display:none; } .more[data-t="23"] { display:inline-flex; } .logoRow:has(> .more[data-t="23"]) { justify-content:space-between; } }
+  @container logos (width >= 1507px) { .logo:nth-child(n+25), .logo:nth-child(24):not(.logoLast) { display:none; } .more[data-t="24"] { display:inline-flex; } .logoRow:has(> .more[data-t="24"]) { justify-content:space-between; } }
 }
 
 /* ---- Isı tonları ----

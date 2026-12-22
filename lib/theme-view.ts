@@ -246,3 +246,20 @@ export function memberTiles(
     ...members.filter((member) => !seen.has(member.symbol)).map((member) => ({ symbol: member.symbol, logoUrl: member.logoUrl, change: null })),
   ];
 }
+
+/* Kahraman karo ızgarasının sütun sayısı (22 Aralık 2026). `auto-fill`
+   son satırda tek karo bırakıyordu (9 üyede 4+4+1, 21'de 5×4+1). Sığan en
+   çok sütundan (`max`) iki eksiğine kadar bakılır; son satırdaki boş yuvası
+   en az olan seçilir, eşitlikte geniş olan. Örnek, max 4: 9 → 3 (3×3),
+   21 → 3 (7×3), 17 → 3, 5 → 3 (3+2), 8 → 4. */
+export function balancedColumns(count: number, max: number): number {
+  const top = Math.max(1, Math.floor(max));
+  if (count <= top) return Math.max(1, count);
+  let best = top;
+  let bestEmpty = Infinity;
+  for (let c = top; c >= Math.max(2, top - 2); c--) {
+    const empty = Math.ceil(count / c) * c - count;
+    if (empty < bestEmpty) { best = c; bestEmpty = empty; }
+  }
+  return best;
+}

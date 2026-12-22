@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { BOARD_MIN_SPAN, boardAxis, heatOf, memberTiles, splitSmall, spreadPosition, spreadScale, squarify, barScale } from "../lib/theme-view";
+import { BOARD_MIN_SPAN, balancedColumns, boardAxis, heatOf, memberTiles, splitSmall, spreadPosition, spreadScale, squarify, barScale } from "../lib/theme-view";
 
 /**
  * Tema ekranlarının çizim hesapları (gerekçe `lib/theme-view.ts`).
@@ -142,4 +142,20 @@ test("üye karoları temanın yönünde sıralı, yüzdesi olmayan sonda", () =>
   assert.deepEqual(fallback.map((tile) => tile.symbol), ["AAA", "BBB", "CCC", "DDD"]);
   assert.ok(fallback.every((tile) => tile.change === null));
   assert.equal(memberTiles(members, points, 1).length, members.length);
+});
+
+test("kahraman ızgarası: son satırda tek karo kalmaz", () => {
+  assert.equal(balancedColumns(9, 4), 3);
+  assert.equal(balancedColumns(21, 4), 3);
+  assert.equal(balancedColumns(17, 4), 3);
+  assert.equal(balancedColumns(5, 4), 3);
+  assert.equal(balancedColumns(8, 4), 4);
+  assert.equal(balancedColumns(3, 4), 3);
+  assert.equal(balancedColumns(21, 3), 3);
+  assert.equal(balancedColumns(9, 2), 2);
+  for (const n of [5, 9, 11, 14, 17, 20, 21]) for (const m of [3, 4, 5]) {
+    const c = balancedColumns(n, m);
+    const last = n % c || c;
+    assert.ok(last >= 2, `${n} üye, en çok ${m} sütun → son satır ${last}`);
+  }
 });

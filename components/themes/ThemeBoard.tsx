@@ -5,7 +5,7 @@ import { LogoTile, Panel, PanelHeader, Skeleton } from "@/components/ui/primitiv
 import { themeTitle } from "@/content/themes";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import type { ThemeBoard as ThemeBoardData, ThemeCard } from "@/lib/theme-board";
-import { boardAxis, memberTiles, type MemberTile } from "@/lib/theme-view";
+import { balancedColumns, boardAxis, memberTiles, type MemberTile } from "@/lib/theme-view";
 import { cn, directionOf, directionText, formatPercent, NO_VALUE } from "@/lib/utils";
 import { RollingFigure } from "./RollingFigure";
 import styles from "./ThemeBoard.module.css";
@@ -405,12 +405,19 @@ function HeroCard({ ctx, entry, role }: { ctx: CardCtx; entry: Entry; role: "lea
         <Counts card={card} live={live} t={t} />
       </span>
       <AxisBar median={median} length={length} hero />
+      {/* Sütun sayısı kahramanın genişliğine göre (2–5 sığar) ve üye sayısına
+          göre dengeli: `--cK` = en çok K sığarken seçilen sütun. */}
+      <span
+        className={styles.chipsBox}
+        style={Object.fromEntries([2, 3, 4, 5].map((m) => [`--c${m}`, balancedColumns(tiles.length || 8, m)])) as React.CSSProperties}
+      >
       <span className={styles.chips} role="list" aria-label={spreadLabel(card, live, t)}>
         {tiles.length === 0
           ? Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className={styles.chipGhost} />)
           : tiles.map((tile, k) => (
               <MemberChip key={tile.symbol} tile={tile} k={k} total={tiles.length} pct={pct} live={live} />
             ))}
+      </span>
       </span>
     </Link>
   );
