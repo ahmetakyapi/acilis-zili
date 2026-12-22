@@ -32,3 +32,18 @@ export function nextFlowPreview(day: DayFlowSnapshot, preview?: DayFlowSnapshot 
   return !day.events.length && preview?.events.length && preview.dateEt > day.dateEt && preview.dateEt === day.nextDate
     ? preview : null;
 }
+
+/** Önizlenen gün takvimde bugünün hemen ertesiyse "Yarın" denir; hafta
+ *  sonu ya da tatil araya girdiyse "Sıradaki İşlem Günü" (22 Aralık 2026,
+ *  sahibinin sözü: bugünün ve yarının bilgisi karışıyordu). Tarihler NY. */
+export function previewIsTomorrow(today: string, previewDate: string) {
+  return addEtDays(today, 1) === previewDate;
+}
+
+/** Bugün ile sıradaki gün yan yana mı, alt alta mı (22 Aralık 2026).
+ *  Seyrek önizleme (satırlar) dar sütuna sığar; dört ve üzeri olayda
+ *  önizleme günün eksenini çizer ve eksen tam genişlik ister — o zaman
+ *  bugünün kartı üstte ince bir şerit olur. */
+export function previewLayout(previewEvents: number, rowsMax: number): "split" | "stacked" {
+  return previewEvents > rowsMax ? "stacked" : "split";
+}
