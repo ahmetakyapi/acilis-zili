@@ -1,8 +1,20 @@
 /** Run on the VPS after loading /etc/acilis-zili.env; no credentials leave this process. */
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { connectSql } from "./db-query.mjs";
 import { encode } from "next-auth/jwt";
+
+/* Canlı port (mavi-yeşil, 11 Kasım): uygulama 3000 ya da 3001'de; cron
+   betikleriyle aynı kaynak. Sabit 3000 her ikinci deploy'da durmuş porta
+   gidiyordu (22 Aralık). */
+function livePort() {
+  try {
+    return readFileSync("/srv/acilis-zili/shared/active-port", "utf8").replace(/\D/g, "") || "3000";
+  } catch {
+    return "3000";
+  }
+}
 
 let phase = "configuration";
 // Yalnız bizim ürettiğimiz durum kodu ve rotanın sabit hata kodları; sağlayıcı metni değil.
@@ -17,7 +29,7 @@ try {
   const secret = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET;
   assert(secret && process.env.DATABASE_URL && process.env.CLAUDE_ANALYSIS_API_KEY);
   const site = new URL(process.env.NEXT_PUBLIC_SITE_URL);
-  const base = "http://127.0.0.1:3000";
+  const base = `http://127.0.0.1:${livePort()}`;
   const headers = { host: site.host, "x-forwarded-host": site.host, "x-forwarded-proto": site.protocol.slice(0, -1) };
   phase = "database connection";
   // Neon ya da yerel Postgres — adrese göre (deploy/db-query.mjs, 4 Aralık 2026).
@@ -35,7 +47,9 @@ try {
   const authorized = { ...headers, cookie: cookies.join("; ") };
   phase = "private API permission";
   const access = await fetch(`${base}/api/ai/analysis?symbol=NVDA&locale=tr`, { headers: authorized });
+  detail = `HTTP ${access.status}`;
   assert.equal(access.status, 200);
+  detail = "";
   const body = await access.json();
   assert.equal(body.remaining, null);
   assert.equal(body.dailyLimit, null);
