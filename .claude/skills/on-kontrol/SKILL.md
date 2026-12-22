@@ -38,7 +38,7 @@ koşu da sayılır.
 
 ## 3. Rutinler (claude.ai)
 
-`list_triggers` (recurring: true) — prompt metnini ASLA basma (anahtar
+`list_triggers` (recurring: true) — prompt metnini basma (anahtar
 içerir); yalnız `name`, `cron_expression`, `last_run.status`,
 `failure_reason`. Beklenen cron'lar `docs/claude-rutinler.md` başındaki
 tabloda. `FAILED` + `USAGE_LIMIT_REACHED` → Görev Kontrolü telafi etti mi

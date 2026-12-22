@@ -58,7 +58,9 @@ benzet: uzun ad, eksik alan, negatif, sıfır), 390 ve 1440 (kırılım varsa
 ara genişlikler), iki tema. Yatay taşma 0; kutudan taşan, kırpılan,
 çakışan öğe yok; yan yana ölçüler aynı hatta; animasyonlar
 `getAnimations()` ile sayılı ve `reducedMotion: "reduce"` altında son
-karede. Son görüntülere kendin bak ve eleştir; en az iki tur.
+karede. Önce ekranı uçtan uca çalışır hâle getir, sonra görüntülerine
+bakıp en zayıf yerini düzelt; en çok iki tur. Hâlâ zayıf kalanı ve
+ölçemediğini rapora yaz.
 
 Sonra: geçici rota ve `.tmp-*` sil, `rm -rf .next`,
 `npm run build && npm run check` temiz. Commit atma, push etme, stash

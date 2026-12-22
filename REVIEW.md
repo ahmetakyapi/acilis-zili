@@ -27,5 +27,5 @@ Kurallar:
 - Kod içi karar yorumu silinmiş ya da gerekçesiz değişmişse bulgu.
 - Kilit dosyaları, `drizzle/meta`, üretilmiş görseller ve CI'ın denetlediği
   şeyi (tip, lint, birim testi) atla.
-- Üslup ve adlandırma Ufak Not'tur; en çok beş. Yeniden incelemede yalnız
-  değişene bak; en çok iki tur.
+- Üslup ve adlandırma Ufak Not'tur; en çok beş. İnceleme tek turdur;
+  sahibi yeniden isterse yalnız değişene bak.

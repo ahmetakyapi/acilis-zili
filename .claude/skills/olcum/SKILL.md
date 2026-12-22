@@ -145,7 +145,7 @@ onları sahibine söyle.
 Sayılar temizken ekran yine kötü durabilir (ölü boşluk, zayıf hiyerarşi
 taşma değildir). Son hâli dilimli çek (`cek.mjs`), Read ile oku ve bir
 tasarımcı gibi eleştir (`gorsel-tur` § 2 sınıfları); beğenmediğini düzeltip
-yeniden ölç. Ölçülen sayıları (önce → sonra; genişlik, tema, piksel)
+yeniden ölç (en çok iki tur; kalan zayıflığı rapora yaz). Ölçülen sayıları (önce → sonra; genişlik, tema, piksel)
 değişen kuralın kod içi karar yorumuna yaz. "Sığıyor gibi duruyor"
 doğrulama değildir.
 

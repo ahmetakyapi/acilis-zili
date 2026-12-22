@@ -16,6 +16,9 @@ npm run check
 python3 -m unittest discover -s tests/deploy   # deploy/ ya da iş akışı değiştiyse
 ```
 
+`verify`, `gorsel-tur` ya da `denetim` bu sırayı aynı ağaçta az önce
+geçirdiyse yineleme; sonradan dosya değiştiyse baştan koş.
+
 Staged diff'i sırlara karşı tara (depo herkese açık); rutin promptu
 kopyalandıysa `grep -rnE "[0-9a-f]{64}" docs README.md` boş dönmeli.
 
@@ -40,7 +43,7 @@ git add <alan-1 dosyaları> && git commit   # ... her alan için
 
 `main`e DALI DEĞİL toplanmış commit'leri gönder. Dal `main`in gerisinde
 WIP taşıyorsa ve force push yasaksa dalı `git merge -s ours` ile
-eşitleyebilirsin, ama o birleştirmeyi ASLA `main`e itme (8 Kasım'da WIP
+eşitleyebilirsin, ama o birleştirmeyi `main`e itme (8 Kasım'da WIP
 satırları `main` geçmişine böyle sızdı):
 
 ```bash

@@ -16,6 +16,9 @@ npm run build          # .next/types typecheck'ten önce gerekir
 bash scripts/check.sh  # tip + lint + birim testleri (+ deploy betikleri değiştiyse python testleri)
 ```
 
+Bu sıra işin sonunda bir kez koşar; iş sürerken § 2'deki dar test yeter. Aynı
+ağaçta geçmiş adımı yineleme, eldeki çıktıyı raporla.
+
 Veritabanı gerekmez: boş sağlayıcı anahtarında kartlar "veri alınamadı" der,
 sayfa çökmez. `.env.local` canlı Neon'dur; doğrulama için okunmaz, seed ya da
 migration koşulmaz (`.claude/rules/altyapi-ve-guvenlik.md`).
