@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { BOARD_MIN_SPAN, balancedColumns, boardAxis, heatOf, memberTiles, splitSmall, spreadPosition, spreadScale, squarify, barScale } from "../lib/theme-view";
+import { BOARD_MIN_SPAN, balancedColumns, boardAxis, heatOf, MEMBER_PREVIEW, memberTally, memberTiles, splitSmall, spreadPosition, spreadScale, squarify, barScale } from "../lib/theme-view";
 
 /**
  * Tema ekranlarının çizim hesapları (gerekçe `lib/theme-view.ts`).
@@ -158,4 +158,25 @@ test("kahraman ızgarası: son satırda tek karo kalmaz", () => {
     const last = n % c || c;
     assert.ok(last >= 2, `${n} üye, en çok ${m} sütun → son satır ${last}`);
   }
+});
+
+/* 22 Aralık 2026: kartın sayımı her üyeyi tek kovaya koyar. Önceki sayım
+   yalnız medyana giren yüzdelerden kuruluyordu; verisi olmayan ve yüzdesi
+   tam sıfır olan üye hiçbir yerde sayılmıyordu (20 üyede "12 + 1"). */
+test("üye sayımı: yükselen + düşen + yatay + verisi olmayan = üye sayısı", () => {
+  const members = ["AAA", "BBB", "CCC", "DDD", "EEE", "AAA"].map((symbol) => ({ symbol }));
+  const points = [
+    { symbol: "AAA", change: 1.2 },
+    { symbol: "BBB", change: -0.4 },
+    { symbol: "CCC", change: 0 },
+    { symbol: "DDD", change: Number.NaN },
+    { symbol: "ZZZ", change: 3 },
+  ];
+  const tally = memberTally(members, points);
+  assert.deepEqual(tally, { up: 1, down: 1, flat: 1, missing: 2, measured: 3, total: 5 });
+  assert.equal(tally.up + tally.down + tally.flat + tally.missing, tally.total);
+  assert.deepEqual(memberTally(members, []), { up: 0, down: 0, flat: 0, missing: 5, measured: 0, total: 5 });
+  assert.equal(MEMBER_PREVIEW, 9);
+  /* 9 görünen karo kahramanın her kademesinde 3 × 3 (iki kahraman eş boy). */
+  for (const m of [3, 4, 5]) assert.equal(balancedColumns(MEMBER_PREVIEW, m), 3);
 });

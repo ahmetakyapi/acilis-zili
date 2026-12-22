@@ -2723,6 +2723,17 @@ const tr = {
     peekError: "Tanım şu an yüklenemedi; terim sayfasından okuyabilirsin.",
   },
   themes: {
+    /* Temalar panosunda yazılı sayım, medyan künyesi ve "Devamını Gör"
+       (22 Aralık 2026, sahibinin sözleri: "12 1 falan da okunakli olmamis",
+       "9 taneden sonra devamini gor falan ciksin"). */
+    tallyUp: "Yükselen",
+    tallyDown: "Düşen",
+    tallyFlat: "Yatay",
+    tallyMissing: "Veri Yok",
+    medianOf: "{count} Şirketin Medyanı",
+    showMore: "Devamını Gör",
+    showLess: "Daha Az Göster",
+    moreCount: "{count} Şirket Daha",
     eyebrow: "Tematik Listeler",
     title: "Temalar",
     subtitle:
