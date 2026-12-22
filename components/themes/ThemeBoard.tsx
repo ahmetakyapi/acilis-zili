@@ -5,7 +5,7 @@ import { LogoTile, Panel, PanelHeader, Skeleton } from "@/components/ui/primitiv
 import { themeTitle } from "@/content/themes";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import type { ThemeBoard as ThemeBoardData, ThemeCard } from "@/lib/theme-board";
-import { boardAxis, heatOf } from "@/lib/theme-view";
+import { boardAxis, memberTiles, type MemberTile } from "@/lib/theme-view";
 import { cn, directionOf, directionText, formatPercent, NO_VALUE } from "@/lib/utils";
 import { RollingFigure } from "./RollingFigure";
 import styles from "./ThemeBoard.module.css";
@@ -134,15 +134,38 @@ import styles from "./ThemeBoard.module.css";
  * künyeden ana fonta (700) döndü. Ölçüm
  * ThemeBoard.module.css → "ÖLÇÜM 5".
  *
+ * DEĞİŞTİ (22 Aralık 2026, sahibinin sözü: "Yuzde degeri yazmiyor
+ * anlasilmiyor degerleri iyi durmuyor daha iyi hale getirelim"). Canlı
+ * ekranda kahraman mozaiği yalnız logo + renkli kutuydu (üyenin yüzdesi ve
+ * sembolü yazmıyordu); küçük kartın ısı şeridindeki renkli parçaların hangi
+ * şirkete ait olduğu ve ne anlattığı belli değildi; büyük sayının üye
+ * medyanı olduğunu yalnız başlığın sağ ucundaki "Üye Medyanı" künyesi
+ * söylüyordu. Şimdi:
+ *   1. Her üye bir KARO: logo + sembol + günlük yüzde, zemini yönün
+ *      yıkaması, yüzde yön renginde (yüzdesi yoksa nötr ve "–"). Kahramanda
+ *      BÜTÜN üyeler ızgarada (logo solda); küçük kartta sığan kadar karo
+ *      (logo üstte) + "+N".
+ *   2. Sıra temanın yönünde (`memberTiles`, lib/theme-view.ts): artı temada
+ *      en güçlü üye, eksi temada en zayıf üye ilk karo. Yazısız ısı şeridi
+ *      ve ısı künyesi KALKTI; yükselen/düşen oranı ↑/↓ sayımında.
+ *   3. Büyük sayının yanında küçük künye "Üye Medyanı" (`MedianTag`);
+ *      başlığın sağındaki tekil künye kalktı.
+ *   4. Kahramanın "En Güçlü / En Zayıf Üye" dip satırı kalktı: aynı üye ilk
+ *      karoda yazıyor (yoğunluk ve tekrar kuralı).
+ * Eksen çubuğu, sıra rozetleri, kahraman + ızgara düzeni, karo kademeleri
+ * ve hareket (çubuk `bar-fill`, karolar `cellIn` kademesi) aynı.
+ *
  * ÖLÇÜM: ThemeBoard.module.css başında.
  */
 
 /** Küçük kartta "+N" kademelerinin tavanı: kapsayıcı sorgusunun en geniş
-    kademesi (ThemeBoard.module.css → "LOGO KADEMELERİ", aynı sayı). */
-const LOGO_TIERS = 30;
+    kademesi (ThemeBoard.module.css → "KARO KADEMELERİ", aynı sayı). 22
+    Aralık 2026: 30 → 24; karo 38 → 56 piksel, 1440'ta tek kalan geniş
+    kartın sırasına ~18 karo sığıyor, en kalabalık tema 21 üye. */
+const LOGO_TIERS = 24;
 /** Üyesi henüz inmemiş kartta iskelet karo sayısı. */
 const GHOST_LOGOS = 6;
-/** Isı karolarının kademe tavanı: 10 × `--step` (40 ms) = 400 ms. */
+/** Üye karolarının kademe tavanı: 10 × `--step` (40 ms) = 400 ms. */
 const HEAT_STAGGER = 10;
 /* Panonun ekseni (`boardAxis`, taban aralık `BOARD_MIN_SPAN`) 10 Kasım
    gecesi lib/theme-view.ts'e taşındı; testi tests/theme-view.test.ts. */
@@ -193,7 +216,9 @@ export function ThemeBoard({
     <Panel className={styles.panel}>
       <PanelHeader
         title={!ordered ? t.themes.eyebrow : pre ? t.themes.rankTitlePre : closed ? t.themes.rankTitleClose : t.themes.rankTitle}
-        meta={comparable > 0 ? t.themes.rankMeta : undefined}
+        /* Başlığın sağındaki "Üye Medyanı" künyesi KALKTI (22 Aralık 2026):
+           okur onu sayıyla eşleştiremiyordu; künye artık her sayının yanında
+           (`MedianTag`). */
       />
       <div
         className={styles.board}
@@ -217,17 +242,11 @@ export function ThemeBoard({
           ))}
         </ol>
       </div>
-      {/* Künye panelin İÇİNDE, hairline ile (ekran düzeni 6): iki çizimin okuması. */}
+      {/* Künye panelin İÇİNDE, hairline ile (ekran düzeni 6). 22 Aralık 2026:
+          ısı ölçeği künyeden çıktı (karolar yüzdesini kendisi yazıyor); kalan
+          tek çizim ortak eksendeki çubuk. Bölüm künyesiz de okunur. */}
       {comparable > 0 && <p className={styles.legend}>
         <span><i className={styles.keyBar} aria-hidden />{t.themes.benchMedian}</span>
-        <span>
-          <i className={styles.keyHeat} aria-hidden>
-            {[-4, -3, -2, -1, 1, 2, 3, 4].map(level => (
-              <i key={level} data-tone={level > 0 ? "up" : "down"} data-level={Math.abs(level)} />
-            ))}
-          </i>
-          {t.themes.boardKeyHeat}
-        </span>
         <span className={styles.legendNote}>{t.themes.boardNote}</span>
       </p>}
     </Panel>
@@ -241,18 +260,15 @@ type CardCtx = {
   t: Dictionary;
 };
 
-/** Kartın ortak okuması: canlı mı, medyan, sıralı üyeler, çubuk boyu. */
+/** Kartın ortak okuması: canlı mı, medyan, üye hareketleri, çubuk boyu. */
 function readCard(card: ThemeCard, { axis, inScale, locale }: CardCtx) {
   const live = inScale(card) && axis !== null;
   const median = live ? card.median! : null;
-  /* Üyeler en zayıftan en güçlüye (eksenle aynı yön: sol düşüş, sağ
-     yükseliş); seansı tutmayan üye sonda, nötr. */
-  const points: Point[] = live ? [...card.points].sort((a, b) => a.change - b.change) : [];
-  const missing = live ? card.members.length - points.length : 0;
+  /* Sırayı `memberTiles` verir (temanın yönünde, 22 Aralık 2026). */
+  const points: Point[] = live ? card.points : [];
   const length = median === null || median === 0 ? 0 : Math.abs(median) * axis!.unit;
-  const logoOf = (symbol: string) => card.members.find((member) => member.symbol === symbol)?.logoUrl ?? null;
   const pct = (value: number) => formatPercent(value, locale);
-  return { live, median, points, missing, length, logoOf, pct };
+  return { live, median, points, length, pct };
 }
 
 function spreadLabel(card: ThemeCard, live: boolean, t: Dictionary) {
@@ -314,33 +330,52 @@ function Counts({ card, live, t }: { card: ThemeCard; live: boolean; t: Dictiona
   );
 }
 
-/** Üye sırası fiyat değişimine göre. Son sırayı doldurmak için logo
- * taşımak sıralamayı bozardı. Gerekli satır sayısını koruyup kalanları
- * ilk satırlara birer tane dağıt. Örneğin 21 üye 11+10, 14 üye 7+7. */
-function rowSize(total: number, index: number, capacity: number) {
-  const rows = Math.ceil(total / capacity);
-  const base = Math.floor(total / rows);
-  return index < (total % rows) * (base + 1) ? base + 1 : base;
+
+/** Büyük sayının ne olduğu, sayının hemen yanında (22 Aralık 2026). */
+function MedianTag({ t, className }: { t: Dictionary; className?: string }) {
+  return <span className={cn(styles.medianTag, className)}>{t.themes.rankMeta}</span>;
+}
+
+/* Üye karosu: logo, sembol ve günlük yüzde (22 Aralık 2026, sahibinin sözü:
+   "Yuzde degeri yazmiyor anlasilmiyor"). Zemin yönün yıkaması
+   (`--up-wash` / `--down-wash`, ChangePill'in ölçülmüş çifti), yüzde yön
+   renginde; yüzdesi olmayan üye nötr zeminde "–". Kahramanda yatay
+   (logo solda), küçük kartta dikey (logo üstte). Sıra `memberTiles`. */
+function MemberChip({ tile, k, total, pct, live, className }: {
+  tile: MemberTile;
+  k: number;
+  total: number;
+  pct: (v: number) => string;
+  live: boolean;
+  className?: string;
+}) {
+  const tone = tile.change === null ? "none" : directionOf(tile.change);
+  return (
+    <span
+      role="listitem"
+      className={cn(styles.chip, className)}
+      data-tone={tone}
+      style={{ "--k": Math.round((k / Math.max(total - 1, 1)) * HEAT_STAGGER) } as CSSProperties}
+    >
+      <LogoTile symbol={tile.symbol} logoUrl={tile.logoUrl} size="md" className={styles.chipLogo} card />
+      <span className={styles.chipText}>
+        <span className={styles.chipSymbol}>{tile.symbol}</span>
+        <span className={cn("numeral", styles.chipPct)} data-hidden={!live || undefined}>
+          {tile.change === null ? NO_VALUE : pct(tile.change)}
+        </span>
+      </span>
+    </span>
+  );
 }
 
 function HeroCard({ ctx, entry, role }: { ctx: CardCtx; entry: Entry; role: "lead" | "lag" }) {
   const { card, rank } = entry;
   const { locale, t } = ctx;
-  const { live, median, points, length, logoOf, pct } = readCard(card, ctx);
-  const featured = role === "lead" ? points[points.length - 1] ?? null : points[0] ?? null;
-  /* Mozaik: canlıda ısı tonlu karolar (zayıftan güçlüye), seansı tutmayan
-     üye sonda nötr; yedekte ve ölçek dışında üyelerin logoları nötr karoda. */
-  const tiles: { symbol: string; logoUrl: string | null; change: number | null }[] = [
-    ...points.map((point) => ({ symbol: point.symbol, logoUrl: logoOf(point.symbol), change: point.change })),
-    ...card.members
-      .filter((member) => !points.some((point) => point.symbol === member.symbol))
-      .map((member) => ({ symbol: member.symbol, logoUrl: member.logoUrl, change: null })),
-  ];
-  /* Az üyeli (≤ 8) temada karolar sırayı doldurur, kartın kalan boyuna
-     uzar ve üyenin yüzdesini de taşır: 5 üyeli kahramanın tek sıralık
-     mozaiği komşusunun iki-üç sırası yanında boş kalıyordu (1024'te ~110
-     piksel, ilk tur görüntüsü). */
-  const size = tiles.length > 0 && tiles.length <= 8 ? "l" : "m";
+  const { live, median, points, length, pct } = readCard(card, ctx);
+  /* Bütün üyeler karo ızgarasında, temanın yönünde sıralı: en güçlü temada
+     en güçlü üye, en zayıfta en zayıf üye İLK karo. Eski "En Güçlü Üye"
+     dip satırı bu yüzden kalktı (aynı üye ilk karoda yazıyor). */
+  const tiles = memberTiles(card.members, points, median);
 
   return (
     <Link
@@ -363,48 +398,20 @@ function HeroCard({ ctx, entry, role }: { ctx: CardCtx; entry: Entry; role: "lea
       </span>
       <b className={styles.heroName}>{themeTitle(card.theme, locale)}</b>
       <span className={styles.heroFigureRow}>
-        <Figure median={median} pct={pct} className={styles.heroFigure} />
+        <span className={styles.figureWithTag}>
+          <Figure median={median} pct={pct} className={styles.heroFigure} />
+          {median !== null && <MedianTag t={t} />}
+        </span>
         <Counts card={card} live={live} t={t} />
       </span>
       <AxisBar median={median} length={length} hero />
-      <span className={styles.mosaic} data-size={size} data-balanced={tiles.length > 0 || undefined} role="img" aria-label={spreadLabel(card, live, t)}>
+      <span className={styles.chips} role="list" aria-label={spreadLabel(card, live, t)}>
         {tiles.length === 0
-          ? Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className={styles.tileGhost} />)
-          : tiles.map((tile, k) => {
-              const heat = tile.change === null ? null : heatOf(tile.change);
-              return (
-                <i
-                  key={tile.symbol}
-                  className={styles.tile}
-                  data-tone={heat?.tone ?? "none"}
-                  data-level={heat?.level}
-                  data-tip={tile.change === null ? tile.symbol : `${tile.symbol} ${pct(tile.change)}`}
-                  style={{
-                    "--k": Math.round((k / Math.max(tiles.length - 1, 1)) * HEAT_STAGGER),
-                    "--n4": rowSize(tiles.length, k, 4),
-                    "--n5": rowSize(tiles.length, k, 5),
-                    "--n6": rowSize(tiles.length, k, 6),
-                    "--n7": rowSize(tiles.length, k, 7),
-                    "--n9": rowSize(tiles.length, k, 9),
-                    "--n11": rowSize(tiles.length, k, 11),
-                  } as CSSProperties}
-                >
-                  <LogoTile symbol={tile.symbol} logoUrl={tile.logoUrl} size="md" className={styles.tileLogo} />
-                  {size === "l" && tile.change !== null && <span className={cn("numeral", styles.tilePct)}>{pct(tile.change)}</span>}
-                </i>
-              );
-            })}
+          ? Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className={styles.chipGhost} />)
+          : tiles.map((tile, k) => (
+              <MemberChip key={tile.symbol} tile={tile} k={k} total={tiles.length} pct={pct} live={live} />
+            ))}
       </span>
-      {featured && (
-        <span className={styles.heroFoot}>
-          <span className={styles.label}>{role === "lead" ? t.themes.best : t.themes.worst}</span>
-          <span className={styles.featured}>
-            <LogoTile symbol={featured.symbol} logoUrl={logoOf(featured.symbol)} size="md" card />
-            <span className={cn("numeral", styles.featuredSymbol)}>{featured.symbol}</span>
-            <b className={cn("numeral", styles.featuredPct, directionText(directionOf(featured.change)))}>{pct(featured.change)}</b>
-          </span>
-        </span>
-      )}
     </Link>
   );
 }
@@ -412,13 +419,10 @@ function HeroCard({ ctx, entry, role }: { ctx: CardCtx; entry: Entry; role: "lea
 function GridCard({ ctx, entry, index, wide }: { ctx: CardCtx; entry: Entry; index: number; wide: boolean }) {
   const { card, rank } = entry;
   const { locale, t } = ctx;
-  const { live, median, points, missing, length, pct } = readCard(card, ctx);
-  /* Logo dizisi ısı satırındaki şirketlerle aynı sırada. Seansı
-     doğrulanamayanlar sonda, karşılaştırma yoksa editoryal sıra kalır. */
-  const order = new Map(points.map((point, i) => [point.symbol, i]));
-  const members = live ? [...card.members].sort((a, b) =>
-    (order.get(a.symbol) ?? points.length) - (order.get(b.symbol) ?? points.length),
-  ) : card.members;
+  const { live, median, length, points, pct } = readCard(card, ctx);
+  /* Karolar temanın yönünde sıralı (`memberTiles`); medyanı olmayan kartta
+     editoryal sıra. */
+  const tiles = memberTiles(card.members, points, median);
 
   return (
     <li className={styles.cell} data-wide={wide || undefined}>
@@ -429,77 +433,61 @@ function GridCard({ ctx, entry, index, wide }: { ctx: CardCtx; entry: Entry; ind
         data-draw
         style={{ "--i": index } as CSSProperties}
       >
+        {/* Baş iki satır (22 Aralık 2026): üstte sıra · ad · medyan, altında
+            yükselen/düşen sayımı ve sayının künyesi ("Üye Medyanı"). Sayım
+            dipteki logo sırasının yanından buraya çıktı: karo sırası kartın
+            bütün genişliğini alıyor. */}
         <span className={styles.cardHead} data-ranked={rank > 0 || undefined}>
           {rank > 0 && <span className={cn("numeral", styles.rank)}>{String(rank).padStart(2, "0")}</span>}
           <b className={styles.cardName}>{themeTitle(card.theme, locale)}</b>
           {live ? <Figure median={median} pct={pct} className={styles.cardFigure} />
             : <ArrowUpRight size={17} weight="bold" className={styles.arrow} aria-hidden />}
-        </span>
-        {/* Sıralı görünümde ortak ekseni iki uç kart zaten çiziyor.
-            Küçük kartta medyan sayısı ve sıra durur. Hemen altındaki
-            tek şerit, üzerine gelince üyenin değerini gösteren harita.
-            Uç kartları olmayan eşitlikte eksen burada korunur. */}
-        {live && rank === 0 && <AxisBar median={median} length={length} />}
-        {live && <span className={styles.heat} role="img" aria-label={spreadLabel(card, live, t)}>
-          {points.length === 0 ? (
-            <i className={styles.heatLane} />
-          ) : (
-            <>
-              {points.map((point, k) => {
-                const heat = heatOf(point.change);
-                return (
-                  <i
-                    key={point.symbol}
-                    className={styles.heatCell}
-                    data-tone={heat.tone}
-                    data-level={heat.level}
-                    data-tip={`${point.symbol} ${pct(point.change)}`}
-                    style={{ "--k": Math.round((k / Math.max(points.length - 1, 1)) * HEAT_STAGGER) } as CSSProperties}
-                  />
-                );
-              })}
-              {Array.from({ length: missing }, (_, k) => (
-                <i key={`m${k}`} className={styles.heatCell} data-tone="none" style={{ "--k": HEAT_STAGGER } as CSSProperties} />
-              ))}
-            </>
-          )}
-        </span>}
-        <span className={styles.cardFoot}>
-          {/* SIĞAN KADAR LOGO (1 Aralık 2026, sahibinin sözü: "alan varsa
-              logolar böyle kesilmesin ve bir tık daha büyük olsun"). Sunucu
-              BÜTÜN üyeleri basar; kaçının sığdığına kapsayıcı sorgusu karar
-              verir (kademe k = sığan karo sayısı). Her kademenin "+N"i de
-              sunucuda basılı (`data-t`), CSS yalnız o kademeninkini açar:
-              N her genişlikte gerçekten gizlenen üye sayısı, JS yok, ilk
-              boyamada doğru. Son logo (`logoLast`) hiçbir kademede hapa yer
-              açmak için gizlenmez: k üyeli temaya k karo sığıyorsa hepsi
-              görünür, hap basılmaz. Ölçüm ThemeBoard.module.css → "ÖLÇÜM 5". */}
-          <span className={styles.logos} aria-hidden>
-            <span className={styles.logoRow}>
-              {card.members.length === 0
-                ? Array.from({ length: GHOST_LOGOS }, (_, i) => (
-                    <Skeleton key={i} className={cn(styles.logo, i === GHOST_LOGOS - 1 && styles.logoLast)} />
-                  ))
-                : members.map((member, i) => (
-                    <LogoTile
-                      key={member.symbol}
-                      symbol={member.symbol}
-                      logoUrl={member.logoUrl}
-                      size="lg"
-                      className={cn(styles.logo, i === card.members.length - 1 && styles.logoLast)}
-                      card
-                    />
-                  ))}
-              {Array.from({ length: Math.min(card.members.length - 1, LOGO_TIERS) }, (_, i) => i + 1).map((tier) => (
-                <span key={`t${tier}`} className={cn("numeral", styles.more)} data-t={tier}>
-                  +{card.members.length - (tier - 1)}
-                </span>
-              ))}
+          {live && (
+            <span className={styles.cardSub}>
+              <Counts card={card} live t={t} />
+              <MedianTag t={t} />
             </span>
-          </span>
-          {live ? <Counts card={card} live t={t} /> : card.count !== null && (
-            <span className={styles.coverage}>{t.themes.companies.replace("{count}", String(card.count))}</span>
           )}
+          {!live && card.count !== null && (
+            <span className={styles.cardSub}>
+              <span className={styles.coverage}>{t.themes.companies.replace("{count}", String(card.count))}</span>
+            </span>
+          )}
+        </span>
+        {/* Sıralı görünümde ortak ekseni iki uç kart zaten çiziyor; uç
+            kartları olmayan eşitlikte eksen burada korunur. */}
+        {live && rank === 0 && <AxisBar median={median} length={length} />}
+        {/* SIĞAN KADAR KARO (1 Aralık 2026 kademe düzeni, 22 Aralık 2026'da
+            logo karosundan yüzdeli üye karosuna geçti). Sunucu BÜTÜN üyeleri
+            basar; kaçının sığdığına kapsayıcı sorgusu karar verir (kademe
+            k = sığan karo sayısı). Her kademenin "+N"i de sunucuda basılı
+            (`data-t`), CSS yalnız o kademeninkini açar: N her genişlikte
+            gerçekten gizlenen üye sayısı, JS yok, ilk boyamada doğru. Son
+            karo (`logoLast`) hiçbir kademede hapa yer açmak için gizlenmez.
+            Kademe kuralları ThemeBoard.module.css → "KARO KADEMELERİ". */}
+        <span className={styles.logos} role="list" aria-label={spreadLabel(card, live, t)}>
+          <span className={styles.logoRow}>
+            {tiles.length === 0
+              ? Array.from({ length: GHOST_LOGOS }, (_, i) => (
+                  <Skeleton key={i} className={cn(styles.logo, styles.chipGhost, i === GHOST_LOGOS - 1 && styles.logoLast)} />
+                ))
+              : tiles.map((tile, i) => (
+                  <MemberChip
+                    key={tile.symbol}
+                    tile={tile}
+                    k={i}
+                    total={tiles.length}
+                    pct={pct}
+                    live={live}
+                    className={cn(styles.logo, i === tiles.length - 1 && styles.logoLast)}
+                  />
+                ))}
+            {Array.from({ length: Math.min(tiles.length - 1, LOGO_TIERS) }, (_, i) => i + 1).map((tier) => (
+              <span key={`t${tier}`} className={cn("numeral", styles.more)} data-t={tier} aria-hidden>
+                +{tiles.length - (tier - 1)}
+              </span>
+            ))}
+          </span>
         </span>
       </Link>
     </li>

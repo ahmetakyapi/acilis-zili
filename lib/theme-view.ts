@@ -213,3 +213,36 @@ export function splitSmall(
   if (grouped.length < 2) return { kept: all, grouped: [] };
   return { kept: all.filter((index) => !grouped.includes(index)), grouped };
 }
+
+/**
+ * ÜYE KAROLARININ SIRASI (22 Aralık 2026, sahibinin sözü: "Yuzde degeri
+ * yazmiyor anlasilmiyor degerleri iyi durmuyor daha iyi hale getirelim").
+ * Temalar panosunda her üye artık sembolü ve yüzdesiyle kendi karosunda
+ * (`components/themes/ThemeBoard.tsx`); renkli ama yazısız ısı karoları
+ * kalktı. Sıra TEMANIN YÖNÜNDE: artıdaki temada en güçlüden en zayıfa,
+ * eksidekinde en zayıftan en güçlüye. Küçük kart yalnız sığan kadar karo
+ * gösteriyor ("+N"); görünen ilk karolar temayı o yöne taşıyan üyeler olsun,
+ * eksi temanın düşenleri "+N"in arkasına saklanmasın. Medyanı olmayan
+ * (yedek ya da ölçek dışı) temada sıra editoryal kalır. Yüzdesi olmayan üye
+ * sonda, `change: null` (karo nötr, "–").
+ */
+export type MemberTile = { symbol: string; logoUrl: string | null; change: number | null };
+
+export function memberTiles(
+  members: readonly { symbol: string; logoUrl: string | null }[],
+  points: readonly { symbol: string; change: number }[],
+  median: number | null,
+): MemberTile[] {
+  const logo = new Map(members.map((member) => [member.symbol, member.logoUrl]));
+  if (median === null) return members.map((member) => ({ symbol: member.symbol, logoUrl: member.logoUrl, change: null }));
+  const sign = median < 0 ? 1 : -1;
+  const moved = [...points]
+    .filter((point) => Number.isFinite(point.change))
+    .sort((a, b) => sign * (a.change - b.change) || a.symbol.localeCompare(b.symbol))
+    .map((point) => ({ symbol: point.symbol, logoUrl: logo.get(point.symbol) ?? null, change: point.change }));
+  const seen = new Set(moved.map((tile) => tile.symbol));
+  return [
+    ...moved,
+    ...members.filter((member) => !seen.has(member.symbol)).map((member) => ({ symbol: member.symbol, logoUrl: member.logoUrl, change: null })),
+  ];
+}

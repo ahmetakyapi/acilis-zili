@@ -2796,9 +2796,8 @@ const tr = {
     /* YENİDEN TASARIM (10 Kasım): dizin panosu, kapaktaki fark çizgisi,
        detayın kapak okuması ve tek katlı tablo. */
     boardTheme: "Tema",
-    boardNote: "Çubuk sıfırdan temanın medyanına uzanır, bütün çubuklar aynı ölçekte. Her karo bir üye: rengi günlük değişimi, üstüne gelince sembolü ve yüzdesi.",
+    boardNote: "Büyük sayı temadaki şirketlerin günlük değişiminin medyanı; çubuk sıfırdan ona uzanır, bütün çubuklar aynı ölçekte. Her karo bir şirket ve günlük değişimi, temanın yönünde sıralı.",
     /* GÖRSEL SIRALAMA (10 Kasım akşamı): üye ısı şeridinin künyesi. */
-    boardKeyHeat: "Üyeler, Zayıftan Güçlüye",
     /* Gece (10 Kasım): iki uç kutusu kapaktan kalktı; etiket tek başına okunur oldu. */
     gapLabel: "En Güçlü ile En Zayıf Arası",
     gapPoints: "{points} Puan",

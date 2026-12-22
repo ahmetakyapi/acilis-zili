@@ -63,11 +63,14 @@ export function CompanyLeaders({ leaders, locale, empty }: {
                kalktı — kartın yanında tarayıcının kendi ipucu da açılıp ikisi
                üst üste biniyordu (/teknik-analiz'de 22 Eylül'de aynı karar). */
             data-cc={cardKey(item.symbol, "leaders")}>
-            {/* Sıra logonun köşesinde rozet: ayrı bir sütun ya da "#1"
-                künyesi yer yemeden sırayı söylüyor; lider rozeti dolu. */}
+            {/* SIRA LOGONUN SOLUNDA (22 Aralık 2026, sahibinin sözü: "1 2
+                gibi sirketlerin yazan siralamasi logonun solunda olsun
+                piyasa degeriyle cok yan yana durmasin"). Logonun köşesindeki
+                rozet tutarın hemen yanına düşüyordu; sıra artık kendi dar
+                sütununda, lideri marka mavisi. */}
+            <span className={styles.rank} aria-hidden="true">{index + 1}</span>
             <span className={styles.logo}>
               <LogoTile symbol={item.symbol} logoUrl={item.logoUrl} size="md" />
-              <span className={styles.rank} aria-hidden="true">{index + 1}</span>
             </span>
             <span className={styles.symbol}>{item.symbol}</span>
             {tone ? <span className={styles.change} data-tone={tone}>{formatPercent(change, locale)}</span> : null}
