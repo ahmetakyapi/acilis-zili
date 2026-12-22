@@ -137,16 +137,24 @@ test("tema geçişinde ilk kare gelmeden seçim geri alınabilir, yalnız son te
   assert.deepEqual(drawn, ["açık", "koyu"]);
 });
 
-test("ısı haritasında açıklama anahtarı karo ile aynı dört rengi artan yoğunlukta kullanır", () => {
-  const styles = readFileSync("components/themes/ThemeBoard.module.css", "utf8");
-  const levels = [...styles.matchAll(/:is\(([^)]+)\)\[data-level="(\d)"\]\s*\{\s*background:\s*([^;]+);/g)];
-  const values = levels.map(([, selector, level, paint]) => {
-    for (const target of [".tile", ".heatCell", ".keyHeat > i"]) {
-      assert.ok(selector.includes(target), `${target}, ${level}. kademe`);
-    }
-    const intensity = paint === "var(--tone)" ? 100 : Number(paint.match(/var\(--tone\)\s*(\d+)%/)?.[1]);
-    return { level: Number(level), intensity };
-  }).sort((a, b) => a.level - b.level);
-  assert.deepEqual(values.map(item => item.level), [1, 2, 3, 4]);
-  values.forEach(({ intensity }, i) => assert.ok(intensity > (values[i - 1]?.intensity ?? 0) && intensity <= 100));
+/* 22 Aralık 2026: temalar panosunda üye karosu yüzdesini kendisi yazar (sahibinin
+   sözü: "Yuzde degeri yazmiyor anlasilmiyor"). Kademeli ısı tonu ve onun
+   künyesi kalktı; karo zemini yönün yıkaması, yüzde yön renginde. Bu çift
+   yukarıda iki temada ≥ 4,5:1 ölçülüyor ("up"/"down" on "-wash"). */
+test("tema panosunda üye karosu yüzdeyi yön renginde, yönün yıkamasında yazar", () => {
+  const styles = readFileSync("components/themes/ThemeBoard.module.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const board = readFileSync("components/themes/ThemeBoard.tsx", "utf8");
+  for (const dir of ["up", "down"]) {
+    assert.match(styles, new RegExp(`\\.chip\\[data-tone="${dir}"\\]\\s*\\{[^}]*background:var\\(--${dir}-wash\\)`));
+    assert.match(styles, new RegExp(`\\.chip\\[data-tone="${dir}"\\] \\.chipPct\\s*\\{\\s*color:var\\(--${dir}\\)`));
+  }
+  /* Yazısız renk kalmadı: kademeli ton ve üstüne gelince okunan ipucu yok. */
+  assert.doesNotMatch(styles, /data-level=/);
+  assert.doesNotMatch(board, /data-tip=/);
+  /* "+N" kademeleri bileşenin tavanıyla aynı sayıda, iki kırılımda. */
+  const tiers = Number(board.match(/const LOGO_TIERS = (\d+);/)![1]);
+  for (let k = 1; k <= tiers; k++) {
+    assert.equal(styles.split(`.more[data-t="${k}"] { display:inline-flex; }`).length - 1, 2, `kademe ${k}`);
+  }
+  assert.ok(!styles.includes(`.more[data-t="${tiers + 1}"]`));
 });

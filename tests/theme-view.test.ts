@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { BOARD_MIN_SPAN, boardAxis, heatOf, splitSmall, spreadPosition, spreadScale, squarify, barScale } from "../lib/theme-view";
+import { BOARD_MIN_SPAN, boardAxis, heatOf, memberTiles, splitSmall, spreadPosition, spreadScale, squarify, barScale } from "../lib/theme-view";
 
 /**
  * Tema ekranlarının çizim hesapları (gerekçe `lib/theme-view.ts`).
@@ -109,4 +109,37 @@ test("pano ekseni: sakin gün büyük gün gibi görünmez; veri yoksa sıfır o
   const empty = boardAxis([]);
   assert.deepEqual(empty, { zero: 50, unit: 100 / BOARD_MIN_SPAN, neg: false, pos: false });
   assert.equal(boardAxis([0, 0]).zero, 50);
+});
+
+/* Üye karoları (22 Aralık 2026): sıra temanın yönünde, yüzdesi olmayan üye
+   sonda ve nötr; medyanı olmayan kartta editoryal sıra. */
+test("üye karoları temanın yönünde sıralı, yüzdesi olmayan sonda", () => {
+  const members = [
+    { symbol: "AAA", logoUrl: "a" },
+    { symbol: "BBB", logoUrl: null },
+    { symbol: "CCC", logoUrl: "c" },
+    { symbol: "DDD", logoUrl: "d" },
+  ];
+  const points = [
+    { symbol: "AAA", change: -1.2 },
+    { symbol: "BBB", change: 2.5 },
+    { symbol: "CCC", change: 0.4 },
+  ];
+  const up = memberTiles(members, points, 0.4);
+  assert.deepEqual(up.map((tile) => tile.symbol), ["BBB", "CCC", "AAA", "DDD"]);
+  assert.equal(up[3].change, null);
+  assert.equal(up[0].logoUrl, null);
+  assert.equal(up[1].logoUrl, "c");
+
+  const down = memberTiles(members, points, -0.3);
+  assert.deepEqual(down.map((tile) => tile.symbol), ["AAA", "CCC", "BBB", "DDD"]);
+
+  /* Sıfır medyan artı sayılır; eşit yüzde sembole göre, sıra kararlı. */
+  const tie = memberTiles(members, [{ symbol: "CCC", change: 1 }, { symbol: "AAA", change: 1 }], 0);
+  assert.deepEqual(tie.map((tile) => tile.symbol), ["AAA", "CCC", "BBB", "DDD"]);
+
+  const fallback = memberTiles(members, points, null);
+  assert.deepEqual(fallback.map((tile) => tile.symbol), ["AAA", "BBB", "CCC", "DDD"]);
+  assert.ok(fallback.every((tile) => tile.change === null));
+  assert.equal(memberTiles(members, points, 1).length, members.length);
 });
