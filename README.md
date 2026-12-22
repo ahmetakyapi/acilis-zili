@@ -822,10 +822,10 @@ npm run dev
 | `ANTHROPIC_API_KEY` | opsiyonel | site içi Claude notları ve haber başlığı çevirisi (yoksa `CLAUDE_ANALYSIS_API_KEY`; `lib/claude-key.ts`) |
 | `TRANSLATE_MODEL` | opsiyonel | çeviri modeli (varsayılan `claude-haiku-5-5`, `lib/translate.ts`) |
 | `CLAUDE_INSIGHT_MODEL` · `INSIGHTS_DISABLED` | opsiyonel | hisse sayfası notlarının modeli ve acil durdurma (`lib/stock-insights.ts`); günlük tavan `INSIGHT_DAILY_CAP` |
-| `CLAUDE_OWNER_MODEL` · `OWNER_DAILY_CALLS` | opsiyonel | site sahibinin danışman yollarının modeli (danışmanla sohbet ve danışman notu; varsayılan `claude-opus-5-5`, `lib/stock-insights.ts` → `ownerModel`) ve sahibin ayrı günlük çağrı kasası (varsayılan 400, genel tavana yazılmaz; `lib/claude-budget.ts`) |
+| `CLAUDE_OWNER_MODEL` · `OWNER_DAILY_CALLS` | opsiyonel | site sahibinin danışman yollarının modeli (danışmanla sohbet ve danışman notu) ve pazar özeti yorumunun modeli (varsayılan `claude-opus-5-6`, `lib/claude-models.ts` → `ownerModel`) ve sahibin ayrı günlük çağrı kasası (varsayılan 400, genel tavana yazılmaz; `lib/claude-budget.ts`) |
 | `WATCHLIST_NOTE_CAP` | opsiyonel | pazar özetindeki takip notlarının koşu başına Claude tavanı (varsayılan 60, `lib/watchlist-note.ts`) |
 | `CLAUDE_ANALYSIS_API_KEY` | AI analiz için | sunucuda saklanan ayrı Claude anahtarı; erişim yalnız admin atamasıyla. Kurulum ve prompt: `docs/claude-analysis.md` |
-| `CLAUDE_ANALYSIS_MODEL` · `CLAUDE_ANALYSIS_DISABLED` | opsiyonel | varsayılan `claude-sonnet-5-5`; `DISABLED=1` analiz üretimini kapatır |
+| `CLAUDE_ANALYSIS_MODEL` · `CLAUDE_ANALYSIS_DISABLED` | opsiyonel | varsayılan `claude-sonnet-5-6`; `DISABLED=1` analiz üretimini kapatır |
 | `ANALYTICS_SALT` | opsiyonel | ziyaretçi özetinin tuzu; yoksa `AUTH_SECRET` |
 | `EVDS_API_KEY` | opsiyonel | [evds3.tcmb.gov.tr](https://evds3.tcmb.gov.tr) → üye ol → profil → API anahtarı; Reel TL ve vergi hesaplayıcısının Yİ-ÜFE endekslemesi. Yoksa ikisi de okuyucuya açık alan bırakır |
 

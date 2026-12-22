@@ -5,8 +5,8 @@
  *
  * Akış (Anthropic tool use, elle döngü): model `tool_use` ile durursa
  * asistan içeriği DEĞİŞTİRİLMEDEN konuşmaya eklenir (düşünme blokları
- * dahil: Opus 5.5'te düşünme blokları konuşmaya bağlıdır, düzenlenmiş
- * geçmiş reddedilir), her araç çağrısı dağıtıcıyla çalışır ve sonuçlar TEK
+ * dahil: Opus 5.5'ten beri düşünme blokları konuşmaya bağlıdır, düzenlenmiş
+ * geçmiş reddedilir; 5.6'da bu denetim her hesapta açık), her araç çağrısı dağıtıcıyla çalışır ve sonuçlar TEK
  * okur mesajında geri gider (paralel çağrılar bölünmez). Tur sınırı:
  * `maxRounds` modele gidiş, ayrıca `deadline` (an, ms): vekil sunucunun
  * yanıt başlığı zaman aşımı 180 sn (deploy/Caddyfile); süre dolunca sıradaki

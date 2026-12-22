@@ -74,8 +74,12 @@ Rutinlerden ayrı, sunucunun kendi Claude çağrıları. Anahtar
   `/admin/ai`): yetki + günlük kota + tek eşzamanlı iş kilidi, başarısız işte
   hak iadesi, Zod şemalı JSON çıktı. Ayrıntı ve model notları
   `docs/claude-analysis.md`; kullanıcı adı/e-posta/portföy modele gitmez.
-- Model değiştirirken: Sonnet 5.5 ve sonrası `temperature` almaz, `thinking`
-  yalnız `adaptive`.
+- Model değiştirirken: kimlikler ve yedek listesi tek yerde
+  (`lib/claude-models.ts`; önbellek anahtar sürümleri de artar). Sonnet 5.5
+  ve sonrası `temperature` almaz, `thinking` yalnız `adaptive`. 5.6 şemaya
+  uymayan çıktıyı 200 + `schema_enforcement_failed` ile döndürür: şemalı
+  çağrı `resendOnSchemaMiss` + `structuredOutput` ile okunur, çünkü o yanıt
+  yarım JSON ya da yarım araç çağrısı taşır.
 - **İstemin ortak kuralları tek kaynakta** (14 Kasım): "yalnız verilen veri",
   sayı yazımı, güvenilmeyen metin, tavsiye çizgisi ve dil
   `lib/claude-prompt-rules.ts`ten gelir; yeni istem bunları yeniden yazmaz,

@@ -34,7 +34,7 @@ import { isValidSymbol } from "@/lib/utils";
  * - İLERLEME AKIŞI: `Accept: text/event-stream` ile gerçek adımlar akar,
  *   yanıt denetimden geçtikten sonra tek parça gelir (lib/ai-progress.ts).
  * - SAHİPTE danışman yolu (lib/stock-question.ts → "SAHİPTE BU HİSSEYE
- *   SOR"): Opus 5.5, araç döngüsü ve bir kez kendini düzeltme; en kötü
+ *   SOR"): Opus, araç döngüsü ve bir kez kendini düzeltme; en kötü
  *   hâlde iki çağrı × 90 sn — portföy danışmanının ucuyla aynı 200 sn
  *   (app/api/ai/portfoy-sor). Üyede tek not modeli çağrısı, artı en çok bir
  *   düzeltme.

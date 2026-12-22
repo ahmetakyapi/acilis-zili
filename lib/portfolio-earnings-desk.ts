@@ -368,7 +368,8 @@ export async function getEarningsDesk(userId: string, locale: Locale): Promise<E
     const result = await unstable_cache(
       () => writeText(cards, rows, session, locale, memberClient(userId), owner),
       /* v2 (14 Kasım): istem ortak kurallara geçti (lib/claude-prompt-rules.ts). */
-      ["earnings-desk-v2", owner ? "plan" : "desk", userId, session, signature, locale],
+      /* v3 (22 Aralık): model sürümü değişti (lib/claude-models.ts). */
+      ["earnings-desk-v3", owner ? "plan" : "desk", userId, session, signature, locale],
       { revalidate: 24 * 3600, tags: ["earnings-desk", userCacheTag(userId)] },
     )();
     /* Not yazıldığı evreyi taşır: sabah "öncesi" yazılan not, bilanço

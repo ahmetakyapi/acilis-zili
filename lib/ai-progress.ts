@@ -2,7 +2,7 @@
  * SOHBETİN GERÇEK İLERLEMESİ (2 Aralık 2026, sahibinin isteği: "düşünme
  * animasyonunu iyi yapan… gerçek bir danışman gibi davransın").
  *
- * SORUN: danışman (Opus 5.5, araç döngüsü, bir kez kendini düzeltme) bir
+ * SORUN: danışman (Opus, araç döngüsü, bir kez kendini düzeltme) bir
  * yanıt için 30–120 sn çalışabiliyor; ekranda bu sürede yalnız "Claude
  * düşünüyor…" ve tek döngüsel im vardı. Okur modelin ne yaptığını
  * (hangi hissenin grafiğine baktığını, bütçeyi bölüştürdüğünü, sayıları

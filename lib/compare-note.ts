@@ -222,7 +222,8 @@ export async function getCompareNote(symbols: string[], range: CompareRange, cli
       /* v4 (14 Kasım): istem ortak kurallara geçti (lib/claude-prompt-rules.ts). */
       /* v5: para birimi bilinmeyen ve pay sınıfı uyuşmayan eski F/K
          değerleri yeni metne taşınmasın. */
-      ["compare-note-v5", b.key],
+      /* v6 (22 Aralık): model sürümü değişti (lib/claude-models.ts). */
+      ["compare-note-v6", b.key],
       { revalidate: 36 * 3600, tags: ["stock-insight"] },
     )();
     /* Figürün sayıları her istekte aynı seans barlarından (hisse notuyla aynı). */

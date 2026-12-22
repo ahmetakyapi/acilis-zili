@@ -1,8 +1,8 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 import { numbersGrounded } from "@/lib/ai-grounding";
 import { claudeKey } from "@/lib/claude-key";
+import { fallbackParams, jsonFormat, ownerModel, resendOnSchemaMiss, structuredOutput } from "@/lib/claude-models";
 import { GROUNDING, NUMBERS, UNTRUSTED_NEWS, VOICE } from "@/lib/claude-prompt-rules";
 import type { Locale } from "@/lib/i18n/config";
 import { emailPercent } from "@/lib/notify-emails";
@@ -26,7 +26,7 @@ import type { DigestData } from "@/lib/weekly-digest";
  *
  * Dil başına haftada BİR çağrı: süreç önbelleği hafta + dil anahtarıyla;
  * saatlik tekrar koşuları aynı metni kullanır (alıcılar arasında fark yok).
- * Maliyet: Opus 5.5'te ~3K giriş + ~400 çıkış jetonu ≈ 0,02 $.
+ * Maliyet: Opus 5.6'da ~3K giriş + ~400 çıkış jetonu ≈ 0,02 $.
  */
 
 type DigestCommentary = { past: string; ahead: string };
@@ -91,6 +91,8 @@ function payloadOf(data: DigestData) {
 }
 
 const cache = new Map<string, DigestCommentary | null>();
+/** Yorumun toplam süresi; yeniden gönderim de bunun içinde. */
+const TIMEOUT_MS = 90_000;
 
 export async function weeklyCommentary(data: DigestData): Promise<DigestCommentary | null> {
   const key = `${data.locale}:${data.thisMonday}`;
@@ -107,20 +109,34 @@ export async function weeklyCommentary(data: DigestData): Promise<DigestCommenta
 
 async function write(apiKey: string, locale: Locale, input: string): Promise<DigestCommentary | null> {
   try {
-    const client = new Anthropic({ apiKey, maxRetries: 1, timeout: 90_000 });
+    const client = new Anthropic({ apiKey, maxRetries: 1, timeout: TIMEOUT_MS });
     /* Reddetmede sunucu tarafı yedek model (fallbacks "default"): finans
-       metni nadiren takılır ama takılırsa yorum yine yazılsın. */
-    const response = await client.beta.messages.parse({
-      model: "claude-opus-5-5",
-      max_tokens: 4000,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      system: SYSTEM[locale],
-      output_config: { effort: "medium", format: betaZodOutputFormat(Schema) },
-      messages: [{ role: "user", content: input }],
-    });
-    if (response.stop_reason === "refusal" || !response.parsed_output) return null;
-    const out = { past: response.parsed_output.past.trim(), ahead: response.parsed_output.ahead.trim() };
+       metni nadiren takılır ama takılırsa yorum yine yazılsın. Şemaya
+       uymayan yanıt bir kez yeniden gönderilir (lib/claude-models.ts). */
+    const model = ownerModel();
+    const response = await resendOnSchemaMiss(
+      (timeout, resend) =>
+        client.beta.messages.create(
+          {
+            model,
+            /* 4000 → 8000 (22 Aralık): düşünme ve atılan şema denemesi de bu
+               tavana sayılır; ücret kullanılan jetona, tavana değil. */
+            max_tokens: 8000,
+            ...fallbackParams(model),
+            system: SYSTEM[locale],
+            output_config: { effort: "medium", format: jsonFormat(Schema) },
+            messages: [{ role: "user", content: input }],
+          },
+          { timeout, ...(resend ? { maxRetries: 0 } : {}) },
+        ),
+      TIMEOUT_MS,
+    );
+    const raw = structuredOutput(Schema, response);
+    if (!raw) {
+      console.error(`[haftalık yorum] çıktı yok (${response.stop_reason})`);
+      return null;
+    }
+    const out = { past: raw.past.trim(), ahead: raw.ahead.trim() };
     if (!out.past || !out.ahead) return null;
     if (!numbersGrounded(`${out.past} ${out.ahead}`, input)) {
       console.error("[haftalık yorum] girdide olmayan sayı — yorum düşürüldü");

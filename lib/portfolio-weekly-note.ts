@@ -149,7 +149,8 @@ export async function portfolioWeekNote(userId: string, locale: Locale, week: Po
         return checked.text;
       },
       /* v2 (14 Kasım): istem ortak kurallara geçti (lib/claude-prompt-rules.ts). */
-      ["portfolio-weekly-v2", owner ? "plan" : "read", userId, data.thisMonday, locale, digest],
+      /* v3 (22 Aralık): model sürümü değişti (lib/claude-models.ts). */
+      ["portfolio-weekly-v3", owner ? "plan" : "read", userId, data.thisMonday, locale, digest],
       { revalidate: 7 * 24 * 3600, tags: ["portfolio-weekly", userCacheTag(userId)] },
     )();
   } catch (error) {

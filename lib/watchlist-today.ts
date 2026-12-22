@@ -188,7 +188,8 @@ export async function getWatchlistToday(userId: string, locale: Locale): Promise
          v4 (8 Kasım): tamamlanmış seans = kapanış + 20 dk (settledSessionOf);
          eski kuralla 16:00–16:20 ET arasında yarım bardan yazılan kayıt kalmasın. */
       /* v5 (14 Kasım): istem ortak kurallara geçti (lib/claude-prompt-rules.ts). */
-      ["watchlist-today-v5", userId, session, watchlistFingerprint(symbols), locale],
+      /* v6 (22 Aralık): model sürümü değişti (lib/claude-models.ts). */
+      ["watchlist-today-v6", userId, session, watchlistFingerprint(symbols), locale],
       { revalidate: 24 * 3600, tags: ["watchlist-today", userCacheTag(userId)] },
     )();
     return { ...base, note };

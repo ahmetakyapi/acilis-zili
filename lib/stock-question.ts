@@ -268,7 +268,7 @@ const Schema = z.object({
      sorgudan önce). Üyede hiçbir şey değişmez: tavsiye denetimi açık,
      ortak bütçe, araç yok (maliyet).
    - Sahipte: danışman istemi (`OWNER_SYSTEM`), sahibin modeli
-     (`ownerModel`, Opus 5.5: `temperature` yok, düşünme adaptif, çaba
+     (`ownerModel`, Opus 5.6: `temperature` yok, düşünme adaptif, çaba
      `medium`), sahibin kasası (`ownerClient`) ve kotası
      (`ownerStockQuota`), tavsiye denetimi KAPALI, sayı denetimi AÇIK.
    - Araçlar hisseye odaklı alt küme (lib/advisor-tools-data.ts → `only`):
@@ -847,7 +847,8 @@ export async function askStock(
          `owner`, `view`); üye isteminde takip soruları ve kısa biçim; bir kez
          kendini düzeltme; sahipte danışman yolu — anahtarda "owner" ve
          kullanıcı (sahibin yanıtı kişisel: pozisyon girdide). */
-      ["stock-question-v5", owner ? `owner:${userId}` : "member", symbol, locale, context.session, contextHash, questionKey(question, locale), historyKey(turns, locale)],
+      /* v6 (22 Aralık): model sürümü değişti (lib/claude-models.ts). */
+      ["stock-question-v6", owner ? `owner:${userId}` : "member", symbol, locale, context.session, contextHash, questionKey(question, locale), historyKey(turns, locale)],
       /* Kullanıcı etiketi (2 Aralık 2026, lib/user-tag.ts): sahibin yanıtı kişisel (anahtarda kimlik), hesap silinince düşer. Üyenin paylaşılan yanıtında etiket ilk soranın; o hesap silinirse yalnız bir kez yeniden yazılır. */
       { revalidate: ANSWER_TTL_S, tags: ["stock-question", userCacheTag(userId)] },
     )();

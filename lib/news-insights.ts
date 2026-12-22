@@ -244,7 +244,8 @@ async function buildBriefing(slot: Date, scope: BriefingScope, key: string, clie
         return { kind: "briefing", scope, slot: slot.toISOString(), from: from.toISOString(), to: slot.toISOString(), considered: picked.length, themes, generatedAt: new Date().toISOString() };
       },
       /* v3 (14 Kasım): istem ortak kurallara geçti (lib/claude-prompt-rules.ts). */
-      ["news-briefing-v3", scope, slot.toISOString()],
+      /* v4 (22 Aralık): model sürümü değişti (lib/claude-models.ts). */
+      ["news-briefing-v4", scope, slot.toISOString()],
       { revalidate: (scope === "week" ? 25 : 7) * 3600, tags: ["news-insight"] },
     )();
   } catch (error) {
@@ -321,7 +322,8 @@ async function explainerOnce(id: string, client: string | undefined): Promise<Ne
       return { kind: "explainer", id: item.id, text, generatedAt: new Date().toISOString() };
     },
     /* v2 (14 Kasım): istem ortak kurallara geçti (lib/claude-prompt-rules.ts). */
-    ["news-explainer-v2", item.id],
+    /* v3 (22 Aralık): model sürümü değişti (lib/claude-models.ts). */
+    ["news-explainer-v3", item.id],
     { revalidate: 30 * 24 * 3600, tags: ["news-insight"] },
   )();
 }

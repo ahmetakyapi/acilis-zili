@@ -172,7 +172,8 @@ export async function getAnalysisNote(userId: string, locale: Locale): Promise<A
     return await unstable_cache(
       () => writeAnalysisNote(analysis, locale, memberClient(userId)),
       /* v3 (14 Kasım): istem ortak kurallara geçti; terim ilk geçtiği yerde açıklanıyor. */
-      ["portfolio-analysis-note-v3", userId, analysis.input.session, analysis.fingerprint, locale],
+      /* v4 (22 Aralık): model sürümü değişti (lib/claude-models.ts). */
+      ["portfolio-analysis-note-v4", userId, analysis.input.session, analysis.fingerprint, locale],
       { revalidate: 24 * 3600, tags: ["portfolio-analysis-note", userCacheTag(userId)] },
     )();
   } catch (error) {

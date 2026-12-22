@@ -12,7 +12,7 @@ hakkı atar; diğer yöneticilere otomatik hak vermez.
 
 ```env
 CLAUDE_ANALYSIS_API_KEY="console-uzerinden-olusturulan-anahtar"
-# CLAUDE_ANALYSIS_MODEL boşsa koddaki varsayılan (claude-sonnet-5-5) kullanılır.
+# CLAUDE_ANALYSIS_MODEL boşsa koddaki varsayılan (claude-sonnet-5-6) kullanılır.
 CLAUDE_ANALYSIS_DISABLED="0"
 ```
 
@@ -44,11 +44,13 @@ GitHub Actions → "Migrate DB" (`migrate.yml`, önce `check`, sonra `apply`).
 - Kota ve tek eşzamanlı iş kilidi atomik SQL UPDATE ile alınır. Kilit 4 dakika
   sonra sona erer; yarıda kalan işler sonraki istekte başarısız sayılıp iade edilir. Başarısız raporlar kullanıcı kotasına iade edilir; ücretli
   başarısız denemeler token günlüğünde kalır. Hata sonrası 1 dakika bekleme uygulanır.
+- Şemaya uymayan yanıt (`schema_enforcement_failed`) atılır, süre yetiyorsa bir kez yeniden
+  gönderilir (`lib/claude-models.ts`); iki yanıtın tokenları toplanarak kaydedilir.
 - SDK yeniden deneme yapmaz. Çağrı akışlıdır ve 140 saniyelik duvar saatiyle kesilir;
   çıktı (düşünme dahil) en fazla 32 bin token. Uyarlanabilir düşünme açık, efor `high`
   (para kararı, günde birkaç rapor: kalite token'dan önemli). Süre aşımında kesilen
   çağrının tokenları faturaya yansır ama kayda düşmez; hak iade edilir.
-- `claude-sonnet-5-5` ve güncel Opus/Fable modellerinde `fallbacks: "default"` açık:
+- `claude-sonnet-5-6` ve güncel Opus/Fable modellerinde `fallbacks: "default"` açık:
   güvenlik reddinde aynı çağrı yedek modelle sürer. Yanıtı veren model ve tokenları
   `ai_analysis_requests.model` satırına yazılır.
 - Kullanıcı adı, e-posta veya portföy bilgisi Claude'a gönderilmez. API anahtarı
@@ -89,8 +91,8 @@ finansallar, kural motorunun puanı/kapsamı ve ilgili haberlerin tarihli metinl
 - Sistem promptu sabittir: dil, vade ve tarih kullanıcı mesajındadır. Girdi
   alanlarının birimleri (USD, yüzde, oran, ET tarihi) promptta tek tek yazılıdır;
   yeni alan eklenirse oraya da yazılır.
-- Model değiştirilirse: Sonnet 5.5 ve sonrası `temperature` almaz, `thinking`
-  yalnız `adaptive`; eski bir modele dönerken bu ikisini kontrol et.
+- Model değiştirilirse: kimlik `lib/claude-models.ts`te. Sonnet 5.5 ve sonrası `temperature` almaz,
+  `thinking` yalnız `adaptive`; eski bir modele dönerken bu ikisini kontrol et.
 
 ## Doğrulama
 

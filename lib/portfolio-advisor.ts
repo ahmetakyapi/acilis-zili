@@ -168,7 +168,8 @@ export async function getAdvisorReport(userId: string, horizon: AdvisorHorizon, 
       /* v4 (2 Aralık 2026): Opus 5.5, eylem başına seviye (`level`, girdide allowedLevels), kendini düzeltme; dönen şekil değişti. */
       /* v5 (2 Aralık 2026, aynı gün): araçlar (grafik özeti, teknik analiz…); istem değişti. */
       /* v6 (2 Aralık 2026, üçüncü tur): araç çıktısındaki günler okurun dilinde (lib/advisor-tools.ts → `dayText`; ISO yazmasın). */
-      ["portfolio-advisor-v6", horizon, userId, period, fingerprint, locale],
+      /* v7 (22 Aralık): model sürümü değişti (lib/claude-models.ts). */
+      ["portfolio-advisor-v7", horizon, userId, period, fingerprint, locale],
       { revalidate: horizon === "daily" ? 24 * 3600 : 31 * 24 * 3600, tags: ["portfolio-advisor", userCacheTag(userId)] },
     )();
   } catch (error) {

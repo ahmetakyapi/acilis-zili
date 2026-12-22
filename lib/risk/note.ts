@@ -195,7 +195,8 @@ export async function getDeskNote(userId: string, input: string | null, session:
     const note = await unstable_cache(
       () => writeNote(input, locale, memberClient(userId)),
       /* v2 (14 Kasım): istem ortak kurallara geçti; terim ilk geçtiği yerde açıklanıyor. */
-      ["risk-desk-note-v2", userId, session, digest, locale],
+      /* v3 (22 Aralık): model sürümü değişti (lib/claude-models.ts). */
+      ["risk-desk-note-v3", userId, session, digest, locale],
       { revalidate: 24 * 3600, tags: ["risk-desk-note", userCacheTag(userId)] },
     )();
     return { ok: true, note };

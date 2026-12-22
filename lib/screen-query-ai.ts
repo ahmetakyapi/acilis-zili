@@ -69,7 +69,8 @@ export async function translateScreenQuery(sentence: string, client: string): Pr
         if (!out) throw new Error("no-output");
         return sanitizeModelOutput(out, sentence);
       },
-      ["screen-query-v1", sentence],
+      /* v2 (22 Aralık): model sürümü değişti (lib/claude-models.ts). */
+      ["screen-query-v2", sentence],
       { revalidate: 30 * 24 * 3600, tags: ["screen-query"] },
     )(),
   );

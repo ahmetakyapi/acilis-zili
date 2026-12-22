@@ -1,12 +1,12 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
-import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { and, desc, eq, gte, isNotNull, lte } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 import { z } from "zod";
 import { ungroundedNumbers } from "@/lib/ai-grounding";
 import { toolStep, type ProgressStep } from "@/lib/ai-progress";
-import { finalText, runToolLoop, type LoopMessage, type LoopResponse } from "@/lib/ai-tool-loop";
+import { runToolLoop, type LoopMessage, type LoopResponse } from "@/lib/ai-tool-loop";
+import { fallbackParams, jsonFormat, resendOnSchemaMiss, SONNET_MODEL, structuredOutput } from "@/lib/claude-models";
 import { BILINGUAL_RULES, ruleList } from "@/lib/claude-prompt-rules";
 import { selectNews } from "@/lib/ai-analysis-core";
 import { ClaudeBudgetError, releaseCall, reserveCall } from "@/lib/claude-budget";
@@ -48,7 +48,7 @@ import { isSpotlight } from "@/lib/spotlight";
  * ikinci okuyucu Claude'a gitmez. Önbellek 20 Ekim'den beri dağıtımdan da
  * sağ çıkıyor (deploy/update.sh, ortak `fetch-cache`; geri çağrının
  * derlenmiş metni değişen sürümde not bir kez yeniden yazılır). Süreç başına
- * günlük çağrı tavanı (`INSIGHT_DAILY_CAP`, varsayılan 150); Sonnet 5.5'te
+ * günlük çağrı tavanı (`INSIGHT_DAILY_CAP`, varsayılan 150); Sonnet 5.6'da
  * çağrı ~0,01 $, yani süreç başına en kötü gün ~1,5 $ — sayaç bellekte, her
  * dağıtım (yeniden başlatma) onu sıfırlıyor. Botlar uca hiç ulaşmaz
  * (app/api/ai/hisse-notu).
@@ -94,9 +94,7 @@ export type EarningsInsight = {
 
 export type EarningsFigure = { actual: number; estimate: number; direction: "beat" | "miss" | "inline"; ratio: number | null };
 
-const insightModel = () => process.env.CLAUDE_INSIGHT_MODEL?.trim() || "claude-sonnet-5-5";
-/* Reddetmede sunucu tarafı yedek model yalnız bu modellerde var. */
-const FALLBACK_MODELS = new Set(["claude-sonnet-5-5", "claude-opus-5-5", "claude-opus-5", "claude-fable-5-1"]);
+const insightModel = () => process.env.CLAUDE_INSIGHT_MODEL?.trim() || SONNET_MODEL;
 
 export const insightsConfigured = () => Boolean(claudeKey()) && process.env.INSIGHTS_DISABLED !== "1";
 
@@ -214,7 +212,7 @@ export async function completedDailyBars(symbol: string): Promise<Bar[] | null> 
  * SDK yolu açılmadı (.claude/rules/site-ici-claude.md):
  * - `model`/`effort`/`maxTokens`/`timeoutMs`: sahibin danışman yolları
  *   (`OWNER_CALL`) en yetenekli modelle ve daha derin düşünerek yazar;
- *   öteki notlar varsayılanda (Sonnet 5.5, `low`).
+ *   öteki notlar varsayılanda (`SONNET_MODEL`, `low`).
  * - `retry`: bir kez kendini düzeltme (lib/ai-self-correct.ts). Konuşma
  *   [girdi, önceki yanıt, düzeltme notu] olarak gider; son mesaj okur
  *   mesajı olduğu için önceden doldurma (prefill) değildir.
@@ -240,15 +238,15 @@ export type CallOptions = {
 
 /* SAHİBİN DANIŞMAN YOLLARI (2 Aralık 2026, sahibinin isteği: "çok daha zeki
    olsun"). Danışmanla sohbet (lib/portfolio-question.ts, yalnız sahipte) ve
-   danışman notu (lib/portfolio-advisor.ts) Claude Opus 5.5 ile: ailenin en
+   danışman notu (lib/portfolio-advisor.ts) Claude Opus 5.6 ile (22 Aralık; önce 5.5): ailenin en
    yetenekli genel modeli; düşünme her zaman açık (`thinking` alanı
-   GÖNDERİLMEZ: Opus 5.5'te `disabled` ve bütçe 400 döner, derinlik `effort`
-   ile), `temperature` almaz. Opus 5.5'in varsayılan çabası `medium`, açıkça
+   GÖNDERİLMEZ: Opus 5.5 ve 5.6'da `disabled` ve bütçe 400 döner, derinlik `effort`
+   ile), `temperature` almaz. Varsayılan çabası `medium`, açıkça
    yazılır. Düşünme jetonları `max_tokens`e sayıldığı için tavan 6000 → 16000;
    akışsız istekte SDK zaman aşımı sınırının altında. Zaman aşımı çağrı
    başına 90 sn (sohbette en çok iki çağrı: ilk yanıt + bir düzeltme). Ortam
    değişkeni `CLAUDE_OWNER_MODEL` modeli değiştirir (README). */
-export const ownerModel = () => process.env.CLAUDE_OWNER_MODEL?.trim() || "claude-opus-5-5";
+export { ownerModel } from "@/lib/claude-models";
 export const OWNER_CALL = { maxTokens: 16000, timeoutMs: 90_000 } as const;
 
 export async function callClaude<T extends z.ZodType>(system: string, schema: T, input: string, client?: string, options: CallOptions = {}): Promise<z.infer<T> | null> {
@@ -258,7 +256,8 @@ export async function callClaude<T extends z.ZodType>(system: string, schema: T,
      iadeye gider. Veritabanı düşerse karar belleğe iner, çağrı engellenmez
      (lib/claude-budget.ts → "KALICI SAYAÇ"). */
   const model = options.model ?? insightModel();
-  const anthropic = new Anthropic({ apiKey, maxRetries: 1, timeout: options.timeoutMs ?? 60_000 });
+  const timeoutMs = options.timeoutMs ?? 60_000;
+  const anthropic = new Anthropic({ apiKey, maxRetries: 1, timeout: timeoutMs });
   const messages: Anthropic.Beta.BetaMessageParam[] = options.retry
     ? [
         { role: "user", content: input },
@@ -266,86 +265,60 @@ export async function callClaude<T extends z.ZodType>(system: string, schema: T,
         { role: "user", content: options.retry.correction },
       ]
     : [{ role: "user", content: input }];
-  if (options.tools) return callWithTools(anthropic, model, system, schema, messages, client, options);
-  const ticket = await reserveCall(client);
-  const response = await anthropic.beta.messages
-    .parse({
-      model,
-      max_tokens: options.maxTokens ?? 6000,
-      ...(FALLBACK_MODELS.has(model) ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {}),
-      system,
-      output_config: { effort: options.effort ?? "low", format: betaZodOutputFormat(schema) },
-      messages,
-    })
-    .catch(async (error: unknown) => {
-      /* Aşırı yük ve kesinti (20 Ekim): sunucunun reddettiği istek
-         ücretlenmez, hakkı da yanmasın — yoksa bir kesinti saatinde açılan
-         sayfalar tavanı bitiriyor, API dönünce notlar gece yarısına dek
-         kapalı kalıyordu. İki sayaç birden döner: genel tavan ve
-         istemcinin günlük payı (lib/claude-budget.ts → releaseCall). Zaman
-         aşımı geri verilmez: yanıt üretilmiş olabilir. */
-      if (error instanceof Anthropic.APIError && error.status !== undefined && (error.status === 429 || error.status >= 500)) await releaseCall(client, ticket);
-      throw error;
-    });
-  if (response.stop_reason === "refusal") return null;
-  return (response.parsed_output as z.infer<T> | null) ?? null;
-}
-
-/**
- * ARAÇLI ÇAĞRI (2 Aralık 2026; gerekçe lib/advisor-tools.ts). Aynı kapının
- * içinde, aynı bütçe kuralıyla: modele HER gidiş ayrı bir hak alır
- * (`reserveCall`) ve sunucunun reddettiği tur hakkını geri verir. Döngü saf
- * modülde (lib/ai-tool-loop.ts); burada yalnız gönderim ve son metnin
- * şemayla ayrıştırılması. `parse` yerine `create`: ara turlarda metin JSON
- * olmayabilir, ayrıştırıcı ara turda atmasın; şema son metne uygulanır.
- */
-async function callWithTools<T extends z.ZodType>(
-  anthropic: Anthropic,
-  model: string,
-  system: string,
-  schema: T,
-  messages: Anthropic.Beta.BetaMessageParam[],
-  client: string | undefined,
-  options: CallOptions,
-): Promise<z.infer<T> | null> {
-  const tools = options.tools!;
-  const format = betaZodOutputFormat(schema);
+  const format = jsonFormat(schema);
+  const effort = options.effort ?? "low";
+  /* Modele TEK gidiş; araçsız ve araçlı yol aynı gönderimi kullanır. Her
+     gidiş ayrı bir hak alır, şemaya uymayan yanıtın yeniden gönderimi de
+     (o yanıt ücretlenir; `resendOnSchemaMiss`, lib/claude-models.ts). */
+  const send = (turn: Anthropic.Beta.BetaMessageParam[]) =>
+    resendOnSchemaMiss(async (timeout, resend) => {
+      const ticket = await reserveCall(client);
+      return anthropic.beta.messages
+        .create(
+          {
+            model,
+            max_tokens: options.maxTokens ?? 6000,
+            ...fallbackParams(model),
+            system,
+            ...(options.tools ? { tools: options.tools.definitions as Anthropic.Beta.BetaTool[], tool_choice: { type: "auto" as const } } : {}),
+            output_config: { effort, format },
+            messages: turn,
+          },
+          { timeout, ...(resend ? { maxRetries: 0 } : {}) },
+        )
+        .catch(async (error: unknown) => {
+          /* Aşırı yük ve kesinti (20 Ekim): sunucunun reddettiği istek
+             ücretlenmez, hakkı da yanmasın — yoksa bir kesinti saatinde açılan
+             sayfalar tavanı bitiriyor, API dönünce notlar gece yarısına dek
+             kapalı kalıyordu. İki sayaç birden döner: genel tavan ve
+             istemcinin günlük payı (lib/claude-budget.ts → releaseCall). Zaman
+             aşımı geri verilmez: yanıt üretilmiş olabilir. */
+          if (error instanceof Anthropic.APIError && error.status !== undefined && (error.status === 429 || error.status >= 500)) await releaseCall(client, ticket);
+          throw error;
+        });
+    }, timeoutMs);
+  /* Çıktı yoksa nedeni günlüğe (ret, `max_tokens` kesintisi, şema): çağıran
+     üçünü de "no-output" görür. Girdi ve metin yazılmaz. */
+  const read = (response: { stop_reason: string | null; content: readonly { type: string }[] } | null) => {
+    const out = structuredOutput(schema, response);
+    if (out === null) console.warn(`[claude] çıktı yok: ${response?.stop_reason ?? "araç sınırı"} (${model})`);
+    return out;
+  };
+  if (!options.tools) return read(await send(messages));
+  /* ARAÇLI ÇAĞRI (2 Aralık 2026; gerekçe lib/advisor-tools.ts). Aynı kapının
+     içinde, aynı bütçe kuralıyla. Döngü saf modülde (lib/ai-tool-loop.ts);
+     burada yalnız gönderim ve son metnin şemayla ayrıştırılması. */
+  const { tools, onProgress } = options;
   const { final } = await runToolLoop({
     messages: messages as LoopMessage[],
     dispatch: tools.dispatch,
     maxRounds: tools.maxRounds,
     limitMessage: tools.limitMessage,
     deadline: tools.deadline,
-    onToolCall: options.onProgress ? (name, input) => options.onProgress!(toolStep(name, input)) : undefined,
-    send: async (turn) => {
-      const ticket = await reserveCall(client);
-      const response = await anthropic.beta.messages
-        .create({
-          model,
-          max_tokens: options.maxTokens ?? 6000,
-          ...(FALLBACK_MODELS.has(model) ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {}),
-          system,
-          tools: tools.definitions as Anthropic.Beta.BetaTool[],
-          tool_choice: { type: "auto" },
-          output_config: { effort: options.effort ?? "low", format: { type: "json_schema", schema: format.schema } },
-          messages: turn as Anthropic.Beta.BetaMessageParam[],
-        })
-        .catch(async (error: unknown) => {
-          if (error instanceof Anthropic.APIError && error.status !== undefined && (error.status === 429 || error.status >= 500)) await releaseCall(client, ticket);
-          throw error;
-        });
-      return response as unknown as LoopResponse;
-    },
+    onToolCall: onProgress ? (name, input) => onProgress(toolStep(name, input)) : undefined,
+    send: async (turn) => (await send(turn as Anthropic.Beta.BetaMessageParam[])) as unknown as LoopResponse,
   });
-  if (!final || final.stop_reason === "refusal") return null;
-  const text = finalText(final);
-  if (!text) return null;
-  try {
-    const parsed = schema.safeParse(JSON.parse(text));
-    return parsed.success ? (parsed.data as z.infer<T>) : null;
-  } catch {
-    return null;
-  }
+  return read(final);
 }
 
 function resolvePoints(lang: z.infer<typeof Lang>, news: NewsInput[]): InsightText {
@@ -538,7 +511,8 @@ async function getMoveInsightOnce(symbol: string, client?: string): Promise<Move
     /* v4 (8 Kasım): tamamlanmış seans = kapanış + 20 dk (settledSessionOf);
        eski kuralla 16:00–16:20 ET arasında yarım bardan yazılan kayıt kalmasın. */
     /* v5 (14 Kasım): istem ortak kurallara geçti (sayı yazıyla, "haber var" ≠ "sebep"). */
-    ["stock-move-v5", built.key],
+    /* v6 (22 Aralık): model sürümü değişti (lib/claude-models.ts). */
+    ["stock-move-v6", built.key],
     { revalidate: 36 * 3600, tags: ["stock-insight"] },
   )();
   return { ...cached, ...built.meta };
@@ -639,7 +613,8 @@ async function getEarningsInsightOnce(symbol: string, client?: string): Promise<
        v5 (8 Kasım): tamamlanmış seans = kapanış + 20 dk (settledSessionOf);
        eski kuralla 16:00–16:20 ET arasında yarım bardan yazılan kayıt kalmasın. */
     /* v6 (14 Kasım): istem ortak kurallara geçti; hüküm girdideki `verdict`ten. */
-    ["stock-earnings-v6", symbol, row.reportDate, reactionDate ?? "pending"],
+    /* v7 (22 Aralık): model sürümü değişti (lib/claude-models.ts). */
+    ["stock-earnings-v7", symbol, row.reportDate, reactionDate ?? "pending"],
     { revalidate: 36 * 3600, tags: ["stock-insight"] },
   )();
 }
@@ -788,7 +763,8 @@ async function getPreviewInsightOnce(symbol: string, client?: string): Promise<P
        v4 (8 Kasım): tamamlanmış seans = kapanış + 20 dk (settledSessionOf);
        eski kuralla 16:00–16:20 ET arasında yarım bardan yazılan kayıt kalmasın. */
     /* v5 (14 Kasım): istem ortak kurallara geçti; girdi alanları anlatılıyor. */
-    ["stock-preview-v5", symbol, row.reportDate, todayEt()],
+    /* v6 (22 Aralık): model sürümü değişti (lib/claude-models.ts). */
+    ["stock-preview-v6", symbol, row.reportDate, todayEt()],
     { revalidate: 24 * 3600, tags: ["stock-insight"] },
   )();
 }

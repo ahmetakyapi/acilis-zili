@@ -1,6 +1,5 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
-import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { getHolidays, getStatus } from "./data";
 import { etParts, settledSessionOf } from "./market-hours";
 import { getLiveQuotes, getChartBarsMulti } from "./providers";
@@ -10,6 +9,7 @@ import { completedBars, computeSnapshot, type TechnicalSnapshot } from "./techni
 import { evaluate } from "./screening";
 import { FOCUS_OF, pricePath, repairNewsCitations, safeSourceUrl, selectNews, snapLevel, type PricePath, type StoredAnalysisResult } from "./ai-analysis-core";
 import { AnalysisOutput } from "./ai-analysis-schema";
+import { fallbackParams, jsonFormat, resendOnSchemaMiss, SONNET_MODEL, structuredOutput } from "./claude-models";
 import { isTransient } from "./ai-analysis-errors";
 import { DATA_BUDGET_MS, MIN_MODEL_MS, MODEL_TIMEOUT_MS, RETRY_DELAY_MS, RETRY_WINDOW_MS, budgetLeft, withinBudget } from "./ai-analysis-lock";
 export { failureKind } from "./ai-analysis-errors";
@@ -36,10 +36,7 @@ export type SavedAnalysis = {
 };
 
 /** Güncel Sonnet: Sonnet 4.6'dan ucuz ($2 / $10), sıcaklık parametresi almıyor. */
-const DEFAULT_ANALYSIS_MODEL = "claude-sonnet-5-5";
-export const analysisModel = () => process.env.CLAUDE_ANALYSIS_MODEL || DEFAULT_ANALYSIS_MODEL;
-/** Bu modellerde güvenlik reddi aynı çağrı içinde yedek modelle sürer; yoksa hak iade edilen boş deneme olur. */
-const FALLBACK_MODELS = new Set(["claude-sonnet-5-5", "claude-opus-5-5", "claude-opus-5", "claude-fable-5-1"]);
+export const analysisModel = () => process.env.CLAUDE_ANALYSIS_MODEL || SONNET_MODEL;
 /** Düşünme max_tokens'tan yer; 4000'de uzun Türkçe raporlar kesiliyordu. Akışlı istekte HTTP zaman aşımı yok. */
 const MAX_TOKENS = 32_000;
 /* Duvar saati sınırı: rota 180 sn, kilit 4 dk; veri toplamaya ~30 sn bırakır.
@@ -155,19 +152,19 @@ export async function generateAnalysis(symbol: string, horizon: "short" | "mediu
     path?.range3m.high, path?.range3m.low, ...snapshot.swingHighs, ...snapshot.swingLows].filter((v): v is number => typeof v === "number");
   const quoteSource = quotes.ok ? quotes.source : "unknown";
   const model = analysisModel();
-  const fallback = FALLBACK_MODELS.has(model);
   // Ücretli çağrı: SDK yeniden denemez (zaman aşımı da denenir, süre ikiye katlanır); hak zaten iade ediliyor.
   const client = new Anthropic({ apiKey: process.env.CLAUDE_ANALYSIS_API_KEY, maxRetries: 0, timeout: MODEL_TIMEOUT_MS });
-  const request = async () => {
+  const request = async (limit: number) => {
     // Kalan bütçe tam model süresinden azsa çağrı ona göre kısalır; çok azsa hiç başlamaz.
-    const ms = Math.min(MODEL_TIMEOUT_MS, budgetLeft(deadline));
+    const ms = Math.min(limit, budgetLeft(deadline));
     if (ms < MIN_MODEL_MS) throw new Error("budget-exhausted");
     return client.beta.messages.stream({
     model,
     max_tokens: MAX_TOKENS,
     thinking: { type: "adaptive" },
-    output_config: { effort: EFFORT, format: betaZodOutputFormat(AnalysisOutput) },
-    ...(fallback ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {}),
+    output_config: { effort: EFFORT, format: jsonFormat(AnalysisOutput) },
+    // Güvenlik reddi aynı çağrı içinde yedek modelle sürer; yoksa hak iade edilen boş deneme olur.
+    ...fallbackParams(model),
     system: SYSTEM_PROMPT,
     messages: [{ role: "user", content: JSON.stringify({
       request: { symbol, company: screen.name, focus: FOCUS_OF[horizon], language: locale, generatedAt: new Date().toISOString(), marketSession: status.session },
@@ -188,17 +185,25 @@ export async function generateAnalysis(symbol: string, horizon: "short" | "mediu
   // 5xx, 529 aşırı yük) ve ilk deneme 20 saniyeyi geçmediyse bir kez daha
   // denenir; zaman aşımı denenmez (süre ikiye katlanır, `maxDuration` 180).
   const started = Date.now();
-  const response = await request().catch(async (error: unknown) => {
-    if (!isTransient(error) || Date.now() - started > RETRY_WINDOW_MS) throw error;
-    await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
-    return request();
-  });
+  const spent: { input_tokens: number; output_tokens: number }[] = [];
+  // Şemaya uymayan yanıt (22 Aralık): 140 saniyelik model süresinin İÇİNDE bir
+  // kez yeniden gönderilir (lib/claude-models.ts). İki yanıt da ücretlidir,
+  // kayda jetonların toplamı geçer.
+  const response = await resendOnSchemaMiss(async (limit, resend) => {
+    const got = await request(limit).catch(async (error: unknown) => {
+      if (resend || !isTransient(error) || Date.now() - started > RETRY_WINDOW_MS) throw error;
+      await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+      return request(limit);
+    });
+    spent.push(got.usage);
+    return got;
+  }, MODEL_TIMEOUT_MS);
   // Yedek model yanıtladıysa kayıtta o görünür; ücret hangi modeldeyse orada.
-  await onUsage({ inputTokens: response.usage.input_tokens, outputTokens: response.usage.output_tokens, model: response.model });
-  if (response.stop_reason !== "end_turn") throw new Error("invalid-output");
-  const text = response.content.filter(block => block.type === "text").map(block => block.text).join("");
+  await onUsage({ inputTokens: spent.reduce((sum, u) => sum + u.input_tokens, 0), outputTokens: spent.reduce((sum, u) => sum + u.output_tokens, 0), model: response.model });
+  const raw = structuredOutput(AnalysisOutput, response);
+  if (!raw) throw new Error("invalid-output");
   // Bozuk haber atfı tüm ücretli raporu düşürmez: geçersiz atıf atılır, haber yoksa puan da yok.
-  const parsed = repairNewsCitations(AnalysisOutput.parse(JSON.parse(text)), items.length);
+  const parsed = repairNewsCitations(raw, items.length);
   const output = { ...parsed, bullLevel: snapLevel(parsed.bullLevel, levels), bearLevel: snapLevel(parsed.bearLevel, levels) };
   return {
     output, snapshot, pricePath: path, quotePrice: quote.price,

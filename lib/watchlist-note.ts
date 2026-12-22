@@ -98,7 +98,8 @@ export async function watchlistNote(
         return text;
       },
       /* v2 (14 Kasım): istem ortak kurallara geçti (lib/claude-prompt-rules.ts). */
-      ["watchlist-note-v2", userId, data.thisMonday, locale],
+      /* v3 (22 Aralık): model sürümü değişti (lib/claude-models.ts). */
+      ["watchlist-note-v3", userId, data.thisMonday, locale],
       { revalidate: 7 * 24 * 3600, tags: ["watchlist-note", userCacheTag(userId)] },
     )();
   } catch (error) {

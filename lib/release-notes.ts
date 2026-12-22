@@ -127,7 +127,8 @@ export async function getReleaseNote(id: string, client?: string): Promise<Relea
         return { kind: "release", id: row.id, actual: row.actual!.trim(), text, generatedAt: new Date().toISOString() };
       },
       /* v2 (14 Kasım): istem ortak kurallara geçti (lib/claude-prompt-rules.ts). */
-      ["macro-release-v2", ...releaseNoteKey(row)],
+      /* v3 (22 Aralık): model sürümü değişti (lib/claude-models.ts). */
+      ["macro-release-v3", ...releaseNoteKey(row)],
       { revalidate: 30 * 24 * 3600, tags: ["release-insight"] },
     )();
     failures.delete(id);

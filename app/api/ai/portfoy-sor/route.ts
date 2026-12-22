@@ -20,7 +20,7 @@ import { normalizeQuestion } from "@/lib/stock-question-core";
  * uçuştaki soru `askPortfolio`da. Yanıt kişisel: önbelleğe alınmaz.
  */
 export const dynamic = "force-dynamic";
-/* 90 → 200 sn (2 Aralık 2026): sahipte Opus 5.5 ve bir kez kendini düzeltme;
+/* 90 → 200 sn (2 Aralık 2026): sahipte Opus ve bir kez kendini düzeltme;
    en kötü hâlde iki çağrı × 90 sn (lib/stock-insights.ts → OWNER_CALL). */
 export const maxDuration = 200;
 

@@ -85,7 +85,7 @@ import { logReason, userCacheTag, userLogId } from "@/lib/user-tag";
  *
  * DANIŞMANLA KONUŞ (2 Aralık 2026, sahibinin isteği: "hem bana öneriler
  * sunsun hem bir danışman gibi davransın… çok daha zeki olsun"). Sahipte:
- * danışman tonunda istem (`OWNER_SYSTEM`), Claude Opus 5.5 (`ownerModel`),
+ * danışman tonunda istem (`OWNER_SYSTEM`), Claude Opus 5.6 (`ownerModel`),
  * soruda bütçe ve aday hisse varsa sunucunun bölüştürmesi
  * (lib/portfolio-question-budget.ts; kök neden ve ölçüm orada), okurun kendi
  * sayıları izinli (`withReaderNumbers`), altı adımlık bağlam. Herkeste: sayı
@@ -708,7 +708,8 @@ export async function askPortfolio(
       /* v5 (2 Aralık 2026): sahip istemi danışman tonunda yeniden yazıldı; sahipte bütçe/aday/bölüştürme blokları ve Opus 5.5; yanıta `plan` alanı; bir kez kendini düzeltme. Bütçe + adaylar anahtarda. */
       /* v6 (2 Aralık 2026, aynı gün): sahipte araçlar (teknik analiz, grafik özeti, bütçe senaryosu…) ve yanıt yapısı (görüş → neden → plan → riskler). */
       /* v7 (2 Aralık 2026, üçüncü tur): sahipte yapılandırılmış yanıt (`view`, lib/advisor-answer.ts); araç çıktısında Türkçe gün; takip sorularında tekrar süzgeci. */
-      ["portfolio-question-v7", userId, owner ? "owner" : "member", locale, session, fingerprint, questionKey(question, locale), scenarioKey(parsed), turnsKey, extras?.key ?? "-"],
+      /* v8 (22 Aralık): model sürümü değişti (lib/claude-models.ts). */
+      ["portfolio-question-v8", userId, owner ? "owner" : "member", locale, session, fingerprint, questionKey(question, locale), scenarioKey(parsed), turnsKey, extras?.key ?? "-"],
       { revalidate: ANSWER_TTL_S, tags: ["portfolio-question", userCacheTag(userId)] },
     )();
     if (wrote) quota.charge(userId);
