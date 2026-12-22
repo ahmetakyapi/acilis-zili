@@ -15,7 +15,7 @@
 
    GENİŞ PANEL (≥ 620): 5 × 2 karo. Karo üç kat: kimlik (logo + sembol,
    sağda günlük değişim hapı) → tutar (karonun tek büyük sayısı) → kalın
-   pay şeridi. Sıra logonun köşesinde rozet. Yükseklik hesabı: karo
+   pay şeridi. Sıra logonun solunda (22 Aralık 2026). Yükseklik hesabı: karo
    8 + 20 + 24 + 7 + 5 + 8 = 72, iki sıra + 1 ara çizgi = 145; başlık 38 +
    8 = 191 (önce 183: ray tek sıra beş karo, ad satırı iki satır payıyla).
    Solda başlık + kapsam + arama ≈ 142; fark 49 piksel, beş şirket daha
@@ -30,24 +30,23 @@
 
 .company {
  position:relative; display:grid; min-width:0; height:100%; border-radius:12px;
- grid-template-columns:32px minmax(0,1fr) auto;
+ grid-template-columns:auto 32px minmax(0,1fr) auto;
  grid-template-rows:20px 24px auto;
- grid-template-areas:"logo symbol change" "logo cap cap" "share share share";
- align-items:center; gap:0 9px; padding:8px clamp(8px,1.1cqi,12px);
+ grid-template-areas:"rank logo symbol change" "rank logo cap cap" "share share share share";
+ align-items:center; gap:0 10px; padding:8px clamp(8px,1.1cqi,12px);
  container:leader / inline-size;
  color:var(--text-strong); -webkit-tap-highlight-color:transparent;
 }
 .logo { grid-area:logo; position:relative; display:flex; align-self:center; }
 .logo > span:first-child { width:32px; height:32px; flex:none; }
-/* Sıra rozeti: logonun sağ altında, kapak zeminiyle (`--premium-surface`)
-   2 piksellik oyukla logodan ayrılıyor. Lider rozeti dolu marka mavisi. */
+/* Sıra numarası logonun solunda kendi sütununda (22 Aralık 2026, gerekçe
+   CompanyLeaders.tsx). Eskiden logonun sağ altında rozetti ve tutarın
+   dibine düşüyordu. Sade rakam; lider marka mavisi. */
 .rank {
- position:absolute; right:-7px; bottom:-6px; min-width:20px; height:20px; padding:0 4px;
- display:grid; place-items:center; border-radius:999px;
- border:2px solid var(--premium-surface); background:var(--surface-sunken);
- color:var(--text-strong); font-size:13px; line-height:1; font-weight:600;
+ grid-area:rank; align-self:center; min-width:12px; text-align:center;
+ font-size:14px; line-height:1; font-weight:700; color:var(--text-muted);
 }
-.company[data-first] .rank { background:var(--primary); color:var(--on-primary); }
+.company[data-first] .rank { color:var(--primary-ink); }
 .symbol {
  grid-area:symbol; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
  font-size:15px; line-height:20px; font-weight:700; letter-spacing:-.01em;
@@ -61,7 +60,7 @@
 .change[data-tone="up"] { color:var(--up); background:var(--up-wash); }
 .change[data-tone="down"] { color:var(--down); background:var(--down-wash); }
 .cap {
- grid-area:cap; min-width:0; white-space:nowrap; line-height:24px;
+ grid-area:cap; min-width:0; white-space:nowrap; line-height:24px; padding-left:2px;
  font-size:clamp(16px,12cqi,19px); font-weight:600; letter-spacing:-.02em;
  color:var(--text-strong);
 }
@@ -91,15 +90,14 @@
  .choices > li:nth-child(n+6) { border-left:0; }
  .choices > li:nth-child(6) { border-top:0; }
  .company {
-  grid-template-columns:26px minmax(44px,auto) minmax(20px,1fr) auto;
-  grid-template-rows:26px; grid-template-areas:"logo symbol share cap";
+  grid-template-columns:auto 26px minmax(44px,auto) minmax(20px,1fr) auto;
+  grid-template-rows:26px; grid-template-areas:"rank logo symbol share cap";
   gap:0 10px; padding:5px 6px;
  }
  .logo > span:first-child { width:26px; height:26px; }
- .rank { right:-6px; bottom:-5px; }
  .change { display:none; }
  .share { margin-top:0; }
- .cap { font-size:15px; line-height:20px; text-align:right; }
+ .cap { font-size:15px; line-height:20px; text-align:right; padding-left:6px; }
 }
 @container cover (max-width:359px) {
  .choices { grid-template-columns:minmax(0,1fr); grid-template-rows:none; grid-auto-flow:row; }
