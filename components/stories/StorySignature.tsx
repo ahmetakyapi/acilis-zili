@@ -1,8 +1,15 @@
 import type { CSSProperties } from "react";
-import { ChangePill } from "@/components/ui/primitives";
 import type { Block } from "@/components/article/parse-blocks";
 import { SIGNATURE_MAX_ITEMS, type SignatureBlock } from "@/lib/story-signature";
-import { cn, directionOf, directionText, titleCaseLabel } from "@/lib/utils";
+import {
+  formatShiftChange,
+  normalizeFigure,
+  shiftChange,
+  shiftScale,
+  shiftTone,
+  type ShiftChange,
+} from "@/lib/story-figures";
+import { cn, directionOf, directionText, directionWash, titleCaseLabel } from "@/lib/utils";
 import styles from "./StorySignature.module.css";
 
 /* ==========================================================================
@@ -57,14 +64,43 @@ const COVER_MAX = { flow: 4, bars: 4, stats: 4 } as const;
  * söyleyen künyenin hemen sağında: önce "ne", yanında "ne kadar değişti",
  * altında iki değerin çizimi. Yüzde ancak hesaplanabiliyorsa (öncesi-
  * sonrasında aynı birim; grafikte serinin ilk ve son kapanışı) basılır —
- * eldeki veriden, uydurma yok. Ortak hap (`ChangePill`).
+ * eldeki veriden, uydurma yok. Ortak hap (`ChangePill`) → 22 Aralık 2026:
+ * aynı görünüşte yerel `DeltaPill`, çünkü değerler yüzdeyse fark PUAN
+ * yazılıyor ("%52 → %81" için "+29 Puan", önce "+%55,77"; sahibinin sözü:
+ * "yüzde değeri yazmıyor, anlaşılmıyor").
  */
-function headPill(block: SignatureBlock, series: readonly number[] | null | undefined): number | null {
-  if (block.kind === "shift") return block.deltaPct;
+function headPill(block: SignatureBlock, series: readonly number[] | null | undefined): ShiftChange | null {
+  if (block.kind === "shift") return shiftChange(block);
   if (block.kind === "chart" && series && series.length > 1 && series[0] !== 0) {
-    return ((series[series.length - 1] - series[0]) / Math.abs(series[0])) * 100;
+    return { unit: "pct", value: ((series[series.length - 1] - series[0]) / Math.abs(series[0])) * 100 };
   }
   return null;
+}
+
+/**
+ * Değişim hapı — ortak `ChangePill`in görünüşü, PUAN da yazabilen hâli
+ * (22 Aralık 2026; gerekçe `lib/story-figures.ts`). Ortak hap yalnız yüzde
+ * biçimliyor; "%52 → %81" farkı "+29 Puan" olmalı. Ölçü ve renk aynı sınıflar.
+ */
+function DeltaPill({ change, locale }: { change: ShiftChange; locale: string }) {
+  const label = formatShiftChange(change, locale === "en" ? "en" : "tr");
+  const direction = /[1-9]/.test(label) ? directionOf(change.value) : "flat";
+  return (
+    <span
+      className={cn(
+        "numeral inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-tiny font-semibold",
+        directionWash(direction),
+        styles.capPill,
+      )}
+    >
+      {direction !== "flat" && (
+        <span aria-hidden className="text-[max(0.85em,13px)] leading-none">
+          {direction === "up" ? "▲" : "▼"}
+        </span>
+      )}
+      {label}
+    </span>
+  );
 }
 
 export function StorySignature({
@@ -86,9 +122,9 @@ export function StorySignature({
       case "flow":
         return <Flow block={block} max={max.flow} notes={scale === "cover"} />;
       case "shift":
-        return <Shift block={block} />;
+        return <Shift block={block} locale={locale} />;
       case "bars":
-        return <Bars block={block} max={max.bars} />;
+        return <Bars block={block} max={max.bars} locale={locale} />;
       case "stats":
         return <Stats block={block} locale={locale} max={max.stats} />;
       case "chart":
@@ -106,14 +142,7 @@ export function StorySignature({
       {(caption || pill !== null) && (
         <figcaption className={styles.caption}>
           {caption && <span className={styles.captionText}>{caption}</span>}
-          {pill !== null && (
-            <ChangePill
-              changePct={pill}
-              locale={locale === "en" ? "en" : "tr"}
-              size="sm"
-              className={styles.capPill}
-            />
-          )}
+          {pill !== null && <DeltaPill change={pill} locale={locale} />}
         </figcaption>
       )}
       {body}
@@ -159,16 +188,20 @@ function Flow({ block, max, notes = false }: { block: Extract<Block, { kind: "fl
    kıyaslıyordu. Artık her dönem bir satır — künye solda, değer sağda,
    altında sıfırdan değere uzanan kalın şerit (`value-lane`/`value-bar`,
    `.claude/rules/arayuz.md` → "Büyüklük kalın yatay şeritle okunur"). Önce
-   nötr (`--line-strong`), sonra yönünün renginde; ölçek ikisinin büyüğü.
+   nötr (`--line-strong`), sonra yönünün renginde; ölçek ikisinin büyüğü
+   (22 Aralık 2026'dan beri yüzde değerlerde 0–100, `shiftScale`).
    Şerit ancak iki değer AYNI BİRİMDE sayıya çevrilebiliyorsa (ayrıştırıcı
-   o zaman `deltaPct` hesaplıyor): "52,5 Mr $" ile "19 Mn $" aynı ölçeğe
+   o zaman `deltaPct` ya da `deltaPoints` hesaplıyor): "52,5 Mr $" ile "19 Mn $" aynı ölçeğe
    konmaz, satırlar şeritsiz kalır. Değişim hapı künyede (`headPill`). */
-function Shift({ block }: { block: Extract<Block, { kind: "shift" }> }) {
-  const tone = directionOf(block.deltaPct);
+function Shift({ block, locale }: { block: Extract<Block, { kind: "shift" }>; locale: string }) {
+  const tone = shiftTone(block);
   const from = block.from.value;
   const to = block.to.value;
-  const comparable = block.deltaPct !== null && from !== null && to !== null;
-  const peak = comparable ? Math.max(Math.abs(from), Math.abs(to)) || 1 : 1;
+  /* ÖLÇEK `shiftScale` (22 Aralık 2026): yüzde değerler 0–100 ölçeğinde —
+     %81 tam dolu çizilmez; öteki birimlerde iki değerin büyüğü. */
+  const scale = shiftScale(block);
+  const comparable = scale !== null;
+  const peak = scale ?? 1;
   const rows = [
     { key: "from", magnitude: block.from, value: from },
     { key: "to", magnitude: block.to, value: to },
@@ -179,7 +212,7 @@ function Shift({ block }: { block: Extract<Block, { kind: "shift" }> }) {
         <li key={row.key} className={styles.shiftRow} data-role={row.key}>
           <span className={styles.shiftLabel}>{row.magnitude.label}</span>
           <span className={cn("numeral", styles.shiftValue, row.key === "to" && directionText(tone))}>
-            {row.magnitude.display}
+            {normalizeFigure(row.magnitude.display, locale)}
           </span>
           {comparable && row.value !== null && (
             <span aria-hidden className={cn("value-lane", styles.shiftLane)}>
@@ -199,7 +232,7 @@ function Shift({ block }: { block: Extract<Block, { kind: "shift" }> }) {
 /* Çubuk — ad ve değer üstte, 5 piksellik şerit kulvarda. Ölçek grubun en
    büyüğü; yalnız GÖSTERİLEN satırlardan, yazıdakiyle aynı kural. Nötr
    kipte (`::: bar notr`) renk yön söylemez, yazıdaki gibi. */
-function Bars({ block, max }: { block: Extract<Block, { kind: "bars" }>; max: number }) {
+function Bars({ block, max, locale }: { block: Extract<Block, { kind: "bars" }>; max: number; locale: string }) {
   const items = block.items.slice(0, max);
   const peak = Math.max(...items.map((item) => Math.abs(item.value)), 0.01);
   return (
@@ -208,7 +241,7 @@ function Bars({ block, max }: { block: Extract<Block, { kind: "bars" }>; max: nu
         <li key={index} className={styles.barRow}>
           <span className={styles.barName}>{item.name}</span>
           <span className={cn("numeral", styles.barValue, block.neutral ? "text-strong" : directionText(directionOf(item.value)))}>
-            {item.display}
+            {normalizeFigure(item.display, locale)}
           </span>
           {/* Ortak değer çubuğu (1 Aralık 2026; önce modülde 5 piksellik
               kopya dolgu): kulvar 5, çubuk 8. Dolgu `scaleX` ile dolar
@@ -238,7 +271,7 @@ function Stats({ block, locale, max }: { block: Extract<Block, { kind: "stats" }
       {items.map((item, index) => (
         <div key={index} className={styles.stat}>
           <dt className={styles.statNote}>{titleCaseLabel(item.note, locale)}</dt>
-          <dd className={cn("numeral", styles.statValue)}>{titleCaseLabel(item.value, locale)}</dd>
+          <dd className={cn("numeral", styles.statValue)}>{normalizeFigure(titleCaseLabel(item.value, locale), locale)}</dd>
         </div>
       ))}
     </dl>

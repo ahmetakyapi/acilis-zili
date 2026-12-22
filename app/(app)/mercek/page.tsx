@@ -35,6 +35,7 @@ import {
 } from "@/lib/data";
 import { getDisplayBarsMulti } from "@/lib/providers";
 import { getStorySignatures } from "@/lib/story-signature-data";
+import { storyHighlights } from "@/lib/story-figures";
 import { chartSignatureSeries } from "@/lib/story-signature";
 import { getI18n, type Dictionary, type Locale } from "@/lib/i18n";
 
@@ -82,8 +83,9 @@ export const generateMetadata = pageMetadata({
  * çipler ve arama formu JavaScript kapalıyken de çalışır.
  */
 
-/** "Olaydan bugüne" getirisi hesaplanan farklı sembol sayısı. */
-const CURVE_LIMIT = 12;
+/** "Olaydan bugüne" getirisi hesaplanan farklı sembol sayısı. 22 Aralık
+    2026: 12 → 48, kartların öteki şirketleri de (gerekçe `curveSymbols`). */
+const CURVE_LIMIT = 48;
 /**
  * Bir sayfada gösterilen yazı sayısı ve "daha fazla" adımı.
  *
@@ -380,12 +382,23 @@ async function StoryBoard({
      tasarruf. Günlük barın önbelleği 12 saat ve veritabanına yazılıyor. */
   /* Manşette kadro tablosu var, kartlarda tek rakam: o yüzden manşetin ilk
      dört sembolü ve diğer yazıların birincil sembolü için bar çekiliyor. */
+  /* 22 Aralık 2026: kartın dibindeki ÖTEKİ şirketler de rakamını taşıyor
+     (sahibinin sözü: "MU yanındaki SanDisk'in de yüzdesi falan yazabilir").
+     Sıra önceliği söylüyor: önce manşetin kadrosu ve her kartın birincil
+     sembolü (eski küme), sonra kartların dipteki öteki logoları
+     (`ArchiveCard` → `footShown`, en çok dört). Tavan 12 → 48: aynı tek
+     çağrı (`getDisplayBarsMulti` sembol başına istek atmıyor, 60'a kadar
+     ekran yedeği de aynı yoldan), aynı 12 saatlik önbellek. */
   const curveSymbols = [
     ...new Set([
       ...(lead?.symbols ?? []).slice(0, 4),
       ...rows
         .map((story) => story.symbols?.[0])
         .filter((symbol): symbol is string => Boolean(symbol)),
+      ...rows.slice(1).flatMap((story) => {
+        const symbols = story.symbols ?? [];
+        return symbols.slice(1, symbols.length === 4 ? 4 : 3);
+      }),
     ]),
   ].slice(0, CURVE_LIMIT);
 
@@ -416,11 +429,15 @@ async function StoryBoard({
 
   /** Yazının imza bloğu ve (grafik imzasıysa) kapanış serisi. */
   const signatureOf = (story: StoryIndexRow) => {
-    const block = signatures.get(`${story.slug}:${story.locale}`);
-    if (!block) return null;
+    const entry = signatures.get(`${story.slug}:${story.locale}`);
+    if (!entry) return null;
+    const { block } = entry;
+    /* Öne çıkan rakamlar: yazının kendi `::: sayilar` bloğu, imza o değilse
+       (22 Aralık 2026; gerekçe `getStorySignatures`). */
+    const highlights = storyHighlights(block.kind, entry.stats);
     return block.kind === "chart"
-      ? { block, series: chartSignatureSeries(barsBySymbol[block.symbol], block.range) }
-      : { block };
+      ? { block, highlights, series: chartSignatureSeries(barsBySymbol[block.symbol], block.range) }
+      : { block, highlights };
   };
 
   return (

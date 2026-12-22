@@ -13,6 +13,7 @@ import { ArticleChart } from "./ArticleChart";
 import { StepMode } from "./StepMode";
 import { barDomain } from "./bar-scale";
 import { cn, formatPercent, formatPercentPlain, safeExternalUrl, tieFigures, titleCaseLabel } from "@/lib/utils";
+import { formatPoints, shiftTone } from "@/lib/story-figures";
 import type { AutoLinker } from "@/lib/autolink";
 import {
   blockRoles,
@@ -947,14 +948,9 @@ export function ArticleBody({
              İki sayı aynı ölçekte yan yana; aradaki değişim ancak birimler
              aynıysa yazılır, yoksa ok tek başına konuşur. */
           case "shift": {
-            const tone =
-              block.deltaPct === null
-                ? "flat"
-                : block.deltaPct > 0
-                  ? "up"
-                  : block.deltaPct < 0
-                    ? "down"
-                    : "flat";
+            /* Yön ve fark `lib/story-figures.ts`ten (22 Aralık 2026): değerler
+               yüzdeyse fark PUAN ("%52 → %81": "+29 Puan"), göreli yüzde değil. */
+            const tone = shiftTone(block);
             /* ADIM KİPİ — `::: oncesi adim`: blok "önce" hâliyle girer,
                okuma hattını geçince sonraki değer ve değişim rozeti belirir
                (`StepMode`). Taban yine son hâl. */
@@ -979,7 +975,7 @@ export function ArticleBody({
 
                   <Side value={block.to} tone={tone} side="to" />
 
-                  {block.deltaPct !== null && (
+                  {(block.deltaPct !== null || block.deltaPoints !== null) && (
                     <span
                       data-part="delta"
                       className={cn(
@@ -991,7 +987,9 @@ export function ArticleBody({
                             : "bg-surface-elevated text-body",
                       )}
                     >
-                      {formatPercent(block.deltaPct, locale, shareDigits(block.deltaPct))}
+                      {block.deltaPoints !== null
+                        ? formatPoints(block.deltaPoints, locale)
+                        : formatPercent(block.deltaPct, locale, shareDigits(block.deltaPct ?? 0))}
                     </span>
                   )}
                 </div>

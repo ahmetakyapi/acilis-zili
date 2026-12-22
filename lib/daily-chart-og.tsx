@@ -1,6 +1,7 @@
 import { C, OgFrame, OgTitle, clip } from "@/lib/og";
 import type { DailyChartBlock } from "@/lib/daily-chart";
 import { barSpan, divergingScale, type DivergingScale } from "@/lib/daily-chart-figure";
+import { shiftScale, shiftTone } from "@/lib/story-figures";
 
 /* ==========================================================================
    Günün Grafiği paylaşım görseli (24 Ekim) — `lib/og.tsx` çerçevesiyle.
@@ -184,8 +185,10 @@ function Share({ block, size }: { block: Extract<DailyChartBlock, { kind: "share
 function Shift({ block, size }: { block: Extract<DailyChartBlock, { kind: "shift" }>; size: DailyChartOgSize }) {
   const from = block.from.value ?? 0;
   const to = block.to.value ?? 0;
-  const tone = block.deltaPct === null || block.deltaPct === 0 ? C.primary : block.deltaPct > 0 ? C.up : C.down;
-  const peak = Math.max(Math.abs(from), Math.abs(to), 0.01);
+  /* Yön ve ölçek `lib/story-figures.ts`ten (22 Aralık 2026): yüzde değerler 0–100 ölçeğinde. */
+  const dir = shiftTone(block);
+  const tone = dir === "flat" ? C.primary : dir === "up" ? C.up : C.down;
+  const peak = shiftScale(block) ?? Math.max(Math.abs(from), Math.abs(to), 0.01);
   const rows: Row[] = [
     { name: block.from.label || " ", value: from, display: block.from.display, color: C.primarySoft, ink: C.strong },
     { name: block.to.label || " ", value: to, display: block.to.display, color: tone },
