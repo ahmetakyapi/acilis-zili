@@ -10,6 +10,7 @@ name: Database
 #   create-admin     sahibin hesabını yönetici olarak aç (OWNER_USERNAME / OWNER_EMAIL secret'ları)
 #   owner-reset-link sahip için yeni tek kullanımlık parola bağlantısı (yalnız sunucudaki dosyaya)
 #   promote-admin    var olan hesabı yönetici yap (girdi: username)
+#   analysis-access  yönetici hesabına sınırsız Claude analizi aç (girdi: username)
 #   backup-now       yedeği şimdi al (yerel + birleştirmeden sonra Neon)
 #   switch-local     etkin veritabanı: yerel
 #   switch-neon      etkin veritabanı: Neon (arıza; read_only önerilir)
@@ -30,11 +31,11 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "status · setup · create-admin · owner-reset-link · promote-admin · backup-now · switch-local · switch-neon · merge-neon"
+        description: "status · setup · create-admin · owner-reset-link · promote-admin · analysis-access · backup-now · switch-local · switch-neon · merge-neon"
         required: true
         default: status
         type: choice
-        options: [status, setup, create-admin, owner-reset-link, promote-admin, backup-now, switch-local, switch-neon, merge-neon]
+        options: [status, setup, create-admin, owner-reset-link, promote-admin, analysis-access, backup-now, switch-local, switch-neon, merge-neon]
       read_only:
         description: "Yalnız switch-neon: Neon'u salt okunur aç (DB_READ_ONLY=1) — önerilir"
         required: false
@@ -46,7 +47,7 @@ on:
         default: false
         type: boolean
       username:
-        description: "Yalnız promote-admin: kullanıcı adı (boşsa OWNER_USERNAME secret'ı)"
+        description: "Yalnız promote-admin ve analysis-access: kullanıcı adı (boşsa OWNER_USERNAME secret'ı)"
         required: false
         default: ""
         type: string
@@ -98,12 +99,12 @@ jobs:
           trap 'rm -f "$key" "$bundle" "$out"' EXIT
           printf '%s\n' "$SSH_KEY" > "$key"
 
-          # Sahip bilgisi: yalnız secret'tan (promote-admin girdisi hariç), biçim burada da sınanır.
+          # Sahip bilgisi: yalnız secret'tan (promote-admin ve analysis-access girdisi hariç), biçim burada da sınanır.
           owner_env() {
             local user=$1 mail=${2-}
             [[ -n "$user" ]] || { echo "::error title=Database::OWNER_USERNAME secret'ı tanımlı değil"; exit 1; }
             [[ "$user" =~ ^[A-Za-z0-9_]{3,20}$ ]] || { echo "::error title=Database::kullanıcı adı biçimi geçersiz"; exit 1; }
-            if [[ "$MODE" != promote-admin ]]; then
+            if [[ "$MODE" != promote-admin && "$MODE" != analysis-access ]]; then
               [[ -n "$mail" ]] || { echo "::error title=Database::OWNER_EMAIL secret'ı tanımlı değil"; exit 1; }
               [[ "$mail" =~ ^[^[:space:]@\"\'\`\$\\]+@[^[:space:]@\"\'\`\$\\]+\.[A-Za-z]{2,}$ ]] || { echo "::error title=Database::OWNER_EMAIL biçimi geçersiz"; exit 1; }
             fi
@@ -123,6 +124,7 @@ jobs:
               create-admin)  owner_env "$OWNER_USERNAME" "$OWNER_EMAIL"; cat deploy/db-common.sh deploy/db-admin.sh; args=create ;;
               owner-reset-link) owner_env "$OWNER_USERNAME" "$OWNER_EMAIL"; cat deploy/db-common.sh deploy/db-admin.sh; args=reset-link ;;
               promote-admin) owner_env "${USERNAME_INPUT:-$OWNER_USERNAME}"; cat deploy/db-common.sh deploy/db-admin.sh; args=promote ;;
+              analysis-access) owner_env "${USERNAME_INPUT:-$OWNER_USERNAME}"; cat deploy/db-common.sh deploy/db-admin.sh; args=analysis-access ;;
               merge-neon)    printf 'MERGE_PY_B64=%s\n' "$(base64 -w0 deploy/db_merge.py)"; cat deploy/db-common.sh deploy/db-merge-from-neon.sh
                              args=dry-run; [[ "$APPLY" == true ]] && args=apply ;;
               *) echo "geçersiz mod" >&2; exit 1 ;;

@@ -347,7 +347,8 @@ Yerel veritabanında aktarım kotası yok; Neon'a yedek YAZMAK ingress'tir.
    yoksa o akış sayfada basılmaz: betik tek kullanımlık 30 dakikalık
    bağlantıyı YALNIZ `/srv/acilis-zili/shared/db/owner-reset-link.txt`
    dosyasına (0600) yazar — `sudo cat … && sudo rm …`. Kaçırılırsa
-   `owner-reset-link`. Var olan bir hesabı yükseltmek: `promote-admin`.
+   `owner-reset-link`. Var olan bir hesabı yükseltmek: `promote-admin`;
+   ardından Claude analizi hakkı: `analysis-access`.
 4. `status` — etkin veritabanı, boyut, son yedek, Neon erişimi.
 
 Hesaplar ve geçmiş içerik 1 Ocak'a dek YOK (sahibin kararı: "1 Ocak'a kadar
