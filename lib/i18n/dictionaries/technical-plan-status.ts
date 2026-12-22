@@ -81,6 +81,8 @@ export const planStatusTr = {
     toTarget: "Hedefe",
     toStop: "Stopa",
     toZone: "Bölgeye",
+    aboveZone: "Bölgenin Üstünde",
+    belowZone: "Bölgenin Altında",
     belowStop: "Stopun Altında",
     pastTarget: "Hedefin Üstünde",
     toNextTarget: "Sıradaki Hedefe",
@@ -93,6 +95,32 @@ export const planStatusTr = {
   },
   /* Açılış panosu: sütun künyeleri ve görüş sayımı. */
   boardCount: "{n} Hisse",
+  /* Gruplu pano (22 Aralık 2026; gerekçe `groupByStatus`). Başlık durumu
+     söyler, ipucu tek cümleyle ne demek olduğunu. */
+  group: {
+    stop: "Stop Uyarısı",
+    inZone: "Alım Bölgesinde",
+    target: "Hedefe Yakın veya Ulaştı",
+    waiting: "Beklemede",
+    noBuy: "Alım Planı Yok",
+  },
+  groupHint: {
+    stop: "Fiyat stopa çok yakın ya da stopun altında.",
+    inZone: "Fiyat planın alım bölgesinin içinde.",
+    target: "Fiyat ilk hedefe yaklaştı ya da geçti.",
+    waiting: "Fiyat alım bölgesinin dışında; bölgeye dönmesi bekleniyor.",
+    noBuy: "Bu yayında alım bölgesi yazılmadı.",
+  },
+  /* Satırdaki görüş hapının önündeki künye. */
+  view: "Görüş",
+  /* Şeridin lejantı ve görüşle durumun farkı. */
+  legend: {
+    stop: "Stop",
+    zone: "Alım Bölgesi",
+    target: "Hedef",
+    price: "Son Fiyat",
+    note: "Görüş (AL, TUT, SAT) Claude'un genel teknik değerlendirmesidir; TUT'ta alım bölgesi “buraya gelirse” seviyesidir. Gruplar fiyatın plana göre yerini gösterir.",
+  },
 };
 
 export const planStatusEn: typeof planStatusTr = {
@@ -161,6 +189,8 @@ export const planStatusEn: typeof planStatusTr = {
     toTarget: "To Target",
     toStop: "To Stop",
     toZone: "To Zone",
+    aboveZone: "Above Zone",
+    belowZone: "Below Zone",
     belowStop: "Below Stop",
     pastTarget: "Past Target",
     toNextTarget: "To Next Target",
@@ -172,4 +202,26 @@ export const planStatusEn: typeof planStatusTr = {
     aboveSellLevel: "Above Rebound",
   },
   boardCount: "{n} Stocks",
+  group: {
+    stop: "Stop Warning",
+    inZone: "In Entry Zone",
+    target: "Near or At Target",
+    waiting: "Waiting",
+    noBuy: "No Entry Plan",
+  },
+  groupHint: {
+    stop: "Price is very close to the stop or below it.",
+    inZone: "Price is inside the plan's entry zone.",
+    target: "Price has neared or passed the first target.",
+    waiting: "Price is outside the entry zone; waiting for it to come back.",
+    noBuy: "This edition has no entry zone.",
+  },
+  view: "View",
+  legend: {
+    stop: "Stop",
+    zone: "Entry Zone",
+    target: "Target",
+    price: "Last Price",
+    note: "The view (BUY, HOLD, SELL) is Claude's overall technical read; on HOLD the entry zone is an “if it gets there” level. Groups show where the price sits against the plan.",
+  },
 };
