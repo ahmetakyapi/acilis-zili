@@ -151,10 +151,11 @@ test("tema panosunda üye karosu yüzdeyi yön renginde, yönün yıkamasında y
   /* Yazısız renk kalmadı: kademeli ton ve üstüne gelince okunan ipucu yok. */
   assert.doesNotMatch(styles, /data-level=/);
   assert.doesNotMatch(board, /data-tip=/);
-  /* "+N" kademeleri bileşenin tavanıyla aynı sayıda, iki kırılımda. */
-  const tiers = Number(board.match(/const LOGO_TIERS = (\d+);/)![1]);
-  for (let k = 1; k <= tiers; k++) {
-    assert.equal(styles.split(`.more[data-t="${k}"] { display:inline-flex; }`).length - 1, 2, `kademe ${k}`);
-  }
-  assert.ok(!styles.includes(`.more[data-t="${tiers + 1}"]`));
+  /* 22 Aralık 2026 (ikinci tur): "+N" kademeleri kalktı; ilk 9 üye görünür,
+     kalanı "Devamını Gör" (`data-extra` kapalıyken gizli). Küçük kartın her
+     sütun kademesinin (`CARD_COLUMNS`, 3 tabanda) bir kapsayıcı kuralı var. */
+  assert.ok(!styles.includes(".more[data-t="));
+  assert.match(styles, /\.membersBox:not\(\[data-open\]\) \[data-extra\]\s*\{\s*display:none;/);
+  const columns = board.match(/const CARD_COLUMNS = \[([\d, ]+)\]/)![1].split(",").map((value) => Number(value.trim()));
+  for (const m of columns.slice(1)) assert.ok(styles.includes(`--cols:var(--m${m}, ${m})`), `sütun ${m}`);
 });

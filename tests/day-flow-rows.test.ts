@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { flowRowTime, nextFlowPreview } from "../components/today/flow/row-time";
+import { flowRowTime, nextFlowPreview, previewIsTomorrow, previewLayout } from "../components/today/flow/row-time";
 import { displayOffsets, zoneTag } from "../lib/session-clock";
 import type { DayFlowSnapshot, FlowEvent } from "../lib/day-flow";
 
@@ -43,4 +43,19 @@ test("yalnız boş günün sıradaki dolu işlem günü önizlenebilir", () => {
   assert.equal(nextFlowPreview(sunday, day("2026-12-14")), null);
   assert.equal(nextFlowPreview(sunday, { ...monday, dateEt: "2026-12-15" }), null);
   assert.equal(nextFlowPreview(day("2026-12-14"), monday), null);
+});
+
+test("önizleme yalnız takvimde ertesi günse Yarın olur", () => {
+  assert.equal(previewIsTomorrow("2026-12-22", "2026-12-23"), true);
+  // Cuma → pazartesi ve yıl dönümü tatili araya girerse "Sıradaki İşlem Günü".
+  assert.equal(previewIsTomorrow("2026-12-18", "2026-12-21"), false);
+  assert.equal(previewIsTomorrow("2026-12-31", "2027-01-01"), true);
+  assert.equal(previewIsTomorrow("2026-12-31", "2027-01-04"), false);
+});
+
+test("seyrek önizleme bugünle yan yana, kalabalık gün eksenle alt alta", () => {
+  assert.equal(previewLayout(1, 3), "split");
+  assert.equal(previewLayout(3, 3), "split");
+  assert.equal(previewLayout(4, 3), "stacked");
+  assert.equal(previewLayout(12, 3), "stacked");
 });

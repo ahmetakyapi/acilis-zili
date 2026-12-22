@@ -388,7 +388,17 @@ export function planBandLayout(facts: PlanFacts): BandLayout | null {
   } else {
     if (facts.stop !== null) raw.push({ kind: "stop", value: facts.stop });
     if (facts.zone) raw.push({ kind: "zone", value: facts.zone.low, high: facts.zone.high });
-    const target = facts.target ?? facts.passedTarget;
+    /* HEDEFE ULAŞTI İSE ŞERİDİN HEDEFİ GEÇİLEN HEDEF (22 Aralık 2026).
+       Önceden `facts.target ?? facts.passedTarget` idi: `target` fiyatın
+       ÜSTÜNDEKİ ilk hedef olduğu için ikinci hedefi olan planda (AAPL,
+       LLY) etiket "Hedefe Ulaştı / Hedefin Üstünde %0,5" derken çentik
+       sıradaki hedefe çiziliyor, fiyat noktası hedef çizgisinin SOLUNDA
+       kalıyordu. Etiket geçilen hedeften konuşuyor; şerit de onu çizer,
+       nokta çentiğin sağında durur. Sıradaki hedefin uzaklığı kartın
+       karosunda ("Sıradaki Hedefe") yazılı. */
+    const target = facts.kind === "targetHit" && facts.passedTarget !== null
+      ? facts.passedTarget
+      : facts.target ?? facts.passedTarget;
     if (target !== null) raw.push({ kind: "target", value: target });
   }
   if (raw.length === 0) return null;
@@ -433,6 +443,8 @@ export type DistanceKey =
   | "toTarget"
   | "toStop"
   | "toZone"
+  | "aboveZone"
+  | "belowZone"
   | "belowStop"
   | "pastTarget"
   | "toNextTarget"
@@ -490,13 +502,80 @@ export function planDistances(facts: PlanFacts): PlanDistance[] {
  * söyleyen uzaklık. Bölgeye göre etiketlerde (yakın, üstünde, altında)
  * bölgenin yakın ucuna uzaklık; stop uyarısında stopa; ötekilerde listenin
  * ilki. Alım planı yoksa fiyata en yakın taraf.
+ *
+ * 22 Aralık 2026: bölgeye uzaklık YÖNÜYLE ("Bölgenin Üstünde" / "Bölgenin
+ * Altında"). Pano artık gruplu ve "Beklemede" grubu bölgeye yakın, üstünde
+ * ve altında olanı bir arada tutuyor; satırın durum hapı kalktığı için yön
+ * kelimesi sayının etiketine geçti (işaret kuralı: yön konumdan).
  */
 export function leadDistance(facts: PlanFacts): PlanDistance | null {
   if ((facts.kind === "nearZone" || facts.kind === "aboveZone" || facts.kind === "belowZone") && facts.zonePct !== null) {
-    return { key: "toZone", pct: facts.zonePct, tone: "flat" };
+    return { key: facts.side === "below" ? "belowZone" : "aboveZone", pct: facts.zonePct, tone: "flat" };
   }
   const all = planDistances(facts);
   if (facts.kind === "nearStop") return all.find((item) => item.key === "toStop") ?? all[0] ?? null;
   if (facts.kind === "noBuy") return [...all].sort((a, b) => a.pct - b.pct)[0] ?? null;
   return all[0] ?? null;
+}
+
+/* --------------------------------------------------------------------------
+   Açılış panosunun grupları
+   -------------------------------------------------------------------------- */
+
+/* DURUMA GÖRE GRUP (22 Aralık 2026; sahibinin sözü, panonun ekran
+   görüntüsüyle: "Bu biraz karışık olmamış mı sence"). Pano yirmi eşit
+   karoydu; her karo durumunu kendi hapında söylüyordu ve "hangisi bölgede,
+   hangisi stopa yakın" sorusu yine karo karo okunuyordu. Şimdi beş grup,
+   her grubun başlığı durumu ve sayısını bir kez söyler, satırdaki hap
+   kalkar. Sıra okurun ilk duyması gerekenden: stop uyarısı (kaçmasın),
+   alım bölgesi, hedef, bekleyenler, alım planı olmayanlar. "Veri Yok"
+   (fiyat alınamadı ama plan var) bekleyenlerde: planı duruyor, yeri
+   bilinmiyor. */
+
+export type PlanGroupKey = "stop" | "inZone" | "target" | "waiting" | "noBuy";
+
+export const PLAN_GROUP_ORDER: readonly PlanGroupKey[] = ["stop", "inZone", "target", "waiting", "noBuy"];
+
+export function planGroupOf(kind: PlanStatusKind): PlanGroupKey {
+  switch (kind) {
+    case "nearStop":
+    case "belowStop":
+      return "stop";
+    case "inZone":
+      return "inZone";
+    case "nearTarget":
+    case "targetHit":
+      return "target";
+    case "nearZone":
+    case "aboveZone":
+    case "belowZone":
+    case "noData":
+      return "waiting";
+    case "noBuy":
+      return "noBuy";
+  }
+}
+
+export function planGroupTone(key: PlanGroupKey): PlanStatusTone {
+  switch (key) {
+    case "stop":
+      return "down";
+    case "inZone":
+    case "target":
+      return "up";
+    case "waiting":
+      return "flat";
+    case "noBuy":
+      return "muted";
+  }
+}
+
+export type PlanGroup<T> = { key: PlanGroupKey; tone: PlanStatusTone; items: T[] };
+
+/** Grupları sabit sırayla döndürür; boş grup yok. Grup içinde giriş sırası
+ *  korunur (sayfa listeyi `sortByStatus` ile sıralı verir). */
+export function groupByStatus<T extends { kind: PlanStatusKind }>(items: readonly T[]): PlanGroup<T>[] {
+  return PLAN_GROUP_ORDER
+    .map((key) => ({ key, tone: planGroupTone(key), items: items.filter((item) => planGroupOf(item.kind) === key) }))
+    .filter((group) => group.items.length > 0);
 }

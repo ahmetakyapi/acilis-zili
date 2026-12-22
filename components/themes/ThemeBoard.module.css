@@ -122,16 +122,28 @@
   display:inline-flex; align-items:center; justify-content:center; flex:none; min-width:30px; height:24px; padding:0 7px;
   border-radius:7px; background:var(--surface-sunken); color:var(--text-body); font-size:14px; font-weight:600; letter-spacing:0;
 }
-/* Yükselen/düşen sayımı. Sınıf adı `.tally` (1 Aralık 2026): `.counts`
-   adı dosyanın altındaki kapak özetiyle (`.pulse` bloğu) ÇAKIŞIYORDU — CSS
-   modülünde aynı ad aynı sınıf, özetin `gap:5px` / `baseline` / 18'lik
-   rakamı kartların sayımına da iniyordu (ölçüldü: kartta ↑ ile ↓ arası 5
-   piksel, yazılan 14). */
-.tally { display:inline-flex; flex:none; align-items:center; gap:12px; font-size:15px; line-height:1; white-space:nowrap; }
-.tally > span { display:inline-flex; align-items:center; gap:3px; }
-.tally > span[data-tone="up"] { color:var(--up); }
-.tally > span[data-tone="down"] { color:var(--down); }
-.tally b { font-size:16px; font-weight:600; }
+/* YAZILI SAYIM + ORAN ŞERİDİ (22 Aralık 2026, sahibinin sözü: "12 1 falan
+   da okunakli olmamis daha iyi yapalim buralari da"). "↑ 12 ↓ 1" (ok +
+   çıplak rakam) KALKTI: "12 Yükselen · 1 Düşen" (rakam 700 ve yön renginde,
+   ad gövde renginde) ve altında yazının genişliğinde 6 piksellik oran
+   şeridi. Şerit TOPLAM üye üzerinden: yeşil, kırmızı, gri (yatay) ve
+   çerçeveli boş parça (verisi olmayan). Sınıf adı `.tally` (1 Aralık 2026):
+   `.counts` adı dosyanın altındaki kapak özetiyle (`.pulse`) çakışıyordu. */
+.tally { display:inline-grid; gap:6px; min-width:0; }
+.tallyText { display:flex; flex-wrap:wrap; align-items:baseline; row-gap:2px; color:var(--text-body); font-size:14px; font-weight:500; line-height:1.3; }
+.tallyText > span { white-space:nowrap; }
+.tallyText > span + span::before { content:"·"; margin:0 7px; color:var(--text-muted); }
+.tallyText b { font-weight:700; }
+.tallyText > [data-tone="up"] b { color:var(--up); }
+.tallyText > [data-tone="down"] b { color:var(--down); }
+.tallyText > [data-tone="flat"] b, .tallyText > [data-tone="missing"] b { color:var(--text-strong); }
+.tallyText > [data-tone="missing"] { color:var(--text-muted); }
+.ratio { display:flex; gap:2px; width:100%; min-width:120px; height:6px; overflow:hidden; border-radius:999px; }
+.ratio > i { display:block; flex-basis:0; min-width:3px; height:100%; }
+.ratio > i[data-tone="up"] { background:var(--up); }
+.ratio > i[data-tone="down"] { background:var(--down); }
+.ratio > i[data-tone="flat"] { background:var(--line-strong); }
+.ratio > i[data-tone="missing"] { background:var(--surface-sunken); box-shadow:inset 0 0 0 1px var(--line); }
 /* Kulvar tam genişlik (5), çubuk sıfırdan medyana (kart 8, kahraman 12),
    sıfır çentiği ikincil ton. Bütün kartlarda sıfır aynı oranda: --zero
    panonun kökünde (`boardAxis`). Kademe en çok 5 × --step. */
@@ -167,8 +179,6 @@
 }
 .heroFigureRow { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:8px 16px; margin:18px 0 14px; }
 .heroFigure { font-size:48px; font-weight:700; line-height:1; letter-spacing:-.03em; white-space:nowrap; }
-.hero .tally { gap:16px; padding-bottom:5px; }
-.hero .tally b { font-size:18px; }
 
 /* ÜYE KAROLARI (22 Aralık 2026, sahibinin sözü: "Yuzde degeri yazmiyor
    anlasilmiyor degerleri iyi durmuyor daha iyi hale getirelim"). Kahraman
@@ -184,21 +194,34 @@
    (iki kahraman aynı hatta biter). Eski mozaik kararları (1 Aralık
    `auto-fill` 44'lük kare karo, az üyeli tek sıra, `--n*` dengeli sıralar)
    bu tarihte kalktı. */
-/* DENGELİ IZGARA (22 Aralık 2026): `auto-fill` ve gerilen satırlar kalktı;
-   son satırda tek karo kalıyor, az üyeli kahramanda karolar komşusunun
-   boyuna uzuyordu. Sütun sayısı `balancedColumns` (lib/theme-view.ts),
-   kahraman genişliğine göre `--c2…--c5`ten biri (karo ≥ 116, aralık 6:
-   2 → 238, 3 → 360, 4 → 482, 5 → 604 piksel). Karo boyu sabit 52. */
-.chipsBox { container:chips / inline-size; display:block; width:100%; min-width:0; margin-top:16px; }
+/* İLK 9 ÜYE + "DEVAMINI GÖR" (22 Aralık 2026, ikinci tur; sahibinin sözü:
+   "Temalarda sag sol dengesi cok olmus 9 taneden sonra devamini gor falan
+   ciksin"). Kahraman bütün üyelerini basıyordu: 9 üyeli tema 21 üyelinin
+   yanında yarı boyda kalıyordu. İlk `MEMBER_PREVIEW` (9) karodan sonrakiler
+   `data-extra` ve kapalıyken gizli; düğme `MemberExpand`. Sütun sayısı
+   `balancedColumns(görünen, m)` (görünen = en çok 9), kahraman genişliğine
+   göre `--c3…--c5`ten biri (yatay karo ≥ 116, aralık 6: 3 → 360, 4 → 482,
+   5 → 604). 9 görünen karoda her genişlikte 3 × 3: iki kahraman aynı boyda.
+   360'ın altında (telefon) karo dikeye döner ve 3 sütun kalır (eski 2
+   sütunlu düzen 9 karoda dipte tek karo bırakıyordu). Karo boyu 52. Eski
+   `--c2` kademesi ve gerilen satırlar bu tarihte kalktı. */
+.membersBox { container:members / inline-size; display:flex; flex:1 0 auto; flex-direction:column; gap:10px; width:100%; min-width:0; }
+.membersBox:not([data-open]) [data-extra] { display:none; }
+.hero .membersBox { margin-top:16px; }
 .chips {
-  --cols:var(--c2, 2);
+  --cols:var(--c3, 3);
   display:grid; grid-template-columns:repeat(var(--cols), minmax(0, 1fr)); grid-auto-rows:52px;
   align-content:start; gap:6px;
 }
-@container chips (width < 238px) { .chips { --cols:1; } }
-@container chips (360px <= width < 482px) { .chips { --cols:var(--c3, 3); } }
-@container chips (482px <= width < 604px) { .chips { --cols:var(--c4, 4); } }
-@container chips (width >= 604px) { .chips { --cols:var(--c5, 5); } }
+@container members (482px <= width < 604px) { .chips { --cols:var(--c4, 4); } }
+@container members (width >= 604px) { .chips { --cols:var(--c5, 5); } }
+@container members (width < 360px) {
+  .chips { grid-auto-rows:72px; gap:5px; }
+  .chips > .chip { flex-direction:column; justify-content:center; gap:3px; padding:6px 4px; text-align:center; }
+  .chips .chipLogo.chipLogo { width:26px; height:26px; }
+  .chips .chipText { align-items:center; gap:1px; max-width:100%; }
+  .chips .chipPct { font-size:13px; }
+}
 .chip {
   position:relative; display:flex; align-items:center; gap:9px; min-width:0; padding:7px 10px 7px 8px; border-radius:10px;
   background:var(--surface-sunken); box-shadow:inset 0 0 0 1px var(--line); font-style:normal;
@@ -219,115 +242,73 @@
 /* Büyük sayının künyesi sayının hemen yanında (22 Aralık 2026): başlığın sağ
    ucundaki tekil "Üye Medyanı" sayıyla eşleşmiyordu. */
 .figureWithTag { display:inline-flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; min-width:0; }
-.medianTag { color:var(--text-muted); font-size:13px; font-weight:500; line-height:1.3; white-space:nowrap; }
+.medianTag { color:var(--text-body); font-size:13px; font-weight:500; line-height:1.3; white-space:nowrap; }
 .label { color:var(--text-muted); font-size:13px; font-weight:500; line-height:1.3; }
 
 /* ---- Izgara kartı ---- */
 .card {
-  display:flex; flex-direction:column; gap:12px; min-width:0; padding:16px 18px; border:1px solid var(--line); border-radius:14px; color:inherit;
+  position:relative; display:flex; flex-direction:column; gap:12px; min-width:0; padding:16px 18px; border:1px solid var(--line); border-radius:14px; color:inherit;
   transition:background-color .18s var(--ease-brand), border-color .18s var(--ease-brand), transform .2s var(--ease-brand);
 }
 .cardHead { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; column-gap:12px; }
 /* Küçük kart başlığı: ortak ölçü 14/700'ün üstünde, 18 — kartın kimliği ad. */
 .cardName { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text-strong); font-size:18px; font-weight:600; line-height:1.25; letter-spacing:-.01em; transition:color .18s var(--ease-brand); }
-.cardFigure { font-size:22px; font-weight:600; line-height:1.1; letter-spacing:-.03em; white-space:nowrap; }
+.cardFigure { font-size:24px; font-weight:700; line-height:1.1; letter-spacing:-.03em; white-space:nowrap; }
 /* Başın ikinci satırı (22 Aralık 2026): solda yükselen/düşen sayımı, sağda
    sayının künyesi. Sayım dipteki logo sırasının yanından buraya çıktı; yazısız
    ısı şeridi (renkli parçalar, kime ait olduğu belli değildi) kalktı. */
-.cardSub { grid-column:2 / -1; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 12px; margin-top:6px; }
+.cardSub { grid-column:2 / -1; display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:6px 12px; margin-top:8px; }
 .cardHead:not([data-ranked]) .cardSub { grid-column:1 / -1; }
-/* Karo şeridi: tek satır, kartın bütün genişliği (22 Aralık 2026'dan beri
-   sayım başta; önce sayım sağda `flex:none`, şerit kalan genişlikteydi).
-   Genişliği içeriğe bağlı değil, kapsayıcı sorgusu döngüye girmez. Karo
-   dikey: logo üstte, altında sembol ve yüzde; 62 × 76 (< 1024'te 58 × 72;
-   22 Aralık 2026'da 58/54'ten büyüdü: +%16,75 gibi yüzdeler kenara dayanıyordu),
-   aralık 6 / 5. Kaç karo sığdığını aşağıdaki kademeler söyler; kademe
-   desteklenmeyen tarayıcıda taşan karolar `overflow` ile kesilir. */
-.logos { container:logos / inline-size; display:block; width:100%; min-width:0; height:76px; margin-top:auto; overflow:hidden; }
-/* İç sıra: kapsayıcı sorgusu kapsayıcının KENDİSİNİ biçimleyemez, yalnız
-   torunlarını; `space-between` bu yüzden içteki sırada. */
-.logoRow { display:flex; align-items:stretch; gap:6px; width:100%; height:100%; }
-/* "+N" hapı da aynı karo: üye dizisinin devamı olarak okunur. */
-.logo.logo { flex:none; flex-direction:column; justify-content:center; gap:3px; width:62px; height:100%; padding:6px 5px; text-align:center; }
-.logo .chipLogo.chipLogo { width:26px; height:26px; }
-.logo .chipText { align-items:center; gap:1px; max-width:100%; }
-.logo .chipPct { font-size:13px; }
-.more {
-  display:none; flex:none; align-items:center; justify-content:center; width:62px; height:100%; border-radius:10px;
-  background:var(--surface-sunken); box-shadow:inset 0 0 0 1px var(--line); color:var(--text-strong); font-size:14px; font-weight:600; letter-spacing:-.02em;
+/* KÜÇÜK KART IZGARASI (22 Aralık 2026, ikinci tur). Tek sıralık karo şeridi
+   ve onun 24 kademeli "+N" hapı (1 Aralık 2026 kademe düzeni; iki kırılımda
+   48 üretilmiş kapsayıcı kuralı) KALKTI: hap bir karo yer kaplıyor, N'nin
+   ne olduğu okunmuyordu. Şimdi kahramanla aynı kural: ilk 9 üye dengeli bir
+   ızgarada, kalanı "Devamını Gör". Karo dikey (logo üstte, altında sembol
+   ve yüzde), en az 60 piksel, aralık 6, boy 76; m sütun sığar eğer genişlik
+   ≥ 66m − 6. Sütun sayısı `balancedColumns(görünen, m)` (`--m3…--m9`,
+   ThemeBoard.tsx → `CARD_COLUMNS`). Hesap: 1440'ta kart içi ~640 → 9
+   sütun, tek sıra; 1024 ~420 → 6 sığar, 5 + 4; 390 ~330 → 5 + 4; 360 ~300
+   → 3 × 3. Yan yana iki kart aynı ızgara satırında aynı boyda (hücre
+   `display:grid`, düğme dipte `margin-top:auto`). */
+.tiles {
+  --cols:var(--m3, 3);
+  display:grid; grid-template-columns:repeat(var(--cols), minmax(0, 1fr)); grid-auto-rows:76px;
+  align-content:start; gap:6px;
 }
-/* Eski 38 × 38 logo karosu kuralı (22 Aralık 2026) SİLİNDİ: yukarıdaki 58'lik
-   dikey karonun ardından gelip onu eziyordu; karolar daralıp yüzdeler
-   birbirine biniyor, logolar üstten kesiliyordu (canlıda 1440'ta görüldü). */
+@container members (width < 192px) { .tiles { --cols:2; } }
+@container members (258px <= width < 324px) { .tiles { --cols:var(--m4, 4); } }
+@container members (324px <= width < 390px) { .tiles { --cols:var(--m5, 5); } }
+@container members (390px <= width < 456px) { .tiles { --cols:var(--m6, 6); } }
+@container members (456px <= width < 522px) { .tiles { --cols:var(--m7, 7); } }
+@container members (522px <= width < 588px) { .tiles { --cols:var(--m8, 8); } }
+@container members (width >= 588px) { .tiles { --cols:var(--m9, 9); } }
+.tile.tile { flex-direction:column; justify-content:center; gap:3px; padding:6px 3px; text-align:center; }
+.tile .chipLogo.chipLogo { width:26px; height:26px; }
+.tile .chipText { align-items:center; gap:1px; max-width:100%; }
+.tile .chipPct { font-size:13px; letter-spacing:-.02em; }
+.tileGhost.tileGhost { min-height:76px; }
 
-/* ---- KARO KADEMELERİ (1 Aralık 2026; 22 Aralık 2026 yüzdeli karoya göre
-   yeniden üretildi) ----
-   Kademe k: şeride k karo sığıyor (k × 62 + (k − 1) × 6 ≤ genişlik). O
-   kademede ilk k − 1 karo + k'nın "+N"i (`data-t="k"`, N = üye − (k − 1));
-   tema k ya da daha az üyeliyse hap hiç basılmamıştır ve k'ıncı karo son
-   üyedir (`logoLast`), gizlenmez. Kademe sayısı ThemeBoard.tsx →
-   `LOGO_TIERS` ile aynı (24; 1440'ta tek kalan geniş kartın şeridi ~1.120
-   piksel = 17 karo; en kalabalık tema 21 üye). < 1024'te karo 58 / aralık
-   5: aynı kurallar o ölçüyle. Kurallar elle değil üretilerek yazıldı; eşik
-   = 68k − 6 (≥ 1024) ve 63k − 5 (< 1024). Hesap: 390'da kart içi ~300
-   piksel → 5 yuva (4 karo + "+N"); 1440'ta yarım kart ~430 → 6 yuva. */
-@media(min-width:1024px) {
-  @container logos (width < 130px) { .logo:nth-child(n+2), .logo:nth-child(1):not(.logoLast) { display:none; } .more[data-t="1"] { display:inline-flex; } .logoRow:has(> .more[data-t="1"]) { justify-content:space-between; } }
-  @container logos (130px <= width < 198px) { .logo:nth-child(n+3), .logo:nth-child(2):not(.logoLast) { display:none; } .more[data-t="2"] { display:inline-flex; } .logoRow:has(> .more[data-t="2"]) { justify-content:space-between; } }
-  @container logos (198px <= width < 266px) { .logo:nth-child(n+4), .logo:nth-child(3):not(.logoLast) { display:none; } .more[data-t="3"] { display:inline-flex; } .logoRow:has(> .more[data-t="3"]) { justify-content:space-between; } }
-  @container logos (266px <= width < 334px) { .logo:nth-child(n+5), .logo:nth-child(4):not(.logoLast) { display:none; } .more[data-t="4"] { display:inline-flex; } .logoRow:has(> .more[data-t="4"]) { justify-content:space-between; } }
-  @container logos (334px <= width < 402px) { .logo:nth-child(n+6), .logo:nth-child(5):not(.logoLast) { display:none; } .more[data-t="5"] { display:inline-flex; } .logoRow:has(> .more[data-t="5"]) { justify-content:space-between; } }
-  @container logos (402px <= width < 470px) { .logo:nth-child(n+7), .logo:nth-child(6):not(.logoLast) { display:none; } .more[data-t="6"] { display:inline-flex; } .logoRow:has(> .more[data-t="6"]) { justify-content:space-between; } }
-  @container logos (470px <= width < 538px) { .logo:nth-child(n+8), .logo:nth-child(7):not(.logoLast) { display:none; } .more[data-t="7"] { display:inline-flex; } .logoRow:has(> .more[data-t="7"]) { justify-content:space-between; } }
-  @container logos (538px <= width < 606px) { .logo:nth-child(n+9), .logo:nth-child(8):not(.logoLast) { display:none; } .more[data-t="8"] { display:inline-flex; } .logoRow:has(> .more[data-t="8"]) { justify-content:space-between; } }
-  @container logos (606px <= width < 674px) { .logo:nth-child(n+10), .logo:nth-child(9):not(.logoLast) { display:none; } .more[data-t="9"] { display:inline-flex; } .logoRow:has(> .more[data-t="9"]) { justify-content:space-between; } }
-  @container logos (674px <= width < 742px) { .logo:nth-child(n+11), .logo:nth-child(10):not(.logoLast) { display:none; } .more[data-t="10"] { display:inline-flex; } .logoRow:has(> .more[data-t="10"]) { justify-content:space-between; } }
-  @container logos (742px <= width < 810px) { .logo:nth-child(n+12), .logo:nth-child(11):not(.logoLast) { display:none; } .more[data-t="11"] { display:inline-flex; } .logoRow:has(> .more[data-t="11"]) { justify-content:space-between; } }
-  @container logos (810px <= width < 878px) { .logo:nth-child(n+13), .logo:nth-child(12):not(.logoLast) { display:none; } .more[data-t="12"] { display:inline-flex; } .logoRow:has(> .more[data-t="12"]) { justify-content:space-between; } }
-  @container logos (878px <= width < 946px) { .logo:nth-child(n+14), .logo:nth-child(13):not(.logoLast) { display:none; } .more[data-t="13"] { display:inline-flex; } .logoRow:has(> .more[data-t="13"]) { justify-content:space-between; } }
-  @container logos (946px <= width < 1014px) { .logo:nth-child(n+15), .logo:nth-child(14):not(.logoLast) { display:none; } .more[data-t="14"] { display:inline-flex; } .logoRow:has(> .more[data-t="14"]) { justify-content:space-between; } }
-  @container logos (1014px <= width < 1082px) { .logo:nth-child(n+16), .logo:nth-child(15):not(.logoLast) { display:none; } .more[data-t="15"] { display:inline-flex; } .logoRow:has(> .more[data-t="15"]) { justify-content:space-between; } }
-  @container logos (1082px <= width < 1150px) { .logo:nth-child(n+17), .logo:nth-child(16):not(.logoLast) { display:none; } .more[data-t="16"] { display:inline-flex; } .logoRow:has(> .more[data-t="16"]) { justify-content:space-between; } }
-  @container logos (1150px <= width < 1218px) { .logo:nth-child(n+18), .logo:nth-child(17):not(.logoLast) { display:none; } .more[data-t="17"] { display:inline-flex; } .logoRow:has(> .more[data-t="17"]) { justify-content:space-between; } }
-  @container logos (1218px <= width < 1286px) { .logo:nth-child(n+19), .logo:nth-child(18):not(.logoLast) { display:none; } .more[data-t="18"] { display:inline-flex; } .logoRow:has(> .more[data-t="18"]) { justify-content:space-between; } }
-  @container logos (1286px <= width < 1354px) { .logo:nth-child(n+20), .logo:nth-child(19):not(.logoLast) { display:none; } .more[data-t="19"] { display:inline-flex; } .logoRow:has(> .more[data-t="19"]) { justify-content:space-between; } }
-  @container logos (1354px <= width < 1422px) { .logo:nth-child(n+21), .logo:nth-child(20):not(.logoLast) { display:none; } .more[data-t="20"] { display:inline-flex; } .logoRow:has(> .more[data-t="20"]) { justify-content:space-between; } }
-  @container logos (1422px <= width < 1490px) { .logo:nth-child(n+22), .logo:nth-child(21):not(.logoLast) { display:none; } .more[data-t="21"] { display:inline-flex; } .logoRow:has(> .more[data-t="21"]) { justify-content:space-between; } }
-  @container logos (1490px <= width < 1558px) { .logo:nth-child(n+23), .logo:nth-child(22):not(.logoLast) { display:none; } .more[data-t="22"] { display:inline-flex; } .logoRow:has(> .more[data-t="22"]) { justify-content:space-between; } }
-  @container logos (1558px <= width < 1626px) { .logo:nth-child(n+24), .logo:nth-child(23):not(.logoLast) { display:none; } .more[data-t="23"] { display:inline-flex; } .logoRow:has(> .more[data-t="23"]) { justify-content:space-between; } }
-  @container logos (width >= 1626px) { .logo:nth-child(n+25), .logo:nth-child(24):not(.logoLast) { display:none; } .more[data-t="24"] { display:inline-flex; } .logoRow:has(> .more[data-t="24"]) { justify-content:space-between; } }
+/* "Devamını Gör" düğmesi: tam genişlik, kartın dibinde. Kart bağlantısının
+   (`.stretch::after`) üstünde durur (`z-index`), yani düğmeye basmak kartı
+   açmaz. Etiketin yanında kaç şirketin açılacağı ("12 Şirket Daha"). */
+.moreButton {
+  position:relative; z-index:1; display:inline-flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:40px;
+  margin-top:auto; padding:8px 14px; border:1px solid var(--line); border-radius:10px; background:var(--surface);
+  color:var(--text-strong); font:inherit; font-size:14px; font-weight:600; line-height:1.2; cursor:pointer;
+  transition:background-color .18s var(--ease-brand), border-color .18s var(--ease-brand);
 }
-@media(max-width:1023px) {
-  .logos { height:72px; }
-  .logoRow { gap:5px; }
-  .logo.logo, .more { width:58px; }
-  .logo.logo { padding:6px 4px; }
-  .logo .chipPct { font-size:12px; letter-spacing:-.02em; }
-  @container logos (width < 121px) { .logo:nth-child(n+2), .logo:nth-child(1):not(.logoLast) { display:none; } .more[data-t="1"] { display:inline-flex; } .logoRow:has(> .more[data-t="1"]) { justify-content:space-between; } }
-  @container logos (121px <= width < 184px) { .logo:nth-child(n+3), .logo:nth-child(2):not(.logoLast) { display:none; } .more[data-t="2"] { display:inline-flex; } .logoRow:has(> .more[data-t="2"]) { justify-content:space-between; } }
-  @container logos (184px <= width < 247px) { .logo:nth-child(n+4), .logo:nth-child(3):not(.logoLast) { display:none; } .more[data-t="3"] { display:inline-flex; } .logoRow:has(> .more[data-t="3"]) { justify-content:space-between; } }
-  @container logos (247px <= width < 310px) { .logo:nth-child(n+5), .logo:nth-child(4):not(.logoLast) { display:none; } .more[data-t="4"] { display:inline-flex; } .logoRow:has(> .more[data-t="4"]) { justify-content:space-between; } }
-  @container logos (310px <= width < 373px) { .logo:nth-child(n+6), .logo:nth-child(5):not(.logoLast) { display:none; } .more[data-t="5"] { display:inline-flex; } .logoRow:has(> .more[data-t="5"]) { justify-content:space-between; } }
-  @container logos (373px <= width < 436px) { .logo:nth-child(n+7), .logo:nth-child(6):not(.logoLast) { display:none; } .more[data-t="6"] { display:inline-flex; } .logoRow:has(> .more[data-t="6"]) { justify-content:space-between; } }
-  @container logos (436px <= width < 499px) { .logo:nth-child(n+8), .logo:nth-child(7):not(.logoLast) { display:none; } .more[data-t="7"] { display:inline-flex; } .logoRow:has(> .more[data-t="7"]) { justify-content:space-between; } }
-  @container logos (499px <= width < 562px) { .logo:nth-child(n+9), .logo:nth-child(8):not(.logoLast) { display:none; } .more[data-t="8"] { display:inline-flex; } .logoRow:has(> .more[data-t="8"]) { justify-content:space-between; } }
-  @container logos (562px <= width < 625px) { .logo:nth-child(n+10), .logo:nth-child(9):not(.logoLast) { display:none; } .more[data-t="9"] { display:inline-flex; } .logoRow:has(> .more[data-t="9"]) { justify-content:space-between; } }
-  @container logos (625px <= width < 688px) { .logo:nth-child(n+11), .logo:nth-child(10):not(.logoLast) { display:none; } .more[data-t="10"] { display:inline-flex; } .logoRow:has(> .more[data-t="10"]) { justify-content:space-between; } }
-  @container logos (688px <= width < 751px) { .logo:nth-child(n+12), .logo:nth-child(11):not(.logoLast) { display:none; } .more[data-t="11"] { display:inline-flex; } .logoRow:has(> .more[data-t="11"]) { justify-content:space-between; } }
-  @container logos (751px <= width < 814px) { .logo:nth-child(n+13), .logo:nth-child(12):not(.logoLast) { display:none; } .more[data-t="12"] { display:inline-flex; } .logoRow:has(> .more[data-t="12"]) { justify-content:space-between; } }
-  @container logos (814px <= width < 877px) { .logo:nth-child(n+14), .logo:nth-child(13):not(.logoLast) { display:none; } .more[data-t="13"] { display:inline-flex; } .logoRow:has(> .more[data-t="13"]) { justify-content:space-between; } }
-  @container logos (877px <= width < 940px) { .logo:nth-child(n+15), .logo:nth-child(14):not(.logoLast) { display:none; } .more[data-t="14"] { display:inline-flex; } .logoRow:has(> .more[data-t="14"]) { justify-content:space-between; } }
-  @container logos (940px <= width < 1003px) { .logo:nth-child(n+16), .logo:nth-child(15):not(.logoLast) { display:none; } .more[data-t="15"] { display:inline-flex; } .logoRow:has(> .more[data-t="15"]) { justify-content:space-between; } }
-  @container logos (1003px <= width < 1066px) { .logo:nth-child(n+17), .logo:nth-child(16):not(.logoLast) { display:none; } .more[data-t="16"] { display:inline-flex; } .logoRow:has(> .more[data-t="16"]) { justify-content:space-between; } }
-  @container logos (1066px <= width < 1129px) { .logo:nth-child(n+18), .logo:nth-child(17):not(.logoLast) { display:none; } .more[data-t="17"] { display:inline-flex; } .logoRow:has(> .more[data-t="17"]) { justify-content:space-between; } }
-  @container logos (1129px <= width < 1192px) { .logo:nth-child(n+19), .logo:nth-child(18):not(.logoLast) { display:none; } .more[data-t="18"] { display:inline-flex; } .logoRow:has(> .more[data-t="18"]) { justify-content:space-between; } }
-  @container logos (1192px <= width < 1255px) { .logo:nth-child(n+20), .logo:nth-child(19):not(.logoLast) { display:none; } .more[data-t="19"] { display:inline-flex; } .logoRow:has(> .more[data-t="19"]) { justify-content:space-between; } }
-  @container logos (1255px <= width < 1318px) { .logo:nth-child(n+21), .logo:nth-child(20):not(.logoLast) { display:none; } .more[data-t="20"] { display:inline-flex; } .logoRow:has(> .more[data-t="20"]) { justify-content:space-between; } }
-  @container logos (1318px <= width < 1381px) { .logo:nth-child(n+22), .logo:nth-child(21):not(.logoLast) { display:none; } .more[data-t="21"] { display:inline-flex; } .logoRow:has(> .more[data-t="21"]) { justify-content:space-between; } }
-  @container logos (1381px <= width < 1444px) { .logo:nth-child(n+23), .logo:nth-child(22):not(.logoLast) { display:none; } .more[data-t="22"] { display:inline-flex; } .logoRow:has(> .more[data-t="22"]) { justify-content:space-between; } }
-  @container logos (1444px <= width < 1507px) { .logo:nth-child(n+24), .logo:nth-child(23):not(.logoLast) { display:none; } .more[data-t="23"] { display:inline-flex; } .logoRow:has(> .more[data-t="23"]) { justify-content:space-between; } }
-  @container logos (width >= 1507px) { .logo:nth-child(n+25), .logo:nth-child(24):not(.logoLast) { display:none; } .more[data-t="24"] { display:inline-flex; } .logoRow:has(> .more[data-t="24"]) { justify-content:space-between; } }
-}
+.moreCount { color:var(--text-muted); font-weight:500; }
+.moreCaret { flex:none; color:var(--primary); transition:transform .2s var(--ease-brand); }
+.membersBox[data-open] .moreCaret { transform:rotate(180deg); }
+@media(hover:hover) { .moreButton:hover { background:var(--surface-sunken); border-color:var(--line-strong); } }
+.moreButton:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }
+
+/* KARTIN BAĞLANTISI BAŞLIKTA (22 Aralık 2026): bütün kart `<a>` idi, içine
+   düğme konamaz. Ad bağlantı; `::after` kartın tamamını kaplar, kartın her
+   yeri yine detayı açar. Odak halkası kartın kendisinde (`:has`). */
+.stretch { color:inherit; text-decoration:none; }
+.stretch::after { content:""; position:absolute; inset:0; z-index:0; border-radius:inherit; }
+.stretch:focus-visible { outline:none; }
 
 /* ---- Isı tonları ----
    KALKTI (22 Aralık 2026): kademeli ısı tonu (%28 / 46 / 66 / tam; eşikler
@@ -343,7 +324,7 @@
   .hero:hover .arrow { transform:translate(2px,-2px); }
 }
 .hero:active, .card:active { transform:scale(.992); }
-.hero:focus-visible, .card:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }
+.hero:has(.stretch:focus-visible), .card:has(.stretch:focus-visible) { outline:2px solid var(--line-focus); outline-offset:2px; }
 
 /* ---- Künye ---- */
 .legend { display:flex; flex-wrap:wrap; align-items:center; gap:6px 18px; margin:0; padding:11px 24px 12px; border-top:1px solid var(--line-soft); color:var(--text-muted); font-size:13px; line-height:1.5; }
@@ -370,8 +351,10 @@
   .hero { padding:20px 18px 16px; }
   .heroName { margin-top:12px; font-size:24px; }
   .heroFigure { font-size:40px; }
-  .chips { margin-top:14px; gap:5px; }
-  .tally { gap:10px; }
+  .chips { gap:5px; }
+  .hero .membersBox { margin-top:14px; }
+  /* Dokunma hedefi ≥ 44 (telefon kuralı). */
+  .moreButton { min-height:44px; }
   .card { padding:14px 16px; }
   /* Tek kolonda kart boyu komşuya bağlı değil: uzun ad ("Elektrik ve
      Nükleer", 360'ta 124 piksele düşüyordu) iki satıra iner, kesilmez. */
@@ -445,13 +428,11 @@
 .hero .heroName { margin-top:10px; overflow:visible; white-space:normal; text-wrap:balance; overflow-wrap:anywhere; font-size:clamp(21px,5cqi,26px); }
 .hero .heroFigureRow { align-items:center; margin:9px 0 13px; gap:6px 10px; }
 .hero .heroFigure { font-size:clamp(30px,7.5cqi,42px); }
-.hero .tally { gap:12px; padding:0; }
 @container theme-hero (max-width:300px) {
   .heroTop { gap:4px 7px; }
   /* 390 px'de 290 px iç genişlikte ok, tema ile şirket sayısının
      arasına giriyordu. Dar kapta da son öğe bağlantı oku olsun. */
   .hero .heroFigure { font-size:28px; }
-  .hero .tally { gap:8px; }
 }
 .grid .card { gap:10px; padding:14px 16px; }
 .cardHead:not([data-ranked]) { grid-template-columns:minmax(0,1fr) auto; }
@@ -463,7 +444,7 @@
   .board .hero { padding:15px 14px 12px; }
   .grid .card { padding:12px; }
   .card .cardHead { column-gap:8px; }
-  .card .cardFigure { font-size:18px; }
+  .card .cardFigure { font-size:20px; }
 }
 @media(prefers-reduced-motion:reduce) {
   .hero:active, .card:active { transform:none; }

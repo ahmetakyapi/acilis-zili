@@ -222,6 +222,11 @@ const tr = {
 
   dayFlow: {
     previewDay: "Sıradaki İşlem Günü",
+    /* BUGÜN SOLDA, SIRADAKİ GÜN SAĞDA (22 Aralık 2026, sahibinin sözü:
+       "yan taraf boş, biraz daha rahat olsun"): iki kartın künyesi. Önizlenen
+       gün takvimde ertesi günse "Yarın" (`previewIsTomorrow`). */
+    todayCard: "Bugün",
+    previewTomorrow: "Yarın",
     /* Sonuç bildiriminin (8-K / 2.02) künyesi: "SEC Bildirimi · 23:02 TR". */
     secFiling: "SEC Bildirimi",
     marketDay: "Piyasa Günü",
@@ -257,7 +262,10 @@ const tr = {
     emptyHint: "Yeni veri ve bilanço kayıtları geldiğinde bu akış kendiliğinden güncellenir.",
     // Akış 50 milyar doların altındaki bilançoları göstermiyor; o gün yalnız onlar varsa "açıklama yok" yanlış olurdu.
     emptyMajorTitle: "Büyük Bir Açıklama Yok",
-    emptyMajorHint: "Bugün {count} şirket bilanço açıklıyor; akış yalnızca büyük ve takip edilen şirketleri gösterir.",
+    /* Düz dil (22 Aralık 2026): "akış yalnızca büyük ve takip edilen
+       şirketleri gösterir" sitenin iç kuralını anlatıyordu, okura ne olduğunu
+       değil. Sayı eşik altı (50 milyar $) ve takip edilmeyen şirketler. */
+    emptyMajorHint: "Bugün {count} şirket bilanço açıklıyor, hiçbiri büyük şirketlerden değil.",
     emptyMajorLink: "Bilanço Takvimi",
     /* Gün gezinmesi (21 Ekim): oklar önceki/sonraki işlem gününe gider. */
     dayNav: "Gün seçimi",
@@ -272,10 +280,10 @@ const tr = {
     previewLead: "Sıradaki işlem günü {day}: akışta {n} olay planlı.",
     /* Tek olay: Türkçede cümle aynı kalır, İngilizcede tekil ("1 event"). */
     previewLeadOne: "Sıradaki işlem günü {day}: akışta 1 olay planlı.",
-    previewHidden: "Eşiğin altında {count} bilanço daha var.",
+    previewHidden: "Ayrıca {count} küçük şirket bilanço açıklıyor.",
     previewMore: "+{n} Olay Daha",
     previewOpen: "Günün Tamamını Gör",
-    emptyMajorDayHint: "Bu gün {count} şirketin bilançosu var; akış yalnızca büyük ve takip edilen şirketleri gösterir.",
+    emptyMajorDayHint: "Bu gün {count} şirket bilanço açıklıyor, hiçbiri büyük şirketlerden değil.",
     selectEvent: "Olay ayrıntılarını göster",
     events: "Günün Olayları",
     /* Başlığın yanındaki karne hapı (29 Ekim). */
@@ -2723,6 +2731,17 @@ const tr = {
     peekError: "Tanım şu an yüklenemedi; terim sayfasından okuyabilirsin.",
   },
   themes: {
+    /* Temalar panosunda yazılı sayım, medyan künyesi ve "Devamını Gör"
+       (22 Aralık 2026, sahibinin sözleri: "12 1 falan da okunakli olmamis",
+       "9 taneden sonra devamini gor falan ciksin"). */
+    tallyUp: "Yükselen",
+    tallyDown: "Düşen",
+    tallyFlat: "Yatay",
+    tallyMissing: "Veri Yok",
+    medianOf: "{count} Şirketin Medyanı",
+    showMore: "Devamını Gör",
+    showLess: "Daha Az Göster",
+    moreCount: "{count} Şirket Daha",
     eyebrow: "Tematik Listeler",
     title: "Temalar",
     subtitle:

@@ -17,7 +17,7 @@ import { FlowFigures } from "./FlowFigures";
 import { FlowAxis } from "./flow/FlowAxis";
 import { FlowSpotlight, SPOTLIGHT_MAX_EVENTS, spotlightFits } from "./flow/FlowSpotlight";
 import { FlowRows } from "./flow/FlowRows";
-import { nextFlowPreview } from "./flow/row-time";
+import { nextFlowPreview, previewIsTomorrow, previewLayout } from "./flow/row-time";
 import styles from "./DayFlow.module.css";
 
 type Props = {
@@ -543,7 +543,8 @@ function DayFlow({ initial, locale, labels, railLabels, heading, otherHeadings, 
         <div className={styles.headingRow}>
           <div className={styles.heading}>{viewingToday || !otherHeadings ? heading : shown.dateEt < shown.today ? otherHeadings.past : otherHeadings.future}</div>
           {events.length > 1 && <DaySummary events={events} nowMs={nowMs} labels={labels} />}
-          {nextPreview && <span className={styles.todayNote}>{shown.hiddenEarnings > 0 ? labels.emptyMajorTitle : labels.emptyTitle}</span>}
+          {/* "Büyük Bir Açıklama Yok" başlığın yanından bugünün kartına indi
+              (22 Aralık 2026; gerekçe DayPreview → "İKİ KART"). */}
         </div>
       )}
       <div className={styles.toolbarMeta}>
@@ -748,9 +749,9 @@ function DayFlow({ initial, locale, labels, railLabels, heading, otherHeadings, 
       />}
     </> : nextPreview ? (
       /* Bugün boş (ya da yalnız eşik altı bilanço var): sıradaki işlem
-         gününün önizlemesi. Eşik altı bilanço cümlesi önizlemenin girişinde
-         (14 Kasım; gerekçe RailSection). */
-      <DayPreview preview={nextPreview} hiddenToday={shown.hiddenEarnings} locale={locale} labels={labels} railLabels={railLabels} nowMs={nowMs} onOpen={(id) => {
+         gününün önizlemesi. Eşik altı bilanço cümlesi bugünün kartında
+         (14 Kasım; 22 Aralık 2026'dan beri iki kart, gerekçe DayPreview). */
+      <DayPreview preview={nextPreview} hiddenToday={shown.hiddenEarnings} todayDate={shown.dateEt} todayLabel={dayLabel} locale={locale} labels={labels} railLabels={railLabels} nowMs={nowMs} onOpen={(id) => {
         goTo(nextPreview.dateEt);
         if (id) setSelection({ kind: "picked", id, tour: false });
         // Önizleme kaybolunca klavye odağı sayfanın başına dönmesin.
@@ -794,28 +795,54 @@ function DayFlow({ initial, locale, labels, railLabels, heading, otherHeadings, 
    (`FlowAxis`): o günün bantları, saatinde dikili bayraklar, olayların
    TAMAMI. Bayrağa basmak o günü açar ve o olayı seçer; "şimdi" yok (gün
    başlamadı). "+N Olay Daha" sayacı kalktı: gizlenen olay yok. */
-function DayPreview({ preview, hiddenToday = 0, locale, labels, railLabels, nowMs, onOpen }: { preview: DayFlowSnapshot; hiddenToday?: number; locale: Locale; labels: Props["labels"]; railLabels: Props["railLabels"]; nowMs: number; onOpen: (id?: string) => void }) {
+/* İKİ KART: BUGÜN SOLDA, SIRADAKİ GÜN SAĞDA (22 Aralık 2026, sahibinin
+   sözü: "Burayı da daha iyi ele alalım, yan taraf boş, biraz daha rahat
+   olsun"). Bugün boşken panel tek kolonda dört katlı bir yığındı: başlığın
+   yanında "Büyük Bir Açıklama Yok", altında bugünün bilanço cümlesi, onun
+   altında sıradaki günün tek satırı ve en altta "Eşiğin altında 2 bilanço
+   daha var" — bugünün ve yarının bilgisi karışıyordu ve 1440'ta tek satırlık
+   olayın sağı ~700 piksel boştu. Şimdi iki eş kart: solda BUGÜN (tarih,
+   durum, düz dille bilanço cümlesi, takvim bağlantısı), sağda YARIN ya da
+   SIRADAKİ İŞLEM GÜNÜ (olaylar, ek bilanço cümlesi, günü açan düğme). Her
+   cümle kendi gününün kartında. Dar ekranda alt alta (bugün üstte).
+   Kalabalık önizlemede (dört ve üzeri olay) sağ kart günün eksenini çizer ve
+   eksen tam genişlik ister: o zaman kartlar alt alta, bugünün kartı ince
+   bir şerit (`previewLayout`). Yerleşim DayFlow.module.css → "İKİ KART". */
+function DayPreview({ preview, hiddenToday = 0, todayDate, todayLabel, locale, labels, railLabels, nowMs, onOpen }: { preview: DayFlowSnapshot; hiddenToday?: number; todayDate: string; todayLabel: string; locale: Locale; labels: Props["labels"]; railLabels: Props["railLabels"]; nowMs: number; onOpen: (id?: string) => void }) {
   const events = preview.events;
   const day = new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-GB", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
     .format(new Date(preview.dateEt + "T12:00:00Z"));
-  // Seyrek günde olay ve saati aynı satırda. Dört ve üzeri olayda
-  // karşılaştırılacak bir akış oluşur, eksen burada anlamlıdır.
+  const layout = previewLayout(events.length, SPOTLIGHT_MAX_EVENTS);
+  const tomorrow = previewIsTomorrow(todayDate, preview.dateEt);
   return (
-    <>
-      {/* Bugün eşiğin altında bilanço varsa "açıklama yok" denmez.
-          Başlıkta "Büyük Bir Açıklama Yok", burada sayı ve takvim. */}
-      {hiddenToday > 0 && <p className={styles.hiddenToday}>
-        {labels.emptyMajorHint.replace("{count}", String(hiddenToday))}{" "}
-        <Link href={withLocale("/bilancolar", locale)} prefetch={false} className={styles.emptyLink}>{labels.emptyMajorLink}<ArrowUpRight size={12} weight="bold" aria-hidden /></Link>
-      </p>}
-      <section className={styles.preview} data-flow-preview={preview.dateEt} data-single={events.length === 1 || undefined}>
-        <h3 className={styles.previewDate}>
-          <span><CalendarBlank size={15} weight="bold" aria-hidden />{labels.previewDay}</span>
+    <div className={styles.split} data-layout={layout}>
+      {/* Bugün eşiğin altında bilanço varsa "açıklama yok" denmez: başlık
+          "Büyük Bir Açıklama Yok", cümlede sayı ve takvim. */}
+      <section className={styles.dayCard} data-day="today">
+        <h3 className={styles.dayHead}>
+          <span>{labels.todayCard}</span>
+          <time dateTime={todayDate}>{todayLabel} NY</time>
+        </h3>
+        <div className={styles.todayState}>
+          <span className={styles.todayIcon} aria-hidden><CalendarBlank size={20} weight="duotone" /></span>
+          <div>
+            <strong>{hiddenToday > 0 ? labels.emptyMajorTitle : labels.emptyTitle}</strong>
+            <p>
+              {hiddenToday > 0 ? labels.emptyMajorHint.replace("{count}", String(hiddenToday)) : labels.emptyHint}
+              {hiddenToday > 0 && <>{" "}<Link href={withLocale("/bilancolar", locale)} prefetch={false} className={styles.emptyLink}>{labels.emptyMajorLink}<ArrowUpRight size={12} weight="bold" aria-hidden /></Link></>}
+            </p>
+          </div>
+        </div>
+      </section>
+      <section className={styles.dayCard} data-day="next" data-flow-preview={preview.dateEt}>
+        <h3 className={styles.dayHead}>
+          <span><CalendarBlank size={15} weight="bold" aria-hidden />{tomorrow ? labels.previewTomorrow : labels.previewDay}</span>
           <time dateTime={preview.dateEt}>{day} NY</time>
         </h3>
-        {/* Tek olayda EN "1 events" olmasın diye artık sayı cümlesi yok. */}
+        {/* Seyrek günde olay ve saati aynı satırda. Dört ve üzeri olayda
+            karşılaştırılacak bir akış oluşur, eksen burada anlamlıdır. */}
         <div className={styles.previewEvents}>
-          {events.length <= SPOTLIGHT_MAX_EVENTS ? (
+          {layout === "split" ? (
             <FlowRows day={preview} labels={labels} locale={locale} nowMs={nowMs} onPick={onOpen} />
           ) : (
             <FlowAxis
@@ -833,12 +860,14 @@ function DayPreview({ preview, hiddenToday = 0, locale, labels, railLabels, nowM
             />
           )}
         </div>
-        <button type="button" className={styles.previewOpen} onClick={() => onOpen()}>
-          {labels.previewOpen}<ArrowRight size={13} weight="bold" aria-hidden />
-        </button>
-        {preview.hiddenEarnings > 0 && <p className={styles.previewHidden}>{labels.previewHidden.replace("{count}", String(preview.hiddenEarnings))}</p>}
+        <div className={styles.dayFoot}>
+          {preview.hiddenEarnings > 0 && <p>{labels.previewHidden.replace("{count}", String(preview.hiddenEarnings))}</p>}
+          <button type="button" className={styles.previewOpen} onClick={() => onOpen()}>
+            {labels.previewOpen}<ArrowRight size={13} weight="bold" aria-hidden />
+          </button>
+        </div>
       </section>
-    </>
+    </div>
   );
 }
 
