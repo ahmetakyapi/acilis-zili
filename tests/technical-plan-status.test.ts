@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  groupByStatus,
   leadDistance,
+  planGroupOf,
   planBandLayout,
   planDistances,
   planFacts,
@@ -185,8 +187,9 @@ test("uzaklık karoları: alım planında hedef sonra stop, ton anlamdan", () =>
   assert.deepEqual(items.map((item) => [item.key, item.tone]), [["toTarget", "up"], ["toStop", "down"]]);
   assert.ok(Math.abs(items[0]!.pct - facts.targetPct!) < 1e-9);
   assert.ok(items.every((item) => item.pct >= 0), "değerler işaretsiz");
-  /* Bölgenin üstünde: panonun tek sayısı bölgeye uzaklık. */
-  assert.equal(leadDistance(facts)?.key, "toZone");
+  /* Bölgenin üstünde: panonun tek sayısı bölgeye uzaklık, yönüyle. */
+  assert.equal(leadDistance(facts)?.key, "aboveZone");
+  assert.equal(leadDistance(planFacts("buy", 172, { ...plan, stop: 160 }))?.key, "belowZone");
   assert.ok(Math.abs(leadDistance(facts)!.pct - facts.zonePct!) < 1e-9);
   /* Bölgede: tek sayı hedefe uzaklık. */
   assert.equal(leadDistance(planFacts("buy", 178, plan))?.key, "toTarget");
@@ -212,5 +215,50 @@ test("uzaklık karoları: Alım Yok iki tarafı yazar, pano en yakını seçer",
   /* Her anahtarın iki dilde etiketi var. */
   for (const item of [...items, ...planDistances(planFacts("buy", 200, plan)), ...planDistances(planFacts("buy", 165, plan))]) {
     assert.ok(tr.planStatus.distance[item.key] && en.planStatus.distance[item.key]);
+  }
+});
+
+/* Şeridin hedefi (22 Aralık 2026): "Hedefe Ulaştı" etiketi geçilen hedeften
+   konuşur; şerit de onu çizmeli, fiyat noktası hedef çentiğinin SAĞINDA.
+   Önceden ikinci hedefi olan planda çentik sıradaki hedefe gidiyordu. */
+test("şerit: hedef geçildiyse çentik geçilen hedefte, nokta sağında", () => {
+  const hit = planFacts("buy", 200, plan);
+  const layout = planBandLayout(hit)!;
+  const target = layout.marks.find((mark) => mark.kind === "target")!;
+  assert.equal(target.value, 196);
+  assert.ok(layout.price! > target.at, "nokta hedef çentiğinin sağında");
+  /* Bütün hedefler geçildiğinde de en yüksek geçilen hedef. */
+  const all = planBandLayout(planFacts("buy", 215, plan))!;
+  assert.equal(all.marks.find((mark) => mark.kind === "target")!.value, 210);
+  /* Hedefe yakın: çentik fiyatın üstündeki ilk hedef, nokta solunda. */
+  const near = planBandLayout(planFacts("buy", 192, { ...plan, stop: 186 }))!;
+  const nearTarget = near.marks.find((mark) => mark.kind === "target")!;
+  assert.equal(nearTarget.value, 196);
+  assert.ok(near.price! < nearTarget.at);
+});
+
+/* Açılış panosunun grupları (22 Aralık 2026). */
+test("gruplar: sabit sıra, stop uyarısı önce, boş grup yok, grup içi sıra korunur", () => {
+  const items = [
+    { symbol: "A", kind: "noBuy" as const },
+    { symbol: "B", kind: "aboveZone" as const },
+    { symbol: "C", kind: "inZone" as const },
+    { symbol: "D", kind: "nearZone" as const },
+    { symbol: "E", kind: "nearStop" as const },
+    { symbol: "F", kind: "targetHit" as const },
+    { symbol: "G", kind: "belowStop" as const },
+    { symbol: "H", kind: "noData" as const },
+  ];
+  const groups = groupByStatus(items);
+  assert.deepEqual(groups.map((group) => group.key), ["stop", "inZone", "target", "waiting", "noBuy"]);
+  assert.deepEqual(groups[0]!.items.map((item) => item.symbol), ["E", "G"]);
+  assert.equal(groups[0]!.tone, "down");
+  assert.deepEqual(groups[3]!.items.map((item) => item.symbol), ["B", "D", "H"]);
+  assert.equal(groups.reduce((sum, group) => sum + group.items.length, 0), items.length, "her hisse tek grupta");
+  assert.deepEqual(groupByStatus([{ kind: "inZone" as const }]).map((group) => group.key), ["inZone"]);
+  /* Her grubun iki dilde başlığı ve ipucu var. */
+  for (const kind of ["inZone", "nearZone", "aboveZone", "belowZone", "nearTarget", "targetHit", "nearStop", "belowStop", "noBuy", "noData"] as const) {
+    const key = planGroupOf(kind);
+    assert.ok(tr.planStatus.group[key] && en.planStatus.group[key] && tr.planStatus.groupHint[key] && en.planStatus.groupHint[key]);
   }
 });
