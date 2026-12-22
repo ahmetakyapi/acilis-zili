@@ -5,7 +5,8 @@ import type { DailyChartBlock } from "@/lib/daily-chart";
 import { boardTiles, percentDisplay, ringGradient, ringSlices, tileTiers, type BoardTile } from "@/lib/daily-chart-board";
 import { LogoTile } from "@/components/ui/primitives";
 import type { DailyChartLabels } from "@/lib/i18n/dictionaries/daily-chart";
-import { cn, formatPercent } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { formatShiftChange, shiftChange, shiftScale, shiftTone } from "@/lib/story-figures";
 import { SECTOR_ICONS } from "./sector-icons";
 import styles from "./ChartBoard.module.css";
 
@@ -224,8 +225,11 @@ function ShiftTiles({
   locale: string;
   labels: DailyChartLabels;
 }) {
-  const peak = Math.max(Math.abs(block.from.value ?? 0), Math.abs(block.to.value ?? 0), 0);
-  const tone = block.deltaPct === null ? "flat" : block.deltaPct > 0 ? "up" : block.deltaPct < 0 ? "down" : "flat";
+  /* Yüzde değerler 0–100 ölçeğinde, fark puan (22 Aralık 2026,
+     `lib/story-figures.ts`): %81 tam dolu çizilmez, "+%55,77" yazılmaz. */
+  const peak = shiftScale(block) ?? Math.max(Math.abs(block.from.value ?? 0), Math.abs(block.to.value ?? 0), 0);
+  const tone = shiftTone(block);
+  const change = shiftChange(block);
   const side = (value: (typeof block)["from"], index: number) => (
     <div className={styles.shiftCard} style={{ "--i": index } as CSSProperties}>
       <span className={styles.shiftLabel}>{value.label}</span>
@@ -248,11 +252,11 @@ function ShiftTiles({
         <ArrowRight size={20} weight="bold" />
       </span>
       {side(block.to, 1)}
-      {block.deltaPct !== null && (
+      {change && (
         <div className={styles.shiftDelta} data-dir={tone} style={{ "--i": 2 } as CSSProperties}>
           <span className={styles.shiftLabel}>{labels.board.shiftChange}</span>
           <span className={cn(styles.shiftValue, tone === "up" ? "text-up" : tone === "down" ? "text-down" : "text-strong")}>
-            {formatPercent(block.deltaPct, locale, DELTA_DIGITS)}
+            {formatShiftChange(change, locale, DELTA_DIGITS)}
           </span>
         </div>
       )}

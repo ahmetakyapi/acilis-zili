@@ -106,6 +106,17 @@
 /* ---- Rakam ---- */
 .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 0; }
 .stats[data-count="1"] { grid-template-columns: minmax(0, 1fr); }
+/* ÜÇÜNCÜ RAKAM YALNIZ GENİŞ KUTUDA (22 Aralık 2026; gerekçe
+   lib/story-signature.ts → SIGNATURE_MAX_ITEMS). Kart ölçeğinde kap
+   sorgusu: ≥ 400 piksellik kutuda üç sütun (her biri ≥ 120 piksel; 19
+   puntoluk "12–16 Kasım" ~105), altında üçüncü basılmaz. Kapak kendi
+   2 × 2 defterini kuruyor, bu kurala girmiyor. */
+.sig[data-kind="stats"]:not([data-scale="cover"]) { container: sigcard / inline-size; }
+.sig:not([data-scale="cover"]) .stat:nth-child(3) { display: none; }
+@container sigcard (min-width: 400px) {
+  .stats[data-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stats[data-count="3"] .stat:nth-child(3) { display: flex; padding-left: 14px; border-left: 1px solid var(--line); }
+}
 .stat { display: flex; min-width: 0; flex-direction: column-reverse; justify-content: flex-end; gap: 4px; }
 /* RAKAMLAR HAIRLINE İLE AYRILIR (1 Aralık 2026): kartta iki rakam aradaki
    dikey çizgiyle, manşette 2 × 2 defter (dikey + yatay çizgi). Aynı dil iki

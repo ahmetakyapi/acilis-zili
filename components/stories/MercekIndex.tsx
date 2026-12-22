@@ -7,6 +7,8 @@ import { MercekLens } from "./MercekEmpty";
 import { ReadingMode } from "./ReadingMode";
 import { StorySignature } from "@/components/stories/StorySignature";
 import type { SignatureBlock } from "@/lib/story-signature";
+import type { Block } from "@/components/article/parse-blocks";
+import { tieScores } from "@/lib/story-figures";
 import { LogoTile } from "@/components/ui/primitives";
 import type { StoryIndexRow } from "@/lib/data";
 import type { Dictionary, Locale } from "@/lib/i18n";
@@ -91,8 +93,31 @@ export function MercekMasthead({
    MANŞET
    ------------------------------------------------------------------------- */
 
-/** Kartın imza minyatürü ve (yalnız `grafik` imzası için) kapanış serisi. */
-export type ArchiveSignature = { block: SignatureBlock; series?: readonly number[] | null };
+/** Kartın imza minyatürü ve (yalnız `grafik` imzası için) kapanış serisi.
+    `highlights`: yazının kendi `::: sayilar` bloğu, imza o değilse (22 Aralık
+    2026; manşetin veri sütunu ve ayın geniş kartı — gerekçe LeadStory). */
+export type ArchiveSignature = {
+  block: SignatureBlock;
+  series?: readonly number[] | null;
+  highlights?: Extract<Block, { kind: "stats" }> | null;
+};
+
+/**
+ * Kadrodaki şirketin kartta yazılan rakamı — TEK KURAL (22 Aralık 2026).
+ *
+ * Önce olaydan bugüne getiri ("Yüzdeler Olaydan Bugüne"). O yoksa — olay
+ * son kapanışın günüyse `storySinceEvent` bilerek yüzde vermiyor
+ * (`lib/story-market.ts`, olay sonrası ilk kapanış gelmeden) — kapanış
+ * günündeki değişim, künyesinde kapanışın tarihiyle. Canlıda ASML kartı
+ * (olay 21 Aralık, son kapanış 21 Aralık) yalnız fiyat basıyordu; manşetin
+ * kadrosu aynı durumda fiyatın yanına günün değişimini zaten yazıyor
+ * (StoryVisual → `dayPct`). İkisi de yoksa rakam yok, uydurma yok.
+ */
+function memberFigure(member: CastMember): { pct: number; since: boolean } | null {
+  if (member.sinceEvent !== null) return { pct: member.sinceEvent, since: true };
+  const day = member.lastClose?.dayPct;
+  return day !== null && day !== undefined && Number.isFinite(day) ? { pct: day, since: false } : null;
+}
 
 /**
  * Manşet — arşivin en yeni yazısı.
@@ -180,7 +205,19 @@ export function LeadStory({
      beri HER kadroda: çizim veri sütununun tepesinde, kadro altında
      (gerekçe yukarıda, "TEK KOMPOZİSYON"). Kadrosuz yazıda sütun yalnız
      çizimi, çizimsiz yazıda yalnız kadroyu taşır. */
-  const hasAside = hasCast || Boolean(figure);
+  /* ÖNE ÇIKAN RAKAMLAR VERİ SÜTUNUNUN DİBİNDE (22 Aralık 2026, sahibinin
+     sözü, canlı 1440 görüntüsüyle: "şu alttaki boşluğu da değerlendirelim,
+     daha iyi bulunsun bu alanlar"). Vistra manşetinde kadro iki satırla
+     bitince gömük sütunun altında ~125 piksel boş zemin kalıyordu. Oraya
+     yazının KENDİ `::: sayilar` bloğu iniyor (1.872 MW, 20 yıl gibi;
+     `lib/story-figures.ts` → `storyHighlights`; imza zaten o bloksa
+     yinelenmez). Defter sütunun DİBİNE yaslı (`margin-top:auto`): kadro
+     kısa da olsa (1 şirket) uzun da olsa (4 şirket) sütunun dibi metin
+     sütununun dibiyle aynı hatta biter, ara boşluk kadronun altında kalır. */
+  const highlights = signature?.highlights ? (
+    <StorySignature block={signature.highlights} locale={story.locale} scale="cover" />
+  ) : null;
+  const hasAside = hasCast || Boolean(figure) || Boolean(highlights);
 
   return (
     <Link
@@ -199,7 +236,8 @@ export function LeadStory({
             </span>
           )}
           <h2 className={styles.leadTitle} data-ink="lines" lang={story.locale}>
-            <span className="ink-line">{story.title}</span>
+            {/* "331-0" satır sonunda kopmuyor (`tieScores`, 22 Aralık 2026). */}
+            <span className="ink-line">{tieScores(story.title)}</span>
           </h2>
           <p className={cn("numeral", styles.leadMeta)}>
             <span className={styles.metaStrong}>
@@ -259,6 +297,7 @@ export function LeadStory({
                 locale={locale}
               />
             )}
+            {highlights && <div className={styles.leadHighlights}>{highlights}</div>}
           </div>
         )}
       </section>
@@ -488,7 +527,8 @@ function ArchiveCard({
   const shown = cast.slice(0, total === 5 ? 5 : 4);
   const rest = total - shown.length;
   const lead = shown[0];
-  const tone = directionOf(lead?.sinceEvent ?? null);
+  const leadFigure = lead ? memberFigure(lead) : null;
+  const tone = directionOf(leadFigure?.pct ?? null);
   /* İMZA VARSA ŞERİT ONUN (24 Ekim). Şeridin görseli yazının kendi bloğu
      (gerekçe `lib/story-signature.ts`); logolar ve rakam kartın dibine,
      sembol satırının yerine iniyor — kadro kaybolmuyor, yalnız kartı
@@ -496,6 +536,18 @@ function ArchiveCard({
      ama seri yok) kart bugünkü düzende kalıyor. */
   const figure = signature ? (
     <StorySignature block={signature.block} series={signature.series} locale={story.locale} />
+  ) : null;
+  /* GENİŞ KARTTA YAZININ RAKAMLARI DA (22 Aralık 2026, sahibinin sözü: "yan
+     taraflar boşsa zenginleşsin"). Ayın satır boyu kartında sağ kolon
+     kartın boyunda (~260 piksel) ve üç satırlık çubuk ortada yüzüyordu
+     (ASML kartı: üstünde ve altında ~70'er piksel boş gömük zemin).
+     Kolonun altına yazının `::: sayilar` defteri iniyor. Yalnız geniş
+     kartta görünür (CSS, `.bandHighlights`): ızgara kartının şeridi sabit
+     96 piksel ve telefon kartı uzamasın. */
+  const highlights = signature?.highlights ? (
+    <div className={styles.bandHighlights}>
+      <StorySignature block={signature.highlights} locale={story.locale} scale="cover" />
+    </div>
   ) : null;
   /* RAKAMIN KÜNYESİ HER KARTTA İKİ SATIR (10 Kasım 2026). Son kapanışta
      künye üç satırdı (sembol · Son Kapanış / fiyat / tarih), getiride iki;
@@ -525,6 +577,11 @@ function ArchiveCard({
           {lead.sinceEvent !== null
             ? formatPercent(lead.sinceEvent, locale)
             : formatPrice(lead.lastClose?.price, locale, { currency: true })}
+          {/* Kapanış fiyatına düşen kartta günün değişimi de (22 Aralık 2026,
+              `memberFigure`). */}
+          {leadFigure && !leadFigure.since && (
+            <span className={cn(styles.readingDay, directionText(tone))}>{formatPercent(leadFigure.pct, locale)}</span>
+          )}
         </span>
       </span>
     ) : null;
@@ -596,14 +653,38 @@ function ArchiveCard({
               {lead.sinceEvent !== null
                 ? formatPercent(lead.sinceEvent, locale)
                 : formatPrice(lead.lastClose?.price, locale, { currency: true })}
+              {leadFigure && !leadFigure.since && (
+                <span className={cn(styles.footDay, directionText(tone))}>{formatPercent(leadFigure.pct, locale)}</span>
+              )}
             </span>
           </span>
         </span>
         {(footOthers.length > 0 || footRest > 0) && (
           <span className={styles.footLogos} data-others="">
-            {footOthers.map((member) => (
-              <LogoTile key={member.symbol} symbol={member.symbol} logoUrl={member.logoUrl} size="md" card />
-            ))}
+            {/* ÖTEKİ ŞİRKETLER DE SEMBOL + RAKAM (22 Aralık 2026, sahibinin
+                sözü: "MU yanındaki SanDisk'in de yüzdesi falan yazabilir").
+                Önce yalnız logoydu: SanDisk, QQQ, CRWV karosundan hangi
+                şirket olduğu ve olaydan beri ne yaptığı okunmuyordu. Aynı
+                ölçü (`memberFigure`: önce olaydan bugüne, yoksa kapanış
+                günü). Birincilden bir basamak küçük (logo 26, 13 punto);
+                sığmayan satır sarar (`.footCast` → `flex-wrap`), 390'da
+                öteki şirketler ikinci satıra iner. */}
+            {footOthers.map((member) => {
+              const figure = memberFigure(member);
+              return (
+                <span key={member.symbol} className={styles.footOther}>
+                  <LogoTile symbol={member.symbol} logoUrl={member.logoUrl} size="sm" card />
+                  <span className={styles.footOtherText}>
+                    <span className={cn("numeral", styles.footOtherSymbol)}>{member.symbol}</span>
+                    {figure && (
+                      <span className={cn("numeral", styles.footOtherValue, directionText(directionOf(figure.pct)))}>
+                        {formatPercent(figure.pct, locale)}
+                      </span>
+                    )}
+                  </span>
+                </span>
+              );
+            })}
             {/* "+N" ADLARIYLA (1 Aralık 2026): karonun ipucu kalan sembolleri
                 sayar (`story.symbols`, yeni sorgu yok). */}
             {footRest > 0 && (
@@ -634,7 +715,7 @@ function ArchiveCard({
             olmayan yazı orijinal diliyle sesletilsin. */}
         {/* Kart başlığı düz mürekkep (31 Ekim): degrade manşette ve sayfa başlığında. */}
         <h4 className={styles.cardTitle} data-ink="plain" lang={story.locale}>
-          <span className="ink-line">{story.title}</span>
+          <span className="ink-line">{tieScores(story.title)}</span>
         </h4>
         <p className={cn("numeral", styles.cardMeta)}>
           {lead && (
@@ -674,12 +755,14 @@ function ArchiveCard({
       {figure ? (
         <div className={styles.cardBand} data-signature="">
           {figure}
+          {highlights}
         </div>
       ) : (
         shown.length > 0 && (
           <div className={styles.cardBand}>
             {stack}
             {reading}
+            {highlights}
           </div>
         )
       )}

@@ -5,7 +5,7 @@ import { ButtonLink, LogoTile } from "@/components/ui/primitives";
 import { checkChartBlock } from "@/lib/daily-chart";
 import { boardTiles, ringSlices, splitRows, type TileDir } from "@/lib/daily-chart-board";
 import type { DailyChartLabels } from "@/lib/i18n/dictionaries/daily-chart";
-import { formatPercent } from "@/lib/utils";
+import { formatShiftChange, shiftChange, shiftScale } from "@/lib/story-figures";
 import { SECTOR_ICONS } from "./sector-icons";
 import styles from "./DailyChart.module.css";
 import { ChartColumns } from "./ChartColumns";
@@ -193,7 +193,9 @@ export function ChartThumb({
   } else {
     /* `oncesi` yön taşımıyor (iki hâlin büyüklüğü): iki çubuk da nötr ton;
        değişim satırın altında, hairline'la ayrılmış künye. */
-    const peak = Math.max(Math.abs(block.from.value ?? 0), Math.abs(block.to.value ?? 0), 0.01);
+    /* Yüzde değerler 0–100 ölçeğinde, fark puan (22 Aralık 2026, `lib/story-figures.ts`). */
+    const peak = shiftScale(block) ?? Math.max(Math.abs(block.from.value ?? 0), Math.abs(block.to.value ?? 0), 0.01);
+    const change = shiftChange(block);
     items = [block.from, block.to].map((side) => ({
       name: side.label,
       display: side.display,
@@ -203,13 +205,13 @@ export function ChartThumb({
       symbol: null,
       bare: true,
     }));
-    if (block.deltaPct !== null) {
-      const tone = block.deltaPct > 0 ? "up" : block.deltaPct < 0 ? "down" : undefined;
+    if (change) {
+      const tone = change.value > 0 ? "up" : change.value < 0 ? "down" : undefined;
       foot = (
         <div className={styles.thumbFoot}>
           <span>{labels.board.shiftChange}</span>
           <span className={styles.thumbValue} data-tone={tone}>
-            {formatPercent(block.deltaPct, locale, DELTA_DIGITS)}
+            {formatShiftChange(change, locale, DELTA_DIGITS)}
           </span>
         </div>
       );

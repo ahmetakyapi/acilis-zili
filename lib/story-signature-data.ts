@@ -1,5 +1,5 @@
 import { inArray, sql } from "drizzle-orm";
-import { parseBlocks } from "@/components/article/parse-blocks";
+import { parseBlocks, type Block } from "@/components/article/parse-blocks";
 import { db } from "./db";
 import { stories } from "./schema";
 import {
@@ -22,11 +22,24 @@ import {
  * Satır, listenin GÖSTERDİĞİ dildeki sürüm: çevirisi olmayan yazı kartta
  * orijinaliyle duruyor, imzası da orijinalinden. Sorgu düşerse boş harita
  * döner — kartlar bugünkü logo şeridine iner, sayfa çökmez.
+ *
+ * YAZININ RAKAMLARI DA (22 Aralık 2026, sahibinin sözü: "şu alttaki boşluğu
+ * da değerlendirelim", "yan taraflar boşsa zenginleşsin"). Sorgu her yazının
+ * ilk `::: sayilar` bloğunu zaten çekiyordu (imza adayı); imza başka bir
+ * türse o blok `stats` olarak da dönüyor ve manşetin veri sütunu ile ayın
+ * geniş kartı boş kalan yeri yazının kendi rakamlarıyla dolduruyor
+ * (`lib/story-figures.ts` → `storyHighlights`). Yeni sorgu, yeni kolon yok.
  */
+export type StorySignatureEntry = {
+  block: SignatureBlock;
+  /** Yazının ilk `::: sayilar` bloğu; yoksa null. */
+  stats: Extract<Block, { kind: "stats" }> | null;
+};
+
 export async function getStorySignatures(
   rows: readonly { slug: string; locale: string }[],
-): Promise<Map<string, SignatureBlock>> {
-  const out = new Map<string, SignatureBlock>();
+): Promise<Map<string, StorySignatureEntry>> {
+  const out = new Map<string, StorySignatureEntry>();
   if (rows.length === 0) return out;
   const wanted = new Set(rows.map((row) => `${row.slug}:${row.locale}`));
   try {
@@ -52,8 +65,10 @@ export async function getStorySignatures(
       const markdown = SIGNATURE_PRIORITY.map((kind) => row[kind])
         .filter((part): part is string => Boolean(part))
         .join("\n\n");
-      const block = markdown ? pickSignature(parseBlocks(markdown, row.locale)) : null;
-      if (block) out.set(key, block);
+      const parsed = markdown ? parseBlocks(markdown, row.locale) : [];
+      const block = pickSignature(parsed);
+      const stats = parsed.find((b): b is Extract<Block, { kind: "stats" }> => b.kind === "stats") ?? null;
+      if (block) out.set(key, { block, stats });
     }
   } catch (error) {
     const mesaj = error instanceof Error ? error.message : String(error);

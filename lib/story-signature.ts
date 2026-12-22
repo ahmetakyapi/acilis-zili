@@ -39,7 +39,12 @@ const SIGNATURE_WORD: Record<SignatureKind, string> = {
 export const SIGNATURE_MAX_ITEMS: Record<Exclude<SignatureKind, "shift" | "chart">, number> = {
   flow: 4,
   bars: 3,
-  stats: 2,
+  /* 2 → 3 (22 Aralık 2026, sahibinin sözü: "yan taraflar boşsa
+     zenginleşsin"): üçüncü rakam yalnız kutu ≥ 400 piksel genişken
+     görünür (StorySignature.module.css → `@container sigcard`); 1440'ta
+     ~470 piksellik "Sayılarla" kutusunda iki rakamın sağı boştu. Dar
+     kartta (390, 1180-1279) iki rakam kalır. */
+  stats: 3,
 };
 
 /**

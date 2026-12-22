@@ -320,8 +320,12 @@ export type Block =
       label: string;
       from: Magnitude;
       to: Magnitude;
-      /** İki değer aynı birimdeyse hesaplanan değişim; değilse null. */
+      /** İki değer aynı birimdeyse hesaplanan GÖRELİ değişim; değilse null.
+          Değerlerin kendisi yüzdeyse (%52 → %81) null: o fark `deltaPoints`. */
       deltaPct: number | null;
+      /** İki değer de yüzdeyse aradaki fark, PUAN olarak (%52 → %81: +29).
+          Gerekçe `parseBlocks` → `::: oncesi`. Öteki her durumda null. */
+      deltaPoints: number | null;
       /** Adım kipi (`::: oncesi adim …`) — gerekçe `STEP_FLAG`. */
       stepped?: true;
     }
@@ -612,17 +616,27 @@ export function parseBlocks(markdown: string, locale: string): Block[] {
             to.value !== null &&
             from.value !== 0 &&
             from.unit.toLocaleLowerCase("tr") === to.unit.toLocaleLowerCase("tr");
+          /* YÜZDENİN DEĞİŞİMİ PUANDIR (22 Aralık 2026, sahibinin sözü:
+             "yüzde değeri yazmıyor, anlaşılmıyor"). Manşette "%52 → %81"
+             hapı "+%55,77" diyordu: oranın oranı, okur %81 − %52'yi
+             arıyor. Değerler yüzdeyse fark puan olarak (`deltaPoints`,
+             +29) taşınıyor, göreli yüzde basılmıyor. */
+          const percent = from.unit === "%" && to.unit === "%";
           const flag = takeStepFlag(header);
           blocks.push({
             kind: "shift",
             label: flag.label,
             from,
             to,
-            deltaPct: comparable
+            deltaPct: comparable && !percent
               ? ((to.value as number) - (from.value as number)) /
                 Math.abs(from.value as number) *
                 100
               : null,
+            deltaPoints:
+              percent && from.value !== null && to.value !== null
+                ? (to.value as number) - (from.value as number)
+                : null,
             ...(flag.stepped ? { stepped: true as const } : {}),
           });
         }

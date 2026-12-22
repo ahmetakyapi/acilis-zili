@@ -2,6 +2,7 @@ import { ArrowDownRight, ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import { parseBlocks, type Block } from "@/components/article/ArticleBody";
 import { figureTone } from "@/components/stories/figure-tone";
 import { cn, tieFigures, titleCaseLabel } from "@/lib/utils";
+import { shiftTone } from "@/lib/story-figures";
 
 /* --------------------------------------------------------------------------
    Mercek kartının görseli — YAZININ KENDİ BLOĞU.
@@ -239,12 +240,8 @@ function Stats({ block, locale }: { block: Extract<Block, { kind: "stats" }>; lo
 
 /** Öncesi–sonrası — tek büyüklüğün iki hâli. */
 function Shift({ block }: { block: Extract<Block, { kind: "shift" }> }) {
-  const tone =
-    block.deltaPct === null || block.deltaPct === 0
-      ? "flat"
-      : block.deltaPct > 0
-        ? "up"
-        : "down";
+  /* Yön `shiftTone` (22 Aralık 2026): yüzde değerlerde fark puan. */
+  const tone = shiftTone(block);
   return (
     <div className="flex items-center gap-3">
       <Side value={block.from.display} label={block.from.label} />

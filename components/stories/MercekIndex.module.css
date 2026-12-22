@@ -195,6 +195,14 @@
   background:var(--surface-sunken);
 }
 .leadFigure { min-width:0; }
+/* ÖNE ÇIKAN RAKAMLAR SÜTUNUN DİBİNDE (22 Aralık 2026; gerekçe
+   MercekIndex.tsx → LeadStory). Kutu sütunun kalanını kaplar (`flex:1`),
+   defter dibine yaslanır: kadro kısaysa ara boşluk kadronun altında,
+   ayraç çizgisi defterin hemen üstünde kalır; sütunun dibi metin
+   sütununun dibiyle aynı hatta. Önceki boşluk (Vistra, 1440): XE satırının
+   altında ~125 piksel boş gömük zemin. */
+.leadHighlights { display:flex; min-width:0; flex:1 0 auto; flex-direction:column; justify-content:flex-end; margin-top:16px; }
+.leadAside > .leadHighlights:not(:first-child) > * { padding-top:18px; border-top:1px solid var(--line); }
 .leadAside[data-cast] > .leadFigure { margin-bottom:16px; padding-bottom:18px; border-bottom:1px solid var(--line); }
 /* Kadrosuz yazıda çizim sütunun tek içeriği: dikeyde ortada. */
 .leadAside:not([data-cast]) { justify-content:center; }
@@ -364,6 +372,28 @@
 .footSymbol { overflow:hidden; font-size:14px; line-height:16px; font-weight:700; color:var(--text-strong); text-overflow:ellipsis; white-space:nowrap; }
 .footClose { font-weight:400; color:var(--text-muted); }
 .footValue { font-size:15px; line-height:18px; font-weight:600; letter-spacing:-.02em; white-space:nowrap; }
+/* Kapanış fiyatına düşen kartta günün değişimi, fiyatın yanında (22 Aralık
+   2026; gerekçe MercekIndex.tsx → `memberFigure`). Bir basamak küçük. */
+.footDay { margin-left:6px; font-size:13px; }
+.readingDay { margin-left:8px; font-size:15px; }
+
+/* ÖTEKİ ŞİRKETLER: logo 26 + sembol 13/600 + rakam 13/600, iki satır
+   logonun boyunda (15 + 15 = 30; gerekçe MercekIndex.tsx → ArchiveCard).
+   Satır SARAR, kırpmaz: 1440'ta üç kolonlu kartın dibinde birincil (~110)
+   + iki öteki (~2 × 84) + "Oku" (~50) 505 piksellik dibe sığıyor; 390'da
+   (dip ~326) ve 1180-1279'da (dip ~340) öteki şirketler ikinci satıra
+   iner. Ayraç çizgisi dar dipte kalkar (ikinci satırın başında asılı
+   bir çizgi gibi duruyordu). */
+.footCast { flex-wrap:wrap; row-gap:10px; }
+.footLogos[data-others] { flex-wrap:wrap; gap:8px 14px; }
+.footOther { display:inline-flex; min-width:0; align-items:center; gap:7px; }
+.footOtherText { display:flex; min-width:0; flex-direction:column; }
+.footOtherSymbol { font-size:13px; line-height:15px; font-weight:600; color:var(--text-strong); white-space:nowrap; }
+.footOtherValue { font-size:13px; line-height:15px; font-weight:600; letter-spacing:-.01em; white-space:nowrap; }
+.cardFoot { container:cardfoot / inline-size; }
+@container cardfoot (max-width:439px) {
+  .footLogos[data-others] { padding-left:0; border-left:0; }
+}
 
 /* Şeridi olmayan kartta (şirketsiz yazı) eylem yine üçüncü izde. */
 .card > .cardBody { grid-row:1; }
@@ -457,6 +487,9 @@
    kutu içeriği kadardı ve ortalanıyordu: iki karolu "Sayılarla" kutusu
    canlı 1440'ta 270'lik kartta 120 piksel, üstünde ve altında ~75'er
    piksel boş kart yüzeyi; kutu kartın içinde yüzüyordu. */
+/* Geniş kartın "Sayılarla" defteri (22 Aralık 2026; gerekçe MercekIndex.tsx
+   → ArchiveCard): ızgara kartında ve telefonda basılmaz. */
+.bandHighlights { display:none; }
 @media (min-width:640px) and (max-width:1179px) {
   .grid > .card:is([data-feature], :nth-child(2n):last-child) { grid-column:1/-1; }
   .grid > .card:is([data-feature], :nth-child(2n):last-child):has(> .cardBand) { display:grid; grid-row:auto; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; }
@@ -466,6 +499,7 @@
   .grid > .card:is([data-feature], :nth-child(2n):last-child):has(> .cardBand) > .cardBand[data-signature] { display:flex; justify-content:center; align-items:stretch; --sig-h:auto; --sig-gap:14px; --sig-gap-bars:12px; --sig-row-gap:10px; --sig-lane-gap:4px; --sig-name:13px; --sig-caption:13px; --sig-value:24px; --sig-line-h:72px; --sig-shift-from:15px; --sig-shift-to:22px; --sig-shift-gap:12px; }
   .grid > .card:is([data-feature], :nth-child(2n):last-child):has(> .cardBand) > .cardBand .reading { align-items:flex-start; text-align:left; }
   .grid > .card:is([data-feature], :nth-child(2n):last-child):has(> .cardBand) > .cardBand .readingValue { font-size:28px; }
+  .grid > .card:is([data-feature], :nth-child(2n):last-child):has(> .cardBand) .bandHighlights { display:block; align-self:stretch; width:100%; margin-top:4px; padding-top:16px; border-top:1px solid var(--line); }
   .grid > .card:is([data-feature], :nth-child(2n):last-child) .cardTitle { font-size:24px; }
 }
 @media (min-width:1180px) {
@@ -477,6 +511,7 @@
   .grid > .card:is([data-feature], :nth-child(3n+2):last-child):has(> .cardBand) > .cardBand[data-signature] { display:flex; justify-content:center; align-items:stretch; --sig-h:auto; --sig-gap:14px; --sig-gap-bars:12px; --sig-row-gap:10px; --sig-lane-gap:4px; --sig-name:13px; --sig-caption:13px; --sig-value:24px; --sig-line-h:72px; --sig-shift-from:15px; --sig-shift-to:22px; --sig-shift-gap:12px; }
   .grid > .card:is([data-feature], :nth-child(3n+2):last-child):has(> .cardBand) > .cardBand .reading { align-items:flex-start; text-align:left; }
   .grid > .card:is([data-feature], :nth-child(3n+2):last-child):has(> .cardBand) > .cardBand .readingValue { font-size:28px; }
+  .grid > .card:is([data-feature], :nth-child(3n+2):last-child):has(> .cardBand) .bandHighlights { display:block; align-self:stretch; width:100%; margin-top:4px; padding-top:16px; border-top:1px solid var(--line); }
   .grid > .card:is([data-feature], :nth-child(3n+2):last-child) .cardTitle { font-size:24px; max-width:30ch; }
   .grid > .card:is([data-feature], :nth-child(3n+2):last-child) .cardDek { max-width:68ch; }
 }
