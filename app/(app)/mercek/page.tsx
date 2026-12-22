@@ -35,7 +35,7 @@ import {
 } from "@/lib/data";
 import { getDisplayBarsMulti } from "@/lib/providers";
 import { getStorySignatures } from "@/lib/story-signature-data";
-import { storyHighlights } from "@/lib/story-figures";
+import { signatureFigures, storyHighlights } from "@/lib/story-figures";
 import { chartSignatureSeries } from "@/lib/story-signature";
 import { getI18n, type Dictionary, type Locale } from "@/lib/i18n";
 
@@ -427,14 +427,25 @@ async function StoryBoard({
       ),
     }));
 
+  const leadCast = lead ? castOf(lead, 4) : [];
+
   /** Yazının imza bloğu ve (grafik imzasıysa) kapanış serisi. */
-  const signatureOf = (story: StoryIndexRow) => {
+  const signatureOf = (story: StoryIndexRow, cast: CastMember[] = []) => {
     const entry = signatures.get(`${story.slug}:${story.locale}`);
     if (!entry) return null;
     const { block } = entry;
     /* Öne çıkan rakamlar: yazının kendi `::: sayilar` bloğu, imza o değilse
-       (22 Aralık 2026; gerekçe `getStorySignatures`). */
-    const highlights = storyHighlights(block.kind, entry.stats);
+       (22 Aralık 2026; gerekçe `getStorySignatures`). Kartta zaten yazılı
+       olanlar (imzanın değerleri, kadronun yüzdeleri) defterde yinelenmez
+       (aynı gün; gerekçe `storyHighlights`). */
+    const highlights = storyHighlights(block.kind, entry.stats, 4, {
+      values: signatureFigures(block),
+      moves: cast.map((member) => ({
+        symbol: member.symbol,
+        name: member.name,
+        pcts: [member.sinceEvent, member.lastClose?.dayPct],
+      })),
+    });
     return block.kind === "chart"
       ? { block, highlights, series: chartSignatureSeries(barsBySymbol[block.symbol], block.range) }
       : { block, highlights };
@@ -445,8 +456,8 @@ async function StoryBoard({
       {lead && (
         <LeadStory
           story={lead}
-          cast={castOf(lead, 4)}
-          signature={signatureOf(lead)}
+          cast={leadCast}
+          signature={signatureOf(lead, leadCast)}
           locale={locale}
           t={t}
         />
@@ -487,7 +498,7 @@ async function StoryBoard({
             <ArchiveMonths
               rows={rows.slice(1)}
               castOf={(story) => castOf(story, 5)}
-              signatureOf={signatureOf}
+              signatureOf={(story) => signatureOf(story, castOf(story, 5))}
               foldAfter={PHONE_FOLD_AFTER}
               locale={locale}
               t={t}

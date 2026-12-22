@@ -208,15 +208,36 @@
 .membersBox { container:members / inline-size; display:flex; flex:1 0 auto; flex-direction:column; gap:10px; width:100%; min-width:0; }
 .membersBox:not([data-open]) [data-extra] { display:none; }
 .hero .membersBox { margin-top:16px; }
+/* AZ ÜYELİ KAHRAMAN (22 Aralık 2026, üçüncü tur; sahibinin sözü:
+   "Temalarda da sag sol dengesi cok olmus"). İki kahraman aynı
+   boyda (ızgara hücresi gerilir); 5 üyeli tema (2 satır) 9 üyeli + düğmeli
+   temanın (3 satır + düğme) yanında alt yarısı boş kalıyordu. Şimdi
+   ızgara kutunun kalan boyunu doldurur (`flex:1`), satırlar
+   `minmax(52px, auto)` + `align-content:stretch` ile eşit gerilir; karolar
+   bir kartta hep aynı boyda. Üst sınır satır başına 104 piksel
+   (`max-height`, satır sayısı `--r3…--r5` TSX'ten): 1–2 üyeli temada karo
+   kule olmasın, kalan boşluk ızgaranın altında. Açık ("Devamını Gör")
+   kahramanda satırlar yine 52 sabit (sınır satır sayısını bilmiyor).
+   Telefonda kahramanlar alt alta, gerilecek boy yok: değişen bir şey yok.
+   Karo 84 pikseli geçince (`chip` boy kapsayıcısı) logo ve yazı büyür. */
 .chips {
   --cols:var(--c3, 3);
-  display:grid; grid-template-columns:repeat(var(--cols), minmax(0, 1fr)); grid-auto-rows:52px;
-  align-content:start; gap:6px;
+  --rows:var(--r3, 3);
+  --row-min:52px;
+  display:grid; flex:1 1 auto; grid-template-columns:repeat(var(--cols), minmax(0, 1fr)); grid-auto-rows:minmax(var(--row-min), auto);
+  align-content:stretch; gap:6px; max-height:calc(var(--rows) * 104px + (var(--rows) - 1) * 6px);
 }
-@container members (482px <= width < 604px) { .chips { --cols:var(--c4, 4); } }
-@container members (width >= 604px) { .chips { --cols:var(--c5, 5); } }
+.membersBox[data-open] .chips { flex:none; grid-auto-rows:var(--row-min); align-content:start; max-height:none; }
+.chips > .chip { container:chip / size; }
+@container chip (min-height:84px) {
+  .chipLogo.chipLogo { width:36px; height:36px; border-radius:9px; }
+  .chipSymbol { font-size:15px; }
+  .chipPct { font-size:17px; }
+}
+@container members (482px <= width < 604px) { .chips { --cols:var(--c4, 4); --rows:var(--r4, 2); } }
+@container members (width >= 604px) { .chips { --cols:var(--c5, 5); --rows:var(--r5, 2); } }
 @container members (width < 360px) {
-  .chips { grid-auto-rows:72px; gap:5px; }
+  .chips { --row-min:72px; gap:5px; }
   .chips > .chip { flex-direction:column; justify-content:center; gap:3px; padding:6px 4px; text-align:center; }
   .chips .chipLogo.chipLogo { width:26px; height:26px; }
   .chips .chipText { align-items:center; gap:1px; max-width:100%; }

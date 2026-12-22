@@ -5,9 +5,11 @@ import {
   formatPoints,
   formatShiftChange,
   normalizeFigure,
+  parsePercentFigure,
   shiftChange,
   shiftScale,
   shiftTone,
+  signatureFigures,
   storyHighlights,
   tieScores,
 } from "../lib/story-figures";
@@ -98,4 +100,62 @@ test("storyHighlights: yazının kendi rakamları, imza zaten o ise yok", () => 
   assert.equal(picked?.items.length, 2);
   assert.equal(picked?.items[0].value, "1.872 MW");
   assert.equal(storyHighlights("bars", { ...stats, items: [...stats.items, ...stats.items, ...stats.items] })?.items.length, 4);
+});
+
+/* Kartta yazılı rakam defterde ikinci kez yok (22 Aralık 2026, Vistra manşeti). */
+const vistraStats = () =>
+  parseBlocks(
+    "::: sayilar Sayılarla\n%81 | Sözleşmeli Üretim Payı\n%6,45 | VST Günlük Yükseliş\n1.872 MW | Bağlanan Üretim\n20 Yıl | Sözleşme Süresi\n2,1 Mr $ | Yıllık Gelir\n:::",
+    "tr",
+  )[0] as Extract<Block, { kind: "stats" }>;
+
+test("parsePercentFigure: yüzde imlaları, yüzde olmayan null", () => {
+  assert.deepEqual(parsePercentFigure("%6,45"), { value: 6.45, signed: false, decimals: 2 });
+  assert.deepEqual(parsePercentFigure("+%81"), { value: 81, signed: true, decimals: 0 });
+  assert.deepEqual(parsePercentFigure("\u2212\u202f6.4%"), { value: -6.4, signed: true, decimals: 1 });
+  assert.equal(parsePercentFigure("1.872 MW"), null);
+  assert.equal(parsePercentFigure("12-16 Kasım"), null);
+});
+
+test("signatureFigures: öncesi-sonrasının iki ucu, çubuk değerleri; akış boş", () => {
+  const block = shift("%52 | Önce\n%81 | Sonra");
+  assert.deepEqual(signatureFigures(block), ["%52", "%81"]);
+  assert.deepEqual(signatureFigures(null), []);
+  const flow = parseBlocks("::: akis Yol\nA | not\nB | not\n:::", "tr")[0];
+  assert.deepEqual(signatureFigures(flow), []);
+});
+
+test("storyHighlights: imzanın değeri ve kadronun yüzdesi yinelenmez, yerine sıradakiler", () => {
+  const stats = vistraStats();
+  const picked = storyHighlights("shift", stats, 4, {
+    values: signatureFigures(shift("%52 | Önce\n%81 | Sonra")),
+    moves: [{ symbol: "VST", name: "Vistra Corp.", pcts: [null, 6.45] }],
+  });
+  assert.deepEqual(
+    picked?.items.map((item) => item.value),
+    ["1.872 MW", "20 Yıl", "2,1 Mr $"],
+  );
+  /* `shown` yoksa eski davranış: ilk dört. */
+  assert.equal(storyHighlights("shift", stats)?.items[0].value, "%81");
+});
+
+test("storyHighlights: şirket hareketi eşleşmesi temkinli", () => {
+  const stats = parseBlocks(
+    "::: sayilar S\n%6,4 | Vistra'nın Olaydan Beri Getirisi\n%6,4 | Sektör Ortalaması\n%12 | Marj\n:::",
+    "tr",
+  )[0] as Extract<Block, { kind: "stats" }>;
+  const values = (moves: Parameters<typeof storyHighlights>[3]) =>
+    storyHighlights("shift", stats, 4, moves)?.items.map((item) => item.note);
+  /* Adı geçen satır 0,05 puan içinde düşer; adı geçmeyen tek ondalıklı aynı
+     yüzde kalır (tesadüf olabilir). */
+  assert.deepEqual(values({ moves: [{ symbol: "VST", name: "Vistra Corp.", pcts: [6.43] }] }), [
+    "Sektör Ortalaması",
+    "Marj",
+  ]);
+  /* 0,05'ten uzak: kalır. */
+  assert.equal(values({ moves: [{ symbol: "VST", name: "Vistra Corp.", pcts: [6.6] }] })?.length, 3);
+  /* İşaretli rakam yönü de tutmalı. */
+  const signed = parseBlocks("::: sayilar S\n−%6,45 | VST\n:::", "tr")[0] as Extract<Block, { kind: "stats" }>;
+  assert.equal(storyHighlights("shift", signed, 4, { moves: [{ symbol: "VST", pcts: [6.45] }] })?.items.length, 1);
+  assert.equal(storyHighlights("shift", signed, 4, { moves: [{ symbol: "VST", pcts: [-6.45] }] }), null);
 });
