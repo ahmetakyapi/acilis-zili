@@ -188,6 +188,8 @@ const en: typeof tr = {
 
   dayFlow: {
     previewDay: "Next Trading Day",
+    todayCard: "Today",
+    previewTomorrow: "Tomorrow",
     /* Sonuç bildiriminin (8-K / 2.02) künyesi: "SEC Bildirimi · 23:02 TR". */
     secFiling: "SEC Filing",
     marketDay: "Market Day",
@@ -218,7 +220,7 @@ const en: typeof tr = {
     emptyTitle: "No Releases Scheduled Today",
     emptyHint: "New economic releases and earnings records will appear here automatically.",
     emptyMajorTitle: "No Major Releases",
-    emptyMajorHint: "{count} companies report earnings today; the flow shows only large and watched companies.",
+    emptyMajorHint: "Earnings today: {count} companies, none of them large caps.",
     emptyMajorLink: "Earnings Calendar",
     dayNav: "Choose day",
     prevDay: "Previous trading day",
@@ -229,10 +231,10 @@ const en: typeof tr = {
     emptyDayHint: "Use the arrows to move to earlier or later days.",
     previewLead: "Next trading day is {day}: {n} events on the flow.",
     previewLeadOne: "Next trading day is {day}: 1 event on the flow.",
-    previewHidden: "{count} more earnings below the threshold.",
+    previewHidden: "Also reporting: {count} smaller companies.",
     previewMore: "+{n} More Events",
     previewOpen: "See the Full Day",
-    emptyMajorDayHint: "{count} companies report this day; the flow only shows large and followed companies.",
+    emptyMajorDayHint: "Earnings this day: {count} companies, none of them large caps.",
     selectEvent: "Show event details",
     events: "Today's Events",
     eventsCount: "{n} Events",
