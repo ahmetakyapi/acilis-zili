@@ -436,8 +436,16 @@ function Members({ tiles, tally, live, pct, t, hero }: {
   const ghost = tiles.length === 0;
   const visible = ghost ? (hero ? MEMBER_PREVIEW : GHOST_TILES) : Math.min(tiles.length, MEMBER_PREVIEW);
   const hidden = Math.max(0, tiles.length - MEMBER_PREVIEW);
+  /* Kahramanda her sütun kademesinin satır sayısı da (`--r3…--r5`): az
+     üyeli kahramanın satırları yandaki kahramanın boyuna gerilirken
+     üst sınırı bu sayıyla hesaplanıyor (ThemeBoard.module.css → "AZ ÜYELİ
+     KAHRAMAN"). */
   const vars = Object.fromEntries(
-    (hero ? HERO_COLUMNS : CARD_COLUMNS).map((m) => [`--${hero ? "c" : "m"}${m}`, balancedColumns(visible, m)]),
+    (hero ? HERO_COLUMNS : CARD_COLUMNS).flatMap((m) => {
+      const cols = balancedColumns(visible, m);
+      const entry: [string, number] = [`--${hero ? "c" : "m"}${m}`, cols];
+      return hero ? [entry, [`--r${m}`, Math.ceil(visible / cols)] as [string, number]] : [entry];
+    }),
   ) as CSSProperties;
   return (
     <MemberExpand

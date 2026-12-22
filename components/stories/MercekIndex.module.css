@@ -489,6 +489,15 @@
    piksel boş kart yüzeyi; kutu kartın içinde yüzüyordu. */
 /* Geniş kartın "Sayılarla" defteri (22 Aralık 2026; gerekçe MercekIndex.tsx
    → ArchiveCard): ızgara kartında ve telefonda basılmaz. */
+/* GENİŞ KARTIN ÖZETİ TAM (22 Aralık 2026, sahibinin sözü: "Burayi da daha
+   iyi ele alalim yan taraf bos biraz daha rahat olsun"). Sağ kolon çizim +
+   "Sayılarla" ile uzayınca solda özetin 3 satırlık kırpmasıyla dipteki
+   şirket satırı arasında büyük boşluk kalıyordu (ASML kartı, 1440). Yatay
+   kartta özet 16 punto ve 6 satıra kadar: dek en çok 400 karakter
+   (`lib/content-write.ts`, iki cümle), 68ch ölçüde ~6 satır, yani özet
+   neredeyse hep TAM okunur ve boşluğu yazının kendi metni doldurur; yeni
+   ya da uydurma içerik yok. Özet kısaysa kart sağ kolonun boyunda kalır
+   (boşluk küçülür, sıfırlanmaz). Izgara kartı ve telefon 3 satırda. */
 .bandHighlights { display:none; }
 @media (min-width:640px) and (max-width:1179px) {
   .grid > .card:is([data-feature], :nth-child(2n):last-child) { grid-column:1/-1; }
@@ -501,6 +510,7 @@
   .grid > .card:is([data-feature], :nth-child(2n):last-child):has(> .cardBand) > .cardBand .readingValue { font-size:28px; }
   .grid > .card:is([data-feature], :nth-child(2n):last-child):has(> .cardBand) .bandHighlights { display:block; align-self:stretch; width:100%; margin-top:4px; padding-top:16px; border-top:1px solid var(--line); }
   .grid > .card:is([data-feature], :nth-child(2n):last-child) .cardTitle { font-size:24px; }
+  .grid > .card:is([data-feature], :nth-child(2n):last-child):has(> .cardBand) .cardDek { font-size:16px; -webkit-line-clamp:6; }
 }
 @media (min-width:1180px) {
   .grid > .card:is([data-feature], :nth-child(3n+2):last-child) { grid-column:1/-1; }
@@ -514,6 +524,7 @@
   .grid > .card:is([data-feature], :nth-child(3n+2):last-child):has(> .cardBand) .bandHighlights { display:block; align-self:stretch; width:100%; margin-top:4px; padding-top:16px; border-top:1px solid var(--line); }
   .grid > .card:is([data-feature], :nth-child(3n+2):last-child) .cardTitle { font-size:24px; max-width:30ch; }
   .grid > .card:is([data-feature], :nth-child(3n+2):last-child) .cardDek { max-width:68ch; }
+  .grid > .card:is([data-feature], :nth-child(3n+2):last-child):has(> .cardBand) .cardDek { font-size:16px; -webkit-line-clamp:6; }
 }
 
 /* ÖLÇÜM — 10 Kasım 2026 yeniden tasarımı (gerçek sayfa + sahte sağlayıcı,
