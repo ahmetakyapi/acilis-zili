@@ -7,6 +7,7 @@ import { encode } from "next-auth/jwt";
 let phase = "configuration";
 // Yalnız bizim ürettiğimiz durum kodu ve rotanın sabit hata kodları; sağlayıcı metni değil.
 let detail = "";
+let sql = null;
 const VERDICTS = new Set(["buy", "hold", "sell", "insufficient"]);
 const isScore = (value) => Number.isInteger(value) && value >= 0 && value <= 100;
 try {
@@ -18,11 +19,13 @@ try {
   const site = new URL(process.env.NEXT_PUBLIC_SITE_URL);
   const base = "http://127.0.0.1:3000";
   const headers = { host: site.host, "x-forwarded-host": site.host, "x-forwarded-proto": site.protocol.slice(0, -1) };
-  phase = "owner lookup";
+  phase = "database connection";
   // Neon ya da yerel Postgres — adrese göre (deploy/db-query.mjs, 4 Aralık 2026).
-  const sql = await connectSql(process.env.DATABASE_URL);
+  // Bağlantı sonda kapanır (finally): kullanım kaydı ücretli raporun ARDINDAN okunuyor (22 Aralık).
+  sql = await connectSql(process.env.DATABASE_URL);
+  phase = "owner lookup";
   const [owner] = await sql`select id, username, role from users where username=${"ahmetakyapi"} and role=${"admin"}`;
-  await sql.end();
+  if (!owner) detail = "no admin account with the expected username";
   assert(owner);
   // Auth.js cookie prefix depends on the proxy URL configuration; both use their own salt.
   const cookies = await Promise.all(["authjs.session-token", "__Secure-authjs.session-token"].map(async name => {
@@ -89,4 +92,6 @@ try {
   // Upstream exceptions can include request metadata; log only our static phase.
   console.error(`Analysis verification failed during: ${phase}${detail ? ` (${detail})` : ""}. Credentials were not logged.`);
   process.exitCode = 1;
+} finally {
+  await sql?.end().catch(() => {});
 }
