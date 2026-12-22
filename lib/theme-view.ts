@@ -263,3 +263,49 @@ export function balancedColumns(count: number, max: number): number {
   }
   return best;
 }
+
+/**
+ * KARTIN İLK GÖRÜNEN ÜYE SAYISI (22 Aralık 2026, sahibinin sözü: "Temalarda
+ * sag sol dengesi cok olmus 9 taneden sonra devamini gor falan ciksin").
+ * Kahramanlar bütün üyelerini basınca 9 üyeli tema ile 21 üyeli tema yan
+ * yana iki ayrı boyda kalıyordu. Kahraman ve küçük kart ilk 9 üyeyi
+ * gösterir, kalanı "Devamını Gör" ile açılır.
+ */
+export const MEMBER_PREVIEW = 9;
+
+/**
+ * ÜYE SAYIMI (22 Aralık 2026, sahibinin sözü: "12 1 falan da okunakli
+ * olmamis daha iyi yapalim buralari da").
+ *
+ * NEDEN AYRI HESAP: kartta "↑ 12 ↓ 1" yazarken üye sayısı 20'ydi; sayım
+ * yalnız medyana giren üyelerin yüzdelerinden (`lib/theme-board.ts`, `up` /
+ * `down` = `values` içinde > 0 / < 0) kuruluyordu. Medyana girmeyen üye
+ * (fiyatı yok ya da yüzdesi başka seansı anlatıyor: `sameSessionMoves`,
+ * lib/theme-stats.ts) ve yüzdesi tam sıfır olan üye hiçbir yerde
+ * sayılmıyordu; okur aradaki farkı açıklayamıyordu. Şimdi her üye tam bir
+ * kovaya düşer: up + down + flat + missing = total. `measured` medyanın
+ * kaç şirket üzerinden hesaplandığı (up + down + flat).
+ */
+export type MemberTally = { up: number; down: number; flat: number; missing: number; measured: number; total: number };
+
+export function memberTally(
+  members: readonly { symbol: string }[],
+  points: readonly { symbol: string; change: number }[],
+): MemberTally {
+  const change = new Map<string, number>();
+  for (const point of points) if (Number.isFinite(point.change)) change.set(point.symbol, point.change);
+  const tally: MemberTally = { up: 0, down: 0, flat: 0, missing: 0, measured: 0, total: 0 };
+  const seen = new Set<string>();
+  for (const member of members) {
+    if (seen.has(member.symbol)) continue;
+    seen.add(member.symbol);
+    tally.total += 1;
+    const value = change.get(member.symbol);
+    if (value === undefined) tally.missing += 1;
+    else if (value > 0) tally.up += 1;
+    else if (value < 0) tally.down += 1;
+    else tally.flat += 1;
+  }
+  tally.measured = tally.up + tally.down + tally.flat;
+  return tally;
+}

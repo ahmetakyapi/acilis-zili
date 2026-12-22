@@ -2173,6 +2173,15 @@ const en: typeof tr = {
     peekError: "The definition couldn't load right now; you can read it on the term page.",
   },
   themes: {
+    /* Board tally, median tag and "Show More" (22 December 2026). */
+    tallyUp: "Advancing",
+    tallyDown: "Declining",
+    tallyFlat: "Unchanged",
+    tallyMissing: "No Data",
+    medianOf: "Median of {count} Companies",
+    showMore: "Show More",
+    showLess: "Show Less",
+    moreCount: "{count} More",
     eyebrow: "Thematic Lists",
     title: "Themes",
     subtitle:
