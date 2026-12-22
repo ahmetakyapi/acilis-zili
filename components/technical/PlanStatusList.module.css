@@ -52,6 +52,10 @@
   display:inline-grid; place-items:center; min-width:24px; height:22px; padding:0 7px; border-radius:999px;
   font-size:var(--text-small); font-weight:600; line-height:1; color:var(--text-strong); background:var(--surface-sunken);
   box-shadow:inset 0 0 0 1px var(--line-soft);
+  /* h3'ün degrade yazısı (globals: `main h3` → text-fill transparent) bu
+     hapın zemini yüzünden sayıyı görünmez kılıyordu (22 Aralık 2026,
+     canlıda boş daire). Sayı kendi mürekkebiyle yazılır. */
+  background-clip:padding-box; -webkit-background-clip:padding-box; -webkit-text-fill-color:currentColor;
 }
 .groupHint { margin:0; min-width:0; font-size:var(--text-small); line-height:1.4; color:var(--text-muted); }
 
