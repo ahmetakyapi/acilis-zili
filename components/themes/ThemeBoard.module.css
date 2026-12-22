@@ -244,11 +244,9 @@
   display:none; flex:none; align-items:center; justify-content:center; width:58px; height:100%; border-radius:10px;
   background:var(--surface-sunken); box-shadow:inset 0 0 0 1px var(--line); color:var(--text-strong); font-size:14px; font-weight:600; letter-spacing:-.02em;
 }
-.logo.logo { flex:none; width:38px; height:38px; border-radius:9px; }
-.more {
-  display:none; flex:none; align-items:center; justify-content:center; width:38px; height:38px; border-radius:9px;
-  background:var(--surface-sunken); color:var(--text-strong); font-size:13px; font-weight:600; letter-spacing:-.03em;
-}
+/* Eski 38 × 38 logo karosu kuralı (22 Aralık 2026) SİLİNDİ: yukarıdaki 58'lik
+   dikey karonun ardından gelip onu eziyordu; karolar daralıp yüzdeler
+   birbirine biniyor, logolar üstten kesiliyordu (canlıda 1440'ta görüldü). */
 
 /* ---- KARO KADEMELERİ (1 Aralık 2026; 22 Aralık 2026 yüzdeli karoya göre
    yeniden üretildi) ----
@@ -291,6 +289,7 @@
   .logos { height:72px; }
   .logoRow { gap:5px; }
   .logo.logo, .more { width:54px; }
+  .logo .chipPct { font-size:12px; letter-spacing:-.02em; }
   @container logos (width < 113px) { .logo:nth-child(n+2), .logo:nth-child(1):not(.logoLast) { display:none; } .more[data-t="1"] { display:inline-flex; } .logoRow:has(> .more[data-t="1"]) { justify-content:space-between; } }
   @container logos (113px <= width < 172px) { .logo:nth-child(n+3), .logo:nth-child(2):not(.logoLast) { display:none; } .more[data-t="2"] { display:inline-flex; } .logoRow:has(> .more[data-t="2"]) { justify-content:space-between; } }
   @container logos (172px <= width < 231px) { .logo:nth-child(n+4), .logo:nth-child(3):not(.logoLast) { display:none; } .more[data-t="3"] { display:inline-flex; } .logoRow:has(> .more[data-t="3"]) { justify-content:space-between; } }
