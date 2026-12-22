@@ -446,9 +446,10 @@ async function StoryBoard({
         pcts: [member.sinceEvent, member.lastClose?.dayPct],
       })),
     });
+    const excerpt = entry.excerpt;
     return block.kind === "chart"
-      ? { block, highlights, series: chartSignatureSeries(barsBySymbol[block.symbol], block.range) }
-      : { block, highlights };
+      ? { block, highlights, excerpt, series: chartSignatureSeries(barsBySymbol[block.symbol], block.range) }
+      : { block, highlights, excerpt };
   };
 
   return (

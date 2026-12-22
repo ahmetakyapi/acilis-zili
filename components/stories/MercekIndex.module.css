@@ -499,6 +499,20 @@
    ya da uydurma içerik yok. Özet kısaysa kart sağ kolonun boyunda kalır
    (boşluk küçülür, sıfırlanmaz). Izgara kartı ve telefon 3 satırda. */
 .bandHighlights { display:none; }
+/* ÖZETİN DEVAMI — kalan yer kadar (22 Aralık 2026; gerekçe `storyExcerpt`).
+   Kutu gövdenin kalan boyunu alıyor (flex:1); metin içinde mutlak konumlu,
+   yani kartın boyuna katılmıyor: sağ kolon ne kadar uzunsa o kadar metin
+   görünür, fazlası solarak kesilir. İki satırdan az yer kalırsa hiç
+   görünmez (yarım satır yerine boşluk). */
+.cardMore { display:none; }
+.cardMore { position:relative; flex:1 1 auto; min-height:0; margin-top:12px; container:more / size; }
+.cardMoreText {
+  position:absolute; inset:0; overflow:hidden;
+  font-size:15px; line-height:1.62; color:var(--text-muted);
+  -webkit-mask-image:linear-gradient(to bottom, #000 calc(100% - 3.2em), transparent);
+  mask-image:linear-gradient(to bottom, #000 calc(100% - 3.2em), transparent);
+}
+@container more (max-height: 52px) { .cardMoreText { display:none; } }
 @media (min-width:640px) and (max-width:1179px) {
   .grid > .card:is([data-feature], :nth-child(2n):last-child) { grid-column:1/-1; }
   .grid > .card:is([data-feature], :nth-child(2n):last-child):has(> .cardBand) { display:grid; grid-row:auto; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; }
@@ -511,6 +525,7 @@
   .grid > .card:is([data-feature], :nth-child(2n):last-child):has(> .cardBand) .bandHighlights { display:block; align-self:stretch; width:100%; margin-top:4px; padding-top:16px; border-top:1px solid var(--line); }
   .grid > .card:is([data-feature], :nth-child(2n):last-child) .cardTitle { font-size:24px; }
   .grid > .card:is([data-feature], :nth-child(2n):last-child):has(> .cardBand) .cardDek { font-size:16px; -webkit-line-clamp:6; }
+  .grid > .card:is([data-feature], :nth-child(2n):last-child):has(> .cardBand) .cardMore { display:block; }
 }
 @media (min-width:1180px) {
   .grid > .card:is([data-feature], :nth-child(3n+2):last-child) { grid-column:1/-1; }
@@ -525,6 +540,7 @@
   .grid > .card:is([data-feature], :nth-child(3n+2):last-child) .cardTitle { font-size:24px; max-width:30ch; }
   .grid > .card:is([data-feature], :nth-child(3n+2):last-child) .cardDek { max-width:68ch; }
   .grid > .card:is([data-feature], :nth-child(3n+2):last-child):has(> .cardBand) .cardDek { font-size:16px; -webkit-line-clamp:6; }
+  .grid > .card:is([data-feature], :nth-child(3n+2):last-child):has(> .cardBand) .cardMore { display:block; }
 }
 
 /* ÖLÇÜM — 10 Kasım 2026 yeniden tasarımı (gerçek sayfa + sahte sağlayıcı,

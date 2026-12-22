@@ -2,6 +2,7 @@ import { inArray, sql } from "drizzle-orm";
 import { parseBlocks, type Block } from "@/components/article/parse-blocks";
 import { db } from "./db";
 import { stories } from "./schema";
+import { EXCERPT_CHARS, storyExcerpt } from "./story-excerpt";
 import {
   pickSignature,
   SIGNATURE_PRIORITY,
@@ -34,14 +35,16 @@ export type StorySignatureEntry = {
   block: SignatureBlock;
   /** Yazının ilk `::: sayilar` bloğu; yoksa null. */
   stats: Extract<Block, { kind: "stats" }> | null;
+  /** Gövdenin ilk düz paragrafı, işaretsiz; yoksa null (`storyExcerpt`). */
+  excerpt: string | null;
 };
 
 export async function getStorySignatures(
-  rows: readonly { slug: string; locale: string }[],
+  rows: readonly { slug: string; locale: string; dek?: string | null }[],
 ): Promise<Map<string, StorySignatureEntry>> {
   const out = new Map<string, StorySignatureEntry>();
   if (rows.length === 0) return out;
-  const wanted = new Set(rows.map((row) => `${row.slug}:${row.locale}`));
+  const wanted = new Map(rows.map((row) => [`${row.slug}:${row.locale}`, row.dek ?? null]));
   try {
     const found = await db
       .select({
@@ -52,6 +55,7 @@ export async function getStorySignatures(
         bars: sql<string | null>`substring(${stories.bodyMd} from ${signaturePattern("bars")})`,
         stats: sql<string | null>`substring(${stories.bodyMd} from ${signaturePattern("stats")})`,
         chart: sql<string | null>`substring(${stories.bodyMd} from ${signaturePattern("chart")})`,
+        head: sql<string | null>`left(${stories.bodyMd}, ${EXCERPT_CHARS})`,
       })
       .from(stories)
       .where(inArray(stories.slug, [...new Set(rows.map((row) => row.slug))]));
@@ -68,7 +72,8 @@ export async function getStorySignatures(
       const parsed = markdown ? parseBlocks(markdown, row.locale) : [];
       const block = pickSignature(parsed);
       const stats = parsed.find((b): b is Extract<Block, { kind: "stats" }> => b.kind === "stats") ?? null;
-      if (block) out.set(key, { block, stats });
+      const excerpt = storyExcerpt(row.head, row.locale, wanted.get(key));
+      if (block) out.set(key, { block, stats, excerpt });
     }
   } catch (error) {
     const mesaj = error instanceof Error ? error.message : String(error);

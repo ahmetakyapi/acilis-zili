@@ -100,6 +100,8 @@ export type ArchiveSignature = {
   block: SignatureBlock;
   series?: readonly number[] | null;
   highlights?: Extract<Block, { kind: "stats" }> | null;
+  /** Gövdenin ilk paragrafı; yalnız ayın geniş kartında, kalan yer kadar. */
+  excerpt?: string | null;
 };
 
 /**
@@ -744,6 +746,16 @@ function ArchiveCard({
         <p className={styles.cardDek} lang={story.locale}>
           {story.dek}
         </p>
+        {/* ÖZETİN DEVAMI (22 Aralık 2026; gerekçe `storyExcerpt`). Yalnız
+            geniş kartta görünür; kutu kalan yeri alır, metin içinde mutlak
+            konumlu, yani kartı uzatmaz, yalnız boşluğu doldurur. */}
+        {signature?.excerpt && (
+          <span className={styles.cardMore} aria-hidden>
+            <span className={styles.cardMoreText} lang={story.locale}>
+              {signature.excerpt}
+            </span>
+          </span>
+        )}
       </div>
 
       {/* ÖNCE BAŞLIK (5 Kasım 2026, sahibinin isteği: "önce başlık gelmeli,
