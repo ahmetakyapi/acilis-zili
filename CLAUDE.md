@@ -21,7 +21,7 @@ değişince satırı güncelle, yanına yenisini ekleme.
 | Ne arıyorsan | Nerede |
 |---|---|
 | Rotalar, mimari, veri modeli, ortam değişkenleri | `README.md` (tek rota listesi) |
-| Neyin canlı, neyin yarım olduğu | `docs/ROUTEMAP.md` (rota DEĞİL durum tutar) |
+| Neyin canlı, neyin yarım olduğu | `docs/ROUTEMAP.md` (rota DEĞİL durum tutar). **Yeni işe başlarken "Açık işler"in ilk maddesini (24 Aralık denetiminin kalanı, `docs/denetim-2026-12-24.md`) de gündeme al**; kapanınca bu cümle silinir |
 | Rutin promptları (bülten, mercek, analiz, teknik, grafik) | `docs/claude-rutinler.md` |
 | Kullanıcı isteğiyle Claude analizi | `docs/claude-analysis.md` |
 | Sunucu, deploy, geri dönüş | `docs/deploy-vps.md`, `deploy/update.sh` |
@@ -44,11 +44,6 @@ npm ci && npm run build          # temiz kopyada typecheck'ten ÖNCE build
   ortak yazar (sahibinin tüm repolarında, 9 Ekim 2026).
 - **Neden önce `build`:** `PageProps`/`RouteContext` tipleri `.next/types`
   altına build'de üretilir (hızlı yol: `npx next typegen`).
-
-- **Yarım kalan iş: 24 Aralık 2026 denetimi.** Yeni işe başlarken onu da
-  gündeme al (sahibinin isteği): sıra `docs/ROUTEMAP.md` → "Açık işler" ilk
-  madde, bulgular `docs/denetim-2026-12-24.md`. Yarım portföy kodu
-  `claude/nifty-cerf-y984bn` dalında. Madde kapanınca bu satır silinir.
 
 ## Komutlar
 
