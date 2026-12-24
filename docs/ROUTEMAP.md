@@ -10,7 +10,7 @@
 > rota eksikti ve okuyan onu güncel sanıyordu. İki yerde tutulan bir liste er geç
 > birbirinden ayrı düşer. Rota tablosu artık yalnızca README'de.
 
-**Son güncelleme:** 2026-11-14
+**Son güncelleme:** 2026-12-24
 **Durum:** 🟢 CANLI — https://aciliszili.com
 
 ---
@@ -47,6 +47,41 @@ gerçek değerlerin bulunduğu `docs/rutinler.local.md` gitignore'da.
 
 Sıra öncelikli değil, hepsinin bilinçli olarak beklediği yerler.
 
+- [ ] **24 Aralık denetimi, Tur 1'in kalanı: SIRADAKİ İŞTE GÜNDEME ALINACAK**
+      (sahibinin isteği, 24 Aralık 2026: "diğer bir işe başladığımızda
+      direkt onu da gündeme alıp yapsın"). Hedef: her alan kanıtıyla en az
+      9,5; art arda iki temiz tarama. Bulguların tamamı, kök neden ve
+      önerisiyle: `docs/denetim-2026-12-24.md`. Biten: yabancı ihraççı
+      birimleri, F/K, HBK, 52 hafta bandı, temettü verimi, yazı içi
+      bağlantı denetimi. Sıra (etkiye göre):
+      1. **Bilanço tarihi ve saati** (Veri 2; Saatler 1–3, 7; Hisse 6, 8;
+         Keşif 1): yanlış gün/pencere, "Tahmini" imi yok, elle düzeltme
+         `getNextEarnings`e girmiyor, kış saatinde bir gün erken. Tarih
+         aralığı takvimi TSM, HSBC, BRK.B'yi hiç vermiyor: `lib/listing.ts` →
+         `ASKED_BY_NAME` günlük cron'da adıyla sorulacak (henüz bağlı değil).
+      2. **Grafik ve dönem getirisi** (Hisse 2; Analiz 3, 6, 7, 12): pencere
+         payı kırpılmıyor, taban ilk barın açılışı (`lib/providers/alpaca.ts`
+         → `RANGE_SPECS`, `components/stock/PriceChart.tsx`).
+      3. **Portföy** (Portföy 1–14). Hesap katmanının yarım çalışması
+         `claude/nifty-cerf-y984bn` dalında, `main`de DEĞİL: "Portföy hesabı
+         (yarım)" commit'i; testleri geçiyor, ekran ve inceleme yapılmadı.
+      4. **Temettü tutarları**: bölünmeye göre düzeltme ve aynı kodu eskiden
+         kullanan menkulün ödemeleri (Veri 5, 7; Hisse 3, 4).
+      5. **Makro ve takvim** (Saatler 4, 5, 9–11; Keşif 9): Fed faizi bayat,
+         TÜFE/PCE/tutanaklar takvimde yok.
+      6. **Kapanış sonrası yüzde** ve "Ne Oldu / Neden / Neye Bakmalı"
+         (Veri 11; Hisse 9–14; Saatler 6).
+      7. **Karşılaştırma, tarayıcı, skor kartı** (Analiz 1, 2, 4, 10, 13,
+         14): zarar edenin marjı artı görünüyor, banka satış büyümesi.
+      8. **Bilanço hikâyeleri ve bülten** (İçerik 1–4), endeks üyeleri
+         (Keşif 4), alarm (Keşif 3, 7), arama (Keşif 5, 6, 8).
+      9. İleri F/K gelecek dört çeyreğin beklentisinden (Veri 8), SNDK'nin
+         bölünme öncesi EPS'si (Veri 6), `/hisse/BRK-B` yönlendirmesi (14).
+      10. Tasarım 1–14, teknik analizde tavsiye uyarısı (Analiz 5, 11).
+      Hız ve SEO taraması bitmedi, yeniden koşulacak. Güvenlik turunun kalan
+      orta/düşük maddeleri depo açık olduğu için burada değil: yeni oturum
+      güvenlik taramasını `denetim` skill'iyle yeniden koşar.
+      `lib/listing.ts` → `expiringShares` günlük cron raporuna bağlanacak.
 - [ ] **23/5 fiyat akışını işlem sırasında doğrula.** 12 Aralık 2026 itibarıyla
       [Nasdaq](https://www.nasdaqtrader.com/TraderNews.aspx?id=ETA2026-77)
       ve [NYSE Arca](https://www.nyse.com/trade/equities/extended-hours-trading)
