@@ -45,6 +45,11 @@ npm ci && npm run build          # temiz kopyada typecheck'ten ÖNCE build
 - **Neden önce `build`:** `PageProps`/`RouteContext` tipleri `.next/types`
   altına build'de üretilir (hızlı yol: `npx next typegen`).
 
+- **Yarım kalan iş: 24 Aralık 2026 denetimi.** Yeni işe başlarken onu da
+  gündeme al (sahibinin isteği): sıra `docs/ROUTEMAP.md` → "Açık işler" ilk
+  madde, bulgular `docs/denetim-2026-12-24.md`. Yarım portföy kodu
+  `claude/nifty-cerf-y984bn` dalında. Madde kapanınca bu satır silinir.
+
 ## Komutlar
 
 ```
