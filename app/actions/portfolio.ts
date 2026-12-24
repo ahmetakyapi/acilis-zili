@@ -8,9 +8,11 @@ import { auth } from "@/auth";
 import { getStatus } from "@/lib/data";
 import { db, runBatch, runStatements } from "@/lib/db";
 import { isIsoDate, TCMB_MIN_DATE } from "@/lib/fx";
-import { etParts, isSessionTrade } from "@/lib/market-hours";
+import { etParts, isSessionTrade, todayEt } from "@/lib/market-hours";
 import { MAX_POSITIONS } from "@/lib/portfolio-data";
+import type { StockSplit } from "@/lib/portfolio-splits";
 import { getChartBars, getQuotes } from "@/lib/providers";
+import { getStockSplits } from "@/lib/providers/alpaca-corporate";
 import { getUsdTryAt, istanbulToday } from "@/lib/providers/fx-history";
 import { rateLimit } from "@/lib/rate-limit";
 import { portfolioOrder, portfolioPositions, portfolioSales } from "@/lib/schema";
@@ -358,6 +360,44 @@ export async function importPositionsAction(
 
   revalidatePath("/portfoy");
   return { status: "saved", ids };
+}
+
+/* --------------------------------------------------------------------------
+   Aktarımın bölünme kaydı (24 Aralık 2026)
+
+   Ekstre satırı işlem GÜNÜNÜN adediyle yazılı; önizleme onu eşlemeden önce
+   bugünkü adede çevirir (`lib/portfolio-import.ts` → `tradesInTodaysUnits`).
+   Buraya yalnız sembol listesi ve en eski işlem günü gelir; dosya, adet ve
+   tutar gelmez. "Alınamadı" ile "bölünme yok" AYRI yanıt: ilkinde önizleme
+   satırı "kontrol edilemedi" diye işaretler ve kendiliğinden yazmaz. */
+
+export type ImportSplit = StockSplit & { newRate: number; oldRate: number };
+export type ImportSplitsResult = { ok: true; today: string; splits: ImportSplit[] } | { ok: false; error: PortfolioError };
+
+/** Tek ekstrede sorulabilecek sembol; aşılırsa kontrol yapılmamış sayılır. */
+const SPLIT_SYMBOLS_MAX = 500;
+
+const SplitQuery = z.object({
+  symbols: z.array(z.string().refine((value) => isValidSymbol(value))).min(1).max(SPLIT_SYMBOLS_MAX),
+  since: z.string().refine((value) => isIsoDate(value)),
+});
+
+export async function importSplitsAction(symbols: string[], since: string): Promise<ImportSplitsResult> {
+  const userId = await sessionUser();
+  if (!userId) return { ok: false, error: "signedOut" };
+  const parsed = SplitQuery.safeParse({ symbols, since });
+  if (!parsed.success || !dateInRange(parsed.data.since)) return { ok: false, error: "invalid" };
+  const limited = rateLimit(`portfolio-suggest:${userId}`, SUGGEST_LIMIT, WRITE_WINDOW_MS);
+  if (!limited.allowed) return { ok: false, error: "rateLimited" };
+
+  const today = todayEt();
+  const result = await getStockSplits(parsed.data.symbols, parsed.data.since, today);
+  if (!result.ok) return { ok: false, error: "failed" };
+  return {
+    ok: true,
+    today,
+    splits: result.data.map(({ symbol, exDate, newRate, oldRate }) => ({ symbol, exDate, ratio: newRate / oldRate, newRate, oldRate })),
+  };
 }
 
 /** Aktarımı geri almak: az önce eklenen satırları topluca siler. */

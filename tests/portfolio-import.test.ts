@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import { importCsv, importPdfLines } from "../lib/tax-import";
-import { collapseLots, netPositions, planImport, type ImportTradeInput } from "../lib/portfolio-import";
+import { collapseLots, netPositions, planImport, splitCheckSymbols, tradesInTodaysUnits, type ImportTradeInput } from "../lib/portfolio-import";
+import type { StockSplit } from "../lib/portfolio-splits";
 
 /**
  * Ekstreden portföye — ayrıştırıcı (vergi ekranıyla ORTAK) + net pozisyon.
@@ -136,4 +137,97 @@ test("IBKR CSV → açık pozisyonlar", () => {
   const plans = netPositions(importCsv(csv).trades);
   assert.equal(plans.length, 1);
   assert.deepEqual(plans[0].lots, [{ symbol: "AAPL", date: "2024-03-15", quantity: 15, costUsd: 172.5 }]);
+});
+
+/* BÖLÜNME (24 Aralık 2026 denetimi) — ekstre işlem günündeki adedi yazar,
+   portföyün fiyatı bugünküdür. Rakamlar denetimin sahte ekstresinden. */
+const SPLITS: StockSplit[] = [
+  { symbol: "KO", exDate: "2026-10-15", ratio: 5 },
+  { symbol: "PEP", exDate: "2026-10-15", ratio: 3 },
+  { symbol: "NKE", exDate: "2026-09-10", ratio: 3 / 2 },
+  { symbol: "SBUX", exDate: "2026-09-15", ratio: 1 / 10 },
+];
+const NOW = "2026-11-13";
+
+test("bölünme: işlem netlemeden önce bugünkü adede çevrilir, toplam tutar değişmez", () => {
+  const raw = [
+    t("buy", "PEP", "2026-03-02", 10, 150),
+    t("buy", "KO", "2026-03-02", 10, 300),
+    t("sell", "KO", "2026-10-20", 20, 70),
+    t("buy", "NKE", "2026-05-04", 10, 90),
+    t("buy", "SBUX", "2026-05-04", 100, 9),
+    t("buy", "AAPL", "2026-02-03", 10, 200),
+  ];
+  /* Düzeltmesiz hâli bulgunun kendisi: PEP 10 × 150, KO "Eksik Geçmiş". */
+  const before = Object.fromEntries(netPositions(raw).map((p) => [p.symbol, p]));
+  assert.equal(before.KO.status, "incomplete");
+  assert.equal(before.PEP.quantity, 10);
+
+  const { trades, applied } = tradesInTodaysUnits(raw, SPLITS, NOW);
+  const after = Object.fromEntries(netPositions(trades).map((p) => [p.symbol, p]));
+  assert.deepEqual(after.PEP.lots, [{ symbol: "PEP", date: "2026-03-02", quantity: 30, costUsd: 50 }]);
+  assert.equal(after.KO.status, "open");
+  assert.deepEqual(after.KO.lots, [{ symbol: "KO", date: "2026-03-02", quantity: 30, costUsd: 60 }]);
+  assert.equal(after.NKE.quantity, 15);
+  assert.equal(after.SBUX.quantity, 10);
+  assert.equal(after.AAPL.quantity, 10);
+  raw.forEach((trade, i) => {
+    assert.ok(Math.abs(trade.quantity * trade.priceUsd - trades[i].quantity * trades[i].priceUsd) < 1e-6, trade.symbol);
+  });
+  assert.deepEqual([...applied.keys()].sort(), ["KO", "NKE", "PEP", "SBUX"]);
+  assert.deepEqual(applied.get("PEP")?.map((split) => split.exDate), ["2026-10-15"]);
+});
+
+test("bölünme: hak kesim günündeki işlem yeni adetle, ileri tarihli bölünme beklenir, ardışık bölünmeler çarpılır", () => {
+  const splits: StockSplit[] = [
+    { symbol: "HD", exDate: "2026-11-13", ratio: 2 },
+    { symbol: "HD", exDate: "2026-11-20", ratio: 4 },
+    { symbol: "X", exDate: "2026-06-01", ratio: 2 },
+    { symbol: "X", exDate: "2026-09-01", ratio: 3 },
+    { symbol: "X", exDate: "2026-09-01", ratio: 3 },
+  ];
+  const { trades } = tradesInTodaysUnits(
+    [
+      t("buy", "HD", "2026-11-12", 2, 340),
+      t("buy", "HD", "2026-11-13", 2, 170),
+      t("buy", "X", "2026-01-05", 1, 600),
+      t("buy", "X", "2026-06-01", 1, 300),
+      t("buy", "X", "2026-09-01", 1, 100),
+    ],
+    splits,
+    NOW,
+  );
+  assert.deepEqual(
+    trades.map((trade) => [trade.quantity, trade.priceUsd]),
+    [[4, 170], [2, 170], [6, 100], [3, 100], [1, 100]],
+  );
+});
+
+test("bölünme: aynı ekstre ikinci kez yüklenince düzeltilmiş parti 'zaten ekli' sayılır", () => {
+  const { trades } = tradesInTodaysUnits([t("buy", "PEP", "2026-03-02", 10, 150)], SPLITS, NOW);
+  const [item] = planImport(netPositions(trades), [{ symbol: "PEP", quantity: 30, costUsd: 50, boughtAt: "2026-03-02" }], "lots");
+  assert.equal(item.duplicates, 1);
+  assert.equal(item.lots.length, 0);
+});
+
+test("bölünme: kendi dökümümüzün eşlenmiş satırları çevrilmez (alış ile satış aynı adette)", () => {
+  const own = importCsv(
+    [
+      "Sembol;Alış Tarihi;Satış Tarihi;Adet;Alış Kuru;Satış Kuru;Maliyet TL;YÜFE;Endeksli;Gelir TL;Kâr;Maliyet USD;Gelir USD",
+      "PEP;2026-03-02;2026-10-20;10;43,5;45,8;65250;0;65250;25190;-40060;1500;550",
+    ].join("\n"),
+  );
+  assert.equal(own.trades.length, 2);
+  const { trades, applied } = tradesInTodaysUnits(own.trades, SPLITS, NOW);
+  assert.deepEqual(trades.map((trade) => trade.quantity), [10, 10]);
+  assert.equal(applied.size, 0);
+  assert.equal(netPositions(trades)[0].status, "closed");
+  assert.deepEqual(splitCheckSymbols(own.trades, NOW), []);
+});
+
+test("bölünme denetimi hangi sembole gerekir: bugünden önce işlemi olan", () => {
+  assert.deepEqual(
+    splitCheckSymbols([t("buy", "MSFT", NOW, 1, 400), t("buy", "PEP", "2026-03-02", 1, 150), t("sell", "PEP", NOW, 1, 50), t("buy", "BRK-B", "2026-03-02", 1, 480)], NOW),
+    ["BRK-B", "PEP"],
+  );
 });

@@ -58,6 +58,13 @@ export type ImportedTrade = {
    * birden görünebiliyor.
    */
   stamp: string;
+  /**
+   * EŞLENMİŞ PARÇA (24 Aralık 2026): vergi dökümümüzün satırı bir alış ile
+   * onu kapatan satışı AYNI adetle taşır. Hisse bölünmesi düzeltmesi yalnız
+   * alışı çarparsa parça açık pozisyon bırakırdı; portföy aktarımı bu
+   * satırları çevirmez (`lib/portfolio-import.ts` → `tradesInTodaysUnits`).
+   */
+  paired?: true;
 };
 
 export type ImportedDividend = {

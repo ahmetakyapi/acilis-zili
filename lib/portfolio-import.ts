@@ -1,3 +1,5 @@
+import { splitRatio, splitsAfter, type StockSplit } from "@/lib/portfolio-splits";
+
 /**
  * EKSTREDEN PORTFÖYE — işlemlerden açık pozisyonlara. SAF katman
  * (sınama: tests/portfolio-import.test.ts).
@@ -19,6 +21,15 @@
  * KOMİSYON MALİYETE EKLENMEZ: portföy satırı hisse başı fiyat taşıyor ve
  * elle girilen pozisyonda da komisyon yok. Ekstrenin fiyatı olduğu gibi.
  *
+ * BÖLÜNME ÖNCE, EŞLEME SONRA (24 Aralık 2026 denetimi). Ekstre satırı işlem
+ * GÜNÜNÜN adediyle yazılı, portföyün fiyatı ise bugünün. Çevrilmeden
+ * eşlenince Ekim'de 3'e 1 bölünen 10 × 150 $ alış 10 adet kalıyor ve ekran
+ * −%67 zarar gösteriyordu; 5'e 1 bölünmüş hissenin sonraki satışı ise
+ * "Eksik Geçmiş" oluyordu. `tradesInTodaysUnits` her işlemi `netPositions`ten
+ * ÖNCE bugünkü adede çevirir (adet × oran, fiyat ÷ oran, tutar aynı). Satır
+ * yazıldıktan sonra düzeltilemez: bölünme işi alıştan değil GİRİŞ gününden
+ * sonrasına bakar (`lib/portfolio-splits.ts`).
+ *
  * UYDURMA YOK. Bir satış, ekstredeki alışlardan fazlaysa (alış daha eski
  * bir ekstrede kalmış) o sembolün kalanı BİLİNEMEZ: sembol `incomplete`
  * olur ve portföye hiçbir şey önerilmez. Tamamen satılmış sembol `closed`.
@@ -31,6 +42,8 @@ export type ImportTradeInput = {
   date: string;
   quantity: number;
   priceUsd: number;
+  /** Alış ve satış ucu aynı adette yazılmış parça (`ImportedTrade.paired`): bölünmeye göre çevrilmez. */
+  paired?: true;
 };
 
 type ImportLot = {
@@ -65,6 +78,40 @@ const PRICE_EPSILON = 0.005;
 function roundQty(value: number): number {
   const factor = 10 ** QTY_DECIMALS;
   return Math.round(value * factor) / factor;
+}
+
+/**
+ * İşlemleri BUGÜNKÜ adede çevirir: işlem gününden sonra, `today`ye dek (o gün
+ * dahil) gelen bölünmelerin çarpımı. Hak kesim günündeki işlem zaten yeni
+ * adetle yapılmıştır. Bölünme gününün sabahı da çevrilir (seans daha
+ * açılmamış olsa bile): aktarılan satırın giriş günü bugün olduğundan bölünme
+ * işi ona sonradan dokunmaz. `applied` sembol başına uygulananlar; önizleme
+ * "3:1 bölünmeye göre düzeltildi" notunu bundan yazar.
+ */
+export function tradesInTodaysUnits<T extends ImportTradeInput, S extends StockSplit>(
+  trades: readonly T[],
+  splits: readonly S[],
+  today: string,
+): { trades: T[]; applied: Map<string, S[]> } {
+  const applied = new Map<string, S[]>();
+  const converted = trades.map((trade) => {
+    const due = trade.paired ? [] : splitsAfter(splits, trade.symbol, trade.date, today);
+    if (due.length === 0) return trade;
+    /* En eski işlem en çok bölünmeyi görür; not onların hepsini saysın. */
+    if (due.length > (applied.get(trade.symbol)?.length ?? 0)) applied.set(trade.symbol, due);
+    const ratio = splitRatio(due);
+    return { ...trade, quantity: roundQty(trade.quantity * ratio), priceUsd: trade.priceUsd / ratio };
+  });
+  return { trades: converted, applied };
+}
+
+/**
+ * Bölünme kaydı SORULMADAN eklenemeyecek semboller: bugünden önce işlemi
+ * olanlar. Kayıt alınamazsa önizleme bunları "kontrol edilemedi" diye
+ * işaretler ve okur açıkça istemedikçe yazmaz.
+ */
+export function splitCheckSymbols(trades: readonly ImportTradeInput[], today: string): string[] {
+  return [...new Set(trades.filter((trade) => !trade.paired && trade.date < today).map((trade) => trade.symbol))].sort();
 }
 
 /**

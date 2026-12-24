@@ -72,7 +72,9 @@ export type BulkNumber = { value: number; halfStep: number };
 /**
  * Metindeki sayıların ondalık ayracını oylar. İki ayraç birden olan sayıda
  * sondaki ondalıktır; tek ayraçlı sayıda ayraçtan sonra üç basamak YOKSA o
- * ayraç ondalıktır ("746,70"). Kanıt yoksa arayüzün dili karar verir.
+ * ayraç ondalıktır ("746,70"). Sıfırla başlayan sayı da kanıttır ("0.333"):
+ * binlik grup sıfırla başlamaz (24 Aralık 2026, `lib/decimal-input.ts`).
+ * Kanıt yoksa arayüzün dili karar verir.
  */
 export function detectDecimal(text: string, locale: string): "," | "." {
   let comma = 0;
@@ -89,7 +91,7 @@ export function detectDecimal(text: string, locale: string): "," | "." {
     const sep = lastComma >= 0 ? "," : lastDot >= 0 ? "." : null;
     if (!sep) continue;
     const parts = token.split(sep);
-    if (parts.length === 2 && parts[1].length !== 3) {
+    if (parts.length === 2 && (parts[1].length !== 3 || /^0+$/.test(parts[0]))) {
       if (sep === ",") comma += 1;
       else dot += 1;
     }

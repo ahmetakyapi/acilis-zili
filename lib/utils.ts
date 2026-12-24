@@ -726,6 +726,9 @@ export function normalizeUsername(raw: string): string {
  * dolara yazılıyordu (asla tetiklenmez ya da hemen tetiklenir). Kural:
  * - Dilin binlik kalıbı TAM uyuyorsa (TR `1.500` / `1.500,25`, EN `5,100` /
  *   `5,100.75`) gruplar silinir.
+ * - Binlik grup SIFIRLA BAŞLAMAZ (24 Aralık 2026): `0.500` 500 okunuyor,
+ *   yarım dolarlık alarm 500 dolara kuruluyordu. İlk grubu sıfır olan sayı
+ *   ondalıktır (aynı kural `lib/decimal-input.ts` → `parseAmount`).
  * - Tek ayırıcı + 1–2 ya da 4+ hane ondalıktır, iki dilde de: `245,50`,
  *   `245.50`, `2,25` — eski davranış korunuyor.
  * - Geri kalan karışık biçim REDDEDİLİR (null): yanlış okumaktansa sormak.
@@ -735,7 +738,7 @@ export function parseDecimalInput(raw: string, locale: "tr" | "en"): number | nu
   const s = raw.trim().replace(/[\s$%\u00a0]/g, "");
   if (!s) return null;
   let normalized: string | null = null;
-  const grouped = locale === "tr" ? /^\d{1,3}(\.\d{3})+(,\d+)?$/ : /^\d{1,3}(,\d{3})+(\.\d+)?$/;
+  const grouped = locale === "tr" ? /^[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/ : /^[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/;
   if (grouped.test(s)) {
     normalized = locale === "tr" ? s.replace(/\./g, "").replace(",", ".") : s.replace(/,/g, "");
   } else if (/^\d+([.,]\d+)?$/.test(s)) {

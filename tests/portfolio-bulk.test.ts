@@ -77,6 +77,21 @@ test("ondalık ayracı metinden oylanır, kanıt yoksa dil", () => {
   assert.equal(detectDecimal("NVDA 30 152", "en"), ".");
 });
 
+test("kesirli adet: \"0.333\" üçte birdir, 333 değil; sıfırla başlayan sayı ondalığın kanıtıdır", () => {
+  /* 24 Aralık 2026: "TSLA 0.333 300" 333 adet, 99.900 $ yazıyordu. */
+  const outcome = parseBulkText("TSLA 0.333 300", { format: "lots", locale: "tr" });
+  assert.equal(outcome.decimal, ".");
+  const [row] = outcome.rows;
+  assert.ok(row.result.ok);
+  assert.equal(row.result.target.quantity, 0.333);
+  near(row.result.target.totalCostUsd, 99.9, 1e-9);
+  assert.equal(num("0.333").value, 0.333);
+  assert.equal(num("0.333").halfStep, 0.0005);
+  assert.equal(detectDecimal("TSLA 0,250 300", "en"), ",");
+  /* Kanıt yoksa karar değişmez. */
+  assert.equal(detectDecimal("TSLA 1.250 300", "tr"), ",");
+});
+
 /* ---------------- Kurum görünümünden türetme ---------------- */
 
 test("kurum görünümü: adet = değer ÷ fiyat, ortalama = (değer − K/Z) ÷ adet", () => {

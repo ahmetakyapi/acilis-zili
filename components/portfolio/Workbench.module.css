@@ -289,6 +289,14 @@
 .importError { display: flex; gap: 10px; padding: 12px 14px; border-radius: 14px; background: var(--down-wash); font-size: var(--text-small); line-height: 1.45; color: var(--text-body); }
 .importError svg { flex: none; color: var(--down); margin-top: 1px; }
 .importErrorTitle { font-weight: 600; color: var(--text-strong); }
+/* Bölünme kaydı alınamadı (24 Aralık): hata değil karar bekleyen uyarı,
+   kırmızı değil bronz. Onay kutusunun dokunma alanı satır boyunca 44 px. */
+.splitWarning { display: flex; gap: 10px; padding: 12px 14px 6px; border-radius: 14px; background: var(--surface-sunken); font-size: var(--text-small); line-height: 1.45; color: var(--text-body); }
+.splitWarning svg { flex: none; color: var(--brass); margin-top: 1px; }
+.splitActions { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin-top: 4px; }
+.splitActions .linkButton { min-height: 44px; }
+.splitAllow { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; cursor: pointer; }
+.splitChecking { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: var(--text-small); color: var(--text-muted); }
 
 .readingCard { display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 220px; justify-content: center; padding: 24px 16px; border-radius: 18px; background: var(--surface-sunken); text-align: center; }
 .readingIcon { color: var(--primary-ink); }

@@ -15,6 +15,11 @@
  * `inputMode="decimal"`.
  */
 
+/** Tam üçlü binlik gruplar; ilk grup sıfırla başlamaz (gerekçe aşağıda). */
+const GROUPED = /^[1-9]\d{0,2}([.,]\d{3})+$/;
+/** Sıfırla başlayıp ikinci bir ayraç taşıyan sayı: okunamaz. */
+const ZERO_LED_GROUPS = /^0+[.,]\d+[.,]/;
+
 /**
  * Ekstre sayısı → number. Biçim belgenin diline göre değişiyor:
  *   TR  "1.234,56"  "12,5"   "0,0125"
@@ -23,6 +28,11 @@
  * Tek ayraçta karar `decimal` ipucuyla: TR belgesinde virgül ondalık,
  * EN belgesinde nokta. İpucuna aykırı tek ayraç ancak tam üçlü basamak
  * gruplarıysa binlik sayılır ("1.234" TR'de bin iki yüz otuz dört).
+ *
+ * BİNLİK GRUP SIFIRLA BAŞLAMAZ (24 Aralık 2026): "0.333" TR'de 333 okunuyor,
+ * üçte bir hisse 333 adet (59.940,00 $) kaydoluyordu. İlk grubu sıfır olan
+ * sayı ondalıktır; hem sıfırla başlayıp hem grupla süren sayının
+ * ("0.333,50") tek bir okuması yok, null döner.
  * Okunamayan her şey null — sıfır değil.
  */
 export function parseAmount(raw: string | undefined | null, decimal: "," | "." = "."): number | null {
@@ -42,7 +52,7 @@ export function parseAmount(raw: string | undefined | null, decimal: "," | "." =
     text = text.slice(1);
   }
   text = text.replace(/^(USD|US\$|\$)/i, "");
-  if (!/^[\d.,]+$/.test(text) || !/\d/.test(text)) return null;
+  if (!/^[\d.,]+$/.test(text) || !/\d/.test(text) || ZERO_LED_GROUPS.test(text)) return null;
 
   const lastComma = text.lastIndexOf(",");
   const lastDot = text.lastIndexOf(".");
@@ -53,7 +63,7 @@ export function parseAmount(raw: string | undefined | null, decimal: "," | "." =
     normalized = text.split(thousands).join("").replace(dec, ".");
   } else if (lastComma >= 0 || lastDot >= 0) {
     const sep = lastComma >= 0 ? "," : ".";
-    const groups = /^\d{1,3}([.,]\d{3})+$/.test(text);
+    const groups = GROUPED.test(text);
     const count = text.split(sep).length - 1;
     if (sep === decimal && count === 1) normalized = text.replace(sep, ".");
     else if (groups) normalized = text.split(sep).join("");
@@ -79,7 +89,8 @@ export function parseAmount(raw: string | undefined | null, decimal: "," | "." =
  *        TR "1.234.567" → 1234567
  *        TR "243.1"     → 243,1      (üçlü grup değil → ondalık)
  *        TR "1.845211"  → 1,845211
- *        EN "1,845"     → 1845       EN "1,5" → 1.5
+ *        TR "0.333"     → 0,333      (binlik grup sıfırla başlamaz)
+ *        EN "1,845"     → 1845       EN "1,5" → 1.5   EN "0,333" → 0.333
  *   BELİRSİZ OLAN TEK DURUM üçüncü kuralın ilk satırı: TR'de "1.845" hem
  *   "bin sekiz yüz kırk beş" hem (İngilizce alışkanlıkla) "1,845" olabilir.
  *   Karar Türkçe yazımdan yana: Türkçe arayüzde nokta binliktir. Bu yüzden
@@ -95,7 +106,7 @@ export function parseDecimalInput(raw: string, locale: string): number | null {
 export function isAmbiguous(raw: string, locale: string): boolean {
   const other = locale === "tr" ? "." : ",";
   const text = raw.trim();
-  return text.includes(other) && !text.includes(other === "." ? "," : ".") && /^[-+]?\d{1,3}([.,]\d{3})+$/.test(text);
+  return text.includes(other) && !text.includes(other === "." ? "," : ".") && GROUPED.test(text.replace(/^[-+]/, ""));
 }
 
 /** Alana yazılacak hâl: dilin ondalık ayracı, binlik ayracı YOK (düzenlerken
