@@ -342,6 +342,9 @@ const tr = {
       "core-cpi": "TÜFE'nin gıda ve enerji hariç hesaplanmış hâli. Bu iki kalem hava koşulu ve petrol fiyatıyla sert oynadığı için çıkarılır; kalan sayı enflasyonun kalıcı eğilimini daha iyi gösterir.",
       "unemployment": "İş arayan ama iş bulamayanların iş gücüne oranı. Tarım dışı istihdamla aynı raporda açıklanır ve iş gücü piyasasının soğuyup soğumadığını gösterir.",
       "jobless-claims": "O hafta ilk kez işsizlik maaşı başvurusu yapan kişi sayısı. Haftalık yayımlandığı için iş gücü piyasasındaki bozulmayı aylık verilerden önce haber verir.",
+
+      "consumer-confidence": "Conference Board'un hanelere bugünkü ekonomik durumu ve önümüzdeki altı ayı sorduğu anketin endeksi. Harcama niyetini erken gösterdiği için izlenir; ABD ekonomisinin üçte ikisi tüketim harcamasıdır.",
+      "consumer-sentiment": "Michigan Üniversitesi'nin hane anketinden çıkan güven endeksi. Ayın ortasında öncü, sonunda kesin sonuç açıklanır; anket hanelerin enflasyon beklentisini de verdiği için Fed de bakar.",
     },
 
     /* Kaynak adları — ham sağlayıcı anahtarı ekrana basılmaz. Panelde
@@ -352,6 +355,8 @@ const tr = {
       "bls-rule": "ABD İstatistik Bürosu (BLS)",
       "bls-schedule": "ABD İstatistik Bürosu (BLS)",
       "dol-rule": "ABD Çalışma Bakanlığı",
+      "cb-rule": "The Conference Board",
+      "umich-schedule": "Michigan Üniversitesi",
       /* Takvimin FRED yayın takviminden gelen satırları (`lib/calendar-sync.ts`). */
       "fred-release": "FRED (St. Louis Fed)",
     },

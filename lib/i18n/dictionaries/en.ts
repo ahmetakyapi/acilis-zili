@@ -276,6 +276,9 @@ const en: typeof tr = {
       "core-cpi": "CPI excluding food and energy. Those two swing hard on weather and oil prices, so stripping them out leaves a cleaner read on where inflation is settling.",
       unemployment: "The share of the labour force looking for work and unable to find it. It lands in the same report as non-farm payrolls and shows whether the jobs market is cooling.",
       "jobless-claims": "How many people filed for unemployment benefits for the first time that week. Because it is weekly, it flags a deteriorating jobs market before the monthly readings do.",
+
+      "consumer-confidence": "The Conference Board's index from a survey asking households about current conditions and the next six months. It is watched as an early read on spending; consumer spending is about two thirds of the US economy.",
+      "consumer-sentiment": "The confidence index from the University of Michigan's household survey. A preliminary reading comes mid-month and a final one at month end; the Fed watches it too because it also carries households' inflation expectations.",
     },
 
     issuers: {
@@ -283,6 +286,8 @@ const en: typeof tr = {
       "bls-rule": "US Bureau of Labor Statistics (BLS)",
       "bls-schedule": "US Bureau of Labor Statistics (BLS)",
       "dol-rule": "US Department of Labor",
+      "cb-rule": "The Conference Board",
+      "umich-schedule": "University of Michigan",
       "fred-release": "FRED (St. Louis Fed)",
     },
   },

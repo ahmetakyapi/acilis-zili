@@ -44,6 +44,14 @@ const EXPLAINERS: Record<string, Explainer> = {
     tr: "Haftalık ilk işsizlik maaşı başvuruları. En güncel istihdam sinyali; tek bir hafta değil, birkaç haftalık eğilim okunur.",
     en: "Weekly first-time unemployment filings. The freshest labor signal; read the multi-week trend, not one print.",
   },
+  "consumer-confidence": {
+    tr: "Conference Board'un hane anketi. Harcama niyetinin erken işareti; ABD ekonomisinin üçte ikisi tüketim.",
+    en: "The Conference Board's household survey. An early read on spending; consumption is two thirds of the US economy.",
+  },
+  "consumer-sentiment": {
+    tr: "Michigan Üniversitesi'nin hane anketi. Ayın ortasında öncü, sonunda kesin; hanelerin enflasyon beklentisini de verir.",
+    en: "The University of Michigan's household survey. Preliminary mid-month, final at month end; it also carries inflation expectations.",
+  },
   "fomc-rate": {
     tr: "Fed'in politika faizi kararı. Kararın kendisi çoğu zaman sürpriz değildir; sürpriz, kararın yanındaki cümlelerdedir.",
     en: "The Fed's policy rate decision. The decision itself is rarely the surprise; the language beside it is.",

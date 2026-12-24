@@ -260,6 +260,97 @@ export function joblessClaimsEvents(from: string, weeks: number): EconomicEventS
 /** İşsizlik başvurularının kaç hafta ileri tohumlanacağı. */
 const JOBLESS_WEEKS = 52;
 
+/* ---- Tüketici güveni (24 Aralık 2026, sahibinin isteği: "İkisini de ekle") ----
+   Takvimde TÜFE, istihdam, PCE ve başvurular vardı; tüketici güveninin iki
+   ölçüsü yoktu. İkisi de FRED'den gelemiyor: Conference Board endeksi FRED'de
+   hiç yok, Michigan serisi (UMCSENT) ise kaynağın isteğiyle FRED'e BİR AY
+   GECİKMELİ giriyor, yani FRED'in yayın takvimi gerçek açıklama gününü
+   vermiyor. Bu yüzden biri kuraldan, öteki ilan edilmiş listeden. Gerçekleşen
+   değer otomatik yazılmaz (`fredSeriesId` yok); satır yalnız gün ve saati
+   taşır, uydurma rakam yok. */
+
+/**
+ * Conference Board Tüketici Güveni — kaynağın kendi kuralı: "her ayın son
+ * Salı günü 10:00 ET" (conference-board.org/topics/consumer-confidence).
+ * ARALIK İSTİSNASI: son salı yılbaşı haftasına düşüyor ve yayın bir hafta
+ * öne alınıyor (23 Aralık 2025, 22 Aralık 2026; sitenin "sonraki yayın 26
+ * Ocak" künyesiyle doğrulandı), yani aralıkta sondan bir önceki salı.
+ */
+export function consumerConfidenceDate(year: number, month: number): string {
+  // Ayın son günü (UTC), oradan geriye ilk salıya (getUTCDay: Salı = 2).
+  const cursor = new Date(Date.UTC(year, month, 0));
+  while (cursor.getUTCDay() !== 2) cursor.setUTCDate(cursor.getUTCDate() - 1);
+  if (month === 12) cursor.setUTCDate(cursor.getUTCDate() - 7);
+  return cursor.toISOString().slice(0, 10);
+}
+
+export function consumerConfidenceEvents(from: string, months: number): EconomicEventSeed[] {
+  const [year, month] = from.split("-").map(Number);
+  const events: EconomicEventSeed[] = [];
+  for (let i = 0; i <= months; i++) {
+    const y = year + Math.floor((month - 1 + i) / 12);
+    const m = ((month - 1 + i) % 12) + 1;
+    const date = consumerConfidenceDate(y, m);
+    if (date < from) continue;
+    events.push({
+      eventDate: date,
+      eventTimeEt: "10:00",
+      slug: `consumer-confidence-${date}`,
+      titleTr: "Tüketici Güveni (Conference Board)",
+      titleEn: "Consumer Confidence (Conference Board)",
+      importance: "medium",
+      unit: "puan",
+      fredSeriesId: null,
+      source: "cb-rule",
+    });
+  }
+  return events;
+}
+
+/**
+ * Michigan Üniversitesi Tüketici Güveni — ayda iki açıklama (öncü ve kesin),
+ * 10:00 ET. Tarihler kuraldan türemiyor (25 Mart 2027 perşembe), kaynağın
+ * ilan ettiği listeden: data.sca.isr.umich.edu "Release Dates for 2027".
+ * Liste BİTER: 2028 tarihleri ilan edilince buraya eklenmeli.
+ */
+const UMICH_RELEASES: { date: string; final: boolean }[] = [
+  { date: "2027-01-08", final: false }, { date: "2027-01-22", final: true },
+  { date: "2027-02-12", final: false }, { date: "2027-02-26", final: true },
+  { date: "2027-03-12", final: false }, { date: "2027-03-25", final: true },
+  { date: "2027-04-09", final: false }, { date: "2027-04-23", final: true },
+  { date: "2027-05-07", final: false }, { date: "2027-05-21", final: true },
+  { date: "2027-06-11", final: false }, { date: "2027-06-25", final: true },
+  { date: "2027-07-16", final: false }, { date: "2027-07-30", final: true },
+  { date: "2027-08-13", final: false }, { date: "2027-08-27", final: true },
+  { date: "2027-09-10", final: false }, { date: "2027-09-24", final: true },
+  { date: "2027-10-08", final: false }, { date: "2027-10-22", final: true },
+  { date: "2027-11-05", final: false }, { date: "2027-11-19", final: true },
+  { date: "2027-12-03", final: false }, { date: "2027-12-17", final: true },
+];
+
+export function consumerSentimentEvents(from: string): EconomicEventSeed[] {
+  return UMICH_RELEASES.filter((release) => release.date >= from).map((release) => ({
+    eventDate: release.date,
+    eventTimeEt: "10:00",
+    slug: `consumer-sentiment-${release.date}`,
+    titleTr: release.final ? "Michigan Tüketici Güveni (Kesin)" : "Michigan Tüketici Güveni (Öncü)",
+    titleEn: release.final ? "Michigan Consumer Sentiment (Final)" : "Michigan Consumer Sentiment (Preliminary)",
+    importance: "medium",
+    unit: "puan",
+    fredSeriesId: null,
+    source: "umich-schedule",
+  }));
+}
+
+/** Kural ve listeden gelen, her senkronda yeniden üretilen seriler. */
+export function rollingEventSeeds(today: string): EconomicEventSeed[] {
+  return [
+    ...joblessClaimsEvents(today, JOBLESS_WEEKS),
+    ...consumerConfidenceEvents(today, 12),
+    ...consumerSentimentEvents(today),
+  ];
+}
+
 export function economicEventSeeds(
   today: string = todayEt(),
 ): EconomicEventSeed[] {
@@ -272,7 +363,7 @@ export function economicEventSeeds(
        bırakıyordu. Kural tabanlı olan tek seri bu olduğu için kendini
        yenileyebilen de yalnızca bu — her seed koşumu bugünden itibaren bir
        yıl ileriyi doldurur. */
-    ...joblessClaimsEvents(today, JOBLESS_WEEKS),
+    ...rollingEventSeeds(today),
   ].sort((a, b) => a.eventDate.localeCompare(b.eventDate));
 }
 

@@ -3,7 +3,7 @@ import { db } from "./db";
 import { economicEvents } from "./schema";
 import { getReleaseDates, getReleasedObservation, getSeriesRelease } from "./providers/fred";
 import { addEtDays, etDateTimeToUtc, todayEt } from "./market-hours";
-import { joblessClaimsEvents } from "../db/seed/economic-events";
+import { rollingEventSeeds } from "../db/seed/economic-events";
 
 /**
  * Takvimin kendi kendini uzatması.
@@ -222,7 +222,11 @@ async function finishWithRolling(
   today: string,
 ): Promise<CalendarSyncReport> {
   try {
-    const rows = joblessClaimsEvents(today, 52).map((event) => ({
+    /* 24 Aralık 2026: tüketici güveninin iki serisi de buradan (gerekçe
+       `rollingEventSeeds`). Silme kaynak başına, her kaynağın kendi son
+       üretilen gününe kadar: Michigan listesi aralıkta biterken başvuruların
+       penceresi bir yıl ileride. */
+    const rows = rollingEventSeeds(today).map((event) => ({
       eventDate: event.eventDate,
       eventTimeEt: event.eventTimeEt,
       slug: event.slug,
@@ -239,18 +243,20 @@ async function finishWithRolling(
     });
     report.rolling = rows.length;
 
-    const last = rows.at(-1)?.eventDate;
-    if (last) {
+    for (const source of new Set(rows.map((row) => row.source))) {
+      const own = rows.filter((row) => row.source === source);
+      const last = own.at(-1)?.eventDate;
+      if (!last) continue;
       const removed = await db
         .delete(economicEvents)
         .where(
           and(
-            eq(economicEvents.source, "dol-rule"),
+            eq(economicEvents.source, source),
             gte(economicEvents.eventDate, today),
             lte(economicEvents.eventDate, last),
             notInArray(
               economicEvents.slug,
-              rows.map((row) => row.slug),
+              own.map((row) => row.slug),
             ),
           ),
         )
@@ -258,7 +264,7 @@ async function finishWithRolling(
       report.removed += removed.length;
     }
   } catch (error) {
-    report.problems.push(`işsizlik başvuruları: ${message(error)}`);
+    report.problems.push(`kurallı seriler: ${message(error)}`);
   }
   return report;
 }
