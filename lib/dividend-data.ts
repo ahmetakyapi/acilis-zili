@@ -1,3 +1,4 @@
+import { getKeyMetrics } from "@/lib/stock-metrics";
 import "server-only";
 
 import { cache } from "react";
@@ -15,7 +16,6 @@ import {
 import { addEtDays, todayEt } from "@/lib/market-hours";
 import { getDisplayQuote, getQuotes } from "@/lib/providers";
 import { getCashDividends, type CashDividend } from "@/lib/providers/alpaca-corporate";
-import { getKeyMetrics } from "@/lib/providers/finnhub";
 import { canonicalSymbol } from "@/lib/symbols";
 
 /**

@@ -1,3 +1,4 @@
+import { listingOf } from "./listing";
 import { cache } from "react";
 import { profileQueue } from "./profile-refresh";
 import { isLocale, type Locale } from "./i18n/config";
@@ -46,7 +47,7 @@ import {
 import { TR_ZONE, formatInZone, zoneWallTime } from "./session-clock";
 import type { BriefPeriod } from "./brief";
 import { isIsoDay } from "./date-input";
-import { capFromUsdInputs, currentProfileDate, usdMarketCapInputs } from "./market-cap";
+import { capFromUsdInputs, currentProfileDate, foreignCapInUsd, proveUnits, usdMarketCapInputs } from "./market-cap";
 import { storedUsdCap } from "./market-cap-sql";
 
 /**
@@ -1137,6 +1138,8 @@ export type SymbolMeta = {
    * ölçüyor, yani sıralama ve seçim de yanlış değerden çıkıyordu.
    */
   marketCap: number | null;
+  /** ABD dışı merkezli ve pay birimi belgeyle eşlenmemiş (`lib/listing.ts`). */
+  foreign?: boolean;
   /** ABD kotasyonu cinsinden eşdeğer adet. ADS dönüşümü burada tamamlanmıştır. */
   shareOutstanding: number | null;
   /**
@@ -1297,7 +1300,7 @@ const loadSymbolTable = unstable_cache(
   },
   /* Sürümlü anahtar (20 Ekim): önbellek dağıtımlar arası ortak; seçilen
      sütunlar ya da tipleri değişirse sürüm artar (bkz. CLAUDE.md). */
-  ["symbol-table-v3"],
+  ["symbol-table-v4"],
   { revalidate: 300, tags: [SYMBOL_TABLE_TAG] },
 );
 
@@ -1320,9 +1323,18 @@ function companyInputs(row: SymbolTableRow, status: MarketStatus) {
   // işlem anı değildir. Eski fiyat bölünme sonrası yeni adetle çarpılmaz.
   const trade = row.tradedAt && new Date(row.tradedAt);
   const current = trade && trade.getTime() <= Date.now() && isSessionTrade(trade, status);
-  const capital = currentProfileDate(row.profileAt) ? input : { shareOutstanding: null, marketCap: null };
+  /* Birimi belgesiz yabancı şirkette pay adedi SON BİLİNEN fiyatla sınanır:
+     soru "ADS mi adi pay mı" (en az iki kat), bugünkü değer değil. */
+  const capital = currentProfileDate(row.profileAt)
+    ? proveUnits({
+        ...input,
+        marketCap: row.country === "US" || foreignCapInUsd(row.profileAt) ? input.marketCap : null,
+      }, row.cachedPrice)
+    : { shareOutstanding: null, marketCap: null };
   return {
-    currency: input.currency,
+    // Profil henüz tazelenmemişse kârın parası yine belgeli eşlemeden bilinir.
+    currency: input.currency ?? listingOf(row.symbol)?.currency ?? null,
+    foreign: Boolean(input.unitUnproven),
     shareOutstanding: capital.shareOutstanding,
     storedMarketCap: capital.marketCap,
     volume: current ? row.volume : null,
@@ -1353,6 +1365,7 @@ async function loadSymbolNames(
             marketCap: inputs.marketCap,
             shareOutstanding: inputs.shareOutstanding,
             currency: inputs.currency,
+            foreign: inputs.foreign,
             logoUrl: logoSrc(r.symbol, r.logoUrl),
             industry: r.industry,
             sector: r.sector,
@@ -1559,7 +1572,7 @@ export async function getIndexDriftCandidates(
         symbol: symbolsTable.symbol,
         name: symbolsTable.name,
         marketCap: storedUsdCap,
-        currency: symbolsTable.currency,
+        country: symbolsTable.country,
         isIndexProxy: symbolsTable.isIndexProxy,
       })
       .from(symbolsTable)
@@ -1570,9 +1583,9 @@ export async function getIndexDriftCandidates(
         (row) =>
           // ETF'ler endeks üyesi değildir, doğal olarak listede yoklar.
           !row.isIndexProxy &&
-          // USD dışı piyasa değeri eşikle karşılaştırılamaz (KRW'de her
-          // şirket "trilyonluk" görünür) — SKHY bu yüzden elenmeli.
-          row.currency === "USD" &&
+          // ABD dışı merkezli şirket (SKHY, HSBC) S&P'ye girmez; değeri artık
+          // dolar olsa da listede bulunmaması kopukluk sayılmaz.
+          row.country === "US" &&
           row.marketCap !== null &&
           !indexSymbols.has(row.symbol),
       )

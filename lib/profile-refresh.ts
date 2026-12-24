@@ -1,5 +1,6 @@
 import { indexMemberOf } from "../db/seed/indices";
-import { currentProfileDate, ordinarySharesPerAds, positiveNumber, usdMarketCapInputs } from "./market-cap";
+import { listingOf } from "./listing";
+import { currentProfileDate, positiveNumber, usdMarketCapInputs } from "./market-cap";
 import { PROVIDER_TIMEOUT_MS, withTimeout } from "./providers/timeout";
 import type { CompanyProfile, ProviderResult } from "./providers/types";
 import { providerSaving } from "./providers/usage";
@@ -7,12 +8,12 @@ import { providerSaving } from "./providers/usage";
 type ProfileRow = Pick<CompanyProfile, "symbol" | "country" | "currency" | "marketCap" | "shareOutstanding">;
 const DAY = 86_400_000;
 
-/* Birimi eksik eski kayıt, "USD" varsayımıyla kurtarılmaz. Bilinen ADS
-   için ülke, para ve adi pay adedi üçü birlikte gereklidir. Diğer yabancı
+/* Birimi eksik eski kayıt, "USD" varsayımıyla kurtarılmaz. Eşlemedeki
+   şirket için ülke, para ve adi pay adedi üçü birlikte gereklidir. Diğer yabancı
    şirketlerin yerel profili de saklanabilir, USD hesabı ayrıca doğrulanır. */
 export function usableProfile(row: ProfileRow): boolean {
   if (!row.country?.trim() || !row.currency?.trim()) return false;
-  if (ordinarySharesPerAds(row.symbol) !== null) {
+  if (listingOf(row.symbol)) {
     return usdMarketCapInputs({ ...row, name: "" }).shareOutstanding !== null;
   }
   return positiveNumber(row.shareOutstanding) !== null || positiveNumber(row.marketCap) !== null;
@@ -35,7 +36,7 @@ export function profileQueue(
     if (retry !== undefined && retry > now) return [];
     const age = row.updatedAt.getTime();
     const incomplete = !usableProfile(row);
-    const priority = incomplete && ordinarySharesPerAds(row.symbol) !== null ? 0
+    const priority = incomplete && listingOf(row.symbol) ? 0
       : (incomplete || !currentProfileDate(row.updatedAt, now)) && indexMemberOf(row.symbol) ? 1 : 2;
     return [{ symbol: row.symbol, age, priority, retry }];
   }).sort((a, b) => a.priority - b.priority || a.age - b.age || a.symbol.localeCompare(b.symbol));

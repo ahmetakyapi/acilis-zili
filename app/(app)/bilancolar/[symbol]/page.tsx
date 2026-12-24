@@ -75,6 +75,7 @@ import {
   formatPercentPlain,
   formatPrice,
   isValidSymbol,
+  currencyOption,
 } from "@/lib/utils";
 
 /**
@@ -270,7 +271,7 @@ export default async function CompanyEarningsPage(props: PageProps<"/bilancolar/
      hücreleri de bu diziden kuruluyordu (`BeatRecordCard`, kalktı); karne
      artık `QuarterLedger`da, hisse sayfasının dizisinden. */
   const quarters = surprises?.ok ? beatQuarters(surprises.data) : [];
-  const money = data.meta?.currency || true;
+  const money = currencyOption(data.meta?.currency);
   /* DEFTERİN SATIRLARI hisse sayfasının tablosu ve iziyle AYNI dizi
      (`buildPastQuarters`: sürpriz ucu + takvim + analiz; dönem adı ve rapor
      günü oradan). Takvim tarafı yerel tablonun satırları; açıklanmamış
@@ -319,7 +320,7 @@ export default async function CompanyEarningsPage(props: PageProps<"/bilancolar/
   const previousView = board?.available && data.previous ? viewOf(data.previous) : null;
   const showPrevious =
     previousView !== null && (previousView.mine !== null || (previousView.tally !== null && tallyTotal(previousView.tally) > 0));
-  const currency = data.meta?.currency || true;
+  const currency = currencyOption(data.meta?.currency);
   const epsLine = (row: EarningsRow) =>
     row.epsActual !== null && row.epsEstimate !== null
       ? v.epsLine
@@ -474,13 +475,13 @@ export default async function CompanyEarningsPage(props: PageProps<"/bilancolar/
                 data.next.revenueEstimate !== null
                   ? {
                       estimate: {
-                        text: formatMoneyCompact(data.next.revenueEstimate, locale, data.meta?.currency),
+                        text: formatMoneyCompact(data.next.revenueEstimate, locale, currency),
                         value: data.next.revenueEstimate,
                       },
                       last:
                         data.previous?.revenueActual != null
                           ? {
-                              text: formatMoneyCompact(data.previous.revenueActual, locale, data.meta?.currency),
+                              text: formatMoneyCompact(data.previous.revenueActual, locale, currency),
                               value: data.previous.revenueActual,
                             }
                           : null,
@@ -525,13 +526,13 @@ export default async function CompanyEarningsPage(props: PageProps<"/bilancolar/
                 data.previous.revenueActual !== null
                   ? {
                       actual: {
-                        text: formatMoneyCompact(data.previous.revenueActual, locale, data.meta?.currency),
+                        text: formatMoneyCompact(data.previous.revenueActual, locale, currency),
                         value: data.previous.revenueActual,
                       },
                       estimate:
                         data.previous.revenueEstimate !== null
                           ? {
-                              text: formatMoneyCompact(data.previous.revenueEstimate, locale, data.meta?.currency),
+                              text: formatMoneyCompact(data.previous.revenueEstimate, locale, currency),
                               value: data.previous.revenueEstimate,
                             }
                           : null,

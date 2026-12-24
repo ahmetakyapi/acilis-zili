@@ -135,7 +135,7 @@ export async function UpcomingEarnings({
                 {formatMoneyCompact(
                   next.revenueEstimate,
                   locale,
-                  typeof paraOpt === "string" ? paraOpt : null,
+                  paraOpt,
                 )}
               </dd>
             </div>

@@ -10,7 +10,7 @@ import { logoSrc } from "@/lib/logos";
 import { displayBasis, quoteBasis, isSessionTrade, todayEt, type MarketStatus } from "@/lib/market-hours";
 import type { Quote } from "@/lib/providers/types";
 import { industryLabel } from "@/lib/sectors";
-import { ordinarySharesPerAds } from "@/lib/market-cap";
+import { ordinarySharesPerAds } from "@/lib/listing";
 import { formatEtDateCompact, formatMoneyCompact, formatPercent, formatPrice, SIGN_GAP } from "@/lib/utils";
 
 /**

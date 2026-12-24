@@ -1,11 +1,11 @@
+import { getKeyMetrics } from "@/lib/stock-metrics";
 import styles from "../stock.module.css";
 import depth from "./depth.module.css";
 import { Panel, PanelHeader } from "@/components/ui/primitives";
-import { getStatus, getSymbolNames } from "@/lib/data";
+import { getStatus } from "@/lib/data";
 import { type Dictionary, type Locale } from "@/lib/i18n";
 import { getDisplayQuote } from "@/lib/providers";
 import { COMPLIANCE_THRESHOLD, screenCompliance } from "@/lib/compliance";
-import { getKeyMetrics } from "@/lib/providers/finnhub";
 import { cn, formatPercentPlain, NO_VALUE } from "@/lib/utils";
 
 /**
@@ -22,20 +22,17 @@ export async function ComplianceCard({
   t: Dictionary;
 }) {
   const status = await getStatus();
-  const [metricsResult, quoteResult, meta] = await Promise.all([
+  const [metricsResult, quoteResult] = await Promise.all([
     getKeyMetrics(symbol),
     getDisplayQuote(symbol, status),
-    /* PARA BİRİMİ ŞART — MetricsCard'daki gerekçenin aynısı (500 satır
-       yukarıda). Metrik ucu hisse başı değerleri ana borsanın parasında
-       veriyor, fiyat dolar; kart ikisini bölüp SKHY'de %47.685 gibi
-       imkânsız oranlar, PDD ve NTES'te yanlış "Geçemiyor" basıyordu.
-       `getSymbolNames` istek içinde önbellekli, sayfa başı zaten çağırıyor. */
-    getSymbolNames([symbol]),
   ]);
 
   const metrics = metricsResult.ok ? metricsResult.data : null;
   const price = quoteResult.ok ? quoteResult.data.price : null;
-  const currency = meta[symbol]?.currency ?? null;
+  /* PARA BİRİMİ ŞART: hisse başı tutar ancak dolarsa fiyata bölünür. Kart
+     yerel tutarı dolar fiyatına bölüp SKHY'de %47.685 gibi imkânsız oranlar
+     basıyordu. Çeviri `lib/stock-metrics.ts`te; olmadıysa kod yabancı kalır. */
+  const currency = metrics?.currency ?? null;
 
   const result = screenCompliance({
     symbol,

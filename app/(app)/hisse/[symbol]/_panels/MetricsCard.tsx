@@ -1,18 +1,17 @@
-import { usdMarketCapInputs } from "@/lib/market-cap";
+import { getKeyMetrics } from "@/lib/stock-metrics";
 import { isSessionTrade } from "@/lib/market-hours";
 import styles from "../stock.module.css";
 import { DataError } from "@/components/ui/primitives";
 import { getStatus } from "@/lib/data";
 import { type Dictionary, type Locale } from "@/lib/i18n";
-import { getDisplayBars, getCompanyProfile, getDisplayQuote } from "@/lib/providers";
-import { getKeyMetrics } from "@/lib/providers/finnhub";
+import { getDisplayBars, getDisplayQuote } from "@/lib/providers";
 import { getSymbolDividends } from "@/lib/dividend-data";
 import { dividendCell } from "@/components/stock/dividend-copy";
 import { sessionQuote } from "@/lib/technical";
 import { etParts } from "@/lib/market-hours";
 import { peerSpread, type PeerMetric } from "@/lib/peer-spread";
 import { trAblative } from "@/lib/scorecard";
-import { cn, formatCompact, formatPercentPlain, formatPrice, formatVolume, NO_VALUE, bandFiyatiKapsiyorMu, peRatioOf } from "@/lib/utils";
+import { cn, formatCompact, formatEtDateCompact, formatPercentPlain, formatPrice, formatVolume, NO_VALUE, bandFiyatiKapsiyorMu, peRatioOf } from "@/lib/utils";
 import { sectorPeerValues } from "./peer-spreads";
 import { PeerStrip } from "./PeerStrip";
 import mx from "./metrics.module.css";
@@ -35,17 +34,9 @@ export async function MetricsCard({
   t: Dictionary;
 }) {
   const status = await getStatus();
-  const [metricsResult, quoteResult, profileResult, sectorPeers, barsResult, dividends] = await Promise.all([
+  const [metricsResult, quoteResult, sectorPeers, barsResult, dividends] = await Promise.all([
     getKeyMetrics(symbol),
     getDisplayQuote(symbol, status),
-    /* PARA BİRİMİ ŞART. Finnhub'ın metrik ucu EPS ve 52 hafta bandını
-       şirketin ANA BORSASININ para biriminde veriyor, bu tablo ise hepsini
-       dolar sanıp `$` basıyordu. TSM'de başlıktaki ADR fiyatı 419,55 $
-       dururken tabloda "52 Hafta En Yüksek 2.535,00 $" yazıyordu; sayı
-       doğru, para birimi yanlıştı (TWD) ve okuyucu fiyatı bandın çok
-       altında sanıyordu. Depoda 21 sembol USD dışı (TSM, ASML, PDD,
-       NTES, SKHY…). */
-    getCompanyProfile(symbol),
     /* Sektör kulvarının komşuları — Hisse Skor Kartı'yla aynı satırlar ve
        aynı kotasyon isteği (istek içi önbellek, `peer-spreads.ts`). */
     sectorPeerValues(symbol, status),
@@ -64,7 +55,11 @@ export async function MetricsCard({
   }
   const m = metricsResult.data;
   const quote = quoteResult.ok && !quoteResult.stale && isSessionTrade(quoteResult.data.tradedAt, status) ? sessionQuote(quoteResult.data, status) : null;
-  const currency = profileResult.ok ? usdMarketCapInputs(profileResult.data).currency : null;
+  const currency = m.currency;
+  /* PARA BİRİMİ ŞART. Sağlayıcı EPS'yi ana borsanın parasında veriyor ve bu
+     tablo bir dönem `$` basıyordu (TSM'de TWD). 24 Aralık 2026'dan beri tutar
+     `lib/stock-metrics.ts`te ABD birimi başına dolara çevrilmiş gelir; bu dal
+     yalnız çevrilemeyen (oranı belgesiz) yabancı şirkette açılır. */
   const homeCurrency = Boolean(currency && currency !== "USD");
 
   /* ÖLÇÜLER BU HİSSEYE AİT Mİ. Sağlayıcı BRK.B için A SINIFININ rakamlarını
@@ -443,6 +438,16 @@ export async function MetricsCard({
           (`peerAria`). */}
       {/* Para birimi başlıktaki dolar fiyatından farklıysa sebebi yazılır —
           yoksa okuyucu iki sayıyı yan yana koyup birini yanlış sanıyor. */}
+      {m.conversion && m.conversion.from !== "USD" && m.conversion.date && (
+        <p className="mt-2 border-t border-line-soft pt-2.5 text-small text-muted">
+          {t.stock.convertedEpsNote
+            .replaceAll("{code}", m.conversion.from)
+            .replace("{date}", formatEtDateCompact(m.conversion.date, locale))
+            .replace("{rate}", formatPrice(1 / m.conversion.rate, locale))}
+          {m.conversion.perUnit !== 1 &&
+            ` ${t.stock.convertedEpsUnit.replace("{n}", new Intl.NumberFormat(locale === "en" ? "en-US" : "tr-TR").format(m.conversion.perUnit))}`}
+        </p>
+      )}
       {homeCurrency && (
         <p className="mt-2 border-t border-line-soft pt-2.5 text-small text-muted">
           {t.stock.homeCurrencyNote.replace("{code}", currency!)}

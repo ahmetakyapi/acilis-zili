@@ -1,3 +1,4 @@
+import { getKeyMetrics } from "@/lib/stock-metrics";
 import "server-only";
 
 import { createHmac } from "node:crypto";
@@ -12,7 +13,6 @@ import { getCompanies, getStatus } from "@/lib/data";
 import { getSymbolDividends } from "@/lib/dividend-data";
 import { yieldNumber } from "@/lib/dividends";
 import { getChartBars } from "@/lib/providers";
-import { getKeyMetrics } from "@/lib/providers/finnhub";
 import { SUB_INDUSTRIES } from "@/db/seed/sub-industries";
 import { etParts } from "@/lib/market-hours";
 import { getAllMetrics } from "@/lib/symbol-metrics";

@@ -1,3 +1,4 @@
+import { getMetricSeries, getMetricUnit, getRawMetrics } from "@/lib/stock-metrics";
 import "server-only";
 
 import { cache } from "react";
@@ -8,11 +9,11 @@ import { getLatestTarget, getNextEarnings, getStatus } from "@/lib/data";
 import { db } from "@/lib/db";
 import { getStockInvestors } from "@/lib/investor-data";
 import { addEtDays, boundedTtl, daysBetweenEt, isSessionTrade, todayEt } from "@/lib/market-hours";
-import { capFromUsdInputs, usdMarketCapInputs } from "@/lib/market-cap";
+import { capFromUsdInputs, proveUnits, usdMarketCapInputs } from "@/lib/market-cap";
 import { getCompanyProfile, getQuote } from "@/lib/providers";
 import { getPeriodChanges } from "@/lib/providers/alpaca";
 import { getRecommendations } from "@/lib/providers/finnhub";
-import { getInsiderSentiment, getMetricSeries, getRawMetrics } from "@/lib/providers/finnhub-depth";
+import { getInsiderSentiment } from "@/lib/providers/finnhub-depth";
 import { getSharesSeries } from "@/lib/providers/sec-edgar";
 import type { DataSource } from "@/lib/providers/types";
 import { earningsAnalyses } from "@/lib/schema";
@@ -120,8 +121,9 @@ export const loadScreen = cache(async function loadScreen(rawSymbol: string, loc
   const sectorEtf = sector ? (SECTOR_ETF[sector] ?? null) : null;
   const today = todayEt();
 
-  const [quote, profile, raw, series, changes, shares, investors, sentiment, recos, consensus, analysisTarget, analysis, next] =
+  const [unit, quote, profile, raw, series, changes, shares, investors, sentiment, recos, consensus, analysisTarget, analysis, next] =
     await Promise.all([
+      getMetricUnit(symbol),
       getQuote(symbol, status),
       getCompanyProfile(symbol),
       getRawMetrics(symbol),
@@ -153,8 +155,9 @@ export const loadScreen = cache(async function loadScreen(rawSymbol: string, loc
   const marketCap = capFromUsdInputs(capital, price);
   // Yerel para cinsinden pay başı nakit ve bant, ADS adedi ya da USD
   // fiyatıyla birleştirilemez. Yalnız oran sağlayan ölçüler bağımsızdır.
-  const domestic = capital?.currency === "USD";
-  const sharesOut = domestic ? capital.shareOutstanding : null;
+  // Çeviri `lib/stock-metrics.ts`te; olmadıysa kod yabancı kalır.
+  const domestic = unit.currency === "USD";
+  const sharesOut = domestic && capital ? proveUnits(capital, price).shareOutstanding : null;
   const industry = profile.ok ? profile.data.industry : null;
   /* Banka ve sigortada cari oran raporlanmıyor, borç/özsermaye işin
      doğası gereği yüksek, serbest nakit akışı mevduat hareketiyle oynuyor:

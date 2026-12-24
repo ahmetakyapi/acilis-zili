@@ -1,3 +1,4 @@
+import { getKeyMetrics } from "@/lib/stock-metrics";
 import { adsUnit } from "@/lib/company-card";
 import { usdMarketCapInputs } from "@/lib/market-cap";
 import { LogoImage } from "@/components/ui/LogoImage";
@@ -24,7 +25,6 @@ import { watchlistItems, watchlists } from "@/lib/schema";
 import { getStatus, getSymbolNames, liveMarketCap } from "@/lib/data";
 import { type Dictionary, type Locale } from "@/lib/i18n";
 import { getCompanyProfile, getDisplayQuote } from "@/lib/providers";
-import { getKeyMetrics } from "@/lib/providers/finnhub";
 import { week52Band } from "./shared";
 import { Week52Band } from "./Week52Band";
 import { companySector } from "@/lib/company-sector";
@@ -154,7 +154,6 @@ export async function StockHeader({
   const band = week52Band(
     metricsForBand.ok ? metricsForBand.data : null,
     quoteResult.ok ? quoteResult.data.price : null,
-    names[symbol]?.currency ?? null,
   );
 
   const profile = profileResult.ok ? profileResult.data : null;

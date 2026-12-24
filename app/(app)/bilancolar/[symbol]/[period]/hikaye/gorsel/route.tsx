@@ -1,3 +1,4 @@
+import { currencyOption } from "@/lib/utils";
 import { ImageResponse } from "next/og";
 import { getSymbolNames } from "@/lib/data";
 import { isStoryKind, STORY_MIN_CARDS } from "@/lib/earnings-story";
@@ -77,7 +78,7 @@ export async function GET(
         symbol={symbol}
         periodLabel={story.row.periodLabel}
         logo={logos.get(symbol)}
-        currency={names[symbol]?.currency || true}
+        currency={currencyOption(names[symbol]?.currency)}
         size={size}
         locale={locale}
         t={t}

@@ -1,7 +1,7 @@
+import { getKeyMetrics } from "@/lib/stock-metrics";
 import type { Dictionary, Locale } from "@/lib/i18n";
-import { getStatus, getSymbolNames } from "@/lib/data";
+import { getStatus } from "@/lib/data";
 import { getDisplayQuote } from "@/lib/providers";
-import { getKeyMetrics } from "@/lib/providers/finnhub";
 import { peerSpread } from "@/lib/peer-spread";
 import { daysBetweenEt, isSessionTrade } from "@/lib/market-hours";
 import { bandFiyatiKapsiyorMu, formatPercentPlain, peRatioOf } from "@/lib/utils";
@@ -45,13 +45,12 @@ import { sectorPeerValues } from "./peer-spreads";
  */
 export async function ValuationDek({ symbol, locale, t }: { symbol: string; locale: Locale; t: Dictionary }) {
   const status = await getStatus();
-  const [metrics, quote, names, peers] = await Promise.all([
+  const [metrics, quote, peers] = await Promise.all([
     getKeyMetrics(symbol),
     getDisplayQuote(symbol, status),
-    getSymbolNames([symbol]),
     sectorPeerValues(symbol, status),
   ]);
-  const currency = names[symbol]?.currency ?? null;
+  const currency = metrics.ok ? metrics.data.currency : null;
   const price = quote.ok && !quote.stale && isSessionTrade(quote.data.tradedAt, status) ? quote.data.price : null;
   const m = metrics.ok ? metrics.data : null;
   if (!m || !peers || currency !== "USD" || !bandFiyatiKapsiyorMu(price, m.low52, m.high52)) {

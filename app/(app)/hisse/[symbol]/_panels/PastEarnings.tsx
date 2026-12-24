@@ -11,7 +11,7 @@ import { getEarningsSurprises } from "@/lib/providers/finnhub";
 import { todayEt } from "@/lib/market-hours";
 import { ScrollEdges } from "@/components/ui/ScrollEdges";
 import { cn, directionWash, formatMoneyCompact, formatEtDateMedium, formatPrice } from "@/lib/utils";
-import { type EarningsItem, symbolEarnings, paraSecenegi, paraKoduOf } from "./shared";
+import { type EarningsItem, symbolEarnings, paraSecenegi } from "./shared";
 
 /**
  * Geçmiş bilançolar — dönem başına sapma, sonra onu üreten EPS beklentisi
@@ -273,7 +273,7 @@ export async function PastEarnings({
                   {hasRevenue && row.revenueActual !== null && (
                     <span className={cn("numeral whitespace-nowrap", revenueColumn && "sm:hidden")}>
                       {row.reportDate && <span aria-hidden className={cn(dateColumn && "md:hidden")}>· </span>}
-                      {t.earnings.revenueShort} {formatMoneyCompact(row.revenueActual, locale, paraKoduOf(paraOpt))}
+                      {t.earnings.revenueShort} {formatMoneyCompact(row.revenueActual, locale, paraOpt)}
                     </span>
                   )}
                   </span>
@@ -324,7 +324,7 @@ export async function PastEarnings({
                           ? formatMoneyCompact(
                               row.revenueEstimate,
                               locale,
-                              paraKoduOf(paraOpt),
+                              paraOpt,
                             )
                           : <EmptyValue label={t.common.noData} className={quiet} />}
                       </td>
@@ -335,7 +335,7 @@ export async function PastEarnings({
                           {formatMoneyCompact(
                             row.revenueActual,
                             locale,
-                            paraKoduOf(paraOpt),
+                            paraOpt,
                           )}
                         </span>
                       ) : (
@@ -343,7 +343,7 @@ export async function PastEarnings({
                       )}
                       {!revenueEstimateColumn && row.revenueEstimate !== null && (
                         <span className="mt-0.5 hidden text-tiny text-muted lg:block">
-                          {t.calendar.forecast} {formatMoneyCompact(row.revenueEstimate, locale, paraKoduOf(paraOpt))}
+                          {t.calendar.forecast} {formatMoneyCompact(row.revenueEstimate, locale, paraOpt)}
                         </span>
                       )}
                     </td>
@@ -381,7 +381,7 @@ function SurprisePill({
 }: {
   surprise: EpsSurprise;
   locale: Locale;
-  currency: string | true;
+  currency: string | boolean;
   title: string;
 }) {
   return (

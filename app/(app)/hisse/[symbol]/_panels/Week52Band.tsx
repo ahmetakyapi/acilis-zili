@@ -56,15 +56,15 @@ export function Week52Band({
   t: Dictionary;
   className?: string;
 }) {
-  /* Dipten ve zirveden uzaklık — yalnız eksen çizildiğinde (dolar cinsinden
-     fiyat banda aitse); ADR'de fiyat ile uçlar farklı para biriminde. */
-  const distance = band.onRail ? bandDistance(price, band.low, band.high) : null;
+  /* Dipten ve zirveden uzaklık. 24 Aralık 2026'dan beri ADR'de de var: bant
+     artık sitenin kendi dolar barlarından (`week52Band`). */
+  const distance = bandDistance(price, band.low, band.high);
   /* TEK CÜMLE (19 Aralık 2026, mobil turu 3; brif: "Tepeye %x uzakta").
      Uçların altında iki ayrı uzaklık etiketi vardı ("Dibin %67 Üstünde" /
      "Zirvenin %23 Altında"); göz iki köşeyi okuyup birleştiriyordu. Şimdi
      şeridin altında tek cümle (`week52Line`), uçlarda yalnız değerler. */
   const line = week52Line(distance, t.stockHero, locale);
-  const drawn = band.onRail && price !== null && band.position !== null;
+  const drawn = price !== null && band.position !== null;
   return (
     <PlayOnView className={cn(styles.band52, className)}>
       <div className={styles.bandHead}>
@@ -97,11 +97,11 @@ export function Week52Band({
         <dl className={styles.bandEnds}>
           <div data-end="low">
             <dt className={distance ? "sr-only" : undefined}>{t.chart.periodLow}</dt>
-            <dd className="numeral">{formatPrice(band.low, locale, { currency: band.para })}</dd>
+            <dd className="numeral">{formatPrice(band.low, locale, { currency: true })}</dd>
           </div>
           <div data-end="high">
             <dt className={distance ? "sr-only" : undefined}>{t.chart.periodHigh}</dt>
-            <dd className="numeral">{formatPrice(band.high, locale, { currency: band.para })}</dd>
+            <dd className="numeral">{formatPrice(band.high, locale, { currency: true })}</dd>
           </div>
         </dl>
       </div>

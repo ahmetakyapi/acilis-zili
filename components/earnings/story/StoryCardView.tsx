@@ -55,7 +55,7 @@ export function StoryCardView({
   images: { portrait: string; landscape: string; portraitName: string; landscapeName: string };
   /** Analiz sayfasının yolu (dil öneksiz) — özet kartının dibindeki bağlantı. */
   analysisPath: string;
-  currency: string | true;
+  currency: string | boolean;
   locale: Locale;
   t: Dictionary;
 }) {
@@ -110,7 +110,7 @@ function ExpectBody({
   t,
 }: {
   card: Extract<StoryCard, { kind: "beklenti" }>;
-  currency: string | true;
+  currency: string | boolean;
   locale: Locale;
   t: Dictionary;
 }) {

@@ -1,0 +1,101 @@
+import { cache } from "react";
+import { listingOf, trailingEps } from "./listing";
+import { getStatus, getSymbolNames } from "./data";
+import { usdMarketCapInputs } from "./market-cap";
+import { getCompanyProfile, getDisplayBars } from "./providers";
+import { getEarningsSurprises, keyMetricsFrom } from "./providers/finnhub";
+import * as depth from "./providers/finnhub-depth";
+import { ok, type KeyMetrics, type ProviderResult } from "./providers/types";
+import { bandsOverlap, metricFactor, scaleMetrics, scaleSeries, type MetricUnit } from "./metric-unit";
+
+/**
+ * HİSSE BAŞI ÖLÇÜLERİN TEK KAPISI (24 Aralık 2026).
+ *
+ * Sağlayıcı yabancı şirketin kârını ADİ PAY başına ve raporlama parasında,
+ * BRK.B'ninkini A payı başına veriyor. Ekranlar bunu tek tek ayıklıyordu ve
+ * unutulan her yerde TWD tutarı `$` ile basılıyordu. Burada tutarlar bir kez
+ * "ABD'de işlem gören bir birim, dolar"a çevrilir; hisse başı ölçü isteyen
+ * herkes sağlayıcı dosyasını değil bu dosyayı çağırır. Çevrilemiyorsa
+ * `currency` raporlama parasını taşır ve fiyatla bölünmez.
+ */
+export const getMetricUnit = cache(async (symbol: string): Promise<MetricUnit> => {
+  const listing = listingOf(symbol);
+  if (listing) return metricFactor(listing.currency, listing.perUnit);
+  const meta = (await getSymbolNames([symbol]).catch(() => ({} as Awaited<ReturnType<typeof getSymbolNames>>)))[symbol];
+  // Birimi kanıtlanmamış yabancı pay (adet saklı değerle uyuşmuyor) bölünmez.
+  if (meta?.foreign && meta.shareOutstanding === null) {
+    return { currency: meta.currency === "USD" ? null : meta.currency, factor: 1, conversion: null };
+  }
+  /* Tablodaki profil tazelenmemişse canlı profile sorulur: AAPL'ın F/K'sı
+     yalnız satırı eskidiği için gizlenmesin. */
+  let currency = meta?.currency ?? null;
+  if (!currency) {
+    const profile = await getCompanyProfile(symbol).catch(() => null);
+    const inputs = profile?.ok && !profile.stale ? usdMarketCapInputs(profile.data) : null;
+    currency = inputs && !inputs.unitUnproven ? inputs.currency : null;
+  }
+  return metricFactor(currency, 1);
+});
+
+/** 52 hafta bandı sitenin kendi günlük barlarından: her zaman dolar, bölünmeye
+ * göre düzeltilmiş ve bugünü de kapsar. Sağlayıcının alanı GOOG'da öteki
+ * sınıfın, TSLA'da bir seans eskiydi (498,83 yerine 491,97). */
+const yearBand = cache(async (symbol: string) => {
+  const bars = await getDisplayBars(symbol, "1Y", await getStatus()).catch(() => null);
+  if (!bars?.ok || bars.stale || bars.data.length === 0) return null;
+  return {
+    high: Math.max(...bars.data.map((bar) => bar.high)),
+    low: Math.min(...bars.data.map((bar) => bar.low)),
+  };
+});
+
+/** `ownBand: false` toplu okuma içindir (cron, tema havuzu): bant için sembol
+ * başına bar isteği açılmaz. Eşlenmiş şirkette bant yine barlardandır, çünkü
+ * sağlayıcının bandı orada başka borsanın parasıdır. */
+export const getRawMetrics = cache(async (symbol: string, ownBand = true): Promise<ProviderResult<Record<string, unknown>>> => {
+  const listing = listingOf(symbol);
+  const [raw, unit, band, rows] = await Promise.all([
+    depth.getRawMetrics(symbol),
+    getMetricUnit(symbol),
+    ownBand || listing ? yearBand(symbol) : null,
+    listing?.trailing === "rows" ? getEarningsSurprises(symbol) : null,
+  ]);
+  if (!raw.ok) return raw;
+  const metric = { ...raw.data };
+  if (listing?.trailing === "rows") {
+    metric.epsTTM = trailingEps(listing, null, rows?.ok ? rows.data : []);
+    metric.epsBasicExclExtraItemsTTM = null;
+  }
+  const own = !listing && unit.currency === "USD";
+  /* Sağlayıcının bandı hiç kesişmiyorsa rakamlar başka bir payındır (BRK.B'de
+     A sınıfı böyle yakalanmıştı). O bant bırakılır ki `bandFiyatiKapsiyorMu`
+     hisse başı tutarları elemeyi sürdürsün. */
+  const foreignClass = own && band !== null && !bandsOverlap(band, metric["52WeekLow"], metric["52WeekHigh"]);
+  if (!foreignClass) {
+    metric["52WeekHigh"] = band?.high ?? (own ? metric["52WeekHigh"] : null);
+    metric["52WeekLow"] = band?.low ?? (own ? metric["52WeekLow"] : null);
+  }
+  return ok(scaleMetrics(metric, unit.factor), raw.source, { fetchedAt: raw.fetchedAt, stale: raw.stale });
+});
+
+export async function getMetricSeries(symbol: string) {
+  const [series, unit] = await Promise.all([depth.getMetricSeries(symbol), getMetricUnit(symbol)]);
+  if (!series.ok) return series;
+  return ok({
+    annual: scaleSeries(series.data.annual, unit.factor),
+    quarterly: scaleSeries(series.data.quarterly, unit.factor),
+  }, series.source, { fetchedAt: series.fetchedAt, stale: series.stale });
+}
+
+export type StockMetrics = KeyMetrics & Pick<MetricUnit, "currency" | "conversion">;
+
+export async function getKeyMetrics(symbol: string, ownBand = true): Promise<ProviderResult<StockMetrics>> {
+  const [raw, unit] = await Promise.all([getRawMetrics(symbol, ownBand), getMetricUnit(symbol)]);
+  if (!raw.ok) return raw;
+  return ok(
+    { ...keyMetricsFrom(raw.data as Record<string, number | null>), currency: unit.currency, conversion: unit.conversion },
+    raw.source,
+    { fetchedAt: raw.fetchedAt, stale: raw.stale },
+  );
+}
+

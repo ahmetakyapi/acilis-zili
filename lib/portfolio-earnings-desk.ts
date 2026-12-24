@@ -308,7 +308,7 @@ async function measure(userId: string, locale: Locale, holidays: MarketHoliday[]
       {
         picked: p,
         name: names[p.row.symbol]?.name ?? p.row.symbol,
-        currency: names[p.row.symbol]?.currency && names[p.row.symbol]!.currency !== "USD" ? names[p.row.symbol]!.currency! : null,
+        currency: names[p.row.symbol]?.currency === "USD" ? null : (names[p.row.symbol]?.currency ?? ""),
         past: past.filter((r) => r.symbol === p.row.symbol),
         bars: yearBars[i]!,
         row: byRow.get(p.row.symbol) ?? null,

@@ -12,7 +12,7 @@ import { getDictionary, type Locale } from "./i18n";
 import { withLocale } from "./i18n/routing";
 import { analysisHref } from "./analysis";
 import { shortCompanyName } from "./seo-titles";
-import { formatEventValue, formatMoneyCompact, formatPercent, formatPrice } from "./utils";
+import { formatEventValue, formatMoneyCompact, formatPercent, formatPrice, currencyOption } from "./utils";
 import { epsSurprise, revenueSurprise, type Surprise } from "./earnings-week";
 import { flowDeviation } from "./release-deviation";
 import { industryLabel, sectorLabel } from "./sectors";
@@ -221,8 +221,8 @@ export async function loadDayFlow(locale: Locale, userId?: string, requestedDate
        sayıyı dolar basıyordu; sağlayıcının tahmin ve sonuçları ana borsanın
        parasında geliyor (gerekçe `EarningsCalendar` → `cardFigures`). `||`,
        `??` değil: `symbols.currency` boş dize olabiliyor. */
-    const money = { currency: info?.currency || true } as const;
-    const code = info?.currency || null;
+    const money = { currency: currencyOption(info?.currency) } as const;
+    const code = currencyOption(info?.currency);
     const surpriseOf = (value: Surprise | null): FlowSurprise | undefined => value
       ? { direction: value.direction, pct: value.ratio === null ? undefined : formatPercent(value.ratio * 100, locale, SURPRISE_DIGITS) }
       : undefined;

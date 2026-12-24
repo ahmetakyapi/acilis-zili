@@ -131,7 +131,7 @@ const loadTheme = cache(async function loadTheme(slug: string) {
 
   const memberSymbols =
     theme.symbols === "katilim"
-      ? await katilimMembers(await katilimPool(), quotes, names)
+      ? await katilimMembers(await katilimPool(), quotes)
       : [...theme.symbols];
 
   const rows = memberSymbols

@@ -208,7 +208,7 @@ function Body({
   card: StoryCard;
   scale: Scale;
   size: StoryOgSize;
-  currency: string | true;
+  currency: string | boolean;
   locale: Locale;
   t: Dictionary;
 }) {
@@ -421,7 +421,7 @@ export function StoryOgCard({
   symbol: string;
   periodLabel: string;
   logo: string | undefined;
-  currency: string | true;
+  currency: string | boolean;
   size: StoryOgSize;
   locale: Locale;
   t: Dictionary;

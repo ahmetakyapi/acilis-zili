@@ -1,3 +1,4 @@
+import { getMetricUnit, getRawMetrics } from "@/lib/stock-metrics";
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { z } from "zod";
@@ -6,7 +7,6 @@ import { compareNoteKey, completedCloses, rankByReturn, seriesStats, type Series
 import type { CompareRange } from "@/lib/compare";
 import { getStatus, getSymbolNames } from "@/lib/data";
 import { getChartBarsMulti } from "@/lib/providers";
-import { getRawMetrics } from "@/lib/providers/finnhub-depth";
 import { storedMetricsFrom } from "@/lib/scorecard";
 import { industryLabel, sectorLabel } from "@/lib/sectors";
 import { BILINGUAL_RULES, ruleList } from "@/lib/claude-prompt-rules";
@@ -112,6 +112,7 @@ async function build(symbols: string[], range: CompareRange): Promise<Built | nu
     getSymbolNames(symbols),
     ...symbols.map((symbol) => getRawMetrics(symbol)),
   ]);
+  const units = await Promise.all(symbols.map((symbol) => getMetricUnit(symbol)));
 
   const statsOf = (symbol: string) => {
     const closes = completedCloses(bars[symbol], expected, { weekly, daily: daily[symbol] });
@@ -146,7 +147,7 @@ async function build(symbols: string[], range: CompareRange): Promise<Built | nu
       const forwardPe = raw && typeof raw.forwardPE === "number" && Number.isFinite(raw.forwardPE) && raw.forwardPE > 0 ? raw.forwardPE : null;
       /* F/K yalnız dolarla raporlayanda ve son TAMAMLANMIŞ kapanıştan
          (yazma katmanı): ADR'de hisse başı kâr ana borsanın parasında. */
-      const usd = meta?.currency === "USD";
+      const usd = units[i]?.currency === "USD";
       const lastClose = completedCloses(bars[s.symbol], expected, { weekly, daily: daily[s.symbol] })!.at(-1)!.close;
       const pe = usd && m && bandFiyatiKapsiyorMu(lastClose, m.low52, m.high52)
         ? peRatioOf(lastClose, m.epsTTM) : null;

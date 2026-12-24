@@ -1,3 +1,4 @@
+import { getKeyMetrics } from "@/lib/stock-metrics";
 import { PageShare } from "@/components/article/PageShare";
 import { MotionExperience, ScrollProgress } from "@/components/motion/PremiumMotion";
 import polish from "@/components/motion/UtilityExperience.module.css";
@@ -33,7 +34,6 @@ import { rateLimit, requestKey } from "@/lib/rate-limit";
 import { CompareAdd } from "@/components/markets/CompareAdd";
 import { RangeTrack, ScaleBar } from "@/components/markets/CompareScale";
 import { getDisplayBarsMulti, getDisplayQuotes } from "@/lib/providers";
-import { getKeyMetrics } from "@/lib/providers/finnhub";
 import { isEvdsConfigured } from "@/lib/providers/evds";
 import { CURRENCY_MODES, isCurrencyMode, type CurrencyMode } from "@/lib/fx";
 import { feedNotice } from "@/components/stock/quote-session";
@@ -440,8 +440,12 @@ export async function CompareBoard({
    * yan yana bastığı için ayrımı bilmek zorunda. Depoda 21 sembol böyle:
    * TSM (TWD), ASML (EUR), PDD/NTES (CNY), SKHY (KRW)…
    */
+  const metrikParasi = (i: number) => {
+    const sonuc = metricResults[i];
+    return sonuc?.ok ? sonuc.data.currency : null;
+  };
   const yabanciPara = (i: number) => {
-    const kod = names[symbols[i]]?.currency;
+    const kod = metrikParasi(i);
     return Boolean(kod && kod !== "USD");
   };
   const yabanciSembol = symbols.filter((_, i) => yabanciPara(i));
@@ -452,7 +456,7 @@ export async function CompareBoard({
      gelmeli" kuralının tam karşılığı. */
   const peRatioFor = (i: number) => {
     const metrics = metricResults[i];
-    const code = names[symbols[i]]?.currency;
+    const code = metrikParasi(i);
     if (!metrics?.ok || !code) return null;
     if (code !== "USD") return metrics.data.peRatio;
     const price = quotes[symbols[i]]?.price;
@@ -617,20 +621,11 @@ export async function CompareBoard({
         const metrics = metricResults[i];
         if (!metrics?.ok || metrics.data.low52 === null || metrics.data.high52 === null)
           return NO_VALUE;
-        /* Bant da ana borsanın parasında: ASML'de fiyat satırı "1.763,39"
-           (dolar) derken bant "611,80 — 1.741,00" (euro) yazıyordu, yani
-           hisse kendi 52 haftalık zirvesinin ÜSTÜNDE duruyor gibi
-           görünüyordu. Kod yazılınca ikisinin farklı ölçüler olduğu
-           okunuyor. */
-        const kod = names[symbols[i]]?.currency;
-        if (!kod || !(metrics.data.low52 > 0 && metrics.data.high52 > metrics.data.low52)) return NO_VALUE;
-        if (kod === "USD" && !bandFiyatiKapsiyorMu(quotes[symbols[i]]?.price, metrics.data.low52, metrics.data.high52)) return NO_VALUE;
-        /* PARA BİRİMİ YALNIZCA DOLAR DIŞINDA. Tablonun geri kalanı
-           birimsiz okunuyor — "Son Fiyat" satırı da "181,44" diyor, "$"
-           demiyor — ve bandın tek başına simge taşıması tutarsızdı. Simgenin
-           iş gördüğü tek yer ADR satırı: orada bant ana borsanın parasında
-           ve KOD yazılmazsa dolar sanılıyor. Dipnot da o hâlde basılıyor. */
-        const yabanci = kod && kod !== "USD" ? kod : false;
+        /* Bant her zaman dolar: sitenin kendi barlarından (24 Aralık 2026,
+           `lib/stock-metrics.ts`). Eskiden ADR'de ana borsanın parasıydı ve
+           ASML kendi zirvesinin üstünde duruyor gibi okunuyordu. */
+        if (!(metrics.data.low52 > 0 && metrics.data.high52 > metrics.data.low52)) return NO_VALUE;
+        if (!bandFiyatiKapsiyorMu(quotes[symbols[i]]?.price, metrics.data.low52, metrics.data.high52)) return NO_VALUE;
         /* BANT KURUŞ İSTEMEZ. İki uç 64 piksellik sütuna iki satır hâlinde
            sığıyordu ("86,62" / "212,19 $" alt alta, satır 72px; öteki
            satırlar 55px — ölçüldü) ve raggedlığın tek kaynağı buydu. Kuruş
@@ -640,11 +635,8 @@ export async function CompareBoard({
            bantta kuruş yok, tek haneli bir hissede iki hane duruyor. */
         const basamak =
           metrics.data.high52 >= 100 ? 0 : metrics.data.high52 >= 10 ? 1 : 2;
-        const opts = { currency: yabanci, digits: basamak } as const;
-        /* İŞARETÇİ YALNIZCA AYNI PARA BİRİMİNDE — gerekçesi
-           `RangeTrack`in başında: ADR'de fiyat dolar, bant ana borsanın
-           parası ve işaretçi bandın dışına düşer. */
-        const fiyat = yabanciPara(i) ? null : quotes[symbols[i]]?.price;
+        const opts = { digits: basamak } as const;
+        const fiyat = quotes[symbols[i]]?.price;
         const bant = metrics.data.high52 - metrics.data.low52;
         const yer =
           typeof fiyat === "number" && bant > 0
@@ -1152,7 +1144,7 @@ export async function CompareBoard({
                 "{codes}",
                 [
                   ...new Set(
-                    yabanciSembol.map((sym) => names[sym]?.currency ?? "?"),
+                    yabanciSembol.map((sym) => metrikParasi(symbols.indexOf(sym)) ?? "?"),
                   ),
                 ].join(", "),
               )}

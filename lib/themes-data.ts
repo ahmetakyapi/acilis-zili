@@ -1,10 +1,10 @@
+import { getKeyMetrics } from "@/lib/stock-metrics";
 import { sessionPrice } from "@/lib/market-cap";
 import { cache } from "react";
 import { ALL_MEMBERS, primaryOnly } from "@/db/seed/indices";
 import { getSymbolNames, liveMarketCap, type SymbolMeta } from "@/lib/data";
 import { screenCompliance } from "@/lib/compliance";
 import { etParts, quoteBasis, type MarketStatus, type QuoteBasis } from "@/lib/market-hours";
-import { getKeyMetrics } from "@/lib/providers/finnhub";
 import type { Quote } from "@/lib/providers/types";
 import { THEMES } from "@/content/themes";
 
@@ -67,9 +67,9 @@ export const katilimPool = cache(async function katilimPool(): Promise<string[]>
   const names = await getSymbolNames(members.map((member) => member.symbol));
   return members
     .map((member) => ({ symbol: member.symbol, meta: names[member.symbol] }))
-    /* Yalnızca USD: oranlar pay ile paydanın aynı parada olmasını istiyor
-       (gerekçe `ComplianceInputs.currency`). */
-    .filter((row) => row.meta?.currency === "USD" && (row.meta.marketCap ?? 0) > 0)
+    /* Piyasa değeri her zaman dolar; hisse başı tutarın parasını eleme
+       kendisi sorar (gerekçe `ComplianceInputs.currency`). */
+    .filter((row) => (row.meta?.marketCap ?? 0) > 0)
     .sort((a, b) => (b.meta!.marketCap ?? 0) - (a.meta!.marketCap ?? 0))
     .slice(0, KATILIM_POOL)
     .map((row) => row.symbol);
@@ -84,9 +84,8 @@ export const katilimPool = cache(async function katilimPool(): Promise<string[]>
 export async function katilimMembers(
   pool: readonly string[],
   quotes: Record<string, Quote>,
-  names: Record<string, SymbolMeta>,
 ): Promise<string[]> {
-  const metrics = await Promise.all(pool.map((symbol) => getKeyMetrics(symbol)));
+  const metrics = await Promise.all(pool.map((symbol) => getKeyMetrics(symbol, false)));
   return pool
     .filter((symbol, i) => {
       const result = metrics[i];
@@ -95,7 +94,7 @@ export async function katilimMembers(
         screenCompliance({
           symbol,
           price: quotes[symbol]?.price ?? null,
-          currency: names[symbol]?.currency ?? null,
+          currency: result.data.currency,
           bookValuePerShare: result.data.bookValuePerShare,
           debtToEquity: result.data.debtToEquity,
           cashPerShare: result.data.cashPerShare,

@@ -171,8 +171,9 @@ const usd2 = (value: number) => ({ tr: formatPrice(value, "tr", { currency: true
    "$27,25" yazıyor, Claude "1.470 milyar $ gelir bekleniyor" diyordu; hemen
    altındaki Yaklaşan Bilanço kartı aynı sayıyı TWD ile gösteriyor. Sayı
    denetimi yalnız rakama baktığı için yanlış simge denetimden geçiyordu.
+   Dolar null, bilinmeyen para boş dize: orada sayı işaretsiz yazılır.
    Rakamlar artık kartla AYNI biçimlendiricilerden ve sembolün parasıyla. */
-const earningsCurrency = (code: string | null | undefined) => (code && code !== "USD" ? code : null);
+const earningsCurrency = (code: string | null | undefined) => (code === "USD" ? null : (code ?? ""));
 const money2 = (value: number | null, currency: string | null) =>
   value === null ? null : { tr: formatPrice(value, "tr", { currency: currency ?? true }), en: formatPrice(value, "en", { currency: currency ?? true }) };
 const compact2 = (value: number | null, currency: string | null) =>

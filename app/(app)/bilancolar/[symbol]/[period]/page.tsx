@@ -1,3 +1,4 @@
+import { getKeyMetrics } from "@/lib/stock-metrics";
 import { sessionPrice } from "@/lib/market-cap";
 import { Cards } from "@phosphor-icons/react/dist/ssr";
 import { PageShare } from "@/components/article/PageShare";
@@ -37,7 +38,6 @@ import {
   getAnalysisLocales,
 } from "@/lib/data";
 import { getDisplayQuotes } from "@/lib/providers";
-import { getKeyMetrics } from "@/lib/providers/finnhub";
 import { estimateIsPast } from "@/lib/earnings-report";
 import { reportStatusLine } from "@/lib/report-opening";
 import { storyGuaranteed } from "@/lib/earnings-story";

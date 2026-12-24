@@ -37,10 +37,16 @@ paths:
   aynı kayda ait olmalı. Yalnız `lib/symbols.ts` içindeki bilinen sınıf
   eşlemelerini kullan. Gelecek zamanlı, sıfır veya geçersiz fiyatı kabul
   etme. Daha eski yanıt yeni işlemi önbellekte ezmemeli.
+- **Yabancı ihraççının kimliği `lib/listing.ts`te** (24 Aralık 2026): ana
+  borsa kodu, bir ABD biriminin kaç adi pay ettiği (SEC belgesiyle), kârın
+  parası. Hisse başı ölçü `lib/stock-metrics.ts`ten okunur, sağlayıcı
+  dosyasından değil: tutar ABD birimi başına dolara çevrilmiş gelir,
+  çevrilemezse `currency` yabancı kalır ve fiyata bölünmez. Bilinmeyen
+  para `$` ile basılmaz (`currencyOption`, `lib/utils.ts`).
 - **Birimleri profille birlikte güncelle.** Finnhub profilinin kodunu
   `matchesProfileTicker` ile doğrula. `profileUnits` milyonları adede
-  çevirir. Ülke, para birimi, pay adedi ve yerel piyasa değeri aynı
-  güncellemede yazılır. Eksik para birimine USD atama. Bu kural
+  çevirir. Ülke, para birimi, pay adedi ve dolara çevrilmiş piyasa
+  değeri aynı güncellemede yazılır. Eksik para birimine USD atama. Bu kural
   `scripts/sync-profiles.ts` için de geçerli.
 - **USD hesabı tek yerden geçer.** Ham profili `lib/market-cap.ts` içindeki
   `usdMarketCapInputs` ile bir kez dönüştür. `getSymbolNames` ve

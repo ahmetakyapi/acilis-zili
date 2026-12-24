@@ -82,7 +82,7 @@ export const loadThemeBoard = cache(async function loadThemeBoard() {
     THEMES.map(async (theme) => {
       const members =
         theme.symbols === "katilim"
-          ? await katilimMembers(pool, quotes, names)
+          ? await katilimMembers(pool, quotes)
           : [...theme.symbols];
       const rows = members.map((symbol) => themeRow(symbol, quotes, names, status, !quotesResult.ok || Boolean(quotesResult.stale)));
       const moves = sameSessionMoves(rows);

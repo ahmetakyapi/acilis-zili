@@ -16,7 +16,7 @@ import { isTradingDay, nextTradingDay, todayEt } from "@/lib/market-hours";
 import { type Dictionary, type Locale } from "@/lib/i18n";
 import { epsSurprise, revenueSurprise, type Surprise } from "@/lib/earnings-week";
 import type { AnalysisBadge as AnalysisBadgeData } from "@/lib/data";
-import { cn, formatMoneyCompact, formatPercentPlain, formatPrice } from "@/lib/utils";
+import { cn, formatMoneyCompact, formatPercentPlain, formatPrice, currencyOption } from "@/lib/utils";
 import styles from "./EarningsToday.module.css";
 import { ListSkeleton } from "@/components/today/home/ListSkeleton";
 
@@ -344,7 +344,7 @@ export function EarningsTodayView({
             {phoneFigure(row, badge) && (
               <span className={styles.phoneFigure} data-reported={row.epsActual !== null || undefined}>
                 <span className={cn("numeral", styles.figureValue)}>
-                  {formatPrice((row.epsActual ?? row.epsEstimate)!, locale, { currency: row.currency ?? true })}
+                  {formatPrice((row.epsActual ?? row.epsEstimate)!, locale, { currency: currencyOption(row.currency) })}
                 </span>
                 <span className={styles.figureNote}>
                   {t.earnings.epsEstimateShort}
@@ -380,7 +380,7 @@ export function EarningsTodayView({
               estimate={row.epsEstimate}
               actual={row.epsActual}
               surprise={epsSurprise(row.epsActual, row.epsEstimate)}
-              format={(value) => formatPrice(value, locale, { currency: row.currency ?? true })}
+              format={(value) => formatPrice(value, locale, { currency: currencyOption(row.currency) })}
               locale={locale}
               t={t}
             />
@@ -389,7 +389,7 @@ export function EarningsTodayView({
               estimate={row.revenueEstimate}
               actual={row.revenueActual}
               surprise={revenueSurprise(row.revenueActual, row.revenueEstimate)}
-              format={(value) => formatMoneyCompact(value, locale, row.currency)}
+              format={(value) => formatMoneyCompact(value, locale, currencyOption(row.currency))}
               locale={locale}
               t={t}
             />

@@ -1452,7 +1452,7 @@ const tr = {
     /* Sağlayıcı başka bir menkul kıymetin rakamlarını gönderdiğinde.
        Ölçüldü: BRK.B için A sınıfının rakamları geliyor. */
     metricsMismatch:
-      "Veri sağlayıcı bu sembol için başka bir hisse sınıfının rakamlarını döndürüyor; hisse başına ölçüler gösterilmiyor.",
+      "Hisse başına ölçülerin bu paya ait olduğu doğrulanamadı; bu yüzden gösterilmiyor.",
     eps: "Hisse Başına Kâr",
     dividend: "Temettü Verimi",
     beta: "Beta",
@@ -1479,8 +1479,12 @@ const tr = {
        yüzde her hissede farklı. Sabit bir ek çoğu sayıda yanlış olurdu;
        "içinde" edatı sayıdan önce gelip sorunu tümüyle ortadan kaldırıyor. */
     week52Position: "Bant İçinde {value}",
+    /* Yabancı ihraççıda çevrilmiş kârın dayanağı; {unit} yalnız bir ABD birimi
+       tek paydan farklıysa basılır. */
+    convertedEpsNote: "Hisse başı kâr {code} tutarından çevrildi ({date} kuru, 1 $ = {rate} {code}).",
+    convertedEpsUnit: "ABD'de işlem gören bir birim {n} adi paya karşılık gelir.",
     homeCurrencyNote:
-      "Hisse başı kâr ve 52 hafta bandı şirketin ana borsasından, {code} cinsinden geliyor; başlıktaki dolar fiyatıyla doğrudan karşılaştırılamaz. F/K oranı da o borsanın kendi içinde hesaplanmıştır.",
+      "Hisse başı kâr şirketin raporlama parasında, {code} cinsinden; başlıktaki dolar fiyatıyla doğrudan karşılaştırılamaz. F/K oranı da o borsanın kendi içinde hesaplanmıştır.",
     analysts: "Analist Görüşleri",
     /* Kartın boşluğunu DOLDURAN değil, boşluğa HAK EDEN metin. Gerekçesi
        bileşenin kendi künyesinde: dağılımın en sık yanlış okunan üç yanı
@@ -1767,7 +1771,7 @@ const tr = {
     periodChange: "Dönem Getirisi",
     range52: "52 Hafta Aralığı",
     homeCurrencyNote:
-      "{symbols} ana borsasında {codes} cinsinden işlem görüyor: hisse başı kâr, 52 hafta bandı ve F/K oranı o borsadan geliyor, fiyat satırı ise ADR'nin doları. İki ölçü doğrudan karşılaştırılamaz.",
+      "{symbols} kârını {codes} cinsinden raporluyor: F/K oranı sağlayıcının hazır değeri, fiyat satırı ise ABD kotasyonunun doları. İki ölçü doğrudan karşılaştırılamaz.",
     /* Sözcük sırası dile bağlı; birleştirme İngilizcede "NVDA Remove From
        List" üretiyordu. Kalıp tam cümle, yer tutucu sözlükte. */
     remove: "{symbol} Sembolünü Listeden Çıkar",

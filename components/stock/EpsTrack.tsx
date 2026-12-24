@@ -48,7 +48,7 @@ export function EpsTrack({
   /** En yeni çeyrek başta — tablonun sırası. */
   rows: readonly PastQuarter[];
   locale: Locale;
-  currency: string | true;
+  currency: string | boolean;
   t: Dictionary;
 }) {
   const quarters = rows

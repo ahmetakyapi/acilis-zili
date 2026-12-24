@@ -1098,7 +1098,7 @@ const en: typeof tr = {
     movingAveragesShort:
       "Not enough history for an average; we have {n} trading days.",
     metricsMismatch:
-      "Our data provider returns another share class\u2019s figures for this symbol, so the per-share metrics are hidden.",
+      "We could not verify that the per-share figures belong to this share, so they are hidden.",
     eps: "Earnings per Share",
     dividend: "Dividend Yield",
     beta: "Beta",
@@ -1109,8 +1109,10 @@ const en: typeof tr = {
     country: "Country",
     week52Range: "52-Week Range",
     week52Position: "{value} Into the Band",
+    convertedEpsNote: "Earnings per share are converted from {code} ({date} rate, $1 = {rate} {code}).",
+    convertedEpsUnit: "One US-listed unit represents {n} ordinary shares.",
     homeCurrencyNote:
-      "Earnings per share and the 52-week range come from the company's home listing in {code}, so they cannot be compared directly with the dollar price above. The P/E ratio is likewise computed within that market.",
+      "Earnings per share are in the company's reporting currency, {code}, so they cannot be compared directly with the dollar price above. The P/E ratio is likewise computed within that market.",
     analysts: "Analyst Ratings",
     analystsNote:
       "These five buckets are the 12-month ratings of the analysts covering the stock. They are not a price target and they say nothing about timing. Ratings move slowly and in step, so the distribution usually turns after the price rather than before it.",
@@ -1345,7 +1347,7 @@ const en: typeof tr = {
     periodChange: "Period Return",
     range52: "52-Week Range",
     homeCurrencyNote:
-      "{symbols} trade in {codes} on their home exchange: earnings per share, the 52-week range and the P/E ratio come from that listing, while the price row is the ADR in dollars. The two are not directly comparable.",
+      "{symbols} report earnings in {codes}: the P/E ratio is the data provider's ready-made figure, while the price row is the US quote in dollars. The two are not directly comparable.",
     remove: "Remove {symbol} From the List",
     partialPeriod: "Partial Period",
     addCta: "Compare",

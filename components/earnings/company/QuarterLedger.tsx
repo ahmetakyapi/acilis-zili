@@ -96,7 +96,7 @@ export function QuarterLedger({
   /** Rapor günü (ET) → ertesi seansın yüzde değişimi. */
   reactions: ReadonlyMap<string, number>;
   move: LedgerMove | null;
-  currency: string | true;
+  currency: string | boolean;
   locale: Locale;
   labels: Labels;
 }) {

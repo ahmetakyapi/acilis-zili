@@ -15,7 +15,9 @@ import { db } from "../lib/db";
 import { symbols as symbolsTable } from "../lib/schema";
 import { ALL_MEMBERS } from "../db/seed/indices";
 import { sql } from "drizzle-orm";
-import { matchesProfileTicker, profileUnits } from "../lib/market-cap";
+import { capCurrency, isHomeCode, matchesListingCode } from "../lib/listing";
+import { profileUnits } from "../lib/market-cap";
+import { usdPer } from "../lib/usd-rate";
 
 type RawProfile = {
   name?: string;
@@ -46,7 +48,7 @@ async function fetchProfile(symbol: string): Promise<RawProfile | null> {
     }
     if (!res.ok) return null;
     const data = (await res.json()) as RawProfile;
-    return data?.name && matchesProfileTicker(symbol, data.ticker) ? data : null;
+    return data?.name && matchesListingCode(symbol, data.ticker) ? data : null;
   }
   return null;
 }
@@ -64,19 +66,20 @@ async function main() {
     done += 1;
 
     if (profile) {
+      const rate = await usdPer(capCurrency(profile.ticker!));
       batch.push({
         symbol: member.symbol,
         name: profile.name ?? member.name,
-        exchange: profile.exchange ?? null,
+        exchange: isHomeCode(profile.ticker) ? null : profile.exchange ?? null,
         sector: member.sector ?? null,
         industry: member.sub ?? profile.finnhubIndustry ?? null,
         logoUrl: profile.logo || null,
         country: profile.country?.trim().toUpperCase() || null,
         currency: profile.currency?.trim().toUpperCase() || null,
-        // Finnhub piyasa değerini MİLYON cinsinden ve yerel para biriminde verir.
-        marketCap: profileUnits(profile.marketCapitalization),
+        // MİLYON cinsinden ve kotasyonun işlem parasında gelir; dolar yazılır.
+        marketCap: rate && profile.marketCapitalization ? profileUnits(profile.marketCapitalization * rate.rate) : null,
         shareOutstanding: profileUnits(profile.shareOutstanding),
-        ipoDate: profile.ipo || null,
+        ipoDate: isHomeCode(profile.ticker) ? null : profile.ipo || null,
         weburl: profile.weburl || null,
         updatedAt: new Date(),
       });

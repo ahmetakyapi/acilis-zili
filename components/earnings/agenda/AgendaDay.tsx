@@ -10,7 +10,7 @@ import { epsSurprise, type ScheduleDay, type ScheduleRow } from "@/lib/earnings-
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { daysBetweenEt, SESSION_BOUNDS } from "@/lib/market-hours";
 import { clockOf, timePair, zoneTag } from "@/lib/session-clock";
-import { formatEtDateLong, formatMoneyCompact, formatPrice } from "@/lib/utils";
+import { formatEtDateLong, formatMoneyCompact, formatPrice, currencyOption } from "@/lib/utils";
 import { listLogoSrc } from "@/lib/logos";
 import styles from "./WeekAgenda.module.css";
 
@@ -167,7 +167,7 @@ function CompanyRow({
   t: Dictionary;
 }) {
   const a = t.calendarVisuals.agenda;
-  const currency = row.currency || true;
+  const currency = currencyOption(row.currency);
   const surprise = epsSurprise(row.epsActual, row.epsEstimate)?.direction ?? null;
   const reported = row.epsActual !== null;
   const eps = reported ? row.epsActual : row.epsEstimate;

@@ -1,3 +1,4 @@
+import { getKeyMetrics, getMetricUnit, getRawMetrics } from "@/lib/stock-metrics";
 import "server-only";
 import { createHash } from "node:crypto";
 import { unstable_cache } from "next/cache";
@@ -23,8 +24,7 @@ import { addEtDays, boundedTtl, candleTtlSeconds, daysBetweenEt, todayEt } from 
 import { barDate } from "@/lib/period-returns";
 import { getQuotes } from "@/lib/providers";
 import { getPeriodChanges } from "@/lib/providers/alpaca";
-import { getCompanyNews, getKeyMetrics, getRecommendations } from "@/lib/providers/finnhub";
-import { getRawMetrics } from "@/lib/providers/finnhub-depth";
+import { getCompanyNews, getRecommendations } from "@/lib/providers/finnhub";
 import { MOMENTUM_SESSIONS, SCORECARD_MIN_PEERS, scoreCard, storedMetricsFrom, type ScoreSubject } from "@/lib/scorecard";
 import { gather, holdingsOf } from "@/lib/portfolio-scan";
 import { logReason, userCacheTag } from "@/lib/user-tag";
@@ -438,7 +438,7 @@ async function buildContext(symbol: string, locale: Locale): Promise<Context> {
     getConsensusTarget(symbol).catch(() => null),
   ]);
   const company = names[symbol]?.name ?? symbol;
-  const currency = names[symbol]?.currency && names[symbol]!.currency !== "USD" ? names[symbol]!.currency! : null;
+  const currency = names[symbol]?.currency === "USD" ? null : (names[symbol]?.currency ?? "");
   const pct = (value: number, digits = 2) => formatPercentText(value, locale, digits);
   const usd = (value: number) => formatPrice(value, locale, { currency: true });
   const money = (value: number | null) => (value === null ? null : formatPrice(value, locale, { currency: currency ?? true }));
@@ -474,7 +474,8 @@ async function buildContext(symbol: string, locale: Locale): Promise<Context> {
      (para birimi dolar değil) mutlak tutarlar ana borsanın parasında: F/K
      sağlayıcının kendi oranı, 52 hafta bandı hiç girmez. */
   const m = metrics?.ok ? metrics.data : null;
-  const { consistent, pe, band } = multiplesOf(m, close, currency);
+  const metricCurrency = m?.currency && m.currency !== "USD" ? m.currency : null;
+  const { consistent, pe, band } = multiplesOf(m, close, metricCurrency);
   const valuation = m
     ? {
         priceToEarningsTtm: pe ? formatPrice(pe, locale) : null,
@@ -661,7 +662,7 @@ type MetricsLike = { eps: number | null; peRatio?: number | null; forwardPe?: nu
 function multiplesOf(m: MetricsLike, close: number | null, currency: string | null) {
   const consistent = Boolean(m) && (currency !== null || bandFiyatiKapsiyorMu(close, m!.low52, m!.high52));
   const pe = m && consistent ? (currency ? (m.peRatio ?? null) : peRatioOf(close, m.eps)) : null;
-  const band = m && consistent && !currency && m.low52 && m.high52 ? { low: m.low52, high: m.high52 } : null;
+  const band = m && consistent && bandFiyatiKapsiyorMu(close, m.low52, m.high52) && m.low52 && m.high52 ? { low: m.low52, high: m.high52 } : null;
   return { consistent, pe, band };
 }
 
@@ -690,7 +691,7 @@ async function freshTechnical(symbol: string, session: string) {
 async function scorecardOf(symbol: string) {
   const sector = indexMemberOf(symbol)?.sector;
   if (!sector) return null;
-  const [rows, raw, meta, status] = await Promise.all([getSectorMetrics(sector), getRawMetrics(symbol), getSymbolNames([symbol]), getStatus()]);
+  const [rows, raw, unit, status] = await Promise.all([getSectorMetrics(sector), getRawMetrics(symbol), getMetricUnit(symbol), getStatus()]);
   if (!rows) return null;
   const own = rows.find((row) => row.symbol === symbol);
   const ownMetrics = raw.ok ? storedMetricsFrom(raw.data) : own?.metrics ?? null;
@@ -711,7 +712,7 @@ async function scorecardOf(symbol: string) {
     momentum: momentum.ok ? (momentum.data[s] ?? null) : null,
   });
   return scoreCard(
-    subjectOf(symbol, meta[symbol]?.currency ?? null, ownMetrics),
+    subjectOf(symbol, unit.currency, ownMetrics),
     peerRows.map((row) => subjectOf(row.symbol, row.currency, row.metrics)),
   );
 }
@@ -945,7 +946,7 @@ export async function stockSuggestions(symbol: string, locale: Locale, copy: Sug
   const close = closes.at(-1) ?? null;
   const base = closes.length > 5 ? closes[closes.length - 6]! : 0;
   const m = metrics?.ok ? metrics.data : null;
-  const currency = names[symbol]?.currency && names[symbol]!.currency !== "USD" ? names[symbol]!.currency! : null;
+  const currency = m?.currency && m.currency !== "USD" ? m.currency : null;
   const { pe, band } = multiplesOf(m, close, currency);
   const reported = history.filter((row) => row.epsActual !== null && row.reportDate <= today);
   const upcoming = next && next.epsActual === null ? next : null;

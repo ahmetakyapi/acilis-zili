@@ -1,11 +1,11 @@
+import { getMetricUnit, getRawMetrics } from "@/lib/stock-metrics";
 import { DataStamp, Panel, PanelHeader } from "@/components/ui/primitives";
 import { indexMemberOf } from "@/db/seed/indices";
-import { getStatus, getSymbolNames } from "@/lib/data";
+import { getStatus } from "@/lib/data";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { boundedTtl, candleTtlSeconds, etParts } from "@/lib/market-hours";
 import { getDisplayQuotes } from "@/lib/providers";
 import { getPeriodChanges } from "@/lib/providers/alpaca";
-import { getRawMetrics } from "@/lib/providers/finnhub-depth";
 import {
   MOMENTUM_SESSIONS,
   SCORECARD_MIN_PEERS,
@@ -43,15 +43,15 @@ export async function ScorecardPanel({ symbol, locale, t }: { symbol: string; lo
   const sector = indexMemberOf(symbol)?.sector;
   if (!sector) return null;
 
-  const [rows, raw, meta, status] = await Promise.all([
+  const [rows, raw, unit, status] = await Promise.all([
     getSectorMetrics(sector),
     getRawMetrics(symbol),
-    getSymbolNames([symbol]),
+    getMetricUnit(symbol),
     getStatus(),
   ]);
   if (rows === null) return null;
 
-  const currency = meta[symbol]?.currency ?? null;
+  const currency = unit.currency;
   const own = rows.find((row) => row.symbol === symbol);
   if (raw.ok) await rememberOwnMetrics(symbol, raw.data, currency, own);
   const ownMetrics = raw.ok ? storedMetricsFrom(raw.data) : own?.metrics ?? null;

@@ -16,7 +16,7 @@ import type { Dictionary, Locale } from "@/lib/i18n";
 import { closeMinutesFor, daysBetweenEt, SESSION_BOUNDS, type MarketHoliday } from "@/lib/market-hours";
 import { clockOf, timePair, zoneTag } from "@/lib/session-clock";
 import { isSpotlight } from "@/lib/spotlight";
-import { cn, formatEtDateLong, formatMoneyCompact, formatPrice, plural } from "@/lib/utils";
+import { cn, formatEtDateLong, formatMoneyCompact, formatPrice, plural, currencyOption } from "@/lib/utils";
 import { listLogoSrc } from "@/lib/logos";
 import type { EarningsRow } from "@/lib/schema";
 import styles from "./EarningsCalendar.module.css";
@@ -252,13 +252,13 @@ function rowFigures(row: EarningsRow, m: SymbolMeta | undefined, locale: Locale,
     row.revenueEstimate !== null && row.revenueEstimate !== undefined && Math.abs(row.revenueEstimate) >= 1
       ? /* Kod geçiliyor: sağlayıcının tahminleri şirketin ANA borsasının
            parasında (PDD CNY, AFYA BRL); dolar varsayılmaz. */
-        formatMoneyCompact(row.revenueEstimate, locale, m?.currency)
+        formatMoneyCompact(row.revenueEstimate, locale, currencyOption(m?.currency))
       : null;
   const eps =
     row.epsEstimate !== null && row.epsEstimate !== undefined
-      ? /* `|| true`, `?? true` DEĞİL: `symbols.currency` boş dize olabiliyor
-           ve `{ currency: "" }` çıplak sayı bastırıyordu. */
-        formatPrice(row.epsEstimate, locale, { currency: m?.currency || true })
+      ? /* Kod boş ya da yoksa sayı işaretsiz: bilinmeyen para dolar sayılmaz
+           (24 Aralık 2026, `currencyOption`). */
+        formatPrice(row.epsEstimate, locale, { currency: currencyOption(m?.currency) })
       : null;
   const cap = m?.marketCap ? formatMoneyCompact(m.marketCap, locale) : null;
   return [

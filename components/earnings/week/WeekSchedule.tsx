@@ -8,7 +8,7 @@ import { epsSurprise, laneOf, type ScheduleDay, type ScheduleRow } from "@/lib/e
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { SESSION_BOUNDS } from "@/lib/market-hours";
 import { clockOf, timePair, zoneTag } from "@/lib/session-clock";
-import { cn, formatEtDateLong, formatMoneyCompact, formatPercent, formatPrice, NO_VALUE } from "@/lib/utils";
+import { cn, formatEtDateLong, formatMoneyCompact, formatPercent, formatPrice, NO_VALUE, currencyOption } from "@/lib/utils";
 import { earningsHref } from "@/lib/earnings-company";
 import { listLogoSrc } from "@/lib/logos";
 import { splitDayRows } from "./day-split";
@@ -221,14 +221,14 @@ function Row({
         ? { word: t.calendarVisuals.dayList.bellClose, pair: day.amcClock }
         : null;
   const surprise = epsSurprise(row.epsActual, row.epsEstimate);
-  /* `|| true`: `currency` boş dize olabiliyor (gerekçe EarningsCalendar
+  /* `currencyOption`: `currency` boş dize olabiliyor (gerekçe EarningsCalendar
      `cardFigures`). Tahminler ana borsanın parasında. */
   const eps =
-    row.epsEstimate !== null ? formatPrice(row.epsEstimate, locale, { currency: row.currency || true }) : null;
+    row.epsEstimate !== null ? formatPrice(row.epsEstimate, locale, { currency: currencyOption(row.currency) }) : null;
   const actual =
-    row.epsActual !== null ? formatPrice(row.epsActual, locale, { currency: row.currency || true }) : null;
+    row.epsActual !== null ? formatPrice(row.epsActual, locale, { currency: currencyOption(row.currency) }) : null;
   const revenue =
-    row.revenueEstimate !== null ? formatMoneyCompact(row.revenueEstimate, locale, row.currency) : null;
+    row.revenueEstimate !== null ? formatMoneyCompact(row.revenueEstimate, locale, currencyOption(row.currency)) : null;
   const cap = row.marketCap !== null ? formatMoneyCompact(row.marketCap, locale) : null;
   /* Telefonda sağdaki tek değer: gelir beklentisi, yoksa piyasa değeri. */
   const lead = revenue ? "revenue" : "cap";

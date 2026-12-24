@@ -27,7 +27,7 @@ import {
   type Quote,
 } from "./types";
 import { logoSrc } from "@/lib/logos";
-import { currentProfileDate, positiveNumber } from "@/lib/market-cap";
+import { currentProfileDate, positiveNumber, foreignCapInUsd } from "@/lib/market-cap";
 import { canonicalSymbol } from "@/lib/symbols";
 import { usableProfile } from "../profile-refresh";
 import { dbQuotePack } from "../quote-warm";
@@ -1383,7 +1383,7 @@ async function loadCompanyProfile(symbol: string, cron: boolean): Promise<Provid
             target: symbolsTable.symbol,
             set: {
               name: profile.name,
-              exchange: profile.exchange,
+              exchange: sql`coalesce(${profile.exchange}, ${symbolsTable.exchange})`,
               industry: profile.industry,
               logoUrl: profile.logoUrl,
               // Seed satırındaki varsayılan USD, KRW/TWD profilini
@@ -1434,7 +1434,9 @@ async function loadCompanyProfile(symbol: string, cron: boolean): Promise<Provid
           logoUrl: logoSrc(row.symbol, row.logoUrl),
           country: row.country,
           currency: row.currency,
-          marketCap: currentProfileDate(row.updatedAt) ? positiveNumber(row.marketCap) : null,
+          // Yabancı satırda çeviri öncesi yazılmış değer yerel paradır.
+          marketCap: currentProfileDate(row.updatedAt) && (row.country === "US" || foreignCapInUsd(row.updatedAt))
+            ? positiveNumber(row.marketCap) : null,
           shareOutstanding: currentProfileDate(row.updatedAt) ? positiveNumber(row.shareOutstanding) : null,
           ipoDate: row.ipoDate,
           weburl: row.weburl,

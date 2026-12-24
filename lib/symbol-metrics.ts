@@ -1,13 +1,13 @@
+import { getMetricUnit, getRawMetrics } from "@/lib/stock-metrics";
 import "server-only";
 
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
-import { eq, inArray } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { symbolMetrics, symbols as symbolsTable } from "@/lib/schema";
 import { ALL_MEMBERS, indexMemberOf, primaryOnly } from "@/db/seed/indices";
-import { getRawMetrics } from "@/lib/providers/finnhub-depth";
-import { currentProfileDate, usdMarketCapInputs } from "@/lib/market-cap";
+import { currentProfileDate, foreignCapInUsd, usdMarketCapInputs } from "@/lib/market-cap";
 import { parseStoredMetrics, storedMetricsFrom, type StoredMetrics } from "@/lib/scorecard";
 
 /**
@@ -53,9 +53,9 @@ export type SectorMetricsRow = {
 
 export type ScreenerMetricsRow = SectorMetricsRow & { sector: string };
 
-/* Metrik tablosundaki para birimi son yazıldığı günü anlatır. Profildeki
-   yanlış USD etiketi düzelse bile günlük sıra bu sembole gelene kadar
-   o kopya tek başına değerleme için kanıt olamaz. Aynı sorguda doğrula. */
+/* Metrik satırı dolar yazıyorsa bunu profil de kanıtlamalı: ABD şirketi, ya
+   da satır çeviri geldikten sonra yazılmış yabancı şirket. Eski tohumun yanlış
+   USD etiketi tek başına değerleme kanıtı olamaz. Aynı sorguda doğrula. */
 const profileColumns = {
   name: symbolsTable.name,
   country: symbolsTable.country,
@@ -63,14 +63,16 @@ const profileColumns = {
   updatedAt: symbolsTable.updatedAt,
 };
 
-function profileCurrency(symbol: string, profile: {
+function rowCurrency(row: { symbol: string; currency: string | null; updatedAt: Date }, profile: {
   name: string;
   country: string | null;
   currency: string | null;
   updatedAt: Date;
 } | null): string | null {
   if (!profile || !currentProfileDate(profile.updatedAt)) return null;
-  return usdMarketCapInputs({ symbol, ...profile, marketCap: null, shareOutstanding: null }).currency;
+  const reported = usdMarketCapInputs({ symbol: row.symbol, ...profile, marketCap: null, shareOutstanding: null }).currency;
+  if (row.currency !== "USD") return reported === row.currency ? row.currency : null;
+  return (profile.country === "US" && reported === "USD") || (reported !== null && foreignCapInUsd(row.updatedAt)) ? "USD" : null;
 }
 
 /**
@@ -100,13 +102,13 @@ const loadAllMetrics = unstable_cache(
       .leftJoin(symbolsTable, eq(symbolsTable.symbol, symbolMetrics.symbol));
     return rows.map(({ profile, ...row }) => ({
       ...row,
-      currency: profileCurrency(row.symbol, profile) === row.currency ? row.currency : null,
+      currency: rowCurrency(row, profile),
       updatedAt: row.updatedAt.toISOString(),
     }));
   },
   /* Sürümlü anahtar (20 Ekim): önbellek dağıtımlar arası ortak; `metrics`
      jsonb'sinin ya da satırın şekli değişirse sürüm artar (bkz. CLAUDE.md). */
-  ["symbol-metrics-all-v2"],
+  ["symbol-metrics-all-v3"],
   { revalidate: 600 },
 );
 
@@ -158,7 +160,7 @@ export const getSectorMetrics = cache(async function getSectorMetrics(sector: st
       .where(eq(symbolMetrics.sector, sector));
     return rows.flatMap(({ profile, ...row }) => {
       const metrics = parseStoredMetrics(row.metrics);
-      const currency = profileCurrency(row.symbol, profile) === row.currency ? row.currency : null;
+      const currency = rowCurrency(row, profile);
       return metrics ? [{ ...row, metrics, currency }] : [];
     });
   } catch {
@@ -234,17 +236,6 @@ export async function refreshSymbolMetrics({
   const targets = [...missing, ...stale].slice(0, limit);
   if (targets.length === 0) return "0";
 
-  const currencies = new Map<string, string | null>();
-  try {
-    const rows = await db
-      .select({ symbol: symbolsTable.symbol, ...profileColumns })
-      .from(symbolsTable)
-      .where(inArray(symbolsTable.symbol, targets.map((entry) => entry.symbol)));
-    for (const row of rows) currencies.set(row.symbol, profileCurrency(row.symbol, row));
-  } catch {
-    // para birimi bilinmiyorsa null: değerleme ekseni o sembolde kapanır
-  }
-
   let written = 0;
   let skipped = 0;
   let failed = 0;
@@ -253,14 +244,14 @@ export async function refreshSymbolMetrics({
       skipped++;
       continue;
     }
-    const result = await getRawMetrics(entry.symbol);
+    const result = await getRawMetrics(entry.symbol, false);
     if (!result.ok) {
       failed++;
       /* Kota dolduysa kalanı zorlamak yalnızca 429 biriktirir. */
       if (result.reason === "rate-limited") break;
       continue;
     }
-    if (await upsert(entry.symbol, entry.sector, currencies.get(entry.symbol) ?? null, storedMetricsFrom(result.data))) {
+    if (await upsert(entry.symbol, entry.sector, (await getMetricUnit(entry.symbol)).currency, storedMetricsFrom(result.data))) {
       written++;
     }
   }

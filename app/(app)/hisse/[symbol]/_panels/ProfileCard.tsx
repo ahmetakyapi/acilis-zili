@@ -1,3 +1,4 @@
+import { getKeyMetrics } from "@/lib/stock-metrics";
 import { usdMarketCapInputs } from "@/lib/market-cap";
 import { isSessionTrade } from "@/lib/market-hours";
 import styles from "../stock.module.css";
@@ -9,7 +10,6 @@ import { getStatus, getCompanies, getSymbolNames, liveMarketCap } from "@/lib/da
 import { type Dictionary, type Locale } from "@/lib/i18n";
 import { getCompanyProfile, getDisplayQuote } from "@/lib/providers";
 import { NDX_MEMBERS, SPX_MEMBERS, primaryOnly } from "@/db/seed/indices";
-import { getKeyMetrics } from "@/lib/providers/finnhub";
 import { describeSymbol } from "@/db/seed/descriptions";
 import { cn, formatMoneyCompact, formatEtDateMedium, formatPercentPlain, NO_VALUE, safeExternalUrl } from "@/lib/utils";
 import { week52Band } from "./shared";
@@ -98,7 +98,6 @@ export async function ProfileCard({
   const band = week52Band(
     metricsForBand.ok ? metricsForBand.data : null,
     quoteForCap.ok ? quoteForCap.data.price : null,
-    meta[symbol]?.currency ?? null,
   );
   // Meta zaten normalize. Yalnız ham profil aynı birim denetiminden
   // bir kez geçer. USD etiketi tek başına adedin kanıtı olamaz.

@@ -171,7 +171,7 @@ export function epsSurprise(estimate: number | null, actual: number | null): Eps
 export function formatEpsSurprise(
   surprise: EpsSurprise,
   locale: Locale,
-  currency: string | true,
+  currency: string | boolean,
 ): string {
   if (surprise.kind === "pct") return formatPercent(surprise.value, locale, 1);
   const body = formatPrice(surprise.value, locale, { currency });

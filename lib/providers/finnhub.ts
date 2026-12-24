@@ -15,7 +15,9 @@ import { withBody } from "./timeout";
 import { retryOnRateLimit } from "./rate-limit";
 import { saglayiciMetni } from "@/lib/text";
 import { noteProviderResponse } from "./usage";
-import { matchesProfileTicker, positiveNumber, profileUnits } from "../market-cap";
+import { capCurrency, isHomeCode, matchesListingCode, classFactor } from "../listing";
+import { positiveNumber, profileUnits } from "../market-cap";
+import { usdPer } from "../usd-rate";
 
 /**
  * Finnhub — şirket meta verisi, haberler, bilanço takvimi.
@@ -124,27 +126,38 @@ export async function getProfile(
   if (!result.ok) return result;
 
   const raw = result.data;
-  if (!raw?.name || !matchesProfileTicker(symbol, raw.ticker)) {
+  const country = raw?.country?.trim().toUpperCase() || null;
+  const currency = raw?.currency?.trim().toUpperCase() || null;
+  /* Sağlayıcı yabancı şirketi ANA kotasyonuyla döndürüyor (INFY → INFY.NS).
+     Kod tutmasa da ülkesi ve parası belli yabancı kotasyon aynı şirkettir:
+     adı, ülkesi ve parası yazılır. Ülkesi ABD olan başka kod ise başka bir
+     menkul kıymettir ve yalnız `lib/listing.ts` eşlemesiyle geçer. */
+  const home = isHomeCode(raw?.ticker);
+  if (!raw?.name || !(matchesListingCode(symbol, raw.ticker) ||
+      (home && currency !== null && country !== null && country !== "US"))) {
     return fail("finnhub", "not-found", `${symbol} için profil bulunamadı`);
   }
+  /* PİYASA DEĞERİ HER ZAMAN DOLAR (24 Aralık 2026). Sağlayıcı onu döndürdüğü
+     kotasyonun İŞLEM parasında veriyor (`currency` ise raporlama parası):
+     2330.TW'de 55,6 trilyon TWD, SHEL.L'de 214 milyar GBP. H.10 kuruyla
+     çevrilince 21 yabancı şirkette bağımsız kaynakla fark çoğunda ≤ %7.
+     Kur yoksa alan boş kalır. */
+  const rate = raw.marketCapitalization ? await usdPer(capCurrency(raw.ticker!)) : null;
 
   return ok(
     {
       symbol,
       name: raw.name,
-      exchange: raw.exchange ?? null,
+      // Ana kotasyonun borsası ve halka arz günü ABD'dekini anlatmaz.
+      exchange: home ? null : raw.exchange ?? null,
       industry: raw.finnhubIndustry ?? null,
       logoUrl: raw.logo || null,
-      country: raw.country?.trim().toUpperCase() || null,
-      currency: raw.currency?.trim().toUpperCase() || null,
-      /* Finnhub değeri MİLYON cinsinden verir — ama dolar değil, şirketin ana
-         borsasının para biriminde. Yorum "milyon dolar" diyordu ve bu yanlış
-         okuma yüzünden ADR'lerde yabancı para birimi ekrana dolar diye
-         basılıyordu. Hangi para birimi olduğu `currency` alanında; çağıran
-         onu denetlemeden bu sayıyı dolar sanmamalı. */
-      marketCap: profileUnits(raw.marketCapitalization),
+      country,
+      currency,
+      // Sağlayıcı MİLYON cinsinden verir; `currency` değerin değil raporların parası.
+      marketCap: rate ? profileUnits(raw.marketCapitalization! * rate.rate) : null,
       shareOutstanding: profileUnits(raw.shareOutstanding),
-      ipoDate: raw.ipo ?? null,
+      ipoDate: home ? null : raw.ipo ?? null,
       weburl: raw.weburl ?? null,
     },
     "finnhub",
@@ -313,12 +326,17 @@ export async function getEarningsCalendar(
   if (!result.ok) return result;
 
   const list = result.data?.earningsCalendar ?? [];
-  const entries: EarningsEntry[] = list.map((e) => ({
+  /* BRK.B'nin tahmini A payı başına geliyor (8.426,72 $; B payı 5,62 $). */
+  const perClass = (value: number | null, code: string) => (value === null ? null : value * classFactor(code));
+  /* Sembolle sorulunca sağlayıcı ana borsa ya da öteki sınıf kodunu döndürür
+     (TSM → 2330.TW, BRK.B → BRK.A); satır sorulan sembolündür. */
+  const codeOf = (code: string) => (symbol && matchesListingCode(symbol, code) ? symbol : code);
+  const entries: EarningsEntry[] = list.map((raw) => ({ ...raw, symbol: codeOf(raw.symbol) })).map((e) => ({
     symbol: e.symbol,
     reportDate: e.date,
     hour: e.hour || null,
-    epsEstimate: e.epsEstimate,
-    epsActual: e.epsActual,
+    epsEstimate: perClass(e.epsEstimate, e.symbol),
+    epsActual: perClass(e.epsActual, e.symbol),
     revenueEstimate: e.revenueEstimate,
     revenueActual: e.revenueActual,
     quarter: e.quarter,
@@ -432,8 +450,8 @@ export async function getEarningsSurprises(
     .filter((row) => row.period)
     .map((row) => ({
       period: row.period,
-      epsEstimate: row.estimate,
-      epsActual: row.actual,
+      epsEstimate: row.estimate === null ? null : row.estimate * classFactor(symbol),
+      epsActual: row.actual === null ? null : row.actual * classFactor(symbol),
       quarter: row.quarter,
       year: row.year,
     }));
@@ -478,46 +496,28 @@ export async function getRecommendations(
   return ok(list, "finnhub", { fetchedAt: result.fetchedAt });
 }
 
-type RawMetrics = {
-  metric?: Record<string, number | null>;
-};
-
-export async function getKeyMetrics(
-  symbol: string,
-): Promise<ProviderResult<KeyMetrics>> {
-  const result = await finnhubFetch<RawMetrics>(
-    "/stock/metric",
-    { symbol, metric: "all" },
-    { revalidate: 86400, tags: [`metrics:${symbol}`] },
-  );
-  if (!result.ok) return result;
-
-  const m = result.data?.metric;
-  if (!m) return fail("finnhub", "empty", "Metrik verisi yok");
-
-  return ok(
-    {
-      peRatio: m.peTTM ?? m.peBasicExclExtraTTM ?? null,
-      eps: m.epsTTM ?? m.epsBasicExclExtraItemsTTM ?? null,
-      forwardPe: m.forwardPE ?? null,
-      dividendIndicatedAnnual: m.dividendIndicatedAnnual ?? null,
-      beta: m.beta ?? null,
-      high52: m["52WeekHigh"] ?? null,
-      low52: m["52WeekLow"] ?? null,
-      bookValuePerShare:
-        m.bookValuePerShareQuarterly ?? m.bookValuePerShareAnnual ?? null,
-      priceToBook: m.pbQuarterly ?? m.pbAnnual ?? m.pb ?? null,
-      debtToEquity:
-        m["totalDebt/totalEquityQuarterly"] ??
-        m["totalDebt/totalEquityAnnual"] ??
-        null,
-      cashPerShare:
-        m.cashPerSharePerShareQuarterly ?? m.cashPerSharePerShareAnnual ?? null,
-      netMarginPct: m.netProfitMarginTTM ?? null,
-    },
-    "finnhub",
-    { fetchedAt: result.fetchedAt },
-  );
+/** Ham `/stock/metric` alanları → ekranın tipi. Uç `finnhub-depth.ts`te,
+ * birim çevirisi `lib/stock-metrics.ts`te. */
+export function keyMetricsFrom(m: Record<string, number | null>): KeyMetrics {
+  return {
+    peRatio: m.peTTM ?? m.peBasicExclExtraTTM ?? null,
+    eps: m.epsTTM ?? m.epsBasicExclExtraItemsTTM ?? null,
+    forwardPe: m.forwardPE ?? null,
+    dividendIndicatedAnnual: m.dividendIndicatedAnnual ?? null,
+    beta: m.beta ?? null,
+    high52: m["52WeekHigh"] ?? null,
+    low52: m["52WeekLow"] ?? null,
+    bookValuePerShare:
+      m.bookValuePerShareQuarterly ?? m.bookValuePerShareAnnual ?? null,
+    priceToBook: m.pbQuarterly ?? m.pbAnnual ?? m.pb ?? null,
+    debtToEquity:
+      m["totalDebt/totalEquityQuarterly"] ??
+      m["totalDebt/totalEquityAnnual"] ??
+      null,
+    cashPerShare:
+      m.cashPerSharePerShareQuarterly ?? m.cashPerSharePerShareAnnual ?? null,
+    netMarginPct: m.netProfitMarginTTM ?? null,
+  };
 }
 
 /* --------------------------------------------------------------------------

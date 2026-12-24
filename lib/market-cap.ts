@@ -1,21 +1,7 @@
 import { isSessionTrade, type MarketStatus } from "./market-hours";
 import type { Quote } from "./providers/types";
-import { canonicalSymbol } from "./symbols";
+import { listingOf, matchesListingCode, outstandingShares } from "./listing";
 
-/* Bir ADS kaç adi pay? Kotasyon ve oran farklı kaynaklar. Oran yalnız
-   hakkı tanımlar, güncel fiyat veya ihraç edilmiş pay adedi içermez.
-   TSM 20-F https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/exhibit21.htm
-   SKHY 424B4 https://www.sec.gov/Archives/edgar/data/2120882/000119312526299963/d32785d424b4.htm */
-const ADS = new Map([
-  ["TSM", { shares: 5, currency: "TWD", country: "TW" }],
-  ["SKHY", { shares: 0.1, currency: "KRW", country: "KR" }],
-]);
-
-export function ordinarySharesPerAds(symbol: string): number | null {
-  return ADS.get(canonicalSymbol(symbol))?.shares ?? null;
-}
-
-export const KNOWN_ADS_SYMBOLS = [...ADS.keys()];
 export const DEPOSITARY_NAME = "(^|[^A-Z])(ADR|ADS|AMERICAN DEPOSITARY|AMERICAN DEPOSITORY)([^A-Z]|$)";
 const depositaryName = new RegExp(DEPOSITARY_NAME, "i");
 // Günlük ve haber nöbetleri profilleri sırayla tazeler. Gerçek yenileme
@@ -37,13 +23,27 @@ export function profileUnits(millions: unknown): number | null {
   return value === null ? null : positiveNumber(value * 1_000_000);
 }
 
-/** Eksik ya da başka borsaya ait profil istenen sembole yazılmaz. */
-export function matchesProfileTicker(symbol: string, ticker: unknown): boolean {
-  return typeof ticker === "string" && ticker.trim() !== "" &&
-    canonicalSymbol(ticker) === canonicalSymbol(symbol);
+/** Yanıt sorulan sembole mi ait? Ana kotasyon ve pay sınıfı kodları yalnız
+ * `lib/listing.ts` eşlemesiyle kabul edilir. */
+export const matchesProfileTicker = matchesListingCode;
+
+/**
+ * Yabancı satırda saklı piyasa değeri bu andan beri dolar. Önceki yazıcı ana
+ * borsanın parasını yazabiliyordu; kod denetimi 13 Aralık'ta geldi, dolara
+ * çeviri 24 Aralık 2026'da. Bu tarihten 60 gün sonra eski satır zaten elenir.
+ */
+export const FOREIGN_CAP_USD_SINCE = "2026-12-13T00:00:00Z";
+export function foreignCapInUsd(stamp: Date | string): boolean {
+  return new Date(stamp).getTime() >= Date.parse(FOREIGN_CAP_USD_SINCE);
 }
 
-export type CapInputs = { marketCap: number | null; shareOutstanding: number | null };
+export type CapInputs = {
+  marketCap: number | null;
+  shareOutstanding: number | null;
+  /** Pay adedinin ABD birimi olduğu belgeyle kanıtlanmadı (eşlemede olmayan
+   * yabancı şirket). Adet ancak saklı dolar değeriyle uyuşursa kullanılır. */
+  unitUnproven?: boolean;
+};
 type Profile = CapInputs & {
   symbol: string;
   country: string | null;
@@ -51,36 +51,53 @@ type Profile = CapInputs & {
   name: string;
 };
 
-/** Ham profil → USD kotasyonla çarpılabilecek eşdeğer adet ve kullanılabilir
- * USD yedeği. Bu dönüşüm yalnız profil sınırında, bir kez uygulanır.
- * Eski sembol tohumunda para USD varsayılıyordu. Ülkesi kayıp kayıt, tek
- * başına USD alanıyla adi ABD payı olduğunu ispatlamaz. */
-export function usdMarketCapInputs(profile: Profile): CapInputs & { currency: string | null } {
-  const ads = ADS.get(canonicalSymbol(profile.symbol));
+/** Profil → USD kotasyonla çarpılabilecek eşdeğer adet ve dolar yedeği. Dönüşüm
+ * yalnız burada, bir kez uygulanır. `currency` RAPORLAMA parasıdır, tutarların
+ * etiketi içindir; saklı piyasa değeri her zaman dolardır (`getProfile`).
+ * Ülkesi kayıp kayıt (eski sembol tohumu) tek başına USD alanıyla adi ABD
+ * payı olduğunu ispatlamaz. */
+export function usdMarketCapInputs(profile: Profile, now = Date.now()): CapInputs & { currency: string | null } {
+  const listing = listingOf(profile.symbol);
   const currency = profile.currency?.trim().toUpperCase() || null;
-  const country = profile.country?.trim().toUpperCase();
+  const country = profile.country?.trim().toUpperCase() || null;
+  const marketCap = positiveNumber(profile.marketCap);
   const shares = positiveNumber(profile.shareOutstanding);
   const unknown = { marketCap: null, shareOutstanding: null };
-  if (ads) {
-    // Yerel para ve ülke bu şirketin adi pay profiliyle uyuşmalı.
-    // Örn. USD yazan eski TSM satırında adedin ADS mi adi pay mı
-    // olduğunu kanıtlayamayız. Yerel piyasa değeri asla USD yedeği değil.
-    if (currency !== ads.currency || country !== ads.country) return { ...unknown, currency: null };
+  if (listing) {
+    // Satır bu şirketin profiliyle uyuşmalı: USD yazan eski TSM satırında
+    // adedin ADS mi adi pay mı olduğunu kanıtlayamayız. Para birimi belgeli.
+    if (currency !== listing.currency || country !== listing.country) return { ...unknown, currency: listing.currency };
+    const ordinary = listing.outstanding ? outstandingShares(listing, now) : shares;
     return {
       currency,
-      marketCap: null,
-      shareOutstanding: shares === null ? null : positiveNumber(shares / ads.shares),
+      marketCap,
+      shareOutstanding: ordinary === null ? null : positiveNumber(ordinary / listing.perUnit),
     };
   }
-  if (currency !== "USD") return { ...unknown, currency };
-  if (country !== "US" || depositaryName.test(profile.name)) return { ...unknown, currency: null };
-  return { currency, marketCap: positiveNumber(profile.marketCap), shareOutstanding: shares };
+  if (!country || !currency) return { ...unknown, currency: country ? currency : null };
+  if (country === "US") {
+    if (currency !== "USD") return { ...unknown, currency };
+    if (depositaryName.test(profile.name)) return { ...unknown, currency: null };
+    return { currency, marketCap, shareOutstanding: shares };
+  }
+  return { currency, marketCap, shareOutstanding: shares, unitUnproven: true };
+}
+
+/** Birimi kanıtlanmamış adet, saklı dolar değeriyle 1,5 kat içinde uyuşmazsa
+ * düşer: sekiz paylık ADS'de fark sekiz kattır, iki aylık fiyat oynaması değil. */
+export function proveUnits<T extends CapInputs>(meta: T, price: number | null | undefined): T {
+  if (!meta.unitUnproven) return meta;
+  const stored = positiveNumber(meta.marketCap);
+  const live = positiveNumber((positiveNumber(meta.shareOutstanding) ?? 0) * (positiveNumber(price) ?? 0));
+  const proven = stored !== null && live !== null && Math.max(live / stored, stored / live) <= 1.5;
+  return { ...meta, unitUnproven: false, shareOutstanding: proven ? meta.shareOutstanding : null };
 }
 
 /** Yalnız doğrulanmış USD girdiyle çalışır. Mertebe denetiminin
  * gerekçesi ve BRK.B örneği lib/data.ts → liveMarketCap üzerinde. */
 export function capFromUsdInputs(meta: CapInputs | null | undefined, price: number | null | undefined): number | null {
   if (!meta) return null;
+  if (meta.unitUnproven) return capFromUsdInputs(proveUnits(meta, price), price);
   const stored = positiveNumber(meta.marketCap);
   const shares = positiveNumber(meta.shareOutstanding);
   const usd = positiveNumber(price);

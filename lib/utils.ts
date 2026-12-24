@@ -369,6 +369,17 @@ export const NO_VALUE = "\u2013";
  * İngilizce kayıtlarda ajan da öne yazıyor ("$9.12B"), yani dile bağlı kural
  * her iki tarafta da metinle uyuşuyor.
  */
+/**
+ * Kayıttaki para kodu → biçimlendiricinin seçeneği (24 Aralık 2026).
+ *
+ * BİLİNMEYEN PARA DOLAR DEĞİLDİR. Ekranlar `currency || true` yazıyordu ve
+ * profili doğrulanamayan şirkette tutar `$` ile çıkıyordu: canlıda TSM'nin
+ * 33,60 TWD'lik beklentisi "33,60 $" okunuyordu. Kod yoksa sayı işaretsiz.
+ */
+export function currencyOption(code: string | null | undefined): string | false {
+  return code?.trim() || false;
+}
+
 export function withCurrency(
   body: string,
   locale: string,
@@ -569,14 +580,12 @@ export function formatMoneyCompact(
    * geliyor ve dolar sanılıyordu. /hisse/TSM'de "Gelir Beklentisi 1,47 T $"
    * yazıyordu — bir çeyrekte bir buçuk trilyon dolar; sayı TWD idi.
    */
-  code?: string | null,
+  code?: string | null | false,
 ): string {
   if (value === null || value === undefined || Number.isNaN(value)) return NO_VALUE;
-  const body = withCurrency(
-    formatCompact(Math.abs(value), locale),
-    locale,
-    code,
-  );
+  const compact = formatCompact(Math.abs(value), locale);
+  /* `false`: para birimi bilinmiyor, işaret basılmaz (`currencyOption`). */
+  const body = code === false || code === "" ? compact : withCurrency(compact, locale, code);
   return value < 0 ? `−${SIGN_GAP}${body}` : body;
 }
 

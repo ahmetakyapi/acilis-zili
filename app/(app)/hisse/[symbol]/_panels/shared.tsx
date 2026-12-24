@@ -1,8 +1,10 @@
+import { usdMarketCapInputs } from "@/lib/market-cap";
+import { getCompanyProfile } from "@/lib/providers";
 import { Skeleton } from "@/components/ui/primitives";
 import { getSymbolNames } from "@/lib/data";
 import { getEarningsCalendar } from "@/lib/providers/finnhub";
 import { addEtDays, todayEt } from "@/lib/market-hours";
-import { bandFiyatiKapsiyorMu } from "@/lib/utils";
+import { bandFiyatiKapsiyorMu, currencyOption } from "@/lib/utils";
 
 /* ==========================================================================
    Profil / metrikler / analistler / bilançolar / haberler
@@ -53,48 +55,35 @@ export async function symbolEarnings(symbol: string): Promise<EarningsItem[]> {
  * kuralın yeniden unutulacağı bir yer kalmasın. `getSymbolNames` istek içinde
  * önbellekli, yani ikinci çağrı sağlayıcıya gitmiyor.
  *
- * `true` "dolar olarak biçimlendir" demek — `formatPrice`in sözleşmesi bu.
+ * Kod bilinmiyorsa `false`: sayı işaretsiz yazılır, dolar sayılmaz.
  */
-export async function paraSecenegi(symbol: string): Promise<string | true> {
+export async function paraSecenegi(symbol: string): Promise<string | false> {
   const meta = await getSymbolNames([symbol]);
-  const kod = meta[symbol]?.currency ?? null;
-  return kod && kod !== "USD" ? kod : true;
+  if (meta[symbol]?.currency) return meta[symbol].currency;
+  // Tablodaki satır eskiyse canlı profil; o da yoksa işaretsiz.
+  const profile = await getCompanyProfile(symbol).catch(() => null);
+  return currencyOption(profile?.ok ? usdMarketCapInputs(profile.data).currency : null);
 }
-
-/** `formatMoneyCompact` kod ya da `null` ister; `true` orada geçmiyor. */
-export function paraKoduOf(opt: string | true): string | null {
-  return typeof opt === "string" ? opt : null;
-}
-
 
 /**
- * 52 hafta bandı — iki kartın (profil ve ortalamalar) ortak kuralı.
+ * 52 hafta bandı — iki kartın (profil ve başlık) ortak kuralı.
  *
- * BANT YALNIZCA PARA BİRİMİ AYNIYSA CETVELE GİRER. Metrik ucu bandı şirketin
- * ana borsasının parasında veriyor; TSM'de dolar fiyatıyla aynı eksene
- * konsaydı fiyat bandın çok dışına düşerdi. Orada uçlar kendi para
- * birimiyle yazılıyor, cetvel ve konum yok. `bandFiyatiKapsiyorMu` da şart:
- * BRK.B'de band A sınıfının (gerekçe MetricsCard'da).
+ * BANT HER ZAMAN DOLAR (24 Aralık 2026): sitenin kendi günlük barlarından
+ * (`lib/stock-metrics.ts`), yani fiyatla aynı borsa ve aynı para. Sağlayıcının
+ * alanı ADR'de ana borsanın parasındaydı ve ray çizilemiyordu.
+ * `bandFiyatiKapsiyorMu` yine şart: bar gelmediğinde yedek sağlayıcınındır.
  */
 export function week52Band(
   m: { low52: number | null; high52: number | null } | null,
   price: number | null,
-  currency: string | null,
 ) {
-  if (!currency) return null;
-  const homeCurrency = currency !== "USD";
   if (!m || m.low52 === null || m.high52 === null || !(m.high52 > m.low52)) return null;
-  if (!homeCurrency && !bandFiyatiKapsiyorMu(price, m.low52, m.high52)) return null;
-  const onRail = !homeCurrency;
+  if (!bandFiyatiKapsiyorMu(price, m.low52, m.high52)) return null;
   return {
     low: m.low52,
     high: m.high52,
-    onRail,
-    para: homeCurrency ? currency! : (true as const),
     position:
-      onRail && price !== null
-        ? Math.min(100, Math.max(0, ((price - m.low52) / (m.high52 - m.low52)) * 100))
-        : null,
+      price !== null ? Math.min(100, Math.max(0, ((price - m.low52) / (m.high52 - m.low52)) * 100)) : null,
   };
 }
 
