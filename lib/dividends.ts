@@ -102,6 +102,111 @@ export function annualYieldPct(
 }
 
 /**
+ * TEMETTÜ VERİMİ — SİTEDEKİ TEK HESAP (24 Aralık 2026).
+ *
+ * Temel Göstergeler, karşılaştırma tablosu, bulmaca ve Claude'a giden
+ * bağlam verimi sağlayıcının hazır alanından (`dividendYieldIndicatedAnnual`)
+ * okuyordu ve o alan yıllar öncesinde kalmıştı. Ölçüldü (24 Aralık 2026,
+ * canlı): NVDA %0,03 (doğrusu %0,71), KO %3,14 (%2,27), T %6,85 (%4,8).
+ * Intel Ağustos 2024'ten beri ödeme yapmıyor, kart "%1,14" yazıyordu; aynı
+ * sayfanın Temettü paneli ise geçmişten kurduğu başka bir sayıyı. Alphabet ve
+ * Meta'da alan hiç gelmiyor, düzenli ödeyen iki şirket "verim yok" okunuyordu.
+ * Verim artık her yerde ödeme kayıtlarından ve ekrandaki fiyattan kurulur.
+ *
+ * BEŞ DURUM, çünkü beşi de okura ayrı şey söyler:
+ *  - `forward`: ABD ihraççısı, sıklığı kanıtlı. Son olağan tutar × yıllık sıklık.
+ *  - `declared`: merkezi ABD dışında, dolar üzerinden ilan eden şirket. Ödeme
+ *    kaydı burada KAYNAK VERGİSİ DÜŞÜLMÜŞ geliyor: Accenture çeyrekte 1,71 $
+ *    ilan etti, kayıtta 1,2825 $ (İrlanda %25); NXP'de %15, Linde'de kesinti
+ *    yok. İlan edilen yıllık tutar sağlayıcıdan (`dividendIndicatedAnnual`),
+ *    ancak kaydın yıllığı ona bu üç oranın biriyle birebir uyuyorsa: iki
+ *    bağımsız kaynak aynı ödemeyi söylemeden brüt tutar yazılmaz.
+ *  - `trailing`: öteki yabancı ihraççılar ve sıklığı kanıtlanamayanlar. Son on
+ *    iki ayda GERÇEKTEN hesaba geçen toplam; son tutar yıllığa çevrilmez
+ *    (gerekçe `annualYieldPct`).
+ *  - `stopped`: ödüyordu, sırası gelen ödeme gelmedi. Verim yok.
+ *  - `none`: elimizdeki pencerede hiç ödeme yok.
+ * Fiyat yoksa `null`: bilinmeyen, sıfır diye yazılmaz.
+ */
+export type DividendYield =
+  | { kind: "forward"; pct: number; annual: number; rate: number; perYear: number }
+  | { kind: "declared"; pct: number; annual: number; netPct: number; sourceTaxPct: number }
+  | { kind: "trailing"; pct: number; annual: number; foreign: boolean }
+  | { kind: "stopped"; lastExDate: string }
+  | { kind: "none" };
+
+const DAYS_PER_YEAR = 365;
+/**
+ * Sırası gelen ödeme bu kadar aralık geciktiyse ödeme durmuş sayılır.
+ * Çeyreklikte 137 gün: ölçülen en uzun olağan aralık 102 gün (Coca-Cola).
+ */
+const STOPPED_AFTER_INTERVALS = 1.5;
+/**
+ * Dolar üzerinden ilan eden yabancı merkezli endeks üyelerinde ölçülen kaynak
+ * kesintileri (24 Aralık 2026, on üç şirket): yok (Linde, Chubb, Garmin,
+ * Seagate), %15 Hollanda (NXP), %25 İrlanda (Accenture, Medtronic, Eaton, Aon,
+ * Trane, CRH, TE, Johnson Controls). Liste uzadıkça rastlantı eşleşmesi artar.
+ */
+const SOURCE_TAX_RATES = [0, 0.15, 0.25] as const;
+const SOURCE_TAX_TOLERANCE = 0.01;
+
+/** Aynı gün birden çok kayıt (Petrobras: özkaynak faizi + temettü) ayrı ödemedir, toplanır. */
+function totalOn(history: readonly CashDividend[], days: ReadonlySet<string>): number {
+  return history.reduce((sum, item) => (days.has(item.exDate) ? sum + item.rate : sum), 0);
+}
+
+export function dividendYield(
+  dividends: readonly CashDividend[],
+  price: number | null | undefined,
+  today: string,
+  indicatedAnnual: number | null = null,
+): DividendYield | null {
+  const paid = dividends.filter((item) => !item.special && Number.isFinite(item.rate) && item.rate > 0);
+  if (paid.length === 0) return { kind: "none" };
+  const days = [...new Set(paid.map((item) => item.exDate))].sort();
+  const lastExDate = days.at(-1)!;
+  const frequency = inferFrequency(paid);
+  const interval = DAYS_PER_YEAR / (frequency ?? 1);
+  if (daysBetweenEt(lastExDate, today) > interval * STOPPED_AFTER_INTERVALS) return { kind: "stopped", lastExDate };
+  if (typeof price !== "number" || !Number.isFinite(price) || price <= 0) return null;
+
+  const latest = paid.filter((item) => item.exDate === lastExDate);
+  const foreign = latest.some((item) => item.foreign);
+  if (frequency !== null && latest.length === 1) {
+    const { rate } = latest[0]!;
+    const recorded = rate * frequency;
+    if (!foreign) {
+      return { kind: "forward", pct: (recorded / price) * PERCENT, annual: recorded, rate, perYear: frequency };
+    }
+    if (indicatedAnnual !== null && Number.isFinite(indicatedAnnual) && indicatedAnnual > 0) {
+      const kept = recorded / indicatedAnnual;
+      const tax = SOURCE_TAX_RATES.find((candidate) => Math.abs(kept - (1 - candidate)) <= SOURCE_TAX_TOLERANCE);
+      if (tax !== undefined) {
+        const pct = (indicatedAnnual / price) * PERCENT;
+        return { kind: "declared", pct, annual: indicatedAnnual, netPct: pct * (1 - tax), sourceTaxPct: tax * PERCENT };
+      }
+    }
+  }
+  /* Son on iki ay: sıklık kanıtlıysa SON O KADAR ÖDEME GÜNÜ, değilse takvim
+     penceresi. Düz 365 günlük pencere hak kesimi birkaç gün oynayan şirkette
+     üç ya da beş çeyrek sayıyordu. İlan edilmiş ama hak kesimi gelmemiş ödeme
+     "son on iki ay"a girmez. */
+  const past = days.filter((day) => day <= today);
+  const window = frequency !== null
+    ? past.slice(-frequency)
+    : past.filter((day) => daysBetweenEt(day, today) < DAYS_PER_YEAR);
+  const annual = totalOn(paid, new Set(window));
+  if (annual <= 0) return null;
+  return { kind: "trailing", pct: (annual / price) * PERCENT, annual, foreign };
+}
+
+/** Karşılaştırmada ve ipucunda tek sayı: ödemeyen şirket 0, bilinmeyen null. */
+export function yieldNumber(result: DividendYield | null): number | null {
+  if (!result) return null;
+  return result.kind === "none" || result.kind === "stopped" ? 0 : result.pct;
+}
+
+/**
  * Temettüyü almak için hissenin en geç alınması gereken işlem günü.
  * Tatil listesi okunamadıysa null: hafta sonunu bilmek yetmiyor, bir
  * tatil pazartesisinin öncesinde yanlış gün yazılırdı.

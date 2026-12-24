@@ -455,6 +455,7 @@ export async function DividendCalendar({ locale, t }: { locale: Locale; t: Dicti
           <span aria-hidden> · </span>
           <Link href="/vergi" className={styles.inlineLink}>{x.taxGuide}</Link>
         </p>
+        {result.ok && result.days.some((day) => day.rows.some((row) => row.dividend.foreign)) && <p>{x.foreignRows}</p>}
         <p>{x.dividendCoverage}</p>
       </div>
       {result.ok && (
@@ -500,7 +501,7 @@ function DividendRow({
       <span className={styles.amount}>
         <span className={`numeral ${styles.amountValue}`}>{amountText(row.dividend.rate, locale)}</span>
         <span className={styles.amountUnit}>
-          {x.perShare}
+          {row.dividend.foreign ? x.afterSourceTax : x.perShare}
           {row.dividend.special && <span className={styles.badge}>{x.special}</span>}
         </span>
       </span>

@@ -9,6 +9,8 @@ import { ALL_MEMBERS, indexMemberOf, primaryOnly } from "@/db/seed/indices";
 import { SYMBOL_ALIASES } from "@/db/seed/aliases";
 import { describeSymbol } from "@/db/seed/descriptions";
 import { getCompanies, getStatus } from "@/lib/data";
+import { getSymbolDividends } from "@/lib/dividend-data";
+import { yieldNumber } from "@/lib/dividends";
 import { getChartBars } from "@/lib/providers";
 import { getKeyMetrics } from "@/lib/providers/finnhub";
 import { SUB_INDUSTRIES } from "@/db/seed/sub-industries";
@@ -312,14 +314,20 @@ async function extrasFor(symbolList: readonly string[]): Promise<Map<string, Ext
 }
 
 /**
- * Yalnız CEVABIN temettü verimi ve betası — Finnhub `/stock/metric`
- * (`getKeyMetrics`, 24 saat önbellekte; gün başına tek çağrı). Alınamazsa
- * iki ipucu da atlanır.
+ * Yalnız CEVABIN temettü verimi ve betası. Beta Finnhub `/stock/metric`ten
+ * (`getKeyMetrics`, 24 saat önbellekte), verim hisse sayfasının hesabından
+ * (`getSymbolDividends`): ipucu ile sayfa aynı sayıyı söylesin. Alınamayan
+ * ipucu atlanır.
  */
 async function answerMarketFacts(symbol: string): Promise<{ dividendYield: number | null; beta: number | null }> {
-  const result = await getKeyMetrics(symbol).catch(() => null);
-  if (!result?.ok) return { dividendYield: null, beta: null };
-  return { dividendYield: result.data.dividendYield, beta: result.data.beta };
+  const [metrics, dividends] = await Promise.all([
+    getKeyMetrics(symbol).catch(() => null),
+    getSymbolDividends(symbol).catch(() => null),
+  ]);
+  return {
+    dividendYield: dividends?.ok ? yieldNumber(dividends.yield) : null,
+    beta: metrics?.ok ? metrics.data.beta : null,
+  };
 }
 
 function factsFor(

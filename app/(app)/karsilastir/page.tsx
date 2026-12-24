@@ -26,6 +26,8 @@ import {
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { seriesColorOf } from "@/lib/chart-series";
 import { getStatus, getSymbolNames, liveMarketCap } from "@/lib/data";
+import { getDividendYields } from "@/lib/dividend-data";
+import { yieldNumber } from "@/lib/dividends";
 import { allowCompareSet } from "@/lib/compare-limit";
 import { rateLimit, requestKey } from "@/lib/rate-limit";
 import { CompareAdd } from "@/components/markets/CompareAdd";
@@ -349,6 +351,16 @@ export async function CompareBoard({
         quote.symbol === symbol && sessionPrice(quote, status, quotesResult.stale) !== null,
       ))
     : {};
+  const dividendYields = await getDividendYields(
+    symbols.map((symbol, i) => {
+      const metrics = metricResults[i];
+      return {
+        symbol,
+        price: quotes[symbol]?.price ?? null,
+        indicatedAnnual: metrics?.ok ? metrics.data.dividendIndicatedAnnual : null,
+      };
+    }),
+  ).catch(() => ({}) as Awaited<ReturnType<typeof getDividendYields>>);
 
   /* AÇILIŞ ARALIĞININ SERİLERİ SUNUCUDAN. Bunlar olmadan zincir "HTML → JS
      indir → hidrasyon → fetch → çizim" diye işlerdi ve sayfanın en büyük
@@ -570,20 +582,16 @@ export async function CompareBoard({
       key: "dividend",
       label: t.stock.dividend,
       scale: (i) => {
-        const metrics = metricResults[i];
-        return metrics?.ok ? metrics.data.dividendYield : null;
+        return yieldNumber(dividendYields[symbols[i]] ?? null);
       },
       value: (i) => {
-        const metrics = metricResults[i];
-        /* Yüzde işareti elle BAŞA konuyordu: İngilizce tarafta "%0.46"
-           çıkıyordu, oysa orada sayıdan sonra gelir. İşaretin yeri dile
-           bağlı ve o kural tek yerde: lib/utils.ts → withPercent. */
         /* SIFIR İLE BİLİNMİYOR AYRI ŞEY. "Temettü ödemiyor" bir bilgi,
-           "veri gelmedi" bilgisizlik; ikisi de aynı tireye düşüyordu. */
-        if (!metrics?.ok || metrics.data.dividendYield === null) return NO_VALUE;
-        return metrics.data.dividendYield === 0
-          ? t.compare.dividendNone
-          : formatPercentPlain(metrics.data.dividendYield, locale, 2);
+           "veri gelmedi" bilgisizlik; ikisi de aynı tireye düşüyordu. Verim
+           hisse sayfasıyla aynı hesaptan (`lib/dividends.ts`), bu tablonun
+           fiyat satırındaki fiyatla (24 Aralık 2026). */
+        const value = yieldNumber(dividendYields[symbols[i]] ?? null);
+        if (value === null) return NO_VALUE;
+        return value === 0 ? t.compare.dividendNone : formatPercentPlain(value, locale, 2);
       },
     },
     {

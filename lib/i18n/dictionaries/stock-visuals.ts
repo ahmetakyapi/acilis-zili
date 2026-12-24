@@ -84,7 +84,19 @@ export const stockVisualsTr = {
   gaugeEarningsYieldAria: "Kâr getirisi {v}: son dört çeyreğin hisse başına kârı fiyatın bu kadarı (F/K'nın tersi).",
   gaugeNetDividend: "Stopaj Sonrası {v}",
   gaugeNetDividendAria: "W-8BEN formuyla %{w} stopaj kesildikten sonraki verim {v}.",
-  gaugeNoDividend: "Temettü Ödemiyor",
+  /* ---- Temettü verimi (24 Aralık 2026; yazım components/stock/dividend-copy.ts) ---- */
+  dividendNone: "Ödemiyor",
+  dividendStopped: "Son Ödeme {month}",
+  dividendTimes: "{rate} × {n}",
+  dividendPerYear: "Yılda {v}",
+  dividendTrailing: "Son 12 Ayın Toplamı",
+  dividendTrailingAria: "Son on iki ayda hisse başına {v} ödendi; verim bu toplamın bugünkü fiyata oranı.",
+  dividendTrailingForeign: "Son 12 Ay, Kaynak Vergisi Sonrası",
+  dividendTrailingForeignAria:
+    "Son on iki ayda hisse başına {v} hesaba geçti; tutarlar şirketin ülkesindeki vergi kesildikten sonradır.",
+  dividendTrailingSum: "Son 12 Ay {v}",
+  dividendSourceNet: "Kaynak Vergisi Sonrası {v}",
+  dividendSourceNetAria: "Şirketin merkez ülkesinde %{w} kesildikten sonraki verim {v}.",
 };
 
 export const stockVisualsEn: typeof stockVisualsTr = {
@@ -148,5 +160,16 @@ export const stockVisualsEn: typeof stockVisualsTr = {
   gaugeEarningsYieldAria: "Earnings yield {v}: trailing four-quarter EPS as a share of the price (the inverse of P/E).",
   gaugeNetDividend: "After Withholding {v}",
   gaugeNetDividendAria: "Yield after the {w}% withholding with a W-8BEN form: {v}.",
-  gaugeNoDividend: "Pays No Dividend",
+  dividendNone: "None",
+  dividendStopped: "Last Paid {month}",
+  dividendTimes: "{rate} × {n}",
+  dividendPerYear: "{v} a Year",
+  dividendTrailing: "Total of the Last 12 Months",
+  dividendTrailingAria: "{v} per share was paid over the last twelve months; the yield is that total over today's price.",
+  dividendTrailingForeign: "Last 12 Months, After Source Tax",
+  dividendTrailingForeignAria:
+    "{v} per share was credited over the last twelve months; the amounts are after tax withheld in the company's home country.",
+  dividendTrailingSum: "Last 12 Months {v}",
+  dividendSourceNet: "After Source Tax {v}",
+  dividendSourceNetAria: "Yield after the {w}% withheld in the company's home country: {v}.",
 };

@@ -1364,7 +1364,7 @@ const en: typeof tr = {
     seatHint: "Up to four stocks read side by side on the same scale.",
     dividendNone: "None",
     metricsUnavailable:
-      "Metrics could not be loaded for {symbols}: P/E, dividend, beta and the 52-week range stay empty in that column.",
+      "Metrics could not be loaded for {symbols}: P/E, beta and the 52-week range stay empty in that column.",
     quotesUnavailable: "Quotes could not be loaded; price and daily change are empty.",
     groupReturn: "Return",
     groupValuation: "Valuation",
@@ -2119,6 +2119,11 @@ const en: typeof tr = {
       "The annual yield estimate is the latest regular dividend × payments per year ÷ the last price; it isn't shown when the payment frequency can't be established from past payments, or when the payment is special or from a foreign issuer.",
     withholding:
       "US dividends are taxed at source: under the US–Türkiye treaty, individual investors pay 20% with a W-8BEN form on file and 30% without. Amounts are gross, per share, before tax.",
+    withholdingForeign:
+      "The company is based outside the US: its dividends are taxed by its home country rather than by US withholding, at a rate that varies by country. The amounts here are usually what is credited after that tax.",
+    foreignRows:
+      "Amounts for companies based outside the US (e.g. Accenture, Medtronic) are after tax withheld in that country; the dividend the company declared can be higher.",
+    afterSourceTax: "After Source Tax",
     taxGuide: "Tax Guide",
     w8benGuide: "What Is W-8BEN",
     dividendCoverage: "Coverage: S&P 500, Nasdaq 100 and Dow Jones members; dual-class companies appear once.",

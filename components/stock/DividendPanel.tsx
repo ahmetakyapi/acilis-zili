@@ -7,12 +7,12 @@ import { todayEt } from "@/lib/market-hours";
 import {
   formatEtDateCompact,
   formatEtDateMedium,
-  formatPercentPlain,
   formatPrice,
   cn,
   plural,
 } from "@/lib/utils";
 import styles from "@/components/calendar/Dividends.module.css";
+import { dividendCell } from "./dividend-copy";
 import { rateDigits } from "./rate-digits";
 import yr from "./DividendYears.module.css";
 import facts from "./DividendFacts.module.css";
@@ -96,6 +96,10 @@ export async function DividendPanel({
   const recent = [...past].reverse().slice(0, wide ? RECENT_ROWS_WIDE : RECENT_ROWS);
   const lastPaid = past.reduce<(typeof past)[number] | null>((best, item) => (!best || item.exDate > best.exDate ? item : best), null);
   const freq = frequencyLabel(result.frequency, t);
+  /* Temel Göstergeler'in sayısıyla aynı kaynak ve aynı basamak; altında
+     nasıl kurulduğu ("0,25 $ × 4"). */
+  const cell = dividendCell(result.yield, locale, t);
+  const stopped = result.yield?.kind === "stopped";
 
   return (
     <Panel className={cn(styles.panel, wide && styles.panelWide)}>
@@ -111,9 +115,14 @@ export async function DividendPanel({
           <dl className={facts.facts}>
             <div>
               <dt>{t.stockHero.dividendYield}</dt>
-              <dd className="numeral">
-                {result.yieldPct !== null ? `~${formatPercentPlain(result.yieldPct, locale, 1)}` : <span className={facts.none}>–</span>}
-              </dd>
+              {cell ? (
+                <>
+                  <dd className="numeral">{cell.value}</dd>
+                  {cell.method && !stopped && <dd className={cn("numeral", facts.sub)}>{cell.method}</dd>}
+                </>
+              ) : (
+                <dd className={facts.none}>–</dd>
+              )}
             </div>
             <div>
               <dt>{t.stockHero.dividendLast}</dt>
@@ -137,7 +146,9 @@ export async function DividendPanel({
                   </dd>
                 </>
               ) : (
-                <dd className={facts.none}>{t.stockHero.dividendNextUnknown}</dd>
+                /* Ödemeyi kesen şirkette "Açıklanmadı" sıradaki bir ödeme
+                   varmış gibi okunuyordu (INTC, 24 Aralık 2026). */
+                <dd className={facts.none}>{stopped ? "–" : t.stockHero.dividendNextUnknown}</dd>
               )}
             </div>
           </dl>
@@ -195,11 +206,15 @@ export async function DividendPanel({
         </>
       <div className={styles.notes}>
         <p>
-          {x.withholding}{" "}
+          {result.foreign ? x.withholdingForeign : x.withholding}{" "}
           {/* Oran bireysel yatırımcı için anlaşma oranı (%20); %15 yalnızca
               oy hakkının %10'unu tutan şirketlere uygulanıyor. */}
-          <Link href="/rehber/w-8ben" className={styles.inlineLink}>{x.w8benGuide}</Link>
-          <span aria-hidden> · </span>
+          {!result.foreign && (
+            <>
+              <Link href="/rehber/w-8ben" className={styles.inlineLink}>{x.w8benGuide}</Link>
+              <span aria-hidden> · </span>
+            </>
+          )}
           <Link href="/vergi" className={styles.inlineLink}>{x.taxGuide}</Link>
         </p>
         {/* YÖNTEM KATLAMADA (30 Eylül, "daha kompakt"). T+1 kuralı ve getiri

@@ -1791,7 +1791,7 @@ const tr = {
     seatHint: "Dörde kadar hisse aynı ölçekte yan yana okunur.",
     dividendNone: "Ödemiyor",
     metricsUnavailable:
-      "{symbols} için ölçü verisi alınamadı: F/K, temettü, beta ve 52 hafta bandı o sütunda boş.",
+      "{symbols} için ölçü verisi alınamadı: F/K, beta ve 52 hafta bandı o sütunda boş.",
     quotesUnavailable: "Kotasyonlar alınamadı; fiyat ve günlük değişim boş.",
     groupReturn: "Getiri",
     groupValuation: "Değerleme",
@@ -2669,6 +2669,14 @@ const tr = {
       "Yıllık getiri tahmini son olağan temettü × yıllık ödeme sayısı ÷ son fiyattır; ödeme sıklığı geçmiş ödemelerden kanıtlanamıyorsa, ödeme özel ya da yabancı ihraççıdansa yazılmaz.",
     withholding:
       "ABD temettülerinden kaynakta vergi kesilir: Türkiye ile ABD arasındaki anlaşma gereği bireysel yatırımcıda W-8BEN formu verilmişse %20, verilmemişse %30. Tutarlar vergi öncesi, hisse başı brüttür.",
+    /* Merkezi ABD dışında olan ihraççı (24 Aralık 2026): kayıt şirketin
+       ülkesindeki kesinti düşülmüş geliyor (Accenture 1,71 $ ilan etti, kayıt
+       1,2825 $). Gerekçe ve ölçüm lib/dividends.ts → `dividendYield`. */
+    withholdingForeign:
+      "Şirketin merkezi ABD dışında: temettüden ABD stopajı değil, şirketin kendi ülkesinin vergisi kesilir ve oran ülkeye göre değişir. Buradaki tutarlar genellikle o kesintiden sonra hesaba geçen tutarlardır.",
+    foreignRows:
+      "Merkezi ABD dışında olan şirketlerin tutarı (ör. Accenture, Medtronic) o ülkedeki kesintiden sonradır; şirketin ilan ettiği tutar daha yüksek olabilir.",
+    afterSourceTax: "Kaynak Vergisi Sonrası",
     taxGuide: "Vergi Rehberi",
     w8benGuide: "W-8BEN Nedir",
     dividendCoverage: "Kapsam: S&P 500, Nasdaq 100 ve Dow Jones üyeleri; iki sınıflı şirketler tek satır.",

@@ -15,7 +15,7 @@ import { CACHE_ONLY, ClaudeBudgetError, memberClient, ownerClient } from "@/lib/
 import { getConsensusTarget } from "@/lib/analyst-target-data";
 import { getEarningsForSymbol, getNextEarnings, getStatus, getSymbolNames } from "@/lib/data";
 import { getSymbolDividends } from "@/lib/dividend-data";
-import { annualYieldPct } from "@/lib/dividends";
+import { dividendYield, type DividendYield } from "@/lib/dividends";
 import { epsSurprise, revenueSurprise } from "@/lib/earnings-week";
 import { getDictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/config";
@@ -480,7 +480,8 @@ async function buildContext(symbol: string, locale: Locale): Promise<Context> {
         priceToEarningsTtm: pe ? formatPrice(pe, locale) : null,
         forwardPriceToEarnings: m.forwardPe ? formatPrice(m.forwardPe, locale) : null,
         earningsPerShareTtm: consistent && m.eps !== null ? money(m.eps) : null,
-        dividendYield: m.dividendYield !== null && m.dividendYield !== undefined ? formatPercentPlain(m.dividendYield, locale, 2) : null,
+        /* Verim yalnız `dividends` bloğunda (24 Aralık 2026): aynı oran iki
+           blokta iki ayrı sayıydı, sağlayıcının alanı yıllar öncesinde kalmış. */
         netMargin: m.netMarginPct !== null && m.netMarginPct !== undefined ? formatPercentPlain(m.netMarginPct, locale, 1) : null,
         debtToEquity: m.debtToEquity !== null && m.debtToEquity !== undefined ? formatPrice(m.debtToEquity, locale) : null,
         beta: m.beta ? formatPrice(m.beta, locale) : null,
@@ -543,14 +544,26 @@ async function buildContext(symbol: string, locale: Locale): Promise<Context> {
   /* Temettü — tutar dolar (Alpaca kaydı); verim son kapanışla, canlı fiyatla değil. */
   const regular = dividends?.ok ? dividends.past.filter((item) => !item.special) : [];
   const lastPaid = regular.at(-1) ?? null;
-  const dividendYield = dividends?.ok && lastPaid ? annualYieldPct(lastPaid, dividends.frequency, close) : null;
+  const yieldNow = yieldAtClose(dividends, close, m?.dividendIndicatedAnnual ?? null);
   const dividendBlock =
     dividends?.ok && (lastPaid || dividends.next)
       ? {
           paymentsPerYear: dividends.frequency,
+          ...(yieldNow?.kind === "stopped" ? { stoppedPaying: true } : {}),
           lastRegular: lastPaid ? { exDate: day(lastPaid.exDate), perShare: usd(lastPaid.rate) } : null,
           next: dividends.next ? { exDate: day(dividends.next.exDate), perShare: usd(dividends.next.rate), lastDayToBuy: dividends.nextLastBuy ? day(dividends.nextLastBuy) : null } : null,
-          annualYieldAtLastClose: dividendYield === null ? null : formatPercentPlain(dividendYield, locale, 2),
+          annualYieldAtLastClose: yieldNow && "pct" in yieldNow ? formatPercentPlain(yieldNow.pct, locale, 2) : null,
+          /* Verimin neye dayandığı: model "yıllık" ile "son on iki ay"ı karıştırmasın. */
+          yieldBasis:
+            yieldNow?.kind === "forward"
+              ? "last regular payment times payments per year"
+              : yieldNow?.kind === "declared"
+                ? "declared annual dividend, before home-country tax"
+                : yieldNow?.kind === "trailing"
+                  ? yieldNow.foreign
+                    ? "total credited over the last 12 months, after home-country tax"
+                    : "total paid over the last 12 months"
+                  : null,
         }
       : dividends?.ok
         ? { paysDividend: false }
@@ -626,6 +639,16 @@ async function buildContext(symbol: string, locale: Locale): Promise<Context> {
   /* Sayı denetiminin metni haber dizinsiz (gerekçe `decideAnswer`). */
   const grounding = JSON.stringify({ ...payload, news: newsBlock?.map((item) => ({ headline: item.headline, source: item.source, date: item.date })) ?? null });
   return { input: JSON.stringify(payload), grounding, available, news, session };
+}
+
+/** Verim, bağlamın tek fiyatı olan son kapanışla; kural sayfanınkiyle aynı (`dividendYield`). */
+function yieldAtClose(
+  dividends: Awaited<ReturnType<typeof getSymbolDividends>> | null,
+  close: number | null,
+  indicatedAnnual: number | null,
+): DividendYield | null {
+  if (!dividends?.ok) return null;
+  return dividendYield([...dividends.past, ...(dividends.next ? [dividends.next] : [])], close, todayEt(), indicatedAnnual);
 }
 
 type MetricsLike = { eps: number | null; peRatio?: number | null; forwardPe?: number | null; low52?: number | null; high52?: number | null } | null;
@@ -953,10 +976,7 @@ export async function stockSuggestions(symbol: string, locale: Locale, copy: Sug
       hasValuation: Boolean(pe || m?.forwardPe),
       hasPastEarnings: reported.length > 0,
       paysDividend: Boolean(dividends?.ok && (lastPaid || dividends.next)),
-      hasDividendYield: Boolean(
-        (dividends?.ok && lastPaid && annualYieldPct(lastPaid, dividends.frequency, close) !== null) ||
-          (m && m.dividendYield !== null && m.dividendYield !== undefined && m.dividendYield > 0),
-      ),
+      hasDividendYield: "pct" in (yieldAtClose(dividends, close, m?.dividendIndicatedAnnual ?? null) ?? {}),
       hasNews,
       hasBeta: Boolean(m?.beta),
       hasSession: closes.length > 1,

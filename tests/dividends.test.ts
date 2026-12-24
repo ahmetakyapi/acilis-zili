@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { annualYieldPct, inferFrequency, lastBuyDay, regularHistory } from "../lib/dividends";
+import { annualYieldPct, dividendYield, inferFrequency, lastBuyDay, regularHistory, yieldNumber } from "../lib/dividends";
 import type { CashDividend } from "../lib/providers/alpaca-corporate";
 
 /**
@@ -45,6 +45,131 @@ test("yıllık getiri: tutar × sıklık ÷ fiyat; eksikte yok", () => {
   assert.equal(annualYieldPct(dividend("2026-10-01", 0.5, { special: true }), 4, 100), null);
   assert.equal(annualYieldPct(dividend("2026-10-01", 0.5, { foreign: true }), 4, 100), null);
   assert.equal(annualYieldPct(dividend("2026-10-01", 0.5), 4, null), null);
+});
+
+/* TEMETTÜ VERİMİ — gerçek ödeme kayıtlarıyla (Alpaca, 24 Aralık 2026) ve o
+   günkü fiyatla. Beklenen yüzde elle hesaplandı; bağımsız kaynak yanında. */
+const TODAY = "2026-12-24";
+const series = (rows: [string, number][], extra: Partial<CashDividend> = {}) => rows.map(([day, rate]) => dividend(day, rate, extra));
+const two = (value: number) => Math.round(value * 100) / 100;
+
+test("verim: artış yapan ABD şirketinde son tutar × sıklık (NVDA)", () => {
+  const nvda = series([
+    ["2025-09-11", 0.01], ["2025-12-04", 0.01], ["2026-03-11", 0.01],
+    ["2026-06-04", 0.25], ["2026-09-10", 0.25], ["2026-12-02", 0.25],
+  ]);
+  // 0,25 × 4 = 1,00 $; 1,00 / 141,83 = %0,71 (Yahoo ileri verim %0,71).
+  const result = dividendYield(nvda, 141.83, TODAY);
+  assert.equal(result?.kind, "forward");
+  assert.ok(result?.kind === "forward");
+  assert.equal(result.annual, 1);
+  assert.equal(result.perYear, 4);
+  assert.equal(two(result.pct), 0.71);
+});
+
+test("verim: ilan edilmiş sıradaki ödeme son tutar sayılır (JPM), özel temettü girmez (COST)", () => {
+  const jpm = dividendYield(series([
+    ["2025-10-06", 1.5], ["2026-01-06", 1.5], ["2026-04-06", 1.5], ["2026-07-06", 1.5], ["2026-10-06", 1.65], ["2027-01-06", 1.65],
+  ]), 301.4, TODAY);
+  assert.ok(jpm?.kind === "forward");
+  assert.equal(two(jpm.annual), 6.6);
+  assert.equal(two(jpm.pct), 2.19);
+  const cost = dividendYield([
+    ...series([["2025-10-31", 1.3], ["2026-01-30", 1.3], ["2026-05-01", 1.47], ["2026-07-24", 1.47], ["2026-10-30", 1.47]]),
+    dividend("2026-11-24", 30, { special: true }),
+  ], 1051.81, TODAY);
+  assert.ok(cost?.kind === "forward");
+  assert.equal(two(cost.annual), 5.88);
+  assert.equal(two(cost.pct), 0.56);
+});
+
+test("verim: ödemeyi kesen şirkete getiri yazılmaz (INTC, son ödeme Ağustos 2024)", () => {
+  const intc = series([["2023-11-06", 0.125], ["2024-02-06", 0.125], ["2024-05-06", 0.125], ["2024-08-07", 0.125]]);
+  assert.deepEqual(dividendYield(intc, 45, TODAY), { kind: "stopped", lastExDate: "2024-08-07" });
+  // Fiyat olmasa da durum bilinir.
+  assert.deepEqual(dividendYield(intc, null, TODAY), { kind: "stopped", lastExDate: "2024-08-07" });
+  // Son ödemenin ardından olağan aralık dolmadan durmuş sayılmaz.
+  assert.equal(dividendYield(intc, 20, "2024-11-15")?.kind, "forward");
+  assert.equal(dividendYield(intc, 20, "2024-12-24")?.kind, "stopped");
+});
+
+test("verim: yabancı ihraççıda son tutar yıllığa çevrilmez, son dört ödeme toplanır (TSM, SHEL)", () => {
+  const tsm = dividendYield(series([
+    ["2025-09-16", 0.649352], ["2025-12-11", 0.628382], ["2026-03-17", 0.741788],
+    ["2026-06-11", 0.742067], ["2026-09-16", 0.866038], ["2026-12-10", 0.837498],
+  ], { foreign: true }), 348.11, TODAY);
+  assert.ok(tsm?.kind === "trailing");
+  assert.equal(two(tsm.annual), 3.19);
+  assert.equal(two(tsm.pct), 0.92);
+  assert.equal(tsm.foreign, true);
+  // İlan edilen yıllık ana borsanın parasındaysa (26 TWD) eşleşmez, verim yine kayıttan.
+  assert.equal(dividendYield(series([
+    ["2026-03-17", 0.741788], ["2026-06-11", 0.742067], ["2026-09-16", 0.866038], ["2026-12-10", 0.837498],
+  ], { foreign: true }), 348.11, TODAY, 26)?.kind, "trailing");
+  /* Hak kesim günü oynayınca 365 günlük düz pencere beş çeyrek sayabilir
+     (17 Aralık 2025 ile 10 Aralık 2026 arası 358 gün): dört ödeme günü. */
+  const drift = dividendYield(series([
+    ["2025-12-26", 1], ["2026-03-27", 1], ["2026-06-26", 1], ["2026-09-25", 1], ["2026-12-23", 1],
+  ], { foreign: true }), 100, TODAY);
+  assert.ok(drift?.kind === "trailing");
+  assert.equal(drift.annual, 4);
+});
+
+test("verim: dolar ilan eden yabancı merkezlide brüt yıllık, kaynak kesintisi kayıttan (ACN, NXPI, LIN)", () => {
+  // Accenture çeyrekte 1,71 $ ilan etti; kayıt 1,2825 $ (İrlanda %25). 6,84 / 225,76 = %3,03.
+  const acn = series([
+    ["2026-01-13", 1.2225], ["2026-04-09", 1.2225], ["2026-07-09", 1.2225], ["2026-10-13", 1.2825], ["2027-01-13", 1.2825],
+  ], { foreign: true });
+  const result = dividendYield(acn, 225.76, TODAY, 6.84);
+  assert.ok(result?.kind === "declared");
+  assert.equal(two(result.pct), 3.03);
+  assert.equal(result.sourceTaxPct, 25);
+  assert.equal(two(result.netPct), 2.27);
+  const nxpi = dividendYield(series([
+    ["2026-03-25", 0.8619], ["2026-06-24", 0.8619], ["2026-09-16", 0.8619], ["2026-12-09", 0.8619],
+  ], { foreign: true }), 267.52, TODAY, 4.056);
+  assert.ok(nxpi?.kind === "declared");
+  assert.equal(nxpi.sourceTaxPct, 15);
+  assert.equal(two(nxpi.pct), 1.52);
+  const lin = dividendYield(series([
+    ["2026-03-11", 1.6], ["2026-06-04", 1.6], ["2026-09-03", 1.6], ["2026-12-03", 1.6],
+  ], { foreign: true }), 508.25, TODAY, 6.4);
+  assert.ok(lin?.kind === "declared");
+  assert.equal(lin.sourceTaxPct, 0);
+  assert.equal(two(lin.pct), 1.26);
+  // İki kaynak uyuşmuyorsa (TTE: ilan euro, kayıt net dolar) kayda dönülür.
+  assert.equal(dividendYield(series([
+    ["2026-03-31", 0.75123], ["2026-06-30", 0.727515], ["2026-09-30", 0.755528], ["2026-12-31", 0.675],
+  ], { foreign: true }), 84.92, TODAY, 3.5)?.kind, "trailing");
+});
+
+test("verim: karşılaştırmada tek sayı, ödemeyen 0, bilinmeyen null", () => {
+  assert.equal(yieldNumber(null), null);
+  assert.equal(yieldNumber({ kind: "none" }), 0);
+  assert.equal(yieldNumber({ kind: "stopped", lastExDate: "2024-08-07" }), 0);
+  assert.equal(yieldNumber({ kind: "trailing", pct: 0.92, annual: 3.19, foreign: true }), 0.92);
+});
+
+test("verim: aynı gün birden çok kayıt toplanır, sıklık kanıtsızsa son on iki ay (PBR)", () => {
+  const pbr = dividendYield([
+    ...series([["2025-12-23", 0.5], ["2026-04-23", 0.2]], { foreign: true }),
+    ...series([["2026-06-03", 0.106286], ["2026-06-03", 0.107908], ["2026-12-23", 0.067702], ["2026-12-23", 0.110359]], { foreign: true }),
+  ], 14, TODAY);
+  assert.ok(pbr?.kind === "trailing");
+  // 23 Aralık 2025, 24 Aralık 2026'dan 366 gün önce: pencerenin dışında.
+  assert.equal(two(pbr.annual), 0.59);
+});
+
+test("verim: hiç ödemeyen, fiyatı bilinmeyen ve aylık ödeyen", () => {
+  assert.deepEqual(dividendYield([], 100, TODAY), { kind: "none" });
+  assert.deepEqual(dividendYield([dividend("2026-11-24", 30, { special: true })], 100, TODAY), { kind: "none" });
+  const monthly = series([["2026-08-31", 0.271], ["2026-09-30", 0.2715], ["2026-10-30", 0.2715], ["2026-11-30", 0.274], ["2026-12-31", 0.2745]]);
+  assert.equal(dividendYield(monthly, null, TODAY), null);
+  assert.equal(dividendYield(monthly, 0, TODAY), null);
+  const o = dividendYield(monthly, 57, TODAY);
+  assert.ok(o?.kind === "forward");
+  assert.equal(o.perYear, 12);
+  assert.equal(two(o.pct), 5.78);
 });
 
 test("son alım günü: hafta sonu ve tatil atlanır", () => {

@@ -1,16 +1,21 @@
 import "server-only";
 
+import { cache } from "react";
+
 import { ALL_MEMBERS, primaryOnly } from "@/db/seed/indices";
 import { getHolidays, getStatus, getSymbolNames } from "@/lib/data";
 import {
   annualYieldPct,
+  dividendYield,
   inferFrequency,
   lastBuyDay,
   regularHistory,
+  type DividendYield,
 } from "@/lib/dividends";
 import { addEtDays, todayEt } from "@/lib/market-hours";
-import { getQuotes } from "@/lib/providers";
+import { getDisplayQuote, getQuotes } from "@/lib/providers";
 import { getCashDividends, type CashDividend } from "@/lib/providers/alpaca-corporate";
+import { getKeyMetrics } from "@/lib/providers/finnhub";
 import { canonicalSymbol } from "@/lib/symbols";
 
 /**
@@ -138,24 +143,38 @@ type SymbolDividends =
       past: CashDividend[];
       next: CashDividend | null;
       nextLastBuy: string | null;
+      /** Yıllık ödeme sayısı; ödeme durduysa null ("Çeyreklik Ödeme" yazılmaz). */
       frequency: number | null;
-      yieldPct: number | null;
+      /** Kartın, panelin ve Claude bağlamının ortak verimi (`dividendYield`). */
+      yield: DividendYield | null;
+      /** Son ödeme yabancı ihraççıdan: tutar kaynak vergisi düşülmüş gelir. */
+      foreign: boolean;
       fetchedAt: Date;
     }
   | { ok: false };
 
-export async function getSymbolDividends(symbol: string): Promise<SymbolDividends> {
+/** Panelin ve verim hesabının ortak penceresi. */
+function historyWindow(today: string) {
+  return {
+    start: `${Number(today.slice(0, 4)) - PANEL_FULL_YEARS}-01-01`,
+    end: addEtDays(today, PAYABLE_SLACK_DAYS + DIVIDEND_WINDOW_DAYS),
+  };
+}
+
+/* İstek içinde bir kez (24 Aralık 2026): Temel Göstergeler ile Temettü paneli
+   aynı sayfada aynı verimi yazıyor, ikisi de bu sonucu okur. */
+export const getSymbolDividends = cache(async function getSymbolDividends(symbol: string): Promise<SymbolDividends> {
   const today = todayEt();
   const status = await getStatus();
-  const windowStart = `${Number(today.slice(0, 4)) - PANEL_FULL_YEARS}-01-01`;
-  const [result, quotes, holidays] = await Promise.all([
-    getCashDividends([symbol], windowStart, addEtDays(today, PAYABLE_SLACK_DAYS + DIVIDEND_WINDOW_DAYS)),
-    getQuotes([symbol], status),
+  const { start: windowStart, end } = historyWindow(today);
+  const [result, quote, metrics, holidays] = await Promise.all([
+    getCashDividends([symbol], windowStart, end),
+    getDisplayQuote(symbol, status),
+    getKeyMetrics(symbol),
     getHolidays(),
   ]);
   if (!result.ok) return { ok: false };
-  /* Fiyat `symbol` ile soruluyor (hisse sayfasının başlığıyla aynı anahtar,
-     tek tur); temettü kaydı ise kanonik sembolle geliyor (BRK.B). */
+  /* Temettü kaydı kanonik sembolle geliyor (BRK.B). */
   const wanted = canonicalSymbol(symbol);
   /* Hak kesimi pencereden önce olan kayıt da geliyor (ucun süzgeci ödeme
      gününe bakıyor): O'nun 30 Aralık 2022 hak kesimli ödemesi "2022 ·
@@ -164,9 +183,12 @@ export async function getSymbolDividends(symbol: string): Promise<SymbolDividend
   const past = all.filter((item) => item.exDate < today);
   const next = all.find((item) => item.exDate >= today) ?? null;
   const regular = regularHistory(all);
-  const frequency = inferFrequency(regular);
-  const latestRegular = regular.at(-1) ?? null;
-  const price = quotes.ok ? (quotes.data[symbol] ?? quotes.data[wanted])?.price : null;
+  const current = dividendYield(
+    all,
+    quote.ok ? quote.data.price : null,
+    today,
+    metrics.ok ? metrics.data.dividendIndicatedAnnual : null,
+  );
   return {
     ok: true,
     past,
@@ -180,8 +202,30 @@ export async function getSymbolDividends(symbol: string): Promise<SymbolDividend
       const day = lastBuyDay(next.exDate, holidays.length > 0 ? holidays : null);
       return day && day >= today ? day : null;
     })(),
-    frequency,
-    yieldPct: latestRegular ? annualYieldPct(latestRegular, frequency, price) : null,
+    frequency: current?.kind === "stopped" ? null : inferFrequency(regular),
+    yield: current,
+    foreign: regular.at(-1)?.foreign ?? false,
     fetchedAt: result.fetchedAt,
   };
+});
+
+/**
+ * Birden çok hissenin verimi tek istekle (karşılaştırma, bulmaca). Fiyatı ve
+ * ilan edilen yıllığı çağıran verir ki verim, aynı ekranda yazan fiyattan
+ * kurulsun. Kaynak okunamadıysa hepsi `null`.
+ */
+export async function getDividendYields(
+  entries: readonly { symbol: string; price: number | null; indicatedAnnual: number | null }[],
+): Promise<Record<string, DividendYield | null>> {
+  const today = todayEt();
+  const { start, end } = historyWindow(today);
+  const result = await getCashDividends(entries.map((entry) => entry.symbol), start, end);
+  if (!result.ok) return Object.fromEntries(entries.map(({ symbol }) => [symbol, null]));
+  const history = groupBySymbol(result.data.filter((item) => item.exDate >= start));
+  return Object.fromEntries(
+    entries.map(({ symbol, price, indicatedAnnual }) => [
+      symbol,
+      dividendYield(history.get(canonicalSymbol(symbol)) ?? [], price, today, indicatedAnnual),
+    ]),
+  );
 }

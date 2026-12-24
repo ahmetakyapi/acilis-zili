@@ -249,7 +249,14 @@ export type KeyMetrics = {
    * şirketlerde geniş kapsamlı. Gelmezse satır hiç yazılmaz.
    */
   forwardPe: number | null;
-  dividendYield: number | null;
+  /**
+   * İlan edilmiş yıllık temettü, hisse başı. ANA BORSANIN biriminde (TSM'de
+   * TWD, Shell'de peni), bu yüzden tek başına verim kurmaz; yalnız dolar ilan
+   * eden yabancı merkezli şirkette ödeme kaydıyla eşleşirse kullanılır
+   * (`lib/dividends.ts` → `dividendYield`). Hazır verim alanı
+   * (`dividendYieldIndicatedAnnual`) okunmaz: yıllar öncesinde kalmış.
+   */
+  dividendIndicatedAnnual: number | null;
   beta: number | null;
   high52: number | null;
   low52: number | null;

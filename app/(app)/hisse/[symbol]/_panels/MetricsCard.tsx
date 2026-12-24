@@ -6,9 +6,10 @@ import { getStatus } from "@/lib/data";
 import { type Dictionary, type Locale } from "@/lib/i18n";
 import { getDisplayBars, getCompanyProfile, getDisplayQuote } from "@/lib/providers";
 import { getKeyMetrics } from "@/lib/providers/finnhub";
+import { getSymbolDividends } from "@/lib/dividend-data";
+import { dividendCell } from "@/components/stock/dividend-copy";
 import { sessionQuote } from "@/lib/technical";
 import { etParts } from "@/lib/market-hours";
-import { US_WITHHOLDING } from "@/lib/tax";
 import { peerSpread, type PeerMetric } from "@/lib/peer-spread";
 import { trAblative } from "@/lib/scorecard";
 import { cn, formatCompact, formatPercentPlain, formatPrice, formatVolume, NO_VALUE, bandFiyatiKapsiyorMu, peRatioOf } from "@/lib/utils";
@@ -34,7 +35,7 @@ export async function MetricsCard({
   t: Dictionary;
 }) {
   const status = await getStatus();
-  const [metricsResult, quoteResult, profileResult, sectorPeers, barsResult] = await Promise.all([
+  const [metricsResult, quoteResult, profileResult, sectorPeers, barsResult, dividends] = await Promise.all([
     getKeyMetrics(symbol),
     getDisplayQuote(symbol, status),
     /* PARA BİRİMİ ŞART. Finnhub'ın metrik ucu EPS ve 52 hafta bandını
@@ -53,6 +54,9 @@ export async function MetricsCard({
        bir yıllık gün barları — aynı istek, aynı önbellek; yeni sağlayıcı
        turu yok. Gelmezse hacim hücresi yalnız sayı kalır. */
     getDisplayBars(symbol, "1Y", status),
+    /* Temettü verimi panelin kendi hesabından (istek içi önbellek). Ödeme
+       ucu düşerse hücre basılmaz, kart durmaz. */
+    getSymbolDividends(symbol).catch(() => null),
   ]);
 
   if (!metricsResult.ok) {
@@ -126,18 +130,11 @@ export async function MetricsCard({
     const y = formatPercentPlain(100 / peShown, locale, 1);
     epsGauge = { caption: v.gaugeEarningsYield.replace("{v}", y), aria: v.gaugeEarningsYieldAria.replace("{v}", y) };
   }
-  /* Temettü: Türk bireysel yatırımcının eline geçen, W-8BEN'li %20 stopaj
-     sonrası (tek kaynak lib/tax.ts → US_WITHHOLDING). Sıfır verim "ödemiyor". */
-  let dividendGauge: Gauge | undefined;
-  if (m.dividendYield === 0) {
-    dividendGauge = { caption: v.gaugeNoDividend, aria: v.gaugeNoDividend };
-  } else if (m.dividendYield !== null && m.dividendYield !== undefined && m.dividendYield > 0) {
-    const net = formatPercentPlain(m.dividendYield * (1 - US_WITHHOLDING.w8ben / 100), locale, 2);
-    dividendGauge = {
-      caption: v.gaugeNetDividend.replace("{v}", net),
-      aria: v.gaugeNetDividendAria.replace("{w}", String(US_WITHHOLDING.w8ben)).replace("{v}", net),
-    };
-  }
+  /* Temettü: ödeme kayıtlarından ve ekrandaki fiyattan (24 Aralık 2026;
+     gerekçe ve ölçüm lib/dividends.ts → `dividendYield`). Künye Türk bireysel
+     yatırımcının eline geçen oranı söyler: ABD ihraççısında W-8BEN'li stopaj,
+     yabancı merkezlide o ülkenin kesintisi. */
+  const dividend = dividendCell(dividends?.ok ? dividends.yield : null, locale, t);
   /* Beta'nın kıyası piyasanın kendisi (1). Ölçek en az 0–2: 1,06 ile 1,00
      arasındaki fark kulvarın ortasında kısa bir çubuk, abartılmış değil. */
   let betaGauge: Gauge | undefined;
@@ -237,16 +234,11 @@ export async function MetricsCard({
     ],
     [
       t.stock.dividend,
-      /* İşaret elle SONA konuyordu ve Türkçede başa gelmesi gerekiyor;
-         kural tek yerde: lib/utils.ts → withPercent. */
-      /* `!== null` ile ayrılıyor: `m.dividendYield ?` sıfır temettüyü de
-         "—" yapıyordu, oysa "temettü ödemiyor" ile "bilinmiyor" aynı şey
-         değil. */
-      m.dividendYield !== null && m.dividendYield !== undefined
-        ? formatPercentPlain(m.dividendYield, locale, 2)
-        : NO_VALUE,
+      /* "Temettü ödemiyor" ile "bilinmiyor" aynı şey değil: ödemeyen şirkette
+         hücre "Ödemiyor" yazar, veri gelmediyse hücre hiç açılmaz. */
+      dividend?.value ?? NO_VALUE,
       undefined,
-      dividendGauge,
+      dividend?.caption ? { caption: dividend.caption, aria: dividend.aria } : undefined,
     ],
     [t.stock.beta, m.beta ? formatPrice(m.beta, locale) : NO_VALUE, undefined, betaGauge],
     /* NET KÂR MARJI — kartın tek KÂRLILIK ölçüsü. Sekiz satırın hepsi
