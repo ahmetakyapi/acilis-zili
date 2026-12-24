@@ -38,13 +38,21 @@
 const REDIRECT_BASE = "https://acilis-zili.local";
 
 export function safeRedirectTarget(raw: FormDataEntryValue | null): string {
-  const value = typeof raw === "string" ? raw.trim() : "";
-  if (!value.startsWith("/")) return "/";
+  return internalPath(typeof raw === "string" ? raw.trim() : "") ?? "/";
+}
+
+/**
+ * Site içi yolun çözülmüş hâli; değilse null. Yazı gövdesindeki bağlantılar
+ * da (`ArticleBody`, `RichText`) buradan geçer (24 Aralık 2026): ön ek eleyen
+ * kendi kopyaları vardı ve yukarıdaki nokta parçaları orada açık kalmıştı.
+ */
+export function internalPath(value: string): string | null {
+  if (!value.startsWith("/")) return null;
   try {
     const url = new URL(value, REDIRECT_BASE);
-    if (url.origin !== REDIRECT_BASE || url.pathname.startsWith("//")) return "/";
+    if (url.origin !== REDIRECT_BASE || url.pathname.startsWith("//")) return null;
     return `${url.pathname}${url.search}${url.hash}`;
   } catch {
-    return "/";
+    return null;
   }
 }

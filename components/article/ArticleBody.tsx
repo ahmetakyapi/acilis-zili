@@ -1,3 +1,4 @@
+import { internalPath } from "@/lib/safe-redirect";
 import { Fragment, type ReactNode } from "react";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import {
@@ -188,7 +189,7 @@ function renderInline(
          süzgecine hiç uğramadan <Link>'e biniyordu. Aynı "//" sınıfı
          safeRedirectTarget'ta (app/actions/auth.ts) zaten kapalı. */
       const internal =
-        href.startsWith("/") && !href.startsWith("//") && !href.startsWith("/\\");
+        internalPath(href);
       const className =
         /* `--primary` düz zeminde 4,63 ile geçiyor ama makale bağlantılarının
            çoğu RENKLİ KUTULARIN içinde (dikkat, ornek, ozet): orada zemin bir
@@ -199,7 +200,7 @@ function renderInline(
 
       if (internal) {
         return (
-          <Link key={key} href={href} className={className}>
+          <Link key={key} href={internal} className={className}>
             {renderInline(label!, key, null, ugc)}
           </Link>
         );

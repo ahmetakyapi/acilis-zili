@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { safeRedirectTarget } from "../lib/safe-redirect";
+import { internalPath, safeRedirectTarget } from "../lib/safe-redirect";
 
 /** Giriş sonrası `devam` doğrulaması (lib/safe-redirect.ts) — açık yönlendirme. */
 
@@ -36,4 +36,11 @@ test("nokta parçalı yük origin'i korusa da köke düşer (20 Ekim)", () => {
   ]) {
     assert.equal(safeRedirectTarget(payload), "/", JSON.stringify(payload));
   }
+});
+
+test("yazı içi bağlantı: çözülünce başka siteye giden yol iç yol sayılmaz", () => {
+  for (const href of ["/..//evil.test/e", "/.//evil.test", "/%2e//evil.test", "//evil.test", "/\\evil.test", "https://evil.test"]) {
+    assert.equal(internalPath(href), null, href);
+  }
+  assert.equal(internalPath("/hisse/NVDA?aralik=1Y#grafik"), "/hisse/NVDA?aralik=1Y#grafik");
 });
