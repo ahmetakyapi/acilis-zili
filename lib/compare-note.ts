@@ -205,7 +205,8 @@ export async function getCompareNote(symbols: string[], range: CompareRange, cli
   let built: Built | null;
   try {
     built = await build(symbols, range);
-  } catch {
+  } catch (error) {
+    console.error("[karsilastirma-notu] girdi kurulamadı", error);
     return { note: null, key: null };
   }
   if (!built) return { note: null, key: null };

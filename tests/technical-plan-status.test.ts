@@ -262,3 +262,9 @@ test("gruplar: sabit sıra, stop uyarısı önce, boş grup yok, grup içi sıra
     assert.ok(tr.planStatus.group[key] && en.planStatus.group[key] && tr.planStatus.groupHint[key] && en.planStatus.groupHint[key]);
   }
 });
+
+test("GOOGL: alım bölgesi hedeften yakınsa etiket bölgeyi söyler; hedefe yakın yeşil değil", () => {
+  const googl = { entryLow: 285, entryHigh: 290.82, stop: 275, targets: [295.5, 310] };
+  assert.equal(planFacts("hold", 291.98, { ...plan, ...googl }).kind, "nearZone");
+  assert.equal(planStatusTone("nearTarget"), "flat");
+});

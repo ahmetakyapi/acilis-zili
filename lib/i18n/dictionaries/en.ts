@@ -663,7 +663,7 @@ const en: typeof tr = {
     livePrice: "Trading Now",
     lastClose: "Last Close",
     sinceReport: "Since the Report",
-    reactionNote: "Report-Day Move",
+    reactionNote: "Move at Time of Writing",
     return1y: "1Y Return",
     asOfReport: "At Report",
     asOfToday: "Today",
@@ -1388,6 +1388,7 @@ const en: typeof tr = {
       since: "Since {date}",
       gridLabel: "Return, deepest drawdown and annualized volatility over the selected range",
       loading: "Claude is preparing the comparison…",
+      budget: "Today's limit for Claude notes is used up; this comparison's note can be written again tomorrow. The measures and chart are above.",
       unavailable: "The note could not be prepared right now; try again shortly.",
       retry: "Try Again",
       disclosure:

@@ -44,6 +44,20 @@ export function recordedEstimate(eps: number | null, surprisePct: number | null)
   return eps / ratio;
 }
 
+type RevenuePair = { revenueActual: number | null; revenueEstimate: number | null };
+
+/**
+ * Gelir çifti aynı kuralla: analiz geliri yazdıysa beklenti de ONUN
+ * konsensüsü, yazmadıysa boş. Takvim sağlayıcısının beklentisi başka tanım
+ * olabiliyor ve hikâye kartı analizin "beklentiyi aştı" dediği geliri
+ * "altında" gösteriyordu (25 Aralık 2026).
+ */
+export function reconcileRevenue(provider: RevenuePair, analysis: { revenue: number | null; revenueEstimate: number | null } | null): RevenuePair {
+  return analysis && analysis.revenue !== null
+    ? { revenueActual: analysis.revenue, revenueEstimate: analysis.revenueEstimate }
+    : provider;
+}
+
 /** Bir çeyreğin analiz kaydı: önce mali çeyrek, yoksa rapor günü (±3 gün). */
 export function analysisForQuarter<T extends RecordedAnalysis>(
   analyses: readonly T[],

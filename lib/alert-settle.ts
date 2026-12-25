@@ -6,6 +6,7 @@ import { getDictionary } from "@/lib/i18n";
 import { withLocale } from "@/lib/i18n/routing";
 import type { MarketStatus } from "@/lib/market-hours";
 import { alertPhase } from "@/lib/alert-phase";
+import { staleBySplit } from "@/lib/alert-splits";
 import { recordFirstNotify } from "@/lib/alert-state";
 import { withReason } from "@/lib/alert-reason";
 import { loadAlertReasons } from "@/lib/alert-reason-load";
@@ -49,11 +50,13 @@ export async function settleAlerts(
   if (!fresh) return alerts;
   const { prices } = sessionReadings(quotes, status);
   const now = new Date();
-  const hits = alerts.filter((alert) => {
+  const crossed = alerts.filter((alert) => {
     const price = prices[alert.symbol];
     /* Evre tek kaynaktan (lib/alert-phase.ts) — tarama ve düğme de aynısını okur. */
     return alertPhase(alert, now) === "armed" && price != null && price > 0 && alertCrossed(alert, price);
   });
+  const outdated = await staleBySplit(crossed, now);
+  const hits = crossed.filter((alert) => !outdated.has(alert.id));
   if (hits.length === 0) return alerts;
 
   const claimed: PriceAlert[] = [];
@@ -67,6 +70,8 @@ export async function settleAlerts(
             eq(priceAlerts.id, alert.id),
             eq(priceAlerts.userId, userId),
             isNull(priceAlerts.triggeredAt),
+            /* Arada bölünmeyle düzelen hedef eski okumayla çalmasın. */
+            eq(priceAlerts.target, String(alert.target)),
           ),
         )
         .returning({ id: priceAlerts.id })

@@ -85,12 +85,12 @@ test("yedek grafik: sektörler büyükten küçüğe, değer paketteki yazılı�
 
 test("yedek grafik: metin S&P 500 ile açılır, otomatik olduğunu söyler", () => {
   const tr = fallbackDraft(context(), "tr")!;
-  assert.ok(tr.body_md.startsWith("S&P 500 günü %0,42 yükselişle kapattı."));
+  assert.ok(tr.body_md.startsWith("S&P 500 fonu (SPY) günü %0,42 yükselişle kapattı."));
   assert.ok(tr.body_md.includes("Dow Jones −%0,12"));
   assert.ok(tr.body_md.includes("11 sektör fonundan 7 tanesi yükselişte, 4 tanesi düşüşte kapandı."));
   assert.ok(tr.body_md.includes("otomatik derlendi"));
   const en = fallbackDraft(context(), "en")!;
-  assert.ok(en.body_md.startsWith("The S&P 500 rose 0.42% on the day."));
+  assert.ok(en.body_md.startsWith("The S&P 500 fund (SPY) rose 0.42% on the day."));
   assert.ok(en.body_md.includes("compiled automatically"));
 });
 

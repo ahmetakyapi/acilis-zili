@@ -1,4 +1,4 @@
-import { indexMemberOf } from "../db/seed/indices";
+import { isIndexMember } from "../db/seed/indices";
 import { listingOf } from "./listing";
 import { currentProfileDate, positiveNumber, usdMarketCapInputs } from "./market-cap";
 import { PROVIDER_TIMEOUT_MS, withTimeout } from "./providers/timeout";
@@ -37,7 +37,7 @@ export function profileQueue(
     const age = row.updatedAt.getTime();
     const incomplete = !usableProfile(row);
     const priority = incomplete && listingOf(row.symbol) ? 0
-      : (incomplete || !currentProfileDate(row.updatedAt, now)) && indexMemberOf(row.symbol) ? 1 : 2;
+      : (incomplete || !currentProfileDate(row.updatedAt, now)) && isIndexMember(row.symbol) ? 1 : 2;
     return [{ symbol: row.symbol, age, priority, retry }];
   }).sort((a, b) => a.priority - b.priority || a.age - b.age || a.symbol.localeCompare(b.symbol));
 

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { analysisForQuarter, reconcileEps, recordedEstimate } from "../lib/earnings-consensus";
+import { reconcileRevenue, analysisForQuarter, reconcileEps, recordedEstimate } from "../lib/earnings-consensus";
 import { epsSurprise, formatEpsSurprise } from "../components/stock/past-quarters";
 
 /* Canlıdaki çelişki (28 Kasım): Dell 3Ç FY2027 sağlayıcıda 9,45 / 6,75
@@ -41,4 +41,11 @@ test("analiz varsa çift kayıttan, yoksa sağlayıcıdan", () => {
   assert.equal(fromAnalysis.epsEstimate?.toFixed(2), "6.56");
   assert.deepEqual(reconcileEps(provider, null), { ...provider, source: "provider" });
   assert.deepEqual(reconcileEps(provider, { ...dell3, epsSurprisePct: null }), { ...provider, source: "provider" });
+});
+
+test("gelir beklentisi analizden: takvimin farklı konsensüsü karışmaz", () => {
+  const provider = { revenueActual: 100, revenueEstimate: 105 };
+  assert.deepEqual(reconcileRevenue(provider, { revenue: 101, revenueEstimate: 98 }), { revenueActual: 101, revenueEstimate: 98 });
+  assert.deepEqual(reconcileRevenue(provider, { revenue: 101, revenueEstimate: null }), { revenueActual: 101, revenueEstimate: null });
+  assert.deepEqual(reconcileRevenue(provider, null), provider);
 });

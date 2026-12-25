@@ -2,7 +2,7 @@ import "server-only";
 
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
-import { NDX_MEMBERS, primaryOnly } from "@/db/seed/indices";
+import { ndxMembersOn, primaryOnly } from "@/db/seed/indices";
 import { INDEX_STRIP } from "@/db/seed/symbols";
 import { getHolidays, getStatus, getSymbolNames, liveMarketCap } from "@/lib/data";
 import {
@@ -37,17 +37,17 @@ import { alpaca } from "@/lib/providers";
  * taşıyabiliyor (`quoteBasis` → "after-hours"), poster ise asıl seansı
  * anlatıyor.
  *
- * GENİŞLİK BUGÜNKÜ ÜYE LİSTESİYLE. Geçmiş bileşim elimizde yok
- * (`db/seed/indices.ts` → `NDX_MEMBERS`, tek liste); bir yıl önceki bir günde o gün endekste
- * olmayan birkaç şirket sayılıyor, çıkmış olanlar sayılmıyor. Künye bunu
- * yazıyor (sözlük `daySignature.poster.breadthNote`).
+ * GENİŞLİK O GÜNÜN ÜYE LİSTESİYLE (25 Aralık 2026; `ndxMembersOn`).
+ * Değişiklik kaydı Ağustos 2026'dan başlıyor: daha eski bir günde o gün
+ * endekste olmayan birkaç şirket sayılıyor, çıkmış olanlar sayılmıyor.
+ * Künye bunu yazıyor (sözlük `daySignature.poster.breadthNote`).
  */
 
 /* Aynı şirketin ikinci sınıfı (GOOG) düşüyor: siluette Alphabet iki bina
    olmasın, genişlik sayımında iki kez sayılmasın. */
-const MEMBERS = primaryOnly(NDX_MEMBERS);
-const MEMBER_SYMBOLS = MEMBERS.map((member) => member.symbol);
-const POSTER_SYMBOLS = [...new Set([...INDEX_STRIP, ...MEMBER_SYMBOLS])];
+const membersOn = (date: string) => primaryOnly(ndxMembersOn(date));
+const symbolsOn = (date: string) => membersOn(date).map((member) => member.symbol);
+const posterSymbols = (...dates: string[]) => [...new Set([...INDEX_STRIP, ...dates.flatMap(symbolsOn)])];
 
 /** Önceki işlem gününden bu kadar takvim günü geri başlanıyor: barın
  *  tarihi sağlayıcıda bir gün kaysa da aralığın içinde kalsın. */
@@ -84,7 +84,7 @@ const POSTER_PENDING = "PosterPending";
 const loadPoster = unstable_cache(
   async function loadPoster(date: string, prevDate: string, readyIso: string, retryable: boolean) {
     const result = await alpaca.getDailyBarsBetween(
-      POSTER_SYMBOLS,
+      posterSymbols(date),
       addEtDays(prevDate, -START_PAD_DAYS),
       new Date(readyIso),
       retryable ? POSTER_RETRY_SECONDS : POSTER_REVALIDATE_SECONDS,
@@ -95,7 +95,7 @@ const loadPoster = unstable_cache(
       prevDate,
       bars: result.data,
       indexSymbols: INDEX_STRIP,
-      memberSymbols: MEMBER_SYMBOLS,
+      memberSymbols: symbolsOn(date),
     });
     if (!poster && retryable) {
       const pending = new Error(`${date} henüz eksik`);
@@ -104,7 +104,7 @@ const loadPoster = unstable_cache(
     }
     return poster ? { poster, fetchedAt: result.fetchedAt.toISOString() } : null;
   },
-  ["day-poster-v4"],
+  ["day-poster-v5"],
   { revalidate: POSTER_REVALIDATE_SECONDS },
 );
 
@@ -152,7 +152,7 @@ export async function getLatestPosterDate(status?: MarketStatus): Promise<string
 const archiveLoad = unstable_cache(
   async function archiveLoad(latest: string, readyIso: string, start: string, sessionsJson: string) {
     const sessions = JSON.parse(sessionsJson) as { date: string; prevDate: string }[];
-    const result = await alpaca.getDailyBarsBetween(POSTER_SYMBOLS, start, new Date(readyIso), POSTER_RETRY_SECONDS);
+    const result = await alpaca.getDailyBarsBetween(posterSymbols(...sessions.map((session) => session.date)), start, new Date(readyIso), POSTER_RETRY_SECONDS);
     if (!result.ok) throw new PosterFetchError(`${result.reason}: ${result.message}`);
     const closes = packArchiveCloses(sessions, result.data);
     /* En yeni seans eksikse liste önbelleğe girmiyor: `getDayPoster` ile
@@ -165,7 +165,7 @@ const archiveLoad = unstable_cache(
     }
     return { closes, fetchedAt: result.fetchedAt.toISOString() };
   },
-  ["day-poster-archive-v4"],
+  ["day-poster-archive-v5"],
   { revalidate: POSTER_REVALIDATE_SECONDS },
 );
 
@@ -174,7 +174,7 @@ function buildArchive(sessions: readonly { date: string; prevDate: string }[], c
     sessions,
     bars: unpackArchiveBars(closes),
     indexSymbols: INDEX_STRIP,
-    memberSymbols: MEMBER_SYMBOLS,
+    memberSymbols: symbolsOn,
   });
 }
 
@@ -234,8 +234,8 @@ export const getPosterArchive = cache(async function getPosterArchive(): Promise
 export type PosterSkyline = { stocks: SkyStock[]; districts: District[]; sized: boolean };
 
 export const getPosterSkyline = cache(async function getPosterSkyline(poster: DayPoster): Promise<PosterSkyline> {
-  const meta = await getSymbolNames(MEMBER_SYMBOLS);
+  const meta = await getSymbolNames(symbolsOn(poster.date));
   const sized = Object.keys(meta).length > 0;
-  const stocks = skylineStocks(poster.stocks, MEMBERS, (symbol, close) => (sized ? liveMarketCap(meta[symbol], close) : null));
+  const stocks = skylineStocks(poster.stocks, membersOn(poster.date), (symbol, close) => (sized ? liveMarketCap(meta[symbol], close) : null));
   return { stocks, districts: districtsOf(stocks), sized };
 });

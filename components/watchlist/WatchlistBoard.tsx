@@ -666,7 +666,7 @@ function ListPanel({
             <span>{comparing ? labels.cancel : labels.compare}</span>
           </button>
         )}
-        {!comparing && (list.items.length > 0 || editing) ? (
+        {!comparing ? (
           <button
             type="button"
             onClick={() => setMode((current) => (current === "view" ? "edit" : "view"))}

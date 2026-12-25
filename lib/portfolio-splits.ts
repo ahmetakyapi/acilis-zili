@@ -163,3 +163,18 @@ export function splitAdjustments(lots: readonly SplitLot[], splits: readonly Sto
   }
   return out;
 }
+
+export type SplitAlert = { id: string; symbol: string; target: string; refPrice: string | null; /** Kuruluş ya da son düzeltme, ET günü. */ since: string };
+export type AlertSplitAdjustment = { id: string; fromTarget: string; target: string; refPrice: string | null };
+
+/** Bölünmeden önce kurulmuş fiyat alarmlarının yeni hedefi (hedef / oran). */
+export function alertSplitAdjustments(alerts: readonly SplitAlert[], splits: readonly StockSplit[]): AlertSplitAdjustment[] {
+  return alerts.flatMap((alert) => {
+    const due = splitsAfter(splits, alert.symbol, alert.since);
+    if (due.length === 0) return [];
+    const ratio = splitRatio(due);
+    const target = (Number(alert.target) / ratio).toFixed(COST_SCALE);
+    if (!(Number(target) > 0)) return [];
+    return [{ id: alert.id, fromTarget: alert.target, target, refPrice: alert.refPrice === null ? null : (Number(alert.refPrice) / ratio).toFixed(COST_SCALE) }];
+  });
+}

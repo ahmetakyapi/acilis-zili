@@ -39,5 +39,9 @@ export async function GET(request: Request) {
   const names = await getSymbolNames(symbols);
   if (symbols.some((symbol) => !names[symbol])) return respond({ ok: false, reason: "unknown" }, 404);
   const { note, key } = await getCompareNote(symbols, range, anonymousClient(request));
-  return respond(note ? { ok: true, note } : { ok: false, reason: "unavailable", cause: key ? insightFailure("compare", key) : null });
+  return respond(note ? { ok: true, note } : { ok: false, reason: "unavailable", cause: key
+    /* Girdi kurulduysa ve hatırlanan hata yoksa ret bütçedendir
+       (`remembered` pay reddini null'a çevirir): kart "birazdan dene" demesin. */
+    ? insightFailure("compare", key) ?? { reason: "budget" }
+    : null });
 }

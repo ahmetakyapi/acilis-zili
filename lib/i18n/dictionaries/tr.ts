@@ -913,7 +913,7 @@ const tr = {
        kapanış. */
     lastClose: "Son Kapanış",
     sinceReport: "Bilanço Gününden Bugüne",
-    reactionNote: "Bilanço Günü Tepkisi",
+    reactionNote: "Yazıldığı Andaki Tepki",
     return1y: "1 Yıllık Getiri",
     /* Değerleme künyesi. Kısaltmalar Türkiye'de yerleşik olduğu gibi
        bırakıldı — F/K açılımıyla yazılınca ("Fiyat / Kazanç") künye
@@ -1818,6 +1818,7 @@ const tr = {
       since: "Başlangıç {date}",
       gridLabel: "Seçili aralıkta getiri, en derin düşüş ve yıllık oynaklık",
       loading: "Claude karşılaştırmayı hazırlıyor…",
+      budget: "Bugünkü Claude notu sayısı doldu; bu karşılaştırmanın notu yarın yeniden hazırlanabilir. Ölçüler ve grafik yukarıda.",
       unavailable: "Not şu an hazırlanamadı; birazdan yeniden dene.",
       retry: "Yeniden Dene",
       disclosure:
@@ -1952,11 +1953,11 @@ const tr = {
   brief: {
     eyebrow: "Piyasa Özeti",
     title: "Günlük Bülten",
-    subtitle: "Her sabah hazırlanan piyasa özeti · geçmiş günler arşivde",
+    subtitle: "Her işlem günü ABD açılışından önce · geçmiş günler arşivde",
     archiveLink: "Geçmiş Bültenler",
     archiveTitle: "Arşiv",
     empty: "Bu güne ait bülten bulunamadı.",
-    emptyHint: "Bülten her sabah hazırlanır; hafta sonu ve tatillerde olmayabilir.",
+    emptyHint: "Bülten ABD açılışından önce hazırlanır; hafta sonu ve tatillerde olmayabilir.",
     noArchive: "Henüz arşivlenmiş bülten yok.",
     today: "Bugün",
     thisWeek: "Bu Hafta",
@@ -2163,7 +2164,7 @@ const tr = {
     featureLists: "Takip listelerin her cihazda seninle",
     featureAlerts: "Takip ettiklerinin bilançoları tek sekmede, saatleriyle",
     /* Manşetle aynı imgeyi kullanıyor: "Zil Çalmadan Önce Hazır Ol". */
-    featureBrief: "Her sabah, zil çalmadan önce yazılmış bülten",
+    featureBrief: "Her işlem günü, zil çalmadan önce yazılmış bülten",
     featureFree: "Reklamsız ve ücretsiz",
     privacyNote:
       "Reklam yok, veri satışı yok. Hesabını yalnızca listelerini saklamak için kullanırız.",

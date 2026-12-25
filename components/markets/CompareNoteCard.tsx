@@ -36,7 +36,7 @@ import styles from "./CompareNoteCard.module.css";
  */
 
 type Labels = Dictionary["compare"]["note"];
-type Entry = { status: "loading" | "failed" } | { status: "done"; note: CompareNote };
+type Entry = { status: "loading" | "failed" | "budget" } | { status: "done"; note: CompareNote };
 
 /** Sekme ömrü boyunca gelen notlar — sağlayıcı sembol değişiminde yeniden
  *  kurulduğu için (CompareProvider `key`) durum modül düzeyinde. */
@@ -156,10 +156,10 @@ export function CompareNoteCard({ labels, rangeLongs }: { labels: Labels; rangeL
     const timer = setTimeout(() => {
       setEntries((prev) => ({ ...prev, [key]: { status: "loading" } }));
       fetch(`/api/ai/karsilastirma-notu?semboller=${joined}&aralik=${range}`, { signal: controller.signal })
-        .then((response) => response.json() as Promise<{ ok: boolean; note?: CompareNote }>)
+        .then((response) => response.json() as Promise<{ ok: boolean; note?: CompareNote; cause?: { reason: string } | null }>)
         .then((data) => {
           if (data.ok && data.note) memo.set(key, data.note);
-          setEntries((prev) => ({ ...prev, [key]: data.ok && data.note ? { status: "done", note: data.note } : { status: "failed" } }));
+          setEntries((prev) => ({ ...prev, [key]: data.ok && data.note ? { status: "done", note: data.note } : { status: data.cause?.reason === "budget" ? "budget" : "failed" } }));
         })
         .catch((error: unknown) => {
           /* Kesilen istek başarısızlık değil: seçim değişti, girdi silinir ki
@@ -224,6 +224,8 @@ export function CompareNoteCard({ labels, rangeLongs }: { labels: Labels; rangeL
             <p className={insight.disclosure}>{labels.disclosure}</p>
           </div>
         </>
+      ) : entry?.status === "budget" ? (
+        <p className={insight.failed}>{labels.budget}</p>
       ) : entry?.status === "failed" ? (
         <div className={styles.failed}>
           <p className={insight.failed}>{labels.unavailable}</p>

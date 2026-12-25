@@ -9,7 +9,7 @@ import { db } from "@/lib/db";
 import { news } from "@/lib/schema";
 import { BILINGUAL_RULES, ruleList } from "@/lib/claude-prompt-rules";
 import { callClaude, remembered, UngroundedError } from "@/lib/stock-insights";
-import { indexMemberOf } from "@/db/seed/indices";
+import { isIndexMember } from "@/db/seed/indices";
 import { isSpotlight } from "@/lib/spotlight";
 
 /**
@@ -116,7 +116,7 @@ function briefingSlot(now: Date): Date {
 /** Önem: izlenen büyük şirket ya da endeks üyesi önce, sembolsüz genel piyasa haberi de aday. */
 function weight(symbols: readonly string[] | null): number {
   if (!symbols?.length) return 1;
-  if (symbols.some((s) => isSpotlight(s) || indexMemberOf(s) !== null)) return 3;
+  if (symbols.some((s) => isSpotlight(s) || isIndexMember(s))) return 3;
   return 1;
 }
 

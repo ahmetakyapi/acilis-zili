@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { and, eq, inArray, isNull } from "drizzle-orm";
+import { readArmedAt } from "@/lib/alert-state";
 import { alertPhase } from "@/lib/alert-phase";
+import { staleBySplit } from "@/lib/alert-splits";
 import { checkBearer, cronReadOnlySkip } from "@/lib/api-auth";
 import { db } from "@/lib/db";
 import { percentAlerts, priceAlerts, symbols as symbolsTable } from "@/lib/schema";
@@ -139,7 +141,7 @@ export async function GET(request: Request) {
   const status = await getStatus();
   if (status.session === "closed") return finish({ skipped: "closed" });
 
-  let pending: PendingAlert[];
+  let pending: (PendingAlert & { createdAt: Date })[];
   try {
     const rows = await memoShared("alert-sweep:price", { ttlMs: PENDING_TTL_MS, tables: ["price_alerts"] }, () => db
       .select({
@@ -157,7 +159,7 @@ export async function GET(request: Request) {
       alertPhase({ createdAt, triggeredAt }, now) === "armed" &&
       isDirection(row.direction) &&
       Number.isFinite(Number(row.target))
-        ? [{ ...row, direction: row.direction, target: Number(row.target) }]
+        ? [{ ...row, createdAt, direction: row.direction, target: Number(row.target) }]
         : [],
     );
   } catch (error) {
@@ -173,8 +175,8 @@ export async function GET(request: Request) {
      alarmlarından sonra geldi ve yokluğu fiyat taramasını durdurmamalı. */
   let pendingPct: PendingPercentAlert[] = [];
   try {
-    const rows = await memoShared("alert-sweep:percent", { ttlMs: PENDING_TTL_MS, tables: ["percent_alerts"] }, () => db
-      .select({
+    const rows = await memoShared("alert-sweep:percent", { ttlMs: PENDING_TTL_MS, tables: ["percent_alerts", "percent_alert_state"] }, async () => {
+      const found = await db.select({
         id: percentAlerts.id,
         userId: percentAlerts.userId,
         symbol: percentAlerts.symbol,
@@ -184,10 +186,19 @@ export async function GET(request: Request) {
         triggeredAt: percentAlerts.triggeredAt,
       })
       .from(percentAlerts)
-      .where(isNull(percentAlerts.triggeredAt)));
-    /* Uyuyan alarm (createdAt ileride) burada elenir — gerekçe başlıkta. */
-    pendingPct = rows.flatMap(({ createdAt, triggeredAt, ...row }) =>
-      alertPhase({ createdAt, triggeredAt }, now) === "armed" &&
+      .where(isNull(percentAlerts.triggeredAt));
+      /* DEVREYE GİRİŞ ANI DA OKUNUR (25 Aralık 2026). Erteleme 0043'ten beri
+         `armed_at`e yazılıyor; tarama yalnız `createdAt`e baktığı için
+         "Yeniden Kur" denen alarm aynı seansta hemen yine çalıyordu. */
+      const armed = await readArmedAt("percent", found.map((row) => row.id));
+      /* Okunamadıysa bu tarama atlanır: "uyku yok" diye notlansa uyuyan
+         alarm aynı seansta yeniden çalardı. */
+      if (!armed) throw new Error("percent_alert_state okunamadı");
+      return found.map((row) => ({ ...row, armedAt: armed.get(row.id) ?? null }));
+    });
+    /* Uyuyan alarm (devreye giriş ileride) burada elenir — gerekçe başlıkta. */
+    pendingPct = rows.flatMap(({ createdAt, armedAt, triggeredAt, ...row }) =>
+      alertPhase({ createdAt, armedAt, triggeredAt }, now) === "armed" &&
       isPercentDirection(row.direction) &&
       Number.isFinite(Number(row.thresholdPct))
         ? [{ ...row, direction: row.direction, thresholdPct: Number(row.thresholdPct) }]
@@ -239,7 +250,11 @@ export async function GET(request: Request) {
   /* Paket güncel olsa da her sembol KENDİ seansını kanıtlar — gerekçe
      lib/price-alerts.ts → sessionReadings. */
   const { prices, changes } = sessionReadings(data, status);
-  const hits = findHits(pending, prices);
+  const crossed = findHits(pending, prices);
+  /* Hedefi bölünmeden eski kalan tetik çalmaz; `/api/cron/bolunme` düzeltir. */
+  const createdOf = new Map(pending.map((alert) => [alert.id, alert.createdAt]));
+  const outdated = await staleBySplit(crossed.map((hit) => ({ ...hit, createdAt: createdOf.get(hit.id)! })), now);
+  const hits = crossed.filter((hit) => !outdated.has(hit.id));
   const pctHits = findPercentHits(pendingPct, changes);
 
   /* ALARM GEREKÇESİ (11 Kasım) — "neden hareket etti" tek cümlesi, yalnız
@@ -287,7 +302,7 @@ export async function GET(request: Request) {
     const claimed = await db
       .update(priceAlerts)
       .set({ triggeredAt: now, triggeredPrice: String(hit.price) })
-      .where(and(eq(priceAlerts.id, hit.id), isNull(priceAlerts.triggeredAt)))
+      .where(and(eq(priceAlerts.id, hit.id), isNull(priceAlerts.triggeredAt), eq(priceAlerts.target, String(hit.target))))
       .returning({ id: priceAlerts.id })
       .catch((error) => {
         console.error("[alarm] tetik yazılamadı", error);

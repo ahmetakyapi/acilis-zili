@@ -245,8 +245,8 @@ test("alarm postası: gerekçe kutusu kaynağıyla, gerekçe yoksa kutu yok (11 
     { ...base, reason: { kind: "headline", text: { tr: "Nvidia yeni çip <anlaşması> imzaladı", en: "Nvidia signs chip deal" }, source: "Reuters" } },
     tr.emailNotify,
   );
-  for (const part of ["Neden Hareket Ediyor", "Nvidia yeni çip &lt;anlaşması&gt; imzaladı", "Son 48 Saatin Manşeti · Reuters"]) assert.ok(plain(headline.html).includes(part), part);
-  assert.match(headline.text, /Neden Hareket Ediyor: Nvidia yeni çip <anlaşması> imzaladı \(Reuters\)/);
+  for (const part of ["Son Manşet", "Nvidia yeni çip &lt;anlaşması&gt; imzaladı", "Son 48 Saatin Manşeti · Reuters"]) assert.ok(plain(headline.html).includes(part), part);
+  assert.match(headline.text, /Son Manşet: Nvidia yeni çip <anlaşması> imzaladı \(Reuters\)/);
   const fromNote = alertEmailMessage({ ...recipient, locale: "en" }, { ...base, reason: { kind: "note", text: { tr: "x", en: "Shares rose after earnings." } } }, en.emailNotify);
   assert.ok(fromNote.html.includes("From the Claude Note on the Stock Page"));
   assert.ok(fromNote.html.includes("Shares rose after earnings."));

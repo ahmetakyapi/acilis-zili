@@ -116,14 +116,14 @@ export const dailyChartTr = {
     losers: "En Çok Düşen",
     calendar: "Takvim",
     eventsMore: "+{n} Veri Daha",
-    noEvents: "O gün takvimde ekonomik veri yoktu.",
+    noEvents: "Takip ettiğimiz ekonomik verilerden o gün açıklanan yoktu.",
     eventsMissing: "Ekonomik takvim şu an okunamadı.",
     earnings: "{n} Şirket Bilanço Açıkladı",
     earningsMore: "+{n}",
-    noEarnings: "O gün bilanço açıklayan şirket yoktu.",
+    noEarnings: "Takvimimizde o gün sonucu gelen bilanço yok.",
     posterLink: "Günün Posteri",
     note:
-      "Endeksler, genişlik ve öne çıkanlar Günün Posteri'yle aynı kaynaktan: o günün ve önceki işlem gününün kapanış barları. Endeksler onları izleyen fonlarla (QQQ, SPY, DIA, IWM) gösteriliyor; genişlik ve öne çıkanlar bugünkü Nasdaq 100 üye listesiyle sayılıyor.",
+      "Endeksler, genişlik ve öne çıkanlar Günün Posteri'yle aynı kaynaktan: o günün ve önceki işlem gününün kapanış barları. Endeksler onları izleyen fonlarla (QQQ, SPY, DIA, IWM) gösteriliyor; genişlik ve öne çıkanlar o günün Nasdaq 100 üyeleriyle sayılıyor (Ağustos 2026'dan eski günlerde Ağustos başındaki listeyle).",
   },
 };
 
@@ -222,14 +222,14 @@ export const dailyChartEn: typeof dailyChartTr = {
     losers: "Biggest Losers",
     calendar: "Calendar",
     eventsMore: "+{n} More Releases",
-    noEvents: "There were no economic releases that day.",
+    noEvents: "None of the economic releases we track came out that day.",
     eventsMissing: "The economic calendar couldn't be read right now.",
     earnings: "{n} Companies Reported",
     earningsMore: "+{n}",
-    noEarnings: "No company reported earnings that day.",
+    noEarnings: "Our calendar has no reported results for that day.",
     posterLink: "Day's Poster",
     note:
-      "Indices, breadth and top movers come from the same source as the Day's Poster: closing bars for that day and the previous session. Indices are shown through the funds that track them (QQQ, SPY, DIA, IWM); breadth and top movers use today's Nasdaq 100 member list.",
+      "Indices, breadth and top movers come from the same source as the Day's Poster: closing bars for that day and the previous session. Indices are shown through the funds that track them (QQQ, SPY, DIA, IWM); breadth and top movers use that day's Nasdaq 100 members (the early August 2026 list for older days).",
   },
 };
 

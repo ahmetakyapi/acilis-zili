@@ -114,7 +114,7 @@ function reasonBlock(reason: AlertReason | undefined, locale: Locale, A: Copy["a
   if (!reason) return "";
   const label = reason.kind === "note" ? A.reasonFromNote : reason.source ? A.reasonFromHeadline.replace("{source}", reason.source) : A.reasonFromHeadlineBare;
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:-8px 0 26px"><tr><td class="az-note" style="background:${C.sunken};border:1px solid ${C.line};border-left:3px solid ${C.brass};border-radius:14px;padding:14px 18px">
-<p class="az-muted" style="margin:0 0 4px;font-family:${FONT};font-size:12px;line-height:16px;font-weight:700;color:${C.muted}">${escapeHtml(A.reasonTitle)}</p>
+<p class="az-muted" style="margin:0 0 4px;font-family:${FONT};font-size:12px;line-height:16px;font-weight:700;color:${C.muted}">${escapeHtml(reason.kind === "note" ? A.reasonTitle : A.headlineTitle)}</p>
 <p class="az-ink" style="margin:0;font-family:${FONT};font-size:15px;line-height:22px;color:${C.ink}">${escapeHtml(reason.text[locale])}</p>
 <p class="az-muted" style="margin:6px 0 0;font-family:${FONT};font-size:11px;line-height:15px;color:${C.muted}">${escapeHtml(label)}</p>
 </td></tr></table>`;
@@ -188,7 +188,7 @@ export function alertEmailMessage(recipient: Recipient, alert: AlertEmailInput, 
     `${bigLabel}: ${bigValue}`,
     `${sideLabel}: ${sideValue}`,
     ...meta.map((row) => `${row.label}: ${row.value}`),
-    ...(alert.reason ? ["", `${A.reasonTitle}: ${reasonLine(alert.reason, locale)}`] : []),
+    ...(alert.reason ? ["", `${alert.reason.kind === "note" ? A.reasonTitle : A.headlineTitle}: ${reasonLine(alert.reason, locale)}`] : []),
     "",
     stockUrl,
     "",

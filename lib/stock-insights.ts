@@ -21,7 +21,7 @@ import { getCompanyNews, getEarningsSurprises } from "@/lib/providers/finnhub";
 import type { Bar } from "@/lib/providers/types";
 import { earningsCalendar } from "@/lib/schema";
 import { formatMoneyCompact, formatPercentText, formatPrice, safeExternalUrl } from "@/lib/utils";
-import { indexMemberOf } from "@/db/seed/indices";
+import { isIndexMember } from "@/db/seed/indices";
 import { isSpotlight } from "@/lib/spotlight";
 
 /**
@@ -641,7 +641,7 @@ export async function warmEarningsInsights(limit = 12): Promise<number> {
   }
   const picked = rows
     .map((row) => row.symbol)
-    .filter((symbol) => isSpotlight(symbol) || indexMemberOf(symbol) !== null)
+    .filter((symbol) => isSpotlight(symbol) || isIndexMember(symbol))
     .sort((a, b) => Number(isSpotlight(b)) - Number(isSpotlight(a)))
     .slice(0, limit);
   let written = 0;

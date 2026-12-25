@@ -1,4 +1,4 @@
-import { indexMemberOf, isSecondaryShareClass } from "@/db/seed/indices";
+import { isIndexMember, isSecondaryShareClass } from "@/db/seed/indices";
 import {
   getEarningsBetweenResult,
   getHolidays,
@@ -67,7 +67,7 @@ export async function getEarningsWeek(monday: string, locale: Locale): Promise<E
     name: meta[row.symbol]?.name ?? null,
     logoUrl: meta[row.symbol]?.logoUrl ?? null,
     marketCap: meta[row.symbol]?.marketCap ?? null,
-    indexMember: indexMemberOf(row.symbol) !== null,
+    indexMember: isIndexMember(row.symbol),
     spotlight: isSpotlight(row.symbol),
     epsEstimate: row.epsEstimate ?? null,
     epsActual: row.epsActual ?? null,

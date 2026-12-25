@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { effectiveSplits, splitAdjustments, splitLabel, type SplitLot, type StockSplit } from "../lib/portfolio-splits";
+import { alertSplitAdjustments, effectiveSplits, splitAdjustments, splitLabel, type SplitLot, type StockSplit } from "../lib/portfolio-splits";
 
 /* Portföyde hisse bölünmesi düzeltmesi (lib/portfolio-splits.ts). */
 
@@ -84,4 +84,12 @@ test("sınıf hissesinin iki yazımı aynı bölünmeyi okur (BRK-B, BRK.B)", ()
     [{ symbol: "BRK.B", exDate: "2026-06-01", ratio: 2 }],
   );
   assert.equal(adj?.quantity, "4.00000000");
+});
+
+test("fiyat alarmı bölünmede hedefini böler; sonra kurulan ve düzeltilmiş alarma dokunulmaz", () => {
+  const split = { symbol: "NVDA", exDate: "2026-12-10", ratio: 10 };
+  const alert = { id: "a", symbol: "NVDA", target: "250.000000", refPrice: "181.800000", since: "2026-12-01" };
+  assert.deepEqual(alertSplitAdjustments([alert], [split]), [{ id: "a", fromTarget: "250.000000", target: "25.000000", refPrice: "18.180000" }]);
+  assert.deepEqual(alertSplitAdjustments([{ ...alert, since: "2026-12-10" }], [split]), []);
+  assert.deepEqual(alertSplitAdjustments([{ ...alert, symbol: "AMD" }], [split]), []);
 });

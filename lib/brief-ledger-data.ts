@@ -2,7 +2,7 @@ import "server-only";
 
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
-import { ALL_MEMBERS, primaryOnly } from "@/db/seed/indices";
+import { ALL_MEMBERS, FORMER_MEMBERS, primaryOnly } from "@/db/seed/indices";
 import { INDEX_STRIP } from "@/db/seed/symbols";
 import {
   findStockMentions,
@@ -116,7 +116,8 @@ export type BriefLedgerData = {
   fetchedAt: string;
 };
 
-const MEMBERS = primaryOnly(ALL_MEMBERS).map((member) => ({ symbol: member.symbol, name: member.name }));
+/* Eski bülten endeksten çıkmış şirketi de adıyla anıyor. */
+const MEMBERS = primaryOnly([...ALL_MEMBERS, ...FORMER_MEMBERS]).map((member) => ({ symbol: member.symbol, name: member.name }));
 const INDEX_SET: ReadonlySet<string> = new Set(INDEX_STRIP);
 
 /** Markdown işaretleri ayıklanmış düz metin — ad aramasına. */

@@ -90,7 +90,7 @@ export default async function StoryPage(props: PageProps<"/bilancolar/[symbol]/[
   const title = s.title.replace("{company}", row.company).replace("{period}", row.periodLabel);
   const analysisPath = analysisHref(symbol, period);
   const path = storyPath(symbol, period);
-  const currency = currencyOption(meta?.currency);
+  const currency = story.usd ? "USD" : currencyOption(meta?.currency);
   const imagesOf = (kind: (typeof cards)[number]["kind"]) => {
     const name = (size: "portrait" | "landscape") => {
       const dims = STORY_OG_SIZES[size];

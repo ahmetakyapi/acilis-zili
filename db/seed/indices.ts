@@ -4,7 +4,8 @@ import { canonicalSymbol } from "../../lib/symbols";
  * Endeks bileşen listeleri — Piyasalar sayfasının ve sektör önerilerinin tabanı.
  *
  * Kaynak: Wikipedia bileşen tabloları (List of S&P 500 companies,
- * Dow Jones Industrial Average, Nasdaq-100), 1 Ağustos 2026'da çekildi.
+ * Dow Jones Industrial Average, Nasdaq-100), 25 Aralık 2026'da çekildi (21 Aralık
+ * dengelemesi dahil).
  * `sector`/`sub` alanları GICS sınıflandırmasıdır; S&P 500 tablosundan gelir,
  * yalnızca o endekste bulunmayan üyeler için elle tamamlanmıştır.
  *
@@ -22,7 +23,7 @@ export type IndexMember = {
   sub?: string;
 };
 
-export const INDEX_COMPOSITION_DATE = "2026-08-01";
+export const INDEX_COMPOSITION_DATE = "2026-12-21";
 
 /** Dow Jones Industrial Average — 30 üye. */
 export const DOW_MEMBERS: IndexMember[] = [
@@ -83,11 +84,11 @@ export const NDX_MEMBERS: IndexMember[] = [
   { symbol: "ADSK", name: "Autodesk", sector: "Information Technology", sub: "Application Software" },
   { symbol: "AEP", name: "American Electric Power", sector: "Utilities", sub: "Electric Utilities" },
   { symbol: "ALAB", name: "Astera Labs", sector: "Information Technology", sub: "Semiconductors" },
-  { symbol: "ALNY", name: "Alnylam Pharmaceuticals", sector: "Health Care", sub: "Biotechnology" },
   { symbol: "AMAT", name: "Applied Materials", sector: "Information Technology", sub: "Semiconductor Materials & Equipment" },
   { symbol: "AMD", name: "AMD", sector: "Information Technology", sub: "Semiconductors" },
   { symbol: "AMGN", name: "Amgen", sector: "Health Care", sub: "Biotechnology" },
   { symbol: "AMZN", name: "Amazon", sector: "Consumer Discretionary", sub: "Broadline Retail" },
+  { symbol: "ANT", name: "Anthropic" },
   { symbol: "APP", name: "AppLovin", sector: "Information Technology", sub: "Application Software" },
   { symbol: "ARM", name: "Arm Holdings", sector: "Information Technology", sub: "Semiconductors" },
   { symbol: "ASML", name: "ASML Holding", sector: "Information Technology", sub: "Semiconductor Materials & Equipment" },
@@ -102,14 +103,11 @@ export const NDX_MEMBERS: IndexMember[] = [
   { symbol: "COST", name: "Costco", sector: "Consumer Staples", sub: "Consumer Staples Merchandise Retail" },
   { symbol: "CPRT", name: "Copart", sector: "Industrials", sub: "Diversified Support Services" },
   { symbol: "CRWD", name: "CrowdStrike", sector: "Information Technology", sub: "Systems Software" },
-  { symbol: "CRWV", name: "CoreWeave", sector: "Information Technology", sub: "Internet Services & Infrastructure" },
   { symbol: "CSCO", name: "Cisco", sector: "Information Technology", sub: "Communications Equipment" },
   { symbol: "CSX", name: "CSX Corporation", sector: "Industrials", sub: "Rail Transportation" },
   { symbol: "CTAS", name: "Cintas", sector: "Industrials", sub: "Diversified Support Services" },
   { symbol: "DASH", name: "DoorDash", sector: "Consumer Discretionary", sub: "Specialized Consumer Services" },
   { symbol: "DDOG", name: "Datadog", sector: "Information Technology", sub: "Application Software" },
-  { symbol: "DXCM", name: "Dexcom", sector: "Health Care", sub: "Health Care Equipment" },
-  { symbol: "EA", name: "Electronic Arts", sector: "Communication Services", sub: "Interactive Home Entertainment" },
   { symbol: "EXC", name: "Exelon", sector: "Utilities", sub: "Electric Utilities" },
   { symbol: "FANG", name: "Diamondback Energy", sector: "Energy", sub: "Oil & Gas Exploration & Production" },
   { symbol: "FAST", name: "Fastenal", sector: "Industrials", sub: "Trading Companies & Distributors" },
@@ -117,8 +115,10 @@ export const NDX_MEMBERS: IndexMember[] = [
   { symbol: "FTNT", name: "Fortinet", sector: "Information Technology", sub: "Systems Software" },
   { symbol: "GEHC", name: "GE HealthCare", sector: "Health Care", sub: "Health Care Equipment" },
   { symbol: "GILD", name: "Gilead Sciences", sector: "Health Care", sub: "Biotechnology" },
+  { symbol: "GM", name: "General Motors", sector: "Consumer Discretionary", sub: "Automobile Manufacturers" },
   { symbol: "GOOG", name: "Alphabet Inc. Class C", sector: "Communication Services", sub: "Interactive Media & Services" },
   { symbol: "GOOGL", name: "Alphabet Inc.", sector: "Communication Services", sub: "Interactive Media & Services" },
+  { symbol: "HLT", name: "Hilton Worldwide", sector: "Consumer Discretionary", sub: "Hotels, Resorts & Cruise Lines" },
   { symbol: "HON", name: "Honeywell", sector: "Industrials", sub: "Industrial Conglomerates" },
   { symbol: "HONA", name: "Honeywell Aerospace Inc.", sector: "Industrials", sub: "Aerospace & Defense" },
   { symbol: "IDXX", name: "Idexx Laboratories", sector: "Health Care", sub: "Health Care Equipment" },
@@ -126,18 +126,19 @@ export const NDX_MEMBERS: IndexMember[] = [
   { symbol: "INTU", name: "Intuit", sector: "Information Technology", sub: "Application Software" },
   { symbol: "ISRG", name: "Intuitive Surgical", sector: "Health Care", sub: "Health Care Equipment" },
   { symbol: "KDP", name: "Keurig Dr Pepper", sector: "Consumer Staples", sub: "Soft Drinks & Non-alcoholic Beverages" },
-  { symbol: "KHC", name: "Kraft Heinz", sector: "Consumer Staples", sub: "Packaged Foods & Meats" },
   { symbol: "KLAC", name: "KLA", sector: "Information Technology", sub: "Semiconductor Materials & Equipment" },
+  { symbol: "KMB", name: "Kimberly-Clark", sector: "Consumer Staples", sub: "Household Products" },
   { symbol: "LIN", name: "Linde", sector: "Materials", sub: "Industrial Gases" },
   { symbol: "LITE", name: "Lumentum", sector: "Information Technology", sub: "Communications Equipment" },
   { symbol: "LRCX", name: "Lam Research", sector: "Information Technology", sub: "Semiconductor Materials & Equipment" },
   { symbol: "MAR", name: "Marriott International", sector: "Consumer Discretionary", sub: "Hotels, Resorts & Cruise Lines" },
-  { symbol: "MCHP", name: "Microchip Technology", sector: "Information Technology", sub: "Semiconductors" },
+  { symbol: "MDLN", name: "Medline" },
   { symbol: "MDLZ", name: "Mondelez International", sector: "Consumer Staples", sub: "Packaged Foods & Meats" },
   { symbol: "MELI", name: "MercadoLibre", sector: "Consumer Discretionary", sub: "Broadline Retail" },
   { symbol: "META", name: "Meta Platforms", sector: "Communication Services", sub: "Interactive Media & Services" },
   { symbol: "MNST", name: "Monster Beverage", sector: "Consumer Staples", sub: "Soft Drinks & Non-alcoholic Beverages" },
   { symbol: "MPWR", name: "Monolithic Power Systems", sector: "Information Technology", sub: "Semiconductors" },
+  { symbol: "MRNA", name: "Moderna", sector: "Health Care", sub: "Biotechnology" },
   { symbol: "MRVL", name: "Marvell Technology", sector: "Information Technology", sub: "Semiconductors" },
   { symbol: "MSFT", name: "Microsoft", sector: "Information Technology", sub: "Systems Software" },
   { symbol: "MSTR", name: "Strategy (MicroStrategy)", sector: "Information Technology", sub: "Application Software" },
@@ -146,7 +147,6 @@ export const NDX_MEMBERS: IndexMember[] = [
   { symbol: "NFLX", name: "Netflix", sector: "Communication Services", sub: "Movies & Entertainment" },
   { symbol: "NVDA", name: "NVIDIA", sector: "Information Technology", sub: "Semiconductors" },
   { symbol: "NXPI", name: "NXP Semiconductors", sector: "Information Technology", sub: "Semiconductors" },
-  { symbol: "ODFL", name: "Old Dominion Freight Line", sector: "Industrials", sub: "Cargo Ground Transportation" },
   { symbol: "ORLY", name: "O'Reilly Auto Parts", sector: "Consumer Discretionary", sub: "Automotive Retail" },
   { symbol: "PANW", name: "Palo Alto Networks", sector: "Information Technology", sub: "Systems Software" },
   { symbol: "PAYX", name: "Paychex", sector: "Industrials", sub: "Human Resource & Employment Services" },
@@ -173,7 +173,6 @@ export const NDX_MEMBERS: IndexMember[] = [
   { symbol: "TTWO", name: "Take-Two Interactive", sector: "Communication Services", sub: "Interactive Home Entertainment" },
   { symbol: "TXN", name: "Texas Instruments", sector: "Information Technology", sub: "Semiconductors" },
   { symbol: "VRTX", name: "Vertex Pharmaceuticals", sector: "Health Care", sub: "Biotechnology" },
-  { symbol: "WBD", name: "Warner Bros. Discovery", sector: "Communication Services", sub: "Broadcasting" },
   { symbol: "WDAY", name: "Workday", sector: "Information Technology", sub: "Application Software" },
   { symbol: "WDC", name: "Western Digital", sector: "Information Technology", sub: "Technology Hardware, Storage & Peripherals" },
   { symbol: "WMT", name: "Walmart", sector: "Consumer Staples", sub: "Consumer Staples Merchandise Retail" },
@@ -196,7 +195,6 @@ export const SPX_MEMBERS: IndexMember[] = [
   { symbol: "ADSK", name: "Autodesk", sector: "Information Technology", sub: "Application Software" },
   { symbol: "AEE", name: "Ameren", sector: "Utilities", sub: "Multi-Utilities" },
   { symbol: "AEP", name: "American Electric Power", sector: "Utilities", sub: "Electric Utilities" },
-  { symbol: "AES", name: "AES Corporation", sector: "Utilities", sub: "Independent Power Producers & Energy Traders" },
   { symbol: "AFL", name: "Aflac", sector: "Financials", sub: "Life & Health Insurance" },
   { symbol: "AIG", name: "American International Group", sector: "Financials", sub: "Multi-line Insurance" },
   { symbol: "AIZ", name: "Assurant", sector: "Financials", sub: "Multi-line Insurance" },
@@ -223,10 +221,8 @@ export const SPX_MEMBERS: IndexMember[] = [
   { symbol: "APO", name: "Apollo Global Management", sector: "Financials", sub: "Asset Management & Custody Banks" },
   { symbol: "APP", name: "AppLovin", sector: "Information Technology", sub: "Application Software" },
   { symbol: "APTV", name: "Aptiv", sector: "Consumer Discretionary", sub: "Automotive Parts & Equipment" },
-  { symbol: "ARE", name: "Alexandria Real Estate Equities", sector: "Real Estate", sub: "Office REITs" },
   { symbol: "ARES", name: "Ares Management", sector: "Financials", sub: "Asset Management & Custody Banks" },
   { symbol: "ATO", name: "Atmos Energy", sector: "Utilities", sub: "Gas Utilities" },
-  { symbol: "AVB", name: "AvalonBay Communities", sector: "Real Estate", sub: "Multi-Family Residential REITs" },
   { symbol: "AVGO", name: "Broadcom", sector: "Information Technology", sub: "Semiconductors" },
   { symbol: "AVY", name: "Avery Dennison", sector: "Materials", sub: "Paper & Plastic Packaging Products & Materials" },
   { symbol: "AWK", name: "American Water Works", sector: "Utilities", sub: "Water Utilities" },
@@ -239,13 +235,13 @@ export const SPX_MEMBERS: IndexMember[] = [
   { symbol: "BAX", name: "Baxter International", sector: "Health Care", sub: "Health Care Equipment" },
   { symbol: "BBY", name: "Best Buy", sector: "Consumer Discretionary", sub: "Computer & Electronics Retail" },
   { symbol: "BDX", name: "Becton Dickinson", sector: "Health Care", sub: "Health Care Equipment" },
+  { symbol: "BE", name: "Bloom Energy", sector: "Industrials", sub: "Electrical Components & Equipment" },
   { symbol: "BEN", name: "Franklin Resources", sector: "Financials", sub: "Asset Management & Custody Banks" },
   { symbol: "BF.B", name: "Brown–Forman", sector: "Consumer Staples", sub: "Distillers & Vintners" },
   { symbol: "BG", name: "Bunge Global", sector: "Consumer Staples", sub: "Agricultural Products & Services" },
   { symbol: "BIIB", name: "Biogen", sector: "Health Care", sub: "Biotechnology" },
   { symbol: "BKNG", name: "Booking Holdings", sector: "Consumer Discretionary", sub: "Hotels, Resorts & Cruise Lines" },
   { symbol: "BKR", name: "Baker Hughes", sector: "Energy", sub: "Oil & Gas Equipment & Services" },
-  { symbol: "BLDR", name: "Builders FirstSource", sector: "Industrials", sub: "Building Products" },
   { symbol: "BLK", name: "BlackRock", sector: "Financials", sub: "Asset Management & Custody Banks" },
   { symbol: "BMY", name: "Bristol Myers Squibb", sector: "Health Care", sub: "Pharmaceuticals" },
   { symbol: "BNY", name: "BNY Mellon", sector: "Financials", sub: "Asset Management & Custody Banks" },
@@ -304,7 +300,6 @@ export const SPX_MEMBERS: IndexMember[] = [
   { symbol: "CSX", name: "CSX Corporation", sector: "Industrials", sub: "Rail Transportation" },
   { symbol: "CTAS", name: "Cintas", sector: "Industrials", sub: "Diversified Support Services" },
   { symbol: "CTSH", name: "Cognizant", sector: "Information Technology", sub: "IT Consulting & Other Services" },
-  { symbol: "CTVA", name: "Corteva", sector: "Materials", sub: "Fertilizers & Agricultural Chemicals" },
   { symbol: "CVNA", name: "Carvana", sector: "Consumer Discretionary", sub: "Automotive Retail" },
   { symbol: "CVS", name: "CVS Health", sector: "Health Care", sub: "Health Care Services" },
   { symbol: "CVX", name: "Chevron Corporation", sector: "Energy", sub: "Integrated Oil & Gas" },
@@ -333,7 +328,6 @@ export const SPX_MEMBERS: IndexMember[] = [
   { symbol: "DVA", name: "DaVita", sector: "Health Care", sub: "Health Care Services" },
   { symbol: "DVN", name: "Devon Energy", sector: "Energy", sub: "Oil & Gas Exploration & Production" },
   { symbol: "DXCM", name: "Dexcom", sector: "Health Care", sub: "Health Care Equipment" },
-  { symbol: "EA", name: "Electronic Arts", sector: "Communication Services", sub: "Interactive Home Entertainment" },
   { symbol: "EBAY", name: "eBay Inc.", sector: "Consumer Discretionary", sub: "Broadline Retail" },
   { symbol: "ECHO", name: "EchoStar", sector: "Communication Services", sub: "Wireless Telecommunication Services" },
   { symbol: "ECL", name: "Ecolab", sector: "Materials", sub: "Specialty Chemicals" },
@@ -347,7 +341,6 @@ export const SPX_MEMBERS: IndexMember[] = [
   { symbol: "EMR", name: "Emerson Electric", sector: "Industrials", sub: "Electrical Components & Equipment" },
   { symbol: "EOG", name: "EOG Resources", sector: "Energy", sub: "Oil & Gas Exploration & Production" },
   { symbol: "EQIX", name: "Equinix", sector: "Real Estate", sub: "Data Center REITs" },
-  { symbol: "EQR", name: "Equity Residential", sector: "Real Estate", sub: "Multi-Family Residential REITs" },
   { symbol: "EQT", name: "EQT Corporation", sector: "Energy", sub: "Oil & Gas Exploration & Production" },
   { symbol: "ERIE", name: "Erie Indemnity", sector: "Financials", sub: "Insurance Brokers" },
   { symbol: "ES", name: "Eversource Energy", sector: "Utilities", sub: "Electric Utilities" },
@@ -369,6 +362,7 @@ export const SPX_MEMBERS: IndexMember[] = [
   { symbol: "FDX", name: "FedEx", sector: "Industrials", sub: "Air Freight & Logistics" },
   { symbol: "FDXF", name: "FedEx Freight", sector: "Industrials", sub: "Cargo Ground Transportation" },
   { symbol: "FE", name: "FirstEnergy", sector: "Utilities", sub: "Electric Utilities" },
+  { symbol: "FERG", name: "Ferguson Enterprises", sector: "Industrials", sub: "Trading Companies & Distributors" },
   { symbol: "FFIV", name: "F5, Inc.", sector: "Information Technology", sub: "Communications Equipment" },
   { symbol: "FICO", name: "Fair Isaac", sector: "Information Technology", sub: "Application Software" },
   { symbol: "FIS", name: "Fidelity National Information Services", sector: "Financials", sub: "Transaction & Payment Processing Services" },
@@ -427,6 +421,7 @@ export const SPX_MEMBERS: IndexMember[] = [
   { symbol: "IDXX", name: "Idexx Laboratories", sector: "Health Care", sub: "Health Care Equipment" },
   { symbol: "IEX", name: "IDEX Corporation", sector: "Industrials", sub: "Industrial Machinery & Supplies & Components" },
   { symbol: "IFF", name: "International Flavors & Fragrances", sector: "Materials", sub: "Specialty Chemicals" },
+  { symbol: "ILMN", name: "Illumina", sector: "Health Care", sub: "Life Sciences Tools & Services" },
   { symbol: "INCY", name: "Incyte", sector: "Health Care", sub: "Biotechnology" },
   { symbol: "INTC", name: "Intel", sector: "Information Technology", sub: "Semiconductors" },
   { symbol: "INTU", name: "Intuit", sector: "Information Technology", sub: "Application Software" },
@@ -457,7 +452,6 @@ export const SPX_MEMBERS: IndexMember[] = [
   { symbol: "KMI", name: "Kinder Morgan", sector: "Energy", sub: "Oil & Gas Storage & Transportation" },
   { symbol: "KO", name: "Coca-Cola Company (The)", sector: "Consumer Staples", sub: "Soft Drinks & Non-alcoholic Beverages" },
   { symbol: "KR", name: "Kroger", sector: "Consumer Staples", sub: "Food Retail" },
-  { symbol: "KVUE", name: "Kenvue", sector: "Consumer Staples", sub: "Personal Care Products" },
   { symbol: "L", name: "Loews Corporation", sector: "Financials", sub: "Multi-line Insurance" },
   { symbol: "LDOS", name: "Leidos", sector: "Industrials", sub: "Diversified Support Services" },
   { symbol: "LEN", name: "Lennar", sector: "Consumer Discretionary", sub: "Homebuilding" },
@@ -468,6 +462,7 @@ export const SPX_MEMBERS: IndexMember[] = [
   { symbol: "LITE", name: "Lumentum", sector: "Information Technology", sub: "Communications Equipment" },
   { symbol: "LLY", name: "Lilly (Eli)", sector: "Health Care", sub: "Pharmaceuticals" },
   { symbol: "LMT", name: "Lockheed Martin", sector: "Industrials", sub: "Aerospace & Defense" },
+  { symbol: "LNG", name: "Cheniere Energy", sector: "Energy", sub: "Oil & Gas Storage & Transportation" },
   { symbol: "LNT", name: "Alliant Energy", sector: "Utilities", sub: "Electric Utilities" },
   { symbol: "LOW", name: "Lowe's", sector: "Consumer Discretionary", sub: "Home Improvement Retail" },
   { symbol: "LRCX", name: "Lam Research", sector: "Information Technology", sub: "Semiconductor Materials & Equipment" },
@@ -494,7 +489,6 @@ export const SPX_MEMBERS: IndexMember[] = [
   { symbol: "MMM", name: "3M", sector: "Industrials", sub: "Industrial Conglomerates" },
   { symbol: "MNST", name: "Monster Beverage", sector: "Consumer Staples", sub: "Soft Drinks & Non-alcoholic Beverages" },
   { symbol: "MO", name: "Altria", sector: "Consumer Staples", sub: "Tobacco" },
-  { symbol: "MOS", name: "Mosaic Company (The)", sector: "Materials", sub: "Fertilizers & Agricultural Chemicals" },
   { symbol: "MPC", name: "Marathon Petroleum", sector: "Energy", sub: "Oil & Gas Refining & Marketing" },
   { symbol: "MPWR", name: "Monolithic Power Systems", sector: "Information Technology", sub: "Semiconductors" },
   { symbol: "MRK", name: "Merck & Co.", sector: "Health Care", sub: "Pharmaceuticals" },
@@ -531,12 +525,14 @@ export const SPX_MEMBERS: IndexMember[] = [
   { symbol: "O", name: "Realty Income", sector: "Real Estate", sub: "Retail REITs" },
   { symbol: "ODFL", name: "Old Dominion", sector: "Industrials", sub: "Cargo Ground Transportation" },
   { symbol: "OKE", name: "Oneok", sector: "Energy", sub: "Oil & Gas Storage & Transportation" },
+  { symbol: "OKTA", name: "Okta", sector: "Information Technology", sub: "Application Software" },
   { symbol: "OMC", name: "Omnicom Group", sector: "Communication Services", sub: "Advertising" },
   { symbol: "ON", name: "ON Semiconductor", sector: "Information Technology", sub: "Semiconductors" },
   { symbol: "ORCL", name: "Oracle Corporation", sector: "Information Technology", sub: "Application Software" },
   { symbol: "ORLY", name: "O’Reilly Automotive", sector: "Consumer Discretionary", sub: "Automotive Retail" },
   { symbol: "OTIS", name: "Otis Worldwide", sector: "Industrials", sub: "Industrial Machinery & Supplies & Components" },
   { symbol: "OXY", name: "Occidental Petroleum", sector: "Energy", sub: "Oil & Gas Exploration & Production" },
+  { symbol: "P", name: "Everpure", sector: "Information Technology", sub: "Technology Hardware, Storage & Peripherals" },
   { symbol: "PANW", name: "Palo Alto Networks", sector: "Information Technology", sub: "Systems Software" },
   { symbol: "PAYX", name: "Paychex", sector: "Industrials", sub: "Human Resource & Employment Services" },
   { symbol: "PCAR", name: "Paccar", sector: "Industrials", sub: "Construction Machinery & Heavy Transportation Equipment" },
@@ -556,11 +552,11 @@ export const SPX_MEMBERS: IndexMember[] = [
   { symbol: "PNC", name: "PNC Financial Services", sector: "Financials", sub: "Diversified Banks" },
   { symbol: "PNR", name: "Pentair", sector: "Industrials", sub: "Industrial Machinery & Supplies & Components" },
   { symbol: "PNW", name: "Pinnacle West Capital", sector: "Utilities", sub: "Multi-Utilities" },
+  { symbol: "PODD", name: "Insulet", sector: "Health Care", sub: "Health Care Equipment" },
   { symbol: "PPG", name: "PPG Industries", sector: "Materials", sub: "Specialty Chemicals" },
   { symbol: "PPL", name: "PPL Corporation", sector: "Utilities", sub: "Electric Utilities" },
   { symbol: "PRU", name: "Prudential Financial", sector: "Financials", sub: "Life & Health Insurance" },
   { symbol: "PSA", name: "Public Storage", sector: "Real Estate", sub: "Self-Storage REITs" },
-  { symbol: "PSKY", name: "Paramount Skydance Corporation", sector: "Communication Services", sub: "Movies & Entertainment" },
   { symbol: "PSX", name: "Phillips 66", sector: "Energy", sub: "Oil & Gas Refining & Marketing" },
   { symbol: "PTC", name: "PTC Inc.", sector: "Information Technology", sub: "Application Software" },
   { symbol: "PWR", name: "Quanta Services", sector: "Industrials", sub: "Construction & Engineering" },
@@ -568,12 +564,15 @@ export const SPX_MEMBERS: IndexMember[] = [
   { symbol: "Q", name: "Qnity Electronics", sector: "Information Technology", sub: "Semiconductor Materials & Equipment" },
   { symbol: "QCOM", name: "Qualcomm", sector: "Information Technology", sub: "Semiconductors" },
   { symbol: "RCL", name: "Royal Caribbean Group", sector: "Consumer Discretionary", sub: "Hotels, Resorts & Cruise Lines" },
+  { symbol: "RDDT", name: "Reddit", sector: "Communication Services", sub: "Interactive Media & Services" },
   { symbol: "REG", name: "Regency Centers", sector: "Real Estate", sub: "Retail REITs" },
   { symbol: "REGN", name: "Regeneron Pharmaceuticals", sector: "Health Care", sub: "Biotechnology" },
   { symbol: "RF", name: "Regions Financial Corporation", sector: "Financials", sub: "Regional Banks" },
   { symbol: "RJF", name: "Raymond James Financial", sector: "Financials", sub: "Investment Banking & Brokerage" },
+  { symbol: "RKT", name: "Rocket Companies", sector: "Financials", sub: "Commercial & Residential Mortgage Finance" },
   { symbol: "RL", name: "Ralph Lauren Corporation", sector: "Consumer Discretionary", sub: "Apparel, Accessories & Luxury Goods" },
   { symbol: "RMD", name: "ResMed", sector: "Health Care", sub: "Health Care Equipment" },
+  { symbol: "ROIV", name: "Roivant Sciences", sector: "Health Care", sub: "Biotechnology" },
   { symbol: "ROK", name: "Rockwell Automation", sector: "Industrials", sub: "Electrical Components & Equipment" },
   { symbol: "ROL", name: "Rollins, Inc.", sector: "Industrials", sub: "Environmental & Facilities Services" },
   { symbol: "ROP", name: "Roper Technologies", sector: "Information Technology", sub: "Electronic Equipment & Instruments" },
@@ -586,8 +585,10 @@ export const SPX_MEMBERS: IndexMember[] = [
   { symbol: "SCHW", name: "Charles Schwab Corporation", sector: "Financials", sub: "Investment Banking & Brokerage" },
   { symbol: "SHW", name: "Sherwin-Williams", sector: "Materials", sub: "Specialty Chemicals" },
   { symbol: "SJM", name: "J.M. Smucker Company (The)", sector: "Consumer Staples", sub: "Packaged Foods & Meats" },
+  { symbol: "SKYD", name: "Skydance", sector: "Communication Services", sub: "Movies & Entertainment" },
   { symbol: "SLB", name: "Schlumberger", sector: "Energy", sub: "Oil & Gas Equipment & Services" },
   { symbol: "SMCI", name: "Supermicro", sector: "Information Technology", sub: "Technology Hardware, Storage & Peripherals" },
+  { symbol: "SN", name: "SharkNinja", sector: "Consumer Discretionary", sub: "Household Appliances" },
   { symbol: "SNA", name: "Snap-on", sector: "Industrials", sub: "Industrial Machinery & Supplies & Components" },
   { symbol: "SNDK", name: "Sandisk", sector: "Information Technology", sub: "Semiconductors" },
   { symbol: "SNPS", name: "Synopsys", sector: "Information Technology", sub: "Application Software" },
@@ -608,10 +609,8 @@ export const SPX_MEMBERS: IndexMember[] = [
   { symbol: "SYK", name: "Stryker Corporation", sector: "Health Care", sub: "Health Care Equipment" },
   { symbol: "SYY", name: "Sysco", sector: "Consumer Staples", sub: "Food Distributors" },
   { symbol: "T", name: "AT&T", sector: "Communication Services", sub: "Integrated Telecommunication Services" },
-  { symbol: "TAP", name: "Molson Coors Beverage Company", sector: "Consumer Staples", sub: "Brewers" },
   { symbol: "TDG", name: "TransDigm Group", sector: "Industrials", sub: "Aerospace & Defense" },
   { symbol: "TDY", name: "Teledyne Technologies", sector: "Information Technology", sub: "Electronic Equipment & Instruments" },
-  { symbol: "TECH", name: "Bio-Techne", sector: "Health Care", sub: "Life Sciences Tools & Services" },
   { symbol: "TEL", name: "TE Connectivity", sector: "Information Technology", sub: "Electronic Manufacturing Services" },
   { symbol: "TER", name: "Teradyne", sector: "Information Technology", sub: "Semiconductor Materials & Equipment" },
   { symbol: "TFC", name: "Truist Financial", sector: "Financials", sub: "Diversified Banks" },
@@ -630,8 +629,8 @@ export const SPX_MEMBERS: IndexMember[] = [
   { symbol: "TSLA", name: "Tesla, Inc.", sector: "Consumer Discretionary", sub: "Automobile Manufacturers" },
   { symbol: "TSN", name: "Tyson Foods", sector: "Consumer Staples", sub: "Packaged Foods & Meats" },
   { symbol: "TT", name: "Trane Technologies", sector: "Industrials", sub: "Building Products" },
-  { symbol: "TTD", name: "Trade Desk (The)", sector: "Communication Services", sub: "Advertising" },
   { symbol: "TTWO", name: "Take-Two Interactive", sector: "Communication Services", sub: "Interactive Home Entertainment" },
+  { symbol: "TWLO", name: "Twilio", sector: "Information Technology", sub: "Systems Software" },
   { symbol: "TXN", name: "Texas Instruments", sector: "Information Technology", sub: "Semiconductors" },
   { symbol: "TXT", name: "Textron", sector: "Industrials", sub: "Aerospace & Defense" },
   { symbol: "TYL", name: "Tyler Technologies", sector: "Information Technology", sub: "Application Software" },
@@ -651,6 +650,7 @@ export const SPX_MEMBERS: IndexMember[] = [
   { symbol: "VLO", name: "Valero Energy", sector: "Energy", sub: "Oil & Gas Refining & Marketing" },
   { symbol: "VLTO", name: "Veralto", sector: "Industrials", sub: "Environmental & Facilities Services" },
   { symbol: "VMC", name: "Vulcan Materials Company", sector: "Materials", sub: "Construction Materials" },
+  { symbol: "VMRK", name: "Vivmark Residential", sector: "Real Estate", sub: "Multi-Family Residential REITs" },
   { symbol: "VRSK", name: "Verisk Analytics", sector: "Industrials", sub: "Research & Consulting Services" },
   { symbol: "VRSN", name: "Verisign", sector: "Information Technology", sub: "Internet Services & Infrastructure" },
   { symbol: "VRT", name: "Vertiv", sector: "Industrials", sub: "Electrical Components & Equipment" },
@@ -658,10 +658,10 @@ export const SPX_MEMBERS: IndexMember[] = [
   { symbol: "VST", name: "Vistra Corp", sector: "Utilities", sub: "Electric Utilities" },
   { symbol: "VTR", name: "Ventas", sector: "Real Estate", sub: "Health Care REITs" },
   { symbol: "VTRS", name: "Viatris", sector: "Health Care", sub: "Pharmaceuticals" },
+  { symbol: "VYLR", name: "Vylor", sector: "Consumer Staples", sub: "Agricultural Products & Services" },
   { symbol: "VZ", name: "Verizon", sector: "Communication Services", sub: "Integrated Telecommunication Services" },
   { symbol: "WAB", name: "Wabtec", sector: "Industrials", sub: "Construction Machinery & Heavy Transportation Equipment" },
   { symbol: "WAT", name: "Waters Corporation", sector: "Health Care", sub: "Life Sciences Tools & Services" },
-  { symbol: "WBD", name: "Warner Bros. Discovery", sector: "Communication Services", sub: "Broadcasting" },
   { symbol: "WDAY", name: "Workday, Inc.", sector: "Information Technology", sub: "Application Software" },
   { symbol: "WDC", name: "Western Digital", sector: "Information Technology", sub: "Technology Hardware, Storage & Peripherals" },
   { symbol: "WEC", name: "WEC Energy Group", sector: "Utilities", sub: "Electric Utilities" },
@@ -687,6 +687,56 @@ export const SPX_MEMBERS: IndexMember[] = [
 ];
 
 /** Tüm endekslerin birleşimi — sembol başına tek kayıt. */
+/**
+ * Endeksten çıkan ya da adı değişen üyeler: geçmiş günün posteri ve eski
+ * bültenlerin ad eşlemesi bunları tanımaya devam eder. Güncel listelerde
+ * görünmezler.
+ */
+export const FORMER_MEMBERS: IndexMember[] = [
+  { symbol: "ALNY", name: "Alnylam Pharmaceuticals", sector: "Health Care", sub: "Biotechnology" },
+  { symbol: "CRWV", name: "CoreWeave", sector: "Information Technology", sub: "Internet Services & Infrastructure" },
+  { symbol: "DXCM", name: "Dexcom", sector: "Health Care", sub: "Health Care Equipment" },
+  { symbol: "EA", name: "Electronic Arts", sector: "Communication Services", sub: "Interactive Home Entertainment" },
+  { symbol: "KHC", name: "Kraft Heinz", sector: "Consumer Staples", sub: "Packaged Foods & Meats" },
+  { symbol: "MCHP", name: "Microchip Technology", sector: "Information Technology", sub: "Semiconductors" },
+  { symbol: "ODFL", name: "Old Dominion Freight Line", sector: "Industrials", sub: "Cargo Ground Transportation" },
+  { symbol: "WBD", name: "Warner Bros. Discovery", sector: "Communication Services", sub: "Broadcasting" },
+  { symbol: "AES", name: "AES Corporation", sector: "Utilities", sub: "Independent Power Producers & Energy Traders" },
+  { symbol: "ARE", name: "Alexandria Real Estate Equities", sector: "Real Estate", sub: "Office REITs" },
+  { symbol: "AVB", name: "AvalonBay Communities", sector: "Real Estate", sub: "Multi-Family Residential REITs" },
+  { symbol: "BLDR", name: "Builders FirstSource", sector: "Industrials", sub: "Building Products" },
+  { symbol: "CTVA", name: "Corteva", sector: "Materials", sub: "Fertilizers & Agricultural Chemicals" },
+  { symbol: "EQR", name: "Equity Residential", sector: "Real Estate", sub: "Multi-Family Residential REITs" },
+  { symbol: "KVUE", name: "Kenvue", sector: "Consumer Staples", sub: "Personal Care Products" },
+  { symbol: "MOS", name: "Mosaic Company (The)", sector: "Materials", sub: "Fertilizers & Agricultural Chemicals" },
+  { symbol: "PSKY", name: "Paramount Skydance Corporation", sector: "Communication Services", sub: "Movies & Entertainment" },
+  { symbol: "TAP", name: "Molson Coors Beverage Company", sector: "Consumer Staples", sub: "Brewers" },
+  { symbol: "TECH", name: "Bio-Techne", sector: "Health Care", sub: "Life Sciences Tools & Services" },
+  { symbol: "TTD", name: "Trade Desk (The)", sector: "Communication Services", sub: "Advertising" },
+];
+
+/** Nasdaq 100 değişiklikleri, yeniden eskiye (`date` = geçerli olduğu ilk seans). */
+const NDX_CHANGES: readonly { date: string; added: readonly string[]; removed: readonly string[] }[] = [
+  { date: "2026-12-21", added: ["ANT", "GM", "HLT", "KMB", "MDLN"], removed: ["ALNY", "CRWV", "DXCM", "MCHP", "ODFL"] },
+  { date: "2026-10-09", added: ["MRNA"], removed: ["WBD"] },
+  { date: "2026-09-14", added: [], removed: ["KHC"] },
+  { date: "2026-08-04", added: [], removed: ["EA"] },
+];
+
+/** O günün Nasdaq 100 üyeleri. Ağustos 2026'dan eski günler için Ağustos başı bileşimi. */
+export function ndxMembersOn(date: string): IndexMember[] {
+  let members = NDX_MEMBERS;
+  for (const change of NDX_CHANGES) {
+    if (date >= change.date) break;
+    members = [
+      ...members.filter((member) => !change.added.includes(member.symbol)),
+      ...FORMER_MEMBERS.filter((member) => change.removed.includes(member.symbol)),
+      ...SPX_MEMBERS.filter((member) => change.removed.includes(member.symbol) && !FORMER_MEMBERS.some((old) => old.symbol === member.symbol)),
+    ];
+  }
+  return members;
+}
+
 export const ALL_MEMBERS: IndexMember[] = (() => {
   const map = new Map<string, IndexMember>();
   for (const member of [...SPX_MEMBERS, ...NDX_MEMBERS, ...DOW_MEMBERS]) {
@@ -697,8 +747,16 @@ export const ALL_MEMBERS: IndexMember[] = (() => {
   return [...map.values()];
 })();
 
-const BY_SYMBOL = new Map(ALL_MEMBERS.map((m) => [m.symbol, m]));
+/* Endeksten çıkmış şirket sektörünü kaybetmez: TAP hâlâ bira üreticisi ve
+   Katılım Taraması bunu alt sektörden okuyor. Güncel kayıt eskiyi ezer. */
+const BY_SYMBOL = new Map([...FORMER_MEMBERS, ...ALL_MEMBERS].map((m) => [m.symbol, m]));
 
+const CURRENT = new Set(ALL_MEMBERS.map((member) => member.symbol));
+
+/** Bugün S&P 500, Nasdaq 100 ya da Dow üyesi mi. */
+export const isIndexMember = (symbol: string): boolean => CURRENT.has(symbol);
+
+/** GICS künyesi; ÜYELİK KANITI DEĞİL (çıkmış üyeyi de bilir), üyelik `isIndexMember`. */
 export function indexMemberOf(symbol: string): IndexMember | null {
   return BY_SYMBOL.get(symbol) ?? null;
 }

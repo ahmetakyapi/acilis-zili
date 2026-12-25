@@ -168,6 +168,10 @@ export function planFacts(verdict: VerdictKey, price: number | null, row: PlanIn
     return { ...facts, kind: hugsStop ? "nearStop" : "inZone" };
   }
   if (facts.stopPct !== null && round1(facts.stopPct) < NEAR_STOP_PCT) return { ...facts, kind: "nearStop" };
+  /* YAKIN OLAN KAZANIR (25 Aralık 2026): GOOGL alım bölgesinin %0,4 üstünde,
+     hedefin %1,2 altındayken etiket "Hedefe Yakın" diyordu; plan ise "geri
+     çekilmeyi bekliyor". */
+  if (zonePct !== null && facts.targetPct !== null && zonePct < facts.targetPct && round1(zonePct) < NEAR_ZONE_PCT) return { ...facts, kind: "nearZone" };
   if (facts.targetPct !== null && round1(facts.targetPct) < NEAR_TARGET_PCT) return { ...facts, kind: "nearTarget" };
   if (zonePct !== null && round1(zonePct) < NEAR_ZONE_PCT) return { ...facts, kind: "nearZone" };
   return { ...facts, kind: position.kind === "above" ? "aboveZone" : "belowZone" };
@@ -177,12 +181,13 @@ export function planFacts(verdict: VerdictKey, price: number | null, row: PlanIn
 export function planStatusTone(kind: PlanStatusKind): PlanStatusTone {
   switch (kind) {
     case "inZone":
-    case "nearTarget":
     case "targetHit":
       return "up";
     case "nearStop":
     case "belowStop":
       return "down";
+    /* Hedefe yakınlık alım çağrısı değil: girilecek yer geride kaldı. */
+    case "nearTarget":
     case "nearZone":
     case "aboveZone":
     case "belowZone":

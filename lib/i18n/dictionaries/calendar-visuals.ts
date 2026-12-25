@@ -141,9 +141,9 @@ export const calendarVisualsTr = {
     lastNextEstimated: "Tahmini",
     /* Tur 4 (28 Kasım): beklentinin kaynağı ve takvimde olmayan tahmini
        tarih (gerekçe `lib/earnings-consensus.ts`, sayfa yorumu). */
-    estimateSourceAnalysis: "Beklenti: Analiz Anındaki Konsensüs",
-    estimateSourceProvider: "Beklenti: Finnhub Konsensüsü",
-    ledgerNoteAnalysis: "Analizi yayımlanan çeyrekte beklenti, analizin yazıldığı gündeki konsensüs; öteki çeyrekler Finnhub.",
+    estimateSourceAnalysis: "Beklenti: Analizin Yazıldığı Gün",
+    estimateSourceProvider: "Beklenti: Finnhub",
+    ledgerNoteAnalysis: "Analizi yayımlanan çeyrekte beklenti, analizin yazıldığı gündeki piyasa beklentisi; öteki çeyrekler Finnhub.",
     answerEstimated: "Şirket henüz tarih duyurmadı; son analizdeki tahmin {when}.",
     nextUnannounced: "Şirket Henüz Duyurmadı",
     noneLeaf: "Tarih Yok",

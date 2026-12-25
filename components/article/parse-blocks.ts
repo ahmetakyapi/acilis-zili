@@ -607,7 +607,11 @@ export function parseBlocks(markdown: string, locale: string): Block[] {
       if (kindWord === "oncesi") {
         const rows = body.slice(0, 2).map((row) => {
           const [value, ...rest] = row.split("|").map((c) => c.trim());
-          return parseMagnitude(value, rest.join(" "));
+          const parsed = parseMagnitude(value, rest.join(" "));
+          /* Dilin sayı yazımıyla (25 Aralık 2026): "$33.4B" ve "950 → 1,250"
+             İngilizce yazıda okunmuyor ya da −%99,87 veriyordu. */
+          const read = parsed.unit === "%" ? null : unitValue(value, locale);
+          return read ? { ...parsed, ...read } : parsed;
         });
         if (rows.length === 2) {
           const [from, to] = rows;

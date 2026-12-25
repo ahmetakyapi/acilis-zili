@@ -194,7 +194,7 @@ async function ArchiveBoard({
           `--panel-inset` hattı, üstteki Kayıt Defteri ve Arşiv panelleriyle
           aynı x=35 (önce 39). Okuma satırı 8 piksel genişler. Telefon payı ortak
           `UtilityExperience.module.css` → `.bulletinArticle` (`--panel-inset`). */}
-      <article className={`${polish.bulletinArticle} order-2 border border-primary-faint p-5 sm:p-8 lg:order-1`} data-motion-article>
+      <article className={`${polish.bulletinArticle} border border-primary-faint p-5 sm:p-8`} data-motion-article>
         {brief ? (
           <>
             {/* Haftalık kaydın kurgusu başlıktan önce söylenir: kayıt biten
@@ -233,7 +233,23 @@ async function ArchiveBoard({
                         ),
                       )
                   : formatEtDateLong(brief.briefDate, locale)}
+                {/* Yazıldığı an (25 Aralık 2026): ana sayfa kartı saati
+                    basıyordu, bültenin kendi sayfası basmıyordu. */}
+                {" · "}
+                <span className="numeral">
+                  {new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-US", {
+                    timeZone: "Europe/Istanbul",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hourCycle: "h23",
+                  }).format(new Date(brief.generatedAt))}
+                </span>
+                {" TR"}
               </span>
+              {/* Telefonda arşiv yazının altında; yolu burada. */}
+              <a href="#bulten-arsivi" className="inline-flex min-h-11 items-center text-small font-medium text-primary-ink lg:hidden">
+                {t.brief.archiveTitle}
+              </a>
               {brief.briefDate === currentAnchor && (
                 <span className="rounded-full bg-primary px-2 py-0.5 text-nano font-semibold text-on-primary">
                   {(period === "weekly"
@@ -318,16 +334,17 @@ async function ArchiveBoard({
       </article>
 
       {/* ---- Arşiv listesi ----
-           MOBİLDE ÜSTTE VE YATAY. Geniş ekranda arşiv sağdaki kolonda,
+           MOBİLDE ALTTA VE YATAY (25 Aralık 2026): üstteyken günün manşeti
+           ilk ekrana girmiyordu (390×844'te 922 piksel). Yolu künyedeki
+           bağlantı. ESKİ GEREKÇE: Geniş ekranda arşiv sağdaki kolonda,
            bültenle birlikte görünüyor. Telefonda ise tek kolon var ve arşiv
            bültenin ALTINDA kalıyordu: gövde ekranlarca uzun olduğu için
            sayfayı açan okuyucu yalnızca o günün kaydını görüyor, sitede
            başka bülten olduğunu hiç fark etmiyordu.
            İki kopya basmak yerine aynı liste iki düzende çiziliyor: dar
            ekranda kenardan kenara kayan bir şerit, geniş ekranda dikey
-           kolon. `order` yalnızca tek kolonda etkili — ızgara iki kolona
-           geçince kolon sırası zaten sabit. */}
-      <Panel className={`${polish.archive} order-1 lg:order-2`}>
+           kolon. */}
+      <Panel id="bulten-arsivi" className={`${polish.archive} scroll-mt-24`}>
         <div className="px-4 py-4 sm:px-5">
           <h2 className="display-ink display-ink-tight w-fit text-read font-semibold">
             {t.brief.archiveTitle}
