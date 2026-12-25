@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
+import { windowBars } from "@/lib/chart-window";
 import { etParts, isSessionTrade } from "@/lib/market-hours";
-import { getStatus, isKnownSymbol } from "@/lib/data";
+import { getHolidays, getStatus, isKnownSymbol } from "@/lib/data";
 import { getChartBars, getQuote } from "@/lib/providers";
 import { isChartRange, type Bar } from "@/lib/providers/types";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
@@ -141,7 +142,7 @@ export async function GET(
 
   return NextResponse.json<ChartResponse>({
     ok: true,
-    bars: result.data,
+    bars: windowBars(result.data, range, range === "1W" ? await getHolidays() : []).bars,
     source: result.source,
     stale: Boolean(result.stale),
     fetchedAt: result.fetchedAt.toISOString(),

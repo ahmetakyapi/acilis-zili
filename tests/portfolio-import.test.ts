@@ -231,3 +231,16 @@ test("bölünme denetimi hangi sembole gerekir: bugünden önce işlemi olan", (
     ["BRK-B", "PEP"],
   );
 });
+
+test("birleşme (1:3): kurumun yuvarlaması eksik geçmiş ya da hayalet parti bırakmaz", () => {
+  const splits: StockSplit[] = [{ symbol: "X", exDate: "2026-06-01", ratio: 1 / 3 }];
+  const plan = (trades: ImportTradeInput[]) => netPositions(tradesInTodaysUnits(trades, splits, NOW).trades)[0];
+  const buy = (day: string, qty: number) => t("buy", "X", day, qty, 10);
+  assert.equal(plan([buy("2026-01-05", 10), buy("2026-01-06", 10), buy("2026-01-07", 10), t("sell", "X", "2026-07-01", 10, 30)]).status, "closed");
+  assert.equal(plan([buy("2026-01-05", 20), buy("2026-01-06", 20), buy("2026-01-07", 20), t("sell", "X", "2026-07-01", 20, 30)]).status, "closed");
+  const later = plan([buy("2026-01-05", 100), t("sell", "X", "2026-07-01", 33.3334, 30), t("buy", "X", "2026-08-03", 20, 30)]);
+  assert.equal(later.status, "open");
+  assert.equal(later.quantity, 20);
+  /* Gerçek eksik hâlâ eksik. */
+  assert.equal(plan([buy("2026-01-05", 30), t("sell", "X", "2026-07-01", 11, 30)]).status, "incomplete");
+});

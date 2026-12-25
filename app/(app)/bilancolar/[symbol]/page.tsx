@@ -1,3 +1,4 @@
+import { getNextRow } from "@/lib/earnings-next";
 import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -34,6 +35,8 @@ import {
   getHolidays,
   getStatus,
   getSymbolNames,
+  getNextEarnings,
+  nextReportOf,
   isKnownSymbol,
 } from "@/lib/data";
 import { analysisForQuarter, reconcileEps } from "@/lib/earnings-consensus";
@@ -160,10 +163,14 @@ const loadCompany = cache(async function loadCompany(symbol: string, locale: Loc
     getAnalyses(locale, { symbols: [symbol], limit: ANALYSES_LIMIT }),
     getHolidays(),
   ]);
-  /* Satırlar yeniden eskiye; sıradaki bugünden (ET) itibaren EN YAKINI. */
-  const { next, previous } = reportWindow(rows, today);
+  /* Sıradaki, hisse sayfasıyla aynı okuyucudan (`lib/earnings-next.ts`).
+     Sağlayıcı yedeği yalnız tanınan şirkette: uydurma adres 404 olmadan önce
+     kota harcamasın, sağlayıcının verdiği rastgele kod sayfa açmasın. */
+  const own = known || analyses.length > 0 ? await getNextRow(symbol) : await getNextEarnings(symbol);
+  const next = own ? { listed: true, ...own } : null;
+  const { previous, overdue } = reportWindow(rows, today);
   const name = meta[symbol]?.name ?? analyses[0]?.company ?? symbol;
-  return { meta: meta[symbol], rows, next, previous, known, analyses, holidays, name, today, readerToday };
+  return { meta: meta[symbol], rows, next, previous, overdue, known, analyses, holidays, name, today, readerToday };
 });
 
 type Loaded = Awaited<ReturnType<typeof loadCompany>>;
@@ -174,7 +181,7 @@ function textsOf(data: Loaded, symbol: string, locale: Locale, t: Dictionary) {
     beforeOpen: t.earnings.beforeOpen,
     duringMarket: t.earnings.duringMarket,
   };
-  const next = data.next ? { date: data.next.reportDate, hour: data.next.hour?.trim() || null } : null;
+  const next = data.next ? nextReportOf(data.next) : null;
   const when = companyWhen(next, data.holidays, locale, names);
   const lower = (text: string | null) =>
     text ? text.toLocaleLowerCase(locale === "tr" ? "tr-TR" : "en-US") : null;
@@ -313,7 +320,9 @@ export default async function CompanyEarningsPage(props: PageProps<"/bilancolar/
      (gerekçe `lib/earnings-vote.ts`, "TARİH ANAHTARI KAYABİLİR"). */
   const viewOf = (row: EarningsRow) =>
     buildVoteView({ row, holidays: data.holidays, now, ...(board ? boardFor(board, row) : { mine: null, tally: null }) });
-  const nextView = board?.available && data.next ? viewOf(data.next) : null;
+  /* Oy yalnız yerel takvim satırına yazılabiliyor (`earnings-vote-data`). */
+  const votable = data.next?.listed ? data.next : null;
+  const nextView = board?.available && votable ? viewOf(votable) : null;
   /* Son raporun sonucu ancak gösterecek bir şey varsa: okurun oyu ya da
      topluluğun dağılımı. Kimsenin oy vermediği geçmiş rapor panelde yer
      tutmaz. */
@@ -407,7 +416,13 @@ export default async function CompanyEarningsPage(props: PageProps<"/bilancolar/
            kahramanı başlık değil, altındaki sonuç sayısı. */
         title={heading}
         className={css.masthead}
-        subtitle={nextEstimate ? t.calendarVisuals.companyPage.answerEstimated.replace("{when}", nextEstimate.text) : copy.answer}
+        subtitle={
+          nextEstimate
+            ? t.calendarVisuals.companyPage.answerEstimated.replace("{when}", nextEstimate.text)
+            : !data.next && data.overdue
+              ? c.answerOverdue.replace("{date}", formatEtDateLong(data.overdue.reportDate, locale))
+              : copy.answer
+        }
         share={<PageShare compactOnMobile align="right" path={href} title={copy.title} locale={locale} t={t} />}
         /* KÜNYE ŞERİDİ BAŞLIK KARTININ İÇİNDE (31 Ekim). Kartın altında,
            sayfa zemininde ayrı bir satırdı; kartlarla hizasız duruyor ve

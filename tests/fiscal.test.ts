@@ -53,6 +53,15 @@ test("mali anahtar, yakınlıktan önce gelir", () => {
   assert.equal(hit?.reportDate, "2026-08-05");
 });
 
+test("başka çeyreğin sonuçsuz satırı yakın diye bağlanmaz (PAYX)", () => {
+  const [hit] = matchReports(
+    [{ period: "2026-09-30", epsActual: 1.34, quarter: 1, year: 2027 }],
+    [{ reportDate: "2026-12-17", epsActual: null, quarter: 2, year: 2027 }],
+    "2026-12-24",
+  );
+  assert.equal(hit, null);
+});
+
 test("etiket ve adres analiz kayıtlarıyla aynı biçimde", () => {
   assert.equal(fiscalLabel({ year: 2027, quarter: 2 }, "tr"), "2Ç FY2027");
   assert.equal(fiscalLabel({ year: 2027, quarter: 2 }, "en"), "Q2 FY2027");

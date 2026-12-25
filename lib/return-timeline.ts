@@ -168,8 +168,11 @@ export function monthTicks(days: readonly string[], max = 6): number[] {
   const inner = Math.max(0, max - 2);
   const step = Math.max(1, Math.ceil(starts.length / Math.max(1, inner)));
   const picked = starts.filter((_, i) => i % step === 0).slice(0, inner);
-  /* Uçlara çok yakın ay başı atılır: iki etiket üst üste biniyordu. */
-  const gap = Math.max(2, Math.round(days.length * 0.08));
+  /* Uçlara çok yakın ay başı atılır: iki etiket üst üste biniyordu. Pay
+     genişliğin %22'si: 320 piksellik telefon çiziminde "Oca 26" etiketi 42
+     piksel; %8'de komşusuyla 34 piksel çakışıyordu, %22'de 360–1440'ta
+     çakışma yok (24 Aralık 2026 ölçümü, 252 başlangıç günü). */
+  const gap = Math.max(2, Math.round(days.length * 0.22));
   const middle = picked.filter((i) => i >= gap && i <= days.length - 1 - gap);
   return [...new Set([0, ...middle, days.length - 1])];
 }

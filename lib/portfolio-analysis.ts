@@ -6,6 +6,7 @@ import { and, gt, inArray, isNull, lte } from "drizzle-orm";
 import { indexMemberOf, isSecondaryShareClass } from "@/db/seed/indices";
 import { getStatus, getSymbolNames } from "@/lib/data";
 import { db } from "@/lib/db";
+import { guncelBilanco } from "@/lib/earnings-sql";
 import { addEtDays } from "@/lib/market-hours";
 import { barDate } from "@/lib/period-returns";
 import { getPortfolioPositions } from "@/lib/portfolio-data";
@@ -24,7 +25,7 @@ import {
   type SectorGap,
 } from "@/lib/portfolio-risk";
 import { getChartBarsMulti } from "@/lib/providers";
-import { getCashDividends } from "@/lib/providers/alpaca-corporate";
+import { getDividendHistory } from "@/lib/dividend-data";
 import { getSsgaHoldings } from "@/lib/providers/etf-holdings";
 import { getUsdTryAt } from "@/lib/providers/fx-history";
 import { earningsCalendar } from "@/lib/schema";
@@ -124,6 +125,8 @@ export type PortfolioAnalysis = {
   names: Record<string, { name: string; logoUrl: string | null }>;
   /** Pozisyonların parmak izi — Claude okumasının önbellek anahtarı. */
   fingerprint: string;
+  /** Bilanço takvimi okunabildi mi; `false` ise boş liste "yok" demek değil. */
+  earningsKnown: boolean;
 };
 
 /** Aynı hissenin lotları birleşir: adet toplanır. */
@@ -150,11 +153,13 @@ async function upcomingReports(symbols: string[], session: string) {
           gt(earningsCalendar.reportDate, session),
           lte(earningsCalendar.reportDate, addEtDays(session, EARNINGS_WINDOW_DAYS)),
           isNull(earningsCalendar.epsActual),
+          guncelBilanco,
         ),
       );
     return rows;
   } catch {
-    return [];
+    /* Okunamayan takvim "bilanço yok" değildir. */
+    return null;
   }
 }
 
@@ -178,7 +183,7 @@ const analysisForKey = cache(async function analysisForKey(key: string): Promise
   const [bars, earnings, dividendResult] = await Promise.all([
     getChartBarsMulti([...new Set([...symbols, BENCHMARK, ...funds])], "1Y", status).catch(() => ({}) as Record<string, never>),
     upcomingReports(symbols, session),
-    getCashDividends(symbols, addEtDays(session, -DIVIDEND_LOOKBACK_DAYS), session).catch(() => null),
+    getDividendHistory(symbols, addEtDays(session, -DIVIDEND_LOOKBACK_DAYS), session).catch(() => null),
   ]);
   const closes: Record<string, DailyClose[]> = {};
   for (const [symbol, list] of Object.entries(bars)) closes[symbol] = list.map((bar) => ({ date: barDate(bar), close: bar.close }));
@@ -200,7 +205,7 @@ const analysisForKey = cache(async function analysisForKey(key: string): Promise
     closes,
     benchmark: BENCHMARK,
     benchmarkSectors: benchmark,
-    earnings: earnings.map((row) => ({ symbol: row.symbol, date: row.date })),
+    earnings: (earnings ?? []).map((row) => ({ symbol: row.symbol, date: row.date })),
     dividends:
       dividendResult?.ok
         ? dividendResult.data
@@ -222,6 +227,7 @@ const analysisForKey = cache(async function analysisForKey(key: string): Promise
     benchmark,
     names: Object.fromEntries(symbols.map((symbol) => [symbol, { name: names[symbol]?.name ?? symbol, logoUrl: names[symbol]?.logoUrl ?? null }])),
     fingerprint: fingerprintOf(holdings),
+    earningsKnown: earnings !== null,
   };
 });
 

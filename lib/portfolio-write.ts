@@ -51,19 +51,20 @@ export const positionCountSql = (userId: string): SQL =>
 /**
  * Satırları YA HEP YA HİÇ ekler: hesabın satır sayısı eklenenlerle birlikte
  * `max`ı aşacaksa hiçbiri yazılmaz. Kimliği verilen satır (geri alma) başka
- * bir satırla çakışırsa sessizce atlanır.
+ * bir satırla çakışırsa sessizce atlanır. Kayıt anı satır sırasını taşır:
+ * aynı gün alınan partilerde satışın parti sırası odur.
  */
 export function insertPositionsSql(userId: string, rows: readonly PositionValues[], max: number): SQL {
   const values = sql.join(
     rows.map(
-      (row) =>
-        sql`(${row.id ? sql`${row.id}::uuid` : sql`gen_random_uuid()`}, ${row.symbol}::text, ${row.quantity}::numeric, ${row.costUsd}::numeric, ${row.boughtAt}::date, ${row.note}::text)`,
+      (row, index) =>
+        sql`(${row.id ? sql`${row.id}::uuid` : sql`gen_random_uuid()`}, ${row.symbol}::text, ${row.quantity}::numeric, ${row.costUsd}::numeric, ${row.boughtAt}::date, ${row.note}::text, ${index}::int)`,
     ),
     sql`, `,
   );
-  return sql`insert into portfolio_positions (id, user_id, symbol, quantity, cost_usd, bought_at, note)
-select v.id, ${userId}::uuid, v.symbol, v.quantity, v.cost_usd, v.bought_at, v.note
-from (values ${values}) as v(id, symbol, quantity, cost_usd, bought_at, note)
+  return sql`insert into portfolio_positions (id, user_id, symbol, quantity, cost_usd, bought_at, note, created_at)
+select v.id, ${userId}::uuid, v.symbol, v.quantity, v.cost_usd, v.bought_at, v.note, now() + v.seq * interval '1 microsecond'
+from (values ${values}) as v(id, symbol, quantity, cost_usd, bought_at, note, seq)
 where (select count(*) from portfolio_positions where user_id = ${userId}::uuid) + ${rows.length}::int <= ${max}::int
 on conflict (id) do nothing
 returning id`;
@@ -127,7 +128,12 @@ export function saleSteps(steps: readonly SaleStepInput[], storedQuantity: Reado
 
 type SaleContext = { userId: string; saleId: string; symbol: string; priceUsd: string; soldAt: string };
 
-/** Partiyi koşullu düşer ya da siler; satış parçasını o deyimin döndürdüğü satırdan yazar. */
+/**
+ * Partiyi koşullu düşer ya da siler; satış parçasını o deyimin
+ * döndürdüğü satırdan yazar. Kayıt anı `clock_timestamp()`: aynı işlemdeki
+ * parçalarda `now()` eşittir, tüketim sırası ise geri almada lazım
+ * (`undoSaleAction`, aynı gün alınan partilerin sırası).
+ */
 export function saleStepSql(context: SaleContext, step: SaleStep): SQL {
   const owned = sql`id = ${step.lotId}::uuid and user_id = ${context.userId}::uuid and symbol = ${context.symbol}::text and bought_at <= ${context.soldAt}::date`;
   const lot = step.exhausted
@@ -140,8 +146,8 @@ export function saleStepSql(context: SaleContext, step: SaleStep): SQL {
   ${lot}
   returning user_id, symbol, cost_usd, bought_at, note
 )
-insert into portfolio_sales (user_id, sale_id, symbol, quantity, price_usd, sold_at, cost_usd, bought_at, note)
-select user_id, ${context.saleId}::uuid, symbol, ${step.take}::numeric(20,8), ${context.priceUsd}::numeric, ${context.soldAt}::date, cost_usd, bought_at, note
+insert into portfolio_sales (user_id, sale_id, symbol, quantity, price_usd, sold_at, cost_usd, bought_at, note, created_at)
+select user_id, ${context.saleId}::uuid, symbol, ${step.take}::numeric(20,8), ${context.priceUsd}::numeric, ${context.soldAt}::date, cost_usd, bought_at, note, clock_timestamp()
 from lot`;
 }
 

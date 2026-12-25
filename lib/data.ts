@@ -4,7 +4,7 @@ import { profileQueue } from "./profile-refresh";
 import { isLocale, type Locale } from "./i18n/config";
 import { saglayiciMetni } from "@/lib/text";
 import { unstable_cache } from "next/cache";
-import { and, asc, desc, eq, gte, inArray, isNull, lte, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNull, lte, notInArray, or, sql, type SQL } from "drizzle-orm";
 import { canonicalPeriod, periodVariants, pickAnalysisRow } from "./analysis";
 import { db } from "./db";
 import { isDbUnavailable } from "./db-errors";
@@ -40,6 +40,7 @@ import {
   etParts,
   getMarketStatus,
   isSessionTrade,
+  prevTradingDay,
   todayEt,
   type MarketHoliday,
   type MarketStatus,
@@ -47,6 +48,11 @@ import {
 import { TR_ZONE, formatInZone, zoneWallTime } from "./session-clock";
 import type { BriefPeriod } from "./brief";
 import { isIsoDay } from "./date-input";
+import { guncelBilanco } from "./earnings-sql";
+import { loadManualDates, synthCalendarRow, SAME_REPORT_DAYS } from "./earnings-overrides";
+import { applyManualDates, dropDoubtfulWindows, fillResults, pendingResultDays, timingHabits, type DatedRow } from "./earnings-dates";
+import { getEarningsCalendar } from "./providers/finnhub";
+import { withTimeout } from "./providers/timeout";
 import { capFromUsdInputs, currentProfileDate, foreignCapInUsd, proveUnits, usdMarketCapInputs } from "./market-cap";
 import { storedUsdCap } from "./market-cap-sql";
 
@@ -243,33 +249,56 @@ export const getEventsBetween = cache(async function getEventsBetween(
 
 /* ---- Bilanço takvimi ---- */
 
+/* Süzgeç `lib/earnings-sql.ts`te: elle düzeltme katmanı da onu okuyor ve bu
+   dosyayı içe aktaramaz (döngü). */
+export { guncelBilanco };
+
+/** Takvim satırı + tarihin nereden geldiği (gerekçe `lib/earnings-dates.ts`). */
+export type CalendarRow = DatedRow<EarningsRow>;
+
+/** Şirketin okunmuş bilançolarındaki pencere — sağlayıcınınkini sınamak için. */
+async function readTimingHabits(): Promise<Record<string, string>> {
+  const rows = await memoShared("earnings-timing-habits", { ttlMs: CALENDAR_MEMO_MS, tables: ["earnings_analyses"] }, () =>
+    db
+      .selectDistinct({ symbol: earningsAnalyses.symbol, reportDate: earningsAnalyses.reportDate, timing: earningsAnalyses.timing })
+      .from(earningsAnalyses));
+  return timingHabits(rows);
+}
+
+/** Aynısı, düşünce boş: notlanan yükleyicinin DIŞINDA kullanılır. */
+export async function loadTimingHabits(): Promise<Record<string, string>> {
+  try {
+    return await readTimingHabits();
+  } catch (error) {
+    yutuldu("loadTimingHabits", error);
+    return {};
+  }
+}
+
+/** Canlı sonuç turunun ekranı bekletebileceği en uzun süre. */
+const LIVE_RESULTS_WAIT_MS = 2_500;
+
 /**
- * REVİZE EDİLMİŞ TARİHİN ESKİ SATIRINI ELER.
+ * Sonucu gelmiş ama henüz tabloya yazılmamış bilançolar.
  *
- * Tablonun tekil anahtarı `(symbol, report_date)`. Sağlayıcı bir şirketin
- * beklenen rapor tarihini değiştirdiğinde (sık oluyor: "27 Ağustos" derken
- * "20 Ağustos"a çekiyor) upsert eski satırı GÜNCELLEMİYOR, yenisini
- * ekliyor — eskisi tabloda ölü olarak kalıyor. Ölçüldü: 566 sembol-çeyrek
- * çifti birden fazla tarihte duruyordu. Takvimde aynı şirket aynı çeyrek
- * için iki kez görünüyor, hatta sağlayıcının artık söylemediği bir tarihte
- * tek başına görünüyordu.
- *
- * Hangisi doğru: cron her koşuda sağlayıcının O AN söylediği satırları
- * yazıyor, yani `updated_at` en yeni olan güncel olan. Ölçüldü: 566 çiftin
- * 566'sında en yeni damga TEK, yani beraberlik yok.
- *
- * Çeyreği bilinmeyen satır elenmez — gruplanacak bir anahtarı yok.
+ * NEDEN (24 Aralık denetimi). Tabloyu yalnız günlük koşu yazıyor (hafta içi
+ * 13:30 TR): bilanço gecesi ana sayfa "Açıklandı" derken takvim ve şirket
+ * sayfası ertesi öğlene kadar "açıklayacak" diyordu. Ana sayfanın okuduğu
+ * aynı uç (günün tamamı tek istek, bir dakika önbellekli) burada da
+ * okunuyor. Sağlayıcı düşerse ya da gecikirse satırlar tablodaki hâliyle.
  */
-export const guncelBilanco = sql`(
-  ${earningsCalendar.quarter} is null
-  or ${earningsCalendar.year} is null
-  or ${earningsCalendar.updatedAt} = (
-    select max(u.updated_at) from earnings_calendar u
-    where u.symbol = ${earningsCalendar.symbol}
-      and u.quarter = ${earningsCalendar.quarter}
-      and u.year = ${earningsCalendar.year}
-  )
-)`;
+async function withLiveResults(rows: CalendarRow[]): Promise<CalendarRow[]> {
+  const now = new Date();
+  const today = etParts(now);
+  const previous = prevTradingDay(today.dateStr, await getHolidays());
+  const days = pendingResultDays(rows, { today: today.dateStr, etMinutes: today.hour * 60 + today.minute, previous });
+  if (days.length === 0) return rows;
+  const live = await Promise.all(
+    days.map((day) => withTimeout(getEarningsCalendar(day, day, undefined, "results"), LIVE_RESULTS_WAIT_MS).catch(() => null)),
+  );
+  const filled = fillResults(rows, live.flatMap((result) => (result?.ok ? result.data : [])));
+  return dropDoubtfulWindows(filled, await loadTimingHabits(), today.dateStr);
+}
 
 /**
  * Sonuç tipli okuma — okunamayan takvim BOŞ bir takvim değildir.
@@ -280,25 +309,50 @@ export const guncelBilanco = sql`(
  * takvimin `getEventsBetweenResult` ile çözdüğü sorunun aynısı. Çağıran
  * `ok: false`ta hiçbir boşluk iddiası basmaz, yalnızca hata der.
  */
-type EarningsResult = { ok: true; rows: EarningsRow[] } | { ok: false };
+type EarningsResult = { ok: true; rows: CalendarRow[] } | { ok: false };
 
 export const getEarningsBetweenResult = cache(async function getEarningsBetweenResult(
   from: string,
   to: string,
 ): Promise<EarningsResult> {
   try {
-    const rows = await memoShared(`earnings:${from}:${to}`, { ttlMs: CALENDAR_MEMO_MS, tables: ["earnings_calendar"] }, () => db
-      .select()
-      .from(earningsCalendar)
-      .where(
-        and(
-          gte(earningsCalendar.reportDate, from),
-          lte(earningsCalendar.reportDate, to),
-          guncelBilanco,
-        ),
-      )
-      .orderBy(asc(earningsCalendar.reportDate)));
-    return { ok: true, rows };
+    const rows = await memoShared(
+      `earnings:${from}:${to}`,
+      { ttlMs: CALENDAR_MEMO_MS, tables: ["earnings_calendar", "earnings_overrides", "earnings_analyses"] },
+      async () => {
+        const [manual, habits] = await Promise.all([loadManualDates(from, to), readTimingHabits()]);
+        /* Aralığın içinden dışına (ya da tersi) taşınmış raporun sağlayıcı
+           satırı da okunur: yoksa eski gün listede kalır, yeni gün
+           beklentisiz görünürdü. */
+        const moved = [...new Set(manual.map((row) => row.symbol))];
+        const inRange = and(gte(earningsCalendar.reportDate, from), lte(earningsCalendar.reportDate, to));
+        const provider = await db
+          .select()
+          .from(earningsCalendar)
+          .where(
+            and(
+              guncelBilanco,
+              moved.length === 0
+                ? inRange
+                : or(
+                    inRange,
+                    and(
+                      inArray(earningsCalendar.symbol, moved),
+                      gte(earningsCalendar.reportDate, addEtDays(from, -SAME_REPORT_DAYS)),
+                      lte(earningsCalendar.reportDate, addEtDays(to, SAME_REPORT_DAYS)),
+                    ),
+                  ),
+            ),
+          )
+          .orderBy(asc(earningsCalendar.reportDate));
+        return dropDoubtfulWindows(
+          applyManualDates(provider, manual, synthCalendarRow).filter((row) => row.reportDate >= from && row.reportDate <= to),
+          habits,
+          todayEt(),
+        );
+      },
+    );
+    return { ok: true, rows: await withLiveResults(rows) };
   } catch (error) {
     yutuldu("getEarningsBetweenResult", error);
     return { ok: false };
@@ -314,7 +368,7 @@ export const getEarningsBetweenResult = cache(async function getEarningsBetweenR
 export const getEarningsBetween = cache(async function getEarningsBetween(
   from: string,
   to: string,
-): Promise<EarningsRow[]> {
+): Promise<CalendarRow[]> {
   const result = await getEarningsBetweenResult(from, to);
   return result.ok ? result.rows : [];
 });
@@ -415,6 +469,24 @@ export async function getUpcomingEarnings(
 ): Promise<UpcomingRow[]> {
   const preferred = options.preferred ?? [];
   try {
+    const industryFilter = options.industries
+            ? options.industries.include
+              ? inArray(symbolsTable.industry, [...options.industries.industries])
+              : /* "Diğer" grubu: bilinen hiçbir adı taşımayanlar VE alt
+                   sektörü boş olanlar. `NOT IN` null'ı eleyeceği için
+                   ikinci koşul ayrıca yazılıyor. */
+                sql`(${symbolsTable.industry} is null or ${
+                  symbolsTable.industry
+                } not in (${sql.join(
+                  [...options.industries.industries].map((name) => sql`${name}`),
+                  sql`, `,
+                )}))`
+            : undefined;
+    /* ELLE DÜZELTİLEN SEMBOLLER AYRI KOLDAN: günleri tablodakinden farklı,
+       SQL onları yanlış güne (ya da aralık dışına) koyardı. Ana sorgudan
+       çıkar, düzeltilmiş takvimden okunur ve LİMİT'ten ÖNCE karışırlar. */
+    const manual = await loadManualDates(from, to);
+    const moved = [...new Set(manual.filter((row) => row.status !== "closed" && row.symbol !== options.exclude).map((row) => row.symbol))];
     /* DISTINCT ON: aynı sembolün en yakın tarihli satırı. Sağlayıcı tahmini
        güncellerken eski satırı bırakabiliyor ve panelde aynı şirket iki kez
        görünüyordu. Postgres'e özgü ama şema zaten Postgres'e bağlı.
@@ -444,19 +516,8 @@ export async function getUpcomingEarnings(
           options.exclude
             ? sql`${earningsCalendar.symbol} <> ${options.exclude}`
             : undefined,
-          options.industries
-            ? options.industries.include
-              ? inArray(symbolsTable.industry, [...options.industries.industries])
-              : /* "Diğer" grubu: bilinen hiçbir adı taşımayanlar VE alt
-                   sektörü boş olanlar. `NOT IN` null'ı eleyeceği için
-                   ikinci koşul ayrıca yazılıyor. */
-                sql`(${symbolsTable.industry} is null or ${
-                  symbolsTable.industry
-                } not in (${sql.join(
-                  [...options.industries.industries].map((name) => sql`${name}`),
-                  sql`, `,
-                )}))`
-            : undefined,
+          industryFilter,
+          moved.length > 0 ? notInArray(earningsCalendar.symbol, moved) : undefined,
         ),
       )
       .orderBy(asc(earningsCalendar.symbol), asc(earningsCalendar.reportDate))
@@ -478,7 +539,30 @@ export async function getUpcomingEarnings(
       );
     }
 
-    const rows = await db.select().from(uniq).orderBy(...order).limit(limit);
+    const [listed, corrected, movedMeta, habits] = await Promise.all([
+      db.select().from(uniq).orderBy(...order).limit(limit),
+      moved.length > 0 ? getEarningsBetween(from, to) : [],
+      moved.length > 0
+        ? db
+            .select({ symbol: symbolsTable.symbol, name: symbolsTable.name, logoUrl: symbolsTable.logoUrl, marketCap: storedUsdCap })
+            .from(symbolsTable)
+            .where(and(inArray(symbolsTable.symbol, moved), industryFilter))
+        : [],
+      loadTimingHabits(),
+    ]);
+    const extra = movedMeta.flatMap((meta) => {
+      const row = corrected.find((item) => item.symbol === meta.symbol);
+      return row ? [{ ...meta, id: row.id, reportDate: row.reportDate, hour: row.hour, epsEstimate: row.epsEstimate, confirmed: row.confirmed }] : [];
+    });
+    const wanted = new Set(preferred);
+    const found =
+      extra.length === 0
+        ? listed
+        : [...listed, ...extra]
+            .sort((x, y) => Number(wanted.has(y.symbol)) - Number(wanted.has(x.symbol)) || (y.marketCap ?? -1) - (x.marketCap ?? -1))
+            .slice(0, limit);
+    /* Pencere öteki ekranlarla aynı kuraldan (`dropDoubtfulWindows`). */
+    const rows = dropDoubtfulWindows(found.map((row) => ({ ...row, epsActual: null, revenueActual: null })), habits, todayEt());
 
     return rows
       .map((row, rank) => ({
@@ -493,12 +577,29 @@ export async function getUpcomingEarnings(
   }
 }
 
-/* ELLE DÜZELTME BURADAN GEÇMİYOR (20 Ekim): `earnings_overrides`
-   birleştirmesi (`lib/earnings-overrides.ts` → `getEarningsWithOverrides`)
-   yalnız rutin bağlam uçlarında ve "bilanço yarın" hatırlatmasında. Hisse
-   ve analiz sayfasının "sıradaki bilanço"su sağlayıcının tarihidir; buraya
-   taşımak `earnings-overrides` ↔ `data` arasında döngüsel içe aktarma
-   demek (o modül `guncelBilanco`yu buradan alıyor). */
+/* ELLE DÜZELTME BURADAN DA GEÇİYOR (25 Aralık 2026). 20 Ekim'den beri
+   `earnings_overrides` yalnız rutin bağlam uçlarında ve hatırlatmada
+   uygulanıyordu (döngüsel içe aktarma yüzünden): panelden düzeltilen tarih
+   sitede eski hâliyle kalıyordu. Ortak süzgeç `lib/earnings-sql.ts`e
+   taşındı, döngü kalktı. */
+/** Tek sembolün satırları (yeniden eskiye): elle düzeltme, pencere sınaması
+    ve canlı sonuç uygulanmış hâliyle. Listelerle aynı sıra. */
+export async function symbolCalendar(symbol: string, from: string | null, limit?: number): Promise<CalendarRow[]> {
+  const query = db
+    .select()
+    .from(earningsCalendar)
+    .where(and(eq(earningsCalendar.symbol, symbol), guncelBilanco, from ? gte(earningsCalendar.reportDate, from) : undefined))
+    .orderBy(desc(earningsCalendar.reportDate));
+  const today = todayEt();
+  const [provider, manual, habits] = await Promise.all([
+    limit ? query.limit(limit) : query,
+    loadManualDates(today, addEtDays(today, 365), [symbol]),
+    loadTimingHabits(),
+  ]);
+  const rows = dropDoubtfulWindows(applyManualDates(provider, manual, synthCalendarRow), habits, today);
+  return withLiveResults(rows.sort((a, b) => b.reportDate.localeCompare(a.reportDate)));
+}
+
 /* İSTEK İÇİNDE TEK SORGU (20 Ekim). Hisse sayfası aynı satırı dört yerden
    istiyordu — künye (`summaryFacts`), kabuk (`getNextReport`), özet paneli
    ve Yaklaşan Bilanço kartı — ve her biri ayrı bir Neon turuydu. Anahtar
@@ -506,26 +607,23 @@ export async function getUpcomingEarnings(
    ediyor; istek dışında (tarama, cron) doğrudan çağırır. */
 export const getNextEarnings = cache(async function getNextEarnings(
   symbol: string,
-): Promise<EarningsRow | null> {
+): Promise<CalendarRow | null> {
   try {
-    const [row] = await db
-      .select()
-      .from(earningsCalendar)
-      .where(
-        and(
-          eq(earningsCalendar.symbol, symbol),
-          gte(earningsCalendar.reportDate, todayEt()),
-          guncelBilanco,
-        ),
-      )
-      .orderBy(asc(earningsCalendar.reportDate))
-      .limit(1);
-    return row ?? null;
+    /* Sonucu gelmiş satır "sıradaki" değil: rapor günü akşamı sıradaki
+       çeyrek aranır. */
+    const rows = await symbolCalendar(symbol, addEtDays(todayEt(), -SAME_REPORT_DAYS));
+    return rows.findLast((row) => row.reportDate >= todayEt() && row.epsActual === null && row.revenueActual === null) ?? null;
   } catch (error) {
     yutuldu("getNextEarnings", error);
     return null;
   }
 });
+
+export type NextReport = { date: string; hour: string | null; confirmed: boolean };
+
+export function nextReportOf(row: { reportDate: string; hour: string | null; confirmed?: boolean }): NextReport {
+  return { date: row.reportDate, hour: row.hour?.trim() || null, confirmed: row.confirmed === true };
+}
 
 /**
  * Sıradaki bilanço GÜNÜ — yalnızca takvimin yazdığı ve bugünden ileri.
@@ -543,24 +641,18 @@ export const getNextEarnings = cache(async function getNextEarnings(
  */
 export async function getNextReport(
   symbol: string,
-): Promise<{ date: string; hour: string | null } | null> {
+): Promise<NextReport | null> {
   // Adres küçük harf taşıyor (/bilancolar/nvda/…), takvim büyük harf.
   const row = await getNextEarnings(symbol.toUpperCase());
-  if (!row || row.reportDate < todayEt()) return null;
-  return { date: row.reportDate, hour: row.hour?.trim() || null };
+  return row ? nextReportOf(row) : null;
 }
 
 export async function getEarningsForSymbol(
   symbol: string,
   limit = 8,
-): Promise<EarningsRow[]> {
+): Promise<CalendarRow[]> {
   try {
-    return await db
-      .select()
-      .from(earningsCalendar)
-      .where(and(eq(earningsCalendar.symbol, symbol), guncelBilanco))
-      .orderBy(desc(earningsCalendar.reportDate))
-      .limit(limit);
+    return await symbolCalendar(symbol, null, limit);
   } catch (error) {
     yutuldu("getEarningsForSymbol", error);
     return [];
@@ -1138,6 +1230,8 @@ export type SymbolMeta = {
    * ölçüyor, yani sıralama ve seçim de yanlış değerden çıkıyordu.
    */
   marketCap: number | null;
+  /** Halka arz günü ("YYYY-MM-DD"); profil vermediyse null. */
+  ipoDate?: string | null;
   /** ABD dışı merkezli ve pay birimi belgeyle eşlenmemiş (`lib/listing.ts`). */
   foreign?: boolean;
   /** ABD kotasyonu cinsinden eşdeğer adet. ADS dönüşümü burada tamamlanmıştır. */
@@ -1287,6 +1381,7 @@ const loadSymbolTable = unstable_cache(
         logoUrl: symbolsTable.logoUrl,
         industry: symbolsTable.industry,
         sector: symbolsTable.sector,
+        ipoDate: symbolsTable.ipoDate,
         isIndexProxy: symbolsTable.isIndexProxy,
         volume: quotesCacheTable.volume,
         cachedPrice: quotesCacheTable.price,
@@ -1300,7 +1395,7 @@ const loadSymbolTable = unstable_cache(
   },
   /* Sürümlü anahtar (20 Ekim): önbellek dağıtımlar arası ortak; seçilen
      sütunlar ya da tipleri değişirse sürüm artar (bkz. CLAUDE.md). */
-  ["symbol-table-v4"],
+  ["symbol-table-v5"],
   { revalidate: 300, tags: [SYMBOL_TABLE_TAG] },
 );
 
@@ -1369,6 +1464,7 @@ async function loadSymbolNames(
             logoUrl: logoSrc(r.symbol, r.logoUrl),
             industry: r.industry,
             sector: r.sector,
+            ipoDate: r.ipoDate,
           };
         })(),
       ]),

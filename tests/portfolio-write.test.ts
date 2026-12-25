@@ -59,7 +59,9 @@ test("ekleme: tavan koşulu deyimin içinde, kilit hesaba özel", () => {
       200,
     ),
   );
-  assert.match(insert.sql, /^insert into portfolio_positions \(id, user_id, symbol, quantity, cost_usd, bought_at, note\) select /);
+  assert.match(insert.sql, /^insert into portfolio_positions \(id, user_id, symbol, quantity, cost_usd, bought_at, note, created_at\) select /);
+  /* Satır sırası kayıt anına işlenir: aynı gün alınanlarda satış sırası odur. */
+  assert.match(insert.sql, /now\(\) \+ v\.seq \* interval '1 microsecond'/);
   assert.match(insert.sql, /where \(select count\(\*\) from portfolio_positions where user_id = \$\d+::uuid\) \+ \$\d+::int <= \$\d+::int on conflict \(id\) do nothing returning id$/);
   /* Kimliksiz satır kimliğini veritabanından alır; geri alınan kendi kimliğiyle döner. */
   assert.match(insert.sql, /values \(gen_random_uuid\(\), \$\d+::text, .*\), \(\$\d+::uuid, \$\d+::text, /);

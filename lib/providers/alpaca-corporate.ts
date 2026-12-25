@@ -37,6 +37,10 @@ const MAX_PAGES = 10;
 const DIVIDEND_REVALIDATE_SECONDS = 21_600;
 
 export type CashDividend = {
+  /** Menkul kimliği: aynı kodu eskiden kullanan menkulü ayırır (`ownPayments`). */
+  cusip?: string | null;
+  /** Tutar sonraki bölünmeye göre çevrildi (`splitAdjusted`, lib/dividends.ts). */
+  splitAdjusted?: true;
   symbol: string;
   /** Hak kesim günü, ET "YYYY-MM-DD". */
   exDate: string;
@@ -59,6 +63,7 @@ type RawDividend = {
   rate?: number;
   special?: boolean;
   foreign?: boolean;
+  cusip?: string;
 };
 
 type RawPage = {
@@ -116,6 +121,7 @@ function parse(raw: RawDividend): CashDividend | null {
     rate: raw.rate,
     special: raw.special === true,
     foreign: raw.foreign === true,
+    cusip: raw.cusip ?? null,
   };
 }
 
@@ -217,13 +223,13 @@ type RawSplitPage = {
   next_page_token?: string | null;
 };
 
-async function fetchSplitPage(params: Record<string, string>, creds: { key: string; secret: string }): Promise<ProviderResult<RawSplitPage>> {
+async function fetchSplitPage(params: Record<string, string>, creds: { key: string; secret: string }, cached: boolean): Promise<ProviderResult<RawSplitPage>> {
   const url = `${BASE}?${new URLSearchParams(params).toString()}`;
   try {
     const { res, body } = await retryOnRateLimit(() => withBody(
       fetch(url, {
         headers: { "APCA-API-KEY-ID": creds.key, "APCA-API-SECRET-KEY": creds.secret, accept: "application/json" },
-        cache: "no-store",
+        ...(cached ? { next: { revalidate: DIVIDEND_REVALIDATE_SECONDS, tags: ["dividends"] } } : { cache: "no-store" as const }),
       }),
       (r) => {
         noteProviderResponse("alpaca", r, new Date(), "corporate");
@@ -245,8 +251,12 @@ function parseSplit(raw: RawSplit): StockSplitRecord | null {
   return { symbol: canonicalSymbol(symbol), exDate, oldRate, newRate };
 }
 
-/** Verilen sembollerin `start`–`end` penceresindeki bölünme ve birleşmeleri. */
-export async function getStockSplits(symbols: readonly string[], start: string, end: string): Promise<ProviderResult<StockSplitRecord[]>> {
+/**
+ * Verilen sembollerin `start`–`end` penceresindeki bölünme ve birleşmeleri.
+ * `cached`: ekranda gösterilen temettü geçmişi için altı saatlik önbellek;
+ * yazan yollar (portföy) onu istemez.
+ */
+export async function getStockSplits(symbols: readonly string[], start: string, end: string, { cached = false }: { cached?: boolean } = {}): Promise<ProviderResult<StockSplitRecord[]>> {
   const creds = credentials();
   if (!creds) return fail("alpaca", "missing-key", "ALPACA_API_KEY_ID / ALPACA_API_SECRET_KEY tanımlı değil");
   const unique = [...new Set(symbols.map(canonicalSymbol))].sort();
@@ -256,7 +266,7 @@ export async function getStockSplits(symbols: readonly string[], start: string, 
     let token: string | null = null;
     let page = 0;
     for (; page < MAX_PAGES; page++) {
-      const result = await fetchSplitPage(token ? { ...base, page_token: token } : base, creds);
+      const result = await fetchSplitPage(token ? { ...base, page_token: token } : base, creds, cached);
       if (!result.ok) return result;
       const actions = result.data.corporate_actions;
       for (const raw of [...(actions?.forward_splits ?? []), ...(actions?.reverse_splits ?? [])]) {

@@ -135,11 +135,10 @@ type TotalsLabels = Pick<
   | "fxStoryUp"
   | "fxStoryDown"
   | "fxStoryFlat"
-  | "todayLabel"
 >;
 
 /** Bugünün değişimi — yalnız seansı KANITLANAN kotasyondan (`loadPortfolio` → `day`). */
-export type TotalsToday = { basis: string; changeUsd: number; changePct: number | null };
+export type TotalsToday = { /** "Bugün" ya da seansın günü (`dayName`). */ name: string; basis: string; changeUsd: number; changePct: number | null };
 
 /**
  * GETİRİ BÖLÜMÜ — "ne kadar kazandım, dolarda mı lirada mı, neden farklı".
@@ -245,7 +244,7 @@ export function TotalsBand({
         {today ? (
           <>
             <p className={styles.totalLabel}>
-              {labels.todayLabel} · {today.basis}
+              {today.name} · {today.basis}
             </p>
             <p className={styles.todayLine}>
               <Money className={cn(styles.totalValue, styles.todayValue, directionText(directionOf(today.changeUsd)))}>

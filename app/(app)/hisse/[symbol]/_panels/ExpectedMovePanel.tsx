@@ -58,7 +58,7 @@ export async function ExpectedMovePanel({
   t,
 }: {
   symbol: string;
-  next: { date: string; hour: string | null };
+  next: { date: string; hour: string | null; confirmed?: boolean };
   locale: Locale;
   t: Dictionary;
 }) {
@@ -91,7 +91,7 @@ export async function ExpectedMovePanel({
     <Panel className={styles.panel}>
       <PanelHeader
         title={d.emTitle}
-        meta={`${formatEtDateLong(next.date, locale)} · ${when.approx ?? when.window}`}
+        meta={`${formatEtDateLong(next.date, locale)} · ${when.approx ?? when.window}${next.confirmed ? "" : ` · ${t.earningsSeason.company.estimatedTag}`}`}
       />
       <div className={styles.body}>
         {/* NOKTALI FİGÜR KALKTI (10 Kasım 2026). Ölçülerin üstünde "Bant ve

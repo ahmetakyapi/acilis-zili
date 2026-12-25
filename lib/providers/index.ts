@@ -1392,6 +1392,9 @@ async function loadCompanyProfile(symbol: string, cron: boolean): Promise<Provid
               currency: profile.currency,
               marketCap: profile.marketCap,
               shareOutstanding: profile.shareOutstanding,
+              /* Tohumla gelen satırda tarih boş kalıyordu (SPCX): temettü
+                 geçmişi halka arzdan önceki kayıtları buna göre eliyor. */
+              ipoDate: sql`coalesce(${profile.ipoDate}::date, ${symbolsTable.ipoDate})`,
               weburl: profile.weburl,
               updatedAt: live.fetchedAt,
             },

@@ -16,26 +16,31 @@ export const earningsSeasonTr = {
     metaTitle: "{name} Bilançosu Ne Zaman? {when}",
     metaTitleNone: "{name} Bilançosu Ne Zaman?",
     metaDescription:
-      "{name} ({symbol}) sıradaki bilançosunu {date} {window} açıklayacak. Beklentiler, topluluk tahmini ve geçmiş çeyreklerin okunmuş hâli.",
+      "{name} ({symbol}) için sıradaki bilanço {date} {window} bekleniyor. Beklentiler, topluluk tahmini ve geçmiş çeyreklerin okunmuş hâli.",
     metaDescriptionEstimated:
-      "{name} ({symbol}) sıradaki bilançosunu tahminen {date} tarihinde açıklayacak; açıklama saati henüz belli değil. Beklentiler ve geçmiş çeyrekler.",
+      "{name} ({symbol}) için sıradaki bilanço tahminen {date} günü bekleniyor; açıklama saati henüz belli değil. Beklentiler ve geçmiş çeyrekler.",
     metaDescriptionNone:
       "{name} ({symbol}) için takvimde henüz bilanço tarihi yok. Geçmiş çeyreklerin okunmuş hâli ve beklentiler.",
     /* h1 altı: tek cümlelik cevap. */
     answerAmc: "{date}, kapanıştan sonra; Türkiye saatiyle {clock} civarı.",
     answerBmo: "{date}, ABD borsası açılmadan önce; Türkiye saatiyle {open} öncesi.",
     answerDmh: "{date}, seans içinde; dakika henüz belli değil.",
-    answerUnknown: "Tahmini tarih {date}; açıklama saati henüz duyurulmadı.",
+    answerUnknown: "{date}; açıklama saati henüz belli değil.",
     answerNone: "Takvimde henüz tarih yok; şirket duyurunca burada yazacak.",
     /* Görünür ilk paragraf — h1 altının açılmış hâli. */
     leadAmc:
-      "{name} ({symbol}) sıradaki bilançosunu {date} günü New York borsası kapandıktan sonra açıklayacak. Kapanış zili Türkiye saatiyle {clock}; kapanış sonrası raporlar genellikle zilin hemen ardından geliyor, kesin dakikayı şirket vermiyor.",
+      "{name} ({symbol}) için sıradaki bilanço {date} günü, New York borsası kapandıktan sonra bekleniyor. Kapanış zili Türkiye saatiyle {clock}; kapanış sonrası raporlar genellikle zilin hemen ardından geliyor, kesin dakikayı şirket vermiyor.",
     leadBmo:
-      "{name} ({symbol}) sıradaki bilançosunu {date} günü New York borsası açılmadan önce açıklayacak. Açılış Türkiye saatiyle {open}; açılış öncesi raporlar sabah erken saatlerde herhangi bir anda gelebiliyor, tek bir saat yazmak doğru olmaz.",
+      "{name} ({symbol}) için sıradaki bilanço {date} günü, New York borsası açılmadan önce bekleniyor. Açılış Türkiye saatiyle {open}; açılış öncesi raporlar sabah erken saatlerde herhangi bir anda gelebiliyor, tek bir saat yazmak doğru olmaz.",
     leadDmh:
-      "{name} ({symbol}) sıradaki bilançosunu {date} günü seans içinde açıklayacak. Kesin saat takvimde yok.",
+      "{name} ({symbol}) için sıradaki bilanço {date} günü seans içinde bekleniyor. Kesin saat takvimde yok.",
     leadUnknown:
-      "{name} ({symbol}) için takvimdeki tarih {date}, ancak açıklama saati henüz duyurulmadı; bu yüzden tarihi tahmini sayıyoruz. Şirket duyurduğunda tarih ve pencere burada güncellenir.",
+      "{name} ({symbol}) için takvimdeki tarih {date}, açıklama saati ise belli değil.",
+    /* Tarihin kaynağı, ilk paragrafın son cümlesi. */
+    leadEstimated: "Tarih veri sağlayıcısının tahmini; şirket duyurunca burada güncellenir.",
+    leadConfirmed: "Tarih şirketin kendi duyurusuyla doğrulandı.",
+    /* Takvimdeki gün geçti, sonuç gelmedi: "Son Rapor" sayılmaz. */
+    answerOverdue: "Takvimdeki gün {date} idi; sonuç gelmedi, tarih değişmiş olabilir.",
     leadNone:
       "{name} ({symbol}) için takvimde henüz bir bilanço tarihi yok. Takvim her gün tazeleniyor; tarih belli olduğunda bu sayfa onu yazacak.",
     breadcrumb: "Bilançolar",
@@ -162,7 +167,7 @@ export const earningsSeasonEn: typeof earningsSeasonTr = {
     metaTitle: "{name} Earnings Date: {when}",
     metaTitleNone: "When Does {name} Report Earnings?",
     metaDescription:
-      "{name} ({symbol}) reports its next earnings on {date}, {window}. Estimates, the community call and our reads of past quarters.",
+      "{name} ({symbol}) is expected to report its next earnings on {date}, {window}. Estimates, the community call and our reads of past quarters.",
     metaDescriptionEstimated:
       "{name} ({symbol}) is expected to report its next earnings on {date}; the release time is not known yet. Estimates and past quarters.",
     metaDescriptionNone:
@@ -170,16 +175,19 @@ export const earningsSeasonEn: typeof earningsSeasonTr = {
     answerAmc: "{date}, after the close; around {clock} New York time.",
     answerBmo: "{date}, before the US market opens at {open} New York time.",
     answerDmh: "{date}, during the session; the exact time is not known yet.",
-    answerUnknown: "Estimated for {date}; the release time has not been announced.",
+    answerUnknown: "{date}; the release time is not known yet.",
     answerNone: "No date on the calendar yet; it will show here once the company announces it.",
     leadAmc:
-      "{name} ({symbol}) reports its next earnings on {date} after the New York close. The closing bell rings at {clock} New York time; after-close reports usually land right after it, but companies don't give the exact minute.",
+      "{name} ({symbol}) is expected to report its next earnings on {date} after the New York close. The closing bell rings at {clock} New York time; after-close reports usually land right after it, but companies don't give the exact minute.",
     leadBmo:
-      "{name} ({symbol}) reports its next earnings on {date} before the New York open at {open}. Pre-market reports can land at any point early in the morning, so we don't print a single time.",
+      "{name} ({symbol}) is expected to report its next earnings on {date} before the New York open at {open}. Pre-market reports can land at any point early in the morning, so we don't print a single time.",
     leadDmh:
-      "{name} ({symbol}) reports its next earnings on {date} during the session. The exact time is not on the calendar.",
+      "{name} ({symbol}) is expected to report its next earnings on {date} during the session. The exact time is not on the calendar.",
     leadUnknown:
-      "The calendar lists {date} for {name} ({symbol}), but the release time hasn't been announced, so we treat the date as an estimate. It updates here once the company confirms.",
+      "The calendar lists {date} for {name} ({symbol}), but the release time is not known.",
+    leadEstimated: "The date is our data provider's estimate; it updates here once the company announces it.",
+    leadConfirmed: "The date is confirmed by the company's own announcement.",
+    answerOverdue: "The calendar had {date}; no result has come in, so the date may have moved.",
     leadNone:
       "There is no earnings date for {name} ({symbol}) on the calendar yet. The calendar refreshes daily; this page will show the date once it is set.",
     breadcrumb: "Earnings",

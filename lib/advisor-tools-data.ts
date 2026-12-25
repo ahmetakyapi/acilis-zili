@@ -216,7 +216,7 @@ export function advisorToolbox(ctx: AdvisorToolContext): AdvisorToolbox {
     run: async ({ symbols }) => {
       const list = await Promise.all(symbols.map((s) => getNextReport(s).catch(() => null)));
       const timing = (h: string | null) => (h === "bmo" ? (en ? "before open" : "açılış öncesi") : h === "amc" ? (en ? "after close" : "kapanış sonrası") : null);
-      return symbols.map((symbol, i) => ({ symbol, nextReport: list[i] ? { day: dayText(list[i]!.date, locale), timing: timing(list[i]!.hour) } : null }));
+      return symbols.map((symbol, i) => ({ symbol, nextReport: list[i] ? { day: dayText(list[i]!.date, locale), timing: timing(list[i]!.hour), dateStatus: list[i]!.confirmed ? "confirmed" : "estimate, not announced by the company" } : null }));
     },
   };
 

@@ -1,6 +1,7 @@
 import type { Dictionary, Locale } from "@/lib/i18n";
-import { closeMinutesFor, type MarketHoliday } from "@/lib/market-hours";
-import { clockOf, timePair, zoneTag } from "@/lib/session-clock";
+import { dayMonth } from "@/lib/earnings-company";
+import { closeMinutesFor, etDateTimeToUtc, type MarketHoliday } from "@/lib/market-hours";
+import { clockOf, displayZone, timePair, zoneDateKey, zoneTag } from "@/lib/session-clock";
 
 /**
  * Bilanço penceresinin okunuşu — "~23:00 TR · Kapanış Sonrası".
@@ -23,8 +24,14 @@ export function earningsWindow(
   t: Dictionary,
 ): { window: string; clock: string | null; approx: string | null } {
   if (hour === "amc") {
-    const pair = timePair(date, clockOf(closeMinutesFor(date, [...holidays])), locale);
-    const clock = `~${pair.primary} ${zoneTag(locale).primary}`;
+    const closeEt = clockOf(closeMinutesFor(date, [...holidays]));
+    const pair = timePair(date, closeEt, locale);
+    /* Kış saatinde 16:00 ET, Türkiye'de ERTESİ günün 00:00'ı. Yanındaki gün
+       New York günü olduğu için saat tek başına bir gün erken okunuyordu;
+       gün değişiyorsa saat günüyle yazılır (`companyWhen` ile aynı kural). */
+    const localDate = zoneDateKey(etDateTimeToUtc(date, closeEt), displayZone(locale));
+    const day = localDate === date ? "" : `${dayMonth(localDate, locale)} `;
+    const clock = `${day}~${pair.primary} ${zoneTag(locale).primary}`;
     return {
       window: t.earnings.afterClose,
       clock,

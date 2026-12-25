@@ -17,6 +17,9 @@ import { saglayiciMetni } from "@/lib/text";
 import { noteProviderResponse } from "./usage";
 import { capCurrency, isHomeCode, matchesListingCode, classFactor } from "../listing";
 import { positiveNumber, profileUnits } from "../market-cap";
+import { epsOnTodaysShares } from "../eps-splits";
+import { addEtDays, todayEt } from "../market-hours";
+import { getStockSplits } from "./alpaca-corporate";
 import { usdPer } from "../usd-rate";
 
 /**
@@ -436,17 +439,24 @@ type EarningsSurprise = {
   year: number | null;
 };
 
+/** Dört çeyrek + açıklama gecikmesi. */
+const EPS_SPLIT_LOOKBACK_DAYS = 460;
+
 export async function getEarningsSurprises(
   symbol: string,
 ): Promise<ProviderResult<EarningsSurprise[]>> {
-  const result = await finnhubFetch<RawSurprise[]>(
-    "/stock/earnings",
-    { symbol },
-    { revalidate: 21600, tags: [`surprises:${symbol}`] },
-  );
+  const today = todayEt();
+  const [result, splits] = await Promise.all([
+    finnhubFetch<RawSurprise[]>(
+      "/stock/earnings",
+      { symbol },
+      { revalidate: 21600, tags: [`surprises:${symbol}`] },
+    ),
+    getStockSplits([symbol], addEtDays(today, -EPS_SPLIT_LOOKBACK_DAYS), today, { cached: true }),
+  ]);
   if (!result.ok) return result;
 
-  const list = (result.data ?? [])
+  const list = epsOnTodaysShares((result.data ?? [])
     .filter((row) => row.period)
     .map((row) => ({
       period: row.period,
@@ -454,7 +464,11 @@ export async function getEarningsSurprises(
       epsActual: row.actual === null ? null : row.actual * classFactor(symbol),
       quarter: row.quarter,
       year: row.year,
-    }));
+    })),
+    symbol,
+    splits.ok ? splits.data.map((split) => ({ ...split, ratio: split.newRate / split.oldRate })) : [],
+    today,
+  );
 
   if (list.length === 0) {
     return fail("finnhub", "empty", `${symbol} için bilanço geçmişi yok`);

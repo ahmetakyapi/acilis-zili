@@ -101,7 +101,7 @@ export function PortfolioImport({
   maxPositions: number;
   existing: ExistingPosition[];
   onCancel: () => void;
-  onImported: (ids: string[]) => void;
+  onImported: (ids: string[], salesKept: boolean) => void;
 }) {
   const L = labels.importer;
   const inputRef = useRef<HTMLInputElement>(null);
@@ -261,7 +261,7 @@ export function PortfolioImport({
     }
     setSaving(false);
     if (result.status === "saved" && result.ids) {
-      onImported(result.ids);
+      onImported(result.ids, result.salesKept === true);
       return;
     }
     setSaveError(

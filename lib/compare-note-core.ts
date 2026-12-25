@@ -1,3 +1,4 @@
+import { baseIndex, shiftDays, windowStart } from "@/lib/chart-window";
 import type { Bar } from "@/lib/providers/types";
 import { barDate } from "@/lib/period-returns";
 import { MAX_COMPARE_SYMBOLS, parseCompareSymbols, type CompareRange } from "@/lib/compare";
@@ -69,6 +70,17 @@ export function completedCloses(
   const points = bars.filter((bar) => barDate(bar) <= expected).map((bar) => ({ date: barDate(bar), close: bar.close }));
   if (points.length < 2 || points[points.length - 1]!.date !== expected) return null;
   return points.every((p) => p.close > 0) ? points : null;
+}
+
+/** Ekrandaki pencerenin aynısı (`windowBars`): not ile grafik aynı yüzdeyi yazsın. */
+export function windowPoints(points: ClosePoint[], range: CompareRange): ClosePoint[] {
+  const last = points.length - 1;
+  /* Haftalık noktanın kapanışı cumanın; son nokta kendi gününde yazılır ama
+     dönem ekrandaki gibi o haftanın cumasından geriye sayılır. */
+  const dated = range === "5Y" ? points.map((p, i) => (i < last ? { ...p, date: shiftDays(p.date, 4) } : p)) : points;
+  const end = range === "5Y" ? shiftDays(mondayOf(points[last]!.date), 4) : points[last]!.date;
+  const index = baseIndex(dated.map((p) => p.date), windowStart(range, end)!);
+  return dated.slice(Math.max(0, index));
 }
 
 /** İlk kapanıştan son kapanışa yüzde — grafiğin `periodChangePct`iyle aynı tanım. */

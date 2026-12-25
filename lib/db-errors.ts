@@ -51,6 +51,11 @@ export function isDbReadOnly(error: unknown): boolean {
   return chain(error).some((link) => link instanceof DbReadOnlyError || String((link as Error)?.message ?? "") === "db-read-only");
 }
 
+/** Tablo henüz yok (migration inmedi) — SQLSTATE 42P01. */
+export function isMissingTable(error: unknown): boolean {
+  return chain(error).some((link) => (link as { code?: unknown })?.code === "42P01");
+}
+
 /** Kesici açıkken sorgu hiç gönderilmeden fırlatılan hata (lib/db.ts). */
 export class DbUnavailableError extends Error {
   readonly kind: Exclude<DbFailureKind, "error">;

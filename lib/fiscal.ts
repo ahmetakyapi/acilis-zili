@@ -105,6 +105,9 @@ export function matchReports<S extends SurpriseLike, R extends ReportRowLike>(
     let bestGap = Infinity;
     for (const row of pool) {
       if (!inWindow(s.period, row.reportDate)) continue;
+      /* Çeyreği bilinen ve UYUŞMAYAN satır yakın diye bağlanmaz: PAYX'in
+         1Ç kârı, 2Ç'nin (henüz açıklanmamış) 17 Aralık gününe yazılıyordu. */
+      if (s.year !== null && s.quarter !== null && row.year !== null && row.quarter !== null && !sameFiscal(s, row) && row.epsActual === null) continue;
       const gap = Math.abs(daysBetweenEt(s.period, row.reportDate));
       if (gap < bestGap) {
         best = row;

@@ -179,7 +179,7 @@ const SYSTEM = {
   - scorecard: sektör içi yüzdelikler; yüksek olan sektördeki daha çok şirketten iyi.
   - analysts: analistlerin görüş dağılımı. target: analistlerin ortalama hedefi ve son kapanışa uzaklığı (meanVersusLastClose). İkisi de analistlerin görüşüdür, senin değil.
   - earnings: açıklanan son çeyrekler, yeniden eskiye: gerçekleşen, beklenti, sürpriz. En yenisinde firstReaction varsa açıklamadan sonraki ilk seansın değişimidir.
-  - nextEarnings: sıradaki bilançonun günü, zamanlaması ve beklentiler.
+  - nextEarnings: sıradaki bilançonun günü, zamanlaması ve beklentiler. dateStatus "estimate" ise günü "tahmini" diye yaz, "açıklayacak" deme.
   - dividends: temettü. news: son haber başlıkları. notes: hissenin sitede hazır duran kısa notları.
 </girdi>
 
@@ -217,7 +217,7 @@ Zayıf: "Şirketin son bilançosuna bakıldığında çeşitli göstergeler öne
   - scorecard: percentiles within the sector; higher means better than more sector peers.
   - analysts: the split of analyst ratings. target: the analysts' average target and its distance from the last close (meanVersusLastClose). Both are the analysts' view, not yours.
   - earnings: the latest reported quarters, newest first: actual, estimate, surprise. When the newest has firstReaction, it is the change in the first session after the release.
-  - nextEarnings: the day, timing and estimates of the next report.
+  - nextEarnings: the day, timing and estimates of the next report. When dateStatus is "estimate", call the day an estimate.
   - dividends: dividends. news: recent headlines. notes: the short notes the site already holds on this stock.
 </input>
 
@@ -535,6 +535,7 @@ async function buildContext(symbol: string, locale: Locale): Promise<Context> {
     next && next.epsActual === null
       ? {
           reportDate: day(next.reportDate),
+          dateStatus: next.confirmed ? "confirmed by the company" : "estimate, not announced by the company",
           timing: timing(next.hour),
           fiscalPeriod: next.quarter && next.year ? `Q${next.quarter} ${next.year}` : null,
           consensusEps: money(next.epsEstimate),
@@ -872,7 +873,7 @@ export async function askStock(
          kendini düzeltme; sahipte danışman yolu — anahtarda "owner" ve
          kullanıcı (sahibin yanıtı kişisel: pozisyon girdide). */
       /* v6 (22 Aralık): model sürümü değişti (lib/claude-models.ts). */
-      ["stock-question-v6", owner ? `owner:${userId}` : "member", symbol, locale, context.session, contextHash, questionKey(question, locale), historyKey(turns, locale)],
+      ["stock-question-v7", owner ? `owner:${userId}` : "member", symbol, locale, context.session, contextHash, questionKey(question, locale), historyKey(turns, locale)],
       /* Kullanıcı etiketi (2 Aralık 2026, lib/user-tag.ts): sahibin yanıtı kişisel (anahtarda kimlik), hesap silinince düşer. Üyenin paylaşılan yanıtında etiket ilk soranın; o hesap silinirse yalnız bir kez yeniden yazılır. */
       { revalidate: ANSWER_TTL_S, tags: ["stock-question", userCacheTag(userId)] },
     )();

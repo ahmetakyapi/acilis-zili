@@ -1,4 +1,3 @@
-import { getKeyMetrics } from "@/lib/stock-metrics";
 import "server-only";
 
 import { cache } from "react";
@@ -10,12 +9,16 @@ import {
   dividendYield,
   inferFrequency,
   lastBuyDay,
+  ownPayments,
   regularHistory,
+  splitAdjusted,
   type DividendYield,
 } from "@/lib/dividends";
 import { addEtDays, todayEt } from "@/lib/market-hours";
+import { getKeyMetrics } from "@/lib/stock-metrics";
 import { getDisplayQuote, getQuotes } from "@/lib/providers";
-import { getCashDividends, type CashDividend } from "@/lib/providers/alpaca-corporate";
+import { getCashDividends, getStockSplits, type CashDividend } from "@/lib/providers/alpaca-corporate";
+import type { ProviderResult } from "@/lib/providers/types";
 import { canonicalSymbol } from "@/lib/symbols";
 
 /**
@@ -64,6 +67,33 @@ type DividendCalendarResult =
   | { ok: true; days: DividendCalendarDay[]; fetchedAt: Date; count: number; priced: boolean }
   | { ok: false };
 
+/**
+ * GEÇMİŞ ÖDEMELERİN TEK KAPISI: bugünkü pay başına tutar (`splitAdjusted`),
+ * yalnız bu menkulün ödemeleri (`ownPayments`). Panel, verim, karşılaştırma,
+ * takvimin sıklığı ve portföy analizi buradan okur. Bölünmeler okunamazsa
+ * sonuç hatadır: düzeltilmemiş geçmiş yanlış bir temettü hikâyesi anlatıyor.
+ */
+export async function getDividendHistory(
+  symbols: readonly string[],
+  start: string,
+  end: string,
+): Promise<ProviderResult<CashDividend[]>> {
+  if (symbols.length === 0) return getCashDividends(symbols, start, end);
+  const today = todayEt();
+  const [paid, splits, meta] = await Promise.all([
+    getCashDividends(symbols, start, end),
+    /* Pencere ileriye bakar: ilan edilmiş bölünme önbellekte önceden durur,
+       günü gelince altı saat beklemeden uygulanır. */
+    getStockSplits(symbols, start, addEtDays(today, PAYABLE_SLACK_DAYS), { cached: true }),
+    getSymbolNames([...symbols]),
+  ]);
+  if (!paid.ok) return paid;
+  if (!splits.ok) return splits;
+  const ratios = splits.data.map((split) => ({ ...split, ratio: split.newRate / split.oldRate }));
+  const ipoDates = Object.fromEntries(symbols.map((symbol) => [canonicalSymbol(symbol), meta[symbol]?.ipoDate]));
+  return { ...paid, data: splitAdjusted(ownPayments(paid.data, ipoDates), ratios, today) };
+}
+
 function groupBySymbol(items: readonly CashDividend[]) {
   const map = new Map<string, CashDividend[]>();
   for (const item of items) {
@@ -91,7 +121,7 @@ export async function getDividendCalendar(): Promise<DividendCalendarResult> {
 
   const status = await getStatus();
   const [historyResult, quotes, meta, holidays] = await Promise.all([
-    getCashDividends(symbols, addEtDays(today, -FREQUENCY_HISTORY_DAYS), today),
+    getDividendHistory(symbols, addEtDays(today, -FREQUENCY_HISTORY_DAYS), today),
     getQuotes(symbols, status),
     getSymbolNames(symbols),
     getHolidays(),
@@ -168,7 +198,7 @@ export const getSymbolDividends = cache(async function getSymbolDividends(symbol
   const status = await getStatus();
   const { start: windowStart, end } = historyWindow(today);
   const [result, quote, metrics, holidays] = await Promise.all([
-    getCashDividends([symbol], windowStart, end),
+    getDividendHistory([symbol], windowStart, end),
     getDisplayQuote(symbol, status),
     getKeyMetrics(symbol),
     getHolidays(),
@@ -219,7 +249,7 @@ export async function getDividendYields(
 ): Promise<Record<string, DividendYield | null>> {
   const today = todayEt();
   const { start, end } = historyWindow(today);
-  const result = await getCashDividends(entries.map((entry) => entry.symbol), start, end);
+  const result = await getDividendHistory(entries.map((entry) => entry.symbol), start, end);
   if (!result.ok) return Object.fromEntries(entries.map(({ symbol }) => [symbol, null]));
   const history = groupBySymbol(result.data.filter((item) => item.exDate >= start));
   return Object.fromEntries(

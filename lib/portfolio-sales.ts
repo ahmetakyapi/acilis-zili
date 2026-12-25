@@ -57,6 +57,35 @@ export function planFifoSale(lots: readonly SaleLot[], quantity: number, soldAt:
   return { ok: true, steps };
 }
 
+/**
+ * İki parti kaydı aynı mı: sembol, alış günü, adet ve maliyet sütunun
+ * ölçeğinde (adet 8, fiyat 6 ondalık). Düzeltme formu bununla hem "başka
+ * yerde değişti mi" hem "yalnız not mu değişti" sorusunu soruyor.
+ */
+export function sameLot(a: LotFigures, b: LotFigures): boolean {
+  return (
+    a.symbol === b.symbol &&
+    a.boughtAt === b.boughtAt &&
+    a.quantity.toFixed(8) === b.quantity.toFixed(8) &&
+    a.costUsd.toFixed(6) === b.costUsd.toFixed(6)
+  );
+}
+
+type LotFigures = { symbol: string; quantity: number; costUsd: number; boughtAt: string };
+
+/**
+ * Sonradan girilen alış, kayıtlı bir satışın önüne mi düşüyor. Satış
+ * kaydedildiği anda elde olan partilerle eşleşir; daha eski bir alış sonradan
+ * girilince ilk giren ilk çıkar sırası o satış için artık farklıdır (vergi
+ * hesaplayıcısı yeniden eşler, kayıt eşlemez).
+ */
+export function skippedBySales(
+  lot: { symbol: string; boughtAt: string },
+  parts: readonly { symbol: string; boughtAt: string; soldAt: string }[],
+): boolean {
+  return parts.some((part) => part.symbol === lot.symbol && part.soldAt >= lot.boughtAt && part.boughtAt > lot.boughtAt);
+}
+
 /** Partinin kimliği alış günü ve maliyet — geri alma bu ikisiyle eşleştiriyor. */
 type LotKey = { costUsd: number; boughtAt: string };
 

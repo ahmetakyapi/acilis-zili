@@ -222,14 +222,14 @@ test("şirket bilanço sayfası (ölçülen 90): kısa kalıp, ~ ve Tahmini koru
     });
     return rendered([copy.metaTitle, copy.metaTitleShort], locale);
   };
-  assert.equal(title("NVIDIA", "amc", "tr"), "NVIDIA Bilançosu Ne Zaman? 20 Kasım, ~00:00 TR · Açılış Zili");
+  assert.equal(title("NVIDIA", "amc", "tr"), "NVIDIA Bilançosu Ne Zaman? 20 Kasım (Tahmini) · Açılış Zili");
   assert.equal(title("Nike", null, "tr"), "Nike Bilançosu Ne Zaman? 19 Kasım (Tahmini) · Açılış Zili");
   for (const name of ["NVIDIA", "Nike", "Advanced Micro Devices", "Home Depot", "Berkshire Hathaway"]) {
     for (const hour of ["amc", "bmo", "dmh", null]) {
       for (const locale of ["tr", "en"] as const) {
         const full = title(name, hour, locale);
         assert.ok(full.length <= TITLE_LIMIT, `${full} (${full.length})`);
-        if (hour === "amc") assert.match(full, /~\d\d:\d\d/);
+        assert.match(full, /\((Tahmini|Estimated)\)/);
       }
     }
   }

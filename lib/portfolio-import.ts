@@ -44,6 +44,8 @@ export type ImportTradeInput = {
   priceUsd: number;
   /** Alış ve satış ucu aynı adette yazılmış parça (`ImportedTrade.paired`): bölünmeye göre çevrilmez. */
   paired?: true;
+  /** Adedi bölünmeye göre çevrildi: küsuratı kurumunkinden sapabilir. */
+  adjusted?: true;
 };
 
 type ImportLot = {
@@ -70,6 +72,12 @@ type SymbolPlan = {
 
 /** Kesirli adette kayan nokta kırıntısı: bunun altı sıfırdır. */
 const QTY_EPSILON = 1e-9;
+/**
+ * Birleşmede (1:3) çevrilen adet sonsuz ondalık taşır, kurum ise dört
+ * ondalığa yuvarlar: 100 → 33,3333… alış, 33,3334 satış. Çevrilen sembolde
+ * bu kadarlık fark ne "eksik geçmiş" ne de elde kalan parti sayılır.
+ */
+const ADJUSTED_EPSILON = 1e-4;
 /** Adet sekiz ondalık taşıyor (şema `numeric(20, 8)`). */
 const QTY_DECIMALS = 8;
 /** Aynı lot mu: fiyatta bir sentin yarısı kadar pay. */
@@ -100,7 +108,7 @@ export function tradesInTodaysUnits<T extends ImportTradeInput, S extends StockS
     /* En eski işlem en çok bölünmeyi görür; not onların hepsini saysın. */
     if (due.length > (applied.get(trade.symbol)?.length ?? 0)) applied.set(trade.symbol, due);
     const ratio = splitRatio(due);
-    return { ...trade, quantity: roundQty(trade.quantity * ratio), priceUsd: trade.priceUsd / ratio };
+    return { ...trade, quantity: trade.quantity * ratio, priceUsd: trade.priceUsd / ratio, adjusted: true as const };
   });
   return { trades: converted, applied };
 }
@@ -121,25 +129,27 @@ export function splitCheckSymbols(trades: readonly ImportTradeInput[], today: st
 export function netPositions(trades: readonly ImportTradeInput[]): SymbolPlan[] {
   const ordered = [...trades].sort((a, b) => a.date.localeCompare(b.date));
   const bySymbol = new Map<string, { lots: ImportLot[]; bought: number; sold: number; missing: number }>();
+  const adjusted = new Set(trades.filter((trade) => trade.adjusted).map((trade) => trade.symbol));
+  const slack = (symbol: string) => (adjusted.has(symbol) ? ADJUSTED_EPSILON : QTY_EPSILON);
   for (const trade of ordered) {
     if (!(trade.quantity > 0) || !(trade.priceUsd > 0)) continue;
     const entry = bySymbol.get(trade.symbol) ?? { lots: [], bought: 0, sold: 0, missing: 0 };
     bySymbol.set(trade.symbol, entry);
     if (trade.side === "buy") {
       entry.bought = roundQty(entry.bought + trade.quantity);
-      entry.lots.push({ symbol: trade.symbol, date: trade.date, quantity: trade.quantity, costUsd: trade.priceUsd });
+      entry.lots.push({ symbol: trade.symbol, date: trade.date, quantity: roundQty(trade.quantity), costUsd: trade.priceUsd });
       continue;
     }
     entry.sold = roundQty(entry.sold + trade.quantity);
     let remaining = trade.quantity;
-    while (remaining > QTY_EPSILON && entry.lots.length > 0) {
+    while (remaining > slack(trade.symbol) && entry.lots.length > 0) {
       const lot = entry.lots[0];
       const take = Math.min(lot.quantity, remaining);
       lot.quantity = roundQty(lot.quantity - take);
       remaining = roundQty(remaining - take);
-      if (lot.quantity <= QTY_EPSILON) entry.lots.shift();
+      if (lot.quantity <= slack(trade.symbol)) entry.lots.shift();
     }
-    if (remaining > QTY_EPSILON) entry.missing = roundQty(entry.missing + remaining);
+    if (remaining > slack(trade.symbol)) entry.missing = roundQty(entry.missing + remaining);
   }
 
   const plans: SymbolPlan[] = [];
@@ -149,7 +159,7 @@ export function netPositions(trades: readonly ImportTradeInput[]): SymbolPlan[] 
       continue;
     }
     const quantity = roundQty(entry.lots.reduce((sum, lot) => sum + lot.quantity, 0));
-    if (quantity <= QTY_EPSILON) {
+    if (quantity <= slack(symbol)) {
       plans.push({ symbol, status: "closed", lots: [], quantity: 0, avgCostUsd: null, bought: entry.bought, sold: entry.sold, missingQuantity: 0 });
       continue;
     }

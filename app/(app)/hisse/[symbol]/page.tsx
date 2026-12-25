@@ -1,7 +1,10 @@
+import { getNextReportFor } from "@/lib/earnings-next";
 import { Suspense } from "react";
 import { DividendPanel } from "@/components/stock/DividendPanel";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
+import type { Locale } from "@/lib/i18n";
+import { canonicalSymbol } from "@/lib/symbols";
 import { getCompanyProfile, getDisplayQuote } from "@/lib/providers";
 import { isMissingSymbol } from "@/lib/missing-symbol";
 import { SymbolAnalyses } from "@/components/earnings/SymbolAnalyses";
@@ -15,7 +18,7 @@ import { StockTechnicalCard } from "@/components/technical/StockTechnicalCard";
 import { SymbolStories, SymbolStoriesSkeleton } from "@/components/stock/SymbolStories";
 import { EmptyState, Panel, PanelHeader, PanelLink, Skeleton } from "@/components/ui/primitives";
 import { ChapterHeading } from "@/components/ui/ChapterHeading";
-import { getStatus, getAnalyses, getNextReport, getStoriesForSymbol, getSymbolNames, isKnownSymbol } from "@/lib/data";
+import { getStatus, getAnalyses, getStoriesForSymbol, getSymbolNames, isKnownSymbol } from "@/lib/data";
 import { getStockInvestors } from "@/lib/investor-data";
 import { rateLimit, requestKey } from "@/lib/rate-limit";
 import { getI18n } from "@/lib/i18n";
@@ -105,6 +108,15 @@ async function allowStockRender(symbol: string): Promise<boolean> {
 }
 
 /**
+ * Aynı hissenin öteki yazımı kanonik adrese gider: `/hisse/BRK-B` ayrı bir
+ * sayfa açıyor ve `/hisse/BRK.B` ile çelişen sayılar gösteriyordu.
+ */
+function redirectAlias(symbol: string, locale: Locale) {
+  const canonical = canonicalSymbol(symbol);
+  if (canonical !== symbol) permanentRedirect(withLocale(`/hisse/${canonical}`, locale));
+}
+
+/**
  * Paylaşım künyesi.
  *
  * Sayfa kendi başlığını vermediğinde Next kökteki varsayılanı miras alıyor
@@ -120,6 +132,7 @@ export async function generateMetadata(
   const symbol = raw.toUpperCase();
   const { locale, t } = await getI18n();
   if (!isValidSymbol(symbol)) return missingMetadata(locale);
+  redirectAlias(symbol, locale);
   const meta = await getSymbolNames([symbol]);
   const info = meta[symbol];
   /* FONLAR SEMBOL TABLOSUNDA YOK (22 Ekim). Finnhub'ın profil ucu fonlara
@@ -203,6 +216,7 @@ export default async function StockPage(
      ama `symbols` tablosunda olmadıkları için kapıya takılabiliyorlar ve
      "Biraz Yavaşla" ekranı o adresin içeriği diye dizine girebilirdi. */
   if (!isValidSymbol(symbol)) notFound();
+  redirectAlias(symbol, locale);
 
   /* Sağlayıcı kotasının en pahalı yüzeyi burası: tanınmayan bir sembolün tam
      sayfası altı ayrı Finnhub ucuna gidiyor (profil, metrik, tavsiye, bilanço
@@ -342,10 +356,11 @@ export default async function StockPage(
        hap satırı var ve yedek aynı yeri ayırmalı. İstek içinde önbellekli. */
     getStatus(),
     /* BEKLENEN HAREKET PANELİ AÇILACAK MI — mercek satırlarıyla aynı
-       gerekçe: yerel takvim okuması, sağlayıcıya gitmiyor. Rapor ufkun
+       gerekçe: yerel takvim okuması. Yerelde satır yoksa sağlayıcıya
+       gidiyor (`lib/earnings-next.ts`), o yüzden kapıdan SONRA. Rapor ufkun
        dışındaysa panel ve iskeleti hiç basılmıyor; içindeyse iskelet
        gerçek panelin yerini ayırıyor. */
-    getNextReport(symbol),
+    allowed.then((ok) => (ok ? getNextReportFor(symbol) : null)),
     /* Kırıntı künyesinin adı — künye ve başlık aynı istek-içi anahtarı
        okuyor, ek tur yok. */
     getSymbolNames([symbol]),

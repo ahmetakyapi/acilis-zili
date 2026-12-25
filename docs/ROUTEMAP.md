@@ -54,19 +54,27 @@ Sıra öncelikli değil, hepsinin bilinçli olarak beklediği yerler.
       önerisiyle: `docs/denetim-2026-12-24.md`. Biten: yabancı ihraççı
       birimleri, F/K, HBK, 52 hafta bandı, temettü verimi, yazı içi
       bağlantı denetimi. Sıra (etkiye göre):
-      1. **Bilanço tarihi ve saati** (Veri 2; Saatler 1–3, 7; Hisse 6, 8;
-         Keşif 1): yanlış gün/pencere, "Tahmini" imi yok, elle düzeltme
-         `getNextEarnings`e girmiyor, kış saatinde bir gün erken. Tarih
-         aralığı takvimi TSM, HSBC, BRK.B'yi hiç vermiyor: `lib/listing.ts` →
-         `ASKED_BY_NAME` günlük cron'da adıyla sorulacak (henüz bağlı değil).
-      2. **Grafik ve dönem getirisi** (Hisse 2; Analiz 3, 6, 7, 12): pencere
-         payı kırpılmıyor, taban ilk barın açılışı (`lib/providers/alpaca.ts`
-         → `RANGE_SPECS`, `components/stock/PriceChart.tsx`).
-      3. **Portföy** (Portföy 1–14). Hesap katmanının yarım çalışması
-         `claude/nifty-cerf-y984bn` dalında, `main`de DEĞİL: "Portföy hesabı
-         (yarım)" commit'i; testleri geçiyor, ekran ve inceleme yapılmadı.
-      4. **Temettü tutarları**: bölünmeye göre düzeltme ve aynı kodu eskiden
-         kullanan menkulün ödemeleri (Veri 5, 7; Hisse 3, 4).
+      1. ~~Bilanço tarihi ve saati~~ BİTTİ (25 Aralık 2026): elle düzeltme
+         her ekranda, doğrulanmamış tarih "Tahmini", dayanaksız pencere
+         yazılmıyor (`lib/earnings-dates.ts`), sonuçlar canlı. Kalan: Keşif 1;
+         geçmiş pencereyi SEC 8-K kabul saatinden öğrenmek (bugün yalnız
+         analizi olan şirkette biliniyor); haftalık listede sürprizi
+         `reconcileEps`ten geçirmek (Saatler 8).
+      2. ~~Grafik ve dönem getirisi~~ BİTTİ (25 Aralık 2026): dönem takvimle
+         ve dönem başındaki son kapanıştan, bütün ekranlarda tek kural
+         (`lib/chart-window.ts`); devam sayfası izleniyor.
+      3. ~~Portföy~~ BİTTİ (25 Aralık 2026): günün kâr/zararı bu seansın
+         alış ve satışıyla, ekstrede hisse bölünmesi, tek FIFO, yarış
+         korumalı düzeltme, "Bugün" yerine seansın günü. Kalan (küçük):
+         geçmişe dönük alışta satışları kendiliğinden yeniden eşlemek
+         (bugün yalnız uyarı; toplu güncellemede uyarı da yok), bölünmeden
+         önceki tarihli satış, silinen partinin geri almada sırası, hisse
+         sayfasında "Portföyünde" bağlantısı, seans olmayan gün ve üst sınır
+         uyarıları, takvim okunamayınca Portföyüne Sor'un bunu bilmemesi.
+      4. ~~Temettü tutarları~~ BİTTİ (25 Aralık 2026): geçmişin tek kapısı
+         `getDividendHistory` (bölünmeye göre bugünkü pay başına, yalnız bu
+         menkulün ödemeleri). `/hisse/BRK-B` BRK.B'ye yönleniyor; `symbols`
+         tablosundaki ikinci satırı silmek sahibine sorulacak.
       5. **Makro ve takvim** (Saatler 4, 5, 9–11; Keşif 9): Fed faizi bayat,
          TÜFE/PCE/tutanaklar takvimde yok.
       6. **Kapanış sonrası yüzde** ve "Ne Oldu / Neden / Neye Bakmalı"
@@ -75,8 +83,9 @@ Sıra öncelikli değil, hepsinin bilinçli olarak beklediği yerler.
          14): zarar edenin marjı artı görünüyor, banka satış büyümesi.
       8. **Bilanço hikâyeleri ve bülten** (İçerik 1–4), endeks üyeleri
          (Keşif 4), alarm (Keşif 3, 7), arama (Keşif 5, 6, 8).
-      9. İleri F/K gelecek dört çeyreğin beklentisinden (Veri 8), SNDK'nin
-         bölünme öncesi EPS'si (Veri 6), `/hisse/BRK-B` yönlendirmesi (14).
+      9. İleri F/K gelecek dört çeyreğin beklentisinden (Veri 8). SNDK'nin
+         çevrilmemiş çeyreği artık boş (`lib/eps-splits.ts`); doğru değeri
+         SEC dosyasından okumak kaldı.
       10. Tasarım 1–14, teknik analizde tavsiye uyarısı (Analiz 5, 11).
       Hız ve SEO taraması bitmedi, yeniden koşulacak. Güvenlik turunun kalan
       orta/düşük maddeleri depo açık olduğu için burada değil: yeni oturum

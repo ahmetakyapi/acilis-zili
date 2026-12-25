@@ -1619,6 +1619,17 @@
   font-weight: 500;
 }
 
+.sortLens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.sortButton[aria-pressed="true"] {
+  border-color: var(--primary);
+  color: var(--primary-ink);
+}
+
 .sortActions {
   display: flex;
   flex-wrap: wrap;

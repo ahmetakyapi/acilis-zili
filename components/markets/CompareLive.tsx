@@ -1,5 +1,6 @@
 "use client";
 
+import { closeDay } from "@/lib/chart-window";
 import { LoadingSurface } from "@/components/ui/LoadingState";
 
 import {
@@ -47,7 +48,6 @@ import {
   cpiAt,
   cpiSpan,
   decomposeReturn,
-  etDateOf,
   formatIsoDate,
   formatIsoMonth,
   formatRate,
@@ -361,13 +361,13 @@ export function CompareProvider({
     let son: string | null = null;
     for (const item of usdSeries) {
       if (item.times.length === 0) continue;
-      const a = etDateOf(item.times[0]);
-      const b = etDateOf(item.times[item.times.length - 1]);
+      const a = closeDay(item.times[0], range);
+      const b = closeDay(item.times[item.times.length - 1], range);
       if (ilk === null || a < ilk) ilk = a;
       if (son === null || b > son) son = b;
     }
     return ilk && son ? { start: ilk, end: son } : null;
-  }, [usdSeries]);
+  }, [usdSeries, range]);
   const fxKey = fxSpan ? `${fxSpan.start}:${fxSpan.end}` : null;
   const fxEntry = fxKey ? fxStore[fxKey] : undefined;
 
@@ -423,7 +423,7 @@ export function CompareProvider({
     if (currency === "usd" || !fx) return usdSeries;
     return usdSeries
       .map((item) => {
-        const dates = item.times.map(etDateOf);
+        const dates = item.times.map((time) => closeDay(time, range));
         const converted = convertCloses(item.closes, dates, currency, fx.anchors, fx.path.cpi);
         const closes: number[] = [];
         const times: number[] = [];
@@ -436,7 +436,7 @@ export function CompareProvider({
         return { symbol: item.symbol, closes, times };
       })
       .filter(comparableSeries);
-  }, [currency, fx, usdSeries]);
+  }, [currency, fx, usdSeries, range]);
 
   const setRange = useCallback(
     (next: CompareRange) => {
@@ -822,7 +822,7 @@ export function CompareStrip({
                     aynı kartta. Reel görünümde çarpanlar TL ve TÜFE. */}
                 {phase === "ready" && currency !== "usd" && fx && (
                   <DecompositionLine
-                    parts={decompositionOf(usdSeries, row.symbol, fx)}
+                    parts={decompositionOf(usdSeries, row.symbol, fx, range)}
                     currency={currency}
                     labels={labels}
                     locale={locale}
@@ -1078,11 +1078,12 @@ function decompositionOf(
   usdSeries: readonly CompareSeries[],
   symbol: string,
   fx: CompareFx,
+  range: CompareRange,
 ): ReturnDecomposition | null {
   const item = usdSeries.find((entry) => entry.symbol === symbol);
   if (!item || item.closes.length < 2) return null;
-  const ilkGun = etDateOf(item.times[0]);
-  const sonGun = etDateOf(item.times[item.times.length - 1]);
+  const ilkGun = closeDay(item.times[0], range);
+  const sonGun = closeDay(item.times[item.times.length - 1], range);
   const rateStart = rateAt(fx.anchors, ilkGun);
   const rateEnd = rateAt(fx.anchors, sonGun);
   if (rateStart === null || rateEnd === null) return null;

@@ -13,7 +13,7 @@ import {
   type PortfolioTotals,
   type PositionView,
 } from "@/lib/portfolio";
-import { displayBasis, quoteBasis, type DisplayBasis } from "@/lib/market-hours";
+import { displayBasis, quoteBasis, todayEt, type DisplayBasis } from "@/lib/market-hours";
 import { getQuotes } from "@/lib/providers";
 import { getUsdTryAt } from "@/lib/providers/fx-history";
 import { getUsdTry } from "@/lib/providers/tcmb";
@@ -118,6 +118,8 @@ export const loadPortfolio = cache(async (userId: string) => {
     days,
     day,
     dayBasis,
+    sessionDate: status.sessionDate,
+    dayIsToday: status.sessionDate === todayEt(),
   };
 });
 
@@ -139,6 +141,9 @@ export type PortfolioSnapshot = {
   days: Map<string, DayMove>;
   day: DayTotals;
   dayBasis: DisplayBasis | null;
+  /** Günün değişiminin anlattığı seans; hafta sonu bugünden farklı. */
+  sessionDate: string;
+  dayIsToday: boolean;
 };
 
 export async function loadPortfolioSnapshot(userId: string): Promise<PortfolioSnapshot | null> {
@@ -153,5 +158,7 @@ export async function loadPortfolioSnapshot(userId: string): Promise<PortfolioSn
     days: symbolDays(data.views, data.days),
     day: data.day,
     dayBasis: data.dayBasis,
+    sessionDate: data.sessionDate,
+    dayIsToday: data.dayIsToday,
   };
 }

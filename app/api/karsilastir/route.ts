@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getStatus, getSymbolNames } from "@/lib/data";
+import { windowBars } from "@/lib/chart-window";
 import { getChartBarsMulti } from "@/lib/providers";
 import {
   isCompareRange,
@@ -130,7 +131,7 @@ export async function GET(request: Request) {
      nokta ister. */
   const series: CompareSeries[] = symbols
     .map((symbol) => {
-      const bars = barsBySymbol[symbol] ?? [];
+      const { bars } = windowBars(barsBySymbol[symbol] ?? [], range);
       return {
         symbol,
         closes: bars.map((bar) => bar.close),

@@ -98,7 +98,7 @@ export function PositionComposer({
   /** Yalnızca düzeltmede ve satış kaydı açıksa: telefonda Sat'ın tek yolu. */
   onSell?: () => void;
   sellLabel?: string;
-  onSaved: (id: string, symbol: string) => void;
+  onSaved: (id: string, symbol: string, salesKept: boolean) => void;
 }) {
   const C = labels.composer;
   const formId = useId();
@@ -167,7 +167,7 @@ export function PositionComposer({
   useEffect(() => {
     if (state.status === "saved" && state.id && savedRef.current !== state) {
       savedRef.current = state;
-      onSaved(state.id, picked?.symbol ?? "");
+      onSaved(state.id, picked?.symbol ?? "", state.salesKept === true);
     }
   }, [state, onSaved, picked]);
 
@@ -231,7 +231,17 @@ export function PositionComposer({
         }
       }}
     >
-      {editing && <input type="hidden" name="id" value={editing.id} />}
+      {editing && (
+        <>
+          <input type="hidden" name="id" value={editing.id} />
+          {/* Formun açıldığında gördüğü parti: kayıt o arada değiştiyse
+              sunucu yazmaz (`updatePositionAction`). */}
+          <input type="hidden" name="seenSymbol" value={editing.symbol} />
+          <input type="hidden" name="seenQuantity" value={String(editing.quantity)} />
+          <input type="hidden" name="seenCostUsd" value={String(editing.costUsd)} />
+          <input type="hidden" name="seenBoughtAt" value={editing.boughtAt} />
+        </>
+      )}
       <input type="hidden" name="symbol" value={picked?.symbol ?? ""} />
       <input type="hidden" name="quantity" value={qty !== null && qty > 0 ? String(qty) : ""} />
       <input type="hidden" name="costUsd" value={perShare !== null ? perShare.toFixed(COST_DECIMALS) : ""} />

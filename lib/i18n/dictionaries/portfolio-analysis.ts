@@ -73,7 +73,7 @@ export const portfolioAnalysisTr = {
     yield: "Portföy Verimi",
     payers: "{n} pozisyon son 12 ayda temettü ödedi.",
     none: "Pozisyonlarından hiçbiri son 12 ayda olağan temettü ödemedi.",
-    hint: "Geçmiş ödemeye göre: son 12 ayın olağan temettüleri × bugünkü adet; şirketler tutarı değiştirebilir. Stopaj öncesi (W-8BEN ile %{withholding}). TL karşılığı bugünkü kurla.",
+    hint: "Geçmiş ödemeye göre: son 12 ayın olağan temettüleri × bugünkü adet; şirketler tutarı değiştirebilir. Stopaj öncesi (W-8BEN ile %{withholding}). TL karşılığı son kapanış gününün kuruyla.",
     unavailable: "Temettü kaydı alınamadı.",
   },
   earnings: {
@@ -82,6 +82,7 @@ export const portfolioAnalysisTr = {
     week: "{date} Haftası",
     weight: "Portföyün {share}",
     none: "Önümüzdeki 30 günde pozisyonlarından bilanço açıklayan yok.",
+    unreadable: "Bilanço takvimi şu an okunamadı; önümüzdeki bilançolar bilinmiyor.",
   },
   gaps: {
     title: "Portföyde Az Temsil Edilen Sektörler",
@@ -182,7 +183,7 @@ export const portfolioAnalysisEn: typeof portfolioAnalysisTr = {
     yield: "Portfolio Yield",
     payers: "Paid by {n} of your positions in the last 12 months.",
     none: "None of your positions paid a regular dividend in the last 12 months.",
-    hint: "Based on past payments: the last 12 months' regular dividends × today's share count; companies can change the amount. Before withholding ({withholding}% with W-8BEN). Lira at today's rate.",
+    hint: "Based on past payments: the last 12 months' regular dividends × today's share count; companies can change the amount. Before withholding ({withholding}% with W-8BEN). Lira at the last closing day's rate.",
     unavailable: "Dividend records unavailable.",
   },
   earnings: {
@@ -191,6 +192,7 @@ export const portfolioAnalysisEn: typeof portfolioAnalysisTr = {
     week: "Week of {date}",
     weight: "{share} of Portfolio",
     none: "None of your positions report earnings in the next 30 days.",
+    unreadable: "The earnings calendar couldn't be read right now, so upcoming reports are unknown.",
   },
   gaps: {
     title: "Under-Represented Sectors",

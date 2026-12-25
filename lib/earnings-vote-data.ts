@@ -2,7 +2,7 @@ import "server-only";
 
 import { and, eq, gte, inArray, lte, sql } from "drizzle-orm";
 import { db, runBatch, type Database } from "@/lib/db";
-import { guncelBilanco } from "@/lib/data";
+import { guncelBilanco, symbolCalendar } from "@/lib/data";
 import { addEtDays } from "@/lib/market-hours";
 import { earningsCalendar, earningsVotes, type EarningsRow } from "@/lib/schema";
 import { SAME_REPORT_DAYS } from "@/lib/earnings-overrides";
@@ -106,10 +106,9 @@ export async function findVoteRow(
   period: string,
   today: string,
 ): Promise<EarningsRow | null> {
-  const rows = await db
-    .select()
-    .from(earningsCalendar)
-    .where(and(eq(earningsCalendar.symbol, symbol), gte(earningsCalendar.reportDate, today), guncelBilanco));
+  /* Ekranların gördüğü satırlar (elle düzeltme dahil): sağlayıcının eski
+     günüyle ararsa butonu açık oy reddedilir ya da çıkmış rapora oy alınırdı. */
+  const rows = (await symbolCalendar(symbol, today)).filter((row) => row.reportDate >= today);
   return matchVoteRow({ symbol, period, reportDate: "" }, rows);
 }
 

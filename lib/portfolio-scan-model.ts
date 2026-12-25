@@ -128,15 +128,23 @@ export function scanRows(holdings: readonly ScanHoldingInput[]): ScanRow[] {
     .sort((a, b) => b.value - a.value);
 }
 
-/** Portföyün ağırlıklı günlük ve beş seanslık değişimi (yalnız ölçülen pozisyonlar). */
+/**
+ * Portföyün günlük ve beş seanslık değişimi (yalnız ölçülen pozisyonlar,
+ * bugünkü adetlerle). `row.weight` dönem SONU ağırlığı; yüzdeler dönem BAŞI
+ * ağırlığıyla ortalanır, yoksa yükselen hisse kendi yükselişini büyütür
+ * (24 Aralık 2026 denetimi: 3.000 + 1.000 → 3.300 + 900 için %5,71 diyordu,
+ * doğrusu %5,00).
+ */
 export function weightedChange(rows: readonly ScanRow[], key: "day" | "fiveSession"): number | null {
   let sum = 0;
   let weight = 0;
   for (const row of rows) {
     const value = row[key];
     if (value === null) continue;
-    sum += value * row.weight;
-    weight += row.weight;
+    const start = row.weight / (1 + value / 100);
+    if (!Number.isFinite(start)) continue;
+    sum += value * start;
+    weight += start;
   }
   return weight > 0 ? sum / weight : null;
 }

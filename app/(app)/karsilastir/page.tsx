@@ -33,6 +33,7 @@ import { allowCompareSet } from "@/lib/compare-limit";
 import { rateLimit, requestKey } from "@/lib/rate-limit";
 import { CompareAdd } from "@/components/markets/CompareAdd";
 import { RangeTrack, ScaleBar } from "@/components/markets/CompareScale";
+import { windowBars } from "@/lib/chart-window";
 import { getDisplayBarsMulti, getDisplayQuotes } from "@/lib/providers";
 import { isEvdsConfigured } from "@/lib/providers/evds";
 import { CURRENCY_MODES, isCurrencyMode, type CurrencyMode } from "@/lib/fx";
@@ -369,7 +370,7 @@ export async function CompareBoard({
      çıkmıyor. */
   const initialSeries: CompareSeries[] = symbols
     .map((symbol) => {
-      const bars = barsBySymbol[symbol] ?? [];
+      const { bars } = windowBars(barsBySymbol[symbol] ?? [], range);
       return {
         symbol,
         closes: bars.map((bar) => bar.close),

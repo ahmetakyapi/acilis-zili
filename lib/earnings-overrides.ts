@@ -1,8 +1,9 @@
-import { and, eq, gte, inArray, lte, ne } from "drizzle-orm";
+import { and, eq, gte, inArray, lte, ne, or } from "drizzle-orm";
 import { db } from "./db";
 import { earningsCalendar, earningsOverrides } from "./schema";
+import { isMissingTable } from "./db-errors";
 import { addEtDays, todayEt } from "./market-hours";
-import { guncelBilanco } from "./data";
+import { guncelBilanco } from "./earnings-sql";
 
 /**
  * Bilanço takviminin ELLE DÜZELTME katmanı.
@@ -113,8 +114,35 @@ async function loadOpenOverrides(
   }
 }
 
+/**
+ * Okur ekranlarının elle kayıtları: açık olanlar VE sağlayıcı sonradan aynı
+ * tarihi söylediği için kapanmış olanlar (`provider-match`). İkincisi
+ * düzeltme taşımaz ama tarihin şirket duyurusundan doğrulandığını söyler;
+ * o satır "Tahmini" yazılmaz.
+ */
+export async function loadManualDates(from: string, to: string, symbols?: readonly string[]): Promise<OverrideRow[]> {
+  try {
+    return await db
+      .select()
+      .from(earningsOverrides)
+      .where(
+        and(
+          or(ne(earningsOverrides.status, "closed"), eq(earningsOverrides.closedReason, "provider-match")),
+          gte(earningsOverrides.reportDate, addEtDays(from, -SAME_REPORT_DAYS)),
+          lte(earningsOverrides.reportDate, addEtDays(to, SAME_REPORT_DAYS)),
+          symbols ? inArray(earningsOverrides.symbol, [...symbols]) : undefined,
+        ),
+      );
+  } catch (error) {
+    /* Yalnız "tablo yok" boş sayılır. Öteki hata FIRLAR: çağıran sonucu
+       notluyor ve düzeltmesiz takvim on beş dakika doğruymuş gibi dururdu. */
+    if (isMissingTable(error)) return [];
+    throw error;
+  }
+}
+
 /** Sağlayıcı satırı olmayan elle kayıt için `earnings_calendar` biçiminde satır. */
-function synthCalendarRow(o: OverrideRow): typeof earningsCalendar.$inferSelect {
+export function synthCalendarRow(o: OverrideRow): typeof earningsCalendar.$inferSelect {
   return {
     id: o.id,
     symbol: o.symbol,

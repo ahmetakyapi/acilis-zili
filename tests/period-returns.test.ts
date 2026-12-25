@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { PERIOD_SESSIONS, barDate, periodReturns, thinSeries, ytdSeries } from "../lib/period-returns";
+import { windowStart } from "../lib/chart-window";
+import { barDate, periodReturns, thinSeries, ytdSeries } from "../lib/period-returns";
 import type { Bar } from "../lib/providers/types";
 
 /**
@@ -33,18 +34,21 @@ test("barın günü ET gün başı damgasından okunur", () => {
   assert.equal(barDate({ time: Date.parse("2026-01-05T05:00:00Z") / 1000 }), "2026-01-05");
 });
 
-test("dönemler işlem günü sayısıyla geriye gider", () => {
-  const closes = Array.from({ length: 70 }, (_, index) => 100 + index);
-  const result = periodReturns(barsFrom("2026-06-01", closes));
-  const last = closes.at(-1)!;
-  const expect = (sessions: number) => ((last - closes[closes.length - 1 - sessions]) / closes[closes.length - 1 - sessions]) * 100;
-  assert.equal(result.w1, expect(PERIOD_SESSIONS.w1));
-  assert.equal(result.m1, expect(PERIOD_SESSIONS.m1));
-  assert.equal(result.m3, expect(PERIOD_SESSIONS.m3));
+test("dönemler takvimle geriye gider, taban o gün ya da öncesindeki kapanış", () => {
+  const bars = barsFrom("2026-06-01", Array.from({ length: 100 }, (_, index) => 100 + index));
+  const result = periodReturns(bars);
+  const from = (date: string) => {
+    const base = bars.filter((bar) => barDate(bar) <= date).at(-1)!;
+    return ((bars.at(-1)!.close - base.close) / base.close) * 100;
+  };
+  const last = barDate(bars.at(-1)!);
+  assert.equal(result.w1, from(windowStart("1W", last)!));
+  assert.equal(result.m1, from(windowStart("1M", last)!));
+  assert.equal(result.m3, from(windowStart("3M", last)!));
 });
 
 test("yeterli bar yoksa dönem null, eldeki en eski bar kullanılmaz", () => {
-  const result = periodReturns(barsFrom("2026-09-01", Array.from({ length: 30 }, () => 50)));
+  const result = periodReturns(barsFrom("2026-09-01", Array.from({ length: 40 }, () => 50)));
   assert.equal(result.m3, null);
   assert.notEqual(result.m1, null);
 });

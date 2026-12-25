@@ -4,11 +4,10 @@ import { earningsHref } from "@/lib/earnings-company";
 import { AddToCalendar } from "@/components/earnings/AddToCalendar";
 import styles from "../stock.module.css";
 import { Panel } from "@/components/ui/primitives";
-import { getNextEarnings } from "@/lib/data";
+import { getNextRow } from "@/lib/earnings-next";
 import { type Dictionary, type Locale } from "@/lib/i18n";
-import { todayEt } from "@/lib/market-hours";
 import { cn, formatMoneyCompact, formatEtDateLong, formatPrice } from "@/lib/utils";
-import { type EarningsItem, symbolEarnings, paraSecenegi } from "./shared";
+import { paraSecenegi } from "./shared";
 
 /**
  * Yaklaşan bilanço — sağ kolonun tepesinde pirinç vurgulu kart.
@@ -24,24 +23,9 @@ export async function UpcomingEarnings({
   locale: Locale;
   t: Dictionary;
 }) {
-  const today = todayEt();
-  /* ÜÇ KAYNAK TEK TURDA, SAĞLAYICI TAKVİMİ YALNIZ YEDEK (20 Ekim). Para birimi,
-     sağlayıcının sembol takvimi, yerel takvim satırı ve sürpriz geçmişi
-     sırayla bekleniyordu; soğuk önbellekte kart iki Finnhub ve bir Neon
-     turunu art arda ödüyordu. Sağlayıcının takvimi yalnız YEDEK — yerel
-     satır yoksa soruluyor; Geçmiş Bilançolar aynı çağrıyı aynı
-     argümanlarla yaptığı için o zaman da yeni bir tur açmıyor. */
-  const [paraOpt, dbNext] = await Promise.all([
-    paraSecenegi(symbol),
-    getNextEarnings(symbol),
-  ]);
-  let next: EarningsItem | null = dbNext;
-  if (!next) {
-    next =
-      (await symbolEarnings(symbol))
-        .filter((row) => row.reportDate >= today)
-        .sort((a, b) => a.reportDate.localeCompare(b.reportDate))[0] ?? null;
-  }
+  /* Yerel takvim, yoksa sağlayıcı (gerekçe `lib/earnings-next.ts`): bilanço
+     sayfası ve profil karosu aynı okuyucudan. */
+  const [paraOpt, next] = await Promise.all([paraSecenegi(symbol), getNextRow(symbol)]);
   if (!next) return null;
 
   /* BEKLENTİ KARNESİ BU KARTTAN KALKTI (28 Kasım 2026, Görsel Tur 5).
@@ -73,6 +57,7 @@ export async function UpcomingEarnings({
         {next.hour
           ? (earningsHourLabel[next.hour] ?? t.earnings.timeUnknown)
           : t.earnings.timeUnknown}
+        {!next.confirmed && ` · ${t.earningsSeason.company.estimatedDate}`}
       </p>
       {/* TAKVİME EKLE (8 Ekim). Bilanço takvimi, rapor kapağı ve analiz
           listesi bu düğmeyi taşıyordu; tarihin en çok bakıldığı yer olan

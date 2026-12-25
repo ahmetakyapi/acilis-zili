@@ -217,8 +217,10 @@ export function parseTaxHandoff(raw: string | null): TaxHandoffPosition[] {
   return out;
 }
 
-/** Aktarım tavanı — portföyün kendi tavanıyla aynı mertebe. */
-const HANDOFF_MAX = 200;
+/** Aktarım tavanı. Açık partiler en çok 200, ama satılmış parçalar da aynı
+ *  listede geliyor; tavan 200 iken dolu hesapta satışlar sessizce düşüyor ve
+ *  vergi eksik çıkıyordu (24 Aralık 2026 denetimi). */
+const HANDOFF_MAX = 5000;
 
 /* --------------------------------------------------------------------------
    Günlük değişim (9 Ekim) — SEANSI KANITLANAN kotasyondan
@@ -245,6 +247,18 @@ const HANDOFF_MAX = 200;
    bilinmeyen satış uydurulmaz: sembolü `soldExcluded`ta, toplam `partial`.
    Ekranlar yalnız `portfolioDay`i okur; ikinci bir gün hesabı yazma.
    -------------------------------------------------------------------------- */
+
+/**
+ * Günün değişiminin adı: seans bugünkü ET günüyse çağıranın "Bugün"ü, değilse
+ * seansın günü ("Cuma"). Hafta sonu ve pazartesi sabahı kotasyon hâlâ cuma
+ * seansını kanıtlar; ona "Bugün" demek iki gün önceki hareketi bugüne yazardı.
+ */
+export function dayName(sessionDate: string, isToday: boolean, locale: string, todayLabel: string): string {
+  if (isToday) return todayLabel;
+  return new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-US", { weekday: "long", timeZone: "UTC" }).format(
+    new Date(`${sessionDate}T12:00:00Z`),
+  );
+}
 
 export type DayMove = {
   /** Pozisyonun bu seanstaki dolar değişimi; kanıtlanamıyorsa null. */
@@ -280,6 +294,8 @@ export type DayTotals = {
   soldExcluded: string[];
   /** Toplam eksik: kapsanmayan pozisyon ya da satış var, ya da satış listesi okunamadı. */
   partial: boolean;
+  /** Satış listesi okunabildi mi; `false` ise bugünkü satışlar bilinmiyor. */
+  salesKnown: boolean;
 };
 
 const NO_MOVE: DayMove = { changeUsd: null, changePct: null };
@@ -367,6 +383,7 @@ export function portfolioDay({
       sold,
       soldExcluded: [...soldExcluded].sort(),
       partial: excluded > 0 || soldExcluded.size > 0 || sales === null,
+      salesKnown: sales !== null,
     },
   };
 }

@@ -11,10 +11,11 @@ import {
 import { DatePicker } from "@/components/ui/DatePicker";
 import { buttonClass, LogoTile } from "@/components/ui/primitives";
 import { isIsoDay } from "@/lib/date-input";
-import { formatDecimalInput, parseDecimalInput } from "@/lib/decimal-input";
+import { formatDecimalInput, isAmbiguous, parseDecimalInput } from "@/lib/decimal-input";
 import { formatIsoDate } from "@/lib/fx";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/config";
+import { planFifoSale } from "@/lib/portfolio-sales";
 import { cn, directionOf, directionText, formatPercent, formatPrice } from "@/lib/utils";
 import type { PortfolioLabels } from "./PortfolioWorkbench";
 import styles from "./Workbench.module.css";
@@ -147,18 +148,20 @@ export function SellComposer({
         : labels.errors[state.error]
       : null;
 
+  /* İki türlü okunabilen sayı ("181.500") ekleme formundaki gibi okunduğu
+     hâliyle yazılır. */
+  const readAs = (raw: string, value: number | null) =>
+    value !== null && isAmbiguous(raw, locale) ? C.readAs.replace("{value}", formatDecimalInput(value, locale)) : null;
+
   /* ---- Önizleme: FIFO sırasıyla dolar kârı ---- */
   let preview: { cost: number; proceeds: number } | null = null;
   if (qty !== null && qty > 0 && qty <= held + 1e-8 && perShare !== null && perShare > 0) {
-    let left = qty;
-    let cost = 0;
-    for (const lot of [...lots].filter((l) => l.boughtAt <= date).sort((a, b) => (a.boughtAt < b.boughtAt ? -1 : a.boughtAt > b.boughtAt ? 1 : 0))) {
-      if (left <= 1e-8) break;
-      const take = Math.min(lot.quantity, left);
-      cost += take * lot.costUsd;
-      left -= take;
-    }
-    preview = { cost, proceeds: qty * perShare };
+    /* Kaydı yapan planın AYNISI (24 Aralık 2026 denetimi): burada ikinci bir
+       FIFO vardı ve aynı gün alınan iki partide ekran sırasını izliyordu;
+       önizleme zarar derken kayıt kâr yazıyordu. Partiler kayıt sırasıyla
+       gelir (`existing`, PositionsTable). */
+    const plan = planFifoSale(lots.map((lot, index) => ({ ...lot, id: String(index), note: null })), qty, date);
+    if (plan.ok) preview = { cost: plan.steps.reduce((sum, step) => sum + step.take * step.lot.costUsd, 0), proceeds: qty * perShare };
   }
   const pnl = preview ? preview.proceeds - preview.cost : null;
   const money = (value: number, signed = false) =>
@@ -225,7 +228,7 @@ export function SellComposer({
             aria-describedby={`${formId}-quantity-help`}
             className={cn("numeral", styles.input)}
           />
-          <Help id={`${formId}-quantity-help`} error={visible("quantity")} />
+          <Help id={`${formId}-quantity-help`} error={visible("quantity")} hint={readAs(quantity, qty)} />
         </div>
         <div className={styles.fieldBlock}>
           <label className={styles.label} htmlFor={`${formId}-soldAt`}>
@@ -269,7 +272,7 @@ export function SellComposer({
             className={cn("numeral", styles.moneyInput)}
           />
         </div>
-        <Help id={`${formId}-priceUsd-help`} error={visible("priceUsd")} />
+        <Help id={`${formId}-priceUsd-help`} error={visible("priceUsd")} hint={readAs(price, perShare)} />
         <div className={styles.suggest} aria-live="polite">
           {suggestKey && !suggestReady && (
             <span className={styles.suggestMuted}>
@@ -341,7 +344,13 @@ export function SellComposer({
   );
 }
 
-function Help({ id, error }: { id: string; error?: string }) {
+function Help({ id, error, hint }: { id: string; error?: string; hint?: string | null }) {
+  if (!error && hint)
+    return (
+      <span id={id} className={styles.fieldHint}>
+        {hint}
+      </span>
+    );
   if (!error) return <span id={id} hidden />;
   return (
     <span id={id} className={styles.fieldError} role="alert">

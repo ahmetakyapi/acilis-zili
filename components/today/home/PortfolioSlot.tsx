@@ -13,6 +13,7 @@ import type { Dictionary, Locale } from "@/lib/i18n";
 import { panelModel } from "@/lib/portfolio-panel";
 import { loadPortfolio, loadPortfolioSnapshot, type PortfolioSnapshot } from "@/lib/portfolio-snapshot";
 import { getPrivacy } from "@/lib/privacy-server";
+import { dayName } from "@/lib/portfolio";
 import { cn, directionOf, directionText, formatPercent, formatPercentPlain, formatPrice, plural } from "@/lib/utils";
 import styles from "./PortfolioSlot.module.css";
 
@@ -121,6 +122,7 @@ function PortfolioSummary({
           : dayBasis === "sessionClose"
             ? t.companyCard.sessionClose
             : null;
+  const todayName = dayName(snapshot.sessionDate, snapshot.dayIsToday, locale, L.portfolioToday);
   const showDay = basisLabel !== null && day.covered > 0;
   const rest = model.slices.find((slice) => slice.symbol === null);
   const rows = model.holdings.slice(0, MAX_ROWS);
@@ -187,7 +189,7 @@ function PortfolioSummary({
         {showDay && dayTone ? (
           <>
             <span className={styles.label}>
-              {L.portfolioToday} · {basisLabel}
+              {todayName} · {basisLabel}
             </span>
             <p className={styles.heroLine}>
               <strong className={cn("numeral", styles.heroValue, directionText(dayTone))}>
@@ -317,7 +319,7 @@ function PortfolioSummary({
                 </span>
                 {model.hasDay && holding.dayPct !== null ? (
                   <span className={styles.day}>
-                    <span className="sr-only">{L.portfolioToday}: </span>
+                    <span className="sr-only">{todayName}: </span>
                     <ChangePill changePct={holding.dayPct} locale={locale} size="sm" />
                   </span>
                 ) : null}
@@ -360,9 +362,13 @@ function PortfolioSummary({
           `lib/portfolio-panel.ts`te duruyor (testli; /portfoy/analiz da
           aynısını okuyor). 28 Kasım: tur brifi "en çok katkı yapan tek
           satır" istedi; bu kayıtlı karar yüzünden geri gelmedi. */}
-      {totals.partial && (
+      {(totals.partial || (showDay && (day.soldExcluded.length > 0 || !day.salesKnown))) && (
         <div className={styles.notes}>
-          <p className={styles.note}>{L.portfolioPartial}</p>
+          {totals.partial && <p className={styles.note}>{L.portfolioPartial}</p>}
+          {showDay && day.soldExcluded.length > 0 && (
+            <p className={styles.note}>{t.portfolioDay.soldExcluded.replace("{symbols}", day.soldExcluded.join(", "))}</p>
+          )}
+          {showDay && !day.salesKnown && <p className={styles.note}>{t.portfolioDay.salesUnknown}</p>}
         </div>
       )}
 

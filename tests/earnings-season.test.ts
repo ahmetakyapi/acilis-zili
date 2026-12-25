@@ -148,7 +148,7 @@ test("adres küçük harf; pencere sözlüğü dar", () => {
 });
 
 test("başlık soruyu sorar, cevabı TR saatiyle taşır; kışın gün değişir", () => {
-  const when = companyWhen({ date: "2026-08-26", hour: "amc" }, NO_HOLIDAYS, "tr", NAMES_TR);
+  const when = companyWhen({ date: "2026-08-26", hour: "amc", confirmed: true }, NO_HOLIDAYS, "tr", NAMES_TR);
   assert.equal(when.titleWhen, "26 Ağustos, ~23:00 TR · Kapanış Sonrası");
   const copy = companyCopy({
     name: "NVIDIA",
@@ -164,16 +164,16 @@ test("başlık soruyu sorar, cevabı TR saatiyle taşır; kışın gün değişi
   assert.match(copy.answer, /Türkiye saatiyle 23:00 civarı/);
   assert.match(copy.lead, /^NVIDIA \(NVDA\)/);
   /* Kışın 16:00 ET, Türkiye'de ertesi günün 00:00'ı: başlık okurun gününü yazar. */
-  const winter = companyWhen({ date: "2026-11-19", hour: "amc" }, NO_HOLIDAYS, "tr", NAMES_TR);
+  const winter = companyWhen({ date: "2026-11-19", hour: "amc", confirmed: true }, NO_HOLIDAYS, "tr", NAMES_TR);
   assert.equal(winter.titleWhen, "20 Kasım, ~00:00 TR · Kapanış Sonrası");
   assert.equal(winter.closeClock, "20 Kasım 00:00");
 });
 
 test("açılış öncesinde saat uydurulmaz, açılışın saati yazılır; EN'de New York önce", () => {
-  const tr = companyWhen({ date: "2026-11-19", hour: "bmo" }, NO_HOLIDAYS, "tr", NAMES_TR);
+  const tr = companyWhen({ date: "2026-11-19", hour: "bmo", confirmed: true }, NO_HOLIDAYS, "tr", NAMES_TR);
   assert.equal(tr.titleWhen, "19 Kasım · Açılış Öncesi");
   assert.equal(tr.openClock, "17:30");
-  const en = companyWhen({ date: "2026-11-19", hour: "amc" }, NO_HOLIDAYS, "en", NAMES_EN);
+  const en = companyWhen({ date: "2026-11-19", hour: "amc", confirmed: true }, NO_HOLIDAYS, "en", NAMES_EN);
   assert.equal(en.titleWhen, "November 19, ~16:00 NY · After Close");
 });
 
@@ -191,6 +191,10 @@ test("pencere bilinmiyorsa tarih tahmini; takvimde yoksa soru açık kalır", ()
   });
   assert.equal(copy.metaTitle, "Nike Bilançosu Ne Zaman? 19 Kasım (Tahmini)");
   assert.match(copy.description, /tahminen 19 Kasım/);
+  /* Pencerenin dolu olması tarihi kesinleştirmez; yalnız elle doğrulama. */
+  const provider = companyWhen({ date: "2026-08-26", hour: "amc" }, NO_HOLIDAYS, "tr", NAMES_TR);
+  assert.equal(provider.estimated, true);
+  assert.equal(provider.closeClock, "23:00");
   const none = companyCopy({
     name: "Nike",
     symbol: "NKE",

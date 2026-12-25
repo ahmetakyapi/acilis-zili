@@ -267,7 +267,7 @@ export async function getPortfolioScan(userId: string, locale: Locale): Promise<
         () => buildScan(holdings, session, locale, memberClient(userId), owner),
         /* v2 (14 Kasım): istem ortak kurallara geçti (lib/claude-prompt-rules.ts). */
         /* v3 (22 Aralık): model sürümü değişti (lib/claude-models.ts). */
-        ["portfolio-scan-v3", owner ? "plan" : "scan", userId, session, fingerprint, locale],
+        ["portfolio-scan-v4", owner ? "plan" : "scan", userId, session, fingerprint, locale],
         { revalidate: 24 * 3600, tags: ["portfolio-scan", userCacheTag(userId)] },
       )();
     } catch (error) {

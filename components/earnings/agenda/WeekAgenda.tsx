@@ -116,7 +116,9 @@ export function WeekAgenda({
     formatCount: (value) => numberFormat.format(value),
   });
 
-  const initial = initialAgendaDay(strip, readerToday);
+  /* İşlem günü (ET), okurun günü değil: Türkiye'de gece yarısı geçince
+     kapanış sonrası bilançolar sürerken liste ertesi güne açılıyordu. */
+  const initial = initialAgendaDay(strip, today);
 
   return (
     <Panel className={`${styles.panel} ${className ?? ""}`} data-motion-reveal>

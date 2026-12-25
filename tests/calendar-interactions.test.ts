@@ -50,10 +50,13 @@ test("rapor gününde gelen sıfır EPS ve yalnız gelir de açıklanmış sonu�
   const past = { ...pending, reportDate: "2026-09-14", epsActual: 1.5 };
   const window = (entry: { reportDate: string; epsActual: number | null; revenueActual: number | null }) =>
     reportWindow([future, entry, past], date);
-  assert.deepEqual(window(pending), { next: pending, previous: past });
+  assert.deepEqual(window(pending), { next: pending, previous: past, overdue: null });
   for (const entry of [{ ...pending, epsActual: 0 }, { ...pending, revenueActual: 10 }]) {
-    assert.deepEqual(window(entry), { next: future, previous: entry });
+    assert.deepEqual(window(entry), { next: future, previous: entry, overdue: null });
   }
+  /* PAYX: takvimin 17 Aralık'ı geçti, sonuç yok. "Son Rapor" hâlâ Eylül. */
+  const missed = { ...pending, reportDate: "2026-12-10" };
+  assert.deepEqual(window(missed), { next: future, previous: past, overdue: missed });
 });
 
 test("saatler tablosu 23 saat işlem ve günlük arayı tek ölçeğe koyar", () => {

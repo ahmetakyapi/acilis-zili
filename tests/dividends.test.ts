@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { annualYieldPct, dividendYield, inferFrequency, lastBuyDay, regularHistory, yieldNumber } from "../lib/dividends";
+import { annualYieldPct, dividendYield, inferFrequency, lastBuyDay, ownPayments, regularHistory, splitAdjusted, yieldNumber } from "../lib/dividends";
 import type { CashDividend } from "../lib/providers/alpaca-corporate";
 
 /**
@@ -180,4 +180,32 @@ test("son alım günü: hafta sonu ve tatil atlanır", () => {
   assert.equal(lastBuyDay("2026-11-27", holidays), "2026-11-25");
   // Tatil takvimi yoksa tarih uydurulmaz.
   assert.equal(lastBuyDay("2026-10-05", null), null);
+});
+
+test("bölünmeden önceki ödeme bugünkü pay başına yazılır (BKNG 25:1, NVDA 10:1)", () => {
+  const paid = [
+    ...["2025-03-07", "2025-06-06", "2025-09-05", "2025-12-05"].map((d) => dividend(d, 9.6, { symbol: "BKNG" })),
+    dividend("2026-06-05", 0.42, { symbol: "BKNG" }),
+    dividend("2024-03-05", 0.04, { symbol: "NVDA" }),
+    ...["2024-06-11", "2024-09-12", "2024-12-05"].map((d) => dividend(d, 0.01, { symbol: "NVDA" })),
+  ];
+  const splits = [
+    { symbol: "BKNG", exDate: "2026-04-06", ratio: 25 },
+    { symbol: "NVDA", exDate: "2024-06-10", ratio: 10 },
+    { symbol: "BKNG", exDate: "2027-02-01", ratio: 2 },
+  ];
+  const total = (symbol: string, year: string) =>
+    splitAdjusted(paid, splits, "2026-12-25").filter((d) => d.symbol === symbol && d.exDate.startsWith(year)).reduce((sum, d) => sum + d.rate, 0);
+  assert.ok(Math.abs(total("BKNG", "2025") - 1.536) < 1e-9);
+  assert.ok(Math.abs(total("BKNG", "2026") - 0.42) < 1e-9);
+  assert.ok(Math.abs(total("NVDA", "2024") - 0.034) < 1e-9);
+});
+
+test("halka arzdan önceki ödeme başka menkulündür (SPCX); aynı ihraççı ödemeyi sürdürüyorsa kalır", () => {
+  const old = dividend("2025-12-24", 0.49, { symbol: "SPCX", cusip: "19423L672" });
+  const before = dividend("2025-03-01", 0.2, { symbol: "YENI", cusip: "111111101" });
+  const after = dividend("2026-03-01", 0.2, { symbol: "YENI", cusip: "111111200" });
+  const ipo = { SPCX: "2026-06-12", YENI: "2025-09-01" };
+  assert.deepEqual(ownPayments([old, before, after], ipo), [before, after]);
+  assert.deepEqual(ownPayments([old], {}), [old]);
 });

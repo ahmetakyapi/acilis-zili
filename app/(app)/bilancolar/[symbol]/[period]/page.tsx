@@ -1,3 +1,4 @@
+import { getNextReportFor } from "@/lib/earnings-next";
 import { getKeyMetrics } from "@/lib/stock-metrics";
 import { sessionPrice } from "@/lib/market-cap";
 import { Cards } from "@phosphor-icons/react/dist/ssr";
@@ -29,7 +30,6 @@ import { auth } from "@/auth";
 import {
   getAnalyses,
   getAnalysis,
-  getNextReport,
   getUpcomingEarnings,
   getStatus,
   getSymbolNames,
@@ -200,7 +200,7 @@ export default async function AnalysisDetailPage(
         industries: industryFilterFor(sectorGroupOf(names[symbol]?.industry)),
       }),
     ),
-    getNextReport(symbol),
+    getNextReportFor(symbol),
     getAnalyses(locale, { symbols: [symbol], limit: 4 }),
     getAnalysisExtras(row.id),
     getConsensusTarget(symbol),
@@ -394,12 +394,10 @@ export default async function AnalysisDetailPage(
       : row.nextReportEstimate !== null && estimateIsPast(row.nextReportEstimate, today));
   /* Yazılacak tarih: önce takvim (her gün tazeleniyor), yoksa kaydın
      tahmini — ama yalnızca dönem henüz açıklanmadıysa. */
-  const nextReportText = nextPeriodReported
-    ? nextReport
-      ? formatEtDateLong(nextReport.date, locale)
-      : null
-    : nextReport
-      ? formatEtDateLong(nextReport.date, locale)
+  const nextReportText = nextReport
+    ? `${formatEtDateLong(nextReport.date, locale)}${nextReport.confirmed ? "" : ` (${t.earningsSeason.company.estimatedTag})`}`
+    : nextPeriodReported
+      ? null
       : row.nextReportEstimate;
   const nextReportCompact = nextReport
     ? formatEtDateCompact(nextReport.date, locale)
