@@ -58,9 +58,15 @@ test("çerçeve başlıkları: her site isteği tam bir kural alır, önizleme y
   const preview = framing.find((r) => r.has?.some((m) => m.key === PREVIEW_PARAM));
   assert.ok(deny && preview);
   assert.equal(deny.source, preview.source, "çift aynı yol kümesini kapsamalı");
-  assert.equal(csp(deny), "frame-ancestors 'none'");
+  /* Kaynak sınırı her sitede aynı, yalnız `frame-ancestors` değişir. */
+  const ancestors = (r: Rule) => csp(r)?.split("; ").find((d) => d.startsWith("frame-ancestors"));
+  for (const r of framing) {
+    assert.match(csp(r) ?? "", /default-src 'self'.*object-src 'none'.*base-uri 'self'.*form-action 'self'/);
+    assert.doesNotMatch(csp(r) ?? "", /script-src[^;]*(https?:|\*|'unsafe-eval')/, "dış alan adından betik yok");
+  }
+  assert.equal(ancestors(deny), "frame-ancestors 'none'");
   assert.equal(xfo(deny), "DENY");
-  assert.equal(csp(preview), "frame-ancestors 'self'");
+  assert.equal(ancestors(preview), "frame-ancestors 'self'");
   assert.equal(xfo(preview), "SAMEORIGIN");
   /* Tek koşul: ikinci bir koşul `missing`in "hiçbiri yoksa" anlamıyla
      arada başlıksız bir küme bırakırdı. */
@@ -72,5 +78,5 @@ test("çerçeve başlıkları: her site isteği tam bir kural alır, önizleme y
   /* Gömülü parçalar değişmedi. */
   const embed = framing.filter((r) => r.source.includes("gomulu/:path"));
   assert.equal(embed.length, 2);
-  for (const r of embed) assert.equal(csp(r), "frame-ancestors *");
+  for (const r of embed) assert.equal(ancestors(r), "frame-ancestors *");
 });

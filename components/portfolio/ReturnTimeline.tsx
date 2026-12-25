@@ -18,8 +18,10 @@ import { formatPercent, formatPrice } from "@/lib/utils";
  *   alış ayının ilk kapanışı (`profilePoints`, `spyAnchorDay`): istemci
  *   verisinden alış günü geri hesaplanamıyor.
  *
- * TEK SERİ: iki ekran aynı `loadReturnTimeline` hesabını okur; profil
- * onun ay sonu noktalarıdır. Eksenin ilk etiketi bu yüzden iki ekranda da
+ * AYNI HESAP, İKİ SPY TABANI (25 Aralık): iki ekran `loadReturnTimeline`ı
+ * okur; /portfoy alış GÜNÜNÜN kapanışından, profil alış AYININ ilk
+ * kapanışından ölçer (`spyBaseDay`), cümle hangisi olduğunu söyler. Profil
+ * çizgisi ay sonu noktalarıdır. Eksenin ilk etiketi bu yüzden iki ekranda da
  * alış ayı ("Haz 26"); haftalık seyreltmede ilk nokta haftanın sonuna
  * kayıp profilde "Tem 26" yazıyordu.
  *
@@ -80,6 +82,7 @@ export async function ReturnTimeline({
   const verdict = gapVerdict(last.portfolio, last.spy);
   const pct = (value: number) => formatPercent(value, locale, SENTENCE_DIGITS);
   const sentence = (verdict === "none" ? L.noSpy : L[verdict])
+    .replace("{when}", monthOnly ? L.whenMonths : L.whenDays)
     .replace("{portfolio}", pct(last.portfolio))
     .replace("{spy}", last.spy === null ? "" : pct(last.spy))
     .replace("{gap}", last.spy === null ? "" : formatPrice(Math.abs(last.portfolio - last.spy), locale, { digits: SENTENCE_DIGITS }));

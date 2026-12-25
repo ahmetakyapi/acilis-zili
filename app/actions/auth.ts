@@ -14,6 +14,8 @@ import { createAccountSql } from "@/lib/account-create";
 import { passwordResets, users } from "@/lib/schema";
 import { emailConfigured, sendEmail } from "@/lib/email";
 import { RESET_KIND, claimSend, releaseSend } from "@/lib/email-notify";
+import { isReservedUsername } from "@/lib/reserved-usernames";
+import { weakPasswordReason } from "@/lib/password-rules";
 import { hashResetToken, issueResetToken, resetEmail, resetTokenOwner } from "@/lib/password-reset";
 import { withLocale } from "@/lib/i18n/routing";
 import { safeRedirectTarget } from "@/lib/safe-redirect";
@@ -73,10 +75,8 @@ const usernameSchema = z
  * ötesini SESSİZCE yok sayıyor, yani çok uzun bir şifre yazan kullanıcı
  * sandığından kısa bir sırra sahip oluyor ve bunu hiçbir yerde öğrenmiyordu.
  *
- * Zayıf şifre kontrolü liste tabanlı DEĞİL, kural tabanlı: kullanıcı adını
- * ya da e-postanın yerel kısmını içeren şifre reddediliyor. Bir milyonluk
- * sızıntı listesi taşımak bu ürünün ölçeğinde abartı; asıl yakalanmak
- * istenen "ahmet123" tipi şifre ve onu bu kural yakalıyor.
+ * Zayıf şifre kontrolü `lib/password-rules.ts`te: kimliği içeren şifre ve
+ * herkesin denediği diziler. Milyonluk sızıntı listesi bu ölçekte abartı.
  */
 const MIN_PASSWORD = 8;
 const MAX_PASSWORD = 72;
@@ -95,14 +95,6 @@ const signUpSchema = z.object({
   email: z.string().trim().toLowerCase().email(),
   password: z.string().min(MIN_PASSWORD).refine((value) => !passwordTooLong(value)),
 });
-
-function weakPassword(password: string, username: string, email: string) {
-  const lower = password.toLowerCase();
-  const local = email.split("@")[0]?.toLowerCase() ?? "";
-  if (username.length >= 3 && lower.includes(username.toLowerCase())) return true;
-  if (local.length >= 3 && lower.includes(local)) return true;
-  return false;
-}
 
 /**
  * Postgres hata gövdesi — Drizzle onu bir kat sarıyor.
@@ -178,6 +170,9 @@ export async function signUpAction(
   if (!usernameSchema.safeParse(rawUsername).success) {
     return { error: t.usernameFormat, field: "username" };
   }
+  if (isReservedUsername(normalizeUsername(rawUsername))) {
+    return { error: t.usernameTaken, field: "username" };
+  }
   if (!z.string().email().safeParse(rawEmail.trim().toLowerCase()).success) {
     return { error: t.emailFormat, field: "email" };
   }
@@ -191,8 +186,9 @@ export async function signUpAction(
     return { error: t.passwordMismatch, field: "passwordConfirm" };
   }
 
-  if (weakPassword(password, rawUsername, rawEmail)) {
-    return { error: t.passwordWeak, field: "password" };
+  const weak = weakPasswordReason(password, rawUsername, rawEmail);
+  if (weak) {
+    return { error: weak === "common" ? t.passwordCommon : t.passwordWeak, field: "password" };
   }
 
   const parsed = signUpSchema.parse({
@@ -480,8 +476,10 @@ export async function changePasswordAction(
   if (!current || !(await compare(current, user.passwordHash))) {
     return { status: "error", error: P.wrongCurrent, field: "current" };
   }
-  if (weakPassword(next, user.username, user.email)) {
-    return { status: "error", error: t.auth.errors.passwordWeak, field: "next" };
+  const weak = weakPasswordReason(next, user.username, user.email);
+  if (weak) {
+    const E = t.auth.errors;
+    return { status: "error", error: weak === "common" ? E.passwordCommon : E.passwordWeak, field: "next" };
   }
   if (await compare(next, user.passwordHash)) {
     return { status: "error", error: P.sameAsOld, field: "next" };
@@ -613,8 +611,10 @@ export async function resetPasswordAction(
       .where(eq(users.id, userId))
       .limit(1);
     if (!user) return { error: R.invalid, field: "form" };
-    if (weakPassword(next, user.username, user.email)) {
-      return { error: t.auth.errors.passwordWeak, field: "password" };
+    const weak = weakPasswordReason(next, user.username, user.email);
+    if (weak) {
+      const E = t.auth.errors;
+      return { error: weak === "common" ? E.passwordCommon : E.passwordWeak, field: "password" };
     }
     /* BAĞLANTIYI SAHİPLENMEK VE ŞİFREYİ YAZMAK TEK İFADE (16 Ekim).
        Geçerlilik yalnız yukarıdaki okumada (`resetTokenOwner`) soruluyordu;

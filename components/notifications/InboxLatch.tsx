@@ -32,6 +32,17 @@ export function InboxItemLink({
   );
 }
 
+/**
+ * Kapaktaki özet de aynı kilitte (25 Aralık): satırlar "Okunmamış" noktasını
+ * korurken cümle yarım saniye sonra "hepsi okunmuş" diyordu. Sayfa açıkken
+ * yeni bildirim gelirse (`unread` yine sıfırdan büyük) cümle tazelenir.
+ */
+export function InboxSummary({ unread, text }: { unread: number; text: string }) {
+  const [shown, setShown] = useState(text);
+  if (unread > 0 && shown !== text) setShown(text);
+  return <>{shown}</>;
+}
+
 /* NOKTA, ROZET DEĞİL (28 Kasım, Görsel Tur 5). Her yeni satırın başlığında
    dolu mavi "Yeni" hapı vardı; üç yeni bildirimde üç hap, satırın en güçlü
    öğesi oluyordu. Yenilik artık satırın sol kenarında ince bir nokta ve

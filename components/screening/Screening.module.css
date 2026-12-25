@@ -108,6 +108,7 @@
 .gate b { color:var(--st); font-weight:600; }
 
 /* ---------- Kural kural ---------- */
+.checksFold { --fold-inset:20px; }
 .group + .group { border-top:1px solid var(--line-soft); }
 .groupHead { display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding:16px 20px 6px; }
 .groupHead h3 { color:var(--text-strong); font-size:15px; font-weight:600; }

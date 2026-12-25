@@ -2211,6 +2211,7 @@ const tr = {
       passwordLength: "Şifre en az 8 karakter olmalı.",
       passwordTooLong: "Şifre çok uzun: en fazla 72 bayt olabilir (ş, ğ, ı gibi Türkçe harfler iki sayılır).",
       passwordWeak: "Şifren kullanıcı adını ya da e-postanı içermemeli.",
+      passwordCommon: "Bu şifre çok kolay tahmin ediliyor. Birkaç kelimeyi yan yana yazmayı dene.",
       passwordMismatch: "Şifreler eşleşmiyor.",
       emailFormat: "Geçerli bir e-posta adresi gir.",
       generic: "Giriş yapılamadı. Tekrar dene.",
@@ -3254,6 +3255,8 @@ const tr = {
     coverage: "Kuralların %{n} Kadarı Ölçüldü",
     categoriesTitle: "Kategoriler",
     checksTitle: "Kural Kural",
+    checksMore: "Geçen {n} Kuralı Göster",
+    checksLess: "Geçen Kuralları Gizle",
     /** Kural Tezgâhı figürü (components/figures/rule-bench). Künyeler Title Case. */
     bench: {
       title: "Kural Tezgâhı",
@@ -4801,7 +4804,7 @@ const tr = {
     stepAlert: "Alarm Kur",
     stepAlertHint: "Fiyat ya da günlük değişim eşiği; çalanlar burada sayılır.",
     stepPortfolio: "Portföyünü Ekle",
-    stepPortfolioHint: "Getirin aynı aylardaki SPY ile yan yana ölçülür.",
+    stepPortfolioHint: "Getirin, aynı günlerde alınmış SPY ile yan yana ölçülür.",
     stepWrite: "Bir Yazı Yaz",
     stepWriteHint: "Toplulukta yayımlanan yazıların burada listelenir.",
     memberValueOne: "{n} Gün",

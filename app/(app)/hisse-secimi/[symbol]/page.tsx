@@ -172,14 +172,16 @@ export default async function ScreenReportPage(props: PageProps<"/hisse-secimi/[
           görüş onun hemen ardında, kategorilerden önce. */}
       <ClaudeCta symbol={symbol} locale={locale} focus="selection" />
       <CategoryPanel data={data} t={S} />
-      <ChecksPanel data={data} locale={locale} t={S} v={t.stockVisuals} />
       {/* KURAL TEZGÂHI (12 Ekim): aynı sonucun açıklayıcı figürü. Ekran düzeni
-          kuralı: ikinci görsel ölçü ızgarasının ALTINA. Figür hesaplamaz;
-          sayılar yukarıdaki tablonun aynısı (components/figures/rule-bench). */}
+          kuralı: ikinci görsel ölçü ızgarasının (Kategoriler) ALTINA. Figür
+          hesaplamaz; sayılar alttaki tablonun aynısı
+          (components/figures/rule-bench). Tablonun önüne alındı (25 Aralık):
+          telefonda y≈5.100'deydi, özet uzun tablodan önce okunmalı. */}
       <Panel>
         <PanelHeader title={S.bench.title} />
         <RuleBenchFigure data={data} locale={locale} t={S} />
       </Panel>
+      <ChecksPanel data={data} locale={locale} t={S} v={t.stockVisuals} />
       <SidesPanel data={data} locale={locale} t={S} />
       <NextPanel data={data} locale={locale} t={S} />
 

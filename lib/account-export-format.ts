@@ -148,6 +148,23 @@ export type AccountExport = {
         lastSentAt: string | null;
       }[]
     | null;
+  /** 25 Aralık'ta eklendi; `null` tablo okunamadı demek. */
+  earningsVotes?:
+    | { symbol: string; period: string; reportDate: string; choice: string; createdAt: string; updatedAt: string }[]
+    | null;
+  /** Hisseyi Bil: sıralamadaki takma ad ve günün oyunları. */
+  puzzle?: {
+    nickname: string | null;
+    runs: { day: string; guesses: string[]; status: string; startedAt: string; finishedAt: string | null }[];
+  } | null;
+  riskRules?:
+    | { label: string; tone: string; symbol: string | null; conditions: unknown; enabled: boolean; createdAt: string }[]
+    | null;
+  riskAlerts?: { session: string; message: string; symbols: string[]; createdAt: string }[] | null;
+  /** Okurun istediği Claude raporları; `result` raporun metni ve puanları. */
+  claudeAnalyses?:
+    | { symbol: string; horizon: string; locale: string; status: string; result: unknown; createdAt: string }[]
+    | null;
 };
 
 /**

@@ -195,7 +195,7 @@ export function PageHeader({
 }: {
   section?: Section;
   title: string;
-  subtitle?: string;
+  subtitle?: React.ReactNode;
   /** Paylaşım başlık satırının sağında durur. */
   share?: React.ReactNode;
   action?: React.ReactNode;

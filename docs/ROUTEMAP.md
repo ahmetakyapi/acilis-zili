@@ -80,8 +80,7 @@ Sıra öncelikli değil, hepsinin bilinçli olarak beklediği yerler.
          PCE, istihdam, FOMC ve tutanaklar günlük senkronla canlıya gidiyor
          (`syncAnnounced`); TÜFE manşeti CPIAUCNS'ten.
       6. ~~Kapanış sonrası yüzde~~ yapıldı (25 Aralık; `lib/last-trade.ts`:
-         zil çalınca `price` kapanıştır, son işlem `after`ta). Kalan: Hisse
-         10 (SAT/TUT yanına vade).
+         zil çalınca `price` kapanıştır, son işlem `after`ta).
       7. ~~Karşılaştırma, tarayıcı, skor kartı~~ yapıldı (25 Aralık;
          `dropUnreliable`, `lib/metric-unit.ts`: özkaynağı eksi şirketin
          donmuş oranları ve bankaların şişmiş gelir büyümesi boşaltılıyor).
@@ -99,7 +98,11 @@ Sıra öncelikli değil, hepsinin bilinçli olarak beklediği yerler.
          gelecek dört çeyreğin beklentisi). SNDK'nin çevrilmemiş çeyreği
          boş (`lib/eps-splits.ts`); doğru değeri SEC dosyasından okumak kaldı.
       10. ~~Tasarım 1–11, teknik analizde tavsiye uyarısı ve risk cümlesi~~
-         yapıldı (25 Aralık). Kalan: Tasarım 14 (beş zayıf ekranın telefon yoğunluğu; ekran turu ister).
+         yapıldı (25 Aralık). Tasarım 14 de kapandı.
+      Denetim dosyasının bütün maddeleri işaretli (25 Aralık). Bu satırın
+      açık kalma sebebi: art arda iki temiz tarama yapılmadı, puanlar
+      yeniden verilmedi, 28 Aralık Pazartesi'nin seans sonrası görünümüne ve
+      takvimin yeni 2027 satırlarına bakılmadı; yukarıdaki küçük kalanlar.
       Hız ve SEO taraması yapıldı (25 Aralık, denetim dosyasının sonu). Güvenlik turunun kalan
       orta/düşük maddeleri depo açık olduğu için burada değil: yeni oturum
       güvenlik taramasını `denetim` skill'iyle yeniden koşar.
@@ -381,11 +384,12 @@ Ortak fikir: model okur ve puanlar, sitede gösterilen her "başarı" sayısı
 Bunlar eksik değil, **karar**. Yeniden gündeme gelirse gerekçesiyle birlikte
 gelsin.
 
-- **Tam CSP yok.** Next'in satır içi önyükleme script'i ve satır içi stilleri
-  `unsafe-inline` gerektiriyor; o da CSP'nin XSS'e karşı faydasının büyük
-  kısmını götürüyor. Nonce tabanlı doğru bir CSP ayrı bir iş, yarım hâli
-  yanlış bir güvenlik hissi verir. `frame-ancestors`, `nosniff`, HSTS ve
-  `Permissions-Policy` yerinde (`next.config.ts`).
+- **Nonce tabanlı CSP yok.** Kaynak sınırı var (25 Aralık 2026,
+  `next.config.ts`): dış alan adından betik, dışarı `fetch`, dışarı form
+  kapalı. Satır içi betik izni duruyor, çünkü nonce her sayfayı dinamik
+  yapar ve önbellekten düşürür.
+- **Hareket notu önceden yazdırılmıyor.** Sunucuda yeni model çağrısı yok
+  (sahibinin kuralı, Aralık 2026); not yokken dönemin olay haberi görünür.
 - **`cacheComponents` kapalı.** Ürün auth ve canlı veri ağırlıklı; klasik
   fetch-revalidate daha öngörülebilir.
 - **`loading.tsx` yok.** Bulunduğu segmentte bir Suspense sınırı açıyor ve

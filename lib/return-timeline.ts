@@ -8,9 +8,9 @@
  * (`lib/profile-showcase.ts`): bir gün için portföy getirisi =
  *   Σ (o güne kadar alınmış partilerin adedi × o günün kapanışı)
  *   ÷ Σ (aynı partilerin maliyeti) − 1.
- * SPY: her parti alış AYININ ilk SPY kapanışından aynı tutarla alınmış
- * sayılır (taban `spyBase`, gün `spyAnchorDay`, vitrinle aynı
- * `closeOnOrAfter`; gerekçe `spyAnchorDay`ta). Son nokta
+ * SPY: her parti aynı tutarla SPY alınmış sayılır; taban (`spyBase`)
+ * /portfoy'da alış gününün, profilde alış AYININ ilk kapanışı
+ * (`spyBaseDay`; vitrinle aynı `closeOnOrAfter`). Son nokta
  * GRAFİKTEN değil KOTASYONDAN: başlıktaki sayı ile çizginin ucu aynı
  * kaynaktan (CLAUDE.md veri dürüstlüğü 3), yani çizgi tam o sayıda biter.
  *
@@ -27,7 +27,7 @@ export type TimelineLot = {
   costUsd: number;
   /** "YYYY-MM-DD" */
   boughtAt: string;
-  /** Alış ayının ilk SPY kapanışı (`spyAnchorDay`); bulunamadıysa null (parti SPY kıyasına girmez). */
+  /** Alış gününün ya da ayının ilk SPY kapanışı (`spyBaseDay`); bulunamadıysa null (parti SPY kıyasına girmez). */
   spyBase: number | null;
 };
 
@@ -202,13 +202,25 @@ export function gapVerdict(a: number, b: number | null): "ahead" | "behind" | "e
  * kapanışı o aydaki her alış için aynı sayı: geri hesaplanan taban yalnız
  * ayı söyler, ay zaten "Başlangıç" künyesinde açık.
  *
- * TEK HESAP: vitrin (`loadShowcase`), Zil Raporu, /portfoy ve profilin
- * "Alıştan Bugüne" çizgisi aynı tabanı alır; aynı SPY sayısı iki ekranda
- * iki ayrı değer olmasın (CLAUDE.md veri dürüstlüğü 3). Bedeli: kıyas
- * "aynı günlerde" değil "aynı aylarda aynı tutar" — künyeler öyle yazar.
+ * AÇIK EKRANLAR TEK TABANDA: vitrin (`loadShowcase`), Zil Raporu ve
+ * profilin "Alıştan Bugüne" çizgisi bu günü alır; aynı SPY sayısı iki
+ * ekranda iki ayrı değer olmasın (CLAUDE.md veri dürüstlüğü 3). Bedeli:
+ * kıyas "aynı aylarda aynı tutar" — künyeler öyle yazar.
  */
 export function spyAnchorDay(boughtAt: string): string {
   return `${boughtAt.slice(0, 7)}-01`;
+}
+
+/**
+ * /portfoy ALIŞ GÜNÜNÜN KENDİSİNDEN ölçer (25 Aralık 2026, sahibinin kararı).
+ *
+ * Ay başı tabanı orada da kullanılıyordu ve ayın sonunda alan okura kendi
+ * tutmadığı üç haftanın SPY hareketini yazıyordu. Gizlilik gerekçesi yalnız
+ * başkasının gördüğü ekranda geçerli: /portfoy sahibine ait, alış gününü
+ * zaten listede görüyor. Cümle hangi tabandan ölçüldüğünü söyler.
+ */
+export function spyBaseDay(boughtAt: string, screen: "portfolio" | "showcase"): string {
+  return screen === "portfolio" ? boughtAt : spyAnchorDay(boughtAt);
 }
 
 /** Profile giden yüzdelerin ondalığı — sunucuda yuvarlanır, istemciye ham sayı inmez. */

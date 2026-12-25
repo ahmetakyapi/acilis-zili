@@ -106,7 +106,9 @@ const DUMMY_HASH =
    başına beş dakikada bir. Sıfırlama ve değiştirme eylemleri önbelleği
    ANINDA siler (`forgetPasswordFingerprint`) — çalınmış oturum bir sonraki
    istekte düşer. Tek süreçli VPS'te yeterli; birden çok süreç olsaydı
-   öteki süreçlerde gecikme en fazla beş dakika.
+   öteki süreçlerde gecikme en fazla beş dakika. Not `globalThis`te
+   (25 Aralık): sunucu paketi bu modülü birden çok kez yükleyebiliyor ve
+   modül değişkeni her kopyada ayrıydı (`lib/shared-memo.ts` ile aynı yol).
 
    Veritabanına ulaşılamazsa oturum DÜŞMEZ (Neon kesintisi herkesi
    çıkarmasın). Bu değişiklikten önce verilmiş token'larda iz yok: ilk
@@ -114,7 +116,10 @@ const DUMMY_HASH =
    da düşürür.
    -------------------------------------------------------------------------- */
 const FINGERPRINT_TTL_MS = 5 * 60_000;
-const fingerprints = new Map<string, { fp: string | null; at: number }>();
+const fingerprintHost = globalThis as typeof globalThis & {
+  __azFingerprints?: Map<string, { fp: string | null; at: number }>;
+};
+const fingerprints = (fingerprintHost.__azFingerprints ??= new Map());
 
 function passwordFingerprint(passwordHash: string): string {
   return createHash("sha256").update(passwordHash).digest("base64url").slice(0, 16);
