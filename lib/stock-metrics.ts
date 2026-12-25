@@ -1,10 +1,14 @@
 import { cache } from "react";
-import { listingOf, trailingEps } from "./listing";
+import { symbolEarnings } from "./earnings-next";
+import { forwardEpsOf } from "./forward-eps";
+import { addEtDays, todayEt } from "./market-hours";
+import { listingOf, rowUnits, trailingEps } from "./listing";
 import { getStatus, getSymbolNames } from "./data";
 import { usdMarketCapInputs } from "./market-cap";
 import { getCompanyProfile, getDisplayBars } from "./providers";
 import { getEarningsSurprises, keyMetricsFrom } from "./providers/finnhub";
 import * as depth from "./providers/finnhub-depth";
+import { getStockSplits } from "./providers/alpaca-corporate";
 import { ok, type KeyMetrics, type ProviderResult } from "./providers/types";
 import { bandsOverlap, dropUnreliable, metricFactor, scaleMetrics, scaleSeries, type MetricUnit } from "./metric-unit";
 
@@ -89,6 +93,24 @@ export async function getMetricSeries(symbol: string) {
     quarterly: scaleSeries(series.data.quarterly, unit.factor),
   }, series.source, { fetchedAt: series.fetchedAt, stale: series.stale });
 }
+
+const SPLIT_QUIET_DAYS = 14;
+
+/** Önümüzdeki dört çeyreğin beklenen kârı, bir ABD birimi başına dolar
+ * (`lib/forward-eps.ts`). Bilanço takvimiyle aynı istek; birimi çevrilemeyen
+ * yabancı şirkette `null`. Toplu okumalar çağırmaz: sembol başına istek. */
+export const getForwardEps = cache(async (symbol: string): Promise<number | null> => {
+  const today = todayEt();
+  const [rows, unit, splits] = await Promise.all([
+    symbolEarnings(symbol).catch(() => []),
+    getMetricUnit(symbol),
+    getStockSplits([symbol], addEtDays(today, -SPLIT_QUIET_DAYS), today, { cached: true }),
+  ]);
+  /* Bölünmenin ertesinde beklentinin hangi paya ait olduğu kanıtlanamaz. */
+  if (unit.currency !== "USD" || (splits.ok && splits.data.length > 0)) return null;
+  const eps = forwardEpsOf(rows, today);
+  return eps === null ? null : (eps * unit.factor) / rowUnits(symbol);
+});
 
 export type StockMetrics = KeyMetrics & Pick<MetricUnit, "currency" | "conversion">;
 

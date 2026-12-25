@@ -281,7 +281,7 @@ export function RuleBenchLive({
           >
             <span className="rb-card-name">{station.name}</span>
             <span className="rb-card-score">
-              {index === 0 ? (data.eliminated ? labels.gateFail : labels.gatePass) : station.score === null ? "—" : Math.round(station.score)}
+              {index === 0 ? (data.eliminated ? labels.gateFail : station.statuses.includes("na") ? "—" : labels.gatePass) : station.score === null ? "—" : Math.round(station.score)}
             </span>
             <span className="rb-card-dots" aria-hidden="true">
               {station.statuses.map((status, rule) => (

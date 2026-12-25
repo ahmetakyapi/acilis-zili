@@ -1,15 +1,15 @@
 /* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (19 Aralık 2026, Mobil Tur 2). */
 /* HİSSE SEÇİMİ — kural kontrolünün görsel dili (3 Ekim).
-   Durum renkleri tek elden: geçti `--up`, dikkat `--brass`, kaldı `--down`,
+   Durum renkleri tek elden: geçti `--up`, dikkat `--brass-ink`, kaldı `--down`,
    veri yok sessiz. Mavi yalnızca etkileşim (bağlantı, odak). */
 
 :is(.cat,.row,.gate,.points li,.flagList li,.flagCounts > span)[data-status="pass"] { --st: var(--up); --st-wash: var(--up-wash); }
-:is(.cat,.row,.gate,.points li,.flagList li,.flagCounts > span)[data-status="warn"] { --st: var(--brass); --st-wash: var(--brass-wash); }
+:is(.cat,.row,.gate,.points li,.flagList li,.flagCounts > span)[data-status="warn"] { --st: var(--brass-ink); --st-wash: var(--brass-wash); }
 :is(.cat,.row,.gate,.points li,.flagList li,.flagCounts > span)[data-status="fail"] { --st: var(--down); --st-wash: var(--down-wash); }
 :is(.cat,.row,.gate,.points li,.flagList li,.flagCounts > span):is([data-status="na"], [data-status="neutral"]) { --st: var(--text-muted); --st-wash: var(--surface-sunken); }
 
 :is(.mini,.bandPill)[data-band="strong"],:is(.mini,.bandPill)[data-band="worth"] { --band: var(--up); --band-wash: var(--up-wash); }
-:is(.mini,.bandPill)[data-band="mixed"] { --band: var(--brass); --band-wash: var(--brass-wash); }
+:is(.mini,.bandPill)[data-band="mixed"] { --band: var(--brass-ink); --band-wash: var(--brass-wash); }
 :is(.mini,.bandPill)[data-band="weak"],:is(.mini,.bandPill)[data-band="eliminated"] { --band: var(--down); --band-wash: var(--down-wash); }
 :is(.mini,.bandPill)[data-band="limited"],:is(.mini,.bandPill)[data-band="none"] { --band: var(--text-muted); --band-wash: var(--surface-sunken); }
 

@@ -124,6 +124,10 @@ export function AuthForm({
     );
     return () => shake.cancel();
   }, [state]);
+  /* YAZILAN SİLİNMEZ (25 Aralık 2026). React eylem dönünce formu
+     `defaultValue`ya sıfırlıyor; şifre dışındaki alanlar burada tutulup geri
+     veriliyor. Şifre bilerek boş döner. */
+  const [kept, setKept] = useState<Record<string, string>>({});
   const [visiblePasswords, setVisiblePasswords] = useState<Record<string, boolean>>({});
 
   return (
@@ -167,7 +171,15 @@ export function AuthForm({
         </h1>
         <p className="mt-2 text-base text-body">{subtitle}</p>
 
-        <form action={formAction} className="mt-6 flex flex-col gap-4">
+        <form
+          action={formAction}
+          className="mt-6 flex flex-col gap-4"
+          onSubmit={(event) => {
+            if (pending) return event.preventDefault();
+            const data = new FormData(event.currentTarget);
+            setKept(Object.fromEntries(fields.filter((f) => f.type !== "password").map((f) => [f.name, String(data.get(f.name) ?? "")])));
+          }}
+        >
           {/* Hedef gizli alanla taşınır; sunucu tarafı ayrıca doğrular —
               istemciden gelen bir yola körlemesine yönlendirmek yok. */}
           {continueTo && (
@@ -188,6 +200,7 @@ export function AuthForm({
                   id={`auth-${field.name}`}
                   name={field.name}
                   type={field.type === "password" && visiblePasswords[field.name] ? "text" : field.type}
+                  defaultValue={field.type === "password" ? undefined : kept[field.name]}
                   required
                   placeholder={field.placeholder}
                   autoComplete={field.autoComplete}
@@ -266,7 +279,7 @@ export function AuthForm({
               yani bekleme yüzlerce milisaniye — kullanıcı formun donduğunu
               sanıp tekrar tıklıyor, tıklama engelli olduğu için hiçbir şey
               olmuyor ve "bozuk" hissi büyüyordu. */}
-          <Button type="submit" disabled={pending} size="lg" className="mt-2">
+          <Button type="submit" aria-disabled={pending || undefined} size="lg" className="mt-2 aria-disabled:opacity-60">
             {pending && (
               <span
                 aria-hidden

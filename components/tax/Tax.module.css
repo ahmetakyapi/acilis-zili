@@ -723,8 +723,8 @@ select.cell[data-side="sell"] { color:var(--brass-ink); }
 .rates { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px 20px; margin:14px 0 12px; padding-top:14px; border-top:1px solid var(--line-soft); }
 .rates dt, .facts dt { font-size:13px; font-weight:500; line-height:1.3; color:var(--text-muted); }
 .rates dd, .facts dd { margin:3px 0 0; font-size:22px; font-weight:600; line-height:1.1; letter-spacing:-.025em; color:var(--text-strong); white-space:nowrap; }
-.rateHint { display:block; margin-top:6px; font-size:13px; line-height:1.45; color:var(--text-muted); }
-.factTrack { display:block; height:5px; margin-top:8px; border-radius:3px; background:var(--line-soft); overflow:hidden; }
+.rates dd.rateHint { letter-spacing:0; font-weight:400; white-space:normal; display:block; margin-top:6px; font-size:13px; line-height:1.45; color:var(--text-muted); }
+.factTrack, :is(.facts, .rates) dd.factTrack { display:block; height:5px; margin-top:8px; border-radius:3px; background:var(--line-soft); overflow:hidden; }
 .factBar { display:block; height:100%; border-radius:3px; background:var(--text-muted); }
 .factBar[data-tone="effective"] { background:var(--primary); }
 
@@ -742,7 +742,7 @@ select.cell[data-side="sell"] { color:var(--brass-ink); }
 @container (min-width:400px) { .facts[data-cols="3"] { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 @container (max-width:399px) { .facts[data-cols="3"] > :last-child { grid-column:1 / -1; } }
 .facts dd.factDate { font-size:16px; line-height:1.3; letter-spacing:-.01em; white-space:normal; }
-.factWas { display:block; margin-top:4px; font-size:13px; font-weight:400; color:var(--text-muted); }
+.facts dd.factWas { letter-spacing:0; line-height:1.4; white-space:normal; display:block; margin-top:4px; font-size:13px; font-weight:400; color:var(--text-muted); }
 .more { border-top:1px solid var(--line-soft); }
 .more > summary { display:inline-flex; align-items:center; gap:6px; min-height:44px; cursor:pointer; list-style:none; font-size:14px; font-weight:600; color:var(--primary-ink); }
 .more > summary::-webkit-details-marker { display:none; }

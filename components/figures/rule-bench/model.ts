@@ -131,7 +131,7 @@ const count = (statuses: CheckStatus[], status: CheckStatus) => statuses.filter(
 export function readoutOf(data: BenchData, index: number | null, text: BenchText): string {
   if (index !== null) {
     const station = data.stations[index];
-    if (index === 0) return `${station.name} · ${data.eliminated ? text.gateFail : text.gatePass}`;
+    if (index === 0) return `${station.name} · ${data.eliminated ? text.gateFail : station.statuses.includes("na") ? text.missing.replace("{n}", String(count(station.statuses, "na"))) : text.gatePass}`;
     const parts = [station.name];
     if (station.score !== null) parts.push(text.score.replace("{n}", String(Math.round(station.score))));
     parts.push(...tally(station.statuses, text));

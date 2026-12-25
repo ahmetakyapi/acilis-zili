@@ -7,9 +7,9 @@
 .strip { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:6px; min-width:0; }
 .day { display:grid; gap:6px; min-width:0; }
 .turn { min-height:16px; font-size:13px; line-height:16px; font-weight:600; letter-spacing:.04em; white-space:nowrap; }
-.turn[data-verdict="buy"] { color:var(--verdict-buy); }
-.turn[data-verdict="hold"] { color:var(--verdict-hold); }
-.turn[data-verdict="sell"] { color:var(--verdict-sell); }
+.turn[data-verdict="buy"] { color:var(--up); }
+.turn[data-verdict="hold"] { color:var(--hold-ink); }
+.turn[data-verdict="sell"] { color:var(--down); }
 .cells { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:2px; height:14px; }
 .cells > i { border-radius:3px; background:var(--line-soft); }
 .cells > i:first-child { border-radius:999px 3px 3px 999px; }

@@ -105,6 +105,8 @@ const en: typeof tr = {
   },
 
   common: {
+    readFailed: "Can't Be Read Right Now",
+    readFailedHint: "The records can't be read right now; this is not an empty list. Try again shortly.",
     scrollPrev: "Scroll Back",
     scrollNext: "Scroll Forward",
     loading: "Loading",
@@ -715,6 +717,7 @@ const en: typeof tr = {
 
   technical: {
     atPublicationComment: "Commentary at Publication",
+    notAdviceShort: "Not Investment Advice",
     sinceAnalysis: "Since Analysis",
     eyebrow: "Daily Technical Outlook",
     title: "Technical Analysis",
@@ -941,6 +944,7 @@ const en: typeof tr = {
     },
     riskReward: "Risk / Reward",
     riskRewardValue: "1 : {n}",
+    riskOverReward: "In this plan the risk is larger than the reward to the first target.",
     riskLeg: "Risk",
     rewardLeg: "Reward",
     riskAnchor: "From the Zone Top · {n}",
@@ -1092,7 +1096,7 @@ const en: typeof tr = {
     website: "Website",
     metrics: "Key Metrics",
     peRatio: "P/E Ratio",
-    forwardPe: "Forward P/E",
+    forwardPe: "Forward P/E (4 Quarters)",
     movingAverages: "Moving Averages",
     movingAverageRow: "{n}-Day",
     movingAverageShort: "{n}D",

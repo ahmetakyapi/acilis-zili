@@ -127,6 +127,8 @@ const tr = {
   },
 
   common: {
+    readFailed: "Şu An Okunamıyor",
+    readFailedHint: "Kayıtlar şu an okunamıyor; bu boş bir liste değil. Birazdan yeniden dene.",
     scrollPrev: "Geri Kaydır",
     scrollNext: "İleri Kaydır",
     loading: "Yükleniyor",
@@ -981,6 +983,7 @@ const tr = {
      aynı sözlük. Burada yalnızca bu ekranlara özgü olanlar var. */
   technical: {
     atPublicationComment: "Yayın Anındaki Yorum",
+    notAdviceShort: "Yatırım Tavsiyesi Değildir",
     sinceAnalysis: "Analizden Bu Yana",
     eyebrow: "Günlük Teknik Görünüm",
     title: "Teknik Analiz",
@@ -1256,6 +1259,7 @@ const tr = {
     riskReward: "Risk / Getiri",
     /* "1 : 2,4" — bir birim riske karşı kaç birim getiri. */
     riskRewardValue: "1 : {n}",
+    riskOverReward: "Bu planda risk, ilk hedefin getirisinden büyük.",
     /* Bacakların adı; yanına ham tutar ve yüzde yazılıyor. */
     riskLeg: "Risk",
     rewardLeg: "Getiri",
@@ -1443,7 +1447,7 @@ const tr = {
     website: "Web Sitesi",
     metrics: "Temel Göstergeler",
     peRatio: "F/K Oranı",
-    forwardPe: "İleri F/K",
+    forwardPe: "İleri F/K (4 Çeyrek)",
     movingAverages: "Hareketli Ortalamalar",
     movingAverageRow: "{n} Günlük",
     /* Fiyat cetvelindeki çentik etiketi — dar, satırdaki adın kısası. */

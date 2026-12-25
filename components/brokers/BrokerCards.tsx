@@ -349,7 +349,7 @@ export function BrokerCards({
               <div key={card.id} className={cn(styles.cmpHead, styles.brand)} style={brandVars(card.id) as React.CSSProperties}>
                 <div className={styles.cmpName}>
                   <BrokerMark id={card.id} name={card.name} size="md" />
-                  <h4>{card.name}</h4>
+                  <h3>{card.name}</h3>
                   <button
                     type="button"
                     className={styles.cmpRemove}

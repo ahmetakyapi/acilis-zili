@@ -26,7 +26,7 @@
   background: var(--band); color: var(--on-primary); font-size: 20px; font-weight: 700;
 }
 .rb-score > span { display: grid; font-size: 16px; font-weight: 600; line-height: 1.15; }
-.rb-score small { font-size: 13px; font-weight: 600; opacity: .8; }
+.rb-score small { font-size: 13px; font-weight: 600; color: var(--text-muted); }
 .rb-counts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .rb-counts li { display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 12px; border-radius: 10px; background: var(--surface-sunken); font-size: 15px; font-weight: 600; color: var(--text-body); }
 .rb-counts b { font-size: 18px; font-weight: 600; }

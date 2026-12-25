@@ -1,5 +1,6 @@
 import { indexMemberOf } from "@/db/seed/indices";
-import { getMetricUnit, getRawMetrics } from "@/lib/stock-metrics";
+import { forwardPeOf } from "@/lib/forward-eps";
+import { getForwardEps, getMetricUnit, getRawMetrics } from "@/lib/stock-metrics";
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { z } from "zod";
@@ -113,7 +114,10 @@ async function build(symbols: string[], range: CompareRange): Promise<Built | nu
     getSymbolNames(symbols),
     ...symbols.map((symbol) => getRawMetrics(symbol)),
   ]);
-  const units = await Promise.all(symbols.map((symbol) => getMetricUnit(symbol)));
+  const [units, forwards] = await Promise.all([
+    Promise.all(symbols.map((symbol) => getMetricUnit(symbol))),
+    Promise.all(symbols.map((symbol) => getForwardEps(symbol).catch(() => null))),
+  ]);
 
   const statsOf = (symbol: string) => {
     const closes = completedCloses(bars[symbol], expected, { weekly, daily: daily[symbol] });
@@ -146,13 +150,13 @@ async function build(symbols: string[], range: CompareRange): Promise<Built | nu
       const gics = meta?.sector ?? indexMemberOf(s.symbol)?.sector ?? null;
       const raw = metric?.ok ? metric.data : null;
       const m = raw ? storedMetricsFrom(raw) : null;
-      const forwardPe = raw && typeof raw.forwardPE === "number" && Number.isFinite(raw.forwardPE) && raw.forwardPE > 0 ? raw.forwardPE : null;
       /* F/K yalnız dolarla raporlayanda ve son TAMAMLANMIŞ kapanıştan
          (yazma katmanı): ADR'de hisse başı kâr ana borsanın parasında. */
       const usd = units[i]?.currency === "USD";
       const lastClose = completedCloses(bars[s.symbol], expected, { weekly, daily: daily[s.symbol] })!.at(-1)!.close;
-      const pe = usd && m && bandFiyatiKapsiyorMu(lastClose, m.low52, m.high52)
-        ? peRatioOf(lastClose, m.epsTTM) : null;
+      const ownShare = usd && m !== null && bandFiyatiKapsiyorMu(lastClose, m.low52, m.high52);
+      const pe = ownShare ? peRatioOf(lastClose, m.epsTTM) : null;
+      const forwardPe = ownShare ? forwardPeOf(lastClose, forwards[i] ?? null) : null;
       const vsMarket = market && market.from === s.from ? s.returnPct - market.returnPct : null;
       const fundamentals = m
         ? Object.fromEntries(
@@ -227,7 +231,7 @@ export async function getCompareNote(symbols: string[], range: CompareRange, cli
       /* v5: para birimi bilinmeyen ve pay sınıfı uyuşmayan eski F/K
          değerleri yeni metne taşınmasın. */
       /* v6 (22 Aralık): model sürümü değişti (lib/claude-models.ts). */
-      ["compare-note-v8", b.key],
+      ["compare-note-v9", b.key],
       { revalidate: 36 * 3600, tags: ["stock-insight"] },
     )();
     /* Figürün sayıları her istekte aynı seans barlarından (hisse notuyla aynı). */

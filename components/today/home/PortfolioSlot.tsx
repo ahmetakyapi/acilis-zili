@@ -126,7 +126,8 @@ function PortfolioSummary({
   const showDay = basisLabel !== null && day.covered > 0;
   const rest = model.slices.find((slice) => slice.symbol === null);
   const rows = model.holdings.slice(0, MAX_ROWS);
-  const count = views.length;
+  /* Parti değil şirket sayılır; Portföy ekranı da öyle (allocation.ts). */
+  const count = new Set(views.map((view) => view.symbol)).size;
 
   /* K/Z ölçüleri: dolar ve lira, yan yana. */
   const tiles = [

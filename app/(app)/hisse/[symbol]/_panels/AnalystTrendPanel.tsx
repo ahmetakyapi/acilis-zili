@@ -87,7 +87,8 @@ export async function AnalystTrendPanel({ symbol, locale, t }: { symbol: string;
                 .replace("{n}", String(total))
                 .replace("{share}", share === null ? "–" : String(Math.round(share)));
               return (
-                <li key={period} role="img" aria-label={label} data-last={i === n - 1 || undefined}>
+                <li key={period} data-last={i === n - 1 || undefined}>
+                  <span className="sr-only">{label}</span>
                   <span className={visuals.shareMonth} aria-hidden>
                     {monthOf(period)} <b>{yearOf(period)}</b>
                   </span>

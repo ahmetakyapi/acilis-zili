@@ -189,6 +189,7 @@ export function PlanRail({
           ))}
         </p>
       )}
+      {rr && rr.ratio < 0.95 && <p className={styles.riskWarn}>{t.technical.riskOverReward}</p>}
     </div>
   );
 }

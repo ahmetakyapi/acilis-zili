@@ -8,11 +8,11 @@ import type { EarningsEntry } from "./providers/types";
 
 /**
  * Sembolün bilanço geçmişi + geleceği, sağlayıcıdan (geçmiş ~13 ay, gelecek
- * ~4 ay; 6 saat önbellekli). Yerel tablo yalnız yakın aralığı tutar.
+ * ~13 ay: ileri F/K dört çeyreğin beklentisini okuyor; 6 saat önbellekli). Yerel tablo yalnız yakın aralığı tutar.
  */
 export async function symbolEarnings(symbol: string): Promise<EarningsEntry[]> {
   const today = todayEt();
-  const result = await getEarningsCalendar(addEtDays(today, -400), addEtDays(today, 120), symbol);
+  const result = await getEarningsCalendar(addEtDays(today, -400), addEtDays(today, 400), symbol);
   return result.ok ? result.data : [];
 }
 

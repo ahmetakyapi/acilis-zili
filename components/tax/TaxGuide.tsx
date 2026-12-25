@@ -123,13 +123,13 @@ export function TaxGuide({
                 <div key={fact.label}>
                   <dt>{fact.label}</dt>
                   <dd className="numeral">{pct(fact.value)}</dd>
-                  <span className={styles.factTrack} aria-hidden data-motion-track>
+                  <dd className={styles.factTrack} aria-hidden data-motion-track>
                     <span
                       className={styles.factBar}
                       data-motion-draw="line"
                       style={{ width: `${(fact.value / US_WITHHOLDING.none) * 100}%` }}
                     />
-                  </span>
+                  </dd>
                 </div>
               ))}
               <div>
@@ -161,9 +161,9 @@ export function TaxGuide({
                     <dt>{fact.label}</dt>
                     <dd className="numeral">{fact.now ? money(fact.now) : "—"}</dd>
                     {fact.was ? (
-                      <span className={styles.factWas}>
-                        <span className="numeral">{fill(G.changesFrom, { year: CHANGES_YEAR - 1, value: money(fact.was) })}</span>
-                      </span>
+                      <dd className={`${styles.factWas} numeral`}>
+                        {fill(G.changesFrom, { year: CHANGES_YEAR - 1, value: money(fact.was) })}
+                      </dd>
                     ) : null}
                   </div>
                 ))}
@@ -365,15 +365,15 @@ function TariffStairs({
               <div key={rate.tone}>
                 <dt>{rate.label}</dt>
                 <dd className="numeral">{pct(Math.round(rate.value * 100) / 100)}</dd>
-                <span className={styles.factTrack} aria-hidden data-motion-track>
+                <dd className={styles.factTrack} aria-hidden data-motion-track>
                   <span
                     className={styles.factBar}
                     data-tone={rate.tone}
                     data-motion-draw="line"
                     style={{ width: `${(rate.value / top) * 100}%` }}
                   />
-                </span>
-                <span className={styles.rateHint}>{rate.hint}</span>
+                </dd>
+                <dd className={styles.rateHint}>{rate.hint}</dd>
               </div>
             ))}
           </dl>

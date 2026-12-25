@@ -1,3 +1,4 @@
+import { dbBlock } from "@/lib/db-monitor";
 import { Suspense } from "react";
 import { ArrowDown } from "@phosphor-icons/react/dist/ssr";
 import { QueryTransition } from "@/components/layout/QueryTransition";
@@ -288,7 +289,7 @@ export default async function AnalysesPage(
 
       {byDate.length === 0 ? (
         <Panel>
-          <EmptyState title={t.analysis.empty} hint={t.analysis.emptyHint} scene="chart" />
+          <EmptyState title={dbBlock() ? t.common.readFailed : t.analysis.empty} hint={dbBlock() ? t.common.readFailedHint : t.analysis.emptyHint} scene="chart" />
         </Panel>
       ) : (
         <AnalysisSearchProvider>

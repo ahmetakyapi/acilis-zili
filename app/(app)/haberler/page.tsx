@@ -1,3 +1,4 @@
+import { dbBlock } from "@/lib/db-monitor";
 import { PageShare } from "@/components/article/PageShare";
 import { QueryTransition } from "@/components/layout/QueryTransition";
 import { LoadingFallback } from "@/components/ui/LoadingState";
@@ -226,7 +227,7 @@ async function NewsList({ symbolFilter, briefing }: { symbolFilter: string | nul
   }
 
   if (items.length === 0) {
-    return <div className={feed.feed}>{briefing}<EmptyState title={t.news.empty} scene="press" /></div>;
+    return <div className={feed.feed}>{briefing}<EmptyState title={dbBlock() ? t.common.readFailed : t.news.empty} hint={dbBlock() ? t.common.readFailedHint : undefined} scene="press" /></div>;
   }
 
   const zone = displayZone(locale);

@@ -120,7 +120,7 @@ export function BrokerTable({
         {brokers.map((broker) => (
           <article key={broker.id} className={styles.tariffCard} aria-label={broker.name}>
             <header>
-              <h4>{broker.name}</h4>
+              <h3>{broker.name}</h3>
               {broker.channel && <span>{pick(broker.channel)}</span>}
               {!broker.domestic && <span>{L.foreign}</span>}
             </header>

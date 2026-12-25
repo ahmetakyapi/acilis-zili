@@ -92,11 +92,13 @@
 /* Dar satır (telefon, dar sütun): şerit alt kata, tam genişlik. */
 @container (max-width: 380px) {
   .row {
-    grid-template-columns:auto minmax(0, 1fr) auto;
-    grid-template-areas:"logo id lead" "logo quote lead" "band band band";
+    /* 25 Aralık 2026: görüş hapı uzaklık etiketiyle aynı satırdaydı ve
+       altında kalıyordu; uzaklık artık şeridin yanında, tek satır. */
+    grid-template-columns:auto minmax(72px, 1fr) auto;
+    grid-template-areas:"logo id id" "logo quote quote" "band band lead";
     row-gap:6px;
   }
-  .band { margin-top:4px; }
+  .lead { display:flex; align-items:baseline; gap:6px; }
 }
 
 @media (hover:hover) {

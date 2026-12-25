@@ -174,7 +174,16 @@ export function AccountMenu({
     /* Masaüstünde kök başlığın tam boyunu alıyor: panelin `top` değeri
        düğmenin değil başlığın altından ölçülüyor ve panel hairline'ın 8
        piksel altına iniyor — "Daha Fazla" paneliyle aynı üst çizgi. */
-    <div className={cn("relative flex items-center gap-2 lg:h-full", className)}>
+    <div
+      className={cn("relative flex items-center gap-2 lg:h-full", className)}
+      /* Odak panelden çıkınca panel kapanır, yoksa klavye altındaki
+         görünmeyen öğelerde geziyordu. Hedefsiz kayıp (boş yere basmak,
+         pencere değişmek) sayılmaz. */
+      onBlur={(event) => {
+        const next = event.relatedTarget as Node | null;
+        if (open && next && !event.currentTarget.contains(next)) close(false);
+      }}
+    >
       {/* Alan varsa doğrudan geçiş. Dar başlıkta iki yazılı seçenek daima
           hesap panelinde. İkon uygulanacak temayı gösterir. */}
       <button
@@ -255,6 +264,8 @@ export function AccountMenu({
           <motion.div
             key="account-panel"
             role="dialog"
+            /* Boş yere basmak odağı panelde tutar, dışarı kaçırıp kapatmaz. */
+            tabIndex={-1}
             aria-label={labels.account}
             initial={{ opacity: 0, y: -4, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -265,7 +276,7 @@ export function AccountMenu({
             /* Zemin `--overlay-surface`, `--surface-solid` DEĞİL: ikincisi koyu
                temada saydam (beyazın %4,5'i) çünkü sayfa üstündeki kartlar için
                tasarlandı — panelin arkasından sayfa başlığı okunuyordu. */
-            className="absolute right-0 top-[calc(100%+9px)] z-20 w-[268px] overflow-hidden rounded-xl border border-line bg-overlay-surface shadow-(--shadow-floating)"
+            className="outline-none absolute right-0 top-[calc(100%+9px)] z-20 w-[268px] overflow-hidden rounded-xl border border-line bg-overlay-surface shadow-(--shadow-floating)"
           >
             {/* ===== 1 · Kimlik ===== */}
             <div className="relative flex items-center gap-3 px-4 py-4">

@@ -438,7 +438,7 @@
 }
 .cmpHead .badge { justify-self: start; }
 .cmpName { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.cmpName h4 { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.2; color: var(--text-strong); overflow-wrap: anywhere; }
+.cmpName h3 { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.2; color: var(--text-strong); overflow-wrap: anywhere; }
 .cmpRemove {
   display: grid;
   place-items: center;
@@ -489,7 +489,7 @@
   .cmpGrid { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); column-gap: 8px; }
   .cmpHead { padding: 12px 8px 9px; }
   .cmpName { flex-wrap: wrap; row-gap: 4px; }
-  .cmpName h4 { order: 3; flex-basis: 100%; font-size: 14px; overflow-wrap: anywhere; }
+  .cmpName h3 { order: 3; flex-basis: 100%; font-size: 14px; overflow-wrap: anywhere; }
   .cmpFee b { font-size: 18px; }
   .cmpCell { grid-template-columns: minmax(0, 1fr); gap: 2px; justify-items: start; }
   /* ~105 piksellik sütunda lisans hapı dört satırlık bir yumruya, simgeli

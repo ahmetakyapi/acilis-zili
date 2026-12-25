@@ -210,6 +210,7 @@
 @container allocation (max-width: 310px) {
   .allocationBody { gap: 0.75rem; }
   .ring { width: 6.25rem; }
+  .ringNumber { font-size: 1.6rem; line-height: 1; }
   .legend button { gap: 0.3rem; }
 }
 @container allocation (max-width: 262px) {
