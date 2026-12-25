@@ -6,7 +6,7 @@ import { getPortfolioPositions } from "@/lib/portfolio-data";
 import { closeOnOrAfter } from "@/lib/profile-showcase";
 import { getChartBars, getPaidBars, getQuotes } from "@/lib/providers";
 import type { Bar } from "@/lib/providers/types";
-import { buildReturnTimeline, spyAnchorDay, type DayClose, type Timeline } from "@/lib/return-timeline";
+import { buildReturnTimeline, spyBaseDay, type DayClose, type Timeline } from "@/lib/return-timeline";
 
 /**
  * "Alıştan Bugüne" çizgisinin verisi (25 Ekim). Hesap saf çekirdekte
@@ -23,8 +23,8 @@ import { buildReturnTimeline, spyAnchorDay, type DayClose, type Timeline } from 
  *
  * GEÇMİŞ: en eski alış son bir yıl içindeyse günlük kapanış, değilse
  * haftalık (5 yıl; RANGE_SPECS tavanı). SPY tabanı vitrinin kuralıyla
- * (`closeOnOrAfter`, önce günlük sonra haftalık) ve alış AYININ ilk
- * kapanışından (`spyAnchorDay`, gizlilik gerekçesi orada).
+ * (`closeOnOrAfter`, önce günlük sonra haftalık) ; gün /portfoy'da
+ * alışın kendisi, profilde AYIN ilk kapanışı (`spyBaseDay`).
  */
 
 /** Günlük seriye inen en eski alış — 1Y barın geriye bakışı (370 gün) payıyla. */
@@ -73,8 +73,8 @@ export const loadReturnTimeline = cache(
         costUsd: p.costUsd,
         boughtAt: p.boughtAt,
         spyBase:
-          closeOnOrAfter(daily, spyAnchorDay(p.boughtAt), spyPrice, 0) ??
-          closeOnOrAfter(weeklySpy, spyAnchorDay(p.boughtAt), spyPrice, 6),
+          closeOnOrAfter(daily, spyBaseDay(p.boughtAt, key), spyPrice, 0) ??
+          closeOnOrAfter(weeklySpy, spyBaseDay(p.boughtAt, key), spyPrice, 6),
       })),
       series,
       spy: toDays(weekly ? weeklySpy : daily),

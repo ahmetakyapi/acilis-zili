@@ -1,4 +1,5 @@
 import { CheckCircle, WarningCircle, XCircle } from "@phosphor-icons/react/dist/ssr";
+import { FoldToggle } from "@/components/ui/FoldToggle";
 import { Panel, PanelHeader } from "@/components/ui/primitives";
 import type { Dictionary } from "@/lib/i18n";
 import { SCREEN_CATEGORIES, type Check, type CheckStatus, type ScreenCategory } from "@/lib/screening";
@@ -80,6 +81,11 @@ export function ChecksPanel({ data, locale, t, v }: { data: ScreenData; locale: 
     category,
     checks: data.result.checks.filter((check) => check.category === category),
   })).filter((group) => group.checks.length > 0);
+  /* GEÇEN KURALLAR TELEFONDA KATLI (25 Aralık). Tablo 390'da 3.100 pikseldi;
+     okurun baktığı önce kalan, dikkat isteyen ve ölçülemeyen kurallar.
+     Üçten azı katlanmaz: anahtar kazandırdığından çok yer tutar. */
+  const passed = data.result.checks.filter((check) => check.status === "pass").length;
+  const hidden = passed >= 3 && passed < data.result.checks.length ? passed : 0;
   return (
     <Panel>
       <PanelHeader title={t.checksTitle} meta={t.coverage.replace("{n}", String(data.result.coverage))} />
@@ -89,9 +95,21 @@ export function ChecksPanel({ data, locale, t, v }: { data: ScreenData; locale: 
         <span>{t.colValue}</span>
         <span>{t.colStatus}</span>
       </div>
-      {groups.map((group) => (
-        <CheckGroup key={group.category} category={group.category} checks={group.checks} data={data} locale={locale} t={t} v={v} />
-      ))}
+      <div className={styles.checksFold}>
+        <FoldToggle
+          id="kural-listesi"
+          phone
+          hiddenCount={hidden}
+          more={t.checksMore.replace("{n}", String(hidden))}
+          less={t.checksLess}
+        >
+          <div>
+            {groups.map((group) => (
+              <CheckGroup key={group.category} category={group.category} checks={group.checks} fold={hidden > 0} data={data} locale={locale} t={t} v={v} />
+            ))}
+          </div>
+        </FoldToggle>
+      </div>
       {/* Kulvarın okunuşu tek künyede, panelin içinde (ekran düzeni 6). */}
       <p className={styles.gaugeNote}>{v.gaugeNote}</p>
     </Panel>
@@ -101,6 +119,7 @@ export function ChecksPanel({ data, locale, t, v }: { data: ScreenData; locale: 
 function CheckGroup({
   category,
   checks,
+  fold,
   data,
   locale,
   t,
@@ -108,6 +127,8 @@ function CheckGroup({
 }: {
   category: ScreenCategory;
   checks: Check[];
+  /** Geçen satırlar telefonda katlansın mı; hepsi geçtiyse grup bütün katlanır. */
+  fold: boolean;
   data: ScreenData;
   locale: string;
   t: T;
@@ -115,16 +136,17 @@ function CheckGroup({
 }) {
   const measured = measuredCount(checks);
   return (
-    <section className={styles.group}>
+    <section className={styles.group} data-fold={(fold && checks.every((check) => check.status === "pass")) || undefined}>
       <div className={styles.groupHead}>
         <h3>{t.categories[category]}</h3>
-        <span>{t.measured.replace("{m}", String(measured)).replace("{n}", String(checks.length))}</span>
+        {/* Katlıyken sayaç görünen satırlarla uyuşmaz (arayuz.md); açılınca gelir. */}
+        <span data-fold={fold || undefined}>{t.measured.replace("{m}", String(measured)).replace("{n}", String(checks.length))}</span>
       </div>
       <ul className={styles.rows}>
         {checks.map((check) => {
           const value = formatCheckValue(check, locale, t, "cell");
           return (
-            <li key={check.id} className={styles.row} data-status={check.status}>
+            <li key={check.id} className={styles.row} data-status={check.status} data-fold={(fold && check.status === "pass") || undefined}>
               <span className={styles.rowName}>{t.checks[check.id].name}</span>
               <span className={styles.rowRule}>{t.checks[check.id].rule}</span>
               <span className={styles.rowValue} data-empty={value === null && !(check.id === "runway" && check.status === "pass")}>

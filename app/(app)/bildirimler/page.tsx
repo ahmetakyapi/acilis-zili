@@ -16,7 +16,7 @@ import { auth } from "@/auth";
 import { markInboxReadAction } from "@/app/actions/inbox";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { InboxFilterProvider, InboxFilterRail, InboxFilterScope } from "@/components/notifications/InboxFilter";
-import { InboxItemLink, InboxNewDot } from "@/components/notifications/InboxLatch";
+import { InboxItemLink, InboxNewDot, InboxSummary } from "@/components/notifications/InboxLatch";
 import styles from "@/components/notifications/InboxList.module.css";
 import { MarkInboxRead } from "@/components/notifications/MarkInboxRead";
 import { Button, EmptyState, LogoTile, PageHeader, Panel, PanelHeader } from "@/components/ui/primitives";
@@ -122,7 +122,7 @@ export default async function InboxPage() {
       <InboxFilterProvider key={groups.map((group) => group.key).join("-")}>
         <PageHeader
           title={L.title}
-          subtitle={summary}
+          subtitle={<InboxSummary unread={unread} text={summary} />}
           action={
             unread > 0 ? (
               <form action={markInboxReadAction}>

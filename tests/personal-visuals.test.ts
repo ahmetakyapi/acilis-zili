@@ -10,6 +10,7 @@ import {
   monthTicks,
   profilePoints,
   spyAnchorDay,
+  spyBaseDay,
   type DayClose,
   type TimelineLot,
 } from "../lib/return-timeline";
@@ -286,6 +287,9 @@ test("profilePoints: tamamlanmış ayların son noktası, bu ayın ara noktalar�
     { day: "2026-10-25", portfolio: 5.6, spy: 1.3 },
   ]);
   assert.equal(spyAnchorDay("2026-06-17"), "2026-06-01");
+  /* Başkasının gördüğü ekran ay başından, sahibin kendi ekranı alış gününden. */
+  assert.equal(spyBaseDay("2026-06-17", "showcase"), "2026-06-01");
+  assert.equal(spyBaseDay("2026-06-17", "portfolio"), "2026-06-17");
 });
 
 /* ------------------------------------------- Profil gizliliği (KVKK) */

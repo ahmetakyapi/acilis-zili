@@ -358,6 +358,13 @@
       "when": 1798190441334,
       "tag": "0050_drop_brk_b_duplicate",
       "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1798213549136,
+      "tag": "0051_content_figure_fixes",
+      "breakpoints": true
     }
   ]
 }
