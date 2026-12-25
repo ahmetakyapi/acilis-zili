@@ -131,3 +131,14 @@ test("yarım günün ertesinde akşam seansı 17:00'de biten paket güncel", () 
   assert.equal(packCurrent(pack(est("16:59"), est("17:20")), status, 900, cumartesi), true);
   assert.equal(packCurrent(pack(est("12:59"), est("13:30")), status, 900, cumartesi), false);
 });
+
+test("donmuş akış: yanıt taze ama kalabalık paketin en yeni işlemi saatler önce", () => {
+  const now = edt("2026-09-22", "14:00");
+  const status = getMarketStatus(now, HOLIDAYS);
+  const crowd = (tradedAt: Date) =>
+    ok(Object.fromEntries(["A", "B", "C", "D", "E"].map((symbol) => [symbol, { ...quote(tradedAt).SNDK!, symbol }])), "alpaca", { fetchedAt: now });
+  assert.equal(packCurrent(crowd(edt("2026-09-22", "10:05")), status, 60, now), false);
+  assert.equal(packCurrent(crowd(edt("2026-09-22", "13:40")), status, 60, now), true);
+  /* Tek hisse susabilir: az işlem göreni bayat saymıyoruz. */
+  assert.equal(packCurrent(pack(edt("2026-09-22", "10:05"), now), status, 60, now), true);
+});

@@ -72,6 +72,6 @@ test("pencere dışı ya da boş manşet: gerekçe yok", () => {
 test("kaynaksız manşet parantezsiz; gövdeye ikinci satır", () => {
   const reason = pickAlertReason({ note: null, headlines: [headline("Plain", 1, { source: " " })], now: NOW })!;
   assert.equal(reasonLine(reason, "en"), "Plain");
-  assert.equal(withReason("NVDA 150 $ hedefini geçti.", reason, "tr"), "NVDA 150 $ hedefini geçti.\nPlain");
+  assert.equal(withReason("NVDA 150 $ hedefini geçti.", reason, "tr"), "NVDA 150 $ hedefini geçti.\nSon Haber: Plain");
   assert.equal(withReason("Gövde", undefined, "tr"), "Gövde");
 });

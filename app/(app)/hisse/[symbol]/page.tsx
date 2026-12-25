@@ -808,7 +808,7 @@ export default async function StockPage(
           bölüm tek temettü satırına iner — stock.module.css → "BOŞ BİLANÇO
           BÖLÜMÜ" (29 Kasım 2026, Görsel Tur 9). */}
       <section id="stock-earnings" className={cn(styles.chapter, styles.earningsChapter)}>
-        <ChapterHeading title={t.stock.chapterEarnings} dek={earningsDek(nextReport, status.etDate, t)} />
+        <ChapterHeading title={t.stock.chapterEarnings} dek={earningsDek(nextReport, locale, t)} />
         {/* Son bilançonun Claude notu — yalnız son 10 günde açıklanan
             bilançoda; yoksa hiçbir şey basılmıyor (yedek de yok). */}
         <Suspense fallback={null}>

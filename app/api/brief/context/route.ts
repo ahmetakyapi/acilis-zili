@@ -239,7 +239,8 @@ export async function GET(request: Request) {
         previous: row.prevValue,
         unit: row.unit,
         period: row.periodLabel,
-        next_release: row.nextReleaseAt,
+        /* Geçmiş tarih "sıradaki açıklama" diye metne girmesin. */
+        next_release: row.nextReleaseAt && row.nextReleaseAt >= today ? row.nextReleaseAt : null,
       })),
   });
 }
