@@ -5,12 +5,17 @@ import { legacyRedirects } from "./lib/route-redirects";
 /**
  * Güvenlik başlıkları.
  *
- * Hiçbiri yoktu. Buradakiler "kırılma riski sıfıra yakın, faydası somut"
- * kümesi — tam bir CSP bilinçli olarak dışarıda: Next'in satır içi
- * önyükleme script'i ve satır içi stiller `unsafe-inline` gerektiriyor, o da
- * CSP'nin XSS'e karşı faydasının büyük kısmını götürüyor. Nonce tabanlı
- * doğru bir CSP ayrı bir iş; yarım yapılmış hâli yanlış bir güvenlik hissi
- * verir.
+ * Hiçbiri yoktu; önce "kırılma riski sıfıra yakın, faydası somut" küme geldi.
+ *
+ * KAYNAK SINIRI (25 Aralık 2026). `script-src`te `'unsafe-inline'` DURUYOR:
+ * Next'in önyükleme script'i ve tema betiği satır içi; nonce her sayfayı
+ * dinamik yapardı (statik ve ISR sayfalar önbellekten düşer). Yani bu CSP
+ * satır içi enjeksiyonu DURDURMAZ, o iş metnin kaçışında. Kapattığı:
+ * dış alan adından betik yüklemek, verinin `fetch` ile dışarı gitmesi,
+ * formun başka siteye gönderilmesi, `<base>` ile adres kaydırma, eklenti.
+ * Görsel kaynağı `https:`: haber ve logo görselleri sayısız alan adından.
+ * `wasm-unsafe-eval` + `blob:` worker: tarayıcıdaki PDF okuması (vergi).
+ * `unsafe-eval` yalnız `next dev`de (React hata yığını).
  *
  * frame-ancestors CSP olarak da veriliyor çünkü X-Frame-Options'ın aksine
  * modern tarayıcılarda önceliği var; ikisi birlikte duruyor, eski
@@ -35,10 +40,31 @@ const BASE_SECURITY_HEADERS = [
   },
 ];
 
+const DEV = process.env.NODE_ENV === "development";
+const SOURCE_POLICY = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${DEV ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https:",
+  "font-src 'self' data:",
+  "media-src 'self' blob:",
+  `connect-src 'self'${DEV ? " ws:" : ""}`,
+  "worker-src 'self' blob:",
+  "frame-src 'self'",
+  "manifest-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join("; ");
+const csp = (ancestors: string) => ({
+  key: "Content-Security-Policy",
+  value: `${SOURCE_POLICY}; frame-ancestors ${ancestors}`,
+});
+
 const SECURITY_HEADERS = [
   // Tıklama hırsızlığı: site başka bir sayfanın içine gömülemez.
   { key: "X-Frame-Options", value: "DENY" },
-  { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+  csp("'none'"),
   ...BASE_SECURITY_HEADERS,
 ];
 
@@ -61,7 +87,7 @@ const SECURITY_HEADERS = [
  */
 const PREVIEW_HEADERS = [
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
-  { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+  csp("'self'"),
   ...BASE_SECURITY_HEADERS,
 ];
 const PREVIEW_QUERY = [{ type: "query" as const, key: PREVIEW_PARAM }];
@@ -91,7 +117,7 @@ const PREVIEW_QUERY = [{ type: "query" as const, key: PREVIEW_PARAM }];
  * sonraki kural kazanıyor ama sıra değişirse sessizce açık kalırdı.
  */
 const EMBED_HEADERS = [
-  { key: "Content-Security-Policy", value: "frame-ancestors *" },
+  csp("*"),
   ...BASE_SECURITY_HEADERS,
 ];
 

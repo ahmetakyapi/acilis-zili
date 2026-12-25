@@ -1,6 +1,6 @@
 import { asc, eq, inArray } from "drizzle-orm";
 import { db } from "./db";
-import { users, watchlistItems, watchlists } from "./schema";
+import { aiAnalysisRequests, earningsVotes, puzzlePlayers, puzzleRuns, riskAlerts, riskRules, users, watchlistItems, watchlists } from "./schema";
 import { getUserAvatar } from "./avatar-data";
 import { getNotificationPrefs } from "./notification-prefs";
 import { getPushPrefs } from "./push-prefs";
@@ -14,6 +14,12 @@ import { getUserAlerts } from "./price-alerts";
 import { getPortfolioSales } from "./portfolio-sales-data";
 import { getUserSubscriptions } from "./push";
 import { EXPORT_FORMAT_VERSION, type AccountExport } from "./account-export-format";
+
+/**
+ * Kendi tablosu olan özellik — tablo henüz kurulmadıysa ya da okunamadıysa
+ * `null` (boş listeyle karışmasın), dosyanın kalanı yine iner.
+ */
+const readable = <T>(rows: Promise<T[]>): Promise<T[] | null> => rows.catch(() => null);
 
 /**
  * Hesabın dışa aktarımını okur — `null` hesap yoksa (silinmiş ama oturumu
@@ -43,7 +49,7 @@ export async function loadAccountExport(userId: string, now: Date = new Date()):
   /* Portföy iki paket paralel yazılırken bu dosyanın dışında kalmıştı:
      indirme "hesabın tuttuğu her şey" diyordu ama pozisyonları vermiyordu
      (28 Eylül, belge taramasında bulundu). KVKK veri taşınabilirliği. */
-  const [lists, avatar, portfolio, alerts, sales, push, profile, percent, prefs, posts, inbox, emailPrefs, pushKinds] = await Promise.all([
+  const [lists, avatar, portfolio, alerts, sales, push, profile, percent, prefs, posts, inbox, emailPrefs, pushKinds, votes, runs, players, rules, warnings, reports] = await Promise.all([
     db
       .select()
       .from(watchlists)
@@ -63,6 +69,14 @@ export async function loadAccountExport(userId: string, now: Date = new Date()):
     exportInbox(userId),
     exportEmailPrefs(userId),
     getPushPrefs(userId),
+    /* Bilanço oyu, bulmaca, Risk Masası ve Claude raporları (25 Aralık):
+       hepsi üyeye bağlı kayıt ama dosyada yoktu. */
+    readable(db.select().from(earningsVotes).where(eq(earningsVotes.userId, userId)).orderBy(asc(earningsVotes.createdAt))),
+    readable(db.select().from(puzzleRuns).where(eq(puzzleRuns.userId, userId)).orderBy(asc(puzzleRuns.day))),
+    readable(db.select().from(puzzlePlayers).where(eq(puzzlePlayers.userId, userId)).limit(1)),
+    readable(db.select().from(riskRules).where(eq(riskRules.userId, userId)).orderBy(asc(riskRules.createdAt))),
+    readable(db.select().from(riskAlerts).where(eq(riskAlerts.userId, userId)).orderBy(asc(riskAlerts.createdAt))),
+    readable(db.select().from(aiAnalysisRequests).where(eq(aiAnalysisRequests.userId, userId)).orderBy(asc(aiAnalysisRequests.createdAt))),
   ]);
   const items = lists.length
     ? await db
@@ -194,5 +208,52 @@ export async function loadAccountExport(userId: string, now: Date = new Date()):
           lastSentAt: sub.lastSentAt,
         }))
       : null,
+    earningsVotes:
+      votes?.map((vote) => ({
+        symbol: vote.symbol,
+        period: vote.period,
+        reportDate: vote.reportDate,
+        choice: vote.choice,
+        createdAt: vote.createdAt.toISOString(),
+        updatedAt: vote.updatedAt.toISOString(),
+      })) ?? null,
+    puzzle:
+      runs && players
+        ? {
+            nickname: players[0]?.nickname ?? null,
+            runs: runs.map((run) => ({
+              day: run.day,
+              guesses: run.guesses,
+              status: run.status,
+              startedAt: run.startedAt.toISOString(),
+              finishedAt: run.finishedAt?.toISOString() ?? null,
+            })),
+          }
+        : null,
+    riskRules:
+      rules?.map((rule) => ({
+        label: rule.label,
+        tone: rule.tone,
+        symbol: rule.symbol,
+        conditions: rule.conditions,
+        enabled: rule.enabled,
+        createdAt: rule.createdAt.toISOString(),
+      })) ?? null,
+    riskAlerts:
+      warnings?.map((alert) => ({
+        session: alert.session,
+        message: alert.message,
+        symbols: alert.symbols,
+        createdAt: alert.createdAt.toISOString(),
+      })) ?? null,
+    claudeAnalyses:
+      reports?.map((report) => ({
+        symbol: report.symbol,
+        horizon: report.horizon,
+        locale: report.locale,
+        status: report.status,
+        result: report.result?.output ?? null,
+        createdAt: report.createdAt.toISOString(),
+      })) ?? null,
   };
 }
