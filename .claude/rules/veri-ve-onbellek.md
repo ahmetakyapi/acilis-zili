@@ -30,6 +30,10 @@ paths:
    YENİ işleme bakar; alarm gibi yazan yollar her sembolün kendi seansını
    ister (`sessionReadings`, `lib/price-alerts.ts`) — yoksa henüz işlem
    görmemiş hisse dünün yüzdesiyle alarm tetikliyordu.
+7. **Zil çaldıktan sonra `Quote.price` günün KAPANIŞIDIR**, kapanış sonrası
+   işlem `Quote.after`ta (yüzdesi kapanışa göre). Son işlemi isteyen yer
+   (alarm, Claude raporu, bilanço tepkisi) `lastTradeOf` ile açıkça sorar
+   (`lib/last-trade.ts`).
 
 ## ABD Kotasyonu ve Piyasa Değeri
 

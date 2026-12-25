@@ -619,7 +619,7 @@ export default async function TechnicalDetailPage(props: PageProps<"/teknik-anal
           stale={quotes.stale}
           locale={locale}
           note={
-            status.session === "pre-market" || status.session === "after-hours"
+            status.session === "pre-market"
               ? t.data.extendedNote
               : undefined
           }

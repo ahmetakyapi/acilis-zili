@@ -27,7 +27,7 @@ GitHub Actions → "Migrate DB" iş akışı, `check` modu (salt okunur).
 |---|---|
 | Sayfa rotası | 90 `page.tsx` (13'ü `/admin`; açık sayfalar `/en` önekiyle ikinci bir adreste daha) |
 | API ucu | 61 `route.ts` `app/api` altında (+ `app/` içinde paylaşım görselleri, RSS ve `llms.txt`) |
-| Veritabanı tablosu | 61 · 51 migration (0000–0049 üretimde uygulandı, 0050 yinelenen BRK-B satırını siler, 0045–0046: 14 Kasım, 0047 `portfolio_split_marks`: 24 Kasım, 0048 `page_views` dizini: 28 Kasım, 0049 analiz `revenue_estimate`: 21 Aralık) |
+| Veritabanı tablosu | 61 · 51 migration (0000–0050 üretimde uygulandı, 0050 yinelenen BRK-B satırını sildi: 25 Aralık, 0045–0046: 14 Kasım, 0047 `portfolio_split_marks`: 24 Kasım, 0048 `page_views` dizini: 28 Kasım, 0049 analiz `revenue_estimate`: 21 Aralık) |
 | Sağlayıcı | Alpaca · Finnhub · FRED · TCMB · TCMB EVDS (isteğe bağlı) · SEC EDGAR (13F, Form 4) · OpenFIGI · House Clerk · Federal Reserve · Kalshi · Cboe · ABD Hazinesi · ARK / Global X ETF dosyaları · GİB (`lib/providers/`) |
 | Ortam değişkeni | 36 (`.env.example`; Telegram'ın dördü 4 Aralık 2026'da kalktı) |
 | Zamanlanmış iş | 10 uç `app/api/cron/*`: günlük senkron, alarmlar, bilanço hatırlatması, haberler + çeviri, pazar özeti postası, olasılıklar, risk, Günün Grafiği yedeği, cuma portföy özeti, bölünme düzeltmesi (Telegram 4 Aralık 2026'da kalktı). Saatleri tek yerde: `deploy/cron-install.sh` |
@@ -74,14 +74,16 @@ Sıra öncelikli değil, hepsinin bilinçli olarak beklediği yerler.
       4. ~~Temettü tutarları~~ BİTTİ (25 Aralık 2026): geçmişin tek kapısı
          `getDividendHistory` (bölünmeye göre bugünkü pay başına, yalnız bu
          menkulün ödemeleri). `/hisse/BRK-B` BRK.B'ye yönleniyor; `symbols`
-         tablosundaki ikinci satırı 0050 siliyor (sahibinin onayı, 25 Aralık;
+         tablosundaki ikinci satırı 0050 sildi (sahibinin onayı, 25 Aralık;
          Neon birleştirmesi satırı geri getirirse aynı silme gerekir).
       5. ~~Makro ve takvim~~ BİTTİ (25 Aralık 2026): Fed faizi hedef
          aralıktan (`getFedTarget`), karar sonucu Fed bülteninden; 2027 TÜFE,
          PCE, istihdam, FOMC ve tutanaklar günlük senkronla canlıya gidiyor
          (`syncAnnounced`); TÜFE manşeti CPIAUCNS'ten.
-      6. **Kapanış sonrası yüzde** ve "Ne Oldu / Neden / Neye Bakmalı"
-         (Veri 11; Hisse 9–14; Saatler 6).
+      6. ~~Kapanış sonrası yüzde~~ yapıldı (25 Aralık; `lib/last-trade.ts`:
+         zil çalınca `price` kapanıştır, son işlem `after`ta). Kalan: Hisse
+         10 (vade), 12 (ölçü adından sözlük penceresi), 14 (yeni haberde
+         çeviriyi beklerken iskelet).
       7. **Karşılaştırma, tarayıcı, skor kartı** (Analiz 1, 2, 4, 10, 13,
          14): zarar edenin marjı artı görünüyor, banka satış büyümesi.
       8. **Bilanço hikâyeleri ve bülten** (İçerik 1–4), endeks üyeleri

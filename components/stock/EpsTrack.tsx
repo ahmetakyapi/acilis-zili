@@ -80,7 +80,7 @@ export function EpsTrack({
     height: `${Math.max(Math.abs(y(value) - zero), 0.8)}%`,
   });
 
-  const beat = paired.filter((row) => row.epsActual! > row.epsEstimate!).length;
+  const beat = paired.filter((row) => epsSurprise(row.epsEstimate, row.epsActual)?.direction === "up").length;
   const summary = (
     beat === paired.length
       ? t.earnings.beatRecordAll
@@ -122,7 +122,7 @@ export function EpsTrack({
       </p>
       <span aria-hidden className={styles.beatMarks}>
         {paired.map((row) => (
-          <i key={row.key} data-beat={row.epsActual! > row.epsEstimate! || undefined} />
+          <i key={row.key} data-beat={epsSurprise(row.epsEstimate, row.epsActual)?.direction === "up" || undefined} />
         ))}
       </span>
       <dl className={styles.asideFacts}>

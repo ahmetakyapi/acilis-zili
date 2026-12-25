@@ -560,8 +560,11 @@ async function fetchQuotesCore(
   /* BELLEK SOĞUKSA ÖNCE VERİTABANI (15 Aralık — gerekçe lib/quote-warm.ts).
      Isıtma işi sembol tablosunu dakikada bir yazıyor; deploy'dan sonraki
      ilk dakikada bellek boşken sayfa sağlayıcıya değil buraya düşer.
-     Önbelleksiz istek (yazma katmanı, ısıtmanın kendisi) buradan geçmez. */
-  if (!opts.fresh && !alpaca.snapshotsWarm(unique, ttl)) {
+     Önbelleksiz istek (yazma katmanı, ısıtmanın kendisi) buradan geçmez.
+     KAPANIŞ SONRASINDA DA GEÇMEZ (25 Aralık 2026): tablo yalnız kapanışı
+     saklar, `after` yok; alarm taraması 130 $ yerine kapanışı okuyup
+     tetiği atlardı. */
+  if (!opts.fresh && status.session !== "after-hours" && !alpaca.snapshotsWarm(unique, ttl)) {
     const stored = await quotesFromDbFresh(unique, status, ttl);
     if (stored) return stored;
   }

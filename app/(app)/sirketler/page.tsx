@@ -1232,12 +1232,11 @@ async function CompaniesTable({
           at={quotesResult.fetchedAt}
           stale={quotesResult.stale}
           locale={locale}
-          /* Seans dışında değişim sütunu satır satır farklı bir güne
+          /* Açılış öncesinde değişim sütunu satır satır farklı bir güne
              dayanabiliyor; gerekçesi sözlükte. Seans içinde not yok —
              orada bütün semboller aynı günü gösteriyor. */
           note={
-            status.session === "pre-market" ||
-            status.session === "after-hours"
+            status.session === "pre-market"
               ? t.data.extendedNote
               : undefined
           }

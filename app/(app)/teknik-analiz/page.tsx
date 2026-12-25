@@ -389,10 +389,10 @@ export default async function TechnicalPage() {
           at={quotes.fetchedAt}
           stale={quotes.stale}
           locale={locale}
-          /* Seans dışında kartların değişimi satır satır farklı bir güne
+          /* Açılış öncesinde kartların değişimi satır satır farklı bir güne
              dayanabiliyor; seans içinde hepsi aynı günü gösteriyor. */
           note={
-            status.session === "pre-market" || status.session === "after-hours"
+            status.session === "pre-market"
               ? t.data.extendedNote
               : undefined
           }

@@ -167,6 +167,9 @@ export type MarketStatus = {
   overnightOpen: boolean;
   /** Gece seansı açıksa yazıldığı işlem günü (yarının seansı); değilse null. */
   overnightSessionDate: string | null;
+  /** Son bir haftanın yarım günleri: gün → kapanış dakikası. Pazartesi ön
+      seansında perşembenin 14:00 işlemi o günün kapanışından sonradır. */
+  earlyCloses?: Record<string, number>;
 };
 
 /* --------------------------------------------------------------------------
@@ -508,6 +511,11 @@ export function getMarketStatus(
     nextTransition,
     overnightOpen: overnightSessionDate !== null,
     overnightSessionDate,
+    earlyCloses: Object.fromEntries(
+      holidays
+        .filter((day) => day.earlyCloseEt && day.date <= dateStr && day.date >= addEtDays(dateStr, -7))
+        .map((day) => [day.date, closeMinutesFor(day.date, holidays)]),
+    ),
   };
 }
 

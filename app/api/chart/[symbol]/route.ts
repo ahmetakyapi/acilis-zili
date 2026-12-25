@@ -72,6 +72,8 @@ export type ChartResponse =
         change: number | null;
         changePct: number | null;
         tradedAt: string | null;
+        /** Kapanış sonrası son işlem (lib/last-trade.ts). */
+        after?: { price: number; changePct: number };
         source: string;
         fetchedAt: string;
       };
@@ -155,6 +157,7 @@ export async function GET(
             change: quote.data.change,
             changePct: quote.data.changePct,
             tradedAt: quote.data.tradedAt?.toISOString() ?? null,
+            ...(quote.data.after ? { after: { price: quote.data.after.price, changePct: quote.data.after.changePct } } : {}),
             source: quote.source,
             fetchedAt: quote.fetchedAt.toISOString(),
           },

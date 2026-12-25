@@ -85,7 +85,12 @@ export async function DayMovers({ locale, t }: { locale: Locale; t: Dictionary }
       : status.closeMinutes;
 
   const usable = symbols
-    .map((symbol) => ({ symbol, quote: result.data[symbol] }))
+    .map((symbol) => {
+      const quote = result.data[symbol];
+      /* Kapanış sonrasında liste O PENCERENİN hareketi: yüzde günün
+         kapanışına göre (lib/last-trade.ts). */
+      return { symbol, quote: status.session === "after-hours" && quote?.after ? { ...quote, ...quote.after } : quote };
+    })
     .filter((row) => {
       const quote = row.quote;
       /* Değişimi BİLİNMEYEN sembol eleniyor, sıfır sayılmıyor: sıfır

@@ -23,6 +23,8 @@ type PeerCell = { metric: PeerMetric; value: number | null; format: (v: number) 
 type Gauge = { caption: string; aria: string };
 /** Kıyasla değer arasında bu yüzdeden az fark "aynı" okunur — "%0 Düşük" yazmasın. */
 const SAME_PCT = 3;
+/** Betanın okunabildiği en kısa geçmiş: yaklaşık bir işlem yılı. */
+const BETA_MIN_SESSIONS = 200;
 
 export async function MetricsCard({
   symbol,
@@ -101,6 +103,8 @@ export async function MetricsCard({
   /* F/K kartta yazan sayı (ADR'de sağlayıcının ana borsa oranı). */
   const peShown = hisseBasi(homeCurrency ? m.peRatio : peValue);
 
+  const inLoss = peShown === null && m.eps !== null && m.eps < 0;
+
   /* İleri F/K'nın kıyası bugünkü F/K: çentik F/K, çubuk F/K'dan ileri F/K'ya.
      İkisi de pozitifken (zarar beklentisinde oran anlamsız). */
   let fwdGauge: Gauge | undefined;
@@ -133,12 +137,14 @@ export async function MetricsCard({
   /* Beta'nın kıyası piyasanın kendisi (1). Ölçek en az 0–2: 1,06 ile 1,00
      arasındaki fark kulvarın ortasında kısa bir çubuk, abartılmış değil. */
   let betaGauge: Gauge | undefined;
-  if (m.beta && m.beta > 0) {
-    const caption = relCaption((m.beta - 1) * 100, v.gaugeBetaAbove, v.gaugeBetaBelow, v.gaugeBetaEqual);
-    betaGauge = {
-      caption,
-      aria: v.gaugeBetaAria.replace("{v}", fmtRatio(m.beta)).replace("{pos}", caption),
-    };
+  /* 25 Aralık 2026: künye (beta − 1) farkını oynaklık diye yazıyor, 0,5
+     betalı ama sert oynayan hisseye "Piyasadan %50 Sakin" diyordu. Beta
+     piyasayla BİRLİKTE hareketi ölçer. Bir yıldan kısa geçmişte (yeni halka
+     arz) ölçü anlamsız, hücre basılmaz. */
+  const betaKnown = m.beta && !(barsResult.ok && barsResult.data.length < BETA_MIN_SESSIONS);
+  if (betaKnown && m.beta! > 0) {
+    const beta = fmtRatio(m.beta!);
+    betaGauge = { caption: v.gaugeBeta.replace("{v}", beta), aria: v.gaugeBetaAria.replaceAll("{v}", beta) };
   }
   /* Hacmin kıyası: anlatılan seanstan ÖNCEKİ son 20 seansın ortalaması
      (bugünün barı ortalamaya girmez, yoksa kendisiyle kıyaslanır). Seans
@@ -173,14 +179,16 @@ export async function MetricsCard({
        borsanın içinde kurulduğu için birimsiz ve tutarlı. */
     [
       t.stock.peRatio,
-      formatPrice(
+      /* ZARARDA ORAN YOK ama satır kaybolmaz: neden olmadığı bilgidir. */
+      inLoss ? v.peLoss : formatPrice(
         hisseBasi(homeCurrency ? m.peRatio : peRatioOf(quote?.price, m.eps)),
         locale,
       ),
       /* Kulvar yalnız F/K CANLI fiyattan kurulduğunda: ADR'de sağlayıcının
          ana borsa oranı yazıyor, sektör tablosunun F/K'si ise dolar fiyatı /
          dolar EPS — iki ayrı taban yan yana konmaz. */
-      { metric: "pe", value: peValue, format: fmtRatio },
+      inLoss ? undefined : { metric: "pe", value: peValue, format: fmtRatio },
+      inLoss ? { caption: v.peLossNote, aria: v.peLossNote } : undefined,
     ],
     /* İLERİ F/K sağlayıcının kendi oranı — TTM F/K'nin aksine yeniden
        KURULMUYOR, çünkü ileri EPS elimizde yok (gerekçe
@@ -235,7 +243,7 @@ export async function MetricsCard({
       undefined,
       dividend?.caption ? { caption: dividend.caption, aria: dividend.aria } : undefined,
     ],
-    [t.stock.beta, m.beta ? formatPrice(m.beta, locale) : NO_VALUE, undefined, betaGauge],
+    [t.stock.beta, betaKnown ? formatPrice(m.beta, locale) : NO_VALUE, undefined, betaGauge],
     /* NET KÂR MARJI — kartın tek KÂRLILIK ölçüsü. Sekiz satırın hepsi
        değerleme (F/K, ileri F/K), dağıtım (temettü), oynaklık (beta) ya da
        fiyatın kendi geçmişindeki yeri (52 hafta bandı, hacim) hakkındaydı;

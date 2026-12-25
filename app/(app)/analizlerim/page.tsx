@@ -1,3 +1,4 @@
+import { lastTradeOf } from "@/lib/last-trade";
 import { redirect } from "next/navigation";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { ArrowRight, PencilSimpleLine } from "@phosphor-icons/react/dist/ssr";
@@ -88,7 +89,9 @@ export default async function AnalysesPage() {
   const live = quotes?.ok && !quotes.stale ? quotes.data : {};
 
   const cards: ReportCard[] = rows.map(row => {
-    const now = live[row.symbol]?.price;
+    // Raporun fiyatı son işlemden yazılıyor; "bugün" de aynı tabandan.
+    const quote = live[row.symbol];
+    const now = quote ? lastTradeOf(quote).price : undefined;
     return {
       id: row.id, symbol: row.symbol, horizon: row.horizon, verdict: row.verdict, score: row.score, generatedAt: row.generatedAt,
       since: now && row.reportPrice ? (now / row.reportPrice - 1) * 100 : null,

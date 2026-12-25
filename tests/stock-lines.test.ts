@@ -109,8 +109,8 @@ test("analist ölçeği: dört değer aynı eksende, fiyat aralık dışındaysa
 });
 
 test("analist cümlesi: yön işaretten, yakınsa nötr", () => {
-  assert.equal(targetLine(20, stockHeroTr, "tr"), "Ortalama hedef fiyatın %20,0 üstünde.");
-  assert.equal(targetLine(-7.25, stockHeroTr, "tr"), "Ortalama hedef fiyatın %7,3 altında.");
+  assert.equal(targetLine(20, stockHeroTr, "tr"), "Analistlerin ortalama hedefi bugünkü fiyattan %20,0 yüksek.");
+  assert.equal(targetLine(-7.25, stockHeroTr, "tr"), "Analistlerin ortalama hedefi bugünkü fiyattan %7,3 düşük.");
   assert.equal(targetLine(0.2, stockHeroTr, "tr"), "Ortalama hedef fiyata çok yakın.");
 });
 
