@@ -13,7 +13,7 @@ import {
   type DayClose,
   type TimelineLot,
 } from "../lib/return-timeline";
-import { addMonths, buildThemeTimeline, windowStart } from "../lib/theme-timeline";
+import { buildThemeTimeline } from "../lib/theme-timeline";
 import { listPulse, yearRange } from "../lib/watchlist-visuals";
 
 /**
@@ -202,12 +202,6 @@ test("monthTicks: uçlar ve ay başları, en fazla altı", () => {
 
 /* ------------------------------------------------- temanın zaman çizgisi */
 
-test("addMonths ve windowStart: ay sonu kırpılır, YBB yılbaşı", () => {
-  assert.equal(addMonths("2026-03-31", -1), "2026-02-28");
-  assert.equal(windowStart("3M", "2026-10-23"), "2026-07-23");
-  assert.equal(windowStart("YTD", "2026-10-23"), "2026-01-01");
-});
-
 test("buildThemeTimeline: medyan, ölçüt ve günün en iyi/zayıf üyesi", () => {
   const days = ["2026-09-30", "2026-10-01", "2026-10-02", "2026-10-23"];
   const series = (closes: number[]) => closes.map((close, i) => ({ day: days[i], close }));
@@ -222,7 +216,7 @@ test("buildThemeTimeline: medyan, ölçüt ve günün en iyi/zayıf üyesi", () 
     bench: series([200, 202, 204, 210]),
     range: "1M",
   });
-  /* Pencere 23 Eylül'den: ilk ızgara günü 30 Eylül. */
+  /* Pencere 23 Eylül'den; öncesinde bar yok, ızgara 30 Eylül'den başlar. */
   assert.deepEqual(out.excluded, ["D"]);
   assert.equal(out.included, 3);
   assert.equal(out.points.length, 4);
@@ -236,6 +230,13 @@ test("buildThemeTimeline: medyan, ölçüt ve günün en iyi/zayıf üyesi", () 
   /* Son gün: A +%21, B +%10, C +%20 → medyan %20; ölçüt +%5. */
   near(out.points[3].median, 20);
   near(out.points[3].bench, 5);
+});
+
+test("buildThemeTimeline: YBB önceki yılın son kapanışından başlar", () => {
+  const series = [["2025-12-30", 90], ["2025-12-31", 100], ["2026-01-02", 110]].map(([day, close]) => ({ day: String(day), close: Number(close) }));
+  const out = buildThemeTimeline({ members: { A: series }, bench: series, range: "YTD" });
+  assert.equal(out.points[0].day, "2025-12-31");
+  near(out.points[1].median, 10);
 });
 
 /* ------------------------------------------------ aracı kurum çizgisi */

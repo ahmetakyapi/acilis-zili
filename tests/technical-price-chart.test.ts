@@ -27,6 +27,10 @@ test("pencere son altı ay, ortalamalar bütün seriden hesaplanır", () => {
   assert.ok(ma200);
   assert.equal(ma200.values.filter((value) => value !== null).length, 55);
   assert.equal(ma200.values[ma200.values.length - 1], ma200.last);
+  // Kotasyon çizginin ucunu değiştirir, ortalamayı değiştirmez.
+  const live = buildPriceChart(bars, 500, [], false);
+  assert.equal(live?.closes.at(-1), 500);
+  assert.equal(live?.averages.find((average) => average.window === 200)?.last, ma200.last);
 });
 
 test("son nokta kotasyondur: başlıktaki fiyat ile çizginin ucu aynı sayı", () => {

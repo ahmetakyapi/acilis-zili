@@ -112,11 +112,24 @@ test("weekly returns and multi-company charts isolate invalid symbols too", asyn
     const symbols = new URL(String(input)).searchParams.get("symbols")!;
     if (symbols.includes("BAD-X")) return Response.json({ message: "invalid symbol: BAD-X" }, { status: 400 });
     assert.equal(symbols, "AAPL,BRK.B");
-    return Response.json({ bars: { AAPL: [bar(100), bar(110)], "BRK.B": [bar(200), bar(220)] } });
+    return Response.json({ bars: { AAPL: [...Array(5).fill(bar(100)), bar(110)], "BRK.B": [...Array(5).fill(bar(200)), bar(220)] } });
   }, async () => {
     const weekly = await getPeriodChanges(["AAPL", "BAD-X", "BRK-B"], 5, 0);
     assert.ok(weekly.ok); assert.equal(weekly.data.AAPL, 10); assert.equal(weekly.data["BRK-B"], 10);
     const chart = await getBarsMulti(["AAPL", "BAD-X", "BRK-B"], "1M", 0);
-    assert.ok(chart.ok); assert.equal(chart.data.AAPL.length, 2); assert.equal(chart.data["BRK-B"].length, 2);
+    assert.ok(chart.ok); assert.equal(chart.data.AAPL.length, 6); assert.equal(chart.data["BRK-B"].length, 6);
+  });
+});
+
+test("tek sembolün barlarında devam sayfası izlenir", async () => {
+  await withProvider(async input => {
+    const token = new URL(String(input)).searchParams.get("page_token");
+    return Response.json(token ? { bars: { NVDA: [bar(110)] } } : { bars: { NVDA: [bar(100)] }, next_page_token: "x" });
+  }, async () => {
+    const chart = await getBars("NVDA", "1M", 0);
+    assert.ok(chart.ok); assert.deepEqual(chart.data.map((row) => row.close), [100, 110]);
+    // Dönemden kısa geçmişte getiri üretilmez.
+    const half = await getPeriodChanges(["NVDA"], 126, 0);
+    assert.ok(half.ok); assert.equal(half.data.NVDA, undefined);
   });
 });

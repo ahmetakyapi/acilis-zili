@@ -85,12 +85,15 @@ export function buildPriceChart(
      (`veri-ve-onbellek.md` → "aynı sayı iki yerde aynı kaynaktan"; hisse
      sayfasındaki `AveragesChart` ile aynı kural). */
   const hasQuote = price !== null && Number.isFinite(price) && price > 0;
+  /* Ortalamalar barların KAPANIŞLARINDAN: kotasyonla kayınca aynı sayfada
+     aynı ortalama iki ayrı değerle yazılıyordu (`AveragesChart` ile aynı). */
+  const barCloses = [...allCloses];
   if (hasQuote) allCloses[allCloses.length - 1] = price;
   const from = Math.max(0, clean.length - CHART_SESSIONS);
   const closes = allCloses.slice(from);
   const dates = clean.slice(from).map((bar) => barDate(bar));
   const averages = CHART_WINDOWS.map((window) => {
-    const values = rollingAverage(allCloses, window).slice(from);
+    const values = rollingAverage(barCloses, window).slice(from);
     return { window, values, last: values[values.length - 1] ?? null };
   }).filter((average) => average.values.some((value) => value !== null));
 

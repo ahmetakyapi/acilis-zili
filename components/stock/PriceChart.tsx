@@ -26,6 +26,7 @@ import {
   type Time,
   type UTCTimestamp,
 } from "lightweight-charts";
+import { closeDay, windowBars } from "@/lib/chart-window";
 import type { ChartResponse } from "@/app/api/chart/[symbol]/route";
 import type { FxPathResponse } from "@/app/api/kur/yol/route";
 import {
@@ -339,11 +340,11 @@ export function PriceChart({
     () =>
       usdState.phase === "ready" && usdState.bars.length > 0
         ? {
-            start: etDateOf(usdState.bars[0].time),
-            end: etDateOf(usdState.bars[usdState.bars.length - 1].time),
+            start: closeDay(usdState.bars[0].time, range),
+            end: closeDay(usdState.bars[usdState.bars.length - 1].time, range),
           }
         : null,
-    [usdState],
+    [usdState, range],
   );
   const fxKey = fxSpan ? `${fxSpan.start}:${fxSpan.end}` : null;
   const fxEntry = fxKey ? fxStore[fxKey] : undefined;
@@ -375,7 +376,7 @@ export function PriceChart({
     if (!tlActive || usdState.phase !== "ready" || fxFailed) return usdState;
     if (!fxAnchorList) return { phase: "loading" } as const;
     const bars = usdState.bars.map((bar) => {
-      const rate = rateAt(fxAnchorList, etDateOf(bar.time)) ?? 0;
+      const rate = rateAt(fxAnchorList, closeDay(bar.time, range)) ?? 0;
       return {
         ...bar,
         open: bar.open * rate,
@@ -385,7 +386,7 @@ export function PriceChart({
       };
     });
     return { ...usdState, bars, prevClose: null };
-  }, [tlActive, usdState, fxFailed, fxAnchorList]);
+  }, [tlActive, usdState, fxFailed, fxAnchorList, range]);
 
   /* DOKUNULAN OKUMA ARALIKLA BİRLİKTE TEMİZLENİYOR.
      Dokunmatikte okuma tek dokunuşla açılıyor ve grafiğin dışına
@@ -427,15 +428,19 @@ export function PriceChart({
     const bars = state.bars;
     const first = bars[0];
     const last = bars[bars.length - 1];
-    const baseline = range === "1D" ? state.prevClose : first.open;
+    /* Seri tabandan başlıyor (`windowBars`): ilk nokta dönem başındaki son
+       kapanış. Dönemden kısa seride tarih aralığı yazılır, aralığın adı değil. */
+    const { full } = windowBars(bars, range);
+    const baseline = range === "1D" ? state.prevClose : first.close;
     const changePct = chartReturnPct(last.close, baseline);
     let high = -Infinity;
     let low = Infinity;
-    for (const bar of bars) {
+    /* Taban barının tepesi ve dibi dönemden önceki seansın; banda girmez. */
+    for (const bar of range !== "1D" && full && bars.length > 1 ? bars.slice(1) : bars) {
       if (bar.high > high) high = bar.high;
       if (bar.low < low) low = bar.low;
     }
-    return { first, last, baseline, changePct, high, low, hasVolume: canPlotVolume(range, bars) };
+    return { first, last, full, baseline, changePct, high, low, hasVolume: canPlotVolume(range, bars) };
   }, [state, range]);
 
   const periodTone: "up" | "down" | "flat" = period?.changePct == null
@@ -1267,6 +1272,14 @@ export function PriceChart({
     pause: labels.sessionPause,
   };
 
+  const periodLabel = !period
+    ? labels.rangeLabels[range]
+    : range === "1D"
+      ? dayRangeLabel(period.last.time, labels.rangeLabels[range], locale, sessionDay)
+      : period.full
+        ? labels.rangeLabels[range]
+        : spanLabel(period.first.time, period.last.time, locale);
+
   /* Okunan fiyat: kotasyon varsa o, yoksa son barın kapanışı. Yüzde ise
      1G'de doğrudan kotasyonun günlük değişimi — böylece başlıktaki rozetle
      birebir aynı sayı çıkıyor. Diğer aralıklarda dönem getirisi, ama son
@@ -1323,7 +1336,7 @@ export function PriceChart({
                 orada ayrılık doğru. */}
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
               <span className="text-sm text-soft">
-                {range === "1D" ? dayRangeLabel(period.last.time, labels.rangeLabels[range], locale, sessionDay) : labels.rangeLabels[range]}
+                {periodLabel}
               </span>
               {/* FİYAT BURADA YOK, HİÇBİR GENİŞLİKTE. Bir dönem yalnızca dar
                   ekranda gizliydi ve gerekçesi şuydu: "geniş ekranda başlıktaki
@@ -1417,7 +1430,7 @@ export function PriceChart({
         <div
           ref={containerRef}
           role="group"
-          aria-label={`${symbol} · ${range === "1D" && period ? dayRangeLabel(period.last.time, labels.rangeLabels[range], locale, sessionDay) : labels.rangeLabels[range]}${period?.hasVolume ? ` · ${labels.volume}` : ""}`}
+          aria-label={`${symbol} · ${periodLabel}${period?.hasVolume ? ` · ${labels.volume}` : ""}`}
           aria-keyshortcuts="ArrowLeft ArrowRight Home End Escape"
           tabIndex={state.phase === "ready" ? 0 : undefined}
           className={cn(styles.chart, "h-full w-full", state.phase !== "ready" ? "invisible" : "chart-in")}
@@ -1873,6 +1886,12 @@ function lineToRgba(hex: string, alpha: number): string {
    kendisi değişmiyor, yalnızca eksende hangi duvar saatiyle okunduğu
    değişiyor — "16:30 açılış" Türkiye'de gerçekten 16:30'dur.
    -------------------------------------------------------------------------- */
+
+/** "12 Haz 2026 – 24 Ara 2026": seçilen dönemden kısa serinin gerçek aralığı. */
+function spanLabel(from: number, to: number, locale: string): string {
+  const day = new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-US", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" });
+  return `${day.format(new Date(from * 1000))} \u2013 ${day.format(new Date(to * 1000))}`;
+}
 
 function shiftBarsToZone(bars: Bar[], zone: string): Bar[] {
   let cachedDay = "";

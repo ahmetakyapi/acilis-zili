@@ -1,3 +1,4 @@
+import { baseIndex, windowStart } from "@/lib/chart-window";
 import type { Bar } from "@/lib/providers/types";
 
 /**
@@ -8,21 +9,16 @@ import type { Bar } from "@/lib/providers/types";
  * çünkü iki panel yan yana duruyor ve biri 21, öteki 22 işlem günü sayarsa
  * aynı "1A" başlığı altında iki ayrı ölçü okunurdu.
  *
- * DÖNEM TAKVİM GÜNÜ DEĞİL İŞLEM GÜNÜ. "1 ay" 30 takvim günü diye
- * hesaplansaydı başlangıç bir hafta sonuna ya da tatile düşebiliyor ve bar
- * aramak gerekiyordu; işlem günü sayısı barların kendisinde. Kabuller
- * piyasa dilinin yaygın olanları: hafta 5, ay 21, çeyrek 63 işlem günü.
+ * DÖNEM TAKVİMLE (25 Aralık 2026). Önceden işlem günü sayılıyordu (5, 21,
+ * 63) ve aynı "1A" karşılaştırmada takvimle ölçüldüğü için iki ekranda iki
+ * ayrı sayı okunuyordu (GLD: +%2,15 ve −%0,82). Artık grafik, karşılaştırma
+ * ve bu paneller tek kuraldan: `lib/chart-window.ts`.
  *
- * YETERLİ BAR YOKSA NULL. `getPeriodChanges` (lib/providers/alpaca.ts)
- * eldeki en eski barı kullanıp "daha dar bir dönem" döndürüyor; orada
- * kolon başlığı "5 gün" iddiası taşımıyor. Burada taşıyor: "3A" başlığı
- * altındaki sayı iki aylık bir getiri olamaz.
+ * YETERLİ BAR YOKSA NULL: "3A" başlığı altındaki sayı iki aylık olamaz.
  *
  * Getiriler FİYAT getirisi: barlar yalnızca bölünmeye göre düzeltilmiş
  * (`adjustment: "split"`), temettü dahil değil. Panelin künyesi bunu yazar.
  */
-
-export const PERIOD_SESSIONS = { w1: 5, m1: 21, m3: 63 } as const;
 
 export type PeriodReturns = {
   w1: number | null;
@@ -55,27 +51,19 @@ export function pctChange(from: number, to: number): number | null {
 export function periodReturns(bars: readonly Bar[]): PeriodReturns {
   const last = bars.at(-1);
   if (!last) return { w1: null, m1: null, m3: null, ytd: null, lastDate: null };
-  const lastIndex = bars.length - 1;
-  const back = (sessions: number) => {
-    const base = bars[lastIndex - sessions];
-    return lastIndex - sessions >= 0 && base ? pctChange(base.close, last.close) : null;
-  };
-  const lastDate = barDate(last);
+  const dates = bars.map(barDate);
+  const lastDate = dates.at(-1)!;
   /* YBB tabanı ÖNCEKİ YILIN SON KAPANIŞI, yeni yılın ilk barı değil:
      yılın ilk seansındaki hareket de yılbaşından beri getirinin parçası. */
-  const yearStart = `${lastDate.slice(0, 4)}-01-01`;
-  let yearBase: Bar | undefined;
-  for (let index = lastIndex; index >= 0; index--) {
-    if (barDate(bars[index]) < yearStart) {
-      yearBase = bars[index];
-      break;
-    }
-  }
+  const since = (range: "1W" | "1M" | "3M" | "YTD") => {
+    const base = bars[baseIndex(dates, windowStart(range, lastDate)!)];
+    return base ? pctChange(base.close, last.close) : null;
+  };
   return {
-    w1: back(PERIOD_SESSIONS.w1),
-    m1: back(PERIOD_SESSIONS.m1),
-    m3: back(PERIOD_SESSIONS.m3),
-    ytd: yearBase ? pctChange(yearBase.close, last.close) : null,
+    w1: since("1W"),
+    m1: since("1M"),
+    m3: since("3M"),
+    ytd: since("YTD"),
     lastDate,
   };
 }

@@ -283,6 +283,7 @@ async function fetchBarPages(
     }
   };
   add(first.result.data);
+  let fetchedAt = first.result.fetchedAt;
   let token = first.result.data.next_page_token ?? null;
   for (let page = 1; token && page < MAX_BAR_PAGES; page++) {
     const next = await alpacaFetch<BarsPage>(
@@ -291,6 +292,9 @@ async function fetchBarPages(
       opts,
     );
     if (!next.ok) return next;
+    /* EN ESKİ sayfanın damgası: her sayfa ayrı önbellek kaydı, bayat gelen
+       ikinci sayfa ilkinin damgasıyla taze görünmesin. */
+    if (next.fetchedAt < fetchedAt) fetchedAt = next.fetchedAt;
     add(next.data);
     token = next.data.next_page_token ?? null;
   }
@@ -298,7 +302,7 @@ async function fetchBarPages(
     const last = Object.keys(merged).at(-1);
     if (last) delete merged[last];
   }
-  return ok(merged, "alpaca", { fetchedAt: first.result.fetchedAt });
+  return ok(merged, "alpaca", { fetchedAt });
 }
 
 /* --------------------------------------------------------------------------
@@ -772,7 +776,9 @@ async function fetchPeriodChangesNow(
           symbols: batch.join(","),
           timeframe: "1Day",
           start,
-          limit: String(batch.length * (sessions + 8)),
+          /* Tavan aşılınca Alpaca isteği REDDEDİYOR (75+ sembolde skor
+             kartının Momentum ekseni kayboluyordu); sayfalama kalanını getirir. */
+          limit: String(Math.min(MAX_BARS_PER_REQUEST, batch.length * (sessions + 8))),
           adjustment: "split",
           feed: BAR_FEED,
           sort: "asc",
@@ -793,9 +799,9 @@ async function fetchPeriodChangesNow(
     for (const [symbol, bars] of Object.entries(result.data)) {
       if (bars.length < 2) continue;
       const last = bars[bars.length - 1];
-      // `sessions` gün öncesi; o kadar bar yoksa eldeki en eskisi kullanılır
-      // ve sonuç "kısa dönem" olur — yanlış değil, sadece daha dar.
-      const base = bars[Math.max(0, bars.length - 1 - sessions)];
+      /* `sessions` gün öncesi; o kadar bar yoksa sembol YOK. Eldeki en eskisi
+         kullanılıyordu ve beş haftalık hisseye "altı aylık" fark yazılıyordu. */
+      const base = bars[bars.length - 1 - sessions];
       if (!base?.c || !last?.c) continue;
       changes[symbol] = ((last.c - base.c) / base.c) * 100;
     }
@@ -820,15 +826,18 @@ type RangeSpec = {
  * 1G'de 5 dakikalık barlar seansın şeklini korur; 5 yılda haftalık barlar
  * hem yeterli hem de tek istekte sığar.
  */
+/* Gün sayıları PAYLI: dönemin tabanı (başlangıç günü ya da öncesindeki son
+   kapanış) tatile denk gelse de seride olsun. Payı ekran kırpar
+   (`lib/chart-window.ts`); 200 günlük ortalama gibi hesaplar payı kullanır. */
 const RANGE_SPECS: Record<ChartRange, RangeSpec> = {
   "1D": { timeframe: "5Min", lookbackDays: 4, limit: 2000 },
-  "1W": { timeframe: "30Min", lookbackDays: 9, limit: 2000 },
-  "1M": { timeframe: "1Day", lookbackDays: 35, limit: 500 },
-  "3M": { timeframe: "1Day", lookbackDays: 95, limit: 500 },
-  "6M": { timeframe: "1Day", lookbackDays: 190, limit: 500 },
+  "1W": { timeframe: "30Min", lookbackDays: 12, limit: 2000 },
+  "1M": { timeframe: "1Day", lookbackDays: 39, limit: 500 },
+  "3M": { timeframe: "1Day", lookbackDays: 100, limit: 500 },
+  "6M": { timeframe: "1Day", lookbackDays: 192, limit: 500 },
   YTD: { timeframe: "1Day", lookbackDays: 0, limit: 500 },
-  "1Y": { timeframe: "1Day", lookbackDays: 370, limit: 500 },
-  "5Y": { timeframe: "1Week", lookbackDays: 1830, limit: 400 },
+  "1Y": { timeframe: "1Day", lookbackDays: 375, limit: 500 },
+  "5Y": { timeframe: "1Week", lookbackDays: 1845, limit: 400 },
 };
 
 function startDateFor(range: ChartRange, now: Date): string {
@@ -839,7 +848,11 @@ function startDateFor(range: ChartRange, now: Date): string {
        Alpaca bar döndürmüyor ve grafik "veri yok" gösteriyordu. Aynı
        dosyadaki `lastTradingDayOnly` gün ayrımını bilinçli olarak ET ile
        yapıyor; bu satır o kuralın dışında kalmıştı. */
-    return `${todayEt(now).slice(0, 4)}-01-01`;
+    /* YBB'nin tabanı önceki yılın son kapanışı, o yüzden 20 Aralık'tan. Beş
+       gün geriden okunan yıl, yılın ilk seansına kadar biten yılı gösterir
+       (1 Ocak'ta son bar 31 Aralık'ın). */
+    const year = Number(todayEt(new Date(now.getTime() - 5 * 86400000)).slice(0, 4));
+    return `${year - 1}-12-20`;
   }
   const spec = RANGE_SPECS[range];
   const start = new Date(now.getTime() - spec.lookbackDays * 86400000);
@@ -855,8 +868,9 @@ export async function getBars(
   const spec = RANGE_SPECS[range];
   const now = new Date();
 
-  const result = await alpacaFetch<SingleBars>(
-    "/bars",
+  /* Devam sayfaları izlenir (25 Aralık 2026): tek sembolde de yanıt sınırın
+     altında kesilebiliyor. NVDA'nın 1H grafiği iki seans önce bitiyordu. */
+  const result = await fetchBarPages(
     {
       symbols: canonicalSymbol(symbol),
       timeframe: spec.timeframe,
@@ -870,7 +884,7 @@ export async function getBars(
   );
   if (!result.ok) return result;
 
-  const list = barsForSymbol(result.data, symbol);
+  const list = result.data[canonicalSymbol(symbol)];
 
   if (!list || list.length === 0) {
     return fail("alpaca", "empty", `${symbol} için bar verisi yok`);

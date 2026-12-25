@@ -1,3 +1,4 @@
+import { windowBars } from "@/lib/chart-window";
 import { ImageResponse } from "next/og";
 import {
   C,
@@ -77,7 +78,8 @@ export async function stockOgImage(symbol: string, locale: Locale) {
 
   /* Eski seriyi çizgi olarak basmıyoruz: kendini eski ilan etmiş seri
      (`stale`) bugünün kartında "son bir ay" diyemez (Veri dürüstlüğü 2). */
-  const series = bars.ok && !bars.stale ? ogCloseSeries(bars.data, quote) : [];
+  const month = bars.ok && !bars.stale ? windowBars(bars.data, "1M") : null;
+  const series = month?.full ? ogCloseSeries(month.bars, quote) : [];
   const trend = series.length > 2 ? series : null;
   const trendPct = trend ? seriesChangePct(trend) : null;
 

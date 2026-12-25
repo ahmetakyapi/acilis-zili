@@ -2015,7 +2015,7 @@ const en: typeof tr = {
     dayNote:
       "1D is this session's change; for a fund that hasn't traded this session the percentage describes the last close and is marked Last Close.",
     periodNote:
-      "1W, 1M and 3M are the last 5, 21 and 63 trading days; YTD is measured from the prior year's final close. Returns are price returns from daily closes and exclude dividends.",
+      "1W, 1M and 3M count back one week, one month and three months from the last close; YTD is measured from the prior year's final close. Returns are price returns from daily closes and exclude dividends.",
     returnsThrough: "Period Returns Through the {date} Close",
     commoditiesTitle: "Commodities",
     commoditiesMeta: "Exchange-Traded Funds",

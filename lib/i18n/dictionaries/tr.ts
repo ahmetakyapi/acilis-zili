@@ -2559,7 +2559,7 @@ const tr = {
     dayNote:
       "1G bu seansın değişimidir; bu seansta işlem görmemiş bir fonda yüzde son kapanışı anlatır ve Son Kapanış işaretiyle yazılır.",
     periodNote:
-      "1H, 1A ve 3A son 5, 21 ve 63 işlem günüdür; YBB önceki yılın son kapanışından hesaplanır. Getiriler günlük kapanışlardan hesaplanan fiyat getirisidir, temettü dahil değildir.",
+      "1H, 1A ve 3A son kapanıştan takvimle geriye sayılır: bir hafta, bir ay, üç ay; YBB önceki yılın son kapanışından hesaplanır. Getiriler günlük kapanışlardan hesaplanan fiyat getirisidir, temettü dahil değildir.",
     returnsThrough: "Dönem Getirileri {date} Kapanışına Kadar",
     commoditiesTitle: "Emtia",
     commoditiesMeta: "Borsada İşlem Gören Fonlar",

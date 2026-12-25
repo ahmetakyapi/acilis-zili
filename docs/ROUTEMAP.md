@@ -60,9 +60,9 @@ Sıra öncelikli değil, hepsinin bilinçli olarak beklediği yerler.
          geçmiş pencereyi SEC 8-K kabul saatinden öğrenmek (bugün yalnız
          analizi olan şirkette biliniyor); haftalık listede sürprizi
          `reconcileEps`ten geçirmek (Saatler 8).
-      2. **Grafik ve dönem getirisi** (Hisse 2; Analiz 3, 6, 7, 12): pencere
-         payı kırpılmıyor, taban ilk barın açılışı (`lib/providers/alpaca.ts`
-         → `RANGE_SPECS`, `components/stock/PriceChart.tsx`).
+      2. ~~Grafik ve dönem getirisi~~ BİTTİ (25 Aralık 2026): dönem takvimle
+         ve dönem başındaki son kapanıştan, bütün ekranlarda tek kural
+         (`lib/chart-window.ts`); devam sayfası izleniyor.
       3. **Portföy** (Portföy 1–14). Hesap katmanının yarım çalışması
          `claude/nifty-cerf-y984bn` dalında, `main`de DEĞİL: "Portföy hesabı
          (yarım)" commit'i; testleri geçiyor, ekran ve inceleme yapılmadı.

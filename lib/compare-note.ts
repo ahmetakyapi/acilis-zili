@@ -3,7 +3,7 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { z } from "zod";
 import { numbersGroundedAcrossLocales, ungroundedNumbers } from "@/lib/ai-grounding";
-import { compareNoteKey, completedCloses, rankByReturn, seriesStats, type SeriesStats } from "@/lib/compare-note-core";
+import { compareNoteKey, completedCloses, rankByReturn, seriesStats, windowPoints, type SeriesStats } from "@/lib/compare-note-core";
 import type { CompareRange } from "@/lib/compare";
 import { getStatus, getSymbolNames } from "@/lib/data";
 import { getChartBarsMulti } from "@/lib/providers";
@@ -116,7 +116,7 @@ async function build(symbols: string[], range: CompareRange): Promise<Built | nu
 
   const statsOf = (symbol: string) => {
     const closes = completedCloses(bars[symbol], expected, { weekly, daily: daily[symbol] });
-    return closes ? seriesStats(symbol, closes, weekly) : null;
+    return closes ? seriesStats(symbol, windowPoints(closes, range), weekly) : null;
   };
   const stats = symbols.map(statsOf);
   if (stats.some((s) => s === null)) return null;
@@ -224,7 +224,7 @@ export async function getCompareNote(symbols: string[], range: CompareRange, cli
       /* v5: para birimi bilinmeyen ve pay sınıfı uyuşmayan eski F/K
          değerleri yeni metne taşınmasın. */
       /* v6 (22 Aralık): model sürümü değişti (lib/claude-models.ts). */
-      ["compare-note-v6", b.key],
+      ["compare-note-v7", b.key],
       { revalidate: 36 * 3600, tags: ["stock-insight"] },
     )();
     /* Figürün sayıları her istekte aynı seans barlarından (hisse notuyla aynı). */

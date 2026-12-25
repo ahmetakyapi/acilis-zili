@@ -1,3 +1,4 @@
+import { baseIndex, windowStart } from "@/lib/chart-window";
 import type { DayClose } from "@/lib/return-timeline";
 
 /**
@@ -46,20 +47,6 @@ export type ThemeTimelineSeries = {
   excluded: string[];
 };
 
-/** "YYYY-MM-DD"ye ay ekler; ay sonu taşarsa ayın son gününe kırpar. */
-export function addMonths(day: string, months: number): string {
-  const [y, m, d] = day.split("-").map(Number);
-  const target = new Date(Date.UTC(y, m - 1 + months, 1));
-  const lastDay = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
-  target.setUTCDate(Math.min(d, lastDay));
-  return target.toISOString().slice(0, 10);
-}
-
-export function windowStart(range: ThemeTimelineRange, lastDay: string): string {
-  if (range === "YTD") return `${lastDay.slice(0, 4)}-01-01`;
-  return addMonths(lastDay, range === "1M" ? -1 : -3);
-}
-
 function medianOf(values: number[]): number | null {
   if (values.length === 0) return null;
   const sorted = [...values].sort((a, b) => a - b);
@@ -97,8 +84,9 @@ export function buildThemeTimeline({
   const gridSource = bench && bench.length > 0 ? [bench] : symbols.map((s) => members[s]);
   const allDays = [...new Set(gridSource.flatMap((list) => list.map((bar) => bar.day)))].sort();
   if (allDays.length < 2) return { points: [], included: 0, excluded: symbols };
-  const start = windowStart(range, allDays[allDays.length - 1]);
-  const days = allDays.filter((day) => day >= start);
+  /* Pencere sitenin tek kuralından (`lib/chart-window.ts`): ilk gün tabanın
+     günü, yani dönem başındaki son kapanış. */
+  const days = allDays.slice(Math.max(0, baseIndex(allDays, windowStart(range, allDays[allDays.length - 1])!)));
   if (days.length < 2) return { points: [], included: 0, excluded: symbols };
 
   const day0 = days[0];
