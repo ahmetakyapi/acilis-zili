@@ -4,6 +4,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { auth } from "@/auth";
+import { splitAdjustedTarget } from "@/lib/alert-splits";
 import { resetAlertState } from "@/lib/alert-state";
 import { getStatus, isKnownSymbol } from "@/lib/data";
 import { db } from "@/lib/db";
@@ -356,7 +357,8 @@ export async function rearmPriceAlert(formData: FormData) {
       .where(and(eq(priceAlerts.id, id), eq(priceAlerts.userId, userId)))
       .limit(1);
     if (!row) return;
-    const target = Number(row.target);
+    const adjusted = await splitAdjustedTarget(row);
+    const target = Number(adjusted);
     const status = await getStatus();
     const quote = withLastTrade(await getQuote(row.symbol, status));
     const price = quote.ok && !quote.stale ? quote.data.price : null;
@@ -374,6 +376,7 @@ export async function rearmPriceAlert(formData: FormData) {
       .update(priceAlerts)
       .set({
         direction,
+        target: adjusted,
         refPrice: price == null ? null : String(price),
         createdAt: new Date(),
         triggeredAt: null,

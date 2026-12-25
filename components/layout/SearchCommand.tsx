@@ -260,6 +260,10 @@ export function SearchCommand({
   const [siteFirst, setSiteFirst] = useState(false);
   const [active, setActive] = useState(0);
   const [loading, setLoading] = useState(false);
+  /** Ekrandaki sonuçların ait olduğu sorgu; kutudakinden farklıysa sonuç eski. */
+  const [answered, setAnswered] = useState<string | null>(null);
+  /** Yanıt gelmeden Enter'a basılan sorgu: yanıt gelince ilk sonuca gidilir. */
+  const [queued, setQueued] = useState<string | null>(null);
   /* Arama HATASI ile SONUÇ YOKLUĞU ayrı şeyler. Uç 429 döndüğünde istemci
      `res.ok`a hiç bakmıyor, gövdedeki `error` alanını okumuyordu; sonuç boş
      liste ve ekranda "sonuç yok" oluyordu. Kullanıcı aradığı şirketin sitede
@@ -286,6 +290,8 @@ export function SearchCommand({
     setActive(0);
     setLoading(false);
     setFailure(null);
+    setQueued(null);
+    setAnswered(null);
     /* ODAK GERİ VERİLİR. Palet kapanınca odak `document.body`'ye düşüyordu:
        klavyeyle gezen okuyucu sayfanın en başına savruluyor, ekran okuyucu
        da nerede olduğunu kaybediyordu. WCAG 2.4.3 gereği odak, diyaloğu
@@ -316,7 +322,7 @@ export function SearchCommand({
      ⌘K / Ctrl K ile açılıyor. */
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
-      if (event.key === "k" && (event.metaKey || event.ctrlKey)) {
+      if (event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey)) {
         event.preventDefault();
         if (!open) {
           paletteReturnFocus = document.activeElement instanceof HTMLElement
@@ -453,6 +459,7 @@ export function SearchCommand({
     const cached = SEARCH_CACHE.get(key);
     const id = window.setTimeout(async () => {
       if (cached) {
+        setAnswered(key);
         setFailure(null);
         setHits(cached.hits ?? []);
         setWritings(cached.writings ?? []);
@@ -467,6 +474,7 @@ export function SearchCommand({
           signal: controller.signal,
         });
         const data = (await res.json()) as SearchResponse;
+        setAnswered(key);
         if (!res.ok || data.error) {
           setHits([]);
           setWritings([]);
@@ -503,7 +511,17 @@ export function SearchCommand({
           }
         }
       } catch {
-        // İptal edilen istekler sessizce geçilir.
+        /* İptal edilen istek sessizce geçilir; ağ hatası söylenir, yoksa
+           bekleyen Enter hiç yanıt almazdı. */
+        if (!controller.signal.aborted) {
+          setHits([]);
+          setWritings([]);
+          setSite([]);
+          setSiteFirst(false);
+          setActive(0);
+          setFailure(failedLabel);
+          setAnswered(key);
+        }
       } finally {
         setLoading(false);
       }
@@ -563,6 +581,19 @@ export function SearchCommand({
     ...shownWritings.map((w) => `/${w.kind}/${w.slug}`),
   ];
 
+  const queuedReady = queued !== null && queued === answered && queued === query.trim().toLocaleLowerCase("tr-TR");
+  const queuedHref = navItems[0];
+  useEffect(() => {
+    if (!queuedReady) return;
+    const id = window.setTimeout(() => {
+      setQueued(null);
+      if (queuedHref) go(queuedHref);
+      /* Arama düştüyse (ağ, 429) sembole benzeyen metin adresten denenir. */
+      else if (failure && isValidSymbol(queued.toUpperCase())) go(`/hisse/${queued.toUpperCase()}`);
+    }, 0);
+    return () => window.clearTimeout(id);
+  }, [queuedReady, queued, queuedHref, failure, go]);
+
   function onInputKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
     if (event.key === "ArrowDown") {
       event.preventDefault();
@@ -572,6 +603,14 @@ export function SearchCommand({
       setActive((i) => Math.max(i - 1, 0));
     } else if (event.key === "Enter") {
       event.preventDefault();
+      /* ESKİ SONUCA GİDİLMEZ (25 Aralık 2026): "app" listesi ekrandayken
+         "apple" + Enter /hisse/APP'ı açıyordu. Yanıt bekleniyorsa Enter
+         sıraya girer. */
+      const key = query.trim().toLocaleLowerCase("tr-TR");
+      if (key && answered !== key) {
+        setQueued(key);
+        return;
+      }
       const href = navItems[active];
       if (href) {
         /* Son aramalara yalnız SEMBOL yazılır; dizin sembol bölümünün
@@ -586,7 +625,9 @@ export function SearchCommand({
          `/hisse/TESLA MOTORS` gibi kesin 404 bir adrese düşüyordu. Yalnızca
          gerçekten sembole benzeyen bir metin geçiyor. */
       const typed = query.trim().toUpperCase();
-      if (typed && isValidSymbol(typed)) go(`/hisse/${typed}`);
+      /* Arama çalıştı ve boş döndüyse sembol de yok; adres yalnız arama
+         düştüğünde denenir ("tesla" + Enter 404 veriyordu). */
+      if (failure && typed && isValidSymbol(typed)) go(`/hisse/${typed}`);
     }
   }
 
@@ -734,8 +775,13 @@ export function SearchCommand({
               <input
                 ref={inputRef}
                 value={query}
-                onChange={(event) => setQuery(event.target.value)}
+                onChange={(event) => {
+                  setQueued(null);
+                  setQuery(event.target.value);
+                }}
                 onKeyDown={onInputKeyDown}
+                enterKeyHint="go"
+                autoCorrect="off"
                 placeholder={placeholder}
                 aria-label={placeholder}
                 role="combobox"

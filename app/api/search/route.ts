@@ -23,6 +23,8 @@ import { storedUsdCap } from "@/lib/market-cap-sql";
 import { auth } from "@/auth";
 import { hasRiskMenu } from "@/lib/risk/store";
 import { SITE_MIN_QUERY, searchSite, type SiteEntry, type SiteGroup } from "@/lib/search-catalog";
+import { symbolTable } from "@/lib/data";
+import { EXTRA_LISTINGS, compactText, exactFirst, matchCompanies } from "@/lib/search-match";
 import { siteIndex } from "@/lib/search-site";
 
 export type { SiteGroup, SiteHit, SiteKind } from "@/lib/search-catalog";
@@ -437,6 +439,26 @@ export async function GET(request: Request) {
     else if (hits.length < 10) hits.push(hit);
   }
 
+  /* HOŞGÖRÜLÜ EŞLEŞME — ham `ilike` az şey bulduysa (lib/search-match.ts):
+     "vısa", "jp morgan", "brkb", "nvida". Beş dakikalık sembol tablosundan
+     bellekte, ek sorgu yok. */
+  const typed = compactText(query);
+  for (const item of EXTRA_LISTINGS) {
+    if (seen.has(item.symbol)) continue;
+    const named = typed.length >= 3 && item.terms.some((term) => term.startsWith(typed));
+    if (!named && compactText(item.symbol) !== typed) continue;
+    seen.add(item.symbol);
+    hits.push({ symbol: item.symbol, name: item.name, logo: logoSrc(item.symbol, null) });
+  }
+  if (hits.length < 3 && query.length >= 3) {
+    const table = await symbolTable().catch(() => []);
+    for (const row of matchCompanies(table.map((entry) => ({ ...entry, name: entry.name ?? "" })), query)) {
+      if (seen.has(row.symbol)) continue;
+      seen.add(row.symbol);
+      hits.push({ symbol: row.symbol, name: row.name, industry: row.industry, logo: logoSrc(row.symbol, row.logoUrl) });
+    }
+  }
+
   /* SAĞLAYICIYA YALNIZCA GEREKTİĞİNDE (26 Eylül). Yerel sonuç 6'nın
      altındaysa her tuş vuruşunda Finnhub'a gidiliyordu ve yanıt onu
      bekliyordu; "nvi" gibi yerelde bir-iki sonucu olan her ara sorgu
@@ -490,7 +512,7 @@ export async function GET(request: Request) {
   /* Bayrak sunucuda ekleniyor: liste on iki sembollük sabit bir küme ve
      palete `lib/technical`i taşımak istemci demetine gösterge kodunu da
      çekerdi. */
-  const flagged = hits.map((hit) => (isTechnicalSymbol(hit.symbol) ? { ...hit, technical: true } : hit));
+  const flagged = exactFirst(hits, query).map((hit) => (isTechnicalSymbol(hit.symbol) ? { ...hit, technical: true } : hit));
   const site = await siteSonuc;
   /* Birebir sembol her zaman önde: "ARM" yazan okur şirketi arıyor, aynı
      adlı bir terim olsa bile. Fon künyesi birebir eşleşmeyi başa alıyor,

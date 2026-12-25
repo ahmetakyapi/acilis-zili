@@ -1412,7 +1412,7 @@ const loadSymbolTable = unstable_cache(
    da artık buradan okuyor. `cache()` istek başına tek okuma bırakıyor. Okuyucular
    satırları yalnız süzüp eşliyor, paylaşılan diziyi değiştiren yok. İstek
    dışında (cron, betik) `cache()` doğrudan çağırır, davranış aynı. */
-const symbolTable = cache(() => loadSymbolTable());
+export const symbolTable = cache(() => loadSymbolTable());
 
 type SymbolTableRow = Awaited<ReturnType<typeof symbolTable>>[number];
 
