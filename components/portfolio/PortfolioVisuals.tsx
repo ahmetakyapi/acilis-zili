@@ -193,7 +193,7 @@ export function TotalsBand({
   const gap = pnlTlPct !== null && pnlUsdPct !== null ? pnlTlPct - pnlUsdPct : null;
   /* Kur iki ondalıkla: TCMB dört basamak yayımlıyor ama cümlede dört
      basamak okunmuyor; künyedeki bugünkü kur satırı tam değeri taşıyor. */
-  const rate = (value: number) => `${formatPrice(value, locale, { digits: 2 })} ₺`;
+  const rate = (value: number) => formatLira(value, locale);
   let story: string | null = null;
   if (buyAvg !== null && todayRate !== null && rateChange !== null && gap !== null) {
     const flat = Math.abs(rateChange) < 0.05;

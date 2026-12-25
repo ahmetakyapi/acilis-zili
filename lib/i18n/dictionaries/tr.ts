@@ -4145,6 +4145,7 @@ const tr = {
         totalLabel: "Ödediğin Toplam (USD)",
         dateLabel: "Alış Tarihi",
         suggestLoading: "O günün fiyatına bakılıyor",
+        closedDay: "Bu gün ABD borsası kapalıydı. İşlem gününü kontrol et.",
         suggestClose: "{date} Kapanışı",
         suggestPrevious: "{date} Kapanışı, Son İşlem Günü",
         suggestLast: "Son Fiyat",

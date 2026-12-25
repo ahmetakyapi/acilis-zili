@@ -3513,6 +3513,7 @@ const en: typeof tr = {
         totalLabel: "Total You Paid (USD)",
         dateLabel: "Buy Date",
         suggestLoading: "Looking up that day's price",
+        closedDay: "US markets were closed that day. Check the trade date.",
         suggestClose: "{date} Close",
         suggestPrevious: "{date} Close, Last Trading Day",
         suggestLast: "Last Price",

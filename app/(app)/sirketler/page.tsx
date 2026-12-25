@@ -58,6 +58,7 @@ import {
   formatEtDateCompact,
   staleMark,
   NO_VALUE,
+  sharePriceDigits,
 } from "@/lib/utils";
 
 import { ChipStrip } from "@/components/ui/ChipStrip";
@@ -1122,7 +1123,7 @@ async function CompaniesTable({
                           özgüllükle 400 basıyordu; ortak parçada genel hücre
                           kuralı `:where()` içinde, tuzak kapandı.) */}
                       <td className={cn("numeral", board.price, table.priceCell, !quote && board.none)} data-sorted={sort === "fiyat" || undefined}>
-                        {quote ? formatPrice(quote.price, locale) : NO_VALUE}
+                        {quote ? formatPrice(quote.price, locale, { digits: sharePriceDigits(quote.price) }) : NO_VALUE}
                         {quote?.tradedAt && !isSessionTrade(quote.tradedAt, status) &&
                           <small className="block text-small font-medium text-muted">{formatEtDateCompact(todayEt(quote.tradedAt), locale)}</small>}
                       </td>

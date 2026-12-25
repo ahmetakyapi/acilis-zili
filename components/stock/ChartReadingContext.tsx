@@ -4,7 +4,7 @@ import { createContext, useContext, useMemo, useState, type ReactNode } from "re
 import { ChangePill, DataStamp, type DataStampLabels } from "@/components/ui/primitives";
 import { RollingFigure } from "@/components/ui/RollingFigure";
 import { TickingFigure } from "@/components/ui/TickingFigure";
-import { cn, directionOf, formatChange, formatPrice } from "@/lib/utils";
+import { cn, directionOf, formatChange, formatPrice, sharePriceDigits } from "@/lib/utils";
 import { AfterHoursLine } from "@/components/stock/AfterHoursLine";
 import { quoteBasis, type MarketStatus } from "@/lib/market-hours";
 import type { Locale } from "@/lib/i18n/config";
@@ -109,7 +109,7 @@ export function HeaderReadout({
   const liveBasis = live?.tradedAt && liveSession
     ? quoteBasis({ tradedAt: new Date(live.tradedAt) }, liveSession.status)
     : null;
-  const serverPrice = formatPrice(price, locale, { currency: true });
+  const serverPrice = formatPrice(price, locale, { currency: true, digits: sharePriceDigits(price) });
   const serverChange = formatChange(change, locale);
   if (live) {
     price = live.price;
@@ -117,7 +117,7 @@ export function HeaderReadout({
     changePct = live.changePct;
   }
   const tone = directionOf(change);
-  const formatted = formatPrice(price, locale, { currency: true });
+  const formatted = formatPrice(price, locale, { currency: true, digits: sharePriceDigits(price) });
   return (
     <>
       <div className={classes.line}>
@@ -171,7 +171,7 @@ export function HeaderReadout({
               {liveBasis === "pre-market" ? liveSession.pre : liveBasis === "after-hours" ? liveSession.post : null}
               {live.prevClose !== null && (
                 <span className={liveSession.value}>
-                  {liveSession.previous} <b className="numeral">{formatPrice(live.prevClose, locale, { currency: true })}</b>
+                  {liveSession.previous} <b className="numeral">{formatPrice(live.prevClose, locale, { currency: true, digits: sharePriceDigits(live.prevClose) })}</b>
                 </span>
               )}
               {live.after && <AfterHoursLine after={live.after} chip={liveSession.post} locale={locale} />}

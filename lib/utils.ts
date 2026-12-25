@@ -433,6 +433,12 @@ function numberFormat(locale: string, digits: number): Intl.NumberFormat {
   return format;
 }
 
+/** Hisse FİYATININ ondalığı: 1 doların altında dört, yoksa "0,00" yazar.
+ * Kâr ve değişim gibi tutarlara uygulanmaz. */
+export function sharePriceDigits(price: number | null | undefined): number {
+  return typeof price === "number" && Math.abs(price) < 1 ? 4 : 2;
+}
+
 /**
  * EKSİ İŞARETİ SİMGENİN ÖNÜNDE — "−$0.19" / "−0,19 $", "$-0.19" değil.
  *

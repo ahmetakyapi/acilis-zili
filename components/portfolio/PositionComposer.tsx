@@ -198,6 +198,11 @@ export function PositionComposer({
   const offer = suggestReady ? suggestion.data?.price ?? null : null;
   const fx = suggestReady ? suggestion.data?.fx ?? null : null;
 
+  /* Hafta sonu ya da tatil: kayıt engellenmez (aracı kurumun takas günü
+     yazılmış olabilir), yalnız söylenir. Tatili fiyat önerisi biliyor. */
+  const closedDay =
+    isIsoDay(date) && ([0, 6].includes(new Date(`${date}T12:00:00Z`).getUTCDay()) || offer?.kind === "previousClose");
+
   const offerLabel = offer
     ? offer.kind === "last"
       ? C.suggestLast
@@ -315,7 +320,7 @@ export function PositionComposer({
               setTouched((t) => ({ ...t, boughtAt: true }));
             }}
           />
-          <FieldHelp id={`${formId}-boughtAt-help`} error={visible("boughtAt")} />
+          <FieldHelp id={`${formId}-boughtAt-help`} error={visible("boughtAt")} hint={closedDay ? C.closedDay : null} />
         </div>
       </div>
 

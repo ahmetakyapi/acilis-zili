@@ -35,7 +35,7 @@ import { isSessionTrade, quoteBasis } from "@/lib/market-hours";
 import { sessionQuote } from "@/lib/technical";
 import { lastTradeOf } from "@/lib/last-trade";
 import { AfterHoursLine } from "@/components/stock/AfterHoursLine";
-import { cn, formatMoneyCompact, formatPrice } from "@/lib/utils";
+import { cn, formatMoneyCompact, formatPrice, sharePriceDigits } from "@/lib/utils";
 import { completedDailyBars } from "@/lib/stock-insights";
 import { weekMoveFromBars } from "@/components/stock/week-move";
 import { heroStatusLine } from "@/components/stock/stock-lines";
@@ -78,7 +78,7 @@ export async function NavLead({ symbol, locale }: { symbol: string; locale: Loca
       {quote.ok && (
         <>
           <span className="numeral text-[14px] font-semibold text-strong">
-            {formatPrice(quote.data.price, locale, { currency: true })}
+            {formatPrice(quote.data.price, locale, { currency: true, digits: sharePriceDigits(quote.data.price) })}
           </span>
           {!quote.stale && !status.overnightOpen && isSessionTrade(quote.data.tradedAt, status) && (
             <ChangePill changePct={quote.data.changePct} locale={locale} size="sm" className={styles.navLeadPill} />
@@ -240,7 +240,7 @@ export async function StockHeader({
         {quote.prevClose !== null && (
           <span className={styles.prevClose}>
             {t.market.prevClose}{" "}
-            <b className="numeral">{formatPrice(quote.prevClose, locale, { currency: true })}</b>
+            <b className="numeral">{formatPrice(quote.prevClose, locale, { currency: true, digits: sharePriceDigits(quote.prevClose) })}</b>
           </span>
         )}
         {quote.after && (
