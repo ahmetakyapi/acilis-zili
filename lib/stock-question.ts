@@ -1,4 +1,5 @@
-import { getKeyMetrics, getMetricUnit, getRawMetrics } from "@/lib/stock-metrics";
+import { forwardPeOf } from "@/lib/forward-eps";
+import { getForwardEps, getKeyMetrics, getMetricUnit, getRawMetrics } from "@/lib/stock-metrics";
 import "server-only";
 import { createHash } from "node:crypto";
 import { unstable_cache } from "next/cache";
@@ -420,7 +421,7 @@ const noteText = (text: { tr: InsightText; en: InsightText } | undefined, locale
 async function buildContext(symbol: string, locale: Locale): Promise<Context> {
   const t = getDictionary(locale);
   const session = await expectedLastSession();
-  const [names, bars, spy, metrics, recos, history, next, dividends, newsResult, move, earningsNote, preview, scorecard, technical, target] = await Promise.all([
+  const [names, bars, spy, metrics, recos, history, next, dividends, newsResult, move, earningsNote, preview, scorecard, technical, target, forwardEps] = await Promise.all([
     getSymbolNames([symbol]),
     completedDailyBars(symbol).catch(() => null),
     completedDailyBars("SPY").catch(() => null),
@@ -436,6 +437,7 @@ async function buildContext(symbol: string, locale: Locale): Promise<Context> {
     scorecardOf(symbol).catch(() => null),
     freshTechnical(symbol, session).catch(() => null),
     getConsensusTarget(symbol).catch(() => null),
+    getForwardEps(symbol).catch(() => null),
   ]);
   const company = names[symbol]?.name ?? symbol;
   const currency = names[symbol]?.currency === "USD" ? null : (names[symbol]?.currency ?? "");
@@ -476,10 +478,12 @@ async function buildContext(symbol: string, locale: Locale): Promise<Context> {
   const m = metrics?.ok ? metrics.data : null;
   const metricCurrency = m?.currency && m.currency !== "USD" ? m.currency : null;
   const { consistent, pe, band } = multiplesOf(m, close, metricCurrency);
+  /* F/K ile aynı fiyat: son tamamlanmış kapanış. */
+  const forwardPe = consistent ? forwardPeOf(close, forwardEps) : null;
   const valuation = m
     ? {
         priceToEarningsTtm: pe ? formatPrice(pe, locale) : null,
-        forwardPriceToEarnings: m.forwardPe ? formatPrice(m.forwardPe, locale) : null,
+        forwardPriceToEarnings: forwardPe ? formatPrice(forwardPe, locale) : null,
         earningsPerShareTtm: consistent && m.eps !== null ? money(m.eps) : null,
         /* Verim yalnız `dividends` bloğunda (24 Aralık 2026): aynı oran iki
            blokta iki ayrı sayıydı, sağlayıcının alanı yıllar öncesinde kalmış. */
@@ -653,7 +657,7 @@ function yieldAtClose(
   return dividendYield([...dividends.past, ...(dividends.next ? [dividends.next] : [])], close, todayEt(), indicatedAnnual);
 }
 
-type MetricsLike = { eps: number | null; peRatio?: number | null; forwardPe?: number | null; low52?: number | null; high52?: number | null } | null;
+type MetricsLike = { eps: number | null; peRatio?: number | null; low52?: number | null; high52?: number | null } | null;
 
 /**
  * F/K ve 52 hafta bandı — `buildContext` ve öneri soruları AYNI kuralı
@@ -873,7 +877,7 @@ export async function askStock(
          kendini düzeltme; sahipte danışman yolu — anahtarda "owner" ve
          kullanıcı (sahibin yanıtı kişisel: pozisyon girdide). */
       /* v6 (22 Aralık): model sürümü değişti (lib/claude-models.ts). */
-      ["stock-question-v7", owner ? `owner:${userId}` : "member", symbol, locale, context.session, contextHash, questionKey(question, locale), historyKey(turns, locale)],
+      ["stock-question-v8", owner ? `owner:${userId}` : "member", symbol, locale, context.session, contextHash, questionKey(question, locale), historyKey(turns, locale)],
       /* Kullanıcı etiketi (2 Aralık 2026, lib/user-tag.ts): sahibin yanıtı kişisel (anahtarda kimlik), hesap silinince düşer. Üyenin paylaşılan yanıtında etiket ilk soranın; o hesap silinirse yalnız bir kez yeniden yazılır. */
       { revalidate: ANSWER_TTL_S, tags: ["stock-question", userCacheTag(userId)] },
     )();
@@ -929,7 +933,7 @@ class UngroundedAnswer extends Error {
  */
 export async function stockSuggestions(symbol: string, locale: Locale, copy: SuggestCopy): Promise<Suggestion[]> {
   const session = await expectedLastSession().catch(() => null);
-  const [next, bars, technical, target, recos, scorecard, metrics, history, dividends, names, newsResult] = await Promise.all([
+  const [next, bars, technical, target, recos, scorecard, metrics, history, dividends, names, newsResult, forwardEps] = await Promise.all([
     getNextEarnings(symbol).catch(() => null),
     completedDailyBars(symbol).catch(() => null),
     session ? freshTechnical(symbol, session).catch(() => null) : null,
@@ -941,6 +945,7 @@ export async function stockSuggestions(symbol: string, locale: Locale, copy: Sug
     getSymbolDividends(symbol).catch(() => null),
     getSymbolNames([symbol]).catch(() => ({}) as Awaited<ReturnType<typeof getSymbolNames>>),
     getCompanyNews(symbol, addEtDays(todayEt(), -NEWS_DAYS), todayEt()).catch(() => null),
+    getForwardEps(symbol).catch(() => null),
   ]);
   const today = todayEt();
   const closes = bars?.map((bar) => bar.close) ?? [];
@@ -975,7 +980,7 @@ export async function stockSuggestions(symbol: string, locale: Locale, copy: Sug
       hasTarget: target !== null,
       hasAnalysts: Boolean(recos?.ok && recos.data[0]),
       hasScorecard: Boolean(scorecard?.length),
-      hasValuation: Boolean(pe || m?.forwardPe),
+      hasValuation: Boolean(pe || forwardPeOf(close, forwardEps)),
       hasPastEarnings: reported.length > 0,
       paysDividend: Boolean(dividends?.ok && (lastPaid || dividends.next)),
       hasDividendYield: "pct" in (yieldAtClose(dividends, close, m?.dividendIndicatedAnnual ?? null) ?? {}),

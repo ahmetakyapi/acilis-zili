@@ -1,4 +1,6 @@
-import { getMetricSeries, getMetricUnit, getRawMetrics } from "@/lib/stock-metrics";
+import { bandFiyatiKapsiyorMu } from "@/lib/utils";
+import { forwardPeOf } from "@/lib/forward-eps";
+import { getForwardEps, getMetricSeries, getMetricUnit, getRawMetrics } from "@/lib/stock-metrics";
 import "server-only";
 
 import { cache } from "react";
@@ -76,6 +78,8 @@ export type ScreenData = {
   sectorEtf: string | null;
   industry: string | null;
   input: ScreenInput;
+  /** İleri kâr ayrı taşınır: rapor oranı kendi kotasyonuyla kurar. */
+  forwardEps: number | null;
   result: ScreenResult;
   quote: { source: DataSource; fetchedAt: Date; stale: boolean } | null;
   /** Son bilanço analizinin adresi için. */
@@ -113,7 +117,7 @@ async function latestAnalysis(symbol: string) {
   }
 }
 
-export const loadScreen = cache(async function loadScreen(rawSymbol: string, locale: string): Promise<ScreenData | null> {
+export const loadScreen = cache(async function loadScreen(rawSymbol: string, locale: string, withForward = true): Promise<ScreenData | null> {
   const symbol = rawSymbol.toUpperCase();
   const status = await getStatus();
   const member = indexMemberOf(symbol);
@@ -121,7 +125,7 @@ export const loadScreen = cache(async function loadScreen(rawSymbol: string, loc
   const sectorEtf = sector ? (SECTOR_ETF[sector] ?? null) : null;
   const today = todayEt();
 
-  const [unit, quote, profile, raw, series, changes, shares, investors, sentiment, recos, consensus, analysisTarget, analysis, next] =
+  const [unit, quote, profile, raw, series, changes, shares, investors, sentiment, recos, consensus, analysisTarget, analysis, next, forwardEpsRaw] =
     await Promise.all([
       getMetricUnit(symbol),
       getQuote(symbol, status),
@@ -141,6 +145,8 @@ export const loadScreen = cache(async function loadScreen(rawSymbol: string, loc
       getLatestTarget(symbol, locale),
       latestAnalysis(symbol),
       getNextEarnings(symbol),
+      /* Toplu listede istenmez: puana girmiyor, sembol başına istek. */
+      withForward ? getForwardEps(symbol).catch(() => null) : null,
     ]);
 
   /* Fiyat ya da profil yoksa değerlendirilecek bir hisse yok. */
@@ -157,6 +163,9 @@ export const loadScreen = cache(async function loadScreen(rawSymbol: string, loc
   // fiyatıyla birleştirilemez. Yalnız oran sağlayan ölçüler bağımsızdır.
   // Çeviri `lib/stock-metrics.ts`te; olmadıysa kod yabancı kalır.
   const domestic = unit.currency === "USD";
+  /* Sağlayıcı başka bir pay sınıfını anlatıyorsa (bant fiyatı kapsamıyor)
+     beklentisi de o sınıfındır. */
+  const forwardEps = price === null || bandFiyatiKapsiyorMu(price, m("52WeekLow"), m("52WeekHigh")) ? forwardEpsRaw : null;
   const sharesOut = domestic && capital ? proveUnits(capital, price).shareOutstanding : null;
   const industry = profile.ok ? profile.data.industry : null;
   /* Banka ve sigortada cari oran raporlanmıyor, borç/özsermaye işin
@@ -231,7 +240,7 @@ export const loadScreen = cache(async function loadScreen(rawSymbol: string, loc
     upside,
     analysisScore: analysis?.score ?? null,
     earningsInDays: next?.reportDate ? daysBetweenEt(today, next.reportDate) : null,
-    forwardPE: m("forwardPE"),
+    forwardPE: forwardPeOf(price, forwardEps),
     financial,
   };
 
@@ -243,6 +252,7 @@ export const loadScreen = cache(async function loadScreen(rawSymbol: string, loc
     sectorEtf,
     industry,
     input,
+    forwardEps,
     result: evaluate(input),
     quote: quote.ok ? { source: quote.source, fetchedAt: quote.fetchedAt, stale: Boolean(quote.stale) } : null,
     analysis: analysis ? { period: analysis.period, periodLabel: analysis.periodLabel } : null,

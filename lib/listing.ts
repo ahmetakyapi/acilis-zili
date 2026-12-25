@@ -205,6 +205,14 @@ export function classFactor(symbol: string): number {
   return listing?.country === "US" ? listing.perUnit : 1;
 }
 
+/** Çeyrek satırlarının tutarı kaç birimlik: sınıf çevrimi satırda yapıldıysa
+ * ya da satır zaten ABD birimi başınaysa `perUnit` bir daha uygulanmaz
+ * (BRK.B'nin ileri F/K'sı bu yüzden 38.147 çıkmıştı). */
+export function rowUnits(symbol: string): number {
+  const listing = listingOf(symbol);
+  return listing && (listing.country === "US" || listing.rows === "unit") ? listing.perUnit : 1;
+}
+
 /**
  * Son on iki ayın hisse başı kârı, adi pay başına ve raporlama parasında.
  * `rows` istenen şirkette dört ARDIŞIK ve taze çeyrek şart; yoksa null, çünkü

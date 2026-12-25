@@ -1,3 +1,4 @@
+import { forwardPeOf } from "./forward-eps";
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { getHolidays, getStatus } from "./data";
@@ -143,6 +144,7 @@ export async function generateAnalysis(symbol: string, horizon: "short" | "mediu
   const fundamentals = { ...screen.input, price: quote.price };
   if (screen.input.price && screen.input.marketCap) fundamentals.marketCap = screen.input.marketCap * quote.price / screen.input.price;
   if (screen.input.price && screen.input.upside !== null) fundamentals.upside = (screen.input.price * (1 + screen.input.upside / 100) / quote.price - 1) * 100;
+  fundamentals.forwardPE = forwardPeOf(quote.price, screen.forwardEps);
   const screening = evaluate(fundamentals);
   const items = news.ok ? selectNews(news.data.filter(n => safeSourceUrl(n.url) && n.publishedAt <= new Date() && n.publishedAt >= start), symbol, screen.name, NEWS_LIMIT) : [];
   const path = pricePath(completedBars(bars[symbol], status));

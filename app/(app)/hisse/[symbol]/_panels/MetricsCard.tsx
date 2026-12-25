@@ -1,4 +1,5 @@
-import { getKeyMetrics } from "@/lib/stock-metrics";
+import { forwardPeOf } from "@/lib/forward-eps";
+import { getForwardEps, getKeyMetrics } from "@/lib/stock-metrics";
 import { isSessionTrade } from "@/lib/market-hours";
 import styles from "../stock.module.css";
 import { DataError } from "@/components/ui/primitives";
@@ -36,7 +37,7 @@ export async function MetricsCard({
   t: Dictionary;
 }) {
   const status = await getStatus();
-  const [metricsResult, quoteResult, sectorPeers, barsResult, dividends] = await Promise.all([
+  const [metricsResult, quoteResult, sectorPeers, barsResult, dividends, forwardEps] = await Promise.all([
     getKeyMetrics(symbol),
     getDisplayQuote(symbol, status),
     /* Sektör kulvarının komşuları — Hisse Skor Kartı'yla aynı satırlar ve
@@ -50,6 +51,7 @@ export async function MetricsCard({
     /* Temettü verimi panelin kendi hesabından (istek içi önbellek). Ödeme
        ucu düşerse hücre basılmaz, kart durmaz. */
     getSymbolDividends(symbol).catch(() => null),
+    getForwardEps(symbol).catch(() => null),
   ]);
 
   if (!metricsResult.ok) {
@@ -77,7 +79,7 @@ export async function MetricsCard({
     (currency === "USD" && bandFiyatiKapsiyorMu(quote?.price, m.low52, m.high52));
 
   /* Hisse başına ölçüler tutarsızsa GÖSTERİLMİYOR. Oranlar (beta, temettü
-     verimi, ileri F/K) sınıflar arasında ortak olduğu için kalıyor; mutlak
+     verimi) sınıflar arasında ortak olduğu için kalıyor; mutlak
      tutarlar (EPS, band) ve onlardan türeyen F/K düşüyor. */
   const hisseBasi = <T,>(value: T): T | null =>
     olculerTutarli ? value : null;
@@ -103,16 +105,18 @@ export async function MetricsCard({
   /* F/K kartta yazan sayı (ADR'de sağlayıcının ana borsa oranı). */
   const peShown = hisseBasi(homeCurrency ? m.peRatio : peValue);
 
+  const forwardPe = hisseBasi(forwardPeOf(quote?.price, forwardEps));
+
   const inLoss = peShown === null && m.eps !== null && m.eps < 0;
 
   /* İleri F/K'nın kıyası bugünkü F/K: çentik F/K, çubuk F/K'dan ileri F/K'ya.
      İkisi de pozitifken (zarar beklentisinde oran anlamsız). */
   let fwdGauge: Gauge | undefined;
-  if (m.forwardPe && m.forwardPe > 0 && peShown && peShown > 0) {
-    const caption = relCaption(((m.forwardPe - peShown) / peShown) * 100, v.gaugeFwdAbove, v.gaugeFwdBelow, v.gaugeFwdEqual);
+  if (forwardPe && forwardPe > 0 && peShown && peShown > 0) {
+    const caption = relCaption(((forwardPe - peShown) / peShown) * 100, v.gaugeFwdAbove, v.gaugeFwdBelow, v.gaugeFwdEqual);
     fwdGauge = {
       caption,
-      aria: v.gaugeFwdAria.replace("{v}", fmtRatio(m.forwardPe)).replace("{r}", fmtRatio(peShown)).replace("{pos}", caption),
+      aria: v.gaugeFwdAria.replace("{v}", fmtRatio(forwardPe)).replace("{r}", fmtRatio(peShown)).replace("{pos}", caption),
     };
   }
   /* PD/DD'nin paydası: hisse başına defter değeri, doların kendisi. ADR'de
@@ -190,14 +194,10 @@ export async function MetricsCard({
       inLoss ? undefined : { metric: "pe", value: peValue, format: fmtRatio },
       inLoss ? { caption: v.peLossNote, aria: v.peLossNote } : undefined,
     ],
-    /* İLERİ F/K sağlayıcının kendi oranı — TTM F/K'nin aksine yeniden
-       KURULMUYOR, çünkü ileri EPS elimizde yok (gerekçe
-       `KeyMetrics.forwardPe` künyesinde). Oran para biriminden bağımsız:
-       pay da payda da ana borsanın parasında ve bölümde sadeleşiyor. Bu
-       yüzden ADR'de de, sınıf karışıklığında da doğru okunuyor — mutlak
-       tutar değil. ETF'de gelmiyor, o zaman satır hiç yazılmıyor. */
-    ...(m.forwardPe
-      ? ([[t.stock.forwardPe, formatPrice(m.forwardPe, locale), undefined, fwdGauge]] as [
+    /* İLERİ F/K: canlı fiyat ÷ önümüzdeki dört çeyreğin beklenen kârı
+       (`getForwardEps`). Beklenti eksikse ya da zararsa satır yazılmaz. */
+    ...(forwardPe
+      ? ([[t.stock.forwardPe, formatPrice(forwardPe, locale), undefined, fwdGauge]] as [
           string,
           string,
           undefined,
@@ -344,11 +344,8 @@ export async function MetricsCard({
      fiyattan kuruluyor; F/S eklenseydi iki değerleme oranı iki farklı fiyat
      tabanında yan yana dururdu.
 
-     İleri F/K'nin neden kabul edildiği sorulursa: orada yeniden kurmanın
-     yolu KAPALI, ileri EPS elimizde yok (types.ts → `forwardPe`). F/S'de
-     ise yol açık görünüyor ama açılırsa yanlış — `price / revenuePerShare`
-     ADR'de dolar/TWD karışımı verir, BRK.B'de 0,002 basar. Yani ne olduğu
-     gibi alınabiliyor ne yeniden kurulabiliyor. */
+     Yeniden kurmak da yanlış: `price / revenuePerShare` ADR'de dolar/TWD
+     karışımı verir, BRK.B'de 0,002 basar. */
 
   /* BOŞ ÖLÇÜ HÜCRE AÇMAZ (14 Kasım 2026, görsel tur). Kârı ya da temettüsü
      olmayan şirkette ızgaranın yarısı tireydi (sahte küçük şirket: altı

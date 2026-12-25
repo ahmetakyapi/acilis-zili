@@ -49,7 +49,7 @@ async function calendarRowOn(symbol: string, reportDate: string) {
 
 /** Sağlayıcı takvimi aralığı — hisse sayfasının `symbolEarnings`iyle AYNI (önbellek ortak). */
 const PROVIDER_PAST_DAYS = 400;
-const PROVIDER_AHEAD_DAYS = 120;
+const PROVIDER_AHEAD_DAYS = 400;
 
 type Story = {
   row: EarningsAnalysisRow;

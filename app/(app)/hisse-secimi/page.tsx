@@ -162,7 +162,7 @@ export default async function ScreeningPage(props: PageProps<"/hisse-secimi">) {
     değil, araştırma sırası; panel altındaki not bunu söylüyor. */
 async function QuickLook({ locale, t }: { locale: Locale; t: Dictionary }) {
   const S = t.screening;
-  const results = await Promise.all(TECHNICAL_SYMBOLS.map((symbol) => loadScreen(symbol, locale).catch(() => null)));
+  const results = await Promise.all(TECHNICAL_SYMBOLS.map((symbol) => loadScreen(symbol, locale, false).catch(() => null)));
   const rows = results
     .filter((row): row is NonNullable<typeof row> => row !== null && row.result.score !== null)
     .sort((a, b) => (b.result.score ?? 0) - (a.result.score ?? 0));

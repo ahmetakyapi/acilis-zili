@@ -516,7 +516,6 @@ export function keyMetricsFrom(m: Record<string, number | null>): KeyMetrics {
   return {
     peRatio: m.peTTM ?? m.peBasicExclExtraTTM ?? null,
     eps: m.epsTTM ?? m.epsBasicExclExtraItemsTTM ?? null,
-    forwardPe: m.forwardPE ?? null,
     dividendIndicatedAnnual: m.dividendIndicatedAnnual ?? null,
     beta: m.beta ?? null,
     high52: m["52WeekHigh"] ?? null,
