@@ -1,3 +1,5 @@
+import { byDayRank } from "../fund-name";
+
 /**
  * HAFTANIN TAKVİMİ: GÜNÜN İKİ KATI (21 Aralık 2026, sahibinin sözleri:
  * "Cok karisik ve hic gorsel durmuyo iyilestirmemiz gerek bu kabul
@@ -20,12 +22,12 @@ export const DAY_MAIN_MIN_CAP = 1e9;
 export const DAY_MAIN_MAX = 8;
 export const DAY_MAIN_FLOOR = 3;
 
-export function splitDayRows<R extends { symbol: string; marketCap: number | null; epsEstimate?: number | null; revenueEstimate?: number | null }>(
+export function splitDayRows<R extends { symbol: string; marketCap: number | null; name?: string | null; epsEstimate?: number | null; revenueEstimate?: number | null }>(
   rows: readonly R[],
 ): { main: R[]; others: R[] } {
   const seen = new Set<string>();
   const ordered = [...rows]
-    .sort((a, b) => (b.marketCap ?? -1) - (a.marketCap ?? -1) || a.symbol.localeCompare(b.symbol))
+    .sort(byDayRank)
     .filter((row) => {
       if (seen.has(row.symbol)) return false;
       seen.add(row.symbol);
@@ -34,8 +36,7 @@ export function splitDayRows<R extends { symbol: string; marketCap: number | nul
   let cut = 0;
   while (cut < ordered.length && cut < DAY_MAIN_MAX && (ordered[cut].marketCap ?? 0) >= DAY_MAIN_MIN_CAP) cut++;
   if (cut === 0) {
-    /* Sakin günün ilk üçü beklentisi olanlardan: değere göre başta kapalı
-       uçlu fonlar geliyordu (HTD, PDT, DPG), onların bilançosu okunmuyor. */
+    /* Sakin günün ilk üçü, varsa analist beklentisi olanlardan. */
     const followed = ordered.filter((row) => (row.epsEstimate ?? row.revenueEstimate ?? null) !== null).slice(0, DAY_MAIN_FLOOR);
     if (followed.length > 0) return { main: followed, others: ordered.filter((row) => !followed.includes(row)) };
     cut = Math.min(DAY_MAIN_FLOOR, ordered.length);

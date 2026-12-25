@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { isFundName } from "../components/earnings/fund-name";
 import { DAY_MAIN_FLOOR, DAY_MAIN_MAX, splitDayRows } from "../components/earnings/week/day-split";
 
 const row = (symbol: string, marketCap: number | null) => ({ symbol, marketCap });
@@ -35,4 +36,13 @@ test("sakin günde baştaki üç satır beklentisi olan şirketlerden seçilir",
   const { main, others } = splitDayRows(day);
   assert.deepEqual(main.map((r) => r.symbol), ["FIRMA"]);
   assert.deepEqual(others.map((r) => r.symbol), ["HTD", "PDT"]);
+});
+
+test("kapalı uçlu fon şirketlerin arkasında; banka ve gayrimenkul ortaklığı fon sayılmaz", () => {
+  assert.ok(isFundName("John Hancock Tax Advantaged Dividend Income Fund"));
+  assert.ok(isFundName("Eaton Vance Senior Floating-Rate Trust"));
+  assert.ok(!isFundName("Northern Trust"));
+  assert.ok(!isFundName("Camden Property Trust"));
+  const { main } = splitDayRows([{ ...row("HTD", 788e6), name: "Dividend Income Fund" }, { ...row("KUCUK", 5e6), name: "Küçük Şirket" }]);
+  assert.deepEqual(main.map((r) => r.symbol), ["KUCUK", "HTD"]);
 });

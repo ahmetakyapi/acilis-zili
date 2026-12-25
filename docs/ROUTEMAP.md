@@ -58,8 +58,8 @@ Sıra öncelikli değil, hepsinin bilinçli olarak beklediği yerler.
          her ekranda, doğrulanmamış tarih "Tahmini", dayanaksız pencere
          yazılmıyor (`lib/earnings-dates.ts`), sonuçlar canlı. Kalan: Keşif 1;
          geçmiş pencereyi SEC 8-K kabul saatinden öğrenmek (bugün yalnız
-         analizi olan şirkette biliniyor); haftalık listede sürprizi
-         `reconcileEps`ten geçirmek (Saatler 8).
+         analizi olan şirkette biliniyor). Sürpriz artık her ekranda
+         `reconcileEps`ten geçiyor.
       2. ~~Grafik ve dönem getirisi~~ BİTTİ (25 Aralık 2026): dönem takvimle
          ve dönem başındaki son kapanıştan, bütün ekranlarda tek kural
          (`lib/chart-window.ts`); devam sayfası izleniyor.
@@ -67,10 +67,9 @@ Sıra öncelikli değil, hepsinin bilinçli olarak beklediği yerler.
          alış ve satışıyla, ekstrede hisse bölünmesi, tek FIFO, yarış
          korumalı düzeltme, "Bugün" yerine seansın günü. Kalan (küçük):
          geçmişe dönük alışta satışları kendiliğinden yeniden eşlemek
-         (bugün yalnız uyarı; toplu güncellemede uyarı da yok), bölünmeden
-         önceki tarihli satış, silinen partinin geri almada sırası, hisse
-         sayfasında "Portföyünde" bağlantısı, seans olmayan gün ve üst sınır
-         uyarıları, takvim okunamayınca Portföyüne Sor'un bunu bilmemesi.
+         (karar: yalnız uyarılır), bölünmeden önceki tarihli satış, silinen
+         partinin geri almada sırası, seans olmayan gün uyarısı, takvim
+         okunamayınca Portföyüne Sor'un bunu bilmemesi.
       4. ~~Temettü tutarları~~ BİTTİ (25 Aralık 2026): geçmişin tek kapısı
          `getDividendHistory` (bölünmeye göre bugünkü pay başına, yalnız bu
          menkulün ödemeleri). `/hisse/BRK-B` BRK.B'ye yönleniyor; `symbols`
@@ -82,8 +81,7 @@ Sıra öncelikli değil, hepsinin bilinçli olarak beklediği yerler.
          (`syncAnnounced`); TÜFE manşeti CPIAUCNS'ten.
       6. ~~Kapanış sonrası yüzde~~ yapıldı (25 Aralık; `lib/last-trade.ts`:
          zil çalınca `price` kapanıştır, son işlem `after`ta). Kalan: Hisse
-         10 (vade), 12 (ölçü adından sözlük penceresi), 14 (yeni haberde
-         çeviriyi beklerken iskelet).
+         10 (SAT/TUT yanına vade).
       7. ~~Karşılaştırma, tarayıcı, skor kartı~~ yapıldı (25 Aralık;
          `dropUnreliable`, `lib/metric-unit.ts`: özkaynağı eksi şirketin
          donmuş oranları ve bankaların şişmiş gelir büyümesi boşaltılıyor).
@@ -96,14 +94,12 @@ Sıra öncelikli değil, hepsinin bilinçli olarak beklediği yerler.
          yansıyor (`lib/spin-off.ts`). Kalan: ayrılma gününde
          kotasyonun önceki kapanışı düzeltilmemiş (`referenceClose`,
          `lib/providers/alpaca.ts`: yüzde ve yüzde alarmı o gün yanlış);
-         eski yazıda canlı grafik (İçerik 6), tepkinin iki ölçüsü (İçerik 7),
-         İçerik 9, 13, 14 ve Keşif 13, 14'ün işaretli kalanları.
+         Keşif 13 ve 14'ün işaretli kalanları.
       9. ~~İleri F/K~~ yapıldı (25 Aralık; `lib/forward-eps.ts`, canlı fiyat ÷
          gelecek dört çeyreğin beklentisi). SNDK'nin çevrilmemiş çeyreği
          boş (`lib/eps-splits.ts`); doğru değeri SEC dosyasından okumak kaldı.
       10. ~~Tasarım 1–11, teknik analizde tavsiye uyarısı ve risk cümlesi~~
-         yapıldı (25 Aralık). Kalan: Tasarım 12 ve 13'ün işaretli parçaları,
-         14 (beş zayıf ekranın telefon yoğunluğu; ekran turu ister).
+         yapıldı (25 Aralık). Kalan: Tasarım 14 (beş zayıf ekranın telefon yoğunluğu; ekran turu ister).
       Hız ve SEO taraması bitmedi, yeniden koşulacak. Güvenlik turunun kalan
       orta/düşük maddeleri depo açık olduğu için burada değil: yeni oturum
       güvenlik taramasını `denetim` skill'iyle yeniden koşar.

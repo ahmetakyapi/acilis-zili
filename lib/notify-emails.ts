@@ -335,7 +335,7 @@ ${divergingBar(index.changePct, Math.abs(index.changePct) / maxWeek, i)}
 </td></tr>`;
     })
     .join("\n");
-  return `${emailSection(W.marketTitle, W.marketNote)}
+  return `${emailSection(W.marketTitle, W.marketNote, false, W.marketNoteBars)}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="az-meta" style="border-top:1px solid ${C.line};border-bottom:1px solid ${C.line}">${rows}</table>`;
 }
 

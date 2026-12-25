@@ -93,6 +93,7 @@
    küçük kalıyor. */
 .lane { position:relative; display:flex; justify-content:space-between; align-items:center; min-height:26px; margin-top:4px; }
 .end { font-size:var(--text-tiny); font-weight:500; color:var(--text-muted); }
+.end[data-covered] { visibility:hidden; }
 /* Gece ile seans arasındaki sınırın saati (ön seans başı), çentiğin altında. */
 .boundary { position:absolute; top:50%; transform:translate(-50%, -50%); white-space:nowrap; }
 /* Basışta ölçekle çöker (evin tek lehçesi, BUTTON_BASE) — `transform`

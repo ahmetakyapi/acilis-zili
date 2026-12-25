@@ -93,3 +93,32 @@ export function reconcileEps<T extends RecordedAnalysis>(
   }
   return { epsActual: provider.epsActual, epsEstimate: provider.epsEstimate, source: "provider" };
 }
+
+type FigureRow = {
+  symbol: string;
+  reportDate: string;
+  epsActual: number | null;
+  epsEstimate: number | null;
+  revenueActual: number | null;
+  revenueEstimate: number | null;
+};
+type FigureAnalysis = RecordedAnalysis & { symbol: string; revenue: number | null; revenueEstimate: number | null };
+
+/**
+ * Takvim satırlarına aynı kural: açıklanmış ve analizi olan çeyrek analizin
+ * çiftini taşır. Analiz tutarları DOLAR; `isUsd` hayır diyen sembolde satır
+ * olduğu gibi kalır, yoksa dolar tutar yabancı para etiketiyle basılırdı.
+ */
+export function withAnalysisFigures<T extends FigureRow>(
+  rows: readonly T[],
+  analyses: readonly FigureAnalysis[],
+  isUsd: (symbol: string) => boolean,
+): T[] {
+  return rows.map((row) => {
+    if (row.epsActual === null || !isUsd(row.symbol)) return row;
+    const analysis = analysisForQuarter(analyses.filter((a) => a.symbol === row.symbol), { reportDate: row.reportDate });
+    if (!analysis) return row;
+    const { epsActual, epsEstimate } = reconcileEps(row, analysis);
+    return { ...row, epsActual, epsEstimate, ...reconcileRevenue(row, analysis) };
+  });
+}

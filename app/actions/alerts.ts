@@ -125,13 +125,16 @@ export async function createPriceAlert(
   }
 
   try {
-    const [{ total, forSymbol }] = await db
+    const [{ total, forSymbol, same }] = await db
       .select({
         total: sql<number>`count(*)::int`,
         forSymbol: sql<number>`count(*) filter (where ${priceAlerts.symbol} = ${symbol})::int`,
+        same: sql<number>`count(*) filter (where ${priceAlerts.symbol} = ${symbol} and ${priceAlerts.direction} = ${direction} and ${priceAlerts.target} = ${String(target)}::numeric and ${priceAlerts.triggeredAt} is null)::int`,
       })
       .from(priceAlerts)
       .where(eq(priceAlerts.userId, userId));
+    /* Bekleyen aynısı varsa ikincisi yazılmaz: aynı an iki bildirim giderdi. */
+    if (same > 0) return { status: "ok", at };
     if (total >= MAX_ALERTS) return { status: "error", error: "limit", at };
     if (forSymbol >= MAX_ALERTS_PER_SYMBOL) return { status: "error", error: "symbolLimit", at };
 
@@ -218,13 +221,16 @@ export async function createPercentAlert(
     return { status: "error", error: "target", at };
 
   try {
-    const [{ total, forSymbol }] = await db
+    const [{ total, forSymbol, same }] = await db
       .select({
         total: sql<number>`count(*)::int`,
         forSymbol: sql<number>`count(*) filter (where ${percentAlerts.symbol} = ${symbol})::int`,
+        same: sql<number>`count(*) filter (where ${percentAlerts.symbol} = ${symbol} and ${percentAlerts.direction} = ${direction} and ${percentAlerts.thresholdPct} = ${String(threshold)}::numeric and ${percentAlerts.triggeredAt} is null)::int`,
       })
       .from(percentAlerts)
       .where(eq(percentAlerts.userId, userId));
+    /* Bekleyen aynısı varsa ikincisi yazılmaz: aynı an iki bildirim giderdi. */
+    if (same > 0) return { status: "ok", at };
     if (total >= MAX_ALERTS) return { status: "error", error: "limit", at };
     if (forSymbol >= MAX_ALERTS_PER_SYMBOL) return { status: "error", error: "symbolLimit", at };
 

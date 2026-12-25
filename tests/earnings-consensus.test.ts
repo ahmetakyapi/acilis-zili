@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { reconcileRevenue, analysisForQuarter, reconcileEps, recordedEstimate } from "../lib/earnings-consensus";
+import { withAnalysisFigures, reconcileRevenue, analysisForQuarter, reconcileEps, recordedEstimate } from "../lib/earnings-consensus";
 import { epsSurprise, formatEpsSurprise } from "../components/stock/past-quarters";
 
 /* Canlıdaki çelişki (28 Kasım): Dell 3Ç FY2027 sağlayıcıda 9,45 / 6,75
@@ -48,4 +48,16 @@ test("gelir beklentisi analizden: takvimin farklı konsensüsü karışmaz", () 
   assert.deepEqual(reconcileRevenue(provider, { revenue: 101, revenueEstimate: 98 }), { revenueActual: 101, revenueEstimate: 98 });
   assert.deepEqual(reconcileRevenue(provider, { revenue: 101, revenueEstimate: null }), { revenueActual: 101, revenueEstimate: null });
   assert.deepEqual(reconcileRevenue(provider, null), provider);
+});
+
+test("takvim satırı analizin çiftini taşır; dolar dışı ve açıklanmamış satıra dokunulmaz", () => {
+  const row = { symbol: "DELL", reportDate: "2026-11-24", epsActual: 9.45, epsEstimate: 6.75, revenueActual: 100, revenueEstimate: 105 };
+  const analyses = [{ ...dell3, symbol: "DELL", revenue: 101, revenueEstimate: 98 }];
+  const [merged] = withAnalysisFigures([row], analyses, () => true);
+  assert.equal(merged!.epsEstimate!.toFixed(2), "6.56");
+  assert.equal(merged!.revenueEstimate, 98);
+  assert.deepEqual(withAnalysisFigures([row], analyses, () => false), [row]);
+  const upcoming = { ...row, epsActual: null };
+  assert.deepEqual(withAnalysisFigures([upcoming], analyses, () => true), [upcoming]);
+  assert.deepEqual(withAnalysisFigures([{ ...row, symbol: "HPQ" }], analyses, () => true)[0]!.epsEstimate, 6.75);
 });

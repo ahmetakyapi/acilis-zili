@@ -1,3 +1,4 @@
+import { withAnalysisFigures } from "@/lib/earnings-consensus";
 import { forwardPeOf } from "@/lib/forward-eps";
 import { getForwardEps, getKeyMetrics, getMetricUnit, getRawMetrics } from "@/lib/stock-metrics";
 import "server-only";
@@ -15,7 +16,7 @@ import { correctionMessage, selfCorrect, type SelfCorrectVerdict } from "@/lib/a
 import { filterFollowUps } from "@/lib/chat-follow-ups";
 import { CACHE_ONLY, ClaudeBudgetError, memberClient, ownerClient } from "@/lib/claude-budget";
 import { getConsensusTarget } from "@/lib/analyst-target-data";
-import { getEarningsForSymbol, getNextEarnings, getStatus, getSymbolNames } from "@/lib/data";
+import { getAnalyses, getEarningsForSymbol, getNextEarnings, getStatus, getSymbolNames } from "@/lib/data";
 import { getSymbolDividends } from "@/lib/dividend-data";
 import { dividendYield, type DividendYield } from "@/lib/dividends";
 import { epsSurprise, revenueSurprise } from "@/lib/earnings-week";
@@ -421,7 +422,7 @@ const noteText = (text: { tr: InsightText; en: InsightText } | undefined, locale
 async function buildContext(symbol: string, locale: Locale): Promise<Context> {
   const t = getDictionary(locale);
   const session = await expectedLastSession();
-  const [names, bars, spy, metrics, recos, history, next, dividends, newsResult, move, earningsNote, preview, scorecard, technical, target, forwardEps] = await Promise.all([
+  const [names, bars, spy, metrics, recos, calendar, next, dividends, newsResult, move, earningsNote, preview, scorecard, technical, target, forwardEps, analyses] = await Promise.all([
     getSymbolNames([symbol]),
     completedDailyBars(symbol).catch(() => null),
     completedDailyBars("SPY").catch(() => null),
@@ -438,6 +439,7 @@ async function buildContext(symbol: string, locale: Locale): Promise<Context> {
     freshTechnical(symbol, session).catch(() => null),
     getConsensusTarget(symbol).catch(() => null),
     getForwardEps(symbol).catch(() => null),
+    getAnalyses(locale, { symbols: [symbol], limit: 8 }).catch(() => []),
   ]);
   const company = names[symbol]?.name ?? symbol;
   const currency = names[symbol]?.currency === "USD" ? null : (names[symbol]?.currency ?? "");
@@ -521,6 +523,8 @@ async function buildContext(symbol: string, locale: Locale): Promise<Context> {
     : null;
 
   const verdict = (s: ReturnType<typeof epsSurprise>) => (s ? { direction: s.direction, surprise: s.ratio === null ? null : pct(s.ratio * 100) } : null);
+  /* Beklenti sitedeki analizle aynı çiftten: asistan başka sayı söylemesin. */
+  const history = withAnalysisFigures(calendar, analyses, () => currency === null);
   const reported = history.filter((row) => row.epsActual !== null && row.reportDate <= todayEt()).slice(0, PAST_QUARTERS);
   /* İlk tepki seansı yalnız EN YENİ bilançoda (14 Kasım): "hisse bilançoya
      nasıl tepki verdi" sorusunun yanıtı. Bilanço notuyla aynı kural

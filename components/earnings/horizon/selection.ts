@@ -1,3 +1,5 @@
+import { byDayRank } from "../fund-name";
+
 /** Bilançonun açıklandığı pencere. Haftalık seçim "other" içinde seans
  *  içini de taşır; ufuk saati bilinen şirketi belirsiz göstermesin diye
  *  "dmh" ayrı okunur. */
@@ -20,17 +22,15 @@ export const DAY_TOP = 3;
  * logolu küçük fonlar (EBF, ARKR, EFR, AFB) günün başına geçiyor ve hangi
  * raporun önemli olduğunu hiçbir şey söylemiyordu. Değeri bilinmeyen sona;
  * eşitlikte sembol sırası (çizim her istekte aynı). Aynı sembol iki kez
- * gelmez.
+ * gelmez. Kapalı uçlu fonlar şirketlerden sonra (`byDayRank`).
  */
-export function dayTop<R extends { symbol: string; marketCap: number | null }>(
+export function dayTop<R extends { symbol: string; marketCap: number | null; name?: string | null }>(
   rows: readonly R[],
   limit: number = DAY_TOP,
 ): R[] {
   const seen = new Set<string>();
   const out: R[] = [];
-  const sorted = [...rows].sort(
-    (a, b) => (b.marketCap ?? -1) - (a.marketCap ?? -1) || a.symbol.localeCompare(b.symbol),
-  );
+  const sorted = [...rows].sort(byDayRank);
   for (const row of sorted) {
     if (out.length >= limit) break;
     if (seen.has(row.symbol)) continue;

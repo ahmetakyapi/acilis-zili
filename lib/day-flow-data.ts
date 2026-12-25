@@ -1,3 +1,4 @@
+import { withAnalysisFigures } from "./earnings-consensus";
 import "server-only";
 import { and, asc, eq } from "drizzle-orm";
 import { db } from "./db";
@@ -80,8 +81,8 @@ export async function loadDayFlow(locale: Locale, userId?: string, requestedDate
       db.select().from(economicEvents).where(eq(economicEvents.eventDate, date)).orderBy(asc(economicEvents.eventTimeEt))),
     memoShared(`flow-earnings:${date}`, { ttlMs: DAY_TABLES_MS, tables: ["earnings_calendar"] }, () =>
       db.select().from(earningsCalendar).where(and(eq(earningsCalendar.reportDate, date), guncelBilanco))),
-    memoShared(`flow-analyses:${date}`, { ttlMs: DAY_TABLES_MS, tables: ["earnings_analyses"] }, () =>
-      db.select({ symbol: earningsAnalyses.symbol, period: earningsAnalyses.period, locale: earningsAnalyses.locale, reportDate: earningsAnalyses.reportDate, timing: earningsAnalyses.timing }).from(earningsAnalyses).where(eq(earningsAnalyses.reportDate, date))),
+    memoShared(`flow-analyses-v2:${date}`, { ttlMs: DAY_TABLES_MS, tables: ["earnings_analyses"] }, () =>
+      db.select({ symbol: earningsAnalyses.symbol, period: earningsAnalyses.period, locale: earningsAnalyses.locale, reportDate: earningsAnalyses.reportDate, timing: earningsAnalyses.timing, eps: earningsAnalyses.eps, epsSurprisePct: earningsAnalyses.epsSurprisePct, revenue: earningsAnalyses.revenue, revenueEstimate: earningsAnalyses.revenueEstimate }).from(earningsAnalyses).where(eq(earningsAnalyses.reportDate, date))),
     // getUserSymbols diğer paneller için hatada [] döndürür. Burada bu,
     // takip edilen küçük şirketleri gün akışından sessizce kaldırırdı.
     // Yalnız gereken sembolleri oku; sorgu hatası tüm snapshot'ı reddetsin.
@@ -214,10 +215,18 @@ export async function loadDayFlow(locale: Locale, userId?: string, requestedDate
     }
     const providerRow = live.get(row.symbol);
     // A missing value never erases an already confirmed database result.
-    const eps = providerRow?.epsActual ?? row.epsActual;
-    const revenue = providerRow?.revenueActual ?? row.revenueActual;
-    const epsEstimate = providerRow?.epsEstimate ?? row.epsEstimate;
-    const revenueEstimate = providerRow?.revenueEstimate ?? row.revenueEstimate;
+    const [{ epsActual: eps, epsEstimate, revenueActual: revenue, revenueEstimate }] = withAnalysisFigures(
+      [{
+        symbol: row.symbol,
+        reportDate: date,
+        epsActual: providerRow?.epsActual ?? row.epsActual,
+        epsEstimate: providerRow?.epsEstimate ?? row.epsEstimate,
+        revenueActual: providerRow?.revenueActual ?? row.revenueActual,
+        revenueEstimate: providerRow?.revenueEstimate ?? row.revenueEstimate,
+      }],
+      analysis ? [analysis] : [],
+      () => info?.currency === "USD",
+    );
     const hour = providerRow?.hour ?? row.hour ?? "unknown";
     /* PARA BİRİMİ ŞİRKETİN ANA BORSASINDAN. Satır `currency: true` ile her
        sayıyı dolar basıyordu; sağlayıcının tahmin ve sonuçları ana borsanın

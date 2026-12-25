@@ -1,10 +1,11 @@
 import "server-only";
 import { and, gte, inArray, lte } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
+import { withAnalysisFigures } from "@/lib/earnings-consensus";
 import { getAdmin } from "@/lib/admin";
 import { analysisHref, verdictOf } from "@/lib/analysis";
 import { memberClient } from "@/lib/claude-budget";
-import { getHolidays, getStatus, getSymbolNames, guncelBilanco } from "@/lib/data";
+import { getAnalyses, getHolidays, getStatus, getSymbolNames, guncelBilanco } from "@/lib/data";
 import { db } from "@/lib/db";
 import type { Locale } from "@/lib/i18n/config";
 import { addEtDays, type MarketHoliday } from "@/lib/market-hours";
@@ -265,7 +266,14 @@ async function measure(userId: string, locale: Locale, holidays: MarketHoliday[]
   if (!holdings) return null;
   const session = await expectedLastSession();
   const symbols = [...holdings.keys()].sort();
-  const picked = pickDeskRows(await calendarRows(symbols, session), new Set(symbols), session, holidays);
+  const [calendar, analyses, listed] = await Promise.all([
+    calendarRows(symbols, session),
+    getAnalyses(locale, { symbols, limit: 60 }),
+    getSymbolNames(symbols),
+  ]);
+  /* Beklenti analiz sayfasıyla aynı çiftten (`earnings-consensus`). */
+  const isUsd = (symbol: string) => listed[symbol]?.currency === "USD";
+  const picked = pickDeskRows(withAnalysisFigures(calendar, analyses, isUsd), new Set(symbols), session, holidays);
   /* Masa boş: bar yok, teknik yok, Claude yok. */
   if (picked.length === 0) return { session, cards: [] as DeskCard[], rows: [] as ScanRow[] };
 
@@ -276,7 +284,7 @@ async function measure(userId: string, locale: Locale, holidays: MarketHoliday[]
     Promise.all(symbols.map((s) => completedDailyBars(s).catch(() => null))),
     getTechnicalBoard(),
     Promise.all(deskSymbols.map((s) => deskBars(s, session))),
-    pastRows(beforeSymbols, session),
+    pastRows(beforeSymbols, session).then((rows) => withAnalysisFigures(rows, analyses, isUsd)),
     analysisLinks(picked.filter((p) => p.phase === "after").map((p) => ({ symbol: p.row.symbol, reportDate: p.row.reportDate })), locale),
   ]);
   /* Ağırlık bütün portföyün içinde: ölçüler taramanın saf hesabından

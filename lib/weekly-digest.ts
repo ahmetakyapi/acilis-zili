@@ -22,7 +22,7 @@ import { getChartBarsMulti } from "@/lib/providers";
 import type { Bar } from "@/lib/providers/types";
 import { logoSrc } from "@/lib/logos";
 import { news, watchlistItems, watchlists } from "@/lib/schema";
-import { timePair } from "@/lib/session-clock";
+import { timePair, zoneTag } from "@/lib/session-clock";
 import { isSpotlight } from "@/lib/spotlight";
 
 /**
@@ -320,8 +320,8 @@ export async function gatherDigest(locale: Locale, now: Date = new Date()): Prom
       date: day.date,
       closed: day.closed ? (locale === "tr" ? day.closed.nameTr : day.closed.nameEn) : null,
       items,
-      bmoClock: day.bmoClock.primary,
-      amcClock: day.amcClock.primary,
+      bmoClock: `${day.bmoClock.primary} ${zoneTag(locale).primary}`,
+      amcClock: `${day.amcClock.primary} ${zoneTag(locale).primary}`,
     };
   });
 
@@ -339,7 +339,7 @@ export async function gatherDigest(locale: Locale, now: Date = new Date()): Prom
 
   const toEvent = (row: { eventDate: string; eventTimeEt: string | null; titleTr: string; titleEn: string }): DigestEvent => ({
     date: row.eventDate,
-    time: row.eventTimeEt ? timePair(row.eventDate, row.eventTimeEt, locale).primary : null,
+    time: row.eventTimeEt ? `${timePair(row.eventDate, row.eventTimeEt, locale).primary} ${zoneTag(locale).primary}` : null,
     title: locale === "tr" ? row.titleTr : row.titleEn,
   });
   const eventRows = events.ok
