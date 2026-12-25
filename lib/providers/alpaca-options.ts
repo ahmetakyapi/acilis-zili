@@ -1,3 +1,4 @@
+import { BAR_ADJUSTMENT } from "./bar-adjustment";
 import { canonicalSymbol } from "../symbols";
 import { etParts } from "../market-hours";
 import { fail, ok, responseDate, type ProviderResult } from "./types";
@@ -119,7 +120,7 @@ const DAILY_LIMIT = 1000;
 type RawBar = { t: string; c: number };
 
 /**
- * `start`tan bugüne günlük kapanışlar (ET günü), bölünmeye göre düzeltilmiş.
+ * `start`tan bugüne günlük kapanışlar (ET günü), bölünmeye ve ayrılmaya göre düzeltilmiş.
  * `end` VERİLMİYOR — `sip` beslemesi "şimdi"yi kapsayan bir `end` ile 403
  * dönüyor (gerekçe alpaca.ts başında).
  */
@@ -132,7 +133,7 @@ export async function getDailyCloses(symbol: string, start: string): Promise<Pro
       timeframe: "1Day",
       start,
       limit: String(DAILY_LIMIT),
-      adjustment: "split",
+      adjustment: BAR_ADJUSTMENT,
       feed: "sip",
       sort: "asc",
     },

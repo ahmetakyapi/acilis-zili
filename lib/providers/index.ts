@@ -1,3 +1,4 @@
+import { PAID_ADJUSTMENT } from "./bar-adjustment";
 import { cache } from "react";
 import { withScreenBackup } from "./timeout";
 import { after } from "next/server";
@@ -1069,6 +1070,13 @@ export async function getChartBarsMulti(
   if (missing.length === 0 || options.allowCache === false) return out;
 
   return { ...out, ...await readCachedBars(missing, range, status) };
+}
+
+/** Maliyetle kıyaslanan seri (`PAID_ADJUSTMENT`). Düşerse boş döner: ayrılmaya
+ * göre düzeltilmiş ortak seri maliyetin yanında yanlış getiri çizerdi. */
+export async function getPaidBars(symbolList: string[], range: ChartRange, status: MarketStatus): Promise<Record<string, Bar[]>> {
+  const paid = await alpaca.getBarsMulti([...new Set(symbolList)], range, candleTtlSeconds(range, status), { adjustment: PAID_ADJUSTMENT });
+  return paid.ok ? paid.data : {};
 }
 
 async function readCachedBars(

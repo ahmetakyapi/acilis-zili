@@ -1459,6 +1459,8 @@ const tr = {
       "Ortalama için yeterli geçmiş yok; elimizde {n} işlem günü var.",
     /* Sağlayıcı başka bir menkul kıymetin rakamlarını gönderdiğinde.
        Ölçüldü: BRK.B için A sınıfının rakamları geliyor. */
+    spinOffNote:
+      "Şirket bir bölümünü ayrı hisse olarak dağıttı ({symbol}, {date}). Son 12 ayın kârı eski şirketi de içerdiği için F/K ve kâr ölçüleri yazılmıyor; fiyat geçmişi ayrılmaya göre düzeltildi.",
     metricsMismatch:
       "Hisse başına ölçülerin bu paya ait olduğu doğrulanamadı; bu yüzden gösterilmiyor.",
     eps: "Hisse Başına Kâr",

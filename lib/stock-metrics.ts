@@ -8,8 +8,11 @@ import { usdMarketCapInputs } from "./market-cap";
 import { getCompanyProfile, getDisplayBars } from "./providers";
 import { getEarningsSurprises, keyMetricsFrom } from "./providers/finnhub";
 import * as depth from "./providers/finnhub-depth";
-import { getStockSplits } from "./providers/alpaca-corporate";
+import { getDailyBarsBetween } from "./providers/alpaca";
+import { getSpinOffs, getStockSplits, type SpinOffRecord } from "./providers/alpaca-corporate";
+import { BAR_ADJUSTMENT, PAID_ADJUSTMENT } from "./providers/bar-adjustment";
 import { ok, type KeyMetrics, type ProviderResult } from "./providers/types";
+import { dropAfterSpinOff, isMaterialSpinOff, SPIN_OFF_WINDOW_DAYS } from "./spin-off";
 import { bandsOverlap, dropUnreliable, metricFactor, scaleMetrics, scaleSeries, type MetricUnit } from "./metric-unit";
 
 /**
@@ -53,41 +56,78 @@ const yearBand = cache(async (symbol: string) => {
   };
 });
 
+/** Son dört çeyrekte fiyatın onda birinden fazlasını götüren ayrılma
+ * (`lib/spin-off.ts`). Liste ortak ve önbellekli; bar isteği yalnız listede
+ * olan sembole gider. Okunamazsa null: ölçüler bugünkü gibi kalır. */
+export const getSpinOff = cache(async (symbol: string): Promise<{ exDate: string; newSymbol: string } | null> => {
+  const today = todayEt();
+  const list = await getSpinOffs(addEtDays(today, -SPIN_OFF_WINDOW_DAYS), today);
+  const hits = list.ok ? list.data.filter((row) => row.symbol === symbol && row.exDate <= today).sort((a, b) => b.exDate.localeCompare(a.exDate)) : [];
+  const material = await Promise.all(hits.map((hit) => isMaterial(symbol, hit.exDate)));
+  return hits.find((_, index) => material[index]) ?? null;
+});
+
+/** Ayrılma listesi okunabildi mi: ekran listesiz de çizilir, YAZAN yol bekler. */
+export async function spinOffsKnown(): Promise<SpinOffRecord[] | null> {
+  const today = todayEt();
+  const list = await getSpinOffs(addEtDays(today, -SPIN_OFF_WINDOW_DAYS), today);
+  return list.ok ? list.data : null;
+}
+
+async function isMaterial(symbol: string, exDate: string): Promise<boolean> {
+  const from = addEtDays(exDate, -7);
+  const end = new Date(`${addEtDays(exDate, -1)}T22:00:00Z`);
+  const [paid, adjusted] = await Promise.all(([PAID_ADJUSTMENT, BAR_ADJUSTMENT] as const).map((adjustment) =>
+    getDailyBarsBetween([symbol], from, end, 24 * 60 * 60, adjustment)));
+  const last = (result: typeof paid) => (result.ok ? (result.data[symbol]?.at(-1)?.close ?? null) : null);
+  return isMaterialSpinOff(last(paid), last(adjusted));
+}
+
 /** `ownBand: false` toplu okuma içindir (cron, tema havuzu): bant için sembol
  * başına bar isteği açılmaz. Eşlenmiş şirkette bant yine barlardandır, çünkü
  * sağlayıcının bandı orada başka borsanın parasıdır. */
 export const getRawMetrics = cache(async (symbol: string, ownBand = true): Promise<ProviderResult<Record<string, unknown>>> => {
   const listing = listingOf(symbol);
-  const [raw, unit, band, rows] = await Promise.all([
+  const [raw, unit, ownYear, rows, spinOff] = await Promise.all([
     depth.getRawMetrics(symbol),
     getMetricUnit(symbol),
     ownBand || listing ? yearBand(symbol) : null,
     listing?.trailing === "rows" ? getEarningsSurprises(symbol) : null,
+    getSpinOff(symbol).catch(() => null),
   ]);
   if (!raw.ok) return raw;
+  /* Ayrılan şirkette sağlayıcının bandı düzeltilmemiş: toplu okumada da
+     barlardan, bar yoksa bant boş (aşağıda). */
+  const band = ownYear ?? (spinOff ? await yearBand(symbol) : null);
   /* Aynı yanıtın serileri. SONRA okunur: paralel çağrı günlük görevde aynı
      adrese iki istek atar, sırayla ikincisi veri önbelleğinden gelir. */
   const series = await depth.getMetricSeries(symbol);
-  const metric = { ...dropUnreliable(raw.data, series.ok ? series.data.quarterly : null) };
+  const quarterly = series.ok ? series.data.quarterly : null;
+  const balanceDay = quarterly?.bookValue?.map((point) => point.period).sort().at(-1) ?? null;
+  const reliable = dropUnreliable(raw.data, quarterly);
+  const metric = spinOff ? dropAfterSpinOff(reliable, spinOff.exDate, balanceDay) : { ...reliable };
   if (listing?.trailing === "rows") {
-    metric.epsTTM = trailingEps(listing, null, rows?.ok ? rows.data : []);
+    metric.epsTTM = spinOff ? null : trailingEps(listing, null, rows?.ok ? rows.data : []);
     metric.epsBasicExclExtraItemsTTM = null;
   }
   const own = !listing && unit.currency === "USD";
   /* Sağlayıcının bandı hiç kesişmiyorsa rakamlar başka bir payındır (BRK.B'de
      A sınıfı böyle yakalanmıştı). O bant bırakılır ki `bandFiyatiKapsiyorMu`
      hisse başı tutarları elemeyi sürdürsün. */
-  const foreignClass = own && band !== null && !bandsOverlap(band, metric["52WeekLow"], metric["52WeekHigh"]);
+  const foreignClass = own && !spinOff && band !== null && !bandsOverlap(band, metric["52WeekLow"], metric["52WeekHigh"]);
   if (!foreignClass) {
-    metric["52WeekHigh"] = band?.high ?? (own ? metric["52WeekHigh"] : null);
-    metric["52WeekLow"] = band?.low ?? (own ? metric["52WeekLow"] : null);
+    metric["52WeekHigh"] = band?.high ?? (own && !spinOff ? metric["52WeekHigh"] : null);
+    metric["52WeekLow"] = band?.low ?? (own && !spinOff ? metric["52WeekLow"] : null);
   }
   return ok(scaleMetrics(metric, unit.factor), raw.source, { fetchedAt: raw.fetchedAt, stale: raw.stale });
 });
 
 export async function getMetricSeries(symbol: string) {
-  const [series, unit] = await Promise.all([depth.getMetricSeries(symbol), getMetricUnit(symbol)]);
+  const [series, unit, spinOff] = await Promise.all([depth.getMetricSeries(symbol), getMetricUnit(symbol), getSpinOff(symbol).catch(() => null)]);
   if (!series.ok) return series;
+  /* Seri eski şirketin: elenen ölçü buradan yeniden hesaplanmasın. */
+  const none: typeof series.data = { annual: {}, quarterly: {} };
+  if (spinOff) return ok(none, series.source, { fetchedAt: series.fetchedAt, stale: series.stale });
   return ok({
     annual: scaleSeries(series.data.annual, unit.factor),
     quarterly: scaleSeries(series.data.quarterly, unit.factor),

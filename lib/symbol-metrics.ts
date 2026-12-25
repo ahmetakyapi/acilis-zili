@@ -1,4 +1,4 @@
-import { getMetricUnit, getRawMetrics } from "@/lib/stock-metrics";
+import { getMetricUnit, getRawMetrics, spinOffsKnown } from "@/lib/stock-metrics";
 import "server-only";
 
 import { cache } from "react";
@@ -198,6 +198,7 @@ export async function rememberOwnMetrics(
   const sector = indexMemberOf(symbol)?.sector;
   if (!sector) return;
   if (existing && Date.now() - existing.updatedAt.getTime() < SELF_REFRESH_MS) return;
+  if (!(await spinOffsKnown())) return;
   await upsert(symbol, sector, currency, storedMetricsFrom(raw));
 }
 
@@ -226,6 +227,10 @@ export async function refreshSymbolMetrics({
   outOfTime: () => boolean;
 }): Promise<string> {
   let existing: Map<string, number>;
+  /* Liste okunamazsa düzeltilmemiş kâr tabloya kalıcı yazılırdı. */
+  const spinOffs = await spinOffsKnown();
+  if (!spinOffs) return "atlandı: şirket ayrılması listesi okunamadı";
+  const spinOffDay = new Map(spinOffs.map((row) => [row.symbol, Date.parse(`${row.exDate}T12:00:00Z`)]));
   const suspect = new Set<string>();
   try {
     const rows = await db
@@ -234,6 +239,8 @@ export async function refreshSymbolMetrics({
     for (const row of rows) {
       const metrics = parseStoredMetrics(row.metrics);
       if (metrics && row.updatedAt < UNRELIABLE_BEFORE && looksUnreliable(row.sector, metrics)) suspect.add(row.symbol);
+      const day = spinOffDay.get(row.symbol);
+      if (day !== undefined && row.updatedAt.getTime() < Math.max(day, UNRELIABLE_BEFORE.getTime())) suspect.add(row.symbol);
     }
     existing = new Map(rows.map((row) => [row.symbol, row.updatedAt.getTime()]));
   } catch {

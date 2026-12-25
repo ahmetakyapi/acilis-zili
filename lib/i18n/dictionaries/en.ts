@@ -1105,6 +1105,8 @@ const en: typeof tr = {
     analystReading: "12-Month Recommendation Mix",
     movingAveragesShort:
       "Not enough history for an average; we have {n} trading days.",
+    spinOffNote:
+      "The company distributed part of its business as a separate stock ({symbol}, {date}). Trailing 12-month earnings still include the old company, so P/E and earnings measures are left out; price history is adjusted for the spin-off.",
     metricsMismatch:
       "We could not verify that the per-share figures belong to this share, so they are hidden.",
     eps: "Earnings per Share",

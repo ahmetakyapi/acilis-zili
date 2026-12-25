@@ -11,7 +11,7 @@ import { isIsoDate, TCMB_MIN_DATE } from "@/lib/fx";
 import { etParts, isSessionTrade, todayEt } from "@/lib/market-hours";
 import { MAX_POSITIONS } from "@/lib/portfolio-data";
 import type { StockSplit } from "@/lib/portfolio-splits";
-import { getChartBars, getQuotes } from "@/lib/providers";
+import { getPaidBars, getQuotes } from "@/lib/providers";
 import { getStockSplits } from "@/lib/providers/alpaca-corporate";
 import { getUsdTryAt, istanbulToday } from "@/lib/providers/fx-history";
 import { rateLimit } from "@/lib/rate-limit";
@@ -514,10 +514,12 @@ async function suggestPrice(
     if (!quote || !isSessionTrade(quote.tradedAt, status)) return null;
     return { kind: "last", value: quote.price, date };
   }
-  const bars = await getChartBars(symbol, "1Y", status);
-  if (!bars.ok || bars.data.length === 0) return null;
+  /* Öneri MALİYET olarak kaydediliyor: ödenen fiyatın serisi. Ortak seri
+     ayrılmaya göre düzeltilmiş (HON'da 464,42 yerine 243,41 önerirdi). */
+  const bars = (await getPaidBars([symbol], "1Y", status))[symbol] ?? [];
+  if (bars.length === 0) return null;
   let best: { value: number; date: string } | null = null;
-  for (const bar of bars.data) {
+  for (const bar of bars) {
     const day = etParts(new Date(bar.time * 1000)).dateStr;
     /* Bugünün barı seans açıkken yarım bir gün: kapanış değil. */
     if (day === status.sessionDate && status.isRegularOpen) continue;

@@ -219,7 +219,7 @@ export type StockSplitRecord = { symbol: string; exDate: string; oldRate: number
 
 type RawSplit = { symbol?: string; ex_date?: string; old_rate?: number; new_rate?: number };
 type RawSplitPage = {
-  corporate_actions?: { forward_splits?: RawSplit[]; reverse_splits?: RawSplit[] };
+  corporate_actions?: { spin_offs?: { source_symbol?: string; new_symbol?: string; ex_date?: string }[]; forward_splits?: RawSplit[]; reverse_splits?: RawSplit[] };
   next_page_token?: string | null;
 };
 
@@ -279,4 +279,20 @@ export async function getStockSplits(symbols: readonly string[], start: string, 
     if (page === MAX_PAGES) return fail("alpaca", "upstream-error", "Bölünme listesi sayfa tavanını aştı");
   }
   return ok(out, "alpaca");
+}
+
+export type SpinOffRecord = { symbol: string; newSymbol: string; exDate: string };
+
+/** Penceredeki bütün şirket ayrılmaları, tek istekle (yılda ~80 satır) ve altı
+ * saat önbellekli. Hak ve sertifika dağıtımları ("CVR", "CNT") kodundan elenir. */
+export async function getSpinOffs(start: string, end: string): Promise<ProviderResult<SpinOffRecord[]>> {
+  const creds = credentials();
+  if (!creds) return fail("alpaca", "missing-key", "ALPACA_API_KEY_ID / ALPACA_API_SECRET_KEY tanımlı değil");
+  const result = await fetchSplitPage({ types: "spin_off", start, end, limit: String(PAGE_LIMIT) }, creds, true);
+  if (!result.ok) return result;
+  const rows = (result.data.corporate_actions?.spin_offs ?? []).flatMap((raw) =>
+    raw.source_symbol && raw.new_symbol && raw.ex_date && raw.source_symbol !== raw.new_symbol && /^[A-Z]{1,5}$/.test(raw.new_symbol)
+      ? [{ symbol: canonicalSymbol(raw.source_symbol), newSymbol: raw.new_symbol, exDate: raw.ex_date }]
+      : []);
+  return ok(rows, "alpaca", { fetchedAt: result.fetchedAt });
 }

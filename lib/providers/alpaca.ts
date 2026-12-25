@@ -1,3 +1,4 @@
+import { BAR_ADJUSTMENT, type BarAdjustment } from "./bar-adjustment";
 import { clockOf } from "../session-clock";
 import { canonicalSymbol } from "../symbols";
 import { positiveNumber } from "../market-cap";
@@ -807,7 +808,7 @@ async function fetchPeriodChangesNow(
           /* Tavan aşılınca Alpaca isteği REDDEDİYOR (75+ sembolde skor
              kartının Momentum ekseni kayboluyordu); sayfalama kalanını getirir. */
           limit: String(Math.min(MAX_BARS_PER_REQUEST, batch.length * (sessions + 8))),
-          adjustment: "split",
+          adjustment: BAR_ADJUSTMENT,
           feed: BAR_FEED,
           sort: "asc",
         },
@@ -904,7 +905,7 @@ export async function getBars(
       timeframe: spec.timeframe,
       start: startDateFor(range, now),
       limit: String(spec.limit),
-      adjustment: "split",
+      adjustment: BAR_ADJUSTMENT,
       feed: BAR_FEED,
       sort: "asc",
     },
@@ -968,7 +969,7 @@ export async function getIexBarsSince(
       timeframe: spec.timeframe,
       start: new Date((sinceSec + 1) * 1000).toISOString(),
       limit: "500",
-      adjustment: "split",
+      adjustment: BAR_ADJUSTMENT,
       feed: "iex",
       sort: "asc",
     },
@@ -1023,7 +1024,7 @@ export async function getBarsMulti(
   symbols: string[],
   range: ChartRange,
   revalidate: number,
-  opts: { fresh?: boolean } = {},
+  opts: { fresh?: boolean; adjustment?: BarAdjustment } = {},
 ): Promise<ProviderResult<Record<string, Bar[]>>> {
   if (symbols.length === 0) return ok({}, "alpaca");
 
@@ -1036,12 +1037,14 @@ export async function getBarsMulti(
      sembol tutuluyor: aynı aralıkta istenen sembol, hangi listeyle
      istenirse istensin, süresi içinde bir kez çekiliyor. */
   const unique = [...new Set(symbols.map(canonicalSymbol))].sort();
-  let memo = barsMemos.get(range);
+  const adjustment = opts.adjustment ?? BAR_ADJUSTMENT;
+  const memoKey = `${range}|${adjustment}`;
+  let memo = barsMemos.get(memoKey);
   if (!memo) {
     memo = new SymbolMemo<Bar[], ProviderFail>();
-    barsMemos.set(range, memo);
+    barsMemos.set(memoKey, memo);
   }
-  const result = await memo.get(unique, revalidate * 1000, (missing) => fetchBarsMultiNow(missing, range), { fresh: opts.fresh });
+  const result = await memo.get(unique, revalidate * 1000, (missing) => fetchBarsMultiNow(missing, range, adjustment), { fresh: opts.fresh });
   if (result.oldestAt === null) return result.failure ?? ok({}, "alpaca");
   const out = result.data;
   for (const symbol of symbols) {
@@ -1051,12 +1054,13 @@ export async function getBarsMulti(
   return ok(out, "alpaca", { fetchedAt: new Date(result.oldestAt) });
 }
 
-const barsMemos = new Map<ChartRange, SymbolMemo<Bar[], ProviderFail>>();
+const barsMemos = new Map<string, SymbolMemo<Bar[], ProviderFail>>();
 
 /** Eksik sembollerin barları — sağlayıcıya, önbelleksiz (gerekçe `getBarsMulti`). */
 async function fetchBarsMultiNow(
   unique: string[],
   range: ChartRange,
+  adjustment: BarAdjustment,
 ): Promise<{ ok: true; data: Record<string, Bar[]>; at: number; covered: string[] } | { ok: false; failure: ProviderFail }> {
   const spec = RANGE_SPECS[range];
   /* SIRALI (20 Ekim): sonuç sembole göre anahtarlı, sırayı geri kuran
@@ -1080,7 +1084,7 @@ async function fetchBarsMultiNow(
           timeframe: spec.timeframe,
           start,
           limit: String(Math.min(MAX_BARS_PER_REQUEST, spec.limit * batch.length)),
-          adjustment: "split",
+          adjustment,
           feed: BAR_FEED,
           sort: "asc",
         },
@@ -1165,6 +1169,7 @@ export async function getDailyBarsBetween(
   start: string,
   end: Date,
   revalidate: number,
+  adjustment: BarAdjustment = BAR_ADJUSTMENT,
 ): Promise<ProviderResult<Record<string, Bar[]>>> {
   if (symbols.length === 0) return ok({}, "alpaca");
   const unique = [...new Set(symbols.map(canonicalSymbol))].sort();
@@ -1199,7 +1204,7 @@ export async function getDailyBarsBetween(
           start,
           end: endIso,
           limit: String(MAX_BARS_PER_REQUEST),
-          adjustment: "split",
+          adjustment,
           feed: BAR_FEED,
           sort: "asc",
         },

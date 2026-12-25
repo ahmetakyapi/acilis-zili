@@ -4,7 +4,7 @@ import { etDateOf } from "@/lib/fx";
 import { addEtDays, todayEt } from "@/lib/market-hours";
 import { getPortfolioPositions } from "@/lib/portfolio-data";
 import { closeOnOrAfter } from "@/lib/profile-showcase";
-import { getChartBars, getChartBarsMulti, getQuotes } from "@/lib/providers";
+import { getChartBars, getPaidBars, getQuotes } from "@/lib/providers";
 import type { Bar } from "@/lib/providers/types";
 import { buildReturnTimeline, spyAnchorDay, type DayClose, type Timeline } from "@/lib/return-timeline";
 
@@ -46,7 +46,7 @@ export const loadReturnTimeline = cache(
     const [quotes, spyQuote, bars, spyDaily, spyWeekly] = await Promise.all([
       key === "showcase" ? getQuotes([...symbols, "SPY"], status) : getQuotes(symbols, status),
       key === "showcase" ? Promise.resolve(null) : getQuotes(["SPY"], status),
-      getChartBarsMulti(symbols, weekly ? "5Y" : "1Y", status),
+      getPaidBars(symbols, weekly ? "5Y" : "1Y", status),
       getChartBars("SPY", "1Y", status),
       getChartBars("SPY", "5Y", status),
     ]);

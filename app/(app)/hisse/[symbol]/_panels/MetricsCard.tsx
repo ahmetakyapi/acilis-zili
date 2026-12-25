@@ -1,5 +1,5 @@
 import { forwardPeOf } from "@/lib/forward-eps";
-import { getForwardEps, getKeyMetrics } from "@/lib/stock-metrics";
+import { getForwardEps, getKeyMetrics, getSpinOff } from "@/lib/stock-metrics";
 import { isSessionTrade } from "@/lib/market-hours";
 import styles from "../stock.module.css";
 import { DataError } from "@/components/ui/primitives";
@@ -12,7 +12,7 @@ import { sessionQuote } from "@/lib/technical";
 import { etParts } from "@/lib/market-hours";
 import { peerSpread, type PeerMetric } from "@/lib/peer-spread";
 import { trAblative } from "@/lib/scorecard";
-import { cn, formatCompact, formatEtDateCompact, formatLevelPercent, formatPercentPlain, formatPrice, formatVolume, NO_VALUE, bandFiyatiKapsiyorMu, peRatioOf } from "@/lib/utils";
+import { cn, formatCompact, formatEtDateCompact, formatEtDateMedium, formatLevelPercent, formatPercentPlain, formatPrice, formatVolume, NO_VALUE, bandFiyatiKapsiyorMu, peRatioOf } from "@/lib/utils";
 import { sectorPeerValues } from "./peer-spreads";
 import { PeerStrip } from "./PeerStrip";
 import mx from "./metrics.module.css";
@@ -37,7 +37,7 @@ export async function MetricsCard({
   t: Dictionary;
 }) {
   const status = await getStatus();
-  const [metricsResult, quoteResult, sectorPeers, barsResult, dividends, forwardEps] = await Promise.all([
+  const [metricsResult, quoteResult, sectorPeers, barsResult, dividends, forwardEps, spinOff] = await Promise.all([
     getKeyMetrics(symbol),
     getDisplayQuote(symbol, status),
     /* Sektör kulvarının komşuları — Hisse Skor Kartı'yla aynı satırlar ve
@@ -52,6 +52,7 @@ export async function MetricsCard({
        ucu düşerse hücre basılmaz, kart durmaz. */
     getSymbolDividends(symbol).catch(() => null),
     getForwardEps(symbol).catch(() => null),
+    getSpinOff(symbol).catch(() => null),
   ]);
 
   if (!metricsResult.ok) {
@@ -461,6 +462,11 @@ export async function MetricsCard({
       {/* Sessizce "—" basmak da yanlış olurdu: okuyucu veriyi bizim
           alamadığımızı sanır, oysa sağlayıcı BAŞKA bir menkul kıymetin
           rakamlarını gönderiyor ve biz onları bilerek yazmıyoruz. */}
+      {spinOff && (
+        <p className="mt-2 border-t border-line-soft pt-2.5 text-small text-muted">
+          {t.stock.spinOffNote.replace("{date}", formatEtDateMedium(spinOff.exDate, locale)).replace("{symbol}", spinOff.newSymbol)}
+        </p>
+      )}
       {!olculerTutarli && (
         <p className="mt-2 border-t border-line-soft pt-2.5 text-small text-muted">
           {t.stock.metricsMismatch}
