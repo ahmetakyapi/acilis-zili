@@ -101,6 +101,7 @@ const en: typeof tr = {
     signIn: "Sign In",
     signUp: "Sign Up",
     signOut: "Sign Out",
+    adminRole: "Admin",
     account: "Account",
   },
 
@@ -1104,6 +1105,8 @@ const en: typeof tr = {
     analystReading: "12-Month Recommendation Mix",
     movingAveragesShort:
       "Not enough history for an average; we have {n} trading days.",
+    spinOffNote:
+      "The company distributed part of its business as a separate stock ({symbol}, {date}). Trailing 12-month earnings still include the old company, so P/E and earnings measures are left out; price history is adjusted for the spin-off.",
     metricsMismatch:
       "We could not verify that the per-share figures belong to this share, so they are hidden.",
     eps: "Earnings per Share",
@@ -1662,6 +1665,7 @@ const en: typeof tr = {
     hidePassword: "Hide Password",
     signInTitle: "Sign In",
     pitchTitle: "Be Ready Before the Bell",
+    countdownUnits: { days: "Days", hours: "Hours", minutes: "Minutes", seconds: "Seconds" },
     pitchBody:
       "What gets released today, who reports, where your watchlist stands. One screen, with the times. No account needed to read. Sign in and your lists stay with you.",
     featureLists: "Your watchlists, on every device",

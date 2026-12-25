@@ -1,26 +1,43 @@
-/* TEK SÜTUN, ORTADA (26 Eylül). Gerekçe AuthForm.tsx'teki düzen notunda. */
-.layout { display:flex; flex-direction:column; align-items:center; padding:0 0 32px; max-width:1040px; margin-inline:auto; }
-.intro { display:flex; flex-direction:column; align-items:center; text-align:center; width:100%; }
-/* Karşılama sahnesi başlığın üstünde, ortada. Sahne kutusu 240 × 150'lik
-   çizimi taşıyor; zil kutunun ortasında olduğu için yana pay gerekmiyor
-   (eski iki sütunlu düzendeki -55'lik sol pay zili başlığın sol hattına
-   çekmek içindi). */
-.scene { width:80px; height:80px; margin:0 0 14px; border-radius:28%; box-shadow:var(--mark-shadow); }
-.title { font-size:clamp(28px,3vw,38px); line-height:1.13; letter-spacing:-.045em; max-width:22ch; font-weight:600; }
-/* Şerit başlığın altında, formun genişliğinde (sahne 360 × 48). */
-.strip { display:block; width:min(100%, 440px); aspect-ratio:360 / 48; height:auto; margin:8px 0 -6px; }
+/* TEK KART, İKİ YARI (25 Aralık 2026). Gerekçe AuthForm.tsx'teki düzen notunda. */
+.layout { display:flex; flex-direction:column; align-items:center; padding:4px 0 32px; max-width:1080px; margin-inline:auto; }
+.card { display:grid; grid-template-columns:minmax(0, 1.08fr) minmax(0, 1fr); width:100%; min-height:min(640px, calc(100svh - 150px)); overflow:hidden; border:1px solid var(--line-soft); border-radius:28px; background:var(--premium-surface); }
 
-/* TONLA DERİNLİK (24 Eylül). Form kartı sağ üst köşeden yayılan bir
-   `--primary-wash` ışıması, mavi kenarlık ve `--premium-shadow` taşıyordu —
-   23 Eylül'de kapaklardan ve panellerden kaldırılan üç şeyin üçü de burada
-   kalmıştı (gerekçe UtilityExperience.module.css başındaki not). Mavi
-   yalnızca etkileşimde: kartın kendisi değil, içindeki düğme. Kenarlık
-   soluk: asıl çerçeveyi üstündeki mürekkep çiziyor (`.frame`). */
-.formCard { position:relative; width:100%; max-width:440px; margin-top:18px; padding:28px; border:1px solid var(--line-soft); border-radius:var(--radius-feature); background:var(--premium-surface); }
-/* Mürekkep çerçeve kartın kenarından 3 piksel dışarı taşıyor
-   (lib/ink/scenes.ts → FRAME_INSET); fırçanın kalın yeri kenarlığın
-   üstüne biniyor, ince yeri dışında kalıyor. */
-.frame { position:absolute; inset:-3px; width:calc(100% + 6px); height:calc(100% + 6px); pointer-events:none; }
+/* ---- SAHNE ---- Gök iki temada da aynı gece mavisi: üstündeki yazı beyaz,
+   zilin pirinci ancak koyu zeminde parlıyor. Renk seansı izler (`data-sky`). */
+.scene { --sky:linear-gradient(180deg, #070d2b 0%, #0e1c56 46%, #27408f 78%, #6d7fb4 100%); position:relative; isolation:isolate; display:flex; flex-direction:column; min-width:0; overflow:hidden; background:var(--sky); color:#fff; }
+.scene[data-sky="dawn"] { --sky:linear-gradient(180deg, #0b1440 0%, #243a86 44%, #7d6a94 74%, #dba36c 100%); }
+.scene[data-sky="day"] { --sky:linear-gradient(180deg, #0d2f86 0%, #1c4fb4 44%, #5a90d8 76%, #b9d3ee 100%); }
+/* Elle yerleştirildi: yinelenen desen ızgara gibi duruyor ve başlığın
+   harflerine nokta düşürüyordu. Yıldızlar yalnız gecede; şafakta soluk, gündüz yok. */
+.scene::before { content:""; position:absolute; inset:0 0 18%; z-index:-1; opacity:.8; pointer-events:none; background-image:radial-gradient(circle at 8% 5%, #fff 0 1px, transparent 1.6px), radial-gradient(circle at 19% 3%, #fff 0 0.8px, transparent 1.4px), radial-gradient(circle at 33% 6%, #f3dfae 0 1px, transparent 1.6px), radial-gradient(circle at 47% 3%, #fff 0 0.8px, transparent 1.4px), radial-gradient(circle at 58% 5%, #fff 0 1.2px, transparent 1.8px), radial-gradient(circle at 69% 3%, #fff 0 0.8px, transparent 1.4px), radial-gradient(circle at 74% 14%, #fff 0 1px, transparent 1.6px), radial-gradient(circle at 81% 7%, #f3dfae 0 1.3px, transparent 1.9px), radial-gradient(circle at 88% 18%, #fff 0 0.8px, transparent 1.4px), radial-gradient(circle at 93% 5%, #fff 0 1px, transparent 1.6px), radial-gradient(circle at 96% 27%, #fff 0 1px, transparent 1.6px), radial-gradient(circle at 79% 25%, #fff 0 0.8px, transparent 1.4px), radial-gradient(circle at 86% 36%, #f3dfae 0 1.2px, transparent 1.8px), radial-gradient(circle at 70% 33%, #fff 0 0.8px, transparent 1.4px), radial-gradient(circle at 94% 44%, #fff 0 0.8px, transparent 1.4px), radial-gradient(circle at 77% 45%, #fff 0 1px, transparent 1.6px), radial-gradient(circle at 12% 58%, #fff 0 1px, transparent 1.6px), radial-gradient(circle at 5% 49%, #f3dfae 0 0.8px, transparent 1.4px), radial-gradient(circle at 20% 66%, #fff 0 0.8px, transparent 1.4px), radial-gradient(circle at 90% 55%, #fff 0 1px, transparent 1.6px), radial-gradient(circle at 9% 72%, #fff 0 0.8px, transparent 1.4px), radial-gradient(circle at 63% 24%, #fff 0 0.8px, transparent 1.4px); }
+.scene[data-sky="dawn"]::before { opacity:.3; }
+.scene[data-sky="day"]::before { display:none; }
+.sceneCopy { position:relative; z-index:2; padding:36px 36px 0; }
+/* `.display-ink` metni geçişli mürekkeple boyar; koyu gökte düz beyaz. */
+.title.title { font-size:clamp(30px,3vw,40px); line-height:1.12; letter-spacing:-.045em; max-width:14ch; font-weight:600; color:#fff; background:none; -webkit-text-fill-color:currentColor; }
+.until { margin-top:14px; font-size:14px; line-height:1.5; font-weight:600; color:#f0dca8; }
+.until > span { font-weight:500; color:rgb(255 255 255 / .86); white-space:nowrap; }
+
+/* Zil: asıldığı halkadan sallanır (çizimin 480 × 360 kutusunda halka %47,5 /
+   %8'de). Işıma zilin arkasında, sabit. */
+.bellStage { position:relative; flex:1; min-height:210px; display:grid; place-items:center; margin-bottom:84px; }
+.bellStage::before { content:""; position:absolute; width:420px; aspect-ratio:1; left:50%; top:50%; translate:-50% -50%; border-radius:50%; background:radial-gradient(circle, rgb(234 200 120 / .42), rgb(120 150 255 / .16) 46%, transparent 68%); }
+.bell { position:relative; width:min(68%, 310px); height:auto; transform-origin:47.5% 8%; animation:bell-swing 1500ms ease-out 160ms; }
+/* Ses halkaları: zil vurduğunda bir kez açılıp söner; son kare görünmez. */
+.ring { position:absolute; left:50%; top:58%; width:240px; aspect-ratio:1; margin:-120px 0 0 -120px; border:1.5px solid #ead298; border-radius:50%; opacity:0; animation:bell-ring 1100ms var(--ease-brand) 260ms; }
+.ring:nth-child(2) { animation-delay:440ms; }
+.ring:nth-child(3) { animation-delay:620ms; }
+/* GÖNDERİLİYOR: bekleme süresince zil çalar (ad değişir ki baştan başlasın). */
+.card[data-pending] .bell { animation:bell-wait 900ms ease-in-out infinite; }
+.card[data-pending] .ring { animation-name:bell-ring-wait; animation-iteration-count:infinite; }
+@keyframes bell-swing { 0%,100% { transform:rotate(0); } 12% { transform:rotate(11deg); } 30% { transform:rotate(-8deg); } 48% { transform:rotate(5deg); } 66% { transform:rotate(-3deg); } 83% { transform:rotate(1.2deg); } }
+@keyframes bell-wait { 0%,100% { transform:rotate(-7deg); } 50% { transform:rotate(7deg); } }
+@keyframes bell-ring { from { opacity:.6; transform:scale(.55); } to { opacity:0; transform:scale(1.75); } }
+@keyframes bell-ring-wait { from { opacity:.5; transform:scale(.55); } to { opacity:0; transform:scale(1.75); } }
+/* Kent ufku: geniş gravür kartın dibinde, kenarları zaten sönük. */
+.skyline { position:absolute; left:50%; bottom:-6px; z-index:1; width:118%; max-width:none; height:auto; translate:-50% 0; pointer-events:none; }
+
+.formCard { position:relative; display:flex; flex-direction:column; justify-content:center; min-width:0; width:100%; max-width:464px; margin-inline:auto; padding:36px 32px; }
 .formCard h1 { font-size:28px; line-height:1.15; font-weight:600; letter-spacing:-.04em; }
 .formCard > p { font-size:14px; line-height:1.7; }
 .formCard form { gap:18px; }
@@ -45,12 +62,8 @@
 .privacy { max-width:60ch; text-align:center; font-size:13px; line-height:1.8; margin-top:14px; }
 @media(max-width:1023px) { .features { grid-template-columns:repeat(2, minmax(0, 1fr)); } .feature:nth-child(odd) { border-left:0; } .feature:nth-child(n + 3) { border-top:1px solid var(--line); } }
 @media(max-width:540px) {
-  .formCard { padding:22px 18px; border-radius:18px; } .formCard h1 { font-size:26px; } .inputWrap input { font-size:16px; }
-  .title { font-size:26px; } .details { margin-top:32px; }
-  /* TELEFONDA FORM ÖNCE. 390 × 844'te kayıt formunun düğmesi alt sekme
-     çubuğunun ARKASINDA kalıyordu (düğmenin dibi 800, çubuk 764; ölçüldü).
-     Gün şeridi süs: telefonda kalkıyor, zil küçülüyor (160 → 128). */
-  .scene { width:54px; height:54px; margin:0 0 10px; } .strip { display:none; } .formCard { margin-top:14px; }
+  .formCard { padding:18px; } .formCard form { gap:14px; margin-top:18px; } .formCard h1 { font-size:26px; } .inputWrap input { font-size:16px; }
+  .details { margin-top:32px; }
   .features { grid-template-columns:minmax(0, 1fr); } .feature { flex-direction:row; text-align:left; padding:14px 2px; gap:13px; }
   .feature + .feature { border-left:0; border-top:1px solid var(--line); }
 }
@@ -63,12 +76,6 @@
 .errorIn { animation:auth-error-in 260ms var(--ease-brand) backwards; }
 @keyframes auth-error-in { from { opacity:0; transform:translate3d(0,-4px,0); } }
 @media(prefers-reduced-motion:reduce) { .errorIn { animation:none; } }
-
-/* ---- Sanatsal giriş (26 Eylül) ----
-   Başlık maskeden yükseliyor, altında gün şeridi çiziliyor, özellikler
-   kendi gliflerini sırayla çiziyor. Sahnelerin kendileri lib/ink/scenes.ts'te;
-   burada yalnızca yerleri. */
-.title { animation:title-rise 760ms var(--ease-brand) 80ms backwards; }
 
 /* ODAK ÇİZGİSİ. Odaklanılan alanın altında mavi bir mürekkep çizgisi soldan
    açılıyor: okuyucu nereye yazdığını kenarlık renginden önce hareketle
@@ -90,4 +97,22 @@
 .formCard form > :nth-child(4) { animation-delay:200ms; }
 .formCard form > :nth-child(n + 5) { animation-delay:240ms; }
 @keyframes auth-field-rise { from { transform:translate3d(0, 4px, 0); } }
-@media(prefers-reduced-motion:reduce) { .title, .formCard h1, .formCard form > * { animation:none; } .inputWrap::after { transition:none; } }
+@media(prefers-reduced-motion:reduce) { .bell, .ring, .card[data-pending] .bell, .card[data-pending] .ring, .formCard h1, .formCard form > * { animation:none; } .inputWrap::after { transition:none; } }
+
+/* TELEFON VE DAR TABLET: sahne kartın üst bandı; yazı solda, zil sağda. */
+@media(max-width:859px) {
+  .card { grid-template-columns:minmax(0, 1fr); min-height:0; border-radius:22px; }
+  /* Kayıtta dört alan var: bant 156 pikselde kalınca "Hesap Oluştur" 390 × 844'te
+     sekme çubuğunun üstünde bitiyor. Yıldızlar yazının olmadığı sağda. */
+  .scene { min-height:156px; }
+  .scene::before { inset:0; mask-image:linear-gradient(90deg, transparent 60%, #000 78%); }
+  .sceneCopy { padding:14px 16px 14px; }
+  .title.title { font-size:22px; max-width:none; }
+  .until { margin-top:6px; font-size:13px; }
+  .bellStage { position:absolute; right:6px; bottom:6px; width:118px; height:96px; min-height:0; margin:0; }
+  .bellStage::before { width:190px; }
+  .bell { width:112px; }
+  .ring { width:90px; margin:-45px 0 0 -45px; }
+  .skyline { width:400px; bottom:-72px; opacity:.5; z-index:0; }
+  .formCard { max-width:480px; }
+}

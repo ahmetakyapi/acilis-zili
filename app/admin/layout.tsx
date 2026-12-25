@@ -11,6 +11,8 @@ import { DrawGate } from "@/components/motion/DrawGate";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { RouteProgress } from "@/components/layout/RouteProgress";
 import { Panel } from "@/components/ui/primitives";
+import { SignOutForm } from "@/components/auth/SignOutForm";
+import { SignOut } from "@phosphor-icons/react/dist/ssr";
 
 /**
  * Yönetim paneli.
@@ -139,6 +141,23 @@ export default async function AdminLayout({
           >
             Siteye Dön
           </Link>
+          {/* ÇIKIŞ PANELDE DE (25 Aralık 2026, sahibinin sözü: "Çıkış yap
+              falan da belirgin değil"). Panelden çıkmak için siteye dönüp
+              Ayarlar'a inmek gerekiyordu. */}
+          {admin && (
+            <>
+              <span aria-hidden>·</span>
+              <SignOutForm>
+                <button
+                  type="submit"
+                  className="inline-flex min-h-11 shrink-0 items-center gap-1 text-body transition-colors hover:text-strong"
+                >
+                  <SignOut weight="duotone" size={15} aria-hidden />
+                  Çıkış Yap
+                </button>
+              </SignOutForm>
+            </>
+          )}
         </p>
       </div>
 

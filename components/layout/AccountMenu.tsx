@@ -15,6 +15,7 @@ import {
   Heart,
   Briefcase,
   SignIn,
+  SignOut,
   SlidersHorizontal,
   UserCircle,
 } from "@phosphor-icons/react/dist/ssr";
@@ -31,6 +32,7 @@ import { ButtonLink } from "@/components/ui/primitives";
 import { AvatarTile } from "@/components/brand/AvatarIcon";
 import type { Avatar } from "@/lib/avatars";
 import { cn } from "@/lib/utils";
+import { SignOutForm } from "@/components/auth/SignOutForm";
 
 /* --------------------------------------------------------------------------
    Hesap menüsü — İKİ başlığın da sağ ucu.
@@ -88,6 +90,10 @@ type AccountMenuLabels = {
   guestHint: string;
   watchlist: string;
   analyses: string;
+  /** Çıkış satırı (25 Aralık 2026) — `t.nav.signOut`. */
+  signOut: string;
+  /** Yöneticinin kimlik künyesi — "Yönetici"; üyede `account`. */
+  adminRole: string;
 };
 
 export function AccountMenu({
@@ -312,7 +318,7 @@ export function AccountMenu({
                   {signedIn ? (username ?? labels.account) : labels.guest}
                 </span>
                 <span className="mt-0.5 block text-tiny leading-[16px] text-muted">
-                  {signedIn ? labels.account : labels.guestHint}
+                  {signedIn ? (isAdmin ? labels.adminRole : labels.account) : labels.guestHint}
                 </span>
               </span>
             </div>
@@ -349,9 +355,30 @@ export function AccountMenu({
                     <MenuRow
                       href={withLocale("/admin", initialLocale)}
                       icon={SlidersHorizontal}
-                      label="Yönetim"
+                      label="Yönetim Paneli"
                     />
                   )}
+                  {/* ÇIKIŞ MENÜDE (25 Aralık 2026, sahibinin sözü: "Çıkış yap
+                      falan da belirgin değil"). Çıkışın tek yolu Ayarlar'ın
+                      Hesap bölümüydü; hesap menüsünde yoktu. Gezinmenin
+                      sonunda, saç teliyle ayrılmış kendi satırı: sayfa açmadığı
+                      için oksuz, eylem olduğu için ikonu düşüş tonunda. Aynı
+                      form Ayarlar ve Menü'deki çıkışın kendisi (bu cihazın
+                      bildirim aboneliği de düşer). */}
+                  <SignOutForm className="mt-1 border-t border-line-soft pt-1">
+                    <button
+                      type="submit"
+                      className="group flex min-h-11 w-full items-center gap-3 rounded-md px-2 text-left transition-colors hover:bg-surface"
+                    >
+                      <span
+                        aria-hidden
+                        className="flex size-8 shrink-0 items-center justify-center rounded-md bg-down-wash text-down"
+                      >
+                        <SignOut weight="duotone" size={16} />
+                      </span>
+                      <span className="flex-1 text-base font-medium text-strong">{labels.signOut}</span>
+                    </button>
+                  </SignOutForm>
                 </>
               ) : (
                 /* ÜST PAY (19 Aralık 2026, mobil tur — kabuk): misafirde

@@ -18,6 +18,7 @@ import { FlowAxis } from "./flow/FlowAxis";
 import { FlowSpotlight, SPOTLIGHT_MAX_EVENTS, spotlightFits } from "./flow/FlowSpotlight";
 import { FlowRows } from "./flow/FlowRows";
 import { nextFlowPreview, previewIsTomorrow, previewLayout } from "./flow/row-time";
+import { shortWeekday } from "@/lib/short-weekday";
 import styles from "./DayFlow.module.css";
 
 type Props = {
@@ -400,14 +401,14 @@ function DayFlow({ initial, locale, labels, railLabels, heading, otherHeadings, 
   /* Yüklenirken künye HEDEF günü yazar: okun tepkisi anında görünsün.
      Telefonda kısa biçim ("21 Eki Çar"): iki ok ve tazelik düğmesiyle uzun
      ad tek satıra sığmıyor. Kısa ad Intl'in `short` biçiminden DEĞİL,
-     uzun adın ilk üç harfinden: Node ile tarayıcının ICU sürümleri en-GB
+     uzun addan (`shortWeekday`): Node ile tarayıcının ICU sürümleri en-GB
      kısa biçimini farklı basıyor ve /en'de hidrasyon uyuşmazlığı çıktı
      (21 Ekim, duman testinde ölçüldü); uzun biçim iki tarafta aynı. */
   // Yükleme yanıtını dönen simge verir. Künye veriler değişene kadar
   // gösterdiği güne aittir, böylece bir günün bilançosu öbürüne yazılmaz.
   const parts = partsOf(shown.dateEt);
   const dayLabel = parts.map((part) => part.value).join("");
-  const dayLabelShort = parts.map((part) => part.type === "weekday" || part.type === "month" ? part.value.slice(0, 3) : part.value).join("").replace(/,/g, "");
+  const dayLabelShort = parts.map((part) => part.type === "weekday" ? shortWeekday(part.value) : part.type === "month" ? part.value.slice(0, 3) : part.value).join("").replace(/,/g, "");
   const loadingDay = dayState.phase === "loading";
 
   const remainingBits = (minutes: number): [number, string][] => {

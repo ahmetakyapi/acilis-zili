@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { signUpAction } from "@/app/actions/auth";
 import { AuthForm } from "@/components/auth/AuthForm";
+import { AuthScene } from "@/components/auth/AuthScene";
 import { getI18n } from "@/lib/i18n";
 import { withLocale } from "@/lib/i18n/routing";
 
@@ -31,7 +32,7 @@ export default async function SignUpPage(props: PageProps<"/kayit">) {
         showPasswordLabel={t.auth.showPassword}
         hidePasswordLabel={t.auth.hidePassword}
         continueTo={continueTo}
-        pitchTitle={t.auth.pitchTitle}
+        scene={<AuthScene />}
         pitchBody={t.auth.pitchBody}
         features={[
           t.auth.featureLists,

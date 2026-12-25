@@ -123,6 +123,7 @@ const tr = {
     signIn: "Giriş Yap",
     signUp: "Kayıt Ol",
     signOut: "Çıkış Yap",
+    adminRole: "Yönetici",
     account: "Hesap",
   },
 
@@ -1458,6 +1459,8 @@ const tr = {
       "Ortalama için yeterli geçmiş yok; elimizde {n} işlem günü var.",
     /* Sağlayıcı başka bir menkul kıymetin rakamlarını gönderdiğinde.
        Ölçüldü: BRK.B için A sınıfının rakamları geliyor. */
+    spinOffNote:
+      "Şirket bir bölümünü ayrı hisse olarak dağıttı ({symbol}, {date}). Son 12 ayın kârı eski şirketi de içerdiği için F/K ve kâr ölçüleri yazılmıyor; fiyat geçmişi ayrılmaya göre düzeltildi.",
     metricsMismatch:
       "Hisse başına ölçülerin bu paya ait olduğu doğrulanamadı; bu yüzden gösterilmiyor.",
     eps: "Hisse Başına Kâr",
@@ -2154,6 +2157,7 @@ const tr = {
        bir cümleydi ve sitenin adıyla hiç konuşmuyordu. Zil bu ürünün
        merkezindeki nesne — ana sayfanın en büyük sayısı ona geri sayıyor. */
     pitchTitle: "Zil Çalmadan Önce Hazır Ol",
+    countdownUnits: { days: "Gün", hours: "Saat", minutes: "Dakika", seconds: "Saniye" },
     /* KISA CÜMLELER. Tek uzun cümle ve bir uzun tire vardı; vurgu
        dağılıyordu. Dört kısa cümle her iddiayı tek başına bırakıyor. */
     pitchBody:

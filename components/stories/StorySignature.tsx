@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import type { Block } from "@/components/article/parse-blocks";
-import { SIGNATURE_MAX_ITEMS, type SignatureBlock } from "@/lib/story-signature";
+import { SIGNATURE_MAX_ITEMS, shownBarItems, type SignatureBlock } from "@/lib/story-signature";
 import {
   formatShiftChange,
   normalizeFigure,
@@ -233,7 +233,8 @@ function Shift({ block, locale }: { block: Extract<Block, { kind: "shift" }>; lo
    büyüğü; yalnız GÖSTERİLEN satırlardan, yazıdakiyle aynı kural. Nötr
    kipte (`::: bar notr`) renk yön söylemez, yazıdaki gibi. */
 function Bars({ block, max, locale }: { block: Extract<Block, { kind: "bars" }>; max: number; locale: string }) {
-  const items = block.items.slice(0, max);
+  /* Zaman serisinde en yeni satır görünür (gerekçe `shownBarItems`). */
+  const items = shownBarItems(block.items, max);
   const peak = Math.max(...items.map((item) => Math.abs(item.value)), 0.01);
   return (
     <ul className={styles.bars}>

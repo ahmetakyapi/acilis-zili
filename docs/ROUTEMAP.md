@@ -92,7 +92,10 @@ Sıra öncelikli değil, hepsinin bilinçli olarak beklediği yerler.
       8. ~~Bilanço hikâyeleri, bülten, endeks üyeleri, alarm, arama~~
          yapıldı (25 Aralık): kart beklentisi analizden, üyeler 21 Aralık
          bileşiminde ve günün üyesiyle, bölünmede alarm hedefi düzeliyor,
-         arama yazım hatasını kaldırıyor. Kalan: şirket ayrılması (Keşif 2),
+         arama yazım hatasını kaldırıyor, şirket ayrılması geçmişe
+         yansıyor (`lib/spin-off.ts`). Kalan: ayrılma gününde
+         kotasyonun önceki kapanışı düzeltilmemiş (`referenceClose`,
+         `lib/providers/alpaca.ts`: yüzde ve yüzde alarmı o gün yanlış);
          eski yazıda canlı grafik (İçerik 6), tepkinin iki ölçüsü (İçerik 7),
          İçerik 9, 13, 14 ve Keşif 13, 14'ün işaretli kalanları.
       9. ~~İleri F/K~~ yapıldı (25 Aralık; `lib/forward-eps.ts`, canlı fiyat ÷

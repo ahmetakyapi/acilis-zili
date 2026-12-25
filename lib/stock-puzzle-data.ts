@@ -252,7 +252,7 @@ const cachedSilhouette = unstable_cache(
   },
   /* v2: dönen şekil `number[]` → `{ points, range }` (CLAUDE.md: şekli
      değiştiren keyParts sürümünü artırır). */
-  ["stock-puzzle-silhouette-v2"],
+  ["stock-puzzle-silhouette-v3"],
   /* Arşiv günü de ilk hesaplandığı şekliyle kalsın (cevapla aynı gerekçe). */
   { revalidate: ARCHIVE_CACHE_SECONDS },
 );

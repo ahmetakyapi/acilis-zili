@@ -1,6 +1,7 @@
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { resetPasswordAction } from "@/app/actions/auth";
 import { AuthForm } from "@/components/auth/AuthForm";
+import { AuthScene } from "@/components/auth/AuthScene";
 import { PageHeader, Panel, PanelHeader, buttonClass } from "@/components/ui/primitives";
 import { emailConfigured } from "@/lib/email";
 import { getI18n } from "@/lib/i18n";
@@ -54,7 +55,7 @@ export default async function ResetPasswordPage(props: PageProps<"/sifre-sifirla
     <AuthForm
       showPasswordLabel={t.auth.showPassword}
       hidePasswordLabel={t.auth.hidePassword}
-      pitchTitle={t.auth.pitchTitle}
+      scene={<AuthScene />}
       pitchBody={t.auth.pitchBody}
       features={[t.auth.featureLists, t.auth.featureAlerts, t.auth.featureBrief, t.auth.featureFree]}
       privacyNote={t.auth.privacyNote}
