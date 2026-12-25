@@ -1,3 +1,4 @@
+import { lastTradeOf } from "@/lib/last-trade";
 import { NextResponse } from "next/server";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { analysisAccess } from "@/lib/ai-analysis-access";
@@ -54,7 +55,9 @@ async function currentQuote(symbol: string) {
   try {
     const status = await getStatus();
     const quotes = await getQuotes([symbol], status);
-    const quote = quotes.ok && !quotes.stale ? quotes.data[symbol] : null;
+    const day = quotes.ok && !quotes.stale ? quotes.data[symbol] : null;
+    // Raporun fiyatı da son işlemden yazılıyor (lib/ai-analysis.ts): aynı taban.
+    const quote = day ? lastTradeOf(day) : null;
     return quote ? { price: quote.price, at: quote.tradedAt ?? null, realtime: !!quote.realtime } : null;
   } catch { return null; }
 }

@@ -1,3 +1,4 @@
+import { lastTradeOf } from "@/lib/last-trade";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { auth } from "@/auth";
@@ -99,6 +100,8 @@ export default async function ClaudePage(props: PageProps<"/claude/[symbol]">) {
     tab === "yeni" && access ? loadFilm(symbol, status) : Promise.resolve({ bars: [], headlines: [] }),
   ]);
   const quote = quotes?.ok && !quotes.stale ? quotes.data[symbol] : null;
+  // Rapor fiyatı son işlemden yazılıyor; "Rapordan Bugüne" aynı tabandan okur.
+  const last = quote ? lastTradeOf(quote) : null;
 
   /* ODAK SEÇENEKLERİ (25 Ekim): sekmelerin üstündeki iki büyük kart kalktı;
      seçenek kullanıldığı yerde duruyor. Rapor sekmesinde hangi odağın raporu
@@ -163,7 +166,7 @@ export default async function ClaudePage(props: PageProps<"/claude/[symbol]">) {
           </ButtonLink>}
         </div>
         <AnalysisReport result={result} t={A} locale={locale} symbol={symbol} horizon={selected.horizon} categoryNames={t.screening.categories} fresh={params.yeni === "1"}
-          current={quote ? { price: quote.price, at: quote.tradedAt ? new Date(quote.tradedAt).toISOString() : null, realtime: !!quote.realtime } : null} />
+          current={last ? { price: last.price, at: last.tradedAt ? new Date(last.tradedAt).toISOString() : null, realtime: !!last.realtime } : null} />
         {/* Son raporlar ve sıradaki önerilen an: raporun SONUNDA (25 Ekim). Kapağın üstündeyken
             1280×800'de raporun kendisini ilk ekranın dışına itiyordu. */}
         {timeline}

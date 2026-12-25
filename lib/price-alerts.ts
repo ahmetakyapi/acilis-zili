@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { asc, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
+import { lastTradeOf } from "@/lib/last-trade";
 import { isSessionTrade, type MarketStatus } from "@/lib/market-hours";
 import { isDirection, type PriceAlert } from "@/lib/price-alerts-core";
 import type { Quote } from "@/lib/providers/types";
@@ -23,8 +24,8 @@ import { priceAlerts } from "@/lib/schema";
 
 export * from "@/lib/price-alerts-core";
 
-/** Değerlendirmenin bir kotasyondan okuduğu üç alan. */
-export type SessionQuote = Pick<Quote, "price" | "changePct" | "tradedAt">;
+/** Değerlendirmenin bir kotasyondan okuduğu alanlar. */
+export type SessionQuote = Pick<Quote, "price" | "changePct" | "tradedAt"> & Partial<Pick<Quote, "change" | "prevClose" | "after">>;
 
 /**
  * SEMBOL BAŞINA SEANS KAPISI (16 Ekim) — alarm yalnız BU seansın işlemini
@@ -48,7 +49,9 @@ export function sessionReadings(
 ): { prices: Record<string, number>; changes: Record<string, number | null> } {
   const prices: Record<string, number> = {};
   const changes: Record<string, number | null> = {};
-  for (const [symbol, quote] of Object.entries(quotes)) {
+  for (const [symbol, day] of Object.entries(quotes)) {
+    // Kapanış sonrası hareket (bilanço tepkisi) alarmı tetikler: son işlem okunur.
+    const quote = day?.after ? lastTradeOf({ change: null, prevClose: null, ...day }) : day;
     if (!quote || !isSessionTrade(quote.tradedAt, status)) continue;
     prices[symbol] = quote.price;
     changes[symbol] = quote.changePct;

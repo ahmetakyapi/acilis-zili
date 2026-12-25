@@ -133,6 +133,10 @@ export type Quote = {
   prevClose: number | null;
   volume: number | null;
   tradedAt: Date | null;
+  /** Kapanış sonrası son işlem; yüzdesi günün KAPANIŞINA göre. Yalnız o
+      seansta işlem olduysa var ve yalnız canlı pakette: `quotes_cache`
+      kapanışı saklar. Gerekçe lib/last-trade.ts. */
+  after?: { price: number; changePct: number; tradedAt: Date };
   /** Fiyat IEX'in gerçek zamanlı son dakika barından mı (melez kotasyon,
       `lib/providers/index.ts` → `overlayRealtime`). Hacim ve gün barı yine
       15 dakika gecikmeli konsolide tape'ten. */

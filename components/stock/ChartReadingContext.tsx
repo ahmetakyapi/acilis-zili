@@ -5,6 +5,7 @@ import { ChangePill, DataStamp, type DataStampLabels } from "@/components/ui/pri
 import { RollingFigure } from "@/components/ui/RollingFigure";
 import { TickingFigure } from "@/components/ui/TickingFigure";
 import { cn, directionOf, formatChange, formatPrice } from "@/lib/utils";
+import { AfterHoursLine } from "@/components/stock/AfterHoursLine";
 import { quoteBasis, type MarketStatus } from "@/lib/market-hours";
 import type { Locale } from "@/lib/i18n/config";
 import styles from "./ChartReading.module.css";
@@ -39,6 +40,7 @@ type LiveQuote = {
   price: number | null;
   change: number | null;
   changePct: number | null;
+  after?: { price: number; changePct: number };
   source: string;
   fetchedAt: string;
 };
@@ -96,7 +98,7 @@ export function HeaderReadout({
   /** Seans dışı hapı ve önceki kapanış — sunucuda çizilmiş. */
   session?: ReactNode;
   /** İlk güncel işlem gelince önceki güne ait fiyat tarihi kalmamalı. */
-  liveSession?: { status: MarketStatus; pre: ReactNode; post: ReactNode; previous: string; line: string; value: string };
+  liveSession?: { status: MarketStatus; pre: ReactNode; post: ReactNode; close: string; previous: string; line: string; value: string };
   /** Canlı damga — sunucuda çizilmiş. */
   stamp: ReactNode;
   /** `aside`: değişim ile seans satırını fiyatın YANINDA tutan yığın
@@ -165,12 +167,14 @@ export function HeaderReadout({
           </div>
           {live && liveSession ? (
             <p className={liveSession.line}>
+              {live.after && <span>{liveSession.close}</span>}
               {liveBasis === "pre-market" ? liveSession.pre : liveBasis === "after-hours" ? liveSession.post : null}
               {live.prevClose !== null && (
                 <span className={liveSession.value}>
                   {liveSession.previous} <b className="numeral">{formatPrice(live.prevClose, locale, { currency: true })}</b>
                 </span>
               )}
+              {live.after && <AfterHoursLine after={live.after} chip={liveSession.post} locale={locale} />}
             </p>
           ) : session}
         </div>

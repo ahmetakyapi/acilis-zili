@@ -88,7 +88,8 @@ async function breadth(): Promise<{ reading: SentimentReading | null; session: S
   if (!result.ok || result.stale) return { reading: null, session: null };
   const { advancing, known } = breadthCounts(members.map((member) => member.symbol), result.data, status);
   const reading = breadthReading(advancing, known, members.length, status.sessionDate);
-  const extended = status.session === "pre-market" || status.session === "after-hours";
+  // Kapanış sonrasında yüzde günün kapanışıdır (lib/last-trade.ts), seans dışı değil.
+  const extended = status.session === "pre-market";
   return { reading, session: reading ? (extended ? "extended" : "regular") : null };
 }
 

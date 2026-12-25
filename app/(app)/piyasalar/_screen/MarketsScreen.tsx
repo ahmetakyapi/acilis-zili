@@ -838,11 +838,11 @@ async function IndexDetail({
                 at={stampAt}
                 stale={stale}
                 locale={locale}
-                /* Seans dışında değişim sütunu satır satır farklı bir güne
+                /* Açılış öncesinde değişim sütunu satır satır farklı bir güne
                    dayanabiliyor; not /sirketler'de vardı, burada yoktu. Seans
                    içinde not yok — orada bütün semboller aynı günü gösteriyor. */
                 note={
-                  status.session === "pre-market" || status.session === "after-hours"
+                  status.session === "pre-market"
                     ? t.data.extendedNote
                     : undefined
                 }

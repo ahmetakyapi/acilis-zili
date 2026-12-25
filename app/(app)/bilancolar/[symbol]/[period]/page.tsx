@@ -37,6 +37,7 @@ import {
   liveMarketCap,
   getAnalysisLocales,
 } from "@/lib/data";
+import { lastTradeOf } from "@/lib/last-trade";
 import { getDisplayQuotes } from "@/lib/providers";
 import { estimateIsPast } from "@/lib/earnings-report";
 import { reportStatusLine } from "@/lib/report-opening";
@@ -213,7 +214,12 @@ export default async function AnalysisDetailPage(
      devam eder, yerinde boş bir kutu durmaz. */
   const live =
     quotes.ok && quotes.data[symbol]
-      ? { quote: quotes.data[symbol], stale: quotes.stale }
+      ? {
+          /* Kapanış sonrası seansta sayfanın fiyatı son işlem: bilanço
+             tepkisi orada. Seans kapanınca günün kapanışı. */
+          quote: status.session === "after-hours" ? lastTradeOf(quotes.data[symbol]) : quotes.data[symbol],
+          stale: quotes.stale,
+        }
       : null;
   /* Bilanço gününden bugüne değişim: iki sayı da elimizde, aradaki oran
      yeni bir iddia değil. Aynı günse anlamsız, o zaman yazılmaz. */
@@ -244,7 +250,14 @@ export default async function AnalysisDetailPage(
   const islemBugun =
     live?.quote.tradedAt !== null &&
     live?.quote.tradedAt !== undefined &&
-    etParts(live.quote.tradedAt).dateStr === todayEt();
+    etParts(live.quote.tradedAt).dateStr === todayEt() &&
+    (status.session !== "after-hours" || etParts(live.quote.tradedAt).minutes >= status.closeMinutes);
+  /* Zilden sonraki ilk 15 dakikada gecikmeli besleme seans içi bir işlem
+     verir: ne kapanış ne kapanış sonrası, yalnız son fiyat. */
+  const awaitingClose =
+    status.session === "after-hours" && !!live?.quote.tradedAt &&
+    etParts(live.quote.tradedAt).dateStr === todayEt() &&
+    etParts(live.quote.tradedAt).minutes < status.closeMinutes - 1;
   const priceLabel = !live
     ? null
     : live.stale
@@ -255,7 +268,9 @@ export default async function AnalysisDetailPage(
           ? t.market.preMarket
           : status.session === "after-hours" && islemBugun
             ? t.market.afterHours
-            : t.analysis.lastClose;
+            : awaitingClose
+              ? t.market.lastPrice
+              : t.analysis.lastClose;
 
   const symbolMeta = meta[symbol];
 

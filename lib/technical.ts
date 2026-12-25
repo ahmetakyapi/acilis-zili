@@ -552,7 +552,7 @@ function swingLevels(
  */
 export function sessionQuote(quote: Quote | null, status: MarketStatus): Quote | null {
   if (!quote || isSessionTrade(quote.tradedAt, status)) return quote;
-  return { ...quote, change: null, changePct: null, prevClose: null, volume: null };
+  return { ...quote, change: null, changePct: null, prevClose: null, volume: null, after: undefined };
 }
 
 /** Barlar + kotasyon → fotoğraf. Bar yoksa çağıran null kullanır. */

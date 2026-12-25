@@ -339,7 +339,7 @@ function barsForSymbol(payload: SingleBars, symbol: string): AlpacaBar[] {
 
 type AlpacaSnapshot = {
   symbol?: string;
-  latestTrade?: { p: number; t: string };
+  latestTrade?: { p: number; t: string; c?: string[] };
   dailyBar?: AlpacaBar;
   prevDailyBar?: AlpacaBar;
   minuteBar?: AlpacaBar;
@@ -422,6 +422,33 @@ export function isOvernightTrade(tradedAt: Date | null): boolean {
   return weekend || et.minutes < SESSION_BOUNDS.preMarketOpen || et.minutes >= SESSION_BOUNDS.afterHoursClose;
 }
 
+/** SIP koşul kodları: resmî kapanış (`M`), kapanış müzayedesi (`6`). */
+const OFFICIAL_CLOSE = new Set(["M", "6"]);
+
+/** O günün ana seansının bittiği dakika (yarım gün 13:00). */
+const closeMinuteOf = (day: string, status?: MarketStatus) =>
+  status?.sessionDate === day ? quotedCloseMinutes(status) : status?.earlyCloses?.[day] ?? SESSION_BOUNDS.regularClose;
+
+/** Kapanmış seansın kotasyonu: fiyat gün barının kapanışı. */
+function closingQuote(symbol: string, daily: AlpacaBar, prev: number | null, day: string, status?: MarketStatus): Quote {
+  const change = prev !== null ? daily.c - prev : null;
+  return {
+    symbol,
+    price: daily.c,
+    change,
+    changePct: change !== null && prev ? (change / prev) * 100 : null,
+    open: daily.o ?? null,
+    high: daily.h ?? null,
+    low: daily.l ?? null,
+    prevClose: prev,
+    volume: daily.v ?? null,
+    /* Son dakikanın SONU (olağan gün 15:59:59, yarım gün 12:59:59): tam zil
+       anını `quoteBasis` kapanış sonrası sayar; dakikanın başı yazılsaydı
+       önbellekteki 15:59:40 işlemi kapanıştan "yeni" kalırdı. */
+    tradedAt: new Date(etDateTimeToUtc(day, clockOf(closeMinuteOf(day, status) - 1)).getTime() + 59_999),
+  };
+}
+
 function snapshotToQuote(symbol: string, snap: AlpacaSnapshot, status?: MarketStatus): Quote | null {
   if (snap.symbol !== undefined && (typeof snap.symbol !== "string" || canonicalSymbol(snap.symbol) !== symbol)) return null;
   // Fiyat ve zaman tek kayıttan gelir. Son işlemin fiyatı yoksa dakika
@@ -443,27 +470,11 @@ function snapshotToQuote(symbol: string, snap: AlpacaSnapshot, status?: MarketSt
     if (!status && !rawTradedAt) return null;
     if (status && (barDay > status.sessionDate ||
       (barDay === status.etDate && status.etMinutes < status.closeMinutes))) return null;
-    const close = daily.c;
     const prior = snap.prevDailyBar;
     const prev = prior?.t && Number.isFinite(Date.parse(prior.t)) &&
       etParts(new Date(prior.t)).dateStr < barDay && Number.isFinite(prior.c) && prior.c > 0
       ? prior.c : null;
-    const lastMinute = (status?.sessionDate === barDay ? quotedCloseMinutes(status) : SESSION_BOUNDS.regularClose) - 1;
-    const change = prev !== null ? close - prev : null;
-    return {
-      symbol,
-      price: close,
-      change,
-      changePct: change !== null && prev ? (change / prev) * 100 : null,
-      open: daily.o ?? null,
-      high: daily.h ?? null,
-      low: daily.l ?? null,
-      prevClose: prev,
-      volume: daily.v ?? null,
-      /* Olağan gün 15:59, yarım gün 12:59. Tam zil anı quoteBasis
-         tarafından kapanış sonrası sayılır. */
-      tradedAt: etDateTimeToUtc(barDay, clockOf(lastMinute)),
-    };
+    return closingQuote(symbol, snap.dailyBar!, prev, barDay, status);
   }
   const tradedAt = rawTradedAt;
   const price = positiveNumber(useTrade ? trade?.p : minute?.c);
@@ -483,6 +494,23 @@ function snapshotToQuote(symbol: string, snap: AlpacaSnapshot, status?: MarketSt
     change !== null && prevClose !== null && prevClose !== 0
       ? (change / prevClose) * 100
       : null;
+
+  /* ZİL ÇALDIKTAN SONRA GÜNÜN SONUCU KAPANIŞTIR — gerekçe lib/last-trade.ts.
+     Gün barı bugünün değilse (sağlayıcı henüz yazmadı) son işlem kalır. */
+  if (sameDay && traded.minutes >= closeMinuteOf(traded.dateStr, status) && validBar(snap.dailyBar!) &&
+    Date.now() - tradedAt.getTime() <= STALE_TRADE_MS) {
+    const daily = snap.dailyBar!;
+    /* Borsanın resmî kapanış bildirimi işlem değildir: 24 Aralık'ta SPY'nin
+       "son işlemi" 17:00:00'da kapanış fiyatıyla gelen `M` kaydıydı ve
+       "Kapanış Sonrası %0,00" diye basılacaktı. */
+    if (useTrade && trade?.c?.some((code) => OFFICIAL_CLOSE.has(code))) {
+      return closingQuote(symbol, daily, prevClose, traded.dateStr, status);
+    }
+    return {
+      ...closingQuote(symbol, daily, prevClose, traded.dateStr, status),
+      after: { price, changePct: (price / daily.c - 1) * 100, tradedAt },
+    };
+  }
 
   /* ÖLÜ SEMBOLÜN DEĞİŞİMİ BUGÜNÜN DEĞİŞİMİ DEĞİL. Borsadan çıkmış ya da
      işlemi durmuş semboller için sağlayıcı son işlem gününün fotoğrafını

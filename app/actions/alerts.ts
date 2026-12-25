@@ -8,6 +8,7 @@ import { resetAlertState } from "@/lib/alert-state";
 import { getStatus, isKnownSymbol } from "@/lib/data";
 import { db } from "@/lib/db";
 import { isSessionTrade } from "@/lib/market-hours";
+import { lastTradeOf } from "@/lib/last-trade";
 import { getQuote } from "@/lib/providers";
 import {
   isPercentDirection,
@@ -19,6 +20,11 @@ import { rateLimit } from "@/lib/rate-limit";
 import { percentAlerts, priceAlerts } from "@/lib/schema";
 import { getLocale } from "@/lib/i18n";
 import { isValidSymbol, parseDecimalInput } from "@/lib/utils";
+
+/** Alarmın yönü ve kuruluş fiyatı son işlemden: tarama da onu okuyor. */
+function withLastTrade(result: Awaited<ReturnType<typeof getQuote>>) {
+  return result.ok ? { ...result, data: lastTradeOf(result.data) } : result;
+}
 
 /**
  * Fiyat alarmı eylemleri. Her eylem oturumu kendisi doğrular.
@@ -101,7 +107,7 @@ export async function createPriceAlert(
      çubuğu) ise yine yalnız taze fiyattan. Hiç fiyat yoksa yön okuyucunun
      AÇIK seçimi olmalı (form o zaman iki yönü sorar). */
   const status = await getStatus();
-  const quote = await getQuote(symbol, status);
+  const quote = withLastTrade(await getQuote(symbol, status));
   /* Uydurma sembol tarama paketini bozuyordu (bkz. alarm taraması): ne
      evrende ne sağlayıcıda olan sembole alarm kurulmaz. */
   if (!quote.ok && !(await isKnownSymbol(symbol))) return { status: "error", error: "target", at };
@@ -352,7 +358,7 @@ export async function rearmPriceAlert(formData: FormData) {
     if (!row) return;
     const target = Number(row.target);
     const status = await getStatus();
-    const quote = await getQuote(row.symbol, status);
+    const quote = withLastTrade(await getQuote(row.symbol, status));
     const price = quote.ok && !quote.stale ? quote.data.price : null;
     const side = quote.ok ? quote.data.price : row.triggeredPrice != null ? Number(row.triggeredPrice) : null;
     const direction =

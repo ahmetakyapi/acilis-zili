@@ -32,6 +32,8 @@ import { fundMetaOf } from "@/db/seed/symbols";
 import { datedPrice, feedNotice } from "@/components/stock/quote-session";
 import { isSessionTrade, quoteBasis } from "@/lib/market-hours";
 import { sessionQuote } from "@/lib/technical";
+import { lastTradeOf } from "@/lib/last-trade";
+import { AfterHoursLine } from "@/components/stock/AfterHoursLine";
 import { cn, formatMoneyCompact, formatPrice } from "@/lib/utils";
 import { completedDailyBars } from "@/lib/stock-insights";
 import { weekMoveFromBars } from "@/components/stock/week-move";
@@ -213,7 +215,9 @@ export async function StockHeader({
   const quote = quoteResult.ok ? sessionQuote(quoteResult.data, status) : null;
   const basis = quoteBasis(quote, status);
   const offSession = quoteResult.ok && !quoteResult.stale && status.session !== "closed" && (basis === "pre-market" || basis === "after-hours");
-  const priceLabel = quote && (status.session === "closed" || basis === "lastClose" || (quoteResult.ok && quoteResult.stale))
+  const priceLabel = quote?.after
+    ? datedPrice(quote, status, locale, t.stockHero.sessionClose)
+    : quote && (status.session === "closed" || basis === "lastClose" || (quoteResult.ok && quoteResult.stale))
     ? datedPrice(quote, status, locale, t.market.lastPrice)
     : null;
   const sessionNote =
@@ -230,6 +234,9 @@ export async function StockHeader({
             {t.market.prevClose}{" "}
             <b className="numeral">{formatPrice(quote.prevClose, locale, { currency: true })}</b>
           </span>
+        )}
+        {quote.after && (
+          <AfterHoursLine after={quote.after} chip={<TimingChip tone="post" size="sm">{t.market.afterHours}</TimingChip>} locale={locale} />
         )}
       </p>
     ) : null;
@@ -390,7 +397,7 @@ export async function StockHeader({
               alertsAvailable && (
                 <PriceAlertButton
                   symbol={symbol}
-                  price={quoteResult.ok && !quoteResult.stale ? quoteResult.data.price : null}
+                  price={quoteResult.ok && !quoteResult.stale ? lastTradeOf(quoteResult.data).price : null}
                   alerts={symbolAlerts}
                   percentAlerts={symbolPercentAlerts}
                   percentAvailable={percentAvailable}
@@ -472,6 +479,7 @@ export async function StockHeader({
               status,
               pre: <TimingChip tone="pre" size="sm">{t.market.preMarket}</TimingChip>,
               post: <TimingChip tone="post" size="sm">{t.market.afterHours}</TimingChip>,
+              close: quote?.after && priceLabel ? priceLabel : t.stockHero.sessionClose,
               previous: t.market.prevClose,
               line: styles.sessionLine,
               value: styles.prevClose,

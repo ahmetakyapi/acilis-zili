@@ -3,6 +3,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { getHolidays, getStatus } from "./data";
 import { etParts, settledSessionOf } from "./market-hours";
 import { getLiveQuotes, getChartBarsMulti } from "./providers";
+import { lastTradeOf } from "./last-trade";
 import { getCompanyNews } from "./providers/finnhub";
 import { loadScreen } from "./screening-data";
 import { completedBars, computeSnapshot, type TechnicalSnapshot } from "./technical";
@@ -125,7 +126,8 @@ export async function generateAnalysis(symbol: string, horizon: "short" | "mediu
     loadScreen(symbol, locale),
     getCompanyNews(symbol, start.toISOString().slice(0, 10), end, { fresh: true }),
   ]), budgetLeft(dataBy), "data-timeout");
-  const quote = quotes.ok && !quotes.stale ? quotes.data[symbol] : null;
+  const pack = quotes.ok && !quotes.stale ? quotes.data[symbol] : null;
+  const quote = pack ? lastTradeOf(pack) : null;
   if (!quote?.tradedAt || !bars[symbol]?.length || !screen) throw new Error("data-unavailable");
   const quoteAge = Date.now() - new Date(quote.tradedAt).getTime();
   // Seans açıkken: gerçek zamanlı fiyat en çok 5 dakikalık olabilir (IEX'te seyrek işlem gören hisse),
