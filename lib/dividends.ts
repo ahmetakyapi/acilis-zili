@@ -46,6 +46,11 @@ const ISSUER_LENGTH = 6;
  * (SPCX, 12 Haziran 2026) sayfası bir fonun 2023–2025 ödemelerini
  * gösteriyordu. İstisna: aynı ihraççı arzdan sonra da ödemişse tarih bir
  * yeniden yapılanmanın olabilir, kayıt kalır.
+ *
+ * Araya giren ihraççı (25 Aralık 2026): bir ihraççının ödemeleri başka bir
+ * ihraççının iki ödemesi ARASINDA kalıyorsa kayıt koda yanlış bağlanmıştır.
+ * ASML'nin 2024 toplamı bir gemi şirketinin 0,59 dolarını sayıyordu. Gerçek
+ * bir ihraççı değişiminde eski olan geri dönmez, o yüzden elenmez.
  */
 export function ownPayments(dividends: readonly CashDividend[], ipoDates: Readonly<Record<string, string | null | undefined>>): CashDividend[] {
   const issuer = (item: CashDividend) => item.cusip?.slice(0, ISSUER_LENGTH) ?? null;
@@ -54,7 +59,25 @@ export function ownPayments(dividends: readonly CashDividend[], ipoDates: Readon
     return !ipo || item.exDate >= ipo;
   };
   const current = new Set(dividends.filter(listed).map((item) => `${item.symbol}:${issuer(item)}`));
-  return dividends.filter((item) => listed(item) || (issuer(item) !== null && current.has(`${item.symbol}:${issuer(item)}`)));
+  const spans = new Map<string, Map<string, { first: string; last: string }>>();
+  for (const item of dividends) {
+    const own = issuer(item);
+    if (!own) continue;
+    const issuers = spans.get(item.symbol) ?? new Map<string, { first: string; last: string }>();
+    spans.set(item.symbol, issuers);
+    const span = issuers.get(own);
+    issuers.set(own, {
+      first: !span || item.exDate < span.first ? item.exDate : span.first,
+      last: !span || item.exDate > span.last ? item.exDate : span.last,
+    });
+  }
+  const intruder = (item: CashDividend) => {
+    const own = issuer(item);
+    const issuers = spans.get(item.symbol);
+    const span = own ? issuers?.get(own) : undefined;
+    return Boolean(span && [...issuers!.values()].some((other) => other.first < span.first && other.last > span.last));
+  };
+  return dividends.filter((item) => !intruder(item)).filter((item) => listed(item) || (issuer(item) !== null && current.has(`${item.symbol}:${issuer(item)}`)));
 }
 
 type Frequency = { perYear: number; minDays: number; maxDays: number };

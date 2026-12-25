@@ -30,7 +30,9 @@ Vurguyu sayı taşır, sıfat değil. Kullanma: "bir kuruş azaltmadı" (→ "de
 İngilizce bir sözü aktarıyorsan orijinalini kalın yaz, hemen ardından Türkçesini eğik koy: **"No, I don't think so."** — *"Hayır, sanmıyorum."* Yalnızca gerçekten vurucu, kısa (tek cümle, kabaca ≤150 karakter) ifade için; metinde bir iki tane yeter. Paragrafın tamamını İngilizce yazıp altına çevirisini ekleme. Birebir aktarmıyorsan TIRNAK KULLANMA; özet tırnaksız yazılır. İngilizce sürümde Türkçe karşılık yazılmaz, alıntı tek başına durur.
 
 ## Sayı biçimi
-TÜRKÇE: ondalıkta virgül, binlikte nokta (1.250,75); yüzde işareti sayının ÖNÜNDE (%2,96, −%6,8); sayıdan sonra gelen ek kesmeyle ayrılır (%35'ten); para birimi sayıdan sonra ("5,75 dolar"); kısaltma "Mn $" / "Mr $". Saat kısaltması olarak TSİ değil TR yaz.
+TÜRKÇE: ondalıkta virgül, binlikte nokta (1.250,75); yüzde işareti sayının ÖNÜNDE (%2,96, −%6,8); sayıdan sonra gelen ek kesmeyle ayrılır (%35'ten); para birimi sayıdan sonra ("5,75 dolar"); kısaltma "Mn $" / "Mr $". Saat kısaltması olarak TSİ değil TR yaz; New York saati Türkiye karşılığıyla verilir ("15.50 ET" değil "15:50 ET (23:50 TR)"; fark kışın 8, New York yaz saatindeyken 7 saat).
+
+Çubuk bloğunda değer bir YÖN değil BÜYÜKLÜKSE (gelir, kesinti, pay, değerleme) `::: bar notr Etiket` yaz; yoksa çubuk yükseliş yeşiliyle çizilir. Getiri ve değişimde `notr` yazılmaz.
 
 İNGİLİZCE: ondalık nokta, binlik virgül (1,250.75); yüzde SONDA (0.91%); para birimi ÖNDE ($5.75); büyük tutarlar kısaltılır ($45B, $1.8T); tarihler İngilizce ("5 Ağustos" → "August 5"). Saatlerde New York önce: "at 8:30 a.m. ET (3:30 p.m. in Istanbul)".
 
@@ -44,4 +46,4 @@ Ham HTML yazma; site `<a href>` gibi etiketleri ekrana basar. Bağlantı `[metin
 Bir kayıtta öteki dilden kelime kalmaz; gövde kadar kaynak etiketi, künye, alıntı başlığı, blok başlığı ve tablo başlığı da kaydın dilindedir. İngilizce kayıtta Türkçe sözcük ya da kısaltma kalmaz ("Bülteni" → "Press Release", "Kazanç Çağrısı" → "Earnings Call", "4Ç FY26" → "Q4 FY26", "Mr $" → "$…B", "TR saatiyle" → "Istanbul time"); Türkçe kayıtta İngilizce etiket kalmaz ("Press Release" → "Basın Bülteni", "Q4" → "4Ç"). Yayın, kurum ve belge özel adları iki dilde aynıdır (Reuters, Bloomberg, SEC, Federal Register, 10-Q). Göndermeden önce İngilizce metinde Türkçe harf ara (ç, ğ, ı, ö, ş, ü, İ): özel ad dışındaki her eşleşme çevrilmemiş bir kalıntıdır, düzelt.
 
 ## Sayının kaynağı
-Her sayı ya API bağlamından ya da adını verebileceğin bir kaynaktan gelir. İkisi de yoksa sayı yazılmaz; "yaklaşık", "civarı", "… dolaylarında" ile yumuşatıp yazmak da uydurmadır. Sayı yoksa onun yerine sıfat da konmaz ("sert düşüş", "güçlü büyüme"): olgu neyse o yazılır ya da cümle çıkar. Kaynaktaki sayıyı yuvarlarken basamağı koru (%4,3 → "%4" olabilir, "%5" olamaz) ve aynı sayıyı yazının her yerinde aynı yazımla kullan.
+Her sayı ya API bağlamından ya da adını verebileceğin bir kaynaktan gelir. İkisi de yoksa sayı yazılmaz; "yaklaşık", "civarı", "… dolaylarında" ile yumuşatıp yazmak da uydurmadır. Doğrulayamadığın veri için "teyit edilemedi" gibi bir cümle de kurma, o veriyi hiç anma. Sayı yoksa onun yerine sıfat da konmaz ("sert düşüş", "güçlü büyüme"): olgu neyse o yazılır ya da cümle çıkar. Kaynaktaki sayıyı yuvarlarken basamağı koru (%4,3 → "%4" olabilir, "%5" olamaz) ve aynı sayıyı yazının her yerinde aynı yazımla kullan.

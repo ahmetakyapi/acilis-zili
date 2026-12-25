@@ -221,7 +221,7 @@ export async function addPositionAction(
 /* Geçmişe dönük alış: aynı sembolün kayıtlı satışı bu partiyi görmeden
    eşlenmiş olabilir (`skippedBySales`, lib/portfolio-sales.ts). Satış geriye
    dönük değiştirilmez, okura söylenir. Okuma düşerse alış yine kayıtlıdır. */
-async function passedOverBySale(userId: string, lots: readonly PositionFields[]): Promise<boolean> {
+async function passedOverBySale(userId: string, lots: readonly Pick<PositionFields, "symbol" | "boughtAt">[]): Promise<boolean> {
   const { parts } = await getPortfolioSales(userId);
   return lots.some((lot) => skippedBySales(lot, parts));
 }
@@ -802,7 +802,7 @@ export async function undoSaleAction(saleId: string): Promise<PortfolioActionSta
    -------------------------------------------------------------------------- */
 
 export type BulkError = PortfolioError | "stale" | "saleTooMany";
-export type BulkResult = { status: "saved"; ids: string[] } | { status: "error"; error: BulkError; symbol?: string };
+export type BulkResult = { status: "saved"; ids: string[]; salesKept?: boolean } | { status: "error"; error: BulkError; symbol?: string };
 
 /** Tek güncellemenin karar tavanı: hesap tavanı kadar sembol, artı kaldırılanlar. */
 const BULK_MAX = MAX_POSITIONS * 2;
@@ -860,6 +860,8 @@ export async function bulkUpdatePositionsAction(input: {
     if (!plan.ok) return { status: "error", error: plan.reason, symbol: plan.symbol };
     if (plan.finalCount > MAX_POSITIONS) return { status: "error", error: "limit" };
 
+    /* Yazmadan ÖNCE sorulur: bu güncellemenin kendi satışları sayılmasın. */
+    const salesKept = plan.inserts.length > 0 && (await passedOverBySale(userId, plan.inserts));
     const storedQuantity = new Map(lots.map((row) => [row.id, row.quantity]));
     const saleBatches = plan.sales.flatMap((sale) =>
       saleStatements(
@@ -887,7 +889,7 @@ export async function bulkUpdatePositionsAction(input: {
     }
     const ids = insertIndex >= 0 ? rowsOf(results[insertIndex]).map((row) => String(row.id)) : [];
     revalidatePath("/portfoy");
-    return { status: "saved", ids };
+    return { status: "saved", ids, ...(salesKept ? { salesKept } : {}) };
   } catch {
     return { status: "error", error: "failed" };
   }

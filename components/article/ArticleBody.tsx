@@ -324,6 +324,7 @@ export function ArticleBody({
   locale = "tr",
   className,
   chartPlaceholder = false,
+  writtenOn,
   blocks: blocksProp,
   variant = "default",
   skipIndex,
@@ -351,6 +352,8 @@ export function ArticleBody({
    * kutunun üstünde yazıyor. Yayındaki sayfada gerçek grafik çiziliyor.
    */
   chartPlaceholder?: boolean;
+  /** Yazının yayın günü (ET, YYYY-MM-DD); canlı grafiğin künyesine yazılır. */
+  writtenOn?: string;
   /**
    * Önceden ayrıştırılmış gövde. Mercek sayfası içindekiler listesini ve
    * kapaktaki rakam bloğunu AYNI ayrıştırmadan kuruyor; bloklar buradan
@@ -1033,6 +1036,7 @@ export function ArticleBody({
                 symbol={block.symbol}
                 range={block.range}
                 caption={block.caption}
+                writtenOn={writtenOn}
               />
             );
 

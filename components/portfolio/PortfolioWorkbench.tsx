@@ -369,10 +369,10 @@ export function PortfolioWorkbench({
             maxPositions={maxPositions}
             existing={existing}
             onCancel={() => setOpen(false)}
-            onApplied={(ids, symbols) => {
+            onApplied={(ids, symbols, salesKept) => {
               setOpen(false);
               markFresh(ids);
-              notify({ message: symbols === 1 ? bulk.toastDoneOne : bulk.toastDone.replace("{n}", String(symbols)) });
+              notify({ message: salesKept ? labels.toastImportedBeforeSale.replace("{n}", String(ids.length)) : symbols === 1 ? bulk.toastDoneOne : bulk.toastDone.replace("{n}", String(symbols)) });
             }}
           />
         )}

@@ -751,7 +751,7 @@ const tr = {
     period: "Dönem",
     reportDate: "Rapor Tarihi",
     revenueShort: "Gelir",
-    epsFull: "EPS (Hisse Başına Kâr)",
+    epsFull: "EPS (Hisse Başına Kâr) · Gerçekleşen değer beklentiyle aynı ölçüde, genellikle tek seferlik kalemlerden arındırılmıştır; F/K ise şirketin resmî (GAAP) kârından hesaplanır.",
     spotlight: "Öne Çıkanlar",
     addToCalendar: "Takvime Ekle",
     alsoReporting: "Diğer Açıklayanlar",
@@ -2031,6 +2031,7 @@ const tr = {
   },
 
   stories: {
+    liveChartNote: "Yazı {date} tarihli, grafik bugüne kadar güncel",
     searchSymbol: "Sembol Ara",
     symbolPlaceholder: "Sembol",
     clearFilter: "Tüm Yazıları Gör",
