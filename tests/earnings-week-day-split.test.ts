@@ -28,3 +28,11 @@ test("aynı sembol bir kez; az şirketli ve boş gün", () => {
   assert.equal(others.length, 0);
   assert.deepEqual(splitDayRows([]), { main: [], others: [] });
 });
+
+test("sakin günde baştaki üç satır beklentisi olan şirketlerden seçilir", () => {
+  const fund = (symbol: string, marketCap: number) => ({ symbol, marketCap, epsEstimate: null, revenueEstimate: null });
+  const day = [fund("HTD", 788e6), fund("PDT", 600e6), { symbol: "FIRMA", marketCap: 50e6, epsEstimate: 0.1, revenueEstimate: null }];
+  const { main, others } = splitDayRows(day);
+  assert.deepEqual(main.map((r) => r.symbol), ["FIRMA"]);
+  assert.deepEqual(others.map((r) => r.symbol), ["HTD", "PDT"]);
+});

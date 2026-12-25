@@ -10,7 +10,7 @@
    bölüm ölçüsünü alır: `.sectionLead`. */
 .sectionTitle { font-size:16px; font-weight:600; letter-spacing:-.02em; color:var(--text-strong); }
 
-.sectionTitle.sectionLead { font-size:clamp(25px,2.8vw,36px); line-height:1.1; font-weight:600; letter-spacing:-.035em; }
+.sectionTitle.sectionLead { padding-inline:var(--panel-inset); font-size:clamp(25px,2.8vw,36px); line-height:1.1; font-weight:600; letter-spacing:-.035em; }
 
 .block { display:flex; min-width:0; flex-direction:column; gap:14px; padding:22px 24px; border:1px solid var(--line); border-color:var(--edge-top) var(--edge-side) var(--edge-bottom); border-radius:20px; background:var(--premium-surface); box-shadow:var(--premium-shadow); }
 
@@ -58,7 +58,7 @@
    AÇIK BÖLÜM: destekleyici içerik (görüşün anlamı) kutusuz; üstte kıl
    çizgi, başlık, içerik sayfa zemininde. Önce beş-altı eşit ağırlıkta beyaz
    kart alt alta diziliydi. */
-.block.stanceGuide { padding:22px 0 0; border:0; border-top:1px solid var(--line); border-radius:0; background:none; }
+.block.stanceGuide { padding:22px var(--panel-inset) 0; border:0; border-top:1px solid var(--line); border-radius:0; background:none; }
 
 .stanceGuide .blockHead { padding-bottom:0; border-bottom:0; }
 

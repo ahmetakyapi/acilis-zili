@@ -209,3 +209,12 @@ test("halka arzdan önceki ödeme başka menkulündür (SPCX); aynı ihraççı 
   assert.deepEqual(ownPayments([old, before, after], ipo), [before, after]);
   assert.deepEqual(ownPayments([old], {}), [old]);
 });
+
+test("iki ödemesinin arasına başka ihraççı giren kodda araya giren kayıt sayılmaz", () => {
+  const own = ["2024-07-29", "2024-10-29", "2025-02-11"].map((d) => dividend(d, 1.4, { cusip: "N07059210" }));
+  const stray = dividend("2024-12-02", 0.59375, { cusip: "G3730V147" });
+  assert.deepEqual(ownPayments([...own, stray], {}), own);
+  /* Gerçek ihraççı değişiminde eskisi geri dönmez: hiçbiri elenmez. */
+  const renamed = [dividend("2024-03-01", 1, { cusip: "AAAAAA100" }), dividend("2024-06-01", 1, { cusip: "BBBBBB100" })];
+  assert.deepEqual(ownPayments(renamed, {}), renamed);
+});

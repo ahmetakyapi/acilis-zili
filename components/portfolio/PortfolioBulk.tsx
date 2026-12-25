@@ -104,7 +104,7 @@ export function PortfolioBulk({
   maxPositions: number;
   existing: ExistingLot[];
   onCancel: () => void;
-  onApplied: (ids: string[], symbols: number) => void;
+  onApplied: (ids: string[], symbols: number, salesKept: boolean) => void;
 }) {
   const [format, setFormat] = useState<BulkFormat>("broker");
   const [entry, setEntry] = useState<"paste" | "rows">("paste");
@@ -230,7 +230,7 @@ export function PortfolioBulk({
     }
     setSaving(false);
     if (result.status === "saved") {
-      onApplied(result.ids, items.length);
+      onApplied(result.ids, items.length, result.salesKept === true);
       return;
     }
     const E = L.errors;

@@ -4,7 +4,8 @@ import { chartLabels } from "@/lib/chart-labels";
 import { getSymbolNames, isKnownSymbol } from "@/lib/data";
 import type { ChartRange } from "@/lib/providers/types";
 import { getI18n } from "@/lib/i18n";
-import { isValidSymbol } from "@/lib/utils";
+import { todayEt } from "@/lib/market-hours";
+import { formatEtDateLong, isValidSymbol } from "@/lib/utils";
 
 /**
  * Yazının içine gömülen gerçek fiyat grafiği.
@@ -35,10 +36,13 @@ export async function ArticleChart({
   symbol,
   range,
   caption,
+  writtenOn,
 }: {
   symbol: string;
   range: ChartRange;
   caption?: string;
+  /** Yazının yayın günü. Bugünden eskiyse künye grafiğin sürdüğünü söyler. */
+  writtenOn?: string;
 }) {
   const { locale, t } = await getI18n();
 
@@ -52,6 +56,13 @@ export async function ArticleChart({
 
   const meta = await getSymbolNames([symbol]);
   const name = meta[symbol]?.name;
+  /* Grafik bugüne kadar güncel, metin yazıldığı günü anlatıyor: "gerilemeyi
+     gösteriyor" cümlesinin altında bugün yükseliş durabiliyor (denetim, 25
+     Aralık 2026). İkisinin farkını künye söyler. */
+  const dated = writtenOn && writtenOn < todayEt()
+    ? t.stories.liveChartNote.replace("{date}", formatEtDateLong(writtenOn, locale))
+    : null;
+  const captions = [caption, dated].filter(Boolean).join(" · ");
 
   return (
     <figure data-block="chart" className="flex flex-col gap-0 overflow-hidden rounded-(--radius-lg) border border-line bg-surface">
@@ -78,9 +89,9 @@ export async function ArticleChart({
         />
       </div>
 
-      {caption && (
+      {captions && (
         <figcaption data-part="caption" className="border-t border-line px-4 py-2.5 text-tiny leading-relaxed text-muted sm:px-5">
-          {caption}
+          {captions}
         </figcaption>
       )}
     </figure>

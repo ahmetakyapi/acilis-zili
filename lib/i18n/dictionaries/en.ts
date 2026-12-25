@@ -554,7 +554,7 @@ const en: typeof tr = {
     period: "Period",
     reportDate: "Report Date",
     revenueShort: "Revenue",
-    epsFull: "EPS (Earnings Per Share)",
+    epsFull: "EPS (Earnings Per Share) · Reported figures use the same basis as the estimate, usually excluding one-off items; P/E uses the official GAAP earnings.",
     spotlight: "Spotlight",
     addToCalendar: "Add to Calendar",
     alsoReporting: "Also Reporting",
@@ -1571,6 +1571,7 @@ const en: typeof tr = {
   },
 
   stories: {
+    liveChartNote: "Article dated {date}; the chart is current to today",
     searchSymbol: "Find a Ticker",
     symbolPlaceholder: "Ticker",
     clearFilter: "See All Stories",

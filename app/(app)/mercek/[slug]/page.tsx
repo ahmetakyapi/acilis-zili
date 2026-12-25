@@ -387,6 +387,7 @@ export default async function StoryPage(props: PageProps<"/mercek/[slug]">) {
               variant="editorial"
               className={editorial.prose}
               skipIndex={skipIndex}
+              writtenOn={publishedDay}
               autoLink={autoLink}
             />
             {/* YAZININ SONU: iki fırça çizgisi ortada buluşuyor ve araya
