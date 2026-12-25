@@ -1,3 +1,5 @@
+import { canonicalSymbol } from "@/lib/symbols";
+
 /**
  * HİSSE BÖLÜNMESİNDE PORTFÖY DÜZELTMESİ (24 Kasım, sahibinin isteği:
  * "split düzeltmesini de yapalım").
@@ -24,6 +26,12 @@
  * kotasyon hâlâ dünkü (bölünmemiş) kapanış; adet erken çarpılırsa portföy
  * birkaç saat 8 katı görünür. `effectiveSplits` ex günü yalnız 09:30 ET'den
  * sonra sayar.
+ *
+ * EKSTRE AYRI KURAL (24 Aralık 2026): elle girilen eski tarihli parti
+ * kurumun bugünkü rakamı sayılır (2. şart), aracı kurum ekstresinin satırı
+ * ise İŞLEM GÜNÜNÜN adedidir; aktarımda önizleme onu bölünmeye göre kendisi
+ * çevirir (`lib/portfolio-import.ts` → `tradesInTodaysUnits`). İki yol da
+ * "hangi bölünmeler bu günden sonra" sorusunu `splitsAfter`e sorar.
  *
  * SAF MODÜL: veri ve yazma lib/portfolio-split-apply.ts'te; testler
  * tests/portfolio-splits.test.ts.
@@ -82,21 +90,60 @@ export function effectiveSplits(splits: readonly StockSplit[], todayEt: string, 
   );
 }
 
+/**
+ * Sembolün `after` gününden SONRA (o gün hariç: hak kesim gününün işlemi yeni
+ * adetle yapılır), `through` gününe dek (dahil) gelen bölünmeleri, eskiden
+ * yeniye. Aynı gün iki kayıt (sağlayıcı düzeltmesi) tek bölünme sayılır;
+ * oranı bozuk kayıt atılır.
+ */
+export function splitsAfter<S extends StockSplit>(splits: readonly S[], symbol: string, after: string, through?: string): S[] {
+  const key = canonicalSymbol(symbol);
+  const seen = new Set<string>();
+  return splits
+    .filter(
+      (split) =>
+        canonicalSymbol(split.symbol) === key &&
+        split.exDate > after &&
+        (through === undefined || split.exDate <= through) &&
+        Number.isFinite(split.ratio) &&
+        split.ratio > 0 &&
+        split.ratio !== 1,
+    )
+    .sort((a, b) => (a.exDate < b.exDate ? -1 : a.exDate > b.exDate ? 1 : 0))
+    .filter((split) => (seen.has(split.exDate) ? false : (seen.add(split.exDate), true)));
+}
+
+/** Ardışık bölünmelerin toplam oranı (bugünkü adet / o günkü adet). */
+export const splitRatio = (splits: readonly StockSplit[]): number => splits.reduce((product, split) => product * split.ratio, 1);
+
+/** Oranı tam sayıya çevirmek için denenen çarpanlar (1,5:1 → 3:2). */
+const LABEL_SCALES = [1, 2, 3, 4, 5, 10, 20, 50, 100];
+
+/**
+ * Bölünmenin okunan biçimi: "3:1", "3:2", birleşmede "1:10". Kayıt tam
+ * sayıya inmiyorsa (hisse temettüsü gibi 1,0274:1) sayı `format`tan geçer.
+ */
+export function splitLabel(split: { newRate: number; oldRate: number }, format: (value: number) => string): string {
+  const whole = (value: number) => Math.abs(value - Math.round(value)) < 1e-9;
+  for (const scale of LABEL_SCALES) {
+    if (!whole(split.newRate * scale) || !whole(split.oldRate * scale)) continue;
+    const a = Math.round(split.newRate * scale);
+    const b = Math.round(split.oldRate * scale);
+    let [x, y] = [a, b];
+    while (y > 0) [x, y] = [y, x % y];
+    return `${a / x}:${b / x}`;
+  }
+  return `${format(split.newRate)}:${format(split.oldRate)}`;
+}
+
 /** Partilere düşen düzeltmeler. Bölünmeler önceden `effectiveSplits`ten geçmiş olmalı. */
 export function splitAdjustments(lots: readonly SplitLot[], splits: readonly StockSplit[]): SplitAdjustment[] {
-  const bySymbol = new Map<string, StockSplit[]>();
-  for (const split of splits) bySymbol.set(split.symbol, [...(bySymbol.get(split.symbol) ?? []), split]);
   const out: SplitAdjustment[] = [];
   for (const lot of lots) {
     const baseline = lot.through && lot.through > lot.createdDate ? lot.through : lot.createdDate;
-    /* Aynı gün iki kayıt (sağlayıcı düzeltmesi) tek bölünme sayılır. */
-    const seen = new Set<string>();
-    const due = (bySymbol.get(lot.symbol) ?? [])
-      .filter((split) => split.exDate > lot.boughtAt && split.exDate > baseline)
-      .sort((a, b) => (a.exDate < b.exDate ? -1 : a.exDate > b.exDate ? 1 : 0))
-      .filter((split) => (seen.has(split.exDate) ? false : (seen.add(split.exDate), true)));
+    const due = splitsAfter(splits, lot.symbol, lot.boughtAt > baseline ? lot.boughtAt : baseline);
     if (due.length === 0) continue;
-    const ratio = due.reduce((product, split) => product * split.ratio, 1);
+    const ratio = splitRatio(due);
     const quantity = Number(lot.quantity) * ratio;
     const cost = Number(lot.costUsd) / ratio;
     const quantityText = quantity.toFixed(QUANTITY_SCALE);

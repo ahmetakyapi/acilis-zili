@@ -58,6 +58,8 @@ export type PositionRow = ComposerPosition & {
   /** Bu seanstaki değişim — kotasyon seansa ait değilse null (lib/portfolio.ts). */
   dayChangeUsd: number | null;
   dayChangePct: number | null;
+  /** Kayıt sırası (alış günü, sonra giriş anı): satışın parti seçme sırası. */
+  seq: number;
   /** Seansın adı ("Seans İçi", "Kapanış Sonrası"…). */
   dayLabel: string | null;
 };
@@ -150,6 +152,12 @@ export function PositionsTable({ rows, manual }: { rows: PositionRow[]; manual: 
      basışında sunucuya gitmek beş taşımada beş yazma olurdu. Düzenleme
      dışında yerel sıra sunucudan gelenle eşitleniyor (ekleme, silme). */
   const [editing, setEditing] = useState(false);
+  /* BAKIŞ SIRASI (24 Aralık 2026 denetimi): on beş kartta "bugün hangisi
+     kazandırdı" sorusunun cevabı listede dağınıktı. Yalnız görünümü sıralar,
+     kayıtlı sıraya dokunmaz. */
+  const [pickedLens, setLens] = useState<"own" | "day" | "pnl">("own");
+  /* Seçenekler kısa listede basılmıyor; sıra da o zaman kayıtlı sıra. */
+  const lens = rows.length > FOLD_PHONE ? pickedLens : "own";
   const [order, setOrder] = useState<string[]>(() => rows.map((row) => row.id));
   const [isManual, setIsManual] = useState(manual);
   const [pending, startTransition] = useTransition();
@@ -203,7 +211,10 @@ export function PositionsTable({ rows, manual }: { rows: PositionRow[]; manual: 
      ekstre yeniden yüklendiğinde her lot "Zaten Ekli" görünüyor, tavan
      hesabı da eski sayıyla yapılıyordu. */
   useEffect(() => {
-    setExisting(rows.map((row) => ({ symbol: row.symbol, quantity: row.quantity, costUsd: row.costUsd, boughtAt: row.boughtAt })));
+    /* KAYIT SIRASI, ekran sırası değil: satış önizlemesi aynı gün alınan
+       partileri sunucuyla aynı sırada tüketmeli. */
+    const recorded = [...rows].sort((a, b) => a.seq - b.seq);
+    setExisting(recorded.map((row) => ({ symbol: row.symbol, quantity: row.quantity, costUsd: row.costUsd, boughtAt: row.boughtAt })));
     return () => setExisting([]);
   }, [rows, setExisting]);
 
@@ -213,7 +224,13 @@ export function PositionsTable({ rows, manual }: { rows: PositionRow[]; manual: 
   const rank = new Map(order.map((id, index) => [id, index]));
   const visibleRows = rows
     .filter((row) => !hidden.has(row.id))
-    .sort((a, b) => (rank.get(a.id) ?? Infinity) - (rank.get(b.id) ?? Infinity));
+    .sort((a, b) => {
+      const own = (rank.get(a.id) ?? Infinity) - (rank.get(b.id) ?? Infinity);
+      if (editing || lens === "own") return own;
+      const key = lens === "day" ? "dayChangeUsd" : "pnlUsd";
+      /* Kazanç üstte, bilinmeyen en altta. */
+      return (b[key] ?? -Infinity) - (a[key] ?? -Infinity) || own;
+    });
   const [unfolded, setUnfolded] = useState(false);
   /* Az önce eklenen/düzeltilen kart katlı yerde kalmasın: okur onu görmek ister. */
   const freshHidden = visibleRows.some((row, index) => index >= FOLD_PHONE && fresh.has(row.id));
@@ -230,8 +247,23 @@ export function PositionsTable({ rows, manual }: { rows: PositionRow[]; manual: 
         <div className={styles.sortBar}>
           <p className={styles.sortState}>
             <ArrowsDownUp size={14} weight="bold" aria-hidden />
-            {editing ? L.sortHint : isManual ? L.sortManual : L.sortDefault}
+            {editing ? L.sortHint : rows.length <= FOLD_PHONE ? (isManual ? L.sortManual : L.sortDefault) : L.sortBy}
           </p>
+          {!editing && rows.length > FOLD_PHONE && (
+            <div className={styles.sortLens} role="group" aria-label={L.sortBy}>
+              {(
+                [
+                  ["own", isManual ? L.sortManual : L.sortLargest],
+                  ["day", L.sortDay],
+                  ["pnl", L.sortPnl],
+                ] as const
+              ).map(([key, text]) => (
+                <button key={key} type="button" className={styles.sortButton} aria-pressed={lens === key} onClick={() => setLens(key)}>
+                  {text}
+                </button>
+              ))}
+            </div>
+          )}
           <div className={styles.sortActions}>
             {editing ? (
               <>

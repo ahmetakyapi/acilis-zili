@@ -28,6 +28,19 @@ test("tek ayırıcı ve 1–2 hane iki dilde de ondalık (eski davranış)", () 
   }
 });
 
+test("ilk grubu sıfır olan sayı binlik değildir: 0.500 yarım dolardır", () => {
+  /* 24 Aralık 2026: 0,50 dolarlık alarm 500 dolara yazılıyordu. */
+  assert.equal(parseDecimalInput("0.500", "tr"), 0.5);
+  assert.equal(parseDecimalInput("0.333", "tr"), 0.333);
+  assert.equal(parseDecimalInput("0,500", "en"), 0.5);
+  assert.equal(parseDecimalInput("0,500", "tr"), 0.5);
+  assert.equal(parseDecimalInput("0.500", "en"), 0.5);
+  assert.equal(parseDecimalInput("0.333,50", "tr"), null, "sıfırla başlayan grup okunamaz");
+  assert.equal(parseDecimalInput("0.333.444", "tr"), null);
+  /* Belgeli karar aynı: 1.500 Türkçede bin beş yüz. */
+  assert.equal(parseDecimalInput("1.500", "tr"), 1500);
+});
+
 test("karışık ya da bozuk biçim reddedilir", () => {
   for (const raw of ["", "abc", "1.500.5", "1,500,5", "1.5.0", "-5", "1e3", "1,5.0"]) {
     assert.equal(parseDecimalInput(raw, "tr"), null, `tr: ${raw}`);

@@ -376,7 +376,7 @@ async function AnalysisBody({
           <CurrencyPanel risk={risk} locale={locale} A={A} />
           <DividendPanel risk={risk} locale={locale} A={A} />
         </div>
-        <EarningsPanel risk={risk} locale={locale} A={A} />
+        <EarningsPanel risk={risk} known={analysis.earningsKnown} locale={locale} A={A} />
         <GapsPanel analysis={analysis} locale={locale} A={A} />
         <ScenarioPanel analysis={analysis} risk={risk} fund={fund} weight={weight} basePath={basePath} locale={locale} A={A} V={V} />
       </div>
@@ -1109,7 +1109,7 @@ function DividendPanel({ risk, locale, A }: { risk: PortfolioRisk; locale: Local
 
 /* ------------------------------------------------------ bilanço haftası */
 
-function EarningsPanel({ risk, locale, A }: { risk: PortfolioRisk; locale: Locale; A: Labels }) {
+function EarningsPanel({ risk, known, locale, A }: { risk: PortfolioRisk; known: boolean; locale: Locale; A: Labels }) {
   const L = A.earnings;
   const weeks = risk.earnings.weeks;
   const heaviest = Math.max(0, ...weeks.map((week) => week.weight));
@@ -1118,7 +1118,7 @@ function EarningsPanel({ risk, locale, A }: { risk: PortfolioRisk; locale: Local
       <PanelHeader title={L.title} />
       <div className={styles.body}>
         {weeks.length === 0 ? (
-          <p className={styles.lead}>{L.none}</p>
+          <p className={styles.lead}>{known ? L.none : L.unreadable}</p>
         ) : (
           <>
             <p className={styles.lead}>{L.hint}</p>

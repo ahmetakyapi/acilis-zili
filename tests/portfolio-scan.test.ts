@@ -61,8 +61,8 @@ test("portföyün ağırlıklı değişimi", () => {
     holding("B", [100, 100, 100, 100, 100, 100, 90], { quantity: 10, cost: 1000 }),
   ]);
   const value = weightedChange(rows, "day")!;
-  /* A 3.300, B 900 → ağırlık %78,6 / %21,4 → +10 × .786 − 10 × .214 */
-  assert.ok(Math.abs(value - (10 * (3300 / 4200) - 10 * (900 / 4200))) < 1e-9);
+  /* 3.000 + 1.000 = 4.000 → 3.300 + 900 = 4.200: portföy %5 arttı. */
+  assert.ok(Math.abs(value - 5) < 1e-9);
 });
 
 const sample = () => {

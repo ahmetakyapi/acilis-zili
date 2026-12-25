@@ -41,7 +41,9 @@ import { ButtonLink, DataStamp, EmptyState, Panel, PanelHeader, PanelLink, Panel
 import { companyMajorSector } from "@/lib/company-sector";
 import { formatIsoDate, formatRate, TCMB_MIN_DATE } from "@/lib/fx";
 import { getI18n, type Dictionary, type Locale } from "@/lib/i18n";
-import { orderPositions, sectorWeights } from "@/lib/portfolio";
+import { formatPrice } from "@/lib/utils";
+import { Money } from "@/components/portfolio/Money";
+import { dayName, orderPositions, sectorWeights } from "@/lib/portfolio";
 import { getPortfolioOrder, MAX_POSITIONS } from "@/lib/portfolio-data";
 import { loadPortfolio } from "@/lib/portfolio-snapshot";
 import { istanbulToday } from "@/lib/providers/fx-history";
@@ -217,7 +219,10 @@ async function HeroExport({ userId, label }: { userId: string; label: string }) 
   return (
     <ExportToTaxButton
       label={label}
+      /* Satılmış partiler ÖNDE: hesaplayıcı aynı gün alınanlarda listenin
+         sırasını izliyor ve satışın tükettiği parti önce girmişti. */
       positions={[
+        ...sold,
         ...(data.ok
           ? data.positions.map((p) => ({
               symbol: p.symbol,
@@ -226,7 +231,6 @@ async function HeroExport({ userId, label }: { userId: string; label: string }) 
               boughtAt: p.boughtAt,
             }))
           : []),
-        ...sold,
       ]}
     />
   );
@@ -281,7 +285,7 @@ async function PortfolioBody({
     );
   }
 
-  const { views, totals, names, buyRate, todayFx, todayRate, quotesResult, days, day, dayBasis } = data;
+  const { views, totals, names, buyRate, todayFx, todayRate, quotesResult, days, day, dayBasis, sessionDate, dayIsToday } = data;
   const basisLabel =
     dayBasis === "session"
       ? t.companyCard.session
@@ -292,6 +296,12 @@ async function PortfolioBody({
           : dayBasis === "sessionClose"
             ? t.companyCard.sessionClose
             : null;
+  /* Fiyatı olmayan pozisyon toplamlara girmez; hangisi olduğu ve dışarıda
+     kalan maliyet yazılır (24 Aralık 2026 denetimi). */
+  const unpricedViews = views.filter((view) => view.valueUsd === null);
+  const unpriced = [...new Set(unpricedViews.map((view) => view.symbol))];
+  const [unpricedBefore, unpricedAfter] = L.unpricedNote.replace("{symbols}", unpriced.join(", ")).split("{cost}");
+  const unpricedCost = unpricedViews.reduce((sum, view) => sum + view.costTotalUsd, 0);
   const weights = sectorWeights(
     views.map((view) => ({
       /* Dağılımda tek sınıflandırma: GICS ana sektörü (gerekçe companyMajorSector). */
@@ -316,8 +326,9 @@ async function PortfolioBody({
     0,
     ...views.flatMap((view) => [view.pnlUsdPct, view.pnlTlPct].map((pct) => (pct === null ? 0 : Math.abs(pct)))),
   );
-  const rows: PositionRow[] = views.map((view) => ({
+  const rows: PositionRow[] = views.map((view, seq) => ({
     id: view.id,
+    seq,
     symbol: view.symbol,
     quantity: view.quantity,
     costUsd: view.costUsd,
@@ -393,7 +404,7 @@ async function PortfolioBody({
           <TotalsBand
             totals={totals}
             todayRate={todayRate}
-            today={basisLabel && day.covered > 0 ? { basis: basisLabel, changeUsd: day.changeUsd, changePct: day.changePct } : null}
+            today={basisLabel && day.covered > 0 ? { name: dayName(sessionDate, dayIsToday, locale, L.todayLabel), basis: basisLabel, changeUsd: day.changeUsd, changePct: day.changePct } : null}
             locale={locale}
             labels={L}
           />
@@ -424,6 +435,18 @@ async function PortfolioBody({
               : L.fxMissing}
           </p>
           {quotesResult?.ok && quotesResult.stale && <p>{L.staleNote}</p>}
+          {unpriced.length > 0 && (
+            <p>
+              {/* Tutar `Money` içinde: gizleme açıkken bu da gizlenir. */}
+              {unpricedBefore}
+              <Money>{formatPrice(unpricedCost, locale, { currency: true })}</Money>
+              {unpricedAfter}
+            </p>
+          )}
+          {basisLabel && day.covered > 0 && day.soldExcluded.length > 0 && (
+            <p>{t.portfolioDay.soldExcluded.replace("{symbols}", day.soldExcluded.join(", "))}</p>
+          )}
+          {basisLabel && day.covered > 0 && !day.salesKnown && <p>{t.portfolioDay.salesUnknown}</p>}
           {basisLabel && day.excluded > 0 && day.covered > 0 && (
             <p>{t.portfolioDay.excluded.replace("{n}", String(day.excluded))}</p>
           )}

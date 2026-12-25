@@ -83,7 +83,7 @@ export function parseOwnCsv(text: string): ImportResult {
         skipped.push({ source, reason: "unreadable" });
         continue;
       }
-      const base = { symbol: row[0], quantity, commissionUsd: 0, currency: "USD", flags: [], source };
+      const base = { symbol: row[0], quantity, commissionUsd: 0, currency: "USD", flags: [], source, paired: true as const };
       trades.push({ ...base, side: "buy", date: row[1], priceUsd: costUsd / quantity, stamp: `${row[1]}|own-buy|${trades.length}` });
       trades.push({ ...base, side: "sell", date: row[2], priceUsd: proceedsUsd / quantity, stamp: `${row[2]}|own-sell|${trades.length}` });
       continue;

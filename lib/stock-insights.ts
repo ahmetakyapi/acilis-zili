@@ -697,7 +697,7 @@ export async function upcomingEarnings(symbol: string) {
     const [row] = await db
       .select()
       .from(earningsCalendar)
-      .where(and(eq(earningsCalendar.symbol, symbol), gte(earningsCalendar.reportDate, today), lte(earningsCalendar.reportDate, addEtDays(today, 10))))
+      .where(and(eq(earningsCalendar.symbol, symbol), gte(earningsCalendar.reportDate, today), lte(earningsCalendar.reportDate, addEtDays(today, 10)), guncelBilanco))
       .orderBy(earningsCalendar.reportDate)
       .limit(1);
     return row && row.epsActual === null ? row : null;

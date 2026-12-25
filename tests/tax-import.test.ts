@@ -415,6 +415,27 @@ test("sayı girişi: EN nokta ondalık, virgül üçlü gruplarda binlik", () =>
   assert.equal(parseDecimalInput("1,5", "en"), 1.5);
 });
 
+test("sayı girişi: ilk grubu sıfır olan sayı binlik değildir, ondalıktır", () => {
+  /* 24 Aralık 2026: adet alanına yazılan "0.333" 333 adet kaydoluyordu.
+     Binlik gruplar sıfırla başlamaz, yani okuma kesin: belirsiz de değil. */
+  assert.equal(parseDecimalInput("0.333", "tr"), 0.333);
+  assert.equal(parseDecimalInput("0.250", "tr"), 0.25);
+  assert.equal(parseDecimalInput("0.125", "tr"), 0.125);
+  assert.equal(parseDecimalInput("-0.500", "tr"), -0.5);
+  assert.equal(parseDecimalInput("0,333", "en"), 0.333);
+  assert.equal(parseAmount("0.333", ","), 0.333);
+  assert.equal(isAmbiguous("0.333", "tr"), false);
+  assert.equal(isAmbiguous("0,333", "en"), false);
+  /* Sıfırla başlayıp grupla süren sayının tek bir okuması yok: null. */
+  assert.equal(parseDecimalInput("0.333.444", "tr"), null);
+  assert.equal(parseDecimalInput("0.333,50", "tr"), null);
+  assert.equal(parseDecimalInput("0,333.50", "en"), null);
+  /* Belgeli karar yerinde: "1.845" Türkçede bin sekiz yüz kırk beş. */
+  assert.equal(parseDecimalInput("1.845", "tr"), 1845);
+  assert.equal(parseDecimalInput("10.500", "tr"), 10500);
+  assert.equal(isAmbiguous("1.845", "tr"), true);
+});
+
 test("sayı girişi: alana yazılan değer dilin ayracıyla ve gruplamasız", () => {
   assert.equal(formatDecimalInput(1.845211, "tr"), "1,845211");
   assert.equal(formatDecimalInput(243.1, "tr"), "243,1");

@@ -8,13 +8,16 @@ import { auth } from "@/auth";
 import { getStatus } from "@/lib/data";
 import { db, runBatch, runStatements } from "@/lib/db";
 import { isIsoDate, TCMB_MIN_DATE } from "@/lib/fx";
-import { etParts, isSessionTrade } from "@/lib/market-hours";
+import { etParts, isSessionTrade, todayEt } from "@/lib/market-hours";
 import { MAX_POSITIONS } from "@/lib/portfolio-data";
+import type { StockSplit } from "@/lib/portfolio-splits";
 import { getChartBars, getQuotes } from "@/lib/providers";
+import { getStockSplits } from "@/lib/providers/alpaca-corporate";
 import { getUsdTryAt, istanbulToday } from "@/lib/providers/fx-history";
 import { rateLimit } from "@/lib/rate-limit";
 import { portfolioOrder, portfolioPositions, portfolioSales } from "@/lib/schema";
-import { planFifoSale, planSaleUndo } from "@/lib/portfolio-sales";
+import { planFifoSale, planSaleUndo, sameLot, skippedBySales } from "@/lib/portfolio-sales";
+import { getPortfolioSales } from "@/lib/portfolio-sales-data";
 import { planBulkWrite, type BulkApplyItem } from "@/lib/portfolio-bulk";
 import {
   deleteSymbolLotsSql,
@@ -57,7 +60,7 @@ import { isValidSymbol } from "@/lib/utils";
  * sırada kalıyor — pozisyon okuması etkilenmiyor.
  */
 
-export type PortfolioError = "invalid" | "limit" | "rateLimited" | "failed" | "signedOut";
+export type PortfolioError = "invalid" | "limit" | "rateLimited" | "failed" | "signedOut" | "stale";
 
 export type PortfolioActionState = {
   status: "idle" | "saved" | "error";
@@ -68,6 +71,8 @@ export type PortfolioActionState = {
   field?: "symbol" | "quantity" | "costUsd" | "boughtAt" | "priceUsd" | "soldAt";
   /** Satışta adet fazlaysa: o gün elde olan adet (FIFO'nun tüketebileceği). */
   available?: number;
+  /** Alış, kayıtlı bir satıştan önceye düştü: o satışın kârı yeniden eşlenmedi. */
+  salesKept?: boolean;
 };
 
 /** Dakikada yazma tavanı — elle form doldurmanın hızı bunun çok altında. */
@@ -210,8 +215,17 @@ export async function addPositionAction(
     return { status: "error", error: "failed" };
   }
 
+  const salesKept = await passedOverBySale(userId, [parsed.data]);
   revalidatePath("/portfoy");
-  return { status: "saved", id };
+  return { status: "saved", id, ...(salesKept ? { salesKept } : {}) };
+}
+
+/* Geçmişe dönük alış: aynı sembolün kayıtlı satışı bu partiyi görmeden
+   eşlenmiş olabilir (`skippedBySales`, lib/portfolio-sales.ts). Satış geriye
+   dönük değiştirilmez, okura söylenir. Okuma düşerse alış yine kayıtlıdır. */
+async function passedOverBySale(userId: string, lots: readonly PositionFields[]): Promise<boolean> {
+  const { parts } = await getPortfolioSales(userId);
+  return lots.some((lot) => skippedBySales(lot, parts));
 }
 
 export async function updatePositionAction(
@@ -229,23 +243,53 @@ export async function updatePositionAction(
   const parsed = parsePosition(readForm(formData));
   if (!parsed.ok) return parsed.state;
 
+  /* AÇIK KALAN PENCERE SATIŞI EZMEZ (24 Aralık 2026 denetimi): başka sekmede
+     1 adet satıldıktan sonra eski formdan kaydetmek satılan adedi geri
+     yazıyordu. Form açıldığında gördüğü partiyi (`seen*`) gönderir; kayıt
+     artık öyle değilse yazılmaz. Satırın okunan metni güncellemenin de
+     koşulu, yani iki okuma arasında araya giren yazım da yakalanır. */
+  const seen = {
+    symbol: String(formData.get("seenSymbol") ?? ""),
+    quantity: Number(formData.get("seenQuantity") ?? NaN),
+    costUsd: Number(formData.get("seenCostUsd") ?? NaN),
+    boughtAt: String(formData.get("seenBoughtAt") ?? ""),
+  };
+  let figuresChanged = true;
   try {
+    const mine = and(eq(portfolioPositions.id, id), eq(portfolioPositions.userId, userId));
+    const [current] = await db.select().from(portfolioPositions).where(mine).limit(1);
+    if (!current) return { status: "error", error: "stale" };
+    const stored = {
+      symbol: current.symbol,
+      quantity: Number(current.quantity),
+      costUsd: Number(current.costUsd),
+      boughtAt: current.boughtAt,
+    };
+    if (!sameLot(seen, stored)) return { status: "error", error: "stale" };
+    figuresChanged = !sameLot(parsed.data, stored);
     const row = toRow(userId, parsed.data);
     const updated = await db
       .update(portfolioPositions)
-      .set({ symbol: row.symbol, quantity: row.quantity, costUsd: row.costUsd, boughtAt: row.boughtAt, note: row.note })
-      .where(and(eq(portfolioPositions.id, id), eq(portfolioPositions.userId, userId)))
+      .set(
+        figuresChanged
+          ? { symbol: row.symbol, quantity: row.quantity, costUsd: row.costUsd, boughtAt: row.boughtAt, note: row.note }
+          : { note: row.note },
+      )
+      .where(and(mine, eq(portfolioPositions.quantity, current.quantity), eq(portfolioPositions.costUsd, current.costUsd)))
       .returning({ id: portfolioPositions.id });
-    if (updated.length === 0) return { status: "error", error: "failed" };
+    if (updated.length === 0) return { status: "error", error: "stale" };
   } catch {
     return { status: "error", error: "failed" };
   }
-  /* Elle düzeltilen parti kurumun bugünkü rakamı sayılır: bugüne kadarki
-     hisse bölünmeleri bir daha uygulanmaz (lib/portfolio-splits.ts). */
-  await markSplitsReflected(id);
+  /* Rakamı elle düzeltilen parti kurumun bugünkü rakamı sayılır: bugüne
+     kadarki hisse bölünmeleri bir daha uygulanmaz (lib/portfolio-splits.ts).
+     Yalnız notu değişen partide rakam onaylanmadı; işaret konursa bekleyen
+     bölünme o partiye hiç uygulanmazdı. */
+  if (figuresChanged) await markSplitsReflected(id);
 
+  const salesKept = parsed.data.boughtAt < seen.boughtAt && (await passedOverBySale(userId, [parsed.data]));
   revalidatePath("/portfoy");
-  return { status: "saved", id };
+  return { status: "saved", id, ...(salesKept ? { salesKept } : {}) };
 }
 
 /* --------------------------------------------------------------------------
@@ -356,8 +400,47 @@ export async function importPositionsAction(
     return { status: "error", error: "failed" };
   }
 
+  const salesKept = await passedOverBySale(userId, rows);
   revalidatePath("/portfoy");
-  return { status: "saved", ids };
+  return { status: "saved", ids, ...(salesKept ? { salesKept } : {}) };
+}
+
+/* --------------------------------------------------------------------------
+   Aktarımın bölünme kaydı (24 Aralık 2026)
+
+   Ekstre satırı işlem GÜNÜNÜN adediyle yazılı; önizleme onu eşlemeden önce
+   bugünkü adede çevirir (`lib/portfolio-import.ts` → `tradesInTodaysUnits`).
+   Buraya yalnız sembol listesi ve en eski işlem günü gelir; dosya, adet ve
+   tutar gelmez. "Alınamadı" ile "bölünme yok" AYRI yanıt: ilkinde önizleme
+   satırı "kontrol edilemedi" diye işaretler ve kendiliğinden yazmaz. */
+
+export type ImportSplit = StockSplit & { newRate: number; oldRate: number };
+export type ImportSplitsResult = { ok: true; today: string; splits: ImportSplit[] } | { ok: false; error: PortfolioError };
+
+/** Tek ekstrede sorulabilecek sembol; aşılırsa kontrol yapılmamış sayılır. */
+const SPLIT_SYMBOLS_MAX = 500;
+
+const SplitQuery = z.object({
+  symbols: z.array(z.string().refine((value) => isValidSymbol(value))).min(1).max(SPLIT_SYMBOLS_MAX),
+  since: z.string().refine((value) => isIsoDate(value)),
+});
+
+export async function importSplitsAction(symbols: string[], since: string): Promise<ImportSplitsResult> {
+  const userId = await sessionUser();
+  if (!userId) return { ok: false, error: "signedOut" };
+  const parsed = SplitQuery.safeParse({ symbols, since });
+  if (!parsed.success || !dateInRange(parsed.data.since)) return { ok: false, error: "invalid" };
+  const limited = rateLimit(`portfolio-suggest:${userId}`, SUGGEST_LIMIT, WRITE_WINDOW_MS);
+  if (!limited.allowed) return { ok: false, error: "rateLimited" };
+
+  const today = todayEt();
+  const result = await getStockSplits(parsed.data.symbols, parsed.data.since, today);
+  if (!result.ok) return { ok: false, error: "failed" };
+  return {
+    ok: true,
+    today,
+    splits: result.data.map(({ symbol, exDate, newRate, oldRate }) => ({ symbol, exDate, ratio: newRate / oldRate, newRate, oldRate })),
+  };
 }
 
 /** Aktarımı geri almak: az önce eklenen satırları topluca siler. */
@@ -618,7 +701,8 @@ export async function undoSaleAction(saleId: string): Promise<PortfolioActionSta
     const parts = await db
       .select()
       .from(portfolioSales)
-      .where(and(eq(portfolioSales.saleId, saleId), eq(portfolioSales.userId, userId)));
+      .where(and(eq(portfolioSales.saleId, saleId), eq(portfolioSales.userId, userId)))
+      .orderBy(portfolioSales.boughtAt, portfolioSales.createdAt);
     if (parts.length === 0) return { status: "error", error: "invalid" };
     const symbol = parts[0].symbol;
     const lots = await db
@@ -629,7 +713,15 @@ export async function undoSaleAction(saleId: string): Promise<PortfolioActionSta
       parts.map((row) => ({ row, quantity: Number(row.quantity), costUsd: Number(row.costUsd), boughtAt: row.boughtAt })),
       lots.map((row) => ({ id: row.id, costUsd: Number(row.costUsd), boughtAt: row.boughtAt })),
     );
-    const opened = plan.reopen.length;
+    /* SIRA KORUNUR (24 Aralık 2026 denetimi). Yeniden açılan parti `now()`
+       ile kaydedilince aynı gün alınan partilerin SONUNA düşüyordu; satış
+       geri alınıp aynen yeniden girilince öteki parti tükeniyor, +16,80 $
+       kâr −103,20 $ oluyordu. Satış o partiyi ilk tükettiğine göre kalanların
+       önündeydi: kayıt anı en eskisinden bir mikrosaniye önce, parçalar
+       sondan başa yazılır. Kayıt günü eskidiği için parti bölünme işine
+       eski görünür; bugünün rakamı sayıldığı aşağıda işaretlenir. */
+    const reopened = [...plan.reopen].reverse().map((part) => ({ part, id: crypto.randomUUID() }));
+    const opened = reopened.length;
     if (opened > 0 && (await countPositions(userId)) + opened > MAX_POSITIONS) return { status: "error", error: "limit" };
 
     /* Ekleme göreli (20 Ekim): okunan adede değil satırın yazım anındaki
@@ -656,18 +748,18 @@ export async function undoSaleAction(saleId: string): Promise<PortfolioActionSta
       ),
       /* Sütun sırası tablonunki (drizzle'ın insert-select şartı); kimlik
          ve zaman şemadaki varsayılanların aynısı. */
-      ...plan.reopen.map(({ row: part }) =>
+      ...reopened.map(({ id, part: { row: part } }) =>
         q.insert(portfolioPositions).select(
           q
             .select({
-              id: sql<string>`gen_random_uuid()`.as("id"),
+              id: sql<string>`${id}::uuid`.as("id"),
               userId: portfolioSales.userId,
               symbol: portfolioSales.symbol,
               quantity: portfolioSales.quantity,
               costUsd: portfolioSales.costUsd,
               boughtAt: portfolioSales.boughtAt,
               note: portfolioSales.note,
-              createdAt: sql<Date>`now()`.as("created_at"),
+              createdAt: sql<Date>`coalesce((select min(p.created_at) from portfolio_positions p where p.user_id = ${userId}::uuid and p.symbol = ${symbol}::text and p.bought_at = ${part.boughtAt}::date), now()) - interval '1 microsecond'`.as("created_at"),
             })
             .from(portfolioSales)
             .where(and(eq(portfolioSales.id, part.id), eq(portfolioSales.userId, userId))),
@@ -675,6 +767,7 @@ export async function undoSaleAction(saleId: string): Promise<PortfolioActionSta
       ),
       q.delete(portfolioSales).where(ofSale),
     ]);
+    await Promise.all(reopened.map(({ id }) => markSplitsReflected(id)));
   } catch {
     return { status: "error", error: "failed" };
   }

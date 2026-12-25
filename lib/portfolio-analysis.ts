@@ -6,6 +6,7 @@ import { and, gt, inArray, isNull, lte } from "drizzle-orm";
 import { indexMemberOf, isSecondaryShareClass } from "@/db/seed/indices";
 import { getStatus, getSymbolNames } from "@/lib/data";
 import { db } from "@/lib/db";
+import { guncelBilanco } from "@/lib/earnings-sql";
 import { addEtDays } from "@/lib/market-hours";
 import { barDate } from "@/lib/period-returns";
 import { getPortfolioPositions } from "@/lib/portfolio-data";
@@ -124,6 +125,8 @@ export type PortfolioAnalysis = {
   names: Record<string, { name: string; logoUrl: string | null }>;
   /** Pozisyonların parmak izi — Claude okumasının önbellek anahtarı. */
   fingerprint: string;
+  /** Bilanço takvimi okunabildi mi; `false` ise boş liste "yok" demek değil. */
+  earningsKnown: boolean;
 };
 
 /** Aynı hissenin lotları birleşir: adet toplanır. */
@@ -150,11 +153,13 @@ async function upcomingReports(symbols: string[], session: string) {
           gt(earningsCalendar.reportDate, session),
           lte(earningsCalendar.reportDate, addEtDays(session, EARNINGS_WINDOW_DAYS)),
           isNull(earningsCalendar.epsActual),
+          guncelBilanco,
         ),
       );
     return rows;
   } catch {
-    return [];
+    /* Okunamayan takvim "bilanço yok" değildir. */
+    return null;
   }
 }
 
@@ -200,7 +205,7 @@ const analysisForKey = cache(async function analysisForKey(key: string): Promise
     closes,
     benchmark: BENCHMARK,
     benchmarkSectors: benchmark,
-    earnings: earnings.map((row) => ({ symbol: row.symbol, date: row.date })),
+    earnings: (earnings ?? []).map((row) => ({ symbol: row.symbol, date: row.date })),
     dividends:
       dividendResult?.ok
         ? dividendResult.data
@@ -222,6 +227,7 @@ const analysisForKey = cache(async function analysisForKey(key: string): Promise
     benchmark,
     names: Object.fromEntries(symbols.map((symbol) => [symbol, { name: names[symbol]?.name ?? symbol, logoUrl: names[symbol]?.logoUrl ?? null }])),
     fingerprint: fingerprintOf(holdings),
+    earningsKnown: earnings !== null,
   };
 });
 

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { effectiveSplits, splitAdjustments, type SplitLot, type StockSplit } from "../lib/portfolio-splits";
+import { effectiveSplits, splitAdjustments, splitLabel, type SplitLot, type StockSplit } from "../lib/portfolio-splits";
 
 /* Portföyde hisse bölünmesi düzeltmesi (lib/portfolio-splits.ts). */
 
@@ -67,4 +67,21 @@ test("ex günü yalnız açılıştan sonra geçerli; oranı bozuk kayıt atıl�
   assert.deepEqual(effectiveSplits([SNDK], "2026-11-19", 900), []);
   assert.deepEqual(effectiveSplits([SNDK], "2026-11-21", 0), [SNDK]);
   assert.deepEqual(effectiveSplits([{ ...SNDK, ratio: 0 }, { ...SNDK, ratio: 1 }, { ...SNDK, ratio: Number.NaN }], "2026-12-01", 0), []);
+});
+
+test("oranın okunan biçimi: tam sayıya iner, inmiyorsa biçimlenir", () => {
+  const format = (value: number) => String(value).replace(".", ",");
+  assert.equal(splitLabel({ newRate: 3, oldRate: 1 }, format), "3:1");
+  assert.equal(splitLabel({ newRate: 3, oldRate: 2 }, format), "3:2");
+  assert.equal(splitLabel({ newRate: 1.5, oldRate: 1 }, format), "3:2");
+  assert.equal(splitLabel({ newRate: 1, oldRate: 50 }, format), "1:50");
+  assert.equal(splitLabel({ newRate: 1.0274, oldRate: 1 }, format), "1,0274:1");
+});
+
+test("sınıf hissesinin iki yazımı aynı bölünmeyi okur (BRK-B, BRK.B)", () => {
+  const [adj] = splitAdjustments(
+    [lot({ symbol: "BRK-B", quantity: "2", costUsd: "100", boughtAt: "2026-01-05", createdDate: "2026-01-05" })],
+    [{ symbol: "BRK.B", exDate: "2026-06-01", ratio: 2 }],
+  );
+  assert.equal(adj?.quantity, "4.00000000");
 });

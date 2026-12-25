@@ -18,6 +18,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { ArrowCounterClockwise, FilePdf, ListChecks, Plus, X } from "@phosphor-icons/react";
 import {
   deletePositionAction,
+  undoSaleAction,
   removePositionsAction,
   restorePositionAction,
 } from "@/app/actions/portfolio";
@@ -308,9 +309,25 @@ export function PortfolioWorkbench({
             today={today}
             minDate={minDate}
             onCancel={() => setOpen(false)}
-            onSaved={(_saleId, symbol) => {
+            onSaved={(saleId, symbol) => {
               setOpen(false);
-              notify({ message: sales.toastSold.replace("{symbol}", symbol) });
+              /* Silme ve içe aktarma gibi satış da bildirimden geri alınır. */
+              notify({
+                message: sales.toastSold.replace("{symbol}", symbol),
+                action: {
+                  label: labels.undo,
+                  run: () => {
+                    startTransition(async () => {
+                      const result = await settle(() => undoSaleAction(saleId));
+                      notify(
+                        result.status === "saved"
+                          ? { message: sales.toastUndone.replace("{symbol}", symbol) }
+                          : { message: failMessage, tone: "error" },
+                      );
+                    });
+                  },
+                },
+              });
             }}
           />
         )}
@@ -335,12 +352,11 @@ export function PortfolioWorkbench({
             }
             onSell={sheet.kind === "edit" && sales ? () => show({ kind: "sell", position: sheet.position }) : undefined}
             sellLabel={sales?.sell}
-            onSaved={(id, symbol) => {
+            onSaved={(id, symbol, salesKept) => {
               setOpen(false);
               markFresh([id]);
-              notify({
-                message: (sheet.kind === "edit" ? labels.toastUpdated : labels.toastAdded).replace("{symbol}", symbol),
-              });
+              const text = salesKept ? labels.toastAddedBeforeSale : sheet.kind === "edit" ? labels.toastUpdated : labels.toastAdded;
+              notify({ message: text.replace("{symbol}", symbol) });
             }}
           />
         )}
@@ -369,11 +385,11 @@ export function PortfolioWorkbench({
             maxPositions={maxPositions}
             existing={existing}
             onCancel={() => setOpen(false)}
-            onImported={(ids) => {
+            onImported={(ids, salesKept) => {
               setOpen(false);
               markFresh(ids);
               notify({
-                message: labels.toastImported.replace("{n}", String(ids.length)),
+                message: (salesKept ? labels.toastImportedBeforeSale : labels.toastImported).replace("{n}", String(ids.length)),
                 action: {
                   label: labels.undo,
                   run: () => {

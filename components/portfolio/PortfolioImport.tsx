@@ -11,11 +11,12 @@ import {
   LockSimple,
   WarningCircle,
 } from "@phosphor-icons/react";
-import { importPositionsAction } from "@/app/actions/portfolio";
+import { importPositionsAction, importSplitsAction, type ImportSplit } from "@/app/actions/portfolio";
 import { buttonClass, LogoTile } from "@/components/ui/primitives";
 import { formatIsoDate } from "@/lib/fx";
 import type { Locale } from "@/lib/i18n/config";
-import { netPositions, planImport, type ExistingPosition } from "@/lib/portfolio-import";
+import { netPositions, planImport, splitCheckSymbols, tradesInTodaysUnits, type ExistingPosition } from "@/lib/portfolio-import";
+import { splitLabel } from "@/lib/portfolio-splits";
 import {
   BLOCKING_FLAGS,
   importCsv,
@@ -39,10 +40,18 @@ import styles from "./Workbench.module.css";
  * aynı satırı aynı biçimde okuyor; bir kurumun biçimi değişirse tek yerde
  * düzeltiliyor. Net pozisyon hesabı `lib/portfolio-import.ts`te (FIFO).
  *
- * GİZLİLİK. Dosya `File` olarak bellekte okunuyor; hiçbir `fetch` yok. Sunucuya
- * yalnızca okuyucunun onayladığı SATIRLAR gidiyor (sembol, adet, fiyat,
- * gün) ve onlar da tek satırlık eklemeyle aynı şemadan geçiyor. Bu modül ve
- * pdf.js pencere açılınca iniyor, sayfanın ilk JS'inde değil.
+ * GİZLİLİK. Dosya `File` olarak bellekte okunuyor, hiçbir yere gönderilmiyor.
+ * Sunucuya iki şey gidiyor: okuyucunun onayladığı SATIRLAR (sembol, adet,
+ * fiyat, gün; tek satırlık eklemeyle aynı şemadan geçer) ve ondan önce,
+ * bölünme kaydını sormak için yalnız SEMBOL LİSTESİ ile en eski işlem günü
+ * (24 Aralık 2026). İkincisi ekranda yöntem künyesinin altında yazıyor.
+ * Bu modül ve pdf.js pencere açılınca iniyor, sayfanın ilk JS'inde değil.
+ *
+ * BÖLÜNME KONTROLÜ (24 Aralık 2026 denetimi). Ekstre işlem gününün adedini
+ * yazar; eşlemeden önce her işlem bugünkü adede çevrilir. Kayıt alınamazsa
+ * ekran bunu söyler, bugünden önce işlemi olan semboller işaretlenir ve
+ * okur "Kontrol Edilmeden Ekle"yi seçmedikçe aktarıma girmez: bilinmeyen
+ * bölünme "yok" sayılmaz.
  *
  * ONAY ADIMI ZORUNLU (vergi ekranındaki gerekçe): PDF'in metin katmanı
  * sütun sınırını kaybedebilir. Şüpheli satır seçili gelmez; tarihi, sembolü
@@ -63,6 +72,8 @@ type Row = {
   selectable: boolean;
   selected: boolean;
 };
+
+type SplitCheck = { state: "checking" } | { state: "ready"; splits: ImportSplit[]; today: string } | { state: "failed" };
 
 /** Tek dosyanın tavanı — vergi ekranıyla aynı. */
 const MAX_FILE_MB = 20;
@@ -90,7 +101,7 @@ export function PortfolioImport({
   maxPositions: number;
   existing: ExistingPosition[];
   onCancel: () => void;
-  onImported: (ids: string[]) => void;
+  onImported: (ids: string[], salesKept: boolean) => void;
 }) {
   const L = labels.importer;
   const inputRef = useRef<HTMLInputElement>(null);
@@ -105,6 +116,30 @@ export function PortfolioImport({
   const [decisions, setDecisions] = useState<Record<string, "merge" | "skip">>({});
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [splitCheck, setSplitCheck] = useState<SplitCheck>({ state: "checking" });
+  const [allowUnverified, setAllowUnverified] = useState(false);
+
+  /* ---- Bölünme kaydı ---- */
+  async function checkSplits(list: readonly Row[]) {
+    const run = runRef.current;
+    const trades = list.filter((row) => row.selectable).map((row) => row.trade);
+    const symbols = splitCheckSymbols(trades, today);
+    if (symbols.length === 0) {
+      setSplitCheck({ state: "ready", splits: [], today });
+      return;
+    }
+    setSplitCheck({ state: "checking" });
+    const asked = new Set(symbols);
+    const since = trades.reduce((min, trade) => (asked.has(trade.symbol) && trade.date < min ? trade.date : min), today);
+    let result: Awaited<ReturnType<typeof importSplitsAction>> | null = null;
+    try {
+      result = await importSplitsAction(symbols, since);
+    } catch {
+      /* Ağ ya da eski sekme: aşağıda "kontrol edilemedi" olarak okunur. */
+    }
+    if (runRef.current !== run) return;
+    setSplitCheck(result?.ok ? { state: "ready", splits: result.splits, today: result.today } : { state: "failed" });
+  }
 
   /* ---- Okuma ---- */
   async function read(list: File[], pdfPassword?: string) {
@@ -139,19 +174,20 @@ export function PortfolioImport({
         throw new ReadError(merged.broker === null ? (merged.skipped.length > 0 ? L.errorUnknown : L.errorBody) : L.errorNoTrades);
       }
       setBroker(merged.broker);
-      setRows(
-        merged.trades.map((trade, i) => {
-          const flags = [...trade.flags];
-          const dated = /^\d{4}-\d{2}-\d{2}$/.test(trade.date);
-          if (dated && (trade.date < minDate || trade.date > today)) flags.push("dateRange");
-          /* Portföy satırı gün, sembol ve DOLAR fiyat olmadan kurulamıyor. */
-          const selectable = dated && trade.date >= minDate && trade.date <= today && isValidSymbol(trade.symbol) && !flags.includes("currency");
-          const selected = selectable && merged.broker !== null && !flags.some((f) => BLOCKING_FLAGS.includes(f));
-          return { key: `t${i}`, trade, flags, selectable, selected };
-        }),
-      );
+      const nextRows = merged.trades.map((trade, i): Row => {
+        const flags = [...trade.flags];
+        const dated = /^\d{4}-\d{2}-\d{2}$/.test(trade.date);
+        if (dated && (trade.date < minDate || trade.date > today)) flags.push("dateRange");
+        /* Portföy satırı gün, sembol ve DOLAR fiyat olmadan kurulamıyor. */
+        const selectable = dated && trade.date >= minDate && trade.date <= today && isValidSymbol(trade.symbol) && !flags.includes("currency");
+        const selected = selectable && merged.broker !== null && !flags.some((f) => BLOCKING_FLAGS.includes(f));
+        return { key: `t${i}`, trade, flags, selectable, selected };
+      });
+      setRows(nextRows);
       setDecisions({});
+      setAllowUnverified(false);
       setPhase({ kind: "review" });
+      void checkSplits(nextRows);
     } catch (error) {
       if (runRef.current !== run) return;
       if (error instanceof PdfPasswordError) {
@@ -169,21 +205,41 @@ export function PortfolioImport({
 
   /* ---- Plan ---- */
   const selectedTrades = useMemo(() => rows.filter((r) => r.selected).map((r) => r.trade), [rows]);
-  const plans = useMemo(() => netPositions(selectedTrades), [selectedTrades]);
+  const { trades: unitTrades, applied } = useMemo(
+    () => tradesInTodaysUnits(selectedTrades, splitCheck.state === "ready" ? splitCheck.splits : [], splitCheck.state === "ready" ? splitCheck.today : today),
+    [selectedTrades, splitCheck, today],
+  );
+  /* Bölünme kaydı sorulup alınamayan semboller. */
+  const unverified = useMemo(
+    () => new Set(splitCheck.state === "ready" ? [] : splitCheckSymbols(selectedTrades, today)),
+    [selectedTrades, splitCheck, today],
+  );
+  const plans = useMemo(() => netPositions(unitTrades), [unitTrades]);
   const imports = useMemo(() => planImport(plans, existing, mode), [plans, existing, mode]);
   const importBySymbol = new Map(imports.map((item) => [item.symbol, item]));
-  const conflicts = imports.filter((item) => item.conflict);
+  const addable = imports.filter((item) => allowUnverified || !unverified.has(item.symbol));
+  const conflicts = addable.filter((item) => item.conflict);
   const pending = conflicts.filter((item) => !decisions[item.symbol]);
-  const toAdd = imports.flatMap((item) => (!item.conflict || decisions[item.symbol] === "merge" ? item.lots : []));
+  const toAdd = addable.flatMap((item) => (!item.conflict || decisions[item.symbol] === "merge" ? item.lots : []));
   const overLimit = existing.length + toAdd.length > maxPositions;
 
   const money = (value: number, digits = 2) => formatPrice(value, locale, { currency: true, digits });
   const qtyText = (value: number) =>
     new Intl.NumberFormat(locale === "tr" ? "tr-TR" : "en-US", { maximumFractionDigits: QTY_DECIMALS }).format(value);
+  /* "3:1 bölünmeye göre düzeltildi" — birleşme (adet azalır) ayrı cümle. */
+  const splitNotes = (list: readonly ImportSplit[]) =>
+    ([
+      [L.splitNote, list.filter((split) => split.ratio > 1)],
+      [L.reverseSplitNote, list.filter((split) => split.ratio < 1)],
+    ] as const)
+      .filter(([, group]) => group.length > 0)
+      .map(([text, group]) =>
+        text.replace("{splits}", group.map((split) => `${splitLabel(split, qtyText)} (${formatIsoDate(split.exDate, locale)})`).join(", ")),
+      );
   const brokerName = broker === "midas" ? L.brokerMidas : broker === "ibkr" ? L.brokerIbkr : broker === "acilis-zili" ? L.brokerOwn : L.brokerUnknown;
 
   async function apply() {
-    if (toAdd.length === 0 || pending.length > 0 || overLimit) return;
+    if (splitCheck.state === "checking" || toAdd.length === 0 || pending.length > 0 || overLimit) return;
     setSaving(true);
     setSaveError(null);
     /* Eylem fırlatırsa (ağ, dağıtım sonrası eski sekme) düğme sonsuza dek
@@ -205,7 +261,7 @@ export function PortfolioImport({
     }
     setSaving(false);
     if (result.status === "saved" && result.ids) {
-      onImported(result.ids);
+      onImported(result.ids, result.salesKept === true);
       return;
     }
     setSaveError(
@@ -482,6 +538,25 @@ export function PortfolioImport({
           </div>
         </div>
 
+        {splitCheck.state === "failed" && unverified.size > 0 && (
+          <div className={styles.splitWarning} role="alert">
+            <WarningCircle size={20} weight="duotone" aria-hidden />
+            <div>
+              <p className={styles.importErrorTitle}>{L.splitFailedTitle}</p>
+              <p>{L.splitFailedBody}</p>
+              <div className={styles.splitActions}>
+                <button type="button" className={styles.linkButton} onClick={() => void checkSplits(rows)}>
+                  {L.splitRetry}
+                </button>
+                <label className={styles.splitAllow}>
+                  <input type="checkbox" className={styles.check} checked={allowUnverified} onChange={(event) => setAllowUnverified(event.target.checked)} />
+                  {L.splitAllow}
+                </label>
+              </div>
+            </div>
+          </div>
+        )}
+
         {conflicts.length > 1 && (
           <div className={styles.bulk}>
             <button type="button" className={styles.linkButton} onClick={() => setDecisions(Object.fromEntries(conflicts.map((c) => [c.symbol, "merge"])))}>
@@ -493,7 +568,12 @@ export function PortfolioImport({
           </div>
         )}
 
-        {plans.length === 0 ? (
+        {splitCheck.state === "checking" ? (
+          <p className={styles.splitChecking} role="status">
+            <CircleNotch size={16} weight="bold" className={styles.spin} aria-hidden />
+            {L.splitChecking}
+          </p>
+        ) : plans.length === 0 ? (
           <p className={styles.importHint}>{L.nothingToAdd}</p>
         ) : (
           <ul className={styles.planList}>
@@ -507,6 +587,8 @@ export function PortfolioImport({
                     ? { label: L.statusIncomplete, tone: "warn" }
                     : item && lots.length === 0
                       ? { label: L.statusDuplicate, tone: "muted" }
+                      : unverified.has(plan.symbol)
+                        ? { label: L.statusUnverified, tone: "warn" }
                       : item?.conflict
                         ? { label: L.statusConflict, tone: "warn" }
                         : { label: L.statusNew, tone: "ok" };
@@ -515,7 +597,7 @@ export function PortfolioImport({
                 <motion.li
                   key={plan.symbol}
                   className={styles.plan}
-                  data-dim={plan.status !== "open" || (item?.conflict && decision === "skip") || undefined}
+                  data-dim={plan.status !== "open" || (item?.conflict && decision === "skip") || (unverified.has(plan.symbol) && !allowUnverified) || undefined}
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.35, delay: Math.min(i, 8) * 0.04, ease: EASE }}
@@ -537,6 +619,9 @@ export function PortfolioImport({
                       <span className={styles.status} data-tone={status.tone}>{status.label}</span>
                     </span>
                   </div>
+                  {splitNotes(applied.get(plan.symbol) ?? []).map((note) => (
+                    <p key={note} className={cn("numeral", styles.planNote)}>{note}</p>
+                  ))}
                   {plan.status === "closed" && <p className={styles.planNote}>{L.closedNote}</p>}
                   {plan.status === "incomplete" && (
                     <p className={styles.planNote}>{L.incompleteNote.replace("{qty}", qtyText(plan.missingQuantity))}</p>
@@ -544,7 +629,7 @@ export function PortfolioImport({
                   {item && item.duplicates > 0 && (
                     <p className={styles.planNote}>{L.duplicateNote.replace("{n}", String(item.duplicates))}</p>
                   )}
-                  {item?.conflict && (
+                  {item?.conflict && (allowUnverified || !unverified.has(plan.symbol)) && (
                     <div className={styles.conflict}>
                       <p>{L.conflictQuestion.replace("{symbol}", plan.symbol)}</p>
                       <div className={styles.segment} role="radiogroup" aria-label={L.conflictQuestion.replace("{symbol}", plan.symbol)}>
@@ -579,6 +664,7 @@ export function PortfolioImport({
         <p>{L.method}</p>
         {mode === "symbol" && <p>{L.methodSymbol}</p>}
         <p>{L.methodScope}</p>
+        <p>{L.splitPrivacy}</p>
         <p className={styles.privacyInline}>
           <LockSimple size={14} weight="duotone" aria-hidden />
           {L.privacy}
@@ -602,11 +688,11 @@ export function PortfolioImport({
           <button
             type="button"
             className={buttonClass({ size: "lg", className: styles.submit })}
-            disabled={saving || toAdd.length === 0 || pending.length > 0 || overLimit}
+            disabled={saving || splitCheck.state === "checking" || toAdd.length === 0 || pending.length > 0 || overLimit}
             onClick={() => void apply()}
           >
             {saving && <CircleNotch size={16} weight="bold" className={styles.spin} aria-hidden />}
-            {saving ? L.applying : toAdd.length > 0 ? L.apply.replace("{n}", String(toAdd.length)) : labels.composer.submitAdd}
+            {saving ? L.applying : splitCheck.state !== "checking" && toAdd.length > 0 ? L.apply.replace("{n}", String(toAdd.length)) : labels.composer.submitAdd}
           </button>
         </div>
       </div>
