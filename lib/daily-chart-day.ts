@@ -64,7 +64,10 @@ const IMPORTANCE_RANK: Record<string, number> = { high: 0, medium: 1, low: 2 };
 
 async function readEarnings(date: string) {
   try {
-    return await getEarningsWithOverrides(date, date);
+    /* YALNIZ SONUCU GELEN SATIR (25 Aralık 2026). Bütün takvim satırları
+       "Açıkladı" diye sayılıyordu: 21 Aralık'ta 87, çoğu kapalı uçlu fon ve
+       hiçbirinin gerçekleşeni yok. */
+    return (await getEarningsWithOverrides(date, date)).filter((row) => row.epsActual !== null || row.revenueActual !== null);
   } catch (error) {
     console.error(`[gunun-grafigi] ${date} bilanço takvimi okunamadı: ${error instanceof Error ? error.message : String(error)}`);
     return null;

@@ -4,6 +4,7 @@ import { cache } from "react";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { getAnalysis, getStatus } from "@/lib/data";
+import { reconcileEps, reconcileRevenue } from "@/lib/earnings-consensus";
 import { getAnalysisExtras } from "@/lib/earnings-extras";
 import { buildStoryCards, completedCloses, storyReaction, type StoryCard } from "@/lib/earnings-story";
 import { normalizeTiming } from "@/lib/expected-move";
@@ -53,6 +54,8 @@ const PROVIDER_AHEAD_DAYS = 120;
 type Story = {
   row: EarningsAnalysisRow;
   cards: StoryCard[];
+  /** Tutarlar dolar mı (analizden) yoksa şirketin parasında mı (takvimden). */
+  usd: boolean;
 };
 
 export const getStory = cache(async function getStory(
@@ -91,8 +94,20 @@ export const getStory = cache(async function getStory(
   const reaction = bars.ok
     ? storyReaction({ date: row.reportDate, timing }, [...events, ...providerEvents], completedCloses(bars.data, status))
     : null;
+  /* BEKLENTİ ANALİZDEN (25 Aralık 2026). Kart takvimin konsensüsünü
+     kullanıyordu ve yedi destenin yedisi kendi analiziyle çelişiyordu, üçünde
+     yön tersti. Analiz sapma yazdı ama beklenti çözülemiyorsa (zarar) kart
+     kayıtlı sapmayı basar; takvim yalnız analizin hiç sapma yazmadığı
+     çeyrekte konuşur. */
+  const provided = {
+    epsActual: calendar?.epsActual ?? null,
+    epsEstimate: calendar?.epsEstimate ?? null,
+    revenueActual: calendar?.revenueActual ?? null,
+    revenueEstimate: calendar?.revenueEstimate ?? null,
+  };
+  const eps = reconcileEps(row.epsSurprisePct === null ? provided : { epsActual: row.eps, epsEstimate: null }, row);
   const cards = buildStoryCards({
-    calendar,
+    calendar: { ...eps, ...reconcileRevenue(provided, row) },
     recorded: { eps: row.eps, epsSurprisePct: row.epsSurprisePct },
     guidance: row.guidance ?? null,
     reaction,
@@ -101,5 +116,6 @@ export const getStory = cache(async function getStory(
     score: row.score,
     verdict: row.verdict,
   });
-  return { row, cards };
+  /* Analizin tutarları dolar; takvimden gelen çeyrekte şirketin parası. */
+  return { row, cards, usd: row.revenue !== null || eps.source === "analysis" };
 });

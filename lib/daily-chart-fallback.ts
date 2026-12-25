@@ -86,16 +86,18 @@ const COPY = {
       pct.value === 0
         ? `${name} günü yatay kapattı.`
         : `${name} günü %${digits(pct, "tr")} ${pct.value > 0 ? "yükselişle" : "düşüşle"} kapattı.`,
-    others: (list: string) => `Öteki endeksler: ${list}.`,
+    others: (list: string) => `Öteki endeks fonları: ${list}.`,
     tally: (total: number, up: number, down: number, flat: number) =>
-      `${total} sektör fonundan ${up} tanesi yükselişte, ${down} tanesi düşüşte${flat > 0 ? `, ${flat} tanesi yatay` : ""} kapandı.`,
+      up === total || down === total
+        ? `${total} sektör fonunun tamamı ${up === total ? "yükselişle" : "düşüşle"} kapandı.`
+        : `${total} sektör fonundan ${[up > 0 && `${up} tanesi yükselişte`, down > 0 && `${down} tanesi düşüşte`, flat > 0 && `${flat} tanesi yatay`].filter(Boolean).join(", ")} kapandı.`,
     extremes: (top: string, topPct: string, bottom: string, bottomPct: string) =>
       `En güçlü sektör ${top} (${topPct}), en zayıfı ${bottom} (${bottomPct}) oldu.`,
     breadth: (adv: number, dec: number) =>
       `S&P 500, Nasdaq 100 ve Dow Jones üyeleri arasında ${adv} hisse yükselirken ${dec} hisse geriledi.`,
     movers: (g: string, l: string) => `Bu hisselerden en çok yükselen ${g}, en çok düşen ${l} oldu.`,
     note:
-      "Bu grafik, editör yorumu yayımlanana dek kapanış verisinden otomatik derlendi; sayıların nedenini değil, dağılımını özetliyor. Yorum gelince bu sayfa güncellenir.",
+      "Bu grafik, editör yorumu yayımlanana dek kapanış verisinden otomatik derlendi; sayıların nedenini değil, dağılımını özetliyor.",
   },
   en: {
     label: "Sector Funds, Daily Change %",
@@ -106,7 +108,7 @@ const COPY = {
       pct.value === 0
         ? `The ${name} ended the day flat.`
         : `The ${name} ${pct.value > 0 ? "rose" : "fell"} ${digits(pct, "en")}% on the day.`,
-    others: (list: string) => `Elsewhere: ${list}.`,
+    others: (list: string) => `Other index funds: ${list}.`,
     tally: (total: number, up: number, down: number, flat: number) =>
       `Of the ${total} sector funds, ${up} closed higher and ${down} closed lower${flat > 0 ? `, with ${flat} unchanged` : ""}.`,
     extremes: (top: string, topPct: string, bottom: string, bottomPct: string) =>
@@ -156,7 +158,9 @@ export function fallbackDraft(context: FallbackContext, locale: "tr" | "en"): Fa
   const loser = mover(context.movers?.losers[0], locale);
 
   const sentences = [
-    T.lead(name(lead), lead.d1.pct),
+    /* Değişim FONUN (temettü günü endeksten ayrılır): 18 Aralık'ta endeks
+       +%1,46 iken metin SPY'nin %1,15'ini "S&P 500" diye yazıyordu. */
+    T.lead(`${name(lead)} ${locale === "tr" ? "fonu" : "fund"} (${lead.symbol})`, lead.d1.pct),
     others.length > 0 ? T.others(others.join(", ")) : null,
     T.tally(total, up, down, flat),
     top !== bottom ? T.extremes(name(top), signed(top.d1.pct, locale), name(bottom), signed(bottom.d1.pct, locale)) : null,

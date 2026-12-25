@@ -317,10 +317,17 @@ export function archivePosters({
   sessions: readonly { date: string; prevDate: string }[];
   bars: Readonly<Record<string, Bar[]>>;
   indexSymbols: readonly string[];
-  memberSymbols: readonly string[];
+  /** Sabit liste ya da günün üyeleri (endeks değişince geçmiş gün bozulmasın). */
+  memberSymbols: readonly string[] | ((date: string) => readonly string[]);
 }): DayPoster[] {
   return sessions.flatMap(({ date, prevDate }) => {
-    const poster = buildPoster({ date, prevDate, bars, indexSymbols, memberSymbols });
+    const poster = buildPoster({
+      date,
+      prevDate,
+      bars,
+      indexSymbols,
+      memberSymbols: typeof memberSymbols === "function" ? memberSymbols(date) : memberSymbols,
+    });
     return poster ? [poster] : [];
   });
 }

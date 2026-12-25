@@ -89,8 +89,12 @@ Sıra öncelikli değil, hepsinin bilinçli olarak beklediği yerler.
          donmuş oranları ve bankaların şişmiş gelir büyümesi boşaltılıyor).
          `symbol_metrics`te şüpheli satırlar günlük görevde öne alındı
          (`looksUnreliable`); birkaç iş gününde temizlenir.
-      8. **Bilanço hikâyeleri ve bülten** (İçerik 1–4), endeks üyeleri
-         (Keşif 4), alarm (Keşif 3, 7), arama (Keşif 5, 6, 8).
+      8. ~~Bilanço hikâyeleri, bülten, endeks üyeleri, alarm, arama~~
+         yapıldı (25 Aralık): kart beklentisi analizden, üyeler 21 Aralık
+         bileşiminde ve günün üyesiyle, bölünmede alarm hedefi düzeliyor,
+         arama yazım hatasını kaldırıyor. Kalan: şirket ayrılması (Keşif 2),
+         eski yazıda canlı grafik (İçerik 6), tepkinin iki ölçüsü (İçerik 7),
+         İçerik 9, 13, 14 ve Keşif 13, 14'ün işaretli kalanları.
       9. İleri F/K gelecek dört çeyreğin beklentisinden (Veri 8). SNDK'nin
          çevrilmemiş çeyreği artık boş (`lib/eps-splits.ts`); doğru değeri
          SEC dosyasından okumak kaldı.
@@ -433,7 +437,7 @@ gelsin.
 |---|---|---|
 | Tatil takvimi | yılda bir | `db/seed/holidays.ts` elle güncellenir, NYSE resmî takviminden |
 | FOMC, TÜFE, PCE, istihdam takvimi | yılda bir (kasım–aralık) | `db/seed/economic-events.ts` — tarihler elle; günlük senkron canlıya kendisi yazar. Fed listeyi yıl içinde de değiştirebiliyor (12 Kasım 2026) |
-| Endeks bileşimi | çeyrekte bir | `scripts/sync-indices.ts` |
+| Endeks bileşimi (son: 21 Aralık 2026) | çeyrekte bir; `tests/index-members.test.ts` 120 günü geçince düşer | `db/seed/indices.ts`, sonra `scripts/sync-indices.ts` (çıkanlar `FORMER_MEMBERS`, değişiklik `NDX_CHANGES`) |
 | Şirket profilleri | kendiliğinden | cron turu + sayfa isteği |
 | Temalar ve karşılaştırma çiftleri | üyelik değişince | `content/themes.ts` ve `content/compare-pairs.ts` elle; endeks bileşiminden türemiyorlar |
 | Vergi eşikleri | her yıl başında | `lib/tax.ts` → `TAX_YEARS`: gelir vergisi tarifesi ve temettü beyan sınırı (2026: 22.000 TL), yeni yılın satırı GİB rehberi ve tarife tebliğinden, kaynağıyla |

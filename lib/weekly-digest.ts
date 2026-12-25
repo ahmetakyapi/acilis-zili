@@ -1,5 +1,5 @@
 import { and, desc, eq, gte, inArray, isNotNull, lt, sql } from "drizzle-orm";
-import { indexMemberOf } from "@/db/seed/indices";
+import { isIndexMember } from "@/db/seed/indices";
 import { INDEX_STRIP } from "@/db/seed/symbols";
 import { analysisHref } from "@/lib/analysis";
 import { briefHref } from "@/lib/brief";
@@ -198,7 +198,7 @@ export function indexMoveFromBars(
 function important(symbols: readonly string[] | null, reportedSet: Set<string>): number {
   if (!symbols?.length) return 0;
   if (symbols.some((s) => reportedSet.has(s))) return 3;
-  if (symbols.some((s) => isSpotlight(s) || indexMemberOf(s) !== null)) return 2;
+  if (symbols.some((s) => isSpotlight(s) || isIndexMember(s))) return 2;
   return 0;
 }
 

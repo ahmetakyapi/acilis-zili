@@ -290,7 +290,7 @@ export const CHANGELOG_TR = [
       // dc681c39, 55526c2a
       { kind: "yeni", area: "bilanco", short: "Bilanço günü ve isabet oylaması", title: "Şirketin Bilanço Sayfası", body: "Her şirketin sıradaki bilanço günü ve saati kendi sayfasında; üyeler “Beklentiyi Geçer mi?” oylamasına katılıp yıl boyu isabetini görebiliyor.", href: "/bilancolar/NVDA" },
       // dc681c39
-      { kind: "yeni", area: "bilanco", short: "Bilanço analizi beş kartlık hikâye", title: "Bilanço Hikâye Kartları", body: "Skorlu bir bilanço analizi beş kartlık bir hikâye olarak da okunuyor; her kartın telefona ve bağlantı önizlemesine uygun görseli var.", href: "/bilancolar/acn/4c-fy2026/hikaye" },
+      { kind: "yeni", area: "bilanco", short: "Bilanço analizi beş kartlık hikâye", title: "Bilanço Hikâye Kartları", body: "Skorlu bir bilanço analizi beş kartlık bir hikâye olarak da okunuyor; her kartın telefona ve bağlantı önizlemesine uygun görseli var.", href: "/bilancolar/analizler" },
       // 76a9c338, 140825b9
       { kind: "yeni", area: "piyasa", short: "Her seans bir şehir silueti", title: "Günün Posteri", body: "Tamamlanan her seans bir şehir silueti olarak çiziliyor: Nasdaq 100'ün her şirketi bir bina, genişliği piyasa değeri, boyu günlük değişim; binalar sektör mahallelerinde güçlüden zayıfa. Ana sayfadaki şerit son seansın siluetini açıyor, Ayarlar'dan zile ses de açabiliyorsun.", href: "/seans-silueti" },
       // 01f10d1f, 09dcab86

@@ -78,7 +78,7 @@ export async function GET(
         symbol={symbol}
         periodLabel={story.row.periodLabel}
         logo={logos.get(symbol)}
-        currency={currencyOption(names[symbol]?.currency)}
+        currency={story.usd ? "USD" : currencyOption(names[symbol]?.currency)}
         size={size}
         locale={locale}
         t={t}

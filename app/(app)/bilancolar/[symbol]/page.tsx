@@ -39,7 +39,7 @@ import {
   nextReportOf,
   isKnownSymbol,
 } from "@/lib/data";
-import { analysisForQuarter, reconcileEps } from "@/lib/earnings-consensus";
+import { analysisForQuarter, reconcileEps, reconcileRevenue } from "@/lib/earnings-consensus";
 import { estimateIsPast } from "@/lib/earnings-report";
 import { companyCopy, companyWhen, dayMonth, earningsHref, lockLabel } from "@/lib/earnings-company";
 import { storyGuaranteed } from "@/lib/earnings-story";
@@ -365,16 +365,20 @@ export default async function CompanyEarningsPage(props: PageProps<"/bilancolar/
         : "none";
   /* Kahramanın EPS çifti defterle AYNI uzlaştırmadan (yukarıda): rapor
      gününün analizi varsa kayıttan. */
-  const lastPair = data.previous
-    ? reconcileEps(data.previous, analysisForQuarter(data.analyses, { reportDate: data.previous.reportDate }))
-    : null;
+  const lastAnalysis = data.previous ? analysisForQuarter(data.analyses, { reportDate: data.previous.reportDate }) : null;
+  const lastPair = data.previous ? reconcileEps(data.previous, lastAnalysis) : null;
+  /* Analizin tutarları DOLAR (rutin sözleşmesi); takviminki şirketin para
+     birimi. Yabancı şirkette etiket kaynağı izler. */
+  const epsCurrency = lastPair?.source === "analysis" ? "USD" : currency;
+  const revenueCurrency = lastAnalysis && lastAnalysis.revenue !== null ? "USD" : currency;
+  const lastRevenue = data.previous ? reconcileRevenue(data.previous, lastAnalysis) : null;
   const lastOutcome = lastPair ? voteOutcome(lastPair.epsActual, lastPair.epsEstimate) : null;
   const lastTiming = data.previous ? timingOf(data.previous.hour?.trim() || null, t) : null;
   /* Kahramanın büyük sayısı (gerekçe `LastReport.tsx`): defterin satırlarıyla
      aynı hesap ve aynı biçim (`epsSurprise` / `formatEpsSurprise`). */
   const lastSurpriseRaw = lastPair ? epsSurprise(lastPair.epsEstimate, lastPair.epsActual) : null;
   const lastSurprise = lastSurpriseRaw
-    ? { text: formatEpsSurprise(lastSurpriseRaw, locale, currency), tone: lastSurpriseRaw.direction }
+    ? { text: formatEpsSurprise(lastSurpriseRaw, locale, epsCurrency), tone: lastSurpriseRaw.direction }
     : null;
   /* SEKTÖR ÇEVRİLİ (14 Kasım): künye şeridi ham GICS adını basıyordu
      ("Information Technology"); hisse sayfası aynı şirkete "Bilgi
@@ -522,10 +526,10 @@ export default async function CompanyEarningsPage(props: PageProps<"/bilancolar/
               eps={
                 lastPair && lastPair.epsActual !== null
                   ? {
-                      actual: { text: formatPrice(lastPair.epsActual, locale, { currency }), value: lastPair.epsActual },
+                      actual: { text: formatPrice(lastPair.epsActual, locale, { currency: epsCurrency }), value: lastPair.epsActual },
                       estimate:
                         lastPair.epsEstimate !== null
-                          ? { text: formatPrice(lastPair.epsEstimate, locale, { currency }), value: lastPair.epsEstimate }
+                          ? { text: formatPrice(lastPair.epsEstimate, locale, { currency: epsCurrency }), value: lastPair.epsEstimate }
                           : null,
                     }
                   : null
@@ -538,17 +542,17 @@ export default async function CompanyEarningsPage(props: PageProps<"/bilancolar/
                   : null
               }
               revenue={
-                data.previous.revenueActual !== null
+                lastRevenue && lastRevenue.revenueActual !== null
                   ? {
                       actual: {
-                        text: formatMoneyCompact(data.previous.revenueActual, locale, currency),
-                        value: data.previous.revenueActual,
+                        text: formatMoneyCompact(lastRevenue.revenueActual, locale, revenueCurrency),
+                        value: lastRevenue.revenueActual,
                       },
                       estimate:
-                        data.previous.revenueEstimate !== null
+                        lastRevenue.revenueEstimate !== null
                           ? {
-                              text: formatMoneyCompact(data.previous.revenueEstimate, locale, currency),
-                              value: data.previous.revenueEstimate,
+                              text: formatMoneyCompact(lastRevenue.revenueEstimate, locale, revenueCurrency),
+                              value: lastRevenue.revenueEstimate,
                             }
                           : null,
                     }

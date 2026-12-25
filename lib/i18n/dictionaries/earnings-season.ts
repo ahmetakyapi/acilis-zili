@@ -134,7 +134,7 @@ export const earningsSeasonTr = {
     expectActual: "Gerçekleşen",
     expectSurprise: "Beklentiden {pct}",
     expectRecorded: "Analizde yazılı sapma; beklentinin kendisi takvimde yok.",
-    guidanceTitle: "Rehberlik",
+    guidanceTitle: "Şirket Öngörüsü",
     guidanceRange: "Şirketin Öngörüsü",
     guidanceConsensus: "Piyasa Beklentisi",
     reactionTitle: "Fiyat Tepkisi",
