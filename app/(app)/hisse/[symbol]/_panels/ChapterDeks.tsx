@@ -3,7 +3,8 @@ import type { Dictionary, Locale } from "@/lib/i18n";
 import { getStatus } from "@/lib/data";
 import { getDisplayQuote } from "@/lib/providers";
 import { peerSpread } from "@/lib/peer-spread";
-import { daysBetweenEt, isSessionTrade } from "@/lib/market-hours";
+import { isSessionTrade } from "@/lib/market-hours";
+import { readerDayOffset } from "@/lib/session-clock";
 import { bandFiyatiKapsiyorMu, formatPercentPlain, peRatioOf } from "@/lib/utils";
 import { sectorPeerValues } from "./peer-spreads";
 
@@ -76,15 +77,16 @@ export async function ValuationDek({ symbol, locale, t }: { symbol: string; loca
  * aynı tarihi ve saati büyük puntoyla, Şirket Özeti de üçüncü kez
  * yazıyordu. Satır artık tarihin kendisini değil UZAKLIĞINI söylüyor (kart
  * söylemiyor): bölümün tek satırlık verisi (10 Kasım kararı) korunuyor,
- * tarih bir kez kartta. Gün farkı ET takvim günüyle (`daysBetweenEt`).
+ * tarih bir kez kartta. Gün farkı okurun gününden
+ * (`readerDayOffset`): 00:25 TR'de burada "Bugün", bilanço sayfasında "Dün" yazıyordu.
  */
 export function earningsDek(
   next: { date: string; hour: string | null } | null,
-  etDate: string,
+  locale: Locale,
   t: Dictionary,
 ): string | undefined {
   if (!next) return undefined;
-  const days = daysBetweenEt(etDate, next.date);
+  const days = readerDayOffset(next.date, null, locale);
   const v = t.stockVisuals;
   if (days < 0) return undefined;
   if (days === 0) return v.dekEarningsToday;

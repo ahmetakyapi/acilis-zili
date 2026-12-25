@@ -365,6 +365,10 @@ const CLOSED_FLOOR_MS = 60 * 60 * 1000;
  * sorulur; hafta sonunda ve ön seansın ilk çeyreğinde eski paket beklenen
  * hâl, orada boşa istek gitmez.
  */
+/** On beş dakikalık sağlayıcı gecikmesi artı yarım saat. */
+const FROZEN_FEED_MS = 45 * 60_000;
+const FROZEN_PACK_MIN = 5;
+
 /* Dışa açık YALNIZCA test için: kural bir cümleye sığmıyor ve takvimin
    köşelerinde (gece yarısı, hafta sonu, ön seansın ilk çeyreği) davranışı
    ancak doğrudan çağrılarak tutulabiliyor. Çağıran tek yer `fetchQuotes`. */
@@ -381,7 +385,13 @@ export function packCurrent(
      kaydı stale-while-revalidate ile bir kez daha vermişti — seyrek açılan
      her sembolde olabilecek bir şey. Kural `closedResponseCurrent`te. */
   if (!expectsSessionData(status, now)) return closedResponseCurrent(pack.fetchedAt, status, now);
-  if (!isSessionTrade(newestTrade(pack.data), status)) return false;
+  const newest = newestTrade(pack.data);
+  if (!isSessionTrade(newest, status)) return false;
+  /* DONMUŞ AKIŞ (25 Aralık 2026): yanıt taze ama içindeki en yeni işlem
+     saatler önceyse akış durmuştur. Yalnız ana seansta ve kalabalık pakette
+     sorulur: tek başına sorulan az işlem gören hisse bir saat susabilir. */
+  if (status.isRegularOpen && Object.keys(pack.data).length >= FROZEN_PACK_MIN && newest &&
+      now.getTime() - newest.getTime() > FROZEN_FEED_MS) return false;
   const age = now.getTime() - pack.fetchedAt.getTime();
   return age <= (ttl + RESPONSE_AGE_SLACK_SECONDS) * 1000;
 }

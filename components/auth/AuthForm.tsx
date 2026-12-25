@@ -222,7 +222,7 @@ export function AuthForm({
           {forgot && (
             <Link
               href={forgot.href}
-              className="-mt-2 inline-flex min-h-11 items-center self-end text-small font-semibold text-primary hover:text-primary-hover"
+              className="-my-2.5 inline-flex min-h-11 items-center self-end text-small font-semibold text-primary hover:text-primary-hover"
             >
               {forgot.label}
             </Link>

@@ -90,7 +90,11 @@ export function reasonLine(reason: AlertReason, locale: Locale): string {
   return reason.kind === "headline" && reason.source ? `${text} (${reason.source})` : text;
 }
 
-/** Bildirim gövdesinin altına gerekçe satırı; gerekçe yoksa gövde aynen. */
+/** Bildirim gövdesinin altına gerekçe satırı; gerekçe yoksa gövde aynen.
+ * Manşet "Son Haber" künyesiyle gelir: künyesizken alarmın nedeni gibi
+ * okunuyordu, oysa yalnız o sembolün en yeni haberi. */
 export function withReason(body: string, reason: AlertReason | null | undefined, locale: Locale): string {
-  return reason ? `${body}\n${reasonLine(reason, locale)}` : body;
+  if (!reason) return body;
+  const label = reason.kind === "headline" ? (locale === "tr" ? "Son Haber: " : "Latest News: ") : "";
+  return `${body}\n${label}${reasonLine(reason, locale)}`;
 }

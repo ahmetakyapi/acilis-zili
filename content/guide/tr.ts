@@ -538,7 +538,7 @@ Bunun sonucu önemlidir: piyasa, çeşitlendirilerek ortadan kaldırılabilecek 
 | **Neye Bahis** | Piyasanın geneline | O şirketin piyasadan iyi yapmasına |
 | **Maliyet** | Yıllık gider oranı, genellikle düşük | Gider oranı yok, ama araştırma zamanı var |
 | **Kötü Senaryo** | Piyasayla birlikte düşüş | Şirkete özgü çöküş, sıfıra kadar |
-| **Takip Yükü** | Düşük | Her çeyrek bilanço, haber, rehberlik |
+| **Takip Yükü** | Düşük | Her çeyrek bilanço, haber, şirket öngörüsü |
 | **Yanılma Biçimi** | Zamanlamada | Hem zamanlamada hem seçimde |
 
 ## Tek Hisse Ne Zaman Anlamlı Olur
@@ -546,7 +546,7 @@ Bunun sonucu önemlidir: piyasa, çeşitlendirilerek ortadan kaldırılabilecek 
 Tek hisse almak meşru bir tercihtir; yalnızca bir iddia taşıdığını bilmek gerekir. Bu iddia genellikle üç koşulda savunulabilir:
 
 1. **Şirket hakkında bir görüşün var** ve bu görüş piyasanın fiyata koyduğundan farklı. "İyi şirket" bir görüş değildir; iyi şirketler zaten pahalı fiyatlanır. Ayrıntı: [F/K ve Değerleme Oranları](/rehber/degerleme)
-2. **Takip edecek zamanın var.** Bilançoları okumak, rehberlik değişikliklerini izlemek, tezin çürüdüğünü fark etmek süreklilik ister.
+2. **Takip edecek zamanın var.** Bilançoları okumak, öngörü değişikliklerini izlemek, tezin çürüdüğünü fark etmek süreklilik ister.
 3. **Pozisyon büyüklüğü sınırlı.** Tek bir şirketin çökmesi portföyünü taşınamaz bir yere götürmüyorsa. Ayrıntı: [Risk Yönetimi](/rehber/risk-yonetimi)
 
 Bazı yatırımcılar bu yüzden iki katmanlı düşünür: portföyün büyük kısmı geniş bir endekste, küçük bir kısmı görüş taşıdığı şirketlerde. Bu bir öneri değil, iki aracın farklı işler yaptığını kabul eden bir çerçevedir.
@@ -2308,7 +2308,7 @@ Bu sitede opsiyon zinciri yok. Piyasa geneli için aynı ölçünün hazır hâl
 **3. Guidance.** Şirketin gelecek dönem için kendi beklentisi. **Çoğu gün en önemlisi budur.** Geçmiş çeyrek harika olup guidance zayıf geldiğinde hisse sert düşer; tersi de olur.
 
 ::: dikkat "Beklentiyi Tutturdu" Ne Demek
-Analistler her çeyrek için bir konsensüs beklentisi yayımlar. Piyasayı hareket ettiren şey mutlak rakam değil, **beklentiden sapmadır** (surprise). Kârı %40 artan bir şirket, piyasa %55 beklediği için düşebilir. Fiyat, gerçekleşene değil, gerçekleşen ile beklenenin farkına tepki verir.
+Analistler her çeyrek için bir beklenti yayımlar; bunların ortalaması piyasa beklentisidir. Piyasayı hareket ettiren şey sonucun kendisi değil, **beklentiden sapmadır** (surprise). Kârı %40 artan bir şirket, piyasa %55 beklediği için düşebilir. Fiyat, gerçekleşene değil, gerçekleşen ile beklenenin farkına tepki verir.
 :::
 
 ## Dört Olasılık
@@ -2357,12 +2357,12 @@ Tam raporda üç tablo bulunur ve üçü farklı soruya cevap verir:
   /* ---------------------------------------------------------------------- */
   "bilanco-gunu-nasil-okunur": {
     title: "Bilanço Günü Nasıl Okunur?",
-    dek: "Rekor kâr açıklayan hissenin neden düştüğü: beklenti, sapma ve rehberlik üçlüsü.",
+    dek: "Rekor kâr açıklayan hissenin neden düştüğü: beklenti, sapma ve şirket öngörüsü üçlüsü.",
     bodyMd: `Bir şirket tarihinin en yüksek kârını açıklar ve hisse %9 düşer. Bu, bilanço günlerinin en sık sorulan sorusudur ve cevabı tek cümlededir: **fiyat sayıya değil, sayının beklentiden sapmasına tepki verir.**
 
 [Bilanço yazısı](/rehber/bilanco) tabloların kendisini okumayı anlatıyor. Bu yazı açıklama gününü okumayı anlatıyor — ikisi farklı iş.
 
-::: tanim Konsensüs (Beklenti)
+::: tanim Piyasa Beklentisi (Konsensüs)
 Şirketi takip eden analistlerin tahminlerinin ortalaması. Hisse fiyatı, açıklamadan önce zaten bu beklentiyi içinde taşır. Yani ödediğin fiyat "şirket kâr edecek" bilgisini değil, **"şirket şu kadar kâr edecek" bilgisini** satın alır.
 :::
 
@@ -2374,20 +2374,20 @@ Bir bilanço açıklaması aslında üç ayrı bilgi taşır ve üçü farklı z
 |---|---|---|
 | **Gelir** | Ne kadar sattı | Geçmiş çeyrek |
 | **Hisse başı kâr (EPS)** | Satıştan geriye ne kaldı | Geçmiş çeyrek |
-| **Rehberlik (guidance)** | Şirket önümüzdeki dönem için ne bekliyor | **Gelecek** |
+| **Şirket öngörüsü (guidance)** | Şirket önümüzdeki dönem için ne bekliyor | **Gelecek** |
 
-Fiyat tepkisinin büyük kısmını üçüncü satır belirler. Geçmiş çeyrek, açıklandığı anda artık bilinen bir şeydir; hisse ise geleceğin fiyatıdır. Rehberliği düşüren bir şirket, rekor bir çeyrek açıklamış olsa bile hissesini düşürür.
+Fiyat tepkisinin büyük kısmını üçüncü satır belirler. Geçmiş çeyrek, açıklandığı anda artık bilinen bir şeydir; hisse ise geleceğin fiyatıdır. Öngörüsünü düşüren bir şirket, rekor bir çeyrek açıklamış olsa bile hissesini düşürür.
 
 ::: ornek Rekor Kâr, Düşen Hisse
 Beklenti: hisse başı 2,40 dolar kâr, 8,1 milyar dolar gelir.
 Açıklanan: hisse başı **2,55 dolar**, gelir **8,4 milyar dolar** — ikisi de beklentinin üstünde, ikisi de şirket tarihinin rekoru.
-Rehberlik: gelecek çeyrek için 8,0-8,2 milyar dolar gelir. Piyasanın beklediği 8,7 milyardı.
+Şirket öngörüsü: gelecek çeyrek için 8,0-8,2 milyar dolar gelir. Piyasanın beklediği 8,7 milyardı.
 Sonuç: hisse düşer. Açıklanan çeyrek iyiydi ama fiyatın içinde zaten iyisi vardı; değişen şey **gelecek çeyreğin daha kötü olacağı bilgisiydi.**
 :::
 
 ## Sapmanın Büyüklüğü Değil, Yönü Bile Yetmez
 
-"Beklentiyi aştı" cümlesi tek başına bir şey söylemez, çünkü sapmanın kendisi de beklenir. Şirketlerin çoğu düzenli olarak beklentiyi küçük farklarla aşar — bu bir başarı göstergesi değil, beklenti yönetiminin sonucudur: rehberlik ihtiyatlı verilir, aşmak kolaylaşır.
+"Beklentiyi aştı" cümlesi tek başına bir şey söylemez, çünkü sapmanın kendisi de beklenir. Şirketlerin çoğu düzenli olarak beklentiyi küçük farklarla aşar — bu bir başarı göstergesi değil, beklenti yönetiminin sonucudur: öngörü ihtiyatlı verilir, aşmak kolaylaşır.
 
 Bu yüzden asıl bakılacak yer sapmanın **büyüklüğü** ve **kaynağıdır**:
 
@@ -2421,7 +2421,7 @@ Bilanço günü üç soruyla okunur: **Beklenti neydi? Sapma nereden geldi? Şir
 Bu sitenin bilanço tarafı tam olarak bu üçlü üzerine kurulu:
 
 - [Bilanço takvimi](/bilancolar) hangi şirketin ne zaman açıklayacağını gösterir; saat kesin verilmiyorsa "~" ile ve pencere adıyla yazılır ("~23:00 · kapanış sonrası").
-- [Bilanço analizlerinde](/bilancolar/analizler) her kayıt beklenti-gerçekleşme farkını ve rehberliği ayrı ayrı taşır; gelir sütun grafiğindeki kesikli çerçeveli son sütun **öngörüdür**, gerçekleşmiş sayı değildir.
+- [Bilanço analizlerinde](/bilancolar/analizler) her kayıt beklenti-gerçekleşme farkını ve şirket öngörüsünü ayrı ayrı taşır; gelir sütun grafiğindeki kesikli çerçeveli son sütun **öngörüdür**, gerçekleşmiş sayı değildir.
 - Analiz detayında "bilanço gününden bugüne" künyesi, açıklamadan sonra fiyatın ne yaptığını gösterir — sayının kendisi kadar öğreticidir.`,
   },
 
@@ -2843,7 +2843,7 @@ Kapanıştan sonra açıklama yapan şirketlerin çoğu görüşmeyi aynı akşa
 ::: akis Bir Görüşmenin Sırası
 Uyarı | İleriye dönük beyanlar hakkında yasal metin
 Hazır Konuşma | CEO işi, CFO sayıları anlatır
-Rehberlik | Gelecek çeyrek ve yıl beklentisi
+Şirket Öngörüsü | Gelecek çeyrek ve yıl beklentisi
 Soru-Cevap | Analistlerin soruları
 :::
 
@@ -2851,7 +2851,7 @@ Soru-Cevap | Analistlerin soruları
 
 ## Nelere Kulak Verilir
 
-**Rehberliğin değişimi.** Gelecek dönem beklentisi, geçen çeyrekte verilen beklentiyle karşılaştırılarak okunur. Aralığın alt ucu mu yükseltildi, üst ucu mu indirildi? Piyasa çoğu zaman gerçekleşen çeyreğe değil bu değişime tepki verir. Ayrıntı: [Bilanço Günü Nasıl Okunur?](/rehber/bilanco-gunu-nasil-okunur)
+**Şirket öngörüsünün değişimi.** Gelecek dönem beklentisi, geçen çeyrekte verilen beklentiyle karşılaştırılarak okunur. Aralığın alt ucu mu yükseltildi, üst ucu mu indirildi? Piyasa çoğu zaman gerçekleşen çeyreğe değil bu değişime tepki verir. Ayrıntı: [Bilanço Günü Nasıl Okunur?](/rehber/bilanco-gunu-nasil-okunur)
 
 **Tekrar eden soru.** Birden fazla analist aynı konuyu farklı kelimelerle soruyorsa, piyasanın o noktada tatmin olmadığı anlaşılır.
 
@@ -2861,13 +2861,13 @@ Soru-Cevap | Analistlerin soruları
 
 | Duyduğun | Ne Anlama Gelebilir |
 |---|---|
-| **"Görünürlüğümüz sınırlı"** | Yönetim de bilmiyor; rehberlik geniş ya da temkinli |
+| **"Görünürlüğümüz sınırlı"** | Yönetim de bilmiyor; öngörü geniş ya da temkinli |
 | **"Tek seferlik etkiler"** | Hangi etki olduğu ve gerçekten tekrarlamayıp tekrarlamayacağı sorulmalı |
 | **"Bu konuda ayrıntı vermiyoruz"** | Önceden veriliyorsa, verilmemesi bir işaret |
 | **"Yatırım dönemindeyiz"** | Marj baskısı sürecek; ne zaman biteceğini dinle |
 
 ::: ornek Temkinli Bir Kelimenin Fiyatı
-Varsayımsal bir şirket beklentilerin üzerinde bir çeyrek açıklıyor; hisse kapanış sonrası %4 yükseliyor. Görüşmede CFO, gelecek çeyrek için müşterilerin sipariş verirken "daha temkinli" davrandığını söylüyor ve rehberliği değiştirmiyor.
+Varsayımsal bir şirket beklentilerin üzerinde bir çeyrek açıklıyor; hisse kapanış sonrası %4 yükseliyor. Görüşmede CFO, gelecek çeyrek için müşterilerin sipariş verirken "daha temkinli" davrandığını söylüyor ve şirket öngörüsünü değiştirmiyor.
 Soru-cevap boyunca üç analist aynı temkine geri dönüyor. Görüşme bittiğinde hisse artıdan **eksiye** geçmiş oluyor. Rakamlar değişmedi; değişen, rakamların geleceği hakkında ne söylediğiydi.
 :::
 
@@ -2876,7 +2876,7 @@ Görüşme genellikle kapanış sonrası seansta, işlem hacminin düşük ve sp
 :::
 
 ::: ozet Özet
-Bülten ne olduğunu söyler, görüşme yönetimin buna nasıl baktığını. Rehberliğin değişimine, analistlerin ısrar ettiği konulara ve yönetimin rakam vermekten kaçındığı yerlere odaklanmak, bir saatlik kaydı birkaç dakikalık bir bilgiye indirir.
+Bülten ne olduğunu söyler, görüşme yönetimin buna nasıl baktığını. Şirket öngörüsünün değişimine, analistlerin ısrar ettiği konulara ve yönetimin sayı vermekten kaçındığı yerlere odaklanmak, bir saatlik kaydı birkaç dakikalık bir bilgiye indirir.
 :::
 
 ## Bu Sitede Nerede Görürsün
