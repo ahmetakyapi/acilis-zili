@@ -518,6 +518,12 @@ export function formatPercent(
   return withPercent(formatted, locale, sign);
 }
 
+/** Düzey yüzdesi (marj): artıya işaret yok, EKSİ yazılır. `formatPercentPlain`
+ * mutlak değer alır; karşılaştırmada zarardaki şirketin marjı artı duruyordu. */
+export function formatLevelPercent(value: number, locale: string, digits = 1): string {
+  return `${value < 0 ? "−" : ""}${formatPercentPlain(value, locale, digits)}`;
+}
+
 /**
  * İşARETSİZ yüzde — 372 → "%372" / "372%".
  *

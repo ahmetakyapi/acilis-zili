@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { dialSlices } from "../lib/screening-gauge";
 import { cagr, evaluate, sharesChangeYoY, type ScreenInput } from "../lib/screening";
 
 /** Kuralların hepsini rahatça karşılayan bir büyüme hissesi. */
@@ -112,8 +113,8 @@ test("banks skip the health rules instead of failing them", () => {
 });
 
 test("no fund holders is no signal, strong insider selling is a warning", () => {
-  assert.equal(status({ ...strong, funds: { holders: 0, added: 0, trimmed: 0 } }, "funds"), "na");
-  assert.equal(status({ ...strong, insiderMspr: -20 }, "insiders"), "na");
+  assert.equal(status({ ...strong, funds: { holders: 0, added: 0, trimmed: 0 } }, "funds"), "neutral");
+  assert.equal(status({ ...strong, insiderMspr: -20 }, "insiders"), "neutral");
   assert.equal(status({ ...strong, insiderMspr: -80 }, "insiders"), "warn");
 });
 
@@ -161,4 +162,33 @@ test("growth above the base-effect ceiling is a caution, not a full pass", () =>
   assert.ok(result.cons.includes("epsGrowthQ"));
   // Kâr büyümesi dikkatte olsa da satış desteği ölçüsü çalışmaya devam ediyor.
   assert.equal(result.checks.find((c) => c.id === "growthSource")?.status, "pass");
+});
+
+test("eksik ölçüt puanı yükseltmez: kategori ağırlığı ölçülen pay kadar", () => {
+  const weakStrength = { ...strong, return6m: -30, price: 50, high52: 125, low52: 45 };
+  const full = evaluate({ ...weakStrength, epsGrowthQ: 5, salesGrowthQ: 5, epsGrowth3Y: 40 });
+  const sparse = evaluate({ ...weakStrength, epsGrowthQ: null, salesGrowthQ: null, epsGrowth3Y: 40 });
+  // Eskiden tek ölçütle büyüme 100 puan ve tam 30 ağırlık alıyordu.
+  const growth = sparse.categories.find((c) => c.category === "growth")!;
+  assert.equal(growth.score, 100);
+  const naive = sparse.categories.reduce((s, c) => s + c.score! * c.weight, 0) / 100;
+  assert.ok(sparse.score! < naive, `${sparse.score} < ${naive}`);
+  assert.ok(full.score !== null);
+});
+
+test("en üst bant en az iki büyüme ölçütü ister", () => {
+  assert.equal(evaluate({ ...strong, epsGrowthQ: null, salesGrowthQ: null }).band, "worth");
+});
+
+test("ölçülmüş ama arada kalan kural nötr: kapsama girer, puana girmez", () => {
+  const result = evaluate({ ...strong, insiderMspr: -20 });
+  assert.equal(result.coverage, 100);
+  assert.ok(!result.pros.includes("insiders") && !result.cons.includes("insiders"));
+  assert.equal(evaluate({ ...strong, epsGrowthQ: 4 }).checks.find((c) => c.id === "growthSource")?.status, "neutral");
+});
+
+test("halkanın dolu kısmı yazılan puanla aynı, eksik ölçütte de", () => {
+  const result = evaluate({ ...strong, epsGrowthQ: null, salesGrowthQ: null, return6m: -30, price: 50, high52: 125, low52: 45 });
+  const filled = dialSlices(result.categories, false)!.reduce((sum, s) => sum + s.length * s.fill, 0) * 100;
+  assert.equal(Math.round(filled), result.score);
 });

@@ -6,7 +6,7 @@ import { getCompanyProfile, getDisplayBars } from "./providers";
 import { getEarningsSurprises, keyMetricsFrom } from "./providers/finnhub";
 import * as depth from "./providers/finnhub-depth";
 import { ok, type KeyMetrics, type ProviderResult } from "./providers/types";
-import { bandsOverlap, metricFactor, scaleMetrics, scaleSeries, type MetricUnit } from "./metric-unit";
+import { bandsOverlap, dropUnreliable, metricFactor, scaleMetrics, scaleSeries, type MetricUnit } from "./metric-unit";
 
 /**
  * HİSSE BAŞI ÖLÇÜLERİN TEK KAPISI (24 Aralık 2026).
@@ -61,7 +61,10 @@ export const getRawMetrics = cache(async (symbol: string, ownBand = true): Promi
     listing?.trailing === "rows" ? getEarningsSurprises(symbol) : null,
   ]);
   if (!raw.ok) return raw;
-  const metric = { ...raw.data };
+  /* Aynı yanıtın serileri. SONRA okunur: paralel çağrı günlük görevde aynı
+     adrese iki istek atar, sırayla ikincisi veri önbelleğinden gelir. */
+  const series = await depth.getMetricSeries(symbol);
+  const metric = { ...dropUnreliable(raw.data, series.ok ? series.data.quarterly : null) };
   if (listing?.trailing === "rows") {
     metric.epsTTM = trailingEps(listing, null, rows?.ok ? rows.data : []);
     metric.epsBasicExclExtraItemsTTM = null;

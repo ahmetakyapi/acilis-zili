@@ -11,7 +11,7 @@ import { sessionQuote } from "@/lib/technical";
 import { etParts } from "@/lib/market-hours";
 import { peerSpread, type PeerMetric } from "@/lib/peer-spread";
 import { trAblative } from "@/lib/scorecard";
-import { cn, formatCompact, formatEtDateCompact, formatPercentPlain, formatPrice, formatVolume, NO_VALUE, bandFiyatiKapsiyorMu, peRatioOf } from "@/lib/utils";
+import { cn, formatCompact, formatEtDateCompact, formatLevelPercent, formatPercentPlain, formatPrice, formatVolume, NO_VALUE, bandFiyatiKapsiyorMu, peRatioOf } from "@/lib/utils";
 import { sectorPeerValues } from "./peer-spreads";
 import { PeerStrip } from "./PeerStrip";
 import mx from "./metrics.module.css";
@@ -85,7 +85,7 @@ export async function MetricsCard({
   /* Üçüncü öğe sektör kulvarı: yalnız kaynağı olan üç ölçüde (F/K, net
      marj, borç/özsermaye — gerekçe lib/peer-spread.ts). */
   const fmtRatio = (v: number) => formatPrice(v, locale);
-  const signedMargin = (v: number) => `${v < 0 ? "−" : ""}${formatPercentPlain(v, locale, 1)}`;
+  const signedMargin = (v: number) => formatLevelPercent(v, locale);
   const peValue = hisseBasi(homeCurrency ? null : peRatioOf(quote?.price, m.eps));
   /* KIYASLAR (26 Kasım 2026, görsel tur). Hepsi bu kartın zaten okuduğu
      alanlardan türüyor; yeni sayı yok. O gün altı hücreye kendi kıyas

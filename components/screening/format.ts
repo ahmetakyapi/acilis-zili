@@ -4,7 +4,7 @@ import {
   formatCompact,
   formatMoneyCompact,
   formatPercent,
-  formatPercentPlain,
+  formatLevelPercent, formatPercentPlain,
   formatPrice,
   formatVolume,
 } from "@/lib/utils";
@@ -51,7 +51,7 @@ export function formatCheckValue(check: Check, locale: string, t: T, mode: "cell
       return mode === "text" ? formatCompact(v, locale) : t.unitShares.replace("{n}", formatCompact(v, locale));
     case "margins":
       /* Marj işaretli bir büyüklük değil, düzey: eksi yalnızca negatifte. */
-      return v < 0 ? `−${formatPercentPlain(v, locale, 1)}` : formatPercentPlain(v, locale, 1);
+      return formatLevelPercent(v, locale);
     case "currentRatio":
     case "debt":
       return one(v, locale, 2);

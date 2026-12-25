@@ -84,8 +84,11 @@ Sıra öncelikli değil, hepsinin bilinçli olarak beklediği yerler.
          zil çalınca `price` kapanıştır, son işlem `after`ta). Kalan: Hisse
          10 (vade), 12 (ölçü adından sözlük penceresi), 14 (yeni haberde
          çeviriyi beklerken iskelet).
-      7. **Karşılaştırma, tarayıcı, skor kartı** (Analiz 1, 2, 4, 10, 13,
-         14): zarar edenin marjı artı görünüyor, banka satış büyümesi.
+      7. ~~Karşılaştırma, tarayıcı, skor kartı~~ yapıldı (25 Aralık;
+         `dropUnreliable`, `lib/metric-unit.ts`: özkaynağı eksi şirketin
+         donmuş oranları ve bankaların şişmiş gelir büyümesi boşaltılıyor).
+         `symbol_metrics`te şüpheli satırlar günlük görevde öne alındı
+         (`looksUnreliable`); birkaç iş gününde temizlenir.
       8. **Bilanço hikâyeleri ve bülten** (İçerik 1–4), endeks üyeleri
          (Keşif 4), alarm (Keşif 3, 7), arama (Keşif 5, 6, 8).
       9. İleri F/K gelecek dört çeyreğin beklentisinden (Veri 8). SNDK'nin

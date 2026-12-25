@@ -74,7 +74,8 @@ export function storedMetricsFrom(raw: Record<string, unknown>): StoredMetrics {
     operatingMarginTTM: num(raw.operatingMarginTTM),
     netProfitMarginTTM: num(raw.netProfitMarginTTM),
     roeTTM: num(raw.roeTTM),
-    debtToEquity: num(raw["totalDebt/totalEquityQuarterly"]) ?? num(raw["totalDebt/totalEquityAnnual"]),
+    // −1: özkaynak eksi (`dropUnreliable`); okuyanlar eksi oranı zaten ayırıyor.
+    debtToEquity: raw.negativeEquity === true ? -1 : num(raw["totalDebt/totalEquityQuarterly"]) ?? num(raw["totalDebt/totalEquityAnnual"]),
     currentRatio: num(raw.currentRatioQuarterly) ?? num(raw.currentRatioAnnual),
     high52: num(raw["52WeekHigh"]),
     low52: num(raw["52WeekLow"]),

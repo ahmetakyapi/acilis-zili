@@ -19,7 +19,8 @@
  * tests/screening.test.ts.
  */
 
-export type CheckStatus = "pass" | "warn" | "fail" | "na";
+/** `neutral`: ölçüldü ama ne artı ne eksi (puana girmez, kapsama girer). */
+export type CheckStatus = "pass" | "warn" | "fail" | "neutral" | "na";
 
 export const SCREEN_CATEGORIES = ["gate", "growth", "profitability", "health", "strength", "ownership", "catalyst"] as const;
 export type ScreenCategory = (typeof SCREEN_CATEGORIES)[number];
@@ -48,6 +49,10 @@ export const ELIMINATED_CAP = 45;
 
 /** Bunun altında ölçülebilen kural oranında bant hüküm vermiyor (`limited`). */
 const MIN_COVERAGE = 50;
+
+/** En üst bant için kapsam ve ölçülmüş büyüme kuralı tabanı. */
+const STRONG_COVERAGE = 70;
+const STRONG_GROWTH_RULES = 2;
 
 /** Eşikler — ekranda da aynı sayılar yazıyor (sözlükteki şablonlara giriyor). */
 export const THRESHOLDS = {
@@ -187,9 +192,13 @@ export type CategoryScore = {
   /** 0-100; ölçülebilen kontrol yoksa null. */
   score: number | null;
   weight: number;
+  /** Puana giren ağırlık: ölçülen kural payı kadar (halka da bunu çizer). */
+  effectiveWeight: number;
   measured: number;
   total: number;
 };
+
+const isScored = (check: Check) => check.status !== "na" && check.status !== "neutral";
 
 /**
  * `limited`: büyüme hiç ölçülemedi ya da kuralların yarısından azı
@@ -226,7 +235,7 @@ export type ScreenResult = {
   suggestions: SuggestionId[];
 };
 
-const STATUS_POINTS: Record<Exclude<CheckStatus, "na">, number> = { pass: 1, warn: 0.5, fail: 0 };
+const STATUS_POINTS: Record<Exclude<CheckStatus, "na" | "neutral">, number> = { pass: 1, warn: 0.5, fail: 0 };
 
 /** Eşik merdiveni: değer ≥ geçti tabanı ise geçti, ≥ dikkat tabanı ise dikkat. */
 function ladder(value: number | null, passAt: number, warnAt: number): CheckStatus {
@@ -289,10 +298,11 @@ export function evaluate(input: ScreenInput): ScreenResult {
        büyüyorsa büyüme işin kendisinden geliyor; satış durgunken kâr
        büyümesi çoğu zaman maliyet kesintisi ya da tek seferlik kalemden. */
     let status: CheckStatus = "na";
-    if (input.epsGrowthQ !== null && input.salesGrowthQ !== null && input.epsGrowthQ >= T.minGrowth) {
-      status = input.salesGrowthQ >= T.supportGrowth ? "pass" : "warn";
+    if (input.epsGrowthQ !== null && input.salesGrowthQ !== null) {
+      status = input.epsGrowthQ < T.minGrowth ? "neutral" : input.salesGrowthQ >= T.supportGrowth ? "pass" : "warn";
     }
-    add({ id: "growthSource", category: "growth", value: input.salesGrowthQ, status });
+    // Kâr büyümesi yoksa kural ölçülmedi: satış yüzdesini "Veri Yok"un yanına yazma.
+    add({ id: "growthSource", category: "growth", value: status === "na" ? null : input.salesGrowthQ, status });
   }
 
   /* ---- Kârlılık ---- */
@@ -367,14 +377,14 @@ export function evaluate(input: ScreenInput): ScreenResult {
        değil, ölçü yok. Varsa son çeyrekte artıranlar azaltanlardan az
        değilse geçti. */
     const f = input.funds;
-    const status: CheckStatus = !f || f.holders === 0 ? "na" : f.added >= f.trimmed ? "pass" : "warn";
+    const status: CheckStatus = !f ? "na" : f.holders === 0 ? "neutral" : f.added >= f.trimmed ? "pass" : "warn";
     add({ id: "funds", category: "ownership", value: f?.holders ?? null, status });
   }
   {
     /* İçeriden satış sıradan (vergi, opsiyon); yalnızca güçlü net satış
-       dikkat, net alım geçti, arası ölçü sayılmıyor. */
+       dikkat, net alım geçti, arası nötr. */
     const m = input.insiderMspr;
-    const status: CheckStatus = m === null ? "na" : m > 0 ? "pass" : m <= -50 ? "warn" : "na";
+    const status: CheckStatus = m === null ? "na" : m > 0 ? "pass" : m <= -50 ? "warn" : "neutral";
     add({ id: "insiders", category: "ownership", value: m, status });
   }
 
@@ -383,7 +393,7 @@ export function evaluate(input: ScreenInput): ScreenResult {
     const shift =
       input.buyShareNow !== null && input.buyShare3mAgo !== null ? input.buyShareNow - input.buyShare3mAgo : null;
     const status: CheckStatus =
-      shift === null ? "na" : shift >= T.analystShift ? "pass" : shift <= -T.analystShift ? "warn" : "na";
+      shift === null ? "na" : shift >= T.analystShift ? "pass" : shift <= -T.analystShift ? "warn" : "neutral";
     add({ id: "analystTrend", category: "catalyst", value: shift, status });
   }
   add({ id: "upside", category: "catalyst", value: input.upside, status: ladder(input.upside, T.minUpside, 0) });
@@ -399,31 +409,36 @@ export function evaluate(input: ScreenInput): ScreenResult {
     (category) => {
       const own = checks.filter((check) => check.category === category);
       const measured = own.filter((check) => check.status !== "na");
+      const scored = own.filter(isScored);
       const score =
-        measured.length === 0
+        scored.length === 0
           ? null
-          : (measured.reduce((sum, check) => sum + STATUS_POINTS[check.status as Exclude<CheckStatus, "na">], 0) /
-              measured.length) *
+          : (scored.reduce((sum, check) => sum + STATUS_POINTS[check.status as keyof typeof STATUS_POINTS], 0) /
+              scored.length) *
             100;
-      return { category, score, weight: CATEGORY_WEIGHTS[category], measured: measured.length, total: own.length };
+      return { category, score, weight: CATEGORY_WEIGHTS[category], effectiveWeight: (CATEGORY_WEIGHTS[category] * measured.length) / own.length, measured: measured.length, total: own.length };
     },
   );
   const scored = categories.filter((entry) => entry.score !== null);
-  const weightSum = scored.reduce((sum, entry) => sum + entry.weight, 0);
-  const raw = weightSum > 0 ? scored.reduce((sum, entry) => sum + entry.score! * entry.weight, 0) / weightSum : null;
+  /* AĞIRLIK ÖLÇÜLEN PAY KADAR (25 Aralık 2026). Kategori tek kuralıyla da tam
+     ağırlık alıyordu: SPCX dört büyüme ölçütünden birini geçince 30 puanlık
+     büyümeyi tam aldı ve 84 ile "Öncelikli İncele"ye çıktı. Veri yokluğu artık
+     ne ceza ne avantaj. */
+  const weightSum = scored.reduce((sum, entry) => sum + entry.effectiveWeight, 0);
+  const raw = weightSum > 0 ? scored.reduce((sum, entry) => sum + entry.score! * entry.effectiveWeight, 0) / weightSum : null;
   const eliminated = checks.some((check) => check.eliminates);
   const score = raw === null ? null : Math.round(eliminated ? Math.min(raw, ELIMINATED_CAP) : raw);
   const measuredAll = checks.filter((check) => check.status !== "na").length;
   const coverage = Math.round((measuredAll / checks.length) * 100);
-  const growthMeasured = categories.find((entry) => entry.category === "growth")!.measured > 0;
+  const growthRules = categories.find((entry) => entry.category === "growth")!.measured;
   const band: Band | null =
     score === null
       ? null
       : eliminated
         ? "eliminated"
-        : !growthMeasured || coverage < MIN_COVERAGE
+        : growthRules === 0 || coverage < MIN_COVERAGE
           ? "limited"
-          : score >= 80
+          : score >= 80 && coverage >= STRONG_COVERAGE && growthRules >= STRONG_GROWTH_RULES
             ? "strong"
             : score >= 65
               ? "worth"
