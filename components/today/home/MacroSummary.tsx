@@ -2,9 +2,14 @@ import { Panel, PanelLink } from "@/components/ui/primitives";
 import { formatMacroValue } from "@/components/macro/macro-format";
 import { Sparkline } from "@/components/ui/Sparkline";
 import { getMacroSummaryRows, MACRO_TRAIL } from "@/lib/data";
+import { fedRange } from "@/lib/fomc-statement";
+import type { FedTarget } from "@/lib/fed-target";
+import { getFedTarget } from "@/lib/macro-data";
+import { MACRO_SERIES } from "@/lib/providers/fred";
 import { type Dictionary, type Locale } from "@/lib/i18n";
 import {
   cn,
+  formatEtDateMedium,
   formatPeriodLabel,
   NO_VALUE,
   unitLabel,
@@ -42,7 +47,7 @@ const MACRO_HOME_SLUGS = [
  * okuyucuya "bu iyi haber" demiş oluruz. Etiket metni nötr gri kalır.
  */
 export async function MacroSummary({ locale, t }: { locale: Locale; t: Dictionary }) {
-  const rows = await getMacroSummaryRows(MACRO_HOME_SLUGS);
+  const [rows, target] = await Promise.all([getMacroSummaryRows(MACRO_HOME_SLUGS), getFedTarget().catch(() => null)]);
   if (rows.length === 0) return null;
 
   /* Listede olmayan bir slug sessizce atlanır; tohumlama eksikse panel
@@ -84,6 +89,9 @@ export async function MacroSummary({ locale, t }: { locale: Locale; t: Dictionar
           (/makro). `display:none`: odak ve ekran okuyucu sırasına girmiyor. */}
       <div className="grid grid-cols-2 gap-4 max-md:[&>div:nth-child(2)]:hidden max-md:[&>div:nth-child(3)]:hidden">
         {shown.map((row) => {
+          if (row.slug === "fed-funds" && target) return <FedTargetCell key={row.seriesId} target={target} locale={locale} t={t} />;
+          const definition = MACRO_SERIES.find((entry) => entry.seriesId === row.seriesId);
+          const title = definition ? (locale === "tr" ? definition.titleTr : definition.titleEn) : locale === "tr" ? row.titleTr : row.titleEn;
           const latest = row.latestValue;
           const prev = row.prevValue;
           const delta =
@@ -110,11 +118,11 @@ export async function MacroSummary({ locale, t }: { locale: Locale; t: Dictionar
              yazıyor: eksiye düşen bir yüzde (deflasyonda TÜFE) panelde artı
              görünecekti. Aynı sayı iki ekranda aynı kuraldan basılsın. */
           const show = (value: number) =>
-            formatMacroValue(value, { locale, percent: isPct, digits: isPct ? 2 : 0, unit: birim });
+            formatMacroValue(value, { locale, percent: isPct, digits: definition?.digits ?? (isPct ? 2 : 0), unit: birim });
           return (
             <div key={row.seriesId}>
               <p className="truncate text-tiny text-muted">
-                {locale === "tr" ? row.titleTr : row.titleEn}
+                {title}
               </p>
               <p className="tote mt-0.5 text-title font-semibold">
                 {latest !== null ? show(latest) : NO_VALUE}
@@ -137,7 +145,7 @@ export async function MacroSummary({ locale, t }: { locale: Locale; t: Dictionar
                   points={row.trail.map((point) => ({ value: point.value }))}
                   width={120}
                   height={28}
-                  title={t.macroVisual.sparkTitle.replace("{title}", locale === "tr" ? row.titleTr : row.titleEn).replace("{n}", String(row.trail.length))}
+                  title={t.macroVisual.sparkTitle.replace("{title}", title).replace("{n}", String(row.trail.length))}
                   className="mt-1.5 h-7 w-full"
                 />
               )}
@@ -173,5 +181,42 @@ export async function MacroSummary({ locale, t }: { locale: Locale; t: Dictionar
         </p>
       )}
     </Panel>
+  );
+}
+
+/**
+ * POLİTİKA FAİZİ = HEDEF ARALIK (25 Aralık 2026). Hücre aylık ortalamayı
+ * (FEDFUNDS) "Fed Politika Faizi" diye basıyordu: Fed 9 Aralık'ta faizi
+ * %4,00–4,25'e çıkardıktan sonra ana sayfa hâlâ "%3,88, Değişmedi" diyordu.
+ * Aralık ve bir önceki aralık /makro'nun FOMC kartıyla aynı kaynaktan
+ * (`getFedTarget`); o gelmezse aylık ortalama kendi adıyla basılır.
+ */
+function FedTargetCell({ target, locale, t }: { target: FedTarget; locale: Locale; t: Dictionary }) {
+  const up = target.previous && target.upper > target.previous.upper;
+  return (
+    <div>
+      <p className="truncate text-tiny text-muted">{t.macroVisual.fedTargetTitle}</p>
+      <p className="tote mt-0.5 whitespace-nowrap text-title font-semibold">{fedRange(target, locale)}</p>
+      {target.since && (
+        <p className="text-tiny text-muted">
+          {t.macroVisual.fedTargetSince.replace("{date}", formatEtDateMedium(target.since, locale))}
+        </p>
+      )}
+      {target.trail.length > 1 && (
+        <Sparkline
+          points={target.trail.slice(-MACRO_TRAIL).map((point) => ({ value: point.value }))}
+          width={120}
+          height={28}
+          title={t.macroVisual.sparkTitle.replace("{title}", t.macroVisual.fedTargetTitle).replace("{n}", String(Math.min(MACRO_TRAIL, target.trail.length)))}
+          className="mt-1.5 h-7 w-full"
+        />
+      )}
+      {target.previous && (
+        <p className="numeral text-tiny text-muted">
+          <span aria-hidden className={cn("font-semibold", up ? "text-up" : "text-down")}>{up ? "▲" : "▼"}</span>{" "}
+          {t.macro.previous} {fedRange(target.previous, locale)}
+        </p>
+      )}
+    </div>
   );
 }

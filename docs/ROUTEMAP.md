@@ -27,7 +27,7 @@ GitHub Actions → "Migrate DB" iş akışı, `check` modu (salt okunur).
 |---|---|
 | Sayfa rotası | 90 `page.tsx` (13'ü `/admin`; açık sayfalar `/en` önekiyle ikinci bir adreste daha) |
 | API ucu | 61 `route.ts` `app/api` altında (+ `app/` içinde paylaşım görselleri, RSS ve `llms.txt`) |
-| Veritabanı tablosu | 61 · 50 migration (0000–0049 üretimde uygulandı, 0045–0046: 14 Kasım, 0047 `portfolio_split_marks`: 24 Kasım, 0048 `page_views` dizini: 28 Kasım, 0049 analiz `revenue_estimate`: 21 Aralık) |
+| Veritabanı tablosu | 61 · 51 migration (0000–0049 üretimde uygulandı, 0050 yinelenen BRK-B satırını siler, 0045–0046: 14 Kasım, 0047 `portfolio_split_marks`: 24 Kasım, 0048 `page_views` dizini: 28 Kasım, 0049 analiz `revenue_estimate`: 21 Aralık) |
 | Sağlayıcı | Alpaca · Finnhub · FRED · TCMB · TCMB EVDS (isteğe bağlı) · SEC EDGAR (13F, Form 4) · OpenFIGI · House Clerk · Federal Reserve · Kalshi · Cboe · ABD Hazinesi · ARK / Global X ETF dosyaları · GİB (`lib/providers/`) |
 | Ortam değişkeni | 36 (`.env.example`; Telegram'ın dördü 4 Aralık 2026'da kalktı) |
 | Zamanlanmış iş | 10 uç `app/api/cron/*`: günlük senkron, alarmlar, bilanço hatırlatması, haberler + çeviri, pazar özeti postası, olasılıklar, risk, Günün Grafiği yedeği, cuma portföy özeti, bölünme düzeltmesi (Telegram 4 Aralık 2026'da kalktı). Saatleri tek yerde: `deploy/cron-install.sh` |
@@ -74,9 +74,12 @@ Sıra öncelikli değil, hepsinin bilinçli olarak beklediği yerler.
       4. ~~Temettü tutarları~~ BİTTİ (25 Aralık 2026): geçmişin tek kapısı
          `getDividendHistory` (bölünmeye göre bugünkü pay başına, yalnız bu
          menkulün ödemeleri). `/hisse/BRK-B` BRK.B'ye yönleniyor; `symbols`
-         tablosundaki ikinci satırı silmek sahibine sorulacak.
-      5. **Makro ve takvim** (Saatler 4, 5, 9–11; Keşif 9): Fed faizi bayat,
-         TÜFE/PCE/tutanaklar takvimde yok.
+         tablosundaki ikinci satırı 0050 siliyor (sahibinin onayı, 25 Aralık;
+         Neon birleştirmesi satırı geri getirirse aynı silme gerekir).
+      5. ~~Makro ve takvim~~ BİTTİ (25 Aralık 2026): Fed faizi hedef
+         aralıktan (`getFedTarget`), karar sonucu Fed bülteninden; 2027 TÜFE,
+         PCE, istihdam, FOMC ve tutanaklar günlük senkronla canlıya gidiyor
+         (`syncAnnounced`); TÜFE manşeti CPIAUCNS'ten.
       6. **Kapanış sonrası yüzde** ve "Ne Oldu / Neden / Neye Bakmalı"
          (Veri 11; Hisse 9–14; Saatler 6).
       7. **Karşılaştırma, tarayıcı, skor kartı** (Analiz 1, 2, 4, 10, 13,
@@ -424,7 +427,7 @@ gelsin.
 | Ne | Ne zaman | Nasıl |
 |---|---|---|
 | Tatil takvimi | yılda bir | `db/seed/holidays.ts` elle güncellenir, NYSE resmî takviminden |
-| FOMC takvimi | yılda bir | `db/seed/economic-events.ts` — Fed toplantı tarihleri elle |
+| FOMC, TÜFE, PCE, istihdam takvimi | yılda bir (kasım–aralık) | `db/seed/economic-events.ts` — tarihler elle; günlük senkron canlıya kendisi yazar. Fed listeyi yıl içinde de değiştirebiliyor (12 Kasım 2026) |
 | Endeks bileşimi | çeyrekte bir | `scripts/sync-indices.ts` |
 | Şirket profilleri | kendiliğinden | cron turu + sayfa isteği |
 | Temalar ve karşılaştırma çiftleri | üyelik değişince | `content/themes.ts` ve `content/compare-pairs.ts` elle; endeks bileşiminden türemiyorlar |

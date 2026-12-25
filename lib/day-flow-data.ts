@@ -19,7 +19,7 @@ import { industryLabel, sectorLabel } from "./sectors";
 import { inDayFlow } from "./earnings-today-split";
 import { getEarningsCalendar } from "./providers/finnhub";
 import { getReleasedObservation } from "./providers/fred";
-import { FED_WAIT_MS, getFomcRelease } from "./providers/fed";
+import { FED_WAIT_MS, getFomcMinutesOut, getFomcRelease } from "./providers/fed";
 import { fedRange, isFomcFamily, previousRange } from "./fomc-statement";
 import { earningsStatus, eventFamily, groupStatus, hasActual, type DayFlowSnapshot, type FlowEvent, type FlowMember, type FlowSurprise } from "./day-flow";
 
@@ -126,7 +126,9 @@ export async function loadDayFlow(locale: Locale, userId?: string, requestedDate
     /* Projeksiyonlar kendi bülteniyle "Açıklandı"; karar da öyle, aralığı
        okunamasa bile (sayı yazılmaz). Basın toplantısının sonucu yok: karar
        yayımlandıysa toplantı yapılıyor, bitişi `endsAt`. */
-    const fomcReleased = family === "fomc-rate" ? !!fomc : family === "fomc-sep" ? !!fomc?.projections : false;
+    const fomcReleased = family === "fomc-rate" ? !!fomc : family === "fomc-sep" ? !!fomc?.projections
+      : family === "fomc-minutes" && !!scheduledAt && new Date(scheduledAt) <= now
+        ? await withTimeout(getFomcMinutesOut(date), FED_WAIT_MS).catch(() => false) : false;
     const endsAt = family === "fomc-presser" && fomc && scheduledAt
       ? new Date(new Date(scheduledAt).getTime() + PRESSER_MINUTES * 60_000).toISOString() : undefined;
     const deviation = hasActual(actual)

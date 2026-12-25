@@ -52,3 +52,9 @@ export const getFomcRelease = cache(async function getFomcRelease(dateEt: string
   const decision = page ? parseFomcDecision(page.replace(/<[^>]*>/g, " ")) : null;
   return { statementAt: statement.publishedAt, decision, projections: !!projections };
 });
+
+/** Verilen ET gününde FOMC tutanağı yayımlandı mı (sayısı yok, yalnız durum). */
+export const getFomcMinutesOut = cache(async function getFomcMinutesOut(dateEt: string): Promise<boolean> {
+  const feed = await fedText(FEED_URL, FEED_REVALIDATE_S);
+  return !!feed && findFomcReleases(parseFedFeed(feed), dateEt).minutes !== null;
+});

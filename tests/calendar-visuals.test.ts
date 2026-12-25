@@ -182,8 +182,9 @@ test("sapma: yuvarlama ölçeği basılan haneden", () => {
   assert.equal(roundedDiff(3.14, 3.1, 2), 0.04);
   assert.equal(roundedDiff(194, 200, 0), -6);
   const d = releaseDeviation("0.25", "0.2", null)!;
-  assert.equal(d.digits, 2);
-  assert.equal(d.diff, 0.05);
+  /* Beklentinin hanesinde (25 Aralık 2026): 0,25 kurumun dilinde 0,3. */
+  assert.equal(d.digits, 1);
+  assert.equal(d.diff, 0.1);
 });
 
 test("temettü: son alım günü geçmiş hak kesim kahramana çıkmaz", () => {

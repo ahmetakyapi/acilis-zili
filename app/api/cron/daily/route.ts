@@ -5,7 +5,7 @@ import { getDailyMarketSeries } from "@/lib/providers/daily-markets";
 import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { checkBearer, cronReadOnlySkip } from "@/lib/api-auth";
-import { and, desc, eq, gte, inArray, isNotNull, isNull, lt, lte, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNotNull, isNull, like, lt, lte, or, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
   earningsCalendar,
@@ -590,14 +590,14 @@ async function run(): Promise<NextResponse> {
   /* ---- 2e. Ekonomik takvimi ileriye doldur ----
      Takvimin ilan edilmiş tarihleri elle tohumlanıyordu ve bir gün bitip
      ekranı sessizce boşaltıyordu. Artık FRED'in yayın takviminden bir yıl
-     ileriye kadar kendi kendine uzuyor; elle işlenmiş kayıtlara dokunmuyor.
-     Ayrıntı ve FOMC'nin neden buradan gelmediği: lib/calendar-sync.ts */
+     ileriye kadar uzuyor, koddaki resmî listeler (BLS, BEA, Fed) de her gün
+     ekleniyor. Ayrıntı: lib/calendar-sync.ts */
   if (outOfTime()) {
     report.calendar = "atlandı: bütçe";
   } else
   try {
     const sync = await syncCalendar(today);
-    report.calendar = `+${sync.inserted} yayın, +${sync.rolling} haftalık${sync.removed > 0 ? `, -${sync.removed} silinen` : ""}`;
+    report.calendar = `+${sync.announced} ilan, +${sync.inserted} yayın, +${sync.rolling} haftalık${sync.removed > 0 ? `, -${sync.removed} silinen` : ""}`;
     if (sync.problems.length > 0) {
       report.calendarProblems = sync.problems.join(" | ");
     }
@@ -646,11 +646,18 @@ async function run(): Promise<NextResponse> {
   try {
     let count = 0;
     for (const definition of MACRO_SERIES) {
-      const result = await getSeries(definition);
+      /* ÖNBELLEKSİZ (25 Aralık 2026): cron günde bir koşuyor ve önbellekteki
+         yanıt yayından önceki günden kalabiliyordu; kasım çekirdek PCE'si
+         ertesi güne kadar yazılmadı. */
+      const result = await getSeries(definition, undefined, { forceRefresh: true });
       if (!result.ok) continue;
       await db
         .update(macroSeries)
         .set({
+          // Ad ve birim koddan: tabloda eski ad kalmasın ("Fed Politika Faizi").
+          titleTr: definition.titleTr,
+          titleEn: definition.titleEn,
+          unit: definition.unit,
           latestValue: result.data.latestValue,
           prevValue: result.data.prevValue,
           periodLabel: result.data.periodLabel,
@@ -691,7 +698,8 @@ async function run(): Promise<NextResponse> {
         and(
           gte(economicEvents.eventDate, addEtDays(today, -ACTUALS_LOOKBACK_DAYS)),
           lte(economicEvents.eventDate, today),
-          isNull(economicEvents.actual),
+          // Dolu ama fazla haneli satır da okunur (`overPrecise`).
+          or(isNull(economicEvents.actual), like(economicEvents.actual, "%.__%")),
         ),
       );
     /* Bugünün açıklanmamış satırları sayılır ama sorulmaz — saat kuralı
@@ -717,12 +725,12 @@ async function run(): Promise<NextResponse> {
         )
         .orderBy(economicEvents.eventDate)
         .limit(1);
-      if (next) {
-        await db
-          .update(macroSeries)
-          .set({ nextReleaseAt: next.date })
-          .where(eq(macroSeries.seriesId, definition.seriesId));
-      }
+      /* Takvimde sıradaki yoksa BOŞALT: geçmiş tarih "Sonraki Açıklama" diye
+         kalıyordu. */
+      await db
+        .update(macroSeries)
+        .set({ nextReleaseAt: next?.date ?? null })
+        .where(eq(macroSeries.seriesId, definition.seriesId));
     }
 
     report.actuals = filled;

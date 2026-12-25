@@ -58,6 +58,9 @@ export type MacroSeriesDefinition = SeriesRequest & {
 export const MACRO_SERIES: readonly MacroSeriesDefinition[] = [
   {
     seriesId: "CPIAUCSL",
+    valueSeriesId: "CPIAUCNS",
+    published: 1,
+    digits: 1,
     slug: "cpi",
     units: "pc1",
     unit: "%",
@@ -67,6 +70,9 @@ export const MACRO_SERIES: readonly MacroSeriesDefinition[] = [
   },
   {
     seriesId: "CPILFESL",
+    valueSeriesId: "CPILFENS",
+    published: 1,
+    digits: 1,
     slug: "core-cpi",
     units: "pc1",
     unit: "%",
@@ -76,6 +82,8 @@ export const MACRO_SERIES: readonly MacroSeriesDefinition[] = [
   },
   {
     seriesId: "UNRATE",
+    published: 1,
+    digits: 1,
     slug: "unemployment",
     units: "lin",
     unit: "%",
@@ -89,11 +97,16 @@ export const MACRO_SERIES: readonly MacroSeriesDefinition[] = [
     units: "lin",
     unit: "%",
     frequency: "monthly",
-    titleTr: "Fed Politika Faizi",
-    titleEn: "Fed Funds Rate",
+    /* POLİTİKA FAİZİ DEĞİL (25 Aralık 2026): aylık ORTALAMA. 9 Aralık'taki
+       artıştan sonra "%3,88, Değişmedi" yazıyordu; politika faizi hedef
+       aralıktır (`getFedTarget`, lib/macro-data.ts). */
+    titleTr: "Efektif Fed Faizi (Aylık Ortalama)",
+    titleEn: "Effective Fed Funds Rate (Monthly Average)",
   },
   {
     seriesId: "PCEPILFE",
+    published: 1,
+    digits: 1,
     slug: "core-pce",
     units: "pc1",
     unit: "%",
@@ -236,6 +249,16 @@ export type SeriesRequest = {
   seriesId: string;
   slug: string;
   units: string;
+  /**
+   * Değerin okunduğu seri, kimlikten farklıysa. BLS manşetteki yıllık
+   * TÜFE'yi mevsimsellikten ARINDIRILMAMIŞ endeksten hesaplıyor (CPIAUCNS);
+   * arındırılmış seri aylık değişim içindir ve yıllıkta manşetten ondalık
+   * sapabiliyordu. Kimlik (`seriesId`) takvimin, tablonun ve olay
+   * sayfalarının anahtarı olduğu için yerinde kaldı.
+   */
+  valueSeriesId?: string;
+  /** Kurumun açıkladığı ondalık hane; hesaplanmış fazlası ("3.67701") yuvarlanır. */
+  published?: number;
   /** Kaynağın birimini ekranın birimine çeviren bölen (ICSA: kişi → bin). */
   divisor?: number;
 };
@@ -249,6 +272,12 @@ export const DAILY_MARKET_SERIES: SeriesRequest[] = [
   { seriesId: "VIXCLS", slug: "vix", units: "lin" },
 ];
 
+/** Ham gözlem → ekranın birimi ve kurumun açıkladığı hassasiyet. */
+function publishedValue(definition: SeriesRequest, raw: string): number {
+  const value = Number(raw) / (definition.divisor ?? 1);
+  return definition.published === undefined ? value : Number(value.toFixed(definition.published));
+}
+
 export async function getSeries(
   definition: SeriesRequest,
   limit = 60,
@@ -261,7 +290,7 @@ export async function getSeries(
   const result = await fredFetch<RawObservations>(
     "/series/observations",
     {
-      series_id: definition.seriesId,
+      series_id: definition.valueSeriesId ?? definition.seriesId,
       units: definition.units,
       sort_order: "desc",
       limit: String(fetchLimit),
@@ -274,7 +303,7 @@ export async function getSeries(
   // FRED eksik gözlemleri "." olarak yollar.
   const observations: MacroObservation[] = raw
     .filter((o) => o.value !== "." && o.value.trim() !== "")
-    .map((o) => ({ date: o.date, value: Number(o.value) / (definition.divisor ?? 1) }))
+    .map((o) => ({ date: o.date, value: publishedValue(definition, o.value) }))
     .filter((o) => Number.isFinite(o.value))
     .reverse();
 
@@ -369,27 +398,26 @@ export async function getReleaseDates(
  * etmediğinden burada desteklenmez.
  * https://fred.stlouisfed.org/docs/api/fred/series_observations.html
  */
-export async function getReleasedObservation(seriesId: string, dateEt: string) {
+export async function getReleasedObservation(seriesId: string, dateEt: string, before: string = addEtDays(dateEt, -1)) {
   /* ICSA bir dönem burada elle tanımlanıyordu çünkü MACRO_SERIES'te yoktu;
      artık orada ve böleni de tanımında. */
   const definition = MACRO_SERIES.find((entry) => entry.seriesId === seriesId && entry.seriesId !== "FEDFUNDS");
   if (!definition) return null;
   const read = (date: string, revalidate: number) => fredFetch<RawObservations>(
     "/series/observations",
-    { series_id: seriesId, units: definition.units, sort_order: "desc", limit: "3", realtime_start: date, realtime_end: date },
+    { series_id: definition.valueSeriesId ?? seriesId, units: definition.units, sort_order: "desc", limit: "3", realtime_start: date, realtime_end: date },
     { revalidate, tags: ["day-flow"] },
   );
-  const [current, previous] = await Promise.all([read(dateEt, 60), read(addEtDays(dateEt, -1), 86400)]);
+  const [current, previous] = await Promise.all([read(dateEt, 60), read(before, 86400)]);
   if (!current.ok || !previous.ok) return null;
   const valid = (data: RawObservations) => (data.observations ?? []).filter((point) =>
     point.value.trim() !== "" && point.value !== "." && Number.isFinite(Number(point.value)));
   const points = valid(current.data);
   if (!isNewObservation(points[0]?.date, valid(previous.data)[0]?.date)) return null;
   // ICSA kişi sayısı; takvim birimi bin kişi (bölen tanımda). PAYEMS zaten bin birimindedir.
-  const divisor = definition.divisor ?? 1;
   return {
-    actual: String(Number(points[0].value) / divisor),
-    previous: points[1] ? String(Number(points[1].value) / divisor) : null,
+    actual: String(publishedValue(definition, points[0].value)),
+    previous: points[1] ? String(publishedValue(definition, points[1].value)) : null,
     fetchedAt: current.fetchedAt,
   };
 }

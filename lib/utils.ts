@@ -1139,6 +1139,12 @@ export function formatEventValue(
 ): string | null {
   const trimmed = raw?.trim();
   if (!trimmed) return null;
+  /* Fed hedef aralığı "4.00-4.25" saklanır; dile göre "%4,00–4,25". */
+  const range = unit === "%" ? /^(\d+\.\d{2})-(\d+\.\d{2})$/.exec(trimmed) : null;
+  if (range) {
+    const [low, high] = [range[1], range[2]].map((part) => formatPrice(Number(part), locale, { digits: 2 }));
+    return withPercent(`${low}–${high}`, locale, "");
+  }
   if (!PLAIN_NUMBER_VALUE.test(trimmed)) return trimmed;
 
   /* SAHTE HASSASİYET KIRPILIYOR. Sağlayıcı hesaplanmış serilerde tam

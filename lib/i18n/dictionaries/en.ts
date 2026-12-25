@@ -268,7 +268,7 @@ const en: typeof tr = {
     },
 
     notes: {
-      "fomc-rate": "The outcome of the meeting where the Fed, the US central bank, sets its policy rate. It lands eight times a year and moves borrowing costs directly, which is why markets watch nothing more closely.",
+      "fomc-rate": "The outcome of the meeting where the Fed, the US central bank, sets its policy rate. It lands roughly every six weeks and moves borrowing costs directly, which is why markets watch nothing more closely.",
       "fomc-sep": "Fed officials\u2019 projections for rates, growth, inflation and unemployment over the coming years. Each official\u2019s rate view is one dot on the chart (hence \u201cdot plot\u201d), and where the dots cluster hints at the Fed\u2019s direction. Published four times a year.",
       "fomc-presser": "The Fed Chair takes questions right after the rate decision. Reasoning that never makes the written statement comes out here, so markets often react to the press conference rather than the decision.",
       nfp: "The net difference between people hired and let go across US non-farm sectors in a month. It measures the strength of hiring and is one of the two readings the Fed weighs on rates.",
@@ -279,6 +279,8 @@ const en: typeof tr = {
 
       "consumer-confidence": "The Conference Board's index from a survey asking households about current conditions and the next six months. It is watched as an early read on spending; consumer spending is about two thirds of the US economy.",
       "consumer-sentiment": "The confidence index from the University of Michigan's household survey. A preliminary reading comes mid-month and a final one at month end; the Fed watches it too because it also carries households' inflation expectations.",
+      "fomc-minutes": "A summary of what was discussed at the Fed's last rate meeting, published three weeks after the decision. It shows where members agreed and where they split, so readers look here for hints about the next move.",
+      "core-pce": "The personal consumption expenditures price index excluding food and energy. The Fed defines its 2% inflation target on the PCE index, so it weighs this more than CPI.",
     },
 
     issuers: {
@@ -287,6 +289,7 @@ const en: typeof tr = {
       "bls-schedule": "US Bureau of Labor Statistics (BLS)",
       "dol-rule": "US Department of Labor",
       "cb-rule": "The Conference Board",
+      "bea-schedule": "US Bureau of Economic Analysis (BEA)",
       "umich-schedule": "University of Michigan",
       "fred-release": "FRED (St. Louis Fed)",
     },
@@ -1291,7 +1294,7 @@ const en: typeof tr = {
     title: "IPO Calendar",
     window: "Next 6 Weeks",
     empty: "No IPOs scheduled in this range",
-    emptyHint: "The provider has not published new entries yet.",
+    emptyHint: "New offerings appear here once they are on the calendar.",
     statusExpected: "Expected",
     statusPriced: "Priced",
     statusFiled: "Filed",
@@ -1635,7 +1638,7 @@ const en: typeof tr = {
     subtitle: "The latest US economic releases: inflation, jobs, rates and growth, each with the period it covers.",
     previous: "Previous",
     nextRelease: "Next Release",
-    noNextRelease: "Date Not Set",
+    noNextRelease: "Not on Our Calendar",
     unchanged: "Unchanged",
     eyebrow: "US Economy",
     pick: "Choose an indicator",

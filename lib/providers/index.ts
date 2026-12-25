@@ -1340,13 +1340,13 @@ const lastProfileStamp = new Map<string, number>();
 export const getCompanyProfile = cache(async function getCompanyProfile(
   symbol: string,
 ): Promise<ProviderResult<CompanyProfile>> {
-  return loadCompanyProfile(symbol, false);
+  return loadCompanyProfile(canonicalSymbol(symbol), false);
 });
 
 /** Yazma yoluna ekran yedeğini döndürme: hem 429'u hem de eksik
  * profili saklıyor, cron yanlışlıkla bunları tazelenmiş sayıyordu. */
 export function refreshCompanyProfile(symbol: string) {
-  return loadCompanyProfile(symbol, true);
+  return loadCompanyProfile(canonicalSymbol(symbol), true);
 }
 
 async function loadCompanyProfile(symbol: string, cron: boolean): Promise<ProviderResult<CompanyProfile>> {

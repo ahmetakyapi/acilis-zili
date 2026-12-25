@@ -1,5 +1,7 @@
 import "server-only";
 
+import { announcedEventSeeds } from "@/db/seed/economic-events";
+import { targetFrom, withDecision, type FedTarget } from "@/lib/fed-target";
 import { getEventsBetweenResult, getMacroRows } from "@/lib/data";
 import { addEtDays, etDateTimeToUtc, todayEt } from "@/lib/market-hours";
 import {
@@ -7,6 +9,8 @@ import {
   getSeries,
   type MacroSeriesDefinition,
 } from "@/lib/providers/fred";
+import { FED_WAIT_MS, getFomcRelease } from "@/lib/providers/fed";
+import { withTimeout } from "@/lib/providers/timeout";
 import type { MacroObservation } from "@/lib/providers/types";
 import type { MacroSeriesRow } from "@/lib/schema";
 
@@ -54,8 +58,9 @@ function fromRow(definition: MacroSeriesDefinition, row: MacroSeriesRow): MacroB
     .sort((a, b) => a.date.localeCompare(b.date));
   return {
     definition,
-    titleTr: row.titleTr,
-    titleEn: row.titleEn,
+    // Ad koddan: tablodaki ad tohumdan kalma olabilir.
+    titleTr: definition.titleTr,
+    titleEn: definition.titleEn,
     unit: row.unit ?? definition.unit,
     latestValue: row.latestValue,
     prevValue: row.prevValue,
@@ -118,22 +123,41 @@ const FOMC_SLUG_PREFIX = "fomc-rate-";
 /** Fed'in hedef aralığının iki ucu — günlük seriler. */
 const TARGET_UPPER = { seriesId: "DFEDTARU", slug: "fed-target-upper", units: "lin" };
 const TARGET_LOWER = { seriesId: "DFEDTARL", slug: "fed-target-lower", units: "lin" };
-const TARGET_OBSERVATIONS = 5;
+/** İki yıl: önceki aralık ve ana sayfanın kıvılcımı aynı yanıttan. */
+const TARGET_OBSERVATIONS = 750;
+
+/** Fed'in politika faizi: yürürlükteki hedef aralık (FRED, günlük). */
+export async function getFedTarget(now: Date = new Date()): Promise<FedTarget | null> {
+  const [upper, lower] = await Promise.all([
+    getSeries(TARGET_UPPER, TARGET_OBSERVATIONS),
+    getSeries(TARGET_LOWER, TARGET_OBSERVATIONS),
+  ]);
+  if (!upper.ok || !lower.ok) return null;
+  const target = targetFrom(upper.data.observations, lower.data.observations);
+  if (!target) return null;
+  const meeting = announcedEventSeeds()
+    .filter((event) => event.slug.startsWith(FOMC_SLUG_PREFIX) && event.eventTimeEt && etDateTimeToUtc(event.eventDate, event.eventTimeEt) <= now)
+    .at(-1)?.eventDate;
+  const decision = meeting && meeting >= target.date
+    ? (await withTimeout(getFomcRelease(meeting), FED_WAIT_MS).catch(() => null))?.decision
+    : null;
+  const current = withDecision(target, meeting && decision ? { date: meeting, effective: addEtDays(meeting, 1), ...decision } : null);
+  return { ...current, fetchedAt: upper.fetchedAt };
+}
 
 export type NextFomc = {
   date: string;
   timeEt: string | null;
   /** Aynı toplantıda projeksiyonlar (nokta grafiği) da açıklanıyor mu. */
   withProjections: boolean;
-  target: { lower: number; upper: number; date: string; fetchedAt: Date } | null;
+  target: FedTarget | null;
 };
 
 export async function getNextFomc(now: Date = new Date()): Promise<NextFomc | null> {
   const today = todayEt(now);
-  const [events, upper, lower] = await Promise.all([
+  const [events, target] = await Promise.all([
     getEventsBetweenResult(today, addEtDays(today, FOMC_LOOKAHEAD_DAYS)),
-    getSeries(TARGET_UPPER, TARGET_OBSERVATIONS),
-    getSeries(TARGET_LOWER, TARGET_OBSERVATIONS),
+    getFedTarget(now),
   ]);
   if (!events.ok) return null;
   /* Bugünün toplantısı açıklandıysa (saat geçtiyse) sıradaki o değil. */
@@ -146,15 +170,6 @@ export async function getNextFomc(now: Date = new Date()): Promise<NextFomc | nu
   const withProjections = events.rows.some(
     (event) => event.eventDate === next.eventDate && event.slug.startsWith("fomc-sep-"),
   );
-
-  /* İki uç AYNI GÜNÜN gözlemi olmalı: biri güncellenip öteki bir gün
-     geride kalırsa aralık iki ayrı kararın yarısından kurulurdu. */
-  const upperPoint = upper.ok ? upper.data.observations.at(-1) : undefined;
-  const lowerPoint = lower.ok ? lower.data.observations.at(-1) : undefined;
-  const target =
-    upper.ok && upperPoint && lowerPoint && upperPoint.date === lowerPoint.date
-      ? { lower: lowerPoint.value, upper: upperPoint.value, date: upperPoint.date, fetchedAt: upper.fetchedAt }
-      : null;
 
   return { date: next.eventDate, timeEt: next.eventTimeEt, withProjections, target };
 }

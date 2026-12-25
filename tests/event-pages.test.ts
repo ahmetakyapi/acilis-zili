@@ -99,7 +99,8 @@ test("FRED eşitlemesinin slug'ları ve tarihsiz slug da eşleşir", () => {
 
 test("tohumdan FOMC: 14 Kasım 2026'dan sonra sıradaki 9 Aralık, nokta grafiğiyle", () => {
   const list = eventOccurrences(fomc, SEED);
-  assert.equal(list.length, 11);
+  /* 2027'de yedi karar: Fed ekimi strateji toplantısına ayırdı (12 Kasım 2026 duyurusu). */
+  assert.equal(list.length, 10);
   const now = new Date("2026-11-14T12:00:00Z");
   const upcoming = upcomingOccurrences(list, now);
   assert.equal(upcoming[0]?.eventDate, "2026-12-09");
@@ -115,11 +116,13 @@ test("tohumdan FOMC: 14 Kasım 2026'dan sonra sıradaki 9 Aralık, nokta grafiğ
 test("tohumdan TÜFE ve istihdam: gün başına tek satır, sıradaki tarihler", () => {
   const now = new Date("2026-11-14T12:00:00Z");
   const cpi = upcomingOccurrences(eventOccurrences(tufe, SEED), now);
-  assert.deepEqual(cpi.map((e) => e.eventDate), ["2026-12-10"]);
+  assert.deepEqual(cpi.slice(0, 2).map((e) => e.eventDate), ["2026-12-10", "2027-01-13"]);
+  assert.equal(cpi.length, 13);
   const jobs = upcomingOccurrences(eventOccurrences(nfp, SEED), now);
-  assert.deepEqual(jobs.map((e) => e.eventDate), ["2026-12-04", "2027-01-08"]);
-  /* PCE tohumda yok; FRED eşitlemesiyle gelir. Boş liste uydurma tarih üretmez. */
-  assert.deepEqual(eventOccurrences(pce, SEED), []);
+  assert.deepEqual(jobs.slice(0, 2).map((e) => e.eventDate), ["2026-12-04", "2027-01-08"]);
+  assert.equal(jobs.length, 13);
+  /* PCE 25 Aralık 2026'dan beri tohumda (BEA'nın 2027 listesi). */
+  assert.equal(eventOccurrences(pce, SEED)[0]?.eventDate, "2027-01-28");
   assert.deepEqual(occurrenceYears([]), []);
 });
 

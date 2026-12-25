@@ -35,6 +35,21 @@ test("FRED release check compares date-specific vintages and preserves transform
     assert.equal(calls.find(call => call.date === "2026-09-11")?.ttl, 60);
   });
 });
+test("TÜFE manşeti arındırılmamış endeksten, kurumun açıkladığı hanede", async () => {
+  const asked = new Set<string | null>();
+  await withFetch(async (input) => {
+    const url = new URL(String(input));
+    asked.add(url.searchParams.get("series_id"));
+    return Response.json({ observations: url.searchParams.get("realtime_start") === "2026-12-10"
+      ? [{ date: "2026-11-01", value: "3.67701" }, { date: "2026-10-01", value: "." }, { date: "2026-09-01", value: "3.73768" }]
+      : [{ date: "2026-09-01", value: "3.73768" }] });
+  }, async () => {
+    const result = await getReleasedObservation("CPIAUCSL", "2026-12-10");
+    assert.equal(result?.actual, "3.7");
+    assert.equal(result?.previous, "3.7");
+    assert.deepEqual([...asked], ["CPIAUCNS"]);
+  });
+});
 test("FRED revisions and unavailable vintages do not claim a new result", async () => {
   await withFetch(async () => Response.json({ observations: [{ date: "2026-07-01", value: "2.7" }] }), async () => {
     assert.equal(await getReleasedObservation("CPIAUCSL", "2026-09-11"), null);

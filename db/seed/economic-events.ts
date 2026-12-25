@@ -51,12 +51,29 @@ const CPI_RELEASES: { date: string; refTr: string; refEn: string }[] = [
   { date: "2026-10-14", refTr: "Eylül", refEn: "September" },
   { date: "2026-11-10", refTr: "Ekim", refEn: "October" },
   { date: "2026-12-10", refTr: "Kasım", refEn: "November" },
+  { date: "2027-01-13", refTr: "Aralık", refEn: "December" },
+  { date: "2027-02-11", refTr: "Ocak", refEn: "January" },
+  { date: "2027-03-10", refTr: "Şubat", refEn: "February" },
+  { date: "2027-04-13", refTr: "Mart", refEn: "March" },
+  { date: "2027-05-12", refTr: "Nisan", refEn: "April" },
+  { date: "2027-06-10", refTr: "Mayıs", refEn: "May" },
+  { date: "2027-07-14", refTr: "Haziran", refEn: "June" },
+  { date: "2027-08-11", refTr: "Temmuz", refEn: "July" },
+  { date: "2027-09-14", refTr: "Ağustos", refEn: "August" },
+  { date: "2027-10-14", refTr: "Eylül", refEn: "September" },
+  { date: "2027-11-10", refTr: "Ekim", refEn: "October" },
+  { date: "2027-12-10", refTr: "Kasım", refEn: "November" },
 ];
 
 /**
  * Kaynak: federalreserve.gov FOMC takvimi.
  * Faiz kararı toplantının ikinci günü 14:00 ET'de açıklanır;
  * SEP (nokta grafiği) olan toplantılar ayrıca işaretlenir.
+ *
+ * 2027 TAKVİMİ DEĞİŞTİ (Fed duyurusu, 12 Kasım 2026): 26-27 Ekim toplantısı
+ * yalnız para politikası stratejisi için, sonunda faiz kararı YOK; yılın son
+ * kararı 7-8 Aralık yerine 16-17 Kasım'da (projeksiyonlu). Listeden düşen
+ * günleri canlı takvimden `lib/calendar-sync.ts` siler.
  */
 const FOMC_DECISIONS: { date: string; sep: boolean }[] = [
   { date: "2026-09-16", sep: true },
@@ -68,9 +85,15 @@ const FOMC_DECISIONS: { date: string; sep: boolean }[] = [
   { date: "2027-06-09", sep: true },
   { date: "2027-07-28", sep: false },
   { date: "2027-09-15", sep: true },
-  { date: "2027-10-27", sep: false },
-  { date: "2027-12-08", sep: true },
+  { date: "2027-11-17", sep: true },
 ];
+
+/** Tutanak, kararın üç hafta sonrasında 14:00 ET'de çıkar (Fed'in kuralı). */
+const MINUTES_LAG_DAYS = 21;
+
+function plusDays(date: string, days: number): string {
+  return new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+}
 
 /** BLS kuralı: Employment Situation ayın ilk Cuma günü 08:30 ET. */
 const PAYROLL_RELEASES: { date: string; refTr: string; refEn: string }[] = [
@@ -80,6 +103,37 @@ const PAYROLL_RELEASES: { date: string; refTr: string; refEn: string }[] = [
   { date: "2026-11-06", refTr: "Ekim", refEn: "October" },
   { date: "2026-12-04", refTr: "Kasım", refEn: "November" },
   { date: "2027-01-08", refTr: "Aralık", refEn: "December" },
+  { date: "2027-02-05", refTr: "Ocak", refEn: "January" },
+  { date: "2027-03-05", refTr: "Şubat", refEn: "February" },
+  { date: "2027-04-02", refTr: "Mart", refEn: "March" },
+  { date: "2027-05-07", refTr: "Nisan", refEn: "April" },
+  { date: "2027-06-04", refTr: "Mayıs", refEn: "May" },
+  { date: "2027-07-02", refTr: "Haziran", refEn: "June" },
+  { date: "2027-08-06", refTr: "Temmuz", refEn: "July" },
+  { date: "2027-09-03", refTr: "Ağustos", refEn: "August" },
+  { date: "2027-10-08", refTr: "Eylül", refEn: "September" },
+  { date: "2027-11-05", refTr: "Ekim", refEn: "October" },
+  { date: "2027-12-03", refTr: "Kasım", refEn: "November" },
+];
+
+/**
+ * Kaynak: BEA yayın takvimi (bea.gov/news/schedule, "Personal Income and
+ * Outlays"), 25 Aralık 2026'da okundu; hepsi 08:30 ET. Liste BİTER ama
+ * FRED senkronu ilan edilen tarihleri kendisi de ekliyor.
+ */
+const PCE_RELEASES: { date: string; refTr: string; refEn: string }[] = [
+  { date: "2027-01-28", refTr: "Aralık", refEn: "December" },
+  { date: "2027-02-25", refTr: "Ocak", refEn: "January" },
+  { date: "2027-03-31", refTr: "Şubat", refEn: "February" },
+  { date: "2027-04-29", refTr: "Mart", refEn: "March" },
+  { date: "2027-05-27", refTr: "Nisan", refEn: "April" },
+  { date: "2027-06-25", refTr: "Mayıs", refEn: "May" },
+  { date: "2027-07-29", refTr: "Haziran", refEn: "June" },
+  { date: "2027-08-25", refTr: "Temmuz", refEn: "July" },
+  { date: "2027-09-30", refTr: "Ağustos", refEn: "August" },
+  { date: "2027-10-28", refTr: "Eylül", refEn: "September" },
+  { date: "2027-11-24", refTr: "Ekim", refEn: "October" },
+  { date: "2027-12-22", refTr: "Kasım", refEn: "November" },
 ];
 
 /* BAŞLIKLARDA EM DASH YOK. Sekiz olay adı "TÜFE — Ağustos Verisi" kalıbıyla
@@ -150,6 +204,19 @@ function fomcEvents(): EconomicEventSeed[] {
       },
     ];
 
+    const minutes = plusDays(date, MINUTES_LAG_DAYS);
+    events.push({
+      eventDate: minutes,
+      eventTimeEt: "14:00",
+      slug: `fomc-minutes-${minutes}`,
+      titleTr: "Fed Toplantı Tutanakları",
+      titleEn: "Fed Meeting Minutes",
+      importance: "medium",
+      unit: null,
+      fredSeriesId: null,
+      source: "federalreserve",
+    });
+
     if (sep) {
       events.push({
         eventDate: date,
@@ -166,6 +233,20 @@ function fomcEvents(): EconomicEventSeed[] {
 
     return events;
   });
+}
+
+function pceEvents(): EconomicEventSeed[] {
+  return PCE_RELEASES.map(({ date, refTr, refEn }) => ({
+    eventDate: date,
+    eventTimeEt: "08:30",
+    slug: `core-pce-${date}`,
+    titleTr: `${refTr} Çekirdek PCE Verisi`,
+    titleEn: `${refEn} Core PCE Data`,
+    importance: "high" as const,
+    unit: "%",
+    fredSeriesId: "PCEPILFE",
+    source: "bea-schedule",
+  }));
 }
 
 function payrollEvents(): EconomicEventSeed[] {
@@ -196,6 +277,13 @@ function payrollEvents(): EconomicEventSeed[] {
 }
 
 /**
+ * Takvimde tatil olmayan ama kararnameyle federal ofislerin kapandığı
+ * perşembeler. 24 Aralık 2026: DOL bülteninin ambargo satırı "Wednesday,
+ * December 23, 2026" (dol.gov/ui/data.pdf).
+ */
+const CLOSED_BY_ORDER = new Set(["2026-12-24"]);
+
+/**
  * Perşembe federal tatil mi — o hafta başvurular ÇARŞAMBA açıklanır (DOL:
  * Şükran Günü her yıl; 1 Ocak, 19 Haziran, 4 Temmuz, 11 Kasım ve 25 Aralık
  * perşembeye denk geldiğinde — ör. 3 Temmuz 2024, 18 Haziran ve 31 Aralık
@@ -204,6 +292,7 @@ function payrollEvents(): EconomicEventSeed[] {
  * çağrılır: kasımın 22–28'i arasındaki perşembe dördüncü perşembedir.
  */
 function federalHolidayThursday(date: string): boolean {
+  if (CLOSED_BY_ORDER.has(date)) return true;
   const [, month, day] = date.split("-").map(Number);
   if (month === 11 && day >= 22 && day <= 28) return true;
   return [
@@ -342,10 +431,19 @@ export function consumerSentimentEvents(from: string): EconomicEventSeed[] {
   }));
 }
 
-/** Kural ve listeden gelen, her senkronda yeniden üretilen seriler. */
-export function rollingEventSeeds(today: string): EconomicEventSeed[] {
+/** İlan edilmiş takvimler (BLS, BEA, Fed): tohum da günlük senkron da buradan. */
+export function announcedEventSeeds(): EconomicEventSeed[] {
+  return [...cpiEvents(), ...pceEvents(), ...payrollEvents(), ...fomcEvents()];
+}
+
+/**
+ * Kural ve listeden gelen, her senkronda yeniden üretilen seriler.
+ * `claimsFrom`: başvurular bugünden geriye de üretilebilir; kuralı düzelen
+ * geçmiş hafta kendini onarsın (24 Aralık 2026 perşembesi, gerçeği 23'ü).
+ */
+export function rollingEventSeeds(today: string, claimsFrom: string = today): EconomicEventSeed[] {
   return [
-    ...joblessClaimsEvents(today, JOBLESS_WEEKS),
+    ...joblessClaimsEvents(claimsFrom, JOBLESS_WEEKS),
     ...consumerConfidenceEvents(today, 12),
     ...consumerSentimentEvents(today),
   ];
@@ -355,9 +453,7 @@ export function economicEventSeeds(
   today: string = todayEt(),
 ): EconomicEventSeed[] {
   return [
-    ...cpiEvents(),
-    ...fomcEvents(),
-    ...payrollEvents(),
+    ...announcedEventSeeds(),
     /* Başlangıç ÇALIŞMA ANINDAN türer. Eskiden "2026-08-01" sabitti: tohum
        2027 yazında çalıştırıldığında geçmiş 40 haftayı yazıp geleceği boş
        bırakıyordu. Kural tabanlı olan tek seri bu olduğu için kendini
@@ -425,6 +521,7 @@ export function manualCoverage(today: string = todayEt()): SeriesCoverage[] {
       lastDate: lastOf(PAYROLL_RELEASES.map((r) => r.date)),
       auto: true,
     },
+    { label: "PCE (BEA)", lastDate: lastOf(PCE_RELEASES.map((r) => r.date)), auto: true },
   ].map((entry) => ({
     ...entry,
     daysLeft: entry.lastDate ? daysBetween(today, entry.lastDate) : 0,
