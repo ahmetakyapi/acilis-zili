@@ -284,12 +284,13 @@ ${footer}
 /**
  * Bölüm başlığı — postanın içindeki `h2`. Sitedeki panel başlığı gibi kutu
  * değil, ton: pirinç kısa çizgi + koyu başlık + istenirse sağda künye.
+ * `metaWide` telefonda gizlenen çizimi anlatır ve onunla birlikte gizlenir.
  */
-export function emailSection(title: string, meta?: string, first = false): string {
+export function emailSection(title: string, meta?: string, first = false, metaWide?: string): string {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:${first ? "6px" : "34px"} 0 14px">
 <tr><td style="padding:0 0 8px"><span style="display:block;width:28px;height:3px;border-radius:2px;background:${C.brass};font-size:0;line-height:0">&nbsp;</span></td></tr>
 <tr><td><h2 class="az-ink" style="margin:0;font-family:${FONT};font-size:20px;line-height:26px;font-weight:800;letter-spacing:-.02em;color:${C.ink}">${keepTogetherHtml(title)}</h2>${
-    meta ? `<p class="az-muted" style="margin:4px 0 0;font-family:${FONT};font-size:12px;line-height:18px;color:${C.muted}">${escapeHtml(meta)}</p>` : ""
+    meta ? `<p class="az-muted" style="margin:4px 0 0;font-family:${FONT};font-size:12px;line-height:18px;color:${C.muted}">${escapeHtml(meta)}${metaWide ? `<span class="az-hide-sm"> · ${escapeHtml(metaWide)}</span>` : ""}</p>` : ""
   }</td></tr>
 </table>`;
 }

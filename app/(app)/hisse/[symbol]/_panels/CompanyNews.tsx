@@ -124,7 +124,8 @@ export async function CompanyNews({
     );
     /* ÇEVİRİSİ EKSİK BAŞLIK O AN ÇEVRİLİR (18 Ekim, sahibinin isteği).
        Türkçe arayüzde eksikler tek çağrıda çevrilip tabloya yazılıyor;
-       panel en çok 4 saniye bekler, yetişmeyen çeviri arka planda biter ve
+       panel en çok 9 saniye bekler (kendi iskeletiyle akar, sayfa beklemez;
+       4 saniye soğuk çeviriye yetmiyor, ilk okur İngilizce görüyordu), yetişmeyen çeviri arka planda biter ve
        sonraki açılışta görünür. Aynı haber ikinci kez ücretlenmez. */
     const missing = shown
       .filter((item) => !trByProvider.has(item.providerId))
@@ -132,7 +133,7 @@ export async function CompanyNews({
       .filter((id): id is string => Boolean(id));
     if (locale === "tr" && missing.length > 0 && isTranslateConfigured()) {
       const job = translateNewsByIds(missing).catch(() => new Map<string, string>());
-      const done = await Promise.race([job, new Promise<Map<string, string>>((resolve) => setTimeout(() => resolve(new Map()), 4000))]);
+      const done = await Promise.race([job, new Promise<Map<string, string>>((resolve) => setTimeout(() => resolve(new Map()), 9000))]);
       for (const [providerId, id] of idByProvider) {
         const tr = done.get(id);
         if (tr) trByProvider.set(providerId, tr);

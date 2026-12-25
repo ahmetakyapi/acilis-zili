@@ -3,6 +3,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { and, desc, eq, gte, isNotNull, lte } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 import { z } from "zod";
+import { withAnalysisFigures } from "@/lib/earnings-consensus";
 import { ungroundedNumbers } from "@/lib/ai-grounding";
 import { toolStep, type ProgressStep } from "@/lib/ai-progress";
 import { runToolLoop, type LoopMessage, type LoopResponse } from "@/lib/ai-tool-loop";
@@ -11,7 +12,7 @@ import { BILINGUAL_RULES, ruleList } from "@/lib/claude-prompt-rules";
 import { selectNews } from "@/lib/ai-analysis-core";
 import { ClaudeBudgetError, releaseCall, reserveCall } from "@/lib/claude-budget";
 import { claudeKey } from "@/lib/claude-key";
-import { getHolidays, getStatus, getSymbolNames, guncelBilanco } from "@/lib/data";
+import { getAnalyses, getHolidays, getStatus, getSymbolNames, guncelBilanco } from "@/lib/data";
 import { db } from "@/lib/db";
 import { epsSurprise, revenueSurprise } from "@/lib/earnings-week";
 import { addEtDays, settledSessionOf, todayEt } from "@/lib/market-hours";
@@ -552,9 +553,11 @@ export function getEarningsInsight(symbol: string, client?: string): Promise<Ear
 }
 
 async function getEarningsInsightOnce(symbol: string, client?: string): Promise<EarningsInsight | null> {
-  const row = await latestReportedEarnings(symbol);
-  if (!row) return null;
-  const [bars, names] = await Promise.all([completedDailyBars(symbol), getSymbolNames([symbol])]);
+  const latest = await latestReportedEarnings(symbol);
+  if (!latest) return null;
+  const [bars, names, analyses] = await Promise.all([completedDailyBars(symbol), getSymbolNames([symbol]), getAnalyses("tr", { symbols: [symbol], limit: 8 })]);
+  /* Beklenti yayımlanmış analizle aynı çiftten (`earnings-consensus`). */
+  const row = withAnalysisFigures([latest], analyses, () => names[symbol]?.currency === "USD")[0]!;
   const company = names[symbol]?.name ?? symbol;
   const currency = earningsCurrency(names[symbol]?.currency);
   /* İlk tepki seansı: açılış öncesi açıklamada aynı gün, kapanış sonrasında

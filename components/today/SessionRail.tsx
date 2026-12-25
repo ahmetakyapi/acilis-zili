@@ -16,6 +16,8 @@ const MARKER_WIDTH_PX = 62;
 const MARKER_MORE_PX = 20;
 /** İki rozetin kenarları arasındaki en küçük nefes. */
 const MARKER_AIR_PX = 6;
+/** Uçtaki saat yazısının eni ("03:00"). */
+const END_LABEL_PX = 38;
 
 /**
  * İşaretlerin eksendeki yeri — çakışanlar İTİLİR, saatleri kaymaz.
@@ -205,6 +207,11 @@ export function SessionRail({
       ),
     [groups, width],
   );
+  /* Uca yaslanan olay rozeti eksenin uç saatini örtüyordu; değen yazı
+     çizilmez, saati rozet zaten söylüyor. */
+  const near = MARKER_WIDTH_PX / 2 + END_LABEL_PX;
+  const startCovered = width > 0 && xs.some((x) => x < near);
+  const endCovered = width > 0 && xs.some((x) => x > width - near);
 
   function choose(id: string) {
     requestFlowSelect(id);
@@ -365,7 +372,7 @@ export function SessionRail({
         ))}
       </div>
       <div className={styles.lane}>
-        <span data-label className={`numeral ${styles.end} ${styles.mark}`} style={markAt(0)}>{labels.start}</span>
+        <span data-label className={`numeral ${styles.end} ${styles.mark}`} data-covered={startCovered || undefined} style={markAt(0)}>{labels.start}</span>
         {labels.boundary && (hasNight || overnight) && (
           <span data-label className={`numeral ${styles.end} ${styles.boundary} ${styles.mark}`} style={markAt(sessionX, { left: pct(sessionX) })}>
             {labels.boundary}
@@ -396,7 +403,7 @@ export function SessionRail({
             </button>
           );
         })}
-        <span data-label className={`numeral ${styles.end} ${styles.mark}`} style={markAt(1)}>{labels.end}</span>
+        <span data-label className={`numeral ${styles.end} ${styles.mark}`} data-covered={endCovered || undefined} style={markAt(1)}>{labels.end}</span>
       </div>
     </div>
   );
