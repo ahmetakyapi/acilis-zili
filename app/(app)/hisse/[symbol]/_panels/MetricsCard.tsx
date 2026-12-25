@@ -1,3 +1,5 @@
+import { LocaleLink as Link } from "@/components/layout/LocaleLink";
+import { TermPeekArea } from "@/components/glossary/TermPeekArea";
 import { forwardPeOf } from "@/lib/forward-eps";
 import { getForwardEps, getKeyMetrics, getSpinOff } from "@/lib/stock-metrics";
 import { isSessionTrade } from "@/lib/market-hours";
@@ -387,6 +389,25 @@ export async function MetricsCard({
      sonuç değil, eksik verinin belirtisi; artık sakin tek satır (etiket ·
      değer · künye), kart başlık + bir satıra iniyor. Izgara bu durumda
      ince kartları yan yana dizer (stock.module.css → "SEYREK VE BOŞ"). */
+  /* Ölçünün adı sözlük penceresini açar; yalnız sözlükte karşılığı olan. */
+  const terms: Record<string, string> = {
+    [t.stock.peRatio]: "fk",
+    [t.stock.forwardPe]: "fk",
+    [t.valuation.priceToBook]: "pd-dd",
+    [t.stock.eps]: "hisse-basi-kar",
+    [t.stock.dividend]: "temettu-verimi",
+    [t.stock.beta]: "beta",
+    [t.stock.netMargin]: "net-kar-marji",
+    [t.stock.debtToEquity]: "borc-ozsermaye-orani",
+  };
+  const termLink = (label: string) =>
+    terms[label] ? (
+      <Link href={`/sozluk/${terms[label]}`} prefetch={false} data-peek={terms[label]} className={cn("tap-44", mx.term)}>
+        {label}
+      </Link>
+    ) : (
+      label
+    );
   const heroes = peerHeroes.length === 0 && cells.length <= 4 && cells.length >= 2 ? cells.filter((c) => c.value !== NO_VALUE) : peerHeroes;
   const rest = cells.filter((c) => !heroes.includes(c));
   return (
@@ -397,7 +418,10 @@ export async function MetricsCard({
        yirmişer piksel, yani liste seyreliyor ama hiçbir yerde delik yok.
        Dar ekranda ızgara tek sütuna düşüyor, gerilme olmuyor ve satırlar
        kendi doğal boylarında kalıyor. */
-    <div className={styles.metricsBody}>
+    <TermPeekArea
+      className={styles.metricsBody}
+      labels={{ title: t.glossary.definition, close: t.glossary.close, error: t.glossary.peekError, openFull: t.glossary.openFull }}
+    >
       {/* YERLEŞİM İMİ: seyrek ölçüde (≤ 4) değerleme ızgarası kolonlarını
           çözüyor (stock.module.css → "SEYREK ÖLÇÜDE KATILIM SOLA GEÇER",
           `:has(.metricsList[data-count])`). Liste artık iki kademeli ve o
@@ -409,7 +433,7 @@ export async function MetricsCard({
         <ul className={mx.heroes} data-n={heroes.length} data-motion-stagger>
           {heroes.map(({ label, value, cell, spread, gauge }) => (
             <li key={label} className={mx.hero} title={!spread && gauge?.aria ? gauge.aria : undefined}>
-              <span className={mx.heroLabel}>{label}</span>
+              <span className={mx.heroLabel}>{termLink(label)}</span>
               <span className={cn("numeral", mx.heroValue)}>{value}</span>
               {spread && cell ? (
                 <PeerStripFor label={label} value={value} spread={spread} format={cell.format} locale={locale} t={t} />
@@ -426,7 +450,7 @@ export async function MetricsCard({
         <dl className={mx.rows} data-motion-stagger>
           {rest.map(({ label, value, gauge }) => (
             <div key={label} className={mx.row} title={gauge?.aria || undefined}>
-              <dt>{label}</dt>
+              <dt>{termLink(label)}</dt>
               <dd className={cn("numeral", mx.rowValue, value === NO_VALUE && mx.rowEmpty)}>{value}</dd>
               {gauge?.caption ? <dd className={mx.rowNote}>{gauge.caption}</dd> : null}
             </div>
@@ -472,7 +496,7 @@ export async function MetricsCard({
           {t.stock.metricsMismatch}
         </p>
       )}
-    </div>
+    </TermPeekArea>
   );
 }
 

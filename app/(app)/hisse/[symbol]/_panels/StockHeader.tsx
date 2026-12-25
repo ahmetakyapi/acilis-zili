@@ -1,3 +1,4 @@
+import { getPortfolioPositions } from "@/lib/portfolio-data";
 import { getKeyMetrics } from "@/lib/stock-metrics";
 import { adsUnit } from "@/lib/company-card";
 import { usdMarketCapInputs } from "@/lib/market-cap";
@@ -131,7 +132,7 @@ export async function StockHeader({
   const memberP = sessionP.then((current) => {
     const userId = current?.user?.id;
     return userId
-      ? Promise.all([isOnWatchlist(userId, symbol), getUserAlerts(userId), getUserPercentAlerts(userId)])
+      ? Promise.all([isOnWatchlist(userId, symbol), getUserAlerts(userId), getUserPercentAlerts(userId), getPortfolioPositions(userId)])
       : null;
   });
   /* HAFTALIK DEĞİŞİM (19 Aralık 2026, sahibinin isteği: "haftalık değişimi
@@ -156,6 +157,13 @@ export async function StockHeader({
   const band = week52Band(
     metricsForBand.ok ? metricsForBand.data : null,
     quoteResult.ok ? quoteResult.data.price : null,
+  );
+
+  const positions = member?.[3];
+  const held = positions?.ok ? positions.positions.reduce((sum, row) => (row.symbol === symbol ? sum + row.quantity : sum), 0) : 0;
+  const heldLabel = t.stock.inPortfolio.replace(
+    "{n}",
+    new Intl.NumberFormat(locale === "en" ? "en-US" : "tr-TR", { maximumFractionDigits: 4 }).format(held),
   );
 
   const profile = profileResult.ok ? profileResult.data : null;
@@ -340,6 +348,11 @@ export async function StockHeader({
           <p className={styles.identitySub}>
             <span className={cn("numeral", styles.symbol)}>{symbol}</span>
             {unit && <span className="text-small font-semibold text-primary-ink">{unit}</span>}
+            {held > 0 && (
+              <Link href="/portfoy" rel="nofollow" prefetch={false} className="tap-44 text-small font-semibold text-primary-ink hover:underline">
+                {heldLabel}
+              </Link>
+            )}
           </p>
           {fund && (
             <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-tiny leading-tight text-muted">
@@ -431,17 +444,33 @@ export async function StockHeader({
                 bölmeden İÇERİYOR (20 Ekim, WCAG 2.5.3): İngilizce ad "Add
                 NVDA to Portfolio" idi ve sesli komutla "Add to Portfolio"
                 denince düğme bulunmuyordu; sözlükte sembol sona alındı. */}
-            <Link
-              href={`/portfoy?ekle=${symbol}`}
-              rel="nofollow"
-              aria-label={t.lira.portfolio.addFromStock.replace("{symbol}", symbol)}
-              title={t.lira.portfolio.addFromStock.replace("{symbol}", symbol)}
-              data-labeled=""
-              className="tap-44 inline-flex size-8 items-center justify-center rounded-sm text-muted transition-colors hover:bg-surface-elevated hover:text-soft"
-            >
-              <Briefcase weight="duotone" size={17} />
-              <span data-action-text>{t.stock.addToPortfolio}</span>
-            </Link>
+            {/* Pozisyonu olan üyeye "ekle" değil elindeki adet (25 Aralık
+                2026): sayfa, portföydeki hisseyi bilmiyordu. */}
+            {held > 0 ? (
+              <Link
+                href="/portfoy"
+                rel="nofollow"
+                aria-label={heldLabel}
+                title={heldLabel}
+                data-labeled=""
+                className="tap-44 inline-flex size-8 items-center justify-center rounded-sm text-primary-ink transition-colors hover:bg-surface-elevated"
+              >
+                <Briefcase weight="fill" size={17} />
+                <span data-action-text>{heldLabel}</span>
+              </Link>
+            ) : (
+              <Link
+                href={`/portfoy?ekle=${symbol}`}
+                rel="nofollow"
+                aria-label={t.lira.portfolio.addFromStock.replace("{symbol}", symbol)}
+                title={t.lira.portfolio.addFromStock.replace("{symbol}", symbol)}
+                data-labeled=""
+                className="tap-44 inline-flex size-8 items-center justify-center rounded-sm text-muted transition-colors hover:bg-surface-elevated hover:text-soft"
+              >
+                <Briefcase weight="duotone" size={17} />
+                <span data-action-text>{t.stock.addToPortfolio}</span>
+              </Link>
+            )}
             {/* PAYLAŞ KALBİN YANINDA (30 Eylül, sahibinin isteği: "böyle
                 ekranlara hep paylaş"). Aynı simge ölçüsü (32, dokunma 44);
                 telefonda işletim sisteminin paylaşım sayfası açılıyor. */}

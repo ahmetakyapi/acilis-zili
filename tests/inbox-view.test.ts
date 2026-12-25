@@ -65,3 +65,10 @@ test("yazı bildirimi: başlık cümle, gövde ayrıntı; gruplar", () => {
   assert.equal(groupOf("post_approved"), "posts");
   assert.equal(groupOf("earnings"), "earnings");
 });
+
+test("günlü bilanço hatırlatması aynı okunur (25 Aralık 2026)", () => {
+  const one = readInboxItem({ kind: "earnings", title: "Bilanço Yarın", body: "NVDA yarın (29 Aralık Salı) kapanış sonrası bilanço açıklıyor.", url: "/bilancolar/takip" });
+  assert.equal(one.symbol, "NVDA");
+  const many = readInboxItem({ kind: "earnings", title: "Bilanço Yarın", body: "Takip ettiğin 2 şirket yarın (29 Aralık Salı) bilanço açıklıyor: AAPL, F", url: "/bilancolar/takip" });
+  assert.deepEqual(many.symbols, ["AAPL", "F"]);
+});

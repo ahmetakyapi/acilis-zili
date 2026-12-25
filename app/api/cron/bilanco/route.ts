@@ -5,6 +5,9 @@ import { db } from "@/lib/db";
 import { notificationPrefs, notifications, watchlistItems, watchlists } from "@/lib/schema";
 import { getEarningsWithOverrides } from "@/lib/earnings-overrides";
 import { addEtDays, todayEt } from "@/lib/market-hours";
+import { normalizeTiming } from "@/lib/expected-move";
+import { formatEtDateLong } from "@/lib/utils";
+import { getEarningsBetweenResult } from "@/lib/data";
 import { notifyUser } from "@/lib/notifications";
 import { getDictionary } from "@/lib/i18n";
 import { withLocale } from "@/lib/i18n/routing";
@@ -139,6 +142,12 @@ async function run(): Promise<NextResponse> {
     /* tablo yok */
   }
 
+  /* OTURUM EKRANLARLA AYNI SÜZGEÇTEN (`dropDoubtfulWindows`): ham takvimin
+     saati çoğu şirkette sağlayıcının tahmini. Kanıtlanmayan pencere yazılmaz;
+     bu okuma düşerse hatırlatma penceresiz gider. */
+  const vetted = await getEarningsBetweenResult(tomorrow, tomorrow).catch(() => null);
+  const windows = new Map((vetted?.ok ? vetted.rows : []).map((row) => [row.symbol, normalizeTiming(row.hour)]));
+
   let delivered = 0;
   let skipped = 0;
   for (const [userId, symbols] of byUser) {
@@ -154,9 +163,15 @@ async function run(): Promise<NextResponse> {
         const t = getDictionary(locale).notifications;
         const named = list.slice(0, LISTED_SYMBOLS).join(", ");
         const rest = list.length - LISTED_SYMBOLS;
+        const window = windows.get(list[0]!) ?? null;
         const body = (list.length === 1 ? t.earningsBodyOne : t.earningsBody)
           .replace("{symbols}", rest > 0 ? `${named} +${rest}` : named)
-          .replace("{n}", String(list.length));
+          .replace("{n}", String(list.length))
+          /* Gün ve oturum yazılı: kutuda ertesi gün okunan "yarın" tek
+             başına hangi günü anlattığını söylemiyor. */
+          .replace("{date}", formatEtDateLong(tomorrow, locale))
+          .replace("{window}", window ? t.earningsWindow[window] : "")
+          .replace(/ +(?=[ .])/g, "");
         return {
           title: t.earningsTitle,
           body,
