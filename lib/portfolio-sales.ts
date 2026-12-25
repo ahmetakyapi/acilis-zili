@@ -230,3 +230,22 @@ export function yearTotals(views: readonly SaleView[]): YearTotal[] {
   }
   return [...byYear.values()].sort((a, b) => (a.year < b.year ? 1 : -1));
 }
+
+type Pnl = { pnlUsd: number; pnlTl: number | null };
+
+/**
+ * Açık pozisyonların kârı ile satışlarınki bir arada: kazandıran parti
+ * satılınca açık liste tek başına zararda görünür. Bir tarafın lirası
+ * bilinmiyorsa lira toplamı boş kalır; fiyatı okunamayan pozisyon varsa
+ * çağıran `open: null` verir ve toplam hiç yazılmaz (kısmi sayı yok).
+ */
+export function overallPnl(open: Pnl | null, years: readonly Pnl[]): Pnl | null {
+  if (!open || years.length === 0) return null;
+  return years.reduce<Pnl>(
+    (sum, year) => ({
+      pnlUsd: sum.pnlUsd + year.pnlUsd,
+      pnlTl: sum.pnlTl === null || year.pnlTl === null ? null : sum.pnlTl + year.pnlTl,
+    }),
+    { pnlUsd: open.pnlUsd, pnlTl: open.pnlTl },
+  );
+}

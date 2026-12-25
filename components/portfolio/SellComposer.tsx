@@ -16,6 +16,7 @@ import { formatIsoDate } from "@/lib/fx";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/config";
 import { planFifoSale } from "@/lib/portfolio-sales";
+import { splitLabel } from "@/lib/portfolio-splits";
 import { cn, directionOf, directionText, formatPercent, formatPrice } from "@/lib/utils";
 import type { PortfolioLabels } from "./PortfolioWorkbench";
 import styles from "./Workbench.module.css";
@@ -101,7 +102,7 @@ export function SellComposer({
         const data = await suggestPriceAction(sym, day);
         if (live) setSuggestion({ key: suggestKey, data });
       } catch {
-        if (live) setSuggestion({ key: suggestKey, data: { price: null, fx: null } });
+        if (live) setSuggestion({ key: suggestKey, data: { price: null, fx: null, split: null } });
       }
     }, SUGGEST_DEBOUNCE_MS);
     return () => {
@@ -111,6 +112,12 @@ export function SellComposer({
   }, [suggestKey]);
   const suggestReady = suggestion.key === suggestKey && suggestKey !== "";
   const offer = suggestReady ? suggestion.data?.price ?? null : null;
+  const split = suggestReady ? suggestion.data?.split ?? null : null;
+  const splitHint = split
+    ? C.splitSince
+        .replace("{date}", formatIsoDate(split.date, locale))
+        .replace("{ratio}", splitLabel(split, (value) => formatDecimalInput(value, locale)))
+    : null;
   const offerDigits = offer && offer.value < 1 ? 4 : 2;
   const offerText = offer ? formatDecimalInput(offer.value, locale, { money: true, maxFraction: offerDigits }) : "";
   const offerLabel = offer
@@ -247,7 +254,7 @@ export function SellComposer({
             onValidityChange={setDateTextValid}
             onChange={setDate}
           />
-          <Help id={`${formId}-soldAt-help`} error={visible("soldAt")} />
+          <Help id={`${formId}-soldAt-help`} error={visible("soldAt")} hint={splitHint} />
         </div>
       </div>
 

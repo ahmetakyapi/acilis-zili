@@ -3,6 +3,7 @@ import { Panel, PanelHeader, LogoTile } from "@/components/ui/primitives";
 import { formatIsoDate, formatLira } from "@/lib/fx";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import type { RealizedData } from "@/lib/portfolio-sales-data";
+import { overallPnl } from "@/lib/portfolio-sales";
 import type { SymbolMeta } from "@/lib/data";
 import { cn, directionOf, directionText, formatPercent, formatPrice, NO_VALUE } from "@/lib/utils";
 import { UndoSaleButton } from "./PortfolioClient";
@@ -20,11 +21,14 @@ import { UndoSaleButton } from "./PortfolioClient";
  */
 export function RealizedPanel({
   data,
+  open = null,
   names,
   locale,
   t,
 }: {
   data: RealizedData;
+  /** Açık pozisyonların toplam kârı; biri bile fiyatsızsa `null`. */
+  open?: { pnlUsd: number; pnlTl: number | null } | null;
   names: Record<string, SymbolMeta | undefined>;
   locale: Locale;
   t: Dictionary;
@@ -33,6 +37,7 @@ export function RealizedPanel({
   if (!data.available) return null;
   const usd = (value: number, signed = false) =>
     `${signed && value > 0 ? "+" : ""}${formatPrice(value, locale, { currency: true })}`;
+  const overall = overallPnl(open, data.years);
   const qtyFormat = new Intl.NumberFormat(locale === "tr" ? "tr-TR" : "en-US", { maximumFractionDigits: 8 });
 
   return (
@@ -59,6 +64,15 @@ export function RealizedPanel({
               </div>
             ))}
           </div>
+          {overall && (
+            <p className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 border-t border-line px-4 py-3 sm:px-5">
+              <span className="text-small font-semibold text-strong">{S.overall}</span>
+              <span className={cn("numeral text-read font-semibold", directionText(directionOf(overall.pnlUsd)))}><Money>{usd(overall.pnlUsd, true)}</Money></span>
+              {overall.pnlTl !== null && (
+                <span className={cn("numeral text-read font-semibold", directionText(directionOf(overall.pnlTl)))}><Money>{formatLira(overall.pnlTl, locale, 2, true)}</Money></span>
+              )}
+            </p>
+          )}
 
           <ul className="border-t border-line">
             {data.views.map((view) => (

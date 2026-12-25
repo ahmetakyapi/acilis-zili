@@ -488,7 +488,7 @@ async function PortfolioBody({
         )}
       />
 
-      <RealizedPanel data={realized} names={realizedNames} locale={locale} t={t} />
+      <RealizedPanel data={realized} open={unpriced.length === 0 ? { pnlUsd: totals.pnlUsd, pnlTl: totals.pnlTl } : null} names={realizedNames} locale={locale} t={t} />
 
       {/* Teknik analizi yapılan pozisyonların planı — kesişim yoksa panel
           hiç çizilmiyor (components/portfolio/PortfolioTechnical.tsx). */}

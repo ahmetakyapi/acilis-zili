@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { planFifoSale, planSaleUndo, saleViews, yearTotals, type SaleLot, type SalePart } from "../lib/portfolio-sales";
+import { planFifoSale, planSaleUndo, saleViews, yearTotals, type SaleLot, type SalePart, overallPnl } from "../lib/portfolio-sales";
 
 /** Portföy satışı: FIFO planı ve gerçekleşen kâr (lib/portfolio-sales.ts). */
 
@@ -101,4 +101,11 @@ test("geri alma: eşi kalmamış parça yeniden açılır, maliyeti farklı part
   const undo = planSaleUndo(parts, [lot("b", 3, 100, "2025-03-03"), lot("c", 1, 90, "2025-01-03")]);
   assert.deepEqual(undo.restore, [{ lotId: "b", quantity: 2 }]);
   assert.deepEqual(undo.reopen, [parts[1], parts[2]]);
+});
+
+test("açık ve satılmış kâr toplanır; bilinmeyen lira ve fiyat toplama uydurulmaz", () => {
+  assert.deepEqual(overallPnl({ pnlUsd: -100, pnlTl: 50 }, [{ pnlUsd: 250, pnlTl: 20 }, { pnlUsd: 10, pnlTl: 5 }]), { pnlUsd: 160, pnlTl: 75 });
+  assert.deepEqual(overallPnl({ pnlUsd: 1, pnlTl: 1 }, [{ pnlUsd: 2, pnlTl: null }]), { pnlUsd: 3, pnlTl: null });
+  assert.equal(overallPnl(null, [{ pnlUsd: 2, pnlTl: 2 }]), null);
+  assert.equal(overallPnl({ pnlUsd: 1, pnlTl: 1 }, []), null);
 });

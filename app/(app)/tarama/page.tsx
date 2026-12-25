@@ -101,7 +101,9 @@ const SORT_KEYS = SCREEN_SORTS;
 type SortKey = (typeof SORT_KEYS)[number];
 type SortDir = "asc" | "desc";
 
-const PAGE_STEP = 60;
+/* 30 (25 Aralık 2026; önce 60): telefonda tablo tek başına 3.700 pikseldi ve
+   altındaki dağılıma inilmiyordu. Devamı `MoreBand`da. */
+const PAGE_STEP = 30;
 
 /** Sektör şeridinde parçanın içine sayı yazılan en küçük pay (ad, CSS kap sorgusuyla sığınca). */
 const SEGMENT_LABEL_MIN = 0.05;
@@ -768,7 +770,7 @@ async function ScreenerTable({
 
       {/* SONUCUN GÖRÜNÜMÜ — kümenin şekli (sektör şeridi + dağılım) TABLONUN
           ALTINDA (25 Ekim, ikinci tur). İlk hâlinde tablonun üstündeydi:
-          tablo 60 satırı sırayla söylüyordu, kümenin şekli hiçbir satırdan
+          tablo satırları sırayla söylüyordu, kümenin şekli hiçbir satırdan
           okunmuyordu. Ama 1280×800'de panel ilk ekranın kalanını kaplıyor ve
           ekranın asıl işi olan sonuç tablosu ilk ekranda hiç görünmüyordu
           (sahibinin isteği: "kaydırılmadan da görünebilsin"; teknik ve
