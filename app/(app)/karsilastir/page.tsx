@@ -1,3 +1,4 @@
+import { indexMemberOf } from "@/db/seed/indices";
 import { getKeyMetrics } from "@/lib/stock-metrics";
 import { PageShare } from "@/components/article/PageShare";
 import { MotionExperience, ScrollProgress } from "@/components/motion/PremiumMotion";
@@ -60,7 +61,7 @@ import {
   formatMoneyCompact,
   formatEtDateCompact,
   formatPercent,
-  formatPercentPlain,
+  formatLevelPercent, formatPercentPlain,
   formatPrice,
   peRatioOf,
   NO_VALUE,
@@ -336,6 +337,9 @@ export async function CompareBoard({
   const status = await getStatus();
   const notice = feedNotice(status, locale, t);
 
+  /* Sembol tablosunun sektör sütununu yalnız elle koşan bir betik dolduruyor
+     ve satır hep boştu; GICS üyeliği yedek. */
+  const sectorOf = (symbol: string) => names[symbol]?.sector ?? indexMemberOf(symbol)?.sector;
   const [quotesResult, names, barsBySymbol, ...metricResults] =
     await Promise.all([
       getDisplayQuotes(symbols, status),
@@ -691,7 +695,7 @@ export async function CompareBoard({
       value: (i) => {
         const metrics = metricResults[i];
         return metrics?.ok && metrics.data.netMarginPct !== null
-          ? formatPercentPlain(metrics.data.netMarginPct, locale, 1)
+          ? formatLevelPercent(metrics.data.netMarginPct, locale)
           : NO_VALUE;
       },
     },
@@ -702,7 +706,7 @@ export async function CompareBoard({
       group: "company",
       key: "sector",
       label: t.compare.sector,
-      value: (i) => sectorLabel(names[symbols[i]]?.sector, locale) ?? NO_VALUE,
+      value: (i) => sectorLabel(sectorOf(symbols[i]), locale) ?? NO_VALUE,
     },
     {
       group: "company",
@@ -1090,7 +1094,7 @@ export async function CompareBoard({
           </p>
           <ul className="pb-3">
             {symbols.map((symbol) => {
-              const sektor = sectorLabel(names[symbol]?.sector, locale);
+              const sektor = sectorLabel(sectorOf(symbol), locale);
               const sanayi = industryLabel(names[symbol]?.industry, locale);
               return (
                 <li

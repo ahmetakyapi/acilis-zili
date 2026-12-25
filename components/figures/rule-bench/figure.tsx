@@ -34,7 +34,7 @@ export function RuleBenchFigure({ data, t }: { data: ScreenData; locale: string;
     };
   });
   const bench: BenchData = { symbol: data.symbol, stations, score: data.result.score, eliminated: data.result.eliminated };
-  const counts = { pass: 0, warn: 0, fail: 0, na: 0 } as Record<CheckStatus, number>;
+  const counts = { pass: 0, warn: 0, fail: 0, neutral: 0, na: 0 } as Record<CheckStatus, number>;
   for (const check of data.result.checks) counts[check.status]++;
   const band = data.result.band ?? "none";
 

@@ -114,23 +114,23 @@ export type DialSlice = {
 
 /**
  * Halka kategori dilimlerine ayrılıyor: her dilimin boyu kategorinin
- * AĞIRLIĞI (ölçülen kategoriler arasında payı), dolu kısmı kategori PUANI.
+ * PUANA GİREN AĞIRLIĞI (`effectiveWeight`; ölçülen kategoriler arasında payı), dolu kısmı kategori PUANI.
  * Dolu kısımların toplamı motorun ağırlıklı ortalamasının ta kendisi
  * (lib/screening.ts → `raw`), yani halka yanında yazan puanla aynı sayıyı
  * çiziyor. Elenen hissede puan tavana (`ELIMINATED_CAP`) kırpılıyor ve
  * dilimler o sayıyı vermez: orada dilim yok, tek halka kalır (null).
  */
 export function dialSlices(
-  categories: readonly { category: string; score: number | null; weight: number }[],
+  categories: readonly { category: string; score: number | null; effectiveWeight: number }[],
   eliminated: boolean,
 ): DialSlice[] | null {
   if (eliminated) return null;
   const scored = categories.filter((c) => c.score !== null);
-  const total = scored.reduce((sum, c) => sum + c.weight, 0);
+  const total = scored.reduce((sum, c) => sum + c.effectiveWeight, 0);
   if (total <= 0) return null;
   let start = 0;
   return scored.map((c) => {
-    const slice = { category: c.category, start, length: c.weight / total, fill: Math.max(0, Math.min(1, c.score! / 100)) };
+    const slice = { category: c.category, start, length: c.effectiveWeight / total, fill: Math.max(0, Math.min(1, c.score! / 100)) };
     start += slice.length;
     return slice;
   });

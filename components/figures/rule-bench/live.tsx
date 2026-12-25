@@ -38,7 +38,7 @@ export type BenchLabels = {
   blocked: string;
 };
 
-const STATUS_ORDER: CheckStatus[] = ["pass", "warn", "fail", "na"];
+const STATUS_ORDER: CheckStatus[] = ["pass", "warn", "fail", "neutral", "na"];
 
 export function RuleBenchLive({
   data,

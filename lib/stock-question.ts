@@ -60,7 +60,7 @@ import { GROUNDING, NO_ADVICE, NUMBERS, OWNER_VIEW, UNTRUSTED_READER, VOICE } fr
 import { isTechnicalSymbol } from "@/lib/technical";
 import { getTechnicalDetail } from "@/lib/technical-data";
 import { getSectorMetrics } from "@/lib/symbol-metrics";
-import { bandFiyatiKapsiyorMu, formatMoneyCompact, formatPercentPlain, formatPercentText, formatPrice, peRatioOf, safeExternalUrl } from "@/lib/utils";
+import { bandFiyatiKapsiyorMu, formatMoneyCompact, formatLevelPercent, formatPercentPlain, formatPercentText, formatPrice, peRatioOf, safeExternalUrl } from "@/lib/utils";
 
 /**
  * BU HİSSEYE SOR (24 Ekim, "sayfanın içinde Claude") — /hisse/[symbol]'da
@@ -483,7 +483,7 @@ async function buildContext(symbol: string, locale: Locale): Promise<Context> {
         earningsPerShareTtm: consistent && m.eps !== null ? money(m.eps) : null,
         /* Verim yalnız `dividends` bloğunda (24 Aralık 2026): aynı oran iki
            blokta iki ayrı sayıydı, sağlayıcının alanı yıllar öncesinde kalmış. */
-        netMargin: m.netMarginPct !== null && m.netMarginPct !== undefined ? formatPercentPlain(m.netMarginPct, locale, 1) : null,
+        netMargin: m.netMarginPct !== null && m.netMarginPct !== undefined ? formatLevelPercent(m.netMarginPct, locale) : null,
         debtToEquity: m.debtToEquity !== null && m.debtToEquity !== undefined ? formatPrice(m.debtToEquity, locale) : null,
         beta: m.beta ? formatPrice(m.beta, locale) : null,
         /* Uçlara uzaklık KODDA hesaplanır (14 Kasım): "zirvesine ne kadar

@@ -42,7 +42,7 @@ export function CategoryPanel({ data, t }: { data: ScreenData; t: T }) {
             <div key={entry.category} className={styles.cat} data-status={status}>
               <span className={styles.catName}>{t.categories[entry.category]}</span>
               <span className={styles.catScore} data-empty={entry.score === null}>
-                {entry.score === null ? t.status.na : Math.round(entry.score)}
+                {entry.score === null ? (entry.measured > 0 ? t.status.neutral : t.status.na) : Math.round(entry.score)}
               </span>
               <span className={styles.catMeta}>
                 {t.weight.replace("{n}", String(entry.weight))} ·{" "}
@@ -122,8 +122,8 @@ function CheckGroup({
             <li key={check.id} className={styles.row} data-status={check.status}>
               <span className={styles.rowName}>{t.checks[check.id].name}</span>
               <span className={styles.rowRule}>{t.checks[check.id].rule}</span>
-              <span className={styles.rowValue} data-empty={value === null}>
-                {value ?? NO_VALUE /* tek işaret "–" (lib/utils); uzun çizgi "—" idi (10 Kasım) */}
+              <span className={styles.rowValue} data-empty={value === null && !(check.id === "runway" && check.status === "pass")}>
+                {value ?? (check.id === "runway" && check.status === "pass" ? t.cashPositive : NO_VALUE) /* tek işaret "–" (lib/utils); uzun çizgi "—" idi (10 Kasım) */}
               </span>
               <span className={styles.rowStatus}>
                 {/* İKONLU HAP (10 Kasım). Durum noktalı bir rozetti; sitenin

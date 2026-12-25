@@ -201,6 +201,15 @@ export async function rememberOwnMetrics(
   await upsert(symbol, sector, currency, storedMetricsFrom(raw));
 }
 
+/** Bu andan önce yazılan satırlar `dropUnreliable`dan geçmedi. */
+const UNRELIABLE_BEFORE = new Date("2026-12-26T00:00:00Z");
+
+/** Donmuş özkaynak oranı ya da şişmiş banka büyümesi taşıyor olabilir: tur
+ *  günde 15 sembolle yedi hafta sürer, bunlar bir kez öne alınır. */
+export function looksUnreliable(sector: string | null, m: StoredMetrics): boolean {
+  return (m.debtToEquity ?? 0) > 10 || Math.abs(m.roeTTM ?? 0) > 150 || (sector === "Financials" && (m.revenueGrowthTTMYoy ?? 0) > 30);
+}
+
 /**
  * Cron adımı: hiç yazılmamış semboller önce, sonra en eski güncellenenler.
  *
@@ -217,10 +226,15 @@ export async function refreshSymbolMetrics({
   outOfTime: () => boolean;
 }): Promise<string> {
   let existing: Map<string, number>;
+  const suspect = new Set<string>();
   try {
     const rows = await db
-      .select({ symbol: symbolMetrics.symbol, updatedAt: symbolMetrics.updatedAt })
+      .select({ symbol: symbolMetrics.symbol, updatedAt: symbolMetrics.updatedAt, sector: symbolMetrics.sector, metrics: symbolMetrics.metrics })
       .from(symbolMetrics);
+    for (const row of rows) {
+      const metrics = parseStoredMetrics(row.metrics);
+      if (metrics && row.updatedAt < UNRELIABLE_BEFORE && looksUnreliable(row.sector, metrics)) suspect.add(row.symbol);
+    }
     existing = new Map(rows.map((row) => [row.symbol, row.updatedAt.getTime()]));
   } catch {
     return "atlandı: symbol_metrics tablosu yok";
@@ -232,7 +246,7 @@ export async function refreshSymbolMetrics({
     .sort((a, b) => a.sector.localeCompare(b.sector));
   const stale = universe
     .filter((entry) => existing.has(entry.symbol))
-    .sort((a, b) => existing.get(a.symbol)! - existing.get(b.symbol)!);
+    .sort((a, b) => Number(suspect.has(b.symbol)) - Number(suspect.has(a.symbol)) || existing.get(a.symbol)! - existing.get(b.symbol)!);
   const targets = [...missing, ...stale].slice(0, limit);
   if (targets.length === 0) return "0";
 

@@ -6,7 +6,7 @@
 :is(.cat,.row,.gate,.points li,.flagList li,.flagCounts > span)[data-status="pass"] { --st: var(--up); --st-wash: var(--up-wash); }
 :is(.cat,.row,.gate,.points li,.flagList li,.flagCounts > span)[data-status="warn"] { --st: var(--brass); --st-wash: var(--brass-wash); }
 :is(.cat,.row,.gate,.points li,.flagList li,.flagCounts > span)[data-status="fail"] { --st: var(--down); --st-wash: var(--down-wash); }
-:is(.cat,.row,.gate,.points li,.flagList li,.flagCounts > span)[data-status="na"] { --st: var(--text-muted); --st-wash: var(--surface-sunken); }
+:is(.cat,.row,.gate,.points li,.flagList li,.flagCounts > span):is([data-status="na"], [data-status="neutral"]) { --st: var(--text-muted); --st-wash: var(--surface-sunken); }
 
 :is(.mini,.bandPill)[data-band="strong"],:is(.mini,.bandPill)[data-band="worth"] { --band: var(--up); --band-wash: var(--up-wash); }
 :is(.mini,.bandPill)[data-band="mixed"] { --band: var(--brass); --band-wash: var(--brass-wash); }

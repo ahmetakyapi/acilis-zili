@@ -53,7 +53,7 @@
 .rb-lamp[data-on][data-status="fail"] > .iso-solid > .iso-top { fill: var(--anatomy-red); }
 .rb-lamp[data-on][data-status="fail"] > .iso-solid > .iso-edge { stroke: var(--anatomy-red); }
 /* Verisi olmayan kural hiç yanmaz; çerçevesi de soluk. */
-.rb-lamp[data-status="na"] > .iso-solid > .iso-edge { stroke: var(--anatomy-faint); }
+.rb-lamp:is([data-status="na"], [data-status="neutral"]) > .iso-solid > .iso-edge { stroke: var(--anatomy-faint); }
 
 
 /* İnen kapı kolu: eleme bu figürde bir hüküm, rengi kalan kuralın rengi. */

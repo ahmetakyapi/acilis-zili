@@ -42,3 +42,44 @@ export function bandsOverlap(own: { low: number; high: number }, low: unknown, h
   if (typeof low !== "number" || typeof high !== "number") return true;
   return low <= own.high && high >= own.low;
 }
+
+/** Özkaynağa bölünen ya da özkaynağın kendisi olan alanlar. */
+const EQUITY_FIELDS = [
+  "roeTTM", "roeRfy", "roe5Y", "pb", "pbQuarterly", "pbAnnual",
+  "bookValuePerShareQuarterly", "bookValuePerShareAnnual",
+  "tangibleBookValuePerShareQuarterly", "tangibleBookValuePerShareAnnual",
+  "totalDebt/totalEquityQuarterly", "totalDebt/totalEquityAnnual",
+  "longTermDebt/equityQuarterly", "longTermDebt/equityAnnual",
+];
+const REVENUE_GROWTH_FIELDS = ["revenueGrowthTTMYoy", "revenueGrowthQuarterlyYoy", "revenueGrowth3Y", "revenueGrowth5Y"];
+/** İki bilanço dönemi: bundan eski özkaynak, son bilançonun özkaynağı değil. */
+const EQUITY_LAG_MS = 200 * 86_400_000;
+
+/**
+ * SAĞLAYICININ DONMUŞ VE KARIŞIK ALANLARI (25 Aralık 2026, ölçüldü).
+ *
+ * 1) Özkaynağı eksiye düşen şirkette sağlayıcı özkaynaklı oranları yazmayı
+ *    bırakıyor ve düz alanda SON ARTI çeyreği tutuyor: PM'nin PD/DD'si
+ *    (2.558) ve borç/özsermayesi (186) Mart 2012'den, HCA ve LOW'unki
+ *    2021'den. Serinin dönem tarihi bunu söylüyor: özkaynak serisi varlık
+ *    serisinden iki dönemden fazla gerideyse oranlar boşaltılır ve
+ *    `negativeEquity` işaretlenir (skor kartı bu şirketi borçta sona koyar).
+ * 2) Büyük bankalarda satış serisi hiç yok, düz alan ise brüt faiz gelirini
+ *    net gelire bölüyor: JPM +%109, BAC +%99, C +%99 (SEC'e göre %5–13).
+ *    Satış serisi olmayan şirkette gelir büyümesi bilinmiyor sayılır.
+ */
+export function dropUnreliable(metric: Record<string, unknown>, quarterly: Series | null): Record<string, unknown> {
+  if (!quarterly) return metric;
+  const latest = (key: string) => Math.max(...(quarterly[key] ?? []).map((point) => Date.parse(point.period)).filter(Number.isFinite));
+  const balance = latest("totalDebtToTotalAsset");
+  const equity = latest("bookValue");
+  const next = { ...metric };
+  if (Number.isFinite(balance) && Number.isFinite(equity) && balance - equity > EQUITY_LAG_MS) {
+    for (const key of EQUITY_FIELDS) if (key in next) next[key] = null;
+    next.negativeEquity = true;
+  }
+  if (Number.isFinite(equity) && !quarterly.salesPerShare?.length) {
+    for (const key of REVENUE_GROWTH_FIELDS) if (key in next) next[key] = null;
+  }
+  return next;
+}

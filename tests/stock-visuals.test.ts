@@ -89,12 +89,12 @@ test("eşik kulvarı: ölçeği olmayan kural ve boş değer çizilmez", () => {
 
 test("halka dilimleri: dolu kısımların toplamı ağırlıklı puan", () => {
   const cats = [
-    { category: "growth", score: 75, weight: 30 },
-    { category: "strength", score: 100, weight: 20 },
-    { category: "profitability", score: 100, weight: 15 },
-    { category: "health", score: 50, weight: 15 },
-    { category: "ownership", score: null, weight: 10 },
-    { category: "catalyst", score: 25, weight: 10 },
+    { category: "growth", score: 75, effectiveWeight: 30 },
+    { category: "strength", score: 100, effectiveWeight: 20 },
+    { category: "profitability", score: 100, effectiveWeight: 15 },
+    { category: "health", score: 50, effectiveWeight: 15 },
+    { category: "ownership", score: null, effectiveWeight: 10 },
+    { category: "catalyst", score: 25, effectiveWeight: 10 },
   ];
   const slices = dialSlices(cats, false)!;
   assert.equal(slices.length, 5, "ölçülmeyen kategori dilim almaz");

@@ -1,3 +1,4 @@
+import { indexMemberOf } from "@/db/seed/indices";
 import { getMetricUnit, getRawMetrics } from "@/lib/stock-metrics";
 import "server-only";
 import { unstable_cache } from "next/cache";
@@ -142,6 +143,7 @@ async function build(symbols: string[], range: CompareRange): Promise<Built | nu
     stocks: list.map((s, i) => {
       const meta = names[s.symbol];
       const metric = metrics[i];
+      const gics = meta?.sector ?? indexMemberOf(s.symbol)?.sector ?? null;
       const raw = metric?.ok ? metric.data : null;
       const m = raw ? storedMetricsFrom(raw) : null;
       const forwardPe = raw && typeof raw.forwardPE === "number" && Number.isFinite(raw.forwardPE) && raw.forwardPE > 0 ? raw.forwardPE : null;
@@ -162,14 +164,14 @@ async function build(symbols: string[], range: CompareRange): Promise<Built | nu
               operatingMargin: m.operatingMarginTTM === null ? null : pct(m.operatingMarginTTM, 1),
               netMargin: m.netProfitMarginTTM === null ? null : pct(m.netProfitMarginTTM, 1),
               returnOnEquity: m.roeTTM === null ? null : pct(m.roeTTM, 1),
-              debtToEquity: m.debtToEquity === null ? null : both((l) => num(m.debtToEquity!, 2, l)),
+              debtToEquity: m.debtToEquity === null || m.debtToEquity < 0 ? null : both((l) => num(m.debtToEquity!, 2, l)),
             }).filter(([, value]) => value !== null),
           )
         : {};
       return {
         symbol: s.symbol,
         company: meta?.name ?? s.symbol,
-        sector: meta?.sector ? { tr: sectorLabel(meta.sector, "tr"), en: sectorLabel(meta.sector, "en") } : null,
+        sector: gics ? { tr: sectorLabel(gics, "tr"), en: sectorLabel(gics, "en") } : null,
         industry: meta?.industry ? { tr: industryLabel(meta.industry, "tr"), en: industryLabel(meta.industry, "en") } : null,
         seriesStart: s.from === from ? null : day(s.from),
         periodReturn: pct(s.returnPct),
@@ -224,7 +226,7 @@ export async function getCompareNote(symbols: string[], range: CompareRange, cli
       /* v5: para birimi bilinmeyen ve pay sınıfı uyuşmayan eski F/K
          değerleri yeni metne taşınmasın. */
       /* v6 (22 Aralık): model sürümü değişti (lib/claude-models.ts). */
-      ["compare-note-v7", b.key],
+      ["compare-note-v8", b.key],
       { revalidate: 36 * 3600, tags: ["stock-insight"] },
     )();
     /* Figürün sayıları her istekte aynı seans barlarından (hisse notuyla aynı). */
