@@ -471,7 +471,7 @@ export function PositionsTable({ rows, manual }: { rows: PositionRow[]; manual: 
                 </div>
                 <div>
                   <dt>{L.buyRateShort}</dt>
-                  <dd className="numeral">{row.rate ? `${formatPrice(row.rate.rate, locale, { digits: 2 })} ₺` : NO_VALUE}</dd>
+                  <dd className="numeral">{row.rate ? formatLira(row.rate.rate, locale) : NO_VALUE}</dd>
                 </div>
                 <div>
                   <dt>{L.fxPart}</dt>

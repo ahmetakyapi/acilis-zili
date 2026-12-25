@@ -185,18 +185,7 @@ const ET_FORMATTER = new Intl.DateTimeFormat("en-US", {
   hour: "2-digit",
   minute: "2-digit",
   second: "2-digit",
-  weekday: "short",
 });
-
-const WEEKDAY_INDEX: Record<string, number> = {
-  Sun: 0,
-  Mon: 1,
-  Tue: 2,
-  Wed: 3,
-  Thu: 4,
-  Fri: 5,
-  Sat: 6,
-};
 
 type EtParts = {
   year: number;
@@ -212,28 +201,50 @@ type EtParts = {
   minutes: number;
 };
 
+/** Kaymanın önbellek dilimi: yaz saati geçişi hep saat başında. */
+const OFFSET_SLOT_MS = 15 * 60_000;
+const OFFSET_SLOTS_MAX = 4096;
+const offsetBySlot = new Map<number, number>();
+
+/**
+ * Verilen anda ET'nin UTC'ye göre kayması (ms). EDT: -4s, EST: -5s.
+ *
+ * Çeyrek saatlik dilim başına BİR KEZ hesaplanır (25 Aralık 2026 profili):
+ * `Intl`in parçalayıcısı ana sayfa çiziminde işlemcinin yaklaşık %6'sıydı,
+ * aynı günlerin barları her istekte yeniden çözülüyordu. Kayma dilim içinde
+ * değişmez; saat kuralı yine yalnız `Intl`den gelir.
+ */
+function etOffsetMs(date: Date): number {
+  const slot = Math.floor(date.getTime() / OFFSET_SLOT_MS);
+  const known = offsetBySlot.get(slot);
+  if (known !== undefined) return known;
+  const at = slot * OFFSET_SLOT_MS;
+  /* Geçersiz tarihte `formatToParts` eskisi gibi hata fırlatır. */
+  const parts = ET_FORMATTER.formatToParts(new Date(at));
+  const get = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find((p) => p.type === type)?.value ?? "");
+  // Intl gece yarısını bazı ortamlarda "24" olarak verir.
+  const offset = Date.UTC(get("year"), get("month") - 1, get("day"), get("hour") % 24, get("minute"), get("second")) - at;
+  if (offsetBySlot.size >= OFFSET_SLOTS_MAX) offsetBySlot.clear();
+  offsetBySlot.set(slot, offset);
+  return offset;
+}
+
 /** Bir UTC anının New York'taki karşılığını parçalar. */
 export function etParts(date: Date): EtParts {
-  const parts = ET_FORMATTER.formatToParts(date);
-  const get = (type: Intl.DateTimeFormatPartTypes) =>
-    parts.find((p) => p.type === type)?.value ?? "";
-
-  const year = Number(get("year"));
-  const month = Number(get("month"));
-  const day = Number(get("day"));
-  // Intl gece yarısını bazı ortamlarda "24" olarak verir.
-  const hour = Number(get("hour")) % 24;
-  const minute = Number(get("minute"));
-  const second = Number(get("second"));
-
+  const local = new Date(date.getTime() + etOffsetMs(date));
+  const year = local.getUTCFullYear();
+  const month = local.getUTCMonth() + 1;
+  const day = local.getUTCDate();
+  const hour = local.getUTCHours();
+  const minute = local.getUTCMinutes();
   return {
     year,
     month,
     day,
     hour,
     minute,
-    second,
-    weekday: WEEKDAY_INDEX[get("weekday")] ?? 0,
+    second: local.getUTCSeconds(),
+    weekday: local.getUTCDay(),
     dateStr: `${year}-${pad(month)}-${pad(day)}`,
     minutes: hour * 60 + minute,
   };
@@ -241,13 +252,6 @@ export function etParts(date: Date): EtParts {
 
 function pad(value: number): string {
   return String(value).padStart(2, "0");
-}
-
-/** Verilen anda ET'nin UTC'ye göre kayması (ms). EDT: -4s, EST: -5s. */
-function etOffsetMs(date: Date): number {
-  const p = etParts(date);
-  const asUtc = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
-  return asUtc - date.getTime();
 }
 
 /**

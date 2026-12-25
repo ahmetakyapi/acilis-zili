@@ -100,7 +100,7 @@ Sıra öncelikli değil, hepsinin bilinçli olarak beklediği yerler.
          boş (`lib/eps-splits.ts`); doğru değeri SEC dosyasından okumak kaldı.
       10. ~~Tasarım 1–11, teknik analizde tavsiye uyarısı ve risk cümlesi~~
          yapıldı (25 Aralık). Kalan: Tasarım 14 (beş zayıf ekranın telefon yoğunluğu; ekran turu ister).
-      Hız ve SEO taraması bitmedi, yeniden koşulacak. Güvenlik turunun kalan
+      Hız ve SEO taraması yapıldı (25 Aralık, denetim dosyasının sonu). Güvenlik turunun kalan
       orta/düşük maddeleri depo açık olduğu için burada değil: yeni oturum
       güvenlik taramasını `denetim` skill'iyle yeniden koşar.
       `lib/listing.ts` → `expiringShares` günlük cron raporuna bağlanacak.
