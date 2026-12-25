@@ -10,7 +10,7 @@ import { db, runBatch, runStatements } from "@/lib/db";
 import { isIsoDate, TCMB_MIN_DATE } from "@/lib/fx";
 import { etParts, isSessionTrade, todayEt } from "@/lib/market-hours";
 import { MAX_POSITIONS } from "@/lib/portfolio-data";
-import type { StockSplit } from "@/lib/portfolio-splits";
+import { splitsAfter, type StockSplit } from "@/lib/portfolio-splits";
 import { getPaidBars, getQuotes } from "@/lib/providers";
 import { getStockSplits } from "@/lib/providers/alpaca-corporate";
 import { getUsdTryAt, istanbulToday } from "@/lib/providers/fx-history";
@@ -482,10 +482,14 @@ export async function removePositionsAction(ids: string[]): Promise<PortfolioAct
 export type PriceSuggestion = {
   price: { kind: "close" | "previousClose" | "last"; value: number; date: string } | null;
   fx: { rate: number; bulletinDate: string } | null;
+  /** Seçilen günden SONRA bölünme olduysa sonuncusu ve toplam oran. Kayıt
+   * bugünkü payla tutulur; eski adet ve fiyatla girilen kayıt sahte kâr
+   * yazıyordu (5:1 sonrası "+%416"). Öneri fiyatı zaten bugünkü paydadır. */
+  split: { date: string; newRate: number; oldRate: number } | null;
 };
 
 export async function suggestPriceAction(symbolRaw: string, date: string): Promise<PriceSuggestion> {
-  const empty: PriceSuggestion = { price: null, fx: null };
+  const empty: PriceSuggestion = { price: null, fx: null, split: null };
   const userId = await sessionUser();
   if (!userId) return empty;
   const symbol = String(symbolRaw ?? "").trim().toUpperCase();
@@ -494,10 +498,25 @@ export async function suggestPriceAction(symbolRaw: string, date: string): Promi
   if (!limited.allowed) return empty;
 
   const status = await getStatus();
-  const [fxResult, price] = await Promise.all([getUsdTryAt(date), suggestPrice(symbol, date, status)]);
+  const [fxResult, price, split] = await Promise.all([getUsdTryAt(date), suggestPrice(symbol, date, status), splitSince(symbol, date, status.etDate)]);
   return {
     price,
     fx: fxResult.ok ? { rate: fxResult.data.buying, bulletinDate: fxResult.data.bulletinDate } : null,
+    split,
+  };
+}
+
+async function splitSince(symbol: string, date: string, today: string): Promise<PriceSuggestion["split"]> {
+  if (date >= today) return null;
+  const known = await getStockSplits([symbol], date, today, { cached: true });
+  if (!known.ok) return null;
+  const due = splitsAfter(known.data.map((row) => ({ ...row, ratio: row.newRate / row.oldRate })), symbol, date, today);
+  const last = due.at(-1);
+  if (!last) return null;
+  return {
+    date: last.exDate,
+    newRate: due.reduce((product, row) => product * row.newRate, 1),
+    oldRate: due.reduce((product, row) => product * row.oldRate, 1),
   };
 }
 

@@ -20,6 +20,7 @@ import { formatDateInput, isIsoDay } from "@/lib/date-input";
 import { formatDecimalInput, isAmbiguous, parseDecimalInput } from "@/lib/decimal-input";
 import { formatIsoDate, formatLira, formatRate } from "@/lib/fx";
 import type { Locale } from "@/lib/i18n/config";
+import { splitLabel } from "@/lib/portfolio-splits";
 import { cn, formatPrice, isValidSymbol } from "@/lib/utils";
 import type { PortfolioLabels } from "./PortfolioWorkbench";
 import styles from "./Workbench.module.css";
@@ -186,7 +187,7 @@ export function PositionComposer({
         const data = await suggestPriceAction(symbol, day);
         if (live) setSuggestion({ key: suggestKey, data });
       } catch {
-        if (live) setSuggestion({ key: suggestKey, data: { price: null, fx: null } });
+        if (live) setSuggestion({ key: suggestKey, data: { price: null, fx: null, split: null } });
       }
     }, SUGGEST_DEBOUNCE_MS);
     return () => {
@@ -212,6 +213,12 @@ export function PositionComposer({
   const money = (value: number) => formatPrice(value, locale, { currency: true });
   /* Önerinin gösterilen ve alana yazılan hâli AYNI sayı: dolar üstünde iki,
      altında dört ondalık (kuruşluk hisselerde iki ondalık fiyatı siler). */
+  const split = suggestReady ? suggestion.data?.split ?? null : null;
+  const splitHint = split
+    ? C.splitSince
+        .replace("{date}", formatIsoDate(split.date, locale))
+        .replace("{ratio}", splitLabel(split, (value) => formatDecimalInput(value, locale)))
+    : null;
   const offerDigits = offer && offer.value < 1 ? 4 : 2;
   /* Yuvarlama Intl'in: `toFixed` 231,195'i ikili kayan noktada 231,19 yapıyor,
      ekrandaki biçim 231,20 diyordu (ölçüldü). */
@@ -320,7 +327,7 @@ export function PositionComposer({
               setTouched((t) => ({ ...t, boughtAt: true }));
             }}
           />
-          <FieldHelp id={`${formId}-boughtAt-help`} error={visible("boughtAt")} hint={closedDay ? C.closedDay : null} />
+          <FieldHelp id={`${formId}-boughtAt-help`} error={visible("boughtAt")} hint={splitHint ?? (closedDay ? C.closedDay : null)} />
         </div>
       </div>
 
