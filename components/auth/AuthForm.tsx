@@ -1,11 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import { Eye, EyeSlash } from "@phosphor-icons/react";
 import { MotionExperience } from "@/components/motion/PremiumMotion";
 import { InkCanvas } from "@/components/ink/InkCanvas";
 import styles from "./AuthExperience.module.css";
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import type { AuthFormState } from "@/app/actions/auth";
 import type { InkSceneName } from "@/lib/ink/scenes";
@@ -34,7 +33,8 @@ type Field = {
 };
 
 type AuthFormProps = {
-  pitchTitle: string;
+  /** Kartın öteki yarısı: `AuthScene` (sunucu bileşeni). */
+  scene: ReactNode;
   pitchBody: string;
   features: string[];
   privacyNote: string;
@@ -61,8 +61,7 @@ type AuthFormProps = {
 };
 
 /**
- * Giriş/kayıt — mockup 4j'deki iki kolonlu bölünme: solda ürünün ne yaptığı,
- * sağda form. Marka işareti masthead'de zaten duruyor, kartın tepesinde
+ * Giriş/kayıt — bir yarısı zil sahnesi (`AuthScene`), bir yarısı form. Marka işareti masthead'de zaten duruyor, kartın tepesinde
  * tekrarlanmaz.
  *
  * Mockup'ta görünen "Google ile devam et" ve "Beni hatırla" burada YOK —
@@ -71,7 +70,7 @@ type AuthFormProps = {
  * bağlıyken (`forgot`, lib/email.ts) basılıyor.
  */
 export function AuthForm({
-  pitchTitle,
+  scene,
   pitchBody,
   features,
   privacyNote,
@@ -132,39 +131,15 @@ export function AuthForm({
 
   return (
     <MotionExperience className={styles.layout}>
-      {/* ---- TEK SÜTUN, FORM ORTADA (26 Eylül) ----
-           İki sütunluydu: solda tanıtım, sağda form. Form kısa kaldığı için
-           sağ üstte küçük bir kutu gibi duruyor, sayfanın ağırlığı sola
-           kayıyordu (ekran görüntüsüyle bildirildi). Artık sırası: karşılama
-           (zil, başlık, gün şeridi) → ORTADA form → formun altında özellik
-           şeridi. Form her genişlikte ilk ekranda (1280×860'ta kartın dibi
-           ~700 piksel, 390×844'te ~680); eski mobil kuralın ("Giriş Yap"a
-           basan biri formu arıyor) istediği de buydu. */}
-      <div className={styles.intro}>
-        {/* KARŞILAMA: zil iki kez çalıp selam veriyor, yanında pirinç bir
-            kalp — hesabın okuyucuya verdiği asıl şey takip listesi
-            (lib/ink/scenes.ts → hello). */}
-        {/* Karşılama filmi artık yalnız rota yüklenirken oynar. Form
-            beklemeden görünür, gün şeridi tek hareketli çizimdir. */}
-        <Image src="/art/acilis-zili.webp" width={80} height={80} alt="" unoptimized className={styles.scene} />
-        {/* Başlık DEĞİL, künye cümlesi: sayfanın başlığı formun "Giriş
-            Yap"ı (h1). Bu satır h2 iken belgede h1'den ÖNCE geliyordu ve
-            anahat ters okunuyordu. Sayfa başlıklarının imzasıyla
-            (title-rise) maskeden yükseliyor. */}
-        <p className={cn("display-ink", styles.title)}>
-          {pitchTitle}
-        </p>
-        {/* GÜN ŞERİDİ: başlığın söylediği anı çiziyor — kuru fırçayla bir
-            seans şeridi, saat çentikleri ve açılış anına basılan pirinç zil
-            (lib/ink/scenes.ts → dayStrip). */}
-        <InkCanvas scene="dayStrip" seed={5} delay={0.45} className={styles.strip} />
-      </div>
-
+      {/* ---- TEK KART, İKİ YARI (25 Aralık 2026) ----
+           26 Eylül'e dek iki sütun vardı ve kısa form sağ üstte küçük bir
+           kutu gibi duruyordu; sonra tek sütuna inildi. Şimdi iki yarı AYNI
+           kartın içinde ve aynı boyda: form kendi yarısında dikeyde ortalı,
+           ağırlık bir yana kaymıyor. Telefonda sahne kartın üst bandı olur,
+           form hemen altında ilk ekranda kalır. */}
+      <div className={styles.card} data-pending={pending || undefined}>
+      {scene}
       <div ref={cardRef} className={styles.formCard}>
-        {/* ELLE ÇİZİLMİŞ KENAR: kartın çerçevesi mürekkeple kendini çiziyor
-            (lib/ink/scenes.ts → cardFrame). CSS kenarlığı altta soluk
-            kalıyor; JavaScript yokken kart çerçevesiz olmuyor. */}
-        <InkCanvas scene="cardFrame" seed={8} delay={0.25} className={styles.frame} />
         {/* The form action is the page heading, including the form-first mobile layout. */}
         <h1>
           {title}
@@ -309,6 +284,7 @@ export function AuthForm({
             {altLinkLabel}
           </Link>
         </p>
+      </div>
       </div>
 
       {/* ---- Formun altında: ürün ne veriyor ----

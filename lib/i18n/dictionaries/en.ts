@@ -1663,6 +1663,7 @@ const en: typeof tr = {
     hidePassword: "Hide Password",
     signInTitle: "Sign In",
     pitchTitle: "Be Ready Before the Bell",
+    countdownUnits: { days: "Days", hours: "Hours", minutes: "Minutes", seconds: "Seconds" },
     pitchBody:
       "What gets released today, who reports, where your watchlist stands. One screen, with the times. No account needed to read. Sign in and your lists stay with you.",
     featureLists: "Your watchlists, on every device",

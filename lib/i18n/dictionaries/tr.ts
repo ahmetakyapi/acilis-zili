@@ -2155,6 +2155,7 @@ const tr = {
        bir cümleydi ve sitenin adıyla hiç konuşmuyordu. Zil bu ürünün
        merkezindeki nesne — ana sayfanın en büyük sayısı ona geri sayıyor. */
     pitchTitle: "Zil Çalmadan Önce Hazır Ol",
+    countdownUnits: { days: "Gün", hours: "Saat", minutes: "Dakika", seconds: "Saniye" },
     /* KISA CÜMLELER. Tek uzun cümle ve bir uzun tire vardı; vurgu
        dağılıyordu. Dört kısa cümle her iddiayı tek başına bırakıyor. */
     pitchBody:

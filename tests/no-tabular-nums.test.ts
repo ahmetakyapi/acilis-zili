@@ -16,7 +16,7 @@ import { test } from "node:test";
  * önlüyor ve virgül yok.
  */
 const ROOTS = ["app", "components", "lib"];
-const ALLOWED = new Set(["components/today/Countdown.module.css", "components/ui/DatePicker.module.css", "app/globals.css"]);
+const ALLOWED = new Set(["components/auth/BellCountdown.module.css", "components/today/Countdown.module.css", "components/ui/DatePicker.module.css", "app/globals.css"]);
 const PATTERN = /font-variant-numeric\s*:\s*tabular-nums|["'`\s]tabular-nums["'`\s]|["']tnum["']/;
 
 function walk(dir: string, out: string[]) {

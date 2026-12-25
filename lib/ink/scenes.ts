@@ -1314,77 +1314,6 @@ const ringing: InkScene = {
 };
 
 /* ----------------------------------------------------------------------- */
-/* Kart çerçevesi — elle çizilmiş kenar (giriş kartı)                        */
-/* ----------------------------------------------------------------------- */
-
-/* Giriş kartının kenarı mürekkeple kendini çiziyor: sol üstten başlıyor,
-   saat yönünde dönüp başladığı yeri biraz geçerek bitiyor — elle çizilmiş
-   bir kutunun kapanışı gibi. Arkasında soluk ikinci bir iz (kalem izi) var.
-   Kutu tuvalin kendisi (`fill`): kart her ekranda başka boyda. Kartın CSS
-   kenarlığı altta soluk kalıyor; JavaScript yokken kart çerçevesiz olmuyor. */
-const FRAME_RADIUS = 22;
-/** Tuval kartın kenarından bu kadar taşıyor; hat tam kenarın üstünde. */
-const FRAME_INSET = 3;
-/** Kapanışta başlangıcı geçen pay (piksel). */
-const FRAME_OVERLAP = 34;
-
-function roundedRectPath(w: number, h: number, inset: number, r: number, overlap: number): Point[] {
-  const x0 = inset;
-  const y0 = inset;
-  const x1 = w - inset;
-  const y1 = h - inset;
-  const pts: Point[] = [];
-  const line = (a: Point, b: Point) => {
-    const n = Math.max(2, Math.round(Math.hypot(b.x - a.x, b.y - a.y) / 6));
-    for (let i = pts.length ? 1 : 0; i <= n; i++) pts.push({ x: a.x + ((b.x - a.x) * i) / n, y: a.y + ((b.y - a.y) * i) / n });
-  };
-  const arc = (cx: number, cy: number, from: number) => {
-    for (let i = 1; i <= 10; i++) {
-      const a = from + (i / 10) * (Math.PI / 2);
-      pts.push({ x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r });
-    }
-  };
-  line({ x: x0 + r, y: y0 }, { x: x1 - r, y: y0 });
-  arc(x1 - r, y0 + r, -Math.PI / 2);
-  line({ x: x1, y: y0 + r }, { x: x1, y: y1 - r });
-  arc(x1 - r, y1 - r, 0);
-  line({ x: x1 - r, y: y1 }, { x: x0 + r, y: y1 });
-  arc(x0 + r, y1 - r, Math.PI / 2);
-  line({ x: x0, y: y1 - r }, { x: x0, y: y0 + r });
-  arc(x0 + r, y0 + r, Math.PI);
-  line({ x: x0 + r, y: y0 }, { x: Math.min(x1 - r, x0 + r + overlap), y: y0 + 0.6 });
-  return pts;
-}
-
-const cardFrame: InkScene = {
-  box: { w: 1, h: 1 },
-  fill: true,
-  end: 1.4,
-  render(ctx, t, pal, seed, size) {
-    const pts = roundedRectPath(size.w, size.h, FRAME_INSET, FRAME_RADIUS, FRAME_OVERLAP);
-    brush(ctx, pts.map((q) => ({ x: q.x + 0.9, y: q.y + 0.8 })), {
-      width: 1.1,
-      progress: ease.inOut(span(t, 0.14, 1.3)),
-      seed: seed + 1,
-      taper: 0.2,
-      wobble: 0.8,
-      alpha: 0.22,
-      color: pal.ink,
-    });
-    brush(ctx, pts, {
-      width: 1.9,
-      progress: ease.inOut(span(t, 0, 1.15)),
-      seed,
-      taper: 0.25,
-      wobble: 0.6,
-      dry: 0.35,
-      alpha: 0.72,
-      color: pal.ink,
-    });
-  },
-};
-
-/* ----------------------------------------------------------------------- */
 /* Son işareti — Mercek ve rehber yazısının sonu                             */
 /* ----------------------------------------------------------------------- */
 
@@ -1628,7 +1557,7 @@ export function makeHeroTap(energy = 0): InkScene {
 
 const heroTap = makeHeroTap(0);
 
-export const INK_SCENES = { intro, searching, chart, press, lens, ledger, hello, lost, mishap, dayStrip, glyphHeart, glyphLedger, glyphPress, glyphFree, ringing, cardFrame, storyEnd, heroSleep, heroWait, heroRing, heroTap } satisfies Record<string, InkScene>;
+export const INK_SCENES = { intro, searching, chart, press, lens, ledger, hello, lost, mishap, dayStrip, glyphHeart, glyphLedger, glyphPress, glyphFree, ringing, storyEnd, heroSleep, heroWait, heroRing, heroTap } satisfies Record<string, InkScene>;
 export type InkSceneName = keyof typeof INK_SCENES;
 
 /** Gerçek saati sahnenin saatine çevirir: sonda durur, döngülü sahne döner. */

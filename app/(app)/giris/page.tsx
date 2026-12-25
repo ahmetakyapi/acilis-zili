@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { signInAction } from "@/app/actions/auth";
 import { AuthForm } from "@/components/auth/AuthForm";
+import { AuthScene } from "@/components/auth/AuthScene";
 import { getI18n } from "@/lib/i18n";
 import { withLocale } from "@/lib/i18n/routing";
 import { emailConfigured } from "@/lib/email";
@@ -33,7 +34,7 @@ export default async function SignInPage(props: PageProps<"/giris">) {
         showPasswordLabel={t.auth.showPassword}
         hidePasswordLabel={t.auth.hidePassword}
         continueTo={continueTo}
-        pitchTitle={t.auth.pitchTitle}
+        scene={<AuthScene />}
         pitchBody={t.auth.pitchBody}
         features={[
           t.auth.featureLists,
