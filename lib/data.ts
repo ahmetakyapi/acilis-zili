@@ -6,6 +6,8 @@ import { saglayiciMetni } from "@/lib/text";
 import { unstable_cache } from "next/cache";
 import { and, asc, desc, eq, gte, inArray, isNull, lte, notInArray, or, sql, type SQL } from "drizzle-orm";
 import { canonicalPeriod, periodVariants, pickAnalysisRow } from "./analysis";
+import { MARKET_HOLIDAYS } from "@/db/seed/holidays";
+import { canonicalSymbol } from "@/lib/symbols";
 import { db } from "./db";
 import { isDbUnavailable } from "./db-errors";
 import { memoShared } from "./shared-memo";
@@ -115,7 +117,9 @@ export const getHolidays = cache(async function getHolidays(): Promise<
     return await loadHolidays();
   } catch (error) {
     yutuldu("loadHolidays", error);
-    return [];
+    /* Boş liste "bu yıl tatil yok" demekti: Noel'de veritabanı düşünce site
+       "Piyasa Açık" ve kapanış geri sayımı basıyordu. Resmî liste kodda. */
+    return [...MARKET_HOLIDAYS];
   }
 });
 
@@ -1442,12 +1446,18 @@ async function loadSymbolNames(
 ): Promise<Record<string, SymbolMeta>> {
   if (list.length === 0) return {};
   try {
-    const wanted = new Set(list);
+    /* Eski yazımla kayıtlı sınıf payı ("BRK-B" izleme listesinde) da künyesini
+       bulur: arama kanonik kodla, sonuç SORULAN yazımla döner. */
+    const asked = new Map<string, string[]>();
+    for (const symbol of list) {
+      const canonical = canonicalSymbol(symbol);
+      asked.set(canonical, [...(asked.get(canonical) ?? []), symbol]);
+    }
     const [table, status] = await Promise.all([symbolTable(), getStatus()]);
-    const rows = table.filter((r) => wanted.has(r.symbol));
+    const rows = table.flatMap((r) => (asked.get(r.symbol) ?? []).map((key) => [key, r] as const));
     return Object.fromEntries(
-      rows.map((r) => [
-        r.symbol,
+      rows.map(([key, r]) => [
+        key,
         ((): SymbolMeta => {
           /* Yabancı para biriminde hisse sayısı × DOLAR fiyatı anlamsız bir
              sayı verir (TSM'de 5,7 kat, NetEase'te 37 kat sapıyor: ADR
@@ -1617,8 +1627,9 @@ export async function getEarningsSymbolsMissingProfile(
    Veritabanı düştüyse sıcak tablo tanınanı yine tanıyor; tablo da
    okunamıyorsa sonuç eskisi gibi `false`. */
 export const isKnownSymbol = cache(async function isKnownSymbol(
-  symbol: string,
+  requested: string,
 ): Promise<boolean> {
+  const symbol = canonicalSymbol(requested);
   try {
     if ((await symbolTable()).some((r) => r.symbol === symbol)) return true;
     const [row] = await db
