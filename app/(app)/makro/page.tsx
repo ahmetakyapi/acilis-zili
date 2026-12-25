@@ -138,7 +138,7 @@ function seriesNote(row: MacroBoardRow, locale: Locale, t: Dictionary): { status
   if (INFLATION_SERIES.has(row.definition.seriesId)) {
     const v = t.macroVisual;
     const gap = latest === null ? null : latest - FED_INFLATION_TARGET;
-    const gapText = gap === null ? "" : formatPrice(Math.abs(gap), locale, { digits: 2 });
+    const gapText = gap === null ? "" : formatPrice(Math.abs(gap), locale, { digits: row.definition.digits ?? 2 });
     return {
       status: gap === null ? null : Math.abs(gap) < FLAT_GAP ? v.atTarget : (gap > 0 ? v.aboveTarget : v.belowTarget).replace("{gap}", gapText),
       text: v.targetNote,
@@ -158,7 +158,7 @@ const INFLATION_SERIES = new Set(["CPIAUCSL", "CPILFESL", "PCEPILFE"]);
  * her ay bir çubuk: işaret yön, boy büyüklük.
  */
 const BAR_SERIES = new Set(["PAYEMS", "RSAFS"]);
-/** Hedefe bu kadar yakınsa "Hedefte" (FRED iki hane yayımlar). */
+/** Hedefe bu kadar yakınsa "Hedefte" (değer yayım hanesine yuvarlı; pay kayan nokta için). */
 const FLAT_GAP = 0.005;
 
 /**
@@ -192,7 +192,9 @@ function gaugesOf(series: BoardSeries[], locale: Locale, t: Dictionary): GaugeVi
   const byId = (id: string) => series.find((item) => item.id === id)!;
   const percent = { locale, percent: true, digits: 2, unit: "" };
   const pct = (value: number, digits = 2) => formatMacroValue(value, { ...percent, digits });
-  const points = (value: number) => formatPrice(value, locale, { digits: 2 });
+  const points = (value: number, digits = 2) => formatPrice(value, locale, { digits });
+  /* TÜFE ve işsizlik tek hane: kurumun açıkladığı sayı, kartla aynı. */
+  const digitsOf = (id: string) => byId(id).format.digits;
   const gauges: GaugeView[] = [];
 
   if (facts.inflation) {
@@ -203,8 +205,8 @@ function gaugesOf(series: BoardSeries[], locale: Locale, t: Dictionary): GaugeVi
       seriesId: "CPIAUCSL",
       title: v.gaugeInflation,
       period: byId("CPIAUCSL").period,
-      value: pct(value),
-      text: fillTemplate(at ? v.gaugeInflationAt : gap > 0 ? v.gaugeInflationAbove : v.gaugeInflationBelow, { gap: points(Math.abs(gap)) }),
+      value: pct(value, digitsOf("CPIAUCSL")),
+      text: fillTemplate(at ? v.gaugeInflationAt : gap > 0 ? v.gaugeInflationAbove : v.gaugeInflationBelow, { gap: points(Math.abs(gap), digitsOf("CPIAUCSL")) }),
       alert: gap > 0 && !at,
       visual: {
         kind: "scale",
@@ -225,15 +227,15 @@ function gaugesOf(series: BoardSeries[], locale: Locale, t: Dictionary): GaugeVi
       seriesId: "UNRATE",
       title: v.gaugeUnemployment,
       period: byId("UNRATE").period,
-      value: pct(value),
+      value: pct(value, digitsOf("UNRATE")),
       /* Önceki ay verilmediyse yön de bilinmez. Sıfır fark ayrı bir gözlem. */
-      text: delta === null ? "" : fillTemplate(flat ? v.gaugeUnemploymentFlat : delta > 0 ? v.gaugeUnemploymentUp : v.gaugeUnemploymentDown, { delta: points(Math.abs(delta)) }),
+      text: delta === null ? "" : fillTemplate(flat ? v.gaugeUnemploymentFlat : delta > 0 ? v.gaugeUnemploymentUp : v.gaugeUnemploymentDown, { delta: points(Math.abs(delta), digitsOf("UNRATE")) }),
       alert: false,
       visual: {
         kind: "move",
         from: prev === null || flat ? null : gaugeRatio(prev, domain),
         to: gaugeRatio(value, domain),
-        fromLabel: prev === null || flat ? null : fillTemplate(v.gaugePrev, { value: pct(prev) }),
+        fromLabel: prev === null || flat ? null : fillTemplate(v.gaugePrev, { value: pct(prev, digitsOf("UNRATE")) }),
         tone: flat ? "flat" : delta! > 0 ? "up" : "down",
         lo: pct(domain.lo, 1),
         hi: pct(domain.hi, 1),

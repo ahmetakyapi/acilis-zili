@@ -1,4 +1,4 @@
-import { compareReleased, plainNumber, type Comparison } from "@/lib/release-notes-core";
+import { compareReleased, comparisonDigits, plainNumber, type Comparison } from "@/lib/release-notes-core";
 import type { FlowDeviation } from "@/lib/day-flow";
 import { formatPrice, MONEY_GAP } from "@/lib/utils";
 
@@ -97,7 +97,9 @@ export function releaseDeviation(
   const direction = compareReleased(actual, baseRaw);
   if (direction === null) return null;
 
-  const digits = rawDigits(actual, forecast, previous);
+  /* Fark da yönle aynı hanede (`comparisonDigits`): beklenti 3,7 iken 3,73
+     "Beklentiyle Aynı" diyorsa nokta da sıfırın üstünde durmalı. */
+  const digits = Math.min(rawDigits(actual, forecast, previous), comparisonDigits(baseRaw));
   const diff = roundedDiff(a, b, digits);
   const previousDiff = base === "forecast" && p !== null ? roundedDiff(p, b, digits) : null;
   const span = Math.max(ownSpan(diff, previousDiff), shared);
@@ -109,7 +111,8 @@ export function releaseDeviation(
     direction,
     diff,
     previousDiff,
-    previousDirection: base === "forecast" && p !== null ? compareReleased(actual, previous) : null,
+    previousDirection:
+      previousDiff === null ? null : diff > previousDiff ? "above" : diff < previousDiff ? "below" : "inline",
     actualAt: at(diff),
     /* Önceki değerin yeri sıfıra göre (önceki − beklenti). */
     previousAt: previousDiff === null ? null : at(previousDiff),

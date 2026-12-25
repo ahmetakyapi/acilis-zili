@@ -34,6 +34,8 @@ export const macroVisualTr = {
   /** Ana sayfa makro özetinin kıvılcımları. */
   sparkNote: "Çizgiler son {n} aylık gözlemi gösterir.",
   sparkTitle: "{title}, son {n} ay",
+  fedTargetTitle: "Fed Politika Faizi",
+  fedTargetSince: "Yürürlük: {date}",
   /* ---- /makro kapağının dört ölçüsü (31 Ekim; önce tek cümleydi) ---- */
   gaugesTitle: "Bir Bakışta",
   gaugeInflation: "Enflasyon (TÜFE)",
@@ -91,6 +93,8 @@ export const macroVisualEn: typeof macroVisualTr = {
   barsNote: "Each bar is one month's change; above zero is a rise, below is a fall.",
   sparkNote: "Lines show the last {n} monthly readings.",
   sparkTitle: "{title}, last {n} months",
+  fedTargetTitle: "Fed Policy Rate",
+  fedTargetSince: "Since {date}",
   gaugesTitle: "At a Glance",
   gaugeInflation: "Inflation (CPI)",
   gaugeUnemployment: "Unemployment Rate",

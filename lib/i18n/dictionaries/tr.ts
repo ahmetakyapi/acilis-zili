@@ -334,7 +334,7 @@ const tr = {
        ne olduğu, kimin açıkladığı ve niye izlendiği. Tahmin ya da yorum YOK —
        "faizler düşebilir" demek yatırım tavsiyesi olurdu. */
     notes: {
-      "fomc-rate": "ABD merkez bankası Fed'in politika faizini belirlediği toplantının sonucu. Yılda sekiz kez açıklanır ve borçlanma maliyetini doğrudan değiştirdiği için piyasanın en yakından izlediği başlıktır.",
+      "fomc-rate": "ABD merkez bankası Fed'in politika faizini belirlediği toplantının sonucu. Yaklaşık altı haftada bir açıklanır ve borçlanma maliyetini doğrudan değiştirdiği için piyasanın en yakından izlediği başlıktır.",
       "fomc-sep": "Fed üyelerinin önümüzdeki yıllar için faiz, büyüme, enflasyon ve işsizlik tahminleri. Her üyenin faiz beklentisi grafikte bir nokta olduğu için \u201cnokta grafiği\u201d deniyor: noktaların nerede toplandığı Fed'in yönü hakkında fikir verir. Yılda dört kez yayımlanır.",
       "fomc-presser": "Faiz kararının ardından Fed Başkanı'nın soruları yanıtladığı toplantı. Kararın metninde yer almayan gerekçeler burada söylendiği için piyasa çoğu zaman karara değil bu toplantıya tepki verir.",
       "nfp": "ABD'de bir ayda tarım dışı sektörlerde işe alınan ve işten çıkarılan kişilerin net farkı. İstihdamın gücünü gösterdiği için Fed'in faiz kararlarında baktığı iki veriden biridir.",
@@ -345,6 +345,8 @@ const tr = {
 
       "consumer-confidence": "Conference Board'un hanelere bugünkü ekonomik durumu ve önümüzdeki altı ayı sorduğu anketin endeksi. Harcama niyetini erken gösterdiği için izlenir; ABD ekonomisinin üçte ikisi tüketim harcamasıdır.",
       "consumer-sentiment": "Michigan Üniversitesi'nin hane anketinden çıkan güven endeksi. Ayın ortasında öncü, sonunda kesin sonuç açıklanır; anket hanelerin enflasyon beklentisini de verdiği için Fed de bakar.",
+      "fomc-minutes": "Fed'in son faiz toplantısında konuşulanların özeti. Karardan üç hafta sonra yayımlanır; üyelerin nerede anlaşıp nerede ayrıştığını gösterdiği için sonraki kararın ipuçları burada aranır.",
+      "core-pce": "Kişisel tüketim harcamaları fiyat endeksinin gıda ve enerji hariç hâli. Fed %2'lik enflasyon hedefini PCE endeksiyle tanımladığı için kararlarında TÜFE'den çok buna bakar.",
     },
 
     /* Kaynak adları — ham sağlayıcı anahtarı ekrana basılmaz. Panelde
@@ -356,6 +358,7 @@ const tr = {
       "bls-schedule": "ABD İstatistik Bürosu (BLS)",
       "dol-rule": "ABD Çalışma Bakanlığı",
       "cb-rule": "The Conference Board",
+      "bea-schedule": "ABD Ekonomik Analiz Bürosu (BEA)",
       "umich-schedule": "Michigan Üniversitesi",
       /* Takvimin FRED yayın takviminden gelen satırları (`lib/calendar-sync.ts`). */
       "fred-release": "FRED (St. Louis Fed)",
@@ -1694,7 +1697,7 @@ const tr = {
     title: "Halka Arz Takvimi",
     window: "Önümüzdeki 6 Hafta",
     empty: "Bu aralıkta planlanmış halka arz yok",
-    emptyHint: "Sağlayıcı takvimi henüz yeni kayıt yayımlamadı.",
+    emptyHint: "Yeni bir arz takvime girince burada listelenir.",
     statusExpected: "Beklenen",
     statusPriced: "Fiyatlandı",
     statusFiled: "Başvuruldu",
@@ -2122,7 +2125,7 @@ const tr = {
     nextRelease: "Sonraki Açıklama",
     /* "Henüz Açıklanmadı" verinin kendisi açıklanmamış gibi okunuyordu
        (28 Kasım 2026); eksik olan sıradaki yayının TARİHİ. */
-    noNextRelease: "Tarih İlan Edilmedi",
+    noNextRelease: "Takvimimizde Yok",
     unchanged: "Değişmedi",
     eyebrow: "ABD Ekonomisi",
     pick: "Gösterge seç",

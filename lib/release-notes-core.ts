@@ -27,6 +27,15 @@ export function plainNumber(value: string | null | undefined): number | null {
   return trimmed && PLAIN.test(trimmed) ? Number(trimmed) : null;
 }
 
+/**
+ * Kıyasın hanesi: kıyas değerinin kendi hanesi, en az 1 ("3" yazılmış bir
+ * beklenti 3,2'yi yutmasın), en çok 2 (ekranın tavanı).
+ */
+export function comparisonDigits(other: string | null | undefined): number {
+  const fraction = other?.trim().split(".")[1] ?? "";
+  return Math.min(2, Math.max(1, fraction.length));
+}
+
 export type Comparison = "above" | "below" | "inline";
 
 /**
@@ -35,14 +44,18 @@ export type Comparison = "above" | "below" | "inline";
  * (`formatEventValue`); ham "3.461" ile "3.46" ham sayıyla kıyaslansa
  * "üstünde" çıkar ama ekranda ve notta ikisi de "3,46" yazar — not "3,46
  * beklentinin üstünde, beklenti 3,46" derdi. Kıyas yuvarlanmış sayıyla.
+ * Kıyas değeri daha az haneliyse ONUN hassasiyeti geçerli (25 Aralık 2026):
+ * beklenti "3.7" iken kaynağın hesabından gelen 3.73 "beklentinin üstünde"
+ * değil, beklentiyle aynı (`comparisonDigits`).
  * Biri düz sayı değilse yön yok (birimini bilmediğimiz metni kıyaslamıyoruz).
  */
 export function compareReleased(actual: string | null | undefined, other: string | null | undefined): Comparison | null {
   const a = plainNumber(actual);
   const b = plainNumber(other);
   if (a === null || b === null) return null;
-  const ra = Math.round(a * 100);
-  const rb = Math.round(b * 100);
+  const scale = 10 ** comparisonDigits(other);
+  const ra = Math.round(a * scale);
+  const rb = Math.round(b * scale);
   return ra > rb ? "above" : ra < rb ? "below" : "inline";
 }
 

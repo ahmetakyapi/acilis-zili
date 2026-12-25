@@ -83,18 +83,25 @@ export function parseFedFeed(xml: string): FedFeedItem[] {
   });
 }
 
-/** Aynı günün iki bülteni: karar ("issues FOMC statement") ve projeksiyonlar. */
+/** Aynı günün bültenleri: karar ("issues FOMC statement"), projeksiyonlar, tutanak. */
 export function findFomcReleases(items: FedFeedItem[], dateEt: string) {
   const sameDay = items.filter((item) => statementDate(item.link) === dateEt);
   return {
     statement: sameDay.find((item) => /issues FOMC statement/i.test(item.title)) ?? null,
     projections: sameDay.find((item) => /economic projections/i.test(item.title)) ?? null,
+    /* Aynı akışta iskonto oranı toplantılarının tutanağı da var; o FOMC değil. */
+    minutes: sameDay.find((item) => /^Minutes of the Federal Open Market Committee/i.test(item.title)) ?? null,
   };
 }
 
 /** Fed bülteninden sonuçlanan olay türleri (`eventFamily`: "fomc-rate"…). */
 export function isFomcFamily(family: string): family is "fomc-rate" | "fomc-sep" | "fomc-presser" {
   return family === "fomc-rate" || family === "fomc-sep" || family === "fomc-presser";
+}
+
+/** Takvim satırında saklanan, dilden bağımsız aralık: "4.00-4.25". */
+export function storedRange({ lower, upper }: { lower: number; upper: number }): string {
+  return `${lower.toFixed(2)}-${upper.toFixed(2)}`;
 }
 
 /** Hedef aralık: "%3,75–4,00" / "3.75–4.00%". */

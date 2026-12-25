@@ -1,9 +1,11 @@
-import { and, eq, gt, gte, inArray, lte, notInArray, sql } from "drizzle-orm";
+import { and, eq, gt, gte, inArray, isNull, lte, notInArray, sql } from "drizzle-orm";
 import { db } from "./db";
 import { economicEvents } from "./schema";
-import { getReleaseDates, getReleasedObservation, getSeriesRelease } from "./providers/fred";
+import { MACRO_SERIES, getReleaseDates, getReleasedObservation, getSeriesRelease } from "./providers/fred";
+import { eventFamily } from "./day-flow";
+import { previousRange, storedRange } from "./fomc-statement";
 import { addEtDays, etDateTimeToUtc, todayEt } from "./market-hours";
-import { rollingEventSeeds } from "../db/seed/economic-events";
+import { announcedEventSeeds, rollingEventSeeds } from "../db/seed/economic-events";
 
 /**
  * Takvimin kendi kendini uzatması.
@@ -24,10 +26,11 @@ import { rollingEventSeeds } from "../db/seed/economic-events";
  * ona dokunulmuyor. Tohumdaki başlıklar daha iyi ("TÜFE — Temmuz Verisi")
  * ve saatleri kesin; FRED yalnızca onların bittiği yerden devam ediyor.
  *
- * FOMC BURADAN GELMEZ. Fed'in toplantı takvimi bir FRED "yayını" değil —
+ * FOMC FRED'DEN GELMEZ. Fed'in toplantı takvimi bir FRED "yayını" değil —
  * politika faizi serisinin bağlı olduğu H.15 günlük yayınlanır ve toplantı
- * günleriyle ilgisi yoktur. FOMC elle işlenmeye devam ediyor; `manualCoverage()`
- * onun ömrünü ayrıca takip ediyor.
+ * günleriyle ilgisi yoktur. FOMC tarihleri koda elle işlenir
+ * (`db/seed/economic-events.ts`), canlı takvime ise 25 Aralık 2026'dan beri
+ * buradan yazılır (`syncAnnounced`); `manualCoverage()` ömrünü takip ediyor.
  */
 
 /**
@@ -74,6 +77,8 @@ const CALENDAR_RELEASES = [
 const HORIZON_DAYS = 365;
 
 type CalendarSyncReport = {
+  /** İlan edilmiş listelerden (BLS, BEA, Fed) yazılan gelecek olay sayısı. */
+  announced: number;
   /** FRED'den eklenen yeni olay sayısı. */
   inserted: number;
   /** Yuvarlanan kurallı seriden eklenen olay sayısı. */
@@ -94,12 +99,16 @@ export async function syncCalendar(
   today: string = todayEt(),
 ): Promise<CalendarSyncReport> {
   const report: CalendarSyncReport = {
+    announced: 0,
     inserted: 0,
     rolling: 0,
     removed: 0,
     problems: [],
   };
   const horizon = addEtDays(today, HORIZON_DAYS);
+
+  /* ---- 0. Kodda işlenmiş resmî listeler (BLS, BEA, Fed) ---- */
+  await syncAnnounced(report, today);
 
   /* ---- 1. İlan edilmiş yayın tarihleri (FRED) ---- */
 
@@ -173,6 +182,26 @@ export async function syncCalendar(
           )
           .returning({ id: economicEvents.id });
         report.removed += removed.length;
+
+        /* Koddaki listeden gelen ve FRED'in aynı ay için BAŞKA gün ilan
+           ettiği satır da ertelenmiştir. FRED'in hiç günü olmayan ay
+           dokunulmaz: orada bilgi yok, erteleme değil. */
+        const months = new Set(listed.map((date) => date.slice(0, 7)));
+        const family = [release.seriesId, ...Object.keys(RELEASE_OF).filter((id) => RELEASE_OF[id] === release.seriesId)];
+        const own = await db
+          .select({ id: economicEvents.id, date: economicEvents.eventDate })
+          .from(economicEvents)
+          .where(and(
+            inArray(economicEvents.source, AGENCY_SOURCES),
+            inArray(economicEvents.fredSeriesId, family),
+            gt(economicEvents.eventDate, today),
+            notInArray(economicEvents.eventDate, listed),
+          ));
+        const moved = own.filter((row) => months.has(row.date.slice(0, 7))).map((row) => row.id);
+        if (moved.length > 0) {
+          await db.delete(economicEvents).where(inArray(economicEvents.id, moved));
+          report.removed += moved.length;
+        }
       }
 
       const rows = listed
@@ -204,6 +233,68 @@ export async function syncCalendar(
   return finishWithRolling(report, today);
 }
 
+/** Koddaki BLS/BEA listelerinin kaynakları. */
+const AGENCY_SOURCES = ["bls-schedule", "bls-rule", "bea-schedule"];
+
+/** Aynı yayının ikinci satırı: FRED'e yalnız temsilci seri sorulur. */
+const RELEASE_OF: Record<string, string> = { CPILFESL: "CPIAUCSL", UNRATE: "PAYEMS" };
+
+/** `federalreserve` kaynağının her satırı koddaki listeden çıkar. */
+const FED_SOURCE = "federalreserve";
+
+/**
+ * KODDAKİ LİSTE CANLIYA KENDİLİĞİNDEN GİDER (25 Aralık 2026). TÜFE, PCE,
+ * istihdam ve FOMC tarihleri canlı takvime yalnız elle koşulan tohumla
+ * yazılıyordu; FRED gelecek yılı geç ilan edince (25 Aralık'ta 2027'nin
+ * TÜFE'si için boş dönüyordu) ocak takvimi boş kaldı, Fed'in 2027 değişikliği
+ * de görünmedi. Liste artık her gün ekleniyor.
+ *
+ * ÇİFT SATIR YOK: FRED o yayının o ayı için satır getirdiyse (aynı gün ya da
+ * ERTELENMİŞ gün) koddaki satır eklenmez; ertelemede eskisini FRED adımı
+ * siler. Yoksa elle silinen satır her gece geri gelirdi.
+ * SİLME yalnız Fed kaynağında ve yalnız gelecekte: orada tek kaynak bu liste,
+ * iptal edilen toplantı (27 Ekim 2027) takvimde karar günü diye kalmasın.
+ */
+async function syncAnnounced(report: CalendarSyncReport, today: string): Promise<void> {
+  try {
+    const seeds = announcedEventSeeds().filter((event) => event.eventDate >= today);
+    if (seeds.length === 0) return;
+    const fromFred = await db
+      .select({ date: economicEvents.eventDate, seriesId: economicEvents.fredSeriesId })
+      .from(economicEvents)
+      .where(and(eq(economicEvents.source, "fred-release"), gte(economicEvents.eventDate, today)));
+    const monthOf = (seriesId: string | null, date: string) => `${seriesId}|${date.slice(0, 7)}`;
+    const taken = new Set(fromFred.map((row) => monthOf(row.seriesId, row.date)));
+    const rows = seeds.filter(({ source, fredSeriesId, eventDate }) =>
+      !fredSeriesId || !AGENCY_SOURCES.includes(source) || !taken.has(monthOf(RELEASE_OF[fredSeriesId] ?? fredSeriesId, eventDate)));
+    if (rows.length > 0) {
+      const added = await db.insert(economicEvents).values(rows).onConflictDoNothing({
+        target: [economicEvents.slug, economicEvents.eventDate],
+      }).returning({ id: economicEvents.id });
+      report.announced = added.length;
+    }
+
+    const fed = seeds.filter((event) => event.source === FED_SOURCE).map((event) => event.slug);
+    if (fed.length === 0) return;
+    const removed = await db
+      .delete(economicEvents)
+      .where(
+        and(
+          eq(economicEvents.source, FED_SOURCE),
+          gt(economicEvents.eventDate, today),
+          notInArray(economicEvents.slug, fed),
+        ),
+      )
+      .returning({ id: economicEvents.id });
+    report.removed += removed.length;
+  } catch (error) {
+    report.problems.push(`ilan edilmiş listeler: ${message(error)}`);
+  }
+}
+
+/** Başvuru kuralı bu kadar gün geriye de üretilir; yanlış güne yazılmış boş satır düzelir. */
+const CLAIMS_REPAIR_DAYS = 14;
+
 /**
  * Kurala bağlı seriler — haftalık işsizlik başvuruları.
  *
@@ -213,9 +304,10 @@ export async function syncCalendar(
  *
  * KENDİ KENDİNİ ONARIR (20 Ekim): ekleme `onConflictDoNothing`, yani üreteç
  * düzelince eski satır kalırdı (tatil kayması eklenince 26 Kasım 2026
- * perşembesi). Bugünden üretilen son haftaya kadar, üretilmeyen `dol-rule`
- * satırı silinir; geçmiş (gerçekleşeni yazılmış) satırlar pencerenin
- * dışında, bugünün doğru satırı üretilenlerin içinde.
+ * perşembesi). Üretilen son haftaya kadar, üretilmeyen satır silinir.
+ * `dol-rule`de pencere 14 gün GERİDEN başlar (`CLAIMS_REPAIR_DAYS`):
+ * sonradan öğrenilen istisnada yanlış güne yazılmış satır da düzelsin; onun
+ * sonucu ve beklentisi silinmeden önce doğru güne taşınır.
  */
 async function finishWithRolling(
   report: CalendarSyncReport,
@@ -226,7 +318,8 @@ async function finishWithRolling(
        `rollingEventSeeds`). Silme kaynak başına, her kaynağın kendi son
        üretilen gününe kadar: Michigan listesi aralıkta biterken başvuruların
        penceresi bir yıl ileride. */
-    const rows = rollingEventSeeds(today).map((event) => ({
+    const claimsFrom = addEtDays(today, -CLAIMS_REPAIR_DAYS);
+    const rows = rollingEventSeeds(today, claimsFrom).map((event) => ({
       eventDate: event.eventDate,
       eventTimeEt: event.eventTimeEt,
       slug: event.slug,
@@ -247,21 +340,41 @@ async function finishWithRolling(
       const own = rows.filter((row) => row.source === source);
       const last = own.at(-1)?.eventDate;
       if (!last) continue;
-      const removed = await db
-        .delete(economicEvents)
+      const stale = await db
+        .select({
+          id: economicEvents.id,
+          eventDate: economicEvents.eventDate,
+          actual: economicEvents.actual,
+          forecast: economicEvents.forecast,
+          previous: economicEvents.previous,
+        })
+        .from(economicEvents)
         .where(
           and(
             eq(economicEvents.source, source),
-            gte(economicEvents.eventDate, today),
+            gte(economicEvents.eventDate, source === "dol-rule" ? claimsFrom : today),
             lte(economicEvents.eventDate, last),
             notInArray(
               economicEvents.slug,
               own.map((row) => row.slug),
             ),
           ),
-        )
-        .returning({ id: economicEvents.id });
-      report.removed += removed.length;
+        );
+      if (stale.length === 0) continue;
+
+      /* DEĞER KAYBOLMAZ: yanlış güne yazılmış satırın sonucu ve beklentisi
+         aynı yayının doğru gününe taşınır (24 Aralık 2026 → 23 Aralık).
+         Önce taşı, sonra sil: arada düşen istek beklentiyi kaybettirmesin. */
+      for (const row of stale) {
+        const home = own.find((event) => event.eventDate === addEtDays(row.eventDate, -1));
+        if (!home || (row.actual === null && row.forecast === null)) continue;
+        await db
+          .update(economicEvents)
+          .set({ actual: row.actual, forecast: row.forecast, previous: row.previous, updatedAt: new Date() })
+          .where(and(eq(economicEvents.slug, home.slug), isNull(economicEvents.actual)));
+      }
+      await db.delete(economicEvents).where(inArray(economicEvents.id, stale.map((row) => row.id)));
+      report.removed += stale.length;
     }
   } catch (error) {
     report.problems.push(`kurallı seriler: ${message(error)}`);
@@ -320,6 +433,39 @@ export function releaseDue(event: Pick<EventRow, "eventDate" | "eventTimeEt">, n
 }
 
 /**
+ * Kurumun açıkladığından fazla hane taşıyan sonuç ("3.73251"): 25 Aralık
+ * 2026'dan önce arındırılmış seriden hesaplanıp yazılmış satır. Yeniden
+ * okunur ki takvim %3,73, ana sayfa %3,7 demesin.
+ */
+export function overPrecise(event: Pick<EventRow, "actual" | "fredSeriesId">): boolean {
+  const published = MACRO_SERIES.find((series) => series.seriesId === event.fredSeriesId)?.published;
+  return published !== undefined && (event.actual?.trim().split(".")[1]?.length ?? 0) > published;
+}
+
+/**
+ * FRED bir yayını ertesi gün işleyebiliyor (23 Aralık 2026 başvuruları
+ * 24'ünün vintage'ında): gün geçtiyse ertesi günün vintage'ına da bakılır,
+ * o da yayından önceki günle karşılaştırılarak.
+ */
+async function lateObservation(seriesId: string, date: string, now: Date) {
+  const next = addEtDays(date, 1);
+  return next <= todayEt(now) ? getReleasedObservation(seriesId, next, addEtDays(date, -1)) : null;
+}
+
+/**
+ * Fed kararının sonucu Fed'in kendi bülteninden (gerekçe
+ * `lib/fomc-statement.ts`): FRED'in hedef serisi yeni aralığı ertesi gün
+ * yazıyor, bu yüzden 9 Aralık 2026 kararının satırı haftalarca boş kaldı.
+ * Metin dilden bağımsız ("4.00-4.25"); ekran `formatEventValue`da biçimler.
+ * İçe aktarma tembel: `providers/fed` yalnız sunucuda yüklenebilir.
+ */
+async function fomcActual(date: string): Promise<{ actual: string; previous: string | null } | null> {
+  const { getFomcRelease } = await import("./providers/fed");
+  const decision = (await getFomcRelease(date))?.decision;
+  return decision ? { actual: storedRange(decision), previous: storedRange(previousRange(decision)) } : null;
+}
+
+/**
  * Açıklanmış ama `actual`ı boş olayların gerçekleşen değerini FRED'den çekip
  * YAZAR; doldurulmuş satırlarla birlikte listeyi geri döner.
  *
@@ -345,9 +491,12 @@ export async function fillEventActuals<T extends EventRow>(
   let filled = 0;
   const out = await Promise.all(
     events.map(async (event) => {
-      if (event.actual !== null && event.actual.trim() !== "") return event;
+      if (event.actual !== null && event.actual.trim() !== "" && !overPrecise(event)) return event;
       if (!event.fredSeriesId || !releaseDue(event, now)) return event;
-      const fresh = await getReleasedObservation(event.fredSeriesId, event.eventDate);
+      const fresh = eventFamily(event.slug) === "fomc-rate"
+        ? await fomcActual(event.eventDate)
+        : (await getReleasedObservation(event.fredSeriesId, event.eventDate)) ??
+          (await lateObservation(event.fredSeriesId, event.eventDate, now));
       if (!fresh) return event;
       const next = { ...event, actual: fresh.actual, previous: fresh.previous ?? event.previous };
       try {

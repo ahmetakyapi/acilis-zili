@@ -15,7 +15,7 @@ import { buildLookahead, releaseHref, releasePage } from "@/components/calendar/
 import { DeviationLine } from "@/components/calendar/DeviationLine";
 import { ImpactTag } from "@/components/calendar/ImpactTag";
 import { deviationSpans, deviationVerdict, legendMark, releaseDeviation, seriesKey, type LegendMark } from "@/lib/release-deviation";
-import { FED_WAIT_MS, getFomcRelease } from "@/lib/providers/fed";
+import { FED_WAIT_MS, getFomcMinutesOut, getFomcRelease } from "@/lib/providers/fed";
 import { fedRange, isFomcFamily, previousRange } from "@/lib/fomc-statement";
 import { GuideHint } from "@/components/article/GuideHint";
 import { IpoCalendar } from "@/components/markets/IpoCalendar";
@@ -304,7 +304,11 @@ export async function EconomicCalendar({
   const fomcToday = result.ok && result.rows.some((event) => event.eventDate === today && isFomcFamily(eventFamily(event.slug)) && passed(event))
     ? await withTimeout(getFomcRelease(today), FED_WAIT_MS).catch(() => null)
     : null;
+  const minutesOut = result.ok && result.rows.some((event) => event.eventDate === today && eventFamily(event.slug) === "fomc-minutes" && passed(event))
+    ? await withTimeout(getFomcMinutesOut(today), FED_WAIT_MS).catch(() => false)
+    : false;
   const fomcSettled = (event: EconomicEventRow) => {
+    if (minutesOut && event.eventDate === today && eventFamily(event.slug) === "fomc-minutes") return "released" as const;
     if (!fomcToday || event.eventDate !== today || !passed(event)) return null;
     const family = eventFamily(event.slug);
     if (family === "fomc-presser") return "held" as const;
