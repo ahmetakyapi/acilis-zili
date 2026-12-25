@@ -452,6 +452,8 @@ export type ScheduleRow = WeekCandidate & {
   epsActual: number | null;
   revenueEstimate: number | null;
   revenueActual: number | null;
+  /** Günü sağlayıcının tahmini: ileride, elle doğrulanmamış ve saati de belli değil. */
+  estimated?: boolean;
   /** Tahminlerin para birimi (ana borsanın): USD dışı olabilir. */
   currency: string | null;
 };

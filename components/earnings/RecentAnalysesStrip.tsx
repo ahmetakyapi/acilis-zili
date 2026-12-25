@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
-import { analysisHref } from "@/lib/analysis";
+import { analysisHref, reactionName } from "@/lib/analysis";
 import { readOutcome } from "@/lib/analysis-outcome";
 import type { AnalysisIndexRow, SymbolMeta } from "@/lib/data";
 import type { Dictionary, Locale } from "@/lib/i18n";
@@ -80,7 +80,7 @@ export function RecentAnalysesStrip({
                     <span className={styles.period}>{row.periodLabel}</span>
                     {reaction !== null && (
                       <span className={styles.reaction}>
-                        {L.reaction}{" "}
+                        {reactionName(row, t)}{" "}
                         <b className={cn("numeral", reaction > 0 ? "text-up" : reaction < 0 ? "text-down" : "text-body")}>
                           {reaction > 0 ? "▲" : reaction < 0 ? "▼" : "="} {formatPercentPlain(reaction, locale, 1)}
                         </b>

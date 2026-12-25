@@ -1,3 +1,4 @@
+import { withFirstSession } from "@/lib/first-session";
 import { dbBlock } from "@/lib/db-monitor";
 import { Suspense } from "react";
 import { ArrowDown } from "@phosphor-icons/react/dist/ssr";
@@ -192,7 +193,7 @@ export default async function AnalysesPage(
     analyzed.length > 0 ? analyzed : [...new Set(byDate.map((row) => row.symbol))];
 
   const weekAgo = addEtDays(today, -7);
-  const sorted = sortAnalyses(filtered ?? byDate, sort);
+  const sorted = sortAnalyses(await withFirstSession(filtered ?? byDate), sort);
   const rows =
     filter === "hafta" ? sorted.filter((row) => row.reportDate >= weekAgo) : sorted;
   const hasThisWeek = byDate.some((row) => row.reportDate >= weekAgo);

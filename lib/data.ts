@@ -2054,7 +2054,10 @@ export type AnalysisIndexRow = Pick<
   | "epsSurprisePct"
   | "reactionPct"
   | "updatedAt"
->;
+> & {
+  /** Tepki ilk seansın kapanışından ölçüldü (lib/first-session.ts); yoksa analizin yazıldığı an. */
+  reactionMeasured?: boolean;
+};
 
 const ANALYSIS_INDEX_COLUMNS = {
   symbol: earningsAnalyses.symbol,

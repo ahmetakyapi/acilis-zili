@@ -238,6 +238,8 @@ export type AnalysisRowView = {
   epsTone: CellTone;
   reaction: string;
   reactionTone: CellTone;
+  /** Tepkinin adı: ölçülen ilk seans mı, yazıldığı an mı. */
+  reactionLabel: string;
   score: number;
   verdict: VerdictKey;
   verdictText: string;
@@ -346,6 +348,9 @@ export function timingLabel(
  * Sunucuda koşar (sözlük ve biçimlendirme orada kalsın diye) ve çıktısı
  * tamamen serileştirilebilir — istemci bileşenine prop olarak geçer.
  */
+export const reactionName = (row: { reactionMeasured?: boolean }, t: Dictionary): string =>
+  row.reactionMeasured ? t.analysisVisuals.list.reactionClose : t.analysisVisuals.list.reaction;
+
 export function toAnalysisRowView(
   row: AnalysisIndexRow,
   meta: SymbolMeta | undefined,
@@ -404,6 +409,7 @@ export function toAnalysisRowView(
     epsTone: toneOf(row.epsSurprisePct),
     reaction,
     reactionTone: toneOf(row.reactionPct),
+    reactionLabel: reactionName(row, t),
     score: row.score,
     verdict,
     verdictText: verdictLabel(verdict, t),

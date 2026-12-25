@@ -180,7 +180,7 @@ function CompanyRow({
             {row.symbol}
             {watched && <span className={styles.rowStar} title={a.watching}>★</span>}
           </span>
-          <span className={styles.rowName}>{row.name ?? ""}</span>
+          <span className={styles.rowName}>{row.estimated ? `${t.earningsSeason.company.estimatedTag} · ` : ""}{row.name ?? ""}</span>
         </span>
         <span className={styles.rowFigures}>
           <span className={`figure ${styles.rowCap}`}>{row.marketCap !== null ? formatMoneyCompact(row.marketCap, locale) : "–"}</span>

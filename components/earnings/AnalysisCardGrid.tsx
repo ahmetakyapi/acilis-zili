@@ -9,7 +9,6 @@ import { cn } from "@/lib/utils";
 import styles from "./AnalysisCardGrid.module.css";
 
 type AnalysisCardLabels = {
-  reactionLabel: string;
   epsShort: string;
   revenueShort: string;
 };
@@ -116,7 +115,7 @@ export function AnalysisCardGrid({
               </span>
               {row.reactionPct !== null && (
                 <span className={styles.reaction}>
-                  <span>{labels.reactionLabel}</span>
+                  <span>{row.reactionLabel}</span>
                   <b className={cn("numeral", row.reactionTone === "up" ? "text-up" : row.reactionTone === "down" ? "text-down" : "text-body")}>
                     {row.reaction}
                   </b>

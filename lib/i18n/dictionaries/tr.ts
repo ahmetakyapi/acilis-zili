@@ -4165,6 +4165,8 @@ const tr = {
         errSymbolFormat: "Sembol yalnızca harf, nokta ve tire taşıyabilir.",
         errQuantity: "Sıfırdan büyük bir adet yaz.",
         errPrice: "Sıfırdan büyük bir tutar yaz.",
+        errQuantityMax: "Bu adet çok büyük; en fazla 1 milyar yazılabilir.",
+        errPriceMax: "Hisse başı fiyat çok büyük; en fazla 10 milyon $ yazılabilir.",
         errDate: "{min} ile bugün arasında bir tarih seç.",
       },
       importer: {

@@ -256,7 +256,11 @@ function Row({
             )}
             {row.symbol}
           </span>
-          {row.name && row.name !== row.symbol && <span className={styles.name}>{row.name}</span>}
+          {((row.name && row.name !== row.symbol) || row.estimated) && (
+            <span className={styles.name}>
+              {[row.estimated ? t.earningsSeason.company.estimatedTag : null, row.name !== row.symbol ? row.name : null].filter(Boolean).join(" · ")}
+            </span>
+          )}
         </span>
       </span>
 
