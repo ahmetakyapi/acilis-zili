@@ -123,6 +123,7 @@ const tr = {
     signIn: "Giriş Yap",
     signUp: "Kayıt Ol",
     signOut: "Çıkış Yap",
+    adminRole: "Yönetici",
     account: "Hesap",
   },
 

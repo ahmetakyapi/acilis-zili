@@ -101,6 +101,7 @@ const en: typeof tr = {
     signIn: "Sign In",
     signUp: "Sign Up",
     signOut: "Sign Out",
+    adminRole: "Admin",
     account: "Account",
   },
 

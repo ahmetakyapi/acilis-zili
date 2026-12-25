@@ -189,6 +189,8 @@ export default async function AppLayout({
               themeLight: t.settings.themeLight,
               themeDark: t.settings.themeDark,
               language: t.settings.language,
+              signOut: t.nav.signOut,
+              adminRole: t.nav.adminRole,
             }}
             soundLabel={t.daySignature.sound.title}
           />

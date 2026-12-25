@@ -47,6 +47,37 @@ export const SIGNATURE_MAX_ITEMS: Record<Exclude<SignatureKind, "shift" | "chart
   stats: 3,
 };
 
+/* ZAMAN SIRALI ÇUBUKTA EN YENİ DEĞER (25 Aralık 2026, sahibinin sözü:
+   Anthropic kartında grafik 3 Aralık'ta bitiyordu). Yazının `::: bar`
+   bloğu beş satırdı (18 Kas → 18 Ara) ama kart ilk üçünü çiziyordu; yazının
+   asıl rakamı olan son kapanış (155,07 $) hiç görünmüyordu. Sıralama
+   çubuğunda (en çok yükselenler) ilk N doğru, zaman çizelgesinde değil.
+   Her satırın adı bir tarih taşıyorsa (gün + ay adı) blok zaman serisi
+   sayılır: ilk satır başlangıç noktası olarak kalır, kalanı EN SON
+   satırlardan dolar. */
+const MONTH_WORDS = [
+  "ocak", "şubat", "mart", "nisan", "mayıs", "haziran", "temmuz", "ağustos", "eylül", "ekim", "kasım", "aralık",
+  "january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december",
+  "jan", "feb", "mar", "apr", "jun", "jul", "aug", "sep", "sept", "oct", "nov", "dec",
+];
+const DATED_NAME = new RegExp(`(^|\\s)\\d{1,2}\\.?\\s+(${MONTH_WORDS.join("|")})(\\s|$|[,'’])`, "iu");
+
+/** Satır adı bir gün ve ay taşıyor mu ("18 Kasım halka arz", "Dec 3"). */
+export function namesDate(name: string): boolean {
+  const text = name.toLocaleLowerCase("tr");
+  if (DATED_NAME.test(text)) return true;
+  return new RegExp(`(^|\\s)(${MONTH_WORDS.join("|")})\\s+\\d{1,2}(\\s|$|,)`, "iu").test(text);
+}
+
+/** Kartın çizeceği çubuk satırları: zaman serisinde ilk + en son satırlar. */
+export function shownBarItems<T extends { name: string }>(items: readonly T[], max: number): T[] {
+  if (items.length <= max) return [...items];
+  if (max >= 2 && items.every((item) => namesDate(item.name))) {
+    return [items[0], ...items.slice(items.length - (max - 1))];
+  }
+  return items.slice(0, max);
+}
+
 /**
  * Akış ancak adımları DEĞER taşıyorsa imza (29 Kasım 2026, sahibinin sözü:
  * "daha kompakt daha görsel ve gerçekten işlevsel durmalı"). Canlı manşette
