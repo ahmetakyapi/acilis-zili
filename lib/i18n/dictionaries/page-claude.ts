@@ -54,6 +54,7 @@ export { askStockEn, askStockTr, type AskStockLabels } from "./ask-stock";
    genişlik kartla ortak); burada yalnız kompakt karta özgü iki satır. */
 export const stockWeekTr = {
   points: "Etkenler ({n})",
+  headline: "Dönemin Haberi",
   dataOnly: "Claude notu şu an yok; yukarıdaki sayılar son beş tamamlanmış seansın kapanışlarından.",
   /* Haftanın Okuması (26 Kasım 2026): not yokken kartı dolduran
      deterministik özet (lib/week-digest.ts). Künyeler Title Case. */
@@ -77,6 +78,7 @@ export const stockWeekTr = {
 
 export const stockWeekEn: typeof stockWeekTr = {
   points: "Drivers ({n})",
+  headline: "News From The Period",
   dataOnly: "The Claude note isn't available right now; the figures above come from the closes of the last five completed sessions.",
   digest: {
     title: "Reading the Week",

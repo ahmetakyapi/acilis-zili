@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ArrowUpRight, ChartBar, Sparkle } from "@phosphor-icons/react";
 import { Skeleton } from "@/components/ui/primitives";
 import type { Dictionary } from "@/lib/i18n";
@@ -68,6 +68,7 @@ export function WeekMoveCard({
   labels,
   copy,
   hero,
+  headline,
 }: {
   week: WeekMove;
   /** Claude anahtarı var mı (sunucuda `insightsConfigured`). Yoksa not alanı hiç yok. */
@@ -77,6 +78,8 @@ export function WeekMoveCard({
   copy: WeekLabels;
   /** Son 5 Seans başlığı ve sütun adları (19 Aralık 2026). */
   hero: Dictionary["stockHero"];
+  /** Not yokken basılan dönem haberi (sunucuda çizilir, WeekHeadline.tsx). */
+  headline?: ReactNode;
 }) {
   const { symbol } = week;
   const titleId = useId();
@@ -273,6 +276,7 @@ export function WeekMoveCard({
       {!noteEnabled && (
         <div className={styles.note} data-state="failed">
           <WeekDigestView week={week} locale={locale} copy={copy.digest} summary={hero.weekDetail} />
+          {headline}
         </div>
       )}
       {noteEnabled && (
@@ -307,6 +311,7 @@ export function WeekMoveCard({
           ) : state.status === "failed" ? (
             <>
               <WeekDigestView week={week} locale={locale} copy={copy.digest} summary={hero.weekDetail} />
+              {headline}
               <p className={styles.failed}>{copy.dataOnly}</p>
             </>
           ) : (

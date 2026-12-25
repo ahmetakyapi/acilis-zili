@@ -379,7 +379,7 @@ export function splitLane<T extends { marketCap: number | null }>(
  * ondalıkla geliyor (0,4444). 0,44 açıklayan şirkete "beklentinin altında"
  * demek, yuvarlamanın ürettiği bir kaybı olay gibi göstermek olurdu.
  */
-const EPS_INLINE_TOLERANCE = 0.005;
+export const EPS_INLINE_TOLERANCE = 0.005;
 
 /** Yüzde sapma için beklentinin en küçük mutlak değeri: bir sent. */
 const EPS_RATIO_MIN_BASE = 0.01;

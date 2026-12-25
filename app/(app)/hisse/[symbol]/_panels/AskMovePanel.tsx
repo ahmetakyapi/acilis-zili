@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { WeekMoveCard } from "@/components/stock/WeekMoveCard";
+import { WeekHeadline } from "./WeekHeadline";
 import { weekMoveFromBars, type WeekMove } from "@/components/stock/week-move";
 import { Panel, Skeleton } from "@/components/ui/primitives";
 import type { Dictionary, Locale } from "@/lib/i18n";
@@ -69,7 +70,13 @@ async function WeekMovePanel({ symbol, locale, t }: { symbol: string; locale: Lo
   return (
     <Panel data-askmove="" className={cn(styles.panel, styles.single)}>
       <div className={styles.col}>
-        <WeekMoveCard week={week} noteEnabled={configured && !automated} locale={locale} labels={t.stockInsight} copy={t.stockWeek} hero={t.stockHero} />
+        <WeekMoveCard
+          headline={
+            <Suspense fallback={null}>
+              <WeekHeadline week={week} locale={locale} t={t} />
+            </Suspense>
+          }
+          week={week} noteEnabled={configured && !automated} locale={locale} labels={t.stockInsight} copy={t.stockWeek} hero={t.stockHero} />
       </div>
     </Panel>
   );

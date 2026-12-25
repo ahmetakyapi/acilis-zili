@@ -1,3 +1,4 @@
+import { EPS_INLINE_TOLERANCE } from "@/lib/earnings-week";
 import {
   fiscalLabel,
   fiscalOf,
@@ -159,7 +160,10 @@ export type EpsSurprise = { kind: "pct" | "abs"; value: number; direction: Direc
 
 export function epsSurprise(estimate: number | null, actual: number | null): EpsSurprise | null {
   if (estimate === null || actual === null) return null;
-  const diff = actual - estimate;
+  /* Yarım sentin altı yuvarlama farkıdır: "−0,08 / −0,08" yanında kırmızı
+     "−0,00 $" yazıyordu. Takvimle aynı eşik. */
+  const raw = actual - estimate;
+  const diff = Math.abs(raw) < EPS_INLINE_TOLERANCE ? 0 : raw;
   if (estimate <= 0 || Math.abs(estimate) < MIN_PERCENT_BASE) {
     return { kind: "abs", value: diff, direction: directionOf(diff) };
   }
