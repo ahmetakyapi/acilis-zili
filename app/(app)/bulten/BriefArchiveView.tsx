@@ -19,6 +19,8 @@ import { getBriefArchive, getLatestBrief, weekAnchor } from "@/lib/data";
 import { addEtDays, todayEt } from "@/lib/market-hours";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { cn, formatEtDateCompact, formatEtDateLong } from "@/lib/utils";
+import { weeklyBriefDueAt } from "@/lib/routine-schedule";
+import { TR_ZONE, formatInZone, zoneDateKey } from "@/lib/session-clock";
 import { briefHref, briefSummary, type BriefPeriod } from "@/lib/brief";
 import type { DailyBriefRow } from "@/lib/schema";
 import { ScrollEdges } from "@/components/ui/ScrollEdges";
@@ -160,6 +162,9 @@ async function ArchiveBoard({
   const selectedDate = brief?.briefDate ?? archive[0]?.briefDate ?? null;
 
   const today = todayEt();
+  /* Sıradaki haftalık yalnız en yeni sayıda ve vakti geçmemişse yazılır. */
+  const nextDue = period === "weekly" && brief && brief.briefDate === archive[0]?.briefDate ? weeklyBriefDueAt(addEtDays(brief.briefDate, 7)) : null;
+  const nextWeekly = nextDue && nextDue > new Date() ? nextDue : null;
   const currentAnchor = period === "weekly" ? weekAnchor(today) : today;
 
   return (
@@ -247,6 +252,11 @@ async function ArchiveBoard({
                 </span>
                 {" TR"}
               </span>
+              {nextWeekly && (
+                <span className="numeral text-small text-body">
+                  {t.brief.nextWeekly.replace("{when}", `${formatEtDateLong(zoneDateKey(nextWeekly, TR_ZONE), locale)} ${formatInZone(nextWeekly, TR_ZONE)}`)}
+                </span>
+              )}
               {/* Telefonda arşiv yazının altında; yolu burada. */}
               <a href="#bulten-arsivi" className="inline-flex min-h-11 items-center text-small font-medium text-primary-ink lg:hidden">
                 {t.brief.archiveTitle}

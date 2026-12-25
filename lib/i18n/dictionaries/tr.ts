@@ -1525,6 +1525,7 @@ const tr = {
     removeFromWatchlist: "Favorilerden Çıkar",
     inWatchlist: "Favorilerde",
     addToPortfolio: "Portföye Ekle",
+    inPortfolio: "Portföyünde {n} Adet",
     /* Künye açıklaması ŞABLON. Sabit Türkçe yazılmıştı ve dil ne olursa
        olsun "Fiyat, grafik, bilanço geçmişi ve haberler." gidiyordu — aynı
        fonksiyon sektör etiketini zaten çeviriyor olmasına rağmen.
@@ -1982,6 +1983,7 @@ const tr = {
       "Her pazartesi hazırlanan hafta değerlendirmesi · geçen hafta ne oldu, bu hafta ne var",
     weeklyFrame: "Geçen Hafta Ne Oldu · Bu Hafta Ne Var",
     weeklyRange: "{start} - {end}",
+    nextWeekly: "Sıradaki Haftalık {when} TR",
     weeklyNotForecast:
       "Bu hafta bölümü bir takvimdir, tahmin değil: neyin açıklanacağını söyler, ne çıkacağını değil.",
     writtenBy: "Hazırlayan",
@@ -5061,8 +5063,9 @@ const tr = {
     percentUp: "{symbol} bugün {change} · {threshold} eşiğin aşıldı",
     percentDown: "{symbol} bugün {change} · {threshold} eşiğin aşıldı",
     earningsTitle: "Bilanço Yarın",
-    earningsBody: "Takip ettiğin {n} şirket yarın bilanço açıklıyor: {symbols}",
-    earningsBodyOne: "{symbols} yarın bilanço açıklıyor.",
+    earningsBody: "Takip ettiğin {n} şirket yarın ({date}) bilanço açıklıyor: {symbols}",
+    earningsBodyOne: "{symbols} yarın ({date}) {window} bilanço açıklıyor.",
+    earningsWindow: { bmo: "açılış öncesi", amc: "kapanış sonrası", dmh: "seans içinde" },
     earningsPref: "Bilanço Hatırlatması",
     earningsPrefHint: "Takip ettiklerinden birinin bilançosu yarınsa akşam tek bildirim gelir.",
     earningsPrefFailed: "Tercih şu an kaydedilemedi; biraz sonra tekrar dene.",
