@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { todayEt } from "@/lib/market-hours";
+import { memoShared } from "@/lib/shared-memo";
 import { getSeries, type SeriesRequest } from "./fred";
 import { fail, ok, responseDate, type MacroObservation, type MacroSeriesData, type ProviderResult } from "./types";
 import { withBody, withScreenBackup } from "./timeout";
@@ -52,7 +53,7 @@ export function dailySourceLabel(source: string) {
    Anahtar SIRALANMIŞ DEĞİL ama hepsi İLKEL (seriesId, limit, forceRefresh,
    asOf) — `cache()` ilkel argümanları değerle eşler (CLAUDE.md'deki dize
    anahtarı kuralı nesne argümanlar içindi). */
-const directRead = cache(async (
+const readSource = async (
   seriesId: string,
   limit: number,
   forceRefresh: boolean,
@@ -86,7 +87,20 @@ const directRead = cache(async (
   } catch {
     return fail(source, "network", "Günlük kapanış kaynağına ulaşılamadı");
   }
-});
+};
+
+/* SÜREÇ NOTU (25 Aralık 2026 profili): `cache()` yalnız istek içinde tekil.
+   Alt bilgi şeridi her sayfada durduğu için VIX'in 460 KB'lik dosyası ve
+   yılın tahvil XML'i her istekte yeniden çözülüyordu; ana sayfada işlemcinin
+   üçte biri buydu. Günde bir değişen kapanış on dakika notlanır, hata
+   notlanmaz, zorunlu tazeleme (gece görevi) notu kullanmaz. */
+const SOURCE_NOTE_MS = 10 * 60_000;
+const directRead = cache((seriesId: string, limit: number, forceRefresh: boolean, asOf: string) =>
+  forceRefresh
+    ? readSource(seriesId, limit, true, asOf)
+    : memoShared(`daily-close-v1:${seriesId}:${limit}:${asOf}`, { ttlMs: SOURCE_NOTE_MS, tables: [], keep: (value) => value.ok }, () =>
+        readSource(seriesId, limit, false, asOf)),
+);
 
 /** Doğrudan yayımlanan kapanış ile FRED'in tarihlerini karşılaştırır.
  * Seviyeler veya önceki kapanışlar iki sağlayıcı arasında karıştırılmaz. */
