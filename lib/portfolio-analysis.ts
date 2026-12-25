@@ -25,7 +25,7 @@ import {
   type SectorGap,
 } from "@/lib/portfolio-risk";
 import { getChartBarsMulti } from "@/lib/providers";
-import { getCashDividends } from "@/lib/providers/alpaca-corporate";
+import { getDividendHistory } from "@/lib/dividend-data";
 import { getSsgaHoldings } from "@/lib/providers/etf-holdings";
 import { getUsdTryAt } from "@/lib/providers/fx-history";
 import { earningsCalendar } from "@/lib/schema";
@@ -183,7 +183,7 @@ const analysisForKey = cache(async function analysisForKey(key: string): Promise
   const [bars, earnings, dividendResult] = await Promise.all([
     getChartBarsMulti([...new Set([...symbols, BENCHMARK, ...funds])], "1Y", status).catch(() => ({}) as Record<string, never>),
     upcomingReports(symbols, session),
-    getCashDividends(symbols, addEtDays(session, -DIVIDEND_LOOKBACK_DAYS), session).catch(() => null),
+    getDividendHistory(symbols, addEtDays(session, -DIVIDEND_LOOKBACK_DAYS), session).catch(() => null),
   ]);
   const closes: Record<string, DailyClose[]> = {};
   for (const [symbol, list] of Object.entries(bars)) closes[symbol] = list.map((bar) => ({ date: barDate(bar), close: bar.close }));

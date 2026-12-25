@@ -1230,6 +1230,8 @@ export type SymbolMeta = {
    * ölçüyor, yani sıralama ve seçim de yanlış değerden çıkıyordu.
    */
   marketCap: number | null;
+  /** Halka arz günü ("YYYY-MM-DD"); profil vermediyse null. */
+  ipoDate?: string | null;
   /** ABD dışı merkezli ve pay birimi belgeyle eşlenmemiş (`lib/listing.ts`). */
   foreign?: boolean;
   /** ABD kotasyonu cinsinden eşdeğer adet. ADS dönüşümü burada tamamlanmıştır. */
@@ -1379,6 +1381,7 @@ const loadSymbolTable = unstable_cache(
         logoUrl: symbolsTable.logoUrl,
         industry: symbolsTable.industry,
         sector: symbolsTable.sector,
+        ipoDate: symbolsTable.ipoDate,
         isIndexProxy: symbolsTable.isIndexProxy,
         volume: quotesCacheTable.volume,
         cachedPrice: quotesCacheTable.price,
@@ -1392,7 +1395,7 @@ const loadSymbolTable = unstable_cache(
   },
   /* Sürümlü anahtar (20 Ekim): önbellek dağıtımlar arası ortak; seçilen
      sütunlar ya da tipleri değişirse sürüm artar (bkz. CLAUDE.md). */
-  ["symbol-table-v4"],
+  ["symbol-table-v5"],
   { revalidate: 300, tags: [SYMBOL_TABLE_TAG] },
 );
 
@@ -1461,6 +1464,7 @@ async function loadSymbolNames(
             logoUrl: logoSrc(r.symbol, r.logoUrl),
             industry: r.industry,
             sector: r.sector,
+            ipoDate: r.ipoDate,
           };
         })(),
       ]),

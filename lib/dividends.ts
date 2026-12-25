@@ -1,5 +1,7 @@
 import { daysBetweenEt, prevTradingDay, type MarketHoliday } from "@/lib/market-hours";
+import { splitRatio, splitsAfter, type StockSplit } from "@/lib/portfolio-splits";
 import type { CashDividend } from "@/lib/providers/alpaca-corporate";
+import { canonicalSymbol } from "@/lib/symbols";
 
 /**
  * Temettü hesapları — saf fonksiyonlar (takvim ve hisse paneli ortak).
@@ -21,6 +23,39 @@ import type { CashDividend } from "@/lib/providers/alpaca-corporate";
  *    kesimde son gün cuma, cuma tatilse perşembe. Tatil takvimi
  *    `lib/market-hours.ts`te; kopyası yazılmıyor.
  */
+
+/**
+ * ÖDEMELER BUGÜNKÜ PAY BAŞINA (25 Aralık 2026). Kaynak tutarı ödendiği günkü
+ * adetle veriyor: Booking 2025'te 38,40 $, Nisan 2026'daki 25:1 bölünmeden
+ * sonra 0,42 $ görünüyor ve artan temettü kesilmiş gibi okunuyordu. Hak
+ * kesimi bölünmeden önce olan her ödeme oranla bölünür. İlan edilmiş ama
+ * gelmemiş bölünme (`today`den sonra) uygulanmaz: fiyat da bölünmemiş.
+ */
+export function splitAdjusted(dividends: readonly CashDividend[], splits: readonly StockSplit[], today: string): CashDividend[] {
+  return dividends.map((item) => {
+    const ratio = splitRatio(splitsAfter(splits, item.symbol, item.exDate, today));
+    return ratio === 1 ? item : { ...item, rate: item.rate / ratio, splitAdjusted: true };
+  });
+}
+
+/** CUSIP'in ilk altı hanesi ihraççıyı tanımlar. */
+const ISSUER_LENGTH = 6;
+
+/**
+ * Halka arzdan önceki kayıt, aynı kodu eskiden kullanan menkulündür: SpaceX
+ * (SPCX, 12 Haziran 2026) sayfası bir fonun 2023–2025 ödemelerini
+ * gösteriyordu. İstisna: aynı ihraççı arzdan sonra da ödemişse tarih bir
+ * yeniden yapılanmanın olabilir, kayıt kalır.
+ */
+export function ownPayments(dividends: readonly CashDividend[], ipoDates: Readonly<Record<string, string | null | undefined>>): CashDividend[] {
+  const issuer = (item: CashDividend) => item.cusip?.slice(0, ISSUER_LENGTH) ?? null;
+  const listed = (item: CashDividend) => {
+    const ipo = ipoDates[canonicalSymbol(item.symbol)];
+    return !ipo || item.exDate >= ipo;
+  };
+  const current = new Set(dividends.filter(listed).map((item) => `${item.symbol}:${issuer(item)}`));
+  return dividends.filter((item) => listed(item) || (issuer(item) !== null && current.has(`${item.symbol}:${issuer(item)}`)));
+}
 
 type Frequency = { perYear: number; minDays: number; maxDays: number };
 

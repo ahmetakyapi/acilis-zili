@@ -48,7 +48,7 @@ import { getEarningsSurprises } from "@/lib/providers/finnhub";
 
 /** Önbellek anahtarının sürümü: dönen ŞEKLİ değiştiren artırır (önbellek
     dağıtımlar arası ortak — CLAUDE.md "İstekler arası önbellek"). */
-const KARNE_CACHE_KEY = "horizon-karne-v1";
+const KARNE_CACHE_KEY = "horizon-karne-v2";
 /** Hisse sayfasındaki `getEarningsSurprises` `revalidate`iyle aynı. */
 const KARNE_REVALIDATE_S = 21_600;
 /** 429 sonrası bu süre sağlayıcıya karne isteği gitmez. */

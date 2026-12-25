@@ -205,6 +205,7 @@ export async function DividendPanel({
 
         </>
       <div className={styles.notes}>
+        {past.some((item) => item.splitAdjusted) && <p>{x.dividendSplitNote}</p>}
         <p>
           {result.foreign ? x.withholdingForeign : x.withholding}{" "}
           {/* Oran bireysel yatırımcı için anlaşma oranı (%20); %15 yalnızca
