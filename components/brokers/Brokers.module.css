@@ -147,7 +147,7 @@
 @media (min-width:1500px) { .tariffTable { display:block; } .tariffList { display:none; } }
 .tariffCard { min-width:0; padding:12px 14px 6px; border-radius:var(--radius-panel); background:var(--surface-sunken); }
 .tariffCard > header { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 8px; padding-bottom:8px; }
-.tariffCard > header h4 { font-size:15px; font-weight:600; color:var(--text-strong); }
+.tariffCard > header h3 { font-size:15px; font-weight:600; color:var(--text-strong); }
 .tariffCard > header span { font-size:13px; color:var(--text-muted); }
 .tariffRows > div { display:grid; grid-template-columns:minmax(0,38%) minmax(0,1fr); gap:10px; padding:8px 0; border-top:1px solid var(--line-soft); }
 .tariffRows dt { font-size:13px; font-weight:500; line-height:1.4; color:var(--text-muted); }

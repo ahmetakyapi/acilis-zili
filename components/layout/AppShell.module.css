@@ -76,6 +76,8 @@
   background:linear-gradient(180deg,var(--premium-surface),color-mix(in srgb,var(--premium-surface) 72%,var(--page-bg)));
   border-color:var(--line); box-shadow:none;
 }
+/* Zorunlu renkte degrade düşer, şerit saydam kalırdı. */
+@media (forced-colors: active) { .masthead:global(.premium-masthead) { background:Canvas; } }
 .masthead :global(.masthead-link) { isolation:isolate; }
 .masthead :global(.masthead-link)::before {
   content:""; position:absolute; inset:11px 1px; z-index:-1; border-radius:11px;

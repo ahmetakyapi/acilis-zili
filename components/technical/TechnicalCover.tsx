@@ -42,6 +42,7 @@ export function PublicationStamp({ row, locale, t }: {
     <p className={cover.stamp}>
       <strong>{t.technical.atPublicationComment}</strong>
       <Stamp at={row.publishedAt} locale={locale} year />
+      <span>{t.technical.notAdviceShort}</span>
     </p>
   );
 }

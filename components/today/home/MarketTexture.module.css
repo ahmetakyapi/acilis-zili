@@ -705,8 +705,7 @@ a.extreme:active { transform:scale(.992); }
 .themeTileBar > i[data-part="up"] { background:var(--up); }
 .themeTileBar > i[data-part="down"] { background:var(--down); }
 .themeTileBar > i[data-part="flat"] { background:var(--line-strong); }
-.themeTileCount { display:inline-flex; gap:2px; font-size:13px; font-weight:500; line-height:1; white-space:nowrap; }
-.themeTileSlash { color:var(--text-muted); }
+.themeTileCount { display:inline-flex; gap:6px; font-size:13px; font-weight:500; line-height:1; white-space:nowrap; }
 /* KAROLAR KOLONU DOLDURUYOR (21 Aralık 2026, canlıda 1440'ta bakıldı).
    Sektörler artık çubuk listesi ve tema kolonundan uzun; "Diğer Temalar"
    sekiz karoyla iki satırda bitiyor ve altında ~110 piksel boşluk

@@ -1,3 +1,4 @@
+import { dbBlock } from "@/lib/db-monitor";
 import { PageShare } from "@/components/article/PageShare";
 import { GuideHint } from "@/components/article/GuideHint";
 import { DirectoryHeader } from "@/components/motion/DirectoryHeader";
@@ -235,7 +236,7 @@ export default async function TechnicalPage() {
 
       {board.length === 0 || !latest ? (
         <Panel>
-          <EmptyState title={t.technical.empty} hint={t.technical.emptyHint} scene="chart" />
+          <EmptyState title={dbBlock() ? t.common.readFailed : t.technical.empty} hint={dbBlock() ? t.common.readFailedHint : t.technical.emptyHint} scene="chart" />
         </Panel>
       ) : (
         <TechnicalBoard className={styles.board}>

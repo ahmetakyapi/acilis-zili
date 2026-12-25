@@ -263,6 +263,7 @@ export function PlanStrip({
             <span className={styles.riskComparisonTrack} aria-hidden><i style={{ width: `${abs / maxLeg * 100}%` }} /></span>
           </div>;
         })}</dl>
+        {rr.ratio < 0.95 && <small data-warn>{t.technical.riskOverReward}</small>}
         <small>{t.technical.riskAnchor.replace("{n}", money(rr.anchor))}</small>
       </div>}
     </div>;

@@ -169,7 +169,7 @@ export async function StockHeader({
   const identityLogo = logoSrc(symbol, profile?.logoUrl);
   const logoFallback = (
     <span aria-hidden className={cn(styles.companyLogo, styles.companyFallback)}>
-      {fund ? <ChartLineUp size={40} weight="duotone" /> : <span>{symbol.slice(0, 4)}</span>}
+      {fund ? <ChartLineUp size={40} weight="duotone" /> : <span>{symbol.slice(0, 2)}</span>}
     </span>
   );
 

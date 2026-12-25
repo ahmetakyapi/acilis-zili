@@ -174,7 +174,6 @@ export async function AnalystCard({
               ) : null;
             })}
           </g>
-          <circle cx="60" cy="60" r="33" fill="none" stroke="var(--line-soft)" strokeWidth="1" />
         </svg>
         <div className={styles.consensusValue}>
           <strong className="numeral">{formatPercentPlain((alimTarafi / total) * 100, locale, 0)}</strong>

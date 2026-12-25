@@ -206,7 +206,7 @@
 /* Bölüm başına katlama (gerekçe `app/(app)/rehber/page.tsx` → `LeveledGrid`). */
 .fold { position:relative; display:flex; min-width:0; flex-direction:column; }
 .fold > .foldButton { align-self:flex-start; margin-top:6px; padding-inline:var(--panel-inset); }
-@media(min-width:640px) { .fold > .foldButton { display:none; } }
+@media(min-width:640px) { .fold > .foldInput, .fold > .foldButton { display:none; } }
 @media(max-width:639px) {
   .foldInput:not(:checked) ~ * [data-phone-fold],
   .foldInput:not(:checked) ~ [data-phone-fold] { display:none; }

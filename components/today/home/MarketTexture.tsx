@@ -863,9 +863,8 @@ function OtherThemes({ rows, locale, t }: { rows: readonly RankRow[]; locale: Lo
                         {down > 0 && <i data-part="down" style={{ flexGrow: down }} />}
                       </span>
                       <span className={cn("numeral", styles.themeTileCount)} aria-hidden>
-                        <span className="text-up">{up}</span>
-                        <span className={styles.themeTileSlash}>/</span>
-                        <span className="text-down">{down}</span>
+                        <span className="text-up">↑{up}</span>
+                        <span className="text-down">↓{down}</span>
                       </span>
                     </span>
                   )}

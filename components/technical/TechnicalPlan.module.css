@@ -68,7 +68,7 @@
    son hedef listenin ucu ve en koyusu. */
 .planStrip:not(.planStripLg) .planCell[data-kind="target"] dd { font-size:15px; }
 
-.planStrip:not(.planStripLg) .planCell[data-kind="target"] .planItem:not(:last-child) { font-weight:600; opacity:.85; }
+.planStrip:not(.planStripLg) .planCell[data-kind="target"] .planItem:not(:last-child) { font-weight:600; color:var(--text-muted); }
 
 .planStrip:not(.planStripLg) .planCell[data-kind="target"] .planSep { margin-right:3px; font-size:13px; }
 
@@ -312,6 +312,8 @@
 .riskComparison [data-leg="risk"] .riskComparisonTrack i { background:var(--down); }
 
 .riskComparison small { display:block; margin-top:9px; font-size:13px; line-height:1.4; color:var(--text-muted); }
+.riskWarn { margin-top:8px; font-size:13px; line-height:1.4; }
+.riskWarn, .riskComparison small[data-warn] { color:var(--text-strong); font-weight:600; }
 
 @media(max-width:1199px) { .planOverview { grid-template-columns:minmax(0,1fr) 210px; gap:16px; } .overviewCell { padding:12px; } }
 

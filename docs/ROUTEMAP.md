@@ -95,10 +95,12 @@ Sıra öncelikli değil, hepsinin bilinçli olarak beklediği yerler.
          arama yazım hatasını kaldırıyor. Kalan: şirket ayrılması (Keşif 2),
          eski yazıda canlı grafik (İçerik 6), tepkinin iki ölçüsü (İçerik 7),
          İçerik 9, 13, 14 ve Keşif 13, 14'ün işaretli kalanları.
-      9. İleri F/K gelecek dört çeyreğin beklentisinden (Veri 8). SNDK'nin
-         çevrilmemiş çeyreği artık boş (`lib/eps-splits.ts`); doğru değeri
-         SEC dosyasından okumak kaldı.
-      10. Tasarım 1–14, teknik analizde tavsiye uyarısı (Analiz 5, 11).
+      9. ~~İleri F/K~~ yapıldı (25 Aralık; `lib/forward-eps.ts`, canlı fiyat ÷
+         gelecek dört çeyreğin beklentisi). SNDK'nin çevrilmemiş çeyreği
+         boş (`lib/eps-splits.ts`); doğru değeri SEC dosyasından okumak kaldı.
+      10. ~~Tasarım 1–11, teknik analizde tavsiye uyarısı ve risk cümlesi~~
+         yapıldı (25 Aralık). Kalan: Tasarım 12 ve 13'ün işaretli parçaları,
+         14 (beş zayıf ekranın telefon yoğunluğu; ekran turu ister).
       Hız ve SEO taraması bitmedi, yeniden koşulacak. Güvenlik turunun kalan
       orta/düşük maddeleri depo açık olduğu için burada değil: yeni oturum
       güvenlik taramasını `denetim` skill'iyle yeniden koşar.

@@ -33,7 +33,7 @@
 .watchlist :is(input[type="text"],input:not([type])) { background:var(--premium-surface); border-radius:10px; }
 .legal { max-width:760px; padding:24px 28px; border:1px solid var(--line); border-radius:var(--radius-feature); background:var(--premium-surface); }
 .legal > header h1 { font-size:var(--heading-page); }
-.recovery { position:relative; margin-block:32px; padding:32px 24px; border:1px solid var(--line); border-radius:var(--radius-feature); background:var(--premium-surface); }
+.recovery { position:relative; width:calc(100% - 36px); margin-block:32px; margin-inline:auto; padding:32px 24px; border:1px solid var(--line); border-radius:var(--radius-feature); background:var(--premium-surface); }
 .recovery h1 { font-size:28px; line-height:1.15; margin-inline:auto; }
 .recovery > div > p:not(:first-child) { font-size:15px; line-height:1.8; }
 .recovery nav { background:var(--premium-surface); }

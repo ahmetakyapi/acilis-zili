@@ -176,7 +176,7 @@ async function DeskContent({ userId, locale }: { userId: string; locale: "tr" | 
           <p className={styles.foot}>{T.footer.sources}</p>
         </div>
       </Panel>
-      <DataStamp labels={t.data} source="alpaca" at={desk.sources.barsAt} locale={locale} />
+      <DataStamp className="px-(--panel-inset)" labels={t.data} source="alpaca" at={desk.sources.barsAt} locale={locale} />
     </>
   );
 }

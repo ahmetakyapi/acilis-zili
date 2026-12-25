@@ -36,7 +36,7 @@
    (`panel-reveal`, `animation-fill-mode: both`) opaklıkla oynuyor ve
    panelin kendisine yazılan değeri eziyordu (globals.css). */
 .day > * { transition:opacity 180ms var(--ease-brand); }
-.day[data-past] > * { opacity:.78; }
+.day[data-past] > * { opacity:.92; }
 @media (hover:hover) and (pointer:fine) { .day[data-past]:hover > * { opacity:1; } }
 .day[data-past]:focus-within > * { opacity:1; }
 

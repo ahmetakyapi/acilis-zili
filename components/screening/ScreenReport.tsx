@@ -19,11 +19,16 @@ function scoreStatus(score: number | null): CheckStatus {
   return "fail";
 }
 
+/** Ara değer de ölçülmüştür, yalnız puana girmez. */
+const measuredCount = (checks: readonly Check[]) => checks.filter((check) => check.status !== "na" || check.value !== null).length;
+
 /** Bankada sağlık kuralları "veri yok" değil "uygulanmaz" — okuyucu
     eksik bir ölçü değil bilinçli bir atlama görmeli. */
 export function statusLabel(check: Check, data: ScreenData, t: T): string {
   if (check.status === "na" && check.category === "health" && data.input.financial) return t.status.notApplicable;
   if (check.baseEffect) return t.baseEffectStatus;
+  /* Ölçülmüş ama puana girmeyen ara değer "Veri Yok" değildir. */
+  if (check.status === "na" && check.value !== null) return t.status.neutral;
   return t.status[check.status];
 }
 
@@ -46,7 +51,7 @@ export function CategoryPanel({ data, t }: { data: ScreenData; t: T }) {
               </span>
               <span className={styles.catMeta}>
                 {t.weight.replace("{n}", String(entry.weight))} ·{" "}
-                {t.measured.replace("{m}", String(entry.measured)).replace("{n}", String(entry.total))}
+                {t.measured.replace("{m}", String(measuredCount(data.result.checks.filter((check) => check.category === entry.category)))).replace("{n}", String(entry.total))}
               </span>
               <span className={cn("value-lane", styles.track)} aria-hidden="true">
                 {entry.score !== null && <span className="value-bar bar-fill" style={{ left: 0, width: `${Math.max(0, Math.min(100, entry.score))}%` }} />}
@@ -108,7 +113,7 @@ function CheckGroup({
   t: T;
   v: V;
 }) {
-  const measured = checks.filter((check) => check.status !== "na").length;
+  const measured = measuredCount(checks);
   return (
     <section className={styles.group}>
       <div className={styles.groupHead}>

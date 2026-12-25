@@ -1,3 +1,4 @@
+import { dbBlock } from "@/lib/db-monitor";
 import { MotionExperience, ScrollProgress } from "@/components/motion/PremiumMotion";
 import polish from "@/components/motion/UtilityExperience.module.css";
 import { Suspense } from "react";
@@ -151,7 +152,7 @@ async function ArchiveBoard({
   if (archive.length === 0) {
     return (
       <Panel>
-        <EmptyState title={t.brief.noArchive} hint={t.brief.emptyHint} scene="press" />
+        <EmptyState title={dbBlock() ? t.common.readFailed : t.brief.noArchive} hint={dbBlock() ? t.common.readFailedHint : t.brief.emptyHint} scene="press" />
       </Panel>
     );
   }

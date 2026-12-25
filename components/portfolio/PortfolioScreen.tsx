@@ -511,6 +511,7 @@ async function PortfolioBody({
 
       {quotesResult?.ok && (
         <DataStamp
+          className="px-(--panel-inset)"
           labels={t.data}
           source={quotesResult.source}
           at={quotesResult.fetchedAt}
