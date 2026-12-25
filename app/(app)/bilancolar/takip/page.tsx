@@ -1,3 +1,4 @@
+import { withFirstSession } from "@/lib/first-session";
 import { Suspense } from "react";
 import { DirectoryHeader } from "@/components/motion/DirectoryHeader";
 import { MotionExperience, ScrollProgress } from "@/components/motion/PremiumMotion";
@@ -132,7 +133,7 @@ export default async function WatchedEarningsPage(
   const year = Number(today.slice(0, 4));
   const [analyses, calendar, badges, voteBoard, holidays, record] = await Promise.all([
     userSymbols.length > 0
-      ? getAnalyses(locale, { limit: 20, symbols: userSymbols })
+      ? getAnalyses(locale, { limit: 20, symbols: userSymbols }).then(withFirstSession)
       : Promise.resolve([]),
     getEarningsBetweenResult(today, rangeEnd),
     /* Aralık VERİLMİYOR: bu ekranda rozet hem takvim satırlarına hem de

@@ -79,7 +79,6 @@ type AnalysisTableLabels = {
   viewLabel: string;
   viewCards: string;
   viewRows: string;
-  reactionLabel: string;
   revenueLabel: string;
   epsLabel: string;
   epsShort: string;
@@ -317,7 +316,6 @@ export function AnalysisTable({
           <AnalysisCardGrid
             rows={searching ? visible : visible.slice(0, limit)}
             labels={{
-              reactionLabel: labels.reactionLabel,
               epsShort: labels.epsShort,
               revenueShort: labels.revenueShort,
             }}
@@ -527,7 +525,7 @@ export function AnalysisTable({
                   </span>
                   <span
                     role="cell"
-                    data-label={labels.reactionLabel}
+                    data-label={row.reactionLabel}
                     className={cn(
                       COLS.reaction,
                       styles.cReaction,

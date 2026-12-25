@@ -16,6 +16,7 @@ import { getStockSplits } from "@/lib/providers/alpaca-corporate";
 import { getUsdTryAt, istanbulToday } from "@/lib/providers/fx-history";
 import { rateLimit } from "@/lib/rate-limit";
 import { portfolioOrder, portfolioPositions, portfolioSales } from "@/lib/schema";
+import { MAX_PRICE_USD, MAX_QUANTITY } from "@/lib/portfolio-limits";
 import { planFifoSale, planSaleUndo, sameLot, skippedBySales } from "@/lib/portfolio-sales";
 import { getPortfolioSales } from "@/lib/portfolio-sales-data";
 import { planBulkWrite, type BulkApplyItem } from "@/lib/portfolio-bulk";
@@ -80,9 +81,6 @@ const WRITE_LIMIT = 30;
 const WRITE_WINDOW_MS = 60_000;
 /** Fiyat önerisi okuma; yazmadan ayrı kova, sembol ve gün değiştikçe çağrılıyor. */
 const SUGGEST_LIMIT = 60;
-/** Makul üst sınırlar: bir milyar adet, on milyon dolarlık hisse fiyatı. */
-const MAX_QUANTITY = 1_000_000_000;
-const MAX_PRICE_USD = 10_000_000;
 /** Sütunların saklayabildiği en küçük değer: adet `numeric(20,8)`, fiyat `numeric(20,6)`. */
 const MIN_QUANTITY = 1e-8;
 const MIN_PRICE_USD = 1e-6;

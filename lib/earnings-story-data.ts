@@ -3,13 +3,13 @@ import "server-only";
 import { cache } from "react";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { getAnalysis, getStatus } from "@/lib/data";
+import { getAnalysis, getHolidays, getStatus } from "@/lib/data";
 import { reconcileEps, reconcileRevenue } from "@/lib/earnings-consensus";
 import { getAnalysisExtras } from "@/lib/earnings-extras";
 import { buildStoryCards, completedCloses, storyReaction, type StoryCard } from "@/lib/earnings-story";
 import { normalizeTiming } from "@/lib/expected-move";
 import { HISTORY_LOOKBACK_DAYS, pastReportEvents } from "@/lib/expected-move-data";
-import { addEtDays } from "@/lib/market-hours";
+import { addEtDays, getMarketStatus } from "@/lib/market-hours";
 import { getDailyCloses } from "@/lib/providers/alpaca-options";
 import { getEarningsCalendar } from "@/lib/providers/finnhub";
 import { earningsCalendar, type EarningsAnalysisRow } from "@/lib/schema";
@@ -91,8 +91,11 @@ export const getStory = cache(async function getStory(
         .map((entry) => ({ date: entry.reportDate, timing: normalizeTiming(entry.hour) }))
     : [];
   const timing = normalizeTiming(row.timing) ?? normalizeTiming(calendar?.hour);
+  /* Tamamlanmışlık barın çekildiği ana göre: önbellekteki paketin son barı
+     seans ortasında yazılmış olabilir. */
+  const fetched = bars.ok ? getMarketStatus(bars.fetchedAt, await getHolidays()) : status;
   const reaction = bars.ok
-    ? storyReaction({ date: row.reportDate, timing }, [...events, ...providerEvents], completedCloses(bars.data, status))
+    ? storyReaction({ date: row.reportDate, timing }, [...events, ...providerEvents], completedCloses(bars.data, fetched))
     : null;
   /* BEKLENTİ ANALİZDEN (25 Aralık 2026). Kart takvimin konsensüsünü
      kullanıyordu ve yedi destenin yedisi kendi analiziyle çelişiyordu, üçünde

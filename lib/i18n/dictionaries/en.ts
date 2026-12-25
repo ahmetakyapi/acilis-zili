@@ -3533,6 +3533,8 @@ const en: typeof tr = {
         errSymbolFormat: "A symbol can only contain letters, dots and dashes.",
         errQuantity: "Enter a quantity above zero.",
         errPrice: "Enter an amount above zero.",
+        errQuantityMax: "That quantity is too large; the limit is 1 billion.",
+        errPriceMax: "That price per share is too large; the limit is $10 million.",
         errDate: "Pick a date between {min} and today.",
       },
       importer: {

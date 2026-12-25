@@ -1,5 +1,6 @@
 "use client";
 
+import { MAX_PRICE_USD, MAX_QUANTITY } from "@/lib/portfolio-limits";
 import { EASE_BRAND_POINTS } from "@/lib/motion";
 
 import { useActionState, useEffect, useId, useMemo, useRef, useState } from "react";
@@ -147,7 +148,9 @@ export function PositionComposer({
   const clientErrors: Partial<Record<Field, string>> = {};
   if (!picked) clientErrors.symbol = typedSymbol && !isValidSymbol(typedSymbol) ? C.errSymbolFormat : C.errSymbol;
   if (!(qty !== null && qty > 0)) clientErrors.quantity = C.errQuantity;
+  else if (qty > MAX_QUANTITY) clientErrors.quantity = C.errQuantityMax;
   if (!(amount !== null && amount > 0)) clientErrors.costUsd = C.errPrice;
+  else if (perShare !== null && perShare > MAX_PRICE_USD) clientErrors.costUsd = C.errPriceMax;
   if (!isIsoDay(date) || date < minDate || date > today || !dateTextValid) clientErrors.boughtAt = dateError;
   const serverField = state.status === "error" ? state.field : undefined;
   const serverMessage: Record<Field, string> = {

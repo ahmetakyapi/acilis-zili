@@ -31,6 +31,8 @@ export const analysisVisualsTr = {
     cards: "Kart",
     rows: "Liste",
     reaction: "İlk Tepki",
+    /** İlk seans kapandıysa ölçülen değişim (lib/first-session.ts). */
+    reactionClose: "İlk Seans",
     revenue: "Gelir (Yıllık)",
     eps: "HBK Sürprizi",
     more: "Daha Fazla Göster",
@@ -81,6 +83,7 @@ export const analysisVisualsEn: typeof analysisVisualsTr = {
     cards: "Cards",
     rows: "List",
     reaction: "First Reaction",
+    reactionClose: "First Session",
     revenue: "Revenue (YoY)",
     eps: "EPS Surprise",
     more: "Show More",

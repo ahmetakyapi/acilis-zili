@@ -1,3 +1,4 @@
+import { withFirstSession } from "@/lib/first-session";
 import { PageShare } from "@/components/article/PageShare";
 import { QueryTransition } from "@/components/layout/QueryTransition";
 import { redirect } from "next/navigation";
@@ -146,7 +147,7 @@ export default async function EarningsPage(props: PageProps<"/bilancolar">) {
     calendarRequest,
     userId ? getUserSymbols(userId) : Promise.resolve([]),
     getAnalysisBadges(null, locale, { from: rangeStart, to: rangeEnd }),
-    getAnalyses(locale, { limit: RECENT_ANALYSES }),
+    getAnalyses(locale, { limit: RECENT_ANALYSES }).then(withFirstSession),
     userId ? getVoteBoard(userId, rangeStart, rangeEnd) : Promise.resolve(null),
     /* TATİLLER HERKESE (10 Kasım): baş kartın seans şeridi kapanış zilini o
        günün kapanışından yazıyor (yarım gün). Yeni tur değil: `getHolidays`

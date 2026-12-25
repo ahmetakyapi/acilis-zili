@@ -6,10 +6,11 @@ import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import { ScoreRing } from "@/components/earnings/ScoreRing";
 import { PanelHeader, PanelLink, LogoTile } from "@/components/ui/primitives";
+import { withFirstSession } from "@/lib/first-session";
 import { getAnalyses, getSymbolNames } from "@/lib/data";
 import { leadEps, leadRevenue, type LeadFigure } from "@/lib/analysis-lead";
 import { type Dictionary, type Locale } from "@/lib/i18n";
-import { analysisHref, verdictLabel, verdictOf, } from "@/lib/analysis";
+import { reactionName, analysisHref, verdictLabel, verdictOf, } from "@/lib/analysis";
 import { splitFirstSentence } from "@/lib/first-sentence";
 import { cn, formatCompact, formatEtDateCompact, formatPercent, formatPercentPlain, formatPrice, MONEY_GAP, NO_VALUE } from "@/lib/utils";
 import { figureTone } from "@/lib/home-visuals";
@@ -51,7 +52,7 @@ export async function LatestAnalyses({
      notu yan kolonu ~400 piksel uzatıyor; sekiz satırın hepsi açılmış ve
      sol kolon yine ~500 piksel kısa kalmıştı. Satır ~62 piksel; on altı
      satır o farkı kapatıyor, sığmayan yedek gizli kalıyor. */
-  const analyses = await getAnalyses(locale, { limit: ANALYSES_MAX });
+  const analyses = await withFirstSession(await getAnalyses(locale, { limit: ANALYSES_MAX }));
 
   if (analyses.length === 0) return null;
 
@@ -88,6 +89,7 @@ type AnalysisListRow = Pick<
   | "revenueEstimate"
   | "epsSurprisePct"
   | "reactionPct"
+  | "reactionMeasured"
 >;
 
 /* ÇUBUK YERİNE HAP (19 Aralık 2026, telefon turu 3; sahibinin sözü:
@@ -185,7 +187,7 @@ function buildLeadFigures(
   if (row.reactionPct !== null) {
     cells.push({
       key: "reaction",
-      label: L.reaction,
+      label: reactionName(row, t),
       value: null,
       pct: row.reactionPct,
       digits: 1,
@@ -213,7 +215,7 @@ export function LatestAnalysesView({
   const figuresOf = (row: AnalysisListRow) => [
     { key: "revenue", label: L.revenue, value: row.revenueYoyPct, digits: 0 },
     { key: "eps", label: L.eps, value: row.epsSurprisePct, digits: 1 },
-    { key: "reaction", label: L.reaction, value: row.reactionPct, digits: 1 },
+    { key: "reaction", label: reactionName(row, t), value: row.reactionPct, digits: 1 },
   ] as const;
 
   return (

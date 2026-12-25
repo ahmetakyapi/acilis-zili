@@ -7,7 +7,7 @@ import {
   type SymbolMeta,
 } from "@/lib/data";
 import type { Locale } from "@/lib/i18n/config";
-import { addEtDays } from "@/lib/market-hours";
+import { addEtDays, todayEt } from "@/lib/market-hours";
 import { analysisForQuarter, reconcileEps, reconcileRevenue } from "@/lib/earnings-consensus";
 import { isSpotlight } from "@/lib/spotlight";
 import {
@@ -82,6 +82,7 @@ export async function getEarningsWeek(monday: string, locale: Locale): Promise<E
     marketCap: meta[row.symbol]?.marketCap ?? null,
     indexMember: isIndexMember(row.symbol),
     spotlight: isSpotlight(row.symbol),
+    estimated: !row.confirmed && !row.hour && row.epsActual === null && row.reportDate >= todayEt(),
     epsEstimate: eps.epsEstimate,
     epsActual: eps.epsActual,
     revenueEstimate: revenue.revenueEstimate,
