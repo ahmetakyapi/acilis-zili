@@ -24,9 +24,9 @@ import { clockOf, displayZone, timePair, zoneDateKey, zoneTag } from "@/lib/sess
  *   bmo — saat YOK, yalnız "açılıştan önce" ve açılışın saati. Rapor
  *         sabah erken herhangi bir anda gelebiliyor.
  *   dmh — pencerenin adı.
- *   pencere bilinmiyor — tarih "tahmini". Sağlayıcı takvimi gelecek
- *         raporları şirket duyurmadan da listeliyor ve pencere boşsa
- *         şirketin duyurduğuna dair elimizde bir işaret yok.
+ * TARİH "TAHMİNİ", elle doğrulanmadıkça (25 Aralık 2026): sağlayıcı takvimi
+ * gelecek raporları şirket duyurmadan da listeliyor ve hangisinin duyuru
+ * olduğunu söylemiyor; pencerenin dolu olması da kanıt değil.
  * Event/FAQ yapılandırılmış verisi BİLİNÇLİ OLARAK YOK (gerekçe
  * `components/seo/JsonLd.tsx` başında); cevap görünen metinde.
  */
@@ -60,7 +60,8 @@ type WindowNames = { afterClose: string; beforeOpen: string; duringMarket: strin
 
 type CompanyWhen = {
   window: ReportWindow | "none";
-  /** Tarih pencere bilinmediği için tahmini mi. */
+  /** Tarih şirketin duyurusuyla doğrulanmadı mı (gerekçe `lib/earnings-dates.ts`).
+      24 Aralık'a dek yalnız pencere boşken `true`ydu. */
   estimated: boolean;
   /** `<title>`ın soru işaretinden sonraki kısmı; tarih yoksa null. */
   titleWhen: string | null;
@@ -82,7 +83,7 @@ type CompanyWhen = {
  * yılsız gün-ay.
  */
 export function companyWhen(
-  next: { date: string; hour: string | null } | null,
+  next: { date: string; hour: string | null; confirmed?: boolean } | null,
   holidays: readonly MarketHoliday[],
   locale: Locale,
   names: WindowNames,
@@ -116,7 +117,7 @@ export function companyWhen(
     const localDay = shifted ? dayMonth(localDate, locale) : day;
     return {
       window,
-      estimated: false,
+      estimated: next.confirmed !== true,
       titleWhen: `${localDay}, ~${pair.primary} ${tag} · ${names.afterClose}`,
       titleWhenShort: `${localDay}, ~${pair.primary} ${tag}`,
       closeClock: shifted ? `${localDay} ${pair.primary}` : pair.primary,
@@ -129,7 +130,7 @@ export function companyWhen(
     const pair = timePair(next.date, clockOf(SESSION_BOUNDS.regularOpen), locale);
     return {
       window,
-      estimated: false,
+      estimated: next.confirmed !== true,
       titleWhen: `${day} · ${names.beforeOpen}`,
       titleWhenShort: day,
       closeClock: null,
@@ -141,7 +142,7 @@ export function companyWhen(
   if (window === "dmh") {
     return {
       window,
-      estimated: false,
+      estimated: next.confirmed !== true,
       titleWhen: `${day} · ${names.duringMarket}`,
       titleWhenShort: day,
       closeClock: null,
@@ -152,7 +153,7 @@ export function companyWhen(
   }
   return {
     window,
-    estimated: true,
+    estimated: next.confirmed !== true,
     titleWhen: day,
     titleWhenShort: day,
     closeClock: null,
@@ -208,11 +209,15 @@ export function companyCopy(input: {
   const metaTitle = fill(labels.metaTitle, { ...base, when: titleWhen });
   /* Pencere adsız kısa kalıp (14 Kasım): tam başlık 65–90 karakter; sayfa
      ekle sığan ilk adayı seçer (`fittedTitle`). `~` ve "Tahmini" kalır. */
-  const shortWhen = when.titleWhenShort ?? when.titleWhen ?? "";
+  /* Tahmini günde kısa başlık saati bırakır: "(Tahmini)" ile birlikte 65
+     karaktere sığmıyor ve günü belirsiz bir raporun saati ikinci planda. */
+  const shortFull = when.titleWhenShort ?? when.titleWhen ?? "";
+  const shortWhen = when.estimated ? shortFull.split(", ~")[0]! : shortFull;
   const metaTitleShort = fill(labels.metaTitle, { ...base, when: when.estimated ? `${shortWhen} (${labels.estimatedTag})` : shortWhen });
-  const description = when.estimated
-    ? fill(labels.metaDescriptionEstimated, { ...values, date: input.dateShort })
-    : fill(labels.metaDescription, { ...values, date: input.dateShort });
+  const description = fill(
+    when.window === "unknown" ? labels.metaDescriptionEstimated : labels.metaDescription,
+    { ...values, date: input.dateShort },
+  );
   const answerTemplate =
     when.window === "amc"
       ? labels.answerAmc
@@ -235,7 +240,7 @@ export function companyCopy(input: {
     metaTitleShort,
     description,
     answer: fill(answerTemplate, values),
-    lead: fill(leadTemplate, values),
+    lead: `${fill(leadTemplate, values)} ${when.estimated ? labels.leadEstimated : labels.leadConfirmed}`,
   };
 }
 

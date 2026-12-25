@@ -1,9 +1,11 @@
+import type { NextReport } from "@/lib/data";
+import { getNextReportFor } from "@/lib/earnings-next";
 import { CalendarBlank, Stack, TreeStructure, UsersThree } from "@phosphor-icons/react/dist/ssr";
 import type { ReactNode } from "react";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { LogoTile } from "@/components/ui/primitives";
 import { DOW_MEMBERS, NDX_MEMBERS, SPX_MEMBERS, indexMemberOf, peersOf } from "@/db/seed/indices";
-import { getHolidays, getNextReport, getSymbolNames } from "@/lib/data";
+import { getHolidays, getSymbolNames } from "@/lib/data";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { sectorLabel } from "@/lib/sectors";
 import { subIndustryName } from "@/db/seed/sub-industries";
@@ -70,12 +72,12 @@ type SummaryFacts = {
   indices: string[];
   sector: string | null;
   sub: string | null;
-  next: { date: string; hour: string | null } | null;
+  next: NextReport | null;
 };
 
-/** Özetin ve künyenin ortak girdisi — üçü de yerel okuma, sağlayıcıya gitmiyor. */
+/** Özetin ve künyenin ortak girdisi — yerel okuma; sıradaki bilanço yerelde yoksa sağlayıcı (6 saat önbellekli). */
 export async function summaryFacts(symbol: string, locale: Locale): Promise<SummaryFacts> {
-  const [meta, next] = await Promise.all([getSymbolNames([symbol]), getNextReport(symbol)]);
+  const [meta, next] = await Promise.all([getSymbolNames([symbol]), getNextReportFor(symbol)]);
   const member = indexMemberOf(symbol);
   return {
     name: meta[symbol]?.name ?? member?.name ?? symbol,
@@ -174,7 +176,12 @@ export async function CompanyFacts({
           {formatEtDateLong(facts.next.date, locale)}
         </a>
       ),
-      meta: <span className="numeral">{when.approx ?? when.window}</span>,
+      meta: (
+        <span className="numeral">
+          {when.approx ?? when.window}
+          {!facts.next.confirmed && ` · ${t.earningsSeason.company.estimatedTag}`}
+        </span>
+      ),
     });
   }
 

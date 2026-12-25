@@ -1,3 +1,4 @@
+import { getNextReportFor } from "@/lib/earnings-next";
 import { Suspense } from "react";
 import { DividendPanel } from "@/components/stock/DividendPanel";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
@@ -15,7 +16,7 @@ import { StockTechnicalCard } from "@/components/technical/StockTechnicalCard";
 import { SymbolStories, SymbolStoriesSkeleton } from "@/components/stock/SymbolStories";
 import { EmptyState, Panel, PanelHeader, PanelLink, Skeleton } from "@/components/ui/primitives";
 import { ChapterHeading } from "@/components/ui/ChapterHeading";
-import { getStatus, getAnalyses, getNextReport, getStoriesForSymbol, getSymbolNames, isKnownSymbol } from "@/lib/data";
+import { getStatus, getAnalyses, getStoriesForSymbol, getSymbolNames, isKnownSymbol } from "@/lib/data";
 import { getStockInvestors } from "@/lib/investor-data";
 import { rateLimit, requestKey } from "@/lib/rate-limit";
 import { getI18n } from "@/lib/i18n";
@@ -342,10 +343,11 @@ export default async function StockPage(
        hap satırı var ve yedek aynı yeri ayırmalı. İstek içinde önbellekli. */
     getStatus(),
     /* BEKLENEN HAREKET PANELİ AÇILACAK MI — mercek satırlarıyla aynı
-       gerekçe: yerel takvim okuması, sağlayıcıya gitmiyor. Rapor ufkun
+       gerekçe: yerel takvim okuması. Yerelde satır yoksa sağlayıcıya
+       gidiyor (`lib/earnings-next.ts`), o yüzden kapıdan SONRA. Rapor ufkun
        dışındaysa panel ve iskeleti hiç basılmıyor; içindeyse iskelet
        gerçek panelin yerini ayırıyor. */
-    getNextReport(symbol),
+    allowed.then((ok) => (ok ? getNextReportFor(symbol) : null)),
     /* Kırıntı künyesinin adı — künye ve başlık aynı istek-içi anahtarı
        okuyor, ek tur yok. */
     getSymbolNames([symbol]),

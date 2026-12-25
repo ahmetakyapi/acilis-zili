@@ -54,11 +54,12 @@ Sıra öncelikli değil, hepsinin bilinçli olarak beklediği yerler.
       önerisiyle: `docs/denetim-2026-12-24.md`. Biten: yabancı ihraççı
       birimleri, F/K, HBK, 52 hafta bandı, temettü verimi, yazı içi
       bağlantı denetimi. Sıra (etkiye göre):
-      1. **Bilanço tarihi ve saati** (Veri 2; Saatler 1–3, 7; Hisse 6, 8;
-         Keşif 1): yanlış gün/pencere, "Tahmini" imi yok, elle düzeltme
-         `getNextEarnings`e girmiyor, kış saatinde bir gün erken. Tarih
-         aralığı takvimi TSM, HSBC, BRK.B'yi hiç vermiyor: `lib/listing.ts` →
-         `ASKED_BY_NAME` günlük cron'da adıyla sorulacak (henüz bağlı değil).
+      1. ~~Bilanço tarihi ve saati~~ BİTTİ (25 Aralık 2026): elle düzeltme
+         her ekranda, doğrulanmamış tarih "Tahmini", dayanaksız pencere
+         yazılmıyor (`lib/earnings-dates.ts`), sonuçlar canlı. Kalan: Keşif 1;
+         geçmiş pencereyi SEC 8-K kabul saatinden öğrenmek (bugün yalnız
+         analizi olan şirkette biliniyor); haftalık listede sürprizi
+         `reconcileEps`ten geçirmek (Saatler 8).
       2. **Grafik ve dönem getirisi** (Hisse 2; Analiz 3, 6, 7, 12): pencere
          payı kırpılmıyor, taban ilk barın açılışı (`lib/providers/alpaca.ts`
          → `RANGE_SPECS`, `components/stock/PriceChart.tsx`).

@@ -1,3 +1,4 @@
+import { ASKED_BY_NAME } from "@/lib/listing";
 import { pruneNotifications } from "@/lib/notifications";
 import { pruneEmailLog } from "@/lib/email-notify";
 import { getDailyMarketSeries } from "@/lib/providers/daily-markets";
@@ -395,53 +396,49 @@ async function run(): Promise<NextResponse> {
   } else
   try {
     const horizon = addEtDays(today, TRACKED_EARNINGS_HORIZON_DAYS);
-    const tracked = [...new Set<string>([...TECHNICAL_SYMBOLS, ...SPOTLIGHT_SYMBOLS])];
+    /* Gün gün taramada hiç görünmeyenler (ana borsa koduyla kayıtlı ADR'ler,
+       BRK.B) adıyla sorulur ve ufkun tamamı istenir. */
+    const byName = new Set<string>(ASKED_BY_NAME);
+    const tracked = [...new Set<string>([...TECHNICAL_SYMBOLS, ...SPOTLIGHT_SYMBOLS, ...ASKED_BY_NAME])];
     const known = await db
-      .selectDistinct({ symbol: earningsCalendar.symbol })
+      .select({ symbol: earningsCalendar.symbol, reportDate: earningsCalendar.reportDate })
       .from(earningsCalendar)
       .where(
         and(
           inArray(earningsCalendar.symbol, tracked),
-          gte(earningsCalendar.reportDate, today),
+          gte(earningsCalendar.reportDate, addEtDays(today, -EARNINGS_BACKFILL_DAYS)),
           lte(earningsCalendar.reportDate, horizon),
         ),
       );
-    const have = new Set(known.map((row) => row.symbol));
-    const missing = tracked.filter((symbol) => !have.has(symbol));
+    const have = new Set(known.filter((row) => row.reportDate >= today).map((row) => row.symbol));
+    /* Adıyla sorulanın satırını başka hiçbir adım tazelemez; raporu yakınken
+       (tarih kayar, sonuç gelir) her koşuda, uzaktayken yalnız satırı yoksa.
+       Hepsini her gün sormak günlük turla birlikte dakikalık kotaya
+       dayanırdı; bu yüzden sırada da sondalar. */
+    const soon = addEtDays(today, EARNINGS_BACKFILL_DAYS);
+    const near = new Set(known.filter((row) => row.reportDate <= soon).map((row) => row.symbol));
+    const missing = tracked.filter((symbol) => !have.has(symbol) || (byName.has(symbol) && near.has(symbol)));
     let found = 0;
+    let failed = 0;
     for (const symbol of missing) {
       if (outOfTime()) break;
-      const result = await getEarningsCalendar(addEtDays(today, EARNINGS_HORIZON_DAYS + 1), horizon, symbol);
+      const result = await getEarningsCalendar(
+        byName.has(symbol) ? addEtDays(today, -EARNINGS_BACKFILL_DAYS) : addEtDays(today, EARNINGS_HORIZON_DAYS + 1),
+        horizon,
+        symbol,
+      );
       if (!result.ok) continue;
-      const rows = result.data
-        .filter((entry) => entry.symbol === symbol)
-        .map((entry) => ({
-          symbol: entry.symbol,
-          reportDate: entry.reportDate,
-          hour: entry.hour,
-          epsEstimate: entry.epsEstimate,
-          epsActual: entry.epsActual,
-          revenueEstimate: entry.revenueEstimate,
-          revenueActual: entry.revenueActual,
-          quarter: entry.quarter,
-          year: entry.year,
-        }));
+      /* Aynı gün iki kez gelebilir (BRK.A ve BRK.B aynı sembole çevrilir). */
+      const rows = [...new Map(result.data.filter((entry) => entry.symbol === symbol).map((entry) => [entry.reportDate, entry])).values()];
       if (rows.length === 0) continue;
-      await db
-        .insert(earningsCalendar)
-        .values(rows)
-        .onConflictDoUpdate({
-          target: [earningsCalendar.symbol, earningsCalendar.reportDate],
-          set: {
-            hour: sql`excluded.hour`,
-            epsEstimate: sql`excluded.eps_estimate`,
-            revenueEstimate: sql`excluded.revenue_estimate`,
-            updatedAt: new Date(),
-          },
-        });
-      found += rows.length;
+      try {
+        await upsertEarnings(rows, new Date());
+        found += rows.length;
+      } catch {
+        failed += 1;
+      }
     }
-    report.earningsTracked = `${missing.length} sembol soruldu, ${found} kayıt`;
+    report.earningsTracked = `${missing.length} sembol soruldu, ${found} kayıt${failed ? `, ${failed} yazılamadı` : ""}`;
   } catch (error) {
     report.earningsTracked = `hata: ${error instanceof Error ? error.message : "?"}`;
   }

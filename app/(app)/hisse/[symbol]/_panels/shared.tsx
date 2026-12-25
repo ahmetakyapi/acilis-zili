@@ -2,8 +2,6 @@ import { usdMarketCapInputs } from "@/lib/market-cap";
 import { getCompanyProfile } from "@/lib/providers";
 import { Skeleton } from "@/components/ui/primitives";
 import { getSymbolNames } from "@/lib/data";
-import { getEarningsCalendar } from "@/lib/providers/finnhub";
-import { addEtDays, todayEt } from "@/lib/market-hours";
 import { bandFiyatiKapsiyorMu, currencyOption } from "@/lib/utils";
 
 /* ==========================================================================
@@ -22,20 +20,7 @@ export type EarningsItem = {
   year: number | null;
 };
 
-/**
- * Sembolün bilanço geçmişi + geleceği. Yerel takvim tablosu yalnızca yakın
- * aralığı tutar; kapsam dışı kalan sembollerde Finnhub'ın sembol bazlı
- * takvimi devreye girer (geçmiş ~13 ay, gelecek ~4 ay — 6 saat önbellekli).
- */
-export async function symbolEarnings(symbol: string): Promise<EarningsItem[]> {
-  const today = todayEt();
-  const result = await getEarningsCalendar(
-    addEtDays(today, -400),
-    addEtDays(today, 120),
-    symbol,
-  );
-  return result.ok ? result.data : [];
-}
+export { symbolEarnings } from "@/lib/earnings-next";
 
 /**
  * Sembolün para birimi — `formatPrice`/`formatMoneyCompact`e verilecek biçimde.
