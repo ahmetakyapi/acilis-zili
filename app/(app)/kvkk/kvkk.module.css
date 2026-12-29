@@ -9,7 +9,7 @@
    .module.css) yasal metne sade hâli: kart zemini yok, satırlar hairline. */
 @media (max-width: 639.98px) {
   .body [data-block="table"] { overflow: visible; }
-  .body [data-block="table"] table { display: block; min-width: 0; font-size: 15px; }
+  .body [data-block="table"] table { display: block; min-width: 0; font-size: 16px; }
   .body [data-block="table"] thead {
     position: absolute; width: 1px; height: 1px; overflow: hidden;
     clip-path: inset(50%); white-space: nowrap;
@@ -17,8 +17,8 @@
   .body [data-block="table"] thead th { padding: 0; }
   .body [data-block="table"] tbody { display: block; }
   .body [data-block="table"] tr { display: grid; gap: 10px; padding: 14px var(--panel-inset, 17px); }
-  .body [data-block="table"] td { display: block; padding: 0; line-height: 1.5; font-size: 15px; }
-  .body [data-block="table"] td:first-child { font-size: 15px; font-weight: 600; line-height: 1.4; }
+  .body [data-block="table"] td { display: block; padding: 0; line-height: 1.5; font-size: 16px; }
+  .body [data-block="table"] td:first-child { font-size: 16px; font-weight: 600; line-height: 1.4; }
   .body [data-block="table"] td + td::before {
     content: attr(data-label);
     display: block;

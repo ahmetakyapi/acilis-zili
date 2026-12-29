@@ -122,15 +122,15 @@
 .gaugeUp { stroke:var(--up); }
 .gaugeDown { stroke:var(--down); }
 .gauge b { position:absolute; inset-inline:0; bottom:-2px; color:var(--text-strong); font-size:36px; font-weight:600; letter-spacing:-.03em; line-height:1; text-align:center; }
-.gauge b small { color:var(--text-muted); font-size:17px; font-weight:600; letter-spacing:-.01em; }
+.gauge b small { color:var(--text-muted); font-size:18px; font-weight:600; letter-spacing:-.01em; }
 .gaugeCopy { display:grid; gap:6px; min-width:0; }
 /* Medyan ölçerin yanında bandın asıl okuması: künye üstte, sayı 32/700
    yön renginde; genişlik sözü altında sakin künye. */
 .gaugeMedian { display:grid; gap:2px; }
 .gaugeMedianLabel { color:var(--text-muted); font-size:13px; font-weight:600; line-height:1.3; }
 .gaugeMedian b { font-size:32px; font-weight:600; letter-spacing:-.03em; line-height:1.05; }
-.gaugeCopy .breadth { font-size:14px; white-space:normal; }
-.gaugeCopy .breadth b { font-size:15px; }
+.gaugeCopy .breadth { font-size:15px; white-space:normal; }
+.gaugeCopy .breadth b { font-size:16px; }
 @media (max-width:639px) {
   /* 29 KASIM (Tur 9, telefonda kompakt sektör): ölçer 132 × 71 → 108 × 58,
      medyan 26 → 24, blok 97 → 74 piksel. Halka kalınlığı viewBox ölçeğiyle
@@ -139,7 +139,7 @@
   .gauge { width:108px; height:58px; }
   .gauge path { stroke-width:6.2; }
   .gauge b { font-size:26px; }
-  .gauge b small { font-size:15px; }
+  .gauge b small { font-size:16px; }
   .gaugeMedian b { font-size:24px; }
 }
 /* ÖLÇER KARONUN İÇİNDE (1 Aralık 2026): ızgaranın ilk hücresi. Yan yana
@@ -152,7 +152,7 @@
 .partMeta { grid-column:1 / -1; display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 12px; margin:0; color:var(--text-muted); font-size:13px; line-height:1.5; }
 .partLink { justify-self:end; }
 .breadth { color:var(--text-body); font-size:13px; font-weight:600; white-space:nowrap; }
-.breadth b { font-size:14px; font-weight:600; }
+.breadth b { font-size:15px; font-weight:600; }
 
 /* ---- Sektör karoları (1 Aralık 2026) ----
    Gerekçe MarketTexture.tsx → `SectorTiles`. 10 Kasım – 30 Kasım arasının
@@ -274,8 +274,8 @@ a.extreme:active { transform:scale(.992); }
    yazdığı fontu hiç beğenmedim, daha güzel ve net okunabilsin"). Mono
    12/600 gövde tonundaydı; şimdi Schibsted 13/700, güçlü ton, hafif açık
    harf aralığı — logonun altında okunan ikinci kimlik. */
-.memberSym { color:var(--text-strong); font-size:14px; font-weight:700; letter-spacing:.02em; line-height:1.3; }
-.memberPct { font-size:15px; font-weight:600; letter-spacing:-.02em; line-height:1.3; white-space:nowrap; text-align:center; }
+.memberSym { color:var(--text-strong); font-size:15px; font-weight:700; letter-spacing:.02em; line-height:1.3; }
+.memberPct { font-size:16px; font-weight:600; letter-spacing:-.02em; line-height:1.3; white-space:nowrap; text-align:center; }
 
 /* YÜKSELEN / DÜŞEN ŞERİDİ: 12 piksel, parçalar üye sayısıyla orantılı,
    arada 3 piksel; dış uçlar yuvarlak. Gerekçe MarketTexture.tsx. */
@@ -287,7 +287,7 @@ a.extreme:active { transform:scale(.992); }
 .splitBar i[data-part="up"] { background:var(--up); }
 .splitBar i[data-part="down"] { background:var(--down); transform-origin:right center; }
 .splitLegend { display:flex; justify-content:space-between; gap:12px; color:var(--text-body); font-size:13px; font-weight:600; line-height:1.3; }
-.splitLegend b { font-size:15px; font-weight:600; }
+.splitLegend b { font-size:16px; font-weight:600; }
 .splitLong { color:var(--text-body); }
 .splitIcon { display:none; }
 
@@ -315,7 +315,7 @@ a.extreme:active { transform:scale(.992); }
   .band { gap:18px; padding:18px calc(var(--panel-inset) - 1px) 16px; }
   .extreme { gap:12px; padding:17px 16px 16px; }
   .extreme::after { left:16px; right:16px; }
-  .extremeTitle { font-size:17px; }
+  .extremeTitle { font-size:18px; }
   .extremeSkeleton { height:176px; }
 }
 /* TELEFON: İKİ YARIM KART (10 Kasım gece). 390'da kart 154 piksel, içi 130.
@@ -341,7 +341,7 @@ a.extreme:active { transform:scale(.992); }
   .extremeHead, .extremeId { display:contents; }
   .extremeTop { grid-row:1; align-items:flex-start; justify-content:space-between; }
   .extremeFigure { grid-row:2; justify-self:start; margin-top:8px; }
-  .extremeTitle { grid-row:3; margin-top:8px; font-size:15px; line-height:1.25; letter-spacing:-.015em; }
+  .extremeTitle { grid-row:3; margin-top:8px; font-size:16px; line-height:1.25; letter-spacing:-.015em; }
   .members { grid-row:4; grid-template-columns:repeat(3,minmax(0,1fr)); column-gap:2px; margin-top:11px; }
   .memberLogo { margin-bottom:3px; }
   .memberLogo > span { width:32px; height:32px; }
@@ -350,7 +350,7 @@ a.extreme:active { transform:scale(.992); }
   .split { grid-row:5; gap:5px; margin-top:11px; }
   .splitBar { height:8px; }
   .splitLegend { gap:4px; }
-  .splitLegend b { font-size:14px; }
+  .splitLegend b { font-size:15px; }
   .splitLong { display:none; }
   .splitLegend > span { display:inline-flex; align-items:center; gap:3px; }
   .splitIcon { display:block; }
@@ -512,7 +512,7 @@ a.extreme:active { transform:scale(.992); }
   .extremes .extremeTop { grid-column:1; grid-row:1; align-self:center; }
   .extremes .extremeArrow { display:none; }
   .extremes .extremeFigure { grid-column:2; grid-row:1; align-self:center; justify-self:end; }
-  .extremes .extremeTitle { grid-column:1 / -1; grid-row:2; margin-top:4px; font-size:16px; line-height:1.25; }
+  .extremes .extremeTitle { grid-column:1 / -1; grid-row:2; margin-top:4px; font-size:17px; line-height:1.25; }
   .extremes .members { grid-column:1 / -1; grid-row:3; grid-template-columns:repeat(3,minmax(0,1fr)); column-gap:6px; margin-top:10px; }
   .extremes .members > :nth-child(n+4) { display:none; }
   .extremes .split { grid-column:1 / -1; grid-row:4; grid-template-columns:minmax(0,1fr) auto; align-items:center; column-gap:10px; margin-top:10px; }
@@ -585,7 +585,7 @@ a.extreme:active { transform:scale(.992); }
      kalıptı. Çubuğun işini şerit yapıyor; satır = simge + ad + yüzde,
      ≥ 44 piksel. Açılınca on bir satır iki sütunda.
    ========================================================================== */
-.gaugeVerdict { display:inline-flex; align-items:center; gap:5px; min-width:0; color:var(--text-strong); font-size:15px; font-weight:600; letter-spacing:-.01em; line-height:1.25; }
+.gaugeVerdict { display:inline-flex; align-items:center; gap:5px; min-width:0; color:var(--text-strong); font-size:16px; font-weight:600; letter-spacing:-.01em; line-height:1.25; }
 .gaugeVerdict[data-tone="up"] svg { color:var(--up); }
 .gaugeVerdict[data-tone="down"] svg { color:var(--down); }
 
@@ -619,7 +619,7 @@ a.extreme:active { transform:scale(.992); }
 .gaugeLine .gauge { width:104px; height:56px; }
 .gaugeLine .gauge path { stroke-width:6.5; }
 .gaugeLine .gauge b { font-size:24px; }
-.gaugeLine .gauge b small { font-size:14px; }
+.gaugeLine .gauge b small { font-size:15px; }
 .gaugeLine .gaugeCopy { gap:4px; }
 .gaugeLine .gaugeMedian { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 8px; }
 .gaugeLine .gaugeMedianLabel { font-weight:500; }
@@ -646,11 +646,11 @@ a.extreme:active { transform:scale(.992); }
 }
 .barIcon { display:inline-grid; place-items:center; color:var(--tone); }
 .barRow[data-tone="flat"] .barIcon { color:var(--text-muted); }
-.barName { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 6px; min-width:0; color:var(--text-strong); font-size:14px; font-weight:500; line-height:1.25; transition:color 180ms var(--ease-brand); }
+.barName { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 6px; min-width:0; color:var(--text-strong); font-size:15px; font-weight:500; line-height:1.25; transition:color 180ms var(--ease-brand); }
 .barName small { color:var(--text-muted); font-size:13px; font-weight:500; }
 .barLane { --lane-h:6px; --bar-h:10px; --notch-out:5px; }
 .barLane .value-bar { animation-delay:calc(var(--i) * 30ms); }
-.barPct { color:var(--tone); font-size:15px; font-weight:600; letter-spacing:-.02em; text-align:right; white-space:nowrap; }
+.barPct { color:var(--tone); font-size:17px; font-weight:600; letter-spacing:-.02em; text-align:right; white-space:nowrap; }
 .barRow[data-tone="flat"] .barPct { color:var(--text-muted); }
 .barRow[data-quiet] .barPct { opacity:.72; }
 @media (max-width:1279px) {
@@ -664,7 +664,7 @@ a.extreme:active { transform:scale(.992); }
   /* 360'ta "Gayrimenkul" kulvarın altına giriyordu (22 Aralık 2026). */
   @media (max-width:399px) { .barRow { grid-template-columns:18px minmax(0,1fr) minmax(0,32%) 4.4em; } }
   .barName { font-size:13px; }
-  .barPct { font-size:14px; }
+  .barPct { font-size:15px; }
   /* Katlıyken iki uç arasında artı/eksi ayracı anlamsız: ara çizgi açıkken. */
   .sectorBody input:not(:checked) ~ .bars > li[data-cross] { margin-top:0; padding-top:0; border-top:0; }
 }
@@ -694,10 +694,10 @@ a.extreme:active { transform:scale(.992); }
 }
 .themeTileName {
   display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden;
-  min-width:0; color:var(--text-strong); font-size:14px; font-weight:600; line-height:1.25; text-wrap:balance;
+  min-width:0; color:var(--text-strong); font-size:15px; font-weight:600; line-height:1.25; text-wrap:balance;
   transition:color 180ms var(--ease-brand);
 }
-.themeTilePct { margin-top:auto; color:var(--tone); font-size:17px; font-weight:600; letter-spacing:-.02em; line-height:1.1; white-space:nowrap; }
+.themeTilePct { margin-top:auto; color:var(--tone); font-size:26px; font-weight:600; letter-spacing:-.02em; line-height:1.1; white-space:nowrap; }
 .themeTile[data-tone="flat"] .themeTilePct { color:var(--text-muted); }
 .themeTileSplit { display:flex; align-items:center; gap:8px; min-width:0; }
 .themeTileBar { display:flex; flex:1; gap:2px; height:5px; min-width:0; overflow:hidden; border-radius:999px; }
@@ -721,7 +721,7 @@ a.extreme:active { transform:scale(.992); }
   .others input:not(:checked) ~ .themeTiles > li[data-phone-fold] { display:none; }
   .themeTile { padding:9px 10px 10px; }
   .themeTileName { font-size:13px; }
-  .themeTilePct { font-size:15px; }
+  .themeTilePct { font-size:21px; }
 }
 
 /* ---- Künye başlığın sağında (≥ 768) ----

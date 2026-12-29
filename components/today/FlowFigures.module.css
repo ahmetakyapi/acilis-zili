@@ -18,13 +18,13 @@
 /* Birim sayıdan KOPMAZ: "54,2 Mr $" tek parça (CLAUDE.md "ölçü ızgarası").
    Sürpriz sayının yanında; dar sütunda sayının altına iner, sayı bölünmez. */
 .value { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 8px; }
-.value b { color:var(--text-strong); font-size:17px; line-height:1.25; font-weight:600; letter-spacing:-.03em; white-space:nowrap; }
+.value b { color:var(--text-strong); font-size:18px; line-height:1.25; font-weight:600; letter-spacing:-.03em; white-space:nowrap; }
 /* Açıklanmamış ölçü bir TAHMİN: aynı puntoda ama bir ton soluk, açıklanan
    sayıyla aynı ağırlıkta okunmasın. */
 .figure:not([data-released]) .value b { color:var(--text-body); font-weight:600; }
 
 /* Sürpriz rengi yalnızca yönden; eşitse nötr. */
-.surprise { color:var(--text-muted); font-size:14px; font-weight:500; letter-spacing:-.01em; white-space:nowrap; }
+.surprise { color:var(--text-muted); font-size:15px; font-weight:500; letter-spacing:-.01em; white-space:nowrap; }
 .surprise[data-dir="beat"] { color:var(--up); }
 .surprise[data-dir="miss"] { color:var(--down); }
 
@@ -41,10 +41,10 @@
    yaklaşık aynı kaldı (ölçüm DayFlow.module.css sonunda). */
 .figures[data-variant="detail"] { column-gap:24px; }
 .figures[data-variant="detail"] .figure { padding-left:14px; }
-.figures[data-variant="detail"] dt { font-size:14px; }
+.figures[data-variant="detail"] dt { font-size:15px; }
 .figures[data-variant="detail"] .value b { font-size:24px; font-weight:600; line-height:1.15; }
 .figures[data-variant="detail"] .figure:not([data-released]) .value b { color:var(--text-strong); }
-.figures[data-variant="detail"] .surprise { font-size:15px; }
+.figures[data-variant="detail"] .surprise { font-size:16px; }
 /* Detay sütunları KOLONU PAYLAŞIR, max-content DEĞİL (14 Ekim, ölçüldü):
    ana sayfanın akış panelinde dört şirketli bilanço kartında
    "1,08 $ −%7,0 / Beklenti 1,16 $" ikilisi max-content ile kolonun
@@ -66,7 +66,7 @@
      tutuyor. */
   .figures { grid-auto-columns:minmax(0,1fr); column-gap:12px; }
   .figure { padding-left:10px; }
-  .value b { font-size:16px; }
+  .value b { font-size:17px; }
   /* Sürpriz sayının yanında kalsın: 130 piksellik sütunda "92,3 Mr $" ile
      "−%0,2" 16 puntoda sığmıyor, yüzde alt satıra iniyordu (390, ölçüldü). */
   .figures[data-variant="detail"] .value b { font-size:20px; }
@@ -93,11 +93,11 @@
    değil: ayracı kıl çizgi, değeri bir ton sönük. */
 .figures[data-variant="feature"] { grid-auto-flow:row; grid-template-rows:none; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:16px 24px; }
 .figures[data-variant="feature"] .figure { grid-row:span 3; padding-left:14px; }
-.figures[data-variant="feature"] dt { font-size:14px; }
+.figures[data-variant="feature"] dt { font-size:15px; }
 .figures[data-variant="feature"] .value b { font-size:28px; font-weight:600; line-height:1.1; }
 .figures[data-variant="feature"] .figure:not([data-released]) .value b { color:var(--text-strong); }
 .figures[data-variant="feature"] .figure[data-plain] .value b { color:var(--text-body); }
-.figures[data-variant="feature"] .surprise { font-size:15px; }
+.figures[data-variant="feature"] .surprise { font-size:16px; }
 @media (max-width:767px) {
   /* 390'da iki sütun (ilk denemede 132 piksellik taban üç ölçüyü alt alta
      dizdi, kart 486 piksel boyundu; ölçüldü). Uzun ad iki satıra kırılır,

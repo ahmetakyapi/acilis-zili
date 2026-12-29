@@ -38,10 +38,10 @@ a.row:active { scale:.992; }
 
 .logo.logo { width:36px; height:36px; }
 .id { display:flex; flex-direction:column; gap:1px; min-width:0; }
-.symbol { color:var(--text-strong); font-size:16px; font-weight:700; line-height:20px; letter-spacing:-.015em; transition:color .18s var(--ease-brand); }
+.symbol { color:var(--text-strong); font-size:17px; font-weight:700; line-height:20px; letter-spacing:-.015em; transition:color .18s var(--ease-brand); }
 .name { overflow:hidden; color:var(--text-body); font-size:13.5px; line-height:18px; white-space:nowrap; text-overflow:ellipsis; }
 .cap { display:flex; flex-direction:column; align-items:flex-end; gap:1px; white-space:nowrap; }
-.cap > b { color:var(--text-strong); font-size:15px; font-weight:600; line-height:20px; letter-spacing:-.01em; }
+.cap > b { color:var(--text-strong); font-size:16px; font-weight:600; line-height:20px; letter-spacing:-.01em; }
 .cap > b.none { color:var(--text-muted); font-weight:400; }
 .cap > span { color:var(--text-muted); font-size:13px; line-height:16px; }
 .move { display:flex; justify-content:flex-end; min-width:0; }
@@ -58,13 +58,13 @@ a.row:active { scale:.992; }
   .list { padding:2px 16px 10px; }
   .row { grid-template-columns:32px minmax(0,1fr) auto auto; gap:10px; margin-inline:-8px; padding:8px; }
   .logo.logo { width:32px; height:32px; }
-  .symbol { font-size:15px; line-height:19px; }
+  .symbol { font-size:16px; line-height:19px; }
   /* AD SARAR, KESİLMEZ (19 Aralık 2026, Mobil Tur 2; sahibinin sözü: "bazı
      kelimeler kesiliyor gibi"). 390'da kimlik sütunu 137 piksel: "Advanced
      Micro …" ve "ON Semiconductor" üç noktayla kesiliyordu ve tam ad satırın
      başka yerinde yoktu. Telefonda ad iki satıra sarar (satır 60 → ~74). */
-  .name { font-size:14px; line-height:17px; white-space:normal; text-overflow:clip; text-wrap:balance; }
-  .cap > b { font-size:15px; }
+  .name { font-size:15px; line-height:17px; white-space:normal; text-overflow:clip; text-wrap:balance; }
+  .cap > b { font-size:16px; }
 }
 @media(prefers-reduced-motion:reduce) { .row, .symbol { transition:none; } a.row:active { scale:none; } }
 

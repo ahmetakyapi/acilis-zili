@@ -347,7 +347,7 @@
    eziliyordu; 23 Eylül'de buraya katlandı. Yarıçap tokenlı: `--radius-sm`
    (hap, değişim rozeti, plan rozeti aynı ölçekte). Görüşü kartta taşıyan
    tek işaret yine bu hap — renkli üst kenar reddedildi (bkz. `.card`). */
-.stance { display:inline-flex; align-items:center; padding:6px 12px; border-radius:999px; font-size:15px; font-weight:600; letter-spacing:.06em; line-height:1.15; }
+.stance { display:inline-flex; align-items:center; padding:6px 12px; border-radius:999px; font-size:16px; font-weight:600; letter-spacing:.06em; line-height:1.15; }
 
 /* Fiyat satırı: etiket ve plana göre yer aynı satırda, sayı altında büyük. */
 .cardQuote { container:tquote / inline-size; min-width:0; }
@@ -408,7 +408,7 @@
 
 .thesisStamp b { font-weight:600; color:var(--text-body); }
 
-.cardHeadline { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; color:var(--text-body); font-size:15px; line-height:1.6; text-wrap:pretty; }
+.cardHeadline { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; color:var(--text-body); font-size:16px; line-height:1.6; text-wrap:pretty; }
 
 /* KIRPMA GENİŞLİĞE GÖRE (23 Eylül). Üç satır her genişlikte geçerliydi ve
    kartın tek "neden" cümlesi dar düzende sonundan kesiliyordu — MU 390'da
@@ -508,7 +508,7 @@
 /* Okunurluk: 10–11,5 piksellik künyeler 12'ye, soluk tonlar gövde tonuna. */
 .card .cardSymbol { font-size:20px; }
 
-.card .cardCompany { font-size:14px; color:var(--text-body); }
+.card .cardCompany { font-size:15px; color:var(--text-body); }
 
 .card .cardQuoteLabel { font-size:13px; font-weight:600; color:var(--text-body); }
 

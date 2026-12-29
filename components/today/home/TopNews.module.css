@@ -89,7 +89,7 @@
 @media (hover:hover) and (pointer:fine) { .lead:hover .leadHeadline { color:var(--primary-ink); } }
 .leadSummary {
   display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden;
-  max-width:64ch; color:var(--text-body); font-size:15px; line-height:1.6;
+  max-width:64ch; color:var(--text-body); font-size:16px; line-height:1.6;
 }
 
 /* ---- Zaman akışı ----
@@ -182,13 +182,13 @@
   padding:15px 12px 15px 0; border-right:1px solid var(--line);
   color:var(--text-muted); font-size:var(--text-tiny); line-height:1.2; text-align:right; white-space:nowrap;
 }
-.rowTime time { color:var(--text-strong); font-size:15px; font-weight:500; letter-spacing:-.01em; }
+.rowTime time { color:var(--text-strong); font-size:16px; font-weight:500; letter-spacing:-.01em; }
 .rowTime small { font-size:13px; font-weight:600; color:var(--text-muted); }
 .thumb { grid-area:thumb; margin-block:14px; border-radius:12px; }
 .initial { display:grid; place-items:center; width:var(--thumb); height:var(--thumb); background:var(--surface-sunken); color:var(--text-body); font-size:var(--text-lead); font-weight:600; }
 .rowHeadline {
   grid-area:headline; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden;
-  margin-top:13px; padding-right:10px; color:var(--text-strong); font-size:15px; font-weight:600; line-height:1.4;
+  margin-top:13px; padding-right:10px; color:var(--text-strong); font-size:16px; font-weight:600; line-height:1.4;
   transition:color 180ms var(--ease-brand);
 }
 .rowByline { grid-area:byline; display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; padding:5px 10px 14px 0; color:var(--text-muted); font-size:var(--text-tiny); line-height:1.3; }

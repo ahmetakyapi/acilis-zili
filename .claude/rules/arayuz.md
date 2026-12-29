@@ -69,6 +69,46 @@ paths:
   `<html>` özniteliği taşır (bkz. `app/admin/layout.tsx`).
 - Mobilde sabit katmanlar `env(safe-area-inset-*)` taşır (`viewport-fit=cover`).
 
+## Öne Çıkan Sayı ve Ölçek (29 Aralık 2026)
+
+Sahibinin sözü: "her satır her detay her kart section çok görsel olmalı,
+alanları doğru kullanmalı, gerekli kısım ön plana çıkmalı" ve "tekrar tekrar
+bakmaya gerek duymadan". Yeni ya da değişen her kart bu listeden geçer:
+
+- **Kart tek soruya cevap verir, cevap en büyük puntodur.** Hareket kartında
+  yüzde (26–28), fiyat ikinci (15–18), ad 14–15, künye 13. Aynı kartta iki
+  sayı aynı boyda durmaz. Örnek: `components/today/IndexLive.tsx`.
+- **Saat okunur:** TR saati 32, New York 20; zil karosunda 24
+  (`LiveClock.module.css`, `BellLedger.module.css`). Tablette 26 / 14; telefonda karşılamada
+  yalnız NY saati küçük durur (19 Aralık kararı sürüyor).
+- **Alan dolar, boşluk ayırır.** Kart uzarsa çizim uzar (`flex:1`, `max-height`
+  yok); boş günün, eksik verinin hakkı tek satırdır; tek kalan karo satırı
+  kaplar. Boş hücre ve ortası boş satır hatadır.
+- **Sayının yanında çizimi vardır** (eğri, şerit, kulvar, halka) ama çizim
+  yalnız elde olan veriden: veri yoksa süs çizgisi konmaz.
+- **Renk görünen sayıdan gelir:** "%0,0" nötrdür. Bir kartta yüzde, şerit ve
+  çizgi aynı yönü söyler (`shownDirection`). Kahraman yüzdede işaret yeter,
+  ayrıca ok konmaz; satır içindeki `ChangePill`in oku kalır.
+- **Değişim hapı üç boy** (`ChangePill`): `sm` sık listede, `md` satırda,
+  `lg` hap kartın cevabıysa.
+- **Punto basamakları:** `tiny` 13 künye · `small` 14 ikincil · `base` 15
+  gövde · `read` 16 okuma · `lead` 18 · `title` 21 · `heading` 25. Modülde px
+  yazılan metin aynı basamaktan, kahraman sayı 20–32 arası; ağırlık 400/500/600/700.
+- **Boşluk basamakları:** 4 · 8 · 12 · 16 · 24 · 32. İlişkili iki öğe arası ≤ 8,
+  kart içi bloklar 12–16, kartlar arası 20 (`gap-5`).
+- **Koyu temada katman AÇILIR** (sayfa → panel → iç yüzey), açıkta iç yüzey
+  soğuk griye iner. Etkileşim mavisi iki temada da gerçek mavidir (#2453c6 /
+  #8fb4ff); gri-maviye dönülmez. Palet `lib/theme-palette.ts` ile
+  eş, kontrast `tests/theme-contrast.test.ts` ile denetlenir.
+
+Dayanak (sistemlerin kendi belgeleri, 29 Aralık 2026'da okundu): gövde 14–16 ve
+künye 12 (IBM Carbon, Atlassian, GitHub Primer); büyük ölçü 28/32 yarı kalın ya
+da kalın (Atlassian "metric"); "en önemli veri en yüksek kontrastı ve en geniş
+alanı alır" (Carbon dashboards); koyu temada her katman bir kademe açılır
+(Carbon themes); renk tek işaret olmaz, metin 4,5:1, çizim 3:1 (Atlassian,
+Cloudscape, Stripe); 2 px sparkline, eksensiz (Tremor). Ölçü disiplini alınır,
+görünüş kopyalanmaz: mavi kimlik, zil ve tek font bizimdir.
+
 ## Görsel Dil
 
 **Çıta: her ekran Awwwards ödüllü bir ürünün işçiliğinde** (sahibinin
@@ -135,7 +175,7 @@ kontrastlar sahibinin makinesindeki `~/dev-starter/knowledge/themes/acilis-zili.
   isteği, 29 Kasım: "hepsi aynı padding'le olmalı, tutarlı olmalılar", 1
   Aralık'ta masaüstüne genişledi: "bazı şeyler solda, bazıları ondan biraz
   daha dışarda başlıyor"); panel `h2` `PanelHeader` ölçüsü
-  (`text-lead`, 19 Aralık'tan beri 17/600), küçük kart başlığı 14/600, bölüm başlığı
+  (`text-lead`, 18/600), küçük kart başlığı 14/600, bölüm başlığı
   `clamp(25px,2.8vw,36px)`/600; display sayı 700, harf aralığı −0,03em;
   ağırlıklar 400 gövde, 500 künye/etiket, 600 kart ve bölüm başlığı, 700 yalnız
   ekranın tek kahraman sayısı ve şirket sembolü; satırda en çok bir kalın öğe

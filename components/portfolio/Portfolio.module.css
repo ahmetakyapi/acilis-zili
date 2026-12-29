@@ -10,7 +10,7 @@
    kutusundan 1,6 piksel taşıyordu — 28 Kasım ölçümü). */
 .visualTitle {
   color: var(--primary-ink);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   line-height: 1.4;
 }
@@ -1434,7 +1434,7 @@
    yanında, şirket sayfasındaki kısa kartın ölçüsünde. */
 .techStance > span:first-child {
   padding: 4px 12px;
-  font-size: 14px;
+  font-size: 15px;
   letter-spacing: 0.06em;
 }
 
@@ -1485,7 +1485,7 @@
 .techMine dd {
   align-self: end;
   margin: 0;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   white-space: nowrap;
   color: var(--text-strong);

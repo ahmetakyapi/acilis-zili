@@ -711,7 +711,7 @@ export function SearchCommand({
            dolgulu bir kare: iki kontrol iki ayrı aileden. İkisi artık aynı
            yükseklikte (masaüstünde 40), tam yuvarlak ve aynı yüzeyde; stil
            globals.css → `.masthead-search`. */
-        className="masthead-search inline-flex size-11 items-center justify-center gap-2.5 rounded-full border text-base transition-colors xl:w-64 xl:justify-start"
+        className="masthead-search inline-flex size-11 items-center justify-center gap-2.5 rounded-full border text-small transition-colors xl:w-64 xl:justify-start"
       >
         <span className="masthead-search-icon" aria-hidden>
           <MagnifyingGlass weight="bold" size={15} className="shrink-0" />

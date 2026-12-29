@@ -65,7 +65,7 @@
 
 .openRange[data-size="lg"] .openTag { font-size:13.5px; line-height:26px; padding:0 11px 0 9px; }
 
-.openRange[data-size="lg"] .openState { font-size:15px; }
+.openRange[data-size="lg"] .openState { font-size:16px; }
 
 .openRange[data-size="lg"] .openAxis { height:76px; margin:4px 10px 0; }
 
@@ -75,7 +75,7 @@
 
 .openRange[data-size="lg"] .openNow { top:39px; width:24px; height:24px; margin:-12px 0 0 -12px; }
 
-.openRange[data-size="lg"] .openPct { top:calc(100% + 9px); bottom:auto; font-size:14px; }
+.openRange[data-size="lg"] .openPct { top:calc(100% + 9px); bottom:auto; font-size:15px; }
 
 .openLevels { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; margin:0; }
 

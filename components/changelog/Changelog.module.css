@@ -191,7 +191,7 @@ a.card:hover .cardArrow { translate: 3px 0; color: var(--primary-ink); }
   .ledeFigures { padding: 14px; }
   .kindStats dd { font-size: 28px; }
   .card { padding: 12px 14px; }
-  .cardTitle { font-size: 15px; }
+  .cardTitle { font-size: 16px; }
 }
 
 /* ==== 2. HAFTALIK AKIŞ ===================================================
@@ -434,7 +434,7 @@ a.tile:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px
   .dayBody { grid-column: 2; grid-row: 2; }
   .dayRail { left: calc(16px + var(--gutter) / 2 - 1px - 4px); }
   .dayNode { left: calc(16px + var(--gutter) / 2 - 6px - 4px); top: calc(var(--node-y) - 6px); }
-  .dayNum, .dayNum[data-range] { font-size: 16px; line-height: 20px; letter-spacing: -.01em; }
+  .dayNum, .dayNum[data-range] { font-size: 17px; line-height: 20px; letter-spacing: -.01em; }
   .dayWeek { display: flex; gap: 6px; font-size: var(--text-small); line-height: 16px; }
   .dayWeek > * + *::before { content: "·"; margin-right: 6px; color: var(--text-muted); }
   .dayTitle { font-size: var(--text-read); line-height: 20px; }

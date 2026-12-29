@@ -919,8 +919,10 @@ function ExtremeCard({
         {/* MEDYAN HAPTA (28 Kasım): kartın 50 puntoluk display sayısı
             bandın en iri öğesiydi ve iki kartta "+%4,15 / +%0,46" logo
             satırını gölgede bırakıyordu. Medyan ortak değişim hapına
-            (`ChangePill`) indi; kartın kahramanı üyeler. */}
-        <ChangePill changePct={card.median} locale={locale} className={styles.extremeFigure} />
+            (`ChangePill`) indi; kartın kahramanı üyeler. 29 Aralık 2026: hap `lg`,
+            çünkü 14 puntoda altındaki sıradan temanın 26'lık yüzdesinden
+            küçük kalıyor, uç tema ötekilerden zayıf okunuyordu. */}
+        <ChangePill changePct={card.median} locale={locale} size="lg" className={styles.extremeFigure} />
       </span>
       {members.length > 0 && (
         <span className={styles.members} aria-hidden>

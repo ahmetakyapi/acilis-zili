@@ -86,7 +86,7 @@
    yerel öneri oku için kalan 19 px. */
 .filters { display:flex; min-width:0; align-items:center; gap:8px; }
 .search { display:flex; flex:none; align-items:center; width:132px; border:1px solid var(--line); border-radius:12px; background:var(--surface-sunken); }
-.search input { min-width:0; width:100%; padding:0 0 0 10px; min-height:44px; font-size:16px; line-height:1.4; color:var(--text-strong); background:transparent; }
+.search input { min-width:0; width:100%; padding:0 0 0 10px; min-height:44px; font-size:17px; line-height:1.4; color:var(--text-strong); background:transparent; }
 .search input::placeholder { color:var(--text-muted); }
 .search button { flex:none; display:grid; place-items:center; width:44px; min-height:44px; color:var(--primary-ink); border-radius:10px; cursor:pointer; }
 .search:focus-within { border-color:var(--line-focus); outline:2px solid var(--line-focus); outline-offset:2px; }
@@ -115,7 +115,7 @@
 @media(min-width:1024px) {
   .filters { justify-content:flex-end; gap:12px; }
   .search { width:148px; }
-  .search input { font-size:14px; min-height:34px; }
+  .search input { font-size:15px; min-height:34px; }
   .search button { width:36px; min-height:34px; }
   .chips a { min-height:32px; }
 }
@@ -160,8 +160,8 @@
   color:var(--text-strong);
   text-wrap:balance;
 }
-.leadMeta { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 8px; margin-top:14px; font-size:14px; color:var(--text-muted); }
-.leadDek { margin-top:14px; max-width:68ch; font-size:16px; line-height:1.6; color:var(--text-body); text-wrap:pretty; }
+.leadMeta { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 8px; margin-top:14px; font-size:15px; color:var(--text-muted); }
+.leadDek { margin-top:14px; max-width:68ch; font-size:17px; line-height:1.6; color:var(--text-body); text-wrap:pretty; }
 /* İMZA ŞERİDİ (10 Kasım – 29 Kasım 2026) KALKTI, 1 Aralık 2026: çizim
    veri sütununun tepesinde (`.leadFigure`, aşağıda; gerekçe MercekIndex.tsx
    → LeadStory, "TEK KOMPOZİSYON"). */
@@ -178,7 +178,7 @@
   min-height:40px; padding:0 18px;
   border-radius:999px;
   background:var(--primary); color:var(--on-primary);
-  font-size:15px; font-weight:600;
+  font-size:16px; font-weight:600;
   transition:background-color 180ms var(--ease-brand);
 }
 .leadCta svg { transition:transform 200ms var(--ease-brand); }
@@ -219,7 +219,7 @@
   .leadCopy { padding:24px 20px 22px; }
   .leadTitle { font-size:28px; line-height:1.14; }
   .leadMeta { margin-top:12px; }
-  .leadDek { margin-top:14px; font-size:15px; line-height:1.68; }
+  .leadDek { margin-top:14px; font-size:16px; line-height:1.68; }
   .leadFoot { padding-top:20px; gap:12px; }
   .leadCta { min-height:44px; }
   .leadAside { padding:20px 20px 16px; }
@@ -234,13 +234,13 @@
 .monthTitle { font-size:22px; line-height:1.2; font-weight:600; letter-spacing:-.03em; color:var(--text-strong); }
 /* Başlık degrade için 0,12em yukarı açılıp geri kalkıyor; yanındaki sayı
    aynı payı kalkmazsa 2-3 piksel aşağıda durur (CLAUDE.md, görsel dil). */
-.monthCount { margin-left:auto; translate:0 calc(22px * -.12); font-size:14px; font-weight:400; color:var(--text-muted); white-space:nowrap; }
+.monthCount { margin-left:auto; translate:0 calc(22px * -.12); font-size:15px; font-weight:400; color:var(--text-muted); white-space:nowrap; }
 /* Kart dibindeki yüzdenin künyesi, ayda bir kez (28 Kasım, Görsel Tur 7;
    gerekçe MercekIndex.tsx → ArchiveCard). Geniş ekranda sayının yanında,
    aynı hatta. Telefonda satıra sığmıyor (başlık + şerit + sayı 354'lük
    satırı dolduruyor; ilk denemede "Kasım 2026" iki satıra kırıldı):
    orada başlık satırının ALTINA iner, kendi satırında. */
-.monthNote { display:inline-flex; gap:6px; translate:0 calc(22px * -.12); font-size:14px; color:var(--text-muted); white-space:nowrap; }
+.monthNote { display:inline-flex; gap:6px; translate:0 calc(22px * -.12); font-size:15px; color:var(--text-muted); white-space:nowrap; }
 .monthCount:has(+ .monthNote) { margin-right:-10px; }
 @media(max-width:639px) {
   .monthHead { flex-wrap:wrap; row-gap:4px; }
@@ -369,13 +369,13 @@
 /* Birincil şirket: logo 32 + sembol 13/700 + rakam 15/700, iki satır
    logonun boyunda (16 + 18 = 34). */
 .footReading { display:flex; min-width:0; flex-direction:column; gap:0; }
-.footSymbol { overflow:hidden; font-size:14px; line-height:16px; font-weight:700; color:var(--text-strong); text-overflow:ellipsis; white-space:nowrap; }
+.footSymbol { overflow:hidden; font-size:15px; line-height:16px; font-weight:700; color:var(--text-strong); text-overflow:ellipsis; white-space:nowrap; }
 .footClose { font-weight:400; color:var(--text-muted); }
-.footValue { font-size:15px; line-height:18px; font-weight:600; letter-spacing:-.02em; white-space:nowrap; }
+.footValue { font-size:16px; line-height:18px; font-weight:600; letter-spacing:-.02em; white-space:nowrap; }
 /* Kapanış fiyatına düşen kartta günün değişimi, fiyatın yanında (22 Aralık
    2026; gerekçe MercekIndex.tsx → `memberFigure`). Bir basamak küçük. */
 .footDay { margin-left:6px; font-size:13px; }
-.readingDay { margin-left:8px; font-size:15px; }
+.readingDay { margin-left:8px; font-size:16px; }
 
 /* ÖTEKİ ŞİRKETLER: logo 26 + sembol 13/600 + rakam 13/600, iki satır
    logonun boyunda (15 + 15 = 30; gerekçe MercekIndex.tsx → ArchiveCard).
@@ -402,7 +402,7 @@
 .cardBody { display:flex; flex:1; flex-direction:column; padding:22px 20px 0; }
 .cardMeta { display:flex; margin-top:10px; flex-wrap:wrap; align-items:baseline; gap:4px 8px; font-size:13px; color:var(--text-muted); }
 .cardTitle { font-size:21px; line-height:1.22; font-weight:600; letter-spacing:-.025em; color:var(--text-strong); text-wrap:balance; }
-.cardDek { margin-top:10px; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; font-size:15px; line-height:1.62; color:var(--text-body); }
+.cardDek { margin-top:10px; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; font-size:16px; line-height:1.62; color:var(--text-body); }
 .cardFoot {
   display:flex; align-items:center; justify-content:space-between; gap:12px;
   min-height:63px;
@@ -410,7 +410,7 @@
   border-top:1px solid var(--line-soft);
 }
 .cardSymbols { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; font-weight:600; letter-spacing:.02em; color:var(--text-muted); }
-.cardCta { display:inline-flex; flex-shrink:0; align-items:center; gap:6px; margin-left:auto; font-size:14px; font-weight:600; color:var(--primary); }
+.cardCta { display:inline-flex; flex-shrink:0; align-items:center; gap:6px; margin-left:auto; font-size:15px; font-weight:600; color:var(--primary); }
 .cardCta svg { transition:transform 200ms var(--ease-brand); }
 
 .metaStrong { font-weight:600; color:var(--text-body); }
@@ -508,7 +508,7 @@
 .cardMore { position:relative; flex:1 1 auto; min-height:0; margin-top:12px; container:more / size; }
 .cardMoreText {
   position:absolute; inset:0; overflow:hidden;
-  font-size:15px; line-height:1.62; color:var(--text-muted);
+  font-size:16px; line-height:1.62; color:var(--text-muted);
   -webkit-mask-image:linear-gradient(to bottom, #000 calc(100% - 3.2em), transparent);
   mask-image:linear-gradient(to bottom, #000 calc(100% - 3.2em), transparent);
 }
@@ -524,7 +524,7 @@
   .grid > .card:is([data-feature], :nth-child(2n):last-child):has(> .cardBand) > .cardBand .readingValue { font-size:28px; }
   .grid > .card:is([data-feature], :nth-child(2n):last-child):has(> .cardBand) .bandHighlights { display:block; align-self:stretch; width:100%; margin-top:4px; padding-top:16px; border-top:1px solid var(--line); }
   .grid > .card:is([data-feature], :nth-child(2n):last-child) .cardTitle { font-size:24px; }
-  .grid > .card:is([data-feature], :nth-child(2n):last-child):has(> .cardBand) .cardDek { font-size:16px; -webkit-line-clamp:6; }
+  .grid > .card:is([data-feature], :nth-child(2n):last-child):has(> .cardBand) .cardDek { font-size:17px; -webkit-line-clamp:6; }
   .grid > .card:is([data-feature], :nth-child(2n):last-child):has(> .cardBand) .cardMore { display:block; }
 }
 @media (min-width:1180px) {
@@ -539,7 +539,7 @@
   .grid > .card:is([data-feature], :nth-child(3n+2):last-child):has(> .cardBand) .bandHighlights { display:block; align-self:stretch; width:100%; margin-top:4px; padding-top:16px; border-top:1px solid var(--line); }
   .grid > .card:is([data-feature], :nth-child(3n+2):last-child) .cardTitle { font-size:24px; max-width:30ch; }
   .grid > .card:is([data-feature], :nth-child(3n+2):last-child) .cardDek { max-width:68ch; }
-  .grid > .card:is([data-feature], :nth-child(3n+2):last-child):has(> .cardBand) .cardDek { font-size:16px; -webkit-line-clamp:6; }
+  .grid > .card:is([data-feature], :nth-child(3n+2):last-child):has(> .cardBand) .cardDek { font-size:17px; -webkit-line-clamp:6; }
   .grid > .card:is([data-feature], :nth-child(3n+2):last-child):has(> .cardBand) .cardMore { display:block; }
 }
 
@@ -712,8 +712,8 @@
 .emptyMark { width:104px; flex:none; }
 .emptyCopy { flex:1 1 220px; min-width:0; }
 .emptyCopy :is(h1,h2) { display:flex; align-items:center; gap:9px; font-size:21px; font-weight:600; line-height:1.25; color:var(--text-strong); overflow-wrap:anywhere; }
-.emptyCopy p { margin-top:5px; font-size:15px; line-height:1.5; color:var(--text-body); text-wrap:pretty; }
-.emptyLink { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:8px 14px; color:var(--primary-ink); background:var(--primary-wash); border-radius:12px; font-size:14px; font-weight:600; }
+.emptyCopy p { margin-top:5px; font-size:16px; line-height:1.5; color:var(--text-body); text-wrap:pretty; }
+.emptyLink { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:8px 14px; color:var(--primary-ink); background:var(--primary-wash); border-radius:12px; font-size:15px; font-weight:600; }
 .emptyLink:focus-visible { outline:2px solid var(--line-focus); outline-offset:3px; }
 @media(hover:hover) {
   .emptyLink:hover { color:var(--on-primary); background:var(--primary); }

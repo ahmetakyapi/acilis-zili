@@ -11,13 +11,13 @@
   background:var(--surface-solid); color:var(--text-body);
 }
 .head { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; min-width:0; }
-.title { margin:0; font-size:15px; font-weight:700; letter-spacing:-.01em; color:var(--text-strong); }
+.title { margin:0; font-size:16px; font-weight:700; letter-spacing:-.01em; color:var(--text-strong); }
 
 /* Sayaç KABA bağlı: `Countdown.module.css` puntoyu `cqi` ile kaptan
    okuyor. Kap adı ana sayfadakiyle aynı değil ama birim aynı; çerçeve
    320 pikselken de 480 pikselken de rakam satırı genişliği dolduruyor. */
 .dial { container-type:inline-size; min-width:0; }
-.meta { margin:0; font-size:14px; line-height:1.45; color:var(--text-muted); }
+.meta { margin:0; font-size:15px; line-height:1.45; color:var(--text-muted); }
 .meta strong { font-weight:650; color:var(--text-strong); }
 
 .foot {
@@ -42,9 +42,9 @@
 .day { font-size:13px; line-height:1.25; color:var(--text-muted); }
 .day strong { display:block; font-weight:650; color:var(--text-strong); }
 .who { min-width:0; display:flex; flex-direction:column; }
-.symbol { font-size:15px; font-weight:700; color:var(--text-strong); }
+.symbol { font-size:16px; font-weight:700; color:var(--text-strong); }
 .name { overflow:hidden; font-size:13px; color:var(--text-muted); text-overflow:ellipsis; white-space:nowrap; }
-.empty { margin:auto 0; font-size:15px; color:var(--text-body); }
+.empty { margin:auto 0; font-size:16px; color:var(--text-body); }
 
 /* Telefon genişliğindeki çerçevede tarih sütunu daralıyor; çip sağda
    kalıyor, ad kısalıyor (ellipsis). */

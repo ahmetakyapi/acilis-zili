@@ -16,8 +16,8 @@
    vardı: iki metin aynı yerde yarışıyordu. Özet cümle dört ölçüye dönüştü
    (MacroGauges.tsx); açıklama artık gerçek bir cümle, okuma puntosunda ve
    satır uzunluğunda (16 piksel, en çok 62 harf; telefonda 15). */
-.hero.hero :global(.page-heading-copy.page-heading-copy) > p { max-width:62ch; font-size:16px; line-height:1.55; color:var(--text-body); text-wrap:pretty; }
-@media(max-width:767px) { .hero.hero :global(.page-heading-copy.page-heading-copy) > p { font-size:15px; } }
+.hero.hero :global(.page-heading-copy.page-heading-copy) > p { max-width:62ch; font-size:17px; line-height:1.55; color:var(--text-body); text-wrap:pretty; }
+@media(max-width:767px) { .hero.hero :global(.page-heading-copy.page-heading-copy) > p { font-size:16px; } }
 
 /* ---- Ölçü bandı ----
    Çizimler ve stiller MacroGauges.module.css'te; burada yalnız yer
@@ -45,7 +45,7 @@
    Geniş ekranda dört sütun, telefonda iki. Kart ızgaranın alt ızgarası
    değil, düz kutu: adlar değer taşımıyor, hizalanacak bir rakam yok. */
 .index { display:flex; flex-direction:column; gap:12px; min-width:0; padding-top:18px; border-top:1px solid var(--line); }
-.indexTitle.indexTitle { width:fit-content; max-width:100%; font-size:15px; line-height:1.35; font-weight:600; letter-spacing:-.01em; }
+.indexTitle.indexTitle { width:fit-content; max-width:100%; font-size:16px; line-height:1.35; font-weight:600; letter-spacing:-.01em; }
 .indexGrid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:0; padding:0; list-style:none; }
 .indexGrid[data-count="3"] { grid-template-columns:repeat(3,minmax(0,1fr)); }
 .indexGrid[data-count="2"] { grid-template-columns:repeat(2,minmax(0,1fr)); }
@@ -56,7 +56,7 @@
    bağlantı: 3 piksel, aşağı, çünkü bölüm aşağıda — hareket.md). */
 @media(hover:hover) and (pointer:fine) { .indexCard:hover { border-color:var(--primary-faint); background:var(--primary-tint); } .indexCard:hover .indexArrow { translate:0 3px; } }
 .indexCard:active { scale:.992; }
-.indexName { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:15px; line-height:1.3; font-weight:600; color:var(--text-strong); }
+.indexName { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:16px; line-height:1.3; font-weight:600; color:var(--text-strong); }
 .indexArrow { flex:none; width:14px; height:14px; fill:none; stroke:var(--primary); stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; transition:translate var(--mark) var(--ease-brand); }
 .indexList { display:flex; flex-direction:column; gap:3px; font-size:13px; line-height:1.35; color:var(--text-muted); }
 /* Yer tutucu dizinin son boyunda (29 Kasım, `next start`, sahte veri). */
@@ -152,7 +152,7 @@ button.pick:active { scale:.992; }
 @media(hover:hover) and (pointer:fine) { button.pick[aria-pressed="false"]:hover { border-color:var(--line-strong); } }
 .pick[aria-pressed="true"] { border-color:var(--primary); background:var(--primary-tint); }
 .pickHead { display:flex; flex-direction:column; gap:2px; min-width:0; }
-.pickTitle { font-size:14px; line-height:1.3; font-weight:600; color:var(--text-strong); }
+.pickTitle { font-size:15px; line-height:1.3; font-weight:600; color:var(--text-strong); }
 .pickMeta { font-size:13px; line-height:1.3; font-weight:400; color:var(--text-muted); }
 /* Değer ve değişim ALT ALTA, satırın tepesinden (29 Kasım, 1440 ölçüldü):
    yan yanayken 170 piksellik kartta değişim kimi kartta alta kırılıyor,
@@ -183,7 +183,7 @@ button.pick:active { scale:.992; }
 .readingSide > div { display:flex; flex-direction:column; gap:2px; padding-left:14px; border-left:1px solid var(--line-soft); }
 .readingSide > div:first-child { padding-left:0; border-left:0; }
 .readingSide dt { font-size:13px; font-weight:600; color:var(--text-muted); }
-.readingSide dd { font-size:15px; font-weight:600; color:var(--text-strong); }
+.readingSide dd { font-size:16px; font-weight:600; color:var(--text-strong); }
 .readingSide dd[data-muted] { font-weight:400; color:var(--text-muted); }
 
 .delta { display:inline-flex; align-items:center; gap:4px; padding:2px 9px; border-radius:999px; background:var(--surface-sunken); font-size:13px; font-weight:600; color:var(--text-body); white-space:nowrap; }
@@ -241,7 +241,7 @@ button.pick:active { scale:.992; }
    kenardan taşmasın. */
 /* Koyu temada --surface-solid %8,5 beyaz. Eğri ve sütunlar ipucunun
    yazısını kesmesin diye yalnız bu katmanda opak yüzey kullanılır. */
-.cursorTag { position:absolute; display:flex; flex-direction:column; gap:1px; padding:6px 10px; border:1px solid var(--line); border-radius:10px; background:var(--overlay-surface); box-shadow:var(--shadow-floating); font-size:15px; font-weight:600; line-height:1.2; color:var(--text-strong); white-space:nowrap; pointer-events:none; transform:translate(14px, calc(-100% - 10px)); }
+.cursorTag { position:absolute; display:flex; flex-direction:column; gap:1px; padding:6px 10px; border:1px solid var(--line); border-radius:10px; background:var(--overlay-surface); box-shadow:var(--shadow-floating); font-size:16px; font-weight:600; line-height:1.2; color:var(--text-strong); white-space:nowrap; pointer-events:none; transform:translate(14px, calc(-100% - 10px)); }
 .cursorTag[data-side="left"] { transform:translate(calc(-100% - 14px), calc(-100% - 10px)); }
 .cursorTag[data-below] { transform:translate(14px, 10px); }
 .cursorTag[data-side="left"][data-below] { transform:translate(calc(-100% - 14px), 10px); }
@@ -253,7 +253,7 @@ button.pick:active { scale:.992; }
 .scrub input::-webkit-slider-thumb { appearance:none; width:14px; height:14px; margin-top:-5.5px; border-radius:50%; background:var(--primary); border:2px solid var(--panel-fixed); box-shadow:0 0 0 1px var(--primary-faint); }
 .scrub input::-moz-range-track { height:3px; background:var(--primary-faint); border-radius:3px; }
 .scrub input::-moz-range-thumb { width:10px; height:10px; border-radius:50%; background:var(--primary); border:2px solid var(--panel-fixed); box-shadow:0 0 0 1px var(--primary-faint); }
-.noHistory { padding:24px 0; color:var(--text-muted); font-size:14px; }
+.noHistory { padding:24px 0; color:var(--text-muted); font-size:15px; }
 
 /* ÇİZİM GİRİŞİ: seri değişince çizgi, dolgu ve nokta soldan sağa açılıyor;
    rakam aynı sürede sıfırdan yuvarlanıyor (MacroBoard → ROLL_SECONDS). */
@@ -263,7 +263,7 @@ button.pick:active { scale:.992; }
 @keyframes macro-dot { from { opacity:0; transform:scale(.4); } }
 
 .stageFoot { display:flex; flex-direction:column; gap:10px; padding-top:14px; border-top:1px solid var(--line-soft); }
-.stageFoot > p { max-width:78ch; font-size:14px; line-height:1.65; color:var(--text-body); }
+.stageFoot > p { max-width:78ch; font-size:15px; line-height:1.65; color:var(--text-body); }
 
 /* FOMC şeridi: para politikası bölümünde grafiğin altında (karar kaydı
    FomcCard.tsx). Bir seri değil, bir takvim olayı: ton farkı (marka
@@ -271,12 +271,12 @@ button.pick:active { scale:.992; }
 .fomc { display:flex; flex-direction:column; gap:8px; min-width:0; padding:10px 14px 11px; border:1px solid var(--primary-faint); border-radius:var(--radius-lg); background:var(--primary-wash); }
 .fomcHead { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; }
 .fomcStamp.fomcStamp { margin:0 0 0 auto; }
-.fomcTitle.fomcTitle { width:fit-content; max-width:100%; font-size:15px; line-height:1.3; font-weight:600; background-image:var(--display-gradient-tight); }
+.fomcTitle.fomcTitle { width:fit-content; max-width:100%; font-size:16px; line-height:1.3; font-weight:600; background-image:var(--display-gradient-tight); }
 .fomcRow { display:flex; flex-wrap:wrap; align-items:center; gap:6px 16px; }
 .fomcCount { display:flex; align-items:baseline; gap:6px; }
 .fomcCount b { font-size:26px; line-height:1; font-weight:600; letter-spacing:-.03em; color:var(--primary-ink); }
 .fomcCount span { font-size:13px; font-weight:600; color:var(--primary-ink); }
-.fomcDate { font-size:14px; line-height:1.4; font-weight:600; color:var(--text-strong); }
+.fomcDate { font-size:15px; line-height:1.4; font-weight:600; color:var(--text-strong); }
 .fomcDate > span { font-weight:600; color:var(--text-body); }
 .fomcDate small { font-size:13px; font-weight:400; color:var(--text-muted); }
 /* Takvim şeridi: her gün bir çizgi. Hafta sonu kısa, bugün soluk, toplantı
@@ -306,7 +306,7 @@ button.pick:active { scale:.992; }
 .fomcTarget { display:flex; gap:16px; margin-left:auto; }
 .fomcTarget > div { display:flex; flex-direction:column; gap:1px; padding-left:12px; border-left:1px solid var(--primary-faint); }
 .fomcTarget dt { font-size:13px; color:var(--text-muted); white-space:nowrap; }
-.fomcTarget dd { font-size:14px; font-weight:600; color:var(--text-strong); white-space:nowrap; }
+.fomcTarget dd { font-size:15px; font-weight:600; color:var(--text-strong); white-space:nowrap; }
 .fomcNote { font-size:13px; line-height:1.5; color:var(--text-muted); }
 
 /* Yer tutucular son hâlin kutusunu tutuyor (CLS 0). Sahne ölçüleri 28
@@ -372,7 +372,7 @@ button.pick:active { scale:.992; }
    -------------------------------------------------------------------------- */
 .pulse { display:flex; flex-direction:column; gap:10px; padding-top:14px; border-top:1px solid var(--line); }
 .pulseHead { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 12px; }
-.pulseHead h2 { font-size:15px; line-height:1.35; font-weight:600; letter-spacing:-.01em; color:var(--text-strong); }
+.pulseHead h2 { font-size:16px; line-height:1.35; font-weight:600; letter-spacing:-.01em; color:var(--text-strong); }
 .pulseHead > span { font-size:13px; line-height:1.35; color:var(--text-muted); }
 /* 25 Ekim: dört vade yalın rakam değil, getiri eğrisi minyatürü
    (YieldCurve.tsx); eğri farkı ve VIX yanında iki ölçü. Dar kapta eğri
@@ -425,7 +425,7 @@ button.pick:active { scale:.992; }
 /* 320'lik telefon: dört vade ~55 piksellik hücreye iniyor. */
 @container (max-width:300px) {
   .pulseGrid dt, .pulseGrid dd small { font-size:13px; }
-  .pulseGrid dd b { font-size:16px; }
+  .pulseGrid dd b { font-size:17px; }
 }
 /* Yer tutucu son hâlin boyunda (25 Ekim, eğri minyatürüyle ölçüldü):
    kap 900 ve üstünde 177, tablette 288, telefonda 326 piksel. */

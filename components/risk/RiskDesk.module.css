@@ -883,7 +883,7 @@
 }
 /* Telefonda alan 16 (19 Aralık 2026, mobil tur 2): 14 piksellik alanda iOS
    odakta sayfayı yakınlaştırıyordu (390: beş alan). */
-@media (max-width: 639px) { .input { font-size: 16px; } }
+@media (max-width: 639px) { .input { font-size: 17px; } }
 .input:focus-visible {
   outline: 2px solid var(--line-focus);
   outline-offset: 1px;

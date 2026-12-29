@@ -296,7 +296,7 @@ export async function StockHeader({
         {week && (
           <p className={hero.week}>
             <span>{t.stockHero.week}</span>
-            <ChangePill changePct={week.changePct} locale={locale} size="sm" />
+            <ChangePill changePct={week.changePct} locale={locale} />
           </p>
         )}
         <p className={hero.meta}>

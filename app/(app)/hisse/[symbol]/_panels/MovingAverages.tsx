@@ -116,7 +116,7 @@ export async function MovingAverages({
                 <span className={cn(craft.maSide)} data-side={r.side}>
                   {r.side === "above" ? t.stockHero.maAbove : t.stockHero.maBelow}
                 </span>
-                <ChangePill changePct={r.distance} locale={locale} size="sm" />
+                <ChangePill changePct={r.distance} locale={locale} />
               </li>
             ))}
           </ul>

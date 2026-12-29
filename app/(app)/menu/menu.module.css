@@ -38,7 +38,7 @@
    kalın detayları iyileştirelim"): 30 karo başlığı 700'de bir kalın
    duvar gibi okunuyordu. Ağırlık disiplininde kart başlığı 600; karoyu
    ikon ve boşluk ayırıyor. Grup başlığı da 700 → 600 (aşağıda). */
-.tile.tile b { font-size:15px; font-weight:600; }
+.tile.tile b { font-size:16px; font-weight:600; }
 .groupTitle.groupTitle { font-weight:600; }
 .tile.tile > span[aria-hidden] { transition-duration:180ms; }
 .tile.tile > svg { transition-duration:180ms, 200ms; }
@@ -109,7 +109,7 @@
 .search.search input {
   flex: 1;
   min-width: 0;
-  font-size: 16px;
+  font-size: 17px;
   height: 44px;
   color: var(--text-strong);
   outline: none;

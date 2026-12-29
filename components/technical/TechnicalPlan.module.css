@@ -38,7 +38,7 @@
    çizili, ama sayıdan önce görülmüyor. */
 .planCell::after { content:""; order:1; flex:1 1 8px; min-width:8px; margin-inline:8px; border-bottom:1px dotted var(--line); position:relative; top:-4px; }
 
-.planCell dd { order:2; min-width:0; margin-left:auto; font-size:15px; line-height:1.25; font-weight:600; letter-spacing:-.02em; color:var(--text-strong); text-align:right; }
+.planCell dd { order:2; min-width:0; margin-left:auto; font-size:16px; line-height:1.25; font-weight:600; letter-spacing:-.02em; color:var(--text-strong); text-align:right; }
 
 .planCell dd > span { white-space:nowrap; }
 
@@ -66,7 +66,7 @@
    üstte. Liste kartında ara hedefler bir kademe küçük ve ince, son hedef
    (para birimini taşıyan) tam ölçüde; ok dar. Sıralama yine okunuyor —
    son hedef listenin ucu ve en koyusu. */
-.planStrip:not(.planStripLg) .planCell[data-kind="target"] dd { font-size:15px; }
+.planStrip:not(.planStripLg) .planCell[data-kind="target"] dd { font-size:16px; }
 
 .planStrip:not(.planStripLg) .planCell[data-kind="target"] .planItem:not(:last-child) { font-weight:600; color:var(--text-muted); }
 
@@ -99,7 +99,7 @@
 /* Oran küçük bir etiket kutusunda (24 Eylül): künye satırının dört
    parçası (ad, oran, çapa adı, çapa sayısı) aynı ağırlıkta yan yana
    diziliyordu ve oran — satırın tek cevabı — aralarında kayboluyordu. */
-.riskHead b { padding:1px 7px; border-radius:var(--radius-xs); background:var(--surface-sunken); font-size:14px; line-height:1.35; font-weight:600; letter-spacing:-.01em; color:var(--text-strong); }
+.riskHead b { padding:1px 7px; border-radius:var(--radius-xs); background:var(--surface-sunken); font-size:15px; line-height:1.35; font-weight:600; letter-spacing:-.01em; color:var(--text-strong); }
 
 /* Çapa künyesi sağa yapışır; sığmadığında alt satıra düşer (360'ta düşüyor).
    TABULAR-NUMS DENENDİ VE GERİ ALINDI: bu ailede virgül de tabular genişliğe
@@ -156,7 +156,7 @@
 
 .riskLegs [data-tone="up"] .riskName { color:var(--up); }
 
-.riskLegs b { font-size:14px; line-height:1.25; font-weight:600; color:var(--text-strong); }
+.riskLegs b { font-size:15px; line-height:1.25; font-weight:600; color:var(--text-strong); }
 
 /* ÜÇ SÜTUN KARARI KAPSAYICIYA BAKIYOR, PENCEREYE DEĞİL.
    Kural `@media (min-width: 640px)` idi ve bu, "kapak geniştir" demenin
@@ -323,7 +323,7 @@
  .overviewCells { grid-template-columns:minmax(0,1fr); gap:6px; }
  .overviewCell { flex-direction:row; align-items:baseline; justify-content:space-between; gap:10px; padding:10px 12px; }
  .overviewCell dt { flex:0 0 90px; font-size:13px; }
- .overviewCell dd { text-align:right; font-size:15px; }
+ .overviewCell dd { text-align:right; font-size:16px; }
  /* Telefonda künye yok: hücre tek satır ve hemen altında fiyat haritası
     aynı uzaklığı sütun olarak veriyor; üç satır daha kapağı 60 piksel uzatırdı. */
  .overviewCell .overviewAway { display:none; }

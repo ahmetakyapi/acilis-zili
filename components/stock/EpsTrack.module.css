@@ -180,7 +180,7 @@
 .asideFacts { display:grid; gap:10px; margin-top:6px; padding-top:12px; border-top:1px solid var(--line-soft); }
 .asideFacts > div { display:flex; align-items:baseline; justify-content:space-between; gap:10px; }
 .asideFacts dt { font-size:13px; color:var(--text-body); }
-.asideFacts dd { font-size:17px; font-weight:600; letter-spacing:-.02em; color:var(--text-strong); }
+.asideFacts dd { font-size:18px; font-weight:600; letter-spacing:-.02em; color:var(--text-strong); }
 .asideFacts dd[data-tone="up"] { color:var(--up); }
 .asideFacts dd[data-tone="down"] { color:var(--down); }
 

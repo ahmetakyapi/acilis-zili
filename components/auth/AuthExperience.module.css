@@ -15,7 +15,7 @@
 .sceneCopy { position:relative; z-index:2; padding:36px 36px 0; }
 /* `.display-ink` metni geçişli mürekkeple boyar; koyu gökte düz beyaz. */
 .title.title { font-size:clamp(30px,3vw,40px); line-height:1.12; letter-spacing:-.045em; max-width:14ch; font-weight:600; color:#fff; background:none; -webkit-text-fill-color:currentColor; }
-.until { margin-top:14px; font-size:14px; line-height:1.5; font-weight:600; color:#f0dca8; }
+.until { margin-top:14px; font-size:15px; line-height:1.5; font-weight:600; color:#f0dca8; }
 .until > span { font-weight:500; color:rgb(255 255 255 / .86); white-space:nowrap; }
 
 /* Zil: asıldığı halkadan sallanır (çizimin 480 × 360 kutusunda halka %47,5 /
@@ -39,12 +39,12 @@
 
 .formCard { position:relative; display:flex; flex-direction:column; justify-content:center; min-width:0; width:100%; max-width:464px; margin-inline:auto; padding:36px 32px; }
 .formCard h1 { font-size:28px; line-height:1.15; font-weight:600; letter-spacing:-.04em; }
-.formCard > p { font-size:14px; line-height:1.7; }
+.formCard > p { font-size:15px; line-height:1.7; }
 .formCard form { gap:18px; }
 .field { display:flex; flex-direction:column; gap:8px; min-width:0; }
 .field > label { font-size:13px; font-weight:600; color:var(--text-body); }
 .inputWrap { position:relative; min-width:0; }
-.inputWrap input { width:100%; border-radius:10px; background:var(--premium-surface); height:46px; font-size:15px; }
+.inputWrap input { width:100%; border-radius:10px; background:var(--premium-surface); height:46px; font-size:16px; }
 .inputWrap[data-password="true"] input { padding-right:48px; }
 .visibility { position:absolute; right:1px; top:1px; width:44px; height:44px; display:grid; place-items:center; color:var(--text-muted); border-radius:8px; cursor:pointer; transition:color .2s var(--ease-brand),background .2s var(--ease-brand); }
 .visibility:hover { background:var(--primary-tint); color:var(--primary-ink); }
@@ -53,16 +53,16 @@
 /* Formun altında: ürün ne veriyor. Gövde ve künye ortada; özellikler
    geniş ekranda dört sütun, tablette iki, telefonda liste. */
 .details { width:100%; margin-top:44px; display:flex; flex-direction:column; align-items:center; }
-.body { max-width:60ch; text-align:center; font-size:15px; line-height:1.9; }
+.body { max-width:60ch; text-align:center; font-size:16px; line-height:1.9; }
 .features { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:0; width:100%; margin-top:24px; border-top:1px solid var(--line); }
 .feature { display:flex; flex-direction:column; align-items:center; gap:10px; padding:18px 14px; text-align:center; }
 .feature + .feature { border-left:1px solid var(--line); }
 .feature > span:first-child { display:grid; place-items:center; width:28px; height:28px; flex-shrink:0; border-radius:9px; background:var(--primary-wash); color:var(--primary-ink); font-size:13px; font-weight:600; }
-.feature > span:last-child { font-size:14px; line-height:1.65; }
+.feature > span:last-child { font-size:15px; line-height:1.65; }
 .privacy { max-width:60ch; text-align:center; font-size:13px; line-height:1.8; margin-top:14px; }
 @media(max-width:1023px) { .features { grid-template-columns:repeat(2, minmax(0, 1fr)); } .feature:nth-child(odd) { border-left:0; } .feature:nth-child(n + 3) { border-top:1px solid var(--line); } }
 @media(max-width:540px) {
-  .formCard { padding:18px; } .formCard form { gap:14px; margin-top:18px; } .formCard h1 { font-size:26px; } .inputWrap input { font-size:16px; }
+  .formCard { padding:18px; } .formCard form { gap:14px; margin-top:18px; } .formCard h1 { font-size:26px; } .inputWrap input { font-size:17px; }
   .details { margin-top:32px; }
   .features { grid-template-columns:minmax(0, 1fr); } .feature { flex-direction:row; text-align:left; padding:14px 2px; gap:13px; }
   .feature + .feature { border-left:0; border-top:1px solid var(--line); }

@@ -489,7 +489,7 @@ export function MarketTicker({
                 {segment.showChange && item.change && (
                   <span
                     className={cn(
-                      "numeral font-medium",
+                      "numeral text-small font-semibold",
                       item.id && styles.move,
                       item.changePct === null || item.changePct === 0
                         ? "text-muted"

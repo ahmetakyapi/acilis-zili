@@ -24,9 +24,9 @@
 
 .input { flex:1 1 auto; min-width:0; width:100%; height:100%; padding:0 0 0 12px; border:0; background:transparent; color:var(--text-strong); font-size:var(--dp-field-font, 16px); font-weight:500; letter-spacing:.01em; outline:none; }
 .input::placeholder { color:var(--text-muted); font-weight:400; letter-spacing:.04em; }
-.root[data-size="cell"] .input { padding-left:8px; font-size:14px; }
+.root[data-size="cell"] .input { padding-left:8px; font-size:15px; }
 /* Dokunmatikte 16 (19 Aralık 2026, inceleme bulgusu): iOS 16 pikselin altındaki alana odaklanınca sayfayı yakınlaştırıyor. */
-@media (pointer: coarse) { .root[data-size="cell"] .input { font-size:16px; } }
+@media (pointer: coarse) { .root[data-size="cell"] .input { font-size:17px; } }
 
 .weekday { flex:none; padding:0 2px 0 6px; font-size:13px; font-weight:600; color:var(--text-muted); pointer-events:none; }
 
@@ -82,7 +82,7 @@
    280, çekmecede (48) 316 piksellik kaba kaydırmasız sığıyor. */
 .period { display:grid; grid-template-columns:repeat(var(--period-cols, 4), minmax(0, 1fr)); align-content:start; gap:4px; height:calc(var(--dp-period-head, 30px) + 6 * var(--dp-day) + 5 * 2px); overflow-y:auto; overscroll-behavior:contain; padding:2px; scrollbar-width:thin; }
 .period[data-columns="3"] { --period-cols:3; align-content:stretch; }
-.periodItem { position:relative; display:grid; place-items:center; min-height:42px; padding:0 6px; border-radius:12px; font-size:15px; font-weight:600; color:var(--text-strong); background:var(--surface-sunken); cursor:pointer; transition:background-color .15s var(--ease-brand), color .15s var(--ease-brand); }
+.periodItem { position:relative; display:grid; place-items:center; min-height:42px; padding:0 6px; border-radius:12px; font-size:16px; font-weight:600; color:var(--text-strong); background:var(--surface-sunken); cursor:pointer; transition:background-color .15s var(--ease-brand), color .15s var(--ease-brand); }
 .periodItem:hover:not(:disabled) { background:var(--primary-tint); color:var(--primary-ink); }
 .periodItem[data-today] { color:var(--primary-ink); font-weight:700; }
 .periodItem[data-today]::after { content:""; position:absolute; bottom:6px; left:50%; width:4px; height:4px; margin-left:-2px; border-radius:99px; background:currentColor; }
@@ -101,7 +101,7 @@
 .week { display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:2px; }
 .weekdayHead { padding:2px 0 8px; font-size:13px; font-weight:600; letter-spacing:.02em; color:var(--text-muted); text-align:center; }
 .cell { position:relative; display:block; min-width:0; }
-.day { position:relative; display:grid; place-items:center; width:100%; height:var(--dp-day); border-radius:12px; font-size:15px; font-weight:600; font-variant-numeric:tabular-nums; color:var(--text-strong); cursor:pointer; transition:background-color .15s var(--ease-brand), color .15s var(--ease-brand); }
+.day { position:relative; display:grid; place-items:center; width:100%; height:var(--dp-day); border-radius:12px; font-size:16px; font-weight:600; font-variant-numeric:tabular-nums; color:var(--text-strong); cursor:pointer; transition:background-color .15s var(--ease-brand), color .15s var(--ease-brand); }
 .weekend .day { color:var(--text-body); font-weight:500; }
 .outside .day { color:var(--text-muted); font-weight:400; opacity:.55; }
 .day:hover:not(:disabled) { background:var(--primary-tint); color:var(--primary-ink); }
@@ -140,10 +140,10 @@
 .popup[data-sheet] .sheetHead .nav { grid-column:3; grid-row:2; }
 .popup[data-sheet] .sheetValue { grid-row:2; }
 .popup[data-sheet] { --dp-day:46px; }
-.popup[data-sheet] .day { font-size:16px; }
-.popup[data-sheet] .captionButton { font-size:17px; height:44px; }
+.popup[data-sheet] .day { font-size:17px; }
+.popup[data-sheet] .captionButton { font-size:18px; height:44px; }
 .popup[data-sheet] .nav { width:44px; height:44px; }
-.popup[data-sheet] .periodItem { min-height:48px; font-size:16px; }
+.popup[data-sheet] .periodItem { min-height:48px; font-size:17px; }
 .popup[data-sheet] .foot .footAction, .popup[data-sheet] .foot .footQuiet { min-height:44px; }
 
 /* ---- Hareket ---- */

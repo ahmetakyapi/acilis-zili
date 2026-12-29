@@ -17,7 +17,7 @@
   grid-column: 1 / -1;
   max-width: 60ch;
   color: var(--text-strong);
-  font-size: 17px;
+  font-size: 18px;
   line-height: 1.45;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -42,8 +42,8 @@
 .block { display: grid; gap: 10px; align-content: start; min-width: 0; }
 .blockHead { display: grid; gap: 8px; min-width: 0; }
 @media (min-width: 640px) { .blockHead { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; } }
-.blockTitle { justify-self: start; color: var(--text-strong); font-size: 15px; font-weight: 600; }
-.empty { color: var(--text-muted); font-size: 14px; }
+.blockTitle { justify-self: start; color: var(--text-strong); font-size: 16px; font-weight: 600; }
+.empty { color: var(--text-muted); font-size: 15px; }
 
 /* SEKTÖR ŞERİDİ — her parça bir sektör, genişliği o sektörün sonuçtaki
    hisse sayısı. Ton markanın yumuşak mavisi (veri), seçili sektör doygun
@@ -117,7 +117,7 @@
   padding: 0 12px;
   border-radius: 999px;
   color: var(--text-body);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   transition: background-color 180ms var(--ease-brand), color 180ms var(--ease-brand);
 }
@@ -157,8 +157,8 @@
 /* 10 Kasım (gece): kimlik tablo ailesinin ölçüsünde (gerekçe page.tsx →
    ScreenerCards). */
 .cardLogo.cardLogo { width: 36px; height: 36px; }
-.cardSymbol { display: block; color: var(--text-strong); font-size: 16px; font-weight: 700; line-height: 20px; letter-spacing: -.015em; }
-.cardName { display: block; overflow: hidden; color: var(--text-body); font-size: 14px; line-height: 17px; white-space: nowrap; text-overflow: ellipsis; }
+.cardSymbol { display: block; color: var(--text-strong); font-size: 17px; font-weight: 700; line-height: 20px; letter-spacing: -.015em; }
+.cardName { display: block; overflow: hidden; color: var(--text-body); font-size: 15px; line-height: 17px; white-space: nowrap; text-overflow: ellipsis; }
 .cardSector { max-width: 9rem; overflow: hidden; color: var(--text-soft); font-size:13px; font-weight: 600; text-align: right; white-space: nowrap; text-overflow: ellipsis; }
 .cardMain { display: grid; grid-template-columns: auto 1fr; align-items: end; gap: 2px 12px; }
 .cardMain .cardLabel { grid-column: 1 / -1; }
@@ -175,7 +175,7 @@
   .cardFigures > span:nth-child(n+3) { margin-top:0; }
 }
 .cardFigures > span > .cardLabel { align-self: start; }
-.cardFigures b { color: var(--text-strong); font-size: 15px; font-weight: 600; white-space: nowrap; }
+.cardFigures b { color: var(--text-strong); font-size: 16px; font-weight: 600; white-space: nowrap; }
 /* Büyüme bir değişim: yön rengi (öteki ölçüler seviye, renksiz). */
 .card [data-dir="up"] { color: var(--up); }
 .card [data-dir="down"] { color: var(--down); }

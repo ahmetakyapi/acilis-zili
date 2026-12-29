@@ -6,20 +6,21 @@
 .rail { position:relative; min-width:0; margin-top:8px; container-type:inline-size; }
 /* Zil adları çentiğin üstünde, ortalı. Sayacın saydığı zil koyu, öteki
    soluk — çentiklerin kendi renk kuralıyla aynı. */
-.bells { position:relative; height:18px; margin-bottom:4px; }
-.bellLabel { position:absolute; bottom:0; transform:translateX(-50%); font-size:var(--text-tiny); font-weight:600; line-height:1.2; white-space:nowrap; color:var(--text-muted); }
-.bellLabel[data-target] { color:var(--text-strong); }
+.bells { position:relative; height:20px; margin-bottom:4px; }
+.bellLabel { position:absolute; bottom:0; transform:translateX(-50%); font-size:var(--text-small); font-weight:600; line-height:1.2; white-space:nowrap; color:var(--text-muted); }
+.bellLabel[data-target] { color:var(--text-strong); font-size:var(--text-read); }
 /* TEK ŞERİT, BİR KADEME KALIN (2 Aralık 2026; gerekçe SessionRail.tsx →
    "TEK ŞERİT"). Oluk 8 → 10, eksen 16 → 26: oluk 7–17, "kalan" çerçevesi
    2,5–21,5, hedef zil çentiği 2–24, saat cetveli 22–26. */
-.axis { position:relative; height:26px; }
+/* 29 Aralık 2026: oluk 10 → 14 (5–19), çerçeve 1–23, "şimdi" 12 → 16. */
+.axis { position:relative; height:28px; }
 /* ŞERİT KENDİNİ ÇİZER (8 Ekim). Yüklemede oluk soldan sağa açılıyor ve
    "şimdi" noktası çizgi yerine varınca beliriyor — sayaç kurulurken
    (Countdown.module.css → "AÇILIŞTA KURULUR") günün ekseni de onunla
    birlikte geliyor. Kırpma, genişlik değil: yerleşim hiç değişmiyor.
    `.now` kendi `transform`unu taşıdığı için giriş ayrı `scale` özelliğiyle. */
-.track { position:absolute; inset:7px 0 auto; height:10px; overflow:hidden; border-radius:5px; background:var(--surface-sunken); animation:rail-draw 560ms var(--ease-brand) 220ms backwards; }
-@keyframes rail-draw { from { clip-path:inset(0 100% 0 0 round 5px); } to { clip-path:inset(0 0 0 0 round 5px); } }
+.track { position:absolute; inset:5px 0 auto; height:14px; overflow:hidden; border-radius:7px; background:var(--surface-sunken); animation:rail-draw 560ms var(--ease-brand) 220ms backwards; }
+@keyframes rail-draw { from { clip-path:inset(0 100% 0 0 round 7px); } to { clip-path:inset(0 0 0 0 round 7px); } }
 @keyframes rail-now-in { from { scale:0; } }
 .band { position:absolute; inset-block:0; overflow:hidden; }
 .band[data-band="regular"] { background:color-mix(in srgb, var(--primary) 30%, transparent); }
@@ -43,8 +44,8 @@
 .elapsed[data-still] { transition:none; }
 /* Zil çentiği şeridin iki yanına taşıyor: 16 piksel, 2 genişlik. Sayacın
    saydığı zil koyu mürekkep, öteki çizgi tonu. */
-.bell { position:absolute; top:5px; width:2px; height:14px; border-radius:1px; transform:translateX(-1px); background:var(--line-strong); }
-.bell[data-target] { top:2px; height:22px; background:var(--text-strong); }
+.bell { position:absolute; top:3px; width:2px; height:18px; border-radius:1px; transform:translateX(-1px); background:var(--line-strong); }
+.bell[data-target] { top:0; height:24px; background:var(--text-strong); }
 /* "KALAN" ÇERÇEVESİ (2 Aralık 2026; gerekçe SessionRail.tsx). Şimdi ile
    sayacın hedefi arası, oluğun 3 piksel dışından 1,5 piksellik mavi kenar:
    sayacın rakamlarının şeritteki karşılığı. Dolgu yok (oluğun bant
@@ -52,7 +53,7 @@
    açılır (640 → 900 ms, koreografinin sonu); yalnız kırpma. Dakikalık
    adımda geçiş YOK: sol kenar ve en yerleşim özelliği, kompozitör değil
    ("şimdi" noktası da `left` ile ve geçişsiz). */
-.remaining { position:absolute; top:2.5px; height:16px; margin-left:-3px; padding-right:6px; box-sizing:content-box; border:1.5px solid var(--primary); border-radius:999px; pointer-events:none; translate:-1.5px 0; animation:rail-remaining-in 260ms var(--ease-brand) 640ms backwards; }
+.remaining { position:absolute; top:1px; height:19px; margin-left:-3px; padding-right:6px; box-sizing:content-box; border:1.5px solid var(--primary); border-radius:999px; pointer-events:none; translate:-1.5px 0; animation:rail-remaining-in 260ms var(--ease-brand) 640ms backwards; }
 @keyframes rail-remaining-in { from { clip-path:inset(0 100% 0 0); } to { clip-path:inset(0 0 0 0); } }
 /* "ŞİMDİ" EKSENİN ÜSTÜNDE BİR NOKTA (A-4). Gün akışındaki eski rozetin
    nabız halkası konumsuz bir `<i>` üzerine kurulmuştu ve `.now` kutusuna
@@ -60,7 +61,7 @@
    çevresinde yamuk bir elips çiziyordu (1440 ve 768, iki temada ölçüldü).
    Artık 8 piksellik yuvarlak bir nokta, halka onun üzerinde `inset:-4px`
    — kutusu kare, merkezi çubuğun ucu. */
-.now { position:absolute; top:6px; width:12px; height:12px; border-radius:50%; transform:translateX(-6px); background:var(--primary); box-shadow:0 0 0 2.5px var(--premium-surface); animation:rail-now-in 240ms var(--ease-spring) 640ms backwards; }
+.now { position:absolute; top:4px; width:16px; height:16px; border-radius:50%; transform:translateX(-8px); background:var(--primary); box-shadow:0 0 0 2.5px var(--premium-surface); animation:rail-now-in 240ms var(--ease-spring) 640ms backwards; }
 /* NABIZ VERİYLE ATAR, SÜREKLİ DEĞİL (14 Ekim). Halka seans boyunca 3 sn'de
    bir sonsuz dönüyordu — döngü yalnız yükleme göstergesinin hakkı
    (lib/ink/scenes.ts başı, WCAG 2.2.2) ve hemen yanında saniyede bir
@@ -83,16 +84,16 @@
    yalnız 600 — taralı kesit adını taşımazsa okunmuyor. */
 .bandLabel[data-kind="night"] { font-weight:600; }
 /* Saat cetveli: şeridin altında, tam saatte 3, dört saatte bir 6 piksel. */
-.hour { position:absolute; top:22px; width:1px; height:3px; transform:translateX(-.5px); background:var(--line-strong); }
+.hour { position:absolute; top:25px; width:1px; height:3px; transform:translateX(-.5px); background:var(--line-strong); }
 .hour[data-major] { height:4px; background:var(--text-muted); }
-.tick { position:absolute; top:21px; width:2px; height:5px; border-radius:1px; transform:translateX(-1px); background:var(--text-muted); }
+.tick { position:absolute; top:23px; width:2px; height:5px; border-radius:1px; transform:translateX(-1px); background:var(--text-muted); }
 .tick[data-released] { background:var(--up); }
 
 /* İşaret şeridi: iki uçta eksenin saatleri, arada olaylar. Rozetler 24
    piksel; dokunma alanı `::before` ile 40'a tamamlanıyor, görünen ölçü
    küçük kalıyor. */
 .lane { position:relative; display:flex; justify-content:space-between; align-items:center; min-height:26px; margin-top:4px; }
-.end { font-size:var(--text-tiny); font-weight:500; color:var(--text-muted); }
+.end { font-size:var(--text-small); font-weight:500; color:var(--text-muted); }
 .end[data-covered] { visibility:hidden; }
 /* Gece ile seans arasındaki sınırın saati (ön seans başı), çentiğin altında. */
 .boundary { position:absolute; top:50%; transform:translate(-50%, -50%); white-space:nowrap; }

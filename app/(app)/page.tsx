@@ -394,7 +394,7 @@ export default async function TodayPage() {
             <Suspense
               fallback={
                 <>
-                  <div className={styles.indexHeading}><div>{indexHeading}<span className="max-sm:hidden">{t.today.experienceIndexNote}</span></div></div>
+                  <div className={styles.indexHeading}><div>{indexHeading}<span className="max-lg:hidden">{t.today.experienceIndexNote}</span></div></div>
                   <IndexSkeleton />
                 </>
               }

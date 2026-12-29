@@ -12,10 +12,10 @@
 .mark > :not(:first-child) { margin-left:-10px; outline:2px solid var(--premium-surface); }
 .identity, .metric, .time { display:grid; gap:3px; min-width:0; overflow-wrap:anywhere; }
 .identity { grid-area:identity; }
-.identity strong { font-size:16px; font-weight:650; line-height:1.25; color:var(--text-strong); transition:color 180ms; }
+.identity strong { font-size:17px; font-weight:650; line-height:1.25; color:var(--text-strong); transition:color 180ms; }
 .metric { grid-area:metric; text-align:right; }
 .time { grid-area:time; min-width:126px; text-align:right; }
-.time b, .metric b { font-size:15px; color:var(--text-strong); font-weight:650; }
+.time b, .metric b { font-size:16px; color:var(--text-strong); font-weight:650; }
 .row > svg { grid-area:arrow; color:var(--primary-ink); }
 .row[aria-expanded=true] > svg { transform:rotate(180deg); }
 .row:is(:hover,:focus-visible,[aria-expanded=true]) .identity strong { color:var(--primary-ink); }

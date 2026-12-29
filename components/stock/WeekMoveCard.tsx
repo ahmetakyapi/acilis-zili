@@ -6,7 +6,7 @@ import { Skeleton } from "@/components/ui/primitives";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/config";
 import type { InsightText, MoveInsight } from "@/lib/stock-insights";
-import { cn, formatPercent, formatPrice } from "@/lib/utils";
+import { cn, formatPercent, formatPrice, shownDirection } from "@/lib/utils";
 import { sessionHalfWidths } from "./stock-lines";
 import { LOUD_VOLUME_RATIO, rangePosition, weekDigest, type RangePoint } from "@/lib/week-digest";
 import { loudestSession, type WeekMove } from "./week-move";
@@ -222,7 +222,8 @@ export function WeekMoveCard({
         <figure className={styles.daily} aria-label={labels.pathTitle}>
           <ol className={styles.days}>
             {week.sessions.map((session, i) => {
-              const dayTone = tone(session.changePct);
+              // Renk GÖRÜNEN sayıdan: +0,01 "%0,0" yazılıp yeşil boyanıyordu.
+              const dayTone = shownDirection(session.changePct, 1);
               const loud = (session.volumeRatio ?? 0) >= LOUD_VOLUME;
               return (
                 <li key={session.date} data-loudest={i === loudest || undefined}>

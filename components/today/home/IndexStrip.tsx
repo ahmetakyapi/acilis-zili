@@ -43,7 +43,7 @@ export async function IndexStrip({ locale, t, heading, headingNote }: { locale: 
   if (!feed.ok) {
     return (
       <>
-        {heading && <div className={styles.indexHeading}><div>{heading}<span className="max-sm:hidden">{headingNote}</span></div></div>}
+        {heading && <div className={styles.indexHeading}><div>{heading}<span className="max-lg:hidden">{headingNote}</span></div></div>}
         <Panel>
           <DataError message={t.data.failed} hint={t.data.failedHint} />
         </Panel>
@@ -119,7 +119,8 @@ export async function IndexStrip({ locale, t, heading, headingNote }: { locale: 
 }
 
 export function IndexSkeleton() {
-  // The previous deck measured 156px / mobile 135px. Use the final card's
+  // Telefonda kart 127 piksel (390, 29 Aralık 2026) ve iskelet ona eşit;
+  // genişte ızgara komşu sütunun boyuna geriliyor. Use the final card's
   // minimum size and shared 2×2 grid while the right-hand panel streams in.
   return (
     <div className="flex flex-col gap-2.5">

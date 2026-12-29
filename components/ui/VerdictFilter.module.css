@@ -22,7 +22,7 @@
 .filter input { position:absolute; opacity:0; pointer-events:none; }
 
 /* Dokunmatikte 44 (24 Kasım, telefon denetimi: çip 40'tı). */
-.filter label { position:relative; z-index:1; display:flex; align-items:center; justify-content:center; gap:5px; min-height:36px; padding:7px 4px; border-radius:calc(var(--radius-lg) - 4px); font-size:14px; font-weight:600; white-space:nowrap; color:var(--text-body); cursor:pointer; transition:color 180ms var(--ease-brand); }
+.filter label { position:relative; z-index:1; display:flex; align-items:center; justify-content:center; gap:5px; min-height:36px; padding:7px 4px; border-radius:calc(var(--radius-lg) - 4px); font-size:15px; font-weight:600; white-space:nowrap; color:var(--text-body); cursor:pointer; transition:color 180ms var(--ease-brand); }
 
 .filter label b { font-weight:600; letter-spacing:-.02em; color:var(--text-muted); }
 
@@ -59,7 +59,7 @@
    boyunu değiştirmeden 320'de bile tek satırda dört seçenek tutuyor. */
 @container stance (max-width:340px) {
   .filter label { display:grid; grid-template-columns:auto auto; gap:1px 3px; padding-block:4px; line-height:1.2; }
-  .filter label b { grid-column:1 / -1; text-align:center; font-size:15px; }
+  .filter label b { grid-column:1 / -1; text-align:center; font-size:16px; }
 }
 @media (forced-colors:active) {
   .filter input:checked + label { outline:2px solid Highlight; outline-offset:-2px; }

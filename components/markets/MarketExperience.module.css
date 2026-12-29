@@ -17,7 +17,7 @@
 .cardsArea > .indexOverview { display:flex; flex:1; flex-direction:column; }
 .masthead > header { display:flex; flex-direction:column; align-items:flex-start; gap:12px; padding:0; border:0; }
 .masthead h1 { font-size:clamp(30px,3.2vw,44px); }
-.masthead > header > p { font-size:14px; line-height:1.65; max-width:34ch; }
+.masthead > header > p { font-size:15px; line-height:1.65; max-width:34ch; }
 .indexOverview { min-width:0; }
 /* Seçili endeks TONLA işaretli (24 Eylül): köşe ışıması ve 16 piksellik
    mavi gölge 23 Eylül taramasından kaçmıştı (gerekçe UtilityExperience.module.css başındaki not). Seçim bir
@@ -41,12 +41,12 @@
 .movers { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
 .mover { border-radius:var(--radius-panel); overflow:hidden; background:var(--premium-surface); }
 .mover > div:first-child { padding-block:12px; }
-.mover h2 { font-size:16px; letter-spacing:-.015em; }
+.mover h2 { font-size:17px; letter-spacing:-.015em; }
 .mover li a { padding-block:11px; }
 .mover li a > div:first-child > span:last-child { font-size:18px; letter-spacing:-.035em; }
 .members { border-radius:18px; overflow:hidden; scroll-margin-top:100px; }
 .members thead { background:var(--surface-sunken); }
-.members h2 { font-size:17px; letter-spacing:-.025em; }
+.members h2 { font-size:18px; letter-spacing:-.025em; }
 .members tbody tr { transition:background .2s var(--ease-brand),box-shadow .2s var(--ease-brand); }
 .members tbody tr:hover,.members tbody tr:focus-within { background:var(--primary-tint); box-shadow:inset 3px 0 var(--primary); }
 .members tbody td { padding-block:11px; }
@@ -60,7 +60,7 @@
  .dayRange { display:none; }
  .indexStamp { font-size:13px; }
  .movers { grid-template-columns:minmax(0,1fr); }
- .mover h2 { font-size:15px; }
+ .mover h2 { font-size:16px; }
  .members tbody td { padding-block:10px; }
 }
 @media(max-width:359px) { .price { font-size:22px; } }
@@ -104,7 +104,7 @@
 @media(max-width:767px) {
  .breadthOverview { grid-template-columns:minmax(0,1fr); gap:14px; padding:18px; }
  .breadthStamp { padding:10px 18px; }
- .mover li a > div:first-child > span:last-child { font-size:17px; }
+ .mover li a > div:first-child > span:last-child { font-size:18px; }
 }
 
 /* Isı haritası (26 Eylül) — gerekçe components/markets/IndexHeat.tsx.
@@ -262,7 +262,7 @@
    Yön renkleri yalnız veriyi anlatır. Açılış, harita ve liste aynı 16px
    yüzey dilini paylaşır; hareket yalnız seçim ve gezinmeye eşlik eder. */
 .page .masthead :global(.page-heading-copy) h1 { font-size:var(--heading-page); letter-spacing:-.045em; line-height:1.12; }
-.page .masthead > header > p { font-size:15px; line-height:1.6; max-width:32ch; }
+.page .masthead > header > p { font-size:16px; line-height:1.6; max-width:32ch; }
 /* SEÇİLİ KART YALNIZ TONLA (6 Kasım, sahibinin isteği). Üst kenarda
    3 piksellik mavi şerit vardı (telefonda solda); üç kart ölçüde aynı
    hatta olduğu hâlde (1440: üçü de 110–284) şerit seçili kartı bir sekme
@@ -280,27 +280,27 @@
 .heatSwatches { height:8px; gap:3px; }
 .mover { border-radius:var(--radius-panel); }
 .members { border-radius:var(--radius-panel); }
-.members h2 { font-size:16px; letter-spacing:-.015em; }
+.members h2 { font-size:17px; letter-spacing:-.015em; }
 .members thead { background:var(--surface-sunken); }
 .members th { font-size:13px; color:var(--text-body); }
 .members tbody tr:nth-child(even) { background:color-mix(in srgb,var(--surface-sunken) 40%,transparent); }
 .members tbody tr:is(:hover,:focus-within) { background:var(--primary-tint); }
 .members tbody td { padding-block:13px; }
 .members tbody td:first-child { color:var(--text-muted); }
-.members tbody td:nth-child(3),.members tbody td:nth-child(4) { font-size:15px; }
+.members tbody td:nth-child(3),.members tbody td:nth-child(4) { font-size:16px; }
 @media(min-width:1200px) {
  .mover li a > div:first-child > span:last-child { font-size:21px; letter-spacing:-.035em; }
 }
 @media(max-width:767px) {
  .page .masthead :global(.page-heading-copy) h1 { font-size:var(--heading-page); }
  .price { font-size:24px; }
- .heatHead h2 { gap:6px; font-size:16px; }
+ .heatHead h2 { gap:6px; font-size:17px; }
  .heatHead h2 svg { width:18px; height:18px; }
  .heatLegend { min-width:128px; }
  .heatHead .heatHint { font-size:13px; }
  .members h2 { font-size:18px; }
  .members tbody td { padding-block:11px; }
- .members tbody td:nth-child(3),.members tbody td:nth-child(4) { font-size:14px; }
+ .members tbody td:nth-child(3),.members tbody td:nth-child(4) { font-size:15px; }
 }
 @media(max-width:359px) { .price { font-size:22px; } }
 
@@ -596,7 +596,7 @@
 .masthead > header > :global(.page-title-row) { display:contents; }
 .masthead > header h1 { grid-column:1; grid-row:1; }
 .masthead > header :global(.page-title-actions) { grid-column:2; grid-row:1; }
-.page .masthead > header > p { grid-column:1 / -1; grid-row:2; max-width:64ch; margin:0; font-size:15px; line-height:1.55; }
+.page .masthead > header > p { grid-column:1 / -1; grid-row:2; max-width:64ch; margin:0; font-size:16px; line-height:1.55; }
 @media(min-width:1024px) {
  /* Açıklama başlıkla AYNI taban çizgisinde; degrade başlık 0,12em yukarı
     kalktığı için açıklama da aynı pay kadar (`arayuz.md` → "Display
@@ -740,7 +740,7 @@
     transition:background-color 180ms var(--ease-brand);
   }
   .hoursLink > span:first-child { width:84px; }
-  .hoursTitle { justify-content:space-between; color:var(--primary-ink); font-size:15px; font-weight:700; letter-spacing:-.01em; }
+  .hoursTitle { justify-content:space-between; color:var(--primary-ink); font-size:16px; font-weight:700; letter-spacing:-.01em; }
   .hoursHint { display:block; color:var(--text-muted); font-size:13px; font-weight:600; line-height:1.35; }
   .hoursLink:active { transform:scale(.992); }
 }

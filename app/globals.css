@@ -41,7 +41,7 @@
 :root[data-theme="light"] {
   /* Zemin ve panel nötr. Mavi metin bir işlem veya seçim bildirir.
      Uzun başlıklarda lacivertten maviye dar bir ton aralığı yeterli. */
-  --page-bg: #f3f3f4;
+  --page-bg: #eef1f5;
   --surface: rgb(10 10 11 / 0.026);
   --surface-elevated: rgb(10 10 11 / 0.06);
   /* Kart dolgusu gündüzde solid beyaz — saydamlık zeminde kayboluyor. */
@@ -51,13 +51,13 @@
      etiketin içinden okunuyordu; bu token panelin gerçek bileşke rengi,
      yani opak. Emsal: `--bar` da aynı sebeple ayrı tutuluyor. */
   --panel-fixed: #ffffff;
-  --surface-sunken: #f6f6f7;
+  --surface-sunken: #f2f4f8;
 
   --text-strong: #15161a;
   /* Açıklama ile künye aynı tondaydı. Gövde bir basamak koyulaşır,
      başlık ile uzun okuma metni kendi tonlarını korur. İki temanın
      ölçümü ve yön zeminleri tests/theme-contrast.test.ts içinde. */
-  --text-body: #464850;
+  --text-body: #3f424b;
   --text-soft: #595d67;
   /* #75879a idi ve sayfa zemininde 3,50:1, yükseltilmiş yüzeyde 3,06:1
      veriyordu — WCAG AA'nın 4,5 eşiğinin altında. Bu token 10-13px metinlerde
@@ -115,9 +115,11 @@
   --rail-track: rgb(16 32 52 / 0.09);
   --rail-link: rgb(16 32 52 / 0.22);
 
-  --line: rgb(10 10 11 / 0.09);
-  --line-soft: rgb(10 10 11 / 0.055);
-  --line-strong: rgb(10 10 11 / 0.15);
+  /* Zemin nötr griden hafif soğuk tona geçti (29 Aralık 2026): #f3f3f4 ile
+     beyaz panel 1,11 ayrışıyor, iç yüzey (#f6f6f7) beyazda kayboluyordu. */
+  --line: rgb(16 28 52 / 0.12);
+  --line-soft: rgb(16 28 52 / 0.075);
+  --line-strong: rgb(16 28 52 / 0.19);
   --line-focus: #2453c6;
 
   /* GRAFİK çubukları — surface-elevated ile karıştırma. Bu ayrı token bir
@@ -175,7 +177,7 @@
   --impact-low: #aab6c4;
 
   /* Sticky chrome */
-  --chrome: #f3f3f4;
+  --chrome: #eef1f5;
   --chrome-border: rgb(10 10 11 / 0.08);
 
   /* Katman üstü — yalnızca ⌘K paleti ve diyaloglar. Saydam yüzey burada
@@ -281,7 +283,7 @@
      bir kademe açık başlıyor ki seçili sekme hâlâ seçilsin. Işık bandının
      en açık tonu (#2a86d8) 14 piksel yarı kalın metinde 3,9:1 — ve yalnızca
      geçiş anında görünüyor. */
-  --nav-gradient: linear-gradient(100deg, #464850 0%, #464850 38%, #212d45 50%, #464850 62%, #464850 100%);
+  --nav-gradient: linear-gradient(100deg, #3f424b 0%, #3f424b 38%, #212d45 50%, #3f424b 62%, #3f424b 100%);
   --nav-gradient-active: linear-gradient(100deg, #18274a 0%, #244ba5 100%);
 
   /* Marka karosunun oturma gölgesi — rozet hissi buradan geliyor. */
@@ -363,32 +365,41 @@
   /* #08101a zemin üstünde beyaz %8,5. Sabit sütun ile yanındaki
      kartın rengini aynı tut. Önceki #1d232c eski zeminden kalmıştı. */
   --panel-fixed: #22252b;
-  --surface-sunken: #1e2631;
+  /* Üçüncü katman açıldı (29 Aralık 2026; #1e2631 panelden 1,11 ayrışıyordu):
+     koyu temada her katman bir kademe AÇILIR (Carbon ile aynı yön). */
+  --surface-sunken: #212b39;
 
-  --text-strong: #e9edf4;
-  --text-body: #c2cbd7;
-  --text-soft: #adb7c5;
+  --text-strong: #f1f4f9;
+  --text-body: #cbd3de;
+  --text-soft: #b5bfcc;
   /* 11px'de AA — daha soluk yapma. */
-  --text-muted: #a3aebe;
+  --text-muted: #a9b4c3;
   /* Uzun okuma mürekkebi: gövde tonu (#94a7ba) #070d16 zeminde 7,88:1,
      bu ton 11,19:1 — açık temadaki #2a3a4d'nin (10,99:1) karşılığı. */
   --text-prose: #c9d1dd;
 
-  --primary: #b6c4d7;
-  --primary-hover: #c8d2e7;
-  --primary-deep: #c8d2e7;
-  --primary-soft: #aebfdf;
-  --primary-faint: rgb(182 196 215 / 0.18);
-  --primary-wash: rgb(182 196 215 / 0.105);
-  --primary-tint: rgb(182 196 215 / 0.055);
+  /* MAVİ GERİ GELDİ (29 Aralık 2026, sahibinin isteği: "light ve dark mode
+     iyileştirmeleri"). 13 Aralık'ın gümüş mavisi (#b6c4d7) gri okunuyordu:
+     bağlantı, seçili sekme, saniye ve seans şeridi gövde metninden
+     ayrışmıyor, başlık degradesinin mavisiyle (#9fc0ff) tutmuyordu. Yeni ton
+     o degradenin ailesinden; panelde 8,3:1. */
+  --primary: #8fb4ff;
+  --primary-hover: #adc8ff;
+  --primary-deep: #adc8ff;
+  --primary-soft: #7ea6f5;
+  --primary-faint: rgb(143 180 255 / 0.24);
+  --primary-wash: rgb(143 180 255 / 0.13);
+  --primary-tint: rgb(143 180 255 / 0.07);
   /* Koyu temada wash üzerinde kontrast zaten 6,91:1 — ayrı bir ton gerekmiyor. */
   --primary-ink: var(--primary);
   --on-primary: #0a0a0b;
 
-  --up: #60c7a1;
-  --up-wash: rgb(96 199 161 / 0.11);
-  --down: #f28790;
-  --down-wash: rgb(242 135 144 / 0.11);
+  /* Yön tonları bir kademe canlı (29 Aralık 2026): eskileri panelde
+     pastel kalıyor, büyüyen yüzdeler solgun okunuyordu. */
+  --up: #4fd0a0;
+  --up-wash: rgb(79 208 160 / 0.13);
+  --down: #ff7f8a;
+  --down-wash: rgb(255 127 138 / 0.13);
   --flat: var(--text-muted);
 
   /* Kenarlıklar da bir kademe yukarı: yüzeyler açılınca 0,08'lik bir saç
@@ -400,10 +411,10 @@
   --rail-track: rgb(0 0 0 / 0.24);
   --rail-link: rgb(255 255 255 / 0.26);
 
-  --line: rgb(255 255 255 / 0.09);
-  --line-soft: rgb(255 255 255 / 0.055);
+  --line: rgb(255 255 255 / 0.11);
+  --line-soft: rgb(255 255 255 / 0.07);
   --line-strong: rgb(255 255 255 / 0.16);
-  --line-focus: #aebfdf;
+  --line-focus: #adc8ff;
 
   --bar: rgb(255 255 255 / 0.2);
 
@@ -498,8 +509,8 @@
      (#b9c6d4, muted'dan bir kademe parlak), üzerine gelince açık bir ışık
      bandı geçiyor; seçili sekme beyaz, altında mavi işaret. Açık temanın
      lacivert→mavi degradesi (24 Eylül isteği) aynen kalıyor. */
-  --nav-gradient: linear-gradient(100deg, #c2cbd7 0%, #c2cbd7 38%, #d9d9e1 50%, #c2cbd7 62%, #c2cbd7 100%);
-  --nav-gradient-active: linear-gradient(100deg, #e9edf4 0%, #d8dbe4 100%);
+  --nav-gradient: linear-gradient(100deg, #cbd3de 0%, #cbd3de 38%, #d9d9e1 50%, #cbd3de 62%, #cbd3de 100%);
+  --nav-gradient-active: linear-gradient(100deg, #f1f4f9 0%, #d8dbe4 100%);
 
   --mark-shadow: 0 1px 2px rgb(0 0 0 / 0.5), 0 4px 12px rgb(0 0 0 / 0.35);
 
@@ -826,12 +837,19 @@
   --text-xs: 0.8125rem;        /* 13    — Tailwind adı, tabana eşit */
   --text-nano: 0.8125rem;      /* 13    — mikro etiket, rozet */
   --text-tiny: 0.8125rem;      /* 13    — künye satırı, veri damgası */
-  --text-small: 0.8125rem;     /* 13    — ikincil metin, çip */
-  --text-base: 0.875rem;       /* 14    — kontrol ve tablo metni */
-  --text-read: 0.9375rem;      /* 15    — okuma gövdesi, panel başlığı */
-  --text-lead: 1.0625rem;      /* 17    — giriş cümlesi, öne çıkan satır */
-  --text-title: 1.25rem;       /* 20    — kart ve bölüm başlığı */
-  --text-heading: 1.5rem;      /* 24    — panel manşeti */
+  /* BASAMAKLAR AYRIŞTI (29 Aralık 2026; sahibinin sözü: "yüzdesel değişimler
+     ve saatlerin boyutları küçük kalıyor… font boyut iyileştirmeleri de").
+     `xs`, `tiny` ve `small` üçü de 13'tü, gövde 14: beş rolün dördü bir
+     piksel içindeydi ve ekran tek boyda okunuyordu. Künye 13'te kaldı,
+     ondan yukarısı birer piksel çıktı. Gövde 14–16 ve künye 12–13 aralığı
+     Carbon, Atlassian ve Primer'ınkiyle örtüşüyor. Modüllerde px ile
+     yazılmış 14–17 aynı adımla taşındı. */
+  --text-small: 0.875rem;      /* 14    — ikincil metin, çip */
+  --text-base: 0.9375rem;      /* 15    — kontrol ve tablo metni */
+  --text-read: 1rem;           /* 16    — okuma gövdesi, panel başlığı */
+  --text-lead: 1.125rem;       /* 18    — giriş cümlesi, öne çıkan satır */
+  --text-title: 1.3125rem;     /* 21    — kart ve bölüm başlığı */
+  --text-heading: 1.5625rem;   /* 25    — panel manşeti */
   --text-subdisplay: 1.75rem;  /* 28    — ikinci düzey sayfa başlığı */
   --text-display: 2rem;        /* 32    — sayfa başlığı */
   --text-hero: 2.75rem;        /* 44    — giriş ekranı manşeti */
@@ -1714,7 +1732,7 @@ html.theme-switching::view-transition-new(root) {
 }
 
 /* Kartın başındaki marka adı — başlıktaki logonun yazısıyla aynı dil. */
-.route-loader-brand { font-size: 17px; line-height: 1; margin-bottom: -4px; }
+.route-loader-brand { font-size: 18px; line-height: 1; margin-bottom: -4px; }
 
 /* Gezinme kartındaki kısa film — sahne kutusunun oranı (240 × 150).
    İki perde aynı sahnede üst üste (InkLoader): birinci perde söner, ikinci
@@ -1972,7 +1990,7 @@ html.theme-switching::view-transition-new(root) {
   input,
   select,
   textarea {
-    font-size: 16px;
+    font-size: 17px;
   }
 }
 
@@ -2578,7 +2596,7 @@ html[data-privacy][lang="en"] [data-money]::after { content:"\2022\2022\2022\202
    blok değil leke olarak okuyordu. −0,035 `--text-hero`nun aralığı: büyük
    puntoda sıkı, ama harfler ayrık. */
 .page-heading h1 { font-size:var(--heading-page); line-height:1.12; font-weight:600; letter-spacing:-.035em; }
-.page-heading > div > p:last-child { max-width:64ch; font-size:15px; line-height:1.7; }
+.page-heading > div > p:last-child { max-width:64ch; font-size:16px; line-height:1.7; }
 @media(max-width:767px) { :root { --heading-page:34px; } }
 
 /* Route-level empty states use the same composed recovery surface. Inline
@@ -2587,7 +2605,7 @@ html[data-privacy][lang="en"] [data-money]::after { content:"\2022\2022\2022\202
    `--premium-shadow` notu. Kurtarma yüzeyi düz panel tonunda. */
 .empty-page { max-width:620px; margin:32px auto; padding:34px 24px; border:1px solid var(--primary-faint); border-radius:var(--radius-feature); background:var(--premium-surface); gap:14px; }
 .empty-page > h1 { font-size:28px; font-weight:600; line-height:1.15; }
-.empty-page > p { font-size:15px; line-height:1.8; }
+.empty-page > p { font-size:16px; line-height:1.8; }
 .empty-page a { display:inline-flex; min-height:44px; align-items:center; gap:8px; }
 @media(max-width:767px) { .empty-page { margin-block:12px; padding:28px 20px; } }
 
@@ -2689,11 +2707,11 @@ header.page-masthead[data-has-aside="true"] > [data-masthead-aside] { grid-area:
 
    Tek kalan üst satır panel editörünün DÖNÜŞ BAĞLANTISI (`.page-backlink`,
    admin/editor-parts.tsx): künye değil, gezinme. */
-.page-heading-copy.page-heading-copy > .page-backlink { display:flex; align-items:center; gap:8px; margin:0 0 8px; min-height:20px; font-size:15px; line-height:20px; font-weight:600; letter-spacing:0; color:var(--primary-ink); }
+.page-heading-copy.page-heading-copy > .page-backlink { display:flex; align-items:center; gap:8px; margin:0 0 8px; min-height:20px; font-size:16px; line-height:20px; font-weight:600; letter-spacing:0; color:var(--primary-ink); }
 .page-heading-copy > p:not(.page-backlink) { text-wrap:pretty; overflow-wrap:anywhere; }
 .page-heading-copy.page-heading-copy h1 { text-wrap:balance; overflow-wrap:anywhere; margin:0; font-size:var(--heading-page); line-height:1.12; letter-spacing:-.035em; font-weight:600; max-width:none; }
 .page-heading-copy.page-heading-copy > p:not(.page-backlink),
-.page-masthead.page-masthead > p { margin:10px 0 0; max-width:64ch; font-size:15px; line-height:1.65; color:var(--text-body); }
+.page-masthead.page-masthead > p { margin:10px 0 0; max-width:64ch; font-size:16px; line-height:1.65; color:var(--text-body); }
 .page-masthead.page-masthead > p { margin-top:0; }
 @media(max-width:767px) {
  :root { --page-section-gap:18px; }
@@ -2797,7 +2815,7 @@ header.page-masthead[data-has-aside="true"] > [data-masthead-aside] { grid-area:
 .premium-masthead .masthead-search:active,.premium-masthead .masthead-account:active { scale:.96; }
 @media(prefers-reduced-motion:reduce) { .premium-masthead .masthead-search:active,.premium-masthead .masthead-account:active { scale:none; } }
 .premium-masthead .masthead-search-icon { display:inline-grid; place-items:center; flex:none; color:var(--primary-ink); }
-.premium-masthead .masthead-kbd { align-items:center; height:22px; padding:0 7px; border:1px solid var(--line-soft); border-radius:999px; background:var(--surface-sunken); font-size:.75rem; font-weight:600; letter-spacing:0; color:var(--text-muted); }
+.premium-masthead .masthead-kbd { flex:none; align-items:center; white-space:nowrap; height:22px; padding:0 7px; border:1px solid var(--line-soft); border-radius:999px; background:var(--surface-sunken); font-size:.75rem; font-weight:600; letter-spacing:0; color:var(--text-muted); }
 .premium-masthead .masthead-account[data-signed-in] { border-color:transparent; background:var(--primary); color:var(--on-primary); box-shadow:0 0 0 2px var(--premium-surface),0 0 0 3px var(--primary-faint); }
 .premium-masthead .masthead-account:not([data-signed-in]) > svg { color:var(--primary-ink); }
 .premium-masthead .masthead-search:focus-visible,.premium-masthead .masthead-account:focus-visible { outline:2px solid var(--line-focus); outline-offset:3px; }
@@ -3103,7 +3121,7 @@ html[data-scroll-behavior="smooth"] { scroll-behavior: smooth; }
 .palette-go { color:var(--primary-ink); opacity:0; transform:translate(-4px, 4px); transition:opacity .15s var(--ease-brand), transform .2s var(--ease-brand); }
 .palette-option.is-active .palette-go { opacity:1; transform:none; }
 .palette-mark { background:var(--primary-wash); color:var(--primary-ink); border-radius:3px; padding:0 1px; }
-.palette-chip { display:inline-flex; align-items:center; gap:7px; min-height:36px; padding:4px 12px 4px 5px; border:1px solid var(--line); border-radius:999px; background:var(--premium-surface); font-size:14px; transition:border-color .2s var(--ease-brand), background-color .2s var(--ease-brand), translate .2s var(--ease-brand); }
+.palette-chip { display:inline-flex; align-items:center; gap:7px; min-height:36px; padding:4px 12px 4px 5px; border:1px solid var(--line); border-radius:999px; background:var(--premium-surface); font-size:15px; transition:border-color .2s var(--ease-brand), background-color .2s var(--ease-brand), translate .2s var(--ease-brand); }
 .palette-popular { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:8px; }
 .palette-tile { display:flex; align-items:center; gap:10px; min-width:0; padding:9px 10px; border:1px solid var(--line); border-radius:14px; background:var(--premium-surface); transition:border-color .2s var(--ease-brand), background-color .2s var(--ease-brand), translate .2s var(--ease-brand); }
 @media(hover:hover) and (pointer:fine) {

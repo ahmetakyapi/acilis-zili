@@ -40,7 +40,7 @@
    blok dağılmıyor. */
 .proseStack { display:flex; flex-direction:column; gap:12px; }
 
-.prose { color:var(--text-body); font-size:15px; line-height:1.75; text-wrap:pretty; }
+.prose { color:var(--text-body); font-size:16px; line-height:1.75; text-wrap:pretty; }
 
 .proseLede { color:var(--text-strong); font-size:16.5px; line-height:1.65; font-weight:400; letter-spacing:-.005em; text-wrap:pretty; }
 
@@ -68,8 +68,8 @@
      gösterge açıklamaları 12,5, künyeler 12 punto ve hepsi birbirine
      yaklaşınca sayfa tek tonda griye dönüyordu. Ana metin 15'te kalıyor,
      giriş paragrafı 16 — hiyerarşi telefonda da duruyor. */
-  .prose { font-size:15px; line-height:1.7; }
-  .proseLede { font-size:16px; line-height:1.6; }
+  .prose { font-size:16px; line-height:1.7; }
+  .proseLede { font-size:17px; line-height:1.6; }
 }
 
 /* DETAY SAYFASINDA DA DERİNLİK TONLA (23 Eylül). Liste kartındaki mavi
@@ -99,9 +99,9 @@
 
 .volumeContext { display:flex; flex-direction:column; gap:8px; margin-top:2px; padding:14px 0 0; border-top:1px solid var(--line-soft); }
 
-.volumeContext h3 { display:flex; align-items:center; gap:8px; color:var(--primary-ink); font-size:14px; font-weight:600; }
+.volumeContext h3 { display:flex; align-items:center; gap:8px; color:var(--primary-ink); font-size:15px; font-weight:600; }
 
-.volumeContext .prose { font-size:15px; line-height:1.65; }
+.volumeContext .prose { font-size:16px; line-height:1.65; }
 
 /* Fiyatın adı ve gecikme rozeti. Rozet bir UYARI değil bir künye: kutu
    yok, ton var — ince kenarlı, soluk bir kapsül. Haritadaki güncel fiyat

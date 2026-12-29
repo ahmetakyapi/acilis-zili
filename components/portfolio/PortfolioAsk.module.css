@@ -19,7 +19,7 @@
   flex: 1; min-width: 0; min-height: 64px; resize: vertical; max-height: 180px;
   padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--page-bg);
   box-shadow: var(--shadow-well);
-  font: inherit; font-size: 16px; line-height: 1.45; color: var(--text-strong); /* 16: iOS odakta yakınlaştırmasın (19 Aralık 2026) */
+  font: inherit; font-size: 17px; line-height: 1.45; color: var(--text-strong); /* 16: iOS odakta yakınlaştırmasın (19 Aralık 2026) */
   transition: border-color .18s var(--ease-brand), box-shadow .18s var(--ease-brand);
 }
 .input::placeholder { color: var(--text-muted); }

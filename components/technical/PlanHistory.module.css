@@ -9,7 +9,7 @@
 /* ---- Liste ve tablo ---- */
 .tableWrap { overflow-x:auto; overflow-y:hidden; overscroll-behavior-x:none; }
 
-.table { width:100%; border-collapse:collapse; font-size:14px; }
+.table { width:100%; border-collapse:collapse; font-size:15px; }
 
 .table th { padding:8px 12px; border-bottom:1px solid var(--line); font-size:13px; font-weight:500; letter-spacing:.03em; text-align:left; color:var(--text-muted); white-space:nowrap; }
 

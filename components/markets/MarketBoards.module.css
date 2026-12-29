@@ -434,7 +434,7 @@
 /* Emtia yüzdesi çubuksuz: sayı satırın tek okuması, fiyatla aynı punto
    (15/600; fiyat da aynı sınıfla), sağa yaslı. Sütun tabanı yok; değerler sütunun sağ kenarında
    alt alta aynı hatta biter. */
-.returnValue { display:block; font-size:15px; font-weight:600; line-height:20px; letter-spacing:-.01em; }
+.returnValue { display:block; font-size:16px; font-weight:600; line-height:20px; letter-spacing:-.01em; }
 @media(min-width:640px) { .tableCompact .valueCell { min-width:0; } }
 
 /* Yan yana iki pano (1200+): "Nasıl Okunur" kalkınca dibe itilecek öğe
@@ -451,7 +451,7 @@
   .wideOnly { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   .phoneOnly { display:inline; }
   .tableCompact th, .tableCompact td { padding-inline:6px; }
-  .tableCompact .returnValue { font-size:14px; line-height:19px; }
+  .tableCompact .returnValue { font-size:15px; line-height:19px; }
   .tableCompact thead th { white-space:nowrap; }
 }
 

@@ -69,7 +69,7 @@
    şirketin dizindeki sırası, en büyük şirkete oranını gösteren ince çubuk
    ve en büyük şirketin adı — değeri ölçeğe oturtan bilgi. İki sütun aynı
    tabandan başlıyor, arada kıl çizgi. Gerekçe ProfileCard'da. */
-.about { padding-bottom:18px; border-bottom:1px solid var(--line-soft); color:var(--text-body); font-size:14px; line-height:1.8; }
+.about { padding-bottom:18px; border-bottom:1px solid var(--line-soft); color:var(--text-body); font-size:15px; line-height:1.8; }
 /* (28 Eylül) Satır listesinin kuralları kalktı: liste künye ızgarasına döndü (`.facts`, dosyanın sonu). */
 /* Yıkama degradesi kalktı; kartı bölümün geri kalanından ayıran şey soldaki
    3 piksellik kural ve kenarlığın tonu.
@@ -131,7 +131,7 @@
 .newsLink:hover { background:var(--primary-tint); }
 .newsInner { display:flex; align-items:flex-start; gap:18px; }
 .newsInner > span:first-child { display:flex; flex-direction:column; justify-content:space-between; min-height:64px; }
-.newsInner > span:first-child > span:first-child { font-size:15px; line-height:1.45; letter-spacing:-.025em; font-weight:600; -webkit-line-clamp:3; }
+.newsInner > span:first-child > span:first-child { font-size:16px; line-height:1.45; letter-spacing:-.025em; font-weight:600; -webkit-line-clamp:3; }
 .newsImage { height:64px; width:64px; flex-shrink:0; border-radius:12px; }
 /* GÖRSELSİZ SATIR (10 Kasım 2026, gerekçe CompanyNews.tsx): 64 piksellik alt
    sınır görselin boyu içindi; görsel yokken başlık ile künye arasında boş
@@ -184,7 +184,7 @@
   .metricsList dd { font-size:25px; }
   .peersPanel { --fold-inset:16px; }
   .newsInner { gap:14px; }
-  .newsInner > span:first-child > span:first-child { font-size:15px; }
+  .newsInner > span:first-child > span:first-child { font-size:16px; }
   .newsLink { padding:12px 16px; }
   .newsImage { height:56px; width:56px; }
   .earningsPanel tbody td { padding-top:16px; padding-bottom:16px; }
@@ -256,7 +256,7 @@
    Telefonda ray tam genişlikte kalır: dört sekme 390'da yatay kayıyor ve
    kenar solması genişliğe bağlı. Dokunma yüksekliği 42 (değişmedi). */
 .chapterNav { padding:4px; border-color:var(--line-soft); border-radius:14px; background:var(--surface-sunken); box-shadow:var(--shadow-well); }
-.chapterNav a { color:var(--text-muted); font-size:14px; font-weight:600; letter-spacing:-.005em; }
+.chapterNav a { color:var(--text-muted); font-size:15px; font-weight:600; letter-spacing:-.005em; }
 .chapterNav a[aria-current="location"] { color:var(--text-strong); }
 .chapterNav a > span[aria-hidden="true"] { border-color:var(--line); background:var(--premium-surface,var(--surface-solid)); box-shadow:var(--shadow-raised); }
 /* TELEFONDA DÖRT SEKME SIĞAR (28 Kasım 2026, Görsel Tur 5). 390'da şerit
@@ -434,7 +434,7 @@
 .analystExplanation summary { display:flex; justify-content:space-between; align-items:center; gap:10px; min-height:32px; list-style:none; cursor:pointer; font-size:13px; color:var(--text-muted); }
 .analystExplanation summary::-webkit-details-marker { display:none; }
 .analystExplanation summary > .analystSummaryLabel { margin-right:auto; }
-.analystExplanation summary > .analystToggle { color:var(--primary); font-size:17px; transition:transform .18s var(--ease-brand); }
+.analystExplanation summary > .analystToggle { color:var(--primary); font-size:18px; transition:transform .18s var(--ease-brand); }
 .analystExplanation[open] summary > .analystToggle { transform:rotate(45deg); }
 .fundamentalsGrid .analystPanel .cardNote { margin:0 0 12px; padding:0; border:0; }
 /* Künye açıklama satırının içinde, "+"nın solunda: ayrı bir dip satırı ve
@@ -582,7 +582,7 @@
 .navLead { display:inline-flex; min-width:0; height:24px; align-items:center; gap:8px; white-space:nowrap; }
 .navLeadLogo { display:block; width:22px; height:22px; flex-shrink:0; overflow:hidden; border-radius:6px; background:var(--on-primary); }
 .navLeadLogo img { width:100%; height:100%; object-fit:contain; }
-.navLeadSymbol { color:var(--text-strong); font-size:14px; font-weight:700; }
+.navLeadSymbol { color:var(--text-strong); font-size:15px; font-weight:700; }
 @media(max-width:639px) {
  .navLeadSymbol, .navLeadPill { display:none; }
 }
@@ -658,7 +658,7 @@
    kaydı olarak yerinde, bu blok onları eziyor. */
 /* (28 Eylül) Satır listesinin kuralları kalktı: liste künye ızgarasına döndü (`.facts`, dosyanın sonu). */
 .profileBandLabel { font-size:13px; font-weight:600; color:var(--text-body); }
-.companyOverview .about { font-size:14px; line-height:1.75; }
+.companyOverview .about { font-size:15px; line-height:1.75; }
 /* LOGO BİR KADEME BÜYÜK (26 Eylül): 48 → 56, telefonda 44 → 50. Kimlik
    satırı logoyla açılıyor; 48'de adın iki satırlık yüksekliğinin
    altında kalıyordu. */
@@ -715,7 +715,7 @@
     gap:7px;
     padding:0 14px 0 11px;
     border-radius:999px;
-    font-size:14px;
+    font-size:15px;
     font-weight:600;
     white-space:nowrap;
   }
@@ -843,8 +843,8 @@
 .companyOverview .livePrice { font-size:clamp(44px,4.5vw,64px); letter-spacing:-.06em; font-weight:700; }
 .companyOverview .priceLine { align-items:flex-end; gap:10px 18px; }
 .companyOverview .priceChange { flex-direction:column; align-items:flex-start; gap:2px; padding-bottom:.1em; font-size:clamp(44px,4.5vw,64px); }
-.companyOverview .priceChange > * { font-size:14px; line-height:1.2; }
-.companyOverview .priceChange > span:first-child { padding:5px 11px; font-size:15px; font-weight:600; }
+.companyOverview .priceChange > * { font-size:15px; line-height:1.2; }
+.companyOverview .priceChange > span:first-child { padding:5px 11px; font-size:16px; font-weight:600; }
 .companyOverview .priceBlock { padding-top:20px; }
 
 /* PROFİL — ÖLÇÜ BANDI. Piyasa değeri kartın tek büyük sayısı, 32'den 40'a;
@@ -887,7 +887,7 @@
 @media(max-width:639px) {
   .companyOverview .livePrice { font-size:44px; }
   .companyOverview .priceChange { font-size:44px; }
-  .companyOverview .priceChange > span:first-child { font-size:15px; padding:4px 10px; }
+  .companyOverview .priceChange > span:first-child { font-size:16px; padding:4px 10px; }
 }
 @media(max-width:479px) {
   .companyOverview .companyLogo { width:56px; height:56px; border-radius:15px; }
@@ -1207,7 +1207,7 @@
    kalıyor, aralığı 20 → 12. */
 .companyOverview .priceBlock { padding-top:12px; }
 .companyOverview .livePrice, .companyOverview .priceChange { font-size:clamp(36px,3.2vw,46px); }
-.companyOverview .priceChange > span:first-child { padding:4px 10px; font-size:15px; }
+.companyOverview .priceChange > span:first-child { padding:4px 10px; font-size:16px; }
 @media(min-width:1100px) {
   .companyOverview .priceBlockWithBand { grid-template-columns:minmax(0,1fr) minmax(240px,320px); }
   .companyOverview .headerBand { padding:8px 12px; border-radius:14px; }
@@ -1301,9 +1301,10 @@
    ========================================================================== */
 .companyOverview .priceLine { align-items:flex-end; gap:6px 16px; }
 .priceAside { display:flex; min-width:0; flex-direction:column; align-items:flex-start; gap:4px; padding-bottom:2px; }
-.companyOverview .priceChange { flex-direction:row; align-items:center; gap:8px; padding:0; font-size:15px; }
-.companyOverview .priceChange > * { font-size:15px; line-height:1.2; }
-.companyOverview .priceChange > span:first-child { padding:3px 9px; font-size:15px; font-weight:600; }
+.companyOverview .priceChange { flex-direction:row; align-items:center; gap:8px; padding:0; font-size:16px; }
+.companyOverview .priceChange > * { font-size:16px; line-height:1.2; }
+/* Yüzde fiyattan sonraki ilk okuma: 16 → 20, telefonda 18 (29 Aralık 2026). */
+.companyOverview .priceChange > span:first-child { padding:4px 11px; font-size:20px; font-weight:600; }
 .companyOverview .priceChange > span:last-child { font-weight:600; }
 .sessionLine { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; min-height:22px; margin:0; color:var(--text-muted); font-size:13px; line-height:1.3; }
 .prevClose { white-space:nowrap; }
@@ -1328,7 +1329,7 @@
 @media(max-width:767px), (min-width:1100px) and (max-width:1399px) {
   .priceAside { display:contents; }
   .companyOverview .priceChange { padding-bottom:5px; }
-  .companyOverview .priceChange > span:first-child { padding:3px 9px; font-size:15px; }
+  .companyOverview .priceChange > span:first-child { padding:4px 10px; font-size:18px; }
   .sessionLine { flex-basis:100%; }
   .sessionSkeleton { display:block; flex-basis:100%; height:22px; }
 }
