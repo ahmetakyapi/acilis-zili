@@ -536,7 +536,9 @@ export function formatPercent(
 /** Düzey yüzdesi (marj): artıya işaret yok, EKSİ yazılır. `formatPercentPlain`
  * mutlak değer alır; karşılaştırmada zarardaki şirketin marjı artı duruyordu. */
 export function formatLevelPercent(value: number, locale: string, digits = 1): string {
-  return `${value < 0 ? "−" : ""}${formatPercentPlain(value, locale, digits)}`;
+  /* Sıfıra yuvarlanan eksi işaretsiz ("−%0,0" yazılmaz; `formatPercent` kuralı). */
+  const plain = formatPercentPlain(value, locale, digits);
+  return `${value < 0 && /[1-9]/.test(plain) ? "−" : ""}${plain}`;
 }
 
 /**
