@@ -180,7 +180,7 @@
   /* Puan 28 → 24, 700 → 600 (19 Aralık 2026, mobil tur 2): on altı satırda
      art arda 28 piksellik kalın puan sağ kolonu bir sütun bloğu gibi
      okutuyordu; sıra büyüklüğü çubukta ve sırada zaten var. */
-  .quickScore { font-size: 24px; }
+  .quickScore { justify-self: end; font-size: 24px; } /* puan sağ kenarda: rozetle aynı hatta (29 Aralık 2026) */
 }
 @media (prefers-reduced-motion: reduce) { .quickCard, .quickSymbol { transition: none; } .quickCard:active { scale: none; } }
 

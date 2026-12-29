@@ -73,18 +73,18 @@
   --tone-wash: transparent;
   --tone-ink: var(--text-body);
   display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-  min-width: 84px; height: 30px; padding-inline: 10px;
+  min-width: 96px; height: 34px; padding-inline: 10px; /* değer satırın cevabı: 15 → 18 punto, hap 84×30 → 96×34 (29 Aralık 2026) */
   border-radius: 999px;
   background:
     linear-gradient(color-mix(in srgb, var(--tone-wash) calc(var(--heat, 0) * 100%), transparent) 0 0),
     var(--surface-sunken);
   color: var(--tone-ink);
-  font-size: var(--text-base); font-weight: 600; letter-spacing: -0.01em; line-height: 1; white-space: nowrap;
+  font-size: var(--text-lead); font-weight: 600; letter-spacing: -0.02em; line-height: 1; white-space: nowrap;
 }
 .pill[data-tone="up"] { --tone-wash: var(--up-wash); --tone-ink: var(--up); }
 .pill[data-tone="down"] { --tone-wash: var(--down-wash); --tone-ink: var(--down); }
 .pill[data-state="lastClose"], .pill[data-state="missing"] { color: var(--text-muted); }
-.pill[data-state="missing"] { font-weight: 500; }
+.pill[data-state="missing"] { font-size: var(--text-small); font-weight: 500; }
 .tri { font-size: max(0.72em, 13px); line-height: 1; }
 
 /* Geri bildirim tonla (hareket.md: hover'da kaldırma yok). */

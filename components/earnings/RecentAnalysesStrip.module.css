@@ -52,7 +52,8 @@
 .meta { grid-area: meta; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 8px; min-width: 0; font-size: var(--text-tiny); color: var(--text-muted); }
 .period { white-space: nowrap; }
 .reaction { white-space: nowrap; }
-.reaction b { font-weight: 600; }
+/* İlk seans tepkisi karonun cevabı: künye 13, sayı 18 (29 Aralık 2026). */
+.reaction b { margin-left: 4px; font-size: var(--text-lead); font-weight: 600; letter-spacing: -.02em; }
 
 @media (min-width: 640px) {
   .list { display: grid; grid-template-columns: repeat(var(--n, 1), minmax(0, 1fr)); overflow: visible; }

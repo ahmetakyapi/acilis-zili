@@ -322,11 +322,17 @@ function HeroReading({ entry, rail, locale, t, loading }: { entry: CoverIndex; r
           <p className="text-xs text-muted">{NO_VALUE}</p>
         ) : (
           <>
-            <p className={cn("numeral", c.price)} data-quiet={!sparkOk || undefined}>{formatPrice(quote.price, locale)}</p>
-            {sparkOk && <p className={cn("numeral", c.change, toneText)}>
-              <ChangePill changePct={quote.changePct} locale={locale} size="lg" className={c.pill} />
-              {quote.change !== null && <span>{formatChange(quote.change, locale)}</span>}
-            </p>}
+            {/* YÜZDE FİYATIN YANINDA (29 Aralık 2026, sahibinin sözü:
+                "yüzdesel değişim falan alt satıra kayıyor mesela yer varsa
+                başlığın yanında yazabilir"). Fiyat ile değişim tek satır;
+                yalnız sığmayınca alta iner (`.quoteLine` → `flex-wrap`). */}
+            <div className={c.quoteLine}>
+              <p className={cn("numeral", c.price)} data-quiet={!sparkOk || undefined}>{formatPrice(quote.price, locale)}</p>
+              {sparkOk && <p className={cn("numeral", c.change, toneText)}>
+                <ChangePill changePct={quote.changePct} locale={locale} size="lg" className={c.pill} />
+                {quote.change !== null && <span>{formatChange(quote.change, locale)}</span>}
+              </p>}
+            </div>
             {entry.priceNote && <span className="text-tiny font-semibold text-muted">{entry.priceNote}</span>}
           </>
         )}

@@ -83,6 +83,12 @@ a.step:focus-visible, .home:focus-visible { outline: 2px solid var(--line-focus)
 .dayLogos { display: flex; align-items: center; justify-content: center; height: 22px; }
 .dayLogo { box-shadow: 0 0 0 2px var(--surface-solid); border-radius: 7px; }
 .dayLogo + .dayLogo { margin-left: -9px; }
+/* Logosuz günde harf karoları üst üste BİNMEZ (29 Aralık 2026): bindirme
+   ikinci harfi örtüyor, "SJ YM DV" "SJYMDV" okunuyordu. İki karo yan yana,
+   üçüncüsü düşer; günün toplamı üstte zaten yazıyor. */
+.dayLogos:has(> :global(.logo-letters)) { gap: 3px; }
+.dayLogos:has(> :global(.logo-letters)) > .dayLogo + .dayLogo { margin-left: 0; }
+.dayLogos:has(> :global(.logo-letters)) > .dayLogo:nth-child(n + 3) { display: none; }
 .daySplit { display: grid; gap: 2px; justify-items: start; min-height: 16px; }
 .splitPart { display: inline-flex; align-items: center; gap: 3px; font-size: var(--text-small); line-height: 16px; font-weight: 500; color: var(--text-body); }
 .splitPart svg { width: 13px; height: 13px; flex: none; color: var(--text-soft); }
@@ -252,3 +258,12 @@ a.step:focus-visible, .home:focus-visible { outline: 2px solid var(--line-focus)
 .nextDayWhat { min-width: 0; overflow: hidden; font-weight: 400; color: var(--text-body); text-overflow: ellipsis; white-space: nowrap; }
 /* Son gün: buton yok, panelin alt payı. */
 .dayPanel > .day:last-child { padding-bottom: calc(var(--panel-inset) - 1px); }
+
+/* OKLAR BAŞLIĞIN YANINDA (29 Aralık 2026). Ay ya da yıl değişen haftada
+   ("28 Aralık 2026 – 1 Ocak 2027") aralık satırı doldurup iki oku tek başına
+   alt satıra indiriyordu. Başlık kalan yere sarar, oklar sağında kalır. */
+.panel > div:has(> h2) { flex-wrap: nowrap; }
+.panel > div:has(> h2) > h2 { flex: 1 1 0; line-height: 1.25; }
+.panel > div:has(> h2) > div { flex: none; }
+/* Etiket tek satır: "Sonraki / Gün" ikiye kırılıyordu; daralırsa gün kırpılır. */
+.nextDay > :not(svg, .nextDayWhat) { flex: none; white-space: nowrap; }

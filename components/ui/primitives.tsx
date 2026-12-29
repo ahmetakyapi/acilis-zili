@@ -589,7 +589,7 @@ export function LogoTile({
       data-morph={morph}
       data-cc={cardAttr}
       className={cn(
-        "numeral flex shrink-0 items-center justify-center bg-primary-wash font-bold tracking-[-0.02em] text-primary-ink",
+        "logo-letters numeral flex shrink-0 items-center justify-center font-bold tracking-[-0.02em] text-primary-ink",
         step.box,
         /* HARF 12 PİKSEL (10 Kasım, telefon turu). Küçük karolarda
            `text-micro` (8) idi: globals.css bunu "metin olmayan işaret"

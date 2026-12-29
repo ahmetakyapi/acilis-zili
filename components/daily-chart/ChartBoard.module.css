@@ -414,3 +414,12 @@ a.key:hover .keyGo { color: var(--primary); translate: 3px 0; }
   .lane > .bar { animation: none; }
   .tile, .keyGo { transition: none; }
 }
+
+/* DEĞER ADIN YANINDA (29 Aralık 2026, sahibinin sözü: "yer varsa başlığın
+   yanında yazabilir"). Sembolsüz karoda ad ile değer aynı satırda; sığmazsa
+   değer kendiliğinden alta iner. Rol etiketi ("En Çok Düşen") altlarında. */
+.tile:not([data-link]) { flex-flow: row wrap; align-content: space-between; align-items: center; gap: 6px 10px; }
+.tile:not([data-link]) > .tileHead { flex: 1 1 auto; }
+.tile:not([data-link]) > .tileFoot { flex: none; margin-top: 0; }
+.tile:not([data-link]) > .tileRole { order: 1; flex-basis: 100%; margin-bottom: 0; }
+.tile:not([data-link]) > .lane { order: 2; flex: 0 0 100%; }

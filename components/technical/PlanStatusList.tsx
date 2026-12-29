@@ -143,7 +143,7 @@ export function PlanStatusList({ items, aside, notice, locale, t }: {
                   </h3>
                   <p className={styles.groupHint}>{t.planStatus.groupHint[group.key]}</p>
                 </header>
-                <ul className={styles.list}>
+                <ul className={styles.list} data-n={group.items.length <= 4 ? group.items.length : undefined}>
                   {group.items.map((item, index) => (
                     <PlanRow key={item.symbol} item={item} folded={first + index >= PHONE_ROWS} locale={locale} t={t} />
                   ))}

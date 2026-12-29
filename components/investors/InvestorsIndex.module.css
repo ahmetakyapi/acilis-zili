@@ -348,3 +348,17 @@ a.stockCard:focus-visible { outline:2px solid var(--line-focus); outline-offset:
 
 .note { padding:12px 20px; border-top:1px solid var(--line); font-size:15px; line-height:1.6; color:var(--text-muted); text-wrap:pretty; }
 @media(max-width:639px) { .note { padding:12px 16px; } }
+
+/* DAR KART (telefonda iki sütun, iç en 142; 29 Aralık 2026). Portre adın
+   yanındayken ada 92 piksel kalıyordu: "Druckenmiller" ve "Aschenbrenner"
+   kartın kenarından taşıyor, fon adları üç satıra kırılıyordu. Portre üste,
+   ad altına: ad 142 pikselin tamamını kullanır. Pozisyon sembolü 15 → 14 ve
+   aralık 4: "AMZN" "AM…" diye kesilmiyor. */
+@container (max-width:200px) {
+  .tileId { grid-column:1 / -1; }
+  .holdingList { gap:4px; }
+  .holdingText > b { font-size:14px; letter-spacing:-.02em; }
+}
+/* `.tileHead` kabın kendisi: kap sorgusu ona işlemez, hiza ekran sorgusunda.
+   Komşu kartın künyesi uzun olunca portre ve ad satırı esneyip ortalanıyordu. */
+@media (max-width:719px) { .tileHead { align-content:start; align-items:start; } }

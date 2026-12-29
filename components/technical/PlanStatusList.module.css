@@ -106,3 +106,12 @@
   .row:hover { border-color:var(--primary-faint); }
   .row:hover .id b { color:var(--primary-ink); }
 }
+
+/* AZ SATIRLI GRUP ALANI DOLDURUR (29 Aralık 2026): 1440'ta üç sütunluk
+   ızgarada tek hisselik "Stop Uyarısı" kutusunun üçte ikisi boştu, dört
+   hisselik grup 3 + 1 diziliyordu. Tek satır tam en (şerit uzar, konum daha
+   iyi okunur), iki ve dört satır iki sütun. */
+@media (min-width:900px) {
+  .list[data-n="1"] { grid-template-columns:minmax(0,1fr); }
+  .list:is([data-n="2"], [data-n="4"]) { grid-template-columns:repeat(2, minmax(0,1fr)); }
+}
