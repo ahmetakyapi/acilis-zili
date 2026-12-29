@@ -104,6 +104,17 @@ altında ~150 piksel boşluk"), sıfat değil:
 Bulgu, sahibinin yerleşik bir kararıyla çelişiyorsa (kod içi karar yorumu,
 kural dosyası) listeye "karar: dokunma" diye yaz; tur kararı geri almaz.
 
+**Bir bakış sınavı** (sahibinin isteği, 29 Aralık 2026: "her satır her detay
+her kart section çok görsel olmalı"). Her kart ve satır için beş soru; biri
+"hayır"sa bulgudur (ölçüler `.claude/rules/arayuz.md` → Öne Çıkan Sayı ve Ölçek):
+
+1. Kartın cevabı hangi sayı, ve kartın en büyük puntosu o mu?
+2. Kartta ya da satırda boş kalan bölge var mı (boş hücre, ortası boş satır,
+   uzayan kartta uzamayan çizim)?
+3. Sayının yanında onu anlatan çizim var mı, veri varsa neden yok?
+4. Renk, işaret ve çizgi aynı yönü mü söylüyor?
+5. İki temada iç yüzey panelden, mavi gövde metninden ayrışıyor mu?
+
 ## 3. Dağıt
 
 `ajan-dagitimi` skill'i; ekran başına bir `ekran-tasarimcisi` ajanı
