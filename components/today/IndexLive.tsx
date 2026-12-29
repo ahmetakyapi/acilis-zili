@@ -11,7 +11,8 @@ import type { Locale } from "@/lib/i18n/config";
 import type { MarketSession } from "@/lib/market-hours";
 import { SELECTION_TRANSITION } from "@/lib/motion";
 import { WORLD_LANE_FLOOR } from "@/lib/home-figures";
-import { cn, directionOf, directionText, formatPercent, formatPrice } from "@/lib/utils";
+import { formatInZone, displayZone } from "@/lib/session-clock";
+import { cn, shownDirection, directionText, formatPercent, formatPrice } from "@/lib/utils";
 import { TickingFigure } from "@/components/ui/TickingFigure";
 import { RollingFigure } from "@/components/ui/RollingFigure";
 import type { WeekLine } from "@/lib/index-week";
@@ -257,7 +258,7 @@ export function IndexLive({
                 dibindeki tek notta. Kalan söz yüzdenin hangi seansı
                 anlattığı ("Seans Kapanışı"); o düşmez. */}
             <span>
-              {headingNote && <span className="max-sm:hidden">{headingNote}{shared && " \u00b7\u00a0"}</span>}
+              {headingNote && <span className="max-lg:hidden">{headingNote}{shared && " \u00b7\u00a0"}</span>}
               {shared}
             </span>
           </div>
@@ -290,7 +291,7 @@ export function IndexLive({
               </span>
               <HomeLane change={change} scale={scale} index={index} />
               <span className="numeral text-right">
-                <b className={directionText(directionOf(change))}>{formatPercent(change, locale)}</b>
+                <b className={directionText(shownDirection(change))}>{formatPercent(change, locale)}</b>
                 <span className="text-tiny text-body">{formatPrice(price, locale)}</span>
               </span>
             </Link>
@@ -376,7 +377,7 @@ function IndexCard({
      aynısı. Bu seansa ait işlem YOKSA yüzde bir önceki seansı anlatıyor:
      yön rengi düşüyor, künye "Son Kapanış" diyor. */
   const lastClose = quote.basis === "lastClose";
-  const tone = directionOf(quote.changePct);
+  const tone = shownDirection(quote.changePct);
   const note = hideNote ? null : basisNote(quote, stale, labels);
   /* KIVILCIM ÇİZGİSİ SAYIYLA AYNI SEANSI ANLATMALI — gerekçe
      `app/(app)/page.tsx` → IndexStrip. Çizgi paket önbellekten geldiyse ya
@@ -395,7 +396,16 @@ function IndexCard({
      Şerit, kartta RENKLİ yazan şeyin yönünü taşır: yüzde bu seansı
      anlatıyorsa onun; "Son Kapanış"ta yüzde nötr yazıldığı için şerit de
      nötr, beş seans çizgisi varsa onun yönü (künyesi yanında yazılı). */
-  const stripTone = sparkOk ? tone : week && showWeek ? directionOf(week.changePct) : "flat";
+  /* BAYAT PAKET YÖNÜNÜ KORUR (29 Aralık 2026). Yedekten okunan ama BU
+     seansa ait yüzde gri, altındaki beş seans çizgisi renkliydi: S&P 500
+     "−%0,28" gri, kartın şeridi yeşil. Yüzde kartın kahramanı olunca kart
+     kendisiyle çelişti. Yön artık yüzdenindir; yaşı başlıktaki "Son Fiyat"
+     ve "Güncel Olmayabilir" söyler. "Son Kapanış"ta kural aynen: nötr.
+     Alt şerit ve Piyasalar kapağı bayat yüzdeyi hiç basmaz, çünkü orada
+     yaşını söyleyen künye yanında değil. */
+  const pctTone = lastClose ? "flat" : tone;
+  const stripTone = !lastClose ? tone : week && showWeek ? shownDirection(week.changePct) : "flat";
+  const weekTone = week ? shownDirection(week.changePct) : "flat";
   const value = formatPrice(quote.price, locale);
   /* SAYI GİRİŞTE YUVARLANIR (31 Ekim). İlk çizimde fiyat RollingFigure ile
      yerine oturuyor (sunucu HTML'inde, hidrasyonu beklemeden); ilk canlı
@@ -408,10 +418,18 @@ function IndexCard({
     <Link href={`/hisse/${symbol}`} className={styles.indexLink} data-tone={stripTone}>
       <SpotlightCard className={styles.indexCard}>
         <div className={styles.indexIdentity}>
-          <span className="text-tiny font-semibold text-body">{label}</span>
-          <span className="numeral shrink-0 text-tiny text-muted">{symbol}</span>
+          <span className={styles.indexName}>{label}</span>
+          <span className={cn("numeral", styles.indexSymbol)}>{symbol}</span>
         </div>
+        {/* YÜZDE KAHRAMAN, FİYAT İKİNCİ (29 Aralık 2026; sahibinin sözü:
+            "yüzdesel değişimler… küçük kalıyor, odaklanmamız gereken şeylere
+            odaklanarak"). Fiyat fonun fiyatı, endeksin seviyesi değil; okurun
+            sorusu "ne kadar oynadı". Yön renkte ve
+            işarette; ayrı ok eksiyi yineliyordu. */}
         <div className={styles.indexQuote}>
+          <p className={cn("numeral", styles.indexMove)} data-tone={pctTone}>
+            {formatPercent(quote.changePct, locale)}
+          </p>
           {/* `key` YOK: öğe yeniden bağlanırsa dönen rakamlar önceki değeri
               unutur. Parlama, iki eş animasyon adı arasında gidip gelerek
               (`data-flash-n` çift/tek) her değişimde baştan oynuyor. */}
@@ -433,14 +451,6 @@ function IndexCard({
               <RollingFigure value={value} />
             )}
           </p>
-          <p
-            className={cn(
-              "numeral text-tiny font-semibold sm:text-small",
-              !sparkOk ? "text-body" : directionText(tone),
-            )}
-          >
-            {formatPercent(quote.changePct, locale)}
-          </p>
           {note && <p className={styles.indexBasis}>{note}</p>}
         </div>
         {sparkOk && points.length > 1 && (
@@ -451,6 +461,8 @@ function IndexCard({
             openAt={openAt}
             closeAt={closeAt}
             tone={tone}
+            openLabel={formatInZone(new Date(openAt * 1000), displayZone(locale))}
+            closeLabel={formatInZone(new Date(closeAt * 1000), displayZone(locale))}
             title={`${label} · ${locale === "tr" ? "1G" : "1D"}`}
           />
         )}
@@ -459,13 +471,13 @@ function IndexCard({
             <Sparkline
               points={week.points}
               title={`${label} · ${labels.week}`}
-              tone={stripTone}
+              tone={weekTone}
               height={40}
               className={styles.indexSpark}
             />
             <p className={styles.indexWeekNote}>
               <span>{labels.week}</span>
-              <span className={cn("numeral", directionText(stripTone))}>{formatPercent(week.changePct, locale)}</span>
+              <span className={cn("numeral", directionText(weekTone))}>{formatPercent(week.changePct, locale)}</span>
             </p>
           </div>
         )}
@@ -505,6 +517,8 @@ function SessionStage({
   openAt,
   closeAt,
   tone,
+  openLabel,
+  closeLabel,
   title,
 }: {
   points: { time: number; value: number }[];
@@ -513,6 +527,9 @@ function SessionStage({
   openAt: number;
   closeAt: number;
   tone: "up" | "down" | "flat";
+  /** Açılış ve kapanışın saati: gölgeli bandın iki kenarını adlandırır. */
+  openLabel: string;
+  closeLabel: string;
   title: string;
 }) {
   const width = 200;
@@ -525,6 +542,7 @@ function SessionStage({
   const lastShare = frame.xOf(last, frame.shown.length - 1) / width;
   const pct = (share: number) => `${(share * 100).toFixed(2)}%`;
   return (
+    <div className={styles.indexPlot}>
     <div className={cn(styles.indexSpark, styles.indexStage)}>
       {/* AÇILIŞTAN ÖNCE ÖN SEANS KUŞAĞI, SONRA ASIL SEANS BANDI (10 Kasım,
           birleştirme). İlk hâlde açılış öncesinde de asıl seans gölgeleniyordu:
@@ -562,6 +580,13 @@ function SessionStage({
           top: pct(frame.yOf(last.value) / height),
         }}
       />
+    </div>
+      {open !== null && close !== null && (
+        <p aria-hidden className={cn("numeral", styles.stageHours)}>
+          <span style={{ left: pct(open) }}>{openLabel}</span>
+          <span style={{ left: pct(close) }}>{closeLabel}</span>
+        </p>
+      )}
     </div>
   );
 }

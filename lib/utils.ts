@@ -199,6 +199,15 @@ export function directionOf(change: number | null | undefined): Direction {
   return "flat";
 }
 
+/**
+ * Yön, GÖRÜNEN sayıdan: `digits` haneye yuvarlanınca sıfır kalan değişim
+ * nötrdür. Ham sayıdan alınınca +0,004 "%0,00" yazılıp yeşil boyanıyordu.
+ */
+export function shownDirection(change: number | null | undefined, digits = 2): Direction {
+  if (!Number.isFinite(change)) return "flat";
+  return /[1-9]/.test(formatPercent(change, "en", digits)) ? directionOf(change) : "flat";
+}
+
 const DIRECTION_TEXT: Record<Direction, string> = {
   up: "text-up",
   down: "text-down",

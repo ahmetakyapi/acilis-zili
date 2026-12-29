@@ -19,7 +19,7 @@ header.hero.hero.hero {
 .title { flex:1; min-width:min-content; }
 .title h1 { width:fit-content; font-size:var(--heading-page); line-height:1.1; font-weight:700; letter-spacing:-.046em; margin:0; }
 .coverage { display:flex; align-items:center; gap:4px 12px; margin:6px 0 0; flex-wrap:wrap; }
-.coverage > div { display:flex; align-items:baseline; gap:4px; font-size:14px; line-height:1.25; }
+.coverage > div { display:flex; align-items:baseline; gap:4px; font-size:15px; line-height:1.25; }
 .coverage > div + div::before { content:""; display:block; width:4px; height:4px; align-self:center; border-radius:50%; margin-right:8px; background:var(--line-strong); }
 .coverage dt { order:2; color:var(--text-body); }
 .coverage dd { color:var(--text-strong); font-weight:650; }
@@ -31,7 +31,7 @@ header.hero.hero.hero {
 .searchField:hover { border-color:var(--line-strong); background:var(--surface-solid); }
 .searchField:focus-within { border-color:var(--line-focus); box-shadow:var(--shadow-well), var(--shadow-focus); }
 .searchField > svg { flex-shrink:0; color:var(--text-muted); }
-.searchField input { min-width:0; width:100%; height:36px; color:var(--text-strong); background:transparent; font-size:14px; outline:none; }
+.searchField input { min-width:0; width:100%; height:36px; color:var(--text-strong); background:transparent; font-size:15px; outline:none; }
 .searchField input::placeholder { color:var(--text-muted); }
 /* Simge düğme: dolu mavi kutu kapakta ikinci bir çağrı gibi duruyordu.
    Dokunma hedefi görsel kutudan büyük — ::after ile 44 piksele taşınıyor. */
@@ -58,7 +58,7 @@ header.hero.hero.hero {
    okunabilirlik ve mobil klavye kullanımı için yeterli giriş yüksekliği. */
 @media(max-width:767px) {
  /* 40 → 44 (10 Kasım): alanın kendisi dokunma eşiğinin altındaydı. */
- .searchField input { font-size:16px; height:44px; }
+ .searchField input { font-size:17px; height:44px; }
  .searchField button { width:40px; height:40px; }
  .searchField button::after { inset:-2px; }
 }

@@ -57,7 +57,7 @@
 .legendLink:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 0; }
 .legendLink[data-active] { background: var(--primary-tint); }
 .legendLink[data-active] .legendName { color: var(--primary-ink); }
-.legendName { overflow: hidden; color: var(--text-strong); font-size: 14px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
+.legendName { overflow: hidden; color: var(--text-strong); font-size: 15px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
 .legendRest .legendName { color: var(--text-muted); }
 .legendShares { color: var(--text-muted); font-size: 13px; white-space: nowrap; }
 .legendShares b { color: var(--text-strong); font-weight: 600; }

@@ -49,7 +49,7 @@
 .titleRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
 .title {
   margin: 0;
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 600;
   line-height: 1.25;
   letter-spacing: -0.01em;
@@ -75,7 +75,7 @@
   align-items: baseline;
   gap: 2px 12px;
 }
-.amountLabel { font-size: 14px; font-weight: 600; color: var(--text-muted); }
+.amountLabel { font-size: 15px; font-weight: 600; color: var(--text-muted); }
 .amountValue {
   justify-self: end;
   font-size: 24px;
@@ -191,7 +191,7 @@
   line-height: 1.25;
   color: var(--text-strong);
 }
-.stepFee { margin-top: 4px; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; color: var(--text-strong); }
+.stepFee { margin-top: 4px; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; color: var(--text-strong); }
 .step[data-first] .stepFee { font-size: 20px; }
 /* Dar karoda (telefon, ~90 piksel) rozet logonun üstüne biniyordu: logo
    rozetin altına iner (390'da ölçüldü). */
@@ -215,7 +215,7 @@
   align-items: center;
   gap: 8px;
   min-height: 32px;
-  font-size: 14px;
+  font-size: 15px;
 }
 .restRank { font-size: 13px; color: var(--text-muted); text-align: right; }
 .restName { padding-block: 3px; line-height: 1.3; overflow-wrap: anywhere; text-wrap: balance; font-weight: 600; color: var(--text-strong); }
@@ -403,7 +403,7 @@
 }
 .barRow > :nth-child(2) { grid-area: mark; }
 .barInfo { grid-area: info; display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 8px; overflow-wrap: anywhere; }
-.barName { font-size: 14px; font-weight: 600; color: var(--text-strong); }
+.barName { font-size: 15px; font-weight: 600; color: var(--text-strong); }
 .barValue { grid-area: value; font-size: 13.5px; font-weight: 600; color: var(--text-strong); }
 .barTrack {
   grid-area: track;

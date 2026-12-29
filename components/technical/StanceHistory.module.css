@@ -19,7 +19,7 @@
 .cells > i[data-verdict="sell"] { background:var(--verdict-sell); }
 .date { overflow:hidden; font-size:13px; line-height:16px; color:var(--text-muted); text-overflow:ellipsis; white-space:nowrap; }
 .detail { border-top:1px solid var(--line-soft); }
-.detail > summary { display:flex; align-items:center; gap:6px; min-height:44px; color:var(--primary-ink); font-size:14px; font-weight:600; cursor:pointer; list-style:none; }
+.detail > summary { display:flex; align-items:center; gap:6px; min-height:44px; color:var(--primary-ink); font-size:15px; font-weight:600; cursor:pointer; list-style:none; }
 .detail > summary::-webkit-details-marker { display:none; }
 .detail > summary::after { content:""; width:7px; height:7px; margin-left:2px; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor; transform:translateY(-2px) rotate(45deg); transition:transform var(--mark) var(--ease-brand); }
 .detail[open] > summary::after { transform:translateY(1px) rotate(-135deg); }

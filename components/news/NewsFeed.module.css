@@ -46,13 +46,13 @@
 .company:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px; }
 .companyHead { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .companyId { display: grid; min-width: 0; }
-.companySymbol { font-size: 14px; font-weight: 700; color: var(--text-strong); }
+.companySymbol { font-size: 15px; font-weight: 700; color: var(--text-strong); }
 /* Ad iki satıra sarar, kesilmez (19 Aralık 2026, mobil tur 2): 390'da
    "NVIDIA Corp…", "Stanley Black…" kırpılıyordu. Kartlar ızgara satırında
    eşit boyda kalır (`height: 100%`, ayak `margin-top: auto`). */
 .companyName { font-size: 13px; line-height: 1.3; color: var(--text-muted); overflow-wrap: break-word; text-wrap: balance; }
 .companyFoot { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin-top: auto; }
-.companyCount { font-size: 15px; font-weight: 600; color: var(--text-strong); white-space: nowrap; }
+.companyCount { font-size: 16px; font-weight: 600; color: var(--text-strong); white-space: nowrap; }
 /* Sayım kulvarı — 5 px şerit (site geneli kulvar ölçüsü). */
 .countLane { display: block; height: var(--lane-h, 5px); border-radius: 999px; background: var(--line-soft); overflow: hidden; }
 .countBar {

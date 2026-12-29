@@ -74,7 +74,7 @@
 /* Başlık küçük puntoda manşet mürekkebi: `--display-gradient-tight` 13–16
    pikselde AA için kurulmuş aile (globals.css). */
 .title {
-  min-width: 0; font-size: 15px; font-weight: 800; letter-spacing: -.01em; color: var(--text-strong);
+  min-width: 0; font-size: 16px; font-weight: 800; letter-spacing: -.01em; color: var(--text-strong);
   background-image: var(--display-gradient-tight); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
   animation: mf-rise .45s var(--ease-brand) both;
 }

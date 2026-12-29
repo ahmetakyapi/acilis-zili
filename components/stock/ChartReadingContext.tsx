@@ -151,7 +151,7 @@ export function HeaderReadout({
             Önce beş küçük satırdı (fiyat, yüzde, fark, seans, damga). */}
         <div className={classes.aside}>
           <div className={classes.change}>
-            <ChangePill changePct={changePct} locale={locale} />
+            <ChangePill changePct={changePct} locale={locale} size="lg" />
             <span
               className={cn(
                 "numeral",

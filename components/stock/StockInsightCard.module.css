@@ -19,7 +19,7 @@
 .stripMuted { font-size: var(--text-base); color: var(--text-muted); }
 
 .body { display: flex; flex-direction: column; gap: 14px; }
-.summary { margin: 0; font-size: 15px; line-height: 1.6; color: var(--text-strong); text-wrap: pretty; }
+.summary { margin: 0; font-size: 16px; line-height: 1.6; color: var(--text-strong); text-wrap: pretty; }
 .points { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
 @media (min-width: 900px) { .points { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; } }
 .point { display: flex; gap: 10px; align-items: flex-start; }

@@ -39,8 +39,8 @@
 .heroLead > :first-child { grid-row:span 2; }
 .heroLead > .byline { grid-column:2; align-self:start; }
 .heroLead > h1 { align-self:end; }
-.byline { color:var(--text-muted); font-size:15px; font-weight:500; line-height:1.4; overflow-wrap:anywhere; }
-.description { max-width:52ch; color:var(--text-body); font-size:15px; line-height:1.7; text-wrap:pretty; }
+.byline { color:var(--text-muted); font-size:16px; font-weight:500; line-height:1.4; overflow-wrap:anywhere; }
+.description { max-width:52ch; color:var(--text-body); font-size:16px; line-height:1.7; text-wrap:pretty; }
 /* Paylaş düğmesi açıklamanın ardında (`PageShare`, 30 Eylül). Düğme kendi
    dolgusunu taşıdığı için sol kenar metinle hizalansın diye −8 piksel. */
 .share { width:fit-content; margin:6px 0 0 -8px; }
@@ -48,10 +48,10 @@
 .metrics > div { display:flex; flex-direction:column; gap:5px; }
 .metrics dt { order:2; font-size:13px; color:var(--text-muted); }
 .metrics dd { font-size:26px; line-height:1.15; letter-spacing:-.04em; font-weight:550; color:var(--text-strong); }
-.visualHeading { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:22px; font-size:15px; font-weight:600; color:var(--text-strong); }
+.visualHeading { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:22px; font-size:16px; font-weight:600; color:var(--text-strong); }
 .visualHeading > span { font-size:13px; font-weight:450; color:var(--text-muted); }
 .distribution { display:grid; gap:18px; }
-.distribution a { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:9px 16px; color:var(--text-body); font-size:14px; transition:color .2s var(--ease-brand); }
+.distribution a { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:9px 16px; color:var(--text-body); font-size:15px; transition:color .2s var(--ease-brand); }
 .distribution a:hover { color:var(--primary-ink); }
 .distribution b { color:var(--text-strong); font-weight:600; }
 .distributionTrack { grid-column:1/-1; display:block; height:7px; overflow:hidden; border-radius:3px; background:var(--rail-track); }
@@ -107,17 +107,17 @@
 .rhythm > a:hover { color:var(--primary-ink); }
 .rhythm small { font-size:13px; }
 .tabs { margin-inline:0; padding:7px 10px; border:1px solid var(--line); border-radius:15px; background:var(--premium-surface); }
-.tabs a { min-height:44px; font-size:14px; }
-.featureHeadline { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:5; overflow:hidden; overflow-wrap:anywhere; color:var(--text-body); font-size:15px; line-height:1.7; text-wrap:pretty; }
+.tabs a { min-height:44px; font-size:15px; }
+.featureHeadline { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:5; overflow:hidden; overflow-wrap:anywhere; color:var(--text-body); font-size:16px; line-height:1.7; text-wrap:pretty; }
 .featureRead { color:var(--primary-ink); font-size:13px; font-weight:600; }
 .page :is(a,button):focus-visible { outline:2px solid var(--line-focus); outline-offset:3px; }
 @media(max-width:1023px) { .hero { padding:28px; gap:24px; } .heroVisual { padding-left:24px; } .page { gap:24px; } }
 @media(max-width:767px) {
  .hero,.hero[data-has-visual="true"] { grid-template-columns:minmax(0,1fr); padding:22px 20px; gap:20px; border-radius:20px; }
- .hero h1 { font-size:var(--heading-page); } .description { font-size:15px; line-height:1.6; }
+ .hero h1 { font-size:var(--heading-page); } .description { font-size:16px; line-height:1.6; }
  .heroVisual { padding:16px 0 0; border-left:0; border-top:1px solid var(--line); }
  .metrics { gap:28px; margin-top:18px; } .metrics dd { font-size:24px; }
- .visualHeading { font-size:14px; margin-bottom:12px; }
+ .visualHeading { font-size:15px; margin-bottom:12px; }
  .distribution { grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; } .distribution a { grid-template-columns:minmax(0,1fr); align-content:end; font-size:13px; gap:7px; }
  .distribution b { font-size:18px; } .calendarRange { margin-top:10px; }
  .filters { margin-top:14px; padding-top:14px; } .tablePanel tbody td { padding-block:12px; }
@@ -164,7 +164,7 @@
    öteki sayfaların 56'sının yanında başka bir sitenin başlığı gibiydi). Bandın tek satır kuralı
    için tam ölçü değil, bir kademe aşağısı. */
 .hero[data-compact] .compactTitle h1 { grid-area:title; margin:0; font-size:clamp(30px,3vw,46px); line-height:1.1; letter-spacing:-.045em; }
-.compactDescription { grid-area:desc; min-width:0; max-width:72ch; margin:0; font-size:15px; line-height:1.45; color:var(--text-body); text-wrap:pretty; }
+.compactDescription { grid-area:desc; min-width:0; max-width:72ch; margin:0; font-size:16px; line-height:1.45; color:var(--text-body); text-wrap:pretty; }
 .compactActions { grid-area:actions; display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:8px; }
 .compactActions.compactActions > :global(*) { margin:0; }
 .compactVisual { min-width:0; padding-left:28px; border-left:1px solid var(--line); }
@@ -186,7 +186,7 @@
 @media(max-width:767px) {
  .hero.hero.hero.hero[data-compact] { padding:14px 20px 0; border-radius:20px; }
  .hero[data-compact] .compactTitle h1 { font-size:28px; }
- .compactDescription { font-size:14px; }
+ .compactDescription { font-size:15px; }
  .compactTabs { margin:2px 0 0; }
  .hero.hero.hero.hero[data-compact]:not([data-tabs]) { padding-bottom:14px; }
 }

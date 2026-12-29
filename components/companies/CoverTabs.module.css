@@ -55,7 +55,7 @@
 .short { display:none; }
 .board { margin-top:8px; min-width:0; }
 @container cover (max-width:535px) {
- .tab { font-size:15px; }
+ .tab { font-size:16px; }
  .tabs { gap:14px; }
 }
 @container cover (max-width:459px) {
@@ -63,7 +63,7 @@
  .short { display:inline; }
 }
 @container cover (max-width:289px) {
- .tab { font-size:14px; }
+ .tab { font-size:15px; }
  .tabs { gap:10px; }
 }
 @media(prefers-reduced-motion:reduce) { .tab { transition:none; } }

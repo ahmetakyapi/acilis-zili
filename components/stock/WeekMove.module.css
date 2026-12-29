@@ -53,7 +53,7 @@
 .lane { --bar-h: 12px; --notch-out: 5px; min-width: 0; }
 .marketNotch { --notch-tone: var(--text-muted); }
 .dayName { font-size: 13px; font-weight: 600; color: var(--text-body); }
-.dayValue { font-size: 14px; font-weight: 600; white-space: nowrap; text-align: right; color: var(--text-muted); }
+.dayValue { font-size: 17px; font-weight: 600; white-space: nowrap; text-align: right; color: var(--text-muted); }
 .dayValue[data-tone="up"] { color: var(--up); }
 .dayValue[data-tone="down"] { color: var(--down); }
 .volume { display: inline-flex; align-items: center; justify-content: flex-end; gap: 3px; font-size: 13px; font-weight: 500; color: var(--brass-ink); white-space: nowrap; }
@@ -82,7 +82,7 @@
 }
 .points summary::-webkit-details-marker { display: none; }
 .points summary:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px; border-radius: 6px; }
-.plus { color: var(--primary); font-size: 17px; line-height: 1; transition: transform .18s var(--ease-brand); }
+.plus { color: var(--primary); font-size: 18px; line-height: 1; transition: transform .18s var(--ease-brand); }
 .points[open] .plus { transform: rotate(45deg); }
 .points ol { display: grid; gap: 10px; margin: 2px 0 6px; padding: 0; list-style: none; }
 .pointTitle { margin: 0; font-size: var(--text-read); font-weight: 600; color: var(--text-strong); }
@@ -127,7 +127,7 @@
   .tiles { grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
   .tile { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 12px; align-items: baseline; padding-top: 8px; }
   .tile dt { grid-column: 1; grid-row: 1; }
-  .tileValue { grid-column: 2; grid-row: 1; font-size: 17px; line-height: 22px; }
+  .tileValue { grid-column: 2; grid-row: 1; font-size: 18px; line-height: 22px; }
   .tileSub { grid-column: 1 / -1; }
 }
 .pendingPoints { display: grid; gap: 8px; margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--line-soft); }
@@ -155,7 +155,7 @@
    Dar kapta (< 420) hacim sütunu düşer: 360'ta beş sütun şeridi 48 pikselin
    altına sıkıştırıyordu; yüksek hacim bilgisi "Haftanın Ayrıntısı"nda. */
 .days > li { grid-template-columns: 2.4rem 4.9rem minmax(56px, 1fr) 3.6rem 3.2rem; }
-.dayClose { font-size: 14px; font-weight: 500; color: var(--text-strong); white-space: nowrap; text-align: right; }
+.dayClose { font-size: 15px; font-weight: 500; color: var(--text-strong); white-space: nowrap; text-align: right; }
 @container (max-width: 419px) {
   .days > li { grid-template-columns: 2.2rem 4.6rem minmax(48px, 1fr) 3.4rem; column-gap: 8px; }
   .days .volume { display: none; }

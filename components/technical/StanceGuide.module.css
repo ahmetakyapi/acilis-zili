@@ -15,7 +15,7 @@
    aralarında hairline, başlıkları küçük künye. */
 .stanceGuide { gap:18px; }
 
-.stanceLead { max-width:72ch; color:var(--text-strong); font-size:16px; line-height:1.65; text-wrap:pretty; }
+.stanceLead { max-width:72ch; color:var(--text-strong); font-size:17px; line-height:1.65; text-wrap:pretty; }
 
 .stanceGrid { display:grid; grid-template-columns:minmax(0,1fr); gap:0; border-top:1px solid var(--line-soft); }
 
@@ -43,7 +43,7 @@
 
 .stanceOthers ul { display:grid; gap:8px; list-style:none; padding:0; }
 
-.stanceOthers li { display:grid; grid-template-columns:52px minmax(0,1fr); align-items:baseline; gap:10px; color:var(--text-body); font-size:15px; line-height:1.55; }
+.stanceOthers li { display:grid; grid-template-columns:52px minmax(0,1fr); align-items:baseline; gap:10px; color:var(--text-body); font-size:16px; line-height:1.55; }
 
 .stanceSticky { color:var(--text-body); font-size:13.5px; line-height:1.65; text-wrap:pretty; }
 
@@ -69,9 +69,9 @@
 
 .stanceCases > div { display:grid; gap:4px; }
 
-.stanceCases dd { color:var(--text-body); font-size:15px; line-height:1.65; text-wrap:pretty; }
+.stanceCases dd { color:var(--text-body); font-size:16px; line-height:1.65; text-wrap:pretty; }
 
-.stanceMore > summary { display:flex; align-items:center; gap:6px; min-height:44px; color:var(--primary-ink); font-size:14px; font-weight:600; cursor:pointer; list-style:none; }
+.stanceMore > summary { display:flex; align-items:center; gap:6px; min-height:44px; color:var(--primary-ink); font-size:15px; font-weight:600; cursor:pointer; list-style:none; }
 
 .stanceMore > summary::-webkit-details-marker { display:none; }
 

@@ -136,7 +136,7 @@ function switchFigure({ quote, sparkOk }: CoverIndex, locale: Locale): ReactNode
   return (
     <>
       <span className={cn("numeral", c.switchPrice)}>{formatPrice(quote.price, locale)}</span>
-      {sparkOk ? <ChangePill changePct={quote.changePct} locale={locale} size="sm" /> : <span className="text-muted">{NO_VALUE}</span>}
+      {sparkOk ? <ChangePill changePct={quote.changePct} locale={locale} /> : <span className="text-muted">{NO_VALUE}</span>}
     </>
   );
 }
@@ -324,7 +324,7 @@ function HeroReading({ entry, rail, locale, t, loading }: { entry: CoverIndex; r
           <>
             <p className={cn("numeral", c.price)} data-quiet={!sparkOk || undefined}>{formatPrice(quote.price, locale)}</p>
             {sparkOk && <p className={cn("numeral", c.change, toneText)}>
-              <ChangePill changePct={quote.changePct} locale={locale} className={c.pill} />
+              <ChangePill changePct={quote.changePct} locale={locale} size="lg" className={c.pill} />
               {quote.change !== null && <span>{formatChange(quote.change, locale)}</span>}
             </p>}
             {entry.priceNote && <span className="text-tiny font-semibold text-muted">{entry.priceNote}</span>}

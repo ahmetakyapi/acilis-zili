@@ -19,7 +19,7 @@
 
 .paste {
   min-height: 9.5rem; height: auto; padding-top: 12px; padding-bottom: 12px;
-  font-size: 15px; line-height: 1.55; resize: vertical;
+  font-size: 16px; line-height: 1.55; resize: vertical;
 }
 
 /* ---- Satır satır giriş: sembol + 2/3 sayı + sil; telefonda da tek satır ---- */
@@ -30,7 +30,7 @@
 .manualHead { font-size: var(--text-small); font-weight: 500; color: var(--text-muted); }
 .manualHead span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .manualHead::after { content: ""; }
-.manualSymbol, .manualNumber { height: 44px; min-width: 0; padding: 0 10px; font-size: 15px; }
+.manualSymbol, .manualNumber { height: 44px; min-width: 0; padding: 0 10px; font-size: 16px; }
 .manualSymbol { font-weight: 700; text-transform: uppercase; }
 .removeRow {
   display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px;
@@ -41,7 +41,7 @@
 .addRow { display: inline-flex; align-self: flex-start; align-items: center; gap: 6px; min-height: 44px; margin-left: 0; padding: 0 12px; }
 
 /* ---- Okunanlar ---- */
-.readTitle { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 15px; font-weight: 600; color: var(--text-strong); }
+.readTitle { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 16px; font-weight: 600; color: var(--text-strong); }
 .readList { display: flex; flex-wrap: wrap; gap: 6px; }
 .readItem { display: inline-flex; align-items: baseline; gap: 8px; min-height: 30px; padding: 4px 10px; border-radius: 10px; background: var(--surface-sunken); }
 .failList { display: flex; flex-direction: column; gap: 4px; font-size: var(--text-small); line-height: 1.45; color: var(--text-body); }
@@ -77,7 +77,7 @@
 .status[data-status="remove"] { color: var(--brass); }
 .status[data-status="remove"] svg { color: var(--brass); }
 
-.change { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding-left: 34px; font-size: 14px; }
+.change { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding-left: 34px; font-size: 15px; }
 .before { color: var(--text-muted); }
 .after { font-weight: 600; color: var(--text-strong); }
 .arrow { color: var(--text-muted); }
@@ -93,7 +93,7 @@
 .actionItem[aria-checked="true"] { border-color: var(--primary); background: var(--primary-tint); color: var(--primary-ink); }
 .actionItem:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 1px; }
 .priceField { display: flex; flex-direction: column; gap: 6px; max-width: 14rem; }
-.priceField input { height: 44px; font-size: 15px; }
+.priceField input { height: 44px; font-size: 16px; }
 
 /* ---- Değişmeyenler: katlı tek satır ---- */
 .same { display: flex; flex-direction: column; gap: 6px; }

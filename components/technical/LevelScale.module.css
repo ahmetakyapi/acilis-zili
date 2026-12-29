@@ -29,7 +29,7 @@
 /* Fiyat: adı ve sayısı çubuğun ucundaki "şimdi" iminin tepesinde. */
 .mark[data-kind="price"] { z-index:1; }
 .mark[data-kind="price"] .label { top:8px; display:flex; align-items:baseline; gap:6px; translate:-50% 0; }
-.mark[data-kind="price"] .label b { font-size:15px; }
+.mark[data-kind="price"] .label b { font-size:16px; }
 .mark[data-kind="price"][data-align="start"] .label { translate:-12px 0; }
 .mark[data-kind="price"][data-align="end"] .label { translate:calc(-100% + 12px) 0; }
 

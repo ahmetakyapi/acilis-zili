@@ -6,7 +6,7 @@
    içinde kalır (uçta taşmaz). */
 .targets { display: flex; min-width: 0; flex-direction: column; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-soft); }
 .head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.head h3 { margin: 0; color: var(--text-strong); font-size: 14px; font-weight: 600; }
+.head h3 { margin: 0; color: var(--text-strong); font-size: 15px; font-weight: 600; }
 .potential { font-size: var(--text-base); font-weight: 600; white-space: nowrap; }
 .potential small { color: var(--text-muted); font-size: var(--text-small); font-weight: 500; }
 .line { margin: 0; color: var(--text-body); font-size: var(--text-small); line-height: 1.45; }

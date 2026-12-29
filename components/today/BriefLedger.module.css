@@ -961,7 +961,7 @@
   .miniSymbol { display: none; }
   .miniNameText { color: var(--text-strong); font-size: var(--text-base); }
   .miniItem > .miniLane, .miniItem > .miniPlot, .miniItem > .weekCompact { grid-column: 2; grid-row: 1; }
-  .miniValue { grid-column: 3; grid-row: 1; font-size: 17px; text-align: right; }
+  .miniValue { grid-column: 3; grid-row: 1; font-size: 18px; text-align: right; }
   .weekCompact .cell { height: 20px; }
   /* Telefonda tek sütun liste (1 Aralık 2026): ölçü satırı tam genişlik,
      açıklama karosu da; karışık ızgarada boş hücre kalmasın. */

@@ -2373,7 +2373,7 @@ const tr = {
     /* Kaynak adları SÖZLÜKTE: "önbellek" ve "takvim" sabit bir tablodan
        geliyordu ve İngilizce sitede de Türkçe basılıyordu. */
     delayed: "15 Dakika Gecikmeli",
-    partlyDelayed: "Az İşlem Görenlerde 15 Dakika Gecikmeli",
+    partlyDelayed: "Az İşlem Görenler 15 Dk Gecikmeli",
     /* Seans dışında listelerdeki değişim sütununun künyesi.
        Konsolide tape'e geçtikten sonra açılış öncesi işlemler akıyor ama
        her sembol her sabah işlem görmüyor: gören sembol bu sabahın

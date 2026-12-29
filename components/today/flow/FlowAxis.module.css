@@ -123,7 +123,7 @@
 .item[data-past]:not([data-lead]) .marker:not([data-logo]):not([data-imp="high"]) { color:var(--text-muted); }
 
 .when { grid-column:2; grid-row:1; display:flex; align-items:baseline; gap:4px; padding-left:4px; color:var(--text-strong); white-space:nowrap; }
-.when > b { font-size:15px; font-weight:600; line-height:18px; letter-spacing:-.02em; }
+.when > b { font-size:16px; font-weight:600; line-height:18px; letter-spacing:-.02em; }
 .when > small { color:var(--text-muted); font-size:13px; font-weight:500; }
 .when > .noTime { font-size:13px; font-weight:600; letter-spacing:0; color:var(--text-body); }
 .figure { display:none; }
@@ -143,7 +143,7 @@
 .imp[data-imp="medium"] > i:nth-of-type(-n+2) { background:var(--impact-med, var(--text-body)); }
 .imp[data-imp="low"] > i:nth-of-type(1) { background:var(--impact-low, var(--text-muted)); }
 .state { flex:none; color:var(--primary-ink); font-weight:600; }
-.title { grid-column:2 / span 2; grid-row:2; margin-top:2px; padding-left:4px; color:var(--text-strong); font-size:15px; font-weight:600; line-height:20px; letter-spacing:-.01em; overflow-wrap:anywhere; text-wrap:pretty; }
+.title { grid-column:2 / span 2; grid-row:2; margin-top:2px; padding-left:4px; color:var(--text-strong); font-size:16px; font-weight:600; line-height:20px; letter-spacing:-.01em; overflow-wrap:anywhere; text-wrap:pretty; }
 .item[data-past]:not([data-open]) .title { color:var(--text-body); }
 .result { grid-column:2 / span 2; grid-row:4; display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin-top:6px; padding-left:4px; }
 /* 360'ta "Hisse Başına Kâr Beklentisi 1,11 $" ve "Beklentinin 0,1 Puan
@@ -152,8 +152,8 @@
 .value { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 6px; min-width:0; }
 .value > b { white-space:nowrap; }
 .value > small { color:var(--text-muted); font-size:13px; }
-.value > b { color:var(--text-strong); font-size:16px; font-weight:600; line-height:22px; letter-spacing:-.03em; }
-.value[data-pending] > b { color:var(--text-soft); font-size:15px; font-weight:600; }
+.value > b { color:var(--text-strong); font-size:17px; font-weight:600; line-height:22px; letter-spacing:-.03em; }
+.value[data-pending] > b { color:var(--text-soft); font-size:16px; font-weight:600; }
 /* SAPMA HAPI: renk yalnız yön, hep okla ve sözle birlikte (yüksek çıkmanın
    iyi mi kötü mü olduğu veriye göre değişir; renk yargı değil yön söyler). */
 .pill { display:inline-flex; align-items:center; gap:5px; min-height:24px; max-width:100%; padding:3px 10px 3px 8px; border-radius:999px; background:var(--surface-sunken); color:var(--text-body); font-size:13px; font-weight:600; line-height:16px; }
@@ -239,7 +239,7 @@
   .now::before { content:""; position:absolute; left:var(--now); top:22px; width:2px; height:calc(var(--track-y) - 22px + var(--tk) / 2); margin-left:-1px; border-radius:1px; background:var(--primary); opacity:.8; }
   .now > b { display:block; position:absolute; left:clamp(42px, var(--now), calc(100% - 42px)); top:0; padding:0 8px; border-radius:999px; background:var(--primary); color:var(--on-primary); font-size:13px; font-weight:600; line-height:22px; white-space:nowrap; translate:-50% 0; }
   .now > i { top:calc(var(--track-y) + var(--tk) / 2); width:16px; height:16px; box-shadow:0 0 0 3px var(--premium-surface); }
-  .scale { inset:calc(var(--track-y) + var(--tk) + 16px) 0 auto; height:18px; font-size:14px; line-height:18px; }
+  .scale { inset:calc(var(--track-y) + var(--tk) + 16px) 0 auto; height:18px; font-size:15px; line-height:18px; }
   .bandName { color:var(--text-body); font-weight:600; }
   .edge > em { display:inline; }
   .bandName { display:block; position:absolute; top:0; translate:-50% 0; }
@@ -272,12 +272,12 @@
   /* İmler boyları farklı da olsa aynı düşey hatta: sütun en büyük imin eni. */
   .axis:not([data-density="compact"]) .flag { grid-template-columns:40px minmax(0,1fr); }
   .when { grid-column:2; grid-row:1; padding-left:0; min-width:0; }
-  .when > b { font-size:16px; line-height:20px; }
+  .when > b { font-size:17px; line-height:20px; }
   /* Sonuç bayrağın saat satırında: değer, yönü renginde. */
   .figure { display:block; min-width:0; margin-left:6px; overflow:hidden; color:var(--text-body); font-size:13px; font-weight:500; text-overflow:ellipsis; }
   .figure[data-dir="above"] { color:var(--up); }
   .figure[data-dir="below"] { color:var(--down); }
-  .title { grid-column:2; grid-row:2; margin-top:0; padding-left:0; overflow:hidden; font-size:15px; line-height:20px; text-overflow:ellipsis; white-space:nowrap; }
+  .title { grid-column:2; grid-row:2; margin-top:0; padding-left:0; overflow:hidden; font-size:16px; line-height:20px; text-overflow:ellipsis; white-space:nowrap; }
   .item[data-open] .title { color:var(--primary-ink); }
   .kind, .result { position:absolute; width:1px; height:1px; margin:0; padding:0; overflow:hidden; clip-path:inset(50%); }
   .caret { display:none; }
@@ -311,7 +311,7 @@
      ("Saat Belirtilmedi: CRWD") eksenin altında asılı bir etiket gibiydi;
      şimdi künye 13/600 ve olaylar gömük tonda 48 piksellik çipler (logo 30),
      eksenin saatli bayraklarıyla aynı im dili ama direksiz: saati yok. */
-  .trayLabel > span { order:1; display:inline-flex; align-items:center; min-height:48px; padding-right:4px; color:var(--text-body); font-size:14px; font-weight:600; }
+  .trayLabel > span { order:1; display:inline-flex; align-items:center; min-height:48px; padding-right:4px; color:var(--text-body); font-size:15px; font-weight:600; }
   .item[data-loose] > .flag { position:relative; left:auto; top:auto; order:2; width:auto; max-width:320px; height:48px; border:0; border-radius:12px; padding:0 14px 0 9px; background:var(--surface-sunken); }
   .item[data-loose] > .flag:hover { background:linear-gradient(var(--primary-tint), var(--primary-tint)) var(--surface-sunken); }
   .item[data-loose][data-open] > .flag { background:var(--primary-wash); }

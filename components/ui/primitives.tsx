@@ -8,7 +8,7 @@ import { LogoImage } from "./LogoImage";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { TabUnderline } from "./TabUnderline";
 import { ScrollEdges } from "./ScrollEdges";
-import { cn, directionOf, directionWash, formatPercent, NO_VALUE } from "@/lib/utils";
+import { cn, shownDirection, directionWash, formatPercent, NO_VALUE } from "@/lib/utils";
 import { displayZone, zoneDateKey, zoneTag } from "@/lib/session-clock";
 import type { Locale } from "@/lib/i18n/config";
 
@@ -321,12 +321,13 @@ export function ChangePill({
 }: {
   changePct: number | null | undefined;
   locale: Locale;
-  size?: "sm" | "md";
+  /** `lg`: hapın kendisi kartın cevabıysa (kahraman fiyatın yanı, uç tema). */
+  size?: "sm" | "md" | "lg";
   className?: string;
 }) {
   const label = Number.isFinite(changePct) ? formatPercent(changePct, locale) : NO_VALUE;
   // Görünen değer sıfıra yuvarlanınca renk ve ok da nötrleşir.
-  const direction = /[1-9]/.test(label) ? directionOf(changePct) : "flat";
+  const direction = shownDirection(changePct);
 
   return (
     <span
@@ -338,7 +339,7 @@ export function ChangePill({
            iki kalın öğe yarışıyordu. Yönü renk ve ok taşıyor. */
         "numeral inline-flex items-center gap-1 whitespace-nowrap rounded-full font-semibold",
         directionWash(direction),
-        size === "sm" ? "px-2 py-0.5 text-tiny" : "px-2 py-0.5 text-xs",
+        size === "sm" ? "px-2 py-0.5 text-tiny" : size === "md" ? "px-2.5 py-0.5 text-small" : "px-3 py-1 text-lead leading-none",
         className,
       )}
     >
@@ -633,7 +634,7 @@ export type DataStampLabels = {
   mayBeStale: string;
   /** "15 dk gecikmeli" — yayını gecikmeli sağlayıcılarda damgaya eklenir. */
   delayed: string;
-  /** Melez paket karışıksa: "Az İşlem Görenlerde 15 Dakika Gecikmeli". */
+  /** Melez paket karışıksa: "Az İşlem Görenler 15 Dk Gecikmeli". */
   partlyDelayed: string;
   /** Damga bugünden DEĞİLSE kullanılan biçim — tarihi de taşır. */
   updatedOn: string;

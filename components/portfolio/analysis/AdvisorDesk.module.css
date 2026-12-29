@@ -37,7 +37,7 @@
 .headline { color:var(--text-strong); font-size:clamp(20px, 2.3vw, 27px); font-weight:600; letter-spacing:-.03em; line-height:1.2; text-wrap:balance; }
 .summary { color:var(--text-body); font-size:var(--text-read); line-height:1.65; }
 
-.sectionTitle { display:inline-flex; align-items:center; gap:6px; margin-bottom:10px; color:var(--text-strong); font-size:15px; font-weight:600; }
+.sectionTitle { display:inline-flex; align-items:center; gap:6px; margin-bottom:10px; color:var(--text-strong); font-size:16px; font-weight:600; }
 
 /* Eylem karoları: dar kapta alt alta, ≥ 720'de iki sütun. */
 .actions { display:grid; gap:10px; container-type:inline-size; }
@@ -60,7 +60,7 @@
 .kind { display:inline-flex; align-items:center; gap:5px; height:22px; padding:0 8px; border-radius:999px; background:var(--surface-sunken); color:var(--kind-ink, var(--text-body)); font-size:var(--text-nano); font-weight:600; }
 .symbol { color:var(--text-strong); font-size:var(--text-small); font-weight:700; }
 .symbol:hover { color:var(--primary); }
-.actionTitle { color:var(--text-strong); font-size:15px; font-weight:600; line-height:1.3; }
+.actionTitle { color:var(--text-strong); font-size:16px; font-weight:600; line-height:1.3; }
 .actionDetail { color:var(--text-body); font-size:var(--text-small); line-height:1.6; }
 /* Eylemin seviyesi (2 Aralık 2026): sunucunun listesinden seçilen etiket;
    karonun dibinde, etiket çipi ölçüsünde (22 / 12 / 600, dolgu 8). */

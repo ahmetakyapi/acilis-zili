@@ -52,10 +52,10 @@
 .option[data-choice="beat"] .optionIcon { background:color-mix(in srgb, var(--up) 14%, transparent); color:var(--up); }
 .option[data-choice="miss"] .optionIcon { background:color-mix(in srgb, var(--down) 14%, transparent); color:var(--down); }
 .optionText { display:flex; flex-direction:column; gap:2px; min-width:0; }
-.optionLabel { font-size:16px; font-weight:700; line-height:1.2; letter-spacing:-.01em; color:var(--text-strong); }
+.optionLabel { font-size:17px; font-weight:700; line-height:1.2; letter-spacing:-.01em; color:var(--text-strong); }
 .optionHint { font-size:13px; line-height:1.35; color:var(--text-muted); }
 /* Girişsiz kartın sağ ucu: eylemin adı, etkileşim mavisi. */
-.optionCta { display:inline-flex; align-items:center; gap:5px; font-size:14px; font-weight:700; color:var(--primary-ink); white-space:nowrap; }
+.optionCta { display:inline-flex; align-items:center; gap:5px; font-size:15px; font-weight:700; color:var(--primary-ink); white-space:nowrap; }
 .optionCheck { display:grid; place-items:center; width:22px; height:22px; border-radius:999px; border:1.5px solid var(--line-strong); color:transparent; transition:border-color .2s var(--ease-brand), background-color .2s var(--ease-brand); }
 /* ONAY İŞARETİ YAYLANIR — yaylı eğrinin izinli olduğu yer: tek küçük öğenin
    geri bildirimi (`.claude/rules/arayuz.md` → Eğri). Kart ve halka

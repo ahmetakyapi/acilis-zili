@@ -14,7 +14,7 @@
 .hero { position:relative; isolation:isolate; display:grid; min-width:0; gap:26px; padding:32px 34px; border:1px solid var(--line); border-radius:var(--radius-feature); background:var(--premium-surface); }
 .heroCopy { min-width:0; align-self:center; }
 .heroCopy h1 { margin:10px 0 12px; font-size:var(--heading-page); line-height:1.04; letter-spacing:-.055em; font-weight:600; }
-.heroCopy > p:not(:first-child) { max-width:46ch; font-size:15px; line-height:1.7; color:var(--text-body); text-wrap:pretty; }
+.heroCopy > p:not(:first-child) { max-width:46ch; font-size:16px; line-height:1.7; color:var(--text-body); text-wrap:pretty; }
 /* Kapağın üç ölçüsü — sayılar içerikten sayılıyor (page.tsx). */
 .metrics { display:flex; flex-wrap:wrap; gap:16px 30px; margin-top:22px; }
 .metrics > div { display:flex; flex-direction:column; gap:3px; }
@@ -32,13 +32,13 @@
 @media(min-width:640px) { .spotlightPlate { border-bottom:0; border-right:1px solid var(--line-soft); } }
 .plateWatermark { position:absolute; right:-22px; bottom:-30px; z-index:-1; color:var(--primary-wash); pointer-events:none; }
 .spotlightCopy { display:flex; min-width:0; flex-direction:column; gap:8px; padding:22px 24px 20px; }
-.spotlightKicker { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; font-size:15px; line-height:1.4; font-weight:600; color:var(--primary-ink); }
+.spotlightKicker { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; font-size:16px; line-height:1.4; font-weight:600; color:var(--primary-ink); }
 .spotlightKicker time { font-weight:400; color:var(--text-muted); }
 .spotlightKicker time::before { content:""; display:inline-block; width:12px; height:1px; margin-right:8px; vertical-align:middle; background:var(--line-strong); }
 .spotlightTerm { margin-top:4px; font-size:clamp(22px,2.2vw,28px); line-height:1.15; letter-spacing:-.035em; font-weight:600; color:var(--text-strong); text-wrap:balance; }
-.spotlightLede { font-size:15px; line-height:1.65; color:var(--text-body); text-wrap:pretty; }
+.spotlightLede { font-size:16px; line-height:1.65; color:var(--text-body); text-wrap:pretty; }
 .spotlightMeta { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-top:auto; padding-top:10px; font-size:13px; color:var(--text-muted); }
-.spotlightLink { display:inline-flex; min-height:40px; align-items:center; gap:8px; padding:0 16px; border-radius:999px; background:var(--primary); color:var(--on-primary); font-size:14px; font-weight:600; transition:background-color 180ms var(--ease-brand),scale 200ms var(--ease-brand); }
+.spotlightLink { display:inline-flex; min-height:40px; align-items:center; gap:8px; padding:0 16px; border-radius:999px; background:var(--primary); color:var(--on-primary); font-size:15px; font-weight:600; transition:background-color 180ms var(--ease-brand),scale 200ms var(--ease-brand); }
 .spotlightLink > svg { transition:translate 200ms var(--ease-brand); }
 .spotlightLink:hover { background:var(--primary-hover); }
 .spotlightLink:hover > svg { translate:3px 0; }
@@ -52,7 +52,7 @@
 .categoryGrid { display:flex; gap:8px; width:max-content; }
 .categoryTile { position:relative; display:flex; width:148px; flex-direction:column; align-items:flex-start; gap:6px; padding:12px 13px 13px; border:1px solid var(--line); border-radius:14px; background:var(--surface-sunken); color:var(--primary-ink); text-align:left; cursor:pointer; transition:background-color 180ms var(--ease-brand),border-color .25s var(--ease-brand),scale 200ms var(--ease-brand); }
 .categoryTile > svg { flex-shrink:0; }
-.categoryName { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:2.6em; font-size:14px; line-height:1.3; font-weight:600; color:var(--text-strong); }
+.categoryName { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:2.6em; font-size:15px; line-height:1.3; font-weight:600; color:var(--text-strong); }
 .categoryCount { font-size:13px; font-weight:400; color:var(--text-muted); }
 /* Çubuk bir BÜYÜKLÜK (kategorinin terim sayısı): mavi ailenin yumuşak
    tonu, kulvarın tek ölçüsü 5 piksel (25 Ekim, site geneli renk kararı —
@@ -93,12 +93,12 @@
 .searchField:hover { border-color:var(--primary-faint); }
 .searchField:focus-within { border-color:var(--line-focus); box-shadow:var(--shadow-well), var(--shadow-focus); }
 .searchField > svg { flex-shrink:0; color:var(--primary-ink); }
-.searchField input { min-width:0; width:100%; height:44px; color:var(--text-strong); background:transparent; font-size:15px; outline:none; }
+.searchField input { min-width:0; width:100%; height:44px; color:var(--text-strong); background:transparent; font-size:16px; outline:none; }
 .searchField input::placeholder { color:var(--text-muted); }
 .searchField input::-webkit-search-cancel-button { display:none; }
 /* Telefonda 16 piksel: iOS daha küçük puntolu alana odaklanınca sayfayı
    yakınlaştırıyor. */
-@media(max-width:767px) { .searchField input { font-size:16px; } }
+@media(max-width:767px) { .searchField input { font-size:17px; } }
 .clearQuery { display:grid; flex-shrink:0; place-items:center; width:30px; height:30px; border-radius:999px; color:var(--text-muted); transition:background-color 180ms var(--ease-brand),color 180ms var(--ease-brand); }
 .clearQuery:hover { background:var(--primary-tint); color:var(--text-strong); }
 .clearQuery:focus-visible { outline:2px solid var(--line-focus); outline-offset:1px; }
@@ -106,7 +106,7 @@
 .letters { min-width:0; overflow-x:auto; scrollbar-width:none; }
 .letters::-webkit-scrollbar { display:none; }
 .letterRow { display:flex; gap:1px; width:max-content; }
-.letter { display:grid; place-items:center; min-width:26px; height:34px; padding-inline:4px; border-radius:9px; font-size:14px; font-weight:600; color:var(--text-body); transition:background-color 180ms var(--ease-brand),color 180ms var(--ease-brand),scale 200ms var(--ease-brand); }
+.letter { display:grid; place-items:center; min-width:26px; height:34px; padding-inline:4px; border-radius:9px; font-size:15px; font-weight:600; color:var(--text-body); transition:background-color 180ms var(--ease-brand),color 180ms var(--ease-brand),scale 200ms var(--ease-brand); }
 .letter:not(:disabled) { cursor:pointer; }
 .letter:not(:disabled):hover { background:var(--primary-tint); color:var(--primary-ink); }
 .letter:not(:disabled):active { scale:.97; }
@@ -271,14 +271,14 @@
 .cardMark[data-size="md"] { width:50px; height:50px; border-radius:14px; background:var(--primary-wash); }
 .cardMark[data-size="md"] svg { width:88%; }
 /* Ad ve kısaltma: kısaltma sarılırsa adın altına iner. */
-.cardName { display:flex; min-width:0; flex-wrap:wrap; align-items:center; gap:4px 8px; font-size:16px; line-height:1.28; font-weight:600; letter-spacing:-.02em; color:var(--text-strong); overflow-wrap:anywhere; transition:color 180ms var(--ease-brand); }
+.cardName { display:flex; min-width:0; flex-wrap:wrap; align-items:center; gap:4px 8px; font-size:17px; line-height:1.28; font-weight:600; letter-spacing:-.02em; color:var(--text-strong); overflow-wrap:anywhere; transition:color 180ms var(--ease-brand); }
 .cardName > span:first-child { text-wrap:balance; }
 .cardAbbr { flex-shrink:0; padding:1px 7px; border-radius:6px; background:var(--primary-tint); box-shadow:inset 0 0 0 1px var(--line-soft); font-size:13px; line-height:1.55; font-weight:600; letter-spacing:.02em; color:var(--primary-ink); }
 /* Tavan DÖRT satır; kırpılan kart tam cümlesini `title`da taşıyor
    (GlossaryBrowser, ölçerek). Üç satırda 1440'ta 43, 1280'de 64 kart
    "…" ile bitiyordu (ölçüldü); kartın tamamı zaten pencereyi açıyor ama
    yarım cümle bir tanıtım değil. Tanım addan bir ton açık. */
-.cardShort { display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; font-size:14px; line-height:1.55; color:var(--text-body); text-wrap:pretty; }
+.cardShort { display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; font-size:15px; line-height:1.55; color:var(--text-body); text-wrap:pretty; }
 /* Ok — kartın düğme olduğunu dokunmatikte de söyleyen işaret, adın hizasında. */
 .cardArrow { display:grid; flex-shrink:0; align-self:start; place-items:center; width:28px; height:28px; border-radius:999px; background:var(--primary-tint); color:var(--primary-ink); transition:background-color 180ms var(--ease-brand),color 180ms var(--ease-brand); }
 .card:active { scale:.992; }
@@ -405,11 +405,11 @@
 .networkArm > span { display:block; height:100%; border-radius:1px; background:linear-gradient(90deg,var(--primary-faint),var(--primary-soft)); transition:background-color 180ms var(--ease-brand),scale 200ms var(--ease-brand); }
 .networkNodes > li:hover .networkArm > span,.networkNodes > li:focus-within .networkArm > span { background:var(--primary); }
 .networkCenter { position:absolute; left:50%; top:50%; z-index:2; display:flex; max-width:210px; flex-direction:column; align-items:center; gap:9px; padding:14px 18px; border:1px solid var(--primary-faint); border-radius:var(--radius-panel); background:var(--premium-surface); translate:-50% -50%; text-align:center; }
-.networkCenter > span:nth-child(2) { font-size:15px; line-height:1.3; font-weight:600; letter-spacing:-.015em; color:var(--text-strong); text-wrap:balance; }
+.networkCenter > span:nth-child(2) { font-size:16px; line-height:1.3; font-weight:600; letter-spacing:-.015em; color:var(--text-strong); text-wrap:balance; }
 .networkNodes { position:absolute; inset:0; }
 .networkNodes > li { position:absolute; z-index:1; left:var(--x); top:var(--y); width:max-content; max-width:min(36%,230px); translate:-50% -50%; }
 .networkNode { display:flex; align-items:center; gap:10px; padding:6px 13px 6px 6px; border:1px solid var(--line); border-radius:14px; background:var(--premium-surface); transition:background-color 180ms var(--ease-brand),border-color .25s var(--ease-brand),scale 200ms var(--ease-brand); }
-.networkTerm { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:14px; line-height:1.3; font-weight:600; color:var(--text-strong); }
+.networkTerm { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:15px; line-height:1.3; font-weight:600; color:var(--text-strong); }
 .networkCategory { display:block; margin-top:1px; font-size:13px; line-height:1.4; color:var(--text-muted); }
 .networkNode:active { scale:.98; }
 .networkNode:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }
@@ -436,7 +436,7 @@
 .neighbor[data-side="next"] { justify-content:flex-end; text-align:right; }
 .neighborArrow { flex-shrink:0; color:var(--primary-ink); transition:translate 200ms var(--ease-brand); }
 .neighborLabel { display:block; font-size:13px; font-weight:400; color:var(--text-muted); }
-.neighborTerm { display:block; margin-top:2px; font-size:16px; line-height:1.3; font-weight:600; letter-spacing:-.015em; color:var(--text-strong); overflow-wrap:anywhere; }
+.neighborTerm { display:block; margin-top:2px; font-size:17px; line-height:1.3; font-weight:600; letter-spacing:-.015em; color:var(--text-strong); overflow-wrap:anywhere; }
 .neighbor:focus-visible { outline:2px solid var(--line-focus); outline-offset:3px; }
 @media(hover:hover) and (pointer:fine) {
  .neighbor:hover { border-color:var(--primary-faint); background:var(--primary-tint); }
@@ -460,7 +460,7 @@
  .networkWrap { padding:0 16px 18px; }
  .neighbor { gap:10px; padding:12px; }
  .neighbor .mark { display:none; }
- .neighborTerm { font-size:15px; }
+ .neighborTerm { font-size:16px; }
 }
 @media(prefers-reduced-motion:reduce) {
  .termPlate .mark,.positionRail > span { animation:none; }
@@ -484,21 +484,21 @@
 .peekMark { display:grid; width:84px; height:84px; place-items:center; padding:10px; border-radius:18px; background:var(--primary-tint); box-shadow:inset 0 0 0 1px var(--line-soft); }
 .peekMark .mark { width:100%; }
 .peekLede { font-size:18px; font-weight:400; line-height:1.5; letter-spacing:-.012em; color:var(--text-strong); text-wrap:pretty; }
-.peekRest { font-size:15px; }
+.peekRest { font-size:16px; }
 .peekLabel { margin-bottom:6px; font-size:13px; font-weight:600; letter-spacing:.01em; color:var(--primary-ink); }
 .peekRelated ul { display:flex; flex-wrap:wrap; gap:8px; }
 .peekChip { display:inline-flex; min-height:40px; align-items:center; gap:8px; padding:0 14px; border:1px solid var(--line); border-radius:999px; background:var(--premium-surface); font-size:13.5px; font-weight:600; color:var(--text-strong); transition:border-color 250ms var(--ease-brand), background-color 180ms var(--ease-brand), scale 200ms var(--ease-brand); }
 .peekChip:active { scale:.97; }
 .peekChip:focus-visible, .peekFull:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }
-.peekFull { display:inline-flex; width:fit-content; min-height:44px; align-items:center; gap:8px; padding:0 16px; border-radius:12px; background:var(--primary-wash); font-size:15px; font-weight:600; color:var(--primary-ink); transition:background-color 180ms var(--ease-brand); }
+.peekFull { display:inline-flex; width:fit-content; min-height:44px; align-items:center; gap:8px; padding:0 16px; border-radius:12px; background:var(--primary-wash); font-size:16px; font-weight:600; color:var(--primary-ink); transition:background-color 180ms var(--ease-brand); }
 .peekFull > svg { transition:translate 200ms var(--ease-brand); }
-.peekFallback { display:grid; gap:14px; padding-bottom:20px; font-size:15px; line-height:1.5; color:var(--text-body); }
+.peekFallback { display:grid; gap:14px; padding-bottom:20px; font-size:16px; line-height:1.5; color:var(--text-body); }
 @media(hover:hover) and (pointer:fine) {
   .peekChip:hover { border-color:var(--primary-faint); background:var(--primary-tint); }
   .peekFull:hover { background:var(--primary-tint); }
   .peekFull:hover > svg { translate:2px 0; }
 }
-@media(max-width:419px) { .peekMark { width:68px; height:68px; border-radius:15px; } .peekLede { font-size:17px; } }
+@media(max-width:419px) { .peekMark { width:68px; height:68px; border-radius:15px; } .peekLede { font-size:18px; } }
 @media(prefers-reduced-motion:reduce) { .peekChip, .peekFull, .peekFull > svg { transition:none; } .peekChip:active { scale:none; } .peekFull:hover > svg { translate:none; } }
 
 /* ---- Telefonda arama önce (25 Ekim) ----------------------------------------

@@ -18,9 +18,9 @@
 .head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 16px; }
 .titleRow { display:inline-flex; align-items:center; gap:10px; min-width:0; }
 .icon { display:grid; place-items:center; flex-shrink:0; width:32px; height:32px; border-radius:10px; background:color-mix(in srgb, var(--ch, var(--primary-soft)) 16%, transparent); color:var(--ch, var(--primary-soft)); }
-.title { font-size:17px; font-weight:600; letter-spacing:-.02em; color:var(--text-strong); }
+.title { font-size:18px; font-weight:600; letter-spacing:-.02em; color:var(--text-strong); }
 .position { font-size:13px; font-weight:600; color:var(--text-muted); }
-.chapter { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; font-size:14px; color:var(--text-body); }
+.chapter { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; font-size:15px; color:var(--text-body); }
 .readNote { display:inline-flex; align-items:center; gap:4px; font-size:13px; font-weight:600; color:var(--text-strong); }
 .readNote > svg { color:var(--ch, var(--primary-soft)); }
 

@@ -27,7 +27,7 @@
 .counts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:0; }
 .counts[data-pending] { grid-template-columns:repeat(3,minmax(0,1fr)) minmax(max-content,1fr); }
 .counts > div { display:grid; gap:2px; min-width:0; }
-.counts dt { color:var(--text-muted); font-size:14px; font-weight:600; letter-spacing:.03em; line-height:1.3; }
+.counts dt { color:var(--text-muted); font-size:15px; font-weight:600; letter-spacing:.03em; line-height:1.3; }
 .counts > [data-verdict="buy"] dt { color:var(--up); }
 .counts > [data-verdict="hold"] dt { color:var(--hold-ink); }
 .counts > [data-verdict="sell"] dt { color:var(--down); }
@@ -49,8 +49,8 @@
 .groupHead { display:flex; align-items:center; }
 .pending { display:flex; align-items:center; gap:10px; min-width:0; padding-top:9px; border-top:1px solid var(--line-soft); }
 /* Sembol ana fontta (sahibinin 1 Aralık kararı; mono kalıntısı 19 Aralık 2026'da kalktı). */
-.pendingSymbols { min-width:0; color:var(--text-muted); font-size:15px; font-weight:600; line-height:1.4; overflow-wrap:anywhere; }
-.pendingTag { flex:none; display:inline-flex; align-items:center; height:22px; padding-inline:8px; border-radius:999px; background:var(--surface-sunken); color:var(--text-muted); font-size:14px; font-weight:600; }
+.pendingSymbols { min-width:0; color:var(--text-muted); font-size:16px; font-weight:600; line-height:1.4; overflow-wrap:anywhere; }
+.pendingTag { flex:none; display:inline-flex; align-items:center; height:22px; padding-inline:8px; border-radius:999px; background:var(--surface-sunken); color:var(--text-muted); font-size:15px; font-weight:600; }
 /* Hücre en az 50 piksel en (rayda satır başına 6: altışar hisselik küme
    tek satır, sarkan tek logo yok): "GOOGL" (mono 12/600 ≈ 36) ve iki
    satırlık "Sata Döndü" sığar. Kenarlara −6: hücrenin dolgusu logoyu panelin içerik
@@ -62,8 +62,8 @@
 .rows { display:grid; grid-template-columns:minmax(0,1fr); list-style:none; margin:0; padding:0; column-gap:28px; }
 .row { display:grid; grid-template-columns:auto minmax(0,1fr) fit-content(47%); gap:10px; align-items:center; padding:6px 0; min-height:52px; }
 .rows li + li, .more { border-top:1px solid var(--line-soft); }
-.identity { display:grid; min-width:0; gap:2px; font-size:14px; line-height:1.3; color:var(--text-body); overflow-wrap:anywhere; }
-.identity b, .change { font-size:16px; line-height:1.2; font-weight:700; letter-spacing:-.02em; color:var(--text-strong); }
+.identity { display:grid; min-width:0; gap:2px; font-size:15px; line-height:1.3; color:var(--text-body); overflow-wrap:anywhere; }
+.identity b, .change { font-size:17px; line-height:1.2; font-weight:700; letter-spacing:-.02em; color:var(--text-strong); }
 /* Satırda tek kalın öğe (19 Aralık 2026, mobil tur 2): sembol 700 kalır,
    değişim 600'e iner — 390'da satırda iki 700 vardı. */
 .change { font-weight:600; }
@@ -74,7 +74,7 @@
 .identity > span { text-overflow:ellipsis; overflow:hidden; white-space:nowrap; }
 .signal { text-wrap:balance; overflow-wrap:anywhere; color:var(--primary-ink); font-size:13px; line-height:1.35; font-weight:600; }
 .signal[data-alert] { color:var(--down); }
-.more > summary { min-height:44px; display:flex; align-items:center; justify-content:center; gap:6px; cursor:pointer; font-size:14px; font-weight:600; list-style:none; color:var(--primary-ink); }
+.more > summary { min-height:44px; display:flex; align-items:center; justify-content:center; gap:6px; cursor:pointer; font-size:15px; font-weight:600; list-style:none; color:var(--primary-ink); }
 .more summary::-webkit-details-marker { display:none; }
 .more:not([open]) .hide, .more[open] .show { display:none; }
 .more[open] svg { transform:rotate(180deg); }
@@ -88,7 +88,7 @@
 }
 @container technical-home (max-width:280px) {
   .row { grid-template-columns:auto minmax(0,1fr) fit-content(53%); column-gap:6px; }
-  .identity b, .change { font-size:16px; }
+  .identity b, .change { font-size:17px; }
   .counts { gap:4px; }
 }
 .note { margin:0; color:var(--text-muted); font-size:13px; line-height:1.45; }

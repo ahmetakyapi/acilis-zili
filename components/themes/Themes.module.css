@@ -73,7 +73,7 @@
 /* --------------------------------------------------------------------------
    Detay: kapak künyesi
    -------------------------------------------------------------------------- */
-.heroMeta { display:flex; flex-wrap:wrap; gap:6px 18px; margin-top:18px; font-size:14px; color:var(--text-muted); }
+.heroMeta { display:flex; flex-wrap:wrap; gap:6px 18px; margin-top:18px; font-size:15px; color:var(--text-muted); }
 .heroMeta b { font-weight:600; color:var(--text-strong); }
 
 /* --------------------------------------------------------------------------
@@ -87,7 +87,7 @@
    taşındı (ThemeReading.tsx): harita panelin tam genişliğinde. 1440'ta
    harita 1.006 × 479 → 1.278 × 492 piksel (ölçüldü). */
 .mapMain { min-width:0; padding:16px 20px 18px; }
-.mapHint { margin-bottom:12px; font-size:14px; line-height:1.6; color:var(--text-body); }
+.mapHint { margin-bottom:12px; font-size:15px; line-height:1.6; color:var(--text-body); }
 .stage { position:relative; }
 .mapLayout[data-layout="narrow"] { display:none; }
 /* Oranlar `ThemeTreemap` → LAYOUTS ile aynı sayılar. 640-1199 arasında
@@ -147,8 +147,8 @@
   .tileFace { align-items:stretch; justify-content:space-between; padding:9px 10px; border-radius:10px; text-align:left; }
   .tileHead { justify-content:flex-start; }
   .tileLogo { display:flex; width:22px; height:22px; border-radius:6px; }
-  .tileSymbol { font-size:14px; }
-  .tilePct { font-size:15px; }
+  .tileSymbol { font-size:15px; }
+  .tilePct { font-size:16px; }
 }
 /* 10 Kasım akşamı: bu kademede logo 28 → 32, sembol 13 → 15, yüzde 14 →
    16; büyük karoda logo 36 → 40, sembol 17 → 19, ad 13 → 14 ("şirketlerin
@@ -156,8 +156,8 @@
    logo 32 + 8 + beş harfli sembol (15 puntoda ≈ 52) = 92, dolgu 20 ile 112. */
 @container tile (min-width:118px) and (min-height:80px) {
   .tileLogo { width:32px; height:32px; border-radius:9px; }
-  .tileSymbol { font-size:15px; }
-  .tilePct { font-size:16px; }
+  .tileSymbol { font-size:16px; }
+  .tilePct { font-size:17px; }
   .tileName { display:block; }
 }
 /* Büyük karo: yüzde karonun ortasında ve karoyla büyüyor. İlk hâlde
@@ -169,7 +169,7 @@
   .tileLogo { width:40px; height:40px; border-radius:11px; }
   .tileHead { gap:10px; }
   .tileSymbol { font-size:19px; }
-  .tileName { font-size:15px; }
+  .tileName { font-size:16px; }
   /* Tavan 56 → 44 (28 Kasım, Görsel Tur 7): en büyük karo (NVDA +%0,33,
      1440) 56 puntoyla kapaktaki temanın medyanıyla (68) yarışıyordu; en
      büyük punto sonuca gider (arayuz.md), karo ikinci sırada kalır. */
@@ -271,13 +271,13 @@
    ekranda liste tek-iki satırlık bir şerit, haritanın künyesi olarak
    kalıyor. "Diğer N" karosu telefonda tabloya götürür (ThemeTreemap). */
 @media(max-width:639px) { .roster { display:none; } }
-.rosterTitle { display:flex; align-items:baseline; gap:6px; margin-bottom:8px; font-size:15px; font-weight:600; color:var(--text-strong); }
+.rosterTitle { display:flex; align-items:baseline; gap:6px; margin-bottom:8px; font-size:16px; font-weight:600; color:var(--text-strong); }
 .rosterTitle span { font-weight:600; color:var(--text-muted); }
 .rosterList { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:6px 10px; }
 .rosterItem { display:flex; align-items:center; gap:10px; min-height:44px; padding:6px 8px 6px 6px; border-radius:12px; background:var(--surface-sunken); transition:background .18s var(--ease-brand); }
 @media(hover:hover) { .rosterItem:hover { background:var(--primary-tint); } }
 .rosterText { display:flex; flex:1; min-width:0; flex-direction:column; }
-.rosterText b { font-size:14px; font-weight:600; line-height:1.25; color:var(--text-strong); }
+.rosterText b { font-size:15px; font-weight:600; line-height:1.25; color:var(--text-strong); }
 .rosterText small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; color:var(--text-muted); }
 .rosterPct { flex-shrink:0; padding:3px 7px; border-radius:7px; font-size:13px; font-weight:600; }
 
@@ -314,7 +314,7 @@
 .otherLink:focus-visible { outline:2px solid var(--line-focus); outline-offset:-2px; }
 @media(hover:hover) { .otherLink:hover { background:var(--primary-tint); } }
 .otherText { display:flex; flex-direction:column; flex:1; min-width:0; }
-.otherText b { font-size:15px; font-weight:600; color:var(--text-strong); }
+.otherText b { font-size:16px; font-weight:600; color:var(--text-strong); }
 .otherText small { font-size:13px; color:var(--text-muted); }
 /* Logolar üst üste binen yığın değil, aralıklı sıra (10 Kasım): 26'lık
    dört logo −8 bindirmeyle birbirine karışıyor, "+13" çipi son logonun

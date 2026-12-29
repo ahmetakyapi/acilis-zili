@@ -34,7 +34,7 @@
    Sonra ölçümü dosya sonunda, "ÖLÇÜM 3".
    -------------------------------------------------------------------------- */
 
-.panel h2 { font-size:16px; letter-spacing:-.015em; }
+.panel h2 { font-size:17px; letter-spacing:-.015em; }
 
 /* ---- Sektör: künye sütunu, yalnız sığdığı yerde (aşağıda 1280+) ---- */
 .sectorHead, .sector { display:none; }
@@ -52,7 +52,7 @@
 .capShared > span { display:grid; grid-template-columns:auto 5.6ch; justify-content:end; gap:10px; }
 .capShared > span > a { justify-self:end; }
 .shareHead { color:var(--text-muted); font-weight:400; text-align:right; }
-.contribution { color:var(--text-body); font-size:15px; }
+.contribution { color:var(--text-body); font-size:16px; }
 
 /* ---- Telefon (<640): ilk ekran kuralı ----
    Şirket sabit (ortak parça, 136 piksel); Değişim ve Fiyat kaydırmadan, sağ
@@ -68,11 +68,11 @@
   .cap, .cap[data-share] { display:block; }
   .cap > :nth-child(2) { display:none; }
   /* 19 Aralık 2026 (mobil tur): ortak listenin ağırlık merdiveni — üst
-     yuva 16/600, alt yuva 14/500 (gerekçe BoardTable.module.css →
+     yuva 17/600, alt yuva 15/500 (gerekçe BoardTable.module.css →
      "AĞIRLIK"). */
-  .table [data-slot="a"] .cap > :first-child { font-size:16px; font-weight:600; line-height:21px; }
-  .table [data-slot="b"] .cap > :first-child { color:var(--text-body); font-size:14px; font-weight:500; line-height:18px; }
-  .table [data-slot="a"].contribution { color:var(--text-strong); font-size:16px; font-weight:600; }
+  .table [data-slot="a"] .cap > :first-child { font-size:17px; font-weight:600; line-height:21px; }
+  .table [data-slot="b"] .cap > :first-child { color:var(--text-body); font-size:15px; font-weight:500; line-height:18px; }
+  .table [data-slot="a"].contribution { color:var(--text-strong); font-size:17px; font-weight:600; }
 }
 
 /* ---- 640–1023: KAYMAYAN ORTA TABLO (10 Kasım gece, son tur). Önce kap
@@ -273,7 +273,7 @@
    -------------------------------------------------------------------------- */
 /* Pay: basıldığı tek sıralamada (piyasa değeri) gövde mürekkebi, 13 piksel
    (önce 11–12, soluk). */
-.cap[data-share] > :nth-child(2) { color:var(--text-body); font-size:14px; font-weight:600; }
+.cap[data-share] > :nth-child(2) { color:var(--text-body); font-size:15px; font-weight:600; }
 .shareHead { font-size:13px; }
 /* Damga panelin dibinde, künyelerle aynı bant dolgusunda. */
 .stamp { padding:10px 16px 12px; border-top:1px solid var(--line-soft); }
@@ -362,7 +362,7 @@
   /* Satır: kimlik + iki hizalı değer sütunu. */
   .panel .table > tbody > tr { grid-template-columns:minmax(0,1fr) var(--col-a) calc(var(--col-b) + var(--edge-pad)); grid-template-rows:auto auto; align-content:center; column-gap:10px; row-gap:2px; }
   .panel .table > tbody > tr > :is(.priceCell, .capCell, .changeCell, .weekCell) { display:block; width:auto; min-width:0; max-width:none; padding:0; text-align:right; background:none; }
-  .panel .table > tbody > tr > .priceCell { grid-column:2; grid-row:1; align-self:end; color:var(--text-strong); font-size:15px; font-weight:500; line-height:20px; letter-spacing:-.01em; }
+  .panel .table > tbody > tr > .priceCell { grid-column:2; grid-row:1; align-self:end; color:var(--text-strong); font-size:16px; font-weight:500; line-height:20px; letter-spacing:-.01em; }
   .panel .table > tbody > tr > .capCell { grid-column:2; grid-row:2; align-self:start; }
   .panel .table > tbody > tr > .changeCell { grid-column:3; grid-row:1; align-self:end; padding-right:var(--edge-pad); }
   .panel .table > tbody > tr > .weekCell { grid-column:3; grid-row:2; align-self:start; padding-right:var(--edge-pad); }
@@ -378,7 +378,7 @@
   .panel .table :is(.changeCell, .weekCell) > span { display:flex; justify-content:flex-end; gap:0; }
   .panel .table :is(.changeCell, .weekCell) > span > [aria-hidden] { display:none; }
   .panel .table :is(.changeCell, .weekCell) .numeral { min-width:0; padding:0; margin:0; background:none; letter-spacing:-.01em; }
-  .panel .table .changeCell .numeral { font-size:15px; font-weight:600; line-height:20px; }
+  .panel .table .changeCell .numeral { font-size:16px; font-weight:600; line-height:20px; }
   .panel .table .weekCell .numeral { font-size:13px; font-weight:500; line-height:18px; letter-spacing:0; }
 
   /* Gizli: sektör, gün aralığı, Dow katkısı (masaüstünde yerinde). */

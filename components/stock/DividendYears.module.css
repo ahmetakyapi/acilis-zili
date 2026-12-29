@@ -19,7 +19,7 @@
 .count { color:var(--text-muted); font-size:13px; }
 .row dd { display:contents; }
 .lane { --bar-h:12px; min-width:0; }
-.amount { color:var(--text-strong); font-size:16px; font-weight:600; letter-spacing:-.03em; text-align:right; white-space:nowrap; }
+.amount { color:var(--text-strong); font-size:17px; font-weight:600; letter-spacing:-.03em; text-align:right; white-space:nowrap; }
 @media (min-width:640px) { .years { padding-inline:20px; } .amount { font-size:18px; } }
 @media (min-width:1024px) {
   /* Son Ödemeler'in yanında: blok kolonun ortasında değil TEPESİNDE başlar,

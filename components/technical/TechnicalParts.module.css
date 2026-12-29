@@ -35,14 +35,14 @@
 
 /* Çip liste kartındakiyle aynı ölçüde: kapaktaki 19-22 punto burada satırı
    şişirir, kartın kendisi zaten kısa. */
-.stockCard .stancePill { padding:5px 16px; font-size:16px; letter-spacing:.06em; }
+.stockCard .stancePill { padding:5px 16px; font-size:17px; letter-spacing:.06em; }
 
 /* 14 Kasım 2026 (görsel tur): görüşün rengi sol kenarda 3 piksellik iç
    gölgeydi; sitenin ton şeridi ise her yerde TEPEDE 3 piksel (kapak, liste
    kartı, bilanço ve risk kartları). Yan kenar tek tutarsız yerdi; bölüm de
    artık kutusuz (aşağıda "AÇIK BÖLÜM"), tonu başlığın önündeki kısa şerit
    taşıyor (`.stanceGuide[data-tone] .sectionTitle::before`). */
-.stanceGuideLink { display:inline-flex; align-items:center; gap:4px; font-size:14px; font-weight:600; color:var(--primary); }
+.stanceGuideLink { display:inline-flex; align-items:center; gap:4px; font-size:15px; font-weight:600; color:var(--primary); }
 
 .stanceGuideLink:hover { color:var(--primary-hover); }
 
