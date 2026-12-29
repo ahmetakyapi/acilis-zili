@@ -3930,7 +3930,7 @@ const en: typeof tr = {
     capitalOther: "{count} Other Funds",
     capitalOtherOne: "{count} Other Fund",
     capitalLeadAria: "{name}: {share} of tracked capital, {value}.",
-    portfolioLabel: "Stock Portfolio",
+    portfolioLabel: "Portfolio",
     capitalStripAria: "Tracked capital by fund",
     highlightNew: "Opened a Position",
     highlightUp: "Shares Up {pct}",

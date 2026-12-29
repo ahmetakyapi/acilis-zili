@@ -185,3 +185,4 @@
 .impact[data-level="medium"] i:nth-child(-n+2) { background: var(--impact-med); }
 .impact[data-level="high"] i { background: var(--impact-high); }
 .impact[data-level="low"] i:nth-child(1) { background: var(--impact-low, var(--text-muted)); }
+.companies[data-plain] .blank { display:none; }

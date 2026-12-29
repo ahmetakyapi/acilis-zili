@@ -586,6 +586,11 @@
    logolarda fark yok denecek kadar ince. Kutunun dışında (gölge, `inset`
    değil) çünkü karo `overflow-hidden` ve görsel iç halkayı örterdi.
    Yalnız logo plakası; açık tema aynen. */
+/* HARF KAROSU MAT (29 Aralık 2026). Zemini yarı saydam yıkamaydı; logolar üst
+   üste binen dizilerde (Bilançolar gün şeridi, Karşılaştır hazır çiftleri)
+   alttaki harfler üsttekinin içinden okunuyordu ("SJYMDV"). Aynı ton, altında
+   panel yüzeyi. `@layer` içinde: çağrı yerinin zemini ezebilsin. */
+@layer components { .logo-letters { background: linear-gradient(var(--primary-wash), var(--primary-wash)), var(--surface-solid); } }
 :root[data-theme="dark"] .bg-logo-plate { box-shadow: 0 0 0 1px var(--line-strong); }
 /* KULVAR KALINLIĞI ve YUMUŞAK BÜYÜKLÜK TONU (25 Ekim, site geneli karar).
    Büyüklük ve konum şeritleri (ScaleBar, RangeTrack, rapor ve profil

@@ -214,7 +214,6 @@
  .hero:not([data-chart]) .reading { flex-direction:row; flex-wrap:wrap; align-items:baseline; gap:6px 18px; }
  .hero:not([data-chart]) .fundPage { flex-basis:100%; }
 }
-@media(max-width:359px) { .price { font-size:38px; } }
 
 /* ---- Ray kırılımları (1 Aralık 2026) ----
    ≥1200: kart iki satır (ad + sembol / fiyat + hap), mini eğri sağda.
@@ -314,16 +313,17 @@
    1 Aralık 2026 (kompakt kapak, ikinci tur): gövde 390'da 272, 360'ta 300,
    ≥1200'de 144, 768–1199'da 136–137; fon kartı ≥1200'de 73, 768–1199'da
    101 (rayın boyu). */
-.bodySkeleton { display:block; width:100%; height:272px; border-radius:12px; }
+.bodySkeleton { display:block; width:100%; height:284px; border-radius:12px; }
 /* Önce fiyat geldiğinde de aynı ölçüler korunur. Grafiğin boş alanı
    telefonda çizim kadar, geniş ekranda okuma kolonuyla aynı yükseklikte. */
-.hero[data-pending] { min-height:272px; }
+.hero[data-pending] { min-height:284px; } /* 29 Aralık 2026 ölçümü: 390 → 284, 360 → 310, ≥768 → 136 */
+@media(max-width:379px) { .bodySkeleton { height:310px; } .hero[data-pending] { min-height:310px; } }
 .hero[data-pending] .chartCol { min-height:120px; }
 .stampSkeleton { display:flex; align-items:center; height:41px; margin-top:9px; }
 @media(min-width:768px) {
  .fundSkeleton { height:101px; width:170px; }
- .bodySkeleton { height:142px; }
- .hero[data-pending] { min-height:142px; }
+ .bodySkeleton { height:136px; }
+ .hero[data-pending] { min-height:136px; }
  .stampSkeleton { height:18px; }
 }
 @media(min-width:1200px) { .fundSkeleton { width:290px; height:73px; } }
@@ -410,3 +410,25 @@
      sunucusunda koşudan koşuya yer değiştiren tek hidrasyon öznitelik
      uyarısı (önceki ölçümde de vardı; yeniden üretilemedi).
    -------------------------------------------------------------------------- */
+
+/* FİYAT + DEĞİŞİM TEK SATIR (29 Aralık 2026; gerekçe IndexCard.tsx). ≥768'de
+   okuma kolonu dikey akıştı ve yüzde her genişlikte fiyatın altındaydı.
+   Kolon tabanı 260 → 300: dört haneli fiyatta (1.234,56) satır yine sarar,
+   üç hanelide sığar. Telefonda mutlak değişim hapın yanında kalsın diye
+   aralıklar bir basamak dar. */
+.quoteLine { display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; min-width:0; }
+.quoteLine .change { gap:8px; }
+/* Telefon (390, iç en 290): 44 puntoda satır 302 istiyordu; fiyat 40 olunca
+   286. Daha dar ekranda yalnız mutlak değişim alta iner (`contents`), yüzde
+   fiyatın yanında kalır. */
+@media(max-width:767px) {
+  .quoteLine { flex-basis:100%; gap:4px 8px; }
+  /* Bayat fiyat (`data-quiet`) kahraman punto almaz: 18 kalır. */
+  .quoteLine .price:not([data-quiet]) { font-size:40px; }
+  .quoteLine .change { display:contents; }
+  .quoteLine .change > span:last-child { font-size:15px; }
+  .quoteLine .pill { padding:4px 8px; }
+}
+@media(min-width:768px) { .hero[data-chart] { grid-template-columns:minmax(300px,28%) minmax(0,1fr); } }
+@media(min-width:768px) and (max-width:1439px) { .quoteLine .price:not([data-quiet]) { font-size:42px; } }
+@media(max-width:359px) { .quoteLine .price:not([data-quiet]) { font-size:38px; } }

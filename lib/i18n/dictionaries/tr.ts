@@ -4588,7 +4588,7 @@ const tr = {
     capitalOther: "Diğer {count} Fon",
     capitalOtherOne: "Diğer {count} Fon",
     capitalLeadAria: "{name}: takip edilen sermayenin {share} kadarı, {value}.",
-    portfolioLabel: "Hisse Portföyü",
+    portfolioLabel: "Portföy",
     capitalStripAria: "Takip edilen sermayenin fonlara göre dağılımı",
     highlightNew: "Yeni Pozisyon Açtı",
     highlightUp: "Adedi {pct} Artırdı",

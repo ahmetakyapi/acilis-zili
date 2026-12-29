@@ -110,7 +110,8 @@ her kart section çok görsel olmalı"). Her kart ve satır için beş soru; bir
 
 1. Kartın cevabı hangi sayı, ve kartın en büyük puntosu o mu?
 2. Kartta ya da satırda boş kalan bölge var mı (boş hücre, ortası boş satır,
-   uzayan kartta uzamayan çizim)?
+   uzayan kartta uzamayan çizim)? Yüzde ya da buton, yanında yer varken alt
+   satıra inmiş mi?
 3. Sayının yanında onu anlatan çizim var mı, veri varsa neden yok?
 4. Renk, işaret ve çizgi aynı yönü mü söylüyor?
 5. İki temada iç yüzey panelden, mavi gövde metninden ayrışıyor mu?

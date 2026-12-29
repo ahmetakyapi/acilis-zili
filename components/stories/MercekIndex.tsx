@@ -635,7 +635,14 @@ function ArchiveCard({
       <span className={styles.footCast}>
         <span className={styles.footLead}>
           <LogoTile symbol={lead.symbol} logoUrl={lead.logoUrl} size="md" card />
-          <span className={styles.footReading}>
+          {/* YÜZDE SEMBOLÜN YANINDA (29 Aralık 2026): öteki şirket yok, tek
+              ya da kendi satırına iniyorsa (üç ve fazlası) birincilin sağı
+              boştur. Yalnız ikide iki satır kalır: tek satır ötekileri alta
+              itip kartı uzatıyordu (canlı 1440, TSM kartı). */}
+          <span
+            className={styles.footReading}
+            data-inline={(lead.sinceEvent !== null && footOthers.length + (footRest > 0 ? 1 : 0) !== 2) || undefined}
+          >
             <span className={cn("numeral", styles.footSymbol)}>
               {lead.symbol}
               {lead.sinceEvent === null && (

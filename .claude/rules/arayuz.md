@@ -78,6 +78,13 @@ bakmaya gerek duymadan". Yeni ya da değişen her kart bu listeden geçer:
 - **Kart tek soruya cevap verir, cevap en büyük puntodur.** Hareket kartında
   yüzde (26–28), fiyat ikinci (15–18), ad 14–15, künye 13. Aynı kartta iki
   sayı aynı boyda durmaz. Örnek: `components/today/IndexLive.tsx`.
+- **Yüzde sayının yanında, sığmazsa altında** (sahibinin sözü: "yüzdesel
+  değişim alt satıra kayıyor, yer varsa başlığın yanında yazabilir"): fiyat ile
+  değişim tek sarma satırıdır (`flex-wrap`), kolon akışı yüzdeyi zorla alta
+  indirmez. Örnek: `components/markets/IndexCover.module.css` (`.quoteLine`).
+  Seçici ve oklar da başlığın yanında durur, uzun başlık kalan yere sarar.
+- **Logosuz harf karoları üst üste binmez** (harf örtülür); bindirme yalnız
+  gerçek logoda.
 - **Saat okunur:** TR saati 32, New York 20; zil karosunda 24
   (`LiveClock.module.css`, `BellLedger.module.css`). Tablette 26 / 14; telefonda karşılamada
   yalnız NY saati küçük durur (19 Aralık kararı sürüyor).

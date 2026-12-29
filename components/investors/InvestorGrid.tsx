@@ -56,7 +56,8 @@ import styles from "./InvestorsIndex.module.css";
  *   - ÖLÇÜNÜN KÜNYESİ SAYININ ÜSTÜNDE. "Sermayedeki Payı" pay çizgisinin
  *     ALTINDA, sayıdan kopuk duruyordu; şimdi iki ölçü iki künyesiyle aynı
  *     satırda: solda "Sermayedeki Payı" / %61, sağda "Hisse Portföyü" /
- *     299 Mr $, altında çizgi. Künye–sayı–çizgi tek blok.
+ *     299 Mr $, altında çizgi. Künye–sayı–çizgi tek blok. (29 Aralık 2026:
+ *     künye "Portföy"; telefonda "Hisse Por…" diye kesiliyordu.)
  *   - "ÇEYREĞİN EN BÜYÜK HAMLESİ". En alttaki tek hisse + "Artırdı %45"
  *     hapı ne olduğunu söylemiyordu (sahibinin itirazı). Satırın üstünde
  *     künyesi, hisse sembolün yanında adıyla, hap neyin değiştiğini

@@ -27,7 +27,7 @@ import {
   type ProbEvent,
 } from "@/lib/probabilities";
 import { readerDayOffset, TR_ZONE, formatInZone, zoneDateKey } from "@/lib/session-clock";
-import { cn, formatEtDateCompact, formatPercentPlain, formatPrice, relativeDayLabel } from "@/lib/utils";
+import { cn, formatEtDateCompact, formatLevelPercent, formatPercentPlain, relativeDayLabel } from "@/lib/utils";
 import { ProbabilityLine, type LineRow, type LineSeries } from "./ProbabilityLine";
 import { ProbabilityStack, RatePath, RecessionHistory, etOf, pct, shareMap, shareText } from "./ProbabilityParts";
 import styles from "./Probabilities.module.css";
@@ -410,6 +410,11 @@ export function ElectionPanel({ snapshot, locale, t }: { snapshot: ProbabilitySn
      seçimden bir gün önce karta çıkar; o güne kadar künyeler panelinde
      (kart ilk ekrana sığsın: 1280×800'de bu satır 30 piksel aşıyordu). */
   const pollsSoon = started || days <= 1;
+  /* SEÇİM BİTTİ, FİYAT YOK: kart çizilmez (29 Aralık 2026). 3 Kasım'dan sonra
+     kontratlar kapandı ve üç kartlık sıranın ortasında yalnız "verisi yok"
+     yazan boş bir kart duruyordu. Seçimden önceki arızada kart söylemeye
+     devam eder. */
+  if (started && !hasAny) return null;
   const meta = started ? p.electionMeta : days > 0 ? p.electionMetaDays.replace("{n}", String(days)) : p.electionMetaToday;
   return (
     <Panel id={CARD_ANCHORS.election} className={styles.card}>
@@ -535,7 +540,7 @@ export function CpiPanel({ snapshot, locale, t }: { snapshot: ProbabilitySnapsho
         <ol className={styles.ladder} aria-label={p.cpiAria}>
           {steps.map((step) => (
             <li key={step.threshold}>
-              <span>{p.cpiAbove.replace("{n}", formatPrice(step.threshold, locale, { digits: 1 }))}</span>
+              <span>{p.cpiAbove.replace("{n}", formatLevelPercent(step.threshold, locale, 1))}</span>
               <span className={cn("value-lane", styles.lane)} aria-hidden>
                 <span className="value-bar" data-motion-draw="line" style={{ left: 0, width: `${step.above * 100}%` }} />
                 <i className="value-notch" data-quiet style={{ left: "50%" }} />
@@ -545,7 +550,7 @@ export function CpiPanel({ snapshot, locale, t }: { snapshot: ProbabilitySnapsho
           ))}
         </ol>
         <p className={styles.note}>
-          {median !== null ? p.cpiMedian.replace("{value}", formatPercentPlain(median, locale, 2)) : p.cpiNoMedian} {p.cpiNote}
+          {median !== null ? p.cpiMedian.replace("{value}", formatLevelPercent(median, locale, 2)) : p.cpiNoMedian} {p.cpiNote}
         </p>
       </div>
     </Panel>

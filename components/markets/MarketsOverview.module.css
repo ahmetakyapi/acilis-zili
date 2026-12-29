@@ -197,13 +197,19 @@ a.tile:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; 
  .tileNote { display:none; }
  /* Birinci karo iki sütun: yatay düzen, ad görünür (sarar, kesilmez). */
  .tiles[data-count="5"] > li:first-child { grid-column:span 2; }
- .tiles[data-count="5"] > li:first-child .tile { display:grid; grid-template-columns:auto minmax(0,1fr); grid-template-areas:"logo symbol" "logo name" "pct pct" "lane lane"; align-items:center; gap:0 10px; padding:12px 12px 10px; text-align:left; }
+ .tiles[data-count="5"] > li:first-child .tile { display:grid; grid-template-columns:auto minmax(0,1fr) auto; grid-template-rows:1fr 1fr auto; grid-template-areas:"logo symbol pct" "logo name name" "lane lane lane"; align-items:center; gap:0 10px; padding:14px 12px 10px; text-align:left; } /* yüzde adın yanında: iki sütunluk karoda yer var (29 Aralık 2026) */
  .tiles[data-count="5"] > li:first-child .tileLogo { grid-area:logo; width:36px !important; height:36px !important; margin:0; }
  .tiles[data-count="5"] > li:first-child .tileSymbol { grid-area:symbol; align-self:end; line-height:1.2; }
  .tiles[data-count="5"] > li:first-child .tileName { grid-area:name; display:block; align-self:start; overflow:visible; white-space:normal; text-overflow:clip; text-wrap:pretty; line-height:1.3; }
  .tiles[data-count="5"] > li:first-child .tileNote { grid-area:name; display:block; align-self:start; margin:0; }
- .tiles[data-count="5"] > li:first-child .tilePct { grid-area:pct; margin:8px 0 8px; font-size:18px; }
- .tiles[data-count="5"] > li:first-child .tileLane { grid-area:lane; }
+ .tiles[data-count="5"] > li:first-child .tilePct { grid-area:pct; align-self:end; margin:0; font-size:21px; line-height:1.1; }
+ .tiles[data-count="5"] > li:first-child .tileLane { grid-area:lane; align-self:end; }
+}
+/* ≤379: karo ~95, sembol ile iki haneli yüzde yan yana sığmıyor; yüzde alta
+   iner (29 Aralık 2026). Üstteki "yüzde adın yanında" yalnız yer varken. */
+@media(max-width:379px) {
+ .tiles[data-count="5"] > li:first-child .tile { grid-template-columns:auto minmax(0,1fr); grid-template-rows:auto auto 1fr auto; grid-template-areas:"logo symbol" "logo name" "pct pct" "lane lane"; }
+ .tiles[data-count="5"] > li:first-child .tilePct { align-self:center; margin:4px 0; font-size:18px; }
 }
 @media(prefers-reduced-motion:reduce) { .tile { transition:none; } }
 

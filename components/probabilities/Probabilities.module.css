@@ -405,3 +405,8 @@ div.cardFoot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16p
 /* Katlama anahtarı telefonda 44 piksel hedef (önce 18; 390'da ölçüldü).
    Eksi dış boşluk başlık satırını uzatmaz. */
 @media (max-width: 767px) { .foldToggle { min-height: 44px; margin-block: -13px; } }
+
+/* Seçim kartı düşünce iki kart iki eşit sütun (gerekçe ElectionPanel). */
+@media (min-width: 1200px) { .cards:not(:has(> :nth-child(3))) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Resesyon da düşerse tek kalan kart satırı kaplar. */
+@media (min-width: 768px) { .cards > :only-child { grid-column: 1 / -1; } }

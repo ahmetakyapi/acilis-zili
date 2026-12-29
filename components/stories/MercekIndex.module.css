@@ -723,3 +723,5 @@
   .emptyMark { width:72px; }
   .emptyCopy { flex-basis:calc(100% - 84px); }
 }
+
+.footReading[data-inline] { flex-direction:row; align-items:baseline; gap:8px; }

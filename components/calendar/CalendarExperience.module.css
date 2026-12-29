@@ -880,3 +880,7 @@ a.cell[aria-current="true"] .cellNum strong { color:var(--primary-ink); }
   .aheadWeek .weekVolume { display:block; flex-basis:100%; margin-block:8px 3px; }
   .aheadHigh { padding-top:4px; }
 }
+
+/* GÖRÜNÜM SEÇİCİ BAŞLIĞIN YANINDA (29 Aralık 2026). Yıl değişen haftada uzun
+   aralık seçiciyi tek başına alt satıra itiyordu; başlık kalan yere sarar. */
+@media(max-width:767px) { .panelHead { column-gap:8px; } .panelHead > h2 { flex:1 1 6rem; width:auto; font-size:16px; line-height:1.25; text-wrap:wrap; } .headSeg a { padding-inline:11px; } }

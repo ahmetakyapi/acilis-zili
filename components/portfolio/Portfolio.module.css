@@ -1819,3 +1819,10 @@
     background: none;
   }
 }
+
+/* GÜN DEĞİŞİMİ DEĞERİN KARŞISINDA (29 Aralık 2026; "yer varsa yanında").
+   Tutarın sağı boştu, değişim iki satır altta 13 puntoydu. Sığmazsa sarar. */
+.posValue { flex-flow:row wrap; align-items:baseline; column-gap:12px; }
+.posValue > .posLabel, .posValue > .posValueTl { flex-basis:100%; }
+.posValue > .posValueTl { order:2; }
+.posValue > .posDay { order:1; margin:0 0 0 auto; font-size:var(--text-small); font-weight:600; }

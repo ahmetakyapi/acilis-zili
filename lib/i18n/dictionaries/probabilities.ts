@@ -10,10 +10,10 @@
 
 export const probabilitiesTr = {
   title: "Olasılıklar",
-  subtitle: "Fed kararı, ara seçim ve resesyon için piyasa olasılıkları.",
+  subtitle: "Fed kararı, enflasyon ve resesyon için piyasa olasılıkları.",
   metaDescription:
-    "Fed'in sıradaki faiz kararı, 2026 ABD ara seçimi ve resesyon için tahmin piyasasında fiyatlanan olasılıklar: kaynağı ve saatiyle.",
-  menuHint: "Fed ve Seçim Olasılıkları",
+    "Fed'in sıradaki faiz kararı, enflasyon ve resesyon için tahmin piyasasında fiyatlanan olasılıklar: kaynağı ve saatiyle.",
+  menuHint: "Fed ve Resesyon Olasılıkları",
 
   /* Veriden tek cümle — şablon + veri (lib/probabilities.ts → composeLead); görsel turdan beri tepe şeridinin ekran okuyucu özeti. */
   leadPrefix: "Piyasa fiyatlarına göre ",
@@ -110,7 +110,7 @@ export const probabilitiesTr = {
   no: "Hayır",
   cpiTitle: "Sıradaki Aylık Enflasyon",
   cpiMeta: "{month} TÜFE · {date} Açıklanıyor",
-  cpiAbove: "%{n} Üstü",
+  cpiAbove: "{n} Üstü",
   cpiMedian: "Piyasanın orta tahmini: aylık ~{value}.",
   cpiNoMedian: "Orta tahmin merdivenin dışında kalıyor.",
   cpiNote: "Her basamak ayrı bir kontrat: aylık TÜFE değişiminin o eşiği aşma olasılığı.",
@@ -170,10 +170,10 @@ export const probabilitiesTr = {
 
 export const probabilitiesEn: typeof probabilitiesTr = {
   title: "Probabilities",
-  subtitle: "What markets price for the Fed, the midterms and a recession.",
+  subtitle: "What markets price for the Fed, inflation and a recession.",
   metaDescription:
-    "Prediction-market probabilities for the Fed's next rate decision, the 2026 US midterms and a recession, with source and time.",
-  menuHint: "Fed and Midterm Odds",
+    "Prediction-market probabilities for the Fed's next rate decision, inflation and a recession, with source and time.",
+  menuHint: "Fed and Recession Odds",
 
   leadPrefix: "Market prices put ",
   leadFed: "the odds of {move} at the {date} Fed meeting at {p}",
@@ -263,7 +263,7 @@ export const probabilitiesEn: typeof probabilitiesTr = {
   no: "No",
   cpiTitle: "Next Monthly Inflation",
   cpiMeta: "{month} CPI · Out {date}",
-  cpiAbove: "Above {n}%",
+  cpiAbove: "Above {n}",
   cpiMedian: "The market's middle estimate: about {value} month over month.",
   cpiNoMedian: "The middle estimate falls outside the ladder.",
   cpiNote: "Each step is a separate contract: the probability that monthly CPI change exceeds that threshold.",

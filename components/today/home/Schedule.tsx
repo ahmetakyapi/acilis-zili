@@ -110,6 +110,7 @@ function WeekAheadList({
         const relative = offset === 0 ? t.calendar.today : offset === 1 ? t.calendar.tomorrow : null;
         const reportLabel = reports === 1 ? t.today.weekReport : t.today.weekReports.replace("{count}", String(reports));
         const companies = preview.map(({ symbol, name }) => name ? `${name} (${symbol})` : symbol);
+        const plain = preview.every(({ symbol, logo }) => !(logo ?? logoSrc(symbol, null)));
         const firstHigh = events.findIndex((event) => event.importance === "high");
         const name = full.format(date);
         // Hafta görünümü bugünden 6 gün sonrasına dek. Yedinci günün
@@ -155,7 +156,11 @@ function WeekAheadList({
               {reports > 0 && (
                 <Link href={`/bilancolar${view}#earnings-day-${day}`} prefetch={false} className={styles.reports}
                   aria-label={`${name} · ${reportLabel} · ${companies.join(", ")}`}>
-                  <span className={styles.companies} aria-hidden>
+                  {/* GÜNDE HİÇ LOGO YOKSA YER TUTUCU DA YOK (29 Aralık 2026):
+                      altı bina ikonu hiçbir şey söylemiyor, adların 34
+                      pikselini alıyordu ("Saba Capital Inco…"). Logolu gün
+                      hizası için yuvayı korur. */}
+                  <span className={styles.companies} aria-hidden data-plain={plain || undefined}>
                     {preview.slice(0, WEEK_PREVIEW_SHOWN).map((item, index) => (
                       <Company key={item.symbol} {...item} title={companies[index]} />
                     ))}
@@ -176,7 +181,7 @@ function WeekAheadList({
                       ÜÇ YEDEK"): `hidden` + `data-fill`, `FillColumn` sığarsa
                       açar. `hidden`ı React değil doldurucu değiştirir. */}
                   {preview.length > WEEK_PREVIEW_SHOWN && (
-                    <span className={cn(styles.companies, styles.companiesMore)} aria-hidden data-fill="" hidden suppressHydrationWarning>
+                    <span className={cn(styles.companies, styles.companiesMore)} aria-hidden data-plain={plain || undefined} data-fill="" hidden suppressHydrationWarning>
                       {preview.slice(WEEK_PREVIEW_SHOWN).map((item, index) => (
                         <Company key={item.symbol} {...item} title={companies[WEEK_PREVIEW_SHOWN + index]} />
                       ))}
