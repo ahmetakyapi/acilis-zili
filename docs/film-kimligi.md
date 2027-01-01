@@ -41,7 +41,7 @@ kurulmadan önce oradan yeniden oku: token değiştiyse film token'ı izler.
 
 ## 2. Yazı
 
-- **Tek aile: Schibsted Grotesk** (değişken 400–900, SIL OFL, Google Fonts);
+- **Tek aile: Google Sans Flex** (değişken 400–900, SIL OFL, Google Fonts; 1 Ocak 2027’de site fontuyla birlikte değişti);
   `LICENSES.csv`e satırı girer. Mono yalnız sembolde (`NVDA`, `SPY`).
 - Türkçe imler korunur: `İ Ş Ğ Ü Ö Ç` telefon boyunda okunmalı. Büyük harf
   `toLocaleUpperCase("tr-TR")`; `capitalize` yok.

@@ -100,7 +100,7 @@ export async function stockOgImage(symbol: string, locale: Locale) {
                 style={{
                   fontSize: 58,
                   fontWeight: 700,
-                  letterSpacing: "-0.04em",
+                  letterSpacing: "-0.02em",
                   color: C.strong,
                   lineHeight: 1,
                 }}
@@ -119,11 +119,11 @@ export async function stockOgImage(symbol: string, locale: Locale) {
           ) : undefined
         }
         footer={
-          <>
+          <div style={{ display: "flex", gap: 12 }}>
             <Chip tone="primary">{symbol}</Chip>
             {sector && <Chip>{clip(sector, 30)}</Chip>}
             {info?.marketCap ? <Chip>{`≈ ${formatMoneyCompact(info.marketCap, locale)}`}</Chip> : null}
-          </>
+          </div>
         }
       >
         <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 40 }}>

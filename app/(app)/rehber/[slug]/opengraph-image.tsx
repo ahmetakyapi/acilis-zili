@@ -41,12 +41,12 @@ export default async function GuideOgImage({
         eyebrow={t.nav.guide} locale={locale}
         footer={
           article ? (
-            <>
+            <div style={{ display: "flex", gap: 12 }}>
               <Chip tone="primary">
                 {guideTopicLabel(article.topic, locale)}
               </Chip>
               <Chip>{`${readingMinutes(article.bodyMd)} ${t.guide.readMinutes}`}</Chip>
-            </>
+            </div>
           ) : undefined
         }
       >

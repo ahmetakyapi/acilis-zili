@@ -11,7 +11,7 @@ import {
   type StoryFigure,
 } from "@/lib/earnings-story";
 import { WEEK_OG_SIZES } from "@/lib/earnings-week-og";
-import { BrandLock, C, DayRailMark, VERDICT_OG } from "@/lib/og";
+import { BrandLock, C, DayRailMark, OG_FONT_STACK, VERDICT_OG } from "@/lib/og";
 import { formatEtDateCompact, formatMoneyCompact, formatPercent, formatPercentPlain, formatPrice } from "@/lib/utils";
 
 /**
@@ -130,7 +130,7 @@ function Pair({ scale, items }: { scale: Scale; items: { label: string; value: s
       {items.map((item) => (
         <div key={item.label} style={{ display: "flex", flexDirection: "column", gap: 4 }}>
           <span style={{ fontSize: scale.label, color: C.muted }}>{item.label}</span>
-          <span style={{ fontSize: scale.value, fontWeight: 700, color: C.strong, letterSpacing: "-0.02em" }}>
+          <span style={{ fontSize: scale.value, fontWeight: 700, color: C.strong, letterSpacing: "-0.01em" }}>
             {item.value}
           </span>
         </div>
@@ -231,7 +231,7 @@ function Body({
         {card.recorded && (
           <Block scale={scale}>
             <Label scale={scale}>{s.expectEps}</Label>
-            <span style={{ fontSize: scale.big, fontWeight: 700, color: C.strong, letterSpacing: "-0.04em" }}>
+            <span style={{ fontSize: scale.big, fontWeight: 700, color: C.strong, letterSpacing: "-0.02em" }}>
               {formatPrice(card.recorded.eps, locale, { currency })}
             </span>
             <span
@@ -300,7 +300,7 @@ function Body({
       <div style={{ display: "flex", flexDirection: "column", gap: scale.gap }}>
         <Block scale={scale}>
           <Label scale={scale}>{s.reactionMove}</Label>
-          <span style={{ fontSize: scale.big, fontWeight: 700, color: up ? C.up : C.down, letterSpacing: "-0.04em", lineHeight: 1.05 }}>
+          <span style={{ fontSize: scale.big, fontWeight: 700, color: up ? C.up : C.down, letterSpacing: "-0.02em", lineHeight: 1.05 }}>
             {formatPercent(movePct, locale, 1)}
           </span>
           <span style={{ fontSize: scale.label, color: C.muted }}>{timing === "bmo" ? s.reactionBmo : s.reactionAmc}</span>
@@ -358,7 +358,7 @@ function Body({
           fontSize: scale.value * 1.15,
           fontWeight: 700,
           lineHeight: 1.3,
-          letterSpacing: "-0.02em",
+          letterSpacing: "-0.01em",
           color: C.strong,
         }}
       >
@@ -386,14 +386,14 @@ function Body({
           background: C.surface,
         }}
       >
-        <span style={{ fontSize: scale.big, fontWeight: 700, color: C.strong, lineHeight: 1, letterSpacing: "-0.04em" }}>
+        <span style={{ fontSize: scale.big, fontWeight: 700, color: C.strong, lineHeight: 1, letterSpacing: "-0.02em" }}>
           {card.score}
         </span>
         <span style={{ fontSize: scale.label, color: C.muted }}>{s.scoreOf}</span>
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
         <Label scale={scale}>{s.verdict}</Label>
-        <span style={{ fontSize: scale.big * 0.8, fontWeight: 700, color: tone.fg, letterSpacing: "-0.03em" }}>
+        <span style={{ fontSize: scale.big * 0.8, fontWeight: 700, color: tone.fg, letterSpacing: "-0.015em" }}>
           {verdictLabel(verdict, t)}
         </span>
       </div>
@@ -441,7 +441,7 @@ export function StoryOgCard({
         gap: scale.gap,
         padding: `${scale.pad}px ${scale.pad}px ${scale.pad * 0.8}px`,
         background: C.surface,
-        fontFamily: "Schibsted",
+        fontFamily: OG_FONT_STACK,
       }}
     >
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
@@ -498,7 +498,7 @@ export function StoryOgCard({
             style={{
               fontSize: scale.title,
               fontWeight: 700,
-              letterSpacing: "-0.04em",
+              letterSpacing: "-0.02em",
               lineHeight: 1.05,
               color: C.primary,
             }}

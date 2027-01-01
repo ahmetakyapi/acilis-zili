@@ -178,7 +178,7 @@ export default async function AnalysisOgImage({
           </div>
         }
         footer={
-          <>
+          <div style={{ display: "flex", gap: 12 }}>
             <Chip tone="primary">
               {symbol}
               {row.exchange ? ` · ${row.exchange}` : ""}
@@ -196,7 +196,7 @@ export default async function AnalysisOgImage({
                 )}
               </Chip>
             )}
-          </>
+          </div>
         }
       >
         {/* Şirket adı kartın manşeti; uzun adlar (ör. "Palantir

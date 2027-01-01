@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { LOCAL_LOGOS, LOGO_FILE_OVERRIDES } from "@/lib/logo-manifest";
-import { BrandLock, C, DayRailMark } from "@/lib/og";
+import { BrandLock, C, DayRailMark, OG_FONT_STACK } from "@/lib/og";
 import {
   allocateSlots,
   dayLabel,
@@ -166,7 +166,7 @@ function Entry({
         style={{
           fontSize: scale.ticker,
           fontWeight: 700,
-          letterSpacing: "-0.02em",
+          letterSpacing: "-0.01em",
           color: C.strong,
           lineHeight: 1,
         }}
@@ -340,7 +340,7 @@ export function WeekOgCard({
           style={{
             fontSize: portrait ? 58 : 30,
             fontWeight: 700,
-            letterSpacing: "-0.04em",
+            letterSpacing: "-0.02em",
             color: C.strong,
             lineHeight: 1.05,
           }}
@@ -383,7 +383,7 @@ export function WeekOgCard({
         }}
       >
         <div style={{ display: "flex", flexDirection: "column", width: 160, flexShrink: 0, gap: 4 }}>
-          <span style={{ fontSize: 30, fontWeight: 700, color: C.strong, letterSpacing: "-0.02em" }}>
+          <span style={{ fontSize: 30, fontWeight: 700, color: C.strong, letterSpacing: "-0.01em" }}>
             {label.weekday}
           </span>
           <span style={{ fontSize: 24, color: C.muted }}>{label.day}</span>
@@ -427,7 +427,7 @@ export function WeekOgCard({
         gap: portrait ? 28 : 18,
         background: portrait ? C.surface : C.page,
         padding: portrait ? "56px 56px 48px" : "32px 36px 28px",
-        fontFamily: "Schibsted",
+        fontFamily: OG_FONT_STACK,
       }}
     >
       {header}

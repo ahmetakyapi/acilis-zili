@@ -41,7 +41,7 @@ test("e-posta kullanıcı adını kaçışlıyor, bağlantı iki gövdede de var
   assert.ok(mail.html.includes("16 Ekim 2026 · 18:04 İstanbul"));
   /* Bant GIF'i ve marka fontu sitenin kökünden — üçüncü tarafa istek yok. */
   assert.ok(mail.html.includes("https://example.com/email/hero.gif"));
-  assert.ok(mail.html.includes("https://example.com/email/schibsted-grotesk-latin.woff2"));
+  assert.ok(mail.html.includes("https://example.com/email/google-sans-flex-latin.woff2"));
   assert.ok(!/fonts\.(googleapis|gstatic)\.com/.test(mail.html));
 });
 
