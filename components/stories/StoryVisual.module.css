@@ -71,3 +71,12 @@
   .cast[data-dense] .castRow:last-child:nth-child(odd) .castClose { flex-direction:row; align-items:baseline; gap:4px 8px; }
 }
 .castScale { width:56px; }
+
+/* TELEFONDA SIKI ŞİRKET SATIRI (1 Ocak 2027, puanlama turu): satır 80
+   pikseldi ve dört şirket öne çıkan yazının yarısını tutuyordu. */
+@media (max-width:639.98px) {
+  .cast .castRow { padding-block:8px; }
+  .cast .castRow > span:nth-child(2) > span:first-child { font-size:16px; }
+  .cast .castRow > span:last-child { font-size:16px; }
+  .cast .castClose { gap:2px; }
+}

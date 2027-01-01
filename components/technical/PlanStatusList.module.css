@@ -135,3 +135,10 @@
   .id { justify-content: space-between; }
   .leadLabel { max-width: none; }
 }
+
+/* Dört anahtar 390'da tek satır (1 Ocak 2027); 320'de yine sarar. */
+@media (max-width:639.98px) {
+  .keys { gap:6px 10px; }
+  .keys li { gap:5px; }
+  .keyZone { width:14px; }
+}

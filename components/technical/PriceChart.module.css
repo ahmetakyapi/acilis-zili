@@ -165,3 +165,10 @@
    aynı uzaklıklar iki panel aşağıdaki "Seviyeler"de çubuğuyla duruyor;
    390'da ~320 piksellik tekrardı. Grafikteki seviye çizgileri yerinde. */
 @media (max-width: 639.98px) { .levels { display: none; } }
+
+/* Telefonda okuma satırı künye ölçüsünde (1 Ocak 2027): başlangıçta
+   kapağın hemen üstteki büyük fiyatını tekrarlıyor; parmak gezerken gün ve
+   fiyat yine burada değişiyor. */
+@media (max-width:639.98px) {
+  .readPrice b { font-size:var(--text-small); letter-spacing:0; }
+}
