@@ -188,6 +188,20 @@ az_pg_tool() {
 	return 1
 }
 
+# İstemci yoksa PGDG'den (resmî PostgreSQL deposu) kurar. ROOT ister.
+# 1 Ocak 2027: Neon sunucusu 18'e geçmişti, setup yalnız 17'yi kurmuştu;
+# sürüm tahmin edilmez, sunucuya sorulup gereken istemci o an kurulur.
+az_ensure_pg_client() {
+	local major=$1
+	[[ "$major" =~ ^[0-9]+$ ]] || return 1
+	az_pg_tool pg_dump "$major" >/dev/null && return 0
+	az_note "postgresql-client-$major (PGDG) kuruluyor"
+	[[ -x /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh ]] || return 1
+	/usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y >/dev/null </dev/null || return 1
+	DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends "postgresql-client-$major" >/dev/null </dev/null || return 1
+	az_pg_tool pg_dump "$major" >/dev/null
+}
+
 # Erişim hatasının sınıfı (psql/pg_dump stderr metninden): quota | auth | network | other.
 az_failure_kind() {
 	local text=${1-}

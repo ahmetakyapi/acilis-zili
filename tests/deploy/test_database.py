@@ -117,6 +117,13 @@ class MergeSqlTest(unittest.TestCase):
         # Yalnız Neon'da olan tablo dokunulmaz.
         self.assertNotIn("eski_tablo", text)
 
+    def test_deliberately_deleted_rows_stay_deleted(self):
+        # 0050 yerelde BRK-B'yi sildi; Neon'un 4 Aralık hâli geri getirmesin.
+        catalog = {"tables": {"symbols": {"columns": [col("symbol", notnull=True), col("name")], "uniques": [["symbol"]]}}, "source": {"symbols": ["symbol", "name"]}, "fks": []}
+        stage = next(line for line in db_merge.merge_sql(catalog).splitlines() if 'create temp table "stage__symbols"' in line)
+        self.assertIn("""where not (s."symbol" = 'BRK-B' and exists""", stage)
+        self.assertNotIn(" where not (", next(line for line in self.sql().splitlines() if 'create temp table "stage__stories"' in line))
+
     def test_sequences_bumped(self):
         self.assertIn("select setval(pg_get_serial_sequence('public.\"sayac\"', 'id'), greatest((select max(\"id\") from public.\"sayac\"), 1));", self.sql())
 
@@ -208,6 +215,12 @@ class StaticTest(unittest.TestCase):
     def test_root_scripts_check_euid(self):
         for name in ["postgres-setup.sh", "db-switch.sh", "db-admin.sh", "db-merge-from-neon.sh"]:
             self.assertIn("[[ $EUID -eq 0 ]]", (DEPLOY / name).read_text(), name)
+
+    def test_merge_installs_the_client_the_server_needs(self):
+        # Neon 18'e geçti, setup 17 kurmuştu (1 Ocak 2027): sürüm sunucudan okunur, istemci dökümden önce kurulur.
+        text = (DEPLOY / "db-merge-from-neon.sh").read_text(encoding="utf-8")
+        self.assertLess(text.index("az_server_major"), text.index('az_ensure_pg_client "$major"'))
+        self.assertLess(text.index('az_ensure_pg_client "$major"'), text.index('pg_dump_bin=$(az_pg_tool'))
 
     def test_backup_never_overwrites_unmerged_neon(self):
         text = (DEPLOY / "db-backup.sh").read_text()

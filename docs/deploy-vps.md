@@ -372,7 +372,10 @@ Neon satırı aktarılmaz), kullanıcı kullanıcı adı ya da e-postayla eşlen
 ona bağlı her satır (portföy, listeler, alarmlar, bildirimler…) yerel
 kimliğe bağlanır; aynı adlı takip listesi yereliyle birleşir. Önce otomatik
 yerel yedek (`…-birlesme-oncesi.dump`). Neon hâlâ 402 verirse iş "kotada"
-deyip yeşil biter. Döküm 12 saat yeniden kullanılır (Neon'dan iki kez
+deyip yeşil biter. Neon'un sürümüne uyan `pg_dump` sunucuda yoksa PGDG'den
+kendiliğinden kurulur (`az_ensure_pg_client`; 1 Ocak'ta Neon 18, sunucu 16
+idi). Bizde bilerek silinmiş satır (`BRK-B`) geri gelmez (`SKIP_ROWS`,
+`deploy/db_merge.py`); raporda `symbols`ın "neon" sayısı bu yüzden bir eksiktir. Döküm 12 saat yeniden kullanılır (Neon'dan iki kez
 okunmaz). Bittiğinde gece yedeği Neon'a da yazmaya başlar.
 
 **Arıza ve geri dönüş.**

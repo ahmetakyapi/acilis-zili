@@ -74,7 +74,7 @@ Sıra öncelikli değil, hepsinin bilinçli olarak beklediği yerler.
          `getDividendHistory` (bölünmeye göre bugünkü pay başına, yalnız bu
          menkulün ödemeleri). `/hisse/BRK-B` BRK.B'ye yönleniyor; `symbols`
          tablosundaki ikinci satırı 0050 sildi (sahibinin onayı, 25 Aralık;
-         Neon birleştirmesi satırı geri getirirse aynı silme gerekir).
+         Neon birleştirmesi de onu geri getirmez: `SKIP_ROWS`).
       5. ~~Makro ve takvim~~ BİTTİ (25 Aralık 2026): Fed faizi hedef
          aralıktan (`getFedTarget`), karar sonucu Fed bülteninden; 2027 TÜFE,
          PCE, istihdam, FOMC ve tutanaklar günlük senkronla canlıya gidiyor

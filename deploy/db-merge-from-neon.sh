@@ -77,7 +77,8 @@ else
 		az_die "Neon'a ulaşılamıyor ($kind)"
 	fi
 	major=$(az_server_major "$neon_url") || az_die "Neon sürümü okunamadı"
-	pg_dump_bin=$(az_pg_tool pg_dump "$major") || az_die "Neon $major için pg_dump yok: sudo apt-get install postgresql-client-$major (PGDG; postgres-setup.sh PG_CLIENT_EXTRA=$major)"
+	az_ensure_pg_client "$major" || az_die "Neon $major için pg_dump kurulamadı: sudo apt-get install postgresql-client-$major (PGDG)"
+	pg_dump_bin=$(az_pg_tool pg_dump "$major") || az_die "Neon $major için pg_dump yok"
 	az_note "Neon dökülüyor (sunucu $major, $(basename "$(dirname "$(dirname "$pg_dump_bin")")") istemcisi)"
 	az_with_url "$neon_url" "$pg_dump_bin" --no-owner --no-acl -n public -n drizzle -f "$dump.part" || { rm -f "$dump.part"; az_die "Neon dökümü düştü"; }
 	# pg_dump 17'nin başlığındaki `SET transaction_timeout` 16 sunucuda yok.

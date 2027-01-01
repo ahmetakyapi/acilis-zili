@@ -32,6 +32,7 @@ KURALLAR
   - ŞEMA FARKI. Yalnız iki tarafta da olan sütunlar taşınır; yerelde
     NOT NULL ve varsayılansız olup Neon'da bulunmayan sütun varsa tablo
     atlanır (not düşülür). Hesaplanan (generated) sütunlar yazılmaz.
+  - Yerelde bilerek silinen satırlar (`SKIP_ROWS`) geri gelmez.
   - Diziler (sequence) en büyük değere çekilir.
   - Her şey TEK İŞLEMDE; `apply=False` sonunda ROLLBACK (kuru koşu gerçek
     sayıları verir ama yazmaz).
@@ -52,6 +53,15 @@ SOURCE_SCHEMA = "neon_import"
 # "Takip listem" oluşmaz (4 Aralık 2026, yerel denemede görüldü).
 NATURAL_KEYS: dict[str, list[list[str]]] = {
     "watchlists": [["user_id", "name"]],
+}
+
+# YERELDE BİLEREK SİLİNEN SATIRLAR — birleştirme geri getirmesin. Koşul sahne
+# sorgusunda `s` takma adıyla Neon satırını süzer. BRK-B: 0050 migration'ı
+# (25 Aralık 2026) yinelenen satırı sildi; Neon 4 Aralık hâlinde duruyor ve
+# satır yerelde eşsiz göründüğü için geri eklenirdi. Koşul 0050 ile aynı:
+# yalnız kanonik BRK.B yerelde varken atlanır.
+SKIP_ROWS: dict[str, str] = {
+    "symbols": """s."symbol" = 'BRK-B' and exists (select 1 from public."symbols" k where k."symbol" = 'BRK.B')""",
 }
 
 CATALOG_SQL = r"""
@@ -175,7 +185,8 @@ def merge_sql(catalog: dict, apply: bool = False) -> str:
                 selects.append(f"coalesce({alias}.new_id, s.{ident(name)}) as {ident(name)}")
             else:
                 selects.append(f"s.{ident(name)}")
-        out.append(f"create temp table {stage_name(table)} on commit drop as select {', '.join(selects)} from {SOURCE_SCHEMA}.{q} s {' '.join(joins)};".replace("  ", " "))
+        skip = f" where not ({SKIP_ROWS[table]})" if table in SKIP_ROWS else ""
+        out.append(f"create temp table {stage_name(table)} on commit drop as select {', '.join(selects)} from {SOURCE_SCHEMA}.{q} s {' '.join(joins)}{skip};".replace("  ", " "))
 
         # 2. Yerel eş: herhangi bir benzersiz anahtar tutuyor mu (yalnız sahnede olan sütunlarla).
         keys = [*tables[table].get("uniques", []), *NATURAL_KEYS.get(table, [])]
