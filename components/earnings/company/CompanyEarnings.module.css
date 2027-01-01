@@ -23,7 +23,7 @@
 .identityFacts { display:flex; flex-wrap:wrap; align-items:stretch; gap:10px 0; margin:0; min-width:0; }
 .identityFacts > div { display:flex; flex-direction:column; justify-content:center; gap:3px; min-width:0; padding-inline:24px; border-left:1px solid var(--line-soft); }
 .identityFacts dt { font-size:13px; font-weight:400; line-height:1.2; color:var(--text-muted); white-space:nowrap; }
-.identityFacts dd { display:flex; align-items:center; gap:8px; margin:0; font-size:13.5px; font-weight:700; line-height:1.25; letter-spacing:-.01em; color:var(--text-strong); white-space:nowrap; }
+.identityFacts dd { display:flex; align-items:center; gap:8px; margin:0; font-size:13.5px; font-weight:700; line-height:1.25; letter-spacing:var(--track-title); color:var(--text-strong); white-space:nowrap; }
 .identityRead { display:inline-flex; align-items:center; gap:8px; border-radius:6px; transition:color .2s var(--ease-brand); }
 .identityRead:focus-visible { outline:2px solid var(--line-focus); outline-offset:3px; }
 @media(hover:hover) and (pointer:fine) { .identityRead:hover { color:var(--primary-ink); } }
@@ -47,7 +47,7 @@
    dolu mavi şerit; tahmini tarih kesik kenar ve soluk şerit. */
 .leaf { display:flex; flex-direction:column; width:132px; overflow:hidden; border:1px solid var(--line); border-radius:var(--radius-lg); background:var(--surface-solid); text-align:center; line-height:1; }
 .leafBand { padding:7px 6px 6px; background:var(--primary); font-size:13px; font-weight:700; letter-spacing:.03em; color:var(--on-primary); }
-.leafDay { display:block; padding:12px 0 4px; font-size:60px; font-weight:700; letter-spacing:-.04em; color:var(--text-strong); }
+.leafDay { display:block; padding:12px 0 4px; font-size:60px; font-weight:700; letter-spacing:var(--track-display); color:var(--text-strong); }
 .leafWeekday { padding:0 6px 12px; font-size:12.5px; font-weight:600; color:var(--text-muted); }
 .leaf[data-estimated] { border-style:dashed; border-color:var(--line-strong); }
 .leaf[data-estimated] .leafBand { background:var(--primary-wash); color:var(--primary-ink); }
@@ -58,7 +58,7 @@
 .countLabel { font-size:13px; font-weight:600; color:var(--text-muted); }
 /* KALAN GÜN KAHRAMAN: 44 → 64 piksel (telefonda 32 → 40). Panelin sorusu
    "ne zaman"; cevabın en kısa hâli bu sayı. */
-.countValue { font-size:64px; font-weight:700; letter-spacing:-.045em; line-height:1; color:var(--text-strong); }
+.countValue { font-size:64px; font-weight:700; letter-spacing:var(--track-display); line-height:1; color:var(--text-strong); }
 .windowRow { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin-top:8px; }
 
 /* ÇEYREK ÇİZGİSİ — kulvar `--line-soft`, geçen yol 5 piksel `--primary`
@@ -128,7 +128,7 @@
 /* Display sayı tek ağırlık 700 (10 Kasım tutarlılık denetimi; 800'dü).
    Geri sayım (`.countValue`) ve yaprağın günü 800'de kalır: onlar ölçü
    değil panelin display başlığı, sitenin display başlık ağırlığında. */
-.expectValue { font-size:26px; font-weight:700; letter-spacing:-.03em; line-height:1.1; color:var(--text-strong); }
+.expectValue { font-size:26px; font-weight:700; letter-spacing:var(--track-display); line-height:1.1; color:var(--text-strong); }
 .expectBars { display:flex; flex-direction:column; gap:6px; padding-top:6px; }
 .expectRow { display:grid; grid-template-columns:6.5rem minmax(0,1fr) max-content; align-items:center; gap:10px; font-size:13px; color:var(--text-muted); }
 .expectRow[data-strong] { color:var(--text-body); }
@@ -167,7 +167,7 @@
 .karne { display:flex; flex-direction:column; gap:12px; padding:14px 16px 16px; border-radius:var(--radius-md); background:var(--surface-sunken); }
 .karneHead { display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
 .karneLabel { font-size:13px; font-weight:600; color:var(--text-muted); }
-.karneValue { font-size:26px; font-weight:700; letter-spacing:-.03em; line-height:1; color:var(--text-strong); }
+.karneValue { font-size:26px; font-weight:700; letter-spacing:var(--track-display); line-height:1; color:var(--text-strong); }
 .karneValue > span { font-size:17px; font-weight:700; color:var(--text-muted); }
 /* Çeyrek hücreleri (`.karneQuarter…`, 31 Ekim) 14 Kasım'da kalktı: karne
    `QuarterLedger`da çeyrek defteri oldu. Bu blok artık yalnız eşik
@@ -437,7 +437,7 @@
    değerleri, künye değerleri 600; sembol ana fontta 17/700; tarih yoksa
    telefonda yaprak düşer, metin tam genişlik; en küçük metin 13.
    ========================================================================== */
-.identitySymbol { font-family:inherit; font-size:18px; letter-spacing:-.01em; }
+.identitySymbol { font-family:inherit; font-size:18px; letter-spacing:var(--track-title); }
 .identityFacts dd { font-weight:600; }
 .stockLink { font-size:var(--text-small); }
 .leafDay { font-weight:600; }

@@ -238,7 +238,7 @@ export function ReportCover({
                       dört satır tutuyordu; 24 karakterden uzun adlar bir
                       kademe küçük ve dengeli sarıyor. */}
                   <h1
-                    className={cn(styles.companyTitle, "w-fit text-heading font-semibold tracking-[-0.035em]")}
+                    className={cn(styles.companyTitle, "w-fit text-heading font-semibold tracking-[var(--track-display)]")}
                     data-long={row.company.length > LONG_NAME_CHARS || undefined}
                   >
                     {row.company}
@@ -373,7 +373,7 @@ export function ReportCover({
                   {priceLabel}
                 </span>
                 <span className="flex flex-wrap items-baseline gap-x-2.5 sm:mt-1.5 sm:justify-end">
-                  <span className={cn(styles.liveValue, "figure font-semibold leading-none tracking-[-0.035em] text-strong")}>
+                  <span className={cn(styles.liveValue, "figure font-semibold leading-none tracking-[var(--track-display)] text-strong")}>
                     {liveText}
                   </span>
                   {/* Değişim bilinmiyorsa yön rengi de yok: tire nötr basılır. */}
@@ -543,7 +543,7 @@ export function ReportCover({
                 </span>
               </p>
               <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                <span className="figure text-subdisplay font-semibold leading-none tracking-[-0.035em] text-strong sm:text-display">
+                <span className="figure text-subdisplay font-semibold leading-none tracking-[var(--track-display)] text-strong sm:text-display">
                   {closeText}
                 </span>
                 {row.reactionPct !== null && (

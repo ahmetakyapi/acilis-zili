@@ -86,7 +86,7 @@ export async function MovingAverages({
      anlatıyor anlamıyorum"). Kart artık: TEK CÜMLE (fiyat ortalamaların
      neresinde) + üç fark hapı, altında bir yıllık yol ve ortalamaların
      değeri çizginin ucunda (AveragesChart). 52 haftalık bant kapakta
-     (Week52Band), burada tekrarlanmıyor. */
+     (grafiğin altındaki ölçü ızgarası, components/stock/QuoteFacts.tsx), burada tekrarlanmıyor. */
   /* Cümle ve taraf kararı saf fonksiyonda (19 Aralık 2026, testli:
      components/stock/stock-lines.ts → `averageRows`, `averagesSentence`). */
   const rows = averageRows(price, satirlar.map(({ pencere, deger }) => ({ window: pencere, value: deger })));

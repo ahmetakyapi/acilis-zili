@@ -1488,7 +1488,6 @@ const tr = {
        OKUNUŞUNA göre değişiyor ("%90'ında" ama "%5'inde", "%72'sinde") ve
        yüzde her hissede farklı. Sabit bir ek çoğu sayıda yanlış olurdu;
        "içinde" edatı sayıdan önce gelip sorunu tümüyle ortadan kaldırıyor. */
-    week52Position: "Bant İçinde {value}",
     /* Yabancı ihraççıda çevrilmiş kârın dayanağı; {unit} yalnız bir ABD birimi
        tek paydan farklıysa basılır. */
     convertedEpsNote: "Hisse başı kâr {code} tutarından çevrildi ({date} kuru, 1 $ = {rate} {code}).",
@@ -1864,7 +1863,9 @@ const tr = {
        10 Kasım: metin görselle çelişiyordu — ağaç düzeni aynı gün eşit
        karolara döndü (sahibinin isteği) ama cümle "karonun alanı piyasa
        değerini gösterir" demeye devam etti. Büyüklüğü taşıyan şey SIRA. */
-    heatmapHint: "Piyasa değerine göre ilk 30 şirket, büyükten küçüğe; karonun rengi günlük değişimi gösterir.",
+    /* 1 Ocak 2027: iki satırlık cümle → künye; rengi ölçek, sırayı başlık
+       altı söylüyor. */
+    heatScope: "En Büyük {n} Şirket",
     heatLastClose: "Yüzdeler son kapanışa ait; yön rengi yalnızca bu seansın hareketinde kullanılır.",
     heatMixed: "Şirketlerin yüzdeleri henüz aynı seansı anlatmıyor; yön rengi seans oturunca gelir.",
     heatSmallTitle: "Haritada Küçük Kalanlar",
@@ -1874,13 +1875,11 @@ const tr = {
     medianStock: "Medyan Hisse",
     medianPreMarket: "Açılış Öncesi Medyanı",
     medianLastClose: "Son Kapanış Medyanı",
-    medianHint: "Endeks dev şirketlerin ağırlığıyla bundan ayrışabilir.",
     medianMissing: "Üyelerin yüzdeleri henüz aynı seansı anlatmıyor.",
     heatScaleHint: "Renk yoğunluğu eşikleri: yüzde 0,5, 1,5 ve 3; yeşil yükseliş, kırmızı düşüş.",
-    heatScaleSteps: "Kademeler: %0,5 · %1,5 · %3",
     heatDayRange: "Gün İçi Aralık",
     heatOpenCompany: "Şirketi İncele",
-    movementScale: "Çubuklar iki listede aynı yüzde ölçeğini kullanır.",
+    moversCompare: "Karşılaştır",
     advancing: "Artıda",
     declining: "Ekside",
     unchanged: "Yatay",
@@ -1913,6 +1912,8 @@ const tr = {
     sortFalling: "Düşenler",
     sortWeek: "Haftalık",
     sortCap: "Piyasa Değeri",
+    /* Telefonda dört segment tek sırada (1 Ocak 2027); tam ad aria-label. */
+    sortCapShort: "Değer",
     phoneDay: "Gün",
     phoneWeek: "Hafta",
     asOf: "Liste Kompozisyonu",
@@ -1922,7 +1923,6 @@ const tr = {
     /* 14 Kasım, görsel tur: dağılım kahraman boyda (IndexSelection.tsx). */
     distributionMedian: "Medyan",
     distributionTotal: "{n} Şirket",
-    movementScaleFull: "Tam Şerit {pct}",
     openTick: "Açılış",
     /* 10 Kasım, bileşen tablosu: haftalık sütun, piyasa değeri payı, künye. */
     capShare: "Pay",
@@ -2587,7 +2587,6 @@ const tr = {
 
     /* ---- Piyasa Nabzı ---- */
     pulseTitle: "Piyasa Nabzı",
-    pulseScale: "0 Korku · 100 İştah",
     pulseDetails: "Ayrıntılar",
     pulseLead: "Beş göstergeyle yatırımcının ruh hâli: 0 korku, 100 iştah. Her gösterge son altı aya göre puanlanır.",
     bandNoteExtremeFear: "Yatırımcı panikte, riskten kaçıyor.",

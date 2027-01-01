@@ -6,7 +6,7 @@ import { AgendaView, type AgendaStripDay } from "./AgendaView";
 import type { AnalysisBadge } from "@/lib/data";
 import { agendaLead, busiestDay, initialAgendaDay, planAgendaDay, stripSplit } from "@/lib/earnings-agenda";
 import { HORIZON_NAV_WEEKS, horizonWhen } from "@/lib/earnings-horizon";
-import { currentWeekStart, dayLabel, weekRangeLabel } from "@/lib/earnings-week";
+import { currentWeekStart, dayLabel, weekRangeShort } from "@/lib/earnings-week";
 import type { EarningsWeek } from "@/lib/earnings-week-data";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { addEtDays } from "@/lib/market-hours";
@@ -25,9 +25,9 @@ import styles from "./WeekAgenda.module.css";
  * tekrar eden başlıklarla logosuz sembol kutuları. Aynı gün üç kez, üç
  * ayrı dille anlatılıyordu (ölçüldü, 390, sahte veri: sayfa 8042 piksel).
  *
- * Şimdi tek akış: gün şeridi (sayı, en büyük üç logo, açılış öncesi /
- * kapanış sonrası ikonla) ve hemen altında seçili günün TAM listesi —
- * öne çıkanlar logolu satır, kalanlar aynı boyda rozet. Gün değişince
+ * Şimdi tek akış: gün şeridi (gün, sayı, yoğunluk çubuğu) ve hemen altında
+ * seçili günün TAM listesi — büyükler satır, kalanlar katlı (1 Ocak 2027
+ * sadeleşmesi, gerekçe `AgendaView.tsx` ve `AgendaDay.tsx`). Gün değişince
  * liste yerinde değişir; başka gün bölümü, tekrar eden başlık, lejant yok.
  * Karar mantığı saf fonksiyonlarda: `lib/earnings-agenda.ts` (testi
  * `tests/earnings-agenda.test.ts`).
@@ -64,7 +64,7 @@ export function WeekAgenda({
   const h = t.calendarVisuals.horizon;
   const w = t.earningsExtra.week;
   const thisMonday = currentWeekStart(today);
-  const range = weekRangeLabel(week.monday, locale);
+  const range = weekRangeShort(week.monday, locale);
   const nav = <WeekSteps monday={week.monday} thisMonday={thisMonday} extraQuery={extraQuery} labels={{ prev: w.prevWeek, next: w.nextWeek, thisWeek: w.thisWeek, nav: a.weekNav }} />;
 
   if (week.failed) {
@@ -97,7 +97,6 @@ export function WeekAgenda({
       /* Tatilde şerit yalnız "Tatil" der: o güne düşen kayıt (sağlayıcının
          tahmini tarihi) panelde, piyasa kapalı satırının altında değil. */
       split: day.closed ? [] : stripSplit(plan.counts),
-      leaders: day.closed ? [] : plan.leaders.map((row) => ({ symbol: row.symbol, logo: listLogoSrc(row.symbol) })),
       label: a.dayLabel.replace("{weekday}", label.weekday).replace("{day}", parts.day).replace("{month}", parts.month),
     };
   });
@@ -120,6 +119,15 @@ export function WeekAgenda({
      kapanış sonrası bilançolar sürerken liste ertesi güne açılıyordu. */
   const initial = initialAgendaDay(strip, today);
 
+  /* HAFTANIN SONUNDA SIRADAKİ HAFTA (1 Ocak 2027). Son dolu günde "Sonraki
+     Gün" yoktu ve liste çıkmaza giriyordu; cuma tatilinde ekran zaten son
+     güne açılıyor. Sınır başlıktaki okla aynı (`HORIZON_NAV_WEEKS`). */
+  const following = addEtDays(week.monday, 7);
+  const nextWeek =
+    weekOffset(following, thisMonday) <= HORIZON_NAV_WEEKS
+      ? { href: weekHref(following, thisMonday, extraQuery), label: w.nextWeek, range: weekRangeShort(following, locale) }
+      : null;
+
   return (
     <Panel className={`${styles.panel} ${className ?? ""}`} data-motion-reveal>
       <PanelHeader title={range} action={nav} />
@@ -129,7 +137,8 @@ export function WeekAgenda({
         key={week.monday}
         days={strip}
         initial={initial}
-        labels={{ days: a.days, today: t.calendar.today, closed: h.closedShort, watching: a.watching, nextDay: a.nextDay, countCompanies: h.countCompanies, windows: windowNames(t) }}
+        labels={{ days: a.days, today: t.calendar.today, closed: h.closedShort, watching: a.watching, nextDay: a.nextDay, countCompanies: h.countCompanies, unitOne: a.unitOne, unitMany: a.unitMany, windows: windowNames(t) }}
+        nextWeek={nextWeek}
         panels={plans.map(({ day, plan }) => ({
           date: day.date,
           node: (
@@ -147,6 +156,18 @@ export function WeekAgenda({
       />
     </Panel>
   );
+}
+
+function weekOffset(monday: string, thisMonday: string): number {
+  return Math.round((Date.parse(`${monday}T00:00:00Z`) - Date.parse(`${thisMonday}T00:00:00Z`)) / (7 * 86_400_000));
+}
+
+function weekHref(target: string, thisMonday: string, extraQuery: string): string {
+  const params = new URLSearchParams(extraQuery);
+  if (target === thisMonday) params.delete("hafta");
+  else params.set("hafta", target);
+  const query = params.toString();
+  return query ? `/bilancolar?${query}` : "/bilancolar";
 }
 
 export function windowNames(t: Dictionary) {
@@ -173,14 +194,8 @@ function WeekSteps({
   extraQuery: string;
   labels: { prev: string; next: string; thisWeek: string; nav: string };
 }) {
-  const href = (target: string) => {
-    const params = new URLSearchParams(extraQuery);
-    if (target === thisMonday) params.delete("hafta");
-    else params.set("hafta", target);
-    const query = params.toString();
-    return query ? `/bilancolar?${query}` : "/bilancolar";
-  };
-  const offset = Math.round((Date.parse(`${monday}T00:00:00Z`) - Date.parse(`${thisMonday}T00:00:00Z`)) / (7 * 86_400_000));
+  const href = (target: string) => weekHref(target, thisMonday, extraQuery);
+  const offset = weekOffset(monday, thisMonday);
   const step = (dir: "prev" | "next") => {
     const Icon = dir === "prev" ? CaretLeft : CaretRight;
     const label = dir === "prev" ? labels.prev : labels.next;

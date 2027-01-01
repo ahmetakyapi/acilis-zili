@@ -17,6 +17,7 @@ import {
   CandlestickSeries,
   createChart,
   LastPriceAnimationMode,
+  LineStyle,
   TickMarkType,
   type AutoscaleInfo,
   type IChartApi,
@@ -178,6 +179,8 @@ const TIP_OFFSET = 14;
 const TIP_EDGE = 8;
 /** Etiketin yaklaşık genişliği: bu kadar yer kalmayınca noktanın soluna geçer. */
 const TIP_WIDTH = 198;
+/** Eksen saatinin yarısı ("12:00", 12 punto). */
+const AXIS_LABEL_HALF_PX = 18;
 const TIP_HEIGHT = 58;
 
 /** Bu sayının altındaki 1G serisi eğri birleştirilir (gerekçe seri kurulumunda). */
@@ -316,6 +319,7 @@ export function PriceChart({
   const floatingReading = useChartReading();
   const [themeTick, setThemeTick] = useState(0);
   const [zones, setZones] = useState<SessionZone[]>([]);
+  const [axisHeight, setAxisHeight] = useState(0);
 
   const requestKey = `${symbol}:${range}`;
   const result = results[requestKey] ?? null;
@@ -651,7 +655,10 @@ export function PriceChart({
       },
       grid: {
         vertLines: { color: "transparent" },
-        horzLines: { color: grid },
+        /* AZ VE SESSİZ IZGARA (1 Ocak 2027, sahibinin sözü: "çok karışık
+           duruyor"). Çizgi aralığı açıldı (`tickMarkDensity`) ve çizgiler
+           noktalı: göz eğriyi izliyor, tabloyu değil. */
+        horzLines: { color: grid, style: LineStyle.Dotted },
       },
       /* KÖŞE ETİKETİ YALNIZCA TAMAMI SIĞARSA (30 Eylül, sahibinin ekran
          görüntüsü). Yuvarlak bir tik çizim alanının alt kenarına denk
@@ -662,6 +669,7 @@ export function PriceChart({
       rightPriceScale: {
         borderVisible: false,
         entireTextOnly: true,
+        tickMarkDensity: 4,
         // Hacim ayrı eksende, en yüksek sütun alt %14. Fiyatla kesişmez.
         ...(period.hasVolume ? { scaleMargins: { top: 0.12, bottom: 0.19 } } : {}),
       },
@@ -698,6 +706,11 @@ export function PriceChart({
         tickMarkFormatter: (time: Time, tickMarkType: TickMarkType) => {
           if (!intraday || typeof time !== "number") return null;
           const at = new Date(time * 1000);
+          /* KENARDA KESİK SAAT YOK (1 Ocak 2027). Telefonda ilk saat çizimin
+             sol kenarına 10 piksel kala düşüyor ve "12:00" yerine "2:00"
+             okunuyordu. Etiketin yarısı (18) sığmıyorsa o saat yazılmaz. */
+          const x = chart.timeScale().timeToCoordinate(time);
+          if (x !== null && (x < AXIS_LABEL_HALF_PX || x > chart.timeScale().width() - AXIS_LABEL_HALF_PX)) return "";
           return tickMarkType === TickMarkType.Time ||
             tickMarkType === TickMarkType.TimeWithSeconds
             ? eksenSaati.format(at)
@@ -806,11 +819,11 @@ export function PriceChart({
       series = chart.addSeries(BaselineSeries, {
         baseValue: { type: "price", price: prevClose },
         topLineColor: up,
-        topFillColor1: lineToRgba(up, 0.14),
+        topFillColor1: lineToRgba(up, 0.2),
         topFillColor2: lineToRgba(up, 0),
         bottomLineColor: down,
         bottomFillColor1: lineToRgba(down, 0),
-        bottomFillColor2: lineToRgba(down, 0.14),
+        bottomFillColor2: lineToRgba(down, 0.2),
         lineWidth: 2,
         /* AZ NOKTALI GÜN YUMUŞAK ÇİZİLİR (10 Kasım 2026). Açılış öncesinde
            1G serisi 8–10 beş dakikalık bardan oluşuyor; düz parçalarla
@@ -853,7 +866,7 @@ export function PriceChart({
       series = chart.addSeries(AreaSeries, {
         lineColor: line,
         lineWidth: 2,
-        topColor: lineToRgba(line, 0.16),
+        topColor: lineToRgba(line, 0.2),
         bottomColor: lineToRgba(line, 0),
         priceLineVisible: false,
         lastValueVisible: false,
@@ -1207,10 +1220,15 @@ export function PriceChart({
       pushZone("pre", bounds.preOpen, bounds.bell, labels.sessionPre);
       pushZone("after", bounds.close, bounds.afterEnd, labels.sessionAfter);
       setZones(next);
+      setAxisHeight(chart.timeScale().height());
     };
 
     const raf = requestAnimationFrame(updateZones);
     chart.timeScale().subscribeVisibleTimeRangeChange(updateZones);
+    /* KAP SONRADAN BOYLANIRSA DA (1 Ocak 2027): ilk ölçüm kap daha 0 iken
+       yapılınca hiçbir bölge 2 pikseli geçmiyor, görünür aralık da
+       değişmediği için gölgeler o yüklemede hiç gelmiyordu. */
+    chart.timeScale().subscribeSizeChange(updateZones);
 
     return () => {
       reveal?.cancel();
@@ -1225,6 +1243,7 @@ export function PriceChart({
       window.removeEventListener("pointercancel", onPointerRelease);
       document.removeEventListener("pointerdown", onOutsidePointerDown);
       chart.timeScale().unsubscribeVisibleTimeRangeChange(updateZones);
+      chart.timeScale().unsubscribeSizeChange(updateZones);
       chart.unsubscribeCrosshairMove(onCrosshair);
       chart.remove();
       chartRef.current = null;
@@ -1335,9 +1354,15 @@ export function PriceChart({
                 Yüzde varken (öteki aralıklar) o boşluğu yüzde dolduruyor,
                 orada ayrılık doğru. */}
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-              <span className="text-sm text-soft">
-                {periodLabel}
-              </span>
+              {/* 1G'DE SATIR BOŞ (1 Ocak 2027, hisse sayfasında): gün adı
+                  fiyatın künyesinde, en düşük ve en yüksek grafiğin altındaki
+                  Gün Aralığı'nda. Satırın boyu duruyor ki aralık değişince
+                  çizim kaymasın. */}
+              {(range !== "1D" || !floatingReading) && (
+                <span className="text-sm text-soft">
+                  {periodLabel}
+                </span>
+              )}
               {/* FİYAT BURADA YOK, HİÇBİR GENİŞLİKTE. Bir dönem yalnızca dar
                   ekranda gizliydi ve gerekçesi şuydu: "geniş ekranda başlıktaki
                   fiyat sağ uçta, ekranın öbür yanında — orada tekrar okunmuyor".
@@ -1360,7 +1385,7 @@ export function PriceChart({
                   {formatPercent(shownChangePct, locale)}
                 </span>
               )}
-              {range === "1D" && (
+              {range === "1D" && !floatingReading && (
                 <span className="numeral text-xs text-muted">
                   {labels.periodLow}{" "}
                   <span className="text-soft">{bandPrice(period.low)}</span>
@@ -1471,8 +1496,11 @@ export function PriceChart({
             <div
               key={zone.key}
               aria-hidden
-              className="chart-in pointer-events-none absolute inset-y-0 border-line-soft"
+              className="chart-in pointer-events-none absolute top-0 border-line-soft"
               style={{
+                /* Gölge ZAMAN EKSENİNİ örtmez (1 Ocak 2027): kabın dibine
+                   inince eksendeki saatler yarı soluk okunuyordu. */
+                bottom: axisHeight,
                 left: zone.left,
                 width: zone.width,
                 background: "var(--surface-sunken)",

@@ -348,7 +348,10 @@ export function SentimentPulseView({
        yok ("düğmeli im kullanılmaz"; puanın yeri çubuğun ucu). Düzen
        yalnız bu sürümde (`.pulseFull`); ana sayfanın kompakt özeti aynen. */
     <Panel id="piyasa-nabzi" className={cn(styles.pulsePanel, styles.pulseFull)}>
-      <PanelHeader title={x.pulseTitle} meta={x.pulseScale} />
+      {/* 1 Ocak 2027: "0 Korku · 100 İştah" künyesi kalktı (aynı ölçek alttaki
+          cümlede ve kadranın iki ucunda), "5 Bileşenin Ortalaması" yalnız
+          bileşen eksikken basılır (cümle beş göstergeyi zaten söylüyor). */}
+      <PanelHeader title={x.pulseTitle} />
       <p className={styles.pulseLead}>{x.pulseLead}</p>
       <div className={styles.pulseBody}>
         <div className={styles.gaugeWrap}>
@@ -358,9 +361,11 @@ export function SentimentPulseView({
             <span>{band ?? x.pulseInsufficientShort}</span>
           </p>
           {note && <p className={styles.gaugeNote}>{note}</p>}
-          <p className={styles.gaugeCaption}>
-            {x.pulseAverageOf.replace("{n}", String(snapshot.readings.length))}
-          </p>
+          {snapshot.missing.length > 0 && (
+            <p className={styles.gaugeCaption}>
+              {x.pulseAverageOf.replace("{n}", String(snapshot.readings.length))}
+            </p>
+          )}
         </div>
         <ul className={styles.pulseList} data-motion-stagger>
           {snapshot.readings.map((reading) => {

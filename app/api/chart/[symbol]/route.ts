@@ -69,6 +69,9 @@ export type ChartResponse =
       live?: boolean;
       quote?: {
         price: number | null;
+        /** Günün uçları (components/stock/quote-session.ts → `sessionRange`). */
+        low: number | null;
+        high: number | null;
         change: number | null;
         changePct: number | null;
         tradedAt: string | null;
@@ -154,6 +157,8 @@ export async function GET(
       ? {
           quote: {
             price: quote.data.price,
+            low: quote.data.low,
+            high: quote.data.high,
             change: quote.data.change,
             changePct: quote.data.changePct,
             tradedAt: quote.data.tradedAt?.toISOString() ?? null,

@@ -9,7 +9,7 @@
    başlık kutulu panelin metin hattından başlar (`--panel-inset`). */
 .section { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .sectionHead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; padding-inline: var(--panel-inset); }
-.sectionTitle { margin: 0; font-size: 21px; font-weight: 600; line-height: 1.25; letter-spacing: -.03em; }
+.sectionTitle { margin: 0; font-size: 21px; font-weight: 600; line-height: 1.25; letter-spacing: var(--track-display); }
 /* Analiz listesinin başlığı tablonun denetim şeridinde: kendi satırında,
    aynı metin hattından (kutulu kartların içindeki metinle hizalı). */
 .section [data-table-toolbar] > h2 { flex: 1 1 100%; padding-inline: var(--panel-inset); }

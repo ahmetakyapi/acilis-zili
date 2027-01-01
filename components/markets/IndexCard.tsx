@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { ChangePill, EmptyState, Panel, Skeleton } from "@/components/ui/primitives";
+import { RollingFigure } from "@/components/ui/RollingFigure";
 import { Sparkline, sparkFrame } from "@/components/ui/Sparkline";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import type { Quote } from "@/lib/providers/types";
@@ -66,6 +67,20 @@ import c from "./IndexCover.module.css";
  * "SEKME BİR SEÇENEK KARTI"); Russell 2000 aynı iskeletle rayın dışında;
  * kahraman eğrisinin altında günün üç seansı bir şerit ("SEANS EKSENİ",
  * `HeroReading`).
+ *
+ * 1 Ocak 2027 — KUTUSUZ KAPAK (sahibinin sözü, telefon görüntüsüyle: "çok
+ * karışık duruyor… hiç premium bir hissiyat yok; google apple design
+ * systemleri gibi"). Kapak çerçevesinin içinde kenarlıklı bir panel, onun
+ * içinde kart kart seçici ve kenarlıklı bir Russell kartı vardı: üç kat kutu.
+ * Şimdi tek yüzey. Telefonda seçici düz bir segment (ad + yüzde; mini eğri
+ * ve hap zemini yok, aynı çizgi hemen altında büyük), ardından büyük fiyat
+ * ve yüzde, kapağın iki kenarına uzanan eğri, gün aralığı; Russell 2000 ve
+ * Piyasa Saatleri (`quiet`) saç çizgili sessiz satırlar. Fon bağlantısı
+ * fiyatın künye satırında. Geniş ekranda seçenek kartları (1 Aralık kararı)
+ * duruyor, yalnız dış kutu kalktı. Gün aralığında önceki kapanış çentiği ve
+ * yarı saydam dolgu kalktı: dipten fiyata tek şerit (tablonun 10 Kasım
+ * kararıyla aynı dil; önceki kapanış eğrinin kesikli çizgisi, sayısı geniş
+ * ekranda çizginin üstünde).
  */
 
 /** `live`: gün sürüyor mu — seans ekseninin "şimdi" vurgusu yalnız o zaman. */
@@ -148,6 +163,7 @@ export function IndexCover({
   rail,
   unavailable = false,
   loadingCharts = false,
+  quiet,
   locale,
   t,
 }: {
@@ -159,6 +175,8 @@ export function IndexCover({
   /** Kotasyon paketi hiç gelmedi: ray yine çalışır, gövde boş durum. */
   unavailable?: boolean;
   loadingCharts?: boolean;
+  /** Kapağın dibindeki sessiz satır (kök sayfada Piyasa Saatleri, telefon). */
+  quiet?: ReactNode;
   locale: Locale;
   t: Dictionary;
 }) {
@@ -184,6 +202,7 @@ export function IndexCover({
           <HeroReading entry={hero} rail={rail} locale={locale} t={t} loading={loadingCharts && hero.sparkOk} />
         )}
       </div>
+      {quiet}
     </Panel>
   );
 }
@@ -302,22 +321,10 @@ function HeroReading({ entry, rail, locale, t, loading }: { entry: CoverIndex; r
   const at = (value: number) =>
     range ? Math.min(100, Math.max(0, ((value - range.low) / (range.high - range.low)) * 100)) : 0;
   const pricePos = range ? at(quote!.price) : 0;
-  /* Kapanıştan fiyata uzanan dolgu: gün aralığında bugünkü hareketin
-     kendisi. Kapanış aralığın dışındaysa (boşlukla açılış) dolgu kulvarın
-     ucundan başlıyor. Renk yalnız işaretten. */
-  const closePos = range && quote!.prevClose !== null ? at(quote!.prevClose) : null;
 
   return (
     <div className={c.hero} data-chart={loading || drawSpark || undefined} data-pending={loading || undefined}>
       <div className={c.reading}>
-        {/* FON SAYFASI ADIYLA (29 Kasım): kahraman bütünüyle bağlantıydı ve
-            yalnız küçük bir okla fonun sayfasına gittiğini söylüyordu; seçici
-            rayın hemen altında "kart da bir seçici mi?" sorusunu doğuruyordu. */}
-        <Link href={`/hisse/${proxy}`} prefetch={false} className={c.fundPage}>
-          <span className="numeral">{proxy}</span>
-          <span>{t.markets.fundPage}</span>
-          <ArrowUpRight size={14} weight="bold" className={c.arrow} aria-hidden />
-        </Link>
         {!quote ? (
           <p className="text-xs text-muted">{NO_VALUE}</p>
         ) : (
@@ -327,20 +334,31 @@ function HeroReading({ entry, rail, locale, t, loading }: { entry: CoverIndex; r
                 başlığın yanında yazabilir"). Fiyat ile değişim tek satır;
                 yalnız sığmayınca alta iner (`.quoteLine` → `flex-wrap`). */}
             <div className={c.quoteLine}>
-              <p className={cn("numeral", c.price)} data-quiet={!sparkOk || undefined}>{formatPrice(quote.price, locale)}</p>
+              <p className={cn("numeral", c.price)} data-quiet={!sparkOk || undefined}>
+                {sparkOk && !loading ? <RollingFigure value={formatPrice(quote.price, locale)} /> : formatPrice(quote.price, locale)}
+              </p>
               {sparkOk && <p className={cn("numeral", c.change, toneText)}>
                 <ChangePill changePct={quote.changePct} locale={locale} size="lg" className={c.pill} />
                 {quote.change !== null && <span>{formatChange(quote.change, locale)}</span>}
               </p>}
             </div>
-            {entry.priceNote && <span className="text-tiny font-semibold text-muted">{entry.priceNote}</span>}
           </>
         )}
+        {/* FON SAYFASI ADIYLA (29 Kasım): kahraman bütünüyle bağlantıydı ve
+            yalnız küçük bir okla fonun sayfasına gittiğini söylüyordu; seçici
+            rayın hemen altında "kart da bir seçici mi?" sorusunu doğuruyordu.
+            1 Ocak 2027: fiyatın künyesiyle aynı satırda — yüzdenin seansı
+            solda, fiyatın hangi fona ait olduğu sağında. */}
+        <p className={c.noteLine}>
+          {entry.priceNote && <span>{entry.priceNote}</span>}
+          <Link href={`/hisse/${proxy}`} prefetch={false} className={c.fundPage}>
+            <span className="numeral">{proxy}</span> {t.markets.fundPage}
+            <ArrowUpRight size={13} weight="bold" className={c.arrow} aria-hidden />
+          </Link>
+        </p>
         {/* GÜN ARALIĞI (17 Ekim): kıvılcım şekli söylüyor, aralık
             ölçüyü — günün dibi ve tepesi arasında fiyat nerede.
             Kıvılcımla aynı kural: sayı bu seansa ait değilse yok.
-            18 Ekim: kulvarda önceki kapanışın çentiği ve ondan fiyata
-            uzanan dolgu — eğrinin tabanıyla aynı referans.
             29 Kasım: geniş ekranda okuma kolonunun dibinde, eğrinin
             tabanıyla aynı hatta. */}
         {range && (
@@ -351,17 +369,8 @@ function HeroReading({ entry, rail, locale, t, loading }: { entry: CoverIndex; r
             <span className={c.rangeLabel}>{t.markets.dayRange}</span>
             <span className="numeral">{formatPrice(range.low, locale)}</span>
             <i className={styles.rangeLane} aria-hidden>
-              {closePos !== null && (
-                <>
-                  <span
-                    className={styles.rangeFill}
-                    data-tone={tone}
-                    style={{ left: `${Math.min(closePos, pricePos)}%`, width: `${Math.abs(pricePos - closePos)}%` }}
-                  />
-                  <span className={styles.rangeClose} style={{ left: `${closePos}%` }} />
-                </>
-              )}
-              <span className={styles.rangeDot} data-tone={tone} style={{ left: `${pricePos}%` }} />
+              <span className={cn("bar-fill", c.rangeBar)} data-draw style={{ width: `${pricePos}%` }} />
+              <span className={styles.rangeDot} data-tone="flat" style={{ left: `${pricePos}%` }} />
             </i>
             <span className="numeral">{formatPrice(range.high, locale)}</span>
           </div>
@@ -475,10 +484,13 @@ function HeroReading({ entry, rail, locale, t, loading }: { entry: CoverIndex; r
 export function IndexCoverSkeleton({
   tabs,
   activeKey,
+  hours = false,
   t,
 }: {
   tabs: { key: string; label: string; proxy?: string; href: string }[];
   activeKey: string;
+  /** Kök sayfa: dipteki Piyasa Saatleri satırının yeri (telefon). */
+  hours?: boolean;
   t: Dictionary;
 }) {
   return (
@@ -492,6 +504,7 @@ export function IndexCoverSkeleton({
         <div className={c.coverBody}>
           <Skeleton className={c.bodySkeleton} />
         </div>
+        {hours && <div className={c.hoursRow} aria-hidden />}
       </Panel>
       <div className={c.stampSkeleton}><Skeleton className="h-3 w-64 max-w-full" /></div>
     </div>

@@ -75,7 +75,7 @@ const RANGES = {
 } as const;
 type RangeKey = keyof typeof RANGES;
 
-/** Takvimin üstündeki "son yazılan analizler" şeridinin çip sayısı. */
+/** Takvimin üstündeki "Son Yazılan Analizler" şeridinin kart sayısı. */
 const RECENT_ANALYSES = 8;
 
 /** İki pazartesi arasındaki hafta sayısı (UTC günleri; yaz saati etkilemez). */
@@ -170,8 +170,8 @@ export default async function EarningsPage(props: PageProps<"/bilancolar">) {
     return params.size ? `/bilancolar?${params}` : "/bilancolar";
   };
 
-  /* ARALIK ANAHTARI TEK YERDE: kapağın sağında (telefonda kapağın kendi
-     satırında). 21 Aralık 2026'ya dek listenin başında (telefon) ve
+  /* ARALIK ANAHTARI TEK YERDE: kapağın sağında, telefonda da başlık
+     satırında (1 Ocak 2027, `takvim.module.css`). 21 Aralık 2026'ya dek listenin başında (telefon) ve
      sonunda da çiziliyordu; üç ayrı denetim sahibinin "gereksiz detaylar"
      sözüne giriyordu. `SegmentItem` `scroll={false}` taşır: aralık
      değişince sayfa başa fırlamaz. */
@@ -205,11 +205,19 @@ export default async function EarningsPage(props: PageProps<"/bilancolar">) {
         title={t.analysis.title}
         /* ANAHTAR BAŞLIĞIN SAĞ ÜSTÜNDE. Açıklamanın altında kendi satırında
            duruyordu; ekranın tek denetimi ve ekran düzeni kuralı onu üst
-           künyenin sağına koyuyor. Telefonda başlık kartı 68 piksel
-           kısalıyor. */
+           künyenin sağına koyuyor. */
         control={anahtar}
         tabs={<EarningsTabs active="calendar" t={t} inHeader />}
       />
+
+      {/* SON ANALİZLER TAKVİMİN ÜSTÜNDE (1 Ocak 2027, sahibinin isteği: "Bu
+          ekranda son bilanço analizleri de yazsın"). Eski yeri listenin
+          sonuydu, çünkü ufukla günlerin arasındayken 390'da ilk günü 1.689
+          piksele itiyordu; sonuç, sahibinin şeridi hiç görmemesi oldu.
+          Şimdi kapağın hemen altında ve telefonda tek sıra kayan kart (boyu
+          ≤ 170): kapak da kısaldığı için haftanın günleri 390×844'te yine
+          ilk ekranda. Hafta ve Ay görünümünde aynı yerde. */}
+      <RecentAnalysesStrip rows={recent} t={t} locale={locale} />
 
       {/* SEKME ÇUBUĞU KAPAĞIN İÇİNDE (25 Ekim). Kapak, sekmeler ve Hafta/Ay
           anahtarı tek kompakt bant (`DirectoryHeader` → `tabs`, `control`);
@@ -301,11 +309,6 @@ export default async function EarningsPage(props: PageProps<"/bilancolar">) {
           sekme değil, takvimin paylaşılacak bir çıktısıydı. Sekme çubuğu
           artık aynı yere gidiyor ve bağlantı ikinci bir kapı olarak kalırdı:
           kaldırıldı, liste bir satır yukarı çıktı. */}
-      {/* Son yazılanlar sekmeye tıklanmadan görünür. Ufukla günlerin
-          arasında olunca 390 px'de ilk gün 1.689 px'e itiliyordu. Takvim
-          tek akış, geçmiş bilançoların analizleri listenin sonunda. */}
-      <RecentAnalysesStrip rows={recent} t={t} locale={locale} />
-
       <GuideHint
         headerArt="bilancolar"
         label={t.guide.contextLabel}

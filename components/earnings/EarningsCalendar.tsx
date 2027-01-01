@@ -328,7 +328,7 @@ function DaySection({
           rozet yalnız Bugün/Yarın/Dün, sağda sayaç. Yapışkan başlık
           kalktı: gün artık en çok sekiz satır + tek açılır, kısa. */}
       <header className={styles.head}>
-        <h2 className="display-ink display-ink-tight min-w-0 text-lead font-semibold tracking-[-0.015em]">{dateLabel}</h2>
+        <h2 className="display-ink display-ink-tight min-w-0 text-lead font-semibold tracking-[var(--track-title)]">{dateLabel}</h2>
         {/* Renk sözlüğü: mavi etkileşim/odak, "bugün" o tonda; öteki
             rozetler nötr (eski kırmızı rozet "düşüş" okunuyordu). */}
         {badgeText && (

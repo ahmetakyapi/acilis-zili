@@ -1,5 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
-import { SquaresFour } from "@phosphor-icons/react/dist/ssr";
+import type { CSSProperties } from "react";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { HeatScale } from "@/components/markets/HeatScale";
 import { LogoTile, Panel } from "@/components/ui/primitives";
@@ -10,14 +9,17 @@ import type { ThemeRow } from "@/lib/themes-data";
 import { cn, formatEtDateMedium, formatPercent, NO_VALUE } from "@/lib/utils";
 import styles from "./MarketExperience.module.css";
 
-export function IndexHeat({ total, memberCount, heat, moves, stale, locale, t, children }: {
+export function IndexHeat({ total, memberCount, heat, moves, stale, locale, t, note }: {
   total: number; memberCount: number; heat: ThemeRow[]; moves: MoveSet | null;
   stale?: boolean;
-  locale: Locale; t: Dictionary; children?: ReactNode;
+  locale: Locale; t: Dictionary;
+  /** Yüzdelerin seansı ("31 Ara") — başlığın altındaki künyede. */
+  note?: string;
 }) {
   /* Künye haritanın hangi günü boyadığını söylüyor: renk yalnız bu
      seansın kümesinde (gerekçe components/markets/HeatScale.tsx). */
-  const hint = moves === null ? t.markets.heatMixed : moves.basis === "lastClose" ? t.markets.heatLastClose : t.markets.heatmapHint;
+  const hint = moves === null ? t.markets.heatMixed : moves.basis === "lastClose" ? t.markets.heatLastClose : null;
+  const scope = [t.markets.heatScope.replace("{n}", String(heat.length)), note].filter(Boolean).join(" · ");
   const colored = moves?.basis === "session" && !stale;
   return (
     <Panel id="market-reading" className={styles.breadth}>
@@ -34,9 +36,14 @@ export function IndexHeat({ total, memberCount, heat, moves, stale, locale, t, c
         {heat.length > 0 && (
           <div className={styles.heat}>
             <div className={styles.heatHead}>
-              <h2 data-ink="solid"><SquaresFour size={21} weight="duotone" aria-hidden />{t.markets.heatmap}</h2>
-              <p className={styles.heatHint}>{hint}</p>
-              {colored && <HeatScale locale={locale} label={t.markets.heatScaleHint} steps={t.markets.heatScaleSteps} />}
+              {/* KÜNYE TEK SATIR (1 Ocak 2027; sahibinin sözü: "çok
+                  karışık duruyor"). Başlık ikonu, iki satırlık açıklama ve
+                  panelin dibinde ayrı bir bantta duran tarih kalktı: kapsam
+                  ve seans başlığın altında, ölçek haritanın altında. Uyarı
+                  cümlesi yalnız yüzdeler bu seansa ait değilken. */}
+              <h2>{t.markets.heatmap}</h2>
+              <p className={cn("numeral", styles.heatScope)}>{scope}</p>
+              {hint && <p className={styles.heatHint}>{hint}</p>}
             </div>
             {/* EŞİT KAROLAR, PİYASA DEĞERİ SIRASI (18 Ekim, sahibinin isteği:
                 "eski hâline dönsün; her şirketin logosu olsun, aynı boyutta
@@ -83,9 +90,14 @@ export function IndexHeat({ total, memberCount, heat, moves, stale, locale, t, c
         )}
       </div>
       {total === 0 && <p className={styles.heatEmpty}>{t.common.noData}</p>}
-      <div className={styles.breadthStamp}>
-        {children}
-        <span className={styles.heatCoverage}>{t.markets.breadthCoverage.replace("{known}", String(total)).replace("{total}", String(memberCount))} · {t.markets.asOf}: {formatEtDateMedium(INDEX_COMPOSITION_DATE, locale)}</span>
+      <div className={styles.heatFoot}>
+        {heat.length > 0 && colored && <HeatScale locale={locale} label={t.markets.heatScaleHint} />}
+        {/* Kapsam cümlesi yalnız eksik varken: "100 şirketin 100 tanesinde
+            veri mevcut" okura bir şey söylemiyordu. */}
+        <p className={styles.heatCoverage}>
+          {total < memberCount && <>{t.markets.breadthCoverage.replace("{known}", String(total)).replace("{total}", String(memberCount))} </>}
+          {t.markets.asOf}: {formatEtDateMedium(INDEX_COMPOSITION_DATE, locale)}
+        </p>
       </div>
     </Panel>
   );

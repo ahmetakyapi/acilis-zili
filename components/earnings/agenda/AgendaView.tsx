@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowRight, Clock, MoonStars, Star, Sun, SunHorizon } from "@phosphor-icons/react";
-import { LogoTile } from "@/components/ui/primitives";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { ArrowRight } from "@phosphor-icons/react";
+import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import type { AgendaWindow } from "@/lib/earnings-agenda";
 import styles from "./WeekAgenda.module.css";
 
@@ -17,12 +17,9 @@ export type AgendaStripDay = {
   total: number;
   watched: number;
   split: { window: AgendaWindow; count: number }[];
-  leaders: { symbol: string; logo: string | null }[];
   /** Ekran okuyucu için tam gün adı: "Pazartesi 21 Ara". */
   label: string;
 };
-
-export const WINDOW_ICON: Record<AgendaWindow, typeof Clock> = { bmo: SunHorizon, dmh: Sun, amc: MoonStars, other: Clock };
 
 const TAB_ID = (date: string) => `ajanda-gun-${date}`;
 const PANEL_ID = (date: string) => `ajanda-liste-${date}`;
@@ -36,24 +33,33 @@ const HASH = /^#earnings-day-(\d{4}-\d{2}-\d{2})$/;
  * paneli. Panellerin hepsi sunucuda çizilir (`AgendaDay`), burada yalnız
  * hangisinin açık olduğu tutulur; JS gelmeden açılış günü görünür.
  *
- * GÜN ŞERİDİ (gerekçe `WeekAgenda.tsx`). Karo 54–66 piksel (360–390):
- * gün + numara, günün sayısı (şeridin en büyük puntosu), en büyük üç
- * şirketin logosu üst üste, altında pencere ayrımı ikonla ("☀ 14",
- * "☾ 8"; iki satır, üç haneli sayı da sığsın). Seçili gün marka
- * degradesinde (`--mark-gradient`), bugün mavi kenar ve mavi gün adıyla,
- * tatil kesik kenarlı ve "Tatil" yazılı. Çubuk yok: eski yoğunluk
- * çubuğunun anlamı yazılı değildi, sayı aynı şeyi doğrudan söylüyor.
+ * GÜN ŞERİDİ SADELEŞTİ (1 Ocak 2027; sahibinin sözü: "çok karışık duruyor …
+ * google apple design systemleri gibi çok premium, anlaşılabilir"). 19
+ * Aralık sürümünde karo beş katmandı: gün, sayı, üst üste üç logo ve adı
+ * yazılmamış iki ikonlu sayı ("☾ 1", "◷ 8"); logolar 22 pikselde
+ * okunmuyor, listede zaten bir daha geliyordu. Şimdi üç satır: gün + tarih,
+ * sayı, sayının birimi; altında günün yoğunluğu tek çubukta (haftanın en
+ * kalabalık gününe göre). 19 Aralık'ta çubuk "anlamı yazılı değil" diye
+ * kalkmıştı; artık hemen üstünde sayısı ve birimi yazıyor.
+ *
+ * SEÇİM TEK İM: karolar kutusuz, seçilinin arkasında tek açık mavi zemin
+ * günden güne KAYAR (`.marker`, yalnız `translate`). Koyu degrade karo
+ * kalktı: ekranın en ağır lekesi geçmiş bir günün üstündeydi. Takip edilen
+ * şirket yıldızı da karodan indi; tepe cümlesi ve satırın yıldızı söylüyor.
  */
 export function AgendaView({
   days,
   initial,
   panels,
   labels,
+  nextWeek,
 }: {
   days: AgendaStripDay[];
   initial: string | null;
   panels: { date: string; node: ReactNode }[];
-  labels: { days: string; today: string; closed: string; watching: string; nextDay: string; countCompanies: string; windows: Record<AgendaWindow, string> };
+  labels: { days: string; today: string; closed: string; watching: string; nextDay: string; countCompanies: string; unitOne: string; unitMany: string; windows: Record<AgendaWindow, string> };
+  /** Haftanın son dolu gününde "Sonraki Gün"ün yerine geçer. */
+  nextWeek: { href: string; label: string; range: string } | null;
 }) {
   const [active, setActive] = useState<string | null>(initial ?? days[0]?.date ?? null);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -75,6 +81,8 @@ export function AgendaView({
   const current = days[index];
   const next = days.slice(index + 1).find((day) => !day.closed && day.total > 0) ?? null;
 
+  const busiest = Math.max(1, ...days.map((day) => (day.closed ? 0 : day.total)));
+
   const pick = (date: string, focus = false) => {
     setActive(date);
     if (focus) tabs.current[days.findIndex((day) => day.date === date)]?.focus();
@@ -82,7 +90,8 @@ export function AgendaView({
 
   return (
     <div className={styles.view}>
-      <div ref={strip} className={styles.strip} role="tablist" aria-label={labels.days}>
+      <div ref={strip} className={styles.strip} role="tablist" aria-label={labels.days} data-draw>
+        <span aria-hidden className={styles.marker} style={{ "--at": index } as CSSProperties} />
         {days.map((day, position) => {
           const chosen = day.date === current?.date;
           return (
@@ -123,28 +132,15 @@ export function AgendaView({
               {day.closed ? (
                 <span aria-hidden className={styles.dayClosed}>{labels.closed}</span>
               ) : (
-                <span aria-hidden className={`figure ${styles.dayCount}`}>{day.total > 0 ? day.total : "–"}</span>
-              )}
-              <span aria-hidden className={styles.dayLogos}>
-                {day.leaders.map((leader) => (
-                  <LogoTile key={leader.symbol} symbol={leader.symbol} logoUrl={leader.logo} size="xs" className={styles.dayLogo} />
-                ))}
-              </span>
-              <span aria-hidden className={styles.daySplit}>
-                {day.split.map((part) => {
-                  const Icon = WINDOW_ICON[part.window];
-                  return (
-                    <span key={part.window} className={styles.splitPart} data-window={part.window}>
-                      <Icon weight="bold" />
-                      <span className="figure">{part.count}</span>
-                    </span>
-                  );
-                })}
-              </span>
-              {day.watched > 0 && (
-                <span aria-hidden className={styles.dayStar}>
-                  <Star weight="fill" />
-                </span>
+                <>
+                  <span aria-hidden className={`figure ${styles.dayCount}`}>{day.total > 0 ? day.total : "–"}</span>
+                  <span aria-hidden className={styles.dayUnit}>{day.total > 0 ? (day.total === 1 ? labels.unitOne : labels.unitMany) : ""}</span>
+                  <span aria-hidden className={`value-lane ${styles.dayLane}`}>
+                    {day.total > 0 && (
+                      <i className={`value-bar bar-fill ${styles.dayBar}`} style={{ left: 0, width: `${Math.max(12, Math.round((day.total / busiest) * 100))}%`, "--i": position } as CSSProperties} />
+                    )}
+                  </span>
+                </>
               )}
             </button>
           );
@@ -178,6 +174,13 @@ export function AgendaView({
               </span>
               <ArrowRight size={16} weight="bold" aria-hidden />
             </button>
+          )}
+          {!next && nextWeek && panel.date === current?.date && (
+            <Link href={nextWeek.href} scroll={false} className={styles.nextDay}>
+              <span>{nextWeek.label}</span>
+              <span className={`figure ${styles.nextDayWhat}`}>{nextWeek.range}</span>
+              <ArrowRight size={16} weight="bold" aria-hidden />
+            </Link>
           )}
         </div>
       ))}

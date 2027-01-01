@@ -7,7 +7,7 @@
 .card { container-type: inline-size; display: flex; min-width: 0; flex-direction: column; gap: 10px; }
 .head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 28px; }
 /* 10 Kasım: 13/750 → 14/700, küçük kart başlığı basamağı (gerekçe AskStock.module.css). */
-.title { margin: 0; font-size: var(--text-read); font-weight: 600; letter-spacing: -.01em; color: var(--text-strong); }
+.title { margin: 0; font-size: var(--text-lead); font-weight: 600; letter-spacing: var(--track-title); color: var(--text-strong); }
 .icon { flex: none; color: var(--brass); }
 .badge {
   flex: none; padding: 2px 8px; border-radius: 999px; white-space: nowrap; line-height: 18px;
@@ -15,26 +15,26 @@
 }
 .badge[data-explained="news"], .badge[data-explained="mixed"] { background: var(--brass-wash); color: var(--brass-ink); }
 .badge[data-explained="market"] { background: var(--primary-tint); color: var(--primary-ink); }
-.window { margin: -8px 0 0; font-size: var(--text-small); font-weight: 600; color: var(--text-muted); }
+.window { margin: -8px 0 0; font-size: var(--text-small); font-weight: 400; color: var(--text-muted); }
 
-/* Sayı solda, şeritler sağda (kap ≥ 560); dar kapta alt alta. Zemin tek ton
-   kademe (`--surface-sunken`): figür panelin içinde ayrı bir okuma.
+/* Sayı solda, şeritler sağda (kap ≥ 560); dar kapta alt alta. 1 Ocak 2027:
+   gri zemin kalktı (kutu içinde kutu); satırlar panelin metin hattında,
+   34 → 40 piksel, sayılar sağa yaslı.
    14 Kasım 2026: eşik 440 → 560. 1024'te kart panelin yarısında 470 piksel;
    sol sütun (büyük sayı + S&P satırı, ~290) şerit kulvarına 0 piksel
    bırakıyor, hacim sütunu kutudan 2 piksel taşıyordu (ölçüldü). Kulvarın
    tabanı da 64 piksel. */
-.figure { display: grid; gap: 10px 24px; padding: 12px 14px 10px; border-radius: var(--radius-lg); background: var(--surface-sunken); }
-@container (min-width: 560px) { .figure { grid-template-columns: auto minmax(0, 1fr); align-items: center; } }
+.figure { display: grid; gap: 12px 32px; }
+@container (min-width: 560px) { .figure { grid-template-columns: auto minmax(0, 1fr); align-items: start; } }
 .lead { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
-.caption { margin: 0; font-size: var(--text-small); font-weight: 500; color: var(--text-muted); }
-.big { margin: 0; font-size: 34px; line-height: 1.05; font-weight: 600; letter-spacing: -.04em; color: var(--text-strong); white-space: nowrap; }
+.big { margin: 0; font-size: 34px; line-height: 1.05; font-weight: 600; letter-spacing: var(--track-display); color: var(--text-strong); white-space: nowrap; }
 .big[data-tone="up"] { color: var(--up); }
 .big[data-tone="down"] { color: var(--down); }
 .market { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 4px 0 0; font-size: var(--text-small); color: var(--text-muted); }
 .market b { font-weight: 600; color: var(--text-strong); }
 .market b[data-tone="up"] { color: var(--up); }
 .market b[data-tone="down"] { color: var(--down); }
-.gap { padding: 2px 8px; border-radius: 999px; font-size: var(--text-small); line-height: 18px; font-weight: 600; background: var(--surface); color: var(--text-body); white-space: nowrap; }
+.gap { padding: 2px 8px; border-radius: 999px; font-size: var(--text-small); line-height: 18px; font-weight: 600; background: var(--surface-sunken); color: var(--text-body); white-space: nowrap; }
 .gap[data-tone="up"] { background: var(--up-wash); color: var(--up); }
 .gap[data-tone="down"] { background: var(--down-wash); color: var(--down); }
 
@@ -43,17 +43,17 @@
    24 Kasım: kutu kolonun artan yerini ARTIK ALMIYOR. Sohbet kolonu
    uzayınca artan yer beş satıra eşit dağılıyor, satırlar 160 piksel
    aralıklı bir merdivene dönüyordu (sahibinin ekran görüntüsü). Satır
-   sabit 34 piksel; artan yer notun altında, künyenin üstünde kalır ve
+   sabit (40; 1 Ocak 2027'ye kadar 34); artan yer notun altında, künyenin üstünde kalır ve
    etkenler açık başladığı için çoğu durumda dolar (WeekMoveCard.tsx). */
 .figure { flex: none; }
 .daily { display: flex; min-width: 0; flex-direction: column; align-self: stretch; gap: 4px; margin: 0; }
-.days { display: grid; grid-auto-rows: 34px; margin: 0; padding: 0; list-style: none; }
+.days { display: grid; grid-auto-rows: 40px; margin: 0; padding: 0; list-style: none; }
 .days > li { display: grid; grid-template-columns: 2.4rem minmax(64px, 1fr) 3.6rem 3.2rem; align-items: center; column-gap: 10px; min-width: 0; }
 .days > li + li { border-top: 1px solid var(--line-soft); }
 .lane { --bar-h: 12px; --notch-out: 5px; min-width: 0; }
 .marketNotch { --notch-tone: var(--text-muted); }
-.dayName { font-size: 13px; font-weight: 600; color: var(--text-body); }
-.dayValue { font-size: 17px; font-weight: 600; white-space: nowrap; text-align: right; color: var(--text-muted); }
+.dayName { font-size: 15px; font-weight: 600; color: var(--text-body); }
+.dayValue { font-size: 15px; font-weight: 600; white-space: nowrap; text-align: right; color: var(--text-muted); }
 .dayValue[data-tone="up"] { color: var(--up); }
 .dayValue[data-tone="down"] { color: var(--down); }
 .volume { display: inline-flex; align-items: center; justify-content: flex-end; gap: 3px; font-size: 13px; font-weight: 500; color: var(--brass-ink); white-space: nowrap; }
@@ -115,7 +115,7 @@
 .tile { display: grid; grid-template-rows: auto 26px auto; align-content: start; row-gap: 2px; min-width: 0; padding-top: 10px; border-top: 1px solid var(--line-soft); }
 .tile dt { font-size: var(--text-small); font-weight: 600; color: var(--text-muted); }
 .tile dd { margin: 0; min-width: 0; }
-.tileValue { display: flex; align-items: baseline; gap: 6px; font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -.03em; color: var(--text-strong); white-space: nowrap; }
+.tileValue { display: flex; align-items: baseline; gap: 6px; font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: var(--track-display); color: var(--text-strong); white-space: nowrap; }
 .tileValue[data-tone="up"] { color: var(--up); }
 .tileValue[data-tone="down"] { color: var(--down); }
 .tileDay { font-size: var(--text-small); font-weight: 600; letter-spacing: 0; color: var(--text-muted); }
@@ -169,3 +169,11 @@
 .digestFold > summary:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px; border-radius: 6px; }
 .digestFold[open] .plus { transform: rotate(45deg); }
 .digestFold > .digest { padding-bottom: 4px; }
+
+/* Hafta grafiğin altına, sol kolona girince (1 Ocak 2027) 1100-1399'da sayı
+   ile şeritler yan yana 44 piksel taşıyordu: o aralıkta hacim katı düşer
+   (Haftanın Ayrıntısı'nda duruyor), kulvar yerini alır. */
+@container (min-width: 560px) and (max-width: 799px) {
+  .days > li { grid-template-columns: 2.4rem 4.9rem minmax(56px, 1fr) 3.6rem; }
+  .days .volume { display: none; }
+}

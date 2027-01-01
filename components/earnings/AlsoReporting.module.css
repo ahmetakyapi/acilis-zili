@@ -47,7 +47,7 @@
   display:inline-flex; align-items:center; justify-content:center; gap:6px;
   min-width:44px; height:32px; padding:0 10px; border-radius:10px;
   border:1px solid var(--line); background:var(--surface-solid);
-  font-size:13px; font-weight:600; letter-spacing:-.01em; color:var(--text-body); white-space:nowrap;
+  font-size:13px; font-weight:600; letter-spacing:var(--track-title); color:var(--text-body); white-space:nowrap;
   transition:border-color .18s var(--ease-brand), color .18s var(--ease-brand);
 }
 .chip[data-logo] { padding-left:4px; }

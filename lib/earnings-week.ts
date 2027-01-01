@@ -270,6 +270,23 @@ export function weekRangeLabel(monday: string, locale: Locale): string {
   return `${start} – ${monthDay.format(b)}, ${year}`;
 }
 
+/**
+ * Telefon başlığının hafta aralığı: ay değişen haftada kısa ay adı, yıl bir
+ * kez ("28 Ara – 1 Oca 2027"). Uzun hâli 390'da tire başta ikinci satıra
+ * kırılıyordu (1 Ocak 2027, sahibinin ekran görüntüsü). Aynı ayda uzun hâl
+ * zaten tek satır: "19–23 Ekim 2026".
+ */
+export function weekRangeShort(monday: string, locale: Locale): string {
+  const a = utcDay(monday);
+  const b = utcDay(addEtDays(monday, WEEK_DAYS - 1));
+  if (a.getUTCMonth() === b.getUTCMonth()) return weekRangeLabel(monday, locale);
+  const short = intl(locale, { day: "numeric", month: "short" });
+  const year = b.getUTCFullYear();
+  return locale === "tr"
+    ? `${short.format(a)} – ${short.format(b)} ${year}`
+    : `${short.format(a)} – ${short.format(b)}, ${year}`;
+}
+
 /** Gün başlığı: "Pazartesi" + "5 Eki" (İngilizce "Monday" + "Oct 5"). */
 export function dayLabel(date: string, locale: Locale): { weekday: string; short: string; day: string } {
   const at = utcDay(date);

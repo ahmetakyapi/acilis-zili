@@ -1,0 +1,64 @@
+/* ŞİRKET PROFİLİ (1 Ocak 2027; gerekçeler ProfileCard.tsx → "SIRA TEK
+   KULVARDA" ve StockSummary.tsx → "TEK LİSTE"). Kutu içinde kutu yok; bloklar
+   kıl çizgiyle ayrılıyor. */
+.cap { padding: 4px 0 16px; }
+.figures { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin: 0; }
+.figures dt { color: var(--text-muted); font-size: 13px; line-height: 18px; }
+.figures dd { margin: 4px 0 0; color: var(--text-strong); font-size: 30px; font-weight: 600; line-height: 34px; letter-spacing: var(--track-display); white-space: nowrap; }
+.figures > div + div { text-align: right; }
+.figures > div + div dd { font-size: 25px; }
+
+.scale { margin-top: 16px; }
+/* Logo 28; kulvar iki uçta yarım logo içeride ki im panelden taşmasın. */
+.axis { position: relative; height: 28px; margin-inline: 14px; }
+.lane, .fill { position: absolute; inset-inline: -14px; top: 50%; height: 5px; translate: 0 -50%; border-radius: 999px; }
+.lane { background: var(--line-soft); }
+.fill { right: auto; width: calc(14px + var(--p) * 100%); background: var(--bar-soft); transform-origin: left; }
+.travel { position: absolute; inset: 0; transform: translateX(calc(var(--p) * 100%)); }
+.axis .pin { position: absolute; left: -14px; top: 0; width: 28px; height: 28px; box-shadow: 0 0 0 3px var(--premium-surface, var(--surface-solid)); }
+.ends { display: flex; justify-content: space-between; margin: 4px 0 0; color: var(--text-muted); font-size: 13px; line-height: 18px; }
+@keyframes rank-travel { from { transform: translateX(0); } }
+@keyframes rank-fill { from { transform: scaleX(0); } }
+.scale[data-armed] .travel { animation: rank-travel 700ms var(--ease-brand) both; }
+.scale[data-armed] .fill { animation: rank-fill 700ms var(--ease-brand) both; }
+.scale[data-armed]:not([data-play]) :is(.travel, .fill) { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .scale[data-armed] :is(.travel, .fill) { animation: none; } }
+
+.neighbours { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; margin: 12px 0 0; padding: 0; list-style: none; }
+.neighbours a { display: flex; min-width: 0; align-items: center; gap: 10px; color: var(--text-strong); }
+.neighbours a > span:last-child { display: flex; min-width: 0; flex-direction: column; font-size: 13px; line-height: 18px; }
+.neighbours b { font-size: 14px; font-weight: 600; white-space: nowrap; }
+.neighbours b + span { color: var(--text-muted); white-space: nowrap; }
+.neighbours a:hover b { color: var(--primary-ink); }
+
+.about { padding: 16px 0; border-top: 1px solid var(--line-soft); color: var(--text-body); font-size: 15px; line-height: 1.55; }
+.cap:last-child { padding-bottom: 0; }
+
+.facts { padding-top: 16px; border-top: 1px solid var(--line-soft); }
+.list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; margin: 0; }
+.list > div { min-width: 0; }
+.list dt { color: var(--text-muted); font-size: 13px; line-height: 18px; }
+.list dd { margin: 2px 0 0; color: var(--text-strong); font-size: 15px; font-weight: 500; line-height: 20px; overflow-wrap: anywhere; }
+.list .meta { margin: 0; color: var(--text-muted); font-size: 13px; font-weight: 400; line-height: 18px; }
+/* Tek kalan son satır iki sütunu kaplar: boş hücre yok. */
+.list > div:last-child:nth-child(odd), .list > [data-wide] { grid-column: 1 / -1; }
+
+.peers { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line-soft); }
+.peers > p { margin: 0 0 8px; color: var(--text-muted); font-size: 13px; line-height: 18px; }
+.peers:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.logos { display: flex; align-items: center; gap: 8px; }
+.logos .logo { width: 36px; height: 36px; }
+.rest { min-width: 32px; margin-left: 4px; color: var(--text-muted); font-size: 14px; font-weight: 600; }
+@media (max-width: 379px) { .logos { gap: 4px; } }
+@media (max-width: 359px) { .logos .logo { width: 32px; height: 32px; } }
+
+/* AZ VERİLİ ŞİRKET (1 Ocak 2027): endeks dışı hissede sıra, komşu ve logo yok;
+   kart grafiğin yanında dört küçük hücreyle bitiyor, altı boş kalıyordu.
+   Aynı bilgi masaüstünde satır satır: etiket solda, değer sağda. */
+@media (min-width: 1100px) {
+  .facts:has(> .list[data-sparse]) { padding-top: 4px; }
+  .list[data-sparse] { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .list[data-sparse] > div { display: flex; min-height: 56px; align-items: center; justify-content: space-between; gap: 2px 16px; flex-wrap: wrap; }
+  .list[data-sparse] > div + div { border-top: 1px solid var(--line-soft); }
+  .list[data-sparse] dd { margin: 0; text-align: right; }
+}

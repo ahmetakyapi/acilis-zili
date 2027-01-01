@@ -14,6 +14,7 @@ import { SentimentPulse } from "@/components/markets/SentimentPulse";
 import boardStyles from "@/components/markets/MarketBoards.module.css";
 import { IndexHeat } from "@/components/markets/IndexHeat";
 import { BreadthPanel } from "@/components/markets/IndexSelection";
+import cover from "@/components/markets/IndexCover.module.css";
 import overview from "@/components/markets/MarketsOverview.module.css";
 import table from "@/components/markets/BoardTable.module.css";
 import { MembersTable } from "@/components/markets/MembersTable";
@@ -55,7 +56,6 @@ import {
   cn,
   formatCompact,
   formatEtDateCompact,
-  formatPercentPlain,
   staleMark,
 } from "@/lib/utils";
 
@@ -215,6 +215,9 @@ export async function MarketsScreen({
         ) : (
           <>
             <span>{t.markets.subtitle}</span>
+            {/* Telefonda bu kart kapağın dibinde sessiz bir satır
+                (`hoursRow`, 1 Ocak 2027): başlığın altında, endeksten önce
+                duran ikinci bir kutuydu. */}
             <LocaleLink href="/abd-borsasi-saatleri" className={styles.hoursLink} prefetch={false}>
               <OpeningScene compact />
               <span className={styles.hoursText}>
@@ -254,11 +257,12 @@ export async function MarketsScreen({
             <IndexCoverSkeleton
               tabs={INDEX_TABS.map((entry) => ({ key: entry.key, label: entry.label, proxy: entry.proxy, href: indexTabHref(entry.key, sort, dir) }))}
               activeKey={tab}
+              hours={!index}
               t={t}
             />
           }
         >
-          <IndexCards activeTab={tab} sort={sort} dir={dir} locale={locale} t={t} />
+          <IndexCards activeTab={tab} sort={sort} dir={dir} hours={!index} locale={locale} t={t} />
         </Suspense>
       </div>
 
@@ -288,7 +292,6 @@ export async function MarketsScreen({
           <DetailSkeleton
             selector={<BreadthPanel tab={tab} breadth={null} median={null} phase={null} memberCount={0} loading locale={locale} t={t} />}
             rows={Math.min(active.members.length, limit > PAGE_STEP ? limit : FOLD_ROWS)}
-            contribution={tab === "dow"}
           />
         }
       >
@@ -371,15 +374,25 @@ async function IndexCards({
   activeTab,
   sort,
   dir,
+  hours,
   locale,
   t,
 }: {
   activeTab: TabKey;
   sort: SortKey;
   dir: SortDir;
+  /** Kök sayfa: kapağın dibinde Piyasa Saatleri satırı (telefon). */
+  hours: boolean;
   locale: Locale;
   t: Dictionary;
 }) {
+  const hoursRow = hours ? (
+    <LocaleLink href="/abd-borsasi-saatleri" className={cover.hoursRow} prefetch={false}>
+      <span>{t.dayRail.marketHours}</span>
+      <small>{t.dayRail.marketHoursHint}</small>
+      <ArrowUpRight aria-hidden size={14} weight="bold" />
+    </LocaleLink>
+  ) : undefined;
   const status = await getStatus();
   /* DÖRT ENDEKS, ŞERİDİN LİSTESİ (14 Kasım 2026, görsel tur). Kapak üç kart
      basıyordu, sayfanın dibindeki sabit şerit ise dördüncüyü (Russell 2000)
@@ -398,7 +411,7 @@ async function IndexCards({
   /* Kotasyon yoksa da RAY çalışır: seçim veriye bağlı değil (29 Kasım). */
   if (!quotesResult.ok) {
     const tabs = INDEX_TABS.map((entry) => ({ key: entry.key, label: entry.label, proxy: entry.proxy, href: indexTabHref(entry.key, sort, dir), quote: null, points: [], sparkOk: false }));
-    return <IndexCover tabs={tabs} activeKey={activeTab} extra={null} rail={sessionDomain(status)} unavailable locale={locale} t={t} />;
+    return <IndexCover tabs={tabs} activeKey={activeTab} extra={null} rail={sessionDomain(status)} unavailable quiet={hoursRow} locale={locale} t={t} />;
   }
 
   /* Kıvılcım çizgilerinin ekseni — ana sayfanın endeks kartlarıyla aynı
@@ -454,13 +467,14 @@ async function IndexCards({
       priceNote: labels[quotesResult.stale && basis !== "lastClose" ? "lastPrice" : basis],
     };
   };
-  const cover = (bars: Record<string, Bar[]> | null) => (
+  const reading = (bars: Record<string, Bar[]> | null) => (
     <IndexCover
       tabs={INDEX_TABS.map((entry) => coverEntry(entry, indexTabHref(entry.key, sort, dir), bars))}
       activeKey={activeTab}
       extra={HERO_EXTRA.map((entry) => coverEntry(entry, `/hisse/${entry.proxy}`, bars))[0] ?? null}
       rail={rail}
       loadingCharts={bars === null}
+      quiet={hoursRow}
       locale={locale}
       t={t}
     />
@@ -470,10 +484,10 @@ async function IndexCards({
   return (
     <div className={styles.indexOverview}>
       {canDraw ? (
-        <Suspense fallback={cover(null)}>
-          <MarketResult request={barsRequest}>{cover}</MarketResult>
+        <Suspense fallback={reading(null)}>
+          <MarketResult request={barsRequest}>{reading}</MarketResult>
         </Suspense>
-      ) : cover({})}
+      ) : reading({})}
       <div className={styles.indexStamp}>
         <div className={styles.indexContext}>
           <span className={styles.sessionBadge} data-phase={phase.kind}>
@@ -686,10 +700,6 @@ async function IndexDetail({
     sessionNote,
     stale ? staleMark(t.data.mayBeStale, stampAt, locale) : null,
   ].filter(Boolean).join(" · ");
-  const moverMeta = (count: number) => [
-    t.companies.showing.replace("{n}", String(count)).replace("{total}", String(withChange.length)),
-    moveNote,
-  ].filter(Boolean).join(" · ");
 
   /* ŞİRKET KARTI (components/ui/CompanyCard). Isı haritasının hücreleri
      kendi kartlarını sunucuda taşıyordu (30 hücre × tam kart işaretlemesi,
@@ -754,41 +764,32 @@ async function IndexDetail({
           t={t}
         />
         {hasMovers && (
-          /* İKİ LİSTE, TEK OKUMA (14 Kasım'dan beri tek kap; 28 Kasım'da
-             karo rayları). Künye SEÇKİNİN PAYDASINI söylüyor ("102 şirketin
-             5 tanesi"); ölçek notu iki listenin ORTAK ölçeğini (6 Kasım) ve
-             ölçeğin kendisini (10 Kasım, "Tam Şerit %6,93") yazıyor. */
-          <div id="market-movers" className={overview.movers}>
+          /* İKİ LİSTE, TEK PANEL (1 Ocak 2027; gerekçe MoverPanel.tsx).
+             Ölçek iki listede ortak (6 Kasım); onu anlatan iki cümlelik not
+             kalktı. İki liste de yüzdelerin seansını başlığının altında
+             taşır: yan yana satırları aynı hatta tutar. */
+          <Panel id="market-movers" className={overview.movers} data-solo={!gainers.length || !losers.length || undefined}>
             <MoverPanel
               title={t.markets.topGainers}
-              kind="up"
               rows={gainers}
               scaleMax={movementScale}
               showContribution={divisor !== null}
               contributionLabel={t.markets.contribution}
               locale={locale}
               t={t}
-              meta={moverMeta(gainers.length)}
+              meta={moveNote || undefined}
             />
             <MoverPanel
               title={t.markets.topLosers}
-              kind="down"
               rows={losers}
               scaleMax={movementScale}
               showContribution={divisor !== null}
               contributionLabel={t.markets.contribution}
               locale={locale}
               t={t}
-              /* İki ray aynı güne ve kümeye ait. İkinci seçki farklı
-                 büyüklükteyse sayısını, eski veri varsa uyarıyı koru. */
-              meta={losers.length !== gainers.length || stale ? moverMeta(losers.length) : undefined}
+              meta={moveNote || undefined}
             />
-            <p className={overview.moverScale}>
-              <i aria-hidden />
-              {gainers.length > 0 && losers.length > 0 && <span>{t.markets.movementScale}</span>}
-              <span className="numeral">{t.markets.movementScaleFull.replace("{pct}", formatPercentPlain(movementScale, locale))}</span>
-            </p>
-          </div>
+          </Panel>
         )}
       </div>
 
@@ -803,9 +804,8 @@ async function IndexDetail({
         stale={stale}
         locale={locale}
         t={t}
-      >
-        {moveNote && <span className="numeral">{moveNote}</span>}
-      </IndexHeat>
+        note={moveNote || undefined}
+      />
 
       <Suspense
         key={`members:${sort}:${dir}:${limit}`}
@@ -875,11 +875,10 @@ async function MarketResult<T>({ request, children }: { request: Promise<T>; chi
  * düzeni, aynı ızgara. Böylece içerik uzayıp kısaldıkça iskelet de onunla
  * birlikte kayıyor ve elle ayarlanmış piksel sayıları eskimiyor.
  */
-function DetailSkeleton({ selector, rows, contribution }: {
+function DetailSkeleton({ selector, rows }: {
   /** Seçici panel yükleniyor hâliyle: çipler beklerken de basılabilir. */
   selector: ReactNode;
   rows: number;
-  contribution: boolean;
 }) {
   return (
     <div className={cn(styles.detailSkeleton, "loading-fallback")} aria-busy="true">
@@ -888,42 +887,37 @@ function DetailSkeleton({ selector, rows, contribution }: {
           harita ve tablonun açık satırları. */}
       <div className={overview.detail}>
         {selector}
-        <div className={overview.movers} aria-hidden>
+        {/* Hareket iskeleti gerçek satırın alanlarına oturur (1 Ocak 2027). */}
+        <Panel className={overview.movers} aria-hidden>
           {[0, 1].map((panel) => (
             <div key={panel} className={overview.mover}>
               <div className={overview.moverHead}>
-                <Skeleton className="h-5 w-48 max-w-full" />
-                {panel === 0 && <div className={overview.moverMeta}><Skeleton className="h-5 w-36" /></div>}
+                <Skeleton className="h-6 w-36 max-w-full" />
+                <div className={overview.moverMeta}><Skeleton className="my-0.5 h-3.5 w-14" /></div>
               </div>
-              <ul className={overview.tiles}>
+              <div className={overview.moverList}>
                 {Array.from({ length: 5 }, (_, i) => (
-                  <li key={i}>
-                    {/* Karo iskeleti gerçek karonun alanlarına oturur (1 Aralık
-                        2026: ≥ 640 yatay karo — logo solda, sembol + ad/katkı
-                        yanında, yüzde ve şerit altta; MarketsOverview.module.css
-                        → "YATAY KARO"). Dow'da adın yerini katkı alır. */}
-                    <div className={overview.tile}>
-                      <Skeleton className={cn(overview.tileLogo, "size-9 rounded-lg")} />
-                      <Skeleton className={cn(overview.tileSymbol, "h-[18px] w-12 max-w-full")} />
-                      <Skeleton className={cn(contribution ? overview.tileNote : overview.tileName, "h-4 w-20 max-w-full")} />
-                      <Skeleton className={cn(overview.tilePct, "h-4 w-16 max-w-full sm:h-[21px] lg:h-[23px]")} />
-                      <Skeleton className={cn(overview.tileLane, "h-[5px] w-full")} />
-                    </div>
-                  </li>
+                  <div key={i} className={overview.moverRow} data-lead={i === 0 || undefined}>
+                    <Skeleton className={overview.moverLogo} />
+                    <span className={overview.moverText}>
+                      <Skeleton className="my-0.5 h-4 w-12 max-w-full" />
+                      <Skeleton className="my-0.5 h-3.5 w-24 max-w-full" />
+                    </span>
+                    <Skeleton className={cn(overview.moverPct, i === 0 ? "h-8 w-24" : "h-5 w-16")} />
+                    <Skeleton className={cn(overview.moverLane, "h-[5px] w-full")} />
+                  </div>
                 ))}
-              </ul>
+              </div>
             </div>
           ))}
-          <div className={overview.moverScale}><Skeleton className="h-5 w-72 max-w-full" /></div>
-        </div>
+        </Panel>
       </div>
       <Panel className={styles.breadth} aria-hidden>
         <div className={styles.breadthOverview}>
           <div className={styles.heat}>
             <div className={styles.heatHead}>
-              <Skeleton className="h-5 w-20" />
-              <Skeleton className={cn(styles.heatHint, "h-3 w-full max-w-72")} />
-              <Skeleton className={cn(styles.heatLegend, "h-10")} />
+              <Skeleton className="h-[27px] w-28" />
+              <Skeleton className="my-1 h-3.5 w-44" />
             </div>
             <div className={styles.heatGrid}>
               {Array.from({ length: HEAT_MAX }, (_, i) => (
@@ -932,9 +926,7 @@ function DetailSkeleton({ selector, rows, contribution }: {
             </div>
           </div>
         </div>
-        <div className={cn(styles.breadthStamp, styles.stampSkeleton)}>
-          <Skeleton className="h-3 w-80 max-w-full" />
-        </div>
+        <div className={styles.heatFoot}><Skeleton className="h-4 w-64 max-w-full" /></div>
       </Panel>
       {/* Satır boyu gerçek tabloyla aynı (pano satırı 62, telefonda 60;
           ortak ölçü `BoardTable.module.css`). 28 Kasım: tablo her

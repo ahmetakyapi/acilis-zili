@@ -158,7 +158,7 @@ export function ReportReading({
                     >
                       {index + 1}
                     </span>
-                    <h3 className="mb-2 text-base font-semibold leading-[20px] tracking-[-0.015em] text-strong [text-wrap:balance]">
+                    <h3 className="mb-2 text-base font-semibold leading-[20px] tracking-[var(--track-title)] text-strong [text-wrap:balance]">
                       {section.title}
                     </h3>
                     {/* KATLI GÖVDE (28 Kasım, Tur 3; sahibinin sözü: "bazı

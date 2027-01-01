@@ -24,7 +24,7 @@ export function CeoStrip({ row, t }: { row: EarningsAnalysisRow; t: Dictionary }
                   <span className={cn(PLATE_LABEL, "text-muted")}>
                     {t.analysis.ceoMessage}
                   </span>
-                  <span className="text-read font-semibold tracking-[-0.01em] text-strong">
+                  <span className="text-read font-semibold tracking-[var(--track-title)] text-strong">
                     {row.ceoQuote.name}
                   </span>
                   <span className="text-tiny text-muted">

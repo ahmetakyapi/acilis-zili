@@ -23,22 +23,21 @@ import styles from "./MarketExperience.module.css";
  */
 type Tone = { tone: HeatTone; level: 0 | 1 | 2 | 3 | 4 };
 
-export function HeatScale({ locale, label, steps }: { locale: Locale; label: string; steps: string }) {
+/* 1 Ocak 2027: TEK SATIR. Şerit, altında üç etiket, altında "Kademeler"
+   künyesi üç katlı bir kutuydu; şimdi uçlar şeridin iki yanında. Eşikler
+   `aria-label`da yazılı, karonun yüzdesi zaten üstünde. */
+export function HeatScale({ locale, label }: { locale: Locale; label: string }) {
   const levels = [-4, -3, -2, -1, 0, 1, 2, 3, 4] as const;
   return (
     <div className={styles.heatLegend} role="img" aria-label={label}>
+      <span className="numeral" aria-hidden>≤ {formatPercent(-3, locale, 0)}</span>
       <div className={styles.heatSwatches} aria-hidden>
         {levels.map((level) => {
           const heat: Tone = { tone: level < 0 ? "down" : level > 0 ? "up" : "flat", level: Math.abs(level) as Tone["level"] };
           return <i key={level} className={themeStyles.heat} data-heat-tone={heat.tone} data-heat-level={heat.level} />;
         })}
       </div>
-      <div className={styles.heatLegendLabels} aria-hidden>
-        <span>≤ {formatPercent(-3, locale, 0)}</span>
-        <span>0</span>
-        <span>≥ {formatPercent(3, locale, 0)}</span>
-      </div>
-      <span className={styles.heatLegendHint} aria-hidden>{steps}</span>
+      <span className="numeral" aria-hidden>≥ {formatPercent(3, locale, 0)}</span>
     </div>
   );
 }

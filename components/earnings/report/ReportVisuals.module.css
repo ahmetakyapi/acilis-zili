@@ -25,7 +25,7 @@
 .cardHead h2 {
   font-size: var(--text-read);
   font-weight: 600; /* 700 → 600, 19 Aralık 2026 (Mobil Tur, ağırlık disiplini) */
-  letter-spacing: -0.01em;
+  letter-spacing: var(--track-title);
   color: var(--text-strong);
 }
 

@@ -33,7 +33,7 @@
 .outcomeCounts dt::before { flex: none; width: 8px; height: 8px; border-radius: 999px; background: var(--line-strong); content: ""; }
 .outcomeCounts [data-outcome="beat"] dt::before { background: var(--up); }
 .outcomeCounts [data-outcome="miss"] dt::before { background: var(--down); }
-.outcomeCounts dd { margin: 0; font-size: 26px; font-weight: 600; line-height: 1.1; letter-spacing: -.04em; color: var(--text-strong); }
+.outcomeCounts dd { margin: 0; font-size: 26px; font-weight: 600; line-height: 1.1; letter-spacing: var(--track-display); color: var(--text-strong); }
 
 /* ---- Liste ---- */
 .workspace { display: flex; flex-direction: column; min-width: 0; }
@@ -53,7 +53,7 @@
    degrade mürekkep "kalın detaylar" turunda gözü yoruyordu). */
 /* Metni kutulu kartların içindeki metinle aynı hattan başlar
    (`--panel-inset`; sahibinin 29 Kasım isteği, arayuz.md). */
-.archiveTitle { margin: 0; padding-inline-start: var(--panel-inset); font-size: 21px; font-weight: 600; line-height: 1.25; letter-spacing: -.03em; }
+.archiveTitle { margin: 0; padding-inline-start: var(--panel-inset); font-size: 21px; font-weight: 600; line-height: 1.25; letter-spacing: var(--track-display); }
 .archive :global(.panel) { border-radius: var(--radius-panel); }
 
 @media (max-width: 767px) {

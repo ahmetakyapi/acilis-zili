@@ -66,7 +66,7 @@
 /* Seçim imi — radyo dili: boş halka "seçilebilir", dolu mavi "seçili". */
 .switchMark { flex:none; width:14px; height:14px; border-radius:50%; background:var(--premium-surface); box-shadow:inset 0 0 0 1.5px var(--text-muted); transition:box-shadow 180ms var(--ease-brand); }
 .switchItem[data-shown] .switchMark { box-shadow:inset 0 0 0 4.5px var(--primary); }
-.switchName { overflow:hidden; color:var(--text-strong); font-size:16px; font-weight:600; letter-spacing:-.02em; line-height:1.2; white-space:nowrap; text-overflow:ellipsis; transition:color 180ms var(--ease-brand); }
+.switchName { overflow:hidden; color:var(--text-strong); font-size:16px; font-weight:600; letter-spacing:var(--track-title); line-height:1.2; white-space:nowrap; text-overflow:ellipsis; transition:color 180ms var(--ease-brand); }
 .switchItem[data-shown] .switchName { color:var(--primary-ink); }
 .switchProxy { flex:none; color:var(--text-muted); font-size:13px; font-weight:600; letter-spacing:.02em; line-height:1.2; }
 @media(hover:hover) and (pointer:fine) {
@@ -84,7 +84,7 @@
    üç kart aynı iskelette; kahramanın display fiyatı ile kartın 13
    piksellik fiyatı farklı roller (seçenek künyesi / okuma). */
 .switchFigureEmpty { grid-area:figure; display:block; height:20px; }
-.switchPrice { color:var(--text-body); font-size:16px; font-weight:600; letter-spacing:-.01em; white-space:nowrap; }
+.switchPrice { color:var(--text-body); font-size:16px; font-weight:600; letter-spacing:var(--track-title); white-space:nowrap; }
 .switchSpark { grid-area:spark; display:block; width:112px; height:34px; }
 .miniSpark { display:block; width:100%; height:100%; overflow:visible; }
 
@@ -110,7 +110,7 @@
    + ok 118, fiyat + hap 122 piksel 294 piksellik kartta ok fiyata yapışıyordu;
    sembol fonun sayfasında ve `aria-label`da. */
 .fundHead { grid-area:head; display:inline-flex; align-items:center; gap:6px; min-width:0; }
-.fundName { color:var(--text-strong); font-size:16px; font-weight:600; letter-spacing:-.02em; white-space:nowrap; }
+.fundName { color:var(--text-strong); font-size:16px; font-weight:600; letter-spacing:var(--track-title); white-space:nowrap; }
 .fundProxy { color:var(--text-muted); font-size:13px; font-weight:600; letter-spacing:.02em; }
 .fundFigure { grid-area:figure; display:inline-flex; align-items:center; gap:8px; }
 .fundSpark { grid-area:spark; display:block; justify-self:center; width:100%; max-width:120px; height:28px; }
@@ -139,9 +139,9 @@
 .fundPage > span:first-child { color:var(--text-body); }
 /* Kahramanın fiyatı sayfanın en büyük sayısı: "en büyük punto en anlamlı
    değere". */
-.price { color:var(--text-strong); font-size:44px; font-weight:700; line-height:1; letter-spacing:-.03em; }
+.price { color:var(--text-strong); font-size:44px; font-weight:700; line-height:1; letter-spacing:var(--track-display); }
 .price[data-quiet] { font-size:var(--text-lead); color:var(--text-muted); }
-.change { display:inline-flex; align-items:center; gap:10px; font-size:16px; font-weight:500; letter-spacing:-.01em; white-space:nowrap; }
+.change { display:inline-flex; align-items:center; gap:10px; font-size:16px; font-weight:500; letter-spacing:var(--track-title); white-space:nowrap; }
 /* 19 Aralık 2026 (mobil tur — "kalın detaylar"): yüzde hapı 600, mutlak
    değişim 500; ikisi 700'dü ve 44/700'lük fiyatın yanında üç kalın sayı
    yan yana duruyordu. Kahramanın tek kalın sayısı fiyat. */
@@ -432,3 +432,93 @@
 @media(min-width:768px) { .hero[data-chart] { grid-template-columns:minmax(300px,28%) minmax(0,1fr); } }
 @media(min-width:768px) and (max-width:1439px) { .quoteLine .price:not([data-quiet]) { font-size:42px; } }
 @media(max-width:359px) { .quoteLine .price:not([data-quiet]) { font-size:38px; } }
+
+/* ==========================================================================
+   1 Ocak 2027 — KUTUSUZ KAPAK (karar `IndexCard.tsx` → "KUTUSUZ KAPAK").
+   Önceki katmanların üstüne yazar. Ölçüm dosya sonunda.
+   ========================================================================== */
+.cover.cover { gap:16px; padding:0; border:0; border-radius:0; background:none; box-shadow:none; }
+.cover.cover::before, .cover.cover::after { content:none; }
+.hero { padding:0; }
+.noteLine { display:flex; flex-wrap:wrap; align-items:center; gap:0 10px; color:var(--text-muted); font-size:13px; line-height:20px; }
+/* Dokunma alanı 44: satır 20 piksel kalır, hedef `::after` ile büyür. */
+.noteLine .fundPage { position:relative; flex-basis:auto; gap:4px; min-height:20px; margin:0; color:var(--primary-ink); font-size:13px; font-weight:500; }
+.noteLine .fundPage > span:first-child { color:inherit; }
+.noteLine .fundPage::after { content:""; position:absolute; inset:-12px -8px; }
+.cover .rangeLabel { font-weight:500; }
+.rangeBar { position:absolute; top:0; bottom:0; left:0; border-radius:999px; background:var(--bar-soft); }
+.hoursRow { display:none; }
+/* Yüzde, fiyatın yanında ikinci: hap zemini yok, sayı renkli ve iri. */
+.quoteLine .pill { padding:0; background:none; font-size:24px; letter-spacing:var(--track-title); }
+.quoteLine .pill > [aria-hidden] { display:none; }
+.quoteLine .change > span:last-child { color:var(--text-muted); font-weight:400; }
+
+/* 1360–1499: yeni fontta "Nasdaq 100" im + sembol + 112'lik eğriyle yine
+   kırpılıyordu (1440, "Nasdaq 1…"); sembol 1500'e dek düşer. */
+@media(min-width:1200px) and (max-width:1499px) { .switchProxy { display:none; } .switchSpark { width:96px; } }
+
+@media(min-width:768px) {
+ .cover.cover { gap:16px 12px; }
+ .fund { border-color:transparent; background:var(--surface-sunken); }
+ .cover .hero .chart { min-height:92px; }
+}
+
+@media(max-width:767px) {
+ .cover.cover { gap:0; }
+ .coverBody { margin-top:20px; }
+ .hero { display:grid; grid-template-columns:minmax(0,1fr); gap:0; }
+ .reading { display:contents; }
+ .quoteLine { order:0; align-items:baseline; gap:2px 12px; }
+ .quoteLine .price:not([data-quiet]) { font-size:46px; line-height:50px; }
+ .quoteLine .pill { font-size:22px; line-height:28px; }
+ .noteLine { order:1; margin-top:2px; }
+ .noteLine .fundPage { order:0; }
+ /* EĞRİ KAPAĞIN İKİ KENARINA UZANIR: kutusuz, kuşaksız; seansı açılış ve
+    kapanışın saç çizgileri ile altındaki saatler söyler. */
+ .chartCol { order:2; margin:16px calc(-1 * var(--page-frame-inset)) 0; }
+ .cover .hero .chart { height:172px; }
+ .cover .hero .preZone, .afterZone { display:none; }
+ .sessionAxis { height:18px; margin-top:6px; }
+ .sessionSeg { gap:0; }
+ .sessionLane { display:none; }
+ .sessionLabel b { color:var(--text-muted); font-weight:400; }
+ .sessionSeg[data-key="pre"] .sessionLabel { padding-left:10px; }
+ .rangeLabel { display:inline; }
+ .cover .range { grid-template-columns:auto auto minmax(0,1fr) auto; order:3; margin-top:14px; font-weight:400; }
+ /* Sessiz satırlar: saç çizgisi, 52 piksel, ad solda, değer sağda. */
+ .fund, .fund[data-spark] { grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"head figure"; min-height:52px; margin-top:16px; padding:0; border:0; border-top:1px solid var(--line-soft); border-radius:0; }
+ .fundName { font-weight:500; }
+ .fund .fundFigure > :global(.numeral):last-child { padding:0; background:none; font-size:16px; }
+ .fund .fundFigure > :global(.numeral):last-child > [aria-hidden] { display:none; }
+}
+@media(max-width:639px) {
+ .hoursRow { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:10px; min-height:52px; border-top:1px solid var(--line-soft); color:var(--text-strong); font-size:16px; font-weight:500; }
+ .hoursRow > small { color:var(--text-muted); font-size:13px; font-weight:400; }
+ .hoursRow > svg { color:var(--primary-ink); }
+ .hoursRow:active { background:var(--primary-wash); }
+ .hoursRow:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }
+
+ /* SEGMENT: çukur ray, içinde tek kabarık hap. Seçili olmayan adlar tam
+    mürekkepte kalır ("diğerlerine de tıklanabilir olduğu anlaşılsın"). */
+ .switch { --gap:2px; padding:3px; border-radius:14px; }
+ .switchPill { top:3px; bottom:3px; left:3px; width:calc((100% - 6px - (var(--count, 3) - 1) * var(--gap)) / var(--count, 3)); border-radius:11px; background:var(--premium-surface); }
+ .switchItem, .switchItem:not([data-spark]) { grid-template-areas:"head" "figure"; align-content:center; gap:1px; min-height:56px; padding:6px 2px; border:0; background:none; }
+ .switchSpark { display:none; }
+ .switchName { font-size:15px; line-height:20px; }
+ .switchFigure > :global(.numeral), .switchFigureEmpty { height:auto; padding:0; background:none; font-size:14px; font-weight:500; line-height:18px; }
+}
+@media(max-width:379px) { .switchName { font-size:14px; } .quoteLine .price:not([data-quiet]) { font-size:40px; line-height:44px; } }
+@media(max-width:349px) { .switchName { display:block; min-height:0; white-space:nowrap; } }
+
+/* Yer tutucu boyları (ölçüldü 1 Ocak 2027: gövde 390'da 318, 360'ta 312,
+   ≥768'de 130; fon 52 / 104 / 76; damga telefonda 66). */
+.bodySkeleton, .hero[data-pending] { height:auto; min-height:318px; }
+.hero[data-pending] .chartCol { min-height:196px; }
+@media(max-width:379px) { .bodySkeleton, .hero[data-pending] { min-height:312px; } }
+@media(max-width:767px) { .fundSkeleton { margin-top:16px; border-radius:0; } .stampSkeleton { height:66px; } }
+@media(min-width:768px) {
+ .bodySkeleton, .hero[data-pending] { min-height:130px; }
+ .hero[data-pending] .chartCol { min-height:120px; }
+ .fundSkeleton { height:104px; }
+}
+@media(min-width:1200px) { .fundSkeleton { height:76px; } }

@@ -11,14 +11,16 @@
 .lead {
   margin: -6px 0 0;
   padding: 0 calc(var(--panel-inset) - 1px) 12px;
-  font-size: var(--text-base);
+  /* 14: cümle 390'da tek satır (15'te iki satıra sarıyordu). */
+  font-size: var(--text-small);
   line-height: 1.45;
   color: var(--text-body);
   text-wrap: pretty;
 }
 
 /* ---- Hafta adımı: başlığın (hafta aralığı) sağında iki ok ---- */
-.steps { display: inline-flex; align-items: center; gap: 6px; }
+/* Aralık 8: 36 piksellik iki okun 44 piksellik dokunma alanları çakışmaz. */
+.steps { display: inline-flex; align-items: center; gap: 8px; }
 .step {
   display: inline-grid;
   width: 36px;
@@ -46,75 +48,60 @@ a.step:focus-visible, .home:focus-visible { outline: 2px solid var(--line-focus)
 }
 
 /* ---- Gün şeridi ----
-   Panelin iç kenarına 8 piksel kala, beş eşit sütun. Ölçü (sahte veri):
-   360'ta karo 58, 390'da 64 piksel; üç logo üst üste 22 + 2 × 13 = 48. */
+   Beş eşit sütun, kutusuz; seçimin zemini tek öğe (`.marker`) ve günden
+   güne kayar (gerekçe `AgendaView.tsx`). Karo 360'ta 58, 390'da 64 piksel. */
 .view { display: grid; min-width: 0; }
 .strip {
+  --strip-gap: 4px;
+  position: relative;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 4px;
-  padding: 0 8px 4px;
+  gap: var(--strip-gap);
+  margin: 0 8px 4px;
   scroll-margin-top: calc(var(--app-bar-h, 64px) + 8px);
+}
+.marker {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: calc((100% - 4 * var(--strip-gap)) / 5);
+  border-radius: 16px;
+  background: var(--primary-wash);
+  box-shadow: inset 0 0 0 1.5px var(--primary-faint);
+  translate: calc(var(--at) * (100% + var(--strip-gap))) 0;
+  transition: translate .32s var(--ease-brand);
 }
 .dayCard {
   position: relative;
   display: grid;
   min-width: 0;
-  grid-template-rows: auto auto 22px auto;
   justify-items: center;
   align-content: start;
-  gap: 6px;
-  padding: 9px 2px 10px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--surface-solid);
+  padding: 12px 8px 14px;
+  border-radius: 16px;
   color: var(--text-strong);
   text-align: center;
-  transition: background-color .25s var(--ease-brand), border-color .25s var(--ease-brand), scale .12s var(--ease-brand);
+  transition: scale .12s var(--ease-brand);
   -webkit-tap-highlight-color: transparent;
 }
 .dayCard:active { scale: .96; }
 .dayCard:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px; }
-.dayTop { display: inline-flex; align-items: baseline; gap: 3px; font-size: var(--text-small); line-height: 16px; white-space: nowrap; }
-.dayName { font-weight: 500; color: var(--text-soft); }
-.dayNumber { font-weight: 600; }
-.dayCount { font-size: 22px; font-weight: 600; line-height: 26px; letter-spacing: -.03em; }
-.dayClosed { display: grid; height: 26px; align-items: center; font-size: var(--text-small); font-weight: 500; color: var(--text-soft); }
-.dayLogos { display: flex; align-items: center; justify-content: center; height: 22px; }
-.dayLogo { box-shadow: 0 0 0 2px var(--surface-solid); border-radius: 7px; }
-.dayLogo + .dayLogo { margin-left: -9px; }
-/* Logosuz günde harf karoları üst üste BİNMEZ (29 Aralık 2026): bindirme
-   ikinci harfi örtüyor, "SJ YM DV" "SJYMDV" okunuyordu. İki karo yan yana,
-   üçüncüsü düşer; günün toplamı üstte zaten yazıyor. */
-.dayLogos:has(> :global(.logo-letters)) { gap: 3px; }
-.dayLogos:has(> :global(.logo-letters)) > .dayLogo + .dayLogo { margin-left: 0; }
-.dayLogos:has(> :global(.logo-letters)) > .dayLogo:nth-child(n + 3) { display: none; }
-.daySplit { display: grid; gap: 2px; justify-items: start; min-height: 16px; }
-.splitPart { display: inline-flex; align-items: center; gap: 3px; font-size: var(--text-small); line-height: 16px; font-weight: 500; color: var(--text-body); }
-.splitPart svg { width: 13px; height: 13px; flex: none; color: var(--text-soft); }
-.splitPart[data-window="bmo"] svg { color: var(--brass); }
-.dayStar { position: absolute; top: 5px; right: 5px; display: grid; color: var(--primary); }
-.dayStar svg { width: 11px; height: 11px; }
+.dayTop { display: inline-flex; align-items: baseline; gap: 3px; font-size: var(--text-small); line-height: 16px; white-space: nowrap; color: var(--text-soft); }
+.dayName { font-weight: 500; }
+.dayNumber { font-weight: 500; }
+.dayCount { margin-top: 8px; font-size: 24px; font-weight: 600; line-height: 28px; letter-spacing: var(--track-display); }
+.dayUnit { min-height: 16px; font-size: var(--text-tiny); line-height: 16px; color: var(--text-muted); }
+.dayLane { width: 100%; max-width: 44px; margin-top: 10px; }
+/* Haftanın gün gün dolması: soldan sağa 40'ar milisaniye. */
+.dayBar { animation-delay: calc(var(--i, 0) * var(--step)); }
+.dayClosed { margin-top: 8px; font-size: var(--text-small); font-weight: 500; line-height: 28px; color: var(--text-muted); }
 
-/* Bugün: mavi kenar ve mavi gün adı (seçili değilken). */
-.dayCard[data-state="today"] { border-color: var(--primary-faint); }
-.dayCard[data-state="today"] .dayName { color: var(--primary-ink); font-weight: 600; }
-/* Geçmiş gün sönük değil, yalnız zemini çukur: sonuçları hâlâ okunuyor. */
-.dayCard[data-state="past"] { background: var(--surface-sunken); }
-/* Tatil ve bilançosuz gün kesik kenarlı, zeminsiz. */
-.dayCard[data-closed], .dayCard[data-empty] { border-style: dashed; background: transparent; }
-.dayCard[data-empty] .dayCount { color: var(--text-muted); }
-
-/* Seçili gün: marka karosu. Metin `--mark-ink` (beyaz), logo halkası
-   degradenin koyu tonu. */
-.dayCard[aria-selected="true"] {
-  border-color: transparent;
-  background: var(--mark-gradient);
-  box-shadow: var(--mark-shadow);
-  color: var(--mark-ink);
-}
-.dayCard[aria-selected="true"] :is(.dayName, .dayClosed, .splitPart, .splitPart svg, .dayStar) { color: var(--mark-ink); }
-.dayCard[aria-selected="true"] .dayLogo { box-shadow: 0 0 0 2px var(--mark-stop-2); }
+/* Bugün: gün adı mavi; seçili günün tarihi koyu, çubuğu mavi. */
+.dayCard[data-state="today"] .dayTop { color: var(--primary-ink); font-weight: 600; }
+.dayCard[data-empty] .dayCount { color: var(--text-muted); font-weight: 400; }
+.dayCard[aria-selected="true"] .dayTop { color: var(--primary-ink); }
+.dayCard[aria-selected="true"] .dayLane { --bar-tone: var(--primary); --lane-tone: var(--primary-faint); }
+@media (prefers-reduced-motion: reduce) { .marker { transition: none; } }
 
 /* ---- Seçili günün paneli ---- */
 .dayPanel { min-width: 0; }
@@ -122,21 +109,14 @@ a.step:focus-visible, .home:focus-visible { outline: 2px solid var(--line-focus)
 @keyframes dayIn { from { opacity: 0; translate: 0 6px; } }
 @media (prefers-reduced-motion: reduce) { .dayPanel:not([hidden]) { animation: none; } }
 
-.day { padding: 14px calc(var(--panel-inset) - 1px) 4px; }
-.dayHead { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
-.dayHead h3 { margin: 0; font-size: var(--text-lead); font-weight: 600; line-height: 1.4; letter-spacing: -.01em; color: var(--text-strong); }
+.day { padding: 16px calc(var(--panel-inset) - 1px) 4px; }
+.dayHead { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.dayHead h3 { margin: 0; font-size: var(--text-lead); font-weight: 600; line-height: 1.4; letter-spacing: var(--track-title); color: var(--text-strong); }
 .relative {
-  display: inline-flex;
-  height: 22px;
-  align-items: center;
-  padding-inline: 8px;
-  border-radius: 999px;
-  background: var(--surface-elevated);
   font-size: var(--text-small);
-  font-weight: 500;
-  color: var(--text-soft);
+  color: var(--text-muted);
 }
-.relative[data-today] { background: var(--primary); color: var(--on-primary); }
+.relative[data-today] { font-weight: 600; color: var(--primary-ink); }
 
 .void { margin: 0; padding: 18px 0 14px; font-size: var(--text-base); color: var(--text-soft); }
 
@@ -144,7 +124,7 @@ a.step:focus-visible, .home:focus-visible { outline: 2px solid var(--line-focus)
   display: flex;
   justify-content: space-between;
   margin: 0;
-  padding: 10px 0 0;
+  padding: 8px 0 0;
   font-size: var(--text-small);
   font-weight: 500;
   color: var(--text-muted);
@@ -162,9 +142,8 @@ a.step:focus-visible, .home:focus-visible { outline: 2px solid var(--line-focus)
   font-weight: 600;
   color: var(--text-strong);
 }
-.groupIcon { display: grid; width: 26px; height: 26px; place-items: center; border-radius: 8px; background: var(--surface-sunken); color: var(--text-soft); }
-.groupIcon svg { width: 15px; height: 15px; }
-.group[data-window="bmo"] .groupIcon { color: var(--brass); }
+.groupIcon { display: grid; place-items: center; color: var(--text-soft); }
+.groupIcon svg { width: 18px; height: 18px; }
 .groupName { min-width: 0; }
 .groupCount { font-weight: 500; color: var(--text-muted); }
 .groupClock { margin-left: auto; font-size: var(--text-small); font-weight: 500; color: var(--text-muted); white-space: nowrap; }
@@ -179,7 +158,7 @@ a.step:focus-visible, .home:focus-visible { outline: 2px solid var(--line-focus)
   grid-template-columns: 32px minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
-  min-height: 56px;
+  min-height: 60px;
   padding: 8px 0;
   color: var(--text-strong);
   transition: background-color .2s var(--ease-brand);
@@ -188,7 +167,7 @@ a.step:focus-visible, .home:focus-visible { outline: 2px solid var(--line-focus)
 @media (hover: hover) { .rowLink:hover .rowSymbol { color: var(--primary-ink); } }
 .rowLink:active { background: var(--surface-elevated); }
 .rowWho { display: grid; min-width: 0; gap: 1px; }
-.rowSymbol { display: inline-flex; align-items: center; gap: 5px; font-size: var(--text-read); font-weight: 700; letter-spacing: -.01em; line-height: 1.25; }
+.rowSymbol { display: inline-flex; align-items: center; gap: 5px; font-size: var(--text-read); font-weight: 700; letter-spacing: var(--track-title); line-height: 1.25; }
 .rowStar { color: var(--primary); font-size: var(--text-small); font-weight: 400; }
 .rowName { overflow: hidden; font-size: var(--text-small); line-height: 1.3; color: var(--text-soft); text-overflow: ellipsis; white-space: nowrap; }
 .rowFigures { display: grid; justify-items: end; gap: 1px; text-align: right; }
@@ -203,35 +182,31 @@ a.step:focus-visible, .home:focus-visible { outline: 2px solid var(--line-focus)
    yok"), sembolün yanında yıldız + logonun mavi halkası. */
 .row[data-watched] .rowLogo { box-shadow: 0 0 0 2px var(--primary-faint); }
 
-/* Kompakt rozetler: aynı boy (logo 26, yoksa iki harf), üç sütun. */
+/* Katlamadaki şirketler: yalnız sembol, kenarsız çukur ton (gerekçe
+   `AgendaDay.tsx`); ad `aria-label`da ve bilanço sayfasında. */
 .chips {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-  margin: 4px 0 2px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
-@media (min-width: 560px) { .chips { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .chip {
-  display: flex;
+  display: grid;
   min-width: 0;
   min-height: 44px;
-  align-items: center;
-  gap: 8px;
-  padding: 0 8px 0 9px;
-  border: 1px solid var(--line);
+  place-items: center;
+  padding-inline: 4px;
   border-radius: 12px;
-  background: var(--surface-solid);
+  background: var(--surface-sunken);
   color: var(--text-strong);
-  transition: border-color .2s var(--ease-brand), scale .12s var(--ease-brand);
+  transition: background-color .18s var(--ease-brand), scale .12s var(--ease-brand);
 }
 .chip:active { scale: .97; }
 .chip:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px; }
-@media (hover: hover) { .chip:hover { border-color: var(--primary-faint); } }
-.chipLogo { flex: none; }
-.chipSymbol { min-width: 0; overflow: hidden; font-size: var(--text-small); font-weight: 700; letter-spacing: -.01em; text-overflow: ellipsis; white-space: nowrap; }
-.chipStar { margin-left: auto; color: var(--primary); font-size: var(--text-small); }
+@media (hover: hover) { .chip:hover { background: var(--primary-wash); } }
+.chipSymbol { max-width: 100%; overflow: hidden; font-size: var(--text-small); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Sonraki gün: listenin sonunda tam genişlik, şeride dönmeden ilerlemek
    için (kaydırılmış listede şerit ekran dışında). */
@@ -243,7 +218,6 @@ a.step:focus-visible, .home:focus-visible { outline: 2px solid var(--line-focus)
   gap: 10px;
   margin: 10px calc(var(--panel-inset) - 1px) calc(var(--panel-inset) - 1px);
   padding: 0 14px;
-  border: 1px solid var(--primary-faint);
   border-radius: 14px;
   background: var(--primary-wash);
   color: var(--primary-ink);

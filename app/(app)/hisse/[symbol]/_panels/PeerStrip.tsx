@@ -3,10 +3,6 @@ import { cn } from "@/lib/utils";
 import styles from "./visuals.module.css";
 import mx from "./metrics.module.css";
 
-/** Medyan etiketi kenara taşmasın: merkezi kulvarın bu aralığında tutulur (yüzde). */
-const TAG_MIN = 16;
-const TAG_MAX = 84;
-
 /**
  * Sektör kulvarı — Temel Göstergeler'de değerin altında (25 Ekim).
  *
@@ -46,17 +42,14 @@ export function PeerStrip({
   /** Yüzdelik künyesi ("Sektörün %72'sinden Yüksek"). */
   position: string;
   aria: string;
-  /** Çentiğin üstündeki ad ("Medyan 31,2"). */
+  /** Künyenin sağ ucundaki ad ("Medyan 31,2"); 1 Ocak 2027'ye kadar çentiğin
+      üstünde yüzüyordu, her satırda başka x'te ve değere yapışıktı. */
   medianTag: string;
 }) {
-  const tagAt = Math.min(TAG_MAX, Math.max(TAG_MIN, spread.medianAt));
   const width = Math.abs(spread.at - spread.medianAt);
   const growsLeft = spread.at < spread.medianAt;
   return (
     <span className={cn(styles.peer, mx.heroPeer)} role="img" aria-label={aria} title={aria}>
-      <span className={mx.medianTag} style={{ left: `${tagAt}%` }} aria-hidden>
-        {medianTag}
-      </span>
       <span className={cn("value-lane", styles.peerRail, mx.heroRail)} aria-hidden>
         <i
           className="value-bar"
@@ -77,6 +70,7 @@ export function PeerStrip({
           altında boşluk açıyordu (ölçüldü, 25 Ekim). Medyanın YERİ çentikte. */}
       <span className={styles.peerCaption} aria-hidden>
         <span>{position}</span>
+        <span className={cn("numeral", mx.medianTag)}>{medianTag}</span>
       </span>
     </span>
   );

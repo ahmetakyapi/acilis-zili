@@ -191,7 +191,7 @@ export function BreadthPanel({
               <strong className={cn("numeral", directionText(directionOf(median)))}>{formatPercent(median, locale)}</strong>
             </p>
             <p className={styles.medianNote}>
-              {t.markets.medianOf.replace("{n}", String(memberCount))} {t.markets.medianHint}
+              {t.markets.medianOf.replace("{n}", String(memberCount))}
             </p>
           </>
         ) : (

@@ -29,6 +29,24 @@ export function datedPrice(
   return `${label} · ${formatEtDateCompact(etParts(quote.tradedAt).dateStr, locale)}`;
 }
 
+/**
+ * GÜNÜN ARALIĞI, FİYATIN SEANSINDAN (1 Ocak 2027). Uçlar kotasyonun
+ * paketinden; paket bu seansa ait değilse aralık YOK. Yoksa pazartesi ön
+ * seansında cumanın uçları tarihsiz basılır, ilk canlı fiyat da onları
+ * genişletip hiçbir güne ait olmayan bir aralık üretirdi. Uçlar gecikmeli
+ * (SIP), fiyat gerçek zamanlı (IEX) olabilir: aynı seansın fiyatı uçların
+ * dışındaysa uç ona çekilir, çünkü o fiyattan işlem gerçekten oldu.
+ */
+export function sessionRange(
+  quote: { low?: number | null; high?: number | null; price: number | null },
+  sameSession: boolean,
+): { low: number; high: number } | null {
+  if (!sameSession || quote.low == null || quote.high == null) return null;
+  const low = quote.price === null ? quote.low : Math.min(quote.low, quote.price);
+  const high = quote.price === null ? quote.high : Math.max(quote.high, quote.price);
+  return Number.isFinite(low) && Number.isFinite(high) && low > 0 && high > low ? { low, high } : null;
+}
+
 /** 04:00 ET'de bir sembolün yeni kotasyonu, diğerinin ise henüz yalnız
  * önceki işlem günü bulunabilir. Kapanış referansı grafiğin gününü izler. */
 export function chartReference(

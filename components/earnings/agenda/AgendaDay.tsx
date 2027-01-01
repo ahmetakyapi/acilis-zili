@@ -15,8 +15,6 @@ import { listLogoSrc } from "@/lib/logos";
 import styles from "./WeekAgenda.module.css";
 
 const WINDOW_ICON: Record<AgendaWindow, typeof Clock> = { bmo: SunHorizon, dmh: Sun, amc: MoonStars, other: Clock };
-/** Katlı gelmeden önce görünen rozet sayısı: 390'da üç sütun × iki sıra. */
-const COMPACT_OPEN = 6;
 
 /**
  * Seçili günün listesi (sunucuda; `AgendaView` yalnız görünürlüğü yönetir).
@@ -28,10 +26,12 @@ const COMPACT_OPEN = 6;
  *
  * PENCERE BAŞINA BİR GRUP: ikon + ad + sayı, sağda zilin saati
  * ("Açılış 17:30 TR"; bilançonun dakikası değil zilin saati, uydurma
- * kesinlik yok). Grubun içinde önce satırlar (logo · sembol · ad ·
- * piyasa değeri · EPS), sonra kalanlar aynı boyda rozet (logo yoksa iki
- * harf, `LogoTile`); altı rozetten fazlası yerinde açılan katlamada
- * (`FoldToggle`). "Saati Belirsiz 21" gibi uzun grup böylece iki sıra.
+ * kesinlik yok). Grubun içinde TEK RİTİM (1 Ocak 2027): büyükten küçüğe
+ * satırlar (logo · sembol · ad · piyasa değeri · EPS), kalan şirketlerin
+ * hepsi yerinde açılan katlamada (`FoldToggle`). Eskiden satırların altında
+ * altı kenarlıklı rozet de açıktaydı: "EV EVT", "ET ETG" gibi sembolü iki
+ * kez yazan, adı söylemeyen kutular ekranın yarısını tutuyordu (sahibinin
+ * sözü: "çok karışık duruyor"). Katlamadaki rozet artık yalnız sembol.
  *
  * BEKLENTİ KARNESİ YOK. Açıklamasız dört halka telefonda okunmuyordu;
  * karne sağlayıcıdan şirket başına çağrı da istiyor. Tam karne bilanço
@@ -96,7 +96,7 @@ export function AgendaDay({
         <p className={styles.void}>{a.emptyDay}</p>
       ) : (
         <>
-          {plan.groups.some((group) => group.featured.length > 0) && (
+          {plan.groups.some((group) => group.featured.some((row) => row.marketCap !== null || row.epsActual !== null || row.epsEstimate !== null)) && (
             <p aria-hidden className={styles.columns}>
               <span>{a.colCompany}</span>
               <span>{a.colFigures}</span>
@@ -124,17 +124,15 @@ export function AgendaDay({
                   <FoldToggle
                     id={foldId}
                     narrow={false}
-                    hiddenCount={Math.max(0, group.compact.length - COMPACT_OPEN)}
-                    more={a.moreCompact.replace("{count}", String(group.compact.length - COMPACT_OPEN))}
+                    hiddenCount={group.compact.length}
+                    more={a.moreCompact.replace("{count}", String(group.compact.length))}
                     less={a.lessCompact}
                   >
                     <ul className={styles.chips}>
-                      {group.compact.map((row, position) => (
-                        <li key={row.symbol} data-fold={position >= COMPACT_OPEN ? "" : undefined}>
+                      {group.compact.map((row) => (
+                        <li key={row.symbol} data-fold="">
                           <Link href={earningsHref(row.symbol)} prefetch={false} className={styles.chip} aria-label={`${row.symbol} ${row.name ?? ""}`.trim()}>
-                            <LogoTile symbol={row.symbol} logoUrl={listLogoSrc(row.symbol)} size="sm" className={styles.chipLogo} />
                             <span className={styles.chipSymbol}>{row.symbol}</span>
-                            {watchSet.has(row.symbol) && <span aria-hidden className={styles.chipStar}>★</span>}
                           </Link>
                         </li>
                       ))}
@@ -183,14 +181,15 @@ function CompanyRow({
           <span className={styles.rowName}>{row.estimated ? `${t.earningsSeason.company.estimatedTag} · ` : ""}{row.name ?? ""}</span>
         </span>
         <span className={styles.rowFigures}>
-          <span className={`figure ${styles.rowCap}`}>{row.marketCap !== null ? formatMoneyCompact(row.marketCap, locale) : "–"}</span>
-          <span className={`figure ${styles.rowEps}`} data-dir={reported ? surprise ?? undefined : undefined}>
+          {/* Eksik değer susar (1 Ocak 2027): fonların satırları "– / EPS –" duvarıydı. */}
+          {row.marketCap !== null && <span className={`figure ${styles.rowCap}`}>{formatMoneyCompact(row.marketCap, locale)}</span>}
+          {eps !== null && <span className={`figure ${styles.rowEps}`} data-dir={reported ? surprise ?? undefined : undefined}>
             <span className="sr-only">{reported ? a.reportedEps : a.estimateEps} </span>
             <span aria-hidden>EPS </span>
             {reported && surprise === "beat" && <span aria-hidden>▲ </span>}
             {reported && surprise === "miss" && <span aria-hidden>▼ </span>}
-            {eps !== null ? formatPrice(eps, locale, { currency }) : "–"}
-          </span>
+            {formatPrice(eps, locale, { currency })}
+          </span>}
         </span>
       </Link>
       {badge && <AnalysisBadge badge={badge} t={t} size="sm" compact className={styles.rowBadge} />}

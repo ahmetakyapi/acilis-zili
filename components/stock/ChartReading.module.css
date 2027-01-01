@@ -1,15 +1,25 @@
 /* Başlık künyesi — gerekçe ChartReadingContext.tsx başında. Okuma artık
    başlığa yazılmadığı için okuma künyesi ve geçiş animasyonu kalktı. */
-.stampSlot { margin-top: 8px; }
-/* KÜNYE TELEFONDA TEK SATIR (29 Kasım 2026, Görsel Tur 9; sahibinin telefon
-   görüntüsü: "Alpaca · SIP · 28 Kasım 00:59 Güncellendi · 15 Dakika
-   Gecikmeli" iki satır, fiyat bloğunun en kalabalık yeri). 640'ın altında
-   sağlayıcı adı ve ardındaki ayraç düşüyor; saat (tarihiyle), gecikme ve
-   "bayat olabilir" uyarısı kalıyor — okura gereken "ne zaman, ne kadar
-   gecikmeli". Kaynak geniş ekranda ve sayfanın öteki damgalarında yazılı.
-   Ölçüm: canlı ANT damgası (tarihli) 390'da iki satırdı; sahte ANT 390 ve
-   360'ta künye tek satır (18 piksel), yedeği 38 → 18. */
-@media (max-width: 639px) {
-  .stampSlot > p > span:first-child { display: none; }
-  .stampSlot > p > span:nth-child(2) > span[aria-hidden]:first-child { display: none; }
+.stampSlot { margin-top: 12px; }
+/* FİYAT BLOĞU (1 Ocak 2027; gerekçe ChartReadingContext.tsx → "ÜÇ BASAMAK").
+   Fiyat telefonda 44, geniş ekranda 52; satır boyu sabit ki iskelet
+   (`.skeleton*`) aynı yeri ayırsın. */
+.readout { min-width: 0; }
+.line { display: flex; min-height: 50px; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.price { margin: 0; color: var(--text-strong); font-size: 44px; font-weight: 600; line-height: 1.1; letter-spacing: var(--track-display); }
+.sub { display: flex; min-height: 24px; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin: 4px 0 0; color: var(--text-muted); font-size: 15px; line-height: 1.4; }
+.diff { font-weight: 600; }
+.attribution { font-size: 13px; }
+.after { margin-top: 6px; font-size: 14px; }
+.skeletonPrice { width: 210px; max-width: 70%; height: 44px; margin-block: 3px; }
+.skeletonSub { width: 150px; height: 24px; margin-top: 4px; }
+@media (min-width: 1100px) {
+  .line { min-height: 58px; gap: 4px 16px; }
+  .price { font-size: 52px; }
+  .skeletonPrice { height: 52px; }
 }
+@media (max-width: 359px) {
+  .price { font-size: 38px; }
+}
+/* Telefonda sağlayıcı adını düşüren kural `DataStamp`a taşındı (1 Ocak 2027):
+   buradaki seçici IEX atfını da gizliyordu. */

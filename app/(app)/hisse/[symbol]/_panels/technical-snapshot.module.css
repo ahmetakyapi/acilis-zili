@@ -47,7 +47,7 @@
 .tileVisual { display:flex; align-items:flex-end; min-height:30px; }
 
 .tileValue { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 8px; }
-.tileValue strong { color:var(--text-strong); font-size:clamp(20px,2vw,24px); font-weight:600; line-height:1.1; letter-spacing:-.03em; white-space:nowrap; }
+.tileValue strong { color:var(--text-strong); font-size:clamp(20px,2vw,24px); font-weight:600; line-height:1.1; letter-spacing:var(--track-display); white-space:nowrap; }
 .tileValue > span { color:var(--text-strong); font-size:13px; font-weight:600; line-height:1.3; }
 .tileValue > span[data-tone="up"] { color:var(--up); }
 .tileValue > span[data-tone="down"] { color:var(--down); }
@@ -99,7 +99,7 @@
 .priceTag[data-align="start"] { translate:-10px 0; }
 .priceTag[data-align="end"] { translate:calc(-100% + 10px) 0; }
 .priceTag small { color:var(--text-muted); font-size:13px; font-weight:500; }
-.priceTag b { color:var(--text-strong); font-size:16px; font-weight:600; letter-spacing:-.01em; }
+.priceTag b { color:var(--text-strong); font-size:16px; font-weight:600; letter-spacing:var(--track-title); }
 
 /* Kulvar bu şeridin kahramanı: 12 piksel (arayuz.md: satırın kahramanı
    12–14). Destek ve direnç kuşakları kulvarın içinde soluk yön tonunda. */

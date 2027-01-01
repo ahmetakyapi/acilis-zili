@@ -18,16 +18,16 @@
 /* ---- SEÇİM + HAREKETLER ---- */
 .detail { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--page-section-gap); min-width:0; }
 @media(min-width:1200px) {
- .detail { grid-template-columns:minmax(320px,360px) minmax(0,1fr); align-items:start; }
+ .detail { grid-template-columns:minmax(320px,360px) minmax(0,1fr); align-items:stretch; }
  .detail[data-solo] { grid-template-columns:minmax(0,1fr); }
 }
 
 /* Genişlik paneli: başlık + endeks künyesi · ölçer · sayaçlar · medyan
    (segment 29 Kasım'da kalktı; seçici kapakta). */
 .breadthPanel { display:grid; grid-template-columns:minmax(0,1fr); grid-template-areas:"head" "gauge" "counts" "median"; overflow:visible; border-radius:var(--radius-panel); background:var(--premium-surface); }
-.breadthHead { grid-area:head; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 12px; padding:16px 18px 0; }
+.breadthHead { grid-area:head; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 12px; padding:16px 20px 0; }
 /* Seçili endeksin adı künye olarak (29 Kasım; segment kapağa taşındı). */
-.breadthScope { color:var(--text-muted); font-size:13px; font-weight:600; text-wrap:pretty; }
+.breadthScope { color:var(--text-muted); font-size:13px; font-weight:500; text-wrap:pretty; }
 /* Künye başlığın ALTINDA (ekran düzeni: başlığa ait bilgi başlığın altına
    iner). ≥1200'de segmentin bıraktığı ~44 piksel ölçere gider: iki kolonun
    dibi segmentsiz 72 piksel ayrışıyordu (1440, genişlik 889 / karolar 961;
@@ -39,8 +39,8 @@
 .gauge svg { display:block; width:100%; height:auto; overflow:visible; }
 .gaugeTrack { stroke:var(--line-soft); }
 .gaugeRead { position:absolute; left:0; right:0; bottom:0; display:flex; flex-direction:column; align-items:center; gap:2px; }
-.gaugeRead strong { color:var(--text-strong); font-size:44px; font-weight:700; line-height:1; letter-spacing:-.03em; }
-.gaugeRead > span { color:var(--text-muted); font-size:13px; font-weight:600; }
+.gaugeRead strong { color:var(--text-strong); font-size:44px; font-weight:700; line-height:1; letter-spacing:var(--track-display); }
+.gaugeRead > span { color:var(--text-muted); font-size:13px; font-weight:500; }
 .gaugeSkeleton { aspect-ratio:220 / 120; border-radius:999px 999px 12px 12px; }
 .gaugeEmpty { padding:24px 0; color:var(--text-body); font-size:13px; }
 
@@ -54,9 +54,11 @@
 .gaugeCounts dd { color:var(--text-strong); font-size:16px; font-weight:600; }
 .gaugeCounts dt { order:2; color:var(--text-body); font-size:13px; }
 
-.medianRow { grid-area:median; display:flex; flex-direction:column; gap:6px; margin:16px 18px 18px; padding:12px 14px; border-radius:12px; background:var(--surface-sunken); }
+/* Medyan kutusuz (1 Ocak 2027): panelin içinde ikinci, gri bir kutuydu
+   ("kutu içinde kutu"); saç çizgisiyle ayrılan düz satır. */
+.medianRow { grid-area:median; display:flex; flex-direction:column; gap:2px; margin:16px 20px 0; padding:14px 0 16px; border-top:1px solid var(--line-soft); }
 .medianLine { display:flex; align-items:baseline; justify-content:space-between; gap:12px; color:var(--text-body); font-size:15px; font-weight:600; }
-.medianLine strong { font-size:20px; font-weight:600; letter-spacing:-.02em; }
+.medianLine strong { font-size:21px; font-weight:600; letter-spacing:var(--track-title); }
 .medianNote { color:var(--text-muted); font-size:13px; line-height:1.5; }
 
 /* 640–1199: panel tam genişlikte; ölçer solda, sayaçlar ve medyan sağda
@@ -65,45 +67,41 @@
  .breadthPanel { grid-template-columns:minmax(220px,300px) minmax(0,1fr); grid-template-areas:"head head" "gauge counts" "gauge median"; align-items:end; }
  .gaugeWrap { padding-bottom:18px; }
  .gaugeCounts { justify-content:flex-start; align-self:end; padding-top:18px; }
- .medianRow { max-width:520px; margin-left:0; }
+ .medianRow { max-width:520px; margin-left:0; margin-bottom:8px; }
 }
 @media(max-width:639px) {
  .breadthHead { padding:14px 16px 0; }
  .gaugeCounts { padding-inline:16px; }
- .medianRow { margin:14px 16px 16px; }
+ .medianRow { margin:16px 16px 0; }
 }
 
-/* ≥1200: segmentin bıraktığı yer ölçere ve aralara (29 Kasım; gerekçe
-   yukarıda `.breadthHead`). Kaynak sırası önemli: ana kuralların ARDINDA. */
+/* ≥1200: panel hareket paneliyle AYNI dipte biter (1 Ocak 2027: `.detail`
+   → `stretch`). Fark ölçere gider: kalan yükseklik yayın satırında, yay
+   ortalı. Önce 212 piksele sabitlenmişti (1 Aralık, 95 piksellik karolara
+   göre); listeler uzayınca yay da büyüdü. */
 @media(min-width:1200px) {
- .gaugeWrap { padding-top:28px; }
- .gauge { max-width:324px; }
- .gaugeCounts { padding-top:18px; }
- .medianRow { margin-top:22px; }
-}
-/* KOMPAKT (1 Aralık 2026; gerekçe yukarıda "YATAY KARO"): karolar 159 → ~95
-   piksele inince sağ kolon ~340 piksel; panel aynı dipte bitsin diye ölçer
-   324 → 212, aralar sıkılaştı. Pay (44/700) ve medyan (20/700) iri kalır. */
-@media(min-width:1200px) {
+ .breadthPanel { grid-template-rows:auto minmax(0,1fr) auto auto; }
  .breadthHead { padding-top:14px; }
- .gaugeWrap { padding-top:8px; }
- .gauge { max-width:212px; }
+ .gaugeWrap { padding-top:12px; }
+ .gauge { max-width:248px; }
  .gaugeCounts { padding-top:8px; }
- .medianRow { margin:10px 18px 16px; padding:9px 14px 10px; gap:2px; }
+ .medianRow { margin-top:14px; padding-block:10px 12px; }
 }
 
-/* Tek yönlü seansta ikinci karo rayı yok. İki yön de yoksa 1440'ta
+/* Tek yönlü seansta ikinci liste yok. İki yön de yoksa 1440'ta
    1320 px alanın 900'ü boş kalıyordu. Aynı ölçüleri yatay oku, varsa
    tek hareket listesini alta al. Boş karşı liste üretme. */
 @media(min-width:1200px) {
  .detail[data-solo] .breadthPanel {
    grid-template-columns:minmax(0,1fr) 260px minmax(0,1.3fr);
    grid-template-areas:"head gauge median" "counts gauge median";
+   grid-template-rows:auto;
    align-items:center;
  }
  .detail[data-solo] .breadthHead { align-self:end; }
  .detail[data-solo] .breadthPanel:not(:has(.gaugeCounts)) .breadthHead { grid-row:1/-1; align-self:center; padding-block:14px; }
  .detail[data-solo] .gaugeWrap { padding-block:12px; }
+ .detail[data-solo] .medianRow { margin-block:0; border-top:0; }
  .detail[data-solo] .gaugeCounts { justify-content:flex-start; align-self:start; padding-bottom:14px; }
 }
 /* Schibsted 13/15 px, 334 / 12 / 151: EN etiketler nokta ve aralıklarla
@@ -111,107 +109,68 @@
 .gaugeCounts:lang(en) { column-gap:8px; padding-inline:12px; }
 .gaugeCounts:lang(en) > [data-tone] { gap:4px; }
 
-/* Hareket karoları: iki liste + ortak ölçek notu. */
-.movers { display:flex; flex-direction:column; gap:14px; min-width:0; }
-.mover { display:flex; flex-direction:column; gap:8px; min-width:0; }
-.moverHead { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; min-height:28px; padding-inline:2px; }
-.moverHead h2 { display:flex; align-items:center; gap:8px; margin-right:auto; letter-spacing:-.02em; }
-.moverIcon { display:grid; place-items:center; flex:none; width:24px; height:24px; border-radius:7px; }
-.moverIcon[data-direction="up"] { color:var(--up); background:var(--up-wash); }
-.moverIcon[data-direction="down"] { color:var(--down); background:var(--down-wash); }
-.moverMeta { color:var(--text-muted); font-size:13px; }
-/* Ray çukur, karolar kabarık (`surface-sunken` → `premium-surface`):
-   derinlik tonla, gölgeyle değil. */
-/* Tek yönlü bir seansta eksik tarafı karşı işaretli hisselerle
-   doldurma. Varsa bir–dört gerçek karo kendi satırını paylaşır. */
-.tiles { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:6px; padding:6px; border-radius:var(--radius-panel); background:var(--surface-sunken); }
-.tiles > li { min-width:0; }
-.tile { display:flex; flex-direction:column; align-items:center; gap:4px; height:100%; padding:14px 10px 12px; border:1px solid var(--line-soft); border-radius:12px; background:var(--premium-surface); text-align:center; transition:border-color 180ms var(--ease-brand), background-color 180ms var(--ease-brand); }
-/* 1 Aralık 2026: üstüne gelince kenar mavi + zemin tam yüzey (ton; kalkma yok). */
-@media(hover:hover) and (pointer:fine) { a.tile:hover { border-color:var(--primary); background:var(--surface); } }
-a.tile:active { background:var(--primary-wash); }
-a.tile:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }
-.tileLogo { width:36px !important; height:36px !important; margin-bottom:4px; border-radius:10px !important; }
-/* Sembol 15/700, harf aralığı .02em (1 Aralık 2026; sahibinin sözü: "şirketlerin
-   isminin yazdığı fontu hiç beğenmedim, daha net okunabilsin" — ana font,
-   büyük harf dizisinde biraz açık aralık okunurluğu artırır). Telefonda 12. */
-.tileSymbol { color:var(--text-strong); font-size:16px; font-weight:700; letter-spacing:.02em; }
-.tileName { display:block; max-width:100%; overflow:hidden; color:var(--text-muted); font-size:13px; line-height:1.3; white-space:nowrap; text-overflow:ellipsis; }
-.tilePct { margin-top:4px; font-size:18px; font-weight:600; line-height:1.15; letter-spacing:-.03em; white-space:nowrap; }
-.tileNote { color:var(--text-muted); font-size:13px; white-space:nowrap; }
-.tileLane { align-self:stretch; margin-top:auto; }
-.tilePct, .tileNote { margin-bottom:6px; }
-.tileNote { margin-top:-4px; }
-.moverScale { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; padding-inline:2px; color:var(--text-muted); font-size:13px; line-height:1.5; }
-.moverScale > i { flex:none; width:26px; height:8px; border-radius:999px; background:var(--bar-soft, var(--line-strong)); }
-.moverScale > span:last-child { color:var(--text-body); font-weight:600; }
-/* YATAY KARO (1 Aralık 2026, ≥ 640). Sahibinin sözü: "bir tık daha kompakt
-   olsun, alt kısım kesilmeden gözüksün, sonra scroll yaparak ilerlensin".
-   Dikey karo (logo / sembol / ad / yüzde / şerit alt alta, 159 piksel)
-   1440×900'de ikinci şeridi ekranın dibinde kesiyordu. Şimdi kimlik bir
-   satırda: logo solda, yanında sembol + ad (Dow'da adın yerinde puan
-   katkısı); altında yüzde (20/700 — karonun en büyük puntosu, sonuç) ve
-   ortak ölçekli şerit. Okuma sırası aynı, karo ~95 piksel. Telefon
-   düzeni (beş karo tek satırda, ortalı) aşağıda ayrı ve değişmedi. */
+/* ---- HAREKETLER: TEK PANEL, İKİ LİSTE (1 Ocak 2027) ----
+   Karar kaydı `MoverPanel.tsx` → "LİDER + DÖRT SATIR". Önce (28 Kasım – 31
+   Aralık): çukur rayın içinde logo karoları; 1 Aralık'ta ≥ 640 yatay karo,
+   19 Aralık'ta telefonda üç sütunlu bento. Bento 390'da beş karoda iki ayrı
+   hiza (sola / ortaya) ve beş ayrı şerit başlangıcı taşıyordu; kalktı.
+   Satır ızgarası TEK: logo · metin · şerit · yüzde. Yüzde sütunu sabit
+   (`--pct`), şerit onun solunda; her satırda dört kenar da aynı pikselde. */
+.movers.movers { display:grid; grid-template-columns:minmax(0,1fr); min-width:0; overflow:hidden; border-radius:var(--radius-panel); background:var(--premium-surface); }
+.mover { --pct:72px; display:flex; flex-direction:column; min-width:0; padding:16px 0 8px; }
+.mover + .mover { border-top:1px solid var(--line-soft); }
+.moverHead { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:0 12px; padding-inline:var(--band,16px); }
+.moverHead h2 { letter-spacing:var(--track-title); }
+.moverCompare { min-height:44px; margin-block:-10px; font-size:15px; }
+.moverMeta { grid-column:1 / -1; color:var(--text-muted); font-size:13px; line-height:1.4; }
+.moverList { display:flex; flex:1; flex-direction:column; margin-top:8px; }
+.moverList > li { display:grid; min-width:0; }
+.moverRow { display:grid; grid-template-columns:36px minmax(0,1fr) minmax(72px,.9fr) var(--pct); align-items:center; gap:0 12px; min-width:0; min-height:56px; padding:8px var(--band,16px); transition:background-color 180ms var(--ease-brand); }
+.moverLogo.moverLogo { width:36px; height:36px; border-radius:10px; }
+.moverText { display:flex; flex-direction:column; min-width:0; }
+.moverSymbol { color:var(--text-strong); font-size:16px; font-weight:700; line-height:20px; letter-spacing:var(--track-title); }
+.moverName { display:block; overflow:hidden; color:var(--text-muted); font-size:13px; line-height:17px; white-space:nowrap; text-overflow:ellipsis; }
+.moverPoints { display:none; }
+.moverPct { order:2; justify-self:end; font-size:17px; font-weight:600; line-height:22px; letter-spacing:var(--track-title); white-space:nowrap; }
+.moverLane { order:1; }
+/* Lider: aynı ızgaranın büyütülmüş satırı; şerit kendi satırına iner ve
+   panelin iç genişliğini boydan boya kullanır. */
+.moverRow[data-lead] { grid-template-columns:48px minmax(0,1fr) auto; gap:14px 12px; padding-block:8px 16px; }
+.moverRow[data-lead] .moverLogo { width:48px; height:48px; border-radius:13px; }
+.moverRow[data-lead] .moverSymbol { font-size:18px; line-height:23px; }
+.moverRow[data-lead] .moverName { font-size:15px; line-height:20px; }
+.moverRow[data-lead] .moverPct { order:0; font-size:28px; line-height:32px; letter-spacing:var(--track-display); }
+.moverRow[data-lead] .moverLane { grid-column:1 / -1; }
+/* TELEFON VE TABLET: ŞERİT KENDİ SATIRINDA. İlk denemede yüzdenin solunda 64
+   pikseldi; günün lideri %10 oynarken ötekilerin dolgusu 9 piksellik bir
+   noktaya düşüyordu ("nokta nokta ne anlatıyor", 10 Kasım). Adın altında,
+   metin hattından sağ kenara (272 piksel) aynı oran ~40 piksel çiziyor. */
+@media(max-width:1023px) {
+ .moverRow:not([data-lead]) { grid-template-columns:36px minmax(0,1fr) auto; row-gap:6px; min-height:64px; padding-block:8px 10px; }
+ .moverRow:not([data-lead]) .moverLogo { grid-row:1 / 3; }
+ .moverRow:not([data-lead]) .moverPct { order:0; }
+ .moverRow:not([data-lead]) .moverLane { grid-column:2 / -1; --lane-h:4px; --bar-h:6px; }
+}
+@media(hover:hover) and (pointer:fine) { .moverRow:hover { background:var(--surface-sunken); } }
+.moverRow:active { background:var(--primary-wash); }
+.moverRow:focus-visible { outline:2px solid var(--line-focus); outline-offset:-3px; }
 @media(min-width:640px) {
- .tile { display:grid; grid-template-columns:auto minmax(0,1fr); grid-template-areas:"logo symbol" "logo name" "pct pct" "lane lane"; align-items:center; gap:0 10px; padding:9px 12px 11px; text-align:left; }
- .tileLogo { grid-area:logo; width:34px !important; height:34px !important; margin:0; }
- .tileSymbol { grid-area:symbol; align-self:end; line-height:1.2; }
- .tileName, .tileNote { grid-area:name; align-self:start; margin:0; line-height:1.3; }
- .tileNote { overflow:hidden; text-overflow:ellipsis; }
- .tilePct { grid-area:pct; margin:6px 0 6px; font-size:20px; line-height:1.15; }
- .tileLane { grid-area:lane; margin:0; }
+ .movers { --band:20px; }
+ .moverName[data-swap] { display:none; }
+ .moverPoints { display:block; }
 }
-@media(max-width:1023px) and (min-width:640px) { .tilePct { font-size:18px; } }
-/* Telefon: beş karo tek satırda (karo 62–66 piksel); ad düşer, logo 32,
-   yüzde 13 (en uzun "+%16,02" 13/700'de ~52 piksel, karo içi 56). */
-/* Kartsız başlık ve ölçek notu telefonda panel iç payında (29 Kasım,
-   Görsel Tur 9; "hepsi aynı padding'le"): 390'da başlık 20'de, komşu
-   panellerin metni 35'te başlıyordu. Karo rayı kenardan kenara kalır
-   (kutunun kenarı panellerin kenarıyla aynı hatta). */
-/* TELEFON: ÜÇ SÜTUNLU KARO IZGARASI (19 Aralık 2026, mobil tur; sahibinin
-   sözü: "karmaşık olmasın, görmek istediklerini daha kolay görebilsinler").
-   Önce beş karo tek satırdaydı: 390'da karo 66 piksel, sembol 13, yüzde
-   14/700 ve -.04em sıkıştırılmış ("+%9,76" karonun kenarına değiyordu),
-   şerit 50 piksel. Şimdi üç sütun, iki satır: listenin BİRİNCİSİ iki
-   sütun kaplar ve adını da yazar (yatay karo: logo solda, sembol + ad,
-   altında yüzde ve şerit), kalan dördü 2. ve 3. sütunda, ikinci satırda
-   üçü. Karo 105 piksel genişliğe çıktı; sembol 15/700, yüzde 16/600,
-   harf aralığı normal. Beşten az hareket varsa (tek yönlü seans) birinci
-   genişlemez, karolar sırayla dizilir. Ölçüm "ÖLÇÜM — 19 Aralık". */
-@media(max-width:639px) {
- .moverHead, .moverScale { padding-inline:var(--panel-inset, 17px); }
- .moverCompare { min-height:44px; font-size:15px; }
- /* İkon telefonda düşer: başlık + "İlk Dördünü Karşılaştır" iç payla 322
-    piksele sığmayıp üç satıra kırılıyordu; yönü başlığın adı ve karonun
-    rengi söylüyor. */
- .moverIcon { display:none; }
- .moverHead { gap:2px 10px; }
- .moverMeta { order:3; flex-basis:100%; }
- .tiles { grid-auto-flow:row; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; padding:6px; border-radius:16px; }
- .tile { gap:2px; padding:12px 8px 10px; border-radius:12px; }
- .tileLogo { width:32px !important; height:32px !important; margin-bottom:4px; border-radius:9px !important; }
- .tileSymbol { font-size:16px; letter-spacing:.01em; }
- .tileName { display:none; }
- .tilePct { margin:2px 0 8px; font-size:17px; font-weight:600; letter-spacing:-.01em; }
- .tileNote { display:none; }
- /* Birinci karo iki sütun: yatay düzen, ad görünür (sarar, kesilmez). */
- .tiles[data-count="5"] > li:first-child { grid-column:span 2; }
- .tiles[data-count="5"] > li:first-child .tile { display:grid; grid-template-columns:auto minmax(0,1fr) auto; grid-template-rows:1fr 1fr auto; grid-template-areas:"logo symbol pct" "logo name name" "lane lane lane"; align-items:center; gap:0 10px; padding:14px 12px 10px; text-align:left; } /* yüzde adın yanında: iki sütunluk karoda yer var (29 Aralık 2026) */
- .tiles[data-count="5"] > li:first-child .tileLogo { grid-area:logo; width:36px !important; height:36px !important; margin:0; }
- .tiles[data-count="5"] > li:first-child .tileSymbol { grid-area:symbol; align-self:end; line-height:1.2; }
- .tiles[data-count="5"] > li:first-child .tileName { grid-area:name; display:block; align-self:start; overflow:visible; white-space:normal; text-overflow:clip; text-wrap:pretty; line-height:1.3; }
- .tiles[data-count="5"] > li:first-child .tileNote { grid-area:name; display:block; align-self:start; margin:0; }
- .tiles[data-count="5"] > li:first-child .tilePct { grid-area:pct; align-self:end; margin:0; font-size:21px; line-height:1.1; }
- .tiles[data-count="5"] > li:first-child .tileLane { grid-area:lane; align-self:end; }
+/* İki liste yan yana: başlık, lider ve satırlar iki kolonda aynı hatta. */
+@media(min-width:720px) {
+ .movers.movers:not([data-solo]) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .mover + .mover { border-top:0; border-left:1px solid var(--line-soft); }
 }
-/* ≤379: karo ~95, sembol ile iki haneli yüzde yan yana sığmıyor; yüzde alta
-   iner (29 Aralık 2026). Üstteki "yüzde adın yanında" yalnız yer varken. */
-@media(max-width:379px) {
- .tiles[data-count="5"] > li:first-child .tile { grid-template-columns:auto minmax(0,1fr); grid-template-rows:auto auto 1fr auto; grid-template-areas:"logo symbol" "logo name" "pct pct" "lane lane"; }
- .tiles[data-count="5"] > li:first-child .tilePct { align-self:center; margin:4px 0; font-size:18px; }
+@media(min-width:1200px) {
+ .mover { padding:14px 0 6px; }
+ .moverRow { min-height:48px; padding-block:5px; }
+ .moverRow[data-lead] { gap:12px; padding-block:4px 12px; }
+ .moverList > li:not(:first-child) { flex:1; }
 }
-@media(prefers-reduced-motion:reduce) { .tile { transition:none; } }
+@media(prefers-reduced-motion:reduce) { .moverRow { transition:none; } }
 
 /* --------------------------------------------------------------------------
    Değişti (29 Kasım 2026): kapak tek seçicili panel, genişlik panelinin

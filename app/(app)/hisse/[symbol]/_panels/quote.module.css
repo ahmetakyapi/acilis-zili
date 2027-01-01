@@ -1,0 +1,50 @@
+/* HİSSE KAPAĞI (1 Ocak 2027). Sahibinin sözü: "çok karışık duruyor, hiç
+   premium bir hissiyat yok". Sıra: gezinme + eylemler, kimlik, fiyat, grafik.
+   Gerekçeler StockHeader.tsx → "EYLEMLER GEZİNME SATIRINDA" ve
+   components/stock/ChartReadingContext.tsx → "ÜÇ BASAMAK". */
+
+.crumb { min-height: 44px; }
+.actions { display: flex; flex: none; min-width: 176px; min-height: 44px; align-items: center; justify-content: flex-end; }
+/* Paylaş menüsü bu satırın içinde `popover` olarak çiziliyor; kendi satırları
+   44 piksellik daireye sıkışmasın diye dışarıda. */
+.actions :is(button, a):not([popover] *) { width: 44px; height: 44px; border-radius: 999px; color: var(--text-muted); }
+.actions > * > :is(button, a) > svg, .actions > :is(button, a) > svg { width: 20px; height: 20px; }
+.actions :is(button, a):not([popover] *):hover { background: var(--surface-sunken); color: var(--primary-ink); }
+.actions :is(button, a):not([popover] *)[aria-pressed="true"] { color: var(--primary-ink); }
+/* Butonların adı `aria-label`da; yazı yalnız ikon kalan yerde görünmez. */
+.actions [data-action-text] { display: none; }
+/* "Liste dolu" balonu kalbin soluna yaslıydı; satırın sağ ucunda ekrandan
+   taşmasın diye kalbin ortasına. */
+.actions [role="status"] { left: 50%; translate: -50% 0; }
+@media (max-width: 767px) {
+  /* Ad ve sembol hemen altta yazılı; satır geri bağlantısı ile eylemlerin. */
+  .crumbSymbol { display: none; }
+  .actions { margin-left: auto; margin-right: -10px; }
+}
+
+.header { display: flex; min-width: 0; flex-direction: column; gap: 12px; }
+.identity { display: flex; min-width: 0; align-items: center; gap: 12px; }
+.mark { flex: none; }
+.logo { display: block; width: 44px; height: 44px; flex: none; overflow: hidden; border-radius: 12px; background: var(--on-primary); }
+.logoFallback { display: grid; place-items: center; background: var(--primary-wash); color: var(--primary-ink); font-size: 16px; font-weight: 700; }
+/* KAPAK LOGOSU KOYU TEMADA (29 Kasım 2026): kapağın karosu `LogoTile`
+   değil; siyah kare logo (NVDA) koyu panelde kenarsız eriyordu. */
+:global(:root[data-theme="dark"]) .logo:not(.logoFallback):not(:global(.skeleton)) { box-shadow: 0 0 0 1px var(--line-strong); }
+.copy { min-width: 0; flex: 1; }
+.name { margin: 0; color: var(--text-strong); font-size: 21px; font-weight: 600; line-height: 1.2; letter-spacing: var(--track-title); text-wrap: balance; }
+.kunye { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; gap: 0 8px; margin: 2px 0 0; color: var(--text-muted); font-size: 14px; line-height: 20px; }
+.symbol { color: var(--text-body); font-weight: 600; }
+.sector { min-width: 0; }
+.held { color: var(--primary-ink); font-weight: 600; }
+.held:hover { text-decoration: underline; }
+.nameSkeleton { width: min(60%, 260px); height: 25px; }
+.kunyeSkeleton { width: min(75%, 200px); height: 20px; margin-top: 2px; }
+@media (min-width: 1100px) {
+  .header { gap: 16px; }
+  .logo { width: 48px; height: 48px; }
+  .name { font-size: 25px; }
+  .nameSkeleton { height: 30px; }
+}
+@media (max-width: 359px) {
+  .name { font-size: 18px; }
+}

@@ -13,14 +13,17 @@
 .heroWrap > .heroes { flex:1 1 auto; }
 .hero { align-content:center; }
 .heroes { display:grid; grid-template-columns:minmax(0,1fr); margin:0; padding:0; list-style:none; border-top:1px solid var(--line-soft); }
-/* Dar kapta (telefon, 768–1099'un ~370 piksellik kolonu) her ölçü bir
-   SATIR: solda ad + değer, sağda şerit. Üçü üst üste ~80'er piksel. */
-.hero { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); grid-template-rows:auto auto; column-gap:16px; align-items:end; min-width:0; padding:12px 0; }
+/* DAR KAPTA TEK HİZA (1 Ocak 2027, sahibinin sözü: "çok karışık duruyor").
+   Ad + değer solda, şerit sağ yarıdaydı: şeritler ve çentikler her satırda
+   başka x'te başlıyor, yüzen "Medyan" etiketi değere yapışıyordu. Artık ad
+   solda, değer SAĞA yaslı (sakin satırlarla aynı sütun); altında tam
+   genişlik şerit ve tek künye (solda konum, sağda medyan). */
+.hero { display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:16px; align-items:baseline; min-width:0; padding:14px 0; }
 .hero + .hero { border-top:1px solid var(--line-soft); }
-.heroLabel { grid-column:1; color:var(--text-body); font-size:13px; font-weight:600; line-height:1.4; }
-.heroValue { grid-column:1; color:var(--text-strong); font-size:28px; font-weight:600; line-height:1.1; letter-spacing:-.03em; white-space:nowrap; }
+.heroLabel { color:var(--text-body); font-size:15px; font-weight:600; line-height:1.4; }
+.heroValue { color:var(--text-strong); font-size:25px; font-weight:600; line-height:1.1; letter-spacing:var(--track-display); white-space:nowrap; }
 .heroNote { color:var(--text-muted); font-size:13px; line-height:1.35; }
-.hero > :last-child:not(.heroValue) { grid-column:2; grid-row:1 / span 2; align-self:end; }
+.hero > :last-child:not(.heroValue) { grid-column:1 / -1; }
 /* Geniş kapta (≥ 520) üçü yan yana sütun: ad, değer, şerit, künye alt
    alta; sütunlar arasında kıl çizgi (eski ızgaranın dili). */
 @container (min-width:520px) {
@@ -32,29 +35,23 @@
   .heroes:not([data-n="1"]) > .hero:last-child { padding-right:0; }
   .heroes:not([data-n="1"]) > .hero + .hero { border-top:0; border-left:1px solid var(--line-soft); }
   .heroes:not([data-n="1"]) > .hero > :last-child:not(.heroValue) { grid-column:1; grid-row:auto; }
+  .heroLabel { font-size:13px; }
   .heroValue { font-size:30px; }
 }
 
-/* Kahraman şerit: çubuk 12, kulvar 5, çentik 6 piksel aşar. Medyan adı
-   çentiğin üstünde, ortalanmış; uçlarda içeri kenetli (PeerStrip → TAG_*). */
-/* Yanında kıyas çizimi olmayan üç ölçü dar kartta da yan yana: alt alta
-   dizilince her satırın sağ yarısı boş kalıyordu (NVDA 390, 29 Aralık 2026). */
-@container (max-width:519px) {
-  .heroes[data-n="3"]:not(:has(.hero > :last-child:not(.heroValue))) { grid-template-columns:repeat(3,minmax(0,1fr)); }
-  .heroes[data-n="3"]:not(:has(.hero > :last-child:not(.heroValue))) > .hero { grid-template-columns:minmax(0,1fr); align-content:space-between; }
-  .heroes[data-n="3"]:not(:has(.hero > :last-child:not(.heroValue))) > .hero + .hero { padding-left:10px; border-top:0; border-left:1px solid var(--line-soft); }
-  .heroes[data-n="3"]:not(:has(.hero > :last-child:not(.heroValue))) .heroValue { font-size:25px; }
-}
-.heroPeer { position:relative; gap:4px; margin-top:4px; padding-top:18px; }
+/* Kahraman şerit: çubuk 12, kulvar 5, çentik 6 piksel aşar. Medyan
+   şeridin altında, künyenin sağ ucunda. */
+.heroPeer { gap:4px; margin-top:8px; }
 .heroRail { --bar-h:12px; --notch-out:6px; margin-block:6px; }
-.medianTag { position:absolute; top:0; translate:-50% 0; color:var(--text-muted); font-size:13px; font-weight:600; line-height:1.3; white-space:nowrap; }
+.heroPeer > :last-child { display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 12px; }
+.medianTag { color:var(--text-muted); white-space:nowrap; }
 
 /* ---------- Sakin satırlar ---------- */
 .rowWrap { container-type:inline-size; }
 .rows { display:grid; grid-template-columns:minmax(0,1fr); column-gap:24px; margin:0; border-top:1px solid var(--line-soft); }
 .row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:baseline; column-gap:12px; min-width:0; padding:9px 0; border-bottom:1px solid var(--line-soft); }
 .row > dt { min-width:0; color:var(--text-body); font-size:15px; font-weight:600; line-height:1.35; }
-.rowValue { margin:0; color:var(--text-strong); font-size:17px; font-weight:600; letter-spacing:-.02em; text-align:right; white-space:nowrap; }
+.rowValue { margin:0; color:var(--text-strong); font-size:17px; font-weight:600; letter-spacing:var(--track-title); text-align:right; white-space:nowrap; }
 .rowEmpty { color:var(--text-muted); }
 .rowNote { grid-column:1 / -1; margin:1px 0 0; color:var(--text-muted); font-size:13px; line-height:1.35; }
 /* Geniş kapta iki sütun; satırlar soldan sağa, alt alta okunur. */

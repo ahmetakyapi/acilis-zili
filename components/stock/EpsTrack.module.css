@@ -173,14 +173,14 @@
 .wrap > .track { border-bottom:0; padding-left:28px; }
 .aside { display:flex; flex-direction:column; gap:10px; padding:18px 20px 18px 20px; border-right:1px solid var(--line-soft); }
 .asideLabel { font-size:13px; font-weight:600; color:var(--text-body); }
-.beatCount { font-size:22px; font-weight:600; line-height:1.15; letter-spacing:-.03em; color:var(--text-strong); }
+.beatCount { font-size:22px; font-weight:600; line-height:1.15; letter-spacing:var(--track-display); color:var(--text-strong); }
 .beatMarks { display:flex; gap:5px; }
 .beatMarks > i { width:22px; height:7px; border-radius:4px; background:var(--line-strong); }
 .beatMarks > i[data-beat] { background:var(--up); }
 .asideFacts { display:grid; gap:10px; margin-top:6px; padding-top:12px; border-top:1px solid var(--line-soft); }
 .asideFacts > div { display:flex; align-items:baseline; justify-content:space-between; gap:10px; }
 .asideFacts dt { font-size:13px; color:var(--text-body); }
-.asideFacts dd { font-size:18px; font-weight:600; letter-spacing:-.02em; color:var(--text-strong); }
+.asideFacts dd { font-size:18px; font-weight:600; letter-spacing:var(--track-title); color:var(--text-strong); }
 .asideFacts dd[data-tone="up"] { color:var(--up); }
 .asideFacts dd[data-tone="down"] { color:var(--down); }
 

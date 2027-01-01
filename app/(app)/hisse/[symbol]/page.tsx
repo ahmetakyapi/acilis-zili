@@ -274,7 +274,7 @@ export default async function StockPage(
         {/* Fon dalında kırıntı künyesi yoktu (14 Kasım SEO denetimi). */}
         <BreadcrumbJsonLd locale={locale} items={[{ name: t.nav.companies, path: "/sirketler" }, { name: `${fund.name} (${symbol})`, path: `/hisse/${symbol}` }]} />
         {/* FON KÜNYESİ KENDİ ADIYLA: "Şirket Dosyası" bir sepetin adı değil. */}
-        <StockBreadcrumb symbol={symbol} t={t}>
+        <StockBreadcrumb symbol={symbol} locale={locale} t={t}>
           <span className={styles.pageLabel}>{t.stock.fundEyebrow}</span>
         </StockBreadcrumb>
         {/* FON DA KOMPAKT ÜST BLOKTA (24 Eylül). Şirket dalı ilk ekranı
@@ -301,7 +301,7 @@ export default async function StockPage(
                 öbür yanda değil, tam üstünde — dayanak düştüğü için kopya her
                 genişlikte kalktı. Aralığa bağlı YÜZDE grafikte kaldı; o başka
                 bir sayı (seçili aralığın getirisi) ve gerekçesi orada yazılı. */}
-            <Suspense fallback={<HeaderSkeleton band fund />}>
+            <Suspense fallback={<HeaderSkeleton />}>
               <StockHeader symbol={symbol} locale={locale} t={t} />
             </Suspense>
             <Suspense fallback={<Skeleton className={styles.chartSkeleton} />}>
@@ -422,7 +422,7 @@ export default async function StockPage(
       <Suspense fallback={null}>
         <StockJsonLd symbol={symbol} locale={locale} />
       </Suspense>
-      <StockBreadcrumb symbol={symbol} t={t}>
+      <StockBreadcrumb symbol={symbol} locale={locale} t={t}>
         {/* NVDA at 390px: report links began at y3474, after the entire
             fundamentals chapter. Surface the existing latest report in the
             opening navigation, while retaining the full chart and profile.
@@ -500,10 +500,10 @@ export default async function StockPage(
           {/* KISA YOL ŞERİDİ KAHRAMANDAN ÇIKTI (19 Aralık 2026, mobil turu 3).
               Telefonda kimliğin altında Claude çipi + araştırma + soru çapası
               şeridi vardı (25 Ekim, 29 Kasım kararları); sahibinin sözü
-              "Claude analizi direkt gözümüze sokulmasın". Yerine fiyatın
-              altında karşılama künyesi (StockHeader → "KARŞILAMA KÜNYESİ"):
-              haftalık değişim, piyasa değeri, sektör ve durum cümlesi. */}
-          <Suspense fallback={<HeaderSkeleton band />}>
+              "Claude analizi direkt gözümüze sokulmasın". 1 Ocak 2027:
+              fiyattan hemen sonra grafik, ölçüler grafiğin altında
+              (ChartReadingContext.tsx → "ÜÇ BASAMAK"). */}
+          <Suspense fallback={<HeaderSkeleton />}>
             <StockHeader symbol={symbol} locale={locale} t={t} />
           </Suspense>
           {/* ÖLÇÜLMÜŞ YÜKSEKLİK. Yedek 300 (mobil) / 430 piksel ayırıyordu
@@ -520,6 +520,19 @@ export default async function StockPage(
           </Suspense>
           </ChartReadingProvider>
         </Panel>
+
+        {/* SON 5 SEANS KARŞILAMANIN HEMEN ARDINDA (19 Aralık 2026, mobil turu 3).
+            17 Ekim'den beri "Bu Hafta Neden Hareket Etti" ve 24 Ekim'den beri
+            "Bu Hisseye Sor" özetin ardında tek panelin iki kolonuydu. Bölüm
+            sırası "önemli olan üstte": fiyat → haftanın seansları → şirketin
+            kim olduğu → ölçüler. Soru paneli Değerleme'nin sonuna indi
+            (gerekçe _panels/AskMovePanel.tsx → "İKİYE AYRILDI").
+            IZGARANIN İÇİNE GİRDİ (1 Ocak 2027): teknik kartlı hissede sağ kolon
+            1.265 piksel, grafik ona gerilip 1440×900'de ilk ekrana sığmıyordu.
+            Hafta grafiğin altında, sol kolonda; sağ kolon iki satırı kaplıyor.
+            Kapsam dışında (`data-solo`) ızgaranın altında, tam genişlikte.
+            Yerleşim stock.module.css → "HAFTA SOL KOLONDA". */}
+        <WeekMoveSlot symbol={symbol} locale={locale} t={t} />
 
         {/* Sağ kolon grafiğin boyuna geriliyor (ızgara varsayılanı) ama
             kartlar doğal boyunda kaldığı için altta tırtıklı bir boşluk
@@ -576,13 +589,6 @@ export default async function StockPage(
       </div>
 
 
-      {/* SON 5 SEANS KARŞILAMANIN HEMEN ARDINDA (19 Aralık 2026, mobil turu 3).
-          17 Ekim'den beri "Bu Hafta Neden Hareket Etti" ve 24 Ekim'den beri
-          "Bu Hisseye Sor" özetin ardında tek panelin iki kolonuydu. Bölüm
-          sırası "önemli olan üstte": fiyat → haftanın seansları → şirketin
-          kim olduğu → ölçüler. Soru paneli Değerleme'nin sonuna indi
-          (gerekçe _panels/AskMovePanel.tsx → "İKİYE AYRILDI"). */}
-      <WeekMoveSlot symbol={symbol} locale={locale} t={t} />
 
       {/* ŞİRKET ÖZETİ İLK EKRANIN HEMEN ALTINDA (28 Eylül, sahibinin
           isteği). Önce Gündem bölümünün başındaydı, sonra Değerleme'nin
@@ -596,7 +602,7 @@ export default async function StockPage(
           bosluklar ... alanlari daha iyi kullansin"). Künyesi (endeks, alt
           sektör, sonraki bilanço, aynı alt sektör + logolar) profil kartının
           içinde, kartın boş alt yarısında (ProfileCard → `CompanyFacts`).
-          Sıra artık: kapak → Son 5 Seans → bölüm menüsü. */}
+          Sıra artık: grafik → Son 5 Seans → profil → bölüm menüsü. */}
 
 
       {/* ÜNLÜ YATIRIMCILAR BURADAN GÜNDEM'E İNDİ (28 Eylül, sahibinin

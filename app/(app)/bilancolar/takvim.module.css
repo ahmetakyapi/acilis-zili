@@ -13,15 +13,30 @@
   .head :global(.page-heading-copy) p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   /* Hafta/Ay anahtarı başlık satırında küçük: hap dolgusu dar, dokunma
      hedefi 44 piksel kalır. */
-  .head [data-header-control] a { padding-inline: 12px; }
+  .head [data-header-control] a { padding-inline: 10px; }
 }
 
-/* ANAHTAR TELEFONDA DA KAPAKTA (21 Aralık 2026, bilanço brifi: "kapaktaki
-   Hafta/Ay anahtarı ana denetim"). 19 Aralık'ta telefonda kapaktan
-   gizlenip listenin başındaki `.listHead` satırına inmişti; liste sonunda
-   bir kopyası daha vardı. Üç denetim tek oldu: kapak düzeni
-   `DirectoryExperience.module.css` → telefonda anahtar kendi satırında
-   ("control" alanı). */
+/* ANAHTAR BAŞLIK SATIRINDA (1 Ocak 2027). 21 Aralık'ta kapağa taşınmış ama
+   telefonda kendi satırında kalmıştı: sağı bomboş bir satır, kapağı 52
+   piksel uzatıyordu (sahibinin ekran görüntüsü). Minyatür 40 + başlık 22 +
+   anahtar + paylaş 390'da tek satıra sığar; 380'in altında minyatür iner.
+   Ortak kapak kuralını (`DirectoryExperience.module.css` → "control" alanı)
+   yalnız bu sekmede ezer. */
+@media (max-width: 639.98px) {
+  .head.head.head [data-compact-lead] > div {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: "art title control actions";
+    column-gap: 8px;
+  }
+  .head.head [data-header-control] { justify-self: end; }
+  /* Paylaş ikonu 44 piksellik hedefin ortasında: optik kenarı panel hattına
+     yaklaşsın, başlığa 8 piksel kalsın. */
+  .head.head [data-header-control] ~ * { margin-right: -8px; }
+}
+@media (max-width: 379.98px) {
+  .head.head.head [data-compact-lead] > div { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "title control actions"; }
+  .head.head [data-compact-lead] > div > span:first-child { display: none; }
+}
 
 /* TELEFONDA AJANDA, GENİŞ EKRANDA UFUK + LİSTE (19 Aralık 2026, mobil tur
    3; yalnız Hafta görünümünde: gerekçe page.tsx → "GÖRÜNÜME GÖRE TEK ANA
@@ -34,7 +49,11 @@
 }
 @media (min-width: 768px) { .phone.phone { display: none; } }
 
-/* KAPAK DAHA KISA (aynı tur; sahibinin sözü: "sayfa başlığı daha az yer
+/* KAPAK MASAÜSTÜNDE DE KISA (1 Ocak 2027): son analizler takvimin üstüne
+   çıkınca ufuk ilk ekranda kalsın diye minyatür 144 → 72. */
+@media (min-width: 640px) { .head [data-compact-lead] > div > span:first-child { --section-art-width: 72px; } }
+
+/* KAPAK DAHA KISA (19 Aralık, mobil tur 3; sahibinin sözü: "sayfa başlığı daha az yer
    kaplasın, içerik ilk ekranda başlasın"). Telefonda minyatür 60 → 40,
    başlık 28 → 22, üst pay 12 → 8; sekmeler aynı. */
 @media (max-width: 639.98px) {

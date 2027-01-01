@@ -68,7 +68,7 @@ async function WeekMovePanel({ symbol, locale, t }: { symbol: string; locale: Lo
   const [week, automated] = await Promise.all([getWeekMove(symbol), automatedReader()]);
   if (!week) return null;
   return (
-    <Panel data-askmove="" className={cn(styles.panel, styles.single)}>
+    <Panel data-askmove="" data-week="" className={cn(styles.panel, styles.single)}>
       <div className={styles.col}>
         <WeekMoveCard
           headline={
@@ -84,7 +84,7 @@ async function WeekMovePanel({ symbol, locale, t }: { symbol: string; locale: Lo
 
 export function WeekMoveSlot({ symbol, locale, t }: { symbol: string; locale: Locale; t: Dictionary }) {
   return (
-    <Suspense fallback={<Skeleton className={styles.weekSkeleton} />}>
+    <Suspense fallback={<div data-week="" className="grid"><Skeleton className={styles.weekSkeleton} /></div>}>
       <WeekMovePanel symbol={symbol} locale={locale} t={t} />
     </Suspense>
   );

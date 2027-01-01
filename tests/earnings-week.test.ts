@@ -18,6 +18,7 @@ import {
   parseWeekParam,
   pickNotable,
   weekRangeLabel,
+  weekRangeShort,
   WEEK_MAX_NAMES,
   type WeekCandidate,
 } from "../lib/earnings-week";
@@ -54,6 +55,12 @@ test("parseWeekParam: takvimde olmayan günü reddeder, haftanın başına iner"
   assert.equal(parseWeekParam("2026-02-31"), null);
   assert.equal(parseWeekParam("2026-10"), null);
   assert.equal(parseWeekParam(undefined), null);
+});
+
+test("weekRangeShort: ay değişince kısa ay, yıl bir kez", () => {
+  assert.equal(weekRangeShort("2026-12-28", "tr"), "28 Ara – 1 Oca 2027");
+  assert.equal(weekRangeShort("2026-12-28", "en"), "Dec 28 – Jan 1, 2027");
+  assert.equal(weekRangeShort("2026-10-19", "tr"), "19–23 Ekim 2026");
 });
 
 test("weekRangeLabel: ay değişmiyorsa bir kez", () => {

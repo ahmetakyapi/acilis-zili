@@ -28,7 +28,7 @@
    renkle değil sınırla da okunmalı). Kenar artık doygun `--primary` —
    seçim etkileşim durumu, mavi burada anlam taşıyor. Ton kararı aynı:
    gölge, şerit, ışıma yok. */
-.price { font-size:28px; line-height:1.1; letter-spacing:-.04em; font-weight:600; color:var(--text-strong); }
+.price { font-size:28px; line-height:1.1; letter-spacing:var(--track-display); font-weight:600; color:var(--text-strong); }
 /* Eğri 18 Ekim'den beri `.chart` kabının içinde (taban künyesi ve seans
    çizgileriyle); kabın boyu aşağıdaki "endeks kartları, ikinci nesil"
    bloğunda. Kart uzayınca eğri yine kalan yüksekliği dolduruyor. */
@@ -41,12 +41,12 @@
 .movers { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
 .mover { border-radius:var(--radius-panel); overflow:hidden; background:var(--premium-surface); }
 .mover > div:first-child { padding-block:12px; }
-.mover h2 { font-size:17px; letter-spacing:-.015em; }
+.mover h2 { font-size:17px; letter-spacing:var(--track-title); }
 .mover li a { padding-block:11px; }
-.mover li a > div:first-child > span:last-child { font-size:18px; letter-spacing:-.035em; }
+.mover li a > div:first-child > span:last-child { font-size:18px; letter-spacing:var(--track-display); }
 .members { border-radius:18px; overflow:hidden; scroll-margin-top:100px; }
 .members thead { background:var(--surface-sunken); }
-.members h2 { font-size:18px; letter-spacing:-.025em; }
+.members h2 { font-size:18px; letter-spacing:var(--track-display); }
 .members tbody tr { transition:background .2s var(--ease-brand),box-shadow .2s var(--ease-brand); }
 .members tbody tr:hover,.members tbody tr:focus-within { background:var(--primary-tint); box-shadow:inset 3px 0 var(--primary); }
 .members tbody td { padding-block:11px; }
@@ -85,7 +85,6 @@
    ekside SAĞ UÇTA. Eşit sütunda üçü de sola yaslıydı ve "Ekside 29"
    çubuğun sağ ucundan 140 piksel içeride bitiyordu (1440, ölçüldü). */
 .breadthCoverage { margin-top:10px; color:var(--text-muted); font-size:13px; line-height:1.6; }
-.breadthStamp { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 16px; padding:10px 24px; border-top:1px solid var(--line); background:var(--primary-tint); }
 .movementScale { font-size:13px; line-height:1.6; color:var(--text-muted); }
 .mover li a { padding-block:9px; }
 /* RAY KENDİ ÇİZGİSİNDE, MASKE YOK (14 Ekim). Zemin kabın kendisindeydi;
@@ -103,7 +102,6 @@
 }
 @media(max-width:767px) {
  .breadthOverview { grid-template-columns:minmax(0,1fr); gap:14px; padding:18px; }
- .breadthStamp { padding:10px 18px; }
  .mover li a > div:first-child > span:last-child { font-size:18px; }
 }
 
@@ -145,7 +143,6 @@
    sunucuda çizilen kart ve konum/Escape sarmalı (`HeatmapGrid`) kalktı.
    Panel kırpmıyor; alt künye bandı köşesini kendisi yuvarlıyor. */
 .breadth { overflow:visible; }
-.breadthStamp { border-radius:0 0 20px 20px; }
 
 /* 27 Eylül: 1440/1280'de eski harita 405px, hareket listeleri y=979.
    Endeks kimliği seçicinin üstündeki boşluğa taşındı. Harita tüm paneli
@@ -156,8 +153,6 @@
 .heatHead .heatHint { margin:0; font-size:13px; }
 .heatLegend { min-width:168px; max-width:200px; color:var(--text-body); }
 .heatSwatches { display:grid; grid-template-columns:repeat(9,1fr); gap:2px; height:7px; overflow:hidden; border-radius:3px; }
-.heatLegendLabels { display:flex; align-items:center; justify-content:space-between; margin-top:3px; font-size:13px; line-height:1.2; }
-.heatLegendHint { display:block; margin-top:3px; font-size:13px; line-height:1.3; }
 
 /* Mutlak, simetrik ölçek: <0,5 / 0,5–1,5 / 1,5–3 / ≥3. Basamakların
    tonları globals.css → `--heat-mix-*` ve `--heat-deep-*`. 18 Ekim'den beri
@@ -166,7 +161,6 @@
 
 .heatCoverage { color:var(--text-muted); font-size:13px; line-height:1.5; }
 .heatEmpty { padding:0 20px 16px; color:var(--text-body); }
-.breadthStamp { padding:8px 20px; }
 /* 29 Kasım (Görsel Tur 9; sahibinin sözü: "hepsi aynı padding'le olmalı"):
    telefonda harita ve künye bandı 14'tü, metin panel kenarından 15'te
    başlıyordu; komşu panellerin `PanelHeader`ı 16 (+1 kenar = 17). İç pay
@@ -177,10 +171,7 @@
   .heatHead { grid-template-columns:minmax(0,1fr) auto; gap:6px 10px; }
   .heatHead .heatHint { grid-column:1; grid-row:2; font-size:13px; }
   .heatLegend { grid-column:2; grid-row:1/3; min-width:128px; max-width:150px; }
-  .heatLegendHint { max-width:135px; font-size:13px; }
-  .breadthStamp { padding:8px 16px; }
 }
-@media(max-width:639px) { .heatLegendHint { display:none; } }
 /* ÖLÇEK TELEFONDA TAM GENİŞLİKTE (19 Aralık 2026, mobil tur). Önce
    açıklamanın altında 150 piksellik bir şeritti: dokuz kademe 14'er
    piksel, 7 piksel yükseklik, uç etiketleri ("≤ −%3 · 0 · ≥ +%3") 13/600
@@ -190,7 +181,6 @@
 @media(max-width:639px) {
   .heatHead .heatLegend { margin-top:4px; }
   .heatHead .heatSwatches { height:10px; }
-  .heatHead .heatLegendLabels { margin-top:6px; font-weight:500; }
 }
 
 /* Kapak ve hareket listesi: 1440×900'de önce listenin ilk satırı y=909'du.
@@ -246,10 +236,8 @@
     linear-gradient(transparent 40%,var(--skeleton-lo) 40% 60%,transparent 60%) right 16px top / 19% var(--row-h) repeat-y;
 }
 .detailSkeleton .heatCell { pointer-events:none; }
-.stampSkeleton { min-height:34px; }
 @media(max-width:767px) {
  .detailSkeleton .heatHint { min-height:36px; }
- .stampSkeleton { min-height:98px; gap:8px; }
 }
 
 /* 390px ölçümü: 30 karo 5×6 dizilimde 456px tutuyordu. En az 375px
@@ -261,7 +249,7 @@
 /* 27 Eylül, piyasa ekranı görsel bütünü: Archivo + marka mavisi korunur.
    Yön renkleri yalnız veriyi anlatır. Açılış, harita ve liste aynı 16px
    yüzey dilini paylaşır; hareket yalnız seçim ve gezinmeye eşlik eder. */
-.page .masthead :global(.page-heading-copy) h1 { font-size:var(--heading-page); letter-spacing:-.045em; line-height:1.12; }
+.page .masthead :global(.page-heading-copy) h1 { font-size:var(--heading-page); letter-spacing:var(--track-display); line-height:1.12; }
 .page .masthead > header > p { font-size:16px; line-height:1.6; max-width:32ch; }
 /* SEÇİLİ KART YALNIZ TONLA (6 Kasım, sahibinin isteği). Üst kenarda
    3 piksellik mavi şerit vardı (telefonda solda); üç kart ölçüde aynı
@@ -270,17 +258,16 @@
    (`--primary-tint`) ve kenarlık (`--primary-faint`) — 24 Eylül'ün "seçim
    tonla işaretli" kuralı. Şerit kartın tepesinde DURUM anlatan kartların
    (bilanço, teknik, risk) dili; seçim bir durum değil. */
-.price { font-size:32px; font-weight:600; letter-spacing:-.045em; }
+.price { font-size:32px; font-weight:600; letter-spacing:var(--track-display); }
 .indexStamp { font-size:13px; line-height:1.5; }
-.heatHead h2 { display:flex; align-items:center; gap:8px; font-size:18px; line-height:1.3; letter-spacing:-.025em; }
+.heatHead h2 { display:flex; align-items:center; gap:8px; font-size:18px; line-height:1.3; letter-spacing:var(--track-display); }
 .heatHead h2 svg { color:var(--primary-ink); flex:none; }
 .heatHead .heatHint { font-size:13px; line-height:1.6; }
 .heatLegend { min-width:184px; }
-.heatLegendLabels { font-weight:600; }
 .heatSwatches { height:8px; gap:3px; }
 .mover { border-radius:var(--radius-panel); }
 .members { border-radius:var(--radius-panel); }
-.members h2 { font-size:17px; letter-spacing:-.015em; }
+.members h2 { font-size:17px; letter-spacing:var(--track-title); }
 .members thead { background:var(--surface-sunken); }
 .members th { font-size:13px; color:var(--text-body); }
 .members tbody tr:nth-child(even) { background:color-mix(in srgb,var(--surface-sunken) 40%,transparent); }
@@ -289,7 +276,7 @@
 .members tbody td:first-child { color:var(--text-muted); }
 .members tbody td:nth-child(3),.members tbody td:nth-child(4) { font-size:16px; }
 @media(min-width:1200px) {
- .mover li a > div:first-child > span:last-child { font-size:21px; letter-spacing:-.035em; }
+ .mover li a > div:first-child > span:last-child { font-size:21px; letter-spacing:var(--track-display); }
 }
 @media(max-width:767px) {
  .page .masthead :global(.page-heading-copy) h1 { font-size:var(--heading-page); }
@@ -335,8 +322,6 @@
      genişliğe — gerekçe yukarıda "ÖLÇEK TELEFONDA TAM GENİŞLİKTE". */
   .heatLegend { display:grid; grid-template-columns:minmax(0,1fr); align-items:center; column-gap:14px; min-width:0; max-width:none; }
   .heatLegend > .heatSwatches { grid-column:1; grid-row:1; }
-  .heatLegend > .heatLegendLabels { grid-column:1; grid-row:2; }
-  .heatLegend > .heatLegendHint { grid-column:2; grid-row:1 / 3; max-width:none; margin:0; }
 }
 
 /* ==========================================================================
@@ -366,10 +351,6 @@
 .dayRange { margin-top:12px; }
 /* Kapanıştan fiyata uzanan dolgu ve kapanış çentiği — eğrinin tabanıyla
    aynı referans; renk yalnız işaretten. */
-.rangeFill { position:absolute; top:0; bottom:0; border-radius:3px; background:color-mix(in oklab, var(--text-muted) 40%, transparent); transform-origin:left center; }
-.rangeFill[data-tone="up"] { background:color-mix(in oklab, var(--up) 42%, transparent); }
-.rangeFill[data-tone="down"] { background:color-mix(in oklab, var(--down) 42%, transparent); transform-origin:right center; }
-.rangeClose { position:absolute; top:-3px; bottom:-3px; width:2px; margin-left:-1px; border-radius:1px; background:var(--line-strong); }
 .rangeDot { position:absolute; top:50%; width:11px; height:11px; margin:-5.5px 0 0 -5.5px; border-radius:50%; background:var(--text-muted); box-shadow:0 0 0 2px var(--premium-surface); }
 .rangeDot[data-tone="up"] { background:var(--up); }
 .rangeDot[data-tone="down"] { background:var(--down); }
@@ -383,10 +364,8 @@
  .chart :global(.spark-line) { animation-duration:1.1s; animation-delay:calc(var(--i, 0) * 70ms + 120ms); }
  .chart :global(.spark-area) { animation-delay:calc(var(--i, 0) * 70ms + 600ms); }
  .chart :global(.spark-dot) { animation-delay:calc(var(--i, 0) * 70ms + 1000ms); }
- .rangeFill { animation:range-fill .8s var(--ease-brand) both; animation-delay:calc(var(--i, 0) * 70ms + 400ms); }
  .rangeDot { animation:range-in .5s var(--ease-brand) both; animation-delay:calc(var(--i, 0) * 70ms + 900ms); }
 }
-@keyframes range-fill { from { transform:scaleX(0); } }
 @keyframes range-in { from { opacity:0; scale:.4; } }
 @media(min-width:1200px) {
  .marketHeader .chart { min-height:40px; margin-top:10px; }
@@ -418,7 +397,7 @@
 }
 
 @media(prefers-reduced-motion:reduce) {
- .rangeFill, .rangeDot { animation:none; }
+ .rangeDot { animation:none; }
  .heatSwatches > i { transition:none; }
 }
 
@@ -429,7 +408,7 @@
 .heatCell { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; min-height:68px; padding:7px 3px; border-radius:10px; transition:scale .18s var(--ease-brand), box-shadow .18s var(--ease-brand); }
 .heatLogo { width:26px !important; height:26px !important; border-radius:8px !important; }
 .heatSymbol { font-size:13px; font-weight:700; line-height:1.2; letter-spacing:.02em; color:inherit; }
-.heatPct { font-size:13px; font-weight:600; line-height:1.2; letter-spacing:-.01em; color:inherit; }
+.heatPct { font-size:13px; font-weight:600; line-height:1.2; letter-spacing:var(--track-title); color:inherit; }
 .heatCell:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }
 .heatCell:is(:hover, :focus-visible) { z-index:5; }
 /* Hover'da BÜYÜME YOK (10 Kasım, tutarlılık denetimi: dört ekranda dört ayrı
@@ -468,10 +447,8 @@
    kapsam ve liste tarihi; ölçek notu hareket panellerinin altında iki
    kolonu kaplıyor (gerekçe page.tsx → "ÖLÇEK NOTU İKİ PANELİN DİBİNDE"). */
 .movers > .movementScale { grid-column:1 / -1; margin-top:-6px; padding-inline:18px; }
-.breadthStamp > .heatCoverage { margin-left:auto; text-align:right; }
 @media(max-width:767px) {
  .movers > .movementScale { margin-top:-4px; padding-inline:16px; }
- .breadthStamp > .heatCoverage { margin-left:0; text-align:left; }
 }
 /* BİLEŞEN TABLOSUNDA SAYILAR AYNI HATTA (6 Kasım). Hücreler dikeyde
    ortalıydı; Değişim ve Piyasa Değeri hücrelerinde sayının altında çubuk
@@ -605,7 +582,7 @@
  .page .masthead > header > p { grid-column:2; grid-row:1; max-width:none; translate:0 calc(var(--heading-page) * -.12); }
  .masthead > header :global(.page-title-actions) { grid-column:3; align-self:center; }
 }
-.price { font-weight:700; letter-spacing:-.03em; }
+.price { font-weight:700; letter-spacing:var(--track-display); }
 /* Yer tutucu boyları ÖLÇÜLDÜ (kartlar + damga satırı): 1200+ 210 + 30,
    768–1199 2 × 210 + 12 + 30, telefon 4 × 76 + 3 × 8 + ~50. */
 @media(min-width:768px) {
@@ -740,7 +717,7 @@
     transition:background-color 180ms var(--ease-brand);
   }
   .hoursLink > span:first-child { width:84px; }
-  .hoursTitle { justify-content:space-between; color:var(--primary-ink); font-size:16px; font-weight:700; letter-spacing:-.01em; }
+  .hoursTitle { justify-content:space-between; color:var(--primary-ink); font-size:16px; font-weight:700; letter-spacing:var(--track-title); }
   .hoursHint { display:block; color:var(--text-muted); font-size:13px; font-weight:600; line-height:1.35; }
   .hoursLink:active { transform:scale(.992); }
 }
@@ -763,3 +740,38 @@
   .hoursTitle svg { transition:transform var(--mark) var(--ease-brand); }
   .hoursLink:is(:hover,:focus-visible) .hoursTitle svg { transform:translate(2px,-2px); }
 }
+
+/* ==========================================================================
+   1 Ocak 2027 — Isı haritası, sakin düzen (sahibinin sözü: "çok karışık
+   duruyor… hiç premium bir hissiyat yok"; karar IndexHeat.tsx, HeatScale.tsx).
+   Önce: ikonlu başlık + iki satırlık cümle + üç katlı ölçek + karolar + alt
+   bantta 16 piksellik tarih ve iki künye. Sonra: başlık, tek künye, karolar,
+   altta tek satır ölçek ve liste tarihi. Karodaki 1 piksellik kenar kalktı
+   (30 çerçeve ızgarayı "tablo" gösteriyordu); karoyu ton ayırır. Önceki
+   katmanların üstüne yazar; eşikler ve kademeler değişmedi.
+   ========================================================================== */
+.breadth .breadthOverview { padding:16px var(--page-frame-inset) 0; }
+.heat .heatHead { display:grid; grid-template-columns:minmax(0,1fr); align-items:start; gap:0; }
+.heat .heatHead h2 { font-size:18px; font-weight:600; line-height:27px; letter-spacing:var(--track-title); }
+.heatScope { color:var(--text-muted); font-size:13px; line-height:1.5; }
+.heat .heatHead .heatHint { margin-top:6px; max-width:64ch; font-size:13px; line-height:1.5; }
+.heatGrid { gap:6px; margin-top:14px; }
+.heatCell { gap:5px; min-height:84px; padding:10px 2px; border-radius:12px; box-shadow:none; }
+.heatLogo { width:30px !important; height:30px !important; border-radius:9px !important; }
+.heatSymbol { font-size:13px; font-weight:600; line-height:16px; letter-spacing:var(--track-title); }
+.heatPct { font-size:13px; font-weight:500; line-height:16px; }
+.heatCell[data-heat-level="4"] .heatPct { font-weight:600; }
+.heatFoot { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 20px; padding:14px var(--page-frame-inset) 16px; }
+.heatFoot .heatCoverage { color:var(--text-muted); font-size:13px; line-height:1.5; }
+.heatFoot .heatLegend { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:10px; width:280px; min-width:0; max-width:100%; margin:0; color:var(--text-muted); font-size:13px; line-height:1.3; }
+.heatFoot .heatLegend > * { grid-column:auto; grid-row:auto; }
+.heatFoot .heatSwatches { height:8px; gap:2px; }
+@media(max-width:1199px) { .heatCell { min-height:88px; } }
+@media(max-width:639px) {
+  .heatGrid { gap:6px; }
+  .heatCell { min-height:86px; }
+  .heatLogo { width:32px !important; height:32px !important; }
+  .heatFoot .heatLegend { width:100%; }
+}
+/* Piyasa Saatleri telefonda kapağın dibinde satır (IndexCover → `.hoursRow`). */
+@media(max-width:639px) { .page .masthead > header .hoursLink { display:none; } }

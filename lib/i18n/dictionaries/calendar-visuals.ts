@@ -79,6 +79,9 @@ export const calendarVisualsTr = {
     moreCompact: "{count} Şirket Daha",
     lessCompact: "Daha Az Göster",
     nextDay: "Sonraki Gün",
+    /** Gün karosunda sayının altındaki birim. */
+    unitOne: "Şirket",
+    unitMany: "Şirket",
   },
   /* Seans şeridi (10 Kasım, görsel kalite turu): bilanço kartında günün üç
      penceresi ve iki zil — `components/earnings/SessionLane.tsx`. */
@@ -235,6 +238,8 @@ export const calendarVisualsEn: typeof calendarVisualsTr = {
     moreCompact: "{count} More Companies",
     lessCompact: "Show Less",
     nextDay: "Next Day",
+    unitOne: "Report",
+    unitMany: "Reports",
   },
   sessionLane: {
     open: "Open",

@@ -23,7 +23,7 @@ test("pencere: bmo/amc/dmh tanınır, gerisi saati belirsiz", () => {
   assert.equal(agendaWindow(""), "other");
 });
 
-test("gün planı: logolu orta ölçek satır, logosuz ve küçük rozet", () => {
+test("gün planı: logosuz büyük şirket de satırda, az şirketli pencere katlanmaz", () => {
   const plan = planAgendaDay(
     [row("NVDA", "amc", 4e12), row("TINY", "amc", 3e8), row("NOLOGO", "amc", 9e10), row("DIS", "bmo", 2e11), row("WSM", "bmo", 1e9)],
     new Set(),
@@ -33,23 +33,22 @@ test("gün planı: logolu orta ölçek satır, logosuz ve küçük rozet", () =>
   assert.deepEqual(plan.counts, { bmo: 2, dmh: 0, amc: 3, other: 0 });
   assert.deepEqual(plan.groups.map((group) => group.window), ["bmo", "amc"]);
   const amc = plan.groups.find((group) => group.window === "amc")!;
-  assert.deepEqual(amc.featured.map((item) => item.symbol), ["NVDA"]);
-  // Rozetler piyasa değerine göre; logosuz büyük şirket de rozet.
-  assert.deepEqual(amc.compact.map((item) => item.symbol), ["NOLOGO", "TINY"]);
+  assert.deepEqual(amc.featured.map((item) => item.symbol), ["NVDA", "NOLOGO", "TINY"], "üç satırlık taban dolar");
+  assert.deepEqual(amc.compact, []);
   const bmo = plan.groups.find((group) => group.window === "bmo")!;
-  assert.deepEqual(bmo.featured.map((item) => item.symbol), ["DIS"]);
-  assert.deepEqual(bmo.compact.map((item) => item.symbol), ["WSM"], "2 Mr $ altı rozet");
+  assert.deepEqual(bmo.featured.map((item) => item.symbol), ["DIS", "WSM"]);
 });
 
-test("şerit logoları: önce logolular piyasa değerine göre, sonra logosuzlar; en çok üç", () => {
+test("satır tabanı: küçükler arasında önce logolular, fon şirketten sonra, kalan katlı", () => {
+  const named = (symbol: string, cap: number | null, name?: string) => ({ ...row(symbol, null, cap), name });
   const plan = planAgendaDay(
-    [row("NOLOGO", "amc", 9e12), row("WSM", "bmo", 1e9), row("NVDA", "amc", 4e12), row("DIS", "bmo", 2e11), row("TDG", null, 5e10)],
+    [named("EVT", 3e9, "Eaton Vance Tax-Advantaged Dividend Income Fund"), named("AAA", 9e8), named("BBB", 8e8), named("CCC", 7e8), named("WSM", 1e8)],
     new Set(),
     hasLogo,
   );
-  assert.deepEqual(plan.leaders.map((item) => item.symbol), ["NVDA", "DIS", "TDG"]);
-  const sparse = planAgendaDay([row("ZZZ", null, null), row("WSM", null, 1e9)], new Set(), hasLogo);
-  assert.deepEqual(sparse.leaders.map((item) => item.symbol), ["WSM", "ZZZ"]);
+  const [group] = plan.groups;
+  assert.deepEqual(group.featured.map((item) => item.symbol), ["AAA", "BBB", "WSM"]);
+  assert.deepEqual(group.compact.map((item) => item.symbol), ["CCC", "EVT"], "2 Mr $ üstü fon şirketin önüne geçmez");
 });
 
 test("takip edilen şirket her zaman satırda, başta ve tavana sayılmaz", () => {
@@ -88,7 +87,8 @@ test("açılış günü: bugün ya da sonraki ilk bilançolu açık gün", () =>
   assert.equal(initialAgendaDay(week, "2026-12-19"), "2026-12-21", "hafta sonu → pazartesi");
   assert.equal(initialAgendaDay(week, "2026-12-22"), "2026-12-22", "bugün");
   assert.equal(initialAgendaDay(week, "2026-12-23"), "2026-12-24", "boş günü atlar");
-  assert.equal(initialAgendaDay(week, "2026-12-25"), "2026-12-21", "hafta bitti → ilk dolu gün");
+  assert.equal(initialAgendaDay(week, "2026-12-25"), "2026-12-24", "haftanın sonu tatil → en yakın dolu gün");
+  assert.equal(initialAgendaDay(week, "2027-01-08"), "2026-12-21", "geçmiş hafta → baştan");
   assert.equal(initialAgendaDay(week.map((day) => ({ ...day, total: 0 })), "2026-12-22"), "2026-12-21");
 });
 

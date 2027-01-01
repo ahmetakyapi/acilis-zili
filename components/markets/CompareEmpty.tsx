@@ -145,7 +145,7 @@ export async function CompareEmpty({
                           </span>
                         </>
                       ) : (
-                        <span className="numeral flex min-h-8 w-full flex-1 items-center justify-center rounded-(--radius-sm) bg-primary-wash px-1 text-tiny font-bold tracking-[-0.02em] text-primary-ink">
+                        <span className="numeral flex min-h-8 w-full flex-1 items-center justify-center rounded-(--radius-sm) bg-primary-wash px-1 text-tiny font-bold tracking-[var(--track-title)] text-primary-ink">
                           {symbol}
                         </span>
                       )}

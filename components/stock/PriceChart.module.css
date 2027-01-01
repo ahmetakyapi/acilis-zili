@@ -54,7 +54,7 @@
 /* The compact chart's cursor value was only 24px beside a 14px return.
    Reserve the same reading row; enlarge the value without moving the plot. */
 .hoverValues { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; min-width:0; }
-.root[data-compact] .reading .hoverPrice { font-size:32px; line-height:1.1; letter-spacing:-.035em; }
+.root[data-compact] .reading .hoverPrice { font-size:32px; line-height:1.1; letter-spacing:var(--track-display); }
 .hoverChange { font-size:17px; font-weight:600; }
 @media(max-width:639px) {
  .root[data-compact] .reading .hoverPrice { font-size:28px; }
@@ -102,7 +102,7 @@
    etiketin oyalanması yeni okumayı geciktirirdi. */
 .tip { position:absolute; z-index:3; display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 8px; max-width:calc(100% - 16px); padding:8px 10px; border:1px solid var(--line); border-radius:10px; background:var(--panel-fixed); pointer-events:none; animation:tip-in 140ms var(--ease-brand) both; }
 @keyframes tip-in { from { opacity:0; translate:0 3px; } }
-.tipPrice { font-size:16px; font-weight:600; letter-spacing:-.02em; color:var(--text-strong); white-space:nowrap; }
+.tipPrice { font-size:16px; font-weight:600; letter-spacing:var(--track-title); color:var(--text-strong); white-space:nowrap; }
 .tipChange { justify-self:end; font-size:13px; font-weight:600; white-space:nowrap; }
 .tipDate { flex-basis:100%; font-size:13px; color:var(--text-muted); white-space:nowrap; }
 

@@ -62,7 +62,7 @@
 .whoText { display:flex; flex-direction:column; gap:2px; min-width:0; }
 .symbolLine { display:flex; flex-wrap:wrap; align-items:center; gap:2px 6px; min-width:0; }
 /* Sembol satırın tek kalın öğesi (arayuz.md: 700 yalnız sembolde). */
-.symbol { font-size:16px; font-weight:700; letter-spacing:-.01em; line-height:1.25; color:var(--text-strong); }
+.symbol { font-size:16px; font-weight:700; letter-spacing:var(--track-title); line-height:1.25; color:var(--text-strong); }
 .star { flex:none; width:12px; height:12px; color:var(--primary); }
 /* Rozet kendi bağlantısını taşıyor: satırı kaplayan bağlantının üstünde. */
 .analysis { position:relative; z-index:10; display:inline-flex; flex:none; }

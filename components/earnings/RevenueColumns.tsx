@@ -420,7 +420,7 @@ export function RevenueColumns({
                 gereksiz yere daha da daraltırdı. */}
             <span
               className={cn(
-                "block whitespace-nowrap text-center text-small font-medium leading-[1.25] tracking-[-0.01em]",
+                "block whitespace-nowrap text-center text-small font-medium leading-[1.25] tracking-[var(--track-title)]",
                 bar.projected ? "text-primary" : "text-muted",
               )}
             >

@@ -798,7 +798,7 @@ export default async function AnalysisDetailPage(
             <span className="flex min-w-0 flex-col leading-[1.15]">
               {/* 800 → 600 (19 Aralık 2026, Mobil Tur; ağırlık disiplini:
                   800/900 yok). Sembol hâlâ çubuğun en koyu öğesi. */}
-              <span className="truncate text-read font-semibold tracking-[-0.01em] text-strong">{symbol}</span>
+              <span className="truncate text-read font-semibold tracking-[var(--track-title)] text-strong">{symbol}</span>
               <span className="truncate text-nano font-medium text-muted max-md:hidden">{shortPeriod}</span>
             </span>
             {/* Telefonda hap yok: 112 piksellik kimlik bütçesinde sembolü

@@ -802,7 +802,7 @@ export function CompareStrip({
                 ) : (
                   <span
                     className={cn(
-                      "numeral text-[1.625rem] font-semibold leading-none tracking-[-0.03em] sm:text-[1.875rem]",
+                      "numeral text-[1.625rem] font-semibold leading-none tracking-[var(--track-display)] sm:text-[1.875rem]",
                       directionText(directionOf(pct)),
                     )}
                   >

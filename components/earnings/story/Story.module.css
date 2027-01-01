@@ -24,7 +24,7 @@
 .ident { display:inline-flex; align-items:center; gap:8px; min-width:0; font-weight:700; color:var(--text-strong); }
 .identPeriod { font-weight:500; color:var(--text-muted); white-space:nowrap; }
 .position { color:var(--text-muted); }
-.cardTitle { font-size:var(--text-title); font-weight:700; letter-spacing:-.03em; line-height:1.1; color:var(--text-strong); }
+.cardTitle { font-size:var(--text-title); font-weight:700; letter-spacing:var(--track-display); line-height:1.1; color:var(--text-strong); }
 /* Gövde KÜÇÜLMEZ ve kartta SABİT ORAN YOK. 4:5 oran (`aspect-ratio`)
    denendi: üç satırlık rehberlik 1280'de kartın altından taşıyordu, gövde
    büyüyünce de oran ızgaranın germesini ezdi ve yan yana kartlar 470 ile
@@ -48,7 +48,7 @@
 .pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
 .pair > div { display:grid; grid-template-rows:subgrid; grid-row:span 2; row-gap:2px; min-width:0; }
 .pair dt { font-size:13px; color:var(--text-muted); }
-.pair dd { align-self:end; font-size:var(--text-lead); font-weight:700; letter-spacing:-.02em; color:var(--text-strong); overflow-wrap:anywhere; }
+.pair dd { align-self:end; font-size:var(--text-lead); font-weight:700; letter-spacing:var(--track-title); color:var(--text-strong); overflow-wrap:anywhere; }
 
 /* TEK ÇİZGİ: iki değer aynı kulvarda. Önceki boş halka ve dolu
    nokta yakın tutarlarda birbirini örtüyordu. Beklenti artık sabit
@@ -64,8 +64,8 @@
 .down { color:var(--down); }
 .note { font-size:13px; line-height:1.55; color:var(--text-muted); }
 
-.big { font-size:34px; font-weight:700; letter-spacing:-.04em; line-height:1.05; color:var(--text-strong); }
-.mid { font-size:24px; font-weight:700; letter-spacing:-.03em; line-height:1.1; color:var(--text-strong); }
+.big { font-size:34px; font-weight:700; letter-spacing:var(--track-display); line-height:1.05; color:var(--text-strong); }
+.mid { font-size:24px; font-weight:700; letter-spacing:var(--track-display); line-height:1.1; color:var(--text-strong); }
 .big.up { color:var(--up); }
 .big.down { color:var(--down); }
 
@@ -94,11 +94,11 @@
 .inline:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }
 @media(hover:hover) and (pointer:fine) { .inline:hover { color:var(--primary-hover); } }
 
-.quote { font-size:22px; font-weight:600; letter-spacing:-.015em; line-height:1.35; color:var(--text-strong); }
+.quote { font-size:22px; font-weight:600; letter-spacing:var(--track-title); line-height:1.35; color:var(--text-strong); }
 
 .score { display:flex; flex:1; flex-direction:column; align-items:flex-start; gap:14px; }
 .verdict { display:flex; flex-direction:column; gap:2px; }
-.verdictValue { font-size:28px; font-weight:800; letter-spacing:-.03em; }
+.verdictValue { font-size:28px; font-weight:800; letter-spacing:var(--track-display); }
 
 .controls[data-inactive] { visibility:hidden; }
 .controls { display:flex; align-items:center; justify-content:center; gap:14px; }

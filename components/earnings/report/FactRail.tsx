@@ -90,7 +90,7 @@ export function FactRail({ facts }: { facts: (Fact | false | null)[] }) {
             className={cn(
               /* Satır düzeninde sayı sağ uçta ve bir punto küçük; ızgarada
                  eski yerinde ve eski boyunda. */
-              "figure shrink-0 text-lead font-semibold leading-none tracking-[-0.02em] sm:mt-auto sm:pt-1.5 sm:text-title",
+              "figure shrink-0 text-lead font-semibold leading-none tracking-[var(--track-title)] sm:mt-auto sm:pt-1.5 sm:text-title",
               fact.tone === "up" && "text-up",
               fact.tone === "down" && "text-down",
               !fact.tone && "text-strong",

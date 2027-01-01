@@ -1,6 +1,5 @@
 import type { NextReport } from "@/lib/data";
 import { getNextReportFor } from "@/lib/earnings-next";
-import { CalendarBlank, Stack, TreeStructure, UsersThree } from "@phosphor-icons/react/dist/ssr";
 import type { ReactNode } from "react";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { LogoTile } from "@/components/ui/primitives";
@@ -11,7 +10,7 @@ import { sectorLabel } from "@/lib/sectors";
 import { subIndustryName } from "@/db/seed/sub-industries";
 import { cn, formatEtDateLong } from "@/lib/utils";
 import { earningsWindow } from "./earnings-time";
-import cover from "./cover.module.css";
+import company from "./company.module.css";
 
 /**
  * Şirket özeti — sağlayıcı verisinin üstüne sitenin KENDİ cümleleri.
@@ -39,16 +38,10 @@ import cover from "./cover.module.css";
  * kartının içinde (`CompanyFacts`, gerekçesi aşağıda); bu dosyanın
  * `summaryFacts`/`metaExtras` dışa aktarımları generateMetadata için duruyor.
  */
-/** Logo şeridindeki en büyük alt sektör şirketi.
- *  5 → 8 (28 Kasım 2026, görsel tur 3): Sektör hücresi kalkınca (aşağıda)
- *  künye dört hücreye indi ve son hücre 1440'ta ~310 piksele genişledi;
- *  beş logo hücrenin yarısında bitiyordu. Sekiz logo (8 × 32) hücreye
- *  sığıyor, telefonda iki satıra sarar. Sahibinin sözü: "logolar gözükmeye
- *  devam etsin".
- *  21 Aralık 2026: blok profil kartına girince logolar 26 → 32 piksel (`md`);
- *  sekiz logo kartın genişliğinde sayının yanında tek satır, telefonda sarar.
- *  Teknik kartlı sembolde (`compact`) CSS altıda keser. */
-const PEER_LOGOS = 8;
+/** Logo şeridindeki en büyük alt sektör şirketi; TEK satır, gerisi "+N"
+ *  (1 Ocak 2027). Sekiz logo telefonda iki satıra sarıyor ve ikinci satırda
+ *  iki öksüz logo kalıyordu; altı logo (6 × 36) + sayaç 360'ta da sığıyor. */
+const PEER_LOGOS = 6;
 
 const INDEX_NAMES = [
   { name: "S&P 500", members: SPX_MEMBERS },
@@ -108,20 +101,23 @@ export function metaExtras(facts: SummaryFacts, locale: Locale, t: Dictionary): 
    satırı ("Nasdaq 100'deki 90 Şirket İçinde") o endeksi zaten adıyla
    söylüyorsa yalnız ÖTEKİ endeksleri gösteriyor (`namedIndex`). Cümleler
    (`summaryFacts` → `metaExtras`) arama motoru açıklamasında yaşıyor. */
+/* TEK LİSTE (1 Ocak 2027, sahibinin sözü: "çok karışık duruyor"). Kartın alt
+   yarısı üç ayrı dildeydi: yan yana akan düz künye, ikonlu gri karolar,
+   gri logo bandı (kutu içinde kutu). Hepsi tek iki sütunlu etiket-değer
+   listesi; ikon, karo ve ikinci zemin yok. */
+export type CompanyFactRow = { label: string; value: ReactNode; meta?: ReactNode; /** Satırı kaplar (uzun değer). */ wide?: boolean };
+
 export async function CompanyFacts({
   symbol,
   locale,
   t,
-  namedIndex = null,
-  compact = false,
+  rows = [],
 }: {
   symbol: string;
   locale: Locale;
   t: Dictionary;
-  /** Kartın sıra satırının adıyla andığı endeks; endeks çiplerinden düşer. */
-  namedIndex?: string | null;
-  /** Teknik kartlı sembol: sağ kolon zaten uzun, blok sıkı kalır (cover.module.css). */
-  compact?: boolean;
+  /** Sağlayıcının künyesi (borsa, ülke, halka arz, site); düşerse boş. */
+  rows?: CompanyFactRow[];
 }) {
   const d = t.stockDepth;
   const peers = peersOf(symbol);
@@ -131,106 +127,76 @@ export async function CompanyFacts({
     getSymbolNames(peers.map((peer) => peer.symbol)),
   ]);
   const when = facts.next ? earningsWindow(facts.next.date, facts.next.hour, holidays, locale, t) : null;
-  const peerCount = peers.length;
-  const indices = facts.indices.filter((name) => name !== namedIndex);
 
   /* Logo şeridi piyasa değerine göre: alt sektörü en çok temsil edenler.
      Değeri bilinmeyen sona. */
   const topPeers = [...peers]
     .sort((a, b) => (peerMeta[b.symbol]?.marketCap ?? -1) - (peerMeta[a.symbol]?.marketCap ?? -1))
     .slice(0, PEER_LOGOS);
+  const restPeers = peers.length - topPeers.length;
 
-  const tiles: { key: string; icon: ReactNode; label: string; value: ReactNode; meta?: ReactNode }[] = [];
-  if (indices.length > 0) {
-    /* Endeksler çip: üç endeksli şirkette "S&P 500 · Nasdaq 100 · Dow
-       Jones" metin olarak satır kırıyordu (14 Kasım kararı); çipler sarar
-       ve her biri tek bakışta ayrı bir üyelik. */
-    tiles.push({
-      key: "index",
-      icon: <Stack size={16} weight="duotone" />,
-      label: d.sumFactIndex,
-      value: (
-        <span className={cover.indexChips}>
-          {indices.map((name) => (
-            <span key={name} className={cover.indexChip}>{name}</span>
-          ))}
-        </span>
-      ),
-    });
-  }
-  /* SEKTÖR HÜCRESİ YOK (28 Kasım 2026, görsel tur 3 — sahibinin sözü:
-     "tekrar eden şeylerden uzaklaşalım"). GICS sektörü kapağın kimlik
-     satırında zaten yazılı. Alt sektör kalıyor: daha dar ve kimlikte yok. */
-  if (facts.sub) {
-    tiles.push({ key: "sub", icon: <TreeStructure size={16} weight="duotone" />, label: d.sumFactSub, value: facts.sub });
-  }
-  if (facts.next && when) {
-    tiles.push({
-      key: "next",
-      icon: <CalendarBlank size={16} weight="duotone" />,
-      label: d.sumFactNext,
-      /* Bölüme BAĞLANTI (30 Eylül): ayrıntı Bilançolar bölümünde.
-         `.tap-44` (14 Ekim): görünür ölçü aynı, dokunma hedefi 44. */
-      value: (
-        <a href="#stock-earnings" className={cn("numeral tap-44", cover.factLink)}>
-          {formatEtDateLong(facts.next.date, locale)}
-        </a>
-      ),
-      meta: (
-        <span className="numeral">
-          {when.approx ?? when.window}
-          {!facts.next.confirmed && ` · ${t.earningsSeason.company.estimatedTag}`}
-        </span>
-      ),
-    });
-  }
-
-  if (tiles.length === 0 && peerCount === 0) return null;
+  /* SEKTÖR SATIRI YOK (28 Kasım 2026): kapağın kimlik satırında yazılı. */
+  const list: CompanyFactRow[] = [
+    ...(facts.sub ? [{ label: d.sumFactSub, value: facts.sub }] : []),
+    ...(facts.next && when
+      ? [{
+          label: d.sumFactNext,
+          /* Bölüme BAĞLANTI (30 Eylül): ayrıntı Bilançolar bölümünde. */
+          value: (
+            <a href="#stock-earnings" className="numeral tap-44 text-primary hover:text-primary-hover">
+              {formatEtDateLong(facts.next.date, locale)}
+            </a>
+          ),
+          meta: (
+            <span className="numeral">
+              {when.approx ?? when.window}
+              {!facts.next.confirmed && ` · ${t.earningsSeason.company.estimatedTag}`}
+            </span>
+          ),
+        }]
+      : []),
+    ...rows,
+    /* Endeksler SONDA: üç üyelik yarım sütunda üç satıra kırılıyordu;
+       birden çoksa satırı kaplar (`wide`). */
+    ...(facts.indices.length > 0 ? [{ label: d.sumFactIndex, value: facts.indices.map((name) => name.replace(" ", "\u00a0")).join(" · "), wide: facts.indices.length > 1 }] : []),
+  ];
+  if (list.length === 0 && peers.length === 0) return null;
 
   return (
-    <section className={cover.facts} data-compact={compact || undefined} aria-label={d.sumTitle}>
-      {tiles.length > 0 && (
-        <dl className={cover.factTiles} data-motion-stagger>
-          {tiles.map((tile) => (
-            <div key={tile.key} className={cover.factTile}>
-              <dt>
-                <span className={cover.factIcon} aria-hidden>{tile.icon}</span>
-                <span>{tile.label}</span>
-              </dt>
-              <dd className={cover.factValue}>{tile.value}</dd>
-              {tile.meta && <dd className={cover.factMeta}>{tile.meta}</dd>}
+    <section className={company.facts} aria-label={d.sumTitle}>
+      {list.length > 0 && (
+        <dl className={company.list} data-sparse={peers.length === 0 || undefined}>
+          {list.map((row) => (
+            <div key={row.label} data-wide={row.wide || undefined}>
+              <dt>{row.label}</dt>
+              <dd>{row.value}</dd>
+              {row.meta && <dd className={company.meta}>{row.meta}</dd>}
             </div>
           ))}
         </dl>
       )}
-      {peerCount > 0 && (
-        /* AYNI ALT SEKTÖR TEK SATIR: sayı solda büyük, logolar sağda. Eski
-           panelde sayı ve logolar dar bir sütunun altına sıkışıyordu;
-           burada kartın tam genişliğinde, logolar kalan yere sarar. */
-        <div className={cover.peerBand}>
-          <p className={cover.peerHead}>
-            <span className={cover.factIcon} aria-hidden><UsersThree size={16} weight="duotone" /></span>
-            <span className={cover.peerText}>
-              <span className={cover.peerLabel}>{d.sumFactPeers}</span>
-              <span className={cn("numeral", cover.peerCount)}>{d.sumPeerCount.replace("{n}", String(peerCount))}</span>
-            </span>
-          </p>
-          <span className={cover.peerLogos}>
+      {peers.length > 0 && (
+        <div className={company.peers}>
+          <p>{d.sumFactPeers}</p>
+          <span className={company.logos}>
             {topPeers.map((peer) => (
               <Link
                 key={peer.symbol}
                 href={`/hisse/${peer.symbol}`}
                 prefetch={false}
                 aria-label={peerMeta[peer.symbol]?.name ?? peer.symbol}
-                /* Dokunma hedefi (10 Kasım 2026): `tap-44` dikeyde 44 açıyor;
-                   telefonda yatay adım cover.module.css'te. */
                 className="tap-44"
                 /* Şirket kartı; kaydı Benzer Şirketler paneli bırakıyor (PeersCard). */
                 data-cc={peer.symbol}
               >
-                <LogoTile symbol={peer.symbol} logoUrl={peerMeta[peer.symbol]?.logoUrl ?? null} size="md" />
+                <LogoTile symbol={peer.symbol} logoUrl={peerMeta[peer.symbol]?.logoUrl ?? null} size="md" className={company.logo} />
               </Link>
             ))}
+            {restPeers > 0 && (
+              <span className={cn("numeral", company.rest)} title={d.sumPeerCount.replace("{n}", String(peers.length))}>
+                +{restPeers}
+              </span>
+            )}
           </span>
         </div>
       )}

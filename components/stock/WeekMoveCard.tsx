@@ -198,7 +198,6 @@ export function WeekMoveCard({
 
       <div className={styles.figure}>
         <div className={styles.lead}>
-          <p className={styles.caption}>{labels.compare}</p>
           <p className={cn("numeral", styles.big)} data-tone={stockTone}>
             {formatPercent(week.changePct, locale, 2)}
           </p>

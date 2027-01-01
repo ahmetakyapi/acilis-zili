@@ -11,6 +11,18 @@ export const stockHeroTr = {
   /* ---- Karşılama ---- */
   /** Fiyatın altındaki haftalık değişimin etiketi (son beş tamamlanmış seans). */
   week: "5 Seans",
+  /* ---- Kapak (1 Ocak 2027): fiyatın künyesi ve grafiğin altındaki ölçüler ---- */
+  today: "Bugün",
+  factsLabel: "Günün Ölçüleri",
+  factPrevClose: "Önceki Kapanış",
+  factWeek: "Son 5 Seans",
+  factDayRange: "Gün Aralığı",
+  factYearRange: "52 Hafta Aralığı",
+  /* ---- Şirket Profili (1 Ocak 2027): sıra kulvarı ve iki komşu ---- */
+  rankIn: "{index} Sırası",
+  rankTracked: "Takip Edilen Şirketlerde Sırası",
+  gapAhead: "{value} Önde",
+  gapBehind: "{value} Geride",
   weekUp: "Son 5 seansta {pct} yükseldi",
   weekDown: "Son 5 seansta {pct} düştü",
   weekFlat: "Son 5 seansta yatay kaldı",
@@ -74,6 +86,16 @@ export const stockHeroTr = {
 
 export const stockHeroEn: typeof stockHeroTr = {
   week: "5 Sessions",
+  today: "Today",
+  factsLabel: "Key Figures",
+  factPrevClose: "Previous Close",
+  factWeek: "Last 5 Sessions",
+  factDayRange: "Day Range",
+  factYearRange: "52-Week Range",
+  rankIn: "{index} Rank",
+  rankTracked: "Rank Among Tracked Companies",
+  gapAhead: "{value} Ahead",
+  gapBehind: "{value} Behind",
   weekUp: "Up {pct} over the last 5 sessions",
   weekDown: "Down {pct} over the last 5 sessions",
   weekFlat: "Flat over the last 5 sessions",

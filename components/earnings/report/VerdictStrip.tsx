@@ -68,7 +68,7 @@ export function VerdictStrip({
         <span
           className={cn(
             styles.verdictWord,
-            "text-subdisplay font-semibold leading-none tracking-[-0.02em]",
+            "text-subdisplay font-semibold leading-none tracking-[var(--track-title)]",
             verdictTextClass(verdict),
           )}
         >
@@ -121,7 +121,7 @@ export function VerdictStrip({
                 )
               : t.analysis.analystTarget}
           </span>
-          <span className={cn(styles.targetValue, "figure font-semibold leading-none tracking-[-0.03em] text-strong")}>
+          <span className={cn(styles.targetValue, "figure font-semibold leading-none tracking-[var(--track-display)] text-strong")}>
             {targetText}
           </span>
           <span className="text-nano text-muted">{t.analysis.asOfReport}</span>

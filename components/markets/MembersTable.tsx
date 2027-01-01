@@ -268,6 +268,9 @@ export function MembersTable({
   const pills: SortPill[] = phoneSortPills(sort, dir, showWeek).map((pill) => ({
     key: pill.id,
     label: t.markets[SORT_PILL_LABEL[pill.id]],
+    /* Telefonda dört segment tek sıraya sığsın (1 Ocak 2027): "Piyasa
+       Değeri" tek başına satırın üçte birini alıp 2 × 2'ye kırıyordu. */
+    short: pill.id === "cap" ? t.markets.sortCapShort : undefined,
     href: fixedHref(pill.sort, pill.dir, limit, basePath),
     active: pill.active,
   }));
@@ -288,6 +291,7 @@ export function MembersTable({
       data-week={showWeek || undefined}
       data-share={shareOf ? "" : undefined}
       data-contribution={showContribution || undefined}
+      data-sort={sort}
     >
       <CompanyCards
         symbols={fresh.map((row) => row.member.symbol)}
@@ -673,15 +677,16 @@ export function MembersTable({
   );
 }
 
-type SortPill = { key: string; label: string; href: string; active: boolean };
+type SortPill = { key: string; label: string; short?: string; href: string; active: boolean };
 
 /**
  * Telefonun sıralama hapları (19 Aralık 2026, mobil tur 3).
  *
  * Neden menü değil: "Sırala: Değişim ▾" listeyi neye göre dizebileceğini
  * saklıyordu; sahibi "artanlar düşenler gibi sıralatabiliriz" dedi. Dört
- * seçenek ızgarada her an görünür (390 ve 360'ta 2 × 2, 440+ tek sıra;
- * "Piyasa Değeri" tek sırada 360'a sığmıyordu). Her hap gerçek bağlantı:
+ * seçenek her an görünür; 1 Ocak 2027'den beri HER telefonda tek sıra
+ * (önce 440'ın altında 2 × 2: iki katlı ray bir segment gibi değil, dört
+ * ayrı buton gibi okunuyordu). Sığması için "Piyasa Değeri" kısa yazılır. Her hap gerçek bağlantı:
  * JS'siz çalışır, klavyede Tab ile gezilir, Enter ile açılır; seçili olan
  * `aria-current`. `data-sort-link`: `RowFlip` satır konumlarını basışta
  * kaydeder, liste yeni sırasına kayar. 640+ hiç görünmez (başlık satırı var).
@@ -697,9 +702,10 @@ function SortPills({ items, label }: { items: SortPill[]; label: string }) {
           prefetch={false}
           className={styles.pill}
           aria-current={item.active ? "true" : undefined}
+          aria-label={item.short ? item.label : undefined}
           data-sort-link
         >
-          {item.label}
+          {item.short ?? item.label}
         </Link>
       ))}
     </div>

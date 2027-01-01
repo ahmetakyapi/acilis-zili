@@ -14,15 +14,15 @@
 .scoreLabel { font-size:15px; font-weight:600; line-height:1.35; color:var(--text-body); }
 .fact { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin:0; padding-top:12px; border-top:1px solid var(--line-soft); }
 .fact dt { font-size:13px; font-weight:600; color:var(--text-muted); }
-.fact dd { margin:0; font-size:18px; font-weight:700; letter-spacing:-.02em; color:var(--text-strong); }
+.fact dd { margin:0; font-size:18px; font-weight:700; letter-spacing:var(--track-title); color:var(--text-strong); }
 .fact dd[data-tone="up"] { color:var(--up); }
 .fact dd[data-tone="down"] { color:var(--down); }
 .move { display:flex; flex-direction:column; gap:14px; padding-top:14px; border-top:1px solid var(--line-soft); }
 .moveTitle { font-size:16px; font-weight:700; color:var(--text-strong); }
 .moveRow { display:flex; flex-direction:column; gap:7px; min-width:0; }
 .moveLabel { display:flex; align-items:baseline; justify-content:space-between; gap:10px; font-size:13px; font-weight:600; color:var(--text-muted); }
-.moveLabel b { font-size:16px; font-weight:700; letter-spacing:-.01em; color:var(--text-body); white-space:nowrap; }
-.moveRow[data-strong] .moveLabel b { font-size:20px; letter-spacing:-.03em; color:var(--text-strong); }
+.moveLabel b { font-size:16px; font-weight:700; letter-spacing:var(--track-title); color:var(--text-body); white-space:nowrap; }
+.moveRow[data-strong] .moveLabel b { font-size:20px; letter-spacing:var(--track-display); color:var(--text-strong); }
 .moveMeta { font-size:13px; line-height:1.3; color:var(--text-muted); }
 
 /* ---- Satırlar ---- */
@@ -43,7 +43,7 @@
 /* Şeritler satır sırasıyla dolar; kademe adımı merdivenden, toplamı ≤ 320 ms. */
 .lane :global(.bar-fill) { animation-delay:calc(var(--i, 0) * var(--step, 40ms)); }
 .values { grid-area:values; display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 8px; min-width:0; }
-.actual { font-size:16px; font-weight:700; letter-spacing:-.01em; color:var(--text-strong); white-space:nowrap; }
+.actual { font-size:16px; font-weight:700; letter-spacing:var(--track-title); color:var(--text-strong); white-space:nowrap; }
 .estimate { font-size:13px; color:var(--text-muted); white-space:nowrap; }
 .surprise { grid-area:surprise; display:inline-flex; align-items:baseline; justify-content:flex-end; gap:4px; font-size:15px; font-weight:700; color:var(--text-body); white-space:nowrap; }
 .surprise[data-tone="up"] { color:var(--up); }
@@ -118,7 +118,7 @@
 .ringArc { stroke: var(--line-strong); stroke-linecap: butt; }
 .ringArc[data-mark="beat"] { stroke: var(--up); }
 .ringArc[data-mark="miss"] { stroke: var(--down); }
-.ringValue { position: absolute; inset: 0; display: grid; place-items: center; grid-auto-flow: column; justify-content: center; align-content: center; font-size: 30px; font-weight: 700; letter-spacing: -.03em; line-height: 1; color: var(--text-strong); }
+.ringValue { position: absolute; inset: 0; display: grid; place-items: center; grid-auto-flow: column; justify-content: center; align-content: center; font-size: 30px; font-weight: 700; letter-spacing: var(--track-display); line-height: 1; color: var(--text-strong); }
 .ringValue > span { font-size: 17px; color: var(--text-muted); }
 /* Yaylar sırayla belirir (en eskiden en yeniye); kademe merdivenden,
    dört yayda 240 ms. Ekranın altındayken `data-draw` kapısı bekletir. */

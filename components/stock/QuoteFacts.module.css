@@ -1,0 +1,39 @@
+/* Grafiğin altındaki ölçü ızgarası — gerekçe QuoteFacts.tsx.
+   Telefonda iki sayı yan yana, iki aralık tam genişlik; 640'tan itibaren
+   2 × 2, 1400'den itibaren dört hücre tek satır. Her hücre iki satır:
+   etiket 13, değer 16/600; değerler aynı hatta. */
+.wrap { margin-top: 4px; padding-top: 16px; border-top: 1px solid var(--line-soft); }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; margin: 0; }
+.cell { min-width: 0; }
+.cell:only-child { grid-column: 1 / -1; }
+.cell dt { color: var(--text-muted); font-size: 13px; line-height: 18px; }
+.cell dd { margin: 4px 0 0; color: var(--text-strong); font-size: 16px; font-weight: 600; line-height: 22px; white-space: nowrap; }
+.cell dd:global(.text-up) { color: var(--up); }
+.cell dd:global(.text-down) { color: var(--down); }
+.range { grid-column: 1 / -1; }
+.ghost { display: block; height: 44px; border-radius: 8px; }
+.cell .axisRow { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 500; }
+.axis { position: relative; flex: 1; min-width: 32px; height: 16px; }
+.lane, .fill { position: absolute; inset-inline: 0; top: 50%; height: 5px; translate: 0 -50%; border-radius: 999px; }
+.lane { background: var(--line-soft); }
+.fill { background: var(--bar-soft); clip-path: inset(0 calc((1 - var(--p)) * 100%) 0 0 round 999px); }
+.travel { position: absolute; inset: 0; transform: translateX(calc(var(--p) * 100%)); transition: transform 280ms var(--ease-brand); }
+.pin { position: absolute; left: 0; top: 50%; width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border: 2.5px solid var(--premium-surface, var(--surface-solid)); border-radius: 999px; background: var(--text-strong); box-sizing: border-box; }
+@media (min-width: 640px) {
+  .grid { gap: 16px 32px; }
+  .range { grid-column: auto; }
+}
+@media (min-width: 1400px) {
+  .grid { grid-template-columns: auto auto minmax(0, 1fr) minmax(0, 1fr); }
+}
+/* İm dipten yerine kayar, dolgu onunla uzar; ızgara ekranın altındaysa
+   `PlayOnView` görünce bir kez oynatır (hareket.md → tek okuma). */
+@keyframes fact-travel { from { transform: translateX(0); } }
+@keyframes fact-fill { from { clip-path: inset(0 100% 0 0 round 999px); } }
+.wrap[data-armed] .travel { animation: fact-travel 700ms var(--ease-brand) both; }
+.wrap[data-armed] .fill { animation: fact-fill 700ms var(--ease-brand) both; }
+.wrap[data-armed]:not([data-play]) :is(.travel, .fill) { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .travel { transition: none; }
+  .wrap[data-armed] :is(.travel, .fill) { animation: none; }
+}

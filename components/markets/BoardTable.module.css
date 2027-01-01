@@ -141,7 +141,7 @@
 /* Karo `LogoTile lg` (44 piksellik kaynak; keskin kalır), kutusu değişkenden. */
 .logo.logo { flex:none; width:var(--logo); height:var(--logo); }
 .companyText { display:flex; flex-direction:column; gap:1px; min-width:0; }
-.symbol { color:var(--text-strong); font-size:16px; font-weight:700; line-height:19px; letter-spacing:-.015em; transition:color .18s var(--ease-brand); }
+.symbol { color:var(--text-strong); font-size:16px; font-weight:700; line-height:19px; letter-spacing:var(--track-title); transition:color .18s var(--ease-brand); }
 .name { overflow:hidden; max-width:var(--name-max); color:var(--text-body); font-size:13px; line-height:16px; text-overflow:ellipsis; }
 .companyLink:focus-visible { outline-offset:-3px; }
 
@@ -183,7 +183,7 @@
 .move > .lane { order:2; }
 .move[data-weight="week"] { grid-template-columns:var(--week-lane) auto; gap:8px; }
 .move[data-weight="week"] > .lane { order:0; }
-.pct { box-sizing:content-box; min-width:6.4ch; padding:3px 6px; margin:-3px -6px; border-radius:8px; font-size:18px; font-weight:600; line-height:21px; text-align:right; letter-spacing:-.02em; }
+.pct { box-sizing:content-box; min-width:6.4ch; padding:3px 6px; margin:-3px -6px; border-radius:8px; font-size:18px; font-weight:600; line-height:21px; text-align:right; letter-spacing:var(--track-title); }
 .move[data-weight="week"] .pct { min-width:6.6ch; padding:0; margin:0; font-size:15px; font-weight:600; line-height:18px; letter-spacing:0; }
 /* BÜYÜK HAREKET (|%| ≥ 3, `BIG_MOVE`): yön renginin yıkamasında hap zemini.
    Yalnız eşiği aşan satırda; ötekiler zeminsiz, renk duvarı olmaz. Dolgu
@@ -198,8 +198,8 @@
 @media (max-width:639px) { .pct[data-big] { background:none; } }
 
 /* ---- Fiyat: ikinci; piyasa değeri: koyu ve doğrudan; pay: sessiz ---- */
-.price { color:var(--text-strong); font-size:16px; font-weight:600; letter-spacing:-.015em; }
-.strong { color:var(--text-strong); font-size:16px; font-weight:600; letter-spacing:-.01em; }
+.price { color:var(--text-strong); font-size:16px; font-weight:600; letter-spacing:var(--track-title); }
+.strong { color:var(--text-strong); font-size:16px; font-weight:600; letter-spacing:var(--track-title); }
 .quiet { color:var(--text-muted); font-size:13px; }
 .none.none { color:var(--text-muted); font-weight:400; }
 
@@ -302,9 +302,9 @@
      (700, sahibinin 1 Aralık kararı). Sıralanan değer 16/600 güçlü
      mürekkep, ikinci değer 14/500 — önce üstte 700, altta 600'dü ve 60
      satırlık listede sağ kolon iki kat kalın bir sütun gibi okunuyordu. */
-  .table [data-slot="a"]:is(.price, .strong) { font-size:17px; font-weight:600; line-height:21px; letter-spacing:-.01em; }
+  .table [data-slot="a"]:is(.price, .strong) { font-size:17px; font-weight:600; line-height:21px; letter-spacing:var(--track-title); }
   .table [data-slot="b"]:is(.price, .strong, .quiet) { color:var(--text-body); font-size:15px; font-weight:500; line-height:18px; }
-  .table [data-slot="a"] .pct { font-size:17px; font-weight:600; letter-spacing:-.01em; }
+  .table [data-slot="a"] .pct { font-size:17px; font-weight:600; letter-spacing:var(--track-title); }
   .table [data-slot="b"] .pct { min-width:0; padding:0; margin:0; font-size:15px; font-weight:500; line-height:18px; letter-spacing:0; background:none; }
   /* ÇUBUK YALNIZ SIRALANAN HAREKETTE (19 Aralık 2026, mobil tur). Kalın
      çubuk (arayuz.md → "kompakt liste satırı… kalın çubuk") sıralanan
@@ -393,7 +393,7 @@
   .move > .lane, .moveNote { order:0; }
   .moveNote > span { display:inline; }
   .moveNote > i { display:none; }
-  .pct { min-width:6.6ch; padding:4px 7px; margin:-4px -7px; font-size:19px; line-height:22px; letter-spacing:-.025em; }
+  .pct { min-width:6.6ch; padding:4px 7px; margin:-4px -7px; font-size:19px; line-height:22px; letter-spacing:var(--track-display); }
   .move[data-weight="week"] .pct { font-size:16px; }
   .price { font-size:17px; }
   .strong { font-size:16px; }
