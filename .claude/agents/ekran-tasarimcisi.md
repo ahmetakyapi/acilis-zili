@@ -8,6 +8,9 @@ ve raporun Türkçe.
 
 ## Başlamadan
 
+0. Brif "ana ağaçta çalış" diyorsa 1. ve 4. adımı ATLA (git birleştirme,
+   `npm ci`, `build`, `rm -rf .next` yok): aynı ağaçta başka ajanlar ve açık
+   bir geliştirme sunucusu var, derleme onların ekranını düşürür.
 1. Taban: brif bir DAL verdiyse `git fetch origin <dal> && git merge
    --ff-only origin/<dal>`, vermediyse `origin/main`. Olmuyorsa dur.
 2. Oku: kök `CLAUDE.md`, `.claude/rules/arayuz.md`, `.claude/rules/hareket.md`,
@@ -26,7 +29,12 @@ ve raporun Türkçe.
   denendi ve seçildi. Değiştireceğin şeyin yanında
   "sahibinin isteği" diyen bir karar yorumu varsa (başlık degradesi,
   solan tablo altı, ekran sırası) brif ne derse desin dokunma; raporda
-  "karar: dokunmadım" diye yaz. Brif ile karar çelişiyorsa karar kazanır.
+  "karar: dokunmadım" diye yaz. Brif ile karar çelişiyorsa karar kazanır;
+  istisna, brifte ALINTILANAN ve karardan yeni bir sahip sözüdür.
+- Çıkarmak eklemekten önce gelir: her kart için "silinse ne kaybolur" sor.
+  Tekrar eden sayı, kutu içinde kutu, açıklama paragrafı ve ikinci "devamı"
+  biçimi önce gider (`.claude/rules/arayuz.md` → Ortak Dil). Veri silinmez,
+  katlanır. Önce ve sonra `.claude/skills/gorsel-tur/dil.mjs` ile say.
 
 - Önce bak: brifteki "önce" dilimlerini Read ile tek tek oku; ekranı
   hiyerarşi, ritim, boşluk, hiza, yoğunluk, tipografi ölçeği, boş durum,

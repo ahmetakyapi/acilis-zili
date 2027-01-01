@@ -13,13 +13,16 @@
  * NEDEN DİLİM (10 Kasım): tam sayfa görüntüsü 7–14 bin piksel; model onu
  * küçültülmüş görür ve 12 piksellik künyeyi okuyamaz. 1800 piksellik
  * dilimler gerçek ölçekte okunur.
+ * PAFTA=1 (1 Ocak 2027): telefon dilimleri dörder yan yana tek görselde
+ * (`<ad>-390-light-pafta0.png`). Ritim, tekrar ve başlık boyu farkı ancak
+ * sayfa bütün görününce seçiliyor; tek dilimde her kart "iyi" duruyor.
  * NEDEN ÖNCE KAYDIRMA: `loading="lazy"` görseller tam sayfa çekimde boş
  * karo kalır; ilk turda logolar "eksik" sanıldı, kusur değildi.
  * NEDEN reducedMotion: başsız Chrome çalışan CSS animasyonunu başa sarılmış
  * karede yakalar (`.claude/rules/arayuz.md` → Düzen).
  */
 import { createRequire } from "module";
-import { mkdirSync } from "fs";
+import { mkdirSync, readFileSync } from "fs";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const [base, out, ...pairs] = process.argv.slice(2);
@@ -74,6 +77,16 @@ for (const [width, height] of SIZES) {
             fullPage: true,
             clip: { x: 0, y, width, height: Math.min(SLICE, total - y) },
           });
+        }
+        if (process.env.PAFTA && width <= 480) {
+          const sheet = await context.newPage();
+          for (let from = 0, n = 0; from < index; from += 4, n++) {
+            const shots = Array.from({ length: Math.min(4, index - from) }, (_, k) => readFileSync(`${out}/${name}-${width}-${theme}-${from + k}.png`).toString("base64"));
+            await sheet.setViewportSize({ width: shots.length * (width + 16), height: SLICE });
+            await sheet.setContent(`<body style="margin:0;display:flex;gap:16px;align-items:flex-start;background:#888">${shots.map((d) => `<img src="data:image/png;base64,${d}">`).join("")}`);
+            await sheet.screenshot({ path: `${out}/${name}-${width}-${theme}-pafta${n}.png` });
+          }
+          await sheet.close();
         }
         /* 200 dışı kod HATA (14 Kasım): 500 dönen sayfa "boy=1095" diye temiz
            satır basıyor, hata sayfasının görüntüsü "sonra" hâli sanılıyordu.

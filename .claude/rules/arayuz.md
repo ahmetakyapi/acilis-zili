@@ -69,6 +69,30 @@ paths:
   `<html>` özniteliği taşır (bkz. `app/admin/layout.tsx`).
 - Mobilde sabit katmanlar `env(safe-area-inset-*)` taşır (`viewport-fit=cover`).
 
+## Ortak Dil (1 Ocak 2027)
+
+Sahibinin sözü: "çok karışık duruyor, hiç premium bir hissiyat yok; Apple,
+Google nasıl yapardı diye düşün". Karışıklık taşmadan değil çeşitlilikten
+geliyordu. Aynı rol her ekranda aynı biçimi alır; sayım
+`.claude/skills/gorsel-tur/dil.mjs`:
+
+- **Başlık:** telefonda her bölüm ve kart başlığı 20/600 (`h2.text-lead`,
+  `--section-title`), altında en çok bir künye satırı (13, `text-muted`).
+- **Devamı:** başka sayfaya giden `PanelLink`, oksuz düz metin; yerinde açan
+  `FoldToggle` görünümü (14/600 mavi metin + chevron). "+", çerçeveli ya da
+  haplı "devamı", metnin yanında ↗/→ yok. Dolu mavi buton ekranda bir tane.
+- **Kutu içinde kutu yok:** kart içi ayrım boşlukla ya da tek saç çizgisiyle.
+  Kartsız bölümün telefonda üst çizgisi olmaz.
+- **Liste satırı** 56–64 piksel: logo 36–40, iki satır, sağda sağa yaslı
+  sayı. Yön ya hapla ya renkli sayıyla; kartta tek hap çeşidi.
+- **Özet önce:** kart tek cevabı verir, ayrıntı katlanır; aynı sayı sayfada
+  bir kez. Açıklama paragrafı tek cümleye ya da katlamaya iner (tavsiye
+  uyarısı ve veri künyesi kaybolmaz).
+- **Sayfa boyu ölçülür:** telefonda ana sayfa ve şirket sayfası ~8.000,
+  `/piyasalar` ~5.000 piksel. Yeni panel eklerken bir şey katlanır.
+- **Renk kahramanda kalır:** sakinleştirirken ekranın tek kahramanı marka
+  mavisini korur (geri sayım `--count-gradient`; "biraz renk eksik gibi").
+
 ## Öne Çıkan Sayı ve Ölçek (29 Aralık 2026)
 
 Sahibinin sözü: "her satır her detay her kart section çok görsel olmalı,
@@ -124,7 +148,7 @@ isteği, 30 Ekim: "bir şey yaparken, düzeltirken, eklerken hep görsel olarak
 bitmez: veri bir çizimle okunur (şerit, halka, ölçek, yaprak), renk anlam
 taşır, hiyerarşi tek bakışta seçilir, iki temada ve 390/1440'ta ekran
 görüntüsüyle bakılır. Yerleşik dil: kart zemini nötr, durum/görüş kartın
-tepesindeki 3 piksellik şeritte (bilanço, teknik ve risk kartları);
+tepesindeki 3 piksellik şeritte (teknik ve risk kartları; bilançoda 1 Ocak 2027’de kalktı, sapma çizimi aynı şeyi söylüyor);
 noktalı rozet yerine ikonlu hap (`VerdictPill`); uyarı hap yığını değil
 ikonlu satır. Arayüz işinde `design-taste-frontend` önce çağrılır (pano
 ekranlarında yalnız zanaat kuralları).

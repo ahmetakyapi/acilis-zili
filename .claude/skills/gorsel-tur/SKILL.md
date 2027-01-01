@@ -1,6 +1,6 @@
 ---
 name: gorsel-tur
-description: Bir ya da birkaç ekranı tasarımcı gözüyle baştan sona elden geçirir — canlı siteyi dilimli ekran görüntüsüyle okur, ekran başına bulgu listesi çıkarır, ekranları paralel `ekran-tasarimcisi` ajanlarına dağıtır, birleşik hâli yeniden ölçer. Kullanıcı "görsel kaliteyi artır", "ekranı iyileştir", "tasarımı elden geçir", "Awwwards gibi olsun" dediğinde ve büyük bir görsel işe başlamadan önce kullan.
+description: Bir ya da birkaç ekranı tasarımcı gözüyle baştan sona elden geçirir — canlı siteyi dilimli ekran görüntüsüyle okur, ekran başına bulgu listesi çıkarır, ekranları paralel `ekran-tasarimcisi` ajanlarına dağıtır, birleşik hâli yeniden ölçer. Kullanıcı "görsel kaliteyi artır", "ekranı iyileştir", "tasarımı elden geçir", "karışık duruyor", "Apple/Google gibi olsun", "premium hissettirmiyor" dediğinde ve büyük bir görsel işe başlamadan önce kullan.
 ---
 
 # Görsel Tur
@@ -73,6 +73,17 @@ NODE_PATH=$(npm root -g) node .claude/skills/gorsel-tur/cek.mjs \
   https://aciliszili.com <scratchpad>/once ana=/ piyasalar=/piyasalar hisse=/hisse/NVDA
 ```
 
+Telefon önce ve BÜTÜN: `PAFTA=1 GENISLIKLER=390x844 TEMALAR=light` dörder
+dilimi tek görselde yan yana verir. Sahibi siteyi iPhone'da görüyor; ritim,
+tekrar ve başlık boyu farkı ancak sayfa bütün görününce seçilir.
+
+Sonra ortak dili say (taşma değil çeşitlilik ölçer; ~10 saniye):
+
+```bash
+NODE_PATH=$(npm root -g) node .claude/skills/gorsel-tur/dil.mjs \
+  https://aciliszili.com ana=/ piyasalar=/piyasalar hisse=/hisse/MSTR
+```
+
 Betik yalnız okur; 1440 ve 390, iki tema, 1800 piksellik dilimler
 (`GENISLIKLER`, `TEMALAR`, `DILIM` ortam değişkenleri). Günün saati sonucu
 değiştirir: açılış öncesi, seans içi ve kapalı piyasa ayrı boş durumlardır;
@@ -102,7 +113,29 @@ altında ~150 piksel boşluk"), sıfat değil:
 10. **390:** dokunma hedefi, alt çubukla çakışma, kaydırma işareti.
 
 Bulgu, sahibinin yerleşik bir kararıyla çelişiyorsa (kod içi karar yorumu,
-kural dosyası) listeye "karar: dokunma" diye yaz; tur kararı geri almaz.
+kural dosyası) listeye "karar: dokunma" diye yaz. Tek istisna sahibinin
+DAHA YENİ sözü: karmaşayı doğuran eski karar o sözle çelişiyorsa değişir,
+yorum tarih ve gerekçeyle güncellenir, rapor "eski karar değişti" der.
+
+**Tasarımcı eleştirisi** (sahibinin isteği, 1 Ocak 2027: "gerçek bir designer
+gibi düşün, Apple Google nasıl yapardı"). Sayfanın tamamına bakıp sırayla sor:
+
+1. **Çıkar:** bu kart silinse okur neyi kaybeder? Aynı sayı sayfada ikinci
+   kez mi geçiyor (endeksler ana sayfada üç kez basılıyordu)? Çıkarmak ve
+   katlamak, yeniden biçimlemekten önce gelir.
+2. **Birleştir:** aynı işi gören iki biçim var mı? `dil.mjs` sayar: bölüm
+   başlığı tek boy, açma anahtarı tek biçim, `kutu` ve `çerçeve` 0, `ok` 0,
+   kart başına hap çeşidi 1, `paragraf` 0. Fazlası birleşir ya da
+   gerekçesi rapora yazılır.
+3. **Kıs:** telefonda sayfa boyu bir kalite ölçüsüdür. Ekrana BÜTÇE koy
+   (`BUTCE=8000`); ana sayfa 12.000 pikselken hiçbir kart tek başına kusurlu
+   değildi, toplamı yorucuydu.
+4. **Vurgula:** ekranda tek kahraman var mı, rengi var mı? Nötrleştirme
+   kahramanı da renksiz bıraktı (geri sayım; "biraz renk eksik gibi"): marka
+   mavisi kahramanda ve birincil eylemde kalır, gerisi sakindir.
+5. **Canlandır:** ana çizim ekrana girince çiziliyor mu (`hareket.md`)?
+
+Düzeltmeden sonra aynı pafta ve aynı sayım yeniden; en çok üç tur.
 
 **Bir bakış sınavı** (sahibinin isteği, 29 Aralık 2026: "her satır her detay
 her kart section çok görsel olmalı"). Her kart ve satır için beş soru; biri
@@ -123,6 +156,12 @@ her kart section çok görsel olmalı"). Her kart ve satır için beş soru; bir
 yinelenmez). Brifte yalnız: ekran, kapsam dizinleri, dokunmayacağı
 dizinler, port, "önce" görüntülerinin yolu ve bulgu listesi ("asgari
 liste, tavan değil").
+
+**Önce ortak dil, sonra ekran.** Başlık boyu, bağlantı, açma anahtarı gibi
+her ekranda geçen kusuru dağıtmadan önce ana oturum ortak dosyada düzeltir;
+yoksa dört ajan aynı kusura dört çözüm bulur. Ajanlar tek ağaçta da
+çalışabilir (tek sahte sunucu, ayrık dosya listeleri); brife "worktree ve
+build adımı yok" yaz.
 
 Ortak dosyalar (`app/globals.css`, `components/ui/primitives.tsx`,
 `components/motion/`, `components/layout/`, `lib/motion.ts`) tur boyunca
@@ -148,69 +187,25 @@ gelirse ortak bileşene sen terfi ettirirsin (birleştirmeden sonra).
 
 ## 5. Ders
 
-- 10 Kasım: tam sayfa görüntüde alt satırların logoları boştu; kusur
-  değil, tembel yükleme. `cek.mjs` önce sayfayı gezer. Bulguya yazmadan
-  önce yakın çekimle doğrula.
-- 10 Kasım: iki ajan aynı kusuru (açılış öncesi boş endeks grafiği) ZIT
-  dille çözdü: biri asıl seansı, öteki ön seansı gölgeledi. Aynı bileşen
-  ailesi iki ekranda varsa brifte ortak dili ver ya da tek ajana ver;
-  birleştirmede § 4.2'yi atlama.
-- 10 Kasım: önizleme rotası yalnız değişen paneli gösterir; ana sayfanın
-  bütünü (kolon dipleri, 390 kahraman) ölçülemeden döndü. Bütün sayfa
-  `olcum` → "Gerçek Sayfa, Sahte Sağlayıcı" ile açılır; brife yaz.
-- 10 Kasım: worktree ajanı HEAD'den değil `origin/main`den açıldı; brifteki
-  "şu SHA değilse dur" üç ajanı da tereddüde düşürdü. Brifte SHA yerine
-  "ağacı `origin/main` ile aynı olmalı (`git diff --quiet origin/main`)"
-  yaz; ana oturumda yayınlanmamış commit varsa önce onu `main`e al.
-- 10 Kasım: sahibinin iki itirazı aynı kökten geldi ("slop gibi durmasın",
-  "boş günler kötü duruyor"): sabit ızgara veriye uymuyordu. Tekrarlı yapı
-  (gün × pencere, kart ızgarası) tasarlarken brife UÇ DAĞILIMLARI yaz (boş,
-  tek hücreye yığılmış, zirve) ve hepsinin önizlenmesini iste.
-- 10 Kasım: kök `scroll-behavior: smooth` taşıyor; hızlı `scrollTo` döngüsü
-  yarıda kesilir ve sayfanın altı hiç ekrana girmez (tembel logolar boş,
-  `data-armed` çizimler "bekliyor" görünür; ikisi de kusur sanıldı). Ölçüm
-  kaydırması `behavior: "instant"` ile (`cek.mjs` öyle yapar).
-- 10 Kasım: altı tur masaüstünde eleştirildi, telefon en sona kaldı ve 28
-  rotada 116 küçük metin + 404 küçük dokunma hedefi birikti. Her ekran
-  turunun brifine 390 ve 360'ı SAYIMLA yaz (<12 px metin, <44 hedef;
-  hedef `elementFromPoint` ile yoklanır, kutu ölçüsü sözde öğeyi görmez).
-- 10 Kasım: sahibinin çizim tercihleri kuralda (`arayuz.md` → "Büyüklük
-  kalın yatay şeritle", ortak tablo `BoardTable`, ortak çubuk `.value-bar`).
-  Yeni ekranda önce onlara bak; nokta/çentik/eksen çözdüren çizim önerme.
-- 14 Kasım: ortak brife "bölüm ve panel başlığı düz mürekkep" yazıldı; oysa
-  başlık degradesi sahibinin 24 Eylül kararıydı (globals.css → "KART VE
-  PANEL BAŞLIKLARI DA"). Üç ajan başlıkları düzleştirdi, iki ajan karar
-  yorumunu görüp dokunmadı; birleştirmede hepsi geri alındı. Ortak brife
-  kimlik yönü yazmadan önce o yönün dokunduğu token/kuralın karar yorumunu
-  OKU (`grep -n "sahibinin" app/globals.css`); § 2'deki "tur kararı geri
-  almaz" brifi yazan ana oturum için de geçerli.
-- 14 Kasım: sahte sağlayıcının teknik satırları eksikti; birleşik hâlde
-  `/teknik-analiz/NVDA` yerelde 500 döndü, ajan kendi yamalı kopyasıyla
-  ölçmüştü. Aynı gün ortak dosya genişletildi (`olcum` → senaryo tablosu,
-  `MOCK_NOW`, `olc.mjs`). Kural duruyor: ajan sahte veriye eki scratchpad'de
-  bırakmaz, yamayı ortak dosya için verir; birleşik ölçüm `olc.mjs` ile.
-- 28 Kasım (Tur 3): sahibine önce statik HTML maketle önce/sonra
-  gösterildi (iki tur: "sakin, degradesiz" beğenilmedi; "mavi kimlik +
-  logolar + geçiş + az yoğunluk" onaylandı), sonra koda geçildi. Kimlik
-  yönü belirsizken koddan önce maket turu ucuz; maket brifine mevcut
-  degrade tokenlarını ve gerçek logo yolunu (`public/logos/`) yaz, yoksa
-  maket kimliği kaybeder.
-- 28 Kasım: dört ekran ajanı ortak brif dosyasıyla (`scratchpad/…BRIF.md`)
-  ve kendi portunda koştu, yamalar `git apply --3way` ile çakışmasız
-  birleşti (sözlükte farklı ad alanları). Birleşik hâlde `code-review`
-  üç gerçek kusur buldu (katlanmayan kısa metne maske, yarım ay ölçerde
-  yuvarlak uçların dilimleri örtmesi, akışla gelen başlıkta 10 piksel
-  sıçrama); ekran ajanının kendi ölçümü bunları görmedi. Birleştirmeden
-  sonra inceleme ATLANMAZ.
-- 28 Kasım: katlanan tabloda başlık sayacı ("102 şirketin 60 tanesi")
-  ekrandaki 10 satırla çelişti; katlıyken sayacı anahtar söyler.
-- 28 Kasım (Tur 4): yayından sonra canlıda iki denetim (dev-starter
-  `design-reviewer` + `gorsel-denetci`) Tur 3'ün kendi kuralını çiğnediği
-  yerleri buldu (16 kartta aynı künye, aynı çeyreğe iki farklı EPS
-  sürprizi, üç birincil buton). Ekran ajanı kendi ekranını ölçer; ekranlar
-  arası ve veri tutarlılığı ancak canlıya bakan ayrı denetimle çıkıyor.
-- 28 Kasım: modül CSS'inde betikle yorum değiştirirken kesim yanlış yerden
-  yapıldı, dosyanın bir parçası ikilendi; `npm run check` CSS'i ayrıştırmadığı
-  için geçti, `npm run build` düştü. CSS'e dokunan her düzenlemeden sonra
-  `build` koş (CLAUDE.md'deki sıra), `check` yetmez.
-
+- **Görüntü yanıltır:** boş logo tembel yüklemedir, kök `scroll-behavior:
+  smooth` hızlı kaydırmayı yarıda keser (`behavior: "instant"`). Bulguya
+  yazmadan önce yakın çekimle doğrula.
+- **Aynı aile tek ajana:** iki ajan aynı kusuru zıt dille çözdü; aynı bileşen
+  iki ekrandaysa brifte ortak dili ver. Birleştirmede § 4.2 atlanmaz.
+- **Uç dağılımlar brifte:** tekrarlı yapı (gün × pencere, kart ızgarası) boş,
+  tek hücreye yığılmış ve zirve hâliyle önizlenir; sahibinin iki itirazı
+  ("slop gibi", "boş günler kötü") sabit ızgaradan geldi.
+- **Telefon sona kalmaz:** altı tur masaüstünde eleştirildi, 28 rotada 116
+  küçük metin ve 404 küçük hedef birikti. Brife 390 ve 360'ı SAYIMLA yaz.
+- **Brif yazan kararı okur:** ortak brife "başlıklar düz mürekkep" yazıldı,
+  oysa degrade sahibinin kararıydı (24 Eylül, 1 Ocak'ta da korundu); hepsi
+  geri alındı. Kimlik yönü yazmadan önce `grep -n "sahibinin" app/globals.css`.
+- **Sahte veri ortak dosyada:** ajan kendi yamalı kopyasıyla ölçünce birleşik
+  hâl 500 döndü. Ek `sahte-saglayici.cjs` yaması olarak verilir.
+- **Kimlik yönü belirsizse önce maket:** iki tur HTML maket, koddan ucuz;
+  makete gerçek degrade jetonlarını ve `public/logos/` yolunu ver.
+- **Birleşince incele:** ekran ajanı kendi ekranını ölçer; ekranlar arası ve
+  veri tutarsızlığını (aynı çeyreğe iki EPS sürprizi, üç birincil buton)
+  yalnız birleşik hâle bakan inceleme ve canlı denetim buldu.
+- **CSS'i `build` ayrıştırır:** `check` bozuk modül CSS'inde geçer. Worktree
+  `origin/main`den açılır; brifte SHA yerine `git diff --quiet origin/main`.

@@ -26,6 +26,9 @@ betiği sil.
      geçiş;
    - `getAnimations()` sayısı, sonsuz döngüler, `reducedMotion: "reduce"`
      altında hareket eden öğe;
+   - ortak dil (`.claude/skills/gorsel-tur/dil.mjs`, 390): bölüm başlığı boyu
+     çeşidi, açma biçimi çeşidi, kutu içinde kutu, oklu bağlantı, sayfa boyu;
+     ekranlar arasında farkı tabloya yaz;
    - metin kontrastı şüphesinde hesapla (WCAG AA: gövde 4,5, büyük 3).
 4. Rapor: tek tablo — öncelik (kırmızı: kırık/taşma/okunmuyor · sarı:
    zanaat · gri: öneri) · rota · genişlik/tema · bulgu + sayı · dosya ve
