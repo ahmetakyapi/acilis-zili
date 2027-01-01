@@ -370,7 +370,7 @@
   .partHead > p { grid-column:2; grid-row:1; }
   .partHead > .partLink { grid-column:3; grid-row:1; }
   .gaugeLine { border-bottom:0; padding-bottom:2px; }
-  .barRow { min-height:40px; }
+  .barRow { min-height:44px; } /* 40 → 44 (1 Ocak 2027): dokunma tabanı */
   .barName { font-size:15px; }
   .barPct { font-size:16px; }
   .themeSkeleton:nth-child(n+5) { display:none; }

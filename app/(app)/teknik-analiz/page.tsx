@@ -103,12 +103,12 @@ export default async function TechnicalPage() {
   const sharedLabel = quotedLabels.size === 1 ? [...quotedLabels][0] : null;
   /* TELEFONDA KATLAMA (29 Kasım 2026, Görsel Tur 9): kart başına ~330
      piksel, 14 kart 390'da ~4.600 piksellik bir sütundu ve plan haritası,
-     görüş rehberi onun altında kayboluyordu. "Tümü" süzgecinde ilk altı kart
-     açık, kalanı yerinde açılan anahtarın arkasında (`FoldToggle phone`);
+     görüş rehberi onun altında kayboluyordu. "Tümü" süzgecinde ilk dört kart
+     açık (6 → 4, 1 Ocak 2027: hepsi zaten durum listesinde), kalanı yerinde açılan anahtarın arkasında (`FoldToggle phone`);
      AL/TUT/SAT süzgecinde katlama susar, seçilen görüşün bütün kartları
      görünür (CSS, `TechnicalDirectory.module.css` → "Kart katlaması").
      ≥ 640'ta liste yerinde. */
-  const PHONE_CARDS = 6;
+  const PHONE_CARDS = 4;
   const holidays = await getHolidays();
   const latest = newestEdition(board);
   /* TAKİP EDİLİP PANODA OLMAYANLAR — AMA İKİ AYRI SEBEPLE. Gerekçesi

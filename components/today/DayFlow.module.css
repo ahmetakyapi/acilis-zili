@@ -377,16 +377,15 @@
 .dayFoot p { min-width:0; color:var(--text-body); font-size:15px; line-height:1.5; }
 .dayFoot .previewOpen { margin-left:auto; }
 .previewOpen { display:inline-flex; justify-content:center; align-items:center; gap:6px; min-height:36px; padding:0; color:var(--primary-ink); font-size:var(--text-small); font-weight:500; cursor:pointer; transition:color 180ms var(--ease-brand); }
-/* Geniş ekranda yan yana: bugün 2, sıradaki gün 3 pay — olay satırı
-   (ad, beklenti, iki saat) sağda rahat eder, bugünün cümlesi solda iki
-   satıra sığar. 760'ın altında alt alta, bugün üstte. */
+/* Geniş ekranda yan yana: bugün 1, sıradaki gün 2 pay. 760'ın altında alt
+   alta, bugün üstte.
+   BOŞ GÜN GRİ KUTU DEĞİL (1 Ocak 2027, puanlama turu): tatilde iki cümle
+   320 piksellik boş gri kutunun ortasında yüzüyordu. Zemin ve kenar kalktı,
+   durum başlığının hemen altında; alan sıradaki güne kaldı. */
 @container day-flow (min-width:760px) {
-  .split[data-layout="split"] { grid-template-columns:minmax(0,2fr) minmax(0,3fr); gap:16px; }
-  /* Bugünün kartı komşusunun boyuna geriliyor; durum kalan yerin ORTASINDA,
-     yoksa kartın alt yarısı boş okunuyordu (1440, 29 Aralık 2026). */
-  .split[data-layout="split"] .dayCard[data-day="today"] { display:flex; flex-direction:column; }
-  .split[data-layout="split"] .todayState { margin-block:auto; align-items:center; }
+  .split[data-layout="split"] { grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:16px; }
   .dayCard { padding:16px 20px 14px; }
+  .split[data-layout="split"] .dayCard[data-day="today"] { padding-left:0; border:0; background:none; }
 }
 /* Kalabalık önizleme (eksen): bugünün kartı ince bir şerit, künye ve
    durum aynı satırda; eksen altta tam genişlik. */

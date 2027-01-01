@@ -160,3 +160,8 @@
      kama yok, merceğin neyi büyüttüğünü bu ton ve kenar söylüyor. */
 /* 360'ta altı ay etiketi birbirine değiyordu (etiket 28 piksel). Dar
    ekranda iki ayda bir. Çizim artık tam genişlikte; yine de 360'ta ölç. */
+
+/* TELEFONDA SEVİYE BİR KEZ (1 Ocak 2027, puanlama turu): aynı altı seviye ve
+   aynı uzaklıklar iki panel aşağıdaki "Seviyeler"de çubuğuyla duruyor;
+   390'da ~320 piksellik tekrardı. Grafikteki seviye çizgileri yerinde. */
+@media (max-width: 639.98px) { .levels { display: none; } }

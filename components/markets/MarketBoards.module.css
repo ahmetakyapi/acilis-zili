@@ -154,7 +154,7 @@
 /* Dar ekranda etiket SARAR: "USO · Ham Petrol ETF" tek satırda 180
    piksel tutuyor ve 390'da yüzde sütunlarından yalnızca biri
    görünüyordu (ölçüldü). İki satıra inince iki sütun görünüyor. */
-@media(max-width:639px) { .labelName { display:block; max-width:128px; } }
+@media(max-width:639px) { .labelName { display:block; max-width:128px; } .labelLink { min-height:44px; justify-content:center; } }
 
 /* --------------------------------------------------------------------------
    Sektör ısı matrisi (25 Ekim; karar kaydı EtfBoards.tsx → HeatCell)

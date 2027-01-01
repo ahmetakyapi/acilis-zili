@@ -31,6 +31,7 @@
 }
 
 .blockNote { font-size:13px; color:var(--text-muted); }
+@media (max-width:639.98px) { .blockNote { padding-inline:var(--panel-inset); } }
 
 /* ---- Okuma metni ----
    Paragraf yığını: rutin metni tek blok yazıyor, sayfa cümle

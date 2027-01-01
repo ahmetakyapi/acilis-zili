@@ -83,3 +83,12 @@
   .stanceMore > summary { display:none; }
   .stanceMore::details-content { content-visibility:visible; height:auto; }
 }
+
+/* TELEFONDA TEK PANEL (1 Ocak 2027, puanlama turu): üç ayrı gri kutu
+   yerine bir yüzey, görüşler saç çizgisiyle ayrılır. */
+@media (max-width: 639.98px) {
+  .stanceColumns { gap: 0; padding-inline: calc(var(--panel-inset) - 1px); border: 1px solid var(--line); border-color: var(--edge-top) var(--edge-side) var(--edge-bottom); border-radius: var(--radius-panel); background: var(--premium-surface); }
+  .stanceColumns > .stanceColumn { padding: 16px 0 6px; border: 0; border-radius: 0; background: none; }
+  .stanceColumns > .stanceColumn::before { display: none; }
+  .stanceColumns > .stanceColumn + .stanceColumn { border-top: 1px solid var(--line-soft); }
+}

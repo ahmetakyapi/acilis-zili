@@ -706,3 +706,12 @@
 .editionLine { display:flex; flex-wrap:wrap; gap:2px 16px; margin:0; font-size:var(--text-base); font-weight:400; line-height:1.45; color:var(--text-body); }
 .editionLine > span { white-space:nowrap; }
 .editionLine > span + span { color:var(--text-muted); }
+
+/* TELEFON (1 Ocak 2027, puanlama turu): gerekçenin künyesi yalnız ekran
+   okuyucuda; görüş rehberinin paneli öteki panellerin kenarında durur,
+   metnin payını yukarıdaki `.stanceHost` kuralı verir (yalnız pano; detay
+   sayfasında rehber kendi payını korur). */
+@media (max-width: 639.98px) {
+  .noBuyWhy .noBuyWhyLabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .stanceHost.stanceHost > section { padding-inline: 0; }
+}

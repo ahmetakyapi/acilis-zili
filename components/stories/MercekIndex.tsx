@@ -215,8 +215,11 @@ export function LeadStory({
      `lib/story-figures.ts` → `storyHighlights`; imza zaten o bloksa
      yinelenmez). Defter sütunun DİBİNE yaslı (`margin-top:auto`): kadro
      kısa da olsa (1 şirket) uzun da olsa (4 şirket) sütunun dibi metin
-     sütununun dibiyle aynı hatta biter, ara boşluk kadronun altında kalır. */
-  const highlights = signature?.highlights ? (
+     sütununun dibiyle aynı hatta biter, ara boşluk kadronun altında kalır.
+     YALNIZ KISA KADRODA (1 Ocak 2027, puanlama turu): üç-dört şirketli
+     kadroda sütun zaten dolu; defter onu 670 piksele uzatıyor, bu kez metin
+     sütununda özetle buton arasında ~150 piksel boşluk açılıyordu. */
+  const highlights = signature?.highlights && cast.length <= 2 ? (
     <StorySignature block={signature.highlights} locale={story.locale} scale="cover" />
   ) : null;
   const hasAside = hasCast || Boolean(figure) || Boolean(highlights);

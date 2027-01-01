@@ -357,7 +357,8 @@
 .analystOverview { display:grid; grid-template-columns:112px minmax(0,1fr); gap:18px; align-items:center; }
 .fundamentalsGrid .consensus { width:112px; margin:0; grid-row:auto; }
 .fundamentalsGrid .consensusValue strong { font-size:28px; }
-.fundamentalsGrid .consensusValue span { font-size:var(--text-nano); }
+/* Etiket halkaya değiyordu (1 Ocak 2027): iki satır, halkanın içinde. */
+.fundamentalsGrid .consensusValue span { width:min-content; font-size:var(--text-nano); line-height:1.15; text-align:center; }
 .fundamentalsGrid .analystDistribution { grid-row:auto; margin:0; }
 .analystRow { display:flex; align-items:center; gap:8px; padding:4px 0; border-bottom:1px solid var(--line-soft); }
 .analystRow:last-child { border-bottom:0; }

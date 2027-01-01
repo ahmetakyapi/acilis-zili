@@ -71,7 +71,7 @@ export type PlanStatusItem = {
  *     karoda "Hedefin Üstünde %0,5" iki satıra kırılıyordu);
  *   · şeridin dili başlığın altında bir kez anlatılır (lejant: Stop · Alım
  *     Bölgesi · Hedef · Son Fiyat), satırdaki şerit etiketsiz kalır;
- *   · görüş hapının önünde "Görüş" künyesi ve lejantta tek cümle: görüş
+ *   · görüş hapının önünde "Görüş" künyesi (1 Ocak 2027: yalnız ekran okuyucuda) ve lejantta tek cümle: görüş
  *     Claude'un genel değerlendirmesi, grup fiyatın plana göre yeri. "TUT"
  *     hapının "Alım Bölgesinde" grubunda durması çelişki değil: rutinde TUT
  *     karışık görünümdür ve alım bölgesi "buraya gelirse" seviyesidir

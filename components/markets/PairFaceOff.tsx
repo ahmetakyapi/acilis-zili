@@ -156,16 +156,15 @@ export async function PairFaceOff({
  * kendisiydi — yirmi çift sayfası yalnız birbirine bağlıydı. Aynı kartlar
  * artık `/karsilastir` dizininde ("Hazır Çiftler", boş durumda ve seçim
  * varken) ve hisse sayfasında (`PairLinks`: sembolün üyesi olduğu çiftler,
- * "Nvidia ve AMD Karşılaştırması") da basılıyor. `title` başlığı, `label`
- * kartın metnini değiştirir; `wide` uzun metinli kartı geniş ve iki
- * satırlı yapar (hisse sayfasında bir-üç kart).
+ * "Nvidia ve AMD") da basılıyor. `title` başlığı değiştirir; `wide` kartı
+ * geniş yapar (hisse sayfasında bir-üç kart). Karttaki "Karşılaştırması"
+ * eki 1 Ocak 2027'de kalktı: panelin başlığı zaten "Karşılaştırmalar".
  */
 export function OtherPairs({
   pairs,
   joiner,
   t,
   title = t.pairs.others,
-  label,
   wide = false,
 }: {
   /** `href` verilen kart küratörlü çift değil, hazır `?semboller=` adresi (24 Kasım). */
@@ -173,8 +172,6 @@ export function OtherPairs({
   joiner: string;
   t: Dictionary;
   title?: string;
-  /** Kart metni; verilmezse yalnız adlar ("Nvidia ve AMD"). */
-  label?: (names: string) => string;
   wide?: boolean;
 }) {
   /* TELEFONDA İLK ALTI ÇİFT (29 Kasım, Görsel Tur 9; `arayuz.md` → "Uzun
@@ -204,7 +201,7 @@ export function OtherPairs({
                     <LogoTile key={symbol} symbol={symbol} size="md" className={styles.otherLogo} />
                   ))}
                 </span>
-                <span className={styles.otherName}>{label ? label(entry.names.join(joiner)) : entry.names.join(joiner)}</span>
+                <span className={styles.otherName}>{entry.names.join(joiner)}</span>
                 <CaretRight size={14} weight="bold" aria-hidden className={styles.otherArrow} />
               </Link>
             </li>
@@ -266,7 +263,6 @@ export async function PairLinks({ symbol, t, fill = false }: { symbol: string; t
       joiner={t.pairs.joiner}
       t={t}
       title={t.pairs.forSymbol}
-      label={(names) => t.pairs.metaTitle.replace("{names}", names)}
       wide
     />
   );

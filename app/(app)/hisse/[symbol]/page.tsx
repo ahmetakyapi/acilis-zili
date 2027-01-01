@@ -969,7 +969,7 @@ export default async function StockPage(
            sütunlu ızgarada üçüncüyü sol yarıda yalnız bırakıyor, sağ yarı
            ~650 piksel boş kalıyordu (1440, sağ-sol denge). Dördüncü kart
            sayfanın Bilançolar bölümündeki temettü paneliyle eşleşen rehber. */
-        slugs={["bilanco", "degerleme", "piyasa-degeri", "temettu"]}
+        slugs={["bilanco", "degerleme"]}
         className={cn("pt-1", styles.guideHint)}
       />
       </section>

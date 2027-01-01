@@ -243,7 +243,7 @@
 }
 
 /* Hisse sayfasındaki bağlantı kartı (14 Kasım): metin "Goldman Sachs ve
-   Morgan Stanley Karşılaştırması" kadar uzayabiliyor; 15,5rem'lik kartta
+   Morgan Stanley" kadar uzayabiliyor; 15,5rem'lik kartta
    üç noktayla kesiliyordu. Kart geniş, metin gerekirse iki satır. */
 .otherGrid[data-wide] {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));

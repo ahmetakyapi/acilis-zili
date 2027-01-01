@@ -154,3 +154,10 @@
    `.menuGroups`un 26 pikseli; blok sayfa ızgarasının aralığında
    (`--page-section-gap`, 18/24) durduğu için farkı kendi üst payıyla alır. */
 .appearance { margin-top:max(0px, calc(26px - var(--page-section-gap))); }
+
+/* Grup başlığının çizgisi telefonda yok (1 Ocak 2027, puanlama turu):
+   hemen altında grubun kendi kenarı var, iki çizgi üst üste biniyordu. */
+@media (max-width: 639.98px) {
+  .groupTitle.groupTitle { margin-bottom: 10px; padding-bottom: 0; border-bottom: 0; font-size: 20px; letter-spacing: var(--track-title); color: var(--text-strong); }
+  .tiles.tiles { border-color: var(--edge-top) var(--edge-side) var(--edge-bottom); background-clip: padding-box; }
+}

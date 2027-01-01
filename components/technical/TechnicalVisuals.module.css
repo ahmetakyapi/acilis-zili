@@ -225,3 +225,8 @@
 /* Künyeler hücrenin tepesinden: ızgara satırı hücreleri eşit gerdiği için tek satırlık
    orta künye ("Yukarı / Aşağı") iki satırlık yanlarının ortasına düşüyordu. */
 .rail dl > div { align-content:start; }
+
+/* ATLAS TELEFONDA YOK (1 Ocak 2027, puanlama turu). Aynı hisseler sayfanın
+   tepesindeki durum listesinde aynı şerit ve uzaklıkla, hemen altında da
+   kartlarda yazılı; 390'da üçüncü kez basılıp ~1.000 piksel tutuyordu. */
+@media (max-width: 639.98px) { .atlas.atlas { display: none; } }

@@ -725,3 +725,21 @@
 }
 
 .footReading[data-inline] { flex-direction:row; align-items:baseline; gap:8px; }
+
+/* ---- TELEFON, SADE MERCEK (1 Ocak 2027, puanlama turu) ----
+   Arama kutusu 132 piksele sıkışıp ipucunu "Sembo" diye kesiyordu: artık
+   tam satır, çipler altında. Manşet kartı 1.350 pikseldi: özet dört satır,
+   silüet çizimi geniş ekranda. Arşiv kartının
+   tamamı bağlantı, "Oku" yazısı her kartta yineleniyordu. */
+@media (max-width: 639.98px) {
+  .filters { flex-wrap: wrap; }
+  .filters .search { width: 100%; }
+  .filters .chips { flex: 1 1 100%; }
+  .leadDek { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; line-height: 1.55; }
+  .leadFoot { grid-template-columns: auto; justify-items: start; padding-top: 16px; }
+  .leadFoot .skyline { display: none; }
+  .card .cardCta { display: none; }
+  .card .cardFoot:not(:has(.footCast, .cardSymbols:not(:empty))) { display: none; }
+  /* Manşet tek yüzey: kartın alt yarısı ayrı bir gri kutu gibi duruyordu. */
+  .leadAside { border-top: 0; padding-top: 0; background: none; }
+}
