@@ -18,14 +18,14 @@
   .body [data-block="table"] tbody { display: block; }
   .body [data-block="table"] tr { display: grid; gap: 10px; padding: 14px var(--panel-inset, 17px); }
   .body [data-block="table"] td { display: block; padding: 0; line-height: 1.5; font-size: 16px; }
-  .body [data-block="table"] td:first-child { font-size: 16px; font-weight: 600; line-height: 1.4; }
+  .body [data-block="table"] td:first-child { font-size: 16px; font-weight: 500; line-height: 1.4; }
   .body [data-block="table"] td + td::before {
     content: attr(data-label);
     display: block;
     margin-bottom: 2px;
     color: var(--text-muted);
     font-size: 13px;
-    font-weight: 500;
+    font-weight: 400;
     line-height: 1.35;
   }
   /* Boş başlıklı anahtar-değer tablosunda (ilk tablo) etiket satırı boş

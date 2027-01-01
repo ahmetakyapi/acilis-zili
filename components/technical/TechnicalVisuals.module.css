@@ -20,10 +20,10 @@
    duruyordu. Harita kartların ÖZETİ, bir panel: başlığı panel `h2` ölçüsü
    (16/700), cümlesi panelin girişi (16–19 → 15–17, 600). Merdiven:
    h1 > Hisse Planları (25–36) > kart sembolü (19) > panel başlığı (16). */
-.title { font-size:17px; line-height:1.25; font-weight:600; letter-spacing:var(--track-title); }
-.sentence { max-width:70ch; font-size:clamp(15px, .3vw + 13.5px, 17px); line-height:1.45; font-weight:600; letter-spacing:var(--track-title); color:var(--text-strong); text-wrap:pretty; }
+.title { font-size:17px; line-height:1.25; font-weight:500; letter-spacing:var(--track-title); }
+.sentence { max-width:70ch; font-size:clamp(15px, .3vw + 13.5px, 17px); line-height:1.45; font-weight:500; letter-spacing:var(--track-title); color:var(--text-strong); text-wrap:pretty; }
 .meta { display:flex; flex-wrap:wrap; gap:2px 14px; max-width:90ch; font-size:13px; line-height:1.45; color:var(--text-muted); }
-.basis { font-weight:600; color:var(--text-body); white-space:nowrap; }
+.basis { font-weight:500; color:var(--text-body); white-space:nowrap; }
 
 .legend { display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:2px; font-size:13px; color:var(--text-muted); }
 .legend li { display:inline-flex; align-items:center; gap:6px; }
@@ -49,11 +49,11 @@
 .groups { --cols:46px minmax(0,1fr) 58px 44px; --gap:10px; display:grid; gap:16px; margin-inline:-8px; }
 .group { display:grid; }
 .groupHead { display:grid; grid-template-columns:var(--cols); column-gap:var(--gap); align-items:end; row-gap:2px; padding:0 8px 6px; border-bottom:1px solid var(--line-soft); }
-.groupTitle { grid-column:1 / -1; display:flex; align-items:baseline; gap:6px; font-size:15px; font-weight:600; letter-spacing:.06em; color:var(--text-strong); }
+.groupTitle { grid-column:1 / -1; display:flex; align-items:baseline; gap:6px; font-size:15px; font-weight:500; letter-spacing:.06em; color:var(--text-strong); }
 .groupTitle[data-verdict="buy"] { color:var(--up); }
 .groupTitle[data-verdict="hold"] { color:var(--hold-ink); }
 .groupTitle[data-verdict="sell"] { color:var(--down); }
-.groupTitle b { font-weight:600; letter-spacing:0; color:var(--text-muted); }
+.groupTitle b { font-weight:400; letter-spacing:0; color:var(--text-muted); }
 .axisNames { grid-column:2; position:relative; height:15px; font-size:13px; line-height:15px; color:var(--text-muted); }
 .axisNames > span { position:absolute; bottom:0; translate:-50% 0; white-space:nowrap; }
 .axisNames > [data-end="start"] { left:calc(var(--zero) * 100%); }
@@ -65,7 +65,7 @@
 .row { display:grid; grid-template-columns:var(--cols); column-gap:var(--gap); align-items:center; padding-inline:8px; border-radius:8px; transition:background-color var(--default-transition-duration) var(--ease-brand); }
 .rowLink { grid-column:1 / 4; display:grid; grid-template-columns:subgrid; align-items:center; min-height:44px; color:inherit; border-radius:6px; }
 .rowLink:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }
-.symbol { font-size:13px; font-weight:700; letter-spacing:var(--track-title); color:var(--text-strong); }
+.symbol { font-size:13px; font-weight:600; letter-spacing:var(--track-title); color:var(--text-strong); }
 
 /* İz: 24 piksel; kılavuz çizgileri satır boyunca uzanıp alt alta satırlarda
    kesintisiz iki dikey hat kuruyor (0 ve 1). */
@@ -95,7 +95,7 @@
 .planlessName { min-width:0; overflow:hidden; font-size:13px; color:var(--text-muted); white-space:nowrap; text-overflow:ellipsis; }
 .noLevels { position:absolute; inset:0; display:flex; align-items:center; font-size:13px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 
-.distance { text-align:right; font-size:13px; font-weight:600; color:var(--text-body); white-space:nowrap; }
+.distance { text-align:right; font-size:13px; font-weight:500; color:var(--text-body); white-space:nowrap; }
 .distance[data-tone="up"] { color:var(--up); }
 .distance[data-tone="down"] { color:var(--down); }
 
@@ -116,24 +116,24 @@
 /* ---- Ayrıntı (okuma paneli ve satır içi aynı bileşen) ---- */
 .detail { display:grid; gap:8px; }
 .detailHead { display:flex; align-items:center; gap:8px; font-size:18px; line-height:1.2; }
-.detailHead b { font-weight:600; letter-spacing:var(--track-title); color:var(--text-strong); }
+.detailHead b { font-weight:500; letter-spacing:var(--track-title); color:var(--text-strong); }
 .thesis { display:grid; gap:4px; padding-top:10px; border-top:1px solid var(--line-soft); }
-.thesis span { font-size:13px; font-weight:600; color:var(--text-muted); }
+.thesis span { font-size:13px; font-weight:400; color:var(--text-muted); }
 .thesis p { font-size:15px; line-height:1.55; color:var(--text-body); text-wrap:pretty; }
 .detailCompany { margin-top:-4px; font-size:13px; color:var(--text-muted); }
 .detailPrice { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 10px; }
 .detailPrice span { font-size:13px; color:var(--text-muted); }
-.detailPrice strong { font-size:22px; line-height:1.15; font-weight:600; letter-spacing:var(--track-display); color:var(--text-strong); }
-.detailPosition { font-size:13px; font-weight:500; color:var(--text-body); }
+.detailPrice strong { font-size:22px; line-height:1.15; font-weight:500; letter-spacing:var(--track-display); color:var(--text-strong); }
+.detailPosition { font-size:13px; font-weight:400; color:var(--text-body); }
 .detailPosition[data-tone="up"] { color:var(--up); }
 .detailPosition[data-tone="down"] { color:var(--down); }
 .facts { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px 16px; padding-top:10px; border-top:1px solid var(--line-soft); }
 .facts > div { display:grid; gap:1px; min-width:0; }
 .facts dt { font-size:13px; color:var(--text-muted); }
-.facts dd { margin:0; font-size:16px; font-weight:600; color:var(--text-strong); white-space:nowrap; }
+.facts dd { margin:0; font-size:16px; font-weight:500; color:var(--text-strong); white-space:nowrap; }
 .facts dd[data-tone="up"] { color:var(--up); }
 .facts dd[data-tone="down"] { color:var(--down); }
-.openPlan { display:inline-flex; align-self:start; justify-self:start; align-items:center; gap:4px; min-height:44px; font-size:15px; font-weight:600; color:var(--primary-ink); }
+.openPlan { display:inline-flex; align-self:start; justify-self:start; align-items:center; gap:4px; min-height:44px; font-size:15px; font-weight:500; color:var(--primary-ink); }
 .openPlan:hover { color:var(--primary-hover); }
 .hint { font-size:13px; line-height:1.4; color:var(--text-muted); }
 
@@ -178,7 +178,7 @@
    (`components/ai/AnalysisVisuals.module.css` → `.axis*`); burada yalnız
    iki uçlu kulvar parçaları, sonraki durak çentikleri ve zincir. */
 .rail { display:grid; gap:8px; margin:0; }
-.railCaption { font-size:15px; font-weight:600; color:var(--text-body); }
+.railCaption { font-size:15px; font-weight:500; color:var(--text-body); }
 .railSeg { position:absolute; top:50%; left:calc(var(--from) * 100%); width:calc((var(--to) - var(--from)) * 100%); height:var(--lane-h, 5px); translate:0 -50%; border-radius:999px; }
 .railSeg[data-tone="down"] { background:var(--down-wash); box-shadow:inset 3px 0 0 var(--down); transform-origin:right; }
 .railSeg[data-tone="up"] { background:var(--up-wash); box-shadow:inset -3px 0 0 var(--up); transform-origin:left; }
@@ -206,7 +206,7 @@
 .railPaths > div { display:grid; gap:2px; }
 .railPaths > div[data-tone="up"] { text-align:right; }
 .railPaths dt { font-size:13px; color:var(--text-muted); }
-.railPaths dd { margin:0; font-size:15px; font-weight:600; color:var(--text-strong); }
+.railPaths dd { margin:0; font-size:15px; font-weight:500; color:var(--text-strong); }
 .railNote { font-size:13px; line-height:1.45; color:var(--text-muted); }
 /* GİZLEME YALNIZ BETİKLE (25 Ekim): şerit ve çentikler `scale:0` /
    `opacity:0` ile başlayıp `[data-inview]`i bekliyordu; JS kapalıyken
@@ -220,7 +220,7 @@
   [data-inview] .railTick { animation:rail-tick var(--mark) var(--ease-brand) 400ms forwards; }
 }
 .railSeg[data-path] { opacity:.5; box-shadow:none; }
-.rail dt b { display:block; font-weight:600; color:var(--text-strong); white-space:nowrap; }
+.rail dt b { display:block; font-weight:500; color:var(--text-strong); white-space:nowrap; }
 .railGroup { white-space:nowrap; }
 /* Künyeler hücrenin tepesinden: ızgara satırı hücreleri eşit gerdiği için tek satırlık
    orta künye ("Yukarı / Aşağı") iki satırlık yanlarının ortasına düşüyordu. */

@@ -22,9 +22,9 @@
 .filter input { position:absolute; opacity:0; pointer-events:none; }
 
 /* Dokunmatikte 44 (24 Kasım, telefon denetimi: çip 40'tı). */
-.filter label { position:relative; z-index:1; display:flex; align-items:center; justify-content:center; gap:5px; min-height:36px; padding:7px 4px; border-radius:calc(var(--radius-lg) - 4px); font-size:15px; font-weight:600; white-space:nowrap; color:var(--text-body); cursor:pointer; transition:color 180ms var(--ease-brand); }
+.filter label { position:relative; z-index:1; display:flex; align-items:center; justify-content:center; gap:5px; min-height:36px; padding:7px 4px; border-radius:calc(var(--radius-lg) - 4px); font-size:15px; font-weight:500; white-space:nowrap; color:var(--text-body); cursor:pointer; transition:color 180ms var(--ease-brand); }
 
-.filter label b { font-weight:600; letter-spacing:var(--track-title); color:var(--text-muted); }
+.filter label b { font-weight:400; letter-spacing:var(--track-title); color:var(--text-muted); }
 
 .filter input:enabled + label:hover { color:var(--text-strong); }
 .filter input:disabled + label { cursor:default; color:var(--text-muted); }
@@ -35,7 +35,7 @@
    `--primary-ink` beyaz başparmak üstünde #5596c8'e iniyordu: 13 piksellik
    metinde 3,19:1, AA'nın altı (koyu temada 4,50, sınırda; ölçüldü). Tam
    ton ve bir kademe ince ağırlık: etiketten ayrışıyor, kontrast düşmüyor. */
-.filter input:checked + label b { color:var(--primary-ink); font-weight:600; }
+.filter input:checked + label b { color:var(--primary-ink); font-weight:500; }
 
 .filter input:focus-visible + label { outline:2px solid var(--line-focus); outline-offset:2px; }
 

@@ -120,7 +120,7 @@
    sınırın altında). Çip, ton ve boy aynı. */
 .rank {
   display:inline-flex; align-items:center; justify-content:center; flex:none; min-width:30px; height:24px; padding:0 7px;
-  border-radius:7px; background:var(--surface-sunken); color:var(--text-body); font-size:15px; font-weight:600; letter-spacing:0;
+  border-radius:7px; background:var(--surface-sunken); color:var(--text-body); font-size:15px; font-weight:500; letter-spacing:0;
 }
 /* YAZILI SAYIM + ORAN ŞERİDİ (22 Aralık 2026, sahibinin sözü: "12 1 falan
    da okunakli olmamis daha iyi yapalim buralari da"). "↑ 12 ↓ 1" (ok +
@@ -130,10 +130,10 @@
    çerçeveli boş parça (verisi olmayan). Sınıf adı `.tally` (1 Aralık 2026):
    `.counts` adı dosyanın altındaki kapak özetiyle (`.pulse`) çakışıyordu. */
 .tally { display:inline-grid; gap:6px; min-width:0; }
-.tallyText { display:flex; flex-wrap:wrap; align-items:baseline; row-gap:2px; color:var(--text-body); font-size:15px; font-weight:500; line-height:1.3; }
+.tallyText { display:flex; flex-wrap:wrap; align-items:baseline; row-gap:2px; color:var(--text-body); font-size:15px; font-weight:400; line-height:1.3; }
 .tallyText > span { white-space:nowrap; }
 .tallyText > span + span::before { content:"·"; margin:0 7px; color:var(--text-muted); }
-.tallyText b { font-weight:700; }
+.tallyText b { font-weight:600; }
 .tallyText > [data-tone="up"] b { color:var(--up); }
 .tallyText > [data-tone="down"] b { color:var(--down); }
 .tallyText > [data-tone="flat"] b, .tallyText > [data-tone="missing"] b { color:var(--text-strong); }
@@ -164,12 +164,12 @@
 .hero[data-tone="up"] { --strip:var(--up); }
 .hero[data-tone="down"] { --strip:var(--down); }
 .heroTop { display:flex; align-items:center; gap:10px; min-height:24px; }
-.kicker { color:var(--text-body); font-size:15px; font-weight:600; line-height:1.2; }
+.kicker { color:var(--text-body); font-size:15px; font-weight:500; line-height:1.2; }
 .kickerGhost { width:110px; height:14px; border-radius:6px; }
 .arrow { flex:none; margin-left:auto; color:var(--primary); transition:transform .2s var(--ease-brand); }
 .heroName {
   margin-top:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
-  color:var(--text-strong); font-size:28px; font-weight:600; line-height:1.15; letter-spacing:var(--track-title); transition:color .18s var(--ease-brand);
+  color:var(--text-strong); font-size:28px; font-weight:500; line-height:1.15; letter-spacing:var(--track-title); transition:color .18s var(--ease-brand);
 }
 /* Tek cümle iki satırda kesilir; boy sabit (iki satır) ki iki kahraman aynı
    hatta ilerlesin. */
@@ -178,7 +178,7 @@
   color:var(--text-body); font-size:16px; line-height:1.45;
 }
 .heroFigureRow { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:8px 16px; margin:18px 0 14px; }
-.heroFigure { font-size:48px; font-weight:700; line-height:1; letter-spacing:var(--track-display); white-space:nowrap; }
+.heroFigure { font-size:48px; font-weight:600; line-height:1; letter-spacing:var(--track-display); white-space:nowrap; }
 
 /* ÜYE KAROLARI (22 Aralık 2026, sahibinin sözü: "Yuzde degeri yazmiyor
    anlasilmiyor degerleri iyi durmuyor daha iyi hale getirelim"). Kahraman
@@ -252,8 +252,8 @@
 .chip[data-tone="down"] { background:var(--down-wash); box-shadow:inset 0 0 0 1px color-mix(in oklab, var(--down) 24%, transparent); }
 .chipLogo.chipLogo { flex:none; width:28px; height:28px; border-radius:7px; }
 .chipText { display:flex; flex-direction:column; gap:2px; min-width:0; }
-.chipSymbol { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text-strong); font-size:13px; font-weight:700; line-height:1.2; }
-.chipPct { color:var(--text-body); font-size:15px; font-weight:600; line-height:1.2; letter-spacing:var(--track-title); white-space:nowrap; }
+.chipSymbol { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text-strong); font-size:13px; font-weight:600; line-height:1.2; }
+.chipPct { color:var(--text-body); font-size:15px; font-weight:500; line-height:1.2; letter-spacing:var(--track-title); white-space:nowrap; }
 .chip[data-tone="up"] .chipPct { color:var(--up); }
 .chip[data-tone="down"] .chipPct { color:var(--down); }
 .chip[data-tone="none"] .chipPct { color:var(--text-muted); }
@@ -263,8 +263,8 @@
 /* Büyük sayının künyesi sayının hemen yanında (22 Aralık 2026): başlığın sağ
    ucundaki tekil "Üye Medyanı" sayıyla eşleşmiyordu. */
 .figureWithTag { display:inline-flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; min-width:0; }
-.medianTag { color:var(--text-body); font-size:13px; font-weight:500; line-height:1.3; white-space:nowrap; }
-.label { color:var(--text-muted); font-size:13px; font-weight:500; line-height:1.3; }
+.medianTag { color:var(--text-body); font-size:13px; font-weight:400; line-height:1.3; white-space:nowrap; }
+.label { color:var(--text-muted); font-size:13px; font-weight:400; line-height:1.3; }
 
 /* ---- Izgara kartı ---- */
 .card {
@@ -273,8 +273,8 @@
 }
 .cardHead { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; column-gap:12px; }
 /* Küçük kart başlığı: ortak ölçü 14/700'ün üstünde, 18 — kartın kimliği ad. */
-.cardName { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text-strong); font-size:18px; font-weight:600; line-height:1.25; letter-spacing:var(--track-title); transition:color .18s var(--ease-brand); }
-.cardFigure { font-size:24px; font-weight:700; line-height:1.1; letter-spacing:var(--track-display); white-space:nowrap; }
+.cardName { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text-strong); font-size:18px; font-weight:500; line-height:1.25; letter-spacing:var(--track-title); transition:color .18s var(--ease-brand); }
+.cardFigure { font-size:24px; font-weight:600; line-height:1.1; letter-spacing:var(--track-display); white-space:nowrap; }
 /* Başın ikinci satırı (22 Aralık 2026): solda yükselen/düşen sayımı, sağda
    sayının künyesi. Sayım dipteki logo sırasının yanından buraya çıktı; yazısız
    ısı şeridi (renkli parçalar, kime ait olduğu belli değildi) kalktı. */
@@ -315,10 +315,10 @@
 .moreButton {
   position:relative; z-index:1; display:inline-flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:40px;
   margin-top:auto; padding:8px 14px; border:1px solid var(--line); border-radius:10px; background:var(--surface);
-  color:var(--text-strong); font:inherit; font-size:15px; font-weight:600; line-height:1.2; cursor:pointer;
+  color:var(--text-strong); font:inherit; font-size:15px; font-weight:500; line-height:1.2; cursor:pointer;
   transition:background-color .18s var(--ease-brand), border-color .18s var(--ease-brand);
 }
-.moreCount { color:var(--text-muted); font-weight:500; }
+.moreCount { color:var(--text-muted); font-weight:400; }
 .moreCaret { flex:none; color:var(--primary); transition:transform .2s var(--ease-brand); }
 .membersBox[data-open] .moreCaret { transform:rotate(180deg); }
 @media(hover:hover) { .moreButton:hover { background:var(--surface-sunken); border-color:var(--line-strong); } }
@@ -399,10 +399,10 @@
    yüzeyinde, solundaki ince çizgiyle ayrılıyor (`compactVisual`).
    ========================================================================== */
 .pulse { display:grid; gap:7px; width:clamp(300px, 30vw, 400px); min-width:0; }
-.label { color:var(--text-muted); font-size:13px; font-weight:500; line-height:1.3; }
+.label { color:var(--text-muted); font-size:13px; font-weight:400; line-height:1.3; }
 .pulseHead { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 12px; }
 .counts { display:inline-flex; align-items:baseline; gap:5px; color:var(--text-body); font-size:13px; }
-.counts b { font-size:18px; font-weight:600; line-height:1; letter-spacing:var(--track-display); }
+.counts b { font-size:18px; font-weight:500; line-height:1; letter-spacing:var(--track-display); }
 .countSep { display:inline-block; width:1px; height:10px; margin:0 6px; background:var(--line-strong); }
 /* Oran çubuğu 8 piksel (10 Kasım akşamı; sabah 5): yükselen/düşen oranı
    kalın, iki renkli tek şerit. Parçalar `bar-fill` ile dolar; düşen parça
@@ -415,7 +415,7 @@
 .bar8 > i[data-tone="neutral-down"] { background:var(--line-strong); transform-origin:right center; }
 .bar8 > i[data-tone="flat"] { background:transparent; }
 .pulseGap { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin:0; }
-.pulseGap b { color:var(--text-strong); font-size:15px; font-weight:600; white-space:nowrap; }
+.pulseGap b { color:var(--text-strong); font-size:15px; font-weight:500; white-space:nowrap; }
 /* < 1024: özet başlığın altına iner (kompakt bandın kendi kırılımı) ve tam
    genişliktedir. */
 @media(max-width:1023px) { .pulse { width:auto; } }
@@ -441,7 +441,7 @@
    ikinci satıra geçir. Rakamlar yalnız ortak seansı olan temalarda.
    Çok küçük değişimi 4 piksele büyütmek sıfırdaki çentiği aşıyordu. */
 .board .bar { min-width:0; }
-.coverage { flex:none; color:var(--text-muted); font-size:var(--text-tiny); line-height:1.35; font-weight:500; }
+.coverage { flex:none; color:var(--text-muted); font-size:var(--text-tiny); line-height:1.35; font-weight:400; }
 .hero { container:theme-hero / inline-size; padding:18px 20px 15px; }
 .heroTop { flex-wrap:wrap; gap:5px 9px; }
 .heroTop .coverage { margin-left:auto; }

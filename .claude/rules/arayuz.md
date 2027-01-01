@@ -76,10 +76,10 @@ Google nasıl yapardı diye düşün". Karışıklık taşmadan değil çeşitli
 geliyordu. Aynı rol her ekranda aynı biçimi alır; sayım
 `.claude/skills/gorsel-tur/dil.mjs`:
 
-- **Başlık:** telefonda her bölüm ve kart başlığı 20/600 (`h2.text-lead`,
+- **Başlık:** telefonda her bölüm ve kart başlığı 20/500 (`h2.text-lead`,
   `--section-title`), altında en çok bir künye satırı (13, `text-muted`).
 - **Devamı:** başka sayfaya giden `PanelLink`, oksuz düz metin; yerinde açan
-  `FoldToggle` görünümü (14/600 mavi metin + chevron). "+", çerçeveli ya da
+  `FoldToggle` görünümü (14/500 mavi metin + chevron). "+", çerçeveli ya da
   haplı "devamı", metnin yanında ↗/→ yok. Dolu mavi buton ekranda bir tane.
 - **Kutu içinde kutu yok:** kart içi ayrım boşlukla ya da tek saç çizgisiyle.
   Kartsız bölümün telefonda üst çizgisi olmaz.
@@ -124,7 +124,7 @@ bakmaya gerek duymadan". Yeni ya da değişen her kart bu listeden geçer:
   `lg` hap kartın cevabıysa.
 - **Punto basamakları:** `tiny` 13 künye · `small` 14 ikincil · `base` 15
   gövde · `read` 16 okuma · `lead` 18 · `title` 21 · `heading` 25. Modülde px
-  yazılan metin aynı basamaktan, kahraman sayı 20–32 arası; ağırlık 400/500/600/700.
+  yazılan metin aynı basamaktan, kahraman sayı 20–32 arası; ağırlık 400/500/600.
 - **Boşluk basamakları:** 4 · 8 · 12 · 16 · 24 · 32. İlişkili iki öğe arası ≤ 8,
   kart içi bloklar 12–16, kartlar arası 20 (`gap-5`).
 - **Koyu temada katman AÇILIR** (sayfa → panel → iç yüzey), açıkta iç yüzey
@@ -180,7 +180,7 @@ kontrastlar sahibinin makinesindeki `~/dev-starter/knowledge/themes/acilis-zili.
   olabilir" sözü üzerine; gerekçe `app/layout.tsx`). Harf aralığı yalnız iki
   jetondan: `--track-display`, `--track-title`; modülde em değeri yazılmaz.
   İşaret sayıya bitişik ("−%1,06", `SIGN_GAP`). Şirket/fon sembolü ve
-  dizin numarası da ana fontta, 700 (sahibinin sözü, 1 Aralık 2026:
+  dizin numarası da ana fontta, 500 (sahibinin sözü, 1 Aralık 2026:
   "şirketlerin isminin yazdığı fontu hiç beğenmedim, daha net okunabilsin");
   `--font-mono` yeni kullanım açmaz.
 - **Eğri:** her geçiş `--ease-brand` (JS'te `lib/motion.ts` → `EASE_BRAND`;
@@ -210,20 +210,19 @@ kontrastlar sahibinin makinesindeki `~/dev-starter/knowledge/themes/acilis-zili.
   isteği, 29 Kasım: "hepsi aynı padding'le olmalı, tutarlı olmalılar", 1
   Aralık'ta masaüstüne genişledi: "bazı şeyler solda, bazıları ondan biraz
   daha dışarda başlıyor"); panel `h2` `PanelHeader` ölçüsü
-  (`text-lead`, 18/600; ana sayfanın ≥1280 ana kolonunda 21, rayda 18),
-  küçük kart başlığı 14/600, bölüm başlığı `clamp(25px,2.8vw,36px)`/600,
-  ana sayfanın bant başlıkları tek jeton `--section-title` (23–28); display sayı 700, harf aralığı `--track-display`;
-  ağırlıklar 400 gövde, 500 künye/etiket, 600 kart ve bölüm başlığı, 700 yalnız
-  ekranın tek kahraman sayısı ve şirket sembolü; satırda en çok bir kalın öğe
-  (19 Aralık 2026, sahibinin isteği: "kalın detayları iyileştirelim, göz yoran
-  her şey"); 550/650/750/850 ara basamak yok (istisna: masthead sekmesi 650,
-  24 Eylül; pasif alt sekme 600, 11 Ekim); metin tabanı 13
+  (`text-lead`, 18/500; ana sayfanın ≥1280 ana kolonunda 21, rayda 18),
+  küçük kart başlığı 14/500, bölüm başlığı `clamp(25px,2.8vw,36px)`/500,
+  ana sayfanın bant başlıkları tek jeton `--section-title` (23–28); display sayı 500–600, harf aralığı `--track-display`;
+  ağırlıklar 400 gövde/künye/etiket, 500 ad, sayı, başlık ve eylem, 600 yalnız
+  ekranın kahraman sayısı; 700 yok, satırda en çok bir kalın öğe (1 Ocak 2027,
+  sahibinin sözü: "gereksiz bir kalınlıkta, göz yoruyor"; Tailwind `semibold`
+  = 500, `bold` = 600, globals.css); metin tabanı 13
   piksel, `text-xs` de 13 (1 Aralık 2026'da 12'den bir kademe büyüdü: "bir tık fontları
   arttırarak daha okunabilir"; basamaklar globals.css → `--text-*`, modülde
   px yazılırsa aynı merdivenden); şerit 5 piksel, uçlar 999, kulvar `--line-soft`, dolgu opak;
   değerin çubuğu ortak sınıflarla — `value-lane` (5) / `value-bar` (8) /
   `value-notch` (2), globals.css → "DEĞER ÇUBUĞU"; modülde kopyası yazılmaz; mini
-  grafik çizgisi 2 piksel; halka 6 piksel; etiket çipi 22/12/600 dolgu 8;
+  grafik çizgisi 2 piksel; halka 6 piksel; etiket çipi 22/12/500 dolgu 8;
   zaman çipi `TimingChip`, değişim hapı `ChangePill`, karne
   `components/earnings/KarneStrip.tsx`; boş değer "–" + `text-muted`.
 - **Büyüklük KALIN YATAY ŞERİTLE okunur, nokta/çentik bulutuyla değil**

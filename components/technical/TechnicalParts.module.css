@@ -18,7 +18,7 @@
    türlü kural eşleşmez. Bölünmenin ölçümü: `StockTechnicalCard.module.css`
    başında. */
 
-.change { display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border:1px solid currentColor; border-radius:var(--radius-sm); font-size:13px; font-weight:600; white-space:nowrap; }
+.change { display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border:1px solid currentColor; border-radius:var(--radius-sm); font-size:13px; font-weight:500; white-space:nowrap; }
 
 /* Durum hapının YERİ (19 Aralık 2026, birleştirme incelemesi). Görünüm
    tek kaynakta: `PlanState.module.css` → `.pill` (500, 3px 9px). Burada
@@ -31,7 +31,7 @@
 .planSlot { align-self:flex-start; }
 .quoteGrid > .planSlot { grid-area:plan; align-self:center; }
 
-.stancePill { display:inline-flex; align-items:center; padding:9px 22px; border-radius:999px; font-size:clamp(19px,1.7vw,22px); font-weight:600; letter-spacing:.07em; line-height:1.1; }
+.stancePill { display:inline-flex; align-items:center; padding:9px 22px; border-radius:999px; font-size:clamp(19px,1.7vw,22px); font-weight:500; letter-spacing:.07em; line-height:1.1; }
 
 /* Çip liste kartındakiyle aynı ölçüde: kapaktaki 19-22 punto burada satırı
    şişirir, kartın kendisi zaten kısa. */
@@ -42,10 +42,10 @@
    kartı, bilanço ve risk kartları). Yan kenar tek tutarsız yerdi; bölüm de
    artık kutusuz (aşağıda "AÇIK BÖLÜM"), tonu başlığın önündeki kısa şerit
    taşıyor (`.stanceGuide[data-tone] .sectionTitle::before`). */
-.stanceGuideLink { display:inline-flex; align-items:center; gap:4px; font-size:15px; font-weight:600; color:var(--primary); }
+.stanceGuideLink { display:inline-flex; align-items:center; gap:4px; font-size:15px; font-weight:500; color:var(--primary); }
 
 .stanceGuideLink:hover { color:var(--primary-hover); }
 
-.stancePill { display:inline-flex; width:max-content; align-items:center; padding:2px 10px; border-radius:999px; font-size:13px; font-weight:600; letter-spacing:.04em; }
+.stancePill { display:inline-flex; width:max-content; align-items:center; padding:2px 10px; border-radius:999px; font-size:13px; font-weight:500; letter-spacing:.04em; }
 
 .stanceOthers li .stancePill { justify-content:center; width:100%; }

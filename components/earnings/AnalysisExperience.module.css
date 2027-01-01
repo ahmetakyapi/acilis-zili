@@ -16,7 +16,7 @@
    parçalara ayırıyor; sayı sırası şeritle aynı (soldan sağa). */
 .overview { display: grid; gap: 12px; min-width: 0; }
 .overviewHeading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; font-size: var(--text-small); color: var(--text-muted); }
-.overviewHeading a { color: var(--primary-ink); font-weight: 600; padding-block: 4px; }
+.overviewHeading a { color: var(--primary-ink); font-weight: 500; padding-block: 4px; }
 
 .outcomeBar { display: block; height: 8px; overflow: hidden; border-radius: 999px; background: var(--rail-track); }
 .outcomeBar > span { display: flex; gap: 2px; height: 100%; }
@@ -29,11 +29,11 @@
 .outcomeCounts > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 /* Ad önce, sayı altında; adın önündeki nokta şeritteki rengi taşır (çizimle
    sayının eşleşmesi; ayrı lejant kutusu değil). */
-.outcomeCounts dt { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-small); font-weight: 500; color: var(--text-body); white-space: nowrap; }
+.outcomeCounts dt { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-small); font-weight: 400; color: var(--text-body); white-space: nowrap; }
 .outcomeCounts dt::before { flex: none; width: 8px; height: 8px; border-radius: 999px; background: var(--line-strong); content: ""; }
 .outcomeCounts [data-outcome="beat"] dt::before { background: var(--up); }
 .outcomeCounts [data-outcome="miss"] dt::before { background: var(--down); }
-.outcomeCounts dd { margin: 0; font-size: 26px; font-weight: 600; line-height: 1.1; letter-spacing: var(--track-display); color: var(--text-strong); }
+.outcomeCounts dd { margin: 0; font-size: 26px; font-weight: 500; line-height: 1.1; letter-spacing: var(--track-display); color: var(--text-strong); }
 
 /* ---- Liste ---- */
 .workspace { display: flex; flex-direction: column; min-width: 0; }
@@ -53,7 +53,7 @@
    degrade mürekkep "kalın detaylar" turunda gözü yoruyordu). */
 /* Metni kutulu kartların içindeki metinle aynı hattan başlar
    (`--panel-inset`; sahibinin 29 Kasım isteği, arayuz.md). */
-.archiveTitle { margin: 0; padding-inline-start: var(--panel-inset); font-size: 21px; font-weight: 600; line-height: 1.25; letter-spacing: var(--track-display); }
+.archiveTitle { margin: 0; padding-inline-start: var(--panel-inset); font-size: 21px; font-weight: 500; line-height: 1.25; letter-spacing: var(--track-display); }
 .archive :global(.panel) { border-radius: var(--radius-panel); }
 
 @media (max-width: 767px) {

@@ -35,7 +35,7 @@
 .bell .canvas { width:auto; height:100%; aspect-ratio:1; }
 .caption {
   max-width:100%; color:var(--text-body); text-align:center; text-wrap:balance;
-  font-size:var(--text-small); line-height:1.4; font-weight:600; overflow-wrap:anywhere;
+  font-size:var(--text-small); line-height:1.4; font-weight:500; overflow-wrap:anywhere;
 }
 @media (prefers-reduced-motion:no-preference) {
   .image, .placeholder { transition:opacity var(--mark) var(--ease-brand); }

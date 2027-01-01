@@ -6,8 +6,8 @@
 .facts > div { display: flex; min-width: 0; flex-direction: column; gap: 2px; padding-inline: 12px; }
 .facts > div:first-child { padding-left: 0; }
 .facts > div + div { border-left: 1px solid var(--line-soft); }
-.facts dt { color: var(--text-muted); font-size: var(--text-small); font-weight: 500; }
-.facts dd { margin: 0; color: var(--text-strong); font-size: var(--text-lead); font-weight: 600; line-height: 1.25; }
+.facts dt { color: var(--text-muted); font-size: var(--text-small); font-weight: 400; }
+.facts dd { margin: 0; color: var(--text-strong); font-size: var(--text-lead); font-weight: 500; line-height: 1.25; }
 .facts dd.sub { color: var(--text-muted); font-size: var(--text-small); font-weight: 400; line-height: 1.35; }
 .facts .none { color: var(--text-muted); font-size: var(--text-base); font-weight: 400; }
 @media (max-width: 379px) { .facts > div { padding-inline: 8px; } .facts dd { font-size: var(--text-base); } }

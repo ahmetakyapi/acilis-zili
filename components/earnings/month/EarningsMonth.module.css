@@ -35,7 +35,7 @@
 .weekdays {
   padding: 0 2px 6px;
   font-size: var(--text-xs);
-  font-weight: 500;
+  font-weight: 400;
   color: var(--text-muted);
 }
 .weekdays > span { min-width: 0; overflow: hidden; text-overflow: clip; white-space: nowrap; }
@@ -86,32 +86,32 @@
 .holiday {
   margin-top: auto;
   font-size: var(--text-small);
-  font-weight: 500;
+  font-weight: 400;
   color: var(--text-muted);
 }
 
 .date { display: flex; align-items: baseline; gap: 4px; min-width: 0; }
-.day { font-size: var(--text-base); font-weight: 600; color: var(--text-strong); line-height: 1.2; }
+.day { font-size: var(--text-base); font-weight: 500; color: var(--text-strong); line-height: 1.2; }
 .month {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: var(--text-xs);
-  font-weight: 500;
+  font-weight: 400;
   color: var(--text-muted);
 }
-.cell[data-kind="out"] .day { color: var(--text-muted); font-weight: 500; }
+.cell[data-kind="out"] .day { color: var(--text-muted); font-weight: 400; }
 
 .count { display: flex; align-items: baseline; gap: 4px; min-width: 0; }
-.count > b { font-size: var(--text-lead); font-weight: 600; line-height: 1.1; color: var(--text-strong); }
+.count > b { font-size: var(--text-lead); font-weight: 500; line-height: 1.1; color: var(--text-strong); }
 .word {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: var(--text-xs);
-  font-weight: 500;
+  font-weight: 400;
   color: var(--text-muted);
 }
 
@@ -124,10 +124,10 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: var(--text-small);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-strong);
 }
-.cap { margin-left: 6px; font-weight: 500; color: var(--text-muted); }
+.cap { margin-left: 6px; font-weight: 400; color: var(--text-muted); }
 
 a.cellBody:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px; }
 @media (hover: hover) {
@@ -158,9 +158,9 @@ a.cellBody:focus-visible { outline: 2px solid var(--line-focus); outline-offset:
   /* Telefonda gün numarası ile bilanço sayısı iki çıplak sayı olarak alt
      alta duruyordu (21 Aralık 2026, canlı 390): tarih küçük ve soluk,
      sayı büyük ve kalın; hangisinin ne olduğu ağırlıktan okunur. */
-  .day { font-size: 12px; font-weight: 500; color: var(--text-muted); }
+  .day { font-size: 12px; font-weight: 400; color: var(--text-muted); }
   .word { display: none; }
-  .count > b { font-size: var(--text-lead); font-weight: 700; }
+  .count > b { font-size: var(--text-lead); font-weight: 600; }
   .logos > :not(:first-child) { display: none; }
   .holiday { font-size: var(--text-xs); }
 }

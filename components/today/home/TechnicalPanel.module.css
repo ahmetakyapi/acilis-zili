@@ -33,7 +33,7 @@
 .legend { display:flex; flex-wrap:wrap; gap:2px 16px; margin:0; color:var(--text-muted); font-size:14px; line-height:20px; }
 .legend > span { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
 .legend > span::before { content:""; width:8px; height:8px; border-radius:999px; background:var(--line-strong); }
-.legend b { color:var(--text-strong); font-weight:600; }
+.legend b { color:var(--text-strong); font-weight:500; }
 .legend > [data-empty] b { color:var(--text-muted); }
 
 /* ---- Hisseler: [logo 36 | sembol / ad | hap / durum] ---- */
@@ -41,15 +41,15 @@
 .row { display:grid; grid-template-columns:36px minmax(0,1fr) auto; column-gap:12px; align-items:center; min-height:58px; }
 .row > .logo { width:36px; height:36px; }
 .identity { display:grid; min-width:0; }
-.identity b { color:var(--text-strong); font-size:16px; font-weight:700; letter-spacing:var(--track-title); line-height:22px; transition:color 180ms var(--ease-brand); }
+.identity b { color:var(--text-strong); font-size:16px; font-weight:600; letter-spacing:var(--track-title); line-height:22px; transition:color 180ms var(--ease-brand); }
 .identity > span { overflow:hidden; color:var(--text-muted); font-size:14px; line-height:20px; text-overflow:ellipsis; white-space:nowrap; }
 .readings { display:grid; justify-items:end; gap:2px; }
 .signal { color:var(--text-muted); font-size:13px; line-height:18px; white-space:nowrap; }
-.signal[data-alert] { color:var(--text-strong); font-weight:600; }
+.signal[data-alert] { color:var(--text-strong); font-weight:500; }
 .row:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; border-radius:6px; }
 @media (hover:hover) and (pointer:fine) { .row:hover b { color:var(--primary-ink); } }
 .pending { display:flex; gap:8px; min-width:0; margin:0; padding-top:10px; border-top:1px solid var(--line-soft); color:var(--text-muted); font-size:13px; line-height:20px; }
-.pendingSymbols { min-width:0; font-weight:600; overflow-wrap:anywhere; }
+.pendingSymbols { min-width:0; font-weight:500; overflow-wrap:anywhere; }
 .pendingTag { flex:none; }
 .note { margin:0; color:var(--text-muted); font-size:13px; line-height:1.45; }
 /* TELEFON (22 Aralık 2026): açıklama satırları gizli; iç pay panel
@@ -64,7 +64,7 @@
 .editions { display:grid; gap:4px; margin:0; padding-top:9px; border-top:1px solid var(--line-soft); font-size:13px; line-height:1.45; }
 .editions > div { display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 12px; }
 .editions dt { color:var(--text-muted); }
-.editions dd { margin:0; color:var(--text-body); font-weight:600; }
+.editions dd { margin:0; color:var(--text-body); font-weight:500; }
 
 /* Geniş kapta (tablet, tam genişlik) sayılar ve şerit solda dar bir blok
    olmaz: üç sütun doğal genişliğinde, şerit tam satır. Künye tek satır. */

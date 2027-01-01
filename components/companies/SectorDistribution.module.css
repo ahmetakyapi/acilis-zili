@@ -7,7 +7,7 @@
 @container cover (max-width: 459.98px) { .axis { font-size: 13px; } }
 
 .figure { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: stretch; }
-.axis { display: flex; flex-direction: column; justify-content: space-between; color: var(--text-muted); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.axis { display: flex; flex-direction: column; justify-content: space-between; color: var(--text-muted); font-size: 13px; font-weight: 400; white-space: nowrap; }
 .axis > span { display: flex; align-items: center; height: 24px; }
 .chart { position: relative; min-width: 0; }
 .svg { display: block; width: 100%; height: 84px; overflow: visible; }
@@ -27,7 +27,7 @@
 .rest .count, .rest .value { fill: var(--line); }
 .rest .ribbon { fill: var(--line-soft); }
 
-.pct { position: absolute; display: flex; align-items: center; height: 24px; color: var(--text-strong); font-size: 13px; font-weight: 600; white-space: nowrap; pointer-events: none; }
+.pct { position: absolute; display: flex; align-items: center; height: 24px; color: var(--text-strong); font-size: 13px; font-weight: 500; white-space: nowrap; pointer-events: none; }
 .pctValue[data-active] { color: var(--on-primary); }
 /* Dar panelde (telefon, 768–1099 arası) bu payın altındaki yüzde yazısı
    komşu parçaya taşar; `@container cover` CoverTabs.module.css'te. */
@@ -57,10 +57,10 @@
 .legendLink:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 0; }
 .legendLink[data-active] { background: var(--primary-tint); }
 .legendLink[data-active] .legendName { color: var(--primary-ink); }
-.legendName { overflow: hidden; color: var(--text-strong); font-size: 15px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
+.legendName { overflow: hidden; color: var(--text-strong); font-size: 15px; font-weight: 500; white-space: nowrap; text-overflow: ellipsis; }
 .legendRest .legendName { color: var(--text-muted); }
 .legendShares { color: var(--text-muted); font-size: 13px; white-space: nowrap; }
-.legendShares b { color: var(--text-strong); font-weight: 600; }
+.legendShares b { color: var(--text-strong); font-weight: 500; }
 .note { overflow: hidden; color: var(--text-muted); font-size: 13px; line-height: 1.4; white-space: nowrap; text-overflow: ellipsis; }
 @container cover (max-width: 459.98px) { .note { white-space: normal; } }
 

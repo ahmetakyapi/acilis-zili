@@ -181,7 +181,7 @@
   font-size: var(--text-base);
   /* 600 → 500 (19 Aralık 2026): ikincil eylem; birincil butonun (600)
      yanında ikinci bir kalın öğe olmasın. */
-  font-weight: 500;
+  font-weight: 400;
   transition: border-color 180ms var(--ease-brand), background-color 180ms var(--ease-brand), color 180ms var(--ease-brand);
 }
 
@@ -274,7 +274,7 @@
   /* 700 → 600 (19 Aralık 2026, mobil tur — kabuk): ağırlık disiplininde
      bölüm başlığı 600; dört sütun başlığı ve marka adı aynı hatta 700'de
      art arda kalın bir şerit kuruyordu. */
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .head > svg {
@@ -347,7 +347,7 @@
   gap: 0.5rem;
   color: var(--text-strong);
   font-size: var(--text-base);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .disclaimer > svg {
@@ -523,4 +523,13 @@
   .cta:hover .ctaArrow {
     transform: none;
   }
+}
+
+/* TELEFONDA KISA ALTBİLGİ (1 Ocak 2027, üçüncü tur): her sayfanın dibinde
+   ~500 piksel tutuyordu. Tanıtım cümlesi Hakkında'da duruyor; takip öbeği
+   kart içinde ikinci bir gri kutuydu, zemini kalktı. */
+@media (max-width: 639.98px) {
+  .blurb { display: none; }
+  .brand { gap: 0.75rem; }
+  .follow { padding: 0; border-radius: 0; background: none; }
 }

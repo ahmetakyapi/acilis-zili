@@ -29,7 +29,7 @@
   grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:10px 6px;
   border-radius:var(--radius-md); text-align:left;
   background:var(--surface-sunken); color:var(--text-body);
-  font-size:var(--text-small); font-weight:600; line-height:1.2;
+  font-size:var(--text-small); font-weight:500; line-height:1.2;
 }
 .railButton:hover { color:var(--text-strong); }
 /* Metin ve zemini aynı anda değiştir. Seçim imi iki buton arasında
@@ -37,7 +37,7 @@
 .railActive, .railActive:hover { background:var(--primary); color:var(--on-primary); }
 .railPill { position:absolute; inset:3px; border:1px solid color-mix(in srgb,var(--on-primary) 48%,transparent); border-radius:calc(var(--radius-md) - 3px); pointer-events:none; }
 .railLabel, .railCount { position:relative; overflow-wrap:anywhere; }
-.railCount { font-size:var(--text-read); font-weight:600; }
+.railCount { font-size:var(--text-read); font-weight:500; }
 .share { grid-column:1/-1; --lane-tone:var(--line-strong); --bar-tone:var(--primary); }
 .railActive .share {
   --lane-tone:color-mix(in oklab,var(--on-primary) 25%,transparent);
@@ -71,7 +71,7 @@
 .dayHead {
   display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 8px;
   padding:18px 20px 4px; margin:0;
-  font-size:15px; font-weight:600; line-height:1.3; color:var(--text-strong);
+  font-size:15px; font-weight:500; line-height:1.3; color:var(--text-strong);
 }
 /* Gün başındaki açık halka ile yeni satırın dolu noktası ayrışır. */
 .dayHead::before {
@@ -98,7 +98,7 @@
 @media (prefers-reduced-motion:no-preference) {
   .row:active { scale:.992; }
 }
-.row[data-new] .head { font-weight:600; }
+.row[data-new] .head { font-weight:500; }
 .row:focus-visible { outline-offset:-2px; }
 
 /* Okunmamış: sol kenarda 6 piksellik nokta, logonun dikey ortasında. */
@@ -115,10 +115,10 @@
 
 .body { display:flex; flex-direction:column; min-width:0; padding-top:1px; }
 .head {
-  font-size:16px; font-weight:600; line-height:1.45; color:var(--text-strong);
+  font-size:16px; font-weight:500; line-height:1.45; color:var(--text-strong);
   overflow-wrap:anywhere; text-wrap:pretty;
 }
-.ticker { margin-right:7px; font-weight:700; letter-spacing:0; }
+.ticker { margin-right:7px; font-weight:600; letter-spacing:0; }
 .detail {
   margin-top:3px; max-width:72ch;
   font-size:15px; line-height:1.55; color:var(--text-body); overflow-wrap:anywhere;
@@ -130,7 +130,7 @@
 .chip {
   display:inline-flex; align-items:center; gap:6px; height:26px; padding:0 9px 0 2px; border-radius:999px;
   background:var(--surface-sunken);
-  font-size:13px; font-weight:600; color:var(--text-strong);
+  font-size:13px; font-weight:500; color:var(--text-strong);
 }
 .chip > :first-child { border-radius:999px; }
 .chipMore { padding:0 9px; font-family:inherit; color:var(--text-muted); }
@@ -139,7 +139,7 @@
 .tag {
   display:inline-flex; align-items:center; gap:5px; height:22px; padding:0 8px; border-radius:999px;
   background:var(--surface-sunken); white-space:nowrap;
-  font-size:13px; font-weight:600; color:var(--text-body);
+  font-size:13px; font-weight:500; color:var(--text-body);
 }
 .time { font-size:13px; color:var(--text-muted); white-space:nowrap; }
 .caret { margin-top:5px; color:var(--text-muted); transition:translate 200ms var(--ease-brand), color 180ms var(--ease-brand); }
@@ -165,10 +165,10 @@
 }
 .channel:first-child { border-top:0; }
 .channelIcon { color:var(--text-muted); }
-.channelName { font-size:16px; font-weight:600; color:var(--text-strong); }
+.channelName { font-size:16px; font-weight:500; color:var(--text-strong); }
 .state {
   display:inline-flex; align-items:center; height:22px; padding:0 8px; border-radius:999px; white-space:nowrap;
-  background:var(--surface-sunken); font-size:13px; font-weight:500; color:var(--text-muted);
+  background:var(--surface-sunken); font-size:13px; font-weight:400; color:var(--text-muted);
 }
 .state[data-on] { background:var(--primary-tint); color:var(--primary-ink); }
 .channelFoot {
@@ -179,7 +179,7 @@
 .channelFoot .retention { font-size:13px; color:var(--text-muted); }
 .settingsLink {
   display:inline-flex; align-items:center; gap:5px; min-height:32px;
-  font-size:16px; font-weight:600; color:var(--primary);
+  font-size:16px; font-weight:500; color:var(--primary);
   transition:color 180ms var(--ease-brand);
 }
 .settingsLink:hover { color:var(--primary-hover); }

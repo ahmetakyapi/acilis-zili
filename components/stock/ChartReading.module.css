@@ -6,9 +6,9 @@
    (`.skeleton*`) aynı yeri ayırsın. */
 .readout { min-width: 0; }
 .line { display: flex; min-height: 50px; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
-.price { margin: 0; color: var(--text-strong); font-size: 44px; font-weight: 600; line-height: 1.1; letter-spacing: var(--track-display); }
+.price { margin: 0; color: var(--text-strong); font-size: 44px; font-weight: 500; line-height: 1.1; letter-spacing: var(--track-display); }
 .sub { display: flex; min-height: 24px; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin: 4px 0 0; color: var(--text-muted); font-size: 15px; line-height: 1.4; }
-.diff { font-weight: 600; }
+.diff { font-weight: 500; }
 .attribution { font-size: 13px; }
 .after { margin-top: 6px; font-size: 14px; }
 .skeletonPrice { width: 210px; max-width: 70%; height: 44px; margin-block: 3px; }

@@ -21,7 +21,7 @@
   .card.card .figure { display: none; }
   .card.card h3 { font-size: 22px; line-height: 1.22; }
   .card.card .leadMeta { margin-top: 6px; font-size: var(--text-tiny); line-height: 1.4; }
-  .card.card .leadMeta > span:first-child { color: inherit; font-size: inherit; font-weight: 500; }
+  .card.card .leadMeta > span:first-child { color: inherit; font-size: inherit; font-weight: 400; }
   .card.card .dek { -webkit-line-clamp: 2; margin-top: 8px; }
   .card.card .foot { margin-top: 12px; padding-top: 0; border-top: 0; }
   .card.card .action { display: none; }

@@ -22,13 +22,13 @@
 .root[data-size="cell"] .field:focus-within, .root[data-size="cell"] .field[data-open] { border-color:var(--line-focus); background:var(--panel-fixed); }
 .root[data-size="cell"] .field[data-invalid] { border-color:var(--brass); }
 
-.input { flex:1 1 auto; min-width:0; width:100%; height:100%; padding:0 0 0 12px; border:0; background:transparent; color:var(--text-strong); font-size:var(--dp-field-font, 16px); font-weight:500; letter-spacing:.01em; outline:none; }
+.input { flex:1 1 auto; min-width:0; width:100%; height:100%; padding:0 0 0 12px; border:0; background:transparent; color:var(--text-strong); font-size:var(--dp-field-font, 16px); font-weight:400; letter-spacing:.01em; outline:none; }
 .input::placeholder { color:var(--text-muted); font-weight:400; letter-spacing:.04em; }
 .root[data-size="cell"] .input { padding-left:8px; font-size:15px; }
 /* Dokunmatikte 16 (19 Aralık 2026, inceleme bulgusu): iOS 16 pikselin altındaki alana odaklanınca sayfayı yakınlaştırıyor. */
 @media (pointer: coarse) { .root[data-size="cell"] .input { font-size:17px; } }
 
-.weekday { flex:none; padding:0 2px 0 6px; font-size:13px; font-weight:600; color:var(--text-muted); pointer-events:none; }
+.weekday { flex:none; padding:0 2px 0 6px; font-size:13px; font-weight:400; color:var(--text-muted); pointer-events:none; }
 
 .toggle { flex:none; display:grid; place-items:center; align-self:stretch; width:44px; margin-left:2px; border-radius:0 calc(var(--dp-field-r, var(--radius-md)) - 1px) calc(var(--dp-field-r, var(--radius-md)) - 1px) 0; color:var(--primary-ink); cursor:pointer; transition:background-color .2s var(--ease-brand), color .2s var(--ease-brand); }
 .toggle:hover { background:var(--primary-tint); }
@@ -62,7 +62,7 @@
    ok. Kütüphanenin kendi başlığı ve okları kapalı (gerekçe DatePicker.tsx
    başında: yerli listeler Safari'de pencereyi kapatıyordu). */
 .caption { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:40px; margin-bottom:10px; }
-.captionButton { display:inline-flex; align-items:center; gap:8px; min-width:0; height:40px; padding:0 12px 0 10px; border-radius:10px; font-size:var(--text-read); font-weight:700; letter-spacing:var(--track-title); white-space:nowrap; color:var(--text-strong); cursor:pointer; transition:background-color .18s var(--ease-brand), color .18s var(--ease-brand); }
+.captionButton { display:inline-flex; align-items:center; gap:8px; min-width:0; height:40px; padding:0 12px 0 10px; border-radius:10px; font-size:var(--text-read); font-weight:600; letter-spacing:var(--track-title); white-space:nowrap; color:var(--text-strong); cursor:pointer; transition:background-color .18s var(--ease-brand), color .18s var(--ease-brand); }
 .captionButton:hover { background:var(--surface-sunken); }
 .captionButton[aria-expanded="true"] { background:var(--primary-tint); color:var(--primary-ink); }
 .captionButton:focus-visible { outline:2px solid var(--line-focus); outline-offset:1px; }
@@ -82,11 +82,11 @@
    280, çekmecede (48) 316 piksellik kaba kaydırmasız sığıyor. */
 .period { display:grid; grid-template-columns:repeat(var(--period-cols, 4), minmax(0, 1fr)); align-content:start; gap:4px; height:calc(var(--dp-period-head, 30px) + 6 * var(--dp-day) + 5 * 2px); overflow-y:auto; overscroll-behavior:contain; padding:2px; scrollbar-width:thin; }
 .period[data-columns="3"] { --period-cols:3; align-content:stretch; }
-.periodItem { position:relative; display:grid; place-items:center; min-height:42px; padding:0 6px; border-radius:12px; font-size:16px; font-weight:600; color:var(--text-strong); background:var(--surface-sunken); cursor:pointer; transition:background-color .15s var(--ease-brand), color .15s var(--ease-brand); }
+.periodItem { position:relative; display:grid; place-items:center; min-height:42px; padding:0 6px; border-radius:12px; font-size:16px; font-weight:500; color:var(--text-strong); background:var(--surface-sunken); cursor:pointer; transition:background-color .15s var(--ease-brand), color .15s var(--ease-brand); }
 .periodItem:hover:not(:disabled) { background:var(--primary-tint); color:var(--primary-ink); }
-.periodItem[data-today] { color:var(--primary-ink); font-weight:700; }
+.periodItem[data-today] { color:var(--primary-ink); font-weight:600; }
 .periodItem[data-today]::after { content:""; position:absolute; bottom:6px; left:50%; width:4px; height:4px; margin-left:-2px; border-radius:99px; background:currentColor; }
-.periodItem[aria-pressed="true"], .periodItem[aria-pressed="true"]:hover:not(:disabled) { background:var(--primary); color:var(--on-primary); font-weight:700; }
+.periodItem[aria-pressed="true"], .periodItem[aria-pressed="true"]:hover:not(:disabled) { background:var(--primary); color:var(--on-primary); font-weight:600; }
 .periodItem:disabled { color:var(--text-muted); background:transparent; opacity:.4; cursor:default; }
 .periodItem:focus-visible { outline:2px solid var(--line-focus); outline-offset:1px; z-index:1; }
 
@@ -99,27 +99,27 @@
    (28 Eylül, ölçüldü). */
 .weeks { display:flex; flex-direction:column; gap:2px; min-height:calc(6 * var(--dp-day) + 5 * 2px); }
 .week { display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:2px; }
-.weekdayHead { padding:2px 0 8px; font-size:13px; font-weight:600; letter-spacing:.02em; color:var(--text-muted); text-align:center; }
+.weekdayHead { padding:2px 0 8px; font-size:13px; font-weight:400; letter-spacing:.02em; color:var(--text-muted); text-align:center; }
 .cell { position:relative; display:block; min-width:0; }
-.day { position:relative; display:grid; place-items:center; width:100%; height:var(--dp-day); border-radius:12px; font-size:16px; font-weight:600; font-variant-numeric:tabular-nums; color:var(--text-strong); cursor:pointer; transition:background-color .15s var(--ease-brand), color .15s var(--ease-brand); }
-.weekend .day { color:var(--text-body); font-weight:500; }
+.day { position:relative; display:grid; place-items:center; width:100%; height:var(--dp-day); border-radius:12px; font-size:16px; font-weight:500; font-variant-numeric:tabular-nums; color:var(--text-strong); cursor:pointer; transition:background-color .15s var(--ease-brand), color .15s var(--ease-brand); }
+.weekend .day { color:var(--text-body); font-weight:400; }
 .outside .day { color:var(--text-muted); font-weight:400; opacity:.55; }
 .day:hover:not(:disabled) { background:var(--primary-tint); color:var(--primary-ink); }
 /* Bugün: çerçeve değil, rakamın altında bir nokta. Çerçeve seçili günle
    yarışıyordu; ikisi yan yana durunca hangisinin seçili olduğu okunmuyordu. */
-.today .day { color:var(--primary-ink); font-weight:700; }
+.today .day { color:var(--primary-ink); font-weight:600; }
 .today .day::after { content:""; position:absolute; bottom:6px; left:50%; width:4px; height:4px; margin-left:-2px; border-radius:99px; background:currentColor; }
-.selected .day, .selected .day:hover:not(:disabled) { background:var(--primary); color:var(--on-primary); font-weight:700; opacity:1; }
+.selected .day, .selected .day:hover:not(:disabled) { background:var(--primary); color:var(--on-primary); font-weight:600; opacity:1; }
 .disabled .day, .day:disabled { color:var(--text-muted); opacity:.3; cursor:default; }
 .hidden { visibility:hidden; }
 .day:focus-visible { outline:2px solid var(--line-focus); outline-offset:1px; z-index:1; }
 
 .foot { display:flex; align-items:center; gap:4px; margin-top:10px; padding-top:10px; border-top:1px solid var(--line-soft); }
-.footValue { flex:1 1 auto; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; padding-left:4px; font-size:var(--text-small); font-weight:600; color:var(--text-body); }
-.footValue[data-empty] { color:var(--text-muted); font-weight:500; }
+.footValue { flex:1 1 auto; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; padding-left:4px; font-size:var(--text-small); font-weight:500; color:var(--text-body); }
+.footValue[data-empty] { color:var(--text-muted); font-weight:400; }
 .footHint { flex:1 1 auto; min-width:0; padding-left:4px; font-size:var(--text-small); line-height:1.3; color:var(--text-muted); }
 .popup[data-sheet] .foot { justify-content:space-between; }
-.footAction, .footQuiet { min-height:36px; padding:0 12px; border-radius:9px; font-size:var(--text-small); font-weight:600; cursor:pointer; transition:background-color .2s var(--ease-brand), color .2s var(--ease-brand); }
+.footAction, .footQuiet { min-height:36px; padding:0 12px; border-radius:9px; font-size:var(--text-small); font-weight:500; cursor:pointer; transition:background-color .2s var(--ease-brand), color .2s var(--ease-brand); }
 .footAction { color:var(--primary-ink); }
 .footAction:hover:not(:disabled) { background:var(--primary-tint); }
 .footAction:disabled { color:var(--text-muted); opacity:.5; cursor:default; }
@@ -136,7 +136,7 @@
 .popup[data-sheet]::backdrop { background:var(--scrim); }
 .popup[data-sheet] .sheetHead { display:grid; grid-template-columns:36px minmax(0, 1fr) 36px; align-items:center; gap:6px; padding-bottom:8px; margin-bottom:6px; border-bottom:1px solid var(--line-soft); }
 .grabber { grid-column:1 / -1; justify-self:center; width:40px; height:4px; margin-bottom:6px; border-radius:99px; background:var(--line-strong); }
-.sheetValue { grid-column:2; text-align:center; font-size:var(--text-small); font-weight:600; color:var(--text-body); }
+.sheetValue { grid-column:2; text-align:center; font-size:var(--text-small); font-weight:500; color:var(--text-body); }
 .popup[data-sheet] .sheetHead .nav { grid-column:3; grid-row:2; }
 .popup[data-sheet] .sheetValue { grid-row:2; }
 .popup[data-sheet] { --dp-day:46px; }

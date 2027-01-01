@@ -17,13 +17,13 @@
 
 .indicatorHead { display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:6px 12px; }
 
-.indicatorTitle { display:flex; align-items:center; gap:7px; font-size:15px; font-weight:600; letter-spacing:.01em; color:var(--primary-ink); }
+.indicatorTitle { display:flex; align-items:center; gap:7px; font-size:15px; font-weight:500; letter-spacing:.01em; color:var(--primary-ink); }
 
 .indicatorTitle svg { flex:none; opacity:.8; }
 
-.indicatorTag { margin-left:auto; font-size:13px; font-weight:500; text-align:right; }
+.indicatorTag { margin-left:auto; font-size:13px; font-weight:400; text-align:right; }
 
-.bigFigure { font-size:26px; line-height:1.1; font-weight:600; letter-spacing:var(--track-display); color:var(--text-strong); }
+.bigFigure { font-size:26px; line-height:1.1; font-weight:500; letter-spacing:var(--track-display); color:var(--text-strong); }
 
 /* Sayısal sıkı aralık ATR'nin küçük açıklama etiketine sızmasın: 320px'de
    "Fiyata Oranı" tek kelime gibi görünüyordu. */
@@ -39,7 +39,7 @@
 
 .row dt { color:var(--text-body); }
 
-.row dd { display:flex; align-items:baseline; gap:8px; font-weight:600; color:var(--text-strong); letter-spacing:var(--track-title); }
+.row dd { display:flex; align-items:baseline; gap:8px; font-weight:500; color:var(--text-strong); letter-spacing:var(--track-title); }
 
 /* GÖSTERGE RAYLARI TEK DİLDE (18 Ekim). Kulvar `--line-soft`, şerit 5
    piksel, sıfır/eşik çizgisi `--line-strong` — CLAUDE.md'deki grafik dili.
@@ -95,9 +95,9 @@
 /* Pivot satırında kısaltma ve adı: kalın kısaltma, yanında sessiz ad. */
 .pivotLabel { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 7px; }
 
-.pivotLabel b { font-weight:600; letter-spacing:.01em; color:var(--text-strong); }
+.pivotLabel b { font-weight:500; letter-spacing:.01em; color:var(--text-strong); }
 
-.pivotLabel span { font-size:var(--text-nano); font-weight:600; color:var(--text-muted); }
+.pivotLabel span { font-size:var(--text-nano); font-weight:400; color:var(--text-muted); }
 
 .indicatorNote { font-size:13px; line-height:1.55; color:var(--text-muted); text-wrap:pretty; }
 
@@ -142,13 +142,13 @@
 
 .pivotRail > b[data-out] { background:var(--premium-surface); box-shadow:inset 0 0 0 2px var(--text-strong); }
 
-.pivotTicks { position:relative; height:14px; margin-inline:8px; font-size:13px; font-weight:500; line-height:14px; letter-spacing:.02em; color:var(--text-muted); }
+.pivotTicks { position:relative; height:14px; margin-inline:8px; font-size:13px; font-weight:400; line-height:14px; letter-spacing:.02em; color:var(--text-muted); }
 
 .pivotTicks > span { position:absolute; transform:translateX(-50%); }
 
 .rsiDial text { fill:var(--text-muted); font-size:10px; }
 
-.rsiValue { position:absolute; bottom:8%; left:0; right:0; text-align:center; color:var(--text-strong); font-size:30px; font-weight:600; line-height:1; letter-spacing:var(--track-display); }
+.rsiValue { position:absolute; bottom:8%; left:0; right:0; text-align:center; color:var(--text-strong); font-size:30px; font-weight:500; line-height:1; letter-spacing:var(--track-display); }
 
 .rsiValue span { display:block; margin-top:5px; font-size:13px; color:var(--text-muted); letter-spacing:0; }
 
@@ -212,7 +212,7 @@
 
 .rsiDial { flex:none; width:100%; max-width:280px; margin-inline:auto; }
 
-.rsiValue { font-size:36px; font-weight:600; letter-spacing:var(--track-display); }
+.rsiValue { font-size:36px; font-weight:500; letter-spacing:var(--track-display); }
 
 .rsiZones { grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px; padding-top:12px; border-top:1px solid var(--line-soft); }
 
@@ -220,6 +220,6 @@
 
 .volumeRatio { margin-top:0; padding-top:0; gap:10px; }
 
-.volumeRatio .bigFigure { font-weight:600; letter-spacing:var(--track-display); }
+.volumeRatio .bigFigure { font-weight:500; letter-spacing:var(--track-display); }
 
 .volumeRatio + .rows { margin-top:2px; }

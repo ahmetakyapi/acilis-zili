@@ -58,7 +58,7 @@
    Beliriş DİKEY: eski satır animasyonu sağdan 14 piksel kayıyordu ve
    dökülme boyunca sayfanın sağında geçici bir taşma açıyordu. */
 .menuGroups { display:grid; gap:26px; }
-.menuGroupTitle { padding-bottom:9px; border-bottom:1px solid var(--line); margin:0 2px 8px; font-size:15px; font-weight:700; letter-spacing:.01em; color:var(--text-body); }
+.menuGroupTitle { padding-bottom:9px; border-bottom:1px solid var(--line); margin:0 2px 8px; font-size:15px; font-weight:600; letter-spacing:.01em; color:var(--text-body); }
 .menuTiles { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
 @media(min-width:640px) { .menuTiles { grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px; } }
 @media(min-width:1024px) { .menuTiles { grid-template-columns:repeat(4, minmax(0, 1fr)); } }
@@ -79,9 +79,9 @@
 .menuTile:active { scale:.98; }
 .menuIcon { display:grid; width:34px; height:34px; place-items:center; border-radius:10px; background:var(--primary-wash); color:var(--primary-ink); transition:background-color 220ms var(--ease-brand), color 220ms var(--ease-brand); }
 .menuTileText { display:contents; }
-.menuTileText b { min-width:0; font-size:14.5px; font-weight:650; line-height:1.2; letter-spacing:var(--track-title); color:var(--text-strong); }
+.menuTileText b { min-width:0; font-size:14.5px; font-weight:500; line-height:1.2; letter-spacing:var(--track-title); color:var(--text-strong); }
 /* Canlı künye (25 Ekim): Hisseyi Bil'in yanında bugünün bulmaca numarası. */
-.menuLive { margin-left:6px; font-family:var(--font-mono); font-size:13px; font-weight:600; color:var(--text-muted); white-space:nowrap; }
+.menuLive { margin-left:6px; font-family:var(--font-mono); font-size:13px; font-weight:400; color:var(--text-muted); white-space:nowrap; }
 .menuTileText small { grid-column:1 / -1; padding-right:18px; display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2; font-size:13px; line-height:1.4; color:var(--text-muted); }
 .menuArrow { position:absolute; right:12px; bottom:13px; color:var(--text-muted); transition:color 220ms var(--ease-brand), translate 220ms var(--ease-brand); }
 .menuTile:focus-visible { background:var(--primary-tint); border-color:var(--primary); }

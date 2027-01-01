@@ -7,7 +7,7 @@
 .cover { min-width: 0; container: cover / inline-size; }
 .head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; }
 .meta { color: var(--text-muted); font-size: 13px; }
-.solo { font-size: var(--text-lead); font-weight: 700; letter-spacing: var(--track-title); color: var(--text-strong); }
+.solo { font-size: var(--text-lead); font-weight: 600; letter-spacing: var(--track-title); color: var(--text-strong); }
 
 .tabs { display: flex; align-items: baseline; gap: 20px; }
 /* 44 piksellik dokunma kutusu, satır yüksekliğini değiştirmeden: eksi
@@ -22,7 +22,7 @@
   font-size: var(--text-lead);
   /* 700 → 600 (19 Aralık 2026, mobil tur — "kalın detaylar"): sekme bir
      seçim, başlık değil; seçili olanı mürekkep tonu ve alt çizgi söylüyor. */
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: var(--track-title);
   line-height: 1.375;
   cursor: pointer;

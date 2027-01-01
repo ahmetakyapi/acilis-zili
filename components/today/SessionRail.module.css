@@ -7,7 +7,7 @@
 /* Zil adları çentiğin üstünde, ortalı. Sayacın saydığı zil koyu, öteki
    soluk — çentiklerin kendi renk kuralıyla aynı. */
 .bells { position:relative; height:20px; margin-bottom:4px; }
-.bellLabel { position:absolute; bottom:0; transform:translateX(-50%); font-size:var(--text-small); font-weight:600; line-height:1.2; white-space:nowrap; color:var(--text-muted); }
+.bellLabel { position:absolute; bottom:0; transform:translateX(-50%); font-size:var(--text-small); font-weight:400; line-height:1.2; white-space:nowrap; color:var(--text-muted); }
 .bellLabel[data-target] { color:var(--text-strong); font-size:var(--text-read); }
 /* TEK ŞERİT, BİR KADEME KALIN (2 Aralık 2026; gerekçe SessionRail.tsx →
    "TEK ŞERİT"). Oluk 8 → 10, eksen 16 → 26: oluk 7–17, "kalan" çerçevesi
@@ -78,11 +78,11 @@
    `--text-muted`i açık temada beyaz kartın üstünde 4,04:1'e düşürüyordu
    (axe, 1440; AA 4,5 ister) — README'deki 5,28'lik ayar tam bu yüzden
    yapılmıştı. Zil adları 600 (`.bellLabel`), bant adları 500; ayrım o. */
-.bandLabel { position:absolute; bottom:0; font-size:var(--text-nano); font-weight:500; line-height:1.2; white-space:nowrap; color:var(--text-muted); }
+.bandLabel { position:absolute; bottom:0; font-size:var(--text-nano); font-weight:400; line-height:1.2; white-space:nowrap; color:var(--text-muted); }
 .bandLabel[data-align="center"] { transform:translateX(-50%); }
 /* Gece kesitinin adı bant adlarından bir kademe koyu değil, aynı sessizlikte;
    yalnız 600 — taralı kesit adını taşımazsa okunmuyor. */
-.bandLabel[data-kind="night"] { font-weight:600; }
+.bandLabel[data-kind="night"] { font-weight:500; }
 /* Saat cetveli: şeridin altında, tam saatte 3, dört saatte bir 6 piksel. */
 .hour { position:absolute; top:25px; width:1px; height:3px; transform:translateX(-.5px); background:var(--line-strong); }
 .hour[data-major] { height:4px; background:var(--text-muted); }
@@ -93,17 +93,17 @@
    piksel; dokunma alanı `::before` ile 40'a tamamlanıyor, görünen ölçü
    küçük kalıyor. */
 .lane { position:relative; display:flex; justify-content:space-between; align-items:center; min-height:26px; margin-top:4px; }
-.end { font-size:var(--text-small); font-weight:500; color:var(--text-muted); }
+.end { font-size:var(--text-small); font-weight:400; color:var(--text-muted); }
 .end[data-covered] { visibility:hidden; }
 /* Gece ile seans arasındaki sınırın saati (ön seans başı), çentiğin altında. */
 .boundary { position:absolute; top:50%; transform:translate(-50%, -50%); white-space:nowrap; }
 /* Basışta ölçekle çöker (evin tek lehçesi, BUTTON_BASE) — `transform`
    konumu taşıdığı için çökme ayrı `scale` özelliğinde. */
-.marker { position:absolute; top:1px; z-index:1; display:flex; align-items:center; justify-content:center; gap:2px; min-width:28px; height:24px; padding:0 6px; border:1px solid var(--line); border-radius:var(--radius-sm); background:var(--premium-surface); color:var(--text-strong); font-size:var(--text-small); font-weight:600; cursor:pointer; transform:translateX(-50%); scale:1; transition:border-color 180ms var(--ease-brand), background-color 180ms var(--ease-brand), scale 120ms var(--ease-brand); }
+.marker { position:absolute; top:1px; z-index:1; display:flex; align-items:center; justify-content:center; gap:2px; min-width:28px; height:24px; padding:0 6px; border:1px solid var(--line); border-radius:var(--radius-sm); background:var(--premium-surface); color:var(--text-strong); font-size:var(--text-small); font-weight:500; cursor:pointer; transform:translateX(-50%); scale:1; transition:border-color 180ms var(--ease-brand), background-color 180ms var(--ease-brand), scale 120ms var(--ease-brand); }
 .marker:active { scale:.95; }
 .marker::before { content:""; position:absolute; inset:-8px -4px; }
 .marker { gap:5px; }
-.marker small { color:var(--text-muted); font-size:var(--text-tiny); font-weight:600; }
+.marker small { color:var(--text-muted); font-size:var(--text-tiny); font-weight:400; }
 .marker[data-released] { border-color:color-mix(in srgb, var(--up) 45%, transparent); color:var(--up); }
 .marker:hover { border-color:var(--primary-faint); background:var(--primary-tint); }
 .marker:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }

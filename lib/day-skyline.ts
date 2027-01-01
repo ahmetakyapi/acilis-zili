@@ -1092,6 +1092,18 @@ export function skylineLayout({
   return { mode: modeName, width: mode.width, domain, rows, picks };
 }
 
+/**
+ * Günün en kalabalık sırası: bina eni toplamı en büyük olan (en = piyasa
+ * değeri). Telefonda katlı şerit yalnız bunu gösterir. İlk sırayı göstermek
+ * yanlıştı (1 Ocak 2027, canlı): sıralar sektörün günlük değişimine göre
+ * diziliyor ve düşüş gününde en büyük sektör (Teknoloji) katın altında,
+ * küçük üç sektör açıkta kalıyordu.
+ */
+export function mainRowIndex(layout: Pick<SkyLayout, "rows">): number {
+  const loads = layout.rows.map((row) => row.buildings.reduce((sum, building) => sum + building.w, 0));
+  return loads.indexOf(Math.max(...loads));
+}
+
 /** Telefonda yan yana iki tabela arası (birim). */
 const SIGN_GAP = 4;
 

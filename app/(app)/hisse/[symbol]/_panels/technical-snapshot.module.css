@@ -22,12 +22,12 @@
 }
 .tile + .tile { border-top:1px solid var(--line-soft); }
 .tile dd { min-width:0; margin:0; }
-.tile dt { grid-area:name; min-width:0; color:var(--text-strong); font-size:15px; font-weight:600; line-height:20px; }
+.tile dt { grid-area:name; min-width:0; color:var(--text-strong); font-size:15px; font-weight:500; line-height:20px; }
 .tileWord { grid-area:word; color:var(--text-muted); font-size:13px; line-height:18px; }
 .tileWord:empty { display:none; }
 .tileVisual { grid-area:visual; display:flex; align-items:center; justify-content:center; }
 .tileValue { grid-area:value; text-align:right; }
-.tileValue strong { color:var(--text-strong); font-size:17px; font-weight:600; line-height:1.2; letter-spacing:var(--track-title); white-space:nowrap; }
+.tileValue strong { color:var(--text-strong); font-size:17px; font-weight:500; line-height:1.2; letter-spacing:var(--track-title); white-space:nowrap; }
 .tileDetail { grid-area:detail; display:flex; flex-wrap:wrap; gap:0 12px; margin-top:2px; color:var(--text-muted); font-size:13px; line-height:18px; }
 .tile .tileDetail:empty { display:none; }
 /* Satırda çizim yalın: eşik ve sıfır rakamı geniş düzende. */
@@ -57,7 +57,7 @@
 /* Şerit ölçeği: kulvar dipte, eşik/sıfır etiketi çentiğin üstünde. */
 .meter { position:relative; flex:1; min-width:0; height:30px; margin-inline:4px; }
 .meter > :global(.value-lane) { position:absolute; right:0; bottom:7px; left:0; }
-.meterTick { position:absolute; top:0; color:var(--text-muted); font-size:13px; font-weight:500; line-height:1; white-space:nowrap; translate:-50% 0; }
+.meterTick { position:absolute; top:0; color:var(--text-muted); font-size:13px; font-weight:400; line-height:1; white-space:nowrap; translate:-50% 0; }
 
 /* RSI yarım ay ölçer: halka 6 piksel (ölçekten bağımsız), dilim ucu düz. */
 .arc { display:block; width:min(100%,112px); height:auto; overflow:visible; }
@@ -69,22 +69,22 @@
 .arcValue[data-tone="up"] { stroke:var(--up); }
 .arcValue[data-tone="down"] { stroke:var(--down); }
 .arcDot { fill:var(--text-strong); stroke:var(--premium-surface,var(--surface-solid)); stroke-width:2.5px; vector-effect:non-scaling-stroke; }
-.arcMark { fill:var(--text-muted); font-size:11px; font-weight:500; }
+.arcMark { fill:var(--text-muted); font-size:11px; font-weight:400; }
 
 /* ---- 50/200 kesişmesi: ikonlu tek satır ---- */
-.cross { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:0 10px; margin-top:12px; color:var(--text-strong); font-size:13px; font-weight:600; line-height:1.4; }
+.cross { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:0 10px; margin-top:12px; color:var(--text-strong); font-size:13px; font-weight:500; line-height:1.4; }
 .crossIcon { flex:none; width:22px; height:22px; padding:3px; border-radius:7px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
 .cross[data-kind="golden"] .crossIcon { color:var(--up); background:color-mix(in srgb, var(--up) 14%, transparent); }
 .cross[data-kind="death"] .crossIcon { color:var(--down); background:color-mix(in srgb, var(--down) 14%, transparent); }
 .crossText { min-width:0; }
 .crossIcon { grid-row:1 / span 2; }
-.crossWhen { grid-column:2; color:var(--text-muted); font-weight:500; }
+.crossWhen { grid-column:2; color:var(--text-muted); font-weight:400; }
 
 /* ---- Seviye şeridi ---- */
 .levels { margin-top:14px; padding-top:12px; border-top:1px solid var(--line-soft); }
 .levelsHead { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 12px; }
-.levelsHead h3 { color:var(--text-strong); font-size:15px; font-weight:600; line-height:1.3; }
-.place { color:var(--text-body); font-size:13px; font-weight:500; line-height:1.4; }
+.levelsHead h3 { color:var(--text-strong); font-size:15px; font-weight:500; line-height:1.3; }
+.place { color:var(--text-body); font-size:13px; font-weight:400; line-height:1.4; }
 
 .scaleWrap { container-type:inline-size; min-width:0; }
 .scale { position:relative; margin-top:10px; }
@@ -97,8 +97,8 @@
 }
 .priceTag[data-align="start"] { translate:-10px 0; }
 .priceTag[data-align="end"] { translate:calc(-100% + 10px) 0; }
-.priceTag small { color:var(--text-muted); font-size:13px; font-weight:500; }
-.priceTag b { color:var(--text-strong); font-size:16px; font-weight:600; letter-spacing:var(--track-title); }
+.priceTag small { color:var(--text-muted); font-size:13px; font-weight:400; }
+.priceTag b { color:var(--text-strong); font-size:16px; font-weight:500; letter-spacing:var(--track-title); }
 
 /* Kulvar bu şeridin kahramanı: 12 piksel (arayuz.md: satırın kahramanı
    12–14). Destek ve direnç kuşakları kulvarın içinde soluk yön tonunda. */
@@ -116,11 +116,11 @@
 /* Pivot etiketleri çentiklerin altında; yakın olanlar itilmiş (`spreadLabels`). */
 .labels { position:relative; height:38px; margin-top:2px; }
 .label { position:absolute; top:0; display:flex; flex-direction:column; align-items:center; gap:2px; translate:-50% 0; white-space:nowrap; }
-.label small { font-size:13px; font-weight:500; line-height:1.2; }
+.label small { font-size:13px; font-weight:400; line-height:1.2; }
 .label[data-side="support"] small { color:var(--up); }
 .label[data-side="resistance"] small { color:var(--down); }
 .label[data-side="pivot"] small { color:var(--text-body); }
-.label b { color:var(--text-strong); font-size:13px; font-weight:600; line-height:1.2; }
+.label b { color:var(--text-strong); font-size:13px; font-weight:500; line-height:1.2; }
 .longName { display:none; }
 .key { margin-top:6px; color:var(--text-muted); font-size:13px; line-height:1.4; }
 @container (min-width:560px) {
@@ -135,10 +135,10 @@
   margin-top:10px; padding-top:10px; border-top:1px solid var(--line-soft);
 }
 .atrSwatch { width:18px; height:10px; border-radius:4px; background:color-mix(in srgb, var(--text-strong) 11%, transparent); }
-.atrLabel { grid-column:2; color:var(--text-strong); font-size:13px; font-weight:600; line-height:1.35; }
+.atrLabel { grid-column:2; color:var(--text-strong); font-size:13px; font-weight:500; line-height:1.35; }
 .atr:not([data-band]) .atrLabel { grid-column:1 / 3; }
 .atrValue { display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:baseline; gap:2px 8px; text-align:right; }
-.atrValue b { color:var(--text-strong); font-size:16px; font-weight:600; }
+.atrValue b { color:var(--text-strong); font-size:16px; font-weight:500; }
 .atrValue span { color:var(--text-muted); font-size:13px; }
 .atrHint { grid-column:1 / -1; color:var(--text-muted); font-size:13px; line-height:1.5; }
 

@@ -193,7 +193,7 @@
   border-radius: 0.65rem;
   color: var(--text-body);
   font-size: var(--text-small);
-  font-weight: 500;
+  font-weight: 400;
   white-space: nowrap;
   scale: 1;
   transition: color 180ms var(--ease-brand), background-color 180ms var(--ease-brand), scale 120ms var(--ease-brand);

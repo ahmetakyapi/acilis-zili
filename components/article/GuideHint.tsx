@@ -3,6 +3,7 @@ import { CaretRight } from "@phosphor-icons/react/dist/ssr";
 import { GlyphTile } from "@/components/article/GlyphTile";
 import { guideArticle } from "@/content/guide";
 import { cn } from "@/lib/utils";
+import styles from "./GuideHint.module.css";
 
 /**
  * Ekranın altındaki "bunu anlamak için" şeridi.
@@ -21,6 +22,10 @@ import { cn } from "@/lib/utils";
  * iki kartın biri 3D minyatür + küçük harf, öteki mavi karo taşıyordu ve iki
  * ayrı bileşen gibi okunuyordu. Hepsi `GlyphTile`; minyatür sayfa kapağında
  * kalıyor. Etiket de öteki bölümlerle aynı başlık.
+ *
+ * TELEFONDA TEK PANEL, SATIRLAR (1 Ocak 2027, üçüncü tur): hisse sayfasında
+ * dört ayrı kart ~460 piksel tutuyordu. Kartlar tek panelin kıl çizgili
+ * satırları oldu (`GuideHint.module.css`).
  */
 export function GuideHint({
   slugs,
@@ -49,6 +54,7 @@ export function GuideHint({
       <h2 className="px-(--panel-inset) text-lead font-semibold">{label}</h2>
       <div
         className={cn(
+          styles.list,
           "grid gap-3",
           layout === "stack"
             ? "grid-cols-1"
@@ -73,7 +79,7 @@ export function GuideHint({
                da onunla birlikte iner. Simge ve ok iki satırı birden
                kaplayıp kendi içinde ortalanıyor; dolgu iki kartta da aynı
                olduğu için hizayı bozmuyor. */
-            className="panel panel-hover row-span-2 grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-subgrid gap-x-3 gap-y-0.5 p-3.5 max-sm:px-4 transition-colors"
+            className={cn(styles.item, "panel panel-hover row-span-2 grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-subgrid gap-x-3 gap-y-0.5 p-3.5 max-sm:px-4 transition-colors")}
           >
             <span className="row-span-2 grid place-items-center">
               {/* 36 → 44 (10 Kasım, telefon turu): üç harfli işaret 10,08 →

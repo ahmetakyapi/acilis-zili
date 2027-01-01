@@ -18,18 +18,18 @@
 /* Birim sayıdan KOPMAZ: "54,2 Mr $" tek parça (CLAUDE.md "ölçü ızgarası").
    Sürpriz sayının yanında; dar sütunda sayının altına iner, sayı bölünmez. */
 .value { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 8px; }
-.value b { color:var(--text-strong); font-size:18px; line-height:1.25; font-weight:600; letter-spacing:var(--track-display); white-space:nowrap; }
+.value b { color:var(--text-strong); font-size:18px; line-height:1.25; font-weight:500; letter-spacing:var(--track-display); white-space:nowrap; }
 /* Açıklanmamış ölçü bir TAHMİN: aynı puntoda ama bir ton soluk, açıklanan
    sayıyla aynı ağırlıkta okunmasın. */
-.figure:not([data-released]) .value b { color:var(--text-body); font-weight:600; }
+.figure:not([data-released]) .value b { color:var(--text-body); font-weight:500; }
 
 /* Sürpriz rengi yalnızca yönden; eşitse nötr. */
-.surprise { color:var(--text-muted); font-size:15px; font-weight:500; letter-spacing:var(--track-title); white-space:nowrap; }
+.surprise { color:var(--text-muted); font-size:15px; font-weight:400; letter-spacing:var(--track-title); white-space:nowrap; }
 .surprise[data-dir="beat"] { color:var(--up); }
 .surprise[data-dir="miss"] { color:var(--down); }
 
 .foot { color:var(--text-muted); font-size:13px; line-height:1.35; }
-.foot span { color:var(--text-body); font-weight:600; white-space:nowrap; }
+.foot span { color:var(--text-body); font-weight:500; white-space:nowrap; }
 
 /* Sonuç panelindeki şirket satırı — DİSPLAY SAYI (1 Aralık 2026, sahibinin
    isteği: "çok daha görsel ve çok daha iyi"). 28 Ekim'de ad ile değer aynı
@@ -42,7 +42,7 @@
 .figures[data-variant="detail"] { column-gap:24px; }
 .figures[data-variant="detail"] .figure { padding-left:14px; }
 .figures[data-variant="detail"] dt { font-size:15px; }
-.figures[data-variant="detail"] .value b { font-size:24px; font-weight:600; line-height:1.15; }
+.figures[data-variant="detail"] .value b { font-size:24px; font-weight:500; line-height:1.15; }
 .figures[data-variant="detail"] .figure:not([data-released]) .value b { color:var(--text-strong); }
 .figures[data-variant="detail"] .surprise { font-size:16px; }
 /* Detay sütunları KOLONU PAYLAŞIR, max-content DEĞİL (14 Ekim, ölçüldü):
@@ -94,7 +94,7 @@
 .figures[data-variant="feature"] { grid-auto-flow:row; grid-template-rows:none; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:16px 24px; }
 .figures[data-variant="feature"] .figure { grid-row:span 3; padding-left:14px; }
 .figures[data-variant="feature"] dt { font-size:15px; }
-.figures[data-variant="feature"] .value b { font-size:28px; font-weight:600; line-height:1.1; }
+.figures[data-variant="feature"] .value b { font-size:28px; font-weight:500; line-height:1.1; }
 .figures[data-variant="feature"] .figure:not([data-released]) .value b { color:var(--text-strong); }
 .figures[data-variant="feature"] .figure[data-plain] .value b { color:var(--text-body); }
 .figures[data-variant="feature"] .surprise { font-size:16px; }

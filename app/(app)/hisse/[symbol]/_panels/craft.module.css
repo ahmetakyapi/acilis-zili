@@ -29,9 +29,9 @@
    çizgilerinin hizasında, dikeyde ortalı. */
 /* Okuma: cümle (14/600, kartın sonucu) ve altında üç fark hapı. */
 .maReading { display:flex; flex-direction:column; gap:8px; padding:2px 0 4px; }
-.maReading > p { margin:0; color:var(--text-strong); font-size:16px; font-weight:600; line-height:1.45; }
+.maReading > p { margin:0; color:var(--text-strong); font-size:16px; font-weight:500; line-height:1.45; }
 .maReading > ul { display:flex; flex-wrap:wrap; gap:6px 14px; margin:0; padding:0; list-style:none; }
-.maReading > ul > li { display:inline-flex; align-items:center; gap:6px; color:var(--text-body); font-size:13px; font-weight:600; }
+.maReading > ul > li { display:inline-flex; align-items:center; gap:6px; color:var(--text-body); font-size:13px; font-weight:500; }
 .maStage { display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:12px; min-height:0; flex:1 1 auto; }
 .maStage > .maPlot { min-width:0; }
 /* Etiketlerin kendi genişliği sağ sütunu belirler. Mutlak konumda
@@ -45,8 +45,8 @@
 .maEnds > li::before { content:""; flex:none; width:14px; border-top:2px solid var(--text-muted); }
 .maEnds > li[data-window="100"]::before { border-top-style:dashed; }
 .maEnds > li[data-window="200"]::before { border-top-style:dotted; }
-.maEnds b { color:var(--text-body); font-weight:600; }
-.maEnds > li > span { margin-left:auto; color:var(--text-strong); font-weight:600; }
+.maEnds b { color:var(--text-body); font-weight:500; }
+.maEnds > li > span { margin-left:auto; color:var(--text-strong); font-weight:500; }
 @media (max-width:767px) { .maPlot { min-height:100px; flex:none; height:100px; } .maStage { flex:none; } }
 @media (max-width:479px) { .maPlot { height:112px; } }
 
@@ -82,18 +82,18 @@ table.emWide td.emLaneCell { width:100%; padding-inline:14px; }
    yarısını ayırıyor; başlığı ekran okuyucuya `colgroup` başlığı. */
 .emLaneBandStrong { background:color-mix(in srgb, var(--text-strong) 15%, transparent); }
 .emSummary tr:first-child > * { border-top:0; }
-table.emWide tr.emDivider > th { padding:14px 0 4px; color:var(--text-muted); font-size:13px; font-weight:600; text-align:left; }
+table.emWide tr.emDivider > th { padding:14px 0 4px; color:var(--text-muted); font-size:13px; font-weight:400; text-align:left; }
 table.emWide tr.emDivider + tr > * { border-top:0; }
 
 
 /* ORTALAMA SATIRLARI (19 Aralık 2026, mobil turu 3; gerekçe MovingAverages.tsx
    → "SATIR SATIR YER VE UZAKLIK"). Ad · taraf · uzaklık hapı üç hizalı sütun;
    hap `max-content` sütunda (sabit genişlikte sıkışmasın, arayuz.md). */
-.maReading > p { font-size: var(--text-base); font-weight: 500; color: var(--text-body); }
+.maReading > p { font-size: var(--text-base); font-weight: 400; color: var(--text-body); }
 .maReading > ul.maRows { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr) max-content; gap: 0 12px; }
 /* ÇİZGİ SATIRIN KENDİSİNDE (1 Ocak 2027). Satır `contents`ti, çizgiyi üç hücre
    ayrı çiziyordu: sütun aralarında kesik, hapın altında hiç yok. Alt ızgara
    hizayı korur, çizgi tek parça. */
 .maReading > ul.maRows > li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; min-height: 40px; align-items: center; border-top: 1px solid var(--line-soft); }
-.maRows > li > :first-child { color: var(--text-body); font-size: var(--text-small); font-weight: 500; }
-.maSide { color: var(--text-muted); font-size: var(--text-small); font-weight: 500; }
+.maRows > li > :first-child { color: var(--text-body); font-size: var(--text-small); font-weight: 400; }
+.maSide { color: var(--text-muted); font-size: var(--text-small); font-weight: 400; }

@@ -46,7 +46,7 @@
 /* Kimlik: logo 32 · sembol/ad · rozet. */
 .head { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .identity { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 2px; }
-.symbol { margin: 0; font-size: var(--text-read); font-weight: 700; line-height: 1.2; color: var(--text-strong); }
+.symbol { margin: 0; font-size: var(--text-read); font-weight: 600; line-height: 1.2; color: var(--text-strong); }
 /* Ad tek satırda kırpılır, DÖNEM KIRPILMAZ: hangi çeyreğin okunduğu
    satırın temel bilgisi (19 Aralık mobil turda "3Ç …" kesiliyordu). Ad
    kendi kutusunda kırpılıyor, dönem yanında kendi eninde. */
@@ -83,10 +83,10 @@
   padding-block: 10px;
 }
 .figure + .figure { border-top: 1px solid var(--line-soft); }
-.figure dt { grid-area: label; font-size: var(--text-tiny); font-weight: 500; color: var(--text-muted); }
+.figure dt { grid-area: label; font-size: var(--text-tiny); font-weight: 400; color: var(--text-muted); }
 .figure dd { margin: 0; min-width: 0; }
-.actual { grid-area: actual; font-size: var(--text-read); font-weight: 600; letter-spacing: var(--track-title); color: var(--text-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pct { grid-area: pct; font-size: var(--text-small); font-weight: 600; white-space: nowrap; }
+.actual { grid-area: actual; font-size: var(--text-read); font-weight: 500; letter-spacing: var(--track-title); color: var(--text-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pct { grid-area: pct; font-size: var(--text-small); font-weight: 500; white-space: nowrap; }
 .figure .note { grid-area: note; margin-top: 2px; font-size: var(--text-tiny); color: var(--text-muted); overflow-wrap: anywhere; }
 .figure .lane { grid-area: lane; display: grid; margin-top: 8px; }
 
@@ -105,7 +105,7 @@
 }
 .date { min-width: 0; white-space: nowrap; }
 .reaction { display: inline-flex; align-items: baseline; gap: 6px; margin-left: auto; white-space: nowrap; }
-.reaction b { font-size: var(--text-small); font-weight: 600; }
+.reaction b { font-size: var(--text-small); font-weight: 500; }
 
 /* Görünüm seçici (AnalysisTable) */
 .toggle {
@@ -127,7 +127,7 @@
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
   font-size: var(--text-small);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-body);
   transition: background-color 180ms var(--ease-brand), color 180ms var(--ease-brand);
 }

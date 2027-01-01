@@ -71,13 +71,13 @@
 .identity { min-width:0; display:flex; align-items:baseline; gap:6px; line-height:1.3; }
 .identity b {
   flex:none; color:var(--text-strong); font-size:var(--text-base);
-  font-weight:700; letter-spacing:var(--track-title);
+  font-weight:600; letter-spacing:var(--track-title);
 }
 .identity > span {
   min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
   color:var(--text-muted); font-size:var(--text-small); font-weight:400;
 }
-.more { color:var(--primary-ink); font-size:var(--text-small); font-weight:600; white-space:nowrap; }
+.more { color:var(--primary-ink); font-size:var(--text-small); font-weight:500; white-space:nowrap; }
 .more:only-child { grid-column:1 / -1; justify-self:start; }
 /* Yedek şirket satırı (21 Aralık 2026): ilk satırın altında, aynı üç
    sütunda; buton ilk satırda kalır. Sınıfın `display:grid`i UA'nın
@@ -128,8 +128,8 @@
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
   width: 100%; height: 44px; color: var(--text-body);
 }
-.tileWeekday { font-size: var(--text-tiny); font-weight:600; line-height: 1.1; color: var(--text-muted); white-space: nowrap; }
-.tileNumber { font-size: var(--text-title); font-weight:600; line-height: 1; color: var(--text-strong); }
+.tileWeekday { font-size: var(--text-tiny); font-weight:400; line-height: 1.1; color: var(--text-muted); white-space: nowrap; }
+.tileNumber { font-size: var(--text-title); font-weight:500; line-height: 1; color: var(--text-strong); }
 /* Karonun gri zemini kalktı (1 Ocak 2027): gün adı ve numara düz metin.
    Yakın gün (Bugün / Yarın) güçlü mürekkeple. */
 .tile[data-near] .tileWeekday { color: var(--text-strong); }
@@ -137,10 +137,10 @@
 /* ---- Saat ---- */
 .time {
   display: inline-flex; align-items: baseline; gap: 3px;
-  font-size: var(--text-read); font-weight:600; line-height: 20px; color: var(--text-strong);
+  font-size: var(--text-read); font-weight:500; line-height: 20px; color: var(--text-strong);
   white-space: nowrap;
 }
-.zone { font-size: var(--text-tiny); font-weight: 600; color: var(--text-muted); }
+.zone { font-size: var(--text-tiny); font-weight: 400; color: var(--text-muted); }
 /* Saati açıklanmamış olay: "Saat / Belirsiz" iki satırda (`min-content`),
    12/600 soluk künye. Tek satırda 76 piksel tutup saat sütununu (max-content,
    subgrid) bütün satırlar için genişletirdi; iki satırda ~46 piksel, en geniş
@@ -150,7 +150,7 @@
   width: min-content;
   padding-top: 2px;
   font-size: var(--text-tiny);
-  font-weight: 600;
+  font-weight: 400;
   line-height: 14px;
   color: var(--text-muted);
   white-space: normal;
@@ -158,7 +158,7 @@
 
 /* ---- Olay ---- */
 .title { min-width: 0; font-size: var(--text-base); line-height: 20px; color: var(--text-body); text-wrap: pretty; overflow-wrap:anywhere; }
-.event[data-high] .title { font-weight:600; color: var(--text-strong); }
+.event[data-high] .title { font-weight:500; color: var(--text-strong); }
 
 /* ---- Önem çubuğu: üç basamak, yüksek üçü / orta ikisi dolu ---- */
 .impact { display: inline-flex; align-items: flex-end; gap: 2px; height: 20px; padding-bottom: 5px; }

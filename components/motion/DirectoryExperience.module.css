@@ -11,7 +11,7 @@
 /* Başlık satırı: solda h1, sağda ekranın tek denetimi (varsa). h1'in dış
    boşluğu satıra taşınıyor; denetim onunla ortalanıyor. */
 .heroTitle { display:flex; align-items:center; justify-content:space-between; gap:10px 16px; margin:0 0 13px; }
-.hero h1 { margin:10px 0 13px; font-size:var(--heading-page); line-height:1.04; letter-spacing:var(--track-display); font-weight:600; color:var(--text-strong); }
+.hero h1 { margin:10px 0 13px; font-size:var(--heading-page); line-height:1.04; letter-spacing:var(--track-display); font-weight:500; color:var(--text-strong); }
 .heroTitle h1 { margin:0; }
 /* Telefonda paylaş en sağda. Hafta/Ay gibi ek bir denetim varsa başlıkla
    yarışmak yerine aynı kapağın sonraki satırına geçer. */
@@ -39,7 +39,7 @@
 .heroLead > :first-child { grid-row:span 2; }
 .heroLead > .byline { grid-column:2; align-self:start; }
 .heroLead > h1 { align-self:end; }
-.byline { color:var(--text-muted); font-size:16px; font-weight:500; line-height:1.4; overflow-wrap:anywhere; }
+.byline { color:var(--text-muted); font-size:16px; font-weight:400; line-height:1.4; overflow-wrap:anywhere; }
 .description { max-width:52ch; color:var(--text-body); font-size:16px; line-height:1.7; text-wrap:pretty; }
 /* Paylaş düğmesi açıklamanın ardında (`PageShare`, 30 Eylül). Düğme kendi
    dolgusunu taşıdığı için sol kenar metinle hizalansın diye −8 piksel. */
@@ -47,13 +47,13 @@
 .metrics { display:flex; flex-wrap:wrap; gap:20px 34px; margin-top:24px; }
 .metrics > div { display:flex; flex-direction:column; gap:5px; }
 .metrics dt { order:2; font-size:13px; color:var(--text-muted); }
-.metrics dd { font-size:26px; line-height:1.15; letter-spacing:var(--track-display); font-weight:550; color:var(--text-strong); }
-.visualHeading { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:22px; font-size:16px; font-weight:600; color:var(--text-strong); }
+.metrics dd { font-size:26px; line-height:1.15; letter-spacing:var(--track-display); font-weight:400; color:var(--text-strong); }
+.visualHeading { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:22px; font-size:16px; font-weight:500; color:var(--text-strong); }
 .visualHeading > span { font-size:13px; font-weight:450; color:var(--text-muted); }
 .distribution { display:grid; gap:18px; }
 .distribution a { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:9px 16px; color:var(--text-body); font-size:15px; transition:color .2s var(--ease-brand); }
 .distribution a:hover { color:var(--primary-ink); }
-.distribution b { color:var(--text-strong); font-weight:600; }
+.distribution b { color:var(--text-strong); font-weight:500; }
 .distributionTrack { grid-column:1/-1; display:block; height:7px; overflow:hidden; border-radius:3px; background:var(--rail-track); }
 /* Şerit artık kapağın İÇİNDE (bkz. /sirketler). Kendi kutusu yok: kapağın
    zemini ve kenarlığı zaten var, ikinci bir çerçeve kutu içinde kutu
@@ -109,7 +109,7 @@
 .tabs { margin-inline:0; padding:7px 10px; border:1px solid var(--line); border-radius:15px; background:var(--premium-surface); }
 .tabs a { min-height:44px; font-size:15px; }
 .featureHeadline { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:5; overflow:hidden; overflow-wrap:anywhere; color:var(--text-body); font-size:16px; line-height:1.7; text-wrap:pretty; }
-.featureRead { color:var(--primary-ink); font-size:13px; font-weight:600; }
+.featureRead { color:var(--primary-ink); font-size:13px; font-weight:500; }
 .page :is(a,button):focus-visible { outline:2px solid var(--line-focus); outline-offset:3px; }
 @media(max-width:1023px) { .hero { padding:28px; gap:24px; } .heroVisual { padding-left:24px; } .page { gap:24px; } }
 @media(max-width:767px) {
@@ -130,7 +130,7 @@
 /* 22 September: the left covers carried 65–120px of unused space. These
    summaries use existing directory/calendar data, without another request. */
 .sectorPreview { margin-top:20px; padding-top:12px; border-top:1px solid var(--line-soft); }
-.sectorPreview > p { font-size:13px; font-weight:600; color:var(--text-muted); margin-bottom:9px; }
+.sectorPreview > p { font-size:13px; font-weight:400; color:var(--text-muted); margin-bottom:9px; }
 /* Bilanço takviminin yoğunluk çubukları 21 Aralık 2026'da kalktı (yerini Ay ızgarası aldı, `components/earnings/month/`); stilleri burada değil. */
 
 /* 22 September: the sticky heading's translucent sunken fill let scrolling

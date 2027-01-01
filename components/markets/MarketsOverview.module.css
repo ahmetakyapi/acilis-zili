@@ -27,7 +27,7 @@
 .breadthPanel { display:grid; grid-template-columns:minmax(0,1fr); grid-template-areas:"head" "gauge" "counts" "median"; overflow:visible; border-radius:var(--radius-panel); background:var(--premium-surface); }
 .breadthHead { grid-area:head; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 12px; padding:16px 20px 0; }
 /* Seçili endeksin adı künye olarak (29 Kasım; segment kapağa taşındı). */
-.breadthScope { color:var(--text-muted); font-size:13px; font-weight:500; text-wrap:pretty; }
+.breadthScope { color:var(--text-muted); font-size:13px; font-weight:400; text-wrap:pretty; }
 /* Künye başlığın ALTINDA (ekran düzeni: başlığa ait bilgi başlığın altına
    iner). ≥1200'de segmentin bıraktığı ~44 piksel ölçere gider: iki kolonun
    dibi segmentsiz 72 piksel ayrışıyordu (1440, genişlik 889 / karolar 961;
@@ -39,8 +39,8 @@
 .gauge svg { display:block; width:100%; height:auto; overflow:visible; }
 .gaugeTrack { stroke:var(--line-soft); }
 .gaugeRead { position:absolute; left:0; right:0; bottom:0; display:flex; flex-direction:column; align-items:center; gap:2px; }
-.gaugeRead strong { color:var(--text-strong); font-size:44px; font-weight:700; line-height:1; letter-spacing:var(--track-display); }
-.gaugeRead > span { color:var(--text-muted); font-size:13px; font-weight:500; }
+.gaugeRead strong { color:var(--text-strong); font-size:44px; font-weight:600; line-height:1; letter-spacing:var(--track-display); }
+.gaugeRead > span { color:var(--text-muted); font-size:13px; font-weight:400; }
 .gaugeSkeleton { aspect-ratio:220 / 120; border-radius:999px 999px 12px 12px; }
 .gaugeEmpty { padding:24px 0; color:var(--text-body); font-size:13px; }
 
@@ -51,14 +51,14 @@
 .gaugeCounts > div[data-tone="down"]::before { background:var(--down); }
 /* 700 → 600 (19 Aralık 2026, mobil tur): panelin tek kalın sayısı yay
    ölçerin payı (44/700); sayaçlar ve medyan ikinci basamak. */
-.gaugeCounts dd { color:var(--text-strong); font-size:16px; font-weight:600; }
+.gaugeCounts dd { color:var(--text-strong); font-size:16px; font-weight:500; }
 .gaugeCounts dt { order:2; color:var(--text-body); font-size:13px; }
 
 /* Medyan kutusuz (1 Ocak 2027): panelin içinde ikinci, gri bir kutuydu
    ("kutu içinde kutu"); saç çizgisiyle ayrılan düz satır. */
 .medianRow { grid-area:median; display:flex; flex-direction:column; gap:2px; margin:16px 20px 0; padding:14px 0 16px; border-top:1px solid var(--line-soft); }
-.medianLine { display:flex; align-items:baseline; justify-content:space-between; gap:12px; color:var(--text-body); font-size:15px; font-weight:600; }
-.medianLine strong { font-size:21px; font-weight:600; letter-spacing:var(--track-title); }
+.medianLine { display:flex; align-items:baseline; justify-content:space-between; gap:12px; color:var(--text-body); font-size:15px; font-weight:500; }
+.medianLine strong { font-size:21px; font-weight:500; letter-spacing:var(--track-title); }
 .medianNote { color:var(--text-muted); font-size:13px; line-height:1.5; }
 
 /* 640–1199: panel tam genişlikte; ölçer solda, sayaçlar ve medyan sağda
@@ -128,10 +128,10 @@
 .moverRow { display:grid; grid-template-columns:36px minmax(0,1fr) minmax(72px,.9fr) var(--pct); align-items:center; gap:0 12px; min-width:0; min-height:56px; padding:8px var(--band,16px); transition:background-color 180ms var(--ease-brand); }
 .moverLogo.moverLogo { width:36px; height:36px; border-radius:10px; }
 .moverText { display:flex; flex-direction:column; min-width:0; }
-.moverSymbol { color:var(--text-strong); font-size:16px; font-weight:700; line-height:20px; letter-spacing:var(--track-title); }
+.moverSymbol { color:var(--text-strong); font-size:16px; font-weight:600; line-height:20px; letter-spacing:var(--track-title); }
 .moverName { display:block; overflow:hidden; color:var(--text-muted); font-size:13px; line-height:17px; white-space:nowrap; text-overflow:ellipsis; }
 .moverPoints { display:none; }
-.moverPct { order:2; justify-self:end; font-size:17px; font-weight:600; line-height:22px; letter-spacing:var(--track-title); white-space:nowrap; }
+.moverPct { order:2; justify-self:end; font-size:17px; font-weight:500; line-height:22px; letter-spacing:var(--track-title); white-space:nowrap; }
 .moverLane { order:1; }
 /* Lider: aynı ızgaranın büyütülmüş satırı; şerit kendi satırına iner ve
    panelin iç genişliğini boydan boya kullanır. */

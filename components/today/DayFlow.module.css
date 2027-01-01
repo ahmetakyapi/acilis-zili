@@ -50,8 +50,8 @@
   .headingRow p:not(.summary) { grid-column:1 / -1; grid-row:2; }
   .headingRow > .summary { grid-column:2; grid-row:1; justify-self:start; }
 }
-.summary { display:inline-flex; align-items:center; gap:9px; margin:0; padding:5px 11px; border-radius:999px; background:var(--surface-sunken); color:var(--text-body); font-size:13px; font-weight:600; white-space:nowrap; }
-.summary > span:first-child { color:var(--text-strong); font-weight:600; }
+.summary { display:inline-flex; align-items:center; gap:9px; margin:0; padding:5px 11px; border-radius:999px; background:var(--surface-sunken); color:var(--text-body); font-size:13px; font-weight:500; white-space:nowrap; }
+.summary > span:first-child { color:var(--text-strong); font-weight:500; }
 .summaryBar { display:inline-grid; min-width:0; grid-auto-flow:column; grid-auto-columns:minmax(3px,10px); gap:3px; }
 /* Kalabalık günde (15 olay) karelerin toplamı 192 piksel tutup hap 390'da
    satırından 12 piksel taşıyordu (1 Aralık 2026, ölçüldü): kareler 10 → en
@@ -75,19 +75,19 @@
 .dayArrow { display:grid; place-items:center; flex:none; width:36px; height:36px; border-radius:11px; color:var(--text-body); cursor:pointer; transition:background-color 180ms var(--ease-brand), color 180ms var(--ease-brand); }
 .dayArrow:hover:not(:disabled) { background:var(--primary-tint); color:var(--primary-ink); }
 .dayArrow:disabled { color:var(--text-muted); opacity:.45; cursor:default; }
-.date { display:flex; align-items:center; gap:7px; min-width:0; padding:0 6px; color:var(--text-strong); font-weight:600; white-space:nowrap; }
+.date { display:flex; align-items:center; gap:7px; min-width:0; padding:0 6px; color:var(--text-strong); font-weight:500; white-space:nowrap; }
 .date > svg { flex:none; color:var(--text-muted); }
-.date small { font-size:13px; font-weight:500; color:var(--text-muted); }
+.date small { font-size:13px; font-weight:400; color:var(--text-muted); }
 /* 360'ta "NY" künyesi gün seçicisinin kutusundan 6 piksel taşıyordu (27
    Kasım ölçümü); o genişlikte düşer, tarih ve oklar kalır. */
 /* 379 → 419 (28 Kasım, canlı ölçüm): gerçek tarih etiketiyle 390'da "NY"
    künyesi 3,6 piksel taşıyordu; saat dilimi zaten okunun yanındaki saatte. */
 @media (max-width:419px) { .date > svg:not(.spinner) { display:none; } }
 .dayShort { display:none; }
-.todayButton { display:inline-flex; align-items:center; gap:6px; min-height:30px; margin:0 3px 0 6px; padding:0 12px; border-radius:10px; background:var(--primary-tint); color:var(--primary-ink); font-size:13px; font-weight:600; cursor:pointer; transition:background-color 180ms var(--ease-brand); }
+.todayButton { display:inline-flex; align-items:center; gap:6px; min-height:30px; margin:0 3px 0 6px; padding:0 12px; border-radius:10px; background:var(--primary-tint); color:var(--primary-ink); font-size:13px; font-weight:500; cursor:pointer; transition:background-color 180ms var(--ease-brand); }
 .todayButton:hover { background:var(--primary-wash); }
 .dayError { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; margin-top:12px; color:var(--text-body); font-size:15px; line-height:1.6; }
-.dayError button { color:var(--primary-ink); font-weight:600; cursor:pointer; }
+.dayError button { color:var(--primary-ink); font-weight:500; cursor:pointer; }
 /* Gün yüklenirken eski gün bir ton sönük kalır — boş bir kutuya
    zıplamaz, hedef gün künyede zaten yazılı. */
 .dayBody { transition:opacity 180ms var(--ease-brand); }
@@ -133,10 +133,10 @@
 .lead[data-figure] { grid-template-areas:"label" "figure" "text"; }
 .lead[data-figure] .leadFigure { flex-direction:row; flex-wrap:wrap; align-items:baseline; column-gap:12px; }
 .lead[data-figure] .leadText { margin-top:4px; padding-top:12px; border-top:1px solid var(--line); }
-.leadLabel { grid-area:label; color:var(--text-muted); font-size:15px; font-weight:500; line-height:18px; letter-spacing:var(--track-title); }
+.leadLabel { grid-area:label; color:var(--text-muted); font-size:15px; font-weight:400; line-height:18px; letter-spacing:var(--track-title); }
 .lead[data-kind="next"] .leadLabel, .lead[data-kind="live"] .leadLabel, .lead[data-kind="awaiting"] .leadLabel { color:var(--primary-ink); }
 .leadText { grid-area:text; display:flex; min-width:0; flex-direction:column; gap:2px; }
-.lead strong { color:var(--text-strong); font-size:clamp(17px,1.5vw,20px); font-weight:600; line-height:1.3; letter-spacing:var(--track-title); overflow-wrap:anywhere; text-wrap:balance; transition:color 180ms var(--ease-brand); }
+.lead strong { color:var(--text-strong); font-size:clamp(17px,1.5vw,20px); font-weight:500; line-height:1.3; letter-spacing:var(--track-title); overflow-wrap:anywhere; text-wrap:balance; transition:color 180ms var(--ease-brand); }
 .lead:hover strong { color:var(--primary-ink); }
 /* Sıradaki şirketler (24 Kasım; gerekçe DayFlow.tsx → `LEAD_MEMBERS`):
    44 piksellik karo, ad 20/700 (önce 17), altında sembol ANA FONTTA 13/700
@@ -146,17 +146,17 @@
 .leadMember { display:inline-flex; min-width:0; align-items:center; gap:12px; padding-right:20px; }
 .leadMember + .leadMember { padding-left:20px; border-left:1px solid var(--line); }
 .leadMemberText { display:flex; min-width:0; flex-direction:column; gap:1px; line-height:1.2; }
-.leadMemberText b { color:var(--text-strong); font-size:clamp(17px,1.5vw,20px); font-weight:600; letter-spacing:var(--track-title); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:22ch; transition:color 180ms var(--ease-brand); }
+.leadMemberText b { color:var(--text-strong); font-size:clamp(17px,1.5vw,20px); font-weight:500; letter-spacing:var(--track-title); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:22ch; transition:color 180ms var(--ease-brand); }
 .lead:hover .leadMemberText b { color:var(--primary-ink); }
-.leadMemberText small { color:var(--text-muted); font-size:15px; font-weight:500; letter-spacing:.01em; }
-.leadMore { display:inline-grid; place-items:center; min-width:36px; height:28px; padding:0 10px; border-radius:999px; background:var(--premium-surface); color:var(--text-body); font-size:13px; font-weight:600; }
-.leadNote { margin-top:6px; color:var(--text-body); font-size:15px; font-weight:500; line-height:18px; display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden; }
+.leadMemberText small { color:var(--text-muted); font-size:15px; font-weight:400; letter-spacing:.01em; }
+.leadMore { display:inline-grid; place-items:center; min-width:36px; height:28px; padding:0 10px; border-radius:999px; background:var(--premium-surface); color:var(--text-body); font-size:13px; font-weight:500; }
+.leadNote { margin-top:6px; color:var(--text-body); font-size:15px; font-weight:400; line-height:18px; display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden; }
 .leadFigure { grid-area:figure; display:flex; flex:none; flex-direction:column; align-items:flex-end; gap:4px; }
 .leadDigits { display:flex; align-items:baseline; gap:8px; white-space:nowrap; }
 .leadDigits > span { display:inline-flex; align-items:baseline; gap:3px; }
-.leadDigits b { color:var(--text-strong); font-size:clamp(32px,3.2vw,46px); font-weight:600; line-height:1; letter-spacing:var(--track-display); }
-.leadDigits small { color:var(--text-muted); font-size:16px; font-weight:600; }
-.leadFigure > em { color:var(--text-body); font-size:15px; font-style:normal; font-weight:500; line-height:18px; white-space:nowrap; }
+.leadDigits b { color:var(--text-strong); font-size:clamp(32px,3.2vw,46px); font-weight:500; line-height:1; letter-spacing:var(--track-display); }
+.leadDigits small { color:var(--text-muted); font-size:16px; font-weight:400; }
+.leadFigure > em { color:var(--text-body); font-size:15px; font-style:normal; font-weight:400; line-height:18px; white-space:nowrap; }
 /* GENİŞTE SAYI ÖNDE, CÜMLE YANINDA (14 Kasım, ikinci tur; 1 Aralık'ta tek
    yüzeye girdi). Başlık solda, sayı sağ uçta durunca 1440'ta aralarında
    ~950 piksel boşluk kalıyordu (ölçüldü). Sayı solda künyenin altında,
@@ -199,7 +199,7 @@
    yer değiştirir, kayarak açılmaz). */
 
 
-.status { display:inline-flex; align-items:center; gap:5px; color:var(--text-body); font-size:13px; line-height:1.5; font-weight:600; }
+.status { display:inline-flex; align-items:center; gap:5px; color:var(--text-body); font-size:13px; line-height:1.5; font-weight:500; }
 .statusDot { width:5px; height:5px; flex-shrink:0; border-radius:50%; background:currentColor; }
 .status[data-status="released"],.status[data-status="analyzed"],.status[data-status="held"] { color:var(--up); animation:result-arrive 800ms var(--ease-brand) both; }
 .status[data-status="partial"],.status[data-status="awaiting"],.status[data-status="live"] { color:var(--primary-ink); }
@@ -229,14 +229,14 @@
 .tlMemberRow + .tlMemberRow { border-top:1px solid var(--line-soft); }
 .memberIdentity { display:flex; flex-wrap:wrap; align-items:center; gap:2px 8px; min-width:0; }
 .memberIdentity .filingLink { flex-basis:100%; white-space:nowrap; }
-.memberIdentity strong { color:var(--text-strong); font-size:16px; font-weight:600; letter-spacing:var(--track-title); }
+.memberIdentity strong { color:var(--text-strong); font-size:16px; font-weight:500; letter-spacing:var(--track-title); }
 /* Dip şeridi TEK SATIR: solda kaynak, ortada katlama, sağda takvim (15
    Ekim, sahibinin isteği — kaynak/takvim ayrı bir boşluk satırı açmasın). */
 .memberFoot { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 14px; min-height:32px; margin-top:2px; color:var(--text-muted); font-size:13px; }
-.memberFoot > a { display:flex; gap:6px; align-items:center; min-height:32px; color:var(--primary-ink); font-weight:600; }
-.moreMembers { display:inline-flex; align-items:center; gap:6px; min-height:36px; padding:0 10px; color:var(--primary-ink); font-size:15px; font-weight:600; cursor:pointer; transition:color 180ms var(--ease-brand); }
+.memberFoot > a { display:flex; gap:6px; align-items:center; min-height:32px; color:var(--primary-ink); font-weight:500; }
+.moreMembers { display:inline-flex; align-items:center; gap:6px; min-height:36px; padding:0 10px; color:var(--primary-ink); font-size:15px; font-weight:500; cursor:pointer; transition:color 180ms var(--ease-brand); }
 .moreMembers:hover { color:var(--primary-hover); }
-.tlMemberLink { display:inline-flex; align-items:center; gap:5px; margin-left:auto; min-height:36px; padding:0 10px; border-radius:10px; color:var(--primary-ink); font-size:13px; font-weight:600; white-space:nowrap; transition:background-color 180ms var(--ease-brand); }
+.tlMemberLink { display:inline-flex; align-items:center; gap:5px; margin-left:auto; min-height:36px; padding:0 10px; border-radius:10px; color:var(--primary-ink); font-size:13px; font-weight:500; white-space:nowrap; transition:background-color 180ms var(--ease-brand); }
 .tlMemberLink:hover { background:var(--primary-tint); }
 .tlMemberLink[data-analysis] { background:var(--primary-tint); }
 .tlMemberLink svg { flex-shrink:0; transition:transform .2s var(--ease-brand); }
@@ -274,7 +274,7 @@
 .results dt { display:flex; align-items:center; gap:6px; color:var(--text-muted); font-size:13px; white-space:nowrap; }
 /* Sayılar display ölçüsünde (1 Aralık 2026): gerçekleşen 28/700, öteki
    iki ölçü 22/700 bir ton sönük; harf aralığı −0,03em (ortak ölçü). */
-.results dd { margin-top:6px; color:var(--text-body); font-size:22px; line-height:1.15; font-weight:600; letter-spacing:var(--track-display); overflow-wrap:anywhere; }
+.results dd { margin-top:6px; color:var(--text-body); font-size:22px; line-height:1.15; font-weight:500; letter-spacing:var(--track-display); overflow-wrap:anywhere; }
 .results > div:first-child dd { color:var(--text-strong); font-size:28px; }
 .results dd[data-empty] { color:var(--text-muted); }
 /* Lejant işaretleri — çizgidekilerle aynı biçim ve ton (ReleasedData.module.css).
@@ -303,8 +303,8 @@
 .devLine [data-leg] { animation:dev-leg 600ms var(--ease-brand) 120ms both; }
 @keyframes dev-travel { from { translate:var(--travel, 0) 0; } }
 @keyframes dev-leg { from { transform:scaleX(.04); } }
-.verdictLine { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 14px; margin:0; color:var(--text-muted); font-size:13px; font-weight:600; line-height:18px; }
-.verdict { color:var(--text-body); font-size:16px; font-weight:600; }
+.verdictLine { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 14px; margin:0; color:var(--text-muted); font-size:13px; font-weight:400; line-height:18px; }
+.verdict { color:var(--text-body); font-size:16px; font-weight:500; }
 .verdict[data-dir="above"] { color:var(--up); }
 .verdict[data-dir="below"] { color:var(--down); }
 .waiting { margin-top:10px; color:var(--text-body); font-size:15px; line-height:1.65; text-wrap:pretty; }
@@ -312,7 +312,7 @@
 /* Kaynak ve takvim TEK İNCE SATIR: katlama düğmesinin hemen altında, kendi
    kıl çizgisi ve geniş boşlukları olmadan (15 Ekim — "çok yer kaplıyor"). */
 .detailFooter { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:5px 14px; margin-top:6px; color:var(--text-muted); font-size:13px; }
-.detailFooter a { display:flex; gap:6px; align-items:center; min-height:28px; color:var(--primary-ink); font-size:13px; font-weight:600; }
+.detailFooter a { display:flex; gap:6px; align-items:center; min-height:28px; color:var(--primary-ink); font-size:13px; font-weight:500; }
 
 /* ---- Boş ve hatalı durumlar ---- */
 /* 10 Kasım: boş durumun kendi üst çizgisi kalktı — künye şeridinin alt
@@ -321,9 +321,9 @@
    (`.previewIcon`): iki boş durum tek dil. Panel 221 → 190 piksel. */
 .empty { display:flex; gap:14px; align-items:center; margin-top:4px; padding:12px 0 2px; }
 .empty > span { display:grid; place-items:center; width:38px; height:38px; flex-shrink:0; border-radius:12px; background:var(--primary-tint); color:var(--primary); }
-.empty h3 { color:var(--text-strong); font-size:17px; line-height:1.4; font-weight:600; }
+.empty h3 { color:var(--text-strong); font-size:17px; line-height:1.4; font-weight:500; }
 .empty p { margin-top:3px; max-width:65ch; color:var(--text-body); font-size:15px; line-height:1.65; }
-.emptyLink { display:inline-flex; align-items:center; gap:3px; color:var(--primary-ink); font-weight:600; white-space:nowrap; }
+.emptyLink { display:inline-flex; align-items:center; gap:3px; color:var(--primary-ink); font-weight:500; white-space:nowrap; }
 .emptyLink:hover { color:var(--primary-hover); }
 /* SESSİZ GÜN (28 Kasım, görsel tur 3) — gerekçe DayFlow.tsx → `quiet`.
    Başlık bölüm basamağından (36/600) küçük kart başlığının bir üstüne
@@ -340,7 +340,7 @@
 .flow[data-quiet] .empty { gap:10px; margin-top:8px; padding:9px 12px; border-radius:12px; background:var(--surface-sunken); }
 .flow[data-quiet] .empty > span { width:28px; height:28px; border-radius:9px; }
 .flow[data-quiet] .empty > div { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px; min-width:0; }
-.flow[data-quiet] .empty h3 { font-size:16px; font-weight:600; }
+.flow[data-quiet] .empty h3 { font-size:16px; font-weight:500; }
 .flow[data-quiet] .empty p { margin-top:0; font-size:15px; line-height:1.5; }
 @media (min-width:640px) {
   .flow[data-quiet] .headingRow { grid-template-columns:auto minmax(0,1fr); align-items:baseline; }
@@ -364,19 +364,19 @@
 .split { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; margin-top:12px; }
 .dayCard { display:flex; flex-direction:column; min-width:0; padding:14px 18px 12px; border:1px solid var(--line-soft); border-radius:var(--radius-lg); }
 .dayCard[data-day="today"] { background:var(--surface-sunken); border-color:transparent; }
-.dayHead { display:grid; gap:2px; min-width:0; color:var(--text-strong); font-size:16px; font-weight:600; line-height:1.35; }
-.dayHead > span { display:flex; align-items:center; gap:6px; color:var(--primary-ink); font-size:13px; font-weight:600; }
+.dayHead { display:grid; gap:2px; min-width:0; color:var(--text-strong); font-size:16px; font-weight:500; line-height:1.35; }
+.dayHead > span { display:flex; align-items:center; gap:6px; color:var(--primary-ink); font-size:13px; font-weight:500; }
 .dayHead time { overflow-wrap:anywhere; }
 .todayState { display:flex; align-items:flex-start; gap:12px; margin-top:12px; min-width:0; }
 .todayIcon { display:grid; place-items:center; flex-shrink:0; width:38px; height:38px; border-radius:12px; background:var(--primary-tint); color:var(--primary-ink); }
 .todayState > div { min-width:0; }
-.todayState strong { display:block; color:var(--text-strong); font-size:16px; font-weight:600; line-height:1.4; }
+.todayState strong { display:block; color:var(--text-strong); font-size:16px; font-weight:500; line-height:1.4; }
 .todayState p { margin-top:4px; max-width:60ch; color:var(--text-body); font-size:15px; line-height:1.6; text-wrap:pretty; }
 .previewEvents { min-width:0; margin-top:6px; }
 .dayFoot { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; margin-top:auto; padding-top:10px; border-top:1px solid var(--line-soft); }
 .dayFoot p { min-width:0; color:var(--text-body); font-size:15px; line-height:1.5; }
 .dayFoot .previewOpen { margin-left:auto; }
-.previewOpen { display:inline-flex; justify-content:center; align-items:center; gap:6px; min-height:36px; padding:0; color:var(--primary-ink); font-size:var(--text-small); font-weight:600; cursor:pointer; transition:color 180ms var(--ease-brand); }
+.previewOpen { display:inline-flex; justify-content:center; align-items:center; gap:6px; min-height:36px; padding:0; color:var(--primary-ink); font-size:var(--text-small); font-weight:500; cursor:pointer; transition:color 180ms var(--ease-brand); }
 /* Geniş ekranda yan yana: bugün 2, sıradaki gün 3 pay — olay satırı
    (ad, beklenti, iki saat) sağda rahat eder, bugünün cümlesi solda iki
    satıra sığar. 760'ın altında alt alta, bugün üstte. */
@@ -522,7 +522,7 @@
 
 /* SEC bildirimi bağlantısı (2 Ekim): künyenin altında küçük, marka mavisi;
    dokunma hedefi negatif payla 32 piksel, satırın boyunu büyütmüyor. */
-.filingLink { display:inline-flex; align-items:center; gap:4px; width:fit-content; min-height:32px; margin:-6px 0 -6px; padding:0; color:var(--primary-ink); font-size:13px; font-weight:600; text-decoration:none; }
+.filingLink { display:inline-flex; align-items:center; gap:4px; width:fit-content; min-height:32px; margin:-6px 0 -6px; padding:0; color:var(--primary-ink); font-size:13px; font-weight:500; text-decoration:none; }
 .filingLink:hover { color:var(--primary-hover); }
 .memberIdentity .filingLink { margin-top:0; }
 

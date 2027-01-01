@@ -53,12 +53,12 @@
   font-size: 20px; line-height: 1;
 }
 .who { display: grid; min-width: 0; }
-.name { overflow: hidden; color: var(--text-strong); font-size: 16px; font-weight: 600; letter-spacing: var(--track-title); line-height: 22px; text-overflow: ellipsis; white-space: nowrap; transition: color 180ms var(--ease-brand); }
+.name { overflow: hidden; color: var(--text-strong); font-size: 16px; font-weight: 500; letter-spacing: var(--track-title); line-height: 22px; text-overflow: ellipsis; white-space: nowrap; transition: color 180ms var(--ease-brand); }
 .meta { overflow: hidden; color: var(--text-muted); font-size: 14px; line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
 .reading { display: grid; justify-items: end; }
-.value { font-size: 18px; font-weight: 600; letter-spacing: var(--track-title); line-height: 22px; white-space: nowrap; }
+.value { font-size: 18px; font-weight: 500; letter-spacing: var(--track-title); line-height: 22px; white-space: nowrap; }
 .value[data-state="lastClose"], .value[data-state="missing"] { color: var(--text-muted); }
-.value[data-state="missing"] { font-size: 14px; font-weight: 500; }
+.value[data-state="missing"] { font-size: 14px; font-weight: 400; }
 
 /* Geri bildirim tonla (hareket.md: hover'da kaldırma yok). */
 @media (hover: hover) and (pointer: fine) { .row:hover .name { color: var(--primary-ink); } }

@@ -31,7 +31,7 @@
   font-size: var(--text-small);
   color: var(--text-muted);
 }
-.caption b { font-weight: 700; color: var(--text-strong); }
+.caption b { font-weight: 600; color: var(--text-strong); }
 /* `tabular-nums` YOK: "1,4" ekranda "1 , 4" okunuyordu (StatBox notu). */
 
 /* --------------------------------------------------------------------------
@@ -147,7 +147,7 @@
   color: var(--text-muted);
 }
 .address span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.address b { font-weight: 600; color: var(--text-body); }
+.address b { font-weight: 500; color: var(--text-body); }
 .barMeta { font-size: var(--text-tiny); color: var(--text-muted); }
 .browser .screen { height: calc(var(--h) * var(--s) * 1px); }
 

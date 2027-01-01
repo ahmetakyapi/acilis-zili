@@ -27,14 +27,14 @@ a.row:active { scale:.992; }
 /* Sayfanın şirketi sembolün yanında düz künyeyle (1 Ocak 2027; önce mavi
    zemin + hap). Vurgu zemini sitede satır dili değil ve kartta ikinci bir
    hap çeşidi açıyordu. */
-.here { margin-left:8px; color:var(--text-muted); font-size:13px; font-weight:500; letter-spacing:0; white-space:nowrap; }
+.here { margin-left:8px; color:var(--text-muted); font-size:13px; font-weight:400; letter-spacing:0; white-space:nowrap; }
 
 .logo.logo { width:36px; height:36px; }
 .id { display:flex; flex-direction:column; gap:1px; min-width:0; }
-.symbol { color:var(--text-strong); font-size:17px; font-weight:600; line-height:20px; letter-spacing:var(--track-title); transition:color .18s var(--ease-brand); }
+.symbol { color:var(--text-strong); font-size:17px; font-weight:500; line-height:20px; letter-spacing:var(--track-title); transition:color .18s var(--ease-brand); }
 .name { overflow:hidden; color:var(--text-body); font-size:13.5px; line-height:18px; white-space:nowrap; text-overflow:ellipsis; }
 .cap { display:flex; flex-direction:column; align-items:flex-end; gap:1px; white-space:nowrap; }
-.cap > b { color:var(--text-strong); font-size:16px; font-weight:600; line-height:20px; letter-spacing:var(--track-title); }
+.cap > b { color:var(--text-strong); font-size:16px; font-weight:500; line-height:20px; letter-spacing:var(--track-title); }
 .cap > b.none { color:var(--text-muted); font-weight:400; }
 .cap > span { color:var(--text-muted); font-size:13px; line-height:16px; }
 .move { display:flex; justify-content:flex-end; min-width:0; }

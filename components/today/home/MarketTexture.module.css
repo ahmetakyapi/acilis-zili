@@ -84,7 +84,7 @@
   .bandHead { flex-direction:row; flex-wrap:wrap; align-items:baseline; gap:4px 18px; }
   .bandHead p { translate:0 calc(var(--head) * -.12); padding-left:18px; border-left:1px solid var(--line-strong); }
 }
-.bandHead h2 { width:fit-content; max-width:100%; color:var(--text-strong); font-size:var(--head); font-weight:600; letter-spacing:var(--track-display); line-height:1.1; }
+.bandHead h2 { width:fit-content; max-width:100%; color:var(--text-strong); font-size:var(--head); font-weight:500; letter-spacing:var(--track-display); line-height:1.1; }
 .bandHead p { max-width:56ch; color:var(--text-body); font-size:var(--text-read); line-height:1.5; }
 
 /* `.themesPart` yalnız Suspense sınırının kabı: çocukları bant ızgarasına
@@ -108,7 +108,7 @@
 /* BAŞLIK BLOK, İM SATIR İÇİ (10 Ekim). `inline-flex` başlığın taban
    çizgisi metinden değil İLK öğeden, yani içi boş imden geliyordu: künye
    imin dibine hizalanıp metnin 8–10 piksel altına düşüyordu (ölçüldü). */
-.partHead h3 { color:var(--text-strong); font-size:var(--head); font-weight:600; letter-spacing:var(--track-title); line-height:1.2; }
+.partHead h3 { color:var(--text-strong); font-size:var(--head); font-weight:500; letter-spacing:var(--track-title); line-height:1.2; }
 /* MAVİ DİKEY İM KALKTI (14 Kasım, görsel tur). Başlığın önünde 3 piksellik
    mavi bir çubuk vardı (9 Ekim); sayfada başka hiçbir başlık taşımıyordu ve
    başlık dilinin dördüncü deyimiydi (display degrade, panel başlığı, plaka,
@@ -133,14 +133,14 @@
 .gaugeLane { stroke:var(--line-soft); }
 .gaugeUp { stroke:var(--up); }
 .gaugeDown { stroke:var(--down); }
-.gauge b { position:absolute; inset-inline:0; bottom:-2px; color:var(--text-strong); font-size:36px; font-weight:600; letter-spacing:var(--track-display); line-height:1; text-align:center; }
-.gauge b small { color:var(--text-muted); font-size:18px; font-weight:600; letter-spacing:var(--track-title); }
+.gauge b { position:absolute; inset-inline:0; bottom:-2px; color:var(--text-strong); font-size:36px; font-weight:500; letter-spacing:var(--track-display); line-height:1; text-align:center; }
+.gauge b small { color:var(--text-muted); font-size:18px; font-weight:400; letter-spacing:var(--track-title); }
 .gaugeCopy { display:grid; gap:6px; min-width:0; }
 /* Medyan ölçerin yanında bandın asıl okuması: künye üstte, sayı 32/700
    yön renginde; genişlik sözü altında sakin künye. */
 .gaugeMedian { display:grid; gap:2px; }
-.gaugeMedianLabel { color:var(--text-muted); font-size:13px; font-weight:600; line-height:1.3; }
-.gaugeMedian b { font-size:32px; font-weight:600; letter-spacing:var(--track-display); line-height:1.05; }
+.gaugeMedianLabel { color:var(--text-muted); font-size:13px; font-weight:400; line-height:1.3; }
+.gaugeMedian b { font-size:32px; font-weight:500; letter-spacing:var(--track-display); line-height:1.05; }
 @media (max-width:639px) {
   /* 29 KASIM (Tur 9, telefonda kompakt sektör): ölçer 132 × 71 → 108 × 58,
      medyan 26 → 24, blok 97 → 74 piksel. Halka kalınlığı viewBox ölçeğiyle
@@ -215,7 +215,7 @@
      kalıptı. Çubuğun işini şerit yapıyor; satır = simge + ad + yüzde,
      ≥ 44 piksel. Açılınca on bir satır iki sütunda.
    ========================================================================== */
-.gaugeVerdict { display:inline-flex; align-items:center; gap:5px; min-width:0; color:var(--text-strong); font-size:16px; font-weight:600; letter-spacing:var(--track-title); line-height:1.25; }
+.gaugeVerdict { display:inline-flex; align-items:center; gap:5px; min-width:0; color:var(--text-strong); font-size:16px; font-weight:500; letter-spacing:var(--track-title); line-height:1.25; }
 .gaugeVerdict[data-tone="up"] svg { color:var(--up); }
 .gaugeVerdict[data-tone="down"] svg { color:var(--down); }
 
@@ -252,7 +252,7 @@
 .gaugeLine .gauge b small { font-size:15px; }
 .gaugeLine .gaugeCopy { gap:4px; }
 .gaugeLine .gaugeMedian { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 8px; }
-.gaugeLine .gaugeMedianLabel { font-weight:500; }
+.gaugeLine .gaugeMedianLabel { font-weight:400; }
 .gaugeLine .gaugeMedian b { font-size:20px; }
 
 .bars { display:grid; gap:1px; margin:0; padding:0; list-style:none; }
@@ -275,11 +275,11 @@
 }
 .barIcon { display:inline-grid; place-items:center; color:var(--tone); }
 .barRow[data-tone="flat"] .barIcon { color:var(--text-muted); }
-.barName { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 6px; min-width:0; color:var(--text-strong); font-size:15px; font-weight:500; line-height:1.25; transition:color 180ms var(--ease-brand); }
-.barName small { color:var(--text-muted); font-size:13px; font-weight:500; }
+.barName { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 6px; min-width:0; color:var(--text-strong); font-size:15px; font-weight:400; line-height:1.25; transition:color 180ms var(--ease-brand); }
+.barName small { color:var(--text-muted); font-size:13px; font-weight:400; }
 .barLane { --lane-h:6px; --bar-h:10px; --notch-out:5px; }
 .barLane .value-bar { animation-delay:calc(var(--i) * 30ms); }
-.barPct { color:var(--tone); font-size:17px; font-weight:600; letter-spacing:var(--track-title); text-align:right; white-space:nowrap; }
+.barPct { color:var(--tone); font-size:17px; font-weight:500; letter-spacing:var(--track-title); text-align:right; white-space:nowrap; }
 .barRow[data-tone="flat"] .barPct { color:var(--text-muted); }
 .barRow[data-quiet] .barPct { opacity:.72; }
 @media (max-width:1279px) {
@@ -335,9 +335,9 @@
 .folder > * { width:100%; height:100%; border-radius:5px; }
 .folder > :only-child { grid-column:1 / -1; }
 .themeWho { display:grid; gap:1px; min-width:0; }
-.themeName { overflow:hidden; color:var(--text-strong); font-size:16px; font-weight:600; letter-spacing:var(--track-title); line-height:1.3; text-overflow:ellipsis; white-space:nowrap; transition:color 180ms var(--ease-brand); }
+.themeName { overflow:hidden; color:var(--text-strong); font-size:16px; font-weight:500; letter-spacing:var(--track-title); line-height:1.3; text-overflow:ellipsis; white-space:nowrap; transition:color 180ms var(--ease-brand); }
 .themeSub { overflow:hidden; color:var(--text-muted); font-size:14px; line-height:1.35; text-overflow:ellipsis; white-space:nowrap; }
-.themePct { font-size:18px; font-weight:600; letter-spacing:var(--track-title); text-align:right; white-space:nowrap; }
+.themePct { font-size:18px; font-weight:500; letter-spacing:var(--track-title); text-align:right; white-space:nowrap; }
 .themeSplit { display:none; }
 .themeRow:focus-visible { outline:2px solid var(--line-focus); outline-offset:1px; border-radius:9px; }
 @media (hover:hover) and (pointer:fine) { .themeRow:hover .themeName { color:var(--primary-ink); } }

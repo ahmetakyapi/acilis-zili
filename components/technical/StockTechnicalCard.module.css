@@ -40,12 +40,12 @@
    kuralına aykırıydı ve kapaktaki kalktı. Görüşün rengi hapta. */
 .stockCardHead { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 12px; }
 
-.stockCardMeta { font-size:var(--text-nano); font-weight:600; letter-spacing:.03em; color:var(--text-muted); white-space:nowrap; }
+.stockCardMeta { font-size:var(--text-nano); font-weight:400; letter-spacing:.03em; color:var(--text-muted); white-space:nowrap; }
 
 .stockCardStance { display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; }
 
 /* Görüşün kaynağı (28 Kasım 2026; gerekçe TSX): künye tonunda 12/600. */
-.stockCardSource { font-size:13px; font-weight:600; color:var(--text-muted); }
+.stockCardSource { font-size:13px; font-weight:400; color:var(--text-muted); }
 
 .stockCardLink { display:inline-flex; color:inherit; }
 
@@ -64,7 +64,7 @@
   text-wrap: pretty;
 }
 
-.stockCardFoot { display:inline-flex; align-items:center; gap:4px; color:var(--primary-ink); font-size:13px; font-weight:600; }
+.stockCardFoot { display:inline-flex; align-items:center; gap:4px; color:var(--primary-ink); font-size:13px; font-weight:500; }
 
 .stockCardFoot svg { transition:transform .2s var(--ease-brand); }
 
@@ -78,7 +78,7 @@
    kapta alt alta düşüyor — kart 354 pikselde de duruyor. */
 .stockCardFootRow { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 12px; }
 
-.stockCardNext { font-size:var(--text-nano); font-weight:600; letter-spacing:.02em; color:var(--text-muted); white-space:nowrap; }
+.stockCardNext { font-size:var(--text-nano); font-weight:400; letter-spacing:.02em; color:var(--text-muted); white-space:nowrap; }
 
 /* Kartın dibindeki Claude düğmesi (StockTechnicalCard): ayırıcı çizginin altında. */
 .stockCardClaude { padding-top:14px; border-top:1px solid var(--line-soft); }

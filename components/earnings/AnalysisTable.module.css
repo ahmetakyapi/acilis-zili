@@ -33,7 +33,7 @@
   .row { padding-left:52px; }
   .cSymbol { margin-left:-36px; }
   .cRevenue, .cEps, .cReaction { order:5; width:auto; margin-right:14px; text-align:left; font-size:15px; line-height:1.35; }
-  .cRevenue::before, .cEps::before, .cReaction::before { content:attr(data-label) " "; color:var(--text-muted); font-weight:600; font-size:13px; }
+  .cRevenue::before, .cEps::before, .cReaction::before { content:attr(data-label) " "; color:var(--text-muted); font-weight:400; font-size:13px; }
 }
 
 @media (min-width: 768px) and (max-width: 1023px) {

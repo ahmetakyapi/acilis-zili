@@ -10,7 +10,7 @@
   background: var(--surface-sunken);
   color: var(--text-strong);
   font-size: var(--text-small);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.35;
   white-space: nowrap;
 }

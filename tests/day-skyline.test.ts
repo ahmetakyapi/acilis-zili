@@ -40,6 +40,7 @@ import {
   type SkyMode,
   type SkyModeName,
   type SkyStock,
+  mainRowIndex,
 } from "../lib/day-skyline";
 
 /**
@@ -733,4 +734,11 @@ test("tabela eni tahmini ölçülenin üstünde (12 piksel kalın Schibsted, 27 
     /* Ve fazla cömert değil (iki sıra buna bağlı). */
     if (estimate > 50) assert.ok(estimate <= width * 1.15, `${name}: tahmin ${estimate.toFixed(1)} çok geniş`);
   }
+});
+
+test("telefonda açık kalan sıra en büyük sektörlerin sırası, ilk sıra değil", () => {
+  const building = (w: number) => ({ i: 0, x: 0, w, h: 1, dir: -1 as const, clip: false, delay: 0 });
+  const row = (...widths: number[]) => ({ top: 0, bottom: 0, upH: 0, downH: 0, buildings: widths.map(building), labels: [], districts: [] });
+  assert.equal(mainRowIndex({ rows: [row(3, 4), row(20, 15, 9)] }), 1);
+  assert.equal(mainRowIndex({ rows: [row(20), row(5, 5)] }), 0);
 });

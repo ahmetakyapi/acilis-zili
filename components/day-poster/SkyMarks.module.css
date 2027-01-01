@@ -73,11 +73,11 @@
 .label[data-on] .leader { stroke: var(--text-strong); }
 .symbol {
   fill: var(--text-strong);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: var(--track-title);
 }
 .value {
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: var(--track-title);
 }
 .value.up { fill: var(--up); }
@@ -85,7 +85,7 @@
 .value.flat { fill: var(--flat); }
 .initials {
   fill: var(--text-muted);
-  font-weight: 600;
+  font-weight: 500;
 }
 .label[data-off] { opacity: 0.2; }
 /* Telefonda değer etiketinin altında kalan çatı etiketi: sönük değil, yok
@@ -105,7 +105,7 @@
 }
 .pinNumber {
   fill: var(--page-bg);
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: var(--track-title);
 }
 .label[data-on] .pinDisc { fill: var(--primary); }

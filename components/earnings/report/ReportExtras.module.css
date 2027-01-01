@@ -57,7 +57,7 @@
 .takeawayIndex {
   color: var(--text-muted);
   font-size: 0.8125rem;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1;
   letter-spacing: 0.04em;
 }
@@ -103,7 +103,7 @@
   min-width: 0;
   color: var(--text-strong);
   font-size: 0.95rem;
-  font-weight: 500;
+  font-weight: 400;
   text-wrap: pretty;
 }
 
@@ -120,7 +120,7 @@
   flex-shrink: 0;
   color: var(--text-strong);
   font-size: 0.95rem;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* PAY BİR BÜTÜNÜN PARÇASI: ray kabın tamamı (%100), dolgu o segmentin
@@ -179,7 +179,7 @@
 .kpiLabel {
   color: var(--text-body);
   font-size: 0.8125rem;
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.4;
   text-wrap: pretty;
 }
@@ -193,7 +193,7 @@
   align-self: end;
   color: var(--text-strong);
   font-size: clamp(1.25rem, 2vw, 1.45rem);
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: var(--track-display);
   line-height: 1.15;
   overflow-wrap: break-word;
@@ -205,7 +205,7 @@
   align-items: baseline;
   gap: 0.2rem 0.6rem;
   font-size: 0.8125rem;
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .kpiSource {
@@ -245,7 +245,7 @@
 .teaserLabel {
   flex-shrink: 0;
   color: var(--primary-ink);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* TEK SATIR: kart manşetinin altında ikinci bir paragraf olmasın. */

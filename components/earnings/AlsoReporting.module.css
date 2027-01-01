@@ -29,13 +29,13 @@
   border:var(--tile-bw,1px) solid var(--tile-border,transparent); border-radius:18px;
 }
 .inner { display:flex; flex-direction:column; align-items:flex-start; gap:12px; min-width:0; }
-.label { font-size:16px; font-weight:700; line-height:1.3; color:var(--text-strong); }
+.label { font-size:16px; font-weight:600; line-height:1.3; color:var(--text-strong); }
 .windows { display:flex; flex-direction:column; gap:12px; align-self:stretch; min-width:0; margin:0; padding:0; list-style:none; }
 .window { display:flex; flex-direction:column; gap:8px; min-width:0; }
-.windowHead { display:flex; align-items:center; gap:6px; min-width:0; font-size:13px; font-weight:600; line-height:1.4; color:var(--text-muted); }
+.windowHead { display:flex; align-items:center; gap:6px; min-width:0; font-size:13px; font-weight:400; line-height:1.4; color:var(--text-muted); }
 .windowIcon { flex-shrink:0; width:14px; height:14px; }
 .windowName { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.windowHead b { font-weight:700; color:var(--text-body); }
+.windowHead b { font-weight:600; color:var(--text-body); }
 /* Sıralar arası 12: `tap-44` alanı (32 + 2 × 6) alt sıranın alanına binmesin
    (8 iken 390da `olc.mjs` sekiz çipi "dikeyde < 44" saydı). */
 .chips { display:flex; flex-wrap:wrap; align-items:center; gap:12px 6px; min-width:0; }
@@ -47,7 +47,7 @@
   display:inline-flex; align-items:center; justify-content:center; gap:6px;
   min-width:44px; height:32px; padding:0 10px; border-radius:10px;
   border:1px solid var(--line); background:var(--surface-solid);
-  font-size:13px; font-weight:600; letter-spacing:var(--track-title); color:var(--text-body); white-space:nowrap;
+  font-size:13px; font-weight:500; letter-spacing:var(--track-title); color:var(--text-body); white-space:nowrap;
   transition:border-color .18s var(--ease-brand), color .18s var(--ease-brand);
 }
 .chip[data-logo] { padding-left:4px; }
@@ -55,11 +55,11 @@
 .chip:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }
 .chip:active { scale:.97; }
 @media(hover:hover) and (pointer:fine) { .chip:hover { border-color:var(--line-strong); color:var(--primary-ink); } }
-.more { padding-inline:2px; font-size:13px; font-weight:600; color:var(--text-muted); }
+.more { padding-inline:2px; font-size:13px; font-weight:400; color:var(--text-muted); }
 /* Üst pay 4 (aralık 16): son çip sırasının `tap-44` alanı anahtarınkine binmesin (390, olc.mjs). */
-.action { margin-top:4px; display:inline-flex; align-items:center; gap:6px; min-height:32px; font-size:15px; font-weight:600; color:var(--primary-ink); white-space:nowrap; }
+.action { margin-top:4px; display:inline-flex; align-items:center; gap:6px; min-height:32px; font-size:15px; font-weight:500; color:var(--primary-ink); white-space:nowrap; }
 .action:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; border-radius:6px; }
-.actionCount { font-weight:600; color:var(--text-muted); }
+.actionCount { font-weight:400; color:var(--text-muted); }
 .caret { transition:rotate .2s var(--ease-brand); }
 .caretOpen { rotate:180deg; }
 /* Geniş bölümde pencere adı solda sabit sütunda, çipler yanında: üç satırın
@@ -93,10 +93,10 @@
    (en az 72). Çip hücreyi doldurur, sembol solda; "+N" ızgaranın son
    hücresinde soluk bir sayı. Ağırlık: başlık 600, pencere adı 500, çip
    500 (önce 700 / 600 / 600 — art arda kalın satır kümesi). */
-.label { font-weight:600; }
-.windowHead { font-weight:500; color:var(--text-body); }
-.windowHead b { font-weight:600; color:var(--text-strong); }
-.chip { font-weight:500; color:var(--text-strong); }
+.label { font-weight:500; }
+.windowHead { font-weight:400; color:var(--text-body); }
+.windowHead b { font-weight:500; color:var(--text-strong); }
+.chip { font-weight:400; color:var(--text-strong); }
 @container (width < 520px) {
   .chips { display:grid; grid-template-columns:repeat(auto-fill, minmax(72px, 1fr)); gap:8px; align-self:stretch; }
   .chip { justify-content:flex-start; min-width:0; height:36px; padding-inline:10px; }

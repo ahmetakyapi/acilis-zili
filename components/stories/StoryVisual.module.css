@@ -17,7 +17,7 @@
 .castRow > span:nth-child(2) > span:last-child:not(:first-child) { margin-top:2px; font-size:13px; line-height:1.4; white-space:normal; }
 .castRow > span:last-child { font-size:18px; letter-spacing:var(--track-title); text-align:right; }
 .castMore { display:flex; min-width:0; flex-wrap:wrap; align-items:baseline; gap:4px 8px; padding:10px 0 0; border-top:1px solid var(--line); font-size:13px; line-height:1.4; color:var(--text-muted); }
-.castMoreList { min-width:0; font-weight:600; letter-spacing:.02em; color:var(--text-body); }
+.castMoreList { min-width:0; font-weight:500; letter-spacing:.02em; color:var(--text-body); }
 .brands { flex-wrap:wrap; }
 .brands > span:first-child { min-width:160px; }
 .brands > span:first-child > span:first-child { flex-wrap:wrap; }

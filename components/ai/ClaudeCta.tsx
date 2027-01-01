@@ -11,7 +11,7 @@ import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { initialsOf } from "@/lib/avatars";
 import { getHolidays } from "@/lib/data";
 import { editionClock, isTechnicalSymbol, nextEdition } from "@/lib/technical";
-import { Buildings, ChartLineUp } from "@phosphor-icons/react/dist/ssr";
+import { Buildings, CaretRight, ChartLineUp } from "@phosphor-icons/react/dist/ssr";
 import styles from "./Claude.module.css";
 
 const odakOf = (focus: AnalysisFocus) => (focus === "technical" ? "teknik" : "secim");
@@ -157,10 +157,13 @@ export function ClaudeCtaView({ symbol, locale, focus, reports, canAsk, edition,
             </span>}
           </span>
         </div>
-        <ButtonLink href={claudeHref(symbol, f, "rapor")} rel="nofollow" variant="ghost" size="sm">{t.cta.open}</ButtonLink>
+        <ButtonLink href={claudeHref(symbol, f, "rapor")} rel="nofollow" variant="ghost" size="sm" className={styles.ctaOpen}>
+          <span className="max-sm:sr-only">{t.cta.open}</span>
+          <CaretRight className="sm:hidden" size={14} weight="bold" aria-hidden />
+        </ButtonLink>
       </li>)}
     </ul>}
-    {(edition || !empty) && <div className={styles.ctaNotes}>
+    {(edition || !empty) && <div className={styles.ctaNotes} data-company={focus === "both" || undefined}>
       {edition && <p className={styles.ctaEdition}>
         <svg viewBox="0 0 24 24" aria-hidden><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>
         <EditionText text={t.cta.editions} time={edition} />
@@ -216,8 +219,7 @@ export async function ClaudeCompanyCard({ symbol, locale }: { symbol: string; lo
   const date = (iso: string) => new Date(iso).toLocaleString(locale === "tr" ? "tr-TR" : "en-GB", { timeZone: "Europe/Istanbul", dateStyle: "medium", timeStyle: "short" });
   return <section className={styles.companyCard} data-verdict={latest?.verdict}>
     <div className={styles.companyHead}>
-      {/* `text-read`: büyük başlığın üst im kaydırması (globals.css) bu kartta gerekmiyor. */}
-      <h2 className="text-read font-semibold">{t.cta.title}</h2>
+      <h2 className="text-lead font-semibold">{t.cta.title}</h2>
       <span className={styles.companyTool}>{t.cta.tool}</span>
     </div>
     {latest ? <div className={styles.companyLatest}>

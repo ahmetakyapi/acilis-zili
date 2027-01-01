@@ -41,8 +41,8 @@
 .table thead tr { border-bottom:1px solid var(--line); background:var(--surface-sunken); }
 .table th, .table td { padding:9px 12px; vertical-align:top; }
 .table tbody tr + tr { border-top:1px solid var(--line-soft); }
-.labelHead { text-align:left; font-weight:600; font-size:var(--text-nano); color:var(--text-muted); }
-.valueHead { text-align:right; font-weight:600; font-size:var(--text-nano); color:var(--text-muted); white-space:nowrap; }
+.labelHead { text-align:left; font-weight:400; font-size:var(--text-nano); color:var(--text-muted); }
+.valueHead { text-align:right; font-weight:400; font-size:var(--text-nano); color:var(--text-muted); white-space:nowrap; }
 /* Sabit etiket sütunu: zemin panelin kendi zemini, altından kayan
    sayılar etiketin içinden okunmasın (AdminUI `stickyFirst` kalıbı). */
 .table tr > :first-child { position:sticky; left:0; z-index:1; background:var(--premium-surface); padding-left:16px; }
@@ -64,12 +64,12 @@
   .table tbody tr:has(.labelLink):hover { background:var(--primary-tint); }
   .table tbody tr:has(.labelLink):hover > :first-child { background:color-mix(in srgb, var(--primary) 5%, var(--premium-surface)); }
 }
-.labelName { font-size:var(--text-base); font-weight:600; line-height:1.3; color:var(--text-strong); transition:color .2s var(--ease-brand); }
+.labelName { font-size:var(--text-base); font-weight:500; line-height:1.3; color:var(--text-strong); transition:color .2s var(--ease-brand); }
 .labelSymbol { font-size:var(--text-tiny); color:var(--text-muted); }
 .valueCell { text-align:right; white-space:nowrap; }
 .valueCell > span:first-child { display:block; }
 .bar { margin-top:6px; max-width:72px; }
-.basis { display:block; margin-top:3px; font-size:var(--text-nano); font-weight:600; color:var(--text-body); }
+.basis { display:block; margin-top:3px; font-size:var(--text-nano); font-weight:500; color:var(--text-body); }
 /* Renk `--text-body` (10 Ekim): başlık hücresinden miras alınan sönük ton
    10–11 puntoda 4,48:1 ölçüldü, eşiğin hemen altında. */
 /* Telefonda en az 44 GENİŞLİK de (10 Kasım, telefon turu): "1G" başlığı
@@ -79,7 +79,7 @@
 .sortLink:hover, .sortLink[data-active] { color:var(--primary); }
 .groupRow th { padding-top:12px; padding-bottom:6px; text-align:left; }
 .table tbody:not(:first-of-type) .groupRow { border-top:1px solid var(--line); }
-.groupLabel { font-size:var(--text-nano); font-weight:600; color:var(--text-muted); }
+.groupLabel { font-size:var(--text-nano); font-weight:400; color:var(--text-muted); }
 
 /* ---- Künyeler ve damga: panelin İÇİNDE, saç teliyle ayrılmış düz
    paragraflar (ekran düzeni 6. madde) ---- */
@@ -98,17 +98,17 @@
 .gaugeCompact { max-width:180px; }
 .gaugeMarker { fill:var(--premium-surface); stroke:var(--text-strong); stroke-width:3px; }
 .gaugeReading { display:flex; flex-direction:column; align-items:center; gap:2px; margin-top:-34px; }
-.gaugeReading strong { font-size:40px; line-height:1; font-weight:700; letter-spacing:var(--track-display); color:var(--text-strong); }
+.gaugeReading strong { font-size:40px; line-height:1; font-weight:600; letter-spacing:var(--track-display); color:var(--text-strong); }
 .gaugeCompact + .gaugeReading { margin-top:-26px; }
 .gaugeCompact + .gaugeReading strong { font-size:30px; }
-.gaugeReading span { font-size:var(--text-small); font-weight:600; color:var(--text-body); }
+.gaugeReading span { font-size:var(--text-small); font-weight:500; color:var(--text-body); }
 .gaugeCaption { margin-top:4px; font-size:var(--text-tiny); color:var(--text-muted); text-align:center; }
 .pulseList { display:grid; grid-template-columns:minmax(0,1fr); gap:0; }
 @media(min-width:640px) { .pulseList { grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:24px; } }
 .pulseList > li { display:flex; flex-direction:column; gap:6px; padding-block:10px; border-top:1px solid var(--line-soft); min-width:0; }
 .pulseRowHead { display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
-.pulseName { font-size:var(--text-base); font-weight:600; color:var(--text-strong); }
-.pulseRowHead b { font-size:20px; font-weight:600; letter-spacing:var(--track-display); color:var(--text-strong); }
+.pulseName { font-size:var(--text-base); font-weight:500; color:var(--text-strong); }
+.pulseRowHead b { font-size:20px; font-weight:500; letter-spacing:var(--track-display); color:var(--text-strong); }
 /* 50 ORTA ÇİZGİSİ İKİ SÜRÜMDE DE (14 Ekim). Çizgi yalnız kompakt rayda
    (`.chipTrack::after`) vardı; /piyasalar'daki tam sürüm çıplaktı ve
    dolgunun yönü/rengi neye göre döndüğü okunmuyordu — aynı gösterge iki
@@ -131,7 +131,7 @@
 .pulseChipScore { display:flex; align-items:center; gap:14px; }
 /* Orta çizgi artık `.scoreTrack`ın kendisinde (yukarıda); bu yalnız ölçü. */
 .chipTrack { width:120px; height:6px; }
-.pulseChipScore b { min-width:2.2ch; font-size:22px; font-weight:600; line-height:1; letter-spacing:var(--track-display); text-align:right; color:var(--down); }
+.pulseChipScore b { min-width:2.2ch; font-size:22px; font-weight:500; line-height:1; letter-spacing:var(--track-display); text-align:right; color:var(--down); }
 .pulseChipScore b[data-side="up"] { color:var(--up); }
 /* Telefonda puan adın satırında, açıklama altta tam genişlikte: ray ayrı
    satıra indiğinde panel 525'ten 704 piksele uzuyordu (390, ölçüldü). */
@@ -149,7 +149,7 @@
 .pulseLead { margin:-4px 16px 12px; max-width:62ch; font-size:var(--text-small); line-height:1.45; color:var(--text-muted); }
 @media(min-width:640px) { .pulseLead { margin-inline:20px; } }
 .gaugeNote { max-width:180px; margin-top:4px; font-size:13px; line-height:1.35; text-align:center; color:var(--text-muted); }
-.pulseChipName { display:flex; flex-direction:column; gap:2px; min-width:0; font-weight:600; color:var(--text-strong); }
+.pulseChipName { display:flex; flex-direction:column; gap:2px; min-width:0; font-weight:500; color:var(--text-strong); }
 .pulseChipName small, .pulseName small { display:block; font-size:13px; font-weight:400; line-height:1.3; color:var(--text-muted); }
 /* Dar ekranda etiket SARAR: "USO · Ham Petrol ETF" tek satırda 180
    piksel tutuyor ve 390'da yüzde sütunlarından yalnızca biri
@@ -174,7 +174,7 @@
 .heatTable td.heatCell { padding:0 0 0 3px; text-align:right; white-space:nowrap; vertical-align:middle; }
 .heatTable tr > td.heatCell:last-child { padding-right:16px; }
 @media(min-width:640px) { .heatTable tr > td.heatCell:last-child { padding-right:20px; } }
-.heat { --heat-color:var(--line-strong); display:flex; align-items:center; justify-content:flex-end; min-height:40px; padding:0 9px; border-radius:8px; background:color-mix(in oklab, var(--heat-color) calc(var(--heat, 0) * 38% + 4%), transparent); font-weight:600; color:var(--text-strong); transition:box-shadow .16s var(--ease-brand); }
+.heat { --heat-color:var(--line-strong); display:flex; align-items:center; justify-content:flex-end; min-height:40px; padding:0 9px; border-radius:8px; background:color-mix(in oklab, var(--heat-color) calc(var(--heat, 0) * 38% + 4%), transparent); font-weight:500; color:var(--text-strong); transition:box-shadow .16s var(--ease-brand); }
 .heat[data-tone="up"] { --heat-color:var(--up); }
 .heat[data-tone="down"] { --heat-color:var(--down); }
 .heat:not([data-tone]) { background:transparent; color:var(--text-muted); }
@@ -204,7 +204,7 @@
 
 /* ---- Son kapanış imi ---- */
 .basisMark { display:inline-flex; margin-right:5px; color:var(--text-muted); vertical-align:-1.5px; }
-.basisKey { display:inline-flex; align-items:center; gap:5px; color:var(--text-muted); font-size:var(--text-tiny); font-weight:600; }
+.basisKey { display:inline-flex; align-items:center; gap:5px; color:var(--text-muted); font-size:var(--text-tiny); font-weight:400; }
 .sortIdle { opacity:.55; }
 
 /* ---- Sektör karosu: dolgu ayrı katman ----
@@ -227,7 +227,7 @@
 .tableCompact th, .tableCompact td { padding-inline:9px; }
 .tableCompact tbody tr:not(.groupRow) > * { vertical-align:middle; }
 .tableCompact .valueCell { padding-block:12px; }
-.trendHead { text-align:right; font-weight:600; font-size:var(--text-nano); color:var(--text-muted); white-space:nowrap; }
+.trendHead { text-align:right; font-weight:400; font-size:var(--text-nano); color:var(--text-muted); white-space:nowrap; }
 .table td.trendCell { width:1%; padding-block:6px; }
 .trend { display:block; width:100%; min-width:88px; height:38px; overflow:visible; }
 .tableCompact .trendCell, .tableCompact .trendHead { width:22%; }
@@ -242,7 +242,7 @@
 
 /* ---- Nabız: kadran ---- */
 .gaugeMarker { fill:var(--text-strong); stroke:var(--premium-surface); stroke-width:3px; }
-.gaugeEnd { fill:var(--text-muted); font-size:11.2px; font-weight:600; }
+.gaugeEnd { fill:var(--text-muted); font-size:11.2px; font-weight:500; }
 .gaugeReading { margin-top:-38px; }
 .gaugeCompact + .gaugeReading { margin-top:-28px; }
 
@@ -261,7 +261,7 @@
 /* ---- Nabız: durum satırı ve "Nasıl Okunur" ---- */
 .pulseMissing { padding:0 16px 12px; color:var(--text-muted); font-size:var(--text-tiny); line-height:1.5; }
 .howTo { border-top:1px solid var(--line-soft); }
-.howTo > summary { display:flex; align-items:center; gap:8px; min-height:44px; padding-inline:16px; color:var(--primary-ink); font-size:var(--text-small); font-weight:600; cursor:pointer; list-style:none; transition:color .18s var(--ease-brand); }
+.howTo > summary { display:flex; align-items:center; gap:8px; min-height:44px; padding-inline:16px; color:var(--primary-ink); font-size:var(--text-small); font-weight:500; cursor:pointer; list-style:none; transition:color .18s var(--ease-brand); }
 .howTo > summary::-webkit-details-marker { display:none; }
 .howToCaret { transition:transform .22s var(--ease-brand); }
 .howTo[open] .howToCaret { transform:rotate(180deg); }
@@ -433,7 +433,7 @@
 /* Emtia yüzdesi çubuksuz: sayı satırın tek okuması, fiyatla aynı punto
    (15/600; fiyat da aynı sınıfla), sağa yaslı. Sütun tabanı yok; değerler sütunun sağ kenarında
    alt alta aynı hatta biter. */
-.returnValue { display:block; font-size:16px; font-weight:600; line-height:20px; letter-spacing:var(--track-title); }
+.returnValue { display:block; font-size:16px; font-weight:500; line-height:20px; letter-spacing:var(--track-title); }
 @media(min-width:640px) { .tableCompact .valueCell { min-width:0; } }
 
 /* Yan yana iki pano (1200+): "Nasıl Okunur" kalkınca dibe itilecek öğe
@@ -484,7 +484,7 @@
   .pulseFull .pulseRowHead b { font-size:18px; }
   .howTo { border-top:0; }
   .pulseGlossary { display:grid; gap:10px; margin-block:4px; }
-  .pulseGlossary dt { color:var(--text-strong); font-size:14px; font-weight:600; }
+  .pulseGlossary dt { color:var(--text-strong); font-size:14px; font-weight:500; }
   .pulseGlossary dd > span { display:block; }
 
   /* Çizgi metin hattından başlar; hücre zeminleri saydam (kap kaymıyor). */

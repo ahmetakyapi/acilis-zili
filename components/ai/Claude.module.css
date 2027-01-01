@@ -8,10 +8,10 @@
 .identity { display:grid; justify-items:end; gap:2px; }
 .identityHead { display:flex; align-items:center; gap:12px; }
 .identityText { display:grid; gap:2px; min-width:0; }
-.identitySymbol { font-size:18px; font-weight:700; color:var(--text-strong); }
+.identitySymbol { font-size:18px; font-weight:600; color:var(--text-strong); }
 .identityName { font-size:16px; color:var(--text-muted); }
 .identityLinks { display:flex; flex-wrap:wrap; gap:0 18px; font-size:16px; }
-.identityLinks a { display:inline-flex; align-items:center; min-height:44px; color:var(--text-body); font-weight:600; transition:color 180ms var(--ease-brand); }
+.identityLinks a { display:inline-flex; align-items:center; min-height:44px; color:var(--text-body); font-weight:500; transition:color 180ms var(--ease-brand); }
 .identityLinks a:hover { color:var(--text-strong); }
 /* Sekme çubuğu sayfa aralığının (24) yarısı kadar yaklaşır: sekme ile içeriği tek blok okunsun. */
 .tabs { margin-bottom:-10px; }
@@ -31,10 +31,10 @@
 [aria-current="true"] > .focusMark { border-color:var(--primary); }
 [aria-current="true"] > .focusMark::after { scale:1; }
 .focusText { display:grid; gap:2px; min-width:0; }
-.focusText b { font-size:15.5px; font-weight:600; letter-spacing:var(--track-title); line-height:1.3; color:var(--text-strong); }
+.focusText b { font-size:15.5px; font-weight:500; letter-spacing:var(--track-title); line-height:1.3; color:var(--text-strong); }
 .focusText span { font-size:15px; line-height:1.45; color:var(--text-muted); }
 .focusVerdict { display:flex; align-items:center; gap:7px; }
-.focusVerdict b { font-size:16px; font-weight:600; letter-spacing:var(--track-title); color:var(--text-strong); white-space:nowrap; }
+.focusVerdict b { font-size:16px; font-weight:500; letter-spacing:var(--track-title); color:var(--text-strong); white-space:nowrap; }
 /* Görüş üçlüsü (25 Ekim, site geneli renk kararı; gerekçe `verdictTextClass`,
    lib/analysis.ts): AL yeşil, TUT PİRİNÇ (maviydi; mavi etkileşim), SAT kırmızı. */
 [data-verdict="buy"] .focusVerdict b { color:var(--up); }
@@ -49,8 +49,8 @@
 /* Künye tek satır (25 Ekim): tarih ve oluşturan yan yana; iki satırken kapağı 30 px aşağı itiyordu. */
 .reportMeta { display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; min-width:0; }
 .byline { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; font-size:15px; color:var(--text-muted); }
-.byline b { font-weight:600; color:var(--text-strong); }
-.byline i { font-style:normal; padding:1px 8px; border-radius:999px; background:var(--primary-wash); color:var(--primary-ink); font-size:13px; font-weight:600; }
+.byline b { font-weight:500; color:var(--text-strong); }
+.byline i { font-style:normal; padding:1px 8px; border-radius:999px; background:var(--primary-wash); color:var(--primary-ink); font-size:13px; font-weight:500; }
 .bylineAvatar { width:26px; height:26px; border-radius:50%; font-size:12.7px; }
 /* Yeniden üret: ok dairesi üzerine gelince bir tur döner (tek küçük öğe — yaylı eğri serbest). */
 .regen svg { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; transition:rotate 620ms var(--ease-spring-soft); }
@@ -85,20 +85,20 @@
 .deskSpark path { fill:none; stroke:var(--primary-soft); stroke-width:1.75; stroke-linejoin:round; stroke-linecap:round; }
 .deskSpark figcaption { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 8px; min-width:0; font-size:13px; color:var(--text-muted); }
 .deskSpark figcaption > * { white-space:nowrap; }
-.deskSpark figcaption b { font-size:13.5px; font-weight:600; color:var(--text-strong); }
+.deskSpark figcaption b { font-size:13.5px; font-weight:500; color:var(--text-strong); }
 .deskSpark figcaption b[data-tone="up"] { color:var(--up); }
 .deskSpark figcaption b[data-tone="down"] { color:var(--down); }
 @keyframes line-draw { to { clip-path:inset(0 0 0 0); } }
 
 .deskHead { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 16px; }
-.deskTitle { font-size:clamp(1.7rem,3.4vw,2.5rem); line-height:1.08; font-weight:600; letter-spacing:var(--track-display); color:var(--text-strong); text-wrap:balance; }
+.deskTitle { font-size:clamp(1.7rem,3.4vw,2.5rem); line-height:1.08; font-weight:500; letter-spacing:var(--track-display); color:var(--text-strong); text-wrap:balance; }
 .deskOptions { animation:stage-in-2 480ms var(--ease-brand) 140ms both; }
 .deskNote { flex-basis:100%; display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; padding:8px 8px 8px 14px; border-radius:14px; font-size:13.5px; line-height:1.5; animation:stage-in-2 420ms var(--ease-brand) 200ms both; }
 .deskNote > span { flex:1 1 18em; padding-block:4px; }
 .deskNote[data-tone="warn"] { background:var(--brass-wash); color:var(--brass-ink); }
 .deskNote[data-tone="error"] { background:var(--down-wash); color:var(--down); }
 .deskNote[data-tone="info"] { background:var(--primary-wash); color:var(--primary-ink); }
-.noteAction { display:inline-flex; align-items:center; min-height:44px; padding:0 12px; border-radius:999px; font-weight:600; color:inherit; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+.noteAction { display:inline-flex; align-items:center; min-height:44px; padding:0 12px; border-radius:999px; font-weight:500; color:inherit; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
 .noteAction:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }
 .deskAction { display:flex; flex-wrap:wrap; align-items:center; gap:10px 22px; animation:stage-in-2 480ms var(--ease-brand) 240ms both; }
 .deskDuration { flex-basis:100%; font-size:13px; line-height:1.5; color:var(--text-muted); }
@@ -107,7 +107,7 @@
 /* Birincil eylem: marka degradesi (CLAUDE.md → degrade yalnız birincil eylemde).
    Üzerine gelince yazı yukarı kayar, altından kopyası gelir (gölgesiz text-shadow
    kopya, ışıma değil); ok kendi dairesinde ileri gider. */
-.go { display:inline-flex; align-items:center; gap:18px; min-height:60px; padding:8px 8px 8px 28px; border-radius:999px; background:var(--mark-gradient); color:var(--mark-ink); font-size:18px; font-weight:600; letter-spacing:var(--track-title); cursor:pointer; transition:padding 420ms var(--ease-brand), gap 420ms var(--ease-brand), scale 160ms var(--ease-brand), opacity 200ms var(--ease-brand); }
+.go { display:inline-flex; align-items:center; gap:18px; min-height:60px; padding:8px 8px 8px 28px; border-radius:999px; background:var(--mark-gradient); color:var(--mark-ink); font-size:18px; font-weight:500; letter-spacing:var(--track-title); cursor:pointer; transition:padding 420ms var(--ease-brand), gap 420ms var(--ease-brand), scale 160ms var(--ease-brand), opacity 200ms var(--ease-brand); }
 .go:active { scale:.97; }
 .go:focus-visible { outline:2px solid var(--line-focus); outline-offset:4px; }
 .go:disabled { opacity:.45; cursor:not-allowed; }
@@ -124,7 +124,7 @@
 .pips i { width:8px; height:8px; border-radius:50%; background:var(--line-strong); }
 .pips i[data-on] { background:var(--text-strong); }
 .latest { gap:8px; }
-.latest b { font-weight:600; color:var(--text-strong); }
+.latest b { font-weight:500; color:var(--text-strong); }
 .latest[data-verdict="buy"] b { color:var(--up); }
 .latest[data-verdict="sell"] b { color:var(--down); }
 .latest[data-verdict="hold"] b { color:var(--hold-ink); }
@@ -152,8 +152,8 @@
 .program li { position:relative; display:grid; grid-template-columns:auto minmax(0,1fr); gap:2px 10px; padding-top:12px; }
 /* Perde çizgisi: filmin ilerleme çizgisinin habercisi. */
 .program li::before { content:""; position:absolute; inset:0 0 auto; height:2px; border-radius:999px; background:var(--line-strong); }
-.programNo { grid-row:span 2; font-family:var(--font-mono); font-size:13px; font-weight:600; line-height:1.6; color:var(--brass-ink); }
-.programName { font-size:16px; font-weight:600; letter-spacing:var(--track-title); color:var(--text-strong); }
+.programNo { grid-row:span 2; font-family:var(--font-mono); font-size:13px; font-weight:500; line-height:1.6; color:var(--brass-ink); }
+.programName { font-size:16px; font-weight:500; letter-spacing:var(--track-title); color:var(--text-strong); }
 .programLine { font-size:13px; line-height:1.5; color:var(--text-muted); }
 .aboutFoot { padding-top:12px; border-top:1px solid var(--line-soft); font-size:15px; line-height:1.55; color:var(--text-muted); }
 
@@ -167,18 +167,18 @@
 .historyRow:hover { background:var(--surface-sunken); }
 .historyRow:focus-visible { outline:2px solid var(--line-focus); outline-offset:-2px; }
 .historyWhen { display:flex; flex-direction:column; min-width:0; }
-.historyWhen b { font-size:16px; font-weight:600; letter-spacing:var(--track-title); color:var(--text-strong); }
-.historyWhen small { font-size:13px; font-weight:600; color:var(--text-muted); }
+.historyWhen b { font-size:16px; font-weight:500; letter-spacing:var(--track-title); color:var(--text-strong); }
+.historyWhen small { font-size:13px; font-weight:400; color:var(--text-muted); }
 .historyRing { display:grid; place-items:center; }
-.historyVerdict { font-size:17px; font-weight:600; letter-spacing:var(--track-display); color:var(--text-strong); }
+.historyVerdict { font-size:17px; font-weight:500; letter-spacing:var(--track-display); color:var(--text-strong); }
 [data-verdict="buy"] > .historyVerdict { color:var(--up); }
 [data-verdict="sell"] > .historyVerdict { color:var(--down); }
 [data-verdict="hold"] > .historyVerdict { color:var(--hold-ink); }
 [data-verdict="insufficient"] > .historyVerdict { color:var(--text-muted); }
-.historyAuthor { display:flex; align-items:center; gap:7px; min-width:0; font-size:15px; font-weight:600; color:var(--text-body); }
+.historyAuthor { display:flex; align-items:center; gap:7px; min-width:0; font-size:15px; font-weight:500; color:var(--text-body); }
 .historyAuthor > span:last-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:12em; }
 .historyTags { display:flex; justify-content:flex-end; gap:6px; font-family:var(--font-mono); font-size:13px; color:var(--text-muted); }
-.historyTags b { font-family:var(--font-sans); padding:2px 8px; border-radius:999px; background:var(--primary-wash); color:var(--primary-ink); font-weight:600; white-space:nowrap; }
+.historyTags b { font-family:var(--font-sans); padding:2px 8px; border-radius:999px; background:var(--primary-wash); color:var(--primary-ink); font-weight:500; white-space:nowrap; }
 
 /* ---- Claude paneli (ClaudeCta.tsx → ClaudeCtaView) ----
    SADE BANT (14 Kasım 2026, ikinci tur; gerekçe bileşenin başında). Raporu
@@ -200,16 +200,16 @@
    - en büyük punto: karar 20/800 → halkadaki puan 13,6 / hap 12;
    - yatay taşma 0, kutusundan taşan öğe 0, < 44 dokunma hedefi 0. */
 .ctaPanel { container-type:inline-size; }
-.ctaTool { font-weight:600; }
+.ctaTool { font-weight:500; }
 .ctaRows { display:grid; margin:0; padding:0 20px; list-style:none; }
 .ctaRow { display:grid; grid-template-columns:40px minmax(0,1fr) auto; align-items:center; gap:14px; min-height:64px; padding-block:10px; border-top:1px solid var(--line-soft); }
 .ctaRingEmpty { width:40px; height:40px; border-radius:50%; border:2px dashed var(--line-strong); box-sizing:border-box; }
 .ctaLine { display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; min-width:0; }
-.ctaPlain { font-size:13px; font-weight:600; letter-spacing:.03em; color:var(--text-body); }
+.ctaPlain { font-size:13px; font-weight:500; letter-spacing:.03em; color:var(--text-body); }
 .ctaStamp { display:flex; flex-wrap:wrap; align-items:center; gap:2px 12px; min-width:0; font-size:13px; line-height:18px; color:var(--text-muted); }
 .ctaHead { display:inline-flex; flex-wrap:wrap; align-items:center; gap:4px 10px; min-width:0; }
-.ctaHead > b { font-size:13px; line-height:18px; font-weight:600; color:var(--text-body); }
-.ctaAuthor { display:inline-flex; align-items:center; gap:6px; min-width:0; font-weight:600; color:var(--text-body); overflow-wrap:anywhere; }
+.ctaHead > b { font-size:13px; line-height:18px; font-weight:500; color:var(--text-body); }
+.ctaAuthor { display:inline-flex; align-items:center; gap:6px; min-width:0; font-weight:500; color:var(--text-body); overflow-wrap:anywhere; }
 .ctaAvatar { flex:none; width:22px; height:22px; border-radius:50%; font-size:12.7px; }
 /* Rapor yok: tek cümle + tek buton. */
 .ctaEmpty { display:flex; align-items:center; justify-content:space-between; gap:12px 24px; padding:14px 20px 18px; border-top:1px solid var(--line-soft); }
@@ -240,12 +240,12 @@
    kenarlık, yarıçap ve dolgu; aynı yerde onun yerine duruyor. */
 .companyCard { display:grid; gap:14px; padding:18px 20px 20px; border:1px solid var(--line); border-radius:var(--radius-panel, 22px); background:var(--premium-surface); }
 .companyHead { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 12px; }
-.companyTool { font-size:15px; font-weight:600; color:var(--text-muted); }
+.companyTool { font-size:15px; font-weight:400; color:var(--text-muted); }
 .ctaRing { width:48px; height:48px; border-radius:50%; border:2px dashed var(--line-strong); box-sizing:border-box; }
 .ctaBody { display:grid; gap:4px; min-width:0; }
 .ctaMeta { display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; font-size:15px; color:var(--text-muted); }
 .companyLatest { display:grid; grid-template-columns:40px minmax(0,1fr); align-items:center; gap:12px; min-height:48px; }
-.companyVerdict { font-size:18px; font-weight:600; letter-spacing:var(--track-display); color:var(--text-strong); }
+.companyVerdict { font-size:18px; font-weight:500; letter-spacing:var(--track-display); color:var(--text-strong); }
 .companyCard[data-verdict="buy"] .companyVerdict { color:var(--up); }
 .companyCard[data-verdict="sell"] .companyVerdict { color:var(--down); }
 .companyCard[data-verdict="hold"] .companyVerdict { color:var(--hold-ink); }
@@ -267,15 +267,15 @@
 @media (min-width:1100px) { .companyLenses { grid-auto-rows:minmax(48px,64px); } }
 .companyLenses > li { display:grid; grid-template-columns:28px minmax(0,1fr) auto; align-items:center; gap:10px; min-height:44px; border-bottom:1px solid var(--line-soft); }
 .lensIcon { display:grid; place-items:center; width:28px; height:28px; border-radius:9px; background:var(--surface-sunken); color:var(--primary-ink); }
-.lensName { min-width:0; color:var(--text-strong); font-size:16px; font-weight:600; }
-.lensSpan { color:var(--text-muted); font-size:15px; font-weight:600; white-space:nowrap; }
+.lensName { min-width:0; color:var(--text-strong); font-size:16px; font-weight:500; }
+.lensSpan { color:var(--text-muted); font-size:15px; font-weight:400; white-space:nowrap; }
 .companyCard[data-verdict] .companyLenses > li:not([data-current]) :is(.lensName, .lensIcon) { color:var(--text-muted); }
 
 /* Kart içi Claude düğmesi (ClaudeAction). Birincil düğmenin dili: düz mavi
    zemin, tam ad, sonda ok — tonlu hap düğme gibi okunmuyordu (11 Ekim).
    Teknik kartın tüm yüzeyini kaplayan bağlantının (::after, z-index 1)
    ÜSTÜNDE durur. `block`: kartın dibinde tam genişlik, ayırıcı çizginin altında. */
-.ctaAction { position:relative; z-index:2; display:inline-flex; align-items:center; gap:8px; min-height:36px; padding:0 14px; border-radius:999px; background:var(--primary); color:var(--on-primary); font-size:13.5px; font-weight:600; white-space:nowrap; transition:background-color 200ms var(--ease-brand); }
+.ctaAction { position:relative; z-index:2; display:inline-flex; align-items:center; gap:8px; min-height:36px; padding:0 14px; border-radius:999px; background:var(--primary); color:var(--on-primary); font-size:13.5px; font-weight:500; white-space:nowrap; transition:background-color 200ms var(--ease-brand); }
 .ctaAction:hover { background:var(--primary-hover); }
 .ctaAction:focus-visible { outline:2px solid var(--line-focus); outline-offset:3px; }
 .ctaAction svg { flex:none; width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
@@ -303,7 +303,7 @@
   .program { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .historyRow { grid-template-columns:40px minmax(0,1fr) auto; gap:2px 12px; }
   .historyWhen { grid-column:2; grid-row:2; flex-direction:row; flex-wrap:wrap; gap:0 6px; }
-  .historyWhen b { font-size:15px; font-weight:600; color:var(--text-body); }
+  .historyWhen b { font-size:15px; font-weight:500; color:var(--text-body); }
   .historyRing { grid-column:1; grid-row:1 / span 3; align-self:start; padding-top:4px; }
   .historyVerdict { grid-column:2; grid-row:1; }
   .historyAuthor { grid-column:2 / -1; grid-row:3; }
@@ -372,26 +372,26 @@ a.tlRow:hover { background:var(--surface-sunken); }
 a.tlRow:focus-visible { outline:2px solid var(--line-focus); outline-offset:-2px; }
 .tlRow[aria-current="true"] { background:var(--surface-sunken); }
 .tlWhen { display:flex; flex-direction:column; min-width:0; }
-.tlWhen b { font-size:18px; font-weight:600; letter-spacing:var(--track-title); line-height:1.2; color:var(--text-strong); }
-.tlWhen small { font-size:13px; font-weight:600; color:var(--text-muted); }
+.tlWhen b { font-size:18px; font-weight:500; letter-spacing:var(--track-title); line-height:1.2; color:var(--text-strong); }
+.tlWhen small { font-size:13px; font-weight:400; color:var(--text-muted); }
 .tlVerdict { display:flex; align-items:center; gap:10px; min-width:0; }
-.tlVerdict b { font-size:16px; font-weight:600; letter-spacing:var(--track-title); line-height:1.15; color:var(--text-strong); overflow-wrap:anywhere; }
+.tlVerdict b { font-size:16px; font-weight:500; letter-spacing:var(--track-title); line-height:1.15; color:var(--text-strong); overflow-wrap:anywhere; }
 [data-verdict="buy"] .tlVerdict b { color:var(--up); }
 [data-verdict="sell"] .tlVerdict b { color:var(--down); }
 [data-verdict="hold"] .tlVerdict b { color:var(--hold-ink); }
 [data-verdict="insufficient"] .tlVerdict b { color:var(--text-muted); }
 .tlRingEmpty { flex:none; width:36px; height:36px; border-radius:50%; border:2px solid var(--line); box-sizing:border-box; }
-.tlBy { display:flex; align-items:center; gap:8px; min-width:0; font-size:13px; font-weight:600; color:var(--text-body); }
+.tlBy { display:flex; align-items:center; gap:8px; min-width:0; font-size:13px; font-weight:500; color:var(--text-body); }
 .tlName { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.tlBy i { flex:none; font-style:normal; padding:1px 8px; border-radius:999px; background:var(--primary-wash); color:var(--primary-ink); font-size:13px; font-weight:600; }
+.tlBy i { flex:none; font-style:normal; padding:1px 8px; border-radius:999px; background:var(--primary-wash); color:var(--primary-ink); font-size:13px; font-weight:500; }
 .tlAvatar { flex:none; width:26px; height:26px; border-radius:50%; font-size:12.7px; }
-.tlMore { display:inline-flex; align-items:center; min-height:44px; font-size:15px; font-weight:600; color:var(--primary-ink); white-space:nowrap; }
+.tlMore { display:inline-flex; align-items:center; min-height:44px; font-size:15px; font-weight:500; color:var(--primary-ink); white-space:nowrap; }
 .tlMore:hover { color:var(--text-strong); }
 .tlNext { margin:6px 16px 0; padding:14px 0 16px; border-top:1px solid var(--line); }
 .tlNextHead { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; }
-.tlNextHead span { font-size:13px; font-weight:600; color:var(--text-muted); }
-.tlNextHead b { font-size:16px; font-weight:600; color:var(--text-strong); }
-.tlNextHead small { font-size:13px; font-weight:600; color:var(--text-body); }
+.tlNextHead span { font-size:13px; font-weight:400; color:var(--text-muted); }
+.tlNextHead b { font-size:16px; font-weight:500; color:var(--text-strong); }
+.tlNextHead small { font-size:13px; font-weight:500; color:var(--text-body); }
 .tlNote { margin-top:4px; font-size:15px; line-height:1.55; color:var(--text-muted); }
 @container (max-width: 560px) {
   .tlRow { grid-template-columns:4.6em minmax(0,1fr); }
@@ -406,3 +406,11 @@ a.tlRow:focus-visible { outline:2px solid var(--line-focus); outline-offset:-2px
    sayfasında; telefonda 20 piksel iç payla komşu panellerin metninden 4
    piksel içeride başlıyordu (390, ölçüldü: 39 / öteki paneller 35). */
 @media (max-width: 639px) { .companyCard { padding-inline: var(--inset, 16px); } }
+
+/* Telefonda rapor satırının eylemi ok (1 Ocak 2027, üçüncü tur): iki satırda
+   iki çerçeveli "Raporu Aç" butonu vardı. Sıradaki yayın aynı ekrandaki
+   Teknik Analiz kartında yazılı, burada yinelenmez. */
+@media (max-width: 639.98px) {
+  .ctaOpen.ctaOpen { min-width: 44px; min-height: 44px; margin-right: -14px; border: 0; background: none; color: var(--text-muted); }
+  .ctaNotes[data-company]:has(.ctaHint) > .ctaEdition { display: none; }
+}

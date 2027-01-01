@@ -30,7 +30,7 @@
 }
 
 .label {
-  font-size:13px; line-height:1.2; font-weight:600;
+  font-size:13px; line-height:1.2; font-weight:400;
   color:var(--text-muted);
 }
 .list { display:flex; flex-direction:column; gap:2px; }
@@ -44,7 +44,7 @@
   transition:color 180ms var(--ease-brand);
 }
 .number {
-  font-size:13px; line-height:1; font-weight:600;
+  font-size:13px; line-height:1; font-weight:500;
 }
 /* Kulvar ince, dolgu 3 piksel (sitenin grafik dili: kulvar `--line-soft`
    üstünde şerit). Dolgu `scaleX` ile: genişlik animasyonu yeniden düzen
@@ -61,7 +61,7 @@
 .list li[data-state="current"] a { color:var(--primary-ink); }
 .list li[data-state="current"] .track { background:var(--primary-wash); }
 /* Okunan bölümün numarası bir adım öne çıkar — tek küçük öğe, yay yok. */
-.list li[data-state="current"] .number { font-weight:600; }
+.list li[data-state="current"] .number { font-weight:500; }
 
 @media (hover:hover) and (pointer:fine) {
   .list a:hover { color:var(--primary-ink); }
@@ -72,7 +72,7 @@
 /* Okunan bölümün adı: 13 piksel, en çok dört satır, 104 pikselde
    (8 piksellik künye puntosu ölçüldü, kenarda okunmuyordu). */
 .current {
-  min-height:1lh; font-size:15px; line-height:1.35; font-weight:600; letter-spacing:var(--track-title);
+  min-height:1lh; font-size:15px; line-height:1.35; font-weight:500; letter-spacing:var(--track-title);
   color:var(--text-strong); text-wrap:balance;
   display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:4; overflow:hidden;
   overflow-wrap:anywhere;

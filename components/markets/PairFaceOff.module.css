@@ -91,7 +91,7 @@
 .symbol {
   color: var(--text-strong);
   font-size: clamp(1.5rem, 2.8vw, 2rem);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: var(--track-display);
   line-height: 1.1;
   transition: color 0.25s var(--ease-brand);
@@ -123,14 +123,14 @@
 .facts dt {
   color: var(--text-muted);
   font-size: var(--text-nano);
-  font-weight: 600;
+  font-weight: 400;
 }
 
 .facts dd {
   overflow-wrap: anywhere;
   color: var(--text-strong);
   font-size: var(--text-small);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* Aradaki mühür: iki kartın ortasında, telefonda gizli (kartlar alt alta
@@ -154,7 +154,7 @@
     box-shadow: 0 0 0 1px var(--line);
     color: var(--text-strong);
     font-size: var(--text-small);
-    font-weight: 700;
+    font-weight: 600;
     transform: translate(-50%, -50%);
   }
 }
@@ -176,7 +176,7 @@
 .balanceTitle {
   color: var(--text-muted);
   font-size: var(--text-tiny);
-  font-weight: 600;
+  font-weight: 400;
   text-align: center;
 }
 
@@ -205,7 +205,7 @@
   justify-content: space-between;
   color: var(--text-strong);
   font-size: var(--text-small);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .intro {
@@ -287,7 +287,7 @@
   white-space: nowrap;
   color: var(--text-strong);
   font-size: var(--text-small);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .otherArrow {

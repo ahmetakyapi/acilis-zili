@@ -22,7 +22,7 @@
   color: var(--primary);
   font: inherit;
   font-size: var(--text-base);
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
   transition: border-color 180ms var(--ease-brand), background-color 180ms var(--ease-brand);
 }
@@ -39,18 +39,18 @@
 }
 .table th,
 .table td { padding: 6px 8px; text-align: left; }
-.table thead th { color: var(--text-muted); font-size: var(--text-nano); font-weight: 600; border-bottom: 1px solid var(--line); }
+.table thead th { color: var(--text-muted); font-size: var(--text-nano); font-weight: 400; border-bottom: 1px solid var(--line); }
 .groupRow th {
   padding-top: 14px;
   color: var(--text-strong);
-  font-weight: 600;
+  font-weight: 500;
   border-bottom: 1px solid var(--line-soft);
 }
 .num,
-.table .num { text-align: right; white-space: nowrap; font-weight: 600; }
+.table .num { text-align: right; white-space: nowrap; font-weight: 500; }
 .tableLink { display: inline-flex; gap: 8px; align-items: baseline; min-height: 28px; color: inherit; }
 .tableLink:hover .tableSymbol { color: var(--primary); }
-.tableSymbol { color: var(--text-strong); font-weight: 700; font-size: var(--text-nano); } /* sembol ana fontta: sahibinin 1 Aralık kararı */
+.tableSymbol { color: var(--text-strong); font-weight: 600; font-size: var(--text-nano); } /* sembol ana fontta: sahibinin 1 Aralık kararı */
 .tableName { color: var(--text-body); }
 
 @media (prefers-reduced-motion: reduce) {

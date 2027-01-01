@@ -65,7 +65,7 @@
 
 .who { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; }
 .names { display: grid; min-width: 0; line-height: 1.2; }
-.symbol { font-size: var(--text-base); font-weight: 700; color: var(--text-strong); white-space: nowrap; }
+.symbol { font-size: var(--text-base); font-weight: 600; color: var(--text-strong); white-space: nowrap; }
 .company { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-tiny); color: var(--text-muted); }
 
 /* İki satırlık yer her kartta aynı: kısa başlıkta da künye aynı hatta. */
@@ -76,16 +76,16 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   font-size: var(--text-base);
-  font-weight: 500;
+  font-weight: 400;
   line-height: 20px;
   color: var(--text-strong);
 }
 .foot { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: var(--text-tiny); line-height: 20px; color: var(--text-muted); white-space: nowrap; }
-.surprise { font-size: 24px; font-weight: 600; line-height: 28px; letter-spacing: var(--track-display); white-space: nowrap; }
+.surprise { font-size: 24px; font-weight: 500; line-height: 28px; letter-spacing: var(--track-display); white-space: nowrap; }
 .gauge { display: grid; gap: 8px; padding-top: 6px; }
 .gaugeNote { display: flex; justify-content: space-between; gap: 12px; font-size: var(--text-tiny); line-height: 16px; color: var(--text-muted); white-space: nowrap; }
-.gaugeNote b { font-weight: 600; color: var(--text-strong); }
-.reaction b { margin-left: 4px; font-size: var(--text-read); font-weight: 600; }
+.gaugeNote b { font-weight: 500; color: var(--text-strong); }
+.reaction b { margin-left: 4px; font-size: var(--text-read); font-weight: 500; }
 
 @media (min-width: 640px) {
   .strip { gap: 12px; }

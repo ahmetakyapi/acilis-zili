@@ -66,9 +66,9 @@
 /* Seçim imi — radyo dili: boş halka "seçilebilir", dolu mavi "seçili". */
 .switchMark { flex:none; width:14px; height:14px; border-radius:50%; background:var(--premium-surface); box-shadow:inset 0 0 0 1.5px var(--text-muted); transition:box-shadow 180ms var(--ease-brand); }
 .switchItem[data-shown] .switchMark { box-shadow:inset 0 0 0 4.5px var(--primary); }
-.switchName { overflow:hidden; color:var(--text-strong); font-size:16px; font-weight:600; letter-spacing:var(--track-title); line-height:1.2; white-space:nowrap; text-overflow:ellipsis; transition:color 180ms var(--ease-brand); }
+.switchName { overflow:hidden; color:var(--text-strong); font-size:16px; font-weight:500; letter-spacing:var(--track-title); line-height:1.2; white-space:nowrap; text-overflow:ellipsis; transition:color 180ms var(--ease-brand); }
 .switchItem[data-shown] .switchName { color:var(--primary-ink); }
-.switchProxy { flex:none; color:var(--text-muted); font-size:13px; font-weight:600; letter-spacing:.02em; line-height:1.2; }
+.switchProxy { flex:none; color:var(--text-muted); font-size:13px; font-weight:400; letter-spacing:.02em; line-height:1.2; }
 @media(hover:hover) and (pointer:fine) {
  .switchItem:not([data-shown]):hover { border-color:var(--primary); }
  .switchItem:not([data-shown]):hover .switchName { color:var(--primary-ink); }
@@ -84,7 +84,7 @@
    üç kart aynı iskelette; kahramanın display fiyatı ile kartın 13
    piksellik fiyatı farklı roller (seçenek künyesi / okuma). */
 .switchFigureEmpty { grid-area:figure; display:block; height:20px; }
-.switchPrice { color:var(--text-body); font-size:16px; font-weight:600; letter-spacing:var(--track-title); white-space:nowrap; }
+.switchPrice { color:var(--text-body); font-size:16px; font-weight:500; letter-spacing:var(--track-title); white-space:nowrap; }
 .switchSpark { grid-area:spark; display:block; width:112px; height:34px; }
 .miniSpark { display:block; width:100%; height:100%; overflow:visible; }
 
@@ -110,8 +110,8 @@
    + ok 118, fiyat + hap 122 piksel 294 piksellik kartta ok fiyata yapışıyordu;
    sembol fonun sayfasında ve `aria-label`da. */
 .fundHead { grid-area:head; display:inline-flex; align-items:center; gap:6px; min-width:0; }
-.fundName { color:var(--text-strong); font-size:16px; font-weight:600; letter-spacing:var(--track-title); white-space:nowrap; }
-.fundProxy { color:var(--text-muted); font-size:13px; font-weight:600; letter-spacing:.02em; }
+.fundName { color:var(--text-strong); font-size:16px; font-weight:500; letter-spacing:var(--track-title); white-space:nowrap; }
+.fundProxy { color:var(--text-muted); font-size:13px; font-weight:400; letter-spacing:.02em; }
 .fundFigure { grid-area:figure; display:inline-flex; align-items:center; gap:8px; }
 .fundSpark { grid-area:spark; display:block; justify-self:center; width:100%; max-width:120px; height:28px; }
 @media(hover:hover) and (pointer:fine) {
@@ -133,19 +133,19 @@
 /* ---- Seçili endeksin okuması ---- */
 .hero { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; min-width:0; padding:2px 4px 0; }
 .reading { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 14px; min-width:0; }
-.fundPage { display:inline-flex; flex-basis:100%; align-items:center; gap:6px; width:max-content; max-width:100%; min-height:44px; margin:-12px 0 -10px; color:var(--text-muted); font-size:13px; font-weight:600; transition:color 180ms var(--ease-brand); }
+.fundPage { display:inline-flex; flex-basis:100%; align-items:center; gap:6px; width:max-content; max-width:100%; min-height:44px; margin:-12px 0 -10px; color:var(--text-muted); font-size:13px; font-weight:400; transition:color 180ms var(--ease-brand); }
 .fundPage > span:first-child { color:var(--text-body); }
 /* Kahramanın fiyatı sayfanın en büyük sayısı: "en büyük punto en anlamlı
    değere". */
-.price { color:var(--text-strong); font-size:44px; font-weight:700; line-height:1; letter-spacing:var(--track-display); }
+.price { color:var(--text-strong); font-size:44px; font-weight:600; line-height:1; letter-spacing:var(--track-display); }
 .price[data-quiet] { font-size:var(--text-lead); color:var(--text-muted); }
-.change { display:inline-flex; align-items:center; gap:10px; font-size:16px; font-weight:500; letter-spacing:var(--track-title); white-space:nowrap; }
+.change { display:inline-flex; align-items:center; gap:10px; font-size:16px; font-weight:400; letter-spacing:var(--track-title); white-space:nowrap; }
 /* 19 Aralık 2026 (mobil tur — "kalın detaylar"): yüzde hapı 600, mutlak
    değişim 500; ikisi 700'dü ve 44/700'lük fiyatın yanında üç kalın sayı
    yan yana duruyordu. Kahramanın tek kalın sayısı fiyat. */
-.pill { padding:4px 11px; font-size:18px; font-weight:600; }
+.pill { padding:4px 11px; font-size:18px; font-weight:500; }
 .cover .range { display:grid; flex-basis:100%; grid-template-columns:auto auto minmax(0,1fr) auto; gap:10px; margin:2px 0 0; }
-.rangeLabel { color:var(--text-body); font-weight:600; }
+.rangeLabel { color:var(--text-body); font-weight:500; }
 .chartCol { display:flex; flex-direction:column; min-width:0; }
 /* Üçlü sınıf: eski kartın `.marketHeader .chart` (≥768) ve telefondaki
    `.chart { height:32px }` kurallarını geçer (modüller arası sıra garanti
@@ -162,7 +162,7 @@
 .probeGuide { position:absolute; inset-block:0; width:1px; background:var(--primary); }
 .lastDot, .probeDot { position:absolute; width:10px; height:10px; border:2px solid var(--premium-surface); background:currentColor; border-radius:50%; translate:-50% -50%; }
 .probeDot { color:var(--primary); }
-.probeRead { position:absolute; top:0; display:flex; align-items:baseline; flex-wrap:wrap; gap:0 8px; width:max-content; max-width:100%; padding:5px 9px; font-size:var(--text-tiny); line-height:1.25; font-weight:600; color:var(--text-body); background:var(--premium-surface); border:1px solid var(--line); border-radius:var(--radius-sm); box-shadow:var(--shadow-floating); }
+.probeRead { position:absolute; top:0; display:flex; align-items:baseline; flex-wrap:wrap; gap:0 8px; width:max-content; max-width:100%; padding:5px 9px; font-size:var(--text-tiny); line-height:1.25; font-weight:500; color:var(--text-body); background:var(--premium-surface); border:1px solid var(--line); border-radius:var(--radius-sm); box-shadow:var(--shadow-floating); }
 .probeRead[data-bottom] { top:auto; bottom:0; }
 .probeRead b { font-size:var(--text-small); color:var(--text-strong); }
 /* Okunan seviye, sabit kapanış künyesiyle üst üste gelmez. */
@@ -243,7 +243,7 @@
    yüzde, 13/700). Telefonda hapın oku düşer (yönü işaret ve renk
    söylüyor; 380'in altında zaten düşüyordu), yazı 14/600. */
 @media(max-width:639px) {
- .switchFigure > :global(.numeral) { padding-inline:6px; font-size:15px; font-weight:600; }
+ .switchFigure > :global(.numeral) { padding-inline:6px; font-size:15px; font-weight:500; }
  .switchFigure > :global(.numeral) > [aria-hidden] { display:none; }
 }
 @media(max-width:639px) {
@@ -285,9 +285,9 @@
 .sessionDone { position:absolute; top:0; bottom:0; left:0; border-radius:999px; background:var(--line-strong); }
 .sessionSeg[data-now] .sessionDone { background:var(--text-muted); }
 .sessionLabel { display:flex; align-items:baseline; gap:6px; min-width:0; overflow:hidden; color:var(--text-muted); font-size:13px; line-height:16px; white-space:nowrap; }
-.sessionLabel b, .sessionEnd { color:var(--text-body); font-weight:600; }
+.sessionLabel b, .sessionEnd { color:var(--text-body); font-weight:500; }
 .sessionName { overflow:hidden; text-overflow:ellipsis; }
-.sessionSeg[data-now] .sessionName { color:var(--text-strong); font-weight:600; }
+.sessionSeg[data-now] .sessionName { color:var(--text-strong); font-weight:500; }
 .sessionEnd { position:absolute; right:4px; bottom:0; font-size:13px; line-height:16px; }
 /* Son dilimin adı bitiş saatine binmesin: yer bitiş saati kadar daralır. */
 .sessionSeg[data-key="after"] .sessionLabel { padding-right:44px; }
@@ -440,10 +440,10 @@
 .hero { padding:0; }
 .noteLine { display:flex; flex-wrap:wrap; align-items:center; gap:0 10px; color:var(--text-muted); font-size:13px; line-height:20px; }
 /* Dokunma alanı 44: satır 20 piksel kalır, hedef `::after` ile büyür. */
-.noteLine .fundPage { position:relative; flex-basis:auto; gap:4px; min-height:20px; margin:0; color:var(--primary-ink); font-size:13px; font-weight:500; }
+.noteLine .fundPage { position:relative; flex-basis:auto; gap:4px; min-height:20px; margin:0; color:var(--primary-ink); font-size:13px; font-weight:400; }
 .noteLine .fundPage > span:first-child { color:inherit; }
 .noteLine .fundPage::after { content:""; position:absolute; inset:-12px -8px; }
-.cover .rangeLabel { font-weight:500; }
+.cover .rangeLabel { font-weight:400; }
 .rangeBar { position:absolute; top:0; bottom:0; left:0; border-radius:999px; background:var(--bar-soft); }
 .hoursRow { display:none; }
 /* Yüzde, fiyatın yanında ikinci: hap zemini yok, sayı renkli ve iri. */
@@ -485,12 +485,12 @@
  .cover .range { grid-template-columns:auto auto minmax(0,1fr) auto; order:3; margin-top:14px; font-weight:400; }
  /* Sessiz satırlar: saç çizgisi, 52 piksel, ad solda, değer sağda. */
  .fund, .fund[data-spark] { grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"head figure"; min-height:52px; margin-top:16px; padding:0; border:0; border-top:1px solid var(--line-soft); border-radius:0; }
- .fundName { font-weight:500; }
+ .fundName { font-weight:400; }
  .fund .fundFigure > :global(.numeral):last-child { padding:0; background:none; font-size:16px; }
  .fund .fundFigure > :global(.numeral):last-child > [aria-hidden] { display:none; }
 }
 @media(max-width:639px) {
- .hoursRow { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:10px; min-height:52px; border-top:1px solid var(--line-soft); color:var(--text-strong); font-size:16px; font-weight:500; }
+ .hoursRow { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:10px; min-height:52px; border-top:1px solid var(--line-soft); color:var(--text-strong); font-size:16px; font-weight:400; }
  .hoursRow > small { color:var(--text-muted); font-size:13px; font-weight:400; }
  .hoursRow:active { background:var(--primary-wash); }
  .hoursRow:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }
@@ -502,7 +502,7 @@
  .switchItem, .switchItem:not([data-spark]) { grid-template-areas:"head" "figure"; align-content:center; gap:1px; min-height:56px; padding:6px 2px; border:0; background:none; }
  .switchSpark { display:none; }
  .switchName { font-size:15px; line-height:20px; }
- .switchFigure > :global(.numeral), .switchFigureEmpty { height:auto; padding:0; background:none; font-size:14px; font-weight:500; line-height:18px; }
+ .switchFigure > :global(.numeral), .switchFigureEmpty { height:auto; padding:0; background:none; font-size:14px; font-weight:400; line-height:18px; }
 }
 @media(max-width:379px) { .switchName { font-size:14px; } .quoteLine .price:not([data-quiet]) { font-size:40px; line-height:44px; } }
 @media(max-width:349px) { .switchName { display:block; min-height:0; white-space:nowrap; } }

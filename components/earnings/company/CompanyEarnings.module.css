@@ -9,7 +9,7 @@
    "dışta kalmış" görünüyordu. Sembol mono künye (CLAUDE.md "Tek font"). */
 .identity { display:flex; flex-wrap:wrap; align-items:center; gap:14px 0; min-width:0; }
 .identityWho { display:flex; align-items:center; gap:14px; min-width:0; padding-right:24px; }
-.identitySymbol { font-family:var(--font-mono); font-size:16px; font-weight:700; letter-spacing:.02em; color:var(--text-strong); }
+.identitySymbol { font-family:var(--font-mono); font-size:16px; font-weight:600; letter-spacing:.02em; color:var(--text-strong); }
 .stockLink { margin-left:auto; flex-shrink:0; gap:6px; }
 /* KÜNYE ÖLÇÜLERİ (10 Kasım, görsel kalite turu). Şerit logo + sembol + ad
    ve 1100 piksel ötede tek bir düğmeydi (1440'ta ölçüldü: adın sağı x=253,
@@ -23,7 +23,7 @@
 .identityFacts { display:flex; flex-wrap:wrap; align-items:stretch; gap:10px 0; margin:0; min-width:0; }
 .identityFacts > div { display:flex; flex-direction:column; justify-content:center; gap:3px; min-width:0; padding-inline:24px; border-left:1px solid var(--line-soft); }
 .identityFacts dt { font-size:13px; font-weight:400; line-height:1.2; color:var(--text-muted); white-space:nowrap; }
-.identityFacts dd { display:flex; align-items:center; gap:8px; margin:0; font-size:13.5px; font-weight:700; line-height:1.25; letter-spacing:var(--track-title); color:var(--text-strong); white-space:nowrap; }
+.identityFacts dd { display:flex; align-items:center; gap:8px; margin:0; font-size:13.5px; font-weight:600; line-height:1.25; letter-spacing:var(--track-title); color:var(--text-strong); white-space:nowrap; }
 .identityRead { display:inline-flex; align-items:center; gap:8px; border-radius:6px; transition:color .2s var(--ease-brand); }
 .identityRead:focus-visible { outline:2px solid var(--line-focus); outline-offset:3px; }
 @media(hover:hover) and (pointer:fine) { .identityRead:hover { color:var(--primary-ink); } }
@@ -46,19 +46,19 @@
    (AnalysisExperience.module.css): ay şeridi, gün, hafta günü. Kesin tarih
    dolu mavi şerit; tahmini tarih kesik kenar ve soluk şerit. */
 .leaf { display:flex; flex-direction:column; width:132px; overflow:hidden; border:1px solid var(--line); border-radius:var(--radius-lg); background:var(--surface-solid); text-align:center; line-height:1; }
-.leafBand { padding:7px 6px 6px; background:var(--primary); font-size:13px; font-weight:700; letter-spacing:.03em; color:var(--on-primary); }
-.leafDay { display:block; padding:12px 0 4px; font-size:60px; font-weight:700; letter-spacing:var(--track-display); color:var(--text-strong); }
-.leafWeekday { padding:0 6px 12px; font-size:12.5px; font-weight:600; color:var(--text-muted); }
+.leafBand { padding:7px 6px 6px; background:var(--primary); font-size:13px; font-weight:600; letter-spacing:.03em; color:var(--on-primary); }
+.leafDay { display:block; padding:12px 0 4px; font-size:60px; font-weight:600; letter-spacing:var(--track-display); color:var(--text-strong); }
+.leafWeekday { padding:0 6px 12px; font-size:12.5px; font-weight:400; color:var(--text-muted); }
 .leaf[data-estimated] { border-style:dashed; border-color:var(--line-strong); }
 .leaf[data-estimated] .leafBand { background:var(--primary-wash); color:var(--primary-ink); }
-.leafNote { display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:600; color:var(--text-muted); }
+.leafNote { display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:400; color:var(--text-muted); }
 .leafNote::before { content:""; width:10px; height:0; border-top:1.5px dashed var(--line-strong); }
 
 .countHead { display:flex; flex-direction:column; gap:4px; min-width:0; }
-.countLabel { font-size:13px; font-weight:600; color:var(--text-muted); }
+.countLabel { font-size:13px; font-weight:400; color:var(--text-muted); }
 /* KALAN GÜN KAHRAMAN: 44 → 64 piksel (telefonda 32 → 40). Panelin sorusu
    "ne zaman"; cevabın en kısa hâli bu sayı. */
-.countValue { font-size:64px; font-weight:700; letter-spacing:var(--track-display); line-height:1; color:var(--text-strong); }
+.countValue { font-size:64px; font-weight:600; letter-spacing:var(--track-display); line-height:1; color:var(--text-strong); }
 .windowRow { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin-top:8px; }
 
 /* ÇEYREK ÇİZGİSİ — kulvar `--line-soft`, geçen yol 5 piksel `--primary`
@@ -99,7 +99,7 @@
 .dayTicks > i[data-at="today"] { height:12px; background:var(--primary); }
 .dayTicks > i[data-at="end"] { height:14px; border:2.5px solid var(--primary); background:var(--surface); }
 .dayTicks > i[data-estimated] { border-style:dashed; border-color:var(--text-muted); }
-.cycleEnds { display:flex; justify-content:space-between; gap:12px; font-size:12.5px; font-weight:600; color:var(--text-strong); }
+.cycleEnds { display:flex; justify-content:space-between; gap:12px; font-size:12.5px; font-weight:500; color:var(--text-strong); }
 .cycleEnds > span { display:flex; flex-direction:column; gap:2px; }
 .cycleEnds > span:last-child { text-align:right; }
 .cycleEndLabel { font-size:13px; font-weight:400; color:var(--text-muted); }
@@ -109,10 +109,10 @@
    beklenti ve son çeyrek iki çubuk: ScaleBar (CompareScale dili). */
 .expect { display:grid; grid-template-columns:repeat(auto-fit,minmax(15rem,1fr)); gap:10px; margin:0; }
 .expectCell { display:grid; grid-template-rows:subgrid; grid-row:span 3; row-gap:6px; padding:14px 0 0; border-top:1px solid var(--line-soft); }
-.expectCell dt { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 12px; font-size:13px; font-weight:600; color:var(--text-muted); }
+.expectCell dt { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 12px; font-size:13px; font-weight:400; color:var(--text-muted); }
 /* Beklentinin son çeyreğe göre farkı: yön renkte VE glifte (▲ ▼). */
 .expectChange { display:inline-flex; align-items:baseline; gap:6px; font-weight:400; white-space:nowrap; }
-.expectChange b { font-weight:700; color:var(--text-body); }
+.expectChange b { font-weight:600; color:var(--text-body); }
 .expectChange[data-dir="up"] b { color:var(--up); }
 .expectChange[data-dir="down"] b { color:var(--down); }
 /* Kıyas kulvarı: `--line-soft` üstünde 5 piksel, soldan; iki satır aynı
@@ -128,12 +128,12 @@
 /* Display sayı tek ağırlık 700 (10 Kasım tutarlılık denetimi; 800'dü).
    Geri sayım (`.countValue`) ve yaprağın günü 800'de kalır: onlar ölçü
    değil panelin display başlığı, sitenin display başlık ağırlığında. */
-.expectValue { font-size:26px; font-weight:700; letter-spacing:var(--track-display); line-height:1.1; color:var(--text-strong); }
+.expectValue { font-size:26px; font-weight:600; letter-spacing:var(--track-display); line-height:1.1; color:var(--text-strong); }
 .expectBars { display:flex; flex-direction:column; gap:6px; padding-top:6px; }
 .expectRow { display:grid; grid-template-columns:6.5rem minmax(0,1fr) max-content; align-items:center; gap:10px; font-size:13px; color:var(--text-muted); }
 .expectRow[data-strong] { color:var(--text-body); }
 .expectRowLabel { white-space:nowrap; }
-.expectRowValue { min-width:4.5rem; text-align:right; font-weight:600; color:var(--text-body); }
+.expectRowValue { min-width:4.5rem; text-align:right; font-weight:500; color:var(--text-body); }
 .expectRow[data-strong] .expectRowValue { color:var(--text-strong); }
 
 .lead { max-width:68ch; font-size:var(--text-read); line-height:1.65; color:var(--text-body); text-wrap:pretty; }
@@ -141,10 +141,10 @@
 /* Künyeler panelin içinde, hairline ile ayrılmış düz paragraf. */
 .notes { border-top:1px solid var(--line-soft); padding-top:12px; }
 .notes p { max-width:72ch; font-size:13px; line-height:1.6; color:var(--text-muted); }
-.notes strong { font-weight:600; color:var(--text-body); }
+.notes strong { font-weight:500; color:var(--text-body); }
 
 .previous { border-top:1px solid var(--line-soft); padding-top:14px; display:flex; flex-direction:column; gap:10px; }
-.previousTitle { font-size:13px; font-weight:600; color:var(--text-muted); }
+.previousTitle { font-size:13px; font-weight:400; color:var(--text-muted); }
 .record { font-size:var(--text-small); }
 
 /* Oy + karne. Karne çeyrek çeyrek hücreye açıldı (31 Ekim), dar sütun
@@ -166,9 +166,9 @@
    kaçırdı `--down`, denk `--line-strong` (yön yok). Gerekçe BeatRecordCard. */
 .karne { display:flex; flex-direction:column; gap:12px; padding:14px 16px 16px; border-radius:var(--radius-md); background:var(--surface-sunken); }
 .karneHead { display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
-.karneLabel { font-size:13px; font-weight:600; color:var(--text-muted); }
-.karneValue { font-size:26px; font-weight:700; letter-spacing:var(--track-display); line-height:1; color:var(--text-strong); }
-.karneValue > span { font-size:17px; font-weight:700; color:var(--text-muted); }
+.karneLabel { font-size:13px; font-weight:400; color:var(--text-muted); }
+.karneValue { font-size:26px; font-weight:600; letter-spacing:var(--track-display); line-height:1; color:var(--text-strong); }
+.karneValue > span { font-size:17px; font-weight:600; color:var(--text-muted); }
 /* Çeyrek hücreleri (`.karneQuarter…`, 31 Ekim) 14 Kasım'da kalktı: karne
    `QuarterLedger`da çeyrek defteri oldu. Bu blok artık yalnız eşik
    hücresini (`VoteThreshold`) taşıyor. */
@@ -181,7 +181,7 @@
    698 piksel boş. SONRA: sol sütun 81–605, hücre 625–1359. */
 /* 14 Kasım: iç beyaz kutu kalktı ("kutu içinde kutu"); ray hücrenin zemininde. */
 .threshold { display:grid; grid-template-columns:max-content minmax(0,1fr) max-content; align-items:center; gap:12px; padding:10px 0 6px; }
-.thresholdSide { display:inline-flex; align-items:center; gap:4px; font-size:12.5px; font-weight:700; white-space:nowrap; }
+.thresholdSide { display:inline-flex; align-items:center; gap:4px; font-size:12.5px; font-weight:600; white-space:nowrap; }
 .thresholdSide[data-side="miss"] { color:var(--down); }
 .thresholdSide[data-side="beat"] { color:var(--up); }
 .thresholdLane { position:relative; display:grid; grid-template-columns:1fr 1fr; height:var(--lane-h,5px); }
@@ -209,7 +209,7 @@
 .storyStack > span:nth-child(3)::before { top:7px; right:9px; }
 .storyStack > span:nth-child(3)::after { top:14px; right:5px; opacity:.6; }
 .storyText { display:flex; flex:1; flex-direction:column; gap:2px; min-width:0; }
-.storyTitle { font-size:var(--text-read); font-weight:700; color:var(--text-strong); }
+.storyTitle { font-size:var(--text-read); font-weight:600; color:var(--text-strong); }
 .storyHint { font-size:var(--text-small); color:var(--text-body); }
 .storyArrow { flex-shrink:0; color:var(--primary-ink); }
 
@@ -297,19 +297,19 @@
 .heroFoot { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 24px; border-top:1px solid var(--line-soft); padding-top:14px; }
 .heroFoot > p { flex:1 1 20rem; max-width:78ch; font-size:13px; line-height:1.6; color:var(--text-muted); }
 .heroNext { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; }
-.heroNext b { font-size:16px; font-weight:700; color:var(--text-strong); }
-.heroNextTag { display:inline-flex; align-items:center; height:22px; padding:0 8px; border-radius:999px; background:var(--surface-sunken); font-size:13px; font-weight:600; color:var(--text-body); }
+.heroNext b { font-size:16px; font-weight:600; color:var(--text-strong); }
+.heroNextTag { display:inline-flex; align-items:center; height:22px; padding:0 8px; border-radius:999px; background:var(--surface-sunken); font-size:13px; font-weight:500; color:var(--text-body); }
 
 /* AÇIKLANMIŞ RAPOR (`LastReport`): yaprak geçmişte, şeridi nötr (mavi dolu
    şerit "yaklaşan" demek); sonuç hapı yön renginde, ikonlu. */
 .leaf[data-past] .leafBand { background:var(--surface-sunken); color:var(--text-body); }
-.outcomePill { display:inline-flex; align-items:center; gap:5px; height:26px; padding:0 10px; border-radius:999px; background:var(--surface-sunken); font-size:15px; font-weight:700; color:var(--text-body); white-space:nowrap; }
+.outcomePill { display:inline-flex; align-items:center; gap:5px; height:26px; padding:0 10px; border-radius:999px; background:var(--surface-sunken); font-size:15px; font-weight:600; color:var(--text-body); white-space:nowrap; }
 .outcomePill[data-outcome="beat"] { background:color-mix(in srgb, var(--up) 12%, transparent); color:var(--up); }
 .outcomePill[data-outcome="miss"] { background:color-mix(in srgb, var(--down) 12%, transparent); color:var(--down); }
 .reactionNote { font-size:15px; color:var(--text-muted); white-space:nowrap; }
 /* Beklentinin kaynak künyesi (28 Kasım, Tur 4; gerekçe `LastReport.tsx`). */
 .estimateSource { margin-top:6px; font-size:13px; line-height:1.4; color:var(--text-muted); }
-.reactionNote b { font-weight:700; color:var(--text-body); }
+.reactionNote b { font-weight:600; color:var(--text-body); }
 .reactionNote b[data-tone="up"] { color:var(--up); }
 .reactionNote b[data-tone="down"] { color:var(--down); }
 
@@ -321,18 +321,18 @@
 .leafEmpty { display:grid; place-items:center; height:104px; color:var(--text-muted); }
 .noneText { display:flex; flex-direction:column; gap:12px; min-width:0; }
 .noneLast { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; font-size:13px; color:var(--text-muted); }
-.noneLast b { font-size:16px; font-weight:700; color:var(--text-strong); }
+.noneLast b { font-size:16px; font-weight:600; color:var(--text-strong); }
 
 /* REHBER SATIRI (`GuideRow`): kutusuz açık bölüm. Üstte saç teli, bölüm
    adı; satırın tamamı bağlantı. */
 .guide { display:flex; flex-direction:column; gap:6px; border-top:1px solid var(--line); padding-top:16px; }
-.guideLabel { font-size:16px; font-weight:700; line-height:1.3; color:var(--text-strong); }
+.guideLabel { font-size:16px; font-weight:600; line-height:1.3; color:var(--text-strong); }
 .guideRow { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:14px; min-height:64px; padding:8px 0; border-radius:12px; transition:color .2s var(--ease-brand); }
 .guideRow:focus-visible { outline:2px solid var(--line-focus); outline-offset:4px; }
 .guideText { display:flex; flex-direction:column; gap:2px; min-width:0; }
-.guideTitle { font-size:17px; font-weight:700; line-height:1.3; color:var(--text-strong); transition:color .2s var(--ease-brand); }
+.guideTitle { font-size:17px; font-weight:600; line-height:1.3; color:var(--text-strong); transition:color .2s var(--ease-brand); }
 .guideDek { font-size:15px; line-height:1.5; color:var(--text-body); text-wrap:pretty; }
-.guideCta { display:inline-flex; align-items:center; gap:6px; font-size:15px; font-weight:700; color:var(--primary-ink); white-space:nowrap; }
+.guideCta { display:inline-flex; align-items:center; gap:6px; font-size:15px; font-weight:600; color:var(--primary-ink); white-space:nowrap; }
 .guideCta > svg { transition:translate .2s var(--ease-brand); }
 @media(hover:hover) and (pointer:fine) {
   .guideRow:hover .guideTitle { color:var(--primary-ink); }
@@ -438,17 +438,17 @@
    telefonda yaprak düşer, metin tam genişlik; en küçük metin 13.
    ========================================================================== */
 .identitySymbol { font-family:inherit; font-size:18px; letter-spacing:var(--track-title); }
-.identityFacts dd { font-weight:600; }
+.identityFacts dd { font-weight:500; }
 .stockLink { font-size:var(--text-small); }
-.leafDay { font-weight:600; }
-.leafBand { font-weight:600; }
-.expectValue, .karneValue { font-weight:600; }
-.karneValue > span { font-weight:500; }
-.expectChange b, .reactionNote b, .heroNext b, .noneLast b { font-weight:600; }
-.thresholdSide { font-size:var(--text-small); font-weight:600; }
+.leafDay { font-weight:500; }
+.leafBand { font-weight:500; }
+.expectValue, .karneValue { font-weight:500; }
+.karneValue > span { font-weight:400; }
+.expectChange b, .reactionNote b, .heroNext b, .noneLast b { font-weight:500; }
+.thresholdSide { font-size:var(--text-small); font-weight:500; }
 /* 12,5 → 13 (metin tabanı): yaprağın gün adı ve döngü şeridinin uçları. */
 .leafWeekday, .cycleEnds { font-size:var(--text-small); }
-.storyTitle, .guideLabel, .guideTitle, .guideCta, .outcomePill { font-weight:600; }
+.storyTitle, .guideLabel, .guideTitle, .guideCta, .outcomePill { font-weight:500; }
 @media (max-width:639px) {
   .identityFacts dd { font-size:16px; }
   .none .leaf { display:none; }

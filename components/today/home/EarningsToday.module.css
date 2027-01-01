@@ -22,13 +22,13 @@
 .list > li { transition: background-color 180ms var(--ease-brand); }
 
 .figure { justify-items: end; gap: 1px; min-width: 4.25rem; text-align: right; }
-.figureValue { font-size: var(--text-base); font-weight:600; line-height: 1.2; color: var(--text-body); white-space: nowrap; }
-.figure[data-reported] .figureValue { font-weight:600; color: var(--text-strong); }
+.figureValue { font-size: var(--text-base); font-weight:500; line-height: 1.2; color: var(--text-body); white-space: nowrap; }
+.figure[data-reported] .figureValue { font-weight:500; color: var(--text-strong); }
 /* Boş değer "–" soluk (Görsel Tur 5, gerekçe EarningsToday.tsx → Figure). */
 .figure[data-empty] .figureValue { font-weight:400; color: var(--text-muted); }
 .figureNote { display: inline-flex; align-items: baseline; gap: 6px; font-size: var(--text-tiny); line-height: 1.25; color: var(--text-muted); white-space: nowrap; }
 /* Karne imi: biçim + renk (yalnız renk değil — WeekBoard `tileResult`). */
-.figureMark { font-size: var(--text-nano); font-weight:600; color: var(--text-body); }
+.figureMark { font-size: var(--text-nano); font-weight:500; color: var(--text-body); }
 .figureMark[data-dir="beat"] { color: var(--up); }
 .figureMark[data-dir="miss"] { color: var(--down); }
 
@@ -36,8 +36,8 @@
    Sağ hücre kimlikle aynı kalıpta iki satır: sayı (14/1,2) + künye (11).
    ≥640'ta hücre yok, geniş düzen aynen. Ölçüm aşağıda. */
 .phoneFigure { display: grid; justify-items: end; gap: 1px; text-align: right; }
-.phoneFigure .figureValue { font-weight:600; color: var(--text-strong); }
-.phoneFigure[data-reported] .figureValue { font-weight:600; }
+.phoneFigure .figureValue { font-weight:500; color: var(--text-strong); }
+.phoneFigure[data-reported] .figureValue { font-weight:500; }
 .phoneTiming { display: inline-flex; align-items: center; gap: 3px; }
 .phoneTiming::before { content: "·"; margin-right: 3px; }
 .wideOnly { display: none; }
@@ -85,7 +85,7 @@
   .capEmpty { display: block; }
 }
 .capHead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; min-width: 0; }
-.capValue { font-size: var(--text-tiny); font-weight: 600; line-height: 1.25; color: var(--text-body); white-space: nowrap; }
+.capValue { font-size: var(--text-tiny); font-weight: 500; line-height: 1.25; color: var(--text-body); white-space: nowrap; }
 .capValue.capNone { font-weight: 400; color: var(--text-muted); }
 
 /* AKIŞA BAĞLAYAN KÜNYE (11 Kasım) — gerekçe EarningsToday.tsx. Panelin
@@ -99,7 +99,7 @@
    panelde tek satır sözü "Bugü…" diye kesiyordu (ölçüldü, 390). Cümle
    kesilmez; logolar yalnız ≥640'ta. */
 .flowLogos { display: none; flex: none; gap: 4px; }
-.flowSymbols { flex: none; font-weight: 700; color: var(--text-strong); white-space: nowrap; }
+.flowSymbols { flex: none; font-weight: 600; color: var(--text-strong); white-space: nowrap; }
 .flowText { min-width: 0; text-wrap: pretty; }
 @media (min-width: 640px) {
   .flowNote { padding-inline: 20px; }

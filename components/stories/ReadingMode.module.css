@@ -7,7 +7,7 @@
   padding-inline:4px;
   border-radius:var(--radius-sm);
   font-size:var(--text-tiny);
-  font-weight:600;
+  font-weight:500;
   color:var(--text-body);
   white-space:nowrap;
   cursor:pointer;

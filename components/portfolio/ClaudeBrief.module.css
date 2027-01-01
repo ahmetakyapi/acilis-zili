@@ -11,10 +11,10 @@
   container-type:inline-size;
 }
 .head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 12px; }
-.title { display:inline-flex; align-items:center; gap:7px; color:var(--text-strong); font-size:16px; font-weight:600; }
+.title { display:inline-flex; align-items:center; gap:7px; color:var(--text-strong); font-size:16px; font-weight:500; }
 .spark { color:var(--primary); }
-.meta { display:inline-flex; align-items:center; gap:8px; color:var(--text-muted); font-size:var(--text-nano); font-weight:500; }
-.badge { display:inline-flex; align-items:center; height:20px; padding:0 8px; border-radius:999px; background:var(--primary-tint); color:var(--primary-ink); font-weight:600; }
+.meta { display:inline-flex; align-items:center; gap:8px; color:var(--text-muted); font-size:var(--text-nano); font-weight:400; }
+.badge { display:inline-flex; align-items:center; height:20px; padding:0 8px; border-radius:999px; background:var(--primary-tint); color:var(--primary-ink); font-weight:500; }
 
 /* GENİŞ KAPTA METİN DAR, EYLEM SATIRI TEK (28 Kasım). İki sütun denendi
    (metin solda, çipler + buton 300'lük sağ sütunda): çipler birer satıra
@@ -29,7 +29,7 @@
    söylüyor, çip başına bir satır bölümü 390'da ~170 piksel uzatıyordu.
    Bilanço çipleri kalır (başka yerde yazmıyor, masaya gider). */
 @container (max-width:479px) { .chips > .themes { display:none; } }
-.headline { color:var(--text-strong); font-size:clamp(16px, 4.2cqi, 19px); font-weight:600; letter-spacing:var(--track-title); line-height:1.28; text-wrap:balance; }
+.headline { color:var(--text-strong); font-size:clamp(16px, 4.2cqi, 19px); font-weight:500; letter-spacing:var(--track-title); line-height:1.28; text-wrap:balance; }
 .summary {
   display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2;
   color:var(--text-body); font-size:var(--text-small); line-height:1.55;
@@ -43,19 +43,19 @@
 .themes, .desk { display:flex; min-width:0; max-width:100%; flex-wrap:wrap; gap:6px; }
 .themes li {
   display:inline-flex; min-width:0; max-width:100%; align-items:center; gap:6px; height:32px; padding:0 11px;
-  border:1px solid var(--line-soft); border-radius:999px; background:var(--surface-solid); color:var(--primary-ink); font-size:var(--text-tiny); font-weight:600;
+  border:1px solid var(--line-soft); border-radius:999px; background:var(--surface-solid); color:var(--primary-ink); font-size:var(--text-tiny); font-weight:500;
 }
 .themes li[data-kind="risk"] { color:var(--down); }
 .themeTitle { overflow:hidden; color:var(--text-body); white-space:nowrap; text-overflow:ellipsis; }
 
 .deskChip {
   display:inline-flex; align-items:center; gap:6px; min-height:32px; padding:0 11px; border:1px solid var(--line-soft); border-radius:999px;
-  background:var(--surface-solid); color:var(--text-body); font-size:var(--text-tiny); font-weight:600;
+  background:var(--surface-solid); color:var(--text-body); font-size:var(--text-tiny); font-weight:500;
   transition:background-color 180ms var(--ease-brand);
 }
 .deskChip:hover { background:var(--primary-tint); }
 .deskChip svg { color:var(--primary); }
-.deskChip b { font-weight:600; }
+.deskChip b { font-weight:500; }
 .deskChip > b:first-of-type { color:var(--text-strong); }
 
 /* TEK BİRİNCİL BUTON (28 Kasım): bölümün eylemi taramanın tamamı; sahipte
@@ -65,7 +65,7 @@
 .cta { gap:6px; }
 .cta svg { transition:translate 200ms var(--ease-brand); }
 .cta:hover svg { translate:3px 0; }
-.quiet { display:inline-flex; min-height:44px; align-items:center; gap:4px; margin-block:-6px; color:var(--primary); font-size:var(--text-small); font-weight:600; }
+.quiet { display:inline-flex; min-height:44px; align-items:center; gap:4px; margin-block:-6px; color:var(--primary); font-size:var(--text-small); font-weight:500; }
 .quiet:hover { color:var(--primary-hover); }
 .quiet svg { transition:translate 200ms var(--ease-brand); }
 .quiet:hover svg { translate:3px 0; }

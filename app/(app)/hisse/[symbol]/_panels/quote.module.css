@@ -26,16 +26,16 @@
 .identity { display: flex; min-width: 0; align-items: center; gap: 12px; }
 .mark { flex: none; }
 .logo { display: block; width: 44px; height: 44px; flex: none; overflow: hidden; border-radius: 12px; background: var(--on-primary); }
-.logoFallback { display: grid; place-items: center; background: var(--primary-wash); color: var(--primary-ink); font-size: 16px; font-weight: 700; }
+.logoFallback { display: grid; place-items: center; background: var(--primary-wash); color: var(--primary-ink); font-size: 16px; font-weight: 600; }
 /* KAPAK LOGOSU KOYU TEMADA (29 Kasım 2026): kapağın karosu `LogoTile`
    değil; siyah kare logo (NVDA) koyu panelde kenarsız eriyordu. */
 :global(:root[data-theme="dark"]) .logo:not(.logoFallback):not(:global(.skeleton)) { box-shadow: 0 0 0 1px var(--line-strong); }
 .copy { min-width: 0; flex: 1; }
-.name { margin: 0; color: var(--text-strong); font-size: 21px; font-weight: 600; line-height: 1.2; letter-spacing: var(--track-title); text-wrap: balance; }
+.name { margin: 0; color: var(--text-strong); font-size: 21px; font-weight: 500; line-height: 1.2; letter-spacing: var(--track-title); text-wrap: balance; }
 .kunye { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; gap: 0 8px; margin: 2px 0 0; color: var(--text-muted); font-size: 14px; line-height: 20px; }
-.symbol { color: var(--text-body); font-weight: 600; }
+.symbol { color: var(--text-body); font-weight: 500; }
 .sector { min-width: 0; }
-.held { color: var(--primary-ink); font-weight: 600; }
+.held { color: var(--primary-ink); font-weight: 500; }
 .held:hover { text-decoration: underline; }
 .nameSkeleton { width: min(60%, 260px); height: 25px; }
 .kunyeSkeleton { width: min(75%, 200px); height: 20px; margin-top: 2px; }

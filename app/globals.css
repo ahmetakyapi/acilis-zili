@@ -761,6 +761,19 @@
      çeviren oydu. Mono yalnızca bilanço kartlarındaki sayılarda. */
   --font-sans: "Lira Sign", var(--font-body-face), "Body Fallback", system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  /* AĞIRLIK BİR BASAMAK İNDİ (1 Ocak 2027). Sahibinin sözü: "bazı yazılar
+     gereksiz bir kalınlıkta … çok yoğun kalın olduğu için göz yoruyor".
+     1.776 CSS kuralı 600'dü: her şey kalınken hiçbir şey öne çıkmıyordu.
+     Artık 400 metin ve etiket, 500 ad, sayı ve başlık, 600 yalnız kahraman.
+     Ekranda üç aday yan yana denendi (bugünkü / aynı font hafif / Inter
+     hafif); Inter daha geniş, künyeyi ikiye kırıyordu. Tailwind adları
+     aynı ölçeğe bağlı: semibold = 500, bold = 600. `--text-muted`
+     renkli künye ve etiket 400: renk zaten geri çekiyor. Modüllerde bu
+     tarihten ESKİ yorumlardaki ağırlıklar bir basamak yüksek okunur
+     ("600" → bugün 500); değeri yoruma uydurma. */
+  --font-weight-medium: 400;
+  --font-weight-semibold: 500;
+  --font-weight-bold: 600;
 
   /* KÖŞE YARIÇAPI BASAMAKLARI — beş tane, hepsi burada.
      Dört token vardı ama kodda on beş ayrı tek seferlik piksel değeri
@@ -1034,6 +1047,9 @@
     }
   }
 
+  /* Tarayıcının `bolder`ı 400'lük metinde 700 eder; ölçekte 700 yok. */
+  b, strong { font-weight: 500; }
+
   body {
     background-color: var(--page-bg);
     color: var(--text-body);
@@ -1279,7 +1295,7 @@
      turu): 2.3vw / 650 / −0,04em idi, yani ara ağırlık ve kuralın dışında. */
   .chapter-heading > h2 {
     font-size: clamp(25px, 2.8vw, 36px);
-    font-weight: 600;
+    font-weight: 500;
     line-height: 1.14;
     letter-spacing: var(--track-display);
   }
@@ -1349,7 +1365,7 @@
 
   /* Panoda okunan büyük sayı — geri sayım, endeks seviyesi, fiyat */
   .tote {
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: var(--track-display);
     color: var(--text-strong);
   }
@@ -1383,7 +1399,7 @@
      değil. `text-*` ve `font-*` yazan çağrı yeri yine kazanır (katman). */
   .plate {
     font-size: var(--text-small);
-    font-weight: 500;
+    font-weight: 400;
     letter-spacing: 0.005em;
     color: var(--text-soft);
   }
@@ -1792,7 +1808,7 @@ html.theme-switching::view-transition-new(root) {
 .route-loader-label {
   /* 12,5/600 → 13/500 (19 Aralık 2026): metin tabanı ve künye ağırlığı. */
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: 0.02em;
   color: var(--text-body);
 }
@@ -2640,7 +2656,7 @@ html[data-privacy][lang="en"] [data-money]::after { content:"\2022\2022\2022\202
    pikselde harfler birbirine değiyordu ("Piyasalar"da a-l-a), göz kelimeyi
    blok değil leke olarak okuyordu. −0,035 `--text-hero`nun aralığı: büyük
    puntoda sıkı, ama harfler ayrık. */
-.page-heading h1 { font-size:var(--heading-page); line-height:1.12; font-weight:600; letter-spacing:var(--track-display); }
+.page-heading h1 { font-size:var(--heading-page); line-height:1.12; font-weight:500; letter-spacing:var(--track-display); }
 .page-heading > div > p:last-child { max-width:64ch; font-size:16px; line-height:1.7; }
 @media(max-width:767px) { :root { --heading-page:34px; } }
 
@@ -2649,7 +2665,7 @@ html[data-privacy][lang="en"] [data-money]::after { content:"\2022\2022\2022\202
 /* Köşedeki mavi ışıma kalktı (23 Eylül): tonla derinlik kuralı, bkz.
    `--premium-shadow` notu. Kurtarma yüzeyi düz panel tonunda. */
 .empty-page { max-width:620px; margin:32px auto; padding:34px 24px; border:1px solid var(--primary-faint); border-radius:var(--radius-feature); background:var(--premium-surface); gap:14px; }
-.empty-page > h1 { font-size:28px; font-weight:600; line-height:1.15; }
+.empty-page > h1 { font-size:28px; font-weight:500; line-height:1.15; }
 .empty-page > p { font-size:16px; line-height:1.8; }
 .empty-page a { display:inline-flex; min-height:44px; align-items:center; gap:8px; }
 @media(max-width:767px) { .empty-page { margin-block:12px; padding:28px 20px; } }
@@ -2752,9 +2768,9 @@ header.page-masthead[data-has-aside="true"] > [data-masthead-aside] { grid-area:
 
    Tek kalan üst satır panel editörünün DÖNÜŞ BAĞLANTISI (`.page-backlink`,
    admin/editor-parts.tsx): künye değil, gezinme. */
-.page-heading-copy.page-heading-copy > .page-backlink { display:flex; align-items:center; gap:8px; margin:0 0 8px; min-height:20px; font-size:16px; line-height:20px; font-weight:600; letter-spacing:0; color:var(--primary-ink); }
+.page-heading-copy.page-heading-copy > .page-backlink { display:flex; align-items:center; gap:8px; margin:0 0 8px; min-height:20px; font-size:16px; line-height:20px; font-weight:500; letter-spacing:0; color:var(--primary-ink); }
 .page-heading-copy > p:not(.page-backlink) { text-wrap:pretty; overflow-wrap:anywhere; }
-.page-heading-copy.page-heading-copy h1 { text-wrap:balance; overflow-wrap:anywhere; margin:0; font-size:var(--heading-page); line-height:1.12; letter-spacing:var(--track-display); font-weight:600; max-width:none; }
+.page-heading-copy.page-heading-copy h1 { text-wrap:balance; overflow-wrap:anywhere; margin:0; font-size:var(--heading-page); line-height:1.12; letter-spacing:var(--track-display); font-weight:500; max-width:none; }
 .page-heading-copy.page-heading-copy > p:not(.page-backlink),
 .page-masthead.page-masthead > p { margin:10px 0 0; max-width:64ch; font-size:16px; line-height:1.65; color:var(--text-body); }
 .page-masthead.page-masthead > p { margin-top:0; }
@@ -2827,7 +2843,7 @@ header.page-masthead[data-has-aside="true"] > [data-masthead-aside] { grid-area:
    koyu (`--nav-gradient`). Sığma `usePriorityStrip`in işi: sığmayan sekme
    kendiliğinden "Daha Fazla"ya iniyor. Varsayılan yazıda hiçbir genişlikte
    inmediği ölçüldü (1024, 1100, 1280, 1440). */
-.masthead-nav .masthead-link { font-size:.875rem; font-weight:650; transition:color 180ms var(--ease-brand); }
+.masthead-nav .masthead-link { font-size:.875rem; font-weight:500; transition:color 180ms var(--ease-brand); }
 .masthead-nav .masthead-link:focus-visible > span:first-child { outline-offset:3px; }
 .masthead-dropdown { max-height:calc(100dvh - var(--app-bar-h) - 32px); overflow-y:auto; background:var(--overlay-surface); }
 .masthead-row { transition:background 180ms var(--ease-brand); }
@@ -2860,7 +2876,7 @@ header.page-masthead[data-has-aside="true"] > [data-masthead-aside] { grid-area:
 .premium-masthead .masthead-search:active,.premium-masthead .masthead-account:active { scale:.96; }
 @media(prefers-reduced-motion:reduce) { .premium-masthead .masthead-search:active,.premium-masthead .masthead-account:active { scale:none; } }
 .premium-masthead .masthead-search-icon { display:inline-grid; place-items:center; flex:none; color:var(--primary-ink); }
-.premium-masthead .masthead-kbd { flex:none; align-items:center; white-space:nowrap; height:22px; padding:0 7px; border:1px solid var(--line-soft); border-radius:999px; background:var(--surface-sunken); font-size:.75rem; font-weight:600; letter-spacing:0; color:var(--text-muted); }
+.premium-masthead .masthead-kbd { flex:none; align-items:center; white-space:nowrap; height:22px; padding:0 7px; border:1px solid var(--line-soft); border-radius:999px; background:var(--surface-sunken); font-size:.75rem; font-weight:400; letter-spacing:0; color:var(--text-muted); }
 .premium-masthead .masthead-account[data-signed-in] { border-color:transparent; background:var(--primary); color:var(--on-primary); box-shadow:0 0 0 2px var(--premium-surface),0 0 0 3px var(--primary-faint); }
 .premium-masthead .masthead-account:not([data-signed-in]) > svg { color:var(--primary-ink); }
 .premium-masthead .masthead-search:focus-visible,.premium-masthead .masthead-account:focus-visible { outline:2px solid var(--line-focus); outline-offset:3px; }
@@ -3155,7 +3171,7 @@ html[data-scroll-behavior="smooth"] { scroll-behavior: smooth; }
    sürerken giriş kutusunun altında gezinme göstergesinin ışığı akıyor.
    Eşleşen kısım soluk mavi bir vurgu. */
 /* 700 → 600 (19 Aralık 2026): grup başlığı bir bölüm başlığı, ağırlık disiplininde 600. */
-.palette-group { display:flex; align-items:center; gap:6px; font-size:13px; font-weight:600; color:var(--text-body); }
+.palette-group { display:flex; align-items:center; gap:6px; font-size:13px; font-weight:500; color:var(--text-body); }
 .palette-row { animation:palette-row-in 260ms var(--ease-brand) backwards; }
 @keyframes palette-row-in { from { opacity:0; transform:translate3d(0, 6px, 0); } }
 .palette-option { position:relative; transition:background-color .15s var(--ease-brand); }

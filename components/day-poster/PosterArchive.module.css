@@ -12,7 +12,7 @@
   .skeleton { padding: 22px 20px; }
 }
 
-.counts { color: var(--text-body); font-size: var(--text-small); font-weight: 600; letter-spacing: var(--track-title); white-space: nowrap; }
+.counts { color: var(--text-body); font-size: var(--text-small); font-weight: 500; letter-spacing: var(--track-title); white-space: nowrap; }
 .sep { margin-inline: 6px; color: var(--text-muted); }
 
 /* ---------------------------------------------------------------- ARŞİV
@@ -62,9 +62,9 @@
 .card:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px; }
 
 .cardHead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; }
-.cardDate { color: var(--text-strong); font-size: var(--text-base); font-weight: 600; line-height: 1.3; }
-.cardAnchor { display: inline-flex; align-items: baseline; gap: 6px; font-size: var(--text-small); font-weight: 600; letter-spacing: var(--track-title); white-space: nowrap; }
-.cardAnchorName { color: var(--text-muted); font-weight: 600; letter-spacing: 0; }
+.cardDate { color: var(--text-strong); font-size: var(--text-base); font-weight: 500; line-height: 1.3; }
+.cardAnchor { display: inline-flex; align-items: baseline; gap: 6px; font-size: var(--text-small); font-weight: 500; letter-spacing: var(--track-title); white-space: nowrap; }
+.cardAnchorName { color: var(--text-muted); font-weight: 400; letter-spacing: 0; }
 
 .cardBreadth { display: grid; gap: 6px; }
 
@@ -82,12 +82,12 @@
 :global(:root[data-theme="dark"]) .cardScene .sceneLight { display: none; }
 /* Günün kısa başlığı ("Geniş Satış") — kartın ilk okunan sözü. Degrade
    yok: kart bir veri kartı, degrade yalnız posterin kendi başlığında. */
-.cardStory { color: var(--text-strong); font-size: var(--text-title); font-weight: 600; line-height: 1.2; letter-spacing: var(--track-title); }
+.cardStory { color: var(--text-strong); font-size: var(--text-title); font-weight: 500; line-height: 1.2; letter-spacing: var(--track-title); }
 
 .cardFoot { display: grid; gap: 3px; padding-top: 10px; border-top: 1px solid var(--line-soft); font-size: var(--text-tiny); line-height: 1.35; }
-.cardFoot > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-strong); font-weight: 600; }
+.cardFoot > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-strong); font-weight: 500; }
 .footLabel { display: inline-block; min-width: 4.75rem; color: var(--text-muted); }
-.footValue { font-weight: 600; }
+.footValue { font-weight: 500; }
 
 /* TELEFONDA İKİ SÜTUN, KÜÇÜK KART (25 Ekim, son inceleme). Tek sütunda
    29 kart ~470'er piksel tutuyordu ve /seans-silueti 390'da 14.600 piksele

@@ -7,13 +7,13 @@
 .card { container-type: inline-size; display: flex; min-width: 0; flex-direction: column; gap: 10px; }
 .head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 28px; }
 /* 10 Kasım: 13/750 → 14/700, küçük kart başlığı basamağı (gerekçe AskStock.module.css). */
-.title { margin: 0; font-size: var(--text-lead); font-weight: 600; letter-spacing: var(--track-title); color: var(--text-strong); }
+.title { margin: 0; font-size: var(--text-lead); font-weight: 500; letter-spacing: var(--track-title); color: var(--text-strong); }
 /* Telefonda ortak bölüm başlığı boyu (globals.css → "TELEFONDA TEK BÖLÜM BAŞLIĞI BOYU"). */
 @media (max-width: 767px) { .title { font-size: 1.25rem; } }
 .icon { flex: none; color: var(--brass); }
 .badge {
   flex: none; padding: 2px 8px; border-radius: 999px; white-space: nowrap; line-height: 18px;
-  font-size: var(--text-small); font-weight: 600; background: var(--surface-sunken); color: var(--text-muted);
+  font-size: var(--text-small); font-weight: 400; background: var(--surface-sunken); color: var(--text-muted);
 }
 .badge[data-explained="news"], .badge[data-explained="mixed"] { background: var(--brass-wash); color: var(--brass-ink); }
 .badge[data-explained="market"] { background: var(--primary-tint); color: var(--primary-ink); }
@@ -29,14 +29,14 @@
 .figure { display: grid; gap: 12px 32px; }
 @container (min-width: 560px) { .figure { grid-template-columns: auto minmax(0, 1fr); align-items: start; } }
 .lead { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
-.big { margin: 0; font-size: 34px; line-height: 1.05; font-weight: 600; letter-spacing: var(--track-display); color: var(--text-strong); white-space: nowrap; }
+.big { margin: 0; font-size: 34px; line-height: 1.05; font-weight: 500; letter-spacing: var(--track-display); color: var(--text-strong); white-space: nowrap; }
 .big[data-tone="up"] { color: var(--up); }
 .big[data-tone="down"] { color: var(--down); }
 .market { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 4px 0 0; font-size: var(--text-small); color: var(--text-muted); }
-.market b { font-weight: 600; color: var(--text-strong); }
+.market b { font-weight: 500; color: var(--text-strong); }
 .market b[data-tone="up"] { color: var(--up); }
 .market b[data-tone="down"] { color: var(--down); }
-.gap { padding: 2px 8px; border-radius: 999px; font-size: var(--text-small); line-height: 18px; font-weight: 600; background: var(--surface-sunken); color: var(--text-body); white-space: nowrap; }
+.gap { padding: 2px 8px; border-radius: 999px; font-size: var(--text-small); line-height: 18px; font-weight: 500; background: var(--surface-sunken); color: var(--text-body); white-space: nowrap; }
 .gap[data-tone="up"] { background: var(--up-wash); color: var(--up); }
 .gap[data-tone="down"] { background: var(--down-wash); color: var(--down); }
 
@@ -54,12 +54,12 @@
 .days > li + li { border-top: 1px solid var(--line-soft); }
 .lane { --bar-h: 12px; --notch-out: 5px; min-width: 0; }
 .marketNotch { --notch-tone: var(--text-muted); }
-.dayName { font-size: 15px; font-weight: 600; color: var(--text-body); }
-.dayValue { font-size: 15px; font-weight: 600; white-space: nowrap; text-align: right; color: var(--text-muted); }
+.dayName { font-size: 15px; font-weight: 500; color: var(--text-body); }
+.dayValue { font-size: 15px; font-weight: 400; white-space: nowrap; text-align: right; color: var(--text-muted); }
 .dayValue[data-tone="up"] { color: var(--up); }
 .dayValue[data-tone="down"] { color: var(--down); }
-.volume { display: inline-flex; align-items: center; justify-content: flex-end; gap: 3px; font-size: 13px; font-weight: 500; color: var(--brass-ink); white-space: nowrap; }
-.legend { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin: 0; font-size: 13px; font-weight: 600; color: var(--text-muted); }
+.volume { display: inline-flex; align-items: center; justify-content: flex-end; gap: 3px; font-size: 13px; font-weight: 400; color: var(--brass-ink); white-space: nowrap; }
+.legend { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin: 0; font-size: 13px; font-weight: 400; color: var(--text-muted); }
 .legend i { width: 2px; height: 12px; border-radius: 1px; background: var(--text-muted); }
 @container (max-width: 359px) { .days > li { grid-template-columns: 2.2rem minmax(48px, 1fr) 3.4rem 2.9rem; column-gap: 8px; } }
 
@@ -80,7 +80,7 @@
 .points { border-top: 1px solid var(--line-soft); }
 .points summary {
   display: flex; align-items: center; gap: 8px; min-height: 36px; list-style: none; cursor: pointer;
-  font-size: var(--text-small); font-weight: 600; color: var(--primary-ink);
+  font-size: var(--text-small); font-weight: 500; color: var(--primary-ink);
 }
 .points summary::-webkit-details-marker { display: none; }
 .points summary:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px; border-radius: 6px; }
@@ -88,9 +88,9 @@
 .caret { flex: none; transition: transform .22s var(--ease-brand); }
 .points[open] .caret { transform: rotate(-180deg); }
 .points ol { display: grid; gap: 10px; margin: 2px 0 6px; padding: 0; list-style: none; }
-.pointTitle { margin: 0; font-size: var(--text-read); font-weight: 600; color: var(--text-strong); }
+.pointTitle { margin: 0; font-size: var(--text-read); font-weight: 500; color: var(--text-strong); }
 .pointDetail { margin: 2px 0 0; font-size: var(--text-read); line-height: 1.5; color: var(--text-body); }
-.source { display: inline-flex; align-items: center; gap: 3px; margin-top: 3px; font-size: var(--text-small); font-weight: 600; color: var(--text-muted); transition: color .18s var(--ease-brand); }
+.source { display: inline-flex; align-items: center; gap: 3px; margin-top: 3px; font-size: var(--text-small); font-weight: 400; color: var(--text-muted); transition: color .18s var(--ease-brand); }
 .source:hover { color: var(--primary); }
 .disclosure { margin: auto 0 0; font-size: var(--text-small); line-height: 1.45; color: var(--text-muted); }
 /* 26 Kasım 2026: notsuz künye kolonun DİBİNDE, kıl çizgiyle (soldaki
@@ -104,24 +104,24 @@
    HATTA biter (ızgara satırı, değer satırı sabit 26). Dar kapta satır
    (aşağıda). */
 .digest { display: flex; flex-direction: column; gap: 12px; padding: 2px 2px 0; }
-.digestTitle { margin: 0; font-size: var(--text-small); font-weight: 600; color: var(--text-muted); }
+.digestTitle { margin: 0; font-size: var(--text-small); font-weight: 400; color: var(--text-muted); }
 .range { display: flex; flex-direction: column; gap: 8px; }
 .rangeHead, .rangeEnds { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; margin: 0; font-size: var(--text-small); color: var(--text-muted); }
-.rangeHead > span:first-child { font-weight: 600; color: var(--text-body); }
-.near { font-weight: 600; color: var(--text-body); }
+.rangeHead > span:first-child { font-weight: 500; color: var(--text-body); }
+.near { font-weight: 500; color: var(--text-body); }
 .near[data-near="low"] { color: var(--down); }
 .near[data-near="high"] { color: var(--up); }
 /* Aralık şeridi ikincil: dolgu 8 (gün satırları kahraman, 12). */
 .rangeLane { --notch-out: 5px; margin: 4px 0; }
-.rangeEnds b { font-weight: 600; color: var(--text-strong); }
+.rangeEnds b { font-weight: 500; color: var(--text-strong); }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px 20px; margin: 2px 0 0; }
 .tile { display: grid; grid-template-rows: auto 26px auto; align-content: start; row-gap: 2px; min-width: 0; padding-top: 10px; border-top: 1px solid var(--line-soft); }
-.tile dt { font-size: var(--text-small); font-weight: 600; color: var(--text-muted); }
+.tile dt { font-size: var(--text-small); font-weight: 400; color: var(--text-muted); }
 .tile dd { margin: 0; min-width: 0; }
-.tileValue { display: flex; align-items: baseline; gap: 6px; font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: var(--track-display); color: var(--text-strong); white-space: nowrap; }
+.tileValue { display: flex; align-items: baseline; gap: 6px; font-size: 20px; line-height: 26px; font-weight: 500; letter-spacing: var(--track-display); color: var(--text-strong); white-space: nowrap; }
 .tileValue[data-tone="up"] { color: var(--up); }
 .tileValue[data-tone="down"] { color: var(--down); }
-.tileDay { font-size: var(--text-small); font-weight: 600; letter-spacing: 0; color: var(--text-muted); }
+.tileDay { font-size: var(--text-small); font-weight: 400; letter-spacing: 0; color: var(--text-muted); }
 .tileSub { font-size: var(--text-small); line-height: 1.4; color: var(--text-muted); }
 /* Dar kapta (telefon) ölçüler satır: ad solda, değer sağda, künye altta.
    İkişerli ızgarada üçüncü ölçü tek başına alt satıra düşüyor, künyesi
@@ -158,7 +158,7 @@
    Dar kapta (< 420) hacim sütunu düşer: 360'ta beş sütun şeridi 48 pikselin
    altına sıkıştırıyordu; yüksek hacim bilgisi "Haftanın Ayrıntısı"nda. */
 .days > li { grid-template-columns: 2.4rem 4.9rem minmax(56px, 1fr) 3.6rem 3.2rem; }
-.dayClose { font-size: 15px; font-weight: 500; color: var(--text-strong); white-space: nowrap; text-align: right; }
+.dayClose { font-size: 15px; font-weight: 400; color: var(--text-strong); white-space: nowrap; text-align: right; }
 @container (max-width: 419px) {
   .days > li { grid-template-columns: 2.2rem 4.6rem minmax(48px, 1fr) 3.4rem; column-gap: 8px; }
   .days .volume { display: none; }
@@ -166,7 +166,7 @@
 .digestFold { border-top: 1px solid var(--line-soft); }
 .digestFold > summary {
   display: flex; min-height: 44px; align-items: center; gap: 8px;
-  cursor: pointer; list-style: none; font-size: var(--text-small); font-weight: 600; color: var(--primary-ink);
+  cursor: pointer; list-style: none; font-size: var(--text-small); font-weight: 500; color: var(--primary-ink);
 }
 .digestFold > summary::-webkit-details-marker { display: none; }
 .digestFold > summary:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px; border-radius: 6px; }

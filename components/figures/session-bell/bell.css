@@ -30,7 +30,7 @@
 .sb-contact { fill: var(--brass-ink); stroke: var(--panel-fixed); stroke-width: 2; }
 .sb-hour {
   position: absolute; transform: translate(-50%, -50%); line-height: 1;
-  font-size: 12px; font-weight: 650; color: var(--text-muted); white-space: nowrap;
+  font-size: 12px; font-weight: 400; color: var(--text-muted); white-space: nowrap;
 }
 .sb-hour:nth-of-type(1) { top: 2%; left: 50%; }
 .sb-hour:nth-of-type(2) { top: 50%; left: 98%; }
@@ -49,7 +49,7 @@
 .sb-bell img { display: block; width: 100%; height: auto; position: relative; }
 .sb-ring-label, .sb-toast {
   position: absolute; left: 50%; transform: translateX(-50%);
-  border-radius: 100px; line-height: 1.25; color: var(--primary-ink); font-weight: 650;
+  border-radius: 100px; line-height: 1.25; color: var(--primary-ink); font-weight: 500;
   white-space: nowrap; font-size: 12px; padding: 3px 7px;
 }
 .sb-ring-label { top: 102%; transition: background-color 180ms; }
@@ -83,14 +83,14 @@
 .sb-head { justify-content: space-between; flex-wrap: wrap; gap: 10px; }
 .sb-clock > div { align-items: baseline; gap: 6px; margin-top: 4px; white-space: nowrap; }
 .sb-clock b { font-size: clamp(28px, 8cqw, 42px); line-height: 1.05; color: var(--text-strong); letter-spacing: var(--track-display); }
-.sb-clock > div span { color: var(--text-muted); font-weight: 550; font-size: var(--text-small); }
+.sb-clock > div span { color: var(--text-muted); font-weight: 400; font-size: var(--text-small); }
 .sb-clock [data-secondary] { padding-left: 6px; }
-.sb-badge { gap: 8px; color: var(--tone); font-size: var(--text-base); font-weight: 650; }
+.sb-badge { gap: 8px; color: var(--tone); font-size: var(--text-base); font-weight: 500; }
 .sb-badge::before, .sb-name i { content: ""; display: block; width: 8px; height: 8px; border-radius: 50%; background: var(--paint); flex: none; }
 .sb-play {
   position: relative; justify-content: center; gap: 7px; min-height: 44px; padding: 0 16px;
   overflow: hidden; background: var(--primary); color: var(--on-primary); border-radius: var(--radius-lg);
-  font-size: var(--text-small); line-height: 1.25; font-weight: 650;
+  font-size: var(--text-small); line-height: 1.25; font-weight: 500;
   transition: background-color 180ms;
 }
 .sb-play svg, .sb-slot svg { width: 16px; height: 16px; fill: currentColor; flex: none; }
@@ -104,7 +104,7 @@
 }
 .sb-summary {
   display: flex; flex-wrap: wrap; gap: 5px 12px; padding: 11px 0 9px;
-  color: var(--text-muted); font-size: var(--text-small); line-height: 1.35; font-weight: 550;
+  color: var(--text-muted); font-size: var(--text-small); line-height: 1.35; font-weight: 400;
 }
 .sb-summary strong { color: var(--brass-ink); }
 .sb-mode { color: var(--primary-ink); }
@@ -116,15 +116,15 @@
   font-size: var(--text-base); line-height: 1.35; color: var(--text-body);
 }
 .sb-slot + .sb-slot { border-top: 1px solid var(--line-soft); }
-.sb-name { gap: 8px; font-weight: 550; overflow-wrap: anywhere; transition: color 180ms; }
+.sb-name { gap: 8px; font-weight: 400; overflow-wrap: anywhere; transition: color 180ms; }
 .sb-name i { border-radius: 3px; width: 5px; height: 15px; }
 .sb-slot[data-kind="pause"] i:first-child { background: var(--panel-fixed); border: 1px solid var(--tone); }
-.sb-hours { color: var(--text-strong); text-align: right; white-space: nowrap; font-weight: 650; }
-.sb-hours small, .sb-other { font-weight: 500; color: var(--text-muted); }
+.sb-hours { color: var(--text-strong); text-align: right; white-space: nowrap; font-weight: 500; }
+.sb-hours small, .sb-other { font-weight: 400; color: var(--text-muted); }
 .sb-hours small { font-size: 12px; }
 .sb-other { font-size: var(--text-small); }
 .sb-slot svg { color: var(--text-muted); }
-.sb-slot[aria-current] .sb-name { color: var(--tone); font-weight: 700; }
+.sb-slot[aria-current] .sb-name { color: var(--tone); font-weight: 600; }
 .sb-slot[aria-current] svg { color: var(--tone); }
 .sb-slot[aria-current] .sb-elapsed { background: var(--paint); transform: scaleX(var(--p, 0)); height: 2px; }
 @media (hover:hover) {

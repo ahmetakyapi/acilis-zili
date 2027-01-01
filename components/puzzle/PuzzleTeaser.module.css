@@ -77,20 +77,20 @@
 
 /* ---- Metin ---- */
 /* Panel başlığı ölçüsü 16/700 (ortak ölçüler; 800 idi). */
-.title { margin:0; font-size:var(--text-lead); font-weight:600; line-height:1.25; color:var(--text-strong); }
-.headline { margin:.125rem 0 0; font-size:var(--text-read); font-weight:500; line-height:1.35; color:var(--primary-ink); }
+.title { margin:0; font-size:var(--text-lead); font-weight:500; line-height:1.25; color:var(--text-strong); }
+.headline { margin:.125rem 0 0; font-size:var(--text-read); font-weight:400; line-height:1.35; color:var(--primary-ink); }
 .line { margin:.125rem 0 0; font-size:var(--text-small); line-height:1.45; color:var(--text-body); }
 
 /* ---- Durum: haklar, ipucu, son tahmin / cevap ve ızgara ---- */
 .state { display:flex; flex-wrap:nowrap; align-items:center; gap:.5rem 1rem; min-width:0; }
 .meter { display:flex; flex-direction:column; gap:.375rem; }
 .chips { display:flex; flex-wrap:wrap; gap:.25rem; }
-.chip { padding:.0625rem .5rem; border-radius:999px; background:var(--surface-sunken); font-size:var(--text-tiny); font-weight:600; line-height:1.5; color:var(--text-body); white-space:nowrap; }
+.chip { padding:.0625rem .5rem; border-radius:999px; background:var(--surface-sunken); font-size:var(--text-tiny); font-weight:500; line-height:1.5; color:var(--text-body); white-space:nowrap; }
 
 .last { display:flex; flex-direction:column; gap:.25rem; }
 .lastHead { display:flex; align-items:baseline; gap:.375rem; font-size:var(--text-tiny); line-height:1.2; }
-.lastLabel { font-weight:600; color:var(--text-muted); white-space:nowrap; }
-.lastSymbol { font-family:var(--font-mono); font-weight:600; color:var(--text-strong); }
+.lastLabel { font-weight:400; color:var(--text-muted); white-space:nowrap; }
+.lastSymbol { font-family:var(--font-mono); font-weight:500; color:var(--text-strong); }
 .tiles { display:flex; gap:3px; }
 .tile { display:grid; place-items:center; width:1.375rem; height:1.375rem; border-radius:5px; background:var(--surface-sunken); color:var(--text-body); }
 .tile[data-grade="match"] { background:var(--up-wash); color:var(--up); outline:1px solid var(--up); outline-offset:-1px; }
@@ -99,7 +99,7 @@
 
 .answer { display:flex; align-items:center; gap:.5rem; min-width:0; max-width:15rem; }
 .answerNames { display:flex; flex-direction:column; min-width:0; line-height:1.25; }
-.answerName { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--text-small); font-weight:600; color:var(--text-strong); }
+.answerName { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--text-small); font-weight:500; color:var(--text-strong); }
 .answerSymbol { font-family:var(--font-mono); font-size:var(--text-tiny); color:var(--text-muted); }
 
 /* Sonuç ızgarası: 8 piksellik kareler, oyundaki ızgarayla aynı renkler. */
@@ -115,18 +115,18 @@
 /* ---- Seri ve dağılım (≥ 1024) ---- */
 .record { align-items:center; gap:1rem; padding-left:1.5rem; border-left:1px solid var(--line-soft); }
 .streak { display:flex; flex-direction:column; align-items:center; }
-.streakValue { font-size:var(--text-heading); font-weight:600; line-height:1; color:var(--text-strong); }
-.streakLabel { margin-top:.25rem; font-size:var(--text-tiny); font-weight:600; color:var(--text-muted); }
+.streakValue { font-size:var(--text-heading); font-weight:500; line-height:1; color:var(--text-strong); }
+.streakLabel { margin-top:.25rem; font-size:var(--text-tiny); font-weight:400; color:var(--text-muted); }
 .dist { display:flex; align-items:flex-end; gap:4px; margin:0; padding:0; list-style:none; }
 .dist li { display:flex; flex-direction:column; align-items:center; gap:2px; }
 .col { position:relative; display:block; width:var(--lane-h, 5px); height:1.75rem; border-radius:999px; background:var(--line-soft); overflow:hidden; }
 .bar { position:absolute; inset:0; border-radius:999px; background:var(--primary-soft); transform-origin:50% 100%; }
 .dist li[data-today] .bar { background:var(--up); }
 .dist li[data-today] .key { color:var(--up); }
-.key { font-size:var(--text-tiny); font-weight:600; line-height:1; color:var(--text-muted); }
+.key { font-size:var(--text-tiny); font-weight:400; line-height:1; color:var(--text-muted); }
 .next { display:flex; flex-direction:column; gap:.125rem; }
-.nextLabel { font-size:var(--text-tiny); font-weight:600; color:var(--text-muted); white-space:nowrap; }
-.nextTime { min-width:6.5rem; font-size:var(--text-read); font-weight:600; color:var(--text-strong); white-space:nowrap; }
+.nextLabel { font-size:var(--text-tiny); font-weight:400; color:var(--text-muted); white-space:nowrap; }
+.nextTime { min-width:6.5rem; font-size:var(--text-read); font-weight:500; color:var(--text-strong); white-space:nowrap; }
 @media (prefers-reduced-motion: no-preference) {
   .bar { transition:transform 700ms var(--ease-brand); }
 }

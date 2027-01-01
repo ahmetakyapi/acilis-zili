@@ -24,14 +24,14 @@
 .heading, .nav { display: flex; align-items: center; }
 .heading { justify-content: space-between; gap: 4px 12px; margin-bottom: 12px; flex-wrap: wrap; }
 .heading h2 {
-  font-size: clamp(17px, 3.2cqi, 24px); font-weight: 600; line-height: 1.22;
+  font-size: clamp(17px, 3.2cqi, 24px); font-weight: 500; line-height: 1.22;
   letter-spacing: var(--track-title); color: var(--text-strong);
 }
 .nav { gap: 4px; }
 .nav a {
   display: inline-flex; justify-content: center; align-items: center; gap: 6px;
   min-height: 44px; min-width: 44px; border-radius: var(--radius-sm); padding-inline: 10px;
-  color: var(--text-body); font-size: var(--text-small); font-weight: 600;
+  color: var(--text-body); font-size: var(--text-small); font-weight: 500;
 }
 .nav a:nth-child(2):not(:last-child) { color: var(--primary-ink); }
 
@@ -50,11 +50,11 @@
 .filters button {
   display: flex; min-height: 40px; align-items: center; gap: 8px; min-width: 0;
   padding: 4px 12px; cursor: pointer; border-radius: calc(var(--radius-md) - 3px);
-  color: var(--text-body); font-size: var(--text-base); font-weight: 500; line-height: 1.2; text-align: start;
+  color: var(--text-body); font-size: var(--text-base); font-weight: 400; line-height: 1.2; text-align: start;
 }
 .filters button svg { flex: none; color: var(--tone); }
 .filterLabel { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.filters button b { margin-inline-start: auto; color: var(--text-strong); font-size: var(--text-read); font-weight: 600; }
+.filters button b { margin-inline-start: auto; color: var(--text-strong); font-size: var(--text-read); font-weight: 500; }
 .filters button[aria-pressed=true] {
   background: var(--surface-solid); color: var(--text-strong); box-shadow: var(--shadow-raised);
 }
@@ -86,18 +86,18 @@
 }
 .when { display: grid; gap: 2px; min-width: 0; }
 .weekday {
-  overflow: hidden; font-size: var(--text-base); font-weight: 600; line-height: 1.25;
+  overflow: hidden; font-size: var(--text-base); font-weight: 500; line-height: 1.25;
   color: var(--text-strong); text-overflow: ellipsis; white-space: nowrap;
 }
 .dateLine { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .date { font-size: var(--text-small); line-height: 1.3; color: var(--text-muted); white-space: nowrap; }
 .todayPill {
   display: inline-flex; align-items: center; height: 20px; padding-inline: 8px; border-radius: 999px;
-  background: var(--primary-wash); font-size: var(--text-nano); font-weight: 600; line-height: 1;
+  background: var(--primary-wash); font-size: var(--text-nano); font-weight: 500; line-height: 1;
   color: var(--primary-ink); white-space: nowrap;
 }
 .count { margin-left: auto; font-size: var(--text-small); line-height: 1.3; color: var(--text-body); white-space: nowrap; }
-.count b { font-size: var(--text-read); font-weight: 700; color: var(--text-strong); }
+.count b { font-size: var(--text-read); font-weight: 600; color: var(--text-strong); }
 
 .rows { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .row {
@@ -108,11 +108,11 @@
 /* HARF KAROSU SAKİN (ufukla aynı, 21 Aralık 2026): logosuz şirkette nötr. */
 .logo[aria-hidden] {
   background: var(--surface-solid); box-shadow: inset 0 0 0 1px var(--line-soft);
-  font-size: var(--text-small); font-weight: 700; color: var(--text-body);
+  font-size: var(--text-small); font-weight: 600; color: var(--text-body);
 }
 .id { display: grid; gap: 1px; min-width: 0; }
 .symbol {
-  font-size: var(--text-read); font-weight: 700; line-height: 1.25; letter-spacing: var(--track-title);
+  font-size: var(--text-read); font-weight: 600; line-height: 1.25; letter-spacing: var(--track-title);
   color: var(--text-strong); white-space: nowrap;
 }
 .name {
@@ -120,7 +120,7 @@
   text-overflow: ellipsis; white-space: nowrap;
 }
 .cap { display: grid; justify-items: end; gap: 1px; min-width: 0; max-width: 100%; text-align: right; }
-.capValue { font-size: var(--text-base); font-weight: 500; line-height: 1.25; color: var(--text-strong); white-space: nowrap; }
+.capValue { font-size: var(--text-base); font-weight: 400; line-height: 1.25; color: var(--text-strong); white-space: nowrap; }
 .capValue[data-empty] { color: var(--text-muted); }
 .window {
   max-width: 100%; overflow: hidden; font-size: var(--text-small); line-height: 1.3;
@@ -132,7 +132,7 @@
 .more {
   display: inline-flex; min-height: 44px; align-items: center;
   align-self: flex-start; margin-top: auto; padding: 2px 6px; border-radius: var(--radius-md);
-  font-size: var(--text-small); font-weight: 600; color: var(--primary-ink); text-decoration: none;
+  font-size: var(--text-small); font-weight: 500; color: var(--primary-ink); text-decoration: none;
 }
 
 /* Tatil ve bilançosuz gün: sade; tatil seyrek taralı. Dar/orta kapta tek satır. */
@@ -184,7 +184,7 @@
 .selection summary {
   display: flex; min-height: 54px; gap: 8px; align-items: center; list-style: none; cursor: pointer;
   padding: 8px calc(var(--panel-inset) - 1px); color: var(--text-strong);
-  font-size: var(--text-read); font-weight: 600;
+  font-size: var(--text-read); font-weight: 500;
 }
 .selection summary::-webkit-details-marker { display: none; }
 .selection summary > svg { flex: none; color: var(--primary-ink); margin-left: auto; }

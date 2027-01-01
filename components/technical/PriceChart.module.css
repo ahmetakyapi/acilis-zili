@@ -34,14 +34,14 @@
 .series { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .readings { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 14px; }
 .readPrice { display: grid; gap: 2px; color: var(--text-muted); font-size: var(--text-tiny); line-height: 1.3; }
-.readPrice b { color: var(--text-strong); font-weight: 600; font-size: 1.25rem; letter-spacing: var(--track-title); }
+.readPrice b { color: var(--text-strong); font-weight: 500; font-size: 1.25rem; letter-spacing: var(--track-title); }
 .averages { display: flex; flex-wrap: wrap; gap: 3px; }
 .averages button { display: grid; gap: 3px; padding: 5px 10px; text-align: left; font-size: var(--text-tiny); line-height: 1.25; border-radius: var(--radius-sm); color: var(--text-muted); min-width: 84px; min-height: 44px; }
 .averages button > span { display: flex; align-items: center; gap: 5px; }
 .averages button > span::before { content: ""; width: 15px; border-top: 1.5px solid currentColor; }
 .averages [data-window="50"] > span::before { border-top-style: dashed; }
 .averages [data-window="200"] > span::before { border-top: 2px dotted; }
-.averages button b { font-size: var(--text-base); font-weight: 600; color: var(--text-body); }
+.averages button b { font-size: var(--text-base); font-weight: 500; color: var(--text-body); }
 .averages button[aria-pressed="true"] { background: var(--primary-wash); color: var(--primary-ink); }
 .plot { position: relative; flex: 1; min-height: 310px; margin: 6px var(--axis) 0 4px; isolation: isolate; }
 .tick { display: flex; position: absolute; left: 0; right: 0; height: 1px; background: var(--line-soft); pointer-events: none; }
@@ -65,7 +65,7 @@
 
 .levels { min-width: 0; padding-left: 20px; border-left: 1px solid var(--line); align-self: start; }
 .head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-height: 36px; color: var(--text-muted); font-size: var(--text-tiny); }
-.head b { color: var(--text-strong); font-weight: 600; font-size: var(--text-read); }
+.head b { color: var(--text-strong); font-weight: 500; font-size: var(--text-read); }
 .list { margin: 0; padding: 0; list-style: none; }
 .list li { border-top: 1px solid var(--line-soft); }
 .row {
@@ -82,9 +82,9 @@
   color: var(--text-body);
   overflow-wrap: anywhere;
 }
-.rowName { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.rowName { display: flex; align-items: center; gap: 8px; font-weight: 500; }
 .rowName::before { flex-shrink: 0; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--text-muted); content: ""; }
-.rowValue { color: var(--text-strong); text-align: right; font-weight: 600; }
+.rowValue { color: var(--text-strong); text-align: right; font-weight: 500; }
 .rowDistance { width: 78px; color: var(--text-muted); text-align: right; font-size: var(--text-tiny); }
 .row[data-active] .rowName { color: var(--primary-ink); }
 .row[data-active] .rowName::before { border-color: var(--primary); background: var(--primary); box-shadow: 0 0 0 3px var(--primary-wash); }

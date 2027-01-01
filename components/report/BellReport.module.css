@@ -44,7 +44,7 @@
 
 .name {
   font-size: var(--text-title);
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: var(--track-title);
   color: var(--text-strong);
   overflow-wrap: anywhere;
@@ -98,7 +98,7 @@
 .figureLabel {
   margin: 0;
   font-size: var(--text-small);
-  font-weight: 650;
+  font-weight: 500;
   color: var(--text-body);
 }
 
@@ -107,7 +107,7 @@
 .figureValue {
   margin: auto 0 0;
   font-size: clamp(1.45rem, 6.4vw, 2rem);
-  font-weight: 850;
+  font-weight: 600;
   line-height: 1.1;
   letter-spacing: var(--track-display);
   color: var(--text-strong);
@@ -124,7 +124,7 @@
 
 .figureUnit {
   font-size: 0.5em;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: var(--track-title);
   color: var(--text-muted);
 }
@@ -225,14 +225,14 @@
 
 .pairLabel {
   font-size: var(--text-tiny);
-  font-weight: 650;
+  font-weight: 400;
   color: var(--text-muted);
 }
 
 .pairValue {
   margin-top: auto;
   font-size: var(--text-heading);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.15;
   letter-spacing: var(--track-display);
   white-space: nowrap;
@@ -240,7 +240,7 @@
 
 .subhead {
   font-size: var(--text-tiny);
-  font-weight: 650;
+  font-weight: 400;
   color: var(--text-muted);
 }
 
@@ -284,7 +284,7 @@
   justify-content: space-between;
   gap: 8px;
   font-size: var(--text-read);
-  font-weight: 600;
+  font-weight: 500;
   /* Sayı gövde ailesinde, tnum'suz (globals.css "Sayısal okumalar"):
      Schibsted'in tnum'u virgülü rakam genişliğine çekip "−%0,8"i
      "− % 0 , 8" diye mono gibi yazıyordu. */
@@ -315,7 +315,7 @@
   background: var(--surface-sunken);
   font-family: var(--font-mono);
   font-size: var(--text-base);
-  font-weight: 650;
+  font-weight: 500;
   color: var(--text-strong);
   transition: background-color 0.2s var(--ease-brand), color 0.2s var(--ease-brand);
 }
@@ -348,7 +348,7 @@
 
 .ratioValue {
   font-size: var(--text-heading);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.15;
   letter-spacing: var(--track-display);
   color: var(--text-strong);
@@ -374,7 +374,7 @@
 
 .postTitle {
   font-size: var(--text-read);
-  font-weight: 650;
+  font-weight: 500;
   color: var(--text-strong);
   transition: color 0.2s var(--ease-brand);
 }
@@ -429,7 +429,7 @@
 
 .stepTitle {
   font-size: var(--text-read);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-strong);
 }
 
@@ -566,7 +566,7 @@
 .miniLabel {
   font-size: var(--text-nano);
   line-height: 1;
-  font-weight: 650;
+  font-weight: 400;
   color: var(--text-muted);
 }
 

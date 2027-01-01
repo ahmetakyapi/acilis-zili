@@ -38,7 +38,7 @@
 }
 .tileTitle {
   font-size: var(--text-small);
-  font-weight: 500;
+  font-weight: 400;
   color: var(--text-muted);
 }
 .tileBody {
@@ -52,7 +52,7 @@
 }
 .tileValue {
   font-size: var(--text-heading);
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: var(--track-display);
   line-height: 1.1;
   color: var(--text-strong);
@@ -176,7 +176,7 @@
   color: var(--text-body);
 }
 .sectorLegend b {
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-strong);
 }
 
@@ -196,7 +196,7 @@
   color: var(--text-muted);
 }
 .belowRow b {
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-strong);
   text-align: right;
 }
@@ -247,7 +247,7 @@
 .pTicks > span {
   position: absolute;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1;
   color: var(--text-muted);
 }
@@ -264,7 +264,7 @@
   bottom: calc(100% + 2px);
   transform: translateX(-50%);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1;
   color: var(--text-strong);
   white-space: nowrap;
@@ -348,7 +348,7 @@
 }
 .cardSymbol {
   font-size: var(--text-read);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: var(--track-title);
   line-height: 1.15;
   color: var(--text-strong);
@@ -374,14 +374,14 @@
 }
 .cardWeight small {
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1;
   color: var(--text-muted);
   white-space: nowrap;
 }
 .cardWeight b {
   font-size: var(--text-read);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.1;
   color: var(--text-strong);
 }
@@ -410,7 +410,7 @@
 }
 .cardValue {
   font-size: var(--text-heading);
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: var(--track-display);
   line-height: 1.05;
   color: var(--text-strong);
@@ -430,7 +430,7 @@
   padding: 0 10px;
   border-radius: 999px;
   font-size: var(--text-nano);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-strong);
   background: var(--tone-wash, var(--surface-sunken));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone, var(--line)) 32%, transparent);
@@ -457,7 +457,7 @@
   padding-top: 10px;
   border-top: 1px solid var(--line-soft);
   font-size: var(--text-nano);
-  font-weight: 500;
+  font-weight: 400;
   color: var(--text-muted);
 }
 
@@ -515,7 +515,7 @@
   gap: 4px;
   transform: translateY(-50%);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1;
   color: var(--text-muted);
 }
@@ -556,7 +556,7 @@
   gap: 6px;
   margin: 0;
   font-size: var(--text-base);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.2;
   color: var(--text-strong);
   white-space: nowrap;
@@ -613,7 +613,7 @@
   align-items: flex-start;
   gap: 8px;
   font-size: var(--text-nano);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.35;
   color: var(--text-body);
 }

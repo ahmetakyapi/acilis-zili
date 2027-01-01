@@ -31,6 +31,7 @@ import {
   type SkyRow,
   type SkyStock,
   type SkyValueTag,
+  mainRowIndex,
 } from "@/lib/day-skyline";
 import type { StoryTone } from "@/lib/day-poster-story";
 import type { Dictionary, Locale } from "@/lib/i18n";
@@ -489,7 +490,11 @@ function SkyRowView({
   };
 
   return (
-    <div className={styles.row} style={{ "--hz": horizon.toFixed(4) } as CSSProperties}>
+    <div
+      className={styles.row}
+      data-main={rowIndex === mainRowIndex(layout) || undefined}
+      style={{ "--hz": horizon.toFixed(4) } as CSSProperties}
+    >
       <div className={styles.stage}>
         <span className={styles.sky} aria-hidden />
         <span className={styles.water} aria-hidden />

@@ -13,14 +13,14 @@
 .fill[data-tone="down"] { background:var(--down); }
 .fill[data-tone="primary"] { background:var(--primary); }
 .tick { position:absolute; bottom:2px; width:2px; height:13px; margin-left:-1px; border-radius:1px; background:var(--line-strong); }
-.tick small { position:absolute; bottom:calc(100% + 3px); left:50%; font-size:13px; font-weight:600; line-height:1; color:var(--text-muted); white-space:nowrap; translate:-50% 0; }
+.tick small { position:absolute; bottom:calc(100% + 3px); left:50%; font-size:13px; font-weight:400; line-height:1; color:var(--text-muted); white-space:nowrap; translate:-50% 0; }
 .tick[data-align="end"] small { translate:-100% 0; left:100%; }
 .tick[data-align="start"] small { translate:0 0; left:0; }
 .dot { position:absolute; bottom:3px; width:11px; height:11px; margin-left:-5.5px; border:2px solid var(--premium-surface); border-radius:50%; background:var(--text-strong); }
 
 .volume { display:flex; align-items:flex-end; gap:8px; min-width:0; }
 .volume .linear { flex:1; }
-.volume b { padding-bottom:3px; font-size:15px; font-weight:600; line-height:1; color:var(--text-strong); white-space:nowrap; }
+.volume b { padding-bottom:3px; font-size:15px; font-weight:500; line-height:1; color:var(--text-strong); white-space:nowrap; }
 
 .rsi { display:block; width:84px; height:auto; overflow:visible; }
 .rsiLane, .rsiZone, .rsiValue { fill:none; stroke-width:6; }
@@ -31,7 +31,7 @@
 .rsiValue[data-tone="up"] { stroke:var(--up); }
 .rsiValue[data-tone="down"] { stroke:var(--down); }
 .rsiDot { fill:var(--text-strong); stroke:var(--premium-surface); stroke-width:2; }
-.rsiText { font-size:18px; font-weight:600; letter-spacing:var(--track-title); fill:var(--text-strong); }
+.rsiText { font-size:18px; font-weight:500; letter-spacing:var(--track-title); fill:var(--text-strong); }
 
 /* Giriş — bir kez; şerit/yay önce, nokta en son. 10 Kasım: süreler
    800/900/320 ms idi, merdivene bağlandı (`--draw`, `--mark`). */

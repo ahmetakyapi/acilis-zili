@@ -30,12 +30,12 @@
 .shareRows { display:grid; margin:0; padding:0; list-style:none; }
 .shareRows > li { display:grid; grid-template-columns:3.4rem minmax(0,1fr) 2.6rem 5.2rem; align-items:center; column-gap:12px; min-height:28px; }
 .shareMonth { color:var(--text-muted); font-size:13px; white-space:nowrap; }
-.shareMonth b { font-weight:600; color:var(--text-body); }
+.shareMonth b { font-weight:500; color:var(--text-body); }
 .shareStrip { display:flex; gap:2px; height:12px; min-width:0; overflow:hidden; border-radius:999px; }
 .shareStrip > i { display:block; min-width:2px; flex-basis:0; }
-.shareValue { color:var(--text-body); font-size:16px; font-weight:600; letter-spacing:var(--track-title); text-align:right; }
+.shareValue { color:var(--text-body); font-size:16px; font-weight:500; letter-spacing:var(--track-title); text-align:right; }
 .shareTotal { color:var(--text-muted); font-size:13px; text-align:right; white-space:nowrap; }
-.shareRows > li[data-last] .shareValue { color:var(--text-strong); font-weight:600; }
+.shareRows > li[data-last] .shareValue { color:var(--text-strong); font-weight:500; }
 .shareRows > li[data-last] .shareMonth b { color:var(--text-strong); }
 @media (max-width:639px) {
   .shareRows > li { grid-template-columns:3.2rem minmax(0,1fr) 2.6rem; }
@@ -57,7 +57,7 @@
 .bucketHead > span, .bucketRow > em { text-align:right; }
 .bucketHead > span:nth-child(2) { text-align:center; white-space:nowrap; }
 .bucketRow + .bucketRow { border-top:1px solid var(--line-soft); }
-.bucketName { display:inline-flex; align-items:center; gap:8px; min-width:0; color:var(--text-body); font-size:15px; font-weight:600; white-space:nowrap; }
+.bucketName { display:inline-flex; align-items:center; gap:8px; min-width:0; color:var(--text-body); font-size:15px; font-weight:500; white-space:nowrap; }
 .bucketName > i { width:9px; height:9px; flex:none; border-radius:2px; }
 .bucketLane { position:relative; height:8px; }
 .bucketLane::before { position:absolute; top:1.5px; right:0; left:0; height:5px; border-radius:999px; background:var(--line-soft); content:""; }
@@ -65,10 +65,10 @@
 .bucketLane > i { position:absolute; z-index:1; top:0; height:8px; border-radius:999px; }
 .bucketLane > i[data-side="up"] { left:50%; transform-origin:left center; }
 .bucketLane > i[data-side="down"] { right:50%; transform-origin:right center; }
-.bucketRow em { color:var(--text-muted); font-size:15px; font-style:normal; font-weight:600; }
-.bucketRow[data-changed] em { color:var(--text-strong); font-weight:600; }
+.bucketRow em { color:var(--text-muted); font-size:15px; font-style:normal; font-weight:400; }
+.bucketRow[data-changed] em { color:var(--text-strong); font-weight:500; }
 @media (max-width:639px) { .bucketList { display:none; } }
-.shiftSentence { color:var(--text-strong); font-size:16px; font-weight:600; line-height:1.5; }
+.shiftSentence { color:var(--text-strong); font-size:16px; font-weight:500; line-height:1.5; }
 
 /* ---------- Ünlü yatırımcılar: portföy payı şeridi ---------- */
 .weightBar { width:72px; margin-top:2px; }

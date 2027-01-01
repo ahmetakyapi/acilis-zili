@@ -27,8 +27,8 @@
 
 /* KÜNYE MANŞETİN ALTINDA (6 Kasım). 1 Ocak 2027'den beri düz metin satırı:
    rozet ve ayrı nokta öğesi yok (gerekçe BriefSwitch.tsx). */
-.byline { margin-top:8px; color:var(--text-muted); font-size:13px; font-weight:500; line-height:20px; }
-.bylineNext { color:var(--text-muted); font-size:13px; font-weight:500; line-height:20px; }
+.byline { margin-top:8px; color:var(--text-muted); font-size:13px; font-weight:400; line-height:20px; }
+.bylineNext { color:var(--text-muted); font-size:13px; font-weight:400; line-height:20px; }
 /* TELEFONDA MANŞET BÖLÜM BAŞLIĞI BOYUNDA (1 Ocak 2027): 25 puntoluk üç satır
    sayfadaki öteki kart başlıklarından (20/600) iriydi. Çift sınıf
    `TodayExperience` `.brief h2` kuralını aşmak için. */

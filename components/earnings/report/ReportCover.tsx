@@ -591,6 +591,8 @@ export function ReportCover({
             </div>
 
             <FactRail
+              more={t.stockDepth.metricsMore}
+              less={t.stockDepth.detailsLess}
               facts={[
                 marketCap !== null && {
                   label: t.market.marketCap,

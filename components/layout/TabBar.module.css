@@ -1,4 +1,5 @@
-/* Ağırlık: .claude/rules/arayuz.md → Ortak ölçüler (pasif alt sekme 600, 11 Ekim istisnası).
+/* Ağırlık: pasif sekme 400, seçili 500 (1 Ocak 2027; 11 Ekim'in 600 istisnası
+   kalktı, sahibinin sözü: "en alttaki menü … çok yoğun kalın, göz yoruyor").
    MOBİL ALT SEKME ÇUBUĞU (19 Aralık 2026, telefon turu 3; sahibinin sözü:
    "alttaki footerdaki logolar falan da daha görsel, daha iyi olmalı").
 
@@ -76,14 +77,14 @@
   max-width: 100%;
   overflow: hidden;
   font-size: var(--text-tiny); /* beş sekme, 360'ta 67 piksel (1 Ocak 2027) */
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: var(--track-title);
   line-height: 1.15;
   text-overflow: ellipsis;
   white-space: nowrap;
   transition: color 200ms var(--ease-brand), scale 160ms var(--ease-brand);
 }
-.link[aria-current="page"] .label { color: var(--primary-ink); }
+.link[aria-current="page"] .label { color: var(--primary-ink); font-weight: 500; }
 
 @media (hover: hover) and (pointer: fine) {
   .link:not([aria-current="page"]):hover .tile { background-color: var(--primary-tint); }

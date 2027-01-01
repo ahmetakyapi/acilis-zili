@@ -8,6 +8,6 @@
 .aboutFold > summary { display: block; cursor: pointer; list-style: none; }
 .aboutFold > summary::-webkit-details-marker { display: none; }
 .aboutFold > summary:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px; border-radius: 6px; }
-.aboutMore { color: var(--primary-ink); font-weight: 500; white-space: nowrap; }
+.aboutMore { color: var(--primary-ink); font-weight: 400; white-space: nowrap; }
 .aboutFold[open] .aboutMore { display: none; }
 .aboutFold > p { margin: 4px 0 0; }

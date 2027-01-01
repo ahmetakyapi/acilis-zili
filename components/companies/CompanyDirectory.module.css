@@ -17,12 +17,12 @@ header.hero.hero.hero {
 /* 900 px genişlikte İngilizce başlık butona 6 px taşıyordu. */
 .identity > img { margin-inline:-8px -6px; flex-shrink:1; min-width:52px; }
 .title { flex:1; min-width:min-content; }
-.title h1 { width:fit-content; font-size:var(--heading-page); line-height:1.1; font-weight:700; letter-spacing:var(--track-display); margin:0; }
+.title h1 { width:fit-content; font-size:var(--heading-page); line-height:1.1; font-weight:600; letter-spacing:var(--track-display); margin:0; }
 .coverage { display:flex; align-items:center; gap:4px 12px; margin:6px 0 0; flex-wrap:wrap; }
 .coverage > div { display:flex; align-items:baseline; gap:4px; font-size:15px; line-height:1.25; }
 .coverage > div + div::before { content:""; display:block; width:4px; height:4px; align-self:center; border-radius:50%; margin-right:8px; background:var(--line-strong); }
 .coverage dt { order:2; color:var(--text-body); }
-.coverage dd { color:var(--text-strong); font-weight:650; }
+.coverage dd { color:var(--text-strong); font-weight:500; }
 .search { width:100%; min-width:0; }
 .visual { border-left:1px solid var(--line); padding-inline-start:24px; }
 .filters { grid-column:1 / -1; position:relative; padding-top:14px; border-top:1px solid var(--line-soft); }
@@ -41,7 +41,7 @@ header.hero.hero.hero {
 .searchField button:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }
 .results { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding:14px 20px; border-bottom:1px solid var(--line); font-size:13px; color:var(--text-body); }
 .results p { overflow-wrap:anywhere; }
-.results a { display:inline-flex; min-height:44px; align-items:center; color:var(--primary-ink); font-weight:600; }
+.results a { display:inline-flex; min-height:44px; align-items:center; color:var(--primary-ink); font-weight:500; }
 @media(max-width:767px) {
  .identity { gap:8px; }
  .coverage { gap:4px 8px; }

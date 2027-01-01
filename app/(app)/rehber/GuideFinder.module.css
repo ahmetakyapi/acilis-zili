@@ -2,7 +2,7 @@
   display:inline-flex; align-items:center; justify-content:center; gap:8px;
   min-width:44px; min-height:44px; padding-inline:12px;
   border-radius:999px; background:var(--surface-sunken);
-  color:var(--primary-ink); font-size:var(--text-small); font-weight:600;
+  color:var(--primary-ink); font-size:var(--text-small); font-weight:500;
 }
 @media(max-width:767px) { .trigger > span { display:none; } }
 @media(scripting:none) { .trigger { display:none; } }
@@ -32,7 +32,7 @@
   display:grid; grid-template-columns:auto minmax(0,1fr) auto;
   gap:12px; align-items:center; min-height:60px; padding:12px 4px;
 }
-.results b { display:block; font-size:var(--text-base); font-weight:600; line-height:1.35; color:var(--text-strong); }
+.results b { display:block; font-size:var(--text-base); font-weight:500; line-height:1.35; color:var(--text-strong); }
 .results small { display:block; margin-top:4px; color:var(--text-muted); font-size:var(--text-tiny); }
 .results a > svg { color:var(--primary-ink); }
 .icon { display:grid; place-items:center; width:36px; height:36px; border-radius:var(--radius-md); background:color-mix(in srgb, var(--ch) 12%, transparent); color:var(--ch); }

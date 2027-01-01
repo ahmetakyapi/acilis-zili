@@ -47,8 +47,8 @@
   .readings { grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); }
 }
 .reading { display:flex; min-width:0; flex-direction:column; gap:4px; }
-.reading dt { color:var(--text-muted); font-size:13px; font-weight:500; }
-.readingValue { color:var(--text-strong); font-size:clamp(22px,2vw,28px); font-weight:600; line-height:1.15; letter-spacing:var(--track-display); }
+.reading dt { color:var(--text-muted); font-size:13px; font-weight:400; }
+.readingValue { color:var(--text-strong); font-size:clamp(22px,2vw,28px); font-weight:500; line-height:1.15; letter-spacing:var(--track-display); }
 /* OKUMA ÇUBUĞU KALKTI (26 Kasım 2026). Beklenen Hareket'in iki okumasının
    altındaki 200 piksellik çubuk (`.readingTrack`, tek kullanıcısı oydu)
    yerini figürün "Fiyatlanan" ve "Ortalama" satırlarına bıraktı: iki büyüklük
@@ -58,9 +58,9 @@
 /* Tablolar — dar ekranda kendi kabında kayar, etiket sütunu sabit
    (CLAUDE.md "Kaydırma saklanmaz"). Taban genişlik tablo başına. */
 .table { width:100%; font-size:15px; }
-.table th { padding:8px 10px; color:var(--text-muted); font-size:var(--text-nano); font-weight:500; text-align:right; white-space:nowrap; }
+.table th { padding:8px 10px; color:var(--text-muted); font-size:var(--text-nano); font-weight:400; text-align:right; white-space:nowrap; }
 .table td { padding:9px 10px; border-top:1px solid var(--line-soft); text-align:right; white-space:nowrap; }
-.table tbody th { padding:9px 10px; border-top:1px solid var(--line-soft); color:var(--text-strong); font-size:13px; font-weight:600; }
+.table tbody th { padding:9px 10px; border-top:1px solid var(--line-soft); color:var(--text-strong); font-size:13px; font-weight:500; }
 .table th:first-child, .table td:first-child { position:sticky; left:0; z-index:1; padding-left:0; text-align:left; background:var(--premium-surface,var(--surface-solid)); }
 .table th:last-child, .table td:last-child { padding-right:0; }
 /* ANALİST DEĞİŞİMİ SIKI (28 Eylül, sahibinin isteği: "mümkün olduğunca
@@ -110,19 +110,19 @@
   .trendTable .dot { width:6px; height:6px; margin-right:6px; vertical-align:1px; }
 }
 .historyTable { min-width:300px; max-width:640px; }
-.nameCell { display:block; max-width:13rem; overflow:hidden; text-overflow:ellipsis; color:var(--text-strong); font-weight:600; }
+.nameCell { display:block; max-width:13rem; overflow:hidden; text-overflow:ellipsis; color:var(--text-strong); font-weight:500; }
 /* Görev ismin altında, ikinci ton ve küçük punto. Uzun unvan ("İcra Başkan
    Yardımcısı, Baş Hukuk Müşaviri ve Şirket Sekreteri") hücreyi genişletmez:
    ismin tavanında kırılır, en çok iki satır; tamamı `title`da. Sütun dar
    ekranda yapışkan, genişlemesi kayan sütunları örterdi. */
-.roleCell { display:-webkit-box; max-width:13rem; margin-top:2px; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; color:var(--text-muted); font-size:var(--text-tiny); font-weight:500; line-height:1.35; white-space:normal; }
-.tag { display:inline-block; margin-left:6px; padding:2px 8px; line-height:18px; border-radius:999px; background:var(--surface-elevated); color:var(--text-muted); font-size:13px; font-weight:600; vertical-align:1px; }
+.roleCell { display:-webkit-box; max-width:13rem; margin-top:2px; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; color:var(--text-muted); font-size:var(--text-tiny); font-weight:400; line-height:1.35; white-space:normal; }
+.tag { display:inline-block; margin-left:6px; padding:2px 8px; line-height:18px; border-radius:999px; background:var(--surface-elevated); color:var(--text-muted); font-size:13px; font-weight:400; vertical-align:1px; }
 .dot { display:inline-block; width:8px; height:8px; margin-right:8px; border-radius:999px; vertical-align:0; }
 
 /* MSPR çubukları — sıfır çizgisi ortada, yukarı alım, aşağı satım. Renk
    yalnızca işaretten; boş ay çubuksuz, yalnızca taban çizgisinde bir nokta. */
 .sentiment { margin-top:4px; padding-top:12px; border-top:1px solid var(--line-soft); }
-.sentimentLabel { color:var(--text-strong); font-size:13px; font-weight:600; }
+.sentimentLabel { color:var(--text-strong); font-size:13px; font-weight:500; }
 .bars { position:relative; display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:4px; height:72px; margin-top:10px; }
 .bars::before { position:absolute; inset-inline:0; top:50%; height:1px; background:var(--line-strong); content:""; }
 .bar { position:relative; height:100%; }
@@ -138,10 +138,10 @@
    etiket kadar, `.barAxis` çubukların altında aynı hizada kalsın diye onun
    da sağına aynı boşluk. */
 .sentimentHead { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 12px; }
-.sentimentLatest { color:var(--text-muted); font-size:13px; font-weight:500; }
-.sentimentLatest > span { font-weight:600; }
+.sentimentLatest { color:var(--text-muted); font-size:13px; font-weight:400; }
+.sentimentLatest > span { font-weight:500; }
 .sentimentPlot { display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:8px; }
-.sentimentScale { display:grid; grid-template-rows:1fr 1fr; align-items:center; margin-top:10px; color:var(--text-muted); font-size:13px; font-weight:600; line-height:1; }
+.sentimentScale { display:grid; grid-template-rows:1fr 1fr; align-items:center; margin-top:10px; color:var(--text-muted); font-size:13px; font-weight:400; line-height:1; }
 .sentimentPlot + .barAxis { margin-right:calc(8px + 4ch); }
 
 /* Skor kartı satırı (28 Eylül): ad · dağılım şeridi · yüzde TEK hatta,
@@ -172,8 +172,8 @@
    eksen satırı 260'ta, künye 302'de (42 px boşluk, `.axisList` 8 ile
    birlikte ~50). Künye ve damga listenin hemen altında; artan yer panelin
    dibinde kalır (CLAUDE.md "Boşluk esnetilmez"). */
-.axisName { grid-area:name; min-width:0; color:var(--text-strong); font-size:13px; font-weight:600; line-height:1.3; }
-.axisPct { grid-area:pct; color:var(--text-strong); font-size:18px; font-weight:600; line-height:1; letter-spacing:var(--track-display); text-align:right; }
+.axisName { grid-area:name; min-width:0; color:var(--text-strong); font-size:13px; font-weight:500; line-height:1.3; }
+.axisPct { grid-area:pct; color:var(--text-strong); font-size:18px; font-weight:500; line-height:1; letter-spacing:var(--track-display); text-align:right; }
 .axisMeta { grid-area:meta; min-width:0; color:var(--text-muted); font-size:var(--text-nano); line-height:1.45; }
 .axisSentence { color:var(--text-body); }
 @media (max-width:519px) {
@@ -204,7 +204,7 @@
 /* 12 PİKSEL (14 Ekim): 11,5 sitenin metin tabanının altındaydı (globals.css
    → `--text-nano`). Ölçüldü, 360–1440 arasında hiçbir genişlikte etiketler
    birbirine yaklaşmadı (en dar aralık 520'de 4 px, önce de öyleydi). */
-.axisScale { display:grid; grid-template-columns:minmax(0,9rem) minmax(0,1fr) 3.25rem; column-gap:16px; margin-bottom:6px; color:var(--text-muted); font-size:13px; font-weight:600; }
+.axisScale { display:grid; grid-template-columns:minmax(0,9rem) minmax(0,1fr) 3.25rem; column-gap:16px; margin-bottom:6px; color:var(--text-muted); font-size:13px; font-weight:400; }
 .axisScale > span:nth-child(1) { grid-column:2; grid-row:1; justify-self:start; padding-left:6px; }
 .axisScale > span:nth-child(2) { grid-column:2; grid-row:1; justify-self:center; }
 .axisScale > span:nth-child(3) { grid-column:2; grid-row:1; justify-self:end; padding-right:6px; }
@@ -231,17 +231,17 @@
   .techGrid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 .techRow { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:baseline; gap:4px 10px; padding:8px 0; border-top:1px solid var(--line-soft); }
-.techRow dt { color:var(--text-strong); font-size:13px; font-weight:600; line-height:1.4; }
+.techRow dt { color:var(--text-strong); font-size:13px; font-weight:500; line-height:1.4; }
 .techRow dd { color:var(--text-body); font-size:15px; text-align:right; }
-.techSub { display:block; color:var(--text-muted); font-size:var(--text-nano); font-weight:500; }
+.techSub { display:block; color:var(--text-muted); font-size:var(--text-nano); font-weight:400; }
 .rsiRail { position:relative; grid-column:1 / -1; height:6px; margin-top:4px; border-radius:3px; background:var(--line-soft); }
 .rsiRail > span { position:absolute; top:-2px; bottom:-2px; width:1px; background:var(--line-strong); }
 .rsiRail > i { position:absolute; top:-3px; width:12px; height:12px; margin-left:-6px; border:2px solid var(--premium-surface); border-radius:999px; background:var(--text-strong); }
 .pivots { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; margin-top:4px; padding-top:10px; border-top:1px solid var(--line-soft); }
 .pivots > div { display:flex; min-width:0; flex-direction:column; align-items:center; gap:3px; }
 .pivots dt { color:var(--text-muted); font-size:13px; text-align:center; }
-.pivots dd { color:var(--text-strong); font-size:13px; font-weight:600; }
-.pivotLabel { color:var(--text-strong); font-size:13px; font-weight:600; margin-top:12px; }
+.pivots dd { color:var(--text-strong); font-size:13px; font-weight:500; }
+.pivotLabel { color:var(--text-strong); font-size:13px; font-weight:500; margin-top:12px; }
 @media (max-width:389px) {
   .pivots dd { font-size:13px; }
 }
@@ -261,10 +261,10 @@
 /* Sıkı (29 Eylül): hücre altı çizgisi ve 14'lük dolgu tek satırlık bir
    ızgarada boşuna ikinci bir kat açıyordu. */
 .summaryFact { display:flex; min-width:0; flex-direction:column; gap:4px; padding:4px 0 2px; }
-.summaryFact dt { display:flex; align-items:center; gap:8px; color:var(--text-muted); font-size:13px; font-weight:600; }
+.summaryFact dt { display:flex; align-items:center; gap:8px; color:var(--text-muted); font-size:13px; font-weight:400; }
 .summaryIcon { display:grid; width:26px; height:26px; place-items:center; border-radius:8px; background:var(--primary-wash); color:var(--primary-ink); }
-.summaryFact dd { min-width:0; color:var(--text-strong); font-size:17px; font-weight:600; line-height:1.3; letter-spacing:var(--track-title); text-wrap:balance; }
-.summaryFact dd.summaryMeta { color:var(--text-muted); font-size:13px; font-weight:500; letter-spacing:0; }
+.summaryFact dd { min-width:0; color:var(--text-strong); font-size:17px; font-weight:500; line-height:1.3; letter-spacing:var(--track-title); text-wrap:balance; }
+.summaryFact dd.summaryMeta { color:var(--text-muted); font-size:13px; font-weight:400; letter-spacing:0; }
 /* Logolar aralıklı, üst üste binmiyor: bindirilen karolar birbirinin
    yarısını örtüyor ve kesik logo gibi okunuyordu (görüldü, 1440). */
 .summaryPeers { display:flex; flex-wrap:wrap; gap:6px; margin-top:2px; }
@@ -313,7 +313,7 @@
   .summaryFact { grid-template-columns:28px minmax(0,auto) minmax(0,1fr); grid-template-areas:"icon label value" "icon meta meta"; align-items:center; column-gap:10px; row-gap:4px; padding:10px 0; }
   .summaryIcon { grid-area:icon; align-self:center; width:28px; height:28px; border-radius:9px; }
   .summaryFact:has(> .summaryMeta) .summaryIcon { align-self:start; }
-  .summaryLabel { grid-area:label; color:var(--text-body); font-size:15px; font-weight:600; white-space:nowrap; }
+  .summaryLabel { grid-area:label; color:var(--text-body); font-size:15px; font-weight:500; white-space:nowrap; }
   .summaryFact dd { grid-area:value; justify-self:end; font-size:16px; text-align:right; text-wrap:balance; }
   .summaryFact dd.summaryMeta { grid-area:meta; justify-self:end; font-size:13px; }
   .summaryPeers { justify-content:flex-end; margin-top:2px; }
@@ -330,8 +330,8 @@
 }
 .summaryText { margin-top:14px; max-width:78ch; color:var(--text-body); font-size:13.5px; line-height:1.75; }
 .guides { display:flex; flex-wrap:wrap; gap:6px 18px; margin-top:12px; padding-top:10px; border-top:1px solid var(--line-soft); }
-.guides > span { color:var(--text-muted); font-size:13px; font-weight:600; }
-.guides a { color:var(--primary-ink); font-size:13px; font-weight:600; }
+.guides > span { color:var(--text-muted); font-size:13px; font-weight:400; }
+.guides a { color:var(--primary-ink); font-size:13px; font-weight:500; }
 .guides a:hover { color:var(--primary-hover); }
 
 /* ---- Katlanan liste (FoldToggle) ----
@@ -367,8 +367,8 @@
 /* Denge çubuğu: alım ile satış tutarı tek şeritte, oranları kadar. Ölçülerin
    altında hairline ile ayrılmış kendi satırı. */
 .balance { padding:10px 0 14px; border-top:1px solid var(--line-soft); }
-.balanceHead { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 12px; color:var(--text-muted); font-size:13px; font-weight:500; }
-.balanceHead > span:first-child { color:var(--text-strong); font-weight:600; }
+.balanceHead { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 12px; color:var(--text-muted); font-size:13px; font-weight:400; }
+.balanceHead > span:first-child { color:var(--text-strong); font-weight:500; }
 /* 10 Kasım: 8 → 5 piksel (sayfanın tek şerit kalınlığı). */
 .balanceBar { display:flex; gap:2px; height:5px; margin-top:9px; border-radius:999px; background:var(--line-soft); overflow:hidden; }
 .balanceBar > i { flex-basis:0; min-width:2px; }
@@ -380,7 +380,7 @@
    kenarlıksız; dar ekranda sütun yapışkan ve dar, rozet orada basılmıyor. */
 .person { display:flex; align-items:center; gap:10px; }
 .personText { display:flex; min-width:0; flex-direction:column; }
-.initials { display:none; flex:none; width:28px; height:28px; place-items:center; border-radius:999px; background:var(--surface-elevated); color:var(--text-body); font-size:13px; font-weight:600; letter-spacing:.02em; }
+.initials { display:none; flex:none; width:28px; height:28px; place-items:center; border-radius:999px; background:var(--surface-elevated); color:var(--text-body); font-size:13px; font-weight:500; letter-spacing:.02em; }
 @media (min-width:640px) {
   .initials { display:grid; }
 }
@@ -404,9 +404,9 @@
    yön renginin wash'ı üzerinde, yön renginde. Nötr metin `--text-body`
    (10 Ekim): `--text-muted` koyu temada `--surface-elevated` üzerinde
    4,09:1 ölçüldü, küçük puntoda eşiğin altında. Sönüklüğü ton taşıyor. */
-.chip { display:inline-flex; align-items:center; min-height:22px; padding:0 9px; border-radius:999px; background:var(--surface-elevated); color:var(--text-body); font-size:13px; font-weight:600; line-height:1; }
-.chip[data-side="up"] { background:var(--up-wash); color:var(--up); font-weight:600; }
-.chip[data-side="down"] { background:var(--down-wash); color:var(--down); font-weight:600; }
+.chip { display:inline-flex; align-items:center; min-height:22px; padding:0 9px; border-radius:999px; background:var(--surface-elevated); color:var(--text-body); font-size:13px; font-weight:500; line-height:1; }
+.chip[data-side="up"] { background:var(--up-wash); color:var(--up); font-weight:500; }
+.chip[data-side="down"] { background:var(--down-wash); color:var(--down); font-weight:500; }
 
 /* Tutar çubuğu: sayının altında, sağa yaslı ve sağdan dolar — sütunun
    sayıları da sağa yaslı, iki okuma aynı kenardan başlıyor. Akışta
@@ -421,7 +421,7 @@
 /* "Nasıl Okunur" (14/600 mavi + chevron, `FoldToggle` ile aynı görünüm; 1 Ocak 2027): yöntem notları kapalı gelen bir açılır satırda. Özet
    satırı 32 piksel dokunma yüksekliğinde, ok CSS ile. */
 .how { margin-top:10px; border-top:1px solid var(--line-soft); }
-.how > summary { display:flex; min-height:32px; align-items:center; gap:10px; padding-top:6px; color:var(--primary-ink); font-size:14px; font-weight:600; list-style:none; cursor:pointer; }
+.how > summary { display:flex; min-height:32px; align-items:center; gap:10px; padding-top:6px; color:var(--primary-ink); font-size:14px; font-weight:500; list-style:none; cursor:pointer; }
 .how > summary::-webkit-details-marker { display:none; }
 .how > summary::after { width:6px; height:6px; margin-top:-3px; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor; transform:rotate(45deg); transition:transform .18s var(--ease-brand); content:""; }
 .how[open] > summary::after { margin-top:3px; transform:rotate(-135deg); }
@@ -444,7 +444,7 @@
 .emReadings { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 16px; padding-bottom:12px; }
 .emReadings > .reading + .reading { padding-left:16px; border-left:1px solid var(--line-soft); }
 .emValueLine { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; }
-.emBadge { display:inline-flex; padding:2px 8px; border-radius:999px; background:var(--surface-elevated); color:var(--text-body); font-size:13px; font-weight:600; line-height:18px; }
+.emBadge { display:inline-flex; padding:2px 8px; border-radius:999px; background:var(--surface-elevated); color:var(--text-body); font-size:13px; font-weight:500; line-height:18px; }
 .emTable { min-width:0; }
 .emTable td { padding-block:8px; vertical-align:middle; }
 .emTable tbody tr:first-child td { border-top:0; }
@@ -466,7 +466,7 @@
 .emRangeValue { letter-spacing:var(--track-display); }
 .clampButton { display:none; }
 .insiderNotes { min-width:0; }
-.insiderAside .reading[data-zero] .readingValue { color:var(--text-muted); font-weight:500; }
+.insiderAside .reading[data-zero] .readingValue { color:var(--text-muted); font-weight:400; }
 @media (min-width:1100px) {
   /* Izgara katlama sarmalında (FoldToggle, 1 Ocak 2027); anahtarın kendisi
      bu genişlikte `display:none`. */
@@ -483,7 +483,7 @@
   /* Düz metin + chevron, `FoldToggle` ile aynı görünüm (1 Ocak 2027; önce
      ortada çerçeveli hap). */
   .clampButton { position:absolute; left:28px; bottom:0; z-index:1; display:flex; }
-  .clampButton > span { display:inline-flex; align-items:center; gap:8px; min-height:36px; color:var(--primary-ink); font-size:14px; font-weight:600; cursor:pointer; }
+  .clampButton > span { display:inline-flex; align-items:center; gap:8px; min-height:36px; color:var(--primary-ink); font-size:14px; font-weight:500; cursor:pointer; }
   .clampButton > span::after { width:6px; height:6px; margin-top:-3px; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor; transform:rotate(45deg); content:""; }
   .clampButton > .clampLess::after { margin-top:3px; transform:rotate(-135deg); }
   .clampButton:hover > span { color:var(--primary-hover); }
@@ -546,7 +546,7 @@
   .insiderTable .initials, .insiderTable tbody .valueBar { display:none; }
   .insiderTable .nameCell { grid-area:1 / 1 / 2 / 3; max-width:none; padding-right:12px; font-size:16px; line-height:22px; white-space:nowrap; }
   .insiderTable .roleCell { grid-area:3 / 1 / 4 / 3; max-width:none; margin:0; padding-right:12px; font-size:13px; line-height:18px; }
-  .insiderTable tbody td:nth-child(6) { grid-area:1 / 3; color:var(--text-strong); font-size:16px; font-weight:600; line-height:22px; text-align:right; }
+  .insiderTable tbody td:nth-child(6) { grid-area:1 / 3; color:var(--text-strong); font-size:16px; font-weight:500; line-height:22px; text-align:right; }
   .insiderTable tbody td:nth-child(3) { grid-area:2 / 1; white-space:nowrap; }
   .insiderTable tbody td:nth-child(2) { grid-area:2 / 2; }
   .insiderTable tbody td:nth-child(2)::before { content:"\00b7"; margin-inline:6px; }
@@ -554,10 +554,10 @@
   .insiderTable tbody td:nth-child(5) { grid-area:3 / 3; font-size:13px; line-height:18px; text-align:right; }
   .insiderTable tbody td[data-empty] { display:none; }
   .insiderTable tbody tr:has(> td:nth-child(6)[data-empty]) td:nth-child(4) { grid-area:1 / 3; color:var(--text-body); font-size:16px; line-height:22px; }
-  .insiderTable .chip { min-height:0; padding:0; background:none; font-size:14px; font-weight:500; line-height:20px; color:inherit; }
+  .insiderTable .chip { min-height:0; padding:0; background:none; font-size:14px; font-weight:400; line-height:20px; color:inherit; }
   .insiderTable .chip[data-side="up"] { background:none; color:var(--up); }
   .insiderTable .chip[data-side="down"] { background:none; color:var(--down); }
-  .insiderTable .tag { margin-left:6px; padding:0; background:none; font-size:13px; font-weight:500; }
+  .insiderTable .tag { margin-left:6px; padding:0; background:none; font-size:13px; font-weight:400; }
   /* Yalnız telefonda katlanan parça (`FoldToggle` narrow 1100 altını katlar;
      tablette tablonun yeri var). Seçici FoldToggle'ın kutusuna bağlı. */
   .insiderBody > div > input:not(:checked) ~ * .phoneFold.phoneFold { display:none; }
@@ -628,7 +628,7 @@
    bilgi hemen altındaki satırlarda kalın çubukla zaten duruyor (gerekçe
    ExpectedMovePanel.tsx). Kalan: satırların üstündeki okuma cümlesi. */
 .emReadout { margin-top:4px; color:var(--text-muted); font-size:13px; line-height:1.55; }
-.emReadout > b { color:var(--text-strong); font-weight:600; }
+.emReadout > b { color:var(--text-strong); font-weight:500; }
 
 /* ŞİRKET ÖZETİ KUTUSUZ (14 Kasım 2026, görsel tur "Zil Defteri" → üç kat).
    Özet beş künye hücresi: destekleyici içerik, bir veri aracı değil. Kapak
@@ -693,8 +693,8 @@
    sayı Net (panelin en büyük puntosu, sonuç); şerit 12 piksel, kulvar
    `--line-soft`, iki taraf yön renginde; uçlarda tutar + kişi. */
 .ledger { padding-bottom:14px; }
-.ledgerLabel { color:var(--text-muted); font-size:13px; font-weight:600; }
-.ledgerNet { margin-top:2px; color:var(--text-strong); font-size:clamp(26px,2.4vw,32px); font-weight:600; line-height:1.1; letter-spacing:var(--track-display); }
+.ledgerLabel { color:var(--text-muted); font-size:13px; font-weight:400; }
+.ledgerNet { margin-top:2px; color:var(--text-strong); font-size:clamp(26px,2.4vw,32px); font-weight:500; line-height:1.1; letter-spacing:var(--track-display); }
 .ledgerBar { display:flex; gap:2px; height:12px; margin-top:12px; overflow:hidden; border-radius:999px; background:var(--line-soft); }
 .ledgerBar > i { flex-basis:0; min-width:4px; }
 .ledgerBar > i[data-sign="up"] { background:var(--up); }
@@ -702,11 +702,11 @@
 .ledgerEnds { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; margin-top:10px; }
 .ledgerEnds > div { display:flex; min-width:0; flex-direction:column; gap:2px; }
 .ledgerEnds > div:last-child { align-items:flex-end; text-align:right; }
-.ledgerEnds dt { color:var(--text-muted); font-size:13px; font-weight:500; }
-.ledgerEnds dd { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 6px; color:var(--text-strong); font-size:16px; font-weight:600; letter-spacing:var(--track-title); }
+.ledgerEnds dt { color:var(--text-muted); font-size:13px; font-weight:400; }
+.ledgerEnds dd { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 6px; color:var(--text-strong); font-size:16px; font-weight:500; letter-spacing:var(--track-title); }
 .ledgerEnds > div:last-child dd { justify-content:flex-end; }
-.ledgerEnds dd > span { color:var(--text-muted); font-size:13px; font-weight:500; letter-spacing:0; }
-.ledgerEnds > div[data-zero] dd { color:var(--text-muted); font-weight:500; }
+.ledgerEnds dd > span { color:var(--text-muted); font-size:13px; font-weight:400; letter-spacing:0; }
+.ledgerEnds > div[data-zero] dd { color:var(--text-muted); font-weight:400; }
 .ledger + .sentiment { margin-top:0; }
 .ledgerOne { margin-top:4px; color:var(--text-muted); font-size:14px; line-height:20px; }
 /* Tek gösterge satırı kaldıysa (seyrek geçmiş) iki sütunlu ızgarada yarım

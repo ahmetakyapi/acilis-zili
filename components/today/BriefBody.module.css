@@ -1,7 +1,7 @@
 /* Native disclosure stays usable before hydration and with JavaScript off.
    The expanded control sits after the continuation, never between list items. */
 .disclosure { position:relative; margin-top:4px; }
-.toggle { display:inline-flex; align-items:center; gap:8px; min-height:44px; width:fit-content; color:var(--primary-ink); font-size:var(--text-small); font-weight:600; cursor:pointer; list-style:none; transition:color 180ms var(--ease-brand); }
+.toggle { display:inline-flex; align-items:center; gap:8px; min-height:44px; width:fit-content; color:var(--primary-ink); font-size:var(--text-small); font-weight:500; cursor:pointer; list-style:none; transition:color 180ms var(--ease-brand); }
 .toggleIcon { flex:none; transition:transform 220ms var(--ease-brand); }
 .disclosure[open] .toggleIcon { transform:rotate(-180deg); }
 .toggle::-webkit-details-marker { display:none; }

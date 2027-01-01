@@ -50,7 +50,7 @@
 .title {
   margin: 0;
   font-size: 17px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.25;
   letter-spacing: var(--track-title);
   color: var(--text-strong);
@@ -64,7 +64,7 @@
   background: var(--surface-elevated);
   color: var(--text-muted);
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 400;
 }
 
 /* ------------------------------------------------------------ kaydırıcı */
@@ -75,11 +75,11 @@
   align-items: baseline;
   gap: 2px 12px;
 }
-.amountLabel { font-size: 15px; font-weight: 600; color: var(--text-muted); }
+.amountLabel { font-size: 15px; font-weight: 400; color: var(--text-muted); }
 .amountValue {
   justify-self: end;
   font-size: 24px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: var(--track-title);
   color: var(--text-strong);
 }
@@ -176,7 +176,7 @@
   background: var(--surface-elevated);
   color: var(--text-body);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1;
 }
 .step[data-first] .medal { background: var(--text-strong); color: var(--premium-surface); }
@@ -187,11 +187,11 @@
   overflow: hidden;
   min-height: 2.5em;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.25;
   color: var(--text-strong);
 }
-.stepFee { margin-top: 4px; font-size: 17px; font-weight: 600; letter-spacing: var(--track-title); color: var(--text-strong); }
+.stepFee { margin-top: 4px; font-size: 17px; font-weight: 500; letter-spacing: var(--track-title); color: var(--text-strong); }
 .step[data-first] .stepFee { font-size: 20px; }
 /* Dar karoda (telefon, ~90 piksel) rozet logonun üstüne biniyordu: logo
    rozetin altına iner (390'da ölçüldü). */
@@ -218,8 +218,8 @@
   font-size: 15px;
 }
 .restRank { font-size: 13px; color: var(--text-muted); text-align: right; }
-.restName { padding-block: 3px; line-height: 1.3; overflow-wrap: anywhere; text-wrap: balance; font-weight: 600; color: var(--text-strong); }
-.restFee { display: inline-flex; align-items: baseline; gap: 6px; font-weight: 600; color: var(--text-strong); }
+.restName { padding-block: 3px; line-height: 1.3; overflow-wrap: anywhere; text-wrap: balance; font-weight: 500; color: var(--text-strong); }
+.restFee { display: inline-flex; align-items: baseline; gap: 6px; font-weight: 500; color: var(--text-strong); }
 .restFee small { font-size: 13px; font-weight: 400; color: var(--text-muted); }
 
 /* ------------------------------------------------------------ b. eğriler */
@@ -271,7 +271,7 @@
 .tip[data-side="left"] { transform: translateX(calc(-100% - 10px)); }
 .tip b { font-size: 13px; color: var(--text-strong); }
 .tipRow { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; align-items: center; gap: 6px; }
-.tipRow > span:last-child { color: var(--text-strong); font-weight: 600; }
+.tipRow > span:last-child { color: var(--text-strong); font-weight: 500; }
 .tipSwatch { width: 8px; height: 8px; border-radius: 2px; background: var(--brand); }
 
 /* En düşük komisyon şeridi (31 Ekim; gerekçe BrokerBoard.tsx "GÖRSEL
@@ -281,7 +281,7 @@
    (bir kazanan seçilmiyor), anlamı başlığın yanında. */
 .strip { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid var(--line-soft); }
 .stripHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
-.stripTitle { font-size: 13px; font-weight: 600; color: var(--text-strong); }
+.stripTitle { font-size: 13px; font-weight: 500; color: var(--text-strong); }
 .stripKey { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-muted); }
 .stripKeySwatch {
   width: 18px;
@@ -376,7 +376,7 @@
   border-radius: 999px;
   color: var(--text-body);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
   position: relative;
   transition: background-color 180ms var(--ease-brand), color 180ms var(--ease-brand);
@@ -403,8 +403,8 @@
 }
 .barRow > :nth-child(2) { grid-area: mark; }
 .barInfo { grid-area: info; display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 8px; overflow-wrap: anywhere; }
-.barName { font-size: 15px; font-weight: 600; color: var(--text-strong); }
-.barValue { grid-area: value; font-size: 13.5px; font-weight: 600; color: var(--text-strong); }
+.barName { font-size: 15px; font-weight: 500; color: var(--text-strong); }
+.barValue { grid-area: value; font-size: 13.5px; font-weight: 500; color: var(--text-strong); }
 .barTrack {
   grid-area: track;
   position: relative;

@@ -71,7 +71,7 @@
 .prose > [data-role="lede"] {
   font-size: 22px;
   line-height: 1.5;
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: var(--track-title);
   color: var(--text-strong);
 }
@@ -94,7 +94,7 @@
   border-top: 1px solid var(--line);
   font-size: 30px;
   line-height: 1.18;
-  font-weight: 650;
+  font-weight: 500;
   letter-spacing: var(--track-display);
   text-wrap: balance;
 }
@@ -106,7 +106,7 @@
   margin-bottom: 12px;
   font-size: 15px;
   line-height: 1;
-  font-weight: 650;
+  font-weight: 500;
   letter-spacing: 0;
   color: var(--primary-ink);
   -webkit-text-fill-color: var(--primary-ink);
@@ -115,7 +115,7 @@
   margin-top: 36px;
   font-size: 20px;
   line-height: 1.3;
-  font-weight: 650;
+  font-weight: 500;
   letter-spacing: var(--track-title);
 }
 .prose > h2 + * { margin-top: 16px; }
@@ -143,7 +143,7 @@
   border-left: 2px solid var(--primary);
   font-size: 22px;
   line-height: 1.5;
-  font-weight: 500;
+  font-weight: 400;
   font-style: normal;
   color: var(--text-strong);
 }
@@ -185,7 +185,7 @@
   border-bottom: 1px solid var(--line-soft);
   font-size: 16px;
   line-height: 1.35;
-  font-weight: 650;
+  font-weight: 500;
   letter-spacing: var(--track-title);
   text-transform: none;
   color: var(--text-strong);
@@ -203,7 +203,7 @@
 .prose [data-block="stats"] [data-part="value"] {
   font-size: 34px;
   line-height: 1.05;
-  font-weight: 650;
+  font-weight: 500;
   letter-spacing: var(--track-display);
   color: var(--text-strong);
 }
@@ -225,7 +225,7 @@
 .prose > [data-block="bars"] > div { gap: 14px; }
 .prose [data-block="bars"] [data-part="row"] > div { font-size: 16px; line-height: 1.4; }
 .prose [data-block="bars"] [data-part="name"] { color: var(--text-prose); }
-.prose [data-block="bars"] [data-part="value"] { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.prose [data-block="bars"] [data-part="value"] { font-size: 16px; font-weight: 500; overflow-wrap: anywhere; }
 /* 12 px kalınlık dolguya ait. Ortak 5 px kulvar sıfırda da okunur. */
 .prose [data-block="bars"] [data-part="track"] { --bar-h: 12px; --notch-out: 5px; margin-block: 4px; }
 @media (min-width: 640px) {
@@ -285,13 +285,13 @@
 .prose [data-block="shift"] [data-part="value"] {
   font-size: 40px;
   line-height: 1.05;
-  font-weight: 650;
+  font-weight: 500;
   letter-spacing: var(--track-display);
 }
 .prose [data-block="shift"] [data-part="delta"] {
   padding: 6px 12px;
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* Akış — halkalar kart kalıyor: sıra bilgisini kutu-ok ilişkisi taşıyor. */
@@ -301,7 +301,7 @@
   border-radius: var(--radius-lg);
   background: var(--premium-surface);
 }
-.prose [data-block="flow"] [data-part="name"] { font-size: 17px; font-weight: 650; }
+.prose [data-block="flow"] [data-part="name"] { font-size: 17px; font-weight: 500; }
 
 /* --------------------------------------------------------------------------
    ADIM KİPİ — `::: akis adim`, `::: oncesi adim` (24 Ekim)
@@ -370,7 +370,7 @@
    eksen ortada, olay sağda: tarih sütunu taranabiliyor. */
 .prose [data-block="timeline"] [data-part="when"] {
   font-size: 15px;
-  font-weight: 650;
+  font-weight: 500;
   letter-spacing: 0;
   text-transform: none;
   color: var(--primary-ink);
@@ -455,7 +455,7 @@
 .prose > [data-block="table"] { margin-block: 36px; }
 .prose > [data-block="table"] th {
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 500;
   letter-spacing: 0;
   text-transform: none;
 }
@@ -478,7 +478,7 @@
   margin: 0 0 10px;
   font-size: 16px;
   line-height: 1.35;
-  font-weight: 650;
+  font-weight: 500;
   letter-spacing: var(--track-title);
   text-transform: none;
 }
@@ -575,7 +575,7 @@
   padding-top: 0;
   font-size: 16px;
   line-height: 27.2px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0;
   text-transform: none;
   color: var(--text-strong);
@@ -607,7 +607,7 @@
 .prose > [data-role="takeaway"] [data-part="lead"] {
   font-size: 21px;
   line-height: 1.4;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: var(--track-title);
   color: var(--text-strong);
 }
@@ -680,7 +680,7 @@
   .prose > [data-block="callout"] [data-part="row"] { display: block; padding: 12px 0; font-size: 15.5px; line-height: 1.6; }
   .prose > [data-block="callout"] [data-part="row"]:first-child { padding-top: 4px; }
   .prose > [data-block="callout"] :is([data-part="term"], [data-part="def"]) { display: inline; }
-  .prose > [data-block="callout"] [data-part="term"] { margin-right: 0.35em; font-size: 16px; font-weight: 650; }
+  .prose > [data-block="callout"] [data-part="term"] { margin-right: 0.35em; font-size: 16px; font-weight: 500; }
   .prose > [data-role="summary"] { padding: 16px var(--read-inset, 18px) 12px; }
   .prose > [data-role="summary"] [data-part="row"] { padding: 10px 0; font-size: 16px; line-height: 1.55; }
   .prose > [data-role="summary"] :is([data-part="term"], [data-part="def"]) { font-size: 16px; line-height: 1.55; }
@@ -779,7 +779,7 @@
     flex: none;
     color: var(--primary-ink);
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 500;
     letter-spacing: 0.02em;
   }
   .prose > [data-block="table"]:not([data-cols="1"], [data-cols="2"]) td + td {
@@ -795,7 +795,7 @@
     content: attr(data-label);
     color: var(--primary-ink);
     font-size: 13px;
-    font-weight: 650;
+    font-weight: 500;
     line-height: 1.3;
     letter-spacing: 0.01em;
   }

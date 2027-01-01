@@ -12,7 +12,7 @@
 
 /* Açılış cümlesi: "Takip edilen 533 şirket, piyasa değerine göre". */
 .lede { display:none; margin:4px 0 0; color:var(--text-body); font-size:15px; line-height:1.35; text-wrap:pretty; }
-.lede strong { color:var(--text-strong); font-weight:500; }
+.lede strong { color:var(--text-strong); font-weight:400; }
 
 /* Arama + sektör: 640+ satır kabı yok sayılır (`display:contents`), arama
    kapak ızgarasındaki yerinde kalır. */
@@ -34,7 +34,7 @@
 }
 
 /* ---- Sektör seçici: arama alanıyla aynı kuyu tonu ve boyu (44) ---- */
-.sectorSummary { display:flex; align-items:center; gap:6px; min-height:44px; padding:0 12px 0 14px; border:1px solid var(--line); border-radius:999px; background:var(--surface-sunken); box-shadow:var(--shadow-well); color:var(--text-strong); font-size:15px; font-weight:500; cursor:pointer; list-style:none; transition:border-color .18s var(--ease-brand), background-color .18s var(--ease-brand); }
+.sectorSummary { display:flex; align-items:center; gap:6px; min-height:44px; padding:0 12px 0 14px; border:1px solid var(--line); border-radius:999px; background:var(--surface-sunken); box-shadow:var(--shadow-well); color:var(--text-strong); font-size:15px; font-weight:400; cursor:pointer; list-style:none; transition:border-color .18s var(--ease-brand), background-color .18s var(--ease-brand); }
 .sectorSummary::-webkit-details-marker { display:none; }
 .sectorSummary:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }
 .sectorValue { overflow:hidden; min-width:0; text-overflow:ellipsis; white-space:nowrap; }
@@ -48,7 +48,7 @@
 .sectorItem { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; padding:0 12px; border-radius:8px; color:var(--text-strong); font-size:16px; transition:background-color .18s var(--ease-brand); }
 .sectorItemLabel { min-width:0; text-wrap:pretty; }
 .sectorItemCount { display:inline-flex; flex:none; align-items:center; gap:6px; color:var(--text-muted); font-size:15px; }
-.sectorItem[data-active] { background:var(--primary-tint); color:var(--primary-ink); font-weight:500; }
+.sectorItem[data-active] { background:var(--primary-tint); color:var(--primary-ink); font-weight:400; }
 .sectorItem[data-active] .sectorItemCount { color:var(--primary-ink); }
 @media(hover:hover) and (pointer:fine) {
   .sectorSummary:hover { border-color:var(--line-strong); }
@@ -66,7 +66,7 @@
   .pillBar { display:block; padding:10px var(--edge-pad,16px) 8px; border-bottom:1px solid var(--line-soft); }
 }
 .pills { display:flex; gap:2px; padding:2px; border-radius:999px; background:var(--surface-sunken); box-shadow:var(--shadow-well); }
-.pill { display:flex; flex:1 1 auto; align-items:center; justify-content:center; min-height:44px; padding:0 8px; border-radius:999px; color:var(--text-body); font-size:15px; font-weight:500; white-space:nowrap; transition:background-color .18s var(--ease-brand), color .18s var(--ease-brand), scale .12s var(--ease-brand); }
+.pill { display:flex; flex:1 1 auto; align-items:center; justify-content:center; min-height:44px; padding:0 8px; border-radius:999px; color:var(--text-body); font-size:15px; font-weight:400; white-space:nowrap; transition:background-color .18s var(--ease-brand), color .18s var(--ease-brand), scale .12s var(--ease-brand); }
 .pill[aria-current] { background:var(--surface-solid); box-shadow:var(--shadow-raised); color:var(--primary-ink); }
 .pill:active { scale:.97; }
 .pill:focus-visible { outline:2px solid var(--line-focus); outline-offset:-2px; }

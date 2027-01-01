@@ -7,12 +7,12 @@
 .cell { min-width: 0; }
 .cell:only-child { grid-column: 1 / -1; }
 .cell dt { color: var(--text-muted); font-size: 13px; line-height: 18px; }
-.cell dd { margin: 4px 0 0; color: var(--text-strong); font-size: 16px; font-weight: 600; line-height: 22px; white-space: nowrap; }
+.cell dd { margin: 4px 0 0; color: var(--text-strong); font-size: 16px; font-weight: 500; line-height: 22px; white-space: nowrap; }
 .cell dd:global(.text-up) { color: var(--up); }
 .cell dd:global(.text-down) { color: var(--down); }
 .range { grid-column: 1 / -1; }
 .ghost { display: block; height: 44px; border-radius: 8px; }
-.cell .axisRow { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 500; }
+.cell .axisRow { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 400; }
 .axis { position: relative; flex: 1; min-width: 32px; height: 16px; }
 .lane, .fill { position: absolute; inset-inline: 0; top: 50%; height: 5px; translate: 0 -50%; border-radius: 999px; }
 .lane { background: var(--line-soft); }

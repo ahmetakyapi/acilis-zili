@@ -70,9 +70,9 @@
   /* 19 Aralık 2026 (mobil tur): ortak listenin ağırlık merdiveni — üst
      yuva 17/600, alt yuva 15/500 (gerekçe BoardTable.module.css →
      "AĞIRLIK"). */
-  .table [data-slot="a"] .cap > :first-child { font-size:17px; font-weight:600; line-height:21px; }
-  .table [data-slot="b"] .cap > :first-child { color:var(--text-body); font-size:15px; font-weight:500; line-height:18px; }
-  .table [data-slot="a"].contribution { color:var(--text-strong); font-size:17px; font-weight:600; }
+  .table [data-slot="a"] .cap > :first-child { font-size:17px; font-weight:500; line-height:21px; }
+  .table [data-slot="b"] .cap > :first-child { color:var(--text-body); font-size:15px; font-weight:400; line-height:18px; }
+  .table [data-slot="a"].contribution { color:var(--text-strong); font-size:17px; font-weight:500; }
 }
 
 /* ---- 640–1023: KAYMAYAN ORTA TABLO (10 Kasım gece, son tur). Önce kap
@@ -273,7 +273,7 @@
    -------------------------------------------------------------------------- */
 /* Pay: basıldığı tek sıralamada (piyasa değeri) gövde mürekkebi, 13 piksel
    (önce 11–12, soluk). */
-.cap[data-share] > :nth-child(2) { color:var(--text-body); font-size:15px; font-weight:600; }
+.cap[data-share] > :nth-child(2) { color:var(--text-body); font-size:15px; font-weight:500; }
 .shareHead { font-size:13px; }
 /* Damga panelin dibinde, künyelerle aynı bant dolgusunda. */
 .stamp { padding:10px 16px 12px; border-top:1px solid var(--line-soft); }
@@ -333,8 +333,8 @@
      1 Ocak 2027: her telefonda TEK SIRA (önce 440 altında 2 × 2); "Piyasa
      Değeri" kısa yazılır, hap genişliği yazısından. */
   .pills { display:flex; gap:2px; margin:0 16px 14px; padding:3px; border-radius:13px; background:var(--surface-sunken); box-shadow:var(--shadow-well); }
-  .pill { display:flex; flex:1 1 auto; align-items:center; justify-content:center; min-width:0; min-height:44px; padding:0 6px; border-radius:10px; color:var(--text-body); font-size:15px; font-weight:500; white-space:nowrap; transition:background-color .18s var(--ease-brand), color .18s var(--ease-brand), scale .12s var(--ease-brand); }
-  .pill[aria-current] { background:var(--primary); color:var(--on-primary); font-weight:600; box-shadow:var(--shadow-raised); }
+  .pill { display:flex; flex:1 1 auto; align-items:center; justify-content:center; min-width:0; min-height:44px; padding:0 6px; border-radius:10px; color:var(--text-body); font-size:15px; font-weight:400; white-space:nowrap; transition:background-color .18s var(--ease-brand), color .18s var(--ease-brand), scale .12s var(--ease-brand); }
+  .pill[aria-current] { background:var(--primary); color:var(--on-primary); font-weight:500; box-shadow:var(--shadow-raised); }
   .pill:focus-visible { outline:2px solid var(--line-focus); outline-offset:1px; }
   .pill:active { scale:.97; }
 
@@ -344,7 +344,7 @@
      en az `--col-a`, adı genişse ("Piyasa Değeri" ~92 piksel) sola doğru
      büyür: sağ kenarı satırlardakiyle aynı pikselde kalır (sağ sütun
      sabit), "Şirket" sütunu daralır. */
-  .phoneHead { display:grid; grid-template-columns:minmax(0,1fr) minmax(var(--col-a),max-content) calc(var(--col-b) + 16px); column-gap:10px; align-items:end; min-height:44px; padding:6px 0 6px 16px; background:var(--surface-sunken); box-shadow:inset 0 -1px var(--line), inset 0 1px var(--line); color:var(--text-muted); font-size:13px; font-weight:500; line-height:16px; }
+  .phoneHead { display:grid; grid-template-columns:minmax(0,1fr) minmax(var(--col-a),max-content) calc(var(--col-b) + 16px); column-gap:10px; align-items:end; min-height:44px; padding:6px 0 6px 16px; background:var(--surface-sunken); box-shadow:inset 0 -1px var(--line), inset 0 1px var(--line); color:var(--text-muted); font-size:13px; font-weight:400; line-height:16px; }
   .phoneHead > :first-child { align-self:start; }
   .phoneHead > :not(:first-child) { display:flex; flex-direction:column; align-items:flex-end; white-space:nowrap; }
   .phoneHead > :last-child { padding-right:16px; }
@@ -353,7 +353,7 @@
   /* Satır: kimlik + iki hizalı değer sütunu. */
   .panel .table > tbody > tr { grid-template-columns:minmax(0,1fr) var(--col-a) calc(var(--col-b) + var(--edge-pad)); grid-template-rows:auto auto; align-content:center; column-gap:10px; row-gap:2px; }
   .panel .table > tbody > tr > :is(.priceCell, .capCell, .changeCell, .weekCell) { display:block; width:auto; min-width:0; max-width:none; padding:0; text-align:right; background:none; }
-  .panel .table > tbody > tr > .priceCell { grid-column:2; grid-row:1; align-self:end; color:var(--text-strong); font-size:16px; font-weight:500; line-height:20px; letter-spacing:var(--track-title); }
+  .panel .table > tbody > tr > .priceCell { grid-column:2; grid-row:1; align-self:end; color:var(--text-strong); font-size:16px; font-weight:400; line-height:20px; letter-spacing:var(--track-title); }
   .panel .table > tbody > tr > .capCell { grid-column:2; grid-row:2; align-self:start; }
   .panel .table > tbody > tr > .changeCell { grid-column:3; grid-row:1; align-self:end; padding-right:var(--edge-pad); }
   .panel .table > tbody > tr > .weekCell { grid-column:3; grid-row:2; align-self:start; padding-right:var(--edge-pad); }
@@ -369,8 +369,8 @@
   .panel .table :is(.changeCell, .weekCell) > span { display:flex; justify-content:flex-end; gap:0; }
   .panel .table :is(.changeCell, .weekCell) > span > [aria-hidden] { display:none; }
   .panel .table :is(.changeCell, .weekCell) :global(.numeral) { min-width:0; padding:0; margin:0; background:none; letter-spacing:var(--track-title); }
-  .panel .table .changeCell :global(.numeral) { font-size:16px; font-weight:600; line-height:20px; }
-  .panel .table .weekCell :global(.numeral) { font-size:13px; font-weight:500; line-height:18px; letter-spacing:0; }
+  .panel .table .changeCell :global(.numeral) { font-size:16px; font-weight:500; line-height:20px; }
+  .panel .table .weekCell :global(.numeral) { font-size:13px; font-weight:400; line-height:18px; letter-spacing:0; }
 
   /* Gizli: sektör, gün aralığı, Dow katkısı (masaüstünde yerinde). */
   .panel .table > tbody > tr > :is(.sector, .rangeCell, .contribution) { display:none; }
@@ -409,7 +409,7 @@
    -------------------------------------------------------------------------- */
 @media(max-width:639px) {
   .phoneHead { column-gap:14px; min-height:0; padding-block:7px; background:none; box-shadow:inset 0 -1px var(--line-soft); font-weight:400; }
-  .phoneHead [data-on] { order:-1; font-weight:600; }
+  .phoneHead [data-on] { order:-1; font-weight:500; }
   .panel .table { --logo:36px; --row-h:64px; }
   .panel .table > tbody > tr { column-gap:14px; row-gap:1px; }
   /* İkinci katların taban çizgisi ortak: hücrenin kendi satırı da 18. */
@@ -423,12 +423,12 @@
   /* Haftaya göre: hafta üstte ve renkli, gün altta nötr. */
   .panel[data-sort="hafta"] .table > tbody > tr > .weekCell { grid-row:1; align-self:end; }
   .panel[data-sort="hafta"] .table > tbody > tr > .changeCell { grid-row:2; align-self:start; }
-  .panel[data-sort="hafta"] .table .weekCell :global(.numeral) { font-size:17px; font-weight:600; line-height:21px; letter-spacing:var(--track-title); }
+  .panel[data-sort="hafta"] .table .weekCell :global(.numeral) { font-size:17px; font-weight:500; line-height:21px; letter-spacing:var(--track-title); }
   .panel[data-sort="hafta"] .table .changeCell :global(.numeral) { color:var(--text-muted); font-size:13px; font-weight:400; line-height:18px; }
   /* Piyasa değerine göre: değer üstte 16/600, fiyat altta. */
   .panel[data-sort="cap"] .table > tbody > tr > .capCell { grid-row:1; align-self:end; }
   .panel[data-sort="cap"] .table > tbody > tr > .priceCell { grid-row:2; align-self:start; color:var(--text-muted); font-size:13px; font-weight:400; line-height:18px; }
-  .panel[data-sort="cap"] .table .capCell .cap > :first-child { color:var(--text-strong); font-size:16px; font-weight:600; line-height:20px; }
+  .panel[data-sort="cap"] .table .capCell .cap > :first-child { color:var(--text-strong); font-size:16px; font-weight:500; line-height:20px; }
 }
 
 /* --------------------------------------------------------------------------

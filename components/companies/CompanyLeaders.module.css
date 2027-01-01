@@ -44,24 +44,24 @@
    dibine düşüyordu. Sade rakam; lider marka mavisi. */
 .rank {
  grid-area:rank; align-self:center; min-width:12px; text-align:center;
- font-size:15px; line-height:1; font-weight:700; color:var(--text-muted);
+ font-size:15px; line-height:1; font-weight:600; color:var(--text-muted);
 }
 .company[data-first] .rank { color:var(--primary-ink); }
 .symbol {
  grid-area:symbol; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
- font-size:16px; line-height:20px; font-weight:700; letter-spacing:var(--track-title);
+ font-size:16px; line-height:20px; font-weight:600; letter-spacing:var(--track-title);
 }
 /* Günlük değişim hapı: yön rengi + yıkama; veri yoksa hiç basılmaz. */
 .change {
  grid-area:change; justify-self:end; height:20px; padding:0 6px; border-radius:999px;
- font-size:13px; line-height:20px; font-weight:500; white-space:nowrap;
+ font-size:13px; line-height:20px; font-weight:400; white-space:nowrap;
  color:var(--flat); background:var(--surface-sunken);
 }
 .change[data-tone="up"] { color:var(--up); background:var(--up-wash); }
 .change[data-tone="down"] { color:var(--down); background:var(--down-wash); }
 .cap {
  grid-area:cap; min-width:0; white-space:nowrap; line-height:24px; padding-left:2px;
- font-size:clamp(16px,12cqi,19px); font-weight:600; letter-spacing:var(--track-title);
+ font-size:clamp(16px,12cqi,19px); font-weight:500; letter-spacing:var(--track-title);
  color:var(--text-strong);
 }
 /* Kalın pay şeridi: ortak "DEĞER ÇUBUĞU" (kulvar 5, dolgu 8). Modül

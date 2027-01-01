@@ -1,0 +1,14 @@
+/* Telefonda tek panel, kıl çizgili satırlar — gerekçe GuideHint.tsx. */
+@media (max-width: 639.98px) {
+  .list.list {
+    gap: 0;
+    padding-block: 4px;
+    border: 1px solid var(--line);
+    border-color: var(--edge-top) var(--edge-side) var(--edge-bottom);
+    border-radius: var(--radius-panel, var(--radius-xl));
+    background: var(--premium-surface);
+  }
+  .item.item { position: relative; padding-block: 11px; border: 0; border-radius: 0; background: none; animation: none; }
+  /* Çizgi metnin hattından başlar, ikonun altından değil. */
+  .item + .item::before { position: absolute; inset: 0 var(--panel-inset) auto calc(var(--panel-inset) + 56px); height: 1px; background: var(--line-soft); content: ""; }
+}

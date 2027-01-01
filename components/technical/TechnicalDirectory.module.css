@@ -45,7 +45,7 @@
    10 Kasım (ortak ölçüler): bölüm başlığı sitede tek ölçü,
    `clamp(25px,2.8vw,36px)` / 600 (ana sayfa, şirket ve bilanço sayfasıyla
    aynı); burada 22–28 / 650 idi. Merdiven korunuyor: h1 > h2 (25–36) > h3. */
-.boardTitle { font-size:clamp(25px,2.8vw,36px); line-height:1.1; font-weight:600; letter-spacing:var(--track-display); }
+.boardTitle { font-size:clamp(25px,2.8vw,36px); line-height:1.1; font-weight:500; letter-spacing:var(--track-display); }
 
 /* PANO KÜNYESİ — üç sayı, kıl çizgiyle ayrık (hesabı ve gerekçesi
    page.tsx'te). Nokta ayracı değil çizgi: bu sayfada nokta künye
@@ -320,7 +320,7 @@
    (INTC, RKLB) 41 piksellik kutuda 47-49 piksel istiyor, yani son harf
    kesiliyordu. Sembol kartın KİMLİĞİ — kısalacak olan şirket adıdır, o da
    zaten üç nokta ile kısalıyor. */
-.cardSymbol { white-space:nowrap; font-size:19px; line-height:1.2; font-weight:700; letter-spacing:var(--track-display); color:var(--text-strong); }
+.cardSymbol { white-space:nowrap; font-size:19px; line-height:1.2; font-weight:600; letter-spacing:var(--track-display); color:var(--text-strong); }
 
 .cardCompany { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; color:var(--text-muted); }
 
@@ -347,7 +347,7 @@
    eziliyordu; 23 Eylül'de buraya katlandı. Yarıçap tokenlı: `--radius-sm`
    (hap, değişim rozeti, plan rozeti aynı ölçekte). Görüşü kartta taşıyan
    tek işaret yine bu hap — renkli üst kenar reddedildi (bkz. `.card`). */
-.stance { display:inline-flex; align-items:center; padding:6px 12px; border-radius:999px; font-size:16px; font-weight:600; letter-spacing:.06em; line-height:1.15; }
+.stance { display:inline-flex; align-items:center; padding:6px 12px; border-radius:999px; font-size:16px; font-weight:500; letter-spacing:.06em; line-height:1.15; }
 
 /* Fiyat satırı: etiket ve plana göre yer aynı satırda, sayı altında büyük. */
 .cardQuote { container:tquote / inline-size; min-width:0; }
@@ -378,7 +378,7 @@
 
 .cardPrice { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; }
 
-.cardPrice strong { font-size:27px; line-height:1.1; font-weight:600; letter-spacing:var(--track-display); color:var(--text-strong); }
+.cardPrice strong { font-size:27px; line-height:1.1; font-weight:500; letter-spacing:var(--track-display); color:var(--text-strong); }
 
 /* 10 → 16: risk çubuğu geldikten sonra kartta ALT ALTA İKİ YATAY ÇİZİM
    oluşuyor — risk şeridinin oranı ve seviye çizgisinin fiyat ekseni. İkisi de
@@ -406,7 +406,7 @@
 
 .thesisStamp { display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 12px; font-size:13px; line-height:1.35; font-weight:400; color:var(--text-muted); }
 
-.thesisStamp b { font-weight:600; color:var(--text-body); }
+.thesisStamp b { font-weight:500; color:var(--text-body); }
 
 .cardHeadline { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; color:var(--text-body); font-size:16px; line-height:1.6; text-wrap:pretty; }
 
@@ -427,7 +427,7 @@
    AYAK 29 EYLÜL'DE KALKTI: etiket ayaktan cümlenin künyesine çıktı,
    "Analizi Oku" işareti sembolün yanındaki oka döndü (`.cardGo`). Ayağın
    kıl çizgisi ve iç payı kartın 46 pikseliydi (1440, ölçüldü). */
-.staleTag { display:inline-flex; padding:1px 7px; border-radius:var(--radius-sm); background:var(--surface-sunken); color:var(--text-strong); font-weight:600; }
+.staleTag { display:inline-flex; padding:1px 7px; border-radius:var(--radius-sm); background:var(--surface-sunken); color:var(--text-strong); font-weight:500; }
 
 .cardSymbol .cardLink { display:inline-flex; align-items:center; gap:3px; }
 
@@ -510,11 +510,11 @@
 
 .card .cardCompany { font-size:15px; color:var(--text-body); }
 
-.card .cardQuoteLabel { font-size:13px; font-weight:600; color:var(--text-body); }
+.card .cardQuoteLabel { font-size:13px; font-weight:500; color:var(--text-body); }
 
 .card .cardPrice strong { font-size:28px; }
 
-.card .thesisStamp { font-size:13px; font-weight:600; color:var(--text-body); }
+.card .thesisStamp { font-size:13px; font-weight:500; color:var(--text-body); }
 
 @media(prefers-reduced-motion:reduce) {
  .card::before { animation:none; }
@@ -584,7 +584,7 @@
    yalnız Tümü ve SAT süzgecinde anlamlı: AL ya da TUT seçiliyken susuyor. */
 .boardStamp { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 12px; margin:0; font-size:13px; line-height:1.45; color:var(--text-muted); }
 
-.boardStamp b { font-weight:600; color:var(--text-body); }
+.boardStamp b { font-weight:500; color:var(--text-body); }
 
 .boardNote { padding-left:12px; border-left:1px solid var(--line); }
 
@@ -634,7 +634,7 @@
       görüşün katlı kartı da görünür, anahtar susar. Süzgecin kendi gizleme
       kuralı (`.cell:not([data-verdict])`) değişmedi; buradaki seçici yalnız
       eşleşen görüşü açıyor. */
-.stampPrice b { font-weight:600; color:var(--text-body); }
+.stampPrice b { font-weight:500; color:var(--text-body); }
 .foldHost { min-width:0; }
 /* Kutusuz başlık ve künyeler kartların metin hattında — 1 Aralık 2026'dan
    beri her genişlikte (globals.css → "PANEL İÇ PAYI"; 1440'ta x=60 → 81). */
@@ -688,7 +688,7 @@
    (kutu açılmaz; arayuz.md → künyeler panelin içinde düz paragraf). */
 .noBuyWhy { display:grid; gap:2px; min-width:0; }
 .noBuyWhy p { margin:0; font-size:var(--text-base); line-height:1.5; color:var(--text-body); text-wrap:pretty; }
-.noBuyWhy .noBuyWhyLabel { font-size:var(--text-small); font-weight:500; color:var(--text-muted); }
+.noBuyWhy .noBuyWhyLabel { font-size:var(--text-small); font-weight:400; color:var(--text-muted); }
 /* 21 Aralık 2026: gerekçe her kartta (TechnicalCard → "GEREKÇE HER
    KARTTA"); katlama satırın dibine iner ki komşu kartların "Planın
    Ayrıntıları" satırı aynı hatta dursun (satır `subgrid` ile paylaşılıyor,
@@ -703,6 +703,6 @@
 /* 21 Aralık 2026: künye kapağın sol sütunundan Planların Durumu panosunun
    başlık satırının sağına indi (gerekçe page.tsx → "KAPAK BANT"); üstündeki
    kıl çizgi ve 14 piksellik pay orada sol sütunu ayırıyordu, burada yok. */
-.editionLine { display:flex; flex-wrap:wrap; gap:2px 16px; margin:0; font-size:var(--text-base); font-weight:500; line-height:1.45; color:var(--text-body); }
+.editionLine { display:flex; flex-wrap:wrap; gap:2px 16px; margin:0; font-size:var(--text-base); font-weight:400; line-height:1.45; color:var(--text-body); }
 .editionLine > span { white-space:nowrap; }
 .editionLine > span + span { color:var(--text-muted); }

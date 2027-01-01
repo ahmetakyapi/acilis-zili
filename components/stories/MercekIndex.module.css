@@ -156,7 +156,7 @@
   font-size:clamp(28px,3vw,42px);
   line-height:1.1;
   letter-spacing:var(--track-display);
-  font-weight:600;
+  font-weight:500;
   color:var(--text-strong);
   text-wrap:balance;
 }
@@ -178,7 +178,7 @@
   min-height:40px; padding:0 18px;
   border-radius:999px;
   background:var(--primary); color:var(--on-primary);
-  font-size:16px; font-weight:600;
+  font-size:16px; font-weight:500;
   transition:background-color 180ms var(--ease-brand);
 }
 .leadCta svg { transition:transform 200ms var(--ease-brand); }
@@ -231,7 +231,7 @@
 .archive { display:flex; flex-direction:column; gap:36px; }
 .month { display:flex; min-width:0; flex-direction:column; gap:16px; }
 .monthHead { display:flex; align-items:baseline; gap:16px; padding-top:14px; border-top:1px solid var(--line); }
-.monthTitle { font-size:22px; line-height:1.2; font-weight:600; letter-spacing:var(--track-display); color:var(--text-strong); }
+.monthTitle { font-size:22px; line-height:1.2; font-weight:500; letter-spacing:var(--track-display); color:var(--text-strong); }
 /* Başlık degrade için 0,12em yukarı açılıp geri kalkıyor; yanındaki sayı
    aynı payı kalkmazsa 2-3 piksel aşağıda durur (CLAUDE.md, görsel dil). */
 .monthCount { margin-left:auto; translate:0 calc(22px * -.12); font-size:15px; font-weight:400; color:var(--text-muted); white-space:nowrap; }
@@ -342,11 +342,11 @@
   display:flex; align-items:center; justify-content:center;
   width:32px; height:32px;
   background:var(--surface-elevated);
-  font-size:13px; font-weight:600; color:var(--text-muted);
+  font-size:13px; font-weight:400; color:var(--text-muted);
 }
 .reading { display:flex; min-width:0; flex-direction:column; align-items:flex-end; gap:3px; text-align:right; }
 .readingCaption { font-size:13px; line-height:1.35; font-weight:400; color:var(--text-muted); }
-.readingValue { font-size:19px; line-height:1.1; font-weight:600; letter-spacing:var(--track-display); }
+.readingValue { font-size:19px; line-height:1.1; font-weight:500; letter-spacing:var(--track-display); }
 
 /* İMZA ŞERİDİ (24 Ekim). Şerit yazının imza bloğunu taşıyınca tek çocuk,
    tam genişlik; yüksekliği minyatürün sabit kutusundan (StorySignature).
@@ -363,15 +363,15 @@
   min-width:32px; height:32px; padding:0 6px;
   border-radius:var(--radius-md);
   background:var(--surface-sunken);
-  font-size:13px; font-weight:600; color:var(--text-body);
+  font-size:13px; font-weight:500; color:var(--text-body);
 }
 .footCast { display:flex; min-width:0; align-items:center; gap:12px; }
 /* Birincil şirket: logo 32 + sembol 13/700 + rakam 15/700, iki satır
    logonun boyunda (16 + 18 = 34). */
 .footReading { display:flex; min-width:0; flex-direction:column; gap:0; }
-.footSymbol { overflow:hidden; font-size:15px; line-height:16px; font-weight:700; color:var(--text-strong); text-overflow:ellipsis; white-space:nowrap; }
+.footSymbol { overflow:hidden; font-size:15px; line-height:16px; font-weight:600; color:var(--text-strong); text-overflow:ellipsis; white-space:nowrap; }
 .footClose { font-weight:400; color:var(--text-muted); }
-.footValue { font-size:16px; line-height:18px; font-weight:600; letter-spacing:var(--track-title); white-space:nowrap; }
+.footValue { font-size:16px; line-height:18px; font-weight:500; letter-spacing:var(--track-title); white-space:nowrap; }
 /* Kapanış fiyatına düşen kartta günün değişimi, fiyatın yanında (22 Aralık
    2026; gerekçe MercekIndex.tsx → `memberFigure`). Bir basamak küçük. */
 .footDay { margin-left:6px; font-size:13px; }
@@ -388,8 +388,8 @@
 .footLogos[data-others] { flex-wrap:wrap; gap:8px 14px; }
 .footOther { display:inline-flex; min-width:0; align-items:center; gap:7px; }
 .footOtherText { display:flex; min-width:0; flex-direction:column; }
-.footOtherSymbol { font-size:13px; line-height:15px; font-weight:600; color:var(--text-strong); white-space:nowrap; }
-.footOtherValue { font-size:13px; line-height:15px; font-weight:600; letter-spacing:var(--track-title); white-space:nowrap; }
+.footOtherSymbol { font-size:13px; line-height:15px; font-weight:500; color:var(--text-strong); white-space:nowrap; }
+.footOtherValue { font-size:13px; line-height:15px; font-weight:500; letter-spacing:var(--track-title); white-space:nowrap; }
 .cardFoot { container:cardfoot / inline-size; }
 @container cardfoot (max-width:439px) {
   .footLogos[data-others] { padding-left:0; border-left:0; }
@@ -401,7 +401,7 @@
 .card > .cardFoot { grid-row:3; align-self:end; }
 .cardBody { display:flex; flex:1; flex-direction:column; padding:22px 20px 0; }
 .cardMeta { display:flex; margin-top:10px; flex-wrap:wrap; align-items:baseline; gap:4px 8px; font-size:13px; color:var(--text-muted); }
-.cardTitle { font-size:21px; line-height:1.22; font-weight:600; letter-spacing:var(--track-display); color:var(--text-strong); text-wrap:balance; }
+.cardTitle { font-size:21px; line-height:1.22; font-weight:500; letter-spacing:var(--track-display); color:var(--text-strong); text-wrap:balance; }
 .cardDek { margin-top:10px; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; font-size:16px; line-height:1.62; color:var(--text-body); }
 .cardFoot {
   display:flex; align-items:center; justify-content:space-between; gap:12px;
@@ -409,11 +409,11 @@
   margin:18px 20px 0; padding:14px 0 16px;
   border-top:1px solid var(--line-soft);
 }
-.cardSymbols { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; font-weight:600; letter-spacing:.02em; color:var(--text-muted); }
-.cardCta { display:inline-flex; flex-shrink:0; align-items:center; gap:6px; margin-left:auto; font-size:15px; font-weight:600; color:var(--primary); }
+.cardSymbols { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; font-weight:400; letter-spacing:.02em; color:var(--text-muted); }
+.cardCta { display:inline-flex; flex-shrink:0; align-items:center; gap:6px; margin-left:auto; font-size:15px; font-weight:500; color:var(--primary); }
 .cardCta svg { transition:transform 200ms var(--ease-brand); }
 
-.metaStrong { font-weight:600; color:var(--text-body); }
+.metaStrong { font-weight:500; color:var(--text-body); }
 .metaDot { color:var(--line-strong); }
 
 /* --------------------------------------------------------------- KÜNYE */
@@ -454,7 +454,7 @@
    manşetten sonra gelenin önceki yazılar olduğunu ay başlığı ve tarihler
    zaten söylüyor. Sınıf, başlık yeniden görünür olursa ölçüyü tutsun diye
    duruyor. */
-.archiveHeading { font-size:clamp(25px,2.8vw,36px); line-height:1.15; font-weight:600; letter-spacing:var(--track-display); color:var(--text-strong); }
+.archiveHeading { font-size:clamp(25px,2.8vw,36px); line-height:1.15; font-weight:500; letter-spacing:var(--track-display); color:var(--text-strong); }
 @media(max-width:767px) {
   .archive { gap:28px; }
   .monthHead { gap:12px; }
@@ -693,7 +693,7 @@
   display:inline-flex;
   gap:6px;
   color:var(--text-strong);
-  font-weight:600;
+  font-weight:500;
 }
 .archive:has([data-reading-compact]:checked) .grid > .card > .cardBand[data-signature],
 .archive:has([data-reading-compact]:checked) .grid > .card > .cardBand,
@@ -711,9 +711,9 @@
 .empty:has(.emptyMark) { max-width:680px; width:100%; margin-inline:auto; }
 .emptyMark { width:104px; flex:none; }
 .emptyCopy { flex:1 1 220px; min-width:0; }
-.emptyCopy :is(h1,h2) { display:flex; align-items:center; gap:9px; font-size:21px; font-weight:600; line-height:1.25; color:var(--text-strong); overflow-wrap:anywhere; }
+.emptyCopy :is(h1,h2) { display:flex; align-items:center; gap:9px; font-size:21px; font-weight:500; line-height:1.25; color:var(--text-strong); overflow-wrap:anywhere; }
 .emptyCopy p { margin-top:5px; font-size:16px; line-height:1.5; color:var(--text-body); text-wrap:pretty; }
-.emptyLink { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:8px 14px; color:var(--primary-ink); background:var(--primary-wash); border-radius:12px; font-size:15px; font-weight:600; }
+.emptyLink { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:8px 14px; color:var(--primary-ink); background:var(--primary-wash); border-radius:12px; font-size:15px; font-weight:500; }
 .emptyLink:focus-visible { outline:2px solid var(--line-focus); outline-offset:3px; }
 @media(hover:hover) {
   .emptyLink:hover { color:var(--on-primary); background:var(--primary); }

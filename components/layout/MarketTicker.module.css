@@ -66,7 +66,7 @@
 
 .sessionName {
   color: var(--text-strong);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .sessionLeft {
@@ -91,7 +91,7 @@
 .sessionSlot:empty { display: none; }
 .fund {
   color: var(--text-body);
-  font-weight: 500;
+  font-weight: 400;
   border-radius: var(--radius-xs);
   transition: color 180ms var(--ease-brand);
 }

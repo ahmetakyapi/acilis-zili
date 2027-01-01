@@ -18,8 +18,8 @@
 .shareHint { margin-top: -10px; color: var(--text-muted); font-size: 13px; line-height: 1.5; }
 .shareRows { display: grid; gap: 11px; }
 .shareRow { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 6px 12px; min-width: 0; }
-.shareName { min-width: 0; color: var(--text-body); font-size: 13.5px; font-weight: 600; }
-.shareValue { color: var(--text-strong); font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+.shareName { min-width: 0; color: var(--text-body); font-size: 13.5px; font-weight: 500; }
+.shareValue { color: var(--text-strong); font-size: 13.5px; font-weight: 500; white-space: nowrap; }
 /* 10 Kasım (gece), değer çubuğu standardı: dilim kulvarla aynı 5 pikseldi;
    kulvar 5, dilim 8 (ortak `value-lane` / `value-bar`), ton aynı nötr
    mürekkep (değişkenle). */
@@ -69,18 +69,18 @@
   color: var(--primary-ink);
 }
 .ruleTitle { display: grid; gap: 1px; min-width: 0; }
-.ruleTitle h3 { justify-self: start; color: var(--text-strong); font-size: 17px; font-weight: 600; }
+.ruleTitle h3 { justify-self: start; color: var(--text-strong); font-size: 17px; font-weight: 500; }
 .ruleTitle span { color: var(--text-muted); font-size: 13px; }
 .why { color: var(--text-body); font-size: 13.5px; line-height: 1.6; }
 .list { display: grid; gap: 8px; margin-top: 2px; padding-top: 10px; border-top: 1px solid var(--line-soft); }
 .list li { display: grid; gap: 1px; color: var(--text-muted); font-size: 15px; line-height: 1.5; }
-.list b { color: var(--text-strong); font-weight: 600; }
+.list b { color: var(--text-strong); font-weight: 500; }
 
 .ring { position: relative; display: grid; place-items: center; width: 44px; height: 44px; }
 .ring svg { position: absolute; inset: 0; width: 100%; height: 100%; rotate: -90deg; }
 .ringTrack { fill: none; stroke: var(--line-soft); stroke-width: 4.9; } /* 44 piksellik kutuda 6 piksel (halka ortak ölçüsü; 4,9 pikseldi) */
 .ringFill { fill: none; stroke: color-mix(in srgb, var(--text-strong) 78%, transparent); stroke-width: 4.9; stroke-linecap: round; } /* kapaktaki pay cetveliyle aynı nötr mürekkep: ağırlık büyüklük, etkileşim değil (6 Kasım) */
-.ring b { color: var(--text-strong); font-size: 15px; font-weight: 600; }
+.ring b { color: var(--text-strong); font-size: 15px; font-weight: 500; }
 
 /* ---- Hızlı bakış: lejant + puana göre sıralı kartlar ----
    Gerekçe ScreeningIndex.tsx → "TARİHÇE — PUAN SIRASI LİSTESİ" ve
@@ -101,8 +101,8 @@
 .quickHead { display: grid; gap: 8px; }
 .laneHint { max-width: 78ch; color: var(--text-body); font-size: 15px; line-height: 1.5; }
 .zoneLegend { display: flex; flex-wrap: wrap; gap: 6px 16px; }
-.zoneLegend li { display: flex; align-items: center; gap: 6px; color: var(--band-ink); font-size: 13px; font-weight: 600; white-space: nowrap; }
-.zoneLegend li :global(.numeral) { color: var(--text-muted); font-weight: 600; }
+.zoneLegend li { display: flex; align-items: center; gap: 6px; color: var(--band-ink); font-size: 13px; font-weight: 500; white-space: nowrap; }
+.zoneLegend li :global(.numeral) { color: var(--text-muted); font-weight: 400; }
 .zoneSwatch { flex: none; width: 14px; height: 8px; border-radius: 999px; background: var(--band); }
 
 .quick { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
@@ -145,18 +145,18 @@
 }
 .quickLogo.quickLogo { grid-area: logo; width: 36px; height: 36px; }
 .quickId { grid-area: id; display: grid; gap: 1px; min-width: 0; }
-.quickSymbol { color: var(--text-strong); font-size: 17px; font-weight: 700; line-height: 20px; letter-spacing: var(--track-title); transition: color 180ms var(--ease-brand); }
+.quickSymbol { color: var(--text-strong); font-size: 17px; font-weight: 600; line-height: 20px; letter-spacing: var(--track-title); transition: color 180ms var(--ease-brand); }
 /* AD SARAR (19 Aralık 2026, mobil tur 2; brif: "kesilen kelime yok"). Ad
    tek satırda üç noktayla kesiliyordu ("Bloom Energy Corporati…", "Palantir
    Technologies In…"; 390'da 16 adayın 3'ü). Adın tam hâli kartta başka
    yerde yok; en çok iki satıra sarar, satır büyür. */
 .quickCo { min-width: 0; color: var(--text-body); font-size: 15px; line-height: 18px; text-wrap: pretty; overflow-wrap: break-word; }
-.quickScore { grid-area: score; color: var(--text-strong); font-size: 28px; font-weight: 600; line-height: 1; letter-spacing: var(--track-display); }
+.quickScore { grid-area: score; color: var(--text-strong); font-size: 28px; font-weight: 500; line-height: 1; letter-spacing: var(--track-display); }
 .quickScore[data-empty] { color: var(--text-muted); font-size: 17px; font-weight: 400; letter-spacing: 0; }
 /* Çubuk kulvarı 3,5 piksel aşar (12 − 5); pay satır aralığında. */
 .quickCard > .quickLane { grid-area: lane; margin-block: 3px; }
 .quickLane :global(.value-bar) { animation-delay: calc(var(--i, 0) * var(--step)); }
-.quickBand { grid-area: band; display: flex; align-items: center; gap: 6px; color: var(--band-ink); font-size: 13px; font-weight: 600; line-height: 16px; white-space: nowrap; }
+.quickBand { grid-area: band; display: flex; align-items: center; gap: 6px; color: var(--band-ink); font-size: 13px; font-weight: 500; line-height: 16px; white-space: nowrap; }
 .quickBand svg { flex: none; }
 /* TELEFONDA KUTUSUZ SATIR (29 Kasım, Görsel Tur 9; sahibinin isteği: "her
    ekran mobilde çok iyi durmalı… kolay okunabilir"). 390'da on altı aday

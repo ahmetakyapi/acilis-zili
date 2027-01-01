@@ -200,8 +200,8 @@ export async function SkylineStrip({
       </header>
 
       {/* TELEFONDA ÖNCE BÜYÜK SEKTÖRLER (1 Ocak 2027, tasarımcı turu 2). Sahne
-          390'da iki sıraydı ve panel 513 piksel tutuyordu; ikinci sıra
-          (küçük sektörler) katlandı. Kahramanın endeks yüzdesi telefonda
+          390'da iki sıraydı ve panel 513 piksel tutuyordu; en kalabalık
+          sıra açık, öteki katlı (`mainRowIndex`). Kahramanın endeks yüzdesi telefonda
           burada yinelenmiyor: sayfada üçüncü kez yazılıyordu. */}
       <div className={styles.sceneFold}>
       <FoldToggle id="siluet-sektorler" phone hiddenCount={1} more={T.more} less={T.less}>

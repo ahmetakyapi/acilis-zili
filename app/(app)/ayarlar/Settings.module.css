@@ -8,7 +8,7 @@
 }
 .menu a {
   display:flex; align-items:center; gap:10px; min-height:44px; padding:8px 10px;
-  font-size:var(--text-small); font-weight:600; line-height:1.35;
+  font-size:var(--text-small); font-weight:500; line-height:1.35;
   border-radius:var(--radius-md); color:var(--text-body); overflow-wrap:anywhere;
 }
 .menu a svg { flex:none; color:var(--primary-ink); }

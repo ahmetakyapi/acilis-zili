@@ -20,8 +20,8 @@
    genişlik şerit ve tek künye (solda konum, sağda medyan). */
 .hero { display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:16px; align-items:baseline; min-width:0; padding:14px 0; }
 .hero + .hero { border-top:1px solid var(--line-soft); }
-.heroLabel { color:var(--text-body); font-size:15px; font-weight:600; line-height:1.4; }
-.heroValue { color:var(--text-strong); font-size:25px; font-weight:600; line-height:1.1; letter-spacing:var(--track-display); white-space:nowrap; }
+.heroLabel { color:var(--text-body); font-size:15px; font-weight:500; line-height:1.4; }
+.heroValue { color:var(--text-strong); font-size:25px; font-weight:500; line-height:1.1; letter-spacing:var(--track-display); white-space:nowrap; }
 .heroNote { color:var(--text-muted); font-size:13px; line-height:1.35; }
 .hero > :last-child:not(.heroValue) { grid-column:1 / -1; }
 /* Geniş kapta (≥ 520) üçü yan yana sütun: ad, değer, şerit, künye alt
@@ -50,8 +50,8 @@
 .rowWrap { container-type:inline-size; }
 .rows { display:grid; grid-template-columns:minmax(0,1fr); column-gap:24px; margin:0; border-top:1px solid var(--line-soft); }
 .row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:baseline; column-gap:12px; min-width:0; padding:9px 0; border-bottom:1px solid var(--line-soft); }
-.row > dt { min-width:0; color:var(--text-body); font-size:15px; font-weight:600; line-height:1.35; }
-.rowValue { margin:0; color:var(--text-strong); font-size:17px; font-weight:600; letter-spacing:var(--track-title); text-align:right; white-space:nowrap; }
+.row > dt { min-width:0; color:var(--text-body); font-size:15px; font-weight:500; line-height:1.35; }
+.rowValue { margin:0; color:var(--text-strong); font-size:17px; font-weight:500; letter-spacing:var(--track-title); text-align:right; white-space:nowrap; }
 .rowEmpty { color:var(--text-muted); }
 .rowNote { grid-column:1 / -1; margin:1px 0 0; color:var(--text-muted); font-size:13px; line-height:1.35; }
 /* Geniş kapta iki sütun; satırlar soldan sağa, alt alta okunur. */

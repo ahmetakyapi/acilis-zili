@@ -64,13 +64,13 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-strong);
 }
 .cardRows dd {
   margin: 0;
   text-align: right;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .swatch,

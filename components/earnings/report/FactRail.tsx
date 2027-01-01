@@ -1,5 +1,10 @@
 import { cn } from "@/lib/utils";
+import { FoldToggle } from "@/components/ui/FoldToggle";
+import styles from "@/components/earnings/EarningsReport.module.css";
 import { PLATE_LABEL } from "./shared";
+
+/** Telefonda katlanmadan görünen ölçü sayısı. */
+const PHONE_FACTS = 2;
 
 /**
  * Künye rayı — manşetin altındaki sakin ölçü şeridi.
@@ -34,9 +39,20 @@ const RAIL_COLS: Record<number, string> = {
   5: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5",
 };
 
-export function FactRail({ facts }: { facts: (Fact | false | null)[] }) {
+export function FactRail({
+  facts,
+  more,
+  less,
+}: {
+  facts: (Fact | false | null)[];
+  /** Telefondaki katlamanın adı; `{n}` katlı ölçü sayısı. */
+  more: string;
+  less: string;
+}) {
   const list = facts.filter((fact): fact is Fact => Boolean(fact));
   if (list.length === 0) return null;
+  /* Tek satırı saklamak yer kazandırmaz: butonun kendisi bir satır. */
+  const hidden = list.length - PHONE_FACTS > 1 ? list.length - PHONE_FACTS : 0;
 
   return (
     /* DAR EKRANDA IZGARA DEĞİL SATIR.
@@ -48,6 +64,8 @@ export function FactRail({ facts }: { facts: (Fact | false | null)[] }) {
        kalıp hisse sayfasının seans haritasında ve karşılaştırmanın şirket
        künyesinde de var — dar ekranda ızgara yerine satır, bu depoda artık
        yerleşik bir çözüm. Geniş ekranda ızgara yerinde duruyor. */
+    <div className={styles.factFold}>
+    <FoldToggle id="report-facts" phone hiddenCount={hidden} more={more.replace("{n}", String(hidden))} less={less}>
     <dl
       className={cn(
         "rounded-lg bg-surface-sunken px-4 py-3 sm:grid sm:gap-x-5 sm:gap-y-4 sm:px-5 sm:py-3.5",
@@ -55,7 +73,7 @@ export function FactRail({ facts }: { facts: (Fact | false | null)[] }) {
         RAIL_COLS[Math.min(list.length, 5)],
       )}
     >
-      {list.map((fact) => (
+      {list.map((fact, index) => (
         /* SAYILAR AYNI ÇİZGİDE. Hücreler yalnızca bir kutuydu ve etiketi iki
            satıra sarkan ölçünün sayısı, yanındakinden bir satır aşağı
            düşüyordu: telefonda "F/K 46,5" ile "NET KÂR MARJI %30,1" ızgaranın
@@ -64,6 +82,7 @@ export function FactRail({ facts }: { facts: (Fact | false | null)[] }) {
            yükseklik veriyor. */
         <div
           key={fact.label}
+          data-fold={hidden > 0 && index >= PHONE_FACTS ? "" : undefined}
           className="flex min-w-0 items-baseline justify-between gap-3 py-1.5 first:pt-0 last:pb-0 sm:flex-col sm:items-stretch sm:justify-start sm:gap-0 sm:py-0"
         >
           {/* Etiket ve künye 10px'ti ve okunmuyordu — ray zaten sakin bir
@@ -101,5 +120,7 @@ export function FactRail({ facts }: { facts: (Fact | false | null)[] }) {
         </div>
       ))}
     </dl>
+    </FoldToggle>
+    </div>
   );
 }
