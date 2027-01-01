@@ -52,32 +52,25 @@
 .arcEnds > span { width:16%; text-align:center; }
 
 /* ---- Göstergeler: Korku ◄ ● ► İştah (19 Aralık 2026, telefon turu 3) ----
-   Gerekçe HomePulse.tsx, listenin üstündeki yorum. Tek eksen listenin
-   tepesinde; her satır ad + taraf, altında kulvar ve puanı taşıyan im.
+   Gerekçe HomePulse.tsx, listenin üstündeki yorum. Satır: ad | kulvar ve
+   puanı taşıyan im | taraf (eksen başlığı 1 Ocak 2027'de kalktı).
    Kulvar iki yarım (sol korku, sağ iştah tonu), ortadaki 2 piksellik
    boşluk 50 çizgisi. İm 22 piksel boyunda hap: zemin tarafın rengi
    (opak), sayı panel yüzeyinin renginde, çevresinde yüzey tonunda 3
    piksellik kesik (yaydaki işaretçiyle aynı dil). */
 .readings { display:grid; min-width:0; }
-.axis { display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding:2px 0 8px; font-size:var(--text-small); font-weight:500; line-height:1.2; }
-.axis [data-tone="down"] { color:var(--down); }
-.axis [data-tone="up"] { color:var(--up); }
-.axis [data-tone="down"]::before { content:"\25C2\00A0" / ""; }
-.axis [data-tone="up"]::after { content:"\00A0\25B8" / ""; }
-.axisMid { color:var(--text-muted); }
-
 .list { display:grid; margin:0; padding:0; list-style:none; }
+/* Tek satır (1 Ocak 2027; önce ad + taraf üstte, kulvar altta ~70 piksel). */
 .list > li {
   position:relative;
-  display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"name side" "track track";
-  align-items:baseline; gap:8px 12px; padding-block:11px 10px; border-top:1px solid var(--line-soft);
+  display:grid; grid-template-columns:minmax(0,1fr) 38% 3.4em; align-items:center; gap:12px; min-height:42px;
 }
-.name { grid-area:name; min-width:0; color:var(--text-strong); font-size:var(--text-base); font-weight:500; line-height:1.3; }
-.side { grid-area:side; color:var(--text-muted); font-size:var(--text-small); font-weight:500; line-height:1.3; white-space:nowrap; }
+.name { min-width:0; color:var(--text-strong); font-size:15px; font-weight:500; line-height:1.25; }
+.side { order:3; color:var(--text-muted); font-size:14px; font-weight:600; line-height:1.3; text-align:right; white-space:nowrap; }
 .side[data-tone="down"] { color:var(--down); }
 .side[data-tone="up"] { color:var(--up); }
 
-.track { grid-area:track; position:relative; display:block; height:22px; container-type:inline-size; }
+.track { position:relative; display:block; height:22px; container-type:inline-size; }
 .track::before, .track::after {
   position:absolute; top:calc(50% - 3px); height:6px; content:"";
 }

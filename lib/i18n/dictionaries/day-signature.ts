@@ -89,6 +89,8 @@ export const daySignatureTr = {
   strip: {
     title: "Son Seansın Silueti",
     open: "Posteri Aç",
+    more: "Bütün Sektörler",
+    less: "Daha Az Göster",
   },
   /** GÜNÜN CÜMLESİ — kurallar `lib/day-poster-story.ts`. Başlık ve
    *  cümle Title Case (başlıktır); bağlaçlar (ve, ama) küçük. */
@@ -208,8 +210,10 @@ export const daySignatureEn: typeof daySignatureTr = {
     highlightLabel: "{n}. {symbol}, {name}, {pct}, {district}. Shows its building in the skyline.",
   },
   strip: {
-    title: "The Last Session's Skyline",
+    title: "Last Session's Skyline",
     open: "Open Poster",
+    more: "All Sectors",
+    less: "Show Less",
   },
   story: {
     kinds: {

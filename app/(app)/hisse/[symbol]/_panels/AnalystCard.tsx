@@ -1,5 +1,5 @@
-import { UsersThree } from "@phosphor-icons/react/dist/ssr";
 import { BUCKET_INK } from "./analyst-tones";
+import depth from "./depth.module.css";
 import tg from "./targets.module.css";
 import { targetLine, targetScale } from "@/components/stock/stock-lines";
 import styles from "../stock.module.css";
@@ -118,15 +118,15 @@ export async function AnalystCard({
     <Panel className={styles.analystPanel}>
       <PanelHeader
         title={t.stock.analysts}
-        action={<UsersThree className={styles.cardIcon} size={19} weight="duotone" aria-hidden />}
-        /* ROZET BAŞLIĞIN SAĞINDA. Sayı bir süre dip künyesinde durdu ve
-           orada künyenin ilk kelimesiydi: kartın tek cümlelik cevabı, en son
-           okunan satırda kalıyordu. Başlığın yanında ilk bakışta okunuyor.
-           Yeşil, altındaki çubuğun yeşil kısmının payı olduğu için — rozet
-           o oranın sayısı, ayrı bir hüküm değil. Renk tek taşıyıcı da değil:
-           yön kelimesi rozetin içinde yazılı. */
-        /* Yeni grafik başlığın hemen altında aynı özeti taşıyor;
-           rozetin sayısı burada tekrarlanmıyor. */
+        /* KÜNYE BAŞLIĞIN SAĞINDA (1 Ocak 2027). Süs ikonu kalktı; kaç analist
+           ve hangi ay sorusu kartın dibindeki açılır satırdan buraya çıktı. */
+        meta={
+          <span className="numeral">
+            {total} {plural(total, t.stock.analystOne, t.stock.analystMany)} ·{" "}
+            {new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-US", { month: "long", year: "numeric", timeZone: "UTC" })
+              .format(new Date(`${latest.period}T12:00:00Z`))}
+          </span>
+        }
       />
       <div className={styles.analystBody}>
       <div className={styles.analystOverview}>
@@ -321,20 +321,9 @@ export async function AnalystCard({
           </section>
         );
       })()}
-      <details className={styles.analystExplanation}>
-        <summary>
-          <span className={styles.analystSummaryLabel}>{t.stock.analystReading}</span>
-          <span className={cn("numeral", styles.analystStamp)}>
-            {total} {plural(total, t.stock.analystOne, t.stock.analystMany)} ·{" "}
-            {new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-US", {
-              month: "long",
-              year: "numeric",
-              timeZone: "UTC",
-            }).format(new Date(`${latest.period}T12:00:00Z`))}
-          </span>
-          <span aria-hidden className={styles.analystToggle}>+</span>
-        </summary>
-        <p className={styles.cardNote}>{t.stock.analystsNote}</p>
+      <details className={depth.how}>
+        <summary>{t.stockDepth.howRead}</summary>
+        <p>{t.stock.analystsNote}</p>
       </details>
       {/* KÜNYE ÜÇ ŞEYİ SÖYLÜYOR: özet, kapsam, dönem.
           Başta yalnızca ay yazıyordu. Analist sayısı eklendi, çünkü

@@ -1,21 +1,20 @@
 /* Native disclosure stays usable before hydration and with JavaScript off.
    The expanded control sits after the continuation, never between list items. */
-.disclosure { position:relative; margin-top:14px; }
-.toggle { display:inline-flex; align-items:center; gap:7px; min-height:40px; width:fit-content; padding:8px 14px; border:1px solid var(--primary-faint); border-radius:8px; color:var(--primary-ink); font-size:13px; font-weight:600; cursor:pointer; list-style:none; transition:background 180ms var(--ease-brand); }
+.disclosure { position:relative; margin-top:4px; }
+.toggle { display:inline-flex; align-items:center; gap:8px; min-height:44px; width:fit-content; color:var(--primary-ink); font-size:var(--text-small); font-weight:600; cursor:pointer; list-style:none; transition:color 180ms var(--ease-brand); }
+.toggleIcon { flex:none; transition:transform 220ms var(--ease-brand); }
+.disclosure[open] .toggleIcon { transform:rotate(-180deg); }
 .toggle::-webkit-details-marker { display:none; }
-.toggle:hover { background:var(--primary-tint); }
+.toggle:hover { color:var(--primary-hover); }
 .toggle:focus-visible { outline:2px solid var(--line-focus); outline-offset:3px; }
-.disclosure[open] { margin-top:0; padding-bottom:54px; }
+.disclosure[open] { margin-top:0; padding-bottom:48px; }
 .disclosure[open] > .toggle { position:absolute; bottom:0; left:0; }
 /* Açılınca dibe taşınan düğme kaydırma çapası OLAMAZ: Safari 27 onu izleyip
    okuyucuyu metnin sonuna fırlatıyordu (30 Eylül). Asıl koruma etkileşim
    düzeyinde (`components/layout/ExpandInPlace.tsx`); bu, JS gelmeden önceki
    güvence. */
 .toggle { overflow-anchor:none; }
-/* Telefonda 40 → 44 (10 Kasım, telefon turu; ölçüldü 390: 110×40). Açık
-   hâlde dibe taşınan düğmenin ayrılan yeri de 4 piksel büyür. */
-@media(max-width:639px) { .toggle { min-height:44px; } .disclosure[open] { padding-bottom:58px; } }
-@media(prefers-reduced-motion:reduce) { .toggle { transition:none; } }
+@media(prefers-reduced-motion:reduce) { .toggle, .toggleIcon { transition:none; } }
 
 /* ZAMAN RAYI (26 Eylül) — kartta girişten sonraki paragraflar. Solda ince
    bir hat, her paragrafın başında bir işaret noktası; paragraflar tek bir
@@ -31,3 +30,11 @@
    yani `:last-child` değil ve ray bir sonraki (görünmeyen) paragrafa doğru
    10 piksel sarkıyordu. Ray orada bitiyor (gerekçe BriefBody). */
 @media (max-width:767px) { .phoneLast.beat::after { display:none; } }
+
+/* GİRİŞ TELEFONDA EN ÇOK BEŞ SATIR (1 Ocak 2027). Günlük bültenin girişi
+   220–320 karakter; 390'da altı–sekiz satır tutuyordu. Kesme yalnız altında
+   kapalı bir katlama varken: açınca paragraf tamamlanır, katlaması olmayan
+   kısa bülten hiç kesilmez. Metin DOM'da bütün (ekran okuyucu, arama). */
+@media (max-width:639px) {
+  .lines:has(+ .disclosure:not([open])) .lede { display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:5; line-clamp:5; }
+}

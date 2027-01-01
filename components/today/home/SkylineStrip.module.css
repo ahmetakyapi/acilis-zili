@@ -53,15 +53,18 @@
   letter-spacing: var(--track-title);
   line-height: 1.2;
 }
-.titleLink {
-  color: var(--text-strong);
+.title .titleLink {
+  color: inherit;
+  /* Mürekkep h2'nin degradesi; konumlu öğe maskeden düştüğü için dokunma
+     payı h2'ye göre yerleşiyor. */
+  -webkit-text-fill-color: inherit;
   transition: color 180ms var(--ease-brand);
 }
-.titleLink:hover { color: var(--primary); }
+.title .titleLink:hover { color: var(--primary); -webkit-text-fill-color: currentColor; }
 /* Telefonda başlık bağlantısı 44 (10 Kasım, telefon turu; ölçüldü 390:
    144×20). Görünür başlık aynı; alan dikeyde eşit açılır. */
 @media (max-width: 639px) { .close { white-space: normal; } .close > * { white-space: nowrap; } }
-@media (max-width: 639px) { .titleLink { position: relative; display: inline-block; } .titleLink::after { content: ""; position: absolute; inset: 50% 0 auto; height: 44px; translate: 0 -50%; } }
+@media (max-width: 639px) { .title { position: relative; } .titleLink::after { content: ""; position: absolute; inset: 50% 0 auto; height: 44px; translate: 0 -50%; } }
 .titleLink:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px; border-radius: 4px; }
 /* Telefonda künye sarar (27 Kasım: 390'da "Çarşamba Seansı · 25 Kasım
    Kapanışı" kutusundan 20, 360'ta 50 piksel taşıyordu); parçalar kendi
@@ -162,8 +165,7 @@
   font-weight: 600;
   white-space: nowrap;
 }
-.open svg { transition: translate 0.2s var(--ease-brand); }
-.open:hover svg { translate: 3px 0; }
+.open:hover { color: var(--primary-hover); }
 .open:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px; border-radius: 4px; }
 /* 44 piksellik dokunma hedefi satırı uzatmasın: dikey dolgu eksi payla
    satırın içine katlanıyor (hedef aynı, satır 44 → ~28 piksel). */
@@ -203,8 +205,8 @@
    endeks adı yüzdenin üstünde), 322 → 122 / 385, 362 → 122 / 415.
    Sahne ≈ 140 piksel + 76cqw. */
 .skeleton { display: grid; gap: 10px; }
-.skeletonHead { height: 120px; width: 100%; }
-.skeletonScene { width: 100%; height: calc(140px + 76cqw); }
+.skeletonHead { height: 74px; width: 100%; }
+.skeletonScene { width: 100%; height: 228px; }
 @container (min-width: 600px) { .skeletonScene { height: 39cqw; } }
 @container (min-width: 700px) { .skeletonHead { height: 82px; } }
 @container (min-width: 900px) { .skeletonHead { height: 43px; } }
@@ -212,7 +214,7 @@
 @container (min-width: 1500px) { .skeletonScene { height: 17cqw; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .titleLink, .open svg { transition: none; }
+  .titleLink { transition: none; }
 }
 
 /* TELEFONDA TEK CEVAP (1 Ocak 2027; "çok karışık duruyor"). Günün cümlesi
@@ -220,4 +222,24 @@
    sözle yineliyordu; 390'da üç satır. Dar kapta yüzde, oran ve siluet. */
 @container (max-width: 599.98px) {
   .story { display: none; }
+  /* TASARIMCI TURU 2 (1 Ocak 2027). Endeks yüzdesi kahramanda ve akışta
+     yazılı, telefonda burada yok; kalan tek soru "kaçı yükseldi": sayı,
+     kulvar, sayı tek hatta. 390'da panel 513 → 318. */
+  .figure { display: none; }
+  .breadth { flex: 1 1 100%; max-width: none; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+  .counts { display: contents; }
+  .counts > :first-child { grid-area: 1 / 1; }
+  .counts > :last-child { grid-area: 1 / 3; }
+  .lane { grid-area: 1 / 2; }
+  .counts > span { font-size: var(--text-small); font-weight: 600; white-space: nowrap; }
+  .head { gap: 8px 16px; }
+  .head h2 { font-size: 20px; }
+}
+/* Göreli gün künyesi bu panelde düz metin: kart içinde gri kutu yok
+   (1 Ocak 2027); seansı yine güçlü mürekkep ayırıyor. */
+.close > span:first-child { padding: 0; background: none; }
+.close > span:first-child svg { display: none; }
+.sceneFold { min-width: 0; }
+@media (max-width: 639.98px) {
+  .sceneFold > div > input:not(:checked) ~ * [data-mode="stripNarrow"] > :nth-child(n + 2) { display: none; }
 }

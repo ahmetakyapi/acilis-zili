@@ -45,7 +45,7 @@
 
 .peers { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line-soft); }
 .peers > p { margin: 0 0 8px; color: var(--text-muted); font-size: 13px; line-height: 18px; }
-.peers:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+:first-child > .peers { margin-top: 0; padding-top: 0; border-top: 0; }
 .logos { display: flex; align-items: center; gap: 8px; }
 .logos .logo { width: 36px; height: 36px; }
 .rest { min-width: 32px; margin-left: 4px; color: var(--text-muted); font-size: 14px; font-weight: 600; }
@@ -56,7 +56,7 @@
    kart grafiğin yanında dört küçük hücreyle bitiyor, altı boş kalıyordu.
    Aynı bilgi masaüstünde satır satır: etiket solda, değer sağda. */
 @media (min-width: 1100px) {
-  .facts:has(> .list[data-sparse]) { padding-top: 4px; }
+  .facts:has(.list[data-sparse]) { padding-top: 4px; }
   .list[data-sparse] { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .list[data-sparse] > div { display: flex; min-height: 56px; align-items: center; justify-content: space-between; gap: 2px 16px; flex-wrap: wrap; }
   .list[data-sparse] > div + div { border-top: 1px solid var(--line-soft); }

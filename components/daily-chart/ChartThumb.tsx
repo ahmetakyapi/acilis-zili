@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
-import { ArrowRight, TrendDown, TrendUp } from "@phosphor-icons/react/dist/ssr";
+import { TrendDown, TrendUp } from "@phosphor-icons/react/dist/ssr";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
-import { ButtonLink, LogoTile } from "@/components/ui/primitives";
+import { PanelLink, LogoTile } from "@/components/ui/primitives";
 import { checkChartBlock } from "@/lib/daily-chart";
 import { boardTiles, ringSlices, splitRows, type TileDir } from "@/lib/daily-chart-board";
 import type { DailyChartLabels } from "@/lib/i18n/dictionaries/daily-chart";
@@ -393,10 +393,9 @@ export function ChartThumb({
           <i aria-hidden />
           {countTail}
         </span>
-        <ButtonLink href={href} prefetch={false} variant="ghost" size="sm" className={styles.thumbOpen}>
+        <PanelLink href={href} className={styles.thumbOpen}>
           {labels.home.open}
-          <ArrowRight size={12} weight="bold" aria-hidden />
-        </ButtonLink>
+        </PanelLink>
       </div>
     </div>
   );

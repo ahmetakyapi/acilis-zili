@@ -1,4 +1,4 @@
-import { ArrowUp, MoonStars, SunHorizon } from "@phosphor-icons/react/dist/ssr";
+import { MoonStars, SunHorizon } from "@phosphor-icons/react/dist/ssr";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { AnalysisBadge } from "@/components/earnings/AnalysisBadge";
 import {
@@ -310,7 +310,8 @@ export function EarningsTodayView({
           <li
             key={row.id}
             className={cn(
-              "relative col-span-full grid grid-cols-subgrid items-center border-t border-line px-4 py-3 transition-colors hover:bg-primary-tint sm:px-5",
+              styles.row,
+              "relative col-span-full grid grid-cols-subgrid items-center px-4 py-3 transition-colors hover:bg-primary-tint sm:px-5",
               phoneTrim && index >= PHONE_ROWS && "max-sm:hidden",
             )}
           >
@@ -330,10 +331,10 @@ export function EarningsTodayView({
               size="md"
             />
             <span className="min-w-0 flex-1">
-              <span className="numeral block text-base font-bold leading-tight text-strong">
+              <span className="numeral block text-read font-semibold leading-tight text-strong">
                 {row.symbol}
               </span>
-              <span className="block truncate text-tiny leading-tight text-muted max-sm:line-clamp-2 max-sm:whitespace-normal">
+              <span className="block truncate text-small leading-snug text-muted">
                 {row.name}
               </span>
             </span>
@@ -435,7 +436,6 @@ export function EarningsTodayView({
             {inFlow.length > FLOW_NOTE_SYMBOLS && ` +${inFlow.length - FLOW_NOTE_SYMBOLS}`}
           </span>
           <span className={styles.flowText} aria-hidden>{t.homeEarnings.inFlow}</span>
-          <ArrowUp aria-hidden size={14} weight="bold" className={styles.flowArrow} />
         </a>
       )}
     </Panel>

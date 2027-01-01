@@ -14,11 +14,8 @@ export const homeVisualsTr = {
     axisFear: "Korku",
     axisAppetite: "İştah",
     readingAria: "{name}: 100 üzerinden {score}, {side}",
-  },
-  world: {
-    regionEurope: "Avrupa",
-    regionAsia: "Asya",
-    regionOther: "Diğer",
+    showReadings: "Göstergeleri Göster",
+    hideReadings: "Göstergeleri Gizle",
   },
 };
 
@@ -30,10 +27,7 @@ export const homeVisualsEn: typeof homeVisualsTr = {
     axisFear: "Fear",
     axisAppetite: "Appetite",
     readingAria: "{name}: {score} out of 100, {side}",
-  },
-  world: {
-    regionEurope: "Europe",
-    regionAsia: "Asia",
-    regionOther: "Other",
+    showReadings: "Show Indicators",
+    hideReadings: "Hide Indicators",
   },
 };

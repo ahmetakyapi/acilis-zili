@@ -161,3 +161,15 @@
 @container (max-width: 69.99rem) {
   .next { display:none; }
 }
+
+/* DAR KARTTA DAVET TEK SATIR (1 Ocak 2027; gerekçe PuzzleTeaser.tsx). */
+@container (max-width: 39.99rem) {
+  .body { grid-template-columns:4rem minmax(0,1fr) auto; grid-template-areas:"thumb copy action" "state state state"; gap:.625rem .875rem; }
+  .chip { padding:0; background:none; }
+}
+@container (max-width: 39.99rem) {
+  .teaser[data-durum="idle"] .state { display:none; }
+  .teaser[data-durum="idle"] .body { grid-template-columns:3rem minmax(0,1fr) auto; grid-template-areas:"thumb copy action"; column-gap:.75rem; }
+  .teaser[data-durum="idle"] .mini { padding:.375rem .25rem; }
+  .teaser[data-durum="idle"] .line { font-size:var(--text-tiny); }
+}

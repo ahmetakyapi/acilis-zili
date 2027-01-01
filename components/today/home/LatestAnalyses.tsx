@@ -3,7 +3,6 @@ import { SpotlightCard } from "@/components/motion/PremiumMotion";
 import { VerdictPill } from "@/components/ui/VerdictPill";
 import styles from "@/components/today/TodayExperience.module.css";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
-import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import { ScoreRing } from "@/components/earnings/ScoreRing";
 import { PanelHeader, PanelLink, LogoTile } from "@/components/ui/primitives";
 import { withFirstSession } from "@/lib/first-session";
@@ -223,7 +222,7 @@ export function LatestAnalysesView({
        TodayExperience.module.css → "ÜÇ KAT"). Panel ve `PanelHeader`
        kalktı: üstte hairline, başlık panel başlığı ölçüsünde (Mercek ile
        aynı), öne çıkan kart bölümün tek yüzeyi, satırlar sayfa zemininde. */
-    <section className={styles.open}>
+    <section className={cn(styles.open, rowStyles.card)}>
       <PanelHeader
         title={t.today.latestAnalyses}
         className="!px-0"
@@ -307,7 +306,7 @@ export function LatestAnalysesView({
                       <dl className={rowStyles.figures} style={{ "--cols": leadFigures.length } as React.CSSProperties}>
                         {leadFigures.map((figure) => (
                           <div key={figure.key}>
-                            <dt>{figure.label}</dt>
+                            <dt className={rowStyles.label}>{figure.label}</dt>
                             <dd className={rowStyles.leadMain}>
                               {figure.value && <span className={cn("numeral", rowStyles.leadValue)}>{figure.value}</span>}
                               {figure.pct !== null && (
@@ -336,7 +335,7 @@ export function LatestAnalysesView({
                       {lede}
                       {rest && <span className={rowStyles.wideOnly}> {rest}</span>}
                     </p>
-                    <span className={rowStyles.cta}>{t.dayFlow.readAnalysis}<ArrowUpRight size={15} weight="bold" /></span>
+                    <span className={rowStyles.cta}>{t.dayFlow.readAnalysis}</span>
                   </SpotlightCard>
                 </Link>
                 {analyses.length > 1 && (

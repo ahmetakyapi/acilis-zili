@@ -22,75 +22,35 @@
    1.086 (yan kolon için fazla), geri alındı. */
 .body { display:flex; flex-direction:column; gap:10px; padding:0 20px 14px; container:technical-home / inline-size; }
 
-/* ---- Üç sayı + kalın şerit ---- */
-.tally { display:grid; gap:7px; }
-.counts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:0; }
-.counts[data-pending] { grid-template-columns:repeat(3,minmax(0,1fr)) minmax(max-content,1fr); }
-.counts > div { display:grid; gap:2px; min-width:0; }
-.counts dt { color:var(--text-muted); font-size:15px; font-weight:600; letter-spacing:.03em; line-height:1.3; }
-.counts > [data-verdict="buy"] dt { color:var(--up); }
-.counts > [data-verdict="hold"] dt { color:var(--hold-ink); }
-.counts > [data-verdict="sell"] dt { color:var(--down); }
-/* Display sayı: 700, −0,03em (ortak ölçü). */
-.counts dd { margin:0; color:var(--text-strong); font-size:24px; font-weight:600; letter-spacing:var(--track-display); line-height:1.05; }
-.counts [data-verdict="pending"] dd { color:var(--text-muted); }
-/* Boş görüş yerinde durur ama susar: sütun hizası bozulmaz, "AL 0" okunur. */
-.counts > [data-empty] dt, .counts > [data-empty] dd { color:var(--text-muted); }
-/* Şerit 12 piksel: panelin kahraman çizimi (kural: satırın kahramanıysa
-   12–14). Dilimler arası 2 piksel yüzey; uçlar 999. */
+/* ---- Dağılım: tek şerit + lejant satırı (1 Ocak 2027) ----
+   Şerit 8 piksel (ortak ölçü); dilimler arası 2 piksel yüzey. */
+.tally { display:grid; gap:8px; }
 .strip { display:flex; gap:2px; height:8px; overflow:hidden; border-radius:999px; background:var(--line-soft); }
 .strip > i { min-width:6px; background:var(--line-strong); transform-origin:left center; animation-delay:calc(var(--i, 0) * var(--step, 40ms)); }
-.strip > [data-verdict="buy"] { background:var(--verdict-buy); }
-.strip > [data-verdict="hold"] { background:var(--verdict-hold); }
-.strip > [data-verdict="sell"] { background:var(--verdict-sell); }
+.strip > [data-verdict="buy"], .legend > [data-verdict="buy"]::before { background:var(--verdict-buy); }
+.strip > [data-verdict="hold"], .legend > [data-verdict="hold"]::before { background:var(--verdict-hold); }
+.strip > [data-verdict="sell"], .legend > [data-verdict="sell"]::before { background:var(--verdict-sell); }
+.legend { display:flex; flex-wrap:wrap; gap:2px 16px; margin:0; color:var(--text-muted); font-size:14px; line-height:20px; }
+.legend > span { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
+.legend > span::before { content:""; width:8px; height:8px; border-radius:999px; background:var(--line-strong); }
+.legend b { color:var(--text-strong); font-weight:600; }
+.legend > [data-empty] b { color:var(--text-muted); }
 
-/* ---- Görüş kümeleri ---- */
-.group { display:grid; gap:4px; padding-top:9px; border-top:1px solid var(--line-soft); }
-.groupHead { display:flex; align-items:center; }
-.pending { display:flex; align-items:center; gap:10px; min-width:0; padding-top:9px; border-top:1px solid var(--line-soft); }
-/* Sembol ana fontta (sahibinin 1 Aralık kararı; mono kalıntısı 19 Aralık 2026'da kalktı). */
-.pendingSymbols { min-width:0; color:var(--text-muted); font-size:16px; font-weight:600; line-height:1.4; overflow-wrap:anywhere; }
-.pendingTag { flex:none; display:inline-flex; align-items:center; height:22px; padding-inline:8px; border-radius:999px; background:var(--surface-sunken); color:var(--text-muted); font-size:15px; font-weight:600; }
-/* Hücre en az 50 piksel en (rayda satır başına 6: altışar hisselik küme
-   tek satır, sarkan tek logo yok): "GOOGL" (mono 12/600 ≈ 36) ve iki
-   satırlık "Sata Döndü" sığar. Kenarlara −6: hücrenin dolgusu logoyu panelin içerik
-   hattına oturtur. 24 Kasım: sembolün altında bugünün yüzdesi (12/700,
-   yön renginde); hücre 56 → 72. */
-/* 13 Aralık. 420 px kartta içerik 378 px; 44 px logo ve iki 12 px
-   aralıktan sonra isim ve sayı 310 px'i paylaşır. Dar kapta kısalan tek
-   alan şirket adı. Uzun isim ikinci satıra akar, fiyatın altına girmez. */
-.rows { display:grid; grid-template-columns:minmax(0,1fr); list-style:none; margin:0; padding:0; column-gap:28px; }
-.row { display:grid; grid-template-columns:auto minmax(0,1fr) fit-content(47%); gap:10px; align-items:center; padding:6px 0; min-height:52px; }
-.rows li + li, .more { border-top:1px solid var(--line-soft); }
-.identity { display:grid; min-width:0; gap:2px; font-size:15px; line-height:1.3; color:var(--text-body); overflow-wrap:anywhere; }
-.identity b, .change { font-size:17px; line-height:1.2; font-weight:700; letter-spacing:var(--track-title); color:var(--text-strong); }
-/* Satırda tek kalın öğe (19 Aralık 2026, mobil tur 2): sembol 700 kalır,
-   değişim 600'e iner — 390'da satırda iki 700 vardı. */
-.change { font-weight:600; }
-.change { color:var(--text-muted); white-space:nowrap; }
-.change[data-tone="up"] { color:var(--up); }
-.change[data-tone="down"] { color:var(--down); }
-.readings { display:grid; justify-items:end; gap:2px; min-width:0; text-align:right; }
-.identity > span { text-overflow:ellipsis; overflow:hidden; white-space:nowrap; }
-.signal { text-wrap:balance; overflow-wrap:anywhere; color:var(--primary-ink); font-size:13px; line-height:1.35; font-weight:600; }
-.signal[data-alert] { color:var(--down); }
-.more > summary { min-height:44px; display:flex; align-items:center; justify-content:center; gap:6px; cursor:pointer; font-size:15px; font-weight:600; list-style:none; color:var(--primary-ink); }
-.more summary::-webkit-details-marker { display:none; }
-.more:not([open]) .hide, .more[open] .show { display:none; }
-.more[open] svg { transform:rotate(180deg); }
-.row:focus-visible, .more summary:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; border-radius:6px; }
-@media (hover:hover) and (pointer:fine) {
-  .row:hover b { color:var(--primary-ink); }
-  .more summary:hover { text-decoration:underline; }
-}
-@media (prefers-reduced-motion:no-preference) {
-  .more svg { transition:transform var(--mark) var(--ease-brand); }
-}
-@container technical-home (max-width:280px) {
-  .row { grid-template-columns:auto minmax(0,1fr) fit-content(53%); column-gap:6px; }
-  .identity b, .change { font-size:17px; }
-  .counts { gap:4px; }
-}
+/* ---- Hisseler: [logo 36 | sembol / ad | hap / durum] ---- */
+.rows { display:grid; grid-template-columns:minmax(0,1fr); column-gap:32px; margin:0; padding:0; list-style:none; }
+.row { display:grid; grid-template-columns:36px minmax(0,1fr) auto; column-gap:12px; align-items:center; min-height:58px; }
+.row > .logo { width:36px; height:36px; }
+.identity { display:grid; min-width:0; }
+.identity b { color:var(--text-strong); font-size:16px; font-weight:700; letter-spacing:var(--track-title); line-height:22px; transition:color 180ms var(--ease-brand); }
+.identity > span { overflow:hidden; color:var(--text-muted); font-size:14px; line-height:20px; text-overflow:ellipsis; white-space:nowrap; }
+.readings { display:grid; justify-items:end; gap:2px; }
+.signal { color:var(--text-muted); font-size:13px; line-height:18px; white-space:nowrap; }
+.signal[data-alert] { color:var(--text-strong); font-weight:600; }
+.row:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; border-radius:6px; }
+@media (hover:hover) and (pointer:fine) { .row:hover b { color:var(--primary-ink); } }
+.pending { display:flex; gap:8px; min-width:0; margin:0; padding-top:10px; border-top:1px solid var(--line-soft); color:var(--text-muted); font-size:13px; line-height:20px; }
+.pendingSymbols { min-width:0; font-weight:600; overflow-wrap:anywhere; }
+.pendingTag { flex:none; }
 .note { margin:0; color:var(--text-muted); font-size:13px; line-height:1.45; }
 /* TELEFON (22 Aralık 2026): açıklama satırları gizli; iç pay panel
    başlığının metin hattı (`--panel-inset` − kenar 1) — 20 yazılıydı ve
@@ -110,6 +70,5 @@
    olmaz: üç sütun doğal genişliğinde, şerit tam satır. Künye tek satır. */
 @container technical-home (min-width:640px) {
   .rows { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .rows li:nth-child(2) { border-top:0; }
   .editions { grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:32px; }
 }

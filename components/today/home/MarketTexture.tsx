@@ -1,17 +1,16 @@
 import { halfArcPath } from "@/lib/half-arc";
 import { SECTOR_ICONS } from "@/components/daily-chart/sector-icons";
-import { ArrowDown, ArrowUp, ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
+import { ArrowDown, ArrowUp } from "@phosphor-icons/react/dist/ssr";
 import type { CSSProperties } from "react";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
-import { CompanyCards } from "@/components/ui/CompanyCards";
 import { FoldToggle } from "@/components/ui/FoldToggle";
-import { ChangePill, DataStamp, LogoTile, PanelLink, Skeleton } from "@/components/ui/primitives";
+import { DataStamp, LogoTile, PanelLink, Skeleton } from "@/components/ui/primitives";
 import { themeTitle } from "@/content/themes";
 import { getStatus } from "@/lib/data";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { SECTOR_ETFS, loadBoardQuotes } from "@/lib/market-boards";
 import { quoteBasis } from "@/lib/market-hours";
-import { breadthVerdict, pickLabel, themeEndLabel } from "@/lib/market-texture";
+import { breadthVerdict } from "@/lib/market-texture";
 import { loadThemeBoard, type ThemeCard } from "@/lib/theme-board";
 import { cn, directionOf, directionText, formatPercent, NO_VALUE } from "@/lib/utils";
 import styles from "./MarketTexture.module.css";
@@ -65,6 +64,15 @@ import styles from "./MarketTexture.module.css";
  * `ThemeVisuals.tsx` → `SpreadStrip`, `Themes.module.css` → `.rank*`,
  * `.spread*`, `.tick*` (yalnız bu bant kullanıyordu; /temalar ekranları
  * `ThemeBoard` ve `ThemeStrip`e geçmişti).
+ *
+ * 1 OCAK 2027 — İKİ LİSTE, TEK DİL (sahibinin sözü: "gerçek bir designer gibi
+ * düşün; Apple, Google nasıl yapardı"). Temalar iki gri uç kart + dört gri
+ * karoydu: kart içinde kutu, aynı yönü hap, şerit ve sayım üç kez söylüyordu,
+ * telefonda bant 953 pikseldi. Artık temalar da sektörler gibi sıralı liste:
+ * solda dört üyenin logosundan klasör karosu, ad, kaç üyenin yükseldiği,
+ * sağda medyan. Telefonda iki listede de iki uçtan ikişer satır açık.
+ * Uç kartlar (`ExtremeCard`), üye yüzdeleri ve logo balonları (`CompanyCards`)
+ * bu tarihte kalktı: üyelerin günü temanın kendi sayfasında.
  */
 
 /* ==========================================================================
@@ -220,7 +228,9 @@ export function SectorRibbonView({ entries, locale, t }: { entries: readonly Sec
                   <b className={cn("numeral", directionText(directionOf(median)))}>{formatPercent(median, locale)}</b>
                 </span>
               )}
-              <Breadth t={t} up={risers} down={fallers} />
+              {/* "1 Yükselen · 10 Düşen" sözü kalktı (1 Ocak 2027): ölçerin
+                  içindeki "1/11" ve yayın rengi aynı sayıyı söylüyor; ekran
+                  okuyucu tam cümleyi `label`dan okur. */}
             </SectorGauge>
           ) : null
         }
@@ -284,25 +294,11 @@ function sectorPicks(tiles: readonly SectorTile[]) {
   const pool = ranked.length > 0 ? ranked : tiles.map((tile, index) => ({ tile, index }));
   const up = pool.slice(0, 2);
   const down = pool.slice(Math.max(up.length, pool.length - 2)).reverse();
-  const slot = new Map<number, string>();
-  up.forEach(({ index }, i) => slot.set(index, `up${i + 1}`));
-  down.forEach(({ index }, i) => slot.set(index, `down${i + 1}`));
-  /* SÖZ, OK VE RENK DEĞERİN İŞARETİNDEN (19 Aralık 2026). 15 Aralık'ta
-     yalnız "hepsi aynı yönde mi" soruluyordu ve ters durumda söz "En
-     Zayıf"a dönüyordu ama ok ve renk hep kırmızı kalıyordu: hepsinin
-     yükseldiği günde "↓ En Zayıf" altında yeşil +%0,13 (sahibinin ekran
-     görüntüsü). Artık hepsi artıdaysa sağ uç "↑ En Az Yükselen" ve yeşil,
-     hepsi ekside sol uç "↓ En Az Düşen" ve kırmızı; karışıksa söz nötr ve
-     oksuz (lib/market-texture.ts → pickLabel). Değeri olmayan (yedek) uç
-     nötr. */
-  const known = (list: typeof up) => list.flatMap(({ tile }) => (tile.value === null ? [] : [tile.value]));
-  return {
-    slot,
-    up: pickLabel("up", known(up)),
-    down: pickLabel("down", known(down)),
-    hasDown: down.length > 0,
-  };
+  return new Set([...up, ...down].map(({ index }) => index));
 }
+
+/* Uçların başlığı ("En Çok Yükselen", "En Az Düşen"…) listede yok: satırlar
+   sıralı, yönü işaretli yüzde ve çubuk söylüyor (21 Aralık 2026). */
 
 function SectorTiles({ tiles, gauge, locale, t }: { tiles: readonly SectorTile[]; gauge: React.ReactNode; locale: Locale; t: Dictionary }) {
   const values = tiles.filter((tile) => tile.bar && tile.value !== null).map((tile) => Math.abs(tile.value!));
@@ -320,7 +316,7 @@ function SectorTiles({ tiles, gauge, locale, t }: { tiles: readonly SectorTile[]
      künyeli kalır (başka günün hareketi bugünün cetveline konmaz).
      Telefonda yalnız iki uç açık (en çok yükselen iki, en çok düşen iki;
      15 Aralık isteği), ortadakiler `phone` katlamada. */
-  const folded = tiles.filter((_, index) => !picks.slot.has(index)).length;
+  const folded = tiles.filter((_, index) => !picks.has(index)).length;
   const stripLabel = tiles.some((tile) => tile.value !== null)
     ? t.today.sectorsStripLabel.replace(
         "{list}",
@@ -342,7 +338,7 @@ function SectorTiles({ tiles, gauge, locale, t }: { tiles: readonly SectorTile[]
             return (
               <li
                 key={tile.symbol}
-                data-fold={picks.slot.has(index) ? undefined : ""}
+                data-fold={picks.has(index) ? undefined : ""}
                 data-cross={crossing ? "" : undefined}
               >
                 <Link
@@ -384,24 +380,6 @@ function SectorTiles({ tiles, gauge, locale, t }: { tiles: readonly SectorTile[]
         </ol>
       </FoldToggle>
     </div>
-  );
-}
-
-function Breadth({ t, up, down, label }: { t: Dictionary; up: number; down: number; label?: string }) {
-  return (
-    <span className={styles.breadth} role={label ? "img" : undefined} aria-label={label}>
-      <span aria-hidden={label ? true : undefined}>
-        {t.today.sectorsBreadth.split(/(\{up\}|\{down\})/).map((part, i) =>
-          part === "{up}" ? (
-            <b key={i} className="numeral text-up">{up}</b>
-          ) : part === "{down}" ? (
-            <b key={i} className="numeral text-down">{down}</b>
-          ) : (
-            part
-          ),
-        )}
-      </span>
-    </span>
   );
 }
 
@@ -461,7 +439,6 @@ function PartHead({
   title,
   meta,
   state,
-  breadth,
   link,
 }: {
   title: string;
@@ -469,7 +446,6 @@ function PartHead({
   meta: string;
   /** Yüzdenin seansı ("Son Kapanış") — her genişlikte yazar. */
   state?: string;
-  breadth?: React.ReactNode;
   link: React.ReactNode;
 }) {
   /* TELEFONDA YALNIZ SEANS (22 Aralık 2026, sahibinin sözü: "daha az
@@ -479,12 +455,11 @@ function PartHead({
     <div className={styles.partHead}>
       <h3 data-rise>{title}</h3>
       {link}
-      <p className={cn(styles.partMeta, !state && !breadth && "max-sm:hidden")}>
+      <p className={cn(styles.partMeta, !state && "max-sm:hidden")}>
         <span>
           <span className="max-sm:hidden">{meta}{state && " \u00b7\u00a0"}</span>
           {state}
         </span>
-        {breadth}
       </p>
     </div>
   );
@@ -494,13 +469,11 @@ function SectorFrame({
   t,
   meta,
   state,
-  breadth,
   children,
 }: {
   t: Dictionary;
   meta: string;
   state?: string;
-  breadth?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
@@ -509,7 +482,6 @@ function SectorFrame({
         title={t.today.sectorsHeading}
         meta={meta}
         state={state}
-        breadth={breadth}
         link={
           <PanelLink href="/piyasalar#sektor-performansi" className={styles.partLink}>
             {t.today.sectorsLink}
@@ -544,27 +516,39 @@ export function SectorRibbonSkeleton({ locale, t }: { locale: Locale; t: Diction
    Temalar
    ========================================================================== */
 
-/** Diğer temalar karosunun satırı (eski `RankBars` satırının kalan alanları). */
-type RankRow = { key: string; href: string; name: string; value: number | null; bar: boolean; up: number | null; down: number | null; total: number };
+/** Tema satırı: sıra, medyan, yükselen/düşen üye ve klasör karosunun logoları. */
+type RankRow = {
+  key: string;
+  href: string;
+  name: string;
+  value: number | null;
+  /** Ortak seansın dışında kalan, yüzdesi son kapanışı anlatan tema. */
+  lastClose: boolean;
+  up: number | null;
+  down: number | null;
+  total: number;
+  logos: { symbol: string; logoUrl: string | null }[];
+};
 
-/* UÇ KARTININ ÜYELERİ (10 Kasım). Kartta logolar yan yana, altlarında bir
-   şey yoktu ve hangi üyenin temayı taşıdığı okunmuyordu; dağılımı çentik
-   şeridi söylemeye çalışıyordu. Şimdi her üye bir hücre: 36 piksellik logo
-   (sahibinin isteği: "logolar az daha büyüyebilir"; 28 Eylül 26 → 32,
-   8 Kasım 32 → 40 ama telefonda 32 ve bindirmeli), sembol ve o günkü
-   yüzdesi. En güçlü temada en çok yükselenler, en zayıfta en çok düşenler
-   önde: kart "kim taşıdı" sorusunu cevaplıyor. Hücreler tek satır ızgara,
-   sığmayan hücre satırın dışında kalır (CSS, bindirme yok); sayılar CSS
-   notunda. Sunucu en çok sekiz hücre basar. */
-const EXTREME_MEMBERS = 8;
+/** Klasör karosundaki logo. */
+const FOLDER_LOGOS = 4;
+
+/* KLASÖR KAROSU (1 Ocak 2027). Temanın kendi logosu yok; satırın solunda
+   tek bir üyenin logosu durunca tema o şirket sanılıyor. Dört üye 2 × 2
+   ızgarada bir klasör simgesi gibi okunuyor ("birden çok şirket"). Üyeler
+   editoryal sırayla (`content/themes.ts`): karo temanın kimliği, günden güne
+   değişmez. Logosu olmayan üye girmez — 17 piksellik karoda iki harf
+   okunmaz. */
+function folderLogos(card: ThemeCard): RankRow["logos"] {
+  return card.members.filter((member) => member.logoUrl).slice(0, FOLDER_LOGOS);
+}
 
 /**
- * Temaların sırası — medyana göre, `/temalar`ın AYNI hesabından. Çubuk
- * yalnızca aynı seansı anlatan medyanlara basılıyor; ortak kümenin DIŞINDA
- * kalan tema (bu seansta hiç işlem görmemiş, yüzdesi son kapanışı anlatan)
- * listenin dibinde SAYISIZ duruyor: bir önceki günün medyanını bugünün
- * sıralamasının dibine künyesiz koymak, onu bugünün en zayıfı gibi
- * okutuyordu (28 Eylül denetimi).
+ * Temaların sırası — medyana göre, `/temalar`ın AYNI hesabından. Ortak
+ * kümenin DIŞINDA kalan tema (bu seansta hiç işlem görmemiş, yüzdesi son
+ * kapanışı anlatan) listenin dibinde SAYISIZ duruyor: bir önceki günün
+ * medyanını bugünün sıralamasının dibine künyesiz koymak, onu bugünün en
+ * zayıfı gibi okutuyordu (28 Eylül denetimi).
  */
 function themeRows(cards: readonly ThemeCard[], basis: "session" | "lastClose" | null, locale: Locale): RankRow[] {
   const inScale = (card: ThemeCard) => basis !== null && card.basis === basis && card.median !== null;
@@ -579,28 +563,23 @@ function themeRows(cards: readonly ThemeCard[], basis: "session" | "lastClose" |
     href: `/temalar/${card.theme.slug}`,
     name: themeTitle(card.theme, locale),
     value: inScale(card) ? card.median : null,
-    bar: inScale(card),
-    up: card.up,
-    down: card.down,
+    lastClose: !inScale(card) && card.basis === "lastClose",
+    up: inScale(card) ? card.up : null,
+    down: inScale(card) ? card.down : null,
     total: card.points.length,
+    logos: folderLogos(card),
   }));
 }
 
 /**
- * Temaların günü: sıralama (`RankBars`, sektörlerin yanında) ve iki uç —
- * en güçlü ve en zayıf tema — adıyla, büyük medyanıyla, öne çıkan
- * üyeleriyle ve yükselen/düşen şeridiyle.
+ * Temaların günü: medyana göre tek sıralı liste (1 Ocak 2027'ye dek iki uç
+ * kart + karo ızgarası; gerekçe dosyanın başında).
  *
- * Açılış öncesinde künye "Açılış Öncesi En Güçlü Tema" (`board.phase`,
- * gerekçesi lib/theme-stats.ts → themePhase).
- *
- * "Günün En Güçlüsü" YALNIZCA canlı seansta (dizindeki kuralın aynısı,
- * `board.leader`). Son kapanışa kalmış bir günde uçlar yine gösteriliyor
- * ama künyesi "Son Kapanışta En Güçlü": dünü bugün diye anlatmıyor, ekran
- * da boş kalmıyor.
+ * Yüzdenin hangi seansı anlattığı bölüm künyesinde bir kez: son kapanışta ve
+ * açılış öncesinde künyenin sonuna eklenir (28 Kasım, veri dürüstlüğü 4).
  */
 export async function ThemeSpotlight({ locale, t }: { locale: Locale; t: Dictionary }) {
-  const [{ board, scaleBasis, comparable, quotesResult, names, status }, sectorQuotes] = await Promise.all([
+  const [{ board, scaleBasis, quotesResult }, sectorQuotes] = await Promise.all([
     loadThemeBoard(),
     getStatus().then(loadBoardQuotes),
   ]);
@@ -618,72 +597,15 @@ export async function ThemeSpotlight({ locale, t }: { locale: Locale; t: Diction
         : older,
     null,
   );
-  const session = scaleBasis === "session";
-  const bySlug = (slug: string | null) => board.cards.find((card) => card.theme.slug === slug) ?? null;
-  const sorted = [...comparable].sort((a, b) => b.median! - a.median!);
-  const top = session ? bySlug(board.leader) : sorted.length >= 2 ? sorted[0] : null;
-  const bottom = session ? bySlug(board.laggard) : sorted.length >= 2 ? sorted[sorted.length - 1] : null;
-  const rows = themeRows(board.cards, scaleBasis, locale);
-  const shown = new Set<string>([top?.theme.slug, bottom?.theme.slug].filter((slug): slug is NonNullable<typeof slug> => Boolean(slug)));
-  const rest = rows.filter((row) => !shown.has(row.key));
-  const topMembers = extremeMembers(top ?? null, "top");
-  const bottomMembers = extremeMembers(bottom ?? null, "bottom");
-
   return (
     <ThemeFrame
-      /* Sıralama ana sayfadan kalktı (28 Kasım); künye yalnız iki uç kartı
-         anlatır. Seans (gün / son kapanış) kartların kendi başlığında. */
-      /* KISA KART BAŞLIĞI, DÖNEM KÜNYEDE (28 Kasım, sahibinin isteği: "Günün
-         En Güçlü Teması yerine direkt En Güçlü Tema; mobilde alt satıra
-         kayma olmaz"). "Son Kapanışta En Güçlü Tema" telefonda yarım kartta
-         iki satıra iniyordu. Yüzdenin hangi seansı anlattığı (veri
-         dürüstlüğü 4) artık bandın künyesinde bir kez: son kapanışta ve
-         açılış öncesinde künyenin sonuna eklenir. */
       meta={t.today.themeExtremesMeta}
       state={
-        !session || board.phase === "lastClose"
+        scaleBasis !== "session" || board.phase === "lastClose"
           ? t.market.lastClose
           : board.phase === "pre-market"
             ? t.market.preMarket
             : undefined
-      }
-      /* GENİŞLİK KÜNYESİ KALKTI (29 Kasım, Tur 9; sahibinin sözü: "bunlar
-         dışında diğerleri az gözüküyor, oraya biraz daha detay ekleyelim").
-         Başlıktaki "10 Yükselen · 0 Düşen", hemen altındaki iki kartın
-         "↑ 21 / ↓ 0" şeridiyle üst üste iki sayımdı. Kalan temalar artık
-         kartların altında adı ve medyanıyla duruyor: kaç temanın yükseldiği
-         listenin renginden okunuyor, sayım tekrarlanmıyor. */
-      rest={rest.length > 0 ? <OtherThemes rows={rest} locale={locale} t={t} /> : null}
-      extremes={
-        <>
-          {/* Logoların üzerine gelince açılan şirket kartı (components/ui/
-              CompanyCards) — bandın kendi kotasyon paketiyle, ek istek yok. */}
-          <CompanyCards
-            symbols={[...topMembers, ...bottomMembers].map((member) => member.symbol)}
-            quotes={quotesResult.ok ? quotesResult.data : null}
-            stale={quotesResult.ok && Boolean(quotesResult.stale)}
-            names={names}
-            status={status}
-          />
-          {/* Kart başlığı medyanın işaretinden (19 Aralık 2026): bütün
-              temalar artıdayken "En Zayıf Tema" altında yeşil ▲ +%0,24
-              duruyordu; şimdi "En Az Yükselen Tema" (lib/market-texture.ts
-              → themeEndLabel). */}
-          <ExtremeCard
-            card={top ?? null}
-            members={topMembers}
-            label={THEME_END_TEXT[themeEndLabel("top", top?.median ?? null)](t)}
-            locale={locale}
-            t={t}
-          />
-          <ExtremeCard
-            card={bottom ?? null}
-            members={bottomMembers}
-            label={THEME_END_TEXT[themeEndLabel("bottom", bottom?.median ?? null)](t)}
-            locale={locale}
-            t={t}
-          />
-        </>
       }
       stamp={
         oldest ? (
@@ -700,70 +622,31 @@ export async function ThemeSpotlight({ locale, t }: { locale: Locale; t: Diction
         )
       }
       t={t}
-    />
+    >
+      <ThemeList rows={themeRows(board.cards, scaleBasis, locale)} locale={locale} t={t} />
+    </ThemeFrame>
   );
-}
-
-const THEME_END_TEXT: Record<ReturnType<typeof themeEndLabel>, (t: Dictionary) => string> = {
-  strongest: (t) => t.today.strongestTheme,
-  leastDown: (t) => t.today.leastDownTheme,
-  weakest: (t) => t.today.weakestTheme,
-  leastUp: (t) => t.today.leastUpTheme,
-};
-
-type ExtremeMember = { symbol: string; logoUrl: string | null; change: number | null };
-
-/**
- * Kartın üyeleri: medyana giren (aynı seansı anlatan) üyeler, en güçlü
- * temada en çok yükselenden, en zayıfta en çok düşenden başlayarak. Hareketi
- * bilinmeyen tema üyelerini editoryal sırayla ve yüzdesiz basar: eksik veri
- * "–" duvarı olmaz, satır sessizleşir.
- */
-function extremeMembers(card: ThemeCard | null, end: "top" | "bottom"): ExtremeMember[] {
-  if (!card) return [];
-  const logos = new Map(card.members.map((member) => [member.symbol, member.logoUrl]));
-  if (card.points.length === 0) {
-    return card.members.slice(0, EXTREME_MEMBERS).map((member) => ({ ...member, change: null }));
-  }
-  return [...card.points]
-    .sort((a, b) => (end === "top" ? b.change - a.change : a.change - b.change))
-    .slice(0, EXTREME_MEMBERS)
-    .map((point) => ({ symbol: point.symbol, logoUrl: logos.get(point.symbol) ?? null, change: point.change }));
 }
 
 function ThemeFrame({
   meta,
   state,
-  extremes,
-  rest,
   stamp,
+  children,
   t,
 }: {
   meta: string;
   state?: string;
-  extremes: React.ReactNode;
-  /** Uçların dışındaki temalar (`OtherThemes`); yedekte yok. */
-  rest?: React.ReactNode;
   stamp: React.ReactNode;
+  children: React.ReactNode;
   t: Dictionary;
 }) {
   /* `display: contents` (CSS): tema kolonu sektörlerin YANINA, damga iki
      kolonun altına tam genişlikte iner. Temalar tek Suspense sınırı (tek
      `loadThemeBoard`), bant ızgarası iki öğe görür.
-     TEMA SIRALAMASI ANA SAYFADAN KALKTI (28 Kasım, görsel tur 3 —
-     sahibinin sözü: "bazı ekranlarda çok bilgi yoğunluğu var… tekrar eden
-     şeylerden uzaklaşalım"). Bant iki kalın çubuk listesiydi (11 + 10
-     satır, 1440'ta 913 piksel) ve altında iki uç kart; aynı "ad + çubuk +
-     yüzde" kalıbı yirmi bir kez. Şimdi sektörler sıralamada (ölçer + iki
-     uçtan üçer satır, gerisi katlı), temalar iki uç kartla sektörlerin
-     YANINDA: kartın kahramanı üye logoları, medyan küçük bir hapta. Tam
-     sıralama `/temalar`da ("Tüm Temalar"); genişlik künyesi başlıkta
-     duruyor.
-     DEĞİŞTİ (29 Kasım, sahibinin isteği: "bunlar dışında diğerleri az
-     gözüküyor, oraya biraz daha detay ekleyelim"): kalan temalar iki
-     kartın altında, çubuksuz KARO ızgarasında (`OtherThemes`) geri geldi;
-     kalın çubuk sıralaması sektörlerde kalıyor, kalıp yinelenmiyor.
-     Genişlik künyesi başlıktan kalktı (karoların rengi söylüyor). */
+     TEMA SIRALAMASI GERİ GELDİ (1 Ocak 2027). 28 Kasım'da "ad + çubuk +
+     yüzde" kalıbı yirmi bir kez yinelendiği için kalkmıştı; liste bu kez
+     çubuksuz ve logolu, telefonda dört satır. */
   return (
     <div className={styles.themesPart}>
       <div className={cn(styles.part, styles.partThemes)} data-band-part="themes">
@@ -777,216 +660,87 @@ function ThemeFrame({
             </PanelLink>
           }
         />
-        <div className={styles.extremes}>{extremes}</div>
-        {rest}
+        {children}
       </div>
       <div className={styles.stampRow}>{stamp}</div>
     </div>
   );
 }
 
-/* TELEFONDA AÇIK KALAN DİĞER TEMA (29 Kasım). Dört karo (iki satır)
-   açık, kalanı yerinde açılan katlamada; tablet ve geniş ekranda hepsi
-   açık (sektör kolonu `SectorFill` ile tema kolonunun boyuna uzuyor). */
-/* Karolar ince, zemin nötr (1 Ocak 2027'ye dek yön tonlu; 15 Aralık, CSS → "TELEFON: ALT ALTA,
-   KOMPAKT"); altı denendi, bant 390'da 46 piksel uzadı. Katlama artık her
-   genişlikte (masaüstünde dört sütunun bir satırı açık). */
-const OTHER_THEMES_PHONE = 4;
-/* MASAÜSTÜNDE İKİ SATIR (21 Aralık 2026, sahibinin sözü: "temalar kısmı da
-   daha görsel olmalı, biraz kesilmiş bu alttan"). Dört sütunda tek satır
-   karo (yalnız ad ve yüzde) sektör listesinin yanında kısa kalıyor, kolon
-   erken bitip "kesik" duruyordu. Artık iki satır, sekiz karo; her karoda
-   medyan (1 Ocak 2027'ye dek ısı tonlu zeminle; şimdi nötr) ve üyelerin
-   yükselen/düşen şeridi (uç kartlarla aynı dil). Kalanı katlı. */
-const OTHER_THEMES_WIDE = 8;
+/** Telefonda açık kalan satır: iki en güçlü + iki en zayıf (sektörlerle aynı). */
+const THEME_ENDS = 2;
 
-function OtherThemes({ rows, locale, t }: { rows: readonly RankRow[]; locale: Locale; t: Dictionary }) {
-  const hidden = Math.max(0, rows.length - OTHER_THEMES_WIDE);
-  /* Telefonda dört karo açık. Masaüstünde de katlı karo varsa tek anahtar
-     ikisini birden açar (`data-phone-fold`); yoksa anahtar yalnız telefonda
-     basılır (1 Ocak 2027: canlıda sekiz karo anahtarsız hep açıktı, bant
-     telefonda iki ekran tutuyordu). */
-  const phoneFold = hidden > 0;
-  const phoneHidden = phoneFold ? 0 : Math.max(0, rows.length - OTHER_THEMES_PHONE);
-  return (
-    <div className={styles.others}>
-      <h4 className={styles.othersHead}>{t.today.otherThemes}</h4>
-      <FoldToggle id="diger-temalar" hiddenCount={hidden || phoneHidden} more={t.compact.showAll} less={t.compact.showLess} narrow={false} phone={!phoneFold}>
-        <ol className={styles.themeTiles}>
-          {rows.map((row, index) => {
-            const known = row.bar && row.value !== null;
-            const sign = known ? directionOf(row.value) : "flat";
-            const up = row.up ?? 0;
-            const down = row.down ?? 0;
-            const flat = Math.max(0, row.total - up - down);
-            const split = row.up !== null && row.total > 0;
-            return (
-              <li
-                key={row.key}
-                data-fold={index >= (phoneFold ? OTHER_THEMES_WIDE : OTHER_THEMES_PHONE) ? "" : undefined}
-                data-phone-fold={phoneFold && index >= OTHER_THEMES_PHONE && index < OTHER_THEMES_WIDE ? "" : undefined}
-              >
-                <Link
-                  href={row.href}
-                  prefetch={false}
-                  className={styles.themeTile}
-                  data-tone={sign}
-                >
-                  <span className={styles.themeTileName}>{row.name}</span>
-                  <b className={cn("numeral", styles.themeTilePct)}>
-                    {known ? formatPercent(row.value!, locale) : NO_VALUE}
-                  </b>
-                  {split && (
-                    <span
-                      className={styles.themeTileSplit}
-                      role="img"
-                      aria-label={t.themes.spreadLabel
-                        .replace("{count}", String(row.total))
-                        .replace("{up}", String(up))
-                        .replace("{down}", String(down))}
-                    >
-                      <span className={styles.themeTileBar} aria-hidden>
-                        {up > 0 && <i data-part="up" style={{ flexGrow: up }} />}
-                        {flat > 0 && <i data-part="flat" style={{ flexGrow: flat }} />}
-                        {down > 0 && <i data-part="down" style={{ flexGrow: down }} />}
-                      </span>
-                      <span className={cn("numeral", styles.themeTileCount)} aria-hidden>
-                        <span className="text-up">↑{up}</span>
-                        <span className="text-down">↓{down}</span>
-                      </span>
-                    </span>
-                  )}
-                </Link>
-              </li>
-            );
-          })}
-        </ol>
-      </FoldToggle>
-    </div>
+function ThemeList({ rows, locale, t }: { rows: readonly RankRow[]; locale: Locale; t: Dictionary }) {
+  /* Uçlar yalnız sayısı olan temalardan; hiçbiri yoksa ilk dördü. */
+  const ranked = rows.filter((row) => row.value !== null);
+  const pool = ranked.length > 0 ? ranked : rows;
+  const open = new Set(
+    [...pool.slice(0, THEME_ENDS), ...pool.slice(Math.max(THEME_ENDS, pool.length - THEME_ENDS))].map((row) => row.key),
   );
-}
-
-function ExtremeCard({
-  card,
-  members,
-  label,
-  locale,
-  t,
-}: {
-  card: ThemeCard | null;
-  members: readonly ExtremeMember[];
-  label: string;
-  locale: Locale;
-  t: Dictionary;
-}) {
-  if (!card || card.median === null) {
-    return (
-      <div className={cn(styles.extreme, styles.extremeEmpty)} data-tone="flat">
-        <span className={styles.extremeLabel}>{label}</span>
-        <strong className={cn("numeral text-muted", styles.extremeFigure)}>{NO_VALUE}</strong>
-      </div>
-    );
-  }
-  /* Renk son kapanışta da işaretten — gerekçe yukarıda (SectorRibbonView).
-     Kartın başlığı dönemi zaten söylüyor ("Son Kapanışta En Güçlü Tema"). */
-  const tone = directionOf(card.median);
-  const up = card.up ?? 0;
-  const down = card.down ?? 0;
-  const flat = Math.max(0, card.points.length - up - down);
-  const split = card.up !== null && card.points.length > 0;
   return (
-    <Link href={`/temalar/${card.theme.slug}`} prefetch={false} className={styles.extreme} data-tone={tone}>
-      <span className={styles.extremeHead}>
-        <span className={styles.extremeId}>
-          <span className={styles.extremeTop}>
-            <span className={styles.extremeLabel}>{label}</span>
-            <ArrowUpRight weight="bold" size={13} className={styles.extremeArrow} aria-hidden />
-          </span>
-          <h3 className={styles.extremeTitle}>{themeTitle(card.theme, locale)}</h3>
-        </span>
-        {/* MEDYAN HAPTA (28 Kasım): kartın 50 puntoluk display sayısı
-            bandın en iri öğesiydi ve iki kartta "+%4,15 / +%0,46" logo
-            satırını gölgede bırakıyordu. Medyan ortak değişim hapına
-            (`ChangePill`) indi; kartın kahramanı üyeler. 29 Aralık 2026: hap `lg`,
-            çünkü 14 puntoda altındaki sıradan temanın 26'lık yüzdesinden
-            küçük kalıyor, uç tema ötekilerden zayıf okunuyordu. */}
-        <ChangePill changePct={card.median} locale={locale} size="lg" className={styles.extremeFigure} />
-      </span>
-      {members.length > 0 && (
-        <span className={styles.members} aria-hidden>
-          {members.map((member) => (
-            <span key={member.symbol} className={styles.member}>
-              {/* `lg` (44) kaynak, CSS 36'ya indiriyor (büyütülmüş değil). */}
-              <span className={styles.memberLogo}>
-                <LogoTile symbol={member.symbol} logoUrl={member.logoUrl} size="lg" card />
-              </span>
-              <span className={styles.memberSym}>{member.symbol}</span>
-              {member.change !== null && (
-                <b className={cn("numeral", styles.memberPct, directionText(directionOf(member.change)))}>
-                  {formatPercent(member.change, locale, 1)}
+    <FoldToggle id="tema-satirlari" hiddenCount={rows.filter((row) => !open.has(row.key)).length} more={t.compact.showAll} less={t.compact.showLess} phone>
+      <ol className={styles.themes}>
+        {rows.map((row) => {
+          const up = row.up ?? 0;
+          const down = row.down ?? 0;
+          const flat = Math.max(0, row.total - up - down);
+          const split = row.value !== null && row.up !== null && row.total > 0;
+          return (
+            <li key={row.key} data-fold={open.has(row.key) ? undefined : ""}>
+              <Link href={row.href} prefetch={false} className={styles.themeRow}>
+                <span className={styles.folder} aria-hidden>
+                  {row.logos.map((logo) => (
+                    <LogoTile key={logo.symbol} symbol={logo.symbol} logoUrl={logo.logoUrl} size="xs" />
+                  ))}
+                </span>
+                <span className={styles.themeWho}>
+                  <span className={styles.themeName}>{row.name}</span>
+                  {split ? (
+                    <span className={styles.themeSub}>
+                      {t.today.sectorsBreadth.replace("{up}", String(up)).replace("{down}", String(down))}
+                    </span>
+                  ) : row.lastClose ? (
+                    <span className={styles.themeSub}>{t.market.lastClose}</span>
+                  ) : null}
+                </span>
+                {/* Üyelerin dağılımı ÇİZGİYLE yalnız geniş ekranda: telefonda
+                    aynı sayı adın altında yazılı, yer adın. */}
+                <span className={styles.themeSplit} data-draw aria-hidden>
+                  {split && (
+                    <>
+                      {up > 0 && <i className="bar-fill" data-part="up" style={{ flexGrow: up }} />}
+                      {flat > 0 && <i data-part="flat" style={{ flexGrow: flat }} />}
+                      {down > 0 && <i className="bar-fill" data-part="down" style={{ flexGrow: down }} />}
+                    </>
+                  )}
+                </span>
+                <b className={cn("numeral", styles.themePct, row.value === null ? "text-muted" : directionText(directionOf(row.value)))}>
+                  {row.value === null ? NO_VALUE : formatPercent(row.value, locale)}
                 </b>
-              )}
-            </span>
-          ))}
-        </span>
-      )}
-      {/* YÜKSELEN / DÜŞEN ŞERİDİ. Çentik şeridinin (`SpreadStrip`) yerinde:
-          her üye tek tek bir çentik değil, iki dolu parça — yeşil kaç üye
-          yükseliyor, kırmızı kaç üye düşüyor (parça eni üye sayısıyla
-          orantılı, 12 piksel). Medyan tek sayı olarak "tema ne yaptı" diyor
-          ama yayılımı söylemiyor; şerit "kaçı aynı yöne gitti"yi tek bakışta
-          veriyor. Ölçek, eksen, im yok: okurun çözeceği bir şey yok. */}
-      {split && (
-        <span
-          className={styles.split}
-          role="img"
-          aria-label={t.themes.spreadLabel
-            .replace("{count}", String(card.points.length))
-            .replace("{up}", String(up))
-            .replace("{down}", String(down))}
-        >
-          <span className={styles.splitBar} data-draw aria-hidden>
-            {up > 0 && <i className="bar-fill" data-part="up" style={{ flexGrow: up }} />}
-            {flat > 0 && <i data-part="flat" style={{ flexGrow: flat }} />}
-            {down > 0 && <i className="bar-fill" data-part="down" style={{ flexGrow: down }} />}
-          </span>
-          <span className={styles.splitLegend} aria-hidden>
-            {/* Telefonda yarım kart (130 piksel): "10 Üye Yükseliyor" iki
-                satıra kırılıyordu (ölçüldü, kart 263). Kısa söz denendi
-                ("10 Yükselen"): TR sığdı, EN ("10 Advancers · 7 Decliners")
-                yine kırıldı. Telefonda söz yerine yön OKU — /temalar panosunun
-                satırındaki "↑ 10 · ↓ 7" ile aynı im, iki dilde tek satır. */}
-            <span className="text-up">
-              <ArrowUp weight="bold" size={12} className={styles.splitIcon} />
-              <b className="numeral">{up}</b> <span className={styles.splitLong}>{t.today.membersUp}</span>
-            </span>
-            <span className="text-down">
-              <ArrowDown weight="bold" size={12} className={styles.splitIcon} />
-              <b className="numeral">{down}</b> <span className={styles.splitLong}>{t.today.membersDown}</span>
-            </span>
-          </span>
-        </span>
-      )}
-    </Link>
+              </Link>
+            </li>
+          );
+        })}
+      </ol>
+    </FoldToggle>
   );
 }
 
 /**
- * Temaların yedeği: başlık ve iki uç kart, gerçek kartın taban boyunda
+ * Temaların yedeği: başlık ve listenin satırları, gerçek satırın boyunda
  * (`locale` imzada kalıyor: sayfa iki yedeği aynı biçimde çağırıyor).
  */
 export function ThemeSpotlightSkeleton({ t }: { locale: Locale; t: Dictionary }) {
   return (
-    <ThemeFrame
-      meta={t.today.themeExtremesMeta}
-      extremes={
-        <>
-          <Skeleton className={styles.extremeSkeleton} />
-          <Skeleton className={styles.extremeSkeleton} />
-        </>
-      }
-      stamp={<Skeleton className={styles.stampSkeleton} />}
-      t={t}
-    />
+    <ThemeFrame meta={t.today.themeExtremesMeta} stamp={<Skeleton className={styles.stampSkeleton} />} t={t}>
+      <div className={styles.themes} aria-hidden>
+        {Array.from({ length: SKELETON_THEMES }, (_, index) => (
+          <Skeleton key={index} className={styles.themeSkeleton} />
+        ))}
+      </div>
+    </ThemeFrame>
   );
 }
+
+/** `content/themes.ts`teki tema sayısı; telefonda ilk dördü görünür (CSS). */
+const SKELETON_THEMES = 10;

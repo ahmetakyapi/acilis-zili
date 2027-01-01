@@ -43,7 +43,7 @@
 .mover:hover { background: var(--primary-tint); }
 .mover:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 0; }
 .moverName { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
-.moverSymbol { font-family: var(--font-mono); font-size: var(--text-small); font-weight: 600; color: var(--text-strong); }
+.moverSymbol { font-size: var(--text-small); font-weight: 700; color: var(--text-strong); }
 .moverCompany { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-tiny); color: var(--text-muted); }
 .moverValue { font-size: var(--text-base); font-weight: 600; white-space: nowrap; }
 

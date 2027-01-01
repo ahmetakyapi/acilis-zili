@@ -67,12 +67,11 @@
 .bucketLane > i[data-side="down"] { right:50%; transform-origin:right center; }
 .bucketRow em { color:var(--text-muted); font-size:15px; font-style:normal; font-weight:600; }
 .bucketRow[data-changed] em { color:var(--text-strong); font-weight:600; }
+@media (max-width:639px) { .bucketList { display:none; } }
 .shiftSentence { color:var(--text-strong); font-size:16px; font-weight:600; line-height:1.5; }
 
 /* ---------- Ünlü yatırımcılar: portföy payı şeridi ---------- */
 .weightBar { width:72px; margin-top:2px; }
-.weightNote { padding:4px var(--inset) 14px; color:var(--text-muted); font-size:13px; line-height:1.55; }
-@media (min-width:640px) { .weightNote { padding-inline:20px; } }
 
 /* ---------- Temel Göstergeler: kıyas şeridi (MetricGauge, 26 Kasım 2026) ----------
    Görünüm PeerStrip'in aynısı (yukarıdaki `.peer*` sınıfları). Çizimsiz

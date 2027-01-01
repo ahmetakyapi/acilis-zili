@@ -2,9 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   findStockMentions,
-  dayRange,
   ledgerMove,
-  ledgerRangeScale,
   ledgerScale,
   METRIC_TRAIL,
   ledgerStory,
@@ -64,29 +62,6 @@ test("günlük hareket posterin hesabı: iki belirli kapanış", () => {
   assert.ok(Math.abs(move.change - -1.2388) < 0.001);
   assert.deepEqual(move.steps, []);
   assert.equal(ledgerMove("DIA", [bar("2026-10-23", 521.37)], window, NO_HOLIDAYS), null, "önceki kapanış yoksa yüzde yok");
-});
-
-test("gün aralığı: aynı barın en düşüğü ve en yükseği, önceki kapanışa göre", () => {
-  const window = ledgerWindow("2026-10-24", "daily", NO_HOLIDAYS)!;
-  const ohlc = (day: string, low: number, high: number, close: number): Bar =>
-    ({ time: Date.parse(`${day}T04:00:00Z`) / 1000, open: close, high, low, close, volume: 1 }) as Bar;
-  const bars = [bar("2026-10-22", 100), ohlc("2026-10-23", 99, 101.5, 100.02)];
-  const move = ledgerMove("DIA", bars, window, NO_HOLIDAYS)!;
-  assert.ok(Math.abs(move.change - 0.02) < 1e-9);
-  assert.ok(move.range, "günlükte aralık var");
-  assert.ok(Math.abs(move.range.low - -1) < 1e-9);
-  assert.ok(Math.abs(move.range.high - 1.5) < 1e-9);
-  assert.equal(dayRange([bar("2026-10-22", 100), ohlc("2026-10-23", 102, 101, 101.5)], "2026-10-23", "2026-10-22"), null, "ters aralık çizilmez");
-  assert.equal(dayRange([bar("2026-10-22", 100), ohlc("2026-10-23", 99, 101, 103)], "2026-10-23", "2026-10-22"), null, "kapanış aralığın dışındaysa çizilmez");
-  assert.equal(dayRange([ohlc("2026-10-23", 99, 101, 100)], "2026-10-23", "2026-10-22"), null, "önceki kapanış yoksa aralık yok");
-  const noRange = ledgerMove("DIA", [bar("2026-10-22", 100), ohlc("2026-10-23", 102, 101, 101.5)], window, NO_HOLIDAYS)!;
-  assert.equal(noRange.range, undefined, "aralık düşer, yüzde kalır");
-});
-
-test("aralıklı ölçek: en uzak uç kenara değer, taban 1", () => {
-  assert.equal(ledgerRangeScale([{ symbol: "DIA", change: 0.02, steps: [], range: { low: -0.4, high: 0.5 } }]), 1);
-  assert.equal(ledgerRangeScale([{ symbol: "QQQ", change: 1.1, steps: [], range: { low: -0.2, high: 1.6 } }]), 1.6);
-  assert.equal(ledgerRangeScale([{ symbol: "IWM", change: -1.3, steps: [] }]), 1.3);
 });
 
 test("haftalık hareket: kapanıştan kapanışa, beş hücre, tatil null", () => {

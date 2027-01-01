@@ -3,6 +3,7 @@ import { RichText } from "@/components/earnings/RichText";
 import { BRIEF_PHONE_LEDE_CHARS, briefPhoneCut, briefPreviewCut, headingOf, splitBriefLinks } from "@/lib/brief";
 import { splitLedgerRefs, type LedgerRef } from "@/lib/brief-ledger";
 import { cn } from "@/lib/utils";
+import { CaretDown } from "@phosphor-icons/react/dist/ssr";
 import styles from "./BriefBody.module.css";
 import ledgerStyles from "./BriefLedger.module.css";
 
@@ -225,6 +226,7 @@ function BriefLines({
     <div
       className={cn(
         "flex flex-col",
+        size !== "page" && styles.lines,
         size === "page" ? "mt-5 gap-4" : "mt-3.5 gap-2.5",
       )}
     >
@@ -270,6 +272,7 @@ function BriefLines({
               key={index}
               className={cn(
                 phoneClass(index),
+                size !== "page" && styles.lede,
                 size === "page"
                   ? "text-[1.3125rem] font-medium leading-[1.5] tracking-[var(--track-title)] text-strong max-sm:text-[1.1875rem]"
                   : /* Telefonda 15/23 (11 Kasım): 17/27'lik giriş 390'da yedi
@@ -456,18 +459,14 @@ export function BriefBody({
         /* `<details>` KALIYOR, istemci durumu değil: katlama JS gelmeden de
            çalışıyor ve kartın hidratlanmasını beklemiyor. Değişen tek şey
            tetikleyicinin görünümü — okla önlenmiş bir metin satırıydı,
-           sayfanın en uzun metninin altında fark edilmiyordu. Artık kendi
-           kenarlığı olan bir denetim ve açıkken kapanma yolunu da veriyor. */
+           sayfanın en uzun metninin altında fark edilmiyordu. Bir dönem
+           çerçeveli butondu; 1 Ocak 2027'den beri `FoldToggle`ın görünümü
+           (mavi metin + chevron): yerinde açan denetim her yerde aynı. */
         <details className={cn(`group/brief ${styles.disclosure}`, cut >= lines.length && "md:hidden")}>
           <summary className={styles.toggle}>
-            <span
-              aria-hidden
-              className="transition-transform group-open/brief:rotate-90"
-            >
-              ›
-            </span>
             <span className="group-open/brief:hidden">{moreLabel}</span>
             <span className="hidden group-open/brief:inline">{lessLabel}</span>
+            <CaretDown size={14} weight="bold" aria-hidden className={styles.toggleIcon} />
           </summary>
           <BriefLines
             lines={lines.slice(foldFrom)}

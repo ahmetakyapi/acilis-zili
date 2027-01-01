@@ -1,7 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
-import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
-import { ButtonLink } from "@/components/ui/primitives";
+import { PanelLink } from "@/components/ui/primitives";
 import type { DailyChartLabels } from "@/lib/i18n/dictionaries/daily-chart";
 import { barDomain } from "@/components/article/bar-scale";
 import { formatPercent } from "@/lib/utils";
@@ -130,10 +129,9 @@ export function ChartColumns({
             {countTail}
           </span>
         )}
-        <ButtonLink href={href} prefetch={false} variant="ghost" size="sm" className={styles.open}>
+        <PanelLink href={href} className={styles.open}>
           {labels.home.open}
-          <ArrowRight size={12} weight="bold" aria-hidden />
-        </ButtonLink>
+        </PanelLink>
       </div>
     </div>
   );

@@ -66,9 +66,6 @@
   --panel-fixed: #ffffff;
   --surface-sunken: #f2f4f8;
 
-  /* Ana sayfanın tam genişlik bantlarının başlığı (1 Ocak 2027): akış,
-     sektörler ve haberler 25 / 29 / 31 diye üç ayrı boydaydı. 1440'ta 28. */
-  --section-title: clamp(1.4375rem, 1.95vw, 1.75rem);
   --text-strong: #15161a;
   /* Açıklama ile künye aynı tondaydı. Gövde bir basamak koyulaşır,
      başlık ile uzun okuma metni kendi tonlarını korur. İki temanın
@@ -292,6 +289,10 @@
      AA kontrastının altına düşüyor. */
   --display-gradient-tight: linear-gradient(100deg, #161b27 0%, #30466c 100%);
 
+  /* Geri sayımın rakamı (Countdown.module.css → "MAVİ DEGRADE"): dikey, her
+     basamakta aynı, yani yan yana rakamlar tek yüzey okunur. */
+  --count-gradient: linear-gradient(180deg, var(--mark-stop-1) 6%, var(--mark-stop-2) 52%, var(--mark-stop-3) 100%);
+
   /* Başlıktaki sekme etiketleri — aynı lacivert → mavi aile, ama ortasında
      açık bir ışık bandı var ve degrade 260% genişliğinde: dururken yalnızca
      ilk üçte biri görünüyor (koyu → mavi), üzerine gelince konum kayıyor ve
@@ -343,6 +344,13 @@
 
   color-scheme: light;
 }
+/* Ana sayfanın tam genişlik bantlarının başlığı (1 Ocak 2027): akış,
+   sektörler ve haberler 25 / 29 / 31 diye üç ayrı boydaydı. 1440'ta 28,
+   telefonda kart başlığının boyu (aşağıda, "TELEFONDA TEK BÖLÜM BAŞLIĞI
+   BOYU"). Tema bloğunda değil: oradaki seçici daha özgül, medya sorgusu
+   açık temada yenik düşüyordu. */
+:root { --section-title: clamp(1.4375rem, 1.95vw, 1.75rem); }
+@media (max-width: 767px) { :root { --section-title: 1.25rem; } }
 
 :root[data-theme="dark"] {
   /* GECE MAVİSİ, YUMUŞATILMIŞ (31 Ekim, sahibinin seçimi: "gece mavisi
@@ -516,6 +524,7 @@
   );
 
   --display-gradient-tight: linear-gradient(100deg, #ffffff 0%, #b9cffa 100%);
+  --count-gradient: linear-gradient(180deg, #ffffff 6%, #c3d6ff 48%, #7fa8ff 100%);
 
   /* KOYU GEZİNME SAKİN MÜREKKEPLE (31 Ekim, sahibinin itirazı: "menü kısmı
      dark temada hiç hoş durmuyor"). Degrade 14 piksellik etikete
@@ -2521,6 +2530,14 @@ html[data-privacy][lang="en"] [data-money]::after { content:"\2022\2022\2022\202
   main :is(h1,h2,h3) :is(button, a, .plate, [role="status"]) {
     -webkit-text-fill-color: currentColor;
   }
+}
+/* TELEFONDA TEK BÖLÜM BAŞLIĞI BOYU (1 Ocak 2027, sahibinin sözü: "apple google
+   nasıl yapardı diye düşün"). Aynı sayfada kart başlıkları 17, 18, 21 ve 23
+   piksel arasında geziyordu; aynı rolde dört boy "karışık" okunuyor. Artık
+   kartlı kartsız her bölüm başlığı 20. Okuma sayfasının gövdesi kendi
+   basamağında kalır (`text-title`). */
+@media (max-width: 767px) {
+  main h2.text-lead { font-size: 1.25rem; line-height: 1.25; }
 }
 @keyframes masthead-mark-in {
   from { opacity: 0; transform: scaleX(0.5); }

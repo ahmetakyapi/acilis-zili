@@ -2,7 +2,7 @@ import { getNextRow } from "@/lib/earnings-next";
 import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
+import { CaretRight } from "@phosphor-icons/react/dist/ssr";
 import { auth } from "@/auth";
 import { PageShare } from "@/components/article/PageShare";
 import { AddToCalendar } from "@/components/earnings/AddToCalendar";
@@ -671,6 +671,7 @@ export default async function CompanyEarningsPage(props: PageProps<"/bilancolar/
               actual: p.ledgerActual,
               reactionShort: p.ledgerReactionShort,
               reactionNone: p.ledgerReactionNone,
+              noteTitle: t.marketExtras.pulseHowTo,
               note: p.ledgerNote,
               noteReaction: p.ledgerNoteReaction,
               noteExtra: anyFromAnalysis ? p.ledgerNoteAnalysis : null,
@@ -789,7 +790,7 @@ export default async function CompanyEarningsPage(props: PageProps<"/bilancolar/
                 </span>
                 <span className={css.storyHint}>{t.earningsSeason.story.linkHint}</span>
               </span>
-              <ArrowUpRight size={16} weight="bold" aria-hidden className={css.storyArrow} />
+              <CaretRight size={16} weight="bold" aria-hidden className={css.storyArrow} />
             </Link>
           ) : null
         }

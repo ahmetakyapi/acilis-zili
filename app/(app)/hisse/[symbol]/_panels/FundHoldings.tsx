@@ -1,3 +1,4 @@
+import { CaretDown } from "@phosphor-icons/react/dist/ssr";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { ScaleBar } from "@/components/markets/CompareScale";
 import { LogoTile, Panel, PanelHeader } from "@/components/ui/primitives";
@@ -115,8 +116,7 @@ export async function FundHoldings({ symbol, locale, t }: { symbol: string; loca
         <details className="group border-t border-line-soft">
           <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 text-sm font-semibold text-primary-ink sm:px-5 [&::-webkit-details-marker]:hidden">
             {H.showRest.replace("{count}", String(rest.length))}
-            <span aria-hidden className="group-open:hidden">+</span>
-            <span aria-hidden className="hidden group-open:inline">−</span>
+            <CaretDown className="transition-transform duration-200 group-open:-rotate-180 motion-reduce:transition-none" size={14} weight="bold" aria-hidden />
           </summary>
           <ol className="divide-y divide-line-soft border-t border-line-soft">
             {rest.map((holding, index) => row(holding, index + OPEN_ROWS))}

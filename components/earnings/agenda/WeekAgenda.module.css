@@ -215,20 +215,19 @@ a.step:focus-visible, .home:focus-visible { outline: 2px solid var(--line-focus)
   width: calc(100% - 2 * (var(--panel-inset) - 1px));
   min-height: 48px;
   align-items: center;
+  justify-content: space-between;
   gap: 10px;
-  margin: 10px calc(var(--panel-inset) - 1px) calc(var(--panel-inset) - 1px);
-  padding: 0 14px;
-  border-radius: 14px;
-  background: var(--primary-wash);
+  margin: 8px calc(var(--panel-inset) - 1px) 6px;
+  /* Mavi dolgulu kutu kalktı (1 Ocak 2027): devamı düz mavi metin. */
+  border-top: 1px solid var(--line-soft);
   color: var(--primary-ink);
-  font-size: var(--text-base);
+  font-size: var(--text-small);
   font-weight: 600;
   text-align: left;
   transition: scale .12s var(--ease-brand);
 }
 .nextDay:active { scale: .98; }
 .nextDay:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px; }
-.nextDay svg { margin-left: auto; flex: none; }
 .nextDayWhat { min-width: 0; overflow: hidden; font-weight: 400; color: var(--text-body); text-overflow: ellipsis; white-space: nowrap; }
 /* Son gün: buton yok, panelin alt payı. */
 .dayPanel > .day:last-child { padding-bottom: calc(var(--panel-inset) - 1px); }
@@ -240,4 +239,4 @@ a.step:focus-visible, .home:focus-visible { outline: 2px solid var(--line-focus)
 .panel > div:has(> h2) > h2 { flex: 1 1 0; line-height: 1.25; }
 .panel > div:has(> h2) > div { flex: none; }
 /* Etiket tek satır: "Sonraki / Gün" ikiye kırılıyordu; daralırsa gün kırpılır. */
-.nextDay > :not(svg, .nextDayWhat) { flex: none; white-space: nowrap; }
+.nextDay > :not(.nextDayWhat) { flex: none; white-space: nowrap; }

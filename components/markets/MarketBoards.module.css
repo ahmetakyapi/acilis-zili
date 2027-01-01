@@ -236,13 +236,13 @@
    boyunda eriyor (1440: satır başına ≤ 10 piksel). Tablo kabı esner,
    tablo onu doldurur; 1200'ün altında panolar alt alta, esneme yok. */
 @media(min-width:1200px) {
-  .boards > .board > .fill { display:flex; flex:1 1 auto; flex-direction:column; }
-  .boards > .board > .fill > table { flex:1 1 auto; }
+  .boards > .board > .fill, .boards > .board > .fill > :first-child, .boards > .board > .fill > :first-child > div { display:flex; flex:1 1 auto; flex-direction:column; }
+  .boards > .board > .fill table { flex:1 1 auto; }
 }
 
 /* ---- Nabız: kadran ---- */
 .gaugeMarker { fill:var(--text-strong); stroke:var(--premium-surface); stroke-width:3px; }
-.gaugeEnd { fill:var(--text-muted); font-size:9.4px; font-weight:600; }
+.gaugeEnd { fill:var(--text-muted); font-size:11.2px; font-weight:600; }
 .gaugeReading { margin-top:-38px; }
 .gaugeCompact + .gaugeReading { margin-top:-28px; }
 
@@ -261,13 +261,12 @@
 /* ---- Nabız: durum satırı ve "Nasıl Okunur" ---- */
 .pulseMissing { padding:0 16px 12px; color:var(--text-muted); font-size:var(--text-tiny); line-height:1.5; }
 .howTo { border-top:1px solid var(--line-soft); }
-.howTo > summary { display:flex; align-items:center; gap:8px; min-height:44px; padding-inline:16px; color:var(--text-body); font-size:var(--text-base); font-weight:500; cursor:pointer; list-style:none; transition:color .18s var(--ease-brand); }
+.howTo > summary { display:flex; align-items:center; gap:8px; min-height:44px; padding-inline:16px; color:var(--primary-ink); font-size:var(--text-small); font-weight:600; cursor:pointer; list-style:none; transition:color .18s var(--ease-brand); }
 .howTo > summary::-webkit-details-marker { display:none; }
-.howTo > summary > svg:first-child { color:var(--primary-ink); }
-.howToCaret { color:var(--text-muted); transition:transform .22s var(--ease-brand); }
+.howToCaret { transition:transform .22s var(--ease-brand); }
 .howTo[open] .howToCaret { transform:rotate(180deg); }
 .howTo > summary:focus-visible { outline:2px solid var(--line-focus); outline-offset:-3px; border-radius:10px; }
-@media(hover:hover) and (pointer:fine) { .howTo > summary:hover { color:var(--text-strong); } }
+@media(hover:hover) and (pointer:fine) { .howTo > summary:hover { color:var(--primary-hover); } }
 .howToBody { display:flex; flex-direction:column; gap:6px; max-width:104ch; padding:0 16px 16px; color:var(--text-muted); font-size:var(--text-tiny); line-height:1.6; }
 @media(min-width:640px) { .pulseMissing, .howTo > summary, .howToBody { padding-inline:20px; } }
 @media(prefers-reduced-motion:reduce) { .howToCaret, .howTo > summary { transition:none; } }
@@ -467,3 +466,43 @@
    - 1440 ve 1280 (yan yana): iki panonun dibi ve damgası aynı pikselde
      (1440: 3417 / 3417, damga 3350 / 3350).
    - Yatay taşma 0, < 13 piksel metin 0, kırpılan metin 0 (390, 360, 1440). */
+
+/* ==========================================================================
+   1 Ocak 2027, ikinci tur (sahibinin sözü: "çok karışık duruyor"; kart
+   içinde gri kutu yok, özet önce, aynı bilgi bir kez). Karar kayıtları:
+   SentimentPulse.tsx, EtfBoards.tsx → `PHONE_SECTORS`, `BoardStamp`.
+   ========================================================================== */
+/* Sütun adları gri bant değil, tek saç çizgisi. */
+.table thead tr, .table thead tr > :first-child { background:transparent; }
+.pulseGlossary { display:none; }
+@media(max-width:639px) {
+  .pulseFull .gauge { max-width:216px; }
+  .pulseFull .pulseBody { gap:12px; }
+  .pulseFull .pulseList > li { gap:8px 16px; padding-block:12px; }
+  .pulseFull :is(.pulseRaw:not([data-keep]), .pulseName small) { display:none; }
+  .pulseFull .pulseList > li { border-top:0; }
+  .pulseFull .pulseRowHead b { font-size:18px; }
+  .howTo { border-top:0; }
+  .pulseGlossary { display:grid; gap:10px; margin-block:4px; }
+  .pulseGlossary dt { color:var(--text-strong); font-size:14px; font-weight:600; }
+  .pulseGlossary dd > span { display:block; }
+
+  /* Çizgi metin hattından başlar; hücre zeminleri saydam (kap kaymıyor). */
+  .board { --fold-inset:16px; }
+  .table tr > :first-child { background:transparent; }
+  .table thead tr { border-bottom:0; }
+  .table:not(.heatTable) tbody tr:not(.groupRow) { border-top:0; background:linear-gradient(var(--line-soft),var(--line-soft)) no-repeat 16px 0 / calc(100% - 32px) 1px; }
+  .table tbody:not(:first-of-type) .groupRow { border-top:0; }
+  .table tbody:first-of-type .groupRow { display:none; }
+  /* Ad tek satır; sektör matrisinde fon kodu telefonda düşer (fonun kendi
+     sayfasında): iki sözcüklü adlar üç satıra çıkıp ritmi bozuyordu. */
+  .heatTable .labelSymbol { display:none; }
+  .heatTable tbody .labelCell { padding-block:4px; padding-right:6px; }
+  .heatTable .labelName { font-size:14px; line-height:18px; hyphens:manual; overflow-wrap:normal; }
+  .tableCompact .labelName { max-width:none; }
+  /* 360'ta "Ham Petrol ETF" tek satırda 1A'yı 24 piksel dışarı itiyordu. */
+  @media(min-width:380px) { .tableCompact .labelName { white-space:nowrap; } }
+  .tableCompact .labelCell { padding-block:8px; }
+  .stamp { padding-top:2px; border-top:0; }
+  .stampSource:not([data-stale]) { display:none; }
+}

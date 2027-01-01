@@ -390,18 +390,16 @@ const en: typeof tr = {
     portfolioEmptyBody: "Add your positions; today's move, profit and loss and allocation, here every morning.",
     portfolioEmptyAction: "Add a Position",
     watchlistEmpty: "You haven't added any symbols yet.",
-    latestAnalyses: "Latest Earnings Analyses",
+    latestAnalyses: "Earnings Analyses",
     /* Son Bilanço Analizleri satır listesinin sütun başlığı (14 Kasım). */
     analysesCompany: "Company",
     analysesVerdict: "Verdict",
     latestStories: "Latest Deep Dives",
-    allStories: "All Deep Dives",
     topNews: "Top Stories",
     topNewsNote: "picked from the last {n} stories",
     weekAhead: "The Week Ahead",
     weekReport: "1 Earnings Report",
     weekReports: "{count} Earnings Reports",
-    weekAll: "See All",
     weekEventsMissing: "Economic calendar unavailable.",
     weekReportsMissing: "Earnings calendar unavailable.",
     weekAheadEmpty: "No major releases scheduled for the coming week.",
@@ -431,7 +429,7 @@ const en: typeof tr = {
     sectorsLink: "Sector Table",
     themesLink: "All Themes",
     sectorsWeight: "Market-Cap Weighted",
-    sectorsBreadth: "{up} Advancing · {down} Declining",
+    sectorsBreadth: "{up} Up · {down} Down",
     sectorsMedian: "Sector Median",
     sectorsTopUp: "Top Gainers",
     sectorsTopDown: "Top Losers",
@@ -449,12 +447,6 @@ const en: typeof tr = {
     sectorsStripLabel: "Sectors from strongest to weakest: {list}",
     sectorsBreadthLabel: "{up} of eleven sectors are rising, {down} are falling",
     themesHeading: "Themes",
-    strongestTheme: "Strongest Theme",
-    weakestTheme: "Weakest Theme",
-    leastUpTheme: "Smallest Gain Theme",
-    leastDownTheme: "Smallest Loss Theme",
-    membersUp: "Members Up",
-    membersDown: "Members Down",
   },
 
   calendar: {
@@ -591,11 +583,10 @@ const en: typeof tr = {
     ogEyebrow: "Earnings Analysis",
     symbolPanelTitle: "Earnings Analyses",
     recentStrip: "Recently Analyzed",
-    symbolPanelAll: "All Analyses →",
+    symbolPanelAll: "All Analyses",
     thisWeekAnalyzed: "Analyzed This Week",
     upcomingEarnings: "Upcoming Earnings",
     goToCalendar: "Go to Calendar",
-    analysisLink: "Analysis →",
     analysisOpen: "Analysis",
     analysisOpenLabel: "{symbol} earnings analysis: {verdict}, score {score}",
 
@@ -1102,7 +1093,6 @@ const en: typeof tr = {
     movingAverageRow: "{n}-Day",
     movingAverageShort: "{n}D",
     currentQuote: "Latest Price",
-    analystReading: "12-Month Recommendation Mix",
     movingAveragesShort:
       "Not enough history for an average; we have {n} trading days.",
     spinOffNote:
@@ -1151,7 +1141,7 @@ const en: typeof tr = {
     throttled: "Slow Down a Little",
     throttledHint:
       "You have opened too many different stocks in a short time. Please wait a minute so we can protect our data providers' free quota.",
-    peers: "Companies in the Same Sector",
+    peers: "Sector Peers",
     /* Türkçede iki yuva da "Alt Sektör" diyor; İngilizcede biri "Industry"
        biri "Sub-industry" idi ve ikisi AYNI SAYFADA görünüyor
        (/hisse/NVDA'da profil satırı ile benzer şirketler künyesi). İngilizce
@@ -1453,6 +1443,7 @@ const en: typeof tr = {
     contributionHint:
       "Contribution shows how many index points a stock added or subtracted during the session. The Dow is price-weighted. Each stock's dollar move is divided by the index divisor.",
     constituents: "Index Constituents",
+    constituentsOpen: "More Companies",
     constituentsMore: "{n} More Companies",
     constituentsLess: "Show Less",
     constituentsAll: "See All",
@@ -1593,7 +1584,7 @@ const en: typeof tr = {
     sinceEvent: "Since The Event",
     sinceEventNote: "Returns Since the Event",
     symbolPanelTitle: "Close-Up Pieces",
-    symbolPanelAll: "All Pieces →",
+    symbolPanelAll: "All Pieces",
     symbolPanelCountOne: "{count} Piece",
     symbolPanelCountMany: "{count} Pieces",
     filterLabel: "By Company",
@@ -2029,6 +2020,8 @@ const en: typeof tr = {
       "1D is this session's change; for a fund that hasn't traded this session the percentage describes the last close and is marked Last Close.",
     periodNote:
       "1W, 1M and 3M count back one week, one month and three months from the last close; YTD is measured from the prior year's final close. Returns are price returns from daily closes and exclude dividends.",
+    sectorsMore: "{n} More Sectors",
+    fundsMore: "{n} More Funds",
     returnsThrough: "Period Returns Through the {date} Close",
     commoditiesTitle: "Commodities",
     commoditiesMeta: "Exchange-Traded Funds",
@@ -2768,8 +2761,12 @@ const en: typeof tr = {
       Z: "Voting Trust",
     },
     insiderCodeOther: "Other ({code})",
-    insiderPriceDropped:
-      "The price of {n} transactions does not match the share price (the record may carry another security's or currency's price); their price and value are not shown or counted in the summary.",
+    insiderPriceDropped: "The price of {n} transactions does not match the stock, so it is hidden and left out of the summary.",
+    insiderPriceWhy: "A record whose price does not match may carry another security's or currency's price.",
+    insiderOnlyBuy: "Buys Only",
+    insiderOnlySell: "Sells Only",
+    insiderAllMore: "All Transactions and Details",
+    dividendMore: "Payments and Tax",
     /* Reading layer of the panel (29 Sep) — see InsiderPanel.tsx. */
     insiderChipBuy: "Buy",
     insiderChipSell: "Sell",
@@ -2777,9 +2774,12 @@ const en: typeof tr = {
     insiderBalanceShare: "Buy {buy}% · Sell {sell}%",
     insiderNetOpen: "Net Open Market",
     insiderLegend:
-      "Colored chips are open-market decisions; dimmed rows are grants, tax withholding, gifts or option exercises, which are not trading decisions.",
+      "Colored types are open-market decisions; dimmed rows are grants, tax withholding, gifts or option exercises, which are not trading decisions.",
     insiderHowTitle: "How to Read",
     howRead: "How to Read",
+    detailsMore: "Show Details",
+    detailsLess: "Hide Details",
+    metricsMore: "{n} More Metrics",
     sentimentLatest: "Latest ({month}): {value}",
     sentimentTitle: "Monthly Share Purchase Ratio (MSPR)",
     sentimentNote:
@@ -2859,8 +2859,8 @@ const en: typeof tr = {
       currentRatio: "Current Ratio",
       momentum: "6-Month Return",
     },
-    scNote:
-      "Position among index members in the same GICS sector, not a grade or a recommendation. The filled bar grows to the company's percentile; the dark notch on it is the sector median. Valuation uses the live price.",
+    scNote: "Position among the sector's index members, not a grade or a recommendation.",
+    scHow: "The filled bar grows to the company's percentile; the dark notch on it is the sector median. Sectors follow GICS; valuation uses the live price.",
     scStrip: "Spread of {n} companies in the sector: median {m}, this company {p}",
     scScale: { low: "Sector Low", mid: "Median", high: "Sector High" },
     scScaleShort: { low: "Low", mid: "Median", high: "High" },
@@ -3734,7 +3734,7 @@ const en: typeof tr = {
     inline: "In Line",
     pending: "Pending",
     analysis: "Analysis",
-    moreTiles: "+{count} More",
+    moreTiles: "{count} More",
     lessTiles: "Show Less",
     /* "Diğer N Şirket" açılırı (21 Aralık 2026) — künye, Title Case. */
     otherCompaniesOne: "{count} Other Company",

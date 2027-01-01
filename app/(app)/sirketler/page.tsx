@@ -567,7 +567,6 @@ export default async function CompaniesPage(props: PageProps<"/sirketler">) {
       </QueryTransition>
 
       <GuideHint
-        headerArt="sirketler"
         label={t.guide.contextLabel}
         locale={locale}
         slugs={["degerleme", "piyasa-degeri"]}

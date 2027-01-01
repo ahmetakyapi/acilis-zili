@@ -1,4 +1,4 @@
-import { ArrowRight, Buildings, CaretDown, ChartLineUp } from "@phosphor-icons/react";
+import { CaretRight, Buildings, CaretDown, ChartLineUp } from "@phosphor-icons/react";
 import { LogoTile } from "@/components/ui/primitives";
 import { displayFlowStatus, type DayFlowSnapshot } from "@/lib/day-flow";
 import type { Dictionary, Locale } from "@/lib/i18n";
@@ -50,7 +50,7 @@ export function FlowRows({ day, labels, locale, nowMs, onPick, openId, detailId 
                 </> : <span>{labels.timeUnknown}</span>}
                 {status !== "scheduled" && <span>{labels[status]}</span>}
               </span>
-              {preview ? <ArrowRight size={16} weight="bold" aria-hidden /> : <CaretDown size={16} weight="bold" aria-hidden />}
+              {preview ? <CaretRight size={16} weight="bold" aria-hidden /> : <CaretDown size={16} weight="bold" aria-hidden />}
               <span className="sr-only">{preview ? labels.axis.openDay : labels.selectEvent}</span>
             </button>
           </li>

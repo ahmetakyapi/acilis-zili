@@ -18,6 +18,7 @@ import {
 } from "@/lib/scorecard";
 import { getSectorMetrics, rememberOwnMetrics } from "@/lib/symbol-metrics";
 import { sectorLabel } from "@/lib/sectors";
+import { FoldToggle } from "@/components/ui/FoldToggle";
 import { cn, formatEtDateMedium, formatPercentPlain } from "@/lib/utils";
 import styles from "./depth.module.css";
 
@@ -120,6 +121,9 @@ export async function ScorecardPanel({ symbol, locale, t }: { symbol: string; lo
             <span key={key}><b>{d.scScale[key]}</b><i>{d.scScaleShort[key]}</i></span>
           ))}
         </div>
+        {/* İKİNCİ KATMAN TEK ANAHTARDA (1 Ocak 2027): telefonda eksen adı,
+            şerit ve yüzde kalır; cümle, ölçü adları ve okuma notu açılır. */}
+        <FoldToggle id={`skor-${symbol}`} phone hiddenCount={card.length} more={d.detailsMore} less={d.detailsLess}>
         <ul className={styles.axisList} data-motion-stagger>
           {card.map((axis) => {
             const values = spread[axis.axis] ?? [];
@@ -137,7 +141,7 @@ export async function ScorecardPanel({ symbol, locale, t }: { symbol: string; lo
                     .replace("{p}", pct)}
                 />
                 <span className={cn("numeral", styles.axisPct)}>{pct}</span>
-                <span className={styles.axisMeta}>
+                <span className={styles.axisMeta} data-fold="">
                   <span className={styles.axisSentence}>
                     {d.scSentence[axis.axis]
                       .replace("{p}", String(axis.percentile))
@@ -150,7 +154,10 @@ export async function ScorecardPanel({ symbol, locale, t }: { symbol: string; lo
             );
           })}
         </ul>
-        <p className={styles.note}>{d.scNote}</p>
+        <p className={styles.note}>
+          {d.scNote} <span data-fold="">{d.scHow}</span>
+        </p>
+        </FoldToggle>
         <DataStamp
           labels={t.data}
           source="finnhub"

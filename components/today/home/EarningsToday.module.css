@@ -12,6 +12,13 @@
 .list { --figures: max-content max-content; }
 .list[data-figures="1"] { --figures: max-content; }
 .list[data-figures="0"] { --figures: ; }
+/* Ayraç satırın metninden başlar, karttan karta koşmaz (1 Ocak 2027). */
+.row + .row::before { content: ""; position: absolute; inset: 0 calc(var(--panel-inset) - 1px) auto; height: 1px; background: var(--line-soft); pointer-events: none; }
+@media (max-width: 639px) {
+  .row { min-height: 62px; }
+  .row::before { left: 64px !important; }
+  .phoneFigure .figureValue { font-size: var(--text-read); }
+}
 .list > li { transition: background-color 180ms var(--ease-brand); }
 
 .figure { justify-items: end; gap: 1px; min-width: 4.25rem; text-align: right; }
@@ -94,8 +101,6 @@
 .flowLogos { display: none; flex: none; gap: 4px; }
 .flowSymbols { flex: none; font-weight: 700; color: var(--text-strong); white-space: nowrap; }
 .flowText { min-width: 0; text-wrap: pretty; }
-.flowArrow { flex: none; margin-left: auto; color: var(--primary); transition: translate var(--mark) var(--ease-brand); }
-.flowNote:hover .flowArrow { translate: 0 -3px; }
 @media (min-width: 640px) {
   .flowNote { padding-inline: 20px; }
   .flowLogos { display: inline-flex; }

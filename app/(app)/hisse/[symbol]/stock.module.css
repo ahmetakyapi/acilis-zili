@@ -68,22 +68,24 @@
    ve en büyük şirketin adı — değeri ölçeğe oturtan bilgi. İki sütun aynı
    tabandan başlıyor, arada kıl çizgi. Gerekçe ProfileCard'da. */
 /* (28 Eylül) Satır listesinin kuralları kalktı: liste künye ızgarasına döndü (`.facts`, dosyanın sonu). */
-/* Yıkama degradesi kalktı; kartı bölümün geri kalanından ayıran şey soldaki
-   3 piksellik kural ve kenarlığın tonu.
-   VURGU PİRİNÇ (14 Ekim). Kart "pirinç vurgulu" diye tanımlanmıştı
-   (UpcomingEarnings.tsx başı) ama baştan sona maviydi; CLAUDE.md'de mavi
-   ETKİLEŞİMİN rengi ve bu kart tıklanabilir bir yüzey değil, bir OLAY
-   vurgusu — zilin çalacağı an. Pirinç ailesi zil-vuruşu dilinin kendisi
-   (mürekkep kıvılcımı, seans zili figürünün kontağı, sayaç sıfırının
-   rakamları). İçerideki GERÇEK etkileşim (takvim düğmesi) mavi kalıyor:
-   "mavi = tıklanır, pirinç = zil anı" ayrımı tek kartta okunuyor. */
-/* Olay şeridi TEPEDE (31 Ekim, görsel denetim): sol kenardaki 3 px pirinç
-   çizgi kartların tepe şeridi diline çekildi; kenar nötr. */
-.upcomingPanel { position:relative; padding:22px; border:1px solid var(--line); border-radius:22px; background:var(--premium-surface,var(--surface-solid)); }
-.upcomingPanel::after { position:absolute; top:-1px; left:22px; right:22px; height:3px; border-radius:0 0 3px 3px; background:var(--brass); content:""; }
-.eventKicker { display:flex; align-items:center; justify-content:space-between; gap:8px; color:var(--brass-ink); }
-.eventKicker h2 { color:var(--brass-ink); }
-.earningsDate { margin-top:14px; font-size:24px; line-height:1.2; font-weight:600; letter-spacing:var(--track-display); color:var(--text-strong); }
+/* YAKLAŞAN BİLANÇO SAKİN KART (1 Ocak 2027). 14 Ekim'de "zil anı" diye pirinç
+   renkli başlık, 31 Ekim'de tepede kalın pirinç şerit vardı; sahibinin sözü
+   "hiç premium hissiyat yok". Artık öteki panellerle aynı başlık ve kenar:
+   vurguyu tarihin puntosu taşıyor. Gövde: solda tarih ve seans zamanı, sağda
+   (telefonda altta) iki beklenti. */
+.upcomingBody { display:grid; gap:14px 28px; padding:0 var(--panel-inset) 16px; }
+.earningsDate { font-size:25px; line-height:1.2; font-weight:600; letter-spacing:var(--track-display); color:var(--text-strong); }
+.earningsHour { margin-top:2px; color:var(--text-muted); font-size:14px; line-height:20px; }
+.upcomingActions { display:flex; margin-top:8px; }
+.estimates { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 24px; margin:0; padding-top:14px; border-top:1px solid var(--line-soft); }
+.estimates dt { color:var(--text-muted); font-size:13px; line-height:18px; }
+.estimates dd { margin:2px 0 0; color:var(--text-strong); font-size:20px; font-weight:600; line-height:26px; letter-spacing:var(--track-display); }
+@media(min-width:768px) {
+ .upcomingBody:has(> .estimates) { grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; }
+ .estimates { padding:8px 0 8px 28px; border-top:0; border-left:1px solid var(--line-soft); }
+ .upcomingBody:not(:has(> .estimates)) > div { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 16px; }
+ .upcomingBody:not(:has(> .estimates)) .upcomingActions { margin:0 0 0 auto; }
+}
 /* BÖLÜM ÜSTÜ SIKI (29 Eylül, sahibinin isteği: "Bilançolar ve Gündem
    başlığının üstündeki boşluğu azaltalım"). 36'lık iç boşluk sayfa
    ızgarasının aralığına ekleniyor ve başlığın üstünde ~60 piksel boşluk
@@ -288,31 +290,6 @@
  .chapterNav { margin-inline:0; }
 }
 
-/* The upcoming report is a horizontal briefing in its earnings chapter,
-   rather than a full-width copy of the former narrow sidebar card. */
-@media(min-width:768px) {
- /* YAKLAŞAN BİLANÇO İKİ SÜTUN (28 Kasım 2026, Görsel Tur 5): üçüncü
-    sütun Beklenti Karnesi'ydi; karne Geçmiş Bilançolar'daki eşinin
-    tekrarı olduğu için kalktı (gerekçe UpcomingEarnings.tsx). Sol sütun
-    tarih + eylemler, sağ sütun iki beklenti. */
- .chapter .upcomingPanel { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:4px 28px; padding:20px calc(var(--panel-inset) - 1px); } /* yatay pay token, 1 Aralık 2026 */
- .chapter .eventKicker { grid-column:1; grid-row:1; justify-content:flex-start; }
- .chapter .eventKicker svg { width:16px; height:16px; }
- .chapter .earningsDate { grid-column:1; grid-row:2; margin-top:6px; font-size:22px; }
- .chapter .upcomingPanel > p:nth-of-type(2) { grid-column:1; grid-row:3; }
- /* 14 Kasım 2026: eylemler sol sütunun dördüncü satırı; iki yan sütun
-    dört satırın tamamını kaplar ve içeriği ortalanır (kartın dibindeki 69
-    piksellik boşluk 0; gerekçe UpcomingEarnings.tsx). */
- .chapter .upcomingPanel > dl { grid-column:2; grid-row:1/5; margin:0; padding:8px 0 8px 24px; border-top:0; border-left:1px solid var(--primary-faint); align-content:center; }
- .chapter .upcomingActions { grid-column:1; grid-row:4; }
-}
-.upcomingActions { display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; margin-top:12px; }
-/* Tek beklentide boş hücre bırakma. 1440'ta sağdaki kullanılabilir
-   genişlik 600 px iken tek ölçü 294 px'e sıkışıyordu. Telefonun
-   250 px'lik satırında uzun birim gelirse tutar bütün olarak alta iner. */
-.chapter .upcomingPanel > dl > div:only-child { grid-column:1 / -1; display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; }
-.chapter .upcomingPanel > dl > div:only-child dd { align-self:baseline; margin-left:auto; }
-
 /* Fundamentals: four independent readings, two compact editorial rows.
    Previous three-column layout stretched every card to the analyst panel
    and made the compact compliance content occupy a 335px panel (1440px audit). */
@@ -344,7 +321,6 @@
  .fundamentalsCol > .analystPanel:has(.analystOverview),
  .fundamentalsCol > .compliancePanel:has(.complianceRatios) { min-height:240px; }
 }
-.cardIcon { color:var(--primary); opacity:.8; }
 .metricsPanel { background:var(--premium-surface,var(--surface-solid)); }
 .metricsBody { flex:initial; padding:0 var(--inset) 16px; }
 .metricsList { flex:initial; }
@@ -374,7 +350,6 @@
    kesin değerler altındaki listede. */
 /* Fiyat noktası veri, etkileşim değil (25 Ekim son düzeltme, renk
    kararı): nötr mürekkep; PriceRail'in `--rail-live` kancası. */
-.cardNote { margin-top:10px; padding-top:9px; border-top:1px solid var(--line-soft); font-size:13px; line-height:1.65; color:var(--text-muted); }
 /* Yeşil yıkama KOŞULSUZDU: "Sat" ağırlıklı bir hissede de kart yeşil
    açılıyordu. Renk yalnızca yön söyler; burada söyleyecek bir yön yok. */
 .fundamentalsGrid .analystPanel { grid-column:auto; background:var(--premium-surface,var(--surface-solid)); }
@@ -392,16 +367,6 @@
    altında kıl çizgiyle ayrılmış tek satır: etiket solda, fiyat ve potansiyel
    sağda aynı taban çizgisinde; künye altında. Kutu değil, satır — kart
    içinde yeni bir yüzey açılmıyor (CLAUDE.md ekran düzeni 6). */
-.analystExplanation { margin-top:10px; border-top:1px solid var(--line-soft); }
-.analystExplanation summary { display:flex; justify-content:space-between; align-items:center; gap:10px; min-height:32px; list-style:none; cursor:pointer; font-size:13px; color:var(--text-muted); }
-.analystExplanation summary::-webkit-details-marker { display:none; }
-.analystExplanation summary > .analystSummaryLabel { margin-right:auto; }
-.analystExplanation summary > .analystToggle { color:var(--primary); font-size:18px; transition:transform .18s var(--ease-brand); }
-.analystExplanation[open] summary > .analystToggle { transform:rotate(45deg); }
-.fundamentalsGrid .analystPanel .cardNote { margin:0 0 12px; padding:0; border:0; }
-/* Künye açıklama satırının içinde, "+"nın solunda: ayrı bir dip satırı ve
-   ikinci bir ayraç yok. */
-.analystExplanation summary > .analystStamp { font-size:13px; font-weight:500; color:var(--text-muted); white-space:nowrap; }
 /* Profil künyesi başlığın sağında: satır sıkışırsa başlıkla alt satıra
    iner (PanelHeader öğe arasından kırıyor), kendi içinde bölünmez. */
 .headerStamp { margin:0; white-space:nowrap; }
@@ -456,6 +421,7 @@
  .analystOverview { grid-template-columns:108px minmax(0,1fr); gap:14px; }
  .fundamentalsGrid .consensus { width:84px; }
  .fundamentalsGrid .consensusValue strong { font-size:23px; }
+ .fundamentalsGrid .consensusValue { gap:0; }
  .analystRow { gap:4px; }
  .analystRow dt { font-size:13px; gap:5px; }
  .analystRow dd { font-size:13px; width:23px; }
@@ -464,7 +430,6 @@
  .complianceRatio + .complianceRatio { padding-left:12px; }
 }
 @media(prefers-reduced-motion:reduce) {
- .analystExplanation summary > .analystToggle { transition:none; }
 }
 
 @media(max-width:359px) {
@@ -478,8 +443,9 @@
    (14'ü alt pay; ≥768'de çizim kolonun kalanını aldığı için taban alındı).
    Eski ölçüler 272 / 254 / 290 idi; yedek o boyda kalsaydı çizim gelince
    kart 125–160 piksel uzardı. */
-.averagesSkeleton { height:430px; margin:0 18px 14px; }
-.analystSkeleton { height:260px; width:100%; border-radius:20px; }
+/* 1 Ocak 2027: satırlar tek çizgili alt ızgara; 390'da gövde ~320, kart 289. */
+.averagesSkeleton { height:320px; margin:0 18px 14px; }
+.analystSkeleton { height:289px; width:100%; border-radius:20px; }
 @media(min-width:768px) { .averagesSkeleton { height:420px; } }
 @media(min-width:1280px) { .averagesSkeleton { height:379px; } }
 @media(max-width:359px) {
@@ -598,7 +564,6 @@
 @media(max-width:359px) { .fundSkeleton { height:382px; } }
 
 /* Analist özet satırı parmakla 44 piksel (32'ydi, 390'da ölçüldü). */
-@media(hover:none) { .analystExplanation summary { min-height:44px; } }
 
 /* Profil satırının ikonu — sayfanın vurgu yıkamasında küçük bir karo
    (26 Eylül; gerekçe page.tsx → "SATIRIN İKONU"). Satıra gelince karo
@@ -1013,13 +978,12 @@
    Defteri"). Ortak ölçü (arayuz.md → Ortak ölçüler): bölüm başlığı
    `clamp(25px,2.8vw,36px)`/600; ölçü globals.css → `.chapter-heading`te
    (aynı gün ortak kurala terfi etti), burada yalnız kıl çizgi.
-   BÖLÜM BİR KIL ÇİZGİYLE AÇILIR: sekme şeridinin dört durağı sayfada dört
-   kesit; Değerleme, Bilançolar ve Gündem başlıkları öncekinin son
-   panelinden yalnız boşlukla ayrılıyordu ve başlık "bir panel daha" gibi
-   okunuyordu. Çizgi `--line`, başlığın 22 piksel üstünde; sekme şeridinin
-   hemen altındaki ilk bölümde çizgi yok (şeridin kendisi ayraç). */
-.chapter > :global(.chapter-heading) { padding-top:22px; border-top:1px solid var(--line); }
-.chapterNav + .chapter > :global(.chapter-heading) { padding-top:0; border-top:0; }
+   KIL ÇİZGİ KALKTI (1 Ocak 2027, sahibinin sözü: "çok karışık duruyor").
+   Başlığın üstünde boydan boya bir çizgi vardı; hiçbir kutuya ait değildi ve
+   telefonda paneller arasında başıboş duruyordu. Bölümü puntosu ve üstündeki
+   boşluk ayırıyor; çizgi yalnız kartın içinde, metin hattında. */
+.chapter > :global(.chapter-heading) { padding-top:12px; }
+.chapterNav + .chapter > :global(.chapter-heading) { padding-top:0; }
 
 /* KİMLİK ARAÇLARI 44'LÜK ADIMDA (14 Kasım 2026). 10 Kasım kuralı (yukarıda,
    "aralık 14: 30 + 14 = 44") kapakta işlemiyordu: `.companyOverview`
@@ -1088,23 +1052,6 @@
    seçili favori yine `--primary-wash`. Telefonda (<640) 44'lük adımlı
    daireler aynen (14 Kasım ölçümü). */
 
-/* YAKLAŞAN BİLANÇO, BEKLENTİSİZ (≥768). Beklenti satırı (`dl`) yalnız
-   sağlayıcı EPS ya da gelir beklentisi verdiğinde basılıyor; vermediğinde
-   kart üç sütunlu kaldı ve orta sütun boş bir 400 piksellik bant oldu
-   (sahte NVDA, 1440, görüldü: tarih solda, karne sağda, arası boş). Eksik
-   veri yer bırakmaz: o durumda iki sütun, karne ortaya değil sola yakın,
-   ikinci sütunu doldurur. `:has()` kökte değil kartın kendisinde.
-   28 Kasım 2026 (Görsel Tur 5): karne kalkınca beklentisiz kartta ikinci
-   sütunu dolduracak bir şey kalmadı. Kart tek SATIR oluyor: başlık üstte,
-   altında tarih · seans zamanı solda, eylemler aynı hatta sağda. Geniş
-   ekranda 1272 piksellik kartın solunda 300 piksel dolu, sağı boş bir
-   sütun yerine iki uç dolu tek şerit (sağ-sol denge). */
-@media(min-width:768px) {
-  .chapter .upcomingPanel:not(:has(> dl)) { grid-template-columns:auto auto minmax(0,1fr); align-items:baseline; column-gap:16px; }
-  .chapter .upcomingPanel:not(:has(> dl)) > .eventKicker { grid-column:1/-1; }
-  .chapter .upcomingPanel:not(:has(> dl)) > p:nth-of-type(2) { grid-column:2; grid-row:2; margin:0; }
-  .chapter .upcomingPanel:not(:has(> dl)) > .upcomingActions { grid-column:3; grid-row:2; justify-self:end; margin-top:0; }
-}
 /* Rayın yedeği gerçeğin ölçüsünde: 4 × 34 + 3 × 2 + 2 × 3 = 148 × 40 (ölçüldü, 1440). */
 
 /* ==========================================================================
@@ -1209,14 +1156,6 @@
   .chartSkeleton { height:calc(var(--price-chart-height) + 129px); }
 }
 
-/* İÇ PAY TEK — kalan iki yüzey (29 Kasım 2026, aynı istek; ölçüm sahte NVDA
-   390, metin sol kenarı): Yaklaşan Bilanço kartı 22 piksel iç payla 41'de
-   başlıyordu → 35; kutusuz Şirket Özeti (14 Kasım kararı, depth.module.css
-   → "ŞİRKET ÖZETİ KUTUSUZ") sayfa oluğunda 18'de → 35. Özet kutusuz kalıyor;
-   yalnız metni komşu panellerin hattına iniyor, kıl çizgi kenardan kenara. */
-@media(max-width:639px) {
-  .chapter .upcomingPanel, .upcomingPanel { padding-inline:var(--inset); }
-}
 
 /* KUTUSUZ BAŞLIKLAR DA METİN HATTINDA (29 Kasım 2026, sahibinin isteği:
    "hepsi aynı padding'le olmalı"; `.claude/rules/arayuz.md` → Ortak ölçüler,
@@ -1316,14 +1255,8 @@
 }
 
 /* ANALİST SATIRLARI (1 Ocak 2027). Telefonda halka 84 pikseldi ve içindeki
-   "Al Yönünde" çemberin üstüne biniyordu: 108. Satır 28 → 34. Açıklama
-   satırında "69 Analist · Ocak 2027 +" tek dize gibi okunuyordu: künye
-   etiketin altına indi, artı işareti kendi sütununda. */
+   "Al Yönünde" çemberin üstüne biniyordu: 108. Satır 28 → 34. */
 .analystRow { padding-block:7px; }
-.analystExplanation summary { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:0 12px; min-height:52px; align-content:center; }
-.analystExplanation summary > .analystSummaryLabel { margin:0; color:var(--text-body); }
-.analystExplanation summary > .analystStamp { grid-column:1; }
-.analystExplanation summary > .analystToggle { grid-column:2; grid-row:1 / span 2; }
 
 /* DÖRT SEKME YİNE SIĞAR (1 Ocak 2027): yeni fontla 15 puntoluk sekmeler
    390'da taşıyor ve "Gündem" kesik duruyordu. */
@@ -1331,8 +1264,8 @@
 @media(max-width:379px) { .chapterNav a { padding-inline:4px; font-size:13px; } }
 
 /* Geçmiş bilançoların katlaması (PastEarnings.tsx bu modülü `page` adıyla alır). */
-.earningsFold { margin-top:6px; }
-.earningsFold > summary { padding-bottom:6px; }
+.earningsFold.earningsFold { margin-top:0; border-top:0; }
+.earningsFold > summary { margin-inline:var(--panel-inset); border-top:1px solid var(--line-soft); padding-bottom:6px; }
 
 /* HAFTA SOL KOLONDA (1 Ocak 2027; gerekçe page.tsx). Artan yer yalnız grafiğe
    (1fr), hafta doğal boyunda. Hafta gelmezse (bayat bar) ızgara eski tek
@@ -1344,8 +1277,23 @@
   .companyOverview > [data-week] { grid-area:2 / 1; }
   .companyOverview[data-solo]:has(> [data-week]) > .profileColumn { grid-row:1; }
   .companyOverview[data-solo] > [data-week] { grid-column:1 / -1; }
+  /* PROFİLİ KISA ŞİRKET (1 Ocak 2027; ZETA, sırası ve kulvarı olmayan): kart
+     grafiğin boyuna gerilince altında ~300 piksel boş kalıyordu. Burada hafta
+     profilin altında, grafik iki satırı kaplıyor; kolonlar birlikte biter. */
+  .companyOverview[data-solo]:has([data-short]):has(> [data-week]) { grid-template-rows:auto 1fr; }
+  .companyOverview[data-solo]:has([data-short]):has(> [data-week]) > .chartPanel { grid-area:1 / 1 / span 2; }
+  .companyOverview[data-solo]:has([data-short]) > [data-week] { grid-area:2 / 2; }
 }
 
 /* Telefonda dört eylem ikonunun yanında "Fon Dosyası" iki satıra kırılıyordu;
    aynı şeyi hemen alttaki Fon Künyesi söylüyor. */
 @media(max-width:639px) { .pageLabel { display:none; } }
+
+/* HABER TELEFONDA ÜÇ SATIR (1 Ocak 2027): başlık en çok iki satır; devamı
+   başlıktaki bağlantıda. */
+@media(max-width:639px) {
+  .newsGrid > li:nth-child(n+4) { display:none; }
+  .newsInner > span:first-child { min-height:56px; }
+  /* Öğenin `block` sınıfı kutuyu eziyor ve satır sınırı hiç çalışmıyordu. */
+  .newsInner > span:first-child > span:first-child { display:-webkit-box; -webkit-line-clamp:2; line-height:1.35; }
+}

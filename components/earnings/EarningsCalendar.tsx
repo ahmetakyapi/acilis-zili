@@ -9,11 +9,11 @@ import { DayMore, DayPlainRows } from "@/components/earnings/DayMore";
 import { EarningsVote } from "@/components/earnings/vote/EarningsVote";
 import type { AnalysisBadge as AnalysisBadgeData, SymbolMeta } from "@/lib/data";
 import { earningsHref } from "@/lib/earnings-company";
-import { dayBadge, splitDay } from "@/lib/earnings-day-list";
+import { dayBadge, fromToday, splitDay } from "@/lib/earnings-day-list";
 import { boardFor, buildVoteView, type VoteView } from "@/lib/earnings-vote";
 import type { VoteBoard } from "@/lib/earnings-vote-data";
 import type { Dictionary, Locale } from "@/lib/i18n";
-import { closeMinutesFor, daysBetweenEt, SESSION_BOUNDS, type MarketHoliday } from "@/lib/market-hours";
+import { closeMinutesFor, daysBetweenEt, SESSION_BOUNDS, todayEt, type MarketHoliday } from "@/lib/market-hours";
 import { clockOf, timePair, zoneTag } from "@/lib/session-clock";
 import { isSpotlight } from "@/lib/spotlight";
 import { cn, formatEtDateLong, formatMoneyCompact, formatPrice, plural, currencyOption } from "@/lib/utils";
@@ -146,11 +146,11 @@ export function EarningsCalendar({
     list.push(row);
     byDay.set(row.reportDate, list);
   }
-  const days = [...byDay.entries()].map(([date, dayRows]) => ({
+  const days = fromToday([...byDay.entries()].map(([date, dayRows]) => ({
     date,
     total: dayRows.length,
     ...splitDay(dayItems(dayRows, meta, watchSet)),
-  }));
+  })), todayEt());
 
   /* ŞİRKET KARTI yalnız tam satırlarda (`data-cc`): tek kayıt, tek kotasyon
      turu; katlamadaki yüzlerce sembol karta girmez. */

@@ -1,4 +1,3 @@
-import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { NewsImage } from "@/components/news/NewsImage";
 import { NewsFill } from "@/components/today/NewsFill";
@@ -442,9 +441,6 @@ export async function TopNews({ locale, t }: { locale: Locale; t: Dictionary }) 
                 <span aria-hidden>·</span>
                 <span className="numeral">{whenOf(lead)}</span>
               </span>
-              {/* Metin manşetinde künye kartın alt satırı; ucundaki ok
-                  kartın bir bağlantı olduğunu söyler (CSS, `.leadGo`). */}
-              <ArrowRight size={16} weight="bold" aria-hidden className={styles.leadGo} />
             </span>
             {textLead ? (
               /* Metin manşetinin işareti: haberin şirketinin logosu, varsa.

@@ -1,10 +1,10 @@
-import { ArrowUpRight, FileText } from "@phosphor-icons/react/dist/ssr";
+import { FileText } from "@phosphor-icons/react/dist/ssr";
 import { sourceHost } from "@/lib/analysis-visuals";
 import { FoldToggle } from "@/components/ui/FoldToggle";
 import visuals from "./ReportVisuals.module.css";
 
 /** Telefonda katlanmadan görünen kaynak kartı sayısı. */
-const PHONE_SOURCES = 4;
+const PHONE_SOURCES = 2;
 import styles from "@/components/earnings/EarningsReport.module.css";
 import type { Dictionary } from "@/lib/i18n";
 import type { EarningsAnalysisRow } from "@/lib/schema";
@@ -52,7 +52,7 @@ export function ReportFooter({
                 paragraf gibi akıyordu; her kaynak artık kendi kartında: belge
                 adı, altında alan adı (nereye gideceğini bağlantıya basmadan
                 söylüyor), 56 piksel dokunma yüksekliği. Adres süzgeci aynı. */}
-            {/* TELEFONDA DÖRT KAYNAK (28 Kasım, Tur 3): dokuz kart 390'da
+            {/* TELEFONDA İKİ KAYNAK (1 Ocak 2027; 28 Kasım'da dörttü): dokuz kart 390'da
                 ~600 piksel, sayfanın en dibinde tek tek kart. Fazlası
                 sunucuda basılı, `data-fold` ile katlı; 640 ve üstünde
                 ızgara zaten kısa, anahtar yok. */}
@@ -88,7 +88,6 @@ export function ReportFooter({
                     {href ? (
                       <a href={href} target="_blank" rel="noopener noreferrer nofollow" className={visuals.source}>
                         {body}
-                        <ArrowUpRight aria-hidden size={14} />
                       </a>
                     ) : (
                       <span className={visuals.source}>{body}</span>

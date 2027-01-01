@@ -101,7 +101,7 @@ export async function YieldCard({ locale, t }: { locale: Locale; t: Dictionary }
         action={<PanelLink href="/makro">{t.common.showAll}</PanelLink>}
       />
       {curve && caption ? (
-        <div className="border-t border-line px-4 pb-3 pt-1">
+        <div className={cn("px-4 pb-3 pt-1 sm:px-5", pair.curve)}>
           <YieldCurve
             compact
             curve={curve}
@@ -109,7 +109,6 @@ export async function YieldCard({ locale, t }: { locale: Locale; t: Dictionary }
             legend={caption.legend}
             shape={caption.shape}
             shapeLabel={caption.shapeLabel}
-            shapeNote={caption.shapeNote}
             columns={values.map((value, index) => {
               /* Değer EĞRİNİN gününden; değişim yalnız serinin son gözlemi o
                  günse (başka günün hareketi bu değerin altına yazılmaz).
@@ -167,26 +166,29 @@ export async function YieldCard({ locale, t }: { locale: Locale; t: Dictionary }
           kenarından kesiliyordu ("Puan" yarım okunuyordu); 320'de taşma 67
           piksele çıkıyordu (ölçüldü, 22 Eylül). Artık faiz hücreleriyle
           aynı kalıp: solda ad ve bant, sağda sayı ve altında değişimi. */}
+      {/* 1 OCAK 2027: bant hapı düz metin, telefonda ad ve bant tek hatta,
+          sayı ve künyesi sağda (kart içinde gri kutu yok). Uyarı tonu
+          (gergin ve üstü) pirinç mürekkepte kaldı. */}
       {vixLevel !== null && vixTone && (
-        <div className={cn("grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 border-t border-line px-4 py-3", pair.foot)}>
-          <div className="flex min-w-0 flex-col items-start gap-1.5">
-            <span className="plate text-nano">
+        <div className={cn("grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 border-t border-line-soft px-4 py-2.5 sm:px-5", pair.foot)}>
+          <div className="flex min-w-0 flex-col items-start gap-0.5">
+            <span className="text-base font-semibold text-strong">
               {t.markets.fearTitle}
             </span>
             <span
               className={cn(
-                "rounded-full px-2 py-0.5 text-tiny font-semibold",
+                "text-tiny font-semibold",
                 // Band bir değerlendirme, yön değil (25 Ekim, /makro ile
                 // aynı kural): sakin/normal nötr, gergin ve üstü pirinç uyarı.
                 vixTone.band.tone === "up" || vixTone.band.tone === "flat"
-                  ? "bg-surface-elevated text-body"
-                  : "bg-brass-wash text-brass-ink",
+                  ? "text-muted"
+                  : "text-brass-ink",
               )}
             >
               {vixTone.label}
             </span>
           </div>
-          <div className="flex flex-col items-end gap-1 text-right">
+          <div className="flex flex-col items-end gap-0.5 text-right">
             <span className="tote text-lead leading-none font-semibold">
               {formatPrice(vixLevel, locale, { digits: 2 })}
             </span>

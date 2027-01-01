@@ -1,7 +1,7 @@
-import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { SkyScene } from "@/components/day-poster/SkyScene";
 import { posterName, posterShortName, posterStoryOf, posterStoryText } from "@/components/day-poster/story";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
+import { FoldToggle } from "@/components/ui/FoldToggle";
 import { Skeleton } from "@/components/ui/primitives";
 import { POSTER_ANCHOR, bellEnergy } from "@/lib/day-poster";
 import { getDayPoster, getLatestPosterDate, getPosterSkyline } from "@/lib/day-poster-data";
@@ -196,10 +196,15 @@ export async function SkylineStrip({
         </div>
         <Link href={posterHref} className={styles.open}>
           {T.open}
-          <ArrowRight weight="bold" size={13} aria-hidden />
         </Link>
       </header>
 
+      {/* TELEFONDA ÖNCE BÜYÜK SEKTÖRLER (1 Ocak 2027, tasarımcı turu 2). Sahne
+          390'da iki sıraydı ve panel 513 piksel tutuyordu; ikinci sıra
+          (küçük sektörler) katlandı. Kahramanın endeks yüzdesi telefonda
+          burada yinelenmiyor: sayfada üçüncü kez yazılıyordu. */}
+      <div className={styles.sceneFold}>
+      <FoldToggle id="siluet-sektorler" phone hiddenCount={1} more={T.more} less={T.less}>
       <SkyScene
         variant="strip"
         modes={STRIP_MODES}
@@ -215,6 +220,8 @@ export async function SkylineStrip({
         label={K.sceneLabel.replace("{adv}", String(adv)).replace("{dec}", String(dec))}
         emptyHref={posterHref}
       />
+      </FoldToggle>
+      </div>
       {tileFeedsBell(status, poster.date) && <BellEnergySource value={bellEnergy(poster.breadth)} />}
     </section>
   );

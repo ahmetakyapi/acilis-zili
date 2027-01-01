@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { HeatScale } from "@/components/markets/HeatScale";
+import { FoldToggle } from "@/components/ui/FoldToggle";
 import { LogoTile, Panel } from "@/components/ui/primitives";
 import { INDEX_COMPOSITION_DATE } from "@/db/seed/indices";
 import type { Dictionary, Locale } from "@/lib/i18n";
@@ -8,6 +9,9 @@ import type { MoveSet } from "@/lib/theme-stats";
 import type { ThemeRow } from "@/lib/themes-data";
 import { cn, formatEtDateMedium, formatPercent, NO_VALUE } from "@/lib/utils";
 import styles from "./MarketExperience.module.css";
+
+/** Telefonda açık duran karo: beş sütunda üç sıra. */
+const PHONE_TILES = 15;
 
 export function IndexHeat({ total, memberCount, heat, moves, stale, locale, t, note }: {
   total: number; memberCount: number; heat: ThemeRow[]; moves: MoveSet | null;
@@ -60,6 +64,16 @@ export function IndexHeat({ total, memberCount, heat, moves, stale, locale, t, n
                 soldan sağa okunduğu için kademe de o sırada. */}
             {/* Karolar ekrana girince belirir (`data-draw`, 28 Kasım ölçüm denetimi:
                 30 karo ekranın altında kimse görmeden oynayıp bitiyordu). */}
+            {/* TELEFONDA İLK ÜÇ SIRA (1 Ocak 2027): altı sıra karo 390'da tek
+                başına ~550 piksel tutuyordu. Otuz karo yerinde (26 Eylül
+                isteği), son on beşi katlı; ≥ 640 katlama yok. */}
+            <FoldToggle
+              id="heat-fold"
+              phone
+              hiddenCount={Math.max(0, heat.length - PHONE_TILES)}
+              more={t.markets.constituentsMore.replace("{n}", String(heat.length - PHONE_TILES))}
+              less={t.markets.constituentsLess}
+            >
             <div className={styles.heatGrid} data-draw>
               {heat.map((row, i) => {
                 const change = row.changePct;
@@ -73,6 +87,7 @@ export function IndexHeat({ total, memberCount, heat, moves, stale, locale, t, n
                     href={`/hisse/${row.symbol}`}
                     prefetch={false}
                     className={styles.heatCell}
+                    data-fold={i >= PHONE_TILES || undefined}
                     data-cc={row.symbol}
                     aria-label={`${row.symbol}${row.name ? ` · ${row.name}` : ""}${change !== null ? ` · ${formatPercent(change, locale)}` : ""}`}
                     data-heat-tone={tone}
@@ -86,6 +101,7 @@ export function IndexHeat({ total, memberCount, heat, moves, stale, locale, t, n
                 );
               })}
             </div>
+            </FoldToggle>
           </div>
         )}
       </div>

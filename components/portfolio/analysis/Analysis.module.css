@@ -1214,7 +1214,7 @@ a.chip:hover {
   font-weight: 600;
 }
 
-.heatRead .numeral {
+.heatRead :global(.numeral) {
   color: var(--text-strong);
   font-weight: 600;
 }

@@ -1,20 +1,8 @@
-import Image from "next/image";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
-import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
+import { CaretRight } from "@phosphor-icons/react/dist/ssr";
 import { GlyphTile } from "@/components/article/GlyphTile";
-import { guideArticle, type GuideSlug } from "@/content/guide";
+import { guideArticle } from "@/content/guide";
 import { cn } from "@/lib/utils";
-
-type GuideArt = "mercek" | "sirketler" | "bilancolar" | "portfoy" | "pusula";
-
-const artBySlug: Partial<Record<GuideSlug, GuideArt>> = {
-  degerleme: "mercek",
-  "piyasa-degeri": "sirketler",
-  bilanco: "bilancolar",
-  cesitlendirme: "portfoy",
-  "risk-yonetimi": "portfoy",
-  "teknik-gorusler": "pusula",
-};
 
 /**
  * Ekranın altındaki "bunu anlamak için" şeridi.
@@ -28,12 +16,16 @@ const artBySlug: Partial<Record<GuideSlug, GuideArt>> = {
  * Yalnızca slug alır ve başlığı/açıklamayı içerikten okur — bir yazının adı
  * değiştiğinde burada güncellenecek bir şey kalmaz. Slug yoksa sessizce
  * düşer, bozuk kart göstermez.
+ *
+ * TEK SİMGE DİLİ (1 Ocak 2027, "apple google nasıl yapardı" turu): yan yana
+ * iki kartın biri 3D minyatür + küçük harf, öteki mavi karo taşıyordu ve iki
+ * ayrı bileşen gibi okunuyordu. Hepsi `GlyphTile`; minyatür sayfa kapağında
+ * kalıyor. Etiket de öteki bölümlerle aynı başlık.
  */
 export function GuideHint({
   slugs,
   label,
   locale,
-  headerArt,
   /** "stack" iki kartı alt alta dizer — dar bir yan kolonda `sm:grid-cols-2`
       görüntü genişliğine bakıyor, KAPSAYICI genişliğine değil, ve 340px'lik
       bir kolonda başlıkları üç satıra kırıyordu. */
@@ -45,26 +37,16 @@ export function GuideHint({
   label: string;
   /** Başlık ve açıklama içerikten okunur; hangi dilden okunacağı buradan. */
   locale: string;
-  /** Sayfa kapağında kullanılan görsel şeritte tekrarlanmaz. */
-  headerArt?: GuideArt;
   layout?: "row" | "stack";
   className?: string;
 }) {
-  const used = new Set([headerArt]);
-  const articles = [...new Set(slugs)].flatMap((slug) => {
-    const article = guideArticle(slug, locale);
-    if (!article) return [];
-    const candidate = artBySlug[article.slug];
-    const art = used.has(candidate) ? undefined : candidate;
-    if (art) used.add(art);
-    return [{ article, art }];
-  });
+  const articles = [...new Set(slugs)].flatMap((slug) => guideArticle(slug, locale) ?? []);
 
   if (articles.length === 0) return null;
 
   return (
-    <section className={cn("flex flex-col gap-2.5", className)}>
-      <p className="plate text-nano px-(--panel-inset)">{label}</p>
+    <section className={cn("flex flex-col gap-3", className)}>
+      <h2 className="px-(--panel-inset) text-lead font-semibold">{label}</h2>
       <div
         className={cn(
           "grid gap-3",
@@ -75,7 +57,7 @@ export function GuideHint({
               : "sm:max-w-md",
         )}
       >
-        {articles.map(({ article, art }) => (
+        {articles.map((article) => (
           <Link
             key={article.slug}
             href={`/rehber/${article.slug}`}
@@ -96,32 +78,7 @@ export function GuideHint({
             <span className="row-span-2 grid place-items-center">
               {/* 36 → 44 (10 Kasım, telefon turu): üç harfli işaret 10,08 →
                   12,32 piksel; kart boyu değişmedi (ölçüm GlyphTile.tsx). */}
-              {art ? (
-                /* 44 px yer korunur. 52 × 39 çizim yanlardaki 12 px
-                   aralığın 4 px'ini kullanır. F/K, EPS, 1R gibi notasyon
-                   alta gelir, yalnız geometrik imler çizimle yer değiştirir.
-                   Kutu çizim kadar geniş (52) ve iki yandan −4 px payla
-                   44'lük yerde duruyor (19 Aralık 2026): görsel 44'lük
-                   kutudan 4'er piksel taşıyordu, ölçüm "taşma" sayıyordu;
-                   görünüm ve ızgara sütunu aynı. */
-                <span aria-hidden className="-mx-1 flex h-11 w-13 flex-col items-center justify-center gap-0.5">
-                  <Image
-                    src={`/art/${art}.webp`}
-                    alt=""
-                    width={art === "mercek" || art === "sirketler" || art === "bilancolar" ? 480 : 288}
-                    height={art === "mercek" || art === "sirketler" || art === "bilancolar" ? 360 : 216}
-                    loading="lazy"
-                    fetchPriority="low"
-                    draggable={false}
-                    className="h-auto w-13 max-w-none shrink-0"
-                  />
-                  {article.slug !== "cesitlendirme" && article.slug !== "teknik-gorusler" && (
-                    <span className="text-nano leading-none font-bold text-body">{article.glyph}</span>
-                  )}
-                </span>
-              ) : (
-                <GlyphTile glyph={article.glyph} size={44} />
-              )}
+              <GlyphTile glyph={article.glyph} size={44} />
             </span>
             <span className="row-span-2 grid grid-rows-subgrid gap-y-0.5">
               <span className="block self-start text-base font-semibold text-strong">
@@ -139,10 +96,10 @@ export function GuideHint({
                 {article.dek}
               </span>
             </span>
-            <ArrowRight
+            <CaretRight
               weight="bold"
               size={13}
-              className="row-span-2 shrink-0 self-center text-primary"
+              className="row-span-2 shrink-0 self-center text-muted"
               aria-hidden
             />
           </Link>

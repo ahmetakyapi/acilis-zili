@@ -23,24 +23,8 @@ export const stockHeroTr = {
   rankTracked: "Takip Edilen Şirketlerde Sırası",
   gapAhead: "{value} Önde",
   gapBehind: "{value} Geride",
-  weekUp: "Son 5 seansta {pct} yükseldi",
-  weekDown: "Son 5 seansta {pct} düştü",
-  weekFlat: "Son 5 seansta yatay kaldı",
-  aheadOfMarket: "S&P 500'ün önünde",
-  behindMarket: "S&P 500'ün gerisinde",
-  nearHigh: "52 haftalık zirvesine çok yakın",
-  nearLow: "52 haftalık dibine çok yakın",
-  belowHigh: "52 haftalık zirvesinin {pct} altında",
-  /* Yüzde "5 Seans" hapında yazılıyken cümle piyasaya göre farkı söyler
-     (19 Aralık 2026, birleştirme incelemesi: aynı yüzde iki kez okunuyordu). */
-  vsMarketAhead: "Son 5 seansta S&P 500'ün {pts} puan önünde",
-  vsMarketBehind: "Son 5 seansta S&P 500'ün {pts} puan gerisinde",
-  vsMarketLevel: "Son 5 seansta S&P 500'le başa baş",
 
   /* ---- 52 Haftalık Aralık ---- */
-  bandToHigh: "Tepeye {pct} uzakta, dipten {low} yukarıda.",
-  bandAtHigh: "Fiyat yılın tepesinde.",
-  bandAtLow: "Fiyat yılın dibinde, tepeye {pct} uzakta.",
   bandPrice: "Fiyat",
 
   /* ---- Son 5 Seans ---- */
@@ -70,9 +54,6 @@ export const stockHeroTr = {
   /* ---- Şirket Özeti ---- */
   readMore: "Devamını Oku",
 
-  /* ---- Bu Hisseye Sor ---- */
-  askIntro: "Claude bu sayfadaki veriden yanıtlar; al/sat tavsiyesi vermez.",
-
   /* ---- Bilançolar ---- */
   revenue: "Gelir",
   eps: "EPS",
@@ -96,21 +77,7 @@ export const stockHeroEn: typeof stockHeroTr = {
   rankTracked: "Rank Among Tracked Companies",
   gapAhead: "{value} Ahead",
   gapBehind: "{value} Behind",
-  weekUp: "Up {pct} over the last 5 sessions",
-  weekDown: "Down {pct} over the last 5 sessions",
-  weekFlat: "Flat over the last 5 sessions",
-  aheadOfMarket: "ahead of the S&P 500",
-  behindMarket: "behind the S&P 500",
-  nearHigh: "close to its 52-week high",
-  nearLow: "close to its 52-week low",
-  belowHigh: "{pct} below its 52-week high",
-  vsMarketAhead: "{pts} points ahead of the S&P 500 over 5 sessions",
-  vsMarketBehind: "{pts} points behind the S&P 500 over 5 sessions",
-  vsMarketLevel: "In line with the S&P 500 over 5 sessions",
 
-  bandToHigh: "{pct} below the high, {low} above the low.",
-  bandAtHigh: "The price is at its 52-week high.",
-  bandAtLow: "The price is at its 52-week low, {pct} below the high.",
   bandPrice: "Price",
 
   sessionsTitle: "Last 5 Sessions",
@@ -136,7 +103,6 @@ export const stockHeroEn: typeof stockHeroTr = {
 
   readMore: "Read More",
 
-  askIntro: "Claude answers from this page's data and gives no buy/sell advice.",
 
   revenue: "Revenue",
   eps: "EPS",

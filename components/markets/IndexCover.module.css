@@ -114,10 +114,8 @@
 .fundProxy { color:var(--text-muted); font-size:13px; font-weight:600; letter-spacing:.02em; }
 .fundFigure { grid-area:figure; display:inline-flex; align-items:center; gap:8px; }
 .fundSpark { grid-area:spark; display:block; justify-self:center; width:100%; max-width:120px; height:28px; }
-.arrow { flex:none; color:var(--primary-ink); transition:transform 200ms var(--ease-brand); }
 @media(hover:hover) and (pointer:fine) {
  .fund:hover { border-color:var(--primary); }
- .fund:hover .arrow, .fundPage:hover .arrow { transform:translate(2px,-2px); }
  .fundPage:hover { color:var(--text-strong); }
 }
 .fund:active { scale:.992; background:var(--primary-wash); }
@@ -329,7 +327,7 @@
 @media(min-width:1200px) { .fundSkeleton { width:290px; height:73px; } }
 
 @media(prefers-reduced-motion:reduce) {
- .switchPill, .switchItem, .switchName, .switchMark, .fund, .arrow, .fundPage { transition:none; }
+ .switchPill, .switchItem, .switchName, .switchMark, .fund, .fundPage { transition:none; }
  .switchItem:active, .fund:active { scale:none; }
 }
 
@@ -492,9 +490,8 @@
  .fund .fundFigure > :global(.numeral):last-child > [aria-hidden] { display:none; }
 }
 @media(max-width:639px) {
- .hoursRow { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:10px; min-height:52px; border-top:1px solid var(--line-soft); color:var(--text-strong); font-size:16px; font-weight:500; }
+ .hoursRow { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:10px; min-height:52px; border-top:1px solid var(--line-soft); color:var(--text-strong); font-size:16px; font-weight:500; }
  .hoursRow > small { color:var(--text-muted); font-size:13px; font-weight:400; }
- .hoursRow > svg { color:var(--primary-ink); }
  .hoursRow:active { background:var(--primary-wash); }
  .hoursRow:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }
 

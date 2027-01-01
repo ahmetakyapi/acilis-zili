@@ -26,6 +26,7 @@ export function SentenceFold({
   moreLabel,
   lessLabel,
   phoneOnly = false,
+  phoneClosed = false,
   lang,
   className,
   paragraphClassName,
@@ -39,6 +40,9 @@ export function SentenceFold({
   moreLabel: string;
   lessLabel: string;
   phoneOnly?: boolean;
+  /** Telefonda metnin TAMAMI katlı (1 Ocak 2027): başlığı zaten tam bir
+      cümle olan bölümler için; başlık özet, gövde dokununca. */
+  phoneClosed?: boolean;
   lang?: string;
   className?: string;
   paragraphClassName?: string;
@@ -48,7 +52,7 @@ export function SentenceFold({
      bütçesi aynı, kalanı ve öteki paragraflar katın arkasında. */
   const { lead, rest } = foldAtSentence(first, budget, others.length > 0 ? 1 : 1.35);
   const folded = rest !== "" || others.length > 0;
-  if (!folded) {
+  if (!folded && !phoneClosed) {
     return (
       <div className={className} lang={lang}>
         <p className={paragraphClassName}>{render(first)}</p>
@@ -56,7 +60,7 @@ export function SentenceFold({
     );
   }
   return (
-    <div className={cn(visuals.sentenceFold, className)} data-phone-only={phoneOnly || undefined} lang={lang}>
+    <div className={cn(visuals.sentenceFold, className)} data-phone-only={phoneOnly || !folded || undefined} data-phone-closed={phoneClosed || undefined} lang={lang}>
       <input type="checkbox" id={id} className={cn("sr-only", visuals.sectionFoldInput, visuals.sentenceFoldInput)} />
       <p className={paragraphClassName}>
         {render(lead)}

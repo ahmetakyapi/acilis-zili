@@ -327,3 +327,21 @@
   .takeaway:last-child { padding-bottom: 0; }
   .takeawayIndex { padding-top: 0.3rem; line-height: 1.2; }
 }
+
+/* KPI LİSTESİ KUTUSUZ (1 Ocak 2027; kart içinde kutu yok): satırlar panelin
+   kendi zemininde, çizgiyle ayrılır. */
+@media (max-width: 639px) {
+  .panel { padding: 16px calc(var(--panel-inset) - 1px); }
+  .kpis { padding: 0; border: 0; border-radius: 0; background: none; }
+  .kpi { padding-block: 10px; }
+  .block + .block { margin-top: 20px; }
+  .segments { gap: 12px; }
+  .notes { margin-top: 12px; padding-top: 12px; }
+}
+@media (min-width: 900px) {
+  .takeaways { gap: 0; }
+  .takeaway { padding: 4px 24px; border-radius: 0; background: none; }
+  .takeaway:first-child { padding-left: 0; }
+  .takeaway:last-child { padding-right: 0; }
+  .takeaway + .takeaway { border-left: 1px solid var(--line-soft); }
+}

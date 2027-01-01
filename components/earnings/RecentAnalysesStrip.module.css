@@ -2,18 +2,20 @@
    Son Yazılan Analizler (RecentAnalysesStrip.tsx; yeniden kurgu 1 Ocak 2027,
    gerekçe bileşenin başında).
 
-     Son Yazılan Analizler                     Tümünü Gör →
-     [logo] SEMBOL                 [Kaçırdı]   [logo] SE…
+     Son Yazılan Analizler                     Tümünü Gör
+     [logo] SEMBOL                    +%4,6    [logo] SE…
             Şirket adı
+     ───────────|━━━━────────
+     HBK 4,02 $          Beklenti 3,84 $
      Analizin kendi başlığı, en çok
      iki satır
      3Ç 2026              İlk Seans ▼ %0,7
 
    TELEFON: kart 300 piksel (ekranın %78'i), sonrakinin ucu görünür;
-   `scroll-snap` ile kart kart durur. Kap ekranın iki kenarına taşar
+   `scroll-snap` ile kart kart durur. Boy 1 Ocak ikinci turda şeritle +34. Kap ekranın iki kenarına taşar
    (`CONTENT_GUTTER` payı geri alınır), ilk kart panel hattında başlar. Kap
-   kendi içinde kayar, sayfa kaymaz. Bölümün boyu ≤ 170 piksel: haftanın
-   günleri 390×844'te ilk ekranda başlar.
+   kendi içinde kayar, sayfa kaymaz. Haftanın günleri 390×844'te ilk
+   ekranda başlar.
 
    ≥ 640: TAM KART, KESİK YOK (31 Ekim kararı, sahibinin sözü: "bazı yerler
    taşmış, böyle kabul edilemez"). Eşit sütunlu ızgara, sütun sayısı kabın
@@ -41,8 +43,11 @@
 .item { display: flex; flex: none; width: min(300px, 78vw); min-width: 0; scroll-snap-align: start; }
 
 .card {
+  /* Ekran okuyucu metni (`sr-only`, mutlak) kartta kalsın; yoksa kayan
+     şeridin dışına taşıp sayfayı 2.018 piksel genişletiyordu (390). */
+  position: relative;
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  align-content: space-between;
   gap: 6px;
   width: 100%;
   min-width: 0;
@@ -76,6 +81,10 @@
   color: var(--text-strong);
 }
 .foot { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: var(--text-tiny); line-height: 20px; color: var(--text-muted); white-space: nowrap; }
+.surprise { font-size: 24px; font-weight: 600; line-height: 28px; letter-spacing: var(--track-display); white-space: nowrap; }
+.gauge { display: grid; gap: 8px; padding-top: 6px; }
+.gaugeNote { display: flex; justify-content: space-between; gap: 12px; font-size: var(--text-tiny); line-height: 16px; color: var(--text-muted); white-space: nowrap; }
+.gaugeNote b { font-weight: 600; color: var(--text-strong); }
 .reaction b { margin-left: 4px; font-size: var(--text-read); font-weight: 600; }
 
 @media (min-width: 640px) {

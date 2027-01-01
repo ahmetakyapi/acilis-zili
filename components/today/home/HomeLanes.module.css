@@ -64,91 +64,55 @@
    künye öbeği `.identMeta`, "Son Kapanış" künyesi `.laneNote`) silindi.
    Aşağıdaki dünya ölçümleri tarihçedir. */
 
-.desk { container-type: inline-size; }
-
-.row {
-  --lead-w: 32px;
-  display: grid;
-  grid-template-columns: var(--lead-w) minmax(0, 1fr) auto;
-  grid-template-rows: auto auto;
-  column-gap: 12px;
-  row-gap: 5px;
-  align-items: center;
-}
-
-/* İşaret sütunu iki kat boyunca, ortalı. */
-.lead {
-  grid-column: 1;
-  grid-row: 1 / span 2;
+/* 1 OCAK 2027 — ORTAK LİSTE SATIRI (gerekçe DayMovers.tsx → dördüncü tur):
+     [logo 36 | sembol 16/700       | +%20,66 18/600]
+     [        | ad 14 soluk         |   ▬▬▬▬▬ 72    ]
+   Satır çizgisi yok, gruplar arasında tek saç çizgisi, metin hattından. */
+.desk { container-type: inline-size; padding-inline: calc(var(--panel-inset, 21px) - 1px); }
+.group + .group { margin-top: 4px; border-top: 1px solid var(--line-soft); }
+.groupHead {
   display: flex;
   align-items: center;
-  justify-content: center;
-}
-.main { grid-column: 2; grid-row: 1; min-width: 0; }
-.value { grid-column: 3; grid-row: 1; align-self: start; justify-self: end; display: flex; }
-/* Yüzde kimliğin İLK satırına hizalı: künye alta sardığında (390, Çin)
-   bloğun ortasında yüzmüyor. */
-.laneCell { grid-column: 2 / -1; grid-row: 2; }
-
-/* Kimlik satırı — ad, sembol, künye; sığmazsa künye ÖBEK olarak alta iner,
-   kelime ortasından kesilmez.
-   SATIR BAŞINDA AYIRICI YOK: 390'da Çin'in künyesi ("Şanghay, Hong Kong")
-   alta iniyor ve "· Şanghay…" diye öksüz noktayla başlıyordu. Her öğe
-   aralığını kendi sol dolgusunda taşıyor, kap 12 piksel sola kayık ve
-   yatayda kırpık: satırın İLK öğesinin dolgusu (ve içindeki nokta)
-   kırpılan şeride düşüyor. */
-.ident {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  min-width: 0;
-  margin-left: -12px;
-  /* overflow-x: clip DEĞİL: o kabın kendi kutusunu kırpar, kayık şerit
-     de kutunun içinde. Kırpma yalnız soldaki 12 piksel; üst, alt ve sağ
-     4 piksel açık (Ü/Ç imleri, g/ş kuyrukları). */
-  clip-path: inset(-4px -4px -4px 12px);
-  line-height: 22px;
-}
-.ident > :first-child { padding-left: 12px; }
-.ident > .symbol { padding-left: 6px; }
-/* Ülke adı 15/600 (gece; önce 14/600). */
-.name { color: var(--text-strong); font-size: 16px; font-weight: 600; letter-spacing: var(--track-title); }
-
-/* Hareketler: sembol + ad tek satırda, ad kesilebilir (tam adı satırın
-   `aria-label`ında) — şirket adları 40 harfi bulabiliyor. Sembol 15/700,
-   ad 13 gövde mürekkebi (gece; önce 14/700 ve 12 soluk). */
-.identTight {
-  display: flex;
-  align-items: baseline;
   gap: 8px;
-  min-width: 0;
-  line-height: 22px;
+  margin: 0;
+  padding: 10px 0 4px;
+  line-height: 20px;
 }
-.ticker { flex-shrink: 0; color: var(--text-strong); font-size: 16px; font-weight: 700; letter-spacing: var(--track-title); }
-.company { min-width: 0; overflow: hidden; color: var(--text-body); font-size: 15px; text-overflow: ellipsis; white-space: nowrap; }
-
-/* Fonun sembolü — mono künye (CLAUDE.md "Tek font"). */
-.symbol {
-  flex-shrink: 0;
-  color: var(--text-muted);
-  font-family: var(--font-mono);
-  font-size: 13px; /* 10,5 → 12: metin tabanı (9 Ekim kararı, globals.css) */
-  font-weight: 600;
-  letter-spacing: 0.02em;
+.groupIcon { display: inline-flex; font-size: 17px; }
+.groupLabel { color: var(--text-strong); font-size: 15px; font-weight: 600; }
+.groupCount { margin-left: auto; color: var(--text-muted); font-size: 13px; }
+.row {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  grid-template-rows: 22px 20px;
+  column-gap: 12px;
+  align-content: center;
+  align-items: center;
+  min-height: 56px;
+  border-radius: 8px;
+}
+.row:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px; }
+.row > .logo { grid-column: 1; grid-row: 1 / span 2; width: 36px; height: 36px; }
+.who { grid-column: 2; grid-row: 1 / span 2; display: grid; align-content: center; min-width: 0; }
+.ticker { color: var(--text-strong); font-size: 16px; font-weight: 700; letter-spacing: var(--track-title); line-height: 22px; transition: color 180ms var(--ease-brand); }
+.company { overflow: hidden; color: var(--text-muted); font-size: 14px; line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
+.pct { grid-column: 3; grid-row: 1; justify-self: end; font-size: 18px; font-weight: 600; line-height: 22px; letter-spacing: var(--track-title); white-space: nowrap; }
+.meter { grid-column: 3; grid-row: 2; justify-self: end; display: flex; justify-content: flex-end; width: 72px; height: 5px; border-radius: 999px; background: var(--line-soft); }
+.fill { position: relative; min-width: 3px; height: 100%; border-radius: 999px; background: var(--up); transform-origin: right center; animation-delay: calc(min(var(--i, 0), 10) * var(--step, 40ms)); }
+.fill[data-dir="down"] { background: var(--down); }
+/* Ölçeği aşan değer: sonunda 2 piksellik kesik (`laneOverflows`). */
+.fill[data-over]::after { content: ""; position: absolute; inset-block: 0; left: 5px; width: 2px; background: var(--premium-surface); }
+@media (hover: hover) and (pointer: fine) { .row:hover .ticker { color: var(--primary-ink); } }
+/* Geniş kap (tablet): ölçer ad ile yüzde arasında, tek hatta. */
+@container (min-width: 540px) {
+  .row { grid-template-columns: 36px minmax(0, 1fr) minmax(0, 1fr) minmax(5.5rem, max-content); }
+  .meter { grid-column: 3; grid-row: 1 / span 2; justify-content: flex-start; width: 100%; }
+  .fill { transform-origin: left center; }
+  .fill[data-over]::after { left: auto; right: 5px; }
+  .pct { grid-column: 4; grid-row: 1 / span 2; }
 }
 
-/* YÜZDE: hapsız, yön renginde, satırın en güçlü sayısı (gece; önce wash
-   zeminli 12/700 hap). Renk sınıfı çağıranda (`directionText`); çubuksuz
-   satırda soluk (`data-quiet`). */
-.pct {
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 22px;
-  letter-spacing: var(--track-display);
-  white-space: nowrap;
-}
-.pct[data-quiet] { opacity: 0.72; font-weight: 600; }
-
+/* `HomeLane` (bugün yalnız IndexLive kullanıyor). */
 /* ---- Şerit: 5 piksellik kulvar, üstünde 10 piksellik dolu çubuk ---- */
 .track {
   position: relative;
@@ -199,55 +163,6 @@
    zemininde: çubuğun içinde bir boşluk. */
 .bar[data-over]::after { content: ""; position: absolute; top: 0; bottom: 0; right: 4px; width: 2px; background: var(--premium-surface); }
 .bar[data-over][data-dir="down"]::after { right: auto; left: 4px; }
-
-/* ---- Eksen ---- */
-.axisRow { grid-template-rows: auto; }
-.axis {
-  grid-column: 2 / -1;
-  position: relative;
-  display: flex;
-  justify-content: space-between;
-  padding-bottom: 6px;
-  color: var(--text-muted);
-  font-size: var(--text-tiny);
-  /* tabular-nums YOK: eşit genişlikli virgül "−%4 , 1" diye açılıyordu. */
-  line-height: 16px;
-}
-.axisZero {
-  position: absolute;
-  left: 50%;
-  translate: -50% 0;
-}
-/* Sıfıra inen çentik — satırlardaki sıfır çizgisiyle aynı x. */
-.axis::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  width: 1px;
-  height: 4px;
-  margin-left: -0.5px;
-  background: var(--line-strong);
-}
-
-/* ---- Grup başlığı (Yükselenler / Düşenler) ---- */
-.groupHead { grid-template-rows: auto; }
-.groupIcon { grid-row: 1; font-size: 17px; }
-.groupLabel { grid-column: 2; }
-.groupCount { grid-column: -2 / -1; justify-self: end; }
-
-/* ---- Geniş kap: tek kat ---- */
-@container (min-width: 540px) {
-  .row {
-    grid-template-columns: var(--lead-w) minmax(0, 13.5rem) minmax(0, 1fr) minmax(5.5rem, max-content);
-    grid-template-rows: auto;
-  }
-  .lead { grid-row: 1; }
-  .laneCell { grid-column: 3; grid-row: 1; }
-  .value { grid-column: 4; align-self: center; }
-  .axis { grid-column: 3; }
-  .groupLabel { grid-column: 2 / 4; }
-}
 
 /* ÖLÇÜM 2 — 10 Kasım 2026 gece (gerçek sayfa + sahte sağlayıcı, TR ve EN,
    iki tema; önce = aynı gün akşam turu cd7e83b, aynı sahte veri):

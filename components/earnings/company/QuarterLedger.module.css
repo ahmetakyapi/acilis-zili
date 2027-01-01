@@ -54,7 +54,14 @@
 .reactionValue { font-size:15px; font-weight:700; color:var(--text-body); white-space:nowrap; }
 .reactionValue[data-tone="up"] { color:var(--up); }
 .reactionValue[data-tone="down"] { color:var(--down); }
-.note { margin-top:14px; padding-top:12px; border-top:1px solid var(--line-soft); max-width:72ch; font-size:13px; line-height:1.6; color:var(--text-muted); }
+.note { margin-top:8px; font-size:13px; line-height:1.6; color:var(--text-muted); }
+.note > p { max-width:72ch; padding-bottom:8px; }
+/* Katlamanın ortak görünümü (`FoldToggle`): mavi 14/600 + ok. */
+.note > summary { display:inline-flex; align-items:center; gap:8px; min-height:44px; color:var(--primary-ink); font-size:var(--text-small); font-weight:600; cursor:pointer; list-style:none; }
+.note > summary::-webkit-details-marker { display:none; }
+.note > summary:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; border-radius:8px; }
+.note > summary > svg { transition:transform var(--mark) var(--ease-brand); }
+.note[open] > summary > svg { transform:rotate(-180deg); }
 
 /* 760'tan itibaren satır TEK HAT: çeyrek · şerit · sayılar · sapma · tepki.
    Sütunlar bütün satırlarda aynı (alt ızgara); tepki sütunu yalnız en az bir

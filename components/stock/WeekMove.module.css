@@ -8,6 +8,8 @@
 .head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 28px; }
 /* 10 Kasım: 13/750 → 14/700, küçük kart başlığı basamağı (gerekçe AskStock.module.css). */
 .title { margin: 0; font-size: var(--text-lead); font-weight: 600; letter-spacing: var(--track-title); color: var(--text-strong); }
+/* Telefonda ortak bölüm başlığı boyu (globals.css → "TELEFONDA TEK BÖLÜM BAŞLIĞI BOYU"). */
+@media (max-width: 767px) { .title { font-size: 1.25rem; } }
 .icon { flex: none; color: var(--brass); }
 .badge {
   flex: none; padding: 2px 8px; border-radius: 999px; white-space: nowrap; line-height: 18px;
@@ -77,13 +79,14 @@
 .summary { margin: 0; font-size: var(--text-read); line-height: 1.55; color: var(--text-strong); text-wrap: pretty; animation: wm-rise .2s var(--ease-brand) both; }
 .points { border-top: 1px solid var(--line-soft); }
 .points summary {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; list-style: none; cursor: pointer;
-  font-size: var(--text-small); font-weight: 600; color: var(--text-body);
+  display: flex; align-items: center; gap: 8px; min-height: 36px; list-style: none; cursor: pointer;
+  font-size: var(--text-small); font-weight: 600; color: var(--primary-ink);
 }
 .points summary::-webkit-details-marker { display: none; }
 .points summary:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px; border-radius: 6px; }
-.plus { color: var(--primary); font-size: 18px; line-height: 1; transition: transform .18s var(--ease-brand); }
-.points[open] .plus { transform: rotate(45deg); }
+/* Katlama `FoldToggle` görünümünde: mavi 14/600 + chevron (1 Ocak 2027, önce "+"). */
+.caret { flex: none; transition: transform .22s var(--ease-brand); }
+.points[open] .caret { transform: rotate(-180deg); }
 .points ol { display: grid; gap: 10px; margin: 2px 0 6px; padding: 0; list-style: none; }
 .pointTitle { margin: 0; font-size: var(--text-read); font-weight: 600; color: var(--text-strong); }
 .pointDetail { margin: 2px 0 0; font-size: var(--text-read); line-height: 1.5; color: var(--text-body); }
@@ -147,7 +150,7 @@
    çizim keyframes'i yok (14 Kasım: `wm-reveal` çizgiyle birlikte kalktı). */
 @media (prefers-reduced-motion: reduce) {
   .summary, .loadingIcon { animation: none !important; }
-  .plus { transition: none; }
+  .caret { transition: none; }
 }
 
 /* SON 5 SEANS (19 Aralık 2026, mobil turu 3; gerekçe WeekMoveCard.tsx).
@@ -162,12 +165,12 @@
 }
 .digestFold { border-top: 1px solid var(--line-soft); }
 .digestFold > summary {
-  display: flex; min-height: 44px; align-items: center; justify-content: space-between; gap: 8px;
+  display: flex; min-height: 44px; align-items: center; gap: 8px;
   cursor: pointer; list-style: none; font-size: var(--text-small); font-weight: 600; color: var(--primary-ink);
 }
 .digestFold > summary::-webkit-details-marker { display: none; }
 .digestFold > summary:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px; border-radius: 6px; }
-.digestFold[open] .plus { transform: rotate(45deg); }
+.digestFold[open] .caret { transform: rotate(-180deg); }
 .digestFold > .digest { padding-bottom: 4px; }
 
 /* Hafta grafiğin altına, sol kolona girince (1 Ocak 2027) 1100-1399'da sayı

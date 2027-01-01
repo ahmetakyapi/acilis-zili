@@ -10,7 +10,7 @@ import { isMissingSymbol } from "@/lib/missing-symbol";
 import { SymbolAnalyses } from "@/components/earnings/SymbolAnalyses";
 import { analysisHref } from "@/lib/analysis";
 import { withLocale } from "@/lib/i18n/routing";
-import { ArrowDownRight, ArrowUpRight, SquaresFour, ChartLineUp } from "@phosphor-icons/react/dist/ssr";
+import { ArrowDownRight, ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import { MotionExperience, ScrollStage, ScrollProgress, SectionNav } from "@/components/motion/PremiumMotion";
 import styles from "./stock.module.css";
 import { ChartReadingProvider } from "@/components/stock/ChartReadingContext";
@@ -672,13 +672,11 @@ export default async function StockPage(
           {/* KURAL KONTROLÜ BURADAN (3 Ekim). Hisse seçimi kuralları en
               çok bu karttaki sayılara dayanıyor (marj, borç, 52 hafta,
               hacim); süs simgesinin yerini rapora giden bağlantı aldı. Fonda
-              kurallar anlamsız (büyüme, marj yok), orada simge kalıyor. */}
+              kurallar anlamsız (büyüme, marj yok), köşe boş kalıyor (1 Ocak 2027). */}
           <PanelHeader
             title={t.stock.metrics}
             action={
-              fundMetaOf(symbol) ? (
-                <SquaresFour className={styles.cardIcon} size={19} weight="duotone" aria-hidden />
-              ) : (
+              fundMetaOf(symbol) ? undefined : (
                 <PanelLink href={`/hisse-secimi/${symbol}`}>{t.screening.stockLink}</PanelLink>
               )
             }
@@ -737,9 +735,7 @@ export default async function StockPage(
               action={
                 isTechnicalSymbol(symbol) ? (
                   <PanelLink href={technicalHref(symbol)}>{t.technical.title}</PanelLink>
-                ) : (
-                  <ChartLineUp className={styles.cardIcon} size={19} weight="duotone" aria-hidden />
-                )
+                ) : undefined
               }
             />
             <Suspense fallback={<Skeleton className={styles.averagesSkeleton} />}>
@@ -777,11 +773,11 @@ export default async function StockPage(
             <ScorecardPanel symbol={symbol} locale={locale} t={t} />
           </Suspense>
         )}
-        <Suspense fallback={<Skeleton className="h-[330px] w-full rounded-[20px]" />}>
+        <Suspense fallback={<Skeleton className="h-[310px] w-full rounded-[20px] sm:h-[460px]" />}>
           <AnalystTrendPanel symbol={symbol} locale={locale} t={t} />
         </Suspense>
         {!isTechnicalSymbol(symbol) && (
-          <Suspense fallback={<Skeleton className="h-[420px] w-full rounded-[20px]" />}>
+          <Suspense fallback={<Skeleton className="h-[470px] w-full rounded-[20px]" />}>
             <TechnicalSnapshotPanel symbol={symbol} locale={locale} t={t} />
           </Suspense>
         )}
@@ -823,9 +819,8 @@ export default async function StockPage(
         {/* Yaklaşan bilanço, geçmiş sonuçlarla aynı bölümde; ilk fiyat ekranının boyunu uzatmaz. */}
         <Suspense
           fallback={
-            /* Yedek beklentili kartın ölçüsünde (28 Kasım 2026, karne kalkınca;
-               sahte WMT): 390'da 255, ≥768'de 170. Beklentisiz kart 185 / 103. */
-            <Skeleton className="h-[255px] w-full rounded-(--radius-xl) md:h-[170px]" />
+            /* Yedek beklentili kartın ölçüsünde (1 Ocak 2027). */
+            <Skeleton className="h-[250px] w-full rounded-(--radius-xl) md:h-[160px]" />
           }
         >
           <UpcomingEarnings symbol={symbol} locale={locale} t={t} />
@@ -869,7 +864,7 @@ export default async function StockPage(
           çapası tabloyla birlikte temettüyü de kapsıyor. Tam genişlikte
           durduğu için `wide`: yıl toplamları ile son ödemeler yan yana
           (Dividends.module.css). */}
-      <Suspense fallback={<Skeleton className="h-[300px] w-full rounded-[20px]" />}>
+      <Suspense fallback={<Skeleton className="h-[400px] w-full rounded-[20px] sm:h-[490px]" />}>
         <DividendPanel symbol={symbol} locale={locale} wide />
       </Suspense>
       </section>
@@ -899,8 +894,9 @@ export default async function StockPage(
           "N … Daha Göster" ile açılıyor (JS'siz, `FoldToggle`). Sonuç,
           yatırımcılar DAHİL: NVDA 1280'de 2640, 390'da 3513 piksel
           (İçeriden İşlemler 740 / 1076, Ünlü Yatırımcılar 459 / 753);
-          MU 3121 → 2481 ve 3911 → 3194. */}
-      <Suspense fallback={<Skeleton className="h-[600px] w-full rounded-[20px] max-[1099px]:h-[900px]" />}>
+          MU 3121 → 2481 ve 3911 → 3194.
+          1 OCAK 2027: işlemler 4 satır ve tek anahtar (377 / 501). */}
+      <Suspense fallback={<Skeleton className="h-[375px] w-full rounded-[20px] max-[1099px]:h-[465px] max-sm:h-[500px]" />}>
         <InsiderPanel symbol={symbol} locale={locale} t={t} />
       </Suspense>
 
@@ -938,7 +934,7 @@ export default async function StockPage(
       )}
 
 
-      <Suspense fallback={<Skeleton className="h-48 w-full rounded-(--radius-xl)" />}>
+      <Suspense fallback={<Skeleton className="h-[372px] w-full rounded-(--radius-xl) max-sm:h-[410px]" />}>
         <PeersCard symbol={symbol} locale={locale} t={t} />
       </Suspense>
       {/* Küratörlü çiftin üyesiyse çift sayfasına bağlantı (14 Kasım);

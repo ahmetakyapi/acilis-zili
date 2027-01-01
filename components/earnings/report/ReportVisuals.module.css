@@ -67,16 +67,13 @@
   border-radius: var(--radius-lg);
 }
 
-/* Ton farkı: güçlü yönler kartın kendi zemininde ince kenarla, riskler
-   çukurda. İkisi de mürekkep; yeşil/kırmızı yok. */
-.balanceColumn[data-kind="strength"] {
-  border: 1px solid var(--line);
-  background: var(--surface);
-}
-
-.balanceColumn[data-kind="risk"] {
-  border: 1px solid transparent;
-  background: var(--surface-sunken);
+/* KUTU İÇİNDE KUTU YOK (1 Ocak 2027): iki sütun kartın kendi zemininde,
+   aralarında tek saç çizgisi. Mürekkep; yeşil/kırmızı yok. */
+.balanceColumn { padding: 0; border-radius: 0; }
+.balanceColumn + .balanceColumn { padding-top: 16px; border-top: 1px solid var(--line-soft); }
+@media (min-width: 768px) {
+  .balanceGrid[data-columns="2"] { gap: 24px; }
+  .balanceColumn + .balanceColumn { padding: 0 0 0 24px; border-top: 0; border-left: 1px solid var(--line-soft); }
 }
 
 .balanceTitle {
@@ -97,13 +94,7 @@
   justify-content: center;
   border-radius: var(--radius-sm);
   color: var(--text-strong);
-  background: var(--surface-solid);
-  border: 1px solid var(--line);
-}
-
-.balanceColumn[data-kind="risk"] .balanceGlyph {
   background: var(--surface-elevated);
-  border-color: transparent;
 }
 
 .balanceList {
@@ -300,7 +291,6 @@ a.source:hover { border-color: var(--line-strong); background: var(--surface-ele
   overflow-wrap: anywhere;
 }
 
-a.source > svg:last-child { flex: none; color: var(--primary-ink); }
 
 /* ==========================================================================
    TUR 3 (28 Kasım 2026) — yoğunluk. Gerekçeler TSX'te yanlarında.
@@ -325,6 +315,9 @@ a.source > svg:last-child { flex: none; color: var(--primary-ink); }
 @media (min-width: 640px) {
   .sentenceFold[data-phone-only] > .sectionFoldButton,
   .sentenceFold[data-phone-only] > .sentenceFoldInput { display: none; }
+}
+@media (max-width: 639px) {
+  .sentenceFold[data-phone-closed] > .sentenceFoldInput:not(:checked) ~ p { display: none; }
 }
 .sectionFoldButton {
   display: inline-flex;
@@ -359,3 +352,21 @@ a.source > svg:last-child { flex: none; color: var(--primary-ink); }
    sayfa boyu 390'da 14.357 → 10.330, 360'ta 15.071 → 10.538, 1440'ta
    7.382 → 6.448. Okuma bölümü 390'da 5.084 → 1.995, rakamlar 3.147 → 2.610, ileriye bakış 1.018 → 902, kaynaklar 685 → 399; bölüm gövdesi
    kapalı 101, açık 605 piksel (390). Taşma, < 12 metin, < 44 hedef 0. */
+
+/* TELEFON, SADE KART (1 Ocak 2027; sahibinin sözü: "çok karışık duruyor").
+   Başlık 20/600, ikon karosu ve alt çizgi yok; kart payı panel hattında.
+   Kaynaklar kart değil, çizgiyle ayrılmış düz satır. */
+@media (max-width: 639px) {
+  .balance, .upcoming { padding: 16px calc(var(--panel-inset) - 1px); }
+  .cardHead { margin-bottom: 12px; padding-bottom: 0; border-bottom: 0; }
+  .cardHead h2 { font-size: 20px; line-height: 1.3; }
+  .cardIcon, .balanceGlyph, .sourceIcon { display: none; }
+  .balanceTitle { margin-bottom: 10px; }
+  .balanceList { gap: 10px; }
+  .balanceText { line-height: 1.5; }
+  .track { gap: 12px; }
+  .upcomingFooter { margin-top: 12px; padding-top: 12px; }
+  .sources { gap: 0; }
+  .source { padding: 8px 0; border: 0; border-radius: 0; background: none; }
+  .sources > li + li { border-top: 1px solid var(--line-soft); }
+}

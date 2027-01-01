@@ -314,6 +314,15 @@
   scale: 0.992;
 }
 
+/* HİSSE SAYFASINDA DÜZ SATIR (1 Ocak 2027; `arayuz.md` → "Ortak Dil"):
+   telefonda kartın içinde üç gri kutu vardı; satırlar saç çizgisiyle ayrılıyor. */
+@media (max-width: 767px) {
+  .otherGrid[data-wide] { gap: 0; }
+  .otherGrid[data-wide] .other { padding: 0.5rem 0; border-radius: 0; background: none; }
+  .otherGrid[data-wide] li + li { border-top: 1px solid var(--line-soft); }
+  .otherGrid[data-wide] .otherLogo { box-shadow: 0 0 0 2px var(--surface); }
+}
+
 /* TELEFONDA KİMLİK YETER (29 Kasım, Görsel Tur 9; sahibinin isteği: "her
    ekran mobilde çok iyi durmalı… kolay anlaşılabilir"). 390'da iki kartın
    her biri alt sektör, piyasa değeri ve günlük değişim üçlüsü taşıyordu;

@@ -273,7 +273,7 @@ export default async function EarningsWeekPage(props: PageProps<"/bilancolar/haf
         <WeekBody monday={monday} range={range} today={today} readerToday={readerToday} locale={locale} t={t} />
       </Suspense>
 
-      <GuideHint headerArt="bilancolar" label={t.guide.contextLabel} locale={locale} slugs={["bilanco"]} />
+      <GuideHint label={t.guide.contextLabel} locale={locale} slugs={["bilanco"]} />
     </MotionExperience>
   );
 }

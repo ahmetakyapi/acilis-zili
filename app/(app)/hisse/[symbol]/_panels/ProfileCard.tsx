@@ -186,7 +186,7 @@ export async function ProfileCard({
         />
       }
     />
-    <div className={styles.profileBody}>
+    <div className={styles.profileBody} data-short={standing ? undefined : ""}>
       {/* KARTIN KAHRAMANI PİYASA DEĞERİ (24 Eylül; 1 Ocak 2027'de kapaktan
           kalktı, sayfada yalnız burada). Yanında sırası, altında kulvarı. */}
       {marketCap !== null && (

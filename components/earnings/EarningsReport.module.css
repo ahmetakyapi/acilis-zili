@@ -1563,3 +1563,41 @@
   }
   .coverBarAction > svg { width: 19px; height: 19px; }
 }
+
+/* ==========================================================================
+   TELEFON, SADE KAPAK VE KARTLAR (1 Ocak 2027; sahibinin sözü: "çok karışık
+   duruyor … apple google nasıl yapardı"). Kapaktaki iki gri kutu (ölçüler,
+   görüş) kartın kendi zeminine indi, ayrım tek saç çizgisi; panel başlıkları
+   20/600, ikon dairesi ve alt çizgi yok; CEO alıntısı çerçevesiz, konuları
+   hap değil künye satırı. 640 ve üstü aynı.
+   ========================================================================== */
+@media (max-width: 639px) {
+  .cover .coverResults { padding: 14px 0 0; border: 0; border-top: 1px solid var(--line-soft); border-radius: 0; background: none; }
+  .cover > .assessment { padding: 16px 0 0; border: 0; border-top: 1px solid var(--line-soft); border-radius: 0; background: none; }
+  .assessment .verdictPanel { gap: 12px; padding-bottom: 14px; }
+  .assessment .verdictTarget { padding-top: 14px; border-top-color: var(--line-soft); }
+  .cover .assessment .coverFacts { gap: 14px; padding-top: 14px; border-top-color: var(--line-soft); }
+  .assessment .coverFacts > dl { padding-top: 12px; border-top-color: var(--line-soft); }
+  .assessment .coverFacts > dl > div { padding: 8px 0; }
+  .panelHead.panelHead { margin-bottom: 10px; padding-bottom: 0; border-bottom: 0; }
+  .panelHead.panelHead > span:first-child { display: none; }
+  .panelHead.panelHead h2, .chartHead.chartHead h2 { font-size: 20px; line-height: 1.3; }
+  .ceoQuote.ceoQuote { margin-inline: var(--panel-inset); padding: 4px 0 4px 16px; border-top: 0; border-bottom: 0; }
+  .ceoQuote.ceoQuote blockquote { padding-top: 0; border-top: 0; font-size: 18px; }
+  .ceoQuote ul { gap: 0 12px; }
+  .ceoQuote li { padding: 0; background: none; color: var(--text-muted); }
+  /* Kutusuz bölüm panelin metin hattında; özet girişi CEO alıntısının mavi
+     hattını ikinci kez taşımaz. */
+  .analysisPanel.analysisPanel { padding: 8px var(--panel-inset) 0; }
+  .summaryPanel.summaryPanel { padding: 16px calc(var(--panel-inset) - 1px) 12px; }
+  .summaryProse.summaryProse { gap: 6px; }
+  .summaryLead.summaryLead { padding: 0; border-left: 0; font-size: 17px; line-height: 1.55; }
+  .assessment .verdictHeadline { line-height: 1.55; }
+  .analysisGrid.analysisGrid { gap: 0; }
+  .analysisGrid > .analysisItem { padding-block: 14px 6px; }
+  .analysisGrid > .analysisItem:first-child { border-top: 0; }
+  .analysisItem.analysisItem h3 { margin-bottom: 0; font-size: 18px; }
+  .analysisItem.analysisItem p { padding-top: 8px; line-height: 1.65; }
+  /* Taban yükseklik TSX'te satır içi; telefonda grafik üçte bir kısa. */
+  .revenuePlot.revenuePlot { min-height: 190px !important; }
+}

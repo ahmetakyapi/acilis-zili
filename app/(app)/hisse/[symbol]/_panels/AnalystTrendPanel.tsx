@@ -122,7 +122,10 @@ export async function AnalystTrendPanel({ symbol, locale, t }: { symbol: string;
               ölçek dönemin en büyük farkı. Şerit kovanın rengini taşır
               (lejant) ama yönü renklendirmez: Sat'taki artı "kötü" diye
               boyanmaz (dosyanın başındaki karar). Satır sayısı ve boyu aynı;
-              Skor Kartı'yla denge değişmedi (ölçüm visuals.module.css). */}
+              Skor Kartı'yla denge değişmedi (ölçüm visuals.module.css).
+              TELEFONDA KATLI (1 Ocak 2027): aynı farklar alttaki tabloda,
+              renklerin adı hemen üstteki Analist Görüşleri'nde; liste <640'ta
+              basılmaz (visuals.module.css → `.bucketList`). */}
           <figcaption className={visuals.bucketList}>
             <span className={visuals.bucketHead} aria-hidden>
               <span />

@@ -1,7 +1,6 @@
 import type { CSSProperties } from "react";
-import { type Locale } from "@/lib/i18n";
 import { laneOverflows } from "@/lib/home-figures";
-import { cn, directionOf, formatPercent } from "@/lib/utils";
+import { cn, directionOf } from "@/lib/utils";
 import styles from "./HomeLanes.module.css";
 
 /**
@@ -37,6 +36,9 @@ import styles from "./HomeLanes.module.css";
  * Sıfır ORTADA (bantta veriden): iki panel de iki yönlü okunuyor
  * (yükselenler / düşenler alt alta tek ayrışan grafik) ve eksenin üstündeki
  * etiket simetrik ±ölçek.
+ *
+ * 1 OCAK 2027: Hareketler bu şeridi ve eksenini (`LaneAxis`, silindi)
+ * bıraktı (gerekçe DayMovers.tsx → dördüncü tur); tek kullanan `IndexLive`.
  */
 export function HomeLane({
   change,
@@ -64,34 +66,5 @@ export function HomeLane({
         />
       )}
     </span>
-  );
-}
-
-/**
- * Ölçeğin EKSENİ — "Ortak Ölçek ±%4,1" künyesinin yerine (8 Kasım).
- * Künye başlığın sağında bir sayıydı; okur onu şeritlere kendisi taşımak
- * zorundaydı. Eksen şeritlerle aynı ızgara sütununda, aynı sol ve sağ
- * hatta: uçlar −/+ ölçek, ortada 0 ve sıfır çizgisine inen kısa çentik.
- * Görsel bir kopya; ekran okuyucuya tek cümle (`label`).
- */
-export function LaneAxis({
-  scale,
-  locale,
-  label,
-  className,
-}: {
-  scale: number;
-  locale: Locale;
-  label: string;
-  className?: string;
-}) {
-  return (
-    <div role="img" aria-label={label} className={cn(styles.row, styles.axisRow, className)}>
-      <span aria-hidden className={styles.axis}>
-        <span className={styles.axisMin}>{formatPercent(-scale, locale, 1)}</span>
-        <span className={styles.axisZero}>0</span>
-        <span className={styles.axisMax}>{formatPercent(scale, locale, 1)}</span>
-      </span>
-    </div>
   );
 }

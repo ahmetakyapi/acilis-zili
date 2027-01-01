@@ -95,6 +95,7 @@ export function ReportReading({
                   paragraphs={row.summary.slice(1)}
                   budget={SUMMARY_REST_BUDGET}
                   phoneOnly
+                  phoneClosed
                   render={(text) => <RichText text={text} linker={linker} />}
                   moreLabel={t.analysis.readMore}
                   lessLabel={t.analysis.readLess}
@@ -174,6 +175,10 @@ export function ReportReading({
                       id={`report-section-${index + 1}-more`}
                       paragraphs={[section.body]}
                       budget={SECTION_BUDGET}
+                      /* Telefonda yalnız başlık (1 Ocak 2027): başlıklar
+                         tam cümle, beşi alt alta değerlendirmenin özeti.
+                         390'da bölüm 290 → ~130 piksel. */
+                      phoneClosed
                       render={(text) => <RichText text={text} linker={linker} />}
                       moreLabel={t.analysis.readMore}
                       lessLabel={t.analysis.readLess}

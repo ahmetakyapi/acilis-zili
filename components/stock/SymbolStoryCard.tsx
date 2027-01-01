@@ -8,7 +8,7 @@ import { cn, directionOf, directionText, formatEtDateLong, formatPercent, format
 import styles from "./SymbolStoryCard.module.css";
 
 /** Ayakta kaç logo — fazlası "+N" karosu. */
-const FOOT_LOGOS = 4;
+const FOOT_LOGOS = 3;
 
 /**
  * Şirket sayfasının mercek kartı — KOMPAKT (29 Kasım 2026, Görsel Tur 9).
@@ -45,11 +45,13 @@ export function SymbolStoryCard({
   const shown = cast.slice(0, total === FOOT_LOGOS + 1 ? FOOT_LOGOS + 1 : FOOT_LOGOS);
   const rest = Math.max(0, total - shown.length);
   const lead = cast[0];
+  /* Sembol yazılmıyor (1 Ocak 2027): sayfa zaten o şirketin; künye dar
+     kartta iki satıra kırılıyordu. */
   const reading =
     lead && lead.sinceEvent !== null
-      ? { caption: `${lead.symbol} · ${t.stories.sinceEvent}`, value: formatPercent(lead.sinceEvent, locale), tone: directionOf(lead.sinceEvent) }
+      ? { caption: t.stories.sinceEvent, value: formatPercent(lead.sinceEvent, locale), tone: directionOf(lead.sinceEvent) }
       : lead?.lastClose
-        ? { caption: `${lead.symbol} · ${t.stories.lastClose}`, value: formatPrice(lead.lastClose.price, locale, { currency: true }), tone: null }
+        ? { caption: t.stories.lastClose, value: formatPrice(lead.lastClose.price, locale, { currency: true }), tone: null }
         : null;
 
   return (

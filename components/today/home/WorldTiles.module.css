@@ -34,72 +34,40 @@
    Ölçüm (sahte sağlayıcı, iki tema): panel 390'da 508 → 526 (beş satır
    + iki bölge başlığı; karo ızgarası 2+2+1 idi), satır 52; hap sağ kenarı
    beş satırda aynı. olc.mjs 1440/1024/390/360: yatay taşma 0, kırpık 0. */
+/* ALTINCI TUR (1 Ocak 2027): bölge başlığı ve hap yok, ortak liste satırı
+   [bayrak 36 | ad 16/600, endeks 14 | yüzde 18/600] (gerekçe WorldStrip.tsx). */
 .panel { min-width: 0; }
-.groups { display: grid; align-content: start; gap: 14px; padding: 0 16px 14px; }
-@media (min-width: 640px) { .groups { padding-inline: 20px; } }
-.group { display: grid; min-width: 0; }
-.region {
-  margin: 0; padding-bottom: 4px;
-  color: var(--text-muted); font-size: var(--text-small); font-weight: 500; line-height: 1.3;
-}
-.list { display: grid; margin: 0; padding: 0; list-style: none; }
-.list > li { min-width: 0; border-top: 1px solid var(--line-soft); }
-
+.list { display: grid; margin: 0; padding: 0 calc(var(--panel-inset, 21px) - 1px) 8px; list-style: none; }
+.list > li { min-width: 0; }
 .row {
-  --row-out: 8px;
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) auto;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
   align-items: center;
   column-gap: 12px;
-  min-height: 52px;
-  margin-inline: calc(var(--row-out) * -1);
-  padding: 8px var(--row-out);
-  border-radius: var(--radius-sm);
-  transition: background-color 180ms var(--ease-brand);
+  min-height: 56px;
+  border-radius: 8px;
 }
 .flag {
-  display: grid; place-items: center; width: 28px; height: 28px;
-  border-radius: 7px; background: var(--surface-sunken);
-  font-size: 18px; line-height: 1;
+  display: grid; place-items: center; width: 36px; height: 36px;
+  border-radius: 999px; background: var(--surface-sunken);
+  font-size: 20px; line-height: 1;
 }
-.who { display: grid; gap: 1px; min-width: 0; }
-.name { min-width: 0; overflow: hidden; color: var(--text-strong); font-size: var(--text-base); font-weight: 600; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
-.meta { display: flex; flex-wrap: wrap; gap: 0 8px; min-width: 0; color: var(--text-muted); font-size: var(--text-small); font-weight: 400; line-height: 1.35; }
-.note { font-weight: 500; }
-
-/* Değer hapı: tek kalın öğe (600), yön üçgeni + işaretsiz yüzde; sabit en
-   az genişlik sütunu hizalar. */
-.pill {
-  --tone-wash: transparent;
-  --tone-ink: var(--text-body);
-  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-  min-width: 96px; height: 34px; padding-inline: 10px; /* değer satırın cevabı: 15 → 18 punto, hap 84×30 → 96×34 (29 Aralık 2026) */
-  border-radius: 999px;
-  background:
-    linear-gradient(color-mix(in srgb, var(--tone-wash) calc(var(--heat, 0) * 100%), transparent) 0 0),
-    var(--surface-sunken);
-  color: var(--tone-ink);
-  font-size: var(--text-lead); font-weight: 600; letter-spacing: var(--track-title); line-height: 1; white-space: nowrap;
-}
-.pill[data-tone="up"] { --tone-wash: var(--up-wash); --tone-ink: var(--up); }
-.pill[data-tone="down"] { --tone-wash: var(--down-wash); --tone-ink: var(--down); }
-.pill[data-state="lastClose"], .pill[data-state="missing"] { color: var(--text-muted); }
-.pill[data-state="missing"] { font-size: var(--text-small); font-weight: 500; }
-.tri { font-size: max(0.72em, 13px); line-height: 1; }
+.who { display: grid; min-width: 0; }
+.name { overflow: hidden; color: var(--text-strong); font-size: 16px; font-weight: 600; letter-spacing: var(--track-title); line-height: 22px; text-overflow: ellipsis; white-space: nowrap; transition: color 180ms var(--ease-brand); }
+.meta { overflow: hidden; color: var(--text-muted); font-size: 14px; line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
+.reading { display: grid; justify-items: end; }
+.value { font-size: 18px; font-weight: 600; letter-spacing: var(--track-title); line-height: 22px; white-space: nowrap; }
+.value[data-state="lastClose"], .value[data-state="missing"] { color: var(--text-muted); }
+.value[data-state="missing"] { font-size: 14px; font-weight: 500; }
 
 /* Geri bildirim tonla (hareket.md: hover'da kaldırma yok). */
-@media (hover: hover) and (pointer: fine) {
-  .row:hover { background: var(--primary-tint); }
-}
-.row:focus-visible { outline: 2px solid var(--line-focus); outline-offset: -2px; }
-.row:active { background: var(--primary-tint); }
-@media (prefers-reduced-motion: reduce) { .row { transition: none; } }
+@media (hover: hover) and (pointer: fine) { .row:hover .name { color: var(--primary-ink); } }
+.row:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .name { transition: none; } }
 
 /* TABLET ÇİFTİ (768–1279): panel Hareketler'in boyuna gerili (PanelPair
-   `.fill` sütun flex'i). Gruplar aradaki payı satır sayılarıyla orantılı
-   alır (`--n`), satırlar eşit uzar; pay panel araları değil satırların kendisi. */
+   `.fill` sütun flex'i); satırlar payı eşit alır. */
 @media (min-width: 768px) and (max-width: 1279px) {
-  .groups { flex: 1; display: flex; flex-direction: column; }
-  .group { display: flex; flex: var(--n, 1) 1 auto; flex-direction: column; }
   .list { flex: 1; grid-auto-rows: 1fr; }
+  .list > li { display: grid; }
 }

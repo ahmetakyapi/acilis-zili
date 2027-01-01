@@ -47,7 +47,7 @@ export const calendarVisualsTr = {
        kelime normal), sütun altındaki bağlantı ve sade günlerin sözü. */
     dayCountOne: "{count} Bilanço",
     dayCountMany: "{count} Bilanço",
-    moreCompanies: "+{count} Şirket Daha",
+    moreCompanies: "{count} Şirket Daha",
     /** Hiç bilanço olmayan iş günü. */
     emptyDay: "Bilanço Yok",
     /** Tam tatil gününün kısa adı. */
@@ -214,7 +214,7 @@ export const calendarVisualsEn: typeof calendarVisualsTr = {
     marketClosed: "Market Closed",
     dayCountOne: "{count} Report",
     dayCountMany: "{count} Reports",
-    moreCompanies: "+{count} More Companies",
+    moreCompanies: "{count} More Companies",
     emptyDay: "No Reports",
     closedShort: "Holiday",
   },

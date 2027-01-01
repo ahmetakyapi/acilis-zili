@@ -90,12 +90,10 @@ table.emWide tr.emDivider + tr > * { border-top:0; }
    → "SATIR SATIR YER VE UZAKLIK"). Ad · taraf · uzaklık hapı üç hizalı sütun;
    hap `max-content` sütunda (sabit genişlikte sıkışmasın, arayuz.md). */
 .maReading > p { font-size: var(--text-base); font-weight: 500; color: var(--text-body); }
-.maReading > ul.maRows { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr) max-content; gap: 0; }
-.maReading > ul.maRows > li { display: contents; }
-.maReading > ul.maRows > li > * { display: flex; min-height: 34px; align-items: center; border-top: 1px solid var(--line-soft); }
+.maReading > ul.maRows { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr) max-content; gap: 0 12px; }
+/* ÇİZGİ SATIRIN KENDİSİNDE (1 Ocak 2027). Satır `contents`ti, çizgiyi üç hücre
+   ayrı çiziyordu: sütun aralarında kesik, hapın altında hiç yok. Alt ızgara
+   hizayı korur, çizgi tek parça. */
+.maReading > ul.maRows > li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; min-height: 40px; align-items: center; border-top: 1px solid var(--line-soft); }
 .maRows > li > :first-child { color: var(--text-body); font-size: var(--text-small); font-weight: 500; }
 .maSide { color: var(--text-muted); font-size: var(--text-small); font-weight: 500; }
-/* Çizgi kesintisiz (1 Ocak 2027): sütun aralığı boşluk değil dolgu, yoksa kıl
-   çizgi üç parçaya bölünüyordu; hap ilk iki sütunun çizgisinin altında. */
-.maReading > ul.maRows > li > :not(:last-child) { padding-inline-end: 12px; }
-.maReading > ul.maRows > li > :last-child { align-self: center; justify-self: end; min-height: 0; border-top: 0; }

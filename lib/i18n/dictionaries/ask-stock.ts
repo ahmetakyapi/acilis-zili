@@ -31,7 +31,6 @@ export const askStockTr = {
   /* Sohbet açılışı (24 Kasım): boş sohbetin karşılaması ve öneri
      kartlarının konu künyesi (Title Case). `{name}` şirketin kısa adı. */
   welcomeTitle: "{name} Hakkında Ne Merak Ediyorsun?",
-  welcome: "Fiyat, bilanço, analist ve haber verisinden yanıtlarım; her sayı bu sayfadaki veriden gelir.",
   topics: {
     earningsOut: "Bilanço",
     earningsReaction: "Bilanço Tepkisi",
@@ -99,7 +98,6 @@ export const askStockTr = {
   },
   newsLabel: "Kaynak Haberler",
   session: "{date} Kapanışına Kadar Veri",
-  signedOut: "Bu hisse hakkında merak ettiğini sor; Claude yanıtı yalnız bu sayfadaki veriden yazar, al/sat tavsiyesi vermez. Soru sormak için giriş yap.",
   signIn: "Giriş Yap ve Sor",
   memberQuota: "Üyelere Günde {limit} Soru",
   errors: {
@@ -112,7 +110,7 @@ export const askStockTr = {
     error: "Yanıt şu an alınamadı; birazdan yeniden dene.",
   },
   disclosure:
-    "Yanıtlar Claude ile, yalnız bu sayfadaki veriden ve son tamamlanmış seansın kapanışından yazılır; yanıttaki her sayının veride geçmesi gerekir. Yatırım tavsiyesi değildir.",
+    "Yanıtları Claude bu sayfadaki veriden ve son kapanıştan yazar. Yatırım tavsiyesi değildir.",
 };
 
 export const askStockEn: typeof askStockTr = {
@@ -128,7 +126,6 @@ export const askStockEn: typeof askStockTr = {
   you: "You",
   claude: "Claude",
   welcomeTitle: "What Do You Want to Know About {name}?",
-  welcome: "I answer from price, earnings, analyst and news data; every number comes from this page.",
   topics: {
     earningsOut: "Earnings",
     earningsReaction: "Earnings Reaction",
@@ -194,7 +191,6 @@ export const askStockEn: typeof askStockTr = {
   },
   newsLabel: "Source Headlines",
   session: "Data Through the {date} Close",
-  signedOut: "Ask what you want to know about this stock; Claude answers only from the data on this page and gives no buy or sell advice. Sign in to ask.",
   signIn: "Sign In and Ask",
   memberQuota: "{limit} Questions a Day for Members",
   errors: {
@@ -207,7 +203,7 @@ export const askStockEn: typeof askStockTr = {
     error: "Couldn't get an answer right now; try again shortly.",
   },
   disclosure:
-    "Answers are written with Claude only from this page's data and the last completed session's close; every number in an answer must appear in that data. Not investment advice.",
+    "Claude writes the answers from this page's data and the last close. Not investment advice.",
 };
 
 export type AskStockLabels = typeof askStockTr;

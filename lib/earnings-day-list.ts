@@ -18,6 +18,17 @@
  * aynı listeyi bassın).
  */
 
+/**
+ * GÜNLERİN SIRASI (1 Ocak 2027). Liste pazartesiden başlıyordu; perşembe
+ * günü gelen okur önce üç bitmiş günü geçiyordu, telefon ajandası ise
+ * bugünden açılıyor. Bugün ve sonrası takvim sırasında önce, biten günler
+ * ardından EN YENİSİ önce (hafta bitmişse son gün başta). Girdi artan
+ * sıralı; `today` işlem günü (ET), ajandayla aynı.
+ */
+export function fromToday<T extends { date: string }>(days: readonly T[], today: string): T[] {
+  return [...days.filter((day) => day.date >= today), ...days.filter((day) => day.date < today).reverse()];
+}
+
 /** Tam satırın piyasa değeri eşiği (bilanço briefi, 21 Aralık 2026). */
 export const FEATURED_MIN_CAP = 1e9;
 /** Günde en çok bu kadar tam satır; fazlası katlamaya. */

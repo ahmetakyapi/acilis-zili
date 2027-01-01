@@ -5,113 +5,13 @@
  * cümle çıplak rakamdan iyidir. Hepsi saf: girdi sayı, çıktı metin ya da
  * ölçek. Testleri `tests/stock-lines.test.ts`.
  *
- * Eşikler ekranda okunan yuvarlamaya göre seçildi: "%0,0 yükseldi" ya da
- * "zirvenin %0 altında" yazılmasın diye yuvarlanınca sıfır olan değer
- * yönsüz ("yatay", "tepede") okunur.
+ * Karşılama cümlesi ve 52 hafta cümlesi (`heroStatusLine`, `week52Line`,
+ * `bandDistance`) 1 Ocak 2027'de silindi: ekranda kullanıcıları kalmamıştı.
  */
 import type { Dictionary } from "@/lib/i18n";
 import { formatPercentPlain } from "@/lib/utils";
 
 type Copy = Dictionary["stockHero"];
-
-/** Haftalık değişim bu mutlak değerin altında "yatay" (tek basamakta %0,0). */
-export const WEEK_FLAT_PCT = 0.05;
-/** Piyasaya göre fark bu puandan küçükse cümleye eklenmez (gürültü). */
-export const MARKET_GAP_PTS = 0.5;
-/** 52 hafta ucuna bu yüzdeden yakınsa "çok yakın" (tam sayıda %0–1). */
-export const NEAR_END_PCT = 1.5;
-
-function capitalize(text: string, locale: string): string {
-  if (!text) return text;
-  const tag = locale === "en" ? "en-US" : "tr-TR";
-  return text.charAt(0).toLocaleUpperCase(tag) + text.slice(1);
-}
-
-/** Dipten ve tepeden yüzde uzaklık; eksen çizilemiyorsa null. */
-export function bandDistance(
-  price: number | null,
-  low: number | null,
-  high: number | null,
-): { fromLow: number; fromHigh: number } | null {
-  if (price === null || low === null || high === null) return null;
-  if (!(low > 0) || !(high > low) || price < low || price > high) return null;
-  return { fromLow: ((price - low) / low) * 100, fromHigh: ((high - price) / high) * 100 };
-}
-
-/**
- * Karşılama ekranının durum cümlesi: en çok iki parça — haftanın yönü
- * (piyasadan belirgin ayrıştıysa onunla) ve 52 haftalık konum.
- * "Son 5 seansta %1,7 yükseldi, S&P 500'ün önünde; 52 haftalık zirvesinin %23 altında."
- *
- * TEKRAR YOK (19 Aralık 2026, birleştirme incelemesi 4. bulgu). Hisse
- * kahramanında yüzde hemen üstteki "5 Seans" hapında, 52 haftalık uzaklık
- * hemen alttaki şeridin cümlesinde ("Tepeye %23 uzakta…") yazılıyordu ve
- * cümle ikisini de bir kez daha okutuyordu. `weekInPill` verilince haftalık
- * parça yüzdeyi değil PİYASAYA GÖRE FARKI söyler ("Son 5 seansta S&P 500'ün
- * 2,1 puan önünde"; kıyas yoksa parça düşer); 52 haftalık konum çağıran
- * şeridi basıyorsa hiç verilmez (`fromHighPct: null`).
- */
-export function heroStatusLine(
-  input: {
-    weekPct: number | null;
-    marketWeekPct: number | null;
-    fromHighPct: number | null;
-    fromLowPct: number | null;
-  },
-  copy: Pick<Copy, "weekUp" | "weekDown" | "weekFlat" | "aheadOfMarket" | "behindMarket" | "nearHigh" | "nearLow" | "belowHigh"> &
-    Partial<Pick<Copy, "vsMarketAhead" | "vsMarketBehind" | "vsMarketLevel">>,
-  locale: string,
-  options: { weekInPill?: boolean } = {},
-): string | null {
-  const parts: string[] = [];
-  const { weekPct, marketWeekPct, fromHighPct, fromLowPct } = input;
-  if (options.weekInPill) {
-    if (
-      weekPct !== null && Number.isFinite(weekPct) && marketWeekPct !== null && Number.isFinite(marketWeekPct) &&
-      copy.vsMarketAhead && copy.vsMarketBehind && copy.vsMarketLevel
-    ) {
-      const gap = weekPct - marketWeekPct;
-      const pts = new Intl.NumberFormat(locale === "en" ? "en-US" : "tr-TR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })
-        .format(Math.abs(gap));
-      parts.push(
-        Math.abs(gap) < MARKET_GAP_PTS
-          ? copy.vsMarketLevel
-          : (gap > 0 ? copy.vsMarketAhead : copy.vsMarketBehind).replace("{pts}", pts),
-      );
-    }
-  } else if (weekPct !== null && Number.isFinite(weekPct)) {
-    const pct = formatPercentPlain(weekPct, locale, 1);
-    let week =
-      Math.abs(weekPct) < WEEK_FLAT_PCT
-        ? copy.weekFlat
-        : (weekPct > 0 ? copy.weekUp : copy.weekDown).replace("{pct}", pct);
-    if (marketWeekPct !== null && Number.isFinite(marketWeekPct)) {
-      const gap = weekPct - marketWeekPct;
-      if (Math.abs(gap) >= MARKET_GAP_PTS) week += `, ${gap > 0 ? copy.aheadOfMarket : copy.behindMarket}`;
-    }
-    parts.push(week);
-  }
-  if (fromHighPct !== null && Number.isFinite(fromHighPct)) {
-    if (fromHighPct < NEAR_END_PCT) parts.push(copy.nearHigh);
-    else if (fromLowPct !== null && fromLowPct < NEAR_END_PCT) parts.push(copy.nearLow);
-    else parts.push(copy.belowHigh.replace("{pct}", formatPercentPlain(fromHighPct, locale, 0)));
-  }
-  if (parts.length === 0) return null;
-  return `${capitalize(parts.join("; "), locale)}.`;
-}
-
-/** 52 Haftalık Aralık şeridinin altındaki tek cümle. */
-export function week52Line(
-  distance: { fromLow: number; fromHigh: number } | null,
-  copy: Pick<Copy, "bandToHigh" | "bandAtHigh" | "bandAtLow">,
-  locale: string,
-): string | null {
-  if (!distance) return null;
-  if (Math.round(distance.fromHigh) === 0) return copy.bandAtHigh;
-  const high = formatPercentPlain(distance.fromHigh, locale, 0);
-  if (Math.round(distance.fromLow) === 0) return copy.bandAtLow.replace("{pct}", high);
-  return copy.bandToHigh.replace("{pct}", high).replace("{low}", formatPercentPlain(distance.fromLow, locale, 0));
-}
 
 export type TargetScale = {
   /** Ölçeğin uçları: en düşük/en yüksek hedef ve fiyatın en dışı. */

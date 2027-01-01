@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { byCapDesc, dayBadge, FEATURED_MAX, splitDay, SPARSE_FEATURED } from "../lib/earnings-day-list";
+import { byCapDesc, dayBadge, FEATURED_MAX, splitDay, SPARSE_FEATURED, fromToday } from "../lib/earnings-day-list";
 
 const row = (symbol: string, marketCap: number | null, pinned = false) => ({ symbol, marketCap, pinned });
 
@@ -57,4 +57,14 @@ test("beklentisi olmayan büyük fon tam satıra girmez; yalnız fon günü tam 
   ];
   assert.equal(splitDay(funds).featured.length, 0);
   assert.equal(splitDay(funds).rest.length, 2);
+});
+
+test("gün listesi bugünden başlar, biten günler sonda en yenisi önce", () => {
+  const days = ["2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31"].map((date) => ({ date }));
+  const order = (today: string) => fromToday(days, today).map((day) => day.date.slice(8));
+  assert.deepEqual(order("2026-12-30"), ["30", "31", "29", "28"]);
+  assert.deepEqual(order("2026-12-28"), ["28", "29", "30", "31"]);
+  // Cuma tatili: haftanın bütün günleri bitti, liste perşembeden açılır.
+  assert.deepEqual(order("2027-01-01"), ["31", "30", "29", "28"]);
+  assert.deepEqual(order("2026-12-27"), ["28", "29", "30", "31"]);
 });

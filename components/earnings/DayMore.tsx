@@ -79,6 +79,10 @@ export function DayMore({
         aria-controls={mounted ? regionId : undefined}
         className={styles.moreToggle}
       >
+        {/* Katlamanın ortak görünümü (1 Ocak 2027): solda mavi metin + ok;
+            logolar satırın sağında, içinde kimin olduğunu söyler. */}
+        <span className={styles.moreLabel}>{label}</span>
+        <CaretDown aria-hidden weight="bold" className={styles.moreCaret} />
         {peek.length > 0 && (
           <span aria-hidden className={styles.peek}>
             {peek.map((item) => (
@@ -86,8 +90,6 @@ export function DayMore({
             ))}
           </span>
         )}
-        <span className={styles.moreLabel}>{label}</span>
-        <CaretDown aria-hidden weight="bold" className={styles.moreCaret} />
       </button>
       {mounted && (
         <div id={regionId} className={styles.moreBody} inert={!open}>

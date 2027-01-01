@@ -25,9 +25,11 @@
    metnin ÜSTÜNDE tek satırda (dar ekrandaki sıra), metin kartın tüm
    genişliğini alıyor. Satır ölçüsü gövdenin kendi sınırında (BriefBody). */
 
-/* KÜNYE MANŞETİN ALTINDA (6 Kasım). Tarih, dönem rozeti ve imza tek satır;
-   aralarında 3 piksellik nokta. Satır manşetle 10 piksel, ölçü kuyusuyla
-   kuyunun kendi 18 piksellik aralığı. */
-.byline { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin-top:10px; color:var(--text-muted); font-size:var(--text-tiny); font-weight:600; line-height:20px; }
-.bylineNext { margin-top:2px; color:var(--text-muted); font-size:var(--text-tiny); font-weight:600; line-height:20px; }
-.bylineDot { width:3px; height:3px; border-radius:999px; background:var(--line-strong); }
+/* KÜNYE MANŞETİN ALTINDA (6 Kasım). 1 Ocak 2027'den beri düz metin satırı:
+   rozet ve ayrı nokta öğesi yok (gerekçe BriefSwitch.tsx). */
+.byline { margin-top:8px; color:var(--text-muted); font-size:13px; font-weight:500; line-height:20px; }
+.bylineNext { color:var(--text-muted); font-size:13px; font-weight:500; line-height:20px; }
+/* TELEFONDA MANŞET BÖLÜM BAŞLIĞI BOYUNDA (1 Ocak 2027): 25 puntoluk üç satır
+   sayfadaki öteki kart başlıklarından (20/600) iriydi. Çift sınıf
+   `TodayExperience` `.brief h2` kuralını aşmak için. */
+@media (max-width:639px) { .main .headline.headline { font-size:20px; line-height:1.25; } }

@@ -44,7 +44,6 @@ export async function AskStockPanel({ symbol, locale, t }: { symbol: string; loc
       limit={quota.limit}
       owner={quota.owner}
       suggestions={suggestions}
-      intro={t.stockHero.askIntro}
     />
   );
 }

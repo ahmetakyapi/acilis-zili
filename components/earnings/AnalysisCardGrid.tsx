@@ -89,15 +89,20 @@ export function AnalysisCardGrid({
                   <span className={styles.period}>{row.periodLabel}</span>
                 </span>
               </div>
-              {row.outcome && row.outcomeText && (
+              {/* Sapma zaten renkli sayı ve şeritle yazılıysa rozet basılmaz
+                  (1 Ocak 2027): kartta tek hap çeşidi, görüş hapı.
+                  "Beklentide" kalır: yarım sentlik farkın büyük yüzdesi yön gibi okunmasın. */}
+              {row.outcome && row.outcomeText && (row.epsFigure?.pct != null && row.outcome !== "inline" ? (
+                <span className="sr-only">{row.outcomeText}</span>
+              ) : (
                 <OutcomeBadge outcome={row.outcome} label={row.outcomeText} />
-              )}
+              ))}
             </div>
 
             {figures.length > 0 && (
               <dl className={styles.figures}>
                 {figures.map(({ key, label, figure, scale }) => (
-                  <Figure key={key} label={label} figure={figure} scale={scale} />
+                  <Figure key={key} label={label} figure={figure} scale={scale} neutral={row.outcome === "inline" && (key === "eps" || !row.epsFigure)} />
                 ))}
               </dl>
             )}
@@ -108,8 +113,8 @@ export function AnalysisCardGrid({
                 {row.dateText}
                 {row.timingText && (
                   <>
-                    <span aria-hidden> · </span>
-                    {row.timingText}
+                    <span aria-hidden className={styles.timing}> · </span>
+                    <span className={styles.timing}>{row.timingText}</span>
                   </>
                 )}
               </span>
@@ -129,8 +134,8 @@ export function AnalysisCardGrid({
   );
 }
 
-function Figure({ label, figure, scale }: { label: string; figure: FigureView; scale: number }) {
-  const tone = figure.pct === null ? null : figure.pct > 0 ? "up" : figure.pct < 0 ? "down" : null;
+function Figure({ label, figure, scale, neutral }: { label: string; figure: FigureView; scale: number; neutral: boolean }) {
+  const tone = neutral || figure.pct === null ? null : figure.pct > 0 ? "up" : figure.pct < 0 ? "down" : null;
   return (
     <div className={styles.figure}>
       <dt>{label}</dt>
@@ -143,7 +148,7 @@ function Figure({ label, figure, scale }: { label: string; figure: FigureView; s
       {figure.note && <dd className={styles.note}>{figure.note}</dd>}
       {figure.pct !== null && (
         <dd className={styles.lane}>
-          <MetricStrip value={figure.pct} scale={scale} />
+          <MetricStrip value={figure.pct} scale={scale} neutral={neutral} />
         </dd>
       )}
     </div>

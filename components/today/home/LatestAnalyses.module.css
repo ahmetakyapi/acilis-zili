@@ -96,12 +96,12 @@
   grid-template-rows: auto auto auto;
   row-gap: 8px;
   margin: 0;
-  padding: 18px 0 20px;
-  border-radius: 14px;
-  background: var(--surface-sunken);
 }
+/* Gri bant kalktı (1 Ocak 2027, ortak dil: kart içinde gri kutu yok);
+   sütunları hairline ayırıyor, ilk sütun metnin hattında. */
 .figures > div { display: grid; grid-row: span 3; grid-template-rows: subgrid; min-width: 0; padding-inline: 20px; }
 .figures > div + div { border-left: 1px solid var(--line); }
+.figures > div:first-child { padding-left: 0; }
 .figures dt {
   overflow: hidden; color: var(--text-muted); font-size: var(--text-small); font-weight: 600;
   line-height: 1.3; text-overflow: ellipsis; white-space: nowrap;
@@ -126,18 +126,9 @@
   overflow: hidden; overflow-wrap: anywhere; min-width: 0; max-width: 68ch;
   color: var(--text-body); font-size: 16px; font-weight: 400; letter-spacing: var(--track-title); line-height: 1.6;
 }
-.cta {
-  grid-area: cta; justify-self: start;
-  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 16px;
-  border-radius: 999px; background: var(--primary-wash); color: var(--primary-ink);
-  font-size: var(--text-base); font-weight: 600;
-  transition: background-color 180ms var(--ease-brand), color 180ms var(--ease-brand);
-}
-.cta svg { transition: translate 200ms var(--ease-brand); }
-@media (hover: hover) and (pointer: fine) {
-  .leadLink:hover .cta { background: var(--primary); color: var(--on-primary); }
-  .leadLink:hover .cta svg { translate: 2px -2px; }
-}
+/* 1 Ocak 2027: dolgulu hap ve ok kalktı; kart zaten bağlantı, eylem düz metin. */
+.cta { grid-area: cta; justify-self: start; color: var(--primary-ink); font-size: var(--text-small); font-weight: 600; }
+@media (hover: hover) and (pointer: fine) { .leadLink:hover .cta { text-decoration: underline; text-underline-offset: 3px; } }
 
 /* Ölçü hapı (gerekçe LatestAnalyses.tsx → `FigurePill`): zemin yönün
    wash'ı, yazı yön renginde 600; yön üçgeni sayıdan küçük. Satırın tek
@@ -360,5 +351,54 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .row, .name, .cta, .cta svg { transition: none; }
+  .row, .name { transition: none; }
+}
+
+/* ---- TELEFONDA BÖLÜM TEK KART (1 Ocak 2027, tasarımcı turu 2) ----
+   22 Aralık'ın "her analiz bir kart" düzeni kartların arasında başıboş bir
+   başlık, iki gri bant ve dokuz hap bırakıyordu (390'da 938 piksel; sahibi:
+   "çok karışık duruyor"). Şimdi bölüm öteki paneller gibi tek yüzey: öne
+   çıkan analiz kutusuz (üç ölçü yan yana, yön yalnız sayının renginde),
+   ötekiler tek satır (logo, ad, künye, görüş). Öteki analizlerin üç ölçüsü
+   kendi sayfasında. Tutar + beklenti + yüzde (21 Aralık) manşette duruyor. */
+@media (max-width: 767px) {
+  .card.card {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-color: var(--edge-top) var(--edge-side) var(--edge-bottom);
+    border-radius: var(--radius-panel);
+    background: var(--premium-surface);
+    padding-inline: calc(var(--panel-inset) - 1px);
+  }
+  .card .list { margin-inline: 0; padding-inline: 0; }
+  .card .lead { padding: 4px 0 16px; border: 0; border-radius: 0; background: none; }
+  .card .lead::before, .card .cta { display: none; }
+  .card .leadLink { margin: 0; }
+  .card .figures { padding: 0; border-radius: 0; background: none; }
+}
+@container (max-width: 519.98px) {
+  .card .list > li + li { margin-top: 0; border-top: 1px solid var(--line-soft); }
+  .card .row { grid-template-areas: "logo who pill"; gap: 0 12px; min-height: 64px; padding: 10px 0; border: 0; border-radius: 0; background: none; }
+  .card .row .metrics { display: none; }
+  .card .name { white-space: nowrap; }
+  .card .row .pill > svg { display: none; }
+}
+@media (max-width: 639px) {
+  .card .lead { grid-template-areas: "identity score" "figures figures" "excerpt excerpt"; gap: 14px 12px; }
+  .card .identity { gap: 12px; }
+  .card .leadLogo { width: 44px; height: 44px; }
+  .card .identity h3 { overflow: hidden; font-size: var(--text-lead); text-overflow: ellipsis; white-space: nowrap; }
+  .card .identity small { margin-top: 2px; font-size: var(--text-small); font-weight: 500; }
+  .card .score { --score-ring-size: 46px; justify-self: end; gap: 8px; }
+  .card .verdict > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .card .verdict > b { font-size: var(--text-read); }
+  .card .figures { grid-template-columns: repeat(var(--cols, 3), auto); grid-template-rows: auto auto auto; justify-content: space-between; gap: 2px 14px; }
+  .card .figures > div { grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; grid-row: span 3; gap: 2px; min-height: 0; padding: 0; border: 0; }
+  .card .figures > div > .label.label { grid-row: 1; color: var(--text-muted); font-size: var(--text-tiny); }
+  .card .leadMain { grid-column: 1; grid-row: 2; flex-direction: column; justify-content: flex-start; align-items: flex-start; gap: 3px; }
+  .card .leadValue { font-size: 17px; }
+  .card .leadSub { grid-column: 1; grid-row: 3; font-size: var(--text-tiny); }
+  .card .figures .fig { min-width: 0; height: auto; padding: 0; background: none; font-size: var(--text-small); }
+  .card .figures .hero { font-size: 17px; }
+  .card .excerpt { display: -webkit-box; -webkit-line-clamp: 2; line-height: 1.45; }
 }

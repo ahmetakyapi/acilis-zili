@@ -36,3 +36,8 @@
    Yatay taşma 0, kutusundan taşan ya da kırpılan öğe 0 (768/820/960/
    1024/1279). ≥1280 rayda ve 390'da iki panelin bütün kutuları birebir
    aynı (öğe öğe karşılaştırıldı); `--slack` orada 0. */
+
+/* Eğrinin biçimi ("Normal Eğri") kartta hap değil düz metin (1 Ocak 2027);
+   /makro'daki çizim kendi hapını taşıyor. */
+.curve figcaption > [data-shape] { padding: 0; background: none; }
+@media (max-width: 639px) { .curve { padding-bottom: 8px; } .curve figcaption { gap: 2px 8px; } .curve figcaption i { width: 12px; } }

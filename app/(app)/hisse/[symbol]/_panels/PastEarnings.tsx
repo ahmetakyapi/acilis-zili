@@ -160,7 +160,7 @@ export async function PastEarnings({
           okuyucunun asıl kaynağı da o. Analist eğilimi panelinin "Sayılarla
           Tablo" katlamasıyla aynı kalıp ve aynı ad. */}
       <details className={cn(depth.how, page.earningsFold)}>
-        <summary className="px-4 sm:px-5">{t.stockVisuals.tableShow}</summary>
+        <summary>{t.stockVisuals.tableShow}</summary>
       {/* 10 Kasım 2026: tablo artık hiçbir kırılımda kaymıyor (aşağıdaki
           yorum); kap yalnız uç savunması olarak duruyor. Eski not:
           Tablo dar ekranda kendi kabında kayar — sayfa yana kaymaz.
@@ -355,15 +355,10 @@ export async function PastEarnings({
         </tbody>
         </table>
       </ScrollEdges>
+      {/* EPS'in ne olduğu tablonun altında, aynı katlamada (1 Ocak 2027):
+          kartın dibinde her hissede birebir aynı duran üç satırdı. */}
+      <p className="px-4 pt-2 pb-3 text-tiny text-muted sm:px-5">{t.earnings.epsFull}</p>
       </details>
-
-      {/* AÇIKLAMA PARAGRAFI KÜNYEYE İNDİ. EPS'in ne olduğunu anlatan beş-
-          sekiz satırlık paragraf (390'da ~190 piksel) her hisse sayfasında
-          birebir tekrar ediyordu; kısaltmanın karşılığı tek satırda yetiyor,
-          ayrıntısı sayfanın sonundaki rehber bağlantısında. */}
-      <p className="border-t border-line-soft px-4 py-2.5 text-tiny text-muted sm:px-5">
-        {t.earnings.epsFull}
-      </p>
     </Panel>
   );
 }

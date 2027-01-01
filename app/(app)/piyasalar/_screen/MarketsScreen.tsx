@@ -1,6 +1,5 @@
 import { OpeningScene } from "@/components/brand/OpeningScene";
 import { LocaleLink } from "@/components/layout/LocaleLink";
-import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import { sessionPrice } from "@/lib/market-cap";
 import { PageShare } from "@/components/article/PageShare";
 import { HeroAccent } from "@/components/motion/HeroAccent";
@@ -162,9 +161,12 @@ export async function MarketsScreen({
   const tab: TabKey = index?.key ?? INDEX_TABS[0].key;
   /* Sıralama, derinlik ve sektör bağlantılarının kökü: bulunulan sayfa. */
   const basePath = index ? indexPagePath(index.key) : MARKETS_PATH;
+  /* Varsayılan sıra PİYASA DEĞERİ (1 Ocak 2027; önce değişimdi): tablo ilk
+     açılışta hemen üstündeki "En Çok Artanlar" listesinin aynı satırlarını
+     yineliyordu. Artanlar ve Düşenler haptan tek basışta. */
   const sort: SortKey = SORT_KEYS.includes(search.sirala as SortKey)
     ? (search.sirala as SortKey)
-    : "degisim";
+    : DEFAULT_SORT;
   const dir: SortDir = search.yon === "asc" ? "asc" : "desc";
   const requested = Number(
     typeof search.adet === "string" ? search.adet : PAGE_STEP,
@@ -221,7 +223,7 @@ export async function MarketsScreen({
             <LocaleLink href="/abd-borsasi-saatleri" className={styles.hoursLink} prefetch={false}>
               <OpeningScene compact />
               <span className={styles.hoursText}>
-                <span className={styles.hoursTitle}>{t.dayRail.marketHours} <ArrowUpRight aria-hidden size={15} weight="bold" /></span>
+                <span className={styles.hoursTitle}>{t.dayRail.marketHours}</span>
                 <span className={styles.hoursHint}>{t.dayRail.marketHoursHint}</span>
               </span>
             </LocaleLink>
@@ -327,7 +329,7 @@ export async function MarketsScreen({
           <SentimentPulse locale={locale} t={t} />
         </Suspense>
         <div className={boardStyles.boards}>
-          <Suspense fallback={<BoardSkeleton rows={11} />}>
+          <Suspense fallback={<BoardSkeleton rows={11} phoneRows={6} />}>
             <SectorPerformance
               locale={locale}
               t={t}
@@ -336,7 +338,7 @@ export async function MarketsScreen({
               hrefFor={sectorHref}
             />
           </Suspense>
-          <Suspense fallback={<BoardSkeleton rows={8} groups={2} />}>
+          <Suspense fallback={<BoardSkeleton rows={8} groups={2} phoneRows={4} />}>
             <CommodityBoard locale={locale} t={t} />
           </Suspense>
         </div>
@@ -348,8 +350,9 @@ export async function MarketsScreen({
         /* Faiz ve oynaklık ızgarası açıklama kutusu taşımıyor (MarketPulse);
            eğri ve VIX'in okunuşu bu iki yazıda. Sayı ÇİFT kalmalı —
            GuideHint iki sütunlu. Sektör ve fon yazıları 28 Eylül'de
-           eklendi (sektör paneli ve emtia fonları). */
-        slugs={["endeks", "volatilite", "sektor-rotasyonu", "etf"]}
+           eklenmişti; 1 Ocak 2027'de yine ikiye indi: dört kart telefonda
+           sayfanın sonunda 470 piksel tutuyordu, ötekiler rehberde. */
+        slugs={["endeks", "volatilite"]}
         className="pt-1"
       />
     </MotionExperience>
@@ -360,11 +363,14 @@ export async function MarketsScreen({
    Endeks kartları — üç büyük endeks, gün içi eğrisiyle
    ========================================================================== */
 
+/** Bileşen tablosunun açılış sırası (gerekçe `MarketsScreen` içinde). */
+const DEFAULT_SORT: SortKey = "cap";
+
 /** Seçicinin sekme adresi: endeksin KENDİ adresi (14 Kasım); sıralama yalnız
     varsayılandan farklıysa taşınır ki adres sayfanın canonical'ıyla aynı
     kalsın. Yer tutucu ve gerçek ray aynı adresleri basar. */
 function indexTabHref(key: TabKey, sort: SortKey, dir: SortDir) {
-  return `${indexPagePath(key)}${sort === "degisim" && dir === "desc" ? "" : `?sirala=${sort}&yon=${dir}`}`;
+  return `${indexPagePath(key)}${sort === DEFAULT_SORT && dir === "desc" ? "" : `?sirala=${sort}&yon=${dir}`}`;
 }
 
 /** Kapakta seçici OLMAYAN endeks — üyeliği sitede tutulmayan (fon bağlantısı). */
@@ -390,7 +396,6 @@ async function IndexCards({
     <LocaleLink href="/abd-borsasi-saatleri" className={cover.hoursRow} prefetch={false}>
       <span>{t.dayRail.marketHours}</span>
       <small>{t.dayRail.marketHoursHint}</small>
-      <ArrowUpRight aria-hidden size={14} weight="bold" />
     </LocaleLink>
   ) : undefined;
   const status = await getStatus();
@@ -897,7 +902,7 @@ function DetailSkeleton({ selector, rows }: {
               </div>
               <div className={overview.moverList}>
                 {Array.from({ length: 5 }, (_, i) => (
-                  <div key={i} className={overview.moverRow} data-lead={i === 0 || undefined}>
+                  <div key={i} className={cn(overview.moverRow, i >= 3 && "max-sm:hidden")} data-lead={i === 0 || undefined}>
                     <Skeleton className={overview.moverLogo} />
                     <span className={overview.moverText}>
                       <Skeleton className="my-0.5 h-4 w-12 max-w-full" />
@@ -921,7 +926,7 @@ function DetailSkeleton({ selector, rows }: {
             </div>
             <div className={styles.heatGrid}>
               {Array.from({ length: HEAT_MAX }, (_, i) => (
-                <div key={i} className={styles.heatCell} data-heat-level="0" />
+                <div key={i} className={cn(styles.heatCell, i >= 15 && "max-sm:hidden")} data-heat-level="0" />
               ))}
             </div>
           </div>
@@ -944,7 +949,7 @@ function MemberRowsSkeleton({ rows }: { rows: number }) {
         <Skeleton className="h-3 w-20" />
       </div>
       <div className={table.skeletonHead} />
-      <div className={styles.memberWait} style={{ "--rows": rows } as CSSProperties} />
+      <div className={styles.memberWait} style={{ "--rows": rows, "--phone-rows": rows > FOLD_ROWS ? rows : Math.min(rows, 5) } as CSSProperties} />
     </Panel>
   );
 }
@@ -982,15 +987,16 @@ function PulseSkeleton() {
   );
 }
 
-/** Sektör/Emtia pano iskeleti: başlık + sütun satırı + N satır + künye. */
-function BoardSkeleton({ rows, groups = 0 }: { rows: number; groups?: number }) {
+/** Sektör/Emtia pano iskeleti: başlık + sütun satırı + N satır + künye.
+ * `phoneRows`: telefonda katlı panonun açık satırı (1 Ocak 2027, EtfBoards). */
+function BoardSkeleton({ rows, phoneRows, groups = 0 }: { rows: number; phoneRows: number; groups?: number }) {
   return (
     <div className={boardStyles.board} aria-hidden>
       <div className="flex min-h-12 items-center justify-between gap-4 px-4 py-3.5 sm:px-5">
         <Skeleton className="h-3 w-40" />
         <Skeleton className="h-2.5 w-16" />
       </div>
-      <div className="flex h-9 items-center gap-6 bg-surface-sunken px-4 sm:px-5">
+      <div className="flex h-9 items-center gap-6 px-4 sm:px-5">
         <Skeleton className="h-2 w-24" />
         <Skeleton className="ml-auto h-2 w-10" />
         <Skeleton className="h-2 w-10" />
@@ -998,10 +1004,10 @@ function BoardSkeleton({ rows, groups = 0 }: { rows: number; groups?: number }) 
       </div>
       <div className="flex flex-1 flex-col">
         {Array.from({ length: groups }).map((_, i) => (
-          <div key={`g-${i}`} className="px-4 pb-1.5 pt-3 sm:px-5"><Skeleton className="h-2 w-16" /></div>
+          <div key={`g-${i}`} className="px-4 pb-1.5 pt-3 max-sm:hidden sm:px-5"><Skeleton className="h-2 w-16" /></div>
         ))}
         {Array.from({ length: rows }).map((_, i) => (
-          <div key={i} className="flex grow items-center gap-6 border-t border-line-soft px-4 py-3 first:border-t-0 sm:px-5">
+          <div key={i} className={cn("flex grow items-center gap-6 border-t border-line-soft px-4 py-3 first:border-t-0 sm:px-5", i >= phoneRows && "max-sm:hidden")}>
             <div className="flex min-w-0 flex-1 flex-col gap-1.5">
               <Skeleton className="h-3 w-32" />
               <Skeleton className="h-2 w-12" />

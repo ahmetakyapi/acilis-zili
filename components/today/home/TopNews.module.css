@@ -109,9 +109,6 @@
    BAŞLIĞIN ÜSTÜNE DEĞİL"): DOM sırasında, özetten sonra; üstünde hairline,
    sağ ucunda ok. Fotoğraflı manşette künye görselin altında kalır. */
 .leadText .leadMeta { order:0; margin-top:4px; padding-top:14px; border-top:1px solid var(--line-soft); }
-.leadGo { display:none; margin-left:auto; color:var(--primary-ink); transition:translate 200ms var(--ease-brand); }
-.leadText .leadGo { display:inline-flex; }
-@media (hover:hover) and (pointer:fine) { .leadText:hover .leadGo { translate:3px 0; } }
 .leadMark { order:-2; }
 @media (hover:hover) and (pointer:fine) { .leadText:hover { border-color:var(--primary-faint); } }
 @media (max-width:639px) { .leadText { padding:20px 20px 22px; } .leadText .leadHeadline { font-size:23px; } }
@@ -132,7 +129,6 @@
 .lead:not(.leadText):not(:has(.leadImage :global(img.object-cover))) .leadHeadline { -webkit-line-clamp:4; font-size:clamp(24px,2.4vw,34px); line-height:1.16; }
 .lead:not(.leadText):not(:has(.leadImage :global(img.object-cover))) .leadSummary { -webkit-line-clamp:7; font-size:15.5px; line-height:1.65; }
 .lead:not(.leadText):not(:has(.leadImage :global(img.object-cover))) .leadMeta { order:0; margin-top:4px; padding-top:14px; border-top:1px solid var(--line-soft); }
-.lead:not(.leadText):not(:has(.leadImage :global(img.object-cover))) .leadGo { display:inline-flex; }
 .leadImage:not(:has(:global(img))) { display:none; }
 .leadImage:has(:global(img.object-contain)) { width:56px; height:56px; aspect-ratio:auto; border-radius:var(--radius-md); }
 @media (max-width:639px) {
@@ -240,4 +236,34 @@
 
 @media (prefers-reduced-motion:reduce) {
   .leadHeadline, .row, .rowHeadline { transition:none; }
+}
+
+/* ---- TELEFONDA BÖLÜM BİR KART (1 Ocak 2027, tasarımcı turu 2) ----
+   Bölüm kutusuz, içinde kutulu manşet ve başıboş satırlar duruyordu (390'da
+   851 piksel). Yüzey artık bölümün, manşet kutusuz: küçük logo solda,
+   üç satır başlık, tek künye; özet haberin kendi sayfasında. Ok kalktı.
+   Yüzeyi bölüm öğesi alıyor (başlık page.tsx'te); `:has()` tek bölümle
+   sınırlı. */
+@media (max-width:767px) {
+  section:has(> .grid) {
+    overflow:hidden; border:1px solid var(--line); border-color:var(--edge-top) var(--edge-side) var(--edge-bottom);
+    border-radius:var(--radius-panel); background:var(--premium-surface); padding-inline:calc(var(--panel-inset) - 1px);
+  }
+  section:has(> .grid) h2 { font-size:20px; letter-spacing:var(--track-title); }
+  .grid.grid { margin-top:12px; }
+}
+@media (max-width:639px) {
+  .leadItem.leadItem { padding-bottom:14px; }
+  .lead.lead.lead { gap:6px 12px; padding:0; border:0; border-radius:0; background:none; }
+  .lead.lead.lead .leadHeadline { -webkit-line-clamp:3; font-size:20px; line-height:1.25; }
+  .lead.lead.lead .leadSummary, .lead.lead.lead .chip { display:none; }
+  .lead.lead.lead .leadMeta { order:0; margin:0; padding:0; border:0; gap:4px 8px; font-size:var(--text-tiny); }
+  .lead.leadText:has(.leadMark) { display:grid; grid-template-columns:44px minmax(0,1fr); }
+  .leadText .leadMark { grid-column:1; grid-row:1 / span 2; align-self:start; width:44px; height:44px; }
+  .leadText:has(.leadMark) .leadHeadline { grid-column:2; grid-row:1; }
+  .leadText:has(.leadMark) .leadMeta { grid-column:2; grid-row:2; }
+  .rowHeadline { -webkit-line-clamp:2; margin-top:11px; line-height:1.35; }
+  .rowByline, .rowTime { padding-bottom:12px; }
+  .row .thumb { margin-block:12px; }
+  .withLead .list > .rowItem:first-child .row::before { display:block; }
 }

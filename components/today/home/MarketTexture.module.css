@@ -37,6 +37,18 @@
      satırları `subgrid` ile ortak. Kural ve ölçüm aşağıda, "TELEFON: İKİ
      YARIM KART". */
 
+/* KARAR GEÇMİŞİ, DEVAM — uç kartlar ve karolar (kuralları 1 Ocak 2027'de
+   silindi; ders kalanı burada):
+   · 15 Aralık — uç kartlar her genişlikte yan yana, `subgrid` satırlı; diğer
+     temalar yön tonlu ince karo, telefonda dördü açık.
+   · 21 Aralık — diğer temalar iki satır, sekiz karo; karolar kolonu doldurmak
+     için geriliyordu (ad üstte, yüzde dipte, arası boş).
+   · 1 Ocak sabahı — ısı yıkaması ve üç piksellik yön şeridi kalktı, zemin nötr.
+   · 1 Ocak — KARTLAR VE KAROLAR LİSTEYE DÖNDÜ: telefonda altı gri kutu, beş
+     yüzde, altı şerit; okur "hangi tema" sorusuna altı ayrı kutudan bakıyordu.
+   Ölçülen tuzaklar: dört sütunlu karoda uzun ad üç satıra kırılıyor; 360'ta
+   üç üye yüzdesi yarım karta sığmıyor; tablette künye hapın altına giriyor. */
+
 /* BANT BAŞLIĞI (10 Ekim). Başlık bir kademe büyüdü (28 → 40 tavan): bant
    kahramanın hemen altındaki ilk tam genişlik satır ve sayfanın ikinci
    büyük başlığı; 28 pikselde panel başlıklarından ayrışmıyordu. Açıklama
@@ -52,7 +64,7 @@
 .band { display:grid; grid-template-columns:minmax(0,1fr); gap:14px; padding:16px calc(var(--panel-inset) - 1px) 12px; }
 @media (min-width:640px) {
   .band { grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:18px; row-gap:12px; }
-  .bandHead, .extremes, .stampRow { grid-column:1 / -1; }
+  .bandHead, .stampRow { grid-column:1 / -1; }
 }
 @media (min-width:1024px) { .band { column-gap:22px; } }
 @media (min-width:1280px) { .band { column-gap:28px; } }
@@ -129,8 +141,6 @@
 .gaugeMedian { display:grid; gap:2px; }
 .gaugeMedianLabel { color:var(--text-muted); font-size:13px; font-weight:600; line-height:1.3; }
 .gaugeMedian b { font-size:32px; font-weight:600; letter-spacing:var(--track-display); line-height:1.05; }
-.gaugeCopy .breadth { font-size:15px; white-space:normal; }
-.gaugeCopy .breadth b { font-size:16px; }
 @media (max-width:639px) {
   /* 29 KASIM (Tur 9, telefonda kompakt sektör): ölçer 132 × 71 → 108 × 58,
      medyan 26 → 24, blok 97 → 74 piksel. Halka kalınlığı viewBox ölçeğiyle
@@ -151,8 +161,6 @@
    aynı sayıyı söylüyor; ekran okuyucu adı (`aria-label`) yerinde. */
 .partMeta { grid-column:1 / -1; display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 12px; margin:0; color:var(--text-muted); font-size:13px; line-height:1.5; }
 .partLink { justify-self:end; }
-.breadth { color:var(--text-body); font-size:13px; font-weight:600; white-space:nowrap; }
-.breadth b { font-size:15px; font-weight:600; }
 
 /* ---- Sektör karoları (1 Aralık 2026) ----
    Gerekçe MarketTexture.tsx → `SectorTiles`. 10 Kasım – 30 Kasım arasının
@@ -188,389 +196,6 @@
 .stampNote { color:var(--text-muted); font-size:var(--text-tiny); text-align:right; }
 /* Damga tek satır: 1280'de ve 390'da 17 piksel ölçüldü. */
 .stampSkeleton { width:180px; height:17px; border-radius:4px; }
-
-/* ---- İki uç tema ----
-   Sıralamaların altında yan yana iki kart (her genişlikte; 10 Kasım gecesine
-   kadar 768'in altında alt altaydı).
-   Zemin çukur ton, tepede 3 piksellik yön şeridi (31 Ekim: nötr zemin +
-   şerit; pembe/yeşil dolgu değil). İçerik sırası: künye → ad ve display
-   medyan (bandın en iri sayısı: en anlamlı değer) → üyeler → yükselen /
-   düşen şeridi. */
-/* 28 KASIM: kartlar tema kolonunun İÇİNDE, alt alta (sektörlerin yanında;
-   gerekçe MarketTexture.tsx → ThemeFrame). Telefonda yine yan yana iki
-   yarım kart (aşağıda, "TELEFON: İKİ YARIM KART"). */
-.extremes { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; min-width:0; }
-.extreme {
-  position:relative; display:flex; flex-direction:column; gap:14px; min-width:0;
-  padding:19px 20px 18px; border-radius:16px; background:var(--surface-sunken); color:inherit;
-  transition:background-color 180ms var(--ease-brand), transform 200ms var(--ease-brand);
-}
-.extreme:focus-visible { outline:2px solid var(--line-focus); outline-offset:1px; }
-a.extreme:active { transform:scale(.992); }
-@media (hover:hover) and (pointer:fine) { a.extreme:hover { background:color-mix(in oklab, var(--primary) 5%, var(--surface-sunken)); } }
-.extremeEmpty { justify-content:space-between; }
-/* BAŞ: solda künye ve ad alt alta, sağda display medyan (iki satırın
-   boyunda, adın taban çizgisinde). İlk denemede künye üstte tek satırdı ve
-   adla arasında 40 piksel boşluk kalıyordu (1440, ölçüldü): 50 puntoluk
-   rakam satırı açıyordu. */
-.extremeHead { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:4px 16px; min-width:0; }
-.extremeHead > .extremeFigure { align-self:start; }
-.extremeId { display:grid; gap:5px; min-width:0; }
-/* 1024'ün altında künye kendi satırında, tam genişlikte: 320 piksellik
-   kartta "Son Kapanışta En Güçlü Tema" rakamın yanında iki satıra
-   kırılıyordu (390, ölçüldü). Rakam orada 34 punto; adla aynı satırda. */
-@media (max-width:1023px) {
-  .extremeId { display:contents; }
-  .extremeTop { grid-column:1 / -1; }
-}
-/* ≥1024 KART İKİ SATIR KISALDI (28 Kasım). Kartlar artık sektörlerin
-   yanında alt alta ve iki kartın boyu sıralamanın boyuyla yarışıyor
-   (ilk çekimde tema kolonu 1440'ta 130 piksel uzun bitti). Künye ile ad
-   tek satırda (künye adın taban çizgisinde, önünde), yükselen/düşen sözü
-   şeridin sağında aynı satırda. Kart ~232 → ~186 piksel. */
-@media (min-width:1024px) {
-  .extreme { gap:12px; }
-  .extremeHead { align-items:center; }
-  .extremeId { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px; }
-  .split { grid-template-columns:minmax(0,1fr) auto; align-items:center; column-gap:16px; }
-  .splitLegend { justify-content:flex-end; gap:14px; }
-}
-.extremeTop { display:flex; align-items:center; gap:6px; min-width:0; }
-.extremeLabel { color:var(--text-muted); font-size:13px; font-weight:600; line-height:1.4; }
-.extreme[data-tone="up"] .extremeLabel { color:var(--up); }
-.extreme[data-tone="down"] .extremeLabel { color:var(--down); }
-/* Dış bağlantı oku ortak ölçüde: (2,−2), 200 ms. */
-.extremeArrow { flex-shrink:0; color:var(--primary); transition:transform 200ms var(--ease-brand); }
-@media (hover:hover) { .extreme:hover .extremeArrow { transform:translate(2px,-2px); } }
-.extremeTitle { min-width:0; color:var(--text-strong); font-size:22px; font-weight:600; letter-spacing:var(--track-display); line-height:1.2; text-wrap:balance; }
-/* MEDYAN HAPTA (28 Kasım): 34–50 puntoluk display sayı → ortak değişim hapı
-   (`ChangePill`, 12/700). Kartın kahramanı üyelerin logoları. */
-.extremeFigure { flex-shrink:0; justify-self:end; }
-
-/* ÜYELER: tek satır ızgara. `auto-fill` sığan kadar sütun açar; ikinci
-   satır sıfır boyda ve kap `overflow:hidden`: sığmayan üye basılmaz,
-   bindirme ve "+N" çipi yok. Hücre: 36 piksellik logo, sembol, yüzde. */
-.members { display:grid; grid-template-columns:repeat(auto-fill,minmax(66px,1fr)); grid-template-rows:auto; grid-auto-rows:0; column-gap:6px; overflow:hidden; min-width:0; }
-/* Logo ve altındaki yüzde AYNI SÜTUNDA ORTALI (19 Aralık 2026; sahibinin
-   sözü: "şirketlerin altındaki yüzdeler de kaymasın"). Hücre sola yaslıydı:
-   32 piksellik logo hücrenin solunda, 40–46 piksellik yüzde de solda
-   başlıyordu ve iki merkez arasında 3–4,3 piksel fark kalıyordu (390,
-   ölçüldü); yüzdenin eni değiştikçe kayıyor gibi görünüyordu. Hücreler
-   eşit sütun (`repeat(3, 1fr)`), logo ve yüzde sütunun ortasında: fark
-   ≤ 0,5 piksel. `tabular-nums` bilerek YOK — globals.css "TABULAR FİGÜR
-   DE KALKTI": Schibsted'de virgülü de rakam eninde basıyor ("+%7 , 8"). */
-.member { display:flex; flex-direction:column; align-items:center; gap:2px; min-width:0; text-align:center; }
-.memberLogo { display:inline-flex; margin-bottom:5px; }
-/* Karo `lg` (44, `rounded-lg`) olarak basılıyor; boyu ve köşesi burada.
-   Seçici `> span` ki Tailwind'in tek sınıflık `size-11`ini özgüllükle
-   yensin (8 Kasım'daki 40'lık kuralın aynısı). */
-/* 28 Kasım: logo kartın kahramanı, 36 → 40. */
-/* 28 Kasım, Tur 6: 40 → 52 (sahibinin isteği, "görselleri büyütelim"). */
-.memberLogo > span { width:52px; height:52px; border-radius:12px; }
-/* SEMBOL ANA FONTTA (1 Aralık 2026; sahibinin sözü: "şirketlerin isminin
-   yazdığı fontu hiç beğenmedim, daha güzel ve net okunabilsin"). Mono
-   12/600 gövde tonundaydı; şimdi Schibsted 13/700, güçlü ton, hafif açık
-   harf aralığı — logonun altında okunan ikinci kimlik. */
-.memberSym { color:var(--text-strong); font-size:15px; font-weight:700; letter-spacing:.02em; line-height:1.3; }
-.memberPct { font-size:16px; font-weight:600; letter-spacing:var(--track-title); line-height:1.3; white-space:nowrap; text-align:center; }
-
-/* YÜKSELEN / DÜŞEN ŞERİDİ: 12 piksel, parçalar üye sayısıyla orantılı,
-   arada 3 piksel; dış uçlar yuvarlak. Gerekçe MarketTexture.tsx. */
-.split { display:grid; gap:7px; min-width:0; margin-top:auto; }
-.splitBar { display:flex; gap:2px; height:7px; }
-.splitBar i { min-width:6px; flex-basis:0; border-radius:2px; background:var(--flat); }
-.splitBar i:first-child { border-top-left-radius:999px; border-bottom-left-radius:999px; }
-.splitBar i:last-child { border-top-right-radius:999px; border-bottom-right-radius:999px; }
-.splitBar i[data-part="up"] { background:var(--up); }
-.splitBar i[data-part="down"] { background:var(--down); transform-origin:right center; }
-.splitLegend { display:flex; justify-content:space-between; gap:12px; color:var(--text-body); font-size:13px; font-weight:600; line-height:1.3; }
-.splitLegend b { font-size:16px; font-weight:600; }
-.splitLong { color:var(--text-body); }
-.splitIcon { display:none; }
-
-/* DİĞER TEMALAR (29 Kasım, Tur 9; gerekçe MarketTexture.tsx →
-   `OtherThemes`). Karo 44 piksel (dokunma hedefi), ad 13/600 ve medyan
-   14/700 tek hatta; zemin uç kartlarla aynı çukur ton, şerit yok (yön
-   yalnız sayıda). Ad sığmazsa iki satıra iner, kesilmez.
-   SÜTUN SAYISI BANDIN DENGESİNDEN (ölçüldü, sahte veri, iki kolonlu bant
-   ≥ 640; sektörlerin on bir satırı `SectorFill` ile zaten açık, sektör
-   kolonu daha uzayamıyor): ızgara her genişlikte iki sütunken tema kolonu
-   sektörlerin son satırından 1440'ta 86, 1280'de 45, 1024'te 44, 768'de
-   80 piksel uzun bitiyordu. 1280+ dört sütun (iki satır), 1024–1279 üç
-   sütun (üç satır), 640–1023 iki sütun ve ilk altı tema (yedinci ve
-   sekizinci "Tüm Temalar"da); telefonda iki sütun, dört açık + katlama. */
-.others { display:grid; gap:8px; min-width:0; margin-top:6px; }
-.othersHead { color:var(--text-muted); font-size:13px; font-weight:600; line-height:1.4; }
-/* Üç-dört sütunda karo ~140 piksel: ad ile yüzde yan yana sığmıyor,
-   "Elektrik ve Nükleer" üç satıra kırılıyordu (1440, bakıldı). Orada
-   yüzde adın ALTINDA. */
-@media (min-width:1280px) { .otherGrid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
-
-/* Yedek, gerçek kartın boyunda (ölçüm dosyanın sonunda). */
-.extremeSkeleton { height:176px; border-radius:16px; }
-@media (max-width:767px) {
-  .band { gap:18px; padding:18px calc(var(--panel-inset) - 1px) 16px; }
-  .extreme { gap:12px; padding:17px 16px 16px; }
-  .extremeTitle { font-size:18px; }
-  .extremeSkeleton { height:176px; }
-}
-/* TELEFON: İKİ YARIM KART (10 Kasım gece). 390'da kart 154 piksel, içi 130.
-   Tam kartın içeriği oraya sığmaz; yarım kart ELER, sıkıştırmaz:
-   · sıra: künye → medyan (28/700, kartın en iri sayısı) → ad (15/700, iki
-     satıra kadar) → üç üye → yükselen/düşen şeridi;
-   · üye hücresi: 32 piksellik logo ve ALTINDA tek satır yüzde (sembol
-     çıkar: logo kimliktir, sembol kartın bağlandığı tema sayfasında);
-   · iki kartın beş katı ORTAK satırlarda (`subgrid`): künye ya da ad bir
-     kartta iki satıra inerse öteki kartın medyanı, logoları ve şeridi yine
-     aynı hatta durur (30 Eylül'ün kararı).
-   Dokunma hedefi kartın tamamı (154 × ~215). */
-@media (max-width:639px) {
-  .extremes { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; grid-template-rows:repeat(5,auto); }
-  /* EN 320: 120 px karoda iki 12 px iç pay ve 8 px aralıktan
-     sonra ad + oran için 88 px kalıyor. Electric Vehicles ve
-     yüzdesini tabletteki gibi ayrı satırlara al, adı kesme. */
-  /* CANLI ÖLÇÜM (28 Kasım): iki basamaklı yüzde ("+%16,0") 390'da üye
-     hücresinden 2 piksel taşıyordu (sahte veride tek basamaklıydı). Yan
-     dolgu 12 → 10, üye aralığı 4 → 2: hücre ~40 → ~43 piksel. */
-  .extreme { display:grid; grid-template-rows:subgrid; grid-row:span 5; gap:0; padding:15px 10px 13px; border-radius:14px; }
-  .extremeHead, .extremeId { display:contents; }
-  .extremeTop { grid-row:1; align-items:flex-start; justify-content:space-between; }
-  .extremeFigure { grid-row:2; justify-self:start; margin-top:8px; }
-  .extremeTitle { grid-row:3; margin-top:8px; font-size:16px; line-height:1.25; letter-spacing:var(--track-title); }
-  .members { grid-row:4; grid-template-columns:repeat(3,minmax(0,1fr)); column-gap:2px; margin-top:11px; }
-  .memberLogo { margin-bottom:3px; }
-  .memberLogo > span { width:32px; height:32px; }
-  .memberSym { display:none; }
-  .memberPct { font-size:13px; letter-spacing:var(--track-display); }
-  .split { grid-row:5; gap:5px; margin-top:11px; }
-  .splitBar { height:8px; }
-  .splitLegend { gap:4px; }
-  .splitLegend b { font-size:15px; }
-  .splitLong { display:none; }
-  .splitLegend > span { display:inline-flex; align-items:center; gap:3px; }
-  .splitIcon { display:block; }
-  .extremeEmpty { display:flex; }
-  .extremeSkeleton { height:247px; border-radius:14px; }
-  /* Bölüm bağlantıları ("Sektör Tablosu", "Tüm Temalar") 32 piksellik
-     satırda; dokunma alanı düzeni oynatmadan 44'e açılır. */
-  .partLink { position:relative; }
-  /* 10 Kasım (telefon turu): buradaki `::after { inset:-6px -4px }` SİLİNDİ.
-     Bağlantı `PanelLink` (zaten `.tap-44`); iki kural aynı sözde öğede
-     çakışıyor, `top:-6px` ile `translate:0 -50%` birleşip alanı 22 piksel
-     yukarı kaydırıyordu (ölçüldü 390: alan 84×32, altı künyede). */
-}
-
-@media (prefers-reduced-motion:reduce) {
-  .extreme, .extremeArrow { transition:none; }
-  .extreme:hover .extremeArrow, a.extreme:active { transform:none; }
-}
-
-/* ÖLÇÜM 10 KASIM 2026 (gerçek sayfa + sahte sağlayıcı, reduced-motion;
-   durumlar: seans içi karışık + iki fon son kapanışta, açılış öncesi hepsi
-   ekside, hafta sonu hepsi artıda; TR ve EN; iki tema).
-   YERLEŞİM KARARI — iki sıralama yan yana mı, alt alta mı: yan yana.
-   Alt alta 1440'ta kulvar ~900 piksele çıkıyor (çubuklar seyrek, bant
-   21 satır = 840 + başlıklar); yan yana kulvar 267 (1440) / 207 (1280) /
-   159 (1024) ve iki liste aynı 40 piksellik satır hatlarında. 640–1023'te
-   yine iki kolon ama satır iki katlı (ad + yüzde üstte, kulvar tam
-   genişlikte altta, 319 piksel); 640'ın altında tek kolon.
-     bant boyu           1440: 794 → 913 · 1280: 909 · 1024: 949 → 900 ·
-                         768: 1.084 · 390: 1.181 → 1.481 (uç kartları yan
-                         yana 153 piksellik iki yarıdan alt alta iki tam
-                         karta çıktı: +300; okunaklılık için bilinçli)
-     sektör çizimi       dikey sütun (alan 96, kapak 2) + 18'lik yüzde →
-                         yatay 12 piksel çubuk + 18/700 yüzde
-     tema çubuğu         5 → 12 piksel; yüzde 14 → 18; ad 13 → 15
-     en uzun çubuk       1440: 150–267 · 1024: 89–159 · 390: 179–320
-                         (alt sınır karışık gün, üst sınır tek yönlü gün)
-     uç kartı            627 × 235 (1440) · 455 × 231 (1024) · 320 × 230–240
-                         (390); medyan 50 / 36 / 34 punto
-     üye hücresi         logo 40 (telefonda 32, bindirmeli) → 36, bindirme
-                         yok; hücre arası 35–40; satırda 8 (1440) / 7 (1280)
-                         / 6 (1024) / 4 (768, 390) üye
-     yükselen/düşen      çentik şeridi (28 piksel, üye başına 2'lik çentik)
-                         → 12 piksel iki parçalı şerit
-   Yatay taşma 0; kırpılan metin 0 (EN "Communication Services" dahil);
-   kutusundan taşan öğe 0; değer sütunu ve kulvar başlangıcı her listede
-   tek hatta. Hareket (`getAnimations()`, 1440): listelerde 21 `bar-fill`,
-   son çubuk 1.100 ms'de biter (gecikme ≤ 400); kartlarda 4 `bar-fill` +
-   rakam yuvarlanması; opaklığı 0'dan başlayan 0; reduced-motion'da son
-   kare. Ana kolon ile yan rayın dipleri değişmedi (bant kendi ızgara
-   satırında): 1440 −17, 1280 −19, 1024 +4 piksel. */
-
-/* ÖLÇÜM 10 KASIM 2026, GECE — telefonda iki yarım kart (gerçek sayfa +
-   sahte sağlayıcı, 390 × 844, TR ve EN, iki tema; önce = aynı gün akşam
-   turu, aynı sahte veri):
-     bant boyu     TR 1.461 → 1.226 · EN 1.246 (hedef ≤ 1.250; brifteki 1.481
-                   canlı veriyle, sahte veride 1.461)
-     uç kartları   320 × 230 + 320 × 240 alt alta (482) → 155 × 247 yan yana
-     kart içi      medyan 34 → 28/700 · ad 19 → 15/700 · logo 36 → 32, üç
-                   üye, yüzde logonun altında 12/700 · şerit 12 → 8 piksel
-     denenenler    alt alta kısaltılmış tam kart (kart ~170, bant ~1.305:
-                   hedefin üstünde); yarım kartta "10 Üye Yükseliyor" künyesi
-                   (iki satır, kart 263, bant 1.242) → kısa söz (EN yine iki
-                   satır, 1.282) → yön oku (iki dilde tek satır)
-   640+ değişmedi (1024: 900 · 1280: 909 · 1440: 913; 768: 1.084 → 1.079).
-   Yatay taşma 0, kırpılan metin 0, 12 pikselin altında yazı 0. */
-
-/* 360 (10 Kasım, telefon turu): uç tema kartında üç üye yüzdesi 36 piksellik
-   sütunlara sığmıyor, "+%0,9+%0,8" diye bitişiyordu (ölçüldü 360; kart içi
-   113 piksel). 380 altında iki üye: üçüncü, sıfır boylu ikinci satıra düşer
-   (kırpılır), kalan iki yüzde arasında 20 piksel boşluk. */
-@media (max-width:379px) { .members { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-
-/* ÖLÇÜM 29 KASIM 2026 (Görsel Tur 9; gerçek sayfa + sahte sağlayıcı,
-   hafta sonu, reduced-motion, iki tema):
-     sektör satırı (390)   ~62 → 46 piksel (simge sol sütunda, çubuk 12 → 8,
-                           yüzde 18 → 15); altı satır ~372 → 276
-     ölçer (390)           132 × 71 → 108 × 58
-     bant boyu (390)       1.060 → 1.119 (sektörler ~110 kısaldı, temalara
-                           "Diğer Temalar" eklendi: dört karo + katlama);
-                           360: 1.117 → 1.175
-     bant içi kolon dibi   (sektör son çocuğu ile tema son çocuğu farkı)
-                           1440: 8 · 1280: 26 · 1024: 27 · 768: 43 piksel;
-                           sektör satırları `SectorFill` ile 9–10 açık
-   Yatay taşma 0, kırpılan metin 0, 12 pikselin altında yazı 0, 390/360'ta
-   44'ten küçük dokunma hedefi 0 (olc.mjs; misafir, OTURUM=1, OTURUM=bos). */
-
-
-/* ==========================================================================
-   KOMPAKT BANT (2 Aralık 2026; sahibinin sözü: "bir tık daha kompakt
-   yapabiliriz"). 1440'ta bant ~1.150 piksel tutuyordu: sektör karoları tema
-   kolonunun boyuna gerilip ~200 piksele çıkıyor, tema kolonu da 52'lik
-   logolar ve iki satırlık "Diğer Temalar" karolarıyla uzuyordu.
-   · Sektör ızgarası 3 × 4 kalır (4 × 3 denendi, adlar kırıldı); kolonun
-     boyu tema kolonundan gelir.
-   · Uç tema kartı sıkı: başlık 22 → 19, iç pay 16; logolar 52'de kalır
-     (sahibinin sözü: "logolar falan güzel duruyor").
-   · Diğer Temalar karosu sıkı (dolgu 6, aralık 6); ad üstte, medyan altta
-     kalır (yan yana denendi: 1440'ta dört sütunda adlar iki satıra kırıldı).
-   ========================================================================== */
-/* 4 × 3 denendi ve geri alındı (2 Aralık, ölçüldü 1440): 214 piksellik
-   karoda "Temel Tüketim", "İsteğe Bağlı Tüketim" iki-üç satıra kırılıyor,
-   "Gayrimenkul" karodan taşıyordu. Izgara 3 × 4 kalır; karo boyunu tema
-   kolonu belirler, o kolon aşağıda kısaldı. */
-/* Sayacın rakamı ve medyanı aynı satırda. Tüm karoların yüksekliğini
-   artık yarım dairenin yüksekliği belirlemiyor. Sektör ve tema yüzdeleri
-   ayrı ölçekte kaldığından aralarında yalnızca başlıklar boyunca hizalama var. */
-@media (min-width:640px) {
-  .extreme { gap:8px; padding:12px 13px 10px; border-radius:12px; }
-  .extremeTitle { font-size:18px; }
-  .members { grid-template-columns:repeat(auto-fit,minmax(96px,1fr)); }
-  .member { display:grid; grid-template-columns:auto minmax(0,1fr); gap:0 6px; align-items:center; }
-  .memberLogo { margin:0; grid-row:span 2; }
-  .memberLogo > span { width:32px; height:32px; border-radius:8px; }
-  .memberSym, .memberPct { font-size:13px; }
-  .others { gap:4px; margin-top:0; }
-}
-@media (min-width:1024px) {
-  .split { grid-template-columns:minmax(0,1fr) auto; gap:12px; }
-  .splitLegend { gap:10px; }
-  .splitLong { display:none; }
-  .splitIcon { display:inline-block; }
-  .splitLegend > span { display:flex; align-items:center; gap:3px; }
-  /* Kolon esnetilmez (15 Aralık): uç kartları ile "Diğer Temalar" arasına
-     boşluk dağıtan `space-between` kalktı; kolonlar artık kendi boyunda. */
-}
-
-/* ==========================================================================
-   İKİ UÇ, HER GENİŞLİKTE (15 Aralık, ikinci istek; sahibinin sözü, 1440
-   ekran görüntüsüyle: "çok geniş ve kötü durmuyor mu, daha görsel ve daha
-   minimal olsun; basarsa tümünü görsün ama default daha küçük olsun").
-   Masaüstünde on bir karo 3 × 4 ızgarada ve sekiz tema karosu iki satırda
-   bandı 550 piksele çıkarıyordu. Varsayılan artık telefondaki düzen:
-   ölçer + medyan + genişlik tek satırda, altında en çok yükselen iki ve
-   en çok düşen iki (MarketTexture.tsx → `sectorPicks`); kalan yedi fon
-   `data-fold` ile katlı. "Tümünü Göster" (FoldToggle onay kutusu, JS yok)
-   on bir karonun tamamını sıralı ızgarada açar (640+ üç sütun).
-   ========================================================================== */
-/* Satırlar (19 Aralık 2026): 1 ölçer, 2 ısı şeridi, 3 uç başlıkları,
-   4–5 uçlar. Başlığın rengi YÖNDEN değil uçtaki değerlerin işaretinden
-   (`data-tone`; karar lib/market-texture.ts → pickLabel): hepsi artıdayken
-   sağ uç "↑ En Az Yükselen" yeşil, karışıkta oksuz gövde tonu. */
-/* Açık: sıralı tam ızgara, uç künyeleri yok. */
-/* Diğer temalar her genişlikte NÖTR zeminli (1 Ocak 2027; önce yön tonluydu). */
-/* UÇ TEMA KARTLARI YAN YANA, HER GENİŞLİKTE (aynı istek). 640+ kartlar
-   alt alta ve tam genişlikteydi: beş-sekiz logoluk satırla iki kart tema
-   kolonunu ~250 piksel tutuyor, sektör kolonu iki uca inince kolonlar
-   dengesiz kalıyordu. Telefonun "iki yarım kart" düzeni (aşağıda, gerekçesi
-   orada: ortak `subgrid` satırları) burada da, daha sıkı: künye ile medyan
-   hapı aynı satırda, ad, üç üye (logo + sembol/yüzde yan yana), şerit ile
-   sayılar aynı satırda. Özgüllük `.extremes` önekiyle 640/1024
-   kurallarını aşar. */
-@media (min-width:640px) {
-  .extremes { grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(4,auto); gap:10px; }
-  .extremes .extreme { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:subgrid; grid-row:span 4; gap:0 8px; padding:12px 14px 11px; }
-  .extremes .extremeHead, .extremes .extremeId { display:contents; }
-  .extremes .extremeTop { grid-column:1; grid-row:1; align-self:center; }
-  .extremes .extremeArrow { display:none; }
-  .extremes .extremeFigure { grid-column:2; grid-row:1; align-self:center; justify-self:end; }
-  .extremes .extremeTitle { grid-column:1 / -1; grid-row:2; margin-top:4px; font-size:17px; line-height:1.25; }
-  .extremes .members { grid-column:1 / -1; grid-row:3; grid-template-columns:repeat(3,minmax(0,1fr)); column-gap:6px; margin-top:10px; }
-  .extremes .members > :nth-child(n+4) { display:none; }
-  .extremes .split { grid-column:1 / -1; grid-row:4; grid-template-columns:minmax(0,1fr) auto; align-items:center; column-gap:10px; margin-top:10px; }
-  .extremes .splitLegend { gap:8px; }
-  .extremes .splitLong { display:none; }
-  .extremes .splitIcon { display:inline-block; }
-  .extremes .splitLegend > span { display:flex; align-items:center; gap:3px; }
-  .extremes .extremeEmpty { display:flex; }
-}
-/* TABLETTE KÜNYE VE HAP AYRI SATIR (1 Ocak 2027). 768'de yarım kart 158
-   piksel: "En Güçlü Tema" üç satıra kırılıp medyan hapının altına giriyordu
-   (22 piksel taşma, `olc.mjs`). Hap telefondaki gibi künyenin altına iner. */
-@media (min-width:640px) and (max-width:1023px) {
-  .extremes { grid-template-rows:repeat(5,auto); }
-  .extremes .extreme { grid-row:span 5; }
-  .extremes .extremeTop { grid-column:1 / -1; }
-  .extremes .extremeFigure { grid-column:1 / -1; grid-row:2; justify-self:start; margin-top:6px; }
-  .extremes .extremeTitle { grid-row:3; }
-  .extremes .members { grid-row:4; }
-  .extremes .split { grid-row:5; }
-}
-/* 640–1279: yarım kart 200–300 piksel; logo + sembol/yüzde yan yana
-   sığmıyor, üyeler birbirine biniyordu (1024, ölçüldü). Telefondaki gibi
-   logo üstte, yüzde altında, sembol yok. */
-@media (min-width:640px) and (max-width:1279px) {
-  .extremes .member { display:flex; flex-direction:column; align-items:center; gap:2px; }
-  .extremes .memberLogo { margin:0 0 3px; }
-  .extremes .memberLogo > span { width:32px; height:32px; }
-  .extremes .memberSym { display:none; }
-}
-
-/* ==========================================================================
-   TELEFON: ALT ALTA, KOMPAKT (15 Aralık; sahibinin sözü: "sektörler ve
-   temalar ayrı tablar olmasın, alt alta gözüksün ama çok daha kompakt
-   olsun; sektörlerde en çok düşen 2 ve en çok çıkan 2 yazsın, ikisi de
-   daha görsel olsun"). Önceki düzen: radyo sekmesi, altında 3 × 4 sektör
-   karosu YA DA iki uç tema kartı + dört karo.
-   · Sektörler: ölçer + medyan + genişlik tek yatay satırda; altında iki
-     sütun — solda en çok yükselen iki, sağda en çok düşen iki fon. Karo
-     yön tonunda: simge + ad üstte, iri yüzde ve kalın şerit altta.
-   · Temalar: iki uç kart (logolar) yerinde; diğer temalar iki sütunda
-     ince karolar (zemin 1 Ocak 2027'den beri nötr; ad + medyan aynı satırda), dördü açık,
-     kalanı katlamada. Akan çip denendi: satırlar düzensiz kırıldı.
-   ========================================================================== */
-@media (max-width:639px) {
-  .band { gap:14px; }
-  .bandHead { border-bottom:0; padding-bottom:0; }
-  .partHead { --head:17px; align-items:baseline; }
-  /* 12 → 13 px (19 Aralık 2026, mobil tur 2): okunan metin tabanı 13. */
-  .partMeta { font-size:13px; line-height:1.4; }
-
-
-  .partThemes { padding-top:14px; border-top:1px solid var(--line-soft); }
-  .others { gap:6px; margin-top:2px; }
-}
-/* ÖLÇÜM 15 ARALIK (gerçek sayfa + sahte sağlayıcı, reduced-motion,
-   Chromium ve WebKit): bant 390'da tek sekme 696 → iki bölüm birlikte
-   907–926; 360: 758 → 925; 440 koyu: 655 → 873; 320: 758 → 977.
-   1440: 550 (değişmedi, uç künyeleri gizli). Yatay taşma 0, banttan
-   taşan öğe 0, 32'den alçak bağlantı 0.
-   İKİNCİ TUR (aynı gün, masaüstü "çok geniş, daha minimal" isteği; WebKit):
-   varsayılan iki uç + yarım kart + dört tema, 1440: 550 → 486; 1280: 514;
-   1024: 589 → 519; 768: 627 → 582; 390: 970; 320: 1021. "Tümünü Göster"
-   açık: 1440'ta 639 (11 sektör üç sütun), 390'da 1311 (iki sütun).
-   Üye çakışması 1024'te 3 → 0 (dikey üye). Taşma her genişlikte 0. */
 
 /* ==========================================================================
    TEK BAKIŞTA OKUNAN BANT (19 Aralık 2026; sahibinin sözü, 390 ekran
@@ -629,7 +254,6 @@ a.extreme:active { transform:scale(.992); }
 .gaugeLine .gaugeMedian { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 8px; }
 .gaugeLine .gaugeMedianLabel { font-weight:500; }
 .gaugeLine .gaugeMedian b { font-size:20px; }
-.gaugeLine .breadth { font-size:13px; font-weight:500; }
 
 .bars { display:grid; gap:1px; margin:0; padding:0; list-style:none; }
 .bars > li { min-width:0; }
@@ -674,61 +298,6 @@ a.extreme:active { transform:scale(.992); }
   .sectorBody input:not(:checked) ~ .bars > li[data-cross] { margin-top:0; padding-top:0; border-top:0; }
 }
 
-/* ---- Diğer temalar: nötr karo + üye şeridi ----
-   ISI YIKAMASI KALKTI (1 Ocak 2027). Düşüş gününde sekiz karo sekiz pembe
-   blok oluyordu (canlı, 31 Aralık kapanışı) ve aynı yönü yüzde, şerit ve
-   sayım zaten üç kez söylüyordu. Kart zemini nötr (arayuz.md → Görsel Dil);
-   yön yüzdede ve şeritte. */
-.themeTiles { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:0; padding:0; list-style:none; }
-@media (min-width:1024px) { .themeTiles { grid-template-columns:repeat(3,minmax(0,1fr)); } }
-@media (min-width:1280px) { .themeTiles { grid-template-columns:repeat(4,minmax(0,1fr)); } }
-.themeTiles > li { display:flex; min-width:0; }
-.themeTile {
-  --tone:var(--flat);
-  display:flex; flex:1; flex-direction:column; gap:6px; min-width:0; min-height:44px;
-  padding:10px 12px 11px; border-radius:12px; color:inherit;
-  background:var(--surface-sunken);
-  transition:background-color 180ms var(--ease-brand);
-}
-.themeTile[data-tone="up"] { --tone:var(--up); }
-.themeTile[data-tone="down"] { --tone:var(--down); }
-.themeTile:focus-visible { outline:2px solid var(--line-focus); outline-offset:1px; }
-@media (hover:hover) and (pointer:fine) {
-  .themeTile:hover { background:color-mix(in oklab, var(--primary) 7%, var(--surface-sunken)); }
-  .themeTile:hover .themeTileName { color:var(--primary-ink); }
-}
-.themeTileName {
-  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden;
-  min-width:0; color:var(--text-strong); font-size:15px; font-weight:600; line-height:1.25; text-wrap:balance;
-  transition:color 180ms var(--ease-brand);
-}
-.themeTilePct { margin-top:auto; color:var(--tone); font-size:26px; font-weight:600; letter-spacing:var(--track-title); line-height:1.1; white-space:nowrap; }
-.themeTile[data-tone="flat"] .themeTilePct { color:var(--text-muted); }
-.themeTileSplit { display:flex; align-items:center; gap:8px; min-width:0; }
-.themeTileBar { display:flex; flex:1; gap:2px; height:5px; min-width:0; overflow:hidden; border-radius:999px; }
-.themeTileBar > i { display:block; min-width:3px; height:100%; border-radius:999px; }
-.themeTileBar > i[data-part="up"] { background:var(--up); }
-.themeTileBar > i[data-part="down"] { background:var(--down); }
-.themeTileBar > i[data-part="flat"] { background:var(--line-strong); }
-.themeTileCount { display:inline-flex; gap:6px; font-size:13px; font-weight:500; line-height:1; white-space:nowrap; }
-/* KAROLAR KOLONU DOLDURUYOR (21 Aralık 2026, canlıda 1440'ta bakıldı).
-   Sektörler artık çubuk listesi ve tema kolonundan uzun; "Diğer Temalar"
-   sekiz karoyla iki satırda bitiyor ve altında ~110 piksel boşluk
-   kalıyordu (bandın sağ altı "havada"). Diğer tema yok, karo eklenemez:
-   kalan yükseklik karo satırlarına eşit dağılıyor (ad üstte, yüzde ve
-   şerit dipte; `margin-top:auto`). Telefonda tek kolon, gerek yok. */
-@media (min-width:640px) {
-  .partThemes > .others { flex:1; grid-template-rows:auto 1fr; }
-  .others > div { display:flex; flex-direction:column; }
-  .others .themeTiles { flex:1; grid-auto-rows:1fr; }
-}
-@media (max-width:639px) {
-  .others input:not(:checked) ~ .themeTiles > li[data-phone-fold] { display:none; }
-  .themeTile { padding:9px 10px 10px; }
-  .themeTileName { font-size:14px; }
-  .themeTilePct { font-size:21px; }
-}
-
 /* ---- Künye başlığın sağında (≥ 768) ----
    Damga tema parçasının (tek Suspense sınırı) içinde basılıyor; bant
    başlığı ise sayfada. Damga yerinden taşınmak yerine bandın sağ üst
@@ -744,14 +313,65 @@ a.extreme:active { transform:scale(.992); }
   }
 }
 @media (prefers-reduced-motion:reduce) {
-  .barRow, .barName, .themeTile, .themeTileName { transition:none; }
+  .barRow, .barName, .themeRow, .themeName { transition:none; }
 }
 
-/* TEMALAR SADELEŞTİ (1 Ocak 2027; sahibinin sözü: "çok karışık duruyor").
-   Uç kartın tepe şeridi kalktı (yön hapta ve etikette yazılı). Telefonda
-   logonun altındaki üye yüzdeleri de yok: yarım kartta yedi yüzde
-   yarışıyordu, kartın cevabı medyan. */
-.extreme { border-radius:18px; }
+/* ---- Temalar: sıralı liste (1 Ocak 2027) ----
+   Gerekçe MarketTexture.tsx başında. Satır [klasör 40 | ad / yükselen-düşen |
+   medyan]; kart içinde kutu yok, ayrım metnin hattından başlayan saç çizgisi.
+   Telefonda dört satır (60), geniş ekranda on satır (46) sektörlerin on bir
+   satırıyla aynı boyda ve üyelerin dağılım şeridiyle. */
+.themes { display:grid; min-width:0; margin:0; padding:0; list-style:none; }
+.themes > li { min-width:0; }
+.themeRow {
+  display:grid; grid-template-columns:40px minmax(0,1fr) auto; align-items:center; column-gap:12px;
+  position:relative; min-height:60px; color:inherit;
+}
+.themes > li + li > .themeRow::before { content:""; position:absolute; top:0; left:52px; right:0; height:1px; background:var(--line-soft); }
+.folder {
+  display:grid; grid-template-columns:repeat(2,1fr); grid-auto-rows:1fr; gap:2px; width:40px; height:40px; padding:3px;
+  overflow:hidden; border-radius:11px; background:var(--surface-sunken);
+}
+.folder > * { width:100%; height:100%; border-radius:5px; }
+.folder > :only-child { grid-column:1 / -1; }
+.themeWho { display:grid; gap:1px; min-width:0; }
+.themeName { overflow:hidden; color:var(--text-strong); font-size:16px; font-weight:600; letter-spacing:var(--track-title); line-height:1.3; text-overflow:ellipsis; white-space:nowrap; transition:color 180ms var(--ease-brand); }
+.themeSub { overflow:hidden; color:var(--text-muted); font-size:14px; line-height:1.35; text-overflow:ellipsis; white-space:nowrap; }
+.themePct { font-size:18px; font-weight:600; letter-spacing:var(--track-title); text-align:right; white-space:nowrap; }
+.themeSplit { display:none; }
+.themeRow:focus-visible { outline:2px solid var(--line-focus); outline-offset:1px; border-radius:9px; }
+@media (hover:hover) and (pointer:fine) { .themeRow:hover .themeName { color:var(--primary-ink); } }
+.themeSkeleton { height:48px; margin-block:6px; border-radius:11px; }
+@media (min-width:640px) {
+  .themeRow { min-height:44px; }
+  .folder { width:36px; height:36px; }
+  .themeName { font-size:15px; }
+  .themeSub { font-size:13px; }
+  .themePct { font-size:17px; }
+  .themeSkeleton { height:38px; margin-block:3px; }
+}
+@media (min-width:1024px) {
+  .themeRow { grid-template-columns:36px minmax(0,1.3fr) minmax(0,1fr) 4.6em; }
+  .themeSplit { display:flex; gap:2px; height:5px; }
+  .themeSplit > i { min-width:4px; flex-basis:0; border-radius:2px; background:var(--flat); }
+  .themeSplit > i:first-child { border-start-start-radius:999px; border-end-start-radius:999px; }
+  .themeSplit > i:last-child { border-start-end-radius:999px; border-end-end-radius:999px; }
+  .themeSplit > i[data-part="up"] { background:var(--up); }
+  .themeSplit > i[data-part="down"] { background:var(--down); transform-origin:right center; }
+}
+
+/* TELEFONDA BÖLÜM BAŞI TEK SATIR (1 Ocak 2027): alt başlık 15/600, seans
+   künyesi adın yanında, bağlantı sağda. Sektör simgesi nötr: yön çubukta ve
+   yüzdede, aynı satırda üçüncü kez boyanmaz. */
+.barRow .barIcon { color:var(--text-muted); }
 @media (max-width:639px) {
-  .extremes .memberPct, .memberPct { display:none; }
+  .partHead { --head:15px; grid-template-columns:auto minmax(0,1fr) auto; gap:0 8px; }
+  .partHead h3 { letter-spacing:0; }
+  .partHead > p { grid-column:2; grid-row:1; }
+  .partHead > .partLink { grid-column:3; grid-row:1; }
+  .gaugeLine { border-bottom:0; padding-bottom:2px; }
+  .barRow { min-height:40px; }
+  .barName { font-size:15px; }
+  .barPct { font-size:16px; }
+  .themeSkeleton:nth-child(n+5) { display:none; }
 }

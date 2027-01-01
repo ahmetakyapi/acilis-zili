@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { ArrowDown, ArrowRight, ArrowUp, PuzzlePiece } from "@phosphor-icons/react/dist/ssr";
-import { ButtonLink, LogoTile, Panel } from "@/components/ui/primitives";
+import { ArrowDown, ArrowUp, PuzzlePiece } from "@phosphor-icons/react/dist/ssr";
+import { LogoTile, Panel, PanelLink } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils";
 import type { PuzzleTeaserLabels } from "./teaser-labels";
 import type { PuzzleResponse, PuzzleTeaserResponse } from "@/app/api/bulmaca/route";
@@ -68,6 +68,11 @@ import styles from "./PuzzleTeaser.module.css";
  * birincil eylem (TR/EN, açık/koyu ölçüldü). Ekranın birincil eylemi
  * zilinki; şeridin butonu davette ve devamda da çerçeveli (`ghost`).
  * Masaüstünde de aynı: durum değişince butonun rengi zıplamıyor.
+ *
+ * EYLEM DÜZ BAĞLANTI (1 Ocak 2027, tasarımcı turu 2): çerçeveli buton ve
+ * ok kalktı. Dar kartta oynanmamış hâl TEK satır: siluet, başlık + cümle,
+ * "Oyna" (390'da 131 → 72 piksel); altı boş hak ve "6 Hak Kaldı" cümlenin
+ * tekrarıydı. Oyun sürerken ve bitince ikinci satır duruyor.
  *
  * Siluet girişte bir kez soldan sağa açılır (silme, `clip-path`; çizgi
  * kesiği Chrome'da `non-scaling-stroke` ile bozuk, bkz. PuzzleChart).
@@ -195,10 +200,9 @@ export function PuzzleTeaser({ day, number, labels }: { day: string; number: num
           {finished && <Countdown day={day} labels={labels} />}
         </div>
 
-        <ButtonLink href="/bulmaca" variant="ghost" prefetch={false} className={styles.action}>
+        <PanelLink href="/bulmaca" className={styles.action}>
           {action}
-          <ArrowRight aria-hidden size={15} weight="bold" />
-        </ButtonLink>
+        </PanelLink>
       </div>
     </Panel>
   );

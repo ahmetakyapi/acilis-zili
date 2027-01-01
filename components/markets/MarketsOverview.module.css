@@ -205,3 +205,18 @@
    ölçek notu 1.029 → 850 (fark 17 → 1); 1280: 842 / 841; Dow 1440 aynı
    (katkı adın yerinde). Ölçer 324 → 212 piksel geniş, pay 44/700 korunur.
    -------------------------------------------------------------------------- */
+
+/* --------------------------------------------------------------------------
+   TELEFON, İKİNCİ TUR (1 Ocak 2027). Hareket listeleri ilk ÜÇ: 4. ve 5.
+   satır hemen alttaki tablonun "Artanlar" / "Düşenler" sırasında. Genişlik
+   panelinde medyanın açıklama cümlesi düşer (şirket sayısı künyede).
+   -------------------------------------------------------------------------- */
+@media(max-width:639px) {
+ .gaugeWrap { padding-top:10px; }
+ .gauge { max-width:232px; }
+ .gaugeRead strong { font-size:40px; }
+ .medianRow { margin-top:12px; padding:12px 0 14px; }
+ .medianLine + .medianNote { display:none; }
+ .moverList > li:nth-child(n+4) { display:none; }
+ .mover + .mover { border-top:0; background:linear-gradient(var(--line-soft),var(--line-soft)) no-repeat 16px 0 / calc(100% - 32px) 1px; }
+}

@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState, useTransition, type ReactNode } from "react";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
-import { ArrowRight, ArrowUpRight, CalendarBlank, CaretDown, CaretLeft, CaretRight, Check, CircleNotch, Clock } from "@phosphor-icons/react";
+import { CalendarBlank, CaretDown, CaretLeft, CaretRight, Check, CircleNotch, Clock } from "@phosphor-icons/react";
 import { DeviationLine } from "@/components/calendar/DeviationLine";
 import { legendMark } from "@/lib/release-deviation";
 import { LogoTile } from "@/components/ui/primitives";
@@ -94,7 +94,7 @@ function FilingLink({ filing }: { filing: NonNullable<FlowMember["filing"]> }) {
   return (
     <a href={filing.url} target="_blank" rel="noopener noreferrer" className={styles.filingLink}>
       <span className="numeral">{filing.label}</span>
-      <ArrowUpRight size={12} weight="bold" aria-hidden />
+
     </a>
   );
 }
@@ -151,7 +151,7 @@ function MemberList({ members, scheduledAt, nowMs, labels, openEventId, onEngage
         {(member.revenue || member.eps || member.revenueEstimate || member.epsEstimate)
           ? <span className={styles.memberNumbers}><FlowFigures member={member} labels={labels} variant="detail" /></span>
           : <span aria-hidden="true" />}
-        <Link href={member.href} prefetch={false} className={styles.tlMemberLink} data-analysis={member.status === "analyzed" || undefined}>{member.status === "analyzed" ? labels.readAnalysis : labels.viewCompany}<ArrowUpRight size={14} aria-hidden /></Link>
+        <Link href={member.href} prefetch={false} className={styles.tlMemberLink} data-analysis={member.status === "analyzed" || undefined}>{member.status === "analyzed" ? labels.readAnalysis : labels.viewCompany}</Link>
       </li>)}
     </ol>
     <div className={styles.memberFoot}>
@@ -162,7 +162,7 @@ function MemberList({ members, scheduledAt, nowMs, labels, openEventId, onEngage
           <CaretDown size={14} weight="bold" aria-hidden />
         </button>
       )}
-      <Link href={href}>{labels.calendar}<ArrowUpRight size={14} /></Link>
+      <Link href={href}>{labels.calendar}</Link>
     </div>
   </>;
 }
@@ -565,7 +565,7 @@ function DayFlow({ initial, locale, labels, railLabels, heading, otherHeadings, 
         {connection === "checking" ? <CircleNotch className={styles.spinner} size={14} /> : <span className={styles.connectionDot} />}
         <span>{connection === "error" ? labels.offline : labels.auto}</span>
         <button onClick={() => refresh.current()} disabled={connection === "checking"} aria-label={connection === "error" ? labels.retry : `${labels.checked}: ${checked} ${snapshot.tags.primary}`} title={labels.liveNote}><Clock size={15} /><span className={styles.checkedValue}>{checked} {snapshot.tags.primary}</span></button>
-      </div> : <button type="button" className={styles.todayButton} onClick={() => goTo(null)}>{labels.backToToday}<ArrowRight size={13} weight="bold" aria-hidden /></button>}
+      </div> : <button type="button" className={styles.todayButton} onClick={() => goTo(null)}>{labels.backToToday}</button>}
       </div>
     </div>
     {dayState.phase === "error" && dayState.date && (
@@ -743,7 +743,7 @@ function DayFlow({ initial, locale, labels, railLabels, heading, otherHeadings, 
               {/* Bekleme cümlesi yalnız gerçekten bekleyen olayda: sonucu
                   olmayan toplantıda ve sayısız "Açıklandı"da yanlıştı. */}
               {!event.actual && (status === "scheduled" || status === "awaiting") && <p className={styles.waiting}>{status === "scheduled" ? labels.scheduledHint : labels.pendingHint}</p>}
-              <div className={styles.detailFooter}><span>{labels.source}: {event.source}</span><Link href={event.href}>{labels.calendar}<ArrowUpRight size={14} /></Link></div>
+              <div className={styles.detailFooter}><span>{labels.source}: {event.source}</span><Link href={event.href}>{labels.calendar}</Link></div>
             </>}
           </>;
         }}
@@ -770,7 +770,7 @@ function DayFlow({ initial, locale, labels, railLabels, heading, otherHeadings, 
         {shown.hiddenEarnings > 0 ? <>
           {/* Akış boş ama gün boş DEĞİL: eşiğin altındaki bilançolar var. "Açıklama
               yok" demek aynı sayfadaki bilanço paneliyle çelişirdi. */}
-          <h3>{labels.emptyMajorTitle}</h3><p>{(viewingToday ? labels.emptyMajorHint : labels.emptyMajorDayHint).replace("{count}", String(shown.hiddenEarnings))}{" "}<Link href={withLocale("/bilancolar", locale)} prefetch={false} className={styles.emptyLink}>{labels.emptyMajorLink}<ArrowUpRight size={12} weight="bold" aria-hidden /></Link></p>
+          <h3>{labels.emptyMajorTitle}</h3><p>{(viewingToday ? labels.emptyMajorHint : labels.emptyMajorDayHint).replace("{count}", String(shown.hiddenEarnings))}{" "}<Link href={withLocale("/bilancolar", locale)} prefetch={false} className={styles.emptyLink}>{labels.emptyMajorLink}</Link></p>
         </> : <><h3>{viewingToday ? labels.emptyTitle : labels.emptyDayTitle}</h3><p>{viewingToday ? labels.emptyHint : labels.emptyDayHint}</p></>}
       </div></div>
       {/* Seans saatleri artık sayacın altında. Boş olay eksenine gerek yok. */}
@@ -830,7 +830,7 @@ function DayPreview({ preview, hiddenToday = 0, todayDate, todayLabel, locale, l
             <strong>{hiddenToday > 0 ? labels.emptyMajorTitle : labels.emptyTitle}</strong>
             <p>
               {hiddenToday > 0 ? labels.emptyMajorHint.replace("{count}", String(hiddenToday)) : labels.emptyHint}
-              {hiddenToday > 0 && <>{" "}<Link href={withLocale("/bilancolar", locale)} prefetch={false} className={styles.emptyLink}>{labels.emptyMajorLink}<ArrowUpRight size={12} weight="bold" aria-hidden /></Link></>}
+              {hiddenToday > 0 && <>{" "}<Link href={withLocale("/bilancolar", locale)} prefetch={false} className={styles.emptyLink}>{labels.emptyMajorLink}</Link></>}
             </p>
           </div>
         </div>
@@ -864,7 +864,7 @@ function DayPreview({ preview, hiddenToday = 0, todayDate, todayLabel, locale, l
         <div className={styles.dayFoot}>
           {preview.hiddenEarnings > 0 && <p>{labels.previewHidden.replace("{count}", String(preview.hiddenEarnings))}</p>}
           <button type="button" className={styles.previewOpen} onClick={() => onOpen()}>
-            {labels.previewOpen}<ArrowRight size={13} weight="bold" aria-hidden />
+            {labels.previewOpen}
           </button>
         </div>
       </section>
@@ -907,6 +907,6 @@ export function DayFlowLoader({ initial, ...props }: Omit<Props, "initial"> & { 
   if (snapshot) return <DayFlow key={props.locale} initial={snapshot} {...props} />;
   return <div className={styles.flow}>
     {props.heading && <div className={styles.toolbar}><div className={styles.heading}>{props.heading}</div></div>}
-    <div className={styles.unavailable} role="status"><CalendarBlank size={25} /><p>{props.labels.offline}</p><button onClick={() => retry.current()}>{props.labels.retry}<ArrowRight size={14} /></button></div>
+    <div className={styles.unavailable} role="status"><CalendarBlank size={25} /><p>{props.labels.offline}</p><button onClick={() => retry.current()}>{props.labels.retry}</button></div>
   </div>;
 }

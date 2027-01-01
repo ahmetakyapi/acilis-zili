@@ -9,8 +9,7 @@ import { MoveFigure, rowStep } from "@/components/markets/BoardTable";
 import { getStatus, getSymbolNames, liveMarketCap } from "@/lib/data";
 import { type Dictionary, type Locale } from "@/lib/i18n";
 import { getDisplayQuotes } from "@/lib/providers";
-import { indexMemberOf, peersOf } from "@/db/seed/indices";
-import { subIndustryName } from "@/db/seed/sub-industries";
+import { peersOf } from "@/db/seed/indices";
 import { cn, formatMoneyCompact, formatPrice, NO_VALUE } from "@/lib/utils";
 import { FoldToggle } from "@/components/ui/FoldToggle";
 
@@ -67,7 +66,6 @@ export async function PeersCard({
   locale: Locale;
   t: Dictionary;
 }) {
-  const member = indexMemberOf(symbol);
   const peers = peersOf(symbol);
   if (peers.length === 0) return null;
 
@@ -107,14 +105,13 @@ export async function PeersCard({
 
   return (
     <Panel className={styles.peersPanel}>
-      {/* ALT SEKTÖR BAŞLIĞIN KÜNYESİNDE. Kendi satırında ("Alt Sektör:
-          Yarı İletkenler") 33 piksel tutuyordu; başlığın sağı boştu. */}
+      {/* ALT SEKTÖR BURADA YAZMAZ (1 Ocak 2027): Şirket Profili'nde yazılı ve
+          telefonda başlığı üç satıra bölüyordu. */}
       <PanelHeader
         title={t.stock.peers}
-        meta={member?.sub ? subIndustryName(member.sub, locale) : undefined}
         action={
           <PanelLink href={`/karsilastir?semboller=${compareSymbols.join(",")}`}>
-            {t.compare.addCta} →
+            {t.compare.addCta}
           </PanelLink>
         }
       />
@@ -136,8 +133,8 @@ export async function PeersCard({
                 <span className={peerStyles.symbol}>
                   {row.symbol}
                   {/* SAYFANIN ŞİRKETİ KÜNYEYLE (28 Kasım 2026, Görsel Tur 5):
-                      sol kenardaki tek taraflı mavi şerit yerine zemin tonu +
-                      "Bu Sayfa"; gerekçe peers.module.css. */}
+                      sol kenardaki tek taraflı mavi şerit yerine sessiz
+                      "Bu Sayfa" künyesi; gerekçe peers.module.css. */}
                   {row.self && <span className={peerStyles.here}>{t.stockDepth.peersHere}</span>}
                 </span>
                 <span className={peerStyles.name} title={row.name}>{row.name}</span>

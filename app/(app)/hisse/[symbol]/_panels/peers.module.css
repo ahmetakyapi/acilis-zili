@@ -24,21 +24,14 @@ a.row:active { scale:.992; }
   a.row:hover { background:var(--primary-tint); }
   a.row:hover .symbol { color:var(--primary-ink); }
 }
-/* Sayfanın şirketi: etkileşim tonu + "Bu Sayfa" künyesi (28 Kasım 2026,
-   Görsel Tur 5). Önce tonun üstüne sol kenarda 3 piksellik mavi şerit
-   vardı: yarıçaplı (12) yüzeyde tek taraflı kenar, köşede kıvrılıp kesik
-   duruyordu ve şerit dili sitede "durum/görüş" için ayrılmış (kartın
-   TEPESİNDE 3 piksel; arayuz.md → Görsel Dil). Konum artık yazıyla
-   söyleniyor: sembolün yanında 20 piksellik etiket çipi (12/600, dolgu 8;
-   ortak ölçü 22'nin satır yüksekliğine (20) oturan hâli), zemin tonu
-   aynı. */
-.item .row[data-self] { background:var(--primary-tint); }
-.item:has(.row[data-self]) + .item .row { box-shadow:none; }
-.here { display:inline-flex; align-items:center; height:20px; margin-left:8px; padding:0 8px; border-radius:999px; background:var(--primary-wash); color:var(--primary-ink); font-size:13px; font-weight:600; line-height:1; letter-spacing:0; vertical-align:1px; white-space:nowrap; }
+/* Sayfanın şirketi sembolün yanında düz künyeyle (1 Ocak 2027; önce mavi
+   zemin + hap). Vurgu zemini sitede satır dili değil ve kartta ikinci bir
+   hap çeşidi açıyordu. */
+.here { margin-left:8px; color:var(--text-muted); font-size:13px; font-weight:500; letter-spacing:0; white-space:nowrap; }
 
 .logo.logo { width:36px; height:36px; }
 .id { display:flex; flex-direction:column; gap:1px; min-width:0; }
-.symbol { color:var(--text-strong); font-size:17px; font-weight:700; line-height:20px; letter-spacing:var(--track-title); transition:color .18s var(--ease-brand); }
+.symbol { color:var(--text-strong); font-size:17px; font-weight:600; line-height:20px; letter-spacing:var(--track-title); transition:color .18s var(--ease-brand); }
 .name { overflow:hidden; color:var(--text-body); font-size:13.5px; line-height:18px; white-space:nowrap; text-overflow:ellipsis; }
 .cap { display:flex; flex-direction:column; align-items:flex-end; gap:1px; white-space:nowrap; }
 .cap > b { color:var(--text-strong); font-size:16px; font-weight:600; line-height:20px; letter-spacing:var(--track-title); }
@@ -49,21 +42,19 @@ a.row:active { scale:.992; }
 /* İki sütun, beşe dört (1100+; eski listenin kararı): sütun sütun okunur. */
 @media(min-width:1100px) {
   .list { grid-auto-flow:column; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(5,auto); column-gap:44px; }
-  .item:nth-child(6) .row:not([data-self]) { box-shadow:none; }
+  .item:nth-child(6) .row { box-shadow:none; }
 }
 /* Telefon: logo 32, sütun aralığı 10; değişim sütunu içeriği kadar (yüzde
    üstte, çubuk altında — `MoveFigure`ın telefon düzeni). Satır 60: dokunma
    hedefi 44'ün üstünde. */
 @media(max-width:639px) {
   .list { padding:2px 16px 10px; }
-  .row { grid-template-columns:32px minmax(0,1fr) auto auto; gap:10px; margin-inline:-8px; padding:8px; }
-  .logo.logo { width:32px; height:32px; }
+  .row { grid-template-columns:36px minmax(0,1fr) auto auto; gap:12px; margin-inline:-8px; padding:8px; }
   .symbol { font-size:16px; line-height:19px; }
-  /* AD SARAR, KESİLMEZ (19 Aralık 2026, Mobil Tur 2; sahibinin sözü: "bazı
-     kelimeler kesiliyor gibi"). 390'da kimlik sütunu 137 piksel: "Advanced
-     Micro …" ve "ON Semiconductor" üç noktayla kesiliyordu ve tam ad satırın
-     başka yerinde yoktu. Telefonda ad iki satıra sarar (satır 60 → ~74). */
-  .name { font-size:15px; line-height:17px; white-space:normal; text-overflow:clip; text-wrap:balance; }
+  /* AD TEK SATIR (1 Ocak 2027). 19 Aralık'ta ad iki satıra sarıyordu; satır
+     boyları 60 ile 78 arasında oynuyor, liste dağınık duruyordu. Sembol tam,
+     uzun ad üç noktayla; tam hâli `title`da ve açılan sayfada. */
+  .name { font-size:14px; line-height:18px; }
   .cap > b { font-size:16px; }
 }
 @media(prefers-reduced-motion:reduce) { .row, .symbol { transition:none; } a.row:active { scale:none; } }

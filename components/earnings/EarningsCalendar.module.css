@@ -122,16 +122,16 @@
 
 /* ---- Diğer N Şirket (DayMore.tsx) ---- */
 .more { border-top:1px solid var(--line-soft); }
-.moreToggle { display:flex; align-items:center; gap:12px; width:100%; min-height:52px; padding:8px calc(var(--panel-inset) - 1px); color:var(--text-body); font-size:var(--text-small); font-weight:600; text-align:left; cursor:pointer; transition:background-color 180ms var(--ease-brand), color 180ms var(--ease-brand); }
-@media (hover:hover) and (pointer:fine) { .moreToggle:hover { background:var(--surface-sunken); color:var(--text-strong); } }
+.moreToggle { display:flex; align-items:center; gap:8px; width:100%; min-height:52px; padding:8px calc(var(--panel-inset) - 1px); color:var(--primary-ink); font-size:var(--text-small); font-weight:600; text-align:left; cursor:pointer; transition:background-color 180ms var(--ease-brand), color 180ms var(--ease-brand); }
+@media (hover:hover) and (pointer:fine) { .moreToggle:hover { color:var(--primary-hover); } }
 .moreToggle:focus-visible { outline:2px solid var(--primary); outline-offset:-2px; }
 /* En büyüklerin logoları üst üste: açmadan ne olduğu görünür. Ayırıcı
    panel zemininin renginde bir kesik (gölge değil). */
-.peek { display:inline-flex; flex:none; }
+.peek { display:inline-flex; flex:none; margin-left:auto; }
 .peek > * { outline:2px solid var(--premium-surface); }
 .peek > * + * { margin-left:-8px; }
 .moreLabel { min-width:0; }
-.moreCaret { flex:none; width:14px; height:14px; margin-left:auto; color:var(--text-muted); transition:transform 240ms var(--ease-brand); }
+.moreCaret { flex:none; width:14px; height:14px; transition:transform 240ms var(--ease-brand); }
 .more[data-open] .moreCaret { transform:rotate(-180deg); }
 
 .moreBody { display:grid; grid-template-rows:0fr; opacity:0; transition:grid-template-rows 240ms var(--ease-brand), opacity 180ms var(--ease-brand); }

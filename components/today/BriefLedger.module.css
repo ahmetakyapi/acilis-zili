@@ -160,8 +160,7 @@
 /* Kulvar kalınlığı sitenin tek ölçüsü (kulvar şeridi 5 px; token Kişisel
    paketinde globals.css'e giriyor, gelene kadar yedek değer). */
 .heroLane,
-.rowLane,
-.miniLane { height: var(--lane-h, 5px); }
+.rowLane { height: var(--lane-h, 5px); }
 
 /* ----------------------------------------------------------- Endeksler -- */
 
@@ -593,9 +592,9 @@
 /* ------------------------------------------------- Ana sayfa kartı (mini) -- */
 
 /* KARTIN ÖLÇÜ KUYUSU (6 Kasım görsel tur; gerekçe BriefLedger.tsx → card).
-   Derinlik tonla: kart `--premium-surface`, kuyu bir ton aşağıda
-   (`--surface-sunken`), kenarı yok, gölgesi yok. İçinde iki kat: endeksler
-   (büyük rakam, ortak sıfırlı 5 piksellik kulvar) ve hairline'ın altında
+   KUYU KALKTI (1 Ocak 2027): kart içinde gri kutu yok, kat iki saç çizgisi
+   arasında. Haftalıkta iki kat: endeksler (büyük rakam, beş günlük hücre;
+   günlükte endeks yok, gerekçe BriefLedger.tsx) ve hairline'ın altında
    "Günün Verileri". Karolar `subgrid` ile satır paylaşıyor: ad, rakam,
    şerit ve künye dört sütunda aynı hatta (CLAUDE.md "Ekran düzeni" 4).
 
@@ -609,48 +608,16 @@
 .mini {
   display: grid;
   gap: 12px;
-  margin-top: 18px;
-  padding: 14px 16px 12px;
-  border-radius: var(--radius-lg);
-  background: var(--surface-sunken);
+  margin-top: 14px;
+  padding-block: 14px;
+  border-block: 1px solid var(--line-soft);
 }
-@media (min-width: 640px) {
-  .mini { padding: 16px 20px 14px; }
-}
-.miniHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 2px 12px;
-}
-.miniSession,
-.miniKey {
+.miniSession {
   margin: 0;
   color: var(--text-muted);
-  font-size: var(--text-tiny);
-  font-weight: 600;
-  line-height: 16px;
-}
-/* Künyenin sağı: gün aralığının lejantı ve ortak ölçek (1 Aralık 2026).
-   Lejant bir kez burada; karolarda tekrarlanmaz (arayuz.md "Yoğunluk"). */
-.miniKey {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px 14px;
-}
-.miniLegend {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-/* Lejantın örneği şeridin kendisi: kulvar üstünde aralık rengi, 5 piksel. */
-.miniSwatch {
-  width: 18px;
-  height: 5px;
-  border-radius: 999px;
-  background: var(--range-tone);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
 }
 
 .miniStory {
@@ -682,8 +649,6 @@
 @media (min-width: 640px) {
   .miniGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 24px; }
 }
-/* Aralık satırı varken karo dört satır: ad / rakam / şerit / iki uç. */
-.miniGrid[data-range] .miniItem { grid-row: span 4; }
 .miniItem {
   display: grid;
   grid-row: span 3;
@@ -733,41 +698,6 @@
   letter-spacing: var(--track-display);
   white-space: nowrap;
 }
-/* GÜN ARALIKLI ŞERİT (`DayRange`, BriefLedger.tsx). Kulvar ortak sınıf
-   (`value-lane`); burada yalnız yer ve aralığın tonu. Aralık nötr: yön
-   değil, günün gezdiği yer — renk yalnız kapanış çubuğunda. */
-.mini { --range-tone: color-mix(in srgb, var(--flat) 48%, transparent); }
-.miniPlot { align-self: center; margin-block: 4px; }
-.rangeBand {
-  position: absolute;
-  inset-block: 0;
-  border-radius: 999px;
-  background: var(--range-tone);
-}
-.rangeBar { min-width: 3px; }
-/* Aralığın iki ucu, uçların altında: en düşük sağa yaslı (ucunda biter),
-   en yüksek sola yaslı (ucunda başlar). Genişlik satır içi (uç payı);
-   `min-width: max-content` dar payda yazıyı içeri taşır, kulvarı aşmaz.
-   Eşit genişlikli rakam (`tabular-nums`) denendi: bu fontta virgülün
-   çevresine boşluk açıyordu ("+%1 , 18", bakıldı 1440), kalktı. */
-.miniRange {
-  position: relative;
-  min-height: 16px;
-  color: var(--text-muted);
-  font-size: var(--text-tiny);
-  font-weight: 600;
-  line-height: 16px;
-  white-space: nowrap;
-}
-.rangeLow,
-.rangeHigh {
-  position: absolute;
-  top: 0;
-  min-width: max-content;
-}
-.rangeLow { left: 0; text-align: right; }
-.rangeHigh { right: 0; text-align: left; }
-.miniLane,
 .weekCompact { align-self: center; }
 .weekCompact .cell { height: 26px; }
 .weekCompact .cellBar { width: min(8px, 40%); }
@@ -792,9 +722,9 @@
   gap: 2px 12px;
   margin: 0;
   color: var(--text-muted);
-  font-size: var(--text-tiny);
-  font-weight:600;
-  line-height: 16px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
 }
 .figGrid {
   display: grid;
@@ -857,7 +787,7 @@
   letter-spacing: var(--track-title);
   white-space: nowrap;
 }
-.figPill { white-space: nowrap; }
+.figDelta { font-size: var(--text-small); font-weight: 600; white-space: nowrap; }
 /* Ölçünün mini eğrisi — çizgi 2 piksel (ortak ölçü), nötr ton. */
 .figSpark { display: block; align-self: center; height: 30px; }
 .figSparkSvg { display: block; width: 100%; height: 30px; overflow: visible; }
@@ -908,21 +838,6 @@
   font-size: max(0.78em, 12px);
 }
 
-/* Dipnot — kuyunun içinde, hairline ile ayrılmış düz paragraf. */
-.miniNote {
-  margin: 0;
-  padding-top: 10px;
-  border-top: 1px solid var(--line-soft);
-  color: var(--text-muted);
-  font-size: var(--text-tiny);
-  line-height: 1.5;
-  text-wrap: pretty;
-}
-
-.miniNote .noteSummary { min-height: 32px; align-items: center; }
-.miniNote .noteToggle { margin-left: 0; }
-.miniNote .noteBody { padding-top: 2px; }
-
 /* TELEFONDA KUYUSUZ, TEK BAKIŞTA (29 Kasım, Görsel Tur 9; sahibinin sözü:
    "burası da daha iyi durmalı"). 390'da kart: künye, gri tarih kutusu,
    gri kuyu (seans + "Ölçek ±%2,7" künyesi, 2×2 endeks karosu, "Öne Çıkan
@@ -941,12 +856,10 @@
      göre farkı zaten söylüyor; çizgi bülten sayfasında ve takvimde).
    Ölçüm dosyanın sonunda ("ÖLÇÜM 29 KASIM"). */
 @media (max-width: 639px) {
-  .mini { gap: 10px; margin-top: 16px; padding: 14px 0 0; border-radius: 0; border-top: 1px solid var(--line-soft); background: none; }
-  .miniScale, .miniRange { display: none; }
-  .miniGrid[data-range] .miniItem { grid-row: auto; }
+  .mini { gap: 10px; padding-block: 12px; }
   /* Satırlar ortak sütunlarda (`subgrid`): ad sütunu en uzun adın boyu,
-     dört şerit aynı x'te başlar ve aynı sıfırı paylaşır. Sabit yüzdeli
-     sütunda 360'ta "Russell 2000" üç noktayla kesiliyordu (bakıldı). */
+     dört şerit aynı x'te başlar. Sabit yüzdeli sütunda 360'ta "Russell
+     2000" üç noktayla kesiliyordu (bakıldı). */
   .miniGrid { grid-template-columns: max-content minmax(0, 1fr) auto; gap: 0; }
   .miniItem {
     grid-column: 1 / -1;
@@ -960,45 +873,19 @@
   }
   .miniSymbol { display: none; }
   .miniNameText { color: var(--text-strong); font-size: var(--text-base); }
-  .miniItem > .miniLane, .miniItem > .miniPlot, .miniItem > .weekCompact { grid-column: 2; grid-row: 1; }
+  .miniItem > .weekCompact { grid-column: 2; grid-row: 1; }
   .miniValue { grid-column: 3; grid-row: 1; font-size: 18px; text-align: right; }
   .weekCompact .cell { height: 20px; }
-  /* Telefonda tek sütun liste (1 Aralık 2026): ölçü satırı tam genişlik,
-     açıklama karosu da; karışık ızgarada boş hücre kalmasın. */
-  .figGrid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-  .fig {
-    grid-column: 1 / -1;
-    grid-row: auto;
-    grid-template-rows: none;
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-areas: "label label" "value foot";
-    align-items: baseline;
-    column-gap: 8px;
-    row-gap: 2px;
-  }
-  .figLabel { grid-area: label; }
-  .figValueRow { grid-area: value; }
-  .figValue { font-size: 18px; }
-  .figFoot { grid-area: foot; align-self: baseline; }
-  .figShift, .fig > .dev { display: none; }
-  /* Ölçü karosu telefonda (1 Aralık 2026): ad / değer + hap / eğri; "Önceki"
-     künyesi yok (hap farkı söylüyor). Açıklama karosu eski düzende. */
-  /* Telefonda ölçü TAM SATIR: solda ad ve değer + hap, sağda eğri.
-     İki sütunlu karoda (169 piksel) "%4,88 ▲ +2 Baz Puan" sığmayıp hap alt
-     satıra düşüyordu, yanındaki VIX'te düşmüyordu (bakıldı 390); satır
-     düzeninde iki ölçü aynı hatta. Önce → sonra satırı telefonda yok (hap
-     farkı söylüyor), "Önceki" künyesi de. */
-  .fig[data-kind="metric"] {
-    grid-template-columns: minmax(0, 1fr) minmax(88px, 38%);
-    grid-template-areas: "label viz" "value viz";
-    align-items: center;
-    column-gap: 16px;
-    row-gap: 2px;
-  }
-  .fig[data-kind="metric"] .figFoot,
-  .fig[data-kind="metric"] > .figShift { display: none; }
-  .fig[data-kind="metric"] > .figSpark { display: block; grid-area: viz; height: 32px; }
-  .fig[data-kind="metric"] .figSparkSvg { height: 32px; }
+  /* İKİ ÖLÇÜ YAN YANA (1 Ocak 2027): ad / değer / değişim. 1 Aralık'ın tam
+     genişlik satırı (sağda mini eğri) iki ölçüye 118 piksel veriyordu; hap
+     yazıya dönünce değişim kendi satırında yarım karta sığıyor. Eğri ve
+     "Önceki" künyesi geniş ekranda ve bülten sayfasında. */
+  .figGrid { gap: 0 16px; }
+  .fig { grid-row: span 3; row-gap: 2px; align-items: start; padding-block: 0; }
+  .figLabel { color: var(--text-muted); font-size: 13px; font-weight: 500; }
+  .figValueRow { display: contents; }
+  .figValue { font-size: 18px; line-height: 1.3; }
+  .figShift, .figSpark, .fig > .dev, .fig[data-kind="metric"] .figFoot { display: none; }
 }
 
 /* ------------------------------------------------------------- Hareket -- */

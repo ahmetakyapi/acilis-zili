@@ -573,9 +573,6 @@
 .storyRowTile { width:40px !important; height:40px !important; border-radius:11px !important; }
 .storyRowMeta { display:flex; align-items:center; gap:12px; padding-top:2px; color:var(--text-muted); font-size:var(--text-tiny); }
 .storyRowMeta svg { flex-shrink:0; color:var(--primary-ink); transition:transform .2s var(--ease-brand); }
-/* Arşivin telefondaki dip bağlantısı; masaüstünde yok (gerekçe
-   StoriesSpotlight). Dokunma hedefi 44. */
-.storyAllLink { display:none; }
 .storyRow:hover .storyRowMeta svg { transform:translate(2px,-2px); }
 
 /* ---- Son analizler ---- */
@@ -936,7 +933,9 @@
   /* 16 (11 Kasım): kart telefonda ~8 piksel kısalır, satırlar 8 piksel genişler (özet kartının telefon boyu turu, BriefBody). */
   .brief > section { padding:16px calc(var(--panel-inset) - 1px); }
   .storySpotlight > .storyLead { padding:6px 12px 18px; }
-  .sectionHead { padding:18px 0 0; }
+  /* Kartsız bölümün üst çizgisi telefonda yok (1 Ocak 2027): kartlar arasında
+     başıboş duruyordu; ayrımı boşluk kuruyor. */
+  .sectionHead { padding:14px 0 0; border-top:0; }
   .storyLead > div { gap:18px; }
   .storySpotlight h3 { font-size:25px; line-height:1.2; text-wrap:pretty; }
   .storyLead h3 + p { margin-top:10px; font-size:var(--text-read); line-height:1.65; }
@@ -954,8 +953,6 @@
   .storyRowCopy p { -webkit-line-clamp:2; font-size:var(--text-base); line-height:1.55; }
   .storyRowMeta { grid-column:2; flex-wrap:wrap; gap:9px; padding-top:0; }
   .storyArchive > li:nth-child(n+3) { display:none; }
-  .storyAllLink { display:flex; align-items:center; justify-content:center; gap:6px; min-height:44px; border-top:1px solid var(--line-soft); color:var(--primary-ink); font-size:var(--text-small); font-weight:600; }
-  .storyAllLink:focus-visible { outline:2px solid var(--line-focus); outline-offset:-3px; }
   .storyRowMeta svg { margin-left:auto; }
   .news > div:first-child { align-items:flex-start; }
 }

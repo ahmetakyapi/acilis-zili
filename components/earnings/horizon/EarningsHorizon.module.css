@@ -8,10 +8,10 @@
    25 Ekim–21 Aralık arası ölçümleri git geçmişinde; bu dosya artık yalnız
    gün kartlarını çiziyor.
 
-   Derinlik TONLA (arayuz.md): gün kartı `--surface-sunken`, satırın üstüne
-   gelince `--surface-solid`. Renk yalnız anlam: bugünün kartı `--primary`
-   tonlu ince kenar ve "Bugün" hapı (etkileşim/odak rengi), "+N Şirket
-   Daha" bağlantı mavisi. Veri satırında renk yok; piyasa değeri metin.
+   KUTU İÇİNDE KUTU YOK (1 Ocak 2027; "kart içinde gri kutu kalksın"): gün
+   sütunları panelin kendi zemininde, aralarında tek saç çizgisi; bugün gün
+   adının mavisi ve "Bugün" hapıyla seçilir. Tatilin tarama deseni kalktı.
+   "N Şirket Daha" bağlantı mavisi. Veri satırında renk yok; piyasa değeri metin.
 
    DÜZEN kabın genişliğinden (kap sorgusu, sabit genişlik tahmini yok):
      - < 560: gün kartları alt alta (telefon).
@@ -53,7 +53,7 @@
   min-width: 0;
 }
 @container horizon (min-width: 560px) {
-  .grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px 28px; }
 }
 @container horizon (min-width: 1040px) {
   .grid { grid-template-columns: var(--days, repeat(5, minmax(0, 1fr))); }
@@ -68,13 +68,15 @@
   flex-direction: column;
   gap: 10px;
   min-width: 0;
-  padding: 12px 10px 10px;
-  border-radius: var(--radius-lg);
-  background: var(--surface-sunken);
+  padding: 4px 0;
 }
-.day[data-today] { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary) 60%, transparent); }
+.day[data-today] .weekday { color: var(--primary-ink); }
+.dayLane { margin: 2px 6px 4px 2px; }
+.dayLane > i { animation-delay: calc(var(--i, 0) * var(--step)); }
+@container horizon (max-width: 559px) { .day + .day { padding-top: 14px; border-top: 1px solid var(--line-soft); } }
+@container horizon (min-width: 1040px) { .grid { gap: 0; } .day { padding-inline: 12px; } .day:first-child { padding-left: 0; } .day:last-child { padding-right: 0; } .day + .day { border-left: 1px solid var(--line-soft); } }
 
-.head { display: flex; align-items: flex-start; gap: 8px; min-width: 0; padding-inline: 2px; }
+.head { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
 .when { display: grid; gap: 2px; min-width: 0; }
 .weekday {
   overflow: hidden;
@@ -85,7 +87,9 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.dateLine { display: flex; align-items: center; gap: 6px; min-width: 0; }
+/* Sarar: tatil sütununda hap sığmazsa alt satıra iner (1440'ta 2,8 piksel
+   taşıyordu, 1 Ocak 2027). */
+.dateLine { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; min-width: 0; }
 .date { font-size: var(--text-small); line-height: 1.3; color: var(--text-muted); white-space: nowrap; }
 /* Etiket çipi ortak ölçüde (arayuz.md: 22/12/600, dolgu 8); burada 20
    yükseklik, tarih satırını büyütmesin. */
@@ -122,6 +126,7 @@
   align-items: center;
   gap: 10px;
   min-width: 0;
+  margin-inline: -6px;
   padding: 5px 6px;
   border-radius: var(--radius-md);
   color: inherit;
@@ -129,7 +134,6 @@
   transition: background-color .18s var(--ease-brand);
 }
 @media (hover: hover) {
-  .row:hover { background: var(--surface-solid); }
   .row:hover .symbol { color: var(--primary-ink); }
 }
 .row:focus-visible, .more:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
@@ -139,8 +143,7 @@
    (mavi zemin etkileşim sanılıyordu). Harf karosu `aria-hidden` taşıyan
    tek karo biçimi (LogoTile); görselli karonun beyaz plakası değişmez. */
 .logo[aria-hidden] {
-  background: var(--surface-solid);
-  box-shadow: inset 0 0 0 1px var(--line-soft);
+  background: var(--surface-sunken);
   font-size: var(--text-small);
   font-weight: 700;
   color: var(--text-body);
@@ -186,11 +189,11 @@
   .window { display: none; }
 }
 
-/* "+20 Şirket Daha" kartın dibinde: sütunlar aynı hizada biter. */
+/* "20 Şirket Daha" kartın dibinde: sütunlar aynı hizada biter. */
 .more {
   align-self: flex-start;
   margin-top: auto;
-  padding: 2px 6px;
+  padding: 2px 0;
   border-radius: var(--radius-md);
   font-size: var(--text-small);
   font-weight: 600;
@@ -201,12 +204,9 @@
 
 /* --------------------------------------------------------------------------
    Tatil ve bilançosuz iş günü: sade. Geniş kapta dar sütun, altında tek
-   soluk söz; tatil seyrek tarama desenli. Dar ve orta kapta tek satır.
+   soluk söz. Dar ve orta kapta tek satır.
    -------------------------------------------------------------------------- */
-.quiet { margin: 0; padding-inline: 2px; font-size: var(--text-small); line-height: 1.3; color: var(--text-muted); }
-.day[data-kind="closed"] {
-  background-image: repeating-linear-gradient(135deg, transparent 0 9px, var(--line-soft) 9px 10px);
-}
+.quiet { margin: 0; font-size: var(--text-small); line-height: 1.3; color: var(--text-muted); }
 @container horizon (max-width: 1039px) {
   .day:not([data-kind="open"]) { flex-direction: row; align-items: center; justify-content: flex-start; }
   .day:not([data-kind="open"]) .quiet { margin-left: auto; }

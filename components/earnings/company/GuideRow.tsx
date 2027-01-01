@@ -1,4 +1,4 @@
-import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
+import { CaretRight } from "@phosphor-icons/react/dist/ssr";
 import { GlyphTile } from "@/components/article/GlyphTile";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { guideArticle } from "@/content/guide";
@@ -43,7 +43,7 @@ export function GuideRow({
         </span>
         <span className={css.guideCta}>
           <span>{cta}</span>
-          <ArrowRight weight="bold" size={14} aria-hidden />
+          <CaretRight weight="bold" size={14} aria-hidden />
         </span>
       </Link>
     </section>

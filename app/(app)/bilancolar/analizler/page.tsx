@@ -1,7 +1,6 @@
 import { withFirstSession } from "@/lib/first-session";
 import { dbBlock } from "@/lib/db-monitor";
 import { Suspense } from "react";
-import { ArrowDown } from "@phosphor-icons/react/dist/ssr";
 import { QueryTransition } from "@/components/layout/QueryTransition";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { DirectoryHeader } from "@/components/motion/DirectoryHeader";
@@ -359,7 +358,6 @@ export default async function AnalysesPage(
       )}
 
       <GuideHint
-        headerArt="bilancolar"
         label={t.guide.contextLabel}
         locale={locale}
         slugs={["bilanco", "degerleme"]}
@@ -398,7 +396,6 @@ function OutcomeOverview({
         <span>{L.overviewTitle}</span>
         <a href="#analysis-archive" className="tap-44 inline-flex items-center gap-1">
           {total} {plural(total, t.analysis.colCard, t.analysis.colCardMany)}
-          <ArrowDown size={12} weight="bold" aria-hidden />
         </a>
       </div>
       {counts.known > 0 && (

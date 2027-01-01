@@ -75,20 +75,21 @@ export function HorizonGrid({ days, labels, monday }: { days: HorizonDay[]; labe
   /* Geniş kapta sütun şablonu veriden: açık gün eşit pay, tatil ve
      bilançosuz gün dar (içerik kadar, açık günün yarısından az). Dar ve
      orta kapta CSS kendi şablonunu kullanır (`--days` yok sayılır). */
-  const columns = days.map((day) => (day.kind === "open" ? "minmax(0, 1fr)" : "minmax(92px, .42fr)")).join(" ");
+  const busiest = Math.max(1, ...days.map((day) => day.count));
+  const columns = days.map((day) => (day.kind === "open" ? "minmax(0, 1fr)" : "minmax(124px, .5fr)")).join(" ");
 
   return (
     <div className={styles.frame}>
       <div className={styles.grid} ref={gridRef} style={{ "--days": columns } as React.CSSProperties}>
-        {days.map((day) => (
-          <DayCard key={day.date} day={day} labels={labels} />
+        {days.map((day, index) => (
+          <DayCard key={day.date} day={day} labels={labels} share={day.count / busiest} index={index} />
         ))}
       </div>
     </div>
   );
 }
 
-function DayCard({ day, labels }: { day: HorizonDay; labels: Labels }) {
+function DayCard({ day, labels, share, index }: { day: HorizonDay; labels: Labels; share: number; index: number }) {
   const [before, after = ""] = day.countWord.split("{count}");
   return (
     <section className={styles.day} data-kind={day.kind} data-today={day.today || undefined} aria-label={`${day.weekday} ${day.dateText}`}>
@@ -110,6 +111,14 @@ function DayCard({ day, labels }: { day: HorizonDay; labels: Labels }) {
           </span>
         )}
       </header>
+      {/* GÜNÜN YOĞUNLUĞU (1 Ocak 2027): haftanın en kalabalık gününe göre tek
+          çubuk, telefon ajandasının karosuyla aynı çizim. 21 Aralık'ta
+          kalkan şerit adsızdı; bunun sayısı ve birimi hemen üstünde. */}
+      {day.kind === "open" && (
+        <span aria-hidden className={`value-lane ${styles.dayLane}`} data-draw>
+          <i className="value-bar bar-fill" style={{ left: 0, width: `${Math.max(4, Math.round(share * 100))}%`, "--i": index } as React.CSSProperties} />
+        </span>
+      )}
       {day.kind === "closed" && <p className={styles.quiet}>{labels.closed}<span className="sr-only">, {labels.closedLabel}</span></p>}
       {day.kind === "empty" && <p className={styles.quiet}>{labels.empty}</p>}
       {day.kind === "open" && (

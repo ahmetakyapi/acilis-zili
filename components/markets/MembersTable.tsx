@@ -34,6 +34,8 @@ import {
 import { RowFlip, RowTap } from "./RowFlip";
 import styles from "./MembersTable.module.css";
 
+const PHONE_FOLD_ROWS = 5;
+
 /* ---- Tam bileşen tablosu ----
    10 Kasım 2026: `app/(app)/piyasalar/page.tsx`ten taşındı ve yeniden
    kuruldu (görsel tur). Gerekçe ve ölçümler aşağıda "YOĞUNLUK VE IZGARA". */
@@ -281,6 +283,12 @@ export function MembersTable({
      görünürdü. Katlı kalan satır yoksa anahtar hiç basılmaz. */
   const foldAt = limit > PAGE_STEP ? Infinity : FOLD_ROWS;
   const folded = Math.max(0, sorted.length - foldAt);
+  /* TELEFONDA İLK BEŞ (1 Ocak 2027): on satır 390'da 650 piksel ve hemen
+     üstteki harita aynı şirketleri zaten gösteriyor. 6–10. satırlar yalnız
+     < 640'ta katlı (`data-fold-phone`, MembersTable.module.css); anahtar bu
+     yüzden sayı söylemez (iki genişlikte iki ayrı sayı olurdu), liste boyu
+     başlığın künyesinde. */
+  const phoneFold = folded > 0 ? PHONE_FOLD_ROWS : Infinity;
 
   return (
     <Panel
@@ -392,10 +400,10 @@ export function MembersTable({
         narrow={false}
         hiddenCount={folded}
         /* "Tümünü Gör" yalnız gerçekten tümü açılacaksa (Dow 30); sekmenin
-           üyeleri basılandan fazlaysa sayı söylenir, devamı açılınca
+           üyeleri basılandan fazlaysa "Daha Fazla Şirket", kalanı açılınca
            `MoreBand`ta. */
         more={hasMore
-          ? t.markets.constituentsMore.replace("{n}", String(folded))
+          ? t.markets.constituentsOpen
           : `${t.markets.constituentsAll} · ${ordered.length}`}
         less={t.markets.constituentsLess}
       >
@@ -535,6 +543,7 @@ export function MembersTable({
                   key={row.member.symbol}
                   data-row={row.member.symbol}
                   data-fold={index >= foldAt || undefined}
+                  data-fold-phone={(index >= phoneFold && index < foldAt) || undefined}
                   /* İLK ÜÇ, yalnız değişime göre sıralıyken: günün (ya da
                      haftanın) en çok artan/düşen üçünde sıra numarası güçlü
                      mürekkebe geçer. Süs yok; ada ya da piyasa değerine göre
@@ -672,7 +681,7 @@ export function MembersTable({
       {showContribution && (
         <p className={cn(board.note, styles.phoneHide)}>{t.markets.contributionHint}</p>
       )}
-      {footer && <div className={styles.stamp}>{footer}</div>}
+      {footer && <div className={styles.stamp} data-stale={cards.stale || undefined}>{footer}</div>}
     </Panel>
   );
 }

@@ -20,7 +20,7 @@
 /* 10 Kasım: 13/750 → 14/700. Panel başlığı (`PanelHeader`) 16/700; panelin
    içindeki küçük kart başlığı tek ikinci basamak: 14/700 (ekranlar arası
    tutarlılık denetimi). Satır yüksekliği aynı (28). */
-.title { display: inline-flex; align-items: center; gap: 7px; margin: 0; font-size: var(--text-read); font-weight: 600; letter-spacing: var(--track-title); color: var(--text-strong); }
+.title { display: inline-flex; align-items: center; gap: 7px; margin: 0; font-size: var(--text-lead); font-weight: 600; letter-spacing: var(--track-title); color: var(--text-strong); }
 .quota { font-size: var(--text-small); font-weight: 600; color: var(--text-muted); white-space: nowrap; }
 .quota[data-empty] { color: var(--down); }
 
@@ -129,5 +129,6 @@
 .welcomeCalm .welcomeTitle { font-size: var(--text-read, 15px); }
 .stage:has(> .welcomeCalm) { justify-content: flex-start; gap: 12px; }
 .pills > li:nth-child(n + 5):not([data-fill-open]) { display: none; }
+@media (max-width: 639px) { .pills > li:nth-child(n + 4) { display: none; } }
 .pills > li > a { text-decoration: none; }
 .pills > li > :is(a, button) { padding-block: 8px; border-radius: 18px; line-height: 1.35; }

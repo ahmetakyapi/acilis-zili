@@ -1,9 +1,9 @@
-import { ArrowRight, Buildings } from "@phosphor-icons/react/dist/ssr";
+import { Buildings } from "@phosphor-icons/react/dist/ssr";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { DataError, EmptyState, LogoTile } from "@/components/ui/primitives";
-import { getEarningsBetweenResult, getEventsBetweenResult, getSymbolNames } from "@/lib/data";
+import { getEarningsBetweenResult, getEventsBetweenResult, getHolidays, getSymbolNames } from "@/lib/data";
 import { logoSrc } from "@/lib/logos";
-import { addEtDays, todayEt } from "@/lib/market-hours";
+import { addEtDays, isTradingDay, nextTradingDay, todayEt } from "@/lib/market-hours";
 import { readerDayOffset, timePair, zoneTag } from "@/lib/session-clock";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -17,13 +17,19 @@ export async function WeekAhead({ locale, t }: { locale: Locale; t: Dictionary }
   const to = addEtDays(today, 7);
   // İki takvim aynı yedi ET gününü paralel, önbellekli okur. Birinin
   // kesintisi ötekinin satırlarını veya takvim bağlantısını düşürmez.
-  const [events, earnings] = await Promise.all([
+  const [holidays, events, earnings] = await Promise.all([
+    getHolidays(),
     getEventsBetweenResult(from, to),
     getEarningsBetweenResult(from, to),
   ]);
   // Tek önbellek okuması bütün haftayı besler. Profil eksikliği
   // takvimdeki şirketi veya günlük toplamı düşürmez.
   const profiles = earnings.ok ? await getSymbolNames(earnings.rows.map((row) => row.symbol)) : {};
+  /* TATİLDE SIRADAKİ GÜNÜN ŞİRKETLERİ BURADA YOK (1 Ocak 2027). İşlem günü
+     olmayan günde iki panel yukarıdaki bilanço listesi sıradaki işlem gününü
+     gösteriyor (EarningsToday → "HAFTA SONU SIRADAKİ İŞLEM GÜNÜ") ve hafta
+     aynı şirketleri ikinci kez sayıyordu. O gün yalnız sayısını söyler. */
+  const listedAbove = isTradingDay(today, holidays) ? null : nextTradingDay(today, holidays);
   const { days, missingEvents, missingReports } = weekAheadDays(events, earnings, locale, profiles);
   if (!days.length) {
     if (missingEvents || missingReports) {
@@ -33,7 +39,7 @@ export async function WeekAhead({ locale, t }: { locale: Locale; t: Dictionary }
   }
   return (
     <>
-      <WeekAheadList days={days} now={now} locale={locale} t={t} />
+      <WeekAheadList days={days} listedAbove={listedAbove} now={now} locale={locale} t={t} />
       {(missingEvents || missingReports) && (
         <p className={styles.missing}>{missingEvents ? t.today.weekEventsMissing : t.today.weekReportsMissing}</p>
       )}
@@ -89,9 +95,11 @@ export async function WeekAhead({ locale, t }: { locale: Locale; t: Dictionary }
 // Artık bir gün tek yaprak. Tek ekonomik açıklama olsa bile bilançoları
 // olan öteki günler görünür. Dolgu yalnız aynı günün ek olaylarını açar.
 function WeekAheadList({
-  days, locale, t, now,
+  days, listedAbove, locale, t, now,
 }: {
   days: ReturnType<typeof weekAheadDays>["days"];
+  /** Şirketleri üstteki bilanço panelinde duran gün. */
+  listedAbove: string | null;
   locale: Locale;
   t: Dictionary;
   now: Date;
@@ -104,7 +112,8 @@ function WeekAheadList({
 
   return (
     <ul className={styles.list}>
-      {days.map(({ date: day, events, reports, preview }) => {
+      {days.map(({ date: day, events, reports, preview: companiesOf }) => {
+        const preview = day === listedAbove ? [] : companiesOf;
         const date = new Date(`${day}T12:00:00Z`);
         const offset = readerDayOffset(day, null, locale, now);
         const relative = offset === 0 ? t.calendar.today : offset === 1 ? t.calendar.tomorrow : null;
@@ -140,7 +149,7 @@ function WeekAheadList({
                         {times ? (
                           <>
                             <span className="numeral">{times.primary}</span>
-                            <span className={styles.zone}>{tags.primary}</span>
+                            <span className={styles.zone} data-show={locale === "tr" ? undefined : ""}>{tags.primary}</span>
                           </>
                         ) : <span className={styles.noTime}>{t.today.weekNoTime}</span>}
                       </span>
@@ -155,28 +164,27 @@ function WeekAheadList({
               })}
               {reports > 0 && (
                 <Link href={`/bilancolar${view}#earnings-day-${day}`} prefetch={false} className={styles.reports}
-                  aria-label={`${name} · ${reportLabel} · ${companies.join(", ")}`}>
+                  aria-label={[name, reportLabel, companies.join(", ")].filter(Boolean).join(" · ")}>
                   {/* GÜNDE HİÇ LOGO YOKSA YER TUTUCU DA YOK (29 Aralık 2026):
                       altı bina ikonu hiçbir şey söylemiyor, adların 34
                       pikselini alıyordu ("Saba Capital Inco…"). Logolu gün
                       hizası için yuvayı korur. */}
-                  <span className={styles.companies} aria-hidden data-plain={plain || undefined}>
+                  {preview.length > 0 && <span className={styles.companies} aria-hidden data-plain={plain || undefined}>
                     {preview.slice(0, WEEK_PREVIEW_SHOWN).map((item, index) => (
                       <Company key={item.symbol} {...item} title={companies[index]} />
                     ))}
-                  </span>
+                  </span>}
                   {/* "N BİLANÇO →" YERİNE BUTON (21 Aralık 2026, sahibinin
                       sözü: "bilanco butonlari anlasilir degil ve tasarimdan
                       uzak olmus"). Satır sonundaki çıplak sayı + ok ne
                       olduğunu söylemiyordu; artık sitenin "Tümünü Gör"
                       deyimi ve yanında günün toplamı kabarcıkta. Hedef aynı
                       (`/bilancolar…#earnings-day-…`), bütün tepsi tıklanır,
-                      buton yalnız görünür eylem. */}
-                  <span className={styles.more} aria-hidden title={reportLabel}>
-                    <span>{t.today.weekAll}</span>
-                    <span className={cn("numeral", styles.moreCount)}>{reports}</span>
-                    <ArrowRight size={13} weight="bold" />
-                  </span>
+                      buton yalnız görünür eylem.
+                      1 OCAK 2027: hap, kabarcık ve ok kalktı (ortak dil: eylem
+                      oksuz düz metin); "21 Bilanço" mavi bağlantı, neyin
+                      sayısı olduğunu kendisi söylüyor. */}
+                  <span className={cn("numeral", styles.more)} aria-hidden>{reportLabel}</span>
                   {/* Yedek ikinci satır (gerekçe week-ahead.ts → "ÜÇ AÇIK +
                       ÜÇ YEDEK"): `hidden` + `data-fill`, `FillColumn` sığarsa
                       açar. `hidden`ı React değil doldurucu değiştirir. */}

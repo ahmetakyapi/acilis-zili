@@ -310,7 +310,6 @@ export default async function EarningsPage(props: PageProps<"/bilancolar">) {
           artık aynı yere gidiyor ve bağlantı ikinci bir kapı olarak kalırdı:
           kaldırıldı, liste bir satır yukarı çıktı. */}
       <GuideHint
-        headerArt="bilancolar"
         label={t.guide.contextLabel}
         locale={locale}
         slugs={["bilanco", "degerleme"]}

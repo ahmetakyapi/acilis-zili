@@ -296,17 +296,9 @@
    kulvar hâlâ 32 (3–10 piksel): o genişlikte sütuna yer yok, açık kusur.
    Yerleşim değişmedi: satır 62 / 60, kap = içerik (0 taşma, altı genişlik). */
 
-/* ---- Katlama anahtarı: devamı bandının butonu gibi (28 Kasım 2026) ----
-   Tablo her genişlikte ilk on satırla açılıyor (MembersTable → `foldAt`).
-   Ortak anahtarın varsayılanı 12,5 piksellik mavi bir metin bağlantısı;
-   60 satırlık listenin tek kapısı olunca künye gibi kayboluyordu (1440,
-   ilk çekim). Görünüş `MoreBand`ın butonuyla aynı: kenarlı, 44 piksel,
-   güçlü mürekkep. Seçici etiketin `for`u: ortak modülün sınıfı bu
-   modülden görünmez. */
-.panel label[for="members-fold"] { margin:12px 20px 14px; padding-inline:16px; border:1px solid var(--line); border-radius:10px; background:var(--surface); color:var(--text-strong); font-size:var(--text-base); transition:border-color .18s var(--ease-brand), background-color .18s var(--ease-brand), scale .12s var(--ease-brand); }
-@media(hover:hover) and (pointer:fine) { .panel label[for="members-fold"]:hover { border-color:var(--primary-faint); background:var(--primary-tint); color:var(--text-strong); } }
-@media(max-width:639px) { .panel label[for="members-fold"] { margin-inline:16px; } }
-@media(prefers-reduced-motion:reduce) { .panel label[for="members-fold"] { transition:none; } }
+/* Katlama anahtarı ortak görünümde (`FoldToggle`: mavi 14/600 + ok), 1 Ocak
+   2027; 28 Kasım'ın çerçeveli butonu kalktı: aynı sayfada dört ayrı açma
+   biçimi vardı. Hiza `--fold-inset` ile (panelin metin hattı). */
 /* BÜYÜK HAREKET HAPI YALNIZ İLK ÜÇTE (28 Kasım). |%| ≥ 3 olan her satırda
    yüzde yön yıkamasında hap alıyordu (ortak parça, `data-big`); yükselişle
    geçen günde ilk kırk satırın hepsi yeşil haptı — sahibinin "aynı anda her
@@ -437,4 +429,19 @@
   .panel[data-sort="cap"] .table > tbody > tr > .capCell { grid-row:1; align-self:end; }
   .panel[data-sort="cap"] .table > tbody > tr > .priceCell { grid-row:2; align-self:start; color:var(--text-muted); font-size:13px; font-weight:400; line-height:18px; }
   .panel[data-sort="cap"] .table .capCell .cap > :first-child { color:var(--text-strong); font-size:16px; font-weight:600; line-height:20px; }
+}
+
+/* --------------------------------------------------------------------------
+   TELEFON: KISA LİSTE (1 Ocak 2027, ikinci tur). İlk beş satır (gerekçe
+   MembersTable.tsx → `PHONE_FOLD_ROWS`), satır çizgileri metin hattından
+   başlar, sütun adları bandı çizgisiz. Damga yalnız bayatken: güncelleme
+   saati ve gecikme kapakta yazılı (aynı paket), bayat uyarısı burada kalır.
+   -------------------------------------------------------------------------- */
+@media(max-width:639px) {
+  .panel input[id="members-fold"]:not(:checked) ~ * [data-fold-phone] { display:none; }
+  .phoneHead { box-shadow:none; }
+  .panel .table > tbody > tr { border:0; background:linear-gradient(var(--line-soft),var(--line-soft)) no-repeat 16px 0 / calc(100% - 32px) 1px; }
+  .panel .table > tbody > tr:active { background-color:var(--primary-wash); }
+  .stamp { border-top:0; padding-top:0; }
+  .stamp:not([data-stale]) { display:none; }
 }

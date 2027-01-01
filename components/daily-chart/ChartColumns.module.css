@@ -109,10 +109,8 @@ a.col:active { scale: 0.992; }
   max-width: 100%;
   overflow: hidden;
   color: var(--text-body);
-  font-family: var(--font-mono);
   font-size: var(--text-tiny);
-  font-weight: 600;
-  letter-spacing: 0.01em;
+  font-weight: 700;
   line-height: 1.2;
   text-overflow: clip;
   white-space: nowrap;
@@ -155,4 +153,12 @@ a.col:active { scale: 0.992; }
   .bar { animation: none; }
   .col { transition: none; }
   a.col:active { scale: none; }
+}
+
+/* Telefonda küçük resim alçak, dip çizgisiz (1 Ocak 2027): buton düz
+   bağlantı oldu, ayrı bir alt bant gerekmiyor. */
+@media (max-width: 639px) {
+  .cols { --H: 76px; }
+  .col { gap: 4px; }
+  .end { margin-top: 2px; padding-top: 0; border-top: 0; }
 }

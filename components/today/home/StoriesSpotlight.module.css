@@ -1,0 +1,36 @@
+/* Son Mercek Yazıları — telefon kartı (1 Ocak 2027, tasarımcı turu 2).
+   14 Kasım'dan beri bölüm kutusuzdu ("ÜÇ KAT"); telefonda kartların arasında
+   başıboş duruyordu. ≤ 767'de öteki panellerle aynı yüzey; ≥ 768'de açık
+   bölüm sürüyor. Temel kurallar hâlâ TodayExperience.module.css'te
+   (`.story…`), o yüzden `.card.card`: yükleme sırasından bağımsız kazanır.
+   Özet önce: manşet (başlık, künye, iki satır özet, kadro) ve iki satır
+   (logo, başlık, künye). Satır özetleri, rakam karoları, "Yazıyı Oku" ve
+   dipteki ikinci "Tüm Yazılar" telefonda yok; kart zaten bağlantı, yol
+   başlıkta. 390'da 993 → 470 piksel. */
+@media (max-width: 767px) {
+  .card.card {
+    padding: 0 calc(var(--panel-inset) - 1px) 4px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-color: var(--edge-top) var(--edge-side) var(--edge-bottom);
+    border-radius: var(--radius-panel);
+    background: var(--premium-surface);
+  }
+  .card.card .lead.lead { margin-inline: 0; padding: 2px 0 16px; border-radius: 0; }
+  .card.card .lead:hover { background: none; }
+  .card.card .figure { display: none; }
+  .card.card h3 { font-size: 22px; line-height: 1.22; }
+  .card.card .leadMeta { margin-top: 6px; font-size: var(--text-tiny); line-height: 1.4; }
+  .card.card .leadMeta > span:first-child { color: inherit; font-size: inherit; font-weight: 500; }
+  .card.card .dek { -webkit-line-clamp: 2; margin-top: 8px; }
+  .card.card .foot { margin-top: 12px; padding-top: 0; border-top: 0; }
+  .card.card .action { display: none; }
+
+  .card.card .row { grid-template-columns: 40px minmax(0, 1fr); gap: 3px 12px; margin-inline: 0; padding: 12px 0; border-radius: 0; }
+  .card.card .row:hover { background: none; }
+  .card.card .mark { grid-row: 1 / span 2; width: 40px; }
+  .card.card .mark.mark > :nth-child(n + 2) { display: none; }
+  .card.card .row h4 { font-size: var(--text-read); line-height: 1.35; }
+  .card.card .row h4 + p { display: none; }
+}
+.skeleton { padding-inline: var(--panel-inset); }

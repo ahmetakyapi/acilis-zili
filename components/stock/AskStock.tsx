@@ -152,7 +152,6 @@ export function AskStock({
   limit,
   suggestions,
   owner = false,
-  intro,
 }: {
   symbol: string;
   /** Karşılamadaki kısa şirket adı ("Micron Technology"); yoksa sembol. */
@@ -165,8 +164,6 @@ export function AskStock({
   suggestions: Suggestion[];
   /** Site sahibinin oturumu: danışman yolu (sunucu da `getAdmin` ile karar verir; bu yalnız metin ve bağlam uzunluğu). */
   owner?: boolean;
-  /** Sakin giriş cümlesi (19 Aralık 2026, `stockHero.askIntro`); yoksa eski karşılama metni. */
-  intro?: string;
 }) {
   const titleId = useId();
   const searchParams = useSearchParams();
@@ -344,7 +341,9 @@ export function AskStock({
   const welcome = (
     <div className={styles.welcomeCalm}>
       <p className={styles.welcomeTitle}>{labels.welcomeTitle.replace("{name}", name)}</p>
-      <p className={styles.welcomeText}>{owner && signedIn ? labels.ownerWelcome : intro ?? (signedIn ? labels.welcome : labels.signedOut)}</p>
+      {/* Okura giriş cümlesi yok (1 Ocak 2027): "bu sayfadaki veriden yanıtlar,
+          tavsiye vermez" kartın dibindeki uyarıda zaten yazılı. */}
+      {owner && signedIn && <p className={styles.welcomeText}>{labels.ownerWelcome}</p>}
     </div>
   );
 

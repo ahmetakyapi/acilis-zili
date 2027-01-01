@@ -94,11 +94,10 @@ export function InvestorsPanel({ data, locale, t }: { data: StockInvestors; loca
                         <b className="numeral">{formatPercent(holder.changePct, locale, 0)}</b>
                       )}
                     </span>
-                    <small className="numeral">
-                      {holder.exited
-                        ? ti.panelExited
-                        : ti.panelWeight.replace("{weight}", formatWeight(holder.weight, locale))}
-                    </small>
+                    {/* Çıkılan pozisyonda hap zaten "Tamamen Sattı" diyor (1 Ocak 2027). */}
+                    {!holder.exited && (
+                      <small className="numeral">{ti.panelWeight.replace("{weight}", formatWeight(holder.weight, locale))}</small>
+                    )}
                     {!holder.exited && peak > 0 && (
                       <ScaleBar ratio={holder.weight / peak} signed={false} className={visuals.weightBar} />
                     )}
@@ -115,9 +114,6 @@ export function InvestorsPanel({ data, locale, t }: { data: StockInvestors; loca
           })}
         </ul>
         </FoldToggle>
-        {peak > 0 && (
-          <p className={visuals.weightNote}>{t.stockVisuals.weightNote.replace("{max}", formatWeight(peak, locale))}</p>
-        )}
         </div>
       )}
       {data.trades.length > 0 && (
@@ -150,7 +146,12 @@ export function InvestorsPanel({ data, locale, t }: { data: StockInvestors; loca
           </ul>
         </div>
       )}
-      <p className="border-t border-line px-4 py-3 text-small text-muted sm:px-5">{ti.note13f}</p>
+      {/* İki dipnot tek katlamada (1 Ocak 2027). */}
+      <details className={cn(depth.how, depth.howInset)}>
+        <summary>{t.stockDepth.howRead}</summary>
+        <p>{ti.note13f}</p>
+        {holders.length > 0 && peak > 0 && <p>{t.stockVisuals.weightNote.replace("{max}", formatWeight(peak, locale))}</p>}
+      </details>
     </Panel>
   );
 }

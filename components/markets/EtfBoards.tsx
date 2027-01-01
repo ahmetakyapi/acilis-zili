@@ -2,6 +2,7 @@ import { CaretDown, CaretUp, CaretUpDown, ClockCounterClockwise } from "@phospho
 import { AnchorSettle } from "@/components/layout/AnchorSettle";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { sectorBreadthLine } from "@/components/markets/board-summary";
+import { FoldToggle } from "@/components/ui/FoldToggle";
 import { DataStamp, EmptyState, Panel, PanelHeader } from "@/components/ui/primitives";
 import { ScrollEdges } from "@/components/ui/ScrollEdges";
 import { Sparkline } from "@/components/ui/Sparkline";
@@ -80,6 +81,10 @@ export type BoardRow = {
 };
 
 export type BoardQuotes = Awaited<ReturnType<typeof loadBoardQuotes>>;
+
+/** Telefonda açık duran satırlar; kalanı `FoldToggle`da. */
+const PHONE_SECTORS = 6;
+const PHONE_FUNDS = 4;
 
 type ColumnKey = "g1" | "h1" | "a1" | "a3" | "ybb";
 
@@ -308,7 +313,10 @@ function BoardStamp({
 }) {
   return (
     <div className={styles.stamp}>
+      {/* Telefonda yalnız bayatken (1 Ocak 2027): güncelleme saati ve gecikme
+          kapakta yazılı; aynı satır sayfada dört kez basılıyordu. */}
       {quotes.ok && (
+        <div className={styles.stampSource} data-stale={quotes.stale || undefined}>
         <DataStamp
           labels={t.data}
           source={quotes.source}
@@ -316,6 +324,7 @@ function BoardStamp({
           stale={Boolean(quotes.stale)}
           locale={locale}
         />
+        </div>
       )}
       {lastDate && (
         <p className={styles.stampLine}>
@@ -484,6 +493,15 @@ export function SectorPerformanceView({
               TARİHÇE (10 Kasım gece, son tur): kaydırma kalktı — telefonda
               üç dönem (`phoneCols`, yukarıda), kap hiçbir genişlikte
               kaymıyor; `ScrollEdges` güvenlik ağı olarak duruyor. */}
+          {/* TELEFONDA İLK ALTI (1 Ocak 2027): kaç sektörün yükseldiği
+              cümlede, sıralama seçili döneme göre; geri kalanı katlı. */}
+          <FoldToggle
+            id="sector-fold"
+            phone
+            hiddenCount={ordered.length - PHONE_SECTORS}
+            more={x.sectorsMore.replace("{n}", String(ordered.length - PHONE_SECTORS))}
+            less={t.markets.constituentsLess}
+          >
           <ScrollEdges
             fixedStart
             className="scroll-x-hint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--line-focus)"
@@ -500,8 +518,8 @@ export function SectorPerformanceView({
                 </tr>
               </thead>
               <tbody data-motion-stagger>
-                {ordered.map((row) => (
-                  <tr key={row.symbol}>
+                {ordered.map((row, index) => (
+                  <tr key={row.symbol} data-fold={index >= PHONE_SECTORS || undefined}>
                     <th scope="row" className={styles.labelCell}>
                       <Link href={`/hisse/${row.symbol}`} prefetch={false} className={styles.labelLink}>
                         <span className={styles.labelName}>{row.name}</span>
@@ -524,6 +542,7 @@ export function SectorPerformanceView({
               </tbody>
             </table>
           </ScrollEdges>
+          </FoldToggle>
         </>
       )}
       <BoardStamp quotes={quotes} lastDate={lastDate} locale={locale} t={t} />
@@ -578,15 +597,17 @@ export function CommodityBoardView({
     ybb: { short: x.colYtd, long: x.colYtdLong },
   };
 
-  const group = (title: string, rows: BoardRow[]) => (
-    <tbody key={title}>
+  /* `open`: telefonda açık duran satır (1 Ocak 2027): ilk dört fon; kalan
+     ikisi ve kripto grubu katlama anahtarının arkasında. */
+  const group = (title: string, rows: BoardRow[], open: number) => (
+    <tbody key={title} data-fold={open === 0 || undefined}>
       <tr className={styles.groupRow}>
         <th scope="colgroup" colSpan={3 + COMMODITY_COLUMNS.length}>
           <span className={styles.groupLabel}>{title}</span>
         </th>
       </tr>
-      {rows.map((row) => (
-        <tr key={row.symbol} data-draw>
+      {rows.map((row, index) => (
+        <tr key={row.symbol} data-draw data-fold={index >= open || undefined}>
           <th scope="row" className={styles.labelCell}>
             <Link href={`/hisse/${row.symbol}`} prefetch={false} className={styles.labelLink}>
               {/* Satırın adı FONUN adı: "GLD · Altın ETF". Emtianın adı
@@ -646,10 +667,17 @@ export function CommodityBoardView({
       {!hasData ? (
         <EmptyState compact title={t.common.noData} hint={t.common.noDataHint} />
       ) : (
-        <>
+        <div className={styles.fill}>
+          <FoldToggle
+            id="commodity-fold"
+            phone
+            hiddenCount={all.length - PHONE_FUNDS}
+            more={x.fundsMore.replace("{n}", String(all.length - PHONE_FUNDS))}
+            less={t.markets.constituentsLess}
+          >
           <ScrollEdges
             fixedStart
-            className={cn("scroll-x-hint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--line-focus)", styles.fill)}
+            className={cn("scroll-x-hint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--line-focus)")}
             tabIndex={0}
             role="region"
             aria-label={x.commoditiesTitle}
@@ -674,10 +702,11 @@ export function CommodityBoardView({
                   <th scope="col" className={styles.trendHead} data-phone-hide>{x.trendColumn}</th>
                 </tr>
               </thead>
-              {group(x.commodityGroup, commodities.rows)}
-              {group(x.cryptoGroup, crypto.rows)}
+              {group(x.commodityGroup, commodities.rows, PHONE_FUNDS)}
+              {group(x.cryptoGroup, crypto.rows, 0)}
             </table>
           </ScrollEdges>
+          </FoldToggle>
           {/* Görünür kalan yalnız son kapanış imi (varsa): imin anlamı başka
               yerde yazmıyor. Çubuk ölçeği satırı çubukla birlikte kalktı,
               yöntem paragrafları ("Nasıl Okunur") da — fonun ne olduğu
@@ -691,7 +720,7 @@ export function CommodityBoardView({
               </p>
             </div>
           )}
-        </>
+        </div>
       )}
       <BoardStamp
         quotes={commodities.quotes}

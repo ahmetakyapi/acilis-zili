@@ -35,20 +35,9 @@
   background: var(--surface-solid);
   transition: border-color 180ms var(--ease-brand), background-color 180ms var(--ease-brand);
 }
-/* Sonucun 3 piksellik tepe şeridi (sitenin kart dili: durum kartın
-   tepesinde). Rozetle aynı anlam, uzaktan taranırken liste bir "aştı /
-   kaçırdı" dizisi olarak okunuyor; sonuç bilinmiyorsa şerit yok. */
-.card[data-outcome]::before {
-  position: absolute;
-  top: -1px;
-  inset-inline: 16px;
-  height: 3px;
-  border-radius: 0 0 3px 3px;
-  background: var(--line-strong);
-  content: "";
-}
-.card[data-outcome="beat"]::before { background: var(--up); }
-.card[data-outcome="miss"]::before { background: var(--down); }
+/* Tepedeki 3 piksellik renkli şerit 1 Ocak 2027'de kalktı (sahibinin sözü:
+   "çok karışık duruyor"): aynı sonucu kartta sapma sayısı ve şeridi zaten
+   söylüyor; yirmi kartlık listede yirmi renkli çizgi gürültüydü. */
 @media (hover: hover) {
   .card:hover { border-color: var(--line-strong); background: var(--surface-elevated); }
 }
@@ -157,4 +146,17 @@
 
 @media (prefers-reduced-motion: reduce) {
   .card, .toggle button { transition: none; }
+}
+
+/* TELEFONDA KISA KART (1 Ocak 2027, ikinci tur): beklenti gerçekleşenin
+   yanında, dip tek satır (pencere adı bilanço sayfasında). Kart 390'da
+   285 → ~215; gri çizgi sayısı üçten bire. */
+@media (max-width: 639px) {
+  .card { gap: 8px; }
+  .figures { border-top: 0; }
+  .figure { grid-template-columns: 48px max-content minmax(0, 1fr) max-content; grid-template-areas: "label actual note pct" ". lane lane lane"; padding-block: 7px; }
+  .figure + .figure { border-top: 0; }
+  .figure .note { margin-top: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .foot { flex-wrap: nowrap; padding-top: 10px; }
+  .timing { display: none; }
 }

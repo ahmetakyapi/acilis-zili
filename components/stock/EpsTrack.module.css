@@ -169,7 +169,7 @@
 /* ---- Özet + grafik (26 Eylül) — gerekçe EpsTrack.tsx → "ÖZET SÜTUNU".
    Solda 240 piksellik özet, sağda grafik; sütunlar birbirine yaklaşıyor
    ve kart boş bir alan gibi durmuyor. Telefonda özet üstte, yatay. */
-.wrap { display:grid; grid-template-columns:240px minmax(0,1fr); border-bottom:1px solid var(--line-soft); }
+.wrap { display:grid; grid-template-columns:240px minmax(0,1fr); }
 .wrap > .track { border-bottom:0; padding-left:28px; }
 .aside { display:flex; flex-direction:column; gap:10px; padding:18px 20px 18px 20px; border-right:1px solid var(--line-soft); }
 .asideLabel { font-size:13px; font-weight:600; color:var(--text-body); }

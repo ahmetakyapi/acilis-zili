@@ -477,14 +477,16 @@ const tr = {
        Çıkan Haberler" diyor, üstelik öne çıkarmak bir editör kararıdır —
        burada yapılan şey sıralama. */
     dayMovers: "Günün Hareketleri",
-    dayMoversClosed: "Son Kapanışın Hareketleri",
+    /* "Son Kapanışın Hareketleri"ydi: 390'da sağdaki bağlantıyı ikinci
+       satıra itiyordu (1 Ocak 2027). Seansı yine başlık söylüyor. */
+    dayMoversClosed: "Kapanış Hareketleri",
     dayMoversNote: "{n} Endeks Üyesi Tarandı · Seans İçi",
     dayMoversClosedNote: "{n} Endeks Üyesi Tarandı · Son Kapanışa Göre",
     dayMoversEmpty: "Sıralama için yeterli fiyat verisi yok.",
 
     schedule: "Bugünün Takvimi",
-    earningsToday: "Bugün Bilanço Açıklayanlar",
-    earningsOn: "{day} Bilanço Açıklayanlar",
+    earningsToday: "Bugünün Bilançoları",
+    earningsOn: "{day} Bilançoları",
     watchlistSummary: "Favorilerin",
     /* Ana sayfanın portföy özeti (28 Eylül) — Mercek seçkisinin altında. */
     portfolioSummary: "Portföyün",
@@ -508,13 +510,13 @@ const tr = {
     // Ana sayfadaki "son yazılanlar" bloğu
     /* "Son Analizler" ne analizi olduğunu söylemiyordu: ana sayfada
        yanında mercek yazıları ve haberler duruyor, üçü de birer
-       "analiz" sayılabilir. Başlık artık türü adıyla söylüyor. */
-    latestAnalyses: "Son Bilanço Analizleri",
+       "analiz" sayılabilir. Başlık artık türü adıyla söylüyor.
+       1 Ocak 2027: "Son" düştü, 360'ta bağlantı ikinci satıra iniyordu. */
+    latestAnalyses: "Bilanço Analizleri",
     /* Son Bilanço Analizleri satır listesinin sütun başlığı (14 Kasım). */
     analysesCompany: "Şirket",
     analysesVerdict: "Görüş",
     latestStories: "Son Mercek Yazıları",
-    allStories: "Tüm Mercek Yazıları",
     topNews: "Öne Çıkan Haberler",
     /* Bölüm başlığının yanındaki künye. Liste "son haberler" değil bir
        SEÇKİ: kırk haberlik havuzdan altısı alınıyor ve sembol başına en
@@ -523,9 +525,6 @@ const tr = {
     weekAhead: "Haftaya Bakış",
     weekReport: "1 Bilanço",
     weekReports: "{count} Bilanço",
-    /* Gün satırındaki eylem (21 Aralık 2026): "6 Bilanço →" anlaşılmıyordu;
-       site genelindeki "Tümünü Gör" deyimi + sayı kabarcığı. */
-    weekAll: "Tümünü Gör",
     weekEventsMissing: "Ekonomik takvim alınamadı.",
     weekReportsMissing: "Bilanço takvimi alınamadı.",
     weekAheadEmpty: "Önümüzdeki hafta için planlanmış önemli veri yok.",
@@ -618,14 +617,8 @@ const tr = {
     sectorsStripLabel: "Sektörler en güçlüden en zayıfa: {list}",
     sectorsBreadthLabel: "On bir sektörün {up} tanesi yükseliyor, {down} tanesi düşüyor",
     themesHeading: "Temalar",
-    strongestTheme: "En Güçlü Tema",
-    weakestTheme: "En Zayıf Tema",
     /* Medyan işareti uçla çelişince (lib/market-texture.ts → themeEndLabel). */
-    leastUpTheme: "En Az Yükselen Tema",
-    leastDownTheme: "En Az Düşen Tema",
     /* Uç tema kartının yükselen / düşen şeridi (MarketTexture → ExtremeCard). */
-    membersUp: "Üye Yükseliyor",
-    membersDown: "Üye Düşüyor",
   },
 
   calendar: {
@@ -811,14 +804,13 @@ const tr = {
     /* Takvim sekmesinin altındaki şerit — analizler geçmiş bilançolara ait
        olduğu için ileriye bakan takvimde kendiliğinden görünmüyorlar. */
     recentStrip: "Son Yazılan Analizler",
-    symbolPanelAll: "Tüm Analizler →",
+    symbolPanelAll: "Tüm Analizler",
     thisWeekAnalyzed: "Bu Hafta Analiz Edilenler",
     upcomingEarnings: "Yaklaşan Bilançolar",
     goToCalendar: "Takvime Git",
     /* Rozetin kuyruğundaki bağlantı. Bir süre "Karne →" yazıyordu ve o
        kelime artık var olmayan bir PNG'yi işaret ediyordu — bağlantının
        gittiği yer baştan beri analiz sayfasıydı. */
-    analysisLink: "Analiz →",
     /* Rozetin bağlantı kısmı: ok metinde değil ikonda (AnalysisBadge). */
     analysisOpen: "Analiz",
     analysisOpenLabel: "{symbol} bilanço analizi: görüş {verdict}, skor {score}",
@@ -1454,7 +1446,6 @@ const tr = {
     /* Fiyat cetvelindeki çentik etiketi — dar, satırdaki adın kısası. */
     movingAverageShort: "{n}G",
     currentQuote: "Son Fiyat",
-    analystReading: "12 Aylık Tavsiye Dağılımı",
     movingAveragesShort:
       "Ortalama için yeterli geçmiş yok; elimizde {n} işlem günü var.",
     /* Sağlayıcı başka bir menkul kıymetin rakamlarını gönderdiğinde.
@@ -1889,6 +1880,7 @@ const tr = {
     contributionHint:
       "Katkı, hissenin bu seansta endeksi kaç puan yukarı ya da aşağı taşıdığını gösterir. Dow fiyat ağırlıklı bir endekstir. Her hissenin dolar bazındaki değişimi endeksin bölenine oranlanarak hesaplanır.",
     constituents: "Endeks Bileşenleri",
+    constituentsOpen: "Daha Fazla Şirket",
     constituentsMore: "{n} Şirket Daha",
     constituentsLess: "Daha Az Göster",
     /* 28 Kasım 2026 (görsel tur 3): katlama her genişlikte; genişlik
@@ -2070,7 +2062,7 @@ const tr = {
        adıyla söylensin — yalın "Mercek" bloğun ne listelediğini
        söylemiyordu. */
     symbolPanelTitle: "Mercek Yazıları",
-    symbolPanelAll: "Tüm Yazılar →",
+    symbolPanelAll: "Tüm Yazılar",
     symbolPanelCountOne: "{count} Yazı",
     symbolPanelCountMany: "{count} Yazı",
     filterLabel: "Şirkete Göre",
@@ -2576,6 +2568,8 @@ const tr = {
       "1G bu seansın değişimidir; bu seansta işlem görmemiş bir fonda yüzde son kapanışı anlatır ve Son Kapanış işaretiyle yazılır.",
     periodNote:
       "1H, 1A ve 3A son kapanıştan takvimle geriye sayılır: bir hafta, bir ay, üç ay; YBB önceki yılın son kapanışından hesaplanır. Getiriler günlük kapanışlardan hesaplanan fiyat getirisidir, temettü dahil değildir.",
+    sectorsMore: "{n} Sektör Daha",
+    fundsMore: "{n} Fon Daha",
     returnsThrough: "Dönem Getirileri {date} Kapanışına Kadar",
     commoditiesTitle: "Emtia",
     commoditiesMeta: "Borsada İşlem Gören Fonlar",
@@ -3378,8 +3372,12 @@ const tr = {
       Z: "Oy Tröstü",
     },
     insiderCodeOther: "Diğer ({code})",
-    insiderPriceDropped:
-      "{n} işlemin fiyatı hisse fiyatıyla tutmuyor (kayıt başka bir menkulün ya da para biriminin fiyatını taşıyor olabilir); bu işlemlerin fiyatı ve tutarı gösterilmiyor, özete katılmıyor.",
+    insiderPriceDropped: "{n} işlemin fiyatı hisseyle tutmadığı için gösterilmiyor ve özete katılmıyor.",
+    insiderPriceWhy: "Fiyatı tutmayan kayıt başka bir menkulün ya da para biriminin fiyatını taşıyor olabilir.",
+    insiderOnlyBuy: "Yalnız Alım",
+    insiderOnlySell: "Yalnız Satış",
+    insiderAllMore: "Tüm İşlemler ve Ayrıntılar",
+    dividendMore: "Ödemeler ve Vergi",
     /* Panelin okuma katmanı (29 Eylül): işlem çipi, alım/satış dengesi
        çubuğu, MSPR ekseninin yön etiketleri ve notları toplayan "Nasıl
        Okunur" açılır satırı. Gerekçe InsiderPanel.tsx başında. */
@@ -3390,9 +3388,13 @@ const tr = {
     /* Denge şeridinin büyük sayısı (29 Kasım 2026, Görsel Tur 9). */
     insiderNetOpen: "Net Açık Piyasa",
     insiderLegend:
-      "Renkli çipler açık piyasa kararlarıdır; sönük satırlar ödül, vergi kesintisi, hediye ya da opsiyon kullanımı gibi karar olmayan hareketlerdir.",
+      "Renkli türler açık piyasa kararlarıdır; sönük satırlar ödül, vergi kesintisi, hediye ya da opsiyon kullanımı gibi karar olmayan hareketlerdir.",
     insiderHowTitle: "Nasıl Okunur",
     howRead: "Nasıl Okunur",
+    /* Panelin ikinci katmanını açan tek anahtar (1 Ocak 2027; FoldToggle). */
+    detailsMore: "Ayrıntıları Göster",
+    detailsLess: "Ayrıntıları Gizle",
+    metricsMore: "{n} Ölçü Daha",
     sentimentLatest: "Son Değer ({month}): {value}",
     sentimentTitle: "İçeriden Alım Dengesi",
     sentimentNote:
@@ -3474,8 +3476,8 @@ const tr = {
       currentRatio: "Cari Oran",
       momentum: "6 Aylık Getiri",
     },
-    scNote:
-      "Aynı GICS sektöründeki endeks üyeleri arasında konum; not ya da tavsiye değil. Dolu şerit şirketin yüzdeliği kadar uzar, üstündeki koyu çentik sektörün medyanı. Değerleme canlı fiyatla kurulur.",
+    scNote: "Sektörün endeks üyeleri arasındaki konum; not ya da tavsiye değil.",
+    scHow: "Dolu şerit şirketin yüzdeliği kadar uzar, üstündeki koyu çentik sektörün medyanı. Sektör GICS sınıfına göre; değerleme canlı fiyatla kurulur.",
     scStrip: "Sektördeki {n} şirketin dağılımı: medyan {m}, bu şirket {p}",
     scScale: { low: "Sektörün Altı", mid: "Medyan", high: "Sektörün Üstü" },
     scScaleShort: { low: "Alt", mid: "Medyan", high: "Üst" },
@@ -4385,7 +4387,7 @@ const tr = {
     pending: "Bekleniyor",
     analysis: "Analiz",
     /* Şeridin "+N" katlaması (18 Ekim) — künye, Title Case. */
-    moreTiles: "+{count} Şirket Daha",
+    moreTiles: "{count} Şirket Daha",
     lessTiles: "Daha Az",
     /* "Diğer N Şirket" açılırı (21 Aralık 2026) — künye, Title Case. */
     otherCompaniesOne: "Diğer {count} Şirket",

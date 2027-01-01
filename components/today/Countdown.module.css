@@ -83,6 +83,19 @@
    (19 Aralık 2026): kahramanda saniye yalnız son saatte basılıyor ve
    `:last-child` saniyesiz sayaçta dakikayı maviye boyuyordu. */
 .group[data-unit="s"] .digit { color:var(--primary); }
+/* MAVİ DEGRADE (1 Ocak 2027, sahibinin sözü: "Geri sayım mavi gradient mi olsa
+   mesela, biraz renk eksik gibi"). Maske basamağın KENDİ kutusunda: üst öğeye
+   konunca dönüşüm animasyonu oynayan rakam maskeden düşüyor. Dikey degrade
+   her basamakta aynı, yan yana tek yüzey. Yatay pay sıkı aralıkta kenarı
+   kırpılan rakam için, eksi boşlukla geri alınır. Zil anında düz pirinç. */
+@supports (background-clip:text) or (-webkit-background-clip:text) {
+  .countdown:not([data-phase="rang"]) :is(.digitIn, .digitBoot, .digitOut::before) {
+    padding-inline:.04em; margin-inline:-.04em;
+    background-image:var(--count-gradient);
+    -webkit-background-clip:text; background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+}
 .suffix { font-size:max(12px,.19em); font-weight:600; letter-spacing:0; color:var(--text-muted); }
 .group[data-unit="s"] .suffix { color:var(--primary-ink); }
 /* AÇILIŞTA KURULUR (8 Ekim). Sayaç sayfanın imzası ama yüklemede hiçbir

@@ -1,6 +1,6 @@
 import { sessionPrice } from "@/lib/market-cap";
 import type { CSSProperties } from "react";
-import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
+import { CaretRight } from "@phosphor-icons/react/dist/ssr";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { FoldToggle } from "@/components/ui/FoldToggle";
 import { LogoTile, Panel, PanelHeader } from "@/components/ui/primitives";
@@ -205,7 +205,7 @@ export function OtherPairs({
                   ))}
                 </span>
                 <span className={styles.otherName}>{label ? label(entry.names.join(joiner)) : entry.names.join(joiner)}</span>
-                <ArrowRight size={14} weight="bold" aria-hidden className={styles.otherArrow} />
+                <CaretRight size={14} weight="bold" aria-hidden className={styles.otherArrow} />
               </Link>
             </li>
           ))}

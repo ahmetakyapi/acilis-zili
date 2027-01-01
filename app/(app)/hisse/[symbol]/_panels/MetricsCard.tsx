@@ -14,6 +14,7 @@ import { sessionQuote } from "@/lib/technical";
 import { etParts } from "@/lib/market-hours";
 import { peerSpread, type PeerMetric } from "@/lib/peer-spread";
 import { trAblative } from "@/lib/scorecard";
+import { FoldToggle } from "@/components/ui/FoldToggle";
 import { cn, formatCompact, formatEtDateCompact, formatEtDateMedium, formatLevelPercent, formatPercentPlain, formatPrice, formatVolume, NO_VALUE, bandFiyatiKapsiyorMu, peRatioOf } from "@/lib/utils";
 import { sectorPeerValues } from "./peer-spreads";
 import { PeerStrip } from "./PeerStrip";
@@ -26,6 +27,8 @@ type PeerCell = { metric: PeerMetric; value: number | null; format: (v: number) 
 type Gauge = { caption: string; aria: string };
 /** Kıyasla değer arasında bu yüzdeden az fark "aynı" okunur — "%0 Düşük" yazmasın. */
 const SAME_PCT = 3;
+/** Telefonda açık duran sakin satır. */
+const ROWS_FOLD = 2;
 /** Betanın okunabildiği en kısa geçmiş: yaklaşık bir işlem yılı. */
 const BETA_MIN_SESSIONS = 200;
 
@@ -447,15 +450,25 @@ export async function MetricsCard({
       )}
       {rest.length > 0 && (
         <div className={mx.rowWrap}>
+        {/* TELEFONDA İLK İKİSİ (1 Ocak 2027): öne çıkan üç ölçü kartın cevabı;
+            kalan altı satır ~330 pikseldi. 640 ve üstünde hepsi açık. */}
+        <FoldToggle
+          id={`olcu-${symbol}`}
+          phone
+          hiddenCount={heroes.length > 0 && rest.length > ROWS_FOLD + 1 ? rest.length - ROWS_FOLD : 0}
+          more={t.stockDepth.metricsMore.replace("{n}", String(rest.length - ROWS_FOLD))}
+          less={t.common.less}
+        >
         <dl className={mx.rows} data-motion-stagger>
-          {rest.map(({ label, value, gauge }) => (
-            <div key={label} className={mx.row} title={gauge?.aria || undefined}>
+          {rest.map(({ label, value, gauge }, i) => (
+            <div key={label} className={mx.row} data-fold={heroes.length > 0 && rest.length > ROWS_FOLD + 1 && i >= ROWS_FOLD ? "" : undefined} title={gauge?.aria || undefined}>
               <dt>{termLink(label)}</dt>
               <dd className={cn("numeral", mx.rowValue, value === NO_VALUE && mx.rowEmpty)}>{value}</dd>
               {gauge?.caption ? <dd className={mx.rowNote}>{gauge.caption}</dd> : null}
             </div>
           ))}
         </dl>
+        </FoldToggle>
         </div>
       )}
       {/* Kulvarın okunuşu KATLAMADA (Analist eğilimi panelinin "Nasıl

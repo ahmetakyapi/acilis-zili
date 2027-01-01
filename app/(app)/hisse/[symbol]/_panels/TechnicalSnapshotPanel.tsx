@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { ChangePill, DataError, DataStamp, Panel, PanelHeader } from "@/components/ui/primitives";
+import { FoldToggle } from "@/components/ui/FoldToggle";
 import { getStatus } from "@/lib/data";
 import { halfArcPath, halfArcPoint, type HalfArc } from "@/lib/half-arc";
 import type { Dictionary, Locale } from "@/lib/i18n";
@@ -71,7 +72,8 @@ type Tile = {
  *   · DÖRT KARO (RSI, MACD, 20 günlük ortalamaya uzaklık, hacim), her biri
  *     etiket → çizim → değer + tek kelime → künye; satırları `subgrid` ile
  *     aynı hatta (SignalStrip'in kararıyla aynı neden: künyesi sarınca
- *     komşunun ölçüsü kaymasın). Tepede 3 piksellik ton şeridi.
+ *     komşunun ölçüsü kaymasın). Karo zemini ve ton şeridi 1 Ocak 2027'de
+ *     kalktı (aşağıda, "ÖZET ÖNCE").
  *     RSI yarım ay ölçer (0–100, 30 altı ve 70 üstü bölgeler soluk yön
  *     tonunda); MACD sıfırı ortada bir eksende SİNYALDEN MACD'YE kalın şerit
  *     (boyu histogramın kendisi, rengi yönü); ortalamaya uzaklık aynı
@@ -183,7 +185,8 @@ export async function TechnicalSnapshotPanel({ symbol, locale, t }: { symbol: st
       /* Bayat kotasyonda fark yok: ortalamanın kendisi değer olur. */
       value: ma20Gap !== null ? formatPercent(ma20Gap, locale) : formatPrice(ma20, locale, { currency: true }),
       valueTone: dir === "flat" ? null : dir,
-      word: ma20Gap === null ? null : (ma20Gap >= 0 ? tt.aboveMa : tt.belowMa).replace("{n}", String(SHORT_MA)),
+      /* Ad satırda yazılı; okuma yalnız yönü söyler (1 Ocak 2027). */
+      word: ma20Gap === null ? null : ma20Gap >= 0 ? t.stockHero.maAbove : t.stockHero.maBelow,
       tone: ma20Gap === null ? "flat" : dir,
       details: ma20Gap !== null ? [d.tsMaRef.replace("{value}", formatPrice(ma20, locale, { currency: true }))] : [],
     });
@@ -275,18 +278,26 @@ export async function TechnicalSnapshotPanel({ symbol, locale, t }: { symbol: st
         meta={snap.lastSession ? d.tsAsOf.replace("{date}", formatEtDateMedium(snap.lastSession, locale)) : undefined}
       />
       <div className={depth.body}>
+        {/* ÖZET ÖNCE (1 Ocak 2027, sahibinin sözü: "çok karışık duruyor, hiç
+            premium hissiyat yok"). Gri karolar (kutu içinde kutu, tepede renkli
+            şerit) kalktı: telefonda ve dar panelde her gösterge tek satır (ad +
+            okuma, küçük çizim, değer), geniş panelde kıl çizgili dört sütun.
+            MACD/sinyal, ortalama değeri, hacim sayıları, ATR, pivot anahtarı ve
+            yöntem notu TEK anahtarda; eskiden panel telefonda 980 pikseldi. */}
+        <FoldToggle id={`teknik-${symbol}`} narrow={false} hiddenCount={1} more={d.detailsMore} less={d.detailsLess}>
+        <div>
         {tiles.length > 0 && (
           <div className={styles.tilesWrap}>
             <dl className={styles.tiles} aria-label={d.tsGauges} data-count={tiles.length} data-motion-stagger>
               {tiles.map((tile) => (
-                <div key={tile.key} className={styles.tile} data-tone={tile.tone}>
+                <div key={tile.key} className={styles.tile}>
                   <dt>{tile.label}</dt>
                   <dd className={styles.tileVisual}>{tile.visual}</dd>
                   <dd className={styles.tileValue}>
                     <strong className={cn("numeral", tile.valueTone && directionText(tile.valueTone))}>{tile.value}</strong>
-                    {tile.word && <span data-tone={tile.tone}>{tile.word}</span>}
                   </dd>
-                  <dd className={cn(styles.tileDetail, "numeral")}>
+                  <dd className={styles.tileWord}>{tile.word}</dd>
+                  <dd className={cn(styles.tileDetail, "numeral")} data-fold="">
                     {tile.details.map((line) => (
                       <span key={line}>{line}</span>
                     ))}
@@ -315,7 +326,7 @@ export async function TechnicalSnapshotPanel({ symbol, locale, t }: { symbol: st
         )}
 
         {scale && (
-          <section className={styles.levels} aria-label={tt.pivots}>
+          <section className={cn(styles.levels, styles.phoneFold)} aria-label={tt.pivots}>
             <div className={styles.levelsHead}>
               <h3>{tt.pivots}</h3>
               {placeText && <p className={styles.place}>{placeText}</p>}
@@ -339,7 +350,7 @@ export async function TechnicalSnapshotPanel({ symbol, locale, t }: { symbol: st
                 )}
                 <div className={styles.track} data-draw>
                   {scale.band && (
-                    <span className={styles.band} style={{ left: pct(scale.band.from), width: pct(scale.band.to - scale.band.from) }} />
+                    <span className={styles.band} data-fold="" style={{ left: pct(scale.band.from), width: pct(scale.band.to - scale.band.from) }} />
                   )}
                   <span className={cn("value-lane", styles.lane)}>
                     <i
@@ -388,10 +399,10 @@ export async function TechnicalSnapshotPanel({ symbol, locale, t }: { symbol: st
                   </li>
                 ))}
               </ul>
-              <p className={styles.key}>{d.tsPivotKey}</p>
+              <p className={styles.key} data-fold="">{d.tsPivotKey}</p>
             </div>
             {snap.atr14 !== null && (
-              <div className={styles.atr} data-band={scale.band ? "" : undefined}>
+              <div className={styles.atr} data-band={scale.band ? "" : undefined} data-fold="">
                 {scale.band && <span className={styles.atrSwatch} aria-hidden />}
                 <span className={styles.atrLabel}>{tt.atr}</span>
                 <span className={cn(styles.atrValue, "numeral")}>
@@ -408,12 +419,9 @@ export async function TechnicalSnapshotPanel({ symbol, locale, t }: { symbol: st
           </section>
         )}
 
-        {/* Yöntem notu katlamada (30 Eylül, "daha kompakt"): İçeriden
-            İşlemler ile aynı öğe. */}
-        <details className={depth.how}>
-          <summary>{d.howRead}</summary>
-          <p>{d.tsNote}</p>
-        </details>
+        <p className={depth.note} data-fold="">{d.tsNote}</p>
+        </div>
+        </FoldToggle>
         <DataStamp
           labels={t.data}
           source={bars.source}

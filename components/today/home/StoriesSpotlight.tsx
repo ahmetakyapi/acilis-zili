@@ -1,8 +1,10 @@
 import { SymbolRun } from "@/components/today/home/SymbolRun";
 import { withLocale } from "@/lib/i18n/routing";
 import styles from "@/components/today/TodayExperience.module.css";
+import card from "./StoriesSpotlight.module.css";
+import { cn } from "@/lib/utils";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
-import { ArrowRight, ArrowUpRight, ChartLineUp } from "@phosphor-icons/react/dist/ssr";
+import { ChartLineUp } from "@phosphor-icons/react/dist/ssr";
 import { GlyphTile } from "@/components/article/GlyphTile";
 import { Panel, PanelHeader, PanelLink, Skeleton, LogoTile } from "@/components/ui/primitives";
 import { getStories, getStoryBySlug, getSymbolNames } from "@/lib/data";
@@ -124,7 +126,7 @@ function StoriesSpotlightView({
   const leadMore = (lead.symbols?.length ?? 0) - leadSymbols.length;
 
   return (
-    <section className={styles.storySpotlight}>
+    <section className={cn(styles.storySpotlight, card.card)}>
       {/* Başlık şeridi panel başlıklarıyla aynı ölçüde: bloğu ayıran şey
           başlığın boyu değil, altındaki manşet ve eğri. Cesaret TEK yerde
           harcanıyor.
@@ -150,7 +152,7 @@ function StoriesSpotlightView({
       <Link
         href={withLocale(`/mercek/${lead.slug}`, locale)}
         prefetch={false}
-        className={`${styles.storyLead} group block transition-colors hover:bg-primary-tint`}
+        className={`${styles.storyLead} ${card.lead} group block transition-colors hover:bg-primary-tint`}
       >
         {/* MOBİLDE ÖNCE MANŞET, SONRA GÖRSEL.
             Bir süre tersiydi (`flex-col-reverse`): telefonda önce blok
@@ -176,7 +178,7 @@ function StoriesSpotlightView({
             <h3 data-ink="lines" className="text-heading font-semibold leading-[1.14] tracking-[var(--track-display)] text-strong sm:text-subdisplay">
               <span className="ink-line">{lead.title}</span>
             </h3>
-            <p className="numeral mt-2.5 flex flex-wrap items-baseline gap-x-1.5 gap-y-1 text-tiny text-muted">
+            <p className={cn(card.leadMeta, "numeral mt-2.5 flex flex-wrap items-baseline gap-x-1.5 gap-y-1 text-tiny text-muted")}>
               <span className="text-base font-semibold text-body">
                 {formatEtDateLong(lead.eventDate, locale)}
               </span>
@@ -196,7 +198,7 @@ function StoriesSpotlightView({
                 </span>
               )}
             </p>
-            <p className="mt-3 line-clamp-3 max-w-[62ch] text-base leading-[21px] text-body sm:text-read sm:leading-[24px]">
+            <p className={cn(card.dek, "mt-3 line-clamp-3 max-w-[62ch] text-base leading-[21px] text-body sm:text-read sm:leading-[24px]")}>
               {lead.dek}
             </p>
 
@@ -212,7 +214,7 @@ function StoriesSpotlightView({
                 buton yalnız "buradan okunur" demek için vardı. Şimdi kadro
                 ve dolgusuz mavi "Yazıyı Oku" hairline'la ayrılmış tek dipte,
                 aynı hatta; karta gelince ok ilerliyor. */}
-            <div className={styles.storyLeadFoot}>
+            <div className={cn(styles.storyLeadFoot, card.foot)}>
               {/* KADRO: yazının kahramanı şirketler, logolarıyla. Karolar üst
                   üste biniyor ve blok görünüme girince sırayla iniyor
                   (`data-motion-stagger`); üzerine gelince aralanıyorlar.
@@ -243,7 +245,9 @@ function StoriesSpotlightView({
                   <span className="min-w-0">
                     {/* Semboller sarar, kesilmez (19 Aralık 2026, mobil tur 2):
                         390'da beş sembol "SFTBY · GEV · NVD…" diye kırpılıyordu. */}
-                    <span className="numeral block text-small font-bold tracking-[0.02em] text-balance text-strong">
+                    {/* Kadronun hepsi logoluysa telefonda sembol satırı
+                        yalnız ekran okuyucuda: logolar zaten adı taşıyor. */}
+                    <span className={cn("numeral block text-small font-bold tracking-[0.02em] text-balance text-strong", leadCast.length === leadSymbols.length && leadCast.length > 1 && "max-md:sr-only")}>
                       <SymbolRun symbols={leadSymbols} />
                     </span>
                     {leadSymbols.length === 1 && castMeta[leadSymbols[0]]?.name && (
@@ -254,9 +258,8 @@ function StoriesSpotlightView({
                   </span>
                 </div>
               )}
-              <span className={styles.storyLeadAction}>
+              <span className={cn(styles.storyLeadAction, card.action)}>
                 {t.stories.readStory}
-                <ArrowRight weight="bold" size={13} aria-hidden />
               </span>
             </div>
           </div>
@@ -265,7 +268,7 @@ function StoriesSpotlightView({
             <StoryFigure
               block={figure}
               locale={figureLocale}
-              className={`${styles.storyFigure} lg:w-[292px] lg:shrink-0`}
+              className={`${styles.storyFigure} ${card.figure} lg:w-[292px] lg:shrink-0`}
             />
           )}
         </div>
@@ -300,7 +303,7 @@ function StoriesSpotlightView({
               <Link
                 href={withLocale(`/mercek/${story.slug}`, locale)}
                 prefetch={false}
-                className={styles.storyRow}
+                className={cn(styles.storyRow, card.row)}
               >
                 {/* Numara yerine yazının şirketi. Sembolü olmayan yazı
                     (makro, politika) sıra numarasını korur.
@@ -316,7 +319,7 @@ function StoriesSpotlightView({
                     ölçüde, gömük zeminli bir karo: logosuz satırın işareti
                     logolu satırınkiyle aynı kutuya oturuyor. */}
                 {story.symbols && story.symbols.length > 0 && logoSrc(story.symbols[0], castMeta[story.symbols[0]]?.logoUrl) ? (
-                  <span className={styles.storyRowLogo} aria-hidden>
+                  <span className={cn(styles.storyRowLogo, card.mark)} aria-hidden>
                     {story.symbols.slice(0, 2)
                       .filter((symbol, at) => at === 0 || logoSrc(symbol, castMeta[symbol]?.logoUrl))
                       .map((symbol) => (
@@ -330,7 +333,9 @@ function StoriesSpotlightView({
                       ))}
                   </span>
                 ) : (
-                  <span className={`numeral ${styles.storyNumber}`} aria-hidden>{String(index + 2).padStart(2, "0")}</span>
+                  /* Logosuz yazının (fon, makro) işareti piyasa ikonu;
+                     sıra numarası hiçbir şey söylemiyordu (1 Ocak 2027). */
+                  <span className={cn(styles.storyNumber, card.mark)} aria-hidden><ChartLineUp size={20} /></span>
                 )}
                 <div className={styles.storyRowCopy}>
                   <h4 lang={story.locale}>{story.title}</h4>
@@ -342,22 +347,11 @@ function StoriesSpotlightView({
                   <span className="numeral">{formatEtDateCompact(story.eventDate, locale)}</span>
                   {story.symbols && story.symbols.length > 0 && <span>{story.symbols.slice(0, 2).join(" · ")}</span>}
                   {story.locale !== locale && <span>{story.locale.toUpperCase()}</span>}
-                  <ArrowUpRight size={15} aria-hidden />
                 </div>
               </Link>
             </li>
           ))}
         </ul>
-      )}
-      {rest.length > ARCHIVE_BASE && (
-        <Link
-          href={withLocale("/mercek", locale)}
-          prefetch={false}
-          className={styles.storyAllLink}
-        >
-          {t.today.allStories}
-          <ArrowRight weight="bold" size={13} aria-hidden />
-        </Link>
       )}
     </section>
   );
@@ -407,8 +401,8 @@ function ReadingDoors({ t }: { t: Dictionary }) {
 export function SpotlightSkeleton() {
   return (
     /* Yer tutucu da kutusuz (14 Kasım): gerçek blok açık bölüm. */
-    <section className="min-w-0">
-      <div className="flex items-center justify-between gap-3 border-b border-line py-5">
+    <section className={cn("min-w-0", card.card, card.skeleton)}>
+      <div className="flex items-center justify-between gap-3 border-b border-line py-5 max-md:border-0 max-md:py-3">
         <Skeleton className="h-7 w-56" />
         <Skeleton className="h-2.5 w-20" />
       </div>
@@ -421,7 +415,7 @@ export function SpotlightSkeleton() {
             <Skeleton className="mt-2 h-3.5 w-11/12" />
             <Skeleton className="mt-2 h-3.5 w-2/3" />
           </div>
-          <Skeleton className="h-[208px] w-full rounded-lg lg:w-[292px] lg:shrink-0" />
+          <Skeleton className="h-[208px] w-full rounded-lg max-md:hidden lg:w-[292px] lg:shrink-0" />
         </div>
         {/* Künye ve eylem dibi — gerçek bloktaki gibi metnin ve rakamların
             altında (8 Kasım). */}

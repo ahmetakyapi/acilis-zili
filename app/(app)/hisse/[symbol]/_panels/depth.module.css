@@ -76,7 +76,9 @@
    kaba sığmıyordu (ölçüldü: 560/550). Bu bantta taban kalkıyor ve fiyat
    sütunu düşüyor — tutar ve pay adedi zaten fiyatı taşıyor; tam tablo
    1024'ten itibaren. Telefon kart satırı aşağıda (639 bloğu). */
-@media (min-width:640px) and (max-width:1023px) {
+/* 1 Ocak 2027: 1100-1199'da tablo yarım sütunda (~520) ve 560'lık taban 40
+   piksel yana kayıyordu (ölçüldü); o aralıkta da aynı düzen. */
+@media (min-width:640px) and (max-width:1023px), (min-width:1100px) and (max-width:1199px) {
   .insiderTable { min-width:0; }
   .insiderTable tr > :nth-child(5) { display:none; }
   .insiderTable .nameCell, .insiderTable .roleCell { max-width:11rem; }
@@ -391,6 +393,7 @@
    hücrenin kendi iç gölgesi çiziyor: her satırda tek ve kesintisiz. */
 .insiderTable tbody td:first-child { border-top-style:hidden; box-shadow:inset 0 1px var(--line-soft); }
 .dateCell { color:var(--text-body); }
+@media (min-width:640px) { .sameDay { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; } }
 /* Telefonda yapışkan kişi sütunu 13rem'di ve 390'da tarih ile çipten
    yalnızca "Açık Piyasa S…" görünüyordu; 10.5rem ile çip de ilk karede. */
 @media (max-width:639px) {
@@ -412,13 +415,13 @@
 .insiderTable td:last-child { position:relative; }
 /* 10 Kasım (gece), değer çubuğu standardı: dolgu 5 → 8 (kulvar 5), ortak
    `value-lane` / `value-bar`; yön tonu `data-tone`. Burada yalnız yer. */
-.insiderTable .valueBar { position:absolute; right:0; bottom:9px; width:72px; }
+.insiderTable .valueBar { position:absolute; right:0; bottom:5px; width:72px; }
 .valueBar > i { min-width:2px; }
 
-/* "Nasıl Okunur": yöntem notları kapalı gelen bir açılır satırda. Özet
+/* "Nasıl Okunur" (14/600 mavi + chevron, `FoldToggle` ile aynı görünüm; 1 Ocak 2027): yöntem notları kapalı gelen bir açılır satırda. Özet
    satırı 32 piksel dokunma yüksekliğinde, ok CSS ile. */
 .how { margin-top:10px; border-top:1px solid var(--line-soft); }
-.how > summary { display:flex; min-height:32px; align-items:center; gap:6px; padding-top:6px; color:var(--primary-ink); font-size:13px; font-weight:600; list-style:none; cursor:pointer; }
+.how > summary { display:flex; min-height:32px; align-items:center; gap:10px; padding-top:6px; color:var(--primary-ink); font-size:14px; font-weight:600; list-style:none; cursor:pointer; }
 .how > summary::-webkit-details-marker { display:none; }
 .how > summary::after { width:6px; height:6px; margin-top:-3px; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor; transform:rotate(45deg); transition:transform .18s var(--ease-brand); content:""; }
 .how[open] > summary::after { margin-top:3px; transform:rotate(-135deg); }
@@ -428,7 +431,7 @@
 @media (pointer:coarse) { .how > summary { min-height:44px; } }
 /* DOKUNMATİKTE 44 (14 Ekim). "Nasıl Okunur" katlaması 390'da 316×32
    pikseldi (ölçüldü, dört panelde); analist panelinin katlaması aynı
-   gerekçeyle zaten 44 (stock.module.css → `.analystExplanation`).
+   gerekçeyle 44'tü; 1 Ocak 2027'den beri o da bu sınıf.
    Farede 32 kalıyor — orada satır yoğunluğu önemli. */
 @media (hover:none) { .how > summary { min-height:44px; } }
 .how > p { margin-top:6px; color:var(--text-muted); font-size:13px; line-height:1.65; }
@@ -465,21 +468,27 @@
 .insiderNotes { min-width:0; }
 .insiderAside .reading[data-zero] .readingValue { color:var(--text-muted); font-weight:500; }
 @media (min-width:1100px) {
-  .insiderBody[data-split] { display:grid; grid-template-columns:minmax(0,380px) minmax(0,1fr); grid-template-rows:auto 1fr; grid-template-areas:"aside records" "notes records"; column-gap:28px; }
-  .insiderBody[data-split] > .insiderAside { grid-area:aside; }
-  .insiderBody[data-split] > .insiderNotes { grid-area:notes; }
-  .insiderBody[data-split] > .insiderRecords { grid-area:records; margin-top:0; padding-left:28px; border-left:1px solid var(--line-soft); position:relative; display:flex; flex-direction:column; }
+  /* Izgara katlama sarmalında (FoldToggle, 1 Ocak 2027); anahtarın kendisi
+     bu genişlikte `display:none`. */
+  .insiderBody[data-split] > :has(> .insiderAside) { display:grid; grid-template-columns:minmax(0,380px) minmax(0,1fr); grid-template-rows:auto 1fr; grid-template-areas:"aside records" "notes records"; column-gap:28px; }
+  .insiderBody[data-split] .insiderAside { grid-area:aside; }
+  .insiderBody[data-split] .insiderNotes { grid-area:notes; }
+  .insiderBody[data-split] .insiderRecords { grid-area:records; margin-top:0; padding-left:28px; border-left:1px solid var(--line-soft); position:relative; display:flex; flex-direction:column; }
   /* Kutu ızgara satırının boyuna katkı vermiyor (`height:0`) ve satırın
      boyunu, yani sol sütunu dolduruyor (`min-height:100%`). Alt 72 piksel
      maskeyle soluyor; renk değil saydamlık, iki temada aynı. */
-  .clampBox { height:0; min-height:100%; overflow:hidden; mask-image:linear-gradient(to bottom, black calc(100% - 72px), transparent); }
+  .clampBox { height:0; min-height:100%; overflow:hidden; mask-image:linear-gradient(to bottom, black calc(100% - 104px), transparent calc(100% - 36px)); }
   .clampInput:checked ~ .clampBox { height:auto; min-height:0; overflow:visible; mask-image:none; }
   .clampInput { display:block; }
-  .clampButton { position:absolute; left:28px; right:0; bottom:0; z-index:1; display:flex; justify-content:center; }
-  .clampButton > span { display:inline-flex; align-items:center; min-height:36px; padding:0 16px; border:1px solid var(--line); border-radius:999px; background:var(--panel-fixed); color:var(--primary-ink); font-size:13px; font-weight:600; cursor:pointer; transition:border-color .18s var(--ease-brand), background-color .18s var(--ease-brand); }
-  .clampButton:hover > span { border-color:var(--primary-faint); background:var(--primary-tint); }
+  /* Düz metin + chevron, `FoldToggle` ile aynı görünüm (1 Ocak 2027; önce
+     ortada çerçeveli hap). */
+  .clampButton { position:absolute; left:28px; bottom:0; z-index:1; display:flex; }
+  .clampButton > span { display:inline-flex; align-items:center; gap:8px; min-height:36px; color:var(--primary-ink); font-size:14px; font-weight:600; cursor:pointer; }
+  .clampButton > span::after { width:6px; height:6px; margin-top:-3px; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor; transform:rotate(45deg); content:""; }
+  .clampButton > .clampLess::after { margin-top:3px; transform:rotate(-135deg); }
+  .clampButton:hover > span { color:var(--primary-hover); }
   .clampInput:focus-visible ~ .clampButton > span { outline:2px solid var(--line-focus); outline-offset:2px; }
-  .clampInput:checked ~ .clampButton { position:static; margin-top:10px; }
+  .clampInput:checked ~ .clampButton { position:static; margin-top:6px; }
   .clampInput:checked ~ .clampButton .clampMore, .clampInput:not(:checked) ~ .clampButton .clampLess { display:none; }
   .insiderRecords[data-fits] > .clampBox { mask-image:none; }
   .insiderRecords[data-fits] > .clampButton, .insiderRecords[data-fits] > .clampInput { display:none; }
@@ -525,51 +534,33 @@
   .insiderTable { display:block; width:100%; min-width:0; }
   .insiderTable thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   .insiderTable tbody { display:block; }
-  .insiderTable tbody tr { display:flex; flex-wrap:wrap; align-items:center; column-gap:0; padding:8px 0; border-top:1px solid var(--line-soft); }
-  .insiderTable tbody tr:first-child { border-top:0; padding-top:2px; }
-  .insiderTable tbody td { position:static; padding:0; border:0; background:none; box-shadow:none; text-align:left; }
-  /* En az yarım genişlik: tutar hücresi boşken (gizli) isim ile satır kırma
-     ayracı aynı hatta sığıyor (0 + %100) ve isim sıfır genişliğe eziliyordu. */
-  .insiderTable tbody td:first-child { position:static; flex:1 1 0; min-width:50%; order:1; box-shadow:none; }
-  /* İsim ve görev AYNI HATTA: görev ismin ardında soluk tonda, sığmazsa
-     üç noktayla kesiliyor (tam hâli `title`da). Üç hatlık satır ikiye iniyor. */
-  /* 10 Kasım: `flex:1` eklendi. Kutu içeriğine büzülüyordu ve adın `max-width:62%`si
-     o büzülmüş kutudan hesaplanıyordu: 247 piksellik hücrede ad 62 piksele kırpılıyordu
-     ("Timothy…", "Tenc…"; ölçüldü 390). Şimdi kutu hücreyi dolduruyor, ad 153 piksele kadar. */
-  .insiderTable .personText { flex:1 1 0; min-width:0; flex-direction:row; align-items:baseline; gap:6px; }
-  .insiderTable .nameCell { flex:none; max-width:62%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .insiderTable .roleCell { flex:1 1 0; min-width:0; max-width:none; margin-top:0; font-size:13px; }
-  .insiderTable .initials { display:none; }
-  .insiderTable tbody td:nth-child(6) { position:relative; order:2; padding:0 0 6px 12px; font-size:16px; line-height:1.25; text-align:right; }
-  .insiderTable tbody td:nth-child(6) .valueBar { bottom:0; width:56px; }
-  .insiderTable tbody td:nth-child(2) { order:3; flex-basis:auto; margin-top:3px; font-size:13px; }
-  .insiderTable tbody td:nth-child(4), .insiderTable tbody td:nth-child(5) { order:4; margin-top:3px; font-size:13px; }
-  .insiderTable tbody td:nth-child(5) { order:5; }
-  .insiderTable tbody td:nth-child(2):not(:has(> :global(.sr-only)))::after,
-  .insiderTable tbody td:nth-child(4)::after { content:"·"; margin-inline:6px; color:var(--text-muted); }
-  .insiderTable tbody td:nth-child(2):has(> :global(.sr-only)) { margin-top:0; }
-  /* ÇİP ALT HATTIN BAŞINDA (30 Eylül). Sağda tutar, çubuk ve çip üç kat
-     üst üste duruyor ve satırın boyunu o yığın belirliyordu (390'da ~66
-     piksel). Çip tarihin önünde, alt hatta: sağda yalnızca tutar ve
-     çubuğu kalıyor, satır iki hatta iniyor. Türev etiketi çipin yanında. */
-  .insiderTable tbody td:nth-child(3) { order:3; margin:3px 8px 0 0; }
-  .insiderTable tbody td:nth-child(2) { order:4; }
-  .insiderTable tbody td:nth-child(4) { order:5; }
-  .insiderTable tbody td:nth-child(5) { order:6; }
-  /* Boş fiyat ve tutar kart satırında basılmıyor; fiyatı olmayan satırda
-     pay adedinin ardındaki ayraç da düşüyor. */
+  /* İKİ SATIRLIK SAKİN KART (1 Ocak 2027, sahibinin sözü: "çok karışık
+     duruyor"). Ad solda, tutar sağda; altında tür · tarih solda, pay sağda.
+     Görev, fiyat ve "Türev" işareti anahtar açılınca üçüncü satırda; hap
+     zemini ve mini çubuk telefonda yok. Tutarı olmayan satırda pay üst hatta
+     çıkar. `td` ve sarmalları `contents`: ad ve görev ayrı satırlara oturur. */
+  .insiderTable tbody tr { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:baseline; column-gap:0; row-gap:2px; padding:10px 0; border-top:1px solid var(--line-soft); }
+  .insiderTable tbody tr:first-child { border-top:0; }
+  .insiderTable tbody td { position:static; min-width:0; padding:0; border:0; background:none; box-shadow:none; color:var(--text-muted); font-size:14px; line-height:20px; text-align:left; }
+  .insiderTable tbody td:first-child, .insiderTable .person, .insiderTable .personText { display:contents; }
+  .insiderTable .initials, .insiderTable tbody .valueBar { display:none; }
+  .insiderTable .nameCell { grid-area:1 / 1 / 2 / 3; max-width:none; padding-right:12px; font-size:16px; line-height:22px; white-space:nowrap; }
+  .insiderTable .roleCell { grid-area:3 / 1 / 4 / 3; max-width:none; margin:0; padding-right:12px; font-size:13px; line-height:18px; }
+  .insiderTable tbody td:nth-child(6) { grid-area:1 / 3; color:var(--text-strong); font-size:16px; font-weight:600; line-height:22px; text-align:right; }
+  .insiderTable tbody td:nth-child(3) { grid-area:2 / 1; white-space:nowrap; }
+  .insiderTable tbody td:nth-child(2) { grid-area:2 / 2; }
+  .insiderTable tbody td:nth-child(2)::before { content:"\00b7"; margin-inline:6px; }
+  .insiderTable tbody td:nth-child(4) { grid-area:2 / 3; text-align:right; }
+  .insiderTable tbody td:nth-child(5) { grid-area:3 / 3; font-size:13px; line-height:18px; text-align:right; }
   .insiderTable tbody td[data-empty] { display:none; }
-  .insiderTable tbody tr:has(> td:nth-child(5)[data-empty]) td:nth-child(4)::after { content:none; }
-  .insiderTable .chip { min-height:20px; padding:0 8px; font-size:13px; }
-  /* Satır kırılması: tutardan sonra tam genişlikte görünmez bir ayraç —
-     alt hat her zaman yeni bir satırda başlıyor. */
-  .insiderTable tbody tr::after { content:""; order:2; flex-basis:100%; height:0; }
-}
-/* Dar ekranda nötr çip ("Opsiyon Kullanımı") ve türev etiketi bir kademe
-   küçük: 320'de tarih ve pay adedini üçüncü satıra itiyordu. */
-@media (max-width:359px) {
-  .insiderTable .chip { padding:0 7px; font-size:13px; }
-  .insiderTable .tag { margin-left:4px; font-size:13px; }
+  .insiderTable tbody tr:has(> td:nth-child(6)[data-empty]) td:nth-child(4) { grid-area:1 / 3; color:var(--text-body); font-size:16px; line-height:22px; }
+  .insiderTable .chip { min-height:0; padding:0; background:none; font-size:14px; font-weight:500; line-height:20px; color:inherit; }
+  .insiderTable .chip[data-side="up"] { background:none; color:var(--up); }
+  .insiderTable .chip[data-side="down"] { background:none; color:var(--down); }
+  .insiderTable .tag { margin-left:6px; padding:0; background:none; font-size:13px; font-weight:500; }
+  /* Yalnız telefonda katlanan parça (`FoldToggle` narrow 1100 altını katlar;
+     tablette tablonun yeri var). Seçici FoldToggle'ın kutusuna bağlı. */
+  .insiderBody > div > input:not(:checked) ~ * .phoneFold.phoneFold { display:none; }
 }
 /* 360'ın altında üç sütun dar: etiketler ikiye kırılıyor, net değer
    sütunu dolduruyordu (320'de ölçüldü). Okumalar yeniden satır. */
@@ -665,6 +656,8 @@
   .grid > .panel > .body { flex:1 1 auto; }
   .scorePanel .axisList { display:grid; flex:1 1 auto; grid-auto-rows:1fr; }
   .scorePanel .axisRow { align-content:center; }
+  /* Katlama sarmalı (FoldToggle, 1 Ocak 2027) araya girdi: aynı esneme ondan geçer. */
+  .scorePanel > .body > :has(> .axisList) { display:flex; flex:1 1 auto; flex-direction:column; }
 }
 /* Kutusuz özetin sağ ucundaki logo sayfa kenarına dayanıyor; 44'lük
    görünmez dokunma alanı panel kutusunun dışına 9 piksel taşar ve
@@ -715,6 +708,7 @@
 .ledgerEnds dd > span { color:var(--text-muted); font-size:13px; font-weight:500; letter-spacing:0; }
 .ledgerEnds > div[data-zero] dd { color:var(--text-muted); font-weight:500; }
 .ledger + .sentiment { margin-top:0; }
+.ledgerOne { margin-top:4px; color:var(--text-muted); font-size:14px; line-height:20px; }
 /* Tek gösterge satırı kaldıysa (seyrek geçmiş) iki sütunlu ızgarada yarım
    genişlikte asılı durmasın: satır tam genişlik. */
 .techGrid > :only-child { grid-column:1 / -1; }
@@ -730,3 +724,7 @@
    ikinci satıra sarıyor ve iki satırın 44'lük alanları kesişiyordu
    (`olc.mjs`, sahte NVDA 360: altı logo "26×26, dikeyde < 44"). 5 × 46 = 230. */
 @media(max-width:379px) { .summaryPeers > a:nth-child(n + 6) { display:none; } }
+
+/* Panelin iç payı olmayan kabında "Nasıl Okunur": çizgi metin hattından
+   başlar (1 Ocak 2027; Ünlü Yatırımcılar). */
+.how.howInset { margin:0 var(--panel-inset) 10px; }

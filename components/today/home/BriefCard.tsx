@@ -66,9 +66,9 @@ export async function BriefCard({ locale, t }: { locale: Locale; t: Dictionary }
   ]);
   const daily = dailyResult.ok ? dailyResult.row : null;
   const weekly = weeklyResult.ok ? weeklyResult.row : null;
-  /* KAYIT DEFTERİ'NİN KÜÇÜK HÂLİ (25 Ekim görsel zirve): kart manşetin
-     altında dört endeksi taşıyor — bülten sayfasındaki bantla aynı kaynak
-     (`getBriefLedger`). Okunamazsa bant kalkar, metin kalır.
+  /* KAYIT DEFTERİ'NİN KÜÇÜK HÂLİ (25 Ekim görsel zirve): bülten
+     sayfasındaki bantla aynı kaynak (`getBriefLedger`). Günlükte dört
+     endeks 1 Ocak 2027'den beri çizilmiyor (gerekçe BriefLedger → card). Okunamazsa bant kalkar, metin kalır.
      ÖLÇÜLER DE GELDİ (6 Kasım, sahibinin sözü: "metin duvarı gibi").
      Kart artık bandın ölçülerini de (10 yıllık, VIX, dolar/TL) taşıyor
      (`detail: true`). Hisseler kartta basılmıyor (`stocks: false`): kart
@@ -134,6 +134,7 @@ export async function BriefCard({ locale, t }: { locale: Locale; t: Dictionary }
     headline: daily.headline,
     stamp: stampOf(daily),
     dateLabel: formatEtDateLong(daily.briefDate, locale),
+    dateShort: formatEtDateCompact(daily.briefDate, locale),
     current: daily.briefDate === today,
     staleNote:
       daily.briefDate === today
@@ -151,6 +152,7 @@ export async function BriefCard({ locale, t }: { locale: Locale; t: Dictionary }
     headline: weekly.headline,
     stamp: stampOf(weekly),
     dateLabel: weekRange(weekly.briefDate),
+    dateShort: weekRange(weekly.briefDate),
     current: weekly.briefDate === thisWeek,
     staleNote:
       weekly.briefDate === thisWeek
@@ -178,7 +180,6 @@ export async function BriefCard({ locale, t }: { locale: Locale; t: Dictionary }
                 t={t}
                 variant="card"
                 releases={dailyReleases}
-                bodyMd={daily.bodyMd}
               />
             ) : (
               /* Bant düştüyse açıklamalar yalnız (6 Kasım, inceleme). */
@@ -187,8 +188,8 @@ export async function BriefCard({ locale, t }: { locale: Locale; t: Dictionary }
             <BriefBody
               size="card-wide"
               markdown={daily.bodyMd}
-              moreLabel={t.common.showAll}
-              lessLabel={t.common.less}
+              moreLabel={t.compact.showAll}
+              lessLabel={t.compact.showLess}
               openLines={acikSatir}
               /* Telefonda ikinci, kısa kesme — gerekçe ve ölçüm BriefBody. */
               phonePreview
@@ -202,7 +203,7 @@ export async function BriefCard({ locale, t }: { locale: Locale; t: Dictionary }
         weekly && (
           <LedgerLinker>
             {weeklyLedger && (
-              <BriefLedger data={weeklyLedger} locale={locale} t={t} variant="card" bodyMd={weekly.bodyMd} />
+              <BriefLedger data={weeklyLedger} locale={locale} t={t} variant="card" />
             )}
             <BriefBody
               size="card-wide"
@@ -211,8 +212,8 @@ export async function BriefCard({ locale, t }: { locale: Locale; t: Dictionary }
               phonePreview
               widePreview={BRIEF_WIDE_PREVIEW}
               markdown={weekly.bodyMd}
-              moreLabel={t.common.showAll}
-              lessLabel={t.common.less}
+              moreLabel={t.compact.showAll}
+              lessLabel={t.compact.showLess}
               refs={weeklyLedger ? ledgerRefs(weeklyLedger) : undefined}
             />
           </LedgerLinker>
@@ -232,7 +233,6 @@ export async function BriefCard({ locale, t }: { locale: Locale; t: Dictionary }
         },
         currentBadge: { daily: t.brief.today, weekly: t.brief.thisWeek },
         periodLabel: t.today.briefPeriod,
-        more: t.common.showAll,
         archive: t.brief.archiveLink,
       }}
     />

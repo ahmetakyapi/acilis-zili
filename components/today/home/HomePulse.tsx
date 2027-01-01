@@ -50,8 +50,6 @@ export async function HomePulse({ locale, t }: { locale: Locale; t: Dictionary }
 }
 
 const SCORE_MAX = 100;
-/** Telefonda katlamadan görünen gösterge. */
-const PHONE_READINGS = 2;
 /* Yay: 200 × 108 görüş kutusu, yarıçap 88, kalınlık 8 (132 piksellik
    çizimde ~5 piksel: ortak şerit ölçüsü). */
 const ARC = { cx: 100, cy: 100, r: 88, stroke: 8 } as const;
@@ -120,6 +118,7 @@ export function HomePulseView({
       : x.pulseInsufficient;
   const P = t.homeVisuals.pulse;
   const sideNames: Record<PulseSide, string> = { fear: P.sideFear, neutral: P.sideNeutral, appetite: P.sideAppetite };
+  const shortSides: Record<PulseSide, string> = { fear: P.axisFear, neutral: P.sideNeutral, appetite: P.axisAppetite };
   return (
     /* Panel bir KAP: tablette (768–1279, tam genişlik) okuma solda,
        göstergeler sağda (HomePulse.module.css → "GENİŞ KAP"). */
@@ -179,14 +178,13 @@ export function HomePulseView({
             - Kulvarın sol yarısı korku, sağ yarısı iştah tonunda.
             Açıklama cümlesi görünmez (ekran okuyucu ve `title`). */}
         <div className={styles.readings}>
-          <div className={styles.axis} aria-hidden="true">
-            <span data-tone="down">{P.axisFear}</span>
-            <span className={styles.axisMid}>{SCORE_MAX / 2}</span>
-            <span data-tone="up">{P.axisAppetite}</span>
-          </div>
-          {/* TELEFONDA İKİ GÖSTERGE AÇIK (1 Ocak 2027): beş satır 390'da panelin
-              üçte ikisiydi; cevap yaydaki puan. Ötekiler yerinde açılır. */}
-          <FoldToggle id="nabiz-gostergeleri" phone hiddenCount={Math.max(0, snapshot.readings.length - PHONE_READINGS)} more={t.compact.showAll} less={t.compact.showLess}>
+          {/* 1 OCAK 2027: GÖSTERGELER TEK SATIR, TELEFONDA KATLI. "Korku · 50 ·
+              İştah" eksen başlığı yayın altındaki 0–100 ölçeğini ikinci kez
+              kuruyordu ve ilk bakışta kalabalıktı; uçların adı artık her
+              satırın sağında tek sözcük ("Korku" / "İştah"), kulvarın iki
+              tonu yerinde. Cevap yaydaki puan ve bandın adı: telefonda beş
+              göstergenin hepsi katlamada, geniş ekranda açık. */}
+          <FoldToggle id="nabiz-gostergeleri" phone hiddenCount={snapshot.readings.length} more={P.showReadings} less={P.hideReadings}>
           <ul className={styles.list} data-draw>
             {snapshot.readings.map((reading, index) => {
               /* İmdeki sayı ile tarafın adı aynı yuvarlanmış puandan
@@ -195,7 +193,7 @@ export function HomePulseView({
               const { shown, side } = pulseReading(score);
               const tone = pulseTone(side);
               return (
-                <li key={reading.key} title={hints[reading.key]} data-fold={index >= PHONE_READINGS ? "" : undefined}>
+                <li key={reading.key} title={hints[reading.key]} data-fold="">
                   <span className={styles.sr}>
                     {P.readingAria
                       .replace("{name}", names[reading.key])
@@ -203,7 +201,7 @@ export function HomePulseView({
                       .replace("{side}", sideNames[side])}
                   </span>
                   <span className={styles.name} aria-hidden="true">{names[reading.key]}</span>
-                  <span className={styles.side} data-tone={tone} aria-hidden="true">{sideNames[side]}</span>
+                  <span className={styles.side} data-tone={tone} aria-hidden="true">{shortSides[side]}</span>
                   <span
                     className={styles.track}
                     aria-hidden="true"

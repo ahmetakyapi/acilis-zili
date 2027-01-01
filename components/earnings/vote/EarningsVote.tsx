@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { ArrowDownRight, ArrowRight, ArrowUpRight, CaretDown, CaretUp, Check, CheckCircle, XCircle } from "@phosphor-icons/react";
+import { ArrowDownRight, ArrowUpRight, CaretDown, CaretUp, Check, CheckCircle, XCircle } from "@phosphor-icons/react";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { castEarningsVote, type VoteActionResult } from "@/app/actions/earnings-vote";
 import type { EarningsVoteLabels } from "@/lib/i18n/dictionaries/earnings-season";
@@ -184,7 +184,7 @@ export function EarningsVote({
           14 Kasım (görsel tur): girişsiz kart oy verilebilir kartla AYNI
           görünüyordu (boş seçim halkası); basınca oy yerine giriş sayfası
           açılıyor, kart "pasif" okunuyordu. Sağ uçta artık halka değil
-          eylemin kendisi yazıyor ("Giriş Yap →", etkileşim mavisi) ve
+          eylemin kendisi yazıyor ("Giriş Yap", etkileşim mavisi) ve
           grubun üstünde tek satır neden giriş gerektiğini söylüyor. */}
       {phase === "open" && !signedIn && !card && (
         <div className={styles.choices}>
@@ -284,7 +284,6 @@ function OptionBody({
       {signInLabel ? (
         <span className={styles.optionCta}>
           {signInLabel}
-          <ArrowRight aria-hidden size={13} weight="bold" />
         </span>
       ) : (
         <span aria-hidden className={styles.optionCheck}>

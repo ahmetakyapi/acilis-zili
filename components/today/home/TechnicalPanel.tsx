@@ -1,5 +1,5 @@
 import { SymbolRun } from "@/components/today/home/SymbolRun";
-import { Panel, PanelHeader, PanelLink } from "@/components/ui/primitives";
+import { LogoTile, Panel, PanelHeader, PanelLink } from "@/components/ui/primitives";
 import { getHolidays, getSymbolNames } from "@/lib/data";
 import { technicalCompanyName } from "@/components/technical/directory-data";
 import { todayEt } from "@/lib/market-hours";
@@ -7,7 +7,7 @@ import type { CSSProperties } from "react";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { indexMemberOf } from "@/db/seed/indices";
 import { ALL_SYMBOL_SEEDS } from "@/db/seed/symbols";
-import { LogoTile } from "@/components/ui/primitives";
+import { FoldToggle } from "@/components/ui/FoldToggle";
 import { shortCompanyName } from "@/lib/seo-titles";
 import { VerdictPill } from "@/components/ui/VerdictPill";
 import { verdictLabel, verdictOf, type VerdictKey } from "@/lib/analysis";
@@ -144,15 +144,15 @@ type PanelItem = {
   changePct: number | null;
   /** "Dirence %1,2" — lib/technical-status.ts; veri yoksa null. */
   status: string | null;
-  /** Stop yakın ya da kırılmış: künye aşağı yön renginde. */
+  /** Stop yakın ya da kırılmış: durum sözü koyu (renk hapta). */
   alert: boolean;
   /** "Öne Çıkanlar" sırası (küçük önce); sıradan durum null. */
   rank: number | null;
   verdict: VerdictKey | null;
 };
 
-/** Öne çıkan satırların tavanı: liste paneli uzatmasın (gerekçe `TechnicalPanelView`). */
-const HIGHLIGHTS = 4;
+/** Katlanmadan görünen satır (gerekçe `TechnicalPanelView`). */
+const OPEN_ROWS = 4;
 
 /**
  * Hangi durum "öne çıkan" sayılır, hangi sırayla: stop kırıldı → stopa
@@ -189,6 +189,8 @@ function highlightRank(kind: string | null, turned: boolean): number | null {
  * balon fiyatı ve görüşü ikinci kez yazıyordu, hücre zaten analize gidiyor.
  * Çizim: şerit dilimleri `bar-fill` + `data-draw` ile soldan bir kez dolar.
  * Ölçüm TechnicalPanel.module.css başında.
+ * 1 OCAK 2027: sayı karoları ve görüş kümeleri tek şerit + tek listeye indi
+ * (gerekçe gövdede, "TEK LİSTE, DÖRT SATIR").
  */
 export function TechnicalPanelView({
   locale,
@@ -216,87 +218,24 @@ export function TechnicalPanelView({
   const distribution = tallies.map(({ count, label }) => total
     ? `${label} ${count} (${share.format(count / total)})`
     : `${label} ${count}`);
-  const stockCount = (n: number) => (n === 1 ? t.technical.stockCountOne : t.technical.stockCount).replace("{n}", String(n));
-  /* Önceki ölçüler ve kararlar (13 Aralık düzeni aşağıda). SÜTUN SAYISI SUNUCUDA, SATIRLAR DENGELİ: rayda satıra en çok 6 hücre
-     sığar; 7 hisse 6 + 1 değil 4 + 3, 9 hisse 5 + 4 dizilir (sarkan tek
-     logo yok). Altı ve azı sola yaslı tek satır. Geniş kapta (tablet)
-     ızgara kendi sığdırır (CSS).
-     BUGÜNÜN YÜZDESİ SEMBOLÜN ALTINDA (24 Kasım, sahibinin isteği: "bugünkü
-     durumları yazmak gibi, biraz eksik hissettiriyor"): yayın anındaki
-     günlük değişim, yön renginde, tek ondalık. Seans işlemi yoksa "–". */
-  /* RAYDA KÜME TEK SATIR (28 Kasım, görsel tur 3). SAT 10 hisseyle iki
-     satır, TUT 6 ile bir satır: rayda 16 logo + sembol + yüzde hücresi ve
-     panelin en yoğun bloğu (1440: 828 piksel). Rayda (dar kap) kümenin
-     ilk beşi açık, altıncı hücre "+N" karosu: kalanlar teknik analiz
-     panosunda. Hücrelerin hepsi yine basılıyor (`data-extra` gizli); geniş
-     kapta (tablet, tam genişlik) satıra 10+ hücre sığdığı için hepsi açık
-     ve karo yok (CSS). Sıra görüş içinde yayının sırası; hiçbir hisse
-     kümesinden düşmüyor, yalnız katlanıyor. */
-  /* ÖNE ÇIKANLAR (24 Kasım): planın neresinde durduğu dikkat isteyen
-     hisseler, en çok `HIGHLIGHTS` satır — stop kırıldı/yakın, alım
-     bölgesinde, görüş döndü, RSI uçta. Her hissenin satırı denendi ve
-     ölçüldü: 14 satır yan kolonu 494'ten 1.086 piksele uzatıyordu (1440);
-     yalnız öne çıkanlar bilgi taşıyor, gerisi sıradan "Dirence %2". */
-  const highlights = groups
-    .flatMap((group) => group.items)
-    .filter((item) => item.rank !== null && item.status !== null)
-    .sort((a, b) => a.rank! - b.rank!)
-    .slice(0, HIGHLIGHTS);
-  /* 13 Aralık. Altı dar hücrede logo 26, ad görünmüyor, yüzde 13 px.
-     Şimdi ad ayrı satırda, değişim sabit sağ kenarda. Öne çıkanların
-     durumunu aynı hissede bir kez göster, katın içinde bırakma. Kalan
-     satırlar yerinde ve JS beklemeden açılır. */
-  const limit = groups.filter(({ items }) => items.length).length === 3 ? 2 : 3;
-  const rows = (items: readonly PanelItem[], label: string) => (
-    <ul className={styles.rows}>
-      {items.map((item) => {
-        const change = formatPercent(Number.isFinite(item.changePct) ? item.changePct : null, locale);
-        const tone = change.startsWith("+") ? "up" : change.startsWith("−") ? "down" : undefined;
-        const note = highlights.includes(item) ? item.status : null;
-        return (
-          <li key={item.symbol}>
-            <Link href={technicalHref(item.symbol)} prefetch={false} className={styles.row}
-              aria-label={[item.symbol, item.name, item.changed ?? label, change, item.status].filter(Boolean).join(" · ")}
-              title={item.status ?? undefined}>
-              <LogoTile symbol={item.symbol} logoUrl={item.logoUrl} size="md" />
-              <span className={styles.identity}>
-                <b>{item.symbol}</b>
-                {item.name && <span>{item.name}</span>}
-              </span>
-              <span className={styles.readings}>
-                <span className={cn("numeral", styles.change)} data-tone={tone}>{change}</span>
-                {(item.changed || note) && (
-                  <span className={styles.signal} data-alert={item.alert || undefined}>
-                    {[item.changed, note].filter(Boolean).join(" · ")}
-                  </span>
-                )}
-              </span>
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
-  );
-  const cells = (items: readonly PanelItem[], label: string) => {
-    const lead = highlights.filter((item) => items.includes(item));
-    const ordered = [...lead, ...items.filter((item) => !lead.includes(item))];
-    const cut = Math.max(limit, lead.length);
-    if (ordered.length <= cut + 1) return rows(ordered, label);
-    return (
-      <>
-        {rows(ordered.slice(0, cut), label)}
-        <details className={styles.more}>
-          <summary>
-            <span className={styles.show}>{t.today.technicalMore.replace("{n}", String(ordered.length - cut))}</span>
-            <span className={styles.hide}>{t.today.technicalLess}</span>
-            <span className="sr-only"> · {label}</span>
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3 6 5 5 5-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          </summary>
-          {rows(ordered.slice(cut), label)}
-        </details>
-      </>
-    );
-  };
+  /* TEK LİSTE, DÖRT SATIR (1 Ocak 2027; sahibinin sözü: "çok karışık
+     duruyor"). Panel aynı şeyi üç kez kuruyordu: dört sütunlu sayı karosu,
+     şerit, ardından görüş başına kutu (hap başlık + satırlar + kendi
+     katlaması); 390'da 838 piksel, 1440'ta 933. Şimdi dağılım tek şerit ve
+     tek lejant satırı, hisseler tek listede, görüş satırın hapında.
+     AÇIK DÖRT SATIR: her dolu görüşten en az biri (dağılımın üç ucu da
+     örneklensin), kalan yer "öne çıkan" sırasına (`highlightRank`). Liste
+     görüş sırasında (AL, TUT, SAT) dizilir; gerisi tek katlamada.
+     Önceki ölçüler: her hisseye açık satır denendi, 14 satır yan kolonu
+     494'ten 1.086 piksele uzatıyordu (24 Kasım); adsız logo ızgarası ve
+     "+N" karosu 28 Kasım, görüş kümeleri 13 Aralık 2026 düzeniydi. */
+  const all = groups.flatMap((group) => group.items);
+  const byRank = [...all].sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity) || 0);
+  const open = new Set(groups.flatMap(({ items }) => byRank.find((item) => items.includes(item))?.symbol ?? []));
+  for (const item of byRank) {
+    if (open.size >= OPEN_ROWS) break;
+    open.add(item.symbol);
+  }
   return (
     <Panel className="min-w-0">
       <PanelHeader
@@ -305,17 +244,9 @@ export function TechnicalPanelView({
         action={<PanelLink href="/teknik-analiz">{t.common.showAll}</PanelLink>}
       />
       <div className={styles.body}>
-        {/* Sayı üstte bir kez, oran şeritte. Tam oranı erişilebilir
-            açıklamada ve imleç altında koru. */}
+        {/* Şerit ve lejantı: sayı bir kez, oran şeritte. Tam oran
+            erişilebilir açıklamada ve imleç altında. */}
         <div className={styles.tally} role="img" aria-label={`${t.technical.distribution}: ${distribution.join(", ")}`}>
-          <dl className={styles.counts} data-pending={pending.length > 0 || undefined} aria-hidden="true">
-            {tallies.map(({ key, label, count }, index) => (
-              <div key={key} data-verdict={key} data-empty={count === 0 || undefined} title={distribution[index]}>
-                <dt>{label}</dt>
-                <dd className="numeral">{count}</dd>
-              </div>
-            ))}
-          </dl>
           <span className={styles.strip} data-draw aria-hidden="true">
             {tallies.map(({ key, count }, index) =>
               count > 0 ? (
@@ -323,21 +254,60 @@ export function TechnicalPanelView({
               ) : null,
             )}
           </span>
+          <p className={styles.legend} aria-hidden="true">
+            {tallies.map(({ key, label, count }, index) => (
+              <span key={key} data-verdict={key} data-empty={count === 0 || undefined} title={distribution[index]}>
+                {label} <b className="numeral">{count}</b>
+              </span>
+            ))}
+          </p>
         </div>
 
-        {groups.filter((group) => group.items.length > 0).map((group) => (
-          <section key={group.verdict} className={styles.group} aria-label={`${verdictLabel(group.verdict, t)} · ${stockCount(group.items.length)}`}>
-            <p className={styles.groupHead}>
-              <VerdictPill verdict={group.verdict} label={verdictLabel(group.verdict, t)} size="sm" />
-            </p>
-            {cells(group.items, verdictLabel(group.verdict, t))}
-          </section>
-        ))}
+        <FoldToggle
+          id="teknik-satirlari"
+          hiddenCount={all.length - open.size}
+          more={t.today.technicalMore.replace("{n}", String(all.length - open.size))}
+          less={t.today.technicalLess}
+          narrow={false}
+        >
+          <ul className={styles.rows}>
+            {all.map((item) => {
+              const label = item.verdict ? verdictLabel(item.verdict, t) : "";
+              const change = formatPercent(Number.isFinite(item.changePct) ? item.changePct : null, locale);
+              /* Hapın altında tek söz: görüş bu yayında döndüyse o, değilse
+                 dikkat isteyen durum ("Alım Bölgesinde"), ikisi de yoksa
+                 yayın anının yüzdesi. Hep nötr: satırın rengi hapta. */
+              const note = item.changed ?? (item.rank !== null ? item.status : null);
+              return (
+                <li key={item.symbol} data-fold={open.has(item.symbol) ? undefined : ""}>
+                  <Link href={technicalHref(item.symbol)} prefetch={false} className={styles.row}
+                    aria-label={[item.symbol, item.name, label, item.changed, change, item.status].filter(Boolean).join(" · ")}
+                    title={item.status ?? undefined}>
+                    <LogoTile symbol={item.symbol} logoUrl={item.logoUrl} size="md" className={styles.logo} />
+                    <span className={styles.identity}>
+                      <b>{item.symbol}</b>
+                      {item.name && <span>{item.name}</span>}
+                    </span>
+                    <span className={styles.readings}>
+                      {item.verdict && <VerdictPill verdict={item.verdict} label={label} size="sm" />}
+                      {(note || item.changePct !== null) && (
+                        <span className={cn(!note && "numeral", styles.signal)} data-alert={(note && item.alert) || undefined}>
+                          {note ?? change}
+                        </span>
+                      )}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </FoldToggle>
         {/* BEKLEYENLER TEK SATIR: bir görüş değil bir eksik; logo ızgarası
             yerine künye satırı (yayın yok, hücre gidecek analiz bulamaz).
-            Dağılım şeridinde nötr dilim olarak sayılı. */}
+            Dağılım şeridinde nötr dilim olarak sayılı; telefonda yalnız o
+            sayı (1 Ocak 2027). */}
         {pending.length > 0 && (
-          <p className={styles.pending}>
+          <p className={cn(styles.pending, styles.wideOnly)}>
             <span className={styles.pendingTag}>{t.technical.pendingLabel}</span>
             <span className={styles.pendingSymbols}><SymbolRun symbols={pending.map((item) => item.symbol)} /></span>
           </p>

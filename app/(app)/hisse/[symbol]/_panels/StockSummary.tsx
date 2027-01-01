@@ -8,6 +8,7 @@ import { getHolidays, getSymbolNames } from "@/lib/data";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { sectorLabel } from "@/lib/sectors";
 import { subIndustryName } from "@/db/seed/sub-industries";
+import { FoldToggle } from "@/components/ui/FoldToggle";
 import { cn, formatEtDateLong } from "@/lib/utils";
 import { earningsWindow } from "./earnings-time";
 import company from "./company.module.css";
@@ -101,6 +102,9 @@ export function metaExtras(facts: SummaryFacts, locale: Locale, t: Dictionary): 
    satırı ("Nasdaq 100'deki 90 Şirket İçinde") o endeksi zaten adıyla
    söylüyorsa yalnız ÖTEKİ endeksleri gösteriyor (`namedIndex`). Cümleler
    (`summaryFacts` → `metaExtras`) arama motoru açıklamasında yaşıyor. */
+/** Telefonda açık duran künye hücresi. */
+const FACTS_FOLD = 2;
+
 /* TEK LİSTE (1 Ocak 2027, sahibinin sözü: "çok karışık duruyor"). Kartın alt
    yarısı üç ayrı dildeydi: yan yana akan düz künye, ikonlu gri karolar,
    gri logo bandı (kutu içinde kutu). Hepsi tek iki sütunlu etiket-değer
@@ -164,10 +168,21 @@ export async function CompanyFacts({
 
   return (
     <section className={company.facts} aria-label={d.sumTitle}>
+      {/* TELEFONDA İKİ HÜCRE, GERİSİ AÇILIR (1 Ocak 2027; "çok karışık
+          duruyor"). Alt sektör ve sonraki bilanço görünür; borsa, ülke, halka
+          arz, site, endeks ve aynı alt sektörün logoları tek anahtarda. 640
+          ve üstünde hepsi yerinde. */}
+      <FoldToggle
+        id={`kunye-${symbol}`}
+        phone
+        hiddenCount={Math.max(0, list.length - FACTS_FOLD) + (list.length > 0 && peers.length > 0 ? 1 : 0)}
+        more={d.detailsMore}
+        less={d.detailsLess}
+      >
       {list.length > 0 && (
         <dl className={company.list} data-sparse={peers.length === 0 || undefined}>
-          {list.map((row) => (
-            <div key={row.label} data-wide={row.wide || undefined}>
+          {list.map((row, i) => (
+            <div key={row.label} data-wide={row.wide || undefined} data-fold={i >= FACTS_FOLD ? "" : undefined}>
               <dt>{row.label}</dt>
               <dd>{row.value}</dd>
               {row.meta && <dd className={company.meta}>{row.meta}</dd>}
@@ -176,7 +191,8 @@ export async function CompanyFacts({
         </dl>
       )}
       {peers.length > 0 && (
-        <div className={company.peers}>
+        <div>
+        <div className={company.peers} data-fold={list.length > 0 ? "" : undefined}>
           <p>{d.sumFactPeers}</p>
           <span className={company.logos}>
             {topPeers.map((peer) => (
@@ -199,7 +215,9 @@ export async function CompanyFacts({
             )}
           </span>
         </div>
+        </div>
       )}
+      </FoldToggle>
     </section>
   );
 }

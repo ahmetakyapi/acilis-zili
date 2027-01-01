@@ -1,16 +1,14 @@
-import { ArrowUpRight, CalendarBlank } from "@phosphor-icons/react/dist/ssr";
-import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { earningsHref } from "@/lib/earnings-company";
 import { AddToCalendar } from "@/components/earnings/AddToCalendar";
 import styles from "../stock.module.css";
-import { Panel } from "@/components/ui/primitives";
+import { Panel, PanelHeader, PanelLink } from "@/components/ui/primitives";
 import { getNextRow } from "@/lib/earnings-next";
 import { type Dictionary, type Locale } from "@/lib/i18n";
 import { cn, formatMoneyCompact, formatEtDateLong, formatPrice } from "@/lib/utils";
 import { paraSecenegi } from "./shared";
 
 /**
- * Yaklaşan bilanço — sağ kolonun tepesinde pirinç vurgulu kart.
+ * Yaklaşan bilanço: bölümün ilk kartı.
  * Tarih, seans zamanı ve analistlerin EPS + gelir beklentisi bir arada.
  */
 
@@ -37,8 +35,7 @@ export async function UpcomingEarnings({
      okuyordu (sahibinin "tekrar eden şeylerden uzaklaşalım" çizgisi).
      Karne geçmişin özeti, yeri geçmişin paneli; bu kart yalnız ileriye
      bakıyor: tarih, seans zamanı, iki beklenti. Sürpriz çağrısı da bu
-     yüzden buradan kalktı. Düzen stock.module.css → "YAKLAŞAN BİLANÇO İKİ
-     SÜTUN". (Eski gerekçe: karne tablonun kopyası değil özetiydi; özet
+     yüzden buradan kalktı. (Eski gerekçe: karne tablonun kopyası değil özetiydi; özet
      artık tablonun yanında duruyor.) */
 
   const earningsHourLabel: Record<string, string> = {
@@ -47,86 +44,48 @@ export async function UpcomingEarnings({
     dmh: t.earnings.duringMarket,
   };
 
+  const hour = next.hour ? (earningsHourLabel[next.hour] ?? t.earnings.timeUnknown) : t.earnings.timeUnknown;
+  const estimates: [string, string][] = [
+    ...(next.epsEstimate !== null
+      ? [[t.earnings.epsEstimate, formatPrice(next.epsEstimate, locale, { currency: paraOpt })] as [string, string]]
+      : []),
+    ...(next.revenueEstimate !== null
+      ? [[t.earnings.revenueEstimate, formatMoneyCompact(next.revenueEstimate, locale, paraOpt)] as [string, string]]
+      : []),
+  ];
+
+  /* ÖTEKİ PANELLERLE AYNI KABUK (1 Ocak 2027; gerekçe stock.module.css →
+     "YAKLAŞAN BİLANÇO SAKİN KART"). Pirinç şerit, takvim ikonu ve ikinci mavi
+     bağlantı satırı kalktı: bilanço sayfası başlığın sağında, kartın içinde
+     tek eylem Takvime Ekle (aynı uç `/api/takvim`, aynı .ics; 8 Ekim). */
   return (
-    <Panel className={styles.upcomingPanel}>
-      <div className={styles.eventKicker}><h2 className="plate text-read">{t.stock.nextEarnings}</h2><CalendarBlank aria-hidden size={21} weight="duotone" /></div>
-      <p className={cn("numeral", styles.earningsDate)}>
-        {formatEtDateLong(next.reportDate, locale)}
-      </p>
-      <p className="mt-0.5 text-xs text-soft">
-        {next.hour
-          ? (earningsHourLabel[next.hour] ?? t.earnings.timeUnknown)
-          : t.earnings.timeUnknown}
-        {!next.confirmed && ` · ${t.earningsSeason.company.estimatedDate}`}
-      </p>
-      {/* TAKVİME EKLE (8 Ekim). Bilanço takvimi, rapor kapağı ve analiz
-          listesi bu düğmeyi taşıyordu; tarihin en çok bakıldığı yer olan
-          bu kartta yoktu. Aynı uç (`/api/takvim`), aynı .ics. */}
-      {/* İKİ EYLEM TEK SATIRDA (14 Kasım 2026, görsel tur). İkisi panelin
-          doğrudan çocuğuydu: geniş ekranda ızgara "Bilanço Sayfası"nı
-          kendiliğinden ORTA sütunun altına yerleştiriyordu (EPS beklentisinin
-          altında, hiçbir şeyle hizasız; 1440, ölçüldü: x=518) ve kartın
-          altında 69 piksel boş zemin kalıyordu. Şimdi tek sarmal, sol
-          sütunda, aralıklı yan yana (telefonda da: 10 Kasım'daki "aralıksız
-          yan yana" kusuru sarmalın `gap`iyle çözülü, kart 40 piksel kısaldı). */}
-      <div className={styles.upcomingActions}>
-      <AddToCalendar
-        symbol={symbol}
-        date={next.reportDate}
-        label={t.earnings.addToCalendar}
-        className="m-0 w-fit"
+    <Panel>
+      <PanelHeader
+        title={t.stock.nextEarnings}
+        action={<PanelLink href={earningsHref(symbol)}>{t.earningsSeason.company.pageLink}</PanelLink>}
       />
-      {/* `flex`, `inline-flex` değil (10 Kasım, telefon turu): telefonda
-          panel blok akışında ve iki satır içi kutu ("Takvime Ekle" ile bu
-          bağlantı) aralıksız YAN YANA diziliyordu (ölçüldü 390).
-          ŞİRKETİN BİLANÇO SAYFASI (24 Ekim) — tarihin TR saatiyle
-          cevabı, okur oylaması ve okunan çeyrekler orada
-          (`/bilancolar/[symbol]`); takvim kartları da oraya gidiyor. */}
-      <Link
-        href={earningsHref(symbol)}
-        className="tap-44 flex min-h-8 w-fit items-center gap-1 text-xs font-semibold text-primary hover:text-primary-hover"
-      >
-        {t.earningsSeason.company.pageLink}
-        <ArrowUpRight size={12} weight="bold" aria-hidden />
-      </Link>
+      <div className={styles.upcomingBody}>
+        <div>
+          <p className={cn("numeral", styles.earningsDate)}>{formatEtDateLong(next.reportDate, locale)}</p>
+          <p className={styles.earningsHour}>
+            {hour}
+            {!next.confirmed && ` · ${t.earningsSeason.company.estimatedDate}`}
+          </p>
+          <div className={styles.upcomingActions}>
+            <AddToCalendar symbol={symbol} date={next.reportDate} label={t.earnings.addToCalendar} className="m-0 w-fit" />
+          </div>
+        </div>
+        {estimates.length > 0 && (
+          <dl className={styles.estimates}>
+            {estimates.map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd className="numeral">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
       </div>
-      {(next.epsEstimate !== null || next.revenueEstimate !== null) && (
-        /* İKİ ÖLÇÜ AYNI HATTA. Etiketler 84 piksellik hücrede iki
-           satıra düşüyor (768'de ölçüldü) ve İkisi aynı anda düşmezse
-           değerler birbirinden kayıyor: İngilizce tarafta "EPS ESTIMATE"
-           tek satır, "REVENUE ESTIMATE" iki. Alt ızgara etiketi ve değeri
-           iki hücrede de aynı satıra bağlıyor. */
-        /* BEKLENTİLER DISPLAY SAYI (14 Kasım 2026): 14/600 idi; kartın en
-           büyük puntosu tarihteydi ve piyasanın beklediği iki sayı künye
-           gibi okunuyordu (1440'ta orta sütunun altında 69 piksel boş).
-           Ortak display sayı ölçüsü: 20/700, −0,03em. */
-        <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-line-soft pt-3">
-          {next.epsEstimate !== null && (
-            <div className="row-span-2 grid grid-rows-subgrid gap-y-0.5">
-              <dt className="text-nano text-muted">
-                {t.earnings.epsEstimate}
-              </dt>
-              <dd className="numeral self-start text-[20px] leading-tight font-semibold tracking-[var(--track-display)] text-strong">
-                {formatPrice(next.epsEstimate, locale, { currency: paraOpt })}
-              </dd>
-            </div>
-          )}
-          {next.revenueEstimate !== null && (
-            <div className="row-span-2 grid grid-rows-subgrid gap-y-0.5">
-              <dt className="text-nano text-muted">
-                {t.earnings.revenueEstimate}
-              </dt>
-              <dd className="numeral self-start text-[20px] leading-tight font-semibold tracking-[var(--track-display)] text-strong">
-                {formatMoneyCompact(
-                  next.revenueEstimate,
-                  locale,
-                  paraOpt,
-                )}
-              </dd>
-            </div>
-          )}
-        </dl>
-      )}
     </Panel>
   );
 }

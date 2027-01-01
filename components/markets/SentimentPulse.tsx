@@ -1,4 +1,4 @@
-import { CaretDown, Info } from "@phosphor-icons/react/dist/ssr";
+import { CaretDown } from "@phosphor-icons/react/dist/ssr";
 import { EmptyState, Panel, PanelHeader, PanelLink } from "@/components/ui/primitives";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import {
@@ -337,6 +337,13 @@ export function SentimentPulseView({
     );
   }
 
+  const lastDay = snapshot.readings.reduce((latest, reading) => (reading.date > latest ? reading.date : latest), "");
+  const firstDay = snapshot.readings.reduce((first, reading) => (reading.date < first ? reading.date : first), lastDay);
+  /* Serilerin son günü aynı olmayabilir (VIX ve kredi farkı kendi gözlem
+     gününü taşır): başlık o zaman aralık yazar. Farklı günlü ya da seans dışı
+     satırın künyesi telefonda da açık kalır (`data-keep`). */
+  const readingDay = [...new Set([firstDay, lastDay])].map((day) => formatEtDateCompact(day, locale)).join(" – ");
+
   return (
     /* BEŞ GÖSTERGE, BEŞ SATIR (14 Kasım 2026, görsel tur). Göstergeler iki
        sütunlu ızgaradaydı: beşincisi tek kalıyor, sağında ~470 piksel boş
@@ -351,8 +358,11 @@ export function SentimentPulseView({
       {/* 1 Ocak 2027: "0 Korku · 100 İştah" künyesi kalktı (aynı ölçek alttaki
           cümlede ve kadranın iki ucunda), "5 Bileşenin Ortalaması" yalnız
           bileşen eksikken basılır (cümle beş göstergeyi zaten söylüyor). */}
-      <PanelHeader title={x.pulseTitle} />
-      <p className={styles.pulseLead}>{x.pulseLead}</p>
+      {/* 1 Ocak 2027, ikinci tur: üç satırlık giriş cümlesi "Nasıl Okunur"a
+          indi (kadranın iki ucu ve bandın cümlesi ölçeği zaten söylüyor);
+          telefonda göstergenin açıklaması ile ham okuması da orada. Panel
+          390'da 1.220 → ~640. Yüzdelerin günü başlıkta kalır. */}
+      <PanelHeader title={x.pulseTitle} meta={readingDay} />
       <div className={styles.pulseBody}>
         <div className={styles.gaugeWrap}>
           <Gauge score={overall} label={gaugeLabel} size="full" />
@@ -382,7 +392,12 @@ export function SentimentPulseView({
                 {/* Puan rayı: 0 solda (korku), 100 sağda (iştah). Çubuk bir
                     büyüklük, renk yalnızca yarının hangi tarafında olduğu. */}
                 <ScoreTrack score={reading.score} />
-                <p className={styles.pulseRaw}>
+                <p
+                  className={styles.pulseRaw}
+                  data-keep={
+                    reading.date !== lastDay || (reading.key === "breadth" && snapshot.breadthSession === "extended") || undefined
+                  }
+                >
                   <span className="numeral">{rawReading(reading, locale, t)}</span>
                   <span aria-hidden> · </span>
                   <span className="numeral">{formatEtDateCompact(reading.date, locale)}</span>
@@ -417,11 +432,22 @@ export function SentimentPulseView({
       )}
       <details className={styles.howTo}>
         <summary>
-          <Info size={15} weight="bold" aria-hidden />
           {x.pulseHowTo}
-          <CaretDown size={13} weight="bold" aria-hidden className={styles.howToCaret} />
+          <CaretDown size={14} weight="bold" aria-hidden className={styles.howToCaret} />
         </summary>
         <div className={styles.howToBody}>
+          <p>{x.pulseLead}</p>
+          <dl className={styles.pulseGlossary}>
+            {snapshot.readings.map((reading) => (
+              <div key={reading.key}>
+                <dt>{componentName(reading.key, t)}</dt>
+                <dd>
+                  {componentHint(reading.key, t)}
+                  <span className="numeral">{rawReading(reading, locale, t)} · {formatEtDateCompact(reading.date, locale)}</span>
+                </dd>
+              </div>
+            ))}
+          </dl>
           <p>{x.pulseMethod}</p>
           <p>{x.pulseRelative}</p>
           <p>{x.pulseNoHighsLows}</p>

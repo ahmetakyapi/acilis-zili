@@ -41,7 +41,7 @@ const SENTIMENT_LOOKBACK_DAYS = 400;
 /** Tabloda kaç işlem — gerisi "N İşlem Daha" künyesinde sayılıyor. */
 const INSIDER_ROWS = 10;
 /** Dar ekranda açık gelen satır — gerisi `FoldToggle` ile açılıyor. */
-const INSIDER_FOLD = 5;
+const INSIDER_FOLD = 4;
 /** MSPR'nin mutlak tavanı — çubuk bu değerde dolu. */
 const MSPR_MAX = 100;
 /** Aylık seri ancak bu kadar dolu ayla çizilir (gerekçe `hasSentiment`). */
@@ -160,6 +160,7 @@ export async function InsiderPanel({ symbol, locale, t }: { symbol: string; loca
         })()
       : null;
   const netKnown = summary.buyUnpriced + summary.sellUnpriced === 0;
+  const oneSided = netKnown && (summary.buyers === 0) !== (summary.sellers === 0);
   const latest = [...series].reverse().find((month) => month !== null) ?? null;
   /* Tutar çubuğunun tavanı: tablodaki en büyük AÇIK PİYASA tutarı. */
   const maxOpenValue = Math.max(
@@ -171,6 +172,17 @@ export async function InsiderPanel({ symbol, locale, t }: { symbol: string; loca
     <Panel className={styles.panel}>
       {header}
       <div className={cn(styles.body, styles.insiderBody)} data-split={split ? "" : undefined}>
+        {/* TEK ANAHTAR (1 Ocak 2027, sahibinin sözü: "çok karışık duruyor").
+            1100'ün altında özet ve son dört işlem açık; kalan satırlar, aylık
+            MSPR çizimi ve yöntem notları aynı anahtarda. Önce üç ayrı
+            "devamı" vardı (satırlar, grafik hep açık, "Nasıl Okunur") ve
+            telefonda satır hap + görev + fiyat + çubuk taşıyordu. */}
+        <FoldToggle
+          id={`insider-fold-${symbol}`}
+          hiddenCount={split ? 1 : 0}
+          more={shown.length > INSIDER_FOLD ? d.insiderAllMore : d.detailsMore}
+          less={d.detailsLess}
+        >
         <div className={styles.insiderAside}>
         {/* TEK DENGE ŞERİDİ (29 Kasım 2026, Görsel Tur 9; sahibinin telefon
             görüntüsü, canlı ANT). Aynı bilgi üç kez duruyordu: üç sütunlu
@@ -204,7 +216,7 @@ export async function InsiderPanel({ symbol, locale, t }: { symbol: string; loca
                 </p>
               </>
             )}
-            {balance && (
+            {balance && !oneSided && (
               /* Ray tek hamlede soldan açılır (14 Ekim): dilimlere ayrı ayrı
                  çizim vermek iki kopuk parça üretirdi (breadth rayı kararı). */
               <div aria-hidden data-motion-draw="line" className={styles.ledgerBar}>
@@ -212,6 +224,14 @@ export async function InsiderPanel({ symbol, locale, t }: { symbol: string; loca
                 {summary.sellValue > 0 && <i data-sign="down" style={{ flexGrow: summary.sellValue }} />}
               </div>
             )}
+            {/* TEK TARAFLI DÖNEM TEK SATIR (1 Ocak 2027): satışın tutarı zaten
+                net sayının kendisi; "–" ve tam dolu tek renk şerit bir şey
+                eklemiyordu. */}
+            {oneSided ? (
+              <p className={styles.ledgerOne}>
+                {summary.sellers > 0 ? d.insiderOnlySell : d.insiderOnlyBuy} · {people(summary.sellers + summary.buyers)}
+              </p>
+            ) : (
             <dl className={styles.ledgerEnds}>
               <div data-zero={summary.buyers === 0 || undefined}>
                 <dt>{d.insiderChipBuy}</dt>
@@ -236,12 +256,13 @@ export async function InsiderPanel({ symbol, locale, t }: { symbol: string; loca
                 </dd>
               </div>
             </dl>
+            )}
           </div>
         ) : (
           trades.length > 0 && <p className="pb-3 text-small leading-relaxed text-body">{d.insiderNoOpenMarket}</p>
         )}
         {hasSentiment && (
-          <div className={styles.sentiment}>
+          <div className={styles.sentiment} data-fold={split ? "" : undefined}>
             <div className={styles.sentimentHead}>
               <p className={styles.sentimentLabel}>{d.sentimentTitle}</p>
               {latest && (
@@ -306,12 +327,6 @@ export async function InsiderPanel({ symbol, locale, t }: { symbol: string; loca
             className={cn("sr-only", styles.clampInput)}
           />
           <div data-clamp-box className={styles.clampBox}>
-          <FoldToggle
-            id={`insider-fold-${symbol}`}
-            hiddenCount={shown.length - INSIDER_FOLD}
-            more={d.insiderShowMore.replace("{n}", String(shown.length - INSIDER_FOLD))}
-            less={t.common.less}
-          >
           <ScrollEdges
             className="scroll-x focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--line-focus)"
             tabIndex={0}
@@ -346,9 +361,8 @@ export async function InsiderPanel({ symbol, locale, t }: { symbol: string; loca
               </tbody>
             </table>
           </ScrollEdges>
-          </FoldToggle>
         {trades.length > shown.length && (
-          <p className="numeral mt-2 text-tiny text-muted">
+          <p data-fold="" className="numeral mt-2 text-tiny text-muted">
             {/* CÜMLE, SAYAÇ DEĞİL (28 Eylül). "10 İşlem Daha" künyesi dar
                 ekranda katlama düğmesinin ("5 İşlem Daha Göster") hemen
                 altına düşüyordu; biri katlanan satırları, öteki hiç
@@ -379,13 +393,16 @@ export async function InsiderPanel({ symbol, locale, t }: { symbol: string; loca
         {dropped > 0 && (
           <p className={styles.note}>{d.insiderPriceDropped.replace("{n}", String(dropped))}</p>
         )}
-        <details className={styles.how}>
+        <details className={styles.how} data-fold={split ? "" : undefined}>
           <summary>{d.insiderHowTitle}</summary>
           {split && <p>{d.insiderLegend}</p>}
           <p>{d.insiderNote}</p>
           {hasRoles && <p>{d.insiderRolesNote}</p>}
           {hasSentiment && <p>{d.sentimentNote}</p>}
+          {dropped > 0 && <p>{d.insiderPriceWhy}</p>}
         </details>
+        </div>
+        </FoldToggle>
         <DataStamp
           labels={t.data}
           source={txResult.source}
@@ -394,7 +411,6 @@ export async function InsiderPanel({ symbol, locale, t }: { symbol: string; loca
           locale={locale}
           className={styles.stamp}
         />
-        </div>
       </div>
     </Panel>
   );
@@ -440,7 +456,7 @@ function InsiderRow({
           <span className={styles.personText}>
             <span className={styles.nameCell} title={trade.name}>{name}</span>
             {role && (
-              <span className={styles.roleCell} title={role}>
+              <span className={cn(styles.roleCell, styles.phoneFold)} title={role}>
                 {role}
               </span>
             )}
@@ -448,7 +464,9 @@ function InsiderRow({
         </span>
       </td>
       <td className={cn("numeral", styles.dateCell)}>
-        {sameDay ? <span className="sr-only">{date}</span> : date}
+        {/* Tabloda günün tekrarı yalnız ekran okuyucuya; telefonda satır tek
+            başına okunduğu için tarih her satırda. */}
+        <span className={cn(sameDay && styles.sameDay)}>{date}</span>
       </td>
       <td>
         {/* Açık piyasa kararı yön renginde kısa çip, tam adı `title`da;
@@ -460,18 +478,18 @@ function InsiderRow({
         ) : (
           <span className={styles.chip}>{label}</span>
         )}
-        {trade.derivative && <span className={styles.tag}>{t.stockDepth.insiderDerivative}</span>}
+        {trade.derivative && <span className={cn(styles.tag, styles.phoneFold)}>{t.stockDepth.insiderDerivative}</span>}
       </td>
-      {/* Pay işaretli: eksi elden çıkan. Renk yalnızca açık piyasada — ödülün
-          "artısı" bir alım kararı değil, yeşil boyanmamalı. */}
-      <td className={cn("numeral", open ? directionText(directionOf(trade.shares)) : "text-muted")}>
+      {/* Pay işaretli: eksi elden çıkan. Renksiz (1 Ocak 2027): yönü türün
+          kendisi söylüyor, aynı satırda ikinci bir kırmızı okunmuyordu. */}
+      <td className={cn("numeral", open ? "text-body" : "text-muted")}>
         {trade.shares > 0 ? "+" : "−"}
         {formatVolume(Math.abs(trade.shares), locale)}
       </td>
       {/* `data-empty`: telefonun kart satırında boş hücre basılmıyor (tire
           orada bir sütunun hücresi değil, satırın sonunda başıboş bir işaret);
           masaüstü tablosunda tire yerinde (depth.module.css). */}
-      <td className={cn("numeral", open ? "text-body" : "text-muted")} data-empty={trade.price === null || undefined}>
+      <td className={cn("numeral", styles.phoneFold, open ? "text-body" : "text-muted")} data-empty={trade.price === null || undefined}>
         {trade.price !== null ? formatPrice(trade.price, locale, { currency: true }) : NO_VALUE}
       </td>
       <td className={cn("numeral", open ? "font-semibold text-strong" : "text-muted")} data-empty={trade.value === null || undefined}>

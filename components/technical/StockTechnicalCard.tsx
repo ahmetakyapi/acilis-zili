@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
+import { CaretRight } from "@phosphor-icons/react/dist/ssr";
 import { VerdictPill } from "@/components/ui/VerdictPill";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { ClaudeAction } from "@/components/ai/ClaudeCta";
@@ -90,7 +90,7 @@ export async function StockTechnicalCard({
     <section className={styles.stockCard} data-verdict={verdict}>
       <div className={styles.stockCardHead}>
         {/* Tam boy başlık — sitenin öteki panelleriyle aynı dil (26 Eylül). */}
-        <h2 className="display-ink display-ink-tight w-fit text-read font-semibold">{t.technical.title}</h2>
+        <h2 className="display-ink display-ink-tight w-fit text-lead font-semibold">{t.technical.title}</h2>
         <span className={styles.stockCardMeta}>
           {slotLabel(row.slot, t)} · {formatEtDateCompact(row.sessionDate, locale)}
         </span>
@@ -127,7 +127,7 @@ export async function StockTechnicalCard({
       <div className={styles.stockCardFootRow}>
         <p className={styles.stockCardFoot} aria-hidden>
           {t.technical.readAnalysis}
-          <ArrowUpRight size={13} weight="bold" />
+          <CaretRight size={13} weight="bold" />
         </p>
         {next && (
           <p className={styles.stockCardNext}>

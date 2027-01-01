@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowRight } from "@phosphor-icons/react";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import type { AgendaWindow } from "@/lib/earnings-agenda";
 import styles from "./WeekAgenda.module.css";
@@ -172,14 +171,12 @@ export function AgendaView({
                 <span aria-hidden> · </span>
                 <span className="figure">{labels.countCompanies.replace("{count}", String(next.total))}</span>
               </span>
-              <ArrowRight size={16} weight="bold" aria-hidden />
             </button>
           )}
           {!next && nextWeek && panel.date === current?.date && (
             <Link href={nextWeek.href} scroll={false} className={styles.nextDay}>
               <span>{nextWeek.label}</span>
               <span className={`figure ${styles.nextDayWhat}`}>{nextWeek.range}</span>
-              <ArrowRight size={16} weight="bold" aria-hidden />
             </Link>
           )}
         </div>

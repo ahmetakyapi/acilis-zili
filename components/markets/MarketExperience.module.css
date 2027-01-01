@@ -235,6 +235,8 @@
     linear-gradient(transparent 40%,var(--skeleton-lo) 40% 60%,transparent 60%) 62px 0 / 25% var(--row-h) repeat-y,
     linear-gradient(transparent 40%,var(--skeleton-lo) 40% 60%,transparent 60%) right 16px top / 19% var(--row-h) repeat-y;
 }
+/* Telefonda katlı tablo beş satır açılır (MembersTable → PHONE_FOLD_ROWS). */
+@media(max-width:639px) { .memberWait { height:calc(var(--phone-rows) * var(--row-h)); } }
 .detailSkeleton .heatCell { pointer-events:none; }
 @media(max-width:767px) {
  .detailSkeleton .heatHint { min-height:36px; }
@@ -737,8 +739,6 @@
   .hoursLink:hover .hoursTitle { text-decoration:none; }
 }
 @media(prefers-reduced-motion:no-preference) {
-  .hoursTitle svg { transition:transform var(--mark) var(--ease-brand); }
-  .hoursLink:is(:hover,:focus-visible) .hoursTitle svg { transform:translate(2px,-2px); }
 }
 
 /* ==========================================================================

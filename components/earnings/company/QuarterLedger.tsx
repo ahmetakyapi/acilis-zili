@@ -1,3 +1,4 @@
+import { CaretDown } from "@phosphor-icons/react/dist/ssr";
 import type { CSSProperties } from "react";
 import type { KarneStripMark } from "@/components/earnings/KarneStrip";
 import { MetricStrip } from "@/components/earnings/MetricStrip";
@@ -63,6 +64,8 @@ type Labels = {
   reactionShort: string;
   /** Tepkisi ölçülmemiş satırın gizli metni ("–" işaretinin yanında). */
   reactionNone: string;
+  /** Katlama anahtarı: "Nasıl Okunur". */
+  noteTitle: string;
   note: string;
   /** Tepki cümlesi: yalnız tepki sütunu açıkken künyeye eklenir. */
   noteReaction: string;
@@ -267,9 +270,15 @@ export function QuarterLedger({
           satırların ve özetin kendisi; künye ikisinin altında tek hat. */}
       {/* Tepki cümlesi yalnız tepki sütunu varken (Tur 5): sütunsuz
           defterde "Tepki, raporun ardından…" olmayan bir şeyi tarif ediyordu. */}
-      <p className={css.note}>
-        {[labels.note, hasReaction ? labels.noteReaction : null, labels.noteExtra].filter(Boolean).join(" ")}
-      </p>
+      {/* KATLI (1 Ocak 2027): altı satırlık yöntem notu 390'da karnenin
+          dibinde 170 piksel tutuyordu; metin aynen, dokununca açılır. */}
+      <details className={css.note}>
+        <summary>
+          {labels.noteTitle}
+          <CaretDown aria-hidden size={14} weight="bold" />
+        </summary>
+        <p>{[labels.note, hasReaction ? labels.noteReaction : null, labels.noteExtra].filter(Boolean).join(" ")}</p>
+      </details>
     </div>
   );
 }

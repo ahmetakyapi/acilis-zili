@@ -2,8 +2,7 @@
 
 import { useId, useState, type ReactNode } from "react";
 import { motion } from "motion/react";
-import { LocaleLink as Link } from "@/components/layout/LocaleLink";
-import { EmptyState } from "@/components/ui/primitives";
+import { EmptyState, PanelLink } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils";
 import { SELECTION_TRANSITION } from "@/lib/motion";
 import type { BriefPeriod } from "@/lib/brief";
@@ -37,6 +36,8 @@ export type BriefView = {
   stamp: string;
   /** Kaydın kendi tarihi: "1 Ağustos Cumartesi" ya da "28.07 – 01.08". */
   dateLabel: string;
+  /** Telefonun kısa tarihi ("31 Ara"): künye tek satıra sığsın. */
+  dateShort: string;
   /** Kayıt güncel değilse uyarı cümlesi; günceldeyse null. */
   staleNote: string | null;
   /** Kayıt okunan dilde değilse dil notu; çeviri varsa null. */
@@ -52,7 +53,6 @@ type BriefSwitchLabels = {
   empty: Record<BriefPeriod, string>;
   currentBadge: Record<BriefPeriod, string>;
   periodLabel: string;
-  more: string;
   archive: string;
 };
 
@@ -204,18 +204,9 @@ export function BriefSwitch({
       <div className={styles.rail}>
         <div className={cn("flex w-full flex-wrap items-center justify-between gap-x-2 gap-y-2", styles.railControls)}>
           {tabs}
-          {brief && (
-            <Link
-              href={brief.archiveHref}
-              /* Dokunma hedefi telefonda 44px (40'tı, ölçüldü): negatif
-                 margin dolguyu emiyor, yani hedef büyürken üst satırın
-                 yüksekliği değişmiyor. */
-              className="-my-2 inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap py-2 text-small font-semibold text-primary transition-colors hover:text-primary-hover sm:min-h-8"
-            >
-              {labels.archive}
-              <span aria-hidden>→</span>
-            </Link>
-          )}
+          {/* Oksuz `PanelLink` (1 Ocak 2027): başka sayfaya giden bağlantı
+              sitenin her kartında aynı görünür. */}
+          {brief && <PanelLink href={brief.archiveHref}>{labels.archive}</PanelLink>}
         </div>
       </div>
 
@@ -241,19 +232,23 @@ export function BriefSwitch({
                 degradeyi başlığın içindeki satır içi kutuya taşıyor ve
                 `box-decoration-break: clone` her satıra kendi degradesini
                 veriyor (globals.css). */}
-            <h2 data-ink="lines" className="max-w-[34ch] text-balance text-heading font-semibold leading-[1.16] tracking-[var(--track-display)] text-strong sm:text-subdisplay">
+            <h2 data-ink="lines" className={cn(styles.headline, "max-w-[34ch] text-balance text-heading font-semibold leading-[1.16] tracking-[var(--track-display)] text-strong sm:text-subdisplay")}>
               <span className="ink-line">{brief.headline}</span>
             </h2>
-            {/* KÜNYE MANŞETİN ALTINDA: kaydın günü, dönem rozeti, imza. */}
-            <p className={styles.byline}>
-              <span className="numeral text-body">{brief.dateLabel}</span>
-              {brief.current && (
-                <span className="rounded-full bg-primary px-2 py-0.5 text-tiny font-semibold text-on-primary">
-                  {labels.currentBadge[period]}
-                </span>
-              )}
-              <span aria-hidden className={styles.bylineDot} />
-              <span className="numeral">{brief.stamp}</span>
+            {/* KÜNYE MANŞETİN ALTINDA: kaydın günü ve imza, düz metin
+                (1 Ocak 2027). Dolu mavi "Bugün" hapı ve 3 piksellik nokta
+                kalktı: 390'da satır hapın ardından kırılıp yetim bir nokta
+                bırakıyordu. Telefonda güncel kaydın tarihi yazılmaz ("Bugün"
+                yeter), eskisinin kısası yazılır. */}
+            <p className={cn("numeral", styles.byline)}>
+              {brief.current && <span>{labels.currentBadge[period]}</span>}
+              <span className={brief.current ? "max-sm:hidden" : undefined}>
+                {brief.current && " · "}
+                <span className="sm:hidden">{brief.dateShort}</span>
+                <span className="max-sm:hidden">{brief.dateLabel}</span>
+              </span>
+              {" · "}
+              {brief.stamp}
               {/* Uyarı metnin ÜSTÜNDE: aşağıdaki cümleleri hangi günün
                   gözüyle okuyacağını önce söylemek gerekiyor.
                   KÜNYEYE KATILDI (29 Kasım, Görsel Tur 9; sahibinin sözü:
@@ -272,7 +267,7 @@ export function BriefSwitch({
             {brief.staleNote && <p className={cn("numeral", styles.bylineNext)}>{brief.staleNote}</p>}
             {/* Dil notu da aynı gerekçeyle metnin önünde. */}
             {brief.langNote && (
-              <p className="mt-3 w-fit rounded-full border border-line bg-surface-elevated px-3 py-1.5 text-tiny text-muted">
+              <p className={styles.bylineNext}>
                 {brief.langNote}
               </p>
             )}

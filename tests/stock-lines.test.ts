@@ -4,14 +4,11 @@ import assert from "node:assert/strict";
 import {
   averageRows,
   averagesSentence,
-  bandDistance,
   baseBars,
-  heroStatusLine,
   sessionHalfWidths,
   splitIntro,
   targetLine,
   targetScale,
-  week52Line,
 } from "../components/stock/stock-lines";
 import { stockHeroEn, stockHeroTr } from "../lib/i18n/dictionaries/stock-hero";
 import { stockVisualsTr } from "../lib/i18n/dictionaries/stock-visuals";
@@ -21,75 +18,6 @@ import { stockVisualsTr } from "../lib/i18n/dictionaries/stock-visuals";
  * Değişmezler: yön metni işaretten gelir; yuvarlanınca sıfır olan değer
  * yönsüz okunur; puan/konum ile gerçek değer karışmaz.
  */
-
-test("durum cümlesi: hafta yükselişi + zirveden uzaklık", () => {
-  const line = heroStatusLine({ weekPct: 1.68, marketWeekPct: 1.63, fromHighPct: 23.1, fromLowPct: 67 }, stockHeroTr, "tr");
-  assert.equal(line, "Son 5 seansta %1,7 yükseldi; 52 haftalık zirvesinin %23 altında.");
-});
-
-test("durum cümlesi: piyasadan belirgin ayrışma eklenir, küçük fark eklenmez", () => {
-  const behind = heroStatusLine({ weekPct: -0.32, marketWeekPct: 1.63, fromHighPct: null, fromLowPct: null }, stockHeroTr, "tr");
-  assert.equal(behind, "Son 5 seansta %0,3 düştü, S&P 500'ün gerisinde.");
-  const ahead = heroStatusLine({ weekPct: 3, marketWeekPct: 1, fromHighPct: null, fromLowPct: null }, stockHeroTr, "tr");
-  assert.match(ahead!, /S&P 500'ün önünde/);
-  const close = heroStatusLine({ weekPct: 1.2, marketWeekPct: 1, fromHighPct: null, fromLowPct: null }, stockHeroTr, "tr");
-  assert.doesNotMatch(close!, /S&P/);
-});
-
-test("durum cümlesi: %0,0 yazılmaz, yatay okunur", () => {
-  const line = heroStatusLine({ weekPct: 0.04, marketWeekPct: null, fromHighPct: null, fromLowPct: null }, stockHeroTr, "tr");
-  assert.equal(line, "Son 5 seansta yatay kaldı.");
-});
-
-test("durum cümlesi: uçlara yakınlık; hafta yoksa yalnız konum, büyük harfle", () => {
-  assert.equal(
-    heroStatusLine({ weekPct: null, marketWeekPct: null, fromHighPct: 0.4, fromLowPct: 80 }, stockHeroTr, "tr"),
-    "52 haftalık zirvesine çok yakın.",
-  );
-  assert.equal(
-    heroStatusLine({ weekPct: null, marketWeekPct: null, fromHighPct: 40, fromLowPct: 1 }, stockHeroEn, "en"),
-    "Close to its 52-week low.",
-  );
-  assert.equal(heroStatusLine({ weekPct: null, marketWeekPct: null, fromHighPct: null, fromLowPct: null }, stockHeroTr, "tr"), null);
-});
-
-test("durum cümlesi: yüzde hapta yazılıyken cümle yalnız piyasaya göre farkı söyler", () => {
-  const pill = { weekInPill: true };
-  // İnceleme senaryosu: hap "+%1,7", şerit "Tepeye %23 uzakta"; cümle ikisini tekrar etmez.
-  const ahead = heroStatusLine({ weekPct: 3.8, marketWeekPct: 1.7, fromHighPct: null, fromLowPct: null }, stockHeroTr, "tr", pill);
-  assert.equal(ahead, "Son 5 seansta S&P 500'ün 2,1 puan önünde.");
-  assert.doesNotMatch(ahead!, /%/);
-  assert.equal(
-    heroStatusLine({ weekPct: -0.32, marketWeekPct: 1.63, fromHighPct: null, fromLowPct: null }, stockHeroTr, "tr", pill),
-    "Son 5 seansta S&P 500'ün 2,0 puan gerisinde.",
-  );
-  assert.equal(
-    heroStatusLine({ weekPct: 1.68, marketWeekPct: 1.63, fromHighPct: null, fromLowPct: null }, stockHeroTr, "tr", pill),
-    "Son 5 seansta S&P 500'le başa baş.",
-  );
-  assert.equal(
-    heroStatusLine({ weekPct: 3, marketWeekPct: 1, fromHighPct: null, fromLowPct: null }, stockHeroEn, "en", pill),
-    "2.0 points ahead of the S&P 500 over 5 sessions.",
-  );
-  // Piyasa kıyası yoksa cümle yok: hap yüzdeyi zaten söylüyor.
-  assert.equal(heroStatusLine({ weekPct: 1.68, marketWeekPct: null, fromHighPct: null, fromLowPct: null }, stockHeroTr, "tr", pill), null);
-});
-
-test("52 hafta: uzaklık yalnız fiyat bandın içindeyse", () => {
-  const d = bandDistance(150, 100, 200)!;
-  assert.equal(Math.round(d.fromLow), 50);
-  assert.equal(Math.round(d.fromHigh), 25);
-  assert.equal(bandDistance(250, 100, 200), null);
-  assert.equal(bandDistance(null, 100, 200), null);
-  assert.equal(bandDistance(150, 0, 200), null);
-});
-
-test("52 hafta cümlesi: tepeye uzaklık, uçlarda adıyla", () => {
-  assert.equal(week52Line({ fromLow: 67.2, fromHigh: 23.1 }, stockHeroTr, "tr"), "Tepeye %23 uzakta, dipten %67 yukarıda.");
-  assert.equal(week52Line({ fromLow: 80, fromHigh: 0.3 }, stockHeroTr, "tr"), "Fiyat yılın tepesinde.");
-  assert.equal(week52Line({ fromLow: 0.2, fromHigh: 40 }, stockHeroTr, "tr"), "Fiyat yılın dibinde, tepeye %40 uzakta.");
-  assert.equal(week52Line(null, stockHeroTr, "tr"), null);
-});
 
 test("analist ölçeği: dört değer aynı eksende, fiyat aralık dışındaysa eksen onu kapsar", () => {
   const s = targetScale({ price: 100, mean: 120, low: 90, high: 150 })!;

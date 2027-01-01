@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { ChangePill, EmptyState, Panel, Skeleton } from "@/components/ui/primitives";
 import { RollingFigure } from "@/components/ui/RollingFigure";
@@ -225,7 +224,6 @@ function FundLink({ entry, rail, locale, t, loading }: { entry: CoverIndex; rail
       <span className={c.fundHead}>
         <span className={c.fundName}>{entry.label}</span>
         <span className={c.fundProxy}>{entry.proxy}</span>
-        <ArrowUpRight size={14} weight="bold" className={c.arrow} aria-hidden />
       </span>
       <span className={c.fundFigure}>{switchFigure(entry, locale)}</span>
       {spark && <span className={c.fundSpark} aria-hidden>{spark}</span>}
@@ -353,7 +351,6 @@ function HeroReading({ entry, rail, locale, t, loading }: { entry: CoverIndex; r
           {entry.priceNote && <span>{entry.priceNote}</span>}
           <Link href={`/hisse/${proxy}`} prefetch={false} className={c.fundPage}>
             <span className="numeral">{proxy}</span> {t.markets.fundPage}
-            <ArrowUpRight size={13} weight="bold" className={c.arrow} aria-hidden />
           </Link>
         </p>
         {/* GÜN ARALIĞI (17 Ekim): kıvılcım şekli söylüyor, aralık

@@ -41,8 +41,8 @@ import styles from "./SymbolStoryCard.module.css";
  * demekti; projenin kural dili bunu "kart içinde ikinci kutu yok" diye
  * yazıyor. (İç içe yüzeylerin KONTRASTINDA bir sorun yok, o basamak
  * ölçülerek kuruldu — mesele geometrinin tekrarı.) Blok bunun yerine ana
- * sayfadaki haber bandının desenini izliyor: kutusuz başlık + alt kural
- * çizgisi + ızgara.
+ * sayfadaki haber bandının desenini izliyor: kutusuz başlık + ızgara (alt
+ * kural çizgisi 1 Ocak 2027'de kalktı: kartların üstünde başıboş duruyordu).
  */
 export async function SymbolStories({
   rows,
@@ -97,8 +97,8 @@ export async function SymbolStories({
 
   return (
     <section className="min-w-0">
-      <div className={cn("flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-line pb-3", styles.head)}>
-        <h2 className="display-ink display-ink-tight w-fit text-read font-semibold">
+      <div className={cn("flex flex-wrap items-center justify-between gap-x-3 gap-y-1", styles.head)}>
+        <h2 className="display-ink display-ink-tight w-fit text-lead font-semibold tracking-[var(--track-title)]">
           {t.stories.symbolPanelTitle}
         </h2>
         {/* SAYAÇ VE BAĞLANTI YALNIZCA GÖSTERİLENDEN FAZLASI VARSA. Yazısı
@@ -126,7 +126,7 @@ export async function SymbolStories({
           </span>
         )}
       </div>
-      <ScrollEdges as="ul" className={cn("mt-4 grid gap-4", izgaraSinifi(rows.length))}>
+      <ScrollEdges as="ul" className={cn("mt-3 grid gap-4", izgaraSinifi(rows.length))}>
         {rows.map((story) => (
           /* `grid`: hücre satır boyuna geriliyor ama içindeki bağlantı ancak
              kap da bir ızgara ise o boya uzuyor — kartların alt kenarı böyle
@@ -188,11 +188,11 @@ function izgaraSinifi(count: number) {
 export function SymbolStoriesSkeleton({ count }: { count: number }) {
   return (
     <section className="min-w-0">
-      <div className={cn("flex items-center justify-between border-b border-line pb-3", styles.head)}>
+      <div className={cn("flex items-center justify-between", styles.head)}>
         <Skeleton className="h-3.5 w-32" />
         <Skeleton className="h-2.5 w-20" />
       </div>
-      <div className={cn("mt-4 grid gap-4", izgaraSinifi(count))}>
+      <div className={cn("mt-3 grid gap-4", izgaraSinifi(count))}>
         {Array.from({ length: count }).map((_, i) => (
           <Skeleton key={i} className={cn("w-full rounded-(--radius-xl)", symbolStoryCardSkeletonClass)} />
         ))}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { ArrowUpRight, ChartBar, Sparkle } from "@phosphor-icons/react";
+import { ArrowUpRight, CaretDown, ChartBar, Sparkle } from "@phosphor-icons/react";
 import { Skeleton } from "@/components/ui/primitives";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/config";
@@ -288,7 +288,7 @@ export function WeekMoveCard({
                 <details ref={points} className={styles.points}>
                   <summary>
                     {copy.points.replace("{n}", String(text.points.length))}
-                    <span aria-hidden className={styles.plus}>+</span>
+                    <CaretDown className={styles.caret} size={14} weight="bold" aria-hidden />
                   </summary>
                   <ol>
                     {text.points.map((point, index) => (
@@ -372,7 +372,7 @@ function WeekDigestView({ week, locale, copy, summary }: { week: WeekMove; local
     <details className={styles.digestFold}>
       <summary>
         {summary}
-        <span aria-hidden className={styles.plus}>+</span>
+        <CaretDown className={styles.caret} size={14} weight="bold" aria-hidden />
       </summary>
     <div className={styles.digest}>
       {range && lane && (

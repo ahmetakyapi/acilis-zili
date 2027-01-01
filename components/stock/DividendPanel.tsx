@@ -1,5 +1,7 @@
+import type { CSSProperties } from "react";
 import { frequencyLabel } from "@/components/calendar/DividendCalendar";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
+import { FoldToggle } from "@/components/ui/FoldToggle";
 import { DataStamp, EmptyState, Panel, PanelHeader } from "@/components/ui/primitives";
 import { getSymbolDividends } from "@/lib/dividend-data";
 import { getDictionary, type Locale } from "@/lib/i18n";
@@ -155,6 +157,11 @@ export async function DividendPanel({
 
           {/* GÖVDE SARMALI — dar panelde `display:contents` (düzen eskisi
               gibi), `wide`da iki sütunluk ızgara. */}
+          {/* TELEFONDA ÖDEME LİSTESİ VE VERGİ NOTU KATLI (1 Ocak 2027): üç sayı
+              ve yılların şeridi kartın cevabı; altı ödeme ile stopaj paragrafı
+              ~330 pikseldi. 640 ve üstünde ikisi de açık. */}
+          <div style={{ "--fold-inset": "var(--panel-inset)" } as CSSProperties}>
+          <FoldToggle id={`temettu-${symbol}`} phone hiddenCount={1} more={t.stockDepth.dividendMore} less={t.stockDepth.detailsLess}>
           <div className={styles.panelBody}>
           {yearRows.length > 0 && (
             /* YILLAR SATIR SATIR, 12 PİKSELLİK ŞERİTLE (14 Kasım 2026).
@@ -183,7 +190,7 @@ export async function DividendPanel({
           )}
 
           {recent.length > 0 && (
-            <div className={styles.recent}>
+            <div className={styles.recent} data-fold="">
               {/* GETİRİ TAHMİNİ BAŞLIĞIN SAĞINDA (30 Eylül): listenin altında
                   kendi satırını tutuyordu; aynı ödemelerden türüyor ve
                   onların başlığında okunuyor. */}
@@ -202,9 +209,8 @@ export async function DividendPanel({
             </div>
           )}
           </div>
-
-        </>
-      <div className={styles.notes}>
+      <div>
+      <div className={styles.notes} data-fold="">
         {past.some((item) => item.splitAdjusted) && <p>{x.dividendSplitNote}</p>}
         <p>
           {result.foreign ? x.withholdingForeign : x.withholding}{" "}
@@ -225,6 +231,10 @@ export async function DividendPanel({
             özü sıradaki ödemenin "Son Alım" satırında; verim yöntemi kutunun
             adında ("~" yaklaşık değer). */}
       </div>
+      </div>
+          </FoldToggle>
+          </div>
+        </>
       <DataStamp labels={t.data} source={x.dividendSource} at={result.fetchedAt} locale={locale} className={styles.stamp} />
     </Panel>
   );

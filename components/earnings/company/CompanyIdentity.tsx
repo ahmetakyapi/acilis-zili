@@ -1,4 +1,3 @@
-import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { ButtonLink, LogoTile } from "@/components/ui/primitives";
 import { VerdictPill } from "@/components/ui/VerdictPill";
@@ -79,7 +78,6 @@ export function CompanyIdentity({
       )}
       <ButtonLink href={stock.href} size="sm" className={css.stockLink}>
         {stock.label}
-        <ArrowUpRight size={14} weight="bold" aria-hidden />
       </ButtonLink>
     </div>
   );

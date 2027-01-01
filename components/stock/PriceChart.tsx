@@ -41,7 +41,7 @@ import {
 } from "@/lib/fx";
 import type { Bar, ChartRange } from "@/lib/providers/types";
 import { CHART_RANGES } from "@/lib/providers/types";
-import { DotsThree } from "@phosphor-icons/react";
+import { CaretDown, DotsThree } from "@phosphor-icons/react";
 
 /** Telefonda (kompakt düzen) rayda kalan aralıklar; gerisi "Daha" menüsünde
     (29 Kasım 2026, Görsel Tur 9 — gerekçe denetim satırında). */
@@ -1228,7 +1228,25 @@ export function PriceChart({
     /* KAP SONRADAN BOYLANIRSA DA (1 Ocak 2027): ilk ölçüm kap daha 0 iken
        yapılınca hiçbir bölge 2 pikseli geçmiyor, görünür aralık da
        değişmediği için gölgeler o yüklemede hiç gelmiyordu. */
-    chart.timeScale().subscribeSizeChange(updateZones);
+    /* Bir kare SONRA: bildirim çubuk aralığı yeni genişliğe oturmadan geliyor;
+       hemen okununca ekran dönünce gölgeler eski piksellerinde kalıyordu. */
+    let sizeRaf = 0;
+    const onSize = () => {
+      cancelAnimationFrame(sizeRaf);
+      sizeRaf = requestAnimationFrame(updateZones);
+    };
+    chart.timeScale().subscribeSizeChange(onSize);
+    /* KENAR ETİKETİ YENİDEN TARTILIR (1 Ocak 2027). Kütüphane biçimlenmiş saati
+       zaman başına saklıyor (`FormattedLabelsCache`): dar ekranda kenarda
+       sığmayıp "" yazılan saat, ekran dönünce yer açılsa da boş kalıyordu.
+       Boş `applyOptions` o belleği siler; yalnız genişlik değişince. */
+    let labelWidth = chart.timeScale().width();
+    const refreshEdgeLabels = (width: number) => {
+      if (width === labelWidth) return;
+      labelWidth = width;
+      chart.timeScale().applyOptions({});
+    };
+    chart.timeScale().subscribeSizeChange(refreshEdgeLabels);
 
     return () => {
       reveal?.cancel();
@@ -1243,7 +1261,9 @@ export function PriceChart({
       window.removeEventListener("pointercancel", onPointerRelease);
       document.removeEventListener("pointerdown", onOutsidePointerDown);
       chart.timeScale().unsubscribeVisibleTimeRangeChange(updateZones);
-      chart.timeScale().unsubscribeSizeChange(updateZones);
+      cancelAnimationFrame(sizeRaf);
+      chart.timeScale().unsubscribeSizeChange(onSize);
+      chart.timeScale().unsubscribeSizeChange(refreshEdgeLabels);
       chart.unsubscribeCrosshairMove(onCrosshair);
       chart.remove();
       chartRef.current = null;
@@ -1567,7 +1587,7 @@ export function PriceChart({
            harita 400 pikselden ~110 piksele düşüyor. Geniş ekranda yer var,
            orada eski dört sütunlu düzen duruyor. */
         <details className={styles.sessions} open={!compact}>
-          <summary className={styles.sessionSummary}>{labels.sessionHours}<span aria-hidden>+</span></summary>
+          <summary className={styles.sessionSummary}>{labels.sessionHours}<CaretDown size={14} weight="bold" aria-hidden /></summary>
         {/* 23x5 (7 Aralık 2026'dan): beş pencere — gece seansı işlem görüyor
             ve adı "Gece Seansı"; borsa arası işlem görmeyen tek dilim. Gece
             fiyatları bu aşamada grafikte yok, notu bunu söylüyor

@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import {
   DataError,
@@ -12,10 +13,10 @@ import {
 import { getStatus, getSymbolNames } from "@/lib/data";
 import { SESSION_BOUNDS, etParts, isSessionTrade } from "@/lib/market-hours";
 import { type Dictionary, type Locale } from "@/lib/i18n";
-import { MOVERS_LANE_FLOOR, sharedLaneScale } from "@/lib/home-figures";
+import { MOVERS_LANE_FLOOR, laneOverflows, sharedLaneScale } from "@/lib/home-figures";
 import { TrendDown, TrendUp } from "@phosphor-icons/react/dist/ssr";
-import { cn, directionOf, directionText, formatPercent, formatPercentPlain } from "@/lib/utils";
-import { HomeLane, LaneAxis } from "@/components/today/home/HomeLane";
+import { cn, directionOf, directionText, formatPercent } from "@/lib/utils";
+import { FoldToggle } from "@/components/ui/FoldToggle";
 import styles from "./HomeLanes.module.css";
 import { indexSnapshot } from "@/components/today/home/index-snapshot";
 
@@ -217,6 +218,16 @@ type MoverRow = { symbol: string; changePct: number; name: string; logoUrl: stri
  * piksellik dolu çubuk, nokta yok; yüzde hapsız, yön renginde 17/700;
  * sembol 15/700, ad 13 gövde mürekkebi (gerekçe HomeLane.tsx,
  * HomeLanes.module.css).
+ *
+ * DÖRDÜNCÜ TUR (1 Ocak 2027): SİTENİN ORTAK LİSTE SATIRI. 390'da ad sembolün
+ * yanında 60 piksele kırpılıyordu ("Generac Ho…") ve satırın altı tam
+ * genişlik bir kulvardı; yedi kulvar + eksen listeyi grafiğe çeviriyordu.
+ * Satır artık [logo 36 | sembol / ad | yüzde / kısa ölçer]: ad kendi
+ * satırında, ölçer yüzdenin altında 72 piksel. Yönü grup başlığı ve sayının
+ * rengi söylediği için ölçer TEK YÖNLÜ (sıfırı kenarda); ölçek iki grupta
+ * yine tek (`sharedLaneScale`), aşan değer yine kesik taşır. Eksen
+ * (`LaneAxis`) kalktı: her çubuğun yanında kendi sayısı duruyor. Telefonda
+ * grup başına iki satır açık, üçüncüler katlamada.
  */
 function DayMoversView({
   locale,
@@ -257,8 +268,8 @@ function DayMoversView({
      tek liste + renk o gün "kim yükseldi" sorusunu cevapsız bırakırdı. */
   /* ÖLÇEK PANEL BAŞLIĞINDA DEĞİL: "Son Kapanışın Hareketleri" + künye +
      "Tümünü Gör" 350 piksellik kolonda iki satıra bölünüyordu (başlık
-     satırı 77 piksel, ölçüldü). 6 Kasım'da ilk alt başlığın sağına inmişti;
-     8 Kasım'dan beri iki bloğun üstünde eksen. */
+     satırı 77 piksel, ölçüldü). 8 Kasım'da iki bloğun üstünde eksen oldu,
+     1 Ocak 2027'de kalktı (yukarıda, dördüncü tur). */
   const countText = (n: number) =>
     (n === 1 ? t.homeDesk.moversCountOne : t.homeDesk.moversCount).replace(
       "{n}",
@@ -272,25 +283,22 @@ function DayMoversView({
     total: number | undefined,
     offset: number,
   ) => (
-    <div className="border-t border-line">
-      {/* GRUP BAŞLIĞI satırla aynı ızgarada: ikon işaret sütununda (logo
-          karolarının ortasında), ad sembollerle aynı sol hatta, sayaç
-          hapların sağ hattında. İkon karesi yok (AI-slop yasakları); yön
-          ikonu yönün rengi — renk anlam taşıyor. */}
-      <p className={cn(styles.row, styles.groupHead, "px-4 pb-1.5 pt-3 sm:px-5")}>
-        <span aria-hidden className={cn(styles.lead, styles.groupIcon, directionText(dir))}>
+    <div className={styles.group}>
+      {/* GRUP BAŞLIĞI: yön ikonu, ad, sağda sayaç (yüzdelerin sağ
+          hattında). İkon karesi yok (AI-slop yasakları); yön ikonu yönün
+          rengi — renk anlam taşıyor. */}
+      <p className={styles.groupHead}>
+        <span aria-hidden className={cn(styles.groupIcon, directionText(dir))}>
           {dir === "up" ? <TrendUp weight="bold" /> : <TrendDown weight="bold" />}
         </span>
-        <span className={cn(styles.groupLabel, "plate text-nano text-strong")}>{heading}</span>
+        <span className={styles.groupLabel}>{heading}</span>
         {total !== undefined && total > 0 && (
-          <span className={cn(styles.groupCount, "numeral text-tiny text-muted")}>
-            {countText(total)}
-          </span>
+          <span className={cn(styles.groupCount, "numeral")}>{countText(total)}</span>
         )}
       </p>
       <ul>
         {rows.length === 0 ? (
-          <li className="px-4 pb-3.5 text-small text-muted sm:px-5">{t.common.noData}</li>
+          <li className="pb-3.5 text-small text-muted">{t.common.noData}</li>
         ) : (
           rows.map((row, index) => {
             const value = formatPercent(row.changePct, locale);
@@ -299,6 +307,7 @@ function DayMoversView({
                 key={row.symbol}
                 data-fill={index >= MOVERS_BASE ? "" : undefined}
                 hidden={index >= MOVERS_BASE}
+                data-fold={index >= MOVERS_PHONE ? "" : undefined}
                 suppressHydrationWarning
               >
                 <Link
@@ -308,32 +317,27 @@ function DayMoversView({
                     .replace("{name}", row.name || row.symbol)
                     .replace("{symbol}", row.symbol)
                     .replace("{value}", value)}
-                  className={cn(styles.row, "px-4 py-[7px] transition-colors hover:bg-primary-tint sm:px-5")}
+                  className={styles.row}
                 >
-                  <span className={styles.lead}>
-                    <LogoTile symbol={row.symbol} logoUrl={row.logoUrl} size="md" />
+                  <LogoTile symbol={row.symbol} logoUrl={row.logoUrl} size="md" className={styles.logo} />
+                  <span className={styles.who}>
+                    <span className={cn("numeral", styles.ticker)}>{row.symbol}</span>
+                    {row.name && <span className={styles.company}>{row.name}</span>}
                   </span>
-                  <span className={styles.main}>
-                    <span className={styles.identTight}>
-                      <span className={cn("numeral", styles.ticker)}>{row.symbol}</span>
-                      <span className={styles.company}>{row.name}</span>
-                    </span>
+                  {/* Yüzde hapsız, yön renginde (10 Kasım gece kararı). */}
+                  <span aria-hidden className={cn("numeral", styles.pct, directionText(directionOf(row.changePct)))}>
+                    {value}
                   </span>
-                  {/* YÜZDE HAP (8 Kasım). Burada "yüzde ÇIPLAK, rozet değil"
-                      kararı vardı: rozetin zemini 167 piksellik sütunda
-                      satırın yarısını kaplıyordu. Panel artık tek sütun ve
-                      hap 390'da 62 piksel (satırın beşte biri, ölçüldü);
-                      yön zemini şeridin rengini sayıya da taşıyor.
-                      10 Kasım gece: HAP KALKTI — yön renginde 17/700 sayı
-                      (bandın yüzdesi; hap 12 puntoyu aşamıyordu ve satırın
-                      en anlamlı değeri en küçük yazıydı). */}
-                  <span aria-hidden className={styles.value}>
-                    <span className={cn("numeral", styles.pct, directionText(directionOf(row.changePct)))}>
-                      {value}
-                    </span>
-                  </span>
-                  <span className={styles.laneCell}>
-                    <HomeLane change={row.changePct} scale={scale} index={offset + index} />
+                  <span aria-hidden className={styles.meter}>
+                    <i
+                      className={cn("bar-fill", styles.fill)}
+                      data-dir={directionOf(row.changePct)}
+                      data-over={laneOverflows(row.changePct, scale) ? "" : undefined}
+                      style={{
+                        width: `${((Math.min(Math.abs(row.changePct), scale) / scale) * 100).toFixed(1)}%`,
+                        "--i": offset + index,
+                      } as CSSProperties}
+                    />
                   </span>
                 </Link>
               </li>
@@ -352,14 +356,18 @@ function DayMoversView({
         action={<PanelLink href="/piyasalar">{t.common.showAll}</PanelLink>}
       />
       <div className={styles.desk} data-draw>
-        <LaneAxis
-          scale={scale}
-          locale={locale}
-          label={t.homeDesk.scale.replace("{value}", formatPercentPlain(scale, locale, 1))}
-          className="px-4 sm:px-5"
-        />
-        {block(t.today.moversUp, gainers, "up", gainersTotal, 0)}
-        {block(t.today.moversDown, losers, "down", losersTotal, gainers.length)}
+        <FoldToggle
+          id="hareket-satirlari"
+          hiddenCount={[gainers, losers].filter((rows) => rows.length > MOVERS_PHONE).length}
+          more={t.compact.showAll}
+          less={t.compact.showLess}
+          phone
+        >
+          <div>
+            {block(t.today.moversUp, gainers, "up", gainersTotal, 0)}
+            {block(t.today.moversDown, losers, "down", losersTotal, gainers.length)}
+          </div>
+        </FoldToggle>
       </div>
       {/* KÜNYE VE DAMGA BİRLİKTE. Panel uzun süre yalnızca "514 endeks üyesi
           tarandı · seans içi" yazıyordu: kaç sembolün tarandığını söylüyor,
@@ -387,3 +395,5 @@ function DayMoversView({
 /* Günün hareketlerinin taban ve yedekli tavan satır sayısı (blok başına). */
 const MOVERS_BASE = 3;
 const MOVERS_MAX = 5;
+/** Telefonda katlanmadan görünen satır (blok başına). */
+const MOVERS_PHONE = 2;

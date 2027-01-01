@@ -104,50 +104,13 @@ export function ledgerComplete(window: LedgerWindow, holidays: MarketHoliday[], 
 /** Haftalık şeridin bir hücresi; tatilde `change` null. */
 export type LedgerStep = { date: string; change: number | null };
 
-/**
- * Seansın gün barı, önceki kapanışa göre yüzde: en düşük, en yüksek.
- * Yalnız günlükte (1 Aralık 2026; çizim `components/today/BriefLedger.tsx`
- * → `DayRange`).
- */
-export type LedgerRange = { low: number; high: number };
-
 export type LedgerMove = {
   symbol: string;
   /** Dönemin kapanıştan kapanışa yüzdesi. */
   change: number;
   /** Haftalıkta beş gün; günlükte boş. */
   steps: LedgerStep[];
-  /** Günlükte seansın aralığı; bar tutarsızsa ya da haftalıkta yok. */
-  range?: LedgerRange;
 };
-
-/**
- * GÜN ARALIĞI AYNI BARDAN (1 Aralık 2026; sahibinin sözü: "burası da çok
- * daha iyi çok daha görsel olmalı"). Kartın şeridi yalnız kapanış yüzdesini
- * çiziyordu: Dow +%0,02 gibi sakin bir günde çubuk görünmez bir noktaydı ve
- * kart boş okunuyordu. Yüzdenin geldiği AYNI gün barının en düşüğü ve en
- * yükseği zaten elde (yeni istek yok); önceki kapanışa göre yüzdeye
- * çevrilip şeridin altına "günün gezdiği yer" olarak çiziliyor.
- *
- * DÜRÜSTLÜK. Bar tutarsızsa (en düşük > en yüksek, kapanış aralığın dışında,
- * sıfır/eksik fiyat) aralık YOK sayılır — şerit eski hâline, yalnız
- * kapanışa döner. Uydurma aralık çizilmez.
- */
-export function dayRange(bars: readonly Bar[], date: string, prevDate: string): LedgerRange | null {
-  let today: Bar | null = null;
-  let prevClose: number | null = null;
-  for (const bar of bars) {
-    const day = barDate(bar);
-    if (day === date) today = bar;
-    else if (day === prevDate) prevClose = bar.close;
-  }
-  if (!today || prevClose === null || !(prevClose > 0)) return null;
-  const { low, high, close } = today;
-  if (!(low > 0) || !(high > 0) || low > high || close < low || close > high) return null;
-  const lowPct = pctChange(prevClose, low);
-  const highPct = pctChange(prevClose, high);
-  return lowPct === null || highPct === null ? null : { low: lowPct, high: highPct };
-}
 
 /**
  * Bir sembolün dönemi. Bir gün bile eksikse `null`: eksik hücreli şerit
@@ -164,8 +127,7 @@ export function ledgerMove(
   if (window.period === "daily") {
     const change = dayChange(bars, window.session, window.prevSession);
     if (change === null) return null;
-    const range = dayRange(bars, window.session, window.prevSession);
-    return range ? { symbol, change, steps: [], range } : { symbol, change, steps: [] };
+    return { symbol, change, steps: [] };
   }
   const move = closeToClose(bars, window.from, window.to);
   if (move.change_pct === null || move.price_date !== window.session) return null;
@@ -188,19 +150,6 @@ export function ledgerMove(
  * günün şeridi %3'lük günün şeridi kadar uzun durmasın.
  */
 const LEDGER_SCALE_FLOOR = 1;
-
-/**
- * Kartın gün aralıklı şeridinin ölçeği (1 Aralık 2026): kapanış ve aralığın
- * iki ucu aynı eksende — en uzak uç kulvarın kenarına değer. Taban
- * `LEDGER_SCALE_FLOOR`; aralığı olmayan endekste yalnız kapanış sayılır.
- */
-export function ledgerRangeScale(moves: readonly LedgerMove[]): number {
-  const values = moves.flatMap((move) => [
-    Math.abs(move.change),
-    ...(move.range ? [Math.abs(move.range.low), Math.abs(move.range.high)] : []),
-  ]);
-  return Math.max(LEDGER_SCALE_FLOOR, ...values);
-}
 
 export function ledgerScale(moves: readonly LedgerMove[], useSteps: boolean): number {
   const values = moves.flatMap((move) =>
@@ -696,20 +645,4 @@ export function splitLedgerRefs(text: string, refs: readonly LedgerRef[]): RefPi
   }
   if (cursor < text.length) pieces.push(text.slice(cursor));
   return pieces;
-}
-
-/**
- * DİPNOT NE ZAMAN (6 Kasım, inceleme). Fon dipnotu ("metindeki endeks
- * yüzdesi birkaç baz puan ayrışabilir") yalnız metin bir endeksin
- * YÜZDESİNİ andığında bir şey açıklıyor; haftalık şerit beş günün
- * zinciri, metnin haftalık yüzdesiyle aynı şeyi ölçmüyor ve dipnot orada
- * yanlış bir kıyas öneriyordu. Kural: günlük kart ve metinde bir endeks
- * adından sonra, aynı cümlede (cümle noktası ya da satır sonu gelmeden —
- * ondalık noktası sayılmaz —, 60 karakter içinde) bir yüzde ("S&P 500 %4,36", "S&P 500 fell 4.36%").
- * "Dow" "down"ı yakalamasın diye ad sözcük sınırıyla bitiyor.
- */
-export function mentionsIndexPercent(markdown: string): boolean {
-  const names = Object.values(INDEX_ALIASES).flat().map(escapeRegExp);
-  const pattern = new RegExp(`(?:${names.join("|")})\\b(?:[^.\\n]|\\.(?=\\d)){0,60}?(?:%\\s?[−+-]?\\d|\\d[\\d.,]*\\s?%)`, "u");
-  return pattern.test(markdown.replace(/\*\*?/g, ""));
 }

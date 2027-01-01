@@ -9,52 +9,50 @@
    ile sabit genişlik tahmini olmadan kuruldu, 390/1440 ekran görüntüsü ana
    oturumda alınacak. */
 
-/* ---- Karolar ----
+/* ---- Göstergeler ----
    Kap sorgusu: panel derinlik ızgarasında yarım (≈ 600) ya da tam (≈ 1240)
-   genişlikte, telefonda ≈ 350. Varsayılan 2 × 2; kap ≥ 720'de dört karo tek
-   satırda. Karo sayısı 1–3 ise (seyrek geçmiş) aynı ızgara, boşluk yok:
-   tek karo tam genişlik. */
+   genişlikte, telefonda ≈ 350. 1 Ocak 2027: gri karolar ve tepelerindeki ton
+   şeridi kalktı. Varsayılan SATIR: ad ve okuma solda, küçük çizim ortada,
+   değer sağda. Kap ≥ 720'de dört sütun; ayraç kıl çizgi, zemin yok. */
 .tilesWrap { container-type:inline-size; min-width:0; }
-.tiles {
-  display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
-  grid-template-rows:auto; grid-auto-rows:auto;
-  gap:10px; margin:0;
-}
-.tiles[data-count="1"] { grid-template-columns:minmax(0,1fr); }
-@container (min-width:720px) {
-  .tiles[data-count="4"] { grid-template-columns:repeat(4,minmax(0,1fr)); }
-  .tiles[data-count="3"] { grid-template-columns:repeat(3,minmax(0,1fr)); }
-}
-
-/* DÖRT SATIR, ALT IZGARA: etiket, çizim, değer + kelime, künye. Bir
-   karonun künyesi iki satıra sarınca komşunun değeri kaymasın (SignalStrip
-   ile aynı karar). Satır arası karonun İÇİNDEKİ aralık. */
+.tiles { display:grid; grid-template-columns:minmax(0,1fr); margin:0; }
 .tile {
-  position:relative; display:grid; grid-row:span 4; grid-template-rows:subgrid; row-gap:6px;
-  min-width:0; padding:13px 14px 12px; border-radius:calc(var(--radius-panel) - 6px);
-  background:var(--surface-sunken); --tile-tone:var(--line-strong);
+  display:grid; grid-template-columns:minmax(0,1fr) 72px minmax(4.5rem,auto); grid-template-areas:"name visual value" "word visual value" "detail detail detail";
+  align-items:center; gap:0 12px; min-width:0; min-height:60px; align-content:center; padding:8px 0;
 }
-/* Durum tepedeki 3 piksellik şeritte (bilanço/teknik/risk kartlarının dili). */
-.tile::before { content:""; position:absolute; top:0; left:14px; width:28px; height:3px; border-radius:0 0 3px 3px; background:var(--tile-tone); }
-.tile[data-tone="up"] { --tile-tone:var(--up); }
-.tile[data-tone="down"] { --tile-tone:var(--down); }
-.tile[data-tone="primary"] { --tile-tone:var(--primary); }
-.tile dt { min-width:0; color:var(--text-muted); font-size:13px; font-weight:500; line-height:1.3; }
+.tile + .tile { border-top:1px solid var(--line-soft); }
 .tile dd { min-width:0; margin:0; }
-
-/* Çizim hücresi dibe yaslı: yay (≈ 44) ile şeritler (≈ 30) farklı boyda ama
-   değerler aynı hatta başlıyor. */
-.tileVisual { display:flex; align-items:flex-end; min-height:30px; }
-
-.tileValue { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 8px; }
-.tileValue strong { color:var(--text-strong); font-size:clamp(20px,2vw,24px); font-weight:600; line-height:1.1; letter-spacing:var(--track-display); white-space:nowrap; }
-.tileValue > span { color:var(--text-strong); font-size:13px; font-weight:600; line-height:1.3; }
-.tileValue > span[data-tone="up"] { color:var(--up); }
-.tileValue > span[data-tone="down"] { color:var(--down); }
-.tileValue > span[data-tone="primary"] { color:var(--primary-ink); }
-
-.tileDetail { display:flex; flex-direction:column; gap:1px; color:var(--text-muted); font-size:13px; line-height:1.45; text-wrap:pretty; }
-.tileDetail:empty { display:none; }
+.tile dt { grid-area:name; min-width:0; color:var(--text-strong); font-size:15px; font-weight:600; line-height:20px; }
+.tileWord { grid-area:word; color:var(--text-muted); font-size:13px; line-height:18px; }
+.tileWord:empty { display:none; }
+.tileVisual { grid-area:visual; display:flex; align-items:center; justify-content:center; }
+.tileValue { grid-area:value; text-align:right; }
+.tileValue strong { color:var(--text-strong); font-size:17px; font-weight:600; line-height:1.2; letter-spacing:var(--track-title); white-space:nowrap; }
+.tileDetail { grid-area:detail; display:flex; flex-wrap:wrap; gap:0 12px; margin-top:2px; color:var(--text-muted); font-size:13px; line-height:18px; }
+.tile .tileDetail:empty { display:none; }
+/* Satırda çizim yalın: eşik ve sıfır rakamı geniş düzende. */
+.tile .meterTick, .tile .arcMark { display:none; }
+.tile .meter { height:15px; }
+.tile .meter > :global(.value-lane) { bottom:5px; }
+.tile .arc { width:64px; }
+@container (min-width:480px) { .tile { grid-template-columns:minmax(0,1fr) minmax(84px,180px) minmax(6rem,auto); } }
+@container (min-width:720px) {
+  .tiles { grid-template-columns:repeat(auto-fit,minmax(0,1fr)); grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); grid-template-columns:none; padding-top:4px; }
+  .tile {
+    grid-template-columns:minmax(0,1fr); grid-template-rows:20px 52px auto auto auto; grid-template-areas:"name" "visual" "value" "word" "detail";
+    align-items:start; align-content:start; gap:4px 0; padding:0 20px 8px;
+  }
+  .tile:first-child { padding-left:0; }
+  .tile:last-child { padding-right:0; }
+  .tile + .tile { border-top:0; border-left:1px solid var(--line-soft); }
+  .tileVisual { align-self:end; align-items:flex-end; justify-content:flex-start; }
+  .tileValue { text-align:left; }
+  .tileValue strong { font-size:25px; letter-spacing:var(--track-display); }
+  .tile .meterTick, .tile .arcMark { display:revert; }
+  .tile .meter { height:30px; }
+  .tile .meter > :global(.value-lane) { bottom:7px; }
+  .tile .arc { width:104px; }
+}
 
 /* Şerit ölçeği: kulvar dipte, eşik/sıfır etiketi çentiğin üstünde. */
 .meter { position:relative; flex:1; min-width:0; height:30px; margin-inline:4px; }
@@ -70,16 +68,17 @@
 .arcValue { stroke:var(--text-strong); stroke-dasharray:1; }
 .arcValue[data-tone="up"] { stroke:var(--up); }
 .arcValue[data-tone="down"] { stroke:var(--down); }
-.arcDot { fill:var(--text-strong); stroke:var(--surface-sunken); stroke-width:2.5px; vector-effect:non-scaling-stroke; }
+.arcDot { fill:var(--text-strong); stroke:var(--premium-surface,var(--surface-solid)); stroke-width:2.5px; vector-effect:non-scaling-stroke; }
 .arcMark { fill:var(--text-muted); font-size:11px; font-weight:500; }
 
 /* ---- 50/200 kesişmesi: ikonlu tek satır ---- */
-.cross { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin-top:12px; color:var(--text-strong); font-size:13px; font-weight:600; line-height:1.4; }
+.cross { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:0 10px; margin-top:12px; color:var(--text-strong); font-size:13px; font-weight:600; line-height:1.4; }
 .crossIcon { flex:none; width:22px; height:22px; padding:3px; border-radius:7px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
 .cross[data-kind="golden"] .crossIcon { color:var(--up); background:color-mix(in srgb, var(--up) 14%, transparent); }
 .cross[data-kind="death"] .crossIcon { color:var(--down); background:color-mix(in srgb, var(--down) 14%, transparent); }
 .crossText { min-width:0; }
-.crossWhen { color:var(--text-muted); font-weight:500; }
+.crossIcon { grid-row:1 / span 2; }
+.crossWhen { grid-column:2; color:var(--text-muted); font-weight:500; }
 
 /* ---- Seviye şeridi ---- */
 .levels { margin-top:14px; padding-top:12px; border-top:1px solid var(--line-soft); }
@@ -149,3 +148,7 @@
 @media (prefers-reduced-motion: reduce) {
   .priceMark { animation:none; }
 }
+
+/* Telefonda seviye şeridi de anahtarın ardında (1 Ocak 2027): dört gösterge
+   ve kesişim cümlesi cevabı veriyor, şerit ~190 piksel. */
+@media (max-width:639px) { input:not(:checked) ~ * .phoneFold { display:none; } }
