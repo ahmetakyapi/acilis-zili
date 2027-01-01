@@ -193,3 +193,22 @@ test("tatil dönüşünde son yarım gün barı 13.00 ET sonrası işlem sayılm
   assert.equal(result.data.MRNA.changePct, 10);
   assert.equal(quoteBasis(result.data.MRNA, status), "session");
 });
+
+test("ayrılma günü: anlık görüntünün ham önceki kapanışı düzeltilmiş barla değişir, öteki sembole dokunulmaz", async () => {
+  const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" } });
+  const day = etDay(0);
+  const snap = {
+    latestTrade: { p: 250, t: `${day}T15:00:00Z` },
+    dailyBar: { o: 245, h: 251, l: 244, c: 250, v: 10, t: `${day}T14:30:00Z` },
+    prevDailyBar: { o: 460, h: 466, l: 459, c: 464.42, v: 10, t: `${etDay(-1)}T15:00:00Z` },
+  };
+  const result = await withFetch(async (input) => {
+    const url = String(input);
+    if (url.includes("corporate-actions")) return json({ corporate_actions: { spin_offs: [{ source_symbol: "AAA", new_symbol: "AAAN", ex_date: day }] } });
+    if (url.includes("/bars")) return json({ bars: { AAA: [{ o: 243, h: 244, l: 242, c: 243.41, v: 10, t: `${etDay(-1)}T15:00:00Z` }] } });
+    return json({ AAA: snap, BBB: snap });
+  }, () => getSnapshots(["AAA", "BBB"], 0));
+  assert.ok(result.ok);
+  assert.equal(result.data.AAA.prevClose, 243.41);
+  assert.equal(result.data.BBB.prevClose, 464.42);
+});

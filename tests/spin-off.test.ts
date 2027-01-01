@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { dropAfterSpinOff, isMaterialSpinOff } from "../lib/spin-off";
+import { dropAfterSpinOff, isMaterialSpinOff, quoteOnExDate, rebaseOnSpinOff } from "../lib/spin-off";
 
 /* Ölçüm: ayrılmadan önceki son kapanış, yalnız bölünme ve ayrılma düzeltmesiyle. */
 test("fiyatın onda birini götüren ayrılma belirgindir", () => {
@@ -21,4 +21,19 @@ test("ayrılmadan sonra son 12 ay ölçüleri düşer, brüt marj ve beta kalır
   assert.deepEqual([fresh.grossMarginTTM, fresh.beta, fresh["52WeekHigh"], fresh.bookValuePerShareQuarterly, fresh.pbQuarterly], [37, 1, 260, 70.6, 3.3]);
   const old = dropAfterSpinOff(metric, "2026-10-01", "2026-09-30");
   assert.deepEqual([old.bookValuePerShareQuarterly, old.pbQuarterly], [null, null]);
+});
+
+test("ayrılma gününde yüzde düzeltilmiş kapanıştan; düzeltme yoksa bilinmiyor, fiyat kalır", () => {
+  const at = new Date("2026-06-29T18:00:00Z");
+  const raw = { price: 250, change: -214.42, changePct: -46.2, prevClose: 464.42, tradedAt: at };
+  const fixed = rebaseOnSpinOff(raw, 243.41);
+  assert.equal(fixed.prevClose, 243.41);
+  assert.ok(Math.abs(fixed.changePct! - 2.707) < 0.01);
+  for (const missing of [null, 464.42]) {
+    const unknown = rebaseOnSpinOff(raw, missing);
+    assert.deepEqual([unknown.price, unknown.change, unknown.changePct, unknown.prevClose], [250, null, null, null]);
+  }
+  const day = (date: Date) => date.toISOString().slice(0, 10);
+  assert.equal(quoteOnExDate(raw, "2026-06-29", day), true);
+  assert.equal(quoteOnExDate(raw, "2026-06-26", day), false, "ertesi günün kotasyonu düzeltilmiş barla zaten doğru");
 });

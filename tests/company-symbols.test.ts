@@ -78,6 +78,8 @@ test("kapanışı eksik gece işlemi aynı paketteki geçerli fiyatları düşü
 test("a newly rejected identifier does not poison the remaining quote batch", async () => {
   const requests: string[] = [];
   await withProvider(async input => {
+    // Şirket ayrılması listesi ayrı uçtur; burada yalnız kotasyon paketleri sayılır.
+    if (String(input).includes("corporate-actions")) return Response.json({ corporate_actions: {} });
     const symbols = new URL(String(input)).searchParams.get("symbols")!; requests.push(symbols);
     if (symbols.includes("BAD-X")) return Response.json({ message: "code=400, message=invalid symbol: BAD-X" }, { status: 400 });
     return Response.json({ AAPL: snapshot, AMZN: snapshot });

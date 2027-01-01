@@ -1,4 +1,4 @@
-import { ASKED_BY_NAME } from "@/lib/listing";
+import { ASKED_BY_NAME, expiringShares } from "@/lib/listing";
 import { pruneNotifications } from "@/lib/notifications";
 import { pruneEmailLog } from "@/lib/email-notify";
 import { getDailyMarketSeries } from "@/lib/providers/daily-markets";
@@ -570,6 +570,11 @@ async function run(): Promise<NextResponse> {
   } catch (error) {
     report.profiles = `hata: ${error instanceof Error ? error.message : "?"}`;
   }
+
+  /* Belgeden elle yazılan pay adedi iki aydan kısa sürede eskiyecekse raporda
+     görünür: 15 ayı dolunca piyasa değeri sessizce boşalıyor (lib/listing.ts). */
+  const expiring = expiringShares();
+  if (expiring.length > 0) report.sharesExpiring = expiring.join(", ");
 
   /* ---- 2d'. Skor kartının sektör ölçüleri ----
      Hisse sayfasındaki skor kartı bir şirketi SEKTÖRÜNE göre konumluyor ve

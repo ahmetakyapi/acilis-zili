@@ -351,8 +351,8 @@ Yerel veritabanında aktarım kotası yok; Neon'a yedek YAZMAK ingress'tir.
    ardından Claude analizi hakkı: `analysis-access`.
 4. `status` — etkin veritabanı, boyut, son yedek, Neon erişimi.
 
-Hesaplar ve geçmiş içerik 1 Ocak'a dek YOK (sahibin kararı: "1 Ocak'a kadar
-geçmiş veri olmasın; yeni yazılar buradan okunsun"). Rutinler yazmaya devam
+Kurulumda hesap ve geçmiş içerik yoktu; 1 Ocak 2027'de Neon'dan birleştirildi
+(aşağıda). Rutinler yazmaya devam
 eder, yazılar yerel veritabanına düşer. Sembol kataloğunun geniş hâli ve
 sağlayıcı önbellekleri cron'larla dolar.
 
@@ -365,7 +365,10 @@ işareti yoksa): `--clean` Neon'daki dört aylık geçmişi boş yerel kopyayla
 ezerdi. Neon 402/erişilemezse yerel yedek yine alınır, uyarı günde bir kez
 `journalctl -t acilis-db`. Elle: `backup-now`.
 
-**1 Ocak 2027: geçmişi birleştir.** `merge-neon` (kuru koşu) → çıktıdaki
+**Geçmiş birleşti: 1 Ocak 2027, 14:43 UTC** (336.900 satır eklendi, 35.562
+eşleşti, atlanan 0; üye 2 → 8, yazı 106 → 584; ardından Neon'a yedek
+yazıldı). Yeniden koşulmaz: Neon artık yerelin kopyası. Yordamın kaydı:
+`merge-neon` (kuru koşu) → çıktıdaki
 tablo raporunu oku (yerel_once, neon, eslesen, eklenen, atlanan) →
 `merge-neon` + `apply`. Kural: yerel kazanır (benzersiz anahtarı tutan
 Neon satırı aktarılmaz), kullanıcı kullanıcı adı ya da e-postayla eşlenir ve

@@ -1,5 +1,6 @@
-import type { ReactNode } from "react";
-import { BRIEF_PHONE_LEDE_CHARS, briefPhoneCut, briefPreviewCut, headingOf } from "@/lib/brief";
+import { Fragment, type ReactNode } from "react";
+import { RichText } from "@/components/earnings/RichText";
+import { BRIEF_PHONE_LEDE_CHARS, briefPhoneCut, briefPreviewCut, headingOf, splitBriefLinks } from "@/lib/brief";
 import { splitLedgerRefs, type LedgerRef } from "@/lib/brief-ledger";
 import { cn } from "@/lib/utils";
 import styles from "./BriefBody.module.css";
@@ -61,7 +62,7 @@ const INLINE_MARK = /(\*\*[^*]+\*\*|(?<![\w*])\*(?=\S)[^*]+?(?<=\S)\*(?![\w*]))/
    hisse geçişleri (ardındaki yüzdeyle) bandın öğesine bağlanıyor: üstüne
    gelince ya da dokununca bandın özeti açılıyor (`LedgerLinker`). Bağ düz
    bir `span` — sayfa sunucuda çiziliyor, olaylar kapta yakalanıyor. */
-function linkRefs(text: string, keyPrefix: string, refs?: readonly LedgerRef[]): ReactNode {
+function ledgerText(text: string, keyPrefix: string, refs?: readonly LedgerRef[]): ReactNode {
   if (!refs || refs.length === 0) return text;
   return splitLedgerRefs(text, refs).map((piece, i) =>
     typeof piece === "string" ? (
@@ -72,6 +73,18 @@ function linkRefs(text: string, keyPrefix: string, refs?: readonly LedgerRef[]):
       </span>
     ),
   );
+}
+
+/* SİTE İÇİ BAĞLANTI (1 Ocak 2027). Rutin Mercek yazısına bağlantı verince
+   okur "[Mercek yazımızda](/mercek/…)" dizesini görüyordu (canlı, 1 Ocak
+   bülteni). Bağlantı analiz metinleriyle aynı parçadan geçer: adres orada
+   süzülür, güvensizse yalnız metni kalır. */
+function linkRefs(text: string, keyPrefix: string, refs?: readonly LedgerRef[]): ReactNode {
+  const pieces = splitBriefLinks(text);
+  if (pieces.length < 2 && !text.startsWith("[")) return ledgerText(text, keyPrefix, refs);
+  return pieces.map((piece, i) =>
+    /^\[[^\]]+\]\(/.test(piece) ? <RichText key={`${keyPrefix}-l${i}`} text={piece} />
+      : <Fragment key={`${keyPrefix}-l${i}`}>{ledgerText(piece, `${keyPrefix}-l${i}`, refs)}</Fragment>);
 }
 
 function renderInline(text: string, keyPrefix: string, refs?: readonly LedgerRef[]) {

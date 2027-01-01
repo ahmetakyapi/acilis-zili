@@ -1,8 +1,10 @@
 import { BAR_ADJUSTMENT, type BarAdjustment } from "./bar-adjustment";
+import { getSpinOffs, type SpinOffRecord } from "./alpaca-corporate";
+import { quoteOnExDate, rebaseOnSpinOff } from "../spin-off";
 import { clockOf } from "../session-clock";
 import { canonicalSymbol } from "../symbols";
 import { positiveNumber } from "../market-cap";
-import { FEED_DELAY_MINUTES, SESSION_BOUNDS, etDateTimeToUtc, etParts, quotedCloseMinutes, todayEt, type MarketStatus } from "../market-hours";
+import { FEED_DELAY_MINUTES, SESSION_BOUNDS, addEtDays, etDateTimeToUtc, etParts, quotedCloseMinutes, todayEt, type MarketStatus } from "../market-hours";
 import { type ProviderFail,
   fail,
   ok,
@@ -617,6 +619,7 @@ export function snapshotsWarm(symbols: string[], revalidate: number): boolean {
 /** Testler için: bellek önbellekleri ve bütçe sıfırlanır (süreç başına tek durum). */
 export function resetAlpacaMemoForTests(): void {
   snapshotMemo.clear();
+  recentSpinOffs = null;
   latestBarMemo.clear();
   barsMemos.clear();
   changeMemos.clear();
@@ -674,7 +677,35 @@ async function fetchSnapshotsNow(unique: string[], status?: MarketStatus): Promi
   }
 
   if (!fetchedAt) return { ok: false, failure: lastFailure ?? (fail("alpaca", "empty", "Hiçbir sembol için fiyat dönmedi") as ProviderFail) };
+  await rebaseSpinOffDay(quotes);
   return { ok: true, data: quotes, at: fetchedAt.getTime(), covered };
+}
+
+/** Son bir haftanın ayrılmaları, süreç notunda: liste günde bir değişir, kotasyon
+ * yolu her tazelemede sormaz. Okunamayan liste on dakika sonra yeniden denenir. */
+let recentSpinOffs: { until: number; rows: Promise<SpinOffRecord[]> } | null = null;
+
+function spinOffsOfTheWeek(): Promise<SpinOffRecord[]> {
+  if (recentSpinOffs && recentSpinOffs.until > Date.now()) return recentSpinOffs.rows;
+  const today = todayEt();
+  const entry = { until: Date.now() + 60 * 60_000, rows: Promise.resolve<SpinOffRecord[]>([]) };
+  entry.rows = getSpinOffs(addEtDays(today, -7), today).then((list) => {
+    if (list.ok) return list.data;
+    entry.until = Date.now() + 10 * 60_000;
+    return [];
+  });
+  recentSpinOffs = entry;
+  return entry.rows;
+}
+
+/** Ayrılma günündeki kotasyonun önceki kapanışı; gerekçe `rebaseOnSpinOff`. */
+async function rebaseSpinOffDay(quotes: Record<string, Quote>): Promise<void> {
+  const hits = (await spinOffsOfTheWeek()).filter(({ symbol, exDate }) =>
+    quotes[symbol] && quoteOnExDate(quotes[symbol], exDate, (at) => etParts(at).dateStr));
+  await Promise.all(hits.map(async ({ symbol, exDate }) => {
+    const bars = await getDailyBarsBetween([symbol], addEtDays(exDate, -7), new Date(`${addEtDays(exDate, -1)}T22:00:00Z`), 15 * 60);
+    quotes[symbol] = rebaseOnSpinOff(quotes[symbol], bars.ok ? bars.data[symbol]?.at(-1)?.close ?? null : null);
+  }));
 }
 
 /**

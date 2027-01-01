@@ -71,6 +71,10 @@ export function briefSummary(bodyMd: string): string {
   return "";
 }
 
+/** Satırı bağlantı ve düz metin parçalarına ayırır; `[metin](/adres)` tek parça kalır. */
+export const splitBriefLinks = (text: string): string[] =>
+  text.split(/(\[[^\]]+\]\([^)\s]+\))/g).filter(Boolean);
+
 /** A preview ends after a complete paragraph/list, with enough text to read.
  * Raw line counts alone treated two tiny list items like two paragraphs.
  * Keep the existing minimum-line preference, then extend to a natural boundary.

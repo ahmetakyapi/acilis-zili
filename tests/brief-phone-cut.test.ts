@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { BRIEF_PHONE_LEDE_CHARS, briefPhoneCut, briefPreviewCut } from "../lib/brief";
+import { BRIEF_PHONE_LEDE_CHARS, briefPhoneCut, briefPreviewCut, splitBriefLinks } from "../lib/brief";
 
 const sentence = "A complete sentence about the market and why it moved today. ";
 const para = (n: number) => sentence.repeat(n).trim();
@@ -75,4 +75,9 @@ test("lede-only cut: an introduction ending with a colon keeps its list", () => 
   const lines = [para(4) + " Three things matter:", "- One " + para(1), "- Two " + para(1), para(6), para(6), para(6)];
   const phone = briefPhoneCut(lines, briefPreviewCut(lines), BRIEF_PHONE_LEDE_CHARS, 0);
   assert.ok(phone >= 2);
+});
+
+test("bültendeki bağlantı tek parça ayrılır, köşeli ayraçlı düz metin bölünmez", () => {
+  assert.deepEqual(splitBriefLinks("ayrıntısı [Mercek yazımızda](/mercek/petrol)."), ["ayrıntısı ", "[Mercek yazımızda](/mercek/petrol)", "."]);
+  assert.deepEqual(splitBriefLinks("Gelir 5 [düzeltilmiş] (GAAP) arttı"), ["Gelir 5 [düzeltilmiş] (GAAP) arttı"]);
 });

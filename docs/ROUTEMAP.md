@@ -68,7 +68,7 @@ Sıra öncelikli değil, hepsinin bilinçli olarak beklediği yerler.
          korumalı düzeltme, "Bugün" yerine seansın günü. Kalan (küçük):
          geçmişe dönük alışta satışları kendiliğinden yeniden eşlemek
          (karar: yalnız uyarılır), bölünmeden önceki tarihli satış, silinen
-         partinin geri almada sırası, seans olmayan gün uyarısı, takvim
+         partinin geri almada sırası, takvim
          okunamayınca Portföyüne Sor'un bunu bilmemesi.
       4. ~~Temettü tutarları~~ BİTTİ (25 Aralık 2026): geçmişin tek kapısı
          `getDividendHistory` (bölünmeye göre bugünkü pay başına, yalnız bu
@@ -90,10 +90,9 @@ Sıra öncelikli değil, hepsinin bilinçli olarak beklediği yerler.
          yapıldı (25 Aralık): kart beklentisi analizden, üyeler 21 Aralık
          bileşiminde ve günün üyesiyle, bölünmede alarm hedefi düzeliyor,
          arama yazım hatasını kaldırıyor, şirket ayrılması geçmişe
-         yansıyor (`lib/spin-off.ts`). Kalan: ayrılma gününde
-         kotasyonun önceki kapanışı düzeltilmemiş (`referenceClose`,
-         `lib/providers/alpaca.ts`: yüzde ve yüzde alarmı o gün yanlış);
-         Keşif 13 ve 14'ün işaretli kalanları.
+         yansıyor (`lib/spin-off.ts`). Ayrılma gününün
+         yüzdesi düzeltilmiş kapanıştan (1 Ocak 2027, `rebaseOnSpinOff`).
+         Kalan: Keşif 13 ve 14'ün işaretli kalanları.
       9. ~~İleri F/K~~ yapıldı (25 Aralık; `lib/forward-eps.ts`, canlı fiyat ÷
          gelecek dört çeyreğin beklentisi). SNDK'nin çevrilmemiş çeyreği
          boş (`lib/eps-splits.ts`); doğru değeri SEC dosyasından okumak kaldı.
@@ -101,12 +100,11 @@ Sıra öncelikli değil, hepsinin bilinçli olarak beklediği yerler.
          yapıldı (25 Aralık). Tasarım 14 de kapandı.
       Denetim dosyasının bütün maddeleri işaretli (25 Aralık). Bu satırın
       açık kalma sebebi: art arda iki temiz tarama yapılmadı, puanlar
-      yeniden verilmedi, 28 Aralık Pazartesi'nin seans sonrası görünümüne ve
-      takvimin yeni 2027 satırlarına bakılmadı; yukarıdaki küçük kalanlar.
+      yeniden verilmedi, olağan bir işlem gününün seans sonrası görünümüne
+      bakılmadı (ilki 4 Ocak 2027); yukarıdaki küçük kalanlar.
       Hız ve SEO taraması yapıldı (25 Aralık, denetim dosyasının sonu). Güvenlik turunun kalan
       orta/düşük maddeleri depo açık olduğu için burada değil: yeni oturum
       güvenlik taramasını `denetim` skill'iyle yeniden koşar.
-      `lib/listing.ts` → `expiringShares` günlük cron raporuna bağlanacak.
 - [ ] **23/5 fiyat akışını işlem sırasında doğrula.** 12 Aralık 2026 itibarıyla
       [Nasdaq](https://www.nasdaqtrader.com/TraderNews.aspx?id=ETA2026-77)
       ve [NYSE Arca](https://www.nyse.com/trade/equities/extended-hours-trading)

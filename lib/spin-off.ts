@@ -21,3 +21,27 @@ export function dropAfterSpinOff(metric: Record<string, unknown>, exDate: string
   return Object.fromEntries(Object.entries(metric).map(([key, value]) =>
     [key, TRAILING.test(key) || (oldBalance && BALANCE.test(key)) ? null : value]));
 }
+
+type DayQuote = { price: number; change: number | null; changePct: number | null; prevClose: number | null; tradedAt: Date | null };
+
+/** Kotasyon, şirketin ayrıldığı günün mü? (`day`: işlemin ET günü.) */
+export const quoteOnExDate = (quote: DayQuote, exDate: string, day: (at: Date) => string): boolean =>
+  quote.tradedAt !== null && day(quote.tradedAt) === exDate;
+
+/**
+ * AYRILMA GÜNÜNÜN YÜZDESİ (1 Ocak 2027). Sağlayıcının anlık görüntüsü önceki
+ * kapanışı düzeltmiyor: ayrılan parça hissenin düşüşü gibi görünür ve yüzde
+ * alarmı çalardı. Referans, ayrılmaya göre düzeltilmiş kapanıştır
+ * (`adjustedClose`). O bar henüz düzeltilmediyse (null ya da ham değerle aynı)
+ * yüzde BİLİNMİYOR sayılır; fiyat kalır.
+ */
+export function rebaseOnSpinOff<Q extends DayQuote>(quote: Q, adjustedClose: number | null): Q {
+  const prev = adjustedClose !== null && adjustedClose > 0 && quote.prevClose !== null &&
+    adjustedClose < quote.prevClose * 0.9999 ? adjustedClose : null;
+  return {
+    ...quote,
+    prevClose: prev,
+    change: prev === null ? null : quote.price - prev,
+    changePct: prev === null ? null : (quote.price / prev - 1) * 100,
+  };
+}

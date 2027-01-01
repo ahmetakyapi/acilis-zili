@@ -51,9 +51,9 @@ paths:
   (`lib/db.ts`). Yeni kod `neon()` ya da `@neondatabase/serverless`'ı
   doğrudan çağırmaz (betikler `deploy/db-query.mjs`). Veritabanı işleri
   GitHub Actions → "Database" (`database.yml`): `status`, `setup`,
-  `create-admin`, `switch-*`, `backup-now`, `merge-neon` (önce kuru koşu;
-  1 Ocak 2027'de geçmiş veri birleştirilir). Neon'a yedek
-  `shared/db/neon-merged` işaretinden önce yazılmaz. Arıza geçişi
+  `create-admin`, `switch-*`, `backup-now`, `merge-neon` (1 Ocak
+  2027'de koştu, geçmiş veri yerelde; yeniden koşulmaz). Neon her gece
+  yerelin yedeğini alır. Arıza geçişi
   `switch-neon` salt okunur (`DB_READ_ONLY=1`). Veritabanı adresi hiçbir
   çıktıya ya da argv'ye düşmez (`az_with_url`).
 - **`/gomulu/*` her yerden çerçevelenebilen TEK yol**; geri kalanı
