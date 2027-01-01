@@ -12,6 +12,7 @@ import {
 import { BellMark } from "@/components/brand/BellMark";
 import { getI18n } from "@/lib/i18n";
 import { emailConfigured } from "@/lib/email";
+import { todayEt } from "@/lib/market-hours";
 import { CONTACT_EMAIL } from "@/lib/site";
 import { ButtonLink } from "@/components/ui/primitives";
 import styles from "./SiteFooter.module.css";
@@ -266,7 +267,7 @@ export async function SiteFooter() {
               </a>
             </li>
           </ul>
-          <span className={styles.copyright}>{t.footer.copyright}</span>
+          <span className={styles.copyright}>{t.footer.copyright.replace("{year}", todayEt().slice(0, 4))}</span>
           <a href={GITHUB_URL} target="_blank" rel="noreferrer noopener" className={styles.sign}>
             <GithubLogo weight="fill" size={15} aria-hidden />
             {t.footer.builtBy}

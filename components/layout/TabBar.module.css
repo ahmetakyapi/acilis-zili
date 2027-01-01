@@ -23,7 +23,9 @@
    Ölçüm (sahte sağlayıcı, 390, iki tema, hareket azaltılmış; /piyasalar):
    sekme 91,5×56,4 → 92×59 (≥ 44), çubuk 69 → 72 (karo 30 piksel,
    eski hap 28'di). olc.mjs 390/360: < 44 hedef 0, yatay taşma 0, kırpık 0
-   (/, /piyasalar, /bilancolar, /menu). */
+   (/, /piyasalar, /bilancolar, /menu).
+   BEŞ SEKME (1 Ocak 2027, "Bugün" geri geldi): sekme 390'da 73×59, 360'ta
+   67×59; etiket 13, TR ve EN'de taşan etiket 0. */
 
 .bar { -webkit-tap-highlight-color: transparent; }
 
@@ -36,7 +38,7 @@
   gap: 4px;
   min-width: 0;
   min-height: 56px;
-  padding: 6px 4px 4px;
+  padding: 6px 2px 4px;
   color: var(--text-body);
   -webkit-tap-highlight-color: transparent;
 }
@@ -73,7 +75,7 @@
 .label {
   max-width: 100%;
   overflow: hidden;
-  font-size: var(--text-small);
+  font-size: var(--text-tiny); /* beş sekme, 360'ta 67 piksel (1 Ocak 2027) */
   font-weight: 600;
   letter-spacing: -0.005em;
   line-height: 1.15;

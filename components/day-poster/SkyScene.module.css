@@ -472,8 +472,9 @@
   box-shadow: inset 0 0 0 1.5px var(--primary);
 }
 .chip:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 1px; }
-.chipMark { grid-area: mark; position: relative; display: block; width: 28px; height: 28px; }
+.chipMark { grid-area: mark; display: flex; flex-direction: row-reverse; align-items: center; gap: 6px; }
 .chipLogo {
+  flex: none;
   width: 28px;
   height: 28px;
   border-radius: 7px;
@@ -481,12 +482,11 @@
   box-shadow: inset 0 0 0 1px var(--line);
 }
 /* Numara: sahnedeki rozetin ikizi (metin mürekkebi, zemin renginde rakam). */
-/* Logonun köşesinde, dışa taşarak: logonun yalnız ~10 piksellik köşesini
-   örtüyor (logolar plakada iç boşluklu). */
+/* LOGONUN ÖNÜNDE, ÜSTÜNDE DEĞİL (1 Ocak 2027). Köşeye binen rozet 28
+   piksellik logonun üçte birini örtüyordu; logosuz karoda harfi kesiyordu
+   (canlı, "ANT" ve "MDLN"). Numara artık kendi sütununda. */
 .chipNo {
-  position: absolute;
-  top: -7px;
-  left: -7px;
+  flex: none;
   display: grid;
   place-items: center;
   min-width: 18px;

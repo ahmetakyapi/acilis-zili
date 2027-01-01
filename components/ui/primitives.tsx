@@ -86,7 +86,7 @@ export function PanelHeader({
         /* Yatay pay TOKEN'DAN (1 Aralık 2026): `px-4 sm:px-5` ile aynı değer
            (16 / 20; kenar 1 ile metin 17 / 21'de), ama kutusuz bölümler ve
            kapaklar artık aynı hattı `--panel-inset`ten okuyor. */
-        "flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-[calc(var(--panel-inset)-1px)]",
+        "flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-[calc(var(--panel-inset)-1px)]",
         /* Plaka başlık daha kısa: küçük bir etiketin çevresinde 16 piksel
            dolgu, kutuyu başlığın kendisinden büyük gösteriyor. Etiket 9
            Ekim'den beri 14 piksel (`text-read`) — 11'de okunmuyordu. */
@@ -160,8 +160,12 @@ export function PanelLink({
            sağ ucunda, yani parmağın en zor nişan aldığı yerde duruyor.
            `.tap-44` telefonda hedefi 44'e çıkarıyor; görünür ölçü ve düzen
            aynı kalıyor. Negatif margin'i büyütmek de aynı sayıyı verirdi ama
-           hedefi başlığın kendi satırının üstüne taşırırdı. */
-        "tap-44 -my-2 inline-flex min-h-8 items-center whitespace-nowrap py-2 text-xs text-primary transition-colors hover:text-primary-hover",
+           hedefi başlığın kendi satırının üstüne taşırırdı.
+
+           13/400 → 14/500 (1 Ocak 2027): başlığın karşısındaki eylem, panelin
+           künyesiyle aynı punto ve ağırlıktaydı; bağlantı olduğu yalnız
+           renginden okunuyordu. */
+        "tap-44 -my-2 inline-flex min-h-8 items-center whitespace-nowrap py-2 text-small font-medium text-primary transition-colors hover:text-primary-hover",
         className,
       )}
     >

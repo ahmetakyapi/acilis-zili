@@ -231,20 +231,6 @@ export function SectorRibbonView({ entries, locale, t }: { entries: readonly Sec
   );
 }
 
-/**
- * ISI ADIMLARI (yüzde puan; 1 Aralık). Sektör fonları temalardan sakin
- * oynuyor (tipik gün ±%0,2–2): `/piyasalar`ın hisse eşikleri
- * (`heatOf`: 0,5 / 1,5 / 3) burada on bir karonun çoğunu aynı tona
- * koyardı. Ton yalnız bir ipucu; büyüklüğü çubuk ve yüzde okutuyor.
- */
-const SECTOR_HEAT_STEPS = [0.3, 0.8, 1.5] as const;
-
-function sectorHeat(value: number): 1 | 2 | 3 | 4 {
-  const magnitude = Math.abs(value);
-  const index = SECTOR_HEAT_STEPS.findIndex((step) => magnitude < step);
-  return (index === -1 ? 4 : index + 1) as 1 | 2 | 3 | 4;
-}
-
 export type SectorTile = { symbol: string; name: string; value: number | null; bar: boolean; note?: string };
 
 /**
@@ -802,7 +788,7 @@ function ThemeFrame({
 /* TELEFONDA AÇIK KALAN DİĞER TEMA (29 Kasım). Dört karo (iki satır)
    açık, kalanı yerinde açılan katlamada; tablet ve geniş ekranda hepsi
    açık (sektör kolonu `SectorFill` ile tema kolonunun boyuna uzuyor). */
-/* Karolar yön tonlu ve ince (15 Aralık, CSS → "TELEFON: ALT ALTA,
+/* Karolar ince, zemin nötr (1 Ocak 2027'ye dek yön tonlu; 15 Aralık, CSS → "TELEFON: ALT ALTA,
    KOMPAKT"); altı denendi, bant 390'da 46 piksel uzadı. Katlama artık her
    genişlikte (masaüstünde dört sütunun bir satırı açık). */
 const OTHER_THEMES_PHONE = 4;
@@ -810,19 +796,22 @@ const OTHER_THEMES_PHONE = 4;
    daha görsel olmalı, biraz kesilmiş bu alttan"). Dört sütunda tek satır
    karo (yalnız ad ve yüzde) sektör listesinin yanında kısa kalıyor, kolon
    erken bitip "kesik" duruyordu. Artık iki satır, sekiz karo; her karoda
-   medyanın tonu (ısı adımı sektörlerle aynı, `sectorHeat`) ve üyelerin
+   medyan (1 Ocak 2027'ye dek ısı tonlu zeminle; şimdi nötr) ve üyelerin
    yükselen/düşen şeridi (uç kartlarla aynı dil). Kalanı katlı. */
 const OTHER_THEMES_WIDE = 8;
 
 function OtherThemes({ rows, locale, t }: { rows: readonly RankRow[]; locale: Locale; t: Dictionary }) {
   const hidden = Math.max(0, rows.length - OTHER_THEMES_WIDE);
-  /* Telefonda dört karo açık; ancak anahtar basılıyorsa (masaüstünde de
-     katlı karo varsa) — yoksa telefonda gizlenen karoya ulaşılamazdı. */
+  /* Telefonda dört karo açık. Masaüstünde de katlı karo varsa tek anahtar
+     ikisini birden açar (`data-phone-fold`); yoksa anahtar yalnız telefonda
+     basılır (1 Ocak 2027: canlıda sekiz karo anahtarsız hep açıktı, bant
+     telefonda iki ekran tutuyordu). */
   const phoneFold = hidden > 0;
+  const phoneHidden = phoneFold ? 0 : Math.max(0, rows.length - OTHER_THEMES_PHONE);
   return (
     <div className={styles.others}>
       <h4 className={styles.othersHead}>{t.today.otherThemes}</h4>
-      <FoldToggle id="diger-temalar" hiddenCount={hidden} more={t.compact.showAll} less={t.compact.showLess} narrow={false}>
+      <FoldToggle id="diger-temalar" hiddenCount={hidden || phoneHidden} more={t.compact.showAll} less={t.compact.showLess} narrow={false} phone={!phoneFold}>
         <ol className={styles.themeTiles}>
           {rows.map((row, index) => {
             const known = row.bar && row.value !== null;
@@ -834,7 +823,7 @@ function OtherThemes({ rows, locale, t }: { rows: readonly RankRow[]; locale: Lo
             return (
               <li
                 key={row.key}
-                data-fold={index >= OTHER_THEMES_WIDE ? "" : undefined}
+                data-fold={index >= (phoneFold ? OTHER_THEMES_WIDE : OTHER_THEMES_PHONE) ? "" : undefined}
                 data-phone-fold={phoneFold && index >= OTHER_THEMES_PHONE && index < OTHER_THEMES_WIDE ? "" : undefined}
               >
                 <Link
@@ -842,7 +831,6 @@ function OtherThemes({ rows, locale, t }: { rows: readonly RankRow[]; locale: Lo
                   prefetch={false}
                   className={styles.themeTile}
                   data-tone={sign}
-                  data-level={known && row.value !== 0 ? sectorHeat(row.value!) : 0}
                 >
                   <span className={styles.themeTileName}>{row.name}</span>
                   <b className={cn("numeral", styles.themeTilePct)}>

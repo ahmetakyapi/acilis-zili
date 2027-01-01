@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/primitives";
 import { auth } from "@/auth";
 import { getAnalysisBadges, getEarningsBetweenResult, getHolidays, getSymbolNames, getUserSymbols } from "@/lib/data";
+import { isFundName } from "@/components/earnings/fund-name";
 import { splitEarningsToday } from "@/lib/earnings-today-split";
 import { isTradingDay, nextTradingDay, todayEt } from "@/lib/market-hours";
 import { type Dictionary, type Locale } from "@/lib/i18n";
@@ -135,10 +136,11 @@ export async function EarningsToday({ locale, t }: { locale: Locale; t: Dictiona
     analyzed,
     watched: new Set(watched),
     marketCap: (symbol) => names[symbol]?.marketCap,
+    isFund: (symbol) => isFundName(names[symbol]?.name),
   });
   if (split.panel.length === 0) return null;
 
-  /* Beş satır. SIRA: sonucu gelenler önde, sonra PİYASA DEĞERİ
+  /* Beş satır. SIRA: şirket, sonra fon; içinde sonucu gelenler önde, sonra PİYASA DEĞERİ
      (`splitEarningsToday`). Sağlayıcı takvimi alfabetik döndürüyor ve
      liste "APC · ATI · ATII · ATLC" diye başlıyordu: bugünün en büyük
      bilançosu 400 satır aşağıdaydı. Takvim ekranı zaten aynı sıralamayı
@@ -234,6 +236,16 @@ export function EarningsTodayView({
   t: Dictionary;
 }) {
   const maxCap = Math.max(0, ...shown.map((row) => row.marketCap ?? 0));
+  /* BOŞ SÜTUN ÇİZİLMEZ (1 Ocak 2027). Sakin günde beş satırın hiçbirinde
+     beklenti ya da sonuç yoktu ve iki ölçü sütunu on tireden ibaretti.
+     Sütunun tamamı boşsa basılmaz; tek satırda bile değer varsa "–" kuralı
+     (aşağıda, `Figure`) sürer. */
+  const hasEps = shown.some((row) => (row.epsActual ?? row.epsEstimate) !== null);
+  const hasRevenue = shown.some((row) => (row.revenueActual ?? row.revenueEstimate) !== null);
+  /* TELEFONDA ÜÇ SATIR (1 Ocak 2027): yalnız liste zaten kırpılmışsa, çünkü
+     kalanı "Tümünü Gör (18)" söylüyor; kırpılmamış listede satır saklamak
+     bilgi kaybı olurdu. */
+  const phoneTrim = total > shown.length;
   const hourLabel: Record<string, string> = {
     bmo: t.earnings.beforeOpen,
     amc: t.earnings.afterClose,
@@ -282,8 +294,8 @@ export function EarningsTodayView({
           kırılım ekran değil panelin kendi eni (720 tablet, 976 ara,
           826/946 rayın sol kolonu). */}
       <div className={styles.frame}>
-      <ul className={styles.list}>
-      {shown.map((row) => {
+      <ul className={styles.list} data-figures={Number(hasEps) + Number(hasRevenue)}>
+      {shown.map((row, index) => {
         const badge = badges[`${row.symbol}:${row.reportDate}`];
         return (
           /* Satır artık bir <a> değil: analiz rozeti kendi bağlantısını
@@ -297,7 +309,10 @@ export function EarningsTodayView({
              ama yerini tutar. */
           <li
             key={row.id}
-            className="relative col-span-full grid grid-cols-subgrid items-center border-t border-line px-4 py-3 transition-colors hover:bg-primary-tint sm:px-5"
+            className={cn(
+              "relative col-span-full grid grid-cols-subgrid items-center border-t border-line px-4 py-3 transition-colors hover:bg-primary-tint sm:px-5",
+              phoneTrim && index >= PHONE_ROWS && "max-sm:hidden",
+            )}
           >
             <Link
               href={`/hisse/${row.symbol}`}
@@ -375,7 +390,7 @@ export function EarningsTodayView({
               </span>
             )}
             </span>
-            <Figure
+            {hasEps && <Figure
               label={t.earnings.epsEstimateShort}
               estimate={row.epsEstimate}
               actual={row.epsActual}
@@ -383,8 +398,8 @@ export function EarningsTodayView({
               format={(value) => formatPrice(value, locale, { currency: currencyOption(row.currency) })}
               locale={locale}
               t={t}
-            />
-            <Figure
+            />}
+            {hasRevenue && <Figure
               label={t.earnings.revenueShort}
               estimate={row.revenueEstimate}
               actual={row.revenueActual}
@@ -392,7 +407,7 @@ export function EarningsTodayView({
               format={(value) => formatMoneyCompact(value, locale, currencyOption(row.currency))}
               locale={locale}
               t={t}
-            />
+            />}
           </li>
         );
       })}
@@ -430,6 +445,9 @@ export function EarningsTodayView({
 /** Künyede adı yazılan en çok sembol — fazlası "+N" (akıştaki logo
     şeridiyle aynı sınır mantığı, `MemberMarks`). */
 const FLOW_NOTE_SYMBOLS = 3;
+
+/** Telefonda (<640) basılan satır sayısı; gerekçe `phoneTrim`. */
+const PHONE_ROWS = 3;
 
 /** Geniş kapta piyasa değeri: yazılı değer.
     ŞERİT KALKTI (28 Kasım, görsel tur 3). Satırda listenin en büyüğüne göre

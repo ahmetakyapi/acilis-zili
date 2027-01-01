@@ -254,20 +254,14 @@
    "KÜNYE BAŞLIK SATIRINDA"). Üç sütun: başlık + açıklama | künye | anahtar.
    Künye sağa yaslı ve en çok ~14 em: uzun hâli ("… Güncellendi · 15 Dakika
    Gecikmeli") iki satıra sarılır, başlığın payını yemez. Telefonda başlık
-   satırına sığmıyor (deste 358 piksel); orada başlığın altında tam satır. */
-.indexLive > .indexHeading { grid-template-columns:minmax(0,1fr) auto auto; }
-.indexStamp { justify-content:flex-end; max-width:23em; font-weight:500; line-height:1.35; text-align:right; }
-/* SÜTUN, NOKTASIZ (21 Aralık 2026, canlıda bakıldı). 14,5 em'de künye üç
-   satıra sarılıyor, ikinci ve üçüncü satır "· 15:48 Güncellendi" gibi
-   noktayla başlıyordu. Geniş ekranda parçalar alt alta, sağa yaslı;
-   ayraç noktaları yalnız tek satırda anlamlı, burada gizli. */
+   satırına sığmıyor (deste 358 piksel); orada başlığın altında tam satır.
+   1 Ocak 2027'de değişti: künye her genişlikte alt satırda (aşağıda). */
+.indexStamp { font-weight:500; line-height:1.35; }
+/* KÜNYE HER GENİŞLİKTE BAŞLIĞIN ALTINDA, TEK SATIR (1 Ocak 2027). Geniş
+   ekranda anahtarın solunda üç satırlık sağa yaslı bir sütundu ("Alpaca ·
+   SIP / 14:36 Güncellendi / 15 Dakika Gecikmeli") ve başlık satırında üç ayrı
+   hiza okunuyordu. 640–1023'ün düzeni (29 Aralık) artık ≥ 640'ın tamamında. */
 @media (min-width:640px) {
-  .indexStamp { flex-direction:column; align-items:flex-end; row-gap:0; }
-  .indexStamp [aria-hidden] { display:none; }
-}
-/* 640–1023: künye başlığın altında, tek satır akışında. Yan yana üç sütun
-   deste 300 pikselken başlığa biniyordu (768, 29 Aralık 2026). */
-@media (min-width:640px) and (max-width:1023px) {
   .indexLive > .indexHeading { grid-template-columns:minmax(0,1fr) auto; }
   .indexStamp { grid-column:1 / -1; grid-row:2; flex-direction:row; align-items:baseline; justify-content:flex-start; column-gap:10px; max-width:none; margin-top:4px; text-align:left; }
   .indexModes { grid-column:2; grid-row:1; }
@@ -446,11 +440,12 @@
    Temalar" 40/700, "Bugünün Akışı" ve "Öne Çıkan Haberler" 25/600 — üç
    bölüm başlığı iki ölçekte. Şimdi üçü de `clamp(23px,2.4vw,31px)` / 600
    (şirket sayfasının `.chapter` kuralı); panel başlığı 16/700
-   (`PanelHeader`), küçük kart başlığı 14/700. 1440'ta 36, 390'da 25. */
-.sectionHeading h2 { font-size:clamp(23px,2.4vw,31px); font-weight:600; letter-spacing:-.035em; line-height:1.1; color:var(--text-strong); }
+   (`PanelHeader`), küçük kart başlığı 14/700. 1440'ta 36, 390'da 25.
+   1 Ocak 2027: değer artık ortak jeton `--section-title` (globals.css). */
+.sectionHeading h2 { font-size:var(--section-title); font-weight:600; letter-spacing:-.035em; line-height:1.1; color:var(--text-strong); }
 .sectionHeading p { font-size:var(--text-base); line-height:1.6; color:var(--text-body); }
 .flowPanel .sectionHeading { gap:4px; }
-.flowPanel .sectionHeading h2 { font-size:clamp(21px,2vw,25px); line-height:1.15; }
+.flowPanel .sectionHeading h2 { line-height:1.15; }
 
 /* ---- Pano ---- */
 .dashboard { display:grid; grid-template-columns:minmax(0,1fr) 350px; gap:24px; }
@@ -502,7 +497,7 @@
    başlığın ALTINDAYDI (28 Eylül); üç açık bölüm aynı kalıba geçti: çizgi
    bölümü bir önceki panelden ayırır, başlık kendi içeriğine yapışık. */
 .sectionHead { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:22px 0 2px; border-top:1px solid var(--line); }
-.sectionTitle { color:var(--text-strong); font-size:clamp(23px,2.4vw,31px); font-weight:600; letter-spacing:-.035em; line-height:1.1; }
+.sectionTitle { color:var(--text-strong); font-size:var(--section-title); font-weight:600; letter-spacing:-.035em; line-height:1.1; }
 /* Kolon içi kutusuz bölüm (Mercek, analizler, Haftaya Bakış): üstte
    hairline, `PanelHeader` (yan dolgusuz), içerik zeminde. */
 .open { --week-pad:0px; min-width:0; border-top:1px solid var(--line); }
@@ -549,15 +544,17 @@
 .storyRowCopy h4 { color:var(--text-strong); font-size:var(--text-lead); line-height:1.4; font-weight:600; letter-spacing:-.015em; overflow-wrap:anywhere; }
 .storyRowCopy p { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; margin-top:7px; color:var(--text-body); font-size:var(--text-base); line-height:1.6; }
 /* ---- Mercek bloğunun logoları (26 Eylül) ----
-   Kadro: karolar 12 piksel üst üste biniyor, aralarındaki ince halka
-   bloğun kendi yüzeyi (gölge değil, ton — CLAUDE.md). Üzerine gelince
-   karolar aralanıyor: kaç şirket olduğu bir bakışta sayılıyor. */
-.storyCast { display:flex; min-width:0; align-items:center; gap:12px; }
+   Kadro: karolar yan yana, üst üste binmez (gerekçe aşağıda). */
+.storyCast { display:flex; flex-wrap:wrap; min-width:0; align-items:center; gap:8px 12px; }
 .storyCastFund { display:grid; place-items:center; width:44px; height:44px; flex-shrink:0; border-radius:var(--radius-lg); background:var(--primary-wash); color:var(--primary-ink); }
 .storyCastLogos { display:flex; align-items:center; flex-shrink:0; }
-.storyCastTile { box-shadow:0 0 0 3px var(--page-bg); }
-.storyCastLogos > * + * { margin-left:-12px; }
-.storyCastMore { display:grid; place-items:center; width:44px; height:44px; margin-left:-12px; border-radius:var(--radius-lg); background:var(--primary-wash); color:var(--primary-ink); font-size:var(--text-tiny); font-weight:600; box-shadow:0 0 0 3px var(--page-bg); }
+/* BİNDİRME KALKTI (1 Ocak 2027): 12 piksellik bindirme sözcük logolarını
+   kesiyordu ("Exxon Mob", "jetBl"). Karolar 6 piksel arayla ve 36
+   piksel (44'te beş logo "Yazıyı Oku"yu 1440'ta alt satıra itiyordu);
+   sığmazsa semboller alt satıra iner (`.storyCast`). */
+.storyCastLogos { gap:6px; }
+.storyCastLogos .storyCastTile, .storyCastMore { width:36px; height:36px; border-radius:10px; }
+.storyCastMore { display:grid; place-items:center; background:var(--primary-wash); color:var(--primary-ink); font-size:var(--text-tiny); font-weight:600; }
 @media(hover:hover) and (pointer:fine) {
   /* Karolar ARALANMIYOR da (ekranlar arası denetim): aralanma `margin`
      geçişiydi — yerleşimi canlandırıyor (yalnız kompozitör kuralı) ve
@@ -1146,4 +1143,12 @@
   .indexIdentity { flex-wrap:nowrap; gap:4px; }
   .indexName { white-space:nowrap; letter-spacing:-.015em; }
   .indexQuote > .indexValue { flex-basis:100%; }
+}
+
+/* ANA KOLONUN BAŞLIKLARI BİR KADEME BÜYÜK (1 Ocak 2027). Sağ rayın ölçü
+   panelleri ile sol kolonun okuma panelleri aynı 18 piksellik başlığı
+   taşıyordu. Üç kat: bant `--section-title`, ana kolon 21, ray 18. Telefonda
+   tek kolon ve dar başlık satırı: orada 18 kalır. */
+@media (min-width:1280px) {
+  .runMainToday :global(h2.text-lead), .runMainPast :global(h2.text-lead) { font-size:var(--text-title); }
 }

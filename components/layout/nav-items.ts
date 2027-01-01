@@ -18,6 +18,7 @@ import {
   FunnelSimple,
   Gauge,
   Heart,
+  House,
   ListDashes,
   Receipt,
   SquaresFour,
@@ -85,7 +86,7 @@ type NavItem = {
   href: string;
   label: (t: Dictionary) => string;
   icon: typeof Bell;
-  /** Mobil alt çubukta görünsün mü — orada yalnızca dört yer var. */
+  /** Mobil alt çubukta görünsün mü — orada beş yer var. */
   inBottomBar: boolean;
   /**
    * Alt çubuğun kendi ikonu (19 Aralık 2026, telefon turu 3; sahibinin
@@ -139,7 +140,7 @@ export function menuGroupOf(item: NavItem): MoreGroup | undefined {
 }
 
 /**
- * Mobil alt çubuk dört sekme: Piyasa · Bilanço · Mercek · Menü.
+ * Mobil alt çubuk beş sekme: Bugün · Piyasa · Bilanço · Mercek · Menü.
  *
  * VERİ MODELİ ÇUBUĞUN KENDİSİ. Favoriler bir dönem burada `inBottomBar`
  * işaretliydi ve AppShell o yuvayı basarken sessizce Mercek'e çeviriyordu:
@@ -220,13 +221,17 @@ export function menuGroupOf(item: NavItem): MoreGroup | undefined {
    Yukarıdaki yedi sekmeli ölçümler önceki düzenin karar kaydıdır. */
 export const NAV_ITEMS: NavItem[] = [
   {
-    /* Alt çubukta YOK: mastheaddeki logo zaten buraya götürüyor ve o logo
-       mobilde her ekranın tepesinde duruyor. Sekmeyi kaldırınca kalan dörde
-       daha geniş dokunma alanı düşüyor — beş sekme 390px'de sıkışıktı. */
+    /* ALT ÇUBUĞUN İLK SEKMESİ (1 Ocak 2027; sahibinin isteği: "Apple, Google
+       gibi büyük şirketlerin tasarım kalıplarına uygun olsun"). iOS ve
+       Material'da ana ekran sekme çubuğunun ilk öğesidir; bizde yalnız
+       logodan dönülüyordu ve ana sayfada hiçbir sekme yanmıyordu. Eski itiraz
+       "beş sekme 390px'de sıkışık"tı: etiket 14 → 13 ve kenar payı 4 → 2
+       piksel, 360'ta sekme 67 × 56 piksel (ölçüm TabBar.module.css). */
     href: "/",
     label: (t) => t.nav.today,
     icon: Bell,
-    inBottomBar: false,
+    inBottomBar: true,
+    tabIcon: House,
   },
   {
     href: "/piyasalar",

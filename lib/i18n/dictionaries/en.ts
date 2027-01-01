@@ -1835,7 +1835,7 @@ const en: typeof tr = {
     privacy: "Privacy",
     contact: "Contact",
     builtBy: "Ahmet Akyapı",
-    copyright: "© 2026 Opening Bell",
+    copyright: "© {year} Opening Bell",
     disclaimer: "Not Investment Advice",
     digestTitle: "Weekly Recap",
     digestHint: "Every Sunday morning: the week's earnings behind you and the calendar ahead, in one email.",

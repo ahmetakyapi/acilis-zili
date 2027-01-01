@@ -62,3 +62,11 @@ test("bütün satırlar akışta ve sonuç bekliyorsa panel boş kalır", () => 
   assert.equal(split.panel.length, 0);
   assert.equal(split.inFlow.length, 2);
 });
+
+test("kapalı uçlu fon, piyasa değeri büyük olsa da şirketten sonra gelir ve kaybolmaz", () => {
+  const split = splitEarningsToday(
+    [row("TPR"), row("SMOL"), row("AMCR", 0.2)],
+    ctx({ isFund: (symbol) => symbol !== "SMOL" }),
+  );
+  assert.deepEqual(split.panel.map((r) => r.symbol), ["SMOL", "AMCR", "TPR"]);
+});

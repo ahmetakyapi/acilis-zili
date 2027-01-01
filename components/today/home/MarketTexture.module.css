@@ -67,7 +67,7 @@
    açıklaması tek birim gibi okunuyor, aradaki boşluk "kopmuş" durmuyor. */
 /* Punto bölüm başlığı basamağı (TodayExperience.module.css → "BÖLÜM
    BAŞLIĞI TEK BASAMAK"): 40/700 → clamp(25,2.8vw,36)/600. */
-.bandHead { --head:clamp(23px,2.1vw,29px); padding-bottom:10px; border-bottom:1px solid var(--line-soft); display:flex; flex-direction:column; gap:6px; }
+.bandHead { --head:var(--section-title); padding-bottom:10px; border-bottom:1px solid var(--line-soft); display:flex; flex-direction:column; gap:6px; }
 @media (min-width:768px) {
   .bandHead { flex-direction:row; flex-wrap:wrap; align-items:baseline; gap:4px 18px; }
   .bandHead p { translate:0 calc(var(--head) * -.12); padding-left:18px; border-left:1px solid var(--line-strong); }
@@ -495,7 +495,7 @@ a.extreme:active { transform:scale(.992); }
    (`data-tone`; karar lib/market-texture.ts → pickLabel): hepsi artıdayken
    sağ uç "↑ En Az Yükselen" yeşil, karışıkta oksuz gövde tonu. */
 /* Açık: sıralı tam ızgara, uç künyeleri yok. */
-/* Diğer temalar her genişlikte yön tonlu (sektör karolarıyla aynı dil). */
+/* Diğer temalar her genişlikte NÖTR zeminli (1 Ocak 2027; önce yön tonluydu). */
 /* UÇ TEMA KARTLARI YAN YANA, HER GENİŞLİKTE (aynı istek). 640+ kartlar
    alt alta ve tam genişlikteydi: beş-sekiz logoluk satırla iki kart tema
    kolonunu ~250 piksel tutuyor, sektör kolonu iki uca inince kolonlar
@@ -522,6 +522,18 @@ a.extreme:active { transform:scale(.992); }
   .extremes .splitLegend > span { display:flex; align-items:center; gap:3px; }
   .extremes .extremeEmpty { display:flex; }
 }
+/* TABLETTE KÜNYE VE HAP AYRI SATIR (1 Ocak 2027). 768'de yarım kart 158
+   piksel: "En Güçlü Tema" üç satıra kırılıp medyan hapının altına giriyordu
+   (22 piksel taşma, `olc.mjs`). Hap telefondaki gibi künyenin altına iner. */
+@media (min-width:640px) and (max-width:1023px) {
+  .extremes { grid-template-rows:repeat(5,auto); }
+  .extremes .extreme { grid-row:span 5; }
+  .extremes .extremeTop { grid-column:1 / -1; }
+  .extremes .extremeFigure { grid-column:1 / -1; grid-row:2; justify-self:start; margin-top:6px; }
+  .extremes .extremeTitle { grid-row:3; }
+  .extremes .members { grid-row:4; }
+  .extremes .split { grid-row:5; }
+}
 /* 640–1279: yarım kart 200–300 piksel; logo + sembol/yüzde yan yana
    sığmıyor, üyeler birbirine biniyordu (1024, ölçüldü). Telefondaki gibi
    logo üstte, yüzde altında, sembol yok. */
@@ -542,7 +554,7 @@ a.extreme:active { transform:scale(.992); }
      sütun — solda en çok yükselen iki, sağda en çok düşen iki fon. Karo
      yön tonunda: simge + ad üstte, iri yüzde ve kalın şerit altta.
    · Temalar: iki uç kart (logolar) yerinde; diğer temalar iki sütunda
-     yön tonlu ince karolar (ad + medyan aynı satırda), dördü açık,
+     ince karolar (zemin 1 Ocak 2027'den beri nötr; ad + medyan aynı satırda), dördü açık,
      kalanı katlamada. Akan çip denendi: satırlar düzensiz kırıldı.
    ========================================================================== */
 @media (max-width:639px) {
@@ -669,24 +681,24 @@ a.extreme:active { transform:scale(.992); }
   .sectorBody input:not(:checked) ~ .bars > li[data-cross] { margin-top:0; padding-top:0; border-top:0; }
 }
 
-/* ---- Diğer temalar: tonlu karo + üye şeridi ---- */
+/* ---- Diğer temalar: nötr karo + üye şeridi ----
+   ISI YIKAMASI KALKTI (1 Ocak 2027). Düşüş gününde sekiz karo sekiz pembe
+   blok oluyordu (canlı, 31 Aralık kapanışı) ve aynı yönü yüzde, şerit ve
+   sayım zaten üç kez söylüyordu. Kart zemini nötr (arayuz.md → Görsel Dil);
+   yön yüzdede ve şeritte. */
 .themeTiles { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:0; padding:0; list-style:none; }
 @media (min-width:1024px) { .themeTiles { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 @media (min-width:1280px) { .themeTiles { grid-template-columns:repeat(4,minmax(0,1fr)); } }
 .themeTiles > li { display:flex; min-width:0; }
 .themeTile {
-  --tone:var(--flat); --wash:0%;
+  --tone:var(--flat);
   display:flex; flex:1; flex-direction:column; gap:6px; min-width:0; min-height:44px;
   padding:10px 12px 11px; border-radius:12px; color:inherit;
-  background:color-mix(in oklab, var(--tone) var(--wash), var(--surface-sunken));
+  background:var(--surface-sunken);
   transition:background-color 180ms var(--ease-brand);
 }
 .themeTile[data-tone="up"] { --tone:var(--up); }
 .themeTile[data-tone="down"] { --tone:var(--down); }
-.themeTile[data-level="1"] { --wash:4%; }
-.themeTile[data-level="2"] { --wash:7%; }
-.themeTile[data-level="3"] { --wash:10%; }
-.themeTile[data-level="4"] { --wash:13%; }
 .themeTile:focus-visible { outline:2px solid var(--line-focus); outline-offset:1px; }
 @media (hover:hover) and (pointer:fine) {
   .themeTile:hover { background:color-mix(in oklab, var(--primary) 7%, var(--surface-sunken)); }
@@ -720,7 +732,7 @@ a.extreme:active { transform:scale(.992); }
 @media (max-width:639px) {
   .others input:not(:checked) ~ .themeTiles > li[data-phone-fold] { display:none; }
   .themeTile { padding:9px 10px 10px; }
-  .themeTileName { font-size:13px; }
+  .themeTileName { font-size:14px; }
   .themeTilePct { font-size:21px; }
 }
 
@@ -734,7 +746,7 @@ a.extreme:active { transform:scale(.992); }
   .band { position:relative; }
   .stampRow {
     position:absolute; top:16px; right:calc(var(--panel-inset) - 1px);
-    display:flex; align-items:center; height:calc(clamp(23px,2.1vw,29px) * 1.1);
+    display:flex; align-items:center; height:calc(var(--section-title) * 1.1);
     max-width:calc(100% - 26em);
   }
 }

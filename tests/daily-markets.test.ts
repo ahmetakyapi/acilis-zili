@@ -30,8 +30,9 @@ test("selects newer official series, preserves its previous close, and falls bac
 });
 test("Treasury joins previous year when first year has too few observations",async()=>{
  const original=globalThis.fetch,key=process.env.FRED_API_KEY;process.env.FRED_API_KEY='fixture';
+ /* 1 Ocak: gelecek tarihli gözlem reddedilir; "01-02" yılın ilk günü testi düşürdü (2027). */
  const year=new Date().getUTCFullYear(), urls:string[]=[];
- globalThis.fetch=async input=>{const url=String(input);urls.push(url);if(url.includes('stlouisfed'))return new Response('',{status:503});return new Response(xml(`${url.endsWith(String(year))?year:year-1}-01-02`,url.endsWith(String(year))?'5':'4'));};
+ globalThis.fetch=async input=>{const url=String(input);urls.push(url);if(url.includes('stlouisfed'))return new Response('',{status:503});return new Response(xml(`${url.endsWith(String(year))?year:year-1}-01-01`,url.endsWith(String(year))?'5':'4'));};
  resetSharedMemo();try{const r=await getDailyMarketSeries({seriesId:'DGS10',slug:'yield-10y',units:'lin'});assert.ok(r.ok);assert.equal(r.data.latestValue,5);assert.equal(r.data.prevValue,4);assert.ok(urls.some(u=>u.endsWith(String(year-1))));}finally{globalThis.fetch=original;if(key===undefined)delete process.env.FRED_API_KEY;else process.env.FRED_API_KEY=key;}
 });
 

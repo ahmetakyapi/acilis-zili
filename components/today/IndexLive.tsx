@@ -228,6 +228,7 @@ export function IndexLive({
      kazanırız"). Damga kartların altında kendi satırını tutuyordu; şimdi
      başlık satırında, görünüm anahtarının solunda, sağa yaslı. Telefonda
      başlığın altına iner (TodayExperience.module.css → `.indexStamp`).
+     1 Ocak 2027: geniş ekranda da başlığın altında tek satır.
      Başlıksız kullanımda yeri eskisi gibi destenin altı. */
   const stamp = (
     <DataStamp

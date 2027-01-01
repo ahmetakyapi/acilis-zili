@@ -1,3 +1,4 @@
+import { isFundName } from "@/components/earnings/fund-name";
 import { indexMemberOf, isSecondaryShareClass } from "@/db/seed/indices";
 import type { SymbolMeta } from "@/lib/data";
 import { shortCompanyName } from "@/lib/seo-titles";
@@ -65,8 +66,10 @@ export function weekAheadDays(
       followed: isSpotlight(symbol),
       member: indexMemberOf(symbol),
       cap: profiles[symbol]?.marketCap ?? 0,
+      fund: isFundName(profiles[symbol]?.name),
     })).sort((a, b) =>
       Number(b.followed) - Number(a.followed) ||
+      Number(a.fund) - Number(b.fund) || // fon gizlenmez, şirketten sonra gelir
       b.cap - a.cap ||
       Number(!!b.member) - Number(!!a.member) ||
       Number(!!b.logo) - Number(!!a.logo) ||

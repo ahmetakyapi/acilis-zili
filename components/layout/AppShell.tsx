@@ -128,7 +128,7 @@ export function AppShell({
      zaten prop olarak taşıyor. */
   const L = (path: string) => withLocale(path, locale);
 
-  /* Alt çubuk: Piyasa · Bilanço · Mercek · Menü.
+  /* Alt çubuk: Bugün · Piyasa · Bilanço · Mercek · Menü.
      Giriş yapmamış kullanıcıda Favoriler sekmesi ÇIKMAZ SOKAKTI — sayfa onu
      doğrudan /giris'e atıyor, yani dört sekmeden biri o kullanıcı için içerik
      değil bir duvardı. Yuvaya bir süre "Giriş Yap" yazıldı ve bu daha da kötü
@@ -164,9 +164,8 @@ export function AppShell({
    * yerde" oluyordu. O ekranların tamamı mobilde Menü'nün altında yaşıyor,
    * dolayısıyla eşleşme bulunamadığında işaret Menü'ye düşer.
    *
-   * Ana sayfa istisna: alt çubukta bilerek sekmesi yok (marka logosu zaten
-   * oraya götürüyor), orada hiçbir şey işaretlenmez — yoksa ana sayfa
-   * "Menü'deymişsin" gibi görünürdü.
+   * Ana sayfa 1 Ocak 2027'den beri kendi sekmesinde ("Bugün"; gerekçe
+   * nav-items.ts). `isActive` onu yalnız tam yolda işaretler.
    */
   const matchedBottom =
     bottomItems.find((item) => item.href !== "/menu" && isActive(pathname, item.href)) ??
@@ -184,7 +183,7 @@ export function AppShell({
      diyordu. Aynı tuzağın masthead sürümü `isActive()` içinde yazılı. */
   const barePath = stripLocale(pathname);
   const activeBottomKey =
-    barePath === "/" ? null : (matchedBottom?.key ?? "/menu");
+    barePath === "/" ? "/" : (matchedBottom?.key ?? "/menu");
 
   /* BOŞ DOKUNMA DİNLEYİCİSİ — iOS Safari'de `:active` bunsuz hiç çalışmıyor.
      Basma geri bildirimi (globals.css → "DOKUNMATİKTE BASMA İZİ") `:active`
@@ -403,7 +402,7 @@ export function AppShell({
 
       {ticker}
 
-      {/* ---- Mobil alt gezinme — 4 sekme, dokunma hedefi min 64px ---- */}
+      {/* ---- Mobil alt gezinme — 5 sekme, dokunma hedefi min 64px ---- */}
       <nav
         className={cn(
           /* ALT DOLGU TABAN DEĞERLİ. `viewport-fit=auto`ya geçtikten sonra

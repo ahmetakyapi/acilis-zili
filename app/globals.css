@@ -53,6 +53,9 @@
   --panel-fixed: #ffffff;
   --surface-sunken: #f2f4f8;
 
+  /* Ana sayfanın tam genişlik bantlarının başlığı (1 Ocak 2027): akış,
+     sektörler ve haberler 25 / 29 / 31 diye üç ayrı boydaydı. 1440'ta 28. */
+  --section-title: clamp(1.4375rem, 1.95vw, 1.75rem);
   --text-strong: #15161a;
   /* Açıklama ile künye aynı tondaydı. Gövde bir basamak koyulaşır,
      başlık ile uzun okuma metni kendi tonlarını korur. İki temanın

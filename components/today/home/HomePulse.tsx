@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { FoldToggle } from "@/components/ui/FoldToggle";
 import { EmptyState, Panel, PanelHeader, PanelLink } from "@/components/ui/primitives";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import {
@@ -49,6 +50,8 @@ export async function HomePulse({ locale, t }: { locale: Locale; t: Dictionary }
 }
 
 const SCORE_MAX = 100;
+/** Telefonda katlamadan görünen gösterge. */
+const PHONE_READINGS = 2;
 /* Yay: 200 × 108 görüş kutusu, yarıçap 88, kalınlık 8 (132 piksellik
    çizimde ~5 piksel: ortak şerit ölçüsü). */
 const ARC = { cx: 100, cy: 100, r: 88, stroke: 8 } as const;
@@ -181,6 +184,9 @@ export function HomePulseView({
             <span className={styles.axisMid}>{SCORE_MAX / 2}</span>
             <span data-tone="up">{P.axisAppetite}</span>
           </div>
+          {/* TELEFONDA İKİ GÖSTERGE AÇIK (1 Ocak 2027): beş satır 390'da panelin
+              üçte ikisiydi; cevap yaydaki puan. Ötekiler yerinde açılır. */}
+          <FoldToggle id="nabiz-gostergeleri" phone hiddenCount={Math.max(0, snapshot.readings.length - PHONE_READINGS)} more={t.compact.showAll} less={t.compact.showLess}>
           <ul className={styles.list} data-draw>
             {snapshot.readings.map((reading, index) => {
               /* İmdeki sayı ile tarafın adı aynı yuvarlanmış puandan
@@ -189,7 +195,7 @@ export function HomePulseView({
               const { shown, side } = pulseReading(score);
               const tone = pulseTone(side);
               return (
-                <li key={reading.key} title={hints[reading.key]}>
+                <li key={reading.key} title={hints[reading.key]} data-fold={index >= PHONE_READINGS ? "" : undefined}>
                   <span className={styles.sr}>
                     {P.readingAria
                       .replace("{name}", names[reading.key])
@@ -212,6 +218,7 @@ export function HomePulseView({
               );
             })}
           </ul>
+          </FoldToggle>
         </div>
       </div>
     </Panel>

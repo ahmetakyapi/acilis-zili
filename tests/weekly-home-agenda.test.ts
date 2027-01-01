@@ -86,3 +86,15 @@ test("profil yoksa yerel ad kullanılır, adı bilinmeyen sembol yinelenmez", ()
   });
   assert.deepEqual(day.preview.map((row) => row.name), ["Oracle", undefined]);
 });
+
+test("önizlemede fon, piyasa değeri büyük olsa da şirketten sonra gelir; sayıya dahildir", () => {
+  const day = "2026-12-15";
+  const result = weekAheadDays(
+    { ok: true, rows: [] },
+    { ok: true, rows: [{ symbol: "ZZFA", reportDate: day }, { symbol: "ZZCO", reportDate: day }] },
+    "tr",
+    { ZZFA: { name: "Nuveen Municipal Value Fund", marketCap: 5e9 }, ZZCO: { name: "Zz Co", marketCap: 1e9 } },
+  );
+  assert.deepEqual(result.days[0].preview.map((p) => p.symbol), ["ZZCO", "ZZFA"]);
+  assert.equal(result.days[0].reports, 2);
+});

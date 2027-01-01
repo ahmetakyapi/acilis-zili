@@ -2344,7 +2344,7 @@ const tr = {
     privacy: "KVKK ve Gizlilik",
     contact: "İletişim",
     builtBy: "Ahmet Akyapı",
-    copyright: "© 2026 Açılış Zili",
+    copyright: "© {year} Açılış Zili",
     disclaimer: "Yatırım Tavsiyesi Değildir",
     digestTitle: "Haftanın Özeti",
     digestHint: "Her pazar sabahı geride kalan haftanın bilançoları ve yeni haftanın takvimi, tek postada.",

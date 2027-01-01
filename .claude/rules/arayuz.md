@@ -182,8 +182,9 @@ kontrastlar sahibinin makinesindeki `~/dev-starter/knowledge/themes/acilis-zili.
   isteği, 29 Kasım: "hepsi aynı padding'le olmalı, tutarlı olmalılar", 1
   Aralık'ta masaüstüne genişledi: "bazı şeyler solda, bazıları ondan biraz
   daha dışarda başlıyor"); panel `h2` `PanelHeader` ölçüsü
-  (`text-lead`, 18/600), küçük kart başlığı 14/600, bölüm başlığı
-  `clamp(25px,2.8vw,36px)`/600; display sayı 700, harf aralığı −0,03em;
+  (`text-lead`, 18/600; ana sayfanın ≥1280 ana kolonunda 21, rayda 18),
+  küçük kart başlığı 14/600, bölüm başlığı `clamp(25px,2.8vw,36px)`/600,
+  ana sayfanın bant başlıkları tek jeton `--section-title` (23–28); display sayı 700, harf aralığı −0,03em;
   ağırlıklar 400 gövde, 500 künye/etiket, 600 kart ve bölüm başlığı, 700 yalnız
   ekranın tek kahraman sayısı ve şirket sembolü; satırda en çok bir kalın öğe
   (19 Aralık 2026, sahibinin isteği: "kalın detayları iyileştirelim, göz yoran

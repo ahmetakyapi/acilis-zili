@@ -56,6 +56,8 @@ export type EarningsSplitContext = {
   analyzed: ReadonlySet<string>;
   watched: ReadonlySet<string>;
   marketCap: (symbol: string) => number | null | undefined;
+  /** Kapalı uçlu fon mu (`isFundName`). Verilmezse hiçbiri fon sayılmaz. */
+  isFund?: (symbol: string) => boolean;
 };
 
 export type EarningsSplit<R> = {
@@ -85,7 +87,13 @@ export function splitEarningsToday<R extends SplitRow>(rows: readonly R[], ctx: 
     });
     (flow && !reported(row) ? inFlow : panel).push(row);
   }
-  panel.sort((a, b) => Number(reported(b)) - Number(reported(a)) || cap(b) - cap(a));
+  /* FON ŞİRKETTEN SONRA (1 Ocak 2027). Canlıda beş satırın dördü kapalı uçlu
+     fondu ("Nuveen Municipal…", HBK ve gelir tireli): piyasa değeri dolu
+     olduğu için küçük gerçek şirketin önüne geçiyorlardı. Bilanço
+     takviminin kuralı (`components/earnings/fund-name.ts`): gizlenmez, sona
+     iner; sonucu gelmiş fon da beklenen şirketten sonra gelir. */
+  const fund = (row: R) => Number(ctx.isFund?.(row.symbol) ?? false);
+  panel.sort((a, b) => fund(a) - fund(b) || Number(reported(b)) - Number(reported(a)) || cap(b) - cap(a));
   inFlow.sort((a, b) => cap(b) - cap(a));
   return { panel, inFlow };
 }

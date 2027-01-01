@@ -54,10 +54,10 @@ test("every strip and more item carries a hint for the panel row", () => {
   for (const item of [...strip, ...more]) assert.ok(item.hint, item.href);
 });
 
-test("bottom bar stays Markets, Earnings, Close-Up, Menu", () => {
+test("bottom bar is Home, Markets, Earnings, Close-Up, Menu", () => {
   assert.deepEqual(
     NAV_ITEMS.filter((item) => item.inBottomBar).map((item) => item.href),
-    ["/piyasalar", "/bilancolar", "/mercek", "/menu"],
+    ["/", "/piyasalar", "/bilancolar", "/mercek", "/menu"],
   );
 });
 

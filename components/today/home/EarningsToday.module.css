@@ -7,6 +7,11 @@
    sağ kenarı aynı (ad 670, zaman 817, HBK 901, gelir 985), satır 57 piksel
    (değişmedi), yatay taşma 0. 390'da ölçü hücreleri gizli (eski EPS
    sütunu gibi), satır 57. */
+/* Basılan ölçü sütunu kadar iz (EarningsToday.tsx → "BOŞ SÜTUN ÇİZİLMEZ"):
+   boş iz genişlik almaz ama 16 piksellik aralığını bırakırdı. */
+.list { --figures: max-content max-content; }
+.list[data-figures="1"] { --figures: max-content; }
+.list[data-figures="0"] { --figures: ; }
 .list > li { transition: background-color 180ms var(--ease-brand); }
 
 .figure { justify-items: end; gap: 1px; min-width: 4.25rem; text-align: right; }
@@ -59,7 +64,7 @@
 .frame { container: earnings / inline-size; }
 .list { display: grid; grid-template-columns: auto minmax(0, 1fr) max-content; column-gap: 12px; }
 @media (min-width: 640px) {
-  .list { grid-template-columns: auto minmax(0, 1fr) max-content max-content max-content; column-gap: 16px; }
+  .list { grid-template-columns: auto minmax(0, 1fr) max-content var(--figures); column-gap: 16px; }
 }
 .cap, .capEmpty { display: none; }
 @container earnings (min-width: 700px) {
@@ -68,7 +73,7 @@
      12-18 piksel taşıp "Piyasa Değ" diye kesiliyordu (`olc.mjs`, beş satır;
      hafta sonu görünümü). Taban en uzun olağan değeri taşır; daha uzunu
      için başlık sarar (`.capHead`). Ölçüm: taşan künye 5 → 0 (768). */
-  .list { grid-template-columns: auto fit-content(16rem) minmax(8.5rem, 1fr) max-content max-content max-content; }
+  .list { grid-template-columns: auto fit-content(16rem) minmax(8.5rem, 1fr) max-content var(--figures); }
   .cap { display: grid; gap: 7px; align-content: center; min-width: 0; }
   .capEmpty { display: block; }
 }
