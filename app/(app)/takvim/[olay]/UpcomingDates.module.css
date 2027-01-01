@@ -23,7 +23,7 @@
 
 .row { position:relative; display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; column-gap:14px; min-height:52px; padding:9px 0; }
 .when { display:flex; min-width:0; flex-direction:column; gap:1px; }
-.when strong { font-size:17px; font-weight:600; line-height:21px; letter-spacing:-.01em; color:var(--text-strong); }
+.when strong { font-size:17px; font-weight:600; line-height:21px; letter-spacing:var(--track-title); color:var(--text-strong); }
 .sub { font-size:13px; font-weight:400; line-height:16px; color:var(--text-muted); }
 .tags { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:6px; }
 .tag { display:inline-flex; align-items:center; height:22px; padding:0 8px; border-radius:999px; background:var(--surface-sunken); font-size:13px; font-weight:600; line-height:1; color:var(--text-body); white-space:nowrap; }

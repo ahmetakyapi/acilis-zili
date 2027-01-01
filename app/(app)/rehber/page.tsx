@@ -349,7 +349,7 @@ function TopicHeading({
           <span aria-hidden className={`numeral ${guideStyles.topicNo}`}>
             {String(index + 1).padStart(2, "0")}
           </span>
-          <h2 className="display-ink display-ink-tight min-w-0 text-title font-semibold tracking-[-0.03em]">
+          <h2 className="display-ink display-ink-tight min-w-0 text-title font-semibold tracking-[var(--track-display)]">
             {guideTopicLabel(topic, locale)}
           </h2>
         </div>
@@ -439,7 +439,7 @@ function TopicView({
           <span aria-hidden className={`numeral ${guideStyles.topicNo}`}>
             {String(GUIDE_TOPICS.findIndex((entry) => entry.key === topic) + 1).padStart(2, "0")}
           </span>
-          <h2 className="display-ink display-ink-tight w-fit text-title font-semibold tracking-[-0.03em]">
+          <h2 className="display-ink display-ink-tight w-fit text-title font-semibold tracking-[var(--track-display)]">
             {guideTopicLabel(topic, locale)}
           </h2>
           <span className="numeral text-small text-muted">
@@ -688,7 +688,7 @@ function ArticleGrid({
                 var; iki liste artık aynı dili konuşuyor. */}
             <div className="flex items-start gap-3">
               <GlyphTile glyph={article.glyph} size={36} />
-              <h3 className="display-ink display-ink-tight min-w-0 flex-1 text-read font-semibold leading-[20px] tracking-[-0.02em] [text-wrap:balance]">
+              <h3 className="display-ink display-ink-tight min-w-0 flex-1 text-read font-semibold leading-[20px] tracking-[var(--track-title)] [text-wrap:balance]">
                 {article.title}
               </h3>
             </div>

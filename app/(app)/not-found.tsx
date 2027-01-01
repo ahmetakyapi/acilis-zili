@@ -41,7 +41,7 @@ export default async function NotFound() {
 
       <div className="flex flex-col gap-2.5">
         <p className="tote display-ink text-[54px] leading-none">404</p>
-        <h1 className="text-title font-bold tracking-[-0.02em] text-strong">
+        <h1 className="text-title font-bold tracking-[var(--track-title)] text-strong">
           {t.errors.notFoundTitle}
         </h1>
         <p className="text-base leading-relaxed text-body">

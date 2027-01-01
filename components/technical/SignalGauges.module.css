@@ -31,7 +31,7 @@
 .rsiValue[data-tone="up"] { stroke:var(--up); }
 .rsiValue[data-tone="down"] { stroke:var(--down); }
 .rsiDot { fill:var(--text-strong); stroke:var(--premium-surface); stroke-width:2; }
-.rsiText { font-size:18px; font-weight:600; letter-spacing:-.02em; fill:var(--text-strong); }
+.rsiText { font-size:18px; font-weight:600; letter-spacing:var(--track-title); fill:var(--text-strong); }
 
 /* Giriş — bir kez; şerit/yay önce, nokta en son. 10 Kasım: süreler
    800/900/320 ms idi, merdivene bağlandı (`--draw`, `--mark`). */

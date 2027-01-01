@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Schibsted_Grotesk } from "next/font/google";
+import { Google_Sans_Flex } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { headers } from "next/headers";
 import { InkSplashScript } from "@/components/ink/InkSplash";
@@ -21,33 +21,29 @@ import "@/components/iso/bridge.css";
  * dairesel referans oluşur ve sessizce çöker. Bu yüzden `-face` soneki.
  */
 /**
- * Tek aile — Schibsted Grotesk. Manşetten kicker'a kadar her rol bu ailenin
- * ağırlık basamaklarıyla ayrışır; ikinci bir aile yok. SAYILAR DA aynı aile,
- * ayrı bir mono yüklenmez.
+ * Tek aile — Google Sans Flex (1 Ocak 2027). Her rol bu ailenin ağırlık
+ * basamaklarıyla ayrışır; ikinci bir aile ve ayrı bir mono yüklenmez.
  *
- * Bu künye bir dönem "gövdede açık `tnum` sütunları hizalar" diyordu ve
- * ARTIK YANLIŞ: `tnum` kökte KAPALI (bkz. `app/globals.css` § Sayısal
- * okumalar). Schibsted Grotesk'te `tnum` virgülü ve noktayı da rakam
- * genişliğine çekiyor, "8,97" ekranda "8 , 97" diye çıkıyordu. Cümle
- * Archivo döneminden kalmıştı; iki dosya birbirine zıt şey söylüyordu.
- * Hiza artık sütunların SAĞA yaslanmasıyla kuruluyor.
+ * Öncesinde Schibsted Grotesk vardı. Sahibinin sözü: "çok karışık duruyor,
+ * bazı şeyler fontlardan dolayı da olabilir … google apple design systemleri
+ * gibi". Inter ile birlikte canlı ekranda yan yana denendi: haber kökenli
+ * dar grotesk sayı yoğun kartta rakamları birbirine yaklaştırıyordu; bu
+ * ailenin rakamları açık, genişliği eskisine en yakın (satırlar yeniden
+ * kırılmıyor).
  *
- * Önce Archivo vardı. Haber-editoryal kökenli bu grotesk sıkı başlıkta daha
- * karakterli, 400'de gövde metni olarak daha sessiz; ekosistemde Mimio da
- * aynı aileye geçmişti (`~/dev-starter/knowledge/themes/mimio.md`).
+ * `opsz` ekseni ŞART: 13 piksellik künye açık, 44 piksellik sayı sıkı
+ * çiziliyor; elle harf aralığının işini o görüyor (globals.css →
+ * `--track-display`). `weight` verilmiyor: aile değişken, tek dosya.
  *
- * 800 de yükleniyor: manşet ve geri sayım 700'de yeterince ayrışmıyordu.
+ * `tnum` kökte KAPALI kalır (globals.css → "Sayısal okumalar"); hiza
+ * sütunların sağa yaslanmasıyla kurulur.
  *
  * Tuzak (yukarıdaki not): `variable` adı @theme token adıyla aynı olamaz.
  */
-/* `weight` VERİLMİYOR — aile değişken (variable) ve ağırlık ekseni 400-900.
-   Bir dönem `weight: ["400","500","600","700","800"]` yazıyordu; ölçüldü,
-   üretilen dosya sayısını ve boyutunu DEĞİŞTİRMİYOR: next/font değişken
-   sürüm varken onu çekiyor ve build çıktısı iki dosyada kalıyor (latin,
-   latin-ext · 20 KB + 46 KB). Liste yalnızca "beş ayrı ağırlık iniyor" gibi
-   okunuyordu, o yüzden kaldırıldı. Tailwind'in font-medium/semibold/bold
-   sınıfları ekseni kullanıyor, görsel çıktı aynı. */
-const bodyFace = Schibsted_Grotesk({
+const bodyFace = Google_Sans_Flex({
+  axes: ["opsz"],
+  // Yedek yüz elle yazıldı (globals.css → "Body Fallback"): next/font bu ailenin ölçüsünü bilmiyor.
+  adjustFontFallback: false,
   variable: "--font-body-face",
   subsets: ["latin", "latin-ext"],
   display: "swap",

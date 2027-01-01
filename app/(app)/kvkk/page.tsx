@@ -40,7 +40,7 @@ export default async function PrivacyPage() {
     <ScrollProgress />
     <article className={`${polish.legal} mx-auto flex w-full flex-col gap-7`}>
       <header className="flex flex-col gap-3">
-        <h1 className="display-ink w-fit text-subdisplay font-bold leading-[1.12] tracking-[-0.035em] sm:text-display">
+        <h1 className="display-ink w-fit text-subdisplay font-bold leading-[1.12] tracking-[var(--track-display)] sm:text-display">
           {t.legal.privacyTitle}
         </h1>
         <p className="numeral text-small text-muted">
@@ -58,7 +58,7 @@ export default async function PrivacyPage() {
 
       <section className="flex flex-col gap-7">
         <header className="flex flex-col gap-3">
-          <h2 className="display-ink w-fit text-heading font-semibold leading-[1.14] tracking-[-0.035em] sm:text-subdisplay">
+          <h2 className="display-ink w-fit text-heading font-semibold leading-[1.14] tracking-[var(--track-display)] sm:text-subdisplay">
             {t.legal.disclaimerTitle}
           </h2>
         </header>

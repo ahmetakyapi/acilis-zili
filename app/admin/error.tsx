@@ -58,7 +58,7 @@ export default function AdminError({
       <div className="flex flex-col gap-2.5">
         {/* `h1` — sayfa başlığını her bölüm kendisi basıyor (layout artık
             `h1` taşımıyor) ve hata ekranı o sayfanın YERİNE geliyor. */}
-        <h1 className="text-title font-bold tracking-[-0.025em] text-strong">
+        <h1 className="text-title font-bold tracking-[var(--track-display)] text-strong">
           Panel Yüklenemedi
         </h1>
         <p className="text-base leading-relaxed text-body">

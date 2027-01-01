@@ -113,7 +113,7 @@ export function PanelHeader({
            bölüm başlığı 600, 700 yalnız ekranın tek kahraman sayısında.
            Bir ekranda 6–9 panel başlığı 700'de art arda kalın satır
            kümesi kuruyordu; başlığı degrade ve 17 piksel zaten ayırıyor. */
-        <h2 className="display-ink display-ink-tight w-fit min-w-0 text-balance wrap-anywhere text-lead font-semibold tracking-[-0.015em]">
+        <h2 className="display-ink display-ink-tight w-fit min-w-0 text-balance wrap-anywhere text-lead font-semibold tracking-[var(--track-title)]">
           {title}
         </h2>
       )}
@@ -222,7 +222,7 @@ export function PageHeader({
       <div className={cn("min-w-0 page-heading-copy", share && "flex-1")}>
         <div className={share ? "page-title-row" : undefined}>
           <SectionTitle section={section}>
-            <h1 className="display-ink w-fit text-heading font-bold tracking-[-0.03em] sm:text-display">
+            <h1 className="display-ink w-fit text-heading font-bold tracking-[var(--track-display)] sm:text-display">
               {title}
             </h1>
           </SectionTitle>
@@ -593,7 +593,7 @@ export function LogoTile({
       data-morph={morph}
       data-cc={cardAttr}
       className={cn(
-        "logo-letters numeral flex shrink-0 items-center justify-center font-bold tracking-[-0.02em] text-primary-ink",
+        "logo-letters numeral flex shrink-0 items-center justify-center font-bold tracking-[var(--track-title)] text-primary-ink",
         step.box,
         /* HARF 12 PİKSEL (10 Kasım, telefon turu). Küçük karolarda
            `text-micro` (8) idi: globals.css bunu "metin olmayan işaret"
@@ -601,7 +601,7 @@ export function LogoTile({
            iki harf (ölçüldü 390: yatırımcı kartlarında "SP", "IE" 8
            piksel). İki kalın harf 12 pikselde ≈ 16 piksel, 22'lik karoya
            sığıyor; sıkı harf aralığı geniş çiftler ("WM") için. */
-        size === "xs" || size === "sm" ? "text-tiny tracking-[-0.05em]" : "text-tiny",
+        size === "xs" || size === "sm" ? "text-tiny tracking-[var(--track-display)]" : "text-tiny",
         className,
       )}
     >
@@ -784,14 +784,18 @@ export function DataStamp({
       )}
     >
       {quiet && live && <span className="sm:hidden">IEX Real-Time Price</span>}
-      <span className={hush}>{sourceLabel}</span>
+      {/* TELEFONDA KAYNAK ADI DÜŞER (1 Ocak 2027). 390'da "Alpaca · SIP · 31
+          Aralık 23:59 Güncellendi · 15 Dakika Gecikmeli" iki satıra sarıyor,
+          ikinci satır yetim bir noktayla başlıyordu. Okura gereken yaş ve
+          gecikme; kaynak yalnız ikisi de varken susar, IEX atfı hiç susmaz. */}
+      <span className={hush ?? (time && delayed && !live ? "max-sm:hidden" : undefined)}>{sourceLabel}</span>
       {/* AYRAÇ ÖĞESİNE BAĞLI (28 Kasım, Tur 5): nokta ayrı bir flex öğesiydi,
           360'ta satır "… Güncellendi ·" diye noktada bitip sıradaki öğe alt
           satıra iniyordu. Her nokta kendinden sonraki öğeyle tek kutu; satır
           noktanın ÖNÜNDE kırılır. */}
       {time && (
         <span className={cn("inline-flex items-center gap-x-1.5", hush)}>
-          <span aria-hidden>·</span>
+          <span aria-hidden className={delayed && !live ? "max-sm:hidden" : undefined}>·</span>
           {/* Cümle TEK PARÇA: sözcük sırası sözlükten geliyor. Parça parça
               birleştirilince İngilizcede "5:05 PM updated" çıkıyordu. */}
           <span className="numeral">

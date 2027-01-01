@@ -55,7 +55,7 @@
 .capitalHead { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 12px; }
 .capitalHead > span:first-child { font-size:15px; font-weight:600; color:var(--text-body); }
 .capitalFigure { display:inline-flex; align-items:baseline; gap:8px; }
-.capitalFigure > b { font-size:24px; font-weight:700; line-height:1.1; letter-spacing:-.03em; color:var(--text-strong); }
+.capitalFigure > b { font-size:24px; font-weight:700; line-height:1.1; letter-spacing:var(--track-display); color:var(--text-strong); }
 .capitalFigure > small { font-size:13px; font-weight:500; color:var(--text-muted); }
 /* Şerit fon başına parça. Ton kademesi rütbeden (`data-rank` 0-3):
    ilk üçü `--bar-soft`un kendisinden açılan üç kademe, kalan fonlar tek
@@ -92,7 +92,7 @@
 
 .gridSection { display:grid; gap:12px; min-width:0; }
 .gridHead { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 20px; }
-.gridTitle { display:flex; align-items:baseline; gap:8px; font-size:18px; font-weight:600; letter-spacing:-.02em; color:var(--text-strong); }
+.gridTitle { display:flex; align-items:baseline; gap:8px; font-size:18px; font-weight:600; letter-spacing:var(--track-title); color:var(--text-strong); }
 .gridTitle > span { font-size:16px; font-weight:400; color:var(--text-muted); }
 .leanLegend { display:flex; flex-wrap:wrap; gap:6px; }
 .leanLegend > li {
@@ -152,7 +152,7 @@
 
 .tileHead { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:10px; }
 .tileId { display:flex; min-width:0; flex-direction:column; gap:1px; }
-.tileId > b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:16px; font-weight:600; letter-spacing:-.01em; color:var(--text-strong); transition:color .18s var(--ease-brand); }
+.tileId > b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:16px; font-weight:600; letter-spacing:var(--track-title); color:var(--text-strong); transition:color .18s var(--ease-brand); }
 .tileId > small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; color:var(--text-muted); }
 
 /* Ölçü bloğu: künye ÜSTTE, sayı altında, çizgi en altta (6 Kasım).
@@ -169,8 +169,8 @@
 .measure[data-end] > * { text-align:right; }
 .measure > small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; font-weight:500; color:var(--text-muted); }
 /* Display sayı 700 / −0,03em (ortak ölçü; önce 650 / −0,045em). */
-.measure > strong { font-size:28px; font-weight:600; line-height:1; letter-spacing:-.03em; color:var(--text-strong); white-space:nowrap; }
-.measure > b { font-size:16px; font-weight:600; line-height:1.2; letter-spacing:-.01em; color:var(--text-body); white-space:nowrap; }
+.measure > strong { font-size:28px; font-weight:600; line-height:1; letter-spacing:var(--track-display); color:var(--text-strong); white-space:nowrap; }
+.measure > b { font-size:16px; font-weight:600; line-height:1.2; letter-spacing:var(--track-title); color:var(--text-body); white-space:nowrap; }
 /* "40 İşlem": birim sayıya bitişik, sayının puntosunda değil. */
 .measureUnit { font-size:16px; font-weight:600; letter-spacing:0; color:var(--text-body); }
 .tile[data-closed] .measure > strong { color:var(--text-body); }
@@ -309,7 +309,7 @@ a.stockCard:focus-visible { outline:2px solid var(--line-focus); outline-offset:
 .stockId { display:flex; min-width:0; flex-direction:column; line-height:1.2; }
 .stockId > b { font-size:16px; font-weight:600; color:var(--text-strong); transition:color .2s var(--ease-brand); }
 .stockId > small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; color:var(--text-muted); }
-.stockNet { font-size:17px; font-weight:600; letter-spacing:-.02em; }
+.stockNet { font-size:17px; font-weight:600; letter-spacing:var(--track-title); }
 .stockNet[data-tone="up"] { color:var(--up); }
 .stockNet[data-tone="down"] { color:var(--down); }
 .stockNet[data-tone="flat"] { color:var(--flat); }
@@ -357,7 +357,7 @@ a.stockCard:focus-visible { outline:2px solid var(--line-focus); outline-offset:
 @container (max-width:200px) {
   .tileId { grid-column:1 / -1; }
   .holdingList { gap:4px; }
-  .holdingText > b { font-size:14px; letter-spacing:-.02em; }
+  .holdingText > b { font-size:14px; letter-spacing:var(--track-title); }
 }
 /* `.tileHead` kabın kendisi: kap sorgusu ona işlemez, hiza ekran sorgusunda.
    Komşu kartın künyesi uzun olunca portre ve ad satırı esneyip ortalanıyordu. */

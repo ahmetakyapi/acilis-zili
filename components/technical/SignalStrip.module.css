@@ -37,7 +37,7 @@
 
 .signalDetail { align-self:start; text-wrap:pretty; font-size:13px; line-height:1.45; color:var(--text-muted); }
 
-.signal strong { display:block; font-size:19px; line-height:1.15; font-weight:600; letter-spacing:-.03em; color:var(--text-strong); }
+.signal strong { display:block; font-size:19px; line-height:1.15; font-weight:600; letter-spacing:var(--track-display); color:var(--text-strong); }
 
 /* ---- Kırılımlar ---- */
 @media (max-width: 1023px) {

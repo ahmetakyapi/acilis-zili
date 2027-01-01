@@ -12,14 +12,14 @@
 /* Mercek dizininin manşet, arşiv ve çip kuralları 18 Ekim'de
    components/stories/MercekIndex.module.css'e taşındı. */
 .masthead { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:end; gap:24px; padding:12px 0 23px; border-bottom:1px solid var(--line); }
-.masthead h1 { margin-top:9px; font-size:var(--heading-page); line-height:1.04; letter-spacing:-.05em; color:var(--text-strong); font-weight:600; }
+.masthead h1 { margin-top:9px; font-size:var(--heading-page); line-height:1.04; letter-spacing:var(--track-display); color:var(--text-strong); font-weight:600; }
 .mastheadDescription { max-width:52ch; padding-bottom:4px; font-size:16px; line-height:1.7; color:var(--text-body); text-wrap:pretty; }
 .curriculum { padding:25px 28px; border:1px solid var(--line); border-radius:23px; background:var(--premium-surface); }
-.curriculum h2 { font-size:24px; font-weight:600; letter-spacing:-.035em; }
+.curriculum h2 { font-size:24px; font-weight:600; letter-spacing:var(--track-display); }
 .curriculum > p { font-size:16px; line-height:1.65; margin-top:0; }
 .curriculum > div > span { font-size:13px; }
 .topicHeading > div { padding-block:16px; border-top:1px solid var(--line-strong); }
-.topicHeading h2 { font-size:29px; line-height:1.2; letter-spacing:-.035em; }
+.topicHeading h2 { font-size:29px; line-height:1.2; letter-spacing:var(--track-display); }
 .topicHeading > div > span { font-size:29px; font-weight:500; }
 .articleGrid { gap:18px; }
 .guideCard > div { padding:24px; gap:17px; border-radius:19px; transition:border-color .3s var(--ease-brand),background-color .3s var(--ease-brand); }

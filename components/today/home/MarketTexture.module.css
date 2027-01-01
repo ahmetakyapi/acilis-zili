@@ -72,7 +72,7 @@
   .bandHead { flex-direction:row; flex-wrap:wrap; align-items:baseline; gap:4px 18px; }
   .bandHead p { translate:0 calc(var(--head) * -.12); padding-left:18px; border-left:1px solid var(--line-strong); }
 }
-.bandHead h2 { width:fit-content; max-width:100%; color:var(--text-strong); font-size:var(--head); font-weight:600; letter-spacing:-.035em; line-height:1.1; }
+.bandHead h2 { width:fit-content; max-width:100%; color:var(--text-strong); font-size:var(--head); font-weight:600; letter-spacing:var(--track-display); line-height:1.1; }
 .bandHead p { max-width:56ch; color:var(--text-body); font-size:var(--text-read); line-height:1.5; }
 
 /* `.themesPart` yalnız Suspense sınırının kabı: çocukları bant ızgarasına
@@ -96,7 +96,7 @@
 /* BAŞLIK BLOK, İM SATIR İÇİ (10 Ekim). `inline-flex` başlığın taban
    çizgisi metinden değil İLK öğeden, yani içi boş imden geliyordu: künye
    imin dibine hizalanıp metnin 8–10 piksel altına düşüyordu (ölçüldü). */
-.partHead h3 { color:var(--text-strong); font-size:var(--head); font-weight:600; letter-spacing:-.02em; line-height:1.2; }
+.partHead h3 { color:var(--text-strong); font-size:var(--head); font-weight:600; letter-spacing:var(--track-title); line-height:1.2; }
 /* MAVİ DİKEY İM KALKTI (14 Kasım, görsel tur). Başlığın önünde 3 piksellik
    mavi bir çubuk vardı (9 Ekim); sayfada başka hiçbir başlık taşımıyordu ve
    başlık dilinin dördüncü deyimiydi (display degrade, panel başlığı, plaka,
@@ -121,14 +121,14 @@
 .gaugeLane { stroke:var(--line-soft); }
 .gaugeUp { stroke:var(--up); }
 .gaugeDown { stroke:var(--down); }
-.gauge b { position:absolute; inset-inline:0; bottom:-2px; color:var(--text-strong); font-size:36px; font-weight:600; letter-spacing:-.03em; line-height:1; text-align:center; }
-.gauge b small { color:var(--text-muted); font-size:18px; font-weight:600; letter-spacing:-.01em; }
+.gauge b { position:absolute; inset-inline:0; bottom:-2px; color:var(--text-strong); font-size:36px; font-weight:600; letter-spacing:var(--track-display); line-height:1; text-align:center; }
+.gauge b small { color:var(--text-muted); font-size:18px; font-weight:600; letter-spacing:var(--track-title); }
 .gaugeCopy { display:grid; gap:6px; min-width:0; }
 /* Medyan ölçerin yanında bandın asıl okuması: künye üstte, sayı 32/700
    yön renginde; genişlik sözü altında sakin künye. */
 .gaugeMedian { display:grid; gap:2px; }
 .gaugeMedianLabel { color:var(--text-muted); font-size:13px; font-weight:600; line-height:1.3; }
-.gaugeMedian b { font-size:32px; font-weight:600; letter-spacing:-.03em; line-height:1.05; }
+.gaugeMedian b { font-size:32px; font-weight:600; letter-spacing:var(--track-display); line-height:1.05; }
 .gaugeCopy .breadth { font-size:15px; white-space:normal; }
 .gaugeCopy .breadth b { font-size:16px; }
 @media (max-width:639px) {
@@ -205,9 +205,6 @@
   padding:19px 20px 18px; border-radius:16px; background:var(--surface-sunken); color:inherit;
   transition:background-color 180ms var(--ease-brand), transform 200ms var(--ease-brand);
 }
-.extreme::after { content:""; position:absolute; top:0; left:20px; right:20px; height:3px; border-radius:0 0 3px 3px; background:var(--flat); }
-.extreme[data-tone="up"]::after { background:var(--up); }
-.extreme[data-tone="down"]::after { background:var(--down); }
 .extreme:focus-visible { outline:2px solid var(--line-focus); outline-offset:1px; }
 a.extreme:active { transform:scale(.992); }
 @media (hover:hover) and (pointer:fine) { a.extreme:hover { background:color-mix(in oklab, var(--primary) 5%, var(--surface-sunken)); } }
@@ -245,7 +242,7 @@ a.extreme:active { transform:scale(.992); }
 /* Dış bağlantı oku ortak ölçüde: (2,−2), 200 ms. */
 .extremeArrow { flex-shrink:0; color:var(--primary); transition:transform 200ms var(--ease-brand); }
 @media (hover:hover) { .extreme:hover .extremeArrow { transform:translate(2px,-2px); } }
-.extremeTitle { min-width:0; color:var(--text-strong); font-size:22px; font-weight:600; letter-spacing:-.025em; line-height:1.2; text-wrap:balance; }
+.extremeTitle { min-width:0; color:var(--text-strong); font-size:22px; font-weight:600; letter-spacing:var(--track-display); line-height:1.2; text-wrap:balance; }
 /* MEDYAN HAPTA (28 Kasım): 34–50 puntoluk display sayı → ortak değişim hapı
    (`ChangePill`, 12/700). Kartın kahramanı üyelerin logoları. */
 .extremeFigure { flex-shrink:0; justify-self:end; }
@@ -275,7 +272,7 @@ a.extreme:active { transform:scale(.992); }
    12/600 gövde tonundaydı; şimdi Schibsted 13/700, güçlü ton, hafif açık
    harf aralığı — logonun altında okunan ikinci kimlik. */
 .memberSym { color:var(--text-strong); font-size:15px; font-weight:700; letter-spacing:.02em; line-height:1.3; }
-.memberPct { font-size:16px; font-weight:600; letter-spacing:-.02em; line-height:1.3; white-space:nowrap; text-align:center; }
+.memberPct { font-size:16px; font-weight:600; letter-spacing:var(--track-title); line-height:1.3; white-space:nowrap; text-align:center; }
 
 /* YÜKSELEN / DÜŞEN ŞERİDİ: 12 piksel, parçalar üye sayısıyla orantılı,
    arada 3 piksel; dış uçlar yuvarlak. Gerekçe MarketTexture.tsx. */
@@ -314,7 +311,6 @@ a.extreme:active { transform:scale(.992); }
 @media (max-width:767px) {
   .band { gap:18px; padding:18px calc(var(--panel-inset) - 1px) 16px; }
   .extreme { gap:12px; padding:17px 16px 16px; }
-  .extreme::after { left:16px; right:16px; }
   .extremeTitle { font-size:18px; }
   .extremeSkeleton { height:176px; }
 }
@@ -337,16 +333,15 @@ a.extreme:active { transform:scale(.992); }
      hücresinden 2 piksel taşıyordu (sahte veride tek basamaklıydı). Yan
      dolgu 12 → 10, üye aralığı 4 → 2: hücre ~40 → ~43 piksel. */
   .extreme { display:grid; grid-template-rows:subgrid; grid-row:span 5; gap:0; padding:15px 10px 13px; border-radius:14px; }
-  .extreme::after { left:10px; right:10px; }
   .extremeHead, .extremeId { display:contents; }
   .extremeTop { grid-row:1; align-items:flex-start; justify-content:space-between; }
   .extremeFigure { grid-row:2; justify-self:start; margin-top:8px; }
-  .extremeTitle { grid-row:3; margin-top:8px; font-size:16px; line-height:1.25; letter-spacing:-.015em; }
+  .extremeTitle { grid-row:3; margin-top:8px; font-size:16px; line-height:1.25; letter-spacing:var(--track-title); }
   .members { grid-row:4; grid-template-columns:repeat(3,minmax(0,1fr)); column-gap:2px; margin-top:11px; }
   .memberLogo { margin-bottom:3px; }
   .memberLogo > span { width:32px; height:32px; }
   .memberSym { display:none; }
-  .memberPct { font-size:13px; letter-spacing:-.03em; }
+  .memberPct { font-size:13px; letter-spacing:var(--track-display); }
   .split { grid-row:5; gap:5px; margin-top:11px; }
   .splitBar { height:8px; }
   .splitLegend { gap:4px; }
@@ -460,7 +455,6 @@ a.extreme:active { transform:scale(.992); }
    ayrı ölçekte kaldığından aralarında yalnızca başlıklar boyunca hizalama var. */
 @media (min-width:640px) {
   .extreme { gap:8px; padding:12px 13px 10px; border-radius:12px; }
-  .extreme::after { left:13px; right:13px; height:2px; }
   .extremeTitle { font-size:18px; }
   .members { grid-template-columns:repeat(auto-fit,minmax(96px,1fr)); }
   .member { display:grid; grid-template-columns:auto minmax(0,1fr); gap:0 6px; align-items:center; }
@@ -507,7 +501,6 @@ a.extreme:active { transform:scale(.992); }
 @media (min-width:640px) {
   .extremes { grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(4,auto); gap:10px; }
   .extremes .extreme { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:subgrid; grid-row:span 4; gap:0 8px; padding:12px 14px 11px; }
-  .extremes .extreme::after { left:14px; right:14px; }
   .extremes .extremeHead, .extremes .extremeId { display:contents; }
   .extremes .extremeTop { grid-column:1; grid-row:1; align-self:center; }
   .extremes .extremeArrow { display:none; }
@@ -597,7 +590,7 @@ a.extreme:active { transform:scale(.992); }
      kalıptı. Çubuğun işini şerit yapıyor; satır = simge + ad + yüzde,
      ≥ 44 piksel. Açılınca on bir satır iki sütunda.
    ========================================================================== */
-.gaugeVerdict { display:inline-flex; align-items:center; gap:5px; min-width:0; color:var(--text-strong); font-size:16px; font-weight:600; letter-spacing:-.01em; line-height:1.25; }
+.gaugeVerdict { display:inline-flex; align-items:center; gap:5px; min-width:0; color:var(--text-strong); font-size:16px; font-weight:600; letter-spacing:var(--track-title); line-height:1.25; }
 .gaugeVerdict[data-tone="up"] svg { color:var(--up); }
 .gaugeVerdict[data-tone="down"] svg { color:var(--down); }
 
@@ -662,7 +655,7 @@ a.extreme:active { transform:scale(.992); }
 .barName small { color:var(--text-muted); font-size:13px; font-weight:500; }
 .barLane { --lane-h:6px; --bar-h:10px; --notch-out:5px; }
 .barLane .value-bar { animation-delay:calc(var(--i) * 30ms); }
-.barPct { color:var(--tone); font-size:17px; font-weight:600; letter-spacing:-.02em; text-align:right; white-space:nowrap; }
+.barPct { color:var(--tone); font-size:17px; font-weight:600; letter-spacing:var(--track-title); text-align:right; white-space:nowrap; }
 .barRow[data-tone="flat"] .barPct { color:var(--text-muted); }
 .barRow[data-quiet] .barPct { opacity:.72; }
 @media (max-width:1279px) {
@@ -709,7 +702,7 @@ a.extreme:active { transform:scale(.992); }
   min-width:0; color:var(--text-strong); font-size:15px; font-weight:600; line-height:1.25; text-wrap:balance;
   transition:color 180ms var(--ease-brand);
 }
-.themeTilePct { margin-top:auto; color:var(--tone); font-size:26px; font-weight:600; letter-spacing:-.02em; line-height:1.1; white-space:nowrap; }
+.themeTilePct { margin-top:auto; color:var(--tone); font-size:26px; font-weight:600; letter-spacing:var(--track-title); line-height:1.1; white-space:nowrap; }
 .themeTile[data-tone="flat"] .themeTilePct { color:var(--text-muted); }
 .themeTileSplit { display:flex; align-items:center; gap:8px; min-width:0; }
 .themeTileBar { display:flex; flex:1; gap:2px; height:5px; min-width:0; overflow:hidden; border-radius:999px; }
@@ -752,4 +745,13 @@ a.extreme:active { transform:scale(.992); }
 }
 @media (prefers-reduced-motion:reduce) {
   .barRow, .barName, .themeTile, .themeTileName { transition:none; }
+}
+
+/* TEMALAR SADELEŞTİ (1 Ocak 2027; sahibinin sözü: "çok karışık duruyor").
+   Uç kartın tepe şeridi kalktı (yön hapta ve etikette yazılı). Telefonda
+   logonun altındaki üye yüzdeleri de yok: yarım kartta yedi yüzde
+   yarışıyordu, kartın cevabı medyan. */
+.extreme { border-radius:18px; }
+@media (max-width:639px) {
+  .extremes .memberPct, .memberPct { display:none; }
 }

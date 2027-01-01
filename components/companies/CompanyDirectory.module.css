@@ -17,7 +17,7 @@ header.hero.hero.hero {
 /* 900 px genişlikte İngilizce başlık butona 6 px taşıyordu. */
 .identity > img { margin-inline:-8px -6px; flex-shrink:1; min-width:52px; }
 .title { flex:1; min-width:min-content; }
-.title h1 { width:fit-content; font-size:var(--heading-page); line-height:1.1; font-weight:700; letter-spacing:-.046em; margin:0; }
+.title h1 { width:fit-content; font-size:var(--heading-page); line-height:1.1; font-weight:700; letter-spacing:var(--track-display); margin:0; }
 .coverage { display:flex; align-items:center; gap:4px 12px; margin:6px 0 0; flex-wrap:wrap; }
 .coverage > div { display:flex; align-items:baseline; gap:4px; font-size:15px; line-height:1.25; }
 .coverage > div + div::before { content:""; display:block; width:4px; height:4px; align-self:center; border-radius:50%; margin-right:8px; background:var(--line-strong); }

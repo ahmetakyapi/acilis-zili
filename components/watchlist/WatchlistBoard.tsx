@@ -166,7 +166,7 @@ export function WatchlistBoard({
             <span className="mb-3">
               <InkCanvas scene="heroSleep" seed={5} className="h-[104px] w-[111px]" />
             </span>
-            <h2 className="text-read font-semibold tracking-[-0.01em] text-strong">
+            <h2 className="text-read font-semibold tracking-[var(--track-title)] text-strong">
               {labels.emptyAll}
             </h2>
             <p className="max-w-sm text-sm leading-relaxed text-body">
@@ -453,7 +453,7 @@ function DeleteListConfirm({
       className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-line-soft bg-down-wash px-4 py-3 sm:px-5"
     >
       <div className="min-w-0 flex-1 basis-56">
-        <p id={questionId} className="text-read font-semibold tracking-[-0.01em] text-strong [overflow-wrap:anywhere]">
+        <p id={questionId} className="text-read font-semibold tracking-[var(--track-title)] text-strong [overflow-wrap:anywhere]">
           {labels.deleteListQuestion.replace("{name}", list.name)}
         </p>
         <p id={hintId} className="mt-0.5 text-small text-body">
@@ -587,7 +587,7 @@ function ListPanel({
         />
       ) : (
       <div className="flex items-center justify-between gap-3 border-b border-line-soft px-4 py-3 sm:px-5">
-        <h2 className="flex min-w-0 flex-1 items-center gap-2.5 text-read font-semibold tracking-[-0.01em] text-strong">
+        <h2 className="flex min-w-0 flex-1 items-center gap-2.5 text-read font-semibold tracking-[var(--track-title)] text-strong">
           <span
             aria-hidden
             className={cn(

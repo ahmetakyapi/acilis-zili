@@ -24,7 +24,7 @@
 .breadthFigures { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
 .breadthSide { display: flex; align-items: baseline; gap: 8px; }
 .breadthRight { justify-content: flex-end; }
-.breadthNumber { font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem); font-weight: 600; line-height: 1; letter-spacing: -0.03em; }
+.breadthNumber { font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem); font-weight: 600; line-height: 1; letter-spacing: var(--track-display); }
 .breadthWord { font-size: var(--text-small); font-weight: 600; color: var(--text-muted); }
 .strip { --line-soft: var(--line); }
 .flat { font-size: var(--text-tiny); color: var(--text-muted); }

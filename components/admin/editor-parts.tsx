@@ -303,7 +303,7 @@ export function EditorBasligi({
             Yazılar · {tur}
           </Link>
         </p>
-        <h1 className="display-ink w-fit text-heading font-bold tracking-[-0.03em] sm:text-display">
+        <h1 className="display-ink w-fit text-heading font-bold tracking-[var(--track-display)] sm:text-display">
           {baslik}
         </h1>
         <p className="mt-[7px] max-w-3xl text-sm leading-relaxed text-body">
@@ -622,7 +622,7 @@ export function OnizlemePaneli({
               değişiyor. Başlık sitenin başlık dilinde (degrade mürekkep). */}
           {kunye && kunye.baslik.trim() && (
             <header className="mb-5 border-b border-line-soft pb-4">
-              <p className="display-ink text-[1.625rem] font-bold leading-[1.15] tracking-[-0.03em] text-strong">
+              <p className="display-ink text-[1.625rem] font-bold leading-[1.15] tracking-[var(--track-display)] text-strong">
                 {kunye.baslik}
               </p>
               {kunye.giris?.trim() && (

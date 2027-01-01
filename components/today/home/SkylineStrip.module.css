@@ -50,7 +50,7 @@
      ekranlar arası denetim — sayfada tek başına duran ara basamaktı). */
   font-size: var(--text-lead);
   font-weight: 600;
-  letter-spacing: -0.015em;
+  letter-spacing: var(--track-title);
   line-height: 1.2;
 }
 .titleLink {
@@ -111,7 +111,7 @@
 .figureValue {
   font-size: 1.5rem;
   font-weight: 600;
-  letter-spacing: -0.035em;
+  letter-spacing: var(--track-display);
   line-height: 1.05;
   white-space: nowrap;
 }
@@ -213,4 +213,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .titleLink, .open svg { transition: none; }
+}
+
+/* TELEFONDA TEK CEVAP (1 Ocak 2027; "çok karışık duruyor"). Günün cümlesi
+   ("Nasdaq 100 %1,30 Yükseldi …") altındaki yüzdeyi ve sektör etiketlerini
+   sözle yineliyordu; 390'da üç satır. Dar kapta yüzde, oran ve siluet. */
+@container (max-width: 599.98px) {
+  .story { display: none; }
 }

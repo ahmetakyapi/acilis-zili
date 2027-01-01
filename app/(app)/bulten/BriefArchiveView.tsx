@@ -217,7 +217,7 @@ async function ArchiveBoard({
                 ve paylaş satırı manşetin üstündeydi; artık altında, mercek
                 kapağındaki künye satırıyla aynı yerde. Haftalık kaydın
                 kurgu satırı bilerek manşetten önce kalıyor (aşağıdaki not). */}
-            <Headline lang={brief.locale} className="text-title font-semibold leading-tight tracking-[-0.03em] text-strong sm:text-heading">
+            <Headline lang={brief.locale} className="text-title font-semibold leading-tight tracking-[var(--track-display)] text-strong sm:text-heading">
               {brief.headline}
             </Headline>
             <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">

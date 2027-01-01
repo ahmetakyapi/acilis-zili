@@ -17,7 +17,7 @@
 /* ---- Baş: başlık + özet solda, portföyün nabzı sağda ---- */
 .lead { display:grid; gap:14px; container-type:inline-size; }
 @container (min-width:620px) { .lead { grid-template-columns:minmax(0,1fr) auto; column-gap:28px; align-items:start; } }
-.headline { color:var(--text-strong); font-size:clamp(19px, 2vw, 23px); font-weight:600; letter-spacing:-.025em; line-height:1.22; text-wrap:balance; }
+.headline { color:var(--text-strong); font-size:clamp(19px, 2vw, 23px); font-weight:600; letter-spacing:var(--track-display); line-height:1.22; text-wrap:balance; }
 .summary { margin-top:8px; max-width:68ch; color:var(--text-body); font-size:var(--text-read); line-height:1.65; }
 .pulse { display:flex; flex-wrap:wrap; gap:10px; }
 .pulse > div { display:flex; flex-direction:column; gap:6px; min-width:132px; padding:11px 12px; border-radius:12px; background:var(--surface-sunken); }

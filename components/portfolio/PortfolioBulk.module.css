@@ -49,7 +49,7 @@
 .failList svg { flex: none; margin-top: 2px; color: var(--brass); }
 .failList strong { font-weight: 600; color: var(--text-strong); }
 
-.symbol { font-weight: 700; letter-spacing: -0.005em; color: var(--text-strong); }
+.symbol { font-weight: 700; letter-spacing: var(--track-title); color: var(--text-strong); }
 
 /* ---- Toplam: önce → sonra ---- */
 .totals {
@@ -59,7 +59,7 @@
 .totals > div { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
 .totals > div:last-child { text-align: right; }
 .totalLabel { font-size: var(--text-small); color: var(--text-muted); }
-.totalValue { font-size: 20px; font-weight: 700; letter-spacing: -0.03em; color: var(--text-strong); white-space: nowrap; }
+.totalValue { font-size: 20px; font-weight: 700; letter-spacing: var(--track-display); color: var(--text-strong); white-space: nowrap; }
 .totalArrow { padding-bottom: 3px; color: var(--text-muted); }
 
 /* ---- Fark satırı: kompakt kart ---- */

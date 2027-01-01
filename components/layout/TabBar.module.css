@@ -77,7 +77,7 @@
   overflow: hidden;
   font-size: var(--text-tiny); /* beş sekme, 360'ta 67 piksel (1 Ocak 2027) */
   font-weight: 600;
-  letter-spacing: -0.005em;
+  letter-spacing: var(--track-title);
   line-height: 1.15;
   text-overflow: ellipsis;
   white-space: nowrap;

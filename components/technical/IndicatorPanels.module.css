@@ -23,7 +23,7 @@
 
 .indicatorTag { margin-left:auto; font-size:13px; font-weight:500; text-align:right; }
 
-.bigFigure { font-size:26px; line-height:1.1; font-weight:600; letter-spacing:-.04em; color:var(--text-strong); }
+.bigFigure { font-size:26px; line-height:1.1; font-weight:600; letter-spacing:var(--track-display); color:var(--text-strong); }
 
 /* Sayısal sıkı aralık ATR'nin küçük açıklama etiketine sızmasın: 320px'de
    "Fiyata Oranı" tek kelime gibi görünüyordu. */
@@ -39,7 +39,7 @@
 
 .row dt { color:var(--text-body); }
 
-.row dd { display:flex; align-items:baseline; gap:8px; font-weight:600; color:var(--text-strong); letter-spacing:-.02em; }
+.row dd { display:flex; align-items:baseline; gap:8px; font-weight:600; color:var(--text-strong); letter-spacing:var(--track-title); }
 
 /* GÖSTERGE RAYLARI TEK DİLDE (18 Ekim). Kulvar `--line-soft`, şerit 5
    piksel, sıfır/eşik çizgisi `--line-strong` — CLAUDE.md'deki grafik dili.
@@ -148,7 +148,7 @@
 
 .rsiDial text { fill:var(--text-muted); font-size:10px; }
 
-.rsiValue { position:absolute; bottom:8%; left:0; right:0; text-align:center; color:var(--text-strong); font-size:30px; font-weight:600; line-height:1; letter-spacing:-.045em; }
+.rsiValue { position:absolute; bottom:8%; left:0; right:0; text-align:center; color:var(--text-strong); font-size:30px; font-weight:600; line-height:1; letter-spacing:var(--track-display); }
 
 .rsiValue span { display:block; margin-top:5px; font-size:13px; color:var(--text-muted); letter-spacing:0; }
 
@@ -212,7 +212,7 @@
 
 .rsiDial { flex:none; width:100%; max-width:280px; margin-inline:auto; }
 
-.rsiValue { font-size:36px; font-weight:600; letter-spacing:-.03em; }
+.rsiValue { font-size:36px; font-weight:600; letter-spacing:var(--track-display); }
 
 .rsiZones { grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px; padding-top:12px; border-top:1px solid var(--line-soft); }
 
@@ -220,6 +220,6 @@
 
 .volumeRatio { margin-top:0; padding-top:0; gap:10px; }
 
-.volumeRatio .bigFigure { font-weight:600; letter-spacing:-.03em; }
+.volumeRatio .bigFigure { font-weight:600; letter-spacing:var(--track-display); }
 
 .volumeRatio + .rows { margin-top:2px; }

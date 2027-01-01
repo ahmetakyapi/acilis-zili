@@ -11,7 +11,7 @@
 /* Başlık satırı: solda h1, sağda ekranın tek denetimi (varsa). h1'in dış
    boşluğu satıra taşınıyor; denetim onunla ortalanıyor. */
 .heroTitle { display:flex; align-items:center; justify-content:space-between; gap:10px 16px; margin:0 0 13px; }
-.hero h1 { margin:10px 0 13px; font-size:var(--heading-page); line-height:1.04; letter-spacing:-.055em; font-weight:600; color:var(--text-strong); }
+.hero h1 { margin:10px 0 13px; font-size:var(--heading-page); line-height:1.04; letter-spacing:var(--track-display); font-weight:600; color:var(--text-strong); }
 .heroTitle h1 { margin:0; }
 /* Telefonda paylaş en sağda. Hafta/Ay gibi ek bir denetim varsa başlıkla
    yarışmak yerine aynı kapağın sonraki satırına geçer. */
@@ -47,7 +47,7 @@
 .metrics { display:flex; flex-wrap:wrap; gap:20px 34px; margin-top:24px; }
 .metrics > div { display:flex; flex-direction:column; gap:5px; }
 .metrics dt { order:2; font-size:13px; color:var(--text-muted); }
-.metrics dd { font-size:26px; line-height:1.15; letter-spacing:-.04em; font-weight:550; color:var(--text-strong); }
+.metrics dd { font-size:26px; line-height:1.15; letter-spacing:var(--track-display); font-weight:550; color:var(--text-strong); }
 .visualHeading { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:22px; font-size:16px; font-weight:600; color:var(--text-strong); }
 .visualHeading > span { font-size:13px; font-weight:450; color:var(--text-muted); }
 .distribution { display:grid; gap:18px; }
@@ -163,7 +163,7 @@
 /* Kompakt bant (sekmeli bölümler) başlığı ölçüye yaklaştı (31 Ekim, görsel denetim: 36 px
    öteki sayfaların 56'sının yanında başka bir sitenin başlığı gibiydi). Bandın tek satır kuralı
    için tam ölçü değil, bir kademe aşağısı. */
-.hero[data-compact] .compactTitle h1 { grid-area:title; margin:0; font-size:clamp(30px,3vw,46px); line-height:1.1; letter-spacing:-.045em; }
+.hero[data-compact] .compactTitle h1 { grid-area:title; margin:0; font-size:clamp(30px,3vw,46px); line-height:1.1; letter-spacing:var(--track-display); }
 .compactDescription { grid-area:desc; min-width:0; max-width:72ch; margin:0; font-size:16px; line-height:1.45; color:var(--text-body); text-wrap:pretty; }
 .compactActions { grid-area:actions; display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:8px; }
 .compactActions.compactActions > :global(*) { margin:0; }

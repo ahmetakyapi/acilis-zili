@@ -20,7 +20,7 @@
 .form { display: flex; flex-direction: column; gap: 10px; }
 .fieldRow { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 14px; }
 .now { display: flex; flex-direction: column; gap: 7px; padding-bottom: 14px; text-align: right; }
-.now strong { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; color: var(--text-strong); }
+.now strong { font-size: 18px; font-weight: 600; letter-spacing: var(--track-title); color: var(--text-strong); }
 .hint { min-height: 1.35em; font-size: var(--text-small); line-height: 1.35; color: var(--text-body); }
 .hint [data-direction="above"] { color: var(--up); }
 .hint [data-direction="below"] { color: var(--down); }
@@ -38,12 +38,12 @@
 .row[data-hit] { border-color: color-mix(in srgb, var(--brass) 45%, var(--line)); background: color-mix(in srgb, var(--brass-wash) 55%, var(--premium-surface)); }
 .rowMain { display: flex; min-width: 0; flex: 1 1 auto; flex-direction: column; gap: 8px; }
 .rowHead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
-.rowSymbol { font-size: var(--text-read); font-weight: 700; letter-spacing: -0.01em; color: var(--text-strong); }
+.rowSymbol { font-size: var(--text-read); font-weight: 700; letter-spacing: var(--track-title); color: var(--text-strong); }
 .rowSymbol:hover { color: var(--primary-ink); }
 .rowDirection { font-size: var(--text-small); font-weight: 600; }
 .rowDirection[data-direction="above"] { color: var(--up); }
 .rowDirection[data-direction="below"] { color: var(--down); }
-.rowTarget { margin-left: auto; font-size: 18px; font-weight: 600; letter-spacing: -0.01em; color: var(--text-strong); }
+.rowTarget { margin-left: auto; font-size: 18px; font-weight: 600; letter-spacing: var(--track-title); color: var(--text-strong); }
 /* Kurulduğu fiyattan hedefe alınan yol — çubuk bir büyüklük, yargı değil;
    ton etkileşim mavisi, hedefe ulaşınca pirinç. */
 .track { position: relative; height: 4px; overflow: hidden; border-radius: 2px; background: var(--rail-track); }

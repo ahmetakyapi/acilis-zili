@@ -41,7 +41,7 @@
   border-bottom: 1px solid var(--line-soft);
 }
 .grabber { grid-column: 1 / -1; justify-self: center; width: 40px; height: 4px; border-radius: 99px; background: var(--line-strong); }
-.sheetTitle { font-size: 18px; font-weight: 600; letter-spacing: -0.015em; color: var(--text-strong); }
+.sheetTitle { font-size: 18px; font-weight: 600; letter-spacing: var(--track-title); color: var(--text-strong); }
 .iconButton { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -8px; border-radius: 12px; color: var(--text-muted); cursor: pointer; transition: background-color .2s var(--ease-brand), color .2s var(--ease-brand); }
 .iconButton:hover { background: var(--surface-sunken); color: var(--text-strong); }
 .iconButton:focus-visible { outline: 2px solid var(--line-focus); outline-offset: -2px; }
@@ -146,7 +146,7 @@
 }
 .pickedText { display: flex; min-width: 0; flex-direction: column; gap: 1px; }
 .pickedLine { display: flex; align-items: center; gap: 6px; }
-.pickedSymbol { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; color: var(--text-strong); }
+.pickedSymbol { font-size: 18px; font-weight: 700; letter-spacing: var(--track-title); line-height: 1.2; color: var(--text-strong); }
 .pickedCheck { flex: none; width: 18px; height: 18px; padding: 2.5px; border-radius: 99px; background: var(--up-wash); color: var(--up); }
 .pickedName { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--text-small); color: var(--text-muted); }
 
@@ -168,7 +168,7 @@
 .moneyField[data-invalid] { border-color: var(--down); }
 .moneyPrefix { padding: 0 4px 0 14px; font-size: 18px; font-weight: 600; color: var(--text-muted); }
 .moneyInput::placeholder { color: var(--text-muted); font-weight: 500; }
-.moneyInput { flex: 1 1 auto; min-width: 0; height: 100%; padding-right: 14px; border: 0; background: transparent; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; color: var(--text-strong); outline: none; }
+.moneyInput { flex: 1 1 auto; min-width: 0; height: 100%; padding-right: 14px; border: 0; background: transparent; font-size: 20px; font-weight: 600; letter-spacing: var(--track-title); color: var(--text-strong); outline: none; }
 
 /* Öneri satırı yalnızca hisse seçilince yer tutuyor: seçimden önce 40
    piksellik boş yuva fiyatla "Not Ekle" arasında ~64 piksellik bir delik
@@ -193,7 +193,7 @@
 .summaryInner { display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: 14px; background: var(--surface-sunken); }
 .summaryRow { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .summaryLabel { font-size: var(--text-small); color: var(--text-muted); }
-.summaryValue { font-size: 20px; font-weight: 700; letter-spacing: -0.015em; color: var(--text-strong); }
+.summaryValue { font-size: 20px; font-weight: 700; letter-spacing: var(--track-title); color: var(--text-strong); }
 .summaryValueSoft { font-size: 16px; font-weight: 600; color: var(--text-body); }
 .summaryNote { font-size: var(--text-small); line-height: 1.4; color: var(--text-muted); }
 

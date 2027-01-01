@@ -49,7 +49,7 @@
 /* 10 Kasım 2026: bölüm başlığı ve numarası ortak basamakta
    (`.claude/rules/arayuz.md` → Ortak ölçüler): sabit 25 (telefonda 21) →
    clamp(25px,2.8vw,36px); 1440'ta 36, 390'da 25. Ağırlık başlıkta 600. */
-.topicNo, .topicSticky > .topicRow > .topicNo { flex-shrink:0; font-size:clamp(25px,2.8vw,36px); font-weight:600; line-height:1; letter-spacing:-.03em; color:var(--ch); translate:0 calc(1em * -.12); }
+.topicNo, .topicSticky > .topicRow > .topicNo { flex-shrink:0; font-size:clamp(25px,2.8vw,36px); font-weight:600; line-height:1; letter-spacing:var(--track-display); color:var(--ch); translate:0 calc(1em * -.12); }
 .guide [data-guide-topic] h2 { font-size:clamp(25px,2.8vw,36px); font-weight:600; }
 .guide [data-guide-topic] { min-width:0; }
 

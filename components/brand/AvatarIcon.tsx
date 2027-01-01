@@ -217,7 +217,7 @@ export function AvatarTile({
       {icon ? (
         <AvatarGlyph icon={icon} className="avatar-glyph size-[76%]" />
       ) : (
-        <span className="text-[0.95em] font-bold tracking-[-0.02em]">{initials || "?"}</span>
+        <span className="text-[0.95em] font-bold tracking-[var(--track-title)]">{initials || "?"}</span>
       )}
     </span>
   );

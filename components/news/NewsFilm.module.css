@@ -61,7 +61,7 @@
 
 .caption { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
 .counter { flex: none; font-size: 13px; font-weight: 600; color: var(--primary-ink); }
-.title { min-width: 0; font-size: 16px; font-weight: 600; letter-spacing: -.01em; color: var(--text-strong); animation: nf-rise .45s var(--ease-brand) both; }
+.title { min-width: 0; font-size: 16px; font-weight: 600; letter-spacing: var(--track-title); color: var(--text-strong); animation: nf-rise .45s var(--ease-brand) both; }
 /* Sahne adı manşet mürekkebiyle (küçük punto aile: -tight, 13–16 pikselde AA). */
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
   .title { background-image: var(--display-gradient-tight); -webkit-background-clip: text; background-clip: text; color: transparent; }

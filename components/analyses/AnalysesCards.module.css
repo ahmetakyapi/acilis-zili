@@ -24,7 +24,7 @@
 [data-status="pending"] .status { color:var(--brass-ink); }
 .noteDate { font-size:13px; color:var(--text-muted); white-space:nowrap; }
 .noteTitle {
-  font-size:17px; line-height:1.35; font-weight:600; letter-spacing:-.01em; color:var(--text-strong); text-wrap:balance;
+  font-size:17px; line-height:1.35; font-weight:600; letter-spacing:var(--track-title); color:var(--text-strong); text-wrap:balance;
   display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; transition:color .2s var(--ease-brand);
 }
 .noteDek { font-size:13.5px; line-height:1.5; color:var(--text-body); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }

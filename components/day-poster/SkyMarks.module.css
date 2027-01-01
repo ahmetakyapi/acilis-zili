@@ -74,11 +74,11 @@
 .symbol {
   fill: var(--text-strong);
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--track-title);
 }
 .value {
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--track-title);
 }
 .value.up { fill: var(--up); }
 .value.down { fill: var(--down); }
@@ -106,7 +106,7 @@
 .pinNumber {
   fill: var(--page-bg);
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--track-title);
 }
 .label[data-on] .pinDisc { fill: var(--primary); }
 .label[data-on] .pinNumber { fill: var(--on-primary); }
@@ -144,4 +144,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   .district, .label { transition: none; }
+}
+
+/* Ana sayfa şeridinde telefonda numaralı imler yok (gerekçe
+   SkyScene.module.css → "ANA SAYFA ŞERİDİ TELEFONDA YALIN"). */
+@container (max-width: 599.98px) {
+  :global([data-sky-scene][data-variant="strip"]) .labels { display: none; }
 }

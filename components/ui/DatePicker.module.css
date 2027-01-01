@@ -62,7 +62,7 @@
    ok. Kütüphanenin kendi başlığı ve okları kapalı (gerekçe DatePicker.tsx
    başında: yerli listeler Safari'de pencereyi kapatıyordu). */
 .caption { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:40px; margin-bottom:10px; }
-.captionButton { display:inline-flex; align-items:center; gap:8px; min-width:0; height:40px; padding:0 12px 0 10px; border-radius:10px; font-size:var(--text-read); font-weight:700; letter-spacing:-.01em; white-space:nowrap; color:var(--text-strong); cursor:pointer; transition:background-color .18s var(--ease-brand), color .18s var(--ease-brand); }
+.captionButton { display:inline-flex; align-items:center; gap:8px; min-width:0; height:40px; padding:0 12px 0 10px; border-radius:10px; font-size:var(--text-read); font-weight:700; letter-spacing:var(--track-title); white-space:nowrap; color:var(--text-strong); cursor:pointer; transition:background-color .18s var(--ease-brand), color .18s var(--ease-brand); }
 .captionButton:hover { background:var(--surface-sunken); }
 .captionButton[aria-expanded="true"] { background:var(--primary-tint); color:var(--primary-ink); }
 .captionButton:focus-visible { outline:2px solid var(--line-focus); outline-offset:1px; }

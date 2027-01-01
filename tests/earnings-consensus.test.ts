@@ -14,7 +14,7 @@ test("beklenti kayıttan geri çözülür ve sapma kaydınkiyle aynı yazılır"
   assert.equal(estimate.toFixed(2), "6.56");
   const surprise = epsSurprise(estimate, 9.45);
   assert.ok(surprise);
-  assert.equal(formatEpsSurprise(surprise, "tr", true).replace(/\s/g, " "), "+ %44,1".replace(/\s/g, " "));
+  assert.equal(formatEpsSurprise(surprise, "tr", true).replace(/\s/g, " "), "+%44,1");
 });
 
 test("çözülemeyen kayıt beklenti üretmez", () => {

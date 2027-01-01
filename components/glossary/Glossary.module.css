@@ -13,13 +13,13 @@
 /* ---- Kapak ---------------------------------------------------------------- */
 .hero { position:relative; isolation:isolate; display:grid; min-width:0; gap:26px; padding:32px 34px; border:1px solid var(--line); border-radius:var(--radius-feature); background:var(--premium-surface); }
 .heroCopy { min-width:0; align-self:center; }
-.heroCopy h1 { margin:10px 0 12px; font-size:var(--heading-page); line-height:1.04; letter-spacing:-.055em; font-weight:600; }
+.heroCopy h1 { margin:10px 0 12px; font-size:var(--heading-page); line-height:1.04; letter-spacing:var(--track-display); font-weight:600; }
 .heroCopy > p:not(:first-child) { max-width:46ch; font-size:16px; line-height:1.7; color:var(--text-body); text-wrap:pretty; }
 /* Kapağın üç ölçüsü — sayılar içerikten sayılıyor (page.tsx). */
 .metrics { display:flex; flex-wrap:wrap; gap:16px 30px; margin-top:22px; }
 .metrics > div { display:flex; flex-direction:column; gap:3px; }
 .metrics dt { order:2; font-size:13px; color:var(--text-muted); }
-.metrics dd { font-size:28px; line-height:1.1; letter-spacing:-.045em; font-weight:600; color:var(--text-strong); }
+.metrics dd { font-size:28px; line-height:1.1; letter-spacing:var(--track-display); font-weight:600; color:var(--text-strong); }
 @media(min-width:1024px) { .hero { grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); align-items:stretch; gap:36px; } }
 
 /* Günün terimi — kapağın sağ yarısı. Yüzey kapaktan bir TON aşağıda
@@ -35,7 +35,7 @@
 .spotlightKicker { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; font-size:16px; line-height:1.4; font-weight:600; color:var(--primary-ink); }
 .spotlightKicker time { font-weight:400; color:var(--text-muted); }
 .spotlightKicker time::before { content:""; display:inline-block; width:12px; height:1px; margin-right:8px; vertical-align:middle; background:var(--line-strong); }
-.spotlightTerm { margin-top:4px; font-size:clamp(22px,2.2vw,28px); line-height:1.15; letter-spacing:-.035em; font-weight:600; color:var(--text-strong); text-wrap:balance; }
+.spotlightTerm { margin-top:4px; font-size:clamp(22px,2.2vw,28px); line-height:1.15; letter-spacing:var(--track-display); font-weight:600; color:var(--text-strong); text-wrap:balance; }
 .spotlightLede { font-size:16px; line-height:1.65; color:var(--text-body); text-wrap:pretty; }
 .spotlightMeta { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-top:auto; padding-top:10px; font-size:13px; color:var(--text-muted); }
 .spotlightLink { display:inline-flex; min-height:40px; align-items:center; gap:8px; padding:0 16px; border-radius:999px; background:var(--primary); color:var(--on-primary); font-size:15px; font-weight:600; transition:background-color 180ms var(--ease-brand),scale 200ms var(--ease-brand); }
@@ -165,7 +165,7 @@
 .sectionHead { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; padding-top:16px; border-top:1px solid var(--line-strong); }
 /* 10 Kasım 2026: bölüm başlığı ortak basamakta (22/650, telefonda 17 →
    clamp(25px,2.8vw,36px)/600). İkon karosu başlıkla büyümüyor. */
-.sectionHead h2 { min-width:0; font-size:clamp(25px,2.8vw,36px); line-height:1.2; font-weight:600; letter-spacing:-.035em; color:var(--text-strong); }
+.sectionHead h2 { min-width:0; font-size:clamp(25px,2.8vw,36px); line-height:1.2; font-weight:600; letter-spacing:var(--track-display); color:var(--text-strong); }
 .sectionIcon { display:grid; flex-shrink:0; place-items:center; width:36px; height:36px; border-radius:11px; background:var(--primary-tint); color:var(--primary-ink); }
 .sectionCount { flex-shrink:0; font-size:13px; color:var(--text-muted); }
 .sectionOpen { display:inline-flex; flex-shrink:0; min-height:34px; align-items:center; gap:6px; padding:0 12px; border:1px solid var(--line); border-radius:999px; font-size:13px; font-weight:600; color:var(--primary-ink); cursor:pointer; transition:background-color 180ms var(--ease-brand),border-color 250ms var(--ease-brand),scale 200ms var(--ease-brand); }
@@ -271,7 +271,7 @@
 .cardMark[data-size="md"] { width:50px; height:50px; border-radius:14px; background:var(--primary-wash); }
 .cardMark[data-size="md"] svg { width:88%; }
 /* Ad ve kısaltma: kısaltma sarılırsa adın altına iner. */
-.cardName { display:flex; min-width:0; flex-wrap:wrap; align-items:center; gap:4px 8px; font-size:17px; line-height:1.28; font-weight:600; letter-spacing:-.02em; color:var(--text-strong); overflow-wrap:anywhere; transition:color 180ms var(--ease-brand); }
+.cardName { display:flex; min-width:0; flex-wrap:wrap; align-items:center; gap:4px 8px; font-size:17px; line-height:1.28; font-weight:600; letter-spacing:var(--track-title); color:var(--text-strong); overflow-wrap:anywhere; transition:color 180ms var(--ease-brand); }
 .cardName > span:first-child { text-wrap:balance; }
 .cardAbbr { flex-shrink:0; padding:1px 7px; border-radius:6px; background:var(--primary-tint); box-shadow:inset 0 0 0 1px var(--line-soft); font-size:13px; line-height:1.55; font-weight:600; letter-spacing:.02em; color:var(--primary-ink); }
 /* Tavan DÖRT satır; kırpılan kart tam cümlesini `title`da taşıyor
@@ -365,7 +365,7 @@
  .termPlate .mark { width:min(100%,240px); }
  .termDefinition { grid-column:1; grid-row:2; }
 }
-.termHeading h1 { width:fit-content; max-width:100%; margin-top:0; font-size:clamp(32px,4.2vw,52px); line-height:1.08; letter-spacing:-.05em; font-weight:600; text-wrap:balance; }
+.termHeading h1 { width:fit-content; max-width:100%; margin-top:0; font-size:clamp(32px,4.2vw,52px); line-height:1.08; letter-spacing:var(--track-display); font-weight:600; text-wrap:balance; }
 /* Levha kapakla birlikte gelir: yalnızca ölçek, saydamlık yok (LCP adayı
    olmayan bir süs; yine de ilk karede görünür kalsın). */
 .termPlate .mark { animation:plate-in var(--draw) var(--ease-brand) both; }
@@ -374,7 +374,7 @@
 /* Tanım tek sütunda; 1024 altında levhanın altında, üstünde başlığın
    altında. Kenar çizgisi başlıktan ayırıyor. */
 .termDefinition { min-width:0; padding-top:22px; border-top:1px solid var(--line); }
-.lede { max-width:36em; font-size:clamp(20px,2.2vw,26px); line-height:1.42; letter-spacing:-.022em; font-weight:400; color:var(--text-strong); text-wrap:pretty; }
+.lede { max-width:36em; font-size:clamp(20px,2.2vw,26px); line-height:1.42; letter-spacing:var(--track-title); font-weight:400; color:var(--text-strong); text-wrap:pretty; }
 .restBody { max-width:68ch; margin-top:14px; }
 
 .exampleBody { display:flex; min-width:0; flex-direction:column; gap:18px; padding:2px 20px 22px; }
@@ -405,7 +405,7 @@
 .networkArm > span { display:block; height:100%; border-radius:1px; background:linear-gradient(90deg,var(--primary-faint),var(--primary-soft)); transition:background-color 180ms var(--ease-brand),scale 200ms var(--ease-brand); }
 .networkNodes > li:hover .networkArm > span,.networkNodes > li:focus-within .networkArm > span { background:var(--primary); }
 .networkCenter { position:absolute; left:50%; top:50%; z-index:2; display:flex; max-width:210px; flex-direction:column; align-items:center; gap:9px; padding:14px 18px; border:1px solid var(--primary-faint); border-radius:var(--radius-panel); background:var(--premium-surface); translate:-50% -50%; text-align:center; }
-.networkCenter > span:nth-child(2) { font-size:16px; line-height:1.3; font-weight:600; letter-spacing:-.015em; color:var(--text-strong); text-wrap:balance; }
+.networkCenter > span:nth-child(2) { font-size:16px; line-height:1.3; font-weight:600; letter-spacing:var(--track-title); color:var(--text-strong); text-wrap:balance; }
 .networkNodes { position:absolute; inset:0; }
 .networkNodes > li { position:absolute; z-index:1; left:var(--x); top:var(--y); width:max-content; max-width:min(36%,230px); translate:-50% -50%; }
 .networkNode { display:flex; align-items:center; gap:10px; padding:6px 13px 6px 6px; border:1px solid var(--line); border-radius:14px; background:var(--premium-surface); transition:background-color 180ms var(--ease-brand),border-color .25s var(--ease-brand),scale 200ms var(--ease-brand); }
@@ -436,7 +436,7 @@
 .neighbor[data-side="next"] { justify-content:flex-end; text-align:right; }
 .neighborArrow { flex-shrink:0; color:var(--primary-ink); transition:translate 200ms var(--ease-brand); }
 .neighborLabel { display:block; font-size:13px; font-weight:400; color:var(--text-muted); }
-.neighborTerm { display:block; margin-top:2px; font-size:17px; line-height:1.3; font-weight:600; letter-spacing:-.015em; color:var(--text-strong); overflow-wrap:anywhere; }
+.neighborTerm { display:block; margin-top:2px; font-size:17px; line-height:1.3; font-weight:600; letter-spacing:var(--track-title); color:var(--text-strong); overflow-wrap:anywhere; }
 .neighbor:focus-visible { outline:2px solid var(--line-focus); outline-offset:3px; }
 @media(hover:hover) and (pointer:fine) {
  .neighbor:hover { border-color:var(--primary-faint); background:var(--primary-tint); }
@@ -479,11 +479,11 @@
 .peek { display:grid; gap:16px; padding-bottom:20px; }
 .peekHead { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:14px; }
 .peekTitle { display:grid; min-width:0; gap:6px; }
-.peekTitle h2 { font-size:clamp(26px,6vw,32px); font-weight:600; line-height:1.08; letter-spacing:-.03em; overflow-wrap:anywhere; }
+.peekTitle h2 { font-size:clamp(26px,6vw,32px); font-weight:600; line-height:1.08; letter-spacing:var(--track-display); overflow-wrap:anywhere; }
 .peekEyebrow { display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:600; color:var(--primary-ink); }
 .peekMark { display:grid; width:84px; height:84px; place-items:center; padding:10px; border-radius:18px; background:var(--primary-tint); box-shadow:inset 0 0 0 1px var(--line-soft); }
 .peekMark .mark { width:100%; }
-.peekLede { font-size:18px; font-weight:400; line-height:1.5; letter-spacing:-.012em; color:var(--text-strong); text-wrap:pretty; }
+.peekLede { font-size:18px; font-weight:400; line-height:1.5; letter-spacing:var(--track-title); color:var(--text-strong); text-wrap:pretty; }
 .peekRest { font-size:16px; }
 .peekLabel { margin-bottom:6px; font-size:13px; font-weight:600; letter-spacing:.01em; color:var(--primary-ink); }
 .peekRelated ul { display:flex; flex-wrap:wrap; gap:8px; }
@@ -553,8 +553,8 @@
 .formulaOp { display:inline-grid; flex-shrink:0; place-items:center; width:20px; height:20px; border-radius:999px; background:var(--premium-surface); box-shadow:inset 0 0 0 1px var(--line); font-weight:600; color:var(--text-body); }
 .formulaPercent { flex-shrink:0; padding:1px 6px; border-radius:6px; box-shadow:inset 0 0 0 1px var(--line); font-size:13px; font-weight:600; white-space:nowrap; color:var(--text-muted); }
 /* Levha: kısaltma üstte iri, eşitlik altında. Kap genişliğine göre punto. */
-.formula[data-size="plate"] { flex-direction:column; gap:12px; font-size:clamp(15px,1.5vw,18px); line-height:1.3; font-weight:600; text-align:center; letter-spacing:-.01em; }
-.formula[data-size="plate"] .formulaLhs { font-size:1.9em; letter-spacing:-.03em; }
+.formula[data-size="plate"] { flex-direction:column; gap:12px; font-size:clamp(15px,1.5vw,18px); line-height:1.3; font-weight:600; text-align:center; letter-spacing:var(--track-title); }
+.formula[data-size="plate"] .formulaLhs { font-size:1.9em; letter-spacing:var(--track-display); }
 .formula[data-size="plate"] .fraction { gap:7px; }
 .formula[data-size="plate"] .fractionBar { height:2px; }
 .formula[data-size="plate"] .formulaOp { width:28px; height:28px; }

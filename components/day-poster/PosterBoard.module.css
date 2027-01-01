@@ -41,7 +41,7 @@
   font-size: var(--title);
   font-weight: 600;
   line-height: 1.04;
-  letter-spacing: -0.045em;
+  letter-spacing: var(--track-display);
   white-space: nowrap;
 }
 .storyDetail {
@@ -50,7 +50,7 @@
   font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.3125rem);
   font-weight: 600;
   line-height: 1.3;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--track-title);
   text-wrap: pretty;
 }
 .headMeta {
@@ -82,7 +82,7 @@
   font-size: clamp(2rem, 1.5rem + 1.3vw, 2.75rem);
   font-weight: 600;
   line-height: 1;
-  letter-spacing: -0.045em;
+  letter-spacing: var(--track-display);
   white-space: nowrap;
 }
 .anchorStrip { width: 100%; min-width: 9rem; }
@@ -145,7 +145,7 @@
   color: var(--text-strong);
   font-size: var(--text-title);
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--track-title);
 }
 .hint {
   flex-basis: 100%;
@@ -218,7 +218,7 @@
   font-size: var(--text-heading);
   font-weight: 600;
   line-height: 1.1;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--track-display);
   white-space: nowrap;
 }
 .counts { display: inline-flex; align-items: baseline; gap: 6px; }

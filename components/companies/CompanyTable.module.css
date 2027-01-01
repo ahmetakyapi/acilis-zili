@@ -83,7 +83,7 @@
   .panel .table > tbody > tr > .capCell { grid-column:3; grid-row:2; align-self:start; }
   .panel .table > tbody > tr > .changeCell { grid-column:4; grid-row:1; align-self:end; }
   .panel .table > tbody > tr > .weekCell { grid-column:4; grid-row:2; align-self:start; }
-  .panel .table > tbody > tr > .priceCell { color:var(--text-strong); font-size:16px; font-weight:500; line-height:20px; letter-spacing:-.01em; }
+  .panel .table > tbody > tr > .priceCell { color:var(--text-strong); font-size:16px; font-weight:500; line-height:20px; letter-spacing:var(--track-title); }
   .panel .table > tbody > tr > .capCell { color:var(--text-body); font-size:15px; font-weight:500; line-height:18px; letter-spacing:0; }
   /* Fiyatın gün künyesi telefonda günlük yüzdenin yerinde (`.phoneDate`). */
   .panel .table > tbody > tr > .priceCell > small { display:none; }

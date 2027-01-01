@@ -112,7 +112,7 @@
 .ident > :first-child { padding-left: 12px; }
 .ident > .symbol { padding-left: 6px; }
 /* Ülke adı 15/600 (gece; önce 14/600). */
-.name { color: var(--text-strong); font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+.name { color: var(--text-strong); font-size: 16px; font-weight: 600; letter-spacing: var(--track-title); }
 
 /* Hareketler: sembol + ad tek satırda, ad kesilebilir (tam adı satırın
    `aria-label`ında) — şirket adları 40 harfi bulabiliyor. Sembol 15/700,
@@ -124,7 +124,7 @@
   min-width: 0;
   line-height: 22px;
 }
-.ticker { flex-shrink: 0; color: var(--text-strong); font-size: 16px; font-weight: 700; letter-spacing: -0.015em; }
+.ticker { flex-shrink: 0; color: var(--text-strong); font-size: 16px; font-weight: 700; letter-spacing: var(--track-title); }
 .company { min-width: 0; overflow: hidden; color: var(--text-body); font-size: 15px; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Fonun sembolü — mono künye (CLAUDE.md "Tek font"). */
@@ -144,7 +144,7 @@
   font-size: 18px;
   font-weight: 600;
   line-height: 22px;
-  letter-spacing: -0.025em;
+  letter-spacing: var(--track-display);
   white-space: nowrap;
 }
 .pct[data-quiet] { opacity: 0.72; font-weight: 600; }

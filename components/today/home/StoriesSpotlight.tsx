@@ -173,7 +173,7 @@ function StoriesSpotlightView({
                 mürekkepteydi çünkü degrade kutu boyunca yayılıp ikinci
                 satırı başka tonda başlatıyordu; `data-ink="lines"` her
                 satıra kendi degradesini veriyor (globals.css). */}
-            <h3 data-ink="lines" className="text-heading font-semibold leading-[1.14] tracking-[-0.03em] text-strong sm:text-subdisplay">
+            <h3 data-ink="lines" className="text-heading font-semibold leading-[1.14] tracking-[var(--track-display)] text-strong sm:text-subdisplay">
               <span className="ink-line">{lead.title}</span>
             </h3>
             <p className="numeral mt-2.5 flex flex-wrap items-baseline gap-x-1.5 gap-y-1 text-tiny text-muted">

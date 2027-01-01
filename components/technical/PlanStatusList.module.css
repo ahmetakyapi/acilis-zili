@@ -74,12 +74,12 @@
 .logo { grid-area:logo; }
 
 .id { grid-area:id; display:flex; align-items:center; gap:8px; min-width:0; white-space:nowrap; }
-.id b { font-size:var(--text-read); font-weight:700; line-height:1.1; letter-spacing:-.01em; color:var(--text-strong); }
+.id b { font-size:var(--text-read); font-weight:700; line-height:1.1; letter-spacing:var(--track-title); color:var(--text-strong); }
 .view { display:inline-flex; align-items:center; gap:5px; min-width:0; }
 .viewLabel { font-size:var(--text-small); font-weight:500; color:var(--text-muted); }
 
 .quote { grid-area:quote; display:flex; align-items:center; gap:8px; min-width:0; white-space:nowrap; }
-.quote b { font-size:var(--text-base); font-weight:600; line-height:1.1; letter-spacing:-.01em; color:var(--text-strong); }
+.quote b { font-size:var(--text-base); font-weight:600; line-height:1.1; letter-spacing:var(--track-title); color:var(--text-strong); }
 
 .band { grid-area:band; }
 

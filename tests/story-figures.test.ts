@@ -29,8 +29,8 @@ test("öncesi-sonrası: yüzde değerlerde fark PUAN, göreli yüzde değil", ()
   assert.equal(block.deltaPoints, 29);
   assert.deepEqual(shiftChange(block), { unit: "pts", value: 29 });
   assert.equal(shiftTone(block), "up");
-  assert.equal(formatShiftChange(shiftChange(block)!, "tr"), "+\u202F29\u00A0Puan");
-  assert.equal(formatShiftChange(shiftChange(block)!, "en"), "+\u202F29\u00A0Pts");
+  assert.equal(formatShiftChange(shiftChange(block)!, "tr"), "+29\u00A0Puan");
+  assert.equal(formatShiftChange(shiftChange(block)!, "en"), "+29\u00A0Pts");
 });
 
 test("öncesi-sonrası: İngilizce yüzde (sonda işaret) de puan", () => {
@@ -58,9 +58,9 @@ test("şerit ölçeği: yüzde 0–100, %81 tam dolu çizilmez", () => {
 });
 
 test("formatPoints: ondalık yalnız gerekiyorsa, eksi U+2212", () => {
-  assert.equal(formatPoints(29, "tr"), "+\u202F29\u00A0Puan");
-  assert.equal(formatPoints(-3.5, "tr"), "−\u202F3,5\u00A0Puan");
-  assert.equal(formatPoints(1.25, "en"), "+\u202F1.25\u00A0Pts");
+  assert.equal(formatPoints(29, "tr"), "+29\u00A0Puan");
+  assert.equal(formatPoints(-3.5, "tr"), "−3,5\u00A0Puan");
+  assert.equal(formatPoints(1.25, "en"), "+1.25\u00A0Pts");
   assert.equal(formatPoints(0, "tr"), "0\u00A0Puan");
 });
 
@@ -70,13 +70,13 @@ test("normalizeFigure: para simgesi dilin yerinde", () => {
   assert.equal(normalizeFigure("859,81 $", "tr"), "859,81\u00A0$");
   assert.equal(normalizeFigure("$1,2 Mr", "tr"), "1,2\u00A0Mr\u00A0$");
   assert.equal(normalizeFigure("83 $", "en"), "$83");
-  assert.equal(normalizeFigure("-$4,5", "tr"), "−\u202F4,5\u00A0$");
+  assert.equal(normalizeFigure("-$4,5", "tr"), "−4,5\u00A0$");
 });
 
 test("normalizeFigure: işaretler sitenin imlasında, metin olduğu gibi", () => {
-  assert.equal(normalizeFigure("-%3", "tr"), "−\u202F%3");
-  assert.equal(normalizeFigure("−%8,16", "tr"), "−\u202F%8,16");
-  assert.equal(normalizeFigure("+%0,66", "tr"), "+\u202F%0,66");
+  assert.equal(normalizeFigure("-%3", "tr"), "−%3");
+  assert.equal(normalizeFigure("−%8,16", "tr"), "−%8,16");
+  assert.equal(normalizeFigure("+%0,66", "tr"), "+%0,66");
   assert.equal(normalizeFigure("12-16 Kasım", "tr"), "12-16 Kasım");
   assert.equal(normalizeFigure("10-K", "tr"), "10-K");
   assert.equal(normalizeFigure("~2 Mr $", "tr"), "~2 Mr $");

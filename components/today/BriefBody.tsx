@@ -240,7 +240,7 @@ function BriefLines({
               className={cn(
                 size === "page" && "scroll-mt-24",
                 phoneClass(index),
-                "display-ink display-ink-tight w-fit font-semibold tracking-[-0.02em] text-strong",
+                "display-ink display-ink-tight w-fit font-semibold tracking-[var(--track-title)] text-strong",
                 // İlk başlık üstten boşluk almaz; sonrakiler bölümleri ayırır.
                 index > 0 && (size === "page" ? "mt-3" : "mt-1.5"),
                 /* Kartta gövde 14, başlık 16. Sayfada gövde 18 punto ve
@@ -271,11 +271,11 @@ function BriefLines({
               className={cn(
                 phoneClass(index),
                 size === "page"
-                  ? "text-[1.3125rem] font-medium leading-[1.5] tracking-[-0.01em] text-strong max-sm:text-[1.1875rem]"
+                  ? "text-[1.3125rem] font-medium leading-[1.5] tracking-[var(--track-title)] text-strong max-sm:text-[1.1875rem]"
                   : /* Telefonda 15/23 (11 Kasım): 17/27'lik giriş 390'da yedi
                        satır, 189 piksel ölçüldü ve kartın en uzun bloğuydu;
                        gövdeden (14/22) bir basamak iri ve koyu kalıyor. */
-                    "text-[1.0625rem] font-medium leading-[27px] tracking-[-0.01em] text-strong max-sm:text-[0.9375rem] max-sm:leading-[23px]",
+                    "text-[1.0625rem] font-medium leading-[27px] tracking-[var(--track-title)] text-strong max-sm:text-[0.9375rem] max-sm:leading-[23px]",
               )}
             >
               {renderInline(trimmed, String(index), refs)}

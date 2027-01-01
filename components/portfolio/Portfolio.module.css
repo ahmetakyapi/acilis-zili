@@ -109,7 +109,7 @@
   color: var(--text-strong);
   font-size: 2.1rem;
   font-weight: 600;
-  letter-spacing: -0.05em;
+  letter-spacing: var(--track-display);
 }
 
 .legend {
@@ -155,7 +155,7 @@
   color: var(--text-body);
   font-size: var(--text-nano);
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--track-title);
 }
 
 .legendLabel {
@@ -327,7 +327,7 @@
   color: var(--text-strong);
   font-size: clamp(2.2rem, 5vw, 3.4rem);
   font-weight: 700;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--track-display);
   line-height: 1.05;
 }
 
@@ -359,7 +359,7 @@
   color: var(--text-strong);
   font-size: 1.15rem;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--track-title);
   white-space: nowrap;
 }
 
@@ -450,7 +450,7 @@
 .basisValue {
   font-size: clamp(1.05rem, 4.6vw, 1.75rem);
   font-weight: 600;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--track-display);
   line-height: 1.1;
   white-space: nowrap;
 }
@@ -597,7 +597,7 @@
   color: var(--text-strong);
   font-size: var(--text-read);
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--track-title);
   white-space: nowrap;
 }
 
@@ -960,7 +960,7 @@
   color: var(--text-strong);
   font-size: 1.15rem;
   font-weight: 700;
-  letter-spacing: -0.015em;
+  letter-spacing: var(--track-title);
   line-height: 1.2;
   transition: color 0.2s var(--ease-brand);
 }
@@ -1045,7 +1045,7 @@
   color: var(--text-strong);
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--track-title);
 }
 
 /* Değer: dolar dev puntoda, lira altında. */
@@ -1067,7 +1067,7 @@
   color: var(--text-strong);
   font-size: clamp(1.6rem, 7vw, 2rem);
   font-weight: 600;
-  letter-spacing: -0.04em;
+  letter-spacing: var(--track-display);
   line-height: 1.08;
   white-space: nowrap;
 }
@@ -1192,7 +1192,7 @@
   color: var(--text-strong);
   font-size: clamp(1rem, 4.4vw, 1.2rem);
   font-weight: 600;
-  letter-spacing: -0.025em;
+  letter-spacing: var(--track-display);
   white-space: nowrap;
 }
 

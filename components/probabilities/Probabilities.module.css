@@ -86,7 +86,7 @@
 .gaugeSvg { display: block; width: 100%; height: auto; aspect-ratio: 100 / 59; overflow: visible; }
 .gaugeFigure {
   position: absolute; left: 50%; bottom: -2px; transform: translateX(-50%);
-  font-size: 28px; line-height: 1; font-weight: 600; letter-spacing: -.03em; color: var(--text-strong); white-space: nowrap;
+  font-size: 28px; line-height: 1; font-weight: 600; letter-spacing: var(--track-display); color: var(--text-strong); white-space: nowrap;
 }
 .gaugeFigure[data-resolved] { bottom: 4px; font-size: var(--text-small); letter-spacing: 0; }
 @media (min-width: 900px) { .gauge { width: 136px; } .gaugeFigure { font-size: 30px; } }
@@ -166,7 +166,7 @@ div.cardFoot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16p
 .chamberHead h3 { margin: 0; font-size: var(--text-small); font-weight: 600; color: var(--text-strong); }
 .chamberShares { display: inline-flex; align-items: baseline; gap: 14px; }
 .chamberShares > span { display: inline-flex; align-items: center; gap: 5px; }
-.chamberShares b { font-size: var(--text-lead); line-height: 1; font-weight: 600; letter-spacing: -.02em; color: var(--text-strong); }
+.chamberShares b { font-size: var(--text-lead); line-height: 1; font-weight: 600; letter-spacing: var(--track-title); color: var(--text-strong); }
 .chamberShares [data-trail] b { font-weight: 600; color: var(--text-body); }
 .result { border-inline-start: 3px solid var(--tone); display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: var(--radius-lg); background: var(--surface-sunken); }
 .result b { font-size: var(--text-lead); font-weight: 600; color: var(--text-strong); }

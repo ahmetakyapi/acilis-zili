@@ -87,7 +87,7 @@
   display: flex; align-items: baseline; gap: 10px; padding: 18px 2px 4px;
   border-bottom: 1px solid var(--line);
 }
-.hourClock { font-size: var(--text-title, 20px); line-height: 1.1; font-weight: 600; letter-spacing: -.02em; color: var(--text-strong); }
+.hourClock { font-size: var(--text-title, 20px); line-height: 1.1; font-weight: 600; letter-spacing: var(--track-title); color: var(--text-strong); }
 .hourClock[data-range] { font-size: var(--text-lead); }
 .hourTo { color: var(--text-muted); font-weight: 600; }
 .hourDay { font-size: var(--text-small); font-weight: 600; color: var(--text-body); }

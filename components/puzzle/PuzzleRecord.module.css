@@ -40,7 +40,7 @@
    dolu ve pirinç (bitiş kartındaki seri ateşiyle aynı işaret). */
 .hero { grid-area:hero; justify-self:end; align-self:center; display:inline-flex; align-items:baseline; gap:.3125rem; margin:0; }
 .heroGlyph { align-self:center; color:var(--text-muted); }
-.heroValue { font-size:var(--text-heading); font-weight:600; letter-spacing:-.03em; line-height:1; color:var(--text-strong); }
+.heroValue { font-size:var(--text-heading); font-weight:600; letter-spacing:var(--track-display); line-height:1; color:var(--text-strong); }
 .heroLabel { font-size:var(--text-tiny); font-weight:600; line-height:1.2; color:var(--text-muted); white-space:nowrap; }
 .hero[data-hot] .heroGlyph { color:var(--brass); }
 .hero[data-hot] .heroValue { color:var(--brass-ink); }

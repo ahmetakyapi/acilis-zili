@@ -95,7 +95,7 @@ export default function AppError({
       <InkCanvas scene="mishap" seed={9} className="h-[120px] w-[192px]" />
 
       <div className="flex flex-col gap-2.5">
-        <h1 className="text-title font-bold tracking-[-0.025em] text-strong">
+        <h1 className="text-title font-bold tracking-[var(--track-display)] text-strong">
           {copy.title}
         </h1>
         <p className="text-base leading-relaxed text-body">{copy.body}</p>

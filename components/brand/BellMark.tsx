@@ -126,7 +126,7 @@ export function BrandWord({
   return (
     <span
       className={cn(
-        "w-fit font-bold tracking-[-0.03em] [word-spacing:-0.07em] text-strong",
+        "w-fit font-bold tracking-[var(--track-display)] [word-spacing:-0.07em] text-strong",
         className,
       )}
       style={style}

@@ -124,7 +124,7 @@ export default async function AdminLayout({
             zil bir kez sallanır (globals.css → data-admin-brand). */}
         <Link href="/admin" data-admin-brand className="flex min-h-11 items-center gap-2.5">
           <BellMark size={26} />
-          <span className="text-lead font-bold tracking-[-0.02em] text-strong">
+          <span className="text-lead font-bold tracking-[var(--track-title)] text-strong">
             Yönetim
           </span>
         </Link>

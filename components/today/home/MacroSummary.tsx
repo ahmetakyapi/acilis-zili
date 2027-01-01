@@ -77,7 +77,7 @@ export async function MacroSummary({ locale, t }: { locale: Locale; t: Dictionar
         {/* Tam boy başlık — yan kolonun tamamı gibi (26 Eylül'e kadar plaka). Gerekçe PanelHeader'da;
             bu panel kendi başlığını elden yazıyor (ölçü ızgarası bir
             `PanelHeader` düzeni değil), o yüzden sınıf burada tekrarlanıyor. */}
-        <h2 className="display-ink display-ink-tight w-fit text-lead font-semibold tracking-[-0.015em]">
+        <h2 className="display-ink display-ink-tight w-fit text-lead font-semibold tracking-[var(--track-title)]">
           {t.today.macroSummary}
         </h2>
         <PanelLink href="/makro">{t.common.showAll}</PanelLink>

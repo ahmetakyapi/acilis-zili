@@ -209,7 +209,7 @@
   color: var(--text-strong);
   font-size: 16px;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--track-title);
   white-space: nowrap;
 }
 
@@ -433,7 +433,7 @@
   color: var(--text-strong);
   font-size: clamp(1.15rem, 4.4vw, 1.6rem);
   font-weight: 600;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--track-display);
   line-height: 1.1;
   white-space: nowrap;
 }
@@ -1286,7 +1286,7 @@ a.chip:hover {
   color: var(--text-strong);
   font-size: clamp(1.1rem, 3.6vw, 1.35rem);
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--track-title);
 }
 
 /* İki çubuk aynı ölçekte (11 Kasım; eskisi iki nokta ve aradaki şerit):

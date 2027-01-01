@@ -486,17 +486,14 @@ export function formatPrice(
  * çıkıyordu. Aynı kartta iki yazım.
  */
 /**
- * İşaretle sayı arasındaki dar boşluk — U+202F (dar bağlantısız boşluk).
+ * İşaretle sayı arasındaki boşluk — 1 Ocak 2027'den beri YOK ("−%1,06").
  *
- * "+%2.902" ve "≈187,53" gibi dizelerde işaret sayıya yapışık duruyordu ve
- * ikisi tek bir simge gibi okunuyordu. Normal boşluk kullanılamaz: satır
- * sonuna denk geldiğinde işaret üst satırda, sayı alt satırda kalır ve
- * "−" tek başına bir tire gibi görünür. U+202F hem dar hem bölünmez.
- *
- * Yönü ▲/▼ ile veren yerlerde ok ayrı bir düğümde durur ve boşluğu
- * `gap-*` verir; bu sabit yalnızca dizeye gömülü işaretler içindir.
+ * Burada U+202F (dar, bölünmez boşluk) vardı. iPhone'da geniş çiziliyor ve
+ * işaret sayıdan kopuyordu ("− %1,06", sahibinin ekran görüntüsü). Google
+ * Sans Flex'in işaretleri kendi payını taşıyor; bitişik yazım hem okunur hem
+ * bölünmez. Sabit duruyor: işaretin boşluğu elliden fazla yerde tek kaynak.
  */
-export const SIGN_GAP = " ";
+export const SIGN_GAP = "";
 
 function withPercent(formatted: string, locale: string, sign = "") {
   const lead = sign ? `${sign}${SIGN_GAP}` : "";

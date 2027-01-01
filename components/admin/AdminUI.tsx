@@ -111,7 +111,7 @@ export function AdminPanelTitle({
        kutu künye kadar genişti — kısa başlıklar degradenin yalnızca lacivert
        ucunu alıyordu (sitenin PanelHeader'ı aynı sebeple `w-fit`). */
     <div className="mb-5 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-1.5">
-      <h2 className="display-ink-tight w-fit text-lead font-bold tracking-[-0.02em] text-strong">
+      <h2 className="display-ink-tight w-fit text-lead font-bold tracking-[var(--track-title)] text-strong">
         {children}
       </h2>
       {action && <div className="col-start-2 row-start-1 self-start">{action}</div>}
@@ -296,7 +296,7 @@ export type StatTone = "neutral" | "up" | "down";
  * çiziliyor, ikisi ayrı düşmesin diye.
  */
 const STAT_BOX = "flex min-w-0 flex-col rounded-(--radius-panel) border px-4 py-4 sm:px-5";
-const STAT_VALUE = "mt-2 text-heading font-bold leading-[1.05] tracking-[-0.03em]";
+const STAT_VALUE = "mt-2 text-heading font-bold leading-[1.05] tracking-[var(--track-display)]";
 /* DURUM ZEMİNDE DEĞİL, ŞERİTTE (31 Ekim). `warn`/`down` kutu bir dönem kendi
    tonunun zeminine geçiyordu (`bg-brass-wash`, `bg-down-wash`); sitenin kart
    dili o arada nötr zemin + tepede 3 piksellik şeride oturdu (bilanço,

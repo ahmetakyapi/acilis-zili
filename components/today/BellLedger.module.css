@@ -62,7 +62,7 @@
 .early { padding:1px 6px; border-radius:var(--radius-sm); background:var(--primary-tint); color:var(--primary-ink); font-size:var(--text-nano); font-weight:600; }
 .reading { display:contents; }
 .times { order:2; flex:1 0 100%; display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 8px; }
-.primary { font-size:24px; font-weight:600; line-height:1.2; letter-spacing:-.02em; color:var(--text-strong); white-space:nowrap; }
+.primary { font-size:24px; font-weight:600; line-height:1.2; letter-spacing:var(--track-title); color:var(--text-strong); white-space:nowrap; }
 .primary small { margin-left:3px; font-size:13px; font-weight:600; letter-spacing:0; color:var(--text-muted); }
 .alt { font-size:15px; font-weight:500; color:var(--text-muted); white-space:nowrap; }
 .day { order:1; min-width:0; max-width:100%; text-wrap:balance; overflow-wrap:anywhere; font-size:14px; line-height:1.4; font-weight:600; color:var(--text-muted); }

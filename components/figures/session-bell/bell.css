@@ -82,7 +82,7 @@
 .sb-head, .sb-clock > div, .sb-summary, .sb-name, .sb-play, .sb-badge { display: flex; align-items: center; }
 .sb-head { justify-content: space-between; flex-wrap: wrap; gap: 10px; }
 .sb-clock > div { align-items: baseline; gap: 6px; margin-top: 4px; white-space: nowrap; }
-.sb-clock b { font-size: clamp(28px, 8cqw, 42px); line-height: 1.05; color: var(--text-strong); letter-spacing: -.04em; }
+.sb-clock b { font-size: clamp(28px, 8cqw, 42px); line-height: 1.05; color: var(--text-strong); letter-spacing: var(--track-display); }
 .sb-clock > div span { color: var(--text-muted); font-weight: 550; font-size: var(--text-small); }
 .sb-clock [data-secondary] { padding-left: 6px; }
 .sb-badge { gap: 8px; color: var(--tone); font-size: var(--text-base); font-weight: 650; }

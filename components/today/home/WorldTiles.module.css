@@ -79,7 +79,7 @@
     linear-gradient(color-mix(in srgb, var(--tone-wash) calc(var(--heat, 0) * 100%), transparent) 0 0),
     var(--surface-sunken);
   color: var(--tone-ink);
-  font-size: var(--text-lead); font-weight: 600; letter-spacing: -0.02em; line-height: 1; white-space: nowrap;
+  font-size: var(--text-lead); font-weight: 600; letter-spacing: var(--track-title); line-height: 1; white-space: nowrap;
 }
 .pill[data-tone="up"] { --tone-wash: var(--up-wash); --tone-ink: var(--up); }
 .pill[data-tone="down"] { --tone-wash: var(--down-wash); --tone-ink: var(--down); }

@@ -155,7 +155,7 @@
   max-width:24ch;
   font-size:clamp(28px,3vw,42px);
   line-height:1.1;
-  letter-spacing:-.04em;
+  letter-spacing:var(--track-display);
   font-weight:600;
   color:var(--text-strong);
   text-wrap:balance;
@@ -231,7 +231,7 @@
 .archive { display:flex; flex-direction:column; gap:36px; }
 .month { display:flex; min-width:0; flex-direction:column; gap:16px; }
 .monthHead { display:flex; align-items:baseline; gap:16px; padding-top:14px; border-top:1px solid var(--line); }
-.monthTitle { font-size:22px; line-height:1.2; font-weight:600; letter-spacing:-.03em; color:var(--text-strong); }
+.monthTitle { font-size:22px; line-height:1.2; font-weight:600; letter-spacing:var(--track-display); color:var(--text-strong); }
 /* Başlık degrade için 0,12em yukarı açılıp geri kalkıyor; yanındaki sayı
    aynı payı kalkmazsa 2-3 piksel aşağıda durur (CLAUDE.md, görsel dil). */
 .monthCount { margin-left:auto; translate:0 calc(22px * -.12); font-size:15px; font-weight:400; color:var(--text-muted); white-space:nowrap; }
@@ -346,7 +346,7 @@
 }
 .reading { display:flex; min-width:0; flex-direction:column; align-items:flex-end; gap:3px; text-align:right; }
 .readingCaption { font-size:13px; line-height:1.35; font-weight:400; color:var(--text-muted); }
-.readingValue { font-size:19px; line-height:1.1; font-weight:600; letter-spacing:-.03em; }
+.readingValue { font-size:19px; line-height:1.1; font-weight:600; letter-spacing:var(--track-display); }
 
 /* İMZA ŞERİDİ (24 Ekim). Şerit yazının imza bloğunu taşıyınca tek çocuk,
    tam genişlik; yüksekliği minyatürün sabit kutusundan (StorySignature).
@@ -371,7 +371,7 @@
 .footReading { display:flex; min-width:0; flex-direction:column; gap:0; }
 .footSymbol { overflow:hidden; font-size:15px; line-height:16px; font-weight:700; color:var(--text-strong); text-overflow:ellipsis; white-space:nowrap; }
 .footClose { font-weight:400; color:var(--text-muted); }
-.footValue { font-size:16px; line-height:18px; font-weight:600; letter-spacing:-.02em; white-space:nowrap; }
+.footValue { font-size:16px; line-height:18px; font-weight:600; letter-spacing:var(--track-title); white-space:nowrap; }
 /* Kapanış fiyatına düşen kartta günün değişimi, fiyatın yanında (22 Aralık
    2026; gerekçe MercekIndex.tsx → `memberFigure`). Bir basamak küçük. */
 .footDay { margin-left:6px; font-size:13px; }
@@ -389,7 +389,7 @@
 .footOther { display:inline-flex; min-width:0; align-items:center; gap:7px; }
 .footOtherText { display:flex; min-width:0; flex-direction:column; }
 .footOtherSymbol { font-size:13px; line-height:15px; font-weight:600; color:var(--text-strong); white-space:nowrap; }
-.footOtherValue { font-size:13px; line-height:15px; font-weight:600; letter-spacing:-.01em; white-space:nowrap; }
+.footOtherValue { font-size:13px; line-height:15px; font-weight:600; letter-spacing:var(--track-title); white-space:nowrap; }
 .cardFoot { container:cardfoot / inline-size; }
 @container cardfoot (max-width:439px) {
   .footLogos[data-others] { padding-left:0; border-left:0; }
@@ -401,7 +401,7 @@
 .card > .cardFoot { grid-row:3; align-self:end; }
 .cardBody { display:flex; flex:1; flex-direction:column; padding:22px 20px 0; }
 .cardMeta { display:flex; margin-top:10px; flex-wrap:wrap; align-items:baseline; gap:4px 8px; font-size:13px; color:var(--text-muted); }
-.cardTitle { font-size:21px; line-height:1.22; font-weight:600; letter-spacing:-.025em; color:var(--text-strong); text-wrap:balance; }
+.cardTitle { font-size:21px; line-height:1.22; font-weight:600; letter-spacing:var(--track-display); color:var(--text-strong); text-wrap:balance; }
 .cardDek { margin-top:10px; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; font-size:16px; line-height:1.62; color:var(--text-body); }
 .cardFoot {
   display:flex; align-items:center; justify-content:space-between; gap:12px;
@@ -454,7 +454,7 @@
    manşetten sonra gelenin önceki yazılar olduğunu ay başlığı ve tarihler
    zaten söylüyor. Sınıf, başlık yeniden görünür olursa ölçüyü tutsun diye
    duruyor. */
-.archiveHeading { font-size:clamp(25px,2.8vw,36px); line-height:1.15; font-weight:600; letter-spacing:-.035em; color:var(--text-strong); }
+.archiveHeading { font-size:clamp(25px,2.8vw,36px); line-height:1.15; font-weight:600; letter-spacing:var(--track-display); color:var(--text-strong); }
 @media(max-width:767px) {
   .archive { gap:28px; }
   .monthHead { gap:12px; }

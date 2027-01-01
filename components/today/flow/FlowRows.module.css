@@ -7,7 +7,7 @@
   min-height:56px; padding:10px 0; border-radius:var(--radius-sm); cursor:pointer;
   text-align:left; font-size:var(--text-small); line-height:1.35; color:var(--text-muted);
 }
-.mark { grid-area:logo; display:flex; align-items:center; justify-content:center; min-width:36px; min-height:36px; color:var(--primary-ink); }
+.mark { grid-area:logo; display:flex; align-items:center; justify-content:center; min-width:40px; min-height:40px; color:var(--primary-ink); }
 .mark > svg { box-sizing:content-box; padding:8px; background:var(--primary-tint); border-radius:11px; }
 .mark > :not(:first-child) { margin-left:-10px; outline:2px solid var(--premium-surface); }
 .identity, .metric, .time { display:grid; gap:3px; min-width:0; overflow-wrap:anywhere; }
@@ -25,7 +25,10 @@
   .time { min-width:0; max-width:124px; }
 }
 @container flow-rows (max-width:445px) {
-  .row { grid-template-columns:auto minmax(0,1fr) auto; grid-template-areas:"logo identity arrow" "time time time"; row-gap:8px; }
+  .row { grid-template-columns:auto minmax(0,1fr) auto; grid-template-areas:"logo identity arrow" "logo time arrow"; gap:3px 12px; padding:12px 0; }
+  /* Saat adın altında, aynı hatta (1 Ocak 2027): logonun altından başlayınca
+     satırın iki sol kenarı oluyordu. */
+  .mark { align-self:start; }
   .time { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px; max-width:none; text-align:left; }
   .time > * { white-space:nowrap; }
 }

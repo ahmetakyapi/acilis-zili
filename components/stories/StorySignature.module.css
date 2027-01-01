@@ -75,7 +75,7 @@
 .shift { display: flex; min-width: 0; flex-direction: column; gap: var(--sig-shift-gap, 6px); margin: 0; padding: 0; list-style: none; }
 .shiftRow { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 12px; row-gap: var(--sig-lane-gap, 4px); }
 .shiftLabel { overflow: hidden; font-size: var(--sig-name, 13px); line-height: 16px; color: var(--text-muted); text-overflow: ellipsis; white-space: nowrap; }
-.shiftValue { font-size: var(--sig-shift-from, 13px); line-height: 16px; font-weight: 600; letter-spacing: -0.02em; color: var(--text-strong); white-space: nowrap; }
+.shiftValue { font-size: var(--sig-shift-from, 13px); line-height: 16px; font-weight: 600; letter-spacing: var(--track-title); color: var(--text-strong); white-space: nowrap; }
 .shiftRow[data-role="to"] .shiftValue { font-size: var(--sig-shift-to, 14px); }
 .shiftLane { grid-column: 1 / -1; }
 .shiftRow[data-role="from"] .shiftBar { --bar-tone: var(--line-strong); }
@@ -125,7 +125,7 @@
 .statValue {
   overflow: hidden;
   margin: 0;
-  font-size: var(--sig-value, 19px); line-height: 1.1; font-weight: 600; letter-spacing: -0.03em;
+  font-size: var(--sig-value, 19px); line-height: 1.1; font-weight: 600; letter-spacing: var(--track-display);
   color: var(--text-strong);
   text-overflow: ellipsis; white-space: nowrap;
 }
@@ -178,7 +178,7 @@
 .sig[data-scale="cover"] .shiftRow { --lane-h: 6px; --bar-h: 12px; row-gap: 8px; }
 .sig[data-scale="cover"] .shiftLabel { font-size: 15px; line-height: 18px; color: var(--text-body); }
 .sig[data-scale="cover"] .shiftValue { font-size: 17px; line-height: 20px; }
-.sig[data-scale="cover"] .shiftRow[data-role="to"] .shiftValue { font-size: clamp(22px, 2vw, 28px); line-height: 1.1; letter-spacing: -0.03em; }
+.sig[data-scale="cover"] .shiftRow[data-role="to"] .shiftValue { font-size: clamp(22px, 2vw, 28px); line-height: 1.1; letter-spacing: var(--track-display); }
 
 /* Çubuk: satırlar hairline ile ayrılır, ad ve değer 14, çubuk 10. */
 .sig[data-scale="cover"] .bars { gap: 0; }

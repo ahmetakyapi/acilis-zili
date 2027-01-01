@@ -52,7 +52,7 @@
   font-size: 17px;
   font-weight: 600;
   line-height: 1.25;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--track-title);
   color: var(--text-strong);
 }
 .chip {
@@ -80,7 +80,7 @@
   justify-self: end;
   font-size: 24px;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--track-title);
   color: var(--text-strong);
 }
 .slider {
@@ -191,7 +191,7 @@
   line-height: 1.25;
   color: var(--text-strong);
 }
-.stepFee { margin-top: 4px; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; color: var(--text-strong); }
+.stepFee { margin-top: 4px; font-size: 17px; font-weight: 600; letter-spacing: var(--track-title); color: var(--text-strong); }
 .step[data-first] .stepFee { font-size: 20px; }
 /* Dar karoda (telefon, ~90 piksel) rozet logonun üstüne biniyordu: logo
    rozetin altına iner (390'da ölçüldü). */

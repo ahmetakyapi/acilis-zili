@@ -79,7 +79,7 @@ a.key:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px;
   font-size: clamp(1.375rem, 1.15rem + 0.6vw, 1.625rem);
   font-weight: 600;
   line-height: 1.05;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--track-display);
   white-space: nowrap;
 }
 .keySlash { color: var(--text-muted); font-weight: 400; }
@@ -139,7 +139,7 @@ a.key:hover .keyGo { color: var(--primary); translate: 3px 0; }
   font-size: clamp(1.125rem, 0.95rem + 0.7vw, 1.4375rem);
   font-weight: 600;
   line-height: 1.25;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--track-title);
   text-wrap: balance;
 }
 .caption { margin-top: 4px; color: var(--text-muted); font-size: var(--text-small); font-weight: 600; line-height: 1.4; }
@@ -276,7 +276,7 @@ a.key:hover .keyGo { color: var(--primary); translate: 3px 0; }
   font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
   font-weight: 600;
   line-height: 1.05;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--track-display);
   white-space: nowrap;
 }
 .tileSymbol { color: var(--text-muted); font-size: var(--text-nano); font-weight: 500; } /* sembol ana fontta: 1 Aralık kararı */
@@ -371,7 +371,7 @@ a.key:hover .keyGo { color: var(--primary); translate: 3px 0; }
   background: var(--premium-surface);
   text-align: center;
 }
-.ringValue { color: var(--text-strong); font-size: 1.5rem; font-weight: 600; line-height: 1; letter-spacing: -0.03em; }
+.ringValue { color: var(--text-strong); font-size: 1.5rem; font-weight: 600; line-height: 1; letter-spacing: var(--track-display); }
 .ringName { color: var(--text-muted); font-size: var(--text-tiny); font-weight: 600; line-height: 1.2; }
 .shareTiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
 @container (min-width: 620px) { .shareTiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -406,7 +406,7 @@ a.key:hover .keyGo { color: var(--primary); translate: 3px 0; }
 .shiftDelta[data-dir="up"] { background: var(--up-wash); }
 .shiftDelta[data-dir="down"] { background: var(--down-wash); }
 .shiftLabel { color: var(--text-muted); font-size: var(--text-small); font-weight: 600; line-height: 1.3; }
-.shiftValue { margin-top: auto; color: var(--text-strong); font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem); font-weight: 600; line-height: 1; letter-spacing: -0.035em; }
+.shiftValue { margin-top: auto; color: var(--text-strong); font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem); font-weight: 600; line-height: 1; letter-spacing: var(--track-display); }
 .shiftArrow { display: none; align-self: center; color: var(--text-muted); }
 @media (min-width: 640px) { .shiftArrow { display: block; } }
 

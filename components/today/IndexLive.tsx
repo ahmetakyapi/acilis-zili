@@ -392,11 +392,10 @@ function IndexCard({
   /* Gün içi çizgi yoksa beş seansın kapanışları (lib/index-week.ts — son
      kapanış kartın fiyatıyla aynı işlem günü değilse orada düşüyor). */
   const showWeek = !(sparkOk && points.length > 1) && !!week;
-  /* YÖN KARTIN TEPESİNDE 3 PİKSELLİK ŞERİTTE (31 Ekim, sahibinin isteği;
-     bilanço, teknik ve risk kartlarının dili — CLAUDE.md "Görsel Dil").
-     Şerit, kartta RENKLİ yazan şeyin yönünü taşır: yüzde bu seansı
-     anlatıyorsa onun; "Son Kapanış"ta yüzde nötr yazıldığı için şerit de
-     nötr, beş seans çizgisi varsa onun yönü (künyesi yanında yazılı). */
+  /* YÖN KARONUN ZEMİN TONUNDA (1 Ocak 2027). Tepedeki 3 piksellik şerit
+     kalktı (gerekçe TodayExperience.module.css → "YÖN ŞERİDİ KALKTI"). Ton,
+     kartta RENKLİ yazan şeyin yönünü taşır: yüzde bu seansı anlatıyorsa
+     onun; "Son Kapanış"ta nötr, beş seans çizgisi varsa onun yönü. */
   /* BAYAT PAKET YÖNÜNÜ KORUR (29 Aralık 2026). Yedekten okunan ama BU
      seansa ait yüzde gri, altındaki beş seans çizgisi renkliydi: S&P 500
      "−%0,28" gri, kartın şeridi yeşil. Yüzde kartın kahramanı olunca kart

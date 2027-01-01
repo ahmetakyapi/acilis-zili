@@ -149,7 +149,7 @@ export default async function CalendarPage(
             <div className="page-heading-copy">
               <div className="page-title-row">
                 <SectionTitle section="/takvim">
-                  <h1 className="display-ink w-fit text-heading font-bold tracking-[-0.03em] sm:text-display">
+                  <h1 className="display-ink w-fit text-heading font-bold tracking-[var(--track-display)] sm:text-display">
                     {t.marketExtras.dividendTitle}
                   </h1>
                 </SectionTitle>

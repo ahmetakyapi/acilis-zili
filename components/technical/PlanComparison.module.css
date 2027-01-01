@@ -30,7 +30,7 @@
 .amount { grid-area:amount; display:flex; flex-wrap:wrap; gap:0 4px; min-width:0; }
 .amount b, .delta b { font-size:var(--text-small); font-weight:600; line-height:1.35; color:var(--text-strong); white-space:nowrap; }
 .delta { grid-area:delta; text-align:right; }
-.delta b { font-size:var(--text-base); font-weight:600; letter-spacing:-.015em; }
+.delta b { font-size:var(--text-base); font-weight:600; letter-spacing:var(--track-title); }
 .plot { grid-area:plot; --lane-tone:color-mix(in srgb,var(--bar-tone) 10%,var(--line-soft)); --bar-tone:var(--primary); --bar-h:8px; }
 .row[data-kind="stop"] .plot, .row[data-kind="support"][data-state="beyond"] .plot { --bar-tone:var(--down); }
 .row[data-kind="target"]:not([data-state="beyond"]) .plot { --bar-tone:var(--up); }

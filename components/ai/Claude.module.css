@@ -31,10 +31,10 @@
 [aria-current="true"] > .focusMark { border-color:var(--primary); }
 [aria-current="true"] > .focusMark::after { scale:1; }
 .focusText { display:grid; gap:2px; min-width:0; }
-.focusText b { font-size:15.5px; font-weight:600; letter-spacing:-.02em; line-height:1.3; color:var(--text-strong); }
+.focusText b { font-size:15.5px; font-weight:600; letter-spacing:var(--track-title); line-height:1.3; color:var(--text-strong); }
 .focusText span { font-size:15px; line-height:1.45; color:var(--text-muted); }
 .focusVerdict { display:flex; align-items:center; gap:7px; }
-.focusVerdict b { font-size:16px; font-weight:600; letter-spacing:-.02em; color:var(--text-strong); white-space:nowrap; }
+.focusVerdict b { font-size:16px; font-weight:600; letter-spacing:var(--track-title); color:var(--text-strong); white-space:nowrap; }
 /* Görüş üçlüsü (25 Ekim, site geneli renk kararı; gerekçe `verdictTextClass`,
    lib/analysis.ts): AL yeşil, TUT PİRİNÇ (maviydi; mavi etkileşim), SAT kırmızı. */
 [data-verdict="buy"] .focusVerdict b { color:var(--up); }
@@ -91,7 +91,7 @@
 @keyframes line-draw { to { clip-path:inset(0 0 0 0); } }
 
 .deskHead { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 16px; }
-.deskTitle { font-size:clamp(1.7rem,3.4vw,2.5rem); line-height:1.08; font-weight:600; letter-spacing:-.045em; color:var(--text-strong); text-wrap:balance; }
+.deskTitle { font-size:clamp(1.7rem,3.4vw,2.5rem); line-height:1.08; font-weight:600; letter-spacing:var(--track-display); color:var(--text-strong); text-wrap:balance; }
 .deskOptions { animation:stage-in-2 480ms var(--ease-brand) 140ms both; }
 .deskNote { flex-basis:100%; display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; padding:8px 8px 8px 14px; border-radius:14px; font-size:13.5px; line-height:1.5; animation:stage-in-2 420ms var(--ease-brand) 200ms both; }
 .deskNote > span { flex:1 1 18em; padding-block:4px; }
@@ -107,7 +107,7 @@
 /* Birincil eylem: marka degradesi (CLAUDE.md → degrade yalnız birincil eylemde).
    Üzerine gelince yazı yukarı kayar, altından kopyası gelir (gölgesiz text-shadow
    kopya, ışıma değil); ok kendi dairesinde ileri gider. */
-.go { display:inline-flex; align-items:center; gap:18px; min-height:60px; padding:8px 8px 8px 28px; border-radius:999px; background:var(--mark-gradient); color:var(--mark-ink); font-size:18px; font-weight:600; letter-spacing:-.015em; cursor:pointer; transition:padding 420ms var(--ease-brand), gap 420ms var(--ease-brand), scale 160ms var(--ease-brand), opacity 200ms var(--ease-brand); }
+.go { display:inline-flex; align-items:center; gap:18px; min-height:60px; padding:8px 8px 8px 28px; border-radius:999px; background:var(--mark-gradient); color:var(--mark-ink); font-size:18px; font-weight:600; letter-spacing:var(--track-title); cursor:pointer; transition:padding 420ms var(--ease-brand), gap 420ms var(--ease-brand), scale 160ms var(--ease-brand), opacity 200ms var(--ease-brand); }
 .go:active { scale:.97; }
 .go:focus-visible { outline:2px solid var(--line-focus); outline-offset:4px; }
 .go:disabled { opacity:.45; cursor:not-allowed; }
@@ -153,7 +153,7 @@
 /* Perde çizgisi: filmin ilerleme çizgisinin habercisi. */
 .program li::before { content:""; position:absolute; inset:0 0 auto; height:2px; border-radius:999px; background:var(--line-strong); }
 .programNo { grid-row:span 2; font-family:var(--font-mono); font-size:13px; font-weight:600; line-height:1.6; color:var(--brass-ink); }
-.programName { font-size:16px; font-weight:600; letter-spacing:-.015em; color:var(--text-strong); }
+.programName { font-size:16px; font-weight:600; letter-spacing:var(--track-title); color:var(--text-strong); }
 .programLine { font-size:13px; line-height:1.5; color:var(--text-muted); }
 .aboutFoot { padding-top:12px; border-top:1px solid var(--line-soft); font-size:15px; line-height:1.55; color:var(--text-muted); }
 
@@ -167,10 +167,10 @@
 .historyRow:hover { background:var(--surface-sunken); }
 .historyRow:focus-visible { outline:2px solid var(--line-focus); outline-offset:-2px; }
 .historyWhen { display:flex; flex-direction:column; min-width:0; }
-.historyWhen b { font-size:16px; font-weight:600; letter-spacing:-.015em; color:var(--text-strong); }
+.historyWhen b { font-size:16px; font-weight:600; letter-spacing:var(--track-title); color:var(--text-strong); }
 .historyWhen small { font-size:13px; font-weight:600; color:var(--text-muted); }
 .historyRing { display:grid; place-items:center; }
-.historyVerdict { font-size:17px; font-weight:600; letter-spacing:-.03em; color:var(--text-strong); }
+.historyVerdict { font-size:17px; font-weight:600; letter-spacing:var(--track-display); color:var(--text-strong); }
 [data-verdict="buy"] > .historyVerdict { color:var(--up); }
 [data-verdict="sell"] > .historyVerdict { color:var(--down); }
 [data-verdict="hold"] > .historyVerdict { color:var(--hold-ink); }
@@ -245,7 +245,7 @@
 .ctaBody { display:grid; gap:4px; min-width:0; }
 .ctaMeta { display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; font-size:15px; color:var(--text-muted); }
 .companyLatest { display:grid; grid-template-columns:40px minmax(0,1fr); align-items:center; gap:12px; min-height:48px; }
-.companyVerdict { font-size:18px; font-weight:600; letter-spacing:-.03em; color:var(--text-strong); }
+.companyVerdict { font-size:18px; font-weight:600; letter-spacing:var(--track-display); color:var(--text-strong); }
 .companyCard[data-verdict="buy"] .companyVerdict { color:var(--up); }
 .companyCard[data-verdict="sell"] .companyVerdict { color:var(--down); }
 .companyCard[data-verdict="hold"] .companyVerdict { color:var(--hold-ink); }
@@ -372,10 +372,10 @@ a.tlRow:hover { background:var(--surface-sunken); }
 a.tlRow:focus-visible { outline:2px solid var(--line-focus); outline-offset:-2px; }
 .tlRow[aria-current="true"] { background:var(--surface-sunken); }
 .tlWhen { display:flex; flex-direction:column; min-width:0; }
-.tlWhen b { font-size:18px; font-weight:600; letter-spacing:-.02em; line-height:1.2; color:var(--text-strong); }
+.tlWhen b { font-size:18px; font-weight:600; letter-spacing:var(--track-title); line-height:1.2; color:var(--text-strong); }
 .tlWhen small { font-size:13px; font-weight:600; color:var(--text-muted); }
 .tlVerdict { display:flex; align-items:center; gap:10px; min-width:0; }
-.tlVerdict b { font-size:16px; font-weight:600; letter-spacing:-.02em; line-height:1.15; color:var(--text-strong); overflow-wrap:anywhere; }
+.tlVerdict b { font-size:16px; font-weight:600; letter-spacing:var(--track-title); line-height:1.15; color:var(--text-strong); overflow-wrap:anywhere; }
 [data-verdict="buy"] .tlVerdict b { color:var(--up); }
 [data-verdict="sell"] .tlVerdict b { color:var(--down); }
 [data-verdict="hold"] .tlVerdict b { color:var(--hold-ink); }

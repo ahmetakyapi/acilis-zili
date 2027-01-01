@@ -8,9 +8,9 @@
    16/700 (aynı sayfadaki "Şirket Analizi" paneli zaten 16 idi, altındaki
    paneller 19). Panelin DIŞINDA duran bölüm başlığı ("Göstergeler")
    bölüm ölçüsünü alır: `.sectionLead`. */
-.sectionTitle { font-size:17px; font-weight:600; letter-spacing:-.02em; color:var(--text-strong); }
+.sectionTitle { font-size:17px; font-weight:600; letter-spacing:var(--track-title); color:var(--text-strong); }
 
-.sectionTitle.sectionLead { padding-inline:var(--panel-inset); font-size:clamp(25px,2.8vw,36px); line-height:1.1; font-weight:600; letter-spacing:-.035em; }
+.sectionTitle.sectionLead { padding-inline:var(--panel-inset); font-size:clamp(25px,2.8vw,36px); line-height:1.1; font-weight:600; letter-spacing:var(--track-display); }
 
 .block { display:flex; min-width:0; flex-direction:column; gap:14px; padding:22px 24px; border:1px solid var(--line); border-color:var(--edge-top) var(--edge-side) var(--edge-bottom); border-radius:20px; background:var(--premium-surface); box-shadow:var(--premium-shadow); }
 
@@ -62,7 +62,7 @@
 
 .stanceGuide .blockHead { padding-bottom:0; border-bottom:0; }
 
-.stanceGuide .sectionTitle { font-size:clamp(25px,2.8vw,36px); line-height:1.1; font-weight:600; letter-spacing:-.035em; }
+.stanceGuide .sectionTitle { font-size:clamp(25px,2.8vw,36px); line-height:1.1; font-weight:600; letter-spacing:var(--track-display); }
 
 .stanceGuide[data-tone] .sectionTitle { display:flex; align-items:center; gap:12px; }
 

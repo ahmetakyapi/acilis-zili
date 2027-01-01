@@ -36,11 +36,11 @@
   color:var(--primary-ink);
 }
 .initialsText {
-  font-weight:700; letter-spacing:-.05em; line-height:1;
+  font-weight:700; letter-spacing:var(--track-display); line-height:1;
   font-size:clamp(11px, 34cqi, 64px);
 }
 .portrait { container-type:inline-size; }
-.portrait[data-size="chip"] .initialsText { font-size:13px; letter-spacing:-.05em; }
+.portrait[data-size="chip"] .initialsText { font-size:13px; letter-spacing:var(--track-display); }
 .portrait[data-size="sm"] .initialsText { font-size:15px; }
 
 /* Amblem karosu: aynı kutu, iki tonlu zemin (üst köşe biraz daha mavi),
@@ -57,7 +57,7 @@
 .portrait[data-size="chip"] .emblemIcon, .portrait[data-size="sm"] .emblemIcon { width:62%; height:62%; }
 .emblemInitials {
   position:absolute; top:9%; left:10%;
-  font-size:clamp(9px, 11cqi, 18px); font-weight:700; letter-spacing:-.02em; line-height:1; color:var(--primary);
+  font-size:clamp(9px, 11cqi, 18px); font-weight:700; letter-spacing:var(--track-title); line-height:1; color:var(--primary);
 }
 
 /* Dizinin kapağı, kart ızgarası ve hisse kartları `InvestorsIndex.module.css`te. */
@@ -99,14 +99,14 @@
 .detailCopy { min-width:0; }
 .detailNameRow { display:flex; flex-wrap:wrap; align-items:center; gap:2px 10px; }
 /* Global `.page-heading-copy h1` (sayfa başlığı ölçüsü) ezilmesin diye çift sınıf. */
-.detailCopy .detailName.detailName { margin:0; font-size:clamp(26px, 3vw, 34px); line-height:1.1; letter-spacing:-.03em; font-weight:600; color:var(--text-strong); }
+.detailCopy .detailName.detailName { margin:0; font-size:clamp(26px, 3vw, 34px); line-height:1.1; letter-spacing:var(--track-display); font-weight:600; color:var(--text-strong); }
 .detailShare { width:fit-content; margin-left:-4px; }
 /* Global `.page-heading-copy > p` (10 piksel pay, 14 punto) yerine kartın ritmi. */
 .detailCopy.detailCopy > .detailFirm.detailFirm { margin:2px 0 0; font-size:16px; font-weight:600; color:var(--text-body); }
 .detailCopy.detailCopy > .detailDek.detailDek { margin:4px 0 0; max-width:72ch; font-size:16px; line-height:1.55; color:var(--text-body); text-wrap:pretty; }
 .detailFigure { display:flex; flex-direction:column; align-items:flex-end; gap:4px; text-align:right; }
 .detailFigureLabel { font-size:13px; color:var(--text-muted); }
-.detailFigure strong { font-size:clamp(30px, 3.4vw, 40px); line-height:1; letter-spacing:-.03em; font-weight:700; color:var(--text-strong); }
+.detailFigure strong { font-size:clamp(30px, 3.4vw, 40px); line-height:1; letter-spacing:var(--track-display); font-weight:700; color:var(--text-strong); }
 .detailFigureMeta { display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:4px 10px; font-size:15px; color:var(--text-body); }
 .detailNote {
   padding-top:12px; border-top:1px solid var(--line);
@@ -125,7 +125,7 @@
 .strip > div { display:flex; flex:1 1 140px; flex-direction:column; gap:2px; min-width:0; padding:0 16px; box-shadow:-1px 0 0 var(--line-soft); }
 .strip > div:first-child { padding-left:0; box-shadow:none; }
 .strip dt { font-size:13px; color:var(--text-muted); }
-.strip dd { font-size:16px; font-weight:600; letter-spacing:-.01em; color:var(--text-strong); white-space:nowrap; }
+.strip dd { font-size:16px; font-weight:600; letter-spacing:var(--track-title); color:var(--text-strong); white-space:nowrap; }
 .strip small { font-size:13px; color:var(--text-muted); }
 @media(max-width:639px) {
   .strip { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px 14px; }
@@ -159,7 +159,7 @@ a.topCard:focus-visible { outline:2px solid var(--line-focus); outline-offset:2p
 .topId > b { font-size:16px; font-weight:600; color:var(--text-strong); transition:color .2s var(--ease-brand); }
 .topId > small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; color:var(--text-muted); }
 .topFigure { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 8px; }
-.topFigure > strong { font-size:24px; font-weight:600; line-height:1; letter-spacing:-.03em; color:var(--text-strong); }
+.topFigure > strong { font-size:24px; font-weight:600; line-height:1; letter-spacing:var(--track-display); color:var(--text-strong); }
 .topFigure > small { font-size:15px; color:var(--text-body); }
 /* 10 Kasım (gece), değer çubuğu standardı: pay şeridinin dolgusu kulvarla
    aynı 5 pikseldi; şimdi kulvar 5, dolgu 8 ve kurallar ortak sınıflarda
@@ -196,7 +196,7 @@ a.topCard:focus-visible { outline:2px solid var(--line-focus); outline-offset:2p
 /* Sayı YÖN renginde: başlık (h3) degrade maskeli olduğu için sayı mavi
    basılıyordu (veri panelinde mavi sayı; canlıda ölçüldü). Dolgu rengi
    maskeden çıkarılıyor. */
-.moveGroupTitle b { font-size:22px; font-weight:600; letter-spacing:-.03em; color:var(--up); -webkit-text-fill-color:currentColor; }
+.moveGroupTitle b { font-size:22px; font-weight:600; letter-spacing:var(--track-display); color:var(--up); -webkit-text-fill-color:currentColor; }
 .moveGroup[data-tone="down"] .moveGroupTitle b { color:var(--down); }
 .moveEmpty { margin:0 8px; font-size:15px; color:var(--text-muted); }
 .moveList { display:flex; flex-direction:column; gap:2px; }

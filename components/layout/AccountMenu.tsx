@@ -314,7 +314,7 @@ export function AccountMenu({
               </span>
               )}
               <span className="relative min-w-0 flex-1">
-                <span className="block truncate text-read font-semibold tracking-[-0.01em] text-strong">
+                <span className="block truncate text-read font-semibold tracking-[var(--track-title)] text-strong">
                   {signedIn ? (username ?? labels.account) : labels.guest}
                 </span>
                 <span className="mt-0.5 block text-tiny leading-[16px] text-muted">

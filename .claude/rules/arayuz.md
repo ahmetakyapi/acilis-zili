@@ -151,7 +151,11 @@ kontrastlar sahibinin makinesindeki `~/dev-starter/knowledge/themes/acilis-zili.
 - **Grafik dili ince:** kulvar (`--line-soft`) üstünde 5 piksellik şerit,
   sıfır çizgisi `--line-strong`; dolu ağır bloklar "tablo programı" gibi
   duruyor (10 Ekim, sahibinin itirazı — `MarketTexture.module.css`).
-- **Tek font** (Schibsted Grotesk, değişken 400–900). Şirket/fon sembolü ve
+- **Tek font** (Google Sans Flex, değişken ağırlık + optik boyut; 1 Ocak
+  2027'de Schibsted Grotesk'in yerine, sahibinin "karışık duruyor, fontlardan
+  olabilir" sözü üzerine; gerekçe `app/layout.tsx`). Harf aralığı yalnız iki
+  jetondan: `--track-display`, `--track-title`; modülde em değeri yazılmaz.
+  İşaret sayıya bitişik ("−%1,06", `SIGN_GAP`). Şirket/fon sembolü ve
   dizin numarası da ana fontta, 700 (sahibinin sözü, 1 Aralık 2026:
   "şirketlerin isminin yazdığı fontu hiç beğenmedim, daha net okunabilsin");
   `--font-mono` yeni kullanım açmaz.
@@ -184,7 +188,7 @@ kontrastlar sahibinin makinesindeki `~/dev-starter/knowledge/themes/acilis-zili.
   daha dışarda başlıyor"); panel `h2` `PanelHeader` ölçüsü
   (`text-lead`, 18/600; ana sayfanın ≥1280 ana kolonunda 21, rayda 18),
   küçük kart başlığı 14/600, bölüm başlığı `clamp(25px,2.8vw,36px)`/600,
-  ana sayfanın bant başlıkları tek jeton `--section-title` (23–28); display sayı 700, harf aralığı −0,03em;
+  ana sayfanın bant başlıkları tek jeton `--section-title` (23–28); display sayı 700, harf aralığı `--track-display`;
   ağırlıklar 400 gövde, 500 künye/etiket, 600 kart ve bölüm başlığı, 700 yalnız
   ekranın tek kahraman sayısı ve şirket sembolü; satırda en çok bir kalın öğe
   (19 Aralık 2026, sahibinin isteği: "kalın detayları iyileştirelim, göz yoran

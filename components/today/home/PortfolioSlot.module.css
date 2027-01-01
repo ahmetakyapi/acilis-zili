@@ -52,13 +52,13 @@
 .heroLine { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; }
 .heroValue {
   font-size:clamp(26px, 12.5cqi, 40px);
-  font-weight:600; line-height:1.05; letter-spacing:-.03em;
+  font-weight:600; line-height:1.05; letter-spacing:var(--track-display);
   white-space:nowrap;
 }
 .heroNeutral { color:var(--text-strong); }
 .heroSub { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 8px; }
 .heroSubLabel { color:var(--text-muted); font-size:var(--text-tiny); font-weight:600; }
-.heroTotal { color:var(--text-strong); font-size:18px; font-weight:600; letter-spacing:-.02em; white-space:nowrap; }
+.heroTotal { color:var(--text-strong); font-size:18px; font-weight:600; letter-spacing:var(--track-title); white-space:nowrap; }
 .heroMuted { color:var(--text-muted); font-size:var(--text-tiny); font-weight:600; white-space:nowrap; }
 
 /* ---- K/Z ölçüleri ----
@@ -74,7 +74,7 @@
 .tileLabel { color:var(--text-muted); font-size:var(--text-nano); font-weight:600; }
 /* Punto ölçülerin toplam enine bağlı: 350'lik rayda 17, 292'de ~15,8
    ("−1.260.870 ₺" sığıyor; sabit 17'de 292'de kırpılıyordu). */
-.tileAmount { margin-top:2px; font-size:clamp(14px, 5.4cqi, 17px); font-weight:600; letter-spacing:-.03em; line-height:1.2; white-space:nowrap; }
+.tileAmount { margin-top:2px; font-size:clamp(14px, 5.4cqi, 17px); font-weight:600; letter-spacing:var(--track-display); line-height:1.2; white-space:nowrap; }
 .tilePct { font-size:var(--text-tiny); font-weight:600; white-space:nowrap; }
 
 /* ---- Dağılım ---- */
@@ -125,7 +125,7 @@
 }
 .day { grid-area:day; display:flex; }
 .figures { grid-area:fig; display:flex; flex-direction:column; align-items:flex-end; gap:2px; }
-.value { color:var(--text-strong); font-size:16px; font-weight:600; letter-spacing:-.02em; line-height:1.2; white-space:nowrap; }
+.value { color:var(--text-strong); font-size:16px; font-weight:600; letter-spacing:var(--track-title); line-height:1.2; white-space:nowrap; }
 .total { display:inline-flex; align-items:baseline; gap:4px; font-size:var(--text-tiny); white-space:nowrap; }
 .totalLabel { color:var(--text-muted); font-size:var(--text-nano); font-weight:600; }
 .total b { font-weight:600; }

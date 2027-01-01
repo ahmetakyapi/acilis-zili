@@ -8,7 +8,7 @@
    değil) ve sayı hücresinin iç düzeni.
    -------------------------------------------------------------------------- */
 
-.panel h2 { font-size:17px; letter-spacing:-.015em; }
+.panel h2 { font-size:17px; letter-spacing:var(--track-title); }
 
 /* ---- Sektör: künye sütunu, yalnız sığdığı yerde (1280+) ---- */
 .sectorHead, .sector { display:none; }
@@ -17,7 +17,7 @@
 .table :is(.num, .numHead) { width:1%; }
 /* Sıralanan sütunun sayısı satırın EN GÜÇLÜ sayısı (16/600; 19 Aralık 2026'ya dek 700); ötekiler ortak
    parçanın `strong`u (15/600 — telefonda 14). */
-.lead { color:var(--text-strong); font-size:16px; font-weight:600; letter-spacing:-.015em; }
+.lead { color:var(--text-strong); font-size:16px; font-weight:600; letter-spacing:var(--track-title); }
 
 /* ---- Sayı + kalın çubuk (yalnız sıralanan sütunda) ----
    Telefonda sayı üstte, çubuk altında; 640+ çubuk sayının solunda (ortak

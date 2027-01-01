@@ -123,7 +123,7 @@
 .item[data-past]:not([data-lead]) .marker:not([data-logo]):not([data-imp="high"]) { color:var(--text-muted); }
 
 .when { grid-column:2; grid-row:1; display:flex; align-items:baseline; gap:4px; padding-left:4px; color:var(--text-strong); white-space:nowrap; }
-.when > b { font-size:16px; font-weight:600; line-height:18px; letter-spacing:-.02em; }
+.when > b { font-size:16px; font-weight:600; line-height:18px; letter-spacing:var(--track-title); }
 .when > small { color:var(--text-muted); font-size:13px; font-weight:500; }
 .when > .noTime { font-size:13px; font-weight:600; letter-spacing:0; color:var(--text-body); }
 .figure { display:none; }
@@ -143,7 +143,7 @@
 .imp[data-imp="medium"] > i:nth-of-type(-n+2) { background:var(--impact-med, var(--text-body)); }
 .imp[data-imp="low"] > i:nth-of-type(1) { background:var(--impact-low, var(--text-muted)); }
 .state { flex:none; color:var(--primary-ink); font-weight:600; }
-.title { grid-column:2 / span 2; grid-row:2; margin-top:2px; padding-left:4px; color:var(--text-strong); font-size:16px; font-weight:600; line-height:20px; letter-spacing:-.01em; overflow-wrap:anywhere; text-wrap:pretty; }
+.title { grid-column:2 / span 2; grid-row:2; margin-top:2px; padding-left:4px; color:var(--text-strong); font-size:16px; font-weight:600; line-height:20px; letter-spacing:var(--track-title); overflow-wrap:anywhere; text-wrap:pretty; }
 .item[data-past]:not([data-open]) .title { color:var(--text-body); }
 .result { grid-column:2 / span 2; grid-row:4; display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin-top:6px; padding-left:4px; }
 /* 360'ta "Hisse Başına Kâr Beklentisi 1,11 $" ve "Beklentinin 0,1 Puan
@@ -152,7 +152,7 @@
 .value { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 6px; min-width:0; }
 .value > b { white-space:nowrap; }
 .value > small { color:var(--text-muted); font-size:13px; }
-.value > b { color:var(--text-strong); font-size:17px; font-weight:600; line-height:22px; letter-spacing:-.03em; }
+.value > b { color:var(--text-strong); font-size:17px; font-weight:600; line-height:22px; letter-spacing:var(--track-display); }
 .value[data-pending] > b { color:var(--text-soft); font-size:16px; font-weight:600; }
 /* SAPMA HAPI: renk yalnız yön, hep okla ve sözle birlikte (yüksek çıkmanın
    iyi mi kötü mü olduğu veriye göre değişir; renk yargı değil yön söyler). */
@@ -339,7 +339,7 @@
   .detail[data-dir="due"] { border-top-color:var(--primary); }
   .item[data-open] { background:none; }
   .detailHead { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 20px; margin-bottom:8px; }
-  .detailHead > strong { display:block; color:var(--text-strong); font-size:20px; font-weight:600; line-height:26px; letter-spacing:-.02em; }
+  .detailHead > strong { display:block; color:var(--text-strong); font-size:20px; font-weight:600; line-height:26px; letter-spacing:var(--track-title); }
   .detailHead > p { margin:0; }
   .detailHead > p > span:first-child { display:inline; }
 }

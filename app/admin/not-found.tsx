@@ -13,7 +13,7 @@ import { ButtonLink, Panel } from "@/components/ui/primitives";
 export default function AdminNotFound() {
   return (
     <Panel className="flex flex-col items-start gap-3 p-6 sm:p-7">
-      <h1 className="text-title font-bold tracking-[-0.025em] text-strong">Kayıt Bulunamadı</h1>
+      <h1 className="text-title font-bold tracking-[var(--track-display)] text-strong">Kayıt Bulunamadı</h1>
       <p className="max-w-[60ch] text-base leading-relaxed text-body">
         Bu adreste bir kayıt yok. Yazı silinmiş, adresi değişmiş ya da istenen
         dilde henüz hiç yazılmamış olabilir.

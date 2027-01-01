@@ -88,7 +88,7 @@ function DeskSkeleton({ title }: { title: string }) {
   return (
     <>
       <header className={styles.head}>
-        <h1 className="display-ink w-fit text-heading font-bold tracking-[-0.03em]">{title}</h1>
+        <h1 className="display-ink w-fit text-heading font-bold tracking-[var(--track-display)]">{title}</h1>
         <span className="skeleton block h-4 w-64" aria-hidden />
       </header>
       <div className={styles.top} aria-busy="true">
@@ -132,7 +132,7 @@ async function DeskContent({ userId, locale }: { userId: string; locale: "tr" | 
   return (
     <>
       <header className={styles.head}>
-        <h1 className="display-ink w-fit text-heading font-bold tracking-[-0.03em]">{T.title}</h1>
+        <h1 className="display-ink w-fit text-heading font-bold tracking-[var(--track-display)]">{T.title}</h1>
         <p className={styles.headMeta}>
           <strong>{fill(T.sessionLine, { date: day(desk.session, locale) })}</strong>
           <span className={styles.advice}>{T.disclaimer}</span>

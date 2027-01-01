@@ -78,7 +78,7 @@
   .lede { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 28px; align-items: start; }
 }
 .ledeText { display: grid; gap: 8px; align-content: start; min-width: 0; }
-.digestTitle { font-size: clamp(24px, 2.4vw, 34px); line-height: 1.12; font-weight: 600; letter-spacing: -.025em; }
+.digestTitle { font-size: clamp(24px, 2.4vw, 34px); line-height: 1.12; font-weight: 600; letter-spacing: var(--track-display); }
 .digestMeta {
   display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px;
   font-size: var(--text-small); line-height: 18px; color: var(--text-muted);
@@ -105,7 +105,7 @@
   display: flex; align-items: center; gap: 6px; min-width: 0;
   font-size: var(--text-small); line-height: 16px; font-weight: 600; color: var(--text-body);
 }
-.kindStats dd { margin: 0; font-size: 34px; line-height: 1; font-weight: 600; letter-spacing: -.03em; color: var(--text-strong); }
+.kindStats dd { margin: 0; font-size: 34px; line-height: 1; font-weight: 600; letter-spacing: var(--track-display); color: var(--text-strong); }
 .kindStatIcon {
   flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 999px;
   background: var(--kw); color: var(--ki);
@@ -172,7 +172,7 @@ a.card:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px
 }
 .cardArrow { position: absolute; top: 17px; right: 16px; color: var(--text-muted); transition: translate .2s var(--ease-brand), color 180ms var(--ease-brand); }
 a.card:hover .cardArrow { translate: 3px 0; color: var(--primary-ink); }
-.cardTitle { font-size: var(--text-lead); line-height: 1.25; font-weight: 600; letter-spacing: -.01em; color: var(--text-strong); }
+.cardTitle { font-size: var(--text-lead); line-height: 1.25; font-weight: 600; letter-spacing: var(--track-title); color: var(--text-strong); }
 /* Özet iki satıra kadar: tek satırda kesilen özet ("…") kartın neyi
    değiştirdiğini yarıda bırakıyordu. */
 .cardShort {
@@ -275,7 +275,7 @@ a.weekLink:hover .weekValue { color: var(--text-strong); }
 @media (max-width: 39.99rem) {
   .flowStage { padding: 2px 16px 12px; }
   .flowPlot { --plot-h: 120px; --top: 20px; --scale-w: 26px; }
-  .weekValue { font-size: 13px; letter-spacing: -.02em; }
+  .weekValue { font-size: 13px; letter-spacing: var(--track-title); }
   .flowLegend { padding-inline: 16px; }
   .gridUnit, .weekOf { display: none; }
   .weekNow { display: none; }
@@ -321,7 +321,7 @@ a.tile:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px
   transition: background-color 180ms var(--ease-brand), color 180ms var(--ease-brand);
 }
 .tile[aria-current] .tileIcon { background: var(--primary-wash); color: var(--primary-ink); }
-.tileCount { margin-left: auto; font-size: 22px; line-height: 1; font-weight: 600; letter-spacing: -.02em; color: var(--text-strong); }
+.tileCount { margin-left: auto; font-size: 22px; line-height: 1; font-weight: 600; letter-spacing: var(--track-title); color: var(--text-strong); }
 .tileName { font-size: var(--text-base); line-height: 17px; font-weight: 600; color: var(--text-strong); }
 .tileTrack { display: block; height: 5px; margin-top: auto; border-radius: 999px; background: var(--line-soft); overflow: hidden; }
 .tileFill { display: flex; gap: 1px; width: calc(var(--w, 0) * 100%); height: 100%; border-radius: inherit; overflow: hidden; }
@@ -371,7 +371,7 @@ a.tile:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px
   padding: 14px 20px 12px; scroll-margin-top: calc(var(--app-bar-h, 64px) + 20px);
 }
 .dayWhen { display: grid; justify-items: end; align-content: start; gap: 2px; padding-right: 2px; }
-.dayNum { font-size: 26px; line-height: 26px; font-weight: 600; letter-spacing: -.03em; color: var(--text-strong); white-space: nowrap; }
+.dayNum { font-size: 26px; line-height: 26px; font-weight: 600; letter-spacing: var(--track-display); color: var(--text-strong); white-space: nowrap; }
 .dayNum[data-range] { font-size: 22px; }
 .dayWeek { display: grid; justify-items: end; font-size: 13px; line-height: 14px; color: var(--text-muted); text-align: right; }
 .dayMonth { font-weight: 500; color: var(--text-body); text-transform: none; }
@@ -394,7 +394,7 @@ a.tile:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px
 .dayWhen { grid-column: 1; }
 .dayBody { grid-column: 3; min-width: 0; }
 .dayHead { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 24px; }
-.dayTitle { min-width: 0; font-size: var(--text-lead); line-height: 22px; font-weight: 600; letter-spacing: -.012em; color: var(--text-strong); }
+.dayTitle { min-width: 0; font-size: var(--text-lead); line-height: 22px; font-weight: 600; letter-spacing: var(--track-title); color: var(--text-strong); }
 .dayKinds { display: inline-flex; gap: 10px; }
 .dayKind { display: inline-flex; align-items: center; gap: 3px; font-size: var(--text-tiny); line-height: 16px; font-weight: 600; color: var(--ki); }
 .daySummary { max-width: 92ch; margin-top: 3px; font-size: var(--text-base); line-height: 20px; color: var(--text-muted); }
@@ -434,7 +434,7 @@ a.tile:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px
   .dayBody { grid-column: 2; grid-row: 2; }
   .dayRail { left: calc(16px + var(--gutter) / 2 - 1px - 4px); }
   .dayNode { left: calc(16px + var(--gutter) / 2 - 6px - 4px); top: calc(var(--node-y) - 6px); }
-  .dayNum, .dayNum[data-range] { font-size: 17px; line-height: 20px; letter-spacing: -.01em; }
+  .dayNum, .dayNum[data-range] { font-size: 17px; line-height: 20px; letter-spacing: var(--track-title); }
   .dayWeek { display: flex; gap: 6px; font-size: var(--text-small); line-height: 16px; }
   .dayWeek > * + *::before { content: "·"; margin-right: 6px; color: var(--text-muted); }
   .dayTitle { font-size: var(--text-read); line-height: 20px; }

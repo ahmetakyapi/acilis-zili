@@ -85,7 +85,7 @@
   color: var(--primary-ink);
   font-size: 16px;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--track-title);
 }
 .mono[data-size="sm"] { width: 32px; height: 32px; border-radius: 9px; font-size: 13px; }
 .name {
@@ -93,7 +93,7 @@
   font-size: 18px;
   font-weight: 600;
   line-height: 1.2;
-  letter-spacing: -0.015em;
+  letter-spacing: var(--track-title);
   color: var(--text-strong);
   overflow-wrap: anywhere;
 }
@@ -178,7 +178,7 @@
   font-size: 30px;
   font-weight: 600;
   line-height: 1.1;
-  letter-spacing: -0.025em;
+  letter-spacing: var(--track-display);
   color: var(--text-strong);
 }
 .feePct { font-size: 13px; color: var(--text-muted); }
@@ -454,7 +454,7 @@
 .cmpRemove:hover { color: var(--text-strong); background: var(--surface-elevated); }
 .cmpRemove:focus-visible { outline: 2px solid var(--line-focus); outline-offset: -2px; }
 .cmpFee { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
-.cmpFee b { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; color: var(--text-strong); }
+.cmpFee b { font-size: 24px; font-weight: 600; letter-spacing: var(--track-title); color: var(--text-strong); }
 /* Satır etiketi bütün sütunları kaplar; yazısı kayan kapta solda yapışık. */
 .cmpLabel {
   grid-column: 1 / -1;

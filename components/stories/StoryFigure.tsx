@@ -275,7 +275,7 @@ function Side({
     <span className="flex min-w-0 flex-1 flex-col">
       <span
         className={cn(
-          "tote truncate font-semibold text-lead leading-none tracking-[-0.02em] text-strong",
+          "tote truncate font-semibold text-lead leading-none tracking-[var(--track-title)] text-strong",
           className,
         )}
       >

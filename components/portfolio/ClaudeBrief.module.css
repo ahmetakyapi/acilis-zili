@@ -29,7 +29,7 @@
    söylüyor, çip başına bir satır bölümü 390'da ~170 piksel uzatıyordu.
    Bilanço çipleri kalır (başka yerde yazmıyor, masaya gider). */
 @container (max-width:479px) { .chips > .themes { display:none; } }
-.headline { color:var(--text-strong); font-size:clamp(16px, 4.2cqi, 19px); font-weight:600; letter-spacing:-.02em; line-height:1.28; text-wrap:balance; }
+.headline { color:var(--text-strong); font-size:clamp(16px, 4.2cqi, 19px); font-weight:600; letter-spacing:var(--track-title); line-height:1.28; text-wrap:balance; }
 .summary {
   display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2;
   color:var(--text-body); font-size:var(--text-small); line-height:1.55;

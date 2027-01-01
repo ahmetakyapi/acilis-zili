@@ -156,7 +156,7 @@ export function BriefSwitch({
             /* Telefonda 44px: 34px'lik sekmeler dokunma eşiğinin altındaydı
                ve bunlar bültenin tek denetimi. Masaüstünde imleç hassas,
                orada 34px yeterli. */
-            "relative min-h-11 rounded-full px-4 transition-colors sm:min-h-8",
+            "relative min-h-11 rounded-full px-3.5 transition-colors sm:min-h-8 sm:px-4",
             period === key
               ? "font-semibold text-on-primary"
               : "text-body hover:text-strong",
@@ -202,7 +202,7 @@ export function BriefSwitch({
           iner. Tarih, "Bugün" rozeti ve imza artık manşetin altında tek
           künye satırı; ray yalnız sekmeler ve arşiv bağlantısı. */}
       <div className={styles.rail}>
-        <div className={cn("flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-2", styles.railControls)}>
+        <div className={cn("flex w-full flex-wrap items-center justify-between gap-x-2 gap-y-2", styles.railControls)}>
           {tabs}
           {brief && (
             <Link
@@ -241,7 +241,7 @@ export function BriefSwitch({
                 degradeyi başlığın içindeki satır içi kutuya taşıyor ve
                 `box-decoration-break: clone` her satıra kendi degradesini
                 veriyor (globals.css). */}
-            <h2 data-ink="lines" className="max-w-[34ch] text-balance text-heading font-semibold leading-[1.16] tracking-[-0.03em] text-strong sm:text-subdisplay">
+            <h2 data-ink="lines" className="max-w-[34ch] text-balance text-heading font-semibold leading-[1.16] tracking-[var(--track-display)] text-strong sm:text-subdisplay">
               <span className="ink-line">{brief.headline}</span>
             </h2>
             {/* KÜNYE MANŞETİN ALTINDA: kaydın günü, dönem rozeti, imza. */}

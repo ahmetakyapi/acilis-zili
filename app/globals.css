@@ -23,6 +23,19 @@
   unicode-range: U+20BA;
   font-weight: 100 900;
 }
+/* GOOGLE SANS FLEX İNENE DEK (1 Ocak 2027). next/font bu aile için ölçü
+   uyarlı yedek üretemiyor ("Failed to find font override values"). Ölçüldü:
+   Türkçe örnek cümle Arial'de %0,6 dar, yükseklik 0,9375 + 0,3125 em; yazı
+   yerine otururken satırlar kaymasın. */
+@font-face {
+  font-family: "Body Fallback";
+  src: local("Arial"), local("Liberation Sans"), local("Roboto");
+  size-adjust: 100.6%;
+  ascent-override: 93.2%;
+  descent-override: 31.1%;
+  line-gap-override: 0%;
+  font-weight: 100 900;
+}
 
 /* ==========================================================================
    AÇILIŞ ZİLİ — Tasarım Tokenları
@@ -735,9 +748,9 @@
   --color-impact-med: var(--impact-med);
   --color-impact-low: var(--impact-low);
 
-  /* Tek aile: Archivo. Serif display rolü kaldırıldı — sayfayı gazeteye
+  /* Tek aile (Google Sans Flex, app/layout.tsx). Serif display rolü kaldırıldı — sayfayı gazeteye
      çeviren oydu. Mono yalnızca bilanço kartlarındaki sayılarda. */
-  --font-sans: "Lira Sign", var(--font-body-face), system-ui, sans-serif;
+  --font-sans: "Lira Sign", var(--font-body-face), "Body Fallback", system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
 
   /* KÖŞE YARIÇAPI BASAMAKLARI — beş tane, hepsi burada.
@@ -868,9 +881,16 @@
      display basamakları: `title`/`heading`a aralık vermek, o sınıfı taşıyan
      başlıkları tabandaki -0.03'ten GEVŞETİRDİ. `tracking-*` yazan çağrı
      yeri yine kazanır. */
-  --text-subdisplay--letter-spacing: -0.03em;
-  --text-display--letter-spacing: -0.03em;
-  --text-hero--letter-spacing: -0.035em;
+  /* İKİ ARALIK JETONU (1 Ocak 2027; sahibinin sözü: "çok karışık duruyor,
+     bazı şeyler fontlardan dolayı da olabilir"). Modüllerde -.01 ile -.055
+     arasında 500'den fazla tek seferlik değer vardı ve büyük sayılar
+     ("662,52") birbirine değiyordu. Google Sans Flex optik boyut eksenini
+     kendi ayarlıyor; elle sıkıştırma yalnız bu iki basamak. */
+  --track-display: -0.012em;
+  --track-title: -0.004em;
+  --text-subdisplay--letter-spacing: var(--track-display);
+  --text-display--letter-spacing: var(--track-display);
+  --text-hero--letter-spacing: var(--track-display);
 
   --radius-xs: 0.375rem;
   --radius-sm: 0.5rem;
@@ -1008,11 +1028,11 @@
   body {
     background-color: var(--page-bg);
     color: var(--text-body);
-    font-family: "Lira Sign", var(--font-body-face), system-ui, sans-serif;
+    font-family: "Lira Sign", var(--font-body-face), "Body Fallback", system-ui, sans-serif;
     /* tnum KÖKTE KAPALI — bkz. §Sayısal okumalar. Archivo döneminde açıktı ve
-       doğru seçimdi; Schibsted Grotesk'te aynı ayar virgülü de rakam
+       doğru seçimdi; sonraki ailede (Schibsted Grotesk) aynı ayar virgülü de rakam
        genişliğine çekiyor ve "8,97" ekranda "8 , 97" diye çıkıyor. */
-    letter-spacing: -0.006em;
+    letter-spacing: var(--track-title);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     overflow-x: clip;
@@ -1049,7 +1069,7 @@
   h5,
   h6 {
     color: var(--text-strong);
-    letter-spacing: -0.03em;
+    letter-spacing: var(--track-display);
     text-wrap: balance;
   }
 
@@ -1252,7 +1272,7 @@
     font-size: clamp(25px, 2.8vw, 36px);
     font-weight: 600;
     line-height: 1.14;
-    letter-spacing: -0.03em;
+    letter-spacing: var(--track-display);
   }
   .chapter-heading > p {
     max-width: 64ch;
@@ -1293,7 +1313,7 @@
   /* --------------------------------------------------------------------------
      Sayısal okumalar
 
-     Sayfadaki her sayı GÖVDE AİLESİNDE (Schibsted Grotesk); sınıflar aile
+     Sayfadaki her sayı GÖVDE AİLESİNDE (Google Sans Flex); sınıflar aile
      değiştirmez, yalnızca ağırlığı ve sıkı aralığı garantiler.
 
      Mono kalktı. Bilanço kartlarındaki sayılar bir süre sistem monosuyla
@@ -1315,13 +1335,13 @@
      sınıfını ayrı bir mono aileye bağlamaktır — kök ayarına dokunmadan.
      -------------------------------------------------------------------------- */
   .numeral {
-    letter-spacing: -0.02em;
+    letter-spacing: var(--track-title);
   }
 
   /* Panoda okunan büyük sayı — geri sayım, endeks seviyesi, fiyat */
   .tote {
     font-weight: 700;
-    letter-spacing: -0.03em;
+    letter-spacing: var(--track-display);
     color: var(--text-strong);
   }
 
@@ -1330,7 +1350,7 @@
      koddan okumaya yarıyor ve ileride oraya özel bir ayar gerekirse tek yerden
      verilir. */
   .figure {
-    letter-spacing: -0.02em;
+    letter-spacing: var(--track-title);
   }
 
   /* Küçük başlık / kicker — 10–11px.
@@ -2603,7 +2623,7 @@ html[data-privacy][lang="en"] [data-money]::after { content:"\2022\2022\2022\202
    pikselde harfler birbirine değiyordu ("Piyasalar"da a-l-a), göz kelimeyi
    blok değil leke olarak okuyordu. −0,035 `--text-hero`nun aralığı: büyük
    puntoda sıkı, ama harfler ayrık. */
-.page-heading h1 { font-size:var(--heading-page); line-height:1.12; font-weight:600; letter-spacing:-.035em; }
+.page-heading h1 { font-size:var(--heading-page); line-height:1.12; font-weight:600; letter-spacing:var(--track-display); }
 .page-heading > div > p:last-child { max-width:64ch; font-size:16px; line-height:1.7; }
 @media(max-width:767px) { :root { --heading-page:34px; } }
 
@@ -2717,7 +2737,7 @@ header.page-masthead[data-has-aside="true"] > [data-masthead-aside] { grid-area:
    admin/editor-parts.tsx): künye değil, gezinme. */
 .page-heading-copy.page-heading-copy > .page-backlink { display:flex; align-items:center; gap:8px; margin:0 0 8px; min-height:20px; font-size:16px; line-height:20px; font-weight:600; letter-spacing:0; color:var(--primary-ink); }
 .page-heading-copy > p:not(.page-backlink) { text-wrap:pretty; overflow-wrap:anywhere; }
-.page-heading-copy.page-heading-copy h1 { text-wrap:balance; overflow-wrap:anywhere; margin:0; font-size:var(--heading-page); line-height:1.12; letter-spacing:-.035em; font-weight:600; max-width:none; }
+.page-heading-copy.page-heading-copy h1 { text-wrap:balance; overflow-wrap:anywhere; margin:0; font-size:var(--heading-page); line-height:1.12; letter-spacing:var(--track-display); font-weight:600; max-width:none; }
 .page-heading-copy.page-heading-copy > p:not(.page-backlink),
 .page-masthead.page-masthead > p { margin:10px 0 0; max-width:64ch; font-size:16px; line-height:1.65; color:var(--text-body); }
 .page-masthead.page-masthead > p { margin-top:0; }

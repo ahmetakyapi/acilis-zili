@@ -38,7 +38,7 @@
    çizili, ama sayıdan önce görülmüyor. */
 .planCell::after { content:""; order:1; flex:1 1 8px; min-width:8px; margin-inline:8px; border-bottom:1px dotted var(--line); position:relative; top:-4px; }
 
-.planCell dd { order:2; min-width:0; margin-left:auto; font-size:16px; line-height:1.25; font-weight:600; letter-spacing:-.02em; color:var(--text-strong); text-align:right; }
+.planCell dd { order:2; min-width:0; margin-left:auto; font-size:16px; line-height:1.25; font-weight:600; letter-spacing:var(--track-title); color:var(--text-strong); text-align:right; }
 
 .planCell dd > span { white-space:nowrap; }
 
@@ -99,7 +99,7 @@
 /* Oran küçük bir etiket kutusunda (24 Eylül): künye satırının dört
    parçası (ad, oran, çapa adı, çapa sayısı) aynı ağırlıkta yan yana
    diziliyordu ve oran — satırın tek cevabı — aralarında kayboluyordu. */
-.riskHead b { padding:1px 7px; border-radius:var(--radius-xs); background:var(--surface-sunken); font-size:15px; line-height:1.35; font-weight:600; letter-spacing:-.01em; color:var(--text-strong); }
+.riskHead b { padding:1px 7px; border-radius:var(--radius-xs); background:var(--surface-sunken); font-size:15px; line-height:1.35; font-weight:600; letter-spacing:var(--track-title); color:var(--text-strong); }
 
 /* Çapa künyesi sağa yapışır; sığmadığında alt satıra düşer (360'ta düşüyor).
    TABULAR-NUMS DENENDİ VE GERİ ALINDI: bu ailede virgül de tabular genişliğe
@@ -112,7 +112,7 @@
    hizalarda duran iki satır değil. Alt satıra düştüğünde oranın altına,
    aynı hizaya iniyor; tek satıra sığdığında (kapakta, ≥480px) sağ uca
    gidiyor ve orada bir künye gibi okunuyor. */
-.riskAnchor { letter-spacing:-.01em; }
+.riskAnchor { letter-spacing:var(--track-title); }
 
 /* Eşik 480 → 300 (24 Eylül): künye tek satıra sığan her rayda çapa sağ
    uca gidiyor — liste kartında da (ray 316–433). Oran solda, çapa sağda:
@@ -289,7 +289,7 @@
 
 .overviewCell dt { display:flex; align-items:center; gap:7px; font-size:13px; color:var(--text-muted); font-weight:600; }
 
-.overviewCell dd { font-size:clamp(17px,1.4vw,21px); font-weight:600; line-height:1.55; color:var(--text-strong); letter-spacing:-.025em; }
+.overviewCell dd { font-size:clamp(17px,1.4vw,21px); font-weight:600; line-height:1.55; color:var(--text-strong); letter-spacing:var(--track-display); }
 
 .riskComparison { min-width:0; padding-left:20px; border-left:1px solid var(--line-soft); }
 

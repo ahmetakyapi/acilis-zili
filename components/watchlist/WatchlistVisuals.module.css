@@ -11,7 +11,7 @@
 .counts div:nth-child(2) { align-items:center; }
 .counts div:last-child { align-items:flex-end; }
 .counts dt, .lead > span { font-size:13px; line-height:1.35; color:var(--text-body); }
-.counts dd { font-size:clamp(24px,3vw,32px); font-weight:600; line-height:1; letter-spacing:-.025em; }
+.counts dd { font-size:clamp(24px,3vw,32px); font-weight:600; line-height:1; letter-spacing:var(--track-display); }
 .pulse { --positive:var(--up); --negative:var(--down); }
 .pulse[data-neutral] { --positive:var(--text-strong); --negative:var(--text-body); }
 .pulse [data-tone="up"] { color:var(--positive); }

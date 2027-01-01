@@ -28,7 +28,7 @@
 .years > div + div { border-left:1px solid var(--line-soft); }
 .years dt { display:flex; align-items:baseline; gap:6px; font-size:var(--text-tiny); font-weight:600; color:var(--text-muted); }
 .years dd { display:flex; flex-direction:column; gap:2px; }
-.years dd > span:first-child { font-size:20px; font-weight:700; letter-spacing:-.03em; color:var(--text-strong); }
+.years dd > span:first-child { font-size:20px; font-weight:700; letter-spacing:var(--track-display); color:var(--text-strong); }
 .partial { font-weight:400; }
 .count { font-size:var(--text-nano); color:var(--text-muted); }
 .yearBar { margin-left:0; max-width:none; }

@@ -17,7 +17,7 @@
 .fact:first-child { border-left:0; }
 .facts { grid-template-rows:auto auto auto; }
 .factLabel { margin:0; }
-.factValue { margin:0; font-size:22px; line-height:1.2; font-weight:600; letter-spacing:-.03em; color:var(--text-strong); overflow-wrap:anywhere; }
+.factValue { margin:0; font-size:22px; line-height:1.2; font-weight:600; letter-spacing:var(--track-display); color:var(--text-strong); overflow-wrap:anywhere; }
 .factSub { margin:0; font-size:var(--text-tiny); line-height:1.4; color:var(--text-muted); }
 @media (max-width: 639px) {
   .facts { grid-template-columns:minmax(0,1fr); grid-template-rows:none; }
@@ -173,7 +173,7 @@
 .clocks > div { min-width:0; padding-left:20px; border-left:1px solid var(--line-soft); }
 .clocks dd { margin:3px 0 0; }
 .clocks time { display:flex; flex-wrap:wrap; align-items:baseline; gap:3px 8px; }
-.clocks strong { font-size:20px; letter-spacing:-.02em; }
+.clocks strong { font-size:20px; letter-spacing:var(--track-title); }
 .clocks > div:first-child strong { color:var(--primary-ink); }
 .transition + .band { padding-top:8px; }
 .sessionDate { display:block; margin-top:2px; font-size:var(--text-tiny); font-weight:400; line-height:1.4; color:var(--text-muted); white-space:normal; }

@@ -16,7 +16,7 @@
 .mix > span[data-kind="lost"] { background:var(--down); }
 .recordStreak { display:flex; align-items:baseline; gap:.4375rem; }
 .recordStreak dt { color:var(--text-muted); font-size:var(--text-tiny); font-weight:600; white-space:nowrap; }
-.recordStreak dd { margin:0; color:var(--text-strong); font-size:var(--text-lead); font-weight:600; letter-spacing:-.03em; }
+.recordStreak dd { margin:0; color:var(--text-strong); font-size:var(--text-lead); font-weight:600; letter-spacing:var(--track-display); }
 .recordStreak dd.recordEmpty { color:var(--text-muted); font-weight:400; }
 @media (max-width: 639.98px) {
   .record { flex:1 1 100%; }

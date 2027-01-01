@@ -440,7 +440,7 @@ export function ArticleBody({
                 key={key}
                 id={ids[index] ?? undefined}
                 data-block="heading"
-                className="display-ink display-ink-tight mt-3 w-fit text-title font-semibold tracking-[-0.03em] sm:text-heading"
+                className="display-ink display-ink-tight mt-3 w-fit text-title font-semibold tracking-[var(--track-display)] sm:text-heading"
               >
                 <LegacyAnchor id={legacyIds[index]} />
                 {block.text}
@@ -450,7 +450,7 @@ export function ArticleBody({
                 key={key}
                 id={ids[index] ?? undefined}
                 data-block="heading"
-                className="mt-1 text-lead font-semibold tracking-[-0.02em] text-strong"
+                className="mt-1 text-lead font-semibold tracking-[var(--track-title)] text-strong"
               >
                 <LegacyAnchor id={legacyIds[index]} />
                 {block.text}

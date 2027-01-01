@@ -67,7 +67,7 @@
    karar: dokunulmadı. */
 .identity h3 {
   font-size: 22px; font-weight: 600;
-  letter-spacing: -0.02em; line-height: 1.2; overflow-wrap: anywhere;
+  letter-spacing: var(--track-title); line-height: 1.2; overflow-wrap: anywhere;
 }
 .identity small {
   display: flex; flex-wrap: wrap; align-items: baseline; margin-top: 6px;
@@ -79,7 +79,7 @@
 .score { grid-area: score; justify-self: end; display: flex; align-items: center; gap: 12px; }
 .verdict { display: flex; flex-direction: column; gap: 3px; line-height: 1.1; }
 .verdict > span { color: var(--text-muted); font-size: var(--text-small); font-weight: 600; }
-.verdict > b { color: var(--verdict-hold); font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+.verdict > b { color: var(--verdict-hold); font-size: 22px; font-weight: 600; letter-spacing: var(--track-title); }
 .verdict > b[data-verdict="buy"] { color: var(--up); }
 .verdict > b[data-verdict="sell"] { color: var(--down); }
 
@@ -109,14 +109,14 @@
 .figures dd { display: flex; align-items: center; margin: 0; }
 /* Kartın hapı büyük: sayı kap genişliğine göre (1440'ta tavan 26), hap
    hücrenin tabanına oturur — kulvar yok, "havada" duran çizim yok. */
-.hero { height: 40px; padding-inline: 14px; font-size: clamp(17px, 5.4cqi, 26px); letter-spacing: -0.02em; }
+.hero { height: 40px; padding-inline: 14px; font-size: clamp(17px, 5.4cqi, 26px); letter-spacing: var(--track-title); }
 /* TUTAR + HAP + BEKLENTİ (21 Aralık 2026; gerekçe LatestAnalyses.tsx →
    "TUTAR + BEKLENTİ + YÜZDE"). Tutar sütunun kahramanı (600, −0,03em,
    kap genişliğine göre); hap yanında, sapmayı söyler; beklenti altta
    künye tonunda. Üç sütunun üç satırı ortak ızgarada (`subgrid`): etiket,
    tutar ve beklenti hatları sütunlar arasında aynı. */
 .leadMain { flex-wrap: wrap; gap: 6px 10px; min-width: 0; }
-.leadValue { color: var(--text-strong); font-size: clamp(18px, 5.2cqi, 26px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; white-space: nowrap; }
+.leadValue { color: var(--text-strong); font-size: clamp(18px, 5.2cqi, 26px); font-weight: 600; letter-spacing: var(--track-display); line-height: 1.1; white-space: nowrap; }
 .leadSub { overflow-wrap: anywhere; color: var(--text-muted); font-size: var(--text-small); font-weight: 500; line-height: 1.35; }
 
 /* Özet İKİ satır (19 Aralık 2026; sahibinin sözü "özet 2 satırla sınırlı
@@ -124,7 +124,7 @@
 .excerpt {
   grid-area: excerpt; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
   overflow: hidden; overflow-wrap: anywhere; min-width: 0; max-width: 68ch;
-  color: var(--text-body); font-size: 16px; font-weight: 400; letter-spacing: -0.01em; line-height: 1.6;
+  color: var(--text-body); font-size: 16px; font-weight: 400; letter-spacing: var(--track-title); line-height: 1.6;
 }
 .cta {
   grid-area: cta; justify-self: start;
@@ -171,7 +171,7 @@
 .who { grid-area: who; display: grid; gap: 3px; min-width: 0; }
 .name {
   overflow: hidden; color: var(--text-strong); font-size: 16px; font-weight: 600;
-  letter-spacing: -0.01em; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap;
+  letter-spacing: var(--track-title); line-height: 1.3; text-overflow: ellipsis; white-space: nowrap;
   transition: color 180ms var(--ease-brand);
 }
 /* Telefonda şirket adı iki satıra sarar, kesilmez ("The Home Depot, In…",
@@ -275,7 +275,7 @@
   .row .metric + .metric { border-left: 1px solid var(--line); }
   .row .fig {
     display: inline-flex !important; justify-content: flex-start; min-width: 0; height: auto; padding: 0;
-    background: none; font-size: 17px; letter-spacing: -0.02em; line-height: 1.2;
+    background: none; font-size: 17px; letter-spacing: var(--track-title); line-height: 1.2;
   }
 }
 /* Dar telefon (≤ 390): logo bir kademe küçük, hapın halkası düşer (puan

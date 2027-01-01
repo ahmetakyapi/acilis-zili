@@ -65,7 +65,7 @@
    basamağa çıktı (15/650; 29 Aralık 2026: 18/600): satır artık iki ölçek (15 okuma, 12
    künye), taban çizgisi ortak (`.toplineLead` → baseline). Ölçüm: tarih
    12 → 15 piksel, satır boyu 67 → 67 (saat kadranı belirliyor). */
-.dateLong { font-size:18px; font-weight:600; letter-spacing:-.02em; }
+.dateLong { font-size:18px; font-weight:600; letter-spacing:var(--track-title); }
 .dateShort { display:none; }
 /* Tarih ve zil künyesi solda tek grup; ayraç kıl çizgi. Grup dar ekranda
    sarıyor: zil saatleri tarihin altına iniyor, saat sağda kalıyor. */
@@ -130,7 +130,7 @@
    ayrı özellik, üstteki imler için kullanılan `translate` ile birleşir.
    Opaklık 0'dan başlamıyor: maske yalnızca alt %40'ı örtüyor, yani ilk
    karede başlığın üstü zaten boyalı (LCP beklemiyor). */
-.headline { grid-area:title; font-size:clamp(22px,6.6cqi,34px); font-weight:600; line-height:1.08; letter-spacing:-.05em; color:var(--text-strong); text-wrap:balance; animation:headline-in 560ms var(--ease-brand) both; }
+.headline { grid-area:title; font-size:clamp(22px,6.6cqi,34px); font-weight:600; line-height:1.08; letter-spacing:var(--track-display); color:var(--text-strong); text-wrap:balance; animation:headline-in 560ms var(--ease-brand) both; }
 @keyframes headline-in {
   from { transform:translateY(.28em); clip-path:inset(-.3em -.1em 40% -.1em); }
   to { transform:none; clip-path:inset(-.3em -.1em -.3em -.1em); }
@@ -244,7 +244,7 @@
 
 /* ---- Endeks destesi ---- */
 .indexDeck { min-width:0; padding-left:20px; border-left:1px solid var(--line); }
-.indexHeading { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; column-gap:10px; min-height:35px; padding-bottom:8px; border-bottom:1px solid var(--line-soft); margin-bottom:10px; font-size:var(--text-tiny); font-weight:600; color:var(--text-muted); }
+.indexHeading { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; column-gap:10px; min-height:35px; padding-bottom:8px; margin-bottom:10px; font-size:var(--text-tiny); font-weight:500; color:var(--text-muted); }
 .indexHeading h2 { color:var(--text-strong); font-size:20px; font-weight:600; }
 .indexHeading > div:first-child { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px; min-width:0; text-wrap:pretty; }
 /* Geniş ekranda açıklama başlığın ALTINDA: yan yana durunca künyeye 215
@@ -288,7 +288,7 @@
 .indexRank + .indexRank { border-top:1px solid var(--line-soft); }
 .indexRank > span:not([data-lane]) { display:grid; font-size:var(--text-small); line-height:1.35; }
 .indexRank > span:first-child { color:var(--text-strong); }
-.indexRank > span:last-child b { font-size:24px; letter-spacing:-.03em; }
+.indexRank > span:last-child b { font-size:24px; letter-spacing:var(--track-display); }
 @media (prefers-reduced-motion:no-preference) {
  .indexModes::before { transition:translate var(--move) var(--ease-brand); }
  .indexModes button, .indexRank > span:first-child { transition:color 180ms var(--ease-brand); }
@@ -304,12 +304,12 @@
 /* Ortak seans künyesi ("Kapanış Sonrası") başlığın satırında, fon
    künyesinin ardında, bir kez — gerekçe IndexLive → "KÜNYE BİR KEZ". */
 .indexGrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
-.indexLink { min-width:0; display:block; border-radius:12px; }
+.indexLink { min-width:0; display:block; border-radius:18px; }
 .indexLink:focus-visible { outline:2px solid var(--line-focus); outline-offset:3px; }
 /* Kart bir bağlantı: üzerine gelince yalnızca kenar rengi değişiyor
    (sitenin tek hover dili, `.panel-hover`). İki piksellik kalkma ve renkli
    gölge kaldırıldı — kartlar yerinde duruyor, sayı oynamıyor. */
-.indexCard { min-width:0; min-height:99px; height:100%; overflow:hidden; position:relative; padding:12px 14px 10px; border:1px solid var(--line); border-radius:12px; background:var(--premium-surface); transition:border-color 250ms var(--ease-brand), background-color 250ms var(--ease-brand), scale 120ms var(--ease-brand); }
+.indexCard { --card-tone:var(--flat); min-width:0; min-height:99px; height:100%; overflow:hidden; position:relative; padding:14px 16px 0; border-radius:18px; --card-base:var(--premium-surface); background:color-mix(in oklab, var(--card-tone) 8%, var(--card-base)); transition:background-color 250ms var(--ease-brand), scale 120ms var(--ease-brand); }
 /* KIVILCIM ÇİZGİSİ YOKSA TABAN YÜKSEKLİK DE YOK.
    `min-height` çizginin yerini ayırmak için var. Çizgi artık kotasyon bu
    seansa ait değilse hiç çizilmiyor (gerekçesi `IndexStrip` içinde) ve o
@@ -326,12 +326,12 @@
 .indexSymbol { flex-shrink:0; color:var(--text-muted); font-size:13px; font-weight:600; }
 /* Yüzde 28 (Atlassian "metric large" ile aynı basamak), fiyat 18: iki
    sayı yarışmaz, göz önce yöne ve büyüklüğe gider. */
-.indexMove { font-size:28px; font-weight:600; line-height:1.1; letter-spacing:-.035em; white-space:nowrap; color:var(--text-body); }
+.indexMove { font-size:28px; font-weight:600; line-height:1.1; letter-spacing:var(--track-display); white-space:nowrap; color:var(--text-body); }
 .indexMove[data-tone="up"] { color:var(--up); }
 .indexMove[data-tone="down"] { color:var(--down); }
 .indexSkeleton { width:100%; height:99px; border-radius:14px; }
 .indexQuote { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 9px; margin-top:6px; }
-.indexValue { margin-top:8px; font-size:18px; font-weight:600; line-height:1.15; letter-spacing:-.03em; color:var(--text-strong); }
+.indexValue { margin-top:8px; font-size:18px; font-weight:600; line-height:1.15; letter-spacing:var(--track-display); color:var(--text-strong); }
 .indexQuote .indexValue { margin:0; }
 /* DEĞİŞEN SAYI BİR KEZ YANAR (canlı tazeleme, `IndexLive`). Zemin yön
    renginin soluk tonundan şeffafa 600 ms'de, marka eğrisiyle; azaltılmış
@@ -375,20 +375,19 @@
 .stageNow[data-tone="down"] { background:var(--down); }
 @keyframes stage-band-in { from { opacity:0; } }
 @keyframes stage-now-in { from { scale:0; } }
-/* YÖN ŞERİDİ (31 Ekim) — gerekçe IndexLive.tsx → "YÖN KARTIN TEPESİNDE".
-   Bilanço/teknik kartlarının kalıbı: kenardan 14 piksel içeride, 3 piksel,
-   alt köşeleri yuvarlak. Kart `overflow:hidden` taşıdığı için `top:0`
-   (o kalıptaki −1 piksel kenarlığın üstüne çıkıp kırpılırdı). Yüklemede
-   soldan bir kez çizilir, kartlar 80 ms arayla (`--ease-brand`); hareketi
-   azaltana son kare. Renk yalnız yönden: artı yeşil, eksi kırmızı, nötr
-   çizgi tonu. */
-.indexCard::before { content:""; position:absolute; top:0; inset-inline:14px; height:3px; border-radius:0 0 3px 3px; background:var(--line-strong); transform-origin:left center; animation:index-strip-in 420ms var(--ease-brand) calc(240ms + var(--card, 0) * 80ms) backwards; }
-.indexLink[data-tone="up"] .indexCard::before { background:var(--up); }
-.indexLink[data-tone="down"] .indexCard::before { background:var(--down); }
+/* YÖN ŞERİDİ KALKTI (1 Ocak 2027; sahibinin sözü: "çok karışık duruyor …
+   google apple design systemleri gibi"). Kart yönü dört kez söylüyordu:
+   şerit, yüzdenin rengi, işareti ve çizgi. Kart artık kenarlıksız bir
+   karo: zemini yönün çok açık tonu, dibinde kenardan kenara çizgi. */
+.indexLink[data-tone="up"] .indexCard { --card-tone:var(--up); }
+.indexLink[data-tone="down"] .indexCard { --card-tone:var(--down); }
+/* Çizgi karonun iki kenarına ve dibine yaslanır: ölçü kartın kendisi. */
+.indexPlot, .indexWeek > .indexSpark { margin-inline:-16px; }
+.indexPlot { padding-bottom:12px; }
+.indexWeek { padding-bottom:12px; }
 .indexLink:nth-child(2) { --card:1; }
 .indexLink:nth-child(3) { --card:2; }
 .indexLink:nth-child(4) { --card:3; }
-@keyframes index-strip-in { from { transform:scaleX(0); } }
 /* DESTE KOLONUN BOYUNU DOLDURUR (31 Ekim). Kahraman iki kolonken kolonlar
    eşit gerili; kapalı piyasada sayacın altına bekleme çizgisi gelince
    (SessionRail → WaitLine) sol kolon 1440'ta 50 piksel uzadı ve destenin
@@ -442,7 +441,7 @@
    (şirket sayfasının `.chapter` kuralı); panel başlığı 16/700
    (`PanelHeader`), küçük kart başlığı 14/700. 1440'ta 36, 390'da 25.
    1 Ocak 2027: değer artık ortak jeton `--section-title` (globals.css). */
-.sectionHeading h2 { font-size:var(--section-title); font-weight:600; letter-spacing:-.035em; line-height:1.1; color:var(--text-strong); }
+.sectionHeading h2 { font-size:var(--section-title); font-weight:600; letter-spacing:var(--track-display); line-height:1.1; color:var(--text-strong); }
 .sectionHeading p { font-size:var(--text-base); line-height:1.6; color:var(--text-body); }
 .flowPanel .sectionHeading { gap:4px; }
 .flowPanel .sectionHeading h2 { line-height:1.15; }
@@ -463,7 +462,7 @@
 /* Yatay pay token (1 Aralık 2026, globals.css → "PANEL İÇ PAYI"): 26 → 20,
    bülten metni öteki panellerin hattında (1440'ta x=87 → 81). */
 .brief > section { padding:20px calc(var(--panel-inset) - 1px); border-color:var(--primary-faint); border-radius:var(--radius-panel); background:var(--premium-surface); }
-.brief h2 { font-size:clamp(25px,2.45vw,36px); line-height:1.14; letter-spacing:-.036em; max-width:39ch; text-wrap:balance; overflow-wrap:anywhere; }
+.brief h2 { font-size:clamp(25px,2.45vw,36px); line-height:1.14; letter-spacing:var(--track-display); max-width:39ch; text-wrap:balance; overflow-wrap:anywhere; }
 
 /* ---- Mercek ---- */
 /* Öne çıkan Mercek düz yüzeyde; ayrımı mavi kenarlık taşıyor, köşe
@@ -497,7 +496,7 @@
    başlığın ALTINDAYDI (28 Eylül); üç açık bölüm aynı kalıba geçti: çizgi
    bölümü bir önceki panelden ayırır, başlık kendi içeriğine yapışık. */
 .sectionHead { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:22px 0 2px; border-top:1px solid var(--line); }
-.sectionTitle { color:var(--text-strong); font-size:var(--section-title); font-weight:600; letter-spacing:-.035em; line-height:1.1; }
+.sectionTitle { color:var(--text-strong); font-size:var(--section-title); font-weight:600; letter-spacing:var(--track-display); line-height:1.1; }
 /* Kolon içi kutusuz bölüm (Mercek, analizler, Haftaya Bakış): üstte
    hairline, `PanelHeader` (yan dolgusuz), içerik zeminde. */
 .open { --week-pad:0px; min-width:0; border-top:1px solid var(--line); }
@@ -541,7 +540,7 @@
    Sütun 48 → 40: işaretlerin hepsi 40'lık karo, başlık her satırda aynı x. */
 .storyNumber { display:grid; place-items:center; width:40px; height:40px; margin-top:1px; border-radius:11px; background:var(--surface-sunken); color:var(--text-muted); font-size:var(--text-small); font-weight:600; letter-spacing:0; } /* dizin numarası ana fontta (1 Aralık kararı; mono 19 Aralık 2026'da kalktı) */
 .storyRowCopy { min-width:0; }
-.storyRowCopy h4 { color:var(--text-strong); font-size:var(--text-lead); line-height:1.4; font-weight:600; letter-spacing:-.015em; overflow-wrap:anywhere; }
+.storyRowCopy h4 { color:var(--text-strong); font-size:var(--text-lead); line-height:1.4; font-weight:600; letter-spacing:var(--track-title); overflow-wrap:anywhere; }
 .storyRowCopy p { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; margin-top:7px; color:var(--text-body); font-size:var(--text-base); line-height:1.6; }
 /* ---- Mercek bloğunun logoları (26 Eylül) ----
    Kadro: karolar yan yana, üst üste binmez (gerekçe aşağıda). */
@@ -611,7 +610,7 @@
   /* Dilin İKİ yarısı da (14 Ekim): `.panel-hover` kenarla birlikte zemini
      de boyuyor (globals.css); kartlar yalnız kenarı alıyordu ve yarım
      kalan cevap "tıklanabilir" demiyordu. */
-  .indexLink:hover .indexCard { border-color:var(--primary-faint); background:var(--primary-tint); }
+  .indexLink:hover .indexCard { background:color-mix(in oklab, var(--card-tone) 13%, var(--card-base)); }
 }
 /* Basışta kart hafifçe çöker (ortak ölçü: kart 0,992, buton 0,97). */
 .indexLink:active .indexCard { scale:.992; }
@@ -719,7 +718,7 @@
      "30 Ağustos" 320'de de saatin yanına sığıyor (ölçüldü). */
   .dateShort { display:flex; flex-direction:column; gap:3px; }
   .dateShort > span:first-child { font-size:13px; font-weight:600; line-height:14px; color:var(--text-muted); }
-  .dateShort > span:last-child { font-size:20px; font-weight:600; line-height:1.08; letter-spacing:-.03em; color:var(--text-strong); }
+  .dateShort > span:last-child { font-size:20px; font-weight:600; line-height:1.08; letter-spacing:var(--track-display); color:var(--text-strong); }
   /* Tablette saat 28 punto (kadranın boyu, LiveClock.module.css); tarih de. */
   @media (min-width:768px) { .dateShort > span:last-child { font-size:28px; } }
 
@@ -899,14 +898,21 @@
   .indexDeck { padding:8px 0 0; }
   .indexHeading { margin-bottom:8px; }
   .indexLive { row-gap:8px; }
-  .indexQuote { gap:1px 5px; margin-top:4px; }
-  .indexMove { font-size:23px; }
+  .indexQuote { gap:3px 5px; margin-top:6px; }
+  .indexMove { font-size:26px; }
   .indexName { font-size:14px; }
   .stageHours { display:none; }
-  .indexCard { min-height:127px; padding:10px; }
-  .indexSkeleton { height:127px; border-radius:12px; }
+  .indexCard { min-height:140px; padding:12px 14px 0; }
+  .indexPlot, .indexWeek > .indexSpark { margin-inline:-14px; }
+  /* Seans bandı telefonda yok: 32 piksellik çizgide gölge ve kenar çizgileri
+     çözülmesi gereken bir kutu oluyordu; çizginin soluk parçası ön seansı söyler. */
+  .stageBand { display:none; }
+  /* Sıralama görünümü telefonda yok: dört karo zaten tek bakışta; anahtar
+     başlık satırına ikinci bir denetim ekliyordu. */
+  .indexModes { display:none; }
+  .indexSkeleton { height:140px; border-radius:18px; }
   .indexValue { font-size:15px; }
-  .indexSpark { height:32px; margin-top:6px; }
+  .indexSpark { height:40px; margin-top:8px; }
   /* TELEFONDA DA ZİL BAŞLIĞIN SAĞINA ASILI (10 Kasım, ikinci tur). Zil
      çipin satırında 64 piksel boyla kendi satırını açıyordu: 390'da çip
      295'te, başlık 323'te; üst şerit ile çip arasında 43 piksel hava.
@@ -1004,7 +1010,6 @@
 @media (prefers-reduced-motion:reduce) {
   .headline { animation:none; }
   .indexCard { transition:none; }
-  .indexCard::before { animation:none; }
   .stageBand, .stageNow { animation:none; }
   .indexValue[data-flash] { animation:none; }
   .storyRow,.storyRowMeta svg,.storyLeadAction,.storyLeadAction svg { transition:none; }
@@ -1135,13 +1140,14 @@
   .stageHours { display:none; }
   .indexValue { font-size:15px; }
   .indexName { font-size:14px; }
-  .indexCard { padding-inline:11px; }
+  .indexCard { padding-inline:12px; }
+  .indexPlot, .indexWeek > .indexSpark { margin-inline:-12px; }
 }
 /* Dar kartta fiyat HER kartta yüzdenin altında: sığdığı kartta yana, ötekinde
    alta düşünce dört kart iki ayrı düzende duruyordu (390, 29 Aralık 2026). */
 @media (max-width:1023px) {
   .indexIdentity { flex-wrap:nowrap; gap:4px; }
-  .indexName { white-space:nowrap; letter-spacing:-.015em; }
+  .indexName { white-space:nowrap; letter-spacing:var(--track-title); }
   .indexQuote > .indexValue { flex-basis:100%; }
 }
 

@@ -20,8 +20,8 @@
    duruyordu. Harita kartların ÖZETİ, bir panel: başlığı panel `h2` ölçüsü
    (16/700), cümlesi panelin girişi (16–19 → 15–17, 600). Merdiven:
    h1 > Hisse Planları (25–36) > kart sembolü (19) > panel başlığı (16). */
-.title { font-size:17px; line-height:1.25; font-weight:600; letter-spacing:-.02em; }
-.sentence { max-width:70ch; font-size:clamp(15px, .3vw + 13.5px, 17px); line-height:1.45; font-weight:600; letter-spacing:-.01em; color:var(--text-strong); text-wrap:pretty; }
+.title { font-size:17px; line-height:1.25; font-weight:600; letter-spacing:var(--track-title); }
+.sentence { max-width:70ch; font-size:clamp(15px, .3vw + 13.5px, 17px); line-height:1.45; font-weight:600; letter-spacing:var(--track-title); color:var(--text-strong); text-wrap:pretty; }
 .meta { display:flex; flex-wrap:wrap; gap:2px 14px; max-width:90ch; font-size:13px; line-height:1.45; color:var(--text-muted); }
 .basis { font-weight:600; color:var(--text-body); white-space:nowrap; }
 
@@ -65,7 +65,7 @@
 .row { display:grid; grid-template-columns:var(--cols); column-gap:var(--gap); align-items:center; padding-inline:8px; border-radius:8px; transition:background-color var(--default-transition-duration) var(--ease-brand); }
 .rowLink { grid-column:1 / 4; display:grid; grid-template-columns:subgrid; align-items:center; min-height:44px; color:inherit; border-radius:6px; }
 .rowLink:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }
-.symbol { font-size:13px; font-weight:700; letter-spacing:-.01em; color:var(--text-strong); }
+.symbol { font-size:13px; font-weight:700; letter-spacing:var(--track-title); color:var(--text-strong); }
 
 /* İz: 24 piksel; kılavuz çizgileri satır boyunca uzanıp alt alta satırlarda
    kesintisiz iki dikey hat kuruyor (0 ve 1). */
@@ -116,14 +116,14 @@
 /* ---- Ayrıntı (okuma paneli ve satır içi aynı bileşen) ---- */
 .detail { display:grid; gap:8px; }
 .detailHead { display:flex; align-items:center; gap:8px; font-size:18px; line-height:1.2; }
-.detailHead b { font-weight:600; letter-spacing:-.02em; color:var(--text-strong); }
+.detailHead b { font-weight:600; letter-spacing:var(--track-title); color:var(--text-strong); }
 .thesis { display:grid; gap:4px; padding-top:10px; border-top:1px solid var(--line-soft); }
 .thesis span { font-size:13px; font-weight:600; color:var(--text-muted); }
 .thesis p { font-size:15px; line-height:1.55; color:var(--text-body); text-wrap:pretty; }
 .detailCompany { margin-top:-4px; font-size:13px; color:var(--text-muted); }
 .detailPrice { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 10px; }
 .detailPrice span { font-size:13px; color:var(--text-muted); }
-.detailPrice strong { font-size:22px; line-height:1.15; font-weight:600; letter-spacing:-.035em; color:var(--text-strong); }
+.detailPrice strong { font-size:22px; line-height:1.15; font-weight:600; letter-spacing:var(--track-display); color:var(--text-strong); }
 .detailPosition { font-size:13px; font-weight:500; color:var(--text-body); }
 .detailPosition[data-tone="up"] { color:var(--up); }
 .detailPosition[data-tone="down"] { color:var(--down); }

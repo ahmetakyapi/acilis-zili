@@ -72,7 +72,7 @@
 /* Okunan bölümün adı: 13 piksel, en çok dört satır, 104 pikselde
    (8 piksellik künye puntosu ölçüldü, kenarda okunmuyordu). */
 .current {
-  min-height:1lh; font-size:15px; line-height:1.35; font-weight:600; letter-spacing:-.01em;
+  min-height:1lh; font-size:15px; line-height:1.35; font-weight:600; letter-spacing:var(--track-title);
   color:var(--text-strong); text-wrap:balance;
   display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:4; overflow:hidden;
   overflow-wrap:anywhere;

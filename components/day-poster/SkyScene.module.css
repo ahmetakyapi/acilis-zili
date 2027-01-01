@@ -266,7 +266,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.tipValue { margin-left: auto; font-size: var(--text-title); font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; white-space: nowrap; }
+.tipValue { margin-left: auto; font-size: var(--text-title); font-weight: 600; letter-spacing: var(--track-display); line-height: 1.1; white-space: nowrap; }
 .tipMeta { color: var(--text-muted); font-size: var(--text-nano); line-height: 1.35; }
 .tipLink {
   display: inline-flex;
@@ -294,10 +294,10 @@
   stroke-width: 3px;
   stroke-linejoin: round;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--track-title);
 }
 .tagSymbol { fill: var(--text-strong); }
-.tagValue { letter-spacing: -0.02em; }
+.tagValue { letter-spacing: var(--track-title); }
 .tagValue.up { fill: var(--up); }
 .tagValue.down { fill: var(--down); }
 .tagValue.flat { fill: var(--flat); }
@@ -368,7 +368,7 @@
   grid-area: value;
   font-size: var(--text-title);
   font-weight: 600;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--track-display);
   line-height: 1.1;
   white-space: nowrap;
 }
@@ -499,7 +499,7 @@
   font-size: var(--text-nano);
   font-weight: 600;
   line-height: 1;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--track-title);
 }
 .chip[data-on] .chipNo { background: var(--primary); color: var(--on-primary); box-shadow: 0 0 0 1.5px var(--primary-wash); }
 .chipSymbol {
@@ -532,7 +532,7 @@
   flex: none;
   font-size: var(--text-base);
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--track-title);
   line-height: 1.2;
   white-space: nowrap;
 }
@@ -546,4 +546,11 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .chip, .district[data-sign]::before { transition: none; }
+}
+
+/* ANA SAYFA ŞERİDİ TELEFONDA YALIN (1 Ocak 2027). Sekiz numaralı im ve
+   altındaki sekiz çip okurun eşleştirmesi gereken bir bulmacaydı; aynı
+   hisseler iki panel yukarıda "Hareketler"de sıralı. Poster olduğu gibi. */
+@container (max-width: 599.98px) {
+  .root[data-variant="strip"] .highlights { display: none; }
 }

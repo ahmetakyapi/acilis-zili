@@ -7,7 +7,7 @@
 .scoreCards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
 .scoreCards li { display:grid; grid-template-rows:subgrid; grid-row:span 4; gap:10px; padding:18px 18px 16px; border-radius:16px; background:var(--premium-surface); border:1px solid var(--line); }
 .cardLabel { font-size:15px; font-weight:600; color:var(--text-muted); }
-.cardValue { display:flex; align-items:baseline; gap:6px; font-size:clamp(2rem,3.4vw,2.75rem); line-height:1; font-weight:600; letter-spacing:-.05em; color:var(--text-strong); }
+.cardValue { display:flex; align-items:baseline; gap:6px; font-size:clamp(2rem,3.4vw,2.75rem); line-height:1; font-weight:600; letter-spacing:var(--track-display); color:var(--text-strong); }
 .cardValue small { font-size:15px; font-weight:400; letter-spacing:0; color:var(--text-muted); }
 .track { position:relative; display:block; height:5px; border-radius:999px; background:var(--line-soft); overflow:hidden; }
 .trackFill { position:absolute; inset:0 auto 0 0; border-radius:inherit; background:var(--text-strong); transform-origin:left; scale:0 1; }
@@ -54,7 +54,7 @@
 .needle circle { fill:var(--text-strong); }
 [data-inview] .needle { animation:needle 1100ms var(--ease-brand) 200ms forwards; }
 @keyframes needle { to { rotate:var(--deg); } }
-.dialValue { display:block; margin-top:4px; text-align:center; font-size:22px; font-weight:600; letter-spacing:-.03em; color:var(--text-strong); }
+.dialValue { display:block; margin-top:4px; text-align:center; font-size:22px; font-weight:600; letter-spacing:var(--track-display); color:var(--text-strong); }
 .dial figcaption { font-size:13px; color:var(--text-muted); }
 .dial figcaption b { color:var(--text-strong); font-weight:600; }
 
@@ -97,7 +97,7 @@ li[data-tone="down"] .returnPlot > span { top:50%; background:var(--down); trans
   .scoreCards li { grid-template-rows:none; grid-row:auto; grid-template-columns:minmax(0,1fr) auto; gap:6px 12px; align-items:baseline; padding:13px 0 14px; border:0; border-radius:0; background:none; }
   .scoreCards li + li { border-top:1px solid var(--line-soft); }
   .scoreCards .cardLabel { grid-column:1; grid-row:1; color:var(--text-strong); font-size:16px; }
-  .scoreCards .cardValue { grid-column:2; grid-row:1 / span 2; align-self:center; font-size:26px; font-weight:600; letter-spacing:-.03em; }
+  .scoreCards .cardValue { grid-column:2; grid-row:1 / span 2; align-self:center; font-size:26px; font-weight:600; letter-spacing:var(--track-display); }
   .scoreCards .cardValue small { font-size:13px; }
   .scoreCards .cardNote { grid-column:1; grid-row:2; font-size:13px; color:var(--text-muted); }
   .scoreCards .track { grid-column:1 / -1; grid-row:3; margin-top:4px; }
@@ -120,7 +120,7 @@ li[data-tone="down"] .returnPlot > span { top:50%; background:var(--down); trans
 [data-inview].metrics > div { animation:metric-in 520ms var(--ease-brand) calc(var(--i,0) * 60ms) forwards; }
 @keyframes metric-in { to { opacity:1; translate:0 0; } }
 .metrics dt { font-size:13px; color:var(--text-muted); }
-.metrics dd { margin:0; font-size:20px; font-weight:600; letter-spacing:-.03em; color:var(--text-strong); }
+.metrics dd { margin:0; font-size:20px; font-weight:600; letter-spacing:var(--track-display); color:var(--text-strong); }
 .metrics [data-tone="up"] dd { color:var(--up); }
 .metrics [data-tone="down"] dd { color:var(--down); }
 @media(max-width:899px) { .scorecard { grid-template-columns:minmax(0,1fr); } }

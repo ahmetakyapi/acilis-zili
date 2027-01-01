@@ -14,7 +14,7 @@
 .scene[data-sky="day"]::before { display:none; }
 .sceneCopy { position:relative; z-index:2; padding:36px 36px 0; }
 /* `.display-ink` metni geçişli mürekkeple boyar; koyu gökte düz beyaz. */
-.title.title { font-size:clamp(30px,3vw,40px); line-height:1.12; letter-spacing:-.045em; max-width:14ch; font-weight:600; color:#fff; background:none; -webkit-text-fill-color:currentColor; }
+.title.title { font-size:clamp(30px,3vw,40px); line-height:1.12; letter-spacing:var(--track-display); max-width:14ch; font-weight:600; color:#fff; background:none; -webkit-text-fill-color:currentColor; }
 .until { margin-top:14px; font-size:15px; line-height:1.5; font-weight:600; color:#f0dca8; }
 .until > span { font-weight:500; color:rgb(255 255 255 / .86); white-space:nowrap; }
 
@@ -38,7 +38,7 @@
 .skyline { position:absolute; left:50%; bottom:-6px; z-index:1; width:118%; max-width:none; height:auto; translate:-50% 0; pointer-events:none; }
 
 .formCard { position:relative; display:flex; flex-direction:column; justify-content:center; min-width:0; width:100%; max-width:464px; margin-inline:auto; padding:36px 32px; }
-.formCard h1 { font-size:28px; line-height:1.15; font-weight:600; letter-spacing:-.04em; }
+.formCard h1 { font-size:28px; line-height:1.15; font-weight:600; letter-spacing:var(--track-display); }
 .formCard > p { font-size:15px; line-height:1.7; }
 .formCard form { gap:18px; }
 .field { display:flex; flex-direction:column; gap:8px; min-width:0; }

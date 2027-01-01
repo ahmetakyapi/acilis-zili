@@ -134,7 +134,7 @@ export async function SiteFooter() {
           <div className={styles.rule}>
             <Link href="/" className={styles.brandLink}>
               <BellMark size={36} />
-              <span className="display-ink display-ink-tight text-title font-bold tracking-[-0.03em]">
+              <span className="display-ink display-ink-tight text-title font-bold tracking-[var(--track-display)]">
                 {t.brand.name}
               </span>
             </Link>
