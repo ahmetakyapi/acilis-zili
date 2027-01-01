@@ -45,10 +45,13 @@ MODE=${1:-dry-run}
 SCRATCH_DB=az_neon_import
 WORK="$AZ_STATE_DIR/merge"
 
-MERGE_PY="${MERGE_PY:-$(dirname "${BASH_SOURCE[0]}")/db_merge.py}"
+# Paket stdin'den koşarken BASH_SOURCE tanımsız (`set -u` altında betiği
+# düşürür); yola yalnız dosyadan koşarken bakılır (1 Ocak 2027, ilk kuru koşu).
 if [[ -n "${MERGE_PY_B64:-}" ]]; then
 	MERGE_PY=$(mktemp --suffix=.py)
 	base64 -d <<<"$MERGE_PY_B64" >"$MERGE_PY"
+elif [[ -z "${MERGE_PY:-}" ]]; then
+	MERGE_PY="$(dirname "${BASH_SOURCE[0]}")/db_merge.py"
 fi
 [[ -r "$MERGE_PY" ]] || az_die "db_merge.py bulunamadı"
 

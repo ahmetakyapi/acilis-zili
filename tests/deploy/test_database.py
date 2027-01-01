@@ -222,6 +222,14 @@ class StaticTest(unittest.TestCase):
         self.assertLess(text.index("az_server_major"), text.index('az_ensure_pg_client "$major"'))
         self.assertLess(text.index('az_ensure_pg_client "$major"'), text.index('pg_dump_bin=$(az_pg_tool'))
 
+    def test_merge_finds_its_python_when_piped_over_stdin(self):
+        # İş akışı paketi `bash -s` ile koşturur; orada BASH_SOURCE yok (ilk kuru koşu bununla düştü).
+        text = (DEPLOY / "db-merge-from-neon.sh").read_text(encoding="utf-8")
+        block = text[text.index("# Paket stdin'den"):text.index('active=$(az_env_get DATABASE_URL)')]
+        script = "{\nset -euo pipefail\naz_die() { echo \"$*\"; exit 9; }\nMERGE_PY_B64=c2VsYW0=\n" + block + 'cat "$MERGE_PY"; rm -f "$MERGE_PY"\n}\n'
+        run = subprocess.run(["bash", "-s"], input=script, capture_output=True, text=True)
+        self.assertEqual((run.returncode, run.stdout), (0, "selam"), run.stderr)
+
     def test_backup_never_overwrites_unmerged_neon(self):
         text = (DEPLOY / "db-backup.sh").read_text()
         gate = text.rindex('"$AZ_STATE_DIR/neon-merged"')

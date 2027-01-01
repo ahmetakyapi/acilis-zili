@@ -45,7 +45,9 @@
       "Bash(git restore *)",
       "Bash(git push * --force*)",
       "Bash(gh pr merge *)",
-      "Bash(gh api *merge*)",
+      "Bash(gh api *pulls/*/merge*)",
+      "Bash(gh api *repos/*/merges*)",
+      "Bash(gh api *auto_merge*)",
       "Bash(npm publish*)"
     ],
     "ask": [
