@@ -884,6 +884,7 @@ const en: typeof tr = {
     lapsedNoteMany:
       "{symbols} have had no new edition in the last five days; their cards return when they are published again.",
     foldMore: "{n} More Stocks",
+    indicatorsMore: "Four More Indicators",
     foldLess: "Show Less",
     filterLabel: "Filter by Stance",
     filterAll: "All",
@@ -1121,6 +1122,7 @@ const en: typeof tr = {
     sell: "Sell",
     strongSell: "Strong Sell",
     analystLeaning: "Lean Buy",
+    valuationMore: "Averages and Analyst Trend",
     analystOne: "Analyst",
     analystMany: "Analysts",
     analystListingNote:

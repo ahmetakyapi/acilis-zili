@@ -1189,6 +1189,7 @@ const tr = {
       "{symbols} için son beş günde yeni yayın yok; kartları yeniden yayımlandıklarında görünecek.",
     /* Telefonda kart katlaması (29 Kasım 2026, Görsel Tur 9 — gerekçe teknik-analiz/page.tsx). */
     foldMore: "{n} Hisse Daha",
+    indicatorsMore: "Dört Gösterge Daha",
     foldLess: "Daha Az Göster",
     filterLabel: "Görüşe Göre Süz",
     filterAll: "Tümü",
@@ -1504,6 +1505,7 @@ const tr = {
        Türkçe finans dilinde o ifade kurumsal yatırımcıyı (buy-side)
        çağrıştırıyor, burada kastedilen tavsiyenin yönü. */
     analystLeaning: "Al Yönünde",
+    valuationMore: "Ortalamalar ve Analist Seyri",
     analystOne: "Analist",
     analystMany: "Analist",
     analystListingNote:

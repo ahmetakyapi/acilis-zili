@@ -96,3 +96,15 @@
   .go { transition:color 180ms var(--ease-brand); }
   .nameLink:is(:hover, :focus-visible) .go { transform:none; }
 }
+
+/* TELEFONDA TEK FİYAT TEK SATIR (1 Ocak 2027, puanlama turu): analiz fiyatı
+   yanında değilken etiket, sayı, künye, yüzde ve saat beş kata diziliyordu.
+   Hisse sayfasının başlığıyla aynı okuma: büyük sayı, yanında günlük yüzde
+   (künyesi ekran okuyucuya kalır). İki fiyat yan yanayken künye görünür,
+   çünkü iki yüzde farklı tabandan. */
+@media (max-width:639.98px) {
+  .quote:not(:has(~ .reference)) .priceRow { flex-direction:row; align-items:baseline; gap:4px 12px; }
+  .quote:not(:has(~ .reference)) .price { font-size:34px; }
+  .quote:not(:has(~ .reference)) .percent { font-size:18px; }
+  .quote:not(:has(~ .reference)) .caption { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+}

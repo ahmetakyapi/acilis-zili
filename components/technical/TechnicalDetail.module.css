@@ -114,3 +114,12 @@
 .delayBadge { display:inline-flex; align-items:center; gap:5px; padding:2px 8px; border:1px solid var(--line); border-radius:999px; background:var(--surface-elevated); font-size:13px; font-weight:400; line-height:1.45; letter-spacing:.01em; color:var(--text-muted); white-space:nowrap; }
 
 .delayBadge::before { content:""; width:5px; height:5px; border-radius:50%; background:currentColor; opacity:.55; }
+
+/* TELEFONDA SENARYO KUTUSU YOK (1 Ocak 2027, puanlama turu): panelin içinde
+   çerçeveli iki kutu üçüncü kattı. Yön, başlığın rengi ve okunda kalıyor. */
+@media (max-width:639.98px) {
+  .scenario { padding:14px 0 0; border:0; border-top:1px solid var(--line-soft); border-radius:0; background:none; }
+  .scenario::before { display:none; }
+  .scenario h3 { font-size:15px; }
+  .scenario p { font-size:16px; line-height:1.55; }
+}

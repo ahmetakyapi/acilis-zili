@@ -230,3 +230,6 @@
    tepesindeki durum listesinde aynı şerit ve uzaklıkla, hemen altında da
    kartlarda yazılı; 390'da üçüncü kez basılıp ~1.000 piksel tutuyordu. */
 @media (max-width: 639.98px) { .atlas.atlas { display: none; } }
+/* Telefonda senaryo rayı panelin zemininde (1 Ocak 2027; çift sınıf
+   `ai.axis` dolgusunu dosya sırasından bağımsız yener). */
+@media (max-width:639.98px) { .rail.rail > :nth-child(2) { padding:14px 0 4px; border-radius:0; background:none; } }

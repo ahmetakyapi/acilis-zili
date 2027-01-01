@@ -58,7 +58,7 @@ export async function AnalystTrendPanel({ symbol, locale, t }: { symbol: string;
   const peakDelta = Math.max(1, ...trend.rows.map((row) => Math.abs(row.delta)));
 
   return (
-    <Panel className={styles.panel}>
+    <Panel className={styles.panel} data-fold="outer">
       <PanelHeader title={d.atTitle} />
       <div className={styles.body}>
         {/* TEPEDE TEK CÜMLE (25 Ekim): grafiğin söylediği, veriden. Sayılar

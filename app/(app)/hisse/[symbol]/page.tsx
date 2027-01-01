@@ -67,6 +67,7 @@ import { AskSlot, WeekMoveSlot } from "./_panels/AskMovePanel";
 import { ValuationDek, contextDek, earningsDek } from "./_panels/ChapterDeks";
 import depth from "./_panels/depth.module.css";
 import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
+import { FoldToggle } from "@/components/ui/FoldToggle";
 import { PairLinks } from "@/components/markets/PairFaceOff";
 import { EXPECTED_MOVE_HORIZON_DAYS } from "@/lib/expected-move";
 import { daysBetweenEt } from "@/lib/market-hours";
@@ -653,6 +654,11 @@ export default async function StockPage(
           }
         />
         <ScrollStage>
+        {/* TELEFONDA TEKRAR EDEN İKİ PANEL KATLI (1 Ocak 2027, puanlama turu):
+            ortalamalar üstteki Teknik Analiz'in, analist seyri Analist
+            Görüşleri'nin ayrıntısı; 390'da birlikte ~900 pikseldi. Geniş
+            ekranda ikisi de yerinde. */}
+        <FoldToggle id="degerleme-ayrintilari" phone outer hiddenCount={2} more={t.stock.valuationMore} less={t.stockDepth.detailsLess}>
         <div className={styles.fundamentalsGrid}>
         {/* İKİ KOLON, HER BİRİNDE BİR ESNEYEN ÇİZİM (10 Kasım 2026). Dört kart
             iki ızgara SATIRINI paylaşıyordu: satırın boyunu uzun kart kuruyor,
@@ -716,7 +722,7 @@ export default async function StockPage(
             gidiyor ve iki sütun aynı hizada bitiyor. */}
         {/* (Eski not, 10 Kasım 2026'da güncellendi: dört kart iki satırı
             paylaşıyordu; artık iki kolon — gerekçe ızgaranın başındaki notta.) */}
-          <Panel className={styles.averagesPanel}>
+          <Panel className={styles.averagesPanel} data-fold="outer">
             {/* KAPSAMDAKİ ON İKİ HİSSEDE ORTALAMALAR PANELİ TEKNİK ANALİZE AÇILIYOR.
                 Bağlantı yalnızca tek yöndeydi: teknik sayfa şirkete gidiyor,
                 şirket sayfası hissenin günlük teknik analizinin var olduğunu
@@ -773,7 +779,9 @@ export default async function StockPage(
             <ScorecardPanel symbol={symbol} locale={locale} t={t} />
           </Suspense>
         )}
-        <Suspense fallback={<Skeleton className="h-[310px] w-full rounded-[20px] sm:h-[460px]" />}>
+        {/* Panel telefonda katlı (`data-fold` kendi kökünde; sarmalayıcı
+            ızgaranın "tek kalan panel" sayımını bozardı), yedek de yok. */}
+        <Suspense fallback={<Skeleton className="h-[460px] w-full rounded-[20px] max-sm:hidden" />}>
           <AnalystTrendPanel symbol={symbol} locale={locale} t={t} />
         </Suspense>
         {!isTechnicalSymbol(symbol) && (
@@ -782,6 +790,7 @@ export default async function StockPage(
           </Suspense>
         )}
       </div>
+        </FoldToggle>
       {/* CLAUDE PANELİ değerleme bölümünün SONUNDA, iki odak birden (11 Ekim,
           sahibinin isteği: "analizi isterse şirket detaydan da yapabilmeli").
           29 Kasım 2026'da bant yalnız teknik kartlı hisseye kalmıştı (kapsam
@@ -939,9 +948,13 @@ export default async function StockPage(
       </Suspense>
       {/* Küratörlü çiftin üyesiyse çift sayfasına bağlantı (14 Kasım);
           kart sayısı sektör eşleriyle üçe tamamlanır (24 Kasım). */}
+      {/* Telefonda yok (1 Ocak 2027): hemen üstteki Aynı Sektörden Şirketler
+          aynı şirketleri ve "Karşılaştır" bağlantısını taşıyor. */}
+      <div className="max-sm:hidden">
       <Suspense fallback={null}>
         <PairLinks symbol={symbol} t={t} fill />
       </Suspense>
+      </div>
 
 
       {/* Haberler en altta — mobilde de masaüstünde de son durak.

@@ -35,6 +35,7 @@ export function FoldToggle({
   less,
   narrow = true,
   phone = false,
+  outer = false,
   mark,
   children,
 }: {
@@ -48,6 +49,12 @@ export function FoldToggle({
   /** Katlama yalnızca telefonda (<640). `narrow`ın yerine geçer. */
   phone?: boolean;
   /**
+   * İçinde başka anahtarlar olan telefon katlaması: yalnız
+   * `data-fold="outer"` işaretli öğeler gizlenir, içtekiler kendi
+   * anahtarında kalır (`phone` ile birlikte).
+   */
+  outer?: boolean;
+  /**
    * Etiketin yanındaki küçük işaret (25 Ekim, aracı kurum kartı: "Not
    * Var"). Etiketin İÇİNDE: anahtar gizlendiği genişlikte o da gizli.
    */
@@ -56,7 +63,7 @@ export function FoldToggle({
 }) {
   if (hiddenCount <= 0) return <>{children}</>;
   return (
-    <div className={cn(styles.fold, phone ? styles.foldPhone : narrow && styles.foldNarrow)}>
+    <div className={cn(styles.fold, phone ? styles.foldPhone : narrow && styles.foldNarrow, outer && styles.foldOuter)}>
       <input type="checkbox" id={id} className={cn("sr-only", styles.foldInput)} />
       {children}
       <label htmlFor={id} className={styles.foldButton}>

@@ -212,7 +212,7 @@ function MacdPanel({ snapshot, locale, t }: { snapshot: TechnicalSnapshot; local
   const macd = snapshot.macd;
   const above = macd ? macd.histogram >= 0 : null;
   return (
-    <section className={styles.indicator}>
+    <section className={styles.indicator} data-fold="">
       <Head
         icon={Waveform}
         title={t.technical.macd}
@@ -305,7 +305,7 @@ function VolumePanel({ snapshot, locale, t }: { snapshot: TechnicalSnapshot; loc
   const scale = 3;
   const volumePeak = Math.max(snapshot.lastVolume ?? 0, snapshot.avgVolume20 ?? 0, snapshot.todayVolume ?? 0);
   return (
-    <section className={styles.indicator}>
+    <section className={styles.indicator} data-fold="">
       <Head
         icon={ChartBar}
         title={t.technical.volume}
@@ -391,7 +391,7 @@ function RangePanel({
   const fromHigh = distancePct(price, high52);
   const atrShare = atr14 !== null && price ? (atr14 / price) * 100 : null;
   return (
-    <section className={styles.indicator}>
+    <section className={styles.indicator} data-fold="">
       <Head title={t.technical.atr} icon={Pulse} />
       <Lead>{t.technical.atrLead}</Lead>
       <div className={styles.indicatorBody}>
@@ -477,7 +477,7 @@ function PivotPanel({
   const clamped = pricePos === null ? null : Math.min(100, Math.max(0, pricePos));
   const pivotPos = at(pivots.p);
   return (
-    <section className={styles.indicator}>
+    <section className={styles.indicator} data-fold="">
       <Head title={t.technical.pivots} icon={Crosshair} />
       <Lead>{t.technical.pivotsLead}</Lead>
       <div className={styles.indicatorBody}>

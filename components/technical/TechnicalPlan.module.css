@@ -496,3 +496,13 @@
    arasında kalıyor ve raylar komşu kartla aynı hatta başlıyor (ölçüm
    `TechnicalDirectory.module.css` → `.cardPlan[data-verdict="sell"]`). */
 .cardPlan[data-verdict="sell"] .riskHead:has(.railWhy) { display:none; }
+
+/* TELEFONDA PLAN SATIRI (1 Ocak 2027, puanlama turu): gri dolgulu kutular
+   panelin içinde ikinci kattı; satırlar kıl çizgiyle ayrılıyor, türü dt'nin
+   renkli noktası söylüyor (tepe şeridi aynı rengin ikinci kopyasıydı). */
+@media (max-width:639.98px) {
+  .overviewCells { gap:0; }
+  .overviewCell { padding:12px 0; border-top:1px solid var(--line-soft); border-radius:0; background:none; }
+  .overviewCell:last-child { padding-bottom:0; }
+  .overviewCell::before { display:none; }
+}

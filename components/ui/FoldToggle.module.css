@@ -21,7 +21,11 @@
   :where(.foldNarrow) > .foldInput:not(:checked) ~ * [data-fold] { display:none; }
 }
 @media (max-width:639.98px) {
-  :where(.foldPhone) > .foldInput:not(:checked) ~ * [data-fold] { display:none; }
+  :where(.foldPhone:not(.foldOuter)) > .foldInput:not(:checked) ~ * [data-fold] { display:none; }
+  /* İÇ İÇE KATLAMA (1 Ocak 2027): dış anahtar yalnız kendi işaretini
+     (`data-fold="outer"`) gizler. Yoksa dış kapalıyken içteki anahtar
+     açılsa da satırları gizli kalıyordu (Temel Göstergeler, "3 Ölçü Daha"). */
+  :where(.foldOuter) > .foldInput:not(:checked) ~ * [data-fold="outer"] { display:none; }
 }
 .foldButton { display:inline-flex; min-height:44px; align-items:center; gap:8px; padding-inline:var(--fold-inset,0); color:var(--primary-ink); font-size:var(--text-small); font-weight:500; cursor:pointer; scale:1; transition:scale 120ms var(--ease-brand); }
 .foldIcon { flex:none; transition:transform 220ms var(--ease-brand); }

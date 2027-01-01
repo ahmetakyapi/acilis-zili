@@ -220,3 +220,11 @@
  .moverList > li:nth-child(n+4) { display:none; }
  .mover + .mover { border-top:0; background:linear-gradient(var(--line-soft),var(--line-soft)) no-repeat 16px 0 / calc(100% - 32px) 1px; }
 }
+
+/* TELEFONDA SEANS TARİHİ BAŞLIĞIN YANINDA (1 Ocak 2027, puanlama turu): kendi
+   satırında iki panelde de boş bir kat açıyordu. */
+@media (min-width:375px) and (max-width:639.98px) {
+  .moverHead { grid-template-columns:auto minmax(0,1fr) auto; gap:0 8px; align-items:baseline; }
+  .moverMeta { grid-column:2; grid-row:1; }
+  .moverCompare { grid-column:3; grid-row:1; }
+}

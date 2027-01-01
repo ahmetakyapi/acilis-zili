@@ -1,6 +1,7 @@
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { VerdictPill } from "@/components/ui/VerdictPill";
 import { CompanyCards } from "@/components/ui/CompanyCards";
+import { FoldToggle } from "@/components/ui/FoldToggle";
 import { LogoTile } from "@/components/ui/primitives";
 import { verdictLabel, type VerdictKey } from "@/lib/analysis";
 import type { SymbolMeta } from "@/lib/data";
@@ -10,6 +11,10 @@ import type { Quote } from "@/lib/providers/types";
 import { technicalHref } from "@/lib/technical";
 import { cn, directionOf, directionText, formatPercent } from "@/lib/utils";
 import styles from "./MoreSymbols.module.css";
+
+/* Telefonda ilk altı şirket (1 Ocak 2027, puanlama turu): on sekiz satır
+   390'da 1.100 pikseldi ve sayfanın dipnotunu aşağı itiyordu. */
+const PHONE_ROWS = 6;
 
 export type MoreSymbolEntry = {
   symbol: string;
@@ -76,32 +81,40 @@ export function MoreSymbols({
         </Link>
       </div>
       <CompanyCards symbols={entries.map((entry) => entry.symbol)} {...cards} />
-      <ul className={styles.list}>
-        {entries.map((entry) => (
-          <li key={entry.symbol} className={styles.item}>
-            <Link
-              href={technicalHref(entry.symbol)}
-              prefetch={false}
-              className={styles.row}
-              data-cc={entry.symbol}
-            >
-              <LogoTile symbol={entry.symbol} logoUrl={entry.logoUrl} size="md" />
-              <span className={styles.identity}>
-                <strong className="numeral">{entry.symbol}</strong>
-                <span>{entry.name ?? entry.symbol}</span>
-              </span>
-              {entry.verdict ? (
-                <VerdictPill verdict={entry.verdict} label={verdictLabel(entry.verdict, t)} size="xs" />
-              ) : (
-                <span className={styles.soon}>{t.technical.noEditionYet}</span>
-              )}
-              <span className={cn("numeral", styles.change, entry.changePct !== null ? directionText(directionOf(entry.changePct)) : undefined)}>
-                {entry.changePct !== null ? formatPercent(entry.changePct, locale) : ""}
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <FoldToggle
+        id="diger-sirketler"
+        phone
+        hiddenCount={Math.max(0, entries.length - PHONE_ROWS)}
+        more={t.technical.foldMore.replace("{n}", String(entries.length - PHONE_ROWS))}
+        less={t.technical.foldLess}
+      >
+        <ul className={styles.list}>
+          {entries.map((entry, index) => (
+            <li key={entry.symbol} className={styles.item} data-fold={index >= PHONE_ROWS ? "" : undefined}>
+              <Link
+                href={technicalHref(entry.symbol)}
+                prefetch={false}
+                className={styles.row}
+                data-cc={entry.symbol}
+              >
+                <LogoTile symbol={entry.symbol} logoUrl={entry.logoUrl} size="md" />
+                <span className={styles.identity}>
+                  <strong className="numeral">{entry.symbol}</strong>
+                  <span>{entry.name ?? entry.symbol}</span>
+                </span>
+                {entry.verdict ? (
+                  <VerdictPill verdict={entry.verdict} label={verdictLabel(entry.verdict, t)} size="xs" />
+                ) : (
+                  <span className={styles.soon}>{t.technical.noEditionYet}</span>
+                )}
+                <span className={cn("numeral", styles.change, entry.changePct !== null ? directionText(directionOf(entry.changePct)) : undefined)}>
+                  {entry.changePct !== null ? formatPercent(entry.changePct, locale) : ""}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </FoldToggle>
     </section>
   );
 }

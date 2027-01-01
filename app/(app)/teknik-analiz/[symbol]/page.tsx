@@ -6,6 +6,7 @@ import { GuideHint } from "@/components/article/GuideHint";
 import { ShareButton } from "@/components/article/ShareButton";
 import { FavoriteSlot } from "@/components/stock/FavoriteSlot";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
+import { FoldToggle } from "@/components/ui/FoldToggle";
 import { MotionExperience, Reveal, ScrollProgress, SectionNav } from "@/components/motion/PremiumMotion";
 import directory from "@/components/motion/DirectoryExperience.module.css";
 import { ArticleJsonLd, BreadcrumbJsonLd } from "@/components/seo/JsonLd";
@@ -440,7 +441,8 @@ export default async function TechnicalDetailPage(props: PageProps<"/teknik-anal
         <div id="technical-reading" className={grid.right} data-balance="reading">
           <section className={sections.block}>
             <h2 className={sections.sectionTitle}>{t.technical.summary}</h2>
-            <PublicationStamp row={row} locale={locale} t={t} />
+            {/* Telefonda yok (1 Ocak 2027): aynı künye tek kolonda kapakta okundu. */}
+            <div className="max-sm:hidden"><PublicationStamp row={row} locale={locale} t={t} /></div>
             {/* DEĞERLENDİRME TEK BLOK DEĞİL. Rutin metni tek paragraf olarak
                 yazıyor ve telefonda sonuç on üç satırlık kesintisiz bir
                 duvardı (ölçüldü, 390): okuyucu nerede kaldığını kaybediyor.
@@ -554,7 +556,12 @@ export default async function TechnicalDetailPage(props: PageProps<"/teknik-anal
           <div className={styles.indicatorSummary}>
             <SignalStrip snapshot={row.snapshot} price={price} locale={locale} t={t} />
           </div>
-          <IndicatorPanels snapshot={row.snapshot} price={price} locale={locale} t={t} />
+          {/* TELEFONDA İKİ GÖSTERGE AÇIK (1 Ocak 2027, puanlama turu): üstteki
+              özet dördünü de söylüyor; MACD, hacim, günlük aralık ve pivot
+              390'da ~1.700 piksel tutuyordu. */}
+          <FoldToggle id="gosterge-ayrintilari" phone hiddenCount={4} more={t.technical.indicatorsMore} less={t.technical.foldLess}>
+            <IndicatorPanels snapshot={row.snapshot} price={price} locale={locale} t={t} />
+          </FoldToggle>
         </section>
       </Reveal>
 

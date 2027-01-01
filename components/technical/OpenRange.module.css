@@ -110,3 +110,15 @@
   .openLevels > div[data-side="sell"] .openAway { justify-items:end; }
   .openLevels .openAway b { margin-left:0; }
 }
+
+/* TELEFONDA SEVİYE KUTUSU YOK (1 Ocak 2027, puanlama turu): uzaklığı
+   eksen söylüyor, kutu aynı yüzdeyi ikinci kez ve gri bir katta veriyordu.
+   Uzaklık yalnız eksenin çizemediği durumda (`at`, `beyond`) kalıyor. */
+@media (max-width:639.98px) {
+  .openRange[data-size="lg"] { gap:8px; }
+  .openRange[data-size="lg"] .openAxis { height:68px; }
+  .openLevels > div { gap:2px; padding:0; border-radius:0; background:none; }
+  .openLevels > div::before { display:none; }
+  .openLevels > div:not([data-state="at"], [data-state="beyond"]) .openAway { display:none; }
+  .openLevels .openAway { padding-top:0; border-top:0; }
+}
