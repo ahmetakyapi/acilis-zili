@@ -8,7 +8,7 @@ kapılar ve teslim kitin kendi kuralıdır, burada tekrar edilmez.
 
 | Ne yapıyorsun | Kit | Nerede |
 |---|---|---|
-| Sitenin içinde oynayan sahne (boş durum, bekleme, kahraman zili) | `motion-film` | `lib/ink/scenes.ts` → `INK_SCENES`, CLAUDE.md § Mürekkep Sahneleri |
+| Sitenin içinde oynayan sahne (boş durum, bekleme, kahraman zili) | `motion-film` | `lib/ink/scenes.ts` → `INK_SCENES`, `.claude/rules/arayuz.md` § Mürekkep Sahneleri |
 | MP4/GIF olarak teslim edilen film | `cinecode` | Bu belge; film klasörü DEPONUN DIŞINDA (`~/Filmler/<ad>`) |
 | Var olan bir sayfa içi sahnenin videosu | `motion-film` `film-video.mjs` | Sahne kodu zaten var, yeniden çizilmez |
 
@@ -34,7 +34,7 @@ kurulmadan önce oradan yeniden oku: token değiştiyse film token'ı izler.
 - **Renk anlam taşır:** mavi zil ve etkileşim, yeşil/kırmızı YALNIZ bir fiyatın
   yönü. Süs için yeşil ok, kırmızı mum çizilmez.
 - **Degrade üç yerde:** kısa display başlık, marka karosu, bekleme filmi
-  sahnesi (CLAUDE.md § Görsel Dil). Gövde yazısı ve veri düz renk.
+  sahnesi (`.claude/rules/arayuz.md` § Görsel Dil). Gövde yazısı ve veri düz renk.
 - **Yasak (kartın BANNED satırına aynen):** cam, blur, ışıma (glow), bloom,
   neon, lacivert uzay + parçacık, gökkuşağı degrade, borsa klişesi (boğa/ayı,
   akan yeşil rakam yağmuru, dolar yağmuru), deniz feneri ve fener.
@@ -74,7 +74,7 @@ kurulmadan önce oradan yeniden oku: token değiştiyse film token'ı izler.
 
 ## 5. Veri Dürüstlüğü Filmde de Geçerli
 
-CLAUDE.md § Veri Dürüstlüğü ve § Site İçi Claude'un videodaki karşılığı:
+`.claude/rules/veri-ve-onbellek.md` ve `.claude/rules/site-ici-claude.md`nin videodaki karşılığı:
 
 1. **Uydurma piyasa sayısı yok.** Ekrandaki fiyat, yüzde, endeks ya gerçek ve
    tarihli bir okumadır (künyesi kadrajda: "6 Kasım 2026 Kapanışı") ya da

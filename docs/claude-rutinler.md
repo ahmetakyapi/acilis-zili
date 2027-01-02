@@ -3,7 +3,7 @@
 Sitenin bütün yazılı içeriğini **claude.ai zamanlanmış görevleri** (rutinler)
 üretir. Bu içerik için sunucuda model çağrısı yok — site yalnızca uçlardan
 gelen yazıyı veritabanına yazar ve okur. (Sitenin kendi, okur isteğiyle
-çalışan Claude notları ayrı bir yol: CLAUDE.md → "Site İçi Claude".)
+çalışan Claude notları ayrı bir yol: `.claude/rules/site-ici-claude.md`.)
 
 > **Bu görevler claude.ai rutinleridir.** Claude Code'un yerel zamanlayıcısı
 > oturum ömürlüdür ve bu listeye yazmaz. Hepsi
@@ -42,7 +42,7 @@ girmez; yerelde saklanacaksa `docs/*.local.md` (gitignore'da).
 | # | Görev | Cron (canlı) | Saat | Model | Bağlayıcı | Nereye yazar |
 |---|---|---|---|---|---|---|
 | 1 | Günlük Bülten | `CRON_TZ=America/New_York 55 8 * * *` | her gün 08:55 NY (yazın 15:55, kışın 16:55 TR) | Opus 5.5 | Claude_Code_Remote | Ana sayfa · Günün Özeti, `/bulten` |
-| 2 | Haftalık Bülten | `CRON_TZ=Europe/Istanbul 30 9 * * 1` | Pazartesi 09:30 TR | Opus 5.5 | Claude_Code_Remote | `/bulten?tur=haftalik` |
+| 2 | Haftalık Bülten | `CRON_TZ=Europe/Istanbul 30 9 * * 1` | Pazartesi 09:30 TR | Opus 5.5 | Claude_Code_Remote | `/bulten/haftalik` |
 | 3 | Mercek Yazısı | `CRON_TZ=America/New_York 30 4,16 * * *` | her gün 04:30 ve 16:30 NY | Opus 5.5 | Claude_Code_Remote | `/mercek` |
 | 4 | Bilanço Analizi | `CRON_TZ=America/New_York 30 1,12,16,18 * * *` | her gün 01:30, 12:30, 16:30, 18:30 NY | Opus 5.5 | Claude_Code_Remote | `/bilancolar/analizler` |
 | 5 | Teknik Analist | `CRON_TZ=America/New_York 45 8,12,14 * * 1-5` | işlem günleri 08:45, 12:45, 14:45 NY | Opus 5.5 | Claude_Code_Remote | `/teknik-analiz` |

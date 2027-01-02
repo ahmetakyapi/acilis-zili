@@ -12,7 +12,7 @@
 ![React 19](https://img.shields.io/badge/React-19.2-0d74c4?logo=react&logoColor=white)
 ![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-0d74c4?logo=typescript&logoColor=white)
 ![Tailwind v4](https://img.shields.io/badge/Tailwind-v4-0d74c4?logo=tailwindcss&logoColor=white)
-![Neon + Drizzle](https://img.shields.io/badge/Neon_%2B_Drizzle-PostgreSQL-0d74c4?logo=postgresql&logoColor=white)
+![PostgreSQL + Drizzle](https://img.shields.io/badge/PostgreSQL_%2B_Drizzle-ORM-0d74c4?logo=postgresql&logoColor=white)
 ![Reklamsız](https://img.shields.io/badge/reklams%C4%B1z-%C3%BCcretsiz-a4720f)
 
 </div>
@@ -35,16 +35,16 @@ yazılar, bilanço analizleri ve günde üç kez yenilenen teknik analizler.
 İki dil (TR/EN), açık ve koyu tema, telefondan geniş ekrana tam uyum.
 Ücretsiz, reklamsız, açık kaynak.
 
-<!-- Sayılar 8 Kasım 2026'da kaynaktan sayıldı; yeniden saymanın komutları
-     docs/ROUTEMAP.md → "Canlıda Ne Var". Sahne sayısı: lib/ink/scenes.ts → INK_SCENES. -->
+<!-- Sayılar 2 Ocak 2027'de kaynaktan sayıldı; yeniden saymanın komutları
+     docs/ROUTEMAP.md → "Canlıda ne var". Sahne sayısı: lib/ink/scenes.ts → INK_SCENES. -->
 <table>
 <tr>
-<td align="center"><b>87</b><br><sub>sayfa rotası</sub></td>
-<td align="center"><b>55</b><br><sub>API ucu</sub></td>
-<td align="center"><b>55</b><br><sub>veritabanı tablosu</sub></td>
+<td align="center"><b>91</b><br><sub>sayfa rotası</sub></td>
+<td align="center"><b>63</b><br><sub>API ucu</sub></td>
+<td align="center"><b>61</b><br><sub>veritabanı tablosu</sub></td>
 <td align="center"><b>14</b><br><sub>veri sağlayıcısı</sub></td>
 <td align="center"><b>6</b><br><sub>içerik rutini</sub></td>
-<td align="center"><b>21</b><br><sub>mürekkep sahnesi</sub></td>
+<td align="center"><b>20</b><br><sub>mürekkep sahnesi</sub></td>
 <td align="center"><b>2</b><br><sub>dil, her sayfada</sub></td>
 </tr>
 </table>
@@ -210,7 +210,7 @@ flowchart LR
     CRON["/api/cron/daily<br/>takvim · haber · FRED · profil"]
   end
 
-  DB[(Neon PostgreSQL<br/>Drizzle ORM)]
+  DB[(PostgreSQL · VPS<br/>Drizzle ORM)]
   RT["claude.ai rutinleri<br/>bülten · mercek · analiz · teknik · grafik"]
   U((Okuyucu))
 
@@ -235,7 +235,7 @@ verir; gösterge fotoğrafını yazma ucu kendisi çıkarır.
 
 Sunucunun kendi model çağrıları içerik üretmez, okurun önündeki ekrana not
 düşer ve hepsi anahtara bağlı, isteğe bağlıdır: haber başlığı çevirisi (önce
-DeepL, Claude yedek), hisse/haber/portföy notları ve Bu Hisseye Sor (ortak
+Claude, DeepL yedek), hisse/haber/portföy notları ve Bu Hisseye Sor (ortak
 günlük bütçe `lib/claude-budget.ts`; çıktıdaki her sayı girdide geçmek zorunda,
 `lib/ai-grounding.ts`) ve yetkili hesabın istediği Claude analizi
 (`docs/claude-analysis.md`).
@@ -252,7 +252,7 @@ Günün Grafiği adresi aynı yoldan IndexNow ile Bing/Yandex'e bildirilir
 ### Üç Katmanlı Veri
 
 Her sağlayıcı çağrısı sırayla üç kapıdan geçer: **canlı sağlayıcı → yedek
-sağlayıcı → Neon'daki son bilinen değer.** Hiçbir aşamada uydurma değer
+sağlayıcı → veritabanındaki son bilinen değer.** Hiçbir aşamada uydurma değer
 üretilmez. Sağlayıcı fonksiyonları `throw` etmez, hatayı değer olarak
 döndürür; kart "veri alınamadı" der ve sayfanın geri kalanı çalışmaya devam
 eder.
@@ -323,14 +323,14 @@ hatanın onu doğurduğunu anlatırlar.
 | Hareket | **Motion 13** (`motion/react`) + Web Animations API + CSS | Panel girişleri, düzen geçişleri, logo uçuşu |
 | Çizim | **Canvas 2D** mürekkep motoru (`lib/ink/`) | Tohumlu, deterministik, kare kare saf fonksiyon |
 | Grafik | **lightweight-charts 5** (hisse) · elle çizilen SVG (sparkline, karşılaştırma, makale blokları) | |
-| Veritabanı | **Neon PostgreSQL** (`@neondatabase/serverless`) + **Drizzle ORM 0.45** | Migration'lar `drizzle/` altında, yalnızca eklenir |
+| Veritabanı | **PostgreSQL** (VPS'te yerel, `pg`; Neon günlük yedek, `@neondatabase/serverless`) + **Drizzle ORM 0.45** | Sürücü adresten seçilir (`lib/db-driver.ts`); migration'lar `drizzle/` altında, yalnızca eklenir |
 | Doğrulama | **Zod 4** | İçerik yazma yolu ve API uçları |
 | Auth | **next-auth v5** · Credentials + bcrypt · JWT | Yönetim yetkisi veritabanında |
 | İkon | **Phosphor** (duotone) + sitenin kendi çizdiği profil ikonları | |
 | Yazı | **Google Sans Flex**, tek aile, değişken ağırlık ve optik boyut | Ayrım punto ve ağırlıkla |
 | Tema | Custom `data-theme` + `az-theme` çerezi | `next-themes` yok; ilk karede doğru tema |
 | Barındırma | Oracle Cloud Always Free · `next start` + systemd · Caddy (TLS) | Her push GitHub Actions ile deploy |
-| Doğrulama araçları | `tsx --test` (41 test dosyası) · başsız Chrome (`puppeteer-core`) duman testi ve ölçüm betikleri | |
+| Doğrulama araçları | `tsx --test` (`tests/*.test.ts`) · başsız Chrome (`puppeteer-core`) duman testi ve ölçüm betikleri | |
 
 ---
 
@@ -345,7 +345,7 @@ harekette son kare tek seferde basılır.
 dokusunu tohumlu ve deterministik çiziyor; her sahne `render(ctx, t)` saf
 fonksiyonu. Karakter markanın zili: gözleri ve gülümsemesi var. Renkler
 temadan (mürekkep ve pirinç). Sahneler görünüme girince bir kez oynar ve
-oturur. On yedi sahne var; yerleri şunlar:
+oturur. Sahnelerin başlıca yerleri:
 
 - oturumun ilk açılışındaki kısa film
 - gezinme beklemesinde hedef sayfaya göre değişen sahne
@@ -377,7 +377,7 @@ sıçrıyor. Gezinme bekleyişinin kartı marka adıyla açılıyor.
 
 ## Veri Modeli
 
-32 tablo. "Kim yazar" sütunu önemli: bir tablonun tazeliği onu yazanın
+61 tablo (`lib/schema.ts`). "Kim yazar" sütunu önemli: bir tablonun tazeliği onu yazanın
 ritmine bağlı.
 
 | Tablo | Ne tutar | Kim yazar |
@@ -389,13 +389,20 @@ ritmine bağlı.
 | `price_alert_state` · `percent_alert_state` | Alarm başına devreye giriş anı ve bildirim durumu (bildirildi, deneme sayısı); tablo yokken eski davranış | `lib/alert-state.ts` (yeniden kurma eylemi + alarm taraması) |
 | `notification_prefs` | Hesap genelinde bildirim anahtarları (bilanço hatırlatması) | Kullanıcı eylemi (Ayarlar) |
 | `push_preferences` · `push_sends` | Push tür tercihleri (fiyat alarmı varsayılan açık; haftalık portföy özeti kapalı, site sahibinde açık — satır yalnız değiştirilince) ve zamanlanmış push'un tekrar defteri (okur + hafta anahtarı, 60 gün); tablolar yokken alarm push'u eskisi gibi, özet hiç gitmez | Kullanıcı eylemi (Ayarlar) + `/api/cron/portfoy-ozeti` |
+| `price_alerts` | Hedef fiyat alarmları (yön, hedef, kurulduğu andaki fiyat) | Kullanıcı eylemi; tetiği alarm taraması (`/api/cron/alarmlar`) yazar |
+| `push_subscriptions` | Web Push abonelikleri, cihaz başına bir satır | `lib/push.ts` |
+| `email_prefs` · `email_log` | E-posta tercihleri ve adres onayı; gönderim defteri (tekrar anahtarı ve günlük bütçe, alıcı adresi yazılmaz, 90 gün) | `lib/email-notify.ts` |
+| `password_resets` | Şifre sıfırlama bağlantılarının SHA-256 özeti (30 dakika, tek kullanım) | `lib/password-reset.ts` |
 | `claude_spend` | Site içi Claude çağrılarının genel günlük sayacı (UTC günü başına tek satır); artış tek deyimde ve koşullu, iki süreç birlikte de tavanı aşamaz; tablo yokken ya da veritabanı düşünce bütçe bellek sayacına iner | `lib/claude-budget.ts` → `reserveCall` / `releaseCall` (`lib/claude-spend-store.ts`) |
 | `user_posts` | Topluluk yazıları: taslak → kuyruk → yayın/red durum makinesi | Kullanıcı eylemi (editör) + moderasyon |
+| `puzzle_players` · `puzzle_runs` | Hisseyi Bil sıralaması: takma ad, tahminler ve süre | Bulmaca uçları (`lib/puzzle-board-data.ts`) |
+| `earnings_votes` | "Beklentiyi Geçer mi?" oyları (üye × sembol × çeyrek); sonuç saklanmaz, takvimden okunur | Kullanıcı eylemi (bilanço sayfası) |
 | `notifications` | Bildirim kutusu: alarm, bilanço ve moderasyon bildirimlerinin kalıcı kaydı (90 gün) | `lib/notifications.ts` → `notifyUser` (cron + moderasyon) |
 | `symbols` | Sembol künyesi: ad, borsa, sektör, logo, piyasa değeri, hisse sayısı | Tohum + cron + sayfa isteği |
 | `quotes_cache` | Son bilinen fiyat; sağlayıcı düşünce gösterilecek yedek | Sayfa isteği |
 | `candles_cache` | Aralık başına bar dizisi | Sayfa isteği |
 | `earnings_calendar` | Bilanço takvimi + beklenti/gerçekleşen | Cron |
+| `earnings_overrides` | Bilanço tarihi ve penceresinin elle düzeltmesi; sağlayıcının önüne geçer | claude.ai rutini (`/api/takvim/bilanco`) |
 | `economic_events` | Ekonomik takvim (ET tarih + saat) | Tohum + cron |
 | `market_holidays` | NYSE/Nasdaq tatilleri, yarım günde erken kapanış | Yalnız tohum |
 | `macro_series` | FRED serisi + son 60 gözlem + sonraki yayın | Tohum + cron |
@@ -405,15 +412,25 @@ ritmine bağlı.
 | `story_revisions` | Düzeltilen içeriğin önceki hâli (son on sürüm) | İçerik yazma yolu |
 | `earnings_analyses` | Bilanço analizleri; sayılar **ham** (8.97e9), sunum biçimlendirir | claude.ai rutini |
 | `technical_analyses` | Sembol × gün × yayın başına tek satır; metin `copy.{tr,en}`, göstergeler `snapshot` | claude.ai rutini |
+| `daily_charts` | Günün Grafiği: seans × dil başına başlık, tek grafik bloğu, kısa metin | claude.ai rutini; yedeği `/api/cron/grafik` |
+| `analyst_targets` | Ortalama analist hedef fiyatı, kaynağıyla, gün başına satır | claude.ai rutini (`/api/hedef`) |
+| `ai_analysis_access` · `ai_analysis_requests` · `ai_analysis_audit` | Claude analizi: erişim ve günlük kota, raporlar ve token kullanımı, yetki değişikliklerinin kaydı | Yönetim (`/admin/ai`) + `/api/ai/analysis` |
+| `probability_snapshots` | Piyasa olasılıklarının günlük anlık görüntüsü | `/api/cron/olasiliklar` |
+| `risk_access` · `risk_rules` · `risk_alerts` | Risk Masası: erişim, kullanıcının kuralları, tetiklenen uyarılar | Yönetim + kullanıcı eylemi + `/api/cron/risk` |
 | `page_views` | Çerezsiz sayfa ölçümü | İstemci beacon |
 | `symbol_metrics` | Finnhub `/stock/metric` fotoğrafı + GICS sektörü; skor kartının sektör yüzdelikleri buradan | Cron (koşum başına 15 sembol) + sayfa isteği |
 | `portfolio_positions` | Portföy pozisyonu: adet, USD maliyet, alış günü, not | Kullanıcı eylemi (Portföy) |
+| `portfolio_sales` | Satış kayıtları: tüketilen alış partisi başına bir satır (FIFO) | Kullanıcı eylemi (Portföy) |
+| `portfolio_order` | Pozisyonların okurun seçtiği sırası | Kullanıcı eylemi (Portföy) |
 | `portfolio_split_marks` | Partinin hangi güne kadarki hisse bölünmelerini yansıttığı (bölünme uygulanınca ya da parti elle düzeltilince); tablo yokken düzeltme işi boş döner | `/api/cron/bolunme` + kullanıcı eylemi (Portföy) |
 | `earnings_analysis_extras` | Bilanço analizinin ekleri: "30 Saniyede" özeti, segmentler ve kaynağı, KPI'lar | claude.ai rutini (`/api/analiz` ile aynı gövde) |
 | `investor_filings` · `investor_holdings` | Ünlü yatırımcıların 13F dosyaları (asıl bildirim ve düzeltmeler ayrı satır) ve dosya başına CUSIP × pozisyon türü toplanmış satırlar; değer her zaman dolar (bin dolar yazan dosya çevrilir) | Cron (0b adımı, bütçeli) + `scripts/sync-investors.ts` |
 | `cusip_tickers` | CUSIP → sembol eşlemesi (OpenFIGI); çözülemeyen `null` ve yeniden deneme zamanı | Cron + betik |
 | `congress_filings` · `congress_trades` | İşlenmiş Kongre PTR'leri ve tekil işlemler (tutar alt/üst uç, sahip, işlem ve bildirim tarihi) | Cron + betik |
+| `ark_holdings` | ARK ETF'lerinin günlük pozisyon dosyaları | Cron (`lib/ark-sync.ts`) |
+| `tax_tariffs` | GİB'den okunan gelir vergisi tarifeleri; yalnız `lib/tax.ts`te olmayan yıllar | Cron (`lib/tax-tariff-sync.ts`) |
 | `app_errors` | Gün × tür × rota × parmak izi başına hata sayacı; kullanıcı kimliği, IP ve tarayıcı künyesi yok | Sunucu (`instrumentation.ts`) ve istemci (`/api/hata`) hata kaydı; 30 günden eskisini cron siler |
+| `telegram_posts` | Kaldırılan Telegram kanalının gönderim defteri; artık yazılmıyor, tablo duruyor | — |
 
 Migration disiplini: şema değişince **yeni** migration dosyası üretilir,
 eskisi düzenlenmez. Migration'lar deploy'da çalışmaz, elle uygulanır. Bu
@@ -438,6 +455,11 @@ sessizce yazmaz (panelde ise "tablo yok" diye ayrıca söylenir).
 | **OpenFIGI** | CUSIP → ABD sembolü (harfle başlayan kimlik CINS olarak sorulur) | Anahtarsız 25 istek/dk × 10 kayıt; `OPENFIGI_API_KEY` ile 100 kayıt |
 | **House Clerk** | Yıllık bildirim indeksi (ZIP, bağımlılıksız açılır) ve PTR PDF'leri (`pdfjs-dist` ile metne) | Tutar yalnızca aralık; tek sayı üretilmez |
 | **TCMB EVDS** (isteğe bağlı) | Aylık TÜFE (`TP.TUKFIY2025.GENEL`) ve Yİ-ÜFE (`TP.TUFE1YI.T1`) | `EVDS_API_KEY` ister. Yoksa Reel TL düğmesi basılmaz, vergi hesaplayıcısı Yİ-ÜFE'yi okuyucudan ister |
+| **Cboe · ABD Hazinesi** | VIX kapanışı (Cboe) ve 2/5/10/30 yıllık tahvil faizleri (Hazine XML'i) | Anahtarsız; günlük kapanış için FRED'le karşılaştırılır (`lib/providers/daily-markets.ts`) |
+| **Federal Reserve** | FOMC karar bültenleri (RSS + bülten sayfası) | Anahtarsız (`lib/providers/fed.ts`) |
+| **Kalshi** | Fed kararı, Kongre ve resesyon olasılıkları | Anahtarsız; günde bir anlık görüntü (`lib/providers/kalshi.ts`) |
+| **Fon ihraççıları** | ETF içerikleri (State Street, Global X, Roundhill, VanEck…; QQQ için SEC N-PORT) ve ARK'ın günlük pozisyonları | Anahtarsız (`lib/providers/etf-holdings.ts`, `lib/providers/ark.ts`) |
+| **GİB** | Yıllık gelir vergisi tarifesi (PDF) | Anahtarsız; sağlamadan geçmeyen tarife yazılmaz (`lib/providers/gib-tariff.ts`) |
 
 Alpaca'ya geçiş ölçülerek yapıldı. Bir dönem IEX beslemesi kullanıldı: gerçek
 zamanlıydı ama konsolide hacmin yalnızca %2–7'sini görüyordu ve **ön seansta
@@ -679,9 +701,9 @@ açarsa yayımlanır ve kapattığı an adres yeniden 404 olur.
 
 ### Hesap
 
-`/giris` · `/kayit` · `/sifremi-unuttum` · `/sifre-sifirla` (e-postayla tek kullanımlık, 30 dakikalık bağlantı; yalnızca e-posta servisi bağlıyken — `lib/email.ts`, `lib/password-reset.ts`) · `/e-posta/onay` (bildirim postaları için adres onayı, 48 saatlik tek kullanımlık bağlantı; onay düğmeyle verilir) · `/e-posta/ayril` (girişsiz abonelikten çıkış: alarm postası, pazar özeti ya da ikisi; ikisi de dizine girmez) · `/favoriler` (fiyatlar USD ya da TL; Fiyat ve yüzde alarmları paneli — hisse sayfasındaki zil düğmesiyle kurulur (hedef fiyat ya da günlük değişim eşiği), siteyi açtığında ve seans boyunca beş dakikada bir sunucuda güncel fiyatla kontrol edilir, ana sayfada "Hedefe Ulaştı" şeridi; `lib/price-alerts.ts`, `lib/alert-sweep.ts`) · `/ayarlar` (profil
+`/giris` · `/kayit` · `/sifremi-unuttum` · `/sifre-sifirla` (e-postayla tek kullanımlık, 30 dakikalık bağlantı; yalnızca e-posta servisi bağlıyken — `lib/email.ts`, `lib/password-reset.ts`) · `/e-posta/onay` (alarm postası için adres onayı, 48 saatlik tek kullanımlık bağlantı; onay düğmeyle verilir) · `/e-posta/ayril` (girişsiz abonelikten çıkış: alarm postası, pazar özeti ya da ikisi; ikisi de dizine girmez) · `/favoriler` (fiyatlar USD ya da TL; Fiyat ve yüzde alarmları paneli — hisse sayfasındaki zil düğmesiyle kurulur (hedef fiyat ya da günlük değişim eşiği), siteyi açtığında ve seans boyunca beş dakikada bir sunucuda güncel fiyatla kontrol edilir, ana sayfada "Hedefe Ulaştı" şeridi; `lib/price-alerts.ts`, `lib/alert-sweep.ts`) · `/ayarlar` (profil
 ikonu ve rengi, herkese açık profil — tanıtım + görünürlük anahtarları,
-varsayılan gizli —, tema, dil, şifre değiştirme, cihaz başına Web Push bildirimleri ve hesap genelinde bilanço hatırlatması — `lib/push.ts`, `public/sw.js`, `app/api/cron/bilanco` —, e-posta bildirimleri (alarm postası ve pazar özeti; varsayılan kapalı, adres çift onaylı — `lib/email-notify.ts`), Verilerimi İndir, hesap silme) · `/bildirimler` (bildirim kutusu: alarm, bilanço ve moderasyon bildirimleri; başlıktaki zil okunmamışları sayar, push kapalı cihazda da kayıt kalır. Oturum ister, dizine girmez) · `/yazilarim` (topluluk yazıların: taslak, kuyruk, yayın; editör şablonlarla açılır (`?sablon=`), ::: blokları ve yanında canlı önizleme — `/yazilarim/yeni` ve `/yazilarim/[id]`. Oturum ister, dizine girmez) · `/zil-raporu` (Zil Raporu: üyelik, seans sayısı, takip, alarm, portföy getirisi vs SPY ve yazılar — bölüm bölüm kayan kişisel özet, her sayı hesabın kendi verisinden; tutar yok. Oturum ister, dizine girmez) · `/analizlerim` (kendi topluluk yazıların ve Claude ile ürettiğin kayıtlı raporlar; rapor kartında görüş, puan, vade ve Rapordan Bugüne fiyat değişimi, kart raporu `/claude/[symbol]?rapor=` ile açar; menüde yalnız analiz erişimi olan hesaplarda, dizine girmez) · `/risk-masasi` (Risk Masası: kişiye özel portföy ve rejim ekranı — rejim kartı, pozisyon kartları, ana göstergeler, geriye dönük test ve kullanıcının kendi kuralları; kural tetiklenince Web Push (`/api/cron/risk`). Erişimi olmayana başlık dahil 404, menüde yalnız erişimi olana görünür, dizine ve site haritasına girmez; al/sat demez) · `/menu` · `/kvkk` ·
+varsayılan gizli —, tema, dil, şifre değiştirme, cihaz başına Web Push bildirimleri ve hesap genelinde bilanço hatırlatması — `lib/push.ts`, `public/sw.js`, `app/api/cron/bilanco` —, e-posta bildirimleri (alarm postası varsayılan kapalı ve adres çift onaylı; pazar özeti varsayılan açık, onaysız — `lib/email-notify.ts`), Verilerimi İndir, hesap silme) · `/bildirimler` (bildirim kutusu: alarm, bilanço ve moderasyon bildirimleri; başlıktaki zil okunmamışları sayar, push kapalı cihazda da kayıt kalır. Oturum ister, dizine girmez) · `/yazilarim` (topluluk yazıların: taslak, kuyruk, yayın; editör şablonlarla açılır (`?sablon=`), ::: blokları ve yanında canlı önizleme — `/yazilarim/yeni` ve `/yazilarim/[id]`. Oturum ister, dizine girmez) · `/zil-raporu` (Zil Raporu: üyelik, seans sayısı, takip, alarm, portföy getirisi vs SPY ve yazılar — bölüm bölüm kayan kişisel özet, her sayı hesabın kendi verisinden; tutar yok. Oturum ister, dizine girmez) · `/analizlerim` (kendi topluluk yazıların ve Claude ile ürettiğin kayıtlı raporlar; rapor kartında görüş, puan, vade ve Rapordan Bugüne fiyat değişimi, kart raporu `/claude/[symbol]?rapor=` ile açar; menüde yalnız analiz erişimi olan hesaplarda, dizine girmez) · `/risk-masasi` (Risk Masası: kişiye özel portföy ve rejim ekranı — rejim kartı, pozisyon kartları, ana göstergeler, geriye dönük test ve kullanıcının kendi kuralları; kural tetiklenince Web Push (`/api/cron/risk`). Erişimi olmayana başlık dahil 404, menüde yalnız erişimi olana görünür, dizine ve site haritasına girmez; al/sat demez) · `/menu` · `/kvkk` ·
 `/hakkinda` (Hakkında ve Metodoloji: kim yapıyor, sayılar nereden geliyor,
 yazıları kim yazıyor; gömme kodları da burada)
 
@@ -710,6 +732,7 @@ yazıları kim yazıyor; gömme kodları da burada)
 | `/gunun-grafigi/[tarih]/gorsel` | Günün Grafiği'nin paylaşım görseli (`?boyut=yatay\|dikey`) |
 | `/bilancolar/[symbol]/[period]/hikaye/gorsel` | Analiz hikâyesinin kart görselleri (dikey ve yatay) |
 | `/feed.xml` · `/yenilikler/feed.xml` | Mercek ve bülten RSS akışı; Yenilikler'in ayrı akışı |
+| `/llms.txt` | Yapay zekâ asistanlarına sitenin haritası, düz Markdown; `/en/llms.txt` İngilizce |
 | `/news-sitemap.xml` | Google Haberler site haritası: son 48 saatin mercek yazıları, bilanço analizleri ve bültenleri, iki dil tek dosyada (`lib/news-sitemap.ts`). `robots.txt` ana haritayla birlikte gösteriyor |
 
 ### API Uçları
@@ -726,6 +749,7 @@ ve yazma uçları ayrıca oturum, admin tarafından atanmış erişim ve günlü
 | `/api/takvim` | Tek olayın `.ics` dosyası ("Takvime Ekle"): `?tip=bilanco&sembol=&tarih=` ya da `?tip=olay&slug=` |
 | `/api/takvim/akis` | Takvim aboneliği, canlı `.ics` akışı (Google/Apple Takvim): `?tur=makro[&onem=high\|medium\|low]` ekonomik takvim, `?tur=bilanco&semboller=NVDA,AAPL` verilen sembollerin (en çok 40) yaklaşan bilançoları; `dil=tr\|en`. Herkese açık, belirteçsiz; saati bilinmeyen bilanço tüm gün etkinliği. Geçersiz girdi 400, okunamayan takvim 503 (boş takvim değil); `ETag` + bir saatlik paylaşılan önbellek (`lib/ics.ts`, `lib/calendar-feed.ts`) |
 | `/api/kur` · `/api/kur/yol` · `/api/kur/endeks` | TCMB günlük kuru (tek ya da toplu gün), iki gün arasındaki USD/TRY yolu (TL ve Reel TL görünümü), EVDS aylık endeksi (Yİ-ÜFE/TÜFE; anahtar yoksa `missing-key`) |
+| `/api/health/live` | Canlılık yoklaması (Caddy, mavi-yeşil geçiş): yalnız süreç ayakta mı, veritabanına dokunmaz |
 | `/api/health` | Dış izleyici için sağlık: veritabanı yanıt veriyorsa 200, vermiyorsa 503; geciken rutin gövdede `degraded`; sağlayıcı kotası ve son başarılı çekme `providers.usage`ta (süreç belleği). Önbelleksiz |
 | `/api/hata` | İstemci hata sınırlarının bildirimi; her durumda gövdesiz 204 |
 | `/api/hesap/verilerim` | Verilerimi İndir (`?bicim=json\|csv`); yalnızca oturum sahibi |
@@ -739,9 +763,10 @@ ve yazma uçları ayrıca oturum, admin tarafından atanmış erişim ve günlü
 | `/api/cron/alarmlar` | Alarm taraması (fiyat hedefi + günlük yüzde): 5 dakikada bir, piyasa kapalıyken ya da paket bayatken hiçbir şey yazmaz; tetiklenen alarmı abone cihazlara Web Push ile, tercihi açıp adresini onaylayanlara e-postayla bildirir (`CRON_SECRET`) |
 | `/api/cron/haftalik-posta` | Pazar özeti postası: pazar 07:00–11:00 UTC (ilk koşu 10:00 TR) saatte bir, göndermeden önce geçen haftanın bilanço gerçekleşenlerini tazeler; geçen haftanın endeksleri, bilançoları ve öne çıkanları, bu haftanın bilanço ve veri takvimi. Her alıcı defterle sahiplenilir, ikinci koşu yalnız eksikleri tamamlar; günlük bütçe `EMAIL_DAILY_BUDGET` (UTC günü — pazar bütçeye takılanları pazartesi 07:00 UTC telafi koşusu, bütçenin en çok yarısıyla gönderir; tek koşu kilitli) (`CRON_SECRET`) |
 | `/api/ai/hisse-notu` | Hisse sayfasının Claude notları: `?sembol=&tur=hareket` (Bu Hafta Neden Hareket Etti — son beş tamamlanmış seans, S&P 500 ve haberler) ve `tur=bilanco` (son 10 günde açıklanan bilançonun kısa notu). Panel görünüme girince istemci ister; botlar ve bilinmeyen sembol geri çevrilir, not sembol + seans anahtarıyla 36 saat önbellekte, günlük çağrı tavanı `INSIGHT_DAILY_CAP` (`lib/stock-insights.ts`) |
-| `/api/cron/haberler` | Haber tazeleme + Türkçeleştirme: her gün 05:35, 11:35, 17:35 UTC; piyasa haberlerini çeker, çevrilmemişleri Claude ile çevirir (`ANTHROPIC_API_KEY`, yoksa `CLAUDE_ANALYSIS_API_KEY`; DeepL anahtarı varsa önce o). Çeviri tabloda kalır (`CRON_SECRET`) |
+| `/api/cron/haberler` | Haber tazeleme + Türkçeleştirme: her gün 05:35, 11:35, 17:35 UTC; piyasa haberlerini çeker, çevrilmemişleri Claude ile çevirir (`ANTHROPIC_API_KEY`, yoksa `CLAUDE_ANALYSIS_API_KEY`; Claude anahtarı yoksa DeepL). Çeviri tabloda kalır (`CRON_SECRET`) |
 | `/api/ai/haber-notu` · `/api/ai/veri-notu` · `/api/ai/karsilastirma-notu` · `/api/ai/portfoy-taramasi` · `/api/ai/bilanco-masasi` | Öteki Claude notları: Günün Gündemi ve Bu Haber Ne Anlatıyor (`?tur=gundem`, `?id=`), takvimdeki açıklanmış verinin notu, karşılaştırma ekranının notu, günlük portföy taraması (oturum ister, önbelleğe alınmaz; site sahibine ek olarak kişisel plan), Bilanço Masası (portföyde önümüzdeki/son üç seansta bilanço varsa okur başına günde tek not; masa boşsa Claude çağrılmaz; sahibe bilanço görüşü). Panel görünüme girince istemci ister; botlara kapalı, IP başına sınırlı, ortak Claude bütçesinden düşer |
 | `/api/ai/tarama-cumlesi` · `/api/ai/takip-notu` · `/api/ai/hisse-sor` · `/api/ai/portfoy-analizi` | Sayfanın içindeki Claude: düz cümleyle tarama (köken denetimi, 2 KB gövde tavanı), Takip Listem Bugün, Bu Hisseye Sor, portföy risk okuması. Botlara kapalı, oran ve günlük sınırlı, ortak Claude bütçesinden düşer |
+| `/api/ai/portfoy-sor` · `/api/ai/portfoy-danisman` | Portföyüne Sor (POST, oturum ister, üyeye günde 5 soru — `lib/portfolio-question.ts`) ve yalnız site sahibine açık portföy danışmanı notu (`lib/portfolio-advisor.ts`) |
 | `/api/bulmaca` | Hisseyi Bil: GET günün siluetini, POST tahmini değerlendirip açılan ipucunu döndürür; cevap yalnız oyun bitince |
 | `/api/bulmaca/siralama` | Hisseyi Bil günün sıralaması: GET tablo ve okurun sırası; POST saati başlatır (`start`) ya da takma adı yazar (`nickname`); oturum ister |
 | `/api/grafik` (+ `/context`) | Günün Grafiği'nin yazma ve geri okuma ucu (`BRIEF_SECRET`); POST yalnız tamamlanmış seansı (kapanış + 20 dk) ve bağlamda geçen sayıları kabul eder |
@@ -784,7 +809,7 @@ kullanıyor (klavyeyle gezilebilir, aralık dışı günler seçilemez).
 ```bash
 npm install
 cp .env.example .env.local   # değerleri doldur, aşağıya bak
-npm run db:migrate           # şemayı Neon'a uygula
+npm run db:migrate           # şemayı DATABASE_URL'deki veritabanına uygula
 npm run db:seed              # takvim + tatil + sembol tohumları
 npm run build                # ilk kez: route tiplerini üretir
 npm run dev
@@ -818,11 +843,12 @@ npm run dev
 | `AUTH_TRUST_HOST` | üretimde | ters vekil arkasında `true` |
 | `SITE_INDEXABLE` | ikinci kopyada | canlıda `true`, ikinci kopyada `false` |
 | `SEC_USER_AGENT` | isteğe bağlı | `"Ad e-posta"`; boşsa koddaki varsayılan (`lib/investors.ts` → `secUserAgent`) — 13F, Form 4 ve anlık bilanço bildirimi |
-| `DEEPL_API_KEY` | opsiyonel | haber başlığı çevirisi (önce bu denenir) |
+| `DEEPL_API_KEY` | opsiyonel | haber başlığı çevirisi (Claude anahtarı yoksa; `lib/translate.ts`) |
 | `ANTHROPIC_API_KEY` | opsiyonel | site içi Claude notları ve haber başlığı çevirisi (yoksa `CLAUDE_ANALYSIS_API_KEY`; `lib/claude-key.ts`) |
 | `TRANSLATE_MODEL` | opsiyonel | çeviri modeli (varsayılan `claude-haiku-5-5`, `lib/translate.ts`) |
 | `CLAUDE_INSIGHT_MODEL` · `INSIGHTS_DISABLED` | opsiyonel | hisse sayfası notlarının modeli ve acil durdurma (`lib/stock-insights.ts`); günlük tavan `INSIGHT_DAILY_CAP` |
 | `CLAUDE_OWNER_MODEL` · `OWNER_DAILY_CALLS` | opsiyonel | site sahibinin danışman yollarının modeli (danışmanla sohbet ve danışman notu) ve pazar özeti yorumunun modeli (varsayılan `claude-opus-5-6`, `lib/claude-models.ts` → `ownerModel`) ve sahibin ayrı günlük çağrı kasası (varsayılan 400, genel tavana yazılmaz; `lib/claude-budget.ts`) |
+| `PORTFOLIO_WEEKLY_NOTE_CAP` | opsiyonel | pazar özetindeki portföy notlarının koşu başına Claude tavanı (varsayılan 40, `lib/portfolio-weekly-note.ts`) |
 | `WATCHLIST_NOTE_CAP` | opsiyonel | pazar özetindeki takip notlarının koşu başına Claude tavanı (varsayılan 60, `lib/watchlist-note.ts`) |
 | `CLAUDE_ANALYSIS_API_KEY` | AI analiz için | sunucuda saklanan ayrı Claude anahtarı; erişim yalnız admin atamasıyla. Kurulum ve prompt: `docs/claude-analysis.md` |
 | `CLAUDE_ANALYSIS_MODEL` · `CLAUDE_ANALYSIS_DISABLED` | opsiyonel | varsayılan `claude-sonnet-5-6`; `DISABLED=1` analiz üretimini kapatır |
@@ -939,7 +965,7 @@ app/
   api/               # okuma, rutin (brief, mercek, analiz, teknik, grafik, hedef,
                      #   kurallar + context), ai notları, cron; liste: § API Uçları
   gomulu/            # başka sitelere gömülen parçalar: kabuğun dışında, dizine kapalı
-  gun/[tarih]/kart/  # günün paylaşılabilir görseli
+  seans-silueti/[tarih]/kart/  # günün paylaşılabilir görseli
 components/
   article/           # ArticleBody: ::: blok ailesi burada çizilir
   brand/             # BellMark (marka işareti) · AvatarIcon (profil ikonları)

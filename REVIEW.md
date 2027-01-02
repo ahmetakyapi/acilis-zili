@@ -13,7 +13,7 @@ Bu depoda hata demek şunlardan biri; her biri Önemli'dir:
 - **Üyeye yön veren metin tavsiye çizgisini geçer** (al/sat = SPK'ya göre
   yatırım danışmanlığı; `lib/advice-guard.ts`). Sahip istisnası üyeye sızar.
 - **Sır herkese açık depoya girer** ya da istemciye taşınır.
-- **Bir betik canlı Neon'a yazar**: seed/migration doğrulamada koşar, veri
+- **Bir betik canlı veritabanına (VPS Postgres) ya da Neon yedeğine yazar**: seed/migration doğrulamada koşar, veri
   değiştiren migration sorulmadan girer.
 
 Kurallar:

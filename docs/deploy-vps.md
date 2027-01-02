@@ -37,7 +37,8 @@ taşındıktan sonra da dosyada kaldı ve canlı site `Disallow: /` yayınlamaya
 devam etti. İkinci bir kopya açılırsa `false` ORADA yazılır — aynı içerik
 iki adreste durursa arama motoru bunu kopya içerik sayar.
 
-**Neon bölgesi gecikmeyi belirler.** `@neondatabase/serverless` her sorgu
+**Neon bölgesi, yalnız etkin veritabanı Neon iken gecikmeyi belirler** (ana
+veritabanı 4 Aralık 2026'dan beri sunucudaki Postgres). `@neondatabase/serverless` her sorgu
 için ayrı bir HTTPS turu atıyor. Sunucu ile veritabanı ayrı kıtadaysa bu tur
 ~100 ms ve bir sayfa onlarca sorgu yapıyor. Oracle bölgesini Neon
 bölgesine EN YAKIN olandan seç; ölçmeden "yeterince yakın" deme.
@@ -243,8 +244,8 @@ Repository → Settings → Secrets and variables → Actions altında
 ve `VPS_HOST` değişkeni sunucu bağlantısı için kullanılır.
 
 Actions → **Sync Claude Analysis Key** → **Run workflow** yalnız bu
-anahtarı `/etc/acilis-zili.env` dosyasında günceller ve `acilis-zili`
-servisini yeniden başlatır. Diğer ortam değerleri korunur. Anahtar SSH'nin
+anahtarı `/etc/acilis-zili.env` dosyasında günceller ve canlı örneği
+(`acilis-zili@<port>`) yeniden başlatır. Diğer ortam değerleri korunur. Anahtar SSH'nin
 şifreli standart girdisinden aktarılır; komut argümanına veya loga yazılmaz.
 Dosya atomik olarak değiştirilir ve izinleri `root:acilis`, `0640` olur.
 
@@ -418,8 +419,8 @@ işlem geri sarılır, uyarı günlükte.
 | Cron "Permission denied" | betik çalıştırılabilir değil — `deploy/*.sh` depoda `100755` olmalı (`git ls-files -s deploy/`) |
 | Cron 401 her gün | ortam dosyasında `$` veya `` ` `` içeren bir sır var ve iki tüketici (systemd, bash `source`) farklı okuyor — `bootstrap.sh`'taki `normalize_env` bunu artık kaçışlıyor; eski bir sürümdeyse güncelle |
 | Cron 3 saat erken/geç | sunucunun saat dilimi UTC değil (Ubuntu cron'u `CRON_TZ`yi yok sayar; `update.sh` her sürümde uyarı basar) — `sudo timedatectl set-timezone Etc/UTC && sudo systemctl restart cron` |
-| Sayfalar yavaş | Neon bölgesi uzak (§ 0) — `journalctl` değil, sorgu turunu ölç |
+| Sayfalar yavaş | Etkin veritabanı Neon ise bölge uzak (§ 0) — `journalctl` değil, sorgu turunu ölç |
 | `/api/health` 503, `reason: "quota"`; her sorgu 402 | Neon'un aylık kotası (aktarım) doldu — § "Neon Kotası Doldu"; ana veritabanı artık yerel: § "Veritabanı: VPS Postgres + Neon Yedek" |
 | `/api/health` 503, `reason: "connection"`, etkin veritabanı yerel | `systemctl status postgresql@16-main`, `df -h /var/lib/postgresql`; geçici çözüm Database → `switch-neon` (salt okunur) |
-| `update.sh` "AYAĞA KALKMADI" diyip geri alıyor | `journalctl -u acilis-zili -n 40` çıktısı zaten basılıyor, oradan devam et |
+| `update.sh` "AYAĞA KALKMADI" diyip geri alıyor | `journalctl -u 'acilis-zili*' -n 40` çıktısı zaten basılıyor, oradan devam et |
 | Disk doluyor / deploy "YER YETMİYOR" ya da "No space left on device" | Derlemeden önce `deploy/disk-guard.sh` Turbopack önbelleklerini, ortak `fetch-cache`in 100 KB üstü kayıtlarını, npm önbelleğini ve son çare üç günden eski önbellek kayıtlarını siler (6 Kasım 2026; o gün `fetch-cache` 34 GB'tı); yine de yer yoksa iş derlemeye girmeden en büyük dizinleri basar. `du -sh /srv/acilis-zili/releases/* /srv/acilis-zili/shared/*` — yalnızca canlıya çıkmış son 2 sürüm kalmalı; kalmıyorsa `update.sh`'ın budama adımını kontrol et. Ortak önbellek büyüyorsa crontab'da `fetch-cache` budama satırı var mı bak (`deploy/cron-install.sh`). Sürümler dışında büyüyen yer için `sudo du -xh / --max-depth=2 \| sort -rh \| head` (günlükler: `journalctl --vacuum-size=200M`) |
