@@ -21,7 +21,8 @@ site içi notların ve çevirinin anahtarıdır; o yoksa notlar analiz anahtarı
 (`lib/claude-key.ts`).
 Model satırını yazma; koddaki varsayılan geçer. Her deploy'daki anahtar eşitlemesi
 (`deploy/set-analysis-key.py`) eski örnekten kalan `claude-sonnet-4-6` sabitini siler.
-Dosya root:acilis 0640 olmalıdır. Değişiklikten sonra `sudo systemctl restart acilis-zili`.
+Dosya root:acilis 0640 olmalıdır. Değişiklikten sonra canlı örneği yeniden başlat
+(mavi-yeşil düzen): `sudo systemctl restart "acilis-zili@$(cat /srv/acilis-zili/shared/active-port)"`.
 
 Tablolar `drizzle/0030_high_dakota_north.sql` ile geldi (üretimde uygulandı; 29 Ekim
 itibarıyla 0000–0042 hepsi). Üç yeni tablo oluşturur ve sahibin mevcut admin

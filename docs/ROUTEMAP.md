@@ -10,14 +10,14 @@
 > rota eksikti ve okuyan onu güncel sanıyordu. İki yerde tutulan bir liste er geç
 > birbirinden ayrı düşer. Rota tablosu artık yalnızca README'de.
 
-**Son güncelleme:** 2026-12-24
+**Son güncelleme:** 2027-01-02
 **Durum:** 🟢 CANLI — https://aciliszili.com
 
 ---
 
 ## Canlıda ne var
 
-Sayılar 8 Kasım'da kaynaktan sayıldı; yeniden saymak için:
+Sayılar 2 Ocak 2027'de kaynaktan sayıldı; yeniden saymak için:
 `find app -name page.tsx | wc -l` · `find app/api -name route.ts | wc -l` ·
 `grep -c "pgTable(" lib/schema.ts` · `ls drizzle/*.sql | wc -l` ·
 `grep -cE "^[A-Z][A-Z0-9_]+=" .env.example`. Üretimdeki migration durumu:
@@ -25,12 +25,12 @@ GitHub Actions → "Migrate DB" iş akışı, `check` modu (salt okunur).
 
 | | |
 |---|---|
-| Sayfa rotası | 90 `page.tsx` (13'ü `/admin`; açık sayfalar `/en` önekiyle ikinci bir adreste daha) |
-| API ucu | 61 `route.ts` `app/api` altında (+ `app/` içinde paylaşım görselleri, RSS ve `llms.txt`) |
-| Veritabanı tablosu | 61 · 51 migration (0000–0050 üretimde uygulandı, 0050 yinelenen BRK-B satırını sildi: 25 Aralık, 0045–0046: 14 Kasım, 0047 `portfolio_split_marks`: 24 Kasım, 0048 `page_views` dizini: 28 Kasım, 0049 analiz `revenue_estimate`: 21 Aralık) |
+| Sayfa rotası | 91 `page.tsx` (13'ü `/admin`; açık sayfalar `/en` önekiyle ikinci bir adreste daha) |
+| API ucu | 63 `route.ts` `app/api` altında (+ `app/` içinde paylaşım görselleri, RSS ve `llms.txt`) |
+| Veritabanı tablosu | 61 · 52 migration (0000–0050 üretimde uygulandı; 0051 yayındaki metinlerde yanlış sayıları düzeltir, 0050 yinelenen BRK-B satırını sildi: 25 Aralık, 0045–0046: 14 Kasım, 0047 `portfolio_split_marks`: 24 Kasım, 0048 `page_views` dizini: 28 Kasım, 0049 analiz `revenue_estimate`: 21 Aralık) |
 | Sağlayıcı | Alpaca · Finnhub · FRED · TCMB · TCMB EVDS (isteğe bağlı) · SEC EDGAR (13F, Form 4) · OpenFIGI · House Clerk · Federal Reserve · Kalshi · Cboe · ABD Hazinesi · ARK / Global X ETF dosyaları · GİB (`lib/providers/`) |
 | Ortam değişkeni | 36 (`.env.example`; Telegram'ın dördü 4 Aralık 2026'da kalktı) |
-| Zamanlanmış iş | 10 uç `app/api/cron/*`: günlük senkron, alarmlar, bilanço hatırlatması, haberler + çeviri, pazar özeti postası, olasılıklar, risk, Günün Grafiği yedeği, cuma portföy özeti, bölünme düzeltmesi (Telegram 4 Aralık 2026'da kalktı). Saatleri tek yerde: `deploy/cron-install.sh` |
+| Zamanlanmış iş | 12 uç `app/api/cron/*`: günlük senkron, alarmlar, bilanço hatırlatması, haberler + çeviri, pazar özeti postası, olasılıklar, risk, Günün Grafiği yedeği, cuma portföy özeti, bölünme düzeltmesi, fiyat ısıtma, önbellek temizliği (Telegram 4 Aralık 2026'da kalktı). Saatleri tek yerde: `deploy/cron-install.sh` |
 | claude.ai rutini | 8 adet, elle kurulu: 6 içerik (günlük, haftalık, Mercek, bilanço, teknik, Günün Grafiği) + Görev Kontrolü + Haftalık Kalite Denetimi. Canlı kopya, cron ve model `docs/claude-rutinler.md`te; sayım `list_triggers` (`recurring: true`) |
 | Rutin kuralları | `content/kurallar/{ortak,mercek,bilanco,gunluk,haftalik}.md`, `/api/kurallar` ile her koşuda okunur — değişiklik yeniden yapıştırma istemez |
 
@@ -163,12 +163,11 @@ Sıra öncelikli değil, hepsinin bilinçli olarak beklediği yerler.
         alındı; `PremiumMotion` (`useScroll`, `useSpring`) motoru ilk yükte
         tutuyor, asıl kazanç onu CSS kaydırma zaman çizelgesine taşımakta.
         Seans zili SVG'si (94 kB) ve siluetin dört düzeni karar gereği yerinde.
-      - **Güvenlik, bilinçli bırakılan:** Claude günlük bütçesi ve hız
-        sayaçları süreç belleğinde (her deploy'da sıfırlanır; kalıcı sayaç
-        kendi tablosunu ister); hesap silinince Claude notları sunucudaki
+      - **Güvenlik, bilinçli bırakılan:** kimlik başına Claude ve hız
+        sayaçları süreç belleğinde (her deploy'da sıfırlanır; genel günlük
+        bütçe `claude_spend` tablosunda); hesap silinince Claude notları sunucudaki
         ortak önbellekte kalıyor (dışarıdan okunamaz).
-      - **SEO, sonraki tur:** endeks bileşenlerine yol tabanlı adres
-        (`/piyasalar/sp-500`), küratörlü karşılaştırma çiftlerine iç
+      - **SEO, sonraki tur:** küratörlü karşılaştırma çiftlerine iç
         bağlantı, makale JSON-LD'sine `image`, 104 sözlük tanımının terimle
         başlaması, Mercek ay arşivi, IndexNow'a bilanço analizi.
       - **Ortak ölçüm betiğinin (`olc.mjs`) ilk koşusunda çıkanlar:**
