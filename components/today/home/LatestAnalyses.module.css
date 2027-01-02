@@ -43,7 +43,7 @@
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "identity score" "figures figures" "excerpt excerpt" "cta cta";
+  grid-template-areas: "identity score" "lede lede" "figures figures" "excerpt excerpt" "cta cta";
   align-items: center;
   gap: 22px 24px;
   padding: 26px 24px 22px;
@@ -118,6 +118,9 @@
 .leadMain { flex-wrap: wrap; gap: 6px 10px; min-width: 0; }
 .leadValue { color: var(--text-strong); font-size: clamp(18px, 5.2cqi, 26px); font-weight: 500; letter-spacing: var(--track-display); line-height: 1.1; white-space: nowrap; }
 .leadSub { overflow-wrap: anywhere; color: var(--text-muted); font-size: var(--text-small); font-weight: 400; line-height: 1.35; }
+
+/* Manşet cümlesi (2 Ocak 2027; gerekçe TSX). */
+.lede { grid-area: lede; min-width: 0; margin: 0; max-width: 46ch; font-size: clamp(21px, 1.75vw, 26px); font-weight: 500; line-height: 1.28; letter-spacing: var(--track-title); text-wrap: pretty; overflow-wrap: anywhere; }
 
 /* Özet İKİ satır (19 Aralık 2026; sahibinin sözü "özet 2 satırla sınırlı
    ve okunur olsun"): tamamı "Analizi Oku"nun arkasında. */
@@ -306,7 +309,7 @@
 }
 @media (max-width: 639px) {
   .lead {
-    grid-template-areas: "identity identity" "score score" "figures figures" "excerpt excerpt" "cta cta";
+    grid-template-areas: "identity identity" "score score" "lede lede" "figures figures" "excerpt excerpt" "cta cta";
     gap: 18px; padding: 22px calc(var(--panel-inset) - 1px) 18px;
   }
   .lead::before { inset-inline: 16px; }
@@ -384,7 +387,7 @@
   .card .row .pill > svg { display: none; }
 }
 @media (max-width: 639px) {
-  .card .lead { grid-template-areas: "identity score" "figures figures" "excerpt excerpt"; gap: 14px 12px; }
+  .card .lead { grid-template-areas: "identity score" "lede lede" "figures figures"; gap: 16px 12px; }
   .card .identity { gap: 12px; }
   .card .leadLogo { width: 44px; height: 44px; }
   .card .identity h3 { overflow: hidden; font-size: var(--text-lead); text-overflow: ellipsis; white-space: nowrap; }
@@ -405,5 +408,5 @@
   .card .leadSub { grid-column: 1; grid-row: 2; font-size: var(--text-tiny); }
   .card .figures .fig { min-width: 0; height: auto; padding: 0; background: none; font-size: var(--text-small); }
   .card .figures .hero { font-size: 18px; }
-  .card .excerpt { display: -webkit-box; -webkit-line-clamp: 2; line-height: 1.45; }
+  .card .lede { font-size: 20px; }
 }

@@ -608,9 +608,9 @@
 .mini {
   display: grid;
   gap: 12px;
-  margin-top: 14px;
-  padding-block: 14px;
-  border-block: 1px solid var(--line-soft);
+  /* Üst çizgiyi manşet yüzeyinin kenarı çiziyor (BriefSwitch → `.head`, 2 Ocak 2027). */
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line-soft);
 }
 .miniSession {
   margin: 0;

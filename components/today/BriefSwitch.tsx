@@ -201,7 +201,7 @@ export function BriefSwitch({
           kalktı (`PageHeader` yorumu) ve başlığa ait bilgi başlığın ALTINA
           iner. Tarih, "Bugün" rozeti ve imza artık manşetin altında tek
           künye satırı; ray yalnız sekmeler ve arşiv bağlantısı. */}
-      <div className={styles.rail}>
+      <div className={styles.rail} data-empty={!brief || undefined}>
         <div className={cn("flex w-full flex-wrap items-center justify-between gap-x-2 gap-y-2", styles.railControls)}>
           {tabs}
           {/* Oksuz `PanelLink` (1 Ocak 2027): başka sayfaya giden bağlantı
@@ -223,6 +223,10 @@ export function BriefSwitch({
       >
         {brief ? (
           <>
+            {/* MANŞET KENDİ YÜZEYİNDE (2 Ocak 2027, sahibinin sözü: "başlık
+                ve yazı birbirinden ayrılmalı"): sekmeler, manşet ve künye
+                açık mavi başlık yüzeyinde, veriler ve metin altındaki beyazda. */}
+            <div className={styles.head}>
             {/* MANŞET GERÇEKTEN MANŞET — mercek manşetiyle aynı basamak;
                 `max-w-[34ch]` satırı iki-üç satıra indiriyor, `text-balance`
                 yetim kelime bırakmıyor.
@@ -271,6 +275,7 @@ export function BriefSwitch({
                 {brief.langNote}
               </p>
             )}
+            </div>
             {body}
           </>
         ) : (

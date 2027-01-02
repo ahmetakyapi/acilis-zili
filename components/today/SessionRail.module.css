@@ -151,12 +151,6 @@
    2026'da silindi: çizgi şeridin gece kesitine katıldı (SessionRail.tsx →
    "TEK ŞERİT"). */
 /* Telefonda rozet yok, çentik var — gerekçe bileşende. */
-@media (max-width:767px) {
-  .rail { margin-top:12px; }
-  .marker { display:none; }
-  .lane { min-height:0; margin-top:4px; }
-}
-
 @media (prefers-reduced-motion:reduce) {
   .elapsed, .marker { transition:none; }
   .marker:active { scale:none; }
@@ -191,14 +185,5 @@
   .rail[data-extended] .bellLabel:first-child { transform:translateX(-115%); }
 }
 
-/* TELEFONDA SADE ŞERİT (19 Aralık 2026, sahibinin sözü: "anlaşılmıyor").
-   390'da şeridin altında saat cetveli, olay çentikleri, "Cmt 04:00 · 04:00
-   TR" uçları ve şimdi ile zil arasındaki çerçeve vardı: okurun çözmesi
-   gereken beş işaret. Kalan üç şey: iki zilin adı ve saati (üstte), seans
-   bantları ve "şimdi" noktası. Hafta sonu ve tatilde şerit telefonda hiç
-   basılmıyor (hero-timeline.ts → `railOnPhone`). */
-@media (max-width:767px) {
-  .hour, .tick, .remaining { display:none; }
-  .lane { display:none; }
-  .axis { height:24px; }
-}
+/* Telefonda şerit yok: 19 Aralık 2026'da sadeleşmişti, 2 Ocak 2027'den beri
+   yerinde zil yayı var (BellArc.tsx, TodayExperience → `.railSlot`). */

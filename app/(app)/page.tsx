@@ -9,15 +9,17 @@ import { SkylineStrip, SkylineStripSkeleton } from "@/components/today/home/Skyl
 import { SessionBellFigure } from "@/components/figures/session-bell/figure";
 import { SessionBellFold } from "@/components/today/home/SessionBellFold";
 import { BellLedger } from "@/components/today/BellLedger";
+import { BellArc } from "@/components/today/BellArc";
+import { bellSpan } from "@/components/today/bell-arc";
 import { BellLine } from "@/components/today/BellLine";
 import { SessionRefresh } from "@/components/today/SessionRefresh";
 import { LiveClock } from "@/components/today/LiveClock";
 import { SessionRail } from "@/components/today/SessionRail";
 import { phaseCaption } from "@/components/today/phase-caption";
 import { LocaleLink } from "@/components/layout/LocaleLink";
-import { heroTimeline, railOnPhone } from "@/components/today/hero-timeline";
+import { heroTimeline } from "@/components/today/hero-timeline";
 import { Panel, PanelHeader, PanelLink, Skeleton, PanelSkeleton } from "@/components/ui/primitives";
-import { getStatus } from "@/lib/data";
+import { getHolidays, getStatus } from "@/lib/data";
 import { displayZone, formatInZone, nextZoneMidnight, zoneTag } from "@/lib/session-clock";
 import { FillColumn } from "@/components/today/FillColumn";
 import { getI18n } from "@/lib/i18n";
@@ -93,7 +95,7 @@ export default async function TodayPage() {
   /* Üç bağımsız okuma tek turda (28 Kasım, performans denetimi): sırayla
      beklenince soğuk başlangıçta tatil tablosu ve oturum parmak izi için
      iki Neon gidiş-dönüşü üst üste biniyordu. */
-  const [{ locale, t }, status, session] = await Promise.all([getI18n(), getStatus(), auth()]);
+  const [{ locale, t }, status, session, holidays] = await Promise.all([getI18n(), getStatus(), auth(), getHolidays()]);
   /* Favoriler panelinin YERİ oturuma bağlı (10 Kasım gecesi): giriş yapmış
      okuyucuda bugünün parçasında, misafirde davet satırı olarak en dipte.
      Oturum JWT çerezinden okunuyor (auth.ts → strategy "jwt"), veritabanı
@@ -150,10 +152,10 @@ export default async function TodayPage() {
      gerekçe hero-timeline.ts. Gece varsa sol uç gün adıyla ("Cmt 04:00"):
      hafta sonu ve tatilde iki zil arasında günler var. */
   const timeline = heroTimeline(status, nowMs);
+  const span = bellSpan(status, holidays);
   const tags = zoneTag(locale);
-  /* `text-read`: punto modülde (14px) ama genel `main h2` mürekkebi boyu
-     sınıftan okuyor; sınıfsız başlık geniş degradeyi alıyordu ve açık ucu
-     14 pikselde AA'nın altında (globals.css notu). */
+  /* `text-read`: punto modülde ama globals.css üst im payını punto sınıfından
+     okuyor; sınıfsız başlığa display payı biner. */
   const indexHeading = <h2 id="hero-indices" className="text-read">{t.today.indices}</h2>;
   const weekdayShort = new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-US", {
     timeZone: readerZone, weekday: "short",
@@ -254,7 +256,7 @@ export default async function TodayPage() {
           taşımıyor, yalnızca okunacak metnin arkasını kalabalıklaştırıyordu.
           Kartın kendi köşe ışıması da 23 Eylül'de kalktı; kahraman düz
           yüzeyde (tonla derinlik). */}
-      <header id="piyasa-ozeti" className={styles.hero}>
+      <header id="piyasa-ozeti" className={styles.hero} data-sky={sessionState}>
         {/* GAZETE KÜNYESİ (24 Eylül). Üst şeridin solunda bir slogan
             ("ABD Piyasalarına Açılan Penceren") ve bir dalga simgesi
             duruyordu; tarih ise 1024'ün altında HİÇ görünmüyordu
@@ -305,6 +307,15 @@ export default async function TodayPage() {
                   <time className="numeral" dateTime={phase.at.toISOString()}>{phase.time}</time>
                 </span>
               </LocaleLink>
+              {/* Telefonda zil, önceki zilden sıradakine uzanan yayın
+                  ortasında (2 Ocak 2027; gerekçe BellArc.tsx). */}
+              <BellArc
+                from={span.from}
+                to={span.to}
+                initialNowMs={nowMs}
+                labels={trading ? { from: t.dayRail.openShort, to: t.dayRail.closeShort } : { from: t.dayRail.closeShort, to: t.dayRail.openShort }}
+                className={styles.bellArc}
+              />
               {/* Zil bir düğme: tıklanınca çalıyor ("Zili Çal", 14 Ekim) —
                   gerekçe HeroBell.tsx. Açılış sahnesi yine seanstan. */}
               <HeroBell scene={heroScene} label={t.today.ringBell} className={styles.heroBell} />
@@ -344,9 +355,9 @@ export default async function TodayPage() {
                   brand={t.brand.name}
                 />
               </div>
-              {/* Telefonda şerit yalnız seans gününde (`railOnPhone`,
-                  hero-timeline.ts); masaüstünde her zaman. */}
-              <div className={styles.railSlot} data-off-day={!railOnPhone(timeline) || undefined}>
+              {/* Şerit tablet ve masaüstünde; telefonda yerini zil yayı tutar
+                  (`BellArc`), ikisi birden görünmez. */}
+              <div className={styles.railSlot}>
                 <SessionRail
                   segments={timeline.segments}
                   nightShare={timeline.nightShare}
@@ -383,7 +394,7 @@ export default async function TodayPage() {
               {/* TELEFONDA TEK CÜMLE (19 Aralık 2026): iki karolu künyenin
                   yerine "Pazartesi 17:30'da Çalıyor". İkisinden yalnız biri
                   görünür — gerekçe BellLine.tsx. */}
-              <BellLine locale={locale} t={t} status={status} nowMs={nowMs} railShown={railOnPhone(timeline)} className={styles.bellLine} />
+              <BellLine locale={locale} t={t} status={status} nowMs={nowMs} className={styles.bellLine} />
             </div>
           </div>
           <section className={styles.indexDeck} aria-labelledby="hero-indices">

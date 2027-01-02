@@ -1,0 +1,25 @@
+/* ZİL YAYI (2 Ocak 2027; gerekçe BellArc.tsx). Kubbe, yayın altındaki gök:
+   marka mavisinden zemine erir, kutu çizmez. */
+.arc { min-width: 0; width: 100%; max-width: 360px; margin-inline: auto; }
+.arc svg { display: block; width: 100%; height: auto; overflow: visible; }
+.skyTop { stop-color: var(--primary); stop-opacity: .2; }
+.skyEnd { stop-color: var(--primary); stop-opacity: 0; }
+.inkFrom { stop-color: var(--arc-from); }
+.inkTo { stop-color: var(--arc-to); }
+.arc { --arc-from: color-mix(in oklab, var(--primary) 55%, var(--premium-surface)); --arc-to: var(--mark-stop-1); }
+:global([data-theme="dark"]) .arc { --arc-from: #4f7fe0; --arc-to: #c3d6ff; }
+.track, .fill { fill: none; stroke-linecap: round; }
+.track { stroke: color-mix(in oklab, var(--primary) 16%, var(--premium-surface)); stroke-width: 6; }
+.fill { stroke-width: 6; stroke-dasharray: 1; }
+.now { transform-box: view-box; transform-origin: 160px 158px; transform: rotate(var(--at)); }
+.halo { fill: var(--primary); opacity: .2; }
+.dot { fill: var(--primary); stroke: var(--surface-solid); stroke-width: 2.5; }
+.ends { display: flex; justify-content: space-between; margin: 6px 0 0; color: var(--text-muted); font-size: var(--text-tiny); line-height: 24px; }
+.ends > span:last-child { color: var(--primary-ink); font-weight: 500; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .fill { animation: arc-fill var(--draw) var(--ease-brand) backwards; }
+  .now { animation: arc-now var(--draw) var(--ease-brand) backwards; }
+}
+@keyframes arc-fill { from { stroke-dashoffset: 1; } }
+@keyframes arc-now { from { transform: rotate(var(--start)); } }

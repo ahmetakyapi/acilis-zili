@@ -278,6 +278,11 @@ export function LatestAnalysesView({
                neyin hareketi olduğu. */
             const leadFigures = buildLeadFigures(row, locale, t);
             const [lede, rest] = splitFirstSentence(row.headline);
+            /* Telefonda manşet noktalı virgüle kadar: iki yargılı cümle
+               390'da altı satır tutuyordu. Kalanı geniş ekranda sürer. */
+            const cut = lede.indexOf(";");
+            const clause = cut > 25 ? lede.slice(0, cut) : lede;
+            const tail = lede.slice(clause.length);
             return (
               <li key={`${row.symbol}-${row.period}`}>
                 <Link href={analysisHref(row.symbol, row.period)} prefetch={false} className={rowStyles.leadLink} data-verdict={verdict}>
@@ -285,7 +290,7 @@ export function LatestAnalysesView({
                     <div className={rowStyles.identity}>
                       <LogoTile symbol={row.symbol} logoUrl={logo} size="xl" className={rowStyles.leadLogo} />
                       <div>
-                        <h3>{row.company}</h3>
+                        <h3 data-ink="plain">{row.company}</h3>
                         <small>
                           <span className={rowStyles.symbol}>{row.symbol}</span>
                           <span aria-hidden className={rowStyles.dot}>·</span>
@@ -302,6 +307,12 @@ export function LatestAnalysesView({
                         <b data-verdict={verdict}>{verdictLabel(verdict, t)}</b>
                       </span>
                     </div>
+                    {/* ÇEYREĞİN CÜMLESİ MANŞET (2 Ocak 2027, sahibinin sözü:
+                        "başlıklar göze hitap etmeli, başlık ve yazı
+                        ayrılmalı"). Analizin ilk cümlesi rakamların altında
+                        gövde metniydi; kartın ne anlattığını söyleyen tek
+                        şey en sessiz satırdı. Kalanı geniş ekranda metin. */}
+                    <p lang={row.locale} data-ink="lines" className={rowStyles.lede}><span className="ink-line">{clause}{tail && <span className={rowStyles.wideOnly}>{tail}</span>}</span></p>
                     {leadFigures.length > 0 && (
                       <dl className={rowStyles.figures} style={{ "--cols": leadFigures.length } as React.CSSProperties}>
                         {leadFigures.map((figure) => (
@@ -331,10 +342,7 @@ export function LatestAnalysesView({
                         ))}
                       </dl>
                     )}
-                    <p lang={row.locale} className={rowStyles.excerpt}>
-                      {lede}
-                      {rest && <span className={rowStyles.wideOnly}> {rest}</span>}
-                    </p>
+                    {rest && <p lang={row.locale} className={cn(rowStyles.excerpt, rowStyles.wideOnly)}>{rest}</p>}
                     <span className={rowStyles.cta}>{t.dayFlow.readAnalysis}</span>
                   </SpotlightCard>
                 </Link>

@@ -70,7 +70,7 @@ for (const theme of THEMES) {
     check("primary-ink", color("primary-wash", page));
     check("on-primary", color("primary"));
     check("on-primary", color("primary-hover"));
-    check("display-stop-3", page, 3);
+    check("display-stop-3", page);
     for (const direction of ["up","down"]) check(direction, color(direction + "-wash", page));
   });
 }

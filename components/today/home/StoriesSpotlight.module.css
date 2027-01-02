@@ -7,6 +7,22 @@
    (logo, başlık, künye). Satır özetleri, rakam karoları, "Yazıyı Oku" ve
    dipteki ikinci "Tüm Yazılar" telefonda yok; kart zaten bağlantı, yol
    başlıkta. 390'da 993 → 470 piksel. */
+/* KAPAK (2 Ocak 2027; gerekçe StoriesSpotlight.tsx): manşetin yüzeyi, iki
+   temada aynı lacivert → marka mavisi. Beyaz metin en açık uçta 6,2:1. */
+.card.card .cover {
+  padding: 26px 24px 24px; border-radius: 18px; color: #fff;
+  background: radial-gradient(120% 130% at 100% 0, #1458d6 0%, rgb(16 58 179 / 0) 62%), linear-gradient(160deg, #103ab3, var(--mark-stop-3));
+}
+.card.card .cover h3 { color: #fff; font-size: clamp(25px, 2.1vw, 31px); font-weight: 500; line-height: 1.18; letter-spacing: var(--track-display); text-wrap: balance; }
+.card.card .cover .leadMeta, .card.card .cover .leadMeta > span:first-child { color: #cfdcff; font-size: var(--text-small); font-weight: 400; line-height: 1.4; }
+.card.card .cover .leadMeta { margin-top: 10px; }
+.cover .cast { margin-top: 18px; }
+/* Logosuz ikon, "+N" ve dil rozeti tema renginde kalınca lacivertte 1,1:1 idi. */
+.card.card .cover .coverChip.coverChip { border-color: transparent; background: rgb(255 255 255 / .16); box-shadow: none; color: #fff; -webkit-text-fill-color: #fff; }
+.card.card .dek { margin-top: 18px; }
+.card.card .foot { margin-top: 4px; padding-top: 0; border-top: 0; }
+.card.card .action { margin-left: 0; }
+.card.card .cover .cast > :last-child:not(:first-child), .card.card .cover .cast > :last-child:not(:first-child) * { color: #dfe8ff; }
 @media (max-width: 767px) {
   .card.card {
     padding: 0 calc(var(--panel-inset) - 1px) 4px;
@@ -16,15 +32,13 @@
     border-radius: var(--radius-panel);
     background: var(--premium-surface);
   }
-  .card.card .lead.lead { margin-inline: 0; padding: 2px 0 16px; border-radius: 0; }
+  .card.card .lead.lead { margin-inline: 0; padding: 4px 0 16px; border-radius: 0; }
   .card.card .lead:hover { background: none; }
   .card.card .figure { display: none; }
-  .card.card h3 { font-size: 22px; line-height: 1.22; }
-  .card.card .leadMeta { margin-top: 6px; font-size: var(--text-tiny); line-height: 1.4; }
-  .card.card .leadMeta > span:first-child { color: inherit; font-size: inherit; font-weight: 400; }
-  .card.card .dek { -webkit-line-clamp: 2; margin-top: 8px; }
-  .card.card .foot { margin-top: 12px; padding-top: 0; border-top: 0; }
-  .card.card .action { display: none; }
+  .card.card .cover { margin-inline: calc(1px - var(--panel-inset)); padding: 22px calc(var(--panel-inset) - 1px) 20px; border-radius: 0; }
+  .card.card .cover h3 { font-size: 25px; }
+  .card.card .dek { -webkit-line-clamp: 3; margin-top: 16px; }
+  .card.card .foot { display: none; }
 
   .card.card .row { grid-template-columns: 40px minmax(0, 1fr); gap: 3px 12px; margin-inline: 0; padding: 12px 0; border-radius: 0; }
   .card.card .row:hover { background: none; }

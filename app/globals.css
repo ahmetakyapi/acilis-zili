@@ -273,14 +273,19 @@
      Lacivertten accent maviye; koyu tema karşılığı ters yönde açılır, yoksa
      koyu zeminde okunmaz. Açık uç %100'e değil %92'ye çekildi: en soluk ton
      harfin son pikseline denk gelince kelime sonu sönük görünüyordu. */
-  --display-stop-1: #161b27;
-  --display-stop-2: #23314a;
-  --display-stop-3: #30559c;
+  /* MAVİ GERÇEKTEN GÖRÜNÜR (2 Ocak 2027, sahibinin sözü: "başlıklar daha
+     vurgulu ve mavi gradient olmalı, section'lara ait başlıklar"). Uçlar
+     #161b27 → #30559c idi; kısa başlıkta koyu mürekkep okunuyordu. Artık
+     geri sayımın ailesi: lacivert → marka mavisi. Açık uç #1a5fe0: beyazda
+     5,6:1, sayfa zemininde 5,0:1, her puntoda AA. Vurgu renkten ve puntodan
+     gelir, ağırlıktan değil (500). */
+  --display-stop-1: #0a2377;
+  --display-stop-2: #103ab3;
+  --display-stop-3: #1a5fe0;
   --display-gradient: linear-gradient(
     112deg,
     var(--display-stop-1) 0%,
-    var(--display-stop-2) 44%,
-    #2b4271 76%,
+    var(--display-stop-2) 46%,
     var(--display-stop-3) 100%
   );
 
@@ -350,7 +355,7 @@
    BOYU"). Tema bloğunda değil: oradaki seçici daha özgül, medya sorgusu
    açık temada yenik düşüyordu. */
 :root { --section-title: clamp(1.4375rem, 1.95vw, 1.75rem); }
-@media (max-width: 767px) { :root { --section-title: 1.25rem; } }
+@media (max-width: 767px) { :root { --section-title: 1.375rem; } }
 
 :root[data-theme="dark"] {
   /* GECE MAVİSİ, YUMUŞATILMIŞ (31 Ekim, sahibinin seçimi: "gece mavisi
@@ -513,13 +518,12 @@
      mavisine (#9fc0ff) açılıyor; en soluk uç da koyu panel zemininde
      AA'nın çok üstünde (~9:1), vurgu açık temadaki gibi sona düşüyor. */
   --display-stop-1: #ffffff;
-  --display-stop-2: #f4f7fc;
-  --display-stop-3: #9fc0ff;
+  --display-stop-2: #c3d6ff;
+  --display-stop-3: #8fb3ff;
   --display-gradient: linear-gradient(
     112deg,
     var(--display-stop-1) 0%,
-    var(--display-stop-2) 44%,
-    #cfdcf7 76%,
+    var(--display-stop-2) 50%,
     var(--display-stop-3) 100%
   );
 
@@ -2466,6 +2470,8 @@ html[data-privacy][lang="en"] [data-money]::after { content:"\2022\2022\2022\202
    `data-ink="lines"` yazıyor (satır başına degrade, aşağıda). Punto
    sınıfı 16 pikseli ve altını söyleyen başlık sıkı degradeyi alır; onun
    açık ucu #1e6fbe, 14 piksel yarı kalın metinde AA'yı geçen en açık ton.
+   2 OCAK 2027: geniş degradenin açık ucu artık her puntoda AA (#1a5fe0);
+   `h2` hep geniş degrade, sıkı olan yalnız küçük `h3`te (renk katmanı).
 
    SEÇİCİ PUNTOYA BAKAR, `display-ink-tight` SINIFINA DEĞİL. Sınıf bir
    dönem listedeydi ve okuma sayfalarını değiştirdi: rehber ve mercek
@@ -2519,8 +2525,11 @@ html[data-privacy][lang="en"] [data-money]::after { content:"\2022\2022\2022\202
      punto, o yüzden varsayılanları SIKI degrade: açık ucu #1e6fbe, 14
      pikselde AA'yı geçen en açık ton (yukarıdaki not). Büyük bir `h3`
      (manşet boyu) `data-ink="lines"` ile geniş degradeyi satır satır alır. */
+  /* BÖLÜM BAŞLIĞI HER PUNTODA GENİŞ DEGRADE (2 Ocak 2027): yeni açık uç
+     küçük puntoda da AA. Sıkı degrade kart içi `h3`ün: bölüm adı mavi,
+     içindeki adlar mürekkep, iki katman renkten ayrılıyor. */
   main h3:not([data-ink]),
-  main :is(h2, h3):is(.text-nano, .text-tiny, .text-xs, .text-small, .text-sm, .text-base, .text-read, .text-lead, .plate):not([data-ink]) {
+  main h3:is(.text-nano, .text-tiny, .text-xs, .text-small, .text-sm, .text-base, .text-read, .text-lead, .plate):not([data-ink]) {
     background-image: var(--display-gradient-tight);
   }
   /* ÇOK SATIRLI MANŞET: degrade başlığın içindeki SATIR İÇİ kutuda ve her
@@ -2537,7 +2546,7 @@ html[data-privacy][lang="en"] [data-money]::after { content:"\2022\2022\2022\202
     padding-bottom: .06em;
   }
   /* Küçük puntolu manşet (kart başlığı, 17 piksel) sıkı degradeyi alır:
-     geniş degradenin açık ucu 18,66 pikselin altında AA'yı geçmiyor. */
+     kontrast için değil (2 Ocak 2027), bölüm başlığından ayrılsın diye. */
   main [data-ink="lines"]:is(.text-base, .text-read, .text-lead) > .ink-line {
     background-image: var(--display-gradient-tight);
   }
@@ -2550,10 +2559,10 @@ html[data-privacy][lang="en"] [data-money]::after { content:"\2022\2022\2022\202
 /* TELEFONDA TEK BÖLÜM BAŞLIĞI BOYU (1 Ocak 2027, sahibinin sözü: "apple google
    nasıl yapardı diye düşün"). Aynı sayfada kart başlıkları 17, 18, 21 ve 23
    piksel arasında geziyordu; aynı rolde dört boy "karışık" okunuyor. Artık
-   kartlı kartsız her bölüm başlığı 20. Okuma sayfasının gövdesi kendi
+   kartlı kartsız her bölüm başlığı aynı; 2 Ocak'ta 20 → 22 ("daha vurgulu"). Okuma sayfasının gövdesi kendi
    basamağında kalır (`text-title`). */
 @media (max-width: 767px) {
-  main h2.text-lead { font-size: 1.25rem; line-height: 1.25; }
+  main h2.text-lead { font-size: 1.375rem; line-height: 1.25; }
 }
 @keyframes masthead-mark-in {
   from { opacity: 0; transform: scaleX(0.5); }

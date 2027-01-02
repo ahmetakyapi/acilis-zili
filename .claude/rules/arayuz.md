@@ -76,7 +76,7 @@ Google nasıl yapardı diye düşün". Karışıklık taşmadan değil çeşitli
 geliyordu. Aynı rol her ekranda aynı biçimi alır; sayım
 `.claude/skills/gorsel-tur/dil.mjs`:
 
-- **Başlık:** telefonda her bölüm ve kart başlığı 20/500 (`h2.text-lead`,
+- **Başlık:** telefonda her bölüm ve kart başlığı 22/500 (`h2.text-lead`,
   `--section-title`), altında en çok bir künye satırı (13, `text-muted`).
 - **Devamı:** başka sayfaya giden `PanelLink`, oksuz düz metin; yerinde açan
   `FoldToggle` görünümü (14/500 mavi metin + chevron). "+", çerçeveli ya da
@@ -92,6 +92,14 @@ geliyordu. Aynı rol her ekranda aynı biçimi alır; sayım
   `/piyasalar` ~5.000 piksel. Yeni panel eklerken bir şey katlanır.
 - **Renk kahramanda kalır:** sakinleştirirken ekranın tek kahramanı marka
   mavisini korur (geri sayım `--count-gradient`; "biraz renk eksik gibi").
+- **Bölüm başlığı mavi degrade, kart içi ad mürekkep** (2 Ocak 2027, "başlıklar
+  daha vurgulu ve mavi gradient olmalı"): `h2` her puntoda `--display-gradient`
+  (telefonda 22), `h3` sıkı degrade ya da düz. Vurgu ağırlıktan gelmez.
+- **Manşet ile metin ayrı yüzeyde:** okuma kartında başlık kendi zemininde
+  (Mercek `.cover`, bülten `.head`) ya da gövdeden belirgin büyük (`.lede`);
+  özet altında, kart zemininde.
+- **Telefon kahramanı tek eksen:** zil yayı (`BellArc`) → başlık → sayaç →
+  cümle, ortalı. Yaya ikinci bir zaman çizelgesi eklenmez.
 
 ## Öne Çıkan Sayı ve Ölçek (29 Aralık 2026)
 

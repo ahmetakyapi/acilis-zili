@@ -24,9 +24,10 @@ import styles from "./BellLine.module.css";
  * "Mobilde buralar karmaşık… daha az açıklama olmalı"). Seans gününde
  * şeridin üstünde "Açılış 17:30 · Kapanış 00:00" zaten yazıyor; hemen
  * altındaki karo aynı iki saati bir kez daha, NY karşılığıyla söylüyordu.
- * Artık şerit görünüyorsa (`railShown`) karo hiç basılmaz. Şerit yokken
- * (hafta sonu, tatil) tek satır kalır: ne zaman çalıyor. İkinci satır yalnız
- * ERKEN KAPANIŞ gününde ve şerit olsa da: saat farklı, okur kaçırmamalı.
+ * İkinci satır yalnız ERKEN KAPANIŞ gününde: saat farklı, okur kaçırmamalı.
+ *
+ * 2 OCAK 2027: telefonda şeridin yerini zil yayı aldı (BellArc.tsx) ve yay
+ * saat yazmıyor; cümle artık her gün basılır, zeminsiz ve ortalı.
  *
  * Sunucu bileşeni: dakikada bir bile değişen bir şey yok; okuyucunun gece
  * yarısında "Bugün / Yarın" sayfa tazelenmesiyle kayar (page.tsx →
@@ -37,15 +38,12 @@ export function BellLine({
   t,
   status,
   nowMs,
-  railShown,
   className,
 }: {
   locale: Locale;
   t: Dictionary;
   status: MarketStatus;
   nowMs: number;
-  /** Telefonda seans şeridi basılıyor mu (`railOnPhone`). */
-  railShown: boolean;
   className?: string;
 }) {
   const trading = status.session === "regular";
@@ -54,7 +52,6 @@ export function BellLine({
   const tags = zoneTag(locale);
   const target = trading ? status.nextClose : status.nextOpen;
   const early = etParts(status.nextClose).minutes !== SESSION_BOUNDS.regularClose;
-  if (railShown && !early) return null;
   const weekdayLong = new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-US", { timeZone: zone, weekday: "long" });
 
   /* "Bugün" · "Yarın" · ötesi hafta günü. Okuyucu pazartesiyi arıyor,
@@ -77,24 +74,25 @@ export function BellLine({
 
   return (
     <div className={[styles.line, className].filter(Boolean).join(" ")} role="group" aria-label={t.today.bellsLabel}>
-      {!railShown && (
-        <p className={styles.main}>
-          <time dateTime={target.toISOString()} className={styles.when}>
-            {before}
-            <strong className="numeral">{time}</strong>
-            {after}
-          </time>
-          <span className={`numeral ${styles.alt}`}>
-            {formatInZone(target, altZone)} {tags.secondary}
-          </span>
-        </p>
-      )}
+      <p className={styles.main}>
+        <time dateTime={target.toISOString()} className={styles.when}>
+          {before}
+          <strong className="numeral">{time}</strong>
+          {after}
+        </time>
+        <span className={`numeral ${styles.alt}`}>
+          {formatInZone(target, altZone)} {tags.secondary}
+        </span>
+      </p>
       {early && (
         <p className={styles.sub}>
           <span className={styles.early}>{t.market.earlyClose}</span>
-          <time dateTime={status.nextClose.toISOString()} className="numeral">
-            {t.today.bellClose} {formatInZone(status.nextClose, zone)} {tags.primary}
-          </time>
+          {/* Seans içinde üstteki cümle zaten bu kapanışın saati. */}
+          {!trading && (
+            <time dateTime={status.nextClose.toISOString()} className="numeral">
+              {t.today.bellClose} {formatInZone(status.nextClose, zone)} {tags.primary}
+            </time>
+          )}
         </p>
       )}
     </div>

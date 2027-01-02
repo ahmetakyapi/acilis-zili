@@ -50,7 +50,17 @@
    karosunda. Yüzeyler düz `--premium-surface`, ayrımı sayfa zemini ile
    kenar çizgisi kuruyor. Kalan tek degrade Mercek bloğunun kayıtlı
    yüzeyi (page.tsx → StoriesSpotlight). */
-.hero { position:relative; isolation:isolate; padding:16px 24px; border:1px solid var(--line); border-radius:var(--radius-feature); background:var(--premium-surface); scroll-margin-top:160px; }
+/* GÖK (2 Ocak 2027, sahibinin isteği: "çok daha görsel"). Kahramanın tepesi
+   seansın ışığı: kapalıyken gece laciverti, uzatılmış seansta marka mavisi,
+   asıl seansta gündüz mavisi. Düz yüzey kararının (23 Eylül) tek istisnası;
+   metnin altında zemine erir, kontrast değişmez. */
+.hero { --sky:color-mix(in oklab, var(--mark-stop-2) 15%, transparent); }
+.hero[data-sky="extended"] { --sky:color-mix(in oklab, var(--primary) 15%, transparent); }
+.hero[data-sky="regular"] { --sky:color-mix(in oklab, #38a3ff 20%, transparent); }
+:global([data-theme="dark"]) .hero { --sky:color-mix(in oklab, var(--mark-stop-2) 42%, transparent); }
+:global([data-theme="dark"]) .hero[data-sky="extended"] { --sky:color-mix(in oklab, var(--mark-stop-1) 28%, transparent); }
+:global([data-theme="dark"]) .hero[data-sky="regular"] { --sky:color-mix(in oklab, #38a3ff 24%, transparent); }
+.hero { position:relative; isolation:isolate; padding:16px 24px; border:1px solid var(--line); border-radius:var(--radius-feature); background:radial-gradient(130% 300px at 50% 0, var(--sky), transparent), var(--premium-surface); scroll-margin-top:160px; }
 .heroTopline { display:flex; justify-content:space-between; align-items:center; gap:10px; min-height:52px; padding-bottom:8px; border-bottom:1px solid var(--line-soft); }
 /* GAZETE KÜNYESİ: solda tarih, sağda saat (gerekçe page.tsx). Üst şerit
    saatle birlikte büyümüştü — saat 30 puntoyken yanındaki 11 punto onu bir
@@ -187,7 +197,7 @@
    ("Açılış / Ziline / Kalan", ekran görüntüsü). Chromium oranı kullandığı
    için ölçüm betiğinde görünmüyordu. En, boyun formülü × 160/150. */
 .heroBell {
-  grid-area:bell; height:clamp(60px,18cqi,88px); width:clamp(64px,19.2cqi,93.87px); aspect-ratio:160 / 150;
+  grid-area:bell; height:clamp(60px,18cqi,100px); width:clamp(64px,19.2cqi,106.67px); aspect-ratio:160 / 150;
 }
 /* ZİL BAŞLIĞIN SAĞINA ASILI (29 Ekim, sahibinin isteği: "üstten daha az
    boşluk, sol ve sağ aynı hizada"). Zil çipin satırında 104 piksel boyla
@@ -1098,37 +1108,34 @@
    hafta sonu 441 → 452 (saniyesiz üç grup 76 yerine 88 punto; seans
    içinde zaten üç gruptu, 460 değişmedi). olc.mjs 1440/390/360 × açık/koyu
    × TR/EN, dört durumda: yatay taşma 0, kırpık 0, < 12 px 0, konsol 0. */
-.heroCopy .bellLine { display:none; }
+.heroCopy .bellLine, .bellArc { display:none; }
+/* TELEFONDA ZİL YAYI (2 Ocak 2027, sahibinin sözü: "karşılama ekranı çok daha
+   görsel, animasyonlu ve premium"). Zil başlığın yanında 64 piksellik bir
+   dipnot, altındaki cümle gri bir kutuydu. Şimdi tek eksen: yay ve ortasında
+   zil → başlık → sayaç → cümle, hepsi ortalı. Durum hapı yayın iki ucunun
+   arasında: "Kapanış · Hafta Sonu · Açılış" soldan sağa okunur. Seans şeridi
+   telefonda yok, soruyu yay cevaplıyor (gerekçe BellArc.tsx). */
 @media (max-width:767px) {
   .heroCopy {
-    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-columns:minmax(0,1fr);
     grid-template-rows:none;
-    grid-template-areas:"top top" "title bell" "status bell" "count count" "rail rail" "bells bells";
-    column-gap:10px;
-    align-items:center;
+    grid-template-areas:"top" "arc" "title" "count" "bells";
+    justify-items:center;
   }
   .heroTopRow, .countdownBlock { display:contents; }
   /* Üst şerit tek ince satır: solda gün ve tarih, sağda yalnız NY saati
      (TR saati telefonun durum çubuğunda zaten var; LiveClock.module.css). */
-  .heroTopline { grid-area:top; flex-wrap:nowrap; min-height:0; padding-bottom:0; border-bottom:0; }
+  .heroTopline { grid-area:top; justify-self:stretch; flex-wrap:nowrap; min-height:0; padding-bottom:0; border-bottom:0; }
   .dateShort { flex-direction:row; flex-wrap:wrap; gap:0 5px; }
   .dateShort > span:first-child, .dateShort > span:last-child { font-size:var(--text-small); font-weight:400; line-height:1.4; letter-spacing:0; color:var(--text-muted); }
-  .heroTopRow .headline { grid-area:title; align-self:center; margin-top:8px; }
-  .heroTopRow .heroBell { grid-area:bell; margin-top:8px; }
-  .countdownBlock .countdownRow { grid-area:count; margin:8px 0 0; }
-  .railSlot { grid-area:rail; }
-  .railSlot[data-off-day] { display:none; }
-  .heroCopy .bellLine { grid-area:bells; display:grid; margin-top:12px; }
-  .countdownBlock .copyBells { display:none; }
-  /* DURUM HAPI BAŞLIĞIN ALTINDA, TEK BAŞINA (22 Aralık 2026, sahibinin
-     sözü: "Mobilde buralar karmaşık… daha az açıklama olmalı"). Kartın
-     dibinde "● Kapanış Sonrası → Borsa Arası 04:00 TR" ayrı bir satırdı;
-     sıradaki ara geçiş telefonda gizli (dokununca açılan /abd-borsasi-
-     saatleri hepsini yazıyor). Hap başlıkla birlikte zilin iki satırını
-     paylaşıyor, kendi satırını açmıyor. */
-  .heroTopRow .headline { align-self:end; }
-  .heroTopRow .phaseLink { grid-area:status; align-self:start; justify-self:start; margin-top:6px; }
+  .heroTopRow .bellArc { display:block; grid-area:arc; margin-top:14px; }
+  .heroTopRow .heroBell { grid-area:arc; align-self:end; z-index:1; width:clamp(76px,31cqi,102px); height:auto; margin-bottom:34px; }
+  .heroTopRow .phaseLink { grid-area:arc; align-self:end; justify-self:center; z-index:1; }
   .phaseNext { display:none; }
+  .heroTopRow .headline { grid-area:title; margin-top:14px; font-size:26px; text-align:center; }
+  .countdownBlock .countdownRow { grid-area:count; justify-self:stretch; margin:10px 0 0; }
+  .railSlot, .countdownBlock .copyBells { display:none; }
+  .heroCopy .bellLine { grid-area:bells; display:grid; margin-top:12px; }
 }
 /* Tablet kartı 146 piksel: ölçüler taban kuralların SONRASINDA, yoksa
    aynı özgüllükteki taban kazanır. */
@@ -1145,6 +1152,8 @@
 @media (max-width:1023px) {
   .indexIdentity { flex-wrap:nowrap; gap:4px; }
   .indexName { white-space:nowrap; letter-spacing:var(--track-title); }
+  /* 320'de "Russell 2000 IWM" tek satıra sığmıyor, sembol kırpılıyordu. */
+  @media (max-width:339px) { .indexIdentity { flex-wrap:wrap; gap:0 4px; } }
   .indexQuote > .indexValue { flex-basis:100%; }
 }
 

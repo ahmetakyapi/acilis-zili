@@ -6,17 +6,26 @@
    kalktı, gerekçe dosyanın sonunda.) */
 .card { min-width:0; }
 .rail { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; }
-.main { min-width:0; margin-top:14px; }
+.main { min-width:0; }
+/* Başlık yüzeyi (2 Ocak 2027; gerekçe BriefSwitch.tsx). Ray ile manşet iki
+   kardeş; aynı ton ve eksi payla tek yüzey gibi durur. */
+.card { overflow:hidden; --in:calc(var(--panel-inset) - 1px); --pt:20px; }
+.rail, .head { margin-inline:calc(var(--in) * -1); padding-inline:var(--in); background:var(--primary-wash); }
+.rail { margin-top:calc(var(--pt) * -1); padding-top:var(--pt); }
+.head { margin-bottom:18px; padding-block:18px 18px; border-bottom:1px solid var(--primary-faint); }
+/* Özeti olmayan dönemde manşet yok; yüzeyi rayın kendisi kapatır. */
+.rail[data-empty] { margin-bottom:16px; padding-bottom:16px; border-bottom:1px solid var(--primary-faint); }
+@media (max-width:767px) { .card { --pt:16px; } }
 /* Sekme geçişi: yeni dönemin metni geldiği yönden kısa bir kaymayla
    yerine oturuyor. 0,35'ten başlıyor, sıfırdan değil — takas karesinde metin
    zaten okunur, boş bir kare yok (sayfa girişindeki ölçümün aynısı, globals.css → page-enter). Yalnızca
    `data-enter` varken: ilk çizimde hiçbir şey oynamıyor. Dönüşüm bitince
    kalmıyor (`backwards`). */
-.panelEnter[data-enter="next"] { animation:brief-enter-next 340ms var(--ease-brand) backwards; }
-.panelEnter[data-enter="prev"] { animation:brief-enter-prev 340ms var(--ease-brand) backwards; }
+.panelEnter[data-enter="next"] > :not(.head), .panelEnter[data-enter="next"] > .head > * { animation:brief-enter-next 340ms var(--ease-brand) backwards; }
+.panelEnter[data-enter="prev"] > :not(.head), .panelEnter[data-enter="prev"] > .head > * { animation:brief-enter-prev 340ms var(--ease-brand) backwards; }
 @keyframes brief-enter-next { from { opacity:.35; transform:translate3d(16px,0,0); } }
 @keyframes brief-enter-prev { from { opacity:.35; transform:translate3d(-16px,0,0); } }
-@media(prefers-reduced-motion:reduce) { .panelEnter { animation:none !important; } }
+@media(prefers-reduced-motion:reduce) { .panelEnter > *, .panelEnter > .head > * { animation:none !important; } }
 
 /* YAN RAY KALKTI (24 Eylül, sahibinin isteği). 1200 ve üstünde künye,
    sekmeler ve arşiv sağda 15rem'lik yapışkan bir raydaydı: bülten
@@ -29,7 +38,7 @@
    rozet ve ayrı nokta öğesi yok (gerekçe BriefSwitch.tsx). */
 .byline { margin-top:8px; color:var(--text-muted); font-size:13px; font-weight:400; line-height:20px; }
 .bylineNext { color:var(--text-muted); font-size:13px; font-weight:400; line-height:20px; }
-/* TELEFONDA MANŞET BÖLÜM BAŞLIĞI BOYUNDA (1 Ocak 2027): 25 puntoluk üç satır
-   sayfadaki öteki kart başlıklarından (20/600) iriydi. Çift sınıf
+/* TELEFONDA MANŞET BÖLÜM BAŞLIĞININ ÜSTÜNDE (2 Ocak 2027): 1 Ocak'ta 20'ye
+   inmişti ve gövdeden ayrışmıyordu; Mercek kapağıyla aynı 25. Çift sınıf
    `TodayExperience` `.brief h2` kuralını aşmak için. */
-@media (max-width:639px) { .main .headline.headline { font-size:20px; line-height:1.25; } }
+@media (max-width:639px) { .main .headline.headline { font-size:25px; line-height:1.2; } }

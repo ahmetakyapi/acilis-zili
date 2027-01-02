@@ -130,13 +130,13 @@ function StoriesSpotlightView({
       {/* Başlık şeridi panel başlıklarıyla aynı ölçüde: bloğu ayıran şey
           başlığın boyu değil, altındaki manşet ve eğri. Cesaret TEK yerde
           harcanıyor.
-          Başlık öteki panel başlıkları gibi sıkı degradede (24 Eylül,
+          Başlık öteki panel başlıkları gibi degradede (24 Eylül,
           sahibinin isteği: bütün başlıklar aynı mavi tonda).
           SINIF GERÇEKTEN PanelHeader'IN (6 Kasım): yorum degrade diyordu
           ama başlık 14 puntoda düz mürekkepteydi — sağ kolondaki "Dünya
           Piyasaları" 16 puntoda degradeyken bu blok bir basamak sönük
           kalıyordu. Ölçü ve dolgu artık `PanelHeader` (tone="title") ile
-          birebir: 16 punto, sıkı degrade, `py-4`. */}
+          birebir (degrade 2 Ocak 2027'den beri geniş, globals.css). */}
       {/* 14 KASIM (görsel tur): Mercek kutusuz açık bölüm (gerekçe
           TodayExperience.module.css → "ÜÇ KAT"). Başlık yine panel başlığı
           ölçüsünde (`PanelHeader`, 16/700): yukarıdaki karar geçerli, cesaret
@@ -166,17 +166,20 @@ function StoriesSpotlightView({
             bakışta okunuyor. */}
         <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:gap-7">
           <div className="min-w-0 flex-1">
+            <div className={card.cover}>
             {/* MANŞET SAYFANIN İKİNCİ EN BÜYÜK METNİ. Blok bir süre 19
                 puntoyla yazıldı ve çevresindeki panel başlıklarından
                 ayrışmıyordu: aynı ağırlıkta bir kutu daha gibi duruyordu.
                 Ölçü farkı, bloğun "burada okunacak bir şey var" demesinin en
                 ucuz ve en sessiz yolu.
-                MAVİ DEGRADE, SATIR SATIR (24 Eylül): bir dönem düz
-                mürekkepteydi çünkü degrade kutu boyunca yayılıp ikinci
-                satırı başka tonda başlatıyordu; `data-ink="lines"` her
-                satıra kendi degradesini veriyor (globals.css). */}
-            <h3 data-ink="lines" className="text-heading font-semibold leading-[1.14] tracking-[var(--track-display)] text-strong sm:text-subdisplay">
-              <span className="ink-line">{lead.title}</span>
+                KAPAK (2 Ocak 2027, sahibinin sözü: "başlıklar daha ilgi
+                çekici… başlık ve yazı birbirinden ayrılmalı"). Manşet, tarih
+                ve kadro marka mavisi bir kapakta, beyaz mürekkeple; özet
+                kapağın altında, kart zemininde. Ayrımı punto değil yüzey
+                kuruyor; fotoğrafı olmayan yazının kapağı da bu. Degrade
+                harften zemine geçti (`data-ink="plain"`). */}
+            <h3 data-ink="plain">
+              {lead.title}
             </h3>
             <p className={cn(card.leadMeta, "numeral mt-2.5 flex flex-wrap items-baseline gap-x-1.5 gap-y-1 text-tiny text-muted")}>
               <span className="text-base font-semibold text-body">
@@ -193,38 +196,21 @@ function StoriesSpotlightView({
               {/* Çevirisi olmayan yazı orijinal diliyle listeleniyor; rozet
                   bunu tıklamadan önce söylüyor — /mercek ile aynı kural. */}
               {lead.locale !== locale && (
-                <span className="plate ml-1 text-nano">
+                <span className={cn("plate ml-1 text-nano", card.coverChip)}>
                   {lead.locale.toUpperCase()}
                 </span>
               )}
             </p>
-            <p className={cn(card.dek, "mt-3 line-clamp-3 max-w-[62ch] text-base leading-[21px] text-body sm:text-read sm:leading-[24px]")}>
-              {lead.dek}
-            </p>
-
-            {/* ÖNCE MANŞET (5 Kasım 2026, sahibinin isteği). Kadro manşetin
-                üstündeydi ve göz başlıktan önce logolara çarpıyordu. Sıra
-                Mercek kartlarıyla aynı: manşet → tarih → özet; kadro ve
-                eylem en altta, aynı satırda (telefonda kadro üstte, hap
-                altta). */}
-            {/* KADRO VE EYLEM AYNI DİPTE (8 Kasım). Eylem 31 Ekim'den beri
-                açık mavi bir haptı; sahibi: "çok saçma ve kötü durmuş" —
-                kapsül kadronun karşısında, metnin altındaki boşlukta hiçbir
-                şeye bağlı olmadan yüzüyordu. Bütün kart zaten bağlantı; ayrı
-                buton yalnız "buradan okunur" demek için vardı. Şimdi kadro
-                ve dolgusuz mavi "Yazıyı Oku" hairline'la ayrılmış tek dipte,
-                aynı hatta; karta gelince ok ilerliyor. */}
-            <div className={cn(styles.storyLeadFoot, card.foot)}>
-              {/* KADRO: yazının kahramanı şirketler, logolarıyla. Karolar üst
+            {/* KADRO: yazının kahramanı şirketler, logolarıyla. Karolar üst
                   üste biniyor ve blok görünüme girince sırayla iniyor
                   (`data-motion-stagger`); üzerine gelince aralanıyorlar.
                   Tek şirketse yanında adı yazıyor, birden çoksa semboller. */}
               {leadSymbols.length > 0 && (
-                <div className={styles.storyCast}>
+                <div className={cn(styles.storyCast, card.cast)}>
                   {/* Logosu olan yoksa (yalnız fonlar) künyenin başında bir
                       piyasa ikonu: satır yalnız kalmasın, karo dili sürsün. */}
                   {leadCast.length === 0 && (
-                    <span aria-hidden className={styles.storyCastFund}>
+                    <span aria-hidden className={cn(styles.storyCastFund, card.coverChip)}>
                       <ChartLineUp size={22} weight="duotone" />
                     </span>
                   )}
@@ -239,7 +225,7 @@ function StoriesSpotlightView({
                       />
                     ))}
                     {leadMore > 0 && (
-                      <span className={`numeral ${styles.storyCastMore}`}>+{leadMore}</span>
+                      <span className={cn("numeral", styles.storyCastMore, card.coverChip)}>+{leadMore}</span>
                     )}
                   </span>}
                   <span className="min-w-0">
@@ -258,6 +244,26 @@ function StoriesSpotlightView({
                   </span>
                 </div>
               )}
+            </div>
+            <p className={cn(card.dek, "mt-3 line-clamp-3 max-w-[62ch] text-base leading-[21px] text-body sm:text-read sm:leading-[24px]")}>
+              {lead.dek}
+            </p>
+
+            {/* ÖNCE MANŞET (5 Kasım 2026, sahibinin isteği). Kadro manşetin
+                üstündeydi ve göz başlıktan önce logolara çarpıyordu. Sıra
+                Mercek kartlarıyla aynı: manşet → tarih → özet; kadro ve
+                eylem en altta, aynı satırda (telefonda kadro üstte, hap
+                altta). */}
+            {/* 2 OCAK 2027: kadro kapağa taşındı, dipte yalnız eylem kaldı ve
+                saç çizgisi kalktı. Önceki karar:
+                KADRO VE EYLEM AYNI DİPTE (8 Kasım). Eylem 31 Ekim'den beri
+                açık mavi bir haptı; sahibi: "çok saçma ve kötü durmuş" —
+                kapsül kadronun karşısında, metnin altındaki boşlukta hiçbir
+                şeye bağlı olmadan yüzüyordu. Bütün kart zaten bağlantı; ayrı
+                buton yalnız "buradan okunur" demek için vardı. Şimdi kadro
+                ve dolgusuz mavi "Yazıyı Oku" hairline'la ayrılmış tek dipte,
+                aynı hatta; karta gelince ok ilerliyor. */}
+            <div className={cn(styles.storyLeadFoot, card.foot)}>
               <span className={cn(styles.storyLeadAction, card.action)}>
                 {t.stories.readStory}
               </span>
