@@ -20,7 +20,7 @@ Bu sıra işin sonunda bir kez koşar; iş sürerken § 2'deki dar test yeter. A
 ağaçta geçmiş adımı yineleme, eldeki çıktıyı raporla.
 
 Veritabanı gerekmez: boş sağlayıcı anahtarında kartlar "veri alınamadı" der,
-sayfa çökmez. `.env.local` canlı Neon'dur; doğrulama için okunmaz, seed ya da
+sayfa çökmez. `.env.local` gerçek veriye bağlanabilir; doğrulama için okunmaz, seed ya da
 migration koşulmaz (`.claude/rules/altyapi-ve-guvenlik.md`).
 
 ## 2. Değişen Yeri Çalıştır

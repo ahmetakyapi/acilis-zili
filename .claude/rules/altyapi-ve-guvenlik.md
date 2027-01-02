@@ -61,7 +61,7 @@ paths:
   Tek dar istisna yönetimin cihaz önizlemesi: `?onizleme=1` yalnız AYNI
   KÖKE (`'self'`) açılır, yönetici değilse `proxy.ts` parametreyi düşürür,
   `/admin` ve `/api` hiç gevşemez (tehdit modeli `lib/preview.ts`).
-- **GitHub iş akışları:** push'ta `deploy` (kapı) ve `smoke` (kapı değil);
+- **GitHub iş akışları:** push'ta `deploy` (kapı); PR'da `ci` (duman testi dahil);
   zamanlanmış `links`; elle `migrate`, `database`, `market-probe` (salt okunur Alpaca ölçümü), `sync-app-env`, `sync-analysis-key`,
   `verify-analysis`, `test-mail`. Sunucuya dokunanlar `deploy-vps`
   sırasında bekler (`deploy.yml`, `concurrency`).
