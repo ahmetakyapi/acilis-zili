@@ -38,7 +38,8 @@ paths:
   `.tmp-*.mts` betiği, satırı okuyup `storyInputSchema.parse` →
   `saveStory(input, "admin", row.updatedAt.toISOString())`. Doğrudan
   `UPDATE` yazma: sürüm denetimi ve fotoğraf atlanır. Önce kuru çalıştır,
-  sonra `--apply`. Canlı veritabanıdır (kök CLAUDE.md → Yerelde).
+  sonra `--apply`. Canlı veritabanı VPS'tedir; `.env.local` Neon yedeğini gösteriyorsa
+  yazdığın canlıya çıkmaz (kök CLAUDE.md → Yerelde).
 - **Kırık Bağlantı Raporu** (`links.yml`, pazartesi; tek açık issue):
   lychee'nin hata saydığı adres `.github/scripts/links-recheck.py` ile
   yeniden denenir, kalanlar gerçekten kırıktır. Mercek kaynağı

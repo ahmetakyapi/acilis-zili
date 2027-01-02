@@ -2,7 +2,7 @@
 
 **Proje:** ABD borsasını Türk yatırımcıya Türkiye saatiyle anlatan iki dilli
 (TR birincil, `/en` önekli EN) site — https://aciliszili.com. Next.js 16
-(App Router) + React 19, Drizzle + Neon Postgres, NextAuth v5, Tailwind v4.
+(App Router) + React 19, Drizzle + Postgres (VPS'te yerel, Neon günlük yedek), NextAuth v5, Tailwind v4.
 Tek VPS'te çalışır (`deploy/`). Yazılı içeriği claude.ai rutinleri üretir;
 sitenin kendi Claude çağrıları ayrı ve sınırlıdır (`.claude/rules/site-ici-claude.md`).
 
@@ -179,9 +179,9 @@ Bir tuzak yaşanınca ilgili skill'e tek satır ders; atıfları ve bu haritayı
 
 ## Yerelde
 
-- **`.env.local`'deki `DATABASE_URL` canlı Neon** — gerçek üyeler ve
-  rutinlerin yazıları. Yerelde koşan `db:seed`, `db:migrate` ve her geçici
-  betik üretime yazar. Seed yeni kod canlıdayken koşar; migration SQL'i
+- **Canlı veritabanı VPS'teki Postgres, Neon her gece üzerine yazılan yedek.**
+  `.env.local` Neon'u gösterse de içinde gerçek üye verisi vardır: `db:seed`,
+  `db:migrate` ve geçici betik koşmadan önce adresin nereye baktığına bak. Seed yeni kod canlıdayken koşar; migration SQL'i
   koşmadan önce okunur (`.claude/rules/altyapi-ve-guvenlik.md`).
 
 Boş sağlayıcı anahtarında kartlar "veri alınamadı" der, sayfa çökmez
