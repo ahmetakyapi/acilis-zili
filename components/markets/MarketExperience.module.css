@@ -110,7 +110,7 @@
    Üzerine gelince kare büyüyüp öne çıkıyor. */
 .heat { padding:18px 24px 20px; border-top:1px solid var(--line); }
 .heatHead { display:flex; align-items:center; justify-content:space-between; gap:12px; }
-.heatHead :is(h2,h3) { font-size:var(--text-read); font-weight:600; color:var(--text-strong); }
+.heatHead :is(h2,h3) { font-size:var(--text-read); font-weight:500; color:var(--text-strong); }
 .heatHint { margin-top:4px; color:var(--text-body); font-size:13px; line-height:1.6; }
 /* `.heatScale` SİLİNDİ (14 Ekim): birinci nesil haritanın degrade ölçeği,
    hiçbir TSX'te geçmiyordu (bugünkü künye `.heatLegend`). Degrade yalnız
@@ -409,7 +409,7 @@
 .heatGrid { display:grid; grid-template-columns:repeat(15,minmax(0,1fr)); gap:5px; margin-top:12px; }
 .heatCell { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; min-height:68px; padding:7px 3px; border-radius:10px; transition:scale .18s var(--ease-brand), box-shadow .18s var(--ease-brand); }
 .heatLogo { width:26px !important; height:26px !important; border-radius:8px !important; }
-.heatSymbol { font-size:13px; font-weight:600; line-height:1.2; letter-spacing:.02em; color:inherit; }
+.heatSymbol { font-size:13px; font-weight:500; line-height:1.2; letter-spacing:.02em; color:inherit; }
 .heatPct { font-size:13px; font-weight:500; line-height:1.2; letter-spacing:var(--track-title); color:inherit; }
 .heatCell:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }
 .heatCell:is(:hover, :focus-visible) { z-index:5; }
@@ -504,7 +504,7 @@
 .heatGrid { gap:6px; margin-top:14px; }
 .heatCell { gap:4px; min-height:72px; padding:8px 3px; border-radius:12px; box-shadow:inset 0 0 0 1px color-mix(in oklab, var(--heat-tone) 22%, transparent); transition:box-shadow .18s var(--ease-brand), scale .12s var(--ease-brand); }
 .heatLogo { width:28px !important; height:28px !important; }
-.heatSymbol { font-size:13px; font-weight:600; letter-spacing:.015em; }
+.heatSymbol { font-size:13px; font-weight:500; letter-spacing:.015em; }
 .heatPct { font-weight:500; }
 .heatCell[data-heat-tone="up"]:not([data-heat-level="4"]) .heatPct { color:color-mix(in oklab, var(--up) 62%, var(--text-strong)); }
 .heatCell[data-heat-tone="down"]:not([data-heat-level="4"]) .heatPct { color:color-mix(in oklab, var(--down) 62%, var(--text-strong)); }
@@ -584,7 +584,7 @@
  .page .masthead > header > p { grid-column:2; grid-row:1; max-width:none; translate:0 calc(var(--heading-page) * -.12); }
  .masthead > header :global(.page-title-actions) { grid-column:3; align-self:center; }
 }
-.price { font-weight:600; letter-spacing:var(--track-display); }
+.price { font-weight:500; letter-spacing:var(--track-display); }
 /* Yer tutucu boyları ÖLÇÜLDÜ (kartlar + damga satırı): 1200+ 210 + 30,
    768–1199 2 × 210 + 12 + 30, telefon 4 × 76 + 3 × 8 + ~50. */
 @media(min-width:768px) {
@@ -636,7 +636,7 @@
    dek 10 × 3. */
 @media(max-width:1199px) { .heatGrid { grid-template-columns:repeat(10,minmax(0,1fr)); } }
 @media(max-width:639px) { .heatGrid { grid-template-columns:repeat(5,minmax(0,1fr)); } }
-.heatSymbol { font-weight:600; }
+.heatSymbol { font-weight:500; }
 .heatPct { font-weight:500; }
 
 /* ---- Isı haritası: AÇIK KADEMELER, YALNIZ UÇLAR DOLU (28 Kasım 2026) ----
@@ -719,7 +719,7 @@
     transition:background-color 180ms var(--ease-brand);
   }
   .hoursLink > span:first-child { width:84px; }
-  .hoursTitle { justify-content:space-between; color:var(--primary-ink); font-size:16px; font-weight:600; letter-spacing:var(--track-title); }
+  .hoursTitle { justify-content:space-between; color:var(--primary-ink); font-size:16px; font-weight:500; letter-spacing:var(--track-title); }
   .hoursHint { display:block; color:var(--text-muted); font-size:13px; font-weight:400; line-height:1.35; }
   .hoursLink:active { transform:scale(.992); }
 }

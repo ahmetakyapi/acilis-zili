@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, type ReactNode } from "react";
+import Image from "next/image";
 import { motion } from "motion/react";
 import { EmptyState, PanelLink } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils";
@@ -244,6 +245,8 @@ export function BriefSwitch({
                 kalktı: 390'da satır hapın ardından kırılıp yetim bir nokta
                 bırakıyordu. Telefonda güncel kaydın tarihi yazılmaz ("Bugün"
                 yeter), eskisinin kısası yazılır. */}
+            <div className={styles.meta}>
+            <div className="min-w-0">
             <p className={cn("numeral", styles.byline)}>
               {brief.current && <span>{labels.currentBadge[period]}</span>}
               <span className={brief.current ? "max-sm:hidden" : undefined}>
@@ -275,6 +278,10 @@ export function BriefSwitch({
                 {brief.langNote}
               </p>
             )}
+            </div>
+            {/* Bültenin minyatürü: Mercek kapağı ve kahraman ziliyle aynı aile. */}
+            <Image src="/art/bulten.webp" alt="" width={480} height={360} unoptimized draggable={false} className={styles.art} />
+            </div>
             </div>
             {body}
           </>

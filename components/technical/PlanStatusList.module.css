@@ -74,7 +74,7 @@
 .logo { grid-area:logo; }
 
 .id { grid-area:id; display:flex; align-items:center; gap:8px; min-width:0; white-space:nowrap; }
-.id b { font-size:var(--text-read); font-weight:600; line-height:1.1; letter-spacing:var(--track-title); color:var(--text-strong); }
+.id b { font-size:var(--text-read); font-weight:500; line-height:1.1; letter-spacing:var(--track-title); color:var(--text-strong); }
 .view { display:inline-flex; align-items:center; gap:5px; min-width:0; }
 /* "Görüş" yalnız ekran okuyucuda (1 Ocak 2027): 15 satırda yineleniyordu ve
    1440'ta uzun sembolde (GOOGL) hapı şeridin üstüne itiyordu; hapın anlamı

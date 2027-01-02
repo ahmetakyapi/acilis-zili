@@ -13,9 +13,19 @@
 .rail, .head { margin-inline:calc(var(--in) * -1); padding-inline:var(--in); background:var(--primary-wash); }
 .rail { margin-top:calc(var(--pt) * -1); padding-top:var(--pt); }
 .head { margin-bottom:18px; padding-block:18px 18px; border-bottom:1px solid var(--primary-faint); }
+/* Zarf künyenin karşısında, AKIŞTA: mutlak konumdayken güncel özet gününde
+   (tek satır künye) manşetin son satırına biniyordu. Geniş ekranda manşetin
+   sağ payına taşar, satırı uzatmaz. */
+.meta { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:6px; }
+.art { flex:none; width:80px; height:auto; }
+@media (min-width:768px) {
+  .head .headline { padding-right:150px; }
+  .meta { align-items:flex-end; }
+  .art { width:clamp(100px,9vw,128px); margin-top:-60px; }
+}
 /* Özeti olmayan dönemde manşet yok; yüzeyi rayın kendisi kapatır. */
 .rail[data-empty] { margin-bottom:16px; padding-bottom:16px; border-bottom:1px solid var(--primary-faint); }
-@media (max-width:767px) { .card { --pt:16px; } }
+@media (max-width:767px) { .card { --pt:16px; } .head { margin-bottom:6px; } }
 /* Sekme geçişi: yeni dönemin metni geldiği yönden kısa bir kaymayla
    yerine oturuyor. 0,35'ten başlıyor, sıfırdan değil — takas karesinde metin
    zaten okunur, boş bir kare yok (sayfa girişindeki ölçümün aynısı, globals.css → page-enter). Yalnızca
@@ -36,7 +46,7 @@
 
 /* KÜNYE MANŞETİN ALTINDA (6 Kasım). 1 Ocak 2027'den beri düz metin satırı:
    rozet ve ayrı nokta öğesi yok (gerekçe BriefSwitch.tsx). */
-.byline { margin-top:8px; color:var(--text-muted); font-size:13px; font-weight:400; line-height:20px; }
+.byline { margin:0; color:var(--text-muted); font-size:13px; font-weight:400; line-height:20px; }
 .bylineNext { color:var(--text-muted); font-size:13px; font-weight:400; line-height:20px; }
 /* TELEFONDA MANŞET BÖLÜM BAŞLIĞININ ÜSTÜNDE (2 Ocak 2027): 1 Ocak'ta 20'ye
    inmişti ve gövdeden ayrışmıyordu; Mercek kapağıyla aynı 25. Çift sınıf

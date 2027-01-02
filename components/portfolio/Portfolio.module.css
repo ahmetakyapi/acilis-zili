@@ -959,7 +959,7 @@
   width: fit-content;
   color: var(--text-strong);
   font-size: 1.15rem;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: var(--track-title);
   line-height: 1.2;
   transition: color 0.2s var(--ease-brand);

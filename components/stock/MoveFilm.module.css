@@ -70,11 +70,11 @@
 .stage { display: block; width: 100%; max-width: 480px; aspect-ratio: 2 / 1; height: auto; margin-inline: auto; overflow: hidden; }
 
 .caption { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
-.counter { flex: none; font-family: var(--font-mono); font-size: 13px; font-weight: 600; color: var(--primary-ink); }
+.counter { flex: none; font-family: var(--font-mono); font-size: 13px; font-weight: 500; color: var(--primary-ink); }
 /* Başlık küçük puntoda manşet mürekkebi: `--display-gradient-tight` 13–16
    pikselde AA için kurulmuş aile (globals.css). */
 .title {
-  min-width: 0; font-size: 16px; font-weight: 600; letter-spacing: var(--track-title); color: var(--text-strong);
+  min-width: 0; font-size: 16px; font-weight: 500; letter-spacing: var(--track-title); color: var(--text-strong);
   background-image: var(--display-gradient-tight); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
   animation: mf-rise .45s var(--ease-brand) both;
 }
@@ -212,7 +212,7 @@
 .deskLeg { stroke: var(--primary-faint); stroke-width: 3; }
 .cover { fill: var(--mf-tile); }
 .page { fill: var(--premium-surface); stroke: var(--primary-faint); stroke-width: 1; }
-.pageText { font-family: var(--font-mono); font-size: 9px; font-weight: 600; fill: var(--mf-ink); letter-spacing: .04em; }
+.pageText { font-family: var(--font-mono); font-size: 9px; font-weight: 500; fill: var(--mf-ink); letter-spacing: .04em; }
 .sketchZero { stroke: var(--primary-faint); stroke-width: 1; }
 .sketchBar { stroke: var(--primary-soft); stroke-width: 3; stroke-linecap: round; opacity: .8; }
 .typed { fill: var(--mf-limb); opacity: .55; transform-box: fill-box; transform-origin: left; }

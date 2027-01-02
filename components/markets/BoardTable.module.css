@@ -101,7 +101,7 @@
 /* İLK ÜÇ (yalnız değişime göre sıralıyken, `data-lead`): günün en çok
    artan/düşen üçü. Madalya, zemin, ikon yok — yalnız numara güçlü
    mürekkebe geçer. */
-.table tr[data-lead] .rank { color:var(--text-strong); font-weight:600; }
+.table tr[data-lead] .rank { color:var(--text-strong); font-weight:500; }
 
 /* ---- Başlık ve sıralama ---- */
 .sortWrap { display:inline-flex; align-items:center; justify-content:flex-end; gap:14px; vertical-align:middle; }
@@ -141,7 +141,7 @@
 /* Karo `LogoTile lg` (44 piksellik kaynak; keskin kalır), kutusu değişkenden. */
 .logo.logo { flex:none; width:var(--logo); height:var(--logo); }
 .companyText { display:flex; flex-direction:column; gap:1px; min-width:0; }
-.symbol { color:var(--text-strong); font-size:16px; font-weight:600; line-height:19px; letter-spacing:var(--track-title); transition:color .18s var(--ease-brand); }
+.symbol { color:var(--text-strong); font-size:16px; font-weight:500; line-height:19px; letter-spacing:var(--track-title); transition:color .18s var(--ease-brand); }
 .name { overflow:hidden; max-width:var(--name-max); color:var(--text-body); font-size:13px; line-height:16px; text-overflow:ellipsis; }
 .companyLink:focus-visible { outline-offset:-3px; }
 
@@ -426,5 +426,5 @@
   .sortLink:active, .moreButton:active, .sortItem:active { scale:none; }
 }
 
-.unit { display:inline-flex; margin-inline-start:6px; padding:0 5px; font-size:12px; line-height:18px; font-weight:600; color:var(--primary-ink); background:var(--primary-wash); border-radius:5px; }
+.unit { display:inline-flex; margin-inline-start:6px; padding:0 5px; font-size:12px; line-height:18px; font-weight:500; color:var(--primary-ink); background:var(--primary-wash); border-radius:5px; }
 @media (max-width:480px) { .unit { margin-inline-start:4px; padding:0 2px; font-size:11px; } }

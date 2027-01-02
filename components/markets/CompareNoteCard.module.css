@@ -20,11 +20,11 @@
 .grid td { text-align: right; }
 @media (min-width: 640px) { .grid th, .grid td { padding-inline: 16px; } }
 
-.symbol { display: inline-flex; align-items: center; gap: 7px; font-family: var(--font-mono); font-size: var(--text-small); font-weight: 600; color: var(--text-strong); white-space: nowrap; }
-tr[data-market] .symbol { font-family: inherit; font-weight: 600; color: var(--text-muted); }
+.symbol { display: inline-flex; align-items: center; gap: 7px; font-family: var(--font-mono); font-size: var(--text-small); font-weight: 500; color: var(--text-strong); white-space: nowrap; }
+tr[data-market] .symbol { font-family: inherit; font-weight: 500; color: var(--text-muted); }
 .swatch { width: 8px; height: 8px; flex: none; border-radius: 50%; }
 .since { display: block; margin-top: 2px; font-size: var(--text-nano); font-weight: 400; line-height: 1.3; color: var(--text-muted); }
-.value { display: block; font-size: var(--text-small); font-weight: 600; color: var(--text-strong); white-space: nowrap; }
+.value { display: block; font-size: var(--text-small); font-weight: 500; color: var(--text-strong); white-space: nowrap; }
 .value[data-tone="up"] { color: var(--up); }
 .value[data-tone="down"] { color: var(--down); }
 tr[data-market] .value:not([data-tone]) { color: var(--text-body); }

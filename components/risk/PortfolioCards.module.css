@@ -348,7 +348,7 @@
 }
 .cardSymbol {
   font-size: var(--text-read);
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: var(--track-title);
   line-height: 1.15;
   color: var(--text-strong);

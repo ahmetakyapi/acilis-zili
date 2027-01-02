@@ -97,7 +97,7 @@
   color: var(--primary-ink); white-space: nowrap;
 }
 .count { margin-left: auto; font-size: var(--text-small); line-height: 1.3; color: var(--text-body); white-space: nowrap; }
-.count b { font-size: var(--text-read); font-weight: 600; color: var(--text-strong); }
+.count b { font-size: var(--text-read); font-weight: 500; color: var(--text-strong); }
 
 .rows { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .row {
@@ -108,11 +108,11 @@
 /* HARF KAROSU SAKİN (ufukla aynı, 21 Aralık 2026): logosuz şirkette nötr. */
 .logo[aria-hidden] {
   background: var(--surface-solid); box-shadow: inset 0 0 0 1px var(--line-soft);
-  font-size: var(--text-small); font-weight: 600; color: var(--text-body);
+  font-size: var(--text-small); font-weight: 500; color: var(--text-body);
 }
 .id { display: grid; gap: 1px; min-width: 0; }
 .symbol {
-  font-size: var(--text-read); font-weight: 600; line-height: 1.25; letter-spacing: var(--track-title);
+  font-size: var(--text-read); font-weight: 500; line-height: 1.25; letter-spacing: var(--track-title);
   color: var(--text-strong); white-space: nowrap;
 }
 .name {

@@ -950,12 +950,7 @@
   .storySpotlight h3 { font-size:25px; line-height:1.2; text-wrap:pretty; }
   .storyLead h3 + p { margin-top:10px; font-size:var(--text-read); line-height:1.65; }
   .storyLead .storyFigure:not([data-kind="stats"]) { border-radius:12px; padding:14px; gap:10px; }
-  /* TELEFONDA İKİ RAKAM (28 Kasım, görsel tur 3). "Sayılarla" dört karo
-     390'da ~240 piksel tutuyordu ve hemen üstündeki manşet + girişle aynı
-     sayıları ikinci kez sayıyordu; telefonda ilk iki karo (yazının en
-     önemli iki rakamı, rutinin yazdığı sırayla), dördü yazının kendisinde.
-     Masaüstünde dördü yerinde. */
-  .storyLead .storyFigure[data-kind="stats"] [data-part="cell"]:nth-child(n+3) { display:none; }
+  /* Yazının rakamları 2 Ocak 2027'den beri kapakta (StoriesSpotlight). */
   .storyLeadFoot { margin-top:18px; }
   .storyRow { grid-template-columns:36px minmax(0,1fr); padding:16px 12px; }
   .storyRowLogo { width:36px; }

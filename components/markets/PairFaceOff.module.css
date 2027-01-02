@@ -154,7 +154,7 @@
     box-shadow: 0 0 0 1px var(--line);
     color: var(--text-strong);
     font-size: var(--text-small);
-    font-weight: 600;
+    font-weight: 500;
     transform: translate(-50%, -50%);
   }
 }
@@ -205,7 +205,7 @@
   justify-content: space-between;
   color: var(--text-strong);
   font-size: var(--text-small);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .intro {

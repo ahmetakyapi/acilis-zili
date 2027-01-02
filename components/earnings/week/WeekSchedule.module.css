@@ -91,7 +91,7 @@
 .dayCount b {
   color: var(--text-strong);
   font-size: var(--text-read);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .dayEmpty {
@@ -183,7 +183,7 @@
 .symbol {
   color: var(--text-strong);
   font-size: var(--text-read);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.25;
   letter-spacing: var(--track-title);
   white-space: nowrap;
@@ -500,7 +500,7 @@
   flex: none;
   color: var(--text-strong);
   font-size: var(--text-base);
-  font-weight: 600;
+  font-weight: 500;
   transition: color 0.18s var(--ease-brand);
 }
 

@@ -1,8 +1,10 @@
+import type { CSSProperties } from "react";
 import { SymbolRun } from "@/components/today/home/SymbolRun";
 import { withLocale } from "@/lib/i18n/routing";
 import styles from "@/components/today/TodayExperience.module.css";
 import card from "./StoriesSpotlight.module.css";
-import { cn } from "@/lib/utils";
+import Image from "next/image";
+import { cn, tieFigures, titleCaseLabel } from "@/lib/utils";
 import { LocaleLink as Link } from "@/components/layout/LocaleLink";
 import { ChartLineUp } from "@phosphor-icons/react/dist/ssr";
 import { GlyphTile } from "@/components/article/GlyphTile";
@@ -38,6 +40,8 @@ import { StoryFigure, storyFigureOf, type StoryFigureBlock } from "@/components/
  */
 /** Manşet kadrosunda en çok kaç logo — fazlası "+n" olarak sayılır. */
 const STORY_CAST_MAX = 4;
+/** Kapakta en çok kaç rakam (telefonda ilk ikisi, StoriesSpotlight.module.css). */
+const COVER_FIGURES_MAX = 4;
 /** Arşivde her zaman görünen satır; fazlası doldurucunun yedeği (aşağıda). */
 const ARCHIVE_BASE = 2;
 
@@ -124,6 +128,11 @@ function StoriesSpotlightView({
      sembollerin hepsi yanındaki künye satırında yazılı kalıyor. */
   const leadCast = leadSymbols.filter((symbol) => logoSrc(symbol, castMeta[symbol]?.logoUrl));
   const leadMore = (lead.symbols?.length ?? 0) - leadSymbols.length;
+  /* RAKAMLAR KAPAKTA (2 Ocak 2027, sahibinin sözü: "mercek kartı eksik
+     hissettiriyor"). Yazının kendi `:::sayilar` bloğu: telefonda hiç yoktu,
+     geniş ekranda sağda gri karolardı. Kapağın dibinde beyaz, kutusuz. Öteki
+     bloklar (önce/sonra, pay) kendi çizimiyle özetin yanında ya da altında. */
+  const coverFigures = figure?.kind === "stats" ? figure.items.slice(0, COVER_FIGURES_MAX) : [];
 
   return (
     <section className={cn(styles.storySpotlight, card.card)}>
@@ -205,6 +214,7 @@ function StoriesSpotlightView({
                   üste biniyor ve blok görünüme girince sırayla iniyor
                   (`data-motion-stagger`); üzerine gelince aralanıyorlar.
                   Tek şirketse yanında adı yazıyor, birden çoksa semboller. */}
+              <div className={card.tail}>
               {leadSymbols.length > 0 && (
                 <div className={cn(styles.storyCast, card.cast)}>
                   {/* Logosu olan yoksa (yalnız fonlar) künyenin başında bir
@@ -215,15 +225,18 @@ function StoriesSpotlightView({
                     </span>
                   )}
                   {leadCast.length > 0 && <span className={styles.storyCastLogos} data-motion-stagger>
-                    {leadCast.map((symbol) => (
+                    {leadCast.map((symbol, index) => (
                       <LogoTile
                         key={symbol}
                         symbol={symbol}
                         logoUrl={castMeta[symbol]?.logoUrl}
                         size="lg"
-                        className={styles.storyCastTile}
+                        className={cn(styles.storyCastTile, index >= STORY_CAST_MAX && card.fifth)}
                       />
                     ))}
+                    {leadCast.length > STORY_CAST_MAX && (
+                      <span className={cn("numeral", styles.storyCastMore, card.coverChip, card.phoneMore)}>+{leadCast.length - STORY_CAST_MAX}</span>
+                    )}
                     {leadMore > 0 && (
                       <span className={cn("numeral", styles.storyCastMore, card.coverChip)}>+{leadMore}</span>
                     )}
@@ -244,8 +257,21 @@ function StoriesSpotlightView({
                   </span>
                 </div>
               )}
+              {/* Bölümün minyatürü (Mercek sayfasındakiyle aynı); süs, veri değil. */}
+              <Image src="/art/mercek.webp" alt="" width={480} height={360} unoptimized draggable={false} className={card.art} />
+              </div>
+              {coverFigures.length > 0 && (
+                <dl className={card.stats} style={{ "--n": coverFigures.length } as CSSProperties}>
+                  {coverFigures.map((item, index) => (
+                    <div key={index}>
+                      <dt>{titleCaseLabel(item.note, figureLocale)}</dt>
+                      <dd className="numeral">{tieFigures(titleCaseLabel(item.value, figureLocale))}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
             </div>
-            <p className={cn(card.dek, "mt-3 line-clamp-3 max-w-[62ch] text-base leading-[21px] text-body sm:text-read sm:leading-[24px]")}>
+            <p className={cn(card.dek, "mt-3 line-clamp-8 max-w-[62ch] text-base leading-[21px] text-body sm:text-read sm:leading-[24px]")}>
               {lead.dek}
             </p>
 
@@ -270,7 +296,7 @@ function StoriesSpotlightView({
             </div>
           </div>
 
-          {figure && (
+          {figure && figure.kind !== "stats" && (
             <StoryFigure
               block={figure}
               locale={figureLocale}

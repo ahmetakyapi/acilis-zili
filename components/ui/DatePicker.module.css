@@ -62,7 +62,7 @@
    ok. Kütüphanenin kendi başlığı ve okları kapalı (gerekçe DatePicker.tsx
    başında: yerli listeler Safari'de pencereyi kapatıyordu). */
 .caption { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:40px; margin-bottom:10px; }
-.captionButton { display:inline-flex; align-items:center; gap:8px; min-width:0; height:40px; padding:0 12px 0 10px; border-radius:10px; font-size:var(--text-read); font-weight:600; letter-spacing:var(--track-title); white-space:nowrap; color:var(--text-strong); cursor:pointer; transition:background-color .18s var(--ease-brand), color .18s var(--ease-brand); }
+.captionButton { display:inline-flex; align-items:center; gap:8px; min-width:0; height:40px; padding:0 12px 0 10px; border-radius:10px; font-size:var(--text-read); font-weight:500; letter-spacing:var(--track-title); white-space:nowrap; color:var(--text-strong); cursor:pointer; transition:background-color .18s var(--ease-brand), color .18s var(--ease-brand); }
 .captionButton:hover { background:var(--surface-sunken); }
 .captionButton[aria-expanded="true"] { background:var(--primary-tint); color:var(--primary-ink); }
 .captionButton:focus-visible { outline:2px solid var(--line-focus); outline-offset:1px; }
@@ -84,9 +84,9 @@
 .period[data-columns="3"] { --period-cols:3; align-content:stretch; }
 .periodItem { position:relative; display:grid; place-items:center; min-height:42px; padding:0 6px; border-radius:12px; font-size:16px; font-weight:500; color:var(--text-strong); background:var(--surface-sunken); cursor:pointer; transition:background-color .15s var(--ease-brand), color .15s var(--ease-brand); }
 .periodItem:hover:not(:disabled) { background:var(--primary-tint); color:var(--primary-ink); }
-.periodItem[data-today] { color:var(--primary-ink); font-weight:600; }
+.periodItem[data-today] { color:var(--primary-ink); font-weight:500; }
 .periodItem[data-today]::after { content:""; position:absolute; bottom:6px; left:50%; width:4px; height:4px; margin-left:-2px; border-radius:99px; background:currentColor; }
-.periodItem[aria-pressed="true"], .periodItem[aria-pressed="true"]:hover:not(:disabled) { background:var(--primary); color:var(--on-primary); font-weight:600; }
+.periodItem[aria-pressed="true"], .periodItem[aria-pressed="true"]:hover:not(:disabled) { background:var(--primary); color:var(--on-primary); font-weight:500; }
 .periodItem:disabled { color:var(--text-muted); background:transparent; opacity:.4; cursor:default; }
 .periodItem:focus-visible { outline:2px solid var(--line-focus); outline-offset:1px; z-index:1; }
 
@@ -107,9 +107,9 @@
 .day:hover:not(:disabled) { background:var(--primary-tint); color:var(--primary-ink); }
 /* Bugün: çerçeve değil, rakamın altında bir nokta. Çerçeve seçili günle
    yarışıyordu; ikisi yan yana durunca hangisinin seçili olduğu okunmuyordu. */
-.today .day { color:var(--primary-ink); font-weight:600; }
+.today .day { color:var(--primary-ink); font-weight:500; }
 .today .day::after { content:""; position:absolute; bottom:6px; left:50%; width:4px; height:4px; margin-left:-2px; border-radius:99px; background:currentColor; }
-.selected .day, .selected .day:hover:not(:disabled) { background:var(--primary); color:var(--on-primary); font-weight:600; opacity:1; }
+.selected .day, .selected .day:hover:not(:disabled) { background:var(--primary); color:var(--on-primary); font-weight:500; opacity:1; }
 .disabled .day, .day:disabled { color:var(--text-muted); opacity:.3; cursor:default; }
 .hidden { visibility:hidden; }
 .day:focus-visible { outline:2px solid var(--line-focus); outline-offset:1px; z-index:1; }

@@ -52,10 +52,10 @@
 .option[data-choice="beat"] .optionIcon { background:color-mix(in srgb, var(--up) 14%, transparent); color:var(--up); }
 .option[data-choice="miss"] .optionIcon { background:color-mix(in srgb, var(--down) 14%, transparent); color:var(--down); }
 .optionText { display:flex; flex-direction:column; gap:2px; min-width:0; }
-.optionLabel { font-size:17px; font-weight:600; line-height:1.2; letter-spacing:var(--track-title); color:var(--text-strong); }
+.optionLabel { font-size:17px; font-weight:500; line-height:1.2; letter-spacing:var(--track-title); color:var(--text-strong); }
 .optionHint { font-size:13px; line-height:1.35; color:var(--text-muted); }
 /* Girişsiz kartın sağ ucu: eylemin adı, etkileşim mavisi. */
-.optionCta { display:inline-flex; align-items:center; gap:5px; font-size:15px; font-weight:600; color:var(--primary-ink); white-space:nowrap; }
+.optionCta { display:inline-flex; align-items:center; gap:5px; font-size:15px; font-weight:500; color:var(--primary-ink); white-space:nowrap; }
 .optionCheck { display:grid; place-items:center; width:22px; height:22px; border-radius:999px; border:1.5px solid var(--line-strong); color:transparent; transition:border-color .2s var(--ease-brand), background-color .2s var(--ease-brand); }
 /* ONAY İŞARETİ YAYLANIR — yaylı eğrinin izinli olduğu yer: tek küçük öğenin
    geri bildirimi (`.claude/rules/arayuz.md` → Eğri). Kart ve halka
@@ -78,7 +78,7 @@
 .status, .mine { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; font-size:var(--text-small); color:var(--text-body); }
 .card .status, .card .mine { font-size:13px; gap:2px 8px; }
 .statusLabel { color:var(--text-muted); }
-.outcome { font-weight:600; }
+.outcome { font-weight:500; }
 .hit { display:inline-flex; align-items:center; gap:4px; font-weight:500; }
 
 .distribution { display:flex; flex-direction:column; gap:6px; }
@@ -115,7 +115,7 @@
    Yap →" (önce boş 22 piksellik halka). */
 .panel .status { flex-direction:column; align-items:flex-start; gap:2px; }
 .panel .status > .statusLabel { font-size:13px; font-weight:500; }
-.panel .status > :last-child { font-size:20px; font-weight:600; letter-spacing:var(--track-title); line-height:1.2; }
+.panel .status > :last-child { font-size:20px; font-weight:500; letter-spacing:var(--track-title); line-height:1.2; }
 .panel .status > :last-child:not(.up):not(.down) { color:var(--text-strong); }
 
 /* KART SEGMENTİ (29 Kasım 2026; gerekçe EarningsVote.tsx → "KART BOYU TEK
@@ -137,7 +137,7 @@
   font-size:13px; font-weight:500; line-height:1; color:var(--text-body); white-space:nowrap;
   transition:background-color .18s var(--ease-brand), color .18s var(--ease-brand), box-shadow .18s var(--ease-brand);
 }
-.seg[aria-pressed="true"] { background:var(--surface-solid); box-shadow:var(--shadow-raised); color:var(--primary-ink); font-weight:600; }
+.seg[aria-pressed="true"] { background:var(--surface-solid); box-shadow:var(--shadow-raised); color:var(--primary-ink); font-weight:500; }
 .seg[aria-disabled="true"] { cursor:progress; }
 .seg:focus-visible { outline:2px solid var(--line-focus); outline-offset:1px; }
 .seg:active { scale:.97; }

@@ -8,7 +8,7 @@
 .identity { display:grid; justify-items:end; gap:2px; }
 .identityHead { display:flex; align-items:center; gap:12px; }
 .identityText { display:grid; gap:2px; min-width:0; }
-.identitySymbol { font-size:18px; font-weight:600; color:var(--text-strong); }
+.identitySymbol { font-size:18px; font-weight:500; color:var(--text-strong); }
 .identityName { font-size:16px; color:var(--text-muted); }
 .identityLinks { display:flex; flex-wrap:wrap; gap:0 18px; font-size:16px; }
 .identityLinks a { display:inline-flex; align-items:center; min-height:44px; color:var(--text-body); font-weight:500; transition:color 180ms var(--ease-brand); }

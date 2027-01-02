@@ -891,7 +891,7 @@ select.cell[data-side="sell"] { color:var(--brass-ink); }
 .comboList:popover-open { position:fixed; inset:auto; top:var(--cb-top); left:var(--cb-left); width:var(--cb-width); max-height:var(--cb-max-h, 288px); color:inherit; }
 .comboOption { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:baseline; gap:10px; min-height:40px; padding:9px 10px; border-radius:8px; cursor:pointer; }
 .comboOption[data-active] { background:var(--primary-tint); }
-.comboSymbol { font-size:15px; font-weight:600; color:var(--text-strong); }
+.comboSymbol { font-size:15px; font-weight:500; color:var(--text-strong); }
 .comboName { overflow:hidden; font-size:15px; white-space:nowrap; text-overflow:ellipsis; color:var(--text-muted); }
 
 .ladderNext { font-size:13px; font-weight:500; color:var(--text-body); }

@@ -31,10 +31,5 @@
    10 piksel sarkıyordu. Ray orada bitiyor (gerekçe BriefBody). */
 @media (max-width:767px) { .phoneLast.beat::after { display:none; } }
 
-/* GİRİŞ TELEFONDA EN ÇOK BEŞ SATIR (1 Ocak 2027). Günlük bültenin girişi
-   220–320 karakter; 390'da altı–sekiz satır tutuyordu. Kesme yalnız altında
-   kapalı bir katlama varken: açınca paragraf tamamlanır, katlaması olmayan
-   kısa bülten hiç kesilmez. Metin DOM'da bütün (ekran okuyucu, arama). */
-@media (max-width:639px) {
-  .lines:has(+ .disclosure:not([open])) .lede { display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:5; line-clamp:5; }
-}
+/* Giriş telefonda kesilmez (2 Ocak 2027): 1 Ocak'ın beş satırlık kesmesi
+   cümleyi yarıda bırakıyordu ve kart eksik duruyordu. Gerisi katlamada. */

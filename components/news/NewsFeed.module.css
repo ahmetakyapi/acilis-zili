@@ -46,7 +46,7 @@
 .company:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px; }
 .companyHead { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .companyId { display: grid; min-width: 0; }
-.companySymbol { font-size: 15px; font-weight: 600; color: var(--text-strong); }
+.companySymbol { font-size: 15px; font-weight: 500; color: var(--text-strong); }
 /* Ad iki satıra sarar, kesilmez (19 Aralık 2026, mobil tur 2): 390'da
    "NVIDIA Corp…", "Stanley Black…" kırpılıyordu. Kartlar ızgara satırında
    eşit boyda kalır (`height: 100%`, ayak `margin-top: auto`). */
@@ -117,7 +117,7 @@
   display: inline-flex; align-items: baseline; gap: 5px; padding: 2px 6px; border-radius: var(--radius-xs, 6px);
   background: var(--surface-sunken); font-size: 13px;
 }
-.symName { font-weight: 600; color: var(--text-soft); }
+.symName { font-weight: 500; color: var(--text-soft); }
 .sym .figure { font-size: 13px; }
 
 @media (prefers-reduced-motion: reduce) {

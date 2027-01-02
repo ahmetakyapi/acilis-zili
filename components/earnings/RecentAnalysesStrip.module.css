@@ -65,7 +65,7 @@
 
 .who { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; }
 .names { display: grid; min-width: 0; line-height: 1.2; }
-.symbol { font-size: var(--text-base); font-weight: 600; color: var(--text-strong); white-space: nowrap; }
+.symbol { font-size: var(--text-base); font-weight: 500; color: var(--text-strong); white-space: nowrap; }
 .company { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-tiny); color: var(--text-muted); }
 
 /* İki satırlık yer her kartta aynı: kısa başlıkta da künye aynı hatta. */

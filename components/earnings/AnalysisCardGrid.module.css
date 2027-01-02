@@ -46,7 +46,7 @@
 /* Kimlik: logo 32 · sembol/ad · rozet. */
 .head { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .identity { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 2px; }
-.symbol { margin: 0; font-size: var(--text-read); font-weight: 600; line-height: 1.2; color: var(--text-strong); }
+.symbol { margin: 0; font-size: var(--text-read); font-weight: 500; line-height: 1.2; color: var(--text-strong); }
 /* Ad tek satırda kırpılır, DÖNEM KIRPILMAZ: hangi çeyreğin okunduğu
    satırın temel bilgisi (19 Aralık mobil turda "3Ç …" kesiliyordu). Ad
    kendi kutusunda kırpılıyor, dönem yanında kendi eninde. */

@@ -124,7 +124,7 @@
 .sb-hours small { font-size: 12px; }
 .sb-other { font-size: var(--text-small); }
 .sb-slot svg { color: var(--text-muted); }
-.sb-slot[aria-current] .sb-name { color: var(--tone); font-weight: 600; }
+.sb-slot[aria-current] .sb-name { color: var(--tone); font-weight: 500; }
 .sb-slot[aria-current] svg { color: var(--tone); }
 .sb-slot[aria-current] .sb-elapsed { background: var(--paint); transform: scaleX(var(--p, 0)); height: 2px; }
 @media (hover:hover) {

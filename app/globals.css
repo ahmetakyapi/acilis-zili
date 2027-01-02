@@ -23,19 +23,6 @@
   unicode-range: U+20BA;
   font-weight: 100 900;
 }
-/* GOOGLE SANS FLEX İNENE DEK (1 Ocak 2027). next/font bu aile için ölçü
-   uyarlı yedek üretemiyor ("Failed to find font override values"). Ölçüldü:
-   Türkçe örnek cümle Arial'de %0,6 dar, yükseklik 0,9375 + 0,3125 em; yazı
-   yerine otururken satırlar kaymasın. */
-@font-face {
-  font-family: "Body Fallback";
-  src: local("Arial"), local("Liberation Sans"), local("Roboto");
-  size-adjust: 100.6%;
-  ascent-override: 93.2%;
-  descent-override: 31.1%;
-  line-gap-override: 0%;
-  font-weight: 100 900;
-}
 
 /* ==========================================================================
    AÇILIŞ ZİLİ — Tasarım Tokenları
@@ -761,9 +748,9 @@
   --color-impact-med: var(--impact-med);
   --color-impact-low: var(--impact-low);
 
-  /* Tek aile (Google Sans Flex, app/layout.tsx). Serif display rolü kaldırıldı — sayfayı gazeteye
+  /* Tek aile (Schibsted Grotesk, app/layout.tsx). Serif display rolü kaldırıldı — sayfayı gazeteye
      çeviren oydu. Mono yalnızca bilanço kartlarındaki sayılarda. */
-  --font-sans: "Lira Sign", var(--font-body-face), "Body Fallback", system-ui, sans-serif;
+  --font-sans: "Lira Sign", var(--font-body-face), system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
   /* AĞIRLIK BİR BASAMAK İNDİ (1 Ocak 2027). Sahibinin sözü: "bazı yazılar
      gereksiz bir kalınlıkta … çok yoğun kalın olduğu için göz yoruyor".
@@ -771,13 +758,15 @@
      Artık 400 metin ve etiket, 500 ad, sayı ve başlık, 600 yalnız kahraman.
      Ekranda üç aday yan yana denendi (bugünkü / aynı font hafif / Inter
      hafif); Inter daha geniş, künyeyi ikiye kırıyordu. Tailwind adları
-     aynı ölçeğe bağlı: semibold = 500, bold = 600. `--text-muted`
+     aynı ölçeğe bağlı (aşağıda). `--text-muted`
      renkli künye ve etiket 400: renk zaten geri çekiyor. Modüllerde bu
      tarihten ESKİ yorumlardaki ağırlıklar bir basamak yüksek okunur
      ("600" → bugün 500); değeri yoruma uydurma. */
   --font-weight-medium: 400;
   --font-weight-semibold: 500;
-  --font-weight-bold: 600;
+  /* 2 Ocak 2027: `font-bold` da 500 (sembol, küçük ad). 600 yalnız kahraman
+     sayıda ve marka yazısında, elle yazılır. */
+  --font-weight-bold: 500;
 
   /* KÖŞE YARIÇAPI BASAMAKLARI — beş tane, hepsi burada.
      Dört token vardı ama kodda on beş ayrı tek seferlik piksel değeri
@@ -910,10 +899,11 @@
   /* İKİ ARALIK JETONU (1 Ocak 2027; sahibinin sözü: "çok karışık duruyor,
      bazı şeyler fontlardan dolayı da olabilir"). Modüllerde -.01 ile -.055
      arasında 500'den fazla tek seferlik değer vardı ve büyük sayılar
-     ("662,52") birbirine değiyordu. Google Sans Flex optik boyut eksenini
-     kendi ayarlıyor; elle sıkıştırma yalnız bu iki basamak. */
-  --track-display: -0.012em;
-  --track-title: -0.004em;
+     ("662,52") birbirine değiyordu. Elle sıkıştırma
+     yalnız bu iki basamak; 2 Ocak'ta Schibsted Grotesk'e dönünce değerler onun
+     büyük puntosuna göre bir basamak sıkılaştı (eskisi −.03 rakamları yapıştırıyordu). */
+  --track-display: -0.022em;
+  --track-title: -0.008em;
   --text-subdisplay--letter-spacing: var(--track-display);
   --text-display--letter-spacing: var(--track-display);
   --text-hero--letter-spacing: var(--track-display);
@@ -1057,9 +1047,9 @@
   body {
     background-color: var(--page-bg);
     color: var(--text-body);
-    font-family: "Lira Sign", var(--font-body-face), "Body Fallback", system-ui, sans-serif;
+    font-family: "Lira Sign", var(--font-body-face), system-ui, sans-serif;
     /* tnum KÖKTE KAPALI — bkz. §Sayısal okumalar. Archivo döneminde açıktı ve
-       doğru seçimdi; sonraki ailede (Schibsted Grotesk) aynı ayar virgülü de rakam
+       doğru seçimdi; Schibsted Grotesk'te aynı ayar virgülü de rakam
        genişliğine çekiyor ve "8,97" ekranda "8 , 97" diye çıkıyor. */
     letter-spacing: var(--track-title);
     -webkit-font-smoothing: antialiased;
@@ -1342,7 +1332,7 @@
   /* --------------------------------------------------------------------------
      Sayısal okumalar
 
-     Sayfadaki her sayı GÖVDE AİLESİNDE (Google Sans Flex); sınıflar aile
+     Sayfadaki her sayı GÖVDE AİLESİNDE (Schibsted Grotesk); sınıflar aile
      değiştirmez, yalnızca ağırlığı ve sıkı aralığı garantiler.
 
      Mono kalktı. Bilanço kartlarındaki sayılar bir süre sistem monosuyla

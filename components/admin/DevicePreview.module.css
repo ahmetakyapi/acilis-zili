@@ -31,7 +31,7 @@
   font-size: var(--text-small);
   color: var(--text-muted);
 }
-.caption b { font-weight: 600; color: var(--text-strong); }
+.caption b { font-weight: 500; color: var(--text-strong); }
 /* `tabular-nums` YOK: "1,4" ekranda "1 , 4" okunuyordu (StatBox notu). */
 
 /* --------------------------------------------------------------------------

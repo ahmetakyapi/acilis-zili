@@ -183,9 +183,9 @@ kontrastlar sahibinin makinesindeki `~/dev-starter/knowledge/themes/acilis-zili.
 - **Grafik dili ince:** kulvar (`--line-soft`) üstünde 5 piksellik şerit,
   sıfır çizgisi `--line-strong`; dolu ağır bloklar "tablo programı" gibi
   duruyor (10 Ekim, sahibinin itirazı — `MarketTexture.module.css`).
-- **Tek font** (Google Sans Flex, değişken ağırlık + optik boyut; 1 Ocak
-  2027'de Schibsted Grotesk'in yerine, sahibinin "karışık duruyor, fontlardan
-  olabilir" sözü üzerine; gerekçe `app/layout.tsx`). Harf aralığı yalnız iki
+- **Tek font** (Schibsted Grotesk, değişken 400–900; 1 Ocak 2027'de bir gün
+  Google Sans Flex denendi, sahibi geri istedi: "eski fonta dönelim, sadece
+  gereksiz koyu olanları düzeltelim"; gerekçe `app/layout.tsx`). Harf aralığı yalnız iki
   jetondan: `--track-display`, `--track-title`; modülde em değeri yazılmaz.
   İşaret sayıya bitişik ("−%1,06", `SIGN_GAP`). Şirket/fon sembolü ve
   dizin numarası da ana fontta, 500 (sahibinin sözü, 1 Aralık 2026:
@@ -224,7 +224,7 @@ kontrastlar sahibinin makinesindeki `~/dev-starter/knowledge/themes/acilis-zili.
   ağırlıklar 400 gövde/künye/etiket, 500 ad, sayı, başlık ve eylem, 600 yalnız
   ekranın kahraman sayısı; 700 yok, satırda en çok bir kalın öğe (1 Ocak 2027,
   sahibinin sözü: "gereksiz bir kalınlıkta, göz yoruyor"; Tailwind `semibold`
-  = 500, `bold` = 600, globals.css); metin tabanı 13
+  ve `bold` = 500, globals.css); metin tabanı 13
   piksel, `text-xs` de 13 (1 Aralık 2026'da 12'den bir kademe büyüdü: "bir tık fontları
   arttırarak daha okunabilir"; basamaklar globals.css → `--text-*`, modülde
   px yazılırsa aynı merdivenden); şerit 5 piksel, uçlar 999, kulvar `--line-soft`, dolgu opak;

@@ -50,7 +50,7 @@
 .table .num { text-align: right; white-space: nowrap; font-weight: 500; }
 .tableLink { display: inline-flex; gap: 8px; align-items: baseline; min-height: 28px; color: inherit; }
 .tableLink:hover .tableSymbol { color: var(--primary); }
-.tableSymbol { color: var(--text-strong); font-weight: 600; font-size: var(--text-nano); } /* sembol ana fontta: sahibinin 1 Aralık kararı */
+.tableSymbol { color: var(--text-strong); font-weight: 500; font-size: var(--text-nano); } /* sembol ana fontta: sahibinin 1 Aralık kararı */
 .tableName { color: var(--text-body); }
 
 @media (prefers-reduced-motion: reduce) {

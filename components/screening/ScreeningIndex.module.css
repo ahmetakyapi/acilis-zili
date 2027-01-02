@@ -145,7 +145,7 @@
 }
 .quickLogo.quickLogo { grid-area: logo; width: 36px; height: 36px; }
 .quickId { grid-area: id; display: grid; gap: 1px; min-width: 0; }
-.quickSymbol { color: var(--text-strong); font-size: 17px; font-weight: 600; line-height: 20px; letter-spacing: var(--track-title); transition: color 180ms var(--ease-brand); }
+.quickSymbol { color: var(--text-strong); font-size: 17px; font-weight: 500; line-height: 20px; letter-spacing: var(--track-title); transition: color 180ms var(--ease-brand); }
 /* AD SARAR (19 Aralık 2026, mobil tur 2; brif: "kesilen kelime yok"). Ad
    tek satırda üç noktayla kesiliyordu ("Bloom Energy Corporati…", "Palantir
    Technologies In…"; 390'da 16 adayın 3'ü). Adın tam hâli kartta başka

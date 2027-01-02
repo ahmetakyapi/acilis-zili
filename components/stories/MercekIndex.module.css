@@ -369,7 +369,7 @@
 /* Birincil şirket: logo 32 + sembol 13/700 + rakam 15/700, iki satır
    logonun boyunda (16 + 18 = 34). */
 .footReading { display:flex; min-width:0; flex-direction:column; gap:0; }
-.footSymbol { overflow:hidden; font-size:15px; line-height:16px; font-weight:600; color:var(--text-strong); text-overflow:ellipsis; white-space:nowrap; }
+.footSymbol { overflow:hidden; font-size:15px; line-height:16px; font-weight:500; color:var(--text-strong); text-overflow:ellipsis; white-space:nowrap; }
 .footClose { font-weight:400; color:var(--text-muted); }
 .footValue { font-size:16px; line-height:18px; font-weight:500; letter-spacing:var(--track-title); white-space:nowrap; }
 /* Kapanış fiyatına düşen kartta günün değişimi, fiyatın yanında (22 Aralık

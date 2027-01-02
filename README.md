@@ -327,7 +327,7 @@ hatanın onu doğurduğunu anlatırlar.
 | Doğrulama | **Zod 4** | İçerik yazma yolu ve API uçları |
 | Auth | **next-auth v5** · Credentials + bcrypt · JWT | Yönetim yetkisi veritabanında |
 | İkon | **Phosphor** (duotone) + sitenin kendi çizdiği profil ikonları | |
-| Yazı | **Google Sans Flex**, tek aile, değişken ağırlık ve optik boyut | Ayrım punto ve ağırlıkla |
+| Yazı | **Schibsted Grotesk**, tek aile, değişken ağırlık | Ayrım punto ve ağırlıkla |
 | Tema | Custom `data-theme` + `az-theme` çerezi | `next-themes` yok; ilk karede doğru tema |
 | Barındırma | Oracle Cloud Always Free · `next start` + systemd · Caddy (TLS) | Her push GitHub Actions ile deploy |
 | Doğrulama araçları | `tsx --test` (`tests/*.test.ts`) · başsız Chrome (`puppeteer-core`) duman testi ve ölçüm betikleri | |

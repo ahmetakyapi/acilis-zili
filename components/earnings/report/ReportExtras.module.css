@@ -245,7 +245,7 @@
 .teaserLabel {
   flex-shrink: 0;
   color: var(--primary-ink);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* TEK SATIR: kart manşetinin altında ikinci bir paragraf olmasın. */

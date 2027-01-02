@@ -314,7 +314,7 @@
 .cellCount {
   color: var(--text-strong);
   font-size: var(--text-base);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1rem;
 }
 
@@ -438,7 +438,7 @@
 .dayTitle {
   color: var(--text-strong);
   font-size: var(--text-base);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .dayTag {
@@ -469,7 +469,7 @@
 
 .lastBuy strong {
   color: var(--text-strong);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* Son alım günü geçmiş: mavi etkileşim tonu kalkar, tarih sönük durur ve
@@ -489,7 +489,7 @@
   border-radius: 999px;
   background: var(--surface);
   color: var(--text-soft);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .rows {
@@ -542,7 +542,7 @@
   display: block;
   color: var(--text-strong);
   font-size: var(--text-base);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.2;
   transition: color 180ms var(--ease-brand);
 }
@@ -573,7 +573,7 @@
 .amountValue {
   color: var(--text-strong);
   font-size: clamp(1.05rem, 1.6vw, 1.25rem);
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: var(--track-title);
 }
 
@@ -628,7 +628,7 @@
 
 .yieldText b {
   color: var(--text-strong);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* Ortak ölçü (10 Kasım 2026): 5 piksel, kulvar `--line-soft` (4 piksel ve
@@ -868,7 +868,7 @@
   align-items: center;
   color: var(--text-strong);
   font-size: var(--text-small);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* Satırlar geniş grupta iki üç kolona diziliyor: tek kolon 1300
@@ -906,7 +906,7 @@
 .hlSymbol {
   color: var(--text-strong);
   font-size: var(--text-small);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.2;
 }
 

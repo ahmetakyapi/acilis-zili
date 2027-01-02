@@ -16,7 +16,7 @@
 .foot { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-top:12px; border-top:1px solid var(--line-soft); }
 .logos { display:flex; flex:none; align-items:center; gap:4px; }
 .tile, .letters, .more { display:flex; flex:none; width:28px; height:28px; overflow:hidden; align-items:center; justify-content:center; border-radius:8px; }
-.letters { background:var(--primary-wash); color:var(--primary-ink); font-size:13px; font-weight:600; }
+.letters { background:var(--primary-wash); color:var(--primary-ink); font-size:13px; font-weight:500; }
 .more { background:var(--surface-sunken); color:var(--text-muted); font-size:13px; font-weight:400; }
 .reading { display:flex; flex:1 1 0; min-width:0; flex-direction:column; align-items:flex-end; gap:2px; text-align:right; }
 /* Dar kartta (telefon rayında %86, NVDA 360: 94 piksel) künye iki satıra

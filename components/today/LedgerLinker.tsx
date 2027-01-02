@@ -108,10 +108,14 @@ export function LedgerLinker({ children, className }: { children: ReactNode; cla
       ref={root}
       className={className}
       onPointerOver={(event) => {
+        /* Parmak kaydırırken de `pointerover` geliyor ve ölçü gri kalıyordu
+           (sahibinin ekran görüntüsü, 2 Ocak 2027): vurgu yalnız farede;
+           dokunuşta `onClick` karar verir. */
+        if (event.pointerType !== "mouse") return;
         const node = nodeOf(event.target);
         if (!node) return;
         highlight(node.dataset.ledgerRef ?? node.dataset.ledgerKey ?? null);
-        if (node.dataset.ledgerRef && event.pointerType === "mouse") open(node);
+        if (node.dataset.ledgerRef) open(node);
       }}
       onPointerOut={(event) => {
         const node = nodeOf(event.target);

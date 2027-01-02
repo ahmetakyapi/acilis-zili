@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Google_Sans_Flex } from "next/font/google";
+import { Schibsted_Grotesk } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { headers } from "next/headers";
 import { InkSplashScript } from "@/components/ink/InkSplash";
@@ -21,29 +21,21 @@ import "@/components/iso/bridge.css";
  * dairesel referans oluşur ve sessizce çöker. Bu yüzden `-face` soneki.
  */
 /**
- * Tek aile — Google Sans Flex (1 Ocak 2027). Her rol bu ailenin ağırlık
- * basamaklarıyla ayrışır; ikinci bir aile ve ayrı bir mono yüklenmez.
+ * Tek aile — Schibsted Grotesk. Her rol bu ailenin ağırlık basamaklarıyla
+ * ayrışır; ikinci bir aile ve ayrı bir mono yüklenmez.
  *
- * Öncesinde Schibsted Grotesk vardı. Sahibinin sözü: "çok karışık duruyor,
- * bazı şeyler fontlardan dolayı da olabilir … google apple design systemleri
- * gibi". Inter ile birlikte canlı ekranda yan yana denendi: haber kökenli
- * dar grotesk sayı yoğun kartta rakamları birbirine yaklaştırıyordu; bu
- * ailenin rakamları açık, genişliği eskisine en yakın (satırlar yeniden
- * kırılmıyor).
+ * 1 Ocak 2027'de bir gün Google Sans Flex denendi ("karışık duruyor, fontlardan
+ * olabilir"); 2 Ocak'ta sahibi geri istedi: "fontları beğenmedim, eski fonta
+ * dönelim, sadece gereksiz koyu olanları düzeltelim". Aile döndü, hafifleyen
+ * ağırlıklar (400/500/600, globals.css → `--font-weight-*`) kaldı: yoran
+ * harfin biçimi değil kalınlığıydı.
  *
- * `opsz` ekseni ŞART: 13 piksellik künye açık, 44 piksellik sayı sıkı
- * çiziliyor; elle harf aralığının işini o görüyor (globals.css →
- * `--track-display`). `weight` verilmiyor: aile değişken, tek dosya.
- *
- * `tnum` kökte KAPALI kalır (globals.css → "Sayısal okumalar"); hiza
- * sütunların sağa yaslanmasıyla kurulur.
+ * `weight` verilmiyor: aile değişken (400-900), tek dosya. `tnum` kökte KAPALI
+ * (globals.css → "Sayısal okumalar"); hiza sütunların sağa yaslanmasıyla.
  *
  * Tuzak (yukarıdaki not): `variable` adı @theme token adıyla aynı olamaz.
  */
-const bodyFace = Google_Sans_Flex({
-  axes: ["opsz"],
-  // Yedek yüz elle yazıldı (globals.css → "Body Fallback"): next/font bu ailenin ölçüsünü bilmiyor.
-  adjustFontFallback: false,
+const bodyFace = Schibsted_Grotesk({
   variable: "--font-body-face",
   subsets: ["latin", "latin-ext"],
   display: "swap",

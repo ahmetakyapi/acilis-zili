@@ -485,15 +485,17 @@
 .stock:hover { border-color: var(--primary-faint); background: var(--primary-tint); }
 .stock:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px; }
 .stockSymbol {
-  font-family: var(--font-mono);
-  font-size: var(--text-nano);
-  font-weight: 600;
+  font-size: var(--text-small);
+  font-weight: 500;
 }
 .stockValue {
   font-size: var(--text-base);
   font-weight: 500;
   white-space: nowrap;
 }
+
+/* Ana sayfa kartında şirketler: ölçülerin altında, tek saç çizgisiyle. */
+.cardStocks { padding-block: 14px; border-bottom: 1px solid var(--line-soft); }
 
 /* --------------------------------------------------------------- Künye -- */
 
@@ -603,7 +605,7 @@
        şeridin dibi aynı y; dört karonun rakam dibi ve künyenin ilk satırı
        aynı y (ölçüldü).
        Eski kart (künye + 13–14 puntoluk dört karo) hesapla ~90 px.
-     390: kuyu 511 px (ölçüsüz 346; iki karo, `.fig:nth-child(n + 3)`).
+     390: kuyu 511 px (ölçüsüz 346; iki karo. 2 Ocak 2027'den beri üç satır).
      Yatay taşma 0; TR/EN, iki tema, haftalık şerit. */
 .mini {
   display: grid;
@@ -687,7 +689,7 @@
   flex-shrink: 0;
   color: var(--text-body);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0.04em;
 }
 /* En büyük punto sonuca (1 Aralık 2026: 20–24 → 22–28). */
@@ -739,12 +741,10 @@
 @media (min-width: 640px) {
   .figGrid { grid-template-columns: repeat(var(--figs, 4), minmax(0, 1fr)); gap: 0 28px; }
 }
-/* TELEFONDA İKİ KARO. Dört karo 2×2 ızgarada kuyuyu 390'da ~150 piksel
-   uzatıyordu ve bülten metninin başı ikinci ekrana iniyordu; ilk ikisi
-   (açıklamalar önce, sonra 10 yıllık) kalıyor, kalan ölçüler bülten
-   sayfasında ve metindeki bağda. */
+/* Telefonda en çok üç satır (2 Ocak 2027'ye dek iki karo); açıklamalar
+   önce, sonra ölçüler. Kalanı bülten sayfasında. */
 @media (max-width: 639px) {
-  .fig:nth-child(n + 3) { display: none; }
+  .fig:nth-child(n + 4) { display: none; }
 }
 .fig {
   display: grid;
@@ -816,6 +816,8 @@
   line-height: 16px;
 }
 .figVerdict { font-weight:500; }
+/* Eğrisi olmayan ölçünün önceki değeri: geniş ekranda "önce → sonra" satırı söylüyor. */
+.figPrevPhone { display: none; }
 
 /* SAPMA ÇİZGİSİ, KÜÇÜK HÂLİ — takvimdeki çizginin kuralı
    (`components/calendar/DeviationLine.tsx`): orta = beklenti (sıfır,
@@ -851,9 +853,8 @@
    · dört endeks tek satırlık liste: ad, şerit, yüzde (yüzde sağda tek
      hatta, 17/700); sembol künyesi çıkar (ad yeter, sembol bülten
      sayfasında);
-   · veride değer ve değişim AYNI HATTA ("%4,94  +9 Baz Puan"); "Önceki"
-     satırı ve küçük sapma çizgisi telefonda yok (değişim künyesi önceye
-     göre farkı zaten söylüyor; çizgi bülten sayfasında ve takvimde).
+   · küçük sapma çizgisi telefonda yok (bülten sayfasında ve takvimde);
+     veri satırı 2 Ocak 2027'de yenilendi (aşağıda).
    Ölçüm dosyanın sonunda ("ÖLÇÜM 29 KASIM"). */
 @media (max-width: 639px) {
   .mini { gap: 10px; padding-block: 12px; }
@@ -876,16 +877,28 @@
   .miniItem > .weekCompact { grid-column: 2; grid-row: 1; }
   .miniValue { grid-column: 3; grid-row: 1; font-size: 18px; text-align: right; }
   .weekCompact .cell { height: 20px; }
-  /* İKİ ÖLÇÜ YAN YANA (1 Ocak 2027): ad / değer / değişim. 1 Aralık'ın tam
-     genişlik satırı (sağda mini eğri) iki ölçüye 118 piksel veriyordu; hap
-     yazıya dönünce değişim kendi satırında yarım karta sığıyor. Eğri ve
-     "Önceki" künyesi geniş ekranda ve bülten sayfasında. */
-  .figGrid { gap: 0 16px; }
-  .fig { grid-row: span 3; row-gap: 2px; align-items: start; padding-block: 0; }
-  .figLabel { color: var(--text-muted); font-size: 13px; font-weight: 400; }
+  /* ÖLÇÜ SATIRI (2 Ocak 2027, "eksik hissettiriyor"): solda ad ve önceki
+     değer, ortada son yirmi günün eğrisi, sağda değer ve değişim. 1 Ocak'ın
+     eğrisiz iki karosu iki çıplak sayıydı. En çok üç satır. */
+  .figGrid { grid-template-columns: minmax(0, 1fr) auto auto; gap: 0; }
+  .fig, .fig[data-kind] { grid-column: 1 / -1; grid-row: auto; grid-template-rows: auto auto; grid-template-columns: subgrid; align-items: center; gap: 2px 16px; min-height: 60px; margin: 0; padding: 8px 0; border-radius: 0; }
+  .fig + .fig { border-top: 1px solid var(--line-soft); }
+  .figLabel { grid-area: 1 / 1; color: var(--text-strong); font-size: var(--text-base); font-weight: 500; line-height: 20px; }
+  .figFoot { grid-area: 2 / 1; }
+  /* Eğrisi olmayan satırda ad ve künye boş orta sütunu da alır. */
+  .fig:not(:has(> .figSpark)) > :is(.figLabel, .figFoot) { grid-column: 1 / 3; }
+  .fig[data-kind="release"] .figLabel { white-space: normal; }
   .figValueRow { display: contents; }
-  .figValue { font-size: 18px; line-height: 1.3; }
-  .figShift, .figSpark, .fig > .dev, .fig[data-kind="metric"] .figFoot { display: none; }
+  .figValue { grid-area: 1 / 3; font-size: 18px; line-height: 22px; text-align: right; }
+  .figDelta { grid-area: 2 / 3; font-size: var(--text-tiny); line-height: 16px; text-align: right; }
+  .figSpark { grid-area: 1 / 2 / 3; width: 84px; }
+  .figShift, .fig > .dev { display: none; }
+  .figPrevPhone { display: inline; }
+}
+/* 320: ad kesilmesin diye eğri kısalır. */
+@media (max-width: 359px) {
+  .fig, .fig[data-kind] { column-gap: 10px; }
+  .figSpark { width: 52px; }
 }
 
 /* ------------------------------------------------------------- Hareket -- */

@@ -125,7 +125,7 @@
 }
 /* Çipin ilk satırı: sembol + olaydan bugüne yüzde, aynı taban çizgisinde. */
 .symbolLine { display:flex; align-items:baseline; gap:8px; white-space:nowrap; }
-.symbolSince { font-size:16px; line-height:1.25; font-weight:600; }
+.symbolSince { font-size:16px; line-height:1.25; font-weight:500; }
 
 /* --------------------------------------------------------------------------
    Gövde — kapağın altında, KAPAKLA AYNI GENİŞLİKTE
@@ -176,7 +176,7 @@
 }
 .tocBox > summary { display:flex; align-items:center; gap:10px; min-height:52px; padding:0 var(--read-inset); cursor:pointer; list-style:none; }
 .tocBox > summary::-webkit-details-marker { display:none; }
-.tocBox > summary > span:first-child { font-size:16px; line-height:1.3; font-weight:600; color:var(--text-strong); }
+.tocBox > summary > span:first-child { font-size:16px; line-height:1.3; font-weight:500; color:var(--text-strong); }
 .tocBox > summary > span:nth-child(2) { font-size:13px; line-height:1.3; color:var(--text-muted); }
 .tocBox > summary > svg { margin-left:auto; flex-shrink:0; color:var(--text-muted); transition:transform var(--default-transition-duration,180ms) var(--ease-brand,var(--ease-brand)); }
 .tocBox[open] > summary > svg { transform:rotate(180deg); }
@@ -196,7 +196,7 @@
    Künye ve arşiv
    -------------------------------------------------------------------------- */
 .sectionHead { display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
-.sectionTitle { font-size:17px; line-height:1.3; font-weight:600; letter-spacing:var(--track-title); color:var(--text-strong); }
+.sectionTitle { font-size:17px; line-height:1.3; font-weight:500; letter-spacing:var(--track-title); color:var(--text-strong); }
 .sectionMeta { flex-shrink:0; font-size:13px; line-height:1.35; font-weight:400; color:var(--text-muted); }
 
 /* KAYNAKLAR NUMARALI LİSTE. Yedi bağlantı "Yayıncı — Başlık" ham

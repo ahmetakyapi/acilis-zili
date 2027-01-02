@@ -150,13 +150,10 @@ export const MARK = {
  * düşüyordu — yani paylaşım görseli, ağın keyfine göre başka bir yazı
  * karakteriyle çıkıyordu.
  *
- * Google Sans Flex (1 Ocak 2027): site fontu değişti, kart onunla aynı dili
- * konuşsun. Statik 400/700 kesimi ₺ ve → ↑ ↓ taşımıyor; Satori eksik işareti
- * listedeki sonraki fonttan alıyor, bu yüzden Schibsted yalnız yedek olarak
- * duruyor (`OG_FONT_STACK`).
+ * Site fontuyla aynı aile (Schibsted Grotesk; 2 Ocak 2027'de geri döndü,
+ * gerekçe app/layout.tsx). ₺ ve ok işaretleri de bu dosyada.
  */
-const OG_FONT = "Google Sans Flex";
-export const OG_FONT_STACK = `${OG_FONT}, Schibsted`;
+export const OG_FONT_STACK = "Schibsted";
 
 let cached: { name: string; data: ArrayBuffer; weight: 400 | 700 }[] | null =
   null;
@@ -164,17 +161,13 @@ let cached: { name: string; data: ArrayBuffer; weight: 400 | 700 }[] | null =
 export async function ogFonts() {
   if (cached) return cached;
   const dir = join(process.cwd(), "assets", "fonts");
-  const [regular, bold, markRegular, markBold] = await Promise.all([
-    readFile(join(dir, "GoogleSansFlex-Regular.ttf")),
-    readFile(join(dir, "GoogleSansFlex-Bold.ttf")),
+  const [regular, bold] = await Promise.all([
     readFile(join(dir, "SchibstedGrotesk-Regular.ttf")),
     readFile(join(dir, "SchibstedGrotesk-Bold.ttf")),
   ]);
   cached = [
-    { name: OG_FONT, data: regular.buffer as ArrayBuffer, weight: 400 },
-    { name: OG_FONT, data: bold.buffer as ArrayBuffer, weight: 700 },
-    { name: "Schibsted", data: markRegular.buffer as ArrayBuffer, weight: 400 },
-    { name: "Schibsted", data: markBold.buffer as ArrayBuffer, weight: 700 },
+    { name: OG_FONT_STACK, data: regular.buffer as ArrayBuffer, weight: 400 },
+    { name: OG_FONT_STACK, data: bold.buffer as ArrayBuffer, weight: 700 },
   ];
   return cached;
 }

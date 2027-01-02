@@ -226,7 +226,6 @@ function BriefLines({
     <div
       className={cn(
         "flex flex-col",
-        size !== "page" && styles.lines,
         size === "page" ? "mt-5 gap-4" : "mt-3.5 gap-2.5",
       )}
     >
@@ -272,7 +271,6 @@ function BriefLines({
               key={index}
               className={cn(
                 phoneClass(index),
-                size !== "page" && styles.lede,
                 size === "page"
                   ? "text-[1.3125rem] font-medium leading-[1.5] tracking-[var(--track-title)] text-strong max-sm:text-[1.1875rem]"
                   : /* Telefonda 15/23 (11 Kasım): 17/27'lik giriş 390'da yedi

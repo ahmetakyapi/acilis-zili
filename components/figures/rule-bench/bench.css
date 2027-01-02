@@ -23,7 +23,7 @@
 .rb-score[data-band="weak"], .rb-score[data-band="eliminated"] { --band: var(--down); --band-wash: var(--down-wash); }
 .rb-score b {
   display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0 6px; border-radius: 999px;
-  background: var(--band); color: var(--on-primary); font-size: 20px; font-weight: 600;
+  background: var(--band); color: var(--on-primary); font-size: 20px; font-weight: 500;
 }
 .rb-score > span { display: grid; font-size: 17px; font-weight: 500; line-height: 1.15; }
 .rb-score small { font-size: 13px; font-weight: 400; color: var(--text-muted); }

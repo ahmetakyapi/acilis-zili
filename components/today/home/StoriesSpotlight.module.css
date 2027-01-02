@@ -3,13 +3,12 @@
    başıboş duruyordu. ≤ 767'de öteki panellerle aynı yüzey; ≥ 768'de açık
    bölüm sürüyor. Temel kurallar hâlâ TodayExperience.module.css'te
    (`.story…`), o yüzden `.card.card`: yükleme sırasından bağımsız kazanır.
-   Özet önce: manşet (başlık, künye, iki satır özet, kadro) ve iki satır
-   (logo, başlık, künye). Satır özetleri, rakam karoları, "Yazıyı Oku" ve
-   dipteki ikinci "Tüm Yazılar" telefonda yok; kart zaten bağlantı, yol
-   başlıkta. 390'da 993 → 470 piksel. */
+   Özet önce: manşet kapağı, özet, "Yazıyı Oku" ve iki satır (logo, başlık,
+   künye). Satır özetleri ve dipteki ikinci "Tüm Yazılar" telefonda yok. */
 /* KAPAK (2 Ocak 2027; gerekçe StoriesSpotlight.tsx): manşetin yüzeyi, iki
    temada aynı lacivert → marka mavisi. Beyaz metin en açık uçta 6,2:1. */
 .card.card .cover {
+  position: relative; isolation: isolate; overflow: hidden;
   padding: 26px 24px 24px; border-radius: 18px; color: #fff;
   background: radial-gradient(120% 130% at 100% 0, #1458d6 0%, rgb(16 58 179 / 0) 62%), linear-gradient(160deg, #103ab3, var(--mark-stop-3));
 }
@@ -17,6 +16,16 @@
 .card.card .cover .leadMeta, .card.card .cover .leadMeta > span:first-child { color: #cfdcff; font-size: var(--text-small); font-weight: 400; line-height: 1.4; }
 .card.card .cover .leadMeta { margin-top: 10px; }
 .cover .cast { margin-top: 18px; }
+/* Minyatür kadronun hizasında, sağda: orası hep boştu. Rakamların çizgisi
+   onun altından geçer; yer `.cover h3` ve kadronun sağ payıyla ayrılır. */
+.cover .phoneMore { display: none; }
+@media (min-width: 768px) { .card.card .cover { min-height: 196px; } }
+.cover .art { position: absolute; z-index: -1; right: 20px; top: 22px; width: clamp(150px, 17vw, 210px); height: auto; }
+.cover h3, .cover .leadMeta, .cover .cast { padding-right: clamp(170px, 19vw, 240px); }
+.cover .stats { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 0 24px; margin: 22px 0 0; padding-top: 16px; border-top: 1px solid rgb(255 255 255 / .2); }
+.cover .stats > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 2px; min-width: 0; }
+.cover .stats dd { margin: 0; color: #fff; font-size: 24px; font-weight: 500; line-height: 1.2; letter-spacing: var(--track-display); overflow-wrap: anywhere; }
+.cover .stats dt { color: #cfdcff; font-size: var(--text-tiny); line-height: 18px; }
 /* Logosuz ikon, "+N" ve dil rozeti tema renginde kalınca lacivertte 1,1:1 idi. */
 .card.card .cover .coverChip.coverChip { border-color: transparent; background: rgb(255 255 255 / .16); box-shadow: none; color: #fff; -webkit-text-fill-color: #fff; }
 .card.card .dek { margin-top: 18px; }
@@ -34,12 +43,18 @@
   }
   .card.card .lead.lead { margin-inline: 0; padding: 4px 0 16px; border-radius: 0; }
   .card.card .lead:hover { background: none; }
-  .card.card .figure { display: none; }
   .card.card .cover { margin-inline: calc(1px - var(--panel-inset)); padding: 22px calc(var(--panel-inset) - 1px) 20px; border-radius: 0; }
-  .card.card .cover h3 { font-size: 25px; }
-  .card.card .dek { -webkit-line-clamp: 3; margin-top: 16px; }
-  .card.card .foot { display: none; }
-
+  .card.card .cover h3 { padding-right: 0; font-size: 25px; }
+  .card.card .cover .leadMeta { padding-right: 0; }
+  /* Kadro solda, minyatür karşısında; beşinci logo "+1" olur. */
+  .cover .tail { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+  .cover .cast { margin: 0; padding: 0; }
+  .cover .fifth { display: none; }
+  .cover .phoneMore { display: grid; }
+  .cover .art { position: static; flex: none; width: min(112px, 30%); margin-left: auto; }
+  .cover .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; margin-top: 14px; padding-top: 14px; }
+  .cover .stats > :nth-child(n + 3) { display: none; }
+  .card.card .dek { margin-top: 16px; }
   .card.card .row { grid-template-columns: 40px minmax(0, 1fr); gap: 3px 12px; margin-inline: 0; padding: 12px 0; border-radius: 0; }
   .card.card .row:hover { background: none; }
   .card.card .mark { grid-row: 1 / span 2; width: 40px; }

@@ -65,7 +65,7 @@
 .row { display:grid; grid-template-columns:var(--cols); column-gap:var(--gap); align-items:center; padding-inline:8px; border-radius:8px; transition:background-color var(--default-transition-duration) var(--ease-brand); }
 .rowLink { grid-column:1 / 4; display:grid; grid-template-columns:subgrid; align-items:center; min-height:44px; color:inherit; border-radius:6px; }
 .rowLink:focus-visible { outline:2px solid var(--line-focus); outline-offset:2px; }
-.symbol { font-size:13px; font-weight:600; letter-spacing:var(--track-title); color:var(--text-strong); }
+.symbol { font-size:13px; font-weight:500; letter-spacing:var(--track-title); color:var(--text-strong); }
 
 /* İz: 24 piksel; kılavuz çizgileri satır boyunca uzanıp alt alta satırlarda
    kesintisiz iki dikey hat kuruyor (0 ve 1). */

@@ -124,7 +124,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: var(--text-small);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-strong);
 }
 .cap { margin-left: 6px; font-weight: 400; color: var(--text-muted); }
@@ -160,7 +160,7 @@ a.cellBody:focus-visible { outline: 2px solid var(--line-focus); outline-offset:
      sayı büyük ve kalın; hangisinin ne olduğu ağırlıktan okunur. */
   .day { font-size: 12px; font-weight: 400; color: var(--text-muted); }
   .word { display: none; }
-  .count > b { font-size: var(--text-lead); font-weight: 600; }
+  .count > b { font-size: var(--text-lead); font-weight: 500; }
   .logos > :not(:first-child) { display: none; }
   .holiday { font-size: var(--text-xs); }
 }

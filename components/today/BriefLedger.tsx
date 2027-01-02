@@ -51,7 +51,8 @@ import styles from "./BriefLedger.module.css";
  *     çip satırında, künye tek satır + katlı ayrıntı.
  *   `card` — ana sayfanın bülten kartında dört endeks ve (6 Kasım'dan
  *     beri) "Günün Verileri": bültenin anlattığı açıklamalar ve bandın
- *     ölçüleri; hisseler ve künyenin tamamı bülten sayfasında.
+ *     ölçüleri, 2 Ocak 2027'den beri günlükte adı geçen hisseler;
+ *     künyenin tamamı bülten sayfasında.
  *
  * Kurallar ve gerekçeler `lib/brief-ledger.ts`te. Görsel dil sitenin grafik
  * dili: `--line-soft` kulvar, `--line-strong` sıfır çizgisi, renk yalnız
@@ -298,6 +299,20 @@ export function BriefLedger({
               <FigureList figures={figures} summary={summary} session={shortSession} D={D} V={V} alone />
             </div>
           )}
+          {/* ŞİRKETLER KARTTA (2 Ocak 2027, "eksik hissettiriyor"): özet kimi
+              anlatıyorsa logosu ve günü burada; kart yalnız yazıydı. */}
+          {data.stocks.length > 0 && (
+            <div className={styles.cardStocks}>
+              {/* Ölçü yoksa kartta seans yazmıyor: yüzde günsüz kalmasın. */}
+              <StockStrip
+                stocks={data.stocks}
+                session={data.metrics.length === 0 ? shortSession : undefined}
+                L={L}
+                pct={pct}
+                summary={summary}
+              />
+            </div>
+          )}
         </>
       );
     }
@@ -464,31 +479,7 @@ export function BriefLedger({
               "devamı var" der). */}
           {data.stocks.length > 0 && (
             <div data-fold>
-              <div className={styles.stocks}>
-                <p className={styles.stocksLabel}>{L.stocksLabel}</p>
-                <ScrollEdges as="ul" className={cn("no-scrollbar", styles.stockList)}>
-                  {data.stocks.map((stock, index) => {
-                    const value = pct(stock.change);
-                    return (
-                      <li key={stock.symbol} style={{ "--i": index } as CSSProperties}>
-                        <Link
-                          href={`/hisse/${stock.symbol}`}
-                          prefetch={false}
-                          className={styles.stock}
-                          title={stock.name}
-                          data-ledger-key={stock.symbol}
-                          data-ledger-summary={summary(stock.name, value)}
-                          aria-label={L.stockAria.replace("{name}", stock.name).replace("{symbol}", stock.symbol).replace("{value}", value)}
-                        >
-                          <LogoTile symbol={stock.symbol} logoUrl={stock.logoUrl} size="xs" />
-                          <span className={styles.stockSymbol}>{stock.symbol}</span>
-                          <span className={cn(styles.stockValue, directionText(directionOf(stock.change)))}>{value}</span>
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ScrollEdges>
-              </div>
+              <StockStrip stocks={data.stocks} L={L} pct={pct} summary={summary} />
             </div>
           )}
 
@@ -510,6 +501,50 @@ export function BriefLedger({
         </div>
       </FoldToggle>
     </section>
+  );
+}
+
+/** Bültende adı geçen hisseler: logo, sembol, yüzde. Bülten sayfası ve
+    (2 Ocak 2027'den beri) ana sayfa kartı aynı şeridi basar. */
+function StockStrip({
+  stocks,
+  session,
+  L,
+  pct,
+  summary,
+}: {
+  stocks: BriefLedgerData["stocks"];
+  session?: string;
+  L: Labels;
+  pct: (value: number) => string;
+  summary: (label: string, value: string) => string;
+}) {
+  return (
+    <div className={styles.stocks}>
+      <p className={styles.stocksLabel}>{session ? `${L.stocksLabel} · ${session}` : L.stocksLabel}</p>
+      <ScrollEdges as="ul" className={cn("no-scrollbar", styles.stockList)}>
+        {stocks.map((stock, index) => {
+          const value = pct(stock.change);
+          return (
+            <li key={stock.symbol} style={{ "--i": index } as CSSProperties}>
+              <Link
+                href={`/hisse/${stock.symbol}`}
+                prefetch={false}
+                className={styles.stock}
+                title={stock.name}
+                data-ledger-key={stock.symbol}
+                data-ledger-summary={summary(stock.name, value)}
+                aria-label={L.stockAria.replace("{name}", stock.name).replace("{symbol}", stock.symbol).replace("{value}", value)}
+              >
+                <LogoTile symbol={stock.symbol} logoUrl={stock.logoUrl} size="xs" />
+                <span className={styles.stockSymbol}>{stock.symbol}</span>
+                <span className={cn(styles.stockValue, directionText(directionOf(stock.change)))}>{value}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ScrollEdges>
+    </div>
   );
 }
 
@@ -547,8 +582,8 @@ function FigureList({
        değer çizgide yazılı değil);
      · sütun sayısı karo sayısı (`--figs`): üç ölçü üç eşit sütun.
      1 OCAK 2027: değişim hapı düz renkli yazıya döndü (ekranda tek hap
-     çeşidi, yön sayının kendisinde işaretli); telefonda iki ölçü YAN YANA
-     ve eğrisiz. Başlığın sağında eğrinin penceresi değil ölçülerin SEANSI
+     çeşidi, yön sayının kendisinde işaretli); telefonda ölçü satırı
+     (2 Ocak: ad + önceki, eğri, değer + değişim). Başlığın sağında eğrinin penceresi değil ölçülerin SEANSI
      yazar: endeks künyesi kalkınca değerlerin günü başka yerde yoktu.
      Takvim açıklaması karışıksa künye kapsamını da söyler ("Piyasa
      Ölçüleri · 30 Ara …"): açıklamanın günü seansın günü değil, ölçüler ise
@@ -620,9 +655,10 @@ function FigureList({
             )}
             <span className={styles.figFoot}>
               {figure.base && <span>{figure.base}</span>}
+              {!figure.ledgerKey && !figure.base && figure.shift && <span className={styles.figPrevPhone}>{figure.shift}</span>}
               {/* Ölçüde değişim hapta; künye satırı eğrili karoda önceki
                   değer, eğrisizde (önce → sonra satırı) boş. */}
-              {figure.ledgerKey && figure.trail && <span>{figure.shift}</span>}
+              {figure.ledgerKey && <span className={figure.trail ? undefined : styles.figPrevPhone}>{figure.shift}</span>}
               {!figure.ledgerKey && figure.verdict && (
                 <span className={cn(styles.figVerdict, directionText(figure.verdictDir))}>
                   {/* Yön oku (takvim künyesinin glifi): renk tek taşıyıcı

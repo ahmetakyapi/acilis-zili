@@ -157,7 +157,7 @@
 /* 10 Kasım (gece): kimlik tablo ailesinin ölçüsünde (gerekçe page.tsx →
    ScreenerCards). */
 .cardLogo.cardLogo { width: 36px; height: 36px; }
-.cardSymbol { display: block; color: var(--text-strong); font-size: 17px; font-weight: 600; line-height: 20px; letter-spacing: var(--track-title); }
+.cardSymbol { display: block; color: var(--text-strong); font-size: 17px; font-weight: 500; line-height: 20px; letter-spacing: var(--track-title); }
 .cardName { display: block; overflow: hidden; color: var(--text-body); font-size: 15px; line-height: 17px; white-space: nowrap; text-overflow: ellipsis; }
 .cardSector { max-width: 9rem; overflow: hidden; color: var(--text-soft); font-size:13px; font-weight: 500; text-align: right; white-space: nowrap; text-overflow: ellipsis; }
 .cardMain { display: grid; grid-template-columns: auto 1fr; align-items: end; gap: 2px 12px; }

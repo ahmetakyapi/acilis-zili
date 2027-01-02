@@ -9,7 +9,7 @@
 /* ÖZET — hap + tek cümle. Hap üst satırda, cümle tam genişlik: telefonda
    hapın yanına sıkışan cümle iki kısa satıra bölünüyordu. */
 .summary { display:grid; justify-items:start; gap:8px; }
-.summaryText { margin:0; color:var(--text-strong); font-size:var(--text-lead); font-weight:600; line-height:1.4; text-wrap:pretty; }
+.summaryText { margin:0; color:var(--text-strong); font-size:var(--text-lead); font-weight:500; line-height:1.4; text-wrap:pretty; }
 
 .block { display:grid; gap:8px; min-width:0; }
 .kicker { margin:0; color:var(--text-muted); font-size:var(--text-nano); font-weight:400; }
@@ -19,15 +19,15 @@
 .reasons, .lines { display:grid; gap:6px; margin:0; padding:0; list-style:none; }
 .reasons li { position:relative; padding-left:16px; color:var(--text-body); font-size:var(--text-read); line-height:1.55; }
 .reasons li::before { content:""; position:absolute; left:2px; top:.8em; width:7px; height:2px; border-radius:999px; background:var(--text-muted); }
-.reasons strong, .items strong, .lines strong { color:var(--text-strong); font-weight:600; }
+.reasons strong, .items strong, .lines strong { color:var(--text-strong); font-weight:500; }
 
 /* PLAN — hisse başına kart satırı. */
 .planList { display:grid; gap:8px; margin:0; padding:0; list-style:none; }
 .planRow { display:grid; gap:10px; min-width:0; padding:12px 14px; border-radius:12px; background:var(--surface-sunken); }
 .planHead { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; min-width:0; }
-.planSymbol { color:var(--text-strong); font-size:var(--text-read); font-weight:600; }
+.planSymbol { color:var(--text-strong); font-size:var(--text-read); font-weight:500; }
 .planClose { margin-left:auto; color:var(--text-muted); font-size:var(--text-small); }
-.planClose b { color:var(--text-strong); font-weight:600; }
+.planClose b { color:var(--text-strong); font-weight:500; }
 
 /* SEVİYE MERDİVENİ — 5 piksellik kulvar (`--line-soft`), alım bölgesi
    kulvarın üstünde mavi ton (basamakların arası), imler eksenin üstünde.
@@ -47,7 +47,7 @@
 .point[data-kind="target"] { background:var(--up); }
 .point[data-kind="close"] { bottom:3px; width:2px; height:15px; margin-left:-1px; border-radius:1px; background:var(--text-strong); outline:0; }
 .point[data-kind="mark"] { bottom:6px; width:2px; height:9px; margin-left:-1px; border-radius:1px; background:var(--text-muted); outline:0; }
-.pointLabel { position:absolute; bottom:13px; left:50%; translate:-50% 0; color:var(--primary); font-size:var(--text-nano); font-weight:600; line-height:1; }
+.pointLabel { position:absolute; bottom:13px; left:50%; translate:-50% 0; color:var(--primary); font-size:var(--text-nano); font-weight:500; line-height:1; }
 .ends { display:flex; justify-content:space-between; gap:8px; color:var(--text-muted); font-size:var(--text-nano); }
 
 /* Basamak çipleri — yatay, sarmalanır (kaymaz). */
@@ -56,21 +56,21 @@
   display:inline-flex; flex-wrap:wrap; align-items:center; gap:4px 8px; min-height:30px; padding:4px 10px 4px 4px;
   border-radius:999px; background:var(--surface-solid); color:var(--text-body); font-size:var(--text-small);
 }
-.stepChip b { color:var(--text-strong); font-weight:600; }
-.stepNo { display:grid; place-items:center; width:22px; height:22px; border-radius:999px; background:var(--primary-tint); color:var(--primary); font-size:var(--text-nano); font-weight:600; }
+.stepChip b { color:var(--text-strong); font-weight:500; }
+.stepNo { display:grid; place-items:center; width:22px; height:22px; border-radius:999px; background:var(--primary-tint); color:var(--primary); font-size:var(--text-nano); font-weight:500; }
 .exits { display:flex; flex-wrap:wrap; gap:6px 14px; margin:0; font-size:var(--text-small); color:var(--text-muted); }
 .exit { display:inline-flex; align-items:center; gap:6px; }
 .exit::before { content:""; width:8px; height:8px; border-radius:999px; background:currentColor; }
 .exit[data-kind="stop"]::before { background:var(--down); }
 .exit[data-kind="target"]::before { background:var(--up); }
-.exit b { color:var(--text-strong); font-weight:600; }
+.exit b { color:var(--text-strong); font-weight:500; }
 
 /* ÖNCE → SONRA — etiket ve sayılar bir satır, altında iki ince çubuk. */
 .shifts { display:grid; gap:10px; margin:0; padding:0; list-style:none; }
 .shift { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; align-items:baseline; font-size:var(--text-small); }
 .shiftLabel { min-width:0; color:var(--text-body); font-weight:500; }
 .shiftFigures { display:inline-flex; gap:6px; align-items:baseline; white-space:nowrap; }
-.shiftFigures b { color:var(--text-strong); font-weight:600; }
+.shiftFigures b { color:var(--text-strong); font-weight:500; }
 .shiftBars { grid-column:1 / -1; display:grid; gap:4px; }
 .barBefore { --bar-tone:var(--line-strong); --bar-h:5px; }
 .barAfter { --bar-tone:var(--text-strong); --bar-h:5px; }
@@ -80,7 +80,7 @@
 .item { display:flex; align-items:flex-start; gap:10px; min-width:0; padding:8px 0; border-top:1px solid var(--line-soft); }
 .item:first-child { border-top:0; padding-top:0; }
 .itemText { display:grid; gap:2px; min-width:0; }
-.itemTitle { color:var(--text-strong); font-size:var(--text-read); font-weight:600; line-height:1.35; }
+.itemTitle { color:var(--text-strong); font-size:var(--text-read); font-weight:500; line-height:1.35; }
 .itemDetail { color:var(--text-body); font-size:var(--text-small); line-height:1.5; }
 
 .prose { color:var(--text-body); font-size:var(--text-read); line-height:1.65; }
@@ -89,6 +89,6 @@
 /* RİSKLER ve FİKRİ NE DEĞİŞTİRİR — ikonlu satır, kutu yok. */
 .lines li, .changeMind { display:grid; grid-template-columns:auto minmax(0,1fr); gap:8px; align-items:start; color:var(--text-body); font-size:var(--text-small); line-height:1.5; }
 .changeMind { margin:2px 0 0; }
-.changeMind b { color:var(--text-strong); font-weight:600; }
+.changeMind b { color:var(--text-strong); font-weight:500; }
 .riskIcon { margin-top:2px; color:var(--down); }
 .mindIcon { margin-top:2px; color:var(--text-muted); }

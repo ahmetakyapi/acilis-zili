@@ -34,7 +34,7 @@
 }
 .assistantBody { min-width:0; flex:1; color:var(--text-body); font-size:var(--text-read); line-height:1.65; }
 .assistantBody p + p { margin-top:10px; }
-.assistantBody strong { color:var(--text-strong); font-weight:600; }
+.assistantBody strong { color:var(--text-strong); font-weight:500; }
 /* Yanıttaki kısa liste (2 Aralık 2026, AnswerText): kademeli alımın
    basamakları gibi. İmi soluk kısa çizgi (renk anlam taşır: mavi etkileşimin), metin hattı paragrafla aynı;
    paragraflar arası 10 piksellik ritim korunur. */

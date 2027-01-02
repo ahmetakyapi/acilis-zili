@@ -99,7 +99,7 @@
    panelde tek satır sözü "Bugü…" diye kesiyordu (ölçüldü, 390). Cümle
    kesilmez; logolar yalnız ≥640'ta. */
 .flowLogos { display: none; flex: none; gap: 4px; }
-.flowSymbols { flex: none; font-weight: 600; color: var(--text-strong); white-space: nowrap; }
+.flowSymbols { flex: none; font-weight: 500; color: var(--text-strong); white-space: nowrap; }
 .flowText { min-width: 0; text-wrap: pretty; }
 @media (min-width: 640px) {
   .flowNote { padding-inline: 20px; }

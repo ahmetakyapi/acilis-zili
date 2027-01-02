@@ -94,7 +94,7 @@
 .row:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px; }
 .row > .logo { grid-column: 1; grid-row: 1 / span 2; width: 36px; height: 36px; }
 .who { grid-column: 2; grid-row: 1 / span 2; display: grid; align-content: center; min-width: 0; }
-.ticker { color: var(--text-strong); font-size: 16px; font-weight: 600; letter-spacing: var(--track-title); line-height: 22px; transition: color 180ms var(--ease-brand); }
+.ticker { color: var(--text-strong); font-size: 16px; font-weight: 500; letter-spacing: var(--track-title); line-height: 22px; transition: color 180ms var(--ease-brand); }
 .company { overflow: hidden; color: var(--text-muted); font-size: 14px; line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
 .pct { grid-column: 3; grid-row: 1; justify-self: end; font-size: 18px; font-weight: 500; line-height: 22px; letter-spacing: var(--track-title); white-space: nowrap; }
 .meter { grid-column: 3; grid-row: 2; justify-self: end; display: flex; justify-content: flex-end; width: 72px; height: 5px; border-radius: 999px; background: var(--line-soft); }

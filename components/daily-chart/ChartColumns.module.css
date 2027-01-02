@@ -110,7 +110,7 @@ a.col:active { scale: 0.992; }
   overflow: hidden;
   color: var(--text-body);
   font-size: var(--text-tiny);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.2;
   text-overflow: clip;
   white-space: nowrap;

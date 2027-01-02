@@ -50,7 +50,7 @@
   transition: background-color 180ms var(--ease-brand);
 }
 .logo:is(:hover, :focus-visible) { background: var(--primary-tint); }
-.logoSymbol { font-size: 13px; font-weight: 600; color: var(--text-strong); }
+.logoSymbol { font-size: 13px; font-weight: 500; color: var(--text-strong); }
 .count { margin-left: auto; flex: none; font-size: var(--text-small); font-weight: 400; color: var(--text-muted); white-space: nowrap; }
 .themeBody { min-width: 0; }
 /* Başlık p: h3'ün sitedeki display degradesi veri panelinde yasak (CLAUDE.md "degrade yalnız üç yerde"). */

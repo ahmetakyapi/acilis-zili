@@ -38,7 +38,7 @@
 .row[data-hit] { border-color: color-mix(in srgb, var(--brass) 45%, var(--line)); background: color-mix(in srgb, var(--brass-wash) 55%, var(--premium-surface)); }
 .rowMain { display: flex; min-width: 0; flex: 1 1 auto; flex-direction: column; gap: 8px; }
 .rowHead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
-.rowSymbol { font-size: var(--text-read); font-weight: 600; letter-spacing: var(--track-title); color: var(--text-strong); }
+.rowSymbol { font-size: var(--text-read); font-weight: 500; letter-spacing: var(--track-title); color: var(--text-strong); }
 .rowSymbol:hover { color: var(--primary-ink); }
 .rowDirection { font-size: var(--text-small); font-weight: 500; }
 .rowDirection[data-direction="above"] { color: var(--up); }

@@ -71,11 +71,10 @@ export async function BriefCard({ locale, t }: { locale: Locale; t: Dictionary }
      endeks 1 Ocak 2027'den beri çizilmiyor (gerekçe BriefLedger → card). Okunamazsa bant kalkar, metin kalır.
      ÖLÇÜLER DE GELDİ (6 Kasım, sahibinin sözü: "metin duvarı gibi").
      Kart artık bandın ölçülerini de (10 yıllık, VIX, dolar/TL) taşıyor
-     (`detail: true`). Hisseler kartta basılmıyor (`stocks: false`): kart
-     metinde geçen hisselerin barlarını hiç istemiyor — 6 Kasım
-     incelemesine kadar istiyordu ve tek bir sembolün bar hatası endeks
-     şeridini de düşürüyordu (gerekçe lib/brief-ledger-data.ts →
-     `getBriefLedger`). Endeks barları ve ölçüler kendi önbelleklerinde,
+     (`detail: true`). GÜNLÜKTE HİSSELER DE VAR (2 Ocak 2027; 6 Kasım'dan
+     beri yoktu, çünkü bir sembolün bar hatası endeksleri düşürüyordu; iki
+     istek artık ayrı, lib/brief-ledger-data.ts → `getBriefLedger`).
+     Haftalıkta yok: kartı dört endeksin haftası dolduruyor. Endeks barları ve ölçüler kendi önbelleklerinde,
      sayfa ile kart aynı sonucu okuyor.
 
      GÜNÜN VERİLERİ: bültenin anlattığı açıklamalar, takvimden — Bugünün
@@ -95,7 +94,7 @@ export async function BriefCard({ locale, t }: { locale: Locale; t: Dictionary }
     ? getHolidays().then((holidays) => ledgerWindow(daily.briefDate, "daily", holidays))
     : Promise.resolve(null);
   const [dailyLedger, weeklyLedger, dailyReleases] = await Promise.all([
-    daily ? getBriefLedger(daily.briefDate, "daily", daily.bodyMd, true, false) : null,
+    daily ? getBriefLedger(daily.briefDate, "daily", daily.bodyMd, true) : null,
     weekly ? getBriefLedger(weekly.briefDate, "weekly", weekly.bodyMd, true, false) : null,
     dailyWindowP.then(async (window) =>
       daily && window

@@ -44,12 +44,12 @@
    dibine düşüyordu. Sade rakam; lider marka mavisi. */
 .rank {
  grid-area:rank; align-self:center; min-width:12px; text-align:center;
- font-size:15px; line-height:1; font-weight:600; color:var(--text-muted);
+ font-size:15px; line-height:1; font-weight:500; color:var(--text-muted);
 }
 .company[data-first] .rank { color:var(--primary-ink); }
 .symbol {
  grid-area:symbol; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
- font-size:16px; line-height:20px; font-weight:600; letter-spacing:var(--track-title);
+ font-size:16px; line-height:20px; font-weight:500; letter-spacing:var(--track-title);
 }
 /* Günlük değişim hapı: yön rengi + yıkama; veri yoksa hiç basılmaz. */
 .change {

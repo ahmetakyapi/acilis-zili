@@ -57,7 +57,7 @@
 .portrait[data-size="chip"] .emblemIcon, .portrait[data-size="sm"] .emblemIcon { width:62%; height:62%; }
 .emblemInitials {
   position:absolute; top:9%; left:10%;
-  font-size:clamp(9px, 11cqi, 18px); font-weight:600; letter-spacing:var(--track-title); line-height:1; color:var(--primary);
+  font-size:clamp(9px, 11cqi, 18px); font-weight:500; letter-spacing:var(--track-title); line-height:1; color:var(--primary);
 }
 
 /* Dizinin kapağı, kart ızgarası ve hisse kartları `InvestorsIndex.module.css`te. */

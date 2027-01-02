@@ -162,7 +162,7 @@ async function usdTryMetric(window: LedgerWindow): Promise<LedgerMetric | null> 
  * İki çağıran da `detail: true` (6 Kasım, inceleme — eski not "detail:
  * false (ana sayfa kartı)" diyordu, kart 6 Kasım'da ölçüleri de aldı):
  * bülten sayfası (`BriefArchiveView`) her şeyi, ana sayfa kartı
- * (`BriefCard`) `stocks: false` ile hissesiz — kart hisse basmıyor.
+ * (`BriefCard`) günlükte hisseleriyle, haftalıkta `stocks: false` ile.
  *
  * ENDEKS VE HİSSE BARLARI AYRI İSTEKTE (6 Kasım, inceleme). Tek istekte
  * metindeki bir sembolün sağlayıcı hatası (tanınmayan, delist) bütün

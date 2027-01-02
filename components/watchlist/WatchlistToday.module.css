@@ -38,7 +38,7 @@
 }
 .moverLink:hover { background: var(--primary-tint); }
 .moverLink:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 2px; }
-.symbol { font-size: var(--text-small); font-weight: 600; color: var(--text-strong); }
+.symbol { font-size: var(--text-small); font-weight: 500; color: var(--text-strong); }
 .change { font-size: var(--text-lead, 16px); font-weight: 500; letter-spacing: var(--track-title); color: var(--text-strong); white-space: nowrap; }
 .change[data-tone="up"] { color: var(--up); }
 .change[data-tone="down"] { color: var(--down); }
@@ -78,7 +78,7 @@
 .versusChart { display: grid; gap: 8px; margin: 12px 0 0; padding-top: 11px; border-top: 1px solid var(--line-soft); }
 .versusRows { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 7px 10px; margin: 0; padding: 0; list-style: none; }
 .versusRows li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; }
-.versusSymbol { font-size: var(--text-small); font-weight: 600; color: var(--text-strong); }
+.versusSymbol { font-size: var(--text-small); font-weight: 500; color: var(--text-strong); }
 .versusLane { position: relative; height: 15px; }
 .versusLane::before { content: ""; position: absolute; inset: 5px 0; border-radius: 999px; background: var(--line-soft); }
 .versusLane::after { content: ""; position: absolute; left: 50%; top: 1px; bottom: 1px; width: 1px; translate: -.5px 0; background: var(--line-strong); }

@@ -320,7 +320,7 @@
    (INTC, RKLB) 41 piksellik kutuda 47-49 piksel istiyor, yani son harf
    kesiliyordu. Sembol kartın KİMLİĞİ — kısalacak olan şirket adıdır, o da
    zaten üç nokta ile kısalıyor. */
-.cardSymbol { white-space:nowrap; font-size:19px; line-height:1.2; font-weight:600; letter-spacing:var(--track-display); color:var(--text-strong); }
+.cardSymbol { white-space:nowrap; font-size:19px; line-height:1.2; font-weight:500; letter-spacing:var(--track-display); color:var(--text-strong); }
 
 .cardCompany { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; color:var(--text-muted); }
 
