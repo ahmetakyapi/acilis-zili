@@ -328,9 +328,9 @@
 }
 .cardBand {
   display:flex; align-items:center; justify-content:space-between; gap:12px;
-  min-height:68px; margin:18px 20px 0; padding:14px 16px;
-  border:1px solid var(--line-soft); border-radius:var(--radius-lg);
-  background:var(--surface-sunken);
+  /* Kutu kalktı (2 Ocak 2027, "kutu içinde kutu yok"): telefondaki hâli her
+     genişlikte; ayrım yalnız boşlukla. */
+  min-height:68px; margin:18px 20px 0; padding:0;
 }
 .stack { display:flex; align-items:center; min-width:0; padding-left:8px; }
 .stackItem {
@@ -354,7 +354,7 @@
    künyesiyle iki satır.
    10 Kasım 2026: dipteki karolar bindirilmiyor, 4 piksel aralıkla yan yana
    (gerekçe MercekIndex.tsx → ArchiveCard); üç karo + "+N" 104 piksel. */
-.cardBand[data-signature] { display:block; padding:14px 16px; }
+.cardBand[data-signature] { display:block; }
 /* 1 Aralık 2026: dipteki karolar 22 → 32 (`md`, `rounded-md`), aralık 6;
    "+N" aynı boy ve köşede (gerekçe MercekIndex.tsx → ArchiveCard). */
 .footLogos { display:flex; flex-shrink:0; align-items:center; gap:6px; }
@@ -477,7 +477,7 @@
    MercekIndex.tsx → ArchiveMonths). İki değişiklik: (1) seçici bir kaydı,
    çünkü ilk çocuk artık hep satır boyu (iki kolonda tek kalan `2n`/son, üç
    kolonda `3n+2`/son); (2) yatay kartın şeridi imza çizimini BÜYÜTÜYOR
-   (`--sig-*`): 96 piksellik minyatür ~210 piksellik kutuda ortada küçük
+   (`--sig-*`): 116 piksellik minyatür ~210 piksellik kutuda ortada küçük
    kalıyordu (üstünde ve altında ~55 piksel boş). Çubuk satırları 13 punto
    ve 10 piksel aralıklı, rakam 24 punto, çizgi 72 piksel. Şeridi olmayan
    kart yine dikey ama satırı kaplar (yanında boş yuva kalmaz).
@@ -617,8 +617,8 @@
       bir de gri, kenarlıklı kutu vardı: 23 kartta 23 iç kutu, her biri
       14+16 piksel iç payla çizimi daraltıyordu. Çizim artık kartın kendi
       yüzeyinde, özetin altında; kartı dipteki hairline kapatıyor. Çizim
-      14+16 = 30 piksel genişledi (390'da 288 → 320). ≥640'ta kutu yerinde
-      (yatay kartta kolonu kuran o).
+      14+16 = 30 piksel genişledi (390'da 288 → 320). 2 Ocak 2027'de
+      kutu ≥640'ta da kalktı.
    3. Arşiv altı kartta katlı (gerekçe `app/(app)/mercek/page.tsx` →
       `PHONE_FOLD_AFTER`). */
 .fold { position:relative; display:flex; min-width:0; flex-direction:column; gap:24px; }
@@ -630,8 +630,7 @@
   .foldInput:not(:checked) ~ * [data-phone-fold],
   .foldInput:not(:checked) ~ .more { display:none; }
   .cardBody { padding:20px calc(var(--panel-inset) - 1px) 0; }
-  .cardBand { margin:16px calc(var(--panel-inset) - 1px) 0; padding:0; min-height:0; border:0; border-radius:0; background:none; }
-  .cardBand[data-signature] { padding:0; }
+  .cardBand { margin:16px calc(var(--panel-inset) - 1px) 0; min-height:0; }
   .cardFoot { margin:16px calc(var(--panel-inset) - 1px) 0; }
   .monthHead, .more, .intro { padding-inline:var(--panel-inset); }
   /* Manşet de aynı hatta (Tur 8 kapağı; yalnız yatay pay 20 → 17, kart

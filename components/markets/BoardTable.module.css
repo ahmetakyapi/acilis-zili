@@ -288,8 +288,10 @@
      sahte veride 10 ad). Liste satırında adın tam hâli başka hiçbir yerde
      yazmıyor; artık en çok iki-üç satıra sarar, kelime ortasından
      bölünmez (`text-wrap:pretty`). Satır `min-height` ile büyür, kısa adlı
-     satırlar 60'ta kalır. */
-  .name { max-width:none; overflow:visible; font-size:15px; line-height:18px; white-space:normal; text-overflow:clip; text-wrap:pretty; }
+     satırlar 60'ta kalır. 2 Ocak 2027: üç satır tavanı ve 14 punto; "Taiwan
+     Semiconductor Manufacturing Company Limited" beş satıra çıkıp satırı 130
+     piksele uzatıyordu (canlı, 390). */
+  .name { display:-webkit-box; overflow:hidden; max-width:none; -webkit-box-orient:vertical; -webkit-line-clamp:3; font-size:14px; line-height:18px; white-space:normal; text-overflow:clip; text-wrap:pretty; }
   .table .companyLink { padding-block:9px; }
   /* Çocuk zinciri (0,2,2): tablo modüllerinin `width:1%` sütun kuralları
      (0,2,0) ızgara öğesinde hücreyi 14 piksele indiriyordu (ölçüldü). */
@@ -426,5 +428,5 @@
   .sortLink:active, .moreButton:active, .sortItem:active { scale:none; }
 }
 
-.unit { display:inline-flex; margin-inline-start:6px; padding:0 5px; font-size:12px; line-height:18px; font-weight:500; color:var(--primary-ink); background:var(--primary-wash); border-radius:5px; }
-@media (max-width:480px) { .unit { margin-inline-start:4px; padding:0 2px; font-size:11px; } }
+.unit { display:inline-flex; margin-inline-start:6px; padding:0 5px; font-size:13px; line-height:18px; font-weight:500; color:var(--primary-ink); background:var(--primary-wash); border-radius:5px; }
+@media (max-width:480px) { .unit { margin-inline-start:4px; padding:0 3px; } }

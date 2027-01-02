@@ -20,7 +20,7 @@ import styles from "./StorySignature.module.css";
    satır içi genişlik. Liste 24-600 kart basıyor; her karta bir grafik
    kütüphanesi ya da hidratasyon bağlamak taramayı yavaşlatırdı.
 
-   Yükseklik SABİT (`.sig`, 96 piksel): ızgara satırındaki kartların
+   Yükseklik SABİT (`.sig`, 116 piksel): ızgara satırındaki kartların
    başlıkları aynı hatta başlasın. Akış dört, çubuk üç, rakam iki öğeye
    kadar; fazlası yazının içinde.
 
@@ -29,7 +29,7 @@ import styles from "./StorySignature.module.css";
    akışın sıra işaretinde. Degrade yok — veri şeridi değil (CLAUDE.md).
 
    ÜÇ ÖLÇEK, TEK ÇİZİM (10 Kasım 2026, Mercek yeniden tasarımı). Aynı blok
-   üç yerde çiziliyor: arşiv kartında (96 piksellik sabit kutu), satır boyu
+   üç yerde çiziliyor: arşiv kartında (116 piksellik sabit kutu), satır boyu
    yatay kartta (kutu kartın boyunda, çizim büyür) ve kapakta (manşetin
    "Sayılarla" karoları; dört öğeye kadar). Ölçüler CSS değişkeni
    (`--sig-*`, StorySignature.module.css): yatay kartın kim olduğunu CSS
@@ -157,7 +157,7 @@ export function StorySignature({
    KAPAKTA ADIMIN NOTU DA (29 Kasım 2026). Akış imzası ancak adımları notlu
    olunca seçiliyor (`flowCarriesData`); kapak notu adın altına basıyor —
    "Raf · 18 sunucu · 1,1 PB" — çünkü zincirin bilgisi adlarda değil
-   değerlerde. Arşiv kartının 96 piksellik kutusunda not yok (yer yok,
+   değerlerde. Arşiv kartının 116 piksellik kutusunda not yok (yer yok,
    kırpılırdı); kart yalnız sırayı gösterir, değerler yazının içinde. */
 function Flow({ block, max, notes = false }: { block: Extract<Block, { kind: "flow" }>; max: number; notes?: boolean }) {
   const items = block.items.slice(0, max);

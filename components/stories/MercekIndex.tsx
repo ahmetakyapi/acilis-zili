@@ -548,7 +548,7 @@ function ArchiveCard({
      (ASML kartı: üstünde ve altında ~70'er piksel boş gömük zemin).
      Kolonun altına yazının `::: sayilar` defteri iniyor. Yalnız geniş
      kartta görünür (CSS, `.bandHighlights`): ızgara kartının şeridi sabit
-     96 piksel ve telefon kartı uzamasın. */
+     116 piksel ve telefon kartı uzamasın. */
   const highlights = signature?.highlights ? (
     <div className={styles.bandHighlights}>
       <StorySignature block={signature.highlights} locale={story.locale} scale="cover" />

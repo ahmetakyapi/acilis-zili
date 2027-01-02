@@ -25,6 +25,7 @@
 .cover .stats { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 0 24px; margin: 22px 0 0; padding-top: 16px; border-top: 1px solid rgb(255 255 255 / .2); }
 .cover .stats > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 2px; min-width: 0; }
 .cover .stats dd { margin: 0; color: #fff; font-size: 24px; font-weight: 500; line-height: 1.2; letter-spacing: var(--track-display); overflow-wrap: anywhere; }
+.cover .stats dd small { font-size: 14px; font-weight: 400; letter-spacing: 0; }
 .cover .stats dt { color: #cfdcff; font-size: var(--text-tiny); line-height: 18px; }
 /* Logosuz ikon, "+N" ve dil rozeti tema renginde kalınca lacivertte 1,1:1 idi. */
 .card.card .cover .coverChip.coverChip { border-color: transparent; background: rgb(255 255 255 / .16); box-shadow: none; color: #fff; -webkit-text-fill-color: #fff; }

@@ -1,3 +1,4 @@
+import { splitFigureUnit } from "@/lib/story-figures";
 import type { CSSProperties } from "react";
 import { SymbolRun } from "@/components/today/home/SymbolRun";
 import { withLocale } from "@/lib/i18n/routing";
@@ -265,7 +266,7 @@ function StoriesSpotlightView({
                   {coverFigures.map((item, index) => (
                     <div key={index}>
                       <dt>{titleCaseLabel(item.note, figureLocale)}</dt>
-                      <dd className="numeral">{tieFigures(titleCaseLabel(item.value, figureLocale))}</dd>
+                      <dd className="numeral"><CoverFigure text={tieFigures(titleCaseLabel(item.value, figureLocale))} /></dd>
                     </div>
                   ))}
                 </dl>
@@ -472,4 +473,14 @@ export function SpotlightSkeleton() {
       </div>
     </section>
   );
+}
+
+/**
+ * Kapaktaki rakam: sayı (ve büyüklüğü: Mn, Mr) büyük, ölçü birimi küçük
+ * (2 Ocak 2027). "12,6 Mn varil/gün" tek puntoda 390'da iki satıra kırılıyor,
+ * birim sayının kendisi kadar bağırıyordu.
+ */
+function CoverFigure({ text }: { text: string }) {
+  const parts = splitFigureUnit(text);
+  return parts ? <>{parts.figure} <small>{parts.unit}</small></> : <>{text}</>;
 }

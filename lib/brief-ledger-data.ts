@@ -15,6 +15,7 @@ import {
   type LedgerPeriod,
   type LedgerWindow,
   type Observation,
+  BRIEF_EXTRA_BRANDS,
 } from "@/lib/brief-ledger";
 import { getHolidays, getSymbolNames } from "@/lib/data";
 import { posterReadyAt, posterRetryable } from "@/lib/day-poster";
@@ -117,7 +118,13 @@ export type BriefLedgerData = {
 };
 
 /* Eski bülten endeksten çıkmış şirketi de adıyla anıyor. */
-const MEMBERS = primaryOnly([...ALL_MEMBERS, ...FORMER_MEMBERS]).map((member) => ({ symbol: member.symbol, name: member.name }));
+const EXTRA_SYMBOLS: ReadonlySet<string> = new Set(BRIEF_EXTRA_BRANDS.map((item) => item.symbol));
+const MEMBERS = [
+  ...primaryOnly([...ALL_MEMBERS, ...FORMER_MEMBERS])
+    .filter((member) => !EXTRA_SYMBOLS.has(member.symbol))
+    .map((member) => ({ symbol: member.symbol, name: member.name })),
+  ...BRIEF_EXTRA_BRANDS,
+];
 const INDEX_SET: ReadonlySet<string> = new Set(INDEX_STRIP);
 
 /** Markdown işaretleri ayıklanmış düz metin — ad aramasına. */

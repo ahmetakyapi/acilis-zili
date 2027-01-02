@@ -69,16 +69,16 @@
    seçici satırlarında zaten alt alta, kapakta ikinci kez listelemek
    telefonda yalnız boy ekliyordu. Liste ekran okuyucuda kalır. */
 @media(max-width:767px) {
-  .indexGrid, .indexGrid[data-count] { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .indexGrid, .indexGrid[data-count] { grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 16px; }
   /* Tek kalan kart (eksik bölümde üç kart) satırı doldurur, yetim kalmaz. */
   .indexGrid > li:last-child:nth-child(odd) { grid-column:1 / -1; }
-  .indexCard { justify-content:center; min-height:52px; padding:10px 12px; }
-  /* Ok telefonda düşer, ad ortalanır (29 Kasım, Görsel Tur 9): 390'da
+  /* Gri karo değil, mavi bağlantı (2 Ocak 2027, "kutu içinde kutu yok"). */
+  .indexCard { justify-content:center; min-height:44px; padding:0; border:0; background:none; }
+  /* Ok telefonda düşer (29 Kasım, Görsel Tur 9; ad 2 Ocak 2027'den beri sola yaslı): 390'da
      "Büyüme ve Risk" okla birlikte 108 piksele sığmayıp iki satıra
      kırılıyor, dört kart iki ayrı boyda okunuyordu. Okun yerini alan
-     genişlikle ad 360'ta da tek satır; kartın çapa olduğunu basış tonu
-     ve bölümün hemen altta başlaması söylüyor. */
-  .indexName { justify-content:center; text-align:center; white-space:nowrap; }
+     genişlikle ad 360'ta da tek satır; çapa olduğunu bağlantı rengi söylüyor. */
+  .indexName { justify-content:flex-start; color:var(--primary-ink); white-space:nowrap; }
   .indexArrow { display:none; }
   .indexList { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   .skIndex { --sk-index:171px; }
@@ -167,8 +167,11 @@ button.pick:active { scale:.992; }
    yumuşar (eski telefon özet kartının kuralı). */
 .pickStatus .status { padding:1px 7px; line-height:16px; white-space:normal; border-radius:8px; }
 @container (max-width:519px) {
-  .picker, .picker[data-count] { grid-template-columns:minmax(0,1fr); gap:6px; }
-  .pick { grid-row:auto; grid-template-rows:none; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"head figure" "status figure"; align-items:center; gap:4px 12px; min-height:56px; padding:9px 12px; }
+  .picker, .picker[data-count] { grid-template-columns:minmax(0,1fr); gap:2px; }
+  .pick { grid-row:auto; grid-template-rows:none; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"head figure" "status figure"; align-items:center; gap:4px 12px; min-height:56px; padding:10px 12px; border-color:transparent; background:none; }
+  /* Dar kapta satırlar kutusuz (2 Ocak 2027): yalnız seçili olan tonlu. */
+  .pick[aria-pressed="true"] { border-color:transparent; background:var(--primary-tint); }
+  .picker[data-count="1"] .pick { padding-inline:0; }
   .pickHead { grid-area:head; }
   .pickStatus { grid-area:status; }
   .pickStatus:empty { display:none; }
@@ -345,7 +348,7 @@ button.pick:active { scale:.992; }
      sığmıyor, kartın kenarından 20-26 piksel taşıyordu (390, 31 Ekim
      ölçüldü): telefonda hap iki satıra kırılır, köşesi yumuşar. */
   .section { gap:14px; }
-  .sectionTitle.sectionTitle { font-size:18px; }
+  .sectionTitle.sectionTitle { font-size:var(--section-title); }
   .plot { --gutter:36px; height:200px; }
   .axis { margin-left:36px; }
   .skChart { height:263px; }

@@ -1,3 +1,4 @@
+import { LOCAL_LOGOS } from "../lib/logo-manifest";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -14,6 +15,7 @@ import {
   INDEX_ALIASES,
   type LedgerMove,
   type LedgerStoryFormat,
+  BRIEF_EXTRA_BRANDS,
 } from "../lib/brief-ledger";
 import { briefLedgerEn, briefLedgerTr } from "../lib/i18n/dictionaries/brief-ledger";
 import type { MarketHoliday } from "../lib/market-hours";
@@ -285,4 +287,19 @@ test("metindeki geçişler: uzun biçim önce, ardındaki yüzde bağa dahil", (
   );
   assert.equal(pieces.map((piece) => (typeof piece === "string" ? piece : piece.text)).join(""), "Dow'u izleyen DIA %1,24, SPY %0,52 düştü; Dow Jones yatay.");
   assert.equal(splitLedgerRefs("Nasdaq bileşik endeksi", refs).length, 1, "Nasdaq 100 değil");
+});
+
+test("endeks dışı tanıdık şirketler tek adla tanınır, logoları depoda", () => {
+  const text = "Toyota %1,2, Honda'nın hissesi %0,8 düştü. Ford ve Stellantis yatay. Sonya toplantısı ve hafordan söz yok.";
+  assert.deepEqual(
+    findStockMentions(text, BRIEF_EXTRA_BRANDS).map((mention) => mention.symbol),
+    ["TM", "HMC", "F", "STLA"],
+  );
+  assert.equal(findStockMentions("TSMC'nin cirosu arttı.", BRIEF_EXTRA_BRANDS)[0]?.symbol, "TSM");
+  assert.equal(findStockMentions("Taiwan Semiconductor shares rose.", BRIEF_EXTRA_BRANDS)[0]?.symbol, "TSM");
+  for (const line of ["USS Gerald R. Ford Körfez'e gitti.", "Harrison Ford filmi.", "Ford Vakfı açıkladı.", "the Ford carrier group", "iPhone(TM) satışı"]) {
+    assert.deepEqual(findStockMentions(line, BRIEF_EXTRA_BRANDS), [], line);
+  }
+  assert.equal(findStockMentions("USS Gerald R. Ford bölgede. Otomobil üreticileri Toyota ve Ford'un satışı arttı.", BRIEF_EXTRA_BRANDS)[1]?.symbol, "F");
+  for (const item of BRIEF_EXTRA_BRANDS) assert.ok(LOCAL_LOGOS.has(item.symbol), item.symbol);
 });

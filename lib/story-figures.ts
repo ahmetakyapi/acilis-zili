@@ -237,3 +237,18 @@ export function storyHighlights(
     .slice(0, max);
   return items.length > 0 ? { ...stats, items } : null;
 }
+
+/* Ay adı, büyüklük ve para birimi ölçü birimi değil: rakamın parçası. */
+const NOT_UNIT =
+  /^(?:Oca|Şub|Mar|Nis|May|Haz|Tem|Ağu|Eyl|Eki|Kas|Ara|Jan|Feb|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec|Bin|Milyon|Milyar|Trilyon|Thousand|Million|Billion|Trillion|Dolar|Dollar|Euro|Lira)/u;
+const UNIT_TAIL = /^([+−-]?[%$€]?\s?\d[\d.,]*(?:\s(?:Tr|Mr|Mn|T|B|M|Bin|Milyon|Milyar|Trilyon|Thousand|Million|Billion|Trillion))?)\s(\p{L}[\p{L}\d/²³ \u00A0]{2,})$/u;
+
+/**
+ * "12,6 Mn varil/gün" → sayı "12,6 Mn", birim "varil/gün". Büyüklük (Mn, Mr)
+ * ve para simgesi sayıda kalır; aralık, tarih ya da birimsiz rakamda `null`.
+ */
+export function splitFigureUnit(text: string): { figure: string; unit: string } | null {
+  const match = UNIT_TAIL.exec(text.trim());
+  if (!match || NOT_UNIT.test(match[2])) return null;
+  return { figure: match[1], unit: match[2] };
+}

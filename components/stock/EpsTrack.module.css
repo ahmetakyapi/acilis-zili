@@ -228,3 +228,5 @@
   .revenueColumns:has(> li:nth-child(6)) > li:not(:last-child) .revenueValue { visibility: hidden; }
   .revenueColumns:has(> li:nth-child(6)) > li:last-child .revenueValue { align-items: flex-end; }
 }
+/* Telefonda aradaki değerler gizli; eksik çeyreğin tiresi görünür kalır. */
+.revenueColumns.revenueColumns > li .revenueMissing.revenueMissing { visibility: visible; color: var(--text-muted); }

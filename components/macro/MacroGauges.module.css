@@ -95,7 +95,7 @@
    hedef/eşik çentiği etiketiyle ve altındaki cümle aynı şeyi okunur
    biçimde söylüyor; uçlar okurun çözmesi gereken üçüncü bir katmandı. */
 @media(max-width:639px) {
-  .band { margin-block:6px 0; padding:14px 0 0; border-top:1px solid var(--line); border-radius:0; background:none; }
+  .band { margin-block:6px 0; padding:16px 0; border-top:1px solid var(--line); border-radius:0; background:none; }
   .ends { display:none; }
 }
 

@@ -10,6 +10,7 @@ import styles from "@/components/daily-chart/DailyChart.module.css";
 import { ButtonLink, DataStamp, EmptyState, PageHeader, Panel, PanelHeader } from "@/components/ui/primitives";
 import { getI18n } from "@/lib/i18n";
 import { pageMetadata } from "@/lib/page-meta";
+import { FoldToggle } from "@/components/ui/FoldToggle";
 import { getDailyChartArchive } from "@/lib/daily-chart-data";
 import { DAILY_CHART_STAMP_SOURCE, dailyChartHref } from "@/lib/daily-chart";
 import { getLatestPosterDate } from "@/lib/day-poster-data";
@@ -26,6 +27,8 @@ export const generateMetadata = pageMetadata({
 
 /** Arşivde bir sayfada kaç grafik — bir işlem yılının yarısı. */
 const ARCHIVE_LIMIT = 120;
+/** Arşivin açık gelen kartı: 1440'ta iki sıra, telefonda altı kart. */
+const ARCHIVE_PREVIEW = 6;
 
 /**
  * Günün Grafiği — en son grafik ve arşiv (24 Ekim).
@@ -117,14 +120,25 @@ export default async function DailyChartIndexPage() {
       {latest && <DataStamp className="px-(--panel-inset)" source={DAILY_CHART_STAMP_SOURCE} at={latest.updatedAt} locale={locale} labels={t.data} />}
 
       {archive.length > 0 && (
-        <Panel>
+        <Panel className={styles.archive}>
           <PanelHeader
             title={d.archiveTitle}
-            meta={d.archiveCount.replace("{count}", rows.length.toLocaleString(locale === "tr" ? "tr-TR" : "en-US"))}
+            /* Katlıyken sayıyı anahtar söyler (arayuz.md). */
+            meta={archive.length > ARCHIVE_PREVIEW ? undefined : d.archiveCount.replace("{count}", rows.length.toLocaleString(locale === "tr" ? "tr-TR" : "en-US"))}
           />
+          {/* ARŞİV KATLI (2 Ocak 2027): 47 kart telefonda sayfayı 13.966
+              piksele uzatıyordu (390, ölçüldü). Kartlar sunucuda yine
+              basılı; fazlası yerinde açılır. */}
+          <FoldToggle
+            id="grafik-arsivi"
+            hiddenCount={Math.max(0, archive.length - ARCHIVE_PREVIEW)}
+            more={`${t.themes.showMore} · ${d.archiveCount.replace("{count}", String(archive.length - ARCHIVE_PREVIEW))}`}
+            less={t.themes.showLess}
+            narrow={false}
+          >
           <ul className={styles.grid}>
-            {archive.map((row) => (
-              <li key={row.chartDate} className="min-w-0">
+            {archive.map((row, index) => (
+              <li key={row.chartDate} className="min-w-0" data-fold={index >= ARCHIVE_PREVIEW ? "" : undefined}>
                 <Link href={dailyChartHref(row.chartDate)} prefetch={false} className={styles.card}>
                   {/* Önce başlık, tarih altında (5 Kasım 2026) — Mercek ve bülten
                       kartlarıyla aynı sıra. */}
@@ -141,6 +155,7 @@ export default async function DailyChartIndexPage() {
               </li>
             ))}
           </ul>
+          </FoldToggle>
         </Panel>
       )}
 

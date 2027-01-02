@@ -12,7 +12,7 @@ import {
   getLatestBriefResult,
   weekAnchor,
 } from "@/lib/data";
-import { ledgerWindow } from "@/lib/brief-ledger";
+import { MAX_CARD_STOCKS, ledgerWindow } from "@/lib/brief-ledger";
 import { briefReleases } from "@/lib/home-figures";
 import { addEtDays, todayEt } from "@/lib/market-hours";
 import { type Dictionary, type Locale } from "@/lib/i18n";
@@ -93,7 +93,7 @@ export async function BriefCard({ locale, t }: { locale: Locale; t: Dictionary }
   const dailyWindowP = daily
     ? getHolidays().then((holidays) => ledgerWindow(daily.briefDate, "daily", holidays))
     : Promise.resolve(null);
-  const [dailyLedger, weeklyLedger, dailyReleases] = await Promise.all([
+  const [dailyData, weeklyLedger, dailyReleases] = await Promise.all([
     daily ? getBriefLedger(daily.briefDate, "daily", daily.bodyMd, true) : null,
     weekly ? getBriefLedger(weekly.briefDate, "weekly", weekly.bodyMd, true, false) : null,
     dailyWindowP.then(async (window) =>
@@ -106,6 +106,9 @@ export async function BriefCard({ locale, t }: { locale: Locale; t: Dictionary }
         : [],
     ),
   ]);
+  /* Şerit de metindeki bağlar da aynı kesilmiş listeden: şeritte olmayan
+     şirkete giden bağ dokununca hiçbir şey yapmıyordu. */
+  const dailyLedger = dailyData && { ...dailyData, stocks: dailyData.stocks.slice(0, MAX_CARD_STOCKS) };
   const acikSatir =
     bugunBilanco.length < KISA_BILANCO_ESIGI
       ? OZET_TABAN_SATIR + OZET_EK_SATIR

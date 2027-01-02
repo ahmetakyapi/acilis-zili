@@ -218,6 +218,12 @@ export function ChartThumb({
     }
   }
 
+  /* HARF KAROSU DUVARI YOK (2 Ocak 2027): hiçbir kalemin logosu, simgesi ya
+     da tonu yoksa (ülke, kalem adı) gri kutuda baş harf bilgi taşımıyordu. */
+  if (!items.some((item) => item.symbol || item.fund || item.tone !== undefined)) {
+    items = items.map((item) => ({ ...item, bare: true }));
+  }
+
   /* GRUPLAR (10 Kasım, gerekçe yukarıda). Karışık işaretli çubuk grafik
      iki yöne ayrılır; öteki her şey (tek yönlü liste, pay, öncesi) tek
      liste. `mixed` yalnız iki yanda da kalem varken: hepsi artı + bir sıfır
@@ -372,7 +378,7 @@ export function ChartThumb({
           <div key={at} role="group" aria-label={heading} className={styles.thumbGroup}>
             {/* Başlık satırla aynı ızgarada: ikon işaret sütununda, ad
                 adların, sayaç değerlerin hattında (`DayMovers` kalıbı). */}
-            <p className={styles.groupHead}>
+            <p className={styles.groupHead} data-bare={group.rows.every((item) => item.bare) ? "" : undefined}>
               <span className={styles.groupIcon} data-tone={group.dir} aria-hidden>
                 {group.dir === "up" ? <TrendUp size={16} weight="bold" /> : <TrendDown size={16} weight="bold" />}
               </span>

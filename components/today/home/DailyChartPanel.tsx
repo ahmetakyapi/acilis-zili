@@ -82,7 +82,6 @@ export function DailyChartCard({
     <Panel className="min-w-0">
       <PanelHeader
         title={sessionTitle(chart.chartDate, locale, t.dailyChart.homeTitles, nowMs)}
-        meta={formatEtDateLong(chart.chartDate, locale)}
         /* Dokunma alanı başlığın üstünde (28 Kasım, Görsel Tur 5): telefonda
            `.tap-44`ün 44 piksellik alanının dibi hemen alttaki grafik
            başlığı bağlantısına biniyordu; `olc.mjs` EN 390'da 42×32 ölçtü. */
@@ -93,7 +92,12 @@ export function DailyChartCard({
           <Link href={href} className={styles.homeTitle}>
             {chart.title}
           </Link>
-          {label && <p className={styles.homeLabel}>{label}</p>}
+          {/* Gün başlığın altında (2 Ocak 2027): başlık satırındayken telefonda
+              "Arşiv"le birlikte ikinci satıra düşüyordu. */}
+          <p className={styles.homeLabel}>
+            {formatEtDateLong(chart.chartDate, locale)}
+            {label && ` · ${label}`}
+          </p>
         </div>
         <ChartThumb
           chartMd={chart.chartMd}

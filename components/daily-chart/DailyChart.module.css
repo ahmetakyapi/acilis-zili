@@ -288,3 +288,15 @@ a.stepBtn:focus-visible { outline: 2px solid var(--line-focus); outline-offset: 
   .card, .navLink, .homeTitle, .stepBtn, .toolBtn, .openLink, .thumbRow { transition: none; }
   .bar { animation: none; }
 }
+
+/* TELEFONDA ARŞİV SATIR (2 Ocak 2027, "kutu içinde kutu yok"): panelin içinde
+   kenarlıklı kart yerine saç çizgisiyle ayrılan kayıtlar. */
+@media (max-width: 767px) {
+  .grid { gap: 0; padding-bottom: 0; }
+  .grid .card { padding: 16px 0; border: 0; border-radius: 0; background: none; }
+  .grid > li + li { border-top: 1px solid var(--line-soft); }
+}
+/* Katlama anahtarı kartların metin hattında. */
+.archive { --fold-inset: var(--panel-inset); }
+/* Logosuz satırlarda ad sola dayalı; grup başlığı da ikonuna bitişik. */
+.groupHead[data-bare] { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 6px; }

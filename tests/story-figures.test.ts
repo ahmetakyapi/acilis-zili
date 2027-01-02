@@ -12,6 +12,7 @@ import {
   signatureFigures,
   storyHighlights,
   tieScores,
+  splitFigureUnit,
 } from "../lib/story-figures";
 
 /* Mercek rakamlarının ortak yazımı (lib/story-figures.ts, 22 Aralık 2026). */
@@ -158,4 +159,10 @@ test("storyHighlights: şirket hareketi eşleşmesi temkinli", () => {
   const signed = parseBlocks("::: sayilar S\n−%6,45 | VST\n:::", "tr")[0] as Extract<Block, { kind: "stats" }>;
   assert.equal(storyHighlights("shift", signed, 4, { moves: [{ symbol: "VST", pcts: [6.45] }] })?.items.length, 1);
   assert.equal(storyHighlights("shift", signed, 4, { moves: [{ symbol: "VST", pcts: [-6.45] }] }), null);
+});
+
+test("kapak rakamı: birim sayıdan ayrılır, büyüklük ve tarih ayrılmaz", () => {
+  assert.deepEqual(splitFigureUnit("12,6 Mn varil/gün"), { figure: "12,6 Mn", unit: "varil/gün" });
+  assert.deepEqual(splitFigureUnit("12,6\u00A0Mn Varil/Gün"), { figure: "12,6\u00A0Mn", unit: "Varil/Gün" });
+  for (const text of ["4,2 Mr $", "%81", "−%3,2", "12–16 Kasım", "331-0", "$83", "2027", "40 Mn", "1,2 Milyar Dolar", "500 Milyon", "$1.5 Trillion", "12 Kasım", "28 Ocak 2027"]) assert.equal(splitFigureUnit(text), null, text);
 });

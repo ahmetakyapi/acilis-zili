@@ -83,7 +83,11 @@ export function ChartTiles({
       </span>
       <span className={styles.scaleTicks}>
         <span>{scale.lo < 0 ? axis(scale.lo) : ""}</span>
-        <span className={styles.scaleZero}>0</span>
+        {/* Sıfır bir uca yakınsa etiketi uç değerin üstüne biniyordu (2 Ocak
+            2027: "−%4,3" ile "0", 120 piksellik şeritte); çentik yeri gösterir. */}
+        <span className={styles.scaleZero}>
+          {(scale.lo < 0 && scale.zero < 36) || (scale.hi > 0 && scale.zero > 64) ? "" : "0"}
+        </span>
         <span>{scale.hi > 0 ? axis(scale.hi) : ""}</span>
       </span>
     </span>

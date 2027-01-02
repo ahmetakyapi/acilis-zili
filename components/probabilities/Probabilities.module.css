@@ -308,21 +308,21 @@ div.cardFoot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16p
 .note { margin: 0; font-size: var(--text-tiny); line-height: 1.55; color: var(--text-muted); }
 .thin { display: inline-flex; align-self: flex-start; padding: 3px 8px; border-radius: 999px; background: var(--brass-wash); font-size: var(--text-tiny); font-weight: 500; color: var(--brass-ink); }
 /* Künye kartları (ikinci tur): 1024+ dört yan yana, 640+ iki, telefonda
-   alt alta. Kart ton farkıyla (çökük zemin), gölge yok. 1440'ta panel
+   alt alta. Kutusuz (2 Ocak 2027). 1440'ta panel
    427 → ~180 piksel (ölçüm commit mesajında). */
 .notesPanel { position: relative; }
 .explain { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 0; padding: 0 16px 14px; list-style: none; }
 @media (min-width: 640px) { .explain { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0 20px 16px; } }
 /* Renk kartı biraz geniş: beş çip 1440'ta tek satıra sığsın (kart 224 → ölçüm commit'te). */
 @media (min-width: 1024px) { .explain { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.3fr); } }
-.explain > li { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 4px; padding: 12px 14px; border-radius: var(--radius-lg); background: var(--surface-sunken); }
+.explain > li { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 4px; }
 .explain h3 { margin: 4px 0 0; font-size: var(--text-read); font-weight: 500; line-height: 1.3; color: var(--text-strong); }
 .explain p { margin: 0; font-size: var(--text-tiny); line-height: 1.5; color: var(--text-body); }
 .explainIcon { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; background: var(--primary-wash); color: var(--primary-ink); }
 /* Telefonda (640 altı) kartlar alt alta: ikon başlığın yanına çıkar, her
    kart bir satır kısalır (künye paneli 625 → ölçüm commit'te). */
 @media (max-width: 639px) {
-  .explain > li { grid-template-columns: 24px minmax(0, 1fr); column-gap: 10px; align-items: center; padding: 10px 12px; }
+  .explain > li { grid-template-columns: 24px minmax(0, 1fr); column-gap: 10px; align-items: center; }
   .explain h3 { grid-column: 2; margin: 0; }
   .explain p, .priceViz, .colorChips { grid-column: 1 / -1; }
   .priceViz + h3 { grid-column: 1 / -1; margin-top: 2px; }
@@ -410,3 +410,12 @@ div.cardFoot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16p
 @media (min-width: 1200px) { .cards:not(:has(> :nth-child(3))) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* Resesyon da düşerse tek kalan kart satırı kaplar. */
 @media (min-width: 768px) { .cards > :only-child { grid-column: 1 / -1; } }
+
+/* Künye maddeleri kutusuz (2 Ocak 2027): telefonda saç çizgisi, geniş
+   ekranda yalnız aralık ayırır. */
+@media (min-width: 640px) { .explain { gap: 20px 28px; } }
+@media (max-width: 639px) {
+  .explain { gap: 0; }
+  .explain > li { padding: 14px 0; }
+  .explain > li + li { border-top: 1px solid var(--line-soft); }
+}

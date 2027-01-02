@@ -226,6 +226,8 @@ export function EpsTrack({
                       )}
                     </span>
                   )}
+                  {/* Geliri bilinmeyen çeyrek sıfır gibi okunmasın. */}
+                  {row.revenueActual === null && <span className={cn(styles.revenueValue, styles.revenueMissing)}>–</span>}
                   <span aria-hidden className={styles.revenuePlot}>
                     {h !== null && h !== undefined && <i style={{ height: `${h}%` }} data-motion-draw="bar" />}
                   </span>

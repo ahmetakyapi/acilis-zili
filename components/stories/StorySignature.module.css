@@ -16,10 +16,13 @@
 .sig {
   display: flex;
   min-width: 0;
-  /* 96: en uzun tür üç satırlı çubuk — künye 16 + aralık 7 + 3 × (14 ad
+  /* 116 (2 Ocak 2027; 96 idi): ad ile çubuk arası 2, satırlar arası 4
+     pikseldi, çubuk adın altına yapışık okunuyordu. Şimdi 6 ve 8: künye 16 +
+     9 + 3 × (14 + 6 + 5) + 2 × 8 = 116. Eski hesap:
+     96: en uzun tür üç satırlı çubuk — künye 16 + aralık 7 + 3 × (14 ad
      + 2 + 5 şerit) + 2 × 4 = 94 (ölçüldü: 88'de künye kutunun üstünden
      taştı, 1280 ve 390). */
-  height: var(--sig-h, 96px);
+  height: var(--sig-h, 116px);
   flex-direction: column;
   justify-content: center;
   gap: var(--sig-gap, 10px);
@@ -68,12 +71,12 @@
 
 /* ---- Öncesi–sonrası ----
    1 Aralık 2026: iki satır, her biri künye + değer + orantılı şerit
-   (gerekçe StorySignature.tsx → Shift). Kart kutusunda (96): künye 16 +
-   10 + 2 × (16 + 4 + 5) + 6 = 82. Önce nötr şerit (`--line-strong`),
+   (gerekçe StorySignature.tsx → Shift). Kart kutusunda (116): künye 16 +
+   10 + 2 × (16 + 6 + 5) + 10 = 90. Önce nötr şerit (`--line-strong`),
    sonra yönünün renginde; değer satırın sağında, sonranın değeri yön
    renginde ve bir basamak iri. */
-.shift { display: flex; min-width: 0; flex-direction: column; gap: var(--sig-shift-gap, 6px); margin: 0; padding: 0; list-style: none; }
-.shiftRow { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 12px; row-gap: var(--sig-lane-gap, 4px); }
+.shift { display: flex; min-width: 0; flex-direction: column; gap: var(--sig-shift-gap, 10px); margin: 0; padding: 0; list-style: none; }
+.shiftRow { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 12px; row-gap: var(--sig-lane-gap, 6px); }
 .shiftLabel { overflow: hidden; font-size: var(--sig-name, 13px); line-height: 16px; color: var(--text-muted); text-overflow: ellipsis; white-space: nowrap; }
 .shiftValue { font-size: var(--sig-shift-from, 13px); line-height: 16px; font-weight: 500; letter-spacing: var(--track-title); color: var(--text-strong); white-space: nowrap; }
 .shiftRow[data-role="to"] .shiftValue { font-size: var(--sig-shift-to, 14px); }
@@ -82,13 +85,13 @@
 .shiftRow[data-role="to"] .shiftBar { animation-delay: var(--step); }
 
 /* ---- Çubuk ---- */
-.bars { display: flex; min-width: 0; flex-direction: column; gap: var(--sig-row-gap, 4px); }
+.bars { display: flex; min-width: 0; flex-direction: column; gap: var(--sig-row-gap, 8px); }
 .barRow {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
   column-gap: 10px;
-  row-gap: var(--sig-lane-gap, 2px);
+  row-gap: var(--sig-lane-gap, 6px);
 }
 .barName { overflow: hidden; font-size: var(--sig-name, 13px); line-height: 14px; color: var(--text-body); text-overflow: ellipsis; white-space: nowrap; }
 .barValue { font-size: var(--sig-name, 13px); line-height: 14px; font-weight: 500; }
@@ -101,7 +104,7 @@
 .barFill { animation-delay: calc(var(--i, 0) * var(--step) * 2); }
 /* Üç satırlı çubukta künye bir satır yer kaplıyor; satırlar sıkışmasın diye
    künye düşmüyor, satır aralığı daralıyor. */
-.sig[data-kind="bars"] { gap: var(--sig-gap-bars, 7px); }
+.sig[data-kind="bars"] { gap: var(--sig-gap-bars, 9px); }
 
 /* ---- Rakam ---- */
 .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 0; }

@@ -775,3 +775,6 @@
 }
 /* Piyasa Saatleri telefonda kapağın dibinde satır (IndexCover → `.hoursRow`). */
 @media(max-width:639px) { .page .masthead > header .hoursLink { display:none; } }
+
+/* Telefonda bölüm başlığı kardeşleriyle aynı basamakta (2 Ocak 2027; 18 idi). */
+@media(max-width:767px) { .heat .heatHead h2 { font-size:var(--section-title); line-height:1.25; } }

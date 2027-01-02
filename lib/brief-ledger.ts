@@ -359,7 +359,46 @@ export function ledgerStoryText(story: LedgerStory, labels: LedgerStoryLabels, f
    Bültende geçen hisseler
    -------------------------------------------------------------------------- */
 
-type MentionCandidate = { symbol: string; name: string };
+/**
+ * Adın metinde aranacak biçimleri açıkça verilmişse (`nameCore` yerine).
+ * `surname`: ad aynı zamanda soyadı (Ford): hemen önünde büyük harfli bir
+ * kelime ya da baş harf varsa veya ardından vakıf/gemi geliyorsa sayılmaz.
+ * "USS Gerald R. Ford" petrol haberlerinde geçen bir uçak gemisi.
+ */
+type BriefBrand = { names: readonly string[]; surname?: boolean };
+/* "iPhone(TM)" marka işareti; Toyota yalnız adıyla ya da $TM ile. */
+const PAREN_AMBIGUOUS: ReadonlySet<string> = new Set(["TM"]);
+type MentionCandidate = { symbol: string; name: string; brand?: BriefBrand };
+
+/**
+ * ENDEKS DIŞI TANIDIK ŞİRKETLER (2 Ocak 2027, sahibinin isteği: "tanıtmak
+ * istiyorsan tanıt ama göz yormasın"). 1 Ocak bülteni Toyota, Honda ve
+ * Stellantis'i anlatıyordu; üçü de ABD'de işlem görüyor ama S&P 500 /
+ * Nasdaq 100 üyesi değil, şerit boş kalıyordu. Liste bilerek kısa: yalnız
+ * başka bir şeyin adı olmayan (tek istisna Ford, `surname`) ve logosu depoda duran markalar (testi
+ * tests/brief-ledger.test.ts). "Ford" üyedir; ad çekirdeği ("Ford Motor")
+ * bültendeki yalın adı tutmadığı için markasıyla burada.
+ */
+export const BRIEF_EXTRA_BRANDS: readonly (MentionCandidate & { brand: BriefBrand })[] = [
+  { symbol: "F", name: "Ford Motor Company", brand: { names: ["Ford"], surname: true } },
+  { symbol: "TM", name: "Toyota Motor", brand: { names: ["Toyota"] } },
+  { symbol: "HMC", name: "Honda Motor", brand: { names: ["Honda"] } },
+  { symbol: "STLA", name: "Stellantis", brand: { names: ["Stellantis"] } },
+  { symbol: "TSM", name: "Taiwan Semiconductor", brand: { names: ["TSMC", "Taiwan Semiconductor"] } },
+  { symbol: "BABA", name: "Alibaba Group", brand: { names: ["Alibaba"] } },
+  { symbol: "SONY", name: "Sony Group", brand: { names: ["Sony"] } },
+];
+
+/** Geçiş bir kişi, vakıf ya da gemi adının parçası mı ("Gerald R. Ford"). */
+function isSurname(text: string, at: number, length: number): boolean {
+  return (
+    /(?<![\p{L}\p{N}])\p{Lu}[\p{L}]*\.?[ \u00A0]$/u.test(text.slice(0, at)) ||
+    /^['’]?\p{Ll}*[ \u00A0](?:Vakf|Foundation|uçak gemisi|sınıfı|aircraft|carrier|class)/u.test(text.slice(at + length))
+  );
+}
+
+/** Ana sayfa kartının şeridi: bir bakışlık; tamamı bülten sayfasında. */
+export const MAX_CARD_STOCKS = 4;
 
 type StockMention = {
   symbol: string;
@@ -530,7 +569,7 @@ export function findStockMentions(
   const earlier = (a: Hit | null, b: Hit | null) => (a === null ? b : b === null || a.at <= b.at ? a : b);
   const byTicker = new Map<string, Hit>();
   const byName = new Map<string, Hit & { core: string }>();
-  for (const { symbol, name } of candidates) {
+  for (const { symbol, name, brand } of candidates) {
     if (exclude.has(symbol)) continue;
     const ticker = escapeRegExp(symbol);
     let hit: Hit | null = null;
@@ -538,7 +577,7 @@ export function findStockMentions(
     const patterned = symbol.length >= 2;
     const dollar = patterned ? new RegExp(`(?<![A-Za-z0-9])\\$${ticker}(?![A-Za-z0-9])`).exec(text) : null;
     if (dollar) hit = earlier(hit, { at: dollar.index, alias: dollar[0] });
-    if (patterned && !PAREN_STOPLIST.has(symbol)) {
+    if (patterned && !PAREN_STOPLIST.has(symbol) && !PAREN_AMBIGUOUS.has(symbol)) {
       const paren = new RegExp(`\\(${ticker}\\)`).exec(text);
       if (paren) hit = earlier(hit, { at: paren.index + 1, alias: symbol });
     }
@@ -547,11 +586,12 @@ export function findStockMentions(
       if (bare) hit = earlier(hit, { at: bare.index, alias: symbol });
     }
     if (hit) byTicker.set(symbol, hit);
-    const core = nameCore(name);
+    const core = brand ? brand.names[0] : nameCore(name);
     if (!core) continue;
-    const phrase = core.split(" ").map(escapeRegExp).join("\\s+");
-    const pattern = new RegExp(`(?<!${LETTER})${phrase}(?!${LETTER})`, "giu");
+    const phrase = (brand?.names ?? [core]).map((item) => item.split(" ").map(escapeRegExp).join("\\s+")).join("|");
+    const pattern = new RegExp(`(?<!${LETTER})(?:${phrase})(?!${LETTER})`, "giu");
     for (const match of text.matchAll(pattern)) {
+      if (brand?.surname && isSurname(text, match.index ?? 0, match[0].length)) continue;
       const head = match[0][0];
       /* Özel ad: ilk harf büyük ya da adın kendi yazımı ("eBay").
          "american express" küçük harfle bir şirket değil. */

@@ -613,11 +613,15 @@ a.cell[aria-current="true"] .cellNum strong { color:var(--primary-ink); }
   .keyBoxHero { display:none; }
   .keyBoxBoard { display:flex; }
   .keyBox[data-constrained] { flex:none; min-height:0; contain:none; }
-  .keyBox { padding:10px 10px 6px; }
-  .keyLine { grid-template-columns:34px minmax(0,1fr) auto; gap:10px; }
+  /* Öteki panellerin payı ve başlık basamağı (2 Ocak 2027; 10 ve 17 idi). */
+  .keyBox, .keyBoxBoard.keyBoxBoard { padding:16px 12px 8px; }
+  .keyHead.keyHead h2 { font-size:var(--section-title); }
+  .keyLine { grid-template-columns:34px minmax(0,1fr) auto; gap:12px; padding-block:10px; }
   /* Durum en çok 96 piksel; "Sonuç Bekleniyor" 320'de iki satıra kırılıyor
      ve başlığa yer kalıyor. */
   .keyStatus { max-width:96px; white-space:normal; }
+  /* "25 Gün Sonra" hapı tek satır: 96'lık tavan dolgusuyla kırıyordu. */
+  .keyStatus[data-state="ahead"] { max-width:none; white-space:nowrap; }
   .heroSeg { display:none; }
   .heroControls { display:none; }
   .shareTitle.shareTitle { display:flex; }
